@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>근혁x가영 지도</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1d2433}
+#map{position:fixed;inset:0}
+.top{position:fixed;left:10px;right:10px;top:10px;z-index:10;display:flex;flex-direction:column;gap:6px;max-width:520px}
+.sbox{display:flex;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0002;overflow:hidden}
+.sbox input{flex:1;border:0;padding:12px 14px;font-size:16px;outline:0;min-width:0}
+.sbox button{border:0;background:#fff;padding:0 14px;font-size:15px;color:#3a5bd9;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #d5dae3;background:#fff;border-radius:16px;padding:6px 11px;font-size:13px;white-space:nowrap;box-shadow:0 1px 4px #0001;cursor:pointer}
+.chip.on{background:#1d2433;color:#fff;border-color:#1d2433}
+#res{background:#fff;border-radius:12px;box-shadow:0 2px 10px #0002;max-height:48vh;overflow:auto;display:none}
+#res .it{padding:10px 14px;border-bottom:1px solid #eef0f4;cursor:pointer}
+#res .it:last-child{border:0}#res .it b{font-size:14px}#res .it small{display:block;color:#6b7383;font-size:12px;margin-top:2px}
+#res .hd{padding:7px 14px;background:#f5f7fa;font-size:12px;color:#6b7383;font-weight:600}
+.side{position:fixed;right:10px;bottom:24px;z-index:10;display:flex;flex-direction:column;gap:6px}
+.side button{width:44px;height:44px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px #0002;font-size:18px;cursor:pointer}
+.side button.on{background:#1d2433;color:#fff}
+.lyr{position:fixed;right:62px;bottom:24px;z-index:11;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0003;padding:6px;display:none;flex-direction:column;min-width:150px}
+.lyr label{padding:8px 10px;font-size:14px;display:flex;gap:8px;align-items:center}
+.lyr .t{font-size:11px;color:#8a92a3;padding:6px 10px 2px}
+.apt{position:relative;background:#fff;border:2px solid var(--c);border-radius:8px;padding:2px 6px;font-size:12px;font-weight:700;color:#1d2433;white-space:nowrap;box-shadow:0 1px 4px #0003;cursor:pointer;line-height:1.3;text-align:center}
+.apt:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--c)}
+.apt small{display:block;font-weight:500;font-size:10px;color:#5b6375;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.apt.hid small{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px #0003;padding:16px 16px 22px;max-height:62vh;overflow:auto;transform:translateY(110%);transition:transform .2s}
+.sheet.on{transform:none}
+@media(min-width:700px){.sheet{left:auto;right:70px;bottom:20px;width:380px;border-radius:16px}}
+.sheet h2{margin:0 0 2px;font-size:18px}.sheet .rg{color:#6b7383;font-size:13px}
+.sheet .x{position:absolute;right:10px;top:10px;border:0;background:#f0f2f5;border-radius:50%;width:30px;height:30px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:14px}.kv dt{color:#6b7383}.kv dd{margin:0}
+.pr{font-size:20px;font-weight:800;margin-top:8px}.pr small{font-size:12px;color:#6b7383;font-weight:500;margin-left:6px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btns a{display:block;text-align:center;padding:10px 4px;border-radius:10px;background:#f0f3fa;color:#2c47b8;text-decoration:none;font-size:13px;font-weight:600}
+.btns a.main{background:#fee500;color:#191919}
+.inf{font-size:13px;margin:4px 0 12px;padding:0;list-style:none}.inf li{padding:3px 0;color:#384152}
+.leg{position:fixed;left:10px;bottom:24px;z-index:10;background:#fffffff0;border-radius:10px;padding:6px 9px;font-size:11px;box-shadow:0 1px 6px #0002;line-height:1.7}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#setup{position:fixed;inset:0;z-index:50;background:#f5f7fa;display:none;align-items:center;justify-content:center;padding:20px}
+#setup .bx{background:#fff;border-radius:16px;padding:22px;max-width:440px;box-shadow:0 4px 20px #0001;font-size:14px;line-height:1.6}
+#setup input{width:100%;padding:11px;font-size:15px;border:1px solid #ccd2dc;border-radius:8px;margin:8px 0}
+#setup button{width:100%;padding:11px;border:0;border-radius:8px;background:#1d2433;color:#fff;font-size:15px}
+.toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:#1d2433e8;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:30;display:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <form class="sbox" id="sf"><input id="q" placeholder="단지·건물·장소·주소 검색" autocomplete="off" enterkeyhint="search"><button>검색</button></form>
+  <div class="chips" id="pf"></div>
+  <div class="chips" id="cf"></div>
+  <div id="res"></div>
+</div>
+<div class="side">
+  <button id="blyr" title="지도 종류">🗺️</button>
+  <button id="bme" title="내 위치">📍</button>
+  <button id="ball" title="전체 단지 보기">🏠</button>
+</div>
+<div class="lyr" id="lyr">
+  <div class="t">지도 종류</div>
+  <label><input type="radio" name="mt" value="ROADMAP" checked>일반 지도</label>
+  <label><input type="radio" name="mt" value="SKYVIEW">위성 사진</label>
+  <label><input type="radio" name="mt" value="HYBRID">위성 + 도로명</label>
+  <div class="t">겹쳐 보기</div>
+  <label><input type="checkbox" value="TERRAIN">지형도</label>
+  <label><input type="checkbox" value="USE_DISTRICT">지적편집도(용도지역)</label>
+  <label><input type="checkbox" value="TRAFFIC">실시간 교통</label>
+  <label><input type="checkbox" value="ROADVIEW">로드뷰 가능 도로</label>
+  <label><input type="checkbox" value="BICYCLE">자전거길</label>
+</div>
+<div class="leg" id="leg"></div>
+<div class="sheet" id="sh"></div>
+<div class="toast" id="toast"></div>
+<div id="setup"><div class="bx">
+  <b style="font-size:16px">카카오 지도 키 입력</b>
+  <p>카카오 개발자 사이트의 <b>앱 키 → JavaScript 키</b>를 붙여넣어 주세요. 이 기기에만 저장됩니다.</p>
+  <input id="kin" placeholder="JavaScript 키">
+  <button id="kbtn">저장하고 지도 열기</button>
+  <p style="color:#6b7383;font-size:12px">키는 <a href="https://developers.kakao.com/console/app/1699442" target="_blank">카카오 개발자 → 내 앱 → 부동산</a>의 앱 키 메뉴에 있습니다.</p>
+</div></div>
+<script src="config.js"></script>
+<script>
+const APP_URL='https://claude.ai/artifact/By7SjBLmA54MNjzH3bYrfg';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eok=v=>{if(!v)return '-';const e=Math.floor(v/10000),m=v%10000;return e?(e+'억'+(m?' '+m.toLocaleString():'')):m.toLocaleString()+'만'};
+const eokS=v=>v?(v/10000).toFixed(v%10000?1:0).replace(/\.0$/,'')+'억':'?';
+const BANDS=[['전체',0,1e9,'#1d2433'],['5억 이하',0,50000,'#2e9e5b'],['5~6억',50000,60000,'#3a7bd5'],['6~8억',60000,80000,'#e08a1e'],['8억 이상',80000,1e9,'#d64545']];
+const color=p=>!p?'#8a92a3':p<=50000?'#2e9e5b':p<=60000?'#3a7bd5':p<=80000?'#e08a1e':'#d64545';
+const CATS=[['SW8','🚇 지하철'],['SC4','🏫 학교'],['PS3','🧸 어린이집'],['MT1','🛒 마트'],['HP8','🏥 병원'],['CS2','🏪 편의점'],['PK6','🅿️ 주차장'],['CE7','☕ 카페']];
+let map,ps,geo,clu,APTS=[],OVS=[],band=0,catMk=[],catOn=null,srchMk=null,meMk=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+function start(){
+  const key=(window.KAKAO_JS_KEY||localStorage.getItem('kjs')||'').trim();
+  if(!key){$('#setup').style.display='flex';return}
+  const s=document.createElement('script');
+  s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey='+encodeURIComponent(key);
+  s.onload=()=>kakao.maps.load(init);
+  s.onerror=()=>{$('#setup').style.display='flex';$('#setup p').innerHTML='지도를 불러오지 못했습니다. 키가 맞는지, 그리고 카카오 개발자 사이트 <b>플랫폼 → 웹</b>에 이 사이트 주소(<b>'+esc(location.origin)+'</b>)가 등록됐는지 확인해 주세요.'};
+  document.head.appendChild(s);
+}
+$('#kbtn').onclick=()=>{const v=$('#kin').value.trim();if(v){localStorage.setItem('kjs',v);location.reload()}};
+
+async function init(){
+  const K=kakao.maps;
+  map=new K.Map($('#map'),{center:new K.LatLng(37.45,127.15),level:9});
+  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  ps=new K.services.Places();geo=new K.services.Geocoder();
+  clu=new K.MarkerClusterer({map,averageCenter:true,minLevel:10,gridSize:70,disableClickZoom:false,
+    styles:[{width:'46px',height:'46px',background:'#1d2433d9',borderRadius:'50%',color:'#fff',textAlign:'center',fontWeight:'700',lineHeight:'46px',fontSize:'13px'}]});
+  // 지도 종류
+  document.querySelectorAll('#lyr input[name=mt]').forEach(r=>r.onchange=()=>map.setMapTypeId(K.MapTypeId[r.value]));
+  document.querySelectorAll('#lyr input[type=checkbox]').forEach(c=>c.onchange=()=>c.checked?map.addOverlayMapTypeId(K.MapTypeId[c.value]):map.removeOverlayMapTypeId(K.MapTypeId[c.value]));
+  $('#blyr').onclick=e=>{e.stopPropagation();const l=$('#lyr');l.style.display=l.style.display==='flex'?'none':'flex'};
+  document.addEventListener('click',e=>{if(!e.target.closest('#lyr,#blyr'))$('#lyr').style.display='none'});
+  $('#bme').onclick=myLoc;
+  $('#ball').onclick=()=>{fitAll();closeSheet()};
+  K.event.addListener(map,'zoom_changed',labelMode);
+  K.event.addListener(map,'click',()=>{closeSheet();$('#res').style.display='none'});
+  K.event.addListener(map,'idle',()=>{if(catOn)catSearch(catOn,true)});
+  // 가격 필터, 주변 시설
+  $('#pf').innerHTML=BANDS.map((b,i)=>`<span class="chip${i?'':' on'}" data-b="${i}">${b[0]}</span>`).join('');
+  $('#pf').onclick=e=>{const c=e.target.closest('[data-b]');if(!c)return;band=+c.dataset.b;$('#pf .on').classList.remove('on');c.classList.add('on');drawApts(true)};
+  $('#cf').innerHTML=CATS.map(c=>`<span class="chip" data-c="${c[0]}">${c[1]}</span>`).join('');
+  $('#cf').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const on=catOn===c.dataset.c;document.querySelectorAll('#cf .on').forEach(x=>x.classList.remove('on'));clearCat();catOn=on?null:c.dataset.c;if(catOn){c.classList.add('on');catSearch(catOn)}};
+  $('#leg').innerHTML=BANDS.slice(1).map(b=>`<div><i style="background:${b[3]}"></i>${b[0]}</div>`).join('')+'<div style="color:#8a92a3">최근 실거래 기준</div>';
+  // 검색
+  $('#sf').onsubmit=e=>{e.preventDefault();search($('#q').value.trim());$('#q').blur()};
+  $('#q').oninput=()=>{const v=$('#q').value.trim();if(!v){$('#res').style.display='none';return}localList(v)};
+  try{const r=await fetch('apts.json?'+Date.now());const j=await r.json();APTS=j.apts||[];window.UPD=j.upd}catch(e){toast('단지 목록을 불러오지 못했습니다')}
+  drawApts(false);
+  const h=decodeURIComponent(location.hash.slice(1));
+  const hit=APTS.find(a=>a.id===h);
+  if(hit){map.setLevel(4);map.setCenter(new K.LatLng(...hit.ll));openApt(hit)}else fitAll();
+}
+function fitAll(){const K=kakao.maps,b=new K.LatLngBounds();vis().forEach(a=>b.extend(new K.LatLng(...a.ll)));if(!b.isEmpty())map.setBounds(b,60,30,60,30)}
+const vis=()=>APTS.filter(a=>{const b=BANDS[band];return band===0||(a.p&&a.p>b[1]&&a.p<=b[2])||(band===1&&a.p&&a.p<=50000)});
+function drawApts(fit){
+  const K=kakao.maps;clu.clear();OVS=[];
+  vis().forEach(a=>{
+    const el=document.createElement('div');el.className='apt';el.style.setProperty('--c',color(a.p));
+    el.innerHTML=`${eokS(a.p)}<small>${esc(a.n)}</small>`;
+    el.onclick=e=>{e.stopPropagation();openApt(a)};
+    const ov=new K.CustomOverlay({position:new K.LatLng(...a.ll),content:el,yAnchor:1.25,clickable:true});
+    OVS.push([ov,el]);
+  });
+  clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
+}
+function labelMode(){const hid=map.getLevel()>7;OVS.forEach(([,el])=>el.classList.toggle('hid',hid))}
+function openApt(a){
+  const K=kakao.maps;map.panTo(new K.LatLng(...a.ll));
+  const [la,ln]=a.ll,nm=encodeURIComponent(a.n);
+  const inf=a.inf||{},IL={sw:'🚇',sc:'🏫',kg:'🧸',mt:'🛒',hp:'🏥'};
+  const infH=Object.keys(IL).filter(k=>inf[k]).map(k=>`<li>${IL[k]} ${esc(inf[k][0])} · ${inf[k][1].toLocaleString()}m · 도보 ${Math.max(1,Math.round(inf[k][1]/67))}분</li>`).join('');
+  const kv=[['면적',a.ar?a.ar+'㎡ (약 '+Math.round(a.ar/3.3058)+'평)':null],['세대수',a.hh?a.hh.toLocaleString()+'세대':null],['준공',a.yr?a.yr+'년':null],['난방',a.heat],['역',a.st?(a.st+(a.w?' · 도보 '+a.w+'분':'')):null],['호가',a.ask?eok(a.ask):null]].filter(x=>x[1]);
+  $('#sh').innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
+   <h2>${esc(a.n)}</h2><div class="rg">${esc(a.rg||'')}${a.reg?' · 규제지역':''}</div>
+   <div class="pr">${eok(a.p)}<small>${a.pd?'최근 실거래 '+esc(a.pd):'실거래 정보 없음'}</small></div>
+   <dl class="kv">${kv.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+   ${infH?`<div style="font-size:12px;color:#6b7383;font-weight:600">주변 시설</div><ul class="inf">${infH}</ul>`:''}
+   <div class="btns">
+    <a class="main" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${nm},${la},${ln}">카카오맵에서 열기</a>
+    <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${la},${ln}">로드뷰</a>
+    <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${la},${ln}">여기까지 길찾기</a>
+    <a href="#" onclick="nearby(${la},${ln});return false">주변 시설 표시</a>
+    <a target="_blank" rel="noopener" href="${APP_URL}" style="grid-column:1/3">앱에서 자세히 보기</a>
+   </div>`;
+  $('#sh').classList.add('on');$('#res').style.display='none';
+  history.replaceState(null,'','#'+a.id);
+}
+function closeSheet(){$('#sh').classList.remove('on');history.replaceState(null,'',location.pathname)}
+function nearby(la,ln){map.setLevel(4);map.setCenter(new kakao.maps.LatLng(la,ln));closeSheet();if(!catOn){const c=document.querySelector('#cf [data-c=SW8]');c.click()}else catSearch(catOn)}
+function clearCat(){catMk.forEach(m=>m.setMap(null));catMk=[]}
+function catSearch(code,quiet){
+  const K=kakao.maps;
+  if(map.getLevel()>6){if(!quiet)toast('지도를 조금 더 확대하면 주변 시설이 표시됩니다');clearCat();return}
+  ps.categorySearch(code,(d,st)=>{
+    clearCat();if(st!==K.services.Status.OK){if(!quiet)toast('이 범위에는 결과가 없습니다');return}
+    const ic=CATS.find(c=>c[0]===code)[1].split(' ')[0];
+    d.forEach(p=>{const el=document.createElement('div');el.style.cssText='background:#fff;border-radius:12px;padding:2px 6px;font-size:11px;box-shadow:0 1px 4px #0003;white-space:nowrap;cursor:pointer';el.textContent=ic+' '+p.place_name;
+      el.onclick=e=>{e.stopPropagation();placeSheet(p)};
+      const o=new K.CustomOverlay({position:new K.LatLng(p.y,p.x),content:el,yAnchor:.5,clickable:true,zIndex:1});o.setMap(map);catMk.push(o)});
+  },{useMapBounds:true});
+}
+function localList(v){
+  const L=APTS.filter(a=>(a.n+' '+(a.rg||'')+' '+(a.st||'')).includes(v)).slice(0,8);
+  const r=$('#res');
+  r.innerHTML=(L.length?'<div class="hd">우리 후보 단지</div>'+L.map(a=>`<div class="it" data-id="${a.id}"><b>${esc(a.n)}</b> · ${eok(a.p)}<small>${esc(a.rg||'')}</small></div>`).join(''):'')+'<div class="it" data-all="1"><b>🔍 “'+esc(v)+'” 전체 검색</b><small>건물·상가·학교·역·주소 등 카카오 지도 전체에서 찾기</small></div>';
+  r.style.display='block';bindRes();
+}
+function bindRes(){document.querySelectorAll('#res .it').forEach(e=>e.onclick=()=>{
+  if(e.dataset.id){const a=APTS.find(x=>x.id===e.dataset.id);map.setLevel(4);map.setCenter(new kakao.maps.LatLng(...a.ll));openApt(a)}
+  else if(e.dataset.all)search($('#q').value.trim());
+  else if(e.dataset.p){const p=JSON.parse(e.dataset.p);goPlace(p)}
+})}
+function search(v){
+  if(!v)return;const K=kakao.maps,r=$('#res');
+  const loc=APTS.filter(a=>(a.n+' '+(a.rg||'')).includes(v)).slice(0,5);
+  let html=loc.length?'<div class="hd">우리 후보 단지</div>'+loc.map(a=>`<div class="it" data-id="${a.id}"><b>${esc(a.n)}</b> · ${eok(a.p)}<small>${esc(a.rg||'')}</small></div>`).join(''):'';
+  let done=0,pl=[],ad=[];
+  const fin=()=>{if(++done<2)return;
+    if(ad.length)html+='<div class="hd">주소</div>'+ad.map(p=>`<div class="it" data-p='${esc(JSON.stringify(p))}'><b>${esc(p.place_name)}</b><small>${esc(p.address_name)}</small></div>`).join('');
+    if(pl.length)html+='<div class="hd">장소·건물</div>'+pl.map(p=>`<div class="it" data-p='${esc(JSON.stringify(p))}'><b>${esc(p.place_name)}</b><small>${esc(p.category_name||'')} · ${esc(p.road_address_name||p.address_name)}</small></div>`).join('');
+    if(!html)html='<div class="it"><b>검색 결과가 없습니다</b><small>다른 이름이나 주소로 검색해 보세요</small></div>';
+    r.innerHTML=html;r.style.display='block';bindRes()};
+  ps.keywordSearch(v,(d,st)=>{if(st===K.services.Status.OK)pl=d.slice(0,12).map(p=>({place_name:p.place_name,address_name:p.address_name,road_address_name:p.road_address_name,category_name:(p.category_name||'').split(' > ').slice(-1)[0],x:p.x,y:p.y,phone:p.phone,place_url:p.place_url}));fin()});
+  geo.addressSearch(v,(d,st)=>{if(st===K.services.Status.OK)ad=d.slice(0,3).map(p=>({place_name:p.address_name,address_name:(p.road_address&&p.road_address.address_name)||'',x:p.x,y:p.y}));fin()});
+}
+function goPlace(p){
+  const K=kakao.maps,pos=new K.LatLng(p.y,p.x);map.setLevel(3);map.setCenter(pos);
+  if(srchMk)srchMk.setMap(null);srchMk=new K.Marker({position:pos,map});
+  K.event.addListener(srchMk,'click',()=>placeSheet(p));placeSheet(p);
+}
+function placeSheet(p){
+  const nm=encodeURIComponent(p.place_name);
+  $('#sh').innerHTML=`<button class="x" onclick="closeSheet()">✕</button><h2>${esc(p.place_name)}</h2>
+  <div class="rg">${esc(p.category_name||'')}</div><dl class="kv">${p.road_address_name?`<dt>도로명</dt><dd>${esc(p.road_address_name)}</dd>`:''}${p.address_name?`<dt>지번</dt><dd>${esc(p.address_name)}</dd>`:''}${p.phone?`<dt>전화</dt><dd><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a></dd>`:''}</dl>
+  <div class="btns"><a class="main" target="_blank" rel="noopener" href="${p.place_url?esc(p.place_url):`https://map.kakao.com/link/map/${nm},${p.y},${p.x}`}">카카오맵 상세</a>
+  <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${p.y},${p.x}">로드뷰</a>
+  <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${p.y},${p.x}" style="grid-column:1/3">여기까지 길찾기</a></div>`;
+  $('#sh').classList.add('on');$('#res').style.display='none';
+}
+function myLoc(){
+  if(!navigator.geolocation)return toast('이 기기에서는 위치를 확인할 수 없습니다');
+  navigator.geolocation.getCurrentPosition(p=>{const K=kakao.maps,pos=new K.LatLng(p.coords.latitude,p.coords.longitude);
+    if(meMk)meMk.setMap(null);const el=document.createElement('div');el.style.cssText='width:16px;height:16px;border-radius:50%;background:#3a7bd5;border:3px solid #fff;box-shadow:0 0 0 2px #3a7bd5';
+    meMk=new K.CustomOverlay({position:pos,content:el,map});map.setLevel(5);map.setCenter(pos)},()=>toast('위치 권한을 허용해 주세요'),{enableHighAccuracy:true,timeout:8000});
+}
+start();
+</script>
+</body>
+</html>
