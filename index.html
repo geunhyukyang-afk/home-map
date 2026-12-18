@@ -99,13 +99,24 @@ const CATS=[['SW8','🚇 지하철'],['SC4','🏫 학교'],['PS3','🧸 어린�
 let WK=null,WKO=[],map,ps,geo,clu,APTS=[],OVS=[],band=0,catMk=[],catOn=null,srchMk=null,meMk=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 
+const HOME='https://geunhyukyang-afk.github.io/home-map/';
+function wrongPlace(){
+  const ok=location.origin==='https://geunhyukyang-afk.github.io'||/^http:\/\/(localhost|127\.0\.0\.1)/.test(location.origin);
+  if(ok)return false;
+  const u=HOME+location.hash;
+  try{location.replace(u)}catch(e){}
+  $('#setup').style.display='flex';
+  $('#setup .bx').innerHTML='<b style="font-size:16px">지도는 정식 주소에서만 열려요</b><p>지금은 파일이나 미리보기 화면으로 열려서 카카오가 지도를 막았어요. 아래 버튼을 누르면 바로 열립니다.</p><a href="'+esc(u)+'" target="_blank" rel="noopener" style="display:block;text-align:center;background:#1d2433;color:#fff;border-radius:10px;padding:12px;font-weight:700;text-decoration:none">지도 열기</a>';
+  return true;
+}
 function start(){
+  if(wrongPlace())return;
   const key=(window.KAKAO_JS_KEY||localStorage.getItem('kjs')||'').trim();
   if(!key){$('#setup').style.display='flex';return}
   const s=document.createElement('script');
   s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey='+encodeURIComponent(key);
   s.onload=()=>kakao.maps.load(init);
-  s.onerror=()=>{$('#setup').style.display='flex';$('#setup p').innerHTML='지도를 불러오지 못했습니다. 키가 맞는지, 그리고 카카오 개발자 사이트 <b>플랫폼 → 웹</b>에 이 사이트 주소(<b>'+esc(location.origin)+'</b>)가 등록됐는지 확인해 주세요.'};
+  s.onerror=()=>{$('#setup').style.display='flex';$('#setup .bx').innerHTML='<b style="font-size:16px">지도를 불러오지 못했어요</b><p>인터넷 연결이 잠시 끊겼거나 카카오 지도 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.</p><button onclick="location.reload()">다시 시도</button>'};
   document.head.appendChild(s);
 }
 $('#kbtn').onclick=()=>{const v=$('#kin').value.trim();if(v){localStorage.setItem('kjs',v);location.reload()}};
