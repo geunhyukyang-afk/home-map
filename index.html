@@ -113,7 +113,7 @@ $('#kbtn').onclick=()=>{const v=$('#kin').value.trim();if(v){localStorage.setIte
 async function init(){
   const K=kakao.maps;
   map=new K.Map($('#map'),{center:new K.LatLng(37.45,127.15),level:9});
-  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  if(innerWidth>=700)map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
   ps=new K.services.Places();geo=new K.services.Geocoder();
   clu=new K.MarkerClusterer({map,averageCenter:true,minLevel:10,gridSize:70,disableClickZoom:false,
     styles:[{width:'46px',height:'46px',background:'#1d2433d9',borderRadius:'50%',color:'#fff',textAlign:'center',fontWeight:'700',lineHeight:'46px',fontSize:'13px'}]});
