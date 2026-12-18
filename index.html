@@ -189,9 +189,9 @@ function drawApts(fit){
     const ov=new K.CustomOverlay({position:new K.LatLng(...a.ll),content:el,yAnchor:1,clickable:true});
     OVS.push([ov,el]);
   });
-  clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
+  clu.setMinLevel(REC&&RM?99:10);clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
 }
-function labelMode(){const hid=map.getLevel()>6;OVS.forEach(([,el])=>el.classList.toggle('hid',hid))}
+function labelMode(){const hid=map.getLevel()>(REC&&RM===1?11:6);OVS.forEach(([,el])=>el.classList.toggle('hid',hid))}
 function openApt(a){
   const K=kakao.maps;map.panTo(new K.LatLng(...a.ll));
   const [la,ln]=a.ll,nm=encodeURIComponent(a.n);
