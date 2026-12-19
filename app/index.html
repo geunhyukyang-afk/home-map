@@ -1175,7 +1175,7 @@ function goalHTML(){const m=MO(),g=m.goal;if(!PRO||!g||g==='rent'||g==='look'||!
   return `<div class="jhr ${v[0]}" style="margin:0 0 10px"><span><b>${v[1]}</b><small>${won(mb)} 집 기준 계약금·부대비용 약 ${won(need)} · 지금 ${won(+m.save||0)}${gap>0?' · 부족 '+won(gap):''}${v[2]?' · '+v[2]:''}</small></span></div>`}
 function admBtn(){const nb=$('mnb');if(nb)nb.style.display=isAdmin?'':'none';const m=$('mnu');if(!m)return;if(!isAdmin)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="admb">관리자</button>');else if(!isAdmin&&b)b.remove()}
 function setupHTML(){const me1=iAm()||WHO[0],ps=db?people():[],P=PRO||{},st=[['커플 연결',ps.length>1,'','상대가 로그인하면 자동 연결'],['내 정보 (연봉·재직·자산)',!!(P.inc?.[me1]&&P.join?.[me1]),'data-myed="s0"','받을 혜택·대출 한도 계산'],['직장·사는 곳·목적',!!(P.work?.[me1]&&P.home?.[me1]),'data-myed="s1"','출퇴근 시간·추천 지역 계산'],['카드 내역',!!Object.keys(mySp(me1)).length,'data-setgo="my-flow"','소비 습관·저축 여력 분석'],['보험',!!(typeof INS!=='undefined'&&INS&&Object.keys(INS).length),'data-setgo="my-det"','중복·부족 보장 확인']],dn=st.filter(x=>x[1]).length;if(dn===st.length)return '';
-  return `<div class="card" style="margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b>시작 순서 ${dn} / ${st.length}</b><small style="color:var(--sub)">채울수록 정확해져요</small></div>${dn?`<small style="display:block;margin:6px 0 2px;color:var(--sub);font-size:13px"><b style="color:#03a94d">완료</b> ${st.filter(x=>x[1]).map(x=>x[0]).join(' · ')}</small>`:''}${st.filter(x=>!x[1]).map(([t,ok,at,d])=>`<${at?'button':'div'} class="myr" ${at} style="padding:11px 0;background:none"><span class="mi" aria-hidden="true" style="${ok?'background:#e6f7ee;color:#03a94d':''}">${ok?'✓':'○'}</span><span style="flex:1">${t}<small style="display:block;font-weight:500;color:var(--sub);font-size:12.5px">${d}</small></span>${at&&!ok?'<b style="color:#3182f6">입력</b>':''}${at?'<span aria-hidden="true">›</span>':''}</${at?'button':'div'}>`).join('')}</div>`}
+  return `<div class="card" style="margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b>시작 순서 ${dn} / ${st.length}</b><small style="color:var(--sub)">채울수록 정확해져요</small></div>${dn?`<small style="display:block;margin:6px 0 2px;color:var(--sub);font-size:13px"><b style="color:#03a94d">완료</b> ${st.filter(x=>x[1]).map(x=>x[2]?`<button class="link" ${x[2]} style="font-size:13px;padding:6px 2px;color:var(--mid)">${x[0]} 수정</button>`:x[0]).join(' · ')}</small>`:''}${st.filter(x=>!x[1]).map(([t,ok,at,d])=>`<${at?'button':'div'} class="myr" ${at} style="padding:11px 0;background:none"><span class="mi" aria-hidden="true" style="${ok?'background:#e6f7ee;color:#03a94d':''}">${ok?'✓':'○'}</span><span style="flex:1">${t}<small style="display:block;font-weight:500;color:var(--sub);font-size:12.5px">${d}</small></span>${at&&!ok?'<b style="color:#3182f6">입력</b>':''}${at?'<span aria-hidden="true">›</span>':''}</${at?'button':'div'}>`).join('')}</div>`}
 let editPro=false;
 function incCard(){
   if(!PRO||editPro)return `<h3 style="margin-top:20px">우리 기준 설정</h3><p class="off">연봉과 직장을 넣으면 공고마다 '해당 / 해당 안 됨'과 출퇴근 거리를 보여 줘요.</p>${proForm()}`;
@@ -1433,7 +1433,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='2026.12.19 20:40';let isAdmin=false;
+const BUILD='2026.12.19 21:10';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -2020,12 +2020,13 @@ function upP(a){const pt=[],A=(n,t)=>{if(n)pt.push([n,t]);return n};let s=0;if(!
   const g='ABCD'[Math.min(3,'ABCD'.indexOf(g0)+dn.length)];return[s,pt,g,g0,dn]}
 const gTxt=a=>{const[,,g,g0]=upP(a);return g!==g0?`${g}등급 (${g0}→${g})`:`${g}등급`};
 const UPG={A:['높음','done'],B:['양호','go'],C:['보통',''],D:['낮음','hot']};
-function infHTML(a){const f=a.inf||{};const L=[['sc','초등학교'],['kg','어린이집·유치원'],['hp','병·의원'],['mt','대형마트'],['pk','공원']].filter(([k])=>f[k]);
+function infHTML(a){const f=a.inf||{};const L=[['sc','초등학교'],['ms','중학교'],['hs','고등학교'],['kg','어린이집·유치원'],['hp','병·의원'],['mt','대형마트'],['pk','공원']].filter(([k])=>f[k]);
   const wm=x=>x[2]?`도보 ${Math.max(1,Math.round(x[2]/67))}분`:x[1]<=1500?`도보 ${Math.max(1,Math.round(x[1]/67))}분`:`${(x[1]/1000).toFixed(1)}km`;
   const S=[];if(a.pop!=null)S.push(['인구 5년',`${a.pop>0?'▲':'▼'}${Math.abs(a.pop)}%`,a.pop>0?'up':'dn']);if(a.sup!=null)S.push(['2년 내 입주',`${a.sup.toLocaleString()}세대`,a.sup>=3000?'dn':'']);
+  if(f.ac!=null)S.push(['학원 (1km 안)',`${f.ac.toLocaleString()}곳`,f.ac>=100?'up':'']);
   if(!L.length&&!S.length)return '';
-  return `<h3 class="h3b">생활 인프라</h3>${L.length?`<div class="ai">${L.map(([k,t])=>`<div><span>${t}</span><b>${wm(f[k])} <small>${esc(f[k][0])}</small></b></div>`).join('')}</div>`:''}
-  ${S.length?`<div class="ai" style="margin-top:8px">${S.map(([k,v,c])=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`).join('')}</div>`:''}<p class="nt">초등학교 도보 10분 이내가 실수요 선호 기준</p>`}
+  return `<h3 class="h3b">학교·생활 인프라</h3>${L.length?`<div class="ai">${L.map(([k,t])=>`<div><span>${t}</span><b>${wm(f[k])} <small>${esc(f[k][0])}</small></b></div>`).join('')}</div>`:''}
+  ${S.length?`<div class="ai" style="margin-top:8px">${S.map(([k,v,c])=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`).join('')}</div>`:''}<p class="nt">초등학교 도보 10분 이내가 실수요 선호 기준 · 학교·학원은 카카오 지도 기준 가장 가까운 곳이며 배정 학교와 다를 수 있음</p>`}
 function stHTML(a,c){const cash=aCash();if(!cash)return '';const P=c.P,K=aKB(a),m=MO(),g=upP(a)[2];
   const cost=Math.round(Math.max(0,P*.011-(m.first?200:0))+P*.009),o=c.q.best,w=aq(P,K,cash,a.reg,true).best,jt=a.jt||0;
   const R=[];
