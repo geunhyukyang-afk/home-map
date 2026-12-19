@@ -1,7 +1,7 @@
-name: 실거래가 자동 갱신
+name: 실거래가 매시간 자동 갱신
 on:
   schedule:
-    - cron: '17 21 * * *'   # 매일 오전 6시 17분 (한국 시간)
+    - cron: '7 * * * *'   # 매시간 7분
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,7 +22,8 @@ jobs:
       - name: 받기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python3 auto/fetch.py 12
+        run: |
+          if [ "$(TZ=Asia/Seoul date +%H)" = "06" ] || [ ! -d auto/xv ] || [ -z "$(ls auto/xv 2>/dev/null)" ]; then python3 auto/fetch.py 12 full; else python3 auto/fetch.py 12; fi
       - name: 만들기
         env:
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
