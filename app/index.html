@@ -438,6 +438,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .obs{list-style:none;padding:0;margin:10px 0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.obs li{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center;font-size:13.5px;font-weight:600}.obs i{display:block;font-style:normal;font-weight:800;color:var(--blue);margin-bottom:2px}
 .atop .ath{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.vsgo{order:2;margin-left:auto;font-size:13px}.owi{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:inherit}.gu{color:#e5484d}.gd{color:#3182f6}
 .tnr{border:1px solid #ffd6a5;background:#fff8ef;border-radius:14px;padding:12px 14px 4px;margin-bottom:10px}.tnh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tnh b{font-size:15.5px}.tnh small{font-size:13px;color:var(--sub);white-space:nowrap}.tnr .more{background:none}
+details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{border-top:1px solid var(--line)}.myd>summary::after{display:none}.myd>summary.myr{min-height:0;font-weight:400;font-size:inherit}.myd>summary.tdr{min-height:0;font-weight:400}.myd>summary{list-style:none;cursor:pointer}.myd>summary::-webkit-details-marker{display:none}.myd[open]>summary .chv{transform:rotate(90deg)}.chv{transition:transform .15s;color:var(--sub)}.myl>*+*{border-top:1px solid var(--line)}.mydb{padding:4px 14px 12px}.mydb .myr{padding:10px 0}.mydb .row{padding-left:0;padding-right:0}.tdy .myd{border-top:1px solid #f2f4f6}.tdy .myd>summary{border-top:0}.tdy .mydb{padding:0 0 8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -668,7 +669,12 @@ const WHO=['근혁','가영'];// 우리 지도(카카오맵) · home-map 페이�
 const HM_URL='https://geunhyukyang-afk.github.io/home-map/',HM_LIVE=true;
 document.addEventListener('click',e=>{const m=$('mnu');if(m&&!m.hidden&&!e.target.closest('#mnu,#mnb')){m.hidden=true;$('mnb').setAttribute('aria-expanded','false')}});
 document.addEventListener('change',e=>{if(e.target.id==='bage'){store.set('hc-bage',+e.target.value);renderBen()}});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-aw],[data-cars],[data-strict],[data-afk],[data-chp]');if(!t)return;const y=scrollY;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Math.abs(scrollY-y)>40&&!document.querySelector('#sheet[open]'))scrollTo(0,y)}))},true);
+// 누른 자리 그대로: 화면 이동 버튼(탭·메뉴·바로가기)이 아니면 다시 그려도 스크롤 위치 유지
+const NAVSEL='[data-tab],[data-my],[data-vsgo],[data-bopen],[data-avw],[data-sht],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button,summary,[role=button],select,input');if(!t||t.closest(NAVSEL))return;
+  const dlg=document.querySelector('#sheet[open]'),y=scrollY,ds=dlg?[dlg.scrollTop,$('sh').scrollTop]:null;
+  const fix=()=>{if(dlg){if(Math.abs(dlg.scrollTop-ds[0])>40)dlg.scrollTop=ds[0];if(Math.abs($('sh').scrollTop-ds[1])>40)$('sh').scrollTop=ds[1]}else if(Math.abs(scrollY-y)>40)scrollTo(0,y)};
+  requestAnimationFrame(()=>requestAnimationFrame(fix));setTimeout(fix,120)},true);
 let TOPIDS=[];const KMAP=(id,mode)=>{const g=CM.wloc||{},a=g['근혁'],b=g['가영'],L=(MLIST.length?MLIST:APT.map(a=>({a})));
   if(!HM_LIVE){const x=(L.find(v=>v.a.id===id)||L.find(v=>v.a.ll)||{}).a;return x?.ll?`https://map.kakao.com/link/map/${encodeURIComponent(x.n)},${x.ll[0]},${x.ll[1]}`:'https://map.kakao.com'}
   let r={};try{const X=APT.filter(v=>v.ll).map(v=>({a:v,c:aClass(v)})),top=TOPIDS.length?TOPIDS:recTop(X).map(x=>x.a.id);
@@ -1100,12 +1106,12 @@ function ownHTML(){if(!PRO)return '';const o=PRO.own,a=o&&APT.find(x=>x.id===o.i
    <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가 시세 69% 가정·1주택 특례, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p><button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
 const maxBuy=()=>{const c=aCash();if(!c)return 0;let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/1000)*1000};
 function tenRisk(){if(!PRO)return [];return WHO.map(w=>[w,tenure(w)]).filter(([,t])=>t!=null&&t<12).map(([w,t])=>{const[y,m]=PRO.join[w].split('-').map(Number);return{w,t,d:`${y+1}.${String(m).padStart(2,'0')}`}})}
-function tenHTML(){const R=tenRisk();if(!R.length)return '';const x=R[0];let alt=0;
+function tenHTML(who){const R=tenRisk().filter(r=>r.w===who);if(!R.length)return '';const x=R[0];let alt=0;
   const mx=maxBuy;
   const sv=PRO.inc;try{PRO.inc={...sv,[x.w]:0};alt=mx()}catch{}PRO.inc=sv;const full=mx();
   const T=[['정책대출 (디딤돌·보금자리·신생아)','b','재직기간 요건 없음 · 입사 후 급여 연환산으로 소득 인정 · 급여명세서·재직증명서'],['은행 주담대','b','대부분 연환산 인정 · 은행별 최소 재직 3~6개월 기준 상이 · 사전 상담 필수'],['신용대출 (계약금·잔금 보충)','r','재직 1년 미만은 한도 축소·거절 잦음 · 자금 계획에서 제외'],['청약 일반공급·신혼 특공','g','재직기간 무관 · 소득은 연환산 기준'],['생애최초 특공','b','소득세 통산 5년 이상 납부 필요 · 홈택스 납부내역 확인']];
-  return `<div class="tnr"><div class="tnh"><b>⚠️ ${x.w} 재직 ${tlab(x.t)}</b><small>1년 되는 달 ${x.d}</small></div>
-   <div class="mys2" style="margin:8px 0 4px"><div><span>소득 인정 시</span><b>${won(full)}</b></div><div><span>${x.w} 소득 미인정 시</span><b class="gu">${won(alt)}</b></div><div><span>차이</span><b>${won(Math.max(0,full-alt))}</b></div></div>
+  return `<div class="tnr"><div class="tnh"><b>재직 1년 미만 · 대출 영향</b><small>1년 되는 달 ${x.d}</small></div>
+   <div class="mys2" style="margin:8px 0 4px"><div><span>내 소득 인정 시</span><b>${won(full)}</b></div><div><span>소득 미인정 시</span><b class="gu">${won(alt)}</b></div><div><span>차이</span><b>${won(Math.max(0,full-alt))}</b></div></div>
    <details class="more"><summary>대출·청약 영향 ${T.length}가지</summary><div class="ck2">${T.map(([t,c,d])=>`<p><b>${t} <em class="pj ${c==='b'?'':c}">${c==='g'?'영향 없음':c==='r'?'어려움':'조건부 가능'}</em></b><span>${d}</span></p>`).join('')}</div>
    <p class="sec" style="margin-top:12px">돌파 방법</p><ol class="bsteps">${[
 ['분양·청약으로 가기','계약금 10%만 내 돈 · 중도금은 집단대출(개인 재직 심사 약함) · 잔금 대출은 입주 때라 그땐 재직 1년 넘음'],
@@ -1117,28 +1123,40 @@ function tenHTML(){const R=tenRisk();if(!R.length)return '';const x=R[0];let alt
 ['사전 심사 3곳','주거래 은행 + 인터넷은행 + 주택금융공사(1688-8114) 상담 · 가심사 결과 받고 단지 확정']
 ].map(([t,d])=>`<li><b>${t}</b> · ${d}</li>`).join('')}</ol>
    <p class="nt">계약 전 은행 2곳 이상 사전 심사 권장 · 보수적으로는 ${x.w} 소득 미인정 금액 기준으로 단지 선택 · 2026.12 기준</p></div></details></div>`}
+const iAm=()=>{const w=me&&whoMap[me];return WHO.includes(w)?w:null};
+function meHTML(){const w=iAm();if(!w||!PRO)return '';const t=tenure(w),inc=PRO.inc?.[w],j=PRO.join?.[w];
+  const it=[['재직 기간',t!=null?tlab(t):'미입력',j?`입사 ${j.replace('-','.')}`:''],['소득 기준',inc?pct(inc)+'%':'미입력',inc?`월 ${Math.round(mon$(inc))}만`:''],['만 나이',age(w)!=null?age(w)+'세':'-','']];
+  return `<p class="sec">내 정보 · ${esc(w)}</p><div class="card myf"><div class="mys2">${it.map(([k,v,sb])=>`<div><span>${k}</span><b>${v}</b>${sb?`<small style="display:block;font-size:12px;color:var(--sub)">${sb}</small>`:''}</div>`).join('')}</div>${tenHTML(w)?'<div style="margin-top:10px">'+tenHTML(w)+'</div>':''}<button class="link" data-myed="1">내 정보 수정</button></div>`}
 function myTop(){
-  const ps=db?people():[],m=MO(),r=PRO?aRec():null;
-  const favA=APT.filter(a=>hearts(a.id).length).length,favC=D.filter(x=>ps.some(u=>mk(u,x.id).i==='yes')).length,ckN=me?APT.filter(a=>ckOf(me,a.id).length).length:0;
-  const row=(ic,t,v,at)=>`<button class="myr" ${at}><span class="mi" aria-hidden="true">${ic}</span><span>${t}</span><b>${v}</b><span aria-hidden="true">›</span></button>`;
+  const ps=db?people():[],m=MO();
+  const rowD=(k,ic,t,v,body)=>`<details class="myd" data-k="my-${k}"${OPEN.has('my-'+k)?' open':''}><summary class="myr"><span class="mi" aria-hidden="true">${ic}</span><span>${t}</span><b>${v}</b><span class="chv" aria-hidden="true">›</span></summary><div class="mydb">${body}</div></details>`;
+  const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a)),ci=D.filter(x=>!ap.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes')),cl=[...ap,...ci];
+  const rt=RT.map(id=>APT.find(a=>a.id===id)).filter(Boolean);
+  const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[];
   const ar=AF.ar||[0,0],arT=!ar[0]&&!ar[1]?'15~39평 우선':ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상';
-  return `<div class="myh"><div class="myav" aria-hidden="true">${WHO.map(w=>esc(w[0])).join('♥')}</div><div><b>${WHO.map(esc).join(' ♥ ')}</b><small>${db?(ps.length>1?'둘이 함께 보는 중':'함께 보기 연결됨'):'로그인하면 둘의 기록이 모여요'}${me&&whoMap[me]?' · 나는 '+esc(whoMap[me]):''}</small></div></div>
-  <div class="mys">${[['찜 단지',favA],['관심 청약',favC],['임장 체크',ckN]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-  ${tenHTML()}
-  ${PRO?`<div class="card myf"><div class="mys2">${[['보유 자금',hasMoney()?won(m.save):'미입력'],['매수 가능가',PRO?won(maxBuy()):'-'],['월 저축',m.monthly?won(m.monthly):'-']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div><button class="link" data-myed="1">자금·연봉 수정</button></div>`:''}
-  <p class="sec">내 활동</p><div class="myl">${row('♥','관심 단지',favA+'곳','data-my="apt:fav"')}${row('🗺','임장 코스',RT.length?RT.length+'곳':'만들기','data-my="apt:route"')}${row('📋','관심 청약',favC+'건','data-my="week"')}${row('🎁','받을 혜택','보기','data-my="ben"')}</div>
-  ${bothHTML()}${ownHTML()}
-  <p class="sec">우리 조건</p><div class="myl">${row('🚗','출퇴근 차량',NCAR()?NCAR()+'대':'없음','data-my="apt:filter"')}${row('📐','선호 평형','전용 '+arT,'data-my="apt:filter"')}${row('⏱','출퇴근 기준','차 1시간 · 최대 2시간','data-my="apt:filter"')}</div>
-  <p class="sec" style="margin-top:18px">자금·소득 상세</p>`}
-const mySet=()=>`<div class="myset"><p class="sec">설정</p><div class="myl"><button class="myr" data-my="week:alarm"><span class="mi" aria-hidden="true">🔔</span><span>알림 설정</span><b>캘린더 연동</b><span aria-hidden="true">›</span></button></div></div>`;
+  return `<div class="myh"><div class="myav" aria-hidden="true">${WHO.map(w=>esc(w[0])).join('♥')}</div><div><b>${WHO.map(esc).join(' ♥ ')}</b><small>${db?(ps.length>1?'둘이 함께 보는 중':'함께 보기 연결됨'):'로그인하면 둘의 기록이 모여요'}</small></div></div>
+  ${meHTML()}
+  <p class="sec">함께 보는 정보</p>
+  ${PRO?`<div class="card myf"><div class="mys2">${[['보유 자금',hasMoney()?won(m.save):'미입력'],['매수 가능가',won(maxBuy())],['월 저축',m.monthly?won(m.monthly):'-']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`:''}
+  ${bothHTML()}
+  <div class="myl">
+  ${rowD('c','📋','관심 청약',cl.length+'건',cl.length?cl.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'<p class="nt">청약 탭에서 관심을 누르면 여기에 모여요</p>')}
+  ${rowD('r','🗺','임장 코스',rt.length?rt.length+'곳':'없음',rt.length?rt.map((a,i)=>`<button class="myr" data-apt="${a.id}"><span class="mi">${i+1}</span><span>${esc(a.n)}</span><b>${kr(aClass(a).P)}</b><span aria-hidden="true">›</span></button>`).join(''):'<p class="nt">단지 화면의 임장 동선에서 고르면 여기에 모여요</p>')}
+  ${rowD('b','🎁','받을 혜택',bn.length+'개',bn.length?`<p class="nt" style="margin:0">${bn.map(b=>esc(b.n)).join(' · ')}</p>`:'<p class="nt">해당 혜택 없음</p>')}
+  <button class="myr" data-aff="1"><span class="mi" aria-hidden="true">⚙️</span><span>우리 조건</span><b>차 ${NCAR()}대 · 전용 ${arT}</b><span aria-hidden="true">›</span></button>
+  ${rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>근혁</b> 구글 캘린더 앱에서 '근혁x가영 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>가영</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
+  </div>
+  ${ownHTML()}`}
+const mySet=()=>'';
 function renderUs(){
-  if(!db){$('usv').innerHTML=myTop()+incCard()+benCard()+insCard()+loanCard()+'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>'+mySet();return}
+  const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득·보험·대출 상세</summary><div class="mb">${h}</div></details>`;
+  if(!db){$('usv').innerHTML=myTop()+fd(incCard()+benCard()+insCard()+loanCard())+'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>'+mySet();return}
   const ps=people();
   const both=D.filter(x=>ps.length>1&&ps.every(u=>mk(u,x.id).i==='yes'));
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a));
   const one=D.filter(x=>!both.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes'));
   const grp=(t,xs)=>xs.length?`<p class="sec">${t} ${xs.length}</p>`+xs.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'';
-  $('usv').innerHTML=whoPick()+myTop()+incCard()+benCard()+insCard()+loanCard()+((grp('신청 완료',ap)+grp('공동 관심',both)+grp('1인 관심',one))||'')+mySet();
+  $('usv').innerHTML=whoPick()+myTop()+fd(incCard()+benCard()+insCard()+loanCard());
 }
 // ── 알림 신청: 공고의 접수·마감·발표일을 아침 9시 알림으로 ──
 let dl=null,alarmOpen=null;
@@ -1979,14 +1997,13 @@ function rgHTML(L){
     return `<div class="rgc"><div class="rgh"><i>${i+1}</i><b>${esc(r.k)}</b><small>후보 ${r.xs.length}곳 · ${kr(lo)}~</small></div>${r.xs.slice(0,3).map((x,j)=>{const o=x.c.q.best;return `<button class="rgr" data-apt="${x.a.id}"><span>${j+1}</span><span><b>${esc(x.a.n)}</b><small>전용 ${jpy(x.a)}평${x.a.w!=null?' · 역 '+x.a.w+'분':''}${x.a.yr?' · '+x.a.yr+'년':''}</small></span><em>${kr(x.c.P)}<small class="${o.ok?'g':''}">${o.ok?'매수 가능':x.c.soon?x.c.soon+'개월 뒤':'자금 부족'}</small></em></button>`}).join('')}</div>`}).join('')}</div>${R.length>N?`<button class="amore" data-topn="1">${R.length-N}개 지역 더 보기</button>`:''}`}
 function todayHTML(L){
   if(!PRO)return `<div class="tdy"><b>3가지만 넣으면 우리 순위가 나와요</b><ol class="obs"><li><i>1</i>두 사람 연봉</li><li><i>2</i>직장 위치</li><li><i>3</i>모은 돈</li></ol><button class="btn" data-myed="1" style="width:100%;border:0">시작하기</button></div>`;
-  const T=recTop(L),R=[];
-  for(const r of tenRisk())R.push(['⚠️',`${r.w} 재직 ${tlab(r.t)} · 대출 확인`,`1년 ${r.d}`,'data-my="us"']);
+  const T=recTop(L),R=[],X=[];
   if(T[0]){const x=T[0],j=prJ(x.a,x.c.P);R.push(['🏆',`추천 1위 ${x.a.n}`,`${kr(x.c.P)}${j?' · '+j.w:''}`,`data-apt="${x.a.id}"`])}
   for(const [a,t] of alertHTML(true).slice(0,2))R.push(['🔔',a.n,t,`data-apt="${a.id}"`]);
-  const C=D.filter(x=>dated(x)&&next(x).t!=='종료'&&(g=>g&&g[2]>=3)(cgr(x)));if(C.length)R.push(['📋',`넣을 만한 청약 ${C.length}건`,esc(next(C[0]).t),'data-my="week"']);
-  const ps=db?people():[],both=APT.filter(a=>ps.length>1&&hearts(a.id).length>=2);if(both.length)R.push(['💞',`둘 다 좋아요 ${both.length}곳`,'같이 보기','data-my="us"']);
-  if(!R.length)return '';
-  return `<div class="tdy"><div class="tdh"><b>오늘 볼 것</b><small>${now.getMonth()+1}월 ${now.getDate()}일</small></div>${R.slice(0,4).map(([i,t,v,at])=>`<button class="tdr" ${at}><span aria-hidden="true">${i}</span><b>${esc(t)}</b><small>${v}</small></button>`).join('')}</div>`}
+  const C=D.filter(x=>dated(x)&&next(x).t!=='종료'&&(g=>g&&g[2]>=3)(cgr(x)));if(C.length)X.push(`<details class="myd" data-k="td-c"${OPEN.has('td-c')?' open':''}><summary class="tdr"><span aria-hidden="true">📋</span><b>넣을 만한 청약 ${C.length}건</b><small>${esc(next(C[0]).t)} ›</small></summary><div class="mydb">${C.slice(0,5).map(x=>row(x,`<span class="lab ${next(x).c}">${esc(next(x).t)}</span>`)).join('')}</div></details>`);
+  const ps=db?people():[],both=APT.filter(a=>ps.length>1&&hearts(a.id).length>=2);for(const a of both.slice(0,2))R.push(['💞',a.n,'둘 다 좋아요',`data-apt="${a.id}"`]);
+  if(!R.length&&!X.length)return '';
+  return `<div class="tdy"><div class="tdh"><b>오늘 볼 것</b><small>${now.getMonth()+1}월 ${now.getDate()}일</small></div>${R.slice(0,4).map(([i,t,v,at])=>`<button class="tdr" ${at}><span aria-hidden="true">${i}</span><b>${esc(t)}</b><small>${v}</small></button>`).join('')}${X.join('')}</div>`}
 function topHTML(L){
   const cash=aCash(),GMN=new Set(gmItems(L).filter(g=>g.k==='now').map(g=>g.a.id)),T=recTop(L),drop=L.filter(({a,c})=>!c.bad.length&&recWhy(a)).length;if(!T.length)return '';
   const H=store.get('hc-rkh',{}),ids=T.map(x=>x.a.id);TOPIDS=ids;if(!H[TODAY]){H[TODAY]=ids;const ks=Object.keys(H).sort();while(ks.length>3)delete H[ks.shift()];store.set('hc-rkh',H)}
@@ -2447,7 +2464,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.tgtx){saveMine('apt-'+b.dataset.tgtx,{tp:0});toast('알림을 껐어요');aSheet()}
   else if(b.dataset.aseg){ASEG=b.dataset.aseg;ACN=20;store.set('hc-aseg',ASEG);renderApt()}
   else if(b.dataset.acmore){const y=scrollY;ACN+=30;renderApt();scrollTo(0,y)}
-  else if(b.dataset.aff){cur='apt:__f';afSheet();$('sheet').showModal()}
+  else if(b.dataset.aff){cur='apt:__f';afSheet();$('sheet').showModal();if(tab==='us')$('sheet').addEventListener('close',()=>renderUs(),{once:true})}
   else if(b.dataset.fpt){const[i,v]=b.dataset.fpt.split(':');FPT[i]=+v;aSheet()}
   else if(b.dataset.chp){CHP=b.dataset.chp;store.set('hc-chp',CHP);aSheet()}
   else if(b.dataset.cars!=null){store.set('hc-cars',+b.dataset.cars);TOPIDS=[];renderApt();renderRec()}
@@ -2464,7 +2481,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.vsgo){AVW='rank';RK='vs';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0)}
   else if(b.dataset.ownsv){const id=$('ownid').value,pr=Math.round(parseFloat($('ownp').value)*10000)||0,d=$('ownd').value;if(!id||!pr){toast('단지와 매수가를 넣어 주세요');return}PRO.own={id,p:pr,d};if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>toast('저장 권한이 없어요'));renderUs()}
   else if(b.dataset.ownrm){delete PRO.own;if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>{});renderUs()}
-  else if(b.dataset.myed){editPro=true;renderUs();scrollTo(0,0)}
+  else if(b.dataset.myed){editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
   else if(b.dataset.bopen){const d=document.querySelector(`#p-ben details[data-k="bf-${b.dataset.bopen}"]`);if(d){d.open=true;OPEN.add('bf-'+b.dataset.bopen);d.scrollIntoView({block:'center',behavior:'smooth'})}}
   else if(b.dataset.bcat){BCAT=b.dataset.bcat;store.set('hc-bcat',BCAT);renderBen()}
   else if(b.dataset.bst){const[id,i]=b.dataset.bst.split(':');saveMine('bf-'+id,{n:i==='0'?'':i})}
