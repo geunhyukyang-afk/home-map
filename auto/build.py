@@ -5,16 +5,19 @@ def sido(cd,full):
     if full in SH:return SH[full]
     return '광주' if cd[:3] in('122','123') else '전남'
 G=collections.defaultdict(list)
-for f in glob.glob('auto/x/*.xml'):
-    cd=f.split('/')[-1][:5]
+VK=set()
+for f in glob.glob('auto/x/*.xml')+glob.glob('auto/xv/*.xml'):
+    cd=f.split('/')[-1][:5];vl='/xv/' in f
     for it in re.findall(r'<item>(.*?)</item>',open(f).read(),re.S):
         g=lambda k:(re.search(f'<{k}>(.*?)</{k}>',it) or [None,''])[1].strip()
         if g('cdealDay'):continue
-        try:G[(cd,g('umdNm'),g('jibun'),g('aptNm'))].append((float(g('excluUseAr')),int(g('dealAmount').replace(',','')),int(g('buildYear') or 0),int(g('floor') or 0),'%s.%02d.%02d'%(g('dealYear')[2:],int(g('dealMonth')),int(g('dealDay'))),g('dealingGbn')=='직거래'))
+        try:
+            if vl:VK.add((cd,g('umdNm'),g('jibun'),g('mhouseNm')))
+            G[(cd,g('umdNm'),g('jibun'),g('mhouseNm') if vl else g('aptNm'))].append((float(g('excluUseAr')),int(g('dealAmount').replace(',','')),int(g('buildYear') or 0),int(g('floor') or 0),'%s.%02d.%02d'%(g('dealYear')[2:],int(g('dealMonth')),int(g('dealDay'))),g('dealingGbn')=='직거래'))
         except Exception:pass
 cand=[];SZ={}
 for k,v in G.items():
-    b=collections.Counter(round(x[0]) for x in v if 49<=x[0]<=132)
+    b=collections.Counter(round(x[0]) for x in v if (33 if k in VK else 49)<=x[0]<=132)
     if not b:continue
     ar,n=b.most_common(1)[0]
     if n<2:continue
@@ -29,7 +32,7 @@ for k,v in G.items():
     for a2,_ in b.most_common(6):
         if abs(a2-ar)<=2 or any(abs(a2-z[0])<=2 for z in sz):continue
         u=sorted(clean([x for x in v if abs(x[0]-a2)<=2]),key=lambda x:x[4])
-        if u:sz.append([a2,u[-1][1],u[-1][4],u[-1][3]])
+        if u:sz.append([a2,u[-1][1],u[-1][4],u[-1][3],[[x[4],x[3],x[1]] for x in u[-6:]]])
     SZ[k]=sorted(sz)[:4]
     cand.append((k,ar,t))
 print('단지',len(G),'후보',len(cand),flush=True)
@@ -61,6 +64,7 @@ def one(c):
     if s:
         n0=s[0]['place_name'].split(' ')[0];e['st']=n0[:-1] if n0.endswith('역') else n0;e['w']=round(int(s[0]['distance'])*1.3/67)
     if SZ.get(c[0]):e['sz']=SZ[c[0]]
+    if c[0] in VK:e['ty']='빌라'
     return sd,e
 out=collections.defaultdict(list);done=0
 with cf.ThreadPoolExecutor(8) as ex:
