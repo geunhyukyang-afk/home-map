@@ -50,7 +50,7 @@
 #setup button{width:100%;padding:11px;border:0;border-radius:8px;background:#1d2433;color:#fff;font-size:15px}
 .toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:#1d2433e8;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:30;display:none}
 .fp .av .rk{position:absolute;top:-8px;right:-10px;min-width:20px;height:20px;border-radius:10px;background:#ffcd00;color:#191919;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px}
-.fp.top{z-index:3}.fp.top .nm{background:#191919;color:#ffcd00}
+.fp.rtop{z-index:3}.fp.rtop .nm{background:#191919;color:#ffcd00}
 .rec{border-left:4px solid var(--c);background:#f7f8fa;border-radius:8px;padding:8px 10px;margin:8px 0;display:grid;gap:2px;font-size:13.5px}.rec b{color:#191919}.rec span{color:#333d4b}
 .btns a.nv{background:#03c75a;color:#fff}.btns a.kb{background:#ffbc00;color:#191919}
 </style>
@@ -181,15 +181,15 @@ function drawWork(){
 function fitAll(){const K=kakao.maps,b=new K.LatLngBounds();vis().forEach(a=>b.extend(new K.LatLng(...a.ll)));if(!b.isEmpty())map.setBounds(b,60,30,60,30)}
 const vis=()=>APTS.filter(a=>{if(REC&&RM&&!MODES[RM][1](a))return false;const b=BANDS[band];return band===0||(a.p&&a.p>b[1]&&a.p<=b[2])||(band===1&&a.p&&a.p<=50000)});
 function drawApts(fit){
-  const K=kakao.maps;clu.clear();OVS=[];
+  const K=kakao.maps;clu.clear();OVS.forEach(o=>o[0].setMap(null));OVS=[];
   vis().forEach(a=>{
-    const el=document.createElement('div'),rc=REC&&REC[a.id];el.className='fp'+(rc&&rc[1]?' top':'');el.style.setProperty('--c',rc?GC[rc[0]]:REC?'#b0b8c1':color(a.p));
+    const el=document.createElement('div'),rc=REC&&REC[a.id];el.className='fp'+(rc&&rc[1]?' rtop':'');el.style.setProperty('--c',rc?GC[rc[0]]:REC?'#b0b8c1':color(a.p));
     el.innerHTML=`<div class="av">${eokS(a.p)}${rc&&rc[1]?`<b class="rk">${rc[1]}</b>`:''}</div><div class="nm">${esc(a.n)}</div>`;
     el.onclick=e=>{e.stopPropagation();openApt(a)};
     const ov=new K.CustomOverlay({position:new K.LatLng(...a.ll),content:el,yAnchor:1,clickable:true});
     OVS.push([ov,el]);
   });
-  clu.setMinLevel(REC&&RM?99:10);clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
+  if(REC&&RM)OVS.forEach(o=>o[0].setMap(map));else clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
 }
 function labelMode(){const hid=map.getLevel()>(REC&&RM===1?11:6);OVS.forEach(([,el])=>el.classList.toggle('hid',hid))}
 function openApt(a){
