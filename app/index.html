@@ -492,7 +492,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 <body>
 <header>
   <div class="wrap" style="padding-bottom:0">
-    <div class="hd"><img src="icon.jpg" alt=""><h1>커플부동산</h1><small id="upd">기준 2026.12.19(토) · LH·GH·SH·청약홈 공고 확인</small><button class="mnb" id="mnb" aria-label="메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden>
+    <div class="hd"><img src="icon.jpg" alt="" id="hlogo" style="object-fit:cover"><h1>커플부동산</h1><small id="hnm" style="margin-left:8px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;font-weight:600"></small><small id="upd">기준 2026.12.19(토) · LH·GH·SH·청약홈 공고 확인</small><button class="mnb" id="mnb" aria-label="메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden>
 <p>아파트</p><button data-my="apt:list">추천</button><button data-my="apt:map">지도</button><button data-my="apt:rank">시장</button><button data-my="apt:talk">후기</button><button data-my="apt:route">임장 동선</button><button data-my="apt:guide">계약 체크리스트</button>
 <p>청약</p><button data-my="week">이번 주</button><button data-my="all">전체 공고</button>
 <p>마이</p><button data-my="us">마이페이지</button><button data-my="ben">혜택</button><button data-my="plan">계획</button><button data-my="calc">계산기</button>
@@ -675,7 +675,7 @@ const BASE1=381.3363, BASE2=586.627;
 const WHO=['근혁','가영'];// 우리 지도(카카오맵) · home-map 페이지가 배포되면 HM_LIVE=true. 단지·가격·두 회사 위치를 주소(#) 안에 담아 넘긴다
 const HM_URL='https://geunhyukyang-afk.github.io/home-map/',HM_LIVE=true;
 document.addEventListener('click',e=>{const m=$('mnu');if(m&&!m.hidden&&!e.target.closest('#mnu,#mnb')){m.hidden=true;$('mnb').setAttribute('aria-expanded','false')}});
-document.addEventListener('change',e=>{if(e.target.id==='spfile'&&e.target.files[0]){const f=e.target.files[0],rd=new FileReader();rd.onload=()=>{const buf=rd.result;let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t))try{t=new TextDecoder('euc-kr').decode(buf)}catch{}const hd=new Uint8Array(buf.slice(0,4));if((hd[0]===0x50&&hd[1]===0x4B)||(hd[0]===0xD0&&hd[1]===0xCF)){toast('엑셀 파일은 열어서 내역을 전체 복사한 뒤 아래 칸에 붙여넣어 주세요');return}const r=spParse(t);if(!r.n){toast('내역을 읽지 못했어요 · 복사해서 붙여넣어 주세요');return}SPM=r;OPEN.add('my-flow');renderUs();toast(r.n+'건'+(r.mc>1?' · '+r.mc+'개월':'')+' 분석 완료')};rd.readAsArrayBuffer(f)}});
+document.addEventListener('change',e=>{if(e.target.id==='brfile'&&e.target.files[0]){brPick(e.target.files[0]);return}if(e.target.id==='spfile'&&e.target.files[0]){const f=e.target.files[0],rd=new FileReader();rd.onload=()=>{const buf=rd.result;let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t))try{t=new TextDecoder('euc-kr').decode(buf)}catch{}const hd=new Uint8Array(buf.slice(0,4));if((hd[0]===0x50&&hd[1]===0x4B)||(hd[0]===0xD0&&hd[1]===0xCF)){toast('엑셀 파일은 열어서 내역을 전체 복사한 뒤 아래 칸에 붙여넣어 주세요');return}const r=spParse(t);if(!r.n){toast('내역을 읽지 못했어요 · 복사해서 붙여넣어 주세요');return}SPM=r;OPEN.add('my-flow');renderUs();toast(r.n+'건'+(r.mc>1?' · '+r.mc+'개월':'')+' 분석 완료')};rd.readAsArrayBuffer(f)}});
 document.addEventListener('change',e=>{if(e.target.id==='bage'){store.set('hc-bage',+e.target.value);renderBen()}});
 // 누른 자리 그대로: 화면 이동 버튼(탭·메뉴·바로가기)이 아니면 다시 그려도 스크롤 위치 유지
 const NAVSEL='[data-tab],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
@@ -1157,6 +1157,13 @@ function spParse(txt){const ms={};let n=0;
     const ym=d[1]+'-'+String(d[2]).padStart(2,'0'),m=ms[ym]||(ms[ym]={cat:{},n:0});m.cat[k]=(m.cat[k]||0)+amt;m.n++;n++}
   for(const y in ms)for(const k in ms[y].cat)ms[y].cat[k]=Math.round(ms[y].cat[k]/10000);
   const ys=Object.keys(ms).sort(),ym=ys[ys.length-1]||null,L=ym?ms[ym]:{cat:{},n:0};return{n,cat:L.cat,ym,ms,mc:ys.length}}
+// 우리 사진·이름: 사진을 올리면 머리줄·마이·바로가기 그림이 함께 바뀜 (앱 제목 '커플부동산'은 고정)
+let BRT=null;const brOf=()=>(PRO&&PRO.brand)||store.get('hc-brand',null)||{};
+function applyBrand(){const B=brOf(),img=B.img||'';if(PRO&&PRO.brand)store.set('hc-brand',PRO.brand);const h=document.getElementById('hlogo'),n=document.getElementById('hnm');if(h)h.src=img||'icon.jpg';if(n)n.textContent=B.name||'';
+  if(applyBrand.last===img)return;applyBrand.last=img;document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{if(!l.dataset.o)l.dataset.o=l.getAttribute('href');l.href=img||l.dataset.o});
+  const ml=document.querySelector('link[rel="manifest"]');if(!ml)return;if(!ml.dataset.o)ml.dataset.o=ml.href;if(!img){ml.href=ml.dataset.o;return}
+  const im=new Image();im.onload=()=>{const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);return c.toDataURL('image/png')};fetch(ml.dataset.o).then(r=>r.json()).then(m=>{m.start_url=new URL('./',ml.dataset.o).href;m.scope=m.start_url;m.icons=[192,512].map(z=>({src:mk(z),sizes:z+'x'+z,type:'image/png',purpose:'any'}));ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}).catch(()=>{})};im.src=img}
+function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=384,c=document.createElement('canvas');c.width=c.height=z;const s0=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,z,z);BRT=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);const p=document.getElementById('brprev');if(p){p.src=BRT;p.hidden=false}toast('저장을 누르면 적용돼요')};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=u}
 const shOf=(w,k)=>{const v=(PRO?.share||{})[w];if(v===false)return k==="sp"?false:false;if(v&&typeof v==="object")return k==="sp"?v.sp===true:v.inc!==false;return k!=="sp"};
 function flowHTML(){if(!PRO||!incSum())return '';const net=WHO.reduce((t,w)=>t+netOf(PRO.inc?.[w]||0),0),m=MO(),sv=+m.monthly||0,rate=sv?Math.round(sv/net*100):null,goal=Math.round(net*.5/10)*10;
   const fx=Math.round(net*.18/10)*10,lv=Math.round(net*.25/10)*10,em=net-goal-fx-lv;
@@ -1189,7 +1196,7 @@ function myTop(){
   const rt=RT.map(id=>APT.find(a=>a.id===id)).filter(Boolean);
   const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[],bst=(w,id)=>{const u=ps.find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0},bms=bn.filter(b=>b.el.some(([w,[k]])=>k==='o'&&bst(w,b.id)===0)).length;
   const ar=AF.ar||[0,0],arT=!ar[0]&&!ar[1]?'15~39평 우선':ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상';
-  return `<div class="myh"><div class="myav" aria-hidden="true">${WHO.map(w=>esc(w[0])).join('♥')}</div><div><b>${WHO.map(esc).join(' ♥ ')}</b><small>${db?(ps.length>1?'둘이 함께 보는 중':'함께 보기 연결됨'):'로그인하면 둘의 기록이 모여요'}</small></div></div>
+  return `<div class="myh">${brOf().img?`<img class="myav" src="${brOf().img}" alt="" style="object-fit:cover">`:`<div class="myav" aria-hidden="true">${WHO.map(w=>esc(w[0])).join('♥')}</div>`}<div><b>${brOf().name?esc(brOf().name):WHO.map(esc).join(' ♥ ')}</b><small>${db?(ps.length>1?'둘이 함께 보는 중':'함께 보기 연결됨'):'로그인하면 둘의 기록이 모여요'}</small></div></div>
   ${meHTML()}
   <p class="sec">함께 보는 정보</p>
   ${PRO?`<div class="card myf"><div class="mys2">${[['보유 자금',hasMoney()?won(m.save):'미입력'],['매수 가능가',won(maxBuy())],['월 저축',m.monthly?won(m.monthly):'-']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`:''}
@@ -1199,7 +1206,8 @@ function myTop(){
   ${rowD('r','🗺','임장 코스',rt.length?rt.length+'곳':'없음',rt.length?rt.map((a,i)=>`<button class="myr" data-apt="${a.id}"><span class="mi">${i+1}</span><span>${esc(a.n)}</span><b>${kr(aClass(a).P)}</b><span aria-hidden="true">›</span></button>`).join(''):'<p class="nt">단지 화면의 임장 동선에서 고르면 여기에 모여요</p>')}
   ${rowD('b','🎁','받을 혜택',bn.length+'개'+(bms?` · 놓침 ${bms}`:''),bn.length?(()=>{const ms=b=>b.el.filter(([w,[k]])=>k==='o'&&bst(w,b.id)===0).map(([w])=>w),S=[...bn].sort((p,q)=>(ms(q).length>0)-(ms(p).length>0)||(!!q.dl)-(!!p.dl));return S.map(b=>{const w=ms(b),ow=b.el.filter(([,[k]])=>k==='o').map(([x])=>x);return `<button class="myr" data-bgo="${b.id}"><span class="mi" aria-hidden="true" style="${w.length?'background:#ffe3e3;color:#e03131':''}">${w.length?'!':'✓'}</span><span>${esc(b.n)}<small style="display:block;font-weight:500;color:var(--sub);font-size:12.5px">${w.length?(w.length>1?'둘 다':esc(w[0]))+' 미신청':(ow.length>1?'둘 다':esc(ow[0]||''))+' 진행 중'}${b.dl?' · '+esc(b.dl):''}</small></span><b style="${w.length?'color:#e03131':''}">${w.length?'놓침':''}</b><span aria-hidden="true">›</span></button>`}).join('')})():'<p class="nt">해당 혜택 없음</p>')}
   <button class="myr" data-aff="1"><span class="mi" aria-hidden="true">⚙️</span><span>우리 조건</span><b>차 ${NCAR()}대 · 전용 ${arT}</b><span aria-hidden="true">›</span></button>
-  ${rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>근혁</b> 구글 캘린더 앱에서 '근혁x가영 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>가영</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
+  ${rowD('br','🖼️','사진·이름',brOf().img||brOf().name?'설정됨':'기본',`<img id="brprev" alt="" ${BRT||brOf().img?'':'hidden'} src="${BRT||brOf().img||''}" style="width:72px;height:72px;border-radius:18px;object-fit:cover;display:block;margin:0 0 8px"><label class="btn spup">사진 고르기<input type="file" id="brfile" accept="image/*" hidden></label><input id="brname" class="owi" maxlength="20" placeholder="우리 이름 (예: ${WHO.map(esc).join(' ♥ ')})" value="${esc(brOf().name||'')}" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-brsave="1" style="flex:1;border:0">저장</button><button class="btn" data-brsave="0" style="border:0;background:var(--soft);color:var(--ink)">기본으로</button></div><p class="nt" style="margin:8px 0 0">앱 제목 커플부동산은 그대로 두고 옆에 우리 이름이 붙어요 · 홈 화면 바로가기 그림은 사진 저장 뒤 새로 추가할 때 바뀌어요</p>`)}
+   ${rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>근혁</b> 구글 캘린더 앱에서 '근혁x가영 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>가영</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
   </div>
   ${flowHTML()}
   ${ownHTML()}`}
@@ -2479,6 +2487,7 @@ function aSheet(){
 // 깜빡임 방지: 같은 내용이면 다시 그리지 않음 · 자료 수신은 모아서 한 번만 그림 · 입력 중엔 미룸 · 보던 위치 유지
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this.id&&this.__lh===v&&this.firstChild&&!this.closest('dialog'))return;this.__lh=this.id?v:undefined;d.set.call(this,v)}})})();
 let rqT=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
+try{applyBrand()}catch{}
 function render(){
   const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'ben'};for(const t of ['week','all','us','calc','plan','apt','ben'])$('p-'+t).hidden=tab!==t;for(const t of ['apt','week','us','ben'])$('tb-'+t).setAttribute('aria-selected',GRP[tab]===t);
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[GRP[tab]];
@@ -2549,6 +2558,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.myed){editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
   else if(b.dataset.bopen){const d=document.querySelector(`#p-ben details[data-k="bf-${b.dataset.bopen}"]`);if(d){d.open=true;OPEN.add('bf-'+b.dataset.bopen);d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
   else if(b.dataset.bgo){const id=b.dataset.bgo;tab='ben';BCAT='전체';OPEN.add('bf-'+id);render();setTimeout(()=>{const d=document.querySelector(`#p-ben details[data-k="bf-${id}"]`);if(d){const pa=d.parentElement.closest('details');if(pa)pa.open=true;d.open=true;d.scrollIntoView({block:'start'})}},160)}
+  else if(b.dataset.brsave){const on=b.dataset.brsave==='1',br=on?{name:(document.getElementById('brname').value||'').trim().slice(0,20),img:BRT||brOf().img||''}:{name:'',img:''};BRT=null;store.set('hc-brand',br);if(PRO){PRO.brand=br;if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>toast('저장 권한이 없어요'))}applyBrand();renderUs();toast(on?'저장했어요':'기본으로 돌렸어요')}
   else if(b.dataset.bms){BMS=true;renderBen()}
   else if(b.dataset.bcat){BCAT=b.dataset.bcat;store.set('hc-bcat',BCAT);renderBen()}
   else if(b.dataset.bst){const[id,i]=b.dataset.bst.split(':');saveMine('bf-'+id,{n:i==='0'?'':i})}
@@ -2619,7 +2629,7 @@ render();
     if(!db){render();return}
     if(user){try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}}
     db.collection('marks').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];marks=m;if(!s.metadata||!s.metadata.fromCache)ready=true;rq();loadNames()},()=>{});
-    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();PRO={inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};if(!editPro)rq()}},()=>{});
+    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();PRO={inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();if(!editPro)rq()}},()=>{});
     db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=JSON.parse(JSON.stringify(s.data()||{}));rq()}},()=>{});
     db.doc('profile/commute').onSnapshot(s=>{if(s&&s.exists){const v=s.data();CM={times:JSON.parse(JSON.stringify(v.times||{})),wloc:JSON.parse(JSON.stringify(v.wloc||{})),at:v.at||null,note:v.note||''};rq()}},()=>{});
     db.doc('meta/apt').onSnapshot(s=>{if(!s||!s.exists)return;const v=s.data()||{};AUPD=v.upd||'';
