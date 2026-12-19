@@ -524,6 +524,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 .rbx{margin:0!important;padding:0!important;border:0!important}.rbx>summary{list-style:none;margin:0!important;padding:0!important;cursor:pointer}.rbx>summary::-webkit-details-marker{display:none}.rbx>summary i{font-style:normal;font-size:12px;color:var(--blue);margin-left:6px}.rbi{padding:0 0 8px 12px;border-bottom:1px solid var(--line)}.rbi .rbl{min-height:38px}
 .dpr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.dpr .lab{flex:none;min-width:48px;text-align:center;margin-top:1px}.dpr>span:last-child{flex:1;min-width:0}.dpr b{display:block;font-size:14px;line-height:1.4}.dpr small{display:block;color:var(--sub);font-size:12.5px;line-height:1.45;margin-top:2px}
 .bst2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bst2 em,.bsw{font:inherit;font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:0 13px;min-height:36px;display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--sub);border:1.5px solid transparent}.bst2 em.g{background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.bsw{background:var(--bg);border-color:var(--line);color:var(--ink);cursor:pointer}.bsw.on{background:var(--grn);border-color:var(--grn);color:#fff}details[open]+.bst2{display:none}.msr u.rcv{text-decoration:none;color:var(--grn);font-weight:700}#p-ben details.more{scroll-margin-top:88px}
+.tds{margin:2px 0 6px;font-size:13.5px;color:var(--sub)}.tds.on{color:var(--ink);font-weight:600}.tds b{color:var(--red)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -2370,11 +2371,11 @@ const BSTEP=[['예산·대출 한도 확정','은행 두 곳에서 사전 상담
 const bDone=()=>(MO().life||{}).buy||{};
 function stepHTML(k){if(!PRO)return '';const d=bDone(),n=BSTEP.filter((_,i)=>d[i]).length,nx=BSTEP.findIndex((_,i)=>!d[i]);
   return `<details class="myd" data-k="${k}"${OPEN.has(k)?' open':''}><summary class="tdr"><em class="tdl k">순서</em><b>${nx<0?'집 사는 순서 완료':esc(BSTEP[nx][0])}</b><small>${n}/${BSTEP.length} ›</small></summary><div class="mydb"><div class="bsp"><i style="width:${Math.round(n/BSTEP.length*100)}%"></i></div>${BSTEP.map(([t,h],i)=>`<button class="bsr${d[i]?' dn':''}${i===nx?' nx':''}" data-bstep="${i}" aria-pressed="${!!d[i]}"><i>${d[i]?'✓':i+1}</i><span><b>${t}</b><small>${h}</small></span></button>`).join('')}</div></details>`}
-function seenRows(L){try{const S=store.get('hc-seen',{}),ids=new Set([...TOPIDS,...APT.filter(a=>hearts(a.id).length).map(a=>a.id)]),cur={};for(const x of L)if(ids.has(x.a.id))cur[x.a.id]=x.c.P;
+function seenRows(L,all){try{const S=store.get('hc-seen',{}),ids=new Set([...TOPIDS,...APT.filter(a=>hearts(a.id).length).map(a=>a.id)]),cur={};for(const x of L)if(ids.has(x.a.id))cur[x.a.id]=x.c.P;
   if(!S[TODAY]){S[TODAY]=cur;const ks=Object.keys(S).sort();while(ks.length>4)delete S[ks.shift()];store.set('hc-seen',S)}
   const pk=Object.keys(S).filter(k=>k<TODAY).sort().pop();if(!pk)return [];const out=[];
   for(const x of L){const p=S[pk][x.a.id];if(p&&cur[x.a.id]&&Math.abs(cur[x.a.id]-p)>=100)out.push([x.a,cur[x.a.id]-p])}
-  return out.sort((a,b)=>a[1]-b[1]).slice(0,2)}catch{return []}}
+  out.sort((a,b)=>a[1]-b[1]);return all?out:out.slice(0,2)}catch{return []}}
 function todayHTML(L){
   if(!PRO)return `<div class="tdy"><b>3가지만 넣으면 우리 순위가 나와요</b><ol class="obs"><li><i>1</i>두 사람 연봉</li><li><i>2</i>직장 위치</li><li><i>3</i>모은 돈</li></ol><button class="btn" data-myed="1" style="width:100%;border:0">시작하기</button></div>`;
   const T=recTop(L),R=[],X=[];
@@ -2386,7 +2387,8 @@ function todayHTML(L){
   const C=D.filter(x=>dated(x)&&next(x).t!=='종료'&&(g=>g&&g[2]>=3)(cgr(x)));if(C.length)X.push(`<details class="myd" data-k="td-c"${OPEN.has('td-c')?' open':''}><summary class="tdr"><em class="tdl c">청약</em><b>넣을 만한 ${C.length}건</b><small>${esc(next(C[0]).t)} ›</small></summary><div class="mydb">${C.slice(0,5).map(x=>row(x,`<span class="lab ${next(x).c}">${esc(next(x).t)}</span>`)).join('')}</div></details>`);
   const ps=db?people():[],both=APT.filter(a=>ps.length>1&&hearts(a.id).length>=2);for(const a of both.slice(0,2))R.push(['찜',a.n,'둘 다 좋아요',`data-apt="${a.id}"`]);
   if(!R.length&&!X.length)return '';
-  return `<div class="tdy"><div class="tdh"><b>오늘 볼 것</b><small>${now.getMonth()+1}월 ${now.getDate()}일</small></div>${R.slice(0,3).map(([i,t,v,at])=>`<button class="tdr" ${at}><em class="tdl ${i==='급매'?'r':i==='추천'?'k':''}">${i}</em><b>${esc(t)}</b><small>${v}</small></button>`).join('')}${X.join('')}</div>`}
+  const N=[['새 급매',gmItems(L).filter(g=>g.k==='now').length],['가격 변동',seenRows(L,1).length],['청약 마감 임박',C.filter(x=>/오늘|D-[0-3]$/.test(next(x).t)).length]].filter(x=>x[1]);
+  return `<div class="tdy"><div class="tdh"><b>오늘 볼 것</b><small>${now.getMonth()+1}월 ${now.getDate()}일</small></div><p class="tds${N.length?' on':''}">${N.length?N.map(([t,n])=>`${t} <b>${n}</b>`).join(' · '):'오늘은 달라진 게 없어요'}</p>${R.slice(0,3).map(([i,t,v,at])=>`<button class="tdr" ${at}><em class="tdl ${i==='급매'?'r':i==='추천'?'k':''}">${i}</em><b>${esc(t)}</b><small>${v}</small></button>`).join('')}${X.join('')}</div>`}
 function topHTML(L){
   const cash=aCash(),GMN=new Set(gmItems(L).filter(g=>g.k==='now').map(g=>g.a.id)),T=recTop(L),drop=L.filter(({a,c})=>!c.bad.length&&recWhy(a)).length;if(!T.length)return '';
   const H=store.get('hc-rkh',{}),ids=T.map(x=>x.a.id);TOPIDS=ids;if(!H[TODAY]){H[TODAY]=ids;const ks=Object.keys(H).sort();while(ks.length>3)delete H[ks.shift()];store.set('hc-rkh',H)}
