@@ -1947,8 +1947,8 @@ function aq0(P,K,cash,reg,wed,ar){
 }
 const aMax=(cash,reg)=>{let lo=0,hi=150000;if(!cash)return 0;if(aq(hi,hi,cash,reg).best.ok)return hi;for(let i=0;i<20;i++){const md=(lo+hi)/2;aq(md,md,cash,reg).best.ok?lo=md:hi=md}return Math.floor(lo/100)*100};
 // KB 시세: 직접 넣은 값 > 저장된 KB > 추정(최근 6개월 실거래 중간값, 1~2층·꼭대기층 제외)
-const kbEst=a=>{const T=(a.tr||[]).filter(t=>t[2]&&!badFl(a,t[1])),d=new Date();d.setMonth(d.getMonth()-6);const c=String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0');let v=T.filter(t=>String(t[0])>=c).map(t=>t[2]);if(!v.length)v=T.slice(-3).map(t=>t[2]);if(!v.length)return 0;v.sort((x,y)=>x-y);const m=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return Math.round(m/100)*100};
-const aKBs=a=>num0(AKB[a.id])?'넣은 값':a.kb?'KB':'추정';
+const kbEst=a=>{const T=(a.tr||[]).filter(t=>t[2]&&!badFl(a,t[1]));return T.length?T[T.length-1][2]:0};
+const aKBs=a=>num0(AKB[a.id])?'넣은 값':a.kb?'KB':'최근 실거래';
 const aKB=a=>num0(AKB[a.id])*10000||a.kb||kbEst(a);
 function aClass(a){
   const bad=[],unk=[],[lo,hi]=aRange(a);
