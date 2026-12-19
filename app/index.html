@@ -980,7 +980,7 @@ function renderWeek(){
   const days=sel?[P(sel)]:[0,1,2,3,4,5,6].map(i=>add(wk,i)).filter(d=>K(d)>=TODAY);
   const wout=[];const html=days.map(d=>{const k=K(d),ev0=on(k),ev=ev0.filter(e=>!outC(e.x));ev0.filter(e=>outC(e.x)).forEach(e=>wout.push(`<div class="dh" style="font-size:13px;margin-top:10px">${md(d)}</div>`+row(e.x,`<span class="lab">${esc(e.lab)}</span>`)));if(!ev.length)return '';
     return `<div class="dh">${md(d)}${k===TODAY?'<span>오늘</span>':''}</div>`+ev.map(e=>row(e.x,`<span class="lab ${e.hot?'hot':'go'}">${esc(e.lab)}</span>`)).join('')}).join('');
-  $('agenda').innerHTML=(html||`<p class="empty">${sel?md(P(sel))+'에는':'이번 주에는'} ${wout.length?'우리 조건에 맞는 ':''}일정이 없어요</p>`)+outFold('wk-out',wout)+'<div style="margin-top:12px">'+dupHTML()+'</div>';
+  $('agenda').innerHTML=(html||`<p class="empty">${sel?md(P(sel))+'에는':'이번 주에는'} ${wout.length?'우리 조건에 맞는 ':''}일정이 없어요</p>`);WOUT=wout;try{renderRec()}catch{}
 }
 // 중복 신청 가능 여부 (주택공급에 관한 규칙·LH/SH 공고문 공통 유의사항 기준, 2026.12 확인)
 const DUP=[['분양 청약 (민영·공공분양)',[
@@ -1189,6 +1189,7 @@ function missed(){
     out.push({x,e,w:ok.length===WHO.length?'둘 다':ok.join('·')})}
   return out.sort((a,b)=>b.e.localeCompare(a.e)).slice(0,4);
 }
+let WOUT=[];
 function renderRec(){
   const el=$('rec');if(!el)return;
   if(!PRO){el.innerHTML=db&&canWrite?`<p class="off" style="margin-top:12px">'마이' 탭에 두 사람 정보를 넣으면 맞는 공고를 자동으로 골라 줘요</p>`:'';return}
@@ -1199,8 +1200,10 @@ function renderRec(){
   const ms=missed();
   const MH=typeof APT!=='undefined'&&APT.length?mustHTML(null,'청약'):'',MI=new Set([...MH.matchAll(/data-open="([^"]+)"/g)].map(m=>m[1]));if($('mustw'))$('mustw').innerHTML=MH;if($('hero'))$('hero').hidden=!!MH&&!sel;
   const a=r.filter(p=>!p.ov&&!MI.has(String(p.x.id))),b=r.filter(p=>p.ov),GO=['적극 신청','신청 검토','참고','비추천'];
-  el.innerHTML=`<div class="dh">${MI.size?'신청 가능 공고':'우리에게 맞는 공고'} <small style="font-weight:600;color:var(--sub)">우리 조건 등급순</small></div>`+(a.length?GO.map(g=>{const L=a.filter(p=>(p.g?.[0]||'참고')===g);return L.length?`<p class="cgh">${g} <small>${L.length}</small></p>`+L.map(rr).join(''):''}).join(''):'<p class="off">예산 내 접수 중 공고 없음</p>')+(b.length?`<details class="allc"><summary>예산 초과 공고 <small>${b.length}건</small></summary>`+b.map(rr).join('')+`</details>`:'')
-   +(ms.length?`<details class="allc"><summary>놓친 청약 <small>${ms.length}건</small></summary>`+ms.map(m=>row(m.x,`<span class="lab">놓쳤어요<small style="display:block;font-weight:600;opacity:.8">${esc(m.w)} 해당 · ${esc(m.e.slice(5).replace('-','.'))} 마감</small></span>`)).join('')+`</details>`:'')+`<div class="cau"><b>유의사항</b><ul><li>등급과 신청 가능 여부는 입력한 소득·자산·나이·통장 정보로 계산한 예상입니다.</li><li>실제 자격과 당첨은 공급기관 심사와 모집공고 기준으로 정해집니다. 신청 전에 공고문을 꼭 확인하세요.</li><li>입력한 정보가 실제와 다르면 결과도 달라집니다.</li><li>일정과 분양가는 공고 정정으로 바뀔 수 있습니다.</li></ul></div>`;
+  const etc=WOUT.length+b.length+ms.length,sub=(t,n)=>`<p class="cgh">${t} <small>${n}</small></p>`;
+  el.innerHTML=(a.length?`<div class="dh">${MI.size?'신청 가능 공고':'우리에게 맞는 공고'} <small style="font-weight:600;color:var(--sub)">우리 조건 등급순</small></div>`+GO.map(g=>{const L=a.filter(p=>(p.g?.[0]||'참고')===g);return L.length?`<p class="cgh">${g} <small>${L.length}</small></p>`+L.map(rr).join(''):''}).join(''):'')
+   +(etc?`<details class="allc" data-k="wk-etc"${OPEN.has('wk-etc')?' open':''}><summary>그 밖의 공고 <small>${etc}건 · 조건 밖·예산 초과·놓친 것</small></summary>${WOUT.length?sub('조건 밖 (출퇴근·자격)',WOUT.length)+WOUT.join(''):''}${b.length?sub('예산 초과',b.length)+b.map(rr).join(''):''}${ms.length?sub('놓친 청약',ms.length)+ms.map(m=>row(m.x,`<span class="lab">놓쳤어요<small style="display:block;font-weight:600;opacity:.8">${esc(m.w)} 해당 · ${esc(m.e.slice(5).replace('-','.'))} 마감</small></span>`)).join(''):''}</details>`:'')
+   +`<div style="margin-top:10px">${dupHTML()}</div><details class="allc" data-k="wk-cau"${OPEN.has('wk-cau')?' open':''}><summary>유의사항</summary><div class="cau" style="margin-top:8px"><ul><li>등급과 신청 가능 여부는 입력한 정보로 계산한 예상입니다.</li><li>실제 자격과 당첨은 공급기관 심사와 모집공고로 정해집니다.</li><li>일정과 분양가는 공고 정정으로 바뀔 수 있습니다.</li></ul></div></details>`;
 }
 const GOALS=[['buy','집 사기 (매수)'],['apply','청약 당첨'],['both','매수·청약 둘 다'],['rent','전세·월세 구하기'],['look','일단 둘러보기']],WHENS=[['6m','6개월 안'],['1y','1년 안'],['3y','2~3년 안'],['','아직 미정']],LIVES=['자가','전세','월세','부모님 댁','기숙사·사택'];
 let PFS=0;const PFT=['개인 정보 · 소득·재직','개인 정보 · 직장·사는 곳','공동 목표 · 우리 돈','공동 목표 · 계획'];
@@ -2394,9 +2397,9 @@ function topHTML(L){
   return `<div class="atop"><div class="ath"><button class="link vsgo" data-vsgo="1">후보 비교 ${VSL.filter(id=>APT.some(a=>a.id===id)).length}/3</button><b>추천 단지 ${T.length}${nNew?` <u style="text-decoration:none;color:var(--grn);font-size:13px">🆕 후보 +${nNew}</u>`:''}</b>${cash?'':'<small>모은 돈을 넣으면 골라 드려요</small>'}</div>
   <div class="aws">${[['bal','종합'],['rg','지역별'],['up','상승여력순'],['live','출퇴근순']].map(([k,t])=>`<button class="chip sm" data-aw="${k}" aria-pressed="${AW===k}">${t}</button>`).join('')}</div>
   ${AW==='rg'?rgHTML(L):T.slice(0,TOPN).map(({a,c},i)=>{const o=c.q.best,u=upP(a),g=u[2],st=(a.st||'').split(/[ ·(]/)[0],gm=GMN.has(a.id);
-    return `<button class="arc" data-apt="${a.id}"><div class="arh"><i class="${o.ok?'':'no'}">${i+1}</i>${thumb(a)}<span class="arn"><b>${esc(a.n)}${mv(a.id,i)}</b><small>${esc((a.rg||'').split(' ').slice(0,2).join(' '))} ${isVl(a)?'· 빌라 ':''}<span style="display:inline-block;white-space:nowrap;color:inherit;font:inherit;font-weight:700">전용 ${jpy(a)}평</span>${szC(a)?' · '+szC(a):''}</small></span><span class="arp"><b>${kr(c.P)}</b><small class="${o.ok?'g':c.soon?'b':'r'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</small></span></div>
-    <p class="ars">${a.w!=null?`<span>${esc(st)}역 ${a.w}분</span>`:''}${g&&g!=='-'?`<em class="ug ${g}">상승여력 ${({A:'높음',B:'양호',C:'보통',D:'낮음'})[g]||g}</em>`:''}${gm?'<em class="gm">급매</em>':''}${(j=>j?`<em class="pj ${j.c}">${j.t}</em>`:'')(prJ(a,c.P))}</p>
-    <p class="arm">${(cb=>cb?WHO.map((w,i)=>`<span>${w} ${cb.o[i][0]} <b>${hmn(cb.o[i][1])}</b></span>`).join(''):'')(cmb(w=>aCm(a,w)))}<span>월 상환 <b>${o.pay?won(o.pay):'-'}</b></span></p></button>`}).join('')}
+    return `<button class="arc" data-apt="${a.id}"><div class="arh"><i class="${o.ok?'':'no'}">${i+1}</i>${thumb(a)}<span class="arn"><b>${esc(a.n)}${mv(a.id,i)}</b><small>${esc((a.rg||'').split(' ').slice(0,2).join(' '))} ${isVl(a)?'· 빌라 ':''}<span style="display:inline-block;white-space:nowrap;color:inherit;font:inherit;font-weight:700">전용 ${jpy(a)}평</span>${szC(a)?' · '+szC(a):''}</small></span><span class="arp"><b>${kr(c.P)}</b><small class="${o.ok?'g':c.soon?'b':'r'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</small>${o.pay?`<small style="color:var(--sub);white-space:nowrap">월 ${won(o.pay)}</small>`:''}</span></div>
+    <p class="ars">${a.w!=null?`<span>${esc(st)}역 ${a.w}분</span>`:''}${g==='A'||g==='B'?`<em class="ug ${g}">상승여력 ${({A:'높음',B:'양호',C:'보통',D:'낮음'})[g]||g}</em>`:''}${gm?'<em class="gm">급매</em>':''}${(j=>j&&!/적정/.test(j.t)?`<em class="pj ${j.c}">${j.t}</em>`:'')(prJ(a,c.P))}</p>
+    <p class="arm">${(cb=>cb?WHO.map((w,i)=>`<span>${w} ${cb.o[i][0]} <b>${hmn(cb.o[i][1])}</b></span>`).join(''):'')(cmb(w=>aCm(a,w)))}</p></button>`}).join('')}
   <details class="crit"><summary>추천 기준</summary><div class="carp"><span>보유 차량</span>${[[0,'없음'],[1,'1대'],[2,'2대']].map(([n,t])=>`<button class="chip sm" data-cars="${n}" aria-pressed="${NCAR()===n}">${t}</button>`).join('')}</div><p>· 보유 차량 ${NCAR()}대 기준 출퇴근 · 둘 다 차로 1시간 초과, 또는 한 명이라도 2시간 초과면 제외 (${drop}곳)<br>· 역까지 걸어서 10분 넘거나 배차 긴 노선(경춘·경강·에버라인 등)은 등급 한 단계 내림<br>· 매수 가능 단지 우선 · 상승여력 · 급매는 가점, 호가 고평가는 감점<br><button class="link" data-strict="${STRICT?0:1}">${STRICT?'역 기준 끄기':'역 기준 켜기'}</button></p></details>
   ${AW!=='rg'&&T.length>TOPN?`<button class="amore" data-topn="1">${T.length-TOPN}곳 더 보기</button>`:''}
   ${HM_LIVE?`<a class="kmt" href="${esc(KMAP(null,'rec'))}" target="_blank" rel="noopener">추천 단지 지도에서 보기 ›</a>`:''}
