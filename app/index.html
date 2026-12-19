@@ -1107,6 +1107,15 @@ function tenHTML(){const R=tenRisk();if(!R.length)return '';const x=R[0];let alt
   return `<div class="tnr"><div class="tnh"><b>⚠️ ${x.w} 재직 ${tlab(x.t)}</b><small>1년 되는 달 ${x.d}</small></div>
    <div class="mys2" style="margin:8px 0 4px"><div><span>소득 인정 시</span><b>${won(full)}</b></div><div><span>${x.w} 소득 미인정 시</span><b class="gu">${won(alt)}</b></div><div><span>차이</span><b>${won(Math.max(0,full-alt))}</b></div></div>
    <details class="more"><summary>대출·청약 영향 ${T.length}가지</summary><div class="ck2">${T.map(([t,c,d])=>`<p><b>${t} <em class="pj ${c==='b'?'':c}">${c==='g'?'영향 없음':c==='r'?'어려움':'조건부 가능'}</em></b><span>${d}</span></p>`).join('')}</div>
+   <p class="sec" style="margin-top:12px">돌파 방법</p><ol class="bsteps">${[
+['분양·청약으로 가기','계약금 10%만 내 돈 · 중도금은 집단대출(개인 재직 심사 약함) · 잔금 대출은 입주 때라 그땐 재직 1년 넘음'],
+['잔금일을 1년 뒤로','매매라면 잔금일을 '+x.d+' 이후로 잡는 단지·매도인 선택 · 계약은 지금, 대출 실행은 1년 채운 뒤'],
+['가영 소득 중심 + 연환산','주 채무자를 재직 길게 한 쪽으로 · '+x.w+' 소득은 급여 3개월치 이상 쌓인 뒤 연환산으로 합산'],
+['이전 직장 경력 합치기','같은 업종 이직이면 경력증명서로 총 경력 인정하는 은행 있음 · 은행별로 물어보기'],
+['정책대출 먼저','디딤돌·보금자리는 재직기간 요건 없음 · 건강보험료 납부 기준 인정소득도 검토'],
+['신용대출 대신','계약금 부족분은 혼인 증여공제(1인 1.5억)·부모 차용증으로 · 신용대출에 기대지 않기'],
+['사전 심사 3곳','주거래 은행 + 인터넷은행 + 주택금융공사(1688-8114) 상담 · 가심사 결과 받고 단지 확정']
+].map(([t,d])=>`<li><b>${t}</b> · ${d}</li>`).join('')}</ol>
    <p class="nt">계약 전 은행 2곳 이상 사전 심사 권장 · 보수적으로는 ${x.w} 소득 미인정 금액 기준으로 단지 선택 · 2026.12 기준</p></div></details></div>`}
 function myTop(){
   const ps=db?people():[],m=MO(),r=PRO?aRec():null;
