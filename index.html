@@ -52,6 +52,11 @@
 .fp .av .rk{position:absolute;top:-8px;right:-10px;min-width:20px;height:20px;border-radius:10px;background:#ffcd00;color:#191919;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px}
 .fp.rtop{z-index:3}.fp.rtop .nm{background:#191919;color:#ffcd00}
 .rec{border-left:4px solid var(--c);background:#f7f8fa;border-radius:8px;padding:8px 10px;margin:8px 0;display:grid;gap:2px;font-size:13.5px}.rec b{color:#191919}.rec span{color:#333d4b}
+#rl{position:fixed;left:0;right:64px;bottom:20px;z-index:10;display:none}
+#rl .rlw{display:flex;gap:8px;overflow-x:auto;padding:4px 10px;scrollbar-width:none}#rl .rlw::-webkit-scrollbar{display:none}
+#rl button{flex:none;width:150px;text-align:left;border:0;border-left:4px solid var(--c);background:#fff;border-radius:12px;padding:9px 10px;box-shadow:0 2px 8px #0003;font:inherit;cursor:pointer}
+#rl em{font-style:normal;font-size:12px;font-weight:800;color:#b38600}#rl b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rl small{font-size:13px;font-weight:700;color:#333d4b}
+#rl .nore{margin:0 10px;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 2px 8px #0003}
 .btns a.nv{background:#03c75a;color:#fff}.btns a.kb{background:#ffbc00;color:#191919}
 </style>
 </head>
@@ -81,6 +86,7 @@
   <label><input type="checkbox" value="BICYCLE">자전거길</label>
 </div>
 <div class="leg" id="leg"></div>
+<div id="rl"></div>
 <div class="sheet" id="sh"></div>
 <div class="toast" id="toast"></div>
 <div id="setup"><div class="bx">
@@ -103,8 +109,8 @@ const GC=['#2e9e5b','#3a7bd5','#d64545','#8a92a3'],GN=['살 수 있음','확인 
 const MODES=[['전체',()=>true],['⭐ 추천 10곳',a=>REC[a.id]?.[1]>0],['✅ 살 수 있는 곳',a=>REC[a.id]?.[0]===0]];
 function readRec(){const h=new URLSearchParams(location.hash.slice(1)),r=h.get('r');
   if(r){try{const o=JSON.parse(r);if(o&&typeof o==='object'){localStorage.setItem('rec',JSON.stringify(o));localStorage.setItem('recAt',Date.now())}}catch(e){}}
-  if(h.get('m')==='rec')RM=1;
-  try{REC=JSON.parse(localStorage.getItem('rec')||'null')}catch(e){REC=null}}
+  try{REC=JSON.parse(localStorage.getItem('rec')||'null')}catch(e){REC=null}
+  if(REC&&!h.get('a'))RM=1}
 const CATS=[['SW8','🚇 지하철'],['SC4','🏫 학교'],['PS3','🧸 어린이집'],['MT1','🛒 마트'],['HP8','🏥 병원'],['CS2','🏪 편의점'],['PK6','🅿️ 주차장'],['CE7','☕ 카페']];
 let REC=null,RM=0,WK=null,WKO=[],map,ps,geo,clu,APTS=[],OVS=[],band=0,catMk=[],catOn=null,srchMk=null,meMk=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
@@ -184,14 +190,25 @@ function drawApts(fit){
   const K=kakao.maps;clu.clear();OVS.forEach(o=>o[0].setMap(null));OVS=[];
   vis().forEach(a=>{
     const el=document.createElement('div'),rc=REC&&REC[a.id];el.className='fp'+(rc&&rc[1]?' rtop':'');el.style.setProperty('--c',rc?GC[rc[0]]:REC?'#b0b8c1':color(a.p));
-    el.innerHTML=`<div class="av">${eokS(a.p)}${rc&&rc[1]?`<b class="rk">${rc[1]}</b>`:''}</div><div class="nm">${esc(a.n)}</div>`;
+    el.innerHTML=`<div class="av">${eokS(a.p)}${rc&&rc[1]?`<b class="rk">★${rc[1]}</b>`:''}</div><div class="nm">${esc(a.n)}</div>`;
     el.onclick=e=>{e.stopPropagation();openApt(a)};
     const ov=new K.CustomOverlay({position:new K.LatLng(...a.ll),content:el,yAnchor:1,clickable:true});
     OVS.push([ov,el]);
   });
-  if(REC&&RM)OVS.forEach(o=>o[0].setMap(map));else clu.addMarkers(OVS.map(o=>o[0]));labelMode();if(fit)fitAll();
+  const isTop=a=>REC&&REC[a.id]&&REC[a.id][1]>0;
+  if(REC&&RM)OVS.forEach(o=>o[0].setMap(map));else{const V=vis();clu.addMarkers(OVS.filter((o,i)=>!isTop(V[i])).map(o=>o[0]));OVS.forEach((o,i)=>{if(isTop(V[i])){o[0].setZIndex(9);o[0].setMap(map)}})}
+  labelMode();if(fit)fitAll();drawList();
 }
-function labelMode(){const hid=map.getLevel()>(REC&&RM===1?11:6);OVS.forEach(([,el])=>el.classList.toggle('hid',hid))}
+function labelMode(){const lv=map.getLevel();OVS.forEach(([,el])=>el.classList.toggle('hid',lv>(el.classList.contains('rtop')?11:6)))}
+// 아래 추천 목록: 화면 밖으로 나가도 언제든 눌러서 찾아가기
+function drawList(){const el=$('#rl');if(!el)return;
+  const T=REC?APTS.filter(a=>REC[a.id]&&REC[a.id][1]>0).sort((x,y)=>REC[x.id][1]-REC[y.id][1]):[];
+  if(!REC){el.innerHTML='<div class="nore">추천 정보가 없어요 · 앱 아파트 탭의 <b>추천 지도로 보기</b>로 열어 주세요</div>';el.style.display='block';$('#leg').style.display='none';return}
+  if(!T.length){el.style.display='none';$('#leg').style.display='';return}
+  el.style.display='block';$('#leg').style.display='none';
+  el.innerHTML='<div class="rlw">'+T.map(a=>{const r=REC[a.id];return `<button data-id="${a.id}" style="--c:${GC[r[0]]}"><em>★${r[1]}</em><b>${esc(a.n)}</b><small>${eok(a.p)}</small></button>`}).join('')+'</div>';
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=APTS.find(x=>x.id===b.dataset.id);if(!a)return;map.setLevel(5);map.setCenter(new kakao.maps.LatLng(...a.ll));openApt(a)});
+}
 function openApt(a){
   const K=kakao.maps;map.panTo(new K.LatLng(...a.ll));
   const [la,ln]=a.ll,nm=encodeURIComponent(a.n);
