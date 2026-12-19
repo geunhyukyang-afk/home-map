@@ -4,6 +4,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth != null; }
     // 내 연결 정보: 나만
+    // 관리자 목록: 본인이 관리자인지 확인만 가능 (수정은 파이어베이스 콘솔에서만). 관리자도 커플 자료는 읽을 수 없음
+    match /config/admins {
+      allow get: if me();
+    }
     match /users/{uid} {
       allow read, write: if me() && request.auth.uid == uid;
     }
