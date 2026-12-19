@@ -522,6 +522,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 .wkc>summary::after{content:none !important;display:none !important}
 .rbl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:14px;border-bottom:1px solid var(--line)}.rbl span{color:var(--sub);flex:1;min-width:0}.rbl b{white-space:nowrap}.rbl.t{border-bottom:0}.rbl.t span{color:var(--ink);font-weight:700}.rbl.t b{color:var(--blue);font-size:16px}.rbl input{width:132px;height:34px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:inherit;font-size:14px;text-align:right;background:var(--bg);color:var(--ink)}
 .rbx{margin:0!important;padding:0!important;border:0!important}.rbx>summary{list-style:none;margin:0!important;padding:0!important;cursor:pointer}.rbx>summary::-webkit-details-marker{display:none}.rbx>summary i{font-style:normal;font-size:12px;color:var(--blue);margin-left:6px}.rbi{padding:0 0 8px 12px;border-bottom:1px solid var(--line)}.rbi .rbl{min-height:38px}
+.dpr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.dpr .lab{flex:none;min-width:48px;text-align:center;margin-top:1px}.dpr>span:last-child{flex:1;min-width:0}.dpr b{display:block;font-size:14px;line-height:1.4}.dpr small{display:block;color:var(--sub);font-size:12.5px;line-height:1.45;margin-top:2px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -978,8 +979,27 @@ function renderWeek(){
   const days=sel?[P(sel)]:[0,1,2,3,4,5,6].map(i=>add(wk,i)).filter(d=>K(d)>=TODAY);
   const wout=[];const html=days.map(d=>{const k=K(d),ev0=on(k),ev=ev0.filter(e=>!outC(e.x));ev0.filter(e=>outC(e.x)).forEach(e=>wout.push(`<div class="dh" style="font-size:13px;margin-top:10px">${md(d)}</div>`+row(e.x,`<span class="lab">${esc(e.lab)}</span>`)));if(!ev.length)return '';
     return `<div class="dh">${md(d)}${k===TODAY?'<span>오늘</span>':''}</div>`+ev.map(e=>row(e.x,`<span class="lab ${e.hot?'hot':'go'}">${esc(e.lab)}</span>`)).join('')}).join('');
-  $('agenda').innerHTML=(html||`<p class="empty">${sel?md(P(sel))+'에는':'이번 주에는'} ${wout.length?'우리 조건에 맞는 ':''}일정이 없어요</p>`)+outFold('wk-out',wout);
+  $('agenda').innerHTML=(html||`<p class="empty">${sel?md(P(sel))+'에는':'이번 주에는'} ${wout.length?'우리 조건에 맞는 ':''}일정이 없어요</p>`)+outFold('wk-out',wout)+'<div style="margin-top:12px">'+dupHTML()+'</div>';
 }
+// 중복 신청 가능 여부 (주택공급에 관한 규칙·LH/SH 공고문 공통 유의사항 기준, 2026.12 확인)
+const DUP=[['분양 청약 (민영·공공분양)',[
+ ['o','같은 단지에 특별공급 1건 + 일반공급 1건','특별공급에 당첨되면 일반공급은 자동 제외'],
+ ['o','부부가 같은 단지에 각자 신청','2024.3부터 가능 · 둘 다 당첨되면 먼저 접수한 쪽만 유효'],
+ ['o','당첨자 발표일이 다른 단지 여러 곳','먼저 발표된 당첨만 유효 · 뒤 단지는 자동 취소'],
+ ['x','당첨자 발표일이 같은 단지 2곳 이상 (한 사람이)','전부 무효 · 접수일이 달라도 발표일을 봐요'],
+ ['x','같은 단지에 특별공급끼리 · 일반공급끼리 2건','전부 무효'],
+ ['d','당첨된 뒤 다른 분양 청약','재당첨 제한 기간 동안 세대 전체가 제한 · 특별공급은 세대당 평생 1회']]],
+ ['공공임대 (LH·SH·GH 장기전세·행복주택·국민임대)',[
+ ['x','같은 공고 안에서 2곳 이상 · 세대원이 따로 신청','1세대 1건 · 전부 무효 (주민등록 세대 기준, 예비신혼도 둘 중 한 명만)'],
+ ['o','다른 공고 · 다른 기관에 각각 신청','LH + SH + GH 동시에 넣어도 돼요'],
+ ['d','같은 유형 예비입주자로 여러 곳 선정','같은 유형은 중복 선정이 제한될 수 있어요 · 공고문의 중복 선정 항목 확인'],
+ ['x','임대 2곳에 동시 입주','한 곳에 입주하면 다른 대기 명단에서 빠져요']]],
+ ['임대와 분양을 같이',[
+ ['o','임대 신청·거주하면서 분양 청약','가능 · 장기전세·행복주택·국민임대는 당첨돼도 청약통장을 계속 써요'],
+ ['d','분양전환 공공임대 (5년·10년)','분양 당첨으로 처리돼 청약통장을 다시 못 써요'],
+ ['d','분양 당첨 뒤 임대 신청·재계약','분양권도 주택으로 봐서 무주택 조건에 걸릴 수 있어요 · 공고문 확인']]]];
+function dupHTML(){const ic={o:['가능','done'],x:['불가','hot'],d:['조건부','']};
+  return `<details class="more" data-k="dup"${OPEN.has('dup')?' open':''} style="margin-bottom:10px"><summary>중복 신청 되는지 <span class="pk">가능·불가 한눈에</span></summary><div class="mb">${DUP.map(([t,R])=>`<p class="sec" style="margin-top:10px">${t}</p>`+R.map(([k,h,d])=>`<div class="dpr"><span class="lab ${ic[k][1]}">${ic[k][0]}</span><span><b>${h}</b><small>${d}</small></span></div>`).join('')).join('')}<p class="nt" style="margin-top:10px">최종 기준은 각 공고문 · 신청 전 공고문에서 중복 신청 항목을 꼭 확인하세요</p></div></details>`}
 function renderAll(){
   const REG=['전체','남양주','구리','하남','성남','복정','분당','수원','동탄','용인','시흥','군포','서울','인천'];
   D.forEach(x=>{if(!REG.some(r=>x.reg.includes(r))&&!REG.includes(x.reg)&&!/경기남부/.test(x.reg))REG.push(x.reg)});
@@ -993,7 +1013,7 @@ function renderAll(){
   const yOf=x=>{const f=x.s.find(([k,s,e])=>k!=='공고'&&(e||s)>=TODAY);return (f?f[1]:x.s[0][1]).slice(0,4)};
   let py='';const byYear=x=>{const y=yOf(x);const h=y!==py?`<div class="yr">${y}년</div>`:'';py=y;return h+r(x)};
   const lout=live.filter(outC),lin=live.filter(x=>!outC(x));
-  $('all').innerHTML=(lin.length?lin.map(byYear).join('')+outFold('all-out',lout.map(r)):live.length?outFold('all-out',lout.map(r)):`<p class="empty">${reg==='전체'?'':esc(reg)+' 지역에는 '}지금 진행 중인 ${cat==='전체'?'':esc(cat)+' '}공고가 없어요</p>`)+(nod.length?`<p class="sec">접수일 확인 필요 (SH)</p>`+nod.map(r).join(''):'');
+  $('all').innerHTML=dupHTML()+(lin.length?lin.map(byYear).join('')+outFold('all-out',lout.map(r)):live.length?outFold('all-out',lout.map(r)):`<p class="empty">${reg==='전체'?'':esc(reg)+' 지역에는 '}지금 진행 중인 ${cat==='전체'?'':esc(cat)+' '}공고가 없어요</p>`)+(nod.length?`<p class="sec">접수일 확인 필요 (SH)</p>`+nod.map(r).join(''):'');
 }
 // ── 자동 추천: 자격(소득·나이) + 직장 거리 + 거주지 해당지역 + 접수 임박 ──
 const actionable=x=>dated(x)&&x.s.some(([k,a,b])=>/접수|순위|특별공급|마감/.test(k)&&(b||a)>=TODAY);
