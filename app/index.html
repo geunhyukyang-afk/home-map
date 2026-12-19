@@ -1207,7 +1207,7 @@ function tenHTML(who){const R=tenRisk().filter(r=>r.w===who);if(!R.length)return
    <p class="nt">계약 전 은행 2곳 이상 사전 심사 권장 · 보수적으로는 ${x.w} 소득 미인정 금액 기준으로 단지 선택 · 2026.12 기준</p></div></details></div>`}
 const iAm=()=>{const w=me&&whoMap[me];return WHO.includes(w)?w:null};
 function meHTML(){const me1=iAm();if(!PRO)return '';if(!me1)return db&&me?'<p class="nt" style="margin:8px 0">위에서 사용자를 고르면 두 사람 정보가 보여요 · 커플만 열람</p>':'';
-  const ord=[me1,...WHO.filter(w=>w!==me1)],shr=w=>w===me1||shOf(w,'inc'),myS=shOf(me1,'inc'),myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace('-','.'):''}],['급여',w=>PRO.inc?.[w]?'연 '+kr(PRO.inc[w]):'미입력',w=>PRO.inc?.[w]?'실수령 월 '+netOf(PRO.inc[w])+'만 추정':''],['소득 기준',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}${k==='청약'?' (따로)':''}</span>`).join('<br>'):''}],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||'')+' · 대출 심사 때 경력으로 낼 수 있어요':''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']];
+  const ord=[me1,...WHO.filter(w=>w!==me1)],shr=w=>w===me1||shOf(w,'inc'),myS=shOf(me1,'inc'),myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace('-','.'):''}],['급여',w=>PRO.inc?.[w]?'연 '+kr(PRO.inc[w]):'미입력',w=>PRO.inc?.[w]?'실수령 월 '+netOf(PRO.inc[w])+'만 추정':''],['소득 기준',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}${k==='청약'?' (따로)':''}</span>`).join('<br>'):''}],['집 조건',w=>esc(condTxt(PRO.cond?.[w])[0]),w=>esc(condTxt(PRO.cond?.[w])[1])],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||'')+' · 대출 심사 때 경력으로 낼 수 있어요':''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']];
   const gm=MO(),gr=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`,goalCard=`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">공동 목표 <small style="font-weight:500;color:var(--sub)">· 둘이 함께 정해요</small></span><button class="chip sm" data-myed="s2">목표 수정</button></p><div class="card">${gr('목적',esc((GOALS.find(g=>g[0]===(gm.goal||'both'))||[,''])[1]))}${gr('언제쯤',esc((WHENS.find(g=>g[0]===(gm.when||''))||[,'아직 미정'])[1]))}${(()=>{const a=aMine(),tot=a.근혁+a.가영+(+gm.joint||0)+(+gm.extra||0),iy=WHO.reduce((t,w)=>t+(+PRO.inc?.[w]||0),0),nt=WHO.reduce((t,w)=>t+netOf(+PRO.inc?.[w]||0),0);return gr('공통 자산 (집 살 때 쓸 돈)',tot?kr(tot):'미입력')+`<div class="sr" style="border:0;padding-top:0"><small style="color:var(--sub)">${WHO.map(w=>w+' '+kr(a[w])).join(' + ')}${gm.joint?' + 공동 통장 '+kr(gm.joint):''}${gm.extra?' + 지원 '+kr(gm.extra):''}</small></div>`+gr('공통 급여 (세전 합산)',iy?'연 '+kr(iy):'미입력')+(nt?gr('매달 들어오는 돈 (실수령 추정)','월 '+kr(nt)):'')})()}${gr('매달 모을 돈',gm.monthly?kr(gm.monthly):'미입력')}${gr('최대 집값',kr(gm.cap))}${gr('대출 받을 비율','한도의 '+(+gm.lev||90)+'%')}${gr('매달 갚을 수 있는 돈',gm.pay?kr(gm.pay):'미입력')}</div>`+svHTML();
   return goalCard+`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">개인 정보 <small style="font-weight:500;color:var(--sub)">· 각자 자기 칸만 수정</small></span><button class="chip sm" data-myed="s0">내 정보 수정</button></p><div class="card myf"><div class="cpl"><span></span>${ord.map((w,i)=>`<b class="cph">${esc(w)}${i?'':' (나)'}</b>`).join('')}${R.map(([k,v,sb])=>`<span class="cpk">${k}</span>${ord.map(w=>shr(w)?`<div><b>${v(w)}</b>${sb(w)?`<small>${sb(w)}</small>`:''}</div>`:`<div><b style="color:var(--sub);font-size:15px">비공개</b></div>`).join('')}`).join('')}</div><div class="shr"><span><b>재직·소득 공개</b><small>${myS?'상대가 볼 수 있어요':'상대에게 비공개 · 합산 계산에만 사용'}</small></span><button class="tgl" data-shk="inc" data-on="${myS?0:1}" role="switch" aria-checked="${myS}"><i></i></button></div><div class="shr"><span><b>지출 내역·소비 습관 공개</b><small>${myP?'상대가 분류별 금액을 볼 수 있어요':'나만 보기 · 상대에게 비공개'}</small></span><button class="tgl" data-shk="sp" data-on="${myP?0:1}" role="switch" aria-checked="${myP}"><i></i></button></div><p class="nt" style="margin:6px 0 0">자산·보유 자금은 대출 계산에 필요해 항상 함께 봐요</p>${ord.filter(shr).map(w=>tenHTML(w)).filter(Boolean).map(h=>'<div style="margin-top:12px">'+h+'</div>').join('')}<button class="link" data-myed="1">정보 수정</button></div>`}
 // ── 저축·생활비: 실수령 추정 → 저축 목표 → 생활비 한도 → 카드 내역 자동 분류 ──
@@ -1413,7 +1413,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='2026.12.19 17:00';let isAdmin=false;
+const BUILD='2026.12.19 18:00';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -1698,7 +1698,8 @@ const kr=n=>{n=Math.round(n);if(Math.abs(n)<10000)return n.toLocaleString()+'만
 const aCash=()=>MO().save||0;
 const aOf=(a,w)=>{const o=(a||{})[w]||{},ks=Object.keys(o).filter(k=>k!=='청약'&&k!=='합계');return ks.length?ks.reduce((t,k)=>t+(+o[k]||0),0):(+o.합계||0)};
 const aMine=()=>{const a=MO().assets||{};return{근혁:aOf(a,'근혁'),가영:aOf(a,'가영')}};
-const badFl=(a,f)=>f!=null&&(f<=2||(a.top&&f>=a.top));
+const AFX=()=>{try{return{heat:AF.heat??1,low:AF.low??2,top:AF.top??1}}catch{return{heat:1,low:2,top:1}}};
+const badFl=(a,f)=>{const x=AFX();return f!=null&&(f<=x.low||!!(x.top&&a.top&&f>=a.top))};
 const aRange=a=>{const T=trIn(a),ok=T.filter(t=>!badFl(a,t[1])),u=(ok.length?ok:T).slice(-3).map(t=>t[2]);return[Math.min(...u),Math.max(...u)]};
 const hearts=id=>people().filter(u=>mk(u,'apt-'+id).i==='yes');
 function aq(P,K,cash,reg,wed){
@@ -1718,7 +1719,7 @@ const aKBs=a=>num0(AKB[a.id])?'넣은 값':a.kb?'KB':'추정';
 const aKB=a=>num0(AKB[a.id])*10000||a.kb||kbEst(a);
 function aClass(a){
   const bad=[],unk=[],[lo,hi]=aRange(a);
-  if(a.heat&&a.heat.startsWith('지역'))bad.push('지역난방');else if(!a.heat)unk.push('난방 확인');
+  if(AFX().heat){if(a.heat&&a.heat.startsWith('지역'))bad.push('지역난방');else if(!a.heat)unk.push('난방 확인')}
   if(ACAP<NOCAP&&lo>ACAP)bad.push(kr(ACAP)+' 초과');
   if(a.w>AF.w)bad.push('역 멀어요');else if(a.w==null)unk.push('역 거리 확인');
   for(const w of WHO){const l=AF.car[w],c=aCm(a,w);if(l&&c&&c.car>l)bad.push(w+' 회사 멀어요')}
@@ -2212,11 +2213,11 @@ function vHTML(a){
 const HD={cwm:['초월역 경강선','출근 10~15분 · 평소 15~20분'],hie:['이천역 경강선','출근 10~15분 · 평소 15~20분'],kjh:['김량장역 에버라인','출근 3~6분 · 평소 6~10분'],dj3:['덕소역 경의중앙선','출근 10~12분 · 평소 15~20분'],dsi:['덕소역 경의중앙선','출근 10~12분 · 평소 15~20분'],hwu:['덕소역 경의중앙선','출근 10~12분 · 평소 15~20분'],jlc:['진접역 4호선','출근 6~10분 · 평소 10~15분'],hst:['평내호평역 경춘선','출근 약 15분 · 평소 20~30분'],pmo:['평내호평역 경춘선','출근 약 15분 · 평소 20~30분'],igp:['구리역 8호선','출근 4~5분 · 평소 7~8분'],ytd:['영통역 수인분당선','출근 5~6분 · 평소 8~10분'],mpb:['망포역 수인분당선','출근 5~6분 · 평소 8~10분']};
 const RGS=[['와부','덕소·와부'],['평내','평내호평'],['진접','진접'],['구리','구리'],['광주','경기 광주'],['이천','이천'],['수원','수원'],['용인','용인']];
 const PER={'6m':['6개월',6],'1y':['1년',12],'3y':['3년',36],all:['전체',0]};
-let AF={rg:[],w:15,car:{},ar:[0,0],...store.get('hc-af',{}),per:'all',mon:0};if(!store.get('hc-arv3')){AF.ar=[0,0];store.set('hc-arv3',1);store.set('hc-af',AF)}AF={...AF},AGD=store.get('hc-agd','buy');
+let AF={rg:[],w:15,car:{},ar:[0,0],heat:1,low:2,top:1,...store.get('hc-af',{}),per:'all',mon:0};if(!store.get('hc-arv3')){AF.ar=[0,0];store.set('hc-arv3',1);store.set('hc-af',AF)}AF={...AF},AGD=store.get('hc-agd','buy');
 const nowYM=(now.getFullYear()%100)*12+now.getMonth()+1;
 const perM=()=>AF.mon||PER[AF.per]?.[1]||0,inPer=d=>!perM()||ym(d)>nowYM-perM();
 const trIn=a=>{const t=a.tr.filter(r=>inPer(r[0]));return t.length?t:a.tr};
-const inRg=a=>!AF.rg.length||AF.rg.some(k=>a.rg.includes(k));
+const isVl=a=>a.ty==='빌라',inRg=a=>(!AF.rg.length||AF.rg.some(k=>a.rg.includes(k)))&&(!AF.kind||AF.kind==='all'||isVl(a)===(AF.kind==='villa'));
 const aCm=(a,w)=>CM.times?.['apt-'+a.id]?.[w]||null;
 const CKL=['역까지 직접 걸어보기','출근 시간 배차·혼잡','채광·향 (오후 2~4시)','도로·철도 소음','밤 9시 이후 주차','누수·곰팡이·결로','수압·배수','언덕·경사','마트·병원·학교','겨울 관리비','층간소음 후기','등기부 근저당·압류',
  '천장·창틀 물자국','베란다 확장·불법 구조변경','샷시 교체 여부·결로','보일러 연식','욕실 타일 들뜸·실리콘','싱크대 하부 누수','콘센트·차단기','현관·창문 방범',
@@ -2226,6 +2227,14 @@ const CKG=[['동네·교통',[0,1,7,8,23,24,25,26]],['단지',[4,3,20,21,22,27]]
 const ckOf=(u,id)=>String(mk(u,'ck-'+id).n||'').split(',').filter(Boolean).map(Number);
 const py=m=>Math.round(m*1.33/3.3);
 function aRec(){const cash=aCash();if(!cash)return null;const mx=Math.floor(aMax(cash,false)/1000)*1000;return{pmax:Math.min(mx,50000),ar:mx<60000?[50,65]:[50,90],w:15,car:{...(PRO?.lim?.근혁?{근혁:+PRO.lim.근혁}:{}),가영:40},cash,mx}}
+// ── 사람별 조건: 각자 고른 조건을 저장소에 적어 두고, 자기 화면에는 자기 조건이 적용됨 ──
+var CDT=null,CDA=store.get('hc-cond-at',0);
+const condNow=()=>({kind:AF.kind||'all',cap:ACAP,w:AF.w,rg:AF.rg,ar:AF.ar,car:AF.car,heat:AF.heat,low:AF.low,top:AF.top,strict:STRICT?1:0});
+function condPull(){try{const w=iAm(),c=w&&PRO?.cond?.[w];if(!c||!c.at||c.at<=CDA)return;CDA=c.at;store0set('hc-cond-at',CDA);AF={...AF,kind:c.kind||'all',w:c.w??AF.w,rg:c.rg||[],ar:c.ar||[0,0],car:c.car||{},heat:c.heat??1,low:c.low??2,top:c.top??1};if(c.cap)ACAP=c.cap;STRICT=c.strict??1;store0set('hc-af',AF);store0set('hc-acap2',ACAP);store0set('hc-strict',STRICT);TOPIDS=[]}catch{}}
+function condPush(){clearTimeout(CDT);CDT=setTimeout(()=>{try{const w=iAm();if(!w||!PRO||!db||!me||!canWrite)return;const c={...condNow(),at:Date.now()};CDA=c.at;store0set('hc-cond-at',CDA);PRO.cond={...(PRO.cond||{}),[w]:c};db.doc('profile/couple').set({...PRO,at:Date.now(),by:me}).catch(()=>{})}catch{}},1500)}
+const store0set=store.set.bind(store);store.set=(k,v)=>{store0set(k,v);if(k==='hc-af'||k==='hc-acap2'||k==='hc-strict')condPush()};
+const condTxt=c=>c?[[c.cap&&c.cap<900000?'최대 '+kr(c.cap):'가격 상관없음','역 걸어서 '+(c.w||15)+'분'].join(' · '),[c.kind==='apt'?'아파트만':c.kind==='villa'?'빌라만':'아파트·빌라',c.heat?'개별난방만':'',c.low==2?'1·2층 피함':c.low==1?'1층 피함':'',c.top?'꼭대기층 피함':'',c.strict?'지하철 우선':'',Object.entries(c.car||{}).filter(([,v])=>v).map(([k,v])=>k+' 차로 '+v+'분 안').join(' · '),(c.rg||[]).length?c.rg.join('·'):''].filter(Boolean).join(' · ')]:['미입력',''];
+function rgList(){const m=new Map();for(const a of APT){const p=String(a.rg||'').split(' '),k=/^(경기|충남|충북|경남|경북|전남|전북|강원)$/.test(p[0])&&p[1]?p[1]:p[0];if(k)m.set(k,(m.get(k)||0)+1)}const L=[...m].sort((x,y)=>y[1]-x[1]).slice(0,12).map(([k,c])=>[k,k,c]);for(const k of AF.rg)if(!L.some(x=>x[0]===k))L.unshift([k,RGS.find(r=>r[0]===k)?.[1]||k,APT.filter(a=>a.rg.includes(k)).length]);return L}
 function afSheet(){
   const ch=(k,v,t,on)=>`<button class="chip sm" data-afk="${k}" data-afv="${v}" aria-pressed="${on}">${t}</button>`;
   const row=(t,c)=>`<div class="afr"><span>${t}</span>${c}</div>`,inp=(k,v,ph,u)=>`<label class="afi"><input data-afi="${k}" inputmode="decimal" value="${v||''}" placeholder="${ph}"><em>${u}</em></label>`;
@@ -2233,16 +2242,20 @@ function afSheet(){
   $('sh').innerHTML=`<div class="grab"></div><div class="shh"><h2 id="s-title" style="margin:0">조건</h2><button class="x" id="close" aria-label="닫기">×</button></div>
   ${rc?`<div class="arc"><span>💡 우리 돈 ${kr(rc.cash)}이면</span><b>~${kr(rc.pmax)} · ${rc.ar[1]<70?'59㎡(24평)':'59~84㎡'} · 역 15분</b><button id="afrec">이 조건 쓰기</button></div>`:''}
   ${row('가격 (최대)',`<div class="afl">${inp('pmax',ACAP/10000,'예: 4.8','억')}<div class="chips">${[[40000,kr(40000)],[50000,kr(50000)],[70000,kr(70000)],[100000,kr(100000)],[999999,'상한 없음']].map(([v,t])=>ch('cap',v,t,ACAP===v)).join('')}</div></div>`)}
-  ${row('평형 (전용)',`<div class="afl">${inp('ar0',AF.ar[0],'최소','㎡')}<span>~</span>${inp('ar1',AF.ar[1],'최대','㎡')}</div><div class="chips">${[['전체 (선호 평형 우선)','0,0'],['선호만 · 전용 15~39평','49,132'],['소형만 · 15평 미만','0,49'],['대형만 · 40평 이상','132,0']].map(([t,v])=>ch('ar',v,t,AF.ar.join()===v)).join('')}</div>`)}
+  ${row('평형 (전용)',`<div class="afl">${inp('ar0',AF.ar[0]?Math.round(AF.ar[0]/3.3058):'','최소','평')}<span>~</span>${inp('ar1',AF.ar[1]?Math.round(AF.ar[1]/3.3058):'','최대','평')}</div><div class="chips">${[['전체 (선호 평형 우선)','0,0'],['선호만 · 전용 15~39평','49,132'],['소형만 · 15평 미만','0,49'],['대형만 · 40평 이상','132,0']].map(([t,v])=>ch('ar',v,t,AF.ar.join()===v)).join('')}</div>`)}
   ${row('역까지 도보 (최대)',`<div class="afl">${inp('w',AF.w,'15','분')}<div class="chips">${[10,15,20].map(v=>ch('w',v,v+'분',AF.w===v)).join('')}</div></div>`)}
   ${row('회사까지 자차 (최대 · 빈칸은 상관없음)',`<div class="afl">${WHO.map(w=>`<b class="afw">${w}</b>${inp('car:'+w,AF.car[w],'-','분')}`).join('')}</div>`)}
-  ${row('지역 (쉼표로 여러 개 · 빈칸은 전체)',`<label class="afi" style="width:100%"><input data-afi="rg" value="${esc(AF.rg.join(', '))}" placeholder="예: 덕소, 구리, 평내"></label><div class="chips" style="margin-top:8px">${RGS.map(([k,t])=>ch('rg',k,t,AF.rg.includes(k))).join('')}</div>`)}
-  <p class="nt">항상 적용: 개별난방 · 1·2층·꼭대기층 제외 · 평은 전용면적 기준 · 전용 15~39평 우선 · 소형·대형은 감점 후 포함</p>
+  ${row('지역 (쉼표로 여러 개 · 빈칸은 전체)',`<label class="afi" style="width:100%"><input data-afi="rg" value="${esc(AF.rg.join(', '))}" placeholder="동네 이름을 직접 적어도 돼요"></label><div class="chips" style="margin-top:8px">${rgList().map(([k,t,c])=>ch('rg',k,t+' '+c,AF.rg.includes(k))).join('')}</div>`)}
+  ${row('집 종류',`<div class="chips">${ch('kind','all','아파트·빌라 모두',!AF.kind||AF.kind==='all')}${ch('kind','apt','아파트만',AF.kind==='apt')}${ch('kind','villa','빌라만',AF.kind==='villa')}</div>${APT.some(isVl)?'':'<small class="nt" style="display:block;margin-top:6px">빌라 실거래 자료는 준비 중이에요 · 들어오면 자동으로 목록에 나와요</small>'}`)}
+  ${row('난방',`<div class="chips">${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',0,'상관없음',AF.heat==0)}</div>`)}
+  ${row('피하고 싶은 층',`<div class="chips">${ch('low',2,'1·2층',AF.low==2)}${ch('low',1,'1층만',AF.low==1)}${ch('low',0,'저층 괜찮아요',AF.low==0)}</div><div class="chips" style="margin-top:8px">${ch('top',1,'꼭대기층 피하기',AF.top==1)}${ch('top',0,'꼭대기층 괜찮아요',AF.top==0)}</div>`)}
+  ${row('역 종류',`<div class="chips">${ch('strict',1,'배차 짧은 지하철 우선',!!STRICT)}${ch('strict',0,'모든 전철 똑같이',!STRICT)}</div>`)}
+  <p class="nt">처음 값은 두 분이 알려 준 조건이에요 · 언제든 바꿀 수 있고 바꾸면 바로 다시 골라요 · 평은 전용면적 기준</p>
   <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px"><button class="btn" id="afrs" style="margin:0;background:var(--soft);color:var(--ink)">초기화</button><button class="btn" id="afok" style="margin:0">${n}개 단지 보기</button></div>`;
 }
 function afSet(k,v){
   if(k==='pmax'){const n=num0(v);if(n)ACAP=Math.round(n*10000);store.set('hc-acap2',ACAP)}
-  else if(k==='ar0'||k==='ar1'){AF.ar=[...AF.ar];AF.ar[k==='ar0'?0:1]=num0(v)}
+  else if(k==='ar0'||k==='ar1'){AF.ar=[...AF.ar];AF.ar[k==='ar0'?0:1]=Math.round(num0(v)*3.3058)}
   else if(k==='w')AF.w=num0(v)||15;else if(k==='mon')AF.mon=num0(v);
   else if(k.startsWith('car:'))AF.car={...AF.car,[k.slice(4)]:num0(v)};
   else if(k==='rg')AF.rg=String(v).split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);
@@ -2502,7 +2515,7 @@ function renderApt(){
    ${vw==='list'?`<div class="mc"><div><span>보유 자금</span><b>${cash?kr(cash):'입력 전'}</b></div>
     <div style="text-align:right"><span>매수 가능가</span><b style="color:var(--blue)">${cash?'~'+kr(mx):'-'}</b></div></div>
 <details class="mied"${MIO?' open':''} ontoggle="MIO=this.open"><summary>자금 수정</summary><div class="mig">${(()=>{const iam=WHO.includes(nm(me))?nm(me):null,up=MO().mup||{};return [['근혁',mine.근혁],['가영',mine.가영],['기타',MO().extra]].map(([w,v])=>{const mineF=w===iam,ro=iam&&w!=='기타'&&!mineF;return `<label class="${mineF?'me':''}"><span>${w==="기타"?"기타 (지원 등)":w}${mineF?' · 내 칸':''}</span><input data-mon="${w}" inputmode="numeric" value="${v||''}" placeholder="${ro?w+'가 입력':'만원'}" ${ro?'readonly aria-readonly="true"':''}><small>${up[w]?esc(up[w])+' 입력':''}</small></label>`}).join('')})()}</div><div style="margin-top:12px"><b style="font-size:13px;color:var(--sub)">대출을 얼마나 받을까요 · 받을 수 있는 한도 중</b><div class="chips" style="margin-top:6px">${LEVS.map(([v,l])=>`<button class="chip sm" data-lev="${v}" aria-pressed="${(+MO().lev||90)===v}">${l} ${v}%</button>`).join('')}</div></div><small class="nt" style="display:block;margin-top:4px">만원 단위 · 청약통장 제외 · 대출 비율을 낮추면 매달 갚는 돈이 줄고, 살 수 있는 집값도 내려가요</small></details>`:''}
-   ${vw==='list'||vw==='map'?`<div class="fbar" role="group" aria-label="조건 · 누르면 바꿔요">${[AF.rg.length?AF.rg.map(k=>RGS.find(r=>r[0]===k)?.[1]||k).join('·'):'전체 지역',kcap(ACAP),AF.ar.join()==='49,132'?'전용 15~39평':AF.ar.join()==='0,49'?'소형':AF.ar.join()==='132,0'?'대형':AF.ar[0]||AF.ar[1]?`전용 ${AF.ar[0]||''}~${AF.ar[1]||''}㎡`:'평형 전체','도보 ~'+AF.w+'분',...WHO.filter(w=>AF.car[w]).map(w=>`${w} 🚗~${AF.car[w]}분`),'실거래 '+(AF.mon?AF.mon+'개월':PER[AF.per][0])].map(t=>`<button data-aff="1">${esc(t)}</button>`).join('')}</div>`:''}
+   ${vw==='list'||vw==='map'?`<div class="fbar" role="group" aria-label="조건 · 누르면 바꿔요">${[AF.rg.length?AF.rg.map(k=>RGS.find(r=>r[0]===k)?.[1]||k).join('·'):'전체 지역',kcap(ACAP),AF.ar.join()==='49,132'?'전용 15~39평':AF.ar.join()==='0,49'?'소형':AF.ar.join()==='132,0'?'대형':AF.ar[0]||AF.ar[1]?`전용 ${AF.ar[0]?Math.round(AF.ar[0]/3.3058):''}~${AF.ar[1]?Math.round(AF.ar[1]/3.3058):''}평`:'평형 전체','도보 ~'+AF.w+'분',...WHO.filter(w=>AF.car[w]).map(w=>`${w} 🚗~${AF.car[w]}분`),'실거래 '+(AF.mon?AF.mon+'개월':PER[AF.per][0])].map(t=>`<button data-aff="1">${esc(t)}</button>`).join('')}</div>`:''}
    ${vw==='map'?amap(L):vw==='rank'?rkView(L):vw==='talk'?tkView(L):vw==='news'?nView():vw==='route'?rtView():vw==='ladx'?'':vw==='guide'?`<button class="link" data-avw="list" style="margin:0 0 6px">‹ 추천으로</button>`+gView():todayHTML(L)+mustHTML(L,'매수')+topHTML(L)+gmHTML(L)+`<details class="allc"${ALO?' open':''} ontoggle="ALO=this.open"><summary>후보 전체 <small>${L.length}곳</small></summary><div class="chips" style="margin:10px 0 4px">${tabs.map(([k,t,l])=>`<button class="chip sm" data-aseg="${k}" aria-pressed="${k===sg}">${t} ${l.length}</button>`).join('')}</div>`+(cur2.length?cur2.slice(0,ACN).map(({a,c})=>aCard(a,c)).join('')+(cur2.length>ACN?`<button class="btn acmore" data-acmore="1">더 보기 · ${cur2.length-ACN}곳 남음</button>`:''):`<p class="empty">${sg==='1'?'2년 내 저축으로 매수 가능한 단지':sg==='fav'?'마음에 드는 단지에 ♡를 눌러 찜하세요':sg==='0'?(cash?'현재 자금으로 조건 충족 단지 없음<br>후보·돈 부족 탭을 보세요':'모은 돈을 넣으면 골라 드려요'):'없어요'}</p>`)+'</details>'}
    ${vw==='guide'?'':''}${vw==='list'?`<div class="abot"><button data-avw="route">임장 동선</button><button data-share="sum">카톡 공유</button><button data-avw="guide">계약 체크리스트</button></div><p class="nt" style="margin-top:12px">${esc(AUPD||'')} 기준 · 출근은 평일 아침 8시 차</p>`:''}`;
 }
@@ -2599,7 +2612,7 @@ function aSheet(){
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this.id&&this.__lh===v&&this.firstChild&&!this.closest('dialog'))return;this.__lh=this.id?v:undefined;d.set.call(this,v)}})})();
 let rqT=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
 try{applyBrand()}catch{}
-function render(){
+function render(){condPull();
   const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'ben'};for(const t of ['week','all','us','calc','plan','apt','ben'])$('p-'+t).hidden=tab!==t;for(const t of ['apt','week','us','ben'])$('tb-'+t).setAttribute('aria-selected',GRP[tab]===t);
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
@@ -2650,9 +2663,9 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.chp){CHP=b.dataset.chp;store.set('hc-chp',CHP);aSheet()}
   else if(b.dataset.cars!=null){store.set('hc-cars',+b.dataset.cars);TOPIDS=[];renderApt();renderRec()}
   else if('trall' in b.dataset){b.previousElementSibling.classList.add('all');b.remove()}
-  else if(b.dataset.afk){const k=b.dataset.afk,v=b.dataset.afv;if(k==='per'){AF.per=v;AF.mon=0}else if(k==='w')AF.w=+v;else if(k==='cap'){ACAP=+v;store.set('hc-acap2',ACAP)}else if(k==='ar')AF.ar=v.split(',').map(Number);else if(k==='rg')AF.rg=AF.rg.includes(v)?AF.rg.filter(x=>x!==v):[...AF.rg,v];store.set('hc-af',AF);renderApt();afSheet()}
+  else if(b.dataset.afk){const k=b.dataset.afk,v=b.dataset.afv;if(k==='per'){AF.per=v;AF.mon=0}else if(k==='w')AF.w=+v;else if(k==='cap'){ACAP=+v;store.set('hc-acap2',ACAP)}else if(k==='ar')AF.ar=v.split(',').map(Number);else if(k==='rg')AF.rg=AF.rg.includes(v)?AF.rg.filter(x=>x!==v):[...AF.rg,v];else if(k==='heat'||k==='low'||k==='top'){AF[k]=+v;TOPIDS=[]}else if(k==='kind'){AF.kind=v;TOPIDS=[]}else if(k==='strict'){STRICT=+v;store.set('hc-strict',STRICT);TOPIDS=[]}store.set('hc-af',AF);renderApt();afSheet()}
   else if(b.id==='afrec'){const r=aRec();if(r){ACAP=r.pmax;store.set('hc-acap2',ACAP);AF={...AF,ar:r.ar,w:r.w,car:r.car};store.set('hc-af',AF);renderApt();afSheet();toast('우리 돈에 맞춘 조건으로 바꿨어요')}}
-  else if(b.id==='afrs'){AF={rg:[],w:15,car:{},per:'all',ar:[0,0],mon:0};ACAP=NOCAP;store.set('hc-af',AF);store.set('hc-acap2',ACAP);renderApt();afSheet()}
+  else if(b.id==='afrs'){AF={rg:[],w:15,car:{},per:'all',ar:[0,0],mon:0,heat:0,low:0,top:0};ACAP=NOCAP;store.set('hc-af',AF);store.set('hc-acap2',ACAP);renderApt();afSheet()}
   else if(b.id==='afok'){$('sheet').close()}
   else if(b.dataset.agd){AGD=b.dataset.agd;store.set('hc-agd',AGD);renderApt()}
   else if(b.dataset.ick){const[id,i]=b.dataset.ick.split(':'),l=ckOf(me,id),n=+i,nl=l.includes(n)?l.filter(x=>x!==n):[...l,n];saveMine('ck-'+id,{n:nl.sort((p,q)=>p-q).join(',')});const d=b.closest('details');aSheet();const d2=$('sh').querySelector('.ckf');if(d&&d2)d2.open=true}
