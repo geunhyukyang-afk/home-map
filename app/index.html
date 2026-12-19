@@ -498,12 +498,12 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 .mdc{background:var(--bg)}
 
 .bsp{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:4px 0 8px}.bsp i{display:block;height:100%;background:var(--blue)}
-.bst>span{flex:1;min-width:0}
-.bst{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:10px;align-items:flex-start;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
-.bst>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--soft);color:var(--sub)}
-.bst.dn>i{background:#03a94d;color:#fff}.bst.nx>i{background:var(--blue);color:#fff}
-.bst b{display:block;font-size:15px}.bst.dn b{color:var(--sub);text-decoration:line-through}
-.bst small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45}
+.bsr>span{flex:1;min-width:0}
+.bsr{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:10px;align-items:flex-start;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.bsr>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--soft);color:var(--sub)}
+.bsr.dn>i{background:#03a94d;color:#fff}.bsr.nx>i{background:var(--blue);color:#fff}
+.bsr b{display:block;font-size:15px}.bsr.dn b{color:var(--sub);text-decoration:line-through}
+.bsr small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45}
 .vsk,.vsp,.vsadd,.atop .arc{background:var(--bg)}
 .rkx,.vse,.cmb a{background:var(--blue2)}
 .vcr,.kmh{background:var(--soft)}
@@ -2284,11 +2284,12 @@ function gmHTML(L){const G=gmItems(L).filter(g=>!(g.k==='now'&&TOPIDS.includes(g
 function mustHTML(L,kind){
   if(!PRO)return '';const out=[],dd=t=>{const m=String(t).match(/D-(\d+)/);return /오늘/.test(t)?0:m?+m[1]:99};
   for(const p of recs().filter(p=>!p.ov)){const t=next(p.x).t,n=dd(t);if(n<=30)out.push({k:'청약',n,t:p.x.t,why:`${p.g?p.g[0]+' · ':''}${p.w==='둘이 함께'?'공동':p.w+' 단독'} 신청`,go:`data-open="${p.x.id}"`})}
-  out.sort((a,b)=>a.n-b.n);const C=out.slice(0,3);
+  {const has=new Set(out.map(o=>o.go));for(const x of D){if(!/장기전세|행복주택/.test(x.ty||'')||!dated(x))continue;const nx=next(x);if(nx.t==='종료')continue;const n=dd(nx.t),go=`data-open="${x.id}"`;if(n>30||has.has(go)||outC(x))continue;out.push({k:'청약',lb:/장기전세/.test(x.ty)?'장기전세':'행복주택',n,t:x.t,why:esc(nx.t.replace(/\s*D-\d+/,''))+' · 자격은 공고문 확인',go})}}
+  out.sort((a,b)=>a.n-b.n);const C=out.slice(0,5);
   const X=L||APT.filter(a=>a.ll).map(a=>({a,c:aClass(a)})),gm=gmItems(X).find(g=>g.k==='now'),T=recTop(X),b=gm?X.find(x=>x.a.id===gm.a.id):T.find(x=>x.c.q.best.ok&&/[AB]/.test(upP(x.a)[2]));
   if(b)C.push({k:'매수',n:99,t:b.a.n,why:gm?`급매 · 실거래 대비 ▼${kr(gm.d)}`:`추천 ${T.indexOf(b)+1}위`,go:`data-apt="${b.a.id}"`});
   const C2=kind?C.filter(c=>c.k===kind):C;if(!C2.length)return '';
-  return `<div class="must"><b>${kind==='매수'?'이달의 매수 후보':'이달 청약 일정'}</b>${C2.map(c=>`<button class="mdo" ${c.go}><em class="${c.k==='청약'?'c':'m'}">${c.k}</em><span><strong>${esc(c.t)}</strong><small>${esc(c.why)}</small></span><i>${c.n<99?(c.n?'D-'+c.n:'오늘'):'›'}</i></button>`).join('')}</div>`;
+  return `<div class="must"><b>${kind==='매수'?'이달의 매수 후보':'이달 청약 일정'}</b>${C2.map(c=>`<button class="mdo" ${c.go}><em class="${c.k==='청약'?'c':'m'}" style="white-space:nowrap">${c.lb||c.k}</em><span><strong>${esc(c.t)}</strong><small>${esc(c.why)}</small></span><i>${c.n<99?(c.n?'D-'+c.n:'오늘'):'›'}</i></button>`).join('')}</div>`;
 }
 const PRV=['경기','서울','인천','부산','대구','광주','대전','울산','세종','충북','충남','전북','전남','경북','경남','강원','제주'];
 const rgKey=a=>{const t=(a.rg||'').split(/\s+/).filter(Boolean);if(!t.length)return '기타';return (PRV.includes(t[0])||/구$/.test(t[1]||''))&&t[1]?t[0]+' '+t[1]:t[0]};
@@ -2303,7 +2304,7 @@ function rgHTML(L){
 const BSTEP=[['예산·대출 한도 확정','은행 두 곳에서 사전 상담 · 재직 1년 미만이면 인정 소득부터 확인 · 생애최초·청년 우대 대출 대상인지 같이 확인'],['후보 단지 3곳 고르기','♡ 찜으로 추리고 단지 비교에 담기'],['임장','평일 낮·밤 두 번 · 주차·소음·채광 확인'],['등기부·실거래 확인','근저당·압류 없는지, 최근 실거래와 호가 차이'],['가계약·본계약','계약금 10% · 특약에 대출 불가 시 계약 해제 넣기'],['대출 신청','잔금 45일 전 · 서류: 재직·소득 증빙, 계약서'],['잔금·소유권 이전','잔금 당일 등기부 다시 확인 · 법무사 등기 · 취득세 낼 때 생애최초 감면(최대 200만) 꼭 신청'],['전입신고·실거주','정책 대출은 1개월 안 전입 · 생애최초 감면은 3개월 안 전입해야 유지 · 용인이면 대출이자 지원 신청']];
 const bDone=()=>(MO().life||{}).buy||{};
 function stepHTML(k){if(!PRO)return '';const d=bDone(),n=BSTEP.filter((_,i)=>d[i]).length,nx=BSTEP.findIndex((_,i)=>!d[i]);
-  return `<details class="myd" data-k="${k}"${OPEN.has(k)?' open':''}><summary class="tdr"><em class="tdl k">순서</em><b>${nx<0?'집 사는 순서 완료':esc(BSTEP[nx][0])}</b><small>${n}/${BSTEP.length} ›</small></summary><div class="mydb"><div class="bsp"><i style="width:${Math.round(n/BSTEP.length*100)}%"></i></div>${BSTEP.map(([t,h],i)=>`<button class="bst${d[i]?' dn':''}${i===nx?' nx':''}" data-bstep="${i}" aria-pressed="${!!d[i]}"><i>${d[i]?'✓':i+1}</i><span><b>${t}</b><small>${h}</small></span></button>`).join('')}</div></details>`}
+  return `<details class="myd" data-k="${k}"${OPEN.has(k)?' open':''}><summary class="tdr"><em class="tdl k">순서</em><b>${nx<0?'집 사는 순서 완료':esc(BSTEP[nx][0])}</b><small>${n}/${BSTEP.length} ›</small></summary><div class="mydb"><div class="bsp"><i style="width:${Math.round(n/BSTEP.length*100)}%"></i></div>${BSTEP.map(([t,h],i)=>`<button class="bsr${d[i]?' dn':''}${i===nx?' nx':''}" data-bstep="${i}" aria-pressed="${!!d[i]}"><i>${d[i]?'✓':i+1}</i><span><b>${t}</b><small>${h}</small></span></button>`).join('')}</div></details>`}
 function seenRows(L){try{const S=store.get('hc-seen',{}),ids=new Set([...TOPIDS,...APT.filter(a=>hearts(a.id).length).map(a=>a.id)]),cur={};for(const x of L)if(ids.has(x.a.id))cur[x.a.id]=x.c.P;
   if(!S[TODAY]){S[TODAY]=cur;const ks=Object.keys(S).sort();while(ks.length>4)delete S[ks.shift()];store.set('hc-seen',S)}
   const pk=Object.keys(S).filter(k=>k<TODAY).sort().pop();if(!pk)return [];const out=[];
