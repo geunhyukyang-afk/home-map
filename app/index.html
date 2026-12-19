@@ -2033,7 +2033,7 @@ const lastTr=a=>{const t=trS(a);return t.length?ym(t[t.length-1][0])*100+(+Strin
 const aSort=L=>ASORT==='price'?L.slice().sort((p,q)=>(p.c.P||9e9)-(q.c.P||9e9)):ASORT==='new'?L.slice().sort((p,q)=>lastTr(q.a)-lastTr(p.a)):ASORT==='size'?L.slice().sort((p,q)=>(p.a.ar||59)-(q.a.ar||59)||(p.c.P||9e9)-(q.c.P||9e9)):L;
 const ek=v=>v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,'')+'억':Math.round(v).toLocaleString()+'만'; // 범위는 짧게 써서 한 줄에
 const szHTML=a=>`${(a.sz||[]).length?`<div class="szl"><span>평형 고르기 · 누르면 이 평형으로 계산</span><div class="szc">${[[(a._m||a).ar||59,null,null,null,(a._m||a).tr],...a.sz].sort((p,q)=>p[0]-q[0]).map(z=>{const t=z[4]&&z[4].length?z[4][z[4].length-1]:null,pr=t?t[2]:z[1],on=z[0]===(a.ar||59);return `<button class="${on?'on':''}" ${z[4]&&z[4].length?`data-szp="${a.id}:${z[0]}"`:'disabled'}><b>전용 ${z[0]}㎡ · ${Math.round(z[0]/3.3058)}평</b><i>${pr?kr(pr):'-'}</i><small>${t?esc(String(t[0])):esc(String(z[2]||''))}</small></button>`}).join('')}</div></div>`:''}`,atnHTML=a=>`<div class="atn"><span>나와 있는 매물</span><button data-atn="${a.id}:in" aria-pressed="${ATN[a.id]==='in'}">입주 가능</button><button data-atn="${a.id}:tn" aria-pressed="${ATN[a.id]==='tn'}">전세 낀 것뿐</button></div>`;
-const ltT=a=>{const t=trS(a).filter(t=>t[2]);return t.length?t[t.length-1]:null},ltL=a=>{const t=ltT(a);return t?`${esc(String(t[0]))} 실거래${t[1]?' · '+t[1]+'층':''}`:''};
+const ltT=a=>{const t=trS(a).filter(t=>t[2]);return t.length?t[t.length-1]:null},ltL=a=>{const t=ltT(a);return t?`${esc(String(t[0]))} 실거래${t[1]?' · '+(t[1]<0?'지하 '+(-t[1]):t[1])+'층':''}`:''};
 function aCard(a,c){
   const g=aGroup(c),hs=hearts(a.id),mine=mk(me,'apt-'+a.id).i==='yes',K=num0(AKB[a.id])*10000||a.kb||0;
   const st=g===3?[c.bad[0],'k']:g===2?[kr(-c.q.best.gap)+' 부족','r']:g===1?[c.unk[0],'b']:['매수 가능','g'];
@@ -2042,9 +2042,9 @@ function aCard(a,c){
     ${thumb(a)}<span class="top"><span class="rg">${esc(a.rg)}</span><span class="sbd ${st[1]}">${esc(st[0])}</span></span>
     <h4>${esc(a.n)}</h4>
     <span class="pr">${AAP[a.id]?'넣은 가격 ':''}${kr(c.P)}<small class="prd">${AAP[a.id]?'':ltL(a)}</small></span>
-    <span class="mt">전용 ${a.ar||59}㎡${a.top?' | '+a.top+'층':''}${a.yr?' | '+a.yr+'년':''}${a.hh?' | '+a.hh.toLocaleString()+'세대':''}</span>
+    <span class="mt">전용 ${Math.round((a.ar||59)/3.3058)}평 (${a.ar||59}㎡)${a.top?' · '+a.top+'층':''}${a.yr?' · '+a.yr+'년':''}${a.hh?' · '+a.hh.toLocaleString()+'세대':''}</span>
     ${WHO.some(w=>aCm(a,w))?`<span class="mt">🚗 ${WHO.filter(w=>aCm(a,w)).map(w=>`${w} ${hm(aCm(a,w).car)}`).join(' · ')}</span>`:''}
-    <span class="bd">${bd.map(([t,k])=>`<em class="${k}">${esc(t)}</em>`).join('')}${hs.length?`<em class="r">♥ ${hs.map(u=>esc(nm(u))).join('·')}</em>`:''}${talkOf(a.id).length?`<em>💬 ${talkOf(a.id).length}</em>`:''}</span>
+    <span class="bd">${(t=>t?`<em class="cg ${cmGc(t)}">종합 ${t} · ${GW[t]}</em>`:'')(aGr(a,c).t)}${bd.map(([t,k])=>`<em class="${k}">${esc(t)}</em>`).join('')}${hs.length?`<em class="r">♥ ${hs.map(u=>esc(nm(u))).join('·')}</em>`:''}${talkOf(a.id).length?`<em>💬 ${talkOf(a.id).length}</em>`:''}</span>
    </button><button class="hrt" data-heart="${a.id}" aria-pressed="${mine}" aria-label="${esc(a.n)} 찜">${mine?'♥':'♡'}</button></div>`;
 }
 
