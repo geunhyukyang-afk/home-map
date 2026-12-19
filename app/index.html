@@ -450,7 +450,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="우리집">
+<meta name="apple-mobile-web-app-title" content="커플부동산">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -460,7 +460,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 #gate{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:inherit}
 #gate[hidden]{display:none}#gate img{width:72px;height:72px;border-radius:18px}#gate h2{margin:4px 0 0;font-size:22px}#gate p{margin:0;color:#6b7684;font-size:14px;line-height:1.5}
 #gate button{min-width:240px;height:50px;border-radius:12px;border:1px solid #dadce0;background:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-#gate code{display:block;background:#f2f4f6;border-radius:10px;padding:10px 12px;font-size:13px;word-break:break-all;max-width:320px}
+#gate input{width:240px;height:48px;border-radius:12px;border:1px solid #dadce0;font:inherit;font-size:18px;text-align:center;letter-spacing:3px;box-sizing:border-box}#gate button.pri{background:#3182f6;color:#fff;border-color:#3182f6}#gate button.sub{border:0;height:40px;color:#6b7684;font-size:14px;font-weight:500}#gate button.red{color:#e03131}#gate code{display:block;background:#f2f4f6;border-radius:10px;padding:10px 12px;font-size:13px;word-break:break-all;max-width:320px}
 </style>
 <script>
 // 시범판 연결층: claude.ai 안에서 쓰던 window.claude(db·user)를 파이어베이스로 바꿔 끼운다.
@@ -477,13 +477,31 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
   const gate=html=>{let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=html;g.hidden=!html};
   const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
   const login=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(()=>auth.signInWithRedirect(p))};
-  let userP=null;
-  function waitUser(){if(userP)return userP;userP=new Promise(res=>{auth.onAuthStateChanged(async u=>{if(!u){const show=()=>{gate(`<img src="icon.jpg" alt=""><h2>커플부동산</h2><p>둘만 쓰는 시범판이에요</p><button id="glogin">${G}Google로 로그인</button>`);document.getElementById('glogin').onclick=login};document.body?show():addEventListener('DOMContentLoaded',show);return}
-    try{await fdb.doc('meta/apt').get();gate('');res(u)}catch(e){gate(`<img src="icon.jpg" alt=""><h2>등록되지 않은 계정</h2><p>아래 계정 번호를 근혁에게 보내 주세요.<br>등록되면 바로 열려요.</p><code>${u.uid}</code><button id="gcp">계정 번호 복사</button><button id="gout">다른 계정으로 로그인</button>`);document.getElementById('gcp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(u.uid);document.getElementById('gout').onclick=()=>auth.signOut();}})});return userP}
-  const wrap={doc(p){const d=fdb.doc(p);if(!STATIC[p])return d;return{onSnapshot(cb,err){let got=false;return d.onSnapshot(s=>{if(s.exists){got=true;cb(s)}else if(!got)sdoc(p).onSnapshot(cb)},()=>sdoc(p).onSnapshot(cb))},set:(...a)=>d.set(...a),get:()=>d.get()}},collection:n=>fdb.collection(n)};
+  let userP=null,CID=null,CPL=null,ME=null;
+  const $i=id=>document.getElementById(id),head=t=>`<img src="icon.jpg" alt=""><h2>${t}</h2>`,FV=()=>firebase.firestore.FieldValue;
+  const rnd=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(8)).forEach(v=>c+=a[v%a.length]);return c};
+  const ready=f=>document.body?f():addEventListener('DOMContentLoaded',f);
+  const copy=t=>navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});
+  // 1) 처음 접속: 로그인 창. 한 번 로그인하면 기기에 기억돼 다음부터 자동으로 열림
+  const showLogin=()=>ready(()=>{gate(head('커플부동산')+`<p>둘이 함께 보는 아파트·청약·혜택<br>한 번 로그인하면 다음부터 자동으로 열려요</p><button id="glogin">${G}Google로 로그인</button>`);$i('glogin').onclick=login});
+  async function loadCouple(u){try{const us=await fdb.doc('users/'+u.uid).get(),cid=us.exists&&us.data().cid;if(!cid)return null;const c=await fdb.doc('couples/'+cid).get();if(c.exists&&(c.data().members||[]).includes(u.uid)){CID=cid;CPL=c.data();return cid}}catch(e){}return null}
+  // 2) 커플 연결: 한 번만 하면 계속 유지
+  function showLink(u,res){ready(()=>{gate(head('커플 연결')+`<p>한 번만 연결하면 계속 이어져요</p><button id="cnew" class="pri">새로 시작하기</button><p>상대에게 초대 번호를 받았다면</p><input id="ccode" placeholder="초대 번호" maxlength="8" autocapitalize="characters" autocomplete="off"><button id="cjoin">초대 번호로 연결</button><p id="cmsg" style="color:#e03131;min-height:20px"></p><button id="gout" class="sub">다른 계정으로 로그인</button>`);
+    const msg=t=>{$i('cmsg').textContent=t};$i('gout').onclick=()=>auth.signOut();
+    $i('cnew').onclick=async()=>{try{const code=rnd(),ref=fdb.collection('couples').doc();await ref.set({members:[u.uid],names:{[u.uid]:u.displayName||''},code,at:Date.now()});await fdb.doc('codes/'+code).set({cid:ref.id});await fdb.doc('users/'+u.uid).set({cid:ref.id},{merge:true});CID=ref.id;CPL={members:[u.uid],names:{},code};
+      gate(head('연결 준비 완료')+`<p>상대에게 이 초대 번호를 알려주세요</p><code style="font-size:24px;letter-spacing:4px;text-align:center">${code}</code><button id="ccp">번호 복사</button><button id="cgo" class="pri">시작하기</button><p>번호는 ☰ 메뉴 → 커플 연결에서 다시 볼 수 있어요</p>`);$i('ccp').onclick=()=>copy(code);$i('cgo').onclick=()=>{gate('');res(u)}}catch(e){msg('만들지 못했어요. 잠시 뒤 다시 해 주세요')}};
+    $i('cjoin').onclick=async()=>{const code=$i('ccode').value.trim().toUpperCase();if(code.length<8){msg('초대 번호 8자리를 넣어 주세요');return}try{const c=await fdb.doc('codes/'+code).get();if(!c.exists){msg('없는 번호예요. 다시 확인해 주세요');return}const cid=c.data().cid;await fdb.doc('couples/'+cid).update({members:FV().arrayUnion(u.uid),['names.'+u.uid]:u.displayName||''});await fdb.doc('users/'+u.uid).set({cid},{merge:true});fdb.doc('codes/'+code).delete().catch(()=>{});location.reload()}catch(e){msg('연결하지 못했어요. 이미 두 사람이 연결된 번호일 수 있어요')}}})}
+  function waitUser(){if(userP)return userP;userP=new Promise(res=>{auth.onAuthStateChanged(async u=>{if(!u){showLogin();return}ME=u;if(await loadCouple(u)){gate('');res(u);ready(addMenu)}else showLink(u,v=>{res(v);ready(addMenu)})})});return userP}
+  // 3) 끊기: 나 또는 상대 누구든 스스로 끊을 수 있음
+  async function leave(wipe){if(!confirm(wipe?'함께 쓰던 소득·보험·출퇴근 자료와 내 기록을 지우고 연결을 끊을까요? 되돌릴 수 없어요.':'연결을 끊을까요? 끊으면 함께 보던 자료를 더 볼 수 없어요.'))return;const b='couples/'+CID+'/';try{if(wipe)await Promise.all(['profile/couple','profile/ins','profile/commute','marks/'+ME.uid].map(p=>fdb.doc(b+p).delete().catch(()=>{})));await fdb.doc('couples/'+CID).update({members:FV().arrayRemove(ME.uid),['names.'+ME.uid]:FV().delete()});await fdb.doc('users/'+ME.uid).set({cid:FV().delete()},{merge:true});['hc-brand'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}catch(e){alert('끊지 못했어요. 인터넷 연결을 확인해 주세요.')}}
+  async function panel(){let c=CPL;try{const d=await fdb.doc('couples/'+CID).get();if(d.exists)c=CPL=d.data()}catch(e){}const ot=(c.members||[]).filter(x=>x!==ME.uid),nm=ot.length?((c.names||{})[ot[0]]||'상대'):'';if(!ot.length&&c.code)fdb.doc('codes/'+c.code).set({cid:CID}).catch(()=>{});
+    gate(head('커플 연결')+(ot.length?`<p><b style="color:#191f28">${nm.replace(/[<>&]/g,'')}</b> 님과 연결돼 있어요</p>`:`<p>아직 상대가 연결하지 않았어요<br>이 초대 번호를 알려주세요</p><code style="font-size:24px;letter-spacing:4px;text-align:center">${c.code||''}</code><button id="ccp">번호 복사</button>`)+`<button id="ccl" class="pri">닫기</button><button id="cx1" class="red">연결 끊기</button><button id="cx2" class="sub red">자료 지우고 끊기</button><button id="gout" class="sub">로그아웃</button>`);
+    if($i('ccp'))$i('ccp').onclick=()=>copy(c.code);$i('ccl').onclick=()=>gate('');$i('cx1').onclick=()=>leave(false);$i('cx2').onclick=()=>leave(true);$i('gout').onclick=()=>auth.signOut().then(()=>location.reload())}
+  function addMenu(){const m=$i('mnu');if(!m||$i('cplm'))return;m.insertAdjacentHTML('beforeend','<button id="cplm">커플 연결·로그아웃</button>');$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()})}
+  const wrap={doc:p=>STATIC[p]?sdoc(p):fdb.doc('couples/'+CID+'/'+p),collection:n=>fdb.collection('couples/'+CID+'/'+n)};
   window.claude={use:async k=>{
     if(k==='db'){if(!on)return stub;await waitUser();return wrap}
-    if(k==='user'){if(!on)return null;const u=await waitUser();return{id:async()=>u.uid,can:async()=>true,profiles:async()=>({[u.uid]:{name:u.displayName||''}})}}
+    if(k==='user'){if(!on)return null;const u=await waitUser();return{id:async()=>u.uid,can:async()=>true,profiles:async()=>{const o={};Object.entries((CPL&&CPL.names)||{}).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:u.displayName||''};return o}}}
     throw new Error('지원 안 함')}};
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
