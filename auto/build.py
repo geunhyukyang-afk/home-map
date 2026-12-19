@@ -51,7 +51,8 @@ def one(c):
     i0='n'+hashlib.md5('|'.join(c[0]).encode()).hexdigest()[:7]
     if i0 in OLD:
         o=dict(OLD[i0]);o.update(yr=t[-1][2],ar=ar,tr=[[x[4],x[3],x[1]] for x in t]);o.pop('sz',None)
-        if SZ.get(c[0]):o['sz']=SZ[c[0]];sd=sido(cd,full[0])
+        if SZ.get(c[0]):o['sz']=SZ[c[0]]
+        sd=sido(cd,full[0])
         if sd=='광주':o['rg']='광주 '+full[1]+' '+umd.split(' ')[-1]
         return sd,o
     d=kk('https://dapi.kakao.com/v2/local/search/address.json?query='+urllib.parse.quote(f'{full[0]} {full[1]} {umd} {jb}')).get('documents') or []
