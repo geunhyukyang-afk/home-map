@@ -503,6 +503,10 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 .bst.dn>i{background:#03a94d;color:#fff}.bst.nx>i{background:var(--blue);color:#fff}
 .bst b{display:block;font-size:15px}.bst.dn b{color:var(--sub);text-decoration:line-through}
 .bst small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45}
+.vsk,.vsp,.vsadd,.atop .arc{background:var(--bg)}
+.rkx,.vse,.cmb a{background:var(--blue2)}
+.vcr,.kmh{background:var(--soft)}
+.vsp,.mdc{border-color:var(--line)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -2097,7 +2101,7 @@ function infHTML(a){const f=a.inf||{};const L=[['sc','초등학교'],['ms','중�
   const S=[];if(a.pop!=null)S.push(['인구 5년',`${a.pop>0?'▲':'▼'}${Math.abs(a.pop)}%`,a.pop>0?'up':'dn']);if(a.sup!=null)S.push(['2년 내 입주',`${a.sup.toLocaleString()}세대`,a.sup>=3000?'dn':'']);
   if(f.ac!=null)S.push(['학원 (1km 안)',`${f.ac.toLocaleString()}곳`,f.ac>=100?'up':'']);
   if(!L.length&&!S.length)return '';
-  return `<h3 class="h3b">학교·생활 인프라</h3>${L.length?`<div class="ai">${L.map(([k,t])=>`<div><span>${t}</span><b>${wm(f[k])} <small>${esc(f[k][0])}</small></b></div>`).join('')}</div>`:''}
+  return `<h3 class="h3b">학교·생활 편의</h3>${L.length?`<div class="ai">${L.map(([k,t])=>`<div><span>${t}</span><b>${wm(f[k])} <small>${esc(f[k][0])}</small></b></div>`).join('')}</div>`:''}
   ${S.length?`<div class="ai" style="margin-top:8px">${S.map(([k,v,c])=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`).join('')}</div>`:''}<p class="nt">초등학교 도보 10분 이내가 실수요 선호 기준 · 학교·학원은 카카오 지도 기준 가장 가까운 곳이며 배정 학교와 다를 수 있음</p>`}
 function stHTML(a,c){const cash=aCash();if(!cash)return '';const P=c.P,K=aKB(a),m=MO(),g=upP(a)[2];
   const cost=Math.round(Math.max(0,P*.011-(m.first?200:0))+P*.009),o=c.q.best,w=aq(P,K,cash,a.reg,true).best,jt=a.jt||0;
@@ -2320,7 +2324,7 @@ function topHTML(L){
   return `<div class="atop"><div class="ath"><button class="link vsgo" data-vsgo="1">후보 비교 ${VSL.filter(id=>APT.some(a=>a.id===id)).length}/3</button><b>추천 단지 ${T.length}${nNew?` <u style="text-decoration:none;color:var(--grn);font-size:13px">🆕 후보 +${nNew}</u>`:''}</b>${cash?'':'<small>모은 돈을 넣으면 골라 드려요</small>'}</div>
   <div class="aws">${[['bal','종합'],['rg','지역별'],['up','상승여력순'],['live','출퇴근순']].map(([k,t])=>`<button class="chip sm" data-aw="${k}" aria-pressed="${AW===k}">${t}</button>`).join('')}</div>
   ${AW==='rg'?rgHTML(L):T.slice(0,TOPN).map(({a,c},i)=>{const o=c.q.best,u=upP(a),g=u[2],st=(a.st||'').split(/[ ·(]/)[0],gm=GMN.has(a.id);
-    return `<button class="arc" data-apt="${a.id}"><div class="arh"><i class="${o.ok?'':'no'}">${i+1}</i>${thumb(a)}<span class="arn"><b>${esc(a.n)}${mv(a.id,i)}</b><small>${esc((a.rg||'').split(' ').slice(0,2).join(' '))} ${isVl(a)?'· 빌라 ':''}<span style="white-space:nowrap;color:inherit;font:inherit">· 전용 ${jpy(a)}평</span>${szC(a)?' · '+szC(a):''}</small></span><span class="arp"><b>${kr(c.P)}</b><small class="${o.ok?'g':c.soon?'b':'r'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</small></span></div>
+    return `<button class="arc" data-apt="${a.id}"><div class="arh"><i class="${o.ok?'':'no'}">${i+1}</i>${thumb(a)}<span class="arn"><b>${esc(a.n)}${mv(a.id,i)}</b><small>${esc((a.rg||'').split(' ').slice(0,2).join(' '))} ${isVl(a)?'· 빌라 ':''}<span style="display:inline-block;white-space:nowrap;color:inherit;font:inherit;font-weight:700">전용 ${jpy(a)}평</span>${szC(a)?' · '+szC(a):''}</small></span><span class="arp"><b>${kr(c.P)}</b><small class="${o.ok?'g':c.soon?'b':'r'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</small></span></div>
     <p class="ars">${a.w!=null?`<span>${esc(st)}역 ${a.w}분</span>`:''}${g&&g!=='-'?`<em class="ug ${g}">상승여력 ${({A:'높음',B:'양호',C:'보통',D:'낮음'})[g]||g}</em>`:''}${gm?'<em class="gm">급매</em>':''}${(j=>j?`<em class="pj ${j.c}">${j.t}</em>`:'')(prJ(a,c.P))}</p>
     <p class="arm">${(cb=>cb?WHO.map((w,i)=>`<span>${w} ${cb.o[i][0]} <b>${hmn(cb.o[i][1])}</b></span>`).join(''):'')(cmb(w=>aCm(a,w)))}<span>월 상환 <b>${o.pay?won(o.pay):'-'}</b></span></p></button>`}).join('')}
   <details class="crit"><summary>추천 기준</summary><div class="carp"><span>보유 차량</span>${[[0,'없음'],[1,'1대'],[2,'2대']].map(([n,t])=>`<button class="chip sm" data-cars="${n}" aria-pressed="${NCAR()===n}">${t}</button>`).join('')}</div><p>· 보유 차량 ${NCAR()}대 기준 출퇴근 · 둘 다 차로 1시간 초과, 또는 한 명이라도 2시간 초과면 제외 (${drop}곳)<br>· 역까지 걸어서 10분 넘거나 배차 긴 노선(경춘·경강·에버라인 등)은 등급 한 단계 내림<br>· 매수 가능 단지 우선 · 상승여력 · 급매는 가점, 호가 고평가는 감점<br><button class="link" data-strict="${STRICT?0:1}">${STRICT?'역 기준 끄기':'역 기준 켜기'}</button></p></details>
@@ -2410,7 +2414,7 @@ function afSheet(){
   const row=(t,c)=>`<div class="afr"><span>${t}</span>${c}</div>`,inp=(k,v,ph,u)=>`<label class="afi"><input data-afi="${k}" inputmode="decimal" value="${v||''}" placeholder="${ph}"><em>${u}</em></label>`;
   const rc=aRec(),n=APT.filter(inRg).map(a=>aClass(a)).filter(c=>!c.bad.length).length;
   $('sh').innerHTML=`<div class="grab"></div><div class="shh"><h2 id="s-title" style="margin:0">조건</h2><button class="x" id="close" aria-label="닫기">×</button></div>
-  ${rc?`<div class="arc"><span>💡 우리 돈 ${kr(rc.cash)}이면</span><b>~${kr(rc.pmax)} · ${rc.ar[1]<70?'59㎡(24평)':'59~84㎡'} · 역 15분</b><button id="afrec">이 조건 쓰기</button></div>`:''}
+  ${rc?`<div class="arc"><span>💡 우리 돈 ${kr(rc.cash)}이면</span><b>~${kr(rc.pmax)} · ${rc.ar[1]<70?'전용 18평':'전용 18~25평'} · 역 15분</b><button id="afrec">이 조건 쓰기</button></div>`:''}
   ${row('가격 (최대)',`<div class="afl">${inp('pmax',ACAP/10000,'예: 4.8','억')}<div class="chips">${[[40000,kr(40000)],[50000,kr(50000)],[70000,kr(70000)],[100000,kr(100000)],[999999,'상한 없음']].map(([v,t])=>ch('cap',v,t,ACAP===v)).join('')}</div></div>`)}
   ${row('평형 (전용)',`<div class="afl">${inp('ar0',AF.ar[0]?Math.round(AF.ar[0]/3.3058):'','최소','평')}<span>~</span>${inp('ar1',AF.ar[1]?Math.round(AF.ar[1]/3.3058):'','최대','평')}</div><div class="chips">${[['전체 (선호 평형 우선)','0,0'],['선호만 · 전용 15~39평','49,132'],['소형만 · 15평 미만','0,49'],['대형만 · 40평 이상','132,0']].map(([t,v])=>ch('ar',v,t,AF.ar.join()===v)).join('')}</div>`)}
   ${row('역까지 도보 (최대)',`<div class="afl">${inp('w',AF.w,'15','분')}<div class="chips">${[10,15,20].map(v=>ch('w',v,v+'분',AF.w===v)).join('')}</div></div>`)}
