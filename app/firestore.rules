@@ -8,6 +8,10 @@ service cloud.firestore {
     match /config/admins {
       allow get: if me();
     }
+    // 나만 보는 자료 (지출 기록 등): 상대도 관리자도 읽을 수 없음
+    match /private/{uid}/{sub=**} {
+      allow read, write: if me() && request.auth.uid == uid;
+    }
     match /users/{uid} {
       allow read, write: if me() && request.auth.uid == uid;
     }
