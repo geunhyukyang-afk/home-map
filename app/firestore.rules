@@ -1,0 +1,15 @@
+rules_version = '2';
+// 우리 둘만 읽고 쓰기. 처음 로그인한 뒤 앱 화면에 나오는 "내 계정 번호"를 아래 목록에 넣습니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function us() {
+      return request.auth != null && request.auth.uid in [
+        "근혁_계정번호",
+        "가영_계정번호"
+      ];
+    }
+    match /{document=**} {
+      allow read, write: if us();
+    }
+  }
+}
