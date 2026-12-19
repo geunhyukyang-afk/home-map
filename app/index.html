@@ -532,6 +532,19 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>#iosg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#191f28;color:#fff;border-radius:16px;padding:14px 44px 14px 16px;font-size:14px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.25);word-break:keep-all}#iosg b{display:block;font-size:15px;margin-bottom:2px}#iosg button{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;background:none;color:#fff;font-size:18px}</style>
+<script>
+// 아이폰: 홈 화면에 추가하는 방법 안내(설치 전, 닫으면 다시 안 뜸)
+(()=>{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+  try{if(localStorage.getItem('hc-iosg'))return}catch(e){}
+  const inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  addEventListener('load',()=>setTimeout(()=>{const d=document.createElement('div');d.id='iosg';d.setAttribute('role','status');
+    d.innerHTML=inapp?'<b>아이폰에 어플로 설치하기</b>사파리에서 이 주소를 연 다음, 아래 공유 단추 → “홈 화면에 추가”를 눌러 주세요.<button aria-label="닫기">✕</button>'
+      :'<b>아이폰에 어플로 설치하기</b>아래(또는 위) 공유 단추 → “홈 화면에 추가” → “추가”를 누르면 홈 화면에 생겨요.<button aria-label="닫기">✕</button>';
+    d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('hc-iosg','1')}catch(e){}};document.body.appendChild(d)},1500))})();
+</script>
 </head>
 <body>
 <header>
