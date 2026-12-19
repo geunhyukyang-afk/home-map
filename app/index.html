@@ -865,16 +865,16 @@ const carMin=k=>k==null?null:Math.round(k*1.8/5)*5;
 const limOf=w=>{const v=PRO?.lim?.[w];return v?Number(v):null};
 // 카카오맵 실측(profile/commute, 편집 권한자만 읽음): 1순위 대중교통, 2순위 자차. 없으면 직선거리 추정
 let CM={times:{},wloc:{},at:null,note:''},INS={};const carOf=(x,w)=>{const t=cmt(x,w);return t?(t.car??(t.pt!=null?Math.round(t.pt*.55):null)):null};
-function cmt(x,w){const t=CM.times?.[x.id]?.[w];if(t)return{pt:t.pt??null,car:t.car??null,real:true};const d=dist(x);return d&&d[w]!=null?{pt:null,car:carMin(d[w]),real:false}:null}
+function cmt(x,w){const t=CM.times?.[x.id]?.[w];if(t)return{pt:t.pt??null,car:t.car??null,ev:t.ev??null,real:true};const d=dist(x);return d&&d[w]!=null?{pt:null,car:carMin(d[w]),real:false}:null}
 const hm=n=>n==null?'-':n>=60?`${Math.floor(n/60)}시간${n%60?' '+n%60+'분':''}`:`${n}분`;
 const over=(x,w)=>{const c=cmt(x,w),l=limOf(w);return !!(c&&c.car!=null&&l&&c.car>l)};
 const kakao=(x,w,mode)=>{const g=GEO[x.id],o=CM.wloc?.[w];return g&&o?`https://map.kakao.com/link/by/${mode}/${encodeURIComponent(x.t.slice(0,12))},${g[0]},${g[1]}/${encodeURIComponent(w+' 직장')},${o[0]},${o[1]}`:null};
 const NCAR=()=>store.get('hc-cars',PRO?.cars??1);
 // 출퇴근 조합: 차 n대 기준 (1대면 한 명 차·한 명 대중교통, 둘 중 나은 배치)
-function cmb(get){const T=WHO.map(get);if(T.some(t=>!t||t.car==null))return null;const pt=t=>t.pt??Math.round(t.car*1.8),n=NCAR();let b;
-  if(n>=2)b={dr:'all',o:T.map(t=>['🚗',t.car])};else if(n===0)b={dr:null,o:T.map(t=>['🚇',pt(t)])};
-  else WHO.forEach((w,i)=>{const o=T.map((t,j)=>j===i?['🚗',t.car]:['🚇',pt(t)]),mx=Math.max(...o.map(v=>v[1]));if(!b||mx<b.mx)b={dr:w,o,mx}});
-  b.mx=Math.max(...b.o.map(v=>v[1]));b.cars=T.map(t=>t.car);return b}
+function cmb(get){const T=WHO.map(get);if(T.some(t=>!t||t.car==null))return null;const pt=t=>t.pt??Math.round(t.car*1.8),cv=t=>Math.max(t.car,t.ev||0),n=NCAR();let b;
+  if(n>=2)b={dr:'all',o:T.map(t=>['🚗',cv(t)])};else if(n===0)b={dr:null,o:T.map(t=>['🚇',pt(t)])};
+  else WHO.forEach((w,i)=>{const o=T.map((t,j)=>j===i?['🚗',cv(t)]:['🚇',pt(t)]),mx=Math.max(...o.map(v=>v[1]));if(!b||mx<b.mx)b={dr:w,o,mx}});
+  b.mx=Math.max(...b.o.map(v=>v[1]));b.cars=T.map(cv);return b}
 function cmOK(get){const c=cmb(get);if(!c)return[false,'출퇴근 시간 미확인',null];if(NCAR()<2&&c.cars.every(v=>v>60))return[false,'두 회사 모두 차로 1시간 초과',c];if(c.mx>120)return[false,`출퇴근 최장 ${hm(c.mx)}`,c];return[true,'',c]}
 const cmTxt=c=>WHO.map((w,i)=>`${w} ${c.o[i][0]}${hm(c.o[i][1])}`).join(' · ');
 const cmLine=(x,w)=>{const c=cmt(x,w);if(!c)return '';return c.real?`${w} 🚇${hm(c.pt)} 🚗${hm(c.car)}`:`${w} 🚗약 ${hm(c.car)}(추정)`};
@@ -969,7 +969,7 @@ const tags=x=>{const e=elig(x),no=e.r.filter(r=>r.st==='no').map(r=>r.w),t=[];
   if(x.comp)t.push(`<em class="cp ${x.comp.lv}">${esc(x.comp.head.split(' · ')[0])}</em>`);
   if(no.length)t.push(`<em class="cp hot">${no.length===2?'둘 다':no.join('·')} 해당 안 됨</em>`);
   {const g=cgr(x);if(g&&g[0]!=='제외')t.push(`<em class="cp ${g[1]==='hot'?'hot':''}">${g[0]}</em>`)}
-  {const r=cmOK(v=>cmt(x,v));if(r[2])t.push(`<em class="${r[0]?'':'cp hot'}">${r[0]?'':'출퇴근 불가 · '}${cmTxt(r[2])}</em>`)}
+  {const r=cmOK(v=>cmt(x,v));if(r[2]&&r[0])t.push(`<em class="cg ${cmGc(cmG(r[2].mx))}">출퇴근 ${cmG(r[2].mx)}</em>`);if(r[2])t.push(`<em class="${r[0]?'':'cp hot'}">${r[0]?'':'출퇴근 불가 · '}${cmTxt(r[2])}</em>`)}
   const u=usTags(x.id);
   return t.length||u.includes('<em')?`<span class="tg">${t.join('')}${u}</span>`:''};
 const subOld=x=>`${x.comp?` · <span class="cp ${x.comp.lv}">${esc(x.comp.head.split(' · ')[0])}</span>`:''}${(e=>e.r.every(r=>r.st==='no')?' · <span class="cp hot">2인 모두 해당 없음</span>':e.r.some(r=>r.st==='no')?` · <span class="cp hot">${e.r.filter(r=>r.st==='no').map(r=>r.w).join('·')} 해당 안 됨</span>`:'')(elig(x))}${(()=>{const ls=WHO.filter(w=>cmt(x,w)).map(w=>over(x,w)?`<span class="cp hot">${esc(cmLine(x,w))}</span>`:esc(cmLine(x,w)));return ls.length?' · 출근 '+ls.join(' · '):''})()} ${usTags(x.id)}`;
@@ -1167,8 +1167,8 @@ function loanCard(){
 // 청약 등급: 출퇴근·자금·경쟁률·자격 종합
 function cgr(x){const ok=elig(x).r.filter(r=>r.st==='yes').map(r=>r.w);if(!ok.length)return null;const ck=cmOK(v=>cmt(x,v));if(!ck[0])return ['제외','hot',-9];
   const mn=money(x),ov=!!(mn&&!mn.unknown&&(hasMoney()?!mn.good.length:mn.rows.every(r=>r.over)));let s=0;
-  s+=ck[2].mx<=60?3:ck[2].mx<=90?2:0;if(ov)s-=3;s+=x.comp?.lv==='low'?2:x.comp?.lv==='hot'?-2:0;if(ok.length===WHO.length)s+=1;if(WHO.some(v=>homeHit(x,v)))s+=1;
-  return s>=5?['적극 신청','done',s]:s>=3?['신청 검토','go',s]:s>=1?['참고','',s]:['비추천','hot',s]}
+  const cg=cmG(ck[2].mx),far=ck[2].mx>60;s+={S:4,A:4,B:3,C:3,D:1,E:0,F:-1}[cg]??0;if(ov)s-=3;s+=x.comp?.lv==='low'?2:x.comp?.lv==='hot'?-2:0;if(ok.length===WHO.length)s+=1;if(WHO.some(v=>homeHit(x,v)))s+=1;
+  return s>=5&&!far?['적극 신청','done',s]:s>=3?['신청 검토','go',s]:s>=1?['참고','',s]:['비추천','hot',s]}
 function recs(){
   if(!PRO)return [];
   const out=[];
@@ -1189,7 +1189,7 @@ function recs(){
       out.push({x,w,sc,why,ov,g:cgr(x)});
     }
   }
-  out.sort((a,b)=>(b.g?.[2]??0)-(a.g?.[2]??0)||a.sc-b.sc);
+  const far=o=>{const k=cmOK(v=>cmt(o.x,v));return k[2]&&k[2].mx>60?1:0};out.sort((a,b)=>far(a)-far(b)||(b.g?.[2]??0)-(a.g?.[2]??0)||a.sc-b.sc);
   const seen=new Set(),pick=[];
   const po=[];
   for(const r of out){if(seen.has(r.x.id))continue;if(r.ov){if(po.length<4){seen.add(r.x.id);po.push(r)}continue}if(pick.length>=5||pick.filter(p=>p.w===r.w).length>=2)continue;seen.add(r.x.id);pick.push(r)}
@@ -2576,9 +2576,9 @@ function cmHTML(a){
   const h=HD[a.id],R=WHO.map(w=>[w,aCm(a,w)]).filter(r=>r[1]);if(!R.length&&!h)return '';
   const kk=(w,m)=>{const o=CM.wloc?.[w];return o&&a.ll?`https://map.kakao.com/link/by/${m}/${encodeURIComponent(a.n)},${a.ll[0]},${a.ll[1]}/${encodeURIComponent(w+' 회사')},${o[0]},${o[1]}`:null};
   const CB=cmb(v=>aCm(a,v)),NC=NCAR(),CK=cmOK(v=>aCm(a,v));
-  return `<h3 class="h3b">출퇴근 <span class="sbd">차 ${NC}대 기준</span></h3>${R.length?`<div class="cmg">${R.map(([w,c])=>{const dv=CB&&(NC>=2||CB.dr===w),pm=CB?CB.o[WHO.indexOf(w)][1]:0;const l=AF.car[w],ov=l&&c.car>l,u=kk(w,'traffic'),wi=PRO?.wt?.[w]?.in,mins=dv||!CB?c.car:pm,dep=wi&&mins?(t=>{const[h,m]=wi.split(':').map(Number),x=((h*60+m-t)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')})(mins):'';return `<div><span>${w} 회사${dep?` · ${wi} 도착`:''}</span>${dv||!CB?`<b${ov?' style="color:var(--red)"':''}>🚗 ${hm(c.car)}</b><small>🚇 ${hm(c.pt)}</small>`:`<b>🚇 ${hm(pm)}</b><small>🚗 ${hm(c.car)} (차 이용 시)</small>`}${dep?`<small style="color:var(--ink);font-weight:700">${dep} 출발</small>`:''}${u?`<a class="lnk" style="margin-top:6px;font-size:13px" href="${esc(u)}" target="_blank" rel="noopener">버스·지하철 경로 ›</a>`:''}</div>`}).join('')}</div>`:''}${CK[2]&&!CK[0]?`<p class="wn r" style="margin:8px 0 0">출퇴근 불가 · ${esc(CK[1])}</p>`:''}
+  return `<h3 class="h3b">출퇴근 <span class="sbd">차 ${NC}대 기준</span></h3>${R.length?`<div class="cmg">${R.map(([w,c])=>{const dv=CB&&(NC>=2||CB.dr===w),pm=CB?CB.o[WHO.indexOf(w)][1]:0;const l=AF.car[w],ov=l&&c.car>l,u=kk(w,'traffic'),wi=PRO?.wt?.[w]?.in,wo=PRO?.wt?.[w]?.out,mins=dv||!CB?c.car:pm,dep=(dv||!CB)&&c.dp?c.dp:wi&&mins?(t=>{const[h,m]=wi.split(':').map(Number),x=((h*60+m-t)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')})(mins):'';return `<div><span>${w} 회사${dep?` · ${wi} 도착`:''}</span>${dv||!CB?`<b${ov?' style="color:var(--red)"':''}>🚗 ${hm(c.car)}</b>${c.km?`<small>길 따라 ${c.km}km</small>`:''}${c.ev?`<small>퇴근 ${wo?wo+' 출발 ':''}🚗 ${hm(c.ev)}</small>`:''}<small>🚇 ${hm(c.pt)}</small>`:`<b>🚇 ${hm(pm)}</b><small>🚗 ${hm(c.car)} (차 이용 시)</small>`}${dep?`<small style="color:var(--ink);font-weight:700">${dep} 출발</small>`:''}${u?`<a class="lnk" style="margin-top:6px;font-size:13px" href="${esc(u)}" target="_blank" rel="noopener">버스·지하철 경로 ›</a>`:''}</div>`}).join('')}</div>`:''}${CK[2]&&!CK[0]?`<p class="wn r" style="margin:8px 0 0">출퇴근 불가 · ${esc(CK[1])}</p>`:''}
    ${h?`<p class="vr"><span>🚉 ${esc(h[0])}</span><b style="font-weight:600;color:var(--mid)">${esc(h[1])}</b></p>`:''}
-   <small class="nt">${R.some(r=>r[1].est&&r[1].kk)?'지역 전체 공고라 지역 중심까지 잰 시간 · 실제 집 위치마다 달라요':R.length&&R.every(r=>r[1].kk)?'🚗 카카오 실측 · 평일 08:00 출발'+(R.some(r=>r[1].ptk)?' / 🚇 노선·도보 경로 계산':' / 🚇 추정'):R.some(r=>r[1].est)?'직선거리 기반 추정':'카카오맵 기준'}</small>`;
+   <small class="nt">${R.some(r=>r[1].est&&r[1].kk)?'지역 전체 공고라 지역 중심까지 잰 시간 · 실제 집 위치마다 달라요':R.length&&R.every(r=>r[1].kk)?(R.some(r=>r[1].dp)?'🚗 카카오 길찾기 · 평일 출근 도착·퇴근 출발 시각의 예상 교통 반영 · 순위는 출근·퇴근 중 긴 쪽':'🚗 카카오 실측 · 평일 08:00 출발')+(R.some(r=>r[1].ptk)?' / 🚇 노선·도보 경로 계산':' / 🚇 추정'):R.some(r=>r[1].est)?'직선거리 기반 추정':'카카오맵 기준'}</small>`;
 }
 function ckHTML(a){
   const my=ckOf(me,a.id),o=people().filter(u=>u!==me).map(u=>[u,ckOf(u,a.id)]).filter(r=>r[1].length);
