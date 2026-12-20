@@ -2375,7 +2375,9 @@ const aGr=(a,c)=>{const o=c.q.best,cb=cmb(w=>aCm(a,w)),m=incSum()/12,r=c.P?o.gap
 const grdHTML=(a,c)=>{const{G,t}=aGr(a,c);return G.length?`<details class="grdd" data-k="grd"><summary><em class="cg ${cmGc(t)}" style="font-weight:900">종합 ${t} · ${GW[t]}</em><small>판단 기준 보기 ›</small></summary><div class="grd">${G.map(([t,g])=>`<em class="cg ${cmGc(g)}">${t}<b>${g}</b></em>`).join('')}</div></details>`:''};
 // 네이버부동산에서 직접 확인해 받은 매물 (날짜와 함께 그대로 표시)
 const LSTX={dsi:{ask:[43000,87000,36],askd:'26.12.19',lst:[[59.88,43000,2,'26.12.19','104동 · 집주인 확인매물 · 남서향'],[59.88,45000,null,'26.12.19','103동 · 저층 · 집주인 확인매물 · 남동향'],[59.88,47000,4,'26.12.19','105동 · 2027년 3월 입주 가능 · 남서향']]}};
-function lstX(){for(const[id,f]of Object.entries(LSTX)){const a=APT.find(x=>x.id===id);if(!a)continue;a.ask=f.ask;a.askd=f.askd;const o=(a.lst||[]).filter(l=>!f.lst.some(n=>n[1]===l[1]&&n[4]===l[4]));a.lst=[...f.lst,...o]}}
+function lstX(){for(const[id,f]of Object.entries(LSTX)){const a=APT.find(x=>x.id===id);if(!a)continue;a.ask=f.ask;a.askd=f.askd;const o=(a.lst||[]).filter(l=>!f.lst.some(n=>n[1]===l[1]&&n[4]===l[4]));a.lst=[...f.lst,...o]}
+ // 확인 날짜가 없거나 7일 넘은 호가는 지금 가격으로 쓰지 않는다
+ for(const a of APT){if(!a.ask)continue;const m=/^(\d\d)\.(\d\d)\.(\d\d)$/.exec(a.askd||''),old=!m||(Date.now()-new Date(2000+ +m[1],m[2]-1,+m[3]).getTime())>7*864e5;if(old){delete a.ask;delete a.askd}}}
 const GW={S:'아주 좋음',A:'좋음',B:'괜찮음',C:'보통',D:'아쉬움',E:'나쁨',F:'맞지 않음'};
 const NOCAP=999999,kcap=v=>v>=NOCAP?'가격 전체':'~'+kr(v);
 const LBANDS=[[0,'지금 매수 가능'],[5000,'+5천만'],[10000,'+1억'],[20000,'+2억'],[40000,'+4억'],[1e9,'장기 목표']];
