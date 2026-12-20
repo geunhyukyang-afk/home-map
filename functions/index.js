@@ -51,3 +51,44 @@ export const unified=onRequest({region:'asia-northeast3',maxInstances:3,timeoutS
     res.status(400).json({reason:e.reason||'verify'})
   }
 })
+
+import {configured,lookup,parseTrip} from './traffic.js'
+import {createHash} from 'node:crypto'
+const trafficSecrets=['KAKAO_MOBILITY_KEY','NAVER_MAPS_SECRET']
+async function reserveTrip(uid,now){
+  // Only keep a per-account counter. No route, company name or coordinates.
+  const db=getFirestore()
+  const ref=db.collection('trafficLimits').doc(createHash('sha256').update(uid).digest('hex'))
+  return db.runTransaction(async tx=>{
+    const saved=(await tx.get(ref)).data()||{}
+    const period=Math.floor(now/60000)
+    const count=saved.period===period?saved.count:0
+    if(count>=6)return false
+    tx.set(ref,{period,count:count+1})
+    return true
+  })
+}
+export const commute=onRequest({region:'asia-northeast3',maxInstances:2,timeoutSeconds:32,secrets:trafficSecrets},async(req,res)=>{
+  res.set('Cache-Control','no-store')
+  const callback=process.env.APP_CALLBACK
+  if(!callback?.startsWith('https://')||req.get('Origin')!==new URL(callback).origin)return res.sendStatus(403)
+  res.set('Access-Control-Allow-Origin',new URL(callback).origin)
+  res.set('Vary','Origin')
+  res.set('Access-Control-Allow-Methods','GET, POST, OPTIONS')
+  res.set('Access-Control-Allow-Headers','Content-Type, Authorization')
+  if(req.method==='OPTIONS')return res.status(204).end()
+  if(req.method==='GET')return res.json(configured(process.env))
+  if(req.method!=='POST'||!req.is('application/json'))return res.sendStatus(405)
+  let uid,trip
+  try{uid=await links.owner(req.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1],false)}
+  catch{return res.sendStatus(401)}
+  try{trip=parseTrip(req.body,Date.now())}catch{return res.sendStatus(400)}
+  try{
+    const ready=configured(process.env)
+    if(!ready.kakao&&!ready.naver)return res.sendStatus(503)
+    if(!await reserveTrip(uid,trip.now))return res.sendStatus(429)
+    const result=await lookup(trip,process.env)
+    if(!result.kakao&&!result.naver&&!result.forecast)return res.sendStatus(502)
+    return res.json(result)
+  }catch{return res.sendStatus(503)}
+})

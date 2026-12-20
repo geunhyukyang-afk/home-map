@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       check_only:
-        description: '기존 공공 API 6종 응답만 확인 (자료 변경 없음)'
+        description: '공공 API 6종과 카카오 지번 확인 (자료 변경 없음)'
         type: boolean
         default: false
 permissions:
@@ -32,16 +32,30 @@ jobs:
           RIGHTS_KEY: ${{ secrets.RIGHTS_KEY }}
           RENT_KEY: ${{ secrets.RENT_KEY }}
           VILLA_RENT_KEY: ${{ secrets.VILLA_RENT_KEY }}
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
           APPLY_KEY: ${{ secrets.APPLY_KEY }}
         run: python3 auto/check_sources.py
   nat:
     if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || !inputs.check_only)
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    outputs:
+      complete: ${{ steps.ingest.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: 매매 자료 수집 설정 점검
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TRADE_KEY: ${{ secrets.TRADE_KEY }}
+          VILLA_KEY: ${{ secrets.VILLA_KEY }}
+        run: |
+          if [[ -z "$DATA_GO_KR_KEY" && ( -z "$TRADE_KEY" || -z "$VILLA_KEY" ) ]]; then
+            echo '::error::공공데이터포털 인증키 미전달. 기존 게시본과 수집 대기열을 유지합니다.'
+            echo '저장소 설정에서 Actions 비밀값 DATA_GO_KR_KEY를 확인하세요.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/cache/restore@v4
         with:
           path: |
@@ -83,7 +97,25 @@ jobs:
             gh auth setup-git
             git push origin HEAD:"$GITHUB_REF_NAME"
           fi
-          echo '전국 파일 검증 완료. Pages 반영은 배포 설정에서 별도 확인.' >> "$GITHUB_STEP_SUMMARY"
+          echo '전국 파일 검증 완료. 후속 작업에서 실제 게시 여부 확인.' >> "$GITHUB_STEP_SUMMARY"
       - name: 다음 차례에 이어받기
         if: steps.ingest.outputs.ready == 'false'
         run: echo '수집 진행 중. 배포 데이터 유지.' >> "$GITHUB_STEP_SUMMARY"
+
+  verify_pages:
+    needs: nat
+    if: needs.nat.outputs.complete == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - name: 운영 주소 대조 및 미반영 시 Pages 재빌드
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash auto/publish.sh

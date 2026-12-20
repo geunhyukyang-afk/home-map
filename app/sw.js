@@ -1,4 +1,4 @@
-const V='v104.3.e0dfcfb87e25';
+const V='v104.4.3c039bec64ef';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','manifest.webmanifest','icons/icon-192.png','icon.jpg'];

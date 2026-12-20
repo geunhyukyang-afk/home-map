@@ -43,13 +43,15 @@ for f in glob.glob('app/nat/[0-9]*.json'):
     for e in json.load(open(f)):OLD[e['id']]=e
 print('재사용',len(OLD),flush=True)
 cutoff=time.monotonic()+900
+from address import query,locate
+from threading import Event
+failed=Event()
 def kk(u):
-    if time.monotonic()>cutoff:raise RuntimeError('address build timeout')
-    if not K:return {}
-    for t in range(3):
-        try:return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'Authorization':'KakaoAK '+K}),timeout=15))
-        except Exception:time.sleep(1+t)
-    return {}
+    if failed.is_set() or time.monotonic()>cutoff:raise RuntimeError('address build stopped')
+    try:return query(u,K)
+    except Exception:
+        failed.set()
+        raise
 def one(c):
     (cd,umd,jb,nm),ar,t=c;full=C[cd]
     i0,identity=identify(c[0],c[0] in VK,OLD)
@@ -62,9 +64,8 @@ def one(c):
         sd=sido(cd,full[0])
         if sd=='광주':o['rg']='광주 '+full[1]+' '+umd.split(' ')[-1]
         return sd,o
-    d=kk('https://dapi.kakao.com/v2/local/search/address.json?query='+urllib.parse.quote(f'{full[0]} {full[1]} {umd} {jb}')).get('documents') or []
-    if not d:return None
-    ll=[round(float(d[0]['y']),5),round(float(d[0]['x']),5)]
+    ll=locate(kk,full[0],full[1],umd,jb,cd)
+    if not ll:return None
     sd=sido(cd,full[0]);sg=full[1].split(' ')
     rg=(sg[0].rstrip('시군') if sd in('경기','충남','충북','경남','경북','전남','전북','강원') and len(sg[0])>2 else sd)+(' '+sg[1] if len(sg)>1 else (' '+sg[0] if sd not in('경기','충남','충북','경남','경북','전남','전북','강원','세종') else ''))+' '+umd.split(' ')[-1]
     e=dict(id=i0,identity=identity,n=nm,rg=rg.strip(),ll=ll,yr=t[-1][2],ar=ar,tr=[[x[4],x[3],x[1]] for x in t],nat=1,sg=cd)

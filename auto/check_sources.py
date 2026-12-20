@@ -42,6 +42,16 @@ def check(label,name,service):
 
 if __name__=='__main__':
     results=[(label,check(label,key,path)) for label,key,path in SERVICES]
+    from address import query,locate
+    key=os.getenv('KAKAO_REST_KEY','').strip()
+    address='키 설정 확인 필요'
+    if key:
+        try:
+            ll=locate(lambda u:query(u,key),'경기도','성남시 중원구','금광동','3950','41133')
+            address='응답 정상' if ll else '단지 지번 일치 미확인'
+        except RuntimeError as err:address=str(err)
+        except Exception:address='응답 확인 필요'
+    results.append(('카카오 지번 대조',address))
     for label,status in results:print(label,status)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:

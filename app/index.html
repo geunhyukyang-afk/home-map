@@ -1452,7 +1452,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.3</div></section>');
+    '<div class="version">커플부동산 · v104.4</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1704,7 +1704,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.3.e0dfcfb87e25';
+  const installed='v104.4.3c039bec64ef';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   const interacted=()=>{lastUse=Date.now()};
   for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
@@ -2970,7 +2970,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.3';let isAdmin=false;
+const BUILD='v104.4';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -4383,7 +4383,7 @@ function natMerge(){if(!NAT)return;for(const rows of Object.values(NATL))if(Arra
     seen.add(e.identity);add.push(e)
   }
   const sel=new Set(NATSEL);add.sort((a,b)=>(window.X_fdKeep?X_fdKeep(b)-X_fdKeep(a):0)||(sel.has(b.sg)-sel.has(a.sg))||b.tr.length-a.tr.length);for(const e of add.slice(0,NATMAX)){const o={...e};szUse(o);APT.push(o)}
-  if(fresh||APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0){renderApt();if($('sheet').open&&cur==='apt:__f')afSheet()}}
+  if(fresh||APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0){if(!$('x-fd-stock'))renderApt();if($('sheet').open&&cur==='apt:__f')afSheet()}}
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
 function cmLocal(){try{const i=store.get('hc-ins',null);if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
 function curApply(){}
@@ -4840,6 +4840,24 @@ function ridePlan(target,mins,gap,limit,source,departure=target-(gap+mins)*60000
 const rideDuration=n=>Number.isInteger(n)&&n>0&&n<=1440;
 const ridePoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>32&&p[0]<39&&p[1]>124&&p[1]<132;
 const officeFor=officePoint;
+async function commuteRequest(init={}){
+ const project=window.FIREBASE_CONFIG?.projectId;
+ if(window.COMMUTE_ENABLED!==true){
+  if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))return fetch('api/commute',init);
+  throw Error('disabled')
+ }
+ if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project||'')||window.firebase?.app()?.options?.projectId!==project)throw Error('project');
+ const headers=new Headers(init.headers);
+ if(init.method==='POST'){
+  const user=firebase.auth().currentUser;
+  if(!user)throw Error('login');
+  const token=await user.getIdToken();
+  if(firebase.auth().currentUser!==user||init.signal?.aborted)throw Error('stale');
+  headers.set('Authorization','Bearer '+token)
+ }
+ return fetch('https://asia-northeast3-'+project+'.cloudfunctions.net/commute',
+   {...init,headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'})
+}
 function rideLinks(n,ll,to,work,drive){
  const enc=encodeURIComponent,loc=(n,l)=>enc(n.replace(/[,/]/g,' '))+','+l.join(','),u='https://map.kakao.com/link/';
  const a=loc(n,ll),k=to?u+'by/'+(drive?'car':'traffic')+'/'+a+'/'+loc('회사',to):u+'map/'+a;
@@ -4935,7 +4953,7 @@ document.addEventListener('click',async e=>{
    const ctrl=new AbortController();active=ctrl;
    const timer=setTimeout(()=>ctrl.abort(),35000);
    try{
-    const res=await fetch('api/commute',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({from:ll,to:offices[i],arrive,margin:g})});
+    const res=await commuteRequest({method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({from:ll,to:offices[i],arrive,margin:g})});
     if(!res.ok)throw Error();const v=await res.json();d.refreshCommute();if(req!==seq||!d.open)return;
     const r=v.forecast,at=Date.parse(v.checked),depart=Date.parse(r?.depart);
     if(!Number.isFinite(at)||at>Date.now()+60000||Date.now()-at>=300000)throw Error();
@@ -4969,7 +4987,7 @@ document.addEventListener('click',async e=>{
   if(capacity!==roadCapacity()||drivers!==driverMask(tripId))syncModes();
   forms.forEach(f=>f.refreshOffice());
  };
- let v={};try{const response=await fetch('api/commute',{cache:'no-store'});if(response.ok)v=await response.json()}catch{}
+ let v={};try{const response=await commuteRequest({cache:'no-store'});if(response.ok)v=await response.json()}catch{}
  servicesOn={kakao:v?.kakao===true,naver:v?.naver===true};const services=[servicesOn.kakao?'카카오 예측·현재':'',servicesOn.naver?'네이버 현재':''].filter(Boolean);
  ready=!!services.length;forms.forEach(f=>f.updateRoad());
  d.querySelector('.rstatus').textContent=services.length?services.join(' · ')+' 조회는 정확한 직장 선택 후 가능해요.':'자동차 교통 API 미연결 · 지도에서 확인한 시간을 입력해 비교할 수 있어요.';
@@ -6407,7 +6425,21 @@ function repaint(all){
   const recent=$('x-fd-resume');if(recent)recent.hidden=!!(term.trim()||fsd||ftype!=='아파트');
   if(all&&document.activeElement?.id!=='x-fd-q'){try{renderApt()}catch(e){}return}
   const sd=$('x-fd-sd');if(sd&&sd.options.length<2&&E.NAT&&document.activeElement!==sd){try{renderApt()}catch(e){}if(!$('x-fd-stock')||$('x-fd-sd').options.length>1)return}
-  const H=homes(),l=listHTML(H);st.innerHTML=stockText(H);$('x-fd-prog').innerHTML=progHTML();$('x-fd-count').textContent=l.cnt;$('x-fd-list').innerHTML=l.html;
+  const H=homes(),l=listHTML(H);st.innerHTML=stockText(H);$('x-fd-prog').innerHTML=progHTML();$('x-fd-count').textContent=l.cnt;updateSearchRows($('x-fd-list'),l.html);
+}
+// A region can finish loading between touchstart and click. Keep unchanged buttons attached.
+function updateSearchRows(list,html){
+  const template=document.createElement('template');template.innerHTML=html;
+  const key=b=>JSON.stringify([b.dataset.fdeal,b.dataset.fsize,b.id]);
+  const existing=new Map(Array.from(list.children,b=>[key(b),b]));
+  let next=list.firstElementChild;
+  for(const fresh of Array.from(template.content.children)){
+    const old=existing.get(key(fresh));
+    const row=old&&old.isEqualNode(fresh)?old:fresh;
+    if(row!==next)list.insertBefore(row,next);
+    next=row.nextElementSibling;
+  }
+  while(next){const rest=next.nextElementSibling;next.remove();next=rest}
 }
 function remember(x){
   if(!x.ar||!x.id)return;const R=store.get('hc-recent-areas',[]);
