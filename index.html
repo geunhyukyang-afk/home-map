@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>근혁x가영 지도</title>
+<title>커플부동산 지도</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1d2433}
 #map{position:fixed;inset:0}
@@ -12,7 +12,7 @@
 .sbox input{flex:1;border:0;padding:12px 14px;font-size:16px;outline:0;min-width:0}
 .sbox button{border:0;background:#fff;padding:0 14px;font-size:15px;color:#3a5bd9;font-weight:600}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid #d5dae3;background:#fff;border-radius:16px;padding:6px 11px;font-size:13px;white-space:nowrap;box-shadow:0 1px 4px #0001;cursor:pointer}
+.freshLink{display:block;padding:10px 0 4px;color:#007362;font-weight:700;text-decoration:none}.chip{min-height:38px;display:flex;align-items:center;flex:none;border:1px solid #d5dae3;background:#fff;border-radius:16px;padding:6px 11px;font-size:13px;white-space:nowrap;box-shadow:0 1px 4px #0001;cursor:pointer}
 .chip.on{background:#1d2433;color:#fff;border-color:#1d2433}
 #res{background:#fff;border-radius:12px;box-shadow:0 2px 10px #0002;max-height:48vh;overflow:auto;display:none}
 #res .it{padding:10px 14px;border-bottom:1px solid #eef0f4;cursor:pointer}
@@ -94,53 +94,48 @@
 <div id="rl"></div>
 <div class="sheet" id="sh"></div>
 <div class="toast" id="toast"></div>
-<div id="setup"><div class="bx">
-  <b style="font-size:16px">카카오 지도 키 입력</b>
-  <p>카카오 개발자 사이트의 <b>앱 키 → JavaScript 키</b>를 붙여넣어 주세요. 이 기기에만 저장됩니다.</p>
-  <input id="kin" placeholder="JavaScript 키">
-  <button id="kbtn">저장하고 지도 열기</button>
-  <p style="color:#6b7383;font-size:12px">키는 <a href="https://developers.kakao.com/console/app/1699442" target="_blank">카카오 개발자 → 내 앱 → 부동산</a>의 앱 키 메뉴에 있습니다.</p>
-</div></div>
+<div id="setup"><div class="bx"></div></div>
 <script src="config.js"></script>
 <script>
-const APP_URL='https://claude.ai/artifact/By7SjBLmA54MNjzH3bYrfg';
+const APP_URL='./app/';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eok=v=>{if(!v)return '-';const e=Math.floor(v/10000),m=v%10000;return e?(e+'억'+(m?' '+m.toLocaleString():'')):m.toLocaleString()+'만'};
 const eokS=v=>v?(v/10000).toFixed(v%10000?1:0).replace(/\.0$/,'')+'억':'?';
 const BANDS=[['전체',0,1e9,'#1d2433'],['5억 이하',0,50000,'#2e9e5b'],['5~6억',50000,60000,'#3a7bd5'],['6~8억',60000,80000,'#e08a1e'],['8억 이상',80000,1e9,'#d64545']];
 const color=p=>!p?'#8a92a3':p<=50000?'#2e9e5b':p<=60000?'#3a7bd5':p<=80000?'#e08a1e':'#d64545';
-const GC=['#2e9e5b','#3a7bd5','#d64545','#8a92a3'],GN=['살 수 있음','확인 필요','돈 부족','조건 밖'];
-const MODES=[['전체',()=>true],['⭐ 추천 10곳',a=>REC[a.id]?.[1]>0],['✅ 살 수 있는 곳',a=>REC[a.id]?.[0]===0]];
-function readRec(){const h=new URLSearchParams(location.hash.slice(1)),r=h.get('r');
-  if(r){try{const o=JSON.parse(r);if(o&&typeof o==='object'){localStorage.setItem('rec',JSON.stringify(o));localStorage.setItem('recAt',Date.now())}}catch(e){}}
-  try{REC=JSON.parse(localStorage.getItem('rec')||'null')}catch(e){REC=null}
-  if(REC&&!h.get('a'))RM=1}
+const GC=['#007e67','#3a7bd5','#d64545','#8a92a3'],GN=['예산 이내 추정','확인 필요','예산 초과','조건 밖'];
+const MODES=[['전체',()=>true],['추천',a=>REC?.[a.id]?.[1]>0],['살 수 있는 곳',a=>REC?.[a.id]?.[0]===0]];
+function readRec(){
+ const h=new URLSearchParams(location.hash.slice(1));REC=Object.create(null);
+ // The previous app put private details in its fragment. Only use group and rank in this tab.
+ try{const data=JSON.parse(h.get('r')||'{}');
+ for(const [id,v] of Object.entries(data))if(/^[a-z0-9_-]{1,50}$/i.test(id)&&Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<=3&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=10)REC[id]=[v[0],v[1]]
+ }catch{}
+ if(!h.get('a')&&(h.get('m')==='rec'||Object.values(REC).some(v=>v[1])))RM=1
+}
+const signedMap=i=>'./app/?map='+['all','rec','budget'][i];
+
 const CATS=[['SW8','🚇 지하철'],['SC4','🏫 학교'],['PS3','🧸 어린이집'],['MT1','🛒 마트'],['HP8','🏥 병원'],['CS2','🏪 편의점'],['PK6','🅿️ 주차장'],['CE7','☕ 카페']];
 let REC=null,RM=0,WK=null,WKO=[],map,ps,geo,clu,APTS=[],OVS=[],band=0,catMk=[],catOn=null,srchMk=null,meMk=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 
-const HOME='https://geunhyukyang-afk.github.io/home-map/';
-function wrongPlace(){
-  const ok=location.origin==='https://geunhyukyang-afk.github.io'||/^http:\/\/(localhost|127\.0\.0\.1)/.test(location.origin);
-  if(ok)return false;
-  const u=HOME+location.hash;
-  try{location.replace(u)}catch(e){}
-  $('#setup').style.display='flex';
-  $('#setup .bx').innerHTML='<b style="font-size:16px">지도는 정식 주소에서만 열려요</b><p>지금은 파일이나 미리보기 화면으로 열려서 카카오가 지도를 막았어요. 아래 버튼을 누르면 바로 열립니다.</p><a href="'+esc(u)+'" target="_blank" rel="noopener" style="display:block;text-align:center;background:#1d2433;color:#fff;border-radius:10px;padding:12px;font-weight:700;text-decoration:none">지도 열기</a>';
-  return true;
+
+function noSDK(){
+ if(map&&APTS.length)return;
+ const el=$('#setup');el.style.display='flex';el.querySelector('.bx').innerHTML='<b>지도를 연결하지 못했어요</b><p>앱에서 단지 목록과 예산을 확인하세요.</p><a class="freshLink" href="'+signedMap(RM)+'">목록 열기 ›</a>'
 }
 function start(){
-  if(wrongPlace())return;
-  const key=(window.KAKAO_JS_KEY||localStorage.getItem('kjs')||'').trim();
-  if(!key){$('#setup').style.display='flex';return}
+
+  const key=(window.KAKAO_JS_KEY||'').trim();
+  if(!key){noSDK();return}
   const s=document.createElement('script');
   s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey='+encodeURIComponent(key);
-  s.onload=()=>kakao.maps.load(init);
-  s.onerror=()=>{$('#setup').style.display='flex';$('#setup .bx').innerHTML='<b style="font-size:16px">지도를 불러오지 못했어요</b><p>인터넷 연결이 잠시 끊겼거나 카카오 지도 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.</p><button onclick="location.reload()">다시 시도</button>'};
+  const timeout=setTimeout(noSDK,10000);
+  s.onload=()=>{try{kakao.maps.load(()=>{clearTimeout(timeout);$('#setup').style.display='none';init().catch(noSDK)})}catch{noSDK()}};
+  s.onerror=noSDK;
   document.head.appendChild(s);
 }
-$('#kbtn').onclick=()=>{const v=$('#kin').value.trim();if(v){localStorage.setItem('kjs',v);location.reload()}};
 
 async function init(){
   const K=kakao.maps;
@@ -160,10 +155,10 @@ async function init(){
   K.event.addListener(map,'click',()=>{closeSheet();$('#res').style.display='none'});
   K.event.addListener(map,'idle',()=>{if(catOn)catSearch(catOn,true)});
   // 우리 추천(앱에서 넘어온 값) · 가격 필터, 주변 시설
-  readRec();
+
   const chipsHTML=()=>(REC?MODES.map((m,i)=>`<span class="chip${!band&&RM===i?' on':''}" data-m="${i}">${m[0]}</span>`).join(''):'')+BANDS.slice(REC?1:0).map((b,i0)=>{const i=REC?i0+1:i0;return `<span class="chip${(REC?band===i:band===i)?' on':''}" data-b="${i}">${b[0]}</span>`}).join('');
   $('#pf').innerHTML=chipsHTML();
-  $('#pf').onclick=e=>{const c=e.target.closest('[data-b],[data-m]');if(!c)return;if(c.dataset.m!=null){RM=+c.dataset.m;band=0}else{band=+c.dataset.b;RM=0}$('#pf').innerHTML=chipsHTML();drawApts(band===0||!NON);natDraw()};
+  $('#pf').onclick=e=>{const c=e.target.closest('[data-b],[data-m]');if(!c)return;if(c.dataset.m!=null){RM=+c.dataset.m;band=0}else{band=+c.dataset.b;RM=0}$('#pf').innerHTML=chipsHTML();closeSheet();drawApts(band===0||!NON);natDraw()};
   $('#cf').innerHTML=CATS.map(c=>`<span class="chip" data-c="${c[0]}">${c[1]}</span>`).join('');
   $('#cf').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const on=catOn===c.dataset.c;document.querySelectorAll('#cf .on').forEach(x=>x.classList.remove('on'));clearCat();catOn=on?null:c.dataset.c;if(catOn){c.classList.add('on');catSearch(catOn)}};
   $('#leg').innerHTML=REC?GC.map((c,i)=>`<div><i style="background:${c}"></i>${GN[i]}</div>`).join('')+'<div style="color:#8a92a3">우리 돈 기준 · ⭐숫자 = 추천 순위</div>':BANDS.slice(1).map(b=>`<div><i style="background:${b[3]}"></i>${b[0]}</div>`).join('')+'<div style="color:#8a92a3">최근 실거래 기준</div>';
@@ -171,6 +166,7 @@ async function init(){
   $('#sf').onsubmit=e=>{e.preventDefault();search($('#q').value.trim());$('#q').blur()};
   $('#q').oninput=()=>{const v=$('#q').value.trim();if(!v){$('#res').style.display='none';return}localList(v)};
   try{const r=await fetch('apts.json?'+Date.now());const j=await r.json();APTS=j.apts||[];window.UPD=j.upd}catch(e){toast('단지 목록을 불러오지 못했습니다')}
+
   drawApts(false);natInit();
   const h=readHash();drawWork();
   const hit=APTS.find(a=>a.id===h);
@@ -214,19 +210,12 @@ async function natDraw(){
   if(tot>120)toast('이 화면에 '+tot.toLocaleString()+'곳 · 거래 많은 120곳만 표시 · 확대하면 더 보여요');
 }
 function readHash(){
-  const h=new URLSearchParams(location.hash.slice(1));
-  const w=h.get('w');if(w){const v=w.split(',').map(Number);if(v.length===4&&v.every(isFinite))localStorage.setItem('wk',JSON.stringify({'근혁':[v[0],v[1]],'가영':[v[2],v[3]]}))}
-  try{WK=JSON.parse(localStorage.getItem('wk')||'null')}catch(e){WK=null}
-  const id=h.get('a')||(h.size?null:decodeURIComponent(location.hash.slice(1)));
-  history.replaceState(null,'',location.pathname+(id?'#a='+id:''));return id;
+ const h=new URLSearchParams(location.hash.slice(1)),id=h.get('a');
+ history.replaceState(null,'',location.pathname+(id?'#a='+encodeURIComponent(id):''));return id;
 }
-function drawWork(){
-  const K=kakao.maps;WKO.forEach(o=>o.setMap(null));WKO=[];if(!WK)return;
-  Object.entries(WK).forEach(([w,ll],i)=>{const el=document.createElement('div');el.className='fp wk';el.style.setProperty('--c',i?'#e2557a':'#3a6fd9');
-    el.innerHTML=`<div class="av">${w}</div><div class="nm">${w} 회사</div>`;
-    const o=new K.CustomOverlay({position:new K.LatLng(...ll),content:el,yAnchor:1,zIndex:5});o.setMap(map);WKO.push(o)});
-}
-function fitAll(){const K=kakao.maps,b=new K.LatLngBounds();vis().forEach(a=>b.extend(new K.LatLng(...a.ll)));if(!b.isEmpty())map.setBounds(b,60,30,60,30)}
+function drawWork(){}
+
+function fitAll(){const K=kakao.maps,b=new K.LatLngBounds();vis().forEach(a=>b.extend(new K.LatLng(...a.ll)));if(vis().length===1){map.setLevel(5);map.setCenter(new K.LatLng(...vis()[0].ll))}else if(!b.isEmpty())map.setBounds(b,140,46,124,46)}
 const vis=()=>APTS.filter(a=>{if(REC&&RM&&!MODES[RM][1](a))return false;const b=BANDS[band];return band===0||(a.p&&a.p>b[1]&&a.p<=b[2])||(band===1&&a.p&&a.p<=50000)});
 function drawApts(fit){
   const K=kakao.maps;clu.clear();OVS.forEach(o=>o[0].setMap(null));OVS=[];
@@ -238,35 +227,45 @@ function drawApts(fit){
     OVS.push([ov,el]);
   });
   const isTop=a=>REC&&REC[a.id]&&REC[a.id][1]>0;
-  if(REC&&RM)OVS.forEach(o=>o[0].setMap(map));else{const V=vis();clu.addMarkers(OVS.filter((o,i)=>!isTop(V[i])).map(o=>o[0]));OVS.forEach((o,i)=>{if(isTop(V[i])){o[0].setZIndex(9);o[0].setMap(map)}})}
+  if(RM)OVS.forEach(o=>o[0].setMap(map));else{const V=vis();clu.addMarkers(OVS.filter((o,i)=>!isTop(V[i])).map(o=>o[0]));OVS.forEach((o,i)=>{if(isTop(V[i])){o[0].setZIndex(9);o[0].setMap(map)}})}
   labelMode();if(fit)fitAll();drawList();
 }
 function labelMode(){const lv=map.getLevel();OVS.forEach(([,el])=>el.classList.toggle('hid',lv>(el.classList.contains('rtop')?11:6)))}
 // 아래 추천 목록: 화면 밖으로 나가도 언제든 눌러서 찾아가기
-function drawList(){const el=$('#rl');if(!el)return;
-  const T=REC?APTS.filter(a=>REC[a.id]&&REC[a.id][1]>0).sort((x,y)=>REC[x.id][1]-REC[y.id][1]):[];
-  if(!REC){el.innerHTML='<div class="nore">추천 정보가 없어요 · 앱 아파트 탭의 <b>추천 지도로 보기</b>로 열어 주세요</div>';el.style.display='block';$('#leg').style.display='none';return}
-  if(!T.length){el.style.display='none';$('#leg').style.display='';return}
-  el.style.display='block';$('#leg').style.display='none';
-  el.innerHTML='<div class="rlw">'+T.map(a=>{const r=REC[a.id];return `<button data-id="${a.id}" style="--c:${GC[r[0]]}"><em>★${r[1]}</em><b>${esc(a.n)}</b><small>${eok(a.p)}</small></button>`}).join('')+'</div>';
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=APTS.find(x=>x.id===b.dataset.id);if(!a)return;map.setLevel(5);map.setCenter(new kakao.maps.LatLng(...a.ll));openApt(a)});
+function drawList(){
+ const el=$('#rl');el.style.display='block';$('#leg').style.display='none';
+ const T=vis().sort((a,b)=>(REC[a.id]?.[1]||99)-(REC[b.id]?.[1]||99));
+ let note='';
+ if(!APTS.length)note='단지 자료를 불러오지 못했어요.';
+ else if(RM&&!Object.keys(REC).length)note='저장한 조건은 앱에서 확인할 수 있어요.';
+ else if(!T.length)note=RM===1?'현재 추천 목록이 비어 있어요. 출근길과 예산을 확인해 주세요.':RM===2?'지금 예산에 맞는 후보가 없어요.':'이 가격대에 단지가 없어요.';
+ if(note||!RM){
+   el.innerHTML='<div class="nore" role="status">'+esc(note)+'<a class="freshLink" href="'+signedMap(RM)+'">'+(RM===1?'앱에서 추천 확인':RM===2?'앱에서 예산 확인':'내 조건으로 지도 보기')+' ›</a></div>';return
+ }
+ el.innerHTML='<div class="rlw">'+T.map(a=>{const r=REC[a.id];return '<button data-id="'+esc(a.id)+'" style="--c:'+GC[r[0]]+'"><em>'+(RM===1?'추천 '+r[1]+'위':'예산 이내 추정')+'</em><b>'+esc(a.n)+'</b><small>'+eok(a.p)+'</small></button>'}).join('')+'</div>';
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=APTS.find(x=>x.id===b.dataset.id);if(a){map.setLevel(5);map.setCenter(new kakao.maps.LatLng(...a.ll));openApt(a)}})
+}
+
+const known=[{"identity":"c7bddfb068377a32aec59a6851acd5925ad4a01c8748ba6acf55e4fa22b45040","name":"용인기흥 우방아이유쉘","area":"용인 기흥구 신갈동","sg":"41463","lot":"734","number":"113712","alias":["용인기흥우방아이유쉘"],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"64a4bb4169f27c0f1dcd43354373676a2545da3bebccaefb1e973289c2e56748","name":"한강우성","area":"남양주 도곡리","sg":"41360","lot":"1012","number":"3941","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"6be2531295f639395488a33e90a0257caea91c4c056b9a07483633cd7a640bd7","name":"강변삼익","area":"남양주 덕소리","sg":"41360","lot":"600-3","number":"3944","alias":["덕소강변삼익"],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"09f7338cc90bc38bdf1b585a14643224284d9b8cef332bcd44734954a421bac8","name":"덕소주공3","area":"남양주 덕소리","sg":"41360","lot":"606-1","number":"3946","alias":["덕소주공3단지"],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"22c9c4a34df1a3bb9b28f3bb7853667383568ce465a2576d200fadf244707603","name":"e편한세상평내메트로원","area":"남양주 평내동","sg":"41360","lot":"667","number":"127083","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"5ca7ff1fddfe00b3fd3816057e53a5a62478d36ad8407faa45f8cac3f230ecb5","name":"효성타운","area":"남양주 평내동","sg":"41360","lot":"87","number":"3954","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"5f9b37774dbdbee1790c682e53c90261fed8582376979c32a1c0081ed8b4943b","name":"남양주진접롯데캐슬","area":"남양주 장현리","sg":"41360","lot":"702","number":"26101","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"4f0efd6bc159b43f387b2a8b05a3f80e148024eeed47d13636d4f8916f543c92","name":"늘푸른벽산","area":"수원 영통구 망포동","sg":"41117","lot":"488","number":"7965","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"aacff6e3c8c94a70b2e763333d81eb855d7408950536e38845831d7ced7e976e","name":"벽적골두산","area":"수원 영통구 영통동","sg":"41117","lot":"973-3","number":"12045","alias":[],"evidence":"archive + 2026-12-20 Npay-17-review grouped","group":"벽적골8단지두산,우성,한신"},{"identity":"20c784622fd28c75c8f23b3588be2b05f137f3b1c396ca905a98046c8260a9d8","name":"벽적골우성","area":"수원 영통구 영통동","sg":"41117","lot":"973-3","number":"12045","alias":[],"evidence":"archive + 2026-12-20 Npay-17-review grouped","group":"벽적골8단지두산,우성,한신"},{"identity":"2c6640c8ecd40f2bf08b82bb8bd59e62f5fae8490b0472e9dba07f457665d408","name":"벽적골한신","area":"수원 영통구 영통동","sg":"41117","lot":"973-3","number":"12045","alias":[],"evidence":"archive + 2026-12-20 Npay-17-review grouped","group":"벽적골8단지두산,우성,한신"},{"identity":"cc4dfb1e151062e3ee2d3881911756c1e570a87d16e86d02e1f4ef7e2057fbf6","name":"초월역모아미래도파크힐스","area":"광주 쌍동리","sg":"41610","lot":"395","number":"118872","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"daaf9c4703c7eda85fae0bfb4bd4341ecadebe9e98b83501f2f7af8826a1b900","name":"태전경남아너스빌시그니처","area":"광주 장지동","sg":"41610","lot":"759","number":"127120","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"6077ec04fbf4c52ace0eb184cd1753b6515da1b5e289528b6ba5c04a5358a792","name":"힐스테이트이천역2단지","area":"이천 증일동","sg":"41500","lot":"394","number":"175441","alias":[],"evidence":"legacy catalog + archive + XML + 2026-12-20 Npay-17-review"},{"identity":"7867d2f79eec6ecdd5960333d999c6c6e1f76e0b1b9f2f1dcd725e97745fa3c3","name":"삼익금광1차","area":"성남 중원구 금광동","sg":"41133","lot":"3950","number":"2657","alias":["금광삼익","삼익금광아파트","금광삼익아파트"],"evidence":"user screenshot + archive + XML"}];
+function naverFor(a){
+ const row=known.find(x=>a.ty!=='빌라'&&a.identity===x.identity&&a.n===x.name&&a.sg===x.sg&&a.jb===x.lot&&a.rg===x.area);
+ return row?'<a class="nv" target="_blank" rel="noopener noreferrer" href="https://fin.land.naver.com/complexes/'+row.number+'">네이버페이 부동산 단지</a>':''
 }
 function openApt(a){
   const K=kakao.maps;map.panTo(new K.LatLng(...a.ll));
   const [la,ln]=a.ll,nm=encodeURIComponent(a.n);
   const inf=a.inf||{},IL={sw:'🚇',sc:'🏫',kg:'🧸',mt:'🛒',hp:'🏥'};
-  const infH=Object.keys(IL).filter(k=>inf[k]).map(k=>`<li>${IL[k]} ${esc(inf[k][0])} · ${inf[k][1].toLocaleString()}m · 도보 ${Math.max(1,Math.round(inf[k][1]/67))}분</li>`).join('');
-  const kv=[['전용 면적',a.ar?a.ar+'㎡ (전용 '+Math.round(a.ar/3.3058)+'평)':null],['세대수',a.hh?a.hh.toLocaleString()+'세대':null],['준공',a.yr?a.yr+'년':null],['난방',a.heat],['역',a.st?(a.st+(a.w?' · 도보 '+a.w+'분':'')):null],['호가',a.ask?eok(a.ask):null]].filter(x=>x[1]);
+  const infH='';
+  const kv=[['전용 면적',a.ar?a.ar+'㎡ (전용 '+Math.round(a.ar/3.3058)+'평)':null],['세대수',a.hh?a.hh.toLocaleString()+'세대':null],['준공',a.yr?a.yr+'년':null],['난방',a.heat],['역',a.st?(a.st+('')):null],['호가',a.ask?eok(a.ask):null]].filter(x=>x[1]);
   $('#sh').innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
    <h2>${esc(a.n)}</h2><div class="rg">${esc(a.rg||'')}${a.reg?' · 규제지역':''}</div>
-   ${(()=>{const rc=REC&&REC[a.id];if(!rc)return '';const hm=m=>m==null?'':m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
-     return `<div class="rec" style="--c:${GC[rc[0]]}">${rc[1]?`<b>⭐ 우리 추천 ${rc[1]}위</b>`:''}<span>${GN[rc[0]]}${rc[2]!=null?(rc[2]>=0?` · 사고 나서 ${eok(rc[2])} 남아요`:` · ${eok(-rc[2])} 모자라요`):''}</span>${rc[3]!=null||rc[4]!=null?`<span>🚗 차로 출근 ${rc[3]!=null?'근혁 '+hm(rc[3]):''}${rc[3]!=null&&rc[4]!=null?' · ':''}${rc[4]!=null?'가영 '+hm(rc[4]):''}</span>`:''}</div>`})()}
+   ${REC[a.id]?'<div class="rec">'+esc(GN[REC[a.id][0]])+'</div>':''}
    <div class="pr">${eok(a.p)}<small>${a.pd?'최근 실거래 '+esc(a.pd):'실거래 정보 없음'}</small></div>
    <dl class="kv">${kv.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
    ${infH?`<div style="font-size:12px;color:#6b7383;font-weight:600">주변 시설</div><ul class="inf">${infH}</ul>`:''}
    <div class="btns">
     <a class="main" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${nm},${la},${ln}">카카오맵에서 열기</a>
-    <a class="nv" target="_blank" rel="noopener" href="https://m.land.naver.com/search/result/${nm}">네이버 부동산 매물</a>
+    ${naverFor(a)}
     <a class="kb" target="_blank" rel="noopener" href="https://kbland.kr/map?xy=${la},${ln},17">KB부동산 시세</a>
     <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${la},${ln}">로드뷰</a>
     <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${la},${ln}">여기까지 길찾기</a>
@@ -335,7 +334,7 @@ function myLoc(){
     if(meMk)meMk.setMap(null);const el=document.createElement('div');el.style.cssText='width:16px;height:16px;border-radius:50%;background:#3a7bd5;border:3px solid #fff;box-shadow:0 0 0 2px #3a7bd5';
     meMk=new K.CustomOverlay({position:pos,content:el,map});map.setLevel(5);map.setCenter(pos)},()=>toast('위치 권한을 허용해 주세요'),{enableHighAccuracy:true,timeout:8000});
 }
-start();
+readRec();readHash();start();
 </script>
 </body>
 </html>
