@@ -1218,7 +1218,7 @@ function renderRec(){
   if(!PRO){el.innerHTML=db&&canWrite?`<p class="off" style="margin-top:12px">'마이' 탭에 두 사람 정보를 넣으면 맞는 공고를 자동으로 골라 줘요</p>`:'';return}
   const r=recs();
   const tag=p=>{const b=how(p.x).best;return p.w==='둘이 함께'?(b==='예비신혼부부'?'둘이 예비신혼으로':b==='각자 단독'?'둘이 각자 신청':'둘이 함께'):`${p.w} 단독 신청`};
-  const must=p=>{if(p.ov)return false;const t=next(p.x).t,m=t.match(/D-(\d+)/);return /오늘/.test(t)||(m&&+m[1]<=7)};
+  const must=p=>{if(p.ov)return false;{const g=cgr(p.x);if(g&&(g[0]==='제외'||g[2]<3))return false}const t=next(p.x).t,m=t.match(/D-(\d+)/);return /오늘/.test(t)||(m&&+m[1]<=7)};
   const rr=p=>row(p.x,`<span class="lab ${must(p)?'hot':p.ov?'':p.w==='둘이 함께'?'go':'done'}">${must(p)?'❗ 꼭 해야 해요<br>':''}${esc(tag(p))}<small style="display:block;font-weight:600;opacity:.8">${esc(next(p.x).t)}</small></span>`);
   const ms=missed();
   const MH=typeof APT!=='undefined'&&APT.length?mustHTML(null,'청약'):'',MI=new Set([...MH.matchAll(/data-open="([^"]+)"/g)].map(m=>m[1]));if($('mustw'))$('mustw').innerHTML=MH;if($('hero'))$('hero').hidden=!!MH&&!sel;
@@ -2897,9 +2897,9 @@ function chart3(a){
   let lo=Math.floor((Math.min(...V)-500)/un)*un,hi=Math.ceil((Math.max(...V)+500)/un)*un;const st=un;
   const W=340,H=190,L=8,Rr=40,T=26,B=22,X=m=>L+(m-x0)/((nM-x0)||1)*(W-L-Rr),Y=v=>T+(H-T-B)*(1-(v-lo)/((hi-lo)||1));
   const f1=v=>(v/10000).toFixed(v%10000?1:0)+'억';
-  // 선: 연평균(과거) + 실거래 월평균(저층·최상층 제외)
+  // 선: 연평균(과거) + 달마다 마지막 실거래(저층·최상층 제외) — 직접 평균 내지 않음
   const GM=new Map();tr.filter(t=>!badFl(a,t[1])).forEach(t=>{const m=Math.floor(Pm(t[0]));if(!GM.has(m))GM.set(m,[]);GM.get(m).push(t[2])});
-  const MV=[...GM].sort((p,q)=>p[0]-q[0]).map(([m,v])=>[m+.5,v.reduce((x,y)=>x+y,0)/v.length]);
+  const MV=[...GM].sort((p,q)=>p[0]-q[0]).map(([m,v])=>[m+.5,v[v.length-1]]);
   const m0=MV.length?MV[0][0]:1e9,SV=[...yh.map(r=>[Pm(r[0]),r[1]]).filter(r=>r[0]<m0-6),...MV];
   let g='';for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-Rr+4}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${W-Rr+8}" y="${Y(v)+4}" font-size="10.5" fill="var(--sub)">${f1(v)}</text>`;
   const span=nM-x0,stp=span>96?36:span>48?24:span>30?12:span>14?6:3;let xl='';for(let m=Math.ceil(x0/stp)*stp;m<=nM;m+=stp){const y=Math.floor(m/12),mo=m%12+1;xl+=`<text x="${X(m)}" y="${H-5}" text-anchor="middle" font-size="10.5" fill="var(--sub)">${span>30?"'"+String(y).padStart(2,'0'):String(y).padStart(2,'0')+'.'+String(mo).padStart(2,'0')}</text>`}
@@ -2913,7 +2913,7 @@ function chart3(a){
   const chp=`<div class="chp">${[['1','1년'],['3','3년'],['5','5년'],['10','10년'],['all','전체']].map(([k,t])=>`<button data-chp="${k}" aria-pressed="${CHP===k}">${t}</button>`).join('')}</div>`;
   return chp+`<div class="chd">${lt?`<span>최근 실거래 <small>${esc(String(lt[0]))}</small></span><b>${kr(lt[2])}</b>`:''}${sm?`<em>${sm}</em>`:''}</div>
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="실거래가 그래프">${g}${xl}${area}${dots}${tip}</svg>
-  <small class="nt">${K?'KB '+f1(K)+' · ':''}${ask?'호가 '+f1(ask[0])+' · ':''}20${String(y0).padStart(2,'0')}년~ 실거래 월평균 · 점은 개별 거래</small>`;
+  <small class="nt">${K?'KB '+f1(K)+' · ':''}${ask?'호가 '+f1(ask[0])+' · ':''}20${String(y0).padStart(2,'0')}년~ 선은 달마다 마지막 실거래 · 점은 개별 거래</small>`;
 }
 window.XW={get store(){return store},get esc(){return esc},get toast(){return toast},get APT(){return APT},get hearts(){return hearts},get ltT(){return ltT},get KMAP(){return KMAP},get mk(){return mk},get me(){return me},get tab(){return tab},get cur(){return cur},get renderApt(){return renderApt},get aSheet(){return aSheet}};function trSum(a){
   const T=(a.tr||[]).filter(t=>t[2]),G=T.filter(t=>!badFl(a,t[1])),U=G.length?G:T,l=U[U.length-1];if(!l)return null;
