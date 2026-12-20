@@ -1452,7 +1452,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.4</div></section>');
+    '<div class="version">커플부동산 · v104.5</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1606,7 +1606,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
       if(!s.exists){alert('검토할 변경 요청이 없습니다. 두 명이 연결되면 공동 프로필은 상대가 승인해야 바뀝니다.');return}
       const draft=s.data(),mine=draft.author===ME.uid,original=c.data()||{};
       const diff=[];
-      const fields={survey:'의견 설문',pend:'정보 수정 요청',wt:'근무 시간',in:'출근',out:'퇴근',days:'근무일',extra:'추가 자금',monthly:'월 저축',pay:'월 상환',goal:'목표',when:'시기',save:'모은 돈',joint:'공동 자금',sme:'중소기업',plan:'명의 계획',inc:'연봉',money:'자금',assets:'자산',work:'직장',birth:'생년월일',home:'주거',who:'이름',join:'입사',live:'거주지',spend:'지출',share:'공유',first:'생애최초',wll:'직장 좌표',cap:'예산',brand:'표시 설정',lev:'대출 비율',lim:'한도',cond:'선호 조건'};
+      const fields={noJob:'현재 직장 없음',survey:'의견 설문',pend:'정보 수정 요청',wt:'근무 시간',in:'출근',out:'퇴근',days:'근무일',extra:'추가 자금',monthly:'월 저축',pay:'월 상환',goal:'목표',when:'시기',save:'모은 돈',joint:'공동 자금',sme:'중소기업',plan:'명의 계획',inc:'연봉',money:'자금',assets:'자산',work:'직장',birth:'생년월일',home:'주거',who:'이름',join:'입사',live:'거주지',spend:'지출',share:'공유',first:'생애최초',wll:'직장 좌표',cap:'예산',brand:'표시 설정',lev:'대출 비율',lim:'한도',cond:'선호 조건'};
       const budgetLabels={
         '자금':{bud:'생활비',rsv:'먼저 뺄 돈',mup:'자금 입력일'},
         '자금 · 생활비':{food:'식비·외식',util:'관리비·공과금',tel:'통신·구독',car:'교통·차량',ins:'보험',p0:'첫 번째 용돈',p1:'두 번째 용돈',evt:'경조사',fun:'여가·여행',etc:'기타'},
@@ -1704,7 +1704,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.4.3c039bec64ef';
+  const installed='v104.5.0104dd7b1d4f';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   const interacted=()=>{lastUse=Date.now()};
   for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
@@ -1763,7 +1763,18 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
 #gate #socialList strong{font-weight:650;font-size:14px;color:#006653}
 #gate .socialBox p{margin-inline:20px}#gate #socialList{margin-inline:20px}#gate .socialBox{padding-bottom:5px}
 </style>
-</head>
+<style>
+.jobOff,.jobOff+.officeHint,.rides form[hidden]{display:none!important}
+#sf0 label.jobChoice,#pf label.jobChoice{display:flex;align-items:center;gap:10px;background:#edf7f3;color:#125d52;font-weight:650;font-size:15px;border-radius:13px;margin:8px 0;padding:11px 14px;min-height:48px;grid-column:1/-1;cursor:pointer}
+#sf0 .jobChoice input,#pf .jobChoice input{width:21px!important;height:21px!important;min-height:0;margin:0;accent-color:#006959}
+@media(prefers-reduced-motion:no-preference){
+@keyframes hcEnter{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog[open],main>section[role=tabpanel]:not([hidden]){animation:hcEnter .17s ease-out}
+.bnav button,.myHub button,.goRide,.hcrow{transition:transform .12s ease,background-color .13s}
+.bnav button:active,.myHub button:active,.goRide:active,.hcrow:active{transform:scale(.975)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
 <body>
 <header>
   <div class="wrap" style="padding-bottom:0">
@@ -2003,10 +2014,13 @@ function elig(x){
   return {s:'면적·계층별 기준이 달라 공고문 확인',r:all('check','공고문 확인')};
 }
 const ST={yes:['해당','done'],no:['해당 안 됨','hot'],check:['확인 필요','']};
-const limOf=w=>{const n=Number(PRO?.lim?.[w]);return Number.isInteger(n)&&n>=10&&n<=240?n:null};
+const noJob=w=>PRO?.noJob?.[w]===true;
+const commuters=()=>WHO.filter(w=>!noJob(w));
+const commuteMask=()=>WHO.reduce((v,w,i)=>noJob(w)?v:v|(1<<i),0);
+const limOf=w=>{if(noJob(w))return null;const n=Number(PRO?.lim?.[w]);return Number.isInteger(n)&&n>=10&&n<=240?n:null};
 let CM={times:{},wloc:{},at:null,note:''},INS={};
 const roadResults=new Map();
-const officePoint=w=>typeof PRO?.work?.[w]==='string'&&PRO.work[w].trim()&&PRO?.wlu?.[w]&&ridePoint(PRO.wll?.[w])?PRO.wll[w].slice():null;
+const officePoint=w=>!noJob(w)&&typeof PRO?.work?.[w]==='string'&&PRO.work[w].trim()&&PRO?.wlu?.[w]&&ridePoint(PRO.wll?.[w])?PRO.wll[w].slice():null;
 const routeKey=(id,w)=>JSON.stringify([id,w]);
 const profileRoad=w=>JSON.stringify([PRO?.work?.[w],officePoint(w),PRO?.wlu?.[w],PRO?.wt?.[w]?.in,PRO?.wt?.[w]?.days]);
 function trustedRoute(id,w,from){
@@ -2032,8 +2046,8 @@ const NCAR=roadCapacity;
 const choices=new Map();
 function driverMask(id){
  const selected=choices.get(id),capacity=roadCapacity();
- if(selected&&selected.capacity===capacity&&selected.people===JSON.stringify(WHO))return selected.n;
- return capacity===2?3:0
+ if(selected&&selected.capacity===capacity&&selected.people===JSON.stringify(WHO))return selected.n&commuteMask();
+ return capacity&&capacity>=commuters().length?commuteMask():0
 }
 function carsChanged(){
  for(const [id,v] of choices)if(v.capacity!==roadCapacity()||v.people!==JSON.stringify(WHO))choices.delete(id);
@@ -2044,13 +2058,22 @@ const canDrive=(id,w)=>WHO.includes(w)&&!!(driverMask(id)&(1<<WHO.indexOf(w)));
 window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&e.key==='hc-cars'){carsChanged();TOPIDS=[];rq()}});
 
 // 출퇴근 조합: 차 n대 기준 (1대면 한 명 차·한 명 대중교통, 둘 중 나은 배치)
-function cmb(get){if(NCAR()==null||WHO.length!==2)return null;const T=WHO.map(get);if(T.some(t=>!t||t.car==null))return null;const pt=t=>t.pt,cv=t=>Math.max(t.car,t.ev||0),n=NCAR();let b;
+function cmb(get){if(NCAR()==null||WHO.length!==2)return null;const active=commuters();
+ if(active.length<2){
+   if(!active.length)return null;
+   const w=active[0],idx=WHO.indexOf(w),t=get(w),car=NCAR()>0;
+   const mins=car?t?.car:t?.pt;
+   if(!Number.isFinite(mins)||mins<=0)return null;
+   const o=WHO.map((_,i)=>i===idx?[car?'🚗':'🚇',mins]:['직장 없음',null]);
+   return {o,dr:car?w:null,mx:mins,late:limOf(w)&&mins>limOf(w)?1:0,missingLimit:limOf(w)==null,cars:WHO.map(a=>a===w?t.car:null)}
+ }
+ const T=WHO.map(get);if(T.some(t=>!t||t.car==null))return null;const pt=t=>t.pt,cv=t=>Math.max(t.car,t.ev||0),n=NCAR();let b;
  const take=(dr,o)=>{if(o.some(x=>!Number.isFinite(x[1])||x[1]<=0))return;const mx=Math.max(...o.map(x=>x[1])),late=o.filter((x,i)=>limOf(WHO[i])&&x[1]>limOf(WHO[i])).length;if(!b||late<b.late||late===b.late&&mx<b.mx)b={dr,o,mx,late,missingLimit:WHO.some(w=>limOf(w)==null),cars:T.map(cv)}};
  if(n>=2)take('all',T.map(t=>['🚗',cv(t)]));else if(n===0)take(null,T.map(t=>['🚇',pt(t)]));
  else WHO.forEach((w,i)=>take(w,T.map((t,j)=>j===i?['🚗',cv(t)]:['🚇',pt(t)])));
  return b||null}
 function cmOK(get){const c=cmb(get);if(!c)return[false,'출퇴근 시간 미확인',null];if(c.late)return[false,'개인별 통근 한도 초과',c];if(c.missingLimit)return[false,'통근 한도 미설정',c];return[true,'',c]}
-const cmTxt=c=>WHO.map((w,i)=>`${w} ${c.o[i][0]}${hm(c.o[i][1])}`).join(' · ');
+const cmTxt=c=>WHO.flatMap((w,i)=>noJob(w)?[]:`${w} ${c.o[i][0]}${hm(c.o[i][1])}`).join(' · ');
 const cmLine=(x,w)=>{const c=cmt(x,w);if(!c)return '';return c.real?`${w} 🚇${hm(c.pt)} 🚗${hm(c.car)}`:`${w} 🚗약 ${hm(c.car)}(추정)`};
 // ── 신청 방식 비교: 각자 단독 / 예비신혼부부 / 혼인신고 후 ──
 // 근거: 국민임대 1인 90%·2인 80%(마이홈포털), 행복주택 신혼 2인 110%(맞벌이 130%)(마이홈포털 2026),
@@ -2442,6 +2465,22 @@ function renderRec(){
 }
 const GOALS=[['buy','집 사기 (매수)'],['apply','청약 당첨'],['both','매수·청약 둘 다'],['rent','전세·월세 구하기'],['look','일단 둘러보기']],WHENS=[['6m','6개월 안'],['1y','1년 안'],['3y','2~3년 안'],['','아직 미정']],LIVES=['자가','전세','월세','부모님 댁','기숙사·사택'];
 let PFS=0;const PFT=['개인 정보 · 소득·재직','개인 정보 · 직장·사는 곳','공동 목표 · 우리 돈','공동 목표 · 계획'];
+function jobChoice(suffix,checked){
+ return `<label class="jobChoice"><input type="checkbox" data-nojob name="off${esc(suffix)}" ${checked?'checked':''}>현재 직장 없음</label>`
+}
+function jobFields(input){
+ const form=input.form;if(!form)return;
+ const suffix=input.name.slice(3),edit=suffix.startsWith('-');
+ for(const k of edit?['work','win','wout','lim','wdays','join','sme']:['wk','wkq','win','wout','lim','wdays','join']){
+  const field=form.elements.namedItem(k+suffix);if(!field)continue;
+  const label=field.closest('label')||field.closest('div');
+  const group=!edit&&field.closest('.st1')?field.closest('div')||field:label||field;
+  group.classList.toggle('jobOff',input.checked);
+  if(group.nextElementSibling?.classList.contains('officeHint'))group.nextElementSibling.hidden=true
+ }
+ if(suffix==='0')form.querySelector('.workHours')?.classList.toggle('jobOff',input.checked)
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-nojob]'))jobFields(e.target)});
 function proForm(){
   const opt=v=>Object.keys(PLACES).map(k=>`<option${k===v?' selected':''}>${k}</option>`).join('');
   const p=PRO||{inc:{},home:{},work:{}};
@@ -2456,7 +2495,7 @@ function proForm(){
    <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<small style="color:#e03131;margin-top:-6px">납입이 밀려 있어요 · 공공분양은 넣은 횟수와 금액으로 순위를 매겨요</small>`:''}
    <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`).join('')||LK,
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
-   <label class="pf workSearch">직장 위치<input name="work-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.work?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"><button type="button" class="workLookup" data-office-search>근무지 검색</button></label><small class="officeHint" role="status" hidden></small>
+   ${jobChoice("-"+w,!!p.noJob?.[w])}<label class="pf workSearch">직장 위치<input name="work-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.work?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"><button type="button" class="workLookup" data-office-search>근무지 검색</button></label><small class="officeHint" role="status" hidden></small>
    <label class="pf">지금 사는 곳<input name="home-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.home?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'동 이름으로 검색 (동까지만 저장)':'예: 성남 수정구 신흥동'}"></label>
    <label class="pf">지금 사는 형태${sel('live-'+w,[['','선택'],...LIVES.map(x=>[x,x])],p.live?.[w]||'')}</label>
    <label class="pf">출퇴근 허용 시간(차로, 분)<input name="lim-${w}" inputmode="numeric" value="${p.lim?.[w]||''}" placeholder="예: 90"></label>
@@ -2848,7 +2887,7 @@ function myTop(){
 const mySet=()=>'';
 function renderUs(){
   try{admBtn()}catch{}
-  if(editPro){$('usv').innerHTML=proForm();return}
+  if(editPro){$('usv').innerHTML=proForm();$('usv').querySelectorAll('[data-nojob]').forEach(jobFields);return}
   const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득·보험·대출 상세</summary><div class="mb">${h}</div></details>${helpHTML()}`;
   if(!db){$('usv').innerHTML=myTop()+fd(incCard()+benCard()+insCard()+loanCard())+(OURS()?'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>':'')+mySet();return}
   const ps=people();
@@ -2970,7 +3009,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.4';let isAdmin=false;
+const BUILD='v104.5';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -3648,12 +3687,14 @@ function mapChoices(L,mode){
  if(!PRO||!aCash())return {rows:[],msg:'보유 자금을 입력하면 예산과 단지 가격을 비교해요.',start:true};
  if(!rows.length)return {rows:[],msg:'현재 지역에 가격이 확인된 단지가 없어요. 지역이나 주택 유형을 바꿔 보세요.'};
  if(mode==='budget')return {rows:affordable.sort((x,y)=>x.c.P-y.c.P),msg:affordable.length?'예산 계산 기준이에요. 매물과 대출 가능 여부는 별도로 확인하세요.':'예산과 가격 상한 안에 들어오는 단지가 없어요.'};
- const ranked=recTop(WHO.every(w=>limOf(w)&&PRO.wt?.[w]?.in)?affordable:[]).filter(x=>!/[DEF]/.test(aGr(x.a,x.c).t||''));
- if(ranked.length)return {rows:ranked,msg:'예산과 두 사람의 통근 조건을 통과한 단지예요.'};
+ const active=commuters();
+ if(!active.length)return {rows:affordable.sort((x,y)=>x.c.P-y.c.P),msg:affordable.length?'두 분 모두 직장 없음 · 통근 조건 없이 예산 안의 단지를 보여드려요.':'예산 안에 들어오는 단지가 없어요.'};
+ const ranked=recTop(active.every(w=>limOf(w)&&PRO.wt?.[w]?.in)?affordable:[]).filter(x=>!/[DEF]/.test(aGr(x.a,x.c).t||''));
+ if(ranked.length)return {rows:ranked,msg:'예산과 출근하는 분의 통근 조건을 통과한 단지예요.'};
  if(!affordable.length)return {rows:[],msg:'예산 안에 들어오는 단지가 없어요. 예산과 검색 상한을 확인해 주세요.'};
- const needs=WHO.some(w=>!limOf(w)||!PRO.wt?.[w]?.in);
+ const needs=active.some(w=>!limOf(w)||!PRO.wt?.[w]?.in);
  const check=affordable.filter(x=>!x.c.bad.length&&!cmOK(w=>aCm(x.a,w))[0]);
- return {rows:[],msg:needs?'두 사람의 출근 시각과 통근 한도를 먼저 확인해 주세요.':check.length?'두 사람의 출근길이 확인되지 않았거나 통근 한도를 넘었어요. 예산 안의 단지에서 경로를 확인하세요.':'현재 조건에 맞는 추천 단지가 없어요. 조건을 바꾸거나 예산 안의 단지를 살펴보세요.',budget:true};
+ return {rows:[],msg:needs?'출근하는 분의 도착 시각과 통근 한도를 먼저 확인해 주세요.':check.length?'출근길이 확인되지 않았거나 통근 한도를 넘었어요. 예산 안의 단지에서 경로를 확인하세요.':'현재 조건에 맞는 추천 단지가 없어요. 조건을 바꾸거나 예산 안의 단지를 살펴보세요.',budget:true};
 }
 function amap(L){
  const {rows,msg,start,budget}=mapChoices(L,houseMode),shown=rows.slice(0,housePage);
@@ -4277,7 +4318,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let STOK=false,DBI=false;const stGo=()=>{if(!PRO&&!OURS())try{renderApt()}catch(e){}};setTimeout(()=>{STOK=true;stGo()},2500);setTimeout(()=>{if(!DBI){DBI=true;stGo()}},8000);
 function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CONFIG?.apiKey&&(!db||!me||!canWrite))return '<p class="off">계정의 저장 권한을 확인하고 있습니다. 연결이 끊겼다면 다시 열어 주세요.</p>';const LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
   const opt=NAT?'<option value="">직장 지역 선택</option>'+Object.entries(NAT.d).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([cd,g])=>`<option value="${cd}">${esc(sd+' '+g[0])}</option>`).join('')}</optgroup>`).join(''):'<option value="">불러오는 중…</option>';
-  const one=(i,ph)=>`<fieldset class="st1"><legend>${i?'함께 살 사람 <small>(혼자면 비워 두세요)</small>':'나'}</legend><input name="nm${i}" maxlength="8" placeholder="불러 드릴 이름 (${ph})" autocomplete="off" aria-label="${i?'함께 살 사람':'내'} 이름">${LG&&i?'<small>상대가 자기 계정에서 조건을 입력할 수 있어요.</small>':`${window.KAKAO_JS_KEY?`<div><input name="wkq${i}" autocomplete="off" placeholder="직장: 회사 이름이나 주소로 검색" aria-label="${i?'함께 살 사람':'내'} 직장 검색"></div>`:`<select name="wk${i}" aria-label="${i?'함께 살 사람':'내'} 직장 지역"${NAT?'':' disabled'}>${opt}</select>`}<label class="stn"><input name="inc${i}" inputmode="numeric" placeholder="연봉 (세전)" aria-label="${i?'함께 살 사람':'내'} 연봉"><span>만원</span></label>`}</fieldset>`;
+  const one=(i,ph)=>`<fieldset class="st1"><legend>${i?'함께 살 사람 <small>(혼자면 비워 두세요)</small>':'나'}</legend><input name="nm${i}" maxlength="8" placeholder="불러 드릴 이름 (${ph})" autocomplete="off" aria-label="${i?'함께 살 사람':'내'} 이름">${LG&&i?'<small>상대가 자기 계정에서 조건을 입력할 수 있어요.</small>':`${jobChoice(String(i),false)}${window.KAKAO_JS_KEY?`<div><input name="wkq${i}" autocomplete="off" placeholder="직장: 회사 이름이나 주소로 검색" aria-label="${i?'함께 살 사람':'내'} 직장 검색"></div>`:`<select name="wk${i}" aria-label="${i?'함께 살 사람':'내'} 직장 지역"${NAT?'':' disabled'}>${opt}</select>`}<label class="stn"><input name="inc${i}" inputmode="numeric" placeholder="연봉 (세전)" aria-label="${i?'함께 살 사람':'내'} 연봉"><span>만원</span></label>`}</fieldset>`;
   return `<form class="stc" id="sf0"><div class="houseHero"><span>예산과 직장 위치</span><h3>두 사람에게<br>맞는 집 찾기</h3><svg class="residence" viewBox="0 0 190 146" aria-hidden="true">
 <defs><linearGradient id="wall" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7f2ec"/></linearGradient><pattern id="windows" width="16" height="17" patternUnits="userSpaceOnUse"><rect width="10" height="11" rx="1.5" x="3" y="3" fill="#629c9e"/><path d="M8 3v11" stroke="#eaf8f4" stroke-width="1.4"/></pattern></defs>
 <circle cx="126" cy="88" r="76" fill="#cbebe1"/><circle cx="150" cy="46" r="24" fill="#ffe1a5"/>
@@ -4295,7 +4336,7 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
 <path d="M-8 150q10-29 39-14 14-26 29 4l47-1q14-30 32-10 15-7 22 6 14-26 37-14v30" fill="#54ad8f"/>
 </svg>
 </div>
-  ${recordFields()}<div class="intake"><label class="workSearch">내 직장 ${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사명 또는 도로명 주소"><button type="button" class="workLookup" data-office-search>근무지 검색</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>
+  ${recordFields()}<div class="intake">${jobChoice("0",false)}<label class="workSearch">내 직장 ${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사명 또는 도로명 주소"><button type="button" class="workLookup" data-office-search>근무지 검색</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>
   <label>세전 연봉<input name="inc0" inputmode="numeric" placeholder="예) 4000"><em>만원</em></label>
   <label>모은 돈<input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label></div>
   <details class="workHours"><summary>근무 형태와 출퇴근 시간</summary>
@@ -4328,16 +4369,18 @@ async function startSave(f){
   const i0=num('inc0'),i1=num('inc1'),amount=num('save'),sv=amount??0;
   if([i0,i1,amount].includes(undefined)){clearTimeout(tt);$('toast').classList.remove('on');issue('연봉과 모은 돈은 만원 단위의 정수로 입력해 주세요.');return}
   const KK=!!window.KAKAO_JS_KEY,LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
-  if(KK?!v('wkq0'):!v('wk0')){toast(KK?'직장 위치를 적어 주세요 (회사 이름이나 동네)':'내 직장 지역을 골라 주세요');return}
-  if(!i0){toast('연봉을 만원 단위로 넣어 주세요 (예: 4000)');return}
-  if(i0<1000||(i1&&i1<1000)){toast('연봉은 만원 단위예요 (예: 4000)');return}
+  if(!v('off0')&&(KK?!v('wkq0'):!v('wk0'))){toast(KK?'직장 위치를 적어 주세요 (회사 이름이나 동네)':'내 직장 지역을 골라 주세요');return}
+  if(!i0&&!v('off0')){toast('연봉을 만원 단위로 넣어 주세요 (예: 4000)');return}
+  if((i0&&i0<1000)||(i1&&i1<1000)){toast('연봉은 만원 단위예요 (예: 4000)');return}
   if((i0>30000||i1>30000||sv>300000)&&!confirm('금액이 아주 커요. 단위(만원)가 맞나요?'))return;
   const g=cd=>{for(const[sd,d]of Object.entries(NAT?.d||{}))if(d.sg[cd])return [sd+' '+d.sg[cd][0],[d.sg[cd][2],d.sg[cd][3]]];return null};
   const p={inc:{},birth:{},home:{},work:{},lim:{},join:{},live:{},wll:{},money:{assets:{},joint:sv,extra:0,save:sv,monthly:0,pay:0,plan:'미정',first:false,sme:{},goal:'both',when:'',lev:80}};
   [[n0,'wk0',i0],[n1,'wk1',i1]].forEach(([n,k,inc],i)=>{if(inc)p.inc[n]=inc;const r=KK?(v('wkq'+i)?[v('wkq'+i).slice(0,40),PFChoice.get('wkq'+i)===v('wkq'+i)?PFLL['wkq'+i]:null]:null):g(v(k));if(r){p.work[n]=r[0];if(r[1]){p.wll[n]=r[1];if(KK){p.wlu=p.wlu||{};p.wlu[n]=Date.now()}}}});
-  if(v('join0')){if(serviceLength(v('join0')).startsWith('입사일')){issue('입사일을 확인해 주세요.');return}p.join[n0]=v('join0')}
+  if(!v('off0')&&v('join0')){if(serviceLength(v('join0')).startsWith('입사일')){issue('입사일을 확인해 주세요.');return}p.join[n0]=v('join0')}
   if(v('win0')||v('wout0')||v('wdays0'))p.wt={[n0]:{in:v('win0'),out:v('wout0'),days:v('wdays0')}};
-  if(v('lim0')){if(!/^\d+$/.test(v('lim0'))||+v('lim0')<10||+v('lim0')>240){issue('통근 한도는 10~240분으로 입력하세요.');return}p.lim[n0]=+v('lim0')}
+  if(!v('off0')&&v('lim0')){if(!/^\d+$/.test(v('lim0'))||+v('lim0')<10||+v('lim0')>240){issue('통근 한도는 10~240분으로 입력하세요.');return}p.lim[n0]=+v('lim0')}
+  p.noJob={};
+  [n0,n1].forEach((w,i)=>{if(v('off'+i)){p.noJob[w]=true;for(const field of ['work','join','lim','wt','wll','wlu'])if(p[field])delete p[field][w]}});
   if(LG){p.money.assets[n0]={합계:sv};p.money.joint=0;p.who=[n0,n1]}
   p.money.cap=null;
   if(db||window.FIREBASE_CONFIG?.apiKey){
@@ -4868,11 +4911,11 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-ride]');if(!b)return;
  const [name,ll,id]=JSON.parse(b.dataset.ride),d=document.createElement('dialog');d.className='rides';d.setAttribute('aria-label','출근길 비교');
  const people=WHO.slice(),offices=people.map(officeFor),labels=people.map(w=>PRO?.work?.[w]||'');
- const tripId='apt-'+id;
+ const jobMask=commuteMask();const tripId='apt-'+id;
  let capacity=roadCapacity(),drivers=driverMask(tripId);
  const driving=i=>!!(drivers&(1<<i));
- const allowed=k=>[0,1,2,3].includes(k)&&(capacity===null||k===0||capacity>0&&(k!==3||capacity===2));
- const options=()=>[[0,'둘 다 대중교통'],[1,people[0]+' 운전'],[2,people[1]+' 운전'],[3,'둘 다 운전']].filter(([k])=>allowed(k)).map(([k,label])=>`<option value="${k}" ${drivers===k?'selected':''}>${esc(label)}</option>`).join('');
+ const allowed=k=>(k&commuteMask())===k&&[0,1,2,3].includes(k)&&(capacity===null||k===0||capacity>0&&(k!==3||capacity===2));
+ const options=()=>[[0,commuters().length===2?'둘 다 대중교통':'대중교통'],[1,people[0]+' 운전'],[2,people[1]+' 운전'],[3,'둘 다 운전']].filter(([k])=>allowed(k)).map(([k,label])=>`<option value="${k}" ${drivers===k?'selected':''}>${esc(label)}</option>`).join('');
  const defaults=people.map(w=>[PRO?.wt?.[w]?.in||'',PRO?.wt?.[w]?.days,limOf(w),PRO?.wlu?.[w]]);
  let ready=false,servicesOn={};
  d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>두 사람 출근길</b></header><article><h2>${esc(name)}</h2><p>각자 회사에 도착할 시각을 입력하세요. 걷거나 주차할 시간은 여유에 더해주세요.</p>
@@ -4880,7 +4923,7 @@ document.addEventListener('click',async e=>{
  <p class="transitHint">대중교통 자동 조회 미연결 · 지도에서 출근일과 도착 시각을 지정해 확인한 시간을 입력하세요.</p>
  ${WHO.map((w,i)=>{
   const t=PRO?.wt?.[w]?.in||'',l=limOf(w);
-  return `<form><h3>${esc(w)} <i>${driving(i)?'자동차':'대중교통'}</i></h3>
+  return `${noJob(w)?'<p class="skipRoad">'+esc(w)+' · 현재 직장 없음</p>':''}<form ${noJob(w)?'hidden':''}><h3>${esc(w)} <i>${driving(i)?'자동차':'대중교통'}</i></h3>
   <div class="rgrid"><label>출근일 · 한국 시간<input type="date" name="day" required value="${rideDate(t,PRO?.wt?.[w]?.days)}"></label>
   <label>회사 도착 시각<input type="time" name="at" required value="${esc(t)}"></label>
   <label>통근 한도 (분)<input name="lim" type="number" min="1" max="1440" placeholder="선택" value="${l||''}"></label>
@@ -4893,16 +4936,16 @@ document.addEventListener('click',async e=>{
  document.body.append(d);d.querySelector('header button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();
  const choice=d.querySelector('.rideChoice'),pick=choice.querySelector('select');
  const hints=()=>{
-  choice.style.display=capacity===0?'none':'block';
+  choice.style.display=capacity===0||!commuters().length?'none':'block';
   choice.querySelector('span').textContent=capacity===null?'교통수단 · 차량 수 미설정':'교통수단 · 차량 '+capacity+'대 기준';
-  d.querySelector('.transitHint').style.display=drivers===3?'none':'block';
+  d.querySelector('.transitHint').style.display=drivers===commuteMask()?'none':'block';
   d.querySelector('.rstatus').style.display=drivers?'block':'none'
  };
  hints();
  const forms=[...d.querySelectorAll('form')];
  const comp=document.createElement('div');comp.className='quickRide';comp.hidden=true;comp.setAttribute('aria-live','polite');forms[0].before(comp);
  const summarize=()=>{
- const rows=forms.map((f,i)=>{const el=f.elements,o=f.querySelector('output'),t=o.querySelector('b')?.textContent;
+ const rows=forms.map((f,i)=>{if(f.hidden)return '';const el=f.elements,o=f.querySelector('output'),t=o.querySelector('b')?.textContent;
  return '<div><strong>'+esc(WHO[i])+'</strong><small>'+(driving(i)?'자동차':'대중교통')+'</small><small>'+esc(el.at.value&&el.day.value?el.day.value.slice(5).replace('-','/')+' '+el.at.value+'까지':'도착 시각 미입력')+'</small><b>'+esc(t?.split(' → ')[0]||'경로 미확인')+'</b><small>'+esc(o.querySelector('b + small')?.textContent.split(' · ')[0]||'')+'</small><small>'+esc(o.querySelector('strong')?.textContent||'')+'</small></div>'});
  comp.hidden=!forms.some(f=>f.querySelector('output b'));comp.innerHTML=rows.join('')
  };
@@ -4983,7 +5026,7 @@ document.addEventListener('click',async e=>{
  };
  d.refreshCommute=()=>{
   if(!d.open)return;
-  if(people.some((w,i)=>WHO[i]!==w)){d.close();return}
+  if(jobMask!==commuteMask()||people.some((w,i)=>WHO[i]!==w)){d.close();return}
   if(capacity!==roadCapacity()||drivers!==driverMask(tripId))syncModes();
   forms.forEach(f=>f.refreshOffice());
  };
@@ -5434,7 +5477,7 @@ document.addEventListener('submit',async ev=>{
     const f=new FormData(ev.target),O=PRO||{};const p={...O,inc:{...(O.inc||{})},home:{...(O.home||{})},work:{...(O.work||{})},birth:{...(O.birth||{})},lim:{...(O.lim||{})},join:{...(O.join||{})},live:{...(O.live||{})},acct:{...(O.acct||{})},acctPaid:{...(O.acctPaid||{})}};const sme={...(O.money?.sme||{})};
     for(const w of WHO){if(!f.has('inc-'+w))continue;
       for(const k of ['inc','lim']){
-        const name=k+'-'+w;if(!f.has(name))continue;
+        const name=k+'-'+w;if(!f.has(name)||(k==='lim'&&f.has('off-'+w)))continue;
         const raw=String(f.get(name)).trim();
         if(!raw){delete p[k][w];continue}
         const inc=k==='inc',n=Number(raw.replace(/,/g,''));
@@ -5470,6 +5513,14 @@ document.addEventListener('submit',async ev=>{
     {p.wll={...(O.wll||{})};p.wlu={...(O.wlu||{})};for(const w of WHO){const ll=PFLL['work-'+w];
  if(f.has('work-'+w)&&(!p.work[w]||p.work[w]!==O.work?.[w])){delete p.wll[w];delete p.wlu[w]}
  if(ridePoint(ll)&&p.work[w]&&f.has('work-'+w)&&PFChoice.get('work-'+w)===p.work[w]){p.wll[w]=ll;p.wlu[w]=Date.now()}}}
+    p.noJob={...(O.noJob||{})};
+    for(const w of WHO){
+      if(!f.has('work-'+w))continue;
+      if(!f.has('off-'+w)){delete p.noJob[w];continue}
+      p.noJob[w]=true;
+      for(const field of ['work','join','lim','wt','wll','wlu'])if(p[field])delete p[field][w];
+      if(p.money.sme)p.money.sme[w]=false
+    }
     const form=ev.target,uid=me,scope=db,owner=filterScope();
     const current=()=>scope===db&&me===uid&&owner===filterScope()&&(!window.hcOwnsDevice||window.hcOwnsDevice());
     const reportError=msg=>{
@@ -5998,7 +6049,7 @@ function fitResult(a,c){
     const predicted=near.reduce((t,[d,r])=>t+r/(1+d),0)/Math.max(1,near.length);
     return 60*vec[k]+8*predicted+20*((direct[i]&&direct[i].vote)||0);
   });
-  const limits=[0,1].filter(i=>N(f['limit'+i])&&(!cb||cb.o[i]==null||cb.o[i][1]==null||cb.o[i][1]>N(f['limit'+i])));
+  const limits=[0,1].filter(i=>!G.PRO?.noJob?.[G.WHO[i]]&&N(f['limit'+i])&&(!cb||cb.o[i]==null||cb.o[i][1]==null||cb.o[i][1]>N(f['limit'+i])));
   const o=c.q.best,extra=N(f.reserve),gap=aCash()-rsvSum()-extra-o.need;
   const stress=Math.ceil(mpay(o.amt||0,(o.r||0)+N(f.shock)));
   const burden=stress+N(f.child)+N(s.debt),limit=N(f.cap)||payCap().v;
@@ -6933,7 +6984,8 @@ const visitSummary=v=>{const n=x=>v.filter(t=>t===x).length;return '확인 '+n('
 function visitPanel(a){
   const v=visGet(a.id),k='vis-'+a.id;let line='경로 미확인 · 두 사람 출근길 비교에서 도착 시각과 교통 정보를 확인하세요.';
   try{const WHO=X.WHO,T=WHO.map(w=>aCm(a,w)),cb=cmb(w=>aCm(a,w));
-    if(cb&&cb.o&&cb.o.length===2){const m=cb.o.map(x=>x[1]);line=`카카오 미래 예측 · ${cb.o.map((x,i)=>esc(WHO[i])+' '+x[0]+' '+hm(Math.round(x[1]))).join(' · ')} · 차이 ${hm(Math.abs(Math.round(m[0])-Math.round(m[1])))}${T.some(t=>t&&t.est)?' · 시간 미확인':''}`}}catch{}
+    if(cb?.o?.some(x=>x[1]==null)){line='카카오 미래 예측 · '+cb.o.flatMap((x,i)=>x[1]==null?[]:[esc(WHO[i])+' '+hm(x[1])]).join(' · ')}
+    else if(cb&&cb.o&&cb.o.length===2){const m=cb.o.map(x=>x[1]);line=`카카오 미래 예측 · ${cb.o.map((x,i)=>esc(WHO[i])+' '+x[0]+' '+hm(Math.round(x[1]))).join(' · ')} · 차이 ${hm(Math.abs(Math.round(m[0])-Math.round(m[1])))}${T.some(t=>t&&t.est)?' · 시간 미확인':''}`}}catch{}
   return `<details class="x-hm x-hm-vis" data-xhm="vis" data-id="${esc(a.id)}" data-xo="${esc(k)}"${op(k)}><summary><b>가족 확인 기록</b><span class="pk">${visitSummary(v)}</span></summary><div class="x-hm-body">
   <p class="x-hm-lead">${line}</p>
   ${VIS.map((t,i)=>`<label class="x-hm-vr"><span>${t}</span><select data-xvis="${i}">${VST.map(([x,y])=>`<option value="${x}"${v[i]===x?' selected':''}>${y}</option>`).join('')}</select></label>`).join('')}
