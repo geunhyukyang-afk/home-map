@@ -1069,7 +1069,7 @@ const BANK=[
 const BK=['5대 은행 평균',5.40,null,'12월 · 우대 없이','시중'];
 const mpay=(A,r,n=360)=>{const i=r/1200;return A*i/(1-(1+i)**-n)};
 const loanFor=(p,r,n=360)=>{const i=r/1200;return p*(1-(1+i)**-n)/i};
-const nvU=a=>'https://m.search.naver.com/search.naver?query='+encodeURIComponent([a.rg||'',a.n,a.ty==='빌라'?'빌라':(/아파트$/.test(a.n)?'':'아파트'),'매물'].filter(Boolean).join(' '));
+const nvU=a=>'https://m.search.naver.com/search.naver?query='+encodeURIComponent((a.ty==='빌라'&&a.jb?[a.rg||'',a.jb,'빌라','매매']:[a.rg||'',a.n,a.ty==='빌라'?'빌라':(/아파트$/.test(a.n)?'':'아파트'),'매물']).filter(Boolean).join(' '));
 // 집 살 때 드는 돈(만원): 취득세(6억 이하 1%, 6~9억 구간 계산, 9억 초과 3%) + 지방교육세(취득세의 10%) + 전용 85㎡ 초과 시 농어촌특별세 0.2% − 생애최초 감면(12억 이하, 최대 200만) + 중개보수 상한 + 등기·법무 약 0.1%
 window.XBG={get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
  const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001;
@@ -3160,6 +3160,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.tagName==='DETAI
 document.querySelectorAll('.ftr details').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('.ftr details').forEach(o=>{if(o!==d)o.open=false});requestAnimationFrame(()=>d.scrollIntoView({block:d.offsetHeight>innerHeight-90?'start':'nearest'}))}));
 </script>
 <style>/* budget */
+.xb-oth{padding:10px 0;border-top:1px solid var(--line)}.xb-oth>b{display:block;font-size:14px;margin-bottom:4px}
+
 .xb-go{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:14px}
 .xb-go>button{min-width:0;min-height:56px;padding:8px 6px;border-radius:12px;background:var(--soft);color:var(--ink);display:grid;gap:2px;align-content:center;justify-items:center;text-align:center;border:1px solid transparent}
 .xb-go>button b{font-size:14.5px;font-weight:700;white-space:nowrap}
@@ -3719,16 +3721,17 @@ function costBreakdown(kind,P,cash,y,ar){
   let q;try{q=quote(kind,P,cash+rsvSum(),y,null,ar)}catch(e){return inputs}
   const o=q&&q.best;if(!o)return inputs;
   const n=y*12,monthly=b?mpay(o.amt,o.r,n):o.amt*o.r/1200,tot=b?Math.max(0,monthly*n-o.amt):monthly*24;
-  let rows=line(b?'매매가':'전세 보증금',P)+line('대출',-o.amt);
+  let XN=null,rows=line(b?'매매가':'전세 보증금',P)+line('대출',-o.amt);
   if(b){
     const v=rawCost(P,ar,MO().first);
     rows+=v.ok?line('취득세',v.t)+line('지방교육세',v.edu)+(v.nong?line('농어촌특별세',v.nong):'')+(v.cut?line('생애최초 감면',-v.cut):'')+line('중개보수 상한',v.br)+line('등기 · 법무 추정',v.reg)
       :line('취득세 등 세금',v.B.tax)+line('중개보수 상한',v.B.br)+line('등기 · 법무 추정',v.B.reg);
-    rows+=line('부대비용 합계 (만원 단위 반올림)',v.B.sum,'sum');
+    rows+=line('부대비용 합계',v.ok?v.t+v.edu+v.nong-v.cut+v.br+v.reg:v.B.sum,'sum');XN=v.ok?P-o.amt+v.t+v.edu+v.nong-v.cut+v.br+v.reg:null;
   }else rows+=line('중개보수 등 (보증금의 0.3%)',Math.round(P*.003),'sum');
-  rows+=line('필요 현금',o.need,'tot')+line(b?'월 원리금':'월 이자',monthly)+line(b?`총 이자 ${y}년`:'2년 이자',tot);
-  return inputs+`<details class="more xb-audit" data-xbk="audit"${op('audit')}><summary>원 단위 계산 내역</summary>${rows}
-  <p class="nt">필요 현금 = ${b?'매매가':'보증금'} − 대출 + ${b?'부대비용 합계':'중개보수 등'} · ${b?`중개보수는 부가세 별도 상한 · 1주택 기준 · 등기와 법무는 집값의 0.1%로 짐작 · 전용 85㎡를 넘으면 농어촌특별세 0.2% · ${N(f.debt)?'기존 대출 월 '+show(N(f.debt))+'을 소득 심사에서 뺐어요 · ':''}매달 같은 금액을 갚는 방식`:'전세 이자는 2년 뒤 한 번에 갚는 방식'} · 원 아래는 반올림 · 실제 세금과 이자는 달라질 수 있어요</p></details>`;
+  rows+=line('필요 현금',XN!=null?XN:o.need,'tot')+line(b?'월 원리금':'월 이자',monthly)+line(b?`총 이자 ${y}년`:'2년 이자',tot);
+  const oth=(q.others||[]).filter(x=>x&&x.amt>0).map(x=>{const mm=b?mpay(x.amt,x.r,n):x.amt*x.r/1200;return `<div class="xb-oth"><b>${esc(x.n)} · 연 ${x.r}%</b>${line('대출',-x.amt)}${line('필요 현금',XN!=null?XN+o.amt-x.amt:x.need)}${line(b?'월 원리금':'월 이자',mm)}${line(b?`총 이자 ${y}년`:'2년 이자',b?Math.max(0,mm*n-x.amt):mm*24)}</div>`}).join('');
+  return inputs+`<details class="more xb-audit" data-xbk="audit"${op('audit')}><summary>원 단위 계산 내역</summary>${rows}${oth?`<details class="more" data-xbk="oth"${op('oth')}><summary>다른 상품으로 빌리면</summary>${oth}</details>`:''}
+  <p class="nt">필요 현금 = ${b?'매매가':'보증금'} − 대출 + ${b?'부대비용 합계':'중개보수 등'} · ${b?`중개보수는 부가세 별도 상한 · 1주택 기준 · 등기와 법무는 집값의 0.1%로 짐작 · 전용 85㎡를 넘으면 농어촌특별세 0.2% · ${N(f.debt)?'기존 대출 월 '+show(N(f.debt))+'을 소득 심사에서 뺐어요 · ':''}매달 같은 금액을 갚는 방식`:'전세 이자는 2년 뒤 한 번에 갚는 방식'} · 원 아래는 반올림 · 위 카드의 금액은 만원 단위로 반올림해 몇 천 원 다를 수 있어요 · 실제 세금과 이자는 달라질 수 있어요</p></details>`;
 }
 
 /* ── 끼우기 ── */
