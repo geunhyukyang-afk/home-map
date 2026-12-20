@@ -765,6 +765,38 @@ dialog.buyChoice{width:min(90%,410px);max-height:88dvh;position:fixed;inset:0;ma
 @media(max-width:360px){.houseHero h3{font-size:21px}.houseHero{padding-left:15px}#sf0 .intake input[inputmode=numeric]{padding-left:9px;padding-right:40px}#sf0 .intake em{right:8px}}
 </style>
 
+<style>
+#sh :is(.unitView,.unitTrip){margin:18px 0 12px;line-height:1.52;font-size:14px;overflow-wrap:anywhere;color:var(--ink);word-break:keep-all}
+#sh .unitView h3{font-size:18px;margin:0 0 10px}
+#sh :is(.unitView,.unitTrip) :is(label,small,p){display:block;color:var(--sub);font-size:14px;line-height:1.55;margin:6px 0}
+#sh :is(.unitView,.unitTrip) :is(input,select){display:block;width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:12px;padding:9px 8px;min-height:46px;margin:4px 0 9px;background:var(--soft);color:var(--ink);font-size:16px;text-overflow:ellipsis}
+.unitAreas{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px 0 12px;border-bottom:1px solid var(--line)}
+.unitAreas b{display:block;font-size:14px}
+.unitLine{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin:7px 0}
+.unitLine span,.unitAreas>div{color:var(--sub)}
+.unitAreas b,.unitLine b{color:var(--ink)}
+.unitPrice{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.unitJudge{margin:12px 0 8px;background:var(--pale,#ecf7f3);border-radius:14px;padding:12px}
+.unitJudge strong{font-size:16px;color:var(--ink)}
+#sh .unitJudge small{margin:3px 0;color:var(--ink)}
+.unitJudge.warn strong{color:var(--red)}
+.unitRefs{display:flex;flex-wrap:wrap;gap:12px}
+.unitRefs a,#sh .unitTrip a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;text-underline-offset:4px}
+#sh .unitTrip{border-block:1px solid var(--line);margin-top:8px;padding:2px 0}
+.unitTrip summary,.unitLoans summary,.unitTrial summary{font-size:16px;font-weight:750;padding:12px 0;cursor:pointer}
+.unitOffice{margin-bottom:10px;border-top:1px solid var(--line);padding-top:10px}
+.unitOffice .roadLinks{display:flex;flex-wrap:wrap;gap:12px}
+#sh .unitTrip :is(#unitSearch,#unitMatches button){width:100%;padding:11px 12px;min-height:46px;border-radius:12px;background:var(--soft);margin-bottom:5px;font-size:15px;color:var(--ink)}
+#sh .unitTrip #unitSearch{background:var(--ink);color:var(--bg,#fff)}
+#unitMap{height:220px;border-radius:12px;margin:10px 0}
+.unitMarker{display:block;padding:4px 8px;background:#262a40;border-radius:14px;font-weight:bold;color:white;max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#unitCheck{display:block;min-height:44px;width:100%;border-radius:12px;background:var(--pale);color:var(--ink);font-weight:700}
+#sh .unitJudge.warn{background:var(--soft)}
+#sh .unitTrial summary,#sh .unitLoans summary{font-size:15px}
+#sh .unitTrial{margin:0}
+#sh .unitTrip .roadLinks a{padding:0 8px}
+</style>
+
 <style>.contractHead{background:#ecf7f3;color:#15493f;padding:16px;border-radius:16px;margin:14px 0}.contractHead small{font-size:14px;line-height:1.65}.contractHead div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}.contractHead b{font-size:25px;color:#083a33}.contractHead a{color:inherit;text-decoration:underline}html[data-no-trades] #p-apt:before{content:"실거래 자료를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.";display:block;padding:12px 0;color:#913d25;font-size:15px}</style><!-- ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
@@ -1477,7 +1509,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.11</div></section>');
+    '<div class="version">커플부동산 · v104.12</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1730,7 +1762,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.11.003688d65dda';
+  const installed='v104.12.bebc0258de39';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   const interacted=()=>{lastUse=Date.now()};
   for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
@@ -1953,12 +1985,12 @@ const D=[
   n:'성남 중원구 금광동, 8호선 남한산성입구역 앞. 140세대 일반분양. 투기과열지구·청약과열지역. 입주 2030.05. 문의 1644-1140'},
  {id:'ah-644',ag:'LH',cat:'분양',ty:'공공분양',reg:'시흥',t:'시흥거모지구 A-10블록 공공분양 (본청약)',u:'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061230&ccrCnntSysDsCd=02&uppAisTpCd=05&aisTpCd=05&mi=1027',
   s:[['공고','2026-12-11'],['사전청약 당첨자','2026-12-21','2026-12-22'],['특별공급','2027-01-04'],['일반공급','2027-01-05'],['당첨 발표','2027-01-15'],['서류접수','2027-01-22','2027-01-26'],['계약','2027-04-06','2027-04-08']],
-  price:[['51㎡','4.05억'],['59㎡ A','4.67억'],['59㎡ B','4.70억']],
+  price:[['51.97㎡ 51A','3.7323억~4.0534억'],['59.77㎡ 59A1','4.2926억~4.6618억'],['59.83㎡ 59A2','4.3892억~4.6665억'],['59.26㎡ 59B1','4.3474억~4.622억'],['59.73㎡ 59B2','4.3819억~4.7048억']],
   mk:{lv:'none',head:'주변 실거래 비교 자료 없음',body:'같은 지구 A-6블록 본청약은 84㎡ 일반공급이 미달이었습니다(한국경제). 분양가상한제 단지입니다.',src:'https://www.hankyung.com/article/2026112476101'},
   n:'301세대, 분양가상한제·공공주택지구. 입주 2030.04. 12.14 정정공고(옵션·제출서류 문구 정정, 계약금 현장수납 불가) · 일정 변경 없음. 문의 1600-1004'},
  {id:'ah-648',ag:'LH',cat:'분양',ty:'공공분양',reg:'수원',t:'수원당수 B-3블록 공공분양',u:'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061235&ccrCnntSysDsCd=02&uppAisTpCd=05&aisTpCd=05&mi=1027',
   s:[['공고','2026-12-18'],['특별공급','2026-12-28'],['일반공급','2026-12-29','2026-12-30'],['당첨 발표','2027-01-14'],['서류접수','2027-01-21','2027-01-26'],['계약','2027-04-06','2027-04-09']],
-  price:[['59㎡','5.08억'],['74㎡','6.20억'],['84㎡','7.25억']],
+  price:[['59.98㎡ 59A','4.67777억~5.08015억'],['59.96㎡ 59A-1','4.6762억~5.07846억'],['74.95㎡ 74A','5.70678억~6.19769억'],['74.95㎡ 74A-1','5.70678억~6.19769억'],['84.77㎡ 84A','6.43929억~7.25159억'],['84.77㎡ 84A-1','6.43929억~7.25159억']],
   mk:{lv:'none',head:'주변 실거래 비교 자료 없음',body:'국토부 실거래가를 인용한 비교 기사를 찾지 못했습니다. 분양가상한제 공공주택지구 단지입니다.'},
   n:'수원 권선구 금곡동·당수동 당수지구, 394세대(일반 99·특별 295). 입주 2029.07. 청약홈은 1순위 12.28~29·2순위 12.30, LH청약플러스는 특별 12.28·일반 12.29~30으로 표기 · LH 기준으로 넣음, 공고문 확인. 문의 031-297-5229'},
  {id:'ah-635',ag:'청약홈',cat:'분양',ty:'민영 분양',reg:'시흥',t:'시흥 은계 에피트 (조합원 취소분 2회차)',u:AHU(2026000635),
@@ -2350,9 +2382,9 @@ const tenure=w=>{const j=PRO?.join?.[w];if(!j)return null;const[y,m,d]=j.split('
 const tlab=n=>n<12?`${n}개월`:`${Math.floor(n/12)}년${n%12?' '+n%12+'개월':''}`;
 const hasMoney=()=>(PRO?.money?.save||0)>0;
 const incSum=()=>{const i=PRO?.inc||{};return (i[WHO[0]]||0)+(i[WHO[1]]||0)};
-const eok=s=>{const m=String(s).match(/([\d.]+)억/);return m?Math.round(parseFloat(m[1])*10000):null};
+const eok=s=>{const nums=Array.from(String(s).matchAll(/(\d+(?:\.\d+)?)억/g),m=>Math.round(+m[1]*10000));return nums.length?Math.max(...nums):null};
 const won=n=>n==null?'-':Math.abs(n)>=10000?(n/10000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'억':Math.round(n).toLocaleString()+'만';
-const area=k=>{const m=String(k).match(/(\d+)/);return m?+m[1]:null};
+const area=k=>{const m=String(k).match(/(\d+(?:\.\d+)?)/);return m?+m[1]:null};
 const moveIn=x=>{const m=String(x.n||'').match(/입주 (\d{4})\.(\d{2})/);return m?new Date(+m[1],+m[2]-1,1):null};
 // 은행별 주담대 금리: [이름, 최저(또는 평균), 최고(없으면 평균), 기준, 구분]
 // 5대 은행: 은행연합회 10월 신규취급 평균(세계일보 2026.11.27) / 카카오뱅크 공식 12.7 / 케이·토스 10월 말 보도 / 보금자리론 12월 주금공
@@ -2435,12 +2467,16 @@ function plan(x,Pr,a){
 }
 function money(x){
   if(!x.price||!PRO)return null;
-  const rows=x.price.map(([k,v])=>({k,P:eok(v),a:area(k)})).filter(t=>t.P).map(t=>({k:t.k,...plan(x,t.P,t.a)}));
+  const rows=unitRows(x).filter(u=>u.hi).map(u=>{
+   const {pl,cash,q,need}=unitFinance(x,u),P=(u.hi+(u.ext||0))/1e4;
+   const over=noticeCap()!=null&&P>noticeCap(),downOk=MO().save-rsvSum()>=(u.down||u.hi*.1)/1e4;
+   return {...pl,k:u.k,best:q.best,short:Math.max(0,Math.ceil((need-cash)/1e4)),ok:need<=cash&&(!q.best.amt||!!payCap().v&&q.best.pay<=payCap().v),over,downOk,P}
+  });
   if(!rows.length)return {unknown:true};
   const good=rows.filter(r=>!r.over&&r.ok&&r.downOk);
   return {rows,good,fit:good[0]||null,cheap:rows.slice().sort((p,q)=>p.P-q.P)[0]};
 }
-const mlab=r=>r.over?['예산 초과','hot']:!r.downOk?['계약금 부족','hot']:r.ok?['가능','done']:r.short>0?[won(r.short)+' 부족','hot']:['월 상환 초과','hot'];
+const mlab=r=>r.over?['예산 초과','hot']:!r.downOk?['계약금 부족','hot']:r.ok?['자금 검토','done']:r.short>0?[won(r.short)+' 부족','hot']:['월 상환 초과','hot'];
 function moneyFold(x){
   const mn=money(x);if(!mn)return '';
   if(mn.unknown)return fold('money','자금 계획','<p class="off">분양가 공개 후 계산</p>','분양가 미정');
@@ -3051,23 +3087,11 @@ function incomeLabel(x,r){
  if(r.st==='no')return '기준 초과·미달';
  return x.ty==='민영 분양'||x.cat==='무순위'?'제한 없음':'입력 기준 충족'
 }
-function noticeCommute(x,w){
- const at=PRO?.wt?.[w]?.in,limit=limOf(w),route=cmt(x,w);
- const target=/^([01]\d|2[0-3]):[0-5]\d$/.test(at||'')?at+' 도착':'도착 시각 미설정';
- const cap=Number.isFinite(limit)&&limit>0?limit:null;
- const known=route?.real&&route.source&&Number.isFinite(route.car)&&route.car>0;
- const status=!known?'경로 미확인':cap&&route.car>cap?'한도 초과':cap?'한도 이내':'한도 미설정';
- return `<div class="noticePerson"><b>${esc(w)}</b><span>${esc(status)}</span><small>${esc(target)} · ${cap?'한도 '+cap+'분':'한도 미설정'}</small>${known?`<small>${esc(route.source)} · 자동차 ${hm(route.car)}</small>`:''}</div>`
-}
 function why(x){
  const results=elig(x),no=results.r.filter(r=>r.st==='no').length;
- const finance=money(x),cap=noticeCap();
- const price=finance?.cheap?.P;
- const budget=price>0&&x.cat!=='임대'?(!cap?'한도 미설정':price>cap?'분양가 한도 초과':'분양가 한도 이내'):'';
  const label=no===WHO.length&&no?'두 사람 모두 기준 미충족':no?'개인별 조건 확인':'신청 조건 확인';
  return `<section class="noticeCheck"><h3>${esc(label)}</h3>
  <p>${esc(results.s)}</p>
- ${budget?`<div class="noticeBudget"><b>${esc(budget)}</b><small>${esc(finance.cheap.k)} 최고가 ${won(price)}${cap?' · 한도 '+won(cap):''}</small></div>`:''}
  <p class="noticeHint">거주지와 무주택 요건은 모집공고에서 확인하세요.</p></section>`
 }
 function noticeDetails(x){
@@ -3076,13 +3100,9 @@ function noticeDetails(x){
  const title=x.ty==='민영 분양'?'일반공급 소득 기준':'신청 기준';
  const peek=e.r.some(r=>r.st==='no')?'미충족 항목 있음':e.r.some(r=>r.st==='check')?'확인 필요':'세부 조건 확인';
  const guidance=x.cat==='분양'?'가점은 무주택 기간, 부양가족 수와 통장 가입 기간을 모두 확인한 뒤 계산하세요.':'세대 구성과 자산 기준도 모집공고에서 확인하세요.';
- const trips=PRO?WHO.map(w=>noticeCommute(x,w)).join(''):'<p>마이에서 두 사람의 도착 시각과 통근 한도를 입력하세요.</p>';
  const types=x.cat==='임대'?['단독 신청','예비 신혼부부','신혼부부']:['일반공급','특별공급','중복 신청'];
  const hints=x.cat==='임대'?['모집 대상과 세대 구성 요건','해당 유형 모집 여부와 혼인 증빙 기한','혼인 기간과 가구 소득·자산 기준']:['통장 가입 기간과 지역별 순위 요건','모집 유형과 소득·자산 기준','당첨자 발표일과 세대별 신청 제한'];
  return fold('elig',title,`<div class="noticeBody">${check}<p>${guidance}</p></div>`,peek)
- +`<section class="noticeTrip"><h3>출근 조건</h3><div class="noticeBody">${trips}</div>
- <p>공고의 출발 위치가 확인되지 않았어요. 지도에서 단지 주소와 도착 시각을 지정해 주세요.</p>
- <div class="noticeMap"><a href="https://map.kakao.com/" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a><a href="https://map.naver.com/p/" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a></div></section>`
  +fold('how','신청 방식별 확인 사항',`<div class="noticeBody">${types.map((name,i)=>`<div class="noticePerson"><b>${name}</b><small>${hints[i]}</small></div>`).join('')}</div>`,'공고 기준')
 }
 // LH 공고문과 정정본에서 확인한 일정. 최초 신청과 서류 제출을 구분한다.
@@ -3207,6 +3227,244 @@ document.addEventListener('click',e=>{
  if(!x||!actionable(x)){e.preventDefault();updateApply()}
 },true);
 
+// LH 모집공고 원문·주택 목록 대조 (2026-12-21). 금액은 원, 면적은 ㎡. 동·호 제외.
+const unitSource={'ah-644':69923907,'ah-648':70032000,'lh-hn3':69896273,'lh-hnjs':69979760,'lh-yb3':69849217,'lh-dorm':69851507,'lh-host':69761239};
+const unitData={"ah-644":[{"k":"51A","a":51.97,"s":73.3102,"cnt":56,"ext":4537000,"page":9,"rooms":2,"lo":373230000,"hi":405340000,"down":40987000,"prior":20493000},{"k":"59A1","a":59.77,"s":84.313,"cnt":78,"ext":5685000,"page":11,"rooms":3,"lo":429260000,"hi":466180000,"down":47186000,"prior":23593000},{"k":"59A2","a":59.83,"s":84.3977,"cnt":49,"ext":5685000,"page":12,"rooms":3,"lo":438920000,"hi":466650000,"down":47233000,"prior":23616000},{"k":"59B1","a":59.26,"s":83.5936,"cnt":46,"ext":5584000,"page":14,"rooms":3,"lo":434740000,"hi":462200000,"down":46778000,"prior":23389000},{"k":"59B2","a":59.73,"s":84.2566,"cnt":72,"ext":5584000,"page":15,"rooms":3,"lo":438190000,"hi":470480000,"down":47606000,"prior":23803000}],"ah-648":[{"k":"59A","a":59.98,"s":82.698,"cnt":114,"ext":6126000,"page":10,"rooms":3,"lo":467777000,"hi":508015000,"down":51413000,"prior":null},{"k":"59A-1","a":59.96,"s":82.6704,"cnt":32,"ext":6126000,"page":10,"rooms":3,"lo":467620000,"hi":507846000,"down":51396000,"prior":null},{"k":"74A","a":74.95,"s":103.3381,"cnt":114,"ext":6751000,"page":12,"rooms":3,"lo":570678000,"hi":619769000,"down":62651000,"prior":null},{"k":"74A-1","a":74.95,"s":103.3381,"cnt":36,"ext":6751000,"page":12,"rooms":3,"lo":570678000,"hi":619769000,"down":62651000,"prior":null},{"k":"84A","a":84.77,"s":116.8775,"cnt":78,"ext":7070000,"page":14,"rooms":3,"lo":643929000,"hi":725159000,"down":73222000,"prior":null},{"k":"84A-1","a":84.77,"s":116.8775,"cnt":20,"ext":7070000,"page":14,"rooms":3,"lo":643929000,"hi":725159000,"down":73222000,"prior":null}],"lh-dorm":[{"k":"오피스텔","addr":"경기도 구리시 안골로97번길 17-6","a":35.02,"s":61.2,"rooms":1,"r":[600000,354000]}],"lh-yb3":[{"k":"오피스텔","addr":"경기도 고양시 덕양구 향기4로 17","a":29.6259,"s":41.9573,"rooms":1,"r":[1000000,426440,2000000,523030]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티1로 6-57","a":41.99,"s":59.556,"rooms":2,"r":[1000000,452670,2000000,555730]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티로 26","a":19.12,"s":27.4851,"rooms":1,"r":[1000000,177910,2000000,215970]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티로 26","a":21.11,"s":30.2234,"rooms":1,"r":[1000000,192690,2000000,234130]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티로 26","a":22.55,"s":32.1637,"rooms":1,"r":[1000000,207450,2000000,252350]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티로 26","a":22.82,"s":32.9162,"rooms":1,"r":[1000000,207920,2000000,252860]},{"k":"오피스텔","addr":"경기도 고양시 일산동구 위시티로 26","a":24.46,"s":34.6276,"rooms":1,"r":[1000000,224020,2000000,272780]},{"k":"오피스텔","addr":"경기도 구리시 갈매순환로204번길 119","a":20,"s":30.07,"rooms":1,"r":[1000000,209950,2000000,255620]},{"k":"오피스텔","addr":"경기도 구리시 경춘로 177","a":37.9037,"s":58.3222,"rooms":1,"r":[1000000,407790,2000000,498410]},{"k":"오피스텔","addr":"경기도 구리시 경춘로 177","a":37.9037,"s":58.3222,"rooms":1,"r":[1000000,418630,2000000,511960]},{"k":"오피스텔","addr":"경기도 구리시 경춘로 177","a":38.5683,"s":59.3448,"rooms":1,"r":[1000000,417570,2000000,511350]},{"k":"오피스텔","addr":"경기도 구리시 경춘로 177","a":38.5683,"s":59.3448,"rooms":1,"r":[1000000,433650,2000000,530600]},{"k":"오피스텔","addr":"경기도 구리시 안골로97번길 17-6","a":33.78,"s":59.85,"rooms":1,"r":[1000000,354840,2000000,435310]},{"k":"오피스텔","addr":"경기도 구리시 체육관로 137-8","a":29.25,"s":40.6579,"rooms":1,"r":[1000000,181460,2000000,220990]},{"k":"오피스텔","addr":"경기도 구리시 체육관로171번길 6","a":35.7,"s":49.37,"rooms":1,"r":[1000000,383970,2000000,470460]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로 180","a":21.551,"s":30.399,"rooms":1,"r":[1000000,178350,2000000,216570]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 50","a":38.63,"s":56.16,"rooms":2,"r":[1000000,369740,2000000,452430]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 50","a":38.63,"s":56.16,"rooms":2,"r":[1000000,385300,2000000,471690]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 50","a":38.63,"s":56.22,"rooms":2,"r":[1000000,385700,2000000,472190]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 76","a":20.2881,"s":33.0574,"rooms":1,"r":[1000000,147750,2000000,178570]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 76","a":20.2881,"s":33.0574,"rooms":1,"r":[1000000,150640,2000000,182180]},{"k":"오피스텔","addr":"경기도 김포시 김포한강10로133번길 84","a":21.4697,"s":23.4846,"rooms":1,"r":[1000000,154590,2000000,187090]},{"k":"오피스텔","addr":"경기도 김포시 김포한강1로 238","a":25.25,"s":58.2623,"rooms":1,"r":[1000000,201410,2000000,245250]},{"k":"오피스텔","addr":"경기도 김포시 김포한강1로 240","a":21.15,"s":48.9165,"rooms":1,"r":[1000000,171390,2000000,208200]},{"k":"오피스텔","addr":"경기도 김포시 김포한강1로 240","a":25.25,"s":58.3991,"rooms":1,"r":[1000000,195930,2000000,238410]},{"k":"오피스텔","addr":"경기도 김포시 풍무로 128","a":21.191,"s":32.76,"rooms":1,"r":[1000000,230820,2000000,281650]},{"k":"오피스텔","addr":"경기도 김포시 풍무로 128","a":21.191,"s":32.76,"rooms":1,"r":[1000000,233980,2000000,285530]},{"k":"오피스텔","addr":"경기도 김포시 풍무로 128","a":21.191,"s":32.76,"rooms":1,"r":[1000000,236600,2000000,288810]},{"k":"오피스텔","addr":"경기도 김포시 풍무로 128","a":21.191,"s":32.76,"rooms":1,"r":[1000000,245050,2000000,299240]},{"k":"오피스텔","addr":"경기도 김포시 풍무로 128","a":21.191,"s":49.774,"rooms":1,"r":[1000000,268370,2000000,327980]},{"k":"다세대주택","addr":"경기도 남양주시 진접읍 양진로1002번길 8-12","a":40.61,"s":49.45,"rooms":2,"r":[1000000,260210,2000000,317630]},{"k":"오피스텔","addr":"경기도 동두천시 정장로17번길 26","a":27.1597,"s":42.0476,"rooms":1,"r":[1000000,210080,2000000,255730]},{"k":"오피스텔","addr":"경기도 동두천시 정장로17번길 26","a":27.835,"s":42.3449,"rooms":1,"r":[1000000,211490,2000000,257470]},{"k":"오피스텔","addr":"경기도 동두천시 정장로17번길 26","a":29.5067,"s":45.2367,"rooms":1,"r":[1000000,226200,2000000,275680]},{"k":"다가구주택","addr":"경기도 동두천시 중앙로 385-6","a":15.345,"s":20.7528,"rooms":1,"r":[1000000,83040,2000000,97590]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 금정18길 17","a":15.213,"s":33.504,"rooms":1,"r":[1000000,190060,2000000,230660]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 금정18길 17","a":17.301,"s":27.927,"rooms":1,"r":[1000000,211080,2000000,256640]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 금정18길 17","a":21.344,"s":34.454,"rooms":1,"r":[1000000,261690,2000000,319160]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 마무리길 77","a":20.245,"s":50.4982,"rooms":1,"r":[1000000,260920,2000000,318560]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 마무리길 77","a":20.245,"s":50.4982,"rooms":1,"r":[1000000,264600,2000000,322920]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 시청로 20","a":14.16,"s":21.32,"rooms":1,"r":[1000000,193700,2000000,235550]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 시청로 20","a":14.16,"s":21.32,"rooms":1,"r":[1000000,196060,2000000,238490]},{"k":"도시형생활주택(원룸형)","addr":"경기도 파주시 시청로 20","a":14.16,"s":21.32,"rooms":1,"r":[1000000,196080,2000000,238520]},{"k":"오피스텔","addr":"경기도 하남시 신평로 42","a":23.26,"s":54.62,"rooms":1,"r":[1000000,232160,2000000,284010]},{"k":"오피스텔","addr":"경기도 하남시 신평로 42","a":23.48,"s":54.89,"rooms":1,"r":[1000000,232230,2000000,284080]},{"k":"오피스텔","addr":"경기도 하남시 신평로 42","a":23.59,"s":55.17,"rooms":1,"r":[1000000,234090,2000000,286390]}],"lh-hnjs":[{"k":"감일 74A","a":74.93,"s":103.2264,"addr":"경기도 하남시 신우실로 15","r":[328776000,0],"down":65755000},{"k":"감일 84A·A1","a":84.95,"s":117.0304,"addr":"경기도 하남시 신우실로 15","r":[372448000,0],"down":74489000},{"k":"미사 51A","a":51.39,"s":72.9552,"addr":"경기도 하남시 미사강변중앙로 100","r":[201430000,0],"down":40286000},{"k":"미사 51A1","a":51.37,"s":72.9269,"addr":"경기도 하남시 미사강변중앙로 100","r":[201430000,0],"down":40286000}],"lh-hn3":[{"k":"39T","addr":"경기도 하남시 덕풍동로 90","a":39.48,"s":57.6383,"r":[25688000,219760],"down":1284400}],"lh-host":[{"k":"2형","a":22.17,"rooms":1,"addr":"경기도 수원시 장안구 조원로 122-1","r":[4250000,340000,2500000,200000]},{"k":"2형","a":23.88,"rooms":1,"addr":"경기도 수원시 장안구 조원로 122-1","r":[4250000,340000,2500000,200000]},{"k":"2형","a":36.11,"rooms":2,"addr":"경기도 수원시 장안구 조원로 122-1","r":[17000000,382500,10000000,225000]},{"k":"1형","a":18.09,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.07,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.38,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.34,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.52,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"2형","a":20.52,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2380000,340000,1400000,200000]},{"k":"2형","a":21.77,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2499000,357000,1470000,210000]},{"k":"2형","a":21.85,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 13-13","r":[2499000,357000,1470000,210000]},{"k":"1형","a":19.68,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 36-2","r":[2550000,340000,1500000,200000]},{"k":"2형","a":25.16,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 36-2","r":[2550000,382500,1500000,225000]},{"k":"1형","a":18.12,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.25,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"1형","a":19.09,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"1형","a":19.91,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"1형","a":18.21,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"2형","a":20.1,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"2형","a":20.22,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"2형","a":21.74,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2380000,340000,1400000,200000]},{"k":"2형","a":28.18,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-15","r":[2678000,382500,1575000,225000]},{"k":"1형","a":19.2,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-6","r":[2550000,340000,1500000,200000]},{"k":"2형","a":25.82,"rooms":1,"addr":"경기도 시흥시 시화호수전원2길 81-6","r":[2550000,408000,1500000,240000]},{"k":"1형","a":18.27,"rooms":1,"addr":"경기도 안산시 상록구 첨성길 39-5","r":[3528000,289000,2075000,170000]},{"k":"2형","a":21.63,"rooms":1,"addr":"경기도 안산시 상록구 첨성길 39-5","r":[4420000,340000,2600000,200000]},{"k":"2형","a":21.93,"rooms":1,"addr":"경기도 안산시 상록구 첨성길 39-5","r":[4055000,348500,2385000,205000]},{"k":"2형","a":22.04,"rooms":1,"addr":"경기도 안산시 상록구 첨성길 39-5","r":[4284000,348500,2520000,205000]},{"k":"1형","a":19.44,"rooms":1,"addr":"경기도 안성시 대덕면 대학11길 29","r":[1530000,255000,900000,150000]},{"k":"2형","a":28.42,"rooms":1,"addr":"경기도 용인시 처인구 백암면 백원로489번길 1","r":[4250000,297500,2500000,175000]},{"k":"2형","a":26.6,"rooms":1,"addr":"경기도 용인시 처인구 백암면 백원로489번길 1","r":[4250000,340000,2500000,200000]},{"k":"2형","a":26.72,"rooms":1,"addr":"경기도 용인시 처인구 백암면 백원로489번길 1","r":[4250000,289000,2500000,170000]}]};
+const unitRows=x=>unitData[x.id]||(x.price||[]).map(([k,v])=>({k,v,hi:eok(v)*10000,brief:true}));
+const asKR=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+const houseKR=v=>{
+ const n=Math.round(v),e=Math.floor(n/1e8),m=n%1e8;
+ return (e?e+'억':'')+(m?(e?' ':'')+(m%1000===0?(m/10000).toLocaleString('ko-KR')+'만원':asKR(m)):e?'원':'0원')
+};
+const pyArea=a=>a+'㎡ · '+(a*.3025).toFixed(1)+'평';
+const briefArea=k=>k.replace(/㎡.*/,'').split('~').map(n=>Number.isFinite(+n)?(+n*.3025).toFixed(1):'–').join('~')+'평';
+const unitFile=(id,txt,page)=>`<a target="_blank" rel="noopener noreferrer" href="https://apply.lh.or.kr/lhapply/lhFile.do?fileid=${id}${page?'#page='+page:''}">${txt} ↗</a>`;
+const unitLine=(a,b)=>`<div class="unitLine"><span>${a}</span><b>${b}</b></div>`;
+let unitPin=null;
+let unitTrial=null,unitRate=0;
+function unitLimits(x,u){
+ const test=unitTrial?.id===x.id?unitTrial:null;
+ return {cap:test?.cap??(u.r?null:noticeCap()),monthly:test?.monthly||null}
+}
+function unitEditor(x,u){
+ if(!u.r&&!u.hi)return '';
+ const {cap,monthly}=unitLimits(x,u);
+ return `<details class="unitTrial"><summary>이번 공고 예산 비교</summary>
+ <small>만원 단위로 입력하세요. 상세 화면을 닫으면 초기화돼요.</small>
+ <label>${u.r?'보증금':'매수'} 한도 (만원)<input inputmode="decimal" id="unitMax" value="${cap||''}" placeholder="${u.r?'예: 3000':'예: 50000'}"></label>
+ ${u.r?.[1]?`<label>월세 한도 (만원)<input inputmode="decimal" id="unitMonth" value="${monthly||''}" placeholder="예: 60"></label>`:''}
+ <button id="unitCheck" type="button">비교하기</button><small role="status"></small></details>`
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#unitCheck'))return;
+ const el=e.target.closest('.unitTrial'),x=D.find(t=>t.id===cur);
+ const nums=['unitMax','unitMonth'].map(id=>($(id)?.value||'').trim());
+ const bad=nums.findIndex(t=>t&&(!/^\d+(?:\.\d{1,4})?$/.test(t)||+t<=0||+t>1e8));
+ if(bad>=0){el.querySelector('[role=status]').textContent='0보다 큰 금액을 숫자로 입력하세요.';el.querySelectorAll('input')[bad].focus();return}
+ unitTrial={id:cur,cap:+nums[0]||null,monthly:+nums[1]||null};
+ const box=el.closest('.unitView');
+ box.innerHTML=unitPanel(x,TYS[cur]||0,unitRate);
+ const sum=box.querySelector('.unitJudge');sum.tabIndex=-1;sum.focus({preventScroll:true});sum.scrollIntoView({block:'nearest'})
+});
+function unitFinance(x,u){
+ const a=u.a||area(u.k),price=Math.ceil(u.hi/1e4),mi=moveIn(x),m=MO();
+ const mon=mi?Math.max(0,(mi.getFullYear()-now.getFullYear())*12+mi.getMonth()-now.getMonth()):0;
+ const pl={mon,cash:Math.max(0,m.save+m.monthly*mon-rsvSum())},cash=Math.round(pl.cash*1e4);
+ const q=quote('buy',price,Math.max(0,pl.cash-(u.ext||0)/1e4)+rsvSum(),30,x,a),need=Math.round(q.best.need*1e4)+(u.ext||0);
+ return {pl,cash,q,need}
+}
+function unitAssessment(x,u,i){
+ const rent=u.r,m=MO(),limits=unitLimits(x,u),lim=limits.cap?Math.round(limits.cap*10000):null;
+ const savings=Number(m.save),has=savings>0&&Number.isFinite(savings);
+ const usable=has?Math.max(0,Math.round((savings-rsvSum())*1e4)):0;
+ let status='',tone='',hint=[],more='';
+ if(rent){
+  const deposit=rent[i],monthly=rent[i+1],gap=usable-deposit;
+  status=!has?'보유 자금 미입력':gap<0?'보증금 '+houseKR(-gap)+' 부족':'보증금 충당 가능';
+  if(has&&gap<0)tone='warn';
+  const month=limits.monthly?Math.round(limits.monthly*10000):null;
+  if(lim)hint.push('보증금 한도 '+houseKR(lim)+' · '+(deposit>lim?houseKR(deposit-lim)+' 초과':'이내'));
+  if(month)hint.push('월세 한도 '+houseKR(month)+' · '+(monthly>month?asKR(monthly-month)+' 초과':'이내'));
+  if(lim&&deposit>lim||month&&monthly>month){status=lim&&deposit>lim?'보증금 한도 초과':'월세 한도 초과';tone='warn'}
+  else if(!has&&lim)status='보증금 한도 이내 · 자금 확인 필요';
+  if(has)hint.push('준비금 제외 후 '+houseKR(usable)+(gap>=0?' · 보증금 납부 후 '+houseKR(gap):''));
+  if(monthly)hint.push('월세 '+asKR(monthly)+'와 관리비는 별도예요.');
+  if(u.down&&has&&usable<u.down)hint.push('계약금부터 '+houseKR(u.down-usable)+' 부족해요.');
+ }else if(u.hi){
+  const high=u.hi+(u.ext||0),low=(u.lo||u.hi)+(u.ext||0);
+  const atRisk=lim&&high>lim;
+  const base=u.ext?'최고가 + 확장비':'요약 최고가';
+  if(lim)hint.push('예산 '+houseKR(lim)+' · '+base+' 대비 '+houseKR(Math.abs(high-lim))+(atRisk?' 초과':' 여유'));
+  else hint.push('예산 상한 미설정');
+  if(atRisk){status=u.lo&&low<=lim?'일부 층만 예산 이내':'최고가 기준 예산 초과';tone='warn'}
+  else if(!has)status=lim?'상한 이내 · 자금 확인 필요':'예산과 보유 자금 미입력';
+  if(has){
+   const {pl,cash,q:p,need}=unitFinance(x,u);
+   more=`<details class="unitLoans"><summary>대출과 매입 비용 계산</summary>${qHTML(p,(pl.mon?'입주 예상 자금':'현재 자금')+(u.ext?'에서 확장비 제외':''),false,true)}</details>`;
+   const gap=need-cash,pc=payCap(),loan=p.best.amt>0;
+   const short=u.down&&usable<u.down;
+   if(!status){
+    if(short){status='계약금 부족';tone='warn'}
+    else if(gap>0){status='예상 자기자금 부족';tone='warn'}
+    else if(loan&&pc.v&&p.best.pay>pc.v){status='월 상환 한도 초과';tone='warn'}
+    else if(loan&&!pc.v)status='월 상환 여력 확인 필요';
+    else status=loan?'대출 전제 조건부 검토':'자기자금 범위 내 예상';
+   }
+   if(short)hint.push('준비금 제외 후 계약금 '+houseKR(u.down-usable)+' 부족');
+   hint.push((p.mon?'입주 시 예상':'현재')+' 자금 '+houseKR(cash)+' · 필요 약 '+houseKR(need)+(gap>0?' · '+houseKR(gap)+' 부족':''));
+   if(loan)hint.push('대출 가정 '+houseKR(p.best.amt*1e4)+' · 월 약 '+houseKR(p.best.pay*1e4)+(pc.v?' / 한도 '+houseKR(pc.v*1e4):''));
+   hint.push('매입 비용 추정 포함 · 중도금 조달과 대출 승인은 별도 확인');
+  }
+ }else status='금액 확인 후 판단 가능';
+ if(u.ext&&lim&&!tone){
+  const group=k=>k.replace(/-?\d$/,'');
+  if(unitData[x.id].some(v=>group(v.k)===group(u.k)&&v.hi+v.ext>lim)){tone='warn';hint.push('같은 주택형의 다른 세부 타입은 예산을 넘을 수 있어요.')}
+ }
+ if(!has)hint.push('마이에서 모은 돈을 입력해 주세요.');
+ return `<aside class="unitJudge ${tone}"><strong>${status}</strong>${hint.map(h=>'<small>'+h+'</small>').join('')}</aside>`+more
+}
+function unitCard(x,u,i){
+ const source=unitSource[x.id],rent=u?.r;
+ let main='',note='',links='';
+ if(!u)return '<p>공고 원문에서 평형과 금액을 확인하세요. 가격 자료가 없어 예산 판단을 보류했어요.</p>';
+ if(u.brief){
+  main=unitLine('주택형',esc(u.k)+' · 약 '+briefArea(u.k))+unitLine(u.v.includes('~')?'분양가 범위':'분양가 상한',esc(u.v));
+  note='공고 요약에 표시된 면적의 환산값이에요. 정확한 전용·공급면적과 구조, 옵션 비용은 원문에서 확인하세요.';
+ }else{
+  main=`<div class="unitAreas"><div>전용<b>${pyArea(u.a)}</b></div><div>공급<b>${u.s?pyArea(u.s):'원문 확인'}</b></div></div>`;
+  const structure=u.rooms?'방 '+u.rooms+'개'+(u.page?' · 욕실 2개': ' · 욕실 미확인'):x.id==='lh-hn3'?'복도식 · 개별난방':'지역난방 · 방 수 미확인';
+  main+=unitLine('구조',structure);if(rent&&rent[1])main+=unitLine('유형',esc(u.k));
+  if(rent){
+   main+=unitLine('보증금',houseKR(rent[i]))+(rent[i+1]?unitLine('월 임대료',asKR(rent[i+1])):'')+(u.down?unitLine('계약금',houseKR(u.down)):'');
+   note=({'lh-hn3':'기본 조건 · 보증금 전환 및 계약 시점에 따라 변경 가능','lh-hnjs':'장기전세 · 단지와 배정 타입을 확인하세요.','lh-dorm':'남성 전용 · 1인 입주','lh-yb3':'1인 입주 · 순위와 호별 조건은 주택 목록에서 확인하세요.','lh-host':'전세대출 불가 · 배정 호수에 따라 조건이 달라요.'})[x.id];
+  }else{
+   main+=unitLine('기본형 · 층별 분양가',u.cnt+'세대')+`<strong class="unitPrice">${houseKR(u.lo)} ~ ${houseKR(u.hi)}</strong>`+unitLine('확장비',houseKR(u.ext))+unitLine('최고가 + 확장비',houseKR(u.hi+u.ext))+unitLine('계약금¹',houseKR(u.down));
+   note='¹ 최고가·확장비 포함 기준'+(u.prior?' · 사전청약 당첨자는 '+houseKR(u.prior):'')+'. 같은 주택형의 세부 타입과 층은 선택이 보장되지 않아요. 추가 옵션 별도.';
+   links=unitFile(x.id==='ah-644'?69921996:70022983,'평면도 '+u.page+'쪽',u.page);
+  }
+  links+=unitFile(source,'LH '+(x.id==='lh-hnjs'?'공고 HWPX':/lh-(yb3|dorm)/.test(x.id)?'주택 목록 XLSX':'공고 PDF'));
+ }
+ return main+unitAssessment(x,u,i)+unitEditor(x,u)+'<p>'+note+'</p>'+(links?'<div class="unitRefs">'+links+'</div>':'')
+}
+function unitPanel(x,index=0,rate=0){
+ const rows=unitRows(x),u=rows[index],addr=u?.addr;
+ const locs=[...new Set(rows.map(t=>t.addr))];
+ const pick=(key,label,body)=>`<label>${label}<select data-unit="${key}">${body}</select></label>`;
+ const opt=(i,text,sel)=>`<option value="${i}"${sel?' selected':''}>${esc(text)}</option>`;
+ let controls=locs.length>1?pick('building','공고 내 위치',locs.map(a=>opt(rows.findIndex(t=>t.addr===a),a,a===addr)).join('')):addr?'<p>'+esc(addr)+'</p>':'';
+ const cost=t=>t.hi?houseKR(t.hi):t.v;
+ if(u)controls+=pick('type',u.r?u.r[1]?'전용면적 · 월세':'전용면적 · 주택형':'주택형 · 최고가',rows.map((t,j)=>t.addr===addr?opt(j,(t.r?t.a+'㎡ ':'')+(t.r?.[1]?'· '+asKR(t.r[rate+1])+' · ':'')+t.k+(t.r?'':' · '+cost(t)),index===j):'').join(''));
+ if(u?.r?.length===4)controls+=pick('rate','임대 조건',(x.id==='lh-host'?['기본','주거급여수급자']:['1순위','2·3순위']).map((k,j)=>opt(j*2,k,j*2===rate)).join(''));
+ return `<h3>평형별 가격과 구조</h3>${controls}${unitCard(x,u,rate)}`
+}
+function unitView(x){
+ const rows=unitRows(x),index=rows[TYS[x.id]]?TYS[x.id]:0;
+ return `<section class="unitView">${unitPanel(x,index,unitRate)}</section>${unitTrip(x,rows[index])}`
+}
+document.addEventListener('change',e=>{
+ const el=e.target;if(!el.matches('#sh [data-unit]'))return;
+ const x=D.find(t=>t.id===cur),box=el.closest('.unitView'),rows=unitRows(x);
+ const j=+box.querySelector('[data-unit=type]').value;
+ const next=el.dataset.unit==='building'?+el.value:j,rate=+(box.querySelector('[data-unit=rate]')?.value||0);
+ if(!rows[next])return;
+ TYS[x.id]=next;unitRate=rate;
+ box.innerHTML=unitPanel(x,next,rate);
+ box.querySelector('[data-unit='+el.dataset.unit+']')?.focus({preventScroll:true});
+ if(rows[next].addr!==rows[j].addr){
+  unitPin=null;box.nextElementSibling.outerHTML=unitTrip(x,rows[next])
+ }
+ if($('mq'))$('mq').innerHTML=mqHTML(x)
+});
+
+
+// 지도 검색은 사용자가 시작하고 출발지를 직접 확인한 뒤에만 경로를 연다.
+function unitTrip(x,u){
+ const q=u?.addr||({'ah-644':'시흥거모 A-10블록','ah-648':'수원당수 B-3블록'})[x.id]||(x.cat==='임대'?'':x.t);
+ const pin=unitPin?.id===x.id&&unitPin.addr===u?.addr?unitPin:null;
+ const points=WHO.filter(w=>officePoint(w)),active=commuters();
+ const label=active.length===2?'두 사람의 직장 위치':active.length?'직장 위치와 출근길':'출근 조건 제외';
+ const offices=WHO.map((w,j)=>{
+  const dest=officePoint(w),name=PRO?.work?.[w],limit=limOf(w),at=PRO?.wt?.[w]?.in;
+  const cap=limit?'한도 '+limit+'분':'한도 미설정';
+  if(noJob(w))return `<div class="unitOffice"><b>${esc(w)}</b> · 직장 없음</div>`;
+  const txt=dest?esc(name):name?esc(name)+' · 위치 확인 필요':'직장 미입력';
+  const links=dest&&pin?rideLinks(pin.n,pin.ll,dest,name,canDrive('apt-'+pin.key,w)):'';
+  return `<div class="unitOffice"><b>${j+1} ${esc(w)}</b> · ${txt}<small>${at?esc(at)+' 도착':'도착 시각 미설정'} · ${cap}</small>${links}</div>`
+ }).join('');
+ return `<details class="unitTrip"${pin?' open':''}><summary>${label}</summary>${offices}
+ ${active.length?`${points.length?'':'<p>마이에서 직장 위치를 먼저 저장하세요.</p>'}
+ <label>청약 단지 출발지 <input id="unitQuery" value="${esc(pin?.n||q)}" maxlength="110" placeholder="공고 주소 또는 단지명" autocomplete="off"></label>
+ <button type="button" id="unitSearch">카카오에서 위치 찾기</button><div id="unitMatches" role="status"></div>
+ <p>${pin?'직접 선택한 위치 · '+esc(pin.n)+'<br>'+esc(pin.address):'공고와 일치하는 주소를 선택하세요. 미등록 단지는 가까운 정류장 등을 직접 선택할 수 있어요.'}</p>
+ <div id="unitMap" hidden aria-label="출발지와 저장한 직장 지도"></div>
+ ${pin&&points.length?commuteButton({n:pin.n,ll:pin.ll,id:pin.key}).replace('두 사람 출근길 비교',active.length===1?'출근길 확인':'두 사람 출근길 비교'):''}
+ <small>교통 조회 전에는 소요 시간과 도착 가능 여부를 확정할 수 없어요.</small>`:''}</details>`
+}
+async function drawUnitMap(details){
+ const box=details.querySelector('#unitMap'),pin=unitPin?.id===cur?unitPin:null;
+ if(!box||!details.open||!box.hidden)return;
+ const pts=WHO.map((w,i)=>[String(i+1)+' '+w,officePoint(w)]).filter(p=>p[1]);
+ if(pin)pts.unshift(['출발',pin.ll]);
+ if(!pts.length)return;
+ try{
+  await kkReady();
+  if(!details.open||!details.isConnected||!box.hidden)return;
+  const k=window.kakao.maps;
+  box.hidden=false;
+  const map=new k.Map(box,{center:new k.LatLng(...pts[0][1]),level:4,scrollwheel:false});
+  const bounds=new k.LatLngBounds();
+  const groups=new Map();
+  for(const [n,ll] of pts){
+   const key=ll.join(',');
+   if(groups.has(key)){groups.get(key).textContent+=' · '+n;continue}
+   const content=document.createElement('span');content.className='unitMarker';content.textContent=n;
+   groups.set(key,content);
+   const position=new k.LatLng(...ll);
+   bounds.extend(position);new k.CustomOverlay({map,position,content,yAnchor:1})
+  }
+  if(groups.size>1)map.setBounds(bounds,42,52,28,52)
+ }catch{box.hidden=false;box.textContent='지도 연결을 확인해 주세요.';box.style.height='auto'}
+}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('#sh .unitTrip[open]'))drawUnitMap(e.target)},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='unitQuery'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('unitSearch')?.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='unitQuery')$('unitMatches').replaceChildren()});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#unitSearch'))return;
+ const field=$('unitQuery'),q=field.value.trim(),msg=$('unitMatches'),trip=msg.closest('details');
+ const x=D.find(t=>t.id===cur),u=unitRows(x)[TYS[x.id]||0];
+ if(q.length<2){msg.textContent='두 글자 이상 입력하세요.';return}
+ const busy=document.createElement('span');busy.textContent='위치 확인 중…';msg.replaceChildren(busy);
+ const valid=()=>busy.isConnected&&$('sheet').open&&cur===x.id&&field.value.trim()===q;
+ try{
+  const svc=await kkReady();if(!valid())return;
+  const find=addr=>new Promise((resolve,reject)=>{
+   const timer=setTimeout(reject,6500);
+   const finish=(r,s)=>{clearTimeout(timer);s==='OK'?resolve(r):s==='ZERO_RESULT'?resolve([]):reject()};
+   if(addr)new svc.Geocoder().addressSearch(q,finish);else new svc.Places().keywordSearch(q,finish)
+  });
+  const results=await Promise.allSettled([find(true),find(false)]);
+  if(!valid())return;
+  const picks=new Map();
+  for(const r of results.flatMap(v=>v.value||[])){
+   const ll=[+r.y,+r.x],address=r.road_address_name||r.road_address?.address_name||r.address_name,n=r.place_name||address;
+   if(n&&address&&ridePoint(ll)&&!picks.has(ll.join()))picks.set(ll.join(),{n,ll,address,id:x.id,addr:u?.addr,key:'unit-'+x.id+'-'+ll.map(v=>Math.round(v*1e6)).join('-')})
+  }
+  if(!picks.size&&results.some(v=>v.status==='rejected'))throw Error();
+  msg.textContent=picks.size?'출발지로 쓸 위치를 선택하세요.':'검색 결과가 없어요. 공고의 도로명이나 지번으로 다시 찾아보세요.';
+  for(const pin of [...picks.values()].slice(0,6)){
+   const b=document.createElement('button');b.type='button';b.textContent=pin.n+(pin.n===pin.address?'':' · '+pin.address);
+   b.onclick=()=>{
+    if(!trip.isConnected||cur!==x.id)return;
+    unitPin=pin;trip.outerHTML=unitTrip(x,u);
+    const next=$('sh').querySelector('.unitTrip');drawUnitMap(next);next.querySelector('summary').focus({preventScroll:true});
+    next.scrollIntoView({block:'start'})
+   };msg.append(b)
+  }
+ }catch{if(valid())msg.textContent='지도 검색에 연결하지 못했어요. 잠시 후 다시 시도하세요.'}
+});
+$('sheet').addEventListener('close',()=>{unitPin=unitTrial=null;unitRate=0});
+
+
 function renderSheet(){
   const x=D.find(v=>v.id===cur);if(!x)return;
   const n=next(x);
@@ -3219,10 +3477,10 @@ function renderSheet(){
   <span class="lab ${/발표/.test(n.t)?'upcoming':n.c}">${esc(n.t)}</span>
   ${applyActions(x)}
   ${paperChecklist(x)}
+  ${unitView(x)}
   ${why(x)}
   <ol class="tl">${x.s.map(([k,a,b])=>{const c=noticeClock(x).ended([k,a,b])?'past':a<=TODAY?'now':'';return `<li class="${c}"><b>${esc(k)}</b><span>${mdY(P(a))}${b?' ~ '+(b.slice(0,4)===a.slice(0,4)?md(P(b)).replace(/^\d{4}\. /,''):mdY(P(b))):''}</span></li>`}).join('')}</ol>
-  ${x.price?`<h3>분양가 <span class="src" style="text-decoration:none">최고가 기준</span></h3><div class="kv">${x.price.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
-  ${mfold(x)}
+  ${!unitSource[x.id]&&!x.price?.some(([,v])=>eok(v))?mfold(x):''}
   ${x.comp?fold('comp','경쟁률',`<div class="card ${x.comp.lv}"><strong>${esc(x.comp.head)}</strong><p>${{hot:'당첨 가능성 낮음 · 가점·추첨 조건 확인',mid:'경쟁 있음 · 도전 가능',low:'미달 · 당첨 가능성 높음 · 미달 사유(가격·입지) 우선 확인'}[x.comp.lv]}</p>
     <table class="ct">${x.comp.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</table></div>`,x.comp.head.split(' · ')[0])
    :x.cat!=='임대'?fold('comp','경쟁률','<p class="off">접수 후 청약홈 공개</p>','아직 없음'):''}
@@ -3250,7 +3508,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.11';let isAdmin=false;
+const BUILD='v104.12';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5730,7 +5988,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.life){const[k,v]=b.dataset.life.split(':');saveLife({life:{[k]:v}})}
   else if(b.dataset.avw){AVW=b.dataset.avw;if(AVW==='list')ASEG='';store.set('hc-avw',AVW);renderApt()}
   else if(b.id==='acap'){ACAP=ACAP===48000?50000:48000;store.set('hc-acap3',ACAP);renderApt();toast(ACAP===48000?'4.8억까지로 볼게요':'5억까지 볼게요')}
-  else if(b.dataset.open){cur=b.dataset.open;renderSheet();$('sheet').showModal()}
+  else if(b.dataset.open){unitPin=unitTrial=null;unitRate=0;cur=b.dataset.open;renderSheet();$('sheet').showModal()}
   else if(b.id==='close'){$('sheet').close()}
   else if(b.id==='hbr'){
     if(intakeSaving||opinionBusy||document.querySelector('#pf[aria-busy=true]'))return;
