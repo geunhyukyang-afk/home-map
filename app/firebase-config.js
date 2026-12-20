@@ -16,3 +16,6 @@ window.LOGIN_CONFIG = {
   kakaoRestKey: "",  // 카카오 REST API 키
   naverClientId: ""  // 네이버 Client ID
 };
+
+// 카카오 지도·주소 검색용 자바스크립트 키 (공개돼도 되는 값, 등록한 주소에서만 동작)
+window.KAKAO_JS_KEY = 'f76fb4e8294a95081072a0d2f6f9ad67';
