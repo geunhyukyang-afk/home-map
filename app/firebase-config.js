@@ -1,12 +1,12 @@
 // 파이어베이스 웹 설정값 (공개돼도 되는 값입니다. 비밀번호·비밀키가 아닙니다.)
 // 파이어베이스 콘솔 → 프로젝트 설정 → 내 앱(웹) → "SDK 설정 및 구성"의 값을 그대로 붙여 넣습니다.
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyADSqkwyOTo7ImHTwu4xG2utfc63Eg5ymQ",
+  authDomain: "geunhyuk-4271a.firebaseapp.com",
+  projectId: "geunhyuk-4271a",
+  storageBucket: "geunhyuk-4271a.firebasestorage.app",
+  messagingSenderId: "460093580833",
+  appId: "1:460093580833:web:fa0670c91ca0e82d692560"
 };
 
 // 카카오·네이버 로그인 설정 (셋 다 공개돼도 되는 값입니다. 비밀값은 로그인 서버 설정에만 넣습니다.)
