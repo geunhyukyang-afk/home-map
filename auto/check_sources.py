@@ -1,0 +1,51 @@
+"""Read-only, opt-in public data checks. Report statuses, never URLs, keys or records."""
+import json,os,urllib.request,urllib.parse,urllib.error
+from datetime import timedelta
+from fetch import KST,datetime,URL
+from paging import parse
+
+SERVICES=[
+ ('아파트 매매','TRADE_KEY',URL['x']),
+ ('연립·다세대 매매','VILLA_KEY',URL['xv']),
+ ('분양권 전매','RIGHTS_KEY','RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade'),
+ ('아파트 전월세','RENT_KEY','RTMSDataSvcAptRent/getRTMSDataSvcAptRent'),
+ ('연립·다세대 전월세','VILLA_RENT_KEY','RTMSDataSvcRHRent/getRTMSDataSvcRHRent'),
+ ('청약 공고','APPLY_KEY',None)]
+def check(label,name,service):
+    key=os.getenv(name,'').strip() or os.getenv('DATA_GO_KR_KEY','').strip()
+    if not key:return '키 설정 확인 필요'
+    month=(datetime.now(KST).date().replace(day=1)-timedelta(days=1)).strftime('%Y%m')
+    if service:
+        base='https://apis.data.go.kr/1613000/'+service
+        params=dict(LAWD_CD='41133',DEAL_YMD=month,pageNo=1,numOfRows=1)
+    else:
+        base='https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail'
+        params=dict(page=1,perPage=1)
+    params['serviceKey']=urllib.parse.unquote(key)
+    try:
+        with urllib.request.urlopen(base+'?'+urllib.parse.urlencode(params),timeout=12) as res:
+            data=res.read(1000000)
+        if service:
+            _,count,items=parse(data)
+        else:
+            doc=json.loads(data)
+            count,items=int(doc['totalCount']),doc['data']
+        if count<0 or not isinstance(items,list) or len(items)!=min(count,1):
+            return '응답 건수 불일치'
+        return '응답 정상' if count else '응답 정상 · 해당 조건 0건'
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401,403):return '접근 거부 · 승인 상태 확인'
+        if exc.code==429:return '호출 한도 확인'
+        return 'HTTP '+str(exc.code)
+    except (OSError,TimeoutError):return '통신 실패'
+    except Exception:return '응답 형식 또는 API 상태 확인'
+
+if __name__=='__main__':
+    results=[(label,check(label,key,path)) for label,key,path in SERVICES]
+    for label,status in results:print(label,status)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+            print('### 공공 API 응답 확인',file=f)
+            for label,status in results:print('- '+label+' · '+status,file=f)
+    if any(not status.startswith('응답 정상') for _,status in results):
+        raise SystemExit('일부 자료의 응답을 확인하지 못했습니다.')

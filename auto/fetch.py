@@ -17,41 +17,75 @@ def run(now,codes,request,budget=400,seconds=1200):
     deadline=time.monotonic()+seconds
     Path('auto/window.json').unlink(missing_ok=True)
     wanted=list(expected(now,codes))
+    # Freeze the outstanding work for a batch. A new hour must not
+    # reinsert the same regions ahead of pending villa or historic rows.
+    checkpoint=Path('auto/x/pending.json')
+    checkpoint.parent.mkdir(parents=True,exist_ok=True)
+    month=now.strftime('%Y%m')
+    try:
+        prior=json.loads(checkpoint.read_text())
+        outstanding=set(prior['files']) if prior['month']==month else set()
+    except (OSError,ValueError,KeyError,TypeError):
+        outstanding=set()
     missing=[]; refresh=[]
     for p in wanted:
-        if not complete(p):missing.append(p);continue
+        if not complete(p):
+            missing.append(p)
+            continue
+        if outstanding:
+            if str(p) in outstanding:refresh.append(p)
+            continue
         last=datetime.fromtimestamp(p.stat().st_mtime,KST)
-        if p.parent.name=='x' and p.stem.endswith(now.strftime('%Y%m')):
+        if p.parent.name=='x' and p.stem.endswith(month):
             if last.strftime('%Y%m%d%H')!=now.strftime('%Y%m%d%H'):refresh.append(p)
         elif last.date()<now.date() and (now.date()-datetime.strptime(p.stem[-6:],'%Y%m').date()).days<=92:
             refresh.append(p)
+    work=missing+sorted(refresh,key=lambda p:p.stat().st_mtime)
+    def save(todo):
+        tmp=checkpoint.with_suffix('.tmp')
+        tmp.write_text(json.dumps(dict(month=month,files=list(map(str,todo)))))
+        tmp.replace(checkpoint)
+    save(work)
     stop=threading.Event()
     def worker(p):
         if stop.is_set() or time.monotonic()>deadline:return 'pending'
         p.parent.mkdir(exist_ok=True,parents=True)
         for attempt in range(2):
             try:
-                collect(lambda page:request(p,page),p)
+                def page_data(page):
+                    if stop.is_set() or time.monotonic()>=deadline:raise TimeoutError
+                    return request(p,page)
+                collect(page_data,p)
                 return 'ok'
+            except TimeoutError:
+                return 'pending'
             except RuntimeError:
                 stop.set();return 'limit'
             except Exception:
                 if attempt: return 'failed'
                 time.sleep(1)
-    queue=(missing+sorted(refresh,key=lambda p:p.stat().st_mtime))[:budget]
-    with ThreadPoolExecutor(5) as pool:counts=collections.Counter(pool.map(worker,queue))
-    left=len(missing)+len(refresh)-counts['ok']
+    queue=work[:budget]
+    with ThreadPoolExecutor(5) as pool:
+        results=dict(zip(queue,pool.map(worker,queue)))
+    counts=collections.Counter(results.values())
+    pending=[p for p in work if results.get(p)!='ok']
+    save(pending)
+    left=len(pending)
+    for kind,label in [('x','아파트 매매'),('xv','연립·다세대 매매')]:
+        statuses=collections.Counter(v for p,v in results.items() if p.parent.name==kind)
+        print(label,dict(statuses),'남음',sum(p.parent.name==kind for p in pending),flush=True)
     print(f'대상 {len(wanted)}, 필수 미수신 {len(missing)}, 갱신 대기 {len(refresh)}, 이번 처리 {dict(counts)}, 남음 {left}',flush=True)
     if counts['limit'] or counts['failed']:raise RuntimeError('API failure; incomplete batch cached, publication stopped')
     if not left:
         Path('auto/window.json').write_text(json.dumps([str(p) for p in wanted]))
     return not left
 if __name__=='__main__':
-    key=os.environ['DATA_GO_KR_KEY'].strip()
-    if not key:raise SystemExit('DATA_GO_KR_KEY missing')
+    key=os.getenv('DATA_GO_KR_KEY','').strip()
+    if not key and not all(os.getenv(k,'').strip() for k in ['TRADE_KEY','VILLA_KEY']):raise SystemExit('DATA_GO_KR_KEY missing')
     def request(p,page):
         cd,ym=p.stem.split('-')
-        params=urllib.parse.urlencode(dict(serviceKey=urllib.parse.unquote(key),LAWD_CD=cd,DEAL_YMD=ym,numOfRows=1000,pageNo=page))
+        selected=os.getenv('TRADE_KEY' if p.parent.name=='x' else 'VILLA_KEY','').strip() or key
+        params=urllib.parse.urlencode(dict(serviceKey=urllib.parse.unquote(selected),LAWD_CD=cd,DEAL_YMD=ym,numOfRows=1000,pageNo=page))
         try:
             with urllib.request.urlopen('https://apis.data.go.kr/1613000/'+URL[p.parent.name]+'?'+params,timeout=20) as resp:
                 body=resp.read().decode('utf-8-sig')
@@ -61,6 +95,11 @@ if __name__=='__main__':
         if 'LIMITED' in body:raise RuntimeError('quota')
         return body
     ready=run(datetime.now(KST),json.load(open('auto/codes.json')),request)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        todo=json.loads(Path('auto/x/pending.json').read_text())['files']
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as log:
+            for group,title in [('x','아파트 매매'),('xv','연립·다세대 매매')]:
+                print('- '+title+' 남은 구간 '+str(sum(Path(f).parent.name==group for f in todo)),file=log)
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as h:print('ready='+str(ready).lower(),file=h)
     elif not ready:raise SystemExit('Batch saved. Resume before build.')
