@@ -1069,7 +1069,9 @@ const BANK=[
 const BK=['5대 은행 평균',5.40,null,'12월 · 우대 없이','시중'];
 const mpay=(A,r,n=360)=>{const i=r/1200;return A*i/(1-(1+i)**-n)};
 const loanFor=(p,r,n=360)=>{const i=r/1200;return p*(1-(1+i)**-n)/i};
-const nvU=a=>'https://m.search.naver.com/search.naver?query='+encodeURIComponent((a.ty==='빌라'&&a.jb?[a.rg||'',a.jb,'빌라','매매']:[a.rg||'',a.n,a.ty==='빌라'?'빌라':(/아파트$/.test(a.n)?'':'아파트'),'매물']).filter(Boolean).join(' '));
+// 네이버 단지 번호를 아는 곳은 단지 화면으로 바로 연결(번호는 사용자가 연 화면 주소에서 확인)
+const NVNO={dsi:3944};
+const nvU=a=>NVNO[a.id]?`https://fin.land.naver.com/complexes/${NVNO[a.id]}`:'https://m.search.naver.com/search.naver?query='+encodeURIComponent((a.ty==='빌라'&&a.jb?[a.rg||'',a.jb,'빌라','매매']:[a.rg||'',a.n,a.ty==='빌라'?'빌라':(/아파트$/.test(a.n)?'':'아파트'),'매물']).filter(Boolean).join(' '));
 // 집 살 때 드는 돈(만원): 취득세(6억 이하 1%, 6~9억 구간 계산, 9억 초과 3%) + 지방교육세(취득세의 10%) + 전용 85㎡ 초과 시 농어촌특별세 0.2% − 생애최초 감면(12억 이하, 최대 200만) + 중개보수 상한 + 등기·법무 약 0.1%
 window.XBG={get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
  const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001;
