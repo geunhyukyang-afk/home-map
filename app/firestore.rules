@@ -3,6 +3,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth != null; }
+    function adm() { return me() && exists(/databases/$(database)/documents/config/admins) && request.auth.uid in get(/databases/$(database)/documents/config/admins).data.uids; }
+    // 모두에게 같은 자료 (공지·광고): 로그인한 사람은 읽기만, 관리자만 고침
+    match /pub/{d} {
+      allow read: if me();
+      allow write: if adm();
+    }
+    // 오류 신고·문의: 누구나 보내기만, 관리자만 읽고 처리
+    match /reports/{r} {
+      allow create: if me();
+      allow read, update, delete: if adm();
+    }
+    // 가입자 현황 (이름·가입일·접속·기기): 본인이 쓰고 관리자가 읽음. 소득·자산은 들어가지 않음
+    match /stats/{uid} {
+      allow read: if adm() || (me() && request.auth.uid == uid);
+      allow write: if me() && request.auth.uid == uid;
+    }
+    // 구간 통계 (소득·자산 구간): 이름과 이어지지 않는 문서. 커플 구성원이 쓰고 관리자가 읽음
+    match /band/{cid} {
+      allow read: if adm();
+      allow write: if me() && request.auth.uid in get(/databases/$(database)/documents/couples/$(cid)).data.members;
+    }
     // 내 연결 정보: 나만
     // 관리자 목록: 본인이 관리자인지 확인만 가능 (수정은 파이어베이스 콘솔에서만). 관리자도 커플 자료는 읽을 수 없음
     match /config/admins {
