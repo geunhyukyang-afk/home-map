@@ -3355,6 +3355,8 @@ document.querySelectorAll('.ftr details').forEach(d=>d.addEventListener('toggle'
 
 </style>
 <style>/* home */
+.x-hm-shop{display:grid;gap:8px;margin:10px 0}.x-hm-shop>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.x-hm-shop span{flex:0 0 44px;font-size:13px;font-weight:700;color:var(--sub)}.x-hm-shop .x-hm-lk{padding:7px 11px;border-radius:999px;background:var(--soft);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}.x-hm-must{color:var(--blue);font-weight:700}
+
 .x-hm .x-hm-body{font-size:14px;line-height:1.6}
 .x-hm-lead{margin:0 0 10px;font-size:13.5px;color:var(--mid,var(--sub));line-height:1.6;word-break:keep-all}
 .x-hm .nt,.x-hm-dlg .nt{word-break:keep-all}
@@ -4353,7 +4355,7 @@ const apt=id=>X.APT.find(x=>x.id===id);
 const today=()=>{return X.TODAY||new Date(Date.now()+32400000).toISOString().slice(0,10)};
 
 /* ───────── 1. 살림 준비 ───────── */
-const KIT={tv:'TV',sofa:'소파',table:'식탁',bed:'침대',curtain:'커튼',storage:'수납장',fridge:'냉장고',washer:'세탁기',meal:'식기·수저',bath:'수건·욕실용품',clean:'청소용품',pack:'이사 이름표',baby:'가구 넘어짐 방지',guard:'서랍 잠금장치'};
+const KIT={tv:'TV',sofa:'소파',table:'식탁',bed:'침대',curtain:'커튼',storage:'수납장',fridge:'냉장고',washer:'세탁기',mattress:'매트리스',aircon:'에어컨',micro:'전자레인지',rice:'밥솥',vacuum:'청소기',closet:'옷장·행거',dryer:'건조기',meal:'식기·수저',bath:'수건·욕실용품',clean:'청소용품',pack:'이사 이름표',baby:'가구 넘어짐 방지',guard:'서랍 잠금장치'};
 const TVS=[32,43,50,55,65,75,85,98],SOFAS=[120,150,180,200,220,240,270],D169=Math.sqrt(337);
 const tvW=n=>n*2.54*16/D169;               // 16대9 화면의 가로 폭(cm)
 const inventory=()=>{const o=store.get(OWN,null);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
@@ -4370,14 +4372,21 @@ function homeKit(ar,s){
   return [
     ['tv','거실',size?size+'인치 TV':'TV',size?'화면 폭 약 '+Math.round(tvW(size))+'cm · 시야각 30도에 가장 가까운 크기 · 받침대와 테두리는 따로 재세요':!s.distance?'눈에서 화면까지 거리를 넣으면 크기를 계산해요':'넣은 거리와 벽 폭에 맞는 크기가 없어요 · 치수를 다시 확인하세요'],
     ['sofa','거실',sofa?sofa+'cm '+(small?'소형 소파':'소파'):'1인용 의자',s.sofa?(sofa?'벽 길이에서 20cm를 비운 폭 · 문과 통로를 확인하세요':'소파를 놓을 폭이 모자랄 수 있어요'):'면적만 보고 고른 크기 · 소파 놓을 벽을 먼저 재세요'],
-    ['table','주방',small?'2인 접이식 식탁':large?'4인 확장형 식탁':'2인 4인 겸용 식탁','의자를 빼도 냉장고와 방문이 열리는지 확인하세요'],
-    ['bed','침실',small?'수납형 퀸 침대':'퀸 침대 프레임','매트리스와 프레임의 전체 폭이 달라요 · 붙박이장 문을 열어 보세요'],
-    ['curtain','침실','암막 커튼','창틀과 커튼 걸이 길이를 따로 재세요'],
+    ['table','주방',small?'2인 접이식 식탁':large?'4인 확장형 식탁':'2인 4인 겸용 식탁','의자를 빼도 냉장고와 방문이 열리는지 확인하세요',1],
+    ['bed','침실',small?'수납형 퀸 침대':'퀸 침대 프레임','매트리스와 프레임의 전체 폭이 달라요 · 붙박이장 문을 열어 보세요',1],
+    ['mattress','침실','퀸 매트리스','프레임 안쪽 치수와 맞는지 확인하세요 · 누워 보고 고르는 게 좋아요',1],
+    ['closet','침실','옷장 행거','붙박이장이 있으면 빼세요 · 천장 높이와 문 여는 폭을 확인하세요'],
+    ['curtain','침실','암막 커튼','창틀과 커튼 걸이 길이를 따로 재세요',1],
     ['storage','수납',small?'틈새 수납장':'조립식 수납장','붙박이장에 짐을 먼저 넣어 보고 모자란 만큼만 사세요'],
-    ['fridge','가전','2인용 냉장고','냉장고 자리 깊이와 문 열림, 뒤쪽 바람길을 확인하세요'],
-    ['washer','가전','드럼 세탁기','세탁실 문 폭, 배수구와 수도꼭지 자리를 확인하세요'],
-    ['meal','입주 첫날','2인 식기 수저 묶음','두 사람이 바로 쓸 만큼만 준비하세요'],
-    ['bath','입주 첫날','욕실 수건 화장지','이사 상자와 따로 두고 먼저 꺼내세요'],
+    ['fridge','가전','2인용 냉장고','냉장고 자리 깊이와 문 열림, 뒤쪽 바람길을 확인하세요',1],
+    ['washer','가전','드럼 세탁기','세탁실 문 폭, 배수구와 수도꼭지 자리를 확인하세요',1],
+    ['aircon','가전','벽걸이 에어컨','집에 달려 있는지 먼저 확인하세요 · 실외기 자리와 배관 구멍을 보세요',1],
+    ['micro','가전','전자레인지','놓을 자리 폭과 콘센트를 확인하세요',1],
+    ['rice','가전','전기밥솥 6인용','두 사람이면 6인용이면 넉넉해요',1],
+    ['vacuum','가전','무선 청소기','충전 거치대 놓을 자리와 콘센트를 확인하세요',1],
+    ['dryer','가전','의류 건조기','세탁기 위에 올릴 수 있는지, 배수와 문 폭을 확인하세요'],
+    ['meal','입주 첫날','2인 식기 수저 묶음','두 사람이 바로 쓸 만큼만 준비하세요',1],
+    ['bath','입주 첫날','욕실 수건 화장지','이사 상자와 따로 두고 먼저 꺼내세요',1],
     ['clean','입주 첫날','청소포 고무장갑 묶음','청소 도구와 그 지역 종량제 봉투를 준비하세요'],
     ['pack','이사','이사 정리 이름표','현관·승강기·복도 폭과 큰 가전이 들어갈 길을 먼저 확인하세요'],
     ...(s.baby?[['baby','육아','가구 넘어짐 방지 고정 장치','벽 재질과 설치할 수 있는지 확인하세요'],['guard','육아','서랍 안전 잠금장치','서랍 손잡이와 맞는지 확인하세요']]:[])
@@ -4401,10 +4410,18 @@ function productUrl(raw){
   try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password&&/(^|\.)(naver\.com|coupang\.com)$/.test(u.hostname))return u.href}catch{}
   return '';
 }
+const BRANDS={tv:['삼성','LG'],sofa:['한샘','리바트','이케아'],table:['한샘','리바트','이케아'],bed:['시몬스','에이스','한샘'],mattress:['시몬스','에이스','템퍼'],closet:['한샘','리바트','이케아'],storage:['이케아','한샘'],fridge:['삼성','LG'],washer:['삼성','LG'],dryer:['삼성','LG'],aircon:['삼성','LG'],micro:['삼성','LG'],rice:['쿠쿠','쿠첸'],vacuum:['다이슨','삼성','LG']};
+function shopLinks(k,name){
+  const E=encodeURIComponent,nv=(q,so)=>`https://search.shopping.naver.com/search/all?query=${E(q)}${so?'&sort='+so:''}`,cp=(q,so)=>`https://www.coupang.com/np/search?q=${E(q)}${so?'&sorter='+so:''}`;
+  const a=(h,t)=>`<a class="x-hm-lk" target="_blank" rel="noopener noreferrer" href="${h}">${t}</a>`;
+  return `<div class="x-hm-shop"><div><span>네이버</span>${a(nv(name,'review'),'리뷰 많은 순')}${a(nv(name,'review_rel'),'평점 높은 순')}${a(nv(name,'price_asc'),'낮은 가격순')}</div>
+  <div><span>쿠팡</span>${a(cp(name,'saleCountDesc'),'많이 팔린 순')}${a(cp(name,'salePriceAsc'),'낮은 가격순')}</div>
+  ${BRANDS[k]?`<div><span>브랜드</span>${BRANDS[k].map(b=>a(nv(b+' '+name,'review'),b)).join('')}</div>`:''}</div>`;
+}
 function productPicker(kid,id,name,spec,s){
   const list=(Array.isArray(s.goods[id])?s.goods[id]:[]);list.sort(productOrder);let rank=0;
   const k='cand-'+kid+'-'+id;
-  return `<details class="x-hm-cd" data-xo="${esc(k)}"${op(k)}><summary>후보 상품 비교${list.length?' · '+list.length+'개':''}</summary>
+  return `<details class="x-hm-cd" data-xo="${esc(k)}"${op(k)}><summary>마음에 든 상품 적어 두고 비교${list.length?' · '+list.length+'개':''}</summary>
   <p class="nt">직접 본 값만 넣어요 · 평점 높은 순 · 리뷰 많은 순 · 인지도 높은 순 · 총액 낮은 순으로 줄 세워요</p>
   ${list.map((p,i)=>{const same=p.spec===spec,u=productUrl(p.link);return `<div class="x-hm-pd"><b>${same?++rank+'위':'이전 크기 · 비교 제외'} · ${esc(p.model)}</b><span>${esc(p.spec)} · 평점 ${esc(p.rating)} · 리뷰 ${(+p.reviews||0).toLocaleString('ko-KR')}개 · 인지도 ${['','낮음','보통','높음'][p.brand]||'-'}</span><span>${(+p.won||0).toLocaleString('ko-KR')}원 · ${esc(p.date||'')} 넣음</span><div class="x-hm-row">${u?`<a class="x-hm-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">상품 다시 보기 ↗</a>`:''}${same?`<button type="button" class="x-hm-bt" data-xhm-use="${id}:${i}">구매비에 넣기</button>`:''}<button type="button" class="x-hm-bt" data-xhm-rm="${id}:${i}">지우기</button></div></div>`}).join('')}
   <form class="x-hm-cand" data-kit="${id}" data-spec="${esc(spec)}">
@@ -4420,11 +4437,11 @@ function rowsHTML(id,ar){
   const s=kitGet(id,ar),owned=inventory(),all=homeKit(ar,s),out=k=>owned[k]||s.items[k]?.state==='skip',kid=id+'-'+ar;
   const ex=all.filter(([k])=>out(k)),E=encodeURIComponent;
   return `<div class="x-hm-tot" role="status">${totalText(ar,s)}</div>
-  ${all.filter(([k])=>!out(k)).map(([k,room,name,why])=>{const it=s.items[k]||{};
-    return `<section class="x-hm-it" data-kit="${k}"><small>${room}</small><h4>${esc(name)}</h4><p>${why}</p>
+  ${all.filter(([k])=>!out(k)).sort((p,q)=>(q[4]||0)-(p[4]||0)).map(([k,room,name,why,must])=>{const it=s.items[k]||{};
+    return `<section class="x-hm-it" data-kit="${k}"><small>${room}${must?' · <b class="x-hm-must">꼭 필요</b>':' · 있으면 좋아요'}</small><h4>${esc(name)}</h4><p>${why}</p>
     <div class="x-hm-g2"><select data-xhm-st aria-label="${esc(name)} 준비 상태"><option value="buy" selected>살 것</option><option value="have">이미 있어요</option><option value="done">샀어요</option><option value="skip">이 집에서는 안 사요</option></select>
     <label class="x-hm-pr"><input data-xhm-price type="number" inputmode="decimal" min="0" max="999999" step="any" placeholder="금액" value="${esc(it.price||'')}" aria-label="${esc(name)} 금액 (만원)"><span>만원</span></label></div>
-    <div class="x-hm-row"><a class="x-hm-lk" target="_blank" rel="noopener noreferrer" href="https://search.shopping.naver.com/search/all?query=${E(name)}">네이버쇼핑에서 찾기 ↗</a><a class="x-hm-lk" target="_blank" rel="noopener noreferrer" href="https://www.coupang.com/np/search?q=${E(name)}">쿠팡에서 찾기 ↗</a></div>
+    ${shopLinks(k,name)}
     ${productPicker(kid,k,name,name,s)}</section>`}).join('')||'<p class="nt">더 준비할 물건이 없어요 · 아래에서 뺀 품목을 확인하세요</p>'}
   <details class="x-hm-cd" data-xo="${esc('ex-'+kid)}"${op('ex-'+kid)}><summary>준비 목록에서 뺀 품목 · ${ex.length}개</summary>${ex.map(([k])=>`<div class="x-hm-ex"><span>${KIT[k]} · ${owned[k]?'이미 있어요 (모든 집 공통)':'이 집에서만 뺌'}</span><button type="button" class="x-hm-bt" data-xhm-back="${k}">다시 넣기</button></div>`).join('')||'<p class="nt">뺀 품목이 없어요</p>'}</details>`;
 }
@@ -4437,7 +4454,7 @@ function kitBody(a,ar){
   <label class="x-hm-ck"><input type="checkbox" data-xhm-m="baby"${s.baby?' checked':''}>육아 안전용품도 넣기</label></div>
   <p class="nt"><b>가정</b> · TV 크기는 시야각 30도, 화면 비율 16대9, 벽 폭에서 10cm 여유를 가정해 계산해요 · 소파는 벽 길이에서 20cm 여유, 전용 60㎡ 미만 최대 180cm · 85㎡ 이상 최대 270cm · 그 사이 최대 220cm를 가정해요 · 가정이라 실제와 다를 수 있어요</p></details>
   <div class="x-hm-rows">${rowsHTML(a.id,ar)}</div>
-  <p class="nt">네이버쇼핑·쿠팡은 검색 화면으로만 이어져요 · 가격·재고는 가져오지 않아요 · 광고 수수료를 받지 않아요</p>
+  <p class="nt">단추를 누르면 네이버쇼핑·쿠팡에서 그 순서로 줄 세운 검색 화면이 열려요 · 가격·재고는 가져오지 않아요 · 브랜드는 많이 찾는 곳을 적은 것이고 순위가 아니에요 · 광고 수수료를 받지 않아요</p>
   <p class="nt">이 기기에 단지·면적별로 저장해요 · 공유와 자료 내려받기에서 빠져요</p>
   <button type="button" class="x-hm-bt x-hm-wide x-hm-red" data-xhm-reset>이 집 준비 목록 비우기</button>`;
 }
