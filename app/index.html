@@ -822,7 +822,7 @@ let TOPIDS=[];const KMAP=(id,mode)=>{const g=CM.wloc||{},a=g[WHO[0]],b=g[WHO[1]]
   if(!HM_LIVE){const x=(L.find(v=>v.a.id===id)||L.find(v=>v.a.ll)||{}).a;return x?.ll?`https://map.kakao.com/link/map/${encodeURIComponent(x.n)},${x.ll[0]},${x.ll[1]}`:'https://map.kakao.com'}
   let r={};try{const X=APT.filter(v=>v.ll).map(v=>({a:v,c:aClass(v)})),top=TOPIDS.length?TOPIDS:recTop(X).map(x=>x.a.id);
     X.forEach(({a,c})=>{const o=c.q?.best;r[a.id]=[aGroup(c),top.indexOf(a.id)+1,o?Math.round(o.gap):null,aCm(a,WHO[0])?.car??null,aCm(a,WHO[1])?.car??null]})}catch(e){}
-  return HM_URL+'#'+(id?'a='+encodeURIComponent(id)+'&':'')+(mode?'m='+mode+'&':'')+(a&&b?'w='+[a[0],a[1],b[0],b[1]].map(x=>(+x).toFixed(5)).join(',')+'&':'')+'r='+encodeURIComponent(JSON.stringify(r))};
+  return HM_URL+'#'+(id?'a='+encodeURIComponent(id)+'&':'')+(mode?'m='+mode+'&':'')+(a&&b?'w='+[a[0],a[1],b[0],b[1]].map(x=>(+x).toFixed(2)).join(',')+'&':'')+'r='+encodeURIComponent(JSON.stringify(r))};
 function store0(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch{return v}}
 let PRO=store0('hc-pro',null); // {inc:{근혁,가영}(세전 연봉 만원), home:{근혁,가영}, work:{근혁,가영}} 값은 PLACES 키
 // 위치 후보(동네 중심 좌표, 대략). 직선거리 계산용
@@ -1130,7 +1130,7 @@ function bens(){
    {n:'신혼부부 디딤돌 구입대출',w:'부부합산 연소득 8,500만 이하 · 순자산 5.11억 이하 · 6억 이하, 85㎡ 이하 집 · 한도 3.2억(LTV 70%) · '+(I&&ddr(I,30)[0]?`우리 합산 소득이면 30년 연 ${(ddr(I,30)[0]-.3).toFixed(2)}~${ddr(I,30)[0]}%`:'금리는 소득별')+'',st:!I?'check':I>8500?'no':mar?'yes':'soon',y:!I?'연봉 입력 필요':`부부합산 ${I.toLocaleString()}만`+(mar?'':' · 결혼 3개월 전부터 신청 가능'),u:DD},
    {n:'생애최초 디딤돌 구입대출',w:'연소득 7,000만 이하 · 5억 이하 집 · 한도 2.4억 · 결혼 전 혼자 명의는 3억·60㎡ 이하 집, 한도 2억',st:!m.first?'no':!I?'check':I<=7000?'yes':'no',y:m.first?`부부합산 ${I.toLocaleString()}만 · 기준 7,000만`:'주택 소유 이력 시 불가',u:DD},
    {n:'보금자리론 (생애최초)',w:'6억 이하 집 · 수도권 LTV 70% · 한도 4.2억(일반 3.6억) · 30년 연 5.2% · 혼인신고 후 신혼 우대로 4.9%',st:'check',y:'소득 기준은 한국주택금융공사(1688-8114)에서 확인',u:'https://www.dailian.co.kr/news/view/1722566/12%EC%9B%94-%EB%B3%B4%EA%B8%88%EC%9E%90%EB%A6%AC%EB%A1%A0-%EA%B8%88%EB%A6%AC-%EB%8F%99%EA%B2%B0%EC%97%B0-500-2026'},
-   {n:'생애최초 취득세 감면',w:'처음 집을 사면 취득세 최대 200만 원 감면(소형주택 300만 원). 부부 합쳐 1번.',st:m.first?'yes':'no',y:m.first?'둘 다 집을 가져본 적 없음':'생애최초 아님',u:'https://v.daum.net/v/Pnub8PRf5k'},
+   {n:'생애최초 취득세 감면',w:'처음 집을 사면 취득세 최대 200만 원 감면 · 12억 이하 주택 · 부부 합쳐 1번.',st:m.first?'yes':'no',y:m.first?'둘 다 집을 가져본 적 없음':'생애최초 아님',u:'https://v.daum.net/v/Pnub8PRf5k'},
    {n:'신혼부부·생애최초 특별공급',w:'예비신혼부부도 신혼 특공 가능 · 민영 신혼특공 맞벌이 소득 160% 이하(초과 시 추첨분) · 생애최초 특공은 소득세 5년 납부',st:c==null?'check':c<=160?(mar?'yes':'soon'):'check',y:(c==null?'연봉 입력 필요':`합산 ${c}% · ${c<=160?'신혼 특공 소득 기준 안':'추첨분(자산 기준)만'}`)+(()=>{const f=WHO.filter(w=>(tenure(w)??0)>=60);return f.length?` · 생애최초 5년 납세: ${f.join('·')} 충족`:''})()},
    {n:'청년전용 버팀목 전세대출',w:'만 19~34세 무주택 세대주 · 부부합산 5,000만 이하 · 순자산 3.45억 이하 · 연 2.2~3.3% · 보증금 80% 이내',st:bt.length?'yes':yg.length?'no':'no',y:bt.length?`${bt.join('·')} 해당`:yg.length?'소득 5,000만 초과':'만 34세 초과 또는 생년월일 미입력',u:T},
    {n:'신혼부부전용 버팀목 전세대출',w:'전세 살 때 신혼부부 저금리 대출. 소득·한도는 마이홈포털에서 확인',st:mar?'check':'soon',y:mar?'기준 확인 후 신청':'결혼 예정이면 신청 가능',u:'https://www.myhome.go.kr'},
@@ -1746,9 +1746,9 @@ function loans2(Pr,a,x,y=30){
       let A=Pr*ltv,by=`집값의 ${Math.round(ltv*100)}%`;if(lim<A){A=lim;by='상품 최대'}if(cap&&cap<A){A=cap;by='소득 기준'}A=Math.floor(A/100)*100;L.push({n:n+tg,base:n,w,amt:A,r,bs:bs+tw,by,why:'',pay:Math.round(mpay(A,r,y*12))})};
     const[dr,dl]=ddr(I,y),dti=r=>I?loanFor(window.XB_PM?window.XB_PM(I*.6/12):I*.6/12,r,y*12):0;
     if(!mar)add('디딤돌 신혼',0,0,0,'','결혼 3개월 전부터');
-    else add('디딤돌 신혼',32000,.7,dr,`소득 ${dl} · ${Math.min(y,30)}년`,nI||(I>8500?sz:Pr>60000?'6억 초과':big?'85㎡ 초과':''),dti(dr));
+    else add('디딤돌 신혼',32000,.7,dr,`소득 ${dl} · ${Math.min(y,30)}년`,nI||(I>8500?(WHO.some(v=>inc[v]&&inc[v]<=6000)?'합산 8,500만 초과 · 한 사람 소득이 6천만 이하라 예외 검토 대상(은행 확인)':sz):Pr>60000?'6억 초과':big?'85㎡ 초과':''),dti(dr));
     if(mar)add('디딤돌 생애최초',24000,.7,dr,`소득 ${dl} · ${Math.min(y,30)}년`,nI||(!m.first?'생애최초 아님':I>7000?sz:Pr>50000?'5억 초과':big?'85㎡ 초과':''),dti(dr));
-    else add('디딤돌 생애최초',m.first?20000:15000,.7,dr,`소득 ${dl} · 혼자 명의 · ${Math.min(y,30)}년`,nI||(!m.first?'생애최초 아님':I>7000?sz:Pr>30000?'결혼 전 혼자 명의는 3억 이하 집만':(a!=null&&a>60)?'결혼 전 혼자 명의는 60㎡ 이하만':''),dti(dr));
+    else add('디딤돌 생애최초',m.first?20000:15000,.7,dr,`소득 ${dl} · 혼자 명의(만 30세 이상 단독세대주) · ${Math.min(y,30)}년`,nI||(!m.first?'생애최초 아님':I>7000?sz:Pr>30000?'결혼 전 혼자 명의는 3억 이하 집만':(a!=null&&a>60)?'결혼 전 혼자 명의는 60㎡ 이하만':''),dti(dr));
     const bu=mar&&I&&I<=8500,br=+(brt(y)-(bu?.3:0)).toFixed(2);
     add('보금자리론',m.first?42000:36000,.7,br,`${y}년${bu?' · 신혼 -0.3%p':''}`,Pr>60000?'6억 초과':I>(mar?8500:7000)?sz:'',dti(br));
     const bl=m.first?.7:(/투기과열|조정대상|규제/.test(x?.n||'')?.4:.7);
@@ -2401,7 +2401,7 @@ const lineOf=a=>String(a.inf?.sw?.[0]||(typeof HD!=='undefined'&&HD[a.id]?.[0])|
 const weakL=a=>WEAKL.test(lineOf(a));
 const CMAX=90,recWhy=a=>{const r=cmOK(w=>aCm(a,w));return r[0]?(window.X_dupWhy?X_dupWhy(a):''):r[1]};
 const cmT=(a,c)=>{if(AW==='up')return 0;const cb=cmb(w=>aCm(a,w));if(cb&&cb.mx>60)return 1;try{return c&&'DEF'.includes(aGr(a,c).t)?1:0}catch(e){return 0}};
-const recTop=X=>(window.XB_SORT||(R=>R))(X.filter(({a,c})=>!c.bad.length&&!recWhy(a)).map(x=>({...x,sc:aScore(x.a,x.c),g:aGroup(x.c),ct:cmT(x.a,x.c)})).sort((p,q)=>(p.g-q.g)||(p.ct-q.ct)||(q.sc-p.sc))).slice(0,10);
+const recTop=X=>(window.XB_SORT||(R=>R))(X.filter(({a,c})=>!c.bad.length&&!recWhy(a)).map(x=>({...x,sc:aScore(x.a,x.c),g:aGroup(x.c),ct:cmT(x.a,x.c),gi:(t=>t?'SABCDEF'.indexOf(t):9)((()=>{try{return aGr(x.a,x.c).t}catch(e){return ''}})())})).sort((p,q)=>(p.g-q.g)||(p.gi-q.gi)||(p.ct-q.ct)||(q.sc-p.sc))).slice(0,10);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-strict]');if(!b)return;STRICT=+b.dataset.strict;store.set('hc-strict',STRICT);TOPIDS=[];renderApt()});
 // ── 급매: 지금 매물이 시세(KB 추정)보다 3% 이상 싸면 '급매', 최근 60일 안에 시세보다 5% 이상 싸게 팔렸으면 '놓쳤어요' ──
 const ymd2=d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
