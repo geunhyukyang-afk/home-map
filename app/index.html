@@ -1076,7 +1076,7 @@ window.XBG={get store(){return store},get esc(){return esc},get toast(){return t
  return{tax:Math.round(t+edu+nong-cut),br:Math.round(br),reg:Math.round(reg),cut:Math.round(cut),sum:Math.round(t+edu+nong-cut+br+reg)}}
 function loans(Pr,a,x){
   const m=MO(),I=incSum(),mar=m.plan!=='미정',sm=a==null||a<=85,L=[];
-  if(mar&&I<=8500&&Pr<=60000&&sm)L.push(['디딤돌(신혼)',Math.min(Pr*.7,32000),ddr(I,30)[0]||4.15]);
+  if(mar&&I<=8500&&Pr<=60000&&sm)L.push(['디딤돌(신혼)',Math.min(Pr*.7,32000),(ddr(I,30)[0]||4.15)-(m.first?.3:0)]);
   if(m.first&&I<=7000&&Pr<=50000&&sm)L.push(['디딤돌(생애최초)',Math.min(Pr*.7,24000),ddr(I,30)[0]||3.8]);
   if(I<=6000&&Pr<=50000&&sm)L.push(['디딤돌',Math.min(Pr*.7,20000),ddr(I,30)[0]||3.8]);
   if(Pr<=60000&&I<=(mar?8500:7000))L.push([m.first?'보금자리론(생애최초)':'보금자리론',Math.min(Pr*.7,m.first?42000:36000),brt(30)]);
@@ -1746,7 +1746,7 @@ function loans2(Pr,a,x,y=30){
       let A=Pr*ltv,by=`집값의 ${Math.round(ltv*100)}%`;if(lim<A){A=lim;by='상품 최대'}if(cap&&cap<A){A=cap;by='소득 기준'}A=Math.floor(A/100)*100;L.push({n:n+tg,base:n,w,amt:A,r,bs:bs+tw,by,why:'',pay:Math.round(mpay(A,r,y*12))})};
     const[dr,dl]=ddr(I,y),dti=r=>I?loanFor(window.XB_PM?window.XB_PM(I*.6/12):I*.6/12,r,y*12):0;
     if(!mar)add('디딤돌 신혼',0,0,0,'','결혼 3개월 전부터');
-    else add('디딤돌 신혼',32000,.7,dr,`소득 ${dl} · ${Math.min(y,30)}년`,nI||(I>8500?(WHO.some(v=>inc[v]&&inc[v]<=6000)?'합산 8,500만 초과 · 한 사람 소득이 6천만 이하라 예외 검토 대상(은행 확인)':szf(8500)):Pr>60000?'6억 초과':big?'85㎡ 초과':''),dti(dr));
+    else add('디딤돌 신혼',32000,.7,m.first&&dr!=null?+(dr-.3).toFixed(2):dr,`소득 ${dl} · ${Math.min(y,30)}년${m.first&&dr!=null?' · 신혼+생애최초 금리':''}`,nI||(I>8500?(WHO.some(v=>inc[v]&&inc[v]<=6000)?'합산 8,500만 초과 · 한 사람 소득이 6천만 이하라 예외 검토 대상(은행 확인)':szf(8500)):Pr>60000?'6억 초과':big?'85㎡ 초과':''),dti(dr));
     if(mar)add('디딤돌 생애최초',24000,.7,dr,`소득 ${dl} · ${Math.min(y,30)}년`,nI||(!m.first?'생애최초 아님':I>7000?szf(7000):Pr>50000?'5억 초과':big?'85㎡ 초과':''),dti(dr));
     else add('디딤돌 생애최초',m.first?20000:15000,.7,dr,`소득 ${dl} · 혼자 명의(만 30세 이상 단독세대주) · ${Math.min(y,30)}년`,nI||(!m.first?'생애최초 아님':I>7000?szf(7000):Pr>30000?'결혼 전 혼자 명의는 3억 이하 집만':(a!=null&&a>60)?'결혼 전 혼자 명의는 60㎡ 이하만':''),dti(dr));
     const bu=mar&&I&&I<=8500,br=+(brt(y)-(bu?.3:0)).toFixed(2);
@@ -1843,8 +1843,8 @@ const LWED=[['done','혼인신고 함'],['6','6개월 안'],['12','1년 안'],['
 const lifeOf=()=>MO().life||{};
 const maxBy=(fn)=>{let lo=0,hi=90000;for(let i=0;i<22;i++){const md=(lo+hi)/2;fn(md)?lo=md:hi=md}return Math.floor(lo/100)*100};
 const aMaxW=(cash)=>!cash?0:maxBy(P=>aq(P,P,cash,false,true).best.ok);
-// 신생아 특례(추정): LTV 70%·최대 5억·DTI 60%·연 3.0% 가정
-const SBR=3.0,aMaxB=(cash)=>{const I=incSum();if(!cash||!I)return 0;const dl=loanFor(I*.6/12,SBR);return maxBy(P=>{const L=Math.min(P*.7,50000,dl),cost=P*.016;return cash+L>=P+cost})};
+// 신생아 특례(추정): LTV 70%·최대 4억·집값 9억 이하·DTI 60%·30년 금리는 합산 소득 구간별(기금 금리표 2026.11.26)
+const SBRT=[[2000,2.05],[4000,2.40],[6000,2.65],[8500,2.90],[10000,3.20],[13000,3.50],[15000,3.80],[17000,4.15],[20000,4.50]],aMaxB=(cash)=>{const I=incSum();if(!cash||!I)return 0;const rr=SBRT.find(([c])=>I<=c);if(!rr)return 0;const dl=loanFor(I*.6/12,rr[1]);return Math.min(90000,maxBy(P=>{const L=Math.min(P*.7,40000,dl),cost=P*.016;return cash+L>=P+cost}))};
 const bal=(L,r,n,N=360)=>{if(!L)return 0;const i=r/1200;return L*((1+i)**N-(1+i)**n)/((1+i)**N-1)};
 function topOne(){const L=APT.filter(inRg).map(a=>({a,c:aClass(a)})).filter(({c})=>!c.bad.length&&c.q.best.ok);if(!L.length)return null;return L.map(x=>({...x,sc:aScore(x.a,x.c),ct:cmT(x.a,x.c)})).sort((p,q)=>(p.ct-q.ct)||(q.sc-p.sc))[0]}
 function scen(P,reg,cash,sv,g){
