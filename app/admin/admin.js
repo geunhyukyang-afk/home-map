@@ -6,14 +6,14 @@ function timed(p,ms=12000){
 }
 function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
 const server={source:'server'};
-let auth,db,owner='',epoch=0,requestNo=0,unwatch=()=>{},tab='reports',pages=[null],rows=[],notice=null,active=null,saving=false;
+let auth,db,owner='',epoch=0,requestNo=0,unwatch=()=>{},tab='reports',lastPageDoc=null,pages=[null],rows=[],notice=null,active=null,saving=false;
 const statusText={wait:'대기',working:'처리 중',done:'답변 완료'};
 const text=(id,v)=>$(id).textContent=v;
 const label=uid=>'고객 '+String(uid||'').slice(-8);
 const when=v=>{const t=new Date(v?.toMillis?.()??v);return Number.isFinite(+t)?t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'일시 미확인'};
 function el(tag,v,cls){const node=document.createElement(tag);node.textContent=v;if(cls)node.className=cls;return node}
 function clear(){
-  requestNo++;rows=[];active=notice=null;pages=[null];busy(false);
+  resetPanels();requestNo++;rows=[];active=notice=null;pages=[null];busy(false);
   $('exits').replaceChildren();$('exits').hidden=$('records').hidden=$('notice').hidden=true;$('view').close();
   for(const id of ['search','draft','reply','filter'])$(id).value='';
   for(const id of ['metrics','list','question','who','published','preview','status','note','error','page'])$(id).replaceChildren();
@@ -39,7 +39,7 @@ async function enter(user){
     const revoke=()=>{if(seq===epoch)lock('권한을 다시 확인해 주세요.',true)};
     unwatch=ref.onSnapshot(s=>{if(!s.metadata?.fromCache&&!checkRole(s,user.uid))revoke()},revoke);
     $('desk').style.visibility='visible';$('desk').hidden=false;$('lock').hidden=true;
-    openTab('reports')
+    openTab('overview')
   }catch{if(seq===epoch)lock('관리자 권한을 확인할 수 없습니다. 등록 계정과 네트워크를 확인하세요.',true)}
 }
 function init(){
@@ -59,12 +59,120 @@ $('logout').onclick=async()=>{lock('로그아웃 중입니다.',true);try{await 
 window.addEventListener('offline',()=>{if(owner)lock('네트워크 연결이 끊겨 고객 정보를 닫았습니다. 다시 연결되면 권한을 확인해 주세요.',true)});
 window.addEventListener('pagehide',()=>lock('권한을 다시 확인해 주세요.'));
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function sponsorCard(p,preview=false){
+ if(!p||!['brand','title','body','url'].every((k,i)=>typeof p[k]==='string'&&p[k].length<=[20,38,56,512][i]&&(!['brand','title','url'].includes(k)||p[k].trim())))return null;
+ let url;try{url=new URL(p.url)}catch{return null}
+ if(url.protocol!=='https:'||url.username||url.password)return null;
+ const node=document.createElement(preview?'div':'a');
+ node.className='hcSponsor';
+ node.dataset.tint=['jade','sky','peach','lilac','sand'].includes(p.tint)?p.tint:'jade';
+ if(!preview){node.href=url.href;node.target='_blank';node.rel='noopener noreferrer sponsored';node.referrerPolicy='no-referrer'}
+ for(const [tag,label] of [['small','광고 · '+p.brand],['strong',p.title],['span',p.body],['small',url.hostname+' ↗']]){
+  if(label){const x=document.createElement(tag);x.textContent=label;node.append(x)}
+ }
+ return node
+}
+const positions={main:'매매 홈 · 검색 아래',week:'청약 · 일정 아래',deal:'단지 상세 · 하단',benefit:'혜택 · 하단'};
+const fields=['brand','title','body','url','tint'];
+let inventory={},position='main',dirty=false;
+function resetPanels(){
+ $('overview').hidden=$('promo').hidden=true;
+ $('overview').replaceChildren();$('promo').reset();$('sample').replaceChildren();
+ inventory={};dirty=false;position='main';
+}
+async function overview(id){
+ const [queries,local]=await Promise.allSettled([
+  timed(db.collection('reports').orderBy('at','desc').limit(50).get(server)),
+  timed(fetch('../nat/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}))
+ ]);
+ if(id!==requestNo||!owner)return;
+ if(queries.reason?.code==='permission-denied')throw queries.reason;
+ const panel=$('overview'),q=el('div','','box'),data=el('div','','box');
+ panel.replaceChildren(q,data);panel.hidden=false;
+ q.append(el('h2','문의 처리 현황'));
+ if(queries.value){
+  const list=queries.value.docs.map(d=>d.data()).filter(isInquiry);
+  q.append(el('p','최근 기록 50건 이내 · 문의 '+list.length+'건 · 광고 기록 제외'));
+  const grid=el('div','','counts');
+  for(const [key,name] of Object.entries(statusText)){
+   const item=el('button','');item.append(el('small',name),el('strong',list.filter(r=>r.st===key).length+'건'));
+   item.onclick=()=>{openTab('reports');$('filter').value=key};grid.append(item)
+  }
+  q.append(grid);
+  const other=list.filter(r=>!Object.hasOwn(statusText,r.st)).length;
+  if(other)q.append(el('p','상태 확인 필요 '+other+'건'))
+ }else q.append(el('p','문의 기록을 불러오지 못했습니다.'));
+ data.append(el('h2','실거래 자료'));
+ const index=local.value,regions=Object.entries(index?.d||{}).map(([name,v])=>[name,v?.n]).sort((a,b)=>b[1]-a[1]);
+ if(regions.length&&regions.every(([,n])=>Number.isSafeInteger(n)&&n>=0)){
+  const total=regions.reduce((s,r)=>s+r[1],0);
+  data.append(el('p',(index.upd||'기준일 미확인')+' · 지역별 수록 기간이 다릅니다.'),el('strong',regions.length+'개 시도 · '+total.toLocaleString('ko-KR')+'개 단지'),el('p','수록 단지 수입니다. 거래 건수와 현재 매물 수는 별도로 확인해야 합니다.'));
+  const more=el('details','');more.append(el('summary','지역별 단지 수 보기'));
+  for(const [name,n] of regions){
+   const row=el('div','','region'),bar=el('progress','');
+   bar.max=regions[0][1]||1;bar.value=n;bar.setAttribute('aria-label',name+' 단지 수');
+   row.append(el('span',name),bar,el('b',n.toLocaleString('ko-KR')));more.append(row)
+  }
+  data.append(more)
+ }else data.append(el('p','지역 자료를 확인할 수 없습니다.'));
+ message('조회 시각 · '+when(Date.now())+' (한국 시간)')
+}
+function isInquiry(r){return !r.ad&&typeof r.text==='string'&&!!r.text.trim()}
+function readPromo(){return Object.fromEntries(fields.map(k=>[k,$('ad-'+k).value.trim()]))}
+function previewPromo(){
+ const sample=sponsorCard(readPromo(),true);
+ $('sample').replaceChildren(sample||el('p','광고주, 제목, HTTPS 링크를 입력하면 미리 볼 수 있습니다.'));
+ $('postAd').disabled=saving||!sample;
+ $('dropAd').disabled=saving||!inventory[position]
+}
+function showPromo(){
+ $('place').value=position;
+ for(const k of fields)$('ad-'+k).value=inventory[position]?.[k]||(k==='tint'?'jade':'');
+ text('liveState',inventory[position]?'게시 중':'비어 있음');
+ dirty=false;previewPromo()
+}
+async function promos(id,success){
+ const snap=await timed(db.doc('pub/banners').get(server));
+ if(id!==requestNo||!owner)return;
+ inventory=snap.data()?.slots||{};
+ showPromo();$('promo').hidden=false;
+ message(success||'게시한 자리만 로그인한 고객에게 보입니다.')
+}
+function leavePromo(){return !dirty||confirm('저장하지 않은 배너 수정을 취소할까요?')}
+$('place').onchange=()=>{if(!leavePromo()){$('place').value=position;return}position=$('place').value;showPromo()};
+$('promo').oninput=e=>{if(e.target.id!=='place'){dirty=true;previewPromo()}};
+$('promo').onsubmit=e=>{e.preventDefault();savePromo(false)};
+$('dropAd').onclick=()=>savePromo(true);
+async function savePromo(remove){
+ if(saving||tab!=='promo'||!owner)return;
+ const key=position,next=readPromo(),old=inventory[key],seq=epoch,ref=db.doc('pub/banners');
+ if(remove?!old:!sponsorCard(next,true))return;
+ if(!confirm(positions[key]+' 배너를 '+(remove?'내릴까요?':'게시할까요?')))return;
+ busy(true);message('변경 내용을 저장하고 있습니다.');
+ try{
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref),slots={...snap.data()?.slots};
+   if(seq!==epoch||!owner||auth.currentUser?.uid!==owner)throw Error('role');
+   if(stable(slots[key])!==stable(old))throw Error('conflict');
+   if(remove)delete slots[key];else slots[key]=next;
+   tx.set(ref,{slots})
+  });
+  if(seq!==epoch)return;
+  dirty=false;await load(remove?'배너를 내렸습니다.':'배너를 게시했습니다.')
+ }catch(e){
+  if(seq!==epoch)return;
+  if(e.code==='permission-denied')lock('게시 권한을 다시 확인하세요.',true);
+  else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장하지 못했습니다. 연결을 확인하세요.',true)
+ }finally{if(seq===epoch){busy(false);previewPromo()}}
+}
+
 function openTab(name){
+  if(!leavePromo())return;
   if(!owner||saving)return;
   if(tab==='notice'&&notice&&$('draft').value!==(notice.text||'')&&!confirm('작성 중인 공지를 저장하지 않고 이동할까요?'))return;
   clear();tab=name;
   for(const b of document.querySelectorAll('[data-tab]')){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  text('title',({reports:'고객 문의',support:'고객 정보',notice:'홈 공지',exits:'탈퇴 사유'})[tab]);load()
+  text('title',({overview:'운영 현황',promo:'배너 관리',reports:'고객 문의',support:'고객 정보',notice:'홈 공지',exits:'탈퇴 사유'})[tab]);load()
 }
 function message(m,err=false){text('status',m);$('status').className=err?'warn':''}
 async function load(success=''){
@@ -73,6 +181,9 @@ async function load(success=''){
   $('exits').replaceChildren();$('exits').hidden=$('records').hidden=$('notice').hidden=true;
   message('서버에서 불러오는 중입니다.');
   try{
+    $('overview').hidden=$('promo').hidden=true;
+    if(tab==='overview')return await overview(id);
+    if(tab==='promo')return await promos(id,success);
     if(tab==='exits'){
       const snap=await timed(db.doc('exitTotals/current').get(server));
       if(id!==requestNo)return;
@@ -98,7 +209,7 @@ async function load(success=''){
     if(pages.at(-1))q=q.startAfter(pages.at(-1));
     const result=await timed(q.limit(51).get(server));
     if(id!==requestNo)return;
-    rows=result.docs.slice(0,50);
+    lastPageDoc=result.docs[49];rows=result.docs.slice(0,50).filter(d=>tab!=='reports'||isInquiry(d.data()));
     $('prev').disabled=pages.length===1;$('next').disabled=result.docs.length<=50;
     $('filter').hidden=tab!=='reports';$('search').placeholder=tab==='reports'?'고객 번호 또는 문의':'고객 번호 검색';
     text('note',tab==='reports'?'문의 내용은 고객 지원에만 사용하세요. 날짜는 고객 기기에 기록된 시각을 한국 시간으로 표시합니다.':'고객 지원용 동의 기록이 있는 계정만 표시합니다. 번호는 계정 식별자 끝 8자리로 본인 확인에 쓸 수 없습니다. 소득·자산·위치·연락처는 조회하지 않습니다.');
@@ -138,7 +249,7 @@ function preview(){
  text('length',$('draft').value.length+' / 80');
  $('unpublish').disabled=saving||!notice?.text;$('publish').disabled=saving||!draft||draft===notice?.text
 }
-function busy(v){saving=v;for(const id of ['refresh','close','save','draft','reply','state'])$(id).disabled=v;preview()}
+function busy(v){saving=v;for(const id of ['editor','refresh','close','save','draft','reply','state'])$(id).disabled=v;preview()}
 async function commit(mode){
  if(!owner||saving)return;
  const seq=epoch,isReply=mode==='reply',snap=active;
@@ -170,8 +281,8 @@ $('close').onclick=()=>$('view').close();
 $('save').onclick=()=>commit('reply');$('publish').onclick=()=>commit('publish');$('unpublish').onclick=()=>commit('unpublish');
 $('draft').oninput=preview;$('search').oninput=render;$('filter').onchange=render;
 $('prev').onclick=()=>{if(pages.length>1){pages.pop();load()}};
-$('next').onclick=()=>{if(rows.length){pages.push(rows.at(-1));load()}};
-$('refresh').onclick=()=>load();
+$('next').onclick=()=>{if(lastPageDoc){pages.push(lastPageDoc);load()}};
+$('refresh').onclick=()=>{if(leavePromo())load()};
 $('retry').onclick=()=>location.reload();
 document.addEventListener('visibilitychange',()=>{
   if(!owner)return;
