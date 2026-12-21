@@ -1039,6 +1039,18 @@ body:has(#gate:not([hidden])){overflow:hidden}
 
 #gate:has(#diffs) img{display:none}
 #gate:has(#diffs) #diffs{margin:0!important;font-size:15px!important;line-height:1.45!important;background:#f2f7f6!important;padding:14px!important}
+#gate #pairImport{width:min(100%,396px);display:grid;gap:16px;text-align:left;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+#gate #pairImport .pairTag{font-size:14px;font-weight:750;color:#076b5e}
+#gate #pairImport h2{font-size:24px;line-height:1.35;margin:-9px 0 4px;color:#17272f}
+#gate #pairImport p{font-size:15px;line-height:1.55;color:#40535c;white-space:pre-line}
+#gate #pairImport div{font-weight:650;line-height:1.7;white-space:pre-line;font-size:16px;color:#144e48}
+#gate #pairImport [hidden],#gate #pairImport :empty:not(button){display:none}
+#gate #pairImport button{margin:0;width:100%;min-height:52px;font-weight:700}
+#gate #pairImport button.pri{background:#006858;color:white;border:0}
+#gate #pairImport button:disabled{opacity:.6}
+#gate #pairImport #pairClose{border:0;background:#f1f4f5;color:#344550;margin-top:-8px}
+
+#gate #pairImport div{padding:12px 16px;background:#e8f6f3;border-radius:14px}#gate #pairImport #pairState{color:#142f36;font-weight:650}
 #gate:has(#diffs) p{color:#455968}
 body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;height:38px;line-height:38px}
 #gate[hidden]{display:none}#gate img{width:72px;height:72px;border-radius:18px}#gate h2{margin:4px 0 0;font-size:22px}#gate p{margin:0;color:#6b7684;font-size:14px;line-height:1.5}
@@ -1409,7 +1421,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
               const live=document.createElement('script');live.textContent=node.textContent;node.replaceWith(live)
             }
             document.documentElement.removeAttribute('data-hc-pending');
-            ready(addMenu);
+            ready(addMenu);ready(startPairRestore);
             if(socialNote){const message=socialNote;socialNote='';ready(()=>alert(message))}
             window.dispatchEvent(new Event('couple-ready'))};
           if(linked)finish(u);else showLink(u,finish)
@@ -1523,7 +1535,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.20</div></section>');
+    '<div class="version">커플부동산 · v104.21</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1627,6 +1639,9 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
         if(!window.hcOwnsDevice?.())throw Error('session');
         const old=cur.exists?cur.data()._rev||0:0;
+        if(options.restore&&(!options.restore.active()||
+          !samePair(group.data()?.members,options.restore.members)||
+          stable(cur.data()||{})!==stable(options.restore.original)))throw Error('changed');
         if(old!==base||base===null||(options.createOnly&&cur.exists))throw Error('changed');
         next._rev=old+1;
         if(group.data().members.length===1){tx.set(ref,next);return false}
@@ -1634,7 +1649,9 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         if(draft.exists&&options.automatic)throw Error('held');
         if(draft.exists&&draft.data().author!==uid)throw Error('pending');
         if(draft.exists&&options.editor)throw Error('existing');
-        tx.set(pending,{author:uid,base:old,created:FV().serverTimestamp(),next});
+        if(options.restore&&!options.restore.active())throw Error('session');
+        tx.set(pending,{author:uid,base:old,created:FV().serverTimestamp(),next,
+          ...(options.restore?{restoreMembers:options.restore.members}:{})});
         return true
       }).catch(e=>{
         if(e.message==='pending'||e.message==='changed')alert('다른 변경이 있습니다. 메뉴에서 공동 정보 변경을 확인하고 다시 시도하세요.');
@@ -1648,6 +1665,179 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
       return {proposed}
     }
   };
+  // A file alone is never an account identifier. Bind the preview to this signed-in pair.
+  const samePair=(a,b)=>Array.isArray(a)&&a.length===2&&new Set(a).size===2&&
+    Array.isArray(b)&&b.length===2&&a.every(uid=>b.includes(uid));
+  function pairBackup(raw){
+    const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+    const reject=()=>{throw Error('format')};
+    const doc=JSON.parse(raw);
+    const p=doc?.profile,who=doc?.who;
+    if(doc?.app!=='커플부동산'||!obj(p)||!obj(p.inc)||!Array.isArray(who)||who.length!==2||
+      !who.every(n=>typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=40)||who[0]===who[1])reject();
+    const clean=(v,depth=0)=>{
+      if(depth>9)reject();
+      if(typeof v==='string'&&(v.length>512||/[<>"'`\u0000-\u001f]|(?:https?|data|javascript):/i.test(v)))reject();
+      if(typeof v==='number'&&!Number.isFinite(v))reject();
+      if(Array.isArray(v)){
+        if(v.length>500||v.some(Array.isArray))reject();
+        v.forEach(x=>clean(x,depth+1))
+      }else if(obj(v)){
+        for(const [k,x] of Object.entries(v)){
+          if(!k||k.length>80||/^(?:__.*__|prototype|constructor|password|token|uid|cid|by)$/i.test(k)||/[<>"'`/\u0000-\u001f]/.test(k))reject();
+          clean(x,depth+1)
+        }
+      }
+    };
+    const result={who};
+    for(const k of ['inc','work','birth','home','join','acct','acctPaid','career','lim','survey','cond','wt','noJob']){
+      if(!Object.hasOwn(p,k))continue;
+      if(!obj(p[k])||Object.keys(p[k]).some(n=>!who.includes(n)))reject();
+      result[k]=p[k]
+    }
+    for(const n of who){
+      if(/^(?:__.*__|prototype|constructor)$/i.test(n))reject();
+      const v=p.inc[n];
+      if(v!==undefined&&(!Number.isSafeInteger(v)||v<0))reject();
+      for(const k of ['work','birth','home','join','acct','acctPaid']){
+        if(p[k]?.[n]!==undefined&&typeof p[k][n]!=='string')reject()
+      }
+      if(p.career?.[n]!==undefined&&(!Array.isArray(p.career[n])||!p.career[n].every(row=>obj(row)&&
+        typeof row.from==='string'&&typeof row.to==='string'&&Object.values(row).every(v=>['string','boolean','number'].includes(typeof v)))))reject();
+      const lim=p.lim?.[n],cond=p.cond?.[n],wt=p.wt?.[n],survey=p.survey?.[n];
+      if(lim!==undefined&&(!Number.isInteger(lim)||lim<10||lim>240))reject();
+      if(wt!==undefined&&(!obj(wt)||!Object.values(wt).every(v=>typeof v==='string')))reject();
+      if(survey!==undefined&&!obj(survey))reject();
+      if(cond!==undefined){
+        if(!obj(cond)||cond.rg!==undefined&&(!Array.isArray(cond.rg)||!cond.rg.every(x=>typeof x==='string'))||
+           cond.ar!==undefined&&(!Array.isArray(cond.ar)||cond.ar.length!==2||!cond.ar.every(Number.isFinite))||
+           cond.car!==undefined&&!obj(cond.car))reject()
+      }
+      if(p.noJob?.[n]!==undefined&&typeof p.noJob[n]!=='boolean')reject()
+    }
+    if(p.money!==undefined&&!obj(p.money))reject();
+    if(obj(p.money)){
+      result.money={};
+      for(const k of ['assets','cap','extra','first','goal','life','monthly','mup','pay','plan','save','sme','joint','bud','rsv','lev']){
+        if(Object.hasOwn(p.money,k))result.money[k]=p.money[k]
+      }
+      const assets=result.money.assets;
+      if(assets!==undefined&&(!obj(assets)||Object.keys(assets).some(n=>!who.includes(n)||!obj(assets[n])||
+         !Object.values(assets[n]).every(Number.isFinite))))reject();
+      for(const key of ['cap','extra','monthly','pay','save','joint','lev']){
+        const v=result.money[key];
+        if(v!==undefined&&(!Number.isFinite(v)||v<0))reject()
+      }
+      for(const key of ['life','mup','sme','bud','rsv']){
+        if(result.money[key]!==undefined&&!obj(result.money[key]))reject()
+      }
+    }
+    clean(result);
+    return result
+  }
+  function mergePair(original,data){
+    const old=original||{};
+    const prev=old.who||Object.keys(old.inc||{});
+    const same=samePair(prev,data.who);
+    if(!same&&(['inc','work','birth','career','home','own','spend','join','survey','lim','cond','wt','acct','acctPaid','noJob','live','wll','share']
+      .some(k=>Object.keys(old[k]||{}).length)||Object.keys(old.money?.assets||{}).length))throw Error('different');
+    const next={...old,who:same?prev:data.who};
+    for(const [k,v] of Object.entries(data)){
+      if(k!=='who')next[k]={...old[k],...v}
+    }
+    for(const n of data.who){
+      if(Object.hasOwn(data.work||{},n)&&data.work[n]!==old.work?.[n]){
+        for(const k of ['wll','wlu','noJob']){
+          if(next[k]){next[k]={...next[k]};delete next[k][n]}
+        }
+        if(data.noJob?.[n]===true)next.noJob={...next.noJob,[n]:true}
+      }
+    }
+    return next
+  }
+  async function pairRestore(file){
+    if(!window.hcOwnsDevice?.())return;
+    const uid=ME.uid,space=CID;
+    gate('<section id="pairImport" aria-labelledby="pairTitle"><span class="pairTag">공동 프로필</span><h2 id="pairTitle">두 사람 정보 불러오기</h2><div id="pairAccount"></div><p id="pairInfo"></p><p id="pairState" role="status">연결된 계정을 확인하고 있어요.</p><input id="pairFile" type="file" accept=".json,application/json" hidden><button id="pairAction" class="pri" hidden></button><button id="pairClose">닫기</button></section>');
+    const area=$i('pairImport'),action=$i('pairAction'),close=$i('pairClose'),pick=$i('pairFile'),
+      account=$i('pairAccount'),label=$i('pairInfo'),state=$i('pairState');
+    const active=()=>area?.isConnected&&window.hcOwnsDevice?.()&&ME?.uid===uid&&CID===space;
+    const leave=()=>{if(location.hash==='#restore')history.replaceState(history.state,'',location.pathname+location.search);gate('')};
+    close.onclick=leave;
+    const button=(text,fn)=>{action.textContent=text;action.hidden=false;action.disabled=false;action.onclick=fn};
+    try{
+      const [group,doc,held]=await timed(Promise.all([fdb.doc('couples/'+space),profileRef(),changeRef()].map(ref=>ref.get({source:'server'}))));
+      if(!active())return;
+      const team=group.data(),members=team?.members,other=members?.find(x=>x!==uid);
+      if(!samePair(members,[uid,other])||!other){
+        state.textContent='두 계정을 먼저 연결해 주세요. 파일은 아직 전송되지 않았어요.';
+        button('커플 연결',()=>{leave();panel()});return
+      }
+      const who=team.names||{};
+      account.textContent='내 계정  '+(who[uid]||ME.displayName||'이름 미설정')+'\n연결 상대  '+(who[other]||'이름 미설정');
+      if(held.exists){
+        state.textContent='먼저 도착한 변경 요청이 있어요. 확인 후 다시 시도해 주세요.';
+        button('공동 정보 변경 확인',()=>{leave();reviewChanges()});return
+      }
+      if(!who[other]){
+        state.textContent='상대 계정의 표시 이름을 확인할 수 없어 불러오기를 중단했어요.';return
+      }
+      const original=doc.data()||{};
+      label.textContent='생년월일·직장·경력·소득·자산·청약·주거 조건 등 공동 정보를 바꿔요. 보험·개인 지출·사진·과거 이동 시간은 제외해요.';
+      const choose=()=>{pick.value='';pick.click()};
+      state.textContent='우리정보 JSON 파일을 선택해 주세요. 상대가 승인한 뒤 두 계정에 반영돼요.';
+      button('JSON 파일 선택',choose);
+      const preview=async f=>{
+        if(!active()||!f)return;
+        action.disabled=true;
+        try{
+          if(f.size>2*1024*1024)throw Error('format');
+          const raw=await f.text();
+          if(!active())return;
+          const data=pairBackup(window.X_homeUnlock?await window.X_homeUnlock(raw):raw);
+          if(!active())return;
+          const next=mergePair(original,data);
+          if(new Blob([JSON.stringify(next)]).size>840000)throw Error('format');
+          state.textContent='파일 속 이름  '+data.who.join(' · ')+'\n위 상대에게 두 사람의 소득과 자산을 포함한 변경 내용을 보여 줍니다. 상대가 맞는지 확인해 주세요.';
+          button('상대에게 승인 요청',async()=>{
+            if(!active()||action.disabled)return;
+            action.disabled=close.disabled=true;
+            state.textContent='변경 요청을 저장하고 있어요.';
+            try{
+              const deadline=Date.now()+22000;
+              const result=await timed(sharedDoc.set({...next,at:Date.now()},{editor:true,restore:{members,original,active:()=>active()&&Date.now()<deadline}}),22000);
+              if(!active()||!result.proposed)return;
+              state.textContent='승인 요청을 보냈어요. 상대가 앱에서 공동 정보 변경 요청을 열고 승인하면 반영돼요.';
+              label.textContent='';
+              button('보낸 내용 확인',()=>{leave();reviewChanges()})
+            }catch{
+              if(!active())return;
+              state.textContent='저장 결과를 확인하지 못했어요. 공동 정보 변경에서 요청 상태를 먼저 확인해 주세요.';
+              button('공동 정보 변경 확인',()=>{leave();reviewChanges()})
+            }finally{close.disabled=false}
+          })
+        }catch(e){
+          if(!active())return;
+          state.textContent=e.message==='different'?'기존 프로필과 파일 속 이름이 달라요. 현재 정보는 유지했어요.':e.xmsg||'커플부동산에서 내려받은 우리정보 JSON 파일을 확인해 주세요.';
+          button('파일 다시 선택',choose)
+        }
+      };
+      pick.onchange=()=>preview(pick.files[0]);
+      if(file)await preview(file)
+    }catch{if(active())state.textContent='두 계정의 연결을 확인하지 못했어요. 연결 상태를 확인하고 다시 열어 주세요.'}
+  }
+
+  function startPairRestore(){
+    if(location.hash==='#restore'&&window.hcOwnsDevice?.()&&$i('gate')?.hidden)pairRestore()
+  }
+  addEventListener('hashchange',startPairRestore);
+  // Keep the original device-only path for a solo user.
+  document.addEventListener('change',e=>{
+    if(e.target.id!=='bkfile'||!e.target.files?.length||!window.hcOwnsDevice?.()||CPL?.members?.length!==2)return;
+    e.stopImmediatePropagation();
+    const file=e.target.files[0];e.target.value='';
+    pairRestore(file)
+  },true);
   let ownSurvey=null;
   window.hasSurveyChange=(w,prior,complete)=>{
     if(!ownSurvey||ownSurvey.space!==CID||ownSurvey.uid!==ME?.uid||auth.currentUser?.uid!==ownSurvey.uid)return false;
@@ -1738,7 +1928,13 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
             const active=await tx.get(pending),snapshot=await tx.get(ref);
             if(!active.exists||stable(active.data())!==stable(draft))throw Error('changed');
             if(accept){
-              if(stable(snapshot.data()||{})!==stable(original))throw Error('changed');
+              if(!window.hcOwnsDevice?.()||draft.author===ME.uid)throw Error('session');
+              if(draft.restoreMembers){
+                const group=await tx.get(fdb.doc('couples/'+CID));
+                if(!samePair(draft.restoreMembers,group.data()?.members)||
+                   !samePair(draft.restoreMembers,[ME.uid,draft.author])||!window.hcOwnsDevice?.())throw Error('changed')
+              }
+              if((snapshot.data()?._rev||0)!==draft.base||stable(snapshot.data()||{})!==stable(original))throw Error('changed');
               tx.set(ref,draft.next)
             }
             tx.delete(pending)
@@ -1779,7 +1975,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.20.f5b7c1904d19';
+  const installed='v104.21.0667185ab682';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3643,7 +3839,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.20';let isAdmin=false;
+const BUILD='v104.21';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6812,6 +7008,7 @@ const F=()=>{if(FC)return FC;const f=store.get(KEY,null);FC=f&&typeof f==='objec
 function saveFit(f){
   if(window.hcOwnsDevice&&!window.hcOwnsDevice())return false;
   try{localStorage.setItem(KEY,JSON.stringify(f))}catch(e){toast('저장 공간이 부족해요');return false}
+  if(f?.ratings)tunedVotes.delete(f.ratings);
   FC=f;G.TOPIDS=[];return true;
 }
 window.addEventListener('storage',e=>{
@@ -6853,6 +7050,8 @@ function fitVector(a,c){
 // Calibrate only from explicit ratings. One example is withheld per prediction.
 const tunedVotes=new WeakMap();
 function ratingExamples(votes,i){
+ // Only the saved snapshot is stable across evaluations. Drafts may be edited in place.
+ if(votes!==FC?.ratings)tunedVotes.delete(votes);
  let cache=tunedVotes.get(votes);
  if(!cache){cache=new Map();tunedVotes.set(votes,cache)}
  if(!cache.has(i)){
