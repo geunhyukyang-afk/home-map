@@ -22,18 +22,33 @@ def query(url, key):
 
 def locate(get, region, district, town, lot, code):
     lot=lot.strip()
-    if not town or not re.fullmatch(r'(?:산\s*)?\d+(?:-\d+)?',lot):
+    if not town or not re.fullmatch(r'[0-9]{5}',code) or not re.fullmatch(r'(?:산\s*)?[0-9]+(?:-[0-9]+)?',lot):
         return None
     args=urllib.parse.urlencode({'query':f'{region} {district} {town} {lot}', 'analyze_type':'exact'})
-    rows=get('https://dapi.kakao.com/v2/local/search/address.json?'+args)['documents']
+    response=get('https://dapi.kakao.com/v2/local/search/address.json?'+args)
+    meta=response.get('meta')
+    rows=response.get('documents')
+    # A partial response cannot prove that the lot has just one match.
+    if not isinstance(rows,list) or not isinstance(meta,dict) or meta.get('is_end') is not True:
+        return None
+    if type(meta.get('total_count')) is not int or meta['total_count']!=len(rows):
+        return None
     matches=set()
     for row in rows:
-        a=row.get('address') or {}
-        if not str(a.get('b_code','')).startswith(code) or a.get('region_3depth_name')!=town:
+        if not isinstance(row,dict):return None
+        a=row.get('address')
+        if not isinstance(a,dict):return None
+        legal=str(a.get('b_code',''))
+        if not re.fullmatch(r'[0-9]{10}',legal) or not legal.startswith(code) or a.get('region_3depth_name')!=town:
             continue
-        found=('산' if a.get('mountain_yn')=='Y' else '')+a.get('main_address_no','')
-        if a.get('sub_address_no'):found+='-'+a['sub_address_no']
-        if found!=lot.replace(' ',''):continue
-        lat,lon=float(a['y']),float(a['x'])
-        if 32<lat<39 and 124<lon<132:matches.add((round(lat,5),round(lon,5)))
-    return list(matches.pop()) if len(matches)==1 else None
+        if a.get('mountain_yn') not in ('Y','N'):continue
+        found=('산' if a['mountain_yn']=='Y' else '')+str(a.get('main_address_no',''))
+        if a.get('sub_address_no'):found+='-'+str(a['sub_address_no'])
+        if found!=re.sub(r'\s','',lot):continue
+        try:lat,lon=float(a['y']),float(a['x'])
+        except (KeyError,TypeError,ValueError,OverflowError):return None
+        if not (32<lat<39 and 124<lon<132):return None
+        matches.add((legal,lat,lon))
+    if len(matches)!=1:return None
+    _,lat,lon=matches.pop()
+    return [round(lat,5),round(lon,5)]
