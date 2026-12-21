@@ -7,19 +7,21 @@ function timed(p,ms=12000){
 function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
 const server={source:'server'};
 let auth,db,owner='',epoch=0,requestNo=0,unwatch=()=>{},tab='reports',lastPageDoc=null,pages=[null],rows=[],notice=null,active=null,saving=false;
+let roleCheck=0,pendingEntry=false;
+const denied=e=>e?.code==='permission-denied'||e?.code==='unauthenticated';
 const statusText={wait:'대기',working:'처리 중',done:'답변 완료'};
 const text=(id,v)=>$(id).textContent=v;
 const label=uid=>'고객 '+String(uid||'').slice(-8);
 const when=v=>{const t=new Date(v?.toMillis?.()??v);return Number.isFinite(+t)?t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'일시 미확인'};
 function el(tag,v,cls){const node=document.createElement(tag);node.textContent=v;if(cls)node.className=cls;return node}
 function clear(){
-  resetPanels();requestNo++;rows=[];active=notice=null;pages=[null];busy(false);
+  resetPanels();requestNo++;rows=[];active=notice=lastPageDoc=null;pages=[null];busy(false);
   $('exits').replaceChildren();$('exits').hidden=$('records').hidden=$('notice').hidden=true;$('view').close();
-  for(const id of ['search','draft','reply','filter'])$(id).value='';
-  for(const id of ['metrics','list','question','who','published','preview','status','note','error','page'])$(id).replaceChildren();
+  for(const id of ['search','draft','reply','filter','state'])$(id).value='';
+  for(const id of ['metrics','list','question','who','published','preview','status','note','error','page','length','liveState'])$(id).replaceChildren();
 }
 function lock(message,logged=false){
-  epoch++;unwatch();unwatch=()=>{};owner='';clear();
+  epoch++;roleCheck++;pendingEntry=false;unwatch();unwatch=()=>{};owner='';clear();
   $('desk').hidden=true;$('lock').hidden=false;$('login').hidden=logged||!auth;$('logout').hidden=!logged;
   text('reason',message)
 }
@@ -30,11 +32,15 @@ function checkRole(snapshot,id){
 async function enter(user){
   lock(user?'관리자 권한을 확인하고 있습니다.':'등록한 Google 계정으로 로그인하세요.',!!user);
   if(!user)return;
+  pendingEntry=true;
+  if(document.hidden)return;
   const seq=epoch,ref=db.doc('config/admins');
   try{
     const snap=await timed(ref.get(server));
     if(seq!==epoch)return;
-    if(!checkRole(snap,user.uid))throw Error('role');
+    if(document.hidden)return;
+    pendingEntry=false;
+    if(auth.currentUser?.uid!==user.uid||!navigator.onLine||snap.metadata?.fromCache||!checkRole(snap,user.uid))throw Error('role');
     owner=user.uid;
     const revoke=()=>{if(seq===epoch)lock('권한을 다시 확인해 주세요.',true)};
     unwatch=ref.onSnapshot(s=>{if(!s.metadata?.fromCache&&!checkRole(s,user.uid))revoke()},revoke);
@@ -56,7 +62,7 @@ $('login').onclick=async()=>{
   finally{$('login').disabled=false}
 };
 $('logout').onclick=async()=>{lock('로그아웃 중입니다.',true);try{await auth.signOut()}catch{lock('로그아웃하지 못했습니다. 연결을 확인하고 다시 시도하세요.',true)}};
-window.addEventListener('offline',()=>{if(owner)lock('네트워크 연결이 끊겨 고객 정보를 닫았습니다. 다시 연결되면 권한을 확인해 주세요.',true)});
+window.addEventListener('offline',()=>{if(owner||pendingEntry)lock('네트워크 연결이 끊겨 고객 정보를 닫았습니다. 다시 연결되면 권한을 확인해 주세요.',true)});
 window.addEventListener('pagehide',()=>lock('권한을 다시 확인해 주세요.'));
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function sponsorCard(p,preview=false){
@@ -86,7 +92,7 @@ async function overview(id){
   timed(fetch('../nat/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}))
  ]);
  if(id!==requestNo||!owner)return;
- if(queries.reason?.code==='permission-denied')throw queries.reason;
+ if(denied(queries.reason))throw queries.reason;
  const panel=$('overview'),q=el('div','','box'),data=el('div','','box');
  panel.replaceChildren(q,data);panel.hidden=false;
  q.append(el('h2','문의 처리 현황'));
@@ -161,7 +167,7 @@ async function savePromo(remove){
   dirty=false;await load(remove?'배너를 내렸습니다.':'배너를 게시했습니다.')
  }catch(e){
   if(seq!==epoch)return;
-  if(e.code==='permission-denied')lock('게시 권한을 다시 확인하세요.',true);
+  if(denied(e))lock('게시 권한을 다시 확인하세요.',true);
   else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장하지 못했습니다. 연결을 확인하세요.',true)
  }finally{if(seq===epoch){busy(false);previewPromo()}}
 }
@@ -215,7 +221,7 @@ async function load(success=''){
     text('note',tab==='reports'?'문의 내용은 고객 지원에만 사용하세요. 날짜는 고객 기기에 기록된 시각을 한국 시간으로 표시합니다.':'고객 지원용 동의 기록이 있는 계정만 표시합니다. 번호는 계정 식별자 끝 8자리로 본인 확인에 쓸 수 없습니다. 소득·자산·위치·연락처는 조회하지 않습니다.');
     message(success||'최근순 · 통계와 검색은 현재 페이지 기준입니다.');
     $('records').hidden=false;render()
-  }catch(e){if(id!==requestNo)return;if(e.code==='permission-denied')lock('열람 권한이 없습니다. 계정을 다시 확인하세요.',true);else message('목록을 확인할 수 없습니다. 새로고침을 눌러 다시 시도하세요.',true)}
+  }catch(e){if(id!==requestNo)return;if(denied(e))lock('열람 권한이 없습니다. 계정을 다시 확인하세요.',true);else message('목록을 확인할 수 없습니다. 새로고침을 눌러 다시 시도하세요.',true)}
 }
 function render(){
  const reports=tab==='reports',filter=$('filter').value,term=$('search').value.trim().toLowerCase();
@@ -271,7 +277,7 @@ async function commit(mode){
    $('view').close();await load(isReply?'문의 처리 내용을 저장했습니다.':body?'공지를 게시했습니다.':'공지를 내렸습니다.')
  }catch(e){
    if(seq!==epoch)return;
-   if(e.code==='permission-denied'){lock('저장 권한이 없습니다.',true);return}
+   if(denied(e)){lock('저장 권한이 없습니다.',true);return}
    const m=e.message==='changed'?'기존 내용이 변경됐습니다. 새로고침 후 다시 확인하세요.':'저장 결과를 확인하지 못했습니다. 연결을 확인하세요.';
    if(isReply)text('error',m);else message(m,true)
  }finally{if(seq===epoch)busy(false)}
@@ -285,16 +291,21 @@ $('next').onclick=()=>{if(lastPageDoc){pages.push(lastPageDoc);load()}};
 $('refresh').onclick=()=>{if(leavePromo())load()};
 $('retry').onclick=()=>location.reload();
 document.addEventListener('visibilitychange',()=>{
+  const check=++roleCheck;
+  if(pendingEntry){
+    if(!document.hidden)enter(auth.currentUser);
+    return
+  }
   if(!owner)return;
   $('desk').style.visibility='hidden';
   if($('view').open)$('view').close();
   if(document.hidden)return;
   const seq=epoch;
   timed(db.doc('config/admins').get(server)).then(s=>{
-    if(seq!==epoch)return;
-    if(auth.currentUser?.uid!==owner||!checkRole(s,owner))lock('권한을 다시 확인해 주세요.',true);
+    if(seq!==epoch||check!==roleCheck||document.hidden)return;
+    if(auth.currentUser?.uid!==owner||!navigator.onLine||s.metadata?.fromCache||!checkRole(s,owner))lock('권한을 다시 확인해 주세요.',true);
     else $('desk').style.visibility='visible'
-  }).catch(()=>{if(seq===epoch)lock('연결을 확인하고 다시 시도하세요.',true)})
+  }).catch(()=>{if(seq===epoch&&check===roleCheck&&!document.hidden)lock('연결을 확인하고 다시 시도하세요.',true)})
 });
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openTab(b.dataset.tab);
 init();
