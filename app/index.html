@@ -133,6 +133,11 @@ h3{font-size:16px;margin:26px 0 10px}
 .off{font-size:14px;color:var(--sub);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+.pfChoice{margin:0 0 4px;padding:12px;display:grid;gap:8px;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.5;color:#263a42;border-radius:12px}
+.pfChoice b{font-size:15px}.pfChoice div{display:grid;gap:6px}
+.pfChoice button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid #bdd0cc;background:white;color:#12584d;padding:7px;white-space:normal}
+.pfChoice button:focus-visible{outline:3px solid #2452af}
+.pfChoice{background:#e8f6f2}.pfChoice button{text-align:left;padding-inline:12px}
 #debtScope{display:block;margin-top:5px;line-height:1.5;word-break:keep-all;font-size:14px;color:#435761}
 .calcLimit{font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:#273f46;margin:9px 0}
 .calcLimit span{display:block}
@@ -1631,7 +1636,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.35</div></section>');
+    '<div class="version">커플부동산 · v104.36</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2072,7 +2077,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.35.27e6f461d927';
+  const installed='v104.36.c63d93810f0a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2934,7 +2939,7 @@ function renderRec(){
    +`<div style="margin-top:10px">${dupHTML()}</div><details class="allc" data-k="wk-cau"${OPEN.has('wk-cau')?' open':''}><summary>유의사항</summary><div class="cau" style="margin-top:8px"><ul><li>등급과 신청 가능 여부는 입력한 정보로 계산한 예상입니다.</li><li>실제 자격과 당첨은 공급기관 심사와 모집공고로 정해집니다.</li><li>일정과 분양가는 공고 정정으로 바뀔 수 있습니다.</li></ul></div></details>`;
 }
 const GOALS=[['buy','집 사기 (매수)'],['apply','청약 당첨'],['both','매수·청약 둘 다'],['rent','전세·월세 구하기'],['look','일단 둘러보기']],WHENS=[['6m','6개월 안'],['1y','1년 안'],['3y','2~3년 안'],['','아직 미정']],LIVES=['자가','전세','월세','부모님 댁','기숙사·사택'];
-let PFS=0;const PFT=['개인 정보 · 소득·재직','개인 정보 · 직장·사는 곳','공동 목표 · 우리 돈','공동 목표 · 계획'];
+let profileRevision=0;let PFS=0;const PFT=['개인 정보 · 소득·재직','개인 정보 · 직장·사는 곳','공동 목표 · 우리 돈','공동 목표 · 계획'];
 function jobChoice(suffix,checked){
  return `<label class="jobChoice"><input type="checkbox" data-nojob name="off${esc(suffix)}" ${checked?'checked':''}>현재 직장 없음</label>`
 }
@@ -2984,7 +2989,7 @@ function proForm(){
    <label class="pf">결혼${sel('plan',[['미정','아직 미정'],['예비신혼','예비신혼 (3개월 안에 결혼)'],['혼인신고 함','혼인신고 했어요']],m.plan)}</label>
    <label class="ck"><input type="checkbox" name="first"${m.first?' checked':''}>둘 다 무주택 이력 (생애최초)</label>`];
   PFS=Math.max(0,Math.min(S.length-1,PFS));
-  return `<form id="pf" class="card" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
+  return `<form id="pf" data-revision="${profileRevision}" class="card" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
   <div style="display:flex;gap:4px" id="pfb">${S.map((_,i)=>`<i style="flex:1;height:4px;border-radius:2px;background:${i<=PFS?'#3182f6':'var(--line)'}"></i>`).join('')}</div>
 <small class="saveHint" role="status">입력 내용은 이 기기에 임시 저장돼요</small>  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
   <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">다음</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
@@ -3130,30 +3135,95 @@ function clearIntakeDraft(){
 function draftFields(f){
  return Array.from(f.elements).filter(el=>el.name&&el.matches('input:not([type=file]):not([type=password]):not([type=hidden]),select')&&!el.closest('.recordBox'))
 }
+// 공동 예산에서 실제로 편집한 항목만 원래 값과 비교한다.
+const sharedFunds={joint:'공동 통장 금액',extra:'기타 지원금',monthly:'월 저축액',cap:'최대 집값',lev:'대출 비율',pay:'월 대출 상환 한도'};
+function draftInitial(el){
+ return el.type==='checkbox'?el.defaultChecked:el.tagName==='SELECT'?
+    ([...el.options].find(o=>o.defaultSelected)||el.options[0])?.value:el.defaultValue
+}
+function fundText(key,v){
+ if(!v.trim())return ({cap:'한도 미설정',monthly:'자동 추정',pay:'자동 계산'})[key]||'미입력';
+ if(v==='0'&&key==='pay')return '대출 없음';
+ if(v==='0'&&key==='monthly')return '저축 없음';
+ return v+(key==='lev'?'%':key==='cap'?'억 원':'만 원')
+}
+function compareFund(el,prior){
+ const key=el.name,latest=draftInitial(el),f=el.form;
+ if(latest===prior||latest===el.value)return;
+ const box=document.createElement('section'),title=document.createElement('b'),buttons=document.createElement('div');
+ box.className='pfChoice';box.setAttribute('aria-label',sharedFunds[key]+' 선택');
+ title.textContent=sharedFunds[key]+'가 바뀌었어요';
+ if(['joint','extra','monthly','cap','lev'].includes(key))title.textContent=sharedFunds[key]+'이 바뀌었어요';
+ box.append(title,buttons);el.closest('label').after(box);
+ el.draftOrigin=prior;
+ const choose=mine=>{
+   const button=document.createElement('button');button.type='button';
+   button.dataset.fund=mine?'mine':'latest';
+   const label=()=>button.textContent=(mine?'내 입력 · ':'최신 값 · ')+fundText(key,mine?el.value:latest);
+   label();buttons.append(button);
+   button.onclick=()=>{
+     if(!f.isConnected||refreshStaleProfile(f))return;
+     if(!mine)el.value=latest;
+     delete el.draftOrigin;box.remove();keepDraft(f);
+     if(!f.querySelector('.pfChoice'))f.querySelector('#pfStatus').textContent='';
+     el.focus()
+   };
+   return label
+ };
+ choose(false);const update=choose(true);
+ const sync=()=>{
+   if(!box.isConnected)return;
+   if(el.value===latest){box.remove();delete el.draftOrigin}
+   else update()
+ };
+ el.addEventListener('input',sync);el.addEventListener('change',sync)
+}
+function reviewFunds(f){
+ const box=f.querySelector('.pfChoice');if(!box)return false;
+ pfStep(2-PFS);draftHint(f,'같은 항목이 바뀌었어요. 적용할 금액이나 비율을 선택해 주세요.');
+ box.querySelector('button').focus({preventScroll:true});box.scrollIntoView({block:'center'});
+ return true
+}
+function refreshStaleProfile(f){
+ if(!db||Number(f.dataset.revision)===profileRevision)return false;
+ if(!keepDraft(f)){
+   const status=f.querySelector('#pfStatus');
+   status.textContent='공동 정보가 바뀌었어요. 임시 저장에 실패해 입력 내용을 그대로 두었어요. 기기 저장 공간을 확인해 주세요.';
+   status.scrollIntoView({block:'center'});return true
+ }
+ clearProfilePlaces();PFS=2;editPro=true;renderUs();
+ const next=$('pf');fillDraft(next);
+ next.querySelector('#pfStatus').textContent='공동 정보가 바뀌어 저장을 멈췄어요. 최신 내용과 입력한 항목을 확인해 주세요.';
+ if(!reviewFunds(next)){
+   draftHint(next,'공동 정보가 바뀌었어요. 내용 확인 후 다시 저장해 주세요.');
+   next.scrollIntoView({block:'start'})
+ }
+ return true
+}
 function keepDraft(f){
  if(!f?.isConnected||f.getAttribute('aria-busy')==='true')return;
  try{
   const scope=draftScope(f);if(!scope)return;
-  const values={},places={};
+  const values={},places={},funds={};
   for(const el of draftFields(f)){
    const key=el.name;
    const value=el.type==='checkbox'?el.checked:el.value;
-   const initial=el.type==='checkbox'?el.defaultChecked:el.tagName==='SELECT'?
-    ([...el.options].find(o=>o.defaultSelected)||el.options[0])?.value:el.defaultValue;
+   const initial=draftInitial(el);
    const chosen=/^(work-|wkq)/.test(key)&&PFChoice.get(key)===el.value.trim()&&ridePoint(PFLL[key]);
    // Leave unrelated saved fields alone when reopening a partial edit.
    if(!chosen&&initial===value)continue;
    values[key]=value;
+   if(f.id==='pf'&&Object.hasOwn(sharedFunds,key))funds[key]=el.draftOrigin??initial;
    if(chosen)places[key]=PFLL[key]
   }
   if(!Object.keys(values).length){
    localStorage.removeItem(formDraftKey(f));delete f.dataset.unsaved;
-   draftHint(f,'입력 내용은 이 기기에 임시 저장돼요');return
+   draftHint(f,'입력 내용은 이 기기에 임시 저장돼요');return true
   }
-  const item={scope,at:Date.now(),values,places};
+  const item={scope,at:Date.now(),values,places};if(f.id==='pf')item.funds=funds;
   localStorage.setItem(formDraftKey(f),JSON.stringify(item));
   f.dataset.unsaved='1';window.homeChanged=true;
-  draftHint(f,'이 기기에 임시 저장했어요 · 저장 전')
+  draftHint(f,'이 기기에 임시 저장했어요 · 저장 전');return true
  }catch{f.dataset.unsaved='1';window.homeChanged=true;draftHint(f,'임시 저장 실패 · 화면을 닫기 전에 저장해 주세요.')}
 }
 function fillDraft(f){
@@ -3182,6 +3252,7 @@ function fillDraft(f){
     }
     if(el.nextElementSibling?.classList.contains('duration'))el.nextElementSibling.textContent=serviceLength(value)
    }else continue;
+   if(f.id==='pf'&&Object.hasOwn(sharedFunds,k))compareFund(el,saved.funds?.[k]);
    restored=true;
    if(f.id==='sf0'&&(el.type==='checkbox'?el.checked:el.value)&&el.closest('details'))el.closest('details').open=true
   }
@@ -4378,7 +4449,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.35';let isAdmin=false;
+const BUILD='v104.36';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7003,7 +7074,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.bk==='out'){if(!PRO)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'커플부동산',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})})],{type:'application/json'}));a.download='커플부동산_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
   else if(b.dataset.pfs){
     const step=+b.dataset.pfs;
-    if(step>0&&b.form&&!readMoneyFields(b.form,PFS))return;
+    if(step>0&&b.form&&((PFS===2&&reviewFunds(b.form))||!readMoneyFields(b.form,PFS)))return;
     pfStep(step)
   }
   else if(b.dataset.pfx){
@@ -7145,6 +7216,7 @@ document.addEventListener('submit',async ev=>{
     if(!ev.target.isConnected||db&&me&&((window.hcOwnsDevice&&!window.hcOwnsDevice())||(PRO&&filterOwner!==null&&filterOwner!==filterScope()))){
       editPro=false;PFS=0;render();return
     }
+    if(refreshStaleProfile(ev.target)||reviewFunds(ev.target))return;
     const amounts=readMoneyFields(ev.target);if(!amounts)return;
     const f=new FormData(ev.target),O=PRO||{};const p={...O,inc:{...(O.inc||{})},home:{...(O.home||{})},work:{...(O.work||{})},birth:{...(O.birth||{})},lim:{...(O.lim||{})},join:{...(O.join||{})},live:{...(O.live||{})},acct:{...(O.acct||{})},acctPaid:{...(O.acctPaid||{})}};const sme={...(O.money?.sme||{})};
     for(const w of WHO){if(!f.has('inc-'+w))continue;
@@ -7290,7 +7362,7 @@ render();
  const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const same=ready&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!s.metadata||!s.metadata.fromCache)ready=true;if(ready&&PRO&&filterOwner!==null&&filterOwner!==filterScope())render();
  else if(!same)rq();readPlans(s,!same);loadNames();try{autoWho();nbUpd()}catch(e){}},()=>{planFailed=true;planReady=false;planRows=[];repaintPlans?.()});
     calendarLink();
-    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
+    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));profileRevision=Number(v._rev)||0;PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
     if(me)db.doc('data/users/'+me+'/spend').onSnapshot(s=>{MYSP=s&&s.exists?JSON.parse(JSON.stringify(s.data().ms||{})):{};if(tab==='us'&&!editPro)rq()},()=>{});
     db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=JSON.parse(JSON.stringify(s.data()||{}));rq()}},()=>{});
     db.doc('meta/news').onSnapshot(s=>{if(s&&s.exists){const v=s.data()||{};NWRAW={...NEWS,...v};NW=scrubN(NWRAW);renderApt();if($('sheet').open&&String(cur).startsWith('apt:'))aSheet()}},()=>{});
