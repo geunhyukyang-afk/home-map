@@ -1039,6 +1039,19 @@ body:has(#gate:not([hidden])){overflow:hidden}
 
 #gate:has(#diffs) img{display:none}
 #gate:has(#diffs) #diffs{margin:0!important;font-size:15px!important;line-height:1.45!important;background:#f2f7f6!important;padding:14px!important}
+#sh .noticeDates{margin:24px 0 12px;padding:18px 0;border-top:1px solid #dce6e3;text-align:left;word-break:keep-all}
+#sh .noticeDates strong{font-size:18px;color:#172f34}
+#sh .noticeDates p,#sh .noticeDates small{display:block;color:#506268;font-size:14px;line-height:1.55;margin:8px 0 12px}
+#sh .noticeDates button,#sh .noticeDates summary{box-sizing:border-box;border:none;padding:12px;width:100%;min-height:48px;text-align:center;cursor:pointer;font-size:15px;font-weight:700;color:#006552;background:#e4f5ee;border-radius:12px}
+#sh .noticeDates button[aria-pressed=false]{color:white;background:#006b59}
+#sh .noticeDates button:disabled{opacity:.6}
+#sh .noticeDates .noticeHelp{margin-top:14px}
+#sh .noticeDates summary{background:#f1f5f6;color:#254449}
+#sh .noticeDates a{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #dce6e3;color:#172f34;font-size:15px;line-height:1.5;text-decoration:none}
+#sh .noticeDates a b{flex:none;color:#006b59;font-size:14px}
+#sh .noticeDates small{margin:0}
+
+.tg .us{flex-wrap:wrap;width:100%}.tg .us em{word-break:keep-all;line-height:1.45;padding:2px 6px;border-radius:7px}
 #ourCalendar {padding:0 0 calc(20px + env(safe-area-inset-bottom));color:#172a32;background:white;line-height:1.45}
 #ourCalendar .planWrap{max-width:100%;padding:10px 16px 24px;background:white;text-align:left;box-sizing:border-box;letter-spacing:-.025em}
 #ourCalendar .planBar,#ourCalendar .planDate,#ourCalendar .planKey{display:flex;align-items:center;gap:5px}
@@ -1588,7 +1601,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.22</div></section>');
+    '<div class="version">커플부동산 · v104.23</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2028,7 +2041,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.22.ef0d739532e7';
+  const installed='v104.23.f27b24cc6e10';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2569,8 +2582,11 @@ function next(x){
  return {t:`${k} D-${n}`,c:n<=3?'hot':'go'}
 }
 function usTags(id){
-  if(!db)return '';
-  return '<span class="us">'+people().map(u=>{const v=mk(u,id);return (v.a?`<em class="a">${esc(nm(u))} 신청</em>`:v.i==='yes'?`<em class="y">${esc(nm(u))} 관심</em>`:'')+(v.n?`<em>${esc(nm(u))} 🔔</em>`:'')}).join('')+'</span>'
+ if(!db)return '';
+ return '<span class="us">'+people().map(u=>{
+  const v=mk(u,id),status=[v.a?'신청':v.i==='yes'?'관심':'',v.n===true?'달력':''].filter(Boolean);
+  return status.length?`<em class="${v.a?'a':v.i==='yes'?'y':''}">${u===me?'나':'상대'} ${status.join(' · ')}</em>`:''
+ }).join('')+'</span>'
 }
 const agc=a=>a==='청약홈'?'AH':a;
 const kindTag=x=>x.cat==='임대'?` <b style="color:${x.kind==='전세'?'var(--blue)':x.kind==='월세'?'var(--grn)':'var(--sub)'}">${esc(x.kind)}</b>`:'';
@@ -3480,8 +3496,8 @@ function renderUs(){
   const hid=iAm()&&WHO.some(w=>w!==iAm()&&!shOf(w,'inc'));
   $('usv').innerHTML=whoPick()+myTop()+fd((hid&&!editPro?'<p class="nt">상대방의 소득 표가 숨겨졌습니다. 공동 자료와 합산 계산에는 소득이 포함됩니다.</p>':incCard())+benCard()+insCard()+loanCard());
 }
-// ── 알림 신청: 공고의 접수·마감·발표일을 아침 9시 알림으로 ──
-let dl=null,alarmOpen=null;
+// ── 청약 일정: 앱 표시와 개인 캘린더 내보내기 ──
+let alarmOpen=null;
 const evs=x=>{const o=[];for(const[k,a,b]of x.s){if(k==='공고')continue;if(b&&b!==a){o.push([k+' 시작',a],[k+' 마감',b])}else o.push([k,a])}return o.filter(([,d])=>d>=TODAY)};
 const ymd=d=>d.replace(/-/g,'');
 const gcal=(x,k,d)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia%2FSeoul'+`&text=${encodeURIComponent(`[청약] ${x.t.slice(0,40)} ${k}`)}&dates=${ymd(d)}T090000/${ymd(d)}T091500&details=${encodeURIComponent((x.u||'')+'\n커플부동산 청약 알림')}`;
@@ -3492,14 +3508,35 @@ function ics(x){
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
 function alarmBox(x,m){
-  const list=evs(x);if(!list.length)return '';
-  const on=!!m.n,open=alarmOpen===x.id;
-  return `<button class="btn" id="alarm" style="width:100%;${on?'background:var(--grn)':''}">${on?'🔔 알림 신청됨 · 날짜 다시 보기':'🔔 알림 신청하기'}</button>
-  ${open?`<div class="card" style="margin-top:10px"><strong style="color:var(--ink)">아침 9시에 알려 드릴 날짜</strong>
-   ${list.map(([k,d])=>`<div class="sr"><span>${esc(k)} <small style="color:var(--sub)">${esc(mdY(P(d)))}</small></span><a href="${esc(gcal(x,k,d))}" target="_blank" rel="noopener">구글 캘린더 ›</a></div>`).join('')}
-   ${dl?`<button class="sbtn" id="icsdl" style="width:100%;margin-top:10px">아이폰 캘린더에 한 번에 넣기 (.ics)</button>`:''}
-   <small>신청하면 매일 아침 확인 때 우리 공유 캘린더에도 '${esc(me?nm(me):'')} 알림신청' 일정으로 넣어요. 바로 받으려면 위 버튼으로 내 캘린더에 넣으세요.${dl?' 아이폰은 받은 파일을 열고 \'모두 추가\'를 누르면 돼요.':''}</small></div>`:''}`;
+  const list=evs(x),on=m.n===true;
+  if(!list.length&&!on)return '';
+  const linked=people().some(uid=>{
+    const v=mk(uid,x.id);return v.a||v.i==='yes'||(uid!==me&&v.n===true)
+  });
+  const hint=linked?'관심·신청 내역이나 상대의 표시가 있어요. 내 표시를 해제해도 달력에 남아요.':'표시하면 연결한 상대도 마이의 우리 달력에서 일정을 볼 수 있어요.';
+  return `<section class="noticeDates" aria-label="청약 일정 관리">
+   <strong>우리 달력</strong>
+   <p>${hint}</p>
+   <button type="button" id="alarm" data-notice="${esc(x.id)}" aria-pressed="${on}" ${!me||!db||!canWrite?'disabled':''}>${on?'내 달력 표시 해제':'우리 달력에 표시'}</button>
+   <p class="noticeHelp">앱에서 알림을 보내지 않아요. 알림이 필요하면 개인 캘린더에 저장하고 알림 설정을 확인하세요.</p>
+   ${list.length?`<details id="personalDates" ${alarmOpen===x.id?'open':''}>
+    <summary>개인 캘린더에 추가하기</summary>
+    <p>오전 9시(한국 시간)는 알림용으로 정한 시각이에요. 실제 접수 시간은 공고 원문에서 확인하세요.</p>
+    ${list.map(([k,d])=>`<a href="${esc(gcal(x,k,d))}" target="_blank" rel="noopener noreferrer"><span>${esc(k)}<small>${esc(mdY(P(d)))}</small></span><b>구글 캘린더 ↗</b></a>`).join('')}
+    <button type="button" id="icsdl" data-notice="${esc(x.id)}">남은 일정 파일 받기 (.ics)</button>
+    <p>내려받은 파일을 열어 추가하세요. 앱에서 표시를 해제해도 개인 캘린더의 일정은 지워지지 않아요.</p>
+   </details>`:''}</section>`
 }
+document.addEventListener('toggle',e=>{
+ if(e.target.id==='personalDates'&&e.target.isConnected)alarmOpen=e.target.open?cur:null
+},true);
+function exportNoticeDates(x){
+ const file=new Blob([ics(x)],{type:'text/calendar;charset=utf-8'});
+ const url=URL.createObjectURL(file),a=document.createElement('a');
+ a.download='청약일정-'+x.id+'.ics';a.href=url;document.body.append(a);
+ try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+}
+
 // ── 상세 맨 위: 우리 기준으로 풀어 쓴 설명(사용자B이가 읽어도 바로 이해되게) ──
 const WL=w=>w==='둘이 함께'?'둘이 함께':w+' 혼자';
 let OPEN=new Set(['cm','money']);
@@ -4009,7 +4046,7 @@ function renderSheet(){
   ${fold('memo','메모',`<p class="note">${esc(x.n)}</p>`)}
   <h3>우리 표시</h3>
   ${whoPick()}
-  ${db?`<div class="ppl">${ps.map(u=>{const v=mk(u,x.id);return `<div class="pp"><span>${esc(nm(u))}</span><span class="lab ${v.a?'done':v.i==='yes'?'go':''}">${v.a?'신청 완료':v.i==='yes'?'관심 있음':v.i==='no'?'관심 없음':'아직 안 봄'}${v.n?' · 🔔':''}</span></div>`}).join('')}</div>
+  ${db?`<div class="ppl">${ps.map(u=>{const v=mk(u,x.id);return `<div class="pp"><span>${esc(nm(u))}</span><span class="lab ${v.a?'done':v.i==='yes'?'go':''}">${v.a?'신청 완료':v.i==='yes'?'관심 있음':v.i==='no'?'관심 없음':'아직 안 봄'}${v.n?' · 달력':''}</span></div>`}).join('')}</div>
    ${me&&canWrite?`<div class="mine"><button class="seg" data-m="yes" aria-pressed="${m.i==='yes'}">관심 있음</button><button class="seg" data-m="no" aria-pressed="${m.i==='no'}">관심 없음</button><button class="seg ap" data-m="ap" aria-pressed="${!!m.a}">신청했어요</button></div>`:'<p class="off">편집 권한을 받으면 체크할 수 있어요</p>'}`
    :'<p class="off">Claude에 로그인한 상태로 열면 둘이 같이 체크할 수 있어요</p>'}
   ${db?`<h3>댓글 ${cs.length}</h3><div class="cm">${cs.map(c=>`<div class="c"><b>${esc(nm(c.uid))}</b><time>${esc(new Date(c.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><p>${esc(c.text)}</p></div>`).join('')||'<p class="off">첫 댓글을 남겨 보세요</p>'}</div>
@@ -4034,7 +4071,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.22';let isAdmin=false;
+const BUILD='v104.23';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6593,8 +6630,18 @@ document.addEventListener('click',async ev=>{
   else if(b.id==='mnb'){const m=$('mnu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))}
   else if(b.id==='rf'){$('mnu').hidden=true;cur='__sync';renderSync();$('sheet').showModal()}
   else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>location.reload(),300)}
-  else if(b.id==='alarm'){const m=mk(me,cur);if(db&&me&&canWrite&&!m.n){if(!await saveMine(cur,{n:true},b))return;toast('알림 신청 완료 · 캘린더 추가 가능')}alarmOpen=alarmOpen===cur&&m.n?null:cur;renderSheet()}
-  else if(b.id==='icsdl'){const x=D.find(v=>v.id===cur);try{await dl.save({filename:`청약알림-${x.id}.ics`,data:new Blob([ics(x)],{type:'text/calendar'})});toast('받은 파일을 열어 캘린더에 추가하세요')}catch{toast('저장이 취소됐어요')}}
+  else if(b.id==='alarm'){
+   const id=b.dataset.notice;if(id!==cur||b.disabled||!window.hcOwnsDevice?.())return;
+   const next=b.getAttribute('aria-pressed')!=='true';
+   const ok=await saveMine(id,{n:next},b);
+   if(!ok||cur!==id||!$('sheet').open||!window.hcOwnsDevice?.())return;
+   renderSheet();
+   $('alarm')?.focus({preventScroll:true})
+  }
+  else if(b.id==='icsdl'){
+   const x=D.find(v=>v.id===cur);if(!x||x.id!==b.dataset.notice)return;
+   try{exportNoticeDates(x)}catch{markNotice(b,'일정 파일을 만들지 못했어요. 다시 시도해 주세요.',true)}
+  }
   else if(b.dataset.who){if(await setWho(b.dataset.who))toast(`${b.dataset.who}(으)로 표시할게요`)}
   else if(b.id==='editinc'){editPro=true;renderUs()}
   else if(b.id==='gorm'){window.X_beginUpcoming?.();tab='all';cat='무순위';reg='전체';store.set('hc-tab',tab);store.set('hc-cat',cat);store.set('hc-reg',reg);render();scrollTo(0,0)}
@@ -6790,7 +6837,7 @@ document.addEventListener('submit',async ev=>{
 render();
 (async()=>{
   try{
-    window.claude?.use?.('downloads').then(v=>{dl=v;if($('sheet').open&&cur!=='__sync')renderSheet()}).catch(()=>{});
+
     db=await window.claude?.use?.('db');
     user=await window.claude?.use?.('user');
     if(!db){DBI=true;render();return}
