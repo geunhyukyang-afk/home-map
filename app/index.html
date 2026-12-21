@@ -133,6 +133,7 @@ h3{font-size:16px;margin:26px 0 10px}
 .off{font-size:14px;color:var(--sub);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+#debtScope{display:block;margin-top:5px;line-height:1.5;word-break:keep-all;font-size:14px;color:#435761}
 .calcLimit{font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:#273f46;margin:9px 0}
 .calcLimit span{display:block}
 .calcLimit b{display:block;font-size:15px;color:#07594e}
@@ -1630,7 +1631,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.34</div></section>');
+    '<div class="version">커플부동산 · v104.35</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2071,7 +2072,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.34.a229ccbfe1ba';
+  const installed='v104.35.27e6f461d927';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4377,7 +4378,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.34';let isAdmin=false;
+const BUILD='v104.35';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -4695,7 +4696,7 @@ function calc2(){
  const P=parseEok(price.value.trim().replace(/\s*억$/,'')),cash=readMan(cashInput.value),known=!!cashInput.value.trim(),y=+($('c-term')?.value)||30;
  let message='';
  function check(field,invalid,text){
-   field.setAttribute('aria-invalid',String(invalid));field.setAttribute('aria-describedby',field.id==='c-cash'?'cashSource calcError':field.id==='c-price'?'priceSource calcError':'calcError');
+   field.setAttribute('aria-invalid',String(invalid));field.setAttribute('aria-describedby',field.id==='c-cash'?'cashSource calcError':field.id==='c-price'?'priceSource calcError':field.dataset.xbc==='debt'?'debtScope calcError':'calcError');
    if(invalid&&!message)message=text
  }
  check(price,!!price.value.trim()&&!P,'가격은 억원 단위로 0보다 크게 입력하세요. 소수점 아래 네 자리까지 가능해요.');
@@ -4703,12 +4704,14 @@ function calc2(){
  const source=$('cashSource');
  if(source)source.textContent=cashInput.dataset.manual?'직접 입력 · 예비비를 더 빼지 않아요.':hasMoney()?
   '보유 '+kr(MO().save)+'에서 예비비 '+kr(rsvSum())+(rsvOf().some(x=>!x.has)?' (기본값 포함)':'')+(extraReserve()?' · 추가 목돈 '+kr(extraReserve()):'')+' 차감':'예비비를 뺀 금액을 입력하세요.';
+ const extra=window.hcCalcCheck?.(check);
  if(!price.value.trim()&&!message){
+   if(extra?.debtPending)$('debtScope').textContent='가격을 입력해야 이 기기에 저장돼요.';
    err.hidden=true;err.textContent='';
    el.innerHTML='<p class="empty">'+(b?'계산할 분양가나 매매가를 입력하세요.':'계산할 전세 보증금을 입력하세요.')+'</p>';return
  }
- const extra=window.hcCalcCheck?.(check);
- if(!message&&extra&&!extra.commit())message='조건을 저장할 수 없어 계산을 멈췄어요. 기기 저장 공간을 확인하세요.';
+ if(!message&&extra&&!extra.commit())message='조건을 저장할 수 없어 계산을 멈췄어요. 기기 저장 공간과 다른 창의 변경을 확인하세요.';
+ if(message&&extra?.debtPending)$('debtScope').textContent='변경한 원리금은 아직 저장되지 않았어요.';
  err.hidden=!message;err.textContent=message;
  if(message){el.replaceChildren();return}
  const ar=b?window.XB_AR?.()||null:null;
@@ -4882,7 +4885,7 @@ function switchCalc(s){
    }
    for(const input of old.querySelectorAll('[data-xbc]')){
      const k=input.dataset.xbc;
-     draft.extra[k]={value:input.value,base:window.X_budget?.F()[k]}
+     if(input.dataset.edited)draft.extra[k]={value:input.value,base:input.defaultValue}
    }
    calcDrafts.set(prev,draft)
  }
@@ -4902,7 +4905,7 @@ function switchCalc(s){
  if($('c-term')&&draft.term)$('c-term').value=draft.term;
  for(const input of $('calc').querySelectorAll('[data-xbc]')){
    const k=input.dataset.xbc,entry=draft.extra[k];
-   if(entry&&entry.base===window.X_budget?.F()[k])input.value=entry.value
+   if(entry&&entry.base===input.defaultValue){input.value=entry.value;input.dataset.edited='1'}
  }
 }
 function renderCalc(){
@@ -7107,7 +7110,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
    if(budget){budget.textContent=!aCash()?'조건 미입력':c.q.best.ok?'예산 이내':'부족';budget.className=c.q.best.ok?'g':'r'}
    return
   }
-  if(t.closest&&t.closest('#calc')){if(t.id==='c-cash'||t.id==='c-price')t.dataset.manual='true';calc2()}});
+  if(t.closest&&t.closest('#calc')){if(t.id==='c-cash'||t.id==='c-price')t.dataset.manual='true';if(t.dataset.xbc)t.dataset.edited='1';calc2()}});
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(!PRO||!t.matches?.('input[data-bud],input[data-rsv],input[data-lmon],input[data-mon]')||t.readOnly||t.disabled||!t.isConnected)return;
@@ -7765,7 +7768,7 @@ window.XB_LN=l=>{
   const C=Math.max(0,Number(c)||0);if(l.amt<=C)return l;
   return {...l,amt:C,pay:Math.round(mpay(C,l.r,360)),by:'상담 한도'};
 };
-window.hcCalcExtras=()=>{const f=F();return `<div class="xb-grid xb-cin"><label class="pf">전용면적 (㎡ · 비워도 돼요)<input data-xbc="calcAr" inputmode="decimal" autocomplete="off" value="${esc(has(f.calcAr)?f.calcAr:'')}" placeholder="예: 59"></label><label class="pf">기존 대출 월 원리금 (만원)<input data-xbc="debt" inputmode="numeric" autocomplete="off" value="${esc(has(f.debt)?f.debt:'')}" placeholder="없으면 비워 둠"></label></div>`};
+window.hcCalcExtras=()=>{const f=F();return `<div class="xb-grid xb-cin"><label class="pf">전용면적 (㎡ · 비워도 돼요)<input data-xbc="calcAr" inputmode="decimal" autocomplete="off" value="${esc(has(f.calcAr)?f.calcAr:'')}" placeholder="예: 59"></label><label class="pf">기존 대출 월 원리금 (만원)<input data-xbc="debt" inputmode="numeric" autocomplete="off" value="${esc(has(f.debt)?f.debt:'')}" placeholder="없으면 비워 둠" aria-describedby="debtScope"><small id="debtScope">계산하면 이 기기에 저장되고 추천에도 반영돼요.</small></label></div>`};
 window.XB_AR=()=>{const v=N(F().calcAr);return v||null};
 
 /* ── 맞춤 점수 ── */
@@ -8196,15 +8199,36 @@ document.addEventListener('input',e=>{const fm=e.target.closest&&e.target.closes
 document.addEventListener('change',e=>{const fm=e.target.closest&&e.target.closest('#xb-fit');if(fm){const t=e.target;if(t.name){DRAFT=DRAFT||{};DRAFT[t.name]=t.type==='checkbox'?t.checked:t.name.startsWith('pref')?Number(t.value):t.value}return}
 });
 window.hcCalcCheck=check=>{
- const patch={};
+ const base=F(),patch={},edited=[];
+ const hint=$('debtScope');
+ if(hint)hint.textContent='계산하면 이 기기에 저장되고 추천에도 반영돼요.';
  for(const t of document.querySelectorAll('#calc [data-xbc]')){
-  const k=t.dataset.xbc,v=t.value.trim(),isArea=k==='calcAr';
+  const k=t.dataset.xbc,saved=String(base[k]??'');
+  // 다른 화면에서 저장한 값이 바뀌면 이전 계산기의 입력을 다시 저장하지 않는다.
+  if(t.defaultValue!==saved){
+    t.defaultValue=t.value=saved;
+    delete t.dataset.edited
+  }
+  const v=t.value.trim(),isArea=k==='calcAr';
   const n=!v?'':isArea?Number(v):window.hcReadMan(v);
   const invalid=!!v&&(isArea?(!/^\d+(\.\d{1,6})?$/.test(v)||!(n>0&&n<=10000)):(n===null||n>9999999));
   check(t,invalid,isArea?'전용면적은 0보다 큰 ㎡ 숫자로 입력하세요.':'월 원리금은 만원 단위의 정수로 입력하세요.');
-  if(!invalid&&(F()[k]??'')!==n)patch[k]=n
+  if(!t.dataset.edited)continue;
+  edited.push(t);
+  if(!invalid&&(base[k]??'')!==n)patch[k]=n
  }
- return {commit:()=>!Object.keys(patch).length||saveFit({...F(),...patch})}
+ return {debtPending:edited.some(t=>t.dataset.xbc==='debt'),commit(){
+   if(Object.keys(patch).length){
+     if(base!==F()||JSON.stringify(store.get(KEY,{}))!==JSON.stringify(base))return false;
+     if(!saveFit({...base,...patch}))return false
+   }
+   for(const t of edited){
+     t.defaultValue=String(F()[t.dataset.xbc]??'');
+     delete t.dataset.edited
+   }
+   return true
+ }}
+
 };
 window.hcReadyCalc?.();delete window.hcReadyCalc;
 document.addEventListener('submit',e=>{
