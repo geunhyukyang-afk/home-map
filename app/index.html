@@ -264,6 +264,8 @@ details.more{margin-top:0;padding-top:0}
 #pfStatus:empty{display:none}
 #pfStatus{font-size:14px;line-height:1.55;word-break:keep-all;color:#912c25;padding:10px 12px;background:#fff4ee;border-radius:10px}
 #pf[aria-busy=true] button{opacity:.7}
+#pf #profileIssue.amountIssue,#sf0 .amountIssue{display:block;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;grid-column:1/-1;margin:0;font-weight:550;color:#8d351d;background:#fff1e9;border-radius:10px;padding:9px 11px}
+#pf input[aria-invalid=true],#sf0 input[aria-invalid=true]{border-color:#aa4128!important;box-shadow:0 0 0 1px #aa4128!important}
 #pf #profileIssue{display:block;color:#a42d22;font-size:14px;font-weight:600;line-height:1.55;word-break:keep-all}
 #pf input[aria-invalid=true]{outline:2px solid #ae382c;outline-offset:1px}
 #sh .noticeCheck{background:var(--pale);border-radius:16px;padding:15px 16px;margin-top:14px}
@@ -1623,7 +1625,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.29</div></section>');
+    '<div class="version">커플부동산 · v104.30</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2064,7 +2066,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.29.2b46a484cd4a';
+  const installed='v104.30.993c3d18977a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4369,7 +4371,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.29';let isAdmin=false;
+const BUILD='v104.30';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -4747,18 +4749,63 @@ function moneyIssue(field,message){
   hint.style.cssText='font-size:14px;line-height:1.5;word-break:keep-all;color:#922d21;background:#fff1eb;border-radius:10px;padding:10px 12px;margin:6px 0';
   row.after(hint);hint.textContent=message
 }
+// Amounts in 만원: null is blank, undefined is invalid. Never discard signs or separators.
+function wholeManwon(raw){
+  const value=String(raw??'').trim();
+  if(!value)return null;
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value))return undefined;
+  const n=Number(value.replace(/,/g,''));
+  return Number.isSafeInteger(n)&&n<=Math.floor(Number.MAX_SAFE_INTEGER/10000)?n:undefined
+}
 function budgetNumber(el){
   $('budgetHint')?.remove();
-  const raw=el.value.trim();
-  if(!raw)return null;
-  if(/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)){
-    const n=Number(raw.replace(/,/g,''));
-    if(Number.isSafeInteger(n)&&n<=Math.floor(Number.MAX_SAFE_INTEGER/10000))return n
-  }
+  const n=wholeManwon(el.value);
+  if(n!==undefined)return n;
   el.value=el.defaultValue;
   moneyIssue(el,'만원 단위로 0 이상의 정수를 입력해 주세요.');
   return undefined
 }
+function clearAmountIssue(form){
+  const note=form.querySelector('.amountIssue');
+  if(!note)return;
+  const field=form.querySelector('[data-amount-error]');
+  if(field){
+    field.removeAttribute('data-amount-error');
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby')
+  }
+  note.remove()
+}
+document.addEventListener('input',e=>{
+  if(e.target.hasAttribute?.('data-amount-error')&&e.target.form)clearAmountIssue(e.target.form)
+});
+function readMoneyFields(form,step=null){
+  const out=new Map(),intake=form.id==='sf0';
+  const names={inc0:'세전 연봉은',inc1:'상대 연봉은',save:'모은 돈은',joint:'공동 통장 금액은',extra:'기타 지원금은',monthly:'월 저축액은',pay:'월 상환액은'};
+  clearAmountIssue(form);
+  for(const field of form.querySelectorAll('input[name]')){
+    const key=field.name;
+    const title=key.startsWith('asset-')?'내 자산은':key.startsWith('inc-')?'세전 연봉은':Object.hasOwn(names,key)?names[key]:null;
+    if(!title||field.disabled)continue;
+    const page=field.closest('.pfs');
+    if(step!==null&&Number(page?.dataset.i)!==step)continue;
+    const n=wholeManwon(field.value);
+    if(n!==undefined){out.set(key,n);continue}
+    if(page&&+page.dataset.i!==PFS)pfStep(+page.dataset.i-PFS);
+    const note=document.createElement('div');
+    note.id=intake?'intakeIssue':'profileIssue';
+    $(note.id)?.remove();
+    note.className='amountIssue';note.setAttribute('role','alert');
+    note.textContent=title+' 만원 단위로 0 이상의 정수만 입력하세요.';
+    (field.closest('.intake')||field.closest('label')||field).after(note);
+    field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id);
+    field.setAttribute('data-amount-error','');
+    field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+    return null
+  }
+  return out
+}
+
 async function saveLife(patch,field){
   if(!PRO)return;
   const uid=me,scope=db,owner=filterScope();
@@ -5907,11 +5954,12 @@ async function startSave(f){
     const box=hint.getBoundingClientRect();
     if(box.top<75||box.bottom>innerHeight-85)hint.scrollIntoView({block:'center'})
   };
+  clearAmountIssue(form);
   form.querySelector('#intakeIssue')?.remove();
-  const num=k=>{const field=form.elements.namedItem(k);return field?budgetNumber(field):null};
+  const amounts=readMoneyFields(form);if(!amounts)return;
+  const num=k=>amounts.get(k)??null;
   let n0=v('nm0').slice(0,8)||'나',n1=v('nm1').slice(0,8)||'짝꿍';if(n0===n1)n1=n1+'2';
   const i0=num('inc0'),i1=num('inc1'),amount=num('save'),sv=amount??0;
-  if([i0,i1,amount].includes(undefined)){clearTimeout(tt);$('toast').classList.remove('on');issue('연봉과 모은 돈은 만원 단위의 정수로 입력해 주세요.');return}
   const KK=!!window.KAKAO_JS_KEY,LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
   if(!v('off0')&&(KK?!v('wkq0'):!v('wk0'))){toast(KK?'직장 위치를 적어 주세요 (회사 이름이나 동네)':'내 직장 지역을 골라 주세요');return}
   if(i0==null&&!v('off0')){toast('연봉을 만원 단위로 넣어 주세요 (예: 4000)');return}
@@ -6919,7 +6967,11 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.sprun){clearSpendPreview();analyseSpend($('sptxt').value)}
 
   else if(b.dataset.bk==='out'){if(!PRO)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'커플부동산',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})})],{type:'application/json'}));a.download='커플부동산_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
-  else if(b.dataset.pfs){pfStep(+b.dataset.pfs)}
+  else if(b.dataset.pfs){
+    const step=+b.dataset.pfs;
+    if(step>0&&b.form&&!readMoneyFields(b.form,PFS))return;
+    pfStep(step)
+  }
   else if(b.dataset.pfx){
     if(profileSaving||($('pf')?.dataset.unsaved&&!confirm('작성 중인 내용을 지우고 닫을까요?')))return;
     window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;store.set('hc-pfd',null);renderUs()}
@@ -7059,6 +7111,7 @@ document.addEventListener('submit',async ev=>{
     if(!ev.target.isConnected||db&&me&&((window.hcOwnsDevice&&!window.hcOwnsDevice())||(PRO&&filterOwner!==null&&filterOwner!==filterScope()))){
       editPro=false;PFS=0;render();return
     }
+    const amounts=readMoneyFields(ev.target);if(!amounts)return;
     const f=new FormData(ev.target),O=PRO||{};const p={...O,inc:{...(O.inc||{})},home:{...(O.home||{})},work:{...(O.work||{})},birth:{...(O.birth||{})},lim:{...(O.lim||{})},join:{...(O.join||{})},live:{...(O.live||{})},acct:{...(O.acct||{})},acctPaid:{...(O.acctPaid||{})}};const sme={...(O.money?.sme||{})};
     for(const w of WHO){if(!f.has('inc-'+w))continue;
       for(const k of ['inc','lim']){
@@ -7082,7 +7135,8 @@ document.addEventListener('submit',async ev=>{
       for(const k of ['birth','join','home','work','live','acct','acctPaid']){const v=String(f.get(k+'-'+w)||'').trim().slice(0,40);if((k==='home'||k==='work')&&f.has(k+'-'+w)&&!v)delete p[k][w];
         else if(v)p[k][w]=v;else if(p[k][w]==null)p[k][w]=''}sme[w]=!!f.get('sme-'+w)}
     {const wt=JSON.parse(JSON.stringify(O.wt||{}));for(const w of WHO){if(!f.has('win-'+w))continue;const a=String(f.get('win-'+w)||''),b=String(f.get('wout-'+w)||''),d=String(f.get('wdays-'+w)||'');if(a||b||d)wt[w]={in:a,out:b,days:d};else delete wt[w]}p.wt=wt}
-    {const OM=O.money||{},num=k=>{const t=String(f.get(k)||'').replace(/[^\d]/g,'');return t===''?(+OM[k]||0):parseInt(t)||0};const rawCap=String(f.get('cap')||'').trim();
+    {const OM=O.money||{},num=k=>amounts.get(k)??(+OM[k]||0);
+     const rawCap=String(f.get('cap')||'').trim();
      const cp=rawCap?parseEok(rawCap):null;
      if(rawCap&&!cp){
        const field=ev.target.elements.namedItem('cap');
@@ -7090,7 +7144,16 @@ document.addEventListener('submit',async ev=>{
        pfStep(2-PFS);field.focus();field.setAttribute('aria-invalid','true');
        toast('최대 집값은 억 원 단위로 입력하거나 비워 두세요 (예: 4.8)');return
      }
-     const AS=JSON.parse(JSON.stringify(OM.assets||{}));for(const w of WHO){if(!f.has('asset-'+w))continue;const t=String(f.get('asset-'+w)||'').replace(/[^\d]/g,'');if(t!==''&&(+t!==aOf(AS,w)||(+t===0&&AS[w]?.합계==null&&!Object.keys(AS[w]||{}).some(k=>k!=='청약')))){const ck=AS[w]?.청약;AS[w]={합계:+t,...(ck?{청약:ck}:{})}}}
+     const AS=JSON.parse(JSON.stringify(OM.assets||{}));
+     for(const w of WHO){
+       const value=amounts.get('asset-'+w);
+       if(value==null)continue;
+       const previous=AS[w]||{};
+       const empty=previous.합계==null&&!Object.keys(previous).some(k=>k!=='청약');
+       if(value!==aOf(AS,w)||(value===0&&empty)){
+         AS[w]={합계:value,...(previous.청약?{청약:previous.청약}:{})}
+       }
+     }
      p.money={...(O.money||{}),assets:AS,joint:num('joint'),extra:num('extra'),save:aOf(AS,WHO[0])+aOf(AS,WHO[1])+num('joint')+num('extra'),monthly:num('monthly'),cap:f.has('cap')?cp:(OM.cap??null),pay:num('pay'),plan:f.get('plan')||'미정',first:!!f.get('first'),sme,goal:f.get('goal')||'both',when:f.get('when')||'',lev:+f.get('lev')||+OM.lev||90}}
     {const bad=[],ask=[],ty=new Date().getFullYear();for(const w of WHO){if(!f.has('inc-'+w))continue;const n=p.inc[w];if(n&&n<1000)bad.push(`${w} 연봉은 만원 단위로 넣어 주세요 (예: 4000)`);else if(n>30000)ask.push(`${w} 연봉 ${(n/10000).toFixed(1)}억`);const by=+(p.birth[w]||'').slice(0,4);if(by&&(ty-by<19||ty-by>80))bad.push(`${w} 생년월일을 확인해 주세요`);if(p.join[w]&&new Date(p.join[w])>new Date())bad.push(`${w} 입사일이 오늘보다 뒤예요`);if(p.lim[w]&&(p.lim[w]<10||p.lim[w]>240))bad.push(`${w} 출퇴근 허용 시간은 10~240분으로 넣어 주세요`)}
      const net=WHO.reduce((t,w)=>t+netOf(p.inc[w]||0),0);if(p.money.save>300000)ask.push(`모은 돈 ${(p.money.save/10000).toFixed(1)}억`);if(net&&p.money.monthly>net)bad.push(`월 저축(${p.money.monthly}만)이 실수령 추정(${net}만)보다 많아요`);if(p.money.pay&&net&&p.money.pay>net)bad.push('월 상환액이 실수령보다 많아요');if(p.money.cap>300000)ask.push(`최대 집값 ${p.money.cap/10000}억`);
