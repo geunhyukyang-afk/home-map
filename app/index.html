@@ -1626,7 +1626,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.31</div></section>');
+    '<div class="version">커플부동산 · v104.32</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2067,7 +2067,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.31.294a1ddb6e8d';
+  const installed='v104.32.752af508721a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4373,7 +4373,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.31';let isAdmin=false;
+const BUILD='v104.32';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7318,6 +7318,13 @@ document.querySelectorAll('.ftr details').forEach(d=>d.addEventListener('toggle'
 .xb-form .btn{margin-top:4px;width:100%}
 .xb-form .link{justify-content:center;text-align:center}
 .xb-cf{display:block;margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--blue2);color:var(--ink);font-size:13.5px;line-height:1.55;text-align:left;word-break:keep-all}
+.xb-fx .saveTime{font-size:14px;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all;color:var(--ink);margin:10px 0}
+.saveTime section{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 0}
+.saveTime strong{color:#07564d;font-size:16px;font-weight:700}
+.saveTime span{display:block;color:var(--mid)}
+.saveTime footer{color:var(--mid);margin-top:6px}
+.saveTime section+section{border-top:1px solid var(--line)}
+.xb-fx .saveTime{border-radius:12px;background:#eef8f5;padding:5px 12px 10px}
 .xb-fx p,.xb-ask p,.xb-bh p{font-size:14px;line-height:1.65;color:var(--mid);margin:6px 0 10px;word-break:keep-all}
 .xb-ask .chip{margin-top:4px}
 .xb-ask details{border-top:1px solid var(--line)}
@@ -7909,14 +7916,34 @@ function fitCompact(a,c){
   const {warning,good,money}=fitWords(a,c);
   return `<span class="xb-cf">${good?esc(good)+' · ':''}${esc(warning)}<br>비용을 뺀 뒤 ${money}</span>`;
 }
+// 같은 부족액에 저축액만 바꿔 비교한다. 공동 목표와 이 기기의 가정을 더하지 않는다.
+function savingHorizon(gap,f){
+  if(!Number.isFinite(gap)||gap>=0||!(aCash()>0))return '';
+  const m=MO();
+  function amount(value){
+    const n=Number(value);
+    return Number.isSafeInteger(n)&&n>=0?n:null
+  }
+  const shared=amount(m.monthly),local=has(f.saving)?amount(f.saving):null;
+  const choices=[];
+  if(shared>0||(shared===0&&m.monthlyZero===true))choices.push(['공동 목표',shared]);
+  if(local!==null&&local!==choices[0]?.[1])choices.push(['이 기기 맞춤 조건',local]);
+  if(!choices.length)return '<p class="nt">마이에서 월 저축액을 입력하면 부족액을 모으는 기간을 볼 수 있어요.</p>';
+  const rows=choices.map(([title,n])=>{
+    const period=n?'약 '+Math.ceil(-gap/n).toLocaleString('ko-KR')+'개월':'기간 계산 불가';
+    return `<section><div>${title}<span>월 ${n?kr(n)+' 원':'0원'}</span></div><strong>${period}</strong></section>`
+  }).join('');
+  const basis=choices.some(([,n])=>n>0)?'<footer>집값과 금리, 월 저축액이 그대로일 때 부족액을 모으는 기간이에요.</footer>':'';
+  return `<div class="saveTime">${rows}${basis}</div>`
+}
 function fitExplain(a,c){
   if(!G.PRO)return '';
   const s=F(),f=s.active?s:{},o=c.q.best,{r,warning,good,money}=fitWords(a,c);
   const time=G.WHO.map((w,i)=>{const mm=r.cb&&r.cb.o[i]?r.cb.o[i][1]:null,t=aCm(a,w);return mm==null?'':esc(w)+' '+mm+'분'+(t?.source?' '+esc(t.source):' 미확인')}).filter(Boolean).join(' · ');
-  const months=N(f.saving)&&r.gap<0?Math.ceil(-r.gap/N(f.saving)):0;
   return `<details class="more xb-fx" data-xbk="fx"${op('fx')}><summary>우리 둘에게 맞을까? · ${esc(warning)}</summary>
   <p>${good?'<b>'+esc(good)+'</b><br>':''}${time||(!G.commuteCount?'두 분 모두 직장 없음 · 통근 제외':G.commuteCount===1?'입지 탭에서 교통수단과 출근 경로를 확인하세요.':'입지 탭에서 교통수단과 두 사람의 출근 경로를 확인하세요.')}</p>
-  <p>가진 돈 ${show(aCash())} − 기본 예비비 ${show(rsvSum())} − 추가 목돈 ${show(N(f.reserve))} − 필요 현금 ${show(o.need)}<br><b class="${r.gap<0?'r':''}">${money}</b>${months?'<br>가격과 금리가 그대로면 약 '+months+'개월 더 모아야 해요':''}</p>
+  <p>가진 돈 ${show(aCash())} − 기본 예비비 ${show(rsvSum())} − 추가 목돈 ${show(N(f.reserve))} − 필요 현금 ${show(o.need)}<br><b class="${r.gap<0?'r':''}">${money}</b></p>
+  ${savingHorizon(r.gap,f)}
   <p>대출 ${show(o.amt||0)} · 30년 동안 매달 같은 금액<br>월 상환 ${show(o.pay||0)} → 금리 +${N(f.shock)}%p면 ${show(r.stress)}<br>육아비 · 소득 감소 · 기존 대출까지 월 ${show(r.burden)} / 상한 ${r.limitKnown?show(r.limit):'미확인'}</p>
   ${s.active?'':'<p class="nt" style="margin-top:0">맞춤 조건이 꺼져 있어 추가 목돈 · 육아비 · 금리 상승은 0으로 봤어요.</p>'}
   <b class="xb-h">각자 의견 남기기</b>${G.WHO.map((w,i)=>`<div class="xb-vote"><span>${esc(w)}</span>${[1,-1].map(n=>`<button class="chip sm" data-fitvote="${i},${n}" aria-pressed="${!!(r.direct[i]&&r.direct[i].vote===n)}">${n===1?'좋아요':'보류'}</button>`).join('')}</div>`).join('')}
