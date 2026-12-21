@@ -1520,7 +1520,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.17</div></section>');
+    '<div class="version">커플부동산 · v104.18</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1776,7 +1776,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.17.3299b8b73f5d';
+  const installed='v104.18.81488eac5d8d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2163,7 +2163,7 @@ function trustedRoute(id,w,from){
  const row=roadResults.get(routeKey(id,w));
  if(!row||!canDrive(id,w)||!ridePoint(from)||!officePoint(w)||row.profile!==profileRoad(w)||String(row.from)!==String(from))return null;
  const now=Date.now();
- if(row.at>now+60000||now>=row.at+300000||now>=row.depart||row.arrive!==asKst(now).slice(0,10)+'T'+PRO?.wt?.[w]?.in)return null;
+ if(row.at>now+60000||now>=row.at+300000||now>=row.depart||!row.arrive||row.arrive!==savedArrival(w,now))return null;
  return {car:row.duration,pt:null,real:true,source:'카카오 미래 예측',checked:row.at}
 }
 function cmt(x,w){
@@ -3610,7 +3610,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.17';let isAdmin=false;
+const BUILD='v104.18';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5586,11 +5586,18 @@ function rideReturn(parent,key){
 const commuteButton=a=>a.ll?`<button type="button" class="goRide" data-ride="${esc(JSON.stringify([a.n,a.ll,a.id]))}">두 사람 출근길 비교 <span>도착 시각 기준　›</span></button>`:'';
 window.commuteButton=commuteButton;
 const asKst=t=>new Date(t+32400000).toISOString(),fmt=t=>asKst(t).slice(11,16);
-const rideDate=(time,days)=>{
- const t=Date.now(),v=new Date(asKst(t).slice(0,10)+'T'+(time||'23:59')+':00+09:00');
+const rideTime=value=>typeof value==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
+const rideDate=(time,days,t=Date.now())=>{
+ if(!rideTime(time))time='';
+ const v=new Date(asKst(t).slice(0,10)+'T'+(time||'23:59')+':00+09:00');
  while(+v<=t||days==='평일'&&[0,6].includes(new Date(+v+32400000).getUTCDay())||days==='주6일'&&new Date(+v+32400000).getUTCDay()===0)v.setUTCDate(v.getUTCDate()+1);
  return asKst(+v).slice(0,10);
 };
+// Only the default upcoming trip qualifies. Manually chosen dates stay in the dialog.
+function savedArrival(w,now){
+ const shift=PRO?.wt?.[w];
+ return !noJob(w)&&rideTime(shift?.in)?rideDate(shift.in,shift.days,now)+'T'+shift.in:null
+}
 const rideClock=(t,base)=>(asKst(t).slice(0,10)===asKst(base).slice(0,10)?'':asKst(t).slice(5,10)+' ')+fmt(t);
 function ridePlan(target,mins,gap,limit,source,departure=target-(gap+mins)*60000){
  const eta=departure+mins*60000,slack=Math.floor((target-eta)/60000);
@@ -5650,7 +5657,7 @@ document.addEventListener('click',async e=>{
   <section hidden><small>조회 시 단지와 회사 좌표를 표시된 지도 서비스에 전송합니다. 오늘부터 7일 이내 날짜를 선택하세요.</small><button class="goRide">도로 상황 조회</button></section>
   <label>직접 확인한 소요 시간 (분)<input type="number" min="1" max="1440" name="mins" placeholder="지도에서 확인한 시간"></label>
   <output aria-live="polite">경로 미확인</output></form>`
- }).join('')}<p class="rstatus">연결 확인 중</p><p>현재 교통과 미래 예측은 다를 수 있어요. 날짜가 바뀌면 다시 확인하세요. 직접 입력한 시간은 이 창에서만 사용합니다. 오늘의 저장된 도착 시각으로 조회한 카카오 예측은 최대 5분간 비교에 반영해요.</p></article>`;
+ }).join('')}<p class="rstatus">연결 확인 중</p><p>기본 출근일과 저장한 도착 시각에 맞는 카카오 예측만 최대 5분간 추천에 반영해요. 현재 교통과 직접 입력한 시간은 이 창에서만 보여요.</p></article>`;
  document.body.append(d);d.querySelector('header button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();
  const parent=b.closest('dialog');
  if($('x-fd-dlg')?.open&&parent){
@@ -5723,7 +5730,7 @@ document.addEventListener('click',async e=>{
     const r=v.forecast,at=Date.parse(v.checked),depart=Date.parse(r?.depart);
     if(!Number.isFinite(at)||at>Date.now()+60000||Date.now()-at>=300000)throw Error();
     const ok=servicesOn.kakao&&r&&rideDuration(r.duration)&&Number.isFinite(depart)&&depart>Date.now()&&depart+(r.duration+g)*60000<=t;
-    if(ok&&arrive===asKst(Date.now()).slice(0,10)+'T'+PRO?.wt?.[who]?.in){
+    if(ok&&arrive===savedArrival(who,Date.now())){
      const row={tripId,from:ll.slice(),w:who,profile:profileRoad(who),at,depart,arrive,duration:r.duration};
      roadResults.set(key,row);rq();
      setTimeout(()=>{if(roadResults.get(key)===row)forget()},Math.max(0,Math.min(at+300000,depart)-Date.now())+5)
