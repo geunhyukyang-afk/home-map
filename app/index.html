@@ -1626,7 +1626,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.32</div></section>');
+    '<div class="version">커플부동산 · v104.33</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2067,7 +2067,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.32.752af508721a';
+  const installed='v104.33.18cd05fe1dce';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4373,7 +4373,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.32';let isAdmin=false;
+const BUILD='v104.33';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5234,6 +5234,7 @@ function amap(L){
  const modes=[['all','전체'],['rec','추천'],['budget','살 수 있는 곳']];
  return '<section class="mapResults"><h3 class="h3b">단지 위치 <small>'+rows.length+'곳</small></h3><div class="homeModes">'+modes.map(([k,name])=>'<button type="button" data-hmode="'+k+'" aria-pressed="'+(houseMode===k)+'">'+name+'</button>').join('')+'</div>'+
  (msg?'<p class="mapNotice" role="status">'+esc(msg)+'</p>':'')+
+ (!shown.length&&!start&&houseMode!=='all'&&PRO&&window.X_budget?X_budget.fitEntry(true):'')+
  (start?'<button type="button" class="goRide" '+(PRO?'data-hub="calc"':'data-start-home')+'>예산 확인하기</button>':'')+
  (budget?'<button type="button" class="goRide" data-hmode="budget">예산 안의 단지 보기</button>':'')+
  (shown.length?'<div id="houseCanvas" aria-label="단지 지도">지도 불러오는 중…</div>':'')+
@@ -7306,8 +7307,30 @@ document.querySelectorAll('.ftr details').forEach(d=>d.addEventListener('toggle'
 .xb-case>small{font-size:13px;color:var(--sub)}
 .xb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .xb-acts .chip{display:inline-flex;align-items:center;text-decoration:none}
+dialog.fitEdit{width:min(100%,500px);max-height:92dvh;overscroll-behavior:contain;overflow-y:auto;background:#fff;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.fitEdit header{display:flex;align-items:center;justify-content:space-between;position:sticky;inset-block-start:0;padding:6px 8px 6px 18px;background:white;border-bottom:1px solid var(--line);z-index:2;font-size:18px}
+.fitEdit header button{font-size:26px;width:44px;height:44px}
+.fitEdit form{padding:12px 16px calc(24px + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr)}
+.fitEdit .pf,.fitEdit p.nt,.fitEdit .link{font-size:14px;line-height:1.5;min-width:0}
+.fitEdit .pf{align-content:end}
+.fitEdit .pf :is(input,select){font-size:16px;min-height:44px;padding:8px}
+.fitEdit .xb-grid{row-gap:13px}
+.fitEdit .xb-form fieldset{align-items:end}
+.fitEdit .link{min-height:46px}
+.fitEdit [role=alert]{color:#9f2c28;font-size:14px}
+.fitEdit [aria-invalid=true]{outline:2px solid #af342d;outline-offset:-2px}
+.fitEdit :is(input,select){scroll-margin-block:85px}
+.fitEntry{font-size:14px;font-weight:700;min-height:46px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;width:100%;border-radius:12px;margin:10px 0;gap:6px}
+.fitEntry span{font-weight:500;font-size:13px}
+
+.mapResults .fitEntry{color:#fff;background:#076d60}
+.xb-fx .fitEntry{border:1px solid #90c6bd;color:#066359;background:white}
+.fitEdit header{color:#065449}
+.fitEdit .fitStop{display:grid;gap:4px;margin:0;color:#3f525b;font-size:14px;line-height:1.45}
+.fitEdit .fitStop button{color:#075d51;border:1px solid #97b9b4;border-radius:10px;min-height:44px;font-size:15px;font-weight:700}
 .xb-form{display:grid;gap:10px}
 .xb-form fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0}
+.xb-form fieldset.noCommute{grid-template-columns:minmax(0,1fr)}
 .xb-form legend{font-size:14px;font-weight:700;padding:0 4px}
 .xb-form .pf input,.xb-form .pf select,.xb-cin .pf input{background:var(--soft);min-width:0;width:100%}
 .xb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -7875,28 +7898,94 @@ function topPrice(){ // 바로가기에 보일 지금 설정의 상한
 
 /* ── 맞춤 조건 넣는 곳 ── */
 let DRAFT=null;
-function fitForm(){
-  const f={...F(),...(DRAFT||{})};
+function fitForm(inDialog=false){
+  const f=inDialog?F():{...F(),...(DRAFT||{})};
   const field=(key,label)=>`<label class="pf">${label}<input name="${key}" inputmode="decimal" autocomplete="off" placeholder="비워 둠" value="${esc(has(f[key])?f[key]:'')}"></label>`;
-  return `<form class="xb-form" id="xb-fit" novalidate><p class="nt" style="margin-top:0">각자 양보하기 어려운 조건을 고르세요. 두 사람 중 덜 만족하는 쪽을 더 크게 반영해요.</p>
-  ${G.WHO.map((w,i)=>`<fieldset><legend>${esc(w)}</legend><label class="pf">가장 중요한 조건<select name="pref${i}">${LABELS.map((s,k)=>`<option value="${k}"${(Number(f['pref'+i])||0)===k?' selected':''}>${s}</option>`).join('')}</select></label>${field('limit'+i,'편도 통근 최대 (분)')}</fieldset>`).join('')}
+  return `<form class="xb-form" id="${inDialog?'deviceFit':'xb-fit'}" novalidate>
+  ${inDialog&&f.active?'<div class="fitStop"><button type="button" data-disable-fit>맞춤 조건 끄기</button>저장한 기존 대출과 상담 한도는 유지돼요.</div>':''}<p class="nt" style="margin-top:0">각자 양보하기 어려운 조건을 고르세요. 두 사람 중 덜 만족하는 쪽을 더 크게 반영해요.</p>
+  ${G.WHO.map((w,i)=>{
+    const skip=G.PRO?.noJob?.[w]===true,pref=Number(f['pref'+i])||0;
+    const choices=LABELS.map((label,k)=>skip&&k===0?'':`<option value="${k}"${(skip&&!pref?1:pref)===k?' selected':''}>${label}</option>`).join('');
+    return `<fieldset${skip?' class="noCommute"':''}><legend>${esc(w)}${skip?' · 통근 제외':''}</legend><label class="pf">가장 중요한 조건<select name="pref${i}">${choices}</select></label>${skip?'':field('limit'+i,'편도 통근 최대 (분)')}</fieldset>`
+  }).join('')}
   <b class="xb-h">생활 변화에 대비하기 · 만원</b><p class="nt" style="margin-top:0">기본 예비비 ${show(rsvSum())}은 이미 빠져 있어요. 겹치지 않게 넣어 주세요.</p>
-  <div class="xb-grid">${field('reserve','출산·이사 등 추가 목돈')}${field('child','월 육아비·소득 감소분')}${field('debt','기존 대출 월 원리금')}${field('ceiling','은행 상담 한도 (0은 대출 없음)')}${field('cap','월 부담 상한 (비우면 자동)')}${field('shock','금리 상승 가정 (%p)')}${field('saving','매달 더 모을 수 있는 돈')}</div>
+  <div class="xb-grid">${field('reserve','출산·이사 등 추가 목돈')}${field('child','월 육아비·소득 감소분')}${field('debt','기존 대출 월 원리금')}${field('ceiling','은행 상담 한도 (0은 대출 없음)')}${field('cap','월 부담 상한 (빈칸·0은 자동)')}${field('shock','금리 상승 가정 (%p)')}${field('saving','매달 더 모을 수 있는 돈')}</div>
   <p class="nt">기존 대출과 상담 한도는 조건을 꺼도 모든 계산에 남아요. 상담 한도는 은행에서 직접 들은 대출 상한이에요.</p>
   <label class="xb-ck"><input type="checkbox" name="safe"${f.safe?' checked':''}>추가 비용과 월 상한을 통과한 집만 보기</label>
-  <button class="btn xb-apply">두 사람 조건으로 추천받기</button>
-  ${F().active?'<button type="button" class="link" id="xb-fitoff">맞춤 조건 끄기 · 기존 대출과 상담 한도는 남겨요</button>':''}
+  <button class="btn xb-apply" type="submit">${inDialog?'이 기기에 저장하고 적용':'두 사람 조건으로 추천받기'}</button>
+  ${!inDialog&&F().active?'<button type="button" class="link" id="xb-fitoff">맞춤 조건 끄기 · 기존 대출과 상담 한도는 남겨요</button>':''}
   <p class="nt">종합순에서 같은 자금 단계 · 같은 통근 구간 안의 순서만 바꿔요. 단지에서 남긴 두 사람의 의견으로 비슷한 집을 최대 24곳까지 참고해요. 평가가 적으면 반영 폭을 줄여요. 조건과 의견은 이 기기에만 저장돼요.</p></form>`;
 }
+function fitEntry(onlySaved){
+  const f=F();
+  const bank=!!N(f.debt)||has(f.ceiling);
+  if(onlySaved&&!f.active&&!bank)return '';
+  return `<button type="button" class="fitEntry" aria-haspopup="dialog">이 기기 맞춤 조건<span>${f.active?'적용 중':bank?'꺼짐 · 대출 조건 유지':'꺼짐'} ›</span></button>`
+}
+// 상세 창 위에 같은 조건 편집기를 열되, 다른 창의 입력 초안과는 분리한다.
+function openDeviceFit(fromSheet){
+  const env=window.X_fdEnv,owner=env.me,scope=env.db,home=G.cur;
+  const current=()=>G.PRO&&owner===env.me&&scope===env.db&&(!window.hcOwnsDevice||window.hcOwnsDevice());
+  const trigger=()=>document.querySelector(fromSheet?'#sheet[open] .xb-fx .fitEntry':'.mapResults .fitEntry');
+  function showEditor(){
+    if(!current()||!trigger()?.getClientRects().length||$('fitEditor')||(fromSheet&&G.cur!==home))return;
+    const people=()=>JSON.stringify(G.WHO.map(w=>[w,G.PRO?.noJob?.[w]===true]));
+    const roster=people(),base=F(),d=document.createElement('dialog');
+    d.className='fitEdit';d.id='fitEditor';d.setAttribute('aria-labelledby','fitTitle');
+    d.innerHTML=`<header><b id="fitTitle">이 기기 맞춤 조건</b><button type="button" aria-label="닫기" autofocus>×</button></header>${fitForm(true)}`;
+    const form=d.querySelector('form');
+    d.querySelector('header button').onclick=()=>d.close();
+    d.onclose=()=>d.remove();
+    const error=(text,field)=>{
+      const el=document.createElement('div');el.setAttribute('role','alert');el.textContent=text;
+      if(field){field.setAttribute('aria-invalid','true');field.after(el);field.focus();field.scrollIntoView({block:'center'})}
+      else{form.prepend(el);d.scrollTop=0}
+    };
+    function apply(off){
+      d.querySelector('[role=alert]')?.remove();
+      d.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+      if(!current()||!d.open||roster!==people()||base!==F()||JSON.stringify(store.get(KEY,{}))!==JSON.stringify(base)){
+        error('계정이나 저장된 조건이 바뀌었어요. 닫고 다시 열어 주세요.');return
+      }
+      const result=off?{v:{}}:readForm(form);
+      if(result.err){error(result.err,form.elements.namedItem(result.key));return}
+      if(!saveFit({...base,...result.v,active:!off})){error('저장하지 못했어요. 기기 저장 공간과 로그인 상태를 확인해 주세요.');return}
+      DRAFT=null;d.close();blur();
+      const sheet=$('sheet'),y=sheet.scrollTop;
+      if(fromSheet)OPEN.fx=true;
+      keepY(renderApt);
+      if(fromSheet&&sheet.open&&G.cur===home){aSheet();sheet.scrollTop=y}
+      const target=trigger()||document.querySelector('.homeModes [aria-pressed=true]');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'nearest'});
+      toast(off?'맞춤 조건을 껐어요':'맞춤 조건을 적용했어요')
+    }
+    form.onsubmit=e=>{e.preventDefault();apply(false)};
+    const off=form.querySelector('[data-disable-fit]');
+    if(off)off.onclick=()=>apply(true);
+    document.body.append(d);d.showModal();env.browseTrail.modal(d,showEditor)
+  }
+  showEditor()
+}
+document.addEventListener('click',e=>{
+  const entry=e.target.closest?.('.fitEntry');
+  if(entry)openDeviceFit(!!entry.closest('#sheet'))
+});
 function readForm(form){
   const d=new FormData(form),out={safe:d.has('safe')};
-  for(const i of [0,1])out['pref'+i]=Math.min(4,Math.max(0,Math.round(Number(d.get('pref'+i))||0)));
+  for(const i of [0,1]){
+    const key='pref'+i,value=Math.min(4,Math.max(0,Math.round(Number(d.get(key))||0)));
+    // 직장 없음으로 월 부담이 대신 표시된 경우, 저장된 출퇴근 선호는 보존한다.
+    if(G.PRO?.noJob?.[G.WHO[i]]===true&&value===1&&!Number(F()[key]))continue;
+    out[key]=value
+  }
   for(const k of NUMKEYS){
-    const raw=String(d.get(k)??'').replace(/,/g,'').trim();
+    if(!d.has(k))continue;
+    const raw=String(d.get(k)??'').trim();
     if(raw===''){out[k]='';continue}
-    if(!/^\d+(\.\d+)?$/.test(raw))return {err:'숫자만 넣어 주세요'};
-    let n=Number(raw);if(k!=='shock')n=Math.round(n);
-    if(n>(MAXV[k]||9999999))return {err:k==='shock'?'금리 상승 가정은 10%p까지 넣을 수 있어요':k.startsWith('limit')?'통근 시간은 240분까지 넣을 수 있어요':'금액이 너무 커요'};
+    const n=k==='shock'?(/^\d+(\.\d+)?$/.test(raw)?Number(raw):null):window.hcReadMan(raw);
+    if(n===null)return {key:k,err:k==='shock'?'금리 상승 폭을 숫자로 입력해 주세요.':k.startsWith('limit')?'통근 시간은 분 단위 정수로 입력해 주세요.':'만원 단위로 0 이상의 정수를 입력해 주세요.'};
+    if(n>(MAXV[k]||9999999))return {key:k,err:k==='shock'?'금리 상승 가정은 10%p까지 넣을 수 있어요':k.startsWith('limit')?'통근 시간은 240분까지 넣을 수 있어요':'금액이 너무 커요'};
     out[k]=n;
   }
   return {v:out};
@@ -7946,6 +8035,7 @@ function fitExplain(a,c){
   ${savingHorizon(r.gap,f)}
   <p>대출 ${show(o.amt||0)} · 30년 동안 매달 같은 금액<br>월 상환 ${show(o.pay||0)} → 금리 +${N(f.shock)}%p면 ${show(r.stress)}<br>육아비 · 소득 감소 · 기존 대출까지 월 ${show(r.burden)} / 상한 ${r.limitKnown?show(r.limit):'미확인'}</p>
   ${s.active?'':'<p class="nt" style="margin-top:0">맞춤 조건이 꺼져 있어 추가 목돈 · 육아비 · 금리 상승은 0으로 봤어요.</p>'}
+  ${fitEntry(false)}
   <b class="xb-h">각자 의견 남기기</b>${G.WHO.map((w,i)=>`<div class="xb-vote"><span>${esc(w)}</span>${[1,-1].map(n=>`<button class="chip sm" data-fitvote="${i},${n}" aria-pressed="${!!(r.direct[i]&&r.direct[i].vote===n)}">${n===1?'좋아요':'보류'}</button>`).join('')}</div>`).join('')}
   <p class="nt">${s.active?'종합순에 반영한 유사 단지 · '+G.WHO.map((w,i)=>esc(w)+' '+r.evidence[i]+'곳').join(' / '):'맞춤 조건을 켜면 종합순에 반영돼요.'} 같은 선택을 다시 누르면 지워져요.</p>
   <details class="more" data-xbk="fx2"${op('fx2')}><summary>입지와 앞으로 확인할 점</summary><p>${a.yr?esc(a.yr)+'년 준공':'준공 연도 미확인'} · ${a.hh?esc(a.hh.toLocaleString())+'세대':'세대수 미확인'}<br>학교 배정, 입주 예정 물량, 개발 일정은 확정됐는지 원문에서 확인하세요.</p><div class="xb-acts"><a class="chip sm" href="https://www.schoolinfo.go.kr/" target="_blank" rel="noopener">학교알리미 ↗</a><a class="chip sm" href="https://www.applyhome.co.kr/" target="_blank" rel="noopener">청약홈 ↗</a><a class="chip sm" href="https://www.eum.go.kr/" target="_blank" rel="noopener">토지이음 ↗</a></div></details></details>`;
@@ -8079,7 +8169,7 @@ document.addEventListener('submit',e=>{
   if(saveFit({...F(),...r.v,active:true})){DRAFT=null;G.AW='bal';store.set('hc-aw','bal');blur();keepY(renderApt);toast('두 사람 조건을 적용했어요 · 종합순으로 보여요')}
 });
 
-window.X_budget={F,passesBudget,preference,checkedFocus,fitResult,fitVector,budgetCase,rawCost,saveFit,bankIncome};
+window.X_budget={F,fitEntry,passesBudget,preference,checkedFocus,fitResult,fitVector,budgetCase,rawCost,saveFit,bankIncome};
 })();
 
 </script>
