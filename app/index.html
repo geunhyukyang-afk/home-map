@@ -1520,7 +1520,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.18</div></section>');
+    '<div class="version">커플부동산 · v104.19</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1776,7 +1776,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.18.81488eac5d8d';
+  const installed='v104.19.402057404d67';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3194,6 +3194,7 @@ document.addEventListener('click',async e=>{
  catch{b.textContent='제목을 길게 눌러 복사하세요'}
 });
 const paperKey=x=>'hc-docs-'+x.id+'-'+(paperPlans[x.id]?.pdf||x.s[0]?.[1]||'v1');
+const paperHint='이 기기에 체크 표시만 저장해요. 실제 제출은 접수처에서 해 주세요.';
 function paperChecklist(x){
  const plan=paperPlans[x.id],office=['gh-mi2','gh-dsy'].includes(x.id);
  const stages=[['신청 전',[plan||x.ag==='청약홈'?sign:office?'접수처·방문 시간과 신분증·신청서 확인':'접수처·신청 방식·본인 확인 수단 확인','거주지·세대 요건과 해당 순위의 접수 시간 확인']],
@@ -3205,17 +3206,46 @@ function paperChecklist(x){
  return `<label><input type="checkbox" data-paper="${index}" ${yes?'checked':''}><span>${esc(label)}</span></label>`
  }).join('')}`).join('');
  const pdf=plan?`<a href="${LH_SITE}lhFile.do?fileid=${plan.pdf}" target="_blank" rel="noopener noreferrer">LH 공고문 PDF 보기 ↗</a>`:'';
- return fold('docs','필요 서류 점검',`<div class="papers"><p>${plan?'LH 공고문 요약입니다. 해당 유형의 추가 서류도 확인하세요.':'사전 점검용 예시입니다. 공고별 필수 서류는 미확인 상태입니다.'}</p>${pdf}${html}${plan?.online?`<a href="${LH_SITE}apply/csvc/sbscRqsList.do?mi=1287" target="_blank" rel="noopener noreferrer">LH 온라인 서류 제출 ↗</a>`:''}<small role="status">이 기기에 체크 표시만 저장해요. 실제 제출은 접수처에서 해 주세요.</small></div>`,n+' / '+i)
+ return fold('docs','필요 서류 점검',`<div class="papers"><p>${plan?'LH 공고문 요약입니다. 해당 유형의 추가 서류도 확인하세요.':'사전 점검용 예시입니다. 공고별 필수 서류는 미확인 상태입니다.'}</p>${pdf}${html}${plan?.online?`<a href="${LH_SITE}apply/csvc/sbscRqsList.do?mi=1287" target="_blank" rel="noopener noreferrer">LH 온라인 서류 제출 ↗</a>`:''}<small role="status">${paperHint}</small></div>`,n+' / '+i)
+}
+// Only merge edits made in this checklist, including unsaved changes from a failed write.
+const pendingPapers=new WeakMap();
+function syncPapers(area,key,input){
+ if(window.hcOwnsDevice&&!window.hcOwnsDevice())return;
+ const all=Array.from(area.querySelectorAll('[data-paper]')),status=area.querySelector('[role=status]');
+ const edits=pendingPapers.get(area)||new Map();
+ if(input)edits.set(input.dataset.paper,input.checked);
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key))||{}}catch(e){if(e instanceof SyntaxError)saved={}}
+ const value={};
+ for(const box of all){
+  const id=box.dataset.paper;
+  box.checked=edits.get(id)??(saved===undefined?box.checked:saved[id]===true);
+  if(box.checked)value[id]=true
+ }
+ area.querySelector('.pk').textContent=Object.keys(value).length+' / '+all.length;
+ if(input&&saved!==undefined){
+  store.set(key,value);
+  if(JSON.stringify(store.get(key,null))===JSON.stringify(value))edits.clear()
+ }
+ if(edits.size){
+  pendingPapers.set(area,edits);
+  status.textContent='기기에 저장할 수 없어요. 창을 닫으면 표시가 사라질 수 있어요.'
+ }else if(pendingPapers.delete(area)){
+  status.textContent=paperHint
+ }
 }
 document.addEventListener('change',e=>{
  if(!e.target.matches('#sh [data-paper]'))return;
- const x=D.find(v=>v.id===cur);if(!x)return;
- const area=e.target.closest('details'),all=Array.from(area.querySelectorAll('[data-paper]'));
- const checks=all.filter(t=>t.checked);
- area.querySelector('.pk').textContent=checks.length+' / '+all.length;
- const value=Object.fromEntries(checks.map(t=>[t.dataset.paper,true]));
- store.set(paperKey(x),value);
- if(JSON.stringify(store.get(paperKey(x),null))!==JSON.stringify(value))area.querySelector('[role=status]').textContent='기기에 저장할 수 없어요. 창을 닫으면 표시가 사라질 수 있어요.'
+ const x=D.find(v=>v.id===cur);
+ if(x)syncPapers(e.target.closest('details'),paperKey(x),e.target)
+});
+window.addEventListener('storage',e=>{
+ if(!e.key?.startsWith('hc-docs-')||e.storageArea!==localStorage)return;
+ const area=document.querySelector('#sheet[open] #sh [data-k="docs"]');
+ if(!area)return;
+ const x=D.find(v=>v.id===cur);
+ if(x&&paperKey(x)===e.key)syncPapers(area,e.key)
 });
 // 앱을 계속 열어 둔 경우에도 접수 단계가 바뀌면 목록과 열린 상세만 갱신한다.
 function noticePeriod(){
@@ -3610,7 +3640,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.18';let isAdmin=false;
+const BUILD='v104.19';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
