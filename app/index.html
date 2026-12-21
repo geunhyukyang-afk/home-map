@@ -1520,7 +1520,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.13</div></section>');
+    '<div class="version">커플부동산 · v104.14</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1776,7 +1776,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.13.9d19dafd1561';
+  const installed='v104.14.7743ce60ed6c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   const interacted=()=>{lastUse=Date.now()};
   for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
@@ -3325,7 +3325,12 @@ function unitAssessment(x,u,i){
     else status=loan?'대출 전제 조건부 검토':'자기자금 범위 내 예상';
    }
    if(short)hint.push('준비금 제외 후 계약금 '+houseKR(u.down-usable)+' 부족');
-   hint.push((p.mon?'입주 시 예상':'현재')+' 자금 '+houseKR(cash)+' · 필요 약 '+houseKR(need)+(gap>0?' · '+houseKR(gap)+' 부족':''));
+   hint.push('현재 가용 자금 '+houseKR(usable));
+   if(pl.mon&&m.monthly>0){
+    hint.push('입주 시 예상 자금 '+houseKR(cash));
+    hint.push('월 '+houseKR(m.monthly*1e4)+'씩 '+pl.mon+'개월 저축 가정')
+   }
+   hint.push('필요 자금 약 '+houseKR(need)+(gap>0?' · '+houseKR(gap)+' 부족':''));
    if(loan)hint.push('대출 가정 '+houseKR(p.best.amt*1e4)+' · 월 약 '+houseKR(p.best.pay*1e4)+(pc.v?' / 한도 '+houseKR(pc.v*1e4):''));
    hint.push('매입 비용 추정 포함 · 중도금 조달과 대출 승인은 별도 확인');
   }
@@ -3373,7 +3378,7 @@ function unitPanel(x,index=0,rate=0){
 }
 function unitView(x){
  const rows=unitRows(x),index=rows[TYS[x.id]]?TYS[x.id]:0;
- return `<section class="unitView">${unitPanel(x,index,unitRate)}</section>${unitTrip(x,rows[index])}`
+ return `<section class="unitView" data-notice="${esc(x.id)}">${unitPanel(x,index,unitRate)}</section>${unitTrip(x,rows[index])}`
 }
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#sh [data-unit]'))return;
@@ -3392,6 +3397,7 @@ document.addEventListener('change',e=>{
 
 
 // 지도 검색은 사용자가 시작하고 출발지를 직접 확인한 뒤에만 경로를 연다.
+const unitPrompt='공고와 일치하는 주소를 선택하세요. 미등록 단지는 가까운 정류장 등을 직접 선택할 수 있어요.';
 function unitTrip(x,u){
  const q=u?.addr||({'ah-644':'시흥거모 A-10블록','ah-648':'수원당수 B-3블록'})[x.id]||(x.cat==='임대'?'':x.t);
  const pin=unitPin?.id===x.id&&unitPin.addr===u?.addr?unitPin:null;
@@ -3409,7 +3415,7 @@ function unitTrip(x,u){
  ${active.length?`${points.length?'':'<p>마이에서 직장 위치를 먼저 저장하세요.</p>'}
  <label>청약 단지 출발지 <input id="unitQuery" value="${esc(pin?.n||q)}" maxlength="110" placeholder="공고 주소 또는 단지명" autocomplete="off"></label>
  <button type="button" id="unitSearch">카카오에서 위치 찾기</button><div id="unitMatches" role="status"></div>
- <p>${pin?'직접 선택한 위치 · '+esc(pin.n)+'<br>'+esc(pin.address):'공고와 일치하는 주소를 선택하세요. 미등록 단지는 가까운 정류장 등을 직접 선택할 수 있어요.'}</p>
+ <p class="unitOrigin">${pin?'직접 선택한 위치 · '+esc(pin.n)+'<br>'+esc(pin.address):unitPrompt}</p>
  <div id="unitMap" hidden aria-label="출발지와 저장한 직장 지도"></div>
  ${pin&&points.length?commuteButton({n:pin.n,ll:pin.ll,id:pin.key}).replace('두 사람 출근길 비교',active.length===1?'출근길 확인':'두 사람 출근길 비교'):''}
  <small>교통 조회 전에는 소요 시간과 도착 가능 여부를 확정할 수 없어요.</small>`:''}</details>`
@@ -3422,7 +3428,7 @@ async function drawUnitMap(details){
  if(!pts.length)return;
  try{
   await kkReady();
-  if(!details.open||!details.isConnected||!box.hidden)return;
+  if(!details.open||!box.isConnected||!box.hidden)return;
   const k=window.kakao.maps;
   box.hidden=false;
   const map=new k.Map(box,{center:new k.LatLng(...pts[0][1]),level:4,scrollwheel:false});
@@ -3441,7 +3447,18 @@ async function drawUnitMap(details){
 }
 document.addEventListener('toggle',e=>{if(e.target.matches?.('#sh .unitTrip[open]'))drawUnitMap(e.target)},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='unitQuery'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('unitSearch')?.click()}});
-document.addEventListener('input',e=>{if(e.target.id==='unitQuery')$('unitMatches').replaceChildren()});
+document.addEventListener('input',e=>{
+ if(e.target.id!=='unitQuery')return;
+ $('unitMatches').replaceChildren();
+ if(!unitPin)return;
+ unitPin=null;
+ const trip=e.target.closest('.unitTrip');
+ trip.querySelectorAll('.roadLinks,[data-ride]').forEach(el=>el.remove());
+ trip.querySelector('.unitOrigin').textContent=unitPrompt;
+ const map=$('unitMap'),fresh=document.createElement('div');
+ fresh.id='unitMap';fresh.hidden=true;fresh.setAttribute('aria-label',map.getAttribute('aria-label'));
+ map.replaceWith(fresh);drawUnitMap(trip)
+});
 document.addEventListener('click',async e=>{
  if(!e.target.closest('#unitSearch'))return;
  const field=$('unitQuery'),q=field.value.trim(),msg=$('unitMatches'),trip=msg.closest('details');
@@ -3479,10 +3496,57 @@ document.addEventListener('click',async e=>{
 $('sheet').addEventListener('close',()=>{unitPin=unitTrial=null;unitRate=0});
 
 
+// 프로필 동기화 중에는 입력창을 교체하지 않고 계산 결과와 경로만 갱신한다.
+function syncUnitProfile(){
+ const box=$('sh').querySelector('.unitView');
+ if(!box||!$('sheet').open)return;
+ const x=D.find(t=>t.id===cur);
+ if(!x)return;
+ const u=unitRows(x)[TYS[cur]||0],judge=box.querySelector('.unitJudge');
+ if(u&&judge){
+  const old=box.querySelector('.unitLoans'),expanded=old?.open;
+  old?.remove();judge.outerHTML=unitAssessment(x,u,unitRate);
+  const loans=box.querySelector('.unitLoans');
+  if(loans&&expanded)loans.open=true;
+  const input=box.querySelector('#unitMax');
+  if(input&&input!==document.activeElement&&input.value===input.defaultValue){
+   input.defaultValue=input.value=unitLimits(x,u).cap||''
+  }
+ }
+ const trip=box.nextElementSibling;
+ if(!trip?.matches('.unitTrip'))return;
+ if(!commuters().length)unitPin=null;
+ const holder=document.createElement('template');
+ holder.innerHTML=unitTrip(x,u);
+ const next=holder.content.firstElementChild;
+ next.open=trip.open;
+ // 위치 검색어 및 한글 조합 상태를 유지한다.
+ const query=trip.querySelector('#unitQuery');
+ if(query&&next.querySelector('#unitQuery')){
+  const offices=next.querySelectorAll('.unitOffice');
+  trip.querySelectorAll('.unitOffice').forEach((el,i)=>el.replaceWith(offices[i]));
+  trip.querySelector('summary').textContent=next.querySelector('summary').textContent;
+  const label=query.closest('label');
+  trip.querySelector(':scope > p:not(.unitOrigin)')?.remove();
+  const note=next.querySelector(':scope > p:not(.unitOrigin)');
+  if(note)label.before(note);
+  trip.querySelector('[data-ride]')?.remove();
+  const btn=next.querySelector('[data-ride]');
+  if(btn)$('unitMap').after(btn);
+  $('unitMap').replaceWith(next.querySelector('#unitMap'));drawUnitMap(trip)
+ }else{
+  trip.replaceWith(next);drawUnitMap(next)
+ }
+}
 function renderSheet(){
   const x=D.find(v=>v.id===cur);if(!x)return;
   const n=next(x);
   const ps=people();const m=mk(me,x.id);
+  // 같은 공고를 다시 그릴 때만 열어둔 비교 항목과 미완성 입력을 이어 간다.
+  const previous=$('sheet').open&&$('sh').querySelector('.unitView');
+  const keep=previous?.dataset?.notice===x.id;
+  const sections=keep?['unitLoans','unitTrial','unitTrip'].filter(k=>$('sh').querySelector('.'+k+'[open]')):[];
+  const drafts=keep?['unitMax','unitMonth','unitQuery'].map(id=>$(id)).filter(el=>el&&el.value!==el.defaultValue):[];
   const cs=comments.filter(c=>c.item===x.id);
   const foc=document.activeElement?.id==='ci'&&document.activeElement.form?.dataset.item===x.id;
   $('sh').innerHTML=`<div class="grab"></div>
@@ -3509,6 +3573,12 @@ function renderSheet(){
   ${db?`<h3>댓글 ${cs.length}</h3><div class="cm">${cs.map(c=>`<div class="c"><b>${esc(nm(c.uid))}</b><time>${esc(new Date(c.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><p>${esc(c.text)}</p></div>`).join('')||'<p class="off">첫 댓글을 남겨 보세요</p>'}</div>
    ${me&&canWrite?`<form class="cf" id="cf" data-item="${esc(x.id)}"><input id="ci" maxlength="500" placeholder="댓글 입력" aria-label="댓글"><button class="sbtn">등록</button></form>`:''}`:''}
   ${alarmBox(x,m)}`;
+  if(keep){
+   for(const name of sections){
+    const el=$('sh').querySelector('.'+name);if(el)el.open=true
+   }
+   for(const el of drafts)if($(el.id))$(el.id).value=el.value
+  }
   syncNote(x.id);if(foc)$('ci')?.focus()
 }
 // ── 새로고침 · 누락 확인 ──
@@ -3522,7 +3592,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.13';let isAdmin=false;
+const BUILD='v104.14';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6233,7 +6303,7 @@ render();
  if(!s.metadata?.fromCache)whoMap={};
  const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const same=ready&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!s.metadata||!s.metadata.fromCache)ready=true;if(ready&&PRO&&filterOwner!==null&&filterOwner!==filterScope())render();
  else if(!same)rq();loadNames();try{autoWho();nbUpd()}catch(e){}},()=>{});
-    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();if(!editPro)rq()}},()=>{});
+    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
     if(me)db.doc('data/users/'+me+'/spend').onSnapshot(s=>{MYSP=s&&s.exists?JSON.parse(JSON.stringify(s.data().ms||{})):{};if(tab==='us'&&!editPro)rq()},()=>{});
     db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=JSON.parse(JSON.stringify(s.data()||{}));rq()}},()=>{});
     db.doc('meta/news').onSnapshot(s=>{if(s&&s.exists){const v=s.data()||{};NWRAW={...NEWS,...v};NW=scrubN(NWRAW);renderApt();if($('sheet').open&&String(cur).startsWith('apt:'))aSheet()}},()=>{});
