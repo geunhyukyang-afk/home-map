@@ -7,7 +7,7 @@ def sido(cd,full):
 G=collections.defaultdict(list)
 VK=set()
 from fetch import expected,KST,datetime,Path
-from paging import parse
+from paging import parse,validate_trades
 from identity import identify
 from xml.sax.saxutils import escape
 if os.getenv('GITHUB_ACTIONS')=='true' and not Path('auto/window.json').exists():
@@ -19,6 +19,7 @@ for f in window:
     cd=Path(f).stem[:5];vl='/xv/' in f
     _,n,rows=parse(Path(f).read_bytes())
     if n!=len(rows):raise ValueError('missing page '+f)
+    validate_trades(f,rows)
     for it in rows:
         def g(k):return escape((it.findtext(k) or '').strip())
         if g('cdealDay') or g('cdealType'):continue

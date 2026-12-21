@@ -2,7 +2,7 @@
 import json,os,urllib.request,urllib.parse,urllib.error
 from datetime import timedelta
 from fetch import KST,datetime,URL
-from paging import parse
+from paging import parse,ProviderError,validate_trades
 
 SERVICES=[
  ('아파트 매매','TRADE_KEY',URL['x']),
@@ -26,13 +26,18 @@ def check(label,name,service):
         with urllib.request.urlopen(base+'?'+urllib.parse.urlencode(params),timeout=12) as res:
             data=res.read(1000000)
         if service:
-            _,count,items=parse(data)
+            root,count,items=parse(data)
+            if root.findtext('.//pageNo','1')!='1':return '응답 페이지 불일치'
+            for kind,source in URL.items():
+                if service==source:
+                    validate_trades(f'auto/{kind}/41133-{month}.xml',items)
         else:
             doc=json.loads(data)
             count,items=int(doc['totalCount']),doc['data']
         if count<0 or not isinstance(items,list) or len(items)!=min(count,1):
             return '응답 건수 불일치'
         return '응답 정상' if count else '응답 정상 · 해당 조건 0건'
+    except ProviderError as exc:return str(exc)
     except urllib.error.HTTPError as exc:
         if exc.code in (401,403):return '접근 거부 · 승인 상태 확인'
         if exc.code==429:return '호출 한도 확인'

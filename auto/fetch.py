@@ -3,8 +3,8 @@ import urllib.error,os,json,time,threading,urllib.request,urllib.parse,collectio
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-if __package__:from .paging import collect,complete
-else:from paging import collect,complete
+if __package__:from .paging import collect,complete,ProviderError
+else:from paging import collect,complete,ProviderError
 KST=timezone(timedelta(hours=9))
 URL={'x':'RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade','xv':'RTMSDataSvcRHTrade2/getRTMSDataSvcRHTrade2'}
 def expected(now,codes):
@@ -59,6 +59,8 @@ def run(now,codes,request,budget=400,seconds=1200):
                 return 'ok'
             except TimeoutError:
                 return 'pending'
+            except ProviderError as error:
+                stop.set();return str(error)
             except RuntimeError:
                 stop.set();return 'limit'
             except Exception:
@@ -75,7 +77,7 @@ def run(now,codes,request,budget=400,seconds=1200):
         statuses=collections.Counter(v for p,v in results.items() if p.parent.name==kind)
         print(label,dict(statuses),'남음',sum(p.parent.name==kind for p in pending),flush=True)
     print(f'대상 {len(wanted)}, 필수 미수신 {len(missing)}, 갱신 대기 {len(refresh)}, 이번 처리 {dict(counts)}, 남음 {left}',flush=True)
-    if counts['limit'] or counts['failed']:raise RuntimeError('API failure; incomplete batch cached, publication stopped')
+    if set(counts)-{'ok','pending'}:raise RuntimeError('API failure; incomplete batch cached, publication stopped')
     if not left:
         Path('auto/window.json').write_text(json.dumps([str(p) for p in wanted]))
     return not left
@@ -90,9 +92,10 @@ if __name__=='__main__':
             with urllib.request.urlopen('https://apis.data.go.kr/1613000/'+URL[p.parent.name]+'?'+params,timeout=20) as resp:
                 body=resp.read().decode('utf-8-sig')
         except urllib.error.HTTPError as e:
-            if e.code in (401,403,429):raise RuntimeError('key or quota') from None
+            if e.code in (401,403):raise ProviderError('접근 거부 · 인증키와 승인 상태 확인') from None
+            if e.code==429:raise ProviderError('호출 한도 확인') from None
             raise
-        if 'LIMITED' in body:raise RuntimeError('quota')
+        if 'LIMITED_NUMBER_OF_SERVICE_REQUESTS' in body:raise ProviderError('호출 한도 확인')
         return body
     ready=run(datetime.now(KST),json.load(open('auto/codes.json')),request)
     if os.getenv('GITHUB_STEP_SUMMARY'):
