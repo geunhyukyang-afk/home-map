@@ -736,6 +736,8 @@ dialog.buyChoice{width:min(90%,410px);max-height:88dvh;position:fixed;inset:0;ma
 .houseHero h3,.hintCard .houseHero h3{font-size:23px;line-height:1.34;letter-spacing:-1px;color:#123e39;margin:0}
 .houseHero span{display:block;color:#336b60;font-size:14px;line-height:1.4;margin-bottom:7px;font-weight:600}
 .houseHero svg{width:42%;height:auto;bottom:0;position:absolute;right:0;z-index:-1}
+#pf .saveHint{display:block!important;font:500 14px/1.45 system-ui;word-break:keep-all;color:#00695c;background:#edf8f4;padding:7px 10px;border-radius:8px}
+#sf0 .saveHint{display:block!important;font:500 14px/1.45 system-ui;word-break:keep-all;color:#00695c;background:#edf8f4;padding:7px 10px;border-radius:8px}
 #sf0 .intake{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #sf0 .intake label{min-width:0;position:relative;display:block;font-size:15px;font-weight:650;color:#2c4246}
 #sf0 .intake label:first-child{grid-column:1/-1}
@@ -1601,7 +1603,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.24</div></section>');
+    '<div class="version">커플부동산 · v104.25</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2041,7 +2043,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.24.0b38e269488e';
+  const installed='v104.25.41d00c0b429e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2954,7 +2956,7 @@ function proForm(){
   PFS=Math.max(0,Math.min(S.length-1,PFS));
   return `<form id="pf" class="card" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
   <div style="display:flex;gap:4px" id="pfb">${S.map((_,i)=>`<i style="flex:1;height:4px;border-radius:2px;background:${i<=PFS?'#3182f6':'var(--line)'}"></i>`).join('')}</div>
-  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
+<small class="saveHint" role="status">입력 내용은 이 기기에 임시 저장돼요</small>  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
   <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">다음</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
   <div id="pfStatus" role="status" aria-live="polite"></div><datalist id="pls">${opt('')}</datalist><small style="color:var(--sub)">최대 집값을 지우고 저장하면 한도가 해제돼요 · ${db&&canWrite?'커플 두 사람만 열람':'이 휴대폰에만 저장'}</small></form>`;
 }
@@ -3080,11 +3082,96 @@ function svAct(b){
 const INFR=(()=>{try{return window.top!==window.self}catch{return true}})();let LKT=null;
 function lkCopy(u){const ok=()=>toast('주소를 복사했어요 · 크롬 주소창에 붙여 넣으세요');const fb=()=>{try{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()}catch{prompt('이 주소를 길게 눌러 복사하세요',u)}};try{navigator.clipboard.writeText(u).then(ok,fb)}catch{fb()}}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#lkb button');if(c){lkCopy(c.dataset.u);return}const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a||!INFR)return;if(/Android/i.test(navigator.userAgent)&&!a.dataset.raw){try{const u=new URL(a.href);e.preventDefault();window.open('intent://'+u.host+u.pathname+u.search+u.hash+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(a.href)+';end','_blank')}catch{}}let b=document.getElementById('lkb');if(!b){b=document.createElement('div');b.id='lkb';b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#191f28;color:#fff;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.25)';document.body.appendChild(b)}b.innerHTML='<span style="flex:1;word-break:keep-all">크롬으로 열었어요 · 안 열리거나 단추가 안 눌리면 주소를 복사해 크롬에 붙여 넣으세요</span><button style="flex:none;border:0;border-radius:10px;padding:9px 12px;background:#3182f6;color:#fff;font:inherit;font-weight:700"></button>';const bt=b.querySelector('button');bt.textContent='주소 복사';bt.dataset.u=a.href;b.hidden=false;clearTimeout(LKT);LKT=setTimeout(()=>{b.hidden=true},12000)});
-function pfKeep(){const f=document.getElementById('pf');if(!f)return;const o={};for(const e of f.elements){if(!e.name)continue;o[e.name]=e.type==='checkbox'?(e.checked?1:0):e.value}store.set('hc-pfd',o)}
-function pfFill(){const f=document.getElementById('pf'),o=store.get('hc-pfd',null);if(!f||!o||f.dataset.fl)return;f.dataset.fl=1;for(const e of f.elements){if(!e.name||!(e.name in o))continue;if(e.type==='checkbox')e.checked=!!o[e.name];else if(e.name==='cap'||o[e.name]!=='')e.value=o[e.name]}}
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#pf'))pfKeep()});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#pf'))pfKeep()});
-new MutationObserver(()=>{const f=document.getElementById('pf');if(!f)return;pfFill();
- if(!f.dataset.hints){f.dataset.hints='1';f.querySelectorAll('input[name^="work-"]').forEach(placeHint)}}).observe(document.documentElement,{childList:true,subtree:true});
+// These drafts are device-only. Never send raw imports or edit the shared profile here.
+const formDraftKey=f=>f.id==='sf0'?'hc-intake-draft':'hc-pfd';
+function draftScope(f){
+ if(window.hcOwnsDevice&&!window.hcOwnsDevice())return null;
+ if(window.FIREBASE_CONFIG?.apiKey&&(!db||!me||!canWrite))return null;
+ return JSON.stringify([me||'',localStorage.getItem('hc-space'),f.id==='pf'?filterScope():'start'])
+}
+function draftHint(f,msg){
+ const el=f.querySelector('.saveHint');
+ if(el&&el.textContent!==msg)el.textContent=msg
+}
+function clearIntakeDraft(){
+ store.set('hc-intake-draft',null);
+ for(const k of ['wkq0','wkq1']){PFChoice.delete(k);delete PFLL[k]}
+}
+function draftFields(f){
+ return Array.from(f.elements).filter(el=>el.name&&el.matches('input:not([type=file]):not([type=password]):not([type=hidden]),select')&&!el.closest('.recordBox'))
+}
+function keepDraft(f){
+ if(!f?.isConnected||f.getAttribute('aria-busy')==='true')return;
+ try{
+  const scope=draftScope(f);if(!scope)return;
+  const values={},places={};
+  for(const el of draftFields(f)){
+   const key=el.name;
+   const value=el.type==='checkbox'?el.checked:el.value;
+   const initial=el.type==='checkbox'?el.defaultChecked:el.tagName==='SELECT'?
+    ([...el.options].find(o=>o.defaultSelected)||el.options[0])?.value:el.defaultValue;
+   const chosen=/^(work-|wkq)/.test(key)&&PFChoice.get(key)===el.value.trim()&&ridePoint(PFLL[key]);
+   // Leave unrelated saved fields alone when reopening a partial edit.
+   if(!chosen&&initial===value)continue;
+   values[key]=value;
+   if(chosen)places[key]=PFLL[key]
+  }
+  if(!Object.keys(values).length){
+   localStorage.removeItem(formDraftKey(f));delete f.dataset.unsaved;
+   draftHint(f,'입력 내용은 이 기기에 임시 저장돼요');return
+  }
+  const item={scope,at:Date.now(),values,places};
+  localStorage.setItem(formDraftKey(f),JSON.stringify(item));
+  f.dataset.unsaved='1';window.homeChanged=true;
+  draftHint(f,'이 기기에 임시 저장했어요 · 저장 전')
+ }catch{f.dataset.unsaved='1';window.homeChanged=true;draftHint(f,'임시 저장 실패 · 화면을 닫기 전에 저장해 주세요.')}
+}
+function fillDraft(f){
+ if(!f||f.dataset.fl)return;
+ f.dataset.fl='1';
+ try{
+  const scope=draftScope(f);if(!scope)return;
+  const key=formDraftKey(f),saved=store.get(key,null);
+  if(!saved||typeof saved!=='object')return;
+  const legacy=f.id==='pf'&&!Object.hasOwn(saved,'scope');
+  if(!legacy){
+   if(scope!==saved.scope||!Number.isFinite(saved.at)||!saved.values)return;
+   if(Date.now()-saved.at>86400000){store.set(key,null);return}
+  }
+  const values=legacy?saved:saved.values;
+  let restored=false;
+  for(const el of draftFields(f)){
+   const k=el.name;if(!Object.hasOwn(values,k))continue;
+   const value=values[k];
+   if(el.type==='checkbox')el.checked=!!value;
+   else if(typeof value==='string'){
+    if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===value))continue;
+    el.value=value;
+    if(/^(work-|wkq)/.test(k)&&value.trim()&&ridePoint(saved.places?.[k])){
+     PFChoice.set(k,value.trim());PFLL[k]=saved.places[k]
+    }
+    if(el.nextElementSibling?.classList.contains('duration'))el.nextElementSibling.textContent=serviceLength(value)
+   }else continue;
+   restored=true;
+   if(f.id==='sf0'&&(el.type==='checkbox'?el.checked:el.value)&&el.closest('details'))el.closest('details').open=true
+  }
+  if(!restored)return;
+  f.querySelectorAll('[data-nojob]').forEach(jobFields);
+  f.dataset.unsaved='1';window.homeChanged=true;
+  draftHint(f,'이 기기에서 복원했어요 · 저장 전')
+ }catch{draftHint(f,'임시 저장한 내용을 불러오지 못했어요.')}
+}
+function trackDraft(e){
+ const f=e.target.form;
+ if(f?.matches('#pf,#sf0')&&e.target.name&&!e.target.closest('.recordBox'))keepDraft(f)
+}
+document.addEventListener('input',trackDraft);
+document.addEventListener('change',trackDraft);
+new MutationObserver(()=>{
+ const f=document.getElementById('pf');if(!f)return;fillDraft(f);
+ if(!f.dataset.hints){f.dataset.hints='1';f.querySelectorAll('input[name^="work-"]').forEach(placeHint)}
+}).observe(document.documentElement,{childList:true,subtree:true});
+
 function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'#3182f6':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfv').style.display=PFS===n-1?'':'none';scrollTo(0,0)}
 // 가입 뒤 순서: 커플 연결 → 내 정보 → 직장·사는 곳 → 카드 내역 → 보험. 덜 끝난 것이 있을 때만 보임
 function goalHTML(){const m=MO();if(!PRO||!hasMoney())return '';const R=rsvOf(),rs=R.reduce((t,x)=>t+x.v,0),use=Math.max(0,(+m.save||0)-rs),pc=payCap(),mb=maxBuy(),need=Math.round(mb*.13),ok=use>=need&&mb>0;
@@ -4071,7 +4158,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.24';let isAdmin=false;
+const BUILD='v104.25';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -4138,7 +4225,7 @@ async function admDo(k){if(!isAdmin)return;const[c,id]=k.split(':');try{
   else if(c==='adt'){await db.doc('meta/ads').set({list:ADS.map(x=>x.id===id?{...x,on:x.on===false}:x),at:Date.now()})}
   else if(c==='add'){if(!confirm('이 광고를 지울까요?'))return;await db.doc('meta/ads').set({list:ADS.filter(x=>x.id!==id),at:Date.now()})}
   else if(c==='reload'){try{if(window.caches)for(const n of await caches.keys())if(n.startsWith('couple-home-map-'))await caches.delete(n)}catch{}location.reload();return}
-  else if(c==='wipe'){if(!confirm('이 기기에만 저장된 임시 자료(적던 내용·오류 기록)를 지울까요? 함께 쓰는 자료는 그대로예요.'))return;store.set('hc-pfd',null);store.set('hc-err',[]);toast('지웠어요')}
+  else if(c==='wipe'){if(!confirm('이 기기에만 저장된 임시 자료(적던 내용·오류 기록)를 지울까요? 함께 쓰는 자료는 그대로예요.'))return;store.set('hc-pfd',null);clearIntakeDraft();store.set('hc-err',[]);toast('지웠어요')}
   }catch(e){toast('권한이 없거나 연결이 안 돼요')}setTimeout(()=>{if(cur==='__admin')renderAdmin()},400)}
 let supportState='loading';
 function threadList(){
@@ -5489,7 +5576,7 @@ function officeSearch(inp){
     inp.value=(r.n===r.a||!r.a?r.n:r.n+' ('+r.a+')').slice(0,40);PFLL[inp.name]=r.ll;PFChoice.set(inp.name,inp.value.trim());placeHint(inp);
     status('근무지 위치 확인 · 재직 인증과 별개예요.');box._key=null;
     const a=document.createElement('a');a.href='https://map.kakao.com/link/map/'+encodeURIComponent(r.n)+','+r.ll.join(',');a.target='_blank';a.rel='noopener noreferrer';a.textContent='지도에서 확인 ↗';box.append(a);
-    if(inp.closest('#pf'))pfKeep()
+    if(inp.form?.matches('#pf,#sf0'))keepDraft(inp.form)
    };box.append(button)
   }
  }).catch(()=>{if(live())status('카카오맵 연결을 확인해 주세요. 이름만 저장하면 경로 계산은 보류돼요.')})
@@ -5519,7 +5606,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.name?.startsWith('wo
 if(t.name?.startsWith('work-')||t.name?.startsWith('home-')||t.name?.startsWith('wkq')){
  const prior=t.closest('label')?.querySelector('.adl');if(prior){prior.replaceChildren();prior._r=[]}
 }if(!window.KAKAO_JS_KEY||!t.matches||!t.matches('input[name^="work-"],input[name^="home-"],input[name^="wkq"]'))return;delete PFLL[t.name];clearTimeout(adT);adT=setTimeout(()=>adSearch(t),350)});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adp]');if(!b)return;e.preventDefault();const box=b.parentNode,r=box._r&&box._r[+b.dataset.adp],inp=box.parentNode.querySelector('input');if(!r||!inp)return;inp.value=(r.a&&r.n!==r.a?r.n+' ('+r.a+')':r.n).slice(0,40);if(r.ll){PFLL[inp.name]=r.ll;PFChoice.set(inp.name,inp.value.trim())}placeHint(inp);box.innerHTML='';if(inp.closest('#pf'))try{pfKeep()}catch(e){}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adp]');if(!b)return;e.preventDefault();const box=b.parentNode,r=box._r&&box._r[+b.dataset.adp],inp=box.parentNode.querySelector('input');if(!r||!inp)return;inp.value=(r.a&&r.n!==r.a?r.n+' ('+r.a+')':r.n).slice(0,40);if(r.ll){PFLL[inp.name]=r.ll;PFChoice.set(inp.name,inp.value.trim())}placeHint(inp);box.innerHTML='';if(inp.form?.matches('#pf,#sf0'))keepDraft(inp.form)});
 // 처음 쓰는 사람: 세 가지만 넣으면 추천 시작. 이 기기에만 저장
 let STOK=false,DBI=false;const stGo=()=>{if(!PRO&&!OURS())try{renderApt()}catch(e){}};setTimeout(()=>{STOK=true;stGo()},2500);setTimeout(()=>{if(!DBI){DBI=true;stGo()}},8000);
 function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CONFIG?.apiKey&&(!db||!me||!canWrite))return '<p class="off">계정의 저장 권한을 확인하고 있습니다. 연결이 끊겼다면 다시 열어 주세요.</p>';const LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
@@ -5542,7 +5629,7 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
 <path d="M-8 150q10-29 39-14 14-26 29 4l47-1q14-30 32-10 15-7 22 6 14-26 37-14v30" fill="#54ad8f"/>
 </svg>
 </div>
-  ${recordFields()}<div class="intake">${jobChoice("0",false)}<label class="workSearch">내 직장 ${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사명 또는 도로명 주소"><button type="button" class="workLookup" data-office-search>근무지 검색</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>
+<small class="saveHint" role="status">입력 내용은 이 기기에 임시 저장돼요</small>  ${recordFields()}<div class="intake">${jobChoice("0",false)}<label class="workSearch">내 직장 ${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사명 또는 도로명 주소"><button type="button" class="workLookup" data-office-search>근무지 검색</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>
   <label>세전 연봉<input name="inc0" inputmode="numeric" placeholder="예) 4000"><em>만원</em></label>
   <label>모은 돈<input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label></div>
   <details class="workHours"><summary>근무 형태와 출퇴근 시간</summary>
@@ -5599,7 +5686,8 @@ async function startSave(f){
     try{
       const r=await scope.doc('profile/couple').set({...p,at:Date.now(),by:uid},{editor:true,createOnly:true});
       if(!valid())return;
-      if(r?.proposed){toast('승인 요청을 보냈어요. 상대가 승인하면 계산해요.');return}
+      clearIntakeDraft();window.homeChanged=false;
+      if(r?.proposed){draftHint(form,'상대방 승인 대기 · 공동 정보 변경에서 확인하세요.');toast('승인 요청을 보냈어요. 상대가 승인하면 계산해요.');return}
       if(!await setWho(n0)){
         if(valid())toast('조건은 저장됐어요. 마이에서 본인을 선택해 주세요.');
         return
@@ -5623,6 +5711,7 @@ async function startSave(f){
     }
     return
   }
+  clearIntakeDraft();window.homeChanged=false;
   WHO=[n0,n1];store.set('hc-who',WHO);PRO=p;store.set('hc-pro',p);NW=scrubN(NWRAW);wlSync();try{applyBrand()}catch(e){}try{document.activeElement&&document.activeElement.blur()}catch(e){}render();toast('이 기기에 저장했어요 · 추천을 계산했어요');scrollTo(0,0)}
 function natWant(){const S=new Set(NATSEL),W=Object.values(CM.wloc||{}).filter(v=>Array.isArray(v));if(NAT)for(const sd of Object.values(NAT.d))for(const[cd,v]of Object.entries(sd.sg))if(W.some(w=>kmLL(w,[v[2],v[3]])<=NATR))S.add(cd);return S}
 function natAuto(){if(!NAT)return;const S=natWant();for(const sd of Object.values(NAT.d)){if(!Object.keys(sd.sg).some(c=>S.has(c))||NATL[sd.f])continue;NATL[sd.f]='wait';fetch('nat/'+sd.f+'.json').then(r=>r.json()).then(L=>{if(!Array.isArray(L)||L.some(e=>!e.exact||!e.identity))throw Error('old');NATL[sd.f]=L;natMerge()}).catch(()=>{delete NATL[sd.f]})}natMerge()}
@@ -6340,6 +6429,7 @@ function renderApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeo
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
+  else if(nextStart&&!PRO)fillDraft(nextStart)
 
 }
 function lnkGrid(a){
@@ -6581,7 +6671,9 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.ownrm){delete PRO.own;if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>{});renderUs()}
   else if(b.dataset.bk==='out'){if(!PRO)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'커플부동산',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})})],{type:'application/json'}));a.download='커플부동산_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
   else if(b.dataset.pfs){pfStep(+b.dataset.pfs)}
-  else if(b.dataset.pfx){clearProfilePlaces();editPro=false;PFS=0;store.set('hc-pfd',null);renderUs()}
+  else if(b.dataset.pfx){
+    if(profileSaving||($('pf')?.dataset.unsaved&&!confirm('작성 중인 내용을 지우고 닫을까요?')))return;
+    window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;store.set('hc-pfd',null);renderUs()}
   else if(b.dataset.setgo){const k=b.dataset.setgo;OPEN.add(k);renderUs();const go=()=>{const d=document.querySelector(`details[data-k="${k}"]`);if(d){d.open=true;scrollTo(0,Math.max(0,d.getBoundingClientRect().top+scrollY-76))}};setTimeout(go,160);setTimeout(go,450)}
   else if(b.dataset.myed){clearTimeout(tt);$('toast').classList.remove('on');PFS=/^s\d$/.test(b.dataset.myed)?+b.dataset.myed[1]:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
   else if(b.dataset.bopen){const d=document.querySelector(`#p-ben details[data-k="bf-${b.dataset.bopen}"]`);if(d){d.open=true;OPEN.add('bf-'+b.dataset.bopen);d.scrollIntoView({block:'start'})}}
@@ -6613,6 +6705,7 @@ document.addEventListener('click',async ev=>{
     if(intakeSaving||opinionBusy||document.querySelector('#pf[aria-busy=true]'))return;
     if(((document.querySelector('#pf,#sf0')&&window.homeChanged)||svDraft||BRT)&&!confirm('작성 중인 내용이 있어요. 저장하지 않고 홈으로 갈까요?'))return;
     if(editPro){clearProfilePlaces();PFS=0;store.set('hc-pfd',null)}
+    if(document.querySelector('#sf0')&&window.homeChanged)clearIntakeDraft();
     for(const key of ['wkq0','wkq1']){PFChoice.delete(key);delete PFLL[key]}
     window.homeChanged=false;BRT=null;editPro=false;svDraft=null;
     document.activeElement?.blur();$('brp').hidden=true;$('mnu').hidden=true;$('npn').hidden=true;
@@ -6768,12 +6861,12 @@ document.addEventListener('submit',async ev=>{
     const current=()=>scope===db&&me===uid&&owner===filterScope()&&(!window.hcOwnsDevice||window.hcOwnsDevice());
     const reportError=msg=>{
       if(!current())return;
-      store.set('hc-pfd',null);
       if(!form.isConnected){toast(msg);return}
       const status=form.querySelector('#pfStatus');
       status.textContent=msg;status.scrollIntoView({block:'center'})
     };
     let pending=false;
+    if(!scope&&window.FIREBASE_CONFIG?.apiKey){reportError('계정 연결을 확인한 뒤 다시 저장해 주세요.');return}
     if(scope){
       if(!uid||!canWrite){reportError('저장 권한을 확인해 주세요. 기존 정보는 유지돼요.');return}
       const submit=form.querySelector('#pfv'),label=submit.textContent;
@@ -6799,7 +6892,7 @@ document.addEventListener('submit',async ev=>{
       // For both paired and single accounts, the profile listener owns PRO.
       // A proposal changes neither the committed profile nor the route cache.
     }else{PRO=p;store.set('hc-pro',p);wlSync()}
-    clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);render();
+    window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);render();
     toast(pending?'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.':scope?'저장했어요 · 맞춤 결과를 계산했어요':'이 휴대폰에만 저장했어요');
     return}
 
