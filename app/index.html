@@ -1060,7 +1060,8 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
   let initFailed=!on;
   try{if(on){firebase.initializeApp(cfg);auth=firebase.auth();fdb=firebase.firestore()}}catch(e){initFailed=true}
 
-  const gate=html=>{let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;g.hidden=!html};
+  let ended=false,ownsSession=null;
+  const gate=html=>{if(ended)return;let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;g.hidden=!html};
   const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
   const UA=navigator.userAgent,INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|BAND\/|; wv\)/i.test(UA),
   outOpen=()=>{const u=location.origin+location.pathname;if(/KAKAOTALK/i.test(UA))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else if(/Android/i.test(UA))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else{addressHelp();$i('lgmsg').textContent='아래 주소를 복사해 Safari에서 열어 주세요.'}},
@@ -1289,7 +1290,20 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     answers={uid:u.uid,a};
     return !(a.ver===AGV&&a.age===true&&a.tos===true&&a.pri===true)
   }
+  // On a slow reload, #gate is the one visible surface. Retire the previous account first.
+  function retireSession(clearLocal){
+    if(ended)return;
+    lock();
+    gate(`<div style="margin:auto 0;padding:12px 0"><img src="icon.jpg" alt=""><h2>커플부동산</h2><p role="status">계정 상태를 다시 확인하고 있어요.</p><button type="button" id="resumeGate" class="pri" style="margin-top:18px">다시 불러오기</button></div>`);
+    ended=true;answers=null;
+    $i('resumeGate').onclick=()=>location.reload();
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+    try{
+      if(clearLocal&&ownsSession?.())purgeDevice();
+    }finally{location.reload()}
+  }
   window.mySession=()=>{
+    if(ended)return null;
     const u=auth.currentUser;
     if(!u||ME?.uid!==u.uid||answers?.uid!==u.uid)return null;
     const google=u.providerData?.find(x=>x.providerId==='google.com');
@@ -1336,13 +1350,13 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         $i('switchUser').onclick=()=>auth.signOut().then(()=>location.reload()).catch(fail)
       });
       ready(()=>gate(head('커플부동산')+'<p role="status">로그인 상태 확인 중…</p>'));
-      addEventListener('pageshow',e=>{if(e.persisted&&entered&&auth.currentUser?.uid!==ME?.uid){lock();purgeDevice();location.reload()}});
       const timeout=setTimeout(fail,15000);
       let firstAuth=true;
       resumeAuth=async u=>{
+        if(ended)return;
         clearTimeout(timeout);
         if(u&&ME?.uid===u.uid)return; if(!u&&!entered)ME=null; const seq=++generation;
-        if(entered){if(!u||ME?.uid!==u.uid){lock();purgeDevice();location.reload()};return}
+        if(entered){if(!u||ME?.uid!==u.uid)retireSession(true);return}
         try{
           if(firstAuth){
             firstAuth=false;
@@ -1370,23 +1384,15 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
               }
               if(!owns())throw Error('storage');
             }catch{fail();return}
+            ownsSession=owns;
             addEventListener('storage',e=>{
-              if(e.storageArea===localStorage&&e.key==='hc-erase-event'&&e.newValue==='1'&&owns()){
-                lock();
-                for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
-                location.reload();return
-              }
-              if(e.storageArea===localStorage&&[null,'hc-account','hc-space'].includes(e.key)&&!owns()){lock();location.reload()}
+              if(ended||e.storageArea!==localStorage)return;
+              if(e.key==='hc-erase-event'&&e.newValue==='1'&&owns())retireSession(false);
+              else if([null,'hc-account','hc-space'].includes(e.key)&&!owns())retireSession(false)
             });
             window.hcMediaName=n=>n+'/'+encodeURIComponent(uid)+'/'+encodeURIComponent(space);
-            let exiting=false;
-            window.hcOwnsDevice=()=>!busy&&!exiting&&owns()&&auth.currentUser?.uid===uid&&ME?.uid===uid&&CID===space;
-            function closeSpace(){
-              if(busy||exiting)return;
-              exiting=true;lock();
-              for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
-              try{if(owns())purgeDevice()}finally{location.reload()}
-            }
+            window.hcOwnsDevice=()=>!busy&&!ended&&owns()&&auth.currentUser?.uid===uid&&ME?.uid===uid&&CID===space;
+            function closeSpace(){if(!busy)retireSession(true)}
             function guard(ref,valid){
               fdb.doc(ref).onSnapshot(snap=>{
                 if(snap.metadata?.hasPendingWrites||snap.metadata?.fromCache)return;
@@ -1407,7 +1413,11 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         }catch(e){if(seq===generation){ME=null;fail()}}
       };
       auth.onAuthStateChanged(resumeAuth,()=>{clearTimeout(timeout);fail()});
-      const reconcile=()=>{if(!document.hidden&&(entered||auth.currentUser)&&auth.currentUser?.uid!==ME?.uid)resumeAuth(auth.currentUser)};
+      const reconcile=()=>{
+        if(ended||document.hidden)return;
+        if(entered&&ownsSession&&!ownsSession()){retireSession(false);return}
+        if((entered||auth.currentUser)&&auth.currentUser?.uid!==ME?.uid)resumeAuth(auth.currentUser)
+      };
       addEventListener('pageshow',reconcile);document.addEventListener('visibilitychange',reconcile)
     });return userP
   }
@@ -1424,7 +1434,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     }
   }catch{}};
   protectLegacy();
-  const purgeDevice=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('hc-')).forEach(k=>localStorage.removeItem(k))}catch{}};
+  const purgeDevice=()=>{try{if(ownsSession&&!ownsSession())return;Object.keys(localStorage).filter(k=>k.startsWith('hc-')).forEach(k=>localStorage.removeItem(k))}catch{}};
   let busy=false;
   async function detach(wipe,quitAccount,reason){
     const u=ME.uid,b='couples/'+CID,group=fdb.doc(b),user=fdb.doc('users/'+u);
@@ -1463,7 +1473,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
       else tx.set(user,{cid:FV().delete()},{merge:true});
       tx.update(group,{members:FV().arrayRemove(u),['names.'+u]:FV().delete(),code:FV().delete()})
     });
-    purgeDevice()
+    if(ownsSession?.())purgeDevice()
   }
   async function leave(wipe){
     if(busy||!confirm(wipe?'혼자 남은 공간의 공동 프로필·보험·통근 자료와 내 관심 기록을 삭제하고 나갈까요?':'커플 연결과 내 관심 기록을 지울까요? 공동 프로필과 댓글은 남습니다.'))return;
@@ -1502,6 +1512,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     if(cfg.apiKey==='demo-local')return '체험 계정';return name.length?name[0]+'*'+(name.length===3?name[2]:''):'내 계정'
   };
   function settings(back=()=>gate('')){
+    if(ended)return;
     const u=ME.uid,acc=auth.currentUser;
     if(!acc||acc.uid!==u)return;
     const r=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
@@ -1509,7 +1520,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.12</div></section>');
+    '<div class="version">커플부동산 · v104.13</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1529,7 +1540,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     $i('gout').onclick=async e=>{
       const btn=e.currentTarget;btn.disabled=true;
       if(!confirm('이 기기에서 로그아웃할까요? 기기에만 저장한 임시 자료는 지워질 수 있습니다.')){btn.disabled=false;return}
-      try{await timed(auth.signOut());purgeDevice()}
+      try{await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
       catch{btn.disabled=false;alert('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     };
     $i('accountDelete').onclick=()=>{
@@ -1600,16 +1611,18 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
   let revision=null;
   const sharedDoc={
     onSnapshot(fn,err){return profileRef().onSnapshot(...(cfg.apiKey==='demo-local'?[]:[{includeMetadataChanges:true}]),s=>{
-      if(s.metadata?.hasPendingWrites)return;
+      if(s.metadata?.hasPendingWrites||!window.hcOwnsDevice?.())return;
       if(!s.metadata?.fromCache)revision=s.exists?s.data()._rev||0:0;
       fn(s)
     },err)},
     async set(data,options={}){
+      if(!window.hcOwnsDevice?.())throw Error('session');
       const uid=ME.uid, base=revision, ref=profileRef(), pending=changeRef();
       const next=JSON.parse(JSON.stringify({...data,by:uid}));
       if(auth.currentUser?.uid!==uid)throw Error('account');
       const proposed=await fdb.runTransaction(async tx=>{
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
+        if(!window.hcOwnsDevice?.())throw Error('session');
         const old=cur.exists?cur.data()._rev||0:0;
         if(old!==base||base===null||(options.createOnly&&cur.exists))throw Error('changed');
         next._rev=old+1;
@@ -1646,6 +1659,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     b.onclick=note.onclick=()=>{$i('mnu').hidden=true;reviewChanges()};
     changeRef().onSnapshot(...(cfg.apiKey==='demo-local'?[]:[{includeMetadataChanges:true}]),s=>{
       if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+      if(!window.hcOwnsDevice?.())return;
       const before=window.reviewPending;
       const req=s.exists?s.data():null;
       ownSurvey=req?.author===ME?.uid&&req?.next?.survey?{space:CID,uid:req.author,values:req.next.survey}:null;
@@ -1762,7 +1776,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.12.bebc0258de39';
+  const installed='v104.13.9d19dafd1561';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   const interacted=()=>{lastUse=Date.now()};
   for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
@@ -2218,7 +2232,7 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 let now=P(new Date(Date.now()+32400000).toISOString().slice(0,10));
 const base=P('2026-12-20');if(now<base)now=base;
 let TODAY=K(now);
-const store={get(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const store={get(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},set(k,v){try{if(window.hcOwnsDevice&&!window.hcOwnsDevice())return;localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let ASORT=store.get('hc-asort')||'rank',DSORT=store.get('hc-dsort')||'end';
 const srtRow=(k,v,L)=>`<div class="srt" role="group" aria-label="정렬">${L.map(([i,t])=>`<button data-${k}="${i}" aria-pressed="${i===v}">${t}</button>`).join('')}</div>`;
 let tab=store.get('hc-tab','apt'),reg=store.get('hc-reg','전체'),cat=store.get('hc-cat','전체');
@@ -3508,7 +3522,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.12';let isAdmin=false;
+const BUILD='v104.13';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
