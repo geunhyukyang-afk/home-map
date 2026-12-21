@@ -1520,7 +1520,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.16</div></section>');
+    '<div class="version">커플부동산 · v104.17</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1776,13 +1776,27 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.16.22036682acc5';
+  const installed='v104.17.3299b8b73f5d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
-  const interacted=()=>{lastUse=Date.now()};
-  for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,interacted,{capture:true,passive:true});
-  addEventListener('input',e=>{if(e.isTrusted)dirty=true},true);
+  // Only retry on idle after seeing a different release. Never poll on every tap.
+  let deferred=false,idleTimer;
+  function retryWhenIdle(){
+    if(!deferred||dirty)return;
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{
+      if(deferred&&safe())checkRelease()
+    },Math.max(13000,latest+15100-Date.now()))
+  }
+  const interacted=()=>{lastUse=Date.now();retryWhenIdle()};
+  for(const type of ['pointerdown','keydown','scroll','popstate','focusout','close'])addEventListener(type,interacted,{capture:true,passive:true});
+  addEventListener('input',e=>{
+    if(!e.isTrusted)return;
+    // Temporary search terms are not unsaved forms. The search screen itself still blocks reloads.
+    if(!e.target.matches?.('#x-fd-q,#x-fd-sd,#x-nqi,input.vsq[type=search]'))dirty=true;
+    interacted()
+  },true);
   const safe=()=>!document.hidden&&!dirty&&!busy&&!window.reviewPending&&$i('gate')?.hidden&&
-    !location.search&&!location.hash&&Date.now()-lastUse>12000&&!document.querySelector('dialog[open],#pf,#sf0,#sheet[open],[contenteditable=true]:focus,input:focus,textarea:focus,select:focus,#mnu:not([hidden])')&&
+    !location.search&&!location.hash&&Date.now()-lastUse>12000&&!document.querySelector('dialog[open],#pf,#sf0,#sheet[open],[contenteditable=true]:focus,input:focus,textarea:focus,select:focus,#mnu:not([hidden]),#brp:not([hidden]),#npn:not([hidden])')&&
     document.getElementById('firstHome')?.offsetWidth>0;
   async function checkRelease(){
     if(checking||document.hidden||!navigator.onLine||Date.now()-latest<15000)return;
@@ -1792,11 +1806,15 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
       const marker=await fetch('sw.js',{cache:'no-store',redirect:'error'});
       if(!marker.ok)return;
       const v=(await marker.text()).match(/^const V='([a-zA-Z0-9.-]+)'/m)?.[1];
-      if(!v||v===installed||!safe())return;
+      deferred=!!v&&v!==installed;
+      if(!deferred)return;
+      if(!safe()){retryWhenIdle();return}
       const fresh=await fetch(location.pathname,{cache:'reload',redirect:'error'});
       if(!fresh.ok||!fresh.headers.get('Content-Type')?.includes('text/html'))return;
       const html=await fresh.text();
-      if(!html.includes("const installed='"+v+"';")||!html.includes('</html>')||!safe())return;
+      if(!html.includes("const installed='"+v+"';")||!html.includes('</html>'))return;
+      if(!safe()){retryWhenIdle();return}
+      deferred=false;
       const k='app-update-retry-'+v;
       if(Date.now()-Number(sessionStorage.getItem(k)||0)<180000)return;
       sessionStorage.setItem(k,String(Date.now()));location.reload()
@@ -3592,7 +3610,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.16';let isAdmin=false;
+const BUILD='v104.17';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
