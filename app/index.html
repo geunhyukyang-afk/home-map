@@ -133,6 +133,8 @@ h3{font-size:16px;margin:26px 0 10px}
 .off{font-size:14px;color:var(--sub);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+.spLabel{display:block;margin-top:14px;font-size:15px;font-weight:650}#sptxt{display:block;font-size:16px;line-height:1.5;resize:vertical}#sptxt:focus{outline:2px solid #087568}#sptxt{min-height:64px;border:1px solid #72aa9b}.spLabel{color:#006257}
+.changeIssue{margin:10px 0 0;font-size:14px;line-height:1.55;word-break:keep-all;background:#fff5e4;color:#783b09;border-radius:10px;padding:10px 12px}
 dialog .markNotice{margin:6px 0 10px;font-size:14px;font-weight:600;line-height:1.55;color:var(--hc);overflow-wrap:anywhere}
 dialog .markNotice.bad{background:#fff2ef;color:#952820;padding:10px 12px;border-radius:12px}
 button[aria-busy=true]{opacity:.68}
@@ -1603,7 +1605,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.25</div></section>');
+    '<div class="version">커플부동산 · v104.26</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1716,7 +1718,8 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         const draft=await tx.get(pending);
         if(draft.exists&&options.automatic)throw Error('held');
         if(draft.exists&&draft.data().author!==uid)throw Error('pending');
-        if(draft.exists&&options.editor)throw Error('existing');
+        // Never replace an outstanding request, including one from this author.
+        if(draft.exists)throw Error('existing');
         if(options.restore&&!options.restore.active())throw Error('session');
         tx.set(pending,{author:uid,base:old,created:FV().serverTimestamp(),next,
           ...(options.restore?{restoreMembers:options.restore.members}:{})});
@@ -2043,7 +2046,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.25.41d00c0b429e';
+  const installed='v104.26.fd86420663fe';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3309,7 +3312,78 @@ const BUD=[['식비',.15,/마트|이마트|홈플러스|롯데마트|코스트�
 let SVT=store.get('hc-svt','주식'),SPM=null,MYSP=null;
 // 내 지출 기록은 나만 읽는 저장소에 둠. 공개를 켰을 때만 함께 보는 저장소에 사본을 둠
 const mySp=w=>{const l=(PRO?.spend||{})[w]||{};return MYSP&&Object.keys(MYSP).length?MYSP:l};
-function spSync(){const me1=iAm()||WHO[0];if(!PRO)return;const sp={...(PRO.spend||{})};if(shOf(me1,'sp')&&MYSP&&Object.keys(MYSP).length)sp[me1]=MYSP;else if(db&&me)delete sp[me1];PRO.spend=sp}
+// Keep the approved snapshot intact until the server confirms a change.
+const waitingMessage='기존 요청이 승인 대기 중이에요. 공동 정보 변경을 먼저 확인해 주세요.';
+function changeIssue(b,message){
+ if(!b.isConnected){toast(message);return}
+ $('myChangeIssue')?.remove();
+ const p=document.createElement('p');p.id='myChangeIssue';p.className='changeIssue';
+ p.setAttribute('role','status');p.textContent=message;
+ (b.closest('.shr')||b).after(p);
+ p.scrollIntoView({block:'nearest'})
+}
+async function saveMyAction(b){
+ if(!PRO||!b.isConnected||moneySaving||profileSaving)return;
+ const scope=db,uid=me,owner=filterScope(),person=iAm(),base=PRO;
+ const current=()=>db===scope&&me===uid&&owner===filterScope()&&(!window.hcOwnsDevice||window.hcOwnsDevice());
+ const issue=msg=>{if(current())changeIssue(b,msg)};
+ if(!current())return;
+ if(scope?(!uid||!canWrite):window.FIREBASE_CONFIG?.apiKey){issue('계정 연결과 저장 권한을 확인해 주세요.');return}
+ const next={...base},input=SPM;
+ let mine=null,shared=true;
+ if(b.dataset.ownsv){
+  const id=$('ownid').value,p=parseEok($('ownp').value),d=$('ownd').value;
+  if(!id||!p){issue('단지를 선택하고 매수가를 억 원 단위로 입력해 주세요.');return}
+  next.own={id,p,d}
+ }else if(b.dataset.ownrm){
+  delete next.own
+ }else{
+  if(!person){issue('마이에서 본인을 먼저 선택해 주세요.');return}
+  const spend={...(base.spend||{})};
+  if(b.dataset.shk){
+   const flags={inc:shOf(person,'inc'),sp:shOf(person,'sp')};
+   flags[b.dataset.shk]=b.dataset.on==='1';
+   next.share={...base.share,[person]:flags};
+   if(b.dataset.shk==='sp'){
+    if(!flags.sp)delete spend[person];
+    else spend[person]=mySp(person);
+    next.spend=spend
+   }
+  }else if(b.dataset.spsave&&input?.ym){
+   mine={...mySp(person),...input.ms};
+   const months=Object.keys(mine).sort();
+   while(months.length>12)delete mine[months.shift()];
+   shared=!scope||shOf(person,'sp');
+   if(shared)next.spend={...spend,[person]:mine}
+  }else return
+ }
+ $('myChangeIssue')?.remove();
+ if(!scope){PRO=next;store.set('hc-pro',next);if(mine){MYSP=mine;SPM=null}renderUs();return}
+ if(shared&&(window.reviewPending||$('pendingNote')?.hidden===false)){issue(waitingMessage);return}
+ clearTimeout(CDT);moneySaving=true;b.disabled=true;b.setAttribute('aria-busy','true');
+ let personalSaved=false;
+ try{
+  if(mine){
+   await scope.doc('data/users/'+uid+'/spend').set({ms:mine,at:Date.now()});
+   if(!current())return;
+   personalSaved=true;MYSP=mine;
+   if(shared&&((base!==PRO&&JSON.stringify(base)!==JSON.stringify(PRO))||!shOf(person,'sp')))throw Error('changed')
+  }
+  const result=shared?await scope.doc('profile/couple').set({...next,by:uid,at:Date.now()},{editor:true}):null;
+  if(!current())return;
+  if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
+  if(result?.proposed)toast('승인 요청을 보냈어요. 승인 후 반영돼요.');
+  else toast(shared?'저장했어요.':'내 지출 기록에만 저장됐어요.')
+ }catch(e){
+  issue(personalSaved?'내 지출 기록에만 저장됐어요. 공동 정보 변경을 확인해 주세요.':
+    ['existing','pending','held'].includes(e?.message)?waitingMessage:
+    e?.message==='changed'?'공동 정보가 바뀌었어요. 최신 정보를 확인해 주세요.':
+    '저장하지 못했어요. 연결과 권한을 확인한 뒤 다시 시도해 주세요.')
+ }finally{
+  moneySaving=false;b.disabled=false;b.removeAttribute('aria-busy')
+ }
+}
+
 const BSMAP={'식비':'식비','카페/간식':'식비','술/유흥':'식비','교통':'교통·차량','자동차':'교통·차량','의료/건강':'보험·의료','보험':'보험·의료','온라인쇼핑':'쇼핑·생활','패션/쇼핑':'쇼핑·생활','생활':'쇼핑·생활','뷰티/미용':'쇼핑·생활','문화/여가':'여가·여행','여행/숙박':'여가·여행','교육/학습':'기타','경조/선물':'기타','자녀/육아':'기타','반려동물':'기타','미분류':'기타','통신':'통신','휴대폰':'통신','인터넷':'통신','관리비':'공과금·관리비','공과금':'공과금·관리비','월세':'공과금·관리비'};
 function spParse(txt){const ms={};let n=0;
   for(const ln of String(txt).split(/\r?\n/)){const c=ln.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)|\s{2,}/).map(x=>x.replace(/^"|"$/g,'').trim()).filter(Boolean);if(c.length<2)continue;
@@ -3349,8 +3423,8 @@ function flowHTML(){if(!PRO||!incSum())return '';const net=WHO.reduce((t,w)=>t+n
    <p class="nt" style="margin:8px 0 0">결혼·혼수·비상금은 위 현실 예산에서 따로 떼어 둬요 · 이 돈과 계약금은 예금·파킹통장에</p>
    <p class="sec" style="margin-top:14px">저축 방식</p><div class="chips">${['예금','혼합','주식'].map(t=>`<button class="chip sm" data-svt="${t}" aria-pressed="${SVT===t}">${t} 위주</button>`).join('')}</div>
    ${SVT==='주식'?`<div class="jhr r" style="margin-top:8px"><span><b>집 살 돈까지 전부 주식이면 위험</b><small>주가 30% 하락 시 매수 가능가 ${won(maxBuy())} → ${won(dn)} · 계약금(집값 10%)과 1년 내 쓸 돈은 매수 6~12개월 전부터 예금·파킹통장으로 · 그 이상은 주식 유지 가능</small></span></div>`:SVT==='혼합'?`<div class="jhr g" style="margin-top:8px"><span><b>균형 잡힌 방식</b><small>1년 내 쓸 돈은 예금, 3년 이상 돈은 투자</small></span></div>`:`<div class="jhr b" style="margin-top:8px"><span><b>안전하지만 물가만큼만</b><small>집 산 뒤 여유 자금은 연금저축·ISA 투자 검토</small></span></div>`}
-   <p class="sec" style="margin-top:14px">${esc(meW)} 카드 내역 분석 <small style="font-weight:500;color:var(--sub)">${shOf(meW,'sp')?'상대에게 공개 중':'나만 보기'}</small></p><p class="nt" style="margin:0 0 8px">뱅크샐러드 앱 → 설정 → 데이터 내보내기 → 받은 엑셀의 내역을 전체 복사해 붙여넣기 (모든 카드·1년치 한 번에) · 카드사 CSV 파일도 가능 · 가맹점 이름은 저장하지 않고 분류별 금액만 저장</p>
-   <label class="btn spup">내역 파일 올리기<input type="file" id="spfile" accept=".csv,.txt,.tsv" hidden></label><textarea id="sptxt" class="owi" rows="2" placeholder="또는 엑셀에서 복사해 여기에 붙여넣기" style="margin-top:6px"></textarea><button class="link" data-sprun="1" style="font-size:14px;margin-top:4px">붙여넣은 내역 분석</button>
+   <p class="sec" style="margin-top:14px">${esc(meW)} 카드 내역 분석 <small style="font-weight:500;color:var(--sub)">${shOf(meW,'sp')?'상대에게 공개 중':'나만 보기'}</small></p><p class="nt" style="margin:0 0 8px">카드번호와 계좌번호는 빼 주세요. CSV 파일이나 복사한 내역은 이 기기에서 분석하고, 저장할 때 월별 분류 금액과 건수만 남겨요.</p>
+   <label class="btn spup">내역 파일 올리기<input type="file" id="spfile" accept=".csv,.txt,.tsv" hidden></label><label class="spLabel" for="sptxt">또는 내역 붙여넣기</label><textarea id="sptxt" class="owi" rows="2" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="날짜, 분류, 금액(원)만 붙여넣기" style="margin-top:6px"></textarea><button class="link" data-sprun="1" style="font-size:14px;margin-top:4px">붙여넣은 내역 분석</button>
    ${spH}
    ${oth?`<p class="nt" style="margin-top:10px">${esc(oth)} 지출 · ${!shOf(oth,'sp')?'비공개':ol?ok[ok.length-1].slice(2).replace('-','.')+' '+Object.values(ol.cat||{}).reduce((t,v)=>t+v,0).toLocaleString()+'만':'기록 없음'}</p>`:''}
    ${keys.length>1?`<p class="nt" style="margin-top:10px">기록 ${keys.map(k=>`${k.slice(2).replace('-','.')} ${Object.values(sp[k].cat||{}).reduce((t,v)=>t+v,0).toLocaleString()}만`).join(' · ')}</p>`:''}
@@ -4158,7 +4232,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.25';let isAdmin=false;
+const BUILD='v104.26';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6663,12 +6737,10 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.vs){const id=b.dataset.vs,cur3=VSL.filter(x=>APT.some(a=>a.id===x));if(!cur3.includes(id)&&cur3.length>=3){toast('3곳까지 고를 수 있어요. 위 카드의 ✕로 하나를 먼저 빼 주세요');return}VSL=cur3.includes(id)?cur3.filter(x=>x!==id):[...cur3,id];store.set('hc-vs',VSL);const sl=document.querySelector('.vsl')?.scrollTop||0,y=scrollY;renderApt();const l2=document.querySelector('.vsl');if(l2)l2.scrollTop=sl;scrollTo(0,y)}
   else if(b.dataset.my){$('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');const [t,v]=b.dataset.my.split(':');tab=t;store.set('hc-tab',tab);if(t==='apt'){if(v==='fav'){hcIntake=false;ASEG='fav';store.set('hc-aseg',ASEG);AVW='list'}else if(['map','rank','talk','route','guide'].includes(v))AVW=v;else AVW='list';store.set('hc-avw',AVW)}render();scrollTo(0,0);if(v==='filter')afSheet();if(v==='alarm'){const d=[...document.querySelectorAll('#p-week details')].find(d=>d.querySelector('summary')?.textContent.trim()==='알림 설정');if(d){d.open=true;d.scrollIntoView({block:'start'})}}}
   else if(b.dataset.vsgo){AVW='rank';RK='vs';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0)}
-  else if(b.dataset.shk&&iAm()){const me=iAm(),cur={inc:shOf(me,'inc'),sp:shOf(me,'sp')};cur[b.dataset.shk]=b.dataset.on==='1';PRO.share={...(PRO.share||{}),[me]:cur};if(MYSP===null)MYSP=mySp(me);spSync();if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>toast('저장 권한이 없어요'));renderUs()}
+  else if(b.dataset.shk||b.dataset.spsave||b.dataset.ownsv||b.dataset.ownrm){await saveMyAction(b)}
   else if(b.dataset.svt){SVT=b.dataset.svt;store.set('hc-svt',SVT);renderUs()}
   else if(b.dataset.sprun){const r=spParse($('sptxt').value);if(!r.n){toast('날짜와 금액이 있는 내역을 찾지 못했어요');return}SPM=r;renderUs();toast(r.n+'건'+(r.mc>1?' · '+r.mc+'개월':'')+' 분석 완료')}
-  else if(b.dataset.spsave){if(!SPM||!SPM.ym)return;const mine={...mySp(iAm()||WHO[0]),...(SPM.ms||{})};const ks=Object.keys(mine).sort();while(ks.length>12)delete mine[ks.shift()];MYSP=mine;if(db&&me)db.doc('data/users/'+me+'/spend').set({ms:mine,at:Date.now()}).catch(()=>{});else PRO.spend={...(PRO.spend||{}),[iAm()||WHO[0]]:mine};spSync();SPM=null;if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).then(()=>toast('저장했어요')).catch(()=>toast('저장 권한이 없어요'));renderUs()}
-  else if(b.dataset.ownsv){const id=$('ownid').value,pr=Math.round(parseFloat($('ownp').value)*10000)||0,d=$('ownd').value;if(!id||!pr){toast('단지와 매수가를 넣어 주세요');return}PRO.own={id,p:pr,d};if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>toast('저장 권한이 없어요'));renderUs()}
-  else if(b.dataset.ownrm){delete PRO.own;if(db&&canWrite)db.doc('profile/couple').set({...PRO,at:Date.now()}).catch(()=>{});renderUs()}
+
   else if(b.dataset.bk==='out'){if(!PRO)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'커플부동산',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})})],{type:'application/json'}));a.download='커플부동산_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
   else if(b.dataset.pfs){pfStep(+b.dataset.pfs)}
   else if(b.dataset.pfx){
