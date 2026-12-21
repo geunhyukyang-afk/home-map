@@ -149,6 +149,18 @@ $('place').onchange=()=>{if(!leavePromo()){$('place').value=position;return}posi
 $('promo').oninput=e=>{if(e.target.id!=='place'){dirty=true;previewPromo()}};
 $('promo').onsubmit=e=>{e.preventDefault();savePromo(false)};
 $('dropAd').onclick=()=>savePromo(true);
+async function guardedSave(seq,ref,apply){
+ let open=true;
+ try{
+  await timed(db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);
+   // A timed-out read or transaction retry must never enqueue a new write.
+   if(!open||seq!==epoch)throw Error('expired');
+   if(!owner||auth.currentUser?.uid!==owner)throw Object.assign(Error('role'),{code:'unauthenticated'});
+   apply(tx,snap)
+  }),18000)
+ }finally{open=false}
+}
 async function savePromo(remove){
  if(saving||tab!=='promo'||!owner)return;
  const key=position,next=readPromo(),old=inventory[key],seq=epoch,ref=db.doc('pub/banners');
@@ -156,9 +168,8 @@ async function savePromo(remove){
  if(!confirm(positions[key]+' 배너를 '+(remove?'내릴까요?':'게시할까요?')))return;
  busy(true);message('변경 내용을 저장하고 있습니다.');
  try{
-  await db.runTransaction(async tx=>{
-   const snap=await tx.get(ref),slots={...snap.data()?.slots};
-   if(seq!==epoch||!owner||auth.currentUser?.uid!==owner)throw Error('role');
+  await guardedSave(seq,ref,(tx,snap)=>{
+   const slots={...snap.data()?.slots};
    if(stable(slots[key])!==stable(old))throw Error('conflict');
    if(remove)delete slots[key];else slots[key]=next;
    tx.set(ref,{slots})
@@ -168,14 +179,17 @@ async function savePromo(remove){
  }catch(e){
   if(seq!==epoch)return;
   if(denied(e))lock('게시 권한을 다시 확인하세요.',true);
-  else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장하지 못했습니다. 연결을 확인하세요.',true)
+  else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장 결과를 확인하지 못했습니다. 연결을 확인하세요.',true)
  }finally{if(seq===epoch){busy(false);previewPromo()}}
 }
 
+function canLeave(){
+  if(!owner||saving)return false;
+  if(tab==='notice'&&notice&&$('draft').value!==(notice.text||''))return confirm('작성 중인 공지를 저장하지 않고 이동할까요?');
+  return leavePromo()
+}
 function openTab(name){
-  if(!leavePromo())return;
-  if(!owner||saving)return;
-  if(tab==='notice'&&notice&&$('draft').value!==(notice.text||'')&&!confirm('작성 중인 공지를 저장하지 않고 이동할까요?'))return;
+  if(!canLeave())return;
   clear();tab=name;
   for(const b of document.querySelectorAll('[data-tab]')){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   text('title',({overview:'운영 현황',promo:'배너 관리',reports:'고객 문의',support:'고객 정보',notice:'홈 공지',exits:'탈퇴 사유'})[tab]);load()
@@ -267,12 +281,10 @@ async function commit(mode){
  const expected=stable(isReply?snap.data():notice);
  busy(true);
  try{
-   let open=true;
-   await timed(db.runTransaction(async tx=>{
-      const now=await tx.get(ref);
-      if(!open||seq!==epoch||!owner||stable(now.data()||{})!==expected)throw Error('changed');
+   await guardedSave(seq,ref,(tx,now)=>{
+      if(stable(now.data()||{})!==expected)throw Error('changed');
       if(isReply)tx.update(ref,{reply,st,updatedAt:stamp});else tx.set(ref,{text:body,at:stamp})
-   }),18000).finally(()=>{open=false});
+   });
    if(seq!==epoch)return;
    $('view').close();await load(isReply?'문의 처리 내용을 저장했습니다.':body?'공지를 게시했습니다.':'공지를 내렸습니다.')
  }catch(e){
@@ -288,7 +300,7 @@ $('save').onclick=()=>commit('reply');$('publish').onclick=()=>commit('publish')
 $('draft').oninput=preview;$('search').oninput=render;$('filter').onchange=render;
 $('prev').onclick=()=>{if(pages.length>1){pages.pop();load()}};
 $('next').onclick=()=>{if(lastPageDoc){pages.push(lastPageDoc);load()}};
-$('refresh').onclick=()=>{if(leavePromo())load()};
+$('refresh').onclick=()=>{if(canLeave())load()};
 $('retry').onclick=()=>location.reload();
 document.addEventListener('visibilitychange',()=>{
   const check=++roleCheck;
