@@ -1655,7 +1655,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.39</div></section>');
+    '<div class="version">커플부동산 · v104.40</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2096,7 +2096,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.39.2a2e11adf3c4';
+  const installed='v104.40.ae03971cafbd';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4542,7 +4542,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.39';let isAdmin=false;
+const BUILD='v104.40';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6388,7 +6388,7 @@ function cmHTML(a){return commuteButton(a)}
 function ckHTML(a){
   const my=ckOf(me,a.id),o=people().filter(u=>u!==me).map(u=>[u,ckOf(u,a.id)]).filter(r=>r[1].length);
   const expanded=$('sheet').open&&$('sh').querySelector('.ckf[open] [data-ick]')?.dataset.ick.startsWith(a.id+':');
-  return `<details class="ckf"${expanded?' open':''}><summary><b>임장 체크</b><span class="sbd ${my.length===CKL.length?'g':'b'}">${my.length}/${CKL.length}</span></summary>
+  return `<details class="ckf"${expanded?' open':''}><summary><b>임장 체크</b><span class="sbd ${my.length===CKL.length?'g':'b'}">${my.length}/${CKL.length}</span></summary><p class="nt">단지별 체크 내역은 커플 공간에 저장돼요. 연결한 상대도 확인할 수 있어요.</p>
    ${o.map(([u,l])=>`<p class="nt" style="margin:0 0 6px">${esc(nm(u))} ${l.length}개 확인</p>`).join('')}
    ${CKG.map(([g,I])=>`<p class="ckg">${g}</p><div class="ckl">${I.map(i=>`<button data-ick="${a.id}:${i}" aria-pressed="${my.includes(i)}"><i>${my.includes(i)?'✓':''}</i>${CKL[i]}</button>`).join('')}</div>`).join('')}</details>`;
 }
@@ -6994,7 +6994,7 @@ function aSheet(){
 
   if(SHI!==a.id){SHI=a.id;SHT='price'}
   const S3=trSum(a),age2=a.yr?` · ${a.yr}년 (${age}년차)`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
-  const TB=[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지']];
+  const TB=[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지·기록']];
   const body={price:()=>`${SL('sheet-price-top',a,c)}${adHTML(a)}${isVl(a)?`<details class="vlw"><summary><b>빌라 계약 전 꼭 확인 4가지</b></summary><ol><li><b>위반건축물</b> 건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요.</li><li><b>대출 한도</b> 실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.</li><li><b>주차·승강기</b> 세대당 1대가 안 되는 곳이 많아요.</li><li><b>되팔기</b> 아파트보다 오래 걸려요. 전세가가 매매가의 80%를 넘으면 피하세요.</li></ol></details>`:''}<p class="nt" style="margin:6px 0 0">${AAP[priceSlot(a)]?'넣은 가격 '+kr(c.P)+' · ':''}${(t=>t&&t[1]?t[1]+'층 · ':'')(ltT(a))}전용 ${a.ar||59}㎡ · 국토부 신고 거래</p>${szHTML(a)}${atnHTML(a)}${(j=>j?`<p class="pjl ${j.c}"><b>${j.w}</b> 계산 가격 ${kr(c.P)} · 최근 6개월 실거래 중간값 ${kr(j.base)} 대비 ${j.d>0?'+':''}${j.d}% <small>(${j.dt} 기준)</small></p>`:'')(prJ(a,c.P))}
    ${c.bad.length||c.unk.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}${c.unk.map(t=>`<em class="b">${esc(t)}</em>`).join('')}</div>`:''}
    <h3 class="h3b">시세 흐름</h3>${chart3(a)}
@@ -7021,7 +7021,7 @@ function aSheet(){
   ${PRO?grdHTML(a,c):''}<div class="acn"><div><span>보유 자금</span><b class="${c.q.best.ok?'g':'r'}">${!aCash()?'조건 미입력':c.q.best.ok?'예산 이내':'부족'}</b></div><div><span>거래 기록</span><b>${reportedCount(a)}</b></div><div><span>전세가율</span><b>${jr?jr+'%':'-'}</b></div><div><span>역 도보</span><b>${a.w!=null?a.w+'분':'-'}</b></div></div>
   ${window.hcNaver(a)}<div class="abt"><button class="vsadd" data-vsadd="${a.id}" aria-pressed="${VSL.includes(a.id)}">${VSL.includes(a.id)?'✓ 비교에 담김':'＋ 단지 비교'}</button></div>
   <div class="coupleNext"><p class="coupleNextStatus">${hs.length>=2?'둘 다 찜했어요. 일정을 정해 보세요.':!window.hcPairMember(me)?'단지 링크에는 개인 정보와 의견이 포함되지 않아요.':hs.length===1?'한 사람이 찜했어요. 상대 의견을 확인해 보세요.':'관심이 있으면 링크를 보내 같이 판단해 보세요.'}</p><button type="button" class="vsadd" data-share-home="${esc(a.id)}">이 단지 링크 공유</button>${hs.length>=2?`<button type="button" class="vsadd" data-plan-visit="${esc(a.id)}">임장·청약 일정 잡기</button>`:''}</div>
-  ${window.hcPairMember(me)?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>상대에게 보이는 의견${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">연결한 상대에게만 보여요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
+  ${window.hcPairMember(me)?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>상대에게 보이는 의견${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
   <div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}" aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
   <small class="nt">자료 · 국토교통부 신고 거래 / ${esc(NAT?.upd||"기준일 확인 필요")} · 해제 여부는 원문에서 확인하세요.</small>`;
@@ -7790,7 +7790,10 @@ dialog.fitEdit{width:min(100%,500px);max-height:92dvh;overscroll-behavior:contai
 .x-hm-fig figcaption span{min-width:0;word-break:break-all}
 .x-hm-pl{margin-top:10px}
 .x-hm-vis{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
-.x-hm-vis>summary{padding:13px 0;font-size:15px}
+.x-hm-vis>summary{padding:13px 0;font-size:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;line-height:1.5}
+.x-hm-vis>summary>:is(b,small,.pk){grid-column:1;white-space:normal;overflow-wrap:anywhere;margin:0;padding:0}
+.x-hm-vis>summary small{color:var(--mid);font-size:13px;font-weight:600}
+.x-hm-vis>summary::after{grid-column:2;grid-row:1/4;align-self:center}
 .x-hm-vis[open]{padding-bottom:14px}
 .x-hm-vr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .x-hm-vr span{min-width:0;word-break:keep-all}.x-hm-vr select{width:112px;flex:none}
@@ -9230,11 +9233,11 @@ function visitPanel(a){
   try{const WHO=X.WHO,T=WHO.map(w=>aCm(a,w)),cb=cmb(w=>aCm(a,w));
     if(cb?.o?.some(x=>x[1]==null)){line='카카오 미래 예측 · '+cb.o.flatMap((x,i)=>x[1]==null?[]:[esc(WHO[i])+' '+hm(x[1])]).join(' · ')}
     else if(cb&&cb.o&&cb.o.length===2){const m=cb.o.map(x=>x[1]);line=`카카오 미래 예측 · ${cb.o.map((x,i)=>esc(WHO[i])+' '+x[0]+' '+hm(Math.round(x[1]))).join(' · ')} · 차이 ${hm(Math.abs(Math.round(m[0])-Math.round(m[1])))}${T.some(t=>t&&t.est)?' · 시간 미확인':''}`}}catch{}
-  return `<details class="x-hm x-hm-vis" data-xhm="vis" data-id="${esc(a.id)}" data-xo="${esc(k)}"${op(k)}><summary><b>가족 확인 기록</b><span class="pk">${visitSummary(v)}</span></summary><div class="x-hm-body">
+  return `<details class="x-hm x-hm-vis" data-xhm="vis" data-id="${esc(a.id)}" data-xo="${esc(k)}"${op(k)}><summary><b>가족 확인 기록 보기</b><small>이 기기에만 저장 · 단지 공통</small><span class="pk">${visitSummary(v)}</span></summary><div class="x-hm-body">
   ${line?`<p class="x-hm-lead">${line}</p>`:''}
   ${VIS.map((t,i)=>`<label class="x-hm-vr"><span>${t}</span><select data-xvis="${i}">${VST.map(([x,y])=>`<option value="${x}"${v[i]===x?' selected':''}>${y}</option>`).join('')}</select></label>`).join('')}
   <p class="nt">학교 배정은 관할 교육지원청에, 진료가 되는지는 가기 전 병원에 확인하세요</p>
-  <p class="nt">이 기기에만 저장해요 · 공유와 자료 내려받기에서 빠져요 · 추천 순위에 넣지 않아요</p>
+  <p class="nt">평형을 바꿔도 같은 기록이 보여요. 공유·내려받기·추천에서 제외되며 로그아웃하면 지워질 수 있어요.</p>
   <div class="x-hm-row"><a class="x-hm-lk" href="https://www.schoolinfo.go.kr/" target="_blank" rel="noopener noreferrer">학교알리미 ↗</a><a class="x-hm-lk" href="https://www.childcare.go.kr/" target="_blank" rel="noopener noreferrer">아이사랑 ↗</a><a class="x-hm-lk" href="https://www.e-gen.or.kr/" target="_blank" rel="noopener noreferrer">응급의료포털 ↗</a></div></div></details>`;
 }
 
