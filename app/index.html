@@ -1601,7 +1601,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.23</div></section>');
+    '<div class="version">커플부동산 · v104.24</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2041,7 +2041,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.23.f27b24cc6e10';
+  const installed='v104.24.0b38e269488e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2739,7 +2739,7 @@ document.addEventListener('click',async e=>{
 });
 
 // 집 살 때 드는 돈(만원): 취득세(6억 이하 1%, 6~9억 구간 계산, 9억 초과 3%) + 지방교육세(취득세의 10%) + 전용 85㎡ 초과 시 농어촌특별세 0.2% − 생애최초 감면(12억 이하, 최대 200만) + 중개보수 상한 + 등기·법무 약 0.1%
-window.XBG={refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
+window.XBG={get commuteCount(){return commuters().length},refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
  const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001;
  return{tax:Math.round(t+edu+nong-cut),br:Math.round(br),reg:Math.round(reg),cut:Math.round(cut),sum:Math.round(t+edu+nong-cut+br+reg)}}
 function loans(Pr,a,x){
@@ -3896,7 +3896,7 @@ function unitTrip(x,u){
  <button type="button" id="unitSearch">카카오에서 위치 찾기</button><div id="unitMatches" role="status"></div>
  <p class="unitOrigin">${pin?'직접 선택한 위치 · '+esc(pin.n)+'<br>'+esc(pin.address):unitPrompt}</p>
  <div id="unitMap" hidden aria-label="출발지와 저장한 직장 지도"></div>
- ${pin&&points.length?commuteButton({n:pin.n,ll:pin.ll,id:pin.key}).replace('두 사람 출근길 비교',active.length===1?'출근길 확인':'두 사람 출근길 비교'):''}
+ ${pin&&points.length?commuteButton({n:pin.n,ll:pin.ll,id:pin.key}):''}
  <small>교통 조회 전에는 소요 시간과 도착 가능 여부를 확정할 수 없어요.</small>`:''}</details>`
 }
 async function drawUnitMap(details){
@@ -4071,7 +4071,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.23';let isAdmin=false;
+const BUILD='v104.24';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5052,9 +5052,9 @@ function imSteps(a){const f=a.inf||{},e=a.env||{},pk=parseFloat(a.park)||0,E=enc
 function imHTML(a){const S=imSteps(a);
   return `<h3 class="h3b">현장에서 확인할 곳</h3>
   <div class="imc">${S.map((r,i)=>`<div><i>${i+1}</i><span><b>${r[0]} ${esc(r[1])}</b><small>${esc(r[2])}</small></span>${r[3]?`<a href="${esc(r[3])}" target="_blank" rel="noopener">지도</a>`:''}</div>`).join('')}</div>
-  <p class="nt">1차 토요일 오후 1시 · 2차 평일 밤 9시 (주차·소음) · 출근 시간 실측은 실제 출발 시각에</p>`}
+  <p class="nt">1차 토요일 오후 1시 · 2차 평일 밤 9시 (주차·소음)${commuters().length?' · 출근 시간 실측은 실제 출발 시각에':''}</p>`}
 let FPT={};
-window.XH={get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get hm(){return hm},get aCm(){return aCm},get cmb(){return cmb},get rsvOf(){return rsvOf},get hasMoney(){return hasMoney},get TODAY(){return TODAY},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get INS(){return INS},get APT(){return APT}};function fpHTML(a){const TY=[...new Set([...(a.tys||[]).map(t=>Math.round(t[0])),Math.round(a.ar||59)])].sort((x,y)=>x-y),STD=[49,59,74,84,114].filter(v=>!TY.some(t=>Math.abs(t-v)<=3)),ar=FPT[a.id]||TY[0],p=ar/3.3058,known=TY.includes(ar),E=encodeURIComponent,ty=(a.tys||[]).find(t=>Math.round(t[0])===ar);
+window.XH={get commuteCount(){return commuters().length},get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get hm(){return hm},get aCm(){return aCm},get cmb(){return cmb},get rsvOf(){return rsvOf},get hasMoney(){return hasMoney},get TODAY(){return TODAY},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get INS(){return INS},get APT(){return APT}};function fpHTML(a){const TY=[...new Set([...(a.tys||[]).map(t=>Math.round(t[0])),Math.round(a.ar||59)])].sort((x,y)=>x-y),STD=[49,59,74,84,114].filter(v=>!TY.some(t=>Math.abs(t-v)<=3)),ar=FPT[a.id]||TY[0],p=ar/3.3058,known=TY.includes(ar),E=encodeURIComponent,ty=(a.tys||[]).find(t=>Math.round(t[0])===ar);
   // 전용면적별 대표 구조 (판상형 기준 예시): [x,y,w,h,이름,종류]
   const S=p<15?[[0,14,90,80,'방2','r'],[90,14,120,80,'거실','l'],[210,14,90,80,'안방','r'],[0,94,60,66,'욕실','w'],[60,94,60,66,'현관','e'],[120,94,180,66,'주방·식당','k']]
    :p<30?[[0,14,62,80,'방3','r'],[62,14,62,80,'방2','r'],[124,14,90,80,'거실','l'],[214,14,86,80,'안방','r'],[0,94,52,66,'욕실','w'],[52,94,56,66,'현관','e'],[108,94,106,66,'주방·식당','k'],[214,94,40,66,'드레스','d'],[254,94,46,66,'욕실','w']]
@@ -5145,7 +5145,7 @@ const cmG=m=>m==null?'':m<=20?'S':m<=30?'A':m<=45?'B':m<=60?'C':m<=75?'D':m<=90?
 const GP={S:5,A:4,B:3,C:2,D:1,E:.5,F:0},gAvg=L=>{if(!L.length)return'';const v=L.reduce((x,g)=>x+GP[g],0)/L.length;return v>=4.5?'S':v>=3.6?'A':v>=2.8?'B':v>=2?'C':v>=1.2?'D':v>=.6?'E':'F'};
 const aGr=(a,c)=>{const o=c.q.best,cb=cmb(w=>aCm(a,w)),m=incSum()/12,r=c.P?o.gap/c.P:0,pr=m&&o.pay?o.pay/m:null,ag=a.yr?now.getFullYear()-a.yr:null;
  const G=[['출퇴근',cb?cmG(cb.mx):''],['자금',!aCash()?'':o.ok?(r>=.1?'S':r>=.03?'A':'B'):c.soon?(c.soon<=6?'C':c.soon<=12?'D':'F'):'F'],['월 부담',pr==null?'':pr<=.2?'S':pr<=.25?'A':pr<=.3?'B':pr<=.35?'C':pr<=.4?'D':'F'],['역',a.w==null?'':a.w<=5?'S':a.w<=10?'A':a.w<=15?'B':a.w<=20?'C':'D'],['연식',ag==null?'':ag<=5?'S':ag<=10?'A':ag<=20?'B':ag<=30?'C':'D']].filter(x=>x[1]);
- const pending=!cb?'통근 미확인':cb.late?'통근 한도 초과':cb.missingLimit?'통근 한도 미설정':!aCash()?'자금 미입력':'';
+ const pending=!commuters().length?(!aCash()?'자금 미입력':'통근 제외'):!cb?'통근 미확인':cb.late?'통근 한도 초과':cb.missingLimit?'통근 한도 미설정':!aCash()?'자금 미입력':'';
  if(pending)return {G,t:'',pending};
  let t=gAvg(G.map(x=>x[1]));const cg=cb?cmG(cb.mx):'';if(cg&&'DEF'.includes(cg)&&'SAB'.includes(t))t='C';return{G,t}};
 const gradeBadge=({t,pending})=>t?`<em class="cg ${cmGc(t)}">종합 ${t} · ${GW[t]}</em>`:`<em class="b">${pending||'등급 보류'}</em>`;
@@ -6080,7 +6080,7 @@ function rideReturn(parent,key){
    if(parent.open&&trigger?.dataset.ride===key)trigger.click()
  }
 }
-const commuteButton=a=>a.ll?`<button type="button" class="goRide" data-ride="${esc(JSON.stringify([a.n,a.ll,a.id]))}">두 사람 출근길 비교 <span>도착 시각 기준　›</span></button>`:'';
+const commuteButton=a=>a.ll&&commuters().length?`<button type="button" class="goRide" data-ride="${esc(JSON.stringify([a.n,a.ll,a.id]))}">${commuters().length===1?'출근길 확인':'두 사람 출근길 비교'} <span>도착 시각 기준　›</span></button>`:'';
 window.commuteButton=commuteButton;
 const asKst=t=>new Date(t+32400000).toISOString(),fmt=t=>asKst(t).slice(11,16);
 const rideTime=value=>typeof value==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
@@ -6130,8 +6130,9 @@ function rideLinks(n,ll,to,work,drive){
  return `<div class="roadLinks"><a href="${esc(k)}" target="_blank" rel="noopener noreferrer">카카오맵${to?' 경로':' 위치'} ↗</a><a href="${esc(nav)}"${to?'':' target="_blank"'} rel="noopener noreferrer">네이버 지도${to?' 앱':' 위치'} ↗</a></div><small>${to?'도착지 · '+esc(work||'저장한 회사')+' · 경로의 양 끝을 확인하세요.':'회사 좌표가 없어 단지 위치만 열어요. 지도에서 회사와 도착 시각을 지정해 주세요.'}</small>`;
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-ride]');if(!b)return;
- const [name,ll,id]=JSON.parse(b.dataset.ride),d=document.createElement('dialog');d.className='rides';d.setAttribute('aria-label','출근길 비교');
+ const b=e.target.closest('[data-ride]');if(!b||!commuters().length)return;
+ const solo=commuters().length===1;
+ const [name,ll,id]=JSON.parse(b.dataset.ride),d=document.createElement('dialog');d.className='rides';d.setAttribute('aria-label',solo?'출근길 확인':'출근길 비교');
  const people=WHO.slice(),offices=people.map(officeFor),labels=people.map(w=>PRO?.work?.[w]||'');
  const jobMask=commuteMask();const tripId='apt-'+id;
  let capacity=roadCapacity(),drivers=driverMask(tripId);
@@ -6140,7 +6141,7 @@ document.addEventListener('click',async e=>{
  const options=()=>[[0,commuters().length===2?'둘 다 대중교통':'대중교통'],[1,people[0]+' 운전'],[2,people[1]+' 운전'],[3,'둘 다 운전']].filter(([k])=>allowed(k)).map(([k,label])=>`<option value="${k}" ${drivers===k?'selected':''}>${esc(label)}</option>`).join('');
  const defaults=people.map(w=>[PRO?.wt?.[w]?.in||'',PRO?.wt?.[w]?.days,limOf(w),PRO?.wlu?.[w]]);
  let ready=false,servicesOn={};
- d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>두 사람 출근길</b></header><article><h2>${esc(name)}</h2><p>각자 회사에 도착할 시각을 입력하세요. 걷거나 주차할 시간은 여유에 더해주세요.</p>
+ d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>${solo?'출근길 확인':'두 사람 출근길'}</b></header><article><h2>${esc(name)}</h2><p>${solo?'':'각자 '}회사에 도착할 시각을 입력하세요. 걷거나 주차할 시간은 여유에 더해주세요.</p>
  <label class="rideChoice"><span></span><select aria-label="출근 교통수단과 운전자" style="display:block;width:100%;min-height:46px;margin:6px 0;padding:8px 12px;background:var(--pale);color:var(--ink2);border:1px solid var(--hc);font:600 16px system-ui;border-radius:11px">${options()}</select></label>
  <p class="transitHint">대중교통 자동 조회 미연결 · 지도에서 출근일과 도착 시각을 지정해 확인한 시간을 입력하세요.</p>
  ${WHO.map((w,i)=>{
@@ -7482,15 +7483,16 @@ function readForm(form){
 /* ── 우리 둘에게 맞을까 ── */
 function fitWords(a,c){
   const r=fitResult(a,c),est=G.WHO.some(w=>{const t=aCm(a,w);return t&&t.est});
-  const warning=!r.cb?'통근 미확인':r.cb.late||r.limits.length?'통근 한도 초과':r.cb.missingLimit?'통근 한도 미설정':r.gap<0?'목돈 부족':!r.limit?'월 상한 미확인':r.burden>r.limit?'월 부담 초과':a.w==null?'역 거리 확인 필요':!r.cb?'통근 시간 확인 필요':est?'통근 시간은 추정':'조건 통과';
-  const good=r.direct.length===2&&r.direct.every(x=>x&&x.vote===1)?'둘 다 좋아요':a.w!=null&&a.w<=10?'역 걸어서 '+a.w+'분':r.cb?'긴 쪽 편도 '+r.cb.mx+'분':'교통 정보 부족';
+  const count=G.commuteCount;
+  const warning=count&&!r.cb?'통근 미확인':r.cb?.late||r.limits.length?'통근 한도 초과':r.cb?.missingLimit?'통근 한도 미설정':r.gap<0?'목돈 부족':!r.limit?'월 상한 미확인':r.burden>r.limit?'월 부담 초과':a.w==null?'역 거리 확인 필요':!count?'통근 제외':est?'통근 시간은 추정':'조건 통과';
+  const good=r.direct.length===2&&r.direct.every(x=>x&&x.vote===1)?'둘 다 좋아요':a.w!=null&&a.w<=10?'역 걸어서 '+a.w+'분':r.cb?(count===1?'편도 ':'긴 쪽 편도 ')+r.cb.mx+'분':count?'교통 정보 부족':'';
   const money=r.gap<0?show(-r.gap)+' 모자라요':show(r.gap)+' 남아요';
   return {r,warning,good,money};
 }
 function fitCompact(a,c){
   if(!G.PRO||!F().active)return '';
   const {warning,good,money}=fitWords(a,c);
-  return `<span class="xb-cf">${esc(good)} · ${esc(warning)}<br>비용을 뺀 뒤 ${money}</span>`;
+  return `<span class="xb-cf">${good?esc(good)+' · ':''}${esc(warning)}<br>비용을 뺀 뒤 ${money}</span>`;
 }
 function fitExplain(a,c){
   if(!G.PRO)return '';
@@ -7498,7 +7500,7 @@ function fitExplain(a,c){
   const time=G.WHO.map((w,i)=>{const mm=r.cb&&r.cb.o[i]?r.cb.o[i][1]:null,t=aCm(a,w);return mm==null?'':esc(w)+' '+mm+'분'+(t?.source?' '+esc(t.source):' 미확인')}).filter(Boolean).join(' · ');
   const months=N(f.saving)&&r.gap<0?Math.ceil(-r.gap/N(f.saving)):0;
   return `<details class="more xb-fx" data-xbk="fx"${op('fx')}><summary>우리 둘에게 맞을까? · ${esc(warning)}</summary>
-  <p><b>${esc(good)}</b><br>${time||'입지 탭에서 교통수단과 두 사람의 출근 경로를 확인하세요.'}</p>
+  <p>${good?'<b>'+esc(good)+'</b><br>':''}${time||(!G.commuteCount?'두 분 모두 직장 없음 · 통근 제외':G.commuteCount===1?'입지 탭에서 교통수단과 출근 경로를 확인하세요.':'입지 탭에서 교통수단과 두 사람의 출근 경로를 확인하세요.')}</p>
   <p>가진 돈 ${show(aCash())} − 기본 예비비 ${show(rsvSum())} − 추가 목돈 ${show(N(f.reserve))} − 필요 현금 ${show(o.need)}<br><b class="${r.gap<0?'r':''}">${money}</b>${months?'<br>가격과 금리가 그대로면 약 '+months+'개월 더 모아야 해요':''}</p>
   <p>대출 ${show(o.amt||0)} · 30년 동안 매달 같은 금액<br>월 상환 ${show(o.pay||0)} → 금리 +${N(f.shock)}%p면 ${show(r.stress)}<br>육아비 · 소득 감소 · 기존 대출까지 월 ${show(r.burden)} / 상한 ${r.limit?show(r.limit):'미확인'}</p>
   ${s.active?'':'<p class="nt" style="margin-top:0">맞춤 조건이 꺼져 있어 추가 목돈 · 육아비 · 금리 상승은 0으로 봤어요.</p>'}
@@ -8417,17 +8419,17 @@ async function drawPlans(d){
 }
 
 /* ───────── 3. 가족 확인 기록 ───────── */
-const VIS=['두 사람의 출퇴근과 늦은 귀갓길','통학구역과 실제 배정될 학교','등하굣길 횡단보도와 차량 드나드는 곳','돌봄 대기와 하원 시간','밤 소아 진료와 응급실 가는 길','창문·난간과 유모차 다니는 길'];
+const VIS=['늦은 귀갓길과 출퇴근(해당 시)','통학구역과 실제 배정될 학교','등하굣길 횡단보도와 차량 드나드는 곳','돌봄 대기와 하원 시간','밤 소아 진료와 응급실 가는 길','창문·난간과 유모차 다니는 길'];
 const VST=[['','미확인'],['ok','직접 확인'],['risk','우려 있음'],['skip','해당 없음']];
 const visGet=id=>{const o=store.get(visKey(id),[]);return VIS.map((_,i)=>['ok','risk','skip'].includes(o?.[i])?o[i]:'')};
 const visitSummary=v=>{const n=x=>v.filter(t=>t===x).length;return '확인 '+n('ok')+' · 우려 '+n('risk')+' · 미확인 '+n('')};
 function visitPanel(a){
-  const v=visGet(a.id),k='vis-'+a.id;let line='경로 미확인 · 두 사람 출근길 비교에서 도착 시각과 교통 정보를 확인하세요.';
+  const v=visGet(a.id),k='vis-'+a.id;let line=!X.commuteCount?'':X.commuteCount===1?'출근길 확인에서 도착 시각과 교통 정보를 확인하세요.':'경로 미확인 · 두 사람 출근길 비교에서 도착 시각과 교통 정보를 확인하세요.';
   try{const WHO=X.WHO,T=WHO.map(w=>aCm(a,w)),cb=cmb(w=>aCm(a,w));
     if(cb?.o?.some(x=>x[1]==null)){line='카카오 미래 예측 · '+cb.o.flatMap((x,i)=>x[1]==null?[]:[esc(WHO[i])+' '+hm(x[1])]).join(' · ')}
     else if(cb&&cb.o&&cb.o.length===2){const m=cb.o.map(x=>x[1]);line=`카카오 미래 예측 · ${cb.o.map((x,i)=>esc(WHO[i])+' '+x[0]+' '+hm(Math.round(x[1]))).join(' · ')} · 차이 ${hm(Math.abs(Math.round(m[0])-Math.round(m[1])))}${T.some(t=>t&&t.est)?' · 시간 미확인':''}`}}catch{}
   return `<details class="x-hm x-hm-vis" data-xhm="vis" data-id="${esc(a.id)}" data-xo="${esc(k)}"${op(k)}><summary><b>가족 확인 기록</b><span class="pk">${visitSummary(v)}</span></summary><div class="x-hm-body">
-  <p class="x-hm-lead">${line}</p>
+  ${line?`<p class="x-hm-lead">${line}</p>`:''}
   ${VIS.map((t,i)=>`<label class="x-hm-vr"><span>${t}</span><select data-xvis="${i}">${VST.map(([x,y])=>`<option value="${x}"${v[i]===x?' selected':''}>${y}</option>`).join('')}</select></label>`).join('')}
   <p class="nt">학교 배정은 관할 교육지원청에, 진료가 되는지는 가기 전 병원에 확인하세요</p>
   <p class="nt">이 기기에만 저장해요 · 공유와 자료 내려받기에서 빠져요 · 추천 순위에 넣지 않아요</p>
