@@ -723,6 +723,9 @@ dialog.buyChoice{width:min(90%,410px);max-height:88dvh;position:fixed;inset:0;ma
 </style>
 
 <style>
+#p-calc>.tabs{background:#eff4f3;gap:4px}
+#p-calc>.tabs button{min-height:46px;font-size:15px;color:#425857}
+#p-calc>.tabs button[aria-pressed=true]{background:#006457;color:white;box-shadow:none}
 #p-apt>.tabs.aseg,main section .sw2{background:none!important;border:0!important;border-bottom:1px solid #e5eaea!important;border-radius:0!important;gap:0!important;padding:0!important;margin:0 0 18px!important}
 #p-apt>.aseg .tab,main section .sw2 button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:48px!important;font-size:16px!important;font-weight:550!important;color:#586872!important}
 #p-apt>.aseg .tab[aria-selected=true],main section .sw2 button[aria-pressed=true]{background:white!important;color:#005f51!important;box-shadow:inset 0 -3px #006655!important;font-weight:750!important}
@@ -1520,7 +1523,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.19</div></section>');
+    '<div class="version">커플부동산 · v104.20</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1776,7 +1779,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.19.402057404d67';
+  const installed='v104.20.f5b7c1904d19';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -1948,7 +1951,7 @@ a.hcSponsor:active{opacity:.8}
     <div id="x-my"></div>
   </section>
 
-  <section id="p-calc" role="tabpanel" aria-labelledby="tb-calc" hidden></section>
+  <section id="p-calc" role="tabpanel" aria-label="계산기" hidden></section>
   <section id="p-plan" role="tabpanel" aria-labelledby="tb-us" hidden></section>
   <section id="p-apt" role="tabpanel" aria-labelledby="tb-apt" hidden></section>
   <section id="p-ben" role="tabpanel" aria-labelledby="tb-ben" hidden></section>
@@ -3640,7 +3643,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.19';let isAdmin=false;
+const BUILD='v104.20';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -3765,7 +3768,7 @@ function jloans(Dp){
 }
 function calcView(){
   const m=MO(),b=CK==='buy';
-  return `<div class="tabs" style="grid-template-columns:1fr 1fr;margin-top:16px" role="group" aria-label="계산 종류"><button class="tab" data-ck="buy" aria-selected="${b}">매매·분양</button><button class="tab" data-ck="jeonse" aria-selected="${!b}">전세</button></div>
+  return `<div class="tabs" style="grid-template-columns:1fr 1fr;margin-top:16px" role="group" aria-label="계산 종류"><button class="tab" data-ck="buy" aria-pressed="${b}">매매·분양</button><button class="tab" data-ck="jeonse" aria-pressed="${!b}">전세</button></div>
   <form id="calc" class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px" onsubmit="return false">
    <label class="pf">${b?'분양가·매매가':'전세 보증금'} (억)<input id="c-price" aria-describedby="priceSource" inputmode="decimal" placeholder="예: 4.8" value="${b&&noticeCap()?noticeCap()/10000:''}"><small id="priceSource"></small></label>
    <label class="pf">집에 쓸 돈 (만원)<input id="c-cash" aria-describedby="cashSource" inputmode="numeric" value="${m.save?Math.max(0,m.save-rsvSum()):''}" placeholder="예: 8000"><small id="cashSource"></small></label>
@@ -4065,9 +4068,45 @@ async function saveLife(patch,field){
   }
 }
 
+// Drafts stay in this page only. Rebuild the form, not the navigation or focused switch.
+const calcDrafts=new Map();
+function switchCalc(s){
+ const prev=s.dataset.ck;
+ const old=$('calc');
+ if(prev&&old){
+   const draft={term:$('c-term')?.value,extra:{}};
+   for(const id of ['c-price','c-cash']){
+     const input=$(id);
+     if(input.dataset.manual)draft[id]=input.value
+   }
+   for(const input of old.querySelectorAll('[data-xbc]')){
+     const k=input.dataset.xbc;
+     draft.extra[k]={value:input.value,base:window.X_budget?.F()[k]}
+   }
+   calcDrafts.set(prev,draft)
+ }
+ if(!old)s.insertAdjacentHTML('beforeend',calcView());
+ else{
+   const template=document.createElement('template');
+   template.innerHTML=calcView();
+   old.replaceWith(template.content.querySelector('#calc'));
+   for(const button of s.querySelectorAll('button[data-ck]'))button.setAttribute('aria-pressed',String(button.dataset.ck===CK))
+ }
+ s.dataset.ck=CK;
+ const draft=calcDrafts.get(CK);
+ if(!draft)return;
+ for(const id of ['c-price','c-cash'])if(Object.hasOwn(draft,id)){
+   $(id).value=draft[id];$(id).dataset.manual='true'
+ }
+ if($('c-term')&&draft.term)$('c-term').value=draft.term;
+ for(const input of $('calc').querySelectorAll('[data-xbc]')){
+   const k=input.dataset.xbc,entry=draft.extra[k];
+   if(entry&&entry.base===window.X_budget?.F()[k])input.value=entry.value
+ }
+}
 function renderCalc(){
   if(!window.hcCalcCheck){window.hcReadyCalc=renderCalc;return}
-  const s=$('p-calc');if(s.dataset.ck!==CK){s.innerHTML=calcView();s.dataset.ck=CK}
+  const s=$('p-calc');if(s.dataset.ck!==CK)switchCalc(s)
   const price=$('c-price');
   if(price&&!price.dataset.manual)price.value=CK==='buy'&&noticeCap()?noticeCap()/10000:'';
   const c=$('c-cash');if(c&&!c.dataset.manual)c.value=hasMoney()?Math.max(0,MO().save-rsvSum()):'';
@@ -6811,19 +6850,71 @@ function fitVector(a,c){
     a.w==null?0:clip(1-a.w/30),
     a.yr?clip(1-(G.now.getFullYear()-a.yr)/50):0]);
 }
+// Calibrate only from explicit ratings. One example is withheld per prediction.
+const tunedVotes=new WeakMap();
+function ratingExamples(votes,i){
+ let cache=tunedVotes.get(votes);
+ if(!cache){cache=new Map();tunedVotes.set(votes,cache)}
+ if(!cache.has(i)){
+   const rows=[];
+   for(const [key,pair] of Object.entries(votes)){
+     const e=pair?.[i];
+     if(e&&[1,-1].includes(e.vote)&&Array.isArray(e.vec)&&e.vec.length===5&&
+       e.vec.every(x=>Number.isFinite(x)&&x>=0&&x<=1))rows.push({key,vote:e.vote,vec:e.vec})
+   }
+   cache.set(i,rows)
+ }
+ return cache.get(i)
+}
+function checkedFocus(votes,i,skipRoad){
+ if(!votes||typeof votes!=='object')return -1;
+ const rows=ratingExamples(votes,i),cache=tunedVotes.get(votes);
+ const key=i+':'+!!skipRoad;
+ if(cache.has(key))return cache.get(key);
+ const samples=rows.slice(-40);
+ const good=samples.filter(e=>e.vote===1).length;
+ let best=-1;
+ if(good>=3&&samples.length-good>=3&&samples.length>=8){
+   const errors=focus=>{
+     let pos=0,neg=0;
+     for(let j=0;j<samples.length;j++){
+       const e=samples[j],prediction=similarVotes(samples,e.key,e.vec,skipRoad,focus).score;
+       const loss=(prediction-e.vote)**2;
+       if(e.vote===1)pos+=loss;else neg+=loss
+     }
+     return [pos/good,neg/(samples.length-good)]
+   };
+   const base=errors(-1);
+   let limit=base[0]+base[1]-.02;
+   for(let k=skipRoad?1:0;k<5;k++){
+     if((k===0||k>=3)&&samples.some(e=>!e.vec[k]))continue;
+     const loss=errors(k);
+     if(loss[0]<=base[0]&&loss[1]<=base[1]&&loss[0]+loss[1]<limit){
+       limit=loss[0]+loss[1];best=k
+     }
+   }
+ }
+ cache.set(key,best);
+ return best
+}
 function preference(votes,id,i,vec,skipRoad){
+ if(!votes||typeof votes!=='object')return {score:0,used:0};
+ const focus=votes[id]?.[i]?-1:checkedFocus(votes,i,skipRoad);
+ const trusted=(focus===0||focus>=3)&&!vec[focus]?-1:focus;
+ return similarVotes(ratingExamples(votes,i),id,vec,skipRoad,trusted)
+}
+function similarVotes(samples,hold,vec,skipRoad,focus){
  const examples=[];
- for(const [key,pair] of Object.entries(votes)){
-   if(key===id)continue;
-   const e=pair?.[i];
-   if(!e||![1,-1].includes(e.vote)||!Array.isArray(e.vec)||e.vec.length!==5)continue;
-   let sum=0,n=0;
+ for(const e of samples){
+   const key=e.key;if(key===hold)continue;
+   let sum=0,n=0,valid=0;
    for(let j=0;j<5;j++){
      if(j===0&&(skipRoad||!e.vec[j]||!vec[j]))continue;
      const v=e.vec[j];if(!Number.isFinite(v)||v<0||v>1||!Number.isFinite(vec[j]))continue;
-     sum+=(v-vec[j])**2;n++
+     const scale=j===focus?3:1;
+     sum+=scale*(v-vec[j])**2;n+=scale;valid++
    }
-   if(n<3)continue;
+   if(valid<3)continue;
    const w=Math.exp(-8*sum/n);
    if(w>=.15)examples.push({w,vote:e.vote,key})
  }
@@ -7102,7 +7193,7 @@ document.addEventListener('submit',e=>{
   if(saveFit({...F(),...r.v,active:true})){DRAFT=null;G.AW='bal';store.set('hc-aw','bal');blur();keepY(renderApt);toast('두 사람 조건을 적용했어요 · 종합순으로 보여요')}
 });
 
-window.X_budget={F,passesBudget,preference,fitResult,fitVector,budgetCase,rawCost,saveFit,bankIncome};
+window.X_budget={F,passesBudget,preference,checkedFocus,fitResult,fitVector,budgetCase,rawCost,saveFit,bankIncome};
 })();
 
 </script>
