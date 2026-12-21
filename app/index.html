@@ -526,6 +526,12 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 .spw{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;font-size:14px}
 .spw i{grid-column:1/-1;grid-row:2}.spw small{grid-row:3;grid-column:1/-1;font-size:13px;text-align:right}.spw b{font-variant-numeric:tabular-nums}
 .spTotal{background:#edf7f3;border-radius:12px;color:#12483f}
+.zeroHelp{margin:4px 0 10px;font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;color:var(--sub)}
+.zeroHelp{padding-left:9px;border-left:3px solid var(--grn)}
+.recordNote{font-size:14px;line-height:1.5;word-break:keep-all;margin:4px 0 10px;overflow-wrap:anywhere;color:var(--sub)}
+.spw.noref{padding:9px 0;border-bottom:1px solid var(--line);row-gap:0}
+.recordNote{background:var(--soft);padding:10px 12px;border-radius:10px}
+.spTotal.noIncome small{margin-top:4px}
 .spup{display:flex;align-items:center;justify-content:center;width:100%;border:0;cursor:pointer}
 .shr{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.shr span{flex:1}.shr b{display:block;font-size:15px}.shr small{display:block;font-size:13px;color:var(--sub)}.tgl{flex:none;width:52px;height:32px;border-radius:16px;border:0;background:#d1d6db;position:relative;cursor:pointer;padding:0;min-height:0}.tgl i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.tgl[aria-checked=true]{background:#03c75a}.tgl[aria-checked=true] i{left:23px}
 
@@ -1617,7 +1623,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.28</div></section>');
+    '<div class="version">커플부동산 · v104.29</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2058,7 +2064,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.28.4c1047049224';
+  const installed='v104.29.2b46a484cd4a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2943,8 +2949,8 @@ function proForm(){
   const m={...M0,...(p.money||{})},lock=!!(db&&me&&canWrite&&(OURS()||p.who)&&!iAm()),mine=lock?[]:iAm()?[iAm()]:WHO,LK='<small style="color:var(--sub)">먼저 마이 화면 위에서 "나는 누구인가요"를 골라 주세요 · 각자 자기 칸만 적고, 합계는 자동으로 더해져요</small>',sel=(n,L,v)=>`<select name="${n}">${L.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('')}</select>`;
   const S=[
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
-   ${recordFields(w)}<label class="pf">세전 연봉(만원)<input name="inc-${w}" inputmode="numeric" value="${p.inc?.[w]||''}" placeholder="예: 4000"></label>
-   <label class="pf">내 자산 (만원, 청약통장 빼고)<input name="asset-${w}" inputmode="numeric" value="${aOf(m.assets,w)||''}" placeholder="예: 9000"></label>
+   ${recordFields(w)}<label class="pf">세전 연봉(만원)<input name="inc-${w}" inputmode="numeric" value="${p.inc?.[w]??''}" placeholder="예: 4000"></label>
+   <label class="pf">내 자산 (만원, 청약통장 빼고)<input name="asset-${w}" inputmode="numeric" value="${aOf(m.assets,w)||(m.assets?.[w]?.합계===0?0:'')}" placeholder="예: 9000"></label><p class="zeroHelp">연봉이 없으면 0을 입력하세요. 연봉을 비우면 기존 값이 지워지고, 자산을 비우면 기존 금액이 유지돼요.</p>
    <label class="pf">생년월일<input name="birth-${w}" type="date" value="${p.birth?.[w]||''}"></label>
    <label class="pf">현 회사 입사일<input name="join-${w}" type="date" value="${p.join?.[w]||''}"><small class="duration">${serviceLength(p.join?.[w])}</small></label>
    <label class="pf">청약통장 가입한 달<input name="acct-${w}" type="month" value="${p.acct?.[w]||''}"></label>
@@ -3189,13 +3195,24 @@ new MutationObserver(()=>{
 
 function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'#3182f6':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfv').style.display=PFS===n-1?'':'none';scrollTo(0,0)}
 // 가입 뒤 순서: 커플 연결 → 내 정보 → 직장·사는 곳 → 카드 내역 → 보험. 덜 끝난 것이 있을 때만 보임
-function goalHTML(){const m=MO();if(!PRO||!hasMoney())return '';const R=rsvOf(),rs=R.reduce((t,x)=>t+x.v,0),use=Math.max(0,(+m.save||0)-rs),pc=payCap(),mb=maxBuy(),need=Math.round(mb*.13),ok=use>=need&&mb>0;
-  const row=(k,v,c)=>`<div class="rbl${c?' '+c:''}"><span>${k}</span><b>${v}</b></div>`,inp2=(k,t,v,ph)=>`<label class="rbl"><span>${t}</span><input data-bud="${k}" inputmode="numeric" value="${v}" placeholder="${ph}" aria-label="${t} 만원"></label>`,inp=(k,t,v,ph)=>`<label class="rbl"><span>${t}</span><input data-rsv="${k}" inputmode="numeric" value="${v}" placeholder="${ph}" aria-label="${t} 만원"></label>`;
-  return `<details class="more rbd" data-k="my-rb"${OPEN.has('my-rb')?' open':''}><summary>현실 예산 <span class="pk ${ok?'done':'hot'}">집에 쓸 돈 ${won(use)}${pc.v?' · 월 '+pc.v.toLocaleString()+'만':''}</span></summary><div class="mb">
-   <p class="sec" style="margin-top:0">모은 돈에서 먼저 뺄 돈 <small style="font-weight:500;color:var(--sub)">· 만원</small></p>
-   ${row('모은 돈',kr(+m.save||0))}${R.map(x=>inp(x.k,x.t,x.has?x.v:'','평균 추정 '+x.def.toLocaleString())).join('')}${row('집에 쓸 수 있는 돈',kr(use),'t')}
-   ${pc.n?`<p class="sec" style="margin-top:14px">한 달에 대출로 나가도 되는 돈</p>${row('월 실수령 (추정)',pc.n.toLocaleString()+'만')}<details class="rbx" data-k="my-bud"${OPEN.has('my-bud')?' open':''}><summary class="rbl"><span>생활비·고정지출 <i>가계부 적기</i></span><b>${pc.L.v.toLocaleString()}만</b></summary><div class="rbi">${budOf().map(x=>inp2(x.k,x.t,x.has?x.v:'','추정 '+x.def.toLocaleString())).join('')}</div></details><p class="livSource">${esc(pc.L.note)}</p>${row('여유·저축 (10%)',pc.buf.toLocaleString()+'만')}${row('대출 상환 한도',pc.src==='입력'?'월 '+pc.v.toLocaleString()+'만 (직접 입력)':'월 '+pc.v.toLocaleString()+'만','t')}`:''}
-   <p class="nt" style="margin-top:8px">빈칸은 평균 추정값 · 매수 가능가 ${won(mb)}에 반영</p>${flowHTML(pc.L)}</div></details>`}
+function goalHTML(){
+  if(!PRO)return '';
+  const m=MO(),funded=hasMoney(),pc=payCap(),R=rsvOf(),rs=R.reduce((t,x)=>t+x.v,0);
+  const use=Math.max(0,(+m.save||0)-rs),mb=funded?maxBuy():0,need=Math.round(mb*.13),ok=use>=need&&mb>0;
+  const row=(k,v,c)=>`<div class="rbl${c?' '+c:''}"><span>${k}</span><b>${v}</b></div>`;
+  const field=(kind,x,placeholder)=>`<label class="rbl"><span>${esc(x.t)}</span><input data-${kind}="${x.k}" inputmode="numeric" value="${x.has?x.v:''}" placeholder="${placeholder}" aria-label="${esc(x.t)} 만원"></label>`;
+  const reserves=`<p class="sec"${funded?' style="margin-top:0"':''}>${funded?'모은 돈에서 먼저 뺄 돈':'미리 떼어둘 돈'} <small style="font-weight:500;color:var(--sub)">· 만원</small></p>
+    ${funded?row('모은 돈',kr(+m.save||0)):''}${R.map(x=>field('rsv',x,x.def?'평균 추정 '+x.def.toLocaleString():'만원')).join('')}${funded?row('집에 쓸 수 있는 돈',kr(use),'t'):''}`;
+  const budget=budOf(),entered=budget.filter(x=>x.has);
+  const bill=pc.n?pc.L.v.toLocaleString()+'만':entered.length?entered.reduce((sum,x)=>sum+x.v,0).toLocaleString()+'만':'';
+  const ledger=`<details class="rbx" data-k="my-bud"${OPEN.has('my-bud')?' open':''}><summary class="rbl"><span>생활비·고정지출 <i>가계부 적기</i></span><b>${bill}</b></summary><div class="rbi">${budget.map(x=>field('bud',x,pc.n?'추정 '+x.def.toLocaleString():'만원')).join('')}</div></details>`;
+  const monthly=pc.n?`<p class="sec" style="margin-top:14px">한 달에 대출로 나가도 되는 돈</p>${row('월 실수령 (추정)',pc.n.toLocaleString()+'만')}${ledger}<p class="livSource">${esc(pc.L.note)}</p>${row('여유·저축 (10%)',pc.buf.toLocaleString()+'만')}${row('대출 상환 한도',pc.src==='입력'?'월 '+pc.v.toLocaleString()+'만 (직접 입력)':'월 '+pc.v.toLocaleString()+'만','t')}`:ledger;
+  const chip=funded?`<span class="pk ${ok?'done':'hot'}">집에 쓸 돈 ${won(use)}${pc.v?' · 월 '+pc.v.toLocaleString()+'만':''}</span>`:'<span class="pk">지출 기록</span>';
+  const note=pc.n&&funded?'':`<p class="recordNote">${pc.n?'모은 돈이 없어도':funded?'소득이 없어도':'소득과 모은 돈이 없어도'} 가계부와 카드 내역을 관리할 수 있어요.</p>`;
+  return `<details class="more rbd" data-k="my-rb"${OPEN.has('my-rb')?' open':''}><summary>현실 예산 ${chip}</summary><div class="mb">
+   ${note}${funded?reserves:''}${monthly}
+   ${funded&&pc.n?`<p class="nt" style="margin-top:8px">빈칸은 평균 추정값 · 매수 가능가 ${won(mb)}에 반영</p>`:''}${flowHTML(pc.L)}${funded?'':reserves}</div></details>`}
+
 function admBtn(){const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
 function setupHTML(){
  const w=iAm(),p=PRO||{},a=window.mySession?.();
@@ -3208,7 +3225,7 @@ function setupHTML(){
    const wt=p.wt?.[w]||{},asset=p.money?.assets?.[w];
    const work=noJob(w)?'현재 직장 없음':p.work?.[w]?(officePoint(w)?'근무지 선택됨':'위치 확인 필요'):'직장 미입력';
    const time=noJob(w)?'통근 비교 제외':(wt.in||'출근 시각 미입력')+' · '+(limOf(w)?'한도 '+limOf(w)+'분':'한도 미입력');
-   const money=(p.inc?.[w]?'연봉 입력됨':'연봉 미입력')+' · '+(asset&&Object.keys(asset).length?'자산 입력됨':'자산 미입력');
+   const money=(p.inc?.[w]!=null?'연봉 입력됨':'연봉 미입력')+' · '+(asset&&Object.keys(asset).length?'자산 입력됨':'자산 미입력');
    body=row('case','직장과 출근길',work+' · '+time,'data-myed="s1"')+row('calc','소득과 자산',money,'data-myed="s0"')
  }
  return `<section class="mySummary"><h3>내 집 찾기 정보</h3>${body}${row('gear','계정과 동의 내역',status,'data-hub="setting"')}</section>`
@@ -3308,7 +3325,7 @@ function tenHTML(who){const R=tenRisk().filter(r=>r.w===who);if(!R.length)return
    <p class="nt">계약 전 은행 2곳 이상 사전 심사 권장 · 보수적으로는 ${x.w} 소득 미인정 금액 기준으로 단지 선택 · 2026.12 기준</p></div></details></div>`}
 const iAm=()=>{if(!OURS()&&!(db&&me&&PRO&&PRO.who))return WHO[0];const w=me&&whoMap[me];return WHO.includes(w)?w:null};
 function meHTML(){const me1=iAm();if(!PRO)return '';if(!me1)return db&&me?'<p class="nt" style="margin:8px 0">위에서 사용자를 고르면 두 사람 정보가 보여요 · 커플만 열람</p>':'';
-  const ord=[me1,...WHO.filter(w=>w!==me1)],shr=w=>w===me1||shOf(w,'inc'),myS=shOf(me1,'inc'),myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace(/-/g,'.'):''}],['연봉',w=>PRO.inc?.[w]?'<span style="font-size:15px;word-break:keep-all">'+kr(PRO.inc[w]).split(' ').map(part=>'<span style="white-space:nowrap">'+part+'</span>').join(' ')+' 원</span>':'미입력',w=>PRO.inc?.[w]?'실수령 월 '+netOf(PRO.inc[w])+'만 추정':''],['근무',w=>{const t=PRO.wt?.[w];return t&&t.in?`${t.in}~${t.out||''}`:'미입력'},w=>esc(PRO.wt?.[w]?.days||'')],['소득 비율<small style="display:block;font-size:12px">월 '+BASE1.toFixed(2)+'만 기준</small>',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}</span>`).join(' · '):''}],['집 조건',w=>esc(condTxt(PRO.cond?.[w])[0].split(' · ')[0]),w=>{const c=condTxt(PRO.cond?.[w]),L=[c[0].split(' · ').slice(1).join(' · '),c[1]].filter(Boolean).join(' · ').split(' · ').filter(Boolean);return esc(L.slice(0,2).join(' · '))+(L.length>2?` 외 ${L.length-2}`:'')}],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||''):''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']];
+  const ord=[me1,...WHO.filter(w=>w!==me1)],shr=w=>w===me1||shOf(w,'inc'),myS=shOf(me1,'inc'),myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace(/-/g,'.'):''}],['연봉',w=>PRO.inc?.[w]===0?'0원':PRO.inc?.[w]?'<span style="font-size:15px;word-break:keep-all">'+kr(PRO.inc[w]).split(' ').map(part=>'<span style="white-space:nowrap">'+part+'</span>').join(' ')+' 원</span>':'미입력',w=>PRO.inc?.[w]?'실수령 월 '+netOf(PRO.inc[w])+'만 추정':''],['근무',w=>{const t=PRO.wt?.[w];return t&&t.in?`${t.in}~${t.out||''}`:'미입력'},w=>esc(PRO.wt?.[w]?.days||'')],['소득 비율<small style="display:block;font-size:12px">월 '+BASE1.toFixed(2)+'만 기준</small>',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}</span>`).join(' · '):''}],['집 조건',w=>esc(condTxt(PRO.cond?.[w])[0].split(' · ')[0]),w=>{const c=condTxt(PRO.cond?.[w]),L=[c[0].split(' · ').slice(1).join(' · '),c[1]].filter(Boolean).join(' · ').split(' · ').filter(Boolean);return esc(L.slice(0,2).join(' · '))+(L.length>2?` 외 ${L.length-2}`:'')}],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||''):''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']];
   const gm=MO(),gr=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`,goalCard=`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">공동 목표 <small style="font-weight:500;color:var(--sub)">· 둘이 함께 정해요</small></span><button class="chip sm" data-myed="s2">목표 수정</button></p><div class="card">${gr('목적',esc((GOALS.find(g=>g[0]===(gm.goal||'both'))||[,''])[1]))}${gr('언제쯤',esc((WHENS.find(g=>g[0]===(gm.when||''))||[,'아직 미정'])[1]))}${(()=>{const a=aMine(),tot=a[WHO[0]]+a[WHO[1]]+(+gm.joint||0)+(+gm.extra||0),iy=WHO.reduce((t,w)=>t+(+PRO.inc?.[w]||0),0),nt=WHO.reduce((t,w)=>t+netOf(+PRO.inc?.[w]||0),0);return gr('공통 자산 (집 살 때 쓸 돈)',tot?kr(tot):'미입력')+`<div class="sr" style="border:0;padding-top:0"><small style="color:var(--sub)">${WHO.map(w=>w+' '+kr(a[w])).join(' + ')}${gm.joint?' + 공동 통장 '+kr(gm.joint):''}${gm.extra?' + 지원 '+kr(gm.extra):''}</small></div>`+gr('공통 급여 (세전 합산)',iy?'연 '+kr(iy):'미입력')+(nt?gr('매달 들어오는 돈 (실수령 추정)','월 '+kr(nt)):'')})()}${gr('매달 모을 돈',gm.monthly?kr(gm.monthly):'미입력')}${gr('최대 집값',noticeCap()?kr(noticeCap()):'미설정')}${gr('대출 받을 비율','한도의 '+(+gm.lev||90)+'%')}${gr('매달 갚을 수 있는 돈',gm.pay?kr(gm.pay):'미입력')}</div>`+svHTML();
   return goalCard+`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">개인 정보 <small style="font-weight:500;color:var(--sub)">· 각자 자기 칸만 수정 · 짝꿍이 적으면 자동 합산</small></span><button class="chip sm" data-myed="s0">내 정보 수정</button></p><div class="card myf"><div class="cpl"><span></span>${ord.map((w,i)=>`<b class="cph">${esc(w)}${i?'':' (나)'}</b>`).join('')}${R.map(([k,v,sb])=>`<span class="cpk">${k}</span>${ord.map(w=>shr(w)?`<div><b>${v(w)}</b>${sb(w)?`<small>${sb(w)}</small>`:''}</div>`:`<div><b style="color:var(--sub);font-size:15px">비공개</b></div>`).join('')}`).join('')}</div><div class="shr"><span><b>재직·소득 공개</b><small>${myS?'상대가 볼 수 있어요':'상대 화면에서 숨김 · 공동 원본은 공유 · 합산 계산에만 사용'}</small></span><button class="tgl" data-shk="inc" data-on="${myS?0:1}" role="switch" aria-checked="${myS}"><i></i></button></div><div class="shr"><span><b>지출 내역·소비 습관 공개</b><small>${myP?'상대가 분류별 금액을 볼 수 있어요':'나만 보기 · 상대 화면에서 숨김 · 공동 원본은 공유'}</small></span><button class="tgl" data-shk="sp" data-on="${myP?0:1}" role="switch" aria-checked="${myP}"><i></i></button></div><p class="nt" style="margin:6px 0 0">자산·보유 자금은 대출 계산에 필요해 항상 함께 봐요</p>${ord.filter(shr).map(w=>tenHTML(w)+weakHTML(w)).filter(Boolean).map(h=>'<div style="margin-top:12px">'+h+'</div>').join('')}</div>`}
 // ── 저축·생활비: 실수령 추정 → 저축 목표 → 생활비 한도 → 카드 내역 자동 분류 ──
@@ -3514,28 +3531,35 @@ function applyBrand(){const B=brOf(),img=B.img||'',nm0=B.name||'';if(PRO&&PRO.br
   if(img){const im=new Image();im.onload=()=>go(im);im.src=img}else go(null)}
 function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=384,c=document.createElement('canvas');c.width=c.height=z;const s0=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,z,z);BRT=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);const p=document.getElementById('brprev');if(p){p.src=BRT;p.hidden=false}toast('저장을 누르면 적용돼요')};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=u}
 const shOf=(w,k)=>{const v=(PRO?.share||{})[w];if(v===false)return k==="sp"?false:false;if(v&&typeof v==="object")return k==="sp"?v.sp===true:v.inc!==false;return k!=="sp"};
-function flowHTML(living){if(!PRO||!incSum())return '';const net=WHO.reduce((t,w)=>t+netOf(PRO.inc?.[w]||0),0),m=MO(),sv=+m.monthly||0,rate=sv?Math.round(sv/net*100):null,lv=living.v,em=Math.round(net*.1),fx=0,goal=Math.max(0,net-lv-em);
+function flowHTML(living){
+  if(!PRO||db&&!iAm())return '';
+  const net=netAll(),m=MO(),sv=+m.monthly||0,rate=sv&&net?Math.round(sv/net*100):null,lv=living.v,em=Math.round(net*.1),fx=0,goal=Math.max(0,net-lv-em);
 
   const vd=rate==null?['','저축액 미입력']:rate>=60?['g','매우 높음 · 무리 없는지 확인']:rate>=45?['g','적정']:rate>=30?['','조금 낮음 · 목표 50%']:['r','낮음 · 집 살 계획이면 부족'];
   if(SPM&&spendOwner!==filterScope())clearSpendPreview();
   const meW=iAm()||WHO[0],oth=WHO.find(w=>w!==meW),sp=mySp(meW),osp=oth?(PRO.spend||{})[oth]||{}:{},ok=Object.keys(osp).sort(),ol=ok.length?osp[ok[ok.length-1]]:null,keys=Object.keys(sp).sort(),cur=SPM||(keys.length?{ym:keys[keys.length-1],...sp[keys[keys.length-1]]}:null);
-  const cash=aCash(),dn=(()=>{const c0=aCash;try{const stk=WHO.reduce((t,w)=>t+(+(MO().assets?.[w]||{}).주식||0),0),c=Math.round(stk?cash-stk*.3:cash*.7);let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/1000)*1000}catch{return 0}})();
+  const cash=aCash(),dn=!net||!hasMoney()?0:(()=>{try{const stk=WHO.reduce((t,w)=>t+(+(MO().assets?.[w]||{}).주식||0),0),c=Math.round(stk?cash-stk*.3:cash*.7);let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/1000)*1000}catch{return 0}})();
   let spH='';if(cur&&cur.cat){const rows=BUD.map(([k,r])=>{const b=Math.round(net*r),v=cur.cat[k]||0,pc=b?Math.round(v/b*100):0;return{k,b,v,pc}}).filter(x=>x.v||x.b),lim=rows.reduce((t,x)=>t+x.b,0),over=rows.filter(x=>x.pc>=120&&x.v-x.b>=5).sort((p,q)=>(q.v-q.b)-(p.v-p.b));
     const tip={'식비':'배달·외식 횟수부터 · 주 1회만 줄여도 월 10만 안팎','쇼핑·생활':'결제 전 하루 두기 · 정기 결제 점검','여가·여행':'월 한도 정해 두고 그 안에서','교통·차량':'주유 할인 카드 · 출퇴근 대중교통 병행','통신':'알뜰 요금제·결합 할인 · 안 보는 구독 해지','공과금·관리비':'난방·전기 사용 시간 점검','보험·의료':'중복 보장 정리 (마이 → 보험)','기타':'분류 안 된 지출 확인'};
     const current=SPM?.ms[cur.ym]||cur;
-    spH=`<div class="spResult" ${SPM?'data-preview':''}><div class="spTotal">${esc(cur.ym||'').replace('-','년 ')}월 · ${Number(current.n)||0}건 · ${SPM?'저장 전':'저장 기록'}
-    <b>입력 합계 ${spFmt(spSum(cur.cat))}</b><small>비교 기준 ${lim.toLocaleString()}만원(추정)</small>
+    spH=`<div class="spResult" ${SPM?'data-preview':''}><div class="spTotal${net?'':' noIncome'}">${esc(cur.ym||'').replace('-','년 ')}월 · ${Number(current.n)||0}건 · ${SPM?'저장 전':'저장 기록'}
+    <b>입력 합계 ${spFmt(spSum(cur.cat))}</b><small>${lim?'비교 기준 '+lim.toLocaleString()+'만원(추정)':'소득이 있어야 지출 기준을 비교할 수 있어요.'}</small>
     ${SPM&&SPM.mc>1?Object.keys(SPM.ms).sort().reverse().slice(1).map(y=>`<small>${y} · ${SPM.ms[y].n}건 · ${spFmt(spSum(SPM.ms[y].cat))}</small>`).join(''):''}</div>
-    <div>${rows.map(x=>`<div class="spw"><span>${x.k}</span><i><u class="${x.pc>=120?'r':x.pc>=90?'b':'g'}" style="width:${Math.min(100,x.pc)}%"></u></i><b>${spFmt(spWon(x.v))}</b><small>기준 ${x.b.toLocaleString()}만원</small></div>`).join('')}</div>
+    <div>${rows.map(x=>!x.b?`<div class="spw noref"><span>${x.k}</span><b>${spFmt(spWon(x.v))}</b></div>`:`<div class="spw"><span>${x.k}</span><i><u class="${x.pc>=120?'r':x.pc>=90?'b':'g'}" style="width:${Math.min(100,x.pc)}%"></u></i><b>${spFmt(spWon(x.v))}</b><small>기준 ${x.b.toLocaleString()}만원</small></div>`).join('')}</div>
     ${over.length?`<div class="jhr r" style="margin-top:8px"><span><b>추정 기준을 넘은 항목</b>${over.slice(0,3).map(x=>`<small>${x.k} +${spFmt(spWon(x.v)-spWon(x.b))} 초과 · ${tip[x.k]||''}</small>`).join('')}</span></div>`:''}
     ${SPM?`<button class="btn" data-spsave="1" style="width:100%;border:0;margin-top:8px">${SPM.mc>1?SPM.mc+'개월':'이 달'} 기록 저장 (금액·건수)</button>`:''}</div>`}
-  return `<details class="more" data-k="my-flow"${OPEN.has('my-flow')?' open':''}><summary>저축·카드 내역 <span class="pk ${vd[0]==='g'?'done':vd[0]==='r'?'hot':''}">${rate!=null?'저축률 '+rate+'%':'진단 보기'}</span></summary><div class="mb">
+  const caption=net?`저축·카드 내역 <span class="pk ${vd[0]==='g'?'done':vd[0]==='r'?'hot':''}">${rate!=null?'저축률 '+rate+'%':'진단 보기'}</span>`:`카드 내역 <span class="pk">${SPM?'저장 전':keys.length?'저장 '+keys.length+'개월':'내역 추가'}</span>`;
+  return `<details class="more" data-k="my-flow"${OPEN.has('my-flow')?' open':''}><summary>${caption}</summary><div class="mb">
+   ${net?`
    <div class="mys2"><div><span>월 실수령(추정)</span><b>${net.toLocaleString()}만</b></div><div><span>지금 저축</span><b>${sv?sv.toLocaleString()+'만':'-'}</b></div><div><span>권장 저축</span><b>${goal.toLocaleString()}만</b></div></div>
    <div class="jhr ${vd[0]||'b'}" style="margin-top:10px"><span><b>${rate!=null?'저축률 '+rate+'% · ':''}${vd[1]}</b><small>집 사기 전 실수령은 연봉 기준 추정</small></span></div>
    <p class="sec" style="margin-top:14px">월급날 돈 흐름</p><ol class="flw">${[['저축 · 집 사면 대출 상환','월급 다음 날 자동이체',goal],['생활비·고정지출',esc(living.src),lv],['여유','경조사·수리',em]].map(([t,d,v],i)=>`<li><i>${i+1}</i><span><b>${t}</b><small${i===1?' class="cashSource"':''}>${d}</small></span><em>${v.toLocaleString()}만</em></li>`).join('')}</ol>
    <p class="nt" style="margin:8px 0 0">결혼·혼수·비상금은 위 현실 예산에서 따로 떼어 둬요 · 이 돈과 계약금은 예금·파킹통장에</p>
+   `:''}
+   ${net&&hasMoney()?`
    <p class="sec" style="margin-top:14px">저축 방식</p><div class="chips">${['예금','혼합','주식'].map(t=>`<button class="chip sm" data-svt="${t}" aria-pressed="${SVT===t}">${t} 위주</button>`).join('')}</div>
    ${SVT==='주식'?`<div class="jhr r" style="margin-top:8px"><span><b>집 살 돈까지 전부 주식이면 위험</b><small>주가 30% 하락 시 매수 가능가 ${won(maxBuy())} → ${won(dn)} · 계약금(집값 10%)과 1년 내 쓸 돈은 매수 6~12개월 전부터 예금·파킹통장으로 · 그 이상은 주식 유지 가능</small></span></div>`:SVT==='혼합'?`<div class="jhr g" style="margin-top:8px"><span><b>균형 잡힌 방식</b><small>1년 내 쓸 돈은 예금, 3년 이상 돈은 투자</small></span></div>`:`<div class="jhr b" style="margin-top:8px"><span><b>안전하지만 물가만큼만</b><small>집 산 뒤 여유 자금은 연금저축·ISA 투자 검토</small></span></div>`}
+   `:''}
    <p class="sec" style="margin-top:14px">${esc(meW)} 카드 내역 분석 <small style="font-weight:500;color:var(--sub)">${shOf(meW,'sp')?'상대에게 공개 중':'나만 보기'}</small></p><p class="nt" style="margin:0 0 8px">카드번호와 계좌번호는 빼 주세요. CSV 파일이나 복사한 내역은 이 기기에서 분석하고, 저장할 때 월별 분류 금액과 건수만 남겨요.</p>
    <label class="btn spup">내역 파일 올리기<input type="file" id="spfile" accept=".csv,.txt,.tsv" hidden></label><label class="spLabel" for="sptxt">또는 내역 붙여넣기</label><textarea id="sptxt" class="owi" rows="2" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="날짜, 분류, 금액(원)만 붙여넣기" style="margin-top:6px"></textarea><button class="link" data-sprun="1" style="font-size:14px;margin-top:4px">붙여넣은 내역 분석</button>
    ${spH}
@@ -3742,7 +3766,7 @@ function myTop(){
   ${moreHTML()}
   ${meHTML()}
   <p class="sec">함께 보는 정보${PRO?.money?.goal?` <small style="font-weight:500;color:var(--sub)">· 목적 ${(GOALS.find(g=>g[0]===PRO.money.goal)||[,''])[1]}${PRO.money.when?' · '+(WHENS.find(g=>g[0]===PRO.money.when)||[,''])[1]:''}</small>`:''}</p>
-  ${PRO?`<div class="card myf"><div class="mys2">${[['보유 자금',hasMoney()?won(m.save):'미입력'],['매수 가능가',won(maxBuy())],['월 저축',m.monthly?won(m.monthly):'-']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`:''}
+  ${PRO?`<div class="card myf"><div class="mys2">${[['보유 자금',hasMoney()?won(m.save):WHO.some(w=>m.assets?.[w]?.합계===0)?'0원':'미입력'],['매수 가능가',hasMoney()?won(maxBuy()):'-'],['월 저축',m.monthly?won(m.monthly):'-']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`:''}
   ${goalHTML()}
   ${loanFitHTML()}
   ${bothHTML()}
@@ -4345,7 +4369,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.28';let isAdmin=false;
+const BUILD='v104.29';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5717,7 +5741,7 @@ function parseRows(text){
    const a=v.match(/^(\d{1,3}(?:,\d{3})+|\d+)(만원|만|원)$/);
    if(!a)throw Error('금액 끝에 원 또는 만원을 붙여 주세요.');
    const n=Number(a[1].replaceAll(',',''))/(a[2]==='원'?10000:1);
-   if(!Number.isSafeInteger(n)||n>10000000||(k==='inc'&&n<1000))throw Error('만원 단위와 금액을 확인해 주세요. 천만 원 미만 연봉은 계산을 지원하지 않아요.');
+   if(!Number.isSafeInteger(n)||n>10000000||(k==='inc'&&n>0&&n<1000))throw Error('만원 단위와 금액을 확인해 주세요. 연봉은 0원 또는 천만 원 이상 입력해 주세요.');
    v=String(n)
   }else if(k==='join'){
    v=v.replace(/[./]/g,'-');
@@ -5858,7 +5882,7 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
 </div>
 <small class="saveHint" role="status">입력 내용은 이 기기에 임시 저장돼요</small>  ${recordFields()}<div class="intake">${jobChoice("0",false)}<label class="workSearch">내 직장 ${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사명 또는 도로명 주소"><button type="button" class="workLookup" data-office-search>근무지 검색</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>
   <label>세전 연봉<input name="inc0" inputmode="numeric" placeholder="예) 4000"><em>만원</em></label>
-  <label>모은 돈<input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label></div>
+  <label>모은 돈<input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label></div><p class="zeroHelp">연봉이 없으면 0을 입력하세요. 직장이 없으면 연봉을 비워도 돼요.</p>
   <details class="workHours"><summary>근무 형태와 출퇴근 시간</summary>
   <label>현 회사 입사일<input name="join0" type="date"><small class="duration"></small></label>
   <label>근무 형태<select name="wdays0"><option value="">선택</option><option value="평일">평일 (월~금)</option><option value="주6일">주 6일</option><option value="교대">교대·불규칙</option></select></label>
@@ -5890,18 +5914,18 @@ async function startSave(f){
   if([i0,i1,amount].includes(undefined)){clearTimeout(tt);$('toast').classList.remove('on');issue('연봉과 모은 돈은 만원 단위의 정수로 입력해 주세요.');return}
   const KK=!!window.KAKAO_JS_KEY,LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
   if(!v('off0')&&(KK?!v('wkq0'):!v('wk0'))){toast(KK?'직장 위치를 적어 주세요 (회사 이름이나 동네)':'내 직장 지역을 골라 주세요');return}
-  if(!i0&&!v('off0')){toast('연봉을 만원 단위로 넣어 주세요 (예: 4000)');return}
+  if(i0==null&&!v('off0')){toast('연봉을 만원 단위로 넣어 주세요 (예: 4000)');return}
   if((i0&&i0<1000)||(i1&&i1<1000)){toast('연봉은 만원 단위예요 (예: 4000)');return}
   if((i0>30000||i1>30000||sv>300000)&&!confirm('금액이 아주 커요. 단위(만원)가 맞나요?'))return;
   const g=cd=>{for(const[sd,d]of Object.entries(NAT?.d||{}))if(d.sg[cd])return [sd+' '+d.sg[cd][0],[d.sg[cd][2],d.sg[cd][3]]];return null};
   const p={inc:{},birth:{},home:{},work:{},lim:{},join:{},live:{},wll:{},money:{assets:{},joint:sv,extra:0,save:sv,monthly:0,pay:0,plan:'미정',first:false,sme:{},goal:'both',when:'',lev:80}};
-  [[n0,'wk0',i0],[n1,'wk1',i1]].forEach(([n,k,inc],i)=>{if(inc)p.inc[n]=inc;const r=KK?(v('wkq'+i)?[v('wkq'+i).slice(0,40),PFChoice.get('wkq'+i)===v('wkq'+i)?PFLL['wkq'+i]:null]:null):g(v(k));if(r){p.work[n]=r[0];if(r[1]){p.wll[n]=r[1];if(KK){p.wlu=p.wlu||{};p.wlu[n]=Date.now()}}}});
+  [[n0,'wk0',i0],[n1,'wk1',i1]].forEach(([n,k,inc],i)=>{if(inc!=null)p.inc[n]=inc;const r=KK?(v('wkq'+i)?[v('wkq'+i).slice(0,40),PFChoice.get('wkq'+i)===v('wkq'+i)?PFLL['wkq'+i]:null]:null):g(v(k));if(r){p.work[n]=r[0];if(r[1]){p.wll[n]=r[1];if(KK){p.wlu=p.wlu||{};p.wlu[n]=Date.now()}}}});
   if(!v('off0')&&v('join0')){if(serviceLength(v('join0')).startsWith('입사일')){issue('입사일을 확인해 주세요.');return}p.join[n0]=v('join0')}
   if(v('win0')||v('wout0')||v('wdays0'))p.wt={[n0]:{in:v('win0'),out:v('wout0'),days:v('wdays0')}};
   if(!v('off0')&&v('lim0')){if(!/^\d+$/.test(v('lim0'))||+v('lim0')<10||+v('lim0')>240){issue('통근 한도는 10~240분으로 입력하세요.');return}p.lim[n0]=+v('lim0')}
   p.noJob={};
   [n0,n1].forEach((w,i)=>{if(v('off'+i)){p.noJob[w]=true;for(const field of ['work','join','lim','wt','wll','wlu'])if(p[field])delete p[field][w]}});
-  if(LG){p.money.assets[n0]={합계:sv};p.money.joint=0;p.who=[n0,n1]}
+  if(LG){if(amount!=null)p.money.assets[n0]={합계:sv};p.money.joint=0;p.who=[n0,n1]}
   p.money.cap=null;
   if(db||window.FIREBASE_CONFIG?.apiKey){
     const uid=me,scope=db,valid=()=>uid===me&&scope===db&&(!window.hcOwnsDevice||window.hcOwnsDevice());
@@ -7042,12 +7066,12 @@ document.addEventListener('submit',async ev=>{
         const raw=String(f.get(name)).trim();
         if(!raw){delete p[k][w];continue}
         const inc=k==='inc',n=Number(raw.replace(/,/g,''));
-        if(!(inc?/^(?:\d+|\d{1,3}(?:,\d{3})+)$/:/^\d+$/).test(raw)||!Number.isSafeInteger(n)||(inc?n<1000:n<10||n>240)){
+        if(!(inc?/^(?:\d+|\d{1,3}(?:,\d{3})+)$/:/^\d+$/).test(raw)||!Number.isSafeInteger(n)||(inc?(n>0&&n<1000):n<10||n>240)){
           const el=ev.target.elements.namedItem(name);
           pfStep((inc?0:1)-PFS);
           const msg=document.createElement('small');
           msg.id='profileIssue';msg.setAttribute('role','alert');
-          msg.textContent=inc?'연봉은 만원 단위로 1,000 이상 입력하거나 비워 두세요.':'10~240분 사이의 정수를 입력하거나 비워 두세요.';
+          msg.textContent=inc?'연봉은 만원 단위로 0 또는 1,000 이상 입력하거나 비워 두세요.':'10~240분 사이의 정수를 입력하거나 비워 두세요.';
           document.getElementById(msg.id)?.remove();el.after(msg);
           el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',msg.id);
           el.addEventListener('input',()=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');msg.remove()},{once:true});
@@ -7066,7 +7090,7 @@ document.addEventListener('submit',async ev=>{
        pfStep(2-PFS);field.focus();field.setAttribute('aria-invalid','true');
        toast('최대 집값은 억 원 단위로 입력하거나 비워 두세요 (예: 4.8)');return
      }
-     const AS=JSON.parse(JSON.stringify(OM.assets||{}));for(const w of WHO){if(!f.has('asset-'+w))continue;const t=String(f.get('asset-'+w)||'').replace(/[^\d]/g,'');if(t!==''&&+t!==aOf(AS,w)){const ck=AS[w]?.청약;AS[w]={합계:+t,...(ck?{청약:ck}:{})}}}
+     const AS=JSON.parse(JSON.stringify(OM.assets||{}));for(const w of WHO){if(!f.has('asset-'+w))continue;const t=String(f.get('asset-'+w)||'').replace(/[^\d]/g,'');if(t!==''&&(+t!==aOf(AS,w)||(+t===0&&AS[w]?.합계==null&&!Object.keys(AS[w]||{}).some(k=>k!=='청약')))){const ck=AS[w]?.청약;AS[w]={합계:+t,...(ck?{청약:ck}:{})}}}
      p.money={...(O.money||{}),assets:AS,joint:num('joint'),extra:num('extra'),save:aOf(AS,WHO[0])+aOf(AS,WHO[1])+num('joint')+num('extra'),monthly:num('monthly'),cap:f.has('cap')?cp:(OM.cap??null),pay:num('pay'),plan:f.get('plan')||'미정',first:!!f.get('first'),sme,goal:f.get('goal')||'both',when:f.get('when')||'',lev:+f.get('lev')||+OM.lev||90}}
     {const bad=[],ask=[],ty=new Date().getFullYear();for(const w of WHO){if(!f.has('inc-'+w))continue;const n=p.inc[w];if(n&&n<1000)bad.push(`${w} 연봉은 만원 단위로 넣어 주세요 (예: 4000)`);else if(n>30000)ask.push(`${w} 연봉 ${(n/10000).toFixed(1)}억`);const by=+(p.birth[w]||'').slice(0,4);if(by&&(ty-by<19||ty-by>80))bad.push(`${w} 생년월일을 확인해 주세요`);if(p.join[w]&&new Date(p.join[w])>new Date())bad.push(`${w} 입사일이 오늘보다 뒤예요`);if(p.lim[w]&&(p.lim[w]<10||p.lim[w]>240))bad.push(`${w} 출퇴근 허용 시간은 10~240분으로 넣어 주세요`)}
      const net=WHO.reduce((t,w)=>t+netOf(p.inc[w]||0),0);if(p.money.save>300000)ask.push(`모은 돈 ${(p.money.save/10000).toFixed(1)}억`);if(net&&p.money.monthly>net)bad.push(`월 저축(${p.money.monthly}만)이 실수령 추정(${net}만)보다 많아요`);if(p.money.pay&&net&&p.money.pay>net)bad.push('월 상환액이 실수령보다 많아요');if(p.money.cap>300000)ask.push(`최대 집값 ${p.money.cap/10000}억`);
