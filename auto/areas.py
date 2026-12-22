@@ -1,5 +1,8 @@
 """Group by the reported exclusive area. Do not truncate ties at a date boundary."""
 from collections import defaultdict
+def trade(r):
+    """[date, floor, price], plus 1 when the source marks it as a direct deal between the two parties."""
+    return [r[4],r[3],r[1]]+([1] if len(r)>5 and r[5] else [])
 def by_area(rows):
     buckets=defaultdict(list)
     for record in rows:
@@ -14,5 +17,5 @@ def by_area(rows):
     rest=[]
     for ar in sorted(keys[1:]):
         u=recent(ar,6)
-        rest.append([ar,u[-1][1],u[-1][4],u[-1][3],[[x[4],x[3],x[1]] for x in u]])
+        rest.append([ar,u[-1][1],u[-1][4],u[-1][3],[trade(x) for x in u]])
     return keys[0],recent(keys[0],12),rest

@@ -8,7 +8,8 @@ else:from paging import collect,complete,ProviderError
 KST=timezone(timedelta(hours=9))
 URL={'x':'RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade','xv':'RTMSDataSvcRHTrade2/getRTMSDataSvcRHTrade2'}
 def expected(now,codes):
-    for k in range(12):
+    # Fourteen months, so a sale can be set beside one from about a year earlier.
+    for k in range(14):
         year,month=divmod(now.year*12+now.month-1-k,12)
         for kind in (('x','xv') if k<6 else ('x',)):
             for code in sorted(codes):
@@ -73,6 +74,12 @@ def run(now,codes,request,budget=2000,seconds=1500):
     queue=work[:budget]
     with ThreadPoolExecutor(5) as pool:
         results=dict(zip(queue,pool.map(worker,queue)))
+    # Dropped connections come in bursts. One slower second pass saves waiting for the next hourly run.
+    again=[p for p in queue if results[p]=='failed']
+    if again and not stop.is_set():
+        reasons.clear();time.sleep(min(20,seconds/50))
+        with ThreadPoolExecutor(2) as pool:
+            results.update(zip(again,pool.map(worker,again)))
     counts=collections.Counter(results.values())
     pending=[p for p in work if results.get(p)!='ok']
     save(pending)
