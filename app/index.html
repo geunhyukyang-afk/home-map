@@ -13,9 +13,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-brand-v64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-180-brand-v64.png">
 <meta property="og:title" content="커플부동산">
-<meta property="og:description" content="둘의 조건에 맞는 집값과 청약·대출·혜택을 한곳에서">
-<meta property="og:image" content="https://geunhyukyang-afk.github.io/home-map/app/icons/icon-512-brand-v64.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="신고된 실거래로 비교하고, 둘이 함께 정해요">
+<meta property="og:image" content="https://geunhyukyang-afk.github.io/home-map/app/icons/share-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 
 <style>small{font-size:max(13px,.85em)}
 
@@ -1599,6 +1601,12 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script>
+// 알림 글은 브라우저 기본 창 대신 앱 모양의 창으로 보인다.
+window.alert=m=>{
+ const d=document.createElement('dialog'),p=document.createElement('p'),b=document.createElement('button');
+ d.className='sayBox';p.textContent=String(m);b.type='button';b.textContent='확인';b.onclick=()=>d.close();
+ d.append(p,b);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();b.focus()
+};
 // 시범판 연결층: claude.ai 안에서 쓰던 window.claude(db·user)를 파이어베이스로 바꿔 끼운다.
 (function(){
   if(window.claude){document.getElementById('hcBoot')?.parentElement?.remove();return}
@@ -2438,7 +2446,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.17</div></section>');
+    '<div class="version">커플부동산 · v105.18</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2988,7 +2996,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.17.2c210ae29560';
+  const installed='v105.18.426402dd650a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6084,7 +6092,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.17';let isAdmin=false;
+const BUILD='v105.18';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9966,6 +9974,12 @@ function sumText(){
  if(!rows.length){toast('현재 공유할 추천 단지가 없어요');return ''}
  return '[커플부동산 · 추천 후보]\n'+rows.map(({a},i)=>visitLine(a,i)).join('\n')
 }
+// 받은 사람이 링크를 열지 않아도 어떤 집의 언제 값인지 알 수 있게, 신고된 거래 한 건을 계약일, 층, 출처와 함께 적는다.
+function homeText(a,url){
+ const s=plainSale(a);
+ return [complexFor(a)?.alias[0]||a.n,rgT(a)+' · 전용 '+arT(a.ar)+(a.yr?' · '+parseInt(a.yr)+'년 준공':''),
+  s?'최근 실거래 '+s.text:'',s?'국토교통부 신고 자료예요. 지금 나온 매물의 값은 아니에요.':'',url].filter(Boolean).join('\n')
+}
 async function shareText(s){if(!s)return;try{if(navigator.share){await navigator.share({text:s});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(s);toast('복사했어요. 카톡에 붙여넣으세요')}catch{toast('복사가 안 돼요')}}
 
 let nbT=0;
@@ -10968,7 +10982,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.shareHome){
     const a=APT.find(v=>String(v.id)===b.dataset.shareHome);
     const link=a&&window.catalogLinkTarget(window.catalogLinkURL({home:catalogId(a),area:a.sg,size:a.ar}));
-    if(link)shareText(window.catalogLinkURL(link));
+    if(link)shareText(homeText(a,window.catalogLinkURL(link)));
     else toast('단지 식별 정보를 확인하지 못했어요.')
   }
   else if(b.dataset.nextDate){
@@ -15680,7 +15694,7 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 .fair{margin:14px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
 html[data-design] body #sheet .sh .sht{margin:16px 0 12px;padding:4px;border:0;border-radius:16px;background:#E4E8EE;grid-template-columns:repeat(4,1fr);gap:4px}html[data-design] body #sheet .sh .sht button{min-height:44px;border:0;border-radius:12px;font-size:15px;font-weight:600;color:#4E5968}html[data-design] body #sheet .sh .sht button[aria-selected=true]{background:#fff!important;color:#A33A17!important;border-radius:12px;box-shadow:0 1px 4px rgba(25,31,40,.12)}
 html[data-design] body .fitLine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:16px;background:#FFF1EC;color:#191F28;text-align:left;font-size:16px;font-weight:700}html[data-design] body #sheet .sh .shb .h3b{border:0;margin:26px 0 8px;padding:0}html[data-design] body #sheet .sh .shb>.h3b:first-child{margin-top:14px}#sheet .grdd summary em{font-style:normal}html[data-design] body #sheet .ckt .ks:not(.r){background:#E5E8EB!important;color:#4E5968!important}.shtTop{display:block;height:0}html[data-design] body #sheet .vlw{border:0;background:#fff;border-radius:16px;padding:14px 16px}html[data-design] body #sheet .vlw summary{color:#191F28}html[data-design] body #sh .matchRow{background:#fff;border:0;border-radius:14px;padding:16px;margin:0 0 8px}.fitLine small{display:block;font-size:14px;font-weight:500;color:#4E5968}.fitLine i{font-style:normal;font-size:20px}
-.shTools{margin-top:20px;padding-top:4px;border-top:1px solid #DDE2E8}.oddTag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:#EEF1F5;color:#191F28;font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales .rentRow{margin:0}.rentGap{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
+dialog.sayBox{width:min(340px,calc(100% - 40px));margin:auto;padding:24px 20px 16px;border-radius:20px}.sayBox p{margin:0 0 20px;font-size:16px;line-height:1.55;color:#191F28;word-break:keep-all}.sayBox button{width:100%;min-height:52px;border:0;border-radius:14px;background:#FF8F6B;color:#191F28;font:inherit;font-size:16px;font-weight:700}.shTools{margin-top:20px;padding-top:4px;border-top:1px solid #DDE2E8}.oddTag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:#EEF1F5;color:#191F28;font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales .rentRow{margin:0}.rentGap{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
 html[data-design] body .nearSales button,.nearOwn,.nearSales .rentRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;border-bottom:1px solid #EEF1F5;border-radius:0;background:none;color:#191F28;text-align:left;font-size:16px;box-shadow:none}
 html[data-design] body .nearOwn{margin:0 -8px;padding:9px 8px;width:auto;background:#FFF1EC;border:0;border-radius:12px}
 .nearSales span{min-width:0}.nearSales span:last-child{flex:none;text-align:right}.nearSales b,.nearSales strong{display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere}.nearSales small{display:block;font-size:13px;color:#4E5968;font-weight:500}
