@@ -255,6 +255,8 @@ function stored(){
  const t=M['rent-c'];if(t?.at>(v.cAt||0)){v.cases=list(t.c);v.off=list(t.o);v.cAt=t.at}
  return {...v,cu:u,homes,other}
 }
+// 홈의 전월세 안내도 새 기기에서 계정에 저장한 것을 읽는다.
+window.X_rentState=stored;
 let pushing=0,later;
 /* 계정보다 새로 고친 것만 보낸다. 실패하면 기기에 남아 있다가 다음에 다시 보낸다. */
 async function push(){
