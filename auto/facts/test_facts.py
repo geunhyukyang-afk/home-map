@@ -59,8 +59,11 @@ class Prices(unittest.TestCase):
         '특수지코드':'0','본번':'1','부번':'9','단지명':'가','전용면적':'59.5','공시가격':'100000000'},**k)
     def test_lowest_and_highest_only(self):
         g,base,_=prices.reduce([self.row(),self.row(공시가격='123456000'),self.row(전용면적='84',공시가격='0')],P)
-        homes,_,_=build.homes([home()],P);out,n,missed=prices.attach(g,homes)
+        homes,_,_=build.homes([home(세대수='3')],P);out,n,missed=prices.attach(g,homes)
         self.assertEqual((base,n,missed),('202601',2,0));self.assertEqual(out['11110']['1'],[[59.5,2,10000,12345.6]])
+    def test_different_household_count_is_left_out(self):
+        g,_,_=prices.reduce([self.row()],P);homes,_,_=build.homes([home(세대수='8')],P)
+        self.assertEqual(prices.attach(g,homes),({},0,1))
     def test_same_name_same_lot_is_left_out(self):
         g,_,_=prices.reduce([self.row()],P);homes,_,_=build.homes([home(),home(단지고유번호='2')],P)
         self.assertEqual(prices.attach(g,homes),({},0,1))

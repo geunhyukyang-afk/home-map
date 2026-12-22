@@ -32,18 +32,19 @@ def reduce(rows,places):
     return out,base.pop(),dict(stats)
 
 def attach(groups,homes):
-    """Give each complex its own prices by lot and printed name. Two complexes with one key get none."""
+    """Give each complex its own prices by lot and printed name. Two complexes with one key get none,
+    and neither does one whose priced homes differ from its household count by more than 5% (or two homes)."""
     owner=collections.defaultdict(list)
     for towns in homes.values():
         for code,(_,rows) in towns.items():
             for r in rows:
-                if r[0]:owner[(code,r[0],r[1])].append(r[7])
+                if r[0]:owner[(code,r[0],r[1])].append((r[7],r[4]))
     out=collections.defaultdict(dict);missed=households=0
     for key,areas in groups.items():
         ids=owner.get(key,());n=sum(a[0] for a in areas.values())
-        if len(ids)!=1:missed+=n;continue
+        if len(ids)!=1 or abs(n-ids[0][1])>max(2,ids[0][1]*.05):missed+=n;continue
         households+=n
-        out[key[0][:5]][ids[0]]=[[a,*v] for a,v in sorted(areas.items())]
+        out[key[0][:5]][ids[0][0]]=[[a,*v] for a,v in sorted(areas.items())]
     return dict(out),households,missed
 
 def read(path):
