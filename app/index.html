@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.06</div></section>');
+    '<div class="version">커플부동산 · v105.07</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.06.1923c2ca75d9';
+  const installed='v105.07.cce513dc385b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6060,7 +6060,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.06';let isAdmin=false;
+const BUILD='v105.07';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6360,14 +6360,17 @@ function readMan(raw){
 }
 window.hcReadMan=readMan;
 // 값을 새로 찾아 적지 않게, 고른 집의 최근 실거래를 눌러 바로 계산한다.
-function calcPicks(){
+let calcAt=null;
+const calcOn=(P,ar)=>calcAt&&calcAt.won===P&&calcAt.ar===ar?calcAt:null;
+function calcPicks(now=null){
  const ids=[chosenId(),...pickedIds()].filter((x,i,l)=>x&&l.indexOf(x)===i),L=ids.map(id=>APT.find(a=>a.id===id)).filter(a=>a&&trS(a).at(-1)?.[2]>0).slice(0,4);
- return L.length?'<section class="calcPicks"><h3>고른 집으로 계산하기</h3>'+L.map(a=>{const t=trS(a).at(-1);return '<button type="button" data-calcpick="'+esc(a.id)+'"><span><b>'+esc(a.n)+'</b><small>전용 '+arT(a.ar)+' · '+esc(String(t[0]))+' 계약</small></span><strong>'+kr(t[2])+'</strong></button>'}).join('')+'<p>최근 신고 실거래를 넣어요. 부르는 값이 다르면 고쳐 주세요.</p></section>':''
+ return L.length?'<section class="calcPicks"><h3>고른 집으로 계산하기</h3>'+L.map(a=>{const t=trS(a).at(-1);return '<button type="button" data-calcpick="'+esc(a.id)+'" aria-pressed="'+(now?.id===a.id)+'"><span><b>'+esc(a.n)+'</b><small>전용 '+arT(a.ar)+' · '+esc(String(t[0]))+' 계약'+(now?.id===a.id?' · 지금 계산한 집':'')+'</small></span><strong>'+kr(t[2])+'</strong></button>'}).join('')+'<p>최근 신고 실거래를 넣어요. 부르는 값이 다르면 고쳐 주세요.</p></section>':''
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-calcpick]');if(!b)return;
  const a=APT.find(x=>x.id===b.dataset.calcpick),t=a&&trS(a).at(-1),price=$('c-price'),ar=document.querySelector('#calc [data-xbc="calcAr"]');if(!t||!price)return;
- if(ar&&a.ar>0){ar.value=a.ar;ar.dispatchEvent(new Event('input',{bubbles:true}))}
+ calcAt={id:a.id,n:a.n,won:t[2],ar:a.ar>0?a.ar:null,at:String(t[0])};
+ if(ar){ar.value=a.ar>0?a.ar:'';ar.dispatchEvent(new Event('input',{bubbles:true}))}
  price.value=t[2]/10000;price.dispatchEvent(new Event('input',{bubbles:true}));
  $('cres').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 });
@@ -6409,9 +6412,11 @@ function calc2(){
  if(message){el.replaceChildren();return}
  const ar=b?window.XB_AR?.()||null:null;
  const q=quote(CK,P,cash,y,null,ar,true);
- el.innerHTML=`<div class="calcIntro">${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.cashOnly?'대출 미반영':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'면적 미입력 · 85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
+ const pick=b?calcOn(P,ar):null;
+ if(pick&&origin)origin.textContent=pick.n+' · 최근 신고 실거래';
+ el.innerHTML=(b?calcPicks(pick):'')+`<div class="calcIntro">${pick?'<b class="calcName">'+esc(pick.n)+'</b>':''}${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.cashOnly?'대출 미반영':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'면적 미입력 · 85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
   +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+SL('calc-res',CK,P,cash,y,ar)
-  +(b?(known?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
+  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
 }
 // ── 계획: 인생 계획 · 5년 시나리오 · 지금 살 때인지 ──
 const LWED=[['done','혼인신고 함'],['6','6개월 안'],['12','1년 안'],['24','2년 안'],['','미정']],LBB=[['no','계획 없음'],['24','1~2년 뒤'],['48','3~4년 뒤'],['','미정']];
@@ -7564,9 +7569,9 @@ function jhHTML(a){const y=a.yr?now.getFullYear()-a.yr+1:null;if(!a.rb)return ''
   <div class="jhr ${V[0]}"><span><b>${V[1]}</b><small>${V[2]}</small></span></div>
   <details class="more" style="margin-top:8px"><summary>매수 전 확인 ${C.length}가지</summary><div class="ck2">${C.map(([t,d])=>`<p><b>${t}</b><span>${d}</span></p>`).join('')}</div>
   <p class="nt">${rg?'규제지역 단지 · 투기과열지구 지정 여부 구청 확인':'규제지역 아님 · 지정 변경 여부 확인'} · 근거: 도시정비법 제39조</p><div class="lkr"><a href="https://www.law.go.kr/법령/도시및주거환경정비법/제39조" target="_blank" rel="noopener">도시정비법 제39조 ›</a></div></details></div>`}
-function chkHTML(a){const y=a.yr?now.getFullYear()-a.yr+1:null,far=parseInt(a.far)||0,pk=parseFloat(a.park)||0,e=a.env||{},R=[];
+function chkHTML(a){const y=a.yr?now.getFullYear()-a.yr:null,far=parseInt(a.far)||0,pk=parseFloat(a.park)||0,e=a.env||{},R=[];
   if(a.reg)R.push(['r','토지거래허가구역','계약 전 구청 허가 · 취득 후 2년 실거주 의무','']);
-  if(y!=null)R.push([y<15?'g':'b','지은 지 '+y+'년째',`${a.yr}년 준공${far?' · 용적률 '+far+'%':''}`,a.rb?esc(a.rb):'']);
+  if(y!=null)R.push([y<15?'g':'b',y>0?'지은 지 '+y+'년':'올해 지은 집',`${a.yr}년 준공${far?' · 용적률 '+far+'%':''}`,a.rb?esc(a.rb):'']);
   const F=[...(y>=20?['배관','샷시']:[]),...(/개별/.test(a.heat||'')&&y>=10?['보일러']:[]),...(y>=15?['욕실','주방']:[])];
   if(F.length)R.push(['b','고친 이력 확인',F.join(' · ')+'을 언제 바꿨는지 물어보세요','']);
   if(a.hh>=1000)R.push(['g','대단지',`${a.hh.toLocaleString()}세대`,'']);else if(a.hh&&a.hh<300)R.push(['r','소규모 단지',`${a.hh}세대 · 거래 건수와 관리비를 확인하세요`,'']);
@@ -8904,11 +8909,13 @@ function showMatches(){
  const capped=ACAP!==NOCAP||budgetCap()>0;
  list.sort((x,y)=>(capped?y.price-x.price:x.price-y.price)||x.id.localeCompare(y.id));
  const scope=[...d.af.rg,...d.areas.map(areaLabel)].join(', ')||'전국';
- const type=d.af.kind==='villa'?'빌라':'아파트';
+ const type=d.af.kind==='villa'?'빌라':'아파트',F=d.af,py=x=>Math.round(x/3.3058)+'평';
+ // 집을 줄인 조건은 모두 적는다. 적지 않으면 왜 줄었는지 알 수 없다.
+ const more=[F.yr?'지은 지 '+F.yr+'년 안':'',F.ar[0]&&F.ar[1]?'전용 '+py(F.ar[0])+'~'+py(F.ar[1]):F.ar[0]?'전용 '+py(F.ar[0])+' 이상':F.ar[1]?'전용 '+py(F.ar[1])+' 이하':'',F.w?'역 도보 '+F.w+'분 안':'',...Object.entries(F.car||{}).filter(x=>x[1]).map(([w,v])=>w+' 차로 '+v+'분 안'),F.heat?'개별난방만':'',F.low?F.low+'층 이하 빼기':'',F.top?'꼭대기층 빼기':''].filter(Boolean).join(' · ');
  $('sh').innerHTML=`<div class="grab"></div>
  <div class="shh"><button type="button" class="matchBack" id="matchEdit">‹ 조건 수정</button><button type="button" class="matchBack" id="matchMap">전국 지도</button><button class="x" id="close" aria-label="닫기">×</button></div>
  <h2 id="s-title" style="margin:0">${countLabel(r)}</h2>
- <p class="matchCaption">${esc(scope)} · ${type} · ${ACAP!==NOCAP?kr(ACAP)+' 이하':budgetCap()?'내 예산 '+kr(budgetCap())+' 이하':!budgetFree&&PRO&&aCash()?'지금 예산으로 살 수 있는 집만':'가격 상한 없음'} · ${capped?'상한에 가까운 순':'낮은 가격순'}</p>
+ <p class="matchCaption">${esc(scope)} · ${type} · ${ACAP!==NOCAP?kr(ACAP)+' 이하':budgetCap()?'내 예산 '+kr(budgetCap())+' 이하':!budgetFree&&PRO&&aCash()?'지금 예산으로 살 수 있는 집만':'가격 상한 없음'} · ${capped?'상한에 가까운 순':'낮은 가격순'}${more?`<br>${esc(more)}`:''}</p>
  ${ACAP===NOCAP&&PRO&&aCash()?`<button type="button" class="link" id="budgetFree" aria-pressed="${budgetFree}">${budgetFree?'내 예산으로 보기':'예산 풀고 모두 보기'}</button>`:''}
  <p class="matchCaption" role="status">${statusHTML(r)}</p>
  ${NAT&&r.loaded?`<p class="matchCaption">${esc(NAT.upd||'자료 시점 미확인')}${NAT.archive?' · 수집일 미확인':''} · 최근 신고가 빠질 수 있어요.</p>`:''}
@@ -9221,6 +9228,7 @@ function gView(){
 }
 document.addEventListener('click',e=>{
  if(e.target.closest?.('[data-gdcalc]')){tab='calc';CK='buy';store.set('hc-tab',tab);render();scrollTo(0,0);const p=$('c-price');if(p){p.value='';p.dispatchEvent(new Event('input',{bubbles:true}))}document.querySelector('[data-calcpick]')?.click();requestAnimationFrame(()=>scrollTo(0,0));return}
+ if(e.target.closest?.('[data-gdback]')){AGD='buy';store.set('hc-agd',AGD);tab='apt';AVW='guide';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  const b=e.target.closest?.('[data-gdck]');if(!b)return;
  const all=store.get('hc-gd',{}),k=gdKey(),d={...(all[k]||{})};
  if(d[b.dataset.gdck])delete d[b.dataset.gdck];else d[b.dataset.gdck]=Date.now();
@@ -15432,7 +15440,7 @@ body>header{border-bottom:1px solid #E6E8EC}
 /* 처음 가입한 사람은 내 정보부터 적는다 */
 body.firstRun :is(.bnav,.aseg,.cleanBack){display:none!important}
 /* 겹치지 않게 옮긴 지역 표시와 실제 위치를 잇는 선 */
-.pinTie{width:0;height:0;pointer-events:none;position:relative}.pinTie i{position:absolute;left:0;top:0;height:2px;margin-top:-1px;translate:-50% 0;background:#4E485E;border-radius:2px}
+.pinTie{width:0;height:0;pointer-events:none;position:relative}.pinTie i{position:absolute;left:0;top:0;height:1.5px;margin-top:-.75px;translate:-50% 0;background:#4E5968;opacity:.4;border-radius:2px}
 .placeBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
 .placeBar [data-myplace]{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 15px;border:1px solid var(--sec-line);border-radius:14px;background:#fff;color:var(--sec-ink);font-weight:700;font-size:15px}
 .placeBar svg{width:19px;height:19px}.placeBar .link{min-height:44px}
@@ -15738,7 +15746,7 @@ html[data-design] body #p-apt .h3b:first-child,html[data-design] body #p-apt .co
 html[data-design] body .phl{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}html[data-design] body .phl a{display:grid;align-content:center;min-height:56px;padding:8px;border-radius:12px;word-break:keep-all;line-height:1.35}
 html[data-design] body #p-apt .aseg+.h3b,html[data-design] body #p-apt .cleanBack~.h3b:first-of-type{margin-top:6px;padding-top:0;border-top:0}
 html[data-design] body .gdKind{display:grid;grid-template-columns:repeat(3,1fr)}html[data-design] body #p-apt #favCompare[data-path]~.savedAct .vsadd{display:none}html[data-design] body #p-apt .vsp>summary{color:#A33A17}
-.calcPicks{margin-top:18px}.calcPicks h3{margin:0 2px 8px;font-size:17px}.calcPicks p{margin:8px 2px 0;font-size:13px;color:#4E5968}
+html[data-design] body .calcPicks button[aria-pressed=true]{background:#FFF1EC;box-shadow:inset 0 0 0 1.5px #FF8F6B}.calcName{display:block;font-size:18px;color:#191F28}.calcPicks{margin-top:18px}.calcPicks h3{margin:0 2px 8px;font-size:17px}.calcPicks p{margin:8px 2px 0;font-size:13px;color:#4E5968}
 html[data-design] body .calcPicks button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin:0 0 8px;padding:10px 16px;border:0;border-radius:16px;background:#fff;color:#191F28;text-align:left;box-shadow:0 2px 8px rgba(25,31,40,.06)}.calcPicks span{min-width:0;word-break:keep-all}.calcPicks b{display:block;font-size:16px}.calcPicks small{font-size:13px;color:#4E5968}.calcPicks strong{flex:none;font-size:17px}
 html[data-design] body #p-ben .allc{margin:10px 0 0;padding:0 16px;background:#fff;border:0;border-radius:16px;box-shadow:0 2px 8px rgba(25,31,40,.06)}html[data-design] body #p-ben .allc>summary{min-height:56px;padding:0;margin:0;border:0}
 html[data-design] body #p-ben .allc[open]{padding-bottom:14px}
