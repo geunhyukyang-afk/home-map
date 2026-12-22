@@ -2,7 +2,7 @@
    맞는 곳    신고된 전월세 계약(app/rent) 가운데 적은 예산 안의 새 계약을 단지마다 모은다. 지금 나온 매물이 아니다.
    방문 체크  집마다 확인한 것과 고칠 곳을 적는다. 고칠 곳은 특약의 입주 전 수리 문구로 이어진다.
    특약       상황에 맞는 문구와 이유. 법무부 주택임대차표준계약서에 있는 것과 흔히 쓰는 예시를 나눠 적는다.
-   입력한 것은 이 기기(hc-rent)에만 둔다. 계약 준비 화면의 전세와 월세 순서는 window.HMRent로 넘긴다.
+   금액과 지역은 이 기기(hc-rent)에만 둔다. 방문 체크와 고른 특약은 계정에도 저장한다(표시의 rent-h:집, rent-c). 계약 준비 화면의 전세와 월세 순서는 window.HMRent로 넘긴다.
    기준(2026-12-23 확인)
    표준계약서  담보권 설정 제한, 밀린 세금과 앞선 보증금, 입주 전 수리, 수리비 나누기, 철거와 재건축 계획
    보증        주택도시보증공사 전세보증금반환보증: 보증금과 앞선 빚이 집값의 90% 안, 수도권 7억 지방 5억, 계약 기간 절반 전 신청
@@ -224,7 +224,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .tm label{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer}.rentPage .tm input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--brand-ink,#A83A16)}
 .rentPage .tm b{display:block;font-size:16.5px;line-height:1.45}.rentPage .tm em{font-style:normal;font-size:13px;font-weight:700;color:#4E5968}
 .rentPage .tm p{margin:8px 0 0 34px;font-size:14.5px;line-height:1.6;color:#4E5968}.rentPage .tm p.words{padding:12px 14px;border-radius:12px;background:#F7F8FA;color:#191F28}
-.rentPage textarea{width:100%;min-height:76px;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:#191F28;background:#fff;resize:vertical}
+.rentPage textarea{display:block;width:100%;min-height:76px;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:#191F28;background:#fff;resize:vertical}
 html body #firstHome .rentHomeRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:10px 0;padding:12px 16px;border:1px solid #E1E5EA!important;border-radius:16px;background:#fff!important;color:#191F28;text-align:left;font:inherit}
 .rentHomeRow b{display:block;font-size:16px;line-height:1.4}.rentHomeRow small{display:block;font-size:14px;line-height:1.45;color:#4E5968}.rentHomeRow i{font-style:normal;font-weight:700;font-size:15px;color:var(--brand-ink,#A83A16);white-space:nowrap}
 `;
@@ -234,9 +234,49 @@ const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.
 const KIND={jeon:'전세',wol:'월세'},TYPE={apt:['아파트',''],villa:['빌라','v'],office:['오피스텔','o']},SIZE={all:['전체',0,1e9],s:['40㎡ 아래',0,40],m:['40~60㎡',40,60],l:['60~85㎡',60,85.0001],x:['85㎡ 넘게',85.0001,1e9]};
 let S,dlg,tab='find',view={},seq=0;
 const blank=()=>({k:'jeon',type:'apt',size:'all',own:'',loan:'',rate:'',mon:'',sg:[],homes:[],at:0,cases:[],off:[]});
-function load(){
+/* 기기와 계정 가운데 나중에 고친 쪽을 쓴다. 계정에 저장한다고 알리기 전에 적은 집(at 없음)은 다시 고칠 때까지 기기에만 둔다.
+   같은 기기에서 다른 계정이 적은 집은 지우지 않고 따로 둔다. */
+const HK='rent-h:',list=x=>Array.isArray(x)?x:[];
+function stored(){
  let v={};try{v=JSON.parse(localStorage.getItem('hc-rent')||'{}')||{}}catch{}
- S={...blank(),...v};for(const k of ['sg','homes','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
+ const c=window.X_rentStore,u=c?.me;if(!u)return v;
+ const all=[...list(v.homes),...list(v.other)],mine=h=>!h.u||h.u===u,gone=new Set(list(v.gone).filter(mine).map(h=>h.id)),M=c.mine();
+ let homes=all.filter(mine);const other=all.filter(h=>!mine(h));
+ for(const [key,r] of Object.entries(M)){
+  if(!key.startsWith(HK)||!r)continue;
+  const id=+key.slice(HK.length),h=homes.find(h=>h.id===id);
+  if(r.x){if(h&&!(h.at>r.at))homes=homes.filter(x=>x!==h)}
+  else if(gone.has(id))continue;
+  else if(!h)homes.push({memo:'',n:'',day:'',...r,ck:{...r.ck},id,u});
+  else if(r.at>(h.at||0))Object.assign(h,r,{ck:{...r.ck},u})
+ }
+ homes.sort((a,b)=>a.id-b.id);
+ if(v.cu&&v.cu!==u){v.cases=[];v.off=[];v.cAt=0}
+ const t=M['rent-c'];if(t?.at>(v.cAt||0)){v.cases=list(t.c);v.off=list(t.o);v.cAt=t.at}
+ return {...v,cu:u,homes,other}
+}
+let pushing=0,later;
+/* 계정보다 새로 고친 것만 보낸다. 실패하면 기기에 남아 있다가 다음에 다시 보낸다. */
+async function push(){
+ clearTimeout(later);const c=window.X_rentStore,u=c?.me;if(!u||!S||pushing)return;
+ const M=c.mine(),out={};
+ for(const h of S.homes)if(h.at&&(!h.u||h.u===u)&&h.at>(M[HK+h.id]?.at||0))out[HK+h.id]={n:h.n,ck:{...h.ck},memo:h.memo,day:h.day,at:h.at};
+ for(const g of list(S.gone))if((!g.u||g.u===u)&&g.at>(M[HK+g.id]?.at||0))out[HK+g.id]={x:1,at:g.at};
+ if(S.cAt>(M['rent-c']?.at||0))out['rent-c']={c:[...S.cases],o:[...S.off],at:S.cAt};
+ if(!Object.keys(out).length)return;
+ pushing=1;let ok=false;try{ok=await c.write(I=>({...I,...out}))}catch{}pushing=0;
+ if(ok){S.gone=list(S.gone).filter(g=>!out[HK+g.id]||g.at>out[HK+g.id].at);save()}
+ const e=dlg?.querySelector('[data-kept]');if(e)e.textContent=ok?kept():'계정에 저장하지 못했어요. 연결되면 다시 저장할게요.';
+ if(ok&&S.homes.some(h=>h.at>(c.mine()[HK+h.id]?.at||0)))soon()
+}
+const soon=()=>{clearTimeout(later);later=setTimeout(push,900)};
+const touch=h=>{h.at=Date.now();h.u=window.X_rentStore?.me||h.u;save();soon()};
+const touchTerms=()=>{S.cAt=Date.now();save();soon()};
+const kept=()=>!window.X_rentStore?.me?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
+const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(HK)&&r&&!r.x&&Object.keys(r.ck||{}).length).map(([k,r])=>({...r,id:k,who:p.n})):[]};
+addEventListener('online',()=>{if(!S)return;push()});
+function load(){
+ S={...blank(),...stored()};for(const k of ['sg','homes','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
  if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
@@ -373,15 +413,19 @@ function lookSum(h){
  return `<b>${n} / ${ITEMS.length} 확인${f.length?' · 고칠 곳 '+f.length+'곳':''}</b><p>${f.length?esc(f.join(', ')):'고쳐야 할 곳은 특약에 자동으로 들어가요.'}${q.length?'<br>더 물어볼 것: '+esc(q.join(', ')):''}</p>`
 }
 function lookHTML(){
+ const P=peerHomes(),ph=P.find(x=>x.id===view.ph);
  let h=cur()||S.homes.at(-1);if(!h)h=newHome('');S.at=h.id;
- return `${S.homes.length>1?`<div class="chips" role="group" aria-label="본 집">${S.homes.map((x,i)=>`<button type="button" data-home="${x.id}" aria-pressed="${x.id===h.id}">${esc(x.n||'집 '+(i+1))}</button>`).join('')}</div>`:''}
+ const chips=S.homes.length+P.length>1?`<div class="chips" role="group" aria-label="본 집">${S.homes.map((x,i)=>`<button type="button" data-home="${x.id}" aria-pressed="${!ph&&x.id===h.id}">${esc(x.n||'집 '+(i+1))}</button>`).join('')}${P.map(x=>`<button type="button" data-ph="${esc(x.id)}" aria-pressed="${ph===x}">${esc(x.who)}님 · ${esc(x.n||'집')}</button>`).join('')}</div>`:'';
+ if(ph)return chips+`<h3>${esc(ph.who)}님이 확인한 ${esc(ph.n||'집')}</h3><div class="say">${lookSum(ph)}</div>
+ <div style="margin-top:14px">${LOOK.map(([g,lab,L])=>{const R=L.filter(([k])=>ph.ck[k]);return R.length?`<div class="it"><b>${g}</b>${R.map(([k,t])=>`<small>${t}: ${lab[ph.ck[k]-1]||''}</small>`).join('')}</div>`:''}).join('')}</div>${ph.memo?`<p class="note">메모: ${esc(ph.memo)}</p>`:''}`;
+ return `${chips}
  <label class="f">어느 집인가요<span class="box"><input data-name maxlength="30" autocomplete="off" placeholder="예) 역 앞 3층" value="${esc(h.n)}"></span></label>
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
  <label class="f">메모<textarea data-memo maxlength="500" placeholder="집주인이 한 약속, 다시 볼 것">${esc(h.memo)}</textarea></label>
  <button type="button" class="main" data-rtab="terms">특약 고르기</button>
  <div class="txt"><button type="button" data-newhome>다른 집 추가하기</button><button type="button" data-sharelook>결과 보내기</button>${S.homes.length>1?'<button type="button" data-delhome>이 집 지우기</button>':''}</div>
- <p class="note">이 기기에만 저장돼요.</p>`
+ <p class="note" data-kept>${kept()}</p>`
 }
 
 /* 특약 */
@@ -425,8 +469,8 @@ function build(){
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(d.in){S[d.in]=t.value;if(d.in==='own')S.fromMine=0;save();says();clearTimeout(wait);wait=setTimeout(search,450)}
-  else if('name' in d){cur().n=t.value.trim();save()}
-  else if('memo' in d){cur().memo=t.value;save()}
+  else if('name' in d){{const h=cur();h.n=t.value.trim();touch(h)}}
+  else if('memo' in d){{const h=cur();h.memo=t.value;touch(h)}}
  });
  dlg.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
@@ -434,11 +478,11 @@ function build(){
    if(S.sg.includes(t.value))return;
    if(S.sg.length>=3)toast('세 곳까지 찾을 수 있어서 처음 고른 곳을 뺐어요.');
    S.sg=[...S.sg,t.value].slice(-3);save();draw(true)
-  }else if(d.term){S.off=t.checked?S.off.filter(k=>k!==d.term):[...S.off,d.term];save();dlg.querySelector('[data-copy]').textContent='고른 특약 '+chosenTerms().length+'개 복사하기'}
+  }else if(d.term){S.off=t.checked?S.off.filter(k=>k!==d.term):[...S.off,d.term];touchTerms();dlg.querySelector('[data-copy]').textContent='고른 특약 '+chosenTerms().length+'개 복사하기'}
  });
  dlg.addEventListener('toggle',e=>{const d=e.target.dataset;if(d?.g)(view.g??={})[d.g]=e.target.open;else if(d?.k==='loan')view.loan=e.target.open},true);
  dlg.addEventListener('submit',e=>{e.preventDefault();clearTimeout(wait);document.activeElement?.blur();search()});
- dlg.addEventListener('close',()=>{seq++;clearTimeout(wait);dlg.remove();dlg=null;view={};E()?.renderApt?.()});
+ dlg.addEventListener('close',()=>{push();seq++;clearTimeout(wait);dlg.remove();dlg=null;view={};E()?.renderApt?.()});
  document.body.append(dlg)
 }
 function click(e){
@@ -453,15 +497,16 @@ function click(e){
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
  else if(d.ck){
-  const h=cur(),v=+d.v;if(h.ck[d.ck]===v)delete h.ck[d.ck];else h.ck[d.ck]=v;save();
+  const h=cur(),v=+d.v;if(h.ck[d.ck]===v)delete h.ck[d.ck];else h.ck[d.ck]=v;touch(h);
   for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(h.ck[d.ck]===+x.dataset.v));
   dlg.querySelector('[data-sum]').innerHTML=lookSum(h);
   const g=LOOK.findIndex(x=>x[2].some(i=>i[0]===d.ck));dlg.querySelector('[data-gn="'+g+'"]').textContent=LOOK[g][2].filter(i=>h.ck[i[0]]).length+' / '+LOOK[g][2].length
  }
- else if(d.home){S.at=+d.home;save();draw()}
- else if('newhome' in d){newHome('');view.g=null;save();draw();back('[data-name]')}
+ else if(d.home){view.ph='';S.at=+d.home;save();draw()}
+ else if(d.ph){view.ph=d.ph;draw()}
+ else if('newhome' in d){newHome('');view.g=null;view.ph='';save();draw();back('[data-name]')}
  else if('delhome' in d){
-  const h=cur(),i=S.homes.indexOf(h),go=ok=>{if(!ok||!dlg)return;S.homes.splice(i,1);S.at=S.homes.at(-1)?.id||0;save();draw()};
+  const h=cur(),i=S.homes.indexOf(h),go=ok=>{if(!ok||!dlg)return;S.homes.splice(i,1);if(h.at)S.gone=[...list(S.gone),{id:h.id,u:h.u,at:Date.now()}];soon();S.at=S.homes.at(-1)?.id||0;save();draw()};
   const say='이 집의 기록을 지울까요? 되돌릴 수 없어요.';
   window.X_ask?Promise.resolve(window.X_ask(say,'지우기')).then(go):go(confirm(say))
  }
@@ -469,20 +514,19 @@ function click(e){
   const h=cur(),part=v=>ITEMS.filter(i=>h.ck[i.k]===v),f=part(2);
   send('방문 체크',[(h.n||'집')+' 방문 체크 ('+h.day+')','고칠 곳: '+(fixes(h).join(', ')||'없음'),'더 물어볼 것: '+(f.filter(i=>!i.fix).map(i=>i.t).join(', ')||'없음'),'괜찮은 것: '+(part(1).map(i=>i.t).join(', ')||'없음'),h.memo&&'메모: '+h.memo].filter(Boolean).join('\n'))
  }
- else if(d.case){S.cases=S.cases.includes(d.case)?S.cases.filter(k=>k!==d.case):[...S.cases,d.case];save();draw(true);back('[data-case="'+d.case+'"]')}
+ else if(d.case){S.cases=S.cases.includes(d.case)?S.cases.filter(k=>k!==d.case):[...S.cases,d.case];touchTerms();draw(true);back('[data-case="'+d.case+'"]')}
  else if('copy' in d){const L=chosenTerms();L.length?copy(L.map((t,i)=>(i+1)+'. '+textOf(t)).join('\n')):toast('특약을 골라 주세요.')}
  else if('guide' in d){const k=S.k;dlg.close();window.X_rentGuide?.(k)}
 }
 window.openRent=(t='find',k)=>{
  if(dlg){tab=t;draw();return}
  load();if(KIND[k]){S.k=k;save()}tab=['find','look','terms'].includes(t)?t:'find';
- build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
+ build();draw();push();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
  E()?.browseTrail?.modal(dlg,()=>window.openRent(tab))
 };
 // 홈에 두는 한 줄. 찾던 사람에게는 맨 위에서 다음 할 일을 잇고, 처음인 사람에게는 검색 아래에서 알린다.
 window.X_rentRow=top=>{
- let v={};try{v=JSON.parse(localStorage.getItem('hc-rent')||'{}')||{}}catch{}
- const h=(Array.isArray(v.homes)?v.homes:[]).filter(x=>Object.keys(x.ck||{}).length),on=v.sg?.length>0||h.length>0||v.cases?.length>0;
+ const v=stored(),h=list(v.homes).filter(x=>Object.keys(x.ck||{}).length),on=v.sg?.length>0||h.length>0||v.cases?.length>0;
  if(!!top!==on)return '';
  const k=KIND[v.k]||'전세',x=h.find(x=>x.id===v.at)||h.at(-1),n=x?ITEMS.filter(i=>x.ck[i.k]).length:0;
  const [go,t,d,b]=!on?['find','전세나 월세를 찾나요?','예산에 맞는 곳부터 특약까지 도와드려요','찾기']
