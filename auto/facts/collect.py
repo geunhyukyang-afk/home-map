@@ -1,0 +1,241 @@
+"""Collect free official data for the app. Each source stands alone: when one fails, its last good file stays."""
+import hashlib,http.cookiejar,json,os,re,sys,threading,time,urllib.error,urllib.parse,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime,timedelta,timezone
+from pathlib import Path
+import tempfile
+if __package__:from . import build,prices,zones;from .places import Places
+else:import build,prices,zones;from places import Places
+
+KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
+FREE='이용허락범위 제한 없음'
+COLUMNS=('법정동코드','시도명','시군구명','읍면동명','리명')
+opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+opener.addheaders=[('User-Agent','Mozilla/5.0'),('Accept-Language','ko')]
+
+def get(url,tries=3):
+    for i in range(tries):
+        try:
+            with opener.open(url,timeout=60) as r:return r.read()
+        except (OSError,ValueError) as e:
+            if i==tries-1:raise RuntimeError(f'{urllib.parse.urlsplit(url).netloc} {type(e).__name__}') from None
+            time.sleep(4*(i+1))
+
+def write(path,data):
+    path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')));tmp.replace(path)
+
+def newest(pk):
+    page=get(f'{PORTAL}/data/{pk}/fileData.do').decode('utf-8','replace')
+    m=re.search(r"fn_fileDataDown\('%s', '(uddi:[^']+)'"%pk,page)
+    if not m:raise RuntimeError('file link not found')
+    if FREE not in page:raise RuntimeError('license text changed, review before use')
+    return m[1]
+
+def download(pk,uddi,path=None):
+    d=json.loads(get(f'{PORTAL}/tcs/dss/selectFileDataDownload.do?'+urllib.parse.urlencode(dict(publicDataPk=pk,publicDataDetailPk=uddi))))
+    fid=d.get('atchFileId') or (d.get('fileDataRegistVO') or {}).get('atchFileId')
+    if not fid:raise RuntimeError('file id not found')
+    url=f'{PORTAL}/cmm/cmm/fileDownload.do?'+urllib.parse.urlencode(dict(atchFileId=fid,fileDetailSn=d.get('fileDetailSn') or 1))
+    if path:
+        with opener.open(url,timeout=120) as r,open(path,'wb') as f:
+            size=int(r.headers.get('Content-Length') or 0)
+            while part:=r.read(1<<20):f.write(part)
+        if size and os.path.getsize(path)!=size:raise RuntimeError('cut off download')
+        return path
+    data=get(url)
+    if data[:200].lstrip()[:1]==b'<':raise RuntimeError('page instead of file')
+    return data
+
+def versions(pk):
+    """Published editions of one file, {'20261130': 'uddi:…'}, from the portal's own API description."""
+    doc=json.loads(get(f'https://infuser.odcloud.kr/oas/docs?namespace={pk}/v1'));out={}
+    for path,v in doc['paths'].items():
+        m=re.search(r'_(20\d{6})$',v['get']['summary'].strip())
+        if m:out[m[1]]=path.rsplit('/',1)[1]
+    return out
+
+def shrunk(old,new):
+    if old and new<old*.95:raise ValueError(f'{old} -> {new}, too large a drop')
+
+class Run:
+    def __init__(self):
+        try:self.index=json.loads((OUT/'index.json').read_text())
+        except (OSError,ValueError):self.index={}
+        self.now=datetime.now(KST);self.day=self.now.strftime('%Y-%m-%d');self.places=None;self.failed=[]
+    def due(self,name,days):
+        last=self.index.get(name,{}).get('checked')
+        return not last or (self.now.date()-datetime.strptime(last,'%Y-%m-%d').date()).days>=days
+    def done(self,name,**info):
+        self.index[name]=dict(info,checked=self.day);write(OUT/'index.json',self.index)
+    def step(self,name,job):
+        try:print(name,job() or '그대로',flush=True)
+        except Exception as e:
+            self.failed.append(name);print(f'::warning::{name} 마지막 자료 유지: {type(e).__name__} {str(e)[:160]}',flush=True)
+
+    def areas(self):
+        """Changes when districts are merged, split or renamed, so files sorted by district are made again."""
+        return hashlib.sha256(json.dumps(sorted(self.places.names.items()),ensure_ascii=False).encode()).hexdigest()[:12]
+    def same(self,name,uddi):
+        old=self.index.get(name,{})
+        return old.get('edition')==uddi and old.get('areas')==self.areas()
+    def population(self):
+        pk='15099158';saved=Path('auto/facts/places.json')
+        # The last known district codes still place everything else when the portal does not answer.
+        if saved.exists():self.places=Places([dict(zip(COLUMNS,r)) for r in json.loads(saved.read_text())])
+        eds=versions(pk);last=max(eds);old=self.index.get('population',{})
+        if self.places and old.get('asOf')==last:return
+        rows=build.table(download(pk,eds[last]))
+        self.places=Places(rows)
+        write(saved,[[r[k].strip() for k in COLUMNS] for r in rows])
+        year=str(int(last[:4])-1)+last[4:]
+        now,total,_=build.population(rows,self.places)
+        before,was,lost=build.population(build.table(download(pk,eds[year])),self.places) if year in eds else ({},None,0)
+        names=self.places.names
+        write(OUT/'population.json',{c:[' '.join(names[c]).strip(),n,before.get(c)] for c,n in sorted(now.items())})
+        self.done('population',asOf=last,before=year if before else None,total=total,totalBefore=was,unplacedBefore=lost,districts=len(now),
+            source='행정안전부 지역별(법정동) 성별 연령별 주민등록 인구수',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
+        return f'{last} {len(now)}곳 {total:,}명, 1년 전 자리 못 찾은 인구 {lost}명'
+    def homes(self):
+        pk='15106861';uddi=newest(pk);old=self.index.get('homes',{})
+        if self.same('homes',uddi):return
+        rows=build.table(download(pk,uddi));out,kinds,lost=build.homes(rows,self.places)
+        shrunk(old.get('total'),sum(kinds.values()))
+        for c,t in out.items():write(OUT/'homes'/f'{c}.json',t)
+        for f in (OUT/'homes').glob('*.json'):
+            if f.stem not in out:f.unlink()
+        day={v:k for k,v in versions(pk).items()}.get(uddi)
+        self.done('homes',edition=uddi,areas=self.areas(),asOf=day,total=sum(kinds.values()),kinds=kinds,left=lost,districts=len(out),
+            source='한국부동산원 공동주택 단지 식별정보 기본정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
+        return f'{day} {kinds} 제외 {lost} 시군구 {len(out)}'
+    def prices(self):
+        pk='3073746';uddi=newest(pk);old=self.index.get('prices',{});homes=self.index.get('homes',{}).get('edition')
+        if self.same('prices',uddi) and old.get('homes')==homes:return
+        table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
+        if not table:raise RuntimeError('complex list missing')
+        with tempfile.TemporaryDirectory() as d:
+            groups,base,stats=prices.reduce(prices.read(download(pk,uddi,d+'/p.zip')),self.places)
+        out,matched,missed=prices.attach(groups,table)
+        if matched<stats['rows']*.9:raise ValueError(f'only {matched} of {stats["rows"]} homes matched')
+        shrunk(old.get('homesPriced'),matched)
+        for c,t in out.items():write(OUT/'prices'/f'{c}.json',t)
+        for f in (OUT/'prices').glob('*.json'):
+            if f.stem not in out:f.unlink()
+        self.done('prices',edition=uddi,areas=self.areas(),homes=homes,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
+            source='국토교통부 주택 공시가격 정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='세금과 보증 참고용 공시가격. 시세가 아님')
+        return f'{base} 연결 {matched:,}호 연결 못 함 {missed:,}호 {stats}'
+    def zones(self):
+        pk='15159265';points={}
+        for f in Path('app/nat').glob('*.json'):
+            if not re.fullmatch(r'v?\d+',f.stem):continue
+            for e in json.loads(f.read_text()):points[e['id']]=e['ll'],e['sg']
+        old=self.index.get('zones',{});count=len(points)
+        if old.get('points')==count and not self.due('zones',30):return
+        uddi=newest(pk)
+        with tempfile.TemporaryDirectory() as d:
+            found,base,total=zones.assign({k:v[0] for k,v in points.items()},download(pk,uddi,d+'/z.zip'),zones.central_belt())
+        if len(found)<count*.9:raise ValueError(f'only {len(found)} of {count} complexes in a zone')
+        out={}
+        for k,z in found.items():out.setdefault(points[k][1],{})[k]=z
+        for c,t in out.items():write(OUT/'zones'/f'{c}.json',dict(sorted(t.items())))
+        for f in (OUT/'zones').glob('*.json'):
+            if f.stem not in out:f.unlink()
+        self.done('zones',edition=uddi,asOf=base,points=count,placed=len(found),zones=total,
+            source='한국교육시설안전원 초등학교통학구역',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='실제 배정은 교육지원청 확인 필요')
+        return f'{base} {len(found)}/{count}곳, 구역 {total}'
+    def supply(self):
+        pk='15111714';uddi=newest(pk)
+        if self.same('supply',uddi):return
+        rows,lost=build.supply(build.table(download(pk,uddi)),self.places)
+        day={v:k for k,v in versions(pk).items()}.get(uddi)
+        write(OUT/'supply.json',rows)
+        self.done('supply',edition=uddi,areas=self.areas(),asOf=day,total=len(rows),units=sum(r[3] for r in rows),unplaced=lost,note='30세대 이상 공동주택 추정치. 기준일 뒤 바뀐 일정은 담기지 않음',
+            source='한국부동산원 주택공급정보 입주예정물량정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
+        return f'{day} {len(rows)}곳 지역 못 찾음 {lost}'
+    def schools(self):
+        if not self.due('schools',7):return
+        pk='15021148';head=json.loads(get(f'{PORTAL}/download/columList.json?pk={pk}&ext=CSV'));t=head['tableVO'];total=int(head['totalCount']);rows=[]
+        for page in range(1,total//10000+2):
+            if len(rows)>=total:break
+            q=urllib.parse.urlencode(dict(publicDataPk=pk,colNmList=t['colNmList'],totalCount=total,svcTableNm=t['svcTableNm'],perPage=10000,page=page),doseq=True)
+            rows+=json.loads(get(f'{PORTAL}/download/standard.json?{q}'))
+        if len(rows)!=total or len({r['SCHOOL_ID'] for r in rows})!=total:raise ValueError('incomplete school list')
+        out,levels,skipped=build.schools(rows);shrunk(self.index.get('schools',{}).get('total'),len(out))
+        write(OUT/'schools.json',out)
+        self.done('schools',asOf=max(r['REFERENCE_DATE'] for r in rows),total=len(out),levels=levels,skipped=skipped,
+            source='전국초중등학교위치표준데이터(한국교육시설안전원)',license='무료 공개. 자료 화면에 이용허락범위 문구가 없어 확인 못 함',url=f'{PORTAL}/data/{pk}/standard.do')
+        return f'{levels} 위치 없음 {skipped}'
+    def unsold(self):
+        if not self.due('unsold',5):return
+        first=(self.now.replace(day=1)-timedelta(days=120)).strftime('%Y%m')
+        doc=json.loads(get(f'https://stat.molit.go.kr/portal/stat/data.do?formId=2082&styleNum=128&apprYn=Y&startDate={first}&endDate={self.now:%Y%m}'))
+        month,before,rows=build.unsold(doc['data'],self.places)
+        write(OUT/'unsold.json',rows)
+        self.done('unsold',asOf=month,before=before,total=sum(r[2] for r in rows),
+            source='국토교통부 통계누리(국토교통부, 미분양주택현황보고)',license='상업적 이용 가능, 출처 표시',url='https://stat.molit.go.kr/portal/cate/statView.do?hRsId=32&hFormId=2082')
+        return f'{month} {len(rows)}곳 {sum(r[2] for r in rows):,}호'
+
+    def managed(self,budget,seconds):
+        """Parking, heating and household facts per complex. Two calls each, so the country takes several days."""
+        key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
+        if not key:raise RuntimeError('key missing')
+        end=time.monotonic()+seconds;stop=threading.Event();why=[]
+        def api(path,**p):
+            url='https://apis.data.go.kr/1613000/'+path+'?'+urllib.parse.urlencode(dict(p,serviceKey=key))
+            for i in range(6):
+                try:
+                    with urllib.request.urlopen(url,timeout=10) as r:doc=json.loads(r.read())['response']
+                    if doc['header']['resultCode']!='00':raise ValueError(doc['header']['resultCode'])
+                    return doc['body']
+                except urllib.error.HTTPError as e:
+                    text=e.read(600).decode('utf-8','replace')
+                    if e.code in (401,403,429) or 'LIMITED' in text:
+                        stop.set();why.append(f'HTTP {e.code}'+(' 호출 한도' if 'LIMITED' in text or e.code==429 else ''));raise RuntimeError('refused') from None
+                except (OSError,ValueError,KeyError,TypeError):pass
+                time.sleep(.5+i)
+            raise RuntimeError('no answer')
+        names=[];page=1
+        while True:
+            b=api('AptListService4/getTotalAptList4',pageNo=page,numOfRows=1000);names+=b['items'];page+=1
+            if len(names)>=b['totalCount']:break
+            if not b['items']:raise ValueError('short list')
+        if len({n['kaptCode'] for n in names})!=b['totalCount']:raise ValueError('list count')
+        have={}
+        for f in (OUT/'managed').glob('*.json'):
+            for r in json.loads(f.read_text()):have[r['k']]=r
+        shrunk(self.index.get('managed',{}).get('listed'),len(names))
+        listed={n['kaptCode'] for n in names};have={k:v for k,v in have.items() if k in listed}
+        # The reversed code spreads each day's share over the whole country instead of finishing one province first.
+        todo=sorted((n for n in names if n['kaptCode'] not in have),key=lambda n:n['kaptCode'][::-1])
+        old=sorted((n for n in names if n['kaptCode'] in have and have[n['kaptCode']]['at']<(self.now-timedelta(days=90)).strftime('%Y%m%d')),key=lambda n:have[n['kaptCode']]['at'])
+        def one(n):
+            if stop.is_set() or time.monotonic()>end:return None
+            try:
+                k=n['kaptCode']
+                row=build.managed(n,api('AptBasisInfoServiceV6/getAphusBassInfoV6',kaptCode=k)['item'],api('AptBasisInfoServiceV6/getAphusDtlInfoV6',kaptCode=k)['item'],self.places)
+                return dict(row,at=self.now.strftime('%Y%m%d'))
+            except Exception as e:
+                why.append(type(e).__name__ if str(e)!='refused' else 'refused');return None
+        work=(todo+old)[:budget]
+        # The service drops connections when asked too fast, so a few at a time finish sooner than twenty.
+        with ThreadPoolExecutor(6) as pool:got=[r for r in pool.map(one,work) if r]
+        for r in got:have[r['k']]=r
+        groups={}
+        for r in have.values():groups.setdefault(r['b'][:5] or 'none',[]).append(r)
+        for c,rs in groups.items():write(OUT/'managed'/f'{c}.json',sorted(rs,key=lambda r:r['k']))
+        for f in (OUT/'managed').glob('*.json'):
+            if f.stem not in groups:f.unlink()
+        self.done('managed',asOf=self.day,listed=len(names),total=len(have),left=len(names)-len(have),
+            source='국토교통부 공동주택 단지 목록, 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15058453/openapi.do',note='관리사무소가 적은 값')
+        from collections import Counter
+        return f'이번 {len(got)}/{len(work)} 누적 {len(have)}/{len(names)} 못 받은 까닭 {dict(Counter(why))}'
+
+def main():
+    r=Run();r.step('인구',r.population)
+    if not r.places:
+        # Without today's district codes nothing else can be placed safely.
+        raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('초등 통학구역',r.zones)):r.step(n,j)
+    r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','2100'))))
+    if r.failed:print('못 받은 자료',r.failed)
+if __name__=='__main__':main()

@@ -1,0 +1,40 @@
+name: 무료 공공 자료 수집
+on:
+  schedule:
+    - cron: '41 2,6,10,14,18,22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: facts
+  cancel-in-progress: false
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet pyproj==3.8.0
+      - run: python3 -m unittest auto/facts/test_facts.py
+      - name: 받을 수 있는 자료만 새로 받고 나머지는 유지
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/facts/collect.py
+      - name: 검증된 자료 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts auto/facts/places.json
+          if ! git diff --cached --quiet; then
+            git commit -qm '무료 공공 자료 갱신'
+            gh auth setup-git
+            for i in 1 2 3; do
+              git push origin HEAD:"$GITHUB_REF_NAME" && break
+              [[ $i == 3 ]] && exit 1
+              git pull --rebase origin "$GITHUB_REF_NAME"
+            done
+          fi
