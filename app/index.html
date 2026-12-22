@@ -1611,7 +1611,7 @@ window.X_ask=(text,yes='확인')=>new Promise(done=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script defer src="tax.js"></script>
+<script defer src="faq.js"></script><script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script>
 // 알림 글은 브라우저 기본 창 대신 앱 모양의 창으로 보인다.
@@ -1832,7 +1832,8 @@ window.alert=m=>{
         freezeNotes();throw Error('audience')
       }
       tx.set(ref,note)
-    })
+    });
+    act('note')
   }
 
   const $i=id=>document.getElementById(id),head=t=>`<img src="icons/apple-180-brand-v64.png" alt=""><h2>${t}</h2>`,FV=()=>firebase.firestore.FieldValue;
@@ -2024,7 +2025,7 @@ window.alert=m=>{
         if(!current())return;
         if(!await loadCouple(u))throw Error('not-ready');if(!current())return;
         if(result==='existing'){existingSpace(u,res);return}
-        keepInvite('');
+        keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){res(u);return}
         gate(head('준비됐어요')+'<p>내 정보부터 적으면 바로 추천해 드려요. 상대는 나중에 연결해도 돼요.</p><button id="cgo" class="pri">내 정보 적고 시작하기</button><p>상대에게 보낼 초대 링크예요. 24시간 동안 한 분만 쓸 수 있어요.</p><div id="ticket"></div>');
         $i('cgo').onclick=()=>res(u);
@@ -2044,11 +2045,12 @@ window.alert=m=>{
   })}
 
   // 1.5) 약관 동의: 필수 항목에 동의해야 넘어간다. 고객 지원용 요약도 동의 문서와 함께 저장한다
-  const AGV='2026-12-21';
+  const AGV='2026-12-23';
   const AG=[['tos','이용약관',1,`<b>제1조 목적</b> 이 약관은 커플부동산(이하 "서비스")의 이용 조건과 운영자·이용자의 권리와 의무를 정합니다.<br><b>제2조 서비스 내용</b> 공공기관이 공개한 실거래가·청약 공고·지원 제도를 모아 보여 주고, 이용자가 넣은 소득·자산·직장 위치로 대출 한도·세금·출퇴근·추천 순위를 계산해 보여 줍니다.<br><b>제3조 정보의 성격</b> 서비스가 보여 주는 가격·한도·세금·자격은 참고용 계산값이며 투자 권유나 중개·대출 상담이 아닙니다. 실제 가격·한도·자격은 계약·신청 전에 공인중개사, 금융기관, 해당 기관 공고로 반드시 확인해야 하며, 이를 확인하지 않아 생긴 손해는 운영자가 책임지지 않습니다.<br><b>제4조 계정</b> 구글 등 외부 계정으로 로그인합니다. 계정 관리 책임은 이용자에게 있으며, 다른 사람의 계정이나 정보를 쓰면 안 됩니다.<br><b>제5조 커플 연결</b> 초대 번호로 연결한 두 사람은 서로의 소득·자산·관심 단지 등 입력한 정보를 함께 봅니다. 연결은 어느 쪽이든 언제든 끊을 수 있습니다. 상대의 정보를 대신 적으면 상대가 승인해야 반영됩니다.<br><b>제6조 금지 행위</b> 거짓 정보 입력, 타인 정보 도용, 자동 수집(긁어 가기), 서비스 방해·과도한 접속, 불법·음란·비방 글 게시, 영리 목적의 무단 이용을 금지합니다. 위반 시 사전 알림 없이 이용을 제한하거나 글을 지울 수 있습니다.<br><b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다. 권리 침해 신고가 들어오면 가리거나 지울 수 있습니다.<br><b>제8조 광고</b> 서비스는 무료이며 광고가 실릴 수 있습니다. 광고 상품의 내용과 거래 책임은 광고주에게 있습니다.<br><b>제9조 중단·변경</b> 점검, 자료 제공 기관의 사정, 천재지변 등으로 서비스가 멈추거나 바뀔 수 있으며, 무료 서비스의 중단·오류로 인한 손해는 고의나 중대한 과실이 없는 한 책임지지 않습니다.<br><b>제10조 탈퇴</b> 마이 → 내 정보 관리 → 회원 탈퇴에서 요청할 수 있습니다. 현재 공간의 개인 기록과 계정은 별도로 삭제하며, 공동 자료와 이전 공간의 기록이 남을 수 있습니다.<br><b>제11조 약관 변경</b> 바뀌면 시행 7일 전(불리한 변경은 30일 전) 앱 안에서 알리고, 다시 동의를 받습니다.<br><b>제12조 분쟁</b> 대한민국 법을 따르며, 관할 법원은 민사소송법에 따릅니다.<br><b>운영자</b> 커플부동산 운영자 · 마이 → 문의와 답변`],
-   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 사귄 날·결혼한 날·혼인신고일(적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 커플 간 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글과 기존 통계 삭제를 요청합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 변경은 상대의 승인을 받아 반영합니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 인증된 운영자가 문의와 답변을 확인할 수 있습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 커플부동산 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
+   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 사귄 날·결혼한 날·혼인신고일(적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 커플 간 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글과 활동 이력 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 변경은 상대의 승인을 받아 반영합니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 인증된 운영자가 문의와 답변, 활동 이력과 이용 통계를 확인할 수 있습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 커플부동산 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
    ['age','만 14세 이상입니다',1,''],
-   ['mkt','마케팅 정보 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`]];
+   ['mkt','광고성 정보(마케팅) 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`],
+   ['night','야간 광고성 정보 수신 동의',0,`위 수신 동의와 따로 받는 동의입니다. 밤 9시부터 다음 날 아침 8시 사이에도 앱에서 광고 소식을 보여 드립니다. 동의하지 않으면 그 시간에는 보이지 않습니다.`]];
   ready(()=>{const el=document.getElementById('policy-text');if(el)el.innerHTML=AG.find(x=>x[0]==='pri')[3]});
   let answers=null;
   async function needAgree(u){
@@ -2132,7 +2134,7 @@ window.alert=m=>{
     if(!u||ME?.uid!==u.uid||answers?.uid!==u.uid)return null;
     const google=u.providerData?.find(x=>x.providerId==='google.com');
     const email=String(google?.email||u.email||'');
-    return {kind:google?'Google 계정':'로그인 중',email:email.includes('@')?email[0]+'•••'+email.slice(email.lastIndexOf('@')):'',mkt:answers.a.mkt}
+    return {kind:google?'Google 계정':'로그인 중',email:email.includes('@')?email[0]+'•••'+email.slice(email.lastIndexOf('@')):'',mkt:answers.a.mkt,night:answers.a.night===true}
   };
   async function saveAgreement(uid,a){
     const ref=fdb.doc('users/'+uid);
@@ -2144,13 +2146,123 @@ window.alert=m=>{
         merged.mkt=prior.mkt;
         if(prior.mktAt!=null)merged.mktAt=prior.mktAt;else delete merged.mktAt
       }
+      if(typeof prior.night==='boolean'){merged.night=prior.night;merged.nightAt=prior.nightAt??a.nightAt}
+      if(!merged.mkt)merged.night=false;
       tx.set(ref,{agree:merged},{merge:true});return merged
     });
     if(auth.currentUser?.uid===uid)answers={uid,a:result}
   }
+  // 활동 이력: stats/{계정}에 언제 어떤 항목을 했는지만 남긴다. 금액, 주소, 집 이름 같은 값은 넣지 않는다.
+  // 같은 일을 10분 안에 또 하면 줄을 늘리지 않고 횟수만 더한다.
+  const DAY=864e5,kst=t=>new Date(t+324e5),dayKey=t=>kst(t).toISOString().slice(0,10).replace(/-/g,''),dayStart=t=>Math.floor((t+324e5)/DAY)*DAY-324e5;
+  // 처음 들어온 길: 홍보 주소에 ?from=이름 을 붙이면 그 이름으로 센다. 전체 주소는 남기지 않는다.
+  try{
+    const u=new URL(location.href),tag=(u.searchParams.get('from')||'').replace(/[^\w가-힣-]/g,'').slice(0,20);
+    if(u.searchParams.has('from')){u.searchParams.delete('from');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}
+    if(tag||!sessionStorage.getItem('come-from')){
+      const h=document.referrer?new URL(document.referrer).hostname:'';
+      const site=[[/kakao/i,'카카오'],[/naver/i,'네이버'],[/google/i,'구글'],[/instagram/i,'인스타그램'],[/facebook|fb\./i,'페이스북'],[/youtube|youtu\.be/i,'유튜브'],[/daum/i,'다음']].find(([x])=>x.test(h));
+      const app=/KAKAOTALK/i.test(UA)?'카카오':/Instagram/i.test(UA)?'인스타그램':/NAVER\(/i.test(UA)?'네이버':'';
+      sessionStorage.setItem('come-from',tag?'홍보: '+tag:incoming?'커플 초대':app||(site?site[1]:h&&h!==location.hostname?h.slice(0,40):matchMedia('(display-mode: standalone)').matches?'설치한 앱':'주소로 바로'))
+    }
+  }catch{}
+  const device={os:/iPhone|iPad|iPod/.test(UA)?'아이폰·아이패드':/Android/i.test(UA)?'안드로이드':/Windows/i.test(UA)?'윈도우':/Mac/i.test(UA)?'맥':'그 밖',ver:(UA.match(/Android (\d+)/)||UA.match(/OS (\d+)[_\d]* like Mac/)||[])[1]||'',model:/iPad/.test(UA)?'아이패드':/iPhone/.test(UA)?'아이폰':''};
+  try{navigator.userAgentData?.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)device.model=String(v.model).slice(0,30);if(device.os==='안드로이드'&&v.platformVersion)device.ver=v.platformVersion.split('.')[0]}).catch(()=>{})}catch{}
+  let actStep=null;
+  window.hcStep=i=>{if(!Number.isInteger(i)||i===actStep||!mayAct())return;const first=actStep===null;actStep=i;if(!first)act('step')};
+  let actQ=[],actSec=0,actOff=false,actTimer=0,actRun=Promise.resolve(),actSeen=0,actTouch=Date.now(),actOn=false,actNow=false,actLeft=false;
+  const mayAct=()=>on&&!actOff&&!!ME&&auth.currentUser?.uid===ME.uid&&answers?.uid===ME.uid&&answers.a.ver===AGV;
+  function act(k,f){
+    if(!mayAct())return;
+    actQ.push({t:Date.now(),k,...(f?.length?{f}:{})});if(actQ.length>40)actQ.shift();
+    clearTimeout(actTimer);actTimer=setTimeout(flushAct,2500)
+  }
+  function flushAct(){
+    clearTimeout(actTimer);
+    return actRun=actRun.then(async()=>{
+      // 지금 접속 중 표시: 화면을 보면 켜고, 나가거나 끄면 끈다. 켜 둔 동안은 이용 5분마다 새로 적힌다.
+      const now=!document.hidden&&!actLeft;
+      if(!mayAct()||!actQ.length&&actSec<15&&now===actNow)return;
+      actNow=now;
+      const uid=ME.uid,list=actQ,sec=actSec,ref=fdb.doc('stats/'+uid);actQ=[];actSec=0;
+      try{
+        await timed(fdb.runTransaction(async tx=>{
+          const s=await tx.get(ref),old=s.exists?s.data():{};
+          if(!mayAct()||ME.uid!==uid)throw Error('session');
+          const log=(Array.isArray(old.log)?old.log:[]).map(x=>({...x})),days={...old.days};
+          const day=t=>{const d=dayKey(t);return days[d]={n:0,s:0,...days[d],h:{...days[d]?.h}}};
+          for(const x of list){
+            if(x.k==='visit'){const d=day(x.t),h=kst(x.t).getUTCHours();d.n++;d.h[h]=(d.h[h]||0)+1}
+            const last=log.at(-1);
+            if(last&&last.k===x.k&&x.t-last.t<600000){last.t=x.t;last.n=(last.n||1)+1;if(x.f)last.f=[...new Set([...(last.f||[]),...x.f])]}
+            else log.push(x)
+          }
+          if(sec)day(Date.now()).s+=sec;
+          for(const k of Object.keys(days).sort().slice(0,-100))delete days[k];
+          const made=Date.parse(auth.currentUser.metadata?.creationTime||'')||answers.a.at||Date.now();
+          tx.set(ref,{...old,name:acctMask(),mkt:answers.a.mkt===true,since:made,pair:(CPL?.members?.length||0)>1,at:FV().serverTimestamp(),now,log:log.slice(-80),days,
+            os:device.os,ver:device.ver,model:device.model,...(actStep===null?{}:{step:actStep}),
+            ...(!old.from&&list.some(x=>x.k==='join')?{from:sessionStorage.getItem('come-from')||'모름'}:{})})
+        }),15000)
+      }catch{if(ME?.uid===uid){actQ=[...list,...actQ].slice(-40);actSec+=sec}}
+    }).catch(()=>{})
+  }
+  window.hcAct=act;
+  // 광고 수신 동의를 켜고 끈다. '그만 받기'는 다른 화면을 거치지 않고 바로 거둔다. 낮 수신을 거두면 야간도 함께 거둔다.
+  window.hcMkt=async(kind,on)=>{
+    const u=ME.uid,at=Date.now(),v=kind==='night'?{night:on,nightAt:at}:{mkt:on,mktAt:at,...(on?{}:{night:false,nightAt:at})};
+    const b=fdb.batch();b.update(fdb.doc('users/'+u),Object.fromEntries(Object.entries(v).map(([k,x])=>['agree.'+k,x])));await timed(b.commit());
+    if(answers?.uid===u)Object.assign(answers.a,v);act('mkt',[(kind==='night'?'야간 ':'')+(on?'동의':'거부')]);window.updateMySummary?.()
+  };
+  const FIELD={inc:'소득',net:'소득',work:'직장',wll:'직장',wt:'출퇴근',lim:'출퇴근',noJob:'직장',join:'직장',career:'직장',home:'사는 곳',live:'사는 곳',birth:'생년월일',acct:'청약통장',acctPaid:'청약통장',money:'돈 정보',survey:'집 찾기 설문',cond:'집 찾는 조건',own:'우리 집',spend:'지출',who:'이름',share:'공개 범위',pend:'상대 정보 요청'};
+  const changed=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)].filter(k=>!['at','by','_rev','wlu'].includes(k)&&stable(a[k])!==stable(b[k])).map(k=>FIELD[k]||'그 밖의 정보'))];
+  // 이용 통계: 메뉴, 지역, 단지의 횟수만 센다. 계정 번호를 넣지 않고, 시각은 날짜까지만 남긴다.
+  const useRead=()=>{try{const b=JSON.parse(localStorage.getItem('hc-use')||'null');return b&&b.id&&b.d?b:null}catch{return null}};
+  let useSending=false;
+  window.hcUse=(kind,key,extra)=>{
+    if(!mayAct()||!key)return;
+    try{
+      let b=useRead();
+      if(b&&b.d!==dayKey(Date.now())){sendUse(true);if(useRead())return;b=null}
+      b=b||{id:rnd()+rnd(),d:dayKey(Date.now()),t:Date.now(),m:{},r:{},a:{},e:{}};
+      if(kind==='a'||kind==='h'){
+        const x=b.a[key]||[0,0,String(extra?.n||'').slice(0,40),String(extra?.rg||'').slice(0,40)];
+        if(!b.a[key]&&Object.keys(b.a).length>=60)return;
+        x[kind==='a'?0:1]++;b.a[key]=x
+      }else{b[kind]=b[kind]||{};if(!b[kind][key]&&Object.keys(b[kind]).length>=60)return;b[kind][key]=(b[kind][key]||0)+1}
+      localStorage.setItem('hc-use',JSON.stringify(b))
+    }catch{}
+  };
+  // 두 화면 비교: 같은 회원은 어느 기기에서나 같은 쪽을 본다.
+  window.hcHalf=id=>{let n=0;for(const c of (ME?.uid||'')+id)n=(n*31+c.charCodeAt(0))>>>0;return (n^n>>>15)&1?'b':'a'};
+  function sendUse(force){
+    const b=useRead();
+    if(!b||useSending||!mayAct()||!force&&Date.now()-b.t<600000)return;
+    useSending=true;
+    const done=()=>{try{if(useRead()?.id===b.id)localStorage.removeItem('hc-use')}catch{}};
+    const y=b.d,at=Date.parse(y.slice(0,4)+'-'+y.slice(4,6)+'-'+y.slice(6)+'T00:00:00+09:00');
+    // 보낸 뒤 답을 못 받아 다시 보내면 같은 번호라 서버가 거절한다. 이때도 이미 들어간 것이라 지운다.
+    fdb.doc('reports/use_'+b.id).set({ev:'use',at,m:b.m,r:b.r,a:b.a,e:b.e||{}}).then(done,e=>{if(e?.code==='permission-denied')done()}).finally(()=>{useSending=false});
+    done()
+  }
+  function startActs(){
+    if(actOn)return;actOn=true;
+    const touch=()=>{actTouch=Date.now()};
+    for(const e of ['pointerdown','keydown','scroll'])addEventListener(e,touch,{capture:true,passive:true});
+    actSeen=Date.now();act('visit');sendUse(true);
+    setInterval(()=>{
+      if(document.hidden||Date.now()-actTouch>120000)return;
+      actSec+=15;actSeen=Date.now();if(actSec>=300)flushAct()
+    },15000);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){flushAct();sendUse(false);return}
+      touch();if(Date.now()-actSeen>1800000)act('visit');actSeen=Date.now();
+      clearTimeout(actTimer);actTimer=setTimeout(flushAct,actQ.length?2500:10000)
+    })
+  }
   function showAgree(u){return new Promise(res=>ready(()=>{
     const prior=answers?.uid===u.uid?answers.a:{},existing=typeof prior.mkt==='boolean',same=prior.ver===AGV;
-    const fields=AG.filter(([k])=>k==='mkt'?!existing:k==='age'?prior.age!==true:!same||prior[k]!==true);
+    const fields=AG.filter(([k])=>k==='mkt'?!existing:k==='night'?typeof prior.night!=='boolean'&&prior.mkt!==false:k==='age'?prior.age!==true:!same||prior[k]!==true);
     gate(head(prior.ver?'변경된 약관 확인':'약관 동의')+`<p class="policyIntro">${prior.ver?'필요한 항목만 다시 확인해 주세요.':'필수 항목에 동의하면 시작할 수 있어요.'}${existing?'<br>마케팅 수신 '+(prior.mkt?'동의':'거부')+'는 그대로 유지돼요.':''}</p><div class="agr"><label class="all"><input type="checkbox" id="agall">필수 항목 모두 동의</label>${fields.map(([k,t,req,body])=>`<label><input type="checkbox" data-ag="${k}"${req?' data-req="1"':''}><span>${t} ${req?'<em>(필수)</em>':'<i>(선택)</i>'}</span></label>${body?`<details><summary>내용 보기</summary><div>${body}</div></details>`:''}`).join('')}</div><button id="aggo" class="pri" style="opacity:.4">동의하고 시작하기</button><button id="agout" class="sub">동의하지 않고 나가기</button><p id="agmsg" style="color:#e03131;min-height:20px"></p>`);
     const bs=[...document.querySelectorAll('#gate [data-ag]')],go=$i('aggo'),all=$i('agall'),okAll=()=>bs.filter(b=>b.dataset.req).every(b=>b.checked),up=()=>{go.style.opacity=okAll()?1:.4;all.checked=okAll();if(okAll())$i('agmsg').textContent=''};
     all.onchange=()=>{bs.filter(b=>b.dataset.req).forEach(b=>b.checked=all.checked);up()};bs.forEach(b=>b.onchange=up);$i('agout').onclick=()=>auth.signOut();
@@ -2160,7 +2272,7 @@ window.alert=m=>{
         if(old?.ver===AGV&&old.age&&old.pri&&old.tos&&typeof old.mkt==='boolean'){answers={uid:u.uid,a:old};if(go.isConnected)res();return}
       }
       if(!go.isConnected||ME?.uid!==u.uid)return;
-      await timed(saveAgreement(u.uid,{ver:AGV,at,tos:v('tos'),pri:v('pri'),age:v('age'),mkt:v('mkt'),mktAt:at}));if(go.isConnected&&ME?.uid===u.uid)res()}catch(e){
+      await timed(saveAgreement(u.uid,{ver:AGV,at,tos:v('tos'),pri:v('pri'),age:v('age'),mkt:v('mkt'),mktAt:at,night:v('mkt')&&v('night'),nightAt:at}));act(prior.ver?'agree':'join');if(go.isConnected&&ME?.uid===u.uid)res()}catch(e){
       if(!go.isConnected||ME?.uid!==u.uid)return;
       uncertain=e?.code==='timeout';for(const b of [all,...bs])b.disabled=false;go.disabled=false;go.textContent='동의하고 시작하기';$i('agmsg').textContent='저장 완료를 확인하지 못했어요. 연결을 확인한 뒤 다시 눌러 주세요. ('+((e&&e.code)||'알 수 없음')+')'}}}))}
 
@@ -2344,7 +2456,7 @@ window.alert=m=>{
               const live=document.createElement('script');live.textContent=node.textContent;node.replaceWith(live)
             }
             document.documentElement.removeAttribute('data-hc-pending');
-            ready(addMenu);ready(startPairRestore);
+            ready(addMenu);ready(startPairRestore);startActs();
             if(socialNote){const message=socialNote;socialNote='';ready(()=>alert(message))}
             window.dispatchEvent(new Event('couple-ready'))};
           if(linked&&(incoming||badLink))existingSpace(u,finish);
@@ -2391,6 +2503,7 @@ window.alert=m=>{
       const erase=()=>{
         for(const d of docs)tx.delete(d);
         tx.delete(fdb.doc('stats/'+u));tx.delete(user);
+        tx.set(fdb.collection('reports').doc(),{ev:'quit',at:dayStart(Date.now()),...(reasons[reason]?{why:reason}:{})});
 
       };
       if(!CID&&quitAccount){
@@ -2417,7 +2530,7 @@ window.alert=m=>{
   async function leave(wipe){
     if(busy||!confirm(wipe?'혼자 남은 공간의 공동 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':'커플 연결과 내 관심 기록·내 일정을 지울까요? 공동 프로필·기념일과 댓글은 남습니다.'))return;
     busy=true;
-    try{await detach(wipe,false);location.reload()}catch(e){busy=false;alert(e.message==='shared'?'두 사람이 연결된 동안에는 공동 자료를 일괄 삭제할 수 없어요.':'변경을 확인하지 못했어요. 연결 상태를 다시 확인하세요.')}
+    try{await detach(wipe,false);act('leave');await flushAct();location.reload()}catch(e){busy=false;alert(e.message==='shared'?'두 사람이 연결된 동안에는 공동 자료를 일괄 삭제할 수 없어요.':'변경을 확인하지 못했어요. 연결 상태를 다시 확인하세요.')}
   }
   async function verifyOwner(){
     const u=auth.currentUser;
@@ -2458,8 +2571,8 @@ window.alert=m=>{
     gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header>'+
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
-    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.48</div></section>');
+    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
+    '<div class="version">커플부동산 · v105.49</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2470,21 +2583,29 @@ window.alert=m=>{
       $i('editCommute').onclick=()=>{back();window.editMyHome(1)};
       $i('linkInfo').onclick=()=>{back();panel()}
     }
-    if(answers?.uid===u&&answers.a.mkt===false)$i('marketing').hidden=true;
-    $i('marketing').onclick=async e=>{
-      const btn=e.currentTarget;btn.disabled=true;
-      try{const b=fdb.batch();b.update(fdb.doc('users/'+u),{'agree.mkt':false,'agree.mktAt':Date.now()});await timed(b.commit());if(answers?.uid===u)answers.a.mkt=false;btn.textContent='마케팅 수신 거부 완료';window.updateMySummary?.()}
-      catch{btn.textContent='철회 실패 · 다시 시도';btn.disabled=false}
+    const mktRows=()=>{
+      const a=answers?.uid===u?answers.a:{},label=(id,t)=>{const b=$i(id);b.lastChild.nodeType===3?b.lastChild.data=t:b.append(t)};
+      label('marketing',a.mkt?'광고 소식 그만 받기':'광고 소식 받기');label('marketNight',a.night?'야간 광고 소식 그만 받기':'야간 광고 소식도 받기');
+      $i('marketNight').hidden=!a.mkt
+    };
+    mktRows();
+    for(const [id,kind] of [['marketing','mkt'],['marketNight','night']])$i(id).onclick=async e=>{
+      const btn=e.currentTarget,on=!(answers?.uid===u&&answers.a[kind]);btn.disabled=true;
+      if(on&&!await window.X_ask(kind==='mkt'?'광고성 정보 수신에 동의할까요?\n새 기능과 이벤트, 제휴 혜택 소식을 앱에서 보여 드려요. 언제든 끌 수 있어요.':'밤 9시부터 아침 8시에도 광고 소식을 받을까요?\n동의하지 않으면 그 시간에는 보이지 않아요.','동의하기')){btn.disabled=false;return}
+      try{await window.hcMkt(kind,on);if(btn.isConnected)mktRows();window.X_toast?.((kind==='night'?'야간 ':'')+'광고 수신을 '+(on?'동의':'거부')+'로 바꿨어요. '+new Date().toLocaleDateString('ko-KR'))}
+      catch{window.X_toast?.('바꾸지 못했어요. 연결을 확인하고 다시 눌러 주세요')}
+      btn.disabled=false
     };
     $i('gout').onclick=async e=>{
       const btn=e.currentTarget;btn.disabled=true;
       if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){btn.disabled=false;return}
-      try{await Promise.race([window.hcAway?.(),new Promise(done=>setTimeout(done,1500))]);await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
+      actLeft=true;act('out');
+      try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
       catch{btn.disabled=false;alert('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     };
     $i('accountDelete').onclick=()=>{
       gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
-        '<input type="hidden" id="leaveReason" value="">'+
+        '<label for="leaveReason">떠나는 까닭 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
       $i('keepAccount').onclick=()=>{if(!busy)settings(back)};
       $i('cquit').onclick=()=>quit($i('leaveReason').value)
@@ -2500,6 +2621,7 @@ window.alert=m=>{
     try{
       const u=await timed(verifyOwner(),90000);stage=1;if($i('quitStatus'))$i('quitStatus').textContent='삭제 처리 중입니다. 창을 닫지 마세요.';
       if(server){await u.getIdToken(true);await socialRequest('clear',u)}
+      actOff=true;clearTimeout(actTimer);await actRun;
       await detach(false,true,reason);stage=2;
       await u.delete();location.reload()
     }catch(e){
@@ -2507,7 +2629,7 @@ window.alert=m=>{
         gate(head('계정 삭제가 남아 있어요')+'<p>개인 기록 삭제는 처리됐지만 로그인 계정 삭제를 확인하지 못했습니다. 같은 계정으로 다시 인증해 주세요.</p><button id="retryQuit">계정 삭제 다시 시도</button>');
         $i('retryQuit').onclick=async()=>{try{const u=await verifyOwner();await u.delete();location.reload()}catch{alert('계정 삭제를 확인하지 못했습니다.')}};return
       }
-      busy=false;disable(false);if($i('quitStatus'))$i('quitStatus').textContent=stage===0?'본인 확인이 끝나지 않아 삭제하지 않았습니다.':'처리 결과를 확인하지 못했습니다.';
+      busy=false;actOff=false;disable(false);if($i('quitStatus'))$i('quitStatus').textContent=stage===0?'본인 확인이 끝나지 않아 삭제하지 않았습니다.':'처리 결과를 확인하지 못했습니다.';
       alert(stage===0?'본인 확인을 완료하지 못해 삭제를 시작하지 않았습니다.':e.message==='large'?'삭제 대상이 많아 일괄 처리를 중단했습니다. 운영자에게 문의해 주세요.':'삭제 결과를 확인하지 못했습니다. 계정 삭제는 진행하지 않았습니다.')
     }
   }
@@ -2535,7 +2657,7 @@ window.alert=m=>{
           }
           if(before.code){const old=fdb.doc('codes/'+before.code),doc=await tx.get(old);if(doc.exists&&doc.data().cid===CID)tx.delete(old)}
           tx.update(ref,{code});tx.set(fdb.doc('codes/'+code),{cid:CID,owner:u,issuedAt:FV().serverTimestamp()})
-        });if(btn.isConnected&&window.hcOwnsDevice())showTicket(code)
+        });act('invite');if(btn.isConnected&&window.hcOwnsDevice())showTicket(code)
       }catch(e){info.textContent=e.message==='prior'?'이전 공동 자료가 남아 있어 초대를 중단했습니다. 기존 정보를 확인하고 별도 공간을 사용하세요.':'발급 실패 · 연결 상태를 확인하세요.'}
       finally{btn.disabled=false}
     };
@@ -2562,7 +2684,7 @@ window.alert=m=>{
     async set(data,options={}){
       if(!window.hcOwnsDevice?.())throw Error('session');
       const uid=ME.uid, base=revision, ref=profileRef(), pending=changeRef();
-      const next=JSON.parse(JSON.stringify({...data,by:uid}));
+      const next=JSON.parse(JSON.stringify({...data,by:uid}));let was={};
       if(auth.currentUser?.uid!==uid)throw Error('account');
       const proposed=await fdb.runTransaction(async tx=>{
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
@@ -2572,7 +2694,7 @@ window.alert=m=>{
           !samePair(group.data()?.members,options.restore.members)||
           stable(cur.data()||{})!==stable(options.restore.original)))throw Error('changed');
         if(old!==base||base===null||(options.createOnly&&cur.exists))throw Error('changed');
-        next._rev=old+1;
+        next._rev=old+1;was=cur.data()||{};
         if(group.data().members.length===1){tx.set(ref,next);return false}
         // 검색 조건은 각자 휴대폰에 남기고, 상대에게 승인을 묻지 않는다.
         if(options.automatic)throw Error('held');
@@ -2588,6 +2710,8 @@ window.alert=m=>{
         if(e.message==='pending'||e.message==='changed')alert('먼저 온 요청이 있어요. 메뉴에서 ‘함께 쓰는 정보 바꾸기’를 확인하고 다시 해 주세요.');
         throw e
       });
+      const parts=changed(was,next);
+      if(parts.length)act(proposed?'ask':options.automatic?'cond':'info',parts);
       if(proposed){
         window.reviewPending=true;
         const b=$i('reviewChanges');if(b)b.textContent='함께 쓰는 정보 · 상대 확인을 기다려요';
@@ -2922,7 +3046,7 @@ window.alert=m=>{
             }
             tx.delete(pending)
           });
-          gate('')
+          act(accept?'accept':mine?'cancel':'reject');gate('')
         }catch{alert('요청이 바뀌었거나 연결이 끊어졌어요. 다시 확인해 주세요.')}
       };
       if(!mine)$i('acceptChange').onclick=()=>apply(true);
@@ -2983,7 +3107,7 @@ window.alert=m=>{
       if(!valid()||person.data()?.cid!==space||!window.hcCalendarMatches(group.data()?.members))throw Error('session');
       if((old.exists?old.data().rev:0)!==base)throw Error('changed');
       tx.set(ref,{rev:base+1,required,values,at:FV().serverTimestamp()})
-    }),18000);
+    }),18000);act('basics');
     if(!valid())throw Error('session')
   }
   // 기념일은 달력처럼 두 사람이 바로 고친다. 직전 값을 함께 남겨 되돌릴 수 있게 한다.
@@ -2997,7 +3121,7 @@ window.alert=m=>{
       if(!valid()||!pair.data()?.members?.includes(uid))throw Error('session');
       if((was?.rev||0)!==base)throw Error('changed');
       tx.set(ref,{rev:base+1,values,before:was?.values||{},by:uid,at:FV().serverTimestamp()})
-    }),18000);
+    }),18000);act('dates');
     if(!valid())throw Error('session')
   }
   const wrap={changeMarks,saveSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
@@ -3009,7 +3133,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.48.b2143a422e0a';
+  const installed='v105.49.admin1223a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4529,7 +4653,7 @@ function guideJob(){
 }
 function guideHTML(){
  if(!window.hcOwnsDevice?.())return '';
- const {S,i,job}=guideJob(),prev=store.get('hc-guide',null),done=S.filter(s=>s.ok).map(s=>s.id);
+ const {S,i,job}=guideJob(),prev=store.get('hc-guide',null);{const at=S.findIndex(s=>!s.ok);window.hcStep?.(at<0?S.length:at)}const done=S.filter(s=>s.ok).map(s=>s.id);
  const fresh=Array.isArray(prev)?S.filter(s=>s.ok&&!prev.includes(s.id)).at(-1):null;
  if(JSON.stringify(prev)!==JSON.stringify(done))store.set('hc-guide',done);
  const n=Math.min(i+1,S.length),head=job.head?job.head:i<S.length?'집 찾는 길 '+n+' / '+S.length:'집 찾는 길을 다 왔어요';
@@ -5547,9 +5671,60 @@ function openCalendar(visit=null,focusPlan=null){
 function calendarLink(){if(location.hash==='#calendar'&&window.hcOwnsDevice?.()&&$('gate')?.hidden)openCalendar();else openSharedCatalog()}
 addEventListener('hashchange',calendarLink);
 
+// 메뉴 이름표. 이용 통계와 '기능 켜고 끄기'가 같은 이름을 쓴다.
+const MENUOF={'hub:find':'find','avw:find':'find','hub:deal':'deal','hub:report':'deal','avw:rank':'deal','hub:vs':'vs','hub:calc':'calc','my:calc':'calc','tab:calc':'calc','hub:ben':'ben','my:ben':'ben','tab:ben':'ben','hub:week':'week','my:week':'week','tab:week':'week','hub:route':'route','avw:route':'route','my:route':'route','hub:talk':'talk','avw:talk':'talk','my:talk':'talk','hub:guide':'guide','avw:guide':'guide','my:guide':'guide','hub:fav':'fav','my:fav':'fav','hub:map':'map','avw:map':'map','my:map':'map','hub:calendar':'calendar','hub:setting':'setting','hub:support':'support','hub:all':'all','tab:apt':'home','tab:us':'my'};
+function menuOf(el){
+ const b=el?.closest?.('[data-hub],[data-avw],[data-my],[data-tab],[data-tax]');if(!b)return '';
+ if(b.dataset.tax!==undefined)return 'tax';
+ for(const k of ['hub','avw','tab'])if(b.dataset[k]!==undefined)return MENUOF[k+':'+b.dataset[k]]||'';
+ const [a,c]=String(b.dataset.my).split(':');return MENUOF['my:'+(a==='apt'?c:a)]||''
+}
+// 운영자가 끈 기능은 목록에서 빼고, 다른 곳에서 눌러도 열지 않는다. 집을 정하는 데 꼭 필요한 기능은 끌 수 없다.
+const CANOFF=['deal','tax','ben','week','route','talk'];let FOFF=new Set(),menuAt=['',0];
+const menuOff=k=>CANOFF.includes(k)&&FOFF.has(k);
+addEventListener('click',e=>{
+ const k=menuOf(e.target);if(!k)return;
+ if(menuOff(k)){e.preventDefault();e.stopImmediatePropagation();toast('지금은 잠시 쉬고 있는 기능이에요');return}
+ // 화면 전환이 누름을 한 번 되쏘고 숨은 단추로 이어 주기도 한다. 보이는 단추만, 같은 메뉴는 잠깐 사이에 한 번만 센다.
+ const t=Date.now();if(!e.target.checkVisibility?.()||menuAt[0]===k&&t-menuAt[1]<800)return;
+ menuAt=[k,t];window.hcUse?.('m',k)
+},true);
+function setFlags(v){
+ FOFF=new Set((Array.isArray(v?.off)?v.off:[]).filter(k=>CANOFF.includes(k)));
+ if(menuOff(tab)||tab==='apt'&&(menuOff(AVW)||AVW==='rank'&&RK!=='vs'&&menuOff('deal'))){tab='apt';store.set('hc-tab',tab);AVW='list';store.set('hc-avw',AVW)}
+ render()
+}
+const useOnce=new Set();
+function useSeen(a){
+ if(!a||useOnce.has(a.id))return;useOnce.add(a.id);
+ window.hcUse?.('a',a.id,a);if(a.sg)window.hcUse?.('r',String(a.sg))
+}
+window.X_useSeen=useSeen;
+// 두 화면 비교: 관리자가 켠 한 가지를 회원 반씩 나눠 보여 주고, 기기마다 본 것과 누른 것을 한 번씩만 센다.
+let AB=null;
+const abSide=slot=>AB?.slot===slot?window.hcHalf?.(AB.id)||'a':'';
+function abCount(k,slot){const g=abSide(slot),key='hc-ab-'+k;if(!g||store.get(key,'')===AB.id)return;store.set(key,AB.id);window.hcUse?.('m','ab'+k+':'+AB.id+':'+g)}
+document.addEventListener('click',e=>{if(AB&&e.target.closest?.('#firstHome .doorTrack [data-fdeal],#firstHome .doorTrack [data-apt]')){abCount('o','home');abCount('o','card')}},true);
+// 운영자가 고른 집: 이용자가 고른 지역에 있을 때만 추천과 따로 보인다. 추천 순위는 바뀌지 않는다.
+let PICKS=[];
+function picksHTML(){
+ const L=PICKS.map(x=>({x,a:APT.find(a=>a.id===x.id)})).filter(({a})=>a&&a.exact&&a.tr?.length&&inRg(a)&&mk(me,'apt-'+a.id).i!=='no').slice(0,3);
+ if(!L.length)return '';
+ return '<div class="hctitle"><b>운영자가 고른 집</b></div>'+L.map(({x,a})=>{const t=a.tr.at(-1);return '<button type="button" class="doorRow" data-fdeal="'+esc(a.id)+'" data-fsize="'+Number(a.ar)+'"><span><b>'+esc(a.n)+'</b><small>'+esc(rgT(a))+' · 전용 '+arT(Number(a.ar))+(x.why?'<br>'+esc(x.why):'')+'</small></span><span><span class="doorMoney">'+kr(t[2])+'</span><small>'+esc(String(t[0]))+' 계약</small></span></button>'}).join('')+'<p class="nt">추천 순위와는 따로예요. 값은 국토교통부에 신고된 최근 실거래예요.</p>'
+}
+// 운영자가 고친 계산용 금리. 범위를 벗어나거나 출처와 기준 월이 없으면 쓰지 않는다.
+const BK0=BK.slice();let JR=4.2,JRB='금리 가정';
+function setRates(v){
+ const ok=x=>x&&typeof x.r==='number'&&x.r>=1&&x.r<=15&&typeof x.src==='string'&&x.src.trim()&&/^\d{4}-\d{2}$/.test(x.ym||'');
+ const say=x=>x.src.trim().slice(0,30)+' · '+x.ym.replace('-','.');
+ const was=JSON.stringify([BK,JR,JRB]),b=v?.bank,j=v?.rent;
+ if(ok(b)){BK[0]=b.src.trim().slice(0,30);BK[1]=b.r;BK[3]=say(b)}else BK.splice(0,BK.length,...BK0);
+ if(ok(j)){JR=j.r;JRB=say(j)}else{JR=4.2;JRB='금리 가정'}
+ if(was!==JSON.stringify([BK,JR,JRB]))render()
+}
 function showAll(){
  // 하고 싶은 일로 묶는다. 이름만으로 모를 수 있으니 한 줄 설명을 붙인다.
- const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(Boolean).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='tax'?'data-tax="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
+ const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='tax'?'data-tax="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+
  part('집 찾아보기',[['route','이름으로 찾기','find','동네나 단지 이름으로 실거래 보기'],['calc','실거래 순위와 동네 리포트','deal','많이 거래된 곳, 오른 곳, 내린 곳'],['grid','나란히 견주기','vs','고른 집의 값과 출근 시간 견주기']])+
  part('돈 계산하기',[['calc','대출 계산','calc','빌릴 수 있는 돈과 매달 갚을 돈'],window.openTax?['calc','부동산 세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제'],['date','청약 일정','week','이번 주에 신청할 수 있는 공고']])+
@@ -6278,9 +6453,11 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.48';let isAdmin=false;
-window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
-window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
+// 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
+const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
+const BUILD='v105.49';let isAdmin=false;
+window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
+window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
   const hasT=a=>WHO.every(w=>aCm(a,w)),chk=[['위치 없는 단지',APT.filter(a=>!a.ll).length,'곳'],['출퇴근 시간 없는 단지',APT.filter(a=>!hasT(a)).length,'곳'],['일정 없는 공고',D.filter(x=>!dated(x)).length,'건'],['이 기기 오류',er.length,'건']];
   const row=(k,v,c)=>`<div class="sr"><span>${k}</span><b style="${c?'color:'+c:''}">${v}</b></div>`,ok=b=>b?['완료','#03a94d']:['아직','#e03131'];
@@ -6337,6 +6514,29 @@ document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest
 function adAdmin(){const cnt=id=>ADLOG.filter(r=>r.ad===id).reduce((t,r)=>[t[0]+(r.v?1:0),t[1]+(r.c?1:0)],[0,0]);
   return `<h3>광고 관리</h3><p class="nt" style="margin:0 0 8px">단지를 적으면 그 단지 화면에, 비우면 추천 목록 아래에 떠요 · 노출·눌림은 하루 한 사람 한 번만 세요</p>${ADS.length?ADS.map(x=>{const[v,c]=cnt(x.id);return `<div class="sr" style="align-items:flex-start"><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small style="display:block;color:var(--sub)">${esc(x.off||'')}${x.apt?' · '+esc((APT.find(a=>a.id===x.apt)||{}).n||x.apt):' · 목록 아래'} · 노출 ${v} · 눌림 ${c}</small></span><span style="display:flex;gap:6px;flex:none"><button class="seg" data-adm="adt:${esc(x.id)}">${x.on===false?'켜기':'끄기'}</button><button class="seg" data-adm="add:${esc(x.id)}">삭제</button></span></div>`}).join(''):'<p class="off">등록한 광고가 없어요</p>'}
   <details class="more"><summary>광고 등록</summary><div class="adf">${[['t','제목 (예: 덕소강변삼익 12층 급매)',40],['aptn','단지 이름 (비우면 목록 아래)',30],['price','가격 (만원)',8],['d','설명 한 줄',60],['off','중개사무소 이름',30],['rep','대표자',10],['reg','등록번호',30],['addr','사무소 주소',50],['tel','전화번호',15],['url','연결 주소 (https, 없으면 전화)',200]].map(([k,p,m])=>`<input id="adf-${k}" maxlength="${m}" placeholder="${p}" ${k==='price'?'inputmode="numeric"':''}>`).join('')}<button class="btn" data-adm="adn" style="border:0">등록</button></div></details>`}
+// 마케팅 소식: 수신에 동의한 회원에게만 보인다. 밤 9시부터 아침 8시까지는 야간 수신에 따로 동의한 회원에게만 보인다.
+let MSG=null;
+// 몇 명이 봤는지 세려고 기기마다 소식 하나에 한 번만 센다. 누구인지는 남기지 않는다.
+function once(k,id){const key='hc-msg-'+k;if(store.get(key,'')===id)return;store.set(key,id);window.hcUse?.('m','msg'+k+':'+id)}
+function msgShow(){
+ let e=$('mktMsg');const h=new Date(Date.now()+324e5).getUTCHours(),x=MSG,my=window.mySession?.();
+ const show=x&&typeof x.id==='string'&&x.title&&my?.mkt===true&&(h>=8&&h<21||my.night)&&!(x.end&&Date.now()>x.end)&&store.get('hc-msg-x','')!==x.id;
+ if(!show){e?.remove();return}
+ if(e?.dataset.id===x.id)return;
+ e?.remove();e=document.createElement('section');e.id='mktMsg';e.dataset.id=x.id;e.setAttribute('aria-label','광고 소식');
+ e.innerHTML='<small>(광고) 커플부동산</small><b></b><p></p><div><button type="button" data-msg="close">닫기</button><button type="button" data-msg="off">광고 그만 받기</button></div>';
+ e.querySelector('b').textContent=String(abSide('msg')==='b'&&AB.b||x.title).slice(0,40);e.querySelector('p').textContent=String(x.body||'').slice(0,120);if(!x.body)e.querySelector('p').remove();
+ let url=null;try{url=x.url?new URL(x.url):null}catch{}
+ if(url?.protocol==='https:'){const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='자세히 보기';a.dataset.msg='open';e.querySelector('div').prepend(a)}
+ $('p-apt')?.before(e);once('v',x.id);abCount('v','msg')
+}
+setInterval(()=>{if(MSG)msgShow()},60000);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-msg]');if(!b||!MSG)return;const id=MSG.id;
+ if(b.dataset.msg==='open'){once('o',id);abCount('o','msg');return}
+ if(b.dataset.msg==='close'){store.set('hc-msg-x',id);msgShow();return}
+ b.disabled=true;try{await window.hcMkt('mkt',false);msgShow();toast('광고 소식을 더 보내지 않을게요. '+new Date().toLocaleDateString('ko-KR')+' 수신 거부로 처리했어요')}catch{b.disabled=false;toast('처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요')}
+});
 let NTC=null;function ntcShow(){let e=$('ntc');if(!NTC||!NTC.text){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='ntc';e.style.cssText='margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:#e8f3ff;color:#1b64da;font-size:14px;font-weight:600;line-height:1.4;word-break:keep-all';const h=document.querySelector('.hd');if(h)h.insertAdjacentElement('afterend',e);else return}e.textContent='공지 · '+NTC.text}
 async function admDo(k){if(!isAdmin)return;const[c,id]=k.split(':');try{
   if(c==='adn'){const g=k=>($('adf-'+k)?.value||'').trim(),t=g('t');if(!t){toast('제목을 적어 주세요');return}if(!g('off')||!g('reg')||!g('tel')){if(!confirm('중개소 매물 광고는 사무소 이름·등록번호·전화번호를 꼭 표시해야 해요. 중개소 광고가 아니면 계속하세요.'))return}
@@ -6469,7 +6669,7 @@ function loans2(Pr,a,x,y=30){
     const bu=mar&&I&&I<=8500,br=+(brt(y)-(bu?.3:0)).toFixed(2);
     add('보금자리론',m.first?42000:36000,.7,br,`${y}년${bu?' · 신혼 -0.3%p':''}`,Pr>60000?'6억 초과':I>(mar?8500:7000)?szf(mar?8500:7000):'',dti(br));
     const bl=m.first?.7:(/투기과열|조정대상|규제/.test(x?.n||'')?.4:.7);
-    add('은행 주담대',60000,bl,BK[1],`계산용 고정 금리`,'',I?loanFor(window.XB_PM?window.XB_PM(I*.4/12):I*.4/12,BK[1]+3.0,y*12):null);
+    add('은행 주담대',60000,bl,BK[1],BK[3]===BK0[3]?`계산용 고정 금리`:BK[3],'',I?loanFor(window.XB_PM?window.XB_PM(I*.4/12):I*.4/12,BK[1]+3.0,y*12):null);
   }
   return L;
 }
@@ -6480,7 +6680,7 @@ function jl2(Dp){
   add('신혼 버팀목',25000,.8,3.0,'범위 1.9~3.3%',nI||(!mar?'결혼 예정부터':I>7500?sz:''));
   add('청년 버팀목',15000,.8,3.0,'범위 2.2~3.3%',nI||(!yg?'만 34세 초과':I>5000?sz:''));
   add('버팀목',12000,mar?.8:.7,3.2,'범위 2.5~3.5%',nI||(I>5000?sz:''));
-  add('은행 전세대출',Dp,.8,4.2,'금리 가정',nI);
+  add('은행 전세대출',Dp,.8,JR,JRB,nI);
   return L;
 }
 function extraReserve(){return window.X_budget?.extraReserve()||0}
@@ -9002,8 +9202,8 @@ function natMerge(){
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
 function cmLocal(){try{const i=store.get('hc-ins',null);if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
 function curApply(){}
-const FAQ=[['가격은 어디서 가져오나요','국토교통부 실거래가 신고 자료예요. 면적별로 분리하고 자료 기준일을 표시해요. 나온 매물 값은 공개 자료가 없어서 단지 화면의 네이버 연결로 확인해요.'],['네이버와 값이 달라요','네이버는 보통 큰 평형을 먼저 보여줘요. 단지 화면에서 같은 면적을 고르면 실거래가가 같아요. 그래도 다르면 오류 알리기로 알려 주세요.'],['종합 등급은 어떻게 매기나요','출퇴근·자금·월 부담·역·연식을 합쳐요. 출퇴근이 1시간을 넘으면 높은 등급이 나오지 않아요. 카드의 판단 기준 보기에서 항목별로 볼 수 있어요.'],['매수 가능은 무슨 뜻인가요','모은 돈과 무리 없는 월 상환으로 살 수 있다는 뜻이에요. 한도 끝까지 빌리는 계산이 아니에요. 정확한 한도는 은행 상담으로 확인하세요.'],['넣은 정보는 누가 보나요','연결된 두 사람만 봐요. 광고주에게 소득·자산·지출을 주지 않아요.'],['휴대폰을 바꾸면요','마이의 자료 보관·되돌리기에서 파일로 옮겨요.']];
-const NOTI=[['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
+const FAQ=(window.HC_FAQ||[]).map(x=>[...x]);
+const NOTI=[['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
 function helpHTML(){const d=(k,t,v,b)=>`<details class="more" data-k="hp-${k}"${OPEN.has('hp-'+k)?' open':''}><summary>${t}${v?` <span class="sbd">${v}</span>`:''}</summary><div class="mb">${b}</div></details>`;
   return `<p class="sec">고객지원</p><button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>${d('n','새로 바뀐 것',NOTI[0][0],NOTI.map(x=>`<p class="nt" style="margin:8px 0"><b>${x[0]}</b> ${esc(x[1])}</p>`).join(''))}${d('f','자주 묻는 질문',FAQ.length+'개',FAQ.map(x=>`<p style="margin:12px 0 2px;font-weight:700">${esc(x[0])}</p><p class="nt" style="margin:0">${esc(x[1])}</p>`).join(''))}<div class="hpl"><button type="button" data-hp="ad">광고·제휴 문의</button><button type="button" data-hp="send">앱 주소 보내기</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;if(k==='ask'||k==='ad'){window.openSupport();if(k==='ad')setTimeout(()=>{const t=document.getElementById('rqi');if(t&&!t.value){t.value='[광고·제휴 문의] ';t.focus()}},200)}else if(k==='term'){const d=[...document.querySelectorAll('.ftr details')].find(x=>x.querySelector('summary').textContent==='이용약관');if(d)openLegal(d)}else if(k==='send'){shareText('커플부동산 · 둘이 같이 보는 집 찾기\n'+new URL('./',location.href).href)}});
@@ -10668,8 +10868,10 @@ function doorsHome(recent,bar,search,note){
   <span><b>${esc(a.n)}</b><small>${esc(rgT(a))} · 전용 ${arT(Number(a.ar))}</small></span>
   ${recent.length?art('chevron-right'):'<span>'+money(a)+'</span>'}</button>`).join('');
  const settled=firstRun()?'':chosenHead();
+ const way=firstRun()?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
+ const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
  return `<section id="firstHome" class="twoDoors">
-  ${firstRun()?'':guideHTML()}
+  ${low?'':way}
   ${(()=>{const W=firstRun()?[]:peerWaits();if(!W.length)return '';const x=APT.find(a=>a.id===W[0]);return '<button type="button" class="peerPick" data-path="next"><span>상대가 고른 집 '+W.length+'곳<small>'+esc(x.n)+(W.length>1?' 외 '+(W.length-1)+'곳':'')+' · 나는 어떤지 답해 주세요</small></span><i>보기</i></button>'})()}
   ${(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>'<button type="button" class="peerPick" data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"><span>지켜보던 단지에 거래가 나왔어요<small>'+esc(a.n)+' 전용 '+a.ar+'㎡ · '+kr(a.tr.at(-1)[2])+' · '+esc(a.tr.at(-1)[0])+' 계약</small></span><i>보기</i></button>').join('')}
   ${(()=>{const W=firstRun()?[]:alertHTML(true);if(!W.length)return '';const [a,,,f]=W[0],many=W.length>1,b=PRO&&aCash()?aClass(a).q?.best:null;return '<button type="button" class="peerPick" '+(many?'data-hub="fav"':'data-apt="'+esc(a.id)+'"')+'><span>'+(many?'찜한 집 '+W.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건')+'<small>'+esc(a.n)+(many?' 외 '+(W.length-1)+'곳':' 전용 '+favArea(a)+'㎡ · '+favDiff(f)+(b&&!b.ok?' · 지금 예산으로는 부족해요':''))+'</small></span><i>보기</i></button>'})()}
@@ -10685,7 +10887,7 @@ function doorsHome(recent,bar,search,note){
       ${goers().some(w=>officePoint(w))?'<div class="doorCommute">'+goers().map((w,j)=>{
        const r=aCm(a,w);return '<span>'+esc(w)+' · '+(r?.real&&Number.isFinite(r.car)?r.car+'분 예측':'경로 확인 안 됨')+'</span>'
       }).join('')+'</div>':''}
-      <div class="doorActions"><button type="button" ${detail(a)}>자세히 보기</button><button type="button" data-verdict="no" data-home="${esc(a.id)}">뺄래요</button></div>
+      <div class="doorActions"><button type="button" ${detail(a)}>${seeMore}</button><button type="button" data-verdict="no" data-home="${esc(a.id)}">뺄래요</button></div>
     </article>`).join('')}
   </div>
   ${picks.length>1?`<div class="doorDots" role="group" aria-label="추천 단지 선택">${picks.map((a,i)=>`<button type="button" data-page-door="${i}" aria-label="${esc(a.n)} 전용 ${a.ar}㎡" aria-current="${i===0}"></button>`).join('')}</div>`:''}
@@ -10698,7 +10900,9 @@ function doorsHome(recent,bar,search,note){
   </div>
 `}`}
   ${settled?'</details>':''}
+  ${low?way:''}
   ${rows?`<div class="hctitle"><b>보던 집 이어서 보기</b></div>${rows}`:''}
+  ${personal?picksHTML():''}
   <button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 임장 코스</small></span>${art('chevron-right')}</button>
   ${window.hcPlacement('main')}
   ${note}
@@ -11157,6 +11361,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVis
 // 방금 볼래요를 누른 집은 창을 닫을 때까지 "살지 정하기 전에"를 본문 아래에 둔다. 보던 자리가 밀리지 않는다.
 let justLiked='';$('sheet').addEventListener('close',()=>{if(!$('sheet').open)justLiked=''});
 function aSheet(){
+ useSeen(APT.find(a=>'apt:'+a.id===cur));
  fairOpen.clear();
   if(cur==='apt:__matches')return showMatches();if(cur==='apt:__f')return afSheet();const a=APT.find(v=>'apt:'+v.id===cur);if(!a)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('sh').contains(ae))return;
   const c=aClass(a),K=aKB(a),mine=mk(me,'apt-'+a.id).i==='yes',hs=hearts(a.id).filter(u=>u===me||window.hcPairMember(u)),age=a.yr?now.getFullYear()-a.yr:null;
@@ -11229,7 +11434,7 @@ function weekText(){
   if(lines.length===1)lines.push('이번 주 일정 없음');
   return lines.join('\n')
 }
-let tt;const toast=m=>{if(window.reviewPending&&/저장했|반영했|되돌렸|추천을 계산했/.test(m))m='변경 요청을 보냈어요. 승인 후 반영됩니다.';const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+let tt;const toast=m=>{if(window.reviewPending&&/저장했|반영했|되돌렸|추천을 계산했/.test(m))m='변경 요청을 보냈어요. 승인 후 반영됩니다.';const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};window.X_toast=toast;
 let saving=Promise.resolve();
 const markBusy=new Set();
 function markNotice(button,msg,bad=false){
@@ -11272,6 +11477,9 @@ async function writeMark(key,mutate,button,silent=false,checkAudience=null){
    }
  }
  if(scope!==db||uid!==me)return false;
+ {const what=key.startsWith('plans/')?'plan':key.startsWith('gd/')?'guide':key==='who'||key.endsWith('/seen')?'':key.includes('/goal/')?'goal':key.includes('/check/')?'check':key.startsWith('apt-')?'pick':'mark',id=key.startsWith('apt-')?key.slice(4).split('/')[0]:'';
+ if(what)window.hcAct?.(what);
+ if(id&&result.items?.['apt-'+id]?.i==='yes'&&marks[uid]?.['apt-'+id]?.i!=='yes')window.hcUse?.('h',id,APT.find(a=>a.id===id))}
  marks[uid]=result.items||{};repick();
  if(result.who)whoMap[uid]=result.who;
  if(!silent)render();
@@ -11654,7 +11862,7 @@ document.addEventListener('submit',async ev=>{
 
   if(ev.target.id==='rq'){ev.preventDefault();const inp=$('rqi');const text=inp.value.trim().slice(0,300);if(!text){toast('문의 내용을 적어 주세요');return}if(!db||!me||!canWrite){toast('계정의 연결 상태를 확인해 주세요');return}if(inp.disabled)return;inp.disabled=true;
     const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-    try{await db.doc('requests/'+rid).set({text,uid:me,at:Date.now(),st:'wait'});inp.value='';inp.disabled=false;toast('문의를 접수했어요')}catch{inp.disabled=false;inp.value=text;toast('접수하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
+    try{await db.doc('requests/'+rid).set({text,uid:me,at:Date.now(),st:'wait'});window.hcAct?.('support');inp.value='';inp.disabled=false;toast('문의를 접수했어요')}catch{inp.disabled=false;inp.value=text;toast('접수하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     return}
   if(ev.target.id!=='cf'&&ev.target.id!=='tf')return;ev.preventDefault();
   const form=ev.target,item=form.dataset.item,uid=me,scope=db;
@@ -11723,6 +11931,12 @@ render();
     db.doc('meta/news').onSnapshot(s=>{if(s&&s.exists){const v=s.data()||{};NWRAW={...NEWS,...v};NW=scrubN(NWRAW);renderApt();if($('sheet').open&&String(cur).startsWith('apt:'))aSheet()}},()=>{});
     db.doc('meta/notice').onSnapshot(s=>{NTC=s&&s.exists?{...s.data()}:null;ntcShow();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/banners').onSnapshot(s=>showCampaigns(s.data()?.slots),()=>showCampaigns({}));
+    db.doc('meta/faq').onSnapshot(s=>{const L=(s?.data?.()||{}).list,ok=Array.isArray(L)&&L.length&&L.every(x=>typeof x?.q==='string'&&typeof x?.a==='string');FAQ.splice(0,FAQ.length,...(ok?L.map(x=>[x.q,x.a]):window.HC_FAQ||[]))},()=>{});
+    db.doc('meta/ab').onSnapshot(s=>{const v=s?.data?.()||{},was=AB?.id;AB=v.id&&['home','card','msg'].includes(v.slot)?v:null;if(was!==AB?.id){$('mktMsg')?.remove();msgShow();render()}},()=>{});
+    db.doc('meta/msg').onSnapshot(s=>{MSG=s?.data?.()||null;msgShow()},()=>{});
+    db.doc('meta/flags').onSnapshot(s=>setFlags(s?.data?.()),()=>{});
+    db.doc('meta/picks').onSnapshot(s=>{PICKS=(s?.data?.()?.list||[]).filter(x=>x&&typeof x.id==='string');if(tab==='apt'&&AVW==='list')renderApt()},()=>{});
+    db.doc('meta/rates').onSnapshot(s=>setRates(s?.data?.()),()=>{});
     db.doc('meta/ads').onSnapshot(s=>{ADS=s&&s.exists?JSON.parse(JSON.stringify(s.data().list||[])):[];renderApt();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
@@ -13307,6 +13521,7 @@ function updateSearchRows(list,html){
 }
 function remember(x){
   if(!Number.isFinite(x.ar)||x.ar<=0||!x.id)return;
+  window.X_useSeen?.(APT.find(a=>a.id===x.id)||x);
   const {entries:R,damaged}=store.recent();
   if(damaged||R[0]?.id===x.id&&R[0].ar===x.ar)return;
   const next=[x,...R.filter(y=>y.id!==x.id||y.ar!==x.ar)].slice(0,12);
@@ -16548,6 +16763,11 @@ html[data-design] body #p-us #usv .myQuick button svg,html[data-design] body #p-
 html[data-design] body .myHub .mineID .sessionID small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .houseHero{display:flex;flex-wrap:wrap;align-items:flex-end}.houseHero span{flex:1 0 100%}.houseHero h3{flex:1 1 auto}.houseHero svg{position:static;flex:0 1 130px;width:130px;margin:0 -15px -22px auto}
 :is(#p-apt #firstHome,body) .rankSeg{flex-wrap:wrap}:is(#p-apt #firstHome,body) .rankSeg button{flex:1 0 auto;white-space:nowrap;padding:0 12px}
+#mktMsg{margin:10px 0 12px;padding:14px 16px;border-radius:16px;background:#F6F7F9;color:#191F28;word-break:keep-all;overflow-wrap:anywhere}
+#mktMsg small{font-size:13px;color:#4E5968}#mktMsg b{display:block;font-size:16px;line-height:1.45;margin-top:2px}#mktMsg p{margin:2px 0 0;font-size:14px;line-height:1.5}
+#mktMsg div{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}#mktMsg :is(a,button){font:inherit;font-size:14px;font-weight:600;color:#4E5968;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}#mktMsg a{color:#191F28;font-weight:700}
+#gate label[for=leaveReason]{font-weight:600;text-align:left}#gate #leaveReason{width:100%;min-height:50px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #D7DCE1;border-radius:12px;padding:0 12px}
+#gate .mineRow[hidden]{display:none}
 </style>
 </body>
 </html>
