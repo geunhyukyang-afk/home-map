@@ -6,7 +6,7 @@ function timed(p,ms=12000){
 }
 function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
 const server={source:'server'};
-let auth,db,owner='',epoch=0,requestNo=0,unwatch=()=>{},tab='reports',lastPageDoc=null,pages=[null],rows=[],notice=null,active=null,saving=false;
+let auth,db,owner='',epoch=0,requestNo=0,unwatch=()=>{},tab='reports',page=0,rows=[],notice=null,active=null,saving=false;
 let roleCheck=0,pendingEntry=false;
 const denied=e=>e?.code==='permission-denied'||e?.code==='unauthenticated';
 const statusText={wait:'대기',working:'처리 중',done:'답변 완료'};
@@ -15,7 +15,7 @@ const label=uid=>'고객 '+String(uid||'').slice(-8);
 const when=v=>{const t=new Date(v?.toMillis?.()??v);return Number.isFinite(+t)?t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'일시 미확인'};
 function el(tag,v,cls){const node=document.createElement(tag);node.textContent=v;if(cls)node.className=cls;return node}
 function clear(){
-  resetPanels();requestNo++;rows=[];active=notice=lastPageDoc=null;pages=[null];busy(false);
+  resetPanels();requestNo++;rows=[];active=notice=null;page=0;busy(false);
   $('records').hidden=$('notice').hidden=true;$('view').close();
   for(const id of ['search','draft','reply','filter','state'])$(id).value='';
   offLive();$('panel').hidden=true;$('panel').replaceChildren();members=null;panelDirty=false;
@@ -132,12 +132,12 @@ function todo(asks,list,deals){
  const wait=(asks||[]).filter(d=>d.data().st==='wait').map(d=>num(d.data().at)),work=(asks||[]).filter(d=>d.data().st==='working').length;
  const ago=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<1?'한 시간 안에 온 문의입니다':h<24?h+'시간 기다렸습니다':Math.floor(h/24)+'일 기다렸습니다'};
  if(wait.length)L.push(['답을 기다리는 문의 '+wait.length+'건','가장 오래된 것은 '+ago(Math.min(...wait)),'reports']);
- if(work)L.push(['처리 중인 문의 '+work+'건','마무리하고 답변 완료로 바꿔 주세요','reports']);
+ if(work)L.push(['처리 중인 문의 '+work+'건','마무리하고 답변 완료로 바꿔 주세요','reports',null,'working']);
  const odd=oddUse(list||[]);if(odd.length)L.push(['평소와 다른 접속 '+odd.length+'건',odd.length>1?'누르면 가장 최근 회원의 이력을 봅니다':'누르면 그 회원의 이력을 봅니다','history',odd[0].m]);
  for(const x of deals||[])if(x.good===false)L.push([x.name+' 자료가 늦습니다',x.sub,'fresh']);
- for(const [name,sub,to,m] of L){
+ for(const [name,sub,to,m,only] of L){
   const r=el(to?'button':'div','','row'),l=el('div','');l.append(el('b',name),el('small',sub));r.append(l);
-  if(to){r.append(el('span','›'));r.onclick=()=>{if(m)histWho=m.name+' · '+m.id.slice(-4);openTab(to)}}
+  if(to){r.append(el('span','›'));r.onclick=()=>{if(m)histWho=m.name+' · '+m.id.slice(-4);openTab(to);if(only)$('filter').value=only}}
   box.append(r)
  }
  const miss=[!asks&&'문의',!list&&'회원 기록',(!deals||deals.some(x=>x.good===null))&&'실거래 자료'].filter(Boolean);
@@ -304,6 +304,7 @@ async function history(id,box){
  function draw(){
   out.replaceChildren();
   const L=all.filter(x=>(!term||x.m&&tag(x.m).toLowerCase().includes(term))&&(!kind||kind==='some'&&kindOf(x.k)!=='visit'||x.k!=='quit'&&kindOf(x.k)===kind||kind==='join'&&x.k==='quit'));
+  message('최근순 · '+(term||kind?'고른 활동 ':'활동 ')+L.length.toLocaleString('ko-KR')+'건');
   if(term){const M=list.filter(x=>tag(x).toLowerCase().includes(term)),m=M[0];if(M.length!==1)out.append(el('p',M.length?'맞는 회원 '+M.length+'명입니다. 뒤의 번호까지 적으면 한 명만 보입니다.':'맞는 회원이 없습니다.'));else out.append(el('p',[m.since?'가입 '+when(m.since):'',m.pair?'커플 연결됨':'혼자 이용',m.from?'들어온 길 '+m.from:'',[m.os,m.ver].filter(Boolean).join(' ')].filter(Boolean).join(' · ')))}
   let day='';
   for(const x of L.slice(0,shown)){
@@ -316,7 +317,7 @@ async function history(id,box){
   if(!L.length)out.append(el('p','표시할 활동이 없습니다. 다른 회원이나 활동을 골라 보세요.'));
   if(L.length>shown){const b=el('button','더 보기');b.onclick=()=>{shown+=50;draw()};out.append(b)}
  }
- draw();message('최근순 · 활동 '+all.length+'건')
+ draw()
 }
 const MENU={home:'홈',map:'지도',fav:'찜',week:'청약',my:'마이',all:'전체 기능',find:'이름으로 찾기',deal:'실거래 순위와 리포트',vs:'나란히 견주기',calc:'대출 계산',tax:'세금 계산',ben:'혜택',route:'임장 코스',talk:'둘만의 비밀 수첩',guide:'계약 체크리스트',calendar:'우리 달력',setting:'내 정보 관리',support:'문의와 답변'};
 const WHY={login:'로그인·설치 문제',accuracy:'정보가 정확하지 않음',ux:'사용하기 불편함',privacy:'개인정보가 걱정됨',done:'집을 찾았거나 더 필요하지 않음',other:'기타'};
@@ -555,11 +556,10 @@ async function load(success=''){
     }
     const all=await inquiries();
     if(id!==requestNo)return;
-    const from=(pages.length-1)*50;rows=all.slice(from,from+50);lastPageDoc=all.length>from+50?1:null;
-    $('prev').disabled=pages.length===1;$('next').disabled=!lastPageDoc;
+    rows=all;
     $('filter').hidden=tab!=='reports';$('search').placeholder=tab==='reports'?'고객 번호 또는 문의':'고객 번호 검색';
     text('note','문의 내용은 고객 지원에만 사용하세요. 날짜는 고객 기기에 기록된 시각을 한국 시간으로 표시합니다.');
-    message(success||'답을 기다리는 문의가 먼저 · 검색은 이 쪽에서만 찾습니다.');
+    message(success||'답을 기다리는 문의가 먼저 보입니다.'+(all.length>=500?' 500건까지만 불러옵니다.':''));
     $('records').hidden=false;render()
   }catch(e){if(id!==requestNo)return;if(denied(e))lock('열람 권한이 없습니다. 계정을 다시 확인하세요.',true);else message('목록을 확인할 수 없습니다. 새로고침을 눌러 다시 시도하세요.',true)}
 }
@@ -570,11 +570,11 @@ function render(){
  const stats=reports?Object.entries(statusText).map(([k,name])=>[name,items.filter(r=>r.st===k).length]):
  [['동의 기록',items.length],['수신 동의',items.filter(r=>r.mkt===true).length],['수신 거부',items.filter(r=>r.mkt===false).length]];
  for(const [key,n] of stats){const box=el('div','','stat');box.append(el('small',key),el('strong',n));$('metrics').append(box)}
- let count=0;
- for(const doc of rows){
+ // 거르기와 찾기는 전체에서 먼저 하고, 그다음 50건씩 나눈다.
+ const found=rows.filter(doc=>{const r=doc.data();return !(filter&&r.st!==filter)&&(label(reports?r.uid:doc.id)+' '+(r.text||'')).toLowerCase().includes(term)}),last=Math.max(0,Math.ceil(found.length/50)-1);
+ page=Math.min(page,last);$('prev').disabled=page===0;$('next').disabled=page===last;
+ for(const doc of found.slice(page*50,page*50+50)){
    const r=doc.data(),who=label(reports?r.uid:doc.id);
-   if(filter&&r.st!==filter||!(who+' '+(r.text||'')).toLowerCase().includes(term))continue;
-   count++;
    const line=el(reports?'button':'div','','row'),left=el('div','');
    left.append(el('b',reports?r.text:who),el('small',(reports?who:'동의 '+r.ver)+' · '+when(r.at)));
    const st=reports?r.st:r.mkt?'done':'off';
@@ -582,8 +582,8 @@ function render(){
    if(reports)line.onclick=()=>edit(doc);
    $('list').append(line)
  }
- if(!count)$('list').append(el('p',term||filter?'이 페이지에 일치하는 결과가 없습니다.':'표시할 기록이 없습니다.'));
- text('page',pages.length+'쪽 · '+count+' / '+rows.length+'건')
+ if(!found.length)$('list').append(el('p',term||filter?'일치하는 문의가 없습니다.':'표시할 기록이 없습니다.'));
+ text('page',(page+1)+' / '+(last+1)+'쪽 · '+found.length.toLocaleString('ko-KR')+'건')
 }
 function edit(doc){
  active=doc;const r=doc.data();text('who',label(r.uid)+' · '+when(r.at));text('question',r.text);
@@ -623,12 +623,12 @@ async function commit(mode){
    if(isReply)text('error',m);else message(m,true)
  }finally{if(seq===epoch)busy(false)}
 }
-$('view').oncancel=e=>{if(saving)e.preventDefault()};
-$('close').onclick=()=>$('view').close();
+const leaveReply=()=>{const r=active?.data();return !r||$('reply').value.trim()===(r.reply||'').trim()&&$('state').value===r.st||confirm('저장하지 않은 답변을 버리고 닫을까요?')};
+$('view').oncancel=e=>{if(saving||!leaveReply())e.preventDefault()};
+$('close').onclick=()=>{if(leaveReply())$('view').close()};
 $('save').onclick=()=>commit('reply');$('publish').onclick=()=>commit('publish');$('unpublish').onclick=()=>commit('unpublish');
-$('draft').oninput=preview;$('search').oninput=render;$('filter').onchange=render;
-$('prev').onclick=()=>{if(pages.length>1){pages.pop();load()}};
-$('next').onclick=()=>{if(lastPageDoc){pages.push(lastPageDoc);load()}};
+$('draft').oninput=preview;$('search').oninput=$('filter').onchange=()=>{page=0;render()};
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=d;render();$('metrics').scrollIntoView({block:'start'})};
 $('toChange').onclick=()=>openTab('change');
 $('refresh').onclick=()=>{if(canLeave())load()};
 $('retry').onclick=()=>location.reload();
