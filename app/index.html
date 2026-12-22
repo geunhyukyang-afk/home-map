@@ -2221,7 +2221,19 @@ window.alert=m=>{
     if(answers?.uid===u)Object.assign(answers.a,v);act('mkt',[(kind==='night'?'야간 ':'')+(on?'동의':'거부')]);window.updateMySummary?.()
   };
   const FIELD={inc:'소득',net:'소득',work:'직장',wll:'직장',wt:'출퇴근',lim:'출퇴근',noJob:'직장',join:'직장',career:'직장',home:'사는 곳',live:'사는 곳',birth:'생년월일',acct:'청약통장',acctPaid:'청약통장',money:'돈 정보',survey:'집 찾기 설문',cond:'집 찾는 조건',own:'우리 집',spend:'지출',who:'이름',share:'공개 범위',pend:'상대 정보 요청'};
-  const changed=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)].filter(k=>!['at','by','_rev','wlu'].includes(k)&&stable(a[k])!==stable(b[k])).map(k=>FIELD[k]||'그 밖의 정보'))];
+  // 빈 칸이 빈 칸으로 저장된 것과 처음 저장할 때 앱이 채운 값은 회원이 바꾼 것이 아니므로 남기지 않는다.
+  const filled=v=>{
+    if(v==null||v===''||v===0||v===false)return;
+    if(typeof v!=='object')return v;
+    const L=Object.entries(v).map(([k,x])=>[k,filled(x)]).filter(([,x])=>x!==undefined);
+    return L.length?Array.isArray(v)?L.map(([,x])=>x):Object.fromEntries(L):undefined
+  };
+  const AUTO=['who','wt','lim','share','cond'];
+  const changed=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)].filter(k=>{
+    if(['at','by','_rev','wlu'].includes(k))return false;
+    const x=filled(a[k]),y=filled(b[k]);
+    return stable(x??null)!==stable(y??null)&&!(x===undefined&&AUTO.includes(k))
+  }).map(k=>FIELD[k]||'그 밖의 정보'))];
   // 이용 통계: 메뉴, 지역, 단지의 횟수만 센다. 계정 번호를 넣지 않고, 시각은 날짜까지만 남긴다.
   const useRead=()=>{try{const b=JSON.parse(localStorage.getItem('hc-use')||'null');return b&&b.id&&b.d?b:null}catch{return null}};
   let useSending=false;
@@ -2578,7 +2590,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.52</div></section>');
+    '<div class="version">커플부동산 · v105.53</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3139,7 +3151,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.52.399a011db06e';
+  const installed='v105.53.act53';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6449,7 +6461,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.52';let isAdmin=false;
+const BUILD='v105.53';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
