@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.53</div></section>');
+    '<div class="version">커플부동산 · v104.54</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.53.654416c7599f';
+  const installed='v104.54.72c4105123b0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3094,7 +3094,7 @@ function renderWeek(){
   const ys=end.getFullYear()!==wk.getFullYear();
   $('range').textContent=`${wk.getFullYear()}년 ${wk.getMonth()+1}월 ${wk.getDate()}일 – ${ys?end.getFullYear()+'년 ':''}${ys||end.getMonth()!==wk.getMonth()?end.getMonth()+1+'월 ':''}${end.getDate()}일`;
   $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(wk,i),k=K(d),ev=on(k);
-    return `<button class="day${k===TODAY?' today':''}${k===sel?' sel':''}${d.getDay()===0?' sun':''}" data-d="${k}" aria-label="${md(d)} 일정 ${ev.length}건"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span><i class="${ev.some(e=>e.hot)?'hot':ev.length?'on':''}"></i></button>`}).join('');
+    return `<button aria-pressed="${k===sel}" class="day${k===TODAY?' today':''}${k===sel?' sel':''}${d.getDay()===0?' sun':''}" data-d="${k}" aria-label="${md(d)} 일정 ${ev.length}건"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span><i class="${ev.some(e=>e.hot)?'hot':ev.length?'on':''}"></i></button>`}).join('');
   const cw=K(wk)===K(mon(now));
   const te=(sel?[sel]:cw?[TODAY]:[0,1,2,3,4,5,6].map(i=>K(add(wk,i)))).flatMap(k=>on(k));
   const head=sel?md(P(sel)):cw?`오늘 ${md(now)}`:`${wk.getMonth()+1}월 ${wk.getDate()}일부터 일주일`;
@@ -5290,7 +5290,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.53';let isAdmin=false;
+const BUILD='v104.54';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7833,9 +7833,9 @@ function renderBen(){
   if(MO().plan!=='혼인신고 함'&&d31>=0&&d31<=60)urg.push(['결혼세액공제 마감',`D-${d31}`,'']);
   WHO.forEach(w=>{const d=bd8(w,34);if(d)urg.push([`${w} 청년(만34) 혜택`,ymLeft(d)+' 남음',''])});
   s.innerHTML=`<div class="bnt">${urg.slice(0,4).map(([t,v,c])=>`<div class="${c}"><span>${esc(t)}</span><b>${esc(v)}</b></div>`).join('')}</div>
-  ${(()=>{const W2=b=>b.el.filter(([,[k]])=>k==='o').map(([w])=>w),R=L.filter(b=>W2(b).length&&!fin(b)).sort((p,q)=>W2(q).length-W2(p).length);if(!R.length)return '';const it=R.map(b=>`<button data-bopen="${b.id}"><em>${W2(b).length>1?'둘 다':W2(b)[0]}</em>${esc(b.n)}</button>`).join('');const MS0=R.filter(b=>W2(b).some(w=>stOf(w,b.id)<2)),EV=MS0.filter(b=>bEvt(b)),MS=MS0.filter(b=>!BEVT[b.id]).sort((p,q)=>bVal(q)-bVal(p)||hasDl(q)-hasDl(p));const ms=MS.length?`<div class="msb"><div class="msh"><b>놓치고 있는 혜택 ${MS.length}</b><small>금액 큰 순</small></div>${MS.slice(0,BMS?99:4).map((b,bi)=>{const ws=W2(b).filter(w=>stOf(w,b.id)<2),rc=W2(b).filter(w=>stOf(w,b.id)>=2);return `<button class="msr" data-bopen="${b.id}"><i class="msn">${bi+1}</i><span><b>${esc(b.n)}</b><small>${rc.length?`<u class="rcv">${rc[0]} 적용 중</u> · ${ws[0]} 미신청`:ws.length>1?'둘 다 미신청':ws[0]+' 미신청'}${hasDl(b)?' · 기한 있음':''}</small></span>${bValT(b)?`<em class="k" style="white-space:nowrap">${bValT(b)}</em>`:''}</button>`}).join('')}${MS.length>4&&!BMS?`<button class="amore" data-bms="1">${MS.length-4}개 더 보기</button>`:''}</div>`:'';const ev=EV.length?`<details class="allc" data-k="b-evt"${OPEN.has('b-evt')?' open':''}><summary>때가 되면 챙길 혜택 <small>${EV.length}개 · 지금은 안 급해요</small></summary>${EV.map(b=>`<button class="msr" data-bopen="${b.id}" style="border-color:var(--line)"><span><b>${esc(b.n)}</b><small>${esc(bEvt(b))}</small></span></button>`).join('')}</details>`:'';return ms+ev})()}
+  ${(()=>{const W2=b=>b.el.filter(([,[k]])=>k==='o').map(([w])=>w),R=L.filter(b=>W2(b).length&&!fin(b)).sort((p,q)=>W2(q).length-W2(p).length);if(!R.length)return '';const it=R.map(b=>`<button data-bopen="${b.id}"><em>${W2(b).length>1?'둘 다':W2(b)[0]}</em>${esc(b.n)}</button>`).join('');const MS0=R.filter(b=>W2(b).some(w=>stOf(w,b.id)<2)),EV=MS0.filter(b=>bEvt(b)),MS=MS0.filter(b=>!BEVT[b.id]).sort((p,q)=>bVal(q)-bVal(p)||hasDl(q)-hasDl(p));const ms=MS.length?`<div class="msb"><div class="msh"><b>확인할 혜택 ${MS.length}건</b><small>금액 큰 순</small></div>${MS.slice(0,BMS?99:4).map((b,bi)=>{const ws=W2(b).filter(w=>stOf(w,b.id)<2),rc=W2(b).filter(w=>stOf(w,b.id)>=2);return `<button class="msr" data-bopen="${b.id}"><i class="msn">${bi+1}</i><span><b>${esc(b.n)}</b><small>${rc.length?`<u class="rcv">${rc[0]} 적용 중</u> · ${ws[0]} 미신청`:ws.length>1?'둘 다 미신청':ws[0]+' 미신청'}${hasDl(b)?' · 기한 있음':''}</small></span>${bValT(b)?`<em class="k" style="white-space:nowrap">${bValT(b)}</em>`:''}</button>`}).join('')}${MS.length>4&&!BMS?`<button class="amore" data-bms="1">${MS.length-4}개 더 보기</button>`:''}</div>`:'';const ev=EV.length?`<details class="allc" data-k="b-evt"${OPEN.has('b-evt')?' open':''}><summary>때가 되면 챙길 혜택 <small>${EV.length}개 · 지금은 안 급해요</small></summary>${EV.map(b=>`<button class="msr" data-bopen="${b.id}" style="border-color:var(--line)"><span><b>${esc(b.n)}</b><small>${esc(bEvt(b))}</small></span></button>`).join('')}</details>`:'';return ms+ev})()}
   <details class="allc" data-k="b-gov"${OPEN.has('b-gov')?' open':''}><summary>실제 대상인지 공식 조회 <small>본인 인증 1회</small></summary><p class="nt" style="margin:4px 0 8px">아래 판정은 입력한 정보로 계산한 예상이에요. 실제 대상 여부는 정부 조회가 정확해요.</p>${[['정부24 보조금24','로그인하면 내가 받을 수 있는 정부·지자체 혜택이 자동으로 나와요','https://www.gov.kr/portal/rcvfvrSvc/main'],['복지로 맞춤형 급여 안내','복지 혜택 대상이 되면 알려줘요','https://www.bokjiro.go.kr'],['청약홈 청약 자격 확인','통장 가입 기간·무주택 기간·당첨 사실 조회','https://www.applyhome.co.kr'],['홈택스 연말정산 미리보기','세액공제가 실제로 얼마 적용되는지 계산','https://www.hometax.go.kr'],['건강보험공단 검진 대상 조회','올해 검진 대상인지 확인','https://www.nhis.or.kr']].map(([t,d,u])=>`<a class="myr" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;box-sizing:border-box"><span style="flex:1">${t}<small style="display:block;font-weight:500;color:var(--sub);font-size:12.5px">${d}</small></span><span aria-hidden="true">›</span></a>`).join('')}<p class="nt" style="margin:8px 0 0">조회 결과에 맞춰 아래에서 내 이름 단추를 눌러 두세요</p></details>
-  <p class="nt" style="margin:10px 0 0">내 이름을 누르면 미신청 ↔ 적용 중</p><div class="bfl"><div class="chips" style="flex-wrap:wrap">${cats.map(c=>`<button class="chip sm" data-bcat="${c}" aria-pressed="${c===cat0}">${c}${c==='할 일'?' '+L.filter(todo).length:c==='완료'?' '+L.filter(fin).length:''}</button>`).join('')}</div><label class="agsel"><select id="bage" aria-label="나이대">${[20,30,40,50].map(b=>`<option value="${b}"${b===BB?' selected':''}>${b}대${b===nowB?' (지금)':''}</option>`).join('')}</select></label></div>
+  <p class="nt" style="margin:10px 0 0">이름을 눌러 신청 상태를 표시하세요. 실제 신청은 해당 기관에서 해 주세요.</p><div class="bfl"><div class="chips" style="flex-wrap:wrap">${cats.map(c=>`<button class="chip sm" data-bcat="${c}" aria-pressed="${c===cat0}">${c}${c==='할 일'?' '+L.filter(todo).length:c==='완료'?' '+L.filter(fin).length:''}</button>`).join('')}</div><label class="agsel"><select id="bage" aria-label="나이대">${[20,30,40,50].map(b=>`<option value="${b}"${b===BB?' selected':''}>${b}대${b===nowB?' (지금)':''}</option>`).join('')}</select></label></div>
   ${(()=>{const OK=b=>b.el.some(([,[k]])=>k==='o'),FU=b=>!OK(b)&&b.el.some(([,[k]])=>k==='f'),R=V.filter(b=>!NOB(b)),A1=R.filter(OK),A2=R.filter(b=>!OK(b)&&!FU(b)),A3=R.filter(FU),ow=b=>b.el.filter(([,[k]])=>k==='o').map(([w])=>w),one=b=>{const ok=b.el.filter(([,[k]])=>k==='o').map(([w])=>w),q=b.el.filter(([,[k]])=>k==='?').map(([w])=>w),fu=b.el.find(([,[k]])=>k==='f'),pk=ok.length===2?'공동 대상':ok.length?ok[0]+' 대상':q.length?'확인 필요':fu?fu[1][1].split(' · ')[0]:b.el.every(([,[k]])=>k==='-')?'내년':'해당 없음',pc=ok.length?'done':q.length||fu?'':'hot';
     const P=String(b.w).split(/ · (?![^(]*\))/);
     const body=`${stRow(b)}<p class="bw1">${esc(P[0])}</p>${P.length>1?`<ul class="bw2">${P.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -12105,6 +12105,31 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 .tk.noteRow p{white-space:pre-wrap;overflow-wrap:anywhere}
 #firstHome .doorPair [data-avw="talk"]{white-space:normal;word-break:keep-all;line-height:1.4;height:auto;min-height:48px}
 #sheet .trt td:last-child,#x-fd-dlg .trt td:last-child,#sheet .ai b,#sheet .contractHead b,#x-fd-dlg .focusPrice b{white-space:normal;overflow-wrap:anywhere}
+</style>
+<style>
+#p-week .must,#p-ben .msb,#p-ben .bnt>div{
+ background:#fff!important;border:0!important;border-radius:20px;box-shadow:0 6px 20px rgba(43,58,74,.06);
+ color:#2B3A4A;padding:20px;margin-block:0 24px;overflow-wrap:anywhere
+}
+#p-week .must .mdo{background:#F6F7F9!important;padding:12px;gap:8px;border-radius:14px;margin-bottom:0}
+#p-week .must .mdo small,#p-week .must .mdo em,#p-week .must .mdo strong,#p-ben .bnt span,#p-ben .msb small{color:#2B3A4A!important}
+#p-week .must .mdo em,#p-ben .bnt>div.hot,#p-week .day.sel{background:#FFF2EE!important}
+#p-week .day.sel{box-shadow:inset 0 0 0 2px #2B3A4A}
+#p-week .days{margin-block:8px 20px}
+#p-week .wk .nav,#p-week .day,#p-ben .bfl button,#p-ben .bfl select{min-height:44px}
+#p-week .wk .nav{min-width:44px;border-radius:14px;background:white;color:#2B3A4A}
+#p-week .wk b{text-align:center;line-height:1.45;word-break:keep-all}
+#p-ben .bnt{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:12px 0 0}
+#p-ben .bnt>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#p-ben .bnt b,#p-ben .msb .msh b{color:#2B3A4A}
+#p-ben .msb .msn{background:#FFF2EE;color:#2B3A4A}
+#p-ben .msb .msr{border-color:#E7EAEE;flex-wrap:wrap;gap:8px}
+#p-ben .msr>span{flex:1 1 9em;min-width:0}
+#p-ben .msr>:last-child{margin-left:auto}
+#p-ben .msb .msh{flex-wrap:wrap}
+#p-ben .bfl{flex-wrap:wrap}
+#p-ben .bfl .chip[aria-pressed=true]{box-shadow:inset 0 0 0 1px #2B3A4A}
+#p-week :focus-visible,#p-ben :focus-visible{outline:3px solid #2B3A4A;outline-offset:-3px}
 </style>
 <style id="pickle-navy-peach">
 /* ── Pickle: Dusty Navy · Soft Peach design refresh (style layer only) ──
