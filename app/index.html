@@ -1296,7 +1296,7 @@ body:has(#gate:not([hidden])){overflow:hidden}
 @media(max-height:620px){#gate{gap:9px}#gate img{width:46px!important;height:46px!important}}
 
 #gate:has(#diffs) img{display:none}
-#gate:has(#diffs) #diffs{margin:0!important;font-size:15px!important;line-height:1.45!important;background:#f2f7f6!important;padding:14px!important}
+#gate:has(#diffs) #diffs{margin:0!important;font-size:15px!important;line-height:1.45!important;background:none!important;padding:0!important}
 #sh .noticeDates{margin:24px 0 12px;padding:18px 0;border-top:1px solid #dce6e3;text-align:left;word-break:keep-all}
 #sh .noticeDates strong{font-size:18px;color:#211D2C}
 #sh .noticeDates p,#sh .noticeDates small{display:block;color:#4E485E;font-size:14px;line-height:1.55;margin:8px 0 12px}
@@ -2593,7 +2593,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.61</div></section>');
+    '<div class="version">커플부동산 · v105.62</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2735,7 +2735,7 @@ window.alert=m=>{
       if(parts.length)act(proposed?'ask':options.automatic?'cond':'info',parts);
       if(proposed){
         window.reviewPending=true;
-        const b=$i('reviewChanges');if(b)b.textContent='보낸 정보 · 상대가 아직 확인하지 않았어요';window.hcPending?.();
+        const b=$i('reviewChanges');if(b)b.textContent='상대 확인을 기다리고 있어요';window.hcPending?.();
         setTimeout(()=>{const note=$i('pendingNote');if(note)note.hidden=false},0)
       }
       return {proposed}
@@ -2934,7 +2934,7 @@ window.alert=m=>{
       const req=s.exists?s.data():null;
       ownSurvey=req?.author===ME?.uid&&req?.next?.survey?{space:CID,uid:req.author,values:req.next.survey}:null;
       window.reviewPending=!!s.exists&&s.data().author===ME.uid;
-      note.hidden=!s.exists;note.textContent=window.reviewPending?'보낸 정보 · 상대가 아직 확인하지 않았어요':'상대가 정보를 보냈어요 · 확인해 주세요';
+      note.hidden=!s.exists;note.textContent=window.reviewPending?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요';
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 바꾸기';
       if(window.reviewPending)window.refreshSurveyStatus?.();
       if(!!before!==window.reviewPending&&s.exists)window.hcPending?.();
@@ -2952,11 +2952,11 @@ window.alert=m=>{
     const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),none=x=>x==null||x===''||(Array.isArray(x)&&!x.length)||(obj(x)&&!Object.keys(x).length);
     const zero=x=>none(x)||x===0||x===false;
     const yes=x=>x?'예':'아니요',man=x=>typeof x==='number'?wonText(x):String(x),min=x=>x+'분';
-    const goals={both:'매수·청약 둘 다',buy:'매수',apply:'청약',rent:'전세·월세',look:'둘러보기'};
+    const goals={both:'집 사기와 청약',buy:'집 사기',apply:'청약',rent:'전세·월세',look:'둘러보기'};
     const kinds={all:'아파트·빌라 모두',apt:'아파트',villa:'빌라'};
     // Per-person fields: [name, group, words]
     const each={inc:['연봉','우리 돈',man],net:['월 실수령','우리 돈',man],work:['직장'],home:['지금 사는 곳'],live:['거주 시작'],birth:['생년월일'],join:['입사일'],
-      acct:['청약통장 가입'],acctPaid:['청약통장 마지막 납입'],lim:['출퇴근 허용 시간',,min],noJob:['지금 직장 없음',,yes],wll:['직장 위치',,()=>'직장 위치 등록']};
+      acct:['청약통장 가입'],acctPaid:['청약통장 마지막 납입'],lim:['최대 출퇴근 시간',,min],noJob:['지금 직장 없음',,yes],wll:['직장 위치',,()=>'직장 위치 등록']};
     const money={save:'모은 돈 합계',joint:'공동 자금',extra:'추가 자금',monthly:'월 저축',pay:'월 상환',cap:'최대 집값',live:'월 생활비'};
     const bud={food:'식비·외식',util:'관리비·공과금',tel:'통신·구독',car:'교통·차량',ins:'보험',p0:'첫 번째 용돈',p1:'두 번째 용돈',evt:'경조사',fun:'여가·여행',etc:'기타'};
     const rsv={wed:'결혼식',furn:'혼수·가전·가구',inte:'인테리어·이사',emg:'비상금'};
@@ -2991,7 +2991,7 @@ window.alert=m=>{
           else if(m==='lev')add('우리 돈','대출 비율',a,b,v=>v+'%');
           else if(m==='sme')for(const n of keys(a,b))add('내 정보',who(n)+' · 중소·중견기업',a?.[n],b?.[n],yes);
           else if(m==='first')add('계획','생애최초',a,b,yes);
-          else if(m==='plan')add('계획','명의 계획',a,b);
+          else if(m==='plan')add('계획','결혼',a,b);
           else if(m==='goal')add('계획','목표',a,b,v=>Object.hasOwn(goals,v)?goals[v]:String(v));
           else if(m==='when')add('계획','시기',a,b);
           else if(m==='mup'||/Zero$/.test(m))continue;
@@ -3035,6 +3035,21 @@ window.alert=m=>{
     }
     return {rows,skipped}
   }
+  // 화면에는 사람별로 모아 짧게 보인다. 다른 줄에서 알 수 있는 값은 한 번만 적는다.
+  function changeCards(rows){
+    const L=rows.map(r=>{const i=r.name.indexOf(' · '),own=i>0&&!/^(생활비|먼저 뺄 돈)$/.test(r.name.slice(0,i));return {...r,who:own?r.name.slice(0,i):'',name:own?r.name.slice(i+3):r.name}});
+    const at=(who,name)=>L.find(r=>r.who===who&&r.name===name),drop=new Set();
+    for(const who of new Set(L.map(r=>r.who))){
+      const place=at(who,'직장 위치'),on=at(who,'출근'),off=at(who,'퇴근'),days=at(who,'근무일');
+      if(place&&at(who,'직장'))drop.add(place);
+      if(on?.fresh&&off?.fresh){on.name='근무 시간';on.to=[days?.fresh?days.to:'',on.to+'~'+off.to].filter(Boolean).join(' ');drop.add(off);if(days?.fresh)drop.add(days)}
+    }
+    const sum=at('','모은 돈 합계'),each=L.filter(r=>r.who&&r.name==='모은 돈'),name=at('','이름');
+    if(sum&&each.length===1&&each[0].to===sum.to)drop.add(sum);
+    if(name?.fresh&&name.to==='나 · 짝꿍')drop.add(name);
+    const left=L.filter(r=>!drop.has(r));
+    return {n:left.length,groups:[...new Set(left.map(r=>r.who))].sort((a,b)=>(a==='')-(b==='')).map(who=>[who,left.filter(r=>r.who===who)])}
+  }
   async function reviewChanges(){
     const ref=profileRef(),pending=changeRef();
     try{
@@ -3042,21 +3057,21 @@ window.alert=m=>{
       if(!s.exists){alert('확인할 요청이 없어요. 둘이 연결되면 함께 쓰는 정보는 상대가 확인해야 바뀌어요.');return}
       const draft=s.data(),mine=draft.author===ME.uid,original=c.data()||{};
       const {rows,skipped}=changeRows(original,draft.next,window.hcMyName?.());
-      const line=r=>`<li><b>${clean(r.name)}${r.fresh?'<em>새로 넣음</em>':''}</b><span>${r.fresh?'':`<s>${clean(r.from)}</s><i aria-hidden="true">→</i><span class="srOnly">에서</span>`}<strong>${clean(r.to)}</strong></span></li>`;
-      const lists=['내 정보','우리 돈','계획'].map(g=>[g,rows.filter(r=>r.group===g)]).filter(([,l])=>l.length)
-        .map(([g,l])=>`<section><h3>${g==='내 정보'?'두 사람 정보':g} <small>${l.length}개</small></h3><ul>${l.map(line).join('')}</ul></section>`).join('');
-      gate(head(mine?'보낸 정보':'상대가 보낸 정보')+'<p>'+(mine?'상대가 이 앱을 열고 맨 위 알림에서 확인하면 반영돼요.':'확인하면 두 사람 정보에 반영돼요.')+'</p><div id="diffs">'+(lists||'<p>눈에 보이는 값은 그대로예요.</p>')+
-        (skipped?`<p class="diffNote">비어 있거나 0인 항목 ${skipped}개는 뺐어요.</p>`:'')+'</div>'+
-        (mine?'<button id="tellChange" class="pri">상대에게 알리기</button><button id="backChange">닫기</button><button id="removeChange">보낸 것 취소</button>':
-          '<button id="acceptChange" class="pri">확인하고 반영하기</button><button id="removeChange">그대로 두기</button><button id="backChange">나중에 보기</button>'));
+      const cards=changeCards(rows);
+      const line=r=>`<li><b>${clean(r.name)}</b><span>${r.fresh?'':`<s>${clean(r.from)}</s><i aria-hidden="true">→</i><span class="srOnly">에서</span>`}<strong>${clean(r.to)}</strong></span></li>`;
+      const lists=cards.groups.map(([who,l])=>`<section><h3>${who?clean(who):'함께 쓰는 정보'}</h3><ul>${l.map(line).join('')}</ul></section>`).join('')||'<p>눈에 보이는 값은 그대로예요.</p>';
+      gate(head(mine?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요')+'<p>'+(mine?'상대가 앱에서 확인하면 바로 반영돼요.':'맞는지 보고 반영해 주세요.')+'</p>'+
+        (mine?'<details id="diffs"><summary>보낸 내용 '+cards.n+'개</summary>'+lists+'</details>':'<div id="diffs">'+lists+(skipped?'<p class="diffNote">빈칸이거나 0인 항목은 표시하지 않았어요.</p>':'')+'</div>')+
+        (mine?'<button id="tellChange" class="pri">상대에게 확인 요청하기</button><button id="backChange">닫기</button><button id="removeChange" class="diffQuit">보내기 취소</button>':
+          '<button id="acceptChange" class="pri">반영하기</button><button id="backChange">나중에 하기</button><button id="removeChange" class="diffQuit">반영하지 않기</button>'));
       $i('backChange').onclick=()=>gate('');
       if(mine)$i('tellChange').onclick=async()=>{
-        const text='커플부동산에 내 정보를 입력했어. 앱을 열고 맨 위 알림에서 확인해 줘.',url=new URL('./',location.href).href;
+        const text='집 찾는 데 쓸 내 정보를 입력했어. 앱에서 확인해 줘!',url=new URL('./',location.href).href;
         try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);alert('보낼 말을 복사했어요. 상대에게 붙여 넣어 주세요.')}}
         catch(e){if(e?.name!=='AbortError')alert('보내지 못했어요. 상대에게 앱을 열어 달라고 말해 주세요.')}
       };
       const apply=async accept=>{
-        if(!confirm(accept?'함께 쓰는 정보를 이대로 바꿀까요?':mine?'보낸 정보를 취소할까요? 다시 입력해야 해요.':'지금 정보를 그대로 둘까요? 상대가 보낸 요청은 사라져요.'))return;
+        if(!confirm(accept?'이 내용으로 반영할까요?':mine?'보내기를 취소할까요? 다시 입력해야 해요.':'반영하지 않을까요? 상대가 보낸 내용은 사라져요.'))return;
         try{
           await fdb.runTransaction(async tx=>{
             const active=await tx.get(pending),snapshot=await tx.get(ref);
@@ -3160,7 +3175,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.61.1aa30f7ef003';
+  const installed='v105.62.9be69b78d2fa';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6495,7 +6510,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.61';let isAdmin=false;
+const BUILD='v105.62';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -16876,15 +16891,18 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 #p-apt #firstHome .tasteWhy{margin:8px 0 0;font-size:var(--label);font-weight:600;color:#4E5968;line-height:1.5}
 /* 함께 쓰는 정보 바꾸기 */
 #gate #diffs{width:min(100%,460px);box-sizing:border-box;text-align:left}
-#gate #diffs section{background:#fff;border:1px solid var(--edge-card,#E3E3E8);border-radius:16px;padding:14px 16px;margin-bottom:10px}
-#gate #diffs h3{margin:0;font-size:17px;font-weight:700;color:#211D2C}#gate #diffs h3 small{font-size:14px;font-weight:500;color:#4E485E}
+#gate #diffs section{background:#fff;border:1px solid var(--edge-card,#E3E3E8);border-radius:16px;padding:12px 16px 6px;margin-bottom:10px}
+#gate details#diffs>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;margin-bottom:10px;background:#fff;border:1px solid var(--edge-card,#E3E3E8);border-radius:16px;font-size:16px;font-weight:600;color:#211D2C;cursor:pointer;list-style:none}
+#gate details#diffs>summary::-webkit-details-marker{display:none}
+#gate details#diffs>summary:after{content:'';width:8px;height:8px;margin-right:3px;border:solid #4E485E;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#gate details#diffs[open]>summary:after{transform:rotate(-135deg) translate(-2px,-2px)}
+#gate #diffs h3{margin:0;font-size:16px;font-weight:700;color:#211D2C}
 #gate #diffs ul{list-style:none;margin:0;padding:0}
-#gate #diffs li{padding:10px 0;border-top:1px solid #EDEDF1;overflow-wrap:anywhere;word-break:keep-all}#gate #diffs h3+ul li:first-child{border-top:0}
-#gate #diffs li>b{display:block;font-size:14px;font-weight:500;color:#4E485E}
-#gate #diffs li>span{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:16px;color:#211D2C}
+#gate #diffs li{display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid #EDEDF1;overflow-wrap:anywhere;word-break:keep-all}#gate #diffs h3+ul li:first-child{border-top:0}
+#gate #diffs li>b{flex:none;max-width:45%;font-size:15px;font-weight:500;color:#4E485E}
+#gate #diffs li>span{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px;align-items:baseline;font-size:16px;text-align:right;color:#211D2C}
 #gate #diffs li s{text-decoration:none;color:#5B556A}#gate #diffs li i{font-style:normal;color:#5B556A}
 #gate #diffs li strong{font-weight:700}
-#gate #diffs em{font-style:normal;font-size:13px;font-weight:600;margin-left:6px;padding:1px 8px;border-radius:99px;background:#E6F4EC;color:#17603A}
+#gate button.diffQuit{background:none!important;border:0!important;box-shadow:none!important;color:#4E485E!important;font-size:15px!important;font-weight:500!important}
 #gate #diffs .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gate #diffs .diffNote{margin:4px 2px 0;font-size:14px}
 /* 이 값이면 어떤가 */
