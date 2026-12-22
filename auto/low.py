@@ -15,9 +15,11 @@ def save(folder='app/nat'):
     regions = json.load(open(f'{folder}/index.json'))['d']
     result = {'apt': {}, 'villa': {}}
     for name, r in regions.items():
-        for kind, file in (('apt', f"{r['f']}.json"), ('villa', f"v{r['f']}.json")):
-            path = f'{folder}/{file}'
-            rows = json.load(open(path)) if os.path.exists(path) else []
+        for kind, names in (('apt', ('', 'u')), ('villa', ('v', 'uv'))):
+            rows = []
+            for n in names:
+                path = f"{folder}/{n}{r['f']}.json"
+                rows += json.load(open(path)) if os.path.exists(path) else []
             result[kind][name] = sorted(p for p in map(lowest, rows) if p)
     json.dump(result, open(f'{folder}/low.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     return result
