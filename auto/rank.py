@@ -1,0 +1,49 @@
+"""Rank reported sales by region. Only like for like: same complex, same exclusive area, both dated."""
+import collections,heapq,json
+from datetime import date,timedelta
+def day(s):
+    y,m,d=map(int,s.split('.'));return date(2000+y,m,d)
+def moves(rows,today,days=30):
+    """rows: [area, price, floor, 'yy.mm.dd', direct]. Yields the latest sale and the one before it."""
+    areas=collections.defaultdict(list)
+    for area,price,floor,when,direct in rows:
+        # Low floors and direct deals often sit apart from the usual price, so they are not compared.
+        if not direct and floor>2:areas[area].append((when,floor,price))
+    for area,sales in areas.items():
+        days_=collections.defaultdict(list)
+        for s in sales:days_[s[0]].append(s)
+        order=sorted(days_)
+        if len(order)<2 or not 0<=(today-day(order[-1])).days<=days or (today-day(order[-2])).days>365:continue
+        last,prev=days_[order[-1]],days_[order[-2]]
+        # Several prices on one day have no single answer.
+        if len({s[2] for s in last})>1 or len({s[2] for s in prev})>1:continue
+        yield area,last[0],prev[0]
+def build(places,today,counted,top=10):
+    """places: {id: (sido, name, region, sg, villa, rows)}"""
+    lists=collections.defaultdict(list)
+    for i,(sd,n,rg,sg,villa,rows) in places.items():
+        kind='villa' if villa else 'apt';best={}
+        for area,last,prev in moves(rows,today):
+            gap=last[2]-prev[2];key='up' if gap>0 else 'dn'
+            if gap and (key not in best or abs(gap)>abs(best[key][5])):best[key]=[i,n,rg,sg,area,gap,list(last),list(prev)]
+        recent=sum(0<=(today-day(r[3])).days<=30 for r in rows) if counted else 0
+        if recent:best['vol']=[i,n,rg,sg,0,recent,max(r[3] for r in rows)]
+        for key,row in best.items():
+            for where in ('전국',sd):lists[where,kind,key].append(row)
+    out={}
+    for (where,kind,key),rows in lists.items():
+        out.setdefault(where,{}).setdefault(kind,{})[key]=heapq.nsmallest(top,rows,key=lambda r:(-abs(r[5]),r[0]))
+    return out
+def save(places,today,counted,path='app/nat/rank.json'):
+    json.dump({'upd':today.strftime('%y.%m.%d'),'days':30,'direct':counted,'d':build(places,today,counted)},open(path,'w'),ensure_ascii=False,separators=(',',':'))
+if __name__=='__main__':
+    # Published files keep only the newest sales of each area, enough for price moves but not for counts.
+    index=json.load(open('app/nat/index.json'));places={}
+    for sd,v in index['d'].items():
+        for path,villa in ((f"app/nat/{v['f']}.json",0),(f"app/nat/v{v['f']}.json",1)):
+            try:L=json.load(open(path))
+            except OSError:continue
+            for a in L:
+                sizes=[(a['ar'],a['tr'])]+[(z[0],z[4]) for z in a.get('sz',[])]
+                places[a['id']]=(sd,a['n'],a['rg'],a['sg'],villa or a.get('ty')=='빌라',[[ar,t[2],t[1],t[0],len(t)>3] for ar,tr in sizes for t in tr])
+    save(places,max(day(r[3]) for p in places.values() for r in p[5]),False)

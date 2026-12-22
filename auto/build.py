@@ -153,6 +153,14 @@ for i,sd in enumerate(ORD):
 aliases={'7867d2f79eec6ecdd5960333d999c6c6e1f76e0b1b9f2f1dcd725e97745fa3c3':'gksi','c7bddfb068377a32aec59a6851acd5925ad4a01c8748ba6acf55e4fa22b45040': 'wbi', '64a4bb4169f27c0f1dcd43354373676a2545da3bebccaefb1e973289c2e56748': 'hwu', '6be2531295f639395488a33e90a0257caea91c4c056b9a07483633cd7a640bd7': 'dsi', '09f7338cc90bc38bdf1b585a14643224284d9b8cef332bcd44734954a421bac8': 'dj3', '22c9c4a34df1a3bb9b28f3bb7853667383568ce465a2576d200fadf244707603': 'pmo', '5ca7ff1fddfe00b3fd3816057e53a5a62478d36ad8407faa45f8cac3f230ecb5': 'hst', '5f9b37774dbdbee1790c682e53c90261fed8582376979c32a1c0081ed8b4943b': 'jlc', '4f0efd6bc159b43f387b2a8b05a3f80e148024eeed47d13636d4f8916f543c92': 'mpb', 'aacff6e3c8c94a70b2e763333d81eb855d7408950536e38845831d7ced7e976e': 'ytd', 'cc4dfb1e151062e3ee2d3881911756c1e570a87d16e86d02e1f4ef7e2057fbf6': 'cwm', 'daaf9c4703c7eda85fae0bfb4bd4341ecadebe9e98b83501f2f7af8826a1b900': 'tgs', '6077ec04fbf4c52ace0eb184cd1753b6515da1b5e289528b6ba5c04a5358a792': 'hie'}
 starter=[dict(a,legacy=aliases[a['identity']]) for rows in out.values() for a in rows if a['identity'] in aliases]
 json.dump({'exact':True,'direct':1,'starter':starter,'hold':hold,'upd':time.strftime('%y.%m.%d',time.gmtime(time.time()+32400)),'d':idx},open('app/nat/index.json','w'),ensure_ascii=False,separators=(',',':'))
+# Rankings read every sale of the window, not the shortened lists above.
+from rank import save as save_rank
+by_identity={e['id']:(sd,e) for sd,rows in out.items() for e in rows}
+places={}
+for k,v in G.items():
+    hit=by_identity.get(identify(k[:4],k[4],OLD)[0])
+    if hit:places[hit[1]['id']]=(hit[0],hit[1]['n'],hit[1]['rg'],hit[1]['sg'],k[4],[[x[0],x[1],x[3],x[4],x[5]] for x in v])
+save_rank(places,datetime.now(KST).date(),True)
 print({k:v['n'] for k,v in idx.items()},sum(os.path.getsize(f) for f in glob.glob('app/nat/*.json')))
 changed['addApt']-=changed['addVilla']
 Path('auto/x/published.json').write_text(json.dumps(changed))
