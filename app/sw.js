@@ -1,7 +1,8 @@
-const V='v104.67.4929b4d79ef0';
+const V='v104.68.e56f67797dc3';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
-const shell=['./','index.html','manifest.webmanifest','icons/icon-192.png','icon.jpg'];
+const shell=['./','index.html','manifest.webmanifest','icons/icon-192.png','icon.jpg',
+ 'icons/icon-192-brand-v64.png','icons/icon-512-brand-v64.png','icons/maskable-512-brand-v64.png','icons/icon-brand-v64.svg','icons/apple-180-brand-v64.png','icons/favicon-16-brand-v64.png','icons/favicon-32-brand-v64.png','icons/favicon-48-brand-v64.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await c.addAll(shell.map(p=>new Request(new URL(p,scope),{cache:'reload'})));
