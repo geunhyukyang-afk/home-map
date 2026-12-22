@@ -12,6 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon-brand-v64.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-brand-v64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-180-brand-v64.png">
+<meta name="description" content="예산에 맞는 집을 찾고, 비교하고, 정하세요. 국토교통부 실거래가로 매매와 전월세를 혼자서도 둘이서도 살펴볼 수 있어요.">
 <meta property="og:title" content="이집볼까">
 <meta property="og:description" content="예산에 맞는 집을 찾고, 비교하고, 정하세요">
 <meta property="og:image" content="https://geunhyukyang-afk.github.io/home-map/app/icons/share-izip-1200x630.png">
@@ -2593,7 +2594,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.78</div></section>');
+    '<div class="version">이집볼까 · v105.79</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3291,7 +3292,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.78.8040d5a1f0c5';
+  const installed='v105.79.60d5113d98b2';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4762,8 +4763,8 @@ function guideSteps(){
   {id:'money',name:'예산',ok:money,ic:'calc',t:'내 예산은 얼마일까요?',gain:'모은 돈과 소득만 입력하면 바로 나와요.',b:'예산 입력하기',act:PRO?'data-myed="s0"':'data-start-home'},
   {id:'area',name:'지역',ok:area||n>=2,ic:'route',t:cap?'예상 예산은 '+kr(cap).replace(' ','\u00a0')+'이에요':'어느 지역에서 찾을까요?',gain:cap?'지역을 고르면 맞는 집을 보여 드려요.':'예산에 맞는 집을 골라 드려요.',b:'지역 고르기',act:area?'data-aff="1"':'data-path="area"'},
   {id:'like',name:'찜',ok:set||n>=2,ic:'heart',t:n?'한 곳만 더 찜해 보세요':'마음에 드는 집을 찜해 보세요',gain:!n&&recNone?recSeen?'추천한 집은 다 봤어요. 예산 안의 다른 집을 보여 드려요.':'추천할 만큼 확인된 집이 없어 예산 안의 집을 보여 드려요.':n?'두 곳부터 비교할 수 있어요.':'예산에 맞는 집부터 한 곳씩 보여 드려요.',b:recNone?'예산 안의 집 보기':'추천 집 보기',act:'data-path="next"'},
-  {id:'compare',name:'비교',ok:set||n>=2&&!!saw.cmp,ic:'grid',t:'찜한 집을 비교해 보세요',gain:'가격, 매달 갚을 돈, 출근 시간을 한눈에 봐요.',b:'비교하기',act:'data-path="compare"'},
-  {id:'visit',name:'방문',ok:set||visit,ic:'date',t:plan?'가서 본 것을 체크하세요':'직접 보러 가 볼까요?',gain:plan?'하나라도 체크하면 다음으로 넘어가요.':'방문 순서와 확인할 것을 정리해 드려요.',b:plan?'방문 체크리스트 열기':'방문 순서 짜기',act:plan?'data-path="check"':'data-avw="route"',also:plan},
+  {id:'compare',name:'비교',ok:set||n>=2&&!!saw.cmp,skip:set&&!(n>=2&&saw.cmp),ic:'grid',t:'찜한 집을 비교해 보세요',gain:'가격, 매달 갚을 돈, 출근 시간을 한눈에 봐요.',b:'비교하기',act:n<2?'data-hub="fav"':'data-path="compare"'},
+  {id:'visit',name:'방문',ok:set||visit,skip:set&&!visit,ic:'date',t:plan?'가서 본 것을 체크하세요':'직접 보러 가 볼까요?',gain:plan?'하나라도 체크하면 다음으로 넘어가요.':'방문 순서와 확인할 것을 정리해 드려요.',b:plan?'방문 체크리스트 열기':'방문 순서 짜기',act:plan?'data-path="check"':'data-avw="route"',also:plan},
   {id:'decide',name:'결정',ok:!!chosenId(),ic:'home',t:pairOn()?'둘이 함께 결정해 볼까요?':'어느 집으로 할까요?',gain:pairOn()?'예산, 출근, 가격, 두 사람 의견을 차례로 봐요.':'예산, 출근, 가격을 차례로 봐요.',b:'확인하고 결정하기',act:'data-path="decide"'}
  ]
 }
@@ -4824,7 +4825,7 @@ function guideHTML(){
  const n=Math.min(i+1,S.length),head=job.head?job.head:i<S.length?'집 찾기 '+n+'/'+S.length:'계약 준비';
  if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
  return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header>'+
- '<ol class="way">'+S.map((s,j)=>'<li class="'+(s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+(j===i?job.act:s.act)+(s.ok||j===i?'':' disabled')+'><i aria-hidden="true"></i>'+s.name+(s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
+ '<ol class="way">'+S.map((s,j)=>'<li class="'+(s.skip?'skip':s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+(j===i?job.act:s.act)+(s.ok||j===i?'':' disabled')+'><i aria-hidden="true"></i>'+s.name+(s.skip?'<small>안 함</small>':s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
  '<div class="job"><i aria-hidden="true">'+hubIcon(job.ic)+'</i><div><h2>'+esc(job.t)+'</h2><p>'+esc(job.gain)+'</p></div></div><button type="button" class="go" '+job.act+'>'+job.b+'</button>'+
  (job.look?'<div class="jobAlso"><button type="button" data-hub="map">기다리는 동안 집 둘러보기</button></div>':'')+
  (job.other?'<div class="jobAlso"><button type="button" data-path="area">다른 지역 고르기</button></div>':'')+
@@ -6641,7 +6642,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.78';let isAdmin=false;
+const BUILD='v105.79';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7080,14 +7081,19 @@ function calcPicks(now=null){
  return L.length?'<section class="calcPicks"><h3>고른 집으로 계산하기</h3>'+L.map(a=>{const t=trS(a).at(-1);return '<button type="button" data-calcpick="'+esc(a.id)+'" aria-pressed="'+(now?.id===a.id)+'"><span><b>'+esc(a.n)+'</b><small>전용 '+arT(a.ar)+' · '+esc(String(t[0]))+' 계약'+(now?.id===a.id?' · 계산 중':'')+'</small></span><strong>'+kr(t[2])+'</strong></button>'}).join('')+'<p>최근 신고된 실거래가예요. 호가가 다르면 고쳐 주세요.</p></section>':''
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-calcpick]');if(!b)return;
- const a=APT.find(x=>x.id===b.dataset.calcpick),t=a&&trS(a).at(-1),price=$('c-price'),zone=$('c-zone'),ar=document.querySelector('#calc [data-xbc="calcAr"]');if(!t||!price)return;
+ const b=e.target.closest?.('[data-calcpick]');if(b)calcPick(b.dataset.calcpick,true)
+});
+// 정한 집이 있으면 그 집 값으로 시작한다. 직접 입력한 값이나 정해 둔 최대 집값은 덮어쓰지 않는다.
+let calcSeeded='';
+function calcSeed(){const id=chosenId();if(CK!=='buy'||!id||calcSeeded===id||$('c-price')?.value)return;if(!APT.some(a=>a.id===id))return;calcSeeded=id;calcPick(id,false)}
+function calcPick(id,go){
+ const a=APT.find(x=>x.id===id),t=a&&trS(a).at(-1),price=$('c-price'),zone=$('c-zone'),ar=document.querySelector('#calc [data-xbc="calcAr"]');if(!t||!price)return;
  store.set('hc-zone',HMLoan.zone(a.sg));if(zone)zone.value=HMLoan.zone(a.sg);
  calcAt={id:a.id,n:a.n,won:t[2],ar:a.ar>0?a.ar:null,at:String(t[0])};
  if(ar){ar.value=a.ar>0?a.ar:'';ar.dispatchEvent(new Event('input',{bubbles:true}))}
  price.value=t[2]/10000;price.dispatchEvent(new Event('input',{bubbles:true}));
- $('cres').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
-});
+ if(go)$('cres').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+}
 function calc2(){
  const el=$('cres');if(!el)return;
  const b=CK==='buy',price=$('c-price'),cashInput=$('c-cash'),err=$('calcError');
@@ -7328,7 +7334,7 @@ function renderCalc(){
   const s=$('p-calc');if(s.dataset.ck!==CK)switchCalc(s)
   const price=$('c-price');
   if(price&&!price.dataset.manual)price.value=CK==='buy'&&noticeCap()?noticeCap()/10000:'';
-  calc2();
+  calc2();calcSeed();
 }
 // ── 아파트 추천(매매) · 사용자B 조건: 역 도보 15분, 4.8억 이하(5억까지 보기 가능), 개별난방, 1·2층·꼭대기층 제외, 돈 부족하면 추천 안 함 ──
 // 단지 자료: 2026.12 네이버페이 부동산 화면(사용자A 캡처)·웹 검색(국토부 실거래를 옮긴 호갱노노·당근부동산·집품·아파트봉·리치고·네이트 기사). 전용 59㎡ 기준, 모르는 값은 null
@@ -7642,7 +7648,7 @@ function loanAnswer(a,c){
  const f=buyCost(c.P,a.ar,MO().first),gap=o.gap,have=Math.max(0,Math.round(o.need+gap)),row=(t,d,v,k='')=>`<p${k?' class="'+k+'"':''}><span>${t}${d?`<small>${d}</small>`:''}</span><b>${v}</b></p>`;
  const say=!cash?'모은 돈을 입력하면 살 수 있는지 알려 드려요':!o.ok?`<em>${kr(-gap)}</em> 부족해요`:o.amt?`매달 <em>${won(o.pay)}</em> 갚으면 <span class="nb">살 수 있어요</span>`:gap>0?`대출 없이 사고 <em>${kr(gap)}</em> 남아요`:'대출 없이 살 수 있어요';
  return `<section class="loanAnswer" aria-label="이 집을 살 때 드는 돈"><h3>${say}</h3>
-  ${row('집값','',kr(c.P))}${row('세금과 복비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 ${kr(f.br)}</i> · <i>등기 ${kr(f.reg)}</i>`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>매달 ${won(o.pay)}</i>`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
+  ${row('집값','',kr(c.P))}${row('세금과 복비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 예상 ${kr(f.reg)}</i>`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>매달 ${won(o.pay)}</i>`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
   ${row('내가 낼 돈','',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'모은 '+kr(cash)+'에서 이사비, 생활비 등은 남겨요':'',kr(have)):''}</section>`
 }
 function loanFigures(a,c){
@@ -11475,7 +11481,7 @@ function savedPrice(a){
  const t=trS(a).filter(t=>Number(t[2])>0),day=t.at(-1)?.[0],same=t.filter(x=>x[0]===day).map(x=>+x[2]);
  if(!day)return '<span class="savedPrice">최근 신고 거래 없음</span>';
  const lo=Math.min(...same),hi=Math.max(...same);
- return '<span class="savedPrice"><b>'+kr(lo)+(hi===lo?'':' ~ '+kr(hi))+'</b> 전용 '+a.ar+'㎡ · '+esc(day)+' 계약 · 신고 실거래</span>'
+ return '<span class="savedPrice"><b>'+kr(lo)+(hi===lo?'':' ~ '+kr(hi))+'</b><small>전용 '+a.ar+'㎡ · '+esc(day)+' 실거래</small></span>'
 }
 function lnkGrid(a){
  const q=encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '));
@@ -17135,7 +17141,7 @@ html[data-design] body .nearSales summary{min-height:48px;display:flex;align-ite
 .rankBox li button>:not(i){grid-column:2}.rankBox .keep{white-space:nowrap}.rankWarn{margin:10px 0 0}.reportPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.reportPick select{width:100%;min-height:44px;padding:0 10px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-size:16px}.reportSay{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--sec-soft);color:#211D2C}.reportSay b{display:block;font-size:17px;line-height:1.4}.reportSay span{font-size:14px;line-height:1.6}.inCap{display:inline-block;padding:1px 7px;border-radius:8px;background:var(--sec-soft);color:var(--sec-ink);font-size:13px;font-weight:700;white-space:nowrap}.rankBox li small{white-space:normal;display:block;font-size:13px;line-height:1.5;color:#5B556A}
 .rankBox li em{font-style:normal;font-weight:800;font-size:16px;margin:2px 0}.rankBox li em small{display:inline}.rankBox .up,.rankBox .up small{color:#B3261E}.rankBox .dn,.rankBox .dn small{color:#1D5FBF}
 :is(#p-apt #firstHome,body) .rankMore{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--sec);border-radius:12px;background:#fff;color:var(--sec-ink);font-size:15px;font-weight:700}
-#p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
+#p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice small{display:block;font-size:14px}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
 .savedAct{display:flex;padding:0 0 12px}.savedAct .vsadd{flex:1;min-height:44px;margin:0}
 .fairFrom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.fairFrom label{font-size:14px;font-weight:600;color:#4E485E}.fairFrom select,.fairFrom input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;margin-top:5px;padding:8px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-family:inherit;font-weight:600;font-size:16px;-webkit-appearance:none;appearance:none}
 .askOut:not(:empty){margin:14px 0 4px}.askMain{margin:0 0 4px;font-size:15px}.askMain strong{font-size:1.375rem;margin:0 4px}.askMain span{display:inline-block;font-size:14px;font-weight:600;color:#4E485E}.askOut>small{display:block;font-size:13px;line-height:1.5;color:#5B556A}.askOut li i{font-style:normal;font-size:13px;font-weight:600;color:#5B556A}.fair .askOut li{flex-wrap:nowrap}.fair .askOut li>span{flex:1;min-width:0}.fair .askOut li>button{flex:none}.askOut li.off span{opacity:.55}.askOut .nt{margin:8px 0 0}.askOut button{min-height:44px;padding:0 4px;border:0;background:none;color:#4E485E;font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -17226,7 +17232,7 @@ html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}
 .guide>header{padding:0;margin:0 0 10px;border:0;display:flex;justify-content:space-between;flex-wrap:nowrap}
 .guide>header>b{font-size:15px}
 html[data-design] body #p-apt #firstHome .guide [data-guide-fold]{min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;color:#191F28!important;font-size:14px;font-weight:600;flex:none;width:auto}
-.guide .way{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:0 0 8px;padding:0;list-style:none}.guide .way li{display:block}html[data-design] body #p-apt #firstHome .guide .way button{display:block;width:100%;min-height:44px;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#191F28!important;font-size:13px;font-weight:600;line-height:1.3;text-align:center}html[data-design] body #p-apt #firstHome .guide .way .on button{font-weight:800}html[data-design] body #p-apt #firstHome .guide .way button:disabled{opacity:.7}.guide .way i{margin:0 0 7px}.guide .way i.i,.guide .way i{display:block;width:auto;min-width:0;height:6px;border-radius:3px;background:rgb(255 255 255/.45)}.guide .way .ok i{background:#191F28}.guide .way .on i{background:#fff}
+.guide .way{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:0 0 8px;padding:0;list-style:none}.guide .way li{display:block}html[data-design] body #p-apt #firstHome .guide .way button{display:block;width:100%;min-height:44px;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#191F28!important;font-size:13px;font-weight:600;line-height:1.3;text-align:center}html[data-design] body #p-apt #firstHome .guide .way .on button{font-weight:800}html[data-design] body #p-apt #firstHome .guide .way button:disabled{opacity:.7}.guide .way i{margin:0 0 7px}.guide .way i.i,.guide .way i{display:block;width:auto;min-width:0;height:6px;border-radius:3px;background:rgb(255 255 255/.45)}.guide .way .ok i{background:#191F28}.guide .way li:is(.skip) button,.guide .way:has(.skip) button{display:grid!important;align-content:start;padding-top:9px!important}.guide .way .skip i{background:none;border:1.5px dashed #191F28;height:6px;box-sizing:border-box}.guide .way .skip small{display:block;font-size:12px;font-weight:500;letter-spacing:-.03em;white-space:nowrap}.guide .way .on i{background:#fff}
 .guide .job{display:flex;gap:12px;align-items:center;margin:0 0 14px}.guide .job>i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#fff;color:var(--brand-ink)}.guide .job>i svg{width:28px;height:28px}
 .guide .job h2{font-size:21px;margin:0}.guide .job p{margin:3px 0 0;font-size:15px;line-height:1.45;color:#191F28;word-break:keep-all}
 .guide details{margin-top:4px}.guide summary{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;list-style:none;cursor:pointer;color:#191F28}.guide summary::-webkit-details-marker{display:none}
