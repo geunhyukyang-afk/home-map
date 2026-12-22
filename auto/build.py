@@ -138,6 +138,19 @@ if not seen or len(seen)<.95*len(OLD) or any(newcounts[k]==0 or (n>=20 and newco
 hold=len(cand)-len(seen)
 changed=dict(at=time.strftime('%y.%m.%d %H:%M',time.gmtime(time.time()+32400)),later=later,hold=hold-later,apt=0,villa=0,addApt=len(seen-OLD.keys()),addVilla=0)
 print('No mapped coordinates',hold)
+# A district whose complexes all lack coordinates still has real trades. It gets a map position from its schools.
+from center import school_places,center
+spots=collections.defaultdict(list);SCHOOLS=school_places()
+for rows in out.values():
+    for a in rows:spots[a['sg']].append(a['ll'])
+spots={k:(sum(p[0] for p in v)/len(v),sum(p[1] for p in v)/len(v)) for k,v in spots.items()}
+def place_of(sg):
+    return center(sg,SCHOOLS,[p for k,p in spots.items() if k[:2]==sg[:2]],C[sg][0][:2])
+bare={}
+for sg in {e['sg'] for rows in unplaced.values() for e in rows}-spots.keys():
+    p=place_of(sg)
+    if p:bare[sg]=p
+    else:print('자리 못 정함',C[sg],flush=True)
 for i,sd in enumerate(ORD):
     out[sd].sort(key=lambda a:a['id'])
     L=out.get(sd,[]);A=[e for e in L if e.get('ty')!='빌라'];V=[e for e in L if e.get('ty')=='빌라']
@@ -152,18 +165,19 @@ for i,sd in enumerate(ORD):
         s=sgs[e['sg']];s[0]+=1;s[1]+=e['ll'][0];s[2]+=e['ll'][1];s[3]+=[e['tr'][-1][2]]*(e.get('ty')!='빌라');s[4]+=e.get('ty')=='빌라'
     # Complexes with real trades but no confirmed coordinates: listed and searchable, never drawn on the map.
     wait=sorted(unplaced[sd],key=lambda a:a['id']);un=collections.Counter()
-    wait=[e for e in wait if e['id'] not in seen and e['sg'] in sgs]
+    wait=[e for e in wait if e['id'] not in seen and (e['sg'] in sgs or e['sg'] in bare)]
     for e in wait:un[e['sg'],e.get('ty')=='빌라']+=1
     for name,villa in (('u',False),('uv',True)):
         rows=[{k:v for k,v in e.items() if k not in('exact','nat','ty') and not(k=='identity' and e['id']=='n'+v[:32])} for e in wait if (e.get('ty')=='빌라')==villa]
         json.dump(rows,open(f'app/nat/{name}{i}.json','w'),ensure_ascii=False,separators=(',',':'))
     idx[sd]={'un':sum(n for (_,v),n in un.items() if not v),'uvn':sum(n for (_,v),n in un.items() if v),'f':i,'n':len(A),'vn':len(V),'sg':{k:[' '.join(C[k][1].split()),v[0],round(v[1]/v[0],3),round(v[2]/v[0],3),sorted(v[3])[len(v[3])//2] if v[3] else None,v[4],un[k,False],un[k,True]] for k,v in sgs.items()}}
+    for k in sorted({sg for sg,_ in un}-sgs.keys()):idx[sd]['sg'][k]=[' '.join(C[k][1].split()),0,*bare[k],None,0,un[k,False],un[k,True]]
 aliases={'7867d2f79eec6ecdd5960333d999c6c6e1f76e0b1b9f2f1dcd725e97745fa3c3':'gksi','c7bddfb068377a32aec59a6851acd5925ad4a01c8748ba6acf55e4fa22b45040': 'wbi', '64a4bb4169f27c0f1dcd43354373676a2545da3bebccaefb1e973289c2e56748': 'hwu', '6be2531295f639395488a33e90a0257caea91c4c056b9a07483633cd7a640bd7': 'dsi', '09f7338cc90bc38bdf1b585a14643224284d9b8cef332bcd44734954a421bac8': 'dj3', '22c9c4a34df1a3bb9b28f3bb7853667383568ce465a2576d200fadf244707603': 'pmo', '5ca7ff1fddfe00b3fd3816057e53a5a62478d36ad8407faa45f8cac3f230ecb5': 'hst', '5f9b37774dbdbee1790c682e53c90261fed8582376979c32a1c0081ed8b4943b': 'jlc', '4f0efd6bc159b43f387b2a8b05a3f80e148024eeed47d13636d4f8916f543c92': 'mpb', 'aacff6e3c8c94a70b2e763333d81eb855d7408950536e38845831d7ced7e976e': 'ytd', 'cc4dfb1e151062e3ee2d3881911756c1e570a87d16e86d02e1f4ef7e2057fbf6': 'cwm', 'daaf9c4703c7eda85fae0bfb4bd4341ecadebe9e98b83501f2f7af8826a1b900': 'tgs', '6077ec04fbf4c52ace0eb184cd1753b6515da1b5e289528b6ba5c04a5358a792': 'hie'}
 starter=[dict(a,legacy=aliases[a['identity']]) for rows in out.values() for a in rows if a['identity'] in aliases]
 json.dump({'exact':True,'direct':1,'starter':starter,'hold':hold,'upd':time.strftime('%y.%m.%d',time.gmtime(time.time()+32400)),'d':idx},open('app/nat/index.json','w'),ensure_ascii=False,separators=(',',':'))
 # Rankings read every sale of the window, not the shortened lists above.
 from rank import save as save_rank
-by_identity={e['id']:(sd,e) for sd,rows in out.items() for e in rows}
+by_identity={e['id']:(sd,e) for source in (unplaced,out) for sd,rows in source.items() for e in rows}
 places={}
 for k,v in G.items():
     hit=by_identity.get(identify(k[:4],k[4],OLD)[0])

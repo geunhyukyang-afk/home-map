@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.14</div></section>');
+    '<div class="version">커플부동산 · v105.15</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.14.bd880c7580d2';
+  const installed='v105.15.e4dc697d52c8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6078,7 +6078,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.14';let isAdmin=false;
+const BUILD='v105.15';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8493,7 +8493,7 @@ async function loadFacts(a){
  const words=String(a.rg||'').split(' '),last=words.at(-1),dong=words.slice(2).join(' '),villa=isVl(a);let L=[];
  for(const [code,[name,rows]] of Object.entries(homes||{}))if(name.split(' ').at(-1)===last)for(const x of rows)if(x[0]===a.jb&&(x[2]!==1)===villa)L.push({x,name,code});
  if(new Set(L.map(o=>o.name)).size>1)L=L.filter(o=>o.name===dong);
- if(L.length>1)L=L.filter(o=>factName(o.x[1])===factName(a.n));
+ if(L.length>1)L=L.filter(o=>factName(o.x[1])===factName(a.n0||a.n));
  const hit=L.length===1?L[0]:null,soft=path=>factJSON(path).catch(()=>undefined);
  const [prices,zones,managed]=await Promise.all([hit?soft('prices/'+a.sg):null,soft('zones/'+a.sg),hit?soft('managed/'+a.sg):null]);
  const kept=Array.isArray(managed)?managed.filter(m=>m.b===hit.code&&m.l===a.jb):[];
@@ -8552,6 +8552,8 @@ const natHas=f=>Array.isArray(NATL[f])&&(!villaOn()||natVillas.has(f)||!(natDef(
 function natRows(rows,count,def){
  if(!Array.isArray(rows)||rows.length!==count||rows.some(a=>!a?.exact||!a.identity||!a.id||!Object.hasOwn(def.sg,a.sg)||!Array.isArray(a.tr)||!a.tr.length))throw Error('incomplete');
  for(const a of rows)if(typeof a.n==='string'&&a.n.includes('&'))a.n=a.n.replace(/&amp;/g,'&').replace(/&lt;/g,'〈').replace(/&gt;/g,'〉');
+ // 신고된 이름이 지번뿐이면 동 이름과 종류를 붙여 읽을 수 있게 한다.
+ for(const a of rows)if(/^\(?\d[\d\-]*\)?$/.test(String(a.n).trim())){a.n0=a.n;a.n=String(a.rg||'').split(' ').at(-1)+' '+(a.jb||a.n.replace(/[()]/g,''))+(isVl(a)?' 빌라':' 아파트')}
  return rows
 }
 // 위치를 모르는 단지는 그 집을 열거나 고를 때 카카오 지도에서 지번으로 한 번 찾아 이 기기에 적어 둔다.
@@ -8658,7 +8660,8 @@ function natFresh(today=planToday()){
  if(NAT.archive||!m)return '2026.12 첨부 자료 · 자동 갱신 전이라 최근 거래가 빠질 수 있어요.';
  const days=Math.round((P(today)-P('20'+m.slice(1).join('-')))/864e5);
  const wait=NAT.hold>0?'<br>위치를 확인하지 못한 단지 '+Number(NAT.hold).toLocaleString()+'곳은 지도 대신 목록과 검색에 나와요.':'';
- return (days>2?'<b role="status">자동 갱신이 멈춘 지 '+days+'일 됐어요.</b> 마지막 갱신 ':'실거래 마지막 갱신 ')+esc(NAT.upd)+wait
+ const over=natLeft>0?'<br>고른 지역에 집이 많아 '+NATMAX.toLocaleString()+'곳만 견줬어요. 나머지 '+natLeft.toLocaleString()+'곳은 시군구를 고르거나 검색하면 나와요.':'';
+ return (days>2?'<b role="status">자동 갱신이 멈춘 지 '+days+'일 됐어요.</b> 마지막 갱신 ':'실거래 마지막 갱신 ')+esc(NAT.upd)+wait+over
 }
 // 수집 상황: 받은 신고 수(확인 전)와 앱에 올라온 단지 수를 나누어 보여 준다. 매시간 한 번 갱신된다.
 let natStatus=null;
@@ -8670,8 +8673,7 @@ function natLive(){
  const [done,total]=s?.regions||[0,1],share=s?Math.round((s.got.apt+s.got.villa)/Math.max(1,s.need.apt+s.need.villa)*100):0;
  return '<div class="natLive" data-natlive role="status"><b><i class="'+(busy?'on':'')+'" aria-hidden="true"></i>'+(busy?'전국 실거래 업데이트 중':'전국 실거래 자료')+'</b>'+
  '<p>지금 볼 수 있는 곳 · 아파트 <strong>'+num(apt)+'</strong>'+plus(p?.addApt)+' · 빌라 <strong>'+num(villa)+'</strong>'+plus(p?.addVilla)+'</p>'+
- (s&&!s.done?'<div class="natBar" role="progressbar" aria-label="자료 받기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+share+'"><i style="width:'+share+'%"></i></div><p>시군구 '+total+'곳 중 '+done+'곳 다 받음 · 확인 전 아파트 '+num(s.places.apt)+'곳, 빌라 '+num(s.places.villa)+'곳</p>':
-  p?.later>0?'<p>지도 위치 확인 전 '+num(p.later)+'곳 · 목록과 검색에는 나와요</p>':'')+
+ (s&&!s.done?'<div class="natBar" role="progressbar" aria-label="자료 받기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+share+'"><i style="width:'+share+'%"></i></div><p>시군구 '+total+'곳 중 '+done+'곳 다 받음 · 확인 전 아파트 '+num(s.places.apt)+'곳, 빌라 '+num(s.places.villa)+'곳</p>':'')+
  '<small>'+natFresh()+(NAT.archive?'<br>첫 자동 갱신을 준비하고 있어요':'<br>매시간 한 번 새로 받아요')+(s?' · '+esc(s.at)+' 확인':'')+'</small></div>'
 }
 function applyNatIndex(d){
@@ -8698,7 +8700,7 @@ function focusCatalog(a){
  if(!a?.identity||!a.id||!a.nat||APT.some(x=>x.id===a.id))return;
  natFocus={a,id:a.id,u:null};natMerge()
 }
-window.X_fdEnv={natHas,natLive,needVilla:()=>{natVilla=true},focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
+window.X_fdEnv={natHas,natLive,villaOn:()=>villaOn(),needVilla:()=>{natVilla=true},focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-natgeo]'))natGeo()});
 const areaLabel=cd=>{
  const r=regions().find(x=>Object.hasOwn(x.sg,cd));
@@ -12523,7 +12525,16 @@ function midHTML(L){
 }
 
 // ── 전국 실거래 검색 ──
-let term='',limit=6,ftype='아파트',fsd='',RSO=false,BUSY=false;
+let term='',limit=6,ftype='아파트',fsd='',RSO=false,BUSY=false,ftPicked=false;
+// 검색은 고른 집 종류로 열고, 적은 말에 종류가 있으면 그쪽을 따른다.
+function searchWords(){
+  const all=term.trim().toLowerCase().split(/\s+/).filter(Boolean),said=all.filter(w=>w==='빌라'||w==='아파트').at(-1);
+  const want=said||(ftPicked?ftype:store.get('hc-af',{})?.kind==='villa'?'빌라':'아파트');
+  if(want!==ftype){ftype=want;limit=6}
+  if(ftype==='빌라'&&!E.villaOn()){E.needVilla();setTimeout(loadAll,0)}
+  document.querySelectorAll('.x-fd-knd [data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));
+  return all.filter(w=>w!=='빌라'&&w!=='아파트')
+}
 const FAIL=E.natFailures,IDX=new Map();let OWNK='',OWN=[],BY=null,ordered=null,priorNat=null,priorFiles=[];
 const files=()=>E.NAT?Object.entries(E.NAT.d).map(([sd,v])=>({sd,f:v.f,n:v.n})):[];
 
@@ -12649,9 +12660,10 @@ function recentIssue(b,msg,choices=[]){
  b.after(note);note.focus({preventScroll:true});note.scrollIntoView({block:'nearest'})
 }
 function listHTML(H){
-  const words=term.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words=searchWords();
   const filesPresent=files().length,known=new Set(files().filter(f=>E.natHas(f.f)).map(f=>f.sd));
-  let M=H.filter(h=>(!filesPresent||known.has(h.sd))&&h.ty===ftype&&(!fsd||h.sd===fsd)&&words.every(w=>h.s.includes(w)));
+  const hit=ty=>H.filter(h=>(!filesPresent||known.has(h.sd))&&h.ty===ty&&(!fsd||h.sd===fsd)&&words.every(w=>h.s.includes(w)));
+  let M=hit(ftype);const other=ftype==='빌라'?'아파트':'빌라',more=words.length?hit(other).length:0;
   // 검색어도 지역도 없을 때는 시도를 번갈아 보여 한 지역이 앞을 차지하지 않게 한다.
   const spread=!words.length&&!fsd;
   if(spread){const turn=new Map();M=M.map((h,i)=>{const k=turn.get(h.sd)||0;turn.set(h.sd,k+1);return [k,i,h]}).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(x=>x[2])}
@@ -12659,10 +12671,10 @@ function listHTML(H){
   const scope=(fsd||'전국')+' · '+ftype+' · ';
   const cnt=scope+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?'검색 결과 '+n+(spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
   const rows=M.slice(0,limit).map(h=>{const r=dayRange(h.u.tr);return `<button class="x-fd-it" data-fdeal="${esc(h.a.id)}" data-fsize="${h.u.ar}"><b>${esc(window.hcComplex(h.a)?.alias[0]||h.a.n)}</b><strong>${r.label} ›</strong><small>${esc(h.a.rg||'')} ${esc(h.a.jb||'')}${window.hcComplex(h.a)?.alias.length?' · '+esc(h.a.n):''}</small><small>전용 ${arT(h.u.ar)} · ${dayLine(r)}</small></button>`}).join('');
-  return {cnt,html:rows+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')};
+  return {cnt,html:rows+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서도 찾아보기'}</button>`:'')};
 }
 function findHTML(){
-  const H=homes(),l=listHTML(H);
+  searchWords();const H=homes(),l=listHTML(H);
   if(!BUSY&&finderState().loading)setTimeout(loadAll,0);
   return `<button class="cleanBack" data-avw="list">‹　홈</button>
   <div class="x-fd"><h3>실거래 검색</h3>
@@ -12886,18 +12898,30 @@ function nearSales(a,ar){
   const far=x=>a.yr&&x.yr&&Math.abs(x.yr-a.yr)<=10?0:1;
   return out.sort((p,q)=>far(p)-far(q)||p.m-q.m||p.id.localeCompare(q.id))
 }
+// 위치를 모르면 거리를 잴 수 없으니 같은 동에서 팔린 비슷한 면적을 최근 계약일 순으로 보인다.
+function dongSales(a,ar){
+  if(E.mapPoint(a.ll)||!(ar>0)||!a.sg)return [];
+  const now=new Date(Date.now()+32400000),from=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-6,now.getUTCDate())).toISOString().slice(2,10).replace(/-/g,'.'),ty=byId(a.id)?.ty||a.ty||'아파트',out=[];
+  for(const h of homes()){
+    const b=h.a;if(b.id===a.id||h.ty!==ty||b.sg!==a.sg||b.rg!==a.rg||a.identity&&a.identity===b.identity)continue;
+    let best=null;
+    for(const z of sizes(b)){const g=Math.abs(z.ar-ar);if(g>NEARAR)continue;const s=z.tr.filter(x=>!x[3]&&Number(x[1])>2&&/^\d\d\.\d\d\.\d\d$/.test(x[0])&&x[0]>=from).at(-1);if(s&&(!best||g<best.g))best={g,ar:z.ar,s}}
+    if(best)out.push({id:b.id,n:window.hcComplex(b)?.alias[0]||b.n,yr:b.yr,m:null,ar:best.ar,s:best.s})
+  }
+  return out.sort((p,q)=>p.s[0]<q.s[0]?1:p.s[0]>q.s[0]?-1:p.id.localeCompare(q.id))
+}
 const nearPick=tr=>tr.filter(x=>!x[3]&&Number(x[1])>2).at(-1)||tr.at(-1);
 // 같은 단지에서 전용면적이 거의 같은 다른 크기. 층이 낮은 거래뿐이면 그 거래를 층과 함께 그대로 보인다.
 const sameHome=(a,ar)=>sizes(a).filter(z=>z.ar!==ar&&Math.abs(z.ar-ar)<=NEARAR).map(z=>({id:a.id,ar:z.ar,s:nearPick(z.tr)})).filter(x=>x.s).sort((p,q)=>Math.abs(p.ar-ar)-Math.abs(q.ar-ar)||p.ar-q.ar).slice(0,3);
 const farT=m=>m<1000?Math.max(10,Math.round(m/10)*10)+'m':'1km';
 window.X_near=(a,ar,tr)=>{
-  const L=nearSales(a,+ar),S=sameHome(byId(a.id)?.a||a,+ar);if(!L.length&&!S.length)return '';
-  const row=x=>`<button type="button" data-near="${esc(x.id)}" data-near-ar="${x.ar}"><span>${x.n?`<b>${esc(x.n)}</b><small>${farT(x.m)}${x.yr?' · '+esc(String(x.yr).replace(/년\s*$/,''))+'년':''} · <i>전용 ${E.arT(x.ar)}</i></small>`:`<b>전용 ${E.arT(x.ar)}</b><small>같은 단지</small>`}</span><span><strong>${kr(x.s[2])}</strong><small>${esc(x.s[0])} · ${fl(x.s[1])}</small></span></button>`;
+  const placed=E.mapPoint(a.ll),L=placed?nearSales(a,+ar):dongSales(a,+ar),S=sameHome(byId(a.id)?.a||a,+ar),dong=String(a.rg||'').split(' ').at(-1);if(!(+ar>0))return '';
+  const row=x=>`<button type="button" data-near="${esc(x.id)}" data-near-ar="${x.ar}"><span>${x.n?`<b>${esc(x.n)}</b><small>${x.m==null?'':farT(x.m)+' · '}${x.yr?''+esc(String(x.yr).replace(/년\s*$/,''))+'년 · ':''}<i>전용 ${E.arT(x.ar)}</i></small>`:`<b>전용 ${E.arT(x.ar)}</b><small>같은 단지</small>`}</span><span><strong>${kr(x.s[2])}</strong><small>${esc(x.s[0])} · ${fl(x.s[1])}</small></span></button>`;
   const own=nearPick(tr||[]),top=L.length===4?4:3;
   return `<section class="nearSales"><h3>비슷한 집은 얼마에 팔렸나</h3>
    ${own?`<p class="nearOwn"><span><b>이 집</b><small>${a.yr?esc(String(a.yr).replace(/년\s*$/,''))+'년 · ':''}전용 ${E.arT(+ar)}</small></span><span><strong>${kr(own[2])}</strong><small>${esc(own[0])} · ${fl(own[1])}</small></span></p>`:''}
-   ${S.map(row).join('')}${L.length?'<h4>가까운 단지</h4>':''}${L.slice(0,top).map(row).join('')}${L.length>top?`<details><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
-   <p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${L.length?' 가까운 단지는 직선거리 1km 안, 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':''} 국토교통부 · ${esc(E.NAT?.upd||'기준일 미확인')}</p></section>`
+   ${S.map(row).join('')}${L.length?'<h4>'+(placed?'가까운 단지':'같은 '+esc(dong)+'에서 팔린 집')+'</h4>':'<p class="nt">'+(placed?'1km 안에':'같은 '+esc(dong)+'에서')+' 최근 6개월에 팔린 비슷한 면적이 없어요. 1·2층과 직거래는 빼고 찾았어요.</p>'}${L.slice(0,top).map(row).join('')}${L.length>top?`<details><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
+   <p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${!L.length?'':placed?' 가까운 단지는 직선거리 1km 안, 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':' 이 집의 정확한 위치를 몰라 거리 대신 같은 동의 최근 6개월 거래를 보여요.'} 국토교통부 · ${esc(E.NAT?.upd||'기준일 미확인')}</p></section>`
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-near]');
@@ -13036,7 +13060,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.fdty){ftype=d.fdty;limit=6;if(ftype==='빌라'){E.needVilla();setTimeout(loadAll,0)}document.querySelectorAll('[data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));repaint()}
+  if(d.fdty){ftype=d.fdty;ftPicked=true;limit=6;{const w=term.split(/\s+/).filter(x=>x!=='빌라'&&x!=='아파트').join(' ');if(w!==term.trim()){term=w;const i=$('x-fd-q');if(i)i.value=w}}if(ftype==='빌라'){E.needVilla();setTimeout(loadAll,0)}document.querySelectorAll('[data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));repaint()}
   else if(b.id==='x-fd-more'){const n=limit;limit+=12;repaint();document.querySelectorAll('#x-fd-list .x-fd-it')[n]?.focus({preventScroll:true})}
   else if(b.id==='x-fd-retry'){for(const {f} of selectedFiles())FAIL.delete(f);selectScope()}
   else if(b.id==='x-fd-clr')clearRecent(b);
@@ -15251,7 +15275,7 @@ html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!im
 #sheet .loanBasis>strong{display:block;font-size:var(--normal);line-height:1.45;color:var(--ink);margin-bottom:5px}
 #sheet .paymentCard{gap:10px}
 #sheet .paymentCard .splitPrice{flex-basis:100%;border-radius:9px;height:9px;background:#df562b;overflow:hidden}
-#sheet .splitPrice i{display:block;height:100%;background:#453c61}
+#sheet .splitPrice i{display:block;height:100%;background:#191F28}
 #sheet .paymentCard>small{border-top:0;padding-top:0}
 #sheet .termTry{flex-basis:100%;display:grid;gap:8px;min-width:0;background:#fffaf7;border-radius:15px;padding:12px}
 #sheet .termTry label{display:grid;grid-template-columns:1fr auto;gap:0 8px;color:var(--ink);font-size:var(--label);font-weight:700}
@@ -15262,7 +15286,7 @@ html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!im
 #sheet #loanStore #priceVerify{margin:0 10px 5px 0}
 #sheet .paymentCard .termTry small{font-size:var(--caption)}
 #sheet .paymentCard .priceParts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:-6px;font-weight:700}
-#sheet .priceParts span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#453c61;margin-right:5px}
+#sheet .priceParts span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#191F28;margin-right:5px}
 #sheet .priceParts span+span:before{background:#ce4415}
 </style>
 <style id="renewal-70">
@@ -15624,7 +15648,7 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 /* 이 값이면 어떤가 */
 .fair{margin:14px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
 html[data-design] body #sheet .sh .sht{margin:16px 0 12px;padding:4px;border:0;border-radius:16px;background:#E4E8EE;grid-template-columns:repeat(4,1fr);gap:4px}html[data-design] body #sheet .sh .sht button{min-height:44px;border:0;border-radius:12px;font-size:15px;font-weight:600;color:#4E5968}html[data-design] body #sheet .sh .sht button[aria-selected=true]{background:#fff!important;color:#A33A17!important;border-radius:12px;box-shadow:0 1px 4px rgba(25,31,40,.12)}
-html[data-design] body .fitLine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:16px;background:#FFF1EC;color:#191F28;text-align:left;font-size:16px;font-weight:700}html[data-design] body #sheet .sh .shb .h3b{border:0;margin:26px 0 8px;padding:0}html[data-design] body #sheet .sh .shb>.h3b:first-child{margin-top:14px}#sheet .grdd summary em{font-style:normal}html[data-design] body #sheet .ckt .ks:not(.r){background:#E5E8EB!important;color:#4E5968!important}.shtTop{display:block;height:0}.fitLine small{display:block;font-size:14px;font-weight:500;color:#4E5968}.fitLine i{font-style:normal;font-size:20px}
+html[data-design] body .fitLine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:16px;background:#FFF1EC;color:#191F28;text-align:left;font-size:16px;font-weight:700}html[data-design] body #sheet .sh .shb .h3b{border:0;margin:26px 0 8px;padding:0}html[data-design] body #sheet .sh .shb>.h3b:first-child{margin-top:14px}#sheet .grdd summary em{font-style:normal}html[data-design] body #sheet .ckt .ks:not(.r){background:#E5E8EB!important;color:#4E5968!important}.shtTop{display:block;height:0}html[data-design] body #sheet .vlw{border:0;background:#fff;border-radius:16px;padding:14px 16px}html[data-design] body #sheet .vlw summary{color:#191F28}html[data-design] body #sh .matchRow{background:#fff;border:0;border-radius:14px;padding:16px;margin:0 0 8px}.fitLine small{display:block;font-size:14px;font-weight:500;color:#4E5968}.fitLine i{font-style:normal;font-size:20px}
 .shTools{margin-top:20px;padding-top:4px;border-top:1px solid #DDE2E8}.oddTag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:#EEF1F5;color:#191F28;font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales .rentRow{margin:0}.rentGap{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
 html[data-design] body .nearSales button,.nearOwn,.nearSales .rentRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;border-bottom:1px solid #EEF1F5;border-radius:0;background:none;color:#191F28;text-align:left;font-size:16px;box-shadow:none}
 html[data-design] body .nearOwn{margin:0 -8px;padding:9px 8px;width:auto;background:#FFF1EC;border:0;border-radius:12px}
