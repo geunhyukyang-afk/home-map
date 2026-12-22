@@ -2430,7 +2430,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.89</div></section>');
+    '<div class="version">커플부동산 · v104.90</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2960,7 +2960,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.89.ff480ff070a2';
+  const installed='v104.90.27a73793ae85';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5816,7 +5816,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.89';let isAdmin=false;
+const BUILD='v104.90';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8966,7 +8966,48 @@ function tkView(L){
   const A=id=>APT.find(x=>x.id===id),ours=comments.filter(c=>String(c.item).startsWith('apt:')&&A(c.item.slice(4))).map(c=>({c,a:A(c.item.slice(4))})).reverse();
   return `<h3 class="h3b">둘만의 비밀 수첩</h3>${ours.map(({c,a})=>tkRow(c,a)).join('')||'<p class="empty">아직 함께 남긴 기록이 없어요.</p><button data-avw="find" class="goRide">단지 찾아보기　›</button>'}`
 }
-const RKT=[['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
+// 실거래 순위: 수집할 때 전국 신고 거래로 미리 만들어 둔 것을 읽는다. 검색 횟수나 추정값은 쓰지 않는다.
+let natRank=null,natRankAsk=0,rankAt='전국',rankKind='apt',rankKey='';
+const rankKeys=[['vol','거래 많은'],['up','오른'],['dn','내린']];
+function rankLoad(){
+ if(natRank||Date.now()-natRankAsk<30000)return;natRankAsk=Date.now();
+ natJSON('rank').then(r=>{if(r?.d&&typeof r.upd==='string'){natRank=r;rankPaint()}}).catch(()=>document.querySelectorAll('[data-rank-box] .rankWait').forEach(e=>e.textContent='순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'))
+}
+function rankPaint(){document.querySelectorAll('[data-rank-box]').forEach(e=>{e.outerHTML=rankHTML(e.dataset.rankBox)})}
+function rankHTML(size){
+ const box=body=>'<section class="rankBox" data-rank-box="'+size+'">'+body+'</section>';
+ if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
+ const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k!=='vol'||natRank.direct),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],L=(set[key]||[]).slice(0,size==='mini'?3:10);
+ const floor=f=>f?(f<0?'지하 '+-f:f)+'층':'층 미확인',sale=t=>kr(t[2])+' · '+esc(t[0])+' · '+floor(t[1]);
+ const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
+ return box('<div class="rankTop"><h3>실거래 순위</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+  '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,n,k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
+  (L.length?'<ol>'+L.map((r,i)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'"><i>'+(i+1)+'</i><span><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(r[4]?' · 전용 '+Math.round(r[4]*100)/100+'㎡':'')+'</small></span><em class="'+key+'">'+(key==='vol'?r[5]+'건':(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5]))+'<small>'+Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%</small>')+'</em><span class="rankWas">'+(key==='vol'?'<small>마지막 계약 '+esc(r[6])+'</small>':'<small>이번 '+sale(r[6])+'</small><small>직전 '+sale(r[7])+'</small>')+'</span></button></li>').join('')+'</ol>':'<p class="nt">최근 '+natRank.days+'일 안에 견줄 거래가 없어요.</p>')+
+  (size==='mini'?'<button type="button" class="rankMore" data-rank-all>10위까지 보기</button>':'')+
+  '<p class="nt">'+esc(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. 취소된 거래는 뺐어요.':'. 같은 단지, 같은 전용면적의 직전 거래와 견줬어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.'))+'</p>')
+}
+async function rankOpen(b){
+ const id=b.dataset.rankOpen,sg=b.dataset.rankSg,source=NAT&&Object.values(NAT.d).find(v=>Object.hasOwn(v.sg,sg));
+ if(!source){toast('단지 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');return}
+ b.disabled=true;
+ if(rankKind==='villa')natVilla=true;
+ const ok=await readRegion(source.f);b.disabled=false;
+ if(!ok){toast('단지 자료를 불러오지 못했어요. 다시 눌러 주세요.');return}
+ linkedCatalogId=id;natMerge();
+ const a=APT.find(x=>String(x.id)===id);
+ if(!a){toast('이 단지를 찾지 못했어요.');return}
+ const go=document.createElement('button');go.hidden=true;go.dataset.fdeal=id;go.dataset.fsize=b.dataset.rankSize||String((a._m||a).ar);document.body.append(go);go.click();go.remove()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-rank-key],[data-rank-kind],[data-rank-open],[data-rank-all]');if(!b)return;
+ if(b.dataset.rankOpen){rankOpen(b);return}
+ if(b.hasAttribute('data-rank-all')){AVW='rank';RK='deal';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0);return}
+ if(b.dataset.rankKey)rankKey=b.dataset.rankKey;else rankKind=b.dataset.rankKind;
+ const sel=b.dataset.rankKey?'[data-rank-key="'+rankKey+'"]':'[data-rank-kind="'+rankKind+'"]',box=b.closest('[data-rank-box]').dataset.rankBox;
+ rankPaint();document.querySelector('[data-rank-box="'+box+'"] '+sel)?.focus({preventScroll:true})
+});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-at]')){rankAt=e.target.value;rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
+const RKT=[['deal','≡','실거래 순위'],['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
 const RKD={news:['우리 후보 동네에 생긴 일(교통·개발·규제)을 모았어요.',''],up:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 비싸게 팔린 곳을 많이 오른 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','찾는 사람이 많은 곳이에요. 더 오르기 전에 볼지 판단할 때 써요.'],dn:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 싸게 팔린 곳을 많이 내린 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','싸게 살 기회일 수 있어요. 급매였는지, 낮은 층이었는지 확인해 보세요.'],peak:['지난 3년 중 가장 비쌌던 거래와 비교해 지금 얼마나 싼지예요. 많이 싸진 순서예요.','많이 빠진 곳은 기회이거나, 인기가 식은 곳이에요.'],vs:['마음에 드는 단지 2~3곳을 골라서 가격 흐름과 조건을 나란히 봐요.',''],mood:['지금 집을 사려는 사람과 팔려는 사람 중 누가 많은지, 안 팔린 새 집이 얼마나 있는지, 앞으로 새 집이 어디에 얼마나 나오는지예요.','사려는 사람이 적을수록 우리가 값을 깎기 쉬워요.']};
 let VSL=store.get('hc-vs',[]);let ACN=20,MIO=false,ALO=false,TOPN=3;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-topn]');if(!b)return;TOPN=10;renderApt()});
@@ -9224,6 +9265,7 @@ function rkView(L){
   const k=RKT.some(t=>t[0]===RK)?RK:'vs',up=R0.filter(x=>x.d>0).length,dn=R0.filter(x=>x.d<0).length,tt=RKT.find(t=>t[0]===k);
   const grid=`<div class="ig">${RKT.map(([kk,ic,t])=>kk==='reg'?`<a class="igi" href="https://www.iros.go.kr/" target="_blank" rel="noopener"><span>${ic}</span>${t}</a>`:`<button class="igi" data-rk="${kk}" aria-pressed="${kk===k}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
   let body;
+  if(k==='deal')return grid+rankHTML('full');
   if(k==='news')body=nView();else if(k==='vs')body=vsView(L);else if(k==='mood')body=moodView()+supView()+supPlan();
   else{const[flt,srt]=M[k],X=R0.filter(flt).sort(srt).slice(0,10);
     body=`${k==='up'||k==='dn'?`<div class="mc" style="margin-top:6px"><div><span>직전 거래보다</span><b style="color:var(--red)">▲ 상승 ${up}곳</b></div><div style="text-align:right"><span>직전 거래보다</span><b style="color:var(--blue)">▼ 하락 ${dn}곳</b></div></div>`:''}
@@ -9682,6 +9724,7 @@ function doorsHome(recent,bar,search,note){
   ${bar([0,4,8,3])}
   <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calc">${art('calculator')}예산 계산</button></div>
   ${PRO?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
+  ${firstRun()?'':rankHTML('mini')}
   ${window.hcPlacement('main')}
   ${rows?`<div class="hctitle"><b>${recent.length?'이어서 보기':'내 지역 다른 단지'}</b><button data-avw="find">더 보기 ${art('chevron-right')}</button></div>${rows}`:''}
   ${note}
@@ -13943,9 +13986,9 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 #p-apt .x-leg .x-lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr));gap:8px}
 #p-apt .x-leg .x-lk>*,#p-apt .x-rtt button,#p-apt .x-rts select{border-radius:14px;color:#211D2C;padding:8px;background:#F6F7F9;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 #p-apt .x-leg .x-lk>*{display:grid;align-items:center;text-align:center;line-height:1.4}
-#p-apt .x-leg [data-xrtstart],#p-apt .x-rtt button[aria-expanded=true]{background:var(--primary);color:white}
+#p-apt .x-leg [data-xrtstart],#p-apt .x-rtt button[aria-expanded=true]{background:var(--pick);color:white}
 #p-apt .x-rtt button{background:white;border:1px solid #E1E4EA}
-#p-apt .x-rtt button[aria-expanded=true]{background:var(--primary)}
+#p-apt .x-rtt button[aria-expanded=true]{background:var(--pick)}
 #p-apt .x-rts select{background:white;margin:4px}
 #p-apt [data-rt][aria-pressed=true]{box-shadow:inset 0 0 0 1px #211D2C}
 #p-apt :is(.x-legs,.x-rtt) :focus-visible{outline:3px solid var(--sec);outline-offset:1px}
@@ -14030,11 +14073,11 @@ html[data-design] .bnav .tab[aria-selected=true]::after{content:"";position:abso
 .tab[aria-selected=true]{background:#FFFFFF;color:#211D2C;box-shadow:0 2px 8px rgba(43,58,74,.08)}
 #p-calc>.tabs{background:#EFF1F4!important;border-radius:14px;padding:4px;gap:4px}
 #p-calc>.tabs button{border-radius:12px;color:#4E485E!important;font-weight:650}
-#p-calc>.tabs button[aria-pressed=true]{background:var(--primary)!important;color:#fff!important;box-shadow:0 4px 12px rgba(43,58,74,.18)!important}
+#p-calc>.tabs button[aria-pressed=true]{background:var(--pick)!important;color:#fff!important;box-shadow:0 4px 12px rgba(43,58,74,.18)!important}
 
 /* chips & pills */
 .chip{border-radius:999px;background:#FFFFFF;color:#4E485E;box-shadow:0 1px 4px rgba(43,58,74,.05)}
-.chip[aria-pressed=true],.chip.on{background:var(--primary);color:#fff}
+.chip[aria-pressed=true],.chip.on{background:var(--pick);color:#fff}
 .knd,.homeModes{background:#EFF1F4;border-radius:14px}
 .knd button[aria-pressed=true]{border-radius:11px;box-shadow:0 2px 8px rgba(43,58,74,.08);color:#211D2C}
 .lab,.pj{border-radius:999px}
@@ -14191,7 +14234,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 .wt-top b{color:#211D2C}
 
 /* week (청약) */
-.day.today .n{background:var(--primary);color:#fff}
+.day.today .n{background:var(--pick);color:#fff}
 .yr,.dh,.wk b{color:#211D2C}
 .dh span{color:var(--sec)}
 .row{border-bottom:1px solid #EFF1F4}
@@ -14204,7 +14247,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 
 /* benefits */
 .bst2 em,.bsw{background:#EFF1F4;border-radius:999px}
-.bsw[aria-pressed=true]{background:var(--primary);color:#fff}
+.bsw[aria-pressed=true]{background:var(--pick);color:#fff}
 .sw2 button[aria-pressed=true]{box-shadow:inset 0 -3px var(--sec)!important;color:#211D2C!important}
 
 /* login gate */
@@ -14234,9 +14277,9 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 /* in-app map, visit records, calendar (remaining hard-coded green surfaces) */
 .calcLimit b{color:#211D2C}
 #pf .saveHint,#sf0 .saveHint{color:#211D2C!important;background:var(--sec-soft)!important}
-#p-apt .chip[data-rt][aria-pressed=true]{background:var(--primary);border-color:#211D2C;color:#fff}
+#p-apt .chip[data-rt][aria-pressed=true]{background:var(--pick);border-color:#211D2C;color:#fff}
 .homeModes{background:#EFF1F4;border-radius:14px}
-.homeModes [aria-pressed=true]{color:#fff;background:var(--primary)}
+.homeModes [aria-pressed=true]{color:#fff;background:var(--pick)}
 .mapResults .mapNotice,.recordBox p,.officeStatus{background:var(--sec-soft);color:#211D2C}
 #houseCanvas{background:#F6F7F9;border-radius:20px}
 .housePin{background:var(--primary);color:#fff;border:2px solid #fff;border-radius:14px;box-shadow:0 3px 10px rgba(43,58,74,.25)}
@@ -14250,7 +14293,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 .adl button[data-adp]{color:#211D2C}
 #sf0 .workHours input,#sf0 .workHours select{background:#FFFFFF;border-color:#E1E4EA}
 #ourCalendar .planGrid button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--sec);color:#211D2C}
-#ourCalendar .planGrid button[aria-pressed=true]{color:#fff;background:var(--primary)}
+#ourCalendar .planGrid button[aria-pressed=true]{color:#fff;background:var(--pick)}
 #ourCalendar .planPrimary{background:var(--primary);color:#fff}
 #sh .noticeDates button[aria-pressed=false]{color:#fff;background:var(--primary)}
 #sh .noticeDates a b{color:#211D2C}
@@ -14285,6 +14328,28 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
   #sheet svg[aria-label="실거래가 그래프"] polygon,#sheet svg[aria-label="실거래가 그래프"] circle{animation:npFadeIn 520ms ease-out both}
   #sheet svg[aria-label="실거래가 그래프"] stop:first-child{stop-color:var(--sec)}
   @keyframes npDrawLine{to{stroke-dashoffset:0}}
+  /* 화면을 새로 열 때만 카드가 차례로 떠오른다. 같은 화면 안에서 누를 때는 다시 돌지 않는다. */
+  body.arrive :is(#firstHome>*,.mapResults>*,.locRow,.areaPick button,.rankBox li,#agenda .row,.x-nrow,#usv>*,#p-calc>*,#p-ben>*,#sh>*,#x-fd-dlg .sh>*){animation:rise .46s var(--ease) both}
+  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(2){animation-delay:.05s}
+  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(3){animation-delay:.1s}
+  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(4){animation-delay:.15s}
+  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(n+5){animation-delay:.2s}
+  @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}}
+  body.arrive :is(.guide>div>i,.tiles i,.doorCount){animation:popIn .52s var(--spring) .18s both}
+  body.arrive :is(.doorMoney,.contractHead b,.focusPrice b){animation:numpop .7s var(--spring) .12s both}
+  @keyframes popIn{from{transform:scale(0)}}
+  @keyframes numpop{from{opacity:0;transform:translateY(12px) scale(.9)}}
+  /* 고르면 고른 것만 통통 튄다 */
+  body.picked :is([aria-pressed=true],[aria-selected=true]):not(.bnav .tab,.housePin,[data-heart]){animation:chipIn .32s var(--spring)}
+  @keyframes chipIn{from{transform:scale(.88)}}
+  body.picked .fairSay,body.hop .fairSay{animation:chipIn .42s var(--spring)}
+  body.hop .bnav .tab[aria-selected=true] :is(svg,i){animation:heartPop .42s var(--spring)}
+  .toast.on{animation:toastIn .32s var(--spring)}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.92)}}
+  .rip>.ripple{position:absolute;width:var(--d);height:var(--d);left:var(--x);top:var(--y);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);pointer-events:none;animation:ripple .5s var(--ease) forwards}
+  @keyframes ripple{to{transform:scale(1);opacity:0}}
+  .spark{position:fixed;z-index:9999;width:8px;height:8px;border-radius:3px;pointer-events:none;animation:sparkOut .9s var(--ease) forwards}
+  @keyframes sparkOut{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
   .bnav .tab[aria-selected=true]::after{animation:npTabIn 280ms cubic-bezier(.25,.8,.25,1)}
 }
 @media (prefers-reduced-motion: reduce){
@@ -14296,6 +14361,34 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const pop=el=>{if(!el||calm())return;el.classList.remove('np-pop');void el.offsetWidth;el.classList.add('np-pop');clearTimeout(el.__npPop);el.__npPop=setTimeout(()=>el.classList.remove('np-pop'),480)};
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.hrt,[data-heart],.x-fd-sv');if(t)pop(t)},true);
+const hold=(name,ms)=>{if(calm())return;const c=document.body.classList;clearTimeout(hold[name]);c.remove(name);void document.body.offsetWidth;c.add(name);hold[name]=setTimeout(()=>c.remove(name),ms)};
+// 물결은 누른 단추 안에서만 퍼진다. 자리는 그대로 둔다.
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest?.('button,.btn,a.goRide');if(!b||b.disabled||calm())return;
+ const s=getComputedStyle(b);if(s.display.startsWith('inline')&&s.display==='inline')return;
+ if(s.position==='static')b.style.position='relative';
+ const r=b.getBoundingClientRect(),i=document.createElement('span'),old=b.style.overflow;
+ i.className='ripple';i.ariaHidden='true';i.style.setProperty('--d',2*Math.max(r.width,r.height)+'px');i.style.setProperty('--x',e.clientX-r.left+'px');i.style.setProperty('--y',e.clientY-r.top+'px');
+ b.classList.add('rip');b.style.overflow='hidden';b.append(i);
+ setTimeout(()=>{i.remove();b.classList.remove('rip');b.style.overflow=old;if(s.position==='relative'&&b.style.position==='relative')b.style.position=''},520)
+},{passive:true});
+// 새 화면을 열 때와 같은 화면에서 고를 때를 나눈다.
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('button,[role=tab]');if(!b)return;
+ if(b.matches('.bnav .tab,[data-tab],[data-avw],[data-hub],[data-fdeal],[data-apt],[data-mgo],[data-rank-open],[data-rank-all],[data-my]'))setTimeout(()=>{hold('arrive',900);hold('hop',450)},0);
+ else if(b.matches('[aria-pressed],[aria-selected]'))setTimeout(()=>hold('picked',360),0)
+});
+// 찜이 실제로 켜졌을 때만 조각이 터진다.
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-heart],.x-fd-sv');if(!b||calm()||b.getAttribute('aria-pressed')==='true')return;
+ const r=b.getBoundingClientRect(),id=b.dataset.heart||b.dataset.fdsave;let n=0;
+ const look=()=>{const now=[...document.querySelectorAll('[data-heart],[data-fdsave]')].some(x=>(x.dataset.heart||x.dataset.fdsave)===id&&x.getAttribute('aria-pressed')==='true');
+  if(!now){if(++n<12)setTimeout(look,150);return}
+  const host=b.closest('dialog[open]')||document.body;
+  for(let k=0;k<10;k++){const i=document.createElement('i'),a=k/10*Math.PI*2,d=34+k%3*14;i.className='spark';i.style.cssText='left:'+(r.left+r.width/2-4)+'px;top:'+(r.top+r.height/2-4)+'px;background:'+['#FF8F6B','#2E9A78','#FFC94D','#D9471C'][k%4]+';--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--r:'+k*70+'deg';host.append(i);setTimeout(()=>i.remove(),950)}};
+ setTimeout(look,60)
+},true);
+addEventListener('load',()=>hold('arrive',900));
 })();
 </script>
 <style id="renewal-58">
@@ -14303,7 +14396,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 html body{
  --cream:#F6F7F9;--peach:var(--sec);--apricot:var(--sec-soft);--plum:#211d2c;--muted:#4e485e;--citrus:var(--sec-ink);--violet:#5b4bb5;
  --ink:var(--plum);--sub:var(--muted);--mid:#3b3548;--line:#E1E4EA;--soft:#EFF1F4;
- --primary:linear-gradient(145deg,#cf4519,#b73b15);--paper:0 4px 18px #7043260c;
+ --primary:#D9471C;--paper:0 4px 18px #7043260c;
  --normal:1.0625rem;--label:.9375rem;--caption:.8125rem;
  background:var(--cream);color:var(--plum);
  font:500 var(--normal)/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif
@@ -14405,7 +14498,7 @@ body .entryPhase.unknown{background:#fff1c9;color:#744a04}
 #p-all :is(.x-nc-d,.x-nc-m,.ss),#p-week .ss,#p-ben .nt,#p-apt :is(.x-fd-it small,.x-leg small){font-size:var(--label);color:#4e485e}
 #p-all .x-nc-b strong,#p-week .tt,#p-apt .x-fd-it strong{font-size:var(--normal);line-height:1.45;color:var(--plum)}
 #p-apt .x-fd-q :is(input[type=search],select),#p-all #x-nqi,#calc.card .pf :is(input,select){background:#fff!important;color:#211d2c;border-radius:16px!important;min-height:48px;font-size:var(--normal)}
-#p-apt .x-fd-knd button[aria-pressed=true],#p-ben .bfl .chip[aria-pressed=true],#p-all [data-xnsec][aria-pressed=true],#p-calc .tabs [aria-pressed=true]{background:var(--primary)!important;color:white!important;box-shadow:none;border-color:transparent}
+#p-apt .x-fd-knd button[aria-pressed=true],#p-ben .bfl .chip[aria-pressed=true],#p-all [data-xnsec][aria-pressed=true],#p-calc .tabs [aria-pressed=true]{background:var(--pick)!important;color:white!important;box-shadow:none;border-color:transparent}
 #p-apt .x-leg>i,#p-apt .x-leg .x-lk a{background:var(--apricot);color:var(--citrus)}
 #p-ben .bnt>div{border-radius:18px;padding:14px;background:#ece7fc;color:#3d3654}
 #p-ben .bnt>div:nth-child(even){background:#ddf3ea}
@@ -14429,7 +14522,7 @@ body .entryPhase.unknown{background:#fff1c9;color:#744a04}
 /* 지도와 비교표는 숫자와 설명을 같은 크기 체계로 읽을 수 있게 한다. */
 #p-apt .mapResults .homeModes{border-radius:18px;background:#f7ede6}
 #p-apt .mapResults .homeModes button{font-size:var(--label);border-radius:14px;color:var(--muted)}
-#p-apt .mapResults .homeModes [aria-pressed=true]{background:var(--primary);color:white}
+#p-apt .mapResults .homeModes [aria-pressed=true]{background:var(--pick);color:white}
 #p-apt .mapResults .mapNotice{border-radius:16px;color:#6a4602;background:#fff1c9;font-size:var(--label)}
 #p-apt .mapResults .locRow{border-radius:20px;background:#fff;box-shadow:var(--paper)}
 #p-apt .mapResults .locRow>button{color:var(--plum);font-size:var(--normal)}
@@ -14575,8 +14668,8 @@ html[data-design] body #sheet .ckf .visitTools [data-field-photo]{background:var
 html[data-design],html[data-design] body{
  --cream:#F6F7F9;--card:#fff;--soft:#EFF1F4;--line:#E1E4EA;
  --plum:#211d2c;--ink:var(--plum);--mid:#3d3654;--muted:#4e485e;--sub:var(--muted);
- --peach:var(--sec);--apricot:var(--sec-soft);--citrus:var(--sec-ink);--peach-deep:#cf4519;
- --primary:linear-gradient(145deg,var(--peach-deep),#b73b15);
+ --peach:var(--sec);--apricot:var(--sec-soft);--citrus:var(--sec-ink);--peach-deep:#D9471C;
+ --primary:var(--peach-deep);
  --hc:var(--citrus);--pale:var(--apricot);--ink2:var(--plum);
  --blue:var(--citrus);--blue2:var(--apricot);
  --grn:#176348;--red:#b62638;--np-shadow:var(--paper);
@@ -14606,7 +14699,7 @@ html[data-design] body input:is([type=checkbox],[type=radio],[type=range]){accen
 html[data-design] body #ourCalendar .planChoices span{background:var(--soft);color:var(--muted)}
 html[data-design] body :is(#p-apt>.aseg .tab[aria-selected=true],main section .sw2 button[aria-pressed=true]){color:var(--citrus)!important;box-shadow:inset 0 -3px var(--peach)!important}
 html[data-design] body :is(#p-calc .tabs [aria-pressed=true],#p-calc [data-ck][aria-selected=true],.x-fd-q+div button[aria-pressed=true],[data-fdty][aria-pressed=true],[data-xnsec][aria-pressed=true],[data-bcat][aria-pressed=true],.bsw[aria-pressed=true],.homeModes [aria-pressed=true],.day.today .n,#ourCalendar .planGrid [aria-pressed=true]){
- background:var(--primary)!important;color:white!important;border-color:transparent!important;box-shadow:none!important
+ background:var(--pick)!important;color:white!important;border-color:transparent!important;box-shadow:none!important
 }
 html[data-design] body :is(#sheet,#p-apt,#p-ben,#p-all,#p-week,#p-us,#p-plan,#p-calc,#x-fd-dlg,#ourCalendar) :is(.btn,.sbtn,.planPrimary,#alarm,#pfn,[data-plan-visit],[data-applyrow],[data-xrtstart],.fitEntry,.kitPrompt,[data-direct-loan]):not([disabled],#afrs,.x-hm-red,[data-section],.delete,.danger,.copyNotice,#icsdl){
  color:white!important;background:var(--primary)!important;border-color:transparent!important;border-radius:15px;box-shadow:0 4px 12px #a639121c;line-height:1.4;font-weight:700
@@ -14636,7 +14729,7 @@ html[data-design] body #p-us #usv #pf #pfp{background:var(--apricot)!important;c
 html[data-design] body #pfb i:is([style*="#3182f6"],[style*="49, 130, 246"]){background:var(--peach-deep)!important}
 html[data-design] body :is(#pf,#sf0) label.jobChoice{background:var(--apricot);color:var(--citrus)}
 html[data-design] body :is(#pf,#sf0) .jobChoice input{accent-color:var(--citrus)}
-html[data-design] body .igi[aria-pressed=true] span{background:var(--primary);color:white;box-shadow:0 3px 10px #aa3b1525}
+html[data-design] body .igi[aria-pressed=true] span{background:var(--pick);color:white;box-shadow:0 3px 10px #aa3b1525}
 html[data-design] body :is(.lkm a,summary .vr){color:var(--citrus)}
 html[data-design] body .fpt button.o{opacity:1;color:var(--muted);border:1px dashed #978979}
 html[data-design] body .fpt button[aria-pressed=true]{background:var(--apricot);color:var(--citrus);box-shadow:inset 0 0 0 2px var(--citrus)}
@@ -14692,7 +14785,7 @@ html body #personalBasics .basicLine span{flex:none;font-size:.94rem}
 html body #personalBasics .basicActions{display:flex;flex-wrap:wrap;gap:8px}
 html body #personalBasics button{background:#E9EBF0;color:#211D2C;flex:1 1 64px}
 html body #personalBasics button[type=submit]{flex:2 1 128px}
-html body #personalBasics button[type=submit],html body #ownPrompt button{background:linear-gradient(#cd4318,#b73b15);color:#fff}
+html body #personalBasics button[type=submit],html body #ownPrompt button{background:var(--primary);color:#fff}
 html body #personalBasics button:disabled{opacity:.62}
 /* 우리 기념일: 홈의 작은 칩, 입력 창, 공고의 혼인기간 안내 */
 #firstHome.twoDoors .dayChip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:auto;max-width:100%;min-height:44px;margin:10px 0 2px;padding:9px 14px;border:0;border-radius:14px;background:var(--sec-soft);color:#211D2C;font-size:15px;text-align:left}
@@ -14724,7 +14817,7 @@ html body #ourDates .dateRow [data-wipe]{padding:8px 10px;font-weight:600}
 html body #ourDates [role=status]{color:var(--sec-ink);font-weight:650}
 html body #ourDates .dateActions{display:flex;gap:8px;position:sticky;bottom:0;background:#FAFBFC;padding:8px 0}
 html body #ourDates button{font:inherit;font-weight:710;border:0;border-radius:13px;padding:11px 15px;min-height:48px;cursor:pointer;background:#E9EBF0;color:#211D2C;flex:1}
-html body #ourDates button[type=submit]{flex:2;background:linear-gradient(#cd4318,#b73b15);color:#fff}
+html body #ourDates button[type=submit]{flex:2;background:var(--primary);color:#fff}
 html body #ourDates .dateUndo{background:transparent;text-decoration:underline;text-underline-offset:3px}
 html body #ourDates button:disabled{opacity:.62}
 html body .marryNote{display:grid;gap:2px;margin:10px 0 0;font-size:.94rem;line-height:1.5;word-break:keep-all}
@@ -14794,12 +14887,9 @@ html[data-design] body #p-us #usv .myQuick button svg{box-sizing:border-box;widt
 @media(prefers-reduced-motion:reduce){.natLive>b i.on{animation:none}}
 /* 좁은 화면에서 공고 이름을 자르지 않고 상태를 윗줄에 둔다 */
 @media(max-width:480px){#agenda .row{grid-template-columns:minmax(0,1fr);gap:7px}#agenda .row>.lab{grid-row:1;justify-self:start}#agenda .row .tt{display:block;overflow:visible;word-break:keep-all;overflow-wrap:anywhere}}
-/* 구역 색: 매매 파랑, 청약 보라, 혜택 초록, 마이 청록. 살구색은 로고와 주 단추에만 쓴다. */
-body>header{border-bottom:1px solid #E1E4EA}
-:root{--sec:#3B7DD8;--sec-ink:#1D4F91;--sec-soft:#E8F1FC;--sec-line:#C4D9F3}
-:root:has(:is(#p-week,#p-all):not([hidden])){--sec:#7B68D6;--sec-ink:#5141A8;--sec-soft:#EFECFB;--sec-line:#D3CBF2}
-:root:has(#p-ben:not([hidden])){--sec:#2F9A64;--sec-ink:#1A6840;--sec-soft:#E5F5EC;--sec-line:#BFE3CF}
-:root:has(:is(#p-us,#p-plan,#p-calc):not([hidden])){--sec:#1B95A3;--sec-ink:#0A606B;--sec-soft:#E1F4F6;--sec-line:#B7DFE4}
+/* 색은 두 가지만: 로고의 살구색은 일을 진행하는 단추에, 민트는 고른 것·안내·끝난 것에 쓴다. 화면마다 바꾸지 않는다. */
+body>header{border-bottom:1px solid #E6E8EC}
+:root{--sec:#2E9A78;--sec-ink:#1B6E51;--sec-soft:#E4F5EE;--sec-line:#BDE3D3;--pick:#1B6E51;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 /* 처음 가입한 사람은 내 정보부터 적는다 */
 body.firstRun :is(.bnav,.aseg,.cleanBack){display:none!important}
 /* 겹치지 않게 옮긴 지역 표시와 실제 위치를 잇는 선 */
@@ -14828,8 +14918,8 @@ html body #p-all :is(#cats,#regs) .chip[aria-pressed=true]{background:var(--sec-
 #p-apt .areaPick b{font-size:1.0625rem;font-weight:700}
 #p-apt #firstHome .doorPanel:has(>.areaPick) .doorActions button:first-child{background:#fff;color:var(--sec-ink);border:2px solid var(--sec);box-shadow:none}
 /* 지금 할 일 */
-.guide{margin:12px 0 22px;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:24px;box-shadow:0 1px 2px #211d2c0a,0 12px 28px #211d2c17;color:#211d2c}
-.guide>header{background:none;position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #E9EBF0}
+.guide{position:relative;overflow:hidden;margin:12px 0 22px;padding:18px;background:linear-gradient(155deg,#FFE9DF,#FFF6F1 58%,#fff);border:1px solid #F6D3C4;border-radius:28px;box-shadow:0 14px 30px -14px #cf45193d;color:#211d2c}
+.guide>header{background:none;position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #F4DDD2}
 .guide>header>b{padding:5px 11px;border-radius:10px;background:var(--sec-ink);color:#fff;font-size:var(--caption);font-weight:700}
 .guide ol{display:flex;gap:10px;margin:0;padding:0;list-style:none}
 .guide ol li{display:flex;align-items:center;gap:4px;font-size:var(--caption);font-weight:500;color:#6a647c;white-space:nowrap}
@@ -14838,18 +14928,18 @@ html body #p-all :is(#cats,#regs) .chip[aria-pressed=true]{background:var(--sec-
 .guide ol .ok{color:#1b6e51}.guide ol .ok i{background:#1b6e51;color:#fff}
 .guide .did{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--mint);color:#14573f;font-size:var(--label);font-weight:600;line-height:1.45}
 .guide>div{display:flex;align-items:center;gap:12px}
-.guide>div>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--butter);color:var(--butter-ink)}
+.guide>div>i{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:linear-gradient(150deg,#FF9F7E,#FF8260);color:#fff;box-shadow:0 8px 16px -6px #ff8260}
 .guide h2{margin:0;font-size:1.4375rem;font-weight:800;line-height:1.3;letter-spacing:-.03em;word-break:keep-all}
 .guide>p:not(.did){margin:12px 0 4px;font-size:var(--label);color:#4e485e}
 .guide ul{margin:0 0 14px;padding:0;list-style:none}
 .guide ul li{position:relative;padding:3px 0 3px 26px;font-size:var(--normal);font-weight:600;line-height:1.45;word-break:keep-all}
 .guide ul li:before{content:"✓";position:absolute;left:4px;color:#1b6e51;font-weight:800}
-html body section.guide.guide button.go,html body #p-apt #firstHome .guide:not(.quiet) .go{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:#cf4519;color:#fff;font-size:1.1875rem;font-weight:700}
+html body section.guide.guide button.go,html body #p-apt #firstHome .guide:not(.quiet) .go{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--primary);color:#fff;font-size:1.1875rem;font-weight:700}
 .guide.quiet>p:not(.did),.guide.quiet li:nth-child(n+2):not(ol li){display:none}.guide.quiet ul{margin:8px 0 12px}.guide.quiet>header{margin-bottom:12px}
-.guide.quiet h2{font-size:1.1875rem}html body #p-apt #firstHome .guide.quiet .go{display:block;width:100%;border-radius:16px;font-weight:700;min-height:48px;background:#fff;color:var(--sec-ink);border:2px solid var(--sec);font-size:var(--normal)}
+.guide.quiet h2{font-size:1.1875rem}html body #p-apt #firstHome .guide.quiet .go{display:block;width:100%;border-radius:18px;font-weight:700;min-height:52px;background:#fff;color:#A83A16;border:2px solid #FF8F6B;font-size:var(--normal)}
 /* 누르면 들어가고, 떼면 올라온다 */
-html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.quiet) .go,#p-apt #firstHome .doorTrack .doorActions button:first-child{box-shadow:0 5px 0 #96300f,0 12px 20px #cf451933;transition:transform .12s,box-shadow .12s}
-html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome .guide:not(.quiet) .go:active,html body #p-apt #firstHome .doorTrack .doorActions button:first-child:active{transform:translateY(4px);box-shadow:0 1px 0 #96300f,0 3px 8px #cf451933}
+html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.quiet) .go,#p-apt #firstHome .doorTrack .doorActions button:first-child{box-shadow:0 5px 0 #A83A16,0 12px 20px #cf451933;transition:transform .22s var(--spring),box-shadow .12s}
+html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome .guide:not(.quiet) .go:active,html body #p-apt #firstHome .doorTrack .doorActions button:first-child:active{transform:translateY(4px);box-shadow:0 1px 0 #A83A16,0 3px 8px #cf451933}
 #p-apt .areaPick button,#p-us #usv :is(.myQuick,.mySummary) button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .18s}
 #p-apt .areaPick button:active,#p-us #usv :is(.myQuick,.mySummary) button:active{background:var(--sec-soft);transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.guide .go,.areaPick button,.myQuick button,.mySummary button{transition:none!important}}
@@ -14859,11 +14949,11 @@ html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome 
 #x-fd-dlg .homeCourse li:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:0;border-left:2px dashed #CDD3DD}
 #x-fd-dlg .homeCourse li>i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#dff0fb;color:#285e94;font:700 15px/1 Pretendard,sans-serif;z-index:1}
 #x-fd-dlg .homeCourse li[data-kind=shops]>i{background:#ffe3ea;color:#b42a53}#x-fd-dlg .homeCourse li[data-kind=market]>i{background:#fff1c9;color:#805300}
-#x-fd-dlg .homeCourse li[data-kind=school]>i{background:#ece7fc;color:#5b4bb5}#x-fd-dlg .homeCourse li[data-kind=park]>i{background:#ddf3ea;color:#1b6e51}#x-fd-dlg .homeCourse li[data-kind=home]>i{background:#cf4519;color:#fff}
+#x-fd-dlg .homeCourse li[data-kind=school]>i{background:#ece7fc;color:#5b4bb5}#x-fd-dlg .homeCourse li[data-kind=park]>i{background:#ddf3ea;color:#1b6e51}#x-fd-dlg .homeCourse li[data-kind=home]>i{background:var(--primary);color:#fff}
 #x-fd-dlg .homeCourse li>div{flex:1;min-width:0;display:grid;gap:2px;line-height:1.45;overflow-wrap:anywhere;word-break:keep-all}
 #x-fd-dlg .homeCourse li :is(small,span){font-size:var(--label);color:#4e485e}
 #x-fd-dlg .homeCourse label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--label);color:#211d2c}
-#x-fd-dlg .homeCourse input{flex:none;width:22px;height:22px;margin:0;accent-color:#cf4519}
+#x-fd-dlg .homeCourse input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--pick)}
 #x-fd-dlg .homeCourse a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;font-weight:700;text-decoration:none}
 #x-fd-dlg .homeCourse .walk{border:2px solid var(--sec);background:#fff;color:var(--sec-ink)}
 #x-fd-dlg .homeCourse .bus{min-height:44px;color:#4e485e;font-size:var(--label)}
@@ -14903,6 +14993,19 @@ html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome 
 .fairSay.yes{background:#E4F4EA;color:#12502F}.fairSay.no{background:#FBEDED;color:#7E1D1D}
 .trustWhy,.trustMiss{display:block;font-size:14px;line-height:1.5;word-break:keep-all}.trustMiss{color:#5B556A}
 .trustBox{margin:10px 0}.trustRule{margin:8px 0;font-size:14px}.trustRule summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--sec-ink);cursor:pointer}.trustRule p{margin:0 0 8px;line-height:1.55;word-break:keep-all}
+.rankBox{margin:18px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
+.rankTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rankTop h3{margin:0;font-size:1.125rem;font-weight:800}
+.rankTop select{min-height:44px;padding:0 10px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-size:16px}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rankBox.rankBox button{font-family:inherit}
+.rankSeg{display:flex;gap:6px;margin-top:10px}:is(#p-apt #firstHome,body) .rankSeg button{flex:1;min-height:44px;border:1px solid #D9DCE5;border-radius:12px;background:#fff;color:#4E485E;font-size:15px;font-weight:600}
+:is(#p-apt #firstHome,body) .rankSeg button[aria-pressed=true]{background:var(--sec-soft);border-color:var(--sec);color:var(--sec-ink);font-weight:800}
+.rankBox ol{list-style:none;margin:10px 0 0;padding:0}.rankBox li+li{border-top:1px solid #E9EBF0}
+.rankBox li button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;padding:12px 0;border:0;background:none;color:inherit;text-align:left}
+.rankBox li i{font-style:normal;font-weight:800;font-size:16px;color:var(--sec-ink)}.rankBox li b{font-size:16px;overflow-wrap:anywhere}
+.rankBox li em small{text-align:right}.rankWas{grid-column:2/-1;margin-top:-6px}.rankBox li small{white-space:normal;display:block;font-size:13px;line-height:1.5;color:#5B556A}
+.rankBox li em{font-style:normal;font-weight:800;font-size:15px;text-align:right;white-space:nowrap}.rankBox .up,.rankBox .up small{color:#B3261E}.rankBox .dn,.rankBox .dn small{color:#1D5FBF}
+:is(#p-apt #firstHome,body) .rankMore{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--sec);border-radius:12px;background:#fff;color:var(--sec-ink);font-size:15px;font-weight:700}
 .fairErr{margin:8px 0 0;font-size:14px;color:#A32020}.fairErr:empty{display:none}
 .fairMain{margin:14px 0 4px;font-size:15px}.fairMain strong{font-size:1.375rem;margin-left:4px}
 .fair ul{list-style:none;margin:0;padding:0}
