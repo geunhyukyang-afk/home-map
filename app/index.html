@@ -2594,7 +2594,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.80</div></section>');
+    '<div class="version">이집볼까 · v105.81</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3292,7 +3292,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.80.378e1afc43ba';
+  const installed='v105.81.de9b2d080640';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4818,6 +4818,29 @@ function guideJob(){
  if(i>=0)return {S,i,job:S[i]};
  return {S,i:S.length,job:g.step?{ic:'book',t:g.i?'계약 준비 · '+g.step[1]:'계약 준비하기',gain:g.i||g.row.n!=null&&g.row.n<=7?g.step[2]:'대출 상담부터 전입신고까지 차례로 챙겨요.',b:g.i?'이어서 확인하기':'계약 체크리스트 보기',act:'data-avw="guide"'}:{ic:'home',t:'계약 순서를 다 확인했어요',gain:'이사한 뒤에는 우리 집을 등록해 두세요.',b:'우리 집 등록하기',act:'data-hub="own"'}}
 }
+// 홈은 매매, 전세, 월세 가운데 고른 것의 순서를 보여 준다. 고른 적이 없으면 전월세를 찾던 사람만 그쪽으로 연다.
+const HKIND={buy:'매매',jeon:'전세',wol:'월세'};
+const rentState=()=>{try{const v=JSON.parse(localStorage.getItem('hc-rent')||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
+function homeKind(){const k=store.get('hc-home-kind','');if(HKIND[k])return k;return window.X_rentRow?.(1)?rentState().k==='wol'?'wol':'jeon':'buy'}
+const kindBar=()=>window.openRent?'<div class="homeKind" role="group" aria-label="찾는 집">'+Object.entries(HKIND).map(([k,t])=>'<button type="button" data-home-kind="'+k+'" aria-pressed="'+(homeKind()===k)+'">'+t+'</button>').join('')+'</div>':'';
+function rentGuideHTML(k){
+ const v=rentState(),L=x=>Array.isArray(x)?x:[],seen=L(v.homes).filter(h=>Object.keys(h?.ck||{}).length),t=HKIND[k],go=x=>'data-rentgo="'+x+'" data-rentkind="'+k+'"';
+ const S=[
+  {name:'찾기',ok:L(v.sg).length>0&&v.own!==''&&v.own!=null||seen.length>0,ic:'route',t:'맞는 '+t+'를 찾아볼까요?',gain:k==='wol'?'보증금과 월세, 지역만 입력하면 돼요.':'보증금과 지역만 입력하면 돼요.',b:'맞는 곳 찾기',act:go('find')},
+  {name:'방문',ok:seen.length>0,ic:'date',t:'보러 간 집을 체크해요',gain:'벽지와 수압부터 관리비까지 빠짐없이 봐요.',b:'방문 체크하기',act:go('look')},
+  {name:'특약',ok:L(v.cases).length>0,ic:'book',t:'필요한 특약을 골라요',gain:'내 상황에 맞는 문장을 골라 복사할 수 있어요.',b:'특약 고르기',act:go('terms')},
+  {name:'계약',ok:false,ic:'home',t:t+' 계약 준비하기',gain:'보증금을 지키는 순서대로 알려 드려요.',b:'계약 체크리스트 보기',act:'data-rent-deal="'+k+'"'}];
+ const i=S.findIndex(s=>!s.ok),job=S[i],head=t+' 구하기 '+(i+1)+'/'+S.length;
+ if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
+ return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header><ol class="way">'+
+  S.map((s,j)=>'<li class="'+(s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+s.act+'><i aria-hidden="true"></i>'+s.name+(s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
+  '<div class="job"><i aria-hidden="true">'+hubIcon(job.ic)+'</i><div><h2>'+esc(job.t)+'</h2><p>'+esc(job.gain)+'</p></div></div><button type="button" class="go" '+job.act+'>'+job.b+'</button></section>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-home-kind],[data-rent-deal]');if(!b)return;
+ if(b.dataset.rentDeal){window.X_rentGuide?.(b.dataset.rentDeal);return}
+ store.set('hc-home-kind',b.dataset.homeKind);renderApt();document.querySelector('.homeKind [aria-pressed=true]')?.focus({preventScroll:true})
+});
 function guideHTML(){
  if(!window.hcOwnsDevice?.())return '';
  const {S,i,job}=guideJob(),prev=store.get('hc-guide',null);{const at=S.findIndex(s=>!s.ok);window.hcStep?.(at<0?S.length:at)}const done=S.filter(s=>s.ok).map(s=>s.id);
@@ -6642,7 +6665,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.80';let isAdmin=false;
+const BUILD='v105.81';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11327,14 +11350,15 @@ function doorsHome(recent,bar,search,note){
  const settled=firstRun()?'':chosenHead();
  const way=firstRun()?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
+ const kind=firstRun()?'buy':homeKind();
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+rentGuideHTML(kind)+search+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
  return `<section id="firstHome" class="twoDoors">
-  ${window.X_rentRow?.(1)||''}
+  ${firstRun()?'':kindBar()}
   ${low?'':way}
   ${(()=>{const W=firstRun()?[]:peerWaits();if(!W.length)return '';const x=APT.find(a=>a.id===W[0]);return '<button type="button" class="peerPick" data-path="next"><span>상대가 고른 집 '+W.length+'곳<small>'+esc(x.n)+(W.length>1?' 외 '+(W.length-1)+'곳':'')+' · 나는 어떤지 답해 주세요</small></span><i>보기</i></button>'})()}
   ${(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>'<button type="button" class="peerPick" data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"><span>지켜보던 단지에 거래가 나왔어요<small>'+esc(a.n)+' 전용 '+a.ar+'㎡ · '+kr(a.tr.at(-1)[2])+' · '+esc(a.tr.at(-1)[0])+' 계약</small></span><i>보기</i></button>').join('')}
   ${(()=>{const W=firstRun()?[]:alertHTML(true);if(!W.length)return '';const [a,,,f]=W[0],many=W.length>1,b=PRO&&aCash()?aClass(a).q?.best:null;return '<button type="button" class="peerPick" '+(many?'data-hub="fav"':'data-apt="'+esc(a.id)+'"')+'><span>'+(many?'찜한 집 '+W.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건')+'<small>'+esc(a.n)+(many?' 외 '+(W.length-1)+'곳':' 전용 '+favArea(a)+'㎡ · '+favDiff(f)+(b&&!b.ok?' · 지금 예산으로는 부족해요':''))+'</small></span><i>보기</i></button>'})()}
   ${search}
-  ${window.X_rentRow?.()||''}
   ${settled?settled+'<details class="otherHomes" data-k="other-homes"'+(OPEN.has('other-homes')?' open':'')+'><summary>다른 집 더 보기</summary>':''}
   ${!pick&&!explore&&tightNow()&&!guideFold()?'':`
   <div class="doorIntro"><h2>${heading}</h2>${!PRO||!explore?'<button type="button" data-aff="1">'+(PRO?'조건 수정':'조건 검색')+'</button>':''}</div>
@@ -17355,6 +17379,7 @@ html[data-design] body #pf .pf small{font-weight:450}
 html[data-design] body #pf .pf>:is(input:not([type=checkbox]),select){width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #d6bfb2;border-radius:12px;background-color:#fff;font-size:17px;font-weight:450}
 html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
 .favFit small span{white-space:nowrap}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:nth-child(n+3){grid-column:1/-1}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext){display:flex;margin:0}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext)>button{flex:1;width:100%;min-height:48px;margin:0;text-align:center;justify-content:center;white-space:normal;word-break:keep-all}
+html[data-design] body #p-apt #firstHome .homeKind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 12px;border-radius:14px;background:#E4E8EE}html[data-design] body #p-apt #firstHome .homeKind button{min-height:44px;border:0!important;border-radius:11px;background:none!important;box-shadow:none!important;color:#4E5968;font-size:16px;font-weight:600;text-align:center}html[data-design] body #p-apt #firstHome .homeKind [aria-pressed=true]{background:#fff!important;color:#A83A16;font-weight:750;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
 .srcMore{margin-top:4px}.srcMore summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--sub);cursor:pointer;list-style:none}.srcMore summary::-webkit-details-marker{display:none}.srcMore u{color:var(--ink);text-underline-offset:3px}.srcMore .nt{margin:0 0 8px}
 html[data-design] body #pf .saveHint{background:none!important;padding:0;color:#4E5968!important}
 html[data-design] body #sf0 .saveHint{background:none!important;text-align:center;padding:0;color:#4E5968!important}
