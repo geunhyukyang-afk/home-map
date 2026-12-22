@@ -1,0 +1,20 @@
+name: 무료 공공 자료 시험
+on:
+  push:
+    branches: ['claude/project-thread-0cxy6s']
+    paths: ['auto/facts/**', '.github/workflows/facts-try.yml']
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet pyproj==3.8.0
+      - run: python3 -m unittest auto/facts/test_facts.py
+      - run: python3 auto/facts/collect.py
+      - uses: actions/upload-artifact@v4
+        with: {name: facts, path: app/facts, retention-days: 1}

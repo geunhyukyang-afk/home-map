@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '41 18 * * *'
   workflow_dispatch:
-  push:
-    branches: ['claude/project-thread-0cxy6s']
-    paths: ['auto/facts/**', '.github/workflows/facts.yml']
 permissions:
   contents: write
 concurrency:
@@ -19,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: pip install --quiet pyproj==3.8.0
       - run: python3 -m unittest auto/facts/test_facts.py
       - name: 받을 수 있는 자료만 새로 받고 나머지는 유지
         env:

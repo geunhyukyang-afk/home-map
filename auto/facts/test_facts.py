@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build
+import build,prices,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -54,4 +54,18 @@ class Managed(unittest.TestCase):
         row=build.managed(e,dict(kaptCode='A1',kaptAddr='서울특별시 종로구 청운동 73- 가',kaptdaCnt=120.0,kaptUsedate='20040517'),dict(kaptCode='A1',kaptdPcnt='0',kaptdPcntu=''),P)
         self.assertEqual((row['l'],row['hh'],row['u']),('73',120,'200405'));self.assertNotIn('park',row)
         with self.assertRaises(ValueError):build.managed(e,dict(kaptCode='B'),dict(kaptCode='A1'),P)
+class Prices(unittest.TestCase):
+    def row(self,**k):return dict({'기준연도':'2026','기준월':'01','법정동코드':'1111010100','시도':'서울특별시','시군구':'종로구','읍면':'','동리':'청운동',
+        '특수지코드':'0','본번':'1','부번':'9','단지명':'가','전용면적':'59.5','공시가격':'100000000'},**k)
+    def test_lowest_and_highest_only(self):
+        g,base,_=prices.reduce([self.row(),self.row(공시가격='123456000'),self.row(전용면적='84',공시가격='0')],P)
+        homes,_,_=build.homes([home()],P);out,n,missed=prices.attach(g,homes)
+        self.assertEqual((base,n,missed),('202601',2,0));self.assertEqual(out['11110']['1'],[[59.5,2,10000,12345.6]])
+    def test_same_name_same_lot_is_left_out(self):
+        g,_,_=prices.reduce([self.row()],P);homes,_,_=build.homes([home(),home(단지고유번호='2')],P)
+        self.assertEqual(prices.attach(g,homes),({},0,1))
+class Zone(unittest.TestCase):
+    def test_hole_is_outside(self):
+        sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]
+        self.assertTrue(zones.inside([sq(0,9),sq(3,6)],1,1));self.assertFalse(zones.inside([sq(0,9),sq(3,6)],4,4))
 if __name__=='__main__':unittest.main()
