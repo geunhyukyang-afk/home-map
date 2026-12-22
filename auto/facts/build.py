@@ -125,7 +125,9 @@ def number(v):
     except ValueError:return None
 
 def managed(entry,base,detail,places):
-    """One complex from the management-information system. Blank stays blank; 0 spaces in both means not entered."""
+    """One complex from the management-information system. Blank stays blank; 0 spaces in both means not entered.
+
+    kaptdaCnt counts one size band twice for many complexes (대곡9단지 2,696 for 1,348 homes), so hoCnt is used."""
     if base['kaptCode']!=entry['kaptCode'] or detail['kaptCode']!=entry['kaptCode']:raise ValueError('complex mismatch')
     code=entry.get('bjdCode') or '';names=[(entry.get(k) or '').strip() for k in ('as1','as2','as3','as4')]
     now=places.current(code,*names)
@@ -136,7 +138,7 @@ def managed(entry,base,detail,places):
     up,down=number(detail.get('kaptdPcnt')),number(detail.get('kaptdPcntu'))
     ev=[number(detail.get('groundElChargerCnt')),number(detail.get('undergroundElChargerCnt'))]
     used=str(base.get('kaptUsedate') or '')
-    row=dict(k=entry['kaptCode'],n=name,b=now or '',l=place,hh=number(base.get('kaptdaCnt')) or None,d=number(base.get('kaptDongCnt')) or None,
+    row=dict(k=entry['kaptCode'],n=name,b=now or '',l=place,hh=number(base.get('hoCnt')) or None,d=number(base.get('kaptDongCnt')) or None,
         u=used[:6] if re.fullmatch(r'(19|20)\d{6}',used) else None,heat=(base.get('codeHeatNm') or '').strip() or None,
         hall=(base.get('codeHallNm') or '').strip() or None,by=(base.get('kaptBcompany') or '').strip() or None,
         park=(up or 0)+(down or 0) or None,ev=sum(x or 0 for x in ev) or None)

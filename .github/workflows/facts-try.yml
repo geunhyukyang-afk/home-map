@@ -1,4 +1,4 @@
-name: 단지 세대수 원본 확인
+name: 무료 공공 자료 시험
 on:
   push:
     branches: ['claude/project-thread-0cxy6s']
@@ -8,26 +8,15 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - env:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet pyproj==3.8.0
+      - run: python3 auto/facts/collect.py
+        env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: |
-          python3 - <<'P'
-          import os,json,time,urllib.request,urllib.parse
-          from concurrent.futures import ThreadPoolExecutor
-          K=urllib.parse.unquote(os.environ['DATA_GO_KR_KEY'].strip())
-          def f(k):
-              t=time.time()
-              for i in range(5):
-                  try:
-                      b=json.loads(urllib.request.urlopen('https://apis.data.go.kr/1613000/AptBasisInfoServiceV6/getAphusBassInfoV6?'+urllib.parse.urlencode(dict(kaptCode=k,serviceKey=K)),timeout=10).read())['response']['body']['item']
-                      return 'ROW',round(time.time()-t,1),i,b['kaptName'],b['kaptdaCnt'],b['hoCnt'],[b['kaptMparea'+x] for x in('60','85','135','136')],b['privArea'],b['kaptMarea'],b['codeSaleNm']
-                  except Exception as e:err=type(e).__name__
-              return 'ROW',k,err
-          ks='A47174320 A50384010 A10022000 A70479810 A10024330 A54079510 A46774210 A10020930 A40781810'.split()
-          for r in map(f,ks):print(*r)
-          t=time.time()
-          with ThreadPoolExecutor(20) as p:rs=list(p.map(f,ks*8))
-          print('ROW speed',len(rs),round(time.time()-t,1),sum(len(r)==3 for r in rs),sorted(r[1] for r in rs if len(r)>3)[-3:])
-          P
+          MANAGED_SECONDS: 420
+      - uses: actions/upload-artifact@v4
+        with: {name: facts, path: "app/facts\nauto/facts/places.json", retention-days: 1}

@@ -1,7 +1,7 @@
 name: 무료 공공 자료 수집
 on:
   schedule:
-    - cron: '41 18 * * *'
+    - cron: '41 2,6,10,14,18,22 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/facts
+          git add app/facts auto/facts/places.json
           if ! git diff --cached --quiet; then
             git commit -qm '무료 공공 자료 갱신'
             gh auth setup-git

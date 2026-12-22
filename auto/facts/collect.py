@@ -9,6 +9,7 @@ else:import build,prices,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
+COLUMNS=('법정동코드','시도명','시군구명','읍면동명','리명')
 opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 opener.addheaders=[('User-Agent','Mozilla/5.0'),('Accept-Language','ko')]
 
@@ -72,10 +73,24 @@ class Run:
         except Exception as e:
             self.failed.append(name);print(f'::warning::{name} 마지막 자료 유지: {type(e).__name__} {str(e)[:160]}',flush=True)
 
+    def remember(self,path):
+        self.places=Places([dict(zip(COLUMNS,r)) for r in json.loads(path.read_text())])
     def population(self):
-        pk='15099158';eds=versions(pk);last=max(eds);old=self.index.get('population',{})
-        rows=build.table(download(pk,eds[last]));self.places=Places(rows)
-        if old.get('asOf')==last:return
+        pk='15099158'
+        try:eds=versions(pk)
+        except Exception:
+            if Path('auto/facts/places.json').exists():self.remember(Path('auto/facts/places.json'))
+            raise
+        last=max(eds);old=self.index.get('population',{})
+        saved=Path('auto/facts/places.json')
+        if old.get('asOf')==last and saved.exists():return self.remember(saved)
+        try:rows=build.table(download(pk,eds[last]))
+        except Exception:
+            # Yesterday's district codes still place everything else.
+            if saved.exists():self.remember(saved)
+            raise
+        self.places=Places(rows)
+        write(saved,[[r[k].strip() for k in COLUMNS] for r in rows])
         year=str(int(last[:4])-1)+last[4:]
         now,total,_=build.population(rows,self.places)
         before,was,lost=build.population(build.table(download(pk,eds[year])),self.places) if year in eds else ({},None,0)
@@ -170,9 +185,9 @@ class Run:
         end=time.monotonic()+seconds;stop=threading.Event();why=[]
         def api(path,**p):
             url='https://apis.data.go.kr/1613000/'+path+'?'+urllib.parse.urlencode(dict(p,serviceKey=key))
-            for i in range(4):
+            for i in range(6):
                 try:
-                    with urllib.request.urlopen(url,timeout=25) as r:doc=json.loads(r.read())['response']
+                    with urllib.request.urlopen(url,timeout=10) as r:doc=json.loads(r.read())['response']
                     if doc['header']['resultCode']!='00':raise ValueError(doc['header']['resultCode'])
                     return doc['body']
                 except urllib.error.HTTPError as e:
@@ -180,7 +195,7 @@ class Run:
                     if e.code in (401,403,429) or 'LIMITED' in text:
                         stop.set();why.append(f'HTTP {e.code}'+(' 호출 한도' if 'LIMITED' in text or e.code==429 else ''));raise RuntimeError('refused') from None
                 except (OSError,ValueError,KeyError,TypeError):pass
-                time.sleep(1+2*i)
+                time.sleep(.5+i)
             raise RuntimeError('no answer')
         names=[];page=1
         while True:
@@ -205,7 +220,8 @@ class Run:
             except Exception as e:
                 why.append(type(e).__name__ if str(e)!='refused' else 'refused');return None
         work=(todo+old)[:budget]
-        with ThreadPoolExecutor(6) as pool:got=[r for r in pool.map(one,work) if r]
+        # The service drops connections when asked too fast, so three at a time finishes sooner than twenty.
+        with ThreadPoolExecutor(3) as pool:got=[r for r in pool.map(one,work) if r]
         for r in got:have[r['k']]=r
         groups={}
         for r in have.values():groups.setdefault(r['b'][:5] or 'none',[]).append(r)

@@ -51,7 +51,7 @@ class Sums(unittest.TestCase):
 class Managed(unittest.TestCase):
     def test_blank_is_not_zero(self):
         e=dict(kaptCode='A1',kaptName='가',bjdCode='1111010100',as1='서울특별시',as2='종로구',as3='청운동',as4=None)
-        row=build.managed(e,dict(kaptCode='A1',kaptAddr='서울특별시 종로구 청운동 73- 가',kaptdaCnt=120.0,kaptUsedate='20040517'),dict(kaptCode='A1',kaptdPcnt='0',kaptdPcntu=''),P)
+        row=build.managed(e,dict(kaptCode='A1',kaptAddr='서울특별시 종로구 청운동 73- 가',kaptdaCnt=240.0,hoCnt=120,kaptUsedate='20040517'),dict(kaptCode='A1',kaptdPcnt='0',kaptdPcntu=''),P)
         self.assertEqual((row['l'],row['hh'],row['u']),('73',120,'200405'));self.assertNotIn('park',row)
         with self.assertRaises(ValueError):build.managed(e,dict(kaptCode='B'),dict(kaptCode='A1'),P)
 class Prices(unittest.TestCase):
