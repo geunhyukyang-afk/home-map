@@ -79,14 +79,14 @@ async function readFiles(files){
   const n=++run;V={};doc=photo=null;job=null;view('wait');
   try{
     const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name),pdfs=files.filter(isPdf);
-    if(pdfs.length>1||pdfs.length&&files.length>1)throw fail('PDF는 한 번에 하나만 넣어 주세요. 건물과 토지는 따로 봐요.');
+    if(pdfs.length>1||pdfs.length&&files.length>1)throw fail('PDF는 한 번에 하나만 올려 주세요. 건물과 토지는 따로 봐요.');
     if(files.some(f=>f.size>40e6))throw fail('파일이 너무 커요. 40MB까지 읽을 수 있어요.');
     if(files.length>12)throw fail('사진은 한 번에 12장까지 넣을 수 있어요.');
     if(pdfs.length)await readPdf(pdfs[0],n);else await readImages(files.map(f=>()=>canvasOf(f)),n);
     alive(n);view('done')
   }catch(e){
     if(e instanceof Stop||n!==run)return;
-    view('start',e.say||(navigator.onLine===false?'인터넷에 연결한 뒤 다시 넣어 주세요. 읽는 도구를 한 번 받아야 해요.':'이 파일을 읽지 못했어요. 인터넷등기소에서 받은 PDF로 다시 넣어 주세요.'))
+    view('start',e.say||(navigator.onLine===false?'인터넷에 연결한 뒤 다시 올려 주세요. 읽는 도구를 한 번 받아야 해요.':'이 파일을 읽지 못했어요. 인터넷등기소에서 받은 PDF로 다시 올려 주세요.'))
   }
 }
 async function readPdf(file,n){
@@ -94,8 +94,8 @@ async function readPdf(file,n){
   const lib=await pdfjs(),data=new Uint8Array(await file.arrayBuffer());alive(n);
   const task=lib.getDocument({data,cMapUrl:BASE+'cmaps/',cMapPacked:true,wasmUrl:BASE+'wasm/',isEvalSupported:false,verbosity:0});
   try{
-    const pdf=await task.promise.catch(e=>{throw e?.name==='PasswordException'?fail('비밀번호가 걸린 PDF예요. 비밀번호를 푼 파일을 넣어 주세요.'):/InvalidPDF/.test(e?.name||'')?fail('PDF가 깨져 있어요. 다시 받아서 넣어 주세요.'):e});
-    if(pdf.numPages>60)throw fail('쪽수가 너무 많아요. 이 집의 등기부등본만 넣어 주세요.');
+    const pdf=await task.promise.catch(e=>{throw e?.name==='PasswordException'?fail('비밀번호가 걸린 PDF예요. 비밀번호를 푼 파일을 올려 주세요.'):/InvalidPDF/.test(e?.name||'')?fail('PDF가 깨져 있어요. 다시 받아서 올려 주세요.'):e});
+    if(pdf.numPages>60)throw fail('쪽수가 너무 많아요. 이 집의 등기부등본만 올려 주세요.');
     const pages=[];let letters=0;
     for(let i=1;i<=pdf.numPages;i++){
       const p=await pdf.getPage(i),t=await p.getTextContent();alive(n);
@@ -108,14 +108,14 @@ async function readPdf(file,n){
       await readImages(Array.from({length:pdf.numPages},(_,i)=>async()=>{const p=await pdf.getPage(i+1),b=p.getViewport({scale:1}),v=p.getViewport({scale:2200/Math.max(b.width,b.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvas:c,canvasContext:c.getContext('2d'),viewport:v}).promise;return c}),n);return
     }
     const D=T.read(pages);
-    if(!D.ok)throw fail('등기부등본으로 보이지 않아요. 인터넷등기소에서 받은 등기사항증명서를 넣어 주세요.');
+    if(!D.ok)throw fail('등기부등본으로 보이지 않아요. 인터넷등기소에서 받은 등기사항증명서를 올려 주세요.');
     doc=D
   }finally{task.destroy().catch(()=>{})}
 }
 async function canvasOf(file){
   let im;
   try{im=await createImageBitmap(file)}catch{
-    const u=URL.createObjectURL(file);try{im=new Image;im.src=u;await im.decode()}catch{throw fail('이 사진 형식은 읽지 못해요. 화면을 캡처한 사진이나 PDF로 넣어 주세요.')}finally{setTimeout(()=>URL.revokeObjectURL(u),0)}
+    const u=URL.createObjectURL(file);try{im=new Image;im.src=u;await im.decode()}catch{throw fail('이 사진 형식은 읽지 못해요. 화면을 캡처한 사진이나 PDF로 올려 주세요.')}finally{setTimeout(()=>URL.revokeObjectURL(u),0)}
   }
   const k=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close?.();return c
@@ -131,7 +131,7 @@ function clean(c){
   x.putImageData(im,0,0);return c
 }
 async function readImages(list,n){
-  if(!SIMD())throw fail('이 기기에서는 사진을 읽지 못해요. 인터넷등기소에서 받은 PDF를 넣어 주세요.');
+  if(!SIMD())throw fail('이 기기에서는 사진을 읽지 못해요. 인터넷등기소에서 받은 PDF를 올려 주세요.');
   step(3,'사진 읽는 도구를 받는 중이에요. 처음 한 번 약 5MB예요.');
   const Q=await ocrjs();alive(n);let i=0;
   const w=await Q.createWorker('kor',1,{workerPath:BASE+'worker.min.js',corePath:BASE+'tesseract-core-simd-lstm.wasm.js',langPath:BASE.replace(/\/$/,''),workerBlobURL:false,gzip:true,cacheMethod:'none',
@@ -143,19 +143,19 @@ async function readImages(list,n){
       // 줄을 나누는 방법에 따라 빠뜨리는 글자가 달라 두 번 읽어 합친다.
       for(const psm of ['6','4']){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const x=T.readPhoto((await w.recognize(c)).data.text.split('\n'));alive(n);one.sum||=x.sum;one.deed||=x.deed;one.kinds.push(...x.kinds)}
       c.width=c.height=0;P.push(one)}
-    if(!P.some(p=>p.deed))throw fail('등기부등본 글자를 찾지 못했어요. 밝은 곳에서 한 쪽이 꽉 차게 다시 찍거나 PDF를 넣어 주세요.');
+    if(!P.some(p=>p.deed))throw fail('등기부등본 글자를 찾지 못했어요. 밝은 곳에서 한 쪽이 꽉 차게 다시 찍거나 PDF를 올려 주세요.');
     photo=P
   }finally{job=null;w.terminate().catch(()=>{})}
 }
 const step=(p,t)=>{const b=dlg?.querySelector('.bar i');if(b)b.style.width=p+'%';const s=dlg?.querySelector('[data-step]');if(s&&s.textContent!==t)s.textContent=t};
 
 /* 화면 */
-const kinds=()=>'<div class="kinds" role="group" aria-label="계약 종류">'+[['buy','살 집'],['rent','전세 · 월세']].map(([k,t])=>'<button type="button" data-use="'+k+'" aria-pressed="'+(use===k)+'">'+t+'</button>').join('')+'</div>';
+const kinds=()=>'<div class="kinds" role="group" aria-label="계약 종류">'+[['buy','매매'],['rent','전세 · 월세']].map(([k,t])=>'<button type="button" data-use="'+k+'" aria-pressed="'+(use===k)+'">'+t+'</button>').join('')+'</div>';
 const PICK='<input type="file" data-file accept="application/pdf,.pdf,image/*" multiple hidden>';
 let now='start';
 function view(v,err=''){
   now=v;if(!dlg)return;const b=dlg.querySelector('.in');
-  if(v==='start')b.innerHTML=kinds()+'<div class="res"><strong>등기부등본을 넣어 보세요</strong><p>조심할 것을 쉬운 말로 알려 드려요. 파일은 이 기기에서만 읽고, 저장하거나 보내지 않아요.</p></div><p class="err" role="alert"'+(err?'':' hidden')+'>'+esc(err)+'</p><button type="button" class="main" data-pick>등기부등본 고르기</button>'+PICK+'<a class="sub" href="https://www.iros.go.kr/" target="_blank" rel="noopener noreferrer">인터넷등기소에서 떼기</a><ul class="how"><li><b>PDF가 가장 정확해요</b>인터넷등기소에서 ‘말소사항 포함’으로 떼고 ‘주요 등기사항 요약’도 함께 받으세요.</li><li><b>종이는 사진으로 찍어요</b>맨 뒤 ‘주요 등기사항 요약’ 쪽을 밝은 곳에서 꽉 차게 찍어 주세요.</li></ul>';
+  if(v==='start')b.innerHTML=kinds()+'<div class="res"><strong>등기부등본을 올려 주세요</strong><p>조심할 것을 쉬운 말로 알려 드려요. 파일은 이 기기에서만 읽고, 저장하거나 보내지 않아요.</p></div><p class="err" role="alert"'+(err?'':' hidden')+'>'+esc(err)+'</p><button type="button" class="main" data-pick>등기부등본 고르기</button>'+PICK+'<a class="sub" href="https://www.iros.go.kr/" target="_blank" rel="noopener noreferrer">인터넷등기소에서 발급받기</a><ul class="how"><li><b>PDF가 가장 정확해요</b>인터넷등기소에서 ‘말소사항 포함’으로 발급받고 ‘주요 등기사항 요약’도 함께 받으세요.</li><li><b>종이는 사진으로 찍어요</b>맨 뒤 ‘주요 등기사항 요약’ 쪽을 밝은 곳에서 꽉 차게 찍어 주세요.</li></ul>';
   else if(v==='wait')b.innerHTML='<div class="res"><strong>읽고 있어요</strong><p data-step role="status">파일을 여는 중이에요.</p><div class="bar"><i></i></div></div><button type="button" class="sub" data-cancel>그만두기</button>';
   else b.innerHTML=kinds()+'<div data-out></div>',result();
   dlg.scrollTop=0;if(v!=='start'||err)dlg.querySelector(v==='start'?'[data-pick]':v==='wait'?'[data-cancel]':'[data-shut]')?.focus({preventScroll:true})
@@ -170,27 +170,27 @@ function sameHome(J){
 function group(items){const G=[];for(const i of items){const g=G.find(g=>g.kind===i.kind&&i.kind!=='other');if(g)g.L.push(i);else G.push({...i,L:[i]})}return G}
 const NEED={mortgage:'채권최고액',jeonse:'전세금',tenant:'보증금',hold:'청구금액'};
 const factOf=i=>'<p class="fact">'+[esc(i.where),esc(i.day),NEED[i.kind]?(i.amount!=null?NEED[i.kind]+' <b>'+won(i.amount)+'</b>':'<b>금액을 못 읽었어요</b>'):'',esc(i.who),i.joint?'다른 부동산과 함께 담보':'',i.doubt?'<b>원문 확인 필요</b>':''].filter(Boolean).join(' · ')+'</p>';
-const card=g=>'<section class="it '+g.level+'"><h4><span>'+esc(g.title)+(g.L.length>1?' '+g.L.length+'건':'')+'</span><em>'+(g.level==='stop'?'먼저 풀기':'확인')+'</em></h4>'+(photo?'':g.L.map(factOf).join(''))+'<p>'+esc(g.why)+'</p><p class="todo">'+esc(g.todo)+'</p></section>';
+const card=g=>'<section class="it '+g.level+'"><h4><span>'+esc(g.title)+(g.L.length>1?' '+g.L.length+'건':'')+'</span><em>'+(g.level==='stop'?'먼저 해결':'확인')+'</em></h4>'+(photo?'':g.L.map(factOf).join(''))+'<p>'+esc(g.why)+'</p><p class="todo">'+esc(g.todo)+'</p></section>';
 const field=(k,t,hint)=>'<label class="f">'+t+'<span class="box"><input inputmode="decimal" autocomplete="off" data-in="'+k+'" value="'+esc(V[k]||'')+'" placeholder="예: 3.5"><i>억</i></span><small data-hint="'+k+'">'+(hint||'')+'</small></label>';
 function result(){
   const J=photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()),G=group(J.items),stop=G.filter(g=>g.level==='stop').length,care=G.length-stop,out=dlg.querySelector('[data-out]');
   const gaps=J.gaps||[],clear=!G.length;
-  const head=photo?(clear?'사진에서는 찾지 못했어요':'조심할 등기 '+G.length+'가지가 보여요'):stop?'돈 보내기 전에 풀 것 '+stop+'가지':care?'확인할 것 '+care+'가지':gaps.length?'다 읽지 못했어요':'적힌 걸림돌은 못 찾았어요';
-  const sub=photo?'사진은 잘못 읽거나 놓친 글자가 있을 수 있어요. 서류와 꼭 맞춰 보세요.':stop?'이 등기들이 지워지기 전에는 계약금을 보내지 마세요.':care?(use==='buy'?'계약 전에 하나씩 확인하세요.':'보증금을 넣어 집값과 비교해 보세요.'):gaps.length?'아래를 채운 뒤 다시 넣어 주세요.':'등기부에 안 나오는 위험도 있으니 아래를 마저 보세요.';
+  const head=photo?(clear?'사진에서는 찾지 못했어요':'조심할 등기 '+G.length+'가지가 보여요'):stop?'계약 전에 해결할 것 '+stop+'가지':care?'확인할 것 '+care+'가지':gaps.length?'다 읽지 못했어요':'위험한 등기를 찾지 못했어요';
+  const sub=photo?'사진은 잘못 읽거나 놓친 글자가 있을 수 있어요. 서류와 꼭 맞춰 보세요.':stop?'이 등기들이 지워지기 전에는 계약금을 보내지 마세요.':care?(use==='buy'?'계약 전에 하나씩 확인하세요.':'보증금을 넣어 집값과 비교해 보세요.'):gaps.length?'아래를 채운 뒤 다시 올려 주세요.':'등기부에 안 나오는 위험도 있으니 아래를 마저 보세요.';
   let h='<div class="res"><strong>'+head+'</strong><p>'+sub+'</p></div>';
   const warn=[...gaps];
   if(photo&&J.body)warn.push('요약이 아닌 쪽이 있어요. 줄이 그어진 등기는 지워진 것이니 빼고 보세요.');
   if(photo&&clear)warn.push('없다는 뜻은 아니에요. PDF로 한 번 더 확인하세요.');
   if(!photo){if(J.age>0)warn.push(J.age+'일 전 서류예요. 돈 보내는 날 다시 떼어 보세요.');const s=sameHome(J);if(s)warn.push(s)}
   if(warn.length)h+='<div class="err">'+warn.map(t=>'<p style="color:inherit">'+esc(t)+'</p>').join('')+'</div>';
-  if(!photo)h+='<h3>누구 집인가요</h3>'+(J.owners.length?J.owners.map(o=>'<div class="ln"><span>'+esc(o.role||'소유자')+'</span><b>'+esc(o.n)+(J.owners.length>1&&o.share?' · '+esc(o.share):'')+'</b></div>').join('')+'<p>계약할 사람의 신분증, 돈 받는 계좌와 이름이 같은지 보세요.</p>':'<p>이름을 읽지 못했어요. 갑구의 마지막 소유자를 직접 봐 주세요.</p>')+'<div class="ln" style="margin-top:10px"><span>주소</span><b>'+esc(J.address||'못 읽음')+'</b></div>'+(J.day?'<div class="ln"><span>뗀 날</span><b>'+J.day.replace(/-/g,'.')+'</b></div>':'');
+  if(!photo)h+='<h3>누구 집인가요</h3>'+(J.owners.length?J.owners.map(o=>'<div class="ln"><span>'+esc(o.role||'소유자')+'</span><b>'+esc(o.n)+(J.owners.length>1&&o.share?' · '+esc(o.share):'')+'</b></div>').join('')+'<p>계약할 사람의 신분증, 돈 받는 계좌와 이름이 같은지 보세요.</p>':'<p>이름을 읽지 못했어요. 갑구의 마지막 소유자를 직접 봐 주세요.</p>')+'<div class="ln" style="margin-top:10px"><span>주소</span><b>'+esc(J.address||'못 읽음')+'</b></div>'+(J.day?'<div class="ln"><span>발급일</span><b>'+J.day.replace(/-/g,'.')+'</b></div>':'');
   if(G.length)h+='<h3>'+(photo?'사진에서 보인 것':'지금 남아 있는 등기')+'</h3>'+G.map(g=>card(g)).join('');
-  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 비교하기':'빚과 살 값 비교하기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div class="two">'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'살 값')+'</div><div class="sum" role="status" data-sum></div>';
+  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 비교하기':'빚과 매매가 비교하기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div class="two">'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'매매가')+'</div><div class="sum" role="status" data-sum></div>';
   const notes=[...(J.notes||[])];if(!photo&&use==='rent'&&J.type==='건물')notes.push('다가구 주택이면 다른 세입자의 보증금이 여기에 없어요. 집주인에게 확정일자 현황을 받아 보세요.');
   if(notes.length)h+='<h3>같이 볼 것</h3>'+notes.map(t=>'<p style="margin-bottom:6px">'+esc(t)+'</p>').join('');
   h+='<details><summary>등기부에 안 나오는 것</summary><p><b>집주인이 밀린 세금</b> · 압류되기 전에는 안 보여요. 납세증명서를 받아 보세요.</p><p><b>먼저 들어온 세입자</b> · 전입세대 확인서로 봐요.</p><p><b>불법으로 고친 건물</b> · 건축물대장에서 봐요.</p></details>';
   if(J.past?.length){const P={};for(const x of J.past)P[x.kind]=(P[x.kind]||0)+1;h+='<details><summary>지워진 등기 '+J.past.length+'건</summary><p>지금은 효력이 없는 옛 기록이에요.</p>'+Object.entries(P).map(([k,n])=>'<div class="ln"><span>'+esc(T.KNAME[k])+'</span><b>'+n+'건</b></div>').join('')+'</details>'}
-  h+='<button type="button" class="main" data-shut2>다 봤어요</button><button type="button" class="sub" data-pick>다른 서류 넣기</button>'+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
+  h+='<button type="button" class="main" data-shut2>확인했어요</button><button type="button" class="sub" data-pick>다른 서류 보기</button>'+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
   out.innerHTML=h;
   sum(J)
 }
@@ -199,9 +199,9 @@ function sum(J){
   const typed=!!dlg.querySelector('[data-in=debt]'),raw=k=>String(V[k]||'').trim(),n=k=>eok(V[k]),bad=['debt','dep','price'].filter(k=>dlg.querySelector('[data-in='+k+']')&&Number.isNaN(n(k)));
   for(const i of dlg.querySelectorAll('[data-in]')){const k=i.dataset.in,e=dlg.querySelector('[data-hint='+k+']');e.textContent=bad.includes(k)?'3.5처럼 숫자로 적어요.':raw(k)?won(n(k)):k==='debt'?'서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0':''}
   const debt=typed?n('debt'):J.debt.sum,dep=use==='rent'?n('dep'):0;
-  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(use==='rent'?'보증금과 집값을':'살 값을')+' 적으면 바로 비교해 드려요. 집값은 최근 실거래가로 적어요.</p>';return}
+  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(use==='rent'?'보증금과 집값을':'매매가를')+' 적으면 바로 비교해 드려요. 집값은 최근 실거래가로 적어요.</p>';return}
   const w=T.weigh(debt,dep,n('price'));
-  if(use==='buy'){s.innerHTML=w.above?'<b>빚이 살 값보다 '+won(-w.room)+' 많아요</b><p>잔금으로 다 갚지 못할 수 있어요. 은행에서 남은 빚을 확인하기 전에는 계약하지 마세요.</p>':'<b>살 값 안에 있어요</b><p>빚이 살 값의 '+w.pct+'%예요. 잔금 날 갚고 지우는 것을 특약에 적으세요.</p>';return}
+  if(use==='buy'){s.innerHTML=w.above?'<b>빚이 매매가보다 '+won(-w.room)+' 많아요</b><p>잔금으로 다 갚지 못할 수 있어요. 은행에서 남은 빚을 확인하기 전에는 계약하지 마세요.</p>':'<b>매매가보다 적어요</b><p>빚이 매매가의 '+w.pct+'%예요. 잔금 날 갚고 지우는 것을 특약에 적으세요.</p>';return}
   const over=[w.priorOver?'먼저 돌려받을 돈이 집값의 '+T.HUG.prior+'%를 넘어요.':'',w.allOver?'보증금까지 더하면 집값의 '+T.HUG.all+'%를 넘어요.':''].filter(Boolean);
   const block=J.items.some(i=>['auction','seize','hold','inject','pre'].includes(i.kind));
   s.innerHTML='<b>'+(w.above?'집값보다 '+won(-w.room)+' 많아요':'둘을 더하면 집값의 '+w.pct+'%')+'</b><p>'+(w.above?'집이 팔려도 보증금을 다 못 돌려받을 수 있어요. ':'')+(over.length?over.join(' ')+' 전세보증금반환보증 기준을 벗어나요.':block?'금액은 기준 안이지만, 압류나 경매 같은 등기가 있으면 보증에 들 수 없어요.':'전세보증금반환보증의 금액 기준 안이에요. 다른 조건도 있어요.')+'</p><p class="fact">주택도시보증공사는 집값을 따로 정해요. <a href="'+T.HUG.url+'" target="_blank" rel="noopener noreferrer" style="color:inherit">기준 보기</a> · '+T.HUG.at+' 확인</p>'
