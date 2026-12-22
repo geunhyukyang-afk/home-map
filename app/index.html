@@ -1600,6 +1600,99 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
   if(window.claude){document.getElementById('hcBoot')?.parentElement?.remove();return}
   const lock=()=>document.documentElement.setAttribute('data-hc-pending','');
   lock();
+  // A fragment is kept out of HTTP requests. Scrub it before auth and keep only
+  // a tab-scoped reference for reloads. OAuth return also needs its matching state.
+  const inviteLife=86400000,inviteKey='pending-couple-invite';
+  const codeOK=s=>typeof s==='string'&&/^[A-Z0-9]{8}$/.test(s);
+  const inviteURL=code=>new URL('./',location.href).href+'#invite='+code;
+  let incoming='',badLink=false;
+  function keepInvite(code){
+    incoming=code;
+    try{
+      const state={...history.state};
+      if(code){
+        state.hcInvite=true;
+        sessionStorage.setItem(inviteKey,JSON.stringify({code,at:Date.now()}))
+      }else{
+        delete state.hcInvite;
+        sessionStorage.removeItem(inviteKey)
+      }
+      history.replaceState(state,'',location.pathname+location.search)
+    }catch{
+      try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+    }
+  }
+  function recallInvite(){
+    try{
+      const x=JSON.parse(sessionStorage.getItem(inviteKey));
+      if(codeOK(x?.code)&&Date.now()>=x.at&&Date.now()-x.at<inviteLife){incoming=x.code;return}
+    }catch{}
+    badLink=true;keepInvite('')
+  }
+  function receiveInvite(){
+    const match=/^#invite=([a-z0-9]{8})$/i.exec(location.hash);
+    badLink=!match;
+    keepInvite(match?match[1].toUpperCase():'')
+  }
+  const isInvite=()=>/^#invite(?:=|$)/i.test(location.hash);
+  if(isInvite())receiveInvite();
+  else if(history.state?.hcInvite&&!location.hash&&!location.search)recallInvite();
+  const continueURL=()=>incoming?inviteURL(incoming):window.catalogLinkURL(window.catalogLinkTarget());
+  const confirmed=s=>s?.metadata?.fromCache===false&&!s.metadata.hasPendingWrites;
+  function validTicket(doc){
+    if(!doc.exists||!confirmed(doc))return null;
+    const t=doc.data(),ms=t.issuedAt?.toMillis?.();
+    if(!Number.isFinite(ms)||ms<=0||ms>Date.now()+300000||Date.now()-ms>=inviteLife||
+       typeof t.owner!=='string'||!t.owner||typeof t.cid!=='string'||!t.cid||t.cid.includes('/'))return null;
+    return {cid:t.cid,owner:t.owner,until:ms+inviteLife}
+  }
+  let stopTicket=()=>{};
+  function showTicket(code){
+    stopTicket();
+    const box=$i('ticket'),uid=ME.uid,space=CID;
+    const active=()=>box.isConnected&&ME?.uid===uid&&auth.currentUser?.uid===uid&&CID===space&&!ended;
+    let timer,off,serial=0;
+    box.textContent='초대를 확인하고 있어요.';
+    function clear(note){clearTimeout(timer);serial++;if(active())box.textContent=note}
+    stopTicket=()=>{clearTimeout(timer);serial++;off?.();stopTicket=()=>{}};
+    const expired='만료되었거나 이미 사용한 초대예요. 필요하면 새로 발급해 주세요.';
+    function renderTicket(s){
+      if(!active())return;
+      if(!confirmed(s)){clear('서버에서 초대를 확인하고 있어요.');return}
+      const t=validTicket(s);
+      if(!t||t.owner!==uid||t.cid!==space){clear(expired);return}
+      clear('');
+      const epoch=serial;
+      const live=()=>active()&&serial===epoch&&Date.now()<t.until;
+      timer=setTimeout(()=>clear(expired),Math.max(0,t.until-Date.now()));
+      box.innerHTML='<code></code><small></small><button type="button" id="sendInvite" class="pri">초대 링크 공유</button><button type="button" id="copyInvite">초대 링크 복사</button><button type="button" id="ccp" class="sub">번호 복사</button><span role="status"></span>';
+      box.querySelector('code').textContent=code;
+      box.querySelector('small').textContent=new Date(t.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+'까지 · 한 번만 사용';
+      const url=inviteURL(code),status=box.querySelector('span');
+      const note=m=>{if(live())status.textContent=m};
+      const put=async value=>{
+        if(!live())return clear(expired);
+        try{await navigator.clipboard.writeText(value);note(value===code?'번호를 복사했어요.':'초대 링크를 복사했어요. 상대에게만 보내 주세요.')}
+        catch{
+          if(!live())return;
+          const field=document.createElement('input');field.readOnly=true;field.value=value;field.setAttribute('aria-label','직접 복사할 내용');
+          status.textContent='길게 눌러 복사해 주세요.';status.append(field);field.focus();field.select();field.setSelectionRange(0,value.length)
+        }
+      };
+      $i('ccp').onclick=()=>put(code);$i('copyInvite').onclick=()=>put(url);
+      const share=$i('sendInvite');
+      if(!navigator.share){share.remove();$i('copyInvite').className='pri';return}
+      share.onclick=async()=>{
+        if(!live())return clear(expired);
+        share.disabled=true;status.textContent='';
+        try{await navigator.share({title:'커플부동산',text:'커플부동산에서 함께 집을 찾아요. 로그인 후 초대를 수락해 주세요.',url})}
+        catch(e){if(e.name!=='AbortError')note('공유 창을 열지 못했어요. 아래에서 링크를 복사해 주세요.')}
+        finally{share.disabled=false}
+      }
+    }
+    off=fdb.doc('codes/'+code).onSnapshot({includeMetadataChanges:true},renderTicket,()=>clear('초대를 확인하지 못했어요. 연결 상태를 확인한 뒤 다시 열어 주세요.'))
+  }
+
   const cfg=window.FIREBASE_CONFIG||{},on=!!cfg.apiKey;
   const STATIC={'meta/apt':'data/meta_apt.json','meta/news':'data/meta_news.json'};
   const snap=v=>({exists:!!v,data:()=>v,metadata:{fromCache:false}});
@@ -1623,17 +1716,17 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     return u.href
   };
   let ended=false,ownsSession=null;
-  const gate=html=>{if(ended)return;let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;g.hidden=!html};
+  const gate=html=>{if(ended)return;stopTicket();let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;g.hidden=!html};
   const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
   const UA=navigator.userAgent,INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|BAND\/|; wv\)/i.test(UA),
-  outOpen=()=>{const u=window.catalogLinkURL(window.catalogLinkTarget());if(/KAKAOTALK/i.test(UA))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else if(/Android/i.test(UA))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else{addressHelp();$i('lgmsg').textContent='아래 주소를 복사해 Safari에서 열어 주세요.'}},
+  outOpen=()=>{const u=continueURL();if(/KAKAOTALK/i.test(UA))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else if(/Android/i.test(UA))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else{addressHelp();$i('lgmsg').textContent='아래 주소를 복사해 Safari에서 열어 주세요.'}},
   lgErr=e=>{const c=(e&&e.code)||'',m=document.getElementById('lgmsg');if(!m)return;m.textContent=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요. 다시 눌러 주세요.':c==='auth/network-request-failed'?'인터넷 연결을 확인하고 다시 눌러 주세요.':c==='auth/unauthorized-domain'?'이 주소는 로그인이 허용되지 않았어요.':'로그인하지 못했어요. 다시 눌러 주세요. ('+(c||'알 수 없음')+')'};
 
   function addressHelp(){
     const button=$i('glogin');
     if(!button||$i('openURL'))return;
     const f=document.createElement('input'),cp=document.createElement('button');
-    f.id='openURL';f.value=window.catalogLinkURL(window.catalogLinkTarget());f.readOnly=true;f.setAttribute('aria-label','브라우저에서 열 주소');
+    f.id='openURL';f.value=continueURL();f.readOnly=true;f.setAttribute('aria-label','브라우저에서 열 주소');
     f.style.cssText='width:min(360px,100%);font-size:16px;letter-spacing:0';f.onclick=()=>f.select();
     cp.id='copyURL';cp.textContent='앱 주소 복사';
     cp.onclick=async()=>{
@@ -1645,7 +1738,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
   function installLoginHelp(){
     const button=$i('glogin');if(!button)return;
     if(INAPP)addressHelp();
-    if(window.catalogLinkTarget()){
+    if(!incoming&&window.catalogLinkTarget()){
       const note=document.createElement('p');note.textContent='로그인 후 공유된 단지를 찾습니다.';
       button.before(note);
     }
@@ -1754,7 +1847,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     const target=new URL(kakao?'https://kauth.kakao.com/oauth/authorize':'https://nid.naver.com/oauth2.0/authorize');
     target.search=new URLSearchParams({response_type:'code',client_id:kakao?LC.kakaoRestKey:LC.naverClientId,redirect_uri:RU,state});
     if(user)target.searchParams.set(kakao?'prompt':'auth_type',kakao?'login':'reprompt');
-    sessionStorage.setItem('pending-social',JSON.stringify({state,provider,uid:user?.uid||null,at:Date.now(),catalog:window.catalogLinkTarget()}));
+    sessionStorage.setItem('pending-social',JSON.stringify({state,provider,uid:user?.uid||null,at:Date.now(),invite:!!incoming,catalog:window.catalogLinkTarget()}));
     location.assign(target.href)
   }
   let socialNote='';
@@ -1767,8 +1860,9 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
       sessionStorage.removeItem('pending-social');
       const sameSession=saved&&providers.includes(saved.provider)&&saved.uid===(user?.uid||null)&&
         Date.now()-saved.at>=0&&Date.now()-saved.at<300000;
+      if(sameSession&&state&&saved.state===state&&saved.invite){recallInvite();if(incoming)keepInvite(incoming)}
       const catalog=sameSession&&state&&saved.state===state&&window.catalogLinkTarget(window.catalogLinkURL(saved.catalog,RU));
-      if(catalog)history.replaceState(null,'',window.catalogLinkURL(catalog,RU));
+      if(catalog&&!incoming)history.replaceState(null,'',window.catalogLinkURL(catalog,RU));
       if(!sameSession||!state||saved.state!==state||!code||q.has('error'))socFail('callback');
       const provider=saved.provider;
       if(user&&!confirm(socialLabel[provider]+' 계정을 현재 Google 계정의 로그인 수단으로 연결할까요? 같은 찜과 공동 정보를 열 수 있어요.'))return false;
@@ -1815,63 +1909,113 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
       }
     }catch(e){note.textContent=socialError(e)}
   }
-  const showLogin=()=>ready(()=>{gate(head('커플부동산')+`<p class="gateLede">둘의 조건에 맞는 집값과 청약·대출·혜택을 함께 정리해요.</p>`+`<div class="loginMethods"><p class="methodText">${providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'두 분이 각자의 Google 계정으로 로그인해 주세요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
+  const showLogin=()=>ready(()=>{gate(head('커플부동산')+`<p class="gateLede">둘의 조건에 맞는 집값과 청약·대출·혜택을 함께 정리해요.</p>`+`<div class="loginMethods"><p class="methodText">${providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'두 분이 각자의 Google 계정으로 로그인해 주세요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='로그인 후 초대 번호를 확인하고 직접 수락해 주세요.';$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
 
+  addEventListener('hashchange',()=>{
+    if(!isInvite()||ended)return;
+    if(ownsSession){
+      history.replaceState(history.state,'',location.pathname+location.search);
+      alert('현재 계정의 공간을 유지했어요. 다른 계정으로 연결하려면 로그아웃한 뒤 초대 링크를 다시 열어 주세요.');return
+    }
+    if($i('cjoin')?.disabled){history.replaceState(history.state,'',location.pathname+location.search);return}
+    receiveInvite();
+    if($i('glogin')&&!$i('glogin').disabled)showLogin();
+    if($i('ccode')){
+      $i('ccode').value=incoming;$i('cmsg').textContent=incoming?'새 초대를 받았어요. 번호를 확인한 후 직접 수락하세요.':'잘못된 초대 링크예요.';
+      $i('ccode').readOnly=!!incoming;$i('cnew').hidden=!!incoming;$i('cancelInvite').hidden=!incoming;
+      $i('cjoin').textContent=incoming?'초대 수락하고 연결':'초대 번호로 연결'
+    }
+  });
   async function loadCouple(u){
     const us=await timed(fdb.doc('users/'+u.uid).get({source:'server'})),cid=us.exists&&us.data().cid;
+    if(!confirmed(us))throw Error('not-ready');
     if(!cid)return null;
     const c=await timed(fdb.doc('couples/'+cid).get({source:'server'}));
-    if(!c.exists||!(c.data().members||[]).includes(u.uid))throw Error('connection');
+    if(!confirmed(c)||!c.exists||!(c.data().members||[]).includes(u.uid))throw Error('connection');
     if(ME?.uid!==u.uid)throw Error('account');
     CID=cid;CPL=c.data();return cid
   }
 
-  // 2) 커플 연결: 한 번만 하면 계속 유지
-  function showLink(u,res){ready(()=>{gate(head('커플 연결')+`<p>한 번만 연결하면 계속 이어져요</p><button id="cnew" class="pri">새로 시작하기</button><p>상대에게 초대 번호를 받았다면</p><input id="ccode" placeholder="초대 번호" maxlength="8" autocapitalize="characters" autocomplete="off"><button id="cjoin">초대 번호로 연결</button><p id="cmsg" style="color:#e03131;min-height:20px"></p><button id="gout" class="sub">다른 계정으로 로그인</button><button id="accountBefore" class="sub">계정 설정</button>`);
-    const field=$i('ccode'),join=$i('cjoin'),create=$i('cnew'),out=$i('gout'),status=$i('cmsg');
-    status.setAttribute('role','status');
+  // Invitations never establish membership just by opening a URL.
+  function existingSpace(u,res){
+    const own=incoming&&CPL?.code===incoming&&CPL.members[0]===u.uid;
+    gate(head(own?'내 초대 링크예요':'이미 이용 중인 공간이 있어요')+
+     '<p>새로 연결하지 않았어요. 기존 공간과 기록을 그대로 유지합니다.</p><button id="keepSpace" class="pri">기존 공간으로</button><button id="switchInvite">다른 계정으로 로그인</button><p role="status" id="inviteAccount"></p>');
+    $i('keepSpace').onclick=()=>{keepInvite('');badLink=false;res(u)};
+    $i('switchInvite').onclick=async()=>{
+      const buttons=[$i('keepSpace'),$i('switchInvite')];buttons.forEach(b=>b.disabled=true);
+      try{await auth.signOut()}
+      catch{buttons.forEach(b=>b.disabled=false);if($i('inviteAccount'))$i('inviteAccount').textContent='로그아웃을 확인하지 못했어요.'}
+    }
+  }
+  function showLink(u,res){ready(()=>{
+    gate(head(incoming?'커플 초대를 받았어요':'커플 연결')+
+     (incoming?'<p>아는 상대가 보낸 링크인지 확인하세요. 수락하면 이름과 공동 공간을 공유해요.</p>':
+       '<p>새 공간을 만들면 상대에게 링크를 보낼 수 있어요.</p>')+
+     '<button id="cnew" class="pri">새로 시작하기</button>'+
+     '<label for="ccode">초대 번호</label><input id="ccode" placeholder="8자리 번호" maxlength="8" autocapitalize="characters">'+
+     '<button id="cjoin">초대 번호로 연결</button><button id="cancelInvite" hidden>초대 닫기</button>'+
+     '<p id="cmsg" role="status"></p><button id="gout" class="sub">다른 계정으로 로그인</button><button id="accountBefore" class="sub">계정 설정</button>');
+    const field=$i('ccode'),join=$i('cjoin'),create=$i('cnew'),out=$i('gout'),status=$i('cmsg'),cancel=$i('cancelInvite');
     field.setAttribute('aria-label','초대 번호 8자리');field.autocomplete='one-time-code';field.spellcheck=false;
+    if(incoming){
+      field.value=incoming;field.readOnly=true;create.hidden=true;cancel.hidden=false;
+      join.className='pri';join.textContent='초대 수락하고 연결';
+    }else if(badLink){status.textContent='초대 링크를 확인할 수 없어요. 새 링크나 8자리 번호를 요청하세요.';badLink=false}
+    cancel.onclick=()=>{keepInvite('');showLink(u,res)};
     field.oninput=()=>{field.value=field.value.toUpperCase().replace(/\s/g,'')};
-    field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)join.click()};
+    field.onkeydown=e=>{if(!field.readOnly&&e.key==='Enter'&&!e.isComposing)join.click()};
     out.onclick=()=>auth.signOut();$i('accountBefore').onclick=()=>settings(()=>showLink(u,res));
-    const lock=v=>[field,join,create,out,$i('accountBefore')].forEach(b=>b.disabled=v);
+    const lock=v=>[field,join,create,cancel,out,$i('accountBefore')].forEach(b=>b.disabled=v);
+    const current=()=>join.isConnected&&!ended&&ME?.uid===u.uid&&auth.currentUser?.uid===u.uid;
     async function link(fresh){
-      if(join.disabled)return;
+      if(!current()||join.disabled||fresh&&incoming)return;
       const code=fresh?rnd():field.value.trim().toUpperCase();
-      if(!/^[A-Z0-9]{8}$/.test(code)){status.textContent='초대 번호 8자리를 확인해 주세요.';field.focus();return}
-      lock(true);status.textContent='연결을 확인하고 있어요…';
+      if(!codeOK(code)){status.textContent='초대 번호 8자리를 확인해 주세요.';field.focus();return}
+      lock(true);status.textContent='서버에서 확인하고 있어요…';
       const slow=setTimeout(()=>{status.textContent='서버 응답을 기다리고 있어요. 네트워크를 확인해 주세요.'},8000);
       try{
         const userRef=fdb.doc('users/'+u.uid),codeRef=fdb.doc('codes/'+code);
         const result=await timed(fdb.runTransaction(async tx=>{
           const user=await tx.get(userRef);
+          if(!current())throw Error('account');
           if(user.exists&&user.data().cid)return 'existing';
+          const invite=await tx.get(codeRef);
+          if(!current())throw Error('account');
           if(fresh){
+            if(invite.exists)throw Error('collision');
             const ref=fdb.collection('couples').doc();
             tx.set(ref,{members:[u.uid],names:{[u.uid]:u.displayName||''},code,at:Date.now()});
             tx.set(codeRef,{cid:ref.id,owner:u.uid,issuedAt:FV().serverTimestamp()});tx.set(userRef,{cid:ref.id},{merge:true});
           }else{
-            const invite=await tx.get(codeRef);
-            if(!invite.exists)throw Error('missing');const stamp=invite.data().issuedAt?.toMillis?.();if(!stamp||Date.now()-stamp>86400000)throw Error('missing');
-            const cid=invite.data().cid;
+            const ticket=validTicket(invite);
+            if(!ticket||ticket.owner===u.uid)throw Error('missing');
+            const cid=ticket.cid;
             tx.update(fdb.doc('couples/'+cid),{members:FV().arrayUnion(u.uid),['names.'+u.uid]:u.displayName||''});
             tx.set(userRef,{cid},{merge:true});tx.delete(codeRef);
           }
           return fresh?'new':'joined'
         }),18000);
-        if(!join.isConnected)return;
-        if(!await loadCouple(u))throw Error('not-ready');if(!join.isConnected||ME?.uid!==u.uid)return;
-        if(result!=='new'){res(u);return}
-        gate(head('초대 번호가 준비됐어요')+'<p>24시간 안에 사용할 일회용 번호입니다. 상대방에게만 보내 주세요.</p><code style="font-size:24px">'+code+'</code><button id="ccp">번호 복사</button><button id="cgo" class="pri">시작하기</button>');
-        $i('ccp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$i('ccp').textContent='복사했어요'}catch{$i('ccp').textContent='위 번호를 길게 눌러 복사하세요'}};
-        $i('cgo').onclick=()=>res(u)
+        if(!current())return;
+        if(!await loadCouple(u))throw Error('not-ready');if(!current())return;
+        if(result==='existing'){existingSpace(u,res);return}
+        keepInvite('');
+        if(result==='joined'){res(u);return}
+        gate(head('상대에게 초대 링크 보내기')+'<p>발급 후 24시간 동안 유효해요. 함께 쓸 한 분에게만 보내세요.</p><div id="ticket"></div><button id="cgo">시작하기</button>');
+        $i('cgo').onclick=()=>res(u);
+        showTicket(code)
       }catch(e){
-        status.textContent=e.message==='missing'?'유효한 번호가 없어요. 상대방에게 새 번호 발급을 요청하세요.':'연결을 확인하지 못했어요. 기존 연결을 먼저 확인한 뒤 다시 시도합니다.';
+        if(!current())return;
+        if(e.message==='missing'){
+          status.textContent='만료됐거나 사용한 번호 또는 잘못된 초대예요. 새 링크를 요청하세요.';
+          keepInvite('');field.readOnly=false;field.value='';cancel.hidden=true;create.hidden=false;join.textContent='초대 번호로 연결';join.className=''
+        }else status.textContent='서버에서 연결을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도하세요.';
         lock(false)
       }finally{clearTimeout(slow)}
     }
     create.onclick=()=>link(true);join.onclick=()=>link(false)
   })}
+
   // 1.5) 약관 동의: 필수 항목에 동의해야 넘어간다. 고객 지원용 요약도 동의 문서와 함께 저장한다
   const AGV='2026-12-21';
   const AG=[['tos','이용약관',1,`<b>제1조 목적</b> 이 약관은 커플부동산(이하 "서비스")의 이용 조건과 운영자·이용자의 권리와 의무를 정합니다.<br><b>제2조 서비스 내용</b> 공공기관이 공개한 실거래가·청약 공고·지원 제도를 모아 보여 주고, 이용자가 넣은 소득·자산·직장 위치로 대출 한도·세금·출퇴근·추천 순위를 계산해 보여 줍니다.<br><b>제3조 정보의 성격</b> 서비스가 보여 주는 가격·한도·세금·자격은 참고용 계산값이며 투자 권유나 중개·대출 상담이 아닙니다. 실제 가격·한도·자격은 계약·신청 전에 공인중개사, 금융기관, 해당 기관 공고로 반드시 확인해야 하며, 이를 확인하지 않아 생긴 손해는 운영자가 책임지지 않습니다.<br><b>제4조 계정</b> 구글 등 외부 계정으로 로그인합니다. 계정 관리 책임은 이용자에게 있으며, 다른 사람의 계정이나 정보를 쓰면 안 됩니다.<br><b>제5조 커플 연결</b> 초대 번호로 연결한 두 사람은 서로의 소득·자산·관심 단지 등 입력한 정보를 함께 봅니다. 연결은 어느 쪽이든 언제든 끊을 수 있습니다. 상대의 정보를 대신 적으면 상대가 승인해야 반영됩니다.<br><b>제6조 금지 행위</b> 거짓 정보 입력, 타인 정보 도용, 자동 수집(긁어 가기), 서비스 방해·과도한 접속, 불법·음란·비방 글 게시, 영리 목적의 무단 이용을 금지합니다. 위반 시 사전 알림 없이 이용을 제한하거나 글을 지울 수 있습니다.<br><b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다. 권리 침해 신고가 들어오면 가리거나 지울 수 있습니다.<br><b>제8조 광고</b> 서비스는 무료이며 광고가 실릴 수 있습니다. 광고 상품의 내용과 거래 책임은 광고주에게 있습니다.<br><b>제9조 중단·변경</b> 점검, 자료 제공 기관의 사정, 천재지변 등으로 서비스가 멈추거나 바뀔 수 있으며, 무료 서비스의 중단·오류로 인한 손해는 고의나 중대한 과실이 없는 한 책임지지 않습니다.<br><b>제10조 탈퇴</b> 마이 → 내 정보 관리 → 회원 탈퇴에서 요청할 수 있습니다. 현재 공간의 개인 기록과 계정은 별도로 삭제하며, 공동 자료와 이전 공간의 기록이 남을 수 있습니다.<br><b>제11조 약관 변경</b> 바뀌면 시행 7일 전(불리한 변경은 30일 전) 앱 안에서 알리고, 다시 동의를 받습니다.<br><b>제12조 분쟁</b> 대한민국 법을 따르며, 관할 법원은 민사소송법에 따릅니다.<br><b>운영자</b> 커플부동산 운영자 · 마이 → 문의와 답변`],
@@ -1992,7 +2136,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
       resumeAuth=async u=>{
         if(ended)return;
         clearTimeout(timeout);
-        if(u&&ME?.uid===u.uid)return; if(!u&&!entered)ME=null; const seq=++generation;
+        if(u&&ME?.uid===u.uid)return; if(!u&&!entered){ME=null;CID=null;CPL=null} const seq=++generation;
         if(entered){if(!u||ME?.uid!==u.uid)retireSession(true);return}
         try{
           const cold=firstAuth;
@@ -2087,6 +2231,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
               return members.find(id=>typeof id==='string'&&id&&id!==uid)||null
             };
             let calendarPeer=peerFor(CPL?.members);
+            window.hcLinked=()=>window.hcOwnsDevice()&&!!calendarPeer;
             window.hcCalendarMember=id=>window.hcOwnsDevice()&&(id===uid||!!calendarPeer&&id===calendarPeer);
             window.hcCalendarMatches=members=>Array.isArray(members)&&members.includes(uid)&&
               (members.length===1&&!calendarPeer||!!calendarPeer&&peerFor(members)===calendarPeer);
@@ -2111,7 +2256,8 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
             ready(addMenu);ready(startPairRestore);
             if(socialNote){const message=socialNote;socialNote='';ready(()=>alert(message))}
             window.dispatchEvent(new Event('couple-ready'))};
-          if(linked)finish(u);else showLink(u,finish)
+          if(linked&&(incoming||badLink))existingSpace(u,finish);
+          else if(linked)finish(u);else showLink(u,finish)
         }catch(e){if(seq===generation){ME=null;fail()}}
       };
       auth.onAuthStateChanged(resumeAuth,()=>{clearTimeout(timeout);fail()});
@@ -2222,7 +2368,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.74</div></section>');
+    '<div class="version">커플부동산 · v104.75</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2278,22 +2424,26 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     if(busy)return;
     const u=ME.uid,ref=fdb.doc('couples/'+CID);
     let c;
-    try{c=(await timed(ref.get({source:'server'}))).data();if(!c?.members.includes(u))throw Error()}catch{alert('현재 연결을 확인하지 못했어요. 네트워크를 확인하세요.');return}
+    try{const snap=await timed(ref.get({source:'server'}));if(!confirmed(snap)||!window.hcOwnsDevice?.())throw Error();
+      c=snap.data();if(!c?.members.includes(u))throw Error()}catch{alert('현재 연결을 확인하지 못했어요. 네트워크를 확인하세요.');return}
     const solo=c.members.length===1;
-    gate(head('커플 연결')+(solo?'<p>초대 번호는 발급 후 24시간 동안 한 번만 쓸 수 있습니다. 새 번호를 만들면 기존 번호는 만료됩니다.</p><button id="issue">초대 번호 발급</button><p id="ticket" role="status"></p>':'<p>두 계정이 연결돼 있어요. 공동 프로필 변경은 상대방 승인 후 반영됩니다.</p>')+
+    gate(head('커플 연결')+(solo?'<p>초대 번호는 발급 후 24시간 동안 한 번만 쓸 수 있습니다. 새 번호를 만들면 기존 번호는 만료됩니다.</p><div id="ticket"></div><button id="issue">초대 링크 새로 발급</button>':'<p>두 계정이 연결돼 있어요. 공동 프로필 변경은 상대방 승인 후 반영됩니다.</p>')+
     '<button id="ccl" class="pri">닫기</button><button id="cx1">연결 끊기</button>'+(solo?'<button id="cx2" class="red">공동 자료 지우고 끊기</button>':''));
+    if(solo&&codeOK(c.code))showTicket(c.code);
     if(solo)$i('issue').onclick=async e=>{
       const btn=e.currentTarget,info=$i('ticket'),code=rnd();btn.disabled=true;
+      stopTicket();info.textContent='새 초대를 준비하고 있어요.';
       try{
         await fdb.runTransaction(async tx=>{
           const before=(await tx.get(ref)).data();
-          if(before.members.length!==1||before.members[0]!==u)throw Error();
+          if(!btn.isConnected||!window.hcOwnsDevice()||before.members.length!==1||before.members[0]!==u)throw Error();
+          if(code===before.code||(await tx.get(fdb.doc('codes/'+code))).exists)throw Error('collision');
           if(!before.code){
             for(const d of ['couple','ins','commute'])if((await tx.get(fdb.doc('couples/'+CID+'/profile/'+d))).exists)throw Error('prior')
           }
           if(before.code){const old=fdb.doc('codes/'+before.code),doc=await tx.get(old);if(doc.exists&&doc.data().cid===CID)tx.delete(old)}
           tx.update(ref,{code});tx.set(fdb.doc('codes/'+code),{cid:CID,owner:u,issuedAt:FV().serverTimestamp()})
-        });info.textContent='초대 번호 '+code
+        });if(btn.isConnected&&window.hcOwnsDevice())showTicket(code)
       }catch(e){info.textContent=e.message==='prior'?'이전 공동 자료가 남아 있어 초대를 중단했습니다. 기존 정보를 확인하고 별도 공간을 사용하세요.':'발급 실패 · 연결 상태를 확인하세요.'}
       finally{btn.disabled=false}
     };
@@ -2657,7 +2807,20 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     if(!valid())throw Error('session');
     return result
   }
-  const wrap={changeMarks,saveSharedNote,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
+  async function saveOwnBasics(uid,base,required,values){
+    const space=CID;
+    const valid=()=>!!uid&&ME?.uid===uid&&window.hcLinked?.()&&CID===space;
+    if(!valid())throw Error('session');
+    const ref=fdb.doc('private/'+uid+'/d/homeBasics');
+    await timed(fdb.runTransaction(async tx=>{
+      const person=await tx.get(fdb.doc('users/'+uid)),group=await tx.get(fdb.doc('couples/'+space)),old=await tx.get(ref);
+      if(!valid()||person.data()?.cid!==space||!window.hcCalendarMatches(group.data()?.members))throw Error('session');
+      if((old.exists?old.data().rev:0)!==base)throw Error('changed');
+      tx.set(ref,{rev:base+1,required,values,at:FV().serverTimestamp()})
+    }),18000);
+    if(!valid())throw Error('session')
+  }
+  const wrap={changeMarks,saveSharedNote,saveOwnBasics,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
   if(initFailed){ready(()=>{gate(head('로그인을 준비하지 못했어요')+'<p>네트워크 연결을 확인해 주세요.</p><button id="reloadSDK">다시 불러오기</button>');$i('reloadSDK').onclick=()=>location.reload()});window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
@@ -2666,7 +2829,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.74.453158dbd2c8';
+  const installed='v104.75.260e4abe34e0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2759,6 +2922,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
 
   <section id="p-calc" role="tabpanel" aria-label="계산기" hidden></section>
   <section id="p-plan" role="tabpanel" aria-labelledby="tb-us" hidden></section>
+  <aside id="ownPrompt" hidden><span>나만 보는 기본 조건</span><button type="button" data-setup-basic>내 조건 입력하기</button></aside>
   <section id="p-apt" role="tabpanel" aria-labelledby="tb-apt" hidden></section>
   <section id="p-ben" role="tabpanel" aria-labelledby="tb-ben" hidden></section>
   <footer class="ftr">
@@ -3829,7 +3993,7 @@ function setupHTML(){
  const row=(ic,title,value,action)=>`<button type="button" ${action}><i>${hubIcon(ic)}</i><span>${title}<small>${esc(value)}</small></span><b aria-hidden="true">›</b></button>`;
  const status=typeof a?.mkt==='boolean'?'마케팅 수신 '+(a.mkt?'동의':'거부'):'수신 설정 미확인';
  let body='';
- if(!PRO)body=row('home','집 찾기 조건 입력','직장과 예산을 한 번에 설정해요','data-start-home');
+ if(!PRO)body=row('home',window.hcLinked?.()?'공동 조건 입력':'집 찾기 조건 입력','직장과 예산을 한 번에 설정해요','data-start-home');
  else if(!w)body='<p class="nt">위에서 본인을 선택하면 내 정보를 확인할 수 있어요.</p>';
  else{
    const wt=p.wt?.[w]||{},asset=p.money?.assets?.[w];
@@ -3838,6 +4002,8 @@ function setupHTML(){
    const money=(p.inc?.[w]!=null?'연봉 입력됨':'연봉 미입력')+' · '+(asset&&Object.keys(asset).length?'자산 입력됨':'자산 미입력');
    body=row('case','직장과 출근길',work+' · '+time,'data-myed="s1"')+row('calc','소득과 자산',money,'data-myed="s0"')
  }
+ if(window.hcLinked?.())body+='<button type="button" data-setup-basic><i>'+hubIcon("home")+'</i><span>내 기본 조건<small id="basicsLabel">'+myBasics.label()+'</small></span><b aria-hidden="true">›</b></button>';
+ else if(window.hcOwnsDevice?.())body+=row('heart','상대 초대하기','링크 공유 또는 번호 복사','data-hub="couple"');
  return `<section class="mySummary"><h3>내 집 찾기 정보</h3>${body}${row('gear','계정과 동의 내역',status,'data-hub="setting"')}</section>`
 }
 window.updateMySummary=()=>{if(!editPro&&tab==='us')renderUs()};
@@ -4220,7 +4386,7 @@ window.editMyHome=n=>{
 const shortcuts=[['heart','관심 단지','fav'],['route','임장','route'],['date','우리 달력','calendar'],['date','청약','week'],['calc','계산기','calc'],['grid','전체 메뉴','all']];
 function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
- const linked=!!window.hcPairMember?.(me);
+ const linked=!!window.hcLinked?.();
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>나</span><span>상대</span></span>':'<i>'+hubIcon('person')+'</i>';
  return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>둘이 연결됨</strong>':'')+'<b>'+name+'</b><small>'+esc([session?.kind,session?.email].filter(Boolean).join(' · '))+'</small></div><button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button></div>'+
  `<button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>`+
@@ -5390,7 +5556,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.74';let isAdmin=false;
+const BUILD='v104.75';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6889,6 +7055,125 @@ const PQF=[['inc','세전 연봉','만원'],['asset','자산 (청약통장 빼�
 const pqOther=()=>WHO.find(w=>w!==iAm());
 let PROM={at:0,by:''},NBCUR=null;
 // 알림 모음: 종 하나에 묶어서 보여 준다(단지별로 따로 울리지 않는다). 앱을 열었을 때 지난번 본 뒤로 바뀐 것만
+// Personal reminders are independent of shared proposals and recommendation inputs.
+// The bell and home read only a missing/not-missing flag, never the private values.
+const myBasics=(()=>{
+ const fields=[['income','세전 연봉','만원'],['funds','내 자산','만원'],['commute','통근 한도','분']];
+ const defaults=['income','funds'];
+ let owner,scope,stop,record,server=false,error=false,marksReady=false,profileReady=false,prior={},openBox;
+ const number=v=>Number.isSafeInteger(v)&&v>=0;
+ const active=()=>!!owner&&owner===me&&scope===db&&window.hcOwnsDevice?.()&&window.hcLinked?.();
+ function label(){return error?'확인 실패 · 다시 확인하기':!server?'내 계정 확인 중':needs()?'내 조건 입력하기':'나만 보기'}
+ function refresh(){
+  const missing=needs();
+  $('ownPrompt').hidden=!missing;
+  const line=$('basicsLabel');
+  if(line)line.textContent=label();
+  nbUpd();
+  const n=$('npn');
+  if(!n.hidden&&!!n.querySelector('[data-nbgo="basics"]')!==missing)nbOpen()
+ }
+ function known(){
+  // Honour existing approved entries only when both the role and profile were
+  // returned by the server. Never infer identity from array order or a nickname.
+  const w=whoMap[owner];
+  return profileReady&&marksReady&&w&&!whoTaken(w)&&prior[w]||{}
+ }
+ function needs(){
+  if(!active()||!server||!profileReady||!marksReady)return false;
+  const have=known();
+  return (record?.required||defaults).some(k=>!number(record?.values?.[k])&&!have[k])
+ }
+ function profile(s){
+  profileReady=!!s&&!s.metadata?.hasPendingWrites&&s.metadata?.fromCache===false;
+  prior=Object.create(null);
+  const v=profileReady&&s.exists?s.data():null;
+  if(Array.isArray(v?.who)&&v.who.length===2)for(const w of v.who){
+   const a=v.money?.assets?.[w];
+   prior[w]={income:number(v.inc?.[w]),funds:!!a&&Object.values(a).some(number),commute:v.noJob?.[w]===true||number(v.lim?.[w])}
+  }
+  refresh()
+ }
+ function marks(s){
+  marksReady=s?.metadata?.fromCache===false&&!s.metadata.hasPendingWrites;
+  refresh()
+ }
+ function watch(){
+  stop?.();stop=null;owner=me;scope=db;record=null;server=error=false;
+  if(openBox?.open)openBox.close();
+  refresh();
+  if(!active())return;
+  const user=owner,source=scope;
+  const current=()=>active()&&owner===user&&scope===source;
+  const failed=()=>{if(current()){server=false;error=true;refresh()}};
+  const ref=db.doc('data/users/'+owner+'/homeBasics');
+  stop=ref.onSnapshot({includeMetadataChanges:true},s=>{
+    if(!current()||s.metadata?.hasPendingWrites)return;
+    if(s.metadata?.fromCache!==false){server=false;refresh();return}
+    const v=s.exists?s.data():null;
+    if(s.exists&&(!v||!number(v.rev)||!Array.isArray(v.required)||!v.required.length||!v.values||Array.isArray(v.values)||typeof v.values!=='object'||
+      !Object.entries(v.values).every(([k,n])=>fields.some(x=>x[0]===k)&&number(n))||
+      !v.required.every(k=>fields.some(x=>x[0]===k)))){failed();return}
+    record=v;server=true;error=false;refresh()
+  },failed)
+ }
+ function open(){
+  if(!active()||openBox?.open)return;
+  if(!server){if(error)watch();toast('내 조건을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
+  const d=openBox=document.createElement('dialog'),have=known(),start=record?.rev||0,uid=owner;
+  d.id='personalBasics';d.setAttribute('aria-labelledby','myBasicsTitle');
+  d.innerHTML='<form autocomplete="off"><h2 id="myBasicsTitle">내 기본 조건</h2>'+
+   '<p>나에게 필요한 조건만 체크하세요. 체크한 항목을 모두 입력하면 알림이 사라져요.</p>'+
+   fields.map(([k,label,unit])=>'<div class="basicLine"><label><input type="checkbox" data-need="'+k+'">'+label+'</label>'+
+    '<div><input inputmode="numeric" type="text" data-amount="'+k+'" aria-label="'+label+' '+unit+'" placeholder="'+(have[k]?'기존 입력 있음':'미입력')+'"><span>'+unit+'</span></div></div>').join('')+
+   '<p>0도 입력한 값이에요. 통근하지 않으면 0분으로 적으세요.</p>'+
+   '<p class="onlyMe">여기서 적은 값은 내 계정에만 저장돼요. 상대에게 공유되지 않으며 공동 예산과 추천 계산에 쓰이지 않아요.</p>'+
+   '<p role="status"></p><div class="basicActions"><button type="button">닫기</button><button type="submit">내 조건 저장</button></div></form>';
+  const form=d.querySelector('form'),note=d.querySelector('[role=status]'),buttons=form.querySelectorAll('button');
+  const required=k=>form.querySelector('[data-need="'+k+'"]'),input=k=>form.querySelector('[data-amount="'+k+'"]');
+  for(const [k] of fields){
+    required(k).checked=(record?.required||defaults).includes(k);
+    if(number(record?.values?.[k]))input(k).value=record.values[k]
+  }
+  let waiting=false;
+  buttons[0].onclick=()=>d.close();
+  d.oncancel=e=>{if(waiting)e.preventDefault()};
+  d.onclose=()=>{d.remove();if(openBox===d)openBox=null};
+  form.onsubmit=async e=>{
+   e.preventDefault();if(waiting)return;
+   if(!active()||uid!==owner){d.close();return}
+   const values={},keys=[];
+   for(const [k,label] of fields){
+    if(required(k).checked)keys.push(k);
+    const el=input(k),s=el.value.trim();
+    if(!s)continue;
+    if(!/^\d{1,9}$/.test(s)||k==='commute'&&Number(s)>1440){
+      note.textContent=label+'에 '+(k==='commute'?'0~1440 사이의 분':'0 이상의 정수')+'을 입력하세요.';el.focus();return
+    }
+    values[k]=Number(s)
+   }
+   if(!keys.length){note.textContent='필수 항목을 하나 이상 선택하세요.';return}
+   const miss=fields.find(([k])=>keys.includes(k)&&!number(values[k])&&!known()[k]);
+   if(miss){note.textContent=miss[1]+' 항목을 확인하세요. 없으면 0을 입력해 주세요.';input(miss[0]).focus();return}
+   const lock=value=>{waiting=value;for(const el of form.elements)el.disabled=value};
+   lock(true);note.textContent='서버에 저장하고 있어요.';
+   try{
+    await scope.saveOwnBasics(uid,start,keys,values);
+    if(!d.open||!active())return;
+    d.close();toast('내 조건을 내 계정에 저장했어요.')
+   }catch(ex){
+    if(!d.open||!active())return;
+    lock(false);
+    note.textContent=ex.message==='changed'?'다른 화면에서 변경됐어요. 닫고 다시 열어 최신 값을 확인하세요.':'저장을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.'
+   }
+  };
+  document.body.append(d);d.showModal();
+  browseTrail.modal(d,()=>{if(active()&&uid===owner&&!document.querySelector('dialog[open]'))open()})
+ }
+ addEventListener('hc-calendar-scope',()=>{if(me&&db){watch();if(tab==='us'&&!editPro)rq()}});
+ document.addEventListener('click',e=>{if(e.target.closest?.('[data-setup-basic]'))open()});
+ return {watch,profile,marks,needs,open,label}
+})();
 function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',null),N=N0||{},o=WHO.find(x=>x!==w)||'짝꿍';
   if(w&&PRO.pend&&PRO.pend[w])R.push({k:'pend'});
   let L=[];try{L=APT.filter(inRg).map(a=>({a,c:aClass(a)}))}catch(e){}
@@ -6901,7 +7186,7 @@ function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',nul
   {const nt=H.filter(a=>cur.tr[a.id]&&N.tr&&N.tr[a.id]&&(N.tr[a.id][0]!==cur.tr[a.id][0]||N.tr[a.id][1]!==cur.tr[a.id][1]));if(nt.length){const a=nt[0],d=cur.tr[a.id][1]-N.tr[a.id][1];R.push({t:`관심 단지에 새 실거래가 올라왔어요`,s:nmOf(nt)+(nt.length===1?` · ${kr(cur.tr[a.id][1])}${d?` (직전보다 ${d<0?'▼':'▲'}${kr(Math.abs(d))})`:''}`:''),apt:nt.length===1?a.id:'',go:'apt'})}}
   {const nr=cur.rec.filter(id=>!(N.rec||[]).includes(id));if(nr.length)R.push({t:`조건에 맞는 단지 ${nr.length}곳이 기다리고 있어요`,s:'추천에서 확인하세요',go:'apt'})}
   return R.slice(0,5)}
-function nbUpd(){const b=$('nbell');if(!b)return;let R=[];try{R=nbItems()}catch(e){}b._r=R;b.hidden=!R.length;$('nbn').textContent=R.length||'';if(!R.length){$('npn').hidden=true;b.setAttribute('aria-expanded','false')}}
+function nbUpd(){const b=$('nbell');if(!b)return;let R=[];try{R=nbItems()}catch(e){}if(myBasics.needs())R.unshift({go:'basics',t:'내 조건 입력하기',s:'내가 선택한 기본 조건을 채워 주세요.'});b._r=R;b.hidden=!R.length;$('nbn').textContent=R.length||'';if(!R.length){$('npn').hidden=true;b.setAttribute('aria-expanded','false')}}
 function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');if(NBCUR)store.set('hc-nb',NBCUR);nbUpd()}
 function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn'),R=($('nbell')._r||[]).filter(x=>x.k!=='pend');if(!q&&!R.length){n.hidden=true;return}
   n._reviewed=JSON.stringify([surveyOwner(),q||null]);
@@ -6934,7 +7219,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pq')return;e.preventDef
   if(!Object.keys(v).length){toast('적은 내용이 없어요');return}
   const p=JSON.parse(JSON.stringify(PRO));p.pend={...(p.pend||{}),[o]:{by:iAm(),at:Date.now(),v}};pqSave(p,o+' 님에게 승인 요청을 보냈어요',e.target.querySelector('button.sbtn'),()=>{$('pqo')?.remove()})});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pqo],[data-pqx],[data-pqa],[data-nbgo],#nbell');if(!t){const n=$('npn');if(n&&!n.hidden&&!e.target.closest('#npn'))nbClose();return}
-  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();const tb=$(g==='us'?'tb-us':'tb-apt');if(tb)tb.click();if(id)setTimeout(()=>{const el=document.querySelector('[data-apt="'+id+'"]');if(el)el.click()},350)}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
+  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}const tb=$(g==='us'?'tb-us':'tb-apt');if(tb)tb.click();if(id)setTimeout(()=>{const el=document.querySelector('[data-apt="'+id+'"]');if(el)el.click()},350)}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
 // 주소 검색: 카카오 주소·장소 검색(앱에서만). 직장은 고른 위치 좌표를 출퇴근 계산에 쓰고, 사는 곳은 동까지만 남긴다
 const PFLL={},PFChoice=new Map();
 function clearProfilePlaces(){
@@ -8398,7 +8683,7 @@ function doorsHome(recent,bar,search,note){
   <details class="doorReason"><summary>추천 이유${ranked.length>5?' · 상위 5곳 표시':''}</summary><p>${reason}</p></details>`:`  <div class="doorPanel">
     ${!PRO&&stock.length?'<h3 class="welcome">어디서 살지부터<br>같이 둘러봐요</h3>':lead(sample)}
     <p class="doorWhy">${pick?'<b>추천 이유</b> ':''}${!PRO&&stock.length?'예산과 출근 조건을 넣으면 두 분에게 맞는 후보를 찾아드려요.':reason}</p>
-    <div class="doorActions"><button type="button" ${PRO?'data-avw="find"':edit}>${PRO?'지역 찾기':'조건 입력'}</button><button type="button" data-avw="map">지도 보기</button></div>
+    <div class="doorActions"><button type="button" ${PRO?'data-avw="find"':edit}>${PRO?'지역 찾기':window.hcLinked?.()?'공동 조건':'조건 입력'}</button><button type="button" data-avw="map">지도 보기</button></div>
   </div>
 `}
   ${bar([0,4,8,3])}
@@ -9237,6 +9522,7 @@ render();
     if(!db){DBI=true;render();return}
     setTimeout(()=>{DBI=true;stGo()},1800);
     if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}stGo()}
+    myBasics.watch();
     db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;
  const lastSource=heartSource;
  heartSource=s.metadata?.fromCache?'cached':'server';
@@ -9251,14 +9537,14 @@ render();
  if(!same)syncNoticeMarks();if(!s.metadata||!s.metadata.fromCache)ready=true;if(ready&&PRO&&filterOwner!==null&&filterOwner!==filterScope())render();
  else if(!same||lastSource!==heartSource)rq();if(!same||lastSource!==heartSource)refreshHeartLabels();if(!same||prevGoalSource!==window.hcGoalSource)window.dispatchEvent(new Event('hc-goals-update'));
  if(!same||lastVisitSource!==window.hcVisitSource)syncVisitChecks();
- readPlans(s,!same);openSharedCatalog();loadNames();try{autoWho();nbUpd()}catch(e){}},()=>{
+ myBasics.marks(s);readPlans(s,!same);openSharedCatalog();loadNames();try{autoWho();nbUpd()}catch(e){}},()=>{
  window.hcVisitSource='error';syncVisitChecks();
 
  window.hcGoalSource='failed';
  window.dispatchEvent(new Event('hc-goals-update'));
  heartSource='error';refreshHeartLabels();rq();planFailed=true;planReady=false;planRows=[];refreshVisitActions();repaintPlans?.()});
     calendarLink();
-    db.doc('profile/couple').onSnapshot(s=>{if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));profileRevision=Number(v._rev)||0;PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
+    db.doc('profile/couple').onSnapshot(s=>{myBasics.profile(s);if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));profileRevision=Number(v._rev)||0;PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
     if(me)db.doc('data/users/'+me+'/spend').onSnapshot(s=>{MYSP=s&&s.exists?JSON.parse(JSON.stringify(s.data().ms||{})):{};if(tab==='us'&&!editPro)rq()},()=>{});
     db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=JSON.parse(JSON.stringify(s.data()||{}));rq()}},()=>{});
     db.doc('meta/news').onSnapshot(s=>{if(s&&s.exists){const v=s.data()||{};NWRAW={...NEWS,...v};NW=scrubN(NWRAW);renderApt();if($('sheet').open&&String(cur).startsWith('apt:'))aSheet()}},()=>{});
@@ -13187,6 +13473,52 @@ html[data-design] body :is(#cats,#regs,.fbar){scroll-padding-inline:16px}
 /* 순위와 증감 정보는 강조 버튼색과 구분한다. */
 html[data-design] body :is(.atop b u.dn,.ai b.dn){color:#20599a}
 html[data-design] body :is(.atop b u.up,.ai b.up,.ks.r){color:#b62638}
+</style>
+<style id="inviteStyle">
+/* Reuse the peach account surface for the single-use invitation. */
+html body #gate:is(:has(#ticket),:has(#ccode),:has(#keepSpace)) {gap:12px;word-break:keep-all;overflow-wrap:anywhere}
+html body #gate:is(:has(#ticket),:has(#ccode),:has(#keepSpace)) :is(p,h2){max-width:min(320px,100%)}
+html body #gate #ticket {box-sizing:border-box;display:grid;gap:9px;grid-template-columns:minmax(0,1fr);background:white;border:1px solid #f2dfd5;border-radius:22px;padding:16px;width:min(100%,338px);color:#4e485e;box-shadow:0 4px 20px #7738140a}
+html body #gate #ticket code,html body #gate #ccode{font:750 1.38rem/1.4 ui-monospace,monospace;color:#211d2c;letter-spacing:.11em}
+html body #gate #ticket small{margin-bottom:5px;font-size:.93rem}
+html body #gate #ticket button{min-width:0!important;width:100%;font-size:1rem}
+html body #gate #ticket #ccp{min-height:44px;color:#80331b}
+html body #gate #ticket input{display:block;width:100%;font-size:1rem;letter-spacing:0;margin-top:4px;text-align:left}
+html body #gate #ticket span,html body #gate #cmsg{font-size:.93rem;color:#80331b}
+html body #gate :is(#ticket:empty,#ticket span:empty,#cmsg:empty,#inviteAccount:empty,#cnew[hidden],#cancelInvite[hidden]){display:none!important}
+html body #gate :is(#cjoin,#cancelInvite,#keepSpace,#switchInvite,#issue,#cgo,#cnew){font-size:1rem}
+html body #gate #ccode[readonly]{color:#753019;background:#fff;border-color:#ffcbb8}
+html body #gate label[for=ccode]{font-size:.94rem;color:#4e485e;font-weight:650}
+html body #nbell {min-width:44px;min-height:44px;flex:none}
+html body #npn {max-height:68dvh;overflow:auto;overscroll-behavior:contain}
+html body #npn button[data-nbgo=basics] {min-height:48px!important;color:#80331b!important}
+html body #npn button[data-nbgo=basics]:focus-visible {outline:2px solid #80331b!important}
+html body #ownPrompt{display:none}
+html body #ownPrompt:not([hidden]):has(+ #p-apt:not([hidden]) #firstHome:not(:empty)){
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+ background:#ffede6;color:#572e23;border-radius:16px;padding:12px 14px;margin:10px auto;
+ font-size:.95rem;line-height:1.45;font-weight:650;word-break:keep-all;max-width:680px;box-sizing:border-box}
+html body #ownPrompt button,html body #personalBasics button {font:inherit;font-weight:710;border:0;border-radius:13px;padding:11px 15px;min-height:46px;cursor:pointer;line-height:1.45}
+html body #personalBasics {width:min(380px,calc(100vw - 28px));box-sizing:border-box;border:1px solid #f2dfd5;border-radius:24px;background:#fffaf6;color:#211d2c;padding:0;margin:auto;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+html body #personalBasics::backdrop {background:#211d2c66}
+html body #personalBasics form{margin:0;padding:clamp(14px,5vw,24px);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+html body #personalBasics h2{font-size:1.35rem;line-height:1.4;margin:0}
+html body #personalBasics p{margin:9px 0 14px;font-size:.94rem;color:#4e485e}
+html body #personalBasics .onlyMe{font-size:.89rem;background:#ffede6;border-radius:14px;padding:12px;color:#683120}
+html body #personalBasics [role=status]{color:#a03714;font-weight:650}
+html body #personalBasics .basicLine{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-top:1px solid #f0dfd5}
+html body #personalBasics label,html body #personalBasics .basicLine div{display:flex;align-items:center;gap:7px;min-height:44px;font-size:1rem}
+html body #personalBasics label{font-weight:670;cursor:pointer}
+html body #personalBasics .basicLine div{flex:1 1 140px;min-width:0}
+html body #personalBasics input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#c44118}
+html body #personalBasics input[type=text]{min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:max(16px,1rem);border:1px solid #b9adad;background:white;color:#211d2c;text-align:right;border-radius:12px;min-height:46px;padding:8px}
+html body #personalBasics input::placeholder{color:#706778;font-size:.85rem}
+html body #personalBasics .basicLine span{flex:none;font-size:.94rem}
+html body #personalBasics .basicActions{display:flex;flex-wrap:wrap;gap:8px}
+html body #personalBasics button{background:#f3eae6;color:#422d27;flex:1 1 64px}
+html body #personalBasics button[type=submit]{flex:2 1 128px}
+html body #personalBasics button[type=submit],html body #ownPrompt button{background:linear-gradient(#cd4318,#b73b15);color:#fff}
+html body #personalBasics button:disabled{opacity:.62}
 </style>
 </body>
 </html>
