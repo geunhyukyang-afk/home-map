@@ -1,4 +1,4 @@
-/* 부동산 세금 계산 화면. 여는 법: window.openTax({kind,price,area,reg,first,buy,from,recent}) · 돈은 만원 단위로 받는다.
+/* 부동산 세금 계산 화면. 여는 법: window.openTax({kind,price,area,reg,first,buy,from,recent,home:{sg,rg,jb,n}}) · 돈은 만원 단위로 받는다.
    적은 값은 저장하지 않는다. 계산식은 tax.js */
 (()=>{
 'use strict';
@@ -34,6 +34,7 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage .pick button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EA);color:var(--brand-ink,#A83A16);font-weight:800}
 .taxPage input[type=month]{font-size:16px!important}
 @media(max-width:360px){.taxPage .pick:has(:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.taxPage .two.mon{grid-template-columns:minmax(0,1fr);gap:0}}
+.taxPage .pubs{margin:0 0 14px}.taxPage .pubs.wait{min-height:186px}.taxPage .res.tall{min-height:162px}.taxPage .pubs p{margin:0;font-size:15px;line-height:1.55;color:#4E5968}.taxPage .pubs select{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0;background:none;font:inherit;font-size:17px;font-weight:700;color:#191F28}.taxPage .pubs .f{margin-bottom:6px}.taxPage .pubs .pick b{display:block;font-size:16px;color:#191F28;letter-spacing:-.02em}.taxPage .pubs .pick button{min-height:58px;line-height:1.4}.taxPage .pubs>small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#4E5968}.taxPage [data-again]{min-height:46px;margin-top:8px;padding:0 16px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;font-weight:700;color:#191F28}.taxPage .res .wide{font-size:22px;line-height:1.4}
 .taxPage .ck{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.45}
 .taxPage .ck input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-ink,#A83A16)}
 .taxPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.5}
@@ -64,7 +65,61 @@ const num=raw=>{const s=String(raw||'').trim();return !s?0:/^\d{1,3}(\.\d{1,2})?
 const ym=(add=0)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+add);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const toEok=man=>man>0?String(+(man/10000).toFixed(4)):'';
 
-let V,kind,dlg;
+let V,kind,dlg,PUB=null;
+
+/* ── 단지의 공시가격(app/facts). 같은 면적도 층과 동에 따라 달라 최저와 최고만 있다 ── */
+const plain=v=>String(v||'').replace(/\([^)]*\)|\s|아파트$/g,'');
+// 시군구 안에서 동과 지번이 같은 단지 하나. 둘 이상이면 이름까지 같아야 하고, 읍면을 모르는 리는 이름도 견준다
+function findHome(list,h){
+  const last=String(h.rg||'').split(' ').at(-1),hit=[];
+  const alike=x=>{const a=plain(x[1]),b=plain(h.n);return a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))};
+  for(const code in list){
+    const [dong,rows]=list[code],full=(' '+h.rg).endsWith(' '+dong),ri=!full&&/리$/.test(last)&&dong.endsWith(' '+last);
+    if(full||ri)for(const x of rows)if(x[0]===h.jb&&(full||alike(x)))hit.push(x);
+  }
+  if(hit.length<2)return hit[0]||null;
+  const same=hit.filter(x=>plain(x[1])===plain(h.n));return same.length===1?same[0]:null;
+}
+async function loadPub(h){
+  if(!h||!/^\d{5}$/.test(h.sg||'')||!h.jb)return null;
+  const get=async f=>{const r=await fetch('facts/'+f);if(!r.ok)throw Error(f);return r.json()};
+  const [list,price,info]=await Promise.all([get(`homes/${h.sg}.json`),get(`prices/${h.sg}.json`),get('index.json')]);
+  const one=findHome(list,h),rows=one&&price[one[7]];
+  return rows?.length?{name:h.n,rows,asOf:info.prices.asOf,source:info.prices.source}:null;
+}
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}년 ${m}월 ${d}일`};
+function drawPub(){
+  const box=dlg?.querySelector('.pubs');if(!box)return;
+  if(!V.home){box.hidden=true;return}
+  box.hidden=false;box.classList.toggle('wait',PUB==='wait');
+  if(PUB==='wait'||PUB==='none'||PUB==='fail'){
+    box.innerHTML='<p></p>'+(PUB==='fail'?'<button type="button" data-again>다시 받기</button>':'');
+    box.firstChild.textContent=PUB==='wait'?'이 단지의 공시가격을 찾고 있어요':PUB==='fail'?'공시가격을 받지 못했어요':'이 단지의 공시가격은 확인하지 못했어요. 아래에 직접 적어 주세요';
+    return;
+  }
+  const r=PUB.rows[V.pubAt];
+  box.innerHTML=`<label class="f">전용면적<span class="box"><select data-area>${PUB.rows.map((x,i)=>`<option value="${i}"${i===V.pubAt?' selected':''}>${x[0]}㎡ (${comma(x[1])}세대)</option>`).join('')}</select></span></label>`+
+    (r[2]===r[3]?`<div class="pick"><button type="button" data-low>${words(r[2]*T.MAN)}</button></div>`:`<div class="pick"><button type="button" data-low>가장 낮은 집<b>${words(r[2]*T.MAN)}</b></button><button type="button" data-high>가장 높은 집<b>${words(r[3]*T.MAN)}</b></button></div>`)+'<small></small>';
+  box.querySelector(':scope>small').textContent=`${PUB.source}, ${day(PUB.asOf)} 기준. 시세가 아니에요.`;
+  markPub();
+}
+function markPub(){
+  const r=PUB?.rows?.[V.pubAt];if(!r)return;
+  for(const [k,i] of [['low',2],['high',3]])dlg.querySelector(`[data-${k}]`)?.setAttribute('aria-pressed',String(V.pub===r[i]*T.MAN));
+}
+function setPub(won){const e=dlg.querySelector('[data-m=pub]');e.value=toEok(won/T.MAN);read(e);sync()}
+function askPub(){
+  if(!V.home||(PUB&&PUB!=='fail'))return;
+  const mine=dlg;PUB='wait';drawPub();
+  loadPub(V.home).then(p=>p||'none',()=>'fail').then(p=>{
+    if(dlg!==mine)return;PUB=p;
+    if(p.rows){
+      let at=0;p.rows.forEach((x,i)=>{if(Math.abs(x[0]-V.area)<Math.abs(p.rows[at][0]-V.area))at=i});V.pubAt=at;
+      const r=p.rows[at];if(r[2]===r[3]&&!V.pub)V.pub=r[2]*T.MAN;
+    }
+    if(kind==='holding'){drawPub();if(V.pub)setPub(V.pub);else sync()}
+  });
+}
 const money=(k,t,ph='예 5.2',opt='')=>`<label class="f">${t}<span class="box"><input data-m="${k}" inputmode="decimal" autocomplete="off" placeholder="${ph}"><i>억</i></span><small data-say="${k}">${opt}</small></label>`;
 const count=(k,t,u,ph='0')=>`<label class="f">${t}<span class="box"><input data-n="${k}" inputmode="decimal" autocomplete="off" placeholder="${ph}"><i>${u}</i></span></label>`;
 const month=(k,t)=>`<label class="f">${t}<span class="box"><input data-d="${k}" type="month"></span></label>`;
@@ -74,7 +129,7 @@ const name=()=>pick('owners','집은 누구 이름으로 하나요?',[[1,'한 �
 
 const FORM={
   acquire:()=>money('price','살 값')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','둘 다 집을 산 적이 없어요 (생애최초)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
-  holding:()=>money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
+  holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
   transfer:()=>money('buy','산 값')+money('sell','팔 값')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요'),
   gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인신고 전후 2년 안이거나, 아이를 낳은 지 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 적힌 산출세액이에요')}</div>`,
   inherit:()=>money('estate','빚을 뺀 전체 재산','예 12')+money('finance','그 가운데 예금과 주식','없으면 비움')+tick('spouse','돌아가신 분의 배우자가 있어요')+count('kids','자녀 수','명')
@@ -92,6 +147,11 @@ const CALC={
       `${V.area?'':'전용면적을 적지 않아 85㎡ 이하로 계산했어요. '}${r.cut?'감면은 3개월 안에 들어가 3년 넘게 살아야 해요. ':''}${V.homes>1?'이사하느라 잠시 두 채인 경우는 한 채로 고르세요. ':''}중개보수와 등기 비용은 뺀 금액이에요.`);
   },
   holding(){
+    const w=PUB?.rows?.[V.pubAt];
+    if(!V.pub&&w){
+      const [a,b]=[w[2],w[3]].map(x=>T.holding({pub:x*T.MAN,owners:V.owners}));
+      return show('한 해 동안 내는 재산세',`<span class="wide">${won(a.property)}<br>~ ${won(b.property)}</span>`,b.jong?'종합부동산세는 따로 낼 수 있어요':'집의 층과 동에 따라 달라요','','위에서 공시가격을 고르면 그 집의 금액이 나와요. 집 한 채, 2026년 부과 기준이에요. 지난해 세금에 따른 상한과 지역자원시설세는 넣지 않았어요.');
+    }
     const r=T.holding({pub:V.pub,owners:V.owners,age:V.age||0,years:V.years||0});
     if(!r.ok)return r;
     if(!JONG&&r.jong)return show('한 해 동안 내는 재산세',won(r.property),'종합부동산세는 따로 내요',line('재산세',r.main)+line('도시지역분',r.city)+line('지방교육세',r.edu),
@@ -132,6 +192,7 @@ function result(){
   const bad=dlg.querySelector('[aria-invalid=true]'),r=bad?{why:'빨간 글씨로 표시된 칸을 고쳐 주세요'}:CALC[kind]();
   const box=dlg.querySelector('.res'),rows=dlg.querySelector('.rows'),note=dlg.querySelector('.taxNote'),more=dlg.querySelector('details');
   more.hidden=!!r.why;
+  box.classList.toggle('tall',kind==='holding'&&!!V.home&&PUB!=='none');
   if(r.why){box.innerHTML='<p></p>';box.firstChild.textContent=r.why;rows.innerHTML='';note.textContent=''}
   else{
     box.innerHTML=`<p>${r.cap}</p><strong>${r.sum}</strong><small>${r.sub}</small>`;
@@ -146,7 +207,7 @@ function sync(){
   const on={one:V.homes===1,many:V.homes>1,old:JONG&&V.owners===1&&V.pub>12*T.EOK,line:V.giver==='parent'||V.giver==='grand',prior:V.prior>=10000000};
   for(const e of dlg.querySelectorAll('[data-if]'))e.hidden=!on[e.dataset.if];
   for(const e of dlg.querySelectorAll('[data-if][hidden] [aria-invalid]'))e.removeAttribute('aria-invalid');
-  result();
+  markPub();result();
 }
 function read(e){
   const {m,n}=e.dataset;
@@ -173,6 +234,7 @@ function draw(){
   }
   const a=dlg.querySelector('a.go');a.textContent=LINK[kind][0];a.href=LINK[kind][1];
   sync();
+  if(kind==='holding'){if(PUB&&PUB!=='fail')drawPub();else askPub()}
 }
 function build(){
   dlg=document.createElement('dialog');dlg.className='taxPage';dlg.setAttribute('aria-labelledby','taxTitle');
@@ -181,9 +243,13 @@ function build(){
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset)dlg.close();
     else if(b.dataset.kind){kind=b.dataset.kind;draw();dlg.scrollTop=0}
+    else if('again' in b.dataset)askPub();
+    else if('low' in b.dataset||'high' in b.dataset)setPub(PUB.rows[V.pubAt]['low' in b.dataset?2:3]*T.MAN);
     else if(b.dataset.p){const v=b.dataset.v;V[b.dataset.p]=/^\d$/.test(v)?+v:v;sync()}
   });
-  dlg.addEventListener('input',e=>{read(e.target);sync()});
+  dlg.addEventListener('input',e=>{
+    if('area' in e.target.dataset){V.pubAt=+e.target.value;const r=PUB.rows[V.pubAt];drawPub();setPub(r[2]===r[3]?r[2]*T.MAN:0);dlg.querySelector('[data-area]').focus({preventScroll:true});return}
+    read(e.target);sync()});
   dlg.addEventListener('submit',e=>e.preventDefault());
   // 적은 돈은 화면을 닫으면 지운다
   dlg.addEventListener('close',()=>{dlg.remove();dlg=null});
@@ -195,6 +261,7 @@ window.openTax=(c={})=>{
   V={price,area:+c.area||0,homes:1,adj:!!c.reg,first:!!c.first,pub:0,owners:2,age:0,years:0,
     buy:man(c.buy)||price,sell:man(c.recent),cost:0,from:/^\d{4}-\d\d$/.test(c.from||'')?c.from:ym(),to:c.from?ym():ym(24),live:c.from?0:2,adjBuy:!!c.reg&&!c.from,
     amount:0,giver:'parent',wed:false,prior:0,priorTax:0,estate:0,finance:0,spouse:false,kids:0};
+  V.home=c.home?.jb?c.home:null;V.pubAt=0;PUB=null;
   kind=READY.includes(c.kind)?c.kind:READY[0];
   build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
   window.XBG?.browseTrail?.modal(dlg,()=>window.openTax(c));

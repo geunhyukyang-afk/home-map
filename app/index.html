@@ -2433,7 +2433,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.99</div></section>');
+    '<div class="version">커플부동산 · v105.00</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2983,7 +2983,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.99.febd6972ad73';
+  const installed='v105.00.a22d74a83eff';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4202,7 +4202,7 @@ function ownHTML(){if(!PRO)return '';const o=PRO.own,a=o&&APT.find(x=>x.id===o.i
   const tot=propTax(cur).sum;
   const [y,m]=String(o.d||'').split('-').map(Number),two=y?`${y+2}.${String(m).padStart(2,'0')}`:'';
   return `<p class="sec">우리 집</p><div class="card myf"><b style="font-size:16px">${esc(a.n)}</b><div class="mys2" style="margin-top:8px"><div><span>매수가</span><b>${kr(o.p)}</b></div><div><span>최근 실거래</span><b>${kr(cur)}</b></div><div><span>평가 손익</span><b class="${g>=0?'gu':'gd'}">${g>=0?'+':''}${g}%</b></div></div>
-   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가격을 시세의 69%로 가정, 집 한 채 기준, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p>${taxBtn({kind:"holding",price:o.p,buy:o.p,from:String(o.d||""),recent:cur,area:a.ar})}<button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
+   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가격을 시세의 69%로 가정, 집 한 채 기준, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p>${taxBtn({kind:"holding",price:o.p,buy:o.p,from:String(o.d||""),recent:cur,area:a.ar,home:taxHome(a)})}<button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
 const maxBuyRaw=()=>{RAWI=true;try{return maxBuy()}finally{RAWI=false}};
 const maxBuy=()=>{const c=aCash();if(!c)return 0;let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/100)*100};
 // ── 대출 예상: 누구 이름으로 얼마까지 · 후보 단지별 필요한 돈 · 은행별 ──
@@ -5994,7 +5994,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.99';let isAdmin=false;
+const BUILD='v105.00';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6280,6 +6280,7 @@ function propTax(P){const pub=P*.69,base=pub*(pub<=30000?.43:pub<=60000?.44:.45)
   else{t=base<=6000?base*.001:base<=15000?6+(base-6000)*.0015:base<=30000?19.5+(base-15000)*.0025:57+(base-30000)*.004}
   const city=base*.0014,edu=t*.2;return{pub:Math.round(pub),sum:Math.round(t+city+edu),comp:pub>120000}}
 // 세금 계산 창(tax-ui.js)을 여는 단추
+const taxHome=a=>({sg:a.sg||'',rg:a.rg||'',jb:a.jb||'',n:a.n||''});
 function taxBtn(c){return `<button type="button" class="taxOpen" data-tax="${esc(JSON.stringify(c))}">부동산 세금 계산</button>`}
 function taxHTML(P,ar){
  const a=buyCost(P,ar,MO().first),p=propTax(P);
@@ -7431,7 +7432,7 @@ function rkHTML(a,c){const P=c.P,o=c.q.best||{},ln=o.amt||0,r=o.r||4.5,cash=aCas
   if(ln)R.push(['b','실거주 전입',`대출 실행 후 6개월 내 전입${/디딤돌|보금자리/.test(o.n||'')?' · 정책대출은 1개월 내, 1년 이상 거주':''}`,'']);
   R.push(['b','매도 시 양도세','주택 수와 거주·보유 기간별 비과세 요건 확인','']);
   if(P>=90000)R.push(['b','공동명의','양도차익·보유세 분산 · 생애최초 감면은 부부 모두 무주택 요건','']);
-  return `<h3 class="h3b">자금 점검</h3><div class="ckt">${R.map(r=>ckr(...r)).join('')}</div>`}
+  return `<h3 class="h3b">자금 점검</h3><div class="ckt">${R.map(r=>ckr(...r)).join('')}</div>${taxBtn({price:P,area:a.ar||0,reg:!!a.reg,first:!!MO().first,home:taxHome(a)})}`}
 const CKS={g:'양호',b:'확인',r:'주의'};
 const ckr=(k,t,d,v)=>`<p><i class="ks ${k}">${CKS[k]}</i><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span>${v?`<em>${v}</em>`:''}</p>`;
 function imSteps(a){const f=a.inf||{},e=a.env||{},pk=parseFloat(a.park)||0,E=encodeURIComponent,S=[];
