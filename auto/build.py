@@ -161,6 +161,8 @@ for k,v in G.items():
     hit=by_identity.get(identify(k[:4],k[4],OLD)[0])
     if hit:places[hit[1]['id']]=(hit[0],hit[1]['n'],hit[1]['rg'],hit[1]['sg'],k[4],[[x[0],x[1],x[3],x[4],x[5]] for x in v])
 save_rank(places,datetime.now(KST).date(),True)
+from report import save as save_report
+save_report(places,datetime.now(KST).date())
 print({k:v['n'] for k,v in idx.items()},sum(os.path.getsize(f) for f in glob.glob('app/nat/*.json')))
 changed['addApt']-=changed['addVilla']
 Path('auto/x/published.json').write_text(json.dumps(changed))
