@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.56</div></section>');
+    '<div class="version">커플부동산 · v104.57</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.56.501c771f4eda';
+  const installed='v104.57.5f145df90f03';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4393,6 +4393,7 @@ function openCalendar(visit=null,focusPlan=null){
       ${unit?`<span id="${key}Size">${unit}</span>`:''}
       <span id="${key}Action">원 단지 다시 보기 <span aria-hidden="true">›</span></span>
      </button>
+     ${v.type==='임장'&&APT.some(a=>catalogId(a)===visitHome.home&&a.sg===visitHome.area&&(!visitHome.size||hasLinkedSize(a,visitHome.size)))?`<button type="button" class="planChecks" data-plan-checks data-plan-index="${i}" data-visit-home="${esc(visitHome.home)}" data-area="${esc(visitHome.area)}" aria-labelledby="${key}Check ${key}Title"><span id="${key}Check">임장 체크리스트 열기</span></button>`:''}
     </div>`
    }
    return `<${tag} ${att} class="planRow"><span class="color${planTypes.indexOf(v.type)}">${v.type}</span><span><small>${notice?calendarNoticeLabel(notice):(v.time||'종일')+' · '+(mine?'내 일정':'상대 일정')}</small><strong>${esc(v.title)}</strong>${v.place?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
@@ -4454,7 +4455,9 @@ function openCalendar(visit=null,focusPlan=null){
      message('전용 '+link.size+'㎡ 자료를 찾지 못했어요. 일정은 그대로 남아 있어요.',true);return
     }
     box.close();selectLinkedSize(a,link);cur='apt:'+a.id;SHI=a.id;SHT='price';aSheet();
-    if(!$('sheet').open)$('sheet').showModal();return
+    if(!$('sheet').open)$('sheet').showModal();
+    if(b.hasAttribute('data-plan-checks'))$('sh').querySelector('[data-open-checks]')?.click();
+    return
    }
    if(b.dataset.jump){
     e.stopPropagation();
@@ -5290,7 +5293,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.56';let isAdmin=false;
+const BUILD='v104.57';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7561,7 +7564,28 @@ function sizeNote(a){
 }
 const trS=a=>(a.tr||[]).slice().sort((p,q)=>ym(p[0])-ym(q[0])||(String(p[0]).localeCompare(String(q[0]))));
 let VSO=false,VSQ='',MAPO=false;
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sht]');if(!t)return;SHT=t.dataset.sht;aSheet();const h=$('sh').querySelector('.sht');if(h)h.scrollIntoView({block:'start'})});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sht]');if(!t)return;SHT=t.dataset.sht;aSheet();const h=$('sh').querySelector('.sht');if(h)h.scrollIntoView({block:'start'});
+ if(t.hasAttribute('data-open-checks')){
+   const list=$('sh').querySelector('.ckf[data-visit-id]');
+   if(!list||cur!=='apt:'+list.dataset.visitId)return;
+   list.open=true;
+   list.querySelector('summary')?.focus({preventScroll:true});
+   list.scrollIntoView({block:'start'})
+ }
+ if(t.hasAttribute('data-open-quote')){
+   const d=loanEditor;
+   if(!d||!loanOwner(d)||cur!=='apt:'+d.id||loanDrafts.has(d.key)||$('loanError').textContent)return;
+   const a=APT.find(v=>v.id===d.id),input=d.fields[0];
+   if(!a||priceSlot(a)!==d.key||!input.isConnected||input.value)return;
+   const price=priceSource(a).hi;
+   // Reflect only the price already used by aClass. No input event or stored override.
+   if(Number.isFinite(price)&&price>0&&parseEok(String(price/10000))===price){
+    input.value=String(price/10000);
+    $('loanStatus').textContent='신고 실거래가를 자동으로 채웠어요. 직접 바꾼 금액만 이 기기에 저장돼요.';
+    $('sh').querySelector('.sht [data-sht="loan"]')?.focus({preventScroll:true})
+   }
+ }
+});
 // 기존 hc-vs에는 단지 ID만 있다. 열려 있는 화면에서만 비교용 면적을 별도로 기억한다.
 const versusAreas=new Map();
 function vsOptions(a){
@@ -8446,6 +8470,10 @@ function aSheet(){
   const TB=[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지·기록']];
   const body={price:()=>`${SL('sheet-price-top',a,c)}${adHTML(a)}${isVl(a)?`<details class="vlw"><summary><b>빌라 계약 전 꼭 확인 4가지</b></summary><ol><li><b>위반건축물</b> 건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요.</li><li><b>대출 한도</b> 실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.</li><li><b>주차·승강기</b> 세대당 1대가 안 되는 곳이 많아요.</li><li><b>되팔기</b> 아파트보다 오래 걸려요. 전세가가 매매가의 80%를 넘으면 피하세요.</li></ol></details>`:''}<p class="nt" style="margin:6px 0 0">${AAP[priceSlot(a)]?'넣은 가격 '+kr(c.P)+' · ':''}${(t=>t&&t[1]?t[1]+'층 · ':'')(ltT(a))}${a.ar?'전용 '+arT(a.ar,true):'면적 미확인'} · 국토부 신고 거래</p>${szHTML(a)}${atnHTML(a)}${(j=>j?`<p class="pjl ${j.c}"><b>${j.w}</b> 계산 가격 ${kr(c.P)} · 최근 6개월 실거래 중간값 ${kr(j.base)} 대비 ${j.d>0?'+':''}${j.d}% <small>(${j.dt} 기준)</small></p>`:'')(prJ(a,c.P))}
    ${c.bad.length||c.unk.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}${c.unk.map(t=>`<em class="b">${esc(t)}</em>`).join('')}</div>`:''}
+   <div class="visitSteps">
+    ${Number.isFinite(a.ar)&&a.ar>0&&Number.isFinite(c.P)&&c.P>0?'<button type="button" data-sht="loan" data-open-quote>이 집 계산하기</button>':''}
+    <button type="button" data-sht="area" data-open-checks>임장 체크리스트</button>
+   </div>
    <h3 class="h3b">시세 흐름</h3>${chart3(a)}
    <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 미확인'}</small></h3><p class="nt">${T0.length?'선택한 전용면적의 신고 거래예요. 해제 표시가 있는 거래는 제외했어요.':'이 면적의 거래를 확인하지 못했어요. <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문 확인 ↗</a>'}</p>
    ${!T0.length?'':(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null;
@@ -8459,7 +8487,11 @@ function aSheet(){
    <p class="nt" id="loanError" role="alert"></p>
    <div id="loanStore"><span id="loanStatus" role="status">이 기기에만 저장돼요.</span>
     <button type="button" id="loanRetry" hidden>다시 저장</button><button type="button" id="loanLoad" hidden>기기 저장값 불러오기</button></div>
-   <div id="loanFigures">${loanFigures(a,c)}</div>`,
+   <div id="loanFigures">${loanFigures(a,c)}</div>
+   <div class="coupleNext">${visitActions(a,hs)}</div>
+   <div class="visitSteps">
+    <button type="button" data-sht="area" data-open-checks>임장 체크리스트</button>
+   </div>`,
    info:()=>`${chkHTML(a)}<details class="more"><summary>단지 기본 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
    area:()=>`${locationFacts(a)}${vHTML(a)}${infHTML(a)}${cmHTML(a)}${imHTML(a)}${SL('sheet-area',a,c)}${ckHTML(a)}`};
   $('sh').innerHTML=`<div class="grab"></div>
@@ -8471,7 +8503,7 @@ function aSheet(){
   <small>신고 실거래 · ${esc(NAT?.upd||'자료 기준일 미확인')} ${esc(a.period||'')}<br>${esc(a.rg)} ${esc(a.jb||'')} · <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문</a></small>${sizeNote(a)}</div>`:''}
   ${PRO?grdHTML(a,c):''}<div class="acn"><div><span>보유 자금</span><b class="${c.q.best.ok?'g':'r'}">${!aCash()?'조건 미입력':c.q.best.ok?'예산 이내':'부족'}</b></div><div><span>거래 기록</span><b>${reportedCount(a)}</b></div><div><span>전세가율</span><b>${jr?jr+'%':'-'}</b></div><div><span>역 도보</span><b>${a.w!=null?a.w+'분':'-'}</b></div></div>
   ${window.hcNaver(a)}<div class="abt">${vsButton(a)}</div>
-  <div class="coupleNext">${visitActions(a,hs)}</div>
+  ${SHT==='loan'?'':`<div class="coupleNext">${visitActions(a,hs)}</div>`}
   ${window.hcPairMember(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>둘만의 비밀 수첩${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
   <div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}" aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
@@ -12168,6 +12200,18 @@ main.wrap>#pendingNote.pendingChip::after{content:"›";font-size:1.25em;margin-
 #p-us #usv [data-k="my-compare"][open]{padding:0 0 16px;background:transparent;box-shadow:none}
 #p-us #usv [data-k="my-compare"][open]>summary{padding-inline:16px;background:#FFF2EE;border-radius:14px}
 #p-us #usv :focus-visible,main.wrap>#pendingNote:focus-visible{outline:3px solid #2B3A4A;outline-offset:-3px}
+</style>
+<style>
+#ourCalendar .planVisit .planChecks,#ourCalendar .planVisit .planHomeLink{min-height:46px;width:100%;border:0;border-radius:14px;background:#FFF2EE;color:#2B3A4A}
+#ourCalendar .planVisit .planChecks{margin-top:8px;background:#2B3A4A;color:#fff;font:inherit;font-weight:700}
+#sheet .shb .coupleNext{margin-top:24px}
+#sheet .shb .coupleNext [data-plan-visit]{background:#2B3A4A;color:#fff;border-radius:14px}
+
+#sheet .visitSteps{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+#sheet .visitSteps button{flex:1 1 8em;min-height:48px;font:inherit;font-weight:700;background:#2B3A4A;color:#fff;border:1px solid #2B3A4A;border-radius:14px;padding:10px;line-height:1.45;word-break:keep-all}
+#sheet .visitSteps [data-open-checks]{background:#fff;color:#2B3A4A;border-color:#D7DEE5}
+#sheet .ckf{scroll-margin-top:70px}
+#sheet .visitSteps button:focus-visible{outline:3px solid #F08A6C;outline-offset:2px}
 </style>
 <style id="pickle-navy-peach">
 /* ── Pickle: Dusty Navy · Soft Peach design refresh (style layer only) ──
