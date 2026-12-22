@@ -2431,7 +2431,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.93</div></section>');
+    '<div class="version">커플부동산 · v104.94</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2902,9 +2902,29 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     }catch{alert('요청을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
   }
 
-  function addMenu(){const m=$i('mnu');if(!m||$i('cplm'))return;if(/iPhone|iPad|iPod/.test(UA)&&!navigator.standalone){
-    const b=document.createElement('button');b.textContent='홈 화면에 추가하는 방법';b.onclick=()=>alert('Safari에서 공유 버튼을 누른 뒤 홈 화면에 추가를 선택하세요. 홈 화면에서 처음 열면 다시 로그인해야 할 수 있습니다.');m.append(b)}
-    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 바꾸기</button><button id="cplm">커플 연결</button><button id="accountSettings">계정 설정</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()})}
+  // 홈 화면에 추가: 설치 파일 없이 바로 넣는다. 이렇게 넣은 앱은 화면도 그림도 저절로 바뀐다.
+  let installAsk=null;
+  const atHome=()=>!!navigator.standalone||matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://io.github.geunhyukyangafk');
+  function homeButton(){
+    const m=$i('mnu');if(!m)return;
+    const ios=/iPhone|iPad|iPod/.test(UA),show=!atHome()&&!INAPP&&(ios||/Android/i.test(UA)||!!installAsk);
+    let b=$i('addHome');
+    if(!show){b?.remove();return}
+    if(b)return;
+    b=document.createElement('button');b.id='addHome';b.textContent=ios?'홈 화면에 추가하는 방법':'홈 화면에 추가';
+    b.onclick=async()=>{
+      if(ios){alert('Safari에서 공유 버튼을 누른 뒤 홈 화면에 추가를 선택하세요. 홈 화면에서 처음 열면 다시 로그인해야 할 수 있습니다.');return}
+      const ask=installAsk;
+      if(!ask){alert('브라우저 메뉴를 열고 홈 화면에 추가 또는 앱 설치를 눌러 주세요.');return}
+      installAsk=null;m.hidden=true;$i('mnb')?.setAttribute('aria-expanded','false');
+      try{await ask.prompt()}catch{}
+    };
+    m.insertBefore(b,$i('reviewChanges'))
+  }
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installAsk=e;if($i('cplm'))homeButton()});
+  addEventListener('appinstalled',()=>{installAsk=null;$i('addHome')?.remove()});
+  function addMenu(){const m=$i('mnu');if(!m||$i('cplm'))return;
+    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 바꾸기</button><button id="cplm">커플 연결</button><button id="accountSettings">계정 설정</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()});homeButton()}
   // 모두에게 같은 자료(공지·광고)는 pub, 오류 신고는 reports(관리자만 읽음), 나머지는 커플 공간
   async function changeMarks(uid,mutate,checkAudience){
     const space=CID;
@@ -2961,7 +2981,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.93.1650bc7b76a6';
+  const installed='v104.94.dff9a597f3a7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5817,7 +5837,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.93';let isAdmin=false;
+const BUILD='v104.94';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
