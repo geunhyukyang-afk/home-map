@@ -18,6 +18,16 @@ def moves(rows,today,days=30):
         # Several prices on one day have no single answer.
         if len({s[2] for s in last})>1 or len({s[2] for s in prev})>1:continue
         yield area,last[0],prev[0]
+def below(rows,today,days=30):
+    """Yields the latest sale and the highest earlier one held for the same area."""
+    areas=collections.defaultdict(list)
+    for area,price,floor,when,direct in rows:
+        if not direct and floor>2:areas[area].append((when,floor,price))
+    for area,sales in areas.items():
+        latest=max(s[0] for s in sales);last={s for s in sales if s[0]==latest};before=[s for s in sales if s[0]<latest]
+        if not before or not 0<=(today-day(latest)).days<=days or len({s[2] for s in last})>1:continue
+        high=max(before,key=lambda s:(s[2],s[0]));now=min(last)
+        if now[2]<high[2]:yield area,now,high
 def build(places,today,counted,top=10):
     """places: {id: (sido, name, region, sg, villa, rows)}"""
     lists=collections.defaultdict(list)
@@ -26,6 +36,11 @@ def build(places,today,counted,top=10):
         for area,last,prev in moves(rows,today):
             gap=last[2]-prev[2];key='up' if gap>0 else 'dn'
             if gap and (key not in best or abs(gap)>abs(best[key][5])):best[key]=[i,n,rg,sg,area,gap,list(last),list(prev)]
+        # Only the full collection holds enough months to name a highest sale.
+        if counted:
+            for area,last,high in below(rows,today):
+                gap=last[2]-high[2]
+                if 'pk' not in best or gap<best['pk'][5]:best['pk']=[i,n,rg,sg,area,gap,list(last),list(high)]
         recent=sum(0<=(today-day(r[3])).days<=30 for r in rows) if counted else 0
         if recent:best['vol']=[i,n,rg,sg,0,recent,max(r[3] for r in rows)]
         for key,row in best.items():
