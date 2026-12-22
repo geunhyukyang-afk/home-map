@@ -249,7 +249,7 @@ async function saveMembers(list,b){
  if(seq!==epoch||!owner)return;b.disabled=false;
  if(!ok){message('받은 기록을 남기지 못해 파일을 만들지 않았습니다. 연결을 확인하고 다시 눌러 주세요.',true);return}
  const day=t=>t?kst(t).toISOString().slice(0,10):'';
- saveSheet('커플부동산-회원-'+dayKey(Date.now()),[['이름(가림)','이메일','광고 수신','가입일','마지막 이용일','최근 100일 접속','커플 연결','운영체제','기종'],
+ saveSheet('이집볼까-회원-'+dayKey(Date.now()),[['이름(가림)','이메일','광고 수신','가입일','마지막 이용일','최근 100일 접속','함께 볼 사람 연결','운영체제','기종'],
   ...list.map(m=>[m.name,m.mail||'아직 없음',m.mkt?'동의':'거부',day(m.since),day(m.seen),Object.values(m.days).reduce((s,d)=>s+num(d?.n),0),m.pair?'연결':'혼자',[m.os,m.ver].filter(Boolean).join(' '),m.model])]);
  members=null;message('회원 정보를 받았습니다. 개인정보라 다 쓴 파일은 지워 주세요.')
 }
@@ -282,8 +282,8 @@ function memberBox(box,list){
  const b=el('button','누가 무엇을 했는지 보기');b.onclick=()=>openTab('history');
  const get=el('button','회원 정보 엑셀로 받기');get.onclick=()=>saveMembers(list,get);const two=el('div','','picks2');two.append(b,get);box.append(two)
 }
-const DID={join:'가입했습니다',agree:'바뀐 약관에 동의했습니다',visit:'앱을 열었습니다',space:'새 공간을 만들었습니다',joined:'커플로 연결했습니다',leave:'커플 연결을 끊었습니다',invite:'초대 링크를 만들었습니다',info:'정보를 바꿨습니다',ask:'함께 쓰는 정보를 바꾸자고 요청했습니다',accept:'상대의 변경 요청을 받아들였습니다',reject:'상대의 변경 요청을 거절했습니다',cancel:'변경 요청을 취소했습니다',cond:'집 찾는 조건을 바꿨습니다',basics:'나만 보는 기본 조건을 바꿨습니다',dates:'기념일을 바꿨습니다',note:'둘만의 글을 남겼습니다',pick:'집에 의견을 남겼습니다',goal:'희망 가격을 적었습니다',check:'가서 볼 것을 체크했습니다',guide:'계약 준비를 체크했습니다',plan:'달력 일정을 바꿨습니다',mark:'공고나 혜택에 표시했습니다',support:'문의를 보냈습니다',mkt:'마케팅 수신 설정을 바꿨습니다',out:'로그아웃했습니다',step:'집 찾기 단계가 바뀌었습니다',adm:'관리자 화면에서 바꿨습니다'};
-const KIND={some:'접속은 빼고','':'모든 활동',visit:'접속',join:'가입과 동의',info:'정보 변경',pair:'커플 연결',home:'집 고르기',adm:'관리자 변경'};
+const DID={join:'가입했습니다',agree:'바뀐 약관에 동의했습니다',visit:'앱을 열었습니다',space:'새 공간을 만들었습니다',joined:'함께 볼 사람과 연결했습니다',leave:'연결을 끊었습니다',invite:'초대 링크를 만들었습니다',info:'정보를 바꿨습니다',ask:'함께 쓰는 정보를 바꾸자고 요청했습니다',accept:'상대의 변경 요청을 받아들였습니다',reject:'상대의 변경 요청을 거절했습니다',cancel:'변경 요청을 취소했습니다',cond:'집 찾는 조건을 바꿨습니다',basics:'나만 보는 기본 조건을 바꿨습니다',dates:'기념일을 바꿨습니다',note:'둘만의 글을 남겼습니다',pick:'집에 의견을 남겼습니다',goal:'희망 가격을 적었습니다',check:'가서 볼 것을 체크했습니다',guide:'계약 준비를 체크했습니다',plan:'달력 일정을 바꿨습니다',mark:'공고나 혜택에 표시했습니다',support:'문의를 보냈습니다',mkt:'마케팅 수신 설정을 바꿨습니다',out:'로그아웃했습니다',step:'집 찾기 단계가 바뀌었습니다',adm:'관리자 화면에서 바꿨습니다'};
+const KIND={some:'접속은 빼고','':'모든 활동',visit:'접속',join:'가입과 동의',info:'정보 변경',pair:'함께 볼 사람 연결',home:'집 고르기',adm:'관리자 변경'};
 const kindOf=k=>['visit','out'].includes(k)?'visit':['join','agree','mkt'].includes(k)?'join':['info','ask','accept','reject','cancel','cond','basics','dates'].includes(k)?'info':['space','joined','leave','invite'].includes(k)?'pair':k==='adm'?'adm':'home';
 function pick(id,name,list,value,change){
  const s=el('select','');s.id=id;s.setAttribute('aria-label',name);
@@ -368,11 +368,11 @@ async function numbers(id,box){
  const why=count(quits.map(x=>WHY[x.why]||'고르지 않음'));card('탈퇴 이유',el('p','탈퇴 '+quits.length+'명 · 누구인지는 남기지 않습니다.'),bars(why,'명'));
  card('앱 오류',bars(rank(E)));
  $('n-get').onclick=()=>{
-  const S=[['커플부동산 이용 통계',dayText(keys[0])+' ~ '+dayText(keys.at(-1)),'받은 때 '+when(Date.now())],[],['날짜','이용자','접속','이용 시간(분)'],...D.map(([k,d])=>[k.replace(/(....)(..)(..)/,'$1-$2-$3'),d.u,d.n,Math.round(d.s/60)]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n])];
+  const S=[['이집볼까 이용 통계',dayText(keys[0])+' ~ '+dayText(keys.at(-1)),'받은 때 '+when(Date.now())],[],['날짜','이용자','접속','이용 시간(분)'],...D.map(([k,d])=>[k.replace(/(....)(..)(..)/,'$1-$2-$3'),d.u,d.n,Math.round(d.s/60)]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n])];
   const more=(t,rows)=>S.push([],[t,'수'],...rows);
   more('메뉴',rank(M));more('지역',rank(R));S.push([],['많이 보는 집','본 횟수','위치'],...homes(V));S.push([],['많이 찜한 집','찜한 횟수','위치'],...homes(HT));
   more('지금 단계',[...STEPS,'끝까지 옴'].map((t,i)=>[t,known.filter(m=>m.step===i).length]));more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)));more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))));more('기종',count(list.filter(m=>m.model).map(m=>m.model)));more('탈퇴 이유',why);more('앱 오류',rank(E));
-  saveSheet('커플부동산-통계-'+keys[0]+'-'+keys.at(-1),S);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
+  saveSheet('이집볼까-통계-'+keys[0]+'-'+keys.at(-1),S);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
  };
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(logs.length>=3000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':''))
 }
@@ -454,7 +454,7 @@ async function mail(id,box,ok){
   const title=t.value.trim(),url=u.value.trim(),n=Math.round(Number(d.value));let good=!!title&&n>=1&&n<=30;if(url)try{good=good&&new URL(url).protocol==='https:'}catch{good=false}
   if(!good){message('제목을 적고, 주소는 https로 시작하게, 기간은 1일에서 30일로 적어 주세요.',true);return}
   put('pub/msg',v,{id:Date.now().toString(36),title,body:b.value.trim(),url,at:Date.now(),end:dayStart(Date.now())+n*DAYMS-1},'수신에 동의한 회원에게 이 소식을 보일까요?\n'+title,'마케팅 소식 올림: '+title)},true]);
- box.append(c);message(ok||'"(광고) 커플부동산" 표시와 그만 받기 단추가 저절로 붙습니다. 밤 9시부터 아침 8시까지는 야간 수신에 따로 동의한 회원에게만 보입니다. 휴대전화 알림으로는 가지 않습니다.')
+ box.append(c);message(ok||'"(광고) 이집볼까" 표시와 그만 받기 단추가 저절로 붙습니다. 밤 9시부터 아침 8시까지는 야간 수신에 따로 동의한 회원에게만 보입니다. 휴대전화 알림으로는 가지 않습니다.')
 }
 async function faq(id,box,ok){
  const v=await readDoc('pub/faq');if(id!==requestNo||!owner)return;
