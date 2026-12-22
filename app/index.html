@@ -2446,7 +2446,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.24</div></section>');
+    '<div class="version">커플부동산 · v105.25</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2996,7 +2996,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.24.719e65c38ba5';
+  const installed='v105.25.39188b38fc51';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4387,7 +4387,7 @@ document.addEventListener('click',e=>{
  const h=e.target.closest?.('[data-tight-home]');if(h){const a=APT.find(x=>x.id===h.dataset.tightHome);mine.close();if(a)setTimeout(()=>openHome(a),60);return}
  const b=e.target.closest?.('[data-setrg]');if(!b)return;
  AF.rg=[b.dataset.setrg];NATSEL=[];store.set('hc-nat',NATSEL);TOPIDS=[];store.set('hc-af',AF);if(mine.open)mine.close();
- tab='apt';AVW='list';ASEG='';store.set('hc-tab',tab);store.set('hc-avw',AVW);natAuto();render();scrollTo(0,0);toast(b.dataset.setrg+'에서 찾을게요.')
+ tab='apt';AVW='list';ASEG='';store.set('hc-tab',tab);store.set('hc-avw',AVW);natAuto();render();scrollTo(0,0)
 });
 const beenThere=()=>!!pathSaw().went||pickedIds().some(id=>ckOf(me,id).length);
 function guideSteps(){
@@ -4549,7 +4549,7 @@ document.addEventListener('click',async e=>{
   const last=APT.find(a=>a.id===id)?.tr?.at(-1);if(last&&patch.i&&!mk(me,'apt-'+id).seen)saveMine('apt-'+id,{seen:String(last[0])})
  }
  const deal=window.X_dealAt?.();
- if(deal?.id===id)window.X_dealShow(id,deal.ar);else if($('sheet').open&&cur==='apt:'+id)aSheet();else if(tab==='apt')renderApt();
+ if(deal?.id===id)window.X_dealShow(id,deal.ar);else if($('sheet').open&&cur==='apt:'+id){justLiked=v==='yes'&&patch.i?id:v==='go'?justLiked:'';aSheet()}else if(tab==='apt')renderApt();
  toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?'처음으로 되돌렸어요.':v==='yes'?'찜했어요.':'뺐어요. 찜 화면에서 다시 넣을 수 있어요.')
 });
 // 단지 화면 맨 아래에 늘 붙어 있는 단추. 고른 뒤에는 다음에 할 일로 바뀐다.
@@ -6110,7 +6110,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.24';let isAdmin=false;
+const BUILD='v105.25';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7131,8 +7131,8 @@ function trustNote(a){
  if(!parseEok(AKB[priceSlot(a)]))miss.push('KB시세');
  if(commuters().some(w=>!aCm(a,w)?.real))miss.push('출근 시간');
  if(!NAT?.direct)miss.push('직거래 여부');
- const b=aClass(a).q?.best,pay=b?.pay?'<small class="payLine"><b>매달 갚을 돈</b> 약 '+Math.round(b.pay).toLocaleString()+'만 · 빌릴 돈 '+kr(b.amt)+'</small>':b?.ok?'<small class="payLine"><b>대출</b> 없이 살 수 있어요</small>':'';
- return pay+'<small class="trustWhy"><b>고른 까닭</b> 예산 안 · 최근 3개월 견줄 거래 '+trustRows(a).use.length+'건'+(a.ar<36?' · 전용 '+Math.round(a.ar/3.3058)+'평으로 작아요':'')+'</small><small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
+ const b=aClass(a).q?.best,pay=b?.pay?'<small class="payLine"><b>매달 갚을 돈</b> 약 '+Math.round(b.pay).toLocaleString()+'만 · <span class="nb">빌릴 돈 '+kr(b.amt)+'</span></small>':b?.ok?'<small class="payLine"><b>대출</b> 없이 살 수 있어요</small>':'';
+ return pay+'<small class="trustWhy"><b>고른 까닭</b> 예산 안 · 최근 3개월 <span class="nb">견줄 거래 '+trustRows(a).use.length+'건</span>'+(a.ar<36?' · 전용 '+Math.round(a.ar/3.3058)+'평으로 작아요':'')+'</small><small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
 }
 function mapChoices(L,mode){
  const rows=L.filter(x=>(ridePoint(x.a.ll)||x.a.wait)&&x.a.exact&&x.c.P>0&&(mode==='all'||!isPassed(x.a.id)));
@@ -10546,7 +10546,7 @@ function fairSync(key){
   if(box.dataset.fair!==key)return;
   const a=fairHomes.get(key),s=fairSaved(a);
   box.querySelectorAll('[data-fair-in]').forEach(i=>{if(i!==document.activeElement){i.value=s[i.dataset.fairIn]?s[i.dataset.fairIn]/10000:'';fairRead(i)}});
-  box.querySelector('.fairErr').textContent='';box.querySelector('.fairOut').innerHTML=fairResult(a)
+  fairShow(box,a)
  })
 }
 function fairStamp(key,k,has){
@@ -10563,7 +10563,28 @@ document.addEventListener('click',e=>{
  if(b.dataset.fairFix)i.value=String(Number(b.dataset.fairFix)/10000);else i.dataset.sure=b.dataset.fairSure;
  fairRead(i);i.dispatchEvent(new Event('change',{bubbles:true}))
 });
+// 읽지 못했거나 되물어야 하는 칸이면 물음을 돌려준다. 풀리기 전에는 저장하지 않는다.
+const fairOpen=new Set();
+function fairAsk(i,a){
+ const k=i.dataset.fairIn,raw=i.value.trim(),v=readEok(raw),was=fairSaved(a)[k],name=fairFields.find(f=>f[0]===k)[1];
+ i.setAttribute('aria-invalid',String(!!raw&&!v));
+ if(raw&&!v)return '<b>'+name+'</b>을 숫자로 적어 주세요. 1억 3,000만 원은 1.3이에요.'.replace('을 숫자',k==='kb'?'를 숫자':'을 숫자')+(was?' 저장된 값은 아직 '+kr(was)+'이에요.':'');
+ const P=trS(a).map(t=>+t[2]).filter(x=>x>0),L=P.slice(-10),hi=Math.max(...L)*3,lo=Math.min(...L)/3;
+ if(!v||v===was||!L.length||v<=hi&&v>=lo||i.dataset.sure===String(v))return '';
+ const near=[v/10,v*10,v/100,v*100].find(x=>Number.isInteger(x)&&x<=hi&&x>=lo);
+ return '<b>'+name+' '+kr(v)+'이 맞나요?</b> 최근 실거래는 '+kr(P.at(-1))+'이에요.<span>'+(near?'<button type="button" data-for="'+k+'" data-fair-fix="'+near+'">'+kr(near)+'으로 고치기</button>':'')+'<button type="button" data-for="'+k+'" data-fair-sure="'+v+'">맞아요</button></span>'
+}
+// 세 칸 가운데 하나라도 풀리지 않았으면 물음을 남기고, 옛값으로 낸 결과는 보이지 않는다.
+function fairShow(box,a){
+ const ask=[...box.querySelectorAll('[data-fair-in]')].map(i=>fairAsk(i,a)).find(Boolean)||'';
+ box.querySelector('.fairErr').innerHTML=ask;fairOpen[ask?'add':'delete'](priceSlot(a));
+ box.querySelector('.fairOut').innerHTML=ask?'<p class="nt">위의 값을 고치면 견줘 드려요.</p>':fairResult(a);
+ // 위의 "살지 정하기 전에"도 그 자리에서 같은 값으로 바꾼다.
+ const card=$('sh').contains(box)&&cur==='apt:'+a.id&&$('sh').querySelector('.decide');
+ if(card){const d=document.createElement('div');d.innerHTML=decideHTML(a,aClass(a));if(d.firstElementChild)card.replaceWith(d.firstElementChild)}
+}
 window.X_fairWord=a=>{
+ if(fairOpen.has(priceSlot(a)))return null;
  const s=fairSaved(a),v=s.buy||s.ask;if(!v)return null;
  const d=document.createElement('div');d.innerHTML=fairVerdict(a,s,v);
  const b=d.querySelector('b,strong')||d,text=b.textContent.trim();if(!text)return null;
@@ -10578,18 +10599,9 @@ document.addEventListener('change',e=>{
  const input=e.target.closest?.('[data-fair-in]');if(!input)return;
  const box=input.closest('[data-fair]'),a=fairHomes.get(box.dataset.fair),k=input.dataset.fairIn,err=box.querySelector('.fairErr');
  if(!a||!window.hcOwnsDevice?.())return;
- const raw=input.value.trim(),v=readEok(raw),key=priceSlot(a),was=fairSaved(a)[k],kept=was?' 저장된 값은 아직 '+kr(was)+'이에요.':'';
- // 읽지 못했거나 되묻는 동안에는 앞의 값으로 낸 결과를 보이지 않는다.
- const wait=()=>{box.querySelector('.fairOut').innerHTML='<p class="nt">값을 고치면 다시 견줘 드려요.</p>'};
- input.setAttribute('aria-invalid',String(!!raw&&!v));
- if(raw&&!v){err.textContent='숫자로 적어 주세요. 1억 3,000만 원은 1.3이에요.'+kept;wait();return}
- const P=trS(a).map(t=>+t[2]).filter(x=>x>0),odd=v&&P.length&&(v>Math.max(...P.slice(-10))*3||v<Math.min(...P.slice(-10))/3);
- if(odd&&input.dataset.sure!==String(v)){
-  const near=[v/10,v*10,v/100,v*100].find(x=>Number.isInteger(x)&&x<=Math.max(...P.slice(-10))*3&&x>=Math.min(...P.slice(-10))/3);
-  err.innerHTML='<b>'+kr(v)+'이 맞나요?</b> 최근 실거래는 '+kr(P.at(-1))+'이에요.<span>'+(near?'<button type="button" data-for="'+k+'" data-fair-fix="'+near+'">'+kr(near)+'으로 고치기</button>':'')+'<button type="button" data-for="'+k+'" data-fair-sure="'+v+'">맞아요</button></span>';wait();return
- }
- if(v&&raw!==String(v/10000)){input.value=String(v/10000)}fairRead(input);
- err.textContent='';
+ const key=priceSlot(a),v=readEok(input.value);
+ if(fairAsk(input,a)){fairShow(box,a);return}
+ if(v)input.value=String(v/10000);fairRead(input);
  const text=v?String(v/10000):'',name=k==='kb'?'hc-akb':'hc-aap';
  try{
   if(k!=='ask'){
@@ -10601,10 +10613,7 @@ document.addEventListener('change',e=>{
   one.at={...(one.at||{})};if(text)one.at[k]=planToday().slice(2).replace(/-/g,'.');else delete one.at[k];
   all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all))
  }catch{err.textContent='이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.';return}
- TOPIDS=[];box.querySelector('.fairOut').innerHTML=fairResult(a);
- // 위의 "살지 정하기 전에"도 그 자리에서 같은 값으로 바꾼다.
- const card=$('sh').contains(box)&&cur==='apt:'+a.id&&$('sh').querySelector('.decide');
- if(card){const d=document.createElement('div');d.innerHTML=decideHTML(a,aClass(a));if(d.firstElementChild)card.replaceWith(d.firstElementChild)}
+ TOPIDS=[];fairShow(box,a);
  // 같은 창에 자금 계산이 열려 있으면 같은 값을 바로 맞춘다.
  if(k!=='ask'&&loanEditor?.key===key&&!loanEditor.dirty.size&&$('sheet').open&&loanEditor.fields.every(f=>f.isConnected))applyLoanEdit(loanEditor,'load')
 });
@@ -10793,7 +10802,10 @@ function refreshVisitActions(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisitActions()});
 
+// 방금 볼래요를 누른 집은 창을 닫을 때까지 "살지 정하기 전에"를 본문 아래에 둔다. 보던 자리가 밀리지 않는다.
+let justLiked='';$('sheet').addEventListener('close',()=>{if(!$('sheet').open)justLiked=''});
 function aSheet(){
+ fairOpen.clear();
   if(cur==='apt:__matches')return showMatches();if(cur==='apt:__f')return afSheet();const a=APT.find(v=>'apt:'+v.id===cur);if(!a)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('sh').contains(ae))return;
   const c=aClass(a),K=aKB(a),mine=mk(me,'apt-'+a.id).i==='yes',hs=hearts(a.id).filter(u=>u===me||window.hcPairMember(u)),age=a.yr?now.getFullYear()-a.yr:null;
   if(mine&&ready){const t=(a.tr||[]).slice(-1)[0],sn=mk(me,'apt-'+a.id).seen;if(t&&sn!==String(t[0]))setTimeout(()=>saveMine('apt-'+a.id,{seen:String(t[0])}),0)}
@@ -10831,12 +10843,13 @@ function aSheet(){
   $('sh').innerHTML=`<div class="grab"></div>
   <div class="shh">${matchDetail===cur?'<button id="matchBack" class="matchBack" type="button">‹ 검색 결과</button>':`<span class="ss" style="margin:0">${esc(rgT(a))}</span>`}<span style="display:flex"><button class="hrt" style="position:static" data-heart="${a.id}" aria-pressed="${mine}" aria-label="찜">${mine?'♥':'♡'}</button><button class="x" id="close" aria-label="닫기">×</button></span></div>
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
-  <p class="akv"><b>${isVl(a)?'빌라':'아파트'}</b><span data-hh="${esc(factKey(a))}">${hhText(a)}</span>${age2}${a.far?`<br>용적률 ${esc(a.far)}${a.bcr?' · 건폐율 '+esc(a.bcr):''}`:''}${hs.length?`<span data-heart-names> · <b data-apt-who style="color:var(--red)">♥ ${hs.map(u=>esc(nm(u))).join('·')} 찜</b></span>`:''}</p>
+  <p class="akv"><b>${isVl(a)?'빌라':'아파트'}</b><span data-hh="${esc(factKey(a))}">${hhText(a)}</span>${age2}${a.far?`<br>용적률 ${esc(a.far)}${a.bcr?' · 건폐율 '+esc(a.bcr):''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names> · <b data-apt-who style="color:var(--red)">♥\u00a0${hs.map(u=>esc(nm(u))).join('·')}\u00a0찜</b></span>`:''}</p>
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a))+sizeNote(a)):''}
-  ${decideHTML(a,c)}
-  ${mine||!aCash()?'':`<button type="button" class="fitLine" data-sht="loan" data-open-quote><span>${c.q.best.ok?'우리 예산 안':'예산에 '+kr(Math.max(0,-c.q.best.gap))+' 모자라요'}<small>${c.q.best.ok&&c.q.best.pay>0?'매달 갚을 돈 약 '+won(c.q.best.pay):'내 돈에서 자세히 보기'}</small></span><i aria-hidden="true">›</i></button>`}
+  ${justLiked===a.id?'':decideHTML(a,c)}
+  ${mine&&justLiked!==a.id||!aCash()?'':`<button type="button" class="fitLine" data-sht="loan" data-open-quote><span>${c.q.best.ok?'우리 예산 안':'예산에 '+kr(Math.max(0,-c.q.best.gap))+' 모자라요'}<small>${c.q.best.ok&&c.q.best.pay>0?'매달 갚을 돈 약 '+won(c.q.best.pay):'내 돈에서 자세히 보기'}</small></span><i aria-hidden="true">›</i></button>`}
   <i class="shtTop" aria-hidden="true"></i><div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}"${k==='loan'&&quote?' data-open-quote':''} aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
+  ${justLiked===a.id?decideHTML(a,c):''}
   <div class="shTools"><div class="abt">${vsButton(a)}</div><div class="coupleNext">${visitActions(a,hs)}</div>${complexFor(a)?window.hcNaver(a):''}
   ${window.hcPairMember(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>둘만의 비밀 수첩${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:''}
   </div>
@@ -15817,6 +15830,7 @@ html[data-design] body .nearSales summary{min-height:48px;display:flex;align-ite
 #p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
 .savedAct{display:flex;padding:0 0 12px}.savedAct .vsadd{flex:1;min-height:44px;margin:0}
 .fairErr{margin:8px 0 0;font-size:14px;color:#A32020}.fairErr:empty{display:none}
+.nb{white-space:nowrap}
 .fairErr span{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fairErr button{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:#EEF0F4;color:#211D2C;font:inherit;font-weight:700}
 .fairIn label>small{display:block;min-height:18px;margin-top:4px;font-size:13px;font-weight:600;color:#4E485E}
 .fairMain{margin:14px 0 4px;font-size:15px}.fairMain strong{font-size:1.375rem;margin-left:4px}
