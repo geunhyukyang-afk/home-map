@@ -48,8 +48,6 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 
 const KIND=[['acquire','취득세','살 때'],['holding','보유세','갖고 있을 때'],['transfer','양도세','팔 때'],['gift','증여세','받을 때'],['inherit','상속세','물려받을 때']];
-// 공식 계산기와 맞춰 본 것만 연다. 홈택스 대조가 끝나면 나머지를 넣고 JONG 을 켠다
-const READY=['acquire','holding'],JONG=false;
 const W='https://www.wetax.go.kr/tcp/loi/J030801M01.do',H='https://hometax.go.kr/websquare/websquare.html?w2xPath=/ui/pp/index_pp.xml&tmIdx=41&';
 const LINK={acquire:['위택스에서 다시 계산하기',W],holding:['홈택스에서 종합부동산세 계산하기',H+'tm2lIdx=4113000000&tm3lIdx=4113030000'],transfer:['홈택스에서 다시 계산하기',H+'tm2lIdx=4104060000&tm3lIdx=4104060100'],gift:['홈택스에서 다시 계산하기',H+'tm2lIdx=4107050000&tm3lIdx=4107050200'],inherit:['홈택스에서 다시 계산하기',H+'tm2lIdx=4108040000&tm3lIdx=4108040200']};
 const comma=n=>Math.round(n).toLocaleString('ko-KR');
@@ -131,7 +129,7 @@ const FORM={
   acquire:()=>money('price','살 값')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
   holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
   transfer:()=>money('buy','산 값')+money('sell','팔 값')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요'),
-  gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인신고 전후 2년 안이거나, 아이를 낳은 지 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 적힌 산출세액이에요')}</div>`,
+  gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인 전후 2년 또는 출산 후 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 적힌 산출세액이에요')}</div>`,
   inherit:()=>money('estate','빚을 뺀 전체 재산','예 12')+money('finance','그 가운데 예금과 주식','없으면 비움')+tick('spouse','돌아가신 분의 배우자가 있어요')+count('kids','자녀 수','명')
 };
 const line=(k,v,minus)=>v?`<div class="ln"><span>${k}</span><b>${minus?'−':''}${won(v)}</b></div>`:'';
@@ -154,8 +152,6 @@ const CALC={
     }
     const r=T.holding({pub:V.pub,owners:V.owners,age:V.age||0,years:V.years||0});
     if(!r.ok)return r;
-    if(!JONG&&r.jong)return show('한 해 동안 내는 재산세',won(r.property),'종합부동산세는 따로 내요',line('재산세',r.main)+line('도시지역분',r.city)+line('지방교육세',r.edu),
-      '종합부동산세는 아래 홈택스에서 확인하세요. 집 한 채, 2026년 부과 기준이에요. 지난해 세금에 따른 상한과 지역자원시설세는 넣지 않았어요.');
     return show('한 해 동안 내는 세금',won(r.sum),r.jong?'재산세와 종합부동산세':'재산세만 내요. 종합부동산세는 없어요',
       line('재산세',r.main)+line('도시지역분',r.city)+line('지방교육세',r.edu)+line('종합부동산세',r.jong)+line('농어촌특별세',r.farm),
       '집 한 채, 2026년 부과 기준이에요. 2027년 종합부동산세 기준은 아직 다 정해지지 않았어요. 지난해 세금에 따른 상한과 지역자원시설세는 넣지 않았어요.');
@@ -165,7 +161,7 @@ const CALC={
     if(!V.from||!V.to)return {why:'산 때와 팔 때를 골라 주세요'};
     const r=T.transfer({buy:V.buy,sell:V.sell,cost:V.cost,from:V.from,to:V.to,live:V.live||0,adjBuy:V.adjBuy,owners:V.owners});
     if(!r.ok)return r;
-    const base=(V.live?'':'직접 산 햇수를 적으면 더 정확해요. ')+'집 한 채 기준이에요. '+(V.to>='2027'?'2026년 12월에 바뀐 법을 판 해에 맞춰 넣었어요. ':'')+'두 채 이상이거나 물려받은 집은 계산이 달라요.';
+    const base=(V.to>='2027'?'2027년부터는 새로 공포된 법으로 계산했고 홈택스와는 아직 맞춰 보지 못했어요. ':'')+(V.live?'':'직접 산 햇수를 적으면 더 정확해요. ')+'집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 계산이 달라요.';
     if(r.free==='loss')return show('팔 때 내는 세금','0원','남은 이익이 없어 세금이 없어요','',base);
     if(r.free==='one')return show('팔 때 내는 세금','0원',`${r.hold}년 갖고 12억 이하에 팔아 세금이 없어요`,line('남은 이익',r.gain),base);
     return show('팔 때 내는 세금',won(r.sum),r.exempt?'12억을 넘는 몫에만 매겨요':r.hold<2?'2년을 못 채워 높은 세율이에요':'비과세 조건을 못 채웠어요',
@@ -181,9 +177,9 @@ const CALC={
   inherit(){
     const r=T.inherit({estate:V.estate,finance:V.finance,spouse:V.spouse,kids:V.kids||0});
     if(!r.ok)return r;
-    return show('가족이 함께 내는 세금',won(r.sum),`빼 주는 돈 ${words(r.basic+r.mate+r.fin)}`,
-      line('기본 공제',r.basic,1)+line('배우자 공제',r.mate,1)+line('금융재산 공제',r.fin,1)+line('세금을 매기는 돈',r.base)+line('산출세액',r.raw)+line('제때 신고한 공제',r.discount,1),
-      '배우자와 자녀가 법으로 정한 비율대로 나누고, 6개월 안에 신고하는 기준이에요. 장례비, 미리 준 재산, 함께 산 집 공제는 넣지 않았어요.');
+    return show('가족이 함께 내는 세금',won(r.sum),`빼 주는 돈 ${words(r.funeral+r.basic+r.mate+r.fin)}`,
+      line('기본 공제',r.basic,1)+line('배우자 공제',r.mate,1)+line('금융재산 공제',r.fin,1)+line('장례비',r.funeral,1)+line('세금을 매기는 돈',r.base)+line('산출세액',r.raw)+line('제때 신고한 공제',r.discount,1),
+      '배우자와 자녀가 법으로 정한 비율대로 나누고, 6개월 안에 신고하는 기준이에요. 장례비는 법에서 정한 가장 적은 500만원만 뺐어요. 미리 준 재산과 함께 산 집 공제는 넣지 않았어요.');
   }
 };
 const BASIS={acquire:'지방세법',holding:'지방세법과 종합부동산세법',transfer:'소득세법(2026년 12월 22일 공포)',gift:'상속세 및 증여세법',inherit:'상속세 및 증여세법'};
@@ -204,7 +200,7 @@ function result(){
 }
 function sync(){
   for(const b of dlg.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',String(String(V[b.dataset.p])===b.dataset.v));
-  const on={one:V.homes===1,many:V.homes>1,old:JONG&&V.owners===1&&V.pub>12*T.EOK,line:V.giver==='parent'||V.giver==='grand',prior:V.prior>=10000000};
+  const on={one:V.homes===1,many:V.homes>1,old:V.owners===1&&V.pub>12*T.EOK,line:V.giver==='parent'||V.giver==='grand',prior:V.prior>=10000000};
   for(const e of dlg.querySelectorAll('[data-if]'))e.hidden=!on[e.dataset.if];
   for(const e of dlg.querySelectorAll('[data-if][hidden] [aria-invalid]'))e.removeAttribute('aria-invalid');
   markPub();result();
@@ -238,7 +234,7 @@ function draw(){
 }
 function build(){
   dlg=document.createElement('dialog');dlg.className='taxPage';dlg.setAttribute('aria-labelledby','taxTitle');
-  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 고르기">${KIND.filter(([k])=>READY.includes(k)).map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><p class="taxNote"></p><details><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
+  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 고르기">${KIND.map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><p class="taxNote"></p><details><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
   dlg.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset)dlg.close();
@@ -262,7 +258,7 @@ window.openTax=(c={})=>{
     buy:man(c.buy)||price,sell:man(c.recent),cost:0,from:/^\d{4}-\d\d$/.test(c.from||'')?c.from:ym(),to:c.from?ym():ym(24),live:c.from?0:2,adjBuy:!!c.reg&&!c.from,
     amount:0,giver:'parent',wed:false,prior:0,priorTax:0,estate:0,finance:0,spouse:false,kids:0};
   V.home=c.home?.jb?c.home:null;V.pubAt=0;PUB=null;
-  kind=READY.includes(c.kind)?c.kind:READY[0];
+  kind=KIND.some(([k])=>k===c.kind)?c.kind:'acquire';
   build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
   window.XBG?.browseTrail?.modal(dlg,()=>window.openTax(c));
 };

@@ -41,8 +41,11 @@ test('종합부동산세: 12억과 부부 18억 경계, 겹친 재산세 빼기'
   eq(pick(T.holding({pub:15*E}),'jong','farm'),[576000,115200]);
   eq(T.holding({pub:15*E,age:70,years:15}).jong,115200);
   eq(T.holding({pub:18*E,owners:2}).jong,0);
-  // 공시 20억 부부 반반: 각자 과표 6,000만 → 30만−108,000=192,000
-  eq(pick(T.holding({pub:20*E,owners:2}),'jong','farm'),[384000,76800]);
+  // 홈택스 간이세액계산(2026-12-23)과 대조. 홈택스는 1원, 우리는 고지 단위인 10원까지 버린다
+  for(const [pub,owners,want] of [[15,1,576001],[20,1,1896001],[30,1,6456001],[20,2,162924*2],[30,2,1173392*2],[40,2,2886000*2]]){
+    const r=T.holding({pub:pub*E,owners});eq([pub,owners,r.jong<=want&&want-r.jong<10*owners],[pub,owners,true]);
+  }
+  eq(pick(T.holding({pub:20*E,owners:2}),'jong','farm'),[325840,65160]);
 });
 const sale=o=>T.transfer({buy:8*E,sell:15*E,from:'2024-01',to:'2027-01',live:3,...o});
 test('양도세: 비과세 조건',()=>{
@@ -72,6 +75,16 @@ test('양도세: 10년 넘게 산 30억 이하 집은 2027년부터 2,500만원�
   const o={from:'2015-01',live:10};
   eq([sale({...o,to:'2026-12'}).basic,sale({...o,to:'2027-01'}).basic],[2500000,25000000]);
 });
+test('양도세: 홈택스 간편계산과 같은 값(2026-12-23)',()=>{
+  // 홈택스는 1원까지, 우리는 10원 미만을 버린다
+  for(const [o,want] of [
+    [{from:'2020-12',live:5},12456000],
+    [{from:'2020-12',live:0,adjBuy:true},221730000],
+    [{sell:9*E,from:'2025-12',live:0},58500000],
+    [{sell:9*E,from:'2026-02',live:0},68250000],
+    [{buy:5*E,sell:27*E,cost:3e7,from:'2012-11',live:11},70732220]])
+    eq(sale({to:'2026-12',...o}).income,want);
+});
 test('증여세: 공제와 세율',()=>{
   const g=o=>T.gift(o);
   eq(g({amount:5e7}).sum,0);
@@ -81,6 +94,7 @@ test('증여세: 공제와 세율',()=>{
   eq(g({amount:7*E,from:'spouse'}).sum,9700000);
   // 조부모 2억: 과표 1.5억 → 2,000만×1.3×0.97
   eq(g({amount:2*E,from:'grand'}).sum,25220000);
+  eq(g({amount:1237000000,extra:E}).sum,266556000);
   eq(g({amount:1e7+499999,from:'kin'}).sum,0);
   // 10년 안에 1억(산출세액 500만)을 받은 뒤 1억: 과표 1.5억 → 2,000만−500만
   eq(g({amount:E,prior:E,priorTax:5000000}).sum,14550000);
@@ -90,8 +104,10 @@ test('상속세: 공제와 세율',()=>{
   const h=o=>T.inherit(o);
   eq(h({estate:5*E,kids:1}).sum,0);
   eq(h({estate:10*E,spouse:true,kids:2}).sum,0);
-  // 15억, 자녀 둘: 과표 10억 → 2.4억×0.97
-  eq(h({estate:15*E,kids:2}).sum,232800000);
+  // 홈택스 간편계산(2026-12-23)과 대조
+  eq(h({estate:15*E,kids:2}).sum,231345000);
+  eq(h({estate:20*E,spouse:true,kids:2}).sum,127416420);
+  eq([h({estate:60*E,spouse:true,kids:1}).sum,h({estate:37*E,kids:7}).sum],[812860000,1079125000]);
   // 20억, 배우자와 자녀 둘: 배우자 몫 3/7
   eq(h({estate:20*E,spouse:true,kids:2}).mate,857142857);
   eq(h({estate:10*E,spouse:true}).basic,2*E);

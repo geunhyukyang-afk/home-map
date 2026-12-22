@@ -49,8 +49,9 @@ function holding({pub,owners=1,age=0,years=0}){
   let jong=0,farm=0;
   if(part>free){
     const b=mul(part-free,.6);
-    // 이미 낸 재산세 가운데 겹치는 몫(시행령 4조의3). 공시가격이 12억을 넘으면 겹치는 몫은 모두 0.4% 구간이다
-    const dup=mul(mul(b,fair),.004),raw=Math.max(0,step(b,JT)-dup);
+    // 이미 낸 재산세 가운데 겹치는 몫(시행령 4조의3). 내 몫의 재산세 × 겹치는 표준세액 ÷ 내 몫의 표준세액.
+    // 한 사람 몫이 9억을 넘으므로 겹치는 표준세액은 모두 0.4% 구간이다
+    const dup=Number(BigInt(Math.floor(main/owners))*BigInt(mul(mul(b,fair),.004))/BigInt(step(mul(part,fair),PT_STD))),raw=Math.max(0,step(b,JT)-dup);
     const old=owners===1?(age>=70?.4:age>=65?.3:age>=60?.2:0):0,kept=owners===1?(years>=15?.5:years>=10?.4:years>=5?.2:0):0;
     const one=cut10(raw-mul(raw,Math.min(.8,old+kept)));
     jong=one*owners;farm=cut10(mul(one,.2))*owners;
@@ -128,10 +129,11 @@ function inherit({estate,spouse=false,kids=0,finance=0}){
   const share=spouse?(kids?Math.floor(estate*3/(3+2*kids)):estate):0;
   const mate=spouse?Math.max(5*EOK,Math.min(share,30*EOK)):0;
   const fin=finance<=20000000?finance:Math.min(2*EOK,Math.max(20000000,mul(finance,.2)));
-  const free=Math.min(estate,basic+mate+fin),base=estate-free;
-  if(base<500000)return {ok:true,basic,mate,fin,base:0,raw:0,discount:0,sum:0};
+  // 장례비는 쓴 돈이 적어도 500만원을 빼 준다(시행령 9조)
+  const funeral=Math.min(estate,5000000),free=Math.min(estate-funeral,basic+mate+fin),base=estate-funeral-free;
+  if(base<500000)return {ok:true,funeral,basic,mate,fin,base:0,raw:0,discount:0,sum:0};
   const raw=step(base,GIFT),discount=mul(raw,.03);
-  return {ok:true,basic,mate,fin,base,raw,discount,sum:cut10(raw-discount)};
+  return {ok:true,funeral,basic,mate,fin,base,raw,discount,sum:cut10(raw-discount)};
 }
 
 const api={acquireRate,acquire,holding,transfer,stayRate,gift,inherit,EOK,MAN};
