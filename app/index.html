@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.52</div></section>');
+    '<div class="version">커플부동산 · v104.53</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.52.f626786cd576';
+  const installed='v104.53.654416c7599f';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4594,7 +4594,7 @@ function showAll(){
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.map(([ic,t,id])=>'<button type="button" class="mineRow" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('');
  mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 메뉴</h2></header>'+
  part('우리 집 찾기',[shortcuts[0],['route','임장 코스','route'],['date','청약 일정','week'],['home','맞춤 혜택','ben'],['calc','대출 계산기','calc']])+
- part('단지 살펴보기',[['route','지도에서 위치 보기','map'],['calc','거래 비교','rank'],['book','우리 기록','talk'],['book','계약 체크리스트','guide']])+
+ part('단지 살펴보기',[['route','지도에서 위치 보기','map'],['calc','거래 비교','rank'],['book','둘만의 비밀 수첩','talk'],['book','계약 체크리스트','guide']])+
  part('우리 정보',[['gear','내 정보 관리','setting'],['heart','커플 연결','couple'],['case','직장·거주 정보','work']])+
 
  part('고객지원',[['help','문의와 답변','support'],['book','이용약관','terms'],['person','개인정보 처리 안내','privacy']]);
@@ -5290,7 +5290,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.52';let isAdmin=false;
+const BUILD='v104.53';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7491,7 +7491,7 @@ function tkChips(){const q=TKQ.trim(),L=q?APT.filter(a=>(a.n+' '+(a.rg||'')+' '+
   return (L.map(tkChip).join('')||'<span class="off">검색 결과 없음</span>')+`<small class="nt" style="width:100%">${q?'검색 결과 '+L.length+'곳':'자동 선택: 찜 · 우리 글 · 오늘 추천 순위'} · 누르면 그 단지로 전환</small>`}
 function tkView(L){
   const A=id=>APT.find(x=>x.id===id),ours=comments.filter(c=>String(c.item).startsWith('apt:')&&A(c.item.slice(4))).map(c=>({c,a:A(c.item.slice(4))})).reverse();
-  return `<h3 class="h3b">우리 기록</h3>${ours.map(({c,a})=>tkRow(c,a)).join('')||'<p class="empty">아직 함께 남긴 기록이 없어요.</p><button data-avw="find" class="goRide">단지 찾아보기　›</button>'}`
+  return `<h3 class="h3b">둘만의 비밀 수첩</h3>${ours.map(({c,a})=>tkRow(c,a)).join('')||'<p class="empty">아직 함께 남긴 기록이 없어요.</p><button data-avw="find" class="goRide">단지 찾아보기　›</button>'}`
 }
 const RKT=[['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
 const RKD={news:['우리 후보 동네에 생긴 일(교통·개발·규제)을 모았어요.',''],up:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 비싸게 팔린 곳을 많이 오른 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','찾는 사람이 많은 곳이에요. 더 오르기 전에 볼지 판단할 때 써요.'],dn:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 싸게 팔린 곳을 많이 내린 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','싸게 살 기회일 수 있어요. 급매였는지, 낮은 층이었는지 확인해 보세요.'],peak:['지난 3년 중 가장 비쌌던 거래와 비교해 지금 얼마나 싼지예요. 많이 싸진 순서예요.','많이 빠진 곳은 기회이거나, 인기가 식은 곳이에요.'],vs:['마음에 드는 단지 2~3곳을 골라서 가격 흐름과 조건을 나란히 봐요.',''],mood:['지금 집을 사려는 사람과 팔려는 사람 중 누가 많은지, 안 팔린 새 집이 얼마나 있는지, 앞으로 새 집이 어디에 얼마나 나오는지예요.','사려는 사람이 적을수록 우리가 값을 깎기 쉬워요.']};
@@ -8143,7 +8143,7 @@ function doorsHome(recent,bar,search,note){
     <button type="button" ${pick?detail(pick):'data-avw="find"'}>${pick?'단지 보기':'지역 찾기'} ${art('chevron-right')}</button></div>
   </div>
   ${search}${bar([0,4,1,3])}
-  <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}우리 기록</button><button data-hub="calendar">${art('calendar-days')}우리 달력</button></div>
+  <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calendar">${art('calendar-days')}우리 달력</button></div>
   ${PRO?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
   ${window.hcPlacement('main')}
   ${rows?`<div class="hctitle"><b>${recent.length?'이어서 보기':'다른 단지 실거래'}</b><button data-avw="find">더 보기 ${art('chevron-right')}</button></div>${rows}`:''}
@@ -8231,10 +8231,10 @@ function lnkGrid(a){
 const Pm=s=>{const d=String(s).split('.').map(Number);return d[0]*12+(d[1]||1)-1+((d[2]||15)-1)/31};
 let CHP=store.get('hc-chp','all');
 function chart3(a){
-  const tr=(a.tr||[]).filter(t=>t[2]),fl=(a.fl||[]).filter(r=>r[1]),yh=(a.yh||[]).filter(r=>r[1]).map(r=>[String(r[0]).slice(-2)+'.07',r[1]]),K=aKB(a),ask=a.ask&&a.ask[0]?[a.ask[0],a.ask[1]||a.ask[0]]:null;
+  const tr=(a.tr||[]).filter(t=>Number.isFinite(+t[2])&&+t[2]>0),fl=(a.fl||[]).filter(r=>r[1]),yh=(a.yh||[]).filter(r=>r[1]).map(r=>[String(r[0]).slice(-2)+'.07',r[1]]),K=aKB(a),ask=a.ask&&a.ask[0]?[a.ask[0],a.ask[1]||a.ask[0]]:null;
 
   const nM=(now.getFullYear()%100)*12+now.getMonth()+(now.getDate()-1)/31;
-  if(tr.length+fl.length+yh.length<1)return `<p class="off" style="font-size:13px">거래 내역 없음</p>`;
+  if(tr.length+fl.length+yh.length<1)return `<p class="off" style="font-size:13px">그래프를 그릴 거래 자료가 부족해요.</p>`;
   let x0=Math.min(...tr.map(t=>Pm(t[0])),...fl.map(r=>Pm(r[0])),...yh.map(r=>Pm(r[0])));x0=Math.min(x0,nM-6);if(CHP!=='all')x0=Math.max(x0,nM-12*+CHP);const inX=m=>m>=x0-.5;
   {const f=(A,k)=>A.filter(r=>inX(Pm(r[k])));tr.splice(0,tr.length,...f(tr,0));fl.splice(0,fl.length,...f(fl,0));yh.splice(0,yh.length,...f(yh,0))}
   const V=[...tr.map(t=>t[2]),...yh.map(r=>r[1]),...fl.flatMap(r=>[r[1],r[2]].filter(Boolean)),...(ask||[]),...(K?[K]:[])];
@@ -8256,9 +8256,9 @@ function chart3(a){
   const y0=Math.floor(x0/12);
   let sm='';if(MV.length){const l=MV[MV.length-1],pv=MV.filter(r=>l[0]-r[0]>=9&&l[0]-r[0]<=15).pop();if(pv)sm=`<b class="${l[1]>=pv[1]?'up':'dn'}">${l[1]>=pv[1]?'▲':'▼'} ${Math.abs(Math.round((l[1]/pv[1]-1)*1000)/10)}%</b> 1년 전 대비`}
   const chp=`<div class="chp">${[['1','1년'],['3','3년'],['5','5년'],['10','10년'],['all','전체']].map(([k,t])=>`<button data-chp="${k}" aria-pressed="${CHP===k}">${t}</button>`).join('')}</div>`;
-  return chp+`<div class="chd">${lt?`<span>최근 실거래 <small>${esc(String(lt[0]))}</small></span><b>${kr(lt[2])}</b>`:''}${sm?`<em>${sm}</em>`:''}</div>
+  return chp+`<div class="chd">${lt?`<span>최근 실거래 <small>${esc(String(lt[0]))}</small></span><b>${kr(lt[2])} 원</b>`:''}${sm?`<em>${sm}</em>`:''}</div>
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="실거래가 그래프">${g}${xl}${area}${dots}${tip}</svg>
-  <small class="nt">${K?esc(aKBs(a))+' '+f1(K)+' · ':''}${ask?'호가 '+f1(ask[0])+' · ':''}${y0>=1000?y0:2000+y0}년부터 선은 달마다 마지막 실거래 · 점은 개별 거래</small>`;
+  <small class="nt">${K?esc(aKBs(a))+' '+kr(K)+' 원 · ':''}${ask?'호가 '+kr(ask[0])+' 원 · ':''}${y0>=1000?y0:2000+y0}년부터 · 선은 과거 연평균과 월별 마지막 거래, 점은 개별 거래예요.</small>`;
 }
 window.XW={get store(){return store},get esc(){return esc},get toast(){return toast},get APT(){return APT},get hearts(){return hearts},get heartStatus(){return heartStatus},get ltT(){return ltT},get KMAP(){return KMAP},get mk(){return mk},get me(){return me},get tab(){return tab},get cur(){return cur},get renderApt(){return renderApt},get aSheet(){return aSheet}};function trSum(a){
  const t=trS(a).filter(v=>v[2]>0),l=t.at(-1);if(!l)return null;
@@ -8438,20 +8438,20 @@ function aSheet(){
   if(cur==='apt:__matches')return showMatches();if(cur==='apt:__f')return afSheet();const a=APT.find(v=>'apt:'+v.id===cur);if(!a)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('sh').contains(ae))return;
   const c=aClass(a),K=aKB(a),mine=mk(me,'apt-'+a.id).i==='yes',hs=hearts(a.id).filter(u=>u===me||window.hcPairMember(u)),age=a.yr?now.getFullYear()-a.yr+1:null;
   if(mine&&ready){const t=(a.tr||[]).slice(-1)[0],sn=mk(me,'apt-'+a.id).seen;if(t&&sn!==String(t[0]))setTimeout(()=>saveMine('apt-'+a.id,{seen:String(t[0])}),0)}
-  const T0=a.tr.filter(t=>t[2]),tr=T0.slice().reverse(),mxp=Math.max(...T0.map(t=>t[2])),mnp=Math.min(...T0.map(t=>t[2]));
-  const info=[['종류',isVl(a)?'빌라 (연립·다세대)':null],['위치',a.rg],['역',a.st?`${a.st}${a.w!=null?' · 도보 '+a.w+'분':' · 거리 확인 필요'}`:'역 정보 미확인'],['사용승인',a.yr?`${a.yr}년 (${age}년차)`:null],['세대수',a.hh?`${a.hh.toLocaleString()}세대${a.h59?' (59㎡ '+a.h59+'세대)':''}`:null],['동수',a.dong?a.dong+'개':null],['최고층',a.top?a.top+'층':null],['전용면적',a.ar?`${arT(a.ar,true)}`:'면적 미확인'],['현관구조',a.door],['난방',a.heat||'확인 필요'],['주차',a.park?'세대당 '+a.park:null],['관리비',a.mf?a.mf:null],['용적률 / 건폐율',a.far?a.far+(a.bcr?' / '+a.bcr:''):null],['볼 층',a.top?`3 ~ ${a.top-1}층 (총 ${a.top}층)`:'3층 ~ 꼭대기 아래']].filter(r=>r[1]);
+  const T0=a.tr.filter(t=>Number.isFinite(+t[2])&&+t[2]>0),tr=T0.slice().reverse(),mxp=Math.max(...T0.map(t=>t[2])),mnp=Math.min(...T0.map(t=>t[2]));
+  const info=[['종류',isVl(a)?'빌라 (연립·다세대)':null],['위치',a.rg],['역',a.st?`${a.st}${a.w!=null?' · 도보 '+a.w+'분':' · 거리 확인 필요'}`:'역 정보 미확인'],['사용승인',a.yr?`${String(a.yr).replace(/년\s*$/,'')}년${Number.isFinite(age)&&age>0?' ('+age+'년차)':''}`:null],['세대수',a.hh?`${a.hh.toLocaleString()}세대${a.h59?' (59㎡ '+a.h59+'세대)':''}`:null],['동수',a.dong?a.dong+'개':null],['최고층',a.top?a.top+'층':null],['전용면적',a.ar?`${arT(a.ar,true)}`:'면적 미확인'],['현관구조',a.door],['난방',a.heat||'확인 필요'],['주차',a.park?'세대당 '+a.park:null],['관리비',a.mf?a.mf:null],['용적률 / 건폐율',a.far?a.far+(a.bcr?' / '+a.bcr:''):null],['볼 층',a.top?`3 ~ ${a.top-1}층 (총 ${a.top}층)`:'3층 ~ 꼭대기 아래']].filter(r=>r[1]);
 
   if(SHI!==a.id){SHI=a.id;SHT='price'}
-  const S3=trSum(a),age2=a.yr?` · ${a.yr}년 (${age}년차)`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
+  const S3=trSum(a),age2=a.yr?` · ${esc(String(a.yr).replace(/년\s*$/,''))}년${Number.isFinite(age)&&age>0?' ('+age+'년차)':''}`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
   const TB=[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지·기록']];
   const body={price:()=>`${SL('sheet-price-top',a,c)}${adHTML(a)}${isVl(a)?`<details class="vlw"><summary><b>빌라 계약 전 꼭 확인 4가지</b></summary><ol><li><b>위반건축물</b> 건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요.</li><li><b>대출 한도</b> 실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.</li><li><b>주차·승강기</b> 세대당 1대가 안 되는 곳이 많아요.</li><li><b>되팔기</b> 아파트보다 오래 걸려요. 전세가가 매매가의 80%를 넘으면 피하세요.</li></ol></details>`:''}<p class="nt" style="margin:6px 0 0">${AAP[priceSlot(a)]?'넣은 가격 '+kr(c.P)+' · ':''}${(t=>t&&t[1]?t[1]+'층 · ':'')(ltT(a))}${a.ar?'전용 '+arT(a.ar,true):'면적 미확인'} · 국토부 신고 거래</p>${szHTML(a)}${atnHTML(a)}${(j=>j?`<p class="pjl ${j.c}"><b>${j.w}</b> 계산 가격 ${kr(c.P)} · 최근 6개월 실거래 중간값 ${kr(j.base)} 대비 ${j.d>0?'+':''}${j.d}% <small>(${j.dt} 기준)</small></p>`:'')(prJ(a,c.P))}
    ${c.bad.length||c.unk.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}${c.unk.map(t=>`<em class="b">${esc(t)}</em>`).join('')}</div>`:''}
    <h3 class="h3b">시세 흐름</h3>${chart3(a)}
-   <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 미확인'}</small></h3><p class="nt">표시된 전용면적의 수록 거래입니다. 해제 표시가 있는 거래는 제외했어요.</p>
-   ${(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null;
-     return `<div class="ai"><div><span>수록 최고가</span><b>${kr(hi[0])} 원 <small>${esc(hi[1]||'')}</small></b></div><div><span>수록 최저가</span><b>${kr(lo[0])} 원 <small>${esc(lo[1]||'')}</small></b></div><div><span>수록된 최근 1년 거래</span><b>${y1}건</b></div>${gp!=null?`<div><span>호가 vs 실거래</span><b class="${gp>0?'up':'dn'}">${gp>0?'▲':gp<0?'▼':''}${Math.abs(gp)}%</b></div>`:''}</div>`})()}
-   <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>가격</th></tr></thead><tbody>${tr.map((t,i)=>`<tr class="${badFl(a,t[1])?'dim':''}${i>=8?' trx':''}"><td>${esc(t[0])}</td><td>${t[1]!=null?t[1]+'층'+(badFl(a,t[1])?' <small>제외층</small>':''):'-'}</td><td>${T0.length>1&&t[2]===mxp?'<i class="mx">최고</i>':T0.length>1&&t[2]===mnp?'<i class="mn">최저</i>':''}${kr(t[2])} 원</td></tr>`).join('')}</tbody></table>${tr.length>8?`<button class="amore" data-trall>거래 ${tr.length}건 전체 보기</button>`:''}
-   ${a.ask?`<h3 class="h3b">매물</h3>${fakeHTML(a,a.ask[0],'제일 싼 매물')}<div class="ai"><div><span>가격분포</span><b>${kr(a.ask[0])} ~ ${kr(a.ask[1])}</b></div>${a.ask[2]?`<div><span>매물수</span><b>${a.ask[2]}개</b></div>`:''}</div>`:''}
+   <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 미확인'}</small></h3><p class="nt">${T0.length?'선택한 전용면적의 신고 거래예요. 해제 표시가 있는 거래는 제외했어요.':'이 면적의 거래를 확인하지 못했어요. <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문 확인 ↗</a>'}</p>
+   ${!T0.length?'':(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null;
+     return `<div class="ai"><div><span>최고 실거래가</span><b>${kr(hi[0])} 원 <small>${esc(hi[1]||'')}</small></b></div><div><span>최저 실거래가</span><b>${kr(lo[0])} 원 <small>${esc(lo[1]||'')}</small></b></div><div><span>최근 1년 확인된 거래</span><b>${y1}건</b></div>${gp!=null?`<div><span>최근 실거래가 대비 호가</span><b class="${gp>0?'up':'dn'}">${gp>0?'▲':gp<0?'▼':''}${Math.abs(gp)}%</b></div>`:''}</div>`})()}
+   ${!tr.length?'':`<table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${tr.map((t,i)=>`<tr class="${badFl(a,t[1])?'dim':''}${i>=8?' trx':''}"><td>${esc(t[0])}</td><td>${t[1]!=null?t[1]+'층'+(badFl(a,t[1])?' <small>제외층</small>':''):'-'}</td><td>${T0.length>1&&t[2]===mxp?'<i class="mx">최고</i>':T0.length>1&&t[2]===mnp?'<i class="mn">최저</i>':''}${kr(t[2])} 원</td></tr>`).join('')}</tbody></table>${tr.length>8?`<button class="amore" data-trall>거래 ${tr.length}건 전체 보기</button>`:''}`}
+   ${a.ask?`<h3 class="h3b">매물 호가</h3>${fakeHTML(a,a.ask[0],'제일 싼 매물')}<div class="ai"><div><span>호가 범위</span><b>${a.ask[0]>0?kr(a.ask[0])+' 원':'미확인'}${a.ask[1]>0&&a.ask[1]!==a.ask[0]?' ~ '+kr(a.ask[1])+' 원':''}</b></div>${a.ask[2]?`<div><span>매물수</span><b>${a.ask[2]}개</b></div>`:''}</div>`:''}
    ${a.lst&&a.lst.length?`<h3 class="h3b">확인 매물 <small>직접 확인한 매물</small></h3><div class="ai">${a.lst.map(l=>`<div><span>전용 ${Math.round(l[0]/3.3058)}평 · ${esc(l[3]||'')}${l[2]?' · 관리비 '+l[2]+'만':''}${l[4]?`<small style="display:block;color:var(--sub);font-size:12.5px;margin-top:2px">${esc(l[4])}</small>`:''}</span><b style="white-space:nowrap">${kr(l[1])}</b></div>`).join('')}</div>`:''}
    ${volHTML(a)}${pyHTML(a)}${SL('sheet-price',a,c)}${lnkGrid(a)}`,
    loan:()=>`<div class="loanBasis" aria-live="polite">${describePrice(a)}</div>
@@ -8467,12 +8467,12 @@ function aSheet(){
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
   <p class="akv"><b>${isVl(a)?'빌라':'아파트'}</b>${a.hh?' · '+a.hh.toLocaleString()+'세대':''}${age2}${a.far?`<br>용적률 ${esc(a.far)}${a.bcr?' · 건폐율 '+esc(a.bcr):''}`:''}${hs.length?`<span data-heart-names> · <b data-apt-who style="color:var(--red)">♥ ${hs.map(u=>esc(nm(u))).join('·')} 찜</b></span>`:''}</p>
   ${S3?`<div class="contractHead"><small>전용 ${arT(a.ar,true)} · 최근 계약일 ${esc(S3.l[0])} · ${S3.same.length}건</small>
-  ${S3.same.map(t=>`<div><b>${kr(t[2])}</b><span>${t[1]?(t[1]<0?'지하 '+(-t[1]):t[1])+'층':'층 미확인'}</span></div>`).join('')}
+  ${S3.same.map(t=>`<div><b>${kr(t[2])} 원</b><span>${t[1]?(t[1]<0?'지하 '+(-t[1]):t[1])+'층':'층 미확인'}</span></div>`).join('')}
   <small>신고 실거래 · ${esc(NAT?.upd||'자료 기준일 미확인')} ${esc(a.period||'')}<br>${esc(a.rg)} ${esc(a.jb||'')} · <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문</a></small>${sizeNote(a)}</div>`:''}
   ${PRO?grdHTML(a,c):''}<div class="acn"><div><span>보유 자금</span><b class="${c.q.best.ok?'g':'r'}">${!aCash()?'조건 미입력':c.q.best.ok?'예산 이내':'부족'}</b></div><div><span>거래 기록</span><b>${reportedCount(a)}</b></div><div><span>전세가율</span><b>${jr?jr+'%':'-'}</b></div><div><span>역 도보</span><b>${a.w!=null?a.w+'분':'-'}</b></div></div>
   ${window.hcNaver(a)}<div class="abt">${vsButton(a)}</div>
   <div class="coupleNext">${visitActions(a,hs)}</div>
-  ${window.hcPairMember(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>상대에게 보이는 의견${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
+  ${window.hcPairMember(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>둘만의 비밀 수첩${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
   <div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}" aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
   <small class="nt">자료 · 국토교통부 신고 거래 / ${esc(NAT?.upd||"기준일 확인 필요")} · 해제 여부는 원문에서 확인하세요.</small>`;
@@ -10489,16 +10489,16 @@ function dealHTML(id,ar){
   <div class="shh"><span class="ss" style="margin:0">${esc(a.rg||'')}</span><button class="x" id="x-fd-x" aria-label="닫기">×</button></div>
   <h2 id="x-fd-t" style="margin:0">${esc(window.hcComplex(a)?.alias[0]||a.n)}</h2>
   ${window.hcComplex(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}　지번 · ${esc(a.jb)}</p>`:''}
-  <p class="akv"><b>${esc(h.ty)}</b>${a.yr?' · '+a.yr+'년':''} · 전용 ${arT(u.ar)}${a.st?' · '+esc(a.st)+'역'+(a.w!=null?' 걸어서 '+a.w+'분':''):''}</p>
+  <p class="akv"><b>${esc(h.ty)}</b>${a.yr?' · '+esc(String(a.yr).replace(/년\s*$/,''))+'년':''} · 전용 ${arT(u.ar)}${a.st?' · '+esc(a.st)+'역'+(a.w!=null?' 걸어서 '+a.w+'분':''):''}</p>
   <button class="chip x-fd-sv" aria-live="polite" data-fdsave="${esc(id)}" aria-pressed="${on}">${dealHeartLabel(on)}</button>
   <p class="fd-heart-note" role="status"></p>
   ${S.length>1?`<div class="x-fd-chips" role="group" aria-label="전용면적">${S.map(z=>`<button class="chip sm" data-fdeal="${esc(id)}" data-fsize="${z.ar}" aria-pressed="${z===u}">${areaChoice(z,S)}</button>`).join('')}</div>`:''}
-  ${document.documentElement.dataset.design==='7'?'<div class="focusPrice"><small>최근 신고 실거래 · '+esc(u.tr.at(-1)[0])+'</small><b>'+dayRange(u.tr).label+'</b></div>':''}
+  ${document.documentElement.dataset.design==='7'?'<div class="focusPrice"><small>최근 신고 실거래 · '+esc(u.tr.at(-1)[0])+'</small><b>'+dayRange(u.tr).label.replace(' ~ ',' 원 ~ ')+' 원</b></div>':''}
   ${nvU(a)?window.hcNaver(a):''}
   ${window.commuteButton(a)}
   ${document.documentElement.dataset.design==='7'&&!E.PRO?'<button type="button" class="budgetInside" data-start-home>우리 예산 입력하기　›</button>':''}
   ${document.documentElement.dataset.design==='7'?'':recordNote(a,u,null)}
-  <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>가격</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(String(t[0]))}</td><td>${fl(t[1])}</td><td>${rows.length>1&&mx!==mn&&t[2]===mx?'<i class="mx">최고</i>':rows.length>1&&mx!==mn&&t[2]===mn?'<i class="mn">최저</i>':''}${kr(t[2])} 원</td></tr>`).join('')}</tbody></table>
+  <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(String(t[0]))}</td><td>${fl(t[1])}</td><td>${rows.length>1&&mx!==mn&&t[2]===mx?'<i class="mx">최고</i>':rows.length>1&&mx!==mn&&t[2]===mn?'<i class="mn">최저</i>':''}${kr(t[2])} 원</td></tr>`).join('')}</tbody></table>
   <p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p>
   ${inApt?`<button class="btn" data-fdopen="${esc(id)}" style="margin-top:14px;width:100%;border:0">단지 상세 보기 · 자금과 입지까지</button>`:'<p class="nt">찜하면 추천 화면의 찜 목록에 담겨 자금·입지까지 볼 수 있어요</p>'}
   <p class="nt">자료 기준 · ${esc(E.NAT?.upd||'기준일 미확인')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p>
@@ -10620,7 +10620,7 @@ document.addEventListener('click',async e=>{
         recentIssue(origin,'전용 '+ar+'㎡ 거래를 현재 자료에서 찾지 못했어요.'+(available.length?' 같은 단지의 다른 면적을 선택해 보세요.':''),available);return
       }
     }
-    if(!byId(id)){toast(E.NAT?'이 단지 자료를 찾지 못했어요':'전국 자료를 불러오는 중이에요');return}
+    if(!byId(id)){toast(E.NAT?'단지 정보를 확인하지 못했어요. 단지명으로 다시 검색해 주세요.':IDXFAIL?'자료를 불러오지 못했어요. 다시 받기를 눌러 주세요.':'자료를 확인하고 있어요. 잠시 후 다시 선택해 주세요.');return}
     if(!openDeal(id,ar,b))toast(Number.isFinite(ar)&&ar>0?'전용 '+ar+'㎡ 자료가 없어요. 단지를 다시 검색해 주세요.':'면적을 확인할 수 없어요. 단지를 다시 검색해 주세요.');
   }
   else if(d.fdsave){
@@ -12101,6 +12101,11 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 }
 </style>
 
+<style>
+.tk.noteRow p{white-space:pre-wrap;overflow-wrap:anywhere}
+#firstHome .doorPair [data-avw="talk"]{white-space:normal;word-break:keep-all;line-height:1.4;height:auto;min-height:48px}
+#sheet .trt td:last-child,#x-fd-dlg .trt td:last-child,#sheet .ai b,#sheet .contractHead b,#x-fd-dlg .focusPrice b{white-space:normal;overflow-wrap:anywhere}
+</style>
 <style id="pickle-navy-peach">
 /* ── Pickle: Dusty Navy · Soft Peach design refresh (style layer only) ──
    Tokens: navy #2B3A4A / deep #1F2B38, peach #F08A6C / tint #FFF2EE,
