@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.49</div></section>');
+    '<div class="version">커플부동산 · v104.50</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.49.174f6a0f4e92';
+  const installed='v104.50.382ec22b1776';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5290,7 +5290,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.49';let isAdmin=false;
+const BUILD='v104.50';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12350,6 +12350,37 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 /* focus ring in peach-tinted navy */
 :focus-visible{outline-color:rgba(43,58,74,.55)}
 
+/* in-app map, visit records, calendar (remaining hard-coded green surfaces) */
+.calcLimit b{color:#2B3A4A}
+#pf .saveHint,#sf0 .saveHint{color:#2B3A4A!important;background:#FFF2EE!important}
+#p-apt .chip[data-rt][aria-pressed=true]{background:#2B3A4A;border-color:#2B3A4A;color:#fff}
+.homeModes{background:#F1F3F6;border-radius:14px}
+.homeModes [aria-pressed=true]{color:#fff;background:#2B3A4A}
+.mapResults .mapNotice,.recordBox p,.officeStatus{background:#FFF2EE;color:#2B3A4A}
+#houseCanvas{background:#F6F7F9;border-radius:20px}
+.housePin{background:#2B3A4A;color:#fff;border:2px solid #fff;border-radius:14px;box-shadow:0 3px 10px rgba(43,58,74,.25)}
+.recordBox{border:0;border-radius:20px;background:#FFFFFF;box-shadow:var(--np-shadow)}
+.recordBox summary{color:#2B3A4A}
+.recordBox button,.workLookup{color:#2B3A4A;background:#F1F3F6;border-radius:12px}
+.recordBox [data-applyrow]{background:#2B3A4A;color:#fff}
+.recordBox textarea,.recordBox input{border-color:#E7EAEE;border-radius:14px}
+.recordBox .txtfile{border-color:#E7EAEE;border-radius:14px}
+.mapResults .fitEntry{background:#2B3A4A;color:#fff}
+.adl button[data-adp]{color:#2B3A4A}
+#sf0 .workHours input,#sf0 .workHours select{background:#FFFFFF;border-color:#E7EAEE}
+#ourCalendar .planGrid button[aria-current=date]{box-shadow:inset 0 0 0 1.5px #F08A6C;color:#2B3A4A}
+#ourCalendar .planGrid button[aria-pressed=true]{color:#fff;background:#2B3A4A}
+#ourCalendar .planPrimary{background:#2B3A4A;color:#fff}
+#sh .noticeDates button[aria-pressed=false]{color:#fff;background:#2B3A4A}
+#sh .noticeDates a b{color:#2B3A4A}
+.noteScope input{accent-color:#2B3A4A}
+.noteScope:has(:checked){background:#FFF2EE;color:#2B3A4A;border-color:#F6D3C6}
+.tk.noteRow .tg{color:#2B3A4A}
+.coupleNext>[data-next-date]{background:#FFF2EE;color:#2B3A4A;border-color:#F6D3C6}
+.coupleNext>[data-next-date] small{color:#B4553A}
+.coupleNext>[data-next-date] b{color:#2B3A4A}
+.coupleNext>[data-plan-visit]{background:#FFFFFF;color:#2B3A4A;border-color:#E7EAEE}
+
 /* ── Motion · action feel (respects prefers-reduced-motion) ── */
 @media (prefers-reduced-motion: no-preference){
   button,.chip,.btn,.arc,.myr,.rkr,.tab,.hrt,.doorListing,.x-fd-it,.card,.goRide,.hcrow,.rgr,.tdr,.bsw,.itemGrid button,.myQuick button,.mySummary button,.myHub>.myr{
@@ -12357,6 +12388,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
   }
   button:active,.chip:active,.btn:active,.tab:active,.myr:active,.hrt:active,.doorListing:active,.x-fd-it:active,.goRide:active,.hcrow:active,.rgr:active,.tdr:active,.bsw:active,.itemGrid button:active,.myQuick button:active,.mySummary button:active,.myHub>.myr:active{transform:scale(.96)}
   .bnav .tab:active{transform:scale(.94)}
+  .bnav .tab,#p-apt>.aseg .tab,main section .sw2 button,#p-calc>.tabs button,.tabs .tab{transition:color 280ms cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.25,.8,.25,1),background-color 280ms cubic-bezier(.25,.8,.25,1),transform 220ms cubic-bezier(.34,1.56,.64,1)}
   .card:active,.doorPanel:active,.x-nc:active,.wt-card:active{transform:scale(.985)}
   .doorPanel:active{transform:scale(.985)}
   .lnk:active{opacity:.7}

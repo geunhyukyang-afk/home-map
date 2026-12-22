@@ -222,9 +222,9 @@ const arN=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Number(n.toFixed(
 const arT=v=>{const n=arN(v);return n==null?'-':n+'㎡'};
 const pyT=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?(n/3.3058).toFixed(1).replace(/\.0$/,'')+'평':null};
 const eokS=v=>v?(v/10000).toFixed(v%10000?1:0).replace(/\.0$/,'')+'억':'?';
-const BANDS=[['전체',0,1e9,'#1d2433'],['5억 이하',0,50000,'#2e9e5b'],['5~6억',50000,60000,'#3a7bd5'],['6~8억',60000,80000,'#e08a1e'],['8억 이상',80000,1e9,'#d64545']];
-const color=p=>!p?'#8a92a3':p<=50000?'#2e9e5b':p<=60000?'#3a7bd5':p<=80000?'#e08a1e':'#d64545';
-const GC=['#007e67','#3a7bd5','#d64545','#8a92a3'],GN=['예산 이내 추정','확인 필요','예산 초과','조건 밖'];
+const BANDS=[['전체',0,1e9,'#2B3A4A'],['5억 이하',0,50000,'#4A6B85'],['5~6억',50000,60000,'#6E8AA3'],['6~8억',60000,80000,'#C86B4E'],['8억 이상',80000,1e9,'#A9452C']];
+const color=p=>!p?'#8A93A0':p<=50000?'#4A6B85':p<=60000?'#6E8AA3':p<=80000?'#C86B4E':'#A9452C';
+const GC=['#2B3A4A','#5A7A94','#C86B4E','#8A93A0'],GN=['예산 이내 추정','확인 필요','예산 초과','조건 밖'];
 const MODES=[['전체',()=>true],['추천',a=>REC?.[a.id]?.[1]>0],['살 수 있는 곳',a=>REC?.[a.id]?.[0]===0]];
 function readRec(){
  const h=new URLSearchParams(location.hash.slice(1));REC=Object.create(null);
@@ -263,7 +263,7 @@ async function init(){
   if(innerWidth>=700)map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
   ps=new K.services.Places();geo=new K.services.Geocoder();
   clu=new K.MarkerClusterer({map,averageCenter:true,minLevel:10,gridSize:70,disableClickZoom:false,
-    styles:[{width:'46px',height:'46px',background:'#1d2433d9',borderRadius:'50%',color:'#fff',textAlign:'center',fontWeight:'700',lineHeight:'46px',fontSize:'13px'}]});
+    styles:[{width:'46px',height:'46px',background:'#2B3A4Ad9',borderRadius:'50%',color:'#fff',textAlign:'center',fontWeight:'700',lineHeight:'46px',fontSize:'13px'}]});
   // 지도 종류
   document.querySelectorAll('#lyr input[name=mt]').forEach(r=>r.onchange=()=>map.setMapTypeId(K.MapTypeId[r.value]));
   document.querySelectorAll('#lyr input[type=checkbox]').forEach(c=>c.onchange=()=>c.checked?map.addOverlayMapTypeId(K.MapTypeId[c.value]):map.removeOverlayMapTypeId(K.MapTypeId[c.value]));
