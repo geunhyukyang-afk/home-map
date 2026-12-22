@@ -65,23 +65,30 @@ def due(path,month,now):
 def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
     todo=[(kind,code,month) for kind in URL for code in sorted(codes) for month in months(now) if due(base/kind/f'{code}-{month}.json',month,now)]
     todo.sort(key=lambda t:(base/t[0]/f'{t[1]}-{t[2]}.json').exists())
-    end=time.monotonic()+seconds;refused={};count=collections.Counter()
+    end=time.monotonic()+seconds;refused={};count=collections.Counter();reached=[];missed=[]
+    def lost():
+        # 한 번도 닿지 못한 채 열 번 어긋나면 이 기계에서는 연결이 안 되는 것이므로 기다리지 않는다.
+        return not reached and len(missed)>=10
     def one(task):
         kind,code,month=task
-        if kind in refused or time.monotonic()>end:return 'later'
+        if kind in refused or time.monotonic()>end or lost():return 'later'
         for attempt in range(2):
             try:
                 got=collect(request,code,month,kind)
                 path=base/kind/f'{code}-{month}.json';path.parent.mkdir(parents=True,exist_ok=True)
                 tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(got,ensure_ascii=False,separators=(',',':')));tmp.replace(path)
+                reached.append(1)
                 return 'ok'
             except ProviderError as error:
                 refused[kind]=str(error);return 'refused'
             except Exception as error:
-                if attempt:return type(error).__name__
+                if attempt:
+                    if isinstance(error,OSError):missed.append(1)
+                    return type(error).__name__
                 time.sleep(1)
     with ThreadPoolExecutor(5) as pool:
         for result in pool.map(one,todo[:budget]):count[result]+=1
+    if lost():refused['net']='자료 서버에 연결 안 됨'
     return dict(count),refused,len(todo)-count['ok']
 
 def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
@@ -119,7 +126,9 @@ if __name__=='__main__':
     now=datetime.now(KST);codes=json.load(open('auto/codes.json'))
     count,refused,left=run(now,codes,request)
     done=publish(now,codes,{})
-    lines=[f'전세 자료 이번 처리 {count}, 남음 {left}, 올린 시군구 {done}']+[f'{NAME[k]} {v}' for k,v in refused.items()]
+    lines=[f'전세 자료 이번 처리 {count}, 남음 {left}, 올린 시군구 {done}']+[f"{NAME.get(k,'연결')} {v}" for k,v in refused.items()]
     print('\n'.join(lines))
+    if os.getenv('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('lost='+str(int('net' in refused)),file=f)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('\n'.join('- '+x for x in lines),file=f)
