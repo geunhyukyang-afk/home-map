@@ -379,7 +379,7 @@ function more(from){
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
   const [dong,name,yr]=h.name||[];
-  return `<article class="hit" data-hit="${from+i}"><h4>${esc(/^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨')}</h4><small>${esc([sgName(h.c).split(' ').slice(1).join(' '),dong].filter(Boolean).join(' '))} · 전용 ${size(h.ar)}㎡${yr?' · '+yr+'년에 지음':''}</small>
+  return `<article class="hit" data-hit="${from+i}"><h4>${esc(/^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨')}</h4><small>${esc([sgName(h.c).split(' ').slice(1).join(' '),dong].filter(Boolean).join(' '))} · 전용 ${size(h.ar)}㎡${yr?' · '+yr+'년\u00a0지음':''}</small>
   <strong>${price(h.last,wol)}</strong><p>${esc(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.odd?'<p class="bad">'+(h.odd>0?'같은 면적의 다른 계약('+won(h.odd)+')':'같은 단지의 다른 계약')+'과 값이 많이 달라요. 이유를 확인해 주세요.</p>':''}<p class="sale"></p></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
