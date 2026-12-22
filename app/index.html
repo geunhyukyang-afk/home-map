@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.08</div></section>');
+    '<div class="version">커플부동산 · v105.09</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.08.70e24b2ed3fb';
+  const installed='v105.09.360f06e98f5a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6068,7 +6068,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.08';let isAdmin=false;
+const BUILD='v105.09';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8503,6 +8503,27 @@ const factBox=window.X_facts=a=>{
  if(!done)setTimeout(()=>fillFacts(a),0);
  return '<section class="factBox" data-facts="'+esc(key)+'"><h3>단지 정보</h3><div>'+(done?factHTML(a,factDone.get(key)):'<p role="status">공공 자료에서 확인하고 있어요.</p>')+'</div></section>'
 };
+// 전세 신고 자료. 같은 단지, 같은 전용면적의 전세만 보인다. 갱신 계약은 새 계약과 값이 달라 따로 적는다.
+const rentFiles=new Map();
+function rentFile(name){
+ if(!rentFiles.has(name))rentFiles.set(name,fetch('rent/'+name+'.json',{cache:'no-cache'}).then(async r=>{if(r.status===404)return null;if(!r.ok)throw Error('rent');const d=await r.json();if(!d?.d||typeof d.d!=='object')throw Error('rent');return d}).catch(e=>{rentFiles.delete(name);throw e}));
+ return rentFiles.get(name)
+}
+const rentKey=a=>(isVl(a)?'v':'')+a.sg+'/'+String(a.identity||'').slice(0,16)+'/'+a.ar;
+const rentBox=window.X_rent=a=>{if(!a.sg||!a.identity||!(a.ar>0))return '';setTimeout(()=>fillRent(a),0);return '<section class="nearSales rentBox" data-rent="'+esc(rentKey(a))+'"><h3>전세는 얼마에 나갔나</h3><div><p class="nt" role="status">전세 신고 자료를 찾고 있어요.</p></div></section>'};
+function rentHTML(a,d){
+ if(!d)return '<p class="nt">확인 안 됨. 이 지역의 전세 신고 자료를 아직 받지 못했어요.</p>';
+ const L=(d.d[String(a.identity).slice(0,16)]||[]).find(x=>Math.abs(x[0]-a.ar)<.02)?.[1]||[],src='<p class="nt">같은 전용면적의 전세 신고, 최근 6개월. 월세가 섞인 계약은 뺐어요. 국토교통부 · '+esc(d.upd)+'</p>';
+ if(!L.length)return '<p class="nt">최근 6개월 안에 신고된 전세가 없어요.</p>'+src;
+ const S=trS(a).filter(x=>+x[2]>0),sale=S.filter(x=>!x[3]&&Number(x[1])>2).at(-1)||S.at(-1),fresh=L.filter(x=>!x[3]).at(-1),gap=sale&&fresh?sale[2]-fresh[2]:null;
+ return L.slice(-3).reverse().map(x=>'<p class="rentRow"><span><b>'+(x[3]?'갱신 계약':'새 계약')+'</b><small>'+esc(x[0])+' · '+(x[1]?(x[1]<0?'지하 '+-x[1]:x[1])+'층':'층 미확인')+'</small></span><strong>'+kr(x[2])+'</strong></p>').join('')+
+  (gap===null?'':'<p class="rentGap">'+(gap>0?'최근 매매 '+kr(sale[2])+' ('+esc(sale[0])+')보다 전세가 '+kr(gap)+' 낮아요.':gap<0?'전세가 최근 매매 '+kr(sale[2])+' ('+esc(sale[0])+')보다 '+kr(-gap)+' 높아요. 전세금을 돌려받기 어려울 수 있어요.':'최근 매매 '+kr(sale[2])+' ('+esc(sale[0])+')와 전세가 같아요. 전세금을 돌려받기 어려울 수 있어요.')+'</p>')+src
+}
+async function fillRent(a){
+ const key=rentKey(a),put=html=>document.querySelectorAll('[data-rent]').forEach(e=>{if(e.dataset.rent===key)e.lastElementChild.innerHTML=html});
+ try{put(rentHTML(a,await rentFile((isVl(a)?'v':'')+a.sg)))}
+ catch{put('<p class="nt" role="status">전세 신고 자료를 받지 못했어요.</p><button type="button" class="rentAgain">다시 받기</button>');document.querySelectorAll('.rentAgain').forEach(b=>b.onclick=()=>fillRent(a))}
+}
 async function fillFacts(a){
  const key=factKey(a),put=html=>document.querySelectorAll('[data-facts]').forEach(e=>{if(e.dataset.facts===key)e.lastElementChild.innerHTML=html});
  try{factDone.set(key,await loadFacts(a));put(factHTML(a,factDone.get(key)))}
@@ -10671,7 +10692,7 @@ function aSheet(){
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a))+sizeNote(a)):''}
   ${decideHTML(a,c)}
   ${window.X_fair(a)}
-  ${window.X_near?.(a,a.ar,trS(a))||''}
+  ${window.X_near?.(a,a.ar,trS(a))||''}${rentBox(a)}
   ${factBox(a)}
   ${PRO?grdHTML(a,c):''}<div class="acn"><div><span>보유 자금</span><b class="${c.q.best.ok?'g':'r'}">${!aCash()?'조건 미입력':c.q.best.ok?'예산 이내':'부족'}</b></div><div><span>거래 기록</span><b>${reportedCount(a)}</b></div><div><span>전세가율</span><b>${jr?jr+'%':'-'}</b></div><div><span>역 도보</span><b>${a.w!=null?a.w+'분':'-'}</b></div></div>
   ${window.hcNaver(a)}<div class="abt">${vsButton(a)}</div>
@@ -12886,7 +12907,7 @@ function dealHTML(id,ar){
   <p class="fd-heart-note" role="status"></p>
   ${window.X_priceHead(a,u.ar,u.tr.filter(t=>t[0]===u.tr.at(-1)[0]),window.X_lowNote(u.tr))}
   ${S.length>1?`<div class="x-fd-chips" role="group" aria-label="전용면적">${S.map(z=>`<button class="chip sm" data-fdeal="${esc(id)}" data-fsize="${z.ar}" aria-pressed="${z===u}">${areaChoice(z,S)}</button>`).join('')}</div>`:''}
-  ${window.X_fair({...a,ar:u.ar,tr:u.tr})+window.X_near(a,u.ar,u.tr)+window.X_facts({...a,ar:u.ar})}
+  ${window.X_fair({...a,ar:u.ar,tr:u.tr})+window.X_near(a,u.ar,u.tr)+window.X_rent({...a,ar:u.ar,tr:u.tr})+window.X_facts({...a,ar:u.ar})}
   <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>
   ${inApt?`<div class="dealNav" role="group" aria-label="이 평형 상세">
    ${[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지·기록']].map(([k,label])=>`<button type="button" data-fdopen="${esc(id)}" data-section="${k}">${label}</button>`).join('')}
@@ -15575,8 +15596,8 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 #gate #diffs .diffNote{margin:4px 2px 0;font-size:14px}
 /* 이 값이면 어떤가 */
 .fair{margin:14px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
-.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
-html[data-design] body .nearSales button,.nearOwn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;border-bottom:1px solid #EEF1F5;border-radius:0;background:none;color:#191F28;text-align:left;font-size:16px;box-shadow:none}
+.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales .rentRow{margin:0}.rentGap{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
+html[data-design] body .nearSales button,.nearOwn,.nearSales .rentRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;border-bottom:1px solid #EEF1F5;border-radius:0;background:none;color:#191F28;text-align:left;font-size:16px;box-shadow:none}
 html[data-design] body .nearOwn{margin:0 -8px;padding:9px 8px;width:auto;background:#FFF1EC;border:0;border-radius:12px}
 .nearSales span{min-width:0}.nearSales span:last-child{flex:none;text-align:right}.nearSales b,.nearSales strong{display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere}.nearSales small{display:block;font-size:13px;color:#4E5968;font-weight:500}
 html[data-design] body .nearSales summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;color:#A33A17}.nearSales .nt{margin:10px 0 0}.nearSales i{font-style:normal;white-space:nowrap}html[data-design] body .nearSales details{margin:0;padding:0;border:0}
