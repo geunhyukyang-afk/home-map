@@ -1,5 +1,5 @@
 """Collect free official data for the app. Each source stands alone: when one fails, its last good file stays."""
-import http.cookiejar,json,os,re,sys,threading,time,urllib.error,urllib.parse,urllib.request
+import hashlib,http.cookiejar,json,os,re,sys,threading,time,urllib.error,urllib.parse,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
@@ -73,22 +73,19 @@ class Run:
         except Exception as e:
             self.failed.append(name);print(f'::warning::{name} 마지막 자료 유지: {type(e).__name__} {str(e)[:160]}',flush=True)
 
-    def remember(self,path):
-        self.places=Places([dict(zip(COLUMNS,r)) for r in json.loads(path.read_text())])
+    def areas(self):
+        """Changes when districts are merged, split or renamed, so files sorted by district are made again."""
+        return hashlib.sha256(json.dumps(sorted(self.places.names.items()),ensure_ascii=False).encode()).hexdigest()[:12]
+    def same(self,name,uddi):
+        old=self.index.get(name,{})
+        return old.get('edition')==uddi and old.get('areas')==self.areas()
     def population(self):
-        pk='15099158'
-        try:eds=versions(pk)
-        except Exception:
-            if Path('auto/facts/places.json').exists():self.remember(Path('auto/facts/places.json'))
-            raise
-        last=max(eds);old=self.index.get('population',{})
-        saved=Path('auto/facts/places.json')
-        if old.get('asOf')==last and saved.exists():return self.remember(saved)
-        try:rows=build.table(download(pk,eds[last]))
-        except Exception:
-            # Yesterday's district codes still place everything else.
-            if saved.exists():self.remember(saved)
-            raise
+        pk='15099158';saved=Path('auto/facts/places.json')
+        # The last known district codes still place everything else when the portal does not answer.
+        if saved.exists():self.places=Places([dict(zip(COLUMNS,r)) for r in json.loads(saved.read_text())])
+        eds=versions(pk);last=max(eds);old=self.index.get('population',{})
+        if self.places and old.get('asOf')==last:return
+        rows=build.table(download(pk,eds[last]))
         self.places=Places(rows)
         write(saved,[[r[k].strip() for k in COLUMNS] for r in rows])
         year=str(int(last[:4])-1)+last[4:]
@@ -101,19 +98,19 @@ class Run:
         return f'{last} {len(now)}곳 {total:,}명, 1년 전 자리 못 찾은 인구 {lost}명'
     def homes(self):
         pk='15106861';uddi=newest(pk);old=self.index.get('homes',{})
-        if old.get('edition')==uddi:return
+        if self.same('homes',uddi):return
         rows=build.table(download(pk,uddi));out,kinds,lost=build.homes(rows,self.places)
         shrunk(old.get('total'),sum(kinds.values()))
         for c,t in out.items():write(OUT/'homes'/f'{c}.json',t)
         for f in (OUT/'homes').glob('*.json'):
             if f.stem not in out:f.unlink()
         day={v:k for k,v in versions(pk).items()}.get(uddi)
-        self.done('homes',edition=uddi,asOf=day,total=sum(kinds.values()),kinds=kinds,left=lost,districts=len(out),
+        self.done('homes',edition=uddi,areas=self.areas(),asOf=day,total=sum(kinds.values()),kinds=kinds,left=lost,districts=len(out),
             source='한국부동산원 공동주택 단지 식별정보 기본정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
         return f'{day} {kinds} 제외 {lost} 시군구 {len(out)}'
     def prices(self):
         pk='3073746';uddi=newest(pk);old=self.index.get('prices',{});homes=self.index.get('homes',{}).get('edition')
-        if old.get('edition')==uddi and old.get('homes')==homes:return
+        if self.same('prices',uddi) and old.get('homes')==homes:return
         table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
         if not table:raise RuntimeError('complex list missing')
         with tempfile.TemporaryDirectory() as d:
@@ -124,7 +121,7 @@ class Run:
         for c,t in out.items():write(OUT/'prices'/f'{c}.json',t)
         for f in (OUT/'prices').glob('*.json'):
             if f.stem not in out:f.unlink()
-        self.done('prices',edition=uddi,homes=homes,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
+        self.done('prices',edition=uddi,areas=self.areas(),homes=homes,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
             source='국토교통부 주택 공시가격 정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='세금과 보증 참고용 공시가격. 시세가 아님')
         return f'{base} 연결 {matched:,}호 연결 못 함 {missed:,}호 {stats}'
     def zones(self):
@@ -147,12 +144,12 @@ class Run:
             source='한국교육시설안전원 초등학교통학구역',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='실제 배정은 교육지원청 확인 필요')
         return f'{base} {len(found)}/{count}곳, 구역 {total}'
     def supply(self):
-        pk='15111714';uddi=newest(pk);old=self.index.get('supply',{})
-        if old.get('edition')==uddi:return
+        pk='15111714';uddi=newest(pk)
+        if self.same('supply',uddi):return
         rows,lost=build.supply(build.table(download(pk,uddi)),self.places)
         day={v:k for k,v in versions(pk).items()}.get(uddi)
         write(OUT/'supply.json',rows)
-        self.done('supply',edition=uddi,asOf=day,total=len(rows),units=sum(r[3] for r in rows),unplaced=lost,note='30세대 이상 공동주택 추정치. 기준일 뒤 바뀐 일정은 담기지 않음',
+        self.done('supply',edition=uddi,areas=self.areas(),asOf=day,total=len(rows),units=sum(r[3] for r in rows),unplaced=lost,note='30세대 이상 공동주택 추정치. 기준일 뒤 바뀐 일정은 담기지 않음',
             source='한국부동산원 주택공급정보 입주예정물량정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
         return f'{day} {len(rows)}곳 지역 못 찾음 {lost}'
     def schools(self):
