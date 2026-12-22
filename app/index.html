@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.15</div></section>');
+    '<div class="version">커플부동산 · v105.16</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.15.e4dc697d52c8';
+  const installed='v105.16.29f0df3b8537';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6078,7 +6078,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.15';let isAdmin=false;
+const BUILD='v105.16';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7080,7 +7080,7 @@ function trustNote(a){
  if(commuters().some(w=>!aCm(a,w)?.real))miss.push('출근 시간');
  if(!NAT?.direct)miss.push('직거래 여부');
  const b=aClass(a).q?.best,pay=b?.pay?'<small class="payLine"><b>매달 갚을 돈</b> 약 '+Math.round(b.pay).toLocaleString()+'만 · 빌릴 돈 '+kr(b.amt)+'</small>':b?.ok?'<small class="payLine"><b>대출</b> 없이 살 수 있어요</small>':'';
- return pay+'<small class="trustWhy"><b>고른 까닭</b> 예산 안 · 최근 3개월 견줄 거래 '+trustRows(a).use.length+'건</small><small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
+ return pay+'<small class="trustWhy"><b>고른 까닭</b> 예산 안 · 최근 3개월 견줄 거래 '+trustRows(a).use.length+'건'+(a.ar<36?' · 전용 '+Math.round(a.ar/3.3058)+'평으로 작아요':'')+'</small><small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
 }
 function mapChoices(L,mode){
  const rows=L.filter(x=>(ridePoint(x.a.ll)||x.a.wait)&&x.a.exact&&x.c.P>0&&(mode==='all'||!isPassed(x.a.id)));
@@ -7101,8 +7101,9 @@ function mapChoices(L,mode){
  if(affordable.length&&!sound.length)return {rows:[],msg:'예산 안 단지는 있지만 최근 3개월 거래가 적어 믿고 추천하기 어려워요. 예산 비교에서는 모두 볼 수 있어요.',budget:true};
  if(!fit.length)return {rows:[],msg:'추천 조건에 맞는 단지가 없어요. 예산 비교에서 가격을 살펴보세요.',budget:true};
  // 값이 싼 순으로 늘어놓으면 아주 작은 집만 앞에 온다. 둘이 살 만한 전용 15~39평을 먼저, 그 안에서 최근 거래순으로 본다.
- const roomy=a=>a.ar>=49&&a.ar<=132?0:1,easy=L=>L.sort((x,y)=>roomy(x.a)-roomy(y.a)||dealAt(y.a)-dealAt(x.a)||x.c.P-y.c.P);
- if(!active.length)return {rows:whyBack(window.XB_SORT?XB_SORT(easy(fit).map(x=>({...x,g:0,ct:0}))):easy(fit)),msg:(pairOn()?'두 분 모두 ':'')+'직장이 없어 출근은 빼고, 전용 15~39평에서 최근 거래된 곳부터 보여 드려요.'};
+ // 예산 안에 그런 집이 없으면 그다음으로 넓은 집부터 보인다.
+ const roomy=a=>a.ar>132?1:[49,36,26].findIndex(n=>a.ar>=n)*1+(a.ar>=26?0:4),easy=L=>L.sort((x,y)=>roomy(x.a)-roomy(y.a)||dealAt(y.a)-dealAt(x.a)||x.c.P-y.c.P);
+ if(!active.length)return {rows:whyBack(window.XB_SORT?XB_SORT(easy(fit).map(x=>({...x,g:0,ct:0}))):easy(fit)),msg:(pairOn()?'두 분 모두 ':'')+'직장이 없어 출근은 빼고, '+(fit.some(x=>!roomy(x.a))?'전용 15~39평에서 최근 거래된 곳부터 보여 드려요.':'예산 안에 전용 15평이 넘는 집이 없어 더 작은 집 가운데 넓은 편부터 보여 드려요.')};
  // 출근길이 확인된 곳을 먼저, 아직 확인 전인 곳은 직장까지 직선거리순으로 뒤에 둔다. 한도를 넘은 곳은 뺀다.
  const ready=active.every(w=>limOf(w)&&PRO.wt?.[w]?.in);
  const ranked=recTop(ready?sound:[]).filter(x=>!/[DEF]/.test(aGr(x.a,x.c).t||'')),seen=new Set(ranked.map(x=>x.a));
