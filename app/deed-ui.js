@@ -176,7 +176,7 @@ function result(){
   const J=photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()),G=group(J.items),stop=G.filter(g=>g.level==='stop').length,care=G.length-stop,out=dlg.querySelector('[data-out]');
   const gaps=J.gaps||[],clear=!G.length;
   const head=photo?(clear?'사진에서는 찾지 못했어요':'조심할 등기 '+G.length+'가지가 보여요'):stop?'돈 보내기 전에 풀 것 '+stop+'가지':care?'확인할 것 '+care+'가지':gaps.length?'다 읽지 못했어요':'적힌 걸림돌은 못 찾았어요';
-  const sub=photo?'사진은 잘못 읽거나 놓친 글자가 있을 수 있어요. 서류와 꼭 맞춰 보세요.':stop?'이 등기들이 지워지기 전에는 계약금을 보내지 마세요.':care?(use==='buy'?'계약 전에 하나씩 확인하세요.':'보증금을 넣어 집값과 견줘 보세요.'):gaps.length?'아래를 채운 뒤 다시 넣어 주세요.':'등기부에 안 나오는 위험도 있으니 아래를 마저 보세요.';
+  const sub=photo?'사진은 잘못 읽거나 놓친 글자가 있을 수 있어요. 서류와 꼭 맞춰 보세요.':stop?'이 등기들이 지워지기 전에는 계약금을 보내지 마세요.':care?(use==='buy'?'계약 전에 하나씩 확인하세요.':'보증금을 넣어 집값과 비교해 보세요.'):gaps.length?'아래를 채운 뒤 다시 넣어 주세요.':'등기부에 안 나오는 위험도 있으니 아래를 마저 보세요.';
   let h='<div class="res"><strong>'+head+'</strong><p>'+sub+'</p></div>';
   const warn=[...gaps];
   if(photo&&J.body)warn.push('요약이 아닌 쪽이 있어요. 줄이 그어진 등기는 지워진 것이니 빼고 보세요.');
@@ -185,7 +185,7 @@ function result(){
   if(warn.length)h+='<div class="err">'+warn.map(t=>'<p style="color:inherit">'+esc(t)+'</p>').join('')+'</div>';
   if(!photo)h+='<h3>누구 집인가요</h3>'+(J.owners.length?J.owners.map(o=>'<div class="ln"><span>'+esc(o.role||'소유자')+'</span><b>'+esc(o.n)+(J.owners.length>1&&o.share?' · '+esc(o.share):'')+'</b></div>').join('')+'<p>계약할 사람의 신분증, 돈 받는 계좌와 이름이 같은지 보세요.</p>':'<p>이름을 읽지 못했어요. 갑구의 마지막 소유자를 직접 봐 주세요.</p>')+'<div class="ln" style="margin-top:10px"><span>주소</span><b>'+esc(J.address||'못 읽음')+'</b></div>'+(J.day?'<div class="ln"><span>뗀 날</span><b>'+J.day.replace(/-/g,'.')+'</b></div>':'');
   if(G.length)h+='<h3>'+(photo?'사진에서 보인 것':'지금 남아 있는 등기')+'</h3>'+G.map(g=>card(g)).join('');
-  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 견주기':'빚과 살 값 견주기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div class="two">'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'살 값')+'</div><div class="sum" role="status" data-sum></div>';
+  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 비교하기':'빚과 살 값 비교하기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div class="two">'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'살 값')+'</div><div class="sum" role="status" data-sum></div>';
   const notes=[...(J.notes||[])];if(!photo&&use==='rent'&&J.type==='건물')notes.push('다가구 주택이면 다른 세입자의 보증금이 여기에 없어요. 집주인에게 확정일자 현황을 받아 보세요.');
   if(notes.length)h+='<h3>같이 볼 것</h3>'+notes.map(t=>'<p style="margin-bottom:6px">'+esc(t)+'</p>').join('');
   h+='<details><summary>등기부에 안 나오는 것</summary><p><b>집주인이 밀린 세금</b> · 압류되기 전에는 안 보여요. 납세증명서를 받아 보세요.</p><p><b>먼저 들어온 세입자</b> · 전입세대 확인서로 봐요.</p><p><b>불법으로 고친 건물</b> · 건축물대장에서 봐요.</p></details>';
@@ -199,7 +199,7 @@ function sum(J){
   const typed=!!dlg.querySelector('[data-in=debt]'),raw=k=>String(V[k]||'').trim(),n=k=>eok(V[k]),bad=['debt','dep','price'].filter(k=>dlg.querySelector('[data-in='+k+']')&&Number.isNaN(n(k)));
   for(const i of dlg.querySelectorAll('[data-in]')){const k=i.dataset.in,e=dlg.querySelector('[data-hint='+k+']');e.textContent=bad.includes(k)?'3.5처럼 숫자로 적어요.':raw(k)?won(n(k)):k==='debt'?'서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0':''}
   const debt=typed?n('debt'):J.debt.sum,dep=use==='rent'?n('dep'):0;
-  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(use==='rent'?'보증금과 집값을':'살 값을')+' 적으면 바로 견줘 드려요. 집값은 최근 실거래가로 적어요.</p>';return}
+  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(use==='rent'?'보증금과 집값을':'살 값을')+' 적으면 바로 비교해 드려요. 집값은 최근 실거래가로 적어요.</p>';return}
   const w=T.weigh(debt,dep,n('price'));
   if(use==='buy'){s.innerHTML=w.above?'<b>빚이 살 값보다 '+won(-w.room)+' 많아요</b><p>잔금으로 다 갚지 못할 수 있어요. 은행에서 남은 빚을 확인하기 전에는 계약하지 마세요.</p>':'<b>살 값 안에 있어요</b><p>빚이 살 값의 '+w.pct+'%예요. 잔금 날 갚고 지우는 것을 특약에 적으세요.</p>';return}
   const over=[w.priorOver?'먼저 돌려받을 돈이 집값의 '+T.HUG.prior+'%를 넘어요.':'',w.allOver?'보증금까지 더하면 집값의 '+T.HUG.all+'%를 넘어요.':''].filter(Boolean);

@@ -1,4 +1,4 @@
-name: 전세 신고 자료 수집
+name: 전세와 월세 신고 자료 수집
 on:
   schedule:
     - cron: '23 1,5,9,13,17,21 * * *'
@@ -27,11 +27,12 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: |
-            auto/r
-            auto/rv
-          key: rent1-${{ github.run_id }}-${{ github.run_attempt }}
+            auto/r2
+            auto/rv2
+            auto/ro2
+          key: rent2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            rent1-
+            rent2-
       - id: collect
         name: 빠진 시군구부터 받고 다 모인 시군구만 바꾸기
         env:
@@ -42,9 +43,10 @@ jobs:
       - uses: actions/cache/save@v4
         with:
           path: |
-            auto/r
-            auto/rv
-          key: rent1-${{ github.run_id }}-${{ github.run_attempt }}
+            auto/r2
+            auto/rv2
+            auto/ro2
+          key: rent2-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 검증된 자료 반영
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,7 +55,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/rent
           if ! git diff --cached --quiet; then
-            git commit -qm '전세 신고 자료 갱신'
+            git commit -qm '전월세 신고 자료 갱신'
             gh auth setup-git
             for i in 1 2 3; do
               git push origin HEAD:"$GITHUB_REF_NAME" && break

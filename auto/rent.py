@@ -1,9 +1,9 @@
-"""전세 신고 자료를 시군구마다 모아 app/rent 에 둔다. 저장소 뿌리에서 실행한다.
+"""전세와 월세 신고 자료를 시군구마다 모아 app/rent 에 둔다. 저장소 뿌리에서 실행한다.
 
 매매 수집과 따로 돈다. 한 시군구의 여섯 달을 모두 받았을 때만 그 시군구 파일을 바꾼다.
-월세가 섞인 계약은 전세와 견줄 수 없어 담지 않는다. 갱신 계약은 새 계약과 값이 달라 표시를 남긴다.
+월세가 섞인 계약은 전세와 견줄 수 없어 m으로 시작하는 파일에 따로 담는다. 갱신 계약은 새 계약과 값이 달라 표시를 남긴다.
 """
-import collections,json,os,threading,time,urllib.error,urllib.parse,urllib.request
+import collections,html,json,os,threading,time,urllib.error,urllib.parse,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
@@ -16,9 +16,12 @@ else:
     from paging import ProviderError,parse
 
 KST=timezone(timedelta(hours=9))
-URL={'r':'RTMSDataSvcAptRent/getRTMSDataSvcAptRent','rv':'RTMSDataSvcRHRent/getRTMSDataSvcRHRent'}
-NAME={'r':'aptNm','rv':'mhouseNm'}
-KEYS={'r':'RENT_KEY','rv':'VILLA_RENT_KEY'}
+URL={'r':'RTMSDataSvcAptRent/getRTMSDataSvcAptRent','rv':'RTMSDataSvcRHRent/getRTMSDataSvcRHRent','ro':'RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent'}
+NAME={'r':'aptNm','rv':'mhouseNm','ro':'offiNm'}
+# 받은 자료를 두는 자리. 월세를 함께 담으면서 모양이 바뀌어 옛 자리와 나눴다.
+RAW={'r':'r2','rv':'rv2','ro':'ro2'}
+HEAD={'r':'','rv':'v','ro':'o'}
+KEYS={'r':'RENT_KEY','rv':'VILLA_RENT_KEY','ro':'OFFICE_RENT_KEY'}
 MONTHS,KEEP,PAGE=6,5,1000
 
 def months(now):
@@ -29,7 +32,7 @@ def months(now):
     return out
 
 def rows(items,code,month,kind):
-    """전세 계약만 [동, 지번, 이름, 면적, 계약일, 층, 보증금, 갱신] 으로 바꾼다. 읽을 수 없는 줄 수를 함께 돌려준다."""
+    """[동, 지번, 이름, 면적, 계약일, 층, 보증금, 갱신, 월세, 지은 해] 로 바꾼다. 읽을 수 없는 줄 수를 함께 돌려준다."""
     out=[];bad=0
     for it in items:
         def g(k):return escape((it.findtext(k) or '').strip())
@@ -38,11 +41,12 @@ def rows(items,code,month,kind):
             when=date(int(g('dealYear')),int(g('dealMonth')),int(g('dealDay')))
             deposit=int(g('deposit').replace(',',''));monthly=int(g('monthlyRent').replace(',','') or 0)
             area=float(g('excluUseAr'));floor=int(g('floor') or 0);name=g(NAME[kind])
-            if when.strftime('%Y%m')!=month or not name or not g('umdNm') or not 0<area<2000 or deposit<0:raise ValueError
+            if when.strftime('%Y%m')!=month or not name or not g('umdNm') or not 0<area<2000 or deposit<0 or monthly<0:raise ValueError
         except ValueError:
             bad+=1;continue
-        if monthly or not deposit:continue
-        out.append([g('umdNm'),g('jibun'),name,area,when.strftime('%y.%m.%d'),floor,deposit,int(g('contractType')=='갱신')])
+        if not monthly and not deposit:continue
+        built=g('buildYear');built=int(built) if built.isdigit() else 0
+        out.append([g('umdNm'),g('jibun'),name,area,when.strftime('%y.%m.%d'),floor,deposit,int(g('contractType')=='갱신'),monthly,built])
     if bad>max(5,len(items)//50):raise ValueError('too many malformed rows')
     return out
 
@@ -63,8 +67,8 @@ def due(path,month,now):
     return month in months(now)[:3] and age>20*3600
 
 def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
-    todo=[(kind,code,month) for kind in URL for code in sorted(codes) for month in months(now) if due(base/kind/f'{code}-{month}.json',month,now)]
-    todo.sort(key=lambda t:(base/t[0]/f'{t[1]}-{t[2]}.json').exists())
+    todo=[(kind,code,month) for kind in URL for code in sorted(codes) for month in months(now) if due(base/RAW[kind]/f'{code}-{month}.json',month,now)]
+    todo.sort(key=lambda t:(base/RAW[t[0]]/f'{t[1]}-{t[2]}.json').exists())
     end=time.monotonic()+seconds;refused={};count=collections.Counter();reached=[];missed=[]
     def lost():
         # 한 번도 닿지 못한 채 열 번 어긋나면 이 기계에서는 연결이 안 되는 것이므로 기다리지 않는다.
@@ -75,7 +79,7 @@ def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
         for attempt in range(2):
             try:
                 got=collect(request,code,month,kind)
-                path=base/kind/f'{code}-{month}.json';path.parent.mkdir(parents=True,exist_ok=True)
+                path=base/RAW[kind]/f'{code}-{month}.json';path.parent.mkdir(parents=True,exist_ok=True)
                 tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(got,ensure_ascii=False,separators=(',',':')));tmp.replace(path)
                 reached.append(1)
                 return 'ok'
@@ -91,37 +95,42 @@ def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
     if lost():refused['net']='자료 서버에 연결 안 됨'
     return dict(count),refused,len(todo)-count['ok']
 
-def pack(rows):
-    """날짜, 층, 값, 종류가 같은 줄은 건수로 묶고, 최근 것이 모두 갱신이면 마지막 새 계약도 남긴다."""
+def pack(rows,w=3):
+    """날짜, 층, 값, 종류가 같은 줄은 건수로 묶고, 최근 것이 모두 갱신이면 마지막 새 계약도 남긴다. w는 갱신 표시 앞의 칸 수."""
     same=collections.Counter(tuple(r) for r in rows);order=sorted(same);keep=order[-KEEP:]
-    fresh=[r for r in order if len(r)<4]
+    fresh=[r for r in order if len(r)<=w]
     if fresh and fresh[-1] not in keep:keep=[fresh[-1]]+keep[1:]
-    return [list(r)+([] if same[r]<2 else [0]*(4-len(r))+[same[r]]) for r in keep]
+    return [list(r)+([] if same[r]<2 else [0]*(w+1-len(r))+[same[r]]) for r in keep]
 
 def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
     out.mkdir(parents=True,exist_ok=True);done=collections.Counter();window=months(now)
     for kind in URL:
         for code in codes:
-            files=[base/kind/f'{code}-{m}.json' for m in window]
-            target=out/f"{'v' if kind=='rv' else ''}{code}.json"
+            files=[base/RAW[kind]/f'{code}-{m}.json' for m in window]
+            target=out/f"{HEAD[kind]}{code}.json"
             if all(f.exists() for f in files):
-                homes=collections.defaultdict(lambda:collections.defaultdict(list))
+                whole,monthly=[collections.defaultdict(lambda:collections.defaultdict(list)) for _ in '12'];names={}
                 for f in files:
-                    for umd,jb,name,area,day,floor,deposit,renew in json.loads(f.read_text()):
-                        ref=identify((code,umd,jb,name),kind=='rv',prior)[1]
-                        homes[ref[:16]][area].append([day,floor,deposit]+([1] if renew else []))
-                data={k:[[area,pack(v)] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
+                    for umd,jb,name,area,day,floor,deposit,renew,month,built in json.loads(f.read_text()):
+                        ref=identify((code,umd,jb,name),kind!='r',prior)[1][:16]
+                        names[ref]=[html.unescape(umd),html.unescape(name)]+([built] if built else [])
+                        (monthly if month else whole)[ref][area].append([day,floor,deposit]+([month] if month else [])+([1] if renew else []))
                 upd=datetime.fromtimestamp(min(f.stat().st_mtime for f in files[:2]),KST).strftime('%y.%m.%d')
-                target.write_text(json.dumps({'upd':upd,'from':window[-1][2:4]+'.'+window[-1][4:],'d':data},ensure_ascii=False,separators=(',',':')))
+                head={'upd':upd,'from':window[-1][2:4]+'.'+window[-1][4:]}
+                def save(path,homes,w,more={}):
+                    data={k:[[area,pack(v,w)] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
+                    path.write_text(json.dumps({**head,**more,'d':data},ensure_ascii=False,separators=(',',':')))
+                save(target,whole,3);save(target.with_name('m'+target.name),monthly,4,{'n':dict(sorted(names.items()))})
             if target.exists():done[kind]+=1
-    (out/'index.json').write_text(json.dumps({'apt':done['r'],'villa':done['rv'],'of':len(codes)}))
+    (out/'index.json').write_text(json.dumps({'apt':done['r'],'villa':done['rv'],'office':done['ro'],'of':len(codes)}))
     return dict(done)
 
 if __name__=='__main__':
     shared=os.getenv('DATA_GO_KR_KEY','').strip()
-    if not shared and not all(os.getenv(k,'').strip() for k in KEYS.values()):raise SystemExit('DATA_GO_KR_KEY missing')
+    if not shared and not any(os.getenv(k,'').strip() for k in KEYS.values()):raise SystemExit('DATA_GO_KR_KEY missing')
     def request(code,month,kind,page):
         key=os.getenv(KEYS[kind],'').strip() or shared
+        if not key:raise ProviderError('열쇠 없음')
         query=urllib.parse.urlencode(dict(serviceKey=urllib.parse.unquote(key),LAWD_CD=code,DEAL_YMD=month,numOfRows=PAGE,pageNo=page))
         try:
             with urllib.request.urlopen('https://apis.data.go.kr/1613000/'+URL[kind]+'?'+query,timeout=20) as res:return res.read()
@@ -133,7 +142,7 @@ if __name__=='__main__':
     now=datetime.now(KST);codes=json.load(open('auto/codes.json'))
     count,refused,left=run(now,codes,request)
     done=publish(now,codes,{})
-    lines=[f'전세 자료 이번 처리 {count}, 남음 {left}, 올린 시군구 {done}']+[f"{NAME.get(k,'연결')} {v}" for k,v in refused.items()]
+    lines=[f'전월세 자료 이번 처리 {count}, 남음 {left}, 올린 시군구 {done}']+[f"{NAME.get(k,'연결')} {v}" for k,v in refused.items()]
     print('\n'.join(lines))
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('lost='+str(int('net' in refused)),file=f)
