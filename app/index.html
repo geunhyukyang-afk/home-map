@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.58</div></section>');
+    '<div class="version">커플부동산 · v104.59</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.58.1701153c9df6';
+  const installed='v104.59.9635471737d2';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5293,7 +5293,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.58';let isAdmin=false;
+const BUILD='v104.59';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10516,13 +10516,13 @@ function dealHTML(id,ar){
   <p class="fd-heart-note" role="status"></p>
   ${S.length>1?`<div class="x-fd-chips" role="group" aria-label="전용면적">${S.map(z=>`<button class="chip sm" data-fdeal="${esc(id)}" data-fsize="${z.ar}" aria-pressed="${z===u}">${areaChoice(z,S)}</button>`).join('')}</div>`:''}
   ${document.documentElement.dataset.design==='7'?'<div class="focusPrice"><small>최근 신고 실거래 · '+esc(u.tr.at(-1)[0])+'</small><b>'+dayRange(u.tr).label.replace(' ~ ',' 원 ~ ')+' 원</b></div>':''}
+  ${inApt?`<button class="btn" data-fdopen="${esc(id)}" style="margin-top:14px;width:100%;border:0">이 평형 상세 · 계산과 임장</button>`:'<p class="nt">찜하면 추천 화면의 찜 목록에 담겨 자금·입지까지 볼 수 있어요</p>'}
   ${nvU(a)?window.hcNaver(a):''}
   ${window.commuteButton(a)}
   ${document.documentElement.dataset.design==='7'&&!E.PRO?'<button type="button" class="budgetInside" data-start-home>우리 예산 입력하기　›</button>':''}
   ${document.documentElement.dataset.design==='7'?'':recordNote(a,u,null)}
   <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(String(t[0]))}</td><td>${fl(t[1])}</td><td>${rows.length>1&&mx!==mn&&t[2]===mx?'<i class="mx">최고</i>':rows.length>1&&mx!==mn&&t[2]===mn?'<i class="mn">최저</i>':''}${kr(t[2])} 원</td></tr>`).join('')}</tbody></table>
   <p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p>
-  ${inApt?`<button class="btn" data-fdopen="${esc(id)}" style="margin-top:14px;width:100%;border:0">단지 상세 보기 · 자금과 입지까지</button>`:'<p class="nt">찜하면 추천 화면의 찜 목록에 담겨 자금·입지까지 볼 수 있어요</p>'}
   <p class="nt">자료 기준 · ${esc(E.NAT?.upd||'기준일 미확인')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p>
   ${!nvU(a)?window.hcNaver(a):''}
   ${window.hcPlacement('deal')}<div class="x-fd-lk"><a href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener">카카오맵에서 위치 확인 ↗</a><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div></div>`;
@@ -12571,6 +12571,42 @@ html body #gate button{min-height:52px;border-radius:16px;font-size:var(--normal
 #p-apt #firstHome .doorRow .doorMoney{color:var(--ink);font-size:var(--normal)}
 @media(max-width:355px){#p-apt #firstHome .doorPanel{padding:16px}#p-apt #firstHome .tiles{gap:10px 2px}}
 @media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation-duration:.01ms!important;transition-duration:0s!important;scroll-behavior:auto!important}}
+</style>
+<style id="renewal-59">
+/* 단지에서 임장까지 선택한 면적과 일정 소유자를 구별한다. */
+body :is(#sheet,#x-fd-dlg) .sh{background:#fffaf6;color:var(--plum)}
+#x-fd-dlg .sh .focusPrice,#sheet .contractHead{background:linear-gradient(135deg,#ffe6d9,#ffdacb);border:0;border-radius:22px;color:var(--plum);padding:16px;overflow-wrap:anywhere}
+#x-fd-dlg .sh .focusPrice :is(b,small),#sheet .contractHead :is(b,small){color:var(--plum)}
+#x-fd-dlg .sh :is(.nt,.akv),#sheet .sh :is(.nt,.loanBasis){font-size:var(--label);color:var(--muted);overflow-wrap:anywhere}
+#x-fd-dlg .x-fd-chips .chip,#sheet .sh .sht button{min-height:44px;font-size:var(--label);color:var(--muted);white-space:normal;line-height:1.35}
+#x-fd-dlg .x-fd-chips [aria-pressed=true],#sheet .sh .sht [aria-selected=true]{color:var(--citrus)!important;background:var(--apricot)!important;border-radius:14px;border-color:#e5683f}
+#x-fd-dlg .sh [data-fdopen],#sheet .sh .visitSteps [data-open-quote],#sheet .sh .coupleNext [data-plan-visit],#ourCalendar .planWrap .planPrimary{border:0;border-radius:16px;min-height:52px;background:var(--primary);color:#fff;font-size:var(--normal);font-weight:700;white-space:normal}
+#sheet .sh .visitSteps [data-open-checks]{min-height:52px;color:var(--citrus);border:1px solid #ffbc9c;background:white}
+#sheet .loanBasis,#ourCalendar #planForm .planContext:not(.unlink){border:1px dashed #d56944;background:#fff3ec;padding:14px;border-radius:16px;color:var(--plum)}
+#sheet .loanFields input,#ourCalendar #planForm :is(input:not([type=radio]),textarea){min-height:48px;background:#fff;border:1px solid #d6c7bf;color:#211d2c;border-radius:14px;font-size:var(--normal)}
+#sheet .ckf{padding:0 15px;border:0;border-radius:22px;background:#fff;box-shadow:var(--paper)}
+#sheet .ckf summary{min-height:56px;font-size:var(--normal);color:var(--plum)}
+#sheet .ckf .visitMine,#sheet .ckf .visitPeer{padding:5px 10px;font-size:var(--label);color:var(--citrus);background:var(--apricot);border-radius:14px}
+#sheet .ckf .visitPeer{color:var(--violet);background:#ece7fc}
+#sheet .ckf .visitLine{font-size:var(--label);color:var(--muted)}
+#sheet .ckf .ckg{background:#fff4ec;border-radius:12px;color:var(--plum);font-size:var(--normal);padding:10px 12px}
+#sheet .ckf .ckl{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+#sheet .ckf .ckl button{display:flex;align-items:center;gap:12px;min-height:56px;background:white;border:0;border-bottom:1px solid #f3eae4;border-radius:0;text-align:left;padding:12px 3px;color:var(--plum);font-size:var(--normal);font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+#sheet .ckf .ckl button i{display:grid;place-items:center;width:26px;height:26px;flex:none;border:2px solid #d3b9a9;border-radius:9px;background:white}
+#sheet .ckf .ckl button[aria-pressed=true] i{color:#fff;background:#cc4318;border-color:#cc4318;font-size:17px}
+#sheet .ckf .ckl button[aria-pressed=true]{color:var(--citrus);font-weight:600}
+body #ourCalendar,body #ourCalendar header,body #ourCalendar .planWrap{background:var(--cream);color:var(--plum)}
+body #ourCalendar .planGrid{background:white;border-radius:20px;padding:10px 4px;box-shadow:var(--paper)}
+body #ourCalendar .planGrid button[aria-current=date]{box-shadow:inset 0 0 0 1.5px #d55126;color:var(--citrus)}
+body #ourCalendar .planGrid button[aria-pressed=true]{background:#c3421a;color:white;box-shadow:none}
+body #ourCalendar button[data-plan=today],body #ourCalendar .planChoices input:checked+span{background:var(--apricot);color:var(--citrus);border-color:#db6337}
+body #ourCalendar .planVisit{border-radius:20px;box-shadow:var(--paper);border:1px solid var(--line)}
+body #ourCalendar .planVisit .visitWhen{color:var(--muted);font-size:var(--label)}
+body #ourCalendar .planVisit .visitWhen span{background:#ece7fc;border-radius:15px;color:var(--violet);padding:4px 8px;font-size:var(--caption)}
+body #ourCalendar .planVisit [data-edit] .visitWhen span{background:var(--apricot);color:var(--citrus)}
+body #ourCalendar .planVisit .planRow b{color:var(--citrus)}
+body #ourCalendar .planVisit .planHomeLink,body #ourCalendar .planVisit .planChecks{font-size:var(--label);background:#dff0fb;color:#214f79;border-radius:14px;padding:10px}
+body #ourCalendar .planVisit .planChecks{background:#ffede6;color:var(--citrus)}
 </style>
 </body>
 </html>
