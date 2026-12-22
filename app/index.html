@@ -2221,7 +2221,19 @@ window.alert=m=>{
     if(answers?.uid===u)Object.assign(answers.a,v);act('mkt',[(kind==='night'?'야간 ':'')+(on?'동의':'거부')]);window.updateMySummary?.()
   };
   const FIELD={inc:'소득',net:'소득',work:'직장',wll:'직장',wt:'출퇴근',lim:'출퇴근',noJob:'직장',join:'직장',career:'직장',home:'사는 곳',live:'사는 곳',birth:'생년월일',acct:'청약통장',acctPaid:'청약통장',money:'돈 정보',survey:'집 찾기 설문',cond:'집 찾는 조건',own:'우리 집',spend:'지출',who:'이름',share:'공개 범위',pend:'상대 정보 요청'};
-  const changed=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)].filter(k=>!['at','by','_rev','wlu'].includes(k)&&stable(a[k])!==stable(b[k])).map(k=>FIELD[k]||'그 밖의 정보'))];
+  // 빈 칸이 빈 칸으로 저장된 것과 처음 저장할 때 앱이 채운 값은 회원이 바꾼 것이 아니므로 남기지 않는다.
+  const filled=v=>{
+    if(v==null||v===''||v===0||v===false)return;
+    if(typeof v!=='object')return v;
+    const L=Object.entries(v).map(([k,x])=>[k,filled(x)]).filter(([,x])=>x!==undefined);
+    return L.length?Array.isArray(v)?L.map(([,x])=>x):Object.fromEntries(L):undefined
+  };
+  const AUTO=['who','wt','lim','share','cond'];
+  const changed=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)].filter(k=>{
+    if(['at','by','_rev','wlu'].includes(k))return false;
+    const x=filled(a[k]),y=filled(b[k]);
+    return stable(x??null)!==stable(y??null)&&!(x===undefined&&AUTO.includes(k))
+  }).map(k=>FIELD[k]||'그 밖의 정보'))];
   // 이용 통계: 메뉴, 지역, 단지의 횟수만 센다. 계정 번호를 넣지 않고, 시각은 날짜까지만 남긴다.
   const useRead=()=>{try{const b=JSON.parse(localStorage.getItem('hc-use')||'null');return b&&b.id&&b.d?b:null}catch{return null}};
   let useSending=false;
@@ -2578,7 +2590,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.51</div></section>');
+    '<div class="version">커플부동산 · v105.54</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3139,7 +3151,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.51.f0a38d7dca07';
+  const installed='v105.54.9fee56d436fc';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6449,7 +6461,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.51';let isAdmin=false;
+const BUILD='v105.54';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7092,9 +7104,15 @@ const readSearchLimit=(v,version)=>Number.isSafeInteger(v)&&v>0&&v<NOCAP&&(v!==9
 const savedLimit=store.get('hc-acap3',null);
 let ACAP=savedLimit===null?readSearchLimit(store.get('hc-acap2',null)):readSearchLimit(savedLimit,3),ASEG=store.get('hc-aseg',null);
 
-let AKB=store.get('hc-akb',{}),AAP=store.get('hc-aap',{}),ASKM=store.get('hc-ask',{});
+let AKB=store.get('hc-akb',{}),AAP=store.get('hc-aap',{});
 // 살 값: 사려는 값을 먼저, 없으면 중개사가 부르는 값. 둘 다 없으면 0이고 최근 실거래로 계산한다.
-const typedAt=k=>parseEok(AAP[k])||parseEok(ASKM?.[k]?.ask)||0,typedP=a=>typedAt(priceSlot(a)),typedName=a=>parseEok(AAP[priceSlot(a)])?'직접 적은 사려는 값':'직접 적은 부르는 값';
+// 단지마다 불러서 느려지지 않게, 부르는 값을 적은 적이 있는 집만 기록을 합쳐 본다.
+let askRaw=null,askHas={};
+function askNow(k){
+ const raw=localStorage.getItem('hc-ask');if(raw!==askRaw){askRaw=raw;askHas=store.get('hc-ask',{})||{}}
+ const p=peerOf();return askHas[k]||me&&mk(me,'ask-'+k).l||p&&mk(p,'ask-'+k).l?askCur(k)?.v||0:0
+}
+const typedAt=k=>parseEok(AAP[k])||askNow(k),typedP=a=>typedAt(priceSlot(a)),typedName=a=>parseEok(AAP[priceSlot(a)])?'직접 적은 사려는 값':'직접 적은 부르는 값';
 // 이름이 같은 시군은 도 이름을 붙여 헷갈리지 않게 한다.
 const rgT=window.rgT=a=>{const g=String(a?.rg||''),c=String(a?.sg||'');return /^광주 /.test(g)&&c.startsWith('41')?'경기 '+g:/^고성/.test(g)?(c.startsWith('48')?'경남 ':'강원 ')+g:g};
 const priceSlot=a=>(a.identity||a.id)+'@'+Number(a.ar);
@@ -9248,7 +9266,7 @@ function natMerge(){
 function cmLocal(){try{const i=store.get('hc-ins',null);if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
 function curApply(){}
 const FAQ=(window.HC_FAQ||[]).map(x=>[...x]);
-const NOTI=[['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
+const NOTI=[['26.12.23','부르는 값에 본 곳과 본 날을 함께 남겨요 · 최근 실거래와 몇 % 다른지, 값이 어떻게 바뀌었는지 보여요'],['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
 function helpHTML(){const d=(k,t,v,b)=>`<details class="more" data-k="hp-${k}"${OPEN.has('hp-'+k)?' open':''}><summary>${t}${v?` <span class="sbd">${v}</span>`:''}</summary><div class="mb">${b}</div></details>`;
   return `<p class="sec">고객지원</p><button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>${d('n','새로 바뀐 것',NOTI[0][0],NOTI.map(x=>`<p class="nt" style="margin:8px 0"><b>${x[0]}</b> ${esc(x[1])}</p>`).join(''))}${d('f','자주 묻는 질문',FAQ.length+'개',FAQ.map(x=>`<p style="margin:12px 0 2px;font-weight:700">${esc(x[0])}</p><p class="nt" style="margin:0">${esc(x[1])}</p>`).join(''))}<div class="hpl"><button type="button" data-hp="ad">광고·제휴 문의</button><button type="button" data-hp="send">앱 주소 보내기</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;if(k==='ask'||k==='ad'){window.openSupport();if(k==='ad')setTimeout(()=>{const t=document.getElementById('rqi');if(t&&!t.value){t.value='[광고·제휴 문의] ';t.focus()}},200)}else if(k==='term'){const d=[...document.querySelectorAll('.ftr details')].find(x=>x.querySelector('summary').textContent==='이용약관');if(d)openLegal(d)}else if(k==='send'){shareText('커플부동산 · 둘이 같이 보는 집 찾기\n'+new URL('./',location.href).href)}});
@@ -11112,11 +11130,83 @@ window.XW={get store(){return store},get esc(){return esc},get toast(){return to
  return {l,same,pv}
 }
 // 이 값이면 어떤가: 부르는 값, KB시세, 사려는 값을 같은 단지·같은 전용면적의 신고 실거래와 견준다.
-// 매수가와 KB시세는 자금 계산과 같은 저장값을 쓴다. 다른 앱에서 가져오지 않는다.
+// 매수가와 KB시세는 자금 계산과 같은 저장값을 쓰고 기기에만 둔다. 부르는 값은 상대와 함께 본다. 다른 앱에서 가져오지 않는다.
 const fairHomes=new Map(),fairFields=[['ask','부르는 값'],['kb','KB시세'],['buy','사려는 값']];
 function fairSaved(a){
  const key=priceSlot(a),m=store.get('hc-ask',{})?.[key]||{};
- return {ask:parseEok(m.ask)||0,kb:parseEok(AKB[key])||0,buy:parseEok(AAP[key])||0,at:m.at||{}}
+ return {ask:askCur(key)?.v||0,kb:parseEok(AKB[key])||0,buy:parseEok(AAP[key])||0,at:m.at||{}}
+}
+// 부르는 값 기록. 두 사람이 적은 값을 날짜별로 쌓고, 가장 최근에 본 값을 지금 값으로 쓴다.
+// 한 줄 = {t 적은 때, m 고친 때, v 값(0은 비움), d 본 날, s 본 곳, x 뺌}. 기기에 먼저 남기고 marks의 ask-{집@면적}으로 상대와 함께 본다.
+const ASKSRC={n:'네이버부동산',k:'KB부동산',a:'중개사무소',v:'직접 가서',e:'그 밖'},ASKOLD=30;
+const askDay=d=>d?d.slice(2).replace(/-/g,'.'):'본 날 모름',askWrote=t=>new Date(t+32400000).toISOString().slice(0,10);
+const askMerge=(...L)=>{const by={};for(const e of L.flat())if(e&&(!by[e.t]||e.m>by[e.t].m))by[e.t]=e;return Object.values(by)};
+function askLocal(key){
+ const m=store.get('hc-ask',{})?.[key]||{};if(Array.isArray(m.l))return m.l;
+ const v=parseEok(m.ask),d=m.at?.ask;return v?[{t:1,m:1,v,d:/^\d\d\.\d\d\.\d\d$/.test(d)?'20'+d.replace(/\./g,'-'):'',s:'',x:0}]:[]
+}
+const askSaved=key=>me&&mk(me,'ask-'+key).l||[],askMine=key=>askMerge(askSaved(key),askLocal(key));
+const askPeer=key=>{const p=peerOf();return p?mk(p,'ask-'+key):{}};
+const askAll=key=>[...askMine(key).map(e=>({...e,me:1})),...(askPeer(key).l||[]).map(e=>({...e,me:0}))].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:p.t-q.t);
+const askCur=key=>{const e=askAll(key).filter(e=>!e.x).at(-1);return e?.v?e:null};
+// 상대에게 보내지 못해도 기기에는 남아 있고, 다음에 적을 때 함께 보낸다.
+const askWait={};
+async function askSend(key,ask){
+ if(!db||!me)return;
+ if(askWait[key]){askWait[key].again=1;if(ask!==undefined)askWait[key].ask=ask;return}
+ const w=askWait[key]={ask},uid=me;let ok;
+ do{w.again=0;const q=w.ask;
+  ok=await writeMark('ask/'+key,doc=>{
+   const items={...(doc.items||{})},old=items['ask-'+key]||{};
+   items['ask-'+key]={...old,l:askMerge(old.l||[],askLocal(key)),...(q===undefined?{}:{q}),at:Date.now()};
+   return {...doc,items,at:Date.now()}
+  },null,true)
+ }while(ok&&w.again&&uid===me);
+ delete askWait[key];
+ if(uid!==me)return;
+ if(!ok)toast(ask===undefined?'이 기기에는 남겼어요. 상대에게는 아직 못 보냈어요.':'보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+ fairSync(key)
+}
+function askKeep(key,l){
+ const all={...store.get('hc-ask',{})},one={...(all[key]||{}),l};delete one.ask;
+ if(one.at){one.at={...one.at};delete one.at.ask}
+ all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all));askSend(key)
+}
+// 새로 적거나, 오늘 내가 적은 지금 값을 고친다.
+function askPut(key,patch,add=false){
+ const L=askMine(key),now=Date.now(),c=askCur(key),mine=c?.me&&L.find(e=>e.t===c.t);
+ if(mine&&!add&&(askWrote(mine.t)===planToday()||!('v' in patch)))askKeep(key,L.map(e=>e===mine?{...e,...patch,m:now}:e));
+ else askKeep(key,[...L,{t:now,m:now,v:c?.v||0,d:planToday(),s:'',x:0,...patch}])
+}
+const askWho=e=>peerOf()?' <span class="nb">· '+(e.me?'내가':esc(nm(peerOf())))+' 적음</span>':'',askFrom=e=>askDay(e.d)+' · '+(ASKSRC[e.s]||'본 곳 모름');
+// 견줄 거래 한 건: 3층 이상 가장 최근 거래, 같은 날 여럿이면 그중 낮은 값
+function fairLast(a){
+ const T=trS(a).filter(t=>Number.isFinite(+t[2])&&+t[2]>0).reverse(),plain=T.filter(t=>!t[3]&&Number(t[1])>2),P=plain.length?plain:T;
+ if(!P.length)return {T,plain,last:null,n:0};
+ const same=P.filter(t=>t[0]===P[0][0]);return {T,plain,last:same.reduce((m,t)=>+t[2]<+m[2]?t:m),n:same.length}
+}
+const fairFloor=t=>t[1]!=null&&t[1]!==''?(t[1]<0?'지하 '+-t[1]:t[1])+'층':'층 확인 안 됨';
+function askHTML(a){
+ const key=priceSlot(a),e=askCur(key),peer=peerOf(),his=askPeer(key),log=askAll(key).filter(x=>x.v&&(!x.x||x.me)).reverse();
+ if(!e&&!log.length)return '';
+ let top='';
+ if(e){
+  const {plain,last,n}=fairLast(a),d=last?e.v-last[2]:0,rate=last?Math.round(Math.abs(d)/last[2]*1000)/10:0;
+  const say=[],hi=Math.max(...plain.map(t=>+t[2])),lo=Math.min(...plain.map(t=>+t[2])),span='최근 신고 '+plain.length+'건('+plain.at(-1)?.[0]+'~'+plain[0]?.[0]+')';
+  if(plain.length>1&&e.v>hi)say.push(span+' 가운데 가장 높은 값보다 <span class="nb">'+kr(e.v-hi)+' 높아요.</span> 면적과 층이 같은 집인지 확인해 보세요.');
+  if(plain.length>1&&e.v<lo)say.push(span+' 가운데 가장 낮은 값보다 <span class="nb">'+kr(lo-e.v)+' 낮아요.</span> 지금 있는 집인지, 낮은 까닭이 있는지 물어보세요.');
+  const old=e.d?Math.round((Date.parse(planToday())-Date.parse(e.d))/864e5):0,later=e.d?plain.filter(t=>t[0]>askDay(e.d)).length:0;
+  if(later||old>=ASKOLD)say.push('본 지 '+old+'일 됐어요.'+(later?' 그 뒤에 계약된 거래가 '+later+'건 있어요.':' 지금도 이 값인지 확인해 보세요.')+'<br><button type="button" data-ask-same>오늘도 이 값이에요</button>');
+  if(e.me&&his.q===e.m)say.push(esc(nm(peer))+' 님이 이 값을 한 번 더 봐 달라고 했어요.');
+  top='<p class="askMain">부르는 값 <strong>'+kr(e.v)+'</strong>'+(last?' <span>최근 실거래'+(d?'보다 '+(rate<.1?'0.1% 미만':rate+'%')+' '+(d>0?'높음':'낮음'):'와 같음')+'</span>':'')+'</p><small>'+askFrom(e)+askWho(e)+'</small>'+
+   (last?'<small>견준 거래 '+[kr(+last[2]),'전용 '+esc(String(a.ar))+'㎡',esc(last[0])+' 계약',fairFloor(last),n>1&&'같은 날 '+n+'건 중 낮은 값',last[3]&&'직거래','국토교통부 신고'].filter(Boolean).map((x,i,L)=>'<span class="nb">'+x+(i<L.length-1?' ·':'')+'</span>').join(' ')+'</small>':'<small>이 면적의 신고 실거래가 없어 견주지 못했어요.</small>')+
+   say.map(x=>'<p class="nt">'+x+'</p>').join('')
+ }
+ const live=log.filter(x=>!x.x),sent=askSaved(key),kept=peer&&askLocal(key).some(x=>!sent.some(y=>y.t===x.t&&y.m>=x.m)),suggest=e&&!e.me&&db;
+ const row=x=>{const b=live[live.indexOf(x)+1],g=b&&!x.x?x.v-b.v:0;
+  return '<li'+(x.x?' class="off"':'')+'><span>'+kr(x.v)+(g?' <i>'+kr(Math.abs(g))+' '+(g>0?'오름':'내림')+'</i>':'')+'<small>'+askFrom(x)+askWho(x)+'</small></span>'+(x.me?'<button type="button" data-ask-off="'+x.t+'">'+(x.x?'되돌리기':'빼기')+'</button>':'')+'</li>'};
+ return top+'<details data-dk="log"><summary>적은 값 기록 <small>'+live.length+'번</small></summary><ul>'+log.map(row).join('')+'</ul><p class="nt">'+(peer?'두 사람이 적은 값만 모았어요. '+(kept?'이 기기에만 있는 값은 다음에 적을 때 함께 보여요.':esc(nm(peer))+' 님에게도 보여요.'):'직접 적은 값만 모았어요.')+'</p>'+
+  (suggest?'<button type="button" class="askHint" data-ask-hint="'+e.m+'">'+(mk(me,'ask-'+key).q===e.m?'고치기 제안 거두기':'값 고치기 제안')+'</button>':'')+'</details>'
 }
 // 판정 기준(2026-12-22 결정): 최근 3개월 실거래와 KB시세 둘 다보다 낮을 때만 싸게 사는 값이라고 한다.
 function fairVerdict(a,s,v){
@@ -11133,16 +11223,16 @@ const fairGap=(v,base)=>{
  return d?'<b class="'+(d<0?'dn':'up')+'">'+kr(Math.abs(d))+' '+(d<0?'낮음':'높음')+'</b> <span>'+(rate<.1?'0.1% 미만':rate+'%')+'</span>':'<b>같음</b>'
 };
 function fairResult(a){
- const s=fairSaved(a),T=trS(a).filter(t=>Number.isFinite(+t[2])&&+t[2]>0).reverse(),plain=T.filter(t=>!t[3]&&Number(t[1])>2),last=(plain.length?plain:T)[0];
+ const s=fairSaved(a),{T,plain,last,n}=fairLast(a);
  const main=s.buy?['사려는 값',s.buy]:s.ask?['부르는 값',s.ask]:null;
  if(!main)return '<p class="nt">부르는 값이나 사려는 값을 적으면 차이를 바로 보여 드려요.</p>';
- const floor=t=>t[1]!=null&&t[1]!==''?(t[1]<0?'지하 '+-t[1]:t[1])+'층':'층 확인 안 됨',row=(name,note,v)=>'<li><span>'+name+'<small>'+note+'</small></span><em>'+fairGap(main[1],v)+'</em></li>';
- const sameDay=last?(plain.length?plain:T).filter(t=>t[0]===last[0]).map(t=>+t[2]):[],day=k=>s.at[k]?s.at[k]+' 적음':'적은 날 모름';
- return '<p class="fairMain">'+main[0]+' <strong>'+kr(main[1])+'</strong></p>'+fairVerdict(a,s,main[1])+'<ul>'+
-  (last?row(plain.length?'3층 이상 최근 실거래보다':'최근 실거래보다',kr(Math.min(...sameDay))+' · '+esc(last[0])+' · '+(sameDay.length>1?'같은 날 '+sameDay.length+'건 중 낮은 값':floor(last)),Math.min(...sameDay)):'')+
+ const row=(name,note,v)=>'<li><span>'+name+'<small>'+note+'</small></span><em>'+fairGap(main[1],v)+'</em></li>';
+ const day=k=>s.at[k]?s.at[k]+' 적음':'적은 날 모름';
+ return (s.buy?'<p class="fairMain">'+main[0]+' <strong>'+kr(main[1])+'</strong></p>':'')+fairVerdict(a,s,main[1])+'<ul>'+
+  (last&&s.buy?row(plain.length?'3층 이상 최근 실거래보다':'최근 실거래보다',kr(+last[2])+' · '+esc(last[0])+' · '+(n>1?'같은 날 '+n+'건 중 낮은 값':fairFloor(last)),+last[2]):'')+
   (s.kb?row('KB시세보다',kr(s.kb)+' · '+esc(day('kb')),s.kb):'')+
-  (s.buy&&s.ask?row('부르는 값보다',kr(s.ask)+' · '+esc(day('ask')),s.ask):'')+'</ul>'+
-  (T.length?'<details><summary>거래마다 차이 보기 <small>'+Math.min(8,T.length)+'건</small></summary><ul>'+T.slice(0,8).map(t=>row(kr(+t[2]),esc(t[0])+' · '+floor(t)+(t[3]?' · 직거래':'')+(Number(t[1])>2?'':' · 판정 제외'),+t[2])).join('')+'</ul></details>':'<p class="nt">이 면적의 신고 실거래가 없어 견줄 수 없어요.</p>')+
+  (s.buy&&s.ask?row('부르는 값보다',kr(s.ask)+' · '+askFrom(askCur(priceSlot(a))),s.ask):'')+'</ul>'+
+  (T.length?'<details data-dk="deals"><summary>거래마다 차이 보기 <small>'+Math.min(8,T.length)+'건</small></summary><ul>'+T.slice(0,8).map(t=>row(kr(+t[2]),esc(t[0])+' · '+fairFloor(t)+(t[3]?' · 직거래':'')+(Number(t[1])>2?'':' · 판정 제외'),+t[2])).join('')+'</ul></details>':'<p class="nt">이 면적의 신고 실거래가 없어 견줄 수 없어요.</p>')+
   '<p class="nt">같은 단지 전용 '+esc(String(a.ar))+'㎡ 신고 거래만 견줘요. 판정에서 1·2층과 직거래는 빼요.'+(NAT?.direct?'':' 직거래 표시는 다음 자료 갱신부터 적용돼요.')+' 집 상태는 직접 확인하세요.'+(s.kb?'':' KB시세를 적으면 대출 계산에도 쓰여요.')+'</p>'
 }
 // 자금 계산에서 매수가나 KB시세를 바꾸면 비교 칸도 같은 값으로 맞춘다. 적은 날짜도 함께 고친다.
@@ -11157,7 +11247,7 @@ function fairSync(key){
 function fairStamp(key,k,has){
  try{const all={...store.get('hc-ask',{})},one={...(all[key]||{})};one.at={...(one.at||{})};
   if(has)one.at[k]=planToday().slice(2).replace(/-/g,'.');else delete one.at[k];
-  all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all));ASKM=all}catch{}
+  all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all))}catch{}
 }
 // 적은 값을 풀어 써서 자리 실수를 바로 알아보게 한다.
 function fairRead(i){const v=readEok(i.value),o=i.closest('label').querySelector('small');if(o)o.textContent=v?kr(v):''}
@@ -11183,7 +11273,12 @@ function fairAsk(i,a){
 function fairShow(box,a){
  const ask=[...box.querySelectorAll('[data-fair-in]')].map(i=>fairAsk(i,a)).find(Boolean)||'';
  box.querySelector('.fairErr').innerHTML=ask;fairOpen[ask?'add':'delete'](priceSlot(a));
+ const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.dk),was=document.activeElement,at=box.contains(was)&&['askSame','askOff','askHint'].find(k=>k in was.dataset);
+ box.querySelector('.askOut').innerHTML=ask?'':askHTML(a);
+ const e=askCur(priceSlot(a));box.querySelector('[data-ask-src]').value=e?e.s:box.dataset.src||'';box.querySelector('[data-ask-day]').value=e?e.d:box.dataset.day||planToday();
  box.querySelector('.fairOut').innerHTML=ask?'<p class="nt">위의 값을 고치면 견줘 드려요.</p>':fairResult(a);
+ box.querySelectorAll('details').forEach(d=>{d.open=open.includes(d.dataset.dk)});
+ if(at)(box.querySelector(at==='askOff'?'[data-ask-off="'+was.dataset.askOff+'"]':at==='askHint'?'[data-ask-hint]':'[data-ask-day]'))?.focus({preventScroll:true});
  // 위의 "살지 정하기 전에"도 그 자리에서 같은 값으로 바꾼다.
  const card=$('sh').contains(box)&&cur==='apt:'+a.id&&$('sh').querySelector('.decide');
  if(card){const d=document.createElement('div');d.innerHTML=decideHTML(a,aClass(a));if(d.firstElementChild)card.replaceWith(d.firstElementChild)}
@@ -11197,8 +11292,8 @@ window.X_fairWord=a=>{
 };
 window.X_fair=a=>{
  if(!a||!(Number(a.ar)>0)||!window.hcOwnsDevice?.())return '';
- const key=priceSlot(a),s=fairSaved(a);fairHomes.set(key,a);
- return '<section class="fair" data-fair="'+esc(key)+'"><h3>이 값이면 어떤가</h3><div class="fairIn">'+fairFields.map(([k,name])=>'<label>'+name+'<span><input data-fair-in="'+k+'" inputmode="decimal" autocomplete="off" placeholder="예: 4.8" value="'+(s[k]?s[k]/10000:'')+'">억</span><small>'+(s[k]?kr(s[k]):'')+'</small></label>').join('')+'</div><p class="fairErr" role="alert"></p><div class="fairOut" aria-live="polite">'+fairResult(a)+'</div></section>'
+ const key=priceSlot(a),s=fairSaved(a),c=askCur(key);fairHomes.set(key,a);
+ return '<section class="fair" data-fair="'+esc(key)+'"><h3>이 값이면 어떤가</h3><div class="fairIn">'+fairFields.map(([k,name])=>'<label>'+name+'<span><input data-fair-in="'+k+'" inputmode="decimal" autocomplete="off" placeholder="예: 4.8" value="'+(s[k]?s[k]/10000:'')+'">억</span><small>'+(s[k]?kr(s[k]):'')+'</small></label>').join('')+'</div><div class="fairFrom"><label>부르는 값 본 곳<select data-ask-src><option value="">고르기</option>'+Object.entries(ASKSRC).map(([k,n])=>'<option value="'+k+'"'+(k===c?.s?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label>본 날<input type="date" data-ask-day max="'+planToday()+'" value="'+(c?c.d:planToday())+'"></label></div><p class="fairErr" role="alert"></p><div class="askOut">'+askHTML(a)+'</div><div class="fairOut" aria-live="polite">'+fairResult(a)+'</div></section>'
 };
 document.addEventListener('change',e=>{
  const input=e.target.closest?.('[data-fair-in]');if(!input)return;
@@ -11213,15 +11308,37 @@ document.addEventListener('change',e=>{
    const m=JSON.parse(localStorage.getItem(name)||'{}');if(text)m[key]=text;else delete m[key];
    localStorage.setItem(name,JSON.stringify(m));if(k==='kb')AKB=m;else AAP=m
   }
-  const all={...store.get('hc-ask',{})},one={...(all[key]||{})};
-  if(k==='ask'){if(text)one.ask=text;else delete one.ask}
-  one.at={...(one.at||{})};if(text)one.at[k]=planToday().slice(2).replace(/-/g,'.');else delete one.at[k];
-  all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all));ASKM=all
+  if(k!=='ask')fairStamp(key,k,!!text);
+  else if(v!==(askCur(key)?.v||0)){const f=box.dataset;askPut(key,{v,...(f.src?{s:f.src}:{}),...(f.day?{d:f.day}:{})});delete f.src;delete f.day}
  }catch{err.textContent='이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.';return}
  TOPIDS=[];fairShow(box,a);
  // 같은 창에 자금 계산이 열려 있으면 같은 값을 바로 맞춘다.
  if(k!=='ask'&&loanEditor?.key===key&&!loanEditor.dirty.size&&$('sheet').open&&loanEditor.fields.every(f=>f.isConnected))applyLoanEdit(loanEditor,'load')
 });
+// 본 곳과 본 날. 값을 아직 안 적었거나 되묻는 중이면 기억해 두었다가 값과 함께 남긴다.
+document.addEventListener('change',e=>{
+ const i=e.target.closest?.('[data-ask-src],[data-ask-day]');if(!i||!window.hcOwnsDevice?.())return;
+ const box=i.closest('[data-fair]'),key=box.dataset.fair,a=fairHomes.get(key),c=askCur(key),src='askSrc' in i.dataset;if(!a)return;
+ if(!src&&(!i.value||i.value>planToday())){i.value=c?.d||planToday();return}
+ if(!c||fairOpen.has(key)){box.dataset[src?'src':'day']=i.value;return}
+ try{
+  if(src)askPut(key,{s:i.value},!c.me||!!c.s&&askWrote(c.t)!==planToday());
+  else askPut(key,{d:i.value,...(c.me?{}:{s:c.s})},!c.me||!!c.d&&i.value>c.d&&askWrote(c.t)!==planToday())
+ }catch{box.querySelector('.fairErr').textContent='이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.';return}
+ fairShow(box,a)
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-ask-same],[data-ask-off],[data-ask-hint]');if(!b||!window.hcOwnsDevice?.())return;
+ const box=b.closest('[data-fair]'),key=box.dataset.fair,a=fairHomes.get(key),c=askCur(key);if(!a)return;
+ if(b.dataset.askHint){const t=+b.dataset.askHint;askSend(key,mk(me,'ask-'+key).q===t?0:t);return}
+ try{
+  if(b.dataset.askOff){const t=+b.dataset.askOff;askKeep(key,askMine(key).map(x=>x.t===t?{...x,x:x.x?0:1,m:Date.now()}:x))}
+  else if(c)askPut(key,{v:c.v,s:c.s},true)
+ }catch{box.querySelector('.fairErr').textContent='이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.';return}
+ fairSync(key)
+});
+// 상대가 적은 값이 들어오면 열려 있는 칸도 바꾼다.
+const fairMarks=()=>new Set([...document.querySelectorAll('[data-fair]')].map(b=>b.dataset.fair)).forEach(fairSync);
 // 단지 자금 입력은 서버로 보내지 않는다. 실패한 편집은 현재 상세창에서만 유지한다.
 const loanKeys=['hc-aap','hc-akb'],loanDrafts=new Map();
 let loanEditor=null;
@@ -11961,7 +12078,7 @@ render();
  const lastVisitSource=window.hcVisitSource;
  window.hcVisitSource=s.metadata?.fromCache===false?'live':'cached';
  if(!s.metadata?.fromCache)whoMap={};
- const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const same=ready&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!same)repick();
+ const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const same=ready&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!same){repick();fairMarks()}
  // 검색을 중단하지 않고 관심 필터와 해당 공고의 표시를 함께 갱신한다.
  if(!same&&tab==='all'&&document.activeElement===$('x-nqi'))renderAll();
  if(!same)syncNoticeMarks();if(!s.metadata||!s.metadata.fromCache)ready=true;if(ready&&PRO&&filterOwner!==null&&filterOwner!==filterScope())render();
@@ -16567,6 +16684,8 @@ html[data-design] body .nearSales summary{min-height:48px;display:flex;align-ite
 :is(#p-apt #firstHome,body) .rankMore{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--sec);border-radius:12px;background:#fff;color:var(--sec-ink);font-size:15px;font-weight:700}
 #p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
 .savedAct{display:flex;padding:0 0 12px}.savedAct .vsadd{flex:1;min-height:44px;margin:0}
+.fairFrom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.fairFrom label{font-size:14px;font-weight:600;color:#4E485E}.fairFrom select,.fairFrom input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;margin-top:5px;padding:8px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-family:inherit;font-weight:600;font-size:16px;-webkit-appearance:none;appearance:none}
+.askOut:not(:empty){margin:14px 0 4px}.askMain{margin:0 0 4px;font-size:15px}.askMain strong{font-size:1.375rem;margin:0 4px}.askMain span{display:inline-block;font-size:14px;font-weight:600;color:#4E485E}.askOut>small{display:block;font-size:13px;line-height:1.5;color:#5B556A}.askOut li i{font-style:normal;font-size:13px;font-weight:600;color:#5B556A}.fair .askOut li{flex-wrap:nowrap}.fair .askOut li>span{flex:1;min-width:0}.fair .askOut li>button{flex:none}.askOut li.off span{opacity:.55}.askOut .nt{margin:8px 0 0}.askOut button{min-height:44px;padding:0 4px;border:0;background:none;color:#4E485E;font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .fairErr{margin:8px 0 0;font-size:14px;color:#A32020}.fairErr:empty{display:none}
 .nb{white-space:nowrap}
 .fairErr span{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fairErr button{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:#EEF0F4;color:#211D2C;font:inherit;font-weight:700}
@@ -16578,7 +16697,7 @@ html[data-design] body .nearSales summary{min-height:48px;display:flex;align-ite
 .fair li em{font-style:normal;margin-left:auto;text-align:right}.fair li em b{font-size:16px}.fair li em span{font-size:14px;color:#4E485E}
 .fair .dn{color:#1A6840}.fair .up{color:#A32020}
 .fair summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--sec-ink);cursor:pointer}
-@media(max-width:350px){.fairIn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.fairIn{grid-template-columns:repeat(2,minmax(0,1fr))}.fairFrom{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.fairFrom input{padding:8px 6px}.fairFrom label{font-size:13px;white-space:nowrap}}
 /* 한 벌 색: 바탕과 글자는 무채색, 강조는 로고의 살구색 하나. 참고 화면의 색 짝과 같은 구조다. */
 :root{--brand:#FF8F6B;--brand-ink:#A83A16;--brand-soft:#FFF1EA;--sec:#FF8F6B;--sec-ink:#A83A16;--sec-soft:#FFF1EA;--sec-line:#FFD9CA;--pick:#191F28;--mint:#F2F4F6;--edge-card:#E8EBEE}
 html body{--cream:#EEF1F5;--plum:#191F28;--muted:#4E5968;--primary:#FF8F6B;--line:#E8EBEE;--soft:#F2F4F6;background:var(--cream)}
