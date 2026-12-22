@@ -1,23 +1,20 @@
-import os,json,urllib.request,urllib.parse,urllib.error,time
+import os,json,sys,urllib.request,urllib.parse,urllib.error,re
+sys.path.insert(0,'auto')
 from pathlib import Path
+from paging import parse
 KEY=urllib.parse.unquote(os.environ['DATA_GO_KR_KEY'].strip());D=Path('probe_out');D.mkdir(exist_ok=True)
-def call(path,**p):
-    u='https://apis.data.go.kr/1613000/'+path+'?'+urllib.parse.urlencode(dict(p,serviceKey=KEY))
-    try:
-        with urllib.request.urlopen(u,timeout=30) as r:return r.read().decode()
-    except urllib.error.HTTPError as e:return 'HTTP %s '%e.code+e.read(500).decode('utf-8','replace').replace(KEY,'KEY')
-    except Exception as e:return type(e).__name__
-rows=[];page=1
-while True:
-    t=call('AptListService4/getTotalAptList4',pageNo=page,numOfRows=1000)
-    try:b=json.loads(t)['response']['body']
-    except Exception:print('list stop',page,t[:200]);break
-    rows+=b['items'];page+=1
-    if len(rows)>=b['totalCount'] or not b['items']:break
-(D/'list.json').write_text(json.dumps(rows,ensure_ascii=False));print('list',len(rows))
-out={}
-for r in rows[::2500]:
-    k=r['kaptCode'];out[k]=[call('AptBasisInfoServiceV6/getAphusBassInfoV6',kaptCode=k),call('AptBasisInfoServiceV6/getAphusDtlInfoV6',kaptCode=k)]
-out['bld_dong']=call('BldRgstHubService/getBrTitleInfo',sigunguCd='41133',bjdongCd='10300',numOfRows=100,pageNo=1,_type='json')
-out['bld_recap']=call('BldRgstHubService/getBrRecapTitleInfo',sigunguCd='41133',bjdongCd='10300',numOfRows=100,pageNo=1,_type='json')
-(D/'samples.json').write_text(json.dumps(out,ensure_ascii=False))
+for cd in '11110 11470 28290 41273 41593 41595 41597 43111'.split():
+    r=[]
+    for s in('RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade','RTMSDataSvcRHTrade2/getRTMSDataSvcRHTrade2'):
+        try:r.append(parse(urllib.request.urlopen('https://apis.data.go.kr/1613000/'+s+'?'+urllib.parse.urlencode(dict(serviceKey=KEY,LAWD_CD=cd,DEAL_YMD='202610',numOfRows=1,pageNo=1)),timeout=25).read())[1])
+        except Exception as e:r.append(type(e).__name__)
+    print('TRADE',cd,'202610',r,flush=True)
+def g(u):
+    try:return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=40).read()
+    except Exception as e:print('fail',u[:70],type(e).__name__,flush=True);return b''
+b=g('https://www.data.go.kr/download/columList.json?pk=15021148&ext=CSV');(D/'std_col.json').write_bytes(b)
+if b:
+    h=json.loads(b);t=h['tableVO'];p=dict(colNmList=t['colNmList'],totalCount=h['totalCount'],svcTableNm=t['svcTableNm'],perPage=10000,page=1)
+    b=g('https://www.data.go.kr/download/standard.json?publicDataPk=15021148&'+urllib.parse.urlencode(p,doseq=True));(D/'std_1.json').write_bytes(b);print('std',h['totalCount'],len(b))
+b=g('https://stat.molit.go.kr/portal/stat/columns.do?formId=2082&styleNum=128');(D/'m_col.json').write_bytes(b)
+b=g('https://stat.molit.go.kr/portal/stat/data.do?formId=2082&styleNum=128&apprYn=Y&startDate=202609&endDate=202611');(D/'m_data.json').write_bytes(b);print('molit',len(b))
