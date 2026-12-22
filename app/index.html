@@ -1819,7 +1819,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
   // 카카오·네이버: 각 회사의 실제 로그인 화면으로 이동 → 돌아오면 우리 서버가 본인 확인 후 로그인 처리 (설정값이 있을 때만 단추 표시)
   const LC=window.LOGIN_CONFIG||{},RU=location.origin+location.pathname;
   const socialLabel={kakao:'카카오',naver:'네이버'};
-  const server=LC.unified===true&&/^https:\/\/[a-z0-9-]+\.cloudfunctions\.net\/unified$/.test(LC.server)?LC.server:'';
+  const server=LC.unified===true&&/^https:\/\/(?:[a-z0-9-]+\.cloudfunctions\.net|couple-signin\.[a-z0-9-]+\.workers\.dev)\/unified$/.test(LC.server)?LC.server:'';
   const providers=Object.keys(socialLabel).filter(k=>server&&(k==='kakao'?LC.kakaoRestKey:LC.naverClientId));
   const socialError=e=>({conflict:'이미 연결된 계정이에요. 기존 연결을 확인해 주세요.',unlinked:'먼저 Google로 가입하거나 로그인한 뒤 내 정보 관리에서 연결해 주세요.',reauth:'기존 Google 계정으로 다시 확인해 주세요.',callback:'인증 시간이 지났거나 요청이 달라요. 다시 시작해 주세요.',google_required:'처음 가입한 Google 계정을 확인해 주세요.'})[e.reason]||'인증을 마치지 못했어요. 연결 상태를 확인하고 다시 시도하세요.';
   const socFail=reason=>{throw Object.assign(Error(),{reason})};

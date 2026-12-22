@@ -25,7 +25,7 @@ async function identity(provider,code,state){
   if(k?!(Number.isSafeInteger(id)&&id>0):!(user.resultcode==='00'&&typeof id==='string'&&id.length>0))fail('provider')
   return String(id)
 }
-// Dedicated account: createCustomToken needs signBlob, which the default account lacks. Created by deploy-login.sh.
+// Dedicated account: createCustomToken needs signBlob, which the default account lacks..
 export const unified=onRequest({region:'asia-northeast3',maxInstances:3,timeoutSeconds:35,secrets:keys,serviceAccount:'couple-signin@'},async(req,res)=>{
   res.set('Cache-Control','no-store')
   const callback=process.env.APP_CALLBACK
