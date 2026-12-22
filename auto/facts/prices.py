@@ -48,9 +48,11 @@ def attach(groups,homes):
 
 def read(path):
     with zipfile.ZipFile(path) as z:
-        names=[n for n in z.namelist() if n.lower().endswith('.csv')]
-        if len(names)!=1:raise ValueError('price file layout')
-        with z.open(names[0]) as f:
+        # The archive also carries a layout note, so take the data file by size.
+        files=[i for i in z.infolist() if not i.is_dir()]
+        big=max(files,key=lambda i:i.file_size)
+        print('공시가격 묶음',[(i.file_size,i.filename[-24:]) for i in files],flush=True)
+        with z.open(big) as f:
             rows=csv.DictReader(io.TextIOWrapper(f,'utf-8-sig',newline=''))
             if not set(FIELDS)<=set(rows.fieldnames or ()):raise ValueError('price columns')
             yield from rows
