@@ -1010,7 +1010,7 @@ html #demoHome{background:var(--pale);color:var(--ink2);height:31px;line-height:
 .hhero>svg{width:45%;max-height:95%;position:absolute;bottom:0;right:0;z-index:-1}
 .hhero b{display:block;line-height:1.27;letter-spacing:-1.1px;font-size:clamp(20px,6.05vw,26px);margin:7px 0 15px;font-weight:800}
 .hhero small{display:block;font-size:13px;color:var(--hc);font-weight:700}
-.hhero span{display:inline-flex;gap:3px;align-items:center;background:var(--hc);padding:0 12px 0 15px;height:37px;color:white;font-size:14px;font-weight:700;border-radius:50px}
+.hhero span{display:inline-flex;gap:3px;align-items:center;background:var(--hc);padding:0 12px 0 15px;height:37px;color:#191F28;font-size:14px;font-weight:700;border-radius:50px}
 .hhero span svg,.hctitle svg{width:15px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 2px;margin:21px -5px}
 #firstHome .tiles button{font-size:13.5px;display:grid;justify-items:center;gap:6px;font-weight:600;padding:0}
@@ -1087,7 +1087,7 @@ html[data-design] .myQuick button svg{color:var(--hc)}
 @media(max-width:355px){.tiles i{width:47px;height:47px}.rides form{padding:10px}.rides article{padding-inline:12px}.rides input{font-size:14px;padding-inline:4px}#firstHome .hhero{padding:15px}.hhero>svg{width:42%}#firstHome .tiles button{font-size:13px}}
 html[data-design] .bnav .tab[aria-selected=true],html[data-design] #p-apt>.aseg .tab[aria-selected=true]{color:var(--hc)!important;border-color:var(--hc)!important}
 html[data-design] .tab[aria-selected=true]::after{background:var(--hc)!important}
-html[data-design] #p-apt .x-fd-knd [aria-pressed=true],html[data-design] .btn.bgo,html[data-design] #sf0 .btn{background:var(--hc)!important;color:white!important}
+html[data-design] #p-apt .x-fd-knd [aria-pressed=true],html[data-design] .btn.bgo,html[data-design] #sf0 .btn{background:var(--hc)!important;color:#191F28!important}
 html[data-design] :is(.x-fd-knd,.x-fd-q input,.houseHero,.myHub,.rides form,.locRow){border-radius:var(--curve)}
 html[data-design] .x-fd-it strong,html[data-design] #x-fd-dlg .x-fd-sv{color:var(--hc)}
 html[data-design] #p-apt .x-fd{display:flex;flex-direction:column}
@@ -2431,7 +2431,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.93</div></section>');
+    '<div class="version">커플부동산 · v104.94</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2981,7 +2981,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.93.cbdacc2f91f2';
+  const installed='v104.94.dff9a597f3a7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5837,7 +5837,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.93';let isAdmin=false;
+const BUILD='v104.94';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9793,9 +9793,9 @@ function doorsHome(recent,bar,search,note){
   <span><b>${esc(a.n)}</b><small>${esc(a.rg||'')} · 전용 ${arT(Number(a.ar))}</small></span>
   ${recent.length?art('chevron-right'):'<span>'+money(a)+'</span>'}</button>`).join('');
  return `<section id="firstHome" class="twoDoors">
+  ${firstRun()?'':guideHTML(!!pick)}
   ${search}
   ${ourDates.chip()}
-  ${firstRun()?'':guideHTML(!!pick)}
   <div class="doorIntro"><h2>${heading}</h2>${!PRO||!explore?'<button type="button" data-aff="1">'+(PRO?'조건 수정':'조건 검색')+'</button>':''}</div>
   ${pick?`<div class="doorTrack" role="region" aria-label="추천 단지" tabindex="0">
     ${picks.map((a,i)=>`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
@@ -13959,7 +13959,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 .twoDoors .doorWhy{border-top:1px solid #EFF1F4;margin:14px 0 12px;padding-top:12px;font-size:13.5px;line-height:1.55;color:var(--mid,#4E485E)}
 .twoDoors .doorWhy b{color:var(--ink);font-weight:700}
 #firstHome.twoDoors :is(.doorActions,.doorPair) button,#firstHome.twoDoors .topFind,#firstHome.twoDoors .doorMore{border-radius:12px;border:1px solid #E1E4EA;background:#fff;color:var(--ink);font-weight:650;font-size:15px;min-height:48px}
-#firstHome.twoDoors .doorActions button+button{background:var(--hc);border-color:var(--hc);color:#fff;font-weight:700}
+#firstHome.twoDoors .doorActions button+button{background:var(--hc);border-color:var(--hc);color:#191F28;font-weight:700}
 #firstHome.twoDoors .topFind{background:#EFF1F4;border-color:transparent;color:var(--ink);font-weight:600;font-size:15px;min-height:50px;border-radius:14px;padding:12px 14px}
 #firstHome.twoDoors .topFind svg{color:var(--hc)}
 #firstHome.twoDoors .tiles i,#firstHome.twoDoors .tiles button:nth-child(odd) i{background:#EFF1F4;color:#211D2C;border-radius:15px}
@@ -13997,7 +13997,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* 탭 톤 정리 */
 #p-calc>.tabs{background:#EFF1F4}
-#p-calc>.tabs button[aria-pressed=true]{background:var(--hc);color:#fff}
+#p-calc>.tabs button[aria-pressed=true]{background:var(--hc);color:#191F28}
 
 /* 매매 홈과 실거래 검색 */
 body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
@@ -14083,7 +14083,7 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 #p-apt .x-legs{margin:16px 0 24px;background:#fff;border-radius:20px;padding:0 20px;box-shadow:0 6px 20px rgba(43,58,74,.06)}
 #p-apt .x-leg{position:relative;gap:12px;padding:20px 0;border:0}
 #p-apt .x-leg+.x-leg{border-top:1px solid #E1E4EA}
-#p-apt .x-leg>i{flex:none;display:grid;place-items:center;width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;font:inherit;font-weight:700}
+#p-apt .x-leg>i{flex:none;display:grid;place-items:center;width:28px;height:28px;background:var(--primary);color:#191F28;border-radius:50%;font:inherit;font-weight:700}
 #p-apt .x-leg:first-child>i{background:var(--sec-soft);color:#211D2C;box-shadow:inset 0 0 0 2px var(--sec)}
 #p-apt .x-leg b{font-size:17px;line-height:1.5}
 #p-apt .x-leg small,#p-apt .x-rts{color:#4E485E;line-height:1.6;overflow-wrap:anywhere}
@@ -14119,12 +14119,12 @@ main.wrap>#pendingNote.pendingChip::after{content:"›";font-size:1.25em;margin-
 </style>
 <style>
 #ourCalendar .planVisit .planChecks,#ourCalendar .planVisit .planHomeLink{min-height:46px;width:100%;border:0;border-radius:14px;background:var(--sec-soft);color:#211D2C}
-#ourCalendar .planVisit .planChecks{margin-top:8px;background:var(--primary);color:#fff;font:inherit;font-weight:700}
+#ourCalendar .planVisit .planChecks{margin-top:8px;background:var(--primary);color:#191F28;font:inherit;font-weight:700}
 #sheet .shb .coupleNext{margin-top:24px}
-#sheet .shb .coupleNext [data-plan-visit]{background:var(--primary);color:#fff;border-radius:14px}
+#sheet .shb .coupleNext [data-plan-visit]{background:var(--primary);color:#191F28;border-radius:14px}
 
 #sheet .visitSteps{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
-#sheet .visitSteps button{flex:1 1 8em;min-height:48px;font:inherit;font-weight:700;background:var(--primary);color:#fff;border:1px solid #211D2C;border-radius:14px;padding:10px;line-height:1.45;word-break:keep-all}
+#sheet .visitSteps button{flex:1 1 8em;min-height:48px;font:inherit;font-weight:700;background:var(--primary);color:#191F28;border:1px solid #211D2C;border-radius:14px;padding:10px;line-height:1.45;word-break:keep-all}
 #sheet .visitSteps [data-open-checks]{background:#fff;color:#211D2C;border-color:#D7DEE5}
 #sheet .ckf{scroll-margin-top:70px}
 #sheet .visitSteps button:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -14189,7 +14189,7 @@ html[data-design] .bnav .tab[aria-selected=true]::after{content:"";position:abso
 /* shared cards / buttons */
 .card{background:#FFFFFF;border-radius:20px;box-shadow:var(--np-shadow);border:0}
 .card.hot{background:#FFF0EB}.card.mid{background:var(--sec-soft)}.card.low,.card.up{background:#EEF5F2}
-.btn,.btn.bgo,#sf0 .btn,#rq.supportForm .btn,.hintCard button,.kitPrompt{background:var(--primary)!important;color:#fff!important;border-radius:14px;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
+.btn,.btn.bgo,#sf0 .btn,#rq.supportForm .btn,.hintCard button,.kitPrompt{background:var(--primary)!important;color:#191F28!important;border-radius:14px;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
 .btn.bgo{box-shadow:0 8px 18px rgba(43,58,74,.16)}
 .goRide{background:var(--sec-soft);color:#211D2C;border-radius:14px;font-weight:700}
 .houseHero{background:linear-gradient(135deg,var(--sec-soft),#FAFBFC);border-radius:20px}
@@ -14208,7 +14208,7 @@ html[data-design] .bnav .tab[aria-selected=true]::after{content:"";position:abso
 #pendingNote::before{background:var(--sec)}
 .hero{background:var(--sec-soft);border-radius:20px}
 .hero p{color:#4E485E}
-#hero #gorm{background:var(--primary);color:#fff;border-radius:14px;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
+#hero #gorm{background:var(--primary);color:#191F28;border-radius:14px;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
 .noticeCheck,.loanBasis,.searchGoal,#sh .applyBox{background:var(--sec-soft);color:#211D2C;border-radius:16px}
 .loanBasis b{color:#211D2C}
 #p-us .setup .myr{background:#FFFFFF!important;border:0!important;border-radius:16px!important;box-shadow:var(--np-shadow-sm);margin:0 0 10px!important;padding:14px 14px!important}
@@ -14270,7 +14270,7 @@ html[data-design="7"] #p-us .myHub,html[data-design] .myHub{background:transpare
 #p-apt #firstHome .doorTime,#p-apt #firstHome .doorArea,#p-apt #firstHome .doorDay,#p-apt #firstHome .doorRow small{color:#4E485E}
 #p-apt #firstHome :is(.doorActions,.doorPair) button,#p-apt #firstHome :is(.topFind,.doorMore){border-radius:14px}
 #p-apt #firstHome .doorActions button{background:#FFFFFF;border:1px solid #E1E4EA;color:#211D2C;font-weight:650}
-#p-apt #firstHome .doorActions button+button{background:var(--primary);border-color:#211D2C;color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
+#p-apt #firstHome .doorActions button+button{background:var(--primary);border-color:#211D2C;color:#191F28;font-weight:700;box-shadow:0 8px 18px rgba(43,58,74,.16)}
 #p-apt #firstHome .doorPair button{background:#FFFFFF;border:1px solid #E1E4EA;color:#211D2C;box-shadow:0 2px 10px rgba(43,58,74,.04)}
 #p-apt #firstHome .doorPair button+button{background:#FFFFFF;color:#211D2C}
 #p-apt #firstHome .doorPair svg{color:var(--sec)}
@@ -14362,11 +14362,11 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 #gate .gateLede{color:#4E485E;font-size:15px;line-height:1.6;max-width:310px}
 #gate .loginMethods{gap:10px;margin:16px 0 8px}
 #gate .loginMethods button{border-radius:14px;min-height:52px;font-weight:700}
-#gate .loginMethods #glogin{background:var(--primary);color:#fff;border:0;box-shadow:0 10px 22px rgba(43,58,74,.20)}
+#gate .loginMethods #glogin{background:var(--primary);color:#191F28;border:0;box-shadow:0 10px 22px rgba(43,58,74,.20)}
 #gate .loginMethods #klogin{border-radius:14px}
 #gate .loginMethods #nlogin{border-radius:14px}
 #gate .loginMethods .methodText,.socialBox p{color:#4E485E}
-#gate>button.pri,#gate #aggo{background:var(--primary);color:#fff;border-color:#211D2C}
+#gate>button.pri,#gate #aggo{background:var(--primary);color:#191F28;border-color:#211D2C}
 #gate .agr label.all{background:var(--sec-soft);color:#211D2C}
 #gate .agr input{accent-color:#211D2C}
 #gate .agr summary{color:#211D2C}
@@ -14386,20 +14386,20 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 .homeModes [aria-pressed=true]{color:#fff;background:var(--pick)}
 .mapResults .mapNotice,.recordBox p,.officeStatus{background:var(--sec-soft);color:#211D2C}
 #houseCanvas{background:#F6F7F9;border-radius:20px}
-.housePin{background:var(--primary);color:#fff;border:2px solid #fff;border-radius:14px;box-shadow:0 3px 10px rgba(43,58,74,.25)}
+.housePin{background:var(--primary);color:#191F28;border:2px solid #fff;border-radius:14px;box-shadow:0 3px 10px rgba(43,58,74,.25)}
 .recordBox{border:0;border-radius:20px;background:#FFFFFF;box-shadow:var(--np-shadow)}
 .recordBox summary{color:#211D2C}
 .recordBox button,.workLookup{color:#211D2C;background:#EFF1F4;border-radius:12px}
-.recordBox [data-applyrow]{background:var(--primary);color:#fff}
+.recordBox [data-applyrow]{background:var(--primary);color:#191F28}
 .recordBox textarea,.recordBox input{border-color:#E1E4EA;border-radius:14px}
 .recordBox .txtfile{border-color:#E1E4EA;border-radius:14px}
-.mapResults .fitEntry{background:var(--primary);color:#fff}
+.mapResults .fitEntry{background:var(--primary);color:#191F28}
 .adl button[data-adp]{color:#211D2C}
 #sf0 .workHours input,#sf0 .workHours select{background:#FFFFFF;border-color:#E1E4EA}
 #ourCalendar .planGrid button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--sec);color:#211D2C}
 #ourCalendar .planGrid button[aria-pressed=true]{color:#fff;background:var(--pick)}
-#ourCalendar .planPrimary{background:var(--primary);color:#fff}
-#sh .noticeDates button[aria-pressed=false]{color:#fff;background:var(--primary)}
+#ourCalendar .planPrimary{background:var(--primary);color:#191F28}
+#sh .noticeDates button[aria-pressed=false]{color:#191F28;background:var(--primary)}
 #sh .noticeDates a b{color:#211D2C}
 .noteScope input{accent-color:#211D2C}
 .noteScope:has(:checked){background:var(--sec-soft);color:#211D2C;border-color:var(--sec-line)}
@@ -14522,7 +14522,7 @@ addEventListener('load',()=>{hold('arrive',900);hold('lift',900)});
 html body{
  --cream:#F6F7F9;--peach:var(--sec);--apricot:var(--sec-soft);--plum:#211d2c;--muted:#4e485e;--citrus:var(--sec-ink);--violet:#805300;
  --ink:var(--plum);--sub:var(--muted);--mid:#3b3548;--line:#E1E4EA;--soft:#EFF1F4;
- --primary:#D9471C;--paper:0 4px 18px #7043260c;
+ --primary:#FF8F6B;--paper:0 4px 18px #7043260c;
  --normal:1.0625rem;--label:.9375rem;--caption:.8125rem;
  background:var(--cream);color:var(--plum);
  font:500 var(--normal)/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif
@@ -14554,7 +14554,7 @@ html body #gate button{min-height:52px;border-radius:16px;font-size:var(--normal
 #p-apt #firstHome .doorWhy{padding:0;border:0;margin:12px 0}
 #p-apt #firstHome .doorWhy b{color:var(--ink)}
 #p-apt #firstHome .doorActions button,#p-apt #firstHome .doorActions button+button{min-height:52px;border-radius:16px;font-size:var(--normal);border:0;background:#fff8f6;color:var(--ink);box-shadow:none}
-#p-apt #firstHome .doorActions button:first-child{color:white;background:var(--primary);box-shadow:0 6px 12px #ae400f24}
+#p-apt #firstHome .doorActions button:first-child{color:#191F28;background:var(--primary);box-shadow:0 6px 12px #ae400f24}
 #p-apt #firstHome .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.1em),1fr));gap:14px 4px}
 #p-apt #firstHome .tiles button{font-size:var(--label);color:var(--ink)}
 #p-apt #firstHome .tiles button:is(:nth-child(n)) i{width:54px;height:54px;border-radius:18px;box-shadow:none}
@@ -14578,7 +14578,7 @@ body :is(#sheet,#x-fd-dlg) .sh{background:#F6F7F9;color:var(--plum)}
 #x-fd-dlg .sh :is(.nt,.akv),#sheet .sh :is(.nt,.loanBasis){font-size:var(--label);color:var(--muted);overflow-wrap:anywhere}
 #x-fd-dlg .x-fd-chips .chip,#sheet .sh .sht button{min-height:44px;font-size:var(--label);color:var(--muted);white-space:normal;line-height:1.35}
 #x-fd-dlg .x-fd-chips [aria-pressed=true],#sheet .sh .sht [aria-selected=true]{color:var(--citrus)!important;background:var(--apricot)!important;border-radius:14px;border-color:var(--sec)}
-#x-fd-dlg .sh [data-fdopen],#sheet .sh .visitSteps [data-open-quote],#sheet .sh .coupleNext [data-plan-visit],#ourCalendar .planWrap .planPrimary{border:0;border-radius:16px;min-height:52px;background:var(--primary);color:#fff;font-size:var(--normal);font-weight:700;white-space:normal}
+#x-fd-dlg .sh [data-fdopen],#sheet .sh .visitSteps [data-open-quote],#sheet .sh .coupleNext [data-plan-visit],#ourCalendar .planWrap .planPrimary{border:0;border-radius:16px;min-height:52px;background:var(--primary);color:#191F28;font-size:var(--normal);font-weight:700;white-space:normal}
 #sheet .sh .visitSteps [data-open-checks]{min-height:52px;color:var(--citrus);border:1px solid var(--sec-line);background:white}
 #sheet .loanBasis,#ourCalendar #planForm .planContext:not(.unlink){border:1px dashed #d56944;background:#fff3ec;padding:14px;border-radius:16px;color:var(--plum)}
 #sheet .loanFields input,#ourCalendar #planForm :is(input:not([type=radio]),textarea){min-height:48px;background:#fff;border:1px solid #d6c7bf;color:#211d2c;border-radius:14px;font-size:var(--normal)}
@@ -14618,7 +14618,7 @@ body .entryPhase.unknown{background:#fff1c9;color:#744a04}
 #sheet #sh .entry-later{background:#ECEEF2}
 #sheet #sh .applyBox :is(p,small){font-size:var(--label);color:#3b3548;overflow-wrap:anywhere}
 #sheet #sh .applyBox a{border:0;color:var(--plum);background:white;min-height:48px;white-space:normal;word-break:keep-all}
-#sheet #sh .applyBox .goApply{background:var(--primary);color:white}
+#sheet #sh .applyBox .goApply{background:var(--primary);color:#191F28}
 #sheet #sh .copyNotice{color:var(--plum);min-height:44px}
 #p-all .x-nc,#p-all .x-nrow,#p-week .must .mdo,#p-apt .x-fd-it,#p-apt .x-leg,#p-ben .msb,#p-us .mySummary button{border-radius:20px;box-shadow:var(--paper);background:#fff;color:#211d2c}
 #p-all :is(.x-nc-d,.x-nc-m,.ss),#p-week .ss,#p-ben .nt,#p-apt :is(.x-fd-it small,.x-leg small){font-size:var(--label);color:#4e485e}
@@ -14679,10 +14679,10 @@ body .vst th{color:var(--muted)}
 #p-apt #firstHome .doorReason{margin:0 0 8px;font-size:var(--label)}
 #p-apt #firstHome .doorReason summary{cursor:pointer;min-height:44px;line-height:1.55;padding:10px 3px;font-weight:650}
 #x-fd-dlg .sh [data-fdopen]:not([data-direct-loan]){background:var(--sec-soft);color:#892d0b;box-shadow:none}
-#x-fd-dlg .sh [data-direct-loan]{margin-top:8px;width:100%;background:var(--primary);color:white;min-height:52px}
+#x-fd-dlg .sh [data-direct-loan]{margin-top:8px;width:100%;background:var(--primary);color:#191F28;min-height:52px}
 </style>
 <style id="renewal-64">
-html body #gate .loginMethods #glogin,html body #gate :is(#aggo,button.pri):not(.kko,.nvr),#p-apt .mapResults .housePin,#p-apt .mapResults .fitEntry{background:var(--primary);color:white;border-color:transparent;box-shadow:0 5px 12px #a6391222;font-weight:700}
+html body #gate .loginMethods #glogin,html body #gate :is(#aggo,button.pri):not(.kko,.nvr),#p-apt .mapResults .housePin,#p-apt .mapResults .fitEntry{background:var(--primary);color:#191F28;border-color:transparent;box-shadow:0 5px 12px #a6391222;font-weight:700}
 html body #gate .agr input{accent-color:var(--citrus)}
 html body #gate .agr label.all{background:var(--apricot);color:var(--plum)}
 html body #gate .loginMethods .methodText{color:var(--muted);font-size:var(--label)}
@@ -14692,8 +14692,8 @@ html body #hbr #hlogo{border-radius:30%;box-shadow:none}
 #p-apt .mapResults .fitEntry{border-radius:15px;min-height:48px}
 html body :where(button,a,input,summary):focus-visible{outline:3px solid #8f3012;outline-offset:2px}
 html[data-design] body #x-fd-dlg .sh [data-fdopen]:not([data-direct-loan]){background:var(--sec-soft)!important;color:#892d0b!important;box-shadow:none}
-html[data-design] body #x-fd-dlg .sh [data-direct-loan],html[data-design] body #sheet .sh .coupleNext [data-plan-visit],html[data-design] body #ourCalendar .planWrap .planPrimary{background:var(--primary)!important;color:white!important}
-html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!important;color:white!important}
+html[data-design] body #x-fd-dlg .sh [data-direct-loan],html[data-design] body #sheet .sh .coupleNext [data-plan-visit],html[data-design] body #ourCalendar .planWrap .planPrimary{background:var(--primary)!important;color:#191F28!important}
+html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!important;color:#191F28!important}
 </style>
 <style id="renewal-65">
 #sheet .paymentCard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:21px;background:linear-gradient(150deg,var(--sec-soft),#fff 85%);color:var(--plum);padding:16px;margin:14px 0;word-break:keep-all;overflow-wrap:anywhere}
@@ -14779,7 +14779,7 @@ html[data-design] body #x-fd-dlg .sh .dealNav [data-fdopen][data-section=price]:
 #sheet .ckf .visitTools{display:flex;position:sticky;bottom:0;z-index:3;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:var(--cream);gap:8px;flex-wrap:wrap}
 #sheet .ckf .visitTools:empty{display:none}
 #sheet .ckf .visitTools button{flex:1 1 6.3em;min-height:49px;padding:9px 6px;word-break:keep-all;overflow-wrap:anywhere;border-radius:15px;border:1px solid #f3d9ce;background:white;color:var(--plum);font-size:var(--label);font-weight:700;line-height:1.3}
-html[data-design] body #sheet .ckf .visitTools [data-field-photo]{background:var(--primary)!important;color:white!important;border:none}
+html[data-design] body #sheet .ckf .visitTools [data-field-photo]{background:var(--primary)!important;color:#191F28!important;border:none}
 #sheet .ckf :is([data-ick],summary){scroll-margin-bottom:100px}
 @media(max-height:530px){#sheet .ckf .visitTools{position:static}}
 </style>
@@ -14794,7 +14794,7 @@ html[data-design] body #sheet .ckf .visitTools [data-field-photo]{background:var
 html[data-design],html[data-design] body{
  --cream:#F6F7F9;--card:#fff;--soft:#EFF1F4;--line:#E1E4EA;
  --plum:#211d2c;--ink:var(--plum);--mid:#3d3654;--muted:#4e485e;--sub:var(--muted);
- --peach:var(--sec);--apricot:var(--sec-soft);--citrus:var(--sec-ink);--peach-deep:#D9471C;
+ --peach:var(--sec);--apricot:var(--sec-soft);--citrus:var(--sec-ink);--peach-deep:#FF8F6B;
  --primary:var(--peach-deep);
  --hc:var(--citrus);--pale:var(--apricot);--ink2:var(--plum);
  --blue:var(--citrus);--blue2:var(--apricot);
@@ -14828,7 +14828,7 @@ html[data-design] body :is(#p-calc .tabs [aria-pressed=true],#p-calc [data-ck][a
  background:var(--pick)!important;color:white!important;border-color:transparent!important;box-shadow:none!important
 }
 html[data-design] body :is(#sheet,#p-apt,#p-ben,#p-all,#p-week,#p-us,#p-plan,#p-calc,#x-fd-dlg,#ourCalendar) :is(.btn,.sbtn,.planPrimary,#alarm,#pfn,[data-plan-visit],[data-applyrow],[data-xrtstart],.fitEntry,.kitPrompt,[data-direct-loan]):not([disabled],#afrs,.x-hm-red,[data-section],.delete,.danger,.copyNotice,#icsdl){
- color:white!important;background:var(--primary)!important;border-color:transparent!important;border-radius:15px;box-shadow:0 4px 12px #a639121c;line-height:1.4;font-weight:700
+ color:#191F28!important;background:var(--primary)!important;border-color:transparent!important;border-radius:15px;box-shadow:0 4px 12px #a639121c;line-height:1.4;font-weight:700
 }
 html[data-design] body :is(.btn,.sbtn,button):disabled:not(.day,.housePin,[data-day]){color:var(--muted)!important;background:var(--soft)!important;opacity:1;box-shadow:none}
 html[data-design] body :is(.nt,.sec,.noticeHelp,.papers) a:not(.btn,.goApply){color:var(--citrus)}
@@ -14911,7 +14911,7 @@ html body #personalBasics .basicLine span{flex:none;font-size:.94rem}
 html body #personalBasics .basicActions{display:flex;flex-wrap:wrap;gap:8px}
 html body #personalBasics button{background:#E9EBF0;color:#211D2C;flex:1 1 64px}
 html body #personalBasics button[type=submit]{flex:2 1 128px}
-html body #personalBasics button[type=submit],html body #ownPrompt button{background:var(--primary);color:#fff}
+html body #personalBasics button[type=submit],html body #ownPrompt button{background:var(--primary);color:#191F28}
 html body #personalBasics button:disabled{opacity:.62}
 /* 우리 기념일: 홈의 작은 칩, 입력 창, 공고의 혼인기간 안내 */
 #firstHome.twoDoors .dayChip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:auto;max-width:100%;min-height:44px;margin:10px 0 2px;padding:9px 14px;border:0;border-radius:14px;background:var(--sec-soft);color:#211D2C;font-size:15px;text-align:left}
@@ -14943,7 +14943,7 @@ html body #ourDates .dateRow [data-wipe]{padding:8px 10px;font-weight:600}
 html body #ourDates [role=status]{color:var(--sec-ink);font-weight:650}
 html body #ourDates .dateActions{display:flex;gap:8px;position:sticky;bottom:0;background:#FAFBFC;padding:8px 0}
 html body #ourDates button{font:inherit;font-weight:710;border:0;border-radius:13px;padding:11px 15px;min-height:48px;cursor:pointer;background:#E9EBF0;color:#211D2C;flex:1}
-html body #ourDates button[type=submit]{flex:2;background:var(--primary);color:#fff}
+html body #ourDates button[type=submit]{flex:2;background:var(--primary);color:#191F28}
 html body #ourDates .dateUndo{background:transparent;text-decoration:underline;text-underline-offset:3px}
 html body #ourDates button:disabled{opacity:.62}
 html body .marryNote{display:grid;gap:2px;margin:10px 0 0;font-size:.94rem;line-height:1.5;word-break:keep-all}
@@ -15062,7 +15062,7 @@ html body #p-all :is(#cats,#regs) .chip[aria-pressed=true]{background:var(--sec-
 .guide ul{margin:0 0 14px;padding:0;list-style:none}
 .guide ul li{position:relative;padding:3px 0 3px 26px;font-size:var(--normal);font-weight:600;line-height:1.45;word-break:keep-all}
 .guide ul li:before{content:"✓";position:absolute;left:4px;color:#1b6e51;font-weight:800}
-html body section.guide.guide button.go,html body #p-apt #firstHome .guide:not(.quiet) .go{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--primary);color:#fff;font-size:1.1875rem;font-weight:700}
+html body section.guide.guide button.go,html body #p-apt #firstHome .guide:not(.quiet) .go{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--primary);color:#191F28;font-size:1.1875rem;font-weight:700}
 .guide.quiet>p:not(.did),.guide.quiet li:nth-child(n+2):not(ol li){display:none}.guide.quiet ul{margin:8px 0 12px}.guide.quiet>header{margin-bottom:12px}
 .guide.quiet h2{font-size:1.1875rem}html body #p-apt #firstHome .guide.quiet .go{display:block;width:100%;border-radius:18px;font-weight:700;min-height:52px;background:#fff;color:#A83A16;border:2px solid #FF8F6B;font-size:var(--normal)}
 /* 누르면 들어가고, 떼면 올라온다 */
@@ -15073,7 +15073,7 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 #x-fd-dlg .homeCourse li:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:0;border-left:2px dashed #CDD3DD}
 #x-fd-dlg .homeCourse li>i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#dff0fb;color:#285e94;font:700 15px/1 Pretendard,sans-serif;z-index:1}
 #x-fd-dlg .homeCourse li[data-kind=shops]>i{background:#ffe3ea;color:#b42a53}#x-fd-dlg .homeCourse li[data-kind=market]>i{background:#fff1c9;color:#805300}
-#x-fd-dlg .homeCourse li[data-kind=school]>i{background:var(--butter);color:#805300}#x-fd-dlg .homeCourse li[data-kind=park]>i{background:#ddf3ea;color:#1b6e51}#x-fd-dlg .homeCourse li[data-kind=home]>i{background:var(--primary);color:#fff}
+#x-fd-dlg .homeCourse li[data-kind=school]>i{background:var(--butter);color:#805300}#x-fd-dlg .homeCourse li[data-kind=park]>i{background:#ddf3ea;color:#1b6e51}#x-fd-dlg .homeCourse li[data-kind=home]>i{background:var(--primary);color:#191F28}
 #x-fd-dlg .homeCourse li>div{flex:1;min-width:0;display:grid;gap:2px;line-height:1.45;overflow-wrap:anywhere;word-break:keep-all}
 #x-fd-dlg .homeCourse li :is(small,span){font-size:var(--label);color:#4e485e}
 #x-fd-dlg .homeCourse label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--label);color:#211d2c}
@@ -15132,12 +15132,6 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 :is(#p-apt #firstHome,body) .rankMore{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--sec);border-radius:12px;background:#fff;color:var(--sec-ink);font-size:15px;font-weight:700}
 #p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
 .savedAct{display:flex;padding:0 0 12px}.savedAct .vsadd{flex:1;min-height:44px;margin:0}
-/* 눌리는 것은 두께가 있고, 누르면 두께만큼 내려간다 */
-html[data-design] body :is(.goRide,.rankMore,.savedAct .vsadd,#p-apt .areaPick button,#p-apt #firstHome .topFind,.placeBar [data-myplace]):not(:disabled){box-shadow:0 4px 0 #D5DAE3,0 8px 16px -8px #211d2c33!important}
-html[data-design] body :is(.rankSeg button,.homeModes button,.chip):not(:disabled){box-shadow:0 2px 0 #D5DAE3!important}
-html[data-design] body :is(.rankSeg button,.homeModes button,.chip)[aria-pressed=true]{box-shadow:0 2px 0 var(--sec)!important}
-html[data-design] body #p-apt #firstHome .doorActions button{box-shadow:0 5px 0 #A83A16,0 12px 20px -8px #cf451966}
-html[data-design] body #p-apt #firstHome .tiles button i{box-shadow:0 4px 0 #211d2c1f,0 8px 14px -8px #211d2c55}
 .fairErr{margin:8px 0 0;font-size:14px;color:#A32020}.fairErr:empty{display:none}
 .fairMain{margin:14px 0 4px;font-size:15px}.fairMain strong{font-size:1.375rem;margin-left:4px}
 .fair ul{list-style:none;margin:0;padding:0}
@@ -15147,6 +15141,46 @@ html[data-design] body #p-apt #firstHome .tiles button i{box-shadow:0 4px 0 #211
 .fair .dn{color:#1A6840}.fair .up{color:#A32020}
 .fair summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--sec-ink);cursor:pointer}
 @media(max-width:350px){.fairIn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 한 벌 색: 바탕과 글자는 무채색, 강조는 로고의 살구색 하나. 참고 화면의 색 짝과 같은 구조다. */
+:root{--brand:#FF8F6B;--brand-ink:#A83A16;--brand-soft:#FFF1EA;--sec:#FF8F6B;--sec-ink:#A83A16;--sec-soft:#FFF1EA;--sec-line:#FFD9CA;--pick:#191F28;--mint:#F2F4F6;--edge-card:#E8EBEE}
+html body{--cream:#EEF1F5;--plum:#191F28;--muted:#4E5968;--primary:#FF8F6B;--line:#E8EBEE;--soft:#F2F4F6;background:var(--cream)}
+/* 카드: 흰 바탕, 얇은 선, 옅은 그림자 하나 */
+html[data-design] body #p-apt #firstHome .doorPanel,html[data-design] body :is(#x-fd-dlg .sh .focusPrice,#sheet .contractHead),html[data-design] body #p-apt #firstHome .topFind,html[data-design] body .rankBox,html[data-design] body #p-us #usv :is(.mineID,.myHub>.myr,.myQuick,.mySummary>button,.myl){background:#fff!important;border:1px solid var(--edge-card)!important;box-shadow:0 10px 24px -18px rgb(0 0 0/.25)!important}
+html[data-design] body :is(.goRide,.rankMore,.savedAct .vsadd,#p-apt .areaPick button,.placeBar [data-myplace],.rankSeg button,.homeModes button,.chip):not(:disabled){box-shadow:none!important;border-color:var(--edge-card)}
+html[data-design] body #p-apt .areaPick button{background:#F2F4F6!important;border-color:transparent!important}
+html[data-design][data-design] body .chip.chip:not([aria-pressed=true]){background:#fff!important;border:1px solid #DDE1E7!important}
+html[data-design] body{--cream:#EEF1F5}
+html[data-design] body #p-apt #firstHome .doorPanel .doorStatus{background:#F2F4F6;color:#4E5968}
+/* 주 단추: 로고와 같은 살구색, 글자는 진한 먹색 */
+html[data-design] body :is(#p-apt #firstHome .doorTrack .doorActions button:first-child,#x-fd-dlg .sh .pri,#x-fd-dlg button.pri,#x-fd-dlg .x-fd-go,#sheet .pri){background:var(--brand)!important;color:#191F28!important;border:0!important;box-shadow:0 8px 20px -10px #ff8f6b!important}
+html[data-design] body #p-apt #firstHome .doorTrack .doorActions button:not(:first-child){background:#F2F4F6!important;color:#191F28!important;border:0!important;box-shadow:none!important}
+/* 고른 것 */
+html[data-design] body .bnav .tab[aria-selected=true]{background:var(--brand-soft)!important;color:var(--brand-ink)!important}
+html[data-design] body :is(.rankSeg button,.homeModes button,.chip)[aria-pressed=true]{background:var(--brand-soft)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important;box-shadow:none!important}
+html body #p-apt #firstHome .doorCount{background:var(--brand-soft)!important;color:var(--brand-ink)!important}
+/* 지금 할 일: 화면에서 하나뿐인 살구색 카드 */
+html body .guide.guide{background:radial-gradient(120% 90% at 100% 0%,#FFC2AB 0%,transparent 55%),linear-gradient(150deg,#FF8260,#FF8F6B 55%,#FFA688);border:0;box-shadow:none;color:#191F28;margin:12px 0}
+.guide>header{border-bottom:1px solid rgb(25 31 40/.14)}
+.guide>header>b{background:none;padding:0;color:#191F28;font-size:15px}
+.guide ol li,.guide ol .on,.guide ol .ok{color:#191F28}.guide ol li:not(.on,.ok){color:#5A2A18}
+.guide ol i{background:rgb(255 255 255/.45);color:#191F28}.guide ol .on i{background:#191F28;color:#fff}.guide ol .ok i{background:#fff;color:var(--brand-ink)}
+.guide>div>i{background:#fff;color:var(--brand-ink);box-shadow:none}.guide>div>i svg{width:32px;height:32px;stroke-width:2}
+.guide>p:not(.did){color:#191F28}.guide ul li:before{color:#191F28}
+.guide .did{background:rgb(255 255 255/.5);color:#191F28}
+html body section.guide.guide.guide button.go.go,html[data-design] body #p-apt #firstHome .guide.guide .go.go{background:#fff!important;color:#191F28!important;border:0!important;box-shadow:0 8px 20px -10px rgb(0 0 0/.35)!important;min-height:54px}
+/* 알림과 기념일은 조용한 흰 줄 */
+html body main.wrap>#pendingNote.pendingChip:not([hidden]),html body #p-apt #firstHome .dayChip{background:#fff!important;border:1px solid var(--edge-card)!important;color:#191F28!important;border-radius:18px!important;box-shadow:none!important}
+html body #p-apt #firstHome .dayChip{display:grid!important;grid-template-columns:24px 1fr auto;gap:2px 10px!important;align-items:center;padding:12px 16px!important;margin:0 0 12px;text-align:left;width:100%}
+html body #p-apt #firstHome .dayChip svg{color:var(--brand);grid-row:1/span 2;margin:0}.dayChip b{grid-column:2;white-space:nowrap}html body #p-apt #firstHome .dayChip span{grid-column:2;white-space:nowrap;color:#4E5968;font-size:14px}
+/* 단지 */
+html[data-design] body #x-fd-dlg :is([aria-pressed=true],[aria-selected=true]):not(.hrt,[data-heart]){background:var(--brand-soft)!important;color:var(--brand-ink)!important;border-color:var(--brand)!important}
+html[data-design] body #p-apt #firstHome .topFind svg{color:#4E5968}
+html body #p-apt #firstHome .guide+.topFind{margin:0 0 12px!important}
+html body .guide.guide>header{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none}
+html[data-design] body #x-fd-dlg :is(button,a)[data-fdq],html[data-design] body #x-fd-dlg .cta,html[data-design] body #x-fd-dlg .calcGo{background:var(--brand)!important;color:#191F28!important}
+html[data-design] body #x-fd-dlg#x-fd-dlg .dealPay button.btn[data-direct-loan][data-direct-loan]{background:var(--brand)!important;color:#191F28!important;box-shadow:0 8px 20px -10px #ff8f6b!important}
+html[data-design] body .heartBy.heartBy{background:var(--brand-soft)!important;color:var(--brand-ink)!important}html[data-design] body .heartBy.heartBy[data-kind=both]{background:var(--brand)!important;color:#191F28!important}
+html[data-design] body .heartNotice.heartNotice{background:#F2F4F6!important;color:#4E5968!important}
 </style>
 </body>
 </html>
