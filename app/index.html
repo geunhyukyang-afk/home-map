@@ -1769,6 +1769,46 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
       });
       ready(()=>gate(head('커플부동산')+'<p role="status">로그인 상태 확인 중…</p>'));
       const timeout=setTimeout(fail,15000);
+      // During a cold start the provider may request a fresh sign-in. Hold
+      // only the two existing price maps, in this page, until identity is proven.
+      // Explicit sign-out and space changes still use retireSession/purgeDevice.
+      let heldPrices=null;
+      function discardPrices(){
+        if(!heldPrices)return;
+        clearTimeout(heldPrices.timer);heldPrices=null;
+        removeEventListener('storage',invalidatePrices);
+        removeEventListener('pagehide',discardPrices)
+      }
+      function invalidatePrices(e){
+        if(e.key===null||e.key.startsWith('hc-'))discardPrices()
+      }
+      function holdPrices(){
+        try{
+          const uid=localStorage.getItem('hc-account'),space=localStorage.getItem('hc-space');
+          if(!uid||!space)return;
+          const maps=[];
+          for(const k of ['hc-aap','hc-akb']){
+            const raw=localStorage.getItem(k);
+            if(!raw)continue;
+            const data=JSON.parse(raw);
+            if(!data||typeof data!=='object'||Array.isArray(data))return;
+            maps.push([k,raw])
+          }
+          if(!maps.length)return;
+          heldPrices={uid,space,maps,until:Date.now()+300000,timer:setTimeout(discardPrices,300000)};
+          addEventListener('storage',invalidatePrices);
+          addEventListener('pagehide',discardPrices)
+        }catch{discardPrices()}
+      }
+      function resumePrices(uid,space,owns){
+        const copy=heldPrices;discardPrices();
+        if(!copy||copy.uid!==uid||copy.space!==space||Date.now()>=copy.until||!owns())return;
+        if(!CPL?.members?.includes(uid)||copy.maps.some(([key])=>localStorage.getItem(key)!==null))return;
+        for(const [key,raw] of copy.maps){
+          if(!owns()||localStorage.getItem(key)!==null)return;
+          localStorage.setItem(key,raw)
+        }
+      }
       let firstAuth=true;
       resumeAuth=async u=>{
         if(ended)return;
@@ -1776,11 +1816,13 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
         if(u&&ME?.uid===u.uid)return; if(!u&&!entered)ME=null; const seq=++generation;
         if(entered){if(!u||ME?.uid!==u.uid)retireSession(true);return}
         try{
+          const cold=firstAuth;
+          if(heldPrices&&u&&heldPrices.uid!==u.uid)discardPrices();
           if(firstAuth){
             firstAuth=false;
             if(await backSoc(u)||seq!==generation)return;
           }
-          if(!u){purgeDevice();showLogin();return}
+          if(!u){if(cold)holdPrices();purgeDevice();showLogin();return}
           ME=u;
           gate(head('커플부동산')+'<p role="status">계정과 연결 상태를 확인하고 있어요.</p>');
           const must=await needAgree(u);if(seq!==generation)return;
@@ -1791,6 +1833,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
             const space=CID,uid=u.uid;
             const owns=()=>localStorage.getItem('hc-account')===uid&&localStorage.getItem('hc-space')===space;
             try{
+              if(heldPrices&&(localStorage.getItem('hc-account')||localStorage.getItem('hc-space')))discardPrices();
               if(!owns()){
                 if(localStorage.getItem('hc-account')===uid&&!localStorage.getItem('hc-space')){
                   // Preserve unassigned legacy drafts outside the live app until logout.
@@ -1802,6 +1845,10 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
               }
               if(!owns())throw Error('storage');
             }catch{fail();return}
+            if(heldPrices){
+              try{resumePrices(uid,space,owns)}
+              catch{discardPrices();ready(()=>alert('이 기기의 이전 매수가와 KB시세를 불러오지 못했어요. 계산 전에 직접 입력값을 확인해 주세요.'))}
+            }
             ownsSession=owns;
             addEventListener('storage',e=>{
               if(ended||e.storageArea!==localStorage)return;
@@ -1996,7 +2043,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.66</div></section>');
+    '<div class="version">커플부동산 · v104.67</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2487,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.66.8d4eb6598517';
+  const installed='v104.67.4929b4d79ef0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5315,7 +5362,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.66';let isAdmin=false;
+const BUILD='v104.67';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
