@@ -1,0 +1,57 @@
+"""python3 -m unittest auto/facts/test_facts.py"""
+import sys,unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent))
+import build
+from places import Places
+
+def person(code,s,g,t,ri='',n=10):
+    return {'법정동코드':code,'시도명':s,'시군구명':g,'읍면동명':t,'리명':ri,'계':str(n),'남자':str(n-4),'여자':'4'}
+P=Places([person('1111010100','서울특별시','종로구','청운동'),person('1221010100','전남광주통합특별시','동구','대인동'),
+ person('4159710100','경기도','화성시 동탄구','오산동'),person('4159310100','경기도','화성시 효행구','봉담읍','상리'),
+ person('2829010100','인천광역시','검단구','당하동'),person('2827510100','인천광역시','서해구','청라동'),
+ person('2812510100','인천광역시','제물포구','송월동1가'),person('3611010100','세종특별자치시','','반곡동')])
+def home(**k):
+    return dict({'단지고유번호':'1 ','필지고유번호':'1111010100100010000 ','주소':'서울특별시 종로구 청운동 1-9','단지명_공시가격':'가','단지명_건축물대장':'',
+     '단지명_도로명주소':'','단지종류':'3','동수':'1','세대수':'8','사용승인일':'2001-02-03','도로명주소':'자하문로 1'},**k)
+
+class Place(unittest.TestCase):
+    def test_renamed_and_split_districts(self):
+        self.assertEqual(P.current('2911010100','광주광역시','동구','대인동'),'1221010100')
+        self.assertEqual(P.current('4159010100','경기도','화성시','오산동'),'4159710100')
+        self.assertEqual(P.current('2826010100','인천광역시','서구','당하동'),'2829010100')
+        self.assertEqual(P.address('경기도 화성시 봉담읍 상리 산 3-1'),('4159310100','봉담읍 상리','산 3-1'))
+        self.assertEqual(P.address('세종특별자치시 반곡동 5')[0],'3611010100')
+    def test_unknown_place_is_not_guessed(self):
+        self.assertIsNone(P.current('2826010100','인천광역시','서구','없는동'))
+        self.assertIsNone(P.current('1111010100','경기도','종로구','청운동'))
+        self.assertIsNone(P.address('서울특별시 중랑구 청운동 1'))
+class Homes(unittest.TestCase):
+    def test_kinds_stay_apart_and_lot_checked(self):
+        out,kinds,lost=build.homes([home(),home(단지고유번호='2',단지종류='1',주소='서울특별시 종로구 청운동 2')],P)
+        self.assertEqual(kinds,{'다세대':1,'아파트':1});self.assertFalse(lost)
+        town,rows=out['11110']['1111010100']
+        self.assertEqual((town,rows[0][:6]),('청운동',['','가',1,1,8,'200102']))
+        self.assertEqual(rows[1][0],'1-9')
+    def test_duplicates_refused(self):
+        with self.assertRaises(ValueError):build.homes([home(),home()],P)
+    def test_lot(self):
+        for a,b in {'219-0':'219','산 77-3':'산77-3','73-':'73','0-0':'','A2블럭':''}.items():self.assertEqual(build.lot(a),b)
+class Sums(unittest.TestCase):
+    def rows(self,extra=0):
+        from places import SHORT
+        out=[]
+        for s in [x for x in SHORT if x not in('광주','전남')]:
+            for g,n in (('계',3 if s!='서울' else 3+extra),(('종로구' if s=='서울' else '없음'),3)):out.append({'0':'2026-10','1':s,'2':g,'3':str(n)})
+        return out
+    def test_unsold_total_must_agree(self):
+        with self.assertRaisesRegex(ValueError,'total'):build.unsold(self.rows(1),P)
+    def test_population_parts_must_agree(self):
+        with self.assertRaisesRegex(ValueError,'add up'):build.population([dict(person('1111010100','서울특별시','종로구','청운동'),남자='1')],P)
+class Managed(unittest.TestCase):
+    def test_blank_is_not_zero(self):
+        e=dict(kaptCode='A1',kaptName='가',bjdCode='1111010100',as1='서울특별시',as2='종로구',as3='청운동',as4=None)
+        row=build.managed(e,dict(kaptCode='A1',kaptAddr='서울특별시 종로구 청운동 73- 가',kaptdaCnt=120.0,kaptUsedate='20040517'),dict(kaptCode='A1',kaptdPcnt='0',kaptdPcntu=''),P)
+        self.assertEqual((row['l'],row['hh'],row['u']),('73',120,'200405'));self.assertNotIn('park',row)
+        with self.assertRaises(ValueError):build.managed(e,dict(kaptCode='B'),dict(kaptCode='A1'),P)
+if __name__=='__main__':unittest.main()
