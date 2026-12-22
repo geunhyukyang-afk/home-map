@@ -2459,7 +2459,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.46</div></section>');
+    '<div class="version">커플부동산 · v105.47</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3009,7 +3009,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.46.c553605f486b';
+  const installed='v105.47.339a5796a847';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6278,7 +6278,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.46';let isAdmin=false;
+const BUILD='v105.47';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7668,6 +7668,8 @@ const browseTrail=(()=>{
  const lane=[{}];let index=0,playing=false,serial=0;
  const session=Date.now().toString(36)+'-';
  const token=()=>history.state?.hcBrowse;
+ // 새로 고친 화면이 서 있던 기록. 여기서 뒤로 가면 lane에는 없는 옛 기록으로 옮겨 간다.
+ let born=token(),place=location.href;
  // 홈이 아닌 화면은 이동 기록에 한 칸만 둔다. 뒤로 가면 앱을 나가지 않고 홈으로 온다.
  // 기록에 따로 넣지 않은 창(달력, 확인 창 등)도 뒤로 가면 그 창만 닫힌다.
  const plans=()=>[...document.querySelectorAll('dialog[open]')].reverse().find(d=>!lane.slice(1,index+1).some(l=>l.node===d))||null;
@@ -7743,6 +7745,8 @@ const browseTrail=(()=>{
  addEventListener('close',()=>setTimeout(sync),true);
  addEventListener('popstate',()=>{
    const next=lane.findIndex(item=>item.key===token());
+   const old=!index&&born&&token()!==born&&location.href===place;born=null;
+   if(old&&next>=0&&!atHome()){goHome();return}
    if(next<0){if(!index&&!atHome())goHome();return}
    if(next===index)return;
    playing=true;
