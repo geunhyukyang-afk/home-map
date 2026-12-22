@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.12</div></section>');
+    '<div class="version">커플부동산 · v105.13</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.12.cf8279198c07';
+  const installed='v105.13.ad2dfccda3f6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6077,7 +6077,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.12';let isAdmin=false;
+const BUILD='v105.13';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6920,8 +6920,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('.termTry button');if(b)tryTerms(b)
 });
 function loanFigures(a,c){
- return `<p hidden data-original-pay></p><details class="more"><summary>대출 한도·상품 비교</summary><div id="aq-${a.id}">${aqHTML(a)}</div><p class="nt">입력 조건으로 계산한 예시입니다. 적용 금리와 자격은 은행에서 확인해 주세요.</p></details>
- ${aCash()?stHTML(a,c):'<p class="nt">보유 자금을 입력하면 예산과 비교할 수 있어요.</p>'}${rkHTML(a,c)}${SL('sheet-loan',a,c)}`
+ return `<p hidden data-original-pay></p>${aCash()?stHTML(a,c):'<p class="nt">보유 자금을 입력하면 예산과 비교할 수 있어요.</p>'}<details class="more"><summary>대출 한도·상품 비교</summary><div id="aq-${a.id}">${aqHTML(a)}</div><p class="nt">입력 조건으로 계산한 예시입니다. 적용 금리와 자격은 은행에서 확인해 주세요.</p></details>
+ ${rkHTML(a,c)}${SL('sheet-loan',a,c)}`
 }
 function aqHTML(a){
   const c=aClass(a),K=aKB(a),ks=aKBs(a),P=c.P,gap=K?P-K:0,mx=Math.max(P,K||0),G=mxCols(a,P,K);
@@ -7520,9 +7520,9 @@ function stHTML(a,c){const cash=aCash();if(!cash)return '';const P=c.P,K=aKB(a),
   if(jt&&!a.reg){const need=P-jt+cost,hug=jt<=P*.69*1.26;R.push(['전세 레버리지 (갭)',need<=cash?'가능':'부족 '+kr(need-cash),need<=cash?'g':'r',`필요 ${kr(need)} · 전세가율 ${Math.round(jt/P*100)}% · 세입자 보증보험 ${hug?'가입 가능':'가입 어려움'}`])}
   const sh=o.ok?0:-o.gap;
   if(sh>0&&sh<=30000)R.push(['양가 증여 보완',sh<=15000?'증여 요건 확인':'증여 요건 확인','b','공제 대상과 기존 증여 내역 확인']);
-  const vd=o.ok?['예산 이내','g','계산상 여유 '+kr(Math.max(0,o.gap))]:['예산 부족','r','추가로 필요한 금액 '+kr(sh)];
+  const vd=o.ok?['예산 이내','g','계산상 여유 '+kr(Math.max(0,o.gap))+(o.pay>0?' · 매달 갚을 돈 '+won(o.pay):'')+(o.n?' · '+o.n:'')]:['예산 부족','r','추가로 필요한 금액 '+kr(sh)];
   return `<div class="stv ${vd[1]}"><b>${vd[0]}</b><span>${esc(vd[2])}</span>${a.reg?'<span class="rgx">규제지역 · 토지거래허가 · 2년 실거주 의무 · 갭투자 불가</span>':''}</div>
-  <h3 class="h3b">매수 전략</h3><div class="stt">${R.map(([t,v,k,d])=>`<p><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em class="${k}">${v}</em></p>`).join('')}</div>
+  ${R.length<2?'':`<h3 class="h3b">방법마다 견주기</h3><div class="stt">${R.map(([t,v,k,d])=>`<p><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em class="${k}">${v}</em></p>`).join('')}</div>`}
   ${jt&&!a.reg?'<details class="crit"><summary>전세 레버리지 유의사항</summary><p>· 생애최초 취득세 감면은 3개월 내 전입 조건이라 적용 불가<br>· 입주 시 전세금 '+kr(jt)+' 반환 자금 필요 (그 시점 대출 한도 확인)<br>· 세입자 계약갱신청구 시 입주가 2년 늦어질 수 있음<br>· 주변 입주 물량이 많으면 재계약 때 전세가 하락 위험</p></details>':''}`}
 function amort(L,r){const i=r/1200;return L*i/(1-(1+i)**-360)}
 function rkHTML(a,c){const P=c.P,o=c.q.best||{},ln=o.amt||0,r=o.r||4.5,cash=aCash()||0,K=aKB(a),R=[];
@@ -7535,7 +7535,9 @@ function rkHTML(a,c){const P=c.P,o=c.q.best||{},ln=o.amt||0,r=o.r||4.5,cash=aCas
   if(ln)R.push(['b','실거주 전입',`대출 실행 후 6개월 내 전입${/디딤돌|보금자리/.test(o.n||'')?' · 정책대출은 1개월 내, 1년 이상 거주':''}`,'']);
   R.push(['b','매도 시 양도세','주택 수와 거주·보유 기간별 비과세 요건 확인','']);
   if(P>=90000)R.push(['b','공동명의','양도차익·보유세 분산 · 생애최초 감면은 부부 모두 무주택 요건','']);
-  return `<h3 class="h3b">자금 점검</h3><div class="ckt">${R.map(r=>ckr(...r)).join('')}</div>${taxBtn({price:P,area:a.ar||0,reg:!!a.reg,first:!!MO().first,home:taxHome(a)})}`}
+  // 금액이 있거나 불리한 것은 늘 펼쳐 두고, 읽을거리만 접는다.
+  const top=R.filter(r=>r[0]==='r'||r[3]),rest=R.filter(r=>!top.includes(r));
+  return `${top.length?`<h3 class="h3b">상황이 나빠지면</h3><div class="ckt">${top.map(r=>ckr(...r)).join('')}</div>`:''}<details class="more" data-k="money-more"${OPEN.has('money-more')?' open':''}><summary>더 확인할 것 ${rest.length}가지</summary><div class="mb ckt">${rest.map(r=>ckr(...r)).join('')}</div></details>${taxBtn({price:P,area:a.ar||0,reg:!!a.reg,first:!!MO().first,home:taxHome(a)})}`}
 const CKS={g:'양호',b:'확인',r:'주의'};
 const ckr=(k,t,d,v)=>`<p><i class="ks ${k}">${CKS[k]}</i><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span>${v?`<em>${v}</em>`:''}</p>`;
 function imSteps(a){const f=a.inf||{},e=a.env||{},pk=parseFloat(a.park)||0,E=encodeURIComponent,S=[];
@@ -7552,7 +7554,7 @@ function imSteps(a){const f=a.inf||{},e=a.env||{},pk=parseFloat(a.park)||0,E=enc
   return S}
 function imHTML(a){const S=imSteps(a);
   return `<h3 class="h3b">현장에서 확인할 곳</h3>
-  <div class="imc">${S.map((r,i)=>`<div><i>${i+1}</i><span><b>${r[0]} ${esc(r[1])}</b><small>${esc(r[2])}</small></span>${r[3]?`<a href="${esc(r[3])}" target="_blank" rel="noopener">지도</a>`:''}</div>`).join('')}</div>
+  <div class="imc">${S.map((r,i)=>`<div><i>${i+1}</i><span><b>${esc(r[1])}</b><small>${esc(r[2])}</small></span>${r[3]?`<a href="${esc(r[3])}" target="_blank" rel="noopener">지도</a>`:''}</div>`).join('')}</div>
   <p class="nt">1차 토요일 오후 1시 · 2차 평일 밤 9시 (주차·소음)${commuters().length?' · 출근 시간 실측은 실제 출발 시각에':''}</p>`}
 let FPT={};
 window.XH={get commuteCount(){return commuters().length},get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get hm(){return hm},get aCm(){return aCm},get cmb(){return cmb},get rsvOf(){return rsvOf},get hasMoney(){return hasMoney},get TODAY(){return TODAY},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get INS(){return INS},get APT(){return APT}};function fpHTML(a){const hasAr=Number.isFinite(Number(a.ar))&&Number(a.ar)>0,TY=[...new Set([...(a.tys||[]).map(t=>Math.round(t[0])),...(hasAr?[Math.round(Number(a.ar))]:[])])].sort((x,y)=>x-y);if(!TY.length)return '';const STD=[49,59,74,84,114].filter(v=>!TY.some(t=>Math.abs(t-v)<=3)),ar=FPT[a.id]||TY[0],p=ar/3.3058,known=TY.includes(ar),E=encodeURIComponent,ty=(a.tys||[]).find(t=>Math.round(t[0])===ar);
@@ -15607,7 +15609,7 @@ html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.q
 /* 이 값이면 어떤가 */
 .fair{margin:14px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
 html[data-design] body #sheet .sh .sht{margin:16px 0 12px;padding:4px;border:0;border-radius:16px;background:#E4E8EE;grid-template-columns:repeat(4,1fr);gap:4px}html[data-design] body #sheet .sh .sht button{min-height:44px;border:0;border-radius:12px;font-size:15px;font-weight:600;color:#4E5968}html[data-design] body #sheet .sh .sht button[aria-selected=true]{background:#fff!important;color:#A33A17!important;border-radius:12px;box-shadow:0 1px 4px rgba(25,31,40,.12)}
-html[data-design] body .fitLine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:16px;background:#FFF1EC;color:#191F28;text-align:left;font-size:16px;font-weight:700}html[data-design] body #sheet .sh .shb .h3b{border:0;margin:26px 0 8px;padding:0}html[data-design] body #sheet .sh .shb>.h3b:first-child{margin-top:14px}html[data-design] body #sheet .ckt .ks:not(.r){background:#EEF1F5;color:#4E5968}.fitLine small{display:block;font-size:14px;font-weight:500;color:#4E5968}.fitLine i{font-style:normal;font-size:20px}
+html[data-design] body .fitLine{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:16px;background:#FFF1EC;color:#191F28;text-align:left;font-size:16px;font-weight:700}html[data-design] body #sheet .sh .shb .h3b{border:0;margin:26px 0 8px;padding:0}html[data-design] body #sheet .sh .shb>.h3b:first-child{margin-top:14px}#sheet .grdd summary em{font-style:normal}html[data-design] body #sheet .ckt .ks:not(.r){background:#E5E8EB!important;color:#4E5968!important}.fitLine small{display:block;font-size:14px;font-weight:500;color:#4E5968}.fitLine i{font-style:normal;font-size:20px}
 .shTools{margin-top:20px;padding-top:4px;border-top:1px solid #DDE2E8}.oddTag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:#EEF1F5;color:#191F28;font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}.lowNote{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5;word-break:keep-all}.nearSales{margin:14px 0;padding:16px;background:#fff;border-radius:20px;word-break:keep-all}.nearSales .rentRow{margin:0}.rentGap{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F1F2F6;color:#191F28;font-size:14px;line-height:1.5}.nearSales h4{margin:14px 0 2px;font-size:14px;font-weight:700;color:#4E5968}.nearSales h3{margin:0 0 8px;font-size:1.125rem;font-weight:800;color:#191F28}
 html[data-design] body .nearSales button,.nearOwn,.nearSales .rentRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;border-bottom:1px solid #EEF1F5;border-radius:0;background:none;color:#191F28;text-align:left;font-size:16px;box-shadow:none}
 html[data-design] body .nearOwn{margin:0 -8px;padding:9px 8px;width:auto;background:#FFF1EC;border:0;border-radius:12px}
