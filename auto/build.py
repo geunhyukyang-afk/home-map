@@ -163,6 +163,8 @@ for k,v in G.items():
 save_rank(places,datetime.now(KST).date(),True)
 from report import save as save_report
 save_report(places,datetime.now(KST).date())
+from low import save as save_low
+save_low()
 print({k:v['n'] for k,v in idx.items()},sum(os.path.getsize(f) for f in glob.glob('app/nat/*.json')))
 changed['addApt']-=changed['addVilla']
 Path('auto/x/published.json').write_text(json.dumps(changed))
