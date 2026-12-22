@@ -1596,8 +1596,6 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script defer src="tax.js"></script>
-<script defer src="tax-ui.js"></script>
 <script>
 // 시범판 연결층: claude.ai 안에서 쓰던 window.claude(db·user)를 파이어베이스로 바꿔 끼운다.
 (function(){
@@ -2983,7 +2981,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.96.22a3aa4d6eee';
+  const installed='v104.96.886542503352';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3635,7 +3633,7 @@ document.addEventListener('click',async e=>{
 });
 
 // 집 살 때 드는 돈(만원): 취득세(6억 이하 1%, 6~9억 구간 계산, 9억 초과 3%) + 지방교육세(취득세의 10%) + 전용 85㎡ 초과 시 농어촌특별세 0.2% − 생애최초 감면(12억 이하, 최대 200만) + 중개보수 상한 + 등기·법무 약 0.1%
-window.XBG={get browseTrail(){return browseTrail},get commuteCount(){return commuters().length},refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
+window.XBG={get commuteCount(){return commuters().length},refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
  const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001;
  return{tax:Math.round(t+edu+nong-cut),br:Math.round(br),reg:Math.round(reg),cut:Math.round(cut),sum:Math.round(t+edu+nong-cut+br+reg)}}
 function loans(Pr,a,x){
@@ -4198,7 +4196,7 @@ function ownHTML(){if(!PRO)return '';const o=PRO.own,a=o&&APT.find(x=>x.id===o.i
   const tot=propTax(cur).sum;
   const [y,m]=String(o.d||'').split('-').map(Number),two=y?`${y+2}.${String(m).padStart(2,'0')}`:'';
   return `<p class="sec">우리 집</p><div class="card myf"><b style="font-size:16px">${esc(a.n)}</b><div class="mys2" style="margin-top:8px"><div><span>매수가</span><b>${kr(o.p)}</b></div><div><span>최근 실거래</span><b>${kr(cur)}</b></div><div><span>평가 손익</span><b class="${g>=0?'gu':'gd'}">${g>=0?'+':''}${g}%</b></div></div>
-   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가격을 시세의 69%로 가정, 집 한 채 기준, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p>${taxBtn({kind:"transfer",price:o.p,buy:o.p,from:String(o.d||""),recent:cur,area:a.ar})}<button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
+   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가격을 시세의 69%로 가정, 집 한 채 기준, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p><button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
 const maxBuyRaw=()=>{RAWI=true;try{return maxBuy()}finally{RAWI=false}};
 const maxBuy=()=>{const c=aCash();if(!c)return 0;let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/100)*100};
 // ── 대출 예상: 누구 이름으로 얼마까지 · 후보 단지별 필요한 돈 · 은행별 ──
@@ -6124,15 +6122,13 @@ function propTax(P){const pub=P*.69,base=pub*(pub<=30000?.43:pub<=60000?.44:.45)
   if(pub<=90000){t=base<=6000?base*.0005:base<=15000?3+(base-6000)*.001:base<=30000?12+(base-15000)*.002:42+(base-30000)*.0035}
   else{t=base<=6000?base*.001:base<=15000?6+(base-6000)*.0015:base<=30000?19.5+(base-15000)*.0025:57+(base-30000)*.004}
   const city=base*.0014,edu=t*.2;return{pub:Math.round(pub),sum:Math.round(t+city+edu),comp:pub>120000}}
-// 세금 계산 창(tax-ui.js)을 여는 단추
-function taxBtn(c){return `<button type="button" class="taxOpen" data-tax="${esc(JSON.stringify(c))}">부동산 세금 계산</button>`}
 function taxHTML(P,ar){
  const a=buyCost(P,ar,MO().first),p=propTax(P);
  return `<details class="more taxBasis"><summary>세금과 대출 계산 기준</summary>
  <p>취득 관련 세금 약 ${kr(a.tax)} · 주택 1채 기준으로 취득세와 지방교육세${ar>85?', 농어촌특별세를 합산했어요.':'를 합산했어요.'}</p>
  <p>${a.cut?'생애최초 감면 '+kr(a.cut)+'을 가정했어요. 실제 감면 요건을 확인하세요.':'생애최초 감면을 차감하지 않았어요.'}</p>
  <p>연간 재산세 약 ${kr(p.sum)} · 공시가격을 매매가의 69%로 가정한 별도 예시로, 구입 비용에 포함하지 않아요. 실제 공시가격과 보유 주택 수에 따라 달라져요.</p>
- <p>은행은 연소득 40%와 심사 금리 3%p 가산, 정책 대출은 연소득 60%를 가정해요. 금리와 한도는 금융회사에서 확인하세요. 세액은 관할 지자체에서 확인하세요.</p>${taxBtn({kind:'acquire',price:P,area:ar||0,first:!!MO().first})}</details>`
+ <p>은행은 연소득 40%와 심사 금리 3%p 가산, 정책 대출은 연소득 60%를 가정해요. 금리와 한도는 금융회사에서 확인하세요. 세액은 관할 지자체에서 확인하세요.</p></details>`
 }
 function readMan(raw){
  const v=raw.trim();
