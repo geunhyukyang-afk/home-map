@@ -91,6 +91,13 @@ def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
     if lost():refused['net']='자료 서버에 연결 안 됨'
     return dict(count),refused,len(todo)-count['ok']
 
+def pack(rows):
+    """날짜, 층, 값, 종류가 같은 줄은 건수로 묶고, 최근 것이 모두 갱신이면 마지막 새 계약도 남긴다."""
+    same=collections.Counter(tuple(r) for r in rows);order=sorted(same);keep=order[-KEEP:]
+    fresh=[r for r in order if len(r)<4]
+    if fresh and fresh[-1] not in keep:keep=[fresh[-1]]+keep[1:]
+    return [list(r)+([] if same[r]<2 else [0]*(4-len(r))+[same[r]]) for r in keep]
+
 def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
     out.mkdir(parents=True,exist_ok=True);done=collections.Counter();window=months(now)
     for kind in URL:
@@ -103,7 +110,7 @@ def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
                     for umd,jb,name,area,day,floor,deposit,renew in json.loads(f.read_text()):
                         ref=identify((code,umd,jb,name),kind=='rv',prior)[1]
                         homes[ref[:16]][area].append([day,floor,deposit]+([1] if renew else []))
-                data={k:[[area,sorted(v)[-KEEP:]] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
+                data={k:[[area,pack(v)] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
                 upd=datetime.fromtimestamp(min(f.stat().st_mtime for f in files[:2]),KST).strftime('%y.%m.%d')
                 target.write_text(json.dumps({'upd':upd,'from':window[-1][2:4]+'.'+window[-1][4:],'d':data},ensure_ascii=False,separators=(',',':')))
             if target.exists():done[kind]+=1
