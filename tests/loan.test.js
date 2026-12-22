@@ -63,7 +63,7 @@ test('지금 빚: 종류마다 심사에서 보는 돈',()=>{
   const r=x=>Math.round(x*100)/100,m=d=>{const o=L.debtMonth(d);return [r(o.paid),r(o.dsr),r(o.dti)]};
   A.deepEqual(m({k:'loan',amt:6000,r:6}),[30,130,30.1]);A.deepEqual(m({k:'line',amt:3000,r:6}),[15,65,15.05]);
   A.deepEqual(m({k:'card',amt:1800,r:12}),[68,68,9.03]);A.deepEqual(m({k:'month',mon:40}),[40,40,40]);
-  A.deepEqual(m({k:'없음',amt:1}),[0,0,0]);A.deepEqual(m(null),[0,0,0])
+  A.deepEqual(m({k:'sum',paid:20,dsr:70,dti:12}),[20,70,12]);A.deepEqual(m({k:'없음',amt:1}),[0,0,0]);A.deepEqual(m(null),[0,0,0])
 });
 test('지금 빚: 혼자 명의면 그 사람 것만, 함께면 둘 다',()=>{
   const people=[{w:'가',inc:6000,age:33},{w:'나',inc:6000,age:33}],debts=[{w:'가',k:'loan',amt:6000,r:6}],p={price:150000,zone:'local',people,debts};
