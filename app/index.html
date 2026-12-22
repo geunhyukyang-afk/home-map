@@ -1995,7 +1995,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.47</div></section>');
+    '<div class="version">커플부동산 · v104.48</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2439,7 +2439,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.47.7e582e31df7b';
+  const installed='v104.48.b2ff4482a475';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5289,7 +5289,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.47';let isAdmin=false;
+const BUILD='v104.48';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12039,6 +12039,55 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* 탭 톤 정리 */
 #p-calc>.tabs{background:#f2f4f6}
 #p-calc>.tabs button[aria-pressed=true]{background:var(--hc);color:#fff}
+
+/* 매매 홈과 실거래 검색 */
+body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
+  background: #F6F7F9;
+}
+#p-apt #firstHome.twoDoors {
+  --ink: #2B3A4A;
+  --hc: #2B3A4A;
+  --wine: #2B3A4A;
+  --plum: #2B3A4A;
+  --dust: #6B7684;
+  --sub: #6B7684;
+}
+#p-apt #firstHome .doorPanel {
+  background: #FFFFFF;
+  padding: 20px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(43,58,74,.05);
+}
+#p-apt #firstHome .doorIntro h2 {
+  color: var(--ink);
+  border-inline-start: 3px solid #F08A6C;
+  padding-inline-start: 8px;
+}
+#p-apt #firstHome .doorName, #p-apt #firstHome .doorMoney {color: var(--ink)}
+#p-apt #firstHome :is(.doorActions,.doorPair) button,
+#p-apt #firstHome :is(.topFind,.doorMore,.tiles i) {border-radius: 14px}
+#p-apt #firstHome .topFind {background: #FFFFFF; border-color: #DDE2E8}
+#p-apt #firstHome .tiles {margin-block: 24px}
+#p-apt #firstHome .tiles i, #p-apt #firstHome .tiles button:nth-child(odd) i {
+  background: #FFFFFF;
+  color: var(--ink);
+}
+#p-apt #firstHome .tiles button {color: var(--ink)}
+#p-apt #firstHome .doorMore {padding-inline: 14px; color: var(--ink)}
+#p-apt #firstHome .hctitle {margin-top: 24px}
+#p-apt .x-fd {--ink: #2B3A4A; --hc: #2B3A4A}
+#p-apt .x-fd-knd button {border-radius: 14px}
+#p-apt .x-fd-q :is(input[type=search],select) {
+  border-radius: 14px !important;
+  background: #FFFFFF !important;
+  color: #2B3A4A;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #p-apt #firstHome .doorListing {transition: transform .12s ease-out}
+  #p-apt #firstHome .doorListing:active {transform: scale(.98)}
+}
 </style>
 
 </body>
