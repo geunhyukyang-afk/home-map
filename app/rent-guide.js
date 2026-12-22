@@ -230,7 +230,7 @@ html body #firstHome .rentHomeRow{display:flex;align-items:center;justify-conten
 `;
 const sheet=document.createElement('style');sheet.textContent=css;document.head.append(sheet);
 const E=()=>window.X_fdEnv,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?' ':''):'')+(m||!e?m.toLocaleString()+'만 원':' 원')};
+const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?' ':''):'')+(m||!e?m.toLocaleString()+'만\u00a0원':'\u00a0원')};
 const KIND={jeon:'전세',wol:'월세'},TYPE={apt:['아파트',''],villa:['빌라','v'],office:['오피스텔','o']},SIZE={all:['전체',0,1e9],s:['40㎡ 아래',0,40],m:['40~60㎡',40,60],l:['60~85㎡',60,85.0001],x:['85㎡ 넘게',85.0001,1e9]};
 let S,dlg,tab='find',view={},seq=0;
 const blank=()=>({k:'jeon',type:'apt',size:'all',own:'',loan:'',rate:'',mon:'',sg:[],homes:[],at:0,cases:[],off:[]});
@@ -323,7 +323,7 @@ async function search(){
  out.innerHTML='<div class="say"><b>'+L.length.toLocaleString()+'곳이 예산에 맞아요</b><p>'+lim+'까지 · '+esc(S.sg.map(sgName).join(', '))+' · '+tn+(S.size==='all'?'':' '+sn)+'</p></div><div class="hits"></div>'+src;
  more(0)
 }
-const price=(r,wol)=>wol?'보증금 '+won(r[2])+' · 월세 '+won(r[3]):'전세 '+won(r[2]);
+const price=(r,wol)=>wol?'보증금 '+won(r[2])+' · 월세\u00a0'+won(r[3]):'전세 '+won(r[2]);
 const size=n=>+n.toFixed(2),floor=n=>!n?'층 확인 안 됨':n<0?'지하 '+-n+'층':n+'층';
 function more(from){
  const box=dlg?.querySelector('.hits');if(!box)return;
