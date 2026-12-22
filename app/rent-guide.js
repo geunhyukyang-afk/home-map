@@ -247,6 +247,8 @@ function save(){try{localStorage.setItem('hc-rent',JSON.stringify(S));return tru
 const toast=m=>{const t=dlg?.querySelector('.told');if(t)t.textContent=m;E()?.toast?.(m)};
 const num=v=>{const s=String(v??'').replace(/[,\s만원]/g,'');return s===''?0:/^\d{1,7}(\.\d+)?$/.test(s)?+s:NaN};
 const regions=()=>Object.entries(E()?.NAT?.d||{});
+// 홈에서 고른 시도를 목록 맨 위에 둔다.
+const near=L=>{const P=E()?.pickedSds?.()||[];return [...L.filter(([sd])=>P.includes(sd)),...L.filter(([sd])=>!P.includes(sd))]};
 const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));return r?r[0]+' '+r[1].sg[c][0]:c};
 
 /* 맞는 곳 */
@@ -265,7 +267,7 @@ function findHTML(){
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
  <small data-say="loan" style="display:block;margin:4px 0 14px">은행에서 확인한 금액을 입력해요.</small></details>
- <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 고르기"><option value="">${S.sg.length?'지역 추가하기':'시군구 고르기'}</option>${regions().map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
+ <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 고르기"><option value="">${S.sg.length?'지역 추가하기':'시군구 고르기'}</option>${near(regions()).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
  ${S.sg.length?`<div class="chips">${S.sg.map(c=>`<button type="button" data-drop="${esc(c)}" aria-pressed="true" aria-label="${esc(sgName(c))} 빼기">${esc(sgName(c))} ✕</button>`).join('')}</div>`:''}
  <div class="f">집 종류</div><div class="chips">${Object.entries(TYPE).map(([k,[t]])=>`<button type="button" data-set="type:${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
  <div class="f">전용면적</div><div class="chips">${Object.entries(SIZE).map(([k,[t]])=>`<button type="button" data-set="size:${k}" aria-pressed="${S.size===k}">${t}</button>`).join('')}</div>
@@ -287,6 +289,12 @@ function match(rows,w,fits){
  const L=rows.filter(r=>!r[w]),ok=L.filter(fits),n=X=>X.reduce((s,r)=>s+(r[w+1]||1),0);
  return ok.length?{last:ok.at(-1),n:n(ok),of:n(L),top:fits(L.at(-1))}:null
 }
+/* 같은 단지의 다른 새 전세 계약보다 절반 넘게 낮은 값. 같은 면적이 없으면 ㎡당 값으로 비교한다. */
+function odd(sizes,ar,dep){
+ const top=(L,a)=>Math.max(0,...L.map(r=>r[2]/a)),same=sizes.filter(([a])=>a===ar).flatMap(([,L])=>L.filter(r=>!r[3])),hi=top(same,1);
+ if(dep<hi*.5)return hi;
+ return dep/ar<Math.max(0,...sizes.map(([a,L])=>top(L.filter(r=>!r[3]),a)))*.4?-1:0
+}
 async function search(){
  const out=dlg?.querySelector('.out');if(!out)return;
  const id=++seq,b=budget(),wol=S.k==='wol',w=wol?4:3,[tn,head]=TYPE[S.type],[sn,lo,hi]=SIZE[S.size];
@@ -306,10 +314,10 @@ async function search(){
  for(const x of have)for(const [ref,sizes] of Object.entries(x.d.d))for(const [ar,rows] of sizes){
   if(ar<lo||ar>=hi&&hi<1e9)continue;
   const m=match(rows,w,fits),row={c:x.c,ref,ar,name:x.n[ref]};
-  if(m)hits.push({...row,...m});else{const L=rows.filter(r=>!r[w]).at(-1);if(L)near.push({...row,last:L})}
+  if(m)hits.push({...row,...m,odd:wol?0:odd(sizes,ar,m.last[2])});else{const L=rows.filter(r=>!r[w]).at(-1);if(L)near.push({...row,last:L})}
  }
  // 가장 최근 새 계약이 예산 안인 곳을 앞에 두고, 그 안에서는 최근 계약부터 보인다. 비싼 집을 앞세우지 않는다.
- hits.sort((p,q)=>q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
+ hits.sort((p,q)=>!!p.odd-!!q.odd||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
  const one=new Map();for(const h of hits){const k=h.c+h.ref;if(!one.has(k))one.set(k,h)}
  const L=[...one.values()],lim=won(b.dep)+(wol?' · 월세 '+won(b.left):''),upd=have.map(x=>x.d.upd).sort()[0],from=have[0].d.from,miss=got.length-have.length;
  const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 지금 나온 매물이 아니에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'.'+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
@@ -332,7 +340,7 @@ function more(from){
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
   const [dong,name,yr]=h.name||[];
   return `<article class="hit" data-hit="${from+i}"><h4>${esc(/^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨')}</h4><small>${esc([sgName(h.c).split(' ').slice(1).join(' '),dong].filter(Boolean).join(' '))} · 전용 ${size(h.ar)}㎡${yr?' · '+yr+'년에 지음':''}</small>
-  <strong>${price(h.last,wol)}</strong><p>${esc(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}<p class="sale"></p></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  <strong>${price(h.last,wol)}</strong><p>${esc(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.odd?'<p class="bad">'+(h.odd>0?'같은 면적의 다른 계약('+won(h.odd)+')':'같은 단지의 다른 계약')+'과 값이 많이 달라요. 이유를 확인해 주세요.</p>':''}<p class="sale"></p></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */
@@ -349,8 +357,8 @@ async function sales(from){
   const [a,f]=x,near=t=>Math.abs(t-h.ar)<.02,T=near(a.ar)?a.tr:(a.sz||[]).find(z=>near(z[0]))?.[4],s=(T||[]).filter(t=>+t[2]>0).at(-1);
   if(s&&!view.wol){
    const r=h.last[2]/s[2];
-   p.textContent='최근 매매 '+won(s[2])+' ('+s[0]+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'의 '+Math.floor(r*100)+'%');
-   p.classList.toggle('bad',r>.9)
+   p.textContent='최근 매매 '+won(s[2])+' ('+s[0]+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'의 '+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''));
+   p.classList.toggle('bad',r>.9||r<.3&&!h.odd)
   }
   p.insertAdjacentHTML('afterend','<button type="button" data-fdeal="'+esc(a.id)+'" data-fsize="'+esc(s?h.ar:a.ar)+'" data-ff="'+f+'">단지 자세히 보기</button>')
  }
@@ -371,7 +379,7 @@ function lookHTML(){
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
  <label class="f">메모<textarea data-memo maxlength="500" placeholder="집주인이 한 약속, 다시 볼 것">${esc(h.memo)}</textarea></label>
- <button type="button" class="main" data-tab="terms">특약 고르기</button>
+ <button type="button" class="main" data-rtab="terms">특약 고르기</button>
  <div class="txt"><button type="button" data-newhome>다른 집 추가하기</button><button type="button" data-sharelook>결과 보내기</button>${S.homes.length>1?'<button type="button" data-delhome>이 집 지우기</button>':''}</div>
  <p class="note">이 기기에만 저장돼요.</p>`
 }
@@ -386,8 +394,8 @@ function termsHTML(){
  return `<h3 style="margin-top:4px">해당하는 상황이 있나요?</h3><div class="chips">${CASES.filter(([k])=>S.k==='jeon'||k!=='ins').map(([k,t])=>`<button type="button" data-case="${k}" aria-pressed="${S.cases.includes(k)}">${S.k==='wol'&&k==='loan'?'보증금 대출을 받아요':t}</button>`).join('')}</div>
  <h3>계약서에 넣을 특약</h3>${h&&fixes(h).length?`<small>${esc(h.n||'방금 확인한 집')}에서 고칠 곳 ${fixes(h).length}곳이 들어 있어요.</small>`:''}
  ${liveTerms().map(t=>`<div class="tm"><label><input type="checkbox" data-term="${t.k}"${S.off.includes(t.k)?'':' checked'}><span><b>${t.t}</b><em>${t.std?'표준계약서 내용':'예시 문구'}</em></span></label><p>${t.why}</p><p class="words">${esc(textOf(t))}</p></div>`).join('')}
- <button type="button" class="main" data-copy>고른 특약 ${chosenTerms().length}개 복사하기</button>
- <div class="txt"><button type="button" data-guide>계약 준비 순서 보기</button></div>
+ <button type="button" class="sub" data-copy>고른 특약 ${chosenTerms().length}개 복사하기</button>
+ <button type="button" class="main" data-guide>${KIND[S.k]} 계약 준비하기</button>
  <p class="note">빈칸은 집주인과 정해서 채워요. 법률 자문이 아니니 계약 전에 중개사나 대한법률구조공단(132)에 확인해 주세요. 출처 법무부 <a href="${FORM_URL}" target="_blank" rel="noopener noreferrer">주택임대차표준계약서</a>, 2026.12.23 확인</p>`
 }
 async function send(title,text){
@@ -403,7 +411,7 @@ async function copy(text){
 }
 
 function draw(keep){
- for(const b of dlg.querySelectorAll('header [data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ for(const b of dlg.querySelectorAll('header [data-rtab]'))b.setAttribute('aria-pressed',String(b.dataset.rtab===tab));
  const top=dlg.scrollTop;
  dlg.querySelector('.body').innerHTML=(tab==='find'?findHTML:tab==='look'?lookHTML:termsHTML)();
  dlg.scrollTop=keep?top:0;
@@ -412,7 +420,7 @@ function draw(keep){
 let wait;
 function build(){
  dlg=document.createElement('dialog');dlg.className='rentPage';dlg.setAttribute('aria-labelledby','rentTitle');
- dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-tab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
+ dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
@@ -435,9 +443,11 @@ function build(){
 }
 function click(e){
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ // 앱 전체의 누름 처리기도 같은 이름의 자료를 읽는다. 단지를 여는 단추만 앱에 넘긴다.
+ if(!d.fdeal)e.stopPropagation();
  const back=q=>dlg?.querySelector(q)?.focus({preventScroll:true});
  if('shut' in d)dlg.close();
- else if(d.tab){tab=d.tab;draw()}
+ else if(d.rtab){tab=d.rtab;draw()}
  else if(d.set){const [k,v]=d.set.split(':');S[k]=v;save();draw(true);back('[data-set="'+d.set+'"]')}
  else if(d.drop){S.sg=S.sg.filter(c=>c!==d.drop);save();draw(true);back('[data-add]')}
  else if('again' in d)search();
@@ -469,11 +479,17 @@ window.openRent=(t='find',k)=>{
  build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
  E()?.browseTrail?.modal(dlg,()=>window.openRent(tab))
 };
-// 홈에 두는 한 줄. 쓰던 사람에게는 이어서 보게 한다.
-window.X_rentRow=()=>{
+// 홈에 두는 한 줄. 찾던 사람에게는 맨 위에서 다음 할 일을 잇고, 처음인 사람에게는 검색 아래에서 알린다.
+window.X_rentRow=top=>{
  let v={};try{v=JSON.parse(localStorage.getItem('hc-rent')||'{}')||{}}catch{}
- const h=v.homes?.filter(x=>Object.keys(x.ck||{}).length).length;
- return '<button type="button" class="rentHomeRow" data-rentgo="find"><span><b>전세나 월세를 찾나요?</b><small>'+(h?'확인하던 집이 '+h+'곳 있어요':'예산에 맞는 곳부터 특약까지 도와드려요')+'</small></span><i>'+(h?'이어서 하기':'찾기')+'</i></button>'
+ const h=(Array.isArray(v.homes)?v.homes:[]).filter(x=>Object.keys(x.ck||{}).length),on=v.sg?.length>0||h.length>0||v.cases?.length>0;
+ if(!!top!==on)return '';
+ const k=KIND[v.k]||'전세',x=h.find(x=>x.id===v.at)||h.at(-1),n=x?ITEMS.filter(i=>x.ck[i.k]).length:0;
+ const [go,t,d,b]=!on?['find','전세나 월세를 찾나요?','예산에 맞는 곳부터 특약까지 도와드려요','찾기']
+  :v.cases?.length?['terms',k+' 특약을 고르고 있어요','고른 상황 '+v.cases.length+'가지','이어서 하기']
+  :x?['look',esc(x.n||k+' 집')+' 방문 체크',n+' / '+ITEMS.length+' 확인','이어서 하기']
+  :['find',k+' 찾는 중이에요',esc(v.sg.map(sgName).join(', ')),'이어서 하기'];
+ return '<button type="button" class="rentHomeRow" data-rentgo="'+go+'"><span><b>'+t+'</b><small>'+d+'</small></span><i>'+b+'</i></button>'
 };
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(b)window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
 })();
