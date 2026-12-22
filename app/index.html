@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.61</div></section>');
+    '<div class="version">커플부동산 · v104.62</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.61.42ab0155818b';
+  const installed='v104.62.199c330f5952';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2743,9 +2743,10 @@ const D=[
  {id:'lh-hnjs',ag:'LH',ty:'장기전세',reg:'하남',t:'2026 하남시 장기전세 예비입주자 모집 (하남감일 B1BL 등, 정정)',u:LHU('2015122300021224','06','11'),
   s:[['공고','2026-12-10'],['우선 1순위','2026-12-21'],['우선 2·3순위','2026-12-22'],['일반공급','2026-12-23'],['서류대상 발표','2027-01-04'],['서류접수','2027-01-06','2027-01-12'],['당첨 발표','2027-04-08']],
   n:'접수처: 하남 미사강변한강로 290-3 LH 하남권주거복지지사. 1600-1004. 12.16 재정정공고(제출서류 목록 수정, 23.3.28 이후 출생자녀 자산기준액 추가 기재 등) · 일정 변경 없음'},
- {id:'gh-guri',ag:'GH',ty:'장기전세',reg:'구리',t:'힐스테이트 구리역 장기전세 입주자·예비입주자 모집',u:GHU(65449),
-  s:[['공고','2026-12-11'],['접수','2026-12-21','2026-12-24']],
-  n:'안산·고양·의정부 단지와 함께 공고. 10:00~16:00, 순위별 접수일 다름. 12.18 정정공고(주택번호 부여, GH 글번호 65477) · 일정 변경 없음. 문의 031-378-1040'},
+ {id:'gh-guri',ag:'GH',ty:'장기전세',reg:'구리',t:'힐스테이트 구리역 59B 장기전세 입주자·예비입주자 모집',u:'https://apply.gh.or.kr/sb/sr/sr7150/selectPbancDetailView.do?pbancKndCd=01&pbancNo=930',
+  s:[['공고','2026-12-11'],['접수','2026-12-21'],['서류대상 발표','2026-12-28'],['서류제출','2026-12-28','2027-01-06'],['당첨 발표','2027-04-23']],
+  stopTime:'16:00',eventTimes:{'접수':'10:00','서류대상 발표':'17:00','서류제출 시작':'10:00','서류제출 마감':'17:00','당첨 발표':'17:00'},
+  n:'전용 59.81㎡ · GH 정정공고 930 (12.22 확인). 온라인·현장 접수는 12.21 10~16시. 서류대상 발표 12.28 17시, 서류제출 기간은 공고 원문을 확인하세요. 4.23 17시는 당첨자 발표입니다.'},
  {id:'lh-yb3',ag:'LH',ty:'매입임대',reg:'남양주·구리',t:'[경기북부] 2026년 3차 청년 매입임대 예비입주자 모집',u:LHU('2015122300021154','13','26'),
   s:[['공고','2026-12-10'],['접수','2026-12-21','2026-12-23'],['서류대상 발표','2026-12-24'],['서류접수','2026-12-28','2026-12-30'],['당첨 발표','2027-03-19']],
   n:'19~39세 무주택 미혼 청년. 12.21 오전 10시부터 12.23 오후 4시까지 온라인 접수'},
@@ -3041,7 +3042,7 @@ function on(day){
 function noticeClock(x,clock=new Date()){
  const stamp=new Date(clock.getTime()+32400000).toISOString();
  const day=stamp.slice(0,10),hour=stamp.slice(11,16);
- const stop=paperPlans[x.id]?(x.cat==='분양'?'17:00':'16:00'):null;
+ const stop=x.stopTime||(paperPlans[x.id]?(x.cat==='분양'?'17:00':'16:00'):null);
  const ended=([k,a,b])=>(b||a)<day||!!(entryEvent(k)&&stop&&(b||a)===day&&hour>=stop);
  return {day,hour,stop,ended}
 }
@@ -4356,7 +4357,7 @@ function openCalendar(visit=null,focusPlan=null){
     for(const [k,a,b] of x.s||[]){
      if(k==='공고')continue;
      const span=b&&a!==b;
-     const addNotice=(day,title)=>push(day,{notice:x.id,item:{day,title:x.t,type:'청약',time:'',place:title}});
+     const addNotice=(day,title)=>push(day,{notice:x.id,item:{day,title:x.t,type:'청약',time:x.eventTimes?.[title]||'',place:title}});
      addNotice(a,span?k+' 시작':k);if(span)addNotice(b,k+' 마감')
     }
    }
@@ -4676,13 +4677,15 @@ function renderUs(){
 }
 // ── 청약 일정: 앱 표시와 개인 캘린더 내보내기 ──
 let alarmOpen=null;
-const evs=x=>{const o=[];for(const[k,a,b]of x.s){if(k==='공고')continue;if(b&&b!==a){o.push([k+' 시작',a],[k+' 마감',b])}else o.push([k,a])}return o.filter(([,d])=>d>=TODAY)};
+const alarmAt=(x,k,end=false)=>(x.eventTimes?.[k]||'09:00').replace(':','').slice(0,2)+(end?'1500':'0000');
+const evs=x=>{const o=[];for(const[k,a,b]of x.s){if(k==='공고')continue;if(b&&b!==a){o.push([k+' 시작',a],[k+' 마감',b])}else o.push([k,a])}const {day,hour}=noticeClock(x);
+ return o.filter(([k,d])=>d>day||d===day&&(!x.eventTimes?.[k]||hour<x.eventTimes[k]))};
 const ymd=d=>d.replace(/-/g,'');
-const gcal=(x,k,d)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia%2FSeoul'+`&text=${encodeURIComponent(`[청약] ${x.t.slice(0,40)} ${k}`)}&dates=${ymd(d)}T090000/${ymd(d)}T091500&details=${encodeURIComponent((x.u||'')+'\n커플부동산 청약 알림')}`;
+const gcal=(x,k,d)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia%2FSeoul'+`&text=${encodeURIComponent(`[청약] ${x.t.slice(0,40)} ${k}`)}&dates=${ymd(d)}T${alarmAt(x,k)}/${ymd(d)}T${alarmAt(x,k,true)}&details=${encodeURIComponent((x.u||'')+'\n커플부동산 청약 알림')}`;
 function ics(x){
   const e=s=>String(s).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//couple-home//alarm//KO','CALSCALE:GREGORIAN'];
-  evs(x).forEach(([k,d],i)=>{L.push('BEGIN:VEVENT',`UID:${x.id}-${i}-${ymd(d)}@hc`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART;TZID=Asia/Seoul:${ymd(d)}T090000`,`DTEND;TZID=Asia/Seoul:${ymd(d)}T091500`,`SUMMARY:${e(`[청약] ${x.t.slice(0,40)} ${k}`)}`,`DESCRIPTION:${e(x.u||'')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(k)}`,'TRIGGER:PT0M','END:VALARM',...(/마감|발표|접수|순위/.test(k)?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e('내일 '+k)}`,'TRIGGER:-P1D','END:VALARM']:[]),'END:VEVENT')});
+  evs(x).forEach(([k,d],i)=>{L.push('BEGIN:VEVENT',`UID:${x.id}-${x.eventTimes?Object.keys(x.eventTimes).indexOf(k):i}-${ymd(d)}@hc`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART;TZID=Asia/Seoul:${ymd(d)}T${alarmAt(x,k)}`,`DTEND;TZID=Asia/Seoul:${ymd(d)}T${alarmAt(x,k,true)}`,`SUMMARY:${e(`[청약] ${x.t.slice(0,40)} ${k}`)}`,`DESCRIPTION:${e(x.u||'')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(k)}`,'TRIGGER:PT0M','END:VALARM',...(/마감|발표|접수|순위/.test(k)?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e('내일 '+k)}`,'TRIGGER:-P1D','END:VALARM']:[]),'END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
 function noticeCalendarHint(id){
@@ -4702,8 +4705,8 @@ function alarmBox(x,m){
    <p class="noticeHelp">앱에서 알림을 보내지 않아요. 알림이 필요하면 개인 캘린더에 저장하고 알림 설정을 확인하세요.</p>
    ${list.length?`<details id="personalDates" ${alarmOpen===x.id?'open':''}>
     <summary>개인 캘린더에 추가하기</summary>
-    <p>오전 9시(한국 시간)는 알림용으로 정한 시각이에요. 실제 접수 시간은 공고 원문에서 확인하세요.</p>
-    ${list.map(([k,d])=>`<a href="${esc(gcal(x,k,d))}" target="_blank" rel="noopener noreferrer"><span>${esc(k)}<small>${esc(mdY(P(d)))}</small></span><b>구글 캘린더 ↗</b></a>`).join('')}
+    <p>${x.eventTimes?'공고에 표시된 시각(한국 시간)으로 추가해요. 이전에 받은 일정은 자동 수정되지 않아요.':'오전 9시(한국 시간)는 알림용으로 정한 시각이에요. 실제 접수 시간은 공고 원문에서 확인하세요.'}</p>
+    ${list.map(([k,d])=>`<a href="${esc(gcal(x,k,d))}" target="_blank" rel="noopener noreferrer"><span>${esc(k)}<small>${esc(mdY(P(d)))} ${esc(x.eventTimes?.[k]||'')}</small></span><b>구글 캘린더 ↗</b></a>`).join('')}
     <button type="button" id="icsdl" data-notice="${esc(x.id)}">남은 일정 파일 받기 (.ics)</button>
     <p>내려받은 파일을 열어 추가하세요. 앱에서 표시를 해제해도 개인 캘린더의 일정은 지워지지 않아요.</p>
    </details>`:''}</section>`
@@ -4804,7 +4807,7 @@ function applyActions(x,clock=new Date()){
  const source=x.ag==='SH'?'SH 공고 목록':'공고 원문 보기';
  const canOpen=phase.key==='period'&&!!plan;
  return `<section class="applyBox entry-${phase.key}"><b>${phase.label}${final?'':' · '+esc(agency)}</b>
- <p>${esc(final?'신청은 마감됐어요. 서류 제출과 발표 일정을 확인하세요.':hint)}</p>
+ <p>${esc(final&&x.id==='gh-guri'?'종전 12월 24일 안내와 달리 GH 59B 접수는 12월 21일 16시에 마감됐어요. 서류제출 대상자는 12월 28일 17시에 발표해요.':final?'신청은 마감됐어요. 서류 제출과 발표 일정을 확인하세요.':hint)}</p>
  <div class="applyLinks">${!final&&url?link(url,canOpen?'접수처 열기':'공급기관 확인',canOpen?'goApply':'seeNotice'):''}${link(x.u,source,'seeNotice')}</div>
  ${!final&&url?'<small>저장된 공고 일정 기준입니다. 접수 직전 원문에서 순위별 시간과 정정 사항을 확인하세요.</small>':''}
  ${!plan?`<button type="button" class="copyNotice">공고명 복사</button>`:''}
@@ -5306,7 +5309,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.61';let isAdmin=false;
+const BUILD='v104.62';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
