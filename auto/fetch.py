@@ -13,7 +13,7 @@ def expected(now,codes):
         for kind in (('x','xv') if k<6 else ('x',)):
             for code in sorted(codes):
                 yield Path(f'auto/{kind}/{code}-{year}{month+1:02}.xml')
-def run(now,codes,request,budget=400,seconds=1200):
+def run(now,codes,request,budget=2000,seconds=1500):
     deadline=time.monotonic()+seconds
     Path('auto/window.json').unlink(missing_ok=True)
     wanted=list(expected(now,codes))
@@ -47,6 +47,7 @@ def run(now,codes,request,budget=400,seconds=1200):
         tmp.replace(checkpoint)
     save(work)
     stop=threading.Event()
+    reasons=collections.Counter()
     def worker(p):
         if stop.is_set() or time.monotonic()>deadline:return 'pending'
         p.parent.mkdir(exist_ok=True,parents=True)
@@ -63,8 +64,11 @@ def run(now,codes,request,budget=400,seconds=1200):
                 stop.set();return str(error)
             except RuntimeError:
                 stop.set();return 'limit'
-            except Exception:
-                if attempt: return 'failed'
+            except Exception as error:
+                if attempt:
+                    # Type and HTTP status only: the request address holds the key.
+                    reasons[type(error).__name__+(f' {error.code}' if isinstance(error,urllib.error.HTTPError) else '')]+=1
+                    return 'failed'
                 time.sleep(1)
     queue=work[:budget]
     with ThreadPoolExecutor(5) as pool:
@@ -77,7 +81,9 @@ def run(now,codes,request,budget=400,seconds=1200):
         statuses=collections.Counter(v for p,v in results.items() if p.parent.name==kind)
         print(label,dict(statuses),'남음',sum(p.parent.name==kind for p in pending),flush=True)
     print(f'대상 {len(wanted)}, 필수 미수신 {len(missing)}, 갱신 대기 {len(refresh)}, 이번 처리 {dict(counts)}, 남음 {left}',flush=True)
-    if set(counts)-{'ok','pending'}:raise RuntimeError('API failure; incomplete batch cached, publication stopped')
+    if reasons:print('일시 실패, 다음 차례에 다시 받음',dict(reasons),flush=True)
+    # A few timeouts are normal and stay pending. Refused access, a call limit or many failures stop the run.
+    if set(counts)-{'ok','pending','failed'} or counts['failed']>max(20,len(queue)//10):raise RuntimeError('API failure; incomplete batch cached, publication stopped')
     if not left:
         Path('auto/window.json').write_text(json.dumps([str(p) for p in wanted]))
     return not left
