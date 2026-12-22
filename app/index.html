@@ -2046,7 +2046,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.69</div></section>');
+    '<div class="version">커플부동산 · v104.70</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2490,7 +2490,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.69.954abc47e729';
+  const installed='v104.70.2f520d3a1f28';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5365,7 +5365,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.69';let isAdmin=false;
+const BUILD='v104.70';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7207,7 +7207,7 @@ function natInit(){
  .catch(()=>{if(!NAT){document.documentElement.dataset.noTrades='1';if(window.catalogLinkTarget?.())toast('공유 단지 자료를 불러오지 못했어요. 연결 후 다시 열어 주세요.');renderApt()}})
 }
 const GEOOK=!!navigator.geolocation&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature('geolocation'));
-window.X_fdEnv={arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
+window.X_fdEnv={mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-natgeo]'))natGeo()});
 function natPick(NATSEL){if(!NAT)return '<small class="nt" style="display:block;margin-top:8px">전국 자료를 불러오는 중이에요</small>';const nm=cd=>{for(const[sd,v]of Object.entries(NAT.d))if(v.sg[cd])return sd+' '+v.sg[cd][0];return cd};
   return `<label class="afi" style="width:100%;margin-top:10px"><select data-natadd style="width:100%;border:0;background:none;font:inherit;color:inherit;padding:2px 0"><option value="">전국에서 지역 추가 (${Object.values(NAT.d).reduce((t,v)=>t+v.n,0).toLocaleString()}곳)</option>${Object.entries(NAT.d).filter(([,v])=>v.n).map(([sd,v])=>`<optgroup label="${sd}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([cd,x])=>`<option value="${cd}">${esc(x[0])} · ${x[1]}곳</option>`).join('')}</optgroup>`).join('')}</select></label>${GEOOK?'<button class="link" type="button" data-natgeo style="margin-top:8px">📍 내 주변 지역 넣기</button>':''}${NATSEL.length?`<div class="chips" style="margin-top:8px">${NATSEL.map(cd=>`<button class="chip sm" data-natdel="${cd}" aria-pressed="true">${esc(nm(cd))} ✕</button>`).join('')}</div>`:''}<small class="nt" style="display:block;margin-top:6px">직장에서 ${NATR}km 안은 자동으로 들어와요 · 전국 자료는 실거래만 있고 출퇴근 시간은 거리로 어림해요</small>`}
@@ -7490,7 +7490,7 @@ function syncVisitChecks(){
 addEventListener('hc-visit-scope',syncVisitChecks);
 function ckHTML(a){
  const id=a.id,my=ckOf(me,id),blocked=!!visitStatus();
- const previous=$('sheet').open&&$('sh').querySelector('.ckf[open]');
+ const previous=$('sheet').open?$('sh').querySelector('.ckf[open]'):null;
  const expanded=previous?.dataset.visitId===id;
  const closed=expanded?[...previous.querySelectorAll('details[data-check-group]:not([open])')].map(d=>d.dataset.checkGroup):[];
  return `<details class="ckf" data-visit-id="${esc(id)}"${expanded?' open':''}>
@@ -10701,6 +10701,42 @@ function syncDealHeart(interrupted=false){
   if(note)note.textContent=interrupted?'찜 상태가 바뀌었어요. 확인 후 다시 눌러 주세요.':''
 }
 XAFTER.push(()=>syncDealHeart());
+function dealSeries(u){
+ const limit=new Date(Date.now()+32400000);
+ limit.setUTCFullYear(limit.getUTCFullYear()-1);
+ const points=[];
+ for(const [d,,p] of u.tr){
+   const m=/^(\d{2}|\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/.exec(String(d));
+   if(!m||!(+p>0)||!Number.isFinite(+p))continue;
+   const stamp=Date.UTC(m[1].length===2?2000+Number(m[1]):Number(m[1]),Number(m[2])-1,Number(m[3]));
+   if(new Date(stamp).getUTCMonth()!==Number(m[2])-1)continue;
+   if(stamp>=limit.setUTCHours(0,0,0,0)&&stamp<=Date.now()+32400000)points.push([stamp,+p])
+ }
+ if(points.length<2)return '';
+ const prices=points.map(x=>x[1]),lo=Math.min(...prices),hi=Math.max(...prices),start=Math.min(...points.map(x=>x[0])),end=Math.max(...points.map(x=>x[0]));
+ if(start===end)return '';
+ const marks=points.map(([t,p])=>`<circle cx="${(8+284*(t-start)/(end-start)).toFixed(2)}" cy="${hi===lo?47:(85-76*(p-lo)/(hi-lo)).toFixed(2)}" r="3.2"/>`).join('');
+ const day=t=>new Date(t).toISOString().slice(2,10).replaceAll('-','.');
+ return `<figure class="dealSeries"><figcaption>실거래 1년 <small>${points.length}건 · 전용 ${esc(String(u.ar))}㎡</small></figcaption>
+ <div>${kr(hi)}원</div><svg viewBox="0 0 300 94" aria-hidden="true"><path d="M0 9H300 M0 47H300 M0 85H300" stroke="#f0dfd3" fill="none"/><g fill="#443658">${marks}</g></svg>
+ <div>${kr(lo)}원</div><footer><span>${day(start)}</span><span>${day(end)}</span></footer></figure>`
+}
+async function drawDealLocation(id,ar){
+ const a=byId(id)?.a,box=dlg.querySelector('.dealMap');
+ if(!box||!a||!E.mapPoint(a.ll)||!a.exact||!window.kakao?.maps?.Map&&!window.KAKAO_JS_KEY)return;
+ const point=[...a.ll];
+ try{
+  if(!window.kakao?.maps?.Map)await E.loadMap();
+  if(!box.isConnected||!dlg.open||DCUR?.id!==id||Number(DCUR.ar)!==Number(ar)||String(a.ll)!==String(point))return;
+  const k=window.kakao.maps,canvas=document.createElement('div'),center=new k.LatLng(...point);
+  canvas.className='dealThumb';canvas.setAttribute('aria-hidden','true');box.prepend(canvas);
+  const map=new k.Map(canvas,{center,level:4,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});
+  const dot=document.createElement('i');dot.className='dealDot';
+  new k.CustomOverlay({map,position:center,content:dot,xAnchor:.5,yAnchor:.5});
+  box.querySelector('span').textContent='카카오맵 ↗'
+ }catch{box.querySelector('.dealThumb')?.remove()}
+}
+
 function dealHTML(id,ar){
   const h=byId(id);if(!h)return '';const a=h.a,S=sizes(a),u=S.find(z=>z.ar===+ar);
   if(!u)return '';
@@ -10709,14 +10745,18 @@ function dealHTML(id,ar){
   DCUR={id,ar:u.ar};remember({id,ar:u.ar,f:h.f,n:window.hcComplex(a)?.alias[0]||a.n,rg:a.rg});
   return `<div class="sh"><div class="grab"></div>
   <div class="shh"><span class="ss" style="margin:0">${esc(a.rg||'')}</span><button class="x" id="x-fd-x" aria-label="닫기">×</button></div>
+  <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>
   <h2 id="x-fd-t" style="margin:0">${esc(window.hcComplex(a)?.alias[0]||a.n)}</h2>
   ${window.hcComplex(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}　지번 · ${esc(a.jb)}</p>`:''}
   <p class="akv"><b>${esc(h.ty)}</b>${a.yr?' · '+esc(String(a.yr).replace(/년\s*$/,''))+'년':''} · 전용 ${arT(u.ar)}${a.st?' · '+esc(a.st)+'역'+(a.w!=null?' 걸어서 '+a.w+'분':''):''}</p>
   <button class="chip x-fd-sv" aria-live="polite" data-fdsave="${esc(id)}" aria-pressed="${on}">${dealHeartLabel(on)}</button>
   <p class="fd-heart-note" role="status"></p>
-  ${S.length>1?`<div class="x-fd-chips" role="group" aria-label="전용면적">${S.map(z=>`<button class="chip sm" data-fdeal="${esc(id)}" data-fsize="${z.ar}" aria-pressed="${z===u}">${areaChoice(z,S)}</button>`).join('')}</div>`:''}
   ${document.documentElement.dataset.design==='7'?'<div class="focusPrice"><small>최근 신고 실거래 · '+esc(u.tr.at(-1)[0])+'</small><b>'+dayRange(u.tr).label.replace(' ~ ',' 원 ~ ')+' 원</b></div>':''}
-  ${inApt?`<button class="btn" data-fdopen="${esc(id)}" style="margin-top:14px;width:100%;border:0">이 평형 상세 · 계산과 임장</button><button type="button" class="btn" data-direct-loan data-fdopen="${esc(id)}">이 평형으로 계산하기</button>`:'<p class="nt">찜하면 추천 화면의 찜 목록에 담겨 자금·입지까지 볼 수 있어요</p>'}
+  ${S.length>1?`<div class="x-fd-chips" role="group" aria-label="전용면적">${S.map(z=>`<button class="chip sm" data-fdeal="${esc(id)}" data-fsize="${z.ar}" aria-pressed="${z===u}">${areaChoice(z,S)}</button>`).join('')}</div>`:''}
+  ${inApt?`<div class="dealNav" role="group" aria-label="이 평형 상세">
+   ${[['price','시세'],['loan','자금'],['info','단지 점검'],['area','입지·기록']].map(([k,label])=>`<button type="button" data-fdopen="${esc(id)}" data-section="${k}">${label}</button>`).join('')}
+  </div>`:'<p class="nt">찜하면 추천 화면의 찜 목록에 담겨 자금·입지까지 볼 수 있어요</p>'}
+  ${dealSeries(u)}
   ${nvU(a)?window.hcNaver(a):''}
   ${window.commuteButton(a)}
   ${document.documentElement.dataset.design==='7'&&!E.PRO?'<button type="button" class="budgetInside" data-start-home>우리 예산 입력하기　›</button>':''}
@@ -10725,7 +10765,7 @@ function dealHTML(id,ar){
   <p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p>
   <p class="nt">자료 기준 · ${esc(E.NAT?.upd||'기준일 미확인')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p>
   ${!nvU(a)?window.hcNaver(a):''}
-  ${window.hcPlacement('deal')}<div class="x-fd-lk"><a href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener">카카오맵에서 위치 확인 ↗</a><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div></div>`;
+  ${window.hcPlacement('deal')}<div class="x-fd-lk"><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div>${inApt?`<div class="dealPay"><button type="button" class="btn" data-direct-loan data-fdopen="${esc(id)}">이 평형으로 계산하기</button></div>`:''}</div>`;
 }
 function openDeal(id,ar,source){
   const row=source?.closest('#x-fd-list .x-fd-it,.locRow [data-fdeal]');
@@ -10749,6 +10789,9 @@ function openDeal(id,ar,source){
       if(!document.querySelector('dialog[open]')&&(!stage||stage.isConnected)){renderApt();align()}
     })
   }else if(sc)dlg.firstElementChild.scrollTop=sc;
+  const strip=dlg.querySelector('.x-fd-chips'),unit=strip?.querySelector('[aria-pressed=true]');
+  if(unit)strip.scrollLeft+=unit.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+  drawDealLocation(id,ar);
   return true;
 }
 
@@ -10866,7 +10909,9 @@ document.addEventListener('click',async e=>{
       if(!dlg.open||DCUR.id!==id||viewer!==E.me||!APT.some(a=>a.id===id))return;
       E.cur='apt:'+id;aSheet();sheet.showModal();
       E.browseTrail.modal(sheet,show);
-      if(b.hasAttribute('data-direct-loan')){
+      if(b.dataset.section){
+        sheet.querySelector('.sht [data-sht="'+b.dataset.section+'"]')?.click()
+      }else if(b.hasAttribute('data-direct-loan')){
         if(!sheet.querySelector('[data-open-quote]'))sheet.querySelector('.sht [data-sht=price]')?.click();
         sheet.querySelector('[data-open-quote]')?.click()
       }
@@ -12954,6 +12999,34 @@ html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!im
 #sheet .paymentCard .priceParts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:-6px;font-weight:700}
 #sheet .priceParts span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#453c61;margin-right:5px}
 #sheet .priceParts span+span:before{background:#ce4415}
+</style>
+<style id="renewal-70">
+#x-fd-dlg .sh{scroll-padding-block:52px calc(84px + env(safe-area-inset-bottom));padding-bottom:0}
+#x-fd-dlg .dealMap{display:block;text-decoration:none;font-size:var(--caption);border-radius:17px;overflow:hidden;background:#eaf6f2;color:#115747;margin:4px 0 12px;position:relative}
+#x-fd-dlg .dealMap>span{min-height:44px;display:flex;align-items:center;padding:4px 12px;font-weight:650}
+#x-fd-dlg .dealThumb{width:100%;height:130px;pointer-events:none}
+#x-fd-dlg .dealDot{display:block;width:17px;height:17px;border:3px solid white;background:#cc4618;border-radius:50%;box-shadow:0 1px 8px #512c3070}
+#x-fd-dlg .dealNav{display:grid;gap:3px;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.2em),1fr));margin:6px 0}
+html[data-design] body #x-fd-dlg .sh .dealNav [data-fdopen]:not([data-direct-loan]){padding:6px 1px;background:#fff!important;border-radius:10px;font-size:var(--label);color:var(--plum)!important;min-height:46px}
+html[data-design] body #x-fd-dlg .sh .dealNav [data-fdopen][data-section=price]:not([data-direct-loan]){color:var(--citrus)!important;border-bottom:3px solid var(--peach);border-radius:10px 10px 0 0}
+#x-fd-dlg .dealPay{position:sticky;bottom:0;background:var(--cream);padding:7px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+#x-fd-dlg .dealPay [data-direct-loan]{margin:0}
+#x-fd-dlg .dealSeries{background:#fff;padding:15px;margin:12px 0;border-radius:18px;box-shadow:var(--paper);font-size:var(--caption);color:var(--muted)}
+#x-fd-dlg .dealSeries :is(figcaption,footer){display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:5px 0}
+#x-fd-dlg .dealSeries figcaption{font-size:var(--normal);font-weight:700;color:var(--ink)}
+#x-fd-dlg .dealSeries small{font-size:var(--caption)}
+#x-fd-dlg .dealSeries svg{width:100%;display:block}
+@media(max-height:500px){#x-fd-dlg .dealPay{position:static}}
+#x-fd-dlg .sh .focusPrice{padding:9px 14px;margin:8px 0}
+#x-fd-dlg .sh .focusPrice b{line-height:1.28;text-wrap:balance}
+#x-fd-dlg .sh .akv{margin:4px 0 6px}
+#x-fd-dlg .sh .x-fd-chips{flex-wrap:nowrap;overflow-x:auto;scroll-padding:5px;padding:3px 0;scroll-snap-type:x proximity}
+#x-fd-dlg .x-fd-chips .chip{flex:none;scroll-snap-align:start}
+#x-fd-dlg .dealMap>span{position:absolute;top:6px;left:8px;right:8px;width:fit-content;max-width:calc(100% - 16px);background:#ffffffee;border-radius:14px;min-height:32px}
+#x-fd-dlg .dealMap>span:only-child{position:static;background:none;min-height:44px}
+#x-fd-dlg .dealMap{margin-bottom:8px}
+#x-fd-dlg .sh .fd-heart-note:empty{display:none}
+@media(max-width:359px){#x-fd-dlg .dealNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body>
 </html>
