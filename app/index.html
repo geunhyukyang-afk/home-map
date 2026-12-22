@@ -2046,7 +2046,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.68</div></section>');
+    '<div class="version">커플부동산 · v104.69</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2490,7 +2490,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.68.e56f67797dc3';
+  const installed='v104.69.954abc47e729';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5365,7 +5365,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.68';let isAdmin=false;
+const BUILD='v104.69';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6149,9 +6149,42 @@ function paymentCard(c){
   <div><b>매달 갚는 돈 · 예시</b><strong>월 ${o.amt?won(o.pay)+'원':'0원'}</strong>
    <small>${o.cashOnly?'대출 없이 계산':esc(o.n||'대출 상환')+(Number.isFinite(o.r)?' · 연 '+o.r+'%':'')+' · 30년'}</small></div>
   <div class="loanRing" style="--share:${ratio}%"><b>${ratio}%</b><small>대출 비중</small></div>
-  <small>매수가 ${kr(c.P)}원 중 대출 ${o.amt?kr(o.amt)+'원':'없음'} · 부대비용 별도</small>
+  <div class="splitPrice" aria-hidden="true"><i style="width:${100-ratio}%"></i></div>
+  <small class="priceParts"><span>자기자금 ${kr(c.P-o.amt)}원</span><span>대출 ${o.amt?kr(o.amt)+'원':'없음'}</span></small>
+  <small>매수가 기준 · 취득세 등 부대비용 별도</small>
+  ${o.amt>0&&Number.isFinite(o.r)&&o.r>=0&&o.r<=100?`<div class="termTry" data-principal="${o.amt}" data-base-rate="${o.r}" data-base-pay="${o.pay}">
+   <label>연 금리 <output>${o.r}%</output><input type="range" aria-label="비교할 연 금리" min="0" max="${Math.max(10,Math.ceil(o.r))}" step="0.01" value="${o.r}"></label>
+   <div role="group" aria-label="비교할 대출 기간">${[20,30,40].map(y=>`<button type="button" data-term="${y}" aria-pressed="${y===30}">${y}년</button>`).join('')}</div>
+   <small>원리금 균등 상환 예시 · 금리와 기간은 비교용이며 저장된 예산과 대출 한도에는 반영되지 않아요.</small>
+   <button type="button" data-base-terms hidden>기본 조건으로</button>
+  </div>`:''}
  </section>`
 }
+function tryTerms(control){
+ const el=control.closest('.termTry'),d=loanEditor;
+ if(!el||!d||!loanOwner(d)||!el.isConnected||$('loanIllustration').hidden||cur!=='apt:'+d.id)return;
+ const range=el.querySelector('input'),card=el.closest('.paymentCard'),reset=el.querySelector('[data-base-terms]');
+ const term=control===reset?30:Number(control.dataset.term||el.querySelector('[aria-pressed=true]').dataset.term);
+ if(control===reset)range.value=el.dataset.baseRate;
+ const rate=range.valueAsNumber,base=Number(el.dataset.baseRate),principal=Number(el.dataset.principal);
+ const original=rate===base&&term===30;
+ if(![20,30,40].includes(term)||!Number.isFinite(rate)||!(principal>0))return;
+ const monthly=original?Number(el.dataset.basePay):Math.round(mpay(principal,rate,term*12));
+ if(!Number.isFinite(monthly))return;
+ for(const b of el.querySelectorAll('[data-term]'))b.setAttribute('aria-pressed',String(Number(b.dataset.term)===term));
+ el.querySelector('output').textContent=rate+'%';
+ range.setAttribute('aria-valuetext','연 '+rate+'%');
+ const caption=card.querySelector('div:first-child small');
+ if(!caption.dataset.label)caption.dataset.label=caption.textContent;
+ caption.textContent=original?caption.dataset.label:'비교용 · 연 '+rate+'% · '+term+'년';
+ card.querySelector('strong').textContent='월 '+won(monthly)+'원';
+ reset.hidden=original;
+ if(original&&control===reset)range.focus({preventScroll:true})
+}
+document.addEventListener('input',e=>{if(e.target.matches('.termTry input'))tryTerms(e.target)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.termTry button');if(b)tryTerms(b)
+});
 function loanFigures(a,c){
  return `<details class="more"><summary>대출 한도·상품 비교</summary><div id="aq-${a.id}">${aqHTML(a)}</div><p class="nt">입력 조건으로 계산한 예시입니다. 적용 금리와 자격은 은행에서 확인해 주세요.</p></details>
  ${aCash()?stHTML(a,c):'<p class="nt">보유 자금을 입력하면 예산과 비교할 수 있어요.</p>'}${rkHTML(a,c)}${SL('sheet-loan',a,c)}`
@@ -8461,6 +8494,7 @@ function loanOwner(d){return d.uid===me&&d.db===db&&d.scope===filterScope()&&!!w
 function loanNotice(d,state,message){
  const stop=state!=='ok',conflict=state==='conflict',box=$('sheet');
  $('loanFigures').hidden=stop;
+ $('priceVerify').hidden=stop;
  $('loanIllustration').hidden=stop;
  $('loanRetry').hidden=state!=='failed';
  $('loanLoad').hidden=!conflict;
@@ -8474,7 +8508,7 @@ function loanNotice(d,state,message){
 }
 function updateLoanFigures(d,a,notice){
  const c=aClass(a),fig=$('loanFigures'),expanded=fig.querySelector('details')?.open;
- $('sheet').querySelector('.loanBasis').innerHTML=describePrice(a);
+ $('sheet').querySelector('.loanBasis').innerHTML=`<strong>${esc(a.n)}</strong>`+describePrice(a);
  $('loanIllustration').innerHTML=paymentCard(c);
  fig.innerHTML=loanFigures(a,c);
  if(expanded&&fig.querySelector('details'))fig.querySelector('details').open=true;
@@ -8542,6 +8576,11 @@ function bindLoanEditor(a){
  if(prev&&!loanOwner(prev))clearLoanDrafts();
  const d=loanDrafts.get(key)||{key,id:a.id,ar:a.ar,uid:me,db,scope:filterScope(),base:[AAP,AKB].map(m=>m[key]??''),dirty:new Set()};
  loanEditor=d;d.fields=fields;
+ $('priceVerify').onclick=()=>{
+   applyLoanEdit(d,'check');
+   if(loanEditor!==d||$('loanError').textContent||d.dirty.size||!loanOwner(d))return;
+   $('loanStatus').textContent=d.base.some(Boolean)?'직접 입력한 금액을 이 기기에서 다시 확인했어요.':'저장한 직접 입력값이 없어요. 자동으로 채운 거래가는 저장하지 않아요.'
+ };
  $('loanRetry').onclick=()=>applyLoanEdit(d,'save');
  $('loanLoad').onclick=()=>applyLoanEdit(d,'load');
  if(loanDrafts.has(key)){
@@ -8633,10 +8672,10 @@ function aSheet(){
    ${a.ask?`<h3 class="h3b">매물 호가</h3>${fakeHTML(a,a.ask[0],'제일 싼 매물')}<div class="ai"><div><span>호가 범위</span><b>${a.ask[0]>0?kr(a.ask[0])+' 원':'미확인'}${a.ask[1]>0&&a.ask[1]!==a.ask[0]?' ~ '+kr(a.ask[1])+' 원':''}</b></div>${a.ask[2]?`<div><span>매물수</span><b>${a.ask[2]}개</b></div>`:''}</div>`:''}
    ${a.lst&&a.lst.length?`<h3 class="h3b">확인 매물 <small>직접 확인한 매물</small></h3><div class="ai">${a.lst.map(l=>`<div><span>전용 ${Math.round(l[0]/3.3058)}평 · ${esc(l[3]||'')}${l[2]?' · 관리비 '+l[2]+'만':''}${l[4]?`<small style="display:block;color:var(--sub);font-size:13px;margin-top:2px">${esc(l[4])}</small>`:''}</span><b style="white-space:nowrap">${kr(l[1])}</b></div>`).join('')}</div>`:''}
    ${volHTML(a)}${pyHTML(a)}${SL('sheet-price',a,c)}${lnkGrid(a)}`,
-   loan:()=>`<div class="loanBasis" aria-live="polite">${describePrice(a)}</div><div id="loanIllustration">${paymentCard(c)}</div>
+   loan:()=>`<div class="loanBasis" aria-live="polite"><strong>${esc(a.n)}</strong>${describePrice(a)}</div><div id="loanIllustration">${paymentCard(c)}</div>
    <div class="loanFields"><label class="pf">매수가 (억원)<input data-aap="${a.id}" inputmode="decimal" value="${esc(AAP[priceSlot(a)]||'')}" placeholder="${priceSource(a).hi/10000||'선택'}" aria-describedby="loanError loanStatus"></label><label class="pf">KB시세 (억원)<input data-akb="${a.id}" inputmode="decimal" value="${esc(AKB[priceSlot(a)]||'')}" placeholder="직접 입력" aria-describedby="loanError loanStatus"></label></div>
    <p class="nt" id="loanError" role="alert"></p>
-   <div id="loanStore"><span id="loanStatus" role="status">이 기기에만 저장돼요.</span>
+   <div id="loanStore"><button type="button" id="priceVerify">입력가 저장 확인</button><span id="loanStatus" role="status">이 기기에만 저장돼요.</span>
     <button type="button" id="loanRetry" hidden>다시 저장</button><button type="button" id="loanLoad" hidden>기기 저장값 불러오기</button></div>
    <div id="loanFigures">${loanFigures(a,c)}</div>
    <div class="coupleNext">${visitActions(a,hs)}</div>
@@ -12897,6 +12936,24 @@ html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!im
 #sheet .loanBasis{scroll-margin-top:68px}
 #p-us #usv .mineID .sessionID strong{display:block;margin-bottom:3px}
 #p-us #usv .mineID .sessionID strong+b{display:block;font-size:var(--label);color:var(--muted)}
+</style>
+<style id="renewal-69">
+#sheet .loanBasis>strong{display:block;font-size:var(--normal);line-height:1.45;color:var(--ink);margin-bottom:5px}
+#sheet .paymentCard{gap:10px}
+#sheet .paymentCard .splitPrice{flex-basis:100%;border-radius:9px;height:9px;background:#df562b;overflow:hidden}
+#sheet .splitPrice i{display:block;height:100%;background:#453c61}
+#sheet .paymentCard>small{border-top:0;padding-top:0}
+#sheet .termTry{flex-basis:100%;display:grid;gap:8px;min-width:0;background:#fffaf7;border-radius:15px;padding:12px}
+#sheet .termTry label{display:grid;grid-template-columns:1fr auto;gap:0 8px;color:var(--ink);font-size:var(--label);font-weight:700}
+#sheet .termTry input{grid-column:1/-1;width:100%;min-width:0;min-height:44px;accent-color:#c24419;margin:0}
+#sheet .termTry [role=group]{display:flex;gap:6px;flex-wrap:wrap}
+#sheet .termTry button,#sheet #loanStore #priceVerify{flex:1 1 3.1em;min-height:44px;padding:6px 9px;border-radius:14px;background:white;color:#413a56;font-size:var(--label);font-weight:650;border:1px solid #e0cec3}
+#sheet .termTry [aria-pressed=true]{background:#ffe6d8;border-color:#c44019;color:#992f0c}
+#sheet #loanStore #priceVerify{margin:0 10px 5px 0}
+#sheet .paymentCard .termTry small{font-size:var(--caption)}
+#sheet .paymentCard .priceParts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:-6px;font-weight:700}
+#sheet .priceParts span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#453c61;margin-right:5px}
+#sheet .priceParts span+span:before{background:#ce4415}
 </style>
 </body>
 </html>
