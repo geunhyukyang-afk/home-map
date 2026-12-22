@@ -1614,6 +1614,8 @@ window.X_ask=(text,yes='확인')=>new Promise(done=>{
 <script defer src="faq.js"></script><script src="loan.js"></script><script src="deal.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
+<script defer src="deed.js"></script>
+<script defer src="deed-ui.js"></script>
 <script>
 // 알림 글은 브라우저 기본 창 대신 앱 모양의 창으로 보인다.
 window.alert=m=>{
@@ -2048,7 +2050,7 @@ window.alert=m=>{
   // 1.5) 약관 동의: 필수 항목에 동의해야 넘어간다. 고객 지원용 요약도 동의 문서와 함께 저장한다
   const AGV='2026-12-23-2';
   const AG=[['tos','이용약관',1,`<b>제1조 목적</b> 이 약관은 커플부동산(이하 "서비스")의 이용 조건과 운영자·이용자의 권리와 의무를 정합니다.<br><b>제2조 서비스 내용</b> 공공기관이 공개한 실거래가·청약 공고·지원 제도를 모아 보여 주고, 이용자가 넣은 소득·자산·직장 위치로 대출 한도·세금·출퇴근·추천 순위를 계산해 보여 줍니다.<br><b>제3조 정보의 성격</b> 서비스가 보여 주는 가격·한도·세금·자격은 참고용 계산값이며 투자 권유나 중개·대출 상담이 아닙니다. 실제 가격·한도·자격은 계약·신청 전에 공인중개사, 금융기관, 해당 기관 공고로 반드시 확인해야 하며, 이를 확인하지 않아 생긴 손해는 운영자가 책임지지 않습니다.<br><b>제4조 계정</b> 구글 등 외부 계정으로 로그인합니다. 계정 관리 책임은 이용자에게 있으며, 다른 사람의 계정이나 정보를 쓰면 안 됩니다.<br><b>제5조 커플 연결</b> 초대 번호로 연결한 두 사람은 서로의 소득·자산·관심 단지 등 입력한 정보를 함께 봅니다. 연결은 어느 쪽이든 언제든 끊을 수 있습니다. 상대의 정보를 대신 적으면 상대가 승인해야 반영됩니다.<br><b>제6조 금지 행위</b> 거짓 정보 입력, 타인 정보 도용, 자동 수집(긁어 가기), 서비스 방해·과도한 접속, 불법·음란·비방 글 게시, 영리 목적의 무단 이용을 금지합니다. 위반 시 사전 알림 없이 이용을 제한하거나 글을 지울 수 있습니다.<br><b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다. 권리 침해 신고가 들어오면 가리거나 지울 수 있습니다.<br><b>제8조 광고</b> 서비스는 무료이며 광고가 실릴 수 있습니다. 광고 상품의 내용과 거래 책임은 광고주에게 있습니다.<br><b>제9조 중단·변경</b> 점검, 자료 제공 기관의 사정, 천재지변 등으로 서비스가 멈추거나 바뀔 수 있으며, 무료 서비스의 중단·오류로 인한 손해는 고의나 중대한 과실이 없는 한 책임지지 않습니다.<br><b>제10조 탈퇴</b> 마이 → 내 정보 관리 → 회원 탈퇴에서 요청할 수 있습니다. 현재 공간의 개인 기록과 계정은 별도로 삭제하며, 공동 자료와 이전 공간의 기록이 남을 수 있습니다.<br><b>제11조 약관 변경</b> 바뀌면 시행 7일 전(불리한 변경은 30일 전) 앱 안에서 알리고, 다시 동의를 받습니다.<br><b>제12조 분쟁</b> 대한민국 법을 따르며, 관할 법원은 민사소송법에 따릅니다.<br><b>운영자</b> 커플부동산 운영자 · 마이 → 문의와 답변`],
-   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 커플 간 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글과 활동 이력 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 변경은 상대의 승인을 받아 반영합니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 인증된 운영자가 문의와 답변, 활동 이력과 이용 통계를 확인하고, 총괄 운영자는 활동 이력의 회원 목록을 파일로 받을 수 있습니다. 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 커플부동산 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
+   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용<br>· 선택 입력(따로 동의할 때만): 지금 갚는 대출의 한 달 합계, 또는 대출의 종류·금액·금리·매달 내는 돈. 동의한 범위만 서버에 저장해 연결한 상대에게 보이고, 끄거나 탈퇴하면 지웁니다. 동의하지 않으면 기기에만 남습니다<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 커플 간 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글과 활동 이력 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 변경은 상대의 승인을 받아 반영합니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 인증된 운영자가 문의와 답변, 활동 이력과 이용 통계를 확인하고, 총괄 운영자는 활동 이력의 회원 목록을 파일로 받을 수 있습니다. 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 커플부동산 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
    ['age','만 14세 이상입니다',1,''],
    ['mkt','광고성 정보(마케팅) 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림, 이메일 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`],
    ['night','야간 광고성 정보 수신 동의',0,`위 수신 동의와 따로 받는 동의입니다. 밤 9시부터 다음 날 아침 8시 사이에도 앱에서 광고 소식을 보여 드립니다. 동의하지 않으면 그 시간에는 보이지 않습니다.`]];
@@ -2590,7 +2592,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.56</div></section>');
+    '<div class="version">커플부동산 · v105.58</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3157,7 +3159,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.56.99e6bf2c61ea';
+  const installed='v105.58.41af208d98e0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5745,11 +5747,11 @@ function setRates(v){
 }
 function showAll(){
  // 하고 싶은 일로 묶는다. 이름만으로 모를 수 있으니 한 줄 설명을 붙인다.
- const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='tax'?'data-tax="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
+ const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='tax'?'data-tax="{}"':id==='deed'?'data-deed="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+
  part('집 찾아보기',[['route','이름으로 찾기','find','동네나 단지 이름으로 실거래 보기'],['calc','실거래 순위와 동네 리포트','deal','많이 거래된 곳, 오른 곳, 내린 곳'],['grid','비교하기','vs','고른 집의 값과 출근 시간 비교하기']])+
  part('돈 계산하기',[['calc','대출 계산','calc','빌릴 수 있는 돈과 매달 갚을 돈'],window.openTax?['calc','부동산 세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제'],['date','청약 일정','week','이번 주에 신청할 수 있는 공고']])+
- part('방문하고 결정하기',[['route','임장 코스','route','집을 방문하는 순서와 주변'],['book','둘만의 비밀 수첩','talk','집마다 둘이 나눈 이야기'],['book','계약 체크리스트','guide','계약 전에 확인할 것']])+
+ part('방문하고 결정하기',[['route','임장 코스','route','집을 방문하는 순서와 주변'],['book','둘만의 비밀 수첩','talk','집마다 둘이 나눈 이야기'],['book','계약 체크리스트','guide','계약 전에 확인할 것'],window.openDeed?['book','등기부등본 넣어 보기','deed','빚과 압류처럼 조심할 것 찾기']:null])+
  part('내 정보와 도움',[['gear','내 정보 관리','setting','소득, 직장, 커플 연결을 한곳에서'],['help','문의와 답변','support']]);
  mine.showModal();mine.scrollTop=0;
  const viewer=me,source=tab;
@@ -6476,7 +6478,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.56';let isAdmin=false;
+const BUILD='v105.58';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6720,29 +6722,79 @@ function payTest(o,ask){
    ${o.more?`<small>${o.kind==='은행'?'은행이 모기지보험을 받아 주면':'모기지신용보증에 들면'} <i>한도가 ${kr(o.more)}까지</i> 늘 수 있어요</small>`:''}
    ${ask?debtHTML():''}</section>`
 }
+// 빚 나누기. 자세한 내용은 기기에만 두고, 본인이 켠 만큼만 marks의 loan-share로 상대에게 보낸다.
+// lv 1 합계만(내는 돈, 은행 심사, 정책대출 심사), 2 종류와 금액까지. 끄면 저장한 것을 지운다.
+const debtPeer=()=>{const p=pairOn();return p&&window.hcPairMember?.(p)?p:null};
+const debtShare=u=>{const x=u?mk(u,'loan-share'):{};return x.lv===1||x.lv===2?x:null};
+const debtMine=()=>me&&whoMap[me]||'',debtHis=()=>{const p=debtPeer();return p&&whoMap[p]||''};
+// 나눠 준 것을 계산에 넣을 꼴로 바꾼다.
+const debtFrom=(x,w)=>!x?[]:x.lv===2&&Array.isArray(x.l)?x.l.filter(d=>d&&HMLoan.DEBT[d.k]).map(d=>({...d,w})):[{w,k:'sum',paid:+x.paid||0,dsr:+x.dsr||0,dti:+x.dti||0}];
+// 계산에 쓰는 모든 빚. 상대가 나눠 줬으면 내가 대신 적은 상대 빚은 빼고, 다른 기기에서 내가 나눈 것은 이 기기에 적은 것이 없을 때만 쓴다.
+window.XB_DEBTS=()=>{
+  const L=window.X_budget?.debtList()||[],his=debtShare(debtPeer()),hw=debtHis(),mw=debtMine(),mine=debtShare(me);
+  return [...(his&&hw?L.filter(d=>d.w!==hw).concat(debtFrom(his,hw)):L),...(mine&&mw&&!L.some(d=>d.w===mw)?debtFrom(mine,mw):[])]
+};
+function debtPack(lv,L){
+  const m=L.map(HMLoan.debtMonth),sum=k=>Math.round(m.reduce((s,x)=>s+x[k],0)*100)/100;
+  return {lv,paid:sum('paid'),dsr:sum('dsr'),dti:sum('dti'),...(lv===2?{l:L.map(({k,amt,r,mon})=>({k,...(amt?{amt}:{}),...(r?{r}:{}),...(mon?{mon}:{})}))}:{}),at:Date.now()}
+}
+// 다른 기기에서 나눈 것이 이 기기에는 없을 때. 종류까지 나눴으면 그대로 옮겨 적고, 합계뿐이면 그 합계를 지킨다.
+const debtAway=()=>{const x=debtShare(me),mw=debtMine();return x&&mw&&(x.paid>0||x.dsr>0)&&!X_budget.debtList().some(d=>d.w===mw)?x:null};
+function debtFetch(){
+  const x=debtAway();if(!x||x.lv!==2)return !x;
+  return X_budget.saveFit({...X_budget.F(),debts:[...X_budget.debtList(),...debtFrom(x,debtMine())]})
+}
+function debtSend(lv){
+  const L=X_budget.debtList().filter(d=>d.w===debtMine());
+  return writeMark('loan/share',doc=>{const items={...(doc.items||{})};if(lv)items['loan-share']=debtPack(lv,L);else delete items['loan-share'];return {...doc,items,at:Date.now()}},null,true)
+}
+const DEBTLV=[[0,'안 보이기'],[1,'합계만'],[2,'종류와 금액까지']];
+function shareHTML(){
+  const p=debtPeer(),mw=debtMine(),hw=debtHis();if(!p||!mw||!hw)return '';
+  const lv=debtShare(me)?.lv||0,x=debtShare(p),mon=v=>'월 '+won(Math.round(v));
+  const his=!x?'<p>'+esc(hw)+' 님은 아직 나누지 않았어요.</p>':x.lv===2&&x.l?.length?'<p>'+esc(hw)+' 님의 대출</p><ul>'+debtFrom(x,hw).map(d=>{const m=HMLoan.debtMonth(d);return '<li><span><b>'+esc(HMLoan.DEBT[d.k][0])+'</b><small>'+(d.amt?kr(+d.amt)+' · ':'')+mon(m.paid)+' 냄<br>은행 심사에서는 '+mon(m.dsr)+'으로 봐요</small></span></li>'}).join('')+'</ul>'
+    :'<p>'+esc(hw)+' 님의 대출 합계 <i>'+(x.paid>0||x.dsr>0?mon(x.paid)+' 냄 · 은행 심사 '+mon(x.dsr):'없음')+'</i></p>';
+  const away=debtAway();
+  return `<section class="debtShare">${away?.lv===1?'<small>다른 기기에서 나눈 내 합계 '+mon(away.paid)+'을 계산에 넣고 있어요. 자세히 고치려면 그 기기에서 하세요.</small>':''}<h4>내 대출을 ${esc(hw)} 님에게</h4><div role="group" aria-label="상대에게 보일 범위">${DEBTLV.map(([v,t])=>`<button type="button" data-debtlv="${v}" aria-pressed="${v===lv}">${t}</button>`).join('')}</div>
+   <small>${lv===2?'종류와 금액이 상대에게 보여요. 언제든 바꿀 수 있어요.':lv===1?'한 달 합계만 보여요. 어떤 대출인지는 보이지 않아요.':'상대에게 아무것도 보내지 않아요. 두 사람의 한도가 다르게 나올 수 있어요.'}</small>${his}</section>`
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest?.('[data-debtlv]');if(!b||b.disabled)return;
+  const lv=Number(b.dataset.debtlv),was=debtShare(me)?.lv||0;if(lv===was)return;
+  if(lv>was&&!await window.X_ask(lv===2?'대출 종류와 금액까지 보일까요?\n연결한 상대와 한도를 함께 계산하려고 대출의 종류, 금액, 금리, 매달 내는 돈을 서버에 저장해요. 끄거나 탈퇴하면 지워요. 동의하지 않아도 다른 기능은 그대로 쓸 수 있어요.':'대출 합계를 상대와 나눌까요?\n연결한 상대와 한도를 함께 계산하려고 한 달에 내는 돈과 심사에 쓰는 돈의 합계를 서버에 저장해요. 끄거나 탈퇴하면 지워요. 동의하지 않아도 다른 기능은 그대로 쓸 수 있어요.','동의하고 보이기'))return;
+  if(lv&&!debtFetch()){toast('대출을 적은 기기에서 바꿔 주세요');return}
+  const box=b.closest('.debtShare');box?.querySelectorAll('button').forEach(x=>{x.disabled=true});
+  const ok=await debtSend(lv);
+  if($('sheet').open&&document.querySelector('#sheet .debtAsk'))debtAgain('');
+  toast(!ok?'바꾸지 못했어요. 연결을 확인하고 다시 눌러 주세요.':lv===2?'종류와 금액까지 보여요':lv===1?'이제 합계만 보여요':'상대에게 보내던 것을 지웠어요')
+});
 // 지금 갚는 대출: 종류마다 심사에서 보는 돈이 달라 하나씩 적는다.
 let debtOpen=false,debtKind='loan',debtWho='';
 function debtHTML(){
-  const L=X_budget.debtList(),old=Number(X_budget.F().debt)||0,D=HMLoan.DEBT,by=HMLoan.DEBT[debtKind][1],n=L.length+(old?1:0);
+  debtFetch();const hw=debtShare(debtPeer())?debtHis():'',L=X_budget.debtList(),old=Number(X_budget.F().debt)||0,D=HMLoan.DEBT,by=HMLoan.DEBT[debtKind][1],n=L.filter(d=>d.w!==hw).length+(old?1:0);
   const row=(b,s,i)=>`<li><span><b>${b}</b><small>${s}</small></span><button type="button" data-debtdel="${i}" aria-label="${b} 지우기">지우기</button></li>`;
   return `<details class="debtAsk"${debtOpen?' open':''}><summary>지금 갚는 대출 ${n?n+'건 고치기':'넣기'}</summary>
-   ${n?`<ul>${L.map((d,i)=>{const m=HMLoan.debtMonth(d);return row(esc(d.w)+' · '+esc(D[d.k][0]),(d.amt?kr(d.amt)+' · ':'')+'월 '+won(Math.round(m.paid))+' 냄<br>은행 심사에서는 월 '+won(Math.round(m.dsr))+'으로 봐요',i)}).join('')}${old?row('종류를 적지 않은 대출','월 '+won(old)+' 냄','old'):''}</ul>`:''}
-   <div class="debtNew"><label class="pf">누구 대출<select data-debtf="w">${WHO.map(w=>`<option${w===debtWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label>
+   ${n?`<ul>${L.map((d,i)=>{if(d.w===hw)return '';const m=HMLoan.debtMonth(d);return row(esc(d.w)+' · '+esc(D[d.k][0]),(d.amt?kr(d.amt)+' · ':'')+'월 '+won(Math.round(m.paid))+' 냄<br>은행 심사에서는 월 '+won(Math.round(m.dsr))+'으로 봐요',i)}).join('')}${old?row('종류를 적지 않은 대출','월 '+won(old)+' 냄','old'):''}</ul>`:''}
+   <div class="debtNew"><label class="pf">누구 대출<select data-debtf="w">${WHO.filter(w=>w!==hw).map(w=>`<option${w===debtWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label>
    <label class="pf">종류<select data-debtf="k">${Object.entries(D).map(([k,[t]])=>`<option value="${k}"${k===debtKind?' selected':''}>${t}</option>`).join('')}</select></label>
    ${by?`<label class="pf">${debtKind==='line'?'한도':'빌린 돈'} (만원)<input data-debtf="amt" inputmode="numeric" autocomplete="off" placeholder="예: 2000"></label><label class="pf">금리 (연 %)<input data-debtf="r" inputmode="decimal" autocomplete="off" placeholder="예: 6.4"></label>`:`<label class="pf">한 달에 내는 돈 (만원)<input data-debtf="mon" inputmode="numeric" autocomplete="off" placeholder="예: 30"></label>`}</div>
    <button type="button" class="debtAdd" data-debtadd>더하기</button>
-   <small>${by?'은행은 '+D[debtKind][0]+'을 '+by+'년에 나눠 갚는 것으로 봐서 실제 내는 돈보다 크게 잡혀요. ':''}카드로 물건을 산 값은 넣지 않아요. 이사하며 갚을 전세대출도 빼세요. 이 기기에만 저장돼요.</small></details>`
+   <small>${by?'은행은 '+D[debtKind][0]+'을 '+by+'년에 나눠 갚는 것으로 봐서 실제 내는 돈보다 크게 잡혀요. ':''}카드로 물건을 산 값은 넣지 않아요. 이사하며 갚을 전세대출도 빼세요. ${debtShare(me)?'나눈 것 말고는 이 기기에만 저장돼요.':'이 기기에만 저장돼요.'}</small>${shareHTML()}</details>`
 }
 function debtAgain(msg){
-  const sh=$('sheet'),top=sh.scrollTop;aSheet();sh.scrollTop=top;if(msg){toast(msg);renderApt()}
+  const sh=$('sheet'),top=sh.scrollTop;aSheet();sh.scrollTop=top;if(msg)toast(msg);renderApt()
 }
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.debtAsk'))debtOpen=e.target.open},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-debtadd],[data-debtdel]');if(!b||!window.X_budget)return;
+  const mw=debtMine();
+  if(b.dataset.debtadd!==undefined&&b.closest('.debtAsk').querySelector('[data-debtf=w]').value===mw&&!debtFetch()){toast('다른 기기에서 나눈 합계가 있어요. 그 기기에서 더해 주세요');return}
   const f=X_budget.F(),L=X_budget.debtList();
+  // 나누는 중이면 고친 것도 바로 상대에게 보낸다.
+  const pass=w=>{const lv=debtShare(me)?.lv;if(lv&&w&&w===mw)debtSend(lv).then(ok=>{if(!ok)toast('이 기기에는 넣었어요. 상대에게는 아직 못 보냈어요.')})};
   if(b.dataset.debtdel!==undefined){
     const i=b.dataset.debtdel;
-    if(X_budget.saveFit(i==='old'?{...f,debt:''}:{...f,debts:L.filter((d,k)=>k!==Number(i))}))debtAgain('빼고 다시 계산했어요');return
+    if(X_budget.saveFit(i==='old'?{...f,debt:''}:{...f,debts:L.filter((d,k)=>k!==Number(i))})){debtAgain('빼고 다시 계산했어요');if(i!=='old')pass(L[Number(i)]?.w)}return
   }
   const box=b.closest('.debtAsk'),q=k=>box.querySelector('[data-debtf="'+k+'"]'),d={w:q('w').value,k:q('k').value};
   for(const k of ['amt','r','mon']){
@@ -6753,7 +6805,7 @@ document.addEventListener('click',e=>{
     d[k]=n
   }
   if(L.length>=20){toast('스무 건까지 넣을 수 있어요');return}
-  if(X_budget.saveFit({...f,debts:[...L,d]})){debtWho=d.w;debtAgain('대출을 넣어 다시 계산했어요')}
+  if(X_budget.saveFit({...f,debts:[...L,d]})){debtWho=d.w;debtAgain('대출을 넣어 다시 계산했어요');pass(d.w)}
 });
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.matches?.('select[data-debtf]'))return;
@@ -6764,7 +6816,7 @@ document.addEventListener('change',e=>{
 let reachMemo=null;
 function reachRows(){
   if(!PRO||!aCash()||!window.X_budget||noBorrowing()&&!hasMoney())return [];
-  const key=JSON.stringify([PRO.money,PRO.inc,PRO.birth,PRO.join,X_budget.F(),BK,dayNow()]);
+  const key=JSON.stringify([PRO.money,PRO.inc,PRO.birth,PRO.join,X_budget.F(),XB_DEBTS(),BK,dayNow()]);
   if(reachMemo?.key!==key)reachMemo={key,L:Object.keys(HMLoan.ZONE).map(z=>({z,...X_budget.budgetCase(!!MO().first,z,null,0)}))};
   return reachMemo.L
 }
@@ -9279,7 +9331,7 @@ function natMerge(){
 function cmLocal(){try{const i=store.get('hc-ins',null);if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
 function curApply(){}
 const FAQ=(window.HC_FAQ||[]).map(x=>[...x]);
-const NOTI=[['26.12.23','계약 준비를 할 일마다 잘게 나눴어요 · 날짜를 넣으면 기한을 알려 줘요 · 은행 상담 내용을 적고 비교할 수 있어요'],['26.12.23','홈 안내를 짧고 쉬운 말로 바꾸고 지금 할 일 하나만 보여요 · 상대가 확인할 정보가 있으면 바로 알려요'],['26.12.23','부르는 값에 본 곳과 본 날을 함께 남겨요 · 최근 실거래와 몇 % 다른지, 값이 어떻게 바뀌었는지 보여요'],['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
+const NOTI=[['26.12.23','계약 준비를 할 일마다 잘게 나눴어요 · 날짜를 넣으면 기한을 알려 줘요 · 은행 상담 내용을 적고 비교할 수 있어요'],['26.12.23','등기부등본을 넣으면 조심할 것을 쉬운 말로 알려 줘요 · 파일은 휴대전화 안에서만 읽고 저장하지 않아요. 계약 체크리스트에서 열어요'],['26.12.23','홈 안내를 짧고 쉬운 말로 바꾸고 지금 할 일 하나만 보여요 · 상대가 확인할 정보가 있으면 바로 알려요'],['26.12.23','부르는 값에 본 곳과 본 날을 함께 남겨요 · 최근 실거래와 몇 % 다른지, 값이 어떻게 바뀌었는지 보여요'],['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','빌릴 돈을 모자란 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 가서 볼 것으로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
 function helpHTML(){const d=(k,t,v,b)=>`<details class="more" data-k="hp-${k}"${OPEN.has('hp-'+k)?' open':''}><summary>${t}${v?` <span class="sbd">${v}</span>`:''}</summary><div class="mb">${b}</div></details>`;
   return `<p class="sec">고객지원</p><button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>${d('n','새로 바뀐 것',NOTI[0][0],NOTI.map(x=>`<p class="nt" style="margin:8px 0"><b>${x[0]}</b> ${esc(x[1])}</p>`).join(''))}${d('f','자주 묻는 질문',FAQ.length+'개',FAQ.map(x=>`<p style="margin:12px 0 2px;font-weight:700">${esc(x[0])}</p><p class="nt" style="margin:0">${esc(x[1])}</p>`).join(''))}<div class="hpl"><button type="button" data-hp="ad">광고·제휴 문의</button><button type="button" data-hp="send">앱 주소 보내기</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;if(k==='ask'||k==='ad'){window.openSupport();if(k==='ad')setTimeout(()=>{const t=document.getElementById('rqi');if(t&&!t.value){t.value='[광고·제휴 문의] ';t.focus()}},200)}else if(k==='term'){const d=[...document.querySelectorAll('.ftr details')].find(x=>x.querySelector('summary').textContent==='이용약관');if(d)openLegal(d)}else if(k==='send'){shareText('커플부동산 · 둘이 같이 보는 집 찾기\n'+new URL('./',location.href).href)}});
@@ -9887,7 +9939,7 @@ document.addEventListener('click',e=>{
 const GD={buy:['매매'],
  jeon:['전세',[
   ['price','시세 확인','전세금이 집값에 가까울수록 돌려받기 어려워요.','실거래 보기','data-avw="find"'],
-  ['reg','등기부 보기','근저당과 전세금을 더해 집값과 비교해요.','인터넷등기소','https://www.iros.go.kr/'],
+  ['reg','등기부 보기','근저당과 전세금을 더해 집값과 비교해요.','등기부 넣기','deed'],
   ['owe','집주인 세금','밀린 국세와 지방세가 있는지 확인해요.'],
   ['guard','보증보험 확인','주택도시보증공사에 가입되는 집인지 물어봐요.','보증 누리집','https://www.khug.or.kr/'],
   ['sign','계약','잔금 전에 대출이나 매도를 하지 않기로 특약에 적어요.'],
@@ -9896,7 +9948,7 @@ const GD={buy:['매매'],
   ['신탁 등기가 있으면 신탁회사 동의부터 확인해요.','계약금은 집주인 이름의 계좌로만 보내요.']],
  wol:['월세',[
   ['price','보증금','돌려받을 돈이니 작을수록 부담이 적어요.'],
-  ['reg','등기부 보기','소유자, 근저당, 압류를 확인해요.','인터넷등기소','https://www.iros.go.kr/'],
+  ['reg','등기부 보기','소유자, 근저당, 압류를 확인해요.','등기부 넣기','deed'],
   ['fee','관리비','무엇이 들어가는지, 겨울에 얼마인지 물어봐요.'],
   ['sign','계약','고장 나면 누가 고치는지 특약에 적어요.'],
   ['move','이사한 날','전입신고와 확정일자를 받아요.','정부24','https://www.gov.kr/'],
@@ -9977,6 +10029,7 @@ let gdOpen=null;
 function gdAct(x,a){
  if(!x.b)return '';
  if(x.go==='tax'){const l=a&&trS(a).at(-1);return `<button type="button" class="gdGo" data-tax="${esc(JSON.stringify({kind:'acquire',...(a?{price:l?l[2]:undefined,area:a.ar||0,reg:!!a.reg,first:!!MO().first,home:taxHome(a)}:{})}))}">${x.b}</button>`}
+ if(x.go==='deed')return `<button type="button" class="gdGo" data-deed="${esc(JSON.stringify({use:AGD==='buy'?'buy':'rent',...(a?{home:taxHome(a)}:{})}))}">${x.b}</button>`;
  if(x.go==='data-gdvisit')return `<button type="button" class="gdGo" ${a?'data-path="check" data-from="'+esc(a.id)+'"':'data-avw="route"'}>${x.b}</button>`;
  return x.go.startsWith('https')?`<a class="gdGo" href="${x.go}" target="_blank" rel="noopener noreferrer">${x.b}</a>`:`<button type="button" class="gdGo" ${x.go}>${x.b}</button>`
 }
@@ -11783,7 +11836,7 @@ async function writeMark(key,mutate,button,silent=false,checkAudience=null){
    }
  }
  if(scope!==db||uid!==me)return false;
- {const what=key.startsWith('plans/')?'plan':key.startsWith('gd/')?'guide':key==='who'||key.endsWith('/seen')?'':key.includes('/goal/')?'goal':key.includes('/check/')?'check':key.startsWith('apt-')?'pick':'mark',id=key.startsWith('apt-')?key.slice(4).split('/')[0]:'';
+ {const what=key.startsWith('plans/')?'plan':key.startsWith('gd/')?'guide':key==='who'||key==='loan/share'||key.endsWith('/seen')?'':key.includes('/goal/')?'goal':key.includes('/check/')?'check':key.startsWith('apt-')?'pick':'mark',id=key.startsWith('apt-')?key.slice(4).split('/')[0]:'';
  if(what)window.hcAct?.(what);
  if(id&&result.items?.['apt-'+id]?.i==='yes'&&marks[uid]?.['apt-'+id]?.i!=='yes')window.hcUse?.('h',id,APT.find(a=>a.id===id))}
  marks[uid]=result.items||{};repick();
@@ -12789,9 +12842,8 @@ window.addEventListener('storage',e=>{
 window.XB_DEBT=()=>N(F().debt);
 // 종류를 적은 대출. 이 기기에만 저장하고 서버로 보내지 않는다.
 const debtList=()=>{const L=F().debts;return Array.isArray(L)?L.filter(d=>d&&HMLoan.DEBT[d.k]):[]};
-window.XB_DEBTS=debtList;
 // 한 달에 실제로 내는 돈. 생활비와 월 상환 여력에 쓴다.
-const debtPaid=()=>Math.round(N(F().debt)+debtList().reduce((s,d)=>s+HMLoan.debtMonth(d).paid,0));
+const debtPaid=()=>Math.round(N(F().debt)+window.XB_DEBTS().reduce((s,d)=>s+HMLoan.debtMonth(d).paid,0));
 // 한도 미입력(null)과 이번 달 추가 대출 여력 소진(0)을 구분한다.
 function extraReserve(){const f=F();return f.active?N(f.reserve):0}
 function monthlyBudget(pc){
@@ -17094,7 +17146,7 @@ html[data-design] body #p-ben .cgh~div>details>summary{word-break:keep-all}html[
 .calcNext{margin-top:12px}
 .payTest{margin:12px 0;padding:16px;border-radius:16px;background:#F7F8FA;color:#191F28;word-break:keep-all}.payTest p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-size:15px}.payTest b{font-size:22px;white-space:nowrap}.payTest i{font-style:normal;white-space:nowrap}.payTest small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#4E5968}
 .payBar{position:relative;height:10px;margin:10px 0 12px;border-radius:5px;background:#E5E8EB}.payBar i{display:block;height:100%;border-radius:5px;background:#FF8F6B}.payBar u{position:absolute;top:-4px;width:2px;height:18px;background:#191F28}
-.debtAsk summary{display:flex;align-items:center;min-height:44px;margin-top:4px;font-size:15px;font-weight:700;cursor:pointer}.debtAsk .pf{margin:4px 0 0}.debtAsk ul{list-style:none;margin:0;padding:0}.debtAsk li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E5E8EB}.payTest .debtAsk li b{font-size:15px;white-space:normal}.payTest .debtAsk li small{margin-top:2px}.debtAsk button{min-height:44px;border:0;border-radius:12px;padding:0 14px;background:#E5E8EB;color:#191F28;font:inherit;font-size:15px;font-weight:700;white-space:nowrap}.debtNew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.debtNew :is(input,select){width:100%;min-width:0;box-sizing:border-box}.debtAdd{width:100%;margin-top:10px}
+.debtAsk summary{display:flex;align-items:center;min-height:44px;margin-top:4px;font-size:15px;font-weight:700;cursor:pointer}.debtAsk .pf{margin:4px 0 0}.debtAsk ul{list-style:none;margin:0;padding:0}.debtAsk li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E5E8EB}.payTest .debtAsk li b{font-size:15px;white-space:normal}.payTest .debtAsk li small{margin-top:2px}.debtAsk button{min-height:44px;border:0;border-radius:12px;padding:0 14px;background:#E5E8EB;color:#191F28;font:inherit;font-size:15px;font-weight:700;white-space:nowrap}.debtNew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.debtNew :is(input,select){width:100%;min-width:0;box-sizing:border-box}.debtAdd{width:100%;margin-top:10px}.debtShare{margin-top:16px;padding-top:14px;border-top:1px solid #E5E8EB}.debtShare h4{margin:0 0 8px;font-size:15px}.debtShare [role=group]{display:flex;flex-wrap:wrap;gap:8px}.debtShare [aria-pressed=true]{background:#FF8F6B}.debtShare p{display:block;margin:12px 0 0;font-size:15px;font-weight:700}.debtShare p i{font-weight:500}
 html[data-design] body #firstHome .otherHomes{margin:0 0 12px}html[data-design] body #firstHome .otherHomes>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-radius:16px;background:#fff;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(25,31,40,.06);list-style:none}#firstHome .otherHomes>summary::after{content:"";width:8px;height:8px;border-right:2px solid #4E5968;border-bottom:2px solid #4E5968;transform:rotate(45deg)}#firstHome .otherHomes[open]>summary{margin-bottom:12px}
 #firstHome .chosenHome{margin:12px 0}
 .aplNote{margin:12px 2px 4px;font-size:13px;line-height:1.5;color:#4E5968;word-break:keep-all}.aplNote a{display:inline-block;padding:4px 0;color:#A33A17;font-weight:700}

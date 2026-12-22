@@ -53,6 +53,7 @@ const pct=x=>+x.toFixed(2),M=n=>Math.round(n).toLocaleString('ko-KR')+'만';
 const DEBT={loan:['신용대출',5],line:['마이너스통장',5],card:['카드론',3],month:['할부·현금서비스·학자금',0],home:['집 담보대출',0]};
 const LOANAVG=5.02;
 function debtMonth(d){
+  if(d?.k==='sum')return {paid:d.paid||0,dsr:d.dsr||0,dti:d.dti||0};  // 상대가 합계만 나눠 준 것
   const t=DEBT[d?.k];if(!t)return {paid:0,dsr:0,dti:0};
   const mon=d.mon>0?d.mon:0,amt=d.amt>0?d.amt:0;
   if(!t[1])return {paid:mon,dsr:mon,dti:mon};
