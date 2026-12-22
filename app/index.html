@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.65</div></section>');
+    '<div class="version">커플부동산 · v104.66</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.65.5cc56be247e7';
+  const installed='v104.66.8d4eb6598517';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4604,7 +4604,11 @@ function showAll(){
  part('우리 정보',[['gear','내 정보 관리','setting'],['heart','커플 연결','couple'],['case','직장·거주 정보','work']])+
 
  part('고객지원',[['help','문의와 답변','support'],['book','이용약관','terms'],['person','개인정보 처리 안내','privacy']]);
- mine.showModal();mine.scrollTop=0
+ mine.showModal();mine.scrollTop=0;
+ const viewer=me,source=tab;
+ browseTrail.modal(mine,()=>{
+  if(me===viewer&&tab===source&&$('gate').hidden&&!document.querySelector('dialog[open]'))showAll()
+ })
 }
 function openLegal(d){
  const dialog=document.createElement('dialog');dialog.className='minePage readLaw';dialog.setAttribute('aria-labelledby','lawTitle');
@@ -5311,7 +5315,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.65';let isAdmin=false;
+const BUILD='v104.66';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6420,7 +6424,30 @@ const browseTrail=(()=>{
      if(!index&&lane[0].mode)requestAnimationFrame(()=>{if(!index)history.scrollRestoration=lane[0].mode})
    }
  });
- return {modal,search,sync}
+ // The header menu is a popover, so it has no native dialog close event.
+ function headerMenu(button,panel){
+  const viewer=me,source=tab;
+  const open=()=>{
+   if(viewer!==me||source!==tab||!$('gate').hidden||document.querySelector('dialog[open]'))return;
+   button.setAttribute('aria-expanded','true');panel.hidden=false;
+   const node={get open(){return !panel.hidden}};
+   const watch=new MutationObserver(()=>{
+    if(panel.hidden){
+     watch.disconnect();
+     if(lane[index].node===node)dismiss()
+    }
+   });
+   watch.observe(panel,{attributes:true,attributeFilter:['hidden']});
+   push({node,resume:open,leave(){
+    watch.disconnect();
+    if(panel.hidden)return;
+    panel.hidden=true;button.setAttribute('aria-expanded','false');
+    button.focus({preventScroll:true})
+   }})
+  };
+  open()
+ }
+ return {modal,search,sync,headerMenu}
 })();
 
 const ym=s=>{const[y,m]=String(s).split('.').map(Number);return y*12+(m||1)};
@@ -8838,7 +8865,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.adm){admDo(b.dataset.adm)}
   else if(PRO&&(b.dataset.sv||b.dataset.svw||b.dataset.svre||b.dataset.svap)){svAct(b)}
   else if(b.dataset.lev&&PRO){const lev=Number(b.dataset.lev);if(LEVS.some(([v])=>v===lev))saveLife({money:{lev}})}
-  else if(b.id==='mnb'){const m=$('mnu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))}
+  else if(b.id==='mnb'){const m=$('mnu');if(m.hidden)browseTrail.headerMenu(b,m);else{m.hidden=true;b.setAttribute('aria-expanded','false')}}
   else if(b.id==='rf'){$('mnu').hidden=true;cur='__sync';renderSync();$('sheet').showModal()}
   else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>location.reload(),300)}
   else if(b.id==='alarm'){
