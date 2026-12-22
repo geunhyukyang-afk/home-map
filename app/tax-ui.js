@@ -92,7 +92,7 @@ function drawPub(){
   box.hidden=false;box.classList.toggle('wait',PUB==='wait');
   if(PUB==='wait'||PUB==='none'||PUB==='fail'){
     box.innerHTML='<p></p>'+(PUB==='fail'?'<button type="button" data-again>다시 받기</button>':'');
-    box.firstChild.textContent=PUB==='wait'?'이 단지의 공시가격을 찾고 있어요':PUB==='fail'?'공시가격을 받지 못했어요':'이 단지의 공시가격은 확인하지 못했어요. 아래에 직접 적어 주세요';
+    box.firstChild.textContent=PUB==='wait'?'이 단지의 공시가격을 찾고 있어요':PUB==='fail'?'공시가격을 받지 못했어요':'이 단지의 공시가격은 확인하지 못했어요. 아래에 직접 입력해 주세요';
     return;
   }
   const r=PUB.rows[V.pubAt];
@@ -142,7 +142,7 @@ const CALC={
     if(!r.ok)return r;
     return show('살 때 내는 세금',won(r.sum),`취득세율 ${pct(r.rate)}${r.cut?' · 생애최초 감면 반영':''}`,
       line('취득세',r.main)+line('지방교육세',r.edu)+line('농어촌특별세',r.farm)+line('생애최초 감면',r.cut,1),
-      `${V.area?'':'전용면적을 적지 않아 85㎡ 이하로 계산했어요. '}${r.cut?'감면받고 3년 안에 팔거나 세를 주면 다시 내야 해요. ':''}${V.homes>1?'이사하느라 잠시 두 채인 경우는 한 채로 고르세요. ':''}중개보수와 등기 비용은 뺀 금액이에요.`);
+      `${V.area?'':'전용면적을 입력하지 않아 85㎡ 이하 기준이에요. '}${r.cut?'감면받고 3년 안에 팔거나 세를 주면 다시 내야 해요. ':''}${V.homes>1?'이사하느라 잠시 두 채인 경우는 한 채로 고르세요. ':''}중개보수와 등기 비용은 뺀 금액이에요.`);
   },
   holding(){
     const w=PUB?.rows?.[V.pubAt];
@@ -157,11 +157,11 @@ const CALC={
       '집 한 채, 2026년 부과 기준이에요. 2027년 종합부동산세 기준은 아직 다 정해지지 않았어요. 지난해 세금에 따른 상한과 지역자원시설세는 넣지 않았어요.');
   },
   transfer(){
-    if(!V.buy)return {why:'산 값을 적어 주세요'};if(!V.sell)return {why:'팔 값을 적어 주세요'};
+    if(!V.buy)return {why:'산 값을 입력해 주세요'};if(!V.sell)return {why:'팔 값을 입력해 주세요'};
     if(!V.from||!V.to)return {why:'산 때와 팔 때를 골라 주세요'};
     const r=T.transfer({buy:V.buy,sell:V.sell,cost:V.cost,from:V.from,to:V.to,live:V.live||0,adjBuy:V.adjBuy,owners:V.owners});
     if(!r.ok)return r;
-    const base=(V.to>='2027'?'2027년부터는 새로 공포된 법으로 계산했고 홈택스와는 아직 맞춰 보지 못했어요. ':'')+(V.live?'':'직접 산 햇수를 적으면 더 정확해요. ')+'집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 계산이 달라요.';
+    const base=(V.to>='2027'?'2027년부터는 새로 공포된 법으로 계산했고 홈택스와는 아직 비교하지 못했어요. ':'')+(V.live?'':'직접 산 햇수를 입력하면 더 정확해요. ')+'집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 계산이 달라요.';
     if(r.free==='loss')return show('팔 때 내는 세금','0원','남은 이익이 없어 세금이 없어요','',base);
     if(r.free==='one')return show('팔 때 내는 세금','0원',`${r.hold}년 갖고 12억 이하에 팔아 세금이 없어요`,line('남은 이익',r.gain),base);
     return show('팔 때 내는 세금',won(r.sum),r.exempt?'12억을 넘는 몫에만 매겨요':r.hold<2?'2년을 못 채워 높은 세율이에요':'비과세 조건을 못 채웠어요',
@@ -210,7 +210,7 @@ function read(e){
   if(m){
     const v=eok(e.value),s=dlg.querySelector(`[data-say="${m}"]`),bad=Number.isNaN(v);
     V[m]=bad?0:v;e.toggleAttribute('aria-invalid',bad);if(bad)e.setAttribute('aria-invalid','true');
-    s.className=bad?'bad':'';s.textContent=bad?'억 단위 숫자로 적어 주세요':v?words(v):s.dataset.hint;
+    s.className=bad?'bad':'';s.textContent=bad?'억 단위 숫자로 입력해 주세요':v?words(v):s.dataset.hint;
   }else if(n){
     const v=num(e.value),bad=Number.isNaN(v)||(n==='kids'&&v%1>0);
     V[n]=bad?0:v;if(bad)e.setAttribute('aria-invalid','true');else e.removeAttribute('aria-invalid');
