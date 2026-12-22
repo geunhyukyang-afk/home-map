@@ -1461,7 +1461,7 @@ main.wrap>#pendingNote{position:static;width:100%!important;margin:0 0 14px!impo
 @keyframes hcEnter{from{opacity:.9;transform:translateY(4px)}to{opacity:1;transform:none}}
 dialog[open],main>section[role=tabpanel]:not([hidden]){animation:hcEnter .135s cubic-bezier(.2,.8,.3,1)}
 .bnav button,.myHub button,.goRide,.hcrow{transition:transform .12s ease,background-color .13s}
-.bnav button:active,.myHub button:active,.goRide:active,.hcrow:active{transform:scale(.99)}
+
 }
 html:has(dialog[open]){overflow:hidden}
 dialog[open],dialog[open] .sh{overscroll-behavior-y:contain}
@@ -1584,8 +1584,8 @@ a.hcSponsor:active{opacity:.8}
 <style>
 html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 #gate > #hcBoot{margin:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;font:500 16px/1.6 system-ui,sans-serif;color:#4E485E}
-#hcBoot::before{content:"";display:block;width:92px;height:92px;border-radius:26px;background:url(icons/icon-192-brand-v64.png) center/cover;box-shadow:0 14px 26px -12px #ff8f6b;animation:hcHop .9s cubic-bezier(.34,1.56,.64,1) infinite alternate}
-@keyframes hcHop{from{transform:translateY(0) scale(1.04,.96)}to{transform:translateY(-16px) scale(.98,1.02)}}
+#hcBoot::before{content:"";display:block;width:92px;height:92px;border-radius:26px;background:url(icons/icon-192-brand-v64.png) center/cover;box-shadow:0 14px 26px -12px #ff8f6b;animation:hcHop 3.2s ease-in-out infinite}
+@keyframes hcHop{50%{transform:translateY(-8px)}}
 @keyframes hcWait{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){#hcBoot::before{animation:none}}
 </style>
@@ -2431,7 +2431,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.91</div></section>');
+    '<div class="version">커플부동산 · v104.92</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2961,7 +2961,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.91.5881a3796de8';
+  const installed='v104.92.c1c993be9e2c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5817,7 +5817,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.91';let isAdmin=false;
+const BUILD='v104.92';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6895,19 +6895,31 @@ function areaMap(head){
 }
 // 겹치는 단추를 밀어 떼어 놓는다. 시도와 시군구는 서로 가려지면 고를 수 없다.
 function spreadPins(points,w,h,wide,high){
- const P=points.map(p=>({...p}));
- for(let k=0;k<400;k++){
-  let moved=false;
-  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
-   const a=P[i],b=P[j],need=(a.w+b.w)/2+3-Math.abs(a.x-b.x),rise=high+3-Math.abs(a.y-b.y);
-   if(need<=0||rise<=0)continue;
-   moved=true;
-   if(need<rise){const d=(a.x<=b.x?1:-1)*need/2;a.x-=d;b.x+=d}else{const d=(a.y<=b.y?1:-1)*rise/2;a.y-=d;b.y+=d}
+ // 놓는 순서를 여러 번 바꿔 보고, 가장 적게 밀리면서 동서와 남북이 뒤바뀌지 않는 배치를 고른다.
+ const base=points.map(p=>({...p})),N=base.length,hit=(a,x,y,b)=>Math.abs(x-b.x)<(a.w+b.w)/2+3&&Math.abs(y-b.y)<high+3;
+ const near=base.map(a=>base.reduce((s,b)=>s+(b!==a&&hit(a,a.x,a.y,b)?1/(1+Math.hypot(a.x-b.x,a.y-b.y)):0),0));
+ const order=base.map((_,i)=>i).sort((i,j)=>near[j]-near[i]);
+ let win=null,seed=7;const next=()=>(seed=seed*16807%2147483647)/2147483647;
+ const lay=order=>{
+  const P=base.map(p=>({...p})),done=[];
+  for(const a of order.map(i=>P[i])){
+   const fit=(x,y)=>[Math.max(a.w/2+4,Math.min(w-a.w/2-4,x)),Math.max(high/2+4,Math.min(h-high/2-4,y))],turned=(x,y)=>done.reduce((s,b)=>s+((a.x-b.ax)*(x-b.x)<0&&Math.abs(a.x-b.ax)>14&&Math.abs(y-b.y)<high*2?90:0)+((a.y-b.ay)*(y-b.y)<0&&Math.abs(a.y-b.ay)>14&&Math.abs(x-b.x)<(a.w+b.w)?90:0),0);
+   let best=null;
+   for(let r=0;r<=240&&(!best||r<best[2]);r+=6){
+    const n=r?Math.max(8,Math.round(r*.5)):1;
+    for(let k=0;k<n;k++){
+     const [x,y]=fit(a.x+r*Math.cos(k*2*Math.PI/n),a.y+r*Math.sin(k*2*Math.PI/n));
+     if(done.some(b=>hit(a,x,y,b)))continue;
+     const cost=Math.hypot(x-a.x,y-a.y)+turned(x,y);if(!best||cost<best[2])best=[x,y,cost]
+    }
+   }
+   const [x,y,cost]=best||[...fit(a.x,a.y),400];a.ax=a.x;a.ay=a.y;a.x=x;a.y=y;a.cost=cost;done.push(a)
   }
-  for(const p of P){p.x=Math.max(p.w/2+4,Math.min(w-p.w/2-4,p.x));p.y=Math.max(high/2+4,Math.min(h-high/2-4,p.y))}
-  if(!moved)break
- }
- return P
+  const sum=P.reduce((s,p)=>s+p.cost**2,0);if(!win||sum<win[0])win=[sum,P]
+ };
+ lay(order);
+ for(let t=0;win[0]>0&&t<(N>20?4:60);t++)lay([...order].map(i=>[i,next()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
+ return win[1]
 }
 async function displayAreas(data){
  const el=$('houseCanvas');if(!el||el.dataset.started||!el.offsetWidth)return;
@@ -8978,15 +8990,22 @@ function rankLoad(){
  natJSON('rank').then(r=>{if(r?.d&&typeof r.upd==='string'){natRank=r;rankPaint()}}).catch(()=>document.querySelectorAll('[data-rank-box] .rankWait').forEach(e=>e.textContent='순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'))
 }
 function rankPaint(){document.querySelectorAll('[data-rank-box]').forEach(e=>{e.outerHTML=rankHTML(e.dataset.rankBox)})}
+const saleFloor=f=>f?(f<0?'지하 '+-f:f)+'층':'층 미확인',saleText=t=>kr(t[2])+' · '+esc(t[0])+' · '+saleFloor(t[1]);
+function saleRow(r,no,key,kind,was='직전',tag=''){
+ const pct=key==='vol'?'':r[5]?Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%':'';
+ const move=key==='vol'?r[5]+'건':r[5]?(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5])):'같은 값';
+ return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(r[2])+(r[4]?' · <span class="keep">전용 '+Math.round(r[4]*100)/100+'㎡</span>':'')+'</small>'+
+  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?'<small>마지막 계약 '+esc(r[6])+'</small>':'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
+}
 function rankHTML(size){
  const box=body=>'<section class="rankBox" data-rank-box="'+size+'">'+body+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
  const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k!=='vol'||natRank.direct),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],L=(set[key]||[]).slice(0,size==='mini'?3:10);
- const floor=f=>f?(f<0?'지하 '+-f:f)+'층':'층 미확인',sale=t=>kr(t[2])+' · '+esc(t[0])+' · '+floor(t[1]);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
  return box('<div class="rankTop"><h3>실거래 순위</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
   '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,n,k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
-  (L.length?'<ol>'+L.map((r,i)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'"><i>'+(i+1)+'</i><span><b>'+esc(r[1])+'</b><small>'+esc(r[2])+(r[4]?' · 전용 '+Math.round(r[4]*100)/100+'㎡':'')+'</small></span><em class="'+key+'">'+(key==='vol'?r[5]+'건':(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5]))+'<small>'+Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%</small>')+'</em><span class="rankWas">'+(key==='vol'?'<small>마지막 계약 '+esc(r[6])+'</small>':'<small>이번 '+sale(r[6])+'</small><small>직전 '+sale(r[7])+'</small>')+'</span></button></li>').join('')+'</ol>':'<p class="nt">최근 '+natRank.days+'일 안에 견줄 거래가 없어요.</p>')+
+  (key!=='vol'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
+  (L.length?'<ol>'+L.map((r,i)=>saleRow(r,i+1,key,rankKind)).join('')+'</ol>':'<p class="nt">최근 '+natRank.days+'일 안에 견줄 거래가 없어요.</p>')+
   (size==='mini'?'<button type="button" class="rankMore" data-rank-all>10위까지 보기</button>':'')+
   '<p class="nt">'+esc(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. 취소된 거래는 뺐어요.':'. 같은 단지, 같은 전용면적의 직전 거래와 견줬어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.'))+'</p>')
 }
@@ -8994,7 +9013,7 @@ async function rankOpen(b){
  const id=b.dataset.rankOpen,sg=b.dataset.rankSg,source=NAT&&Object.values(NAT.d).find(v=>Object.hasOwn(v.sg,sg));
  if(!source){toast('단지 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');return}
  b.disabled=true;
- if(rankKind==='villa')natVilla=true;
+ if((b.dataset.rankOf||rankKind)==='villa')natVilla=true;
  const ok=await readRegion(source.f);b.disabled=false;
  if(!ok){toast('단지 자료를 불러오지 못했어요. 다시 눌러 주세요.');return}
  linkedCatalogId=id;natMerge();
@@ -9011,7 +9030,57 @@ document.addEventListener('click',e=>{
  rankPaint();document.querySelector('[data-rank-box="'+box+'"] '+sel)?.focus({preventScroll:true})
 });
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-at]')){rankAt=e.target.value;rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
-const RKT=[['deal','≡','실거래 순위'],['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
+// 우리 동네 리포트: 같은 단지, 같은 면적의 이번 거래와 약 1년 전 거래만 견준다. 예측과 평균은 만들지 않는다.
+let natReport=null,natReportAsk=0,reportSg=store.get('hc-rpsg','')||'',reportKind='apt';
+function reportLoad(){
+ if(natReport||Date.now()-natReportAsk<30000)return;natReportAsk=Date.now();
+ natJSON('report').then(r=>{if(r?.d&&typeof r.upd==='string'){natReport=r;reportPaint()}}).catch(()=>document.querySelectorAll('[data-report-box] .rankWait').forEach(e=>e.textContent='리포트 자료를 아직 모으는 중이에요. 다 모이면 여기에 보여요.'))
+}
+function reportArea(){
+ const has=sg=>sg&&NAT&&Object.values(NAT.d).some(v=>Object.hasOwn(v.sg,sg));
+ if(has(reportSg))return reportSg;
+ const loved=APT.find(a=>hearts(a.id).length&&has(a.sg));if(loved)return loved.sg;
+ if(!NATWANT.size)return '';
+ const count={};for(const a of APT)if(has(a.sg)&&inRg(a))count[a.sg]=(count[a.sg]||0)+1;
+ return Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||''
+}
+function reportPaint(){document.querySelectorAll('[data-report-box]').forEach(e=>{e.outerHTML=reportHTML(e.dataset.reportBox)})}
+function reportTitle(b){
+ const all=b?b.up+b.dn+b.eq:0;
+ if(!all)return '1년 전과 견줄 거래가 없어요';
+ if(all<3)return '1년 전과 견줄 거래가 '+all+'곳뿐이에요';
+ if(b.up===b.dn)return all+'곳 중 오른 곳과 내린 곳이 '+b.up+'곳씩이에요';
+ return '1년 전과 견준 '+all+'곳 중 '+(b.up>b.dn?b.up+'곳이 더 비싸게':b.dn+'곳이 더 싸게')+' 거래됐어요'
+}
+function reportHTML(size){
+ const sg=reportArea();if(size==='mini'&&!sg)return '';
+ const box=body=>'<section class="rankBox" data-report-box="'+size+'">'+body+'</section>';
+ if(!NAT||!natReport){if(!natReport)queueMicrotask(reportLoad);if(size==='mini')return '<section hidden data-report-box="mini"></section>';return box('<h3>우리 동네 리포트</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
+ const at=Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg))||'';
+ const pick=(attr,name,list,on)=>'<label><span class="srOnly">'+name+'</span><select '+attr+'><option value="">'+name+'</option>'+list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===on?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+ const names=at?Object.entries(NAT.d[at].sg).map(([k,v])=>[k,v[0]||at]).sort((a,b)=>a[1].localeCompare(b[1],'ko')):[];
+ const head='<div class="rankTop"><h3>우리 동네 리포트</h3></div><div class="reportPick">'+pick('data-report-sd','시·도',Object.keys(NAT.d).map(k=>[k,k]),at)+pick('data-report-sg','시·군·구',names,sg)+'</div>';
+ if(!sg)return box(head+'<p class="nt">동네를 고르면 1년 전과 지금 거래를 견줘 드려요.</p>');
+ const kind=k=>'<button type="button" data-report-kind="'+k+'" aria-pressed="'+(k===reportKind)+'">'+(k==='apt'?'아파트':'빌라')+'</button>';
+ const b=natReport.d[sg]?.[reportKind],cap=budgetCap(),L=(b?.rows||[]).slice(0,size==='mini'?3:12);
+ return box(head+'<div class="rankSeg" role="group" aria-label="주택 종류">'+kind('apt')+kind('villa')+'</div>'+
+  '<p class="reportSay"><b>'+reportTitle(b)+'</b><span>최근 30일 계약 '+(b?.n||0).toLocaleString('ko-KR')+'건이 신고됐어요.</span></p>'+
+  (L.length?'<ol>'+L.map((r,i)=>saleRow(r,i+1,'move',reportKind,'1년 전쯤',cap&&r[6][2]<=cap?' <span class="inCap">예산 안</span>':'')).join('')+'</ol>':'')+
+  (size==='mini'&&(b?.rows.length||0)>3?'<button type="button" class="rankMore" data-report-all>리포트 더 보기</button>':'')+
+  '<p class="nt">'+esc(natReport.upd)+' 기준, 국토교통부 신고. 같은 단지, 같은 전용면적의 최근 60일 거래와 10~14개월 전 거래를 견줬어요. 1·2층과 직거래는 뺐고, 최근 계약부터 보여요.</p>')
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-report-kind],[data-report-all]');if(!b)return;
+ if(b.hasAttribute('data-report-all')){AVW='rank';RK='report';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0);return}
+ reportKind=b.dataset.reportKind;reportPaint();document.querySelector('[data-report-kind="'+reportKind+'"]')?.focus({preventScroll:true})
+});
+document.addEventListener('change',e=>{
+ const s=e.target;if(!s.matches?.('[data-report-sd],[data-report-sg]')||!s.value)return;
+ const sd=s.matches('[data-report-sd]');
+ reportSg=sd?Object.entries(NAT.d[s.value].sg).sort((a,b)=>(a[1][0]||'').localeCompare(b[1][0]||'','ko'))[0][0]:s.value;
+ store.set('hc-rpsg',reportSg);reportPaint();document.querySelector(sd?'[data-report-sd]':'[data-report-sg]')?.focus({preventScroll:true})
+});
+const RKT=[['deal','≡','실거래 순위'],['report','✎','동네 리포트'],['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
 const RKD={news:['우리 후보 동네에 생긴 일(교통·개발·규제)을 모았어요.',''],up:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 비싸게 팔린 곳을 많이 오른 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','찾는 사람이 많은 곳이에요. 더 오르기 전에 볼지 판단할 때 써요.'],dn:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 싸게 팔린 곳을 많이 내린 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','싸게 살 기회일 수 있어요. 급매였는지, 낮은 층이었는지 확인해 보세요.'],peak:['지난 3년 중 가장 비쌌던 거래와 비교해 지금 얼마나 싼지예요. 많이 싸진 순서예요.','많이 빠진 곳은 기회이거나, 인기가 식은 곳이에요.'],vs:['마음에 드는 단지 2~3곳을 골라서 가격 흐름과 조건을 나란히 봐요.',''],mood:['지금 집을 사려는 사람과 팔려는 사람 중 누가 많은지, 안 팔린 새 집이 얼마나 있는지, 앞으로 새 집이 어디에 얼마나 나오는지예요.','사려는 사람이 적을수록 우리가 값을 깎기 쉬워요.']};
 let VSL=store.get('hc-vs',[]);let ACN=20,MIO=false,ALO=false,TOPN=3;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-topn]');if(!b)return;TOPN=10;renderApt()});
@@ -9271,6 +9340,7 @@ function rkView(L){
   const grid=`<div class="ig">${RKT.map(([kk,ic,t])=>kk==='reg'?`<a class="igi" href="https://www.iros.go.kr/" target="_blank" rel="noopener"><span>${ic}</span>${t}</a>`:`<button class="igi" data-rk="${kk}" aria-pressed="${kk===k}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
   let body;
   if(k==='deal')return grid+rankHTML('full');
+  if(k==='report')return grid+reportHTML('full');
   if(k==='news')body=nView();else if(k==='vs')body=vsView(L);else if(k==='mood')body=moodView()+supView()+supPlan();
   else{const[flt,srt]=M[k],X=R0.filter(flt).sort(srt).slice(0,10);
     body=`${k==='up'||k==='dn'?`<div class="mc" style="margin-top:6px"><div><span>직전 거래보다</span><b style="color:var(--red)">▲ 상승 ${up}곳</b></div><div style="text-align:right"><span>직전 거래보다</span><b style="color:var(--blue)">▼ 하락 ${dn}곳</b></div></div>`:''}
@@ -9729,7 +9799,7 @@ function doorsHome(recent,bar,search,note){
   ${bar([0,4,8,3])}
   <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calc">${art('calculator')}예산 계산</button></div>
   ${PRO?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
-  ${firstRun()?'':rankHTML('mini')}
+  ${firstRun()?'':reportHTML('mini')+rankHTML('mini')}
   ${window.hcPlacement('main')}
   ${rows?`<div class="hctitle"><b>${recent.length?'이어서 보기':'내 지역 다른 단지'}</b><button data-avw="find">더 보기 ${art('chevron-right')}</button></div>${rows}`:''}
   ${note}
@@ -14324,17 +14394,11 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
   button,.chip,.btn,.arc,.myr,.rkr,.tab,.hrt,.doorListing,.x-fd-it,.card,.goRide,.hcrow,.rgr,.tdr,.bsw,.itemGrid button,.myQuick button,.mySummary button,.myHub>.myr{
     transition:transform 220ms cubic-bezier(.34,1.56,.64,1),box-shadow 220ms ease,background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease;
   }
-  button:active,.chip:active,.btn:active,.tab:active,.myr:active,.hrt:active,.doorListing:active,.x-fd-it:active,.goRide:active,.hcrow:active,.rgr:active,.tdr:active,.bsw:active,.itemGrid button:active,.myQuick button:active,.mySummary button:active,.myHub>.myr:active{transform:scale(.96)}
-  .bnav .tab:active{transform:scale(.94)}
-  .bnav .tab,#p-apt>.aseg .tab,main section .sw2 button,#p-calc>.tabs button,.tabs .tab{transition:color 280ms cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.25,.8,.25,1),background-color 280ms cubic-bezier(.25,.8,.25,1),transform 220ms cubic-bezier(.34,1.56,.64,1)}
-  .card:active,.doorPanel:active,.x-nc:active,.wt-card:active{transform:scale(.985)}
-  .doorPanel:active{transform:scale(.985)}
+  .bnav .tab,#p-apt>.aseg .tab,main section .sw2 button,#p-calc>.tabs button,.tabs .tab{transition:color var(--mo-press) ease,box-shadow var(--mo-press) ease,background-color var(--mo-press) ease}
   .lnk:active{opacity:.7}
   .hrt.np-pop,.np-pop{animation:heartPop 420ms cubic-bezier(.34,1.56,.64,1)}
   @keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
-  section[role=tabpanel]:not([hidden]){animation:fadeSlideIn 260ms ease-out}
-  @keyframes fadeSlideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  dialog[open]{animation:npSheetIn 340ms cubic-bezier(.32,.72,0,1)}
+  dialog[open]{animation:npSheetIn var(--mo-nav) var(--ease)}
   dialog[open]::backdrop{animation:npFadeIn 240ms ease}
   @keyframes npSheetIn{from{opacity:.55;transform:translateY(28px)}to{opacity:1;transform:none}}
   @keyframes npFadeIn{from{opacity:0}to{opacity:1}}
@@ -14343,25 +14407,26 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
   #sheet svg[aria-label="실거래가 그래프"] stop:first-child{stop-color:var(--sec)}
   @keyframes npDrawLine{to{stroke-dashoffset:0}}
   /* 화면을 새로 열 때만 카드가 차례로 떠오른다. 같은 화면 안에서 누를 때는 다시 돌지 않는다. */
-  body.arrive :is(#firstHome>*,.mapResults>*,.locRow,.areaPick button,.rankBox li,#agenda .row,.x-nrow,#usv>*,#p-calc>*,#p-ben>*,#sh>*,#x-fd-dlg .sh>*){animation:rise .46s var(--ease) both}
-  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(2){animation-delay:.05s}
-  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(3){animation-delay:.1s}
-  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(4){animation-delay:.15s}
-  body.arrive :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(n+5){animation-delay:.2s}
-  @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}}
-  body.arrive :is(.guide>div>i,.tiles i,.doorCount){animation:popIn .52s var(--spring) .18s both}
-  body.arrive :is(.doorMoney,.contractHead b,.focusPrice b){animation:numpop .7s var(--spring) .12s both}
-  @keyframes popIn{from{transform:scale(0)}}
-  @keyframes numpop{from{opacity:0;transform:translateY(12px) scale(.9)}}
-  /* 고르면 고른 것만 통통 튄다 */
-  body.picked :is([aria-pressed=true],[aria-selected=true]):not(.bnav .tab,.housePin,[data-heart]){animation:chipIn .32s var(--spring)}
-  @keyframes chipIn{from{transform:scale(.88)}}
-  body.picked .fairSay,body.hop .fairSay{animation:chipIn .42s var(--spring)}
-  body.hop .bnav .tab[aria-selected=true] :is(svg,i){animation:heartPop .42s var(--spring)}
+  body.lift :is(#firstHome>*,.mapResults>*,.locRow,.rankBox li,#agenda .row,.x-nrow,#usv>*,#p-calc>*,#p-ben>*,#sh>*,#x-fd-dlg .sh>*){animation:rise var(--mo-in) var(--ease) both}
+  body.lift :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(2){animation-delay:.05s}
+  body.lift :is(#firstHome>*,#usv>*,#p-ben>*,#p-calc>*,#sh>*,#x-fd-dlg .sh>*):nth-child(n+3){animation-delay:.1s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+  /* 그림은 어느 화면에서나 같은 세기와 빠르기로 나타난다 */
+  body.arrive :is(main,.bnav,dialog) :is(button,a,.guide>div) :is(svg,img):not([data-heart] *){animation:popIn var(--mo-icon) var(--spring) both}
+  body.arrive :is(.doorMoney,.contractHead b,.focusPrice b){animation:numpop var(--mo-in) var(--ease) both}
+  @keyframes popIn{from{scale:.7;opacity:.3}}
+  @keyframes numpop{from{opacity:0;transform:translateY(8px)}}
+  @keyframes chipIn{from{transform:scale(.94)}}
+  body.picked .fairSay,body.arrive .fairSay{animation:chipIn var(--mo-icon) var(--spring)}
+  /* 화면이 바뀌면 옛 화면이 비켜나고 새 화면이 이어서 들어온다 */
+  body>header{view-transition-name:top}.bnav{view-transition-name:tabs}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:var(--mo-nav);animation-timing-function:var(--ease)}
+  ::view-transition-old(root){animation-name:goOut}::view-transition-new(root){animation-name:comeIn}
+  html[data-way=back]::view-transition-old(root){animation-name:goBack}html[data-way=back]::view-transition-new(root){animation-name:comeBack}
+  @keyframes goOut{to{opacity:0;transform:translateX(-28px)}}@keyframes comeIn{from{opacity:0;transform:translateX(28px)}}
+  @keyframes goBack{to{opacity:0;transform:translateX(28px)}}@keyframes comeBack{from{opacity:0;transform:translateX(-28px)}}
   .toast.on{animation:toastIn .32s var(--spring)}
   @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.92)}}
-  .rip>.ripple{position:absolute;width:var(--d);height:var(--d);left:var(--x);top:var(--y);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);pointer-events:none;animation:ripple .5s var(--ease) forwards}
-  @keyframes ripple{to{transform:scale(1);opacity:0}}
   .spark{position:fixed;z-index:9999;width:8px;height:8px;border-radius:3px;pointer-events:none;animation:sparkOut .9s var(--ease) forwards}
   @keyframes sparkOut{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
   .bnav .tab[aria-selected=true]::after{animation:npTabIn 280ms cubic-bezier(.25,.8,.25,1)}
@@ -14376,33 +14441,47 @@ const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matche
 const pop=el=>{if(!el||calm())return;el.classList.remove('np-pop');void el.offsetWidth;el.classList.add('np-pop');clearTimeout(el.__npPop);el.__npPop=setTimeout(()=>el.classList.remove('np-pop'),480)};
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.hrt,[data-heart],.x-fd-sv');if(t)pop(t)},true);
 const hold=(name,ms)=>{if(calm())return;const c=document.body.classList;clearTimeout(hold[name]);c.remove(name);void document.body.offsetWidth;c.add(name);hold[name]=setTimeout(()=>c.remove(name),ms)};
-// 손가락으로 톡 누르면 눌림이 너무 짧아 안 보인다. 떼는 순간 튀어 오르는 움직임을 따로 끝까지 보여 준다.
-const PRESS='button,.btn,a.goRide,summary,[role=tab],.roadLinks a',big=b=>b.offsetWidth>260;
-const bounce=b=>{if(!b||calm()||!b.animate)return;const w=big(b);b.animate(w?[{scale:.95},{scale:1.025,offset:.45},{scale:.99,offset:.72},{scale:1}]:[{scale:.86},{scale:1.09,offset:.42},{scale:.965,offset:.7},{scale:1}],{duration:420,easing:'ease-out'})};
+// 누름은 하나뿐이다. 톡 눌러도 눌린 모습이 보이게 잠깐 붙잡았다가 살짝 넘치며 돌아온다.
+const PRESS='button,.btn,a.goRide,summary,[role=tab],.roadLinks a',HOLD=150;
+const depth=b=>b.offsetWidth>260?.97:.93;
 const twin=b=>{if(b.isConnected)return b;const d=[...b.attributes].filter(a=>a.name.startsWith('data-')).map(a=>'['+a.name+'="'+CSS.escape(a.value)+'"]').join('');return d?document.querySelector(b.tagName+d):null};
-let pressed=null;
+let down=null;
+const release=()=>{
+ const d=down;if(!d||d.done)return;d.done=true;
+ setTimeout(()=>{
+  d.anim.cancel();const b=twin(d.b);if(down===d)down=null;if(!b)return;
+  b.animate([{scale:d.to},{scale:1}],{duration:320,easing:'cubic-bezier(.34,1.56,.64,1)'})
+ },Math.max(0,HOLD-(performance.now()-d.at)))
+};
 document.addEventListener('pointerdown',e=>{
  const b=e.target.closest?.(PRESS);if(!b||b.disabled)return;
  try{navigator.vibrate?.(8)}catch{}
  if(calm()||!b.animate)return;
- pressed?.cancel();pressed=b.animate([{scale:1},{scale:big(b)?.95:.86}],{duration:90,fill:'forwards',easing:'ease-out'})
+ down?.anim.cancel();const to=depth(b);
+ down={b,to,at:performance.now(),anim:b.animate([{scale:1},{scale:to}],{duration:90,fill:'forwards',easing:'ease-out'})}
 },{passive:true});
-for(const n of ['pointerup','pointercancel','scroll'])document.addEventListener(n,()=>{pressed?.cancel();pressed=null},{passive:true,capture:true});
-document.addEventListener('click',e=>{const b=e.target.closest?.(PRESS);if(b&&!b.disabled)setTimeout(()=>bounce(twin(b)),0)},true);
-// 물결은 누른 단추 안에서만 퍼진다. 자리는 그대로 둔다.
-document.addEventListener('pointerdown',e=>{
- const b=e.target.closest?.('button,.btn,a.goRide');if(!b||b.disabled||calm())return;
- const s=getComputedStyle(b);if(s.display.startsWith('inline')&&s.display==='inline')return;
- if(s.position==='static')b.style.position='relative';
- const r=b.getBoundingClientRect(),i=document.createElement('span'),old=b.style.overflow;
- i.className='ripple';i.ariaHidden='true';i.style.setProperty('--d',2*Math.max(r.width,r.height)+'px');i.style.setProperty('--x',e.clientX-r.left+'px');i.style.setProperty('--y',e.clientY-r.top+'px');
- b.classList.add('rip');b.style.overflow='hidden';b.append(i);
- setTimeout(()=>{i.remove();b.classList.remove('rip');b.style.overflow=old;if(s.position==='relative'&&b.style.position==='relative')b.style.position=''},520)
-},{passive:true});
+for(const n of ['pointerup','pointercancel','scroll'])document.addEventListener(n,release,{passive:true,capture:true});
+// 화면을 옮기는 단추는 눌린 모습을 먼저 보여 주고, 이어서 화면을 부드럽게 바꾼다.
+const GO='.bnav .tab,[data-tab],[data-avw],[data-hub],[data-mgo],[data-rank-all],[data-report-all],[data-my],.cleanBack',SHEET='[data-fdeal],[data-apt],[data-rank-open]';
+let going=false,passing=false;
+window.addEventListener('click',e=>{
+ if(passing||!e.isTrusted||calm())return;
+ const b=e.target.closest?.('button,a,[role=tab]');if(!b||b.disabled||!b.matches(GO+','+SHEET)||b.matches('a[href]'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(going)return;going=true;
+ const at=e.target,wait=Math.max(40,HOLD-(performance.now()-(down?.at||0))),tabs=[...document.querySelectorAll('.bnav .tab')],from=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true'),to=tabs.indexOf(b);
+ const pass=()=>{passing=true;try{const t=at.isConnected?at:twin(b);t?.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:e.clientX,clientY:e.clientY}))}finally{passing=false}};
+ setTimeout(()=>{
+  going=false;
+  if(!b.matches(GO)||!document.startViewTransition||document.querySelector('dialog[open]')){pass();hold('lift',900);return}
+  document.documentElement.dataset.way=b.matches('.cleanBack')||(to>=0&&to<from)?'back':'on';
+  const t=document.startViewTransition(pass);t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(()=>delete document.documentElement.dataset.way)
+ },wait)
+},true);
 // 새 화면을 열 때와 같은 화면에서 고를 때를 나눈다.
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('button,[role=tab]');if(!b)return;
- if(b.matches('.bnav .tab,[data-tab],[data-avw],[data-hub],[data-fdeal],[data-apt],[data-mgo],[data-rank-open],[data-rank-all],[data-my]'))setTimeout(()=>{hold('arrive',900);hold('hop',450)},0);
+ if(b.matches('.bnav .tab,[data-tab],[data-avw],[data-hub],[data-fdeal],[data-apt],[data-mgo],[data-rank-open],[data-rank-all],[data-report-all],[data-my]'))setTimeout(()=>hold('arrive',700),0);
  else if(b.matches('[aria-pressed],[aria-selected]'))setTimeout(()=>hold('picked',360),0)
 });
 // 찜이 실제로 켜졌을 때만 조각이 터진다.
@@ -14415,7 +14494,7 @@ document.addEventListener('click',e=>{
   for(let k=0;k<10;k++){const i=document.createElement('i'),a=k/10*Math.PI*2,d=34+k%3*14;i.className='spark';i.style.cssText='left:'+(r.left+r.width/2-4)+'px;top:'+(r.top+r.height/2-4)+'px;background:'+['#FF8F6B','#2E9A78','#FFC94D','#D9471C'][k%4]+';--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--r:'+k*70+'deg';host.append(i);setTimeout(()=>i.remove(),950)}};
  setTimeout(look,60)
 },true);
-addEventListener('load',()=>hold('arrive',900));
+addEventListener('load',()=>{hold('arrive',900);hold('lift',900)});
 })();
 </script>
 <style id="renewal-58">
@@ -14431,7 +14510,7 @@ html body{
 body :is(button,input,select,textarea){font-family:inherit}
 body>header{background:#ffffffed;border:0}
 body .hd #hbr,body .hd .mnb{color:var(--plum)}
-html[data-design] body .bnav{background:#fff!important;box-shadow:0 -4px 22px #54372a0b;border-radius:24px 24px 0 0;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
+html[data-design] body .bnav{background:#fff!important;box-shadow:0 -4px 22px #54372a0b;border-radius:24px 24px 0 0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 html[data-design] body .bnav .tab{flex-direction:column!important;gap:2px!important;min-height:52px!important;font-size:var(--caption)!important;color:var(--muted)!important;line-height:1.25}
 html[data-design] body .bnav .tab[aria-selected=true]{background:var(--apricot)!important;color:var(--citrus)!important;border-radius:18px}
 html[data-design] body .bnav .tab[aria-selected=true]::after{display:none}
@@ -14916,7 +14995,9 @@ html[data-design] body #p-us #usv .myQuick button svg{box-sizing:border-box;widt
 @media(max-width:480px){#agenda .row{grid-template-columns:minmax(0,1fr);gap:7px}#agenda .row>.lab{grid-row:1;justify-self:start}#agenda .row .tt{display:block;overflow:visible;word-break:keep-all;overflow-wrap:anywhere}}
 /* 색은 두 가지만: 로고의 살구색은 일을 진행하는 단추에, 민트는 고른 것·안내·끝난 것에 쓴다. 화면마다 바꾸지 않는다. */
 body>header{border-bottom:1px solid #E6E8EC}
-:root{--sec:#2E9A78;--sec-ink:#1B6E51;--sec-soft:#E4F5EE;--sec-line:#BDE3D3;--pick:#1B6E51;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--sec:#2E9A78;--sec-ink:#1B6E51;--sec-soft:#E4F5EE;--sec-line:#BDE3D3;--pick:#1B6E51;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1);
+ /* 움직임은 이 네 값만 쓴다: 누름, 그림, 나타남, 화면 바뀜 */
+ --mo-press:.18s;--mo-icon:.42s;--mo-in:.46s;--mo-nav:.42s}
 /* 처음 가입한 사람은 내 정보부터 적는다 */
 body.firstRun :is(.bnav,.aseg,.cleanBack){display:none!important}
 /* 겹치지 않게 옮긴 지역 표시와 실제 위치를 잇는 선 */
@@ -14965,11 +15046,7 @@ html body section.guide.guide button.go,html body #p-apt #firstHome .guide:not(.
 .guide.quiet>p:not(.did),.guide.quiet li:nth-child(n+2):not(ol li){display:none}.guide.quiet ul{margin:8px 0 12px}.guide.quiet>header{margin-bottom:12px}
 .guide.quiet h2{font-size:1.1875rem}html body #p-apt #firstHome .guide.quiet .go{display:block;width:100%;border-radius:18px;font-weight:700;min-height:52px;background:#fff;color:#A83A16;border:2px solid #FF8F6B;font-size:var(--normal)}
 /* 누르면 들어가고, 떼면 올라온다 */
-html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.quiet) .go,#p-apt #firstHome .doorTrack .doorActions button:first-child{box-shadow:0 5px 0 #A83A16,0 12px 20px #cf451933;transition:transform .22s var(--spring),box-shadow .12s}
-html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome .guide:not(.quiet) .go:active,html body #p-apt #firstHome .doorTrack .doorActions button:first-child:active{transform:translateY(4px);box-shadow:0 1px 0 #A83A16,0 3px 8px #cf451933}
-#p-apt .areaPick button,#p-us #usv :is(.myQuick,.mySummary) button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .18s}
-#p-apt .areaPick button:active,#p-us #usv :is(.myQuick,.mySummary) button:active{background:var(--sec-soft);transform:scale(.96)}
-@media(prefers-reduced-motion:reduce){.guide .go,.areaPick button,.myQuick button,.mySummary button{transition:none!important}}
+html body .guide.guide:not(.quiet) .go,html body #p-apt #firstHome .guide:not(.quiet) .go,#p-apt #firstHome .doorTrack .doorActions button:first-child{box-shadow:0 5px 0 #A83A16,0 12px 20px #cf451933;}
 /* 이 집 임장 코스 */
 #x-fd-dlg .homeCourse ol{margin:0;padding:0;list-style:none}
 #x-fd-dlg .homeCourse li{position:relative;display:flex;gap:12px;padding:0 0 14px}
@@ -15028,10 +15105,10 @@ html body .guide.guide.guide:not(.quiet) .go:active,html body #p-apt #firstHome 
 .rankSeg{display:flex;gap:6px;margin-top:10px}:is(#p-apt #firstHome,body) .rankSeg button{flex:1;min-height:44px;border:1px solid #D9DCE5;border-radius:12px;background:#fff;color:#4E485E;font-size:15px;font-weight:600}
 :is(#p-apt #firstHome,body) .rankSeg button[aria-pressed=true]{background:var(--sec-soft);border-color:var(--sec);color:var(--sec-ink);font-weight:800}
 .rankBox ol{list-style:none;margin:10px 0 0;padding:0}.rankBox li+li{border-top:1px solid #E9EBF0}
-.rankBox li button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;padding:12px 0;border:0;background:none;color:inherit;text-align:left}
+.rankBox li button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 8px;align-items:start;width:100%;padding:12px 0;border:0;background:none;color:inherit;text-align:left}
 .rankBox li i{font-style:normal;font-weight:800;font-size:16px;color:var(--sec-ink)}.rankBox li b{font-size:16px;overflow-wrap:anywhere}
-.rankBox li em small{text-align:right}.rankWas{grid-column:2/-1;margin-top:-6px}.rankBox li small{white-space:normal;display:block;font-size:13px;line-height:1.5;color:#5B556A}
-.rankBox li em{font-style:normal;font-weight:800;font-size:15px;text-align:right;white-space:nowrap}.rankBox .up,.rankBox .up small{color:#B3261E}.rankBox .dn,.rankBox .dn small{color:#1D5FBF}
+.rankBox li button>:not(i){grid-column:2}.rankBox .keep{white-space:nowrap}.rankWarn{margin:10px 0 0}.reportPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.reportPick select{width:100%;min-height:44px;padding:0 10px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-size:16px}.reportSay{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--sec-soft);color:#211D2C}.reportSay b{display:block;font-size:17px;line-height:1.4}.reportSay span{font-size:14px;line-height:1.6}.inCap{display:inline-block;padding:1px 7px;border-radius:8px;background:var(--sec-soft);color:var(--sec-ink);font-size:13px;font-weight:700;white-space:nowrap}.rankBox li small{white-space:normal;display:block;font-size:13px;line-height:1.5;color:#5B556A}
+.rankBox li em{font-style:normal;font-weight:800;font-size:16px;margin:2px 0}.rankBox li em small{display:inline}.rankBox .up,.rankBox .up small{color:#B3261E}.rankBox .dn,.rankBox .dn small{color:#1D5FBF}
 :is(#p-apt #firstHome,body) .rankMore{width:100%;min-height:46px;margin-top:6px;border:1px solid var(--sec);border-radius:12px;background:#fff;color:var(--sec-ink);font-size:15px;font-weight:700}
 #p-apt .heartHome .savedPrice{grid-column:1/-1;font-size:14px;color:#4E485E;line-height:1.5}#p-apt .heartHome .savedPrice b{display:inline;font-size:18px;color:#211D2C;margin-right:4px}
 .savedAct{display:flex;padding:0 0 12px}.savedAct .vsadd{flex:1;min-height:44px;margin:0}
@@ -15041,7 +15118,6 @@ html[data-design] body :is(.rankSeg button,.homeModes button,.chip):not(:disable
 html[data-design] body :is(.rankSeg button,.homeModes button,.chip)[aria-pressed=true]{box-shadow:0 2px 0 var(--sec)!important}
 html[data-design] body #p-apt #firstHome .doorActions button{box-shadow:0 5px 0 #A83A16,0 12px 20px -8px #cf451966}
 html[data-design] body #p-apt #firstHome .tiles button i{box-shadow:0 4px 0 #211d2c1f,0 8px 14px -8px #211d2c55}
-html[data-design] body :is(.goRide,.rankMore,.savedAct .vsadd,#p-apt .areaPick button,#p-apt #firstHome .topFind,.placeBar [data-myplace],#p-apt #firstHome .doorActions button):not(:disabled):active{translate:0 3px;box-shadow:0 1px 0 #D5DAE3!important}
 .fairErr{margin:8px 0 0;font-size:14px;color:#A32020}.fairErr:empty{display:none}
 .fairMain{margin:14px 0 4px;font-size:15px}.fairMain strong{font-size:1.375rem;margin-left:4px}
 .fair ul{list-style:none;margin:0;padding:0}

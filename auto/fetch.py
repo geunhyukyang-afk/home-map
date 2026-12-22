@@ -8,7 +8,8 @@ else:from paging import collect,complete,ProviderError
 KST=timezone(timedelta(hours=9))
 URL={'x':'RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade','xv':'RTMSDataSvcRHTrade2/getRTMSDataSvcRHTrade2'}
 def expected(now,codes):
-    for k in range(12):
+    # Fourteen months, so a sale can be set beside one from about a year earlier.
+    for k in range(14):
         year,month=divmod(now.year*12+now.month-1-k,12)
         for kind in (('x','xv') if k<6 else ('x',)):
             for code in sorted(codes):
