@@ -2459,7 +2459,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.39</div></section>');
+    '<div class="version">커플부동산 · v105.40</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3009,7 +3009,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.39.2335a0f287e7';
+  const installed='v105.40.76773a4a0d15';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4901,7 +4901,7 @@ async function saveMyAction(b){
    const changes=[];
    if(replaced.length)changes.push(replaced.join(', ')+' 기존 기록을 이번 내역으로 교체해요. 합산되지 않아요.');
    if(dropped.length)changes.push('최근 12개월만 보관해 '+dropped.join(', ')+' 기록이 삭제돼요.');
-   if(changes.length&&!confirm(changes.join('\n')+'\n저장할까요?'))return;
+   if(changes.length&&(!await window.X_ask('이 내역을 저장할까요?\n'+changes.join('\n'),'저장')||!current()||PRO!==base))return;
    for(const y of dropped)delete mine[y];
    shared=!scope||shOf(person,'sp');
    if(shared)next.spend={...spend,[person]:mine}
@@ -6277,7 +6277,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.39';let isAdmin=false;
+const BUILD='v105.40';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8606,7 +8606,7 @@ async function startSave(f){
     issue('모은 돈, 연봉, 직장 가운데 하나만 적어도 시작할 수 있어요.');form.elements.save?.focus({preventScroll:true});return
   }
   if((i0&&i0<1000)||(i1&&i1<1000)){toast('연봉은 만원 단위예요 (예: 4000)');return}
-  if((i0>30000||i1>30000||sv>300000)&&!confirm('금액이 아주 커요. 단위(만원)가 맞나요?'))return;
+  if((i0>30000||i1>30000||sv>300000)&&!await window.X_ask('금액이 아주 커요.\n만원 단위로 적은 값이 맞나요?','맞아요'))return;
   const g=cd=>{for(const[sd,d]of Object.entries(NAT?.d||{}))if(d.sg[cd])return [sd+' '+d.sg[cd][0],[d.sg[cd][2],d.sg[cd][3]]];return null};
   const p={inc:{},birth:{},home:{},work:{},lim:{},join:{},live:{},wll:{},money:{assets:{},joint:sv,extra:0,save:sv,monthly:0,pay:0,plan:'미정',first:false,sme:{},goal:'both',when:'',lev:80}};
   [[n0,'wk0',i0],[n1,'wk1',i1]].forEach(([n,k,inc],i)=>{if(inc!=null)p.inc[n]=inc;const r=KK?(v('wkq'+i)?[v('wkq'+i).slice(0,40),PFChoice.get('wkq'+i)===v('wkq'+i)?PFLL['wkq'+i]:null]:null):g(v(k));if(r){p.work[n]=r[0];if(r[1]){p.wll[n]=r[1];if(KK){p.wlu=p.wlu||{};p.wlu[n]=Date.now()}}}});
@@ -9557,6 +9557,11 @@ document.addEventListener('click',e=>{
  if(d[b.dataset.gdck])delete d[b.dataset.gdck];else d[b.dataset.gdck]=Date.now();
  store.set('hc-gd',{...all,[k]:d});renderApt();coach();
  document.querySelector('[data-gdck="'+b.dataset.gdck+'"]')?.focus({preventScroll:true})
+});
+// 이어서 확인하러 온 사람에게는 지금 할 번호를 바로 보여 준다. 처음이면 맨 위부터 읽는다.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('[data-avw="guide"]'))return;
+ setTimeout(()=>{if(tab==='apt'&&AVW==='guide'&&document.querySelector('.gdl li.ok'))document.querySelector('.gdl li.on')?.scrollIntoView({block:'center'})},60)
 });
 let RK=store.get('hc-rk','news'),TKF='all',TKP=store.get('hc-tkp',''),TKQ='';
 const CTAGS=[['임장','🚶 임장'],['좋아요','👍 좋아요'],['걱정','👎 걱정'],['메모','📝 메모']];
@@ -10645,11 +10650,14 @@ function paintApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeou
 }
 const loanHow=o=>!o?.amt?'':o.by==='무리 없는 월 상환 기준'?'한 달 상환 한도까지 빌릴 때':/^한도의 \d+%만$/.test(o.by||'')?'대출 '+o.by.replace('만','')+'를 빌릴 때':'대출 한도까지 빌릴 때';
 // 둘 다 고른 집을 위로, 뺀 사람이 있는 집을 아래로. 목록을 보는 동안에는 눌러도 자리가 바뀌지 않는다.
-let favSeq=null;
+let favSeq=null,favSeqPeer=null;
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-hub="fav"],[data-my="apt:fav"],.bnav button'))favSeq=null},true);
 function favOrder(L){
+ // 상대의 선택이 나중에 도착하면 그때 한 번 다시 세운다.
+ const p=peerOf();if(p&&favSeqPeer!==p)favSeq=null;
  if(!favSeq){
-  const p=peerOf(),rank=a=>{const m=mk(me,'apt-'+a.id),v=p?mk(p,'apt-'+a.id).i:'';return m.go?0:m.i==='no'?5:v==='no'?4:m.i==='yes'&&v==='yes'?1:m.i==='yes'?2:3};
+  favSeqPeer=p;
+  const rank=a=>{const m=mk(me,'apt-'+a.id),v=p?mk(p,'apt-'+a.id).i:'';return m.go?0:m.i==='no'?5:v==='no'?4:m.i==='yes'&&v==='yes'?1:m.i==='yes'?2:3};
   favSeq=L.map((a,i)=>[rank(a),favFresh(a)?0:1,i,a.id]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]).map(x=>x[3])
  }
  const at=id=>{const i=favSeq.indexOf(id);return i<0?favSeq.push(id)-1:i};
@@ -11461,7 +11469,7 @@ document.addEventListener('submit',async ev=>{
     }
     {const bad=[],ask=[],ty=new Date().getFullYear();for(const w of WHO){if(!f.has('inc-'+w))continue;const n=p.inc[w];if(n&&n<1000)bad.push(`${w} 연봉은 만원 단위로 넣어 주세요 (예: 4000)`);else if(n>30000)ask.push(`${w} 연봉 ${(n/10000).toFixed(1)}억`);const by=+(p.birth[w]||'').slice(0,4);if(by&&(ty-by<19||ty-by>80))bad.push(`${w} 생년월일을 확인해 주세요`);if(p.join[w]&&new Date(p.join[w])>new Date())bad.push(`${w} 입사일이 오늘보다 뒤예요`);if(p.lim[w]&&(p.lim[w]<10||p.lim[w]>240))bad.push(`${w} 출퇴근 허용 시간은 10~240분으로 넣어 주세요`)}
      const net=WHO.reduce((t,w)=>t+netFor(w,p),0);for(const w of WHO)if(f.has('net-'+w)&&p.net[w]&&p.inc[w]&&p.net[w]>p.inc[w]/12)bad.push(`${w} 월 실수령이 세전 월급보다 많아요`);if(p.money.save>300000)ask.push(`모은 돈 ${(p.money.save/10000).toFixed(1)}억`);if(net&&p.money.monthly>net)bad.push(`월 저축(${p.money.monthly}만)이 실수령(${net}만)보다 많아요`);if(p.money.pay&&net&&p.money.pay>net)bad.push('월 상환액이 실수령보다 많아요');if(p.money.cap>300000)ask.push(`최대 집값 ${p.money.cap/10000}억`);
-     if(bad.length){toast(bad[0]);return}if(ask.length&&!confirm(ask.join(', ')+' — 맞나요? 단위(만원·억)를 확인해 주세요.'))return}
+     if(bad.length){toast(bad[0]);return}if(ask.length&&!await window.X_ask(ask.join(', ')+' 맞나요?\n만원 단위로 적었는지 확인해 주세요.','맞아요'))return}
     {p.wll={...(O.wll||{})};p.wlu={...(O.wlu||{})};for(const w of WHO){const ll=PFLL['work-'+w];
  if(f.has('work-'+w)&&(!p.work[w]||p.work[w]!==O.work?.[w])){delete p.wll[w];delete p.wlu[w]}
  if(ridePoint(ll)&&p.work[w]&&f.has('work-'+w)&&PFChoice.get('work-'+w)===p.work[w]){p.wll[w]=ll;p.wlu[w]=Date.now()}}}
