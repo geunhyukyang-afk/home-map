@@ -333,7 +333,15 @@ async function numbers(id,box){
  const day=k=>{const L=list.map(m=>m.days[k]).filter(Boolean);return{u:L.length,n:L.reduce((s,d)=>s+num(d.n),0),s:L.reduce((s,d)=>s+num(d.s),0)}};
  const D=keys.map(k=>[k,day(k)]),sum=k=>D.reduce((s,[,d])=>s+d[k],0),alive=list.filter(m=>keys.some(k=>m.days[k]));
  card('이용량',tiles([['이용한 회원',alive.length+'명'],['접속',sum('n').toLocaleString('ko-KR')+'번'],['하루 한 사람',sum('u')?stay(sum('s')/sum('u')):'-']]),el('p','이용 시간은 화면을 보며 누르거나 넘긴 동안만 잽니다.'));
- if(+span>1)card('날짜별 이용자',bars(D.slice().reverse().map(([k,d])=>[dayText(k),d.u,'접속 '+d.n+'번 · 이용 시간 합계 '+stay(d.s)]),'명',7));
+ if(+span>1){
+  // 날짜 흐름은 세운 막대로 한눈에 보이고, 접속과 시간은 접어 둔 목록에서 본다.
+  const most=Math.max(1,...D.map(([,d])=>d.u)),g=el('div','','cols'),ends=el('div','','axis'),more=el('details','');g.setAttribute('role','img');g.setAttribute('aria-label',D.map(([k,d])=>dayText(k)+' '+d.u+'명').join(', '));
+  if(D.length>40)g.style.gap='1px';
+  for(const [k,d] of D){const c=el('i','');c.style.height=Math.max(2,Math.round(d.u/most*96))+'px';c.title=dayText(k)+' '+d.u+'명';if(D.length<=7)c.dataset.n=d.u;g.append(c)}
+  ends.append(el('small',dayText(D[0][0])),el('small',D.length>7?'가장 많은 날 '+most+'명':''),el('small','오늘'));
+  more.append(el('summary','날짜마다 보기'),bars(D.slice().reverse().map(([k,d])=>[dayText(k),d.u,'접속 '+d.n+'번 · 이용 시간 합계 '+stay(d.s)]),'명',100));
+  card('날짜별 이용자',g,ends,more)
+ }
  const H=Array(24).fill(0);for(const m of list)for(const k of keys)for(const [h,n] of Object.entries(m.days[k]?.h||{}))if(H[h]!==undefined)H[h]+=num(n);
  const top=Math.max(1,...H),chart=el('div','','hours');chart.setAttribute('role','img');chart.setAttribute('aria-label','시간대별 접속 '+H.map((n,h)=>h+'시 '+n+'번').join(', '));
  H.forEach((n,h)=>{const c=el('i','');c.style.height=Math.max(2,Math.round(n/top*90))+'px';c.title=h+'시 '+n+'번';chart.append(c)});
