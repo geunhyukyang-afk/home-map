@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.59</div></section>');
+    '<div class="version">커플부동산 · v104.60</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.59.9635471737d2';
+  const installed='v104.60.4d0b7916b2b7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3087,7 +3087,7 @@ const tags=x=>{const e=elig(x),no=e.r.filter(r=>r.st==='no').map(r=>r.w),t=[];
   const u=usTags(x.id);
   return t.length||u.includes('<em')?`<span class="tg">${t.join('')}${u}</span>`:''};
 const subOld=x=>`${x.comp?` · <span class="cp ${x.comp.lv}">${esc(x.comp.head.split(' · ')[0])}</span>`:''}${(e=>e.r.every(r=>r.st==='no')?' · <span class="cp hot">2인 모두 해당 없음</span>':e.r.some(r=>r.st==='no')?` · <span class="cp hot">${e.r.filter(r=>r.st==='no').map(r=>r.w).join('·')} 해당 안 됨</span>`:'')(elig(x))}${(()=>{const ls=WHO.filter(w=>cmt(x,w)).map(w=>over(x,w)?`<span class="cp hot">${esc(cmLine(x,w))}</span>`:esc(cmLine(x,w)));return ls.length?' · 출근 '+ls.join(' · '):''})()} ${usTags(x.id)}`;
-const row=(x,right,ended=false)=>`<button class="row" data-open="${x.id}"><span><span class="tt">${esc(x.t)}</span><span class="ss">${sub(x)}</span>${ended===true?'<span class="tg">'+usTags(x.id)+'</span>':tags(x)}</span>${right}</button>`;
+const row=(x,right,ended=false)=>`<button class="row" data-open="${x.id}"><span>${entryBadge(x)}<span class="tt">${esc(x.t)}</span><span class="ss">${sub(x)}</span>${ended===true?'<span class="tg">'+usTags(x.id)+'</span>':tags(x)}</span>${right}</button>`;
 
 function renderWeek(){
   const end=add(wk,6);
@@ -3127,7 +3127,7 @@ const DUP=[['분양 청약 (민영·공공분양)',[
  ['d','분양 당첨 뒤 임대 신청·재계약','분양권도 주택으로 봐서 무주택 조건에 걸릴 수 있어요 · 공고문 확인']]]];
 function dupHTML(){const ic={o:['가능','done'],x:['불가','hot'],d:['조건부','']};
   return `<details class="more" data-k="dup"${OPEN.has('dup')?' open':''} style="margin-bottom:10px"><summary>중복 신청 되는지 <span class="pk">가능·불가 한눈에</span></summary><div class="mb">${DUP.map(([t,R])=>`<p class="sec" style="margin-top:10px">${t}</p>`+R.map(([k,h,d])=>`<div class="dpr"><span class="lab ${ic[k][1]}">${ic[k][0]}</span><span><b>${h}</b><small>${d}</small></span></div>`).join('')).join('')}<p class="nt" style="margin-top:10px">최종 기준은 각 공고문 · 신청 전 공고문에서 중복 신청 항목을 꼭 확인하세요</p></div></details>`}
-window.NX={get D(){return D},get $(){return $},get esc(){return esc},get store(){return store},get mk(){return mk},get dated(){return dated},get outC(){return outC},get row(){return row},get hm(){return hm},get kmLL(){return kmLL},get aCm(){return aCm},get hearts(){return hearts},get inRg(){return inRg},get aClass(){return aClass},get TODAY(){return TODAY},get cgr(){return cgr},get cmOK(){return cmOK},get cmt(){return cmt},get next(){return next},nextStep,actionable,get recTop(){return recTop},get toast(){return toast},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get RT(){return RT},get cat(){return cat},get reg(){return reg},get me(){return me},get APT(){return APT},get TOPIDS(){return TOPIDS},get OPEN(){return OPEN},set RT(v){RT=v},set cat(v){cat=v},set reg(v){reg=v}};
+window.NX={entryBadge,get D(){return D},get $(){return $},get esc(){return esc},get store(){return store},get mk(){return mk},get dated(){return dated},get outC(){return outC},get row(){return row},get hm(){return hm},get kmLL(){return kmLL},get aCm(){return aCm},get hearts(){return hearts},get inRg(){return inRg},get aClass(){return aClass},get TODAY(){return TODAY},get cgr(){return cgr},get cmOK(){return cmOK},get cmt(){return cmt},get next(){return next},nextStep,actionable,get recTop(){return recTop},get toast(){return toast},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get RT(){return RT},get cat(){return cat},get reg(){return reg},get me(){return me},get APT(){return APT},get TOPIDS(){return TOPIDS},get OPEN(){return OPEN},set RT(v){RT=v},set cat(v){cat=v},set reg(v){reg=v}};
 // 관심에서는 같은 렌더에서 진행·미정으로 분류되지 않은 날짜 있는 공고만 별도로 표시한다.
 function endedFavourites(xs,live){
  const active=new Set(live);
@@ -3407,7 +3407,7 @@ function renderRec(){
   const MH=typeof APT!=='undefined'&&APT.length?mustHTML(null,'청약'):'',MI=new Set([...MH.matchAll(/data-open="([^"]+)"/g)].map(m=>m[1]));if($('mustw'))$('mustw').innerHTML=MH;if($('hero'))$('hero').hidden=!!MH&&!sel;
   const a=r.filter(p=>!p.ov&&!MI.has(String(p.x.id))),b=r.filter(p=>p.ov),GO=['적극 신청','신청 검토','참고','비추천'];
   const etc=WOUT.length+b.length+ms.length,sub=(t,n)=>`<p class="cgh">${t} <small>${n}</small></p>`;
-  el.innerHTML=(a.length?`<div class="dh">${MI.size?'신청 가능 공고':'우리에게 맞는 공고'} <small style="font-weight:600;color:var(--sub)">우리 조건 등급순</small></div>`+GO.map(g=>{const L=a.filter(p=>(p.g?.[0]||'참고')===g);return L.length?`<p class="cgh">${g} <small>${L.length}</small></p>`+L.map(rr).join(''):''}).join(''):'')
+  el.innerHTML=(a.length?`<div class="dh">${MI.size?'접수 예정·진행 공고':'우리 조건으로 찾은 공고'} <small style="font-weight:600;color:var(--sub)">우리 조건 등급순</small></div>`+GO.map(g=>{const L=a.filter(p=>(p.g?.[0]||'참고')===g);return L.length?`<p class="cgh">${g} <small>${L.length}</small></p>`+L.map(rr).join(''):''}).join(''):'')
    +(etc?`<details class="allc" data-k="wk-etc"${OPEN.has('wk-etc')?' open':''}><summary>그 밖의 공고 <small>${etc}건 · 조건 비교·예산·마감</small></summary>${WOUT.length?sub('입력 기준 미충족',WOUT.length)+WOUT.join(''):''}${b.length?sub('예산 초과',b.length)+b.map(rr).join(''):''}${ms.length?sub('놓친 청약',ms.length)+ms.map(m=>row(m.x,`<span class="lab">놓쳤어요<small style="display:block;font-weight:600;opacity:.8">${esc(m.w)} 해당 · ${esc(m.e.slice(5).replace('-','.'))} 마감</small></span>`)).join(''):''}</details>`:'')
    +`<div style="margin-top:10px">${dupHTML()}</div><details class="allc" data-k="wk-cau"${OPEN.has('wk-cau')?' open':''}><summary>유의사항</summary><div class="cau" style="margin-top:8px"><ul><li>등급과 신청 가능 여부는 입력한 정보로 계산한 예상입니다.</li><li>실제 자격과 당첨은 공급기관 심사와 모집공고로 정해집니다.</li><li>일정과 분양가는 공고 정정으로 바뀔 수 있습니다.</li></ul></div></details>`;
 }
@@ -4642,7 +4642,7 @@ function myTop(){
   const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[],bst=(w,id)=>{const u=ps.find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0},bms=bn.filter(b=>!BEVT[b.id]&&b.el.some(([w,[k]])=>k==='o'&&bst(w,b.id)===0)).length;
   const ar=AF.ar||[0,0],arT=!ar[0]&&!ar[1]?'15~39평 우선':ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상';
   return `${hub()}${setupHTML()}
-  ${PRO?'<details class="more" data-k="my-compare" '+(OPEN.has('my-compare')?'open':'')+'><summary>공동 정보와 예산 보기</summary>':''}
+  ${PRO?'<details class="more" data-k="my-compare" '+(OPEN.has('my-compare')?'open':'')+'><summary>공동 정보와 예산 보기<small class="budgetHelp">현실 예산 · 가계부 · 카드 내역</small></summary>':''}
   ${moreHTML()}
   ${meHTML()}
   <p class="sec">함께 보는 정보${PRO?.money?.goal?` <small style="font-weight:500;color:var(--sub)">· 목적 ${(GOALS.find(g=>g[0]===PRO.money.goal)||[,''])[1]}${PRO.money.when?' · '+(WHENS.find(g=>g[0]===PRO.money.when)||[,''])[1]:''}</small>`:''}</p>
@@ -4769,12 +4769,26 @@ const paperPlans={
  'ah-648':{pdf:'70032000',window:'12.28 특별공급 10:00 ~ 17:00 · 일반공급 12.29 10:00 ~ 12.30 17:00',submit:'당첨·예비자 1.21 ~ 1.26 10:00 ~ 16:00 · LH 수원 주택전시관 2관',items:saleDocs}
 };
 function entryEvent(k){return !/서류|발표|계약/.test(k)&&/접수|순위|특별공급|일반공급|사전청약/.test(k)}
+function entryPhase(x,clock=new Date()){
+ const {day,hour,ended,stop}=noticeClock(x,clock);
+ const steps=x.s.filter(([kind])=>entryEvent(kind));
+ if(!steps.length||steps.some(([,a,b])=>!/^\d{4}-\d{2}-\d{2}$/.test(a)||b&&(!/^\d{4}-\d{2}-\d{2}$/.test(b)||b<a)))
+  return {key:'unknown',label:'접수일 원문 확인'};
+ const remaining=steps.filter(step=>!ended(step));
+ if(!remaining.length)return {key:'closed',label:'접수 종료'};
+ const current=remaining.find(([,start])=>start<=day);
+ if(!current)return {key:'later',label:steps.some(ev=>(ev[2]||ev[1])===day&&ended(ev))?'오늘 접수 종료 · 다음 회차 예정':'접수 예정'};
+ if(stop&&current[1]===day&&hour<'10:00')return {key:'later',label:'오늘 10시 접수 시작'};
+ return {key:'period',label:stop?'공고상 접수 기간':'접수일 · 시간은 원문 확인'}
+}
+function entryBadge(x){
+ const {key,label}=entryPhase(x);
+ return '<span class="entryPhase '+key+'">'+label+'</span>'
+}
 function applyActions(x,clock=new Date()){
- const {day:today,hour,ended}=noticeClock(x,clock);
+ const phase=entryPhase(x,clock);
  const plan=paperPlans[x.id],sale=x.cat==='분양';
- const steps=x.s.filter(([k])=>entryEvent(k)),remaining=steps.filter(event=>!ended(event));
- const current=remaining.find(([,a])=>a<=today);
- const final=steps.length>0&&!remaining.length;
+ const final=phase.key==='closed';
  const office=['gh-mi2','gh-dsy'].includes(x.id);
  let url='',agency='',hint='';
  if(plan){
@@ -4788,12 +4802,11 @@ function applyActions(x,clock=new Date()){
  }else{agency='신청처 확인 필요';hint='운영기관별로 접수처가 다릅니다. SH 공고 목록에서 공고명으로 확인하세요.'}
  const link=(href,label,cls)=>`<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
  const source=x.ag==='SH'?'SH 공고 목록':'공고 원문 보기';
- const afterHours=!current&&steps.some(event=>(event[2]||event[1])===today&&ended(event));
- const status=afterHours&&!final?'오늘 접수 종료':final?'신청 기간 종료':!current&&remaining.length?'접수 예정':current&&plan&&today===current[1]&&hour<'10:00'?'오늘 10시 시작':current?'신청 일정':'일정 확인';
- return `<section class="applyBox"><b>${status} · ${agency}</b>
+ const canOpen=phase.key==='period'&&!!plan;
+ return `<section class="applyBox entry-${phase.key}"><b>${phase.label}${final?'':' · '+esc(agency)}</b>
  <p>${esc(final?'신청은 마감됐어요. 서류 제출과 발표 일정을 확인하세요.':hint)}</p>
- <div class="applyLinks">${!final&&url?link(url,'청약하러 가기','goApply'):''}${link(x.u,source,'seeNotice')}</div>
- ${!final&&url?'<small>공식 사이트에서 로그인 후 이 공고를 선택하세요.</small>':''}
+ <div class="applyLinks">${!final&&url?link(url,canOpen?'접수처 열기':'공급기관 확인',canOpen?'goApply':'seeNotice'):''}${link(x.u,source,'seeNotice')}</div>
+ ${!final&&url?'<small>저장된 공고 일정 기준입니다. 접수 직전 원문에서 순위별 시간과 정정 사항을 확인하세요.</small>':''}
  ${!plan?`<button type="button" class="copyNotice">공고명 복사</button>`:''}
  </section>`
 }
@@ -5293,7 +5306,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.59';let isAdmin=false;
+const BUILD='v104.60';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11765,7 +11778,7 @@ function cityArt(seed){
 const stepLine=x=>{if(nSec==='발표일'){const a=annStep(x);if(a)return a[0]+' · '+a[1].replace(/-/g,'.')}
   const st=NX.nextStep(x);return st?st[0]+' · '+st[1].replace(/-/g,'.')+(st[2]&&st[2]!==st[1]?' ~ '+dot(st[2]):''):'접수일은 공고 원문에서 확인'};
 function card(x,i,labHTML,cgHTML){const hero=i<2;
-  return `<article class="x-nc${hero?' x-nc-h':''}">${hero?`<div class="x-nc-art">${cityArt(i+1)}<small>예시 그림</small></div>`:''}<button class="x-nc-b" data-open="${esc(x.id)}"><span class="x-nc-m">${esc(x.ag)} · ${esc(x.ty)} · ${esc(x.reg)}</span><strong>${esc(x.t)}</strong><span class="x-nc-d">${esc(stepLine(x))}</span><span class="x-nc-t">${labHTML}${cgHTML}</span></button>${BM(x.id,fav(x.id),x.t)}</article>`}
+  return `<article class="x-nc${hero?' x-nc-h':''}">${hero?`<div class="x-nc-art">${cityArt(i+1)}<small>예시 그림</small></div>`:''}<button class="x-nc-b" data-open="${esc(x.id)}">${NX.entryBadge(x)}<span class="x-nc-m">${esc(x.ag)} · ${esc(x.ty)} · ${esc(x.reg)}</span><strong>${esc(x.t)}</strong><span class="x-nc-d">${esc(stepLine(x))}</span><span class="x-nc-t">${labHTML}${cgHTML}</span></button>${BM(x.id,fav(x.id),x.t)}</article>`}
 function topBar(){const el=$('x-all-top');if(!el)return;
   if(!el.firstChild)el.innerHTML=`<form class="x-nq" id="x-nq" role="search"><input id="x-nqi" type="search" enterkeyhint="search" autocomplete="off" aria-label="공고 검색" placeholder="공고 이름이나 지역 검색"><button>검색</button></form><div class="x-nnav" id="x-nnav" role="group" aria-label="공고 구분"></div><div class="x-ninfo"><span id="x-ncnt"></span><span class="x-nvw" role="group" aria-label="보기 방식"><button data-xnview="list">목록</button><button data-xnview="card">카드</button></span><button id="x-nclr">초기화</button></div><p class="x-nhint" id="x-nhint" hidden></p>`;
   $('x-nnav').innerHTML=SECS.map(k=>`<button data-xnsec="${k}" aria-pressed="${k===nSec}">${k}</button>`).join('');
@@ -12607,6 +12620,44 @@ body #ourCalendar .planVisit [data-edit] .visitWhen span{background:var(--aprico
 body #ourCalendar .planVisit .planRow b{color:var(--citrus)}
 body #ourCalendar .planVisit .planHomeLink,body #ourCalendar .planVisit .planChecks{font-size:var(--label);background:#dff0fb;color:#214f79;border-radius:14px;padding:10px}
 body #ourCalendar .planVisit .planChecks{background:#ffede6;color:var(--citrus)}
+</style>
+<style id="renewal-60">
+/* 접수일과 발표일, 내 기록과 공용 메뉴를 나누어 표시한다. */
+body .entryPhase{display:table;max-width:100%;padding:4px 9px;margin-bottom:6px;border-radius:12px;font-size:var(--caption);font-weight:700;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#4e485e;background:#f1eff5}
+body .entryPhase.period{background:#ddf3ea;color:#1a6249}
+body .entryPhase.later{background:#ece7fc;color:#50409d}
+body .entryPhase.unknown{background:#fff1c9;color:#744a04}
+#sheet #sh .applyBox{border-radius:20px;background:#fff1c9;color:var(--ink);padding:16px;line-height:1.5}
+#sheet #sh .entry-closed{background:#f1eff5}
+#sheet #sh .entry-period{background:#ddf3ea}
+#sheet #sh .entry-later{background:#ece7fc}
+#sheet #sh .applyBox :is(p,small){font-size:var(--label);color:#3b3548;overflow-wrap:anywhere}
+#sheet #sh .applyBox a{border:0;color:var(--plum);background:white;min-height:48px;white-space:normal;word-break:keep-all}
+#sheet #sh .applyBox .goApply{background:var(--primary);color:white}
+#sheet #sh .copyNotice{color:var(--plum);min-height:44px}
+#p-all .x-nc,#p-all .x-nrow,#p-week .must .mdo,#p-apt .x-fd-it,#p-apt .x-leg,#p-ben .msb,#p-us .mySummary button{border-radius:20px;box-shadow:var(--paper);background:#fff;color:#211d2c}
+#p-all :is(.x-nc-d,.x-nc-m,.ss),#p-week .ss,#p-ben .nt,#p-apt :is(.x-fd-it small,.x-leg small){font-size:var(--label);color:#4e485e}
+#p-all .x-nc-b strong,#p-week .tt,#p-apt .x-fd-it strong{font-size:var(--normal);line-height:1.45;color:var(--plum)}
+#p-apt .x-fd-q :is(input[type=search],select),#p-all #x-nqi,#calc.card .pf :is(input,select){background:#fff!important;color:#211d2c;border-radius:16px!important;min-height:48px;font-size:var(--normal)}
+#p-apt .x-fd-knd button[aria-pressed=true],#p-ben .bfl .chip[aria-pressed=true],#p-all [data-xnsec][aria-pressed=true],#p-calc .tabs [aria-pressed=true]{background:var(--primary)!important;color:white!important;box-shadow:none;border-color:transparent}
+#p-apt .x-leg>i,#p-apt .x-leg .x-lk a{background:var(--apricot);color:var(--citrus)}
+#p-ben .bnt>div{border-radius:18px;padding:14px;background:#ece7fc;color:#3d3654}
+#p-ben .bnt>div:nth-child(even){background:#ddf3ea}
+#p-ben .msb .msn{background:#fff1c9;color:#7b5000}
+#p-us #usv .myHub .mineID{background:linear-gradient(125deg,#ffe7db,#ffd5c5);padding:20px;border-radius:24px;color:var(--plum)}
+#p-us #usv .mineID :is(i,b,small){color:var(--plum)}
+#p-us #usv .mineID i{background:#fff9f6}
+#p-us #usv .myQuick{padding:14px 6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.2em),1fr));gap:10px 4px;box-shadow:var(--paper);font-size:var(--label)}
+#p-us #usv .myQuick button{font-size:var(--label);line-height:1.4;color:var(--plum);white-space:normal;overflow-wrap:anywhere}
+#p-us #usv .myQuick button svg{width:46px;height:46px;border-radius:16px;background:#ffe3ea;stroke:#bc3055}
+#p-us #usv .myQuick button:nth-child(2) svg{background:#dff0fb;stroke:#285e94}
+#p-us #usv .myQuick button:nth-child(3) svg{background:#ece7fc;stroke:#5b4bb5}
+#p-us #usv .myQuick button:nth-child(4) svg{background:#fff1c9;stroke:#805300}
+#p-us #usv .mySummary h3{font-size:1.1875rem;color:var(--plum);border-left:5px solid var(--peach);padding-left:10px}
+#p-us #usv .mySummary button small,#p-us #usv .myr small{color:#4e485e;font-size:var(--label)}
+#p-us #usv [data-k="my-compare"]>summary{display:block;color:#211d2c;font-size:var(--normal);overflow-wrap:anywhere}
+#p-us #usv .budgetHelp{display:block;font-size:var(--label);font-weight:500;color:#4e485e;margin-top:3px}
+#p-us #usv :is([data-k="my-bk"],[data-k="my-rb"],[data-k="my-flow"])>summary{min-height:52px;white-space:normal;overflow-wrap:anywhere}
 </style>
 </body>
 </html>
