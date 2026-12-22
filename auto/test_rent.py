@@ -35,4 +35,10 @@ class Rent(unittest.TestCase):
             ref=identify(('11110','가동','1-2','가 &amp; 나'),False,{})[1][:16]
             self.assertEqual(data['d'][ref][0][0],59.9);self.assertEqual(len(data['d'][ref][0][1]),5);self.assertEqual(data['from'],'26.07')
             self.assertFalse((out/'v11110.json').exists())
+    def test_unreachable_machine_stops_early(self):
+        calls=[]
+        def ask(*a):calls.append(a);raise OSError('unreachable')
+        with tempfile.TemporaryDirectory() as d:
+            count,refused,left=run(NOW,{str(i):[] for i in range(20)},ask,base=Path(d))
+        self.assertIn('net',refused);self.assertLess(len(calls),40);self.assertEqual(left,240);self.assertGreater(count['later'],200)
 if __name__=='__main__':unittest.main()
