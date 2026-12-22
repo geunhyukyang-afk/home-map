@@ -2431,7 +2431,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.95</div></section>');
+    '<div class="version">커플부동산 · v104.96</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2981,7 +2981,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.95.168a464b15e6';
+  const installed='v104.96.886542503352';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3633,7 +3633,7 @@ document.addEventListener('click',async e=>{
 });
 
 // 집 살 때 드는 돈(만원): 취득세(6억 이하 1%, 6~9억 구간 계산, 9억 초과 3%) + 지방교육세(취득세의 10%) + 전용 85㎡ 초과 시 농어촌특별세 0.2% − 생애최초 감면(12억 이하, 최대 200만) + 중개보수 상한 + 등기·법무 약 0.1%
-window.XBG={get commuteCount(){return commuters().length},refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
+window.XBG={get commuteCount(){return commuters().length},refreshFit:()=>rq(),get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get $(){return $},get MO(){return MO},get aq(){return aq},get aKB(){return aKB},get aKBs(){return aKBs},get aClass(){return aClass},get aCash(){return aCash},get buyCost(){return buyCost},get mpay(){return mpay},get rsvSum(){return rsvSum},get payCap(){return payCap},get tenRisk(){return tenRisk},get cmb(){return cmb},get aCm(){return aCm},get recTop(){return recTop},get renderApt(){return renderApt},get aSheet(){return aSheet},get calc2(){return calc2},get quote(){return quote},get APT(){return APT},get PRO(){return PRO},get WHO(){return WHO},get now(){return now},get cur(){return cur},get AW(){return AW},set AW(v){AW=v},set TOPIDS(v){TOPIDS=v}};function buyCost(P,ar,first){const e=P/10000,r=e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
  const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001;
  return{tax:Math.round(t+edu+nong-cut),br:Math.round(br),reg:Math.round(reg),cut:Math.round(cut),sum:Math.round(t+edu+nong-cut+br+reg)}}
 function loans(Pr,a,x){
@@ -4193,10 +4193,10 @@ function ownHTML(){if(!PRO)return '';const o=PRO.own,a=o&&APT.find(x=>x.id===o.i
    <select id="ownid" class="owi"><option value="">단지 선택</option>${[...APT].sort((p,q)=>(hearts(q.id).length-hearts(p.id).length)||p.n.localeCompare(q.n)).map(x=>`<option value="${x.id}">${hearts(x.id).length?'♥ ':''}${esc(x.n)}</option>`).join('')}</select>
    <div style="display:flex;gap:6px;margin-top:6px"><input id="ownp" class="owi" inputmode="decimal" placeholder="매수가 (억, 예 4.5)"><input id="ownd" class="owi" type="month"></div><button class="btn" data-ownsv="1" style="width:100%;border:0;margin-top:8px">등록</button></div></details>`;
   const T=trS(a),l=T[T.length-1],cur=l?l[2]:o.p,g=Math.round((cur-o.p)/o.p*100),gs=(cur>=o.p?'+':'')+kr(cur-o.p).replace('-','−');
-  const pub=cur*0.69,rt=pub<=60000?.43:pub<=90000?.44:.45,tb=pub*rt,tx=tb<=6000?tb*.0005:tb<=15000?3+(tb-6000)*.001:tb<=30000?12+(tb-15000)*.002:42+(tb-30000)*.0035,tot=Math.round((tx*1.2+tb*.0014));
+  const tot=propTax(cur).sum;
   const [y,m]=String(o.d||'').split('-').map(Number),two=y?`${y+2}.${String(m).padStart(2,'0')}`:'';
   return `<p class="sec">우리 집</p><div class="card myf"><b style="font-size:16px">${esc(a.n)}</b><div class="mys2" style="margin-top:8px"><div><span>매수가</span><b>${kr(o.p)}</b></div><div><span>최근 실거래</span><b>${kr(cur)}</b></div><div><span>평가 손익</span><b class="${g>=0?'gu':'gd'}">${g>=0?'+':''}${g}%</b></div></div>
-   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가 시세 69% 가정·1주택 특례, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p><button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
+   <p class="nt" style="margin:10px 0 0">예상 재산세 연 ${Math.round(tot).toLocaleString()}만 (공시가격을 시세의 69%로 가정, 집 한 채 기준, 7·9월 분납) · ${two?two+' 이후 2년 보유(규제지역은 거주) 충족 → 갈아타기 시 비과세 검토':'보유 2년 뒤 비과세 요건 확인'}${l?' · '+l[0]+' 실거래 기준':''}</p><button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`}
 const maxBuyRaw=()=>{RAWI=true;try{return maxBuy()}finally{RAWI=false}};
 const maxBuy=()=>{const c=aCash();if(!c)return 0;let lo=0,hi=150000;for(let i=0;i<22;i++){const md=(lo+hi)/2;aq(md,md,c,false).best.ok?lo=md:hi=md}return Math.floor(lo/100)*100};
 // ── 대출 예상: 누구 이름으로 얼마까지 · 후보 단지별 필요한 돈 · 은행별 ──
@@ -5837,7 +5837,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.95';let isAdmin=false;
+const BUILD='v104.96';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7258,7 +7258,7 @@ function stHTML(a,c){const cash=aCash();if(!cash)return '';const P=c.P,K=aKB(a),
   <h3 class="h3b">매수 전략</h3><div class="stt">${R.map(([t,v,k,d])=>`<p><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em class="${k}">${v}</em></p>`).join('')}</div>
   ${jt&&!a.reg?'<details class="crit"><summary>전세 레버리지 유의사항</summary><p>· 생애최초 취득세 감면은 3개월 내 전입 조건이라 적용 불가<br>· 입주 시 전세금 '+kr(jt)+' 반환 자금 필요 (그 시점 대출 한도 확인)<br>· 세입자 계약갱신청구 시 입주가 2년 늦어질 수 있음<br>· 주변 입주 물량이 많으면 재계약 때 전세가 하락 위험</p></details>':''}`}
 function amort(L,r){const i=r/1200;return L*i/(1-(1+i)**-360)}
-function ptax(P){const g=P*.69,b=g*(g<=30000?.43:g<=60000?.44:.45),t=b<=6000?b*.0005:b<=15000?3+(b-6000)*.001:b<=30000?12+(b-15000)*.002:42+(b-30000)*.0035;return Math.round(t*1.2+b*.0014)}
+function ptax(P){return propTax(P).sum}
 function rkHTML(a,c){const P=c.P,o=c.q.best||{},ln=o.amt||0,r=o.r||4.5,cash=aCash()||0,K=aKB(a),R=[];
   if(ln){const d=amort(ln,r+1)-amort(ln,r);R.push(['b','금리 +1%p',`대출 ${kr(ln)} · ${r}% → ${(+r+1).toFixed(2)}%`,`월 +${won(d)}`])}
   const eq=P-ln,dr=P*.1;if(eq>0)R.push([dr/eq>.4?'r':'b','집값 −10%',`${kr(Math.round(P*.9))}로 하락 시 · 대출은 그대로`,`자기자본 −${Math.round(dr/eq*100)}%`]);
@@ -11710,7 +11710,7 @@ function askCouple(rows){
 /* ── 부대비용 · 원 단위 내역 (계산기) ── */
 // 본문 buyCost 와 같은 식을 반올림 전 값으로 펼친다. 합계가 본문과 다르면 쓰지 않는다
 function rawCost(P,ar,first){
-  const e=P/10000,r=e<=6?1:e<=9?(e*2/3-3):3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
+  const e=P/10000,r=e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=t*.1,nong=ar&&ar>85?P*.002:0,cut=first&&e<=12?Math.min(t,200):0;
   const br=e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007,reg=P*.001,B=buyCost(P,ar,first);
   const same=Math.round(t+edu+nong-cut+br+reg)===B.sum&&Math.round(t+edu+nong-cut)===B.tax&&Math.round(br)===B.br&&Math.round(reg)===B.reg;
   return {ok:same,t,edu,nong,cut,br,reg,B};
