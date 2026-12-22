@@ -71,6 +71,11 @@ jobs:
           TRADE_KEY: ${{ secrets.TRADE_KEY }}
           VILLA_KEY: ${{ secrets.VILLA_KEY }}
         run: python3 auto/fetch.py
+      - name: 전체 수신 완료 후 생성 및 품질 확인
+        if: steps.ingest.outputs.ready == 'true'
+        env:
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+        run: timeout 20m python3 auto/build.py
       - uses: actions/cache/save@v4
         timeout-minutes: 6
         if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
@@ -79,25 +84,27 @@ jobs:
             auto/x
             auto/xv
           key: nat104-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: 전체 수신 완료 후 생성 및 품질 확인
-        if: steps.ingest.outputs.ready == 'true'
-        env:
-          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
-        run: timeout 20m python3 auto/build.py
-      - name: 검증된 전국 파일만 반영
-        if: steps.ingest.outputs.ready == 'true'
+      - name: 검증된 전국 파일과 수집 상황 반영
+        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
+          JOB_OK: ${{ job.status == 'success' }}
         run: |
+          # A failed build must not leave half-written regions behind.
+          if [[ "$JOB_OK" != true ]]; then git checkout -- app/nat; git clean -fdq app/nat; fi
+          python3 auto/status.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/nat/index.json app/nat/[0-9]*.json
+          git add app/nat
           if ! git diff --cached --quiet; then
-            git commit -m '전국 실거래 자료 갱신'
+            git commit -qm '전국 실거래 자료와 수집 상황 갱신'
             gh auth setup-git
-            git push origin HEAD:"$GITHUB_REF_NAME"
+            for i in 1 2 3; do
+              git push origin HEAD:"$GITHUB_REF_NAME" && break
+              [[ $i == 3 ]] && exit 1
+              git pull --rebase origin "$GITHUB_REF_NAME"
+            done
           fi
-          echo '전국 파일 검증 완료. 후속 작업에서 실제 게시 여부 확인.' >> "$GITHUB_STEP_SUMMARY"
       - name: 다음 차례에 이어받기
         if: steps.ingest.outputs.ready == 'false'
         run: echo '수집 진행 중. 배포 데이터 유지.' >> "$GITHUB_STEP_SUMMARY"

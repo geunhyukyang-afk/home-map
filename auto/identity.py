@@ -8,7 +8,7 @@ def identify(k,villa,prior):
     for candidate in (modern,old):
         row=prior.get(candidate)
         if row is None:continue
-        if row.get('identity') not in (None,ref):continue
+        if row.get('identity') not in (None,ref,ref[:32]):continue
         if (row['sg']==cd and row['n']==name and (row.get('ty')=='빌라')==villa
             and (not row.get('jb') or row['jb']==jb)):
             return candidate,ref

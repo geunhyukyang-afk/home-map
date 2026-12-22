@@ -1,10 +1,10 @@
 """Group by the reported exclusive area. Do not truncate ties at a date boundary."""
 from collections import defaultdict
-def by_area(rows,villa):
+def by_area(rows):
     buckets=defaultdict(list)
     for record in rows:
-        if 0<record[0] and (not villa or 33<=record[0]<=132):buckets[record[0]].append(record)
-    if sum(map(len,buckets.values()))<2:return
+        if 0<record[0]:buckets[record[0]].append(record)
+    if not buckets:return
     def order(r):return (r[4],r[3],r[1])
     for group in buckets.values():group.sort(key=order)
     keys=sorted(buckets,key=lambda a:(len(buckets[a]),buckets[a][-1][4],-a),reverse=True)

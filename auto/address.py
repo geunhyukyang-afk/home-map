@@ -1,6 +1,9 @@
 """Require a verified lot match before assigning a new building to a map point."""
 import re, urllib.parse, urllib.request, urllib.error, json, time
 
+class Refused(RuntimeError):
+    """The key was rejected or its daily limit is spent, so asking again will not help."""
+
 def query(url, key):
     if not key.strip():
         raise RuntimeError('카카오 주소 확인 키 미설정')
@@ -14,7 +17,7 @@ def query(url, key):
             return doc
         except urllib.error.HTTPError as err:
             if err.code in (401,403,429):
-                raise RuntimeError('카카오 주소 확인 거부 또는 한도 도달') from None
+                raise Refused('카카오 주소 확인 거부 또는 한도 도달') from None
         except (ValueError,OSError,AttributeError):
             pass
         time.sleep(attempt+1)
