@@ -19,6 +19,7 @@ jobs:
           import sys,json,urllib.parse
           sys.path.insert(0,'auto/facts')
           import collect as c
+          bad=0
           for pk in ('3073746','15159265'):
               try:
                   u=c.newest(pk);d=json.loads(c.get(c.PORTAL+'/tcs/dss/selectFileDataDownload.do?'+urllib.parse.urlencode(dict(publicDataPk=pk,publicDataDetailPk=u))))
@@ -26,7 +27,8 @@ jobs:
                   r=c.opener.open(c.PORTAL+'/cmm/cmm/fileDownload.do?'+urllib.parse.urlencode(dict(atchFileId=fid,fileDetailSn=d.get('fileDetailSn') or 1)),timeout=60)
                   b=r.read(400000);print('SIZE',pk,u,r.headers.get('Content-Length'),r.headers.get('Content-Disposition','').encode('latin1').decode('utf-8','replace'),b[:4])
                   open('s/'+pk,'wb').write(b)
-              except Exception as e:print('SIZE',pk,type(e).__name__,e)
+              except Exception as e:print('SIZE',pk,type(e).__name__,e);bad=1;break
+          sys.exit(bad)
           P
       - uses: actions/upload-artifact@v4
         with: {name: s, path: s, retention-days: 1}
