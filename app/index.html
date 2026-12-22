@@ -2433,7 +2433,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.97</div></section>');
+    '<div class="version">커플부동산 · v104.98</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2983,7 +2983,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.97.7af76baccd74';
+  const installed='v104.98.e806656f20ba';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3043,6 +3043,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 </header>
 
 <main class="wrap">
+  <div id="coach"></div>
   <section id="p-week" role="tabpanel" aria-labelledby="tb-week">
     <div id="x-week-top"></div>
     <div id="mustw"></div>
@@ -3078,7 +3079,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
   <section id="p-plan" role="tabpanel" aria-labelledby="tb-us" hidden></section>
   <aside id="ownPrompt" hidden><span>나만 보는 기본 조건</span><button type="button" data-setup-basic>내 조건 입력하기</button></aside>
   <section id="p-apt" role="tabpanel" aria-labelledby="tb-apt" hidden></section>
-  <section id="p-ben" role="tabpanel" aria-labelledby="tb-ben" hidden></section>
+  <section id="p-ben" role="tabpanel" aria-label="맞춤 혜택" hidden></section>
   <footer class="ftr">
 
     <details name="ftr"><summary>이용 안내</summary><p>이 서비스는 공개 자료(국토교통부 실거래가, 청약홈, LH·GH·SH 공고, 카카오·오픈스트리트맵 지도)를 모아 보여주는 참고용 정보입니다. 중개나 투자 권유가 아니며, 계약·청약 전에는 반드시 공고문과 국토교통부 실거래가에서 다시 확인해 주세요. 대출·세금 계산은 2026년 12월 기준 근사치입니다.</p><p>매수 가능가, 추천 등급(적극 신청 등), 혜택 대상 판정, 저축·생활비 권장액은 입력한 값으로 계산한 추정이며 금융·세무·법률 자문이 아닙니다. 대출 가능 여부와 한도는 금융회사 심사로, 혜택 대상 여부는 담당 기관 심사로 정해집니다. 이 정보를 바탕으로 한 결정과 그 결과는 이용자 본인의 책임입니다.</p></details>
@@ -3087,7 +3088,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     <details name="ftr"><summary>광고·제휴</summary><p>'광고' 표시가 붙은 내용은 광고주가 비용을 내고 올린 것입니다. 추천 순위와 등급은 광고와 관계없이 같은 기준으로 계산합니다.<br><b>중개소 매물 광고</b> 매물의 내용과 거래 책임은 표시된 중개사무소에 있습니다. 사무소 이름·대표자·등록번호·연락처를 함께 표시합니다.<br><b>대출 정보</b> 공개된 상품 요건을 정리한 참고 자료이며, 특정 상품의 판매·중개가 아니고 수수료를 받지 않습니다.</p></details>
     </footer>
 </main>
-<nav class="bnav tabs" role="tablist" aria-label="더보기"><button class="tab" role="tab" id="tb-apt" aria-selected="false" data-tab="apt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>매매</span></button><button class="tab" role="tab" id="tb-week" aria-selected="true" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6"/></svg><span>청약</span></button><button class="tab" role="tab" id="tb-ben" aria-selected="false" data-tab="ben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7S10.5 3 8 3.5 7 7 12 7zM12 7s1.5-4 4-3.5S17 7 12 7z"/></svg><span>혜택</span></button><button class="tab" role="tab" id="tb-us" aria-selected="false" data-tab="us"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>마이</span></button></nav>
+<nav class="bnav tabs" role="tablist" aria-label="주요 화면"><button class="tab" role="tab" id="tb-apt" aria-selected="false" data-tab="apt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></button><button class="tab" role="tab" id="tb-map" aria-selected="false" data-hub="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5zM9 4v13M15 6.5v13"/></svg><span>지도</span></button><button class="tab" role="tab" id="tb-fav" aria-selected="false" data-hub="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg><span>찜</span></button><button class="tab" role="tab" id="tb-week" aria-selected="true" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6"/></svg><span>청약</span></button><button class="tab" role="tab" id="tb-us" aria-selected="false" data-tab="us"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>마이</span></button></nav>
 
 
 <dialog id="sheet" aria-labelledby="s-title"><div class="sh" id="sh"></div></dialog>
@@ -4312,26 +4313,161 @@ document.addEventListener('click',e=>{
  store.set('hc-taste',{...s,skip:APT.filter(a=>hearts(a.id).length).map(a=>a.id)});renderUs();
  toast('지금부터 찜하는 집으로 다시 배워요. 찜은 그대로 있어요.')
 });
+// ── 집 찾는 길: 여섯 걸음이 하나로 이어진다. 한 걸음을 마치면 그 결과로 다음 걸음이 열린다 ──
+const pickedIds=(v='yes')=>me?Object.entries(marks[me]||{}).filter(([k,x])=>k.startsWith('apt-')&&x?.i===v).map(([k])=>k.slice(4)):[];
+const chosenId=()=>me&&Object.entries(marks[me]||{}).find(([k,x])=>k.startsWith('apt-')&&x?.i==='yes'&&x.go)?.[0].slice(4)||'';
+const isPassed=id=>!!me&&mk(me,'apt-'+id).i==='no';
+const pathSaw=()=>store.get('hc-path',{})||{};
+// 아직 정하지 않은 다음 집. 조건에 맞는 추천을 먼저, 없으면 고른 지역의 최근 거래순.
+function nextHome(skip=''){
+ const open=a=>a.id!==skip&&!isPassed(a.id)&&mk(me,'apt-'+a.id).i!=='yes';
+ if(!NATWANT.size)return null;
+ const L=APT.filter(inRg).filter(open).map(a=>({a,c:aClass(a)}));
+ return (mapChoices(L,'rec').rows[0]||mapChoices(L,'budget').rows[0])?.a||null
+}
 function guideSteps(){
  const money=!!PRO&&(hasMoney()||WHO.some(w=>PRO.money?.assets?.[w]?.합계===0));
- const liked=!!me&&Object.entries(marks[me]||{}).some(([k,v])=>k.startsWith('apt-')&&v?.i==='yes');
+ const area=!!PRO&&natWant().size>0,n=pickedIds().length,saw=pathSaw();
+ const visit=!!RT.length&&!window.X_rtAuto?.()||Object.keys(store.get('hc-course',{})).length>0;
  return [
-  {id:'money',name:'예산',ok:money,ic:'calc',t:'모은 돈과 소득 넣기',gain:['가진 돈으로 살 수 있는 집값','집마다 매달 갚을 돈'],did:'예산을 넣었어요. 이제 집마다 매달 갚을 돈이 나와요.',b:'예산 넣기',act:PRO?'data-myed="s0"':'data-start-home'},
-  {id:'area',name:'지역',ok:!!PRO&&natWant().size>0,ic:'route',t:'살고 싶은 지역 고르기',gain:['그 지역에서 맞는 집 추천','직장을 넣으면 출근 시간 비교'],did:'지역을 골랐어요. 이제 그 지역에서 맞는 집을 추천해요.',b:'지역 고르기',act:'data-aff="1"'},
-  {id:'like',name:'찜',ok:liked,ic:'heart',t:'마음에 드는 집 찜하기',gain:['상대가 찜한 집과 겹쳐 보기','볼 집만 모아 비교하기'],did:'찜했어요. 이제 찜한 집으로 임장 코스를 짤 수 있어요.',b:'지도에서 찾기',act:'data-avw="map"'},
-  {id:'visit',name:'임장',ok:!!RT.length&&!window.X_rtAuto?.()||Object.keys(store.get('hc-course',{})).length>0,ic:'date',t:'직접 볼 집 정하기',gain:['도는 순서 자동으로 짜기','집마다 확인할 것 체크'],did:'임장 코스를 정했어요. 방문 전 체크리스트를 확인해 보세요.',b:'임장 코스 짜기',act:'data-avw="route"'}
+  {id:'money',name:'예산 넣기',ok:money,ic:'calc',t:'모은 돈과 소득 넣기',gain:'살 수 있는 집값과 매달 갚을 돈이 나와요.',did:'예산을 넣었어요. 이제 집마다 매달 갚을 돈이 나와요.',b:'예산 넣기',act:PRO?'data-myed="s0"':'data-start-home'},
+  {id:'area',name:'지역 고르기',ok:area,ic:'route',t:'살고 싶은 지역 고르기',gain:'그 지역에서 예산에 맞는 집을 찾아 드려요.',did:'지역을 골랐어요. 이제 맞는 집을 하나씩 보여 드려요.',b:'지역 고르기',act:'data-aff="1"'},
+  {id:'like',name:'볼 집 고르기',ok:n>=2,ic:'heart',t:n?'한 곳 더 고르기':'맞는 집 보고 고르기',gain:n?'두 곳이 되면 나란히 견줄 수 있어요.':'마음에 들면 볼래요, 아니면 뺄래요를 눌러요.',did:'두 곳을 골랐어요. 이제 나란히 견줘 보세요.',b:'맞는 집 보기',act:'data-path="next"'},
+  {id:'compare',name:'나란히 견주기',ok:n>=2&&!!saw.cmp,ic:'grid',t:'고른 집 나란히 견주기',gain:'값, 매달 갚을 돈, 출근 시간을 한눈에 봐요.',did:'견줘 봤어요. 이제 직접 가서 볼 차례예요.',b:'견줘 보기',act:'data-path="compare"'},
+  {id:'visit',name:'가서 보기',ok:visit,ic:'date',t:'직접 가서 보기',gain:'도는 순서와 집마다 확인할 것을 챙겨 드려요.',did:'임장 코스를 정했어요. 다녀와서 살지 정해 보세요.',b:'임장 코스 짜기',act:'data-avw="route"'},
+  {id:'decide',name:'살지 정하기',ok:!!chosenId(),ic:'home',t:'살지 둘이 정하기',gain:'예산, 출근, 값, 둘의 의견을 하나씩 확인해요.',did:'한 집으로 정했어요. 계약 준비를 시작해 보세요.',b:'확인하며 정하기',act:'data-path="decide"'}
  ]
 }
-function guideHTML(quiet=false){
+const guideFold=()=>!!store.get('hc-guide-fold',false);
+function guideJob(){
+ const S=guideSteps(),i=S.findIndex(s=>!s.ok);
+ if(i>=0)return {S,i,job:S[i]};
+ return {S,i:S.length,job:{ic:'book',t:'계약 준비하기',gain:'계약 전에 확인할 것을 차례로 챙겨요.',b:'계약 체크리스트 보기',act:'data-avw="guide"'}}
+}
+function guideHTML(){
  if(!window.hcOwnsDevice?.())return '';
- const S=guideSteps(),i=S.findIndex(s=>!s.ok),now=S[i],prev=store.get('hc-guide',null),done=S.filter(s=>s.ok).map(s=>s.id);
+ const {S,i,job}=guideJob(),prev=store.get('hc-guide',null),done=S.filter(s=>s.ok).map(s=>s.id);
  const fresh=Array.isArray(prev)?S.filter(s=>s.ok&&!prev.includes(s.id)).at(-1):null;
  if(JSON.stringify(prev)!==JSON.stringify(done))store.set('hc-guide',done);
- const extra=now?null:moreList()[0],job=now||(extra&&{ic:'gear',t:extra[0]+' 넣기',gain:[extra[1]],b:'넣기',act:extra[2]});
- if(!job)return '';
- return '<section class="guide'+(quiet?' quiet':'')+'" aria-label="지금 할 일"><header><b>지금 할 일</b><ol>'+S.map((s,j)=>'<li aria-label="'+s.name+(s.ok?' 완료':j===i?' 지금 할 일':' 아직')+'" class="'+(s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><i aria-hidden="true">'+(s.ok?'✓':j+1)+'</i>'+s.name+'</li>').join('')+'</ol></header>'+
+ const n=Math.min(i+1,S.length),head=i<S.length?'집 찾는 길 '+n+' / '+S.length:'집 찾는 길을 다 왔어요';
+ if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
+ return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header>'+
+ '<div class="way" aria-hidden="true">'+S.map((s,j)=>'<i class="'+(s.ok?'ok':j===i?'on':'')+'"></i>').join('')+'</div>'+
  (fresh?'<p class="did" role="status">✓ '+esc(fresh.did)+'</p>':'')+
- '<div><i aria-hidden="true">'+hubIcon(job.ic)+'</i><h2>'+esc(job.t)+'</h2></div><p>넣으면 이런 게 돼요</p><ul>'+job.gain.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><button type="button" class="go" '+job.act+'>'+job.b+'</button></section>'
+ '<div class="job"><i aria-hidden="true">'+hubIcon(job.ic)+'</i><div><h2>'+esc(job.t)+'</h2><p>'+esc(job.gain)+'</p></div></div><button type="button" class="go" '+job.act+'>'+job.b+'</button>'+
+ '<details data-k="guide-all"'+(OPEN.has('guide-all')?' open':'')+'><summary>전체 순서 보기</summary><ol>'+S.map((s,j)=>'<li class="'+(s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+s.act+(s.ok||j===i?'':' disabled')+'><i>'+(s.ok?'✓':j+1)+'</i><span>'+s.name+'</span>'+(s.ok?'<small>다시 보기</small>':j===i?'<small>지금</small>':'')+'</button></li>').join('')+'</ol></details></section>'
+}
+// 홈이 아닌 화면에서는 같은 자리에 한 줄로 다음에 누를 것을 보여 준다.
+function coachNow(){
+ const {S,i,job}=guideJob(),go={t:job.t,b:job.b,act:job.act},n=pickedIds().length;
+ const v=tab!=='apt'?tab:ASEG==='fav'&&AVW==='list'?'fav':AVW;
+ if(v==='map'){
+  if(houseMode==='rec'||houseMode==='budget')return S[0].ok&&S[1].ok?{t:'집을 누르면 볼래요, 뺄래요를 고를 수 있어요.'}:go;
+  if(houseMode==='mine')return {t:'집을 누르면 볼래요, 뺄래요를 고를 수 있어요.'};
+  return {t:!mapSpot.sd?'보고 싶은 시도를 눌러 보세요.':!mapSpot.sg?'구나 시를 하나 골라 보세요.':'집을 누르면 값과 볼래요 단추가 나와요.'}
+ }
+ if(v==='fav')return !n?{t:'집을 보고 볼래요를 누르면 여기에 모여요.',b:'집 보기',act:job.id==='like'?job.act:'data-hub="map"'}:n<2?{t:'한 곳 더 고르면 나란히 견줄 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>=3?go:{t:'고른 집을 나란히 견줘 보세요.',b:'견주기',act:'data-path="compare"'};
+ if(v==='rank')return RK==='vs'?(VSL.length<2?{t:'찜한 집 두 곳을 골라 견줘 보세요.',b:'찜 보기',act:'data-hub="fav"'}:i===4||i===5?{t:'더 마음에 드는 집부터 직접 보러 가요.',b:'임장 코스',act:'data-avw="route"'}:{t:'값과 출근 시간을 차례로 견줘 보세요.'}):{t:'단지를 누르면 거래 내역을 볼 수 있어요.'};
+ if(v==='route')return i===5?go:{t:'볼 집을 고르면 도는 순서를 짜 드려요.'};
+ if(v==='guide')return {t:'하나씩 확인하고 체크해 두세요.'};
+ if(v==='talk')return {t:'둘만 보는 메모를 남겨 보세요.'};
+ if(v==='find')return {t:'동네나 단지 이름을 적으면 찾아 드려요.'};
+ if(v==='week'||v==='all')return {t:'공고를 누르면 우리가 신청할 수 있는지 나와요.'};
+ if(v==='ben')return {t:'미신청이라고 적힌 혜택부터 눌러 보세요.'};
+ if(v==='calc')return {t:'숫자를 바꾸면 매달 갚을 돈이 바로 바뀌어요.'};
+ return go
+}
+function coach(){
+ const box=$('coach');if(!box)return;
+ const home=tab==='apt'&&AVW==='list'&&ASEG!=='fav';
+ if(home||firstRun()||editPro||!window.hcOwnsDevice?.()||!$('gate')?.hidden){box.innerHTML='';return}
+ const c=coachNow();
+ box.innerHTML=guideFold()?'<button type="button" class="coachOpen" data-guide-fold="0">안내 보기</button>':
+ '<div class="coach" role="note"><span>'+esc(c.t)+'</span>'+(c.act?'<button type="button" '+c.act+'>'+esc(c.b)+'</button>':'')+'<button type="button" class="fold" data-guide-fold="1" aria-label="안내 접기">접기</button></div>'
+}
+function navMark(){
+ const v=tab!=='apt'?{week:'week',all:'week'}[tab]||'us':AVW==='map'?'map':ASEG==='fav'&&AVW==='list'||AVW==='rank'&&RK==='vs'?'fav':'apt';
+ for(const t of ['apt','map','fav','week','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t))
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest?.('[data-close]');if(!c)return;
+ if($('sheet').open)$('sheet').close();if(tab!=='apt'){tab='apt';store.set('hc-tab',tab);render()}
+},true);
+document.addEventListener('click',e=>{
+ const f=e.target.closest?.('[data-guide-fold]');
+ if(f){store.set('hc-guide-fold',f.dataset.guideFold==='1');if(tab==='apt')renderApt();else coach();return}
+ const b=e.target.closest?.('[data-path]');if(!b)return;
+ const k=b.dataset.path,toApt=()=>{if($('sheet').open)$('sheet').close();tab='apt';store.set('hc-tab',tab)};
+ if(k==='next'){
+  const a=nextHome(b.dataset.from||'');
+  if(a){openHome(a);return}
+  toApt();AVW='map';houseMode='all';store.set('hc-avw',AVW);render();scrollTo(0,0);toast(NATWANT.size?'조건에 맞는 집을 다 봤어요. 지도에서 더 찾아보세요.':'지역을 고르면 맞는 집을 하나씩 보여 드려요.')
+ }else if(k==='compare'){
+  // 고른 집을 비교 목록에 채운다. 이미 비교하던 집은 그대로 둔다.
+  const have=VSL.filter(id=>APT.some(a=>a.id===id));
+  for(const id of pickedIds()){if(have.length>=3)break;const a=APT.find(x=>x.id===id);if(a&&!have.includes(id)&&updateVsList(a,false))have.push(id)}
+  if(have.length<2){toast('비교할 집을 불러오지 못했어요. 찜 화면에서 두 곳을 골라 주세요.');return}
+  store.set('hc-path',{...pathSaw(),cmp:Date.now()});
+  toApt();AVW='rank';RK='vs';store.set('hc-avw',AVW);store.set('hc-rk',RK);render();scrollTo(0,0)
+ }else if(k==='decide'){
+  const ids=[chosenId(),...VSL,...pickedIds()].filter((x,i,l)=>x&&l.indexOf(x)===i&&mk(me,'apt-'+x).i==='yes'),a=ids.map(id=>APT.find(x=>x.id===id)).find(Boolean);
+  if(!a){toApt();ASEG='fav';AVW='list';store.set('hc-aseg',ASEG);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
+  openHome(a,true)
+ }
+});
+function openHome(a,decide=false){
+ const d=$('sheet'),was=d.open;
+ cur='apt:'+a.id;SHI=a.id;SHT='price';aSheet();if(!was)d.showModal();d.scrollTop=0;$('sh').scrollTop=0;
+ if(!was)browseTrail.modal(d,()=>{const now=APT.find(x=>'apt:'+x.id===cur)||a;openHome(now)});
+ if(decide)$('sh').querySelector('.decide')?.scrollIntoView({block:'start'})
+}
+// 볼래요와 뺄래요는 똑같이 한 번에 누르고, 언제든 바꿀 수 있다.
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-verdict]');if(!b||b.disabled)return;
+ const [v,id]=[b.dataset.verdict,b.dataset.home],now=mk(me,'apt-'+id).i||'';
+ const patch=v==='go'?{i:'yes',go:mk(me,'apt-'+id).go?'':'1'}:{i:now===v?'':v,go:'',why:''};
+ if(!await saveMine('apt-'+id,patch,b))return;
+ if(v==='no'&&VSL.includes(id))updateVsList(APT.find(a=>a.id===id),true);
+ if($('sheet').open&&cur==='apt:'+id)aSheet();else if(tab==='apt')renderApt();
+ toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?'처음으로 되돌렸어요.':v==='yes'?'찜했어요.':'뺐어요. 찜 화면에서 다시 넣을 수 있어요.')
+});
+// 단지 화면 맨 아래에 늘 붙어 있는 단추. 고른 뒤에는 다음에 할 일로 바뀐다.
+const WHY={price:'값이 부담돼요',far:'출근이 멀어요',town:'동네가 아쉬워요',small:'집이 작아요',old:'낡았어요'};
+// 뺀 이유와 같은 점이 있는 집은 지우지 않고 뒤로 보낸다.
+function whyBack(rows){
+ const P=pickedIds('no').map(id=>[mk(me,'apt-'+id).why,APT.find(a=>a.id===id)]).filter(([w,a])=>w&&a);if(!P.length)return rows;
+ const hit=x=>P.some(([w,a])=>w==='price'?x.c.P>=(priceSource(a).hi||Infinity):w==='town'?x.a.rg===a.rg:w==='small'?x.a.ar<=a.ar:w==='old'?!!x.a.yr&&!!a.yr&&x.a.yr<=a.yr:w==='far'?commuters().map(officePoint).filter(Boolean).some(o=>crowKm(x.a.ll,o)>=crowKm(a.ll,o)):false);
+ const keep=[],back=[];for(const x of rows)(hit(x)?back:keep).push(x);return keep.concat(back)
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-why]');if(!b)return;
+ const id=b.dataset.home,v=mk(me,'apt-'+id).why===b.dataset.why?'':b.dataset.why;
+ if(await saveMine('apt-'+id,{i:'no',why:v},b)&&$('sheet').open&&cur==='apt:'+id)aSheet()
+});
+function verdictBar(a){
+ if(!me||!window.hcOwnsDevice?.())return '';
+ const m=mk(me,'apt-'+a.id),n=pickedIds().length,at='data-home="'+esc(a.id)+'"',nx=nextHome(a.id);
+ const undo=v=>'<button type="button" class="undo" data-verdict="'+v+'" '+at+'>바꾸기</button>';
+ const next='<button type="button" class="main" data-path="next" data-from="'+esc(a.id)+'">'+(nx?'다음 집 보기':'지도에서 더 보기')+'</button>';
+ if(m.go)return '<div class="verdict"><p>이 집으로 정했어요.'+undo('go')+'</p><button type="button" class="main" data-avw="guide" data-close>계약 준비하기</button></div>';
+ if(m.i==='yes')return '<div class="verdict"><p>찜했어요.'+(n<2?' 한 곳 더 고르면 견줄 수 있어요.':' 지금 '+n+'곳이에요.')+undo('yes')+'</p><div>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">나란히 견주기</button>':next)+'</div></div>';
+ if(m.i==='no')return '<div class="verdict"><p>뺐어요. 이유를 고르면 비슷한 집은 뒤로 보내요.'+undo('no')+'</p><div class="why" role="group" aria-label="뺀 이유">'+Object.entries(WHY).map(([k,t])=>'<button type="button" data-why="'+k+'" '+at+' aria-pressed="'+(m.why===k)+'">'+t+'</button>').join('')+'</div>'+next+'</div>';
+ return '<div class="verdict"><div><button type="button" data-verdict="no" '+at+'>뺄래요</button><button type="button" class="main" data-verdict="yes" '+at+'>♡ 볼래요</button></div></div>'
+}
+// 살지 정하기 전에 볼 것: 사실만 차례로 보인다. 모르는 것은 모른다고 적고, 불리한 점도 그대로 둔다.
+function decideHTML(a,c){
+ if(!me||mk(me,'apt-'+a.id).i!=='yes')return '';
+ const cash=aCash(),R=[],peer=window.hcPairMember(me)&&window.hcHeartPeer?.(),pv=peer&&peer!==me?mk(peer,'apt-'+a.id):null;
+ R.push(['예산',!cash?['?','모은 돈을 넣으면 확인할 수 있어요','data-myed="s0"','넣기']:c.q?.best?.ok?['ok','우리 예산 안이에요']:['no','지금 예산으로는 부족해요','data-sht="loan"','계산 보기']]);
+ const W=commuters();
+ R.push(['출근',!W.length?['?','직장을 넣으면 확인할 수 있어요','data-myed="s1"','넣기']:(()=>{const x=W.map(w=>[w,aCm(a,w)]),miss=x.filter(([,r])=>!(r?.real&&Number.isFinite(r.car)));if(miss.length)return ['?',miss.map(([w])=>esc(w)).join('·')+' 출근길은 아직 확인 안 됨'];const late=x.filter(([w,r])=>limOf(w)&&r.car>limOf(w));return [late.length?'no':'ok',x.map(([w,r])=>esc(w)+' '+r.car+'분').join(' · ')+(late.length?' · 한도 넘음':'')]})()]);
+ const f=window.X_fairWord?.(a);R.push(['값',f?[f.good?'ok':f.good===false?'no':'?',esc(f.text)]:['?','최근 거래와 견줄 값을 아직 안 넣었어요']]);
+ R.push(['둘의 의견',!peer||peer===me?['?','상대와 연결하면 의견이 보여요','data-hub="couple"','연결']:pv.i==='yes'?['ok','둘 다 볼래요를 골랐어요']:pv.i==='no'?['no','상대는 뺄래요를 골랐어요'+(WHY[pv.why]?' · '+WHY[pv.why]:'')]:['?','상대가 아직 고르지 않았어요']]);
+ const ck=ckOf(me,a.id).length,all=CKL.length;
+ R.push(['가서 확인',ck>=all&&all?['ok','확인할 것을 모두 봤어요']:['?','확인할 것 '+all+'개 중 '+ck+'개를 봤어요','data-sht="area"','이어서 보기']]);
+ const left=R.filter(([,x])=>x[0]==='?').length,bad=R.filter(([,x])=>x[0]==='no').length;
+ return '<section class="decide"><h3>살지 정하기 전에</h3><p>'+(left?'아직 모르는 것 '+left+'가지':'모두 확인했어요')+(bad?' · 걸리는 것 '+bad+'가지':'')+'</p><ul>'+R.map(([k,[st,t,act,b]])=>'<li data-st="'+st+'"><i aria-hidden="true">'+({ok:'✓',no:'!'}[st]||'?')+'</i><span><b>'+k+'</b>'+t+'</span>'+(act?'<button type="button" '+act+'>'+b+'</button>':'')+'</li>').join('')+'</ul>'+
+ '<div><button type="button" data-verdict="no" data-home="'+esc(a.id)+'">뺄래요</button><button type="button" data-verdict="go" data-home="'+esc(a.id)+'">'+(mk(me,'apt-'+a.id).go?'다시 생각하기':'이 집으로 정하기')+'</button></div></section>'
 }
 function moreList(){if(!PRO)return [];const m=MO(),me1=iAm()||WHO[0],R=[];
   if(!(m.rsv&&Object.keys(m.rsv).length)&&!budOf().some(x=>x.has))R.push(['결혼·생활비 금액','매수 가능가가 우리 실제 금액으로 바뀌어요','data-rbgo="my-rb"']);
@@ -4651,13 +4787,13 @@ const hubIcon=key=>window.homeIcon?.(key)||'';
 window.editMyHome=n=>{
  const b=document.createElement('button');b.hidden=true;b.dataset.myed='s'+n;document.body.append(b);b.click();b.remove()
 };
-const shortcuts=[['heart','관심 단지','fav'],['route','임장','route'],['date','우리 달력','calendar'],['date','청약','week'],['calc','계산기','calc'],['grid','전체 메뉴','all']];
+const shortcuts=[['date','우리 달력','calendar'],['route','임장 코스','route'],['home','혜택','ben'],['grid','전체 기능','all']];
 function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null;
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>나</span><span>상대</span></span>':'<i>'+hubIcon('person')+'</i>';
  return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<b>'+name+'</b><small>'+esc([session?.kind,session?.email].filter(Boolean).join(' · '))+'</small></div><button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button></div>'+
- '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+guideHTML()+
+ '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+
  (showing==null?'':'<button type="button" class="myr" id="peerShow" role="switch" aria-checked="'+showing+'">'+hubIcon('person')+'<span>내 접속을 상대에게 보이기</span><b>'+(showing?'켜짐':'꺼짐')+'</b></button>')+
  ourDates.row()+'</div>'
 }
@@ -5116,13 +5252,14 @@ function calendarLink(){if(location.hash==='#calendar'&&window.hcOwnsDevice?.()&
 addEventListener('hashchange',calendarLink);
 
 function showAll(){
- const part=(title,items)=>'<h3>'+title+'</h3>'+items.map(([ic,t,id])=>'<button type="button" class="mineRow" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('');
- mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 메뉴</h2></header>'+
- part('우리 집 찾기',[shortcuts[0],['route','임장 코스','route'],['date','청약 일정','week'],['home','맞춤 혜택','ben'],['calc','대출 계산기','calc']])+
- part('단지 살펴보기',[['route','지도에서 위치 보기','map'],['calc','거래 비교','rank'],['book','둘만의 비밀 수첩','talk'],['book','계약 체크리스트','guide']])+
- part('우리 정보',[['gear','내 정보 관리','setting'],['heart','커플 연결','couple'],['case','직장·거주 정보','work']])+
-
- part('고객지원',[['help','문의와 답변','support'],['book','이용약관','terms'],['person','개인정보 처리 안내','privacy']]);
+ // 하고 싶은 일로 묶는다. 이름만으로 모를 수 있으니 한 줄 설명을 붙인다.
+ const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(Boolean).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='tax'?'data-tax="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
+ mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+
+ part('집 찾아보기',[['route','이름으로 찾기','find','동네나 단지 이름으로 실거래 보기'],['calc','실거래 순위','deal','많이 거래된 곳, 오른 곳, 내린 곳'],['book','우리 동네 리포트','report','1년 전보다 얼마나 달라졌는지'],['grid','나란히 견주기','vs','고른 집의 값과 출근 시간 견주기']])+
+ part('돈 계산하기',[['calc','대출 계산','calc','빌릴 수 있는 돈과 매달 갚을 돈'],window.openTax?['calc','부동산 세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제'],['date','청약 일정','week','이번 주에 신청할 수 있는 공고']])+
+ part('가서 보고 정하기',[['route','임장 코스','route','볼 집을 도는 순서와 주변'],['date','우리 달력','calendar','임장과 계약 날짜 함께 보기'],['book','둘만의 비밀 수첩','talk','집마다 둘이 나눈 이야기'],['book','계약 체크리스트','guide','계약 전에 확인할 것']])+
+ part('우리 정보',[['gear','내 정보 관리','setting'],['heart','커플 연결','couple'],['case','직장과 사는 곳','work']])+
+ part('도움',[['help','문의와 답변','support'],['book','이용약관','terms'],['person','개인정보 처리 안내','privacy']]);
  mine.showModal();mine.scrollTop=0;
  const viewer=me,source=tab;
  browseTrail.modal(mine,()=>{
@@ -5148,6 +5285,10 @@ document.addEventListener('click',e=>{
  if(k==='all')showAll();
  else if(k==='calendar')openCalendar();
  else if(k==='setting'||k==='couple'){const a=$(k==='setting'?'accountSettings':'cplm');if(a)a.click();else toast('계정 연결을 확인하고 있어요. 잠시 후 다시 눌러 주세요.')}
+ else if(['find','deal','report','vs'].includes(k)){
+   tab='apt';store.set('hc-tab',tab);ASEG='';if(k!=='find'){RK=k;store.set('hc-rk',RK);AVW='rank'}else AVW='list';store.set('hc-avw',AVW);render();scrollTo(0,0);
+   if(k==='find'){const a=document.createElement('button');a.dataset.avw='find';a.hidden=true;document.body.append(a);a.click();a.remove()}
+ }
  else if(['map','rank','talk','guide'].includes(k)){const a=document.createElement('button');a.dataset.my='apt:'+k;a.hidden=true;document.body.append(a);a.click();a.remove()}
  else if(k==='support'){
    window.openSupport();
@@ -5839,7 +5980,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.97';let isAdmin=false;
+const BUILD='v104.98';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6826,7 +6967,7 @@ function trustNote(a){
  return '<small class="trustWhy"><b>고른 까닭</b> 예산 안 · 최근 3개월 견줄 거래 '+trustRows(a).use.length+'건</small><small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
 }
 function mapChoices(L,mode){
- const rows=L.filter(x=>ridePoint(x.a.ll)&&x.a.exact&&x.c.P>0);
+ const rows=L.filter(x=>ridePoint(x.a.ll)&&x.a.exact&&x.c.P>0&&(mode==='all'||!isPassed(x.a.id)));
  if(mode==='all')return {rows,msg:rows.length?'':NAT?'선택한 지역에 위치와 가격이 확인된 단지가 없어요.':'실거래 자료를 불러오는 중이에요. 연결 상태를 확인해 주세요.'};
  if(!PRO||!aCash())return {rows:[],msg:'보유 자금을 입력하면 예산과 단지 가격을 비교해요.',start:true};
  if(!rows.length)return {rows:[],msg:'현재 지역에 가격이 확인된 단지가 없어요. 지역이나 주택 유형을 바꿔 보세요.'};
@@ -6843,17 +6984,19 @@ function mapChoices(L,mode){
  if(!affordable.length)return {rows:[],msg:'예산 안에 들어오는 단지가 없어요. 예산과 검색 상한을 확인해 주세요.'};
  if(affordable.length&&!sound.length)return {rows:[],msg:'예산 안 단지는 있지만 최근 3개월 거래가 적어 믿고 추천하기 어려워요. 예산 비교에서는 모두 볼 수 있어요.',budget:true};
  if(!fit.length)return {rows:[],msg:'추천 조건에 맞는 단지가 없어요. 예산 비교에서 가격을 살펴보세요.',budget:true};
- if(!active.length)return {rows:window.XB_SORT?XB_SORT(fit.map(x=>({...x,g:0,ct:0}))):fit,msg:'두 분 모두 직장 없음 · 통근 제외'};
+ // 값이 싼 순으로 늘어놓으면 아주 작은 집만 앞에 온다. 둘이 살 만한 전용 15~39평을 먼저, 그 안에서 최근 거래순으로 본다.
+ const roomy=a=>a.ar>=49&&a.ar<=132?0:1,easy=L=>L.sort((x,y)=>roomy(x.a)-roomy(y.a)||dealAt(y.a)-dealAt(x.a)||x.c.P-y.c.P);
+ if(!active.length)return {rows:whyBack(window.XB_SORT?XB_SORT(easy(fit).map(x=>({...x,g:0,ct:0}))):easy(fit)),msg:'두 분 모두 직장이 없어 출근은 빼고, 전용 15~39평에서 최근 거래된 곳부터 보여 드려요.'};
  // 출근길이 확인된 곳을 먼저, 아직 확인 전인 곳은 직장까지 직선거리순으로 뒤에 둔다. 한도를 넘은 곳은 뺀다.
  const ready=active.every(w=>limOf(w)&&PRO.wt?.[w]?.in);
  const ranked=recTop(ready?sound:[]).filter(x=>!/[DEF]/.test(aGr(x.a,x.c).t||'')),seen=new Set(ranked.map(x=>x.a));
  const offices=active.map(officePoint).filter(Boolean),far=a=>offices.length?Math.max(...offices.map(o=>crowKm(a.ll,o))):0;
- const later=fit.filter(x=>{if(seen.has(x.a))return false;const c=cmb(w=>aCm(x.a,w));return !c||!c.late&&c.mx<=60}).map(x=>({...x,far:far(x.a)})).sort((x,y)=>x.far-y.far||dealAt(y.a)-dealAt(x.a)||x.c.P-y.c.P).slice(0,30);
- const best=ranked.concat(later);
+ const later=fit.filter(x=>{if(seen.has(x.a))return false;const c=cmb(w=>aCm(x.a,w));return !c||!c.late&&c.mx<=60}).map(x=>({...x,far:far(x.a)})).sort((x,y)=>(offices.length?0:roomy(x.a)-roomy(y.a))||x.far-y.far||dealAt(y.a)-dealAt(x.a)||x.c.P-y.c.P).slice(0,30);
+ const best=whyBack(ranked.concat(later));
  if(!best.length)return {rows:[],msg:say('확인한 출근길이 모두 통근 한도를 넘었어요. 예산 비교에서 다른 단지도 볼 수 있어요.'),budget:true};
  return {rows:best,msg:say(!later.length?'저장한 예산과 통근 조건을 반영했어요.':
   offices.length?'예산에 맞는 곳을 직장까지 직선거리가 가까운 순으로 골랐어요. 출근 시간은 단지에서 확인하세요.':
-  '예산에 맞는 곳을 최근 거래순으로 보여 드려요. 직장을 적으면 가까운 곳부터 골라요.')};
+  '예산에 맞는 전용 15~39평을 최근 거래순으로 보여 드려요. 직장을 적으면 가까운 곳부터 골라요.')};
 }
 // 지도 가격과 계약일은 같은 거래 묶음을 기준으로 표시한다.
 function mapPriceLabel(a){
@@ -6861,7 +7004,7 @@ function mapPriceLabel(a){
  const {day,multi}=priceSource(a);
  return (multi?'같은 날 최고 실거래':'과거 실거래')+' · '+(day?day+' 계약':'계약일 미확인')
 }
-const mapModes=()=>[['all','전체'],...(NATWANT.size?[['mine','내 지역']]:[]),['rec','추천'],['budget','예산 비교']];
+const mapModes=()=>[['all','모든 집'],['rec','맞는 집'],...(NATWANT.size?[['mine','내 지역']]:[]),['budget','예산 안']];
 const modeBar=modes=>'<div class="homeModes">'+modes.map(([k,name])=>'<button type="button" data-hmode="'+k+'" aria-pressed="'+(houseMode===k)+'">'+name+'</button>').join('')+'</div>';
 // 전체: 전국 시도 → 시군구 → 단지. 저장한 조건으로 거르지 않고 신고된 실거래가 있는 단지를 모두 센다.
 let mapFree=false,mapSpot={sd:'',sg:''},areaCache={},areaFail='';
@@ -6904,12 +7047,13 @@ function areaMap(head){
  if(data.list.length)queueMicrotask(()=>requestAnimationFrame(()=>displayAreas(data)));
  const step=(key,name,on)=>on?'<b aria-current="true">'+esc(name)+'</b>':'<button type="button" data-marea="'+esc(key)+'">'+esc(name)+'</button>';
  return '<section class="mapResults">'+head+
+ '<div class="mapHead"><nav class="mapPath" aria-label="지도 지역">'+[step('','전국',!sd),sd?step(sd,sd,!one):'',one?step('',one[0]||sd,true):''].filter(Boolean).join('<i aria-hidden="true">›</i>')+'</nav>'+
  '<div class="knd" role="group" aria-label="집 종류">'+[['apt','아파트'],['villa','빌라']].map(([k,n])=>'<button data-knd="'+k+'" aria-pressed="'+((AF.kind==='villa')===(k==='villa'))+'">'+n+'</button>').join('')+'</div>'+
- '<nav class="mapPath" aria-label="지도 지역">'+[step('','전국',!sd),sd?step(sd,sd,!one):'',one?step('',one[0]||sd,true):''].filter(Boolean).join('<i aria-hidden="true">›</i>')+(msg?'':'<small>'+kind+' '+total.toLocaleString()+'곳</small>')+'</nav>'+
+ '</div>'+
  (msg?'<p class="mapNotice" role="status">'+esc(msg)+'</p>'+((!NAT&&natIndexFailed||areaFail===sd&&sd)?'<button type="button" class="goRide" data-mretry>다시 불러오기</button>':''):'')+
  (terms&&!msg?'<p class="mapTerms"><span>'+(mapFree?'조건 없이 모두 보는 중':esc(terms)+' 조건 · '+every+'곳 중 '+rows.length+'곳')+'</span><button type="button" data-mfree>'+(mapFree?'조건 다시 적용':'조건 풀기')+'</button></p>':'')+
  (myPlace&&one?'<div class="placeBar"><button type="button" class="link" data-noplace>최근 거래순으로</button></div>':'')+
- (data.list.length?mapBox(one?'':'areaCanvas','지도')+'<p class="mapKey">'+(one?'전용면적과 실거래 금액이에요. ':'숫자는 실거래가 신고된 단지 수예요. ')+'매물이 아니에요.</p>':'')+
+ (data.list.length?mapBox(one?'':'areaCanvas','지도')+'<p class="mapKey"><b>'+kind+' '+total.toLocaleString()+'곳</b> · '+(one?'전용면적과 실거래 금액이에요. ':'숫자는 실거래가 신고된 단지 수예요. ')+'매물이 아니에요.</p>':'')+
  (areas.length?'<div class="areaPick">'+areas.map(x=>'<button type="button" data-marea="'+esc(x.key)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'</div>':'')+
  (one&&rows.length?'<p class="nt">'+(myPlace?'내 위치에서 가까운 순이에요. 거리는 직선이에요.':'최근 계약부터 보여요.')+'</p>':'')+
  shown.map(({a,c,km})=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+NAT.d[sd].f+'"><b>'+esc(a.n)+(km!=null?' <em class="kmTag">'+(km<1?Math.round(km*100)*10+'m':km.toFixed(1)+'km')+'</em>':'')+'</b><small>'+esc(a.rg)+' '+esc(a.jb||'')+'</small><small>전용 '+a.ar+'㎡ · '+kr(c.P)+' · '+esc(mapPriceLabel(a))+'</small></button></div>').join('')+
@@ -9373,8 +9517,11 @@ function rkView(L){
   const k=RKT.some(t=>t[0]===RK)?RK:'vs',up=R0.filter(x=>x.d>0).length,dn=R0.filter(x=>x.d<0).length,tt=RKT.find(t=>t[0]===k);
   const grid=`<div class="ig">${RKT.map(([kk,ic,t])=>kk==='reg'?`<a class="igi" href="https://www.iros.go.kr/" target="_blank" rel="noopener"><span>${ic}</span>${t}</a>`:`<button class="igi" data-rk="${kk}" aria-pressed="${kk===k}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
   let body;
-  if(k==='deal')return grid+rankHTML('full');
-  if(k==='report')return grid+reportHTML('full');
+  // 순위와 리포트만 위에서 오가고, 견주기는 고른 집만 바로 보인다.
+  const two='<div class="homeModes rkTwo" role="group" aria-label="볼 자료">'+[['deal','실거래 순위'],['report','동네 리포트']].map(([v,t])=>'<button type="button" data-rk="'+v+'" aria-pressed="'+(v===k)+'">'+t+'</button>').join('')+'</div>';
+  if(k==='deal')return two+rankHTML('full');
+  if(k==='report')return two+reportHTML('full');
+  if(k==='vs')return '<h3 class="h3b">나란히 견주기 <small>'+VSL.length+'곳</small></h3>'+vsView(L);
   if(k==='news')body=nView();else if(k==='vs')body=vsView(L);else if(k==='mood')body=moodView()+supView()+supPlan();
   else{const[flt,srt]=M[k],X=R0.filter(flt).sort(srt).slice(0,10);
     body=`${k==='up'||k==='dn'?`<div class="mc" style="margin-top:6px"><div><span>직전 거래보다</span><b style="color:var(--red)">▲ 상승 ${up}곳</b></div><div style="text-align:right"><span>직전 거래보다</span><b style="color:var(--blue)">▼ 하락 ${dn}곳</b></div></div>`:''}
@@ -9742,8 +9889,8 @@ function bindDoors(root){
  if(!list)return;
  const buttons=[...root.querySelectorAll('[data-page-door]')],cards=[...list.children];
  const viewer=me;
- const quote=i=>cards[i].querySelector('[data-quick-quote]').dataset;
- const key=i=>JSON.stringify([viewer,quote(i).quickQuote,quote(i).qsize]);
+ const quote=i=>cards[i].querySelector('[data-fdeal]').dataset;
+ const key=i=>JSON.stringify([viewer,quote(i).fdeal,quote(i).fsize]);
  function sync(){
   if(!list.isConnected||!list.clientWidth||me!==viewer)return;
   const delta=i=>Math.abs(cards[i].getBoundingClientRect().left-list.getBoundingClientRect().left);
@@ -9778,11 +9925,11 @@ function doorsHome(recent,bar,search,note){
  const stock=APT.filter(priced);
  const filtered=stock.filter(inRg),chosen=NATWANT.size>0,personal=!!PRO&&aCash()>0&&chosen;
  // 지도와 같은 후보 목록을 읽는다. 조건을 풀거나 임의 순위를 붙이지 않는다.
- const choice=personal?mapChoices(filtered.map(a=>({a,c:aClass(a)})),'rec'):{rows:[]},ranked=choice.rows;
+ const choice=personal?mapChoices(filtered.map(a=>({a,c:aClass(a)})),'rec'):{rows:[]},ranked=choice.rows.filter(r=>mk(me,'apt-'+r.a.id).i!=='yes');
  const chosenRows=tastePicks(ranked),picks=chosenRows.map(r=>r.a),pick=picks[0];
  const explore=!personal;
  const sample=pick||null;
- const heading=pick?'지도 추천 후보 <span class="doorCount">'+ranked.length+'</span>':explore?(PRO?'어느 지역부터 볼까요?':'전국 실거래 둘러보기'):'추천 확인 대기';
+ const heading=pick?'두 사람에게 맞는 집 <span class="doorCount">'+ranked.length+'</span>':explore?(PRO?'어느 지역부터 볼까요?':'전국 실거래 둘러보기'):'추천 확인 대기';
  const reason=pick?esc(choice.msg)+' 고른 지역에서만 찾았어요.'
     :explore?(PRO?(budgetCap()?'자금 기준 예상 한도는 '+kr(budgetCap())+'이에요. ':'')+'지역을 고르면 그 안에서 추천해요.':'예산과 출근 조건을 넣으면 조건에 맞는 후보를 찾아드려요.'):esc(choice.msg||'저장한 조건은 유지했어요. 지역과 가격 조건을 확인해 주세요.');
  const money=a=>{
@@ -9799,17 +9946,15 @@ function doorsHome(recent,bar,search,note){
   <span class="doorName">${esc(sample.n)} ${art('chevron-right')}</span>
   <span class="doorArea">${esc(sample.rg||'')} · 전용 ${sample.ar}㎡</span>
   ${money(sample).replace('<span class="doorMoney">','<span class="doorMoney"><em>실거래</em>')}
- </button>
- <p class="doorTime">현재 호가 미확인 · 신고 기한은 30일로 최근 거래가 빠질 수 있어요.</p>`
+ </button>`
  :`<p class="doorEmpty">${!stock.length?'확인할 실거래 자료가 없어요.':'지금 추천할 수 있는 단지가 없어요.'}</p>`;
- const more=recent.length?recent.slice(0,5):chosen?filtered.filter(a=>!picks.includes(a)).slice(0,4):[];
+ const more=recent.slice(0,3);
  const rows=more.map(a=>`<button type="button" class="doorRow" ${recent.length?'data-recent':''} data-fdeal="${esc(a.id)}" data-fsize="${Number(a.ar)}" ${a.f!=null?'data-ff="'+Number(a.f)+'"':''}>
   <span><b>${esc(a.n)}</b><small>${esc(a.rg||'')} · 전용 ${arT(Number(a.ar))}</small></span>
   ${recent.length?art('chevron-right'):'<span>'+money(a)+'</span>'}</button>`).join('');
  return `<section id="firstHome" class="twoDoors">
-  ${firstRun()?'':guideHTML(!!pick)}
+  ${firstRun()?'':guideHTML()}
   ${search}
-  ${ourDates.chip()}
   <div class="doorIntro"><h2>${heading}</h2>${!PRO||!explore?'<button type="button" data-aff="1">'+(PRO?'조건 수정':'조건 검색')+'</button>':''}</div>
   ${pick?`<div class="doorTrack" role="region" aria-label="추천 단지" tabindex="0">
     ${picks.map((a,i)=>`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
@@ -9819,23 +9964,20 @@ function doorsHome(recent,bar,search,note){
       ${commuters().length?'<div class="doorCommute">'+commuters().map((w,j)=>{
        const r=aCm(a,w);return '<span>'+esc(w)+' · '+(r?.real&&Number.isFinite(r.car)?r.car+'분 예측':'경로 미확인')+'</span>'
       }).join('')+'</div>':''}
-      <div class="doorActions"><button type="button" ${detail(a)}>자세히 보기</button><button type="button" data-quick-quote="${esc(a.id)}" data-qsize="${a.ar}">계산하기</button></div>
+      <div class="doorActions"><button type="button" ${detail(a)}>자세히 보기</button><button type="button" data-verdict="no" data-home="${esc(a.id)}">뺄래요</button></div>
     </article>`).join('')}
   </div>
   ${picks.length>1?`<div class="doorDots" role="group" aria-label="추천 단지 선택">${picks.map((a,i)=>`<button type="button" data-page-door="${i}" aria-label="${esc(a.n)} 전용 ${a.ar}㎡" aria-current="${i===0}"></button>`).join('')}</div>`:''}
-  <details class="doorReason"><summary>추천 이유${ranked.length>5?' · 상위 5곳 표시':''}</summary><p>${reason}</p></details>${trustRule()}`:`  <div class="doorPanel">
+  <details class="doorReason"><summary>추천 이유${ranked.length>5?' · 상위 5곳 표시':''}</summary><p>${reason}</p><p>신고된 실거래 값이에요. 지금 나온 매물의 값은 아니고, 최근 한 달 거래는 빠질 수 있어요.</p>${trustRule()}</details>`:`  <div class="doorPanel">
     ${explore&&NAT?'':lead(sample)}
     ${explore&&!PRO?'':'<p class="doorWhy">'+reason+'</p>'}
     ${explore?'<div class="areaPick">'+areaList('').map(x=>'<button type="button" data-mgo="'+esc(x.name)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'</div>':''}
     <div class="doorActions"><button type="button" data-avw="map">전국 지도에서 보기</button></div>
   </div>
 `}
-  ${bar([0,4,8,3])}
-  <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calc">${art('calculator')}예산 계산</button></div>
-  ${PRO?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
-  ${firstRun()?'':reportHTML('mini')+rankHTML('mini')}
+  ${rows?`<div class="hctitle"><b>보던 집 이어서 보기</b></div>${rows}`:''}
+  <button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 임장 코스</small></span>${art('chevron-right')}</button>
   ${window.hcPlacement('main')}
-  ${rows?`<div class="hctitle"><b>${recent.length?'이어서 보기':'내 지역 다른 단지'}</b><button data-avw="find">더 보기 ${art('chevron-right')}</button></div>${rows}`:''}
   ${note}
  </section>`
 }
@@ -9876,7 +10018,8 @@ document.addEventListener('click',e=>{
  }
 },true);
 
-function renderApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
+function renderApt(){paintApt();navMark();coach()}
+function paintApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
   const s=$('p-apt');if(!s)return;const ae=document.activeElement;if(ae&&ae.matches('input,textarea,select')&&s.contains(ae))return;
   const vw=AVW==='news'?(RK='news','rank'):['list','rank','talk','map','guide','route'].includes(AVW)||XV[AVW]?AVW:'list';
   const navHtml=`<div class="tabs aseg" role="tablist">${[['list','추천'],['map','지도'],['rank','시장'],['talk','기록'],['route','임장']].map(([k,t])=>`<button class="tab" role="tab" data-avw="${k}" aria-selected="${k===vw}">${t}</button>`).join('')}</div>`;
@@ -9892,26 +10035,31 @@ function renderApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeo
   s.innerHTML=`${navHtml}
    ${vw==='list'&&PRO?`<details class="mied"${window.MIO?' open':''} ontoggle="window.MIO=this.open"><summary class="mc"><div><span>보유 자금 <i class="med">수정</i></span><b>${cash?kr(cash):'입력 전'}</b></div>
     <div style="text-align:right"><span>매수 가능가</span><b style="color:var(--blue)">${cash?'~'+kr(mx):'-'}</b>${(r=>cash&&r?`<small style="white-space:nowrap">${r.d}부터 ~${kr(maxBuyRaw())}</small>`:'')(tenRisk()[0])}</div></summary><div class="mig">${(()=>{const iam=WHO.includes(nm(me))?nm(me):null,up=MO().mup||{};return [[WHO[0],mine[WHO[0]]],[WHO[1],mine[WHO[1]]],['기타',MO().extra]].map(([w,v])=>{const mineF=w===iam,ro=iam&&w!=='기타'&&!mineF;return `<label class="${mineF?'me':''}"><span>${w==="기타"?"기타 (지원 등)":w}${mineF?' · 내 칸':''}</span><input data-mon="${w}" inputmode="numeric" value="${v||''}" placeholder="${ro?w+'가 입력':'만원'}" ${ro?'readonly aria-readonly="true"':''}><small>${up[w]?esc(up[w])+' 입력':''}</small></label>`}).join('')})()}</div><div style="margin-top:12px"><b style="font-size:13px;color:var(--sub)">대출을 얼마나 받을까요 · 받을 수 있는 한도 중</b><div class="chips" style="margin-top:6px">${LEVS.map(([v,l])=>`<button class="chip sm" data-lev="${v}" aria-pressed="${(+MO().lev||70)===v}">${l} ${v}%</button>`).join('')}</div></div><small class="nt" style="display:block;margin-top:4px">만원 단위 · 청약통장 제외 · 대출 비율을 낮추면 매달 갚는 돈이 줄고, 살 수 있는 집값도 내려가요</small></details>`:''}
-   ${(vw==='list'||vw==='map')&&PRO?`<div class="fbar" role="group" aria-label="조건 · 누르면 바꿔요">${[[...AF.rg.map(k=>RGS.find(r=>r[0]===k)?.[1]||k),...NATSEL.map(areaLabel)].join('·')||'전국',kcap(ACAP),AF.ar.join()==='49,132'?'전용 15~39평':AF.ar.join()==='0,49'?'소형':AF.ar.join()==='132,0'?'대형':AF.ar[0]||AF.ar[1]?`전용 ${AF.ar[0]?Math.round(AF.ar[0]/3.3058):''}~${AF.ar[1]?Math.round(AF.ar[1]/3.3058):''}평`:'평형 전체',AF.w?'도보 ~'+AF.w+'분':'역 거리 제한 없음',...WHO.filter(w=>AF.car[w]).map(w=>`${w} 🚗~${AF.car[w]}분`),'실거래 '+(AF.mon?AF.mon+'개월':PER[AF.per][0])].map(t=>`<button data-aff="1">${esc(t)}</button>`).join('')}</div>`:''}
-   ${vw==='map'?amap(L):vw==='rank'?rkView(L):vw==='talk'?tkView(L):vw==='news'?nView():vw==='route'?rtView()+SL('route-bottom')+(RT.length?'<button class="goRide" data-avw="guide">방문 전 체크리스트　›</button>':''):XV[vw]?XV[vw](L):vw==='ladx'?'':vw==='guide'?`<button class="link" data-avw="list" style="margin:0 0 6px">‹ 집 찾기</button>`+gView():SL('apt-top',L)+startHTML()+todayHTML(L)+SL('apt-mid',L)+`<div class="knd" role="group" aria-label="집 종류">${[['apt','아파트'],['villa','빌라']].map(([k,t])=>`<button data-knd="${k}" aria-pressed="${(AF.kind==='villa')===(k==='villa')}">${t}</button>`).join('')}</div>`+topHTML(L)+adHTML()+gmHTML(L)+`<details class="allc"${window.ALO?' open':''} ontoggle="window.ALO=this.open"><summary>후보 전체 <small>${L.length}곳</small></summary><div class="chips" style="margin:10px 0 4px">${tabs.map(([k,t,l])=>`<button class="chip sm" data-aseg="${k}" aria-pressed="${k===sg}">${t} ${l.length}</button>`).join('')}</div>`+srtRow('asort',ASORT,[['rank','추천순'],['price','가격순'],['new','최신순'],['size','면적순']])+(cur2.length?aSort(cur2).slice(0,ACN).map(({a,c})=>aCard(a,c)).join('')+(cur2.length>ACN?`<button class="btn acmore" data-acmore="1">더 보기 · ${cur2.length-ACN}곳 남음</button>`:''):`<p class="empty">${sg==='1'?'2년 내 저축으로 매수 가능한 단지':sg==='fav'?'마음에 드는 단지에 ♡를 눌러 찜하세요':sg==='0'?(cash?'현재 자금으로 조건 충족 단지 없음<br>후보·돈 부족 탭을 보세요':'모은 돈을 넣으면 골라 드려요'):'없어요'}</p>`)+'</details>'}
+   ${vw==='list'&&PRO?`<div class="fbar" role="group" aria-label="조건 · 누르면 바꿔요">${[[...AF.rg.map(k=>RGS.find(r=>r[0]===k)?.[1]||k),...NATSEL.map(areaLabel)].join('·')||'전국',kcap(ACAP),AF.ar.join()==='49,132'?'전용 15~39평':AF.ar.join()==='0,49'?'소형':AF.ar.join()==='132,0'?'대형':AF.ar[0]||AF.ar[1]?`전용 ${AF.ar[0]?Math.round(AF.ar[0]/3.3058):''}~${AF.ar[1]?Math.round(AF.ar[1]/3.3058):''}평`:'평형 전체',AF.w?'도보 ~'+AF.w+'분':'역 거리 제한 없음',...WHO.filter(w=>AF.car[w]).map(w=>`${w} 🚗~${AF.car[w]}분`),'실거래 '+(AF.mon?AF.mon+'개월':PER[AF.per][0])].map(t=>`<button data-aff="1">${esc(t)}</button>`).join('')}</div>`:''}
+   ${vw==='map'?amap(L):vw==='rank'?rkView(L):vw==='talk'?tkView(L):vw==='news'?nView():vw==='route'?rtView()+SL('route-bottom')+(RT.length?'<button class="goRide" data-avw="guide">방문 전 체크리스트　›</button>':''):XV[vw]?XV[vw](L):vw==='ladx'?'':vw==='guide'?`<button class="cleanBack" data-avw="list">‹　홈</button>`+gView():SL('apt-top',L)+startHTML()+todayHTML(L)+SL('apt-mid',L)+`<div class="knd" role="group" aria-label="집 종류">${[['apt','아파트'],['villa','빌라']].map(([k,t])=>`<button data-knd="${k}" aria-pressed="${(AF.kind==='villa')===(k==='villa')}">${t}</button>`).join('')}</div>`+topHTML(L)+adHTML()+gmHTML(L)+`<details class="allc"${window.ALO?' open':''} ontoggle="window.ALO=this.open"><summary>후보 전체 <small>${L.length}곳</small></summary><div class="chips" style="margin:10px 0 4px">${tabs.map(([k,t,l])=>`<button class="chip sm" data-aseg="${k}" aria-pressed="${k===sg}">${t} ${l.length}</button>`).join('')}</div>`+srtRow('asort',ASORT,[['rank','추천순'],['price','가격순'],['new','최신순'],['size','면적순']])+(cur2.length?aSort(cur2).slice(0,ACN).map(({a,c})=>aCard(a,c)).join('')+(cur2.length>ACN?`<button class="btn acmore" data-acmore="1">더 보기 · ${cur2.length-ACN}곳 남음</button>`:''):`<p class="empty">${sg==='1'?'2년 내 저축으로 매수 가능한 단지':sg==='fav'?'마음에 드는 단지에 ♡를 눌러 찜하세요':sg==='0'?(cash?'현재 자금으로 조건 충족 단지 없음<br>후보·돈 부족 탭을 보세요':'모은 돈을 넣으면 골라 드려요'):'없어요'}</p>`)+'</details>'}
    ${vw==='guide'?'':''}${vw==='list'?`<div class="abot"><button data-avw="route">임장 동선</button><button data-share="sum">카톡 공유</button><button data-avw="guide">계약 체크리스트</button></div><p class="nt" style="margin-top:12px">${esc(AUPD||'')} 기준 · 출근은 각자 회사 도착 시각 기준</p>`:''}`;
   window.X_restoreVisitNotice?.(s,vw==='route');
   if(DIRECTION===7){
    if(vw!=='map'&&vw!=='find')s.__lh=null;
    const nav=s.querySelector('.aseg');
-   if(nav&&!s.querySelector(':scope > .cleanBack')&&(!['list','find','guide'].includes(vw)||vw==='list'&&hcIntake))nav.insertAdjacentHTML('afterend','<button class="cleanBack" data-avw="list">‹　집 찾기</button>');
+   if(nav&&!s.querySelector(':scope > .cleanBack')&&(!['list','map','find','guide'].includes(vw)||vw==='list'&&hcIntake))nav.insertAdjacentHTML('afterend',vw==='rank'&&RK==='vs'?'<button class="cleanBack" data-hub="fav">‹　찜</button>':'<button class="cleanBack" data-avw="list">‹　홈</button>');
    const form=s.querySelector('#sf0');
    if(hcIntake&&form&&!PRO&&vw==='list'){s.replaceChildren(nav,s.querySelector('.cleanBack'),form)}
   }
   if(ASEG==='fav'&&vw==='list'){
    const saved=APT.filter(a=>hearts(a.id).length);
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`<button type="button" class="cleanBack" data-avw="list">‹　집 찾기</button><h3 class="h3b">관심 단지 <small>${saved.length}곳</small></h3>${heartNotice()}${saved.length?favCompare():''}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(a.rg)} ${esc(a.jb||'')}</span></small>${savedPrice(a)}</button><div class="savedAct">${vsButton(a)}</div>`).join(''):heartStatus()?'':'<p class="empty">아직 찜한 단지가 없어요.<br>단지를 열고 내 찜에 담기를 눌러보세요.</p>'}<button class="goRide" data-avw="find">단지 찾기　›</button>`);return
+   s.insertAdjacentHTML('beforeend',`<h3 class="h3b">우리 찜 <small>${saved.length}곳</small></h3>${heartNotice()}${saved.length?favCompare():''}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(a.rg)} ${esc(a.jb||'')}</span></small>${savedPrice(a)}</button><div class="savedAct">${vsButton(a)}</div>`).join(''):heartStatus()?'':'<p class="empty">아직 고른 집이 없어요.<br>집을 열고 볼래요를 눌러 보세요.</p>'}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
   else if(nextStart&&!PRO)fillDraft(nextStart)
 
+}
+// 뺀 집도 지우지 않고 남겨 두어 언제든 되돌린다.
+function passedHTML(){
+ const L=pickedIds('no');if(!L.length)return '';
+ return '<details class="more" data-k="passed"'+(OPEN.has('passed')?' open':'')+'><summary>뺀 집 <small>'+L.length+'곳</small></summary><div class="mb">'+L.map(id=>{const a=APT.find(x=>x.id===id);return '<div class="passedRow"><span><b>'+esc(a?.n||'지금 불러오지 않은 지역의 집')+'</b>'+(a?'<small>'+esc(a.rg||'')+'</small>':'')+'</span><button type="button" data-verdict="yes" data-home="'+esc(id)+'">다시 넣기</button></div>'}).join('')+'</div></details>'
 }
 // 두 곳부터 비교할 수 있다. 자리는 늘 두어 고를 때 목록이 밀리지 않는다.
 function favCompare(){const n=VSL.filter(id=>APT.some(a=>a.id===id)).length;return '<button type="button" class="goRide" id="favCompare" data-vsgo="1"'+(n>1?'':' disabled')+'>'+(n>1?'고른 '+n+'곳 비교하기':'두 곳을 고르면 비교할 수 있어요')+'</button>'}
@@ -10019,6 +10167,12 @@ function fairStamp(key,k,has){
   if(has)one.at[k]=planToday().slice(2).replace(/-/g,'.');else delete one.at[k];
   all[key]=one;localStorage.setItem('hc-ask',JSON.stringify(all))}catch{}
 }
+window.X_fairWord=a=>{
+ const s=fairSaved(a),v=s.buy||s.ask;if(!v)return null;
+ const d=document.createElement('div');d.innerHTML=fairVerdict(a,s,v);
+ const b=d.querySelector('b,strong')||d,text=b.textContent.trim();if(!text)return null;
+ return {text,good:/싸|낮/.test(text)&&!/아니|않/.test(text)?true:/비싸|높/.test(text)?false:null}
+};
 window.X_fair=a=>{
  if(!a||!(Number(a.ar)>0)||!window.hcOwnsDevice?.())return '';
  const key=priceSlot(a),s=fairSaved(a);fairHomes.set(key,a);
@@ -10280,9 +10434,10 @@ function aSheet(){
   ${window.hcNaver(a)}<div class="abt">${vsButton(a)}</div>
   ${SHT==='loan'?'':`<div class="coupleNext">${visitActions(a,hs)}</div>`}
   ${window.hcPairMember(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>둘만의 비밀 수첩${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">등록한 글은 연결한 상대에게 보여요. 작성 중인 글은 새로고침하면 사라져요. 추천 평가와는 별개예요.</p>${tkSheet(a)}</div></details>`:'<p class="nt">커플 연결 후 의견을 나눌 수 있어요.</p>'}
+  ${decideHTML(a,c)}
   <div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}" aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
-  <small class="nt">자료 · 국토교통부 신고 거래 / ${esc(NAT?.upd||"기준일 확인 필요")} · 해제 여부는 원문에서 확인하세요.</small>`;
+  <small class="nt">자료 · 국토교통부 신고 거래 / ${esc(NAT?.upd||"기준일 확인 필요")} · 해제 여부는 원문에서 확인하세요.</small>${verdictBar(a)}`;
   bindLoanEditor(a);
   syncNote(cur);
 }
@@ -10291,12 +10446,13 @@ function aSheet(){
 let rqT=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
 try{applyBrand()}catch{}
 function render(){browseTrail.sync();condPull();try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
-  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'ben'};for(const t of ['week','all','us','calc','plan','apt','ben'])$('p-'+t).hidden=tab!==t;for(const t of ['apt','week','us','ben'])$('tb-'+t).setAttribute('aria-selected',GRP[tab]===t);
-  const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[GRP[tab]];
+  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us'};for(const t of ['week','all','us','calc','plan','apt','ben'])$('p-'+t).hidden=tab!==t;navMark();
+  const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
   for(const f of ({week:[renderWeek,renderRec],all:[renderAll],us:[renderUs],calc:[renderCalc],plan:[renderPlan],apt:[renderApt],ben:[renderBen]}[tab]||[renderWeek,renderRec,renderAll,renderUs,renderCalc,renderPlan,renderApt,renderBen])){try{f()}catch(e){console.error(e)}}
   if(SWS)$('p-'+tab).insertAdjacentHTML('afterbegin',`<div class="sw2" role="group">${SWS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>`);if($('sheet').open&&cur!=='__support')(cur==='__sync'?renderSync():String(cur).startsWith('apt:')?aSheet():renderSheet());
   for(const f of XAFTER){try{f(tab)}catch(e){console.error(e)}}
+  coach()
 }
 function weekText(){
   const lines=[`[커플부동산] ${md(wk)} ~ ${md(add(wk,6))}`];
@@ -12214,7 +12370,7 @@ function listHTML(H){
 function findHTML(){
   const H=homes(),l=listHTML(H);
   if(!BUSY&&finderState().loading)setTimeout(loadAll,0);
-  return `<button class="link" data-avw="list" style="margin:0 0 6px">‹ 집 찾기</button>
+  return `<button class="cleanBack" data-avw="list">‹　홈</button>
   <div class="x-fd"><h3>실거래 검색</h3>${E.NAT?.archive?'<details><summary>첨부 실거래 자료 범위</summary><p class="nt">2026년 첨부본 · 아파트 3~12월, 남양주·노원구·기흥구 등 일부는 9~12월, 빌라는 10~12월입니다. 수집 범위 밖의 거래는 표시되지 않습니다.</p></details>':''}
   <div class="x-fd-knd" role="group" aria-label="집 종류">${['아파트','빌라'].map(k=>`<button data-fdty="${k}" aria-pressed="${ftype===k}">${k}</button>`).join('')}</div>
   ${E.natLive()}<p class="nt" id="x-fd-stock">${stockText(H)}</p><div id="x-fd-prog">${progHTML()}</div>
@@ -13001,7 +13157,7 @@ XV['watch']=()=>{
  const all=load(),rows=rowsOf(all),cuts=dailyCuts(),maps=watchMapHomes();
  const n=k=>rows.filter(r=>r[k]).length,live=rows.filter(r=>!r.x.closed).length;
  let fav=[];try{fav=APT.filter(a=>hearts(a.id).length).slice(0,8)}catch{}
- return `<button class="link" data-avw="list" style="margin:0 0 6px">‹ 집 찾기</button>
+ return `<button class="cleanBack" data-avw="list">‹　홈</button>
  <h2 class="wt-h">급매 추적</h2>${RULE}
  <div class="wt-cnt"><div><span>추적 중</span><b>${live}건</b></div><div><span>오늘 인하</span><b class="${cuts.length?'wt-dn':''}">${cuts.length}건</b></div><div><span>목표가 이하</span><b class="${n('hit')?'wt-dn':''}">${n('hit')}건</b></div><div><span>다시 확인</span><b>${n('stale')}건</b></div></div>
  ${maps.length?`<div class="wt-box wt-cuts"><div class="wt-top"><b>오늘 호가가 내린 평형</b><small>같은 단지·평형에서 가장 많이 내린 매물</small></div>${maps.map(({a,r})=>`<div class="wt-mr"><button type="button" data-wt-detail data-apt="${esc(a.id)}" data-exact-ar="${Number(r.x.area)}"><b>${esc(a.n)} <span>전용 ${arT(Number(r.x.area))}</span></b><small>${esc(a.rg||'')} · ${esc(r.x.unit)}</small><small>호가 ${won(r.last.price)} · ${won(r.delta)} 인하</small></button>${(u=>u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">지도 ↗</a>`:'')((()=>{try{return a.ll?KMAP(a.id):''}catch{return ''}})())}</div>`).join('')}</div>`:''}
@@ -15211,6 +15367,53 @@ html[data-design] body #p-apt .mapResults .housePin.pill{display:flex;align-item
 .mapKey{margin:-6px 0 12px;font-size:13px;line-height:1.5;color:#4E5968}
 .mapTools circle{fill:#fff}
 html[data-design] body #p-apt .mapResults .housePin.pill.col{flex-direction:column;gap:0;height:42px;min-width:44px;padding:0 0 3px;border-radius:12px;overflow:hidden}.pill.col b{height:21px;width:100%;border-radius:0;font-size:13px}.pill.col span{font-size:13px;line-height:17px;padding:0 6px}
+/* 집 찾는 길과 화면마다 붙는 한 줄 안내 */
+html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}
+.guide.guide{padding:16px 18px 6px!important;border-radius:22px!important}
+.guide>header{padding:0;margin:0 0 10px;border:0;display:flex;justify-content:space-between;flex-wrap:nowrap}
+.guide>header>b{font-size:15px}
+html[data-design] body #p-apt #firstHome .guide [data-guide-fold]{min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;color:#191F28!important;font-size:14px;font-weight:600;flex:none;width:auto}
+.guide .way{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:0 0 14px}.guide .way i.i,.guide .way i{display:block;width:auto;min-width:0;height:6px;border-radius:3px;background:rgb(255 255 255/.45)}.guide .way .ok{background:#191F28}.guide .way .on{background:#fff}
+.guide .job{display:flex;gap:12px;align-items:center;margin:0 0 14px}.guide .job>i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#fff;color:var(--brand-ink)}.guide .job>i svg{width:28px;height:28px}
+.guide .job h2{font-size:21px;margin:0}.guide .job p{margin:3px 0 0;font-size:15px;line-height:1.45;color:#191F28;word-break:keep-all}
+.guide details{margin-top:4px}.guide summary{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;list-style:none;cursor:pointer;color:#191F28}.guide summary::-webkit-details-marker{display:none}
+.guide details ol{display:block;margin:0 0 10px;padding:0}.guide details li{display:block}
+html[data-design] body #p-apt #firstHome .guide details li button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;color:#191F28!important;text-align:left;font-size:16px;font-weight:600}
+.guide details li button:disabled{opacity:.62}.guide details li span{flex:1}.guide details li small{font-size:13px}
+.guide.fold.fold{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px!important}
+html[data-design] body #p-apt #firstHome .guide.fold.fold .go.go{flex:1;display:block;text-align:left;min-height:56px;padding:6px 0;background:none!important;box-shadow:none!important;border:0!important}.guide.fold .go small{display:block;font-size:13px;font-weight:600}.guide.fold .go b{font-size:17px}
+.coach{display:flex;align-items:center;gap:6px;min-height:52px;margin:12px 0 2px;padding:4px 4px 4px 14px;border-radius:14px;background:#fff;border-left:4px solid var(--brand)}
+.coach span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.4;color:#191F28;word-break:keep-all}
+html[data-design] body #coach button{border:0!important;box-shadow:none!important;background:none!important;min-height:44px;font-weight:700;font-size:14px;white-space:nowrap;padding:0 10px;flex:none}
+html[data-design] body #coach .coach button:not(.fold){background:var(--brand-soft)!important;color:var(--brand-ink)!important;border-radius:11px}
+html[data-design] body #coach :is(.fold,.coachOpen){color:#4E5968!important;font-weight:600}
+#coach .coachOpen{display:block;margin:4px -6px -6px auto}
+/* 홈 맨 아래 한 줄 */
+html[data-design] body #firstHome .allFn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:18px 0 12px;padding:14px 16px;border:1px solid #E8EBEE!important;border-radius:16px;background:#fff!important;text-align:left;color:#191F28!important}
+.allFn b{display:block;font-size:16px}.allFn small{display:block;margin-top:2px;font-size:14px;color:#4E5968;font-weight:500}.allFn svg{width:20px;height:20px;flex:none}
+/* 지도 위쪽 */
+#p-apt .mapHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}#p-apt .mapHead .mapPath{margin:0;flex:1 1 auto}
+#p-apt .mapHead .knd{display:flex;margin:0;padding:3px;flex:none;width:auto}#p-apt .mapHead .knd button{min-height:40px;padding:0 14px;font-size:14px}
+html[data-design] body #p-apt .mapResults .homeModes{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;background:#E3E7EC;border-radius:14px}
+/* 볼래요, 뺄래요 */
+.verdict{position:sticky;bottom:-28px;z-index:5;margin:18px -20px -28px;padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E8EBEE;box-shadow:0 -6px 18px rgba(25,31,40,.07)}
+.verdict p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:15px;font-weight:600;color:#191F28;word-break:keep-all}
+.verdict>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+html[data-design] body #sheet .verdict button{min-height:52px;width:100%;border:1px solid #DDE1E7!important;border-radius:14px;background:#fff!important;color:#191F28!important;font-size:17px;font-weight:700;box-shadow:none!important}
+html[data-design] body #sheet .verdict button.main{background:var(--brand)!important;border-color:var(--brand)!important}
+html[data-design] body #sheet .verdict button.undo{width:auto;min-height:40px;border:0!important;font-size:14px;color:#4E5968!important;text-decoration:underline;text-underline-offset:3px;flex:none;padding:0 4px}
+.decide{margin:16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid #E8EBEE}.decide h3{margin:0;font-size:18px}.decide>p{margin:2px 0 8px;font-size:15px;color:#4E5968}
+.decide ul{list-style:none;margin:0;padding:0}.decide li{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 0;border-top:1px solid #F0F2F5}
+.decide li i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#F2F4F6;color:#4E5968;font:800 14px/1 Pretendard,sans-serif}.decide li[data-st=ok] i{background:#E6F4EE;color:#14573f}.decide li[data-st=no] i{background:var(--brand-soft);color:var(--brand-ink)}
+.decide li span{flex:1;font-size:15px;line-height:1.4;word-break:keep-all}.decide li b{display:block;font-size:13px;color:#4E5968;font-weight:600}
+html[data-design] body .decide button{min-height:44px;border:0!important;border-radius:11px;background:#F2F4F6!important;color:#191F28!important;font-size:14px;font-weight:700;padding:0 12px;box-shadow:none!important}
+.decide>div{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:10px}
+.verdict .why{display:flex!important;gap:6px;overflow-x:auto;margin:0 -20px 10px;padding:2px 20px;scrollbar-width:none}
+html[data-design] body #sheet .verdict .why button{flex:none;width:auto;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;border-radius:12px}html[data-design] body #sheet .verdict .why [aria-pressed=true]{background:var(--brand-soft)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+.passedRow{display:flex;align-items:center;gap:8px;min-height:56px;border-top:1px solid #F0F2F5}.passedRow span{flex:1}.passedRow small{display:block;color:#4E5968;font-size:14px}.passedRow button{min-height:44px;padding:0 14px;border:1px solid #DDE1E7;border-radius:11px;background:#fff;font:700 14px Pretendard,sans-serif;color:#191F28}
+.mineRow>span{flex:1;text-align:left}.mineRow>span b{display:block;font-weight:600}.mineRow>span small{display:block;margin-top:1px;font-size:14px;font-weight:400;color:#4E5968;line-height:1.4}
+#myQuick4,.myHub .myQuick{grid-template-columns:repeat(4,1fr)}
+html[data-design] body #p-apt .rkTwo.homeModes{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;margin:8px 0 14px;background:#E3E7EC;border-radius:14px}
 </style>
 </body>
 </html>
