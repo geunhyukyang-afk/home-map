@@ -217,8 +217,8 @@ class Run:
             except Exception as e:
                 why.append(type(e).__name__ if str(e)!='refused' else 'refused');return None
         work=(todo+old)[:budget]
-        # The service drops connections when asked too fast, so three at a time finishes sooner than twenty.
-        with ThreadPoolExecutor(3) as pool:got=[r for r in pool.map(one,work) if r]
+        # The service drops connections when asked too fast, so a few at a time finish sooner than twenty.
+        with ThreadPoolExecutor(6) as pool:got=[r for r in pool.map(one,work) if r]
         for r in got:have[r['k']]=r
         groups={}
         for r in have.values():groups.setdefault(r['b'][:5] or 'none',[]).append(r)
@@ -236,6 +236,6 @@ def main():
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
     for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('초등 통학구역',r.zones)):r.step(n,j)
-    r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','1500'))))
+    r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','2100'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()
