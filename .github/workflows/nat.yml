@@ -1,7 +1,8 @@
 name: 실거래 분할 수집 및 검증
 on:
   schedule:
-    - cron: '7 * * * *'
+    # GitHub이 예약을 자주 건너뛴다. 한 시간에 세 번 걸어 두고, 50분 안에 돌았으면 turn에서 쉰다.
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       check_only:
@@ -35,8 +36,45 @@ jobs:
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
           APPLY_KEY: ${{ secrets.APPLY_KEY }}
         run: python3 auto/check_sources.py
-  nat:
+  turn:
     if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || !inputs.check_only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    outputs:
+      due: ${{ steps.turn.outputs.due }}
+    steps:
+      - id: turn
+        name: 받을 차례인지 보고, 밀린 전세와 공공 자료도 깨우기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 마지막으로 끝까지 돈 실행이 시작된 뒤 지난 분. 기록이 없으면 크게 잡는다.
+          age() {
+            local at
+            at=$(gh api "repos/$GH_REPO/actions/workflows/$1/runs?per_page=20" --jq "[.workflow_runs[] | select($2) | .created_at] | first // empty")
+            [[ -z "$at" ]] && { echo 99999; return; }
+            echo $(( ($(date +%s) - $(date -d "$at" +%s)) / 60 ))
+          }
+          due=true
+          if [[ "$EVENT" == schedule ]]; then
+            # 쉰 차례는 금방 끝나므로 90초 넘게 걸린 성공만 센다.
+            last=$(age nat.yml '.conclusion == "success" and ((.updated_at | fromdate) - (.run_started_at | fromdate)) > 90')
+            echo "마지막 매매 수집 ${last}분 전"
+            [[ $last -lt 50 ]] && due=false
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+          for w in rent.yml facts.yml; do
+            last=$(age $w '.status != "completed" or .conclusion == "success"')
+            echo "$w ${last}분 전"
+            if [[ $last -gt 300 ]]; then gh api -X POST "repos/$GH_REPO/actions/workflows/$w/dispatches" -f ref="$GITHUB_REF_NAME" || echo "::warning::$w 깨우기 실패"; fi
+          done
+  nat:
+    needs: turn
+    if: needs.turn.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     outputs:

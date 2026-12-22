@@ -2459,7 +2459,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.38</div></section>');
+    '<div class="version">커플부동산 · v105.39</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3009,7 +3009,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.38.94dcc38f409c';
+  const installed='v105.39.2335a0f287e7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6277,7 +6277,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.38';let isAdmin=false;
+const BUILD='v105.39';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8927,7 +8927,7 @@ function natFresh(today=planToday()){
  const over=natLeft>0?'<br>고른 지역에 집이 많아 '+NATMAX.toLocaleString()+'곳만 견줬어요. 나머지 '+natLeft.toLocaleString()+'곳은 시군구를 고르거나 검색하면 나와요.':'';
  return (days>2?'<b role="status">자동 갱신이 멈춘 지 '+days+'일 됐어요.</b> 마지막 갱신 ':'실거래 마지막 갱신 ')+esc(NAT.upd)+wait+over
 }
-// 수집 상황: 받은 신고 수(확인 전)와 앱에 올라온 단지 수를 나누어 보여 준다. 매시간 한 번 갱신된다.
+// 수집 상황: 받은 신고 수(확인 전)와 앱에 올라온 단지 수를 나누어 보여 준다. 하루에 여러 번 갱신된다.
 let natStatus=null;
 function natStatusLoad(){natJSON('status').then(s=>{if(Array.isArray(s?.regions)&&s.places&&typeof s.at==='string'){natStatus=s;document.querySelectorAll('[data-natlive]').forEach(e=>{e.outerHTML=natLive()})}}).catch(()=>{})}
 function natLive(){
@@ -8938,7 +8938,7 @@ function natLive(){
  return '<div class="natLive" data-natlive role="status"><b><i class="'+(busy?'on':'')+'" aria-hidden="true"></i>'+(busy?'전국 실거래 업데이트 중':'전국 실거래 자료')+'</b>'+
  '<p>지금 볼 수 있는 곳 · 아파트 <strong>'+num(apt)+'</strong>'+plus(p?.addApt)+' · 빌라 <strong>'+num(villa)+'</strong>'+plus(p?.addVilla)+'</p>'+
  (s&&!s.done?'<div class="natBar" role="progressbar" aria-label="자료 받기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+share+'"><i style="width:'+share+'%"></i></div><p>시군구 '+total+'곳 중 '+done+'곳 다 받음 · 확인 전 아파트 '+num(s.places.apt)+'곳, 빌라 '+num(s.places.villa)+'곳</p>':'')+
- '<small>'+natFresh()+(NAT.archive?'<br>첫 자동 갱신을 준비하고 있어요':'<br>매시간 한 번 새로 받아요')+(s?' · '+esc(s.at)+' 확인':'')+'</small></div>'
+ '<small>'+natFresh()+(NAT.archive?'<br>첫 자동 갱신을 준비하고 있어요':'<br>하루에 여러 번 새로 받아요')+(s?' · '+esc(s.at)+' 확인':'')+'</small></div>'
 }
 function applyNatIndex(d){
  if(!d?.exact||!d.d||(!Object.keys(d.d).length&&!d.starter?.length)||new Set(Object.values(d.d).map(r=>r?.f)).size!==Object.keys(d.d).length||Object.values(d.d).some(r=>!r?.sg||!Number.isInteger(r.f)||!Number.isInteger(r.n)||r.n<0))throw Error('index');
