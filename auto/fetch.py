@@ -1,4 +1,4 @@
-"""Run from repository root. Only a complete rolling window can be published."""
+"""Run from repository root. Only a complete rolling window can be published; a few regions may lag by under a day."""
 import urllib.error,os,json,time,threading,urllib.request,urllib.parse,collections
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
@@ -91,9 +91,13 @@ def run(now,codes,request,budget=2000,seconds=1500):
     if reasons:print('일시 실패, 다음 차례에 다시 받음',dict(reasons),flush=True)
     # A few timeouts are normal and stay pending. Refused access, a call limit or many failures stop the run.
     if set(counts)-{'ok','pending','failed'} or counts['failed']>max(20,len(queue)//10):raise RuntimeError('API failure; incomplete batch cached, publication stopped')
-    if not left:
+    # A dropped connection for one region must not hold back the whole country. Everything received is
+    # published when each leftover still has a complete copy from the last 24 hours; it stays queued.
+    ready=not left or left<=20 and all(complete(p) and now.timestamp()-p.stat().st_mtime<86400 for p in pending)
+    if left and ready:print(f'{left}곳은 하루 안에 받은 자료로 게시하고 다음 차례에 다시 받음',flush=True)
+    if ready:
         Path('auto/window.json').write_text(json.dumps([str(p) for p in wanted]))
-    return not left
+    return ready
 if __name__=='__main__':
     key=os.getenv('DATA_GO_KR_KEY','').strip()
     if not key and not all(os.getenv(k,'').strip() for k in ['TRADE_KEY','VILLA_KEY']):raise SystemExit('DATA_GO_KR_KEY missing')
