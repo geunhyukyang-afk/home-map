@@ -2446,7 +2446,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.33</div></section>');
+    '<div class="version">커플부동산 · v105.34</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2996,7 +2996,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.33.2b278c00ca6f';
+  const installed='v105.34.cf744d6d7b3a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6219,7 +6219,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.33';let isAdmin=false;
+const BUILD='v105.34';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8692,6 +8692,22 @@ const factBox=window.X_facts=a=>{
  if(!done)setTimeout(()=>fillFacts(a),0);
  return '<section class="factBox" data-facts="'+esc(key)+'"><h3>단지 정보</h3><div>'+(done?factHTML(a,factDone.get(key)):'<p role="status">공공 자료에서 확인하고 있어요.</p>')+'</div></section>'
 };
+// 이 시군구에 곧 들어설 새 단지와 미분양. 지나간 달은 빼고, 자료에 없는 것은 없다고 단정하지 않는다.
+const areaBox=window.X_area=a=>{if(!/^\d{5}$/.test(a.sg||''))return '';setTimeout(()=>fillArea(a.sg),0);return '<details class="factBox areaNew" data-k="area-new"'+(OPEN.has('area-new')?' open':'')+'><summary><b>이 지역에 새로 들어설 집</b></summary><div data-area-new="'+esc(a.sg)+'"><p role="status">공공 자료에서 확인하고 있어요.</p></div></details>'};
+function areaNewHTML(sg,S,U,I){
+ const n=new Date(Date.now()+32400000),now=n.toISOString().slice(0,7),name=areaLabel(sg),day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.');
+ const L=S.filter(x=>x[1]===sg&&(x[0].endsWith('-00')?x[0].slice(0,4)>=now.slice(0,4):x[0]>=now)).sort((x,y)=>x[0].replace('-00','-99').localeCompare(y[0].replace('-00','-99'))),u=U.find(x=>x[0].includes(sg)),d=u?u[2]-u[3]:0;
+ const when=t=>t.slice(0,4)+'년 '+(t.endsWith('-00')?'(달은 아직 몰라요)':Number(t.slice(5))+'월');
+ const row=x=>'<li><b>'+esc(x[2])+'</b><span>'+when(x[0])+' 입주 예정 · '+Number(x[3]).toLocaleString()+'세대 · '+esc(x[4]==='분양임대'?'분양과 임대':x[4])+'</span></li>';
+ return (L.length?'<ul class="newList">'+L.slice(0,5).map(row).join('')+'</ul>'+(L.length>5?'<details><summary>나머지 '+(L.length-5)+'곳 보기</summary><ul class="newList">'+L.slice(5).map(row).join('')+'</ul></details>':''):'<p>'+esc(name)+'에 입주 예정으로 올라 있는 단지가 자료에 없어요.</p>')+
+  '<p class="unsold"><b>팔리지 않은 새 집</b> '+(u?(u[0].length>1?esc(u[1])+' 전체 ':'')+(u[2]?u[2].toLocaleString()+'호'+(d?', 앞달보다 '+Math.abs(d).toLocaleString()+'호 '+(d>0?'늘었어요':'줄었어요'):', 앞달과 같아요'):'신고된 것이 없어요'):'확인 안 됨')+'</p>'+
+  '<p class="nt">입주 예정은 '+esc(I.supply.source)+' ('+day(I.supply.asOf)+' 기준, 30세대 이상). 그 뒤 바뀐 일정은 빠져 있어요.<br>팔리지 않은 집은 '+esc(I.unsold.source)+' ('+day(I.unsold.asOf)+' 기준).</p>'
+}
+async function fillArea(sg){
+ const put=html=>document.querySelectorAll('[data-area-new="'+sg+'"]').forEach(e=>{e.innerHTML=html});
+ try{const [S,U,I]=await Promise.all(['supply','unsold','index'].map(factJSON));if(!Array.isArray(S)||!Array.isArray(U)||!I?.supply||!I.unsold)throw Error('area');put(areaNewHTML(sg,S,U,I))}
+ catch{put('<p role="status">자료를 받지 못했어요.</p><button type="button">다시 받기</button>');document.querySelectorAll('[data-area-new="'+sg+'"] button').forEach(b=>b.onclick=()=>fillArea(sg))}
+}
 // 전세 신고 자료. 같은 단지, 같은 전용면적의 전세만 보인다. 갱신 계약은 새 계약과 값이 달라 따로 적는다.
 const rentFiles=new Map();
 function rentFile(name){
@@ -10963,7 +10979,7 @@ function aSheet(){
    <div class="visitSteps">
     <button type="button" data-sht="area" data-open-checks>가서 볼 것 확인하기</button>
    </div>`,
-   info:()=>`${factBox(a)}${chkHTML(a)}<details class="more"><summary>단지 기본 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
+   info:()=>`${factBox(a)}${areaBox(a)}${chkHTML(a)}<details class="more"><summary>단지 기본 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
    area:()=>`${ckHTML(a)}${cmHTML(a)}<details class="more" data-k="area-more"${OPEN.has('area-more')?' open':''}><summary>둘러볼 순서와 가족 확인 기록</summary><div class="mb">${imHTML(a)}${SL('sheet-area',a,c)}</div></details>${vHTML(a)}${infHTML(a)}${PRO?grdHTML(a,c):''}`};
   $('sh').innerHTML=`<div class="grab"></div>
   <div class="shh">${matchDetail===cur?'<button id="matchBack" class="matchBack" type="button">‹ 검색 결과</button>':`<span class="ss" style="margin:0">${esc(rgT(a))}</span>`}<span style="display:flex"><button class="hrt" style="position:static" data-heart="${a.id}" aria-pressed="${mine}" aria-label="찜">${mine?'♥':'♡'}</button><button class="x" id="close" aria-label="닫기">×</button></span></div>
@@ -13338,6 +13354,7 @@ function dealHTML(id,ar){
   <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>
   ${dealSeries(u)}
   ${window.X_facts({...a,ar:u.ar})}
+  ${window.X_area(a)}
   <div class="listLinks"><small>지금 나온 매물은 여기서 확인해요</small>${nvU(a)?window.hcNaver(a):`<a href="https://map.naver.com/p/search/${encodeURIComponent([a.rg,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">네이버에서 찾기 ↗</a>`}${E.mapPoint(a.ll)?`<a href="https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17" target="_blank" rel="noopener noreferrer">KB부동산 지도 ↗</a>`:''}</div>
   ${window.commuteButton(a)}
   ${document.documentElement.dataset.design==='7'&&!E.PRO?'<button type="button" class="budgetInside" data-start-home>우리 예산 입력하기　›</button>':''}
@@ -16228,6 +16245,7 @@ html[data-design] body #x-fd-dlg .x-fd-sv{display:none}
 /* 단지 정보 */
 html[data-design] body .factBox{background:#fff;border-radius:20px;padding:16px 18px;margin:12px 0}
 html[data-design] body .factBox h3{margin:0 0 6px;font-size:18px;line-height:1.4;color:#191F28}
+html[data-design] body .areaNew{padding:4px 18px}.areaNew[open]{padding-bottom:14px!important}.areaNew>summary b{font-size:17px;color:#191F28}.factBox .newList{list-style:none;padding:0;font-size:15px}.newList li{padding:10px 0;border-top:1px solid #F0F2F5}.newList li:first-child{border-top:0}.newList b{display:block;font-size:16px;color:#191F28;word-break:keep-all;overflow-wrap:anywhere}.newList span{color:#4E5968}.factBox .unsold{padding-top:10px;border-top:1px solid #F0F2F5;color:#191F28}.factBox .areaNew .nt,.areaNew .nt{font-size:13px;line-height:1.6}
 .factBox dl{margin:0}.factBox dl>div{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #F0F2F5}.factBox dl>div:first-child{border-top:0}
 .factBox dt{font-size:15px;line-height:1.5;color:#4E5968}.factBox dd{margin:0;font-size:16px;line-height:1.45;font-weight:700;color:#191F28;word-break:keep-all;overflow-wrap:anywhere}
 .factBox dd small{display:block;font-size:13px;font-weight:500;color:#4E5968}.factBox dd em{font-style:normal;font-weight:500;color:#4E5968}
