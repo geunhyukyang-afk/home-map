@@ -2046,7 +2046,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.70</div></section>');
+    '<div class="version">커플부동산 · v104.71</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2490,7 +2490,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.70.2f520d3a1f28';
+  const installed='v104.71.b9a8ed7aa3e5';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5365,7 +5365,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.70';let isAdmin=false;
+const BUILD='v104.71';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7497,8 +7497,34 @@ function ckHTML(a){
   <summary><b>임장 체크</b>${checkProgress('나',my.length,'visitMine')}</summary>
   <div class="visitLine"><span>단지 공통${Number.isFinite(a.ar)&&a.ar>0?' · <span class="visitSize">전용 '+a.ar+'㎡</span>':''}</span><span class="visitMeter">${visitMeter(id)}</span></div>
   <p class="nt">이 단지의 모든 평형에서 같은 목록을 써요. 체크한 개수는 연결한 상대와 공유돼요.</p>
-  ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}</details>`
+  ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}
+  <div class="visitTools" data-ar="${Number(a.ar)||0}">
+    ${window.hcPairMember(me)&&canWrite&&db&&!window.hcNotesPaused?.()?'<button type="button" data-field-memo>둘만의 메모</button>':''}
+    ${a.ar>0&&window.hcOwnsDevice?.()?'<button type="button" data-field-photo>사진 추가 · 선택</button>':''}
+  </div></details>`
 }
+document.addEventListener('click',e=>{
+ const t=e.target.closest?.('.visitTools button'),box=t?.closest('#sheet[open] .ckf[open]');
+ if(!box||!window.hcOwnsDevice?.())return;
+ const id=box.dataset.visitId,ar=Number(t.parentNode.dataset.ar);
+ if(cur!=='apt:'+id||!APT.some(x=>x.id===id&&(Number(x.ar)||0)===ar))return;
+ const pane=$('sh');
+ if(t.hasAttribute('data-field-memo')){
+  const f=pane.querySelector('#tf'),input=f?.querySelector('input');
+  if(!input||!window.hcPairMember(me)||!canWrite||window.hcNotesPaused?.()||f.dataset.item!==cur||Number(f.dataset.noteAr)!==ar)return;
+  const notes=f.closest('details');
+  notes.open=true;
+  input.focus({preventScroll:true});
+  f.closest('.opEditor').scrollIntoView({block:'center'})
+ }else if(t.hasAttribute('data-field-photo')&&ar>0){
+  pane.querySelector('.sht [data-sht="info"]')?.click();
+  const panel=pane.querySelector('details[data-xhm="plan"]');
+  if(!panel||panel.dataset.id!==id||Number(panel.dataset.ar)!==ar){toast('이 평형의 사진 보관함을 열지 못했어요.');return}
+  panel.open=true;
+  panel.querySelector('summary').focus({preventScroll:true});
+  panel.querySelector('.x-hm-pick').scrollIntoView({block:'center'})
+ }
+});
 const GD={buy:['매매',[['돈 확인','은행에서 대출 한도 먼저 (DSR·KB시세)'],['임장','낮·밤·출근 시간 한 번씩'],['등기부','근저당·압류·소유자 확인'],['가계약','계좌 주인 = 등기부 소유자'],['계약','특약: 하자·옵션·잔금일'],['대출 신청','잔금 1~2달 전'],['잔금·등기','취득세는 60일 안 · 생애최초 감면'],['전입신고','이사 날 바로']],['토허제 지역은 허가 먼저','KB보다 비싸면 차액은 현금','시세보다 8%↑ 싼 매물은 허위 의심']],
  jeon:['전세',[['시세 확인','전세가율 70% 넘으면 위험'],['등기부','근저당 + 전세금 ≤ 집값 70%'],['집주인 세금','국세·지방세 체납 열람'],['보증보험','HUG 가입 되는 집인지 먼저'],['계약','특약: 잔금 전 대출·매도 금지'],['잔금 날','전입신고 + 확정일자 같은 날'],['보증보험 가입','입주 후 바로']],['깡통전세·신탁 등기 조심','계약금은 집주인 계좌로만']],
  wol:['월세',[['보증금','작을수록 안전'],['등기부','근저당·압류 확인'],['관리비','포함 항목·겨울 금액'],['계약','원상복구 범위 · 수리 책임'],['입주 날','전입신고 + 확정일자'],['연말정산','월세 세액공제 (무주택)']],['보증금 큰 월세는 전세처럼 확인']]};
@@ -12972,7 +12998,7 @@ html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!im
 #p-us #usv .pairAvatar{display:flex;font-size:var(--caption);font-weight:700}
 #p-us #usv .pairAvatar span{display:grid;place-items:center;width:3.1em;height:3.1em;border-radius:50%;background:#ffd2bc;border:2px solid #fff;color:#82270c}
 #p-us #usv .pairAvatar span+span{margin-left:-.45em;background:#e2d7ff;color:#483487}
-#p-us #usv .myQuick button:nth-child(n) svg{background:#dcf6e9;stroke:#13664f}
+
 @media(max-width:345px){#p-us #usv .myHub .mineID{padding:12px 9px;gap:5px;flex-wrap:wrap}}
 #sheet .ckf>summary{grid-template-columns:minmax(0,1fr) auto;justify-content:stretch}
 #sheet .ckf>summary:after{grid-row:1;grid-column:2}
@@ -13027,6 +13053,14 @@ html[data-design] body #x-fd-dlg .sh .dealNav [data-fdopen][data-section=price]:
 #x-fd-dlg .dealMap{margin-bottom:8px}
 #x-fd-dlg .sh .fd-heart-note:empty{display:none}
 @media(max-width:359px){#x-fd-dlg .dealNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="renewal-71">
+#sheet .ckf .visitTools{display:flex;position:sticky;bottom:0;z-index:3;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:var(--cream);gap:8px;flex-wrap:wrap}
+#sheet .ckf .visitTools:empty{display:none}
+#sheet .ckf .visitTools button{flex:1 1 6.3em;min-height:49px;padding:9px 6px;word-break:keep-all;overflow-wrap:anywhere;border-radius:15px;border:1px solid #f3d9ce;background:white;color:var(--plum);font-size:var(--label);font-weight:700;line-height:1.3}
+html[data-design] body #sheet .ckf .visitTools [data-field-photo]{background:var(--primary)!important;color:white!important;border:none}
+#sheet .ckf :is([data-ick],summary){scroll-margin-bottom:100px}
+@media(max-height:530px){#sheet .ckf .visitTools{position:static}}
 </style>
 </body>
 </html>
