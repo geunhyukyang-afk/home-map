@@ -2435,7 +2435,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.09</div></section>');
+    '<div class="version">커플부동산 · v105.10</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2985,7 +2985,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.09.360f06e98f5a';
+  const installed='v105.10.dab827ece64c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6068,7 +6068,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.09';let isAdmin=false;
+const BUILD='v105.10';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12864,7 +12864,8 @@ function nearSales(a,ar){
     for(const z of sizes(b)){const g=Math.abs(z.ar-ar);if(g>NEARAR)continue;const s=z.tr.filter(x=>!x[3]&&Number(x[1])>2&&/^\d\d\.\d\d\.\d\d$/.test(x[0])&&x[0]>=from).at(-1);if(s&&(!best||g<best.g))best={g,ar:z.ar,s}}
     if(best)out.push({id:b.id,n:window.hcComplex(b)?.alias[0]||b.n,yr:b.yr,m,ar:best.ar,s:best.s})
   }
-  return out.sort((p,q)=>p.m-q.m||p.id.localeCompare(q.id))
+  const far=x=>a.yr&&x.yr&&Math.abs(x.yr-a.yr)<=10?0:1;
+  return out.sort((p,q)=>far(p)-far(q)||p.m-q.m||p.id.localeCompare(q.id))
 }
 const nearPick=tr=>tr.filter(x=>!x[3]&&Number(x[1])>2).at(-1)||tr.at(-1);
 // 같은 단지에서 전용면적이 거의 같은 다른 크기. 층이 낮은 거래뿐이면 그 거래를 층과 함께 그대로 보인다.
@@ -12877,17 +12878,21 @@ window.X_near=(a,ar,tr)=>{
   return `<section class="nearSales"><h3>비슷한 집은 얼마에 팔렸나</h3>
    ${own?`<p class="nearOwn"><span><b>이 집</b><small>${a.yr?esc(String(a.yr).replace(/년\s*$/,''))+'년 · ':''}전용 ${E.arT(+ar)}</small></span><span><strong>${kr(own[2])}</strong><small>${esc(own[0])} · ${fl(own[1])}</small></span></p>`:''}
    ${S.map(row).join('')}${L.length?'<h4>가까운 단지</h4>':''}${L.slice(0,top).map(row).join('')}${L.length>top?`<details><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
-   <p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${L.length?' 가까운 단지는 직선거리 1km 안, 최근 6개월 거래예요.':''} 국토교통부 · ${esc(E.NAT?.upd||'기준일 미확인')}</p></section>`
+   <p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${L.length?' 가까운 단지는 직선거리 1km 안, 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':''} 국토교통부 · ${esc(E.NAT?.upd||'기준일 미확인')}</p></section>`
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-near]');
   if(b){
-    const from=dlg.open?DCUR&&{...DCUR,n:dlg.querySelector('#x-fd-t')?.textContent||'',up:NBACK,top:dlg.firstElementChild?.scrollTop||0}:null;
-    NBACK=from;
-    if(window.X_dealShow(b.dataset.near,+b.dataset.nearAr,true))dlg.querySelector('#x-fd-t')?.scrollIntoView({block:'nearest'});else NBACK=from?.up||null;
+    const id=b.dataset.near,ar=+b.dataset.nearAr,show=()=>window.X_dealShow(id,ar,true);
+    if(!dlg.open){NBACK={sheet:true,n:document.querySelector('#sheet[open] #s-title')?.textContent||''};if(!NBACK.n||!show())NBACK=null;return}
+    if(id===DCUR?.id){show();return}
+    const from={...DCUR,n:dlg.querySelector('#x-fd-t')?.textContent||'',up:NBACK,top:dlg.firstElementChild?.scrollTop||0};
+    const go=()=>{NBACK=from;if(show())return true;NBACK=from.up;return false};
+    from.back=()=>{NBACK=from.up;if(window.X_dealShow(from.id,from.ar)&&dlg.firstElementChild)dlg.firstElementChild.scrollTop=from.top};
+    if(go())E.browseTrail.step(dlg,from.back,go);
     return
   }
-  if(e.target.closest?.('[data-near-back]')&&NBACK){const p=NBACK;NBACK=p.up;if(window.X_dealShow(p.id,p.ar)&&dlg.firstElementChild)dlg.firstElementChild.scrollTop=p.top}
+  if(e.target.closest?.('[data-near-back]')&&NBACK){if(NBACK.sheet)dlg.close();else if(!E.browseTrail.backStep())NBACK.back()}
 });
 dlg.addEventListener('close',()=>{NBACK=null});
 function dealHTML(id,ar){
@@ -12897,12 +12902,11 @@ function dealHTML(id,ar){
   const rows=u.tr.slice().reverse(),on=saved(id),inApt=APT.some(x=>x.id===id);
   const ps=rows.map(t=>t[2]),mx=Math.max(...ps),mn=Math.min(...ps);
   DCUR={id,ar:u.ar};remember({id,ar:u.ar,f:h.f,n:window.hcComplex(a)?.alias[0]||a.n,rg:a.rg});
-  if(NBACK?.id===id)NBACK=NBACK.up;
   return `<div class="sh"><div class="grab"></div>
   <div class="shh">${NBACK?`<button type="button" class="matchBack" data-near-back>‹ ${esc(NBACK.n)}</button>`:`<span class="ss" style="margin:0">${esc(rgT(a))}</span>`}<button class="x" id="x-fd-x" aria-label="닫기">×</button></div>
   <h2 id="x-fd-t" style="margin:0">${esc(window.hcComplex(a)?.alias[0]||a.n)}</h2>
   ${window.hcComplex(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}　지번 · ${esc(a.jb)}</p>`:''}
-  <p class="akv"><b>${esc(h.ty)}</b>${a.yr?' · '+esc(String(a.yr).replace(/년\s*$/,''))+'년':''}${a.st?' · '+esc(a.st)+'역'+(a.w!=null?' 걸어서 '+a.w+'분':''):''}</p>
+  <p class="akv"><b>${esc(h.ty)}</b>${a.yr?' · '+esc(String(a.yr).replace(/년\s*$/,''))+'년'+(new Date().getFullYear()>a.yr?' (지은 지 '+(new Date().getFullYear()-a.yr)+'년)':''):''}${a.st?' · '+esc(a.st)+'역'+(a.w!=null?' 걸어서 '+a.w+'분':''):''}</p>
   <button class="chip x-fd-sv" aria-live="polite" data-fdsave="${esc(id)}" aria-pressed="${on}">${dealHeartLabel(on)}</button>
   <p class="fd-heart-note" role="status"></p>
   ${window.X_priceHead(a,u.ar,u.tr.filter(t=>t[0]===u.tr.at(-1)[0]),window.X_lowNote(u.tr))}
