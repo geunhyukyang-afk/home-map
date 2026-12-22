@@ -1594,6 +1594,19 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 </head>
 <body>
 <div id="gate"><p id="hcBoot" role="status">앱을 준비하고 있어요</p></div>
+<script>
+// 앱 모양의 확인 창. 취소, 바깥, 뒤로 가기는 모두 '아니요'로 본다.
+window.X_ask=(text,yes='확인')=>new Promise(done=>{
+ const was=document.activeElement,d=document.createElement('dialog'),[head,...rest]=String(text).split('\n'),h=document.createElement('h2'),row=document.createElement('div'),no=document.createElement('button'),ok=document.createElement('button');
+ d.className='askBox';d.setAttribute('role','alertdialog');h.textContent=head;h.id='askHead';d.setAttribute('aria-labelledby','askHead');d.append(h);
+ if(rest.length){const p=document.createElement('p');p.textContent=rest.join(' ');d.append(p)}
+ no.type=ok.type='button';no.textContent='취소';ok.textContent=yes;ok.className='ok';row.append(no,ok);d.append(row);
+ let answer=false;ok.onclick=e=>{e.stopPropagation();answer=true;d.close()};no.onclick=e=>{e.stopPropagation();d.close()};
+ d.onclick=e=>{e.stopPropagation();if(e.target===d)d.close()};
+ d.onclose=e=>{e.stopPropagation();d.remove();if(was?.isConnected)was.focus({preventScroll:true});done(answer)};
+ document.body.append(d);d.showModal();no.focus({preventScroll:true})
+});
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2446,7 +2459,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v105.36</div></section>');
+    '<div class="version">커플부동산 · v105.37</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2465,7 +2478,7 @@ window.alert=m=>{
     };
     $i('gout').onclick=async e=>{
       const btn=e.currentTarget;btn.disabled=true;
-      if(!confirm('이 기기에서 로그아웃할까요? 기기에만 저장한 임시 자료는 지워질 수 있습니다.')){btn.disabled=false;return}
+      if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){btn.disabled=false;return}
       try{await Promise.race([window.hcAway?.(),new Promise(done=>setTimeout(done,1500))]);await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
       catch{btn.disabled=false;alert('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     };
@@ -2996,7 +3009,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.36.a529ba384026';
+  const installed='v105.37.9eb3b9a02fd8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5418,10 +5431,10 @@ function openCalendar(visit=null,focusPlan=null){
   // Keep the draft in this dialog only. Compare actual form values so undoing an edit clears the guard.
   const draft=()=>JSON.stringify(['title','day','time','place','kind'].map(k=>form.elements[k].value));
   const start=draft();
-  leaveEdit=()=>{
+  leaveEdit=async()=>{
    if(!active()||busy||!editing)return;
    if((draft()!==start||Array.from(form.elements).some(e=>e.validity?.badInput))&&
-      !confirm('저장하지 않은 변경 사항을 버리고 달력으로 돌아갈까요?'))return;
+      (!await window.X_ask('고친 내용을 저장하지 않고 달력으로 돌아갈까요?','돌아가기')||!active()||busy||!editing))return;
    editing=false;draw()
   };
   const context=find('.planContext');
@@ -5455,7 +5468,7 @@ function openCalendar(visit=null,focusPlan=null){
    if(link)Object.assign(item,link);
    if(!remove&&!validPlan(item)){message('일정 이름과 날짜를 확인해 주세요.',true);return}
    if(!remove&&source&&!link&&original&&!confirm(label+'\n저장하면 두 사람의 달력에서 단지 링크가 사라져요. 링크 없이 저장할까요?'))return;
-   if(remove&&!confirm('이 일정을 두 사람의 달력에서 삭제할까요?'))return;
+   if(remove&&!await window.X_ask('이 일정을 달력에서 지울까요?\n함께 쓰는 달력이면 상대에게서도 사라져요.','지우기'))return;
    busy=true;for(const el of box.querySelectorAll('button,input'))el.disabled=true;
    message('저장하고 있어요.');
    let conflict=false;
@@ -6230,7 +6243,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v105.36';let isAdmin=false;
+const BUILD='v105.37';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11210,7 +11223,7 @@ document.addEventListener('click',async ev=>{
     pfStep(step)
   }
   else if(b.dataset.pfx){
-    if(profileSaving||($('pf')?.dataset.unsaved&&!confirm('작성 중인 내용을 지우고 닫을까요?')))return;
+    if(profileSaving||($('pf')?.dataset.unsaved&&!await window.X_ask('적던 내용을 저장하지 않고 닫을까요?','닫기')))return;
     window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;store.set('hc-pfd',null);renderUs()}
   else if(b.dataset.setgo){const k=b.dataset.setgo;OPEN.add(k);renderUs();const go=()=>{const d=document.querySelector(`details[data-k="${k}"]`);if(d){d.open=true;scrollTo(0,Math.max(0,d.getBoundingClientRect().top+scrollY-76))}};setTimeout(go,160);setTimeout(go,450)}
   else if(b.dataset.myed){clearTimeout(tt);$('toast').classList.remove('on');PFS=/^s\d$/.test(b.dataset.myed)?+b.dataset.myed[1]:0;editPro=true;OPEN.add('my-det');backToVs=tab==='apt'&&AVW==='rank'&&RK==='vs';if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
@@ -11225,7 +11238,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.rk){RK=b.dataset.rk;store.set('hc-rk',RK);renderApt()}
   else if(b.dataset.tkf){TKF=b.dataset.tkf;renderApt()}
   else if(b.dataset.tkp){TKP=b.dataset.tkp;store.set('hc-tkp',TKP);TKQ='';renderApt()}
-  else if(b.dataset.cdel){if(confirm('이 글을 지울까요?'))db.doc('comments/'+b.dataset.cdel).delete().catch(()=>toast('지울 권한이 없어요'))}
+  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','지우기'))db.doc('comments/'+b.dataset.cdel).delete().catch(()=>toast('지울 권한이 없어요'))}
   else if(b.dataset.rt){
    const id=b.dataset.rt;
    if(!RT.includes(id)&&RT.length>=6){toast('최대 6곳이에요');return}
@@ -11261,7 +11274,7 @@ document.addEventListener('click',async ev=>{
   else if(b.id==='close'){$('sheet').close()}
   else if(b.id==='hbr'){
     if(intakeSaving||opinionBusy||document.querySelector('#pf[aria-busy=true]'))return;
-    if(((document.querySelector('#pf,#sf0')&&window.homeChanged)||svDraft||BRT)&&!confirm('작성 중인 내용이 있어요. 저장하지 않고 홈으로 갈까요?'))return;
+    if(((document.querySelector('#pf,#sf0')&&window.homeChanged)||svDraft||BRT)&&!await window.X_ask('적던 내용을 저장하지 않고 홈으로 갈까요?','홈으로'))return;
     if(editPro){clearProfilePlaces();PFS=0;store.set('hc-pfd',null)}
     if(document.querySelector('#sf0')&&window.homeChanged)clearIntakeDraft();
     for(const key of ['wkq0','wkq1']){PFChoice.delete(key);delete PFLL[key]}
@@ -13746,7 +13759,7 @@ async function showAlbum(el){
    item.className='wt-pi';const preview=photoBlob(file),u=URL.createObjectURL(preview);img.onload=img.onerror=()=>URL.revokeObjectURL(u);img.src=u;img.alt='직접 넣은 매물 사진 '+(i+1);
    del.type='button';del.className='wt-lk';del.textContent=(i+1)+' / '+photos.length+' · 이 사진 지우기';
    del.onclick=async()=>{
-    if(del.disabled||!confirm((i+1)+'번째 사진을 지울까요?'))return;
+    if(del.disabled||!await window.X_ask((i+1)+'번째 사진을 지울까요?','지우기'))return;
     del.disabled=true;
     try{
      const message=await editAlbum(el,{index:i,count:photos.length,type:preview.type,bytes:await preview.arrayBuffer()});
@@ -14248,7 +14261,7 @@ async function drawPlans(d){
       del.type='button';del.className='x-hm-bt';del.textContent='지우기';
       del.setAttribute('aria-label',t.textContent+' 사진 지우기');
       del.onclick=async()=>{
-        if(del.disabled||!confirm(t.textContent+'\n이 사진을 지울까요?'))return;
+        if(del.disabled||!await window.X_ask(t.textContent+'\n이 사진을 지울까요?','지우기'))return;
         const alert=d.querySelector('.x-hm-warn');
         del.disabled=true;
         try{
@@ -14478,8 +14491,8 @@ function erasePhotos({db,key},write){
 }
 async function eraseDevice(){
  if(erasing)return;
- if(!confirm('현재 계정과 커플 공간에서 이 기기에 저장한 자료를 지울까요? 함께 저장한 프로필, 찜, 댓글은 남아요.'))return;
- if(!confirm('사진과 기기 기록은 내려받기 파일에 포함되지 않아요. 다른 탭도 새로고침되어 작성 중인 내용이 사라져요. 지우면 복구할 수 없어요. 삭제할까요?'))return;
+ if(!await window.X_ask('이 기기에 저장한 자료를 지울까요?\n함께 저장한 프로필, 찜, 댓글은 남아요.','다음'))return;
+ if(!await window.X_ask('지우면 되돌릴 수 없어요. 정말 지울까요?\n사진과 기기 기록은 내려받은 파일에도 없어요. 다른 창에 적던 내용도 사라져요.','지우기'))return;
  const opened=[];
  let stage='확인',done=false;
  erasing=true;eraseMessage='';myDraw();
@@ -16312,6 +16325,7 @@ html[data-design] body :is(#sf0,#pf) label[data-won]::before{content:attr(data-w
 html[data-design] body #inWait{background:none!important;border:0;box-shadow:none;padding:0}html[data-design] body #inWait .inHead{padding:22px 2px 0}html[data-design] body #inWait .inHead h3{font-size:24px;line-height:1.35}html[data-design] body #inWait .intake{display:grid;gap:18px;background:#fff;border-radius:20px;padding:20px 18px}
 .favFit{display:block;font-size:15px;font-weight:700;color:#191F28;margin-top:4px}.favFit[data-ok=false]{color:#A33A17}
 html[data-design] body .rsvGo{min-height:44px;padding:0;margin:-4px 0 8px;border:0;background:none;color:#A33A17;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+html[data-design] body dialog.askBox{width:min(340px,calc(100vw - 40px));margin:auto;padding:24px 20px 20px;border:0;border-radius:22px;background:#fff;color:#191F28;box-shadow:0 18px 50px rgba(25,31,40,.22)}.askBox h2{margin:0;font-size:19px;line-height:1.45;font-weight:700;word-break:keep-all}.askBox p{margin:8px 0 0;font-size:15px;line-height:1.55;color:#4E5968;word-break:keep-all}.askBox div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}html[data-design] body .askBox button{min-height:52px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font:inherit;font-size:16px;font-weight:700}html[data-design] body .askBox button.ok{background:var(--brand);border-color:var(--brand)}
 .loanHow{font-size:13px;color:#4E5968}
 .payLine{display:block;font-size:15px;line-height:1.5;color:#191F28;margin-bottom:2px}
 html[data-design] body .mapResults .mapNotice{background:#fff;color:#4E5968;border:0;border-radius:14px}html[data-design] body .mapResults>.h3b{margin-top:6px;padding-top:0}
