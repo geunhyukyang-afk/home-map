@@ -1239,7 +1239,7 @@ html[data-design] .hcrow div b{white-space:normal}
 #calc .xb-cin{align-items:end;gap:12px}
 #calc input,#calc select{min-height:46px;font-size:16px}
 #cashSource{display:block;font-size:13px;font-weight:500;color:var(--mid);line-height:1.5;margin-top:5px}
-#sheet .loanBasis:has(+.loanFields input[aria-invalid=true]){background:#fff1ef;color:#942d23}
+#sheet .loanBasis:has(~.loanFields input[aria-invalid=true]){background:#fff1ef;color:#942d23}
 #calcError{color:#9c3023;line-height:1.6;font-size:14px}
 #calc [aria-invalid=true]{box-shadow:inset 0 0 0 2px #af3729}
 .calcIntro,.cashEstimate,.taxBasis p{font-size:14px;line-height:1.6;color:var(--mid);overflow-wrap:anywhere}
@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.64</div></section>');
+    '<div class="version">커플부동산 · v104.65</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.64.ca07a9ff0a01';
+  const installed='v104.65.5cc56be247e7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4161,7 +4161,9 @@ window.editMyHome=n=>{
 const shortcuts=[['heart','관심 단지','fav'],['route','임장','route'],['date','우리 달력','calendar'],['date','청약','week'],['calc','계산기','calc'],['grid','전체 메뉴','all']];
 function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
- return '<div class="myHub"><div class="mineID"><i>'+hubIcon('person')+'</i><div class="sessionID"><b>'+name+'</b><small>'+esc([session?.kind,session?.email].filter(Boolean).join(' · '))+'</small></div><button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button></div>'+
+ const linked=!!window.hcPairMember?.(me);
+ const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>나</span><span>상대</span></span>':'<i>'+hubIcon('person')+'</i>';
+ return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>둘이 연결됨</strong>':'')+'<b>'+name+'</b><small>'+esc([session?.kind,session?.email].filter(Boolean).join(' · '))+'</small></div><button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button></div>'+
  `<button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>`+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div></div>'
 }
@@ -5309,7 +5311,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.64';let isAdmin=false;
+const BUILD='v104.65';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6084,6 +6086,17 @@ function hidHTML(a,P,ln){
   const ar=a.ar||59,m=PRO?.money||{},BC=buyCost(P,ar,m.first),tx=BC.tax,
     br=BC.br,lg=BC.reg,fee=Math.max(0,tx)+br+lg,pen=Math.round(ln*.012);
   return `<div class="ckt" style="margin-top:12px">${ckr('b','부대비용',`취득 관련 세금 ${kr(Math.max(0,tx))}${BC.cut?' (감면 가정)':''} · 중개보수 ${kr(br)} · 법무·채권 ${kr(lg)}`,kr(fee))}${ln?ckr('b','금리 확정 시점','잔금일 기준 · KB시세도 잔금 직전 값 적용',''):''}${ln?ckr('b','중도상환수수료','3년 내 상환 시 약 1.2%',kr(pen)):''}</div>`;
+}
+function paymentCard(c){
+ const o=c.q?.best;
+ if(!aCash()||!o?.ok||!(c.P>0)||!Number.isFinite(o.amt)||!Number.isFinite(o.pay)||o.amt<0||o.amt>c.P||o.pay<0)return '';
+ const ratio=Math.round(100*o.amt/c.P);
+ return `<section class="paymentCard" aria-label="월 상환 예시">
+  <div><b>매달 갚는 돈 · 예시</b><strong>월 ${o.amt?won(o.pay)+'원':'0원'}</strong>
+   <small>${o.cashOnly?'대출 없이 계산':esc(o.n||'대출 상환')+(Number.isFinite(o.r)?' · 연 '+o.r+'%':'')+' · 30년'}</small></div>
+  <div class="loanRing" style="--share:${ratio}%"><b>${ratio}%</b><small>대출 비중</small></div>
+  <small>매수가 ${kr(c.P)}원 중 대출 ${o.amt?kr(o.amt)+'원':'없음'} · 부대비용 별도</small>
+ </section>`
 }
 function loanFigures(a,c){
  return `<details class="more"><summary>대출 한도·상품 비교</summary><div id="aq-${a.id}">${aqHTML(a)}</div><p class="nt">입력 조건으로 계산한 예시입니다. 적용 금리와 자격은 은행에서 확인해 주세요.</p></details>
@@ -7344,11 +7357,14 @@ function visitStatus(){
 function visitAudience(members){
  if(!window.hcVisitMatches?.(members)||visitStatus())throw Error('visit scope changed')
 }
+function checkProgress(label,count,kind){
+ return `<span class="${kind}"><span>${label}</span> <progress aria-label="${label} 임장 체크" value="${count}" max="${CKL.length}"></progress><b>${count}/${CKL.length}</b></span>`
+}
 function visitMeter(id){
  const status=visitStatus(),peer=window.hcVisitScope?.()?.partner;
  if(status)return `<span role="status" class="visitStatus">${esc(status)}</span>`;
  if(!peer||!window.hcPairMember?.(peer))return '';
- return `<span class="visitPeer">상대 ${ckOf(peer,id).length}/${CKL.length}</span>`
+ return checkProgress('상대',ckOf(peer,id).length,'visitPeer')
 }
 function syncVisitChecks(){
  const box=$('sh')?.querySelector('.ckf[data-visit-id]');
@@ -7364,12 +7380,14 @@ function syncVisitChecks(){
 addEventListener('hc-visit-scope',syncVisitChecks);
 function ckHTML(a){
  const id=a.id,my=ckOf(me,id),blocked=!!visitStatus();
- const expanded=$('sheet').open&&$('sh').querySelector('.ckf[open]')?.dataset.visitId===id;
+ const previous=$('sheet').open&&$('sh').querySelector('.ckf[open]');
+ const expanded=previous?.dataset.visitId===id;
+ const closed=expanded?[...previous.querySelectorAll('details[data-check-group]:not([open])')].map(d=>d.dataset.checkGroup):[];
  return `<details class="ckf" data-visit-id="${esc(id)}"${expanded?' open':''}>
-  <summary><b>임장 체크</b><span class="visitMine">나 ${my.length}/${CKL.length}</span></summary>
+  <summary><b>임장 체크</b>${checkProgress('나',my.length,'visitMine')}</summary>
   <div class="visitLine"><span>단지 공통${Number.isFinite(a.ar)&&a.ar>0?' · <span class="visitSize">전용 '+a.ar+'㎡</span>':''}</span><span class="visitMeter">${visitMeter(id)}</span></div>
   <p class="nt">이 단지의 모든 평형에서 같은 목록을 써요. 체크한 개수는 연결한 상대와 공유돼요.</p>
-  ${CKG.map(([g,I])=>`<p class="ckg">${g}</p><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div>`).join('')}</details>`
+  ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}</details>`
 }
 const GD={buy:['매매',[['돈 확인','은행에서 대출 한도 먼저 (DSR·KB시세)'],['임장','낮·밤·출근 시간 한 번씩'],['등기부','근저당·압류·소유자 확인'],['가계약','계좌 주인 = 등기부 소유자'],['계약','특약: 하자·옵션·잔금일'],['대출 신청','잔금 1~2달 전'],['잔금·등기','취득세는 60일 안 · 생애최초 감면'],['전입신고','이사 날 바로']],['토허제 지역은 허가 먼저','KB보다 비싸면 차액은 현금','시세보다 8%↑ 싼 매물은 허위 의심']],
  jeon:['전세',[['시세 확인','전세가율 70% 넘으면 위험'],['등기부','근저당 + 전세금 ≤ 집값 70%'],['집주인 세금','국세·지방세 체납 열람'],['보증보험','HUG 가입 되는 집인지 먼저'],['계약','특약: 잔금 전 대출·매도 금지'],['잔금 날','전입신고 + 확정일자 같은 날'],['보증보험 가입','입주 후 바로']],['깡통전세·신탁 등기 조심','계약금은 집주인 계좌로만']],
@@ -8366,6 +8384,7 @@ function loanOwner(d){return d.uid===me&&d.db===db&&d.scope===filterScope()&&!!w
 function loanNotice(d,state,message){
  const stop=state!=='ok',conflict=state==='conflict',box=$('sheet');
  $('loanFigures').hidden=stop;
+ $('loanIllustration').hidden=stop;
  $('loanRetry').hidden=state!=='failed';
  $('loanLoad').hidden=!conflict;
  $('loanError').textContent=stop?message:'';
@@ -8379,6 +8398,7 @@ function loanNotice(d,state,message){
 function updateLoanFigures(d,a,notice){
  const c=aClass(a),fig=$('loanFigures'),expanded=fig.querySelector('details')?.open;
  $('sheet').querySelector('.loanBasis').innerHTML=describePrice(a);
+ $('loanIllustration').innerHTML=paymentCard(c);
  fig.innerHTML=loanFigures(a,c);
  if(expanded&&fig.querySelector('details'))fig.querySelector('details').open=true;
  const b=$('sheet').querySelector('.acn div:first-child b');
@@ -8536,7 +8556,7 @@ function aSheet(){
    ${a.ask?`<h3 class="h3b">매물 호가</h3>${fakeHTML(a,a.ask[0],'제일 싼 매물')}<div class="ai"><div><span>호가 범위</span><b>${a.ask[0]>0?kr(a.ask[0])+' 원':'미확인'}${a.ask[1]>0&&a.ask[1]!==a.ask[0]?' ~ '+kr(a.ask[1])+' 원':''}</b></div>${a.ask[2]?`<div><span>매물수</span><b>${a.ask[2]}개</b></div>`:''}</div>`:''}
    ${a.lst&&a.lst.length?`<h3 class="h3b">확인 매물 <small>직접 확인한 매물</small></h3><div class="ai">${a.lst.map(l=>`<div><span>전용 ${Math.round(l[0]/3.3058)}평 · ${esc(l[3]||'')}${l[2]?' · 관리비 '+l[2]+'만':''}${l[4]?`<small style="display:block;color:var(--sub);font-size:13px;margin-top:2px">${esc(l[4])}</small>`:''}</span><b style="white-space:nowrap">${kr(l[1])}</b></div>`).join('')}</div>`:''}
    ${volHTML(a)}${pyHTML(a)}${SL('sheet-price',a,c)}${lnkGrid(a)}`,
-   loan:()=>`<div class="loanBasis" aria-live="polite">${describePrice(a)}</div>
+   loan:()=>`<div class="loanBasis" aria-live="polite">${describePrice(a)}</div><div id="loanIllustration">${paymentCard(c)}</div>
    <div class="loanFields"><label class="pf">매수가 (억원)<input data-aap="${a.id}" inputmode="decimal" value="${esc(AAP[priceSlot(a)]||'')}" placeholder="${priceSource(a).hi/10000||'선택'}" aria-describedby="loanError loanStatus"></label><label class="pf">KB시세 (억원)<input data-akb="${a.id}" inputmode="decimal" value="${esc(AKB[priceSlot(a)]||'')}" placeholder="직접 입력" aria-describedby="loanError loanStatus"></label></div>
    <p class="nt" id="loanError" role="alert"></p>
    <div id="loanStore"><span id="loanStatus" role="status">이 기기에만 저장돼요.</span>
@@ -12462,7 +12482,7 @@ html[data-design="7"] #p-us .myHub,html[data-design] .myHub{background:transpare
 .cashEstimate p{color:#6B7684}
 .cashEstimate .budgetRule{color:#2B3A4A;border-left-color:#F08A6C}
 #sheet #loanStore button{color:#2B3A4A;border-color:#E7EAEE;background:#F1F3F6}
-#sheet .loanBasis:has(~ #loanError:not(:empty)),#sheet .loanBasis:has(+.loanFields input[aria-invalid=true]){background:#FFF0EB;color:#8F3F2E;font-weight:700}
+#sheet .loanBasis:has(~ #loanError:not(:empty)),#sheet .loanBasis:has(~.loanFields input[aria-invalid=true]){background:#FFF0EB;color:#8F3F2E;font-weight:700}
 
 /* bottom sheet / dialogs */
 dialog{background:#FFFFFF;border-radius:24px 24px 0 0}
@@ -12766,6 +12786,40 @@ html body :where(button,a,input,summary):focus-visible{outline:3px solid #8f3012
 html[data-design] body #x-fd-dlg .sh [data-fdopen]:not([data-direct-loan]){background:#fff1e8!important;color:#892d0b!important;box-shadow:none}
 html[data-design] body #x-fd-dlg .sh [data-direct-loan],html[data-design] body #sheet .sh .coupleNext [data-plan-visit],html[data-design] body #ourCalendar .planWrap .planPrimary{background:var(--primary)!important;color:white!important}
 html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!important;color:white!important}
+</style>
+<style id="renewal-65">
+#sheet .paymentCard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:21px;background:linear-gradient(130deg,#ffecdf,#ffd3c2);color:var(--plum);padding:16px;margin:14px 0;word-break:keep-all;overflow-wrap:anywhere}
+#sheet .paymentCard>div:first-child{flex:1 1 8em;min-width:0}
+#sheet .paymentCard strong{display:block;font-size:clamp(1.5rem,7vw,2rem);font-weight:750;line-height:1.32;letter-spacing:-.03em;margin:7px 0}
+#sheet .paymentCard b{font-size:var(--label)}
+#sheet .paymentCard small{color:#483647;display:block;font-size:var(--caption);line-height:1.45}
+#sheet .paymentCard>small{flex-basis:100%;border-top:1px solid #b3563b42;padding-top:10px}
+#sheet .loanRing{display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:50%;background:radial-gradient(closest-side,#fff6f0 84%,transparent 86%),conic-gradient(#c4451d var(--share),#efbaa4 0);width:5.3em;height:5.3em;max-width:100%}
+#sheet .loanRing b{font-size:1.26em}
+#sheet .ckf>summary{display:grid;gap:12px;padding-bottom:6px}
+#sheet .ckf .visitLine{display:flex;flex-direction:column-reverse;align-items:stretch}
+#sheet .ckf .visitMine,#sheet .ckf .visitPeer{display:grid;grid-template-columns:minmax(2em,auto) 1fr auto;align-items:center;gap:10px;border-radius:12px;padding:8px 10px;font-variant-numeric:tabular-nums}
+#sheet .ckf progress{appearance:none;border:0;border-radius:9px;overflow:hidden;height:10px;width:100%;background:#fff;color:inherit;accent-color:currentColor}
+#sheet .ckf progress::-webkit-progress-bar{background:#fff}
+#sheet .ckf progress::-webkit-progress-value{background:currentColor;border-radius:8px}
+#sheet .ckf summary.ckg{display:flex;font-size:var(--normal);cursor:pointer;min-height:48px;justify-content:space-between}
+#sheet .ckf .ckg span{margin-left:auto;color:var(--muted);font-size:var(--label)}
+#p-us #usv .myHub .mineID{background:white;gap:10px;padding:16px}
+#p-us #usv .mineID .sessionID{min-width:0;flex:1;overflow-wrap:anywhere}
+#p-us #usv .sessionID strong{font-size:var(--normal);font-weight:750}
+#p-us #usv .sessionID strong+b{font-size:var(--label)}
+#p-us #usv .pairAvatar{display:flex;font-size:var(--caption);font-weight:700}
+#p-us #usv .pairAvatar span{display:grid;place-items:center;width:3.1em;height:3.1em;border-radius:50%;background:#ffd2bc;border:2px solid #fff;color:#82270c}
+#p-us #usv .pairAvatar span+span{margin-left:-.45em;background:#e2d7ff;color:#483487}
+#p-us #usv .myQuick button:nth-child(n) svg{background:#dcf6e9;stroke:#13664f}
+@media(max-width:345px){#p-us #usv .myHub .mineID{padding:12px 9px;gap:5px;flex-wrap:wrap}}
+#sheet .ckf>summary{grid-template-columns:minmax(0,1fr) auto;justify-content:stretch}
+#sheet .ckf>summary:after{grid-row:1;grid-column:2}
+#sheet .ckf .visitMine{grid-column:1/-1;width:100%;box-sizing:border-box}
+#sheet .ckf .visitPeer,#sheet .ckf progress{min-width:0}
+#sheet .loanBasis{scroll-margin-top:68px}
+#p-us #usv .mineID .sessionID strong{display:block;margin-bottom:3px}
+#p-us #usv .mineID .sessionID strong+b{display:block;font-size:var(--label);color:var(--muted)}
 </style>
 </body>
 </html>
