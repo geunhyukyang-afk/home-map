@@ -2428,7 +2428,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.83</div></section>');
+    '<div class="version">커플부동산 · v104.84</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2906,7 +2906,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.83.5964e807209f';
+  const installed='v104.84.7038332579bb';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4541,7 +4541,8 @@ function openSharedCatalog(){
        NATL[source.f].some(e=>e.id===target.home&&e.sg===target.area)){
       linkedCatalogId=target.home;natMerge();return
     }
-    if(!source||Array.isArray(NATL[source.f])){
+    if(source&&source.vn&&!natVilla&&Array.isArray(NATL[source.f])){natVilla=true;linkedCatalogFetch=''}
+    if(!source||natHas(source.f)){
       if(linkedCatalogNotice!==key){linkedCatalogNotice=key;toast('공유된 단지를 찾지 못했어요. 링크를 확인해 주세요.')}
       return
     }
@@ -5673,7 +5674,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.83';let isAdmin=false;
+const BUILD='v104.84';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6684,7 +6685,7 @@ function areaList(sd){
 }
 function areaHomes(){
  const {sd,sg}=mapSpot,L=NATL[NAT.d[sd].f],key=[sd,sg,AF.kind==='villa'].join();
- if(!Array.isArray(L))return null;
+ if(!natHas(NAT.d[sd].f))return null;
  if(areaCache.key!==key||areaCache.from!==L){
   const own=new Map(APT.filter(a=>a.sg===sg).map(a=>[a.identity,a])),day=a=>{const [y,m]=String(a.tr.at(-1)[0]).split('.').map(Number);return y*12+m};
   areaCache={key,from:L,rows:L.filter(e=>e.sg===sg&&e.exact&&e.tr?.length&&isVl(e)===(AF.kind==='villa')).map(e=>{const a=own.get(e.identity)||{...e};if(!own.has(e.identity))szUse(a);return a}).sort((a,b)=>day(b)-day(a)||a.n.localeCompare(b.n,'ko'))}
@@ -6721,7 +6722,7 @@ function areaMap(head){
  (one&&rows.length?'<p class="nt">신고된 실거래예요. 지금 나온 매물은 아니에요. 최근 계약부터 보여요.</p>':'')+
  shown.map(({a,c})=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+NAT.d[sd].f+'"><b>'+esc(a.n)+'</b><small>'+esc(a.rg)+' '+esc(a.jb||'')+'</small><small>전용 '+a.ar+'㎡ · '+kr(c.P)+' · '+esc(mapPriceLabel(a))+'</small></button></div>').join('')+
  (shown.length<rows.length?'<button type="button" data-hmore class="goRide">단지 더 보기 · '+(rows.length-shown.length)+'곳 남음</button>':'')+
- (msg?'':'<p class="nt">'+natFresh()+'</p>')+
+ (msg?'':natLive())+
  '<button class="goRide" data-avw="find">이름으로 단지 찾기</button></section>'
 }
 // 겹치는 단추를 밀어 떼어 놓는다. 시도와 시군구는 서로 가려지면 고를 수 없다.
@@ -7971,18 +7972,29 @@ async function natJSON(path){
   return await r.json()
  }finally{clearTimeout(timer)}
 }
+// 빌라는 수가 많아 따로 담겨 있다. 빌라를 볼 때만 받고, 한 번 필요해지면 그 뒤로는 함께 받는다.
+const natVillas=new Set();let natVilla=false;
+const villaOn=()=>natVilla||(natVilla=AF.kind==='villa'||afDraft?.af?.kind==='villa');
+const natDef=f=>regions().find(r=>r.f===f);
+const natHas=f=>Array.isArray(NATL[f])&&(!villaOn()||natVillas.has(f)||!natDef(f)?.vn);
+function natRows(rows,count,def){
+ if(!Array.isArray(rows)||rows.length!==count||rows.some(a=>!a?.exact||!a.identity||!a.id||!Object.hasOwn(def.sg,a.sg)||!Array.isArray(a.tr)||!a.tr.length))throw Error('incomplete');
+ for(const a of rows)if(typeof a.n==='string'&&a.n.includes('&'))a.n=a.n.replace(/&amp;/g,'&').replace(/&lt;/g,'〈').replace(/&gt;/g,'〉');
+ return rows
+}
 function readRegion(f){
- if(Array.isArray(NATL[f]))return Promise.resolve(true);
- if(natRequests.has(f))return natRequests.get(f);
- const def=regions().find(r=>r.f===f);
+ if(natHas(f))return Promise.resolve(true);
+ if(natRequests.has(f))return natRequests.get(f).then(ok=>ok&&!natHas(f)?readRegion(f):ok);
+ const def=natDef(f);
  if(!def)return Promise.resolve(false);
- NATL[f]='wait';natFailures.delete(f);
- const task=natJSON(f).then(rows=>{
-  if(!Array.isArray(rows)||rows.length!==def.n||rows.some(a=>!a?.exact||!a.identity||!a.id||!Object.hasOwn(def.sg,a.sg)||!Array.isArray(a.tr)||!a.tr.length)||
-     new Set(rows.map(a=>a.identity)).size!==rows.length)throw Error('incomplete');
-  for(const a of rows)if(typeof a.n==='string'&&a.n.includes('&'))a.n=a.n.replace(/&amp;/g,'&').replace(/&lt;/g,'〈').replace(/&gt;/g,'〉');
-  NATL[f]=rows;return true
- }).catch(()=>{delete NATL[f];natFailures.add(f);return false})
+ const kept=Array.isArray(NATL[f])?NATL[f]:null,villa=villaOn()&&def.vn>0&&!natVillas.has(f);
+ if(!kept)NATL[f]='wait';natFailures.delete(f);
+ const task=Promise.all([kept||natJSON(f).then(rows=>natRows(rows,def.n,def)),
+  villa?natJSON('v'+f).then(rows=>{for(const a of rows){a.exact=true;a.nat=1;a.ty='빌라';a.identity=a.identity||String(a.id).slice(1)}return natRows(rows,def.vn,def)}):[]]).then(([homes,more])=>{
+  const rows=more.length?homes.concat(more):homes;
+  if(new Set(rows.map(a=>a.identity)).size!==rows.length)throw Error('incomplete');
+  NATL[f]=rows;if(villa)natVillas.add(f);return true
+ }).catch(()=>{if(!kept)delete NATL[f];natFailures.add(f);return false})
  .finally(()=>natRequests.delete(f));
  natRequests.set(f,task);return task
 }
@@ -8003,12 +8015,12 @@ function natWant(){
 function natAuto(){
  if(!NAT)return;
  const wanted=natWant();
- for(const r of regions())if(!NATL[r.f]&&!natFailures.has(r.f)&&Object.keys(r.sg).some(c=>wanted.has(c)))readRegion(r.f).then(ok=>{if(ok)natMerge()});
+ for(const r of regions())if(!natHas(r.f)&&!natRequests.has(r.f)&&!natFailures.has(r.f)&&Object.keys(r.sg).some(c=>wanted.has(c)))readRegion(r.f).then(ok=>{if(ok)natMerge()});
  natMerge()
 }
 // 한 번에 비교하는 수가 정해져 있어 시군구마다 번갈아 담는다. 거래가 많은 도시로 쏠리지 않는다.
 let natLeft=0;
-const natBusy=()=>!!NAT&&Object.values(NAT.d).some(v=>NATL[v.f]==='wait'&&Object.keys(v.sg).some(c=>NATWANT.has(c)));
+const natBusy=()=>!!NAT&&Object.values(NAT.d).some(v=>natRequests.has(v.f)&&Object.keys(v.sg).some(c=>NATWANT.has(c)));
 function natEven(rows){
   natLeft=Math.max(0,rows.length-NATMAX);
   const first=[],areas=new Map(),villa=AF.kind==='villa';
@@ -8055,6 +8067,20 @@ function natFresh(today=planToday()){
  const wait=NAT.hold>0?'<br>위치를 확인하지 못한 단지 '+Number(NAT.hold).toLocaleString()+'곳은 아직 빠져 있어요.':'';
  return (days>2?'<b role="status">자동 갱신이 멈춘 지 '+days+'일 됐어요.</b> 마지막 갱신 ':'실거래 마지막 갱신 ')+esc(NAT.upd)+wait
 }
+// 수집 상황: 받은 신고 수(확인 전)와 앱에 올라온 단지 수를 나누어 보여 준다. 매시간 한 번 갱신된다.
+let natStatus=null;
+function natStatusLoad(){natJSON('status').then(s=>{if(Array.isArray(s?.regions)&&s.places&&typeof s.at==='string'){natStatus=s;document.querySelectorAll('[data-natlive]').forEach(e=>{e.outerHTML=natLive()})}}).catch(()=>{})}
+function natLive(){
+ if(!NAT)return '<div data-natlive hidden></div>';
+ const num=n=>Number(n||0).toLocaleString(),all=Object.values(NAT.d).flatMap(v=>Object.values(v.sg)),villa=all.reduce((s,x)=>s+(x[5]||0),0),apt=all.reduce((s,x)=>s+x[1],0)-villa;
+ const s=natStatus,p=s?.published,busy=s&&(!s.done||p?.later>0),plus=n=>n>0?' <em>+'+num(n)+'</em>':'';
+ const [done,total]=s?.regions||[0,1],share=s?Math.round((s.got.apt+s.got.villa)/Math.max(1,s.need.apt+s.need.villa)*100):0;
+ return '<div class="natLive" data-natlive role="status"><b><i class="'+(busy?'on':'')+'" aria-hidden="true"></i>'+(busy?'전국 실거래 업데이트 중':'전국 실거래 자료')+'</b>'+
+ '<p>지금 볼 수 있는 곳 · 아파트 <strong>'+num(apt)+'</strong>'+plus(p?.addApt)+' · 빌라 <strong>'+num(villa)+'</strong>'+plus(p?.addVilla)+'</p>'+
+ (s&&!s.done?'<div class="natBar" role="progressbar" aria-label="자료 받기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+share+'"><i style="width:'+share+'%"></i></div><p>시군구 '+total+'곳 중 '+done+'곳 다 받음 · 확인 전 아파트 '+num(s.places.apt)+'곳, 빌라 '+num(s.places.villa)+'곳</p>':
+  p?.later>0?'<p>위치를 확인하는 중 '+num(p.later)+'곳 · 다음 차례에 이어서 올라와요</p>':'')+
+ '<small>'+natFresh()+'<br>매시간 한 번 새로 받아요'+(s?' · '+esc(s.at)+' 확인':'')+'</small></div>'
+}
 function applyNatIndex(d){
  if(!d?.exact||!d.d||(!Object.keys(d.d).length&&!d.starter?.length)||new Set(Object.values(d.d).map(r=>r?.f)).size!==Object.keys(d.d).length||Object.values(d.d).some(r=>!r?.sg||!Number.isInteger(r.f)||!Number.isInteger(r.n)||r.n<0))throw Error('index');
  NAT=d;AUPD=d.upd;
@@ -8063,7 +8089,7 @@ delete document.documentElement.dataset.noTrades;
  for(const e of d.starter||[])if(e.exact&&e.identity&&e.tr?.length&&!APT.some(a=>a.identity===e.identity)){
   const o={...e,id:e.legacy||e.id,publicCatalogId:e.id,nat:0,seed:1};szUse(o);APT.push(o)
  }
- wlSync();natAuto();renderApt();openSharedCatalog()
+ wlSync();natStatusLoad();natAuto();renderApt();openSharedCatalog()
 }
 function natInit(){
  if(NAT)return Promise.resolve(true);
@@ -8079,7 +8105,7 @@ function focusCatalog(a){
  if(!a?.identity||!a.id||!a.nat||APT.some(x=>x.id===a.id))return;
  natFocus={a,id:a.id,u:null};natMerge()
 }
-window.X_fdEnv={focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
+window.X_fdEnv={natHas,natLive,needVilla:()=>{natVilla=true},focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-natgeo]'))natGeo()});
 const areaLabel=cd=>{
  const r=regions().find(x=>Object.hasOwn(x.sg,cd));
@@ -8244,7 +8270,7 @@ function filterResult(d){
  if(NAT&&!q.files.length&&!q.unresolved)failed++;
  for(const {sd,f} of q.files){
   const rows=NATL[f];
-  if(!Array.isArray(rows)){if(natFailures.has(f))failed++;else waiting=true;continue}
+  if(!natHas(f)){if(natFailures.has(f))failed++;else waiting=true;continue}
   loaded++;
   for(const a of rows){
    if(isVl(a)!==(d.af.kind==='villa')||!q.accepts(a,sd)||seen.has(a.identity))continue;
@@ -8292,13 +8318,13 @@ function searchCatalog(d,retry=false){
    if(NAT&&afLive(d))refreshPlaces(d);
    if(!NAT){updateCounts();return}
   }
-  const queue=queryScope(d.af,d.areas).files.filter(r=>!Array.isArray(NATL[r.f])&&(retry||!natFailures.has(r.f)));
+  const queue=queryScope(d.af,d.areas).files.filter(r=>!natHas(r.f)&&(retry||!natFailures.has(r.f)));
   async function worker(){
    while(current()&&queue.length){
     const {f}=queue.shift();await readRegion(f);
     if(current()&&afLive(d)&&$('afStatus')&&queue.length%3===0){
      const parts=queryScope(d.af,d.areas).files;
-     const complete=parts.filter(x=>Array.isArray(NATL[x.f])).length;
+     const complete=parts.filter(x=>natHas(x.f)).length;
      $('afStatus').textContent='선택 범위 검색 중 · '+complete+'/'+parts.length+'개 시도 확인'
     }
    }
@@ -11626,7 +11652,7 @@ const byId=id=>{if(!BY||!BY.has(id))homes();return BY.get(id)||null};
 const inFinder=()=>!!document.querySelector('#p-apt:not([hidden]) #x-fd-stock');
 const selectedFiles=()=>files().filter(r=>!fsd||fsd===r.sd);
 function finderState(){
- const scope=selectedFiles(),done=scope.filter(r=>Array.isArray(NATL[r.f])).length;
+ const scope=selectedFiles(),done=scope.filter(r=>E.natHas(r.f)).length;
  const missed=scope.filter(r=>FAIL.has(r.f)).length;
  const error=E.NAT?missed||!scope.length:E.indexFailed;
  return {total:scope.length,done,error,loading:!E.NAT?!error:done+missed<scope.length}
@@ -11645,7 +11671,7 @@ async function loadAll(){
  try{
   if(!E.NAT)await E.natInit();
   if(!active()||!E.NAT)return;
-  const queue=selectedFiles().filter(r=>!Array.isArray(NATL[r.f])&&!FAIL.has(r.f));
+  const queue=selectedFiles().filter(r=>!E.natHas(r.f)&&!FAIL.has(r.f));
   async function worker(){
    while(active()&&queue.length){
     const {f}=queue.shift();
@@ -11661,7 +11687,7 @@ function selectScope(){
 }
 function stockText(){
  if(!E.NAT)return E.indexFailed?'전국 목록을 받지 못했어요':'전국 자료를 불러오는 중이에요';
- return `전국 수록 ${files().reduce((n,r)=>n+r.n,0).toLocaleString()}곳 · 아파트와 빌라 합계<br>${esc(upd())}${E.NAT.archive?' · 수집일 미확인':''}<br>최근 신고가 빠질 수 있어요.`
+ return `${E.NAT.archive?'수집일 미확인 · ':''}최근 신고가 빠질 수 있어요.`
 }
 function progHTML(){
  const state=finderState();
@@ -11720,7 +11746,7 @@ function recentIssue(b,msg,choices=[]){
 }
 function listHTML(H){
   const words=term.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const filesPresent=files().length,known=new Set(files().filter(f=>Array.isArray(NATL[f.f])).map(f=>f.sd));
+  const filesPresent=files().length,known=new Set(files().filter(f=>E.natHas(f.f)).map(f=>f.sd));
   let M=H.filter(h=>(!filesPresent||known.has(h.sd))&&h.ty===ftype&&(!fsd||h.sd===fsd)&&words.every(w=>h.s.includes(w)));
   const status=finderState(),n=M.length.toLocaleString();
   const scope=(fsd||'전국')+' · '+ftype+' · ';
@@ -11734,7 +11760,7 @@ function findHTML(){
   return `<button class="link" data-avw="list" style="margin:0 0 6px">‹ 집 찾기</button>
   <div class="x-fd"><h3>실거래 검색</h3>${E.NAT?.archive?'<details><summary>첨부 실거래 자료 범위</summary><p class="nt">2026년 첨부본 · 아파트 3~12월, 남양주·노원구·기흥구 등 일부는 9~12월, 빌라는 10~12월입니다. 수집 범위 밖의 거래는 표시되지 않습니다.</p></details>':''}
   <div class="x-fd-knd" role="group" aria-label="집 종류">${['아파트','빌라'].map(k=>`<button data-fdty="${k}" aria-pressed="${ftype===k}">${k}</button>`).join('')}</div>
-  <p class="nt" id="x-fd-stock">${stockText(H)}</p><div id="x-fd-prog">${progHTML()}</div>
+  ${E.natLive()}<p class="nt" id="x-fd-stock">${stockText(H)}</p><div id="x-fd-prog">${progHTML()}</div>
   <div class="x-fd-q"><select id="x-fd-sd" aria-label="시도"><option value="">전국</option>${files().map(x=>`<option value="${esc(x.sd)}"${x.sd===fsd?' selected':''}>${esc(x.sd)}</option>`).join('')}</select><input type="search" id="x-fd-q" placeholder="지역 또는 단지명 검색" aria-label="지역 또는 단지명" value="${esc(term)}" autocomplete="off"></div>
   <div id="x-fd-resume"${term.trim()||fsd||ftype!=='아파트'?' hidden':''}>${resumeHTML()}</div>
   <p class="x-fd-cnt" id="x-fd-count" role="status">${l.cnt}</p><div id="x-fd-list">${l.html}</div>
@@ -11940,7 +11966,7 @@ const TRIED=new Set();
 function keepLoad(){
   if(!E.NAT)return;const need=new Set();
   for(const u of Object.keys(E.marks))for(const[k,v]of Object.entries(E.marks[u]||{}))if(k.startsWith('apt-')&&v&&v.i==='yes'&&v.nf!=null&&!APT.some(a=>a.id===k.slice(4)))need.add(+v.nf);
-  for(const f of need){if(!files().some(x=>x.f===f))continue;if(Array.isArray(NATL[f])){if(!TRIED.has('m'+f)){TRIED.add('m'+f);try{natMerge()}catch(e){}}continue}if(TRIED.has(f))continue;TRIED.add(f);getFile(f)}
+  for(const f of need){if(!files().some(x=>x.f===f))continue;if(Array.isArray(NATL[f])){if(!TRIED.has('m'+f)){TRIED.add('m'+f);try{natMerge()}catch(e){}}else if(!E.natHas(f)||!TRIED.has('v'+f)){TRIED.add('v'+f);E.needVilla();if(!E.natHas(f))getFile(f)}continue}if(TRIED.has(f))continue;TRIED.add(f);getFile(f)}
 }
 XAFTER.push(()=>{try{keepLoad()}catch(e){console.error(e)}});
 {let n=0;const t=setInterval(()=>{if(E.NAT||++n>30){clearInterval(t);try{keepLoad()}catch(e){}}},1000)}
@@ -11988,7 +12014,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.fdty){ftype=d.fdty;limit=6;document.querySelectorAll('[data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));repaint()}
+  if(d.fdty){ftype=d.fdty;limit=6;if(ftype==='빌라'){E.needVilla();setTimeout(loadAll,0)}document.querySelectorAll('[data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));repaint()}
   else if(b.id==='x-fd-more'){const n=limit;limit+=12;repaint();document.querySelectorAll('#x-fd-list .x-fd-it')[n]?.focus({preventScroll:true})}
   else if(b.id==='x-fd-retry'){for(const {f} of selectedFiles())FAIL.delete(f);selectScope()}
   else if(b.id==='x-fd-clr')clearRecent(b);
@@ -14395,6 +14421,17 @@ html[data-design] body #p-us #usv .myQuick button svg{box-sizing:border-box;widt
 #p-us #usv .myHub>.myr>b{flex:none;font-weight:650}
 #p-us #usv #peerShow>b{padding:5px 11px;border-radius:99px;background:#eee7e3;color:#4e485e}
 #p-us #usv #peerShow[aria-checked=true]>b{background:#dcf1e5;color:#14663f!important}
+/* 전국 자료 수집 상황 */
+.natLive{margin:12px 0;padding:14px 16px;border:1px solid #DADCE3;border-radius:16px;background:#fff;color:#211D2C;word-break:keep-all}
+.natLive>b{display:flex;align-items:center;gap:8px;font-size:15px}
+.natLive>b i{width:9px;height:9px;border-radius:50%;background:#2E8B57;flex:none}
+.natLive>b i.on{background:#D9480F;animation:natPulse 1.6s ease-in-out infinite}
+.natLive p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#4E485E}.natLive p strong{color:#211D2C;font-size:16px}
+.natLive em{font-style:normal;font-weight:700;color:#1D7044}
+.natLive small{display:block;margin-top:6px;font-size:13px;color:#5B556A}
+.natBar{height:8px;margin-top:10px;border-radius:99px;background:#ECEDF1;overflow:hidden}.natBar i{display:block;height:100%;border-radius:99px;background:#D9480F}
+@keyframes natPulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.natLive>b i.on{animation:none}}
 </style>
 </body>
 </html>
