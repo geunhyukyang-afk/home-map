@@ -1274,7 +1274,7 @@ html[data-design] .hcrow div b{white-space:normal}
 </style>
 <style>html[data-hc-pending] body > :not(#gate):not(#demoHome):not(#iosg){display:none!important}</style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F6F7F9">
+<meta name="theme-color" content="#FFEDE1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="커플부동산">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.57</div></section>');
+    '<div class="version">커플부동산 · v104.58</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.57.5f145df90f03';
+  const installed='v104.58.1701153c9df6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5293,7 +5293,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.57';let isAdmin=false;
+const BUILD='v104.58';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5871,7 +5871,7 @@ const kr=n=>{n=Math.round(n);if(Math.abs(n)<10000)return n.toLocaleString()+'만
 const arT=(v,includePy=false)=>{
  const n=typeof v==='number'||typeof v==='string'?Number(v):NaN;
  if(!Number.isFinite(n)||n<=0)return '면적 미확인';
- return includePy?n.toFixed(1)+'㎡ · 약 '+(n/3.3058).toFixed(1)+'평':Number(n.toFixed(1))+'㎡'
+ return n+'㎡'+(includePy?' · 약 '+(n/3.3058).toFixed(1)+'평':'')
 };
 const aCash=()=>MO().save||0;
 const aOf=(a,w)=>{const o=(a||{})[w]||{},ks=Object.keys(o).filter(k=>k!=='청약'&&k!=='합계');return ks.length?ks.reduce((t,k)=>t+(+o[k]||0),0):(+o.합계||0)};
@@ -8117,17 +8117,6 @@ store.recent=()=>{
 function doorsHome(recent,bar,search,note){
  const signed=!!window.hcOwnsDevice?.()&&$('gate')?.hidden;
  if(!signed)return '<section id="firstHome"></section>';
- const doors=`<svg class="pairDoors" aria-hidden="true" viewBox="0 0 92 72" fill="none">
- <path d="M4 63h85" stroke="#b98995" stroke-width="2" stroke-linecap="round"/>
- <path d="M15 62V33a17 17 0 0 1 34 0v29Z" fill="#793352"/>
- <path d="M23 62V34a10 10 0 1 1 20 0v28Z" fill="#a65b70"/>
- <path d="M44 62V33a17 17 0 0 1 34 0v29Z" fill="#f1a28e"/>
- <path d="M51 62V34a10 10 0 1 1 20 0v28Z" fill="#ffe2c1"/>
- <circle cx="37" cy="46" r="2.6" fill="#ffdc94"/><circle cx="57" cy="46" r="2.6" fill="#81415b"/>
- <path d="M46 17 39 10C33 4 41-2 46 5 52-2 60 4 54 10Z" fill="#b64469"/>
- <path d="m82 18 2-5 2 5 5 2-5 2-2 5-2-5-5-2Z" fill="#d98b46"/>
- <path d="M7 63c-8-6-3-12 1-9-2-11 9-13 9-2 9-2 8 9 1 11Z" fill="#719680"/>
- </svg>`;
  const priced=a=>a?.exact&&a.n&&a.rg&&a.id&&Number.isFinite(a.ar)&&a.ar>0&&a.tr?.some(t=>Number.isFinite(t[2])&&t[2]>0);
  const stock=APT.filter(priced);
  const filtered=stock.filter(inRg),personal=!!PRO&&aCash()>0;
@@ -8146,29 +8135,30 @@ function doorsHome(recent,bar,search,note){
  };
  const detail=a=>`data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"`;
  const edit=PRO?'data-aff="1"':'data-start-home';
- const lead=sample?`<button type="button" class="doorListing" ${detail(sample)}>
-   <span class="doorName">${esc(sample.n)} ${art('chevron-right')}</span>
-   <span class="doorArea">${esc(sample.rg||'')} · 전용 ${arT(sample.ar)}</span>
-   ${money(sample)}
+ const lead=sample?`<p class="doorStatus">국토교통부 실거래 신고 기준</p>
+ <button type="button" class="doorListing" ${detail(sample)}>
+  <span class="doorName">${esc(sample.n)} ${art('chevron-right')}</span>
+  <span class="doorArea">${esc(sample.rg||'')} · 전용 ${sample.ar}㎡</span>
+  ${money(sample).replace('<span class="doorMoney">','<span class="doorMoney"><em>실거래</em>')}
  </button>
- <p class="doorStatus">국토교통부 실거래 신고 기준</p>
- <p class="doorTime">계약 신고까지 30일이 걸려 최근 거래는 덜 반영될 수 있어요</p>`
+ <p class="doorTime">현재 호가 미확인 · 신고 기한은 30일로 최근 거래가 빠질 수 있어요.</p>`
  :`<p class="doorEmpty">${!stock.length?'확인할 실거래 자료가 없어요.':'지금 추천할 수 있는 단지가 없어요.'}</p>`;
  const more=recent.length?recent.slice(0,5):stock.filter(a=>a!==sample).slice(0,4);
  const rows=more.map(a=>`<button type="button" class="doorRow" ${recent.length?'data-recent':''} data-fdeal="${esc(a.id)}" data-fsize="${Number(a.ar)}" ${a.f!=null?'data-ff="'+Number(a.f)+'"':''}>
   <span><b>${esc(a.n)}</b><small>${esc(a.rg||'')} · 전용 ${arT(Number(a.ar))}</small></span>
   ${recent.length?art('chevron-right'):'<span>'+money(a)+'</span>'}</button>`).join('');
  return `<section id="firstHome" class="twoDoors">
+  ${search}
+  <div class="doorIntro"><h2>${heading}</h2>${PRO?'<button type="button" data-aff="1">조건 수정</button>':''}</div>
   <div class="doorPanel">
-    <div class="doorIntro"><h2>${heading}</h2>${doors}</div>
-    ${lead}
-    <p class="doorWhy">${pick?'<b>추천 이유</b> ':''}${reason}</p>
-    <div class="doorActions"><button type="button" ${edit}>${PRO?'조건 수정':'조건 입력'}</button>
-    <button type="button" ${pick?detail(pick):'data-avw="find"'}>${pick?'단지 보기':'지역 찾기'} ${art('chevron-right')}</button></div>
+    ${!PRO&&stock.length?'<h3 class="welcome">어디서 살지부터<br>같이 둘러봐요</h3>':lead}
+    <p class="doorWhy">${pick?'<b>추천 이유</b> ':''}${!PRO&&stock.length?'예산과 출근 조건을 넣으면 두 분에게 맞는 후보를 찾아드려요.':reason}</p>
+    <div class="doorActions">${pick?`<button type="button" ${detail(pick)}>자세히 보기</button><button type="button" data-start-home>후보 보기</button>`:
+      `<button type="button" ${PRO?'data-avw="find"':edit}>${PRO?'지역 찾기':'조건 입력'}</button><button type="button" data-avw="map">지도 보기</button>`}</div>
   </div>
-  ${search}${bar([0,4,1,3])}
-  <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calendar">${art('calendar-days')}우리 달력</button></div>
-  ${PRO?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
+  ${bar([0,4,8,3])}
+  <div class="doorPair"><button data-avw="talk">${art('notebook-pen')}둘만의 비밀 수첩</button><button data-hub="calc">${art('calculator')}예산 계산</button></div>
+  ${PRO&&!pick?'<button class="doorMore" data-start-home>저장한 조건으로 후보 보기 '+art('chevron-right')+'</button>':''}
   ${window.hcPlacement('main')}
   ${rows?`<div class="hctitle"><b>${recent.length?'이어서 보기':'다른 단지 실거래'}</b><button data-avw="find">더 보기 ${art('chevron-right')}</button></div>${rows}`:''}
   ${note}
@@ -8178,7 +8168,7 @@ function doorsHome(recent,bar,search,note){
 
 function hcHome(){
  const v=DIRECTION===7?1:DIRECTION;
- const links=[['map-pin-house','지도','data-avw="map"'],['calculator','예산 계산','data-hub="calc"'],['calendar-days','청약','data-tab="week"'],['route','임장 코스','data-avw="route"'],['heart','관심 단지','data-hub="fav"'],['notebook-pen','계약 체크','data-avw="guide"'],['chart-no-axes-combined','시장 동향','data-avw="rank"'],['layout-grid','전체 메뉴','data-hub="all"']];
+ const links=[['map-pin-house','지도','data-avw="map"'],['calculator','예산 계산','data-hub="calc"'],['calendar-days','청약','data-tab="week"'],['route','임장 코스','data-avw="route"'],['heart','관심 단지','data-hub="fav"'],['notebook-pen','계약 체크','data-avw="guide"'],['chart-no-axes-combined','시장 동향','data-avw="rank"'],['layout-grid','전체 메뉴','data-hub="all"'],['calendar-days','우리 달력','data-hub="calendar"']];
  const bar=(ids=[0,1,2,7])=>`<div class="tiles">${ids.map(i=>{const [icon,t,d]=links[i];return `<button ${d}><i class="tone${i}">${art(icon)}</i>${t}</button>`}).join('')}</div>`;
  const search=`<button class="topFind" data-avw="find">${art('search')}지역·단지명으로 실거래 검색</button>`;
  const topics=['','우리 동네','집 찾기 도구','두 사람의 예산','아파트와 빌라','집 찾기 노트','출근길 비교'];
@@ -12085,7 +12075,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* 매매 홈과 실거래 검색 */
 body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
-  background: #F6F7F9;
+  background:linear-gradient(#ffede1,transparent 24rem) no-repeat var(--cream);
 }
 #p-apt #firstHome.twoDoors {
   --ink: #2B3A4A;
@@ -12529,5 +12519,58 @@ const pop=el=>{if(!el||calm())return;el.classList.remove('np-pop');void el.offse
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.hrt,[data-heart],.x-fd-sv');if(t)pop(t)},true);
 })();
 </script>
+<style id="renewal-58">
+@font-face{font-family:Pretendard;src:url("fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+html body{
+ --cream:#fff8f3;--peach:#ff8f6b;--apricot:#ffede6;--plum:#211d2c;--muted:#4e485e;--citrus:#a83a16;--violet:#5b4bb5;
+ --ink:var(--plum);--sub:var(--muted);--mid:#3b3548;--line:#f3eae4;--soft:#f8f1ec;
+ --primary:linear-gradient(145deg,#cf4519,#b73b15);--paper:0 4px 18px #7043260c;
+ --normal:1.0625rem;--label:.9375rem;--caption:.8125rem;
+ background:linear-gradient(180deg,#ffebdf,transparent 24rem) no-repeat var(--cream);color:var(--plum);
+ font:500 var(--normal)/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif
+}
+body :is(button,input,select,textarea){font-family:inherit}
+body>header{background:#ffede1ed;border:0}
+body .hd #hbr,body .hd .mnb{color:var(--plum)}
+html[data-design] body .bnav{background:#fff!important;box-shadow:0 -4px 22px #54372a0b;border-radius:24px 24px 0 0;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
+html[data-design] body .bnav .tab{flex-direction:column!important;gap:2px!important;min-height:52px!important;font-size:var(--caption)!important;color:var(--muted)!important;line-height:1.25}
+html[data-design] body .bnav .tab[aria-selected=true]{background:var(--apricot)!important;color:var(--citrus)!important;border-radius:18px}
+html[data-design] body .bnav .tab[aria-selected=true]::after{display:none}
+html body #gate{background:linear-gradient(#ffeadf,var(--cream) 55%);color:var(--plum)}
+html body #gate :is(h2,p,summary){color:var(--plum)}
+html body #gate button{min-height:52px;border-radius:16px;font-size:var(--normal)}
+#p-apt #firstHome.twoDoors{--ink:#211d2c;--wine:var(--ink);--plum:var(--ink);--dust:#4e485e;--sub:var(--dust);--hair:#f3eae4;color:var(--ink);font-weight:500}
+#p-apt #firstHome .topFind{border:1px solid var(--hair);border-radius:16px;min-height:52px;padding:12px 16px;box-shadow:var(--paper);color:var(--dust);font-size:var(--normal);font-weight:500}
+#p-apt #firstHome .topFind svg{color:#cf4519;flex:none}
+#p-apt #firstHome .doorIntro{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:10px 0}
+#p-apt #firstHome .doorIntro h2,#p-apt #firstHome .hctitle b{font-size:1.1875rem;font-weight:700;line-height:1.25;color:var(--ink);border-left:5px solid var(--peach);padding-left:9px;margin:0}
+#p-apt #firstHome .doorIntro button{font-size:var(--label);font-weight:600;color:var(--dust)}
+#p-apt #firstHome .doorPanel{background:linear-gradient(128deg,#ffe7db,#ffd4c4);border-radius:24px;padding:20px;box-shadow:0 10px 26px #d9633021;margin:0 0 22px;overflow-wrap:anywhere}
+#p-apt #firstHome .doorPanel .doorStatus{display:inline-block;margin:0 0 10px;font-size:var(--caption);font-weight:700;padding:5px 10px;background:#ffffffc9;border-radius:16px;color:var(--ink)}
+#p-apt #firstHome .doorName,#p-apt #firstHome .welcome{font-size:1.4375rem;font-weight:700;line-height:1.32;color:var(--ink);margin:0}
+#p-apt #firstHome .doorName svg{color:#6b4236}
+#p-apt #firstHome .doorPanel .doorMoney{color:var(--ink);font-size:clamp(1.75rem,8.7vw,2.25rem);line-height:1.24;margin:12px 0 2px;font-weight:700;font-variant-numeric:tabular-nums}
+#p-apt #firstHome .doorPanel .doorMoney em{display:inline-block;font:600 var(--label)/1.5 Pretendard,sans-serif;margin-right:7px}
+#p-apt #firstHome :is(.doorTime,.doorDay,.doorArea,.doorWhy,.doorRow small,.hcnote){font-size:var(--label);color:#3b3548;line-height:1.48}
+#p-apt #firstHome .doorTime{margin:5px 0;font-size:var(--caption)}
+#p-apt #firstHome .doorWhy{padding:0;border:0;margin:12px 0}
+#p-apt #firstHome .doorWhy b{color:var(--ink)}
+#p-apt #firstHome .doorActions button,#p-apt #firstHome .doorActions button+button{min-height:52px;border-radius:16px;font-size:var(--normal);border:0;background:#fff8f6;color:var(--ink);box-shadow:none}
+#p-apt #firstHome .doorActions button:first-child{color:white;background:var(--primary);box-shadow:0 6px 12px #ae400f24}
+#p-apt #firstHome .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.1em),1fr));gap:14px 4px}
+#p-apt #firstHome .tiles button{font-size:var(--label);color:var(--ink)}
+#p-apt #firstHome .tiles button:is(:nth-child(n)) i{width:54px;height:54px;border-radius:18px;box-shadow:none}
+#p-apt #firstHome .tiles button:nth-child(1) i{background:#dff0fb;color:#285e94}
+#p-apt #firstHome .tiles button:nth-child(2) i{background:#ffe3ea;color:#bf2955}
+#p-apt #firstHome .tiles button:nth-child(3) i{background:#ece7fc;color:var(--violet)}
+#p-apt #firstHome .tiles button:nth-child(4) i{background:#fff1c9;color:#815000}
+#p-apt #firstHome .doorPair button,#p-apt #firstHome .doorPair button+button,#p-apt #firstHome .doorMore{border:1px solid var(--hair);color:var(--ink);font-size:var(--label);background:white;min-height:52px;box-shadow:var(--paper)}
+#p-apt #firstHome .doorPair svg{color:var(--violet)}
+#p-apt #firstHome .doorPair button+button svg{color:var(--citrus)}
+#p-apt #firstHome .doorRow{background:#fff;border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--paper)}
+#p-apt #firstHome .doorRow .doorMoney{color:var(--ink);font-size:var(--normal)}
+@media(max-width:355px){#p-apt #firstHome .doorPanel{padding:16px}#p-apt #firstHome .tiles{gap:10px 2px}}
+@media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation-duration:.01ms!important;transition-duration:0s!important;scroll-behavior:auto!important}}
+</style>
 </body>
 </html>
