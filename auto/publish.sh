@@ -6,7 +6,8 @@ base=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.html_url')
 base=${base%/}
 verify_data() {
   local path
-  for path in app/nat/index.json app/nat/[0-9]*.json app/nat/v[0-9]*.json; do
+  for path in app/nat/index.json app/nat/[0-9]*.json app/nat/v[0-9]*.json app/nat/u*.json; do
+    [[ -e "$path" ]] || continue
     curl -fsS --max-time 15 "$base/$path?build=$GITHUB_RUN_ID-$1" | cmp -s "$path" - || return 1
   done
 }
