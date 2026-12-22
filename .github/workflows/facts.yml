@@ -1,0 +1,18 @@
+name: 무료 공공 자료 확인
+on:
+  push:
+    branches: ['claude/project-thread-0cxy6s']
+    paths: ['auto/facts/**', '.github/workflows/facts.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/facts/probe.py
