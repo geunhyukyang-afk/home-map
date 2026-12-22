@@ -2428,7 +2428,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.82</div></section>');
+    '<div class="version">커플부동산 · v104.83</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2906,7 +2906,7 @@ html body #gate:has(> #hcBoot){background:#FFF8F3;justify-content:center}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.82.8fe6a3a021c5';
+  const installed='v104.83.5964e807209f';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5673,7 +5673,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.82';let isAdmin=false;
+const BUILD='v104.83';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7438,7 +7438,7 @@ const ourDates=(()=>{
   if(s>today)return [{date:s,title:kind==='wed'?'결혼하는 날':'사귄 날'}];
   const passed=num(today)-num(s)+1,step=passed<=1000?100:1000,n=Math.ceil(passed/step)*step;
   let y=Math.max(1,whole(s,today));if(after(s,y)<today)y++;
-  return [{date:str(num(s)+n-1),title:(kind==='wed'?'결혼 ':'사귄 지 ')+n.toLocaleString()+'일'},{date:after(s,y),title:(kind==='wed'?'결혼 ':'사귄 지 ')+y+'주년'}]
+  return [{date:str(num(s)+n-1),title:(kind==='wed'?'결혼 ':'사귄 지 ')+n.toLocaleString()+'일'},{date:after(s,y),title:(kind==='wed'?'결혼 ':'사귄 지 ')+y+'년'}]
  }
  let owner,scope,stop,record=null,ready=false,failed=false,box;
  const local=()=>!db&&!window.FIREBASE_CONFIG?.apiKey;
@@ -7453,14 +7453,16 @@ const ourDates=(()=>{
  }
  const main=v=>v.show==='none'?null:v[v.show]?v.show:v.wed?'wed':v.love?'love':null;
  const count=(k,s,today)=>s>today?(k==='wed'?'결혼식까지 ':'그날까지 ')+dday(s,today):NAMES[k]+' '+(num(today)-num(s)+1).toLocaleString()+'일째';
+ // 읽는 그대로 뜻이 통하게: "사귄 지 6년 되기까지 D-19", 당일은 "오늘 사귄 지 6년이에요"
+ const toGo=(x,today,short)=>{const n=num(x.date)-num(today),t=short?x.title.replace(/^(결혼|사귄 지) /,''):x.title;return /는 날$|^사귄 날$/.test(x.title)?t+(n?'까지 '+dday(x.date,today):'이 오늘이에요'):n?t+' 되기까지 '+dday(x.date,today):'오늘 '+t+'이에요'};
  function line(){
   const v=values(),today=planToday(),k=main(v);if(!k)return null;
-  const soon=v[k]>today?null:upcoming(k,v[k],today).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  return [count(k,v[k],today),soon?soon.title.replace(/^(결혼|사귄 지) /,'')+' '+dday(soon.date,today):'']
+  const soon=v[k]>today?[]:upcoming(k,v[k],today).sort((a,b)=>a.date.localeCompare(b.date));
+  return [count(k,v[k],today),...soon.map(x=>toGo(x,today,true))]
  }
  function chip(){
   const t=line();if(!t)return '';
-  return `<button type="button" class="dayChip" data-dates aria-label="우리 기념일 ${t.filter(Boolean).join(', ')}">${art('heart')}<b>${t[0]}</b>${t[1]?'<span>'+t[1]+'</span>':''}</button>`
+  return `<button type="button" class="dayChip" data-dates aria-label="우리 기념일 ${t.filter(Boolean).join(', ')}">${art('heart')}<b>${t[0]}</b>${t.slice(1).map(x=>'<span>'+x+'</span>').join('')}</button>`
  }
  function row(){
   const v=values(),k=v.wed?'wed':v.love?'love':'';
@@ -7468,12 +7470,15 @@ const ourDates=(()=>{
   return `<button type="button" class="myr" data-dates>${hubIcon('heart')}<span>우리 기념일</span><b>${now} ›</b></button>`
  }
  function notice(){
-  const today=planToday(),x=next(today)[0];if(!x)return null;
-  const left=num(x.date)-num(today);if(left>7)return null;
-  const key=x.date+x.title+(left===0?'0':left===1?'1':'7');
-  return store.get('hc-dates-seen','')===key?null:{go:'dates',key,t:(left?dday(x.date,today):'오늘')+' · '+x.title,s:say(x.date)}
+  const today=planToday(),old=[].concat(store.get('hc-dates-seen',[])||[]);
+  for(const x of next(today)){
+   const left=num(x.date)-num(today);if(left>7)break;
+   const key=x.date+x.title+(left===0?'0':left===1?'1':'7');
+   if(!old.includes(key))return {go:'dates',key,t:toGo(x,today),s:say(x.date)}
+  }
+  return null
  }
- const seen=()=>{const x=($('nbell')?._r||[]).find(r=>r.go==='dates');if(x)store.set('hc-dates-seen',x.key)};
+ const seen=()=>{const x=($('nbell')?._r||[]).find(r=>r.go==='dates');if(x)store.set('hc-dates-seen',[...[].concat(store.get('hc-dates-seen',[])||[]),x.key].slice(-20))};
  const LAW='https://www.law.go.kr/법령/주택공급에관한규칙/제41조';
  function married(s,day){
   if(!s||!good(s)||s>day)return null;
@@ -7516,7 +7521,7 @@ const ourDates=(()=>{
   if(!local()&&!(own()&&ready)){if(failed)watch();toast('기념일을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
   const rec=saved()||{},v=values(),base=rec.rev||0,uid=owner,today=planToday(),d=box=document.createElement('dialog');
   d.id='ourDates';d.setAttribute('aria-labelledby','ourDatesTitle');
-  const list=()=>next(today).slice(0,3).map(x=>`<li><b>${x.title}</b><span>${say(x.date)}</span><em>${dday(x.date,today)}</em></li>`).join('');
+  const list=()=>next(today).slice(0,3).map(x=>`<li><b>${x.title}${/ (\d[\d,]*)(일|년)$/.test(x.title)&&x.date!==today?' 되기까지':''}</b><span>${say(x.date)}</span><em>${dday(x.date,today)}</em></li>`).join('');
   d.innerHTML=`<form autocomplete="off"><h2 id="ourDatesTitle">우리 기념일</h2>
    <ul>${list()}</ul>
    <div class="dateStage" role="radiogroup" aria-label="우리는 지금">${STAGES.map(([k,l])=>`<label><input type="radio" name="stage" value="${k}"><span>${l}</span></label>`).join('')}</div>
@@ -14331,7 +14336,7 @@ html body #ourDates .dateRow [data-put]{grid-column:2/4;background:#fff;border:1
 html body #ourDates .dateRow [data-wipe]{padding:8px 10px;font-weight:600}
 @media(max-width:370px){html body #ourDates .dateRow{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}html body #ourDates .dateRow>span{grid-column:1/3}html body #ourDates .dateRow [data-put]{grid-column:1/3}}
 html body #ourDates [role=status]{color:#a03714;font-weight:650}
-html body #ourDates .dateActions{display:flex;gap:8px}
+html body #ourDates .dateActions{display:flex;gap:8px;position:sticky;bottom:0;background:#fffaf6;padding:8px 0}
 html body #ourDates button{font:inherit;font-weight:710;border:0;border-radius:13px;padding:11px 15px;min-height:48px;cursor:pointer;background:#f3eae6;color:#422d27;flex:1}
 html body #ourDates button[type=submit]{flex:2;background:linear-gradient(#cd4318,#b73b15);color:#fff}
 html body #ourDates .dateUndo{background:transparent;text-decoration:underline;text-underline-offset:3px}
