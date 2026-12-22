@@ -1,0 +1,57 @@
+name: 전세 신고 자료 수집
+on:
+  schedule:
+    - cron: '23 1,5,9,13,17,21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rent
+  cancel-in-progress: false
+jobs:
+  rent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest auto/test_rent.py
+        env:
+          PYTHONPATH: auto
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            auto/r
+            auto/rv
+          key: rent1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            rent1-
+      - name: 빠진 시군구부터 받고 다 모인 시군구만 바꾸기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          RENT_KEY: ${{ secrets.RENT_KEY }}
+          VILLA_RENT_KEY: ${{ secrets.VILLA_RENT_KEY }}
+        run: python3 auto/rent.py
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            auto/r
+            auto/rv
+          key: rent1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 검증된 자료 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/rent
+          if ! git diff --cached --quiet; then
+            git commit -qm '전세 신고 자료 갱신'
+            gh auth setup-git
+            for i in 1 2 3; do
+              git push origin HEAD:"$GITHUB_REF_NAME" && break
+              [[ $i == 3 ]] && exit 1
+              git pull --rebase origin "$GITHUB_REF_NAME"
+            done
+          fi

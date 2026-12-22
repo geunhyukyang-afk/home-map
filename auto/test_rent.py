@@ -1,0 +1,38 @@
+import json,os,tempfile,unittest
+from datetime import datetime
+from pathlib import Path
+from identity import identify
+from paging import ProviderError
+from rent import KST,collect,months,publish,run
+NOW=datetime(2026,12,23,1,0,tzinfo=KST)
+def row(**kw):
+    d=dict(sggCd='11110',umdNm='가동',jibun='1-2',aptNm='가 & 나',mhouseNm='가 & 나',excluUseAr='59.9',dealYear='2026',dealMonth='12',dealDay='3',deposit='30,000',monthlyRent='0',floor='7',contractType='신규');d.update(kw)
+    return '<item>'+''.join(f'<{k}>{str(v).replace("&","&amp;")}</{k}>' for k,v in d.items())+'</item>'
+def page(items,total=None,no=1):
+    return f'<response><header><resultCode>000</resultCode></header><body><items>{"".join(items)}</items><totalCount>{len(items) if total is None else total}</totalCount><pageNo>{no}</pageNo></body></response>'.encode()
+class Rent(unittest.TestCase):
+    def test_months_cross_year(self):
+        self.assertEqual(months(datetime(2026,2,1,tzinfo=KST)),['202602','202601','202512','202511','202510','202509'])
+    def test_only_whole_deposit_contracts(self):
+        got=collect(lambda *a:page([row(),row(monthlyRent='50'),row(contractType='갱신',deposit='28,000')]),'11110','202612','r')
+        self.assertEqual([(x[6],x[7]) for x in got],[(30000,0),(28000,1)])
+    def test_every_page_is_read(self):
+        calls=[]
+        def ask(c,m,k,p):calls.append(p);return page([row(floor=p)],2,p)
+        self.assertEqual(len(collect(ask,'11110','202612','r')),2);self.assertEqual(calls,[1,2])
+    def test_other_district_is_refused(self):
+        with self.assertRaises(ValueError):collect(lambda *a:page([row(sggCd='11140')]),'11110','202612','r')
+    def test_publish_waits_for_all_months_and_matches_sales_identity(self):
+        with tempfile.TemporaryDirectory() as d:
+            base,out=Path(d)/'a',Path(d)/'o'
+            def ask(c,m,k,p):
+                if k=='rv':raise ProviderError('접근 거부')
+                return page([row(dealYear=m[:4],dealMonth=int(m[4:]))])
+            count,refused,left=run(NOW,{'11110':[]},ask,budget=5,base=base)
+            self.assertEqual(count['ok'],5);publish(NOW,{'11110':[]},{},base,out);self.assertFalse((out/'11110.json').exists())
+            count,refused,left=run(NOW,{'11110':[]},ask,base=base);self.assertIn('rv',refused)
+            publish(NOW,{'11110':[]},{},base,out);data=json.loads((out/'11110.json').read_text())
+            ref=identify(('11110','가동','1-2','가 &amp; 나'),False,{})[1][:16]
+            self.assertEqual(data['d'][ref][0][0],59.9);self.assertEqual(len(data['d'][ref][0][1]),5);self.assertEqual(data['from'],'26.07')
+            self.assertFalse((out/'v11110.json').exists())
+if __name__=='__main__':unittest.main()
