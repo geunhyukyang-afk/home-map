@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.63</div></section>');
+    '<div class="version">커플부동산 · v104.64</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.63.0448590bda3c';
+  const installed='v104.64.ca07a9ff0a01';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5309,7 +5309,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.63';let isAdmin=false;
+const BUILD='v104.64';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12752,6 +12752,20 @@ body .vst th{color:var(--muted)}
 #p-apt #firstHome .doorReason summary{cursor:pointer;min-height:44px;line-height:1.55;padding:10px 3px;font-weight:650}
 #x-fd-dlg .sh [data-fdopen]:not([data-direct-loan]){background:#fff1e8;color:#892d0b;box-shadow:none}
 #x-fd-dlg .sh [data-direct-loan]{margin-top:8px;width:100%;background:var(--primary);color:white;min-height:52px}
+</style>
+<style id="renewal-64">
+html body #gate .loginMethods #glogin,html body #gate :is(#aggo,button.pri):not(.kko,.nvr),#p-apt .mapResults .housePin,#p-apt .mapResults .fitEntry{background:var(--primary);color:white;border-color:transparent;box-shadow:0 5px 12px #a6391222;font-weight:700}
+html body #gate .agr input{accent-color:var(--citrus)}
+html body #gate .agr label.all{background:var(--apricot);color:var(--plum)}
+html body #gate .loginMethods .methodText{color:var(--muted);font-size:var(--label)}
+html body #gate img:not([class]){box-shadow:0 6px 20px #b2491a20}
+html body #hbr #hlogo{border-radius:30%;box-shadow:none}
+#p-apt .mapResults .housePin{min-width:44px;min-height:44px;border:2px solid white;font:700 var(--caption)/1.35 Pretendard,sans-serif}
+#p-apt .mapResults .fitEntry{border-radius:15px;min-height:48px}
+html body :where(button,a,input,summary):focus-visible{outline:3px solid #8f3012;outline-offset:2px}
+html[data-design] body #x-fd-dlg .sh [data-fdopen]:not([data-direct-loan]){background:#fff1e8!important;color:#892d0b!important;box-shadow:none}
+html[data-design] body #x-fd-dlg .sh [data-direct-loan],html[data-design] body #sheet .sh .coupleNext [data-plan-visit],html[data-design] body #ourCalendar .planWrap .planPrimary{background:var(--primary)!important;color:white!important}
+html[data-design] body #p-apt .mapResults .housePin{background:var(--primary)!important;color:white!important}
 </style>
 </body>
 </html>
