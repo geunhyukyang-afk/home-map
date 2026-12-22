@@ -202,7 +202,7 @@ async function loadMembers(){
  const s=await timed(db.collection('stats').limit(LIMIT).get(server),20000);
  const mine=s.docs.find(d=>d.id===owner)?.data()||{};
  adms=(Array.isArray(mine.adm)?mine.adm:[]).filter(x=>x&&Number.isFinite(x.t)).map(x=>({...x,k:'adm',m:{id:owner,name:mine.name||'관리자'}}));
- return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
+ return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mail:typeof v.mail==='string'?v.mail:'',seen:v.at?.toMillis?.()||0,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
 }
 const tag=m=>m.name+' · '+m.id.slice(-4)+(m.id===owner?' (나)':'');
 function tiles(list){const g=el('div','','tiles');for(const [k,v] of list){const x=el('div','','stat');x.append(el('small',k),el('strong',v));g.append(x)}return g}
@@ -217,6 +217,18 @@ function bars(rows,unit='회',most=10){
 const count=list=>{const m=new Map();for(const k of list)m.set(k,(m.get(k)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])};
 const share=L=>{const t=L.reduce((s,x)=>s+x[1],0);return L.map(([k,n])=>[k,n,Math.round(n/t*100)+'%'])};
 const stay=s=>s<60?'1분 미만':s<3600?Math.round(s/60)+'분':Math.floor(s/3600)+'시간 '+Math.round(s%3600/60)+'분';
+// 받은 기록을 먼저 남기고, 남기지 못하면 파일을 만들지 않는다.
+async function saveMembers(list,b){
+ if(!confirm('회원 '+list.length+'명의 정보를 파일로 받을까요?\n광고 수신에 동의한 회원은 이메일이 모두 보입니다. 받은 때가 활동 이력에 남습니다.'))return;
+ const seq=epoch;b.disabled=true;
+ const ok=await note('회원 정보 내려받기 ('+list.length+'명)');
+ if(seq!==epoch||!owner)return;b.disabled=false;
+ if(!ok){message('받은 기록을 남기지 못해 파일을 만들지 않았습니다. 연결을 확인하고 다시 눌러 주세요.',true);return}
+ const day=t=>t?kst(t).toISOString().slice(0,10):'';
+ saveSheet('커플부동산-회원-'+dayKey(Date.now()),[['이름(가림)','이메일','광고 수신','가입일','마지막 이용일','최근 100일 접속','커플 연결','운영체제','기종'],
+  ...list.map(m=>[m.name,m.mail||'아직 없음',m.mkt?'동의':'거부',day(m.since),day(m.seen),Object.values(m.days).reduce((s,d)=>s+num(d?.n),0),m.pair?'연결':'혼자',[m.os,m.ver].filter(Boolean).join(' '),m.model])]);
+ members=null;message('회원 정보를 받았습니다. 개인정보라 다 쓴 파일은 지워 주세요.')
+}
 const ODDN=50,ODDH=10;
 function oddUse(list){
  const from=dayKey(Date.now()-6*DAYMS),r=[];
@@ -243,7 +255,8 @@ function memberBox(box,list){
  const odd=oddUse(list);
  if(odd.length){box.append(el('h3','평소와 다른 접속 '+odd.length+'건'));for(const x of odd.slice(0,5)){const r=el('div','','row'),l=el('div','');l.append(el('b',tag(x.m)),el('small',dayText(x.k)+' · 접속 '+x.n+'번 · 이용 '+stay(x.s)));r.append(l,el('span','확인','pill wait'));box.append(r)}}
  box.append(el('p',(odd.length?'':'최근 7일 동안 평소와 다른 접속은 없습니다. ')+'하루에 접속 '+ODDN+'번 또는 이용 '+ODDH+'시간을 넘으면 알립니다.'));
- const b=el('button','누가 무엇을 했는지 보기');b.onclick=()=>openTab('history');box.append(b)
+ const b=el('button','누가 무엇을 했는지 보기');b.onclick=()=>openTab('history');
+ const get=el('button','회원 정보 엑셀로 받기');get.onclick=()=>saveMembers(list,get);const two=el('div','','picks2');two.append(b,get);box.append(two)
 }
 const DID={join:'가입했습니다',agree:'바뀐 약관에 동의했습니다',visit:'앱을 열었습니다',space:'새 공간을 만들었습니다',joined:'커플로 연결했습니다',leave:'커플 연결을 끊었습니다',invite:'초대 링크를 만들었습니다',info:'정보를 바꿨습니다',ask:'함께 쓰는 정보를 바꾸자고 요청했습니다',accept:'상대의 변경 요청을 받아들였습니다',reject:'상대의 변경 요청을 거절했습니다',cancel:'변경 요청을 취소했습니다',cond:'집 찾는 조건을 바꿨습니다',basics:'나만 보는 기본 조건을 바꿨습니다',dates:'기념일을 바꿨습니다',note:'둘만의 글을 남겼습니다',pick:'집에 의견을 남겼습니다',goal:'희망 가격을 적었습니다',check:'가서 볼 것을 체크했습니다',guide:'계약 준비를 체크했습니다',plan:'달력 일정을 바꿨습니다',mark:'공고나 혜택에 표시했습니다',support:'문의를 보냈습니다',mkt:'마케팅 수신 설정을 바꿨습니다',out:'로그아웃했습니다',step:'집 찾기 단계가 바뀌었습니다',adm:'관리자 화면에서 바꿨습니다'};
 const KIND={'':'모든 활동',visit:'접속',join:'가입과 동의',info:'정보 변경',pair:'커플 연결',home:'집 고르기',adm:'관리자 변경'};
@@ -339,7 +352,7 @@ async function change(id,box){
 // 바꾼 사람과 항목을 내 활동 이력에 남긴다. 실패해도 바꾼 내용에는 영향이 없다.
 function note(what){
  const ref=db.doc('stats/'+owner);
- timed(db.runTransaction(async tx=>{const s=await tx.get(ref),old=s.exists?s.data():{};tx.set(ref,{...old,name:old.name||'관리자',adm:[...(Array.isArray(old.adm)?old.adm:[]),{t:Date.now(),k:'adm',f:[what]}].slice(-300)})})).catch(()=>{})
+ return timed(db.runTransaction(async tx=>{const s=await tx.get(ref),old=s.exists?s.data():{};tx.set(ref,{...old,name:old.name||'관리자',adm:[...(Array.isArray(old.adm)?old.adm:[]),{t:Date.now(),k:'adm',f:[what]}].slice(-300)});return true})).then(()=>true,()=>false)
 }
 async function put(path,before,next,ask,done){
  if(saving||!owner||!confirm(ask))return;
