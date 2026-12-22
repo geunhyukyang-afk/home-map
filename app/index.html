@@ -1996,7 +1996,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','커플 연결 관리'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','마케팅 수신 동의 철회')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">커플부동산 · v104.55</div></section>');
+    '<div class="version">커플부동산 · v104.56</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2440,7 +2440,7 @@ body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;hei
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v104.55.d62f1dad455d';
+  const installed='v104.56.501c771f4eda';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3929,7 +3929,7 @@ let SVT=store.get('hc-svt','주식'),SPM=null,MYSP=null;
 // 내 지출 기록은 나만 읽는 저장소에 둠. 공개를 켰을 때만 함께 보는 저장소에 사본을 둠
 const mySp=w=>{const l=(PRO?.spend||{})[w]||{};return MYSP&&Object.keys(MYSP).length?MYSP:l};
 // Keep the approved snapshot intact until the server confirms a change.
-const waitingMessage='기존 요청이 승인 대기 중이에요. 공동 정보 변경을 먼저 확인해 주세요.';
+const waitingMessage='승인을 기다리는 요청이 있어요. 메뉴에서 ‘공동 정보 변경’을 먼저 확인해 주세요.';
 function changeIssue(b,message){
  if(!b.isConnected){toast(message);return}
  $('myChangeIssue')?.remove();
@@ -4000,7 +4000,7 @@ async function saveMyAction(b){
   if(result?.proposed)toast('승인 요청을 보냈어요. 승인 후 반영돼요.');
   else toast(shared?'저장했어요.':'내 지출 기록에만 저장됐어요.')
  }catch(e){
-  issue(personalSaved?'내 지출 기록에만 저장됐어요. 공동 정보 변경을 확인해 주세요.':
+  issue(personalSaved?'내 지출에만 저장됐어요. 공동 정보는 메뉴에서 ‘공동 정보 변경’을 확인해 주세요.':
     ['existing','pending','held'].includes(e?.message)?waitingMessage:
     e?.message==='changed'?'공동 정보가 바뀌었어요. 최신 정보를 확인해 주세요.':
     '저장하지 못했어요. 연결과 권한을 확인한 뒤 다시 시도해 주세요.')
@@ -4639,7 +4639,7 @@ function myTop(){
   const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[],bst=(w,id)=>{const u=ps.find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0},bms=bn.filter(b=>!BEVT[b.id]&&b.el.some(([w,[k]])=>k==='o'&&bst(w,b.id)===0)).length;
   const ar=AF.ar||[0,0],arT=!ar[0]&&!ar[1]?'15~39평 우선':ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상';
   return `${hub()}${setupHTML()}
-  ${PRO?'<details class="more" data-k="my-compare" '+(OPEN.has('my-compare')?'open':'')+'><summary>두 사람의 정보와 예산 보기</summary>':''}
+  ${PRO?'<details class="more" data-k="my-compare" '+(OPEN.has('my-compare')?'open':'')+'><summary>공동 정보와 예산 보기</summary>':''}
   ${moreHTML()}
   ${meHTML()}
   <p class="sec">함께 보는 정보${PRO?.money?.goal?` <small style="font-weight:500;color:var(--sub)">· 목적 ${(GOALS.find(g=>g[0]===PRO.money.goal)||[,''])[1]}${PRO.money.when?' · '+(WHENS.find(g=>g[0]===PRO.money.when)||[,''])[1]:''}</small>`:''}</p>
@@ -5290,7 +5290,7 @@ const SRC=[
  ['청약홈 무순위·줍줍',x=>x.cat==='무순위','https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do']];
 const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
-const BUILD='v104.55';let isAdmin=false;
+const BUILD='v104.56';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20))}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -5362,7 +5362,7 @@ async function admDo(k){if(!isAdmin)return;const[c,id]=k.split(':');try{
 let supportState='loading';
 function threadList(){
   const list=$('myQuestions');if(!list)return;
-  if(supportState==='error'){list.innerHTML='<p>문의 내역을 불러올 수 없습니다. 연결을 확인하고 다시 열어 주세요.</p>';return}
+  if(supportState==='error'){list.innerHTML='<p>문의 내역을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 ‘문의와 답변’을 다시 열어 주세요.</p>';return}
   if(supportState==='loading'){list.innerHTML='<p>문의 내역을 확인하고 있어요.</p>';return}
   list.replaceChildren();
   if(!reqs.length){const t=document.createElement('p');t.textContent='아직 보낸 문의가 없습니다.';list.append(t)}
@@ -12148,6 +12148,26 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 #p-apt .x-rts select{background:white;margin:4px}
 #p-apt [data-rt][aria-pressed=true]{box-shadow:inset 0 0 0 1px #2B3A4A}
 #p-apt :is(.x-legs,.x-rtt) :focus-visible{outline:3px solid #F08A6C;outline-offset:1px}
+</style>
+<style>
+#p-us .mys2{grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:12px}
+#p-us .mys2>div,#p-us .mys2 b{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+main.wrap>#pendingNote.pendingChip:not([hidden]){
+ min-height:48px!important;border-radius:14px;padding:12px 16px!important;line-height:1.5;
+ text-align:left;justify-content:flex-start;gap:10px;white-space:normal;overflow-wrap:anywhere
+}
+main.wrap>#pendingNote.pendingChip::before{width:8px;height:8px;flex:none}
+main.wrap>#pendingNote.pendingChip::after{content:"›";font-size:1.25em;margin-left:auto}
+#p-us #usv .mySummary{margin-block:24px}
+#p-us #usv .mySummary button{border-radius:14px;min-height:52px}
+#p-us #usv .mySummary small,#p-us #usv .myQuick button{color:#475568!important}
+#p-us #usv .myQuick button{min-height:52px;line-height:1.45;white-space:normal;word-break:keep-all}
+#p-us #usv .myQuick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#p-us #usv [data-k="my-compare"]{background:white;border-radius:20px;border:0;padding:0 16px;margin-block:12px 24px;box-shadow:0 6px 20px rgba(43,58,74,.06)}
+#p-us #usv [data-k="my-compare"]>summary{padding-block:16px;color:#2B3A4A;white-space:normal;line-height:1.5}
+#p-us #usv [data-k="my-compare"][open]{padding:0 0 16px;background:transparent;box-shadow:none}
+#p-us #usv [data-k="my-compare"][open]>summary{padding-inline:16px;background:#FFF2EE;border-radius:14px}
+#p-us #usv :focus-visible,main.wrap>#pendingNote:focus-visible{outline:3px solid #2B3A4A;outline-offset:-3px}
 </style>
 <style id="pickle-navy-peach">
 /* ── Pickle: Dusty Navy · Soft Peach design refresh (style layer only) ──
