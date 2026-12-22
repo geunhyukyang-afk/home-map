@@ -35,8 +35,8 @@ test('은행: 지역과 집값에 따른 LTV와 한도',()=>{
   const p={people:solo(50000),couple:false};
   const b=o=>get({...p,...o},'은행');
   A.equal(b({price:140000,zone:'reg'}).amt,60000);A.equal(b({price:200000,zone:'reg'}).amt,40000);A.equal(b({price:260000,zone:'reg'}).amt,20000);
-  A.equal(b({price:100000,first:false,zone:'reg'}).amt,40000);A.equal(b({price:80000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);
-  A.equal(b({price:100000,zone:'local'}).amt,80000);A.equal(b({price:100000,zone:'local'}).test.add,.75);
+  A.equal(b({price:100000,first:false,zone:'reg'}).amt,34500);A.equal(b({price:80000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);
+  A.equal(b({price:100000,zone:'local'}).amt,77200);A.equal(b({price:100000,zone:'local'}).test.add,.75);
   A.equal(b({price:100000,zone:'local',day:'2027-07-01'}).test.add,1.5);A.match(b({years:40}).why,/30년/)
 });
 test('은행 한도까지 빌리면 심사 비율이 40%를 넘지 않고, 100만 원 더 빌리면 넘는다',()=>{
@@ -47,3 +47,28 @@ test('은행 한도까지 빌리면 심사 비율이 40%를 넘지 않고, 100�
   A.match(get({people:solo(3000),debt:200},'은행').why,/갚는 대출/)
 });
 test('소득이 없으면 숫자를 만들지 않는다',()=>{for(const o of L.offers({...base,price:20000,people:solo(0)}))A.equal(o.amt+o.why,'0연봉을 넣어야 해요')});
+test('방 공제: 상품과 지역마다 빼는지, 안 뺄 때의 한도',()=>{
+  const p={people:solo(50000),couple:false,first:false};
+  const b=get({...p,price:50000,zone:'cap'},'은행');A.deepEqual([b.amt,b.cut,b.more],[30200,4800,35000]);
+  A.equal(get({...p,price:150000,zone:'cap'},'은행').more,undefined); // 정부 한도에 먼저 걸리면 늘지 않는다
+  const q={price:40000,couple:true,people:duo(4000,3000)};
+  A.equal(get({...q,sg:'11680',zone:'reg'},'디딤돌').more,undefined);          // 수도권 아파트는 반드시 뺀다
+  A.equal(get({...q,sg:'26350',zone:'local'},'디딤돌').more,32000);           // 지방
+  A.equal(get({...q,villa:true},'디딤돌').more,28000);                        // 아파트가 아닌 집
+  A.equal(get({price:30000,couple:true,people:duo(2000,2000)},'디딤돌').more>0,true); // 4천만 이하, 3억 이하
+  A.equal(get(q,'보금자리론').cut,undefined);A.equal(get({...q,villa:true},'보금자리론').amt,21200);
+  A.equal(get({...p,price:6000,zone:'cap'},'은행').cut,3000) // 집값의 절반까지만
+});
+test('지금 빚: 종류마다 심사에서 보는 돈',()=>{
+  const r=x=>Math.round(x*100)/100,m=d=>{const o=L.debtMonth(d);return [r(o.paid),r(o.dsr),r(o.dti)]};
+  A.deepEqual(m({k:'loan',amt:6000,r:6}),[30,130,30.1]);A.deepEqual(m({k:'line',amt:3000,r:6}),[15,65,15.05]);
+  A.deepEqual(m({k:'card',amt:1800,r:12}),[68,68,9.03]);A.deepEqual(m({k:'month',mon:40}),[40,40,40]);
+  A.deepEqual(m({k:'없음',amt:1}),[0,0,0]);A.deepEqual(m(null),[0,0,0])
+});
+test('지금 빚: 혼자 명의면 그 사람 것만, 함께면 둘 다',()=>{
+  const people=[{w:'가',inc:6000,age:33},{w:'나',inc:6000,age:33}],debts=[{w:'가',k:'loan',amt:6000,r:6}],p={price:150000,zone:'local',people,debts};
+  const [a,b]=L.offers({...base,...p,couple:false}).filter(x=>x.kind==='은행');
+  A.deepEqual([a.test.debt,b.test.debt],[130,0]);A.ok(a.amt<b.amt);A.ok(L.share(a)<=40+1e-9);
+  A.equal(get({...p,couple:true},'은행').test.debt,130);
+  const d=get({...p,price:50000,people:duo(4000,3000),couple:true},'디딤돌');A.ok(Math.abs(d.test.debt-30.1)<.01)
+});
