@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from identity import identify
 from paging import ProviderError
-from rent import KST,collect,months,publish,run
+from rent import KST,collect,months,pack,publish,run
 NOW=datetime(2026,12,23,1,0,tzinfo=KST)
 def row(**kw):
     d=dict(sggCd='11110',umdNm='가동',jibun='1-2',aptNm='가 & 나',mhouseNm='가 & 나',excluUseAr='59.9',dealYear='2026',dealMonth='12',dealDay='3',deposit='30,000',monthlyRent='0',floor='7',contractType='신규');d.update(kw)
@@ -35,6 +35,11 @@ class Rent(unittest.TestCase):
             ref=identify(('11110','가동','1-2','가 &amp; 나'),False,{})[1][:16]
             self.assertEqual(data['d'][ref][0][0],59.9);self.assertEqual(len(data['d'][ref][0][1]),5);self.assertEqual(data['from'],'26.07')
             self.assertFalse((out/'v11110.json').exists())
+    def test_same_lines_become_a_count_and_last_new_contract_stays(self):
+        a=['26.10.19',12,45500,1]
+        self.assertEqual(pack([a,a,a]),[a+[3]]);self.assertEqual(pack([['26.10.19',12,45500]]*2),[['26.10.19',12,45500,0,2]])
+        got=pack([['26.07.01',5,40000]]+[['26.1%d.01'%(k%3),k,45000,1] for k in range(1,8)])
+        self.assertEqual((len(got),got[0]),(5,['26.07.01',5,40000]))
     def test_unreachable_machine_stops_early(self):
         calls=[]
         def ask(*a):calls.append(a);raise OSError('unreachable')
