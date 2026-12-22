@@ -8,9 +8,9 @@ def session():
     o.addheaders=[('User-Agent','Mozilla/5.0'),('Accept-Language','ko')];return o
 def get(o,url,data=None):
     try:
-        with o.open(url,data=data,timeout=60) as r:return r.status,dict(r.headers),r.read()
+        with o.open(url,data=data,timeout=40) as r:return r.status,dict(r.headers),r.read()
     except urllib.error.HTTPError as e:return e.code,{},e.read(3000)
-    except Exception as e:return type(e).__name__,{},b''
+    except Exception as e:print(url[:60],type(e).__name__,str(getattr(e,'reason',''))[:80],flush=True);return type(e).__name__,{},b''
 def portal(pk):
     o=session();s,h,b=get(o,f'https://www.data.go.kr/data/{pk}/fileData.do');t=b.decode('utf-8','replace')
     m=re.search(r"fn_fileDataDown\('\d+', '(uddi:[^']+)'",t)
@@ -28,5 +28,5 @@ def std(_):
 def molit(_):
     o=session();s,h,b=get(o,'https://stat.molit.go.kr/portal/cate/statView.do?hRsId=32&hFormId=2082');(D/'molit.html').write_bytes(b)
     s,h,b=get(o,'https://stat.molit.go.kr/portal/info/terms.do');(D/'molit_terms.html').write_bytes(b)
-with ThreadPoolExecutor(4) as p:
+with ThreadPoolExecutor(2) as p:
     list(p.map(lambda f:f[0](f[1]),[(portal,'15106861'),(portal,'15111714'),(portal,'15099158'),(portal,'15073269'),(std,0),(molit,0)]))
