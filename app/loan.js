@@ -9,6 +9,14 @@
              LTV: 규제지역 40%(서민·실수요자 60%), 비규제 70%, 생애최초 70%(지방 80%). DSR 40%
    규제지역  국토교통부 지정(2025-10-16, 2026-07-01). 투기과열지구와 조정대상지역 목록이 같다.
    소액임차보증금 주택임대차보호법 시행령(2023-02-21 시행, 2026년에도 그대로)
+   방 공제    소액임차보증금은 집값의 절반까지만 뺀다(시행령 제10조). 디딤돌은 수도권 아파트면 반드시 빼고(2024-12-02부터, 연소득 4천만 이하가
+             3억 이하 집을 살 때는 예외), 그 밖에는 모기지신용보증에 들면 안 뺀다. 은행은 모기지보험을 받아 주는 곳이면 안 뺀다.
+             은행마다 받아 주는 때가 달라 뺀 값으로 계산하고, 안 뺄 때의 한도(more)를 함께 돌려준다.
+             보금자리론은 아파트는 안 빼고 연립과 다세대는 방 한 칸을 뺀다(업무처리기준 제7장).
+   담보 평가  KB시세 일반평균가, 없으면 한국부동산원 시세, 공시가격, 감정평가 순. 가장 낮은 층은 하한가. 살 값과 견줘 낮은 쪽(보금자리론 업무처리기준 제7장)
+   지금 빚    DSR(은행)은 신용대출과 마이너스통장 한도를 5년, 카드론을 3년에 나눠 갚는 것으로 보고 이자를 더한다.
+             DTI(정책대출)는 집 담보대출이 아니면 이자만 본다. 이자율은 한국은행 가계대출 평균금리에 1%p를 더한 값
+             (2026년 10월 신규취급액 5.02%, 2026-11-25 발표. 다달이 바뀐다)
    우대금리는 5년만 주거나 서류로 정해지는 것이 많아 넣지 않는다. 보금자리론 신혼 우대는 만기까지라 넣는다. */
 (function(root){
 'use strict';
@@ -40,25 +48,42 @@ const bankCap=v=>v<=150000?60000:v<=250000?40000:20000;
 const stress=(z,day)=>z==='local'?(day<='2027-06-30'?.75:1.5):3;
 const pct=x=>+x.toFixed(2),M=n=>Math.round(n).toLocaleString('ko-KR')+'만';
 
+// 지금 갚는 대출 하나를 한 달 돈으로 바꾼다. k 종류, amt 빌린 돈(마이너스통장은 한도), r 금리, mon 실제로 내는 돈
+// paid 실제로 내는 돈, dsr 은행 심사가 보는 돈, dti 정책대출 심사가 보는 돈
+const DEBT={loan:['신용대출',5],line:['마이너스통장',5],card:['카드론',3],month:['할부·현금서비스·학자금',0],home:['집 담보대출',0]};
+const LOANAVG=5.02;
+function debtMonth(d){
+  const t=DEBT[d?.k];if(!t)return {paid:0,dsr:0,dti:0};
+  const mon=d.mon>0?d.mon:0,amt=d.amt>0?d.amt:0;
+  if(!t[1])return {paid:mon,dsr:mon,dti:mon};
+  const own=amt*(d.r>0?d.r:0)/1200,dsr=amt/t[1]/12+own;
+  return {paid:mon||(d.k==='card'?dsr:own),dsr,dti:amt*(LOANAVG+1)/1200}
+}
+
 /* price 살 값, value 담보 평가액(모르면 price), people [{w,inc,age}], couple 혼인신고했거나 석 달 안에 결혼,
-   first 생애최초, debt 지금 갚는 다른 대출의 한 달 원리금, bankRate 은행 금리, day 오늘(YYYY-MM-DD)
-   돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,bankRate,bankNote,day}){
+   first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD)
+   돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), more(방 공제를 하지 않을 때의 한도), why(안 되는 까닭), test(갚을 힘 심사) */
+function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day}){
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
   const earners=people.filter(p=>p.inc>0);
   const units=couple?[{w:'',inc:total}]:earners.length?earners:[{w:'',inc:0}];
   // 살 값과 평가액 가운데 하나라도 넘으면 안 되는 상품이 있어 둘 다 넘긴다.
-  function add(kind,name,u,{why,ltv,cut=0,lim,rate,room,note,rule,over}){
+  // 혼자 명의면 그 사람 빚만, 함께면 두 사람 빚을 모두 넣는다. 누구 것인지 모르면 모두에게 넣는다.
+  const names=new Set(people.map(p=>p.w));
+  const owed=(u,k)=>debts.reduce((s,d)=>s+(couple||!u.w||d.w===u.w||!names.has(d.w)?debtMonth(d)[k]:0),debt);
+  const room=Math.min(small(sg,z),Math.floor(V/2));
+  function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over}){
     const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
-    const most=borrow(u.inc*rule.share/12-debt,rate+(rule.add||0),n);
-    const tries=[[base*ltv-cut,'집값의 '+Math.round(ltv*100)+'%'+(cut?'에서 '+M(cut)+' 뺀 값':'')],[lim,over||'상품 최대'],[most,'소득 기준']];
+    const own=owed(u,rule.kind==='DSR'?'dsr':'dti'),most=borrow(u.inc*rule.share/12-own,rate+(rule.add||0),n);
+    const tries=[[base*ltv-cut,'집값의 '+Math.round(ltv*100)+'%'+(cut?'에서 방 공제 '+M(cut)+' 뺀 값':'')],[lim,over||'상품 최대'],[most,'소득 기준']];
     const [v,by]=tries.reduce((a,b)=>b[0]<a[0]?b:a);
     it.amt=Math.max(0,Math.floor(v/100)*100);it.by=by;it.pay=Math.round(pay(it.amt,rate,n));it.ltv=ltv;
-    it.test={kind:rule.kind,limit:rule.share*100,rate:pct(rate+(rule.add||0)),add:rule.add||0,inc:u.inc,debt,years:y};
-    if(!it.amt)it.why=by==='소득 기준'?(debt?'지금 갚는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 빌릴 수 있는 돈이 없어요';
+    it.test={kind:rule.kind,limit:rule.share*100,rate:pct(rate+(rule.add||0)),add:rule.add||0,inc:u.inc,debt:own,paid:owed(u,'paid'),years:y};
+    const whole=Math.max(0,Math.floor(Math.min(base*ltv,lim,most)/100)*100);if(cut){it.cut=cut;if(free&&whole>it.amt)it.more=whole}
+    if(!it.amt)it.why=by==='소득 기준'?(own?'지금 갚는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 빌릴 수 있는 돈이 없어요';
     L.push(it)
   }
   // 신혼은 합친 소득이 넘어도 한 사람 소득이 기준 안이면 그 사람 소득만으로 심사받는다.
@@ -66,37 +91,38 @@ function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,y
   const long=y>30?'30년 안으로만 돼요':'';
   const local=z==='local',off=local?.2:0,dti={kind:'DTI',share:.6};
 
+  const spare=local||villa||total<=4000&&V<=30000;
   if(couple){
     const one=total>8500?solo(6000):null,u=one||units[0],rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0];
     add('디딤돌','디딤돌 신혼',u,{why:long||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:small(sg,z),lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
       note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]});
   }else for(const u of units){
     const top=first?7000:6000,[rate,band]=didim(u.inc,y);
     add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||(u.age!=null&&u.age<30?'혼자 명의는 만 30세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>30000?'혼자 명의는 3억 이하 집만 돼요':area!=null&&area>60?'혼자 명의는 60㎡ 이하만 돼요':''),
-      ltv:first&&local?.8:.7,cut:small(sg,z),lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
   }
 
   for(const u0 of units){
     const top=couple?8500:7000,one=couple&&u0.inc>8500?solo(7000):null,u=one||u0,wed=couple&&total<=7000;
     const ease=first||u0.inc<=7000,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>60000?'6억을 넘는 집이에요':'',
-      ltv:pct((villa?.65:.7)-(less?.1:0)),lim:first?42000:36000,rate:pct(bogeum(y)-(wed?.3:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
+      ltv:pct((villa?.65:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:36000,rate:pct(bogeum(y)-(wed?.3:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
       note:[y+'년 고정',wed?'신혼 0.3%p 우대':'',z==='reg'?'규제지역 0.2%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
   for(const u of units){
     const plain=z==='reg'&&u.inc<=9000&&V<=80000?.6:z==='reg'?.4:.7,plus=stress(z,day||'');
-    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?.8:.7):plain,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
+    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?.8:.7):plain,cut:room,free:true,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
       rate:bankRate,rule:{kind:'DSR',share:.4,add:plus},note:bankNote});
   }
   return L
 }
 // 이 대출을 받으면 한 해에 갚는 돈이 소득의 몇 %인지. rate를 주면 심사 금리가 아닌 그 금리로 본다.
-function share(o,amt=o?.amt,rate=o?.test?.rate){
+function share(o,amt=o?.amt,rate=o?.test?.rate,debt=o?.test?.debt){
   const t=o?.test;if(!t||!(t.inc>0))return null;
-  return (pay(amt,rate,t.years*12)+t.debt)*12/t.inc*100
+  return (pay(amt,rate,t.years*12)+debt)*12/t.inc*100
 }
-const api={zone,ZONE,small,offers,share,didim,bogeum,stress,bankCap,pay,borrow,REG};
+const api={DEBT,debtMonth,LOANAVG,zone,ZONE,small,offers,share,didim,bogeum,stress,bankCap,pay,borrow,REG};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMLoan=api;
 })(typeof window==='object'?window:globalThis);
