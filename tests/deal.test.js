@@ -25,7 +25,7 @@ assert.deepStrictEqual(m.b,{a:{n:'다',at:2}});
 const info={m:{'visit.fee':{d:'2027-01-20'}},d:{sign:{v:'2026-12-01'},bal:{v:'2027-02-10'}},b:{}};
 const F=D.flat(P,{},info,'2027-01-15'),T=D.todo(F,99);
 assert.strictEqual(T[0].x.k,'file');assert.strictEqual(D.when(T[0]),'15일 지났어요');
-assert(D.when(T.find(r=>r.id==='loan.apply'))==='미리 할 날이 지났어요');
+assert(D.when(T.find(r=>r.id==='loan.apply'))==='권장일이 지났어요');
 assert.strictEqual(D.when(F.find(r=>r.id==='visit.fee')),'5일 남았어요');
 assert.strictEqual(D.flat(P,{report:1},info,'2027-01-15').filter(r=>r.s.k==='report'&&!r.done).length,0);
 // 날짜가 없으면 기한도 없다
