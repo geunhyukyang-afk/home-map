@@ -1820,6 +1820,38 @@ window.alert=m=>{
   const DEVKEEP=['hc-aap','hc-akb','hc-rent','hc-home-kind','hc-spot-pick','hc-zone','hc-ck','hc-quiet','hc-path'];
   function keepGuestDevice(){try{const all=guestDB.read();all.dev=Object.fromEntries(DEVKEEP.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!=null));localStorage.setItem(GKEY,JSON.stringify(all))}catch{}}
   const guestLoad=()=>{const all=guestDB.read(),d=all.docs,m=d['couples/guest/marks/guest']||{},homes=Object.entries(m.items||{}).filter(([k,v])=>k.startsWith('apt-')&&v?.i==='yes').length;const memos=Object.keys(d).filter(p=>p.startsWith('couples/guest/comments/')).length;return {all,d,m,homes,memos,pro:d['couples/guest/profile/couple'],any:Object.keys(m.items||{}).length>0||memos>0||!!d['couples/guest/profile/couple']||Object.keys(all.dev||{}).some(k=>k==='hc-aap'||k==='hc-akb'||k==='hc-rent')}};
+  // 로그인하지 않은 사람의 파일에는 찜, 메모, 방문 체크, 계약 준비까지 담는다. 계정 표시와 상대 자료는 담지 않는다.
+  const KEEPDOC=/^(couples\/guest\/(marks\/guest|profile\/[a-z]{2,12}|comments\/[\w-]{1,40})|private\/guest\/d\/[\w-]{1,60})$/,FILEKEEP=[...DEVKEEP,'hc-vs','hc-rt','hc-rck'];
+  const isBag=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  window.hcFilePart=()=>{
+    if(!GUEST)return null;const d=guestDB.read().docs,g=guestLoad();
+    const docs=Object.fromEntries(Object.entries(d).filter(([p])=>KEEPDOC.test(p)&&p!=='couples/guest/profile/couple')),dev=Object.fromEntries(FILEKEEP.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!=null));
+    return g.any||Object.keys(docs).length?{docs,dev,homes:g.homes,memos:g.memos}:null
+  };
+  // 되돌릴 때 소득과 조건은 파일의 것으로 바꾸고, 찜과 메모는 지금 것을 지우지 않고 더한다. 로그인한 사람은 계정으로 옮길지 다시 묻는다.
+  window.hcFileBack=j=>{
+    const g=isBag(j.guest)?j.guest:{},docs=Object.entries(isBag(g.docs)?g.docs:{}).filter(([p,v])=>KEEPDOC.test(p)&&isBag(v)),all=guestDB.read();
+    if(!GUEST&&(guestLoad().any||!docs.length))return false;
+    if(!GUEST)all.docs={'users/guest':{cid:'guest'},'couples/guest':{members:['guest'],names:{}}};
+    for(const [p,v] of docs){
+      const cur=all.docs[p];
+      if(p.endsWith('/marks/guest'))all.docs[p]={...v,...cur,items:{...(isBag(v.items)?v.items:{}),...cur?.items}};
+      else if(!cur)all.docs[p]=v
+    }
+    if(GUEST&&isBag(j.profile)){
+      const at='couples/guest/profile/couple';
+      all.docs[at]={...j.profile,...(Array.isArray(j.who)?{who:j.who}:{}),by:'guest',at:Date.now(),_rev:(all.docs[at]?._rev||0)+1};
+      // 예전 파일에는 누가 쓴 것인지가 없다. 소득을 적은 사람이 하나면 그 사람으로 본다.
+      const mark=all.docs['couples/guest/marks/guest']||{items:{}},own=(Array.isArray(j.who)?j.who:[]).filter(w=>typeof w==='string'&&j.profile.inc?.[w]!=null);
+      if(!mark.who&&own.length===1)all.docs['couples/guest/marks/guest']={...mark,who:own[0]};
+      for(const k of ['ins','commute'])if(isBag(j[k]))all.docs['couples/guest/profile/'+k]=j[k]
+    }
+    const dev=Object.entries(isBag(g.dev)?g.dev:{}).filter(([k,v])=>FILEKEEP.includes(k)&&typeof v==='string');
+    if(!GUEST)all.dev=Object.fromEntries(dev);
+    localStorage.setItem(GKEY,JSON.stringify(all));
+    if(GUEST)for(const [k,v] of dev)if(localStorage.getItem(k)==null)localStorage.setItem(k,v);
+    return true
+  };
   // 계정에 이미 있는 것은 바꾸지 않고 비어 있는 자리에만 옮긴다. 서버에서 다시 읽어 확인한 뒤에만 기기 것을 지운다.
   async function moveGuest(uid,space){
     const g=guestLoad();if(!g.any||g.all.skip===uid)return;
@@ -2731,7 +2763,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.182</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.183</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2742,7 +2774,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.182</div></section>');
+    '<div class="version">이집볼까 · v105.183</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3441,7 +3473,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.182.61430fa33461';
+  const installed='v105.183.ff940506d138';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3690,7 +3722,32 @@ const OURS=()=>false;
 const scrubN=v=>{if(OURS())return v;const R=/사용자A|사용자B/;const f=x=>Array.isArray(x)?x.filter(y=>!(typeof y==='string'&&R.test(y))).map(f):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,typeof y==='string'&&R.test(y)?'':f(y)])):x;return {...f(v),v:{},top:[]}};// 우리 지도(카카오맵) · home-map 페이지가 배포되면 HM_LIVE=true. 단지·가격·두 회사 위치를 주소(#) 안에 담아 넘긴다
 const HM_URL=new URL('../',location.href).href,HM_LIVE=true;
 document.addEventListener('click',e=>{const bp=$('brp');if(bp&&!bp.hidden&&!e.target.closest('#brp,#brandEdit')){bp.hidden=true;$('brandEdit').setAttribute('aria-expanded','false')}const m=$('mnu');if(m&&!m.hidden&&!e.target.closest('#mnu,#mnb')){m.hidden=true;$('mnb').setAttribute('aria-expanded','false')}});
-document.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){const rd=new FileReader();rd.onload=async()=>{try{const j=JSON.parse(window.X_homeUnlock?await X_homeUnlock(rd.result):rd.result);if(!j||!['이집볼까','커플부동산'].includes(j.app)||!j.profile||typeof j.profile.inc!=='object')throw 0;if(!confirm(`${j.at?new Date(j.at).toLocaleDateString('ko-KR')+' 에 받아 둔 ':''}자료로 되돌릴까요? 지금 입력된 정보는 덮어써요.`))return;if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x)){WHO=j.who.map(x=>x.slice(0,8));store.set('hc-who',WHO)}PRO=j.profile;store.set('hc-pro',PRO);wlSync();if(j.ins&&typeof j.ins==='object'){store.set('hc-ins',j.ins);if(!Object.keys(INS||{}).length)INS=j.ins}NW=scrubN(NWRAW);wlSync();applyBrand();render();if(db&&me&&canWrite&&OURS())db.doc('profile/couple').set({...PRO,at:Date.now()}).then(()=>toast('되돌렸어요')).catch(()=>toast('이 휴대폰에 되돌렸어요'));else toast('이 휴대폰에 불러왔어요')}catch(e){toast(e&&e.xmsg||'이집볼까에서 받은 파일이 아니에요')}};rd.readAsText(e.target.files[0]);e.target.value='';return}if(e.target.id==='brfile'&&e.target.files[0]){brPick(e.target.files[0]);return}if(e.target.id==='spfile'&&e.target.files[0])readSpendFile(e.target)});
+// 내려받는 파일의 내용. 잠근 파일도 같은 내용이다.
+const fileText=window.X_fileText=()=>{
+ const guest=window.hcFilePart?.();if(!PRO&&!guest)return '';
+ return JSON.stringify({app:'이집볼까',at:Date.now(),who:WHO,...(PRO?{profile:PRO}:{}),...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{}),...(guest?{guest}:{})})
+};
+async function fileBack(raw){
+ try{
+  const j=JSON.parse(window.X_homeUnlock?await X_homeUnlock(raw):raw);
+  const pro=j?.profile&&typeof j.profile.inc==='object',part=j?.guest&&typeof j.guest==='object'?j.guest:null;
+  if(!j||!['이집볼까','커플부동산'].includes(j.app)||!pro&&(j.profile||!part))throw 0;
+  const has=[pro?'소득과 집 찾기 조건':'',part?.homes>0?'찜한 집 '+(+part.homes)+'곳':'',part?.memos>0?'메모 '+(+part.memos)+'개':''].filter(Boolean).join(', ');
+  const say=(d=>j.at&&+d?d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일에 받아 둔 ':'')(new Date(j.at))+'파일로 되돌릴까요?'+(has?'\n담긴 것: '+has+'.':'')+(pro&&PRO?'\n지금 입력한 소득과 조건은 파일의 것으로 바뀌어요.':'')+(part&&window.hcFilePart?.()?.homes?'\n지금 있는 찜은 그대로 두고 더해요.':'');
+  if(!await window.X_ask(say,'되돌리기')||!window.hcOwnsDevice?.())return;
+  const kept=window.hcFileBack?.(j);
+  if(window.hcGuest?.()){if(!kept)throw 0;try{localStorage.removeItem('hc-first')}catch{}if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x))store.set('hc-who',j.who.map(x=>x.slice(0,8)));toast('되돌렸어요');setTimeout(()=>window.hcReload(),600);return}
+  if(!pro){toast('계정으로 옮길 준비를 했어요');setTimeout(()=>window.hcReload(),600);return}
+  if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x)){WHO=j.who.map(x=>x.slice(0,8));store.set('hc-who',WHO)}
+  PRO=j.profile;store.set('hc-pro',PRO);wlSync();
+  if(j.ins&&typeof j.ins==='object'){store.set('hc-ins',j.ins);if(!Object.keys(INS||{}).length)INS=j.ins}
+  NW=scrubN(NWRAW);applyBrand();render();
+  if(db&&me&&canWrite&&!window.hcLinked?.())try{await db.doc('profile/couple').set({...PRO,at:Date.now()});toast('되돌렸어요')}catch{toast('이 기기에만 불러왔어요. 계정에는 저장하지 못했어요.')}
+  else toast('이 기기에 불러왔어요');
+  if(kept)setTimeout(()=>window.hcReload(),900)
+ }catch(e){toast(e&&e.xmsg||'이집볼까에서 받은 파일이 아니에요')}
+}
+document.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){const rd=new FileReader();rd.onload=()=>fileBack(rd.result);rd.readAsText(e.target.files[0]);e.target.value='';return}if(e.target.id==='brfile'&&e.target.files[0]){brPick(e.target.files[0]);return}if(e.target.id==='spfile'&&e.target.files[0])readSpendFile(e.target)});
 document.addEventListener('change',e=>{if(e.target.id==='bage'){store.set('hc-bage',+e.target.value);renderBen()}});
 // 누른 자리 그대로: 화면 이동 버튼(탭·메뉴·바로가기)이 아니면 다시 그려도 스크롤 위치 유지
 let touchEpoch=0;
@@ -6270,9 +6327,9 @@ function myTop(det=''){
   ${rowD('c','','관심 청약',cl.length+'건',cl.length?cl.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'<p class="nt">청약 탭에서 관심을 누르면 여기에 모여요</p>')}
   ${!OURS()?'':rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>사용자A</b> 구글 캘린더 앱에서 '사용자Ax사용자B 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>사용자B</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
   </div>
-  ${PRO?'<p class="sec">자료와 설정</p>':''}
+  <p class="sec">자료와 설정</p>
   ${ownHTML()}
-  ${PRO?`<details class="more" data-k="my-bk"${OPEN.has('my-bk')?' open':''}><summary>자료 보관·되돌리기</summary><div class="mb"><p class="nt" style="margin:0 0 8px">입력한 정보를 파일로 받아 두면 실수로 지웠을 때 되돌릴 수 있어요 · 파일에는 소득·자산이 들어 있으니 다른 사람에게 보내지 마세요</p><div style="display:flex;gap:8px"><button class="btn" data-bk="out" style="flex:1;border:0">내 자료 내려받기</button><label for="bkfile" class="btn" style="flex:1;border:0;background:var(--soft);color:var(--ink);text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer">파일로 되돌리기</label></div><button class="seg" data-xhbk="lock" style="width:100%;margin-top:8px">비밀번호로 잠가서 내려받기</button><p class="nt" style="margin:8px 0 0">잠근 파일은 비밀번호를 알아야 열려요 · 되돌릴 때는 같은 '파일로 되돌리기'를 누르세요</p></div></details>`:''}`}
+  ${(has=>`<details class="more" data-k="my-bk"${OPEN.has('my-bk')?' open':''}><summary>자료 보관·되돌리기</summary><div class="mb"><p class="nt" style="margin:0 0 8px">${!has?'받아 둔 파일이 있으면 되돌릴 수 있어요.':(window.hcGuest?.()?'입력한 조건, 찜, 메모, 체크한 내용을 파일로 받아요. 사진은 담기지 않아요.':'소득과 집 찾기 조건을 파일로 받아요. 찜과 메모는 계정에 저장돼 있어요.')+' 소득과 자산이 들어 있으니 다른 사람에게 보내지 마세요.'}</p><div style="display:flex;gap:8px">${has?'<button class="btn" data-bk="out" style="flex:1;border:0">내 자료 내려받기</button>':''}<label for="bkfile" class="btn" style="flex:1;border:0;background:var(--soft);color:var(--ink);text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer">파일로 되돌리기</label></div>${has?'<button class="seg" data-xhbk="lock" style="width:100%;margin-top:8px">비밀번호로 잠가서 내려받기</button><p class="nt" style="margin:8px 0 0">잠근 파일은 비밀번호를 알아야 열려요. 되돌릴 때도 비밀번호를 물어요.</p>':''}</div></details>`)(!!PRO||!!window.hcFilePart?.())}`}
 const mySet=()=>'';
 function renderUs(){
   try{admBtn()}catch{}
@@ -6921,7 +6978,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.182';let isAdmin=false;
+const BUILD='v105.183';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12890,7 +12947,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.svt){SVT=b.dataset.svt;store.set('hc-svt',SVT);renderUs()}
   else if(b.dataset.sprun){clearSpendPreview();analyseSpend($('sptxt').value)}
 
-  else if(b.dataset.bk==='out'){if(!PRO)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'이집볼까',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})})],{type:'application/json'}));a.download='이집볼까_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
+  else if(b.dataset.bk==='out'){const text=fileText();if(!text)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='이집볼까_자료_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일로 받았어요')}
   else if(b.dataset.pfs){
     const step=+b.dataset.pfs;
     if(step>0&&b.form&&((PFS===2&&reviewFunds(b.form))||!readMoneyFields(b.form,PFS)))return;
@@ -16497,9 +16554,8 @@ function askPass(lock,work){
 }
 // 본문의 "내 자료 내려받기"와 같은 내용(이름·프로필·통근 위치와 시간·보험)을 잠가서 받는다.
 async function lockedExport(){
-  const PRO=X.PRO,WHO=X.WHO,CM=X.CM,INS=X.INS;if(!PRO)return;
+  const text=window.X_fileText();if(!text)return;
   if(!canLock()){toast('이 연결에서는 잠글 수 없어요 · 보안 연결로 열어 주세요');return}
-  const text=JSON.stringify({app:'이집볼까',at:Date.now(),who:WHO,profile:PRO,...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{})});
   const out=await askPass(true,p=>lockText(text,p));if(!out)return;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));a.download='이집볼까_자료_잠금_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast('잠근 파일로 받았어요');
 }
@@ -16521,7 +16577,7 @@ function myHTML(){
  <div class="mb eraseBox">
  <p><b>삭제되는 자료</b>현재 계정과 연결된 공간의 도면·사진, 매물 사진과 호가 기록, 가족 확인 기록, 맞춤 조건과 설정</p>
  <p><b>그대로 남는 자료</b>함께 저장한 프로필, 찜, 댓글과 다른 계정의 사진</p>
- <p>사진과 기기 기록은 내려받기 파일에 포함되지 않아요. 필요한 자료는 먼저 따로 보관하세요.</p>
+ <p>사진은 내려받기 파일에 담기지 않아요. 필요한 자료는 먼저 따로 보관하세요.</p>
  <button type="button" class="x-hm-bt x-hm-wide x-hm-red" data-xhm-erase ${erasing?'disabled aria-busy="true"':''}>${erasing?'삭제 확인 중…':eraseMessage?'삭제 다시 시도':'이 기기의 자료 삭제'}</button>
  <p data-erase-state role="status" aria-live="polite"${eraseMessage?'':' hidden'}>${esc(eraseMessage)}</p>
  </div></details>`
