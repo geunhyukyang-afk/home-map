@@ -11452,7 +11452,22 @@ function wishConds(){
  const wide=x=>{const v=WZ.wide[x.i];return !(v>0)?x:x.k==='price'?{...x,hi:v,t:kr(v)+' 이하로 올려 봄'}:{...x,m:v,min:0,t:(x.k==='stnat'?x.n:'역')+'에서 직선 '+stnDist(v)+' 안으로 넓혀 봄'}};
  const room=WZ.pick.room&&!r.L.some((x,i)=>x.k==='ar'&&!WZ.off.includes(i))?[{k:'ar',lo:59,hi:0,t:'전용 59㎡ 이상',i:'room'}]:[];
  const wk=WZ.pick.work&&!r.L.some(x=>x.k==='work')?[{k:'work',who:'me',...WZ.pick.work,t:'내 직장 '+WZ.pick.work.n,i:'work'}]:[],st=WZ.pick.stn&&!r.L.some(x=>x.k==='stn')?[{k:'stn',m:1000,min:0,t:'역에서 1km 안',i:'stn'}]:[];
- return [...r.L.map((x,i)=>wide(wishInc({...x,i}))),...room,...wk,...st].filter(x=>!WZ.off.includes(x.i)).map(x=>x.k!=='rg'?x:{...x,L:x.L.map((y,j)=>{const p=WZ.pick[x.i+':'+j],m=p!=null&&y.many?.[p];return m?{...y,n:m.n,sgs:m.sgs,many:null}:y})})
+ return [...r.L.map((x,i)=>wide(wishInc({...x,i}))),...room,...wk,...st].filter(x=>!WZ.off.includes(x.i)).map(x=>x.k!=='rg'?x:{...x,L:x.L.map((y,j)=>{const p=WZ.pick[x.i+':'+j],m=p!=null&&y.many?.[p];return m?{...y,n:m.n,sgs:m.sgs,many:null}:y})}).map((x,i,L)=>wishAt(x,L))
+}
+// "강서구 직장"처럼 같은 이름이 여러 곳이면 가운데를 쓰지 않는다. 적은 지역 가까이에 하나뿐이면 그곳, 아니면 고르게 한다.
+const wishSgName=c=>{for(const [sd,v] of Object.entries(NAT?.d||{}))if(v.sg[c])return sd+' '+v.sg[c][0];return ''};
+const wishMid=C=>{const P=(C||[]).map(wishSgAt).filter(Boolean);return P.length?[0,1].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length):null};
+function wishCands(x){
+ if(x.k!=='stnat'&&!x.stn)return (x.many||[]).map(m=>({n:m.n,p:wishMid(m.sgs),sgs:m.sgs})).filter(c=>c.p);
+ const out=[];for(const s of X_stnAt(x.n)){const p=[s[2],s[3]];if(!out.some(o=>crowKm(o.p,p)<5))out.push({p})}
+ return out.length<2?[]:out.map(o=>{const c=nearSg(o.p,1,60)[0];return {...o,n:wishSgName(c).split(' ').slice(0,2).join(' ')+' '+x.n}})
+}
+function wishAt(x,L){
+ if(!['work','near','stnat'].includes(x.k)||!x.n)return x;
+ const C=wishCands(x);if(C.length<2)return x;
+ let q=WZ.pick['at'+x.i];
+ if(q==null){const A=(wishOne(L,'rg')?.L||[]).filter(y=>!y.many).flatMap(y=>y.sgs).map(wishSgAt).filter(Boolean),N=A.length?C.map((c,i)=>[Math.min(...A.map(p=>crowKm(p,c.p))),i]).filter(v=>v[0]<70):[];if(N.length===1)q=N[0][1]}
+ const c=C[q];return c?{...x,cands:C,at:+q,pt:c.p,n:c.n,t:x.t.replace(x.n,c.n)}:{...x,cands:C,at:-1,ask:1}
 }
 // 월급은 세전으로 읽고, 통장에 들어오는 돈이라고 하면 같은 요율(netWon)로 세전 연봉을 거꾸로 찾는다.
 const grossOf=m=>{let a=0,b=1e6;for(let i=0;i<40;i++){const c=(a+b)/2;netWon(c*1e4)<m*1e4?a=c:b=c}return Math.round(b/10)*10};
@@ -11464,7 +11479,7 @@ const wishInc=x=>{
 };
 const wishOne=(L,k)=>L.find(x=>x.k===k),WISHME=new Set(['inc','cash','debt','debt0','debtq','loan','pay','hold','first','age','wed','solo','kid','fam','live','nojob']);
 const wishPoint=x=>{
- if(!x)return null;
+ if(!x||x.ask)return null;if(x.pt)return x.pt;
  const S=x.stn?X_stnAt(x.n):X_stnAt(x.n+'역').filter(s=>!x.sgs||x.sgs.some(c=>{const p=wishSgAt(c);return p&&crowKm(p,[s[2],s[3]])<25}));
  if(S.length)return [S[0][2],S[0][3]];
  const L=(x.sgs||[]).map(wishSgAt).filter(Boolean);return L.length?[0,1].map(i=>L.reduce((s,p)=>s+p[i],0)/L.length):null
@@ -11480,18 +11495,20 @@ function wishAreas(L){
  if(rg)return out(rg.L.flatMap(x=>x.sgs),'');
  if(at.length)return out(at.flatMap(x=>nearSg(wishPoint({...x,stn:1}),5,12)),at.map(x=>x.n).join(', ')+' 둘레');
  if(near.length)return out(near.flatMap(x=>nearSg(wishPoint(x),6,14)),near.map(x=>x.who+' 댁').join(', ')+' 둘레');
- if(wk.length){const km=car?Math.max(10,car.min*.6):20,P=wk.map(wishPoint).filter(Boolean),S=P.map(p=>new Set(nearSg(p,40,km)));let C=S.length?[...S[0]].filter(c=>S.every(s=>s.has(c))):[];if(!C.length&&P.length)C=P.flatMap(p=>nearSg(p,6,km));return out(C,'직장에서 직선 '+Math.round(km)+'km 안')}
+ if(wk.length){const km=car?Math.max(10,car.min*.6):20,P=wk.map(wishPoint).filter(Boolean),S=P.map(p=>new Set(nearSg(p,40,km)));let C=S.length?[...S[0]].filter(c=>S.every(s=>s.has(c))):[];if(!C.length&&P.length)C=P.flatMap(p=>nearSg(p,6,km));return {...out(C,'직장에서 직선 '+Math.round(km)+'km 안'),ring:P.length?{P,km:Math.round(km),all:S.some(s=>C.every(c=>s.has(c)))&&S.every(s=>C.every(c=>s.has(c)))}:null}}
  const ln=wishOne(L,'line');if(ln&&!any&&new Set(ln.lines.map(n=>n.split(' ').length>1?n.split(' ')[0]:'수도권')).size===1)return out(wishLine(ln).flatMap(s=>nearSg([s[2],s[3]],3,6)),ln.t);
  if(any||no.size)return out(all,no.size?'빼 달라고 한 곳 말고 전국':'전국');
  return {sgs:[],why:''}
 }
-const wishRow=(x,t,how)=>'<li class="'+(WZ.off.includes(x.i)?'off':'')+'"><span><b>'+esc(t)+'</b>'+(how?'<small>'+esc(how)+'</small>':'')+(x.k==='rg'?x.L.map((y,j)=>y.many?'<small>'+esc(y.n)+(endsHard(y.n)?'은':'는')+' 여러 곳에 있어요. 어디예요?</small><span class="chips">'+y.many.map((m,q)=>'<button type="button" class="chip sm" data-wpick="'+x.i+':'+j+':'+q+'" aria-pressed="'+(WZ.pick[x.i+':'+j]===q)+'">'+esc(m.n)+'</button>').join('')+'</span>':'').join(''):'')+(x.k==='inc'&&x.month?'<span class="chips"><button type="button" class="chip sm" data-wnet="'+x.i+'">'+(x.net?'세전 월급이에요':'통장에 들어오는 돈이에요')+'</button></span>':'')+'</span><button type="button" class="link" data-woff="'+x.i+'" aria-label="'+esc(t)+(WZ.off.includes(x.i)?' 다시 넣기':' 빼기')+'">'+(WZ.off.includes(x.i)?'다시 넣기':'빼기')+'</button></li>';
+const wishRow=(x,t,how)=>'<li class="'+(WZ.off.includes(x.i)?'off':'')+'"><span><b>'+esc(t)+'</b>'+(how?'<small>'+esc(how)+'</small>':'')+(x.k==='rg'?x.L.map((y,j)=>y.many?'<small>'+esc(y.n)+(endsHard(y.n)?'은':'는')+' 여러 곳에 있어요. 어디예요?</small><span class="chips">'+y.many.map((m,q)=>'<button type="button" class="chip sm" data-wpick="'+x.i+':'+j+':'+q+'" aria-pressed="'+(WZ.pick[x.i+':'+j]===q)+'">'+esc(m.n)+'</button>').join('')+'</span>':'').join(''):'')+(x.cands?'<small>'+(x.ask?'같은 이름이 여러 곳에 있어요. 어디예요?':'다른 곳이면 바꿔 주세요')+'</small><span class="chips">'+x.cands.map((c,q)=>'<button type="button" class="chip sm" data-wat="'+x.i+':'+q+'" aria-pressed="'+(x.at===q)+'">'+esc(c.n)+'</button>').join('')+'</span>':'')+(x.k==='inc'&&x.month?'<span class="chips"><button type="button" class="chip sm" data-wnet="'+x.i+'">'+(x.net?'세전 월급이에요':'통장에 들어오는 돈이에요')+'</button></span>':'')+'</span><button type="button" class="link" data-woff="'+x.i+'" aria-label="'+esc(t)+(WZ.off.includes(x.i)?' 다시 넣기':' 빼기')+'">'+(WZ.off.includes(x.i)?'다시 넣기':'빼기')+'</button></li>';
 function wishSheet(){
- const r=wishRead?.key===WZ.text?wishRead:wishParse(),A=r.L.map((x,i)=>wishInc({...x,i})),L=wishConds(),ORD=['rg','rgno','any','deal','price','jeon','rent','kind','ar','work','car','near','line','stn','stnat','school','floor','floormax','top','heat','park','yr','hh'],at=x=>(ORD.indexOf(x.k)+1||99),home=[...A,...L.filter(x=>x.i==='work')].filter(x=>!WISHME.has(x.k)).sort((x,y)=>at(x)-at(y)),mine=A.filter(x=>WISHME.has(x.k)),has=k=>L.some(x=>x.k===k),deal=wishOne(L,'deal'),rent=deal&&!deal.v.includes('buy'),area=wishAreas(L),near=L.find(x=>x.k==='near'&&!x.n);
+ const r=wishRead?.key===WZ.text?wishRead:wishParse(),L=wishConds(),A=r.L.map((x,i)=>['work','near','stnat'].includes(x.k)&&L.find(y=>y.i===i)||wishInc({...x,i})),ORD=['rg','rgno','any','deal','price','jeon','rent','kind','ar','work','car','near','line','stn','stnat','school','floor','floormax','top','heat','park','yr','hh'],at=x=>(ORD.indexOf(x.k)+1||99),home=[...A,...L.filter(x=>x.i==='work')].filter(x=>!WISHME.has(x.k)).sort((x,y)=>at(x)-at(y)),mine=A.filter(x=>WISHME.has(x.k)),has=k=>L.some(x=>x.k===k),deal=wishOne(L,'deal'),rent=deal&&!deal.v.includes('buy'),area=wishAreas(L),near=L.find(x=>x.k==='near'&&!x.n);
  const m=PRO?.money||{},I=incSum(),hold=wishOne(L,'hold'),ask=[];
- if(!area.sgs.length&&!near)ask.push('<div class="wishAsk"><b>어느 지역에서 찾을까요?</b><div class="chips">'+areaList('').map(x=>'<button type="button" class="chip sm" data-wsd="'+esc(x.name)+'" aria-pressed="false">'+esc(x.name)+'</button>').join('')+'<button type="button" class="chip sm" data-wsd="" aria-pressed="false">전국</button></div></div>');
+ if(!area.sgs.length&&!near&&!L.some(x=>x.ask))ask.push('<div class="wishAsk"><b>어느 지역에서 찾을까요?</b><div class="chips">'+areaList('').map(x=>'<button type="button" class="chip sm" data-wsd="'+esc(x.name)+'" aria-pressed="false">'+esc(x.name)+'</button>').join('')+'<button type="button" class="chip sm" data-wsd="" aria-pressed="false">전국</button></div></div>');
  if(L.some(x=>x.k==='car'||x.k==='prio'&&x.v==='work')&&!L.some(x=>x.k==='work')&&!(PRO&&commuters().some(officePoint)))ask.push('<label>직장은 어느 동네예요?<input name="work" autocomplete="off" placeholder="동네나 역 이름"></label>');
  if(near)ask.push('<label>'+esc(near.who)+' 댁은 어느 동네예요?<input name="near" autocomplete="off" placeholder="동네나 역 이름"></label>');
+ const dep=rent?null:wishDep(L);
+ if(dep)ask.push('<div class="wishAsk"><b>모은 돈 '+kr(dep.base)+'에 보증금 '+kr(dep.add)+'을 더할까요?</b><div class="chips">'+[['add','더해서 '+kr(dep.base+dep.add)],['in','이미 들어 있어요']].map(([k,t])=>'<button type="button" class="chip sm" data-wdep="'+k+'" aria-pressed="'+(dep.v===k)+'">'+t+'</button>').join('')+'</div></div>');
  if(!rent){
   if(!has('cash')&&!hasMoney())ask.push('<label>모은 돈<input name="cash" inputmode="text" autocomplete="off" placeholder="예) 8천"></label>');
   if(!has('inc')&&!I&&!noIncome0())ask.push('<label>세전 연봉<input name="inc" inputmode="text" autocomplete="off" placeholder="예) 4천"></label>');
@@ -11517,13 +11534,14 @@ async function wishOpen(text,replay=false){
  await wishLoad();if(cur!=='apt:__wish'||!s.open)return;
  wishParse();wishSheet();$('sh').scrollTop=0
 }
+function wishRedraw(){const y=$('sh').scrollTop,F=[...document.querySelectorAll('#wishGo input')].map(i=>[i.name,i.value]);wishSave();wishSheet();for(const [n,v] of F){const i=document.querySelector('#wishGo [name="'+n+'"]');if(i)i.value=v}$('sh').scrollTop=y}
 document.addEventListener('submit',e=>{
  if(e.target.id==='wishBox'){e.preventDefault();const t=$('wishText').value.trim();if(t.length<2){toast('원하는 집을 한 줄이라도 적어 주세요.');$('wishText').focus();return}$("wishText").blur();wishDraft=null;wishWide=false;wishOpen(t)}
  if(e.target.id==='wishGo'){e.preventDefault();wishGo(e.target)}
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-woff],[data-wpick],[data-wkeep],[data-whold],[data-wsd],#wishReread,#wishBack,#wishUndo,[data-wdrop],[data-wwide],[data-wroom],[data-wnear],[data-wnet],[data-wkid],[data-wstn]');if(!b)return;
- const again=()=>{const y=$('sh').scrollTop,F=[...document.querySelectorAll('#wishGo input')].map(i=>[i.name,i.value]);wishSave();wishSheet();for(const [n,v] of F){const i=document.querySelector('#wishGo [name="'+n+'"]');if(i)i.value=v}$('sh').scrollTop=y},flip=(L,v)=>L.includes(v)?L.filter(x=>x!==v):[...L,v];
+ const b=e.target.closest?.('[data-woff],[data-wpick],[data-wkeep],[data-whold],[data-wsd],#wishReread,#wishBack,#wishUndo,[data-wdrop],[data-wwide],[data-wroom],[data-wnear],[data-wnet],[data-wkid],[data-wstn],[data-wat],[data-wdep]');if(!b)return;
+ const again=wishRedraw,flip=(L,v)=>L.includes(v)?L.filter(x=>x!==v):[...L,v];
  if(b.dataset.woff==='work'){WZ.pick.work=null;return again()}
  if(b.dataset.woff!=null){WZ.off=flip(WZ.off,+b.dataset.woff);return again()}
  if(b.dataset.wpick){const [i,j,q]=b.dataset.wpick.split(':');WZ.pick[i+':'+j]=+q;return again()}
@@ -11533,6 +11551,8 @@ document.addEventListener('click',e=>{
  if(b.id==='wishReread'){const t=$('wishAgain').value.trim();if(t.length<2)return;WZ={text:t,off:[],pick:{},keep:[],wide:{}};wishSave();wishParse();wishSheet();$('sh').scrollTop=0;return}
  if(b.id==='wishBack'){cur='apt:__wish';wishSheet();$('sh').scrollTop=0;return}
  if(b.dataset.wnet!=null){const i=b.dataset.wnet,x=wishRead.L[+i];WZ.pick['net'+i]=!(WZ.pick['net'+i]??!!x.net);return again()}
+ if(b.dataset.wat){const [i,q]=b.dataset.wat.split(':');WZ.pick['at'+i]=+q;return again()}
+ if(b.dataset.wdep){const d=wishDep(wishConds());WZ.pick.dep={v:b.dataset.wdep,base:d.base};return again()}
  if(b.dataset.wkid){WZ.pick.kid=+b.dataset.wkid;return again()}
  if(b.dataset.wstn!=null){WZ.pick.stn=!WZ.pick.stn;return again()}
  if(b.dataset.wroom!=null){WZ.pick.room=!WZ.pick.room;return again()}
@@ -11540,11 +11560,19 @@ document.addEventListener('click',e=>{
  if(b.dataset.wdrop!=null||b.dataset.wwide){if(b.dataset.wwide){const [i,v]=b.dataset.wwide.split(':');WZ.wide={...WZ.wide,[i]:+v}}else for(const i of b.dataset.wdrop.split(',')){if(['room','stn','work'].includes(i))WZ.pick[i]=false;else if(!WZ.off.includes(+i))WZ.off.push(+i)}wishSave();wishApply();matchCount=20;wishRun=null;showMatches();$('sh').scrollTop=0;return}
  if(b.id==='wishUndo')wishUndo()
 });
+// 이미 적은 모은 돈이 있는데 글에는 보증금만 있으면, 더할지 이미 들어 있는지 묻는다. 말없이 덮어쓰지 않는다.
+const wishHad=()=>{if(!PRO)return 0;const m=PRO.money||{},own=aOf(m.assets,iAm()||WHO[0]);return own+(pairOn()?0:+m.joint||0)};
+function wishDep(L){
+ const C=L.filter(x=>x.k==='cash'),had=wishHad();if(!C.length||!C.every(x=>x.lease))return null;
+ const owe=L.filter(x=>x.k==='debt'&&x.lease).reduce((s,x)=>s+(x.amt||0),0),add=Math.max(0,C.reduce((s,x)=>s+x.v,0)-owe),d=WZ.pick.dep,ok=d&&(had===d.base||had===d.base+add);
+ return ok?{base:d.base,add,v:d.v}:had>0?{base:had,add,v:''}:null
+}
 // 읽은 돈과 사정을 내 정보에 넣는다. 적지 않은 값은 그대로 둔다.
 function wishMoney(L,ans){
  const me1=PRO?iAm()||WHO[0]:'나',mate=PRO?WHO.find(w=>w!==me1):'짝꿍',money={},inc={},m=PRO?.money||{},cash=L.filter(x=>x.k==='cash'),all=k=>L.filter(x=>x.k===k),lease=all('debt').filter(x=>x.lease).reduce((s,x)=>s+(x.amt||0),0);
  const sum=cash.length?Math.max(0,cash.reduce((s,x)=>s+x.v,0)-(cash.some(x=>x.lease)?lease:0)):ans.cash;
- if(sum!=null)money.cash=sum;
+ const dep=wishDep(L);
+ if(dep)money.cash=dep.v==='add'?dep.base+dep.add:dep.base;else if(sum!=null)money.cash=sum;
  for(const x of all('inc')){if(x.who==='mate'){if(!pairOn())inc[mate]=x.v}else inc[me1]=x.v}
  if(ans.inc!=null)inc[me1]=ans.inc;
  const hold=wishOne(L,'hold'),first=wishOne(L,'first'),pick=WZ.pick.hold;
@@ -11598,10 +11626,12 @@ function wishApply(){
 async function wishGo(f){
  const L=wishConds(),ans={},say=t=>{const m=$('wishMsg');m.textContent=t;m.hidden=false;m.scrollIntoView({block:'center'})};
  for(const i of f.querySelectorAll('input')){const v=i.value.trim();if(!v)continue;
-  if(i.name==='near'||i.name==='work'){const Q=HMWish.places({d:NAT.d,stations:STN||[],towns:wishTowns||{}}),w=v.replace(/\s*(근처|쪽|부근)$/,''),st=Q.stn(w),z=st?null:Q.area(w),P=st?{n:w,stn:1}:z&&{n:z.n,sgs:z.sgs};if(!P)return say('“'+v+'”은 찾지 못했어요. 시, 구, 동이나 역 이름으로 적어 주세요.');if(i.name==='work'){WZ.pick.work=P;wishSave();continue}const at=wishRead.L.find(x=>x.k==='near'&&!x.n);Object.assign(at,{n:P.n,sgs:P.sgs,stn:P.stn,t:at.who+' 댁('+P.n+') 가까이'});continue}
+  if(i.name==='near'||i.name==='work'){const Q=HMWish.places({d:NAT.d,stations:STN||[],towns:wishTowns||{}}),w=v.replace(/\s*(근처|쪽|부근)$/,''),st=Q.stn(w),z=st?null:Q.area(w),P=st?{n:w,stn:1}:z&&{n:z.n,sgs:z.sgs};if(!P)return say('“'+v+'”에서 동네를 찾지 못했어요. 시, 구, 동이나 역 이름으로 적어 주세요.');if(z?.many)P.many=z.many;if(i.name==='work'){WZ.pick.work=P;WZ.pick.atwork=null;wishSave();continue}const at=wishRead.L.find(x=>x.k==='near'&&!x.n);Object.assign(at,{n:P.n,sgs:P.sgs,stn:P.stn,many:P.many||null,t:at.who+' 댁('+P.n+') 가까이'});continue}
   const n=wholeManwon(v);if(n==null||!(n>=0))return say('금액은 “8천”, “1억 2천”처럼 적어 주세요.');
   if(i.name==='inc'&&n>0&&n<1000)return say('연봉은 한 해에 버는 세전 금액이에요. 예) 4천');ans[i.name]=n}
- const C=wishConds(),deal=wishOne(C,'deal');
+ const C=wishConds(),deal=wishOne(C,'deal'),amb=C.find(x=>x.ask);
+ if(amb){wishRedraw();const c=document.querySelector('[data-wat="'+amb.i+':0"]');const sh=$('sh');if(c){c.focus({preventScroll:true});const go=()=>{sh.scrollTop+=c.getBoundingClientRect().top-sh.getBoundingClientRect().top-140};go();requestAnimationFrame(go)}toast(amb.n+(endsHard(amb.n)?'이':'가')+' 여러 곳에 있어요. 어디인지 골라 주세요.');return}
+ if((!deal||deal.v.includes('buy'))&&wishDep(C)?.v===''){document.querySelector('[data-wdep]')?.focus();return say('보증금을 모은 돈에 더할지 골라 주세요.')}
  if(!wishAreas(C).sgs.length)return say('어느 지역에서 찾을지 골라 주세요.');
  const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='찾고 있어요';
  if(deal&&!deal.v.includes('buy')){const r=wishOne(C,'rent'),p=wishOne(C,'price'),own=r?.dep??p?.hi??wishMoney(C,ans).money.cash,v=store.get('hc-rent',{})||{};
@@ -11642,6 +11672,7 @@ function wishFit(a,C,ctx){
 function wishScan(deep=1){
  const C=wishConds(),g=k=>wishOne(C,k),A=wishAreas(C),want=new Set(A.sgs),K=g('kind')?.v||['apt'],price=C.filter(x=>x.k==='price').at(-1),ar=g('ar'),fl=g('floor')?.min||0,fmax=g('floormax'),top=!!g('top'),pay=g('pay'),rgL=WZ.pick.rg?.length?[]:g('rg')?.L||[],dong=rgL.filter(x=>x.dong),plain=new Set(rgL.filter(x=>!x.dong).flatMap(x=>x.sgs)),nodong=(g('rgno')?.L||[]).filter(x=>x.dong);
  const ctx={pt:new Map(C.filter(x=>x.k==='stnat').map(x=>[x,wishPoint({...x,stn:1})])),school:wishSchools,line:g('line')?wishLine(g('line')):null,work:C.filter(x=>x.k==='work').map(wishPoint).filter(Boolean)},near=C.filter(x=>x.k==='near').map(x=>[x,wishPoint(x)]).filter(x=>x[1]);
+ ctx.workN=C.filter(x=>x.k==='work'&&wishPoint(x)).map(x=>x.n);
  if(!ctx.work.length&&PRO)ctx.work=commuters().map(officePoint).filter(Boolean);
  const cash=PRO?aCash():0,money=cash>0,memo=new Map(),files=regions().filter(r=>Object.keys(r.sg).some(c=>want.has(c)));
  const loan=(a,ar,P)=>{const kb=Math.min(P,parseEok(AKB[a.identity+'@'+ar])||a.kb||P),k=[ar>85?2:ar>60?1:0,a.sg,a.ty||'',P,kb].join();if(!memo.has(k))memo.set(k,aq(P,kb,cash,a,false,ar));return memo.get(k)};
@@ -11654,6 +11685,7 @@ function wishScan(deep=1){
    if(nodong.some(d=>d.sgs.includes(a.sg)&&wishDong(a,d)))continue;
    if(isTiny(a)&&!(ar?.hi>0&&ar.hi<TINY_M2))continue;
    seen.add(a.identity);
+   if(A.ring&&ridePoint(a.ll)&&!A.ring.P[A.ring.all?'every':'some'](p=>crowKm(a.ll,p)<=A.ring.km))continue;
    const fit=wishFit(a,C,ctx);if(fit.no.length>deep)continue;
    const id=catalogIds.get(a.identity)||a.legacy||a.id;let best=null,bad=null,wid=null;
    for(const u of wishSizes(a,fl,fmax?.max||0,top)){
@@ -11672,7 +11704,7 @@ function wishScan(deep=1){
  // 순서는 홈 추천과 같은 계산(matchRank)에 적은 자리와의 거리를 더한다. 확인 못 한 조건이 많을수록 뒤로 간다.
  const R=matchRank(rows.map(x=>({x,a:{...x.a,ar:x.u.ar,tr:x.u.tr},c:{P:x.price,q:x.q,bad:[],unk:[]}}))),clip=n=>Math.max(0,Math.min(1,n)),own=!PRO||!commuters().some(officePoint);
  for(const r of R){const x=r.x,D=[],at=(p,km)=>ridePoint(x.a.ll)?clip(1-crowKm(x.a.ll,p)/km):.2;x.pts=[];
-  if(own)for(const p of ctx.work){D.push(at(p,40));if(ridePoint(x.a.ll))x.pts.push('직장에서 직선 약 '+Math.max(1,Math.round(crowKm(x.a.ll,p)))+'km')}
+  if(own)for(const [i,p] of ctx.work.entries()){D.push(at(p,40));if(ridePoint(x.a.ll))x.pts.push((ctx.work.length>1&&ctx.workN[i]||'직장')+'에서 직선 약 '+Math.max(1,Math.round(crowKm(x.a.ll,p)))+'km')}
   for(const [n,p] of near){D.push(at(p,15),at(p,15));if(ridePoint(x.a.ll))x.pts.push(n.who+' 댁에서 직선 약 '+Math.max(1,Math.round(crowKm(x.a.ll,p)))+'km')}
   const old=dayMonths(x.u.day)>=6||oddLast(x.u.tr);x.score=(r.ms*3+D.reduce((s,v)=>s+v*2,0))/(3+D.length*2)-x.fit.unk.length*.04-(old?.3:0);x.row=r}
  const out=R.map(r=>r.x).sort((x,y)=>y.score-x.score||String(y.u.day).localeCompare(String(x.u.day))||x.price-y.price);
