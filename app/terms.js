@@ -1,6 +1,7 @@
 /* 어려운 부동산 말 풀이. 화면의 작은 물음표와 마이의 용어 모음이 이 글 하나를 함께 쓴다.
    X_q('ltv')        그 말의 물음표 단추. 모르는 이름이면 빈 글
    X_qFor('빚과 압류') 글에 들어 있는 말을 찾아 물음표 단추. 없으면 빈 글
+   X_tail('글.','ltv') 글 끝에 물음표를 붙이되 줄이 바뀌어도 마지막 낱말과 함께 둔다
    X_term('ltv')     풀이 창 열기,  X_terms() 용어 모음 열기
    글 원칙: 처음 집을 구하는 사람이 읽는다. s는 뜻 한 줄, m은 왜 중요한지 한두 줄. 바뀌기 쉬운 숫자는 적지 않고 계산 화면에 맡긴다.
    기준(2026-12-23 확인)
@@ -235,13 +236,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const short=t=>t.n.replace(/\s*\(.*\)$/,'');
 root.X_q=k=>{const t=BY.get(k);return t?'\u2060<button type="button" class="tq" style="min-width:20px!important;min-height:20px!important" data-tq="'+k+'" aria-label="'+esc(short(t))+' 뜻 보기"><i aria-hidden="true">?</i></button>':''};
 root.X_qFor=s=>root.X_q(pick(s));
+// 글 끝에 붙일 때. 물음표만 다음 줄로 떨어지지 않게 마지막 낱말과 묶는다.
+root.X_tail=(s,k)=>{const q=root.X_q(k);return q?String(s).replace(/(\S+)$/,'<span class="tqN">$1'+q+'</span>'):s};
 
 const css=document.createElement('style');css.textContent=`
-html body button.tq.tq.tq{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0 0 0 5px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#EEF0F3!important;color:#4E5968!important;box-shadow:none!important;vertical-align:middle;cursor:pointer;transition:background .18s}
+html body button.tq.tq.tq{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0 0 0 5px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#E1E5EB!important;color:#4E5968!important;box-shadow:none!important;vertical-align:middle;cursor:pointer;transition:background .18s}
 html body button.tq.tq.tq::after{content:"";position:absolute;inset:-12px;width:auto;height:auto;border:0;background:none;transform:none;margin:0}
 html body button.tq.tq.tq i{all:unset;font:700 13px/20px inherit;font-size:13px;font-weight:700;line-height:20px;color:inherit}
 html body button.tq.tq.tq:active{background:#FFD9CA!important}
 html body button.tq.tq.tq:focus-visible{outline:2px solid #A83A16;outline-offset:2px}
+.tqN{white-space:nowrap}.mixGrid small:has(.tq){white-space:nowrap}.mixGrid small button.tq.tq.tq{margin-left:3px!important}
 html body dialog.tqBox{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:100%;max-height:86dvh;margin:0 auto;box-sizing:border-box;padding:26px 20px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:#fff;color:#191F28;overflow-y:auto;overscroll-behavior:contain;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .tqBox::backdrop{background:rgba(25,31,40,.42)}
 .tqBox h2{margin:0;font-size:20px;line-height:1.4;font-weight:750;color:#191F28;outline:0}
