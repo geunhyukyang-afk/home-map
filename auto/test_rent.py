@@ -16,6 +16,10 @@ class Rent(unittest.TestCase):
     def test_monthly_contracts_keep_deposit_and_rent(self):
         got=collect(lambda *a:page([row(),row(monthlyRent='50'),row(contractType='갱신',deposit='28,000')]),'11110','202612','r')
         self.assertEqual([(x[6],x[7],x[8]) for x in got],[(30000,0,0),(30000,0,50),(28000,1,0)])
+    def test_nameless_building_uses_lot_number(self):
+        got=collect(lambda *a:page([row(offiNm='')]*7+[row()]),'11110','202612','ro')
+        self.assertEqual([x[2] for x in got],['(1-2)']*7+['가 &amp; 나'])
+        with self.assertRaises(ValueError):collect(lambda *a:page([row(offiNm='',jibun='')]*7),'11110','202612','ro')
     def test_every_page_is_read(self):
         calls=[]
         def ask(c,m,k,p):calls.append(p);return page([row(floor=p)],2,p)

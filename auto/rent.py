@@ -33,6 +33,7 @@ def months(now):
 
 def rows(items,code,month,kind):
     """[동, 지번, 이름, 면적, 계약일, 층, 보증금, 갱신, 월세, 지은 해] 로 바꾼다. 읽을 수 없는 줄 수를 함께 돌려준다."""
+    # 이름 없이 신고된 건물은 빌라의 이름 없는 건물처럼 (지번)으로 부른다. 화면에는 '동 지번'으로 나온다.
     out=[];bad=0;why=collections.Counter()
     for it in items:
         def g(k):return escape((it.findtext(k) or '').strip())
@@ -40,7 +41,7 @@ def rows(items,code,month,kind):
         try:
             when=date(int(g('dealYear')),int(g('dealMonth')),int(g('dealDay')))
             deposit=int(g('deposit').replace(',',''));monthly=int(g('monthlyRent').replace(',','') or 0)
-            area=float(g('excluUseAr'));floor=int(g('floor') or 0);name=g(NAME[kind])
+            area=float(g('excluUseAr'));floor=int(g('floor') or 0);name=g(NAME[kind]) or (f"({g('jibun')})" if g('jibun') else '')
             if when.strftime('%Y%m')!=month or not name or not g('umdNm') or not 0<area<2000 or deposit<0 or monthly<0:raise ValueError
         except ValueError:
             # 어느 칸 때문인지만 센다. 신고 내용은 기록에 남기지 않는다.
