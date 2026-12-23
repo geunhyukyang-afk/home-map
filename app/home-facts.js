@@ -99,7 +99,8 @@ const KINDS=[
 const lines=n=>({ready:n?.ok,big:n?.big,schools:n?.schools,of:k=>n?.got[k]||[]});
 function aroundHTML(a,n,b){
  const rough=a.spot===2,zone=b?.base?.zone,st=window.X_stnReady()?window.X_stnText(a):'';
- const first=[row('지하철역',st?esc(st):'<em>'+esc(window.X_stnNone(a))+'</em>')];
+ const walk=window.X_walkOf(a)||[],near=walk.slice(1,3).map(v=>esc(v.n)+' '+v.min+'분').join(', ');
+ const first=[row('지하철역',st?esc(st):'<em>'+esc(window.X_stnNone(a))+'</em>',(near?near+'도 걸어갈 수 있어요. ':'')+(walk.length?'출입구까지 1분에 67m로 걸을 때예요. 신호 기다리는 시간은 빠졌어요. 길 자료 © OpenStreetMap 기여자':''))];
  if(!n)return '<dl>'+(zone?.length?row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'):'')+row('확인 필요','<em>둘레 시설</em>','이 집의 정확한 위치를 아직 찾지 못했어요. 지도에서 확인하세요.')+'</dl>';
  const L=lines(n),more=[],left=[];
  for(const [k,label,ring] of KINDS){
@@ -112,7 +113,7 @@ function aroundHTML(a,n,b){
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(rough?'집 위치를 이웃 번지로 어림해 잰 직선거리예요.':'직선거리예요. 걷는 길은 더 길 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(rough?'거리는 집 위치를 이웃 번지로 어림해 잰 직선거리예요.':'거리는 직선이라 걷는 길은 더 길 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
 const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)':'')).join(', ');
@@ -142,12 +143,14 @@ function sources(a,b,n,I){
 
 // ── 채우기 ──
 const DONE=new Map(),BUSY=new Map(),HOME=new Map(),keyOf=a=>window.X_factKey(a)+'/'+(a.ar||'')+'/'+(a.ll||'');
+// 역 자료는 앱이 켜질 때 따로 받는다. 5초까지만 기다린다.
+const stations=async()=>{for(let i=0;i<25&&!window.X_stnReady();i++)await new Promise(z=>setTimeout(z,200))};
 const wait='<p role="status">공공 자료에서 확인하고 있어요.</p>',PART={story:d=>storyHTML(d.a,d.b,d.n),building:d=>buildingHTML(d.a,d.b),around:d=>aroundHTML(d.a,d.n,d.b)+sources(d.a,d.b,d.n,d.I)};
 const paint=key=>document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML=PART[e.dataset.hf](DONE.get(key))});
 function fill(key){
  if(DONE.has(key)||BUSY.has(key))return;
  const a=HOME.get(key);
- BUSY.set(key,Promise.all([building(a),around(a),window.X_factJSON('index')]).then(([b,n,I])=>{DONE.set(key,{a,b,n,I});paint(key)})
+ BUSY.set(key,Promise.all([building(a),around(a),window.X_factJSON('index'),stations()]).then(([b,n,I])=>{DONE.set(key,{a,b,n,I});paint(key)})
   .catch(()=>{document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML='<p role="status">자료를 받지 못했어요.</p><button type="button" data-hf-again>다시 받기</button>'})})
   .finally(()=>BUSY.delete(key)))
 }

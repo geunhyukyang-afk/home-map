@@ -1,6 +1,6 @@
 const assert=require('assert');
 global.window=global;global.document={addEventListener(){},querySelectorAll:()=>[]};
-Object.assign(window,{X_kindOf:a=>a.ty==='빌라'?'villa':a.ty==='오피스텔'?'offi':'apt',X_kr:n=>n+'만',X_stnReady:()=>true,X_stnText:()=>'가역 직선 약 500m',X_stnNone:()=>'확인 안 됨'});
+Object.assign(window,{X_kindOf:a=>a.ty==='빌라'?'villa':a.ty==='오피스텔'?'offi':'apt',X_kr:n=>n+'만',X_stnReady:()=>true,X_stnText:()=>'가역 직선 약 500m',X_stnNone:()=>'확인 안 됨',X_walkOf:()=>null});
 require('../app/home-facts.js');const T=window.X_houseTest;
 // 칸은 둘레 1.5km가 걸치는 곳을 모두 고른다
 assert.deepStrictEqual(T.tilesOf([37.575,127.025]),[[751,2540]]);assert.strictEqual(T.tilesOf([37.551,127.001]).length,4);
