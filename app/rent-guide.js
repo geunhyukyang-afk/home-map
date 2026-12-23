@@ -216,7 +216,8 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
 .rentPage .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#4E5968}.rentPage .note a{color:#191F28;font-weight:700}
-.rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#FFF0EB;color:#191F28}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .condPay{margin:2px 0 0;font-size:14px;color:#4E5968}
+.rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#FFF0EB;color:#191F28}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .loTwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:6px 0 10px}.rentPage .loTwo button{display:grid;gap:2px;align-content:start;text-align:left;padding:10px 12px;border:1px solid #F0C9BB;border-radius:14px;background:#fff;color:#191F28;font-size:14px;line-height:1.45}.rentPage .loTwo button[aria-pressed=true]{border-color:#A83A16;box-shadow:inset 0 0 0 1px #A83A16}.rentPage .loTwo b{color:#A83A16}.rentPage .tight{margin:4px 0 8px;font-size:14px;line-height:1.5}.rentPage .tight button{min-height:44px;padding:0;border:0;background:none;color:#A83A16;font-size:14px;font-weight:700;text-decoration:underline;text-align:left}
+.rentPage .condPay{margin:2px 0 0;font-size:14px;color:#4E5968}
 .rentPage details.g{border-top:1px solid #E8EBEE}.rentPage details.g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
 .rentPage summary::-webkit-details-marker{display:none}
 .rentPage details.g>summary span{font-size:14px;font-weight:600;color:#4E5968;white-space:nowrap}
@@ -332,8 +333,15 @@ function loanTop(b){
  if(A.ask)return '<b>연봉을 입력하면 대출까지 계산해 드려요</b><button type="button" class="sub" data-inc="'+A.ask+'">'+(A.ask==='inc'?'연봉 입력하기':'내 조건 입력하기')+'</button>';
  if(A.none)return '<span>마이에서 현금만 쓰기로 해서 대출은 빼고 찾아요.</span>';
  if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>가진 돈을 입력하면 대출까지 계산해 드려요.</span>';
- if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.</span>';
+ if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>'+(S.k==='wol'?'보증금을 더 넣으면 월세를 낮출 수 있는지 물어보세요. 대출 이자와 비교해 보세요.':'대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.')+'</span>';
  return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 약 '+won(Math.round(b.interest)))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
+}
+// 이자가 싼 기금 대출과 가장 많이 빌리는 대출을 나란히 두고 고르게 한다. 이자가 생활비를 파고들면 알린다.
+function loanPick(b){
+ const A=b.A;if(!A?.max||!b.top)return '';
+ const mon=x=>Math.round(x.loan*x.o.r/1200),row=(t,x)=>'<button type="button" data-loto="'+x.loan+'" aria-pressed="'+(x.loan===b.loan)+'"><b>'+t+'</b><span>'+nbw(esc(x.o.base)+' 연 '+x.o.r+'%')+'</span><span>'+nbw('보증금 '+won(x.dep)+'까지')+' · '+nbw('매달 약 '+won(mon(x)))+'</span></button>',two=A.soft.loan&&A.max.o.kind==='은행'&&A.soft.loan<A.max.loan;
+ return (two?'<div class="loTwo">'+row('이자가 싼 쪽',A.soft)+row('많이 빌리는 쪽',A.max)+'</div>':'')+
+  (b.interest>A.room?'<p class="tight">이 이자를 내면 생활비가 빠듯해요.'+(A.calm.loan?' <button type="button" data-loto="'+A.calm.loan+'">생활비를 남기면 '+nbw('보증금 '+won(A.calm.dep)+'까지')+'</button>':'')+'</p>':A.net&&b.interest/A.net>.3?'<p class="tight">매달 이자가 실수령 월급의 '+Math.round(b.interest/A.net*100)+'%예요.</p>':'')
 }
 function loanNote(b){
  const A=b.A;if(!A?.max||!b.loan)return '';
@@ -352,7 +360,7 @@ function findHTML(){
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
- <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><small data-anote>${loanNote(b)}</small></section>
+ <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><small data-anote>${loanNote(b)}</small></section>
  <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
@@ -365,7 +373,7 @@ function findHTML(){
 }
 function loanSay(b){
  const box=dlg?.querySelector('.autoLoan');if(!box)return;box.hidden=!b.A;if(!b.A)return;
- box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);box.querySelector('[data-abar]').hidden=!b.top;
+ box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);{const e=box.querySelector('[data-apick]'),h=loanPick(b);if(e._h!==h)e.innerHTML=e._h=h}box.querySelector('[data-abar]').hidden=!b.top;
  const i=box.querySelector('[data-lo]');if(document.activeElement!==i||+i.max!==b.top){i.max=b.top;i.value=b.loan}i.setAttribute('aria-valuetext',b.loan?'대출 '+won(b.loan):'대출 없이')
 }
 function says(){
@@ -420,9 +428,11 @@ async function search(){
  const late=hits.length?saleLoad(S.sg):null;
  if(late)await Promise.race([late,new Promise(r=>setTimeout(r,5000))]);
  if(id!==seq||!dlg)return;
- if(!wol)for(const h of hits){const r=saleOf(h).r;h.risk=!!h.odd||r>.9||r<.3}
+ if(!wol)for(const h of hits){const r=saleOf(h).r;h.risk=!!h.odd||r>.9||r<.3;h.known=r>0}
  // 보증금이 위험할 수 있는 곳은 뒤로 보낸다. 가장 최근 새 계약이 예산 안인 곳을 앞에 두고, 그 안에서는 최근 계약부터 보인다. 비싼 집을 앞세우지 않는다.
- hits.sort((p,q)=>!!p.risk-!!q.risk||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
+ // 고른 순서가 있으면 그 순서로 놓되, 보증금을 더 확인할 곳은 어느 순서에서나 뒤에 둔다. 처음에는 매매가와 비교해 본 곳을 앞에 둔다.
+ const by={low:(p,q)=>p.last[w-1]-q.last[w-1]||p.last[2]-q.last[2],big:(p,q)=>q.ar-p.ar,age:(p,q)=>(+q.name?.[2]||0)-(+p.name?.[2]||0),last:()=>0}[S.sort]||((p,q)=>!!q.known-!!p.known);
+ hits.sort((p,q)=>!!p.risk-!!q.risk||by(p,q)||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
  const one=new Map();for(const h of hits){const k=h.c+h.ref;if(!one.has(k))one.set(k,h)}
  const L=[...one.values()],lim=won(b.dep)+(wol?' · 월세 '+won(b.left):''),upd=have.map(x=>x.d.upd).sort()[0],from=have[0].d.from,miss=got.length-have.length;
  const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 지금 나온 매물이 아니에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'.'+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
@@ -438,7 +448,7 @@ async function search(){
  S.top={...S.top,[S.k]:{t:condText(),n:L.length,upd,L:L.filter(h=>!h.risk).slice(0,3).map(h=>{return {name:h.name,c:h.c,ar:h.ar,last:h.last,ref:h.ref,type:S.type,...(h.odd?{odd:h.odd}:{})}})}};save();
  say(L.length.toLocaleString()+'곳이 예산에 맞아요',risk?(risk===L.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'보증금을 더 확인해야 하는 '+risk+'곳은 맨 뒤에 있어요.'):'');
  if(go){go.disabled=false;return}
- out.insertAdjacentHTML('beforeend','<div class="hits"></div>'+src);
+ out.insertAdjacentHTML('beforeend',(L.length>1?'<div class="chips" role="group" aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<button type="button" data-set="sort:'+k+'" aria-pressed="'+((S.sort||'')===k)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="hits"></div>'+src);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
 const title=n=>{const [dong,name]=n||[];return /^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨'};
@@ -721,6 +731,7 @@ function click(e){
  else if(d.won){const [k,v]=d.won.split(':'),i=dlg.querySelector('[data-in='+k+']');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus({preventScroll:true})}
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
+ else if(d.loto){const n=+d.loto,top=budget().top;S.lo={...S.lo,[S.k]:n>=top&&S.k!=='wol'?null:n};save();const i=dlg.querySelector('[data-lo]');if(i)i.value=n;says();back('[data-loto="'+n+'"]');clearTimeout(wait);wait=setTimeout(search,250)}
  else if('inc' in d){dlg.close();const x=document.createElement('button');x.hidden=true;if(d.inc==='inc')x.dataset.myed='s0';else x.dataset.startHome='';document.body.append(x);x.click();x.remove()}
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
