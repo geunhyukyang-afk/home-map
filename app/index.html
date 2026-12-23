@@ -5288,11 +5288,17 @@ document.addEventListener('change',e=>{
   [...document.querySelectorAll('[data-loan-list] [data-apt]')].find(b=>b.dataset.apt===id)?.focus({preventScroll:true})
 });
 
-function loanFitHTML(){if(!PRO||!hasMoney())return '';if(noBorrowing())return loanOffHTML();if(!incSum())return noIncome()?incAskHTML():'';if(!OPEN.has('my-loan'))return `<details class="more" data-k="my-loan"><summary>대출 예상 <span class="pk">누구 이름으로 얼마까지</span></summary><div class="mb"></div></details>`;const I=PRO.inc||{},tr=tenRisk(),risk=w=>tr.find(r=>r.w===w),rw=(k,v,c)=>`<div class="rbl${c?' '+c:''}"><span>${k}</span><b>${v}</b></div>`;
+// 누구 이름으로 사면 얼마까지인지. 마이의 대출 예상과 계약 준비의 "명의 정하기"가 함께 쓴다.
+function nameScn(){
+  const I=PRO.inc||{},tr=tenRisk(),risk=w=>tr.find(r=>r.w===w);
   const S=[];for(const w of WHO){if(!I[w]||!seeW(w))continue;const r=risk(w);S.push([`${w} 단독${r?' · '+r.d+'부터':' · 지금'}`,{[w]:I[w]},'미정',r?'재직 1년 뒤 기준':''])}
   if(WHO.every(w=>I[w]))S.push(['혼인신고 뒤 합산'+(tr[0]?' · '+tr[0].d+'부터':''),{...I},'혼인신고 함','신혼 대출 조건']);
   const R=S.map(([t,inc,plan,nt])=>{const g=scnMax(inc,plan,areaZone()==='local'?'local':'cap'),h=scnMax(inc,plan,'reg');return{t,nt,g,h}});
   const scn=R.map(x=>`<div class="lfr"><b>${x.t}</b><span class="lfp">집값 ~${kr(x.g.P)}</span>${x.g.b?`<small>${esc(x.g.b.base||x.g.b.n)} ${kr(x.g.b.amt)} · 연 ${x.g.b.r}% · 월 ${won(x.g.b.pay)}${x.h.P!==x.g.P?` · 규제 지역은 ~${kr(x.h.P)}`:''}</small>`:'<small>지금 조건으로는 어려워요</small>'}</div>`).join('');
+  return {R,scn}
+}
+function loanFitHTML(){if(!PRO||!hasMoney())return '';if(noBorrowing())return loanOffHTML();if(!incSum())return noIncome()?incAskHTML():'';if(!OPEN.has('my-loan'))return `<details class="more" data-k="my-loan"><summary>대출 예상 <span class="pk">누구 이름으로 얼마까지</span></summary><div class="mb"></div></details>`;const I=PRO.inc||{},tr=tenRisk(),risk=w=>tr.find(r=>r.w===w),rw=(k,v,c)=>`<div class="rbl${c?' '+c:''}"><span>${k}</span><b>${v}</b></div>`;
+  const {R,scn}=nameScn();
   const cand=loanCandidates();
   const mineI=WHO.filter(w=>I[w]&&seeW(w)),bw=mineI.find(w=>!risk(w))||mineI[0],bi=I[bw]||0,BL=BANK.filter(b=>b[4]!=='정책').map(([n,a,z])=>{const at=areaZone(),lim=Math.floor(Math.min(at==='local'?Infinity:60000,HMLoan.borrow(bi*.4/12-(window.XB_DEBT?.()||0),a+HMLoan.stress(at,dayNow()),360))/100)*100;return{n,a,z,lim,pay:Math.round(mpay(lim,a))}}).sort((p,q)=>p.a-q.a);
   const pc=payCap().v,pb=(R.find(x=>x.t.startsWith(bw+' 단독'))||R[0]||{}).g?.b,pol=pb&&BL[0]&&(pb.r<BL[0].a||(pb.cap??pb.amt)>BL[0].lim)?`<p class="nt" style="margin:0 0 6px"><b style="color:var(--ink)">먼저 볼 것: ${esc(pb.base||pb.n)} · ~${kr(pb.cap??pb.amt)}</b> — ${pb.r<BL[0].a?'금리가 은행보다 낮아요':'금리는 조금 높아도 한도가 더 커요'}</p>`:'';
@@ -12923,7 +12929,7 @@ const gdLoc=k=>{
 function gdSteps(k){
  const kind=k.split(':')[0],a=kind==='buy'?APT.find(x=>x.id===k.slice(4)):null,info=gdLoc(k),lives=Object.values(PRO?.live||{}).filter(Boolean),rent=lives.filter(x=>/전세|월세/.test(x)).length;
  const bank=Object.values(info.b).find(b=>b.pick),z=a?.sg?HMLoan.zone(String(a.sg)):null;
- return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,kind:bank?.kind,zone:z})
+ return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,two:soloOn()?false:null,kind:bank?.kind,zone:z})
 }
 const noLive=()=>goers().some(w=>!PRO?.live?.[w]);
 const gdFlip=(k,c,id,on)=>{const [s,x]=id.split('.'),step=(GDS[k.split(':')[0]]||[]).find(y=>y.k===s);if(!step)return c;return HMDeal.flip(c,{k:s,subs:step.subs||[{k:'all'}]},x,on)};
@@ -13043,6 +13049,10 @@ function gdDates(){
   }
  })
 }
+function gdNames(){
+ const ok=PRO&&hasMoney()&&!noBorrowing()&&incSum(),{R,scn}=ok?nameScn():{R:[],scn:''};
+ gdPage('이름별 한도',(R.length?scn+(R.length<2?'<p class="nt">두 사람 소득을 모두 알아야 비교할 수 있어요.</p>':'')+'<p class="nt">지금 입력한 돈과 소득으로 계산한 예상이에요. 공동명의로 살 때 누가 대출받을 수 있는지는 은행에 확인하세요.</p>':'<p class="gdLead">모은 돈과 소득을 입력하면 이름별로 비교할 수 있어요.</p><button type="button" class="routeGo" '+(PRO?'data-hub="calc"':'data-start-home')+'>내 조건 입력하기</button>'),(d,shut)=>d.addEventListener('click',e=>{if(e.target.closest('.routeGo'))shut()},true))
+}
 const gdCal=(t,day)=>{const d=day.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia%2FSeoul&text='+encodeURIComponent('[집] '+t)+'&dates='+d+'T090000/'+d+'T093000&details='+encodeURIComponent('이집볼까에서 넣은 일정')};
 // 등기부에서 읽은 등기 종류와 건수를 할 일의 메모 초안으로 넣는다. 저장은 본인이 누른다.
 window.X_deedDone=r=>{
@@ -13059,7 +13069,7 @@ function gdItem(id,note=''){
  const k=gdKey(),r=gdRows(k).find(x=>x.id===id);if(!r)return;
  const a=AGD==='buy'?APT.find(x=>x.id===chosenId()):null,p=peerOf(),m=r.m,opt=[['','아직'],[me,'내가'],[p,esc(nm(p))],['both','둘이']];
  const auto=HMDeal.flat([{...r.s,subs:[r.x]}],{},{...gdLoc(k),m:{}},planToday())[0].due;
- gdPage(r.x.t,'<p class="gdLead">'+X_tail(r.x.d,window.HMTerms?.pick(r.x.t))+'</p>'+(r.x.list?'<ul class="gdDoc">'+r.x.list.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nt">은행과 상황에 따라 달라요. 상담 때 안내받은 목록을 메모해 두세요.</p>':'')+gdAct(r.x,a)+
+ gdPage(r.x.t,'<p class="gdLead">'+X_tail(r.x.d,window.HMTerms?.pick(r.x.t))+'</p>'+(r.x.list?'<ul class="gdDoc">'+r.x.list.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nt">은행과 상황에 따라 달라요. 상담 때 안내받은 목록을 메모해 두세요.</p>':'')+(r.x.more||[]).map(t=>'<p class="gdLead">'+t+'</p>').join('')+gdAct(r.x,a)+
   '<form><fieldset class="gdPick"><legend>진행 상태</legend>'+[['','시작 전'],['ing','하는 중'],['ok','끝났어요']].map(([v,t])=>'<label><input type="radio" name="s" value="'+v+'"'+((r.done?'ok':r.ing?'ing':'')===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>'+
   (p?'<fieldset class="gdPick"><legend>담당</legend>'+opt.map(([v,t])=>'<label><input type="radio" name="w" value="'+esc(v)+'"'+((m.w||'')===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>':'')+
   (id==='money.home'?'<input type="hidden" name="d" value="'+esc(m.d||'')+'"><p class="nt">'+(m.d?'계약 종료일은 '+gdMD(m.d)+'이에요.':'종료일을 입력하면 집주인에게 알릴 때가 나와요.'):'<label class="gdF"><span>마감일</span><input type="date" name="d" value="'+esc(m.d||'')+'"></label>'+
@@ -13163,6 +13173,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest?.('[data-gdback]')){AGD='buy';store.set('hc-agd',AGD);tab='apt';AVW='guide';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(e.target.closest?.('[data-lease]')){setTimeout(leaseOpen,60);return}
  if(e.target.closest?.('[data-gddate]')){setTimeout(gdDates,60);return}
+ if(e.target.closest?.('[data-gdname]')){setTimeout(gdNames,60);return}
  if(e.target.closest?.('[data-gdbank]')){setTimeout(gdBanks,60);return}
  const it=e.target.closest?.('[data-gdit]');if(it){gdItem(it.dataset.gdit);return}
  const b=e.target.closest?.('[data-gdck]');if(!b)return;
