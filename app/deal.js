@@ -3,7 +3,7 @@
    more: 자세히 창에만 보이는 덧붙임 글
    due [기준일, 날수, 종류]: 기준일은 sign 계약일, bal 잔금일, move 이사일. 날수가 음수면 그 전, '1m'은 한 달 뒤.
        종류 law는 법이나 대출 약속으로 정해진 기한, tip은 미리 해 두기를 권하는 날.
-   only: 그 조건이 아니라고 확인된 사람에게는 숨긴다(모르면 보인다). reg 규제지역, first 생애최초, rent 세 들어 사는 집, two 둘이 쓰는 사람
+   only: 그 조건이 아니라고 확인된 사람에게는 숨긴다(모르면 보인다). reg 규제지역, first 생애최초, rent 세 들어 사는 집, two 둘이 쓰는 사람, old 정한 집이 지은 지 30년 넘은 아파트(집을 모르면 숨긴다)
    체크 열쇠는 '단계.할일'이고, 단계 열쇠만 있는 옛 체크는 그 단계를 모두 확인한 것으로 읽는다.
    기준(2026-12-23 확인)
      거래 신고와 해제 신고 30일: 찾기쉬운 생활법령정보(부동산 거래 신고하기)
@@ -17,6 +17,7 @@
      세 든 집을 이어 갈지 알리는 때: 2020-12-10 이후 맺거나 갱신한 계약은 끝나기 6개월 전부터 2개월 전까지(주택임대차보호법 6조).
      산 사람도 직접 살 거라며 갱신을 거절할 수 있다. 단, 위의 거절 기간 안에 알려야 한다(대법원 2021다266631)
      계약금 해제: 민법 565조. 숨은 하자는 안 날부터 6개월: 민법 580조, 582조(찾기쉬운 생활법령정보)
+     재건축 조합원 자격: 투기과열지구에서는 조합설립인가 뒤에 사면 원칙적으로 조합원이 될 수 없다(도시정비법 39조 2항, 법제처 21-0888)
        국토교통부 설명은 2022-12-10에 끝나는 계약이면 2022-10-10 0시 전에 닿아야 한다고 하므로 마지막 날은 하루 앞선 10월 9일이다. */
 (function(root){
 'use strict';
@@ -34,6 +35,7 @@ const LAW={
   cancel:['찾기쉬운 생활법령정보','https://www.easylaw.go.kr/CSA/template/hwp/csm/1171/4-2-1-3/parsed/content.view.html'],
   flaw:['찾기쉬운 생활법령정보','https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=649&ccfNo=5&cciNo=2&cnpClsNo=1'],
   cost:['KB부동산 안내','https://kbthink.com/house/costs.html'],
+  union:['법제처 법령해석','https://law.go.kr/LSW/expcInfoP.do?expcSeq=333271'],
   nts:['국세청','https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020']
 };
 const IROS='https://www.iros.go.kr/',GOV='https://www.gov.kr/';
@@ -52,8 +54,11 @@ const BUY=[
   {k:'kb',t:'KB시세 확인',d:'대출 한도는 호가보다 KB시세로 정해지는 경우가 많아요.',b:'KB시세 확인하기',go:'https://kbland.kr/'}]},
  {k:'reg',t:'등기부등본 확인',subs:[
   {k:'own',t:'소유자',d:'등기부등본의 소유자와 매도인이 같은지 확인해요.',b:'등기부등본 확인하기',go:'deed',src:LAW.check},
-  {k:'debt',t:'빚과 압류',d:'근저당, 압류, 신탁이 있으면 언제 말소하는지 확인해요.',b:'등기부등본 확인하기',go:'deed'},
+  {k:'debt',t:'빚과 압류',d:'근저당, 압류, 신탁이 있으면 언제 말소하는지 확인해요.',b:'등기부등본 확인하기',go:'deed',
+   more:['대지권 표시가 없거나 "토지 별도등기"가 적혀 있으면 대출이 막히거나 땅에 빚이 남아 있을 수 있어요. 이유와 말소 여부를 은행과 법무사에게 확인하세요.']},
   {k:'bld',t:'건축물대장',d:'위반 건축물이면 대출이 안 될 수 있어요.',b:'정부24 열기',go:GOV,src:LAW.check},
+  {k:'union',t:'재건축 조합 여부',d:'조합이 세워진 단지는 사도 조합원이 못 될 수 있어요.',only:'old',src:LAW.union,
+   more:['투기과열지구에서 조합설립인가가 난 뒤에 사면 원칙적으로 조합원이 될 수 없어요. 매도인의 사정에 따라 예외가 있어요.','조합설립인가 여부, 매도인이 조합원인지, 예외에 해당하는지, 추가 분담금을 구청과 조합에서 문서로 확인하세요.']},
   {k:'permit',t:'토지거래허가구역 여부',d:'허가구역이면 계약 전에 허가를 받아야 해요.',b:'토지이음에서 확인하기',go:'https://www.eum.go.kr/',only:'reg',src:LAW.permit}]},
  {k:'pre',t:'가계약',subs:[
   {k:'term',t:'조건을 문자로 남기기',d:'금액, 잔금일, 대출이 안 될 때의 반환 조건을 남겨요.',
@@ -134,7 +139,7 @@ function stay(kind,zone){
   if(kind==='은행 대출'&&(zone==='cap'||zone==='reg'))return {d:'수도권과 규제지역은 대출받고 6개월 안에 전입해야 해요.',due:['bal','6m','law'],src:LAW.fsc};
   return null
 }
-// ctx {reg,first,rent,two}: true, false, 모르면 null
+// ctx {reg,first,rent,two,old}: true, false, 모르면 null
 function plan(steps,ctx={}){
   return steps.map(s=>({...s,subs:(s.subs||[{k:'all',t:s.t,d:s.d,b:s.b,go:s.go}]).filter(x=>!x.only||ctx[x.only]!==false).map(x=>s.k==='move'&&x.k==='stay'?{...x,...stay(ctx.kind,ctx.zone)}:x)}))
 }

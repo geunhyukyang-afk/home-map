@@ -12992,7 +12992,7 @@ const gdLoc=k=>{
 function gdSteps(k){
  const kind=k.split(':')[0],a=kind==='buy'?APT.find(x=>x.id===k.slice(4)):null,info=gdLoc(k),lives=Object.values(PRO?.live||{}).filter(Boolean),rent=lives.filter(x=>/전세|월세/.test(x)).length;
  const bank=Object.values(info.b).find(b=>b.pick),z=a?.sg?HMLoan.zone(String(a.sg)):null;
- return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,two:soloOn()?false:null,kind:bank?.kind,zone:z})
+ return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,two:soloOn()?false:null,old:!!a&&!isVl(a)&&!isOf(a)&&a.yr>1900&&now.getFullYear()-a.yr>=30,kind:bank?.kind,zone:z})
 }
 const noLive=()=>goers().some(w=>!PRO?.live?.[w]);
 const gdFlip=(k,c,id,on)=>{const [s,x]=id.split('.'),step=(GDS[k.split(':')[0]]||[]).find(y=>y.k===s);if(!step)return c;return HMDeal.flip(c,{k:s,subs:step.subs||[{k:'all'}]},x,on)};
