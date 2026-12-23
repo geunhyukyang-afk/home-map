@@ -2710,7 +2710,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.114</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.115</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2721,7 +2721,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.114</div></section>');
+    '<div class="version">이집볼까 · v105.115</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3420,7 +3420,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.114.b83668e400e0';
+  const installed='v105.115.e7a1ea761a32';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4251,7 +4251,10 @@ function renderRec(){
    +`<div style="margin-top:10px">${dupHTML()}</div><details class="allc" data-k="wk-cau"${OPEN.has('wk-cau')?' open':''}><summary>유의사항</summary><div class="cau" style="margin-top:8px"><ul><li>등급과 신청 가능 여부는 입력한 정보로 계산한 예상입니다.</li><li>실제 자격과 당첨은 공급기관 심사와 모집공고로 정해집니다.</li><li>일정과 분양가는 공고 정정으로 바뀔 수 있습니다.</li></ul></div></details>`;
 }
 const GOALS=[['buy','집 사기 (매수)'],['apply','청약 당첨'],['both','매수와 청약 모두'],['rent','전세·월세 구하기'],['look','일단 둘러보기']],WHENS=[['6m','6개월 안'],['1y','1년 안'],['3y','2~3년 안'],['','아직 미정']],LIVES=['자가','전세','월세','부모님 댁','기숙사·사택'];
-let profileRevision=0;let PFS=0;const PFT=['소득과 재직','직장과 사는 곳','모은 돈과 대출','계획'];
+let profileRevision=0;let PFS=0;const PFT=['소득과 모은 돈','직장과 사는 곳','저축과 대출','계획'],PFN=['직장 입력하기','저축과 대출 입력하기','계획 입력하기',''];
+// 꼭 필요한 칸만 먼저 보이고 나머지는 접어 둔다. 이미 적은 값이 있으면 펼친다(openFilled).
+const pfMore=h=>`<details class="pfMore"><summary>더 입력하기 (선택)</summary>${h}</details>`;
+const openFilled=f=>f.querySelectorAll('details.pfMore:not([open])').forEach(d=>{if([...d.querySelectorAll('input,select')].some(e=>e.type==='checkbox'?e.checked:e.value))d.open=true});
 function jobChoice(suffix,checked){
  return `<label class="jobChoice"><input type="checkbox" data-nojob name="off${esc(suffix)}" ${checked?'checked':''}>현재 직장 없음</label>`
 }
@@ -4274,29 +4277,29 @@ function proForm(){
   const m={...M0,...(p.money||{})},lock=!!(db&&me&&canWrite&&(OURS()||p.who)&&!iAm()),alone=soloOn(),mine=lock?[]:iAm()?[iAm()]:crew(),LK='<small style="color:var(--sub)">먼저 마이 화면 위에서 "나는 누구인가요"를 골라 주세요 · 각자 자기 칸만 적고, 합계는 자동으로 더해져요</small>',sel=(n,L,v)=>`<select name="${n}">${L.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('')}</select>`;
   const S=[
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
-   ${recordFields(w)}<label class="pf">세전 연봉 (만원)<input name="inc-${w}" inputmode="numeric" value="${p.inc?.[w]??''}" placeholder="예: 4000 · 없으면 0"></label>
-   <label class="pf">월 실수령 (만원)<input name="net-${w}" inputmode="numeric" value="${p.net?.[w]??''}" placeholder="통장에 들어오는 월급"></label><p class="zeroHelp">비워 두면 연봉으로 계산해요 · ${NET_YEAR}년 요율</p>
+   <label class="pf">세전 연봉 (만원)<input name="inc-${w}" inputmode="numeric" value="${p.inc?.[w]??''}" placeholder="예: 4000 · 없으면 0"></label>
    <label class="pf">모은 돈 (만원 · 청약통장 제외)<input name="asset-${w}" inputmode="numeric" value="${aOf(m.assets,w)||(m.assets?.[w]?.합계===0?0:'')}" placeholder="예: 9000"></label><p class="zeroHelp">비워 두면 전에 입력한 금액 그대로예요.</p>
    <label class="pf">생년월일<input name="birth-${w}" type="date" value="${p.birth?.[w]||''}"></label>
+   ${pfMore(`<label class="pf">월 실수령 (만원)<input name="net-${w}" inputmode="numeric" value="${p.net?.[w]??''}" placeholder="통장에 들어오는 월급"></label><p class="zeroHelp">비워 두면 연봉으로 계산해요 · ${NET_YEAR}년 요율</p>
    <label class="pf">현 회사 입사일<input name="join-${w}" type="date" value="${p.join?.[w]||''}"><small class="duration">${serviceLength(p.join?.[w])}</small></label>
    <label class="pf">청약통장 가입한 달<input name="acct-${w}" type="month" value="${p.acct?.[w]||''}"></label>
    <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<small style="color:#e03131;margin-top:-6px">납입이 밀려 있어요 · 공공분양은 넣은 횟수와 금액으로 순위를 매겨요</small>`:''}
-   <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`).join('')||LK,
+   <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`)}${recordFields(w)}`).join('')||LK,
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
    ${jobChoice("-"+w,!!p.noJob?.[w])}<label class="pf workSearch">직장 위치<input name="work-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.work?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"><button type="button" class="workLookup" data-office-search>근무지 검색</button></label><small class="officeHint" role="status" hidden></small>
    <label class="pf">지금 사는 곳<input name="home-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.home?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'동 이름으로 검색 (동까지만 저장)':'예: 성남 수정구 신흥동'}"></label>
-   <label class="pf">지금 사는 형태${sel('live-'+w,[['','선택'],...LIVES.map(x=>[x,x])],p.live?.[w]||'')}</label>
    <label class="pf">출퇴근 허용 시간(차로, 분)<input name="lim-${w}" inputmode="numeric" value="${p.lim?.[w]||''}" placeholder="예: 90"></label>
+   ${pfMore(`<label class="pf">지금 사는 형태${sel('live-'+w,[['','선택'],...LIVES.map(x=>[x,x])],p.live?.[w]||'')}</label>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="pf">출근 (사무실 도착)<input name="win-${w}" type="time" value="${p.wt?.[w]?.in||''}"></label><label class="pf">퇴근<input name="wout-${w}" type="time" value="${p.wt?.[w]?.out||''}"></label></div>
-   <label class="pf">근무 형태${sel('wdays-'+w,[['','선택'],['평일','평일 (월~금)'],['주6일','주 6일'],['교대','교대·불규칙']],p.wt?.[w]?.days||'')}</label>`).join('')||LK,
-  `${alone&&!m.joint?'<input type="hidden" name="joint" value="">':`<small style="color:var(--sub)">${alone?'"소득과 재직"에 입력한 자산 말고 따로 모은 돈만 입력해요':'각자 자산은 "소득과 재직"에서 따로 입력해요 · 여기는 둘이 함께 가진 돈만'}</small>
+   <label class="pf">근무 형태${sel('wdays-'+w,[['','선택'],['평일','평일 (월~금)'],['주6일','주 6일'],['교대','교대·불규칙']],p.wt?.[w]?.days||'')}</label>`)}`).join('')||LK,
+  `${alone&&!m.joint?'<input type="hidden" name="joint" value="">':`<small style="color:var(--sub)">${alone?'"소득과 모은 돈"에 입력한 것 말고 따로 모은 돈만 입력해요':'각자 자산은 "소득과 모은 돈"에서 따로 입력해요 · 여기는 둘이 함께 가진 돈만'}</small>
    <label class="pf">${alone?'따로 모은 돈':'함께 모은 돈 · 공동 통장'} (만원)<input name="joint" inputmode="numeric" value="${m.joint||''}" placeholder="없으면 비워 두세요"></label>`}
-   <label class="pf">부모님 지원 등 기타 (만원)<input name="extra" inputmode="numeric" value="${m.extra||''}" placeholder="없으면 비워 두세요"></label>
    <label class="pf">매달 더 모을 수 있는 돈 (만원)<input name="monthly" inputmode="numeric" value="${m.monthly||(zeroSaving(m)?'0':'')}" placeholder="빈칸은 미입력 · 0은 저축 없음"></label>
-   <label class="pf">최대 집값 (억 원 · 선택)<input name="cap" inputmode="decimal" value="${noticeCap()?noticeCap()/10000:''}" placeholder="비워 두면 한도 미설정" ></label>
    <label class="pf">대출은 한도의 얼마까지 받을까요${sel('lev',LEVS.map(([v,l])=>[String(v),l+' '+v+'%']),String(+m.lev||70))}</label>
+   ${pfMore(`<label class="pf">부모님 지원 등 기타 (만원)<input name="extra" inputmode="numeric" value="${m.extra||''}" placeholder="없으면 비워 두세요"></label>
+   <label class="pf">최대 집값 (억 원 · 선택)<input name="cap" inputmode="decimal" value="${noticeCap()?noticeCap()/10000:''}" placeholder="비워 두면 한도 미설정" ></label>
    <label class="pf">월 대출 상환 한도 (만원)<input name="pay" inputmode="numeric" value="${m.pay||(noBorrowing(m)?'0':'')}" placeholder="예: 150"></label>
-   <p class="budgetRule">비우면 소득과 지출로 계산해요. 대출 없이 사려면 0을 입력하세요.</p>`,
+   <p class="budgetRule">비우면 소득과 지출로 계산해요. 대출 없이 사려면 0을 입력하세요.</p>`)}`,
   `<label class="pf">이 앱을 쓰는 목적${sel('goal',GOALS,m.goal||'both')}</label>
    <label class="pf">언제쯤${sel('when',WHENS,m.when||'')}</label>
    <label class="pf">결혼${sel('plan',[['미정','결혼 전이거나 미정이에요'],['예비신혼','예비신혼 (3개월 안에 결혼)'],['혼인신고 함','혼인신고 했어요']],m.plan)}</label>
@@ -4305,7 +4308,8 @@ function proForm(){
   return `<form id="pf" data-revision="${profileRevision}" class="card" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
   <div style="display:flex;gap:4px" id="pfb">${S.map((_,i)=>`<i style="flex:1;height:4px;border-radius:2px;background:${i<=PFS?'var(--primary)':'var(--line)'}"></i>`).join('')}</div>
 <small class="saveHint" role="status">${window.hcGuest?.()?'':'입력 내용은 이 기기에 임시 저장돼요'}</small>  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
-  <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">다음</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
+  <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">${PFN[PFS]}</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
+  ${PRO&&!lock?`<button class="link pfHere" id="pfh"${PFS===S.length-1?' hidden':''}>여기까지 저장하기</button>`:''}
   <div id="pfStatus" role="status" aria-live="polite"></div><datalist id="pls">${opt('')}</datalist><small style="color:var(--sub)">${db&&canWrite?alone?'나만 볼 수 있어요':'연결한 두 사람만 볼 수 있어요':'이 휴대폰에만 저장돼요'}</small></form>`;
 }
 // ── 의견 맞추기 설문: 각자 답하고, 둘 다 답해야 결과가 열림 ──
@@ -4465,7 +4469,7 @@ function compareFund(el,prior){
  box.className='pfChoice';box.setAttribute('aria-label',sharedFunds[key]+' 선택');
  title.textContent=sharedFunds[key]+'가 바뀌었어요';
  if(['joint','extra','monthly','cap','lev'].includes(key))title.textContent=sharedFunds[key]+'이 바뀌었어요';
- box.append(title,buttons);el.closest('label').after(box);
+ box.append(title,buttons);el.closest('label').after(box);if(el.closest('details'))el.closest('details').open=true;
  el.draftOrigin=prior;
  const choose=mine=>{
    const button=document.createElement('button');button.type='button';
@@ -4563,7 +4567,7 @@ function fillDraft(f){
    }else continue;
    if(f.id==='pf'&&Object.hasOwn(sharedFunds,k))compareFund(el,saved.funds?.[k]);
    restored=true;
-   if(f.id==='sf0'&&(el.type==='checkbox'?el.checked:el.value)&&el.closest('details'))el.closest('details').open=true
+   if((el.type==='checkbox'?el.checked:el.value)&&el.closest('details'))el.closest('details').open=true
   }
   if(!restored)return;
   f.querySelectorAll('[data-nojob]').forEach(jobFields);
@@ -4578,11 +4582,11 @@ function trackDraft(e){
 document.addEventListener('input',trackDraft);
 document.addEventListener('change',trackDraft);
 new MutationObserver(()=>{
- const f=document.getElementById('pf');if(!f)return;fillDraft(f);
+ const f=document.getElementById('pf');if(!f)return;fillDraft(f);if(!f.dataset.more){f.dataset.more='1';openFilled(f)}
  if(!f.dataset.hints){f.dataset.hints='1';f.querySelectorAll('input[name^="work-"]').forEach(placeHint)}
 }).observe(document.documentElement,{childList:true,subtree:true});
 
-function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'var(--primary)':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfv').style.display=PFS===n-1?'':'none';scrollTo(0,0)}
+function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'var(--primary)':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfn').textContent=PFN[PFS];if(document.getElementById('pfh'))document.getElementById('pfh').hidden=PFS===n-1;document.getElementById('pfv').style.display=PFS===n-1?'':'none';scrollTo(0,0)}
 // 가입 뒤 순서: 커플 연결 → 내 정보 → 직장·사는 곳 → 카드 내역 → 보험. 덜 끝난 것이 있을 때만 보임
 function goalHTML(){
   if(!PRO)return '';
@@ -6806,7 +6810,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.114';let isAdmin=false;
+const BUILD='v105.115';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7414,6 +7418,7 @@ function readMoneyFields(form,step=null){
     (field.closest('.intake')||field.closest('label')||field).after(note);
     field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id);
     field.setAttribute('data-amount-error','');
+    if(field.closest('details'))field.closest('details').open=true;
     field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
     return null
   }
@@ -9431,7 +9436,7 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
   <div class="intake"><label>모은 돈<small>살 수 있는 집값을 계산해요</small><input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label>
   <label>세전 연봉<small>대출 한도와 매달 갚을 돈을 계산해요</small><input name="inc0" inputmode="numeric" placeholder="예) 4000"><em>만원</em></label>
   <label class="workSearch">직장<small>집마다 출근 시간을 알려 드려요</small>${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사 이름이나 주소"><button type="button" class="workLookup" data-office-search>찾기</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>${jobChoice("0",false)}</div>
-  <button class="btn" type="submit">다음</button>
+  <button class="btn" type="submit">내 예산 보기</button>
   <small class="saveHint" role="status">${window.hcGuest?.()?'':'입력 내용은 이 기기에 임시 저장돼요'}</small>
   <details class="workHours"><summary>자세히 입력하기 (선택)</summary>
   <label>현 회사 입사일<input name="join0" type="date"><small class="duration"></small></label>
@@ -12700,7 +12705,7 @@ document.addEventListener('submit',async ev=>{
      if(rawCap&&!cp){
        const field=ev.target.elements.namedItem('cap');
        field.oninput=()=>field.removeAttribute('aria-invalid');
-       pfStep(2-PFS);field.focus();field.setAttribute('aria-invalid','true');
+       pfStep(2-PFS);field.closest('details').open=true;field.focus();field.setAttribute('aria-invalid','true');
        toast('최대 집값은 억 원 단위로 입력하거나 비워 두세요 (예: 4.8)');return
      }
      const AS=JSON.parse(JSON.stringify(OM.assets||{}));
@@ -17768,7 +17773,7 @@ html[data-design] body #sf0>details[open]{padding-bottom:16px}
 html[data-design] body #pf .pf{gap:8px;font-size:15px;font-weight:650;color:#191F28}
 html[data-design] body #pf .pf small{font-weight:450}
 html[data-design] body #pf .pf>:is(input:not([type=checkbox]),select){width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #d6bfb2;border-radius:12px;background-color:#fff;font-size:17px;font-weight:450}
-html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
+html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .pfMore>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;color:#191F28}html[data-design] body #pf .pfHere{justify-self:center;min-height:44px;padding:0 12px}html[data-design] body #pf .pfHere[hidden]{display:none}html[data-design] body #pf .pfMore[open]{display:grid;gap:18px}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
 .favFit small span{white-space:nowrap}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:nth-child(n+3){grid-column:1/-1}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext){display:flex;margin:0}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext)>button{flex:1;width:100%;min-height:48px;margin:0;text-align:center;justify-content:center;white-space:normal;word-break:keep-all}
 html[data-design] body #p-apt #firstHome .homeKind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 12px;border-radius:14px;background:#E4E8EE}html[data-design] body #p-apt #firstHome .homeKind button{min-height:44px;border:0!important;border-radius:11px;background:none!important;box-shadow:none!important;color:#4E5968;font-size:16px;font-weight:600;text-align:center}html[data-design] body #p-apt #firstHome .homeKind [aria-pressed=true]{background:#fff!important;color:#A83A16;font-weight:750;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
 html[data-design]{background:#EEF1F5}html[data-design] body #p-apt .x-legs>.x-leg{border-radius:0;box-shadow:none;background:none}html[data-design] body #p-apt .x-legs>.x-leg+.x-leg{border-top:1px solid #E8EBF0}
