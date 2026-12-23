@@ -58,7 +58,7 @@ function eok(raw){
   const m=/^(\d{1,3})(?:\.(\d{0,4}))?$/.exec(s);if(!m)return NaN;
   return +m[1]*T.EOK+ +((m[2]||'').padEnd(4,'0'))*T.MAN;
 }
-const words=n=>{const e=Math.floor(n/T.EOK),m=Math.round(n%T.EOK/T.MAN);return (e?comma(e)+'억'+(m?' ':''):'')+(m?comma(m)+'만':'')+'원'};
+const words=n=>{const e=Math.floor(n/T.EOK),m=Math.round(n%T.EOK/T.MAN);return (e?comma(e)+'억'+(m?'\u00a0':''):'')+(m?comma(m)+'만':'')+'원'};
 const num=raw=>{const s=String(raw||'').trim();return !s?0:/^\d{1,3}(\.\d{1,2})?$/.test(s)?+s:NaN};
 const ym=(add=0)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+add);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const toEok=man=>man>0?String(+(man/10000).toFixed(4)):'';
