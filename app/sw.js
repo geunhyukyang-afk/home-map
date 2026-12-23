@@ -1,7 +1,7 @@
 const V='v105.318.2c49f7a918b5';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
-const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','icons/icon-192.png','icon.jpg',
+const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','trip.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','icons/icon-192.png','icon.jpg',
  'icons/icon-192-brand-v65.png','icons/icon-512-brand-v65.png','icons/maskable-512-brand-v65.png','icons/icon-brand-v65.svg','icons/apple-180-brand-v65.png','icons/favicon-16-brand-v65.png','icons/favicon-32-brand-v65.png','icons/favicon-48-brand-v65.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
