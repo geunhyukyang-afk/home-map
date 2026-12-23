@@ -10,6 +10,10 @@ def api(apt=(APT,),left=(LEFT,),mdl=None):
         return dict(data=rows[(page-1)*1:page*1],matchCount=len(rows),totalCount=99999)
     return call
 class T(unittest.TestCase):
+    def test_special_city_is_the_same_city(self):
+        row=dict(SUBSCRPT_AREA_CODE_NM='경기',HSSPLY_ADRES='경기도 수원특례시 영통구 매탄동 1')
+        codes={'41117':['경기도','수원시 영통구']}
+        self.assertEqual((A.place(row),A.code(row,codes)),('수원','41117'))
     def test_apt(self):
         x=A.item(APT,False,[dict(HOUSE_TY='084.9500A',LTTOT_TOP_AMOUNT='138,400'),dict(HOUSE_TY='059.9000',LTTOT_TOP_AMOUNT='57350')])
         self.assertEqual(x['reg'],'부산 해운대구');self.assertEqual(x['t'],'해운대 시험 단지')
