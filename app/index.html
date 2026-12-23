@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.325</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.326</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.325</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.326</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3488,7 +3488,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.325.67fbcabd2a0e';
+  const installed='v105.326.15240ebcab76';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5057,22 +5057,20 @@ function goalHTML(){
 function admBtn(){const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
 function setupHTML(){
  const w=iAm(),p=PRO||{},a=window.mySession?.();
- const row=(ic,title,value,action)=>`<button type="button" ${action}><i>${hubIcon(ic)}</i><span>${title}<small>${esc(value)}</small></span><b aria-hidden="true">›</b></button>`;
- const status=typeof a?.mkt==='boolean'?'마케팅 수신 '+(a.mkt?'동의':'거부'):window.hcGuest?.()?'로그인, 입력한 내용 지우기':'로그인, 약관, 알림 설정';
+ const row=(ic,title,value,action)=>`<button type="button" ${action}><i>${hubIcon(ic)}</i><span>${title}</span>${value?`<small>${esc(value)}</small>`:''}<b aria-hidden="true">›</b></button>`;
  let body='';
- if(!PRO)body=row('home',window.hcLinked?.()?'공동 조건 입력':'집 찾기 조건 입력','직장과 예산을 한 번에 설정해요','data-start-home');
+ if(!PRO)body=row('home',window.hcLinked?.()?'공동 조건 입력':'집 찾기 조건 입력','아직','data-start-home');
  else if(!w)body='<p class="nt">위에서 본인을 선택하면 내 정보를 확인할 수 있어요.</p>';
  else{
-   const wt=p.wt?.[w]||{},asset=p.money?.assets?.[w];
-   const work=noJob(w)?'현재 직장 없음':p.work?.[w]?(officePoint(w)?'근무지 선택됨':'위치 확인 필요'):'직장 미입력';
-   const time=noJob(w)?'':(wt.in||'출근 시각 미입력')+' · '+(limOf(w)?'한도 '+limOf(w)+'분':'한도 미입력');
-   const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length),money=hasInc&&hasAsset?'입력 완료':hasInc?'자산 미입력':hasAsset?'연봉 미입력':'연봉과 자산 미입력';
-   body=row('case','직장과 출근길',!noJob(w)&&!p.work?.[w]&&!wt.in&&!limOf(w)?'입력하면 집마다 출근 시간을 알려 드려요':[work,time].filter(Boolean).join(' · '),'data-myed="s1"')+row('calc','소득과 자산',money,'data-myed="s0"')
+   const asset=p.money?.assets?.[w];
+   const work=noJob(w)?'직장 없음':p.work?.[w]?officePoint(w)?'입력 완료':'위치 확인 필요':'아직';
+   const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length),money=hasInc&&hasAsset?'입력 완료':hasInc?'자산 아직':hasAsset?'연봉 아직':'아직';
+   body=row('case','직장과 출근길',work,'data-myed="s1"')+row('calc','소득과 자산',money,'data-myed="s0"')
  }
- if(PRO){const ar=AF.ar||[0,0],at=!ar[0]&&!ar[1]?'':'전용 '+(ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상'),L=[ACAP===NOCAP?'':kr(ACAP)+'까지',at,NCAR()==null?'':carLabel()].filter(Boolean);body+=row('route','찾는 집 조건',L.join(' · ')||'집값, 넓이, 층, 역까지 거리를 골라요','data-aff="1"')}
- if(window.hcLinked?.())body+='<button type="button" data-setup-basic><i>'+hubIcon("home")+'</i><span>내 기본 조건<small id="basicsLabel">'+myBasics.label()+'</small></span><b aria-hidden="true">›</b></button>';
- else if(window.hcOwnsDevice?.())body+=row('heart','함께 볼 사람 초대하기','링크를 보내면 찜과 예산을 함께 봐요','data-hub="couple"');
- return `<section class="mySummary"><h3>내 집 찾기 정보</h3>${body}${row('gear',window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역',status,'data-hub="setting"')}</section>`
+ if(PRO){const ar=AF.ar||[0,0],at=!ar[0]&&!ar[1]?'':'전용 '+(ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상'),L=[ACAP===NOCAP?'':kr(ACAP)+'까지',at,NCAR()==null?'':carLabel()].filter(Boolean);body+=row('route','찾는 집 조건',L.join(' · ')||'아직','data-aff="1"')}
+ if(window.hcLinked?.())body+='<button type="button" data-setup-basic><i>'+hubIcon("home")+'</i><span>내 기본 조건</span><small id="basicsLabel">'+myBasics.label()+'</small><b aria-hidden="true">›</b></button>';
+ else if(window.hcOwnsDevice?.())body+=row('heart','함께 볼 사람 초대하기','','data-hub="couple"');
+ return `<section class="mySummary"><h3>내 정보</h3>${body}</section>`
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-floor-min],[data-floor-top]');if(!b)return;
@@ -5257,10 +5255,10 @@ function tasteHTML(){
  const same=peer?Object.keys(TASTE).filter(k=>mine.likes[k]&&mine.likes[k][0]===peer.likes[k]?.[0]).map(k=>mine.likes[k][0]):[];
  const diff=peer?Object.keys(TASTE).filter(k=>mine.likes[k]&&peer.likes[k]&&mine.likes[k][0]!==peer.likes[k][0]).map(k=>'나 '+mine.likes[k][0]+'<br>상대 '+peer.likes[k][0]):[];
  if(!peer&&mine.n<3&&!S.off&&!S.skip.length)return '';
- return '<section class="taste"><h3>찜으로 배운 취향</h3><ul>'+line(mine)+(peer?line(peer):'')+(same.length?'<li><b>같아요</b><span>'+same.join('<br>')+'</span></li>':'')+(diff.length?'<li><b>달라요</b><span>'+diff.join('<br>')+'</span></li>':'')+'</ul>'+
+ return '<details class="more taste" data-k="my-taste"'+(OPEN.has('my-taste')?' open':'')+'><summary>찜으로 배운 취향<small>'+(S.off?'꺼짐':'추천에 반영')+'</small></summary><div class="mb"><ul>'+line(mine)+(peer?line(peer):'')+(same.length?'<li><b>같아요</b><span>'+same.join('<br>')+'</span></li>':'')+(diff.length?'<li><b>달라요</b><span>'+diff.join('<br>')+'</span></li>':'')+'</ul>'+
  '<button type="button" role="switch" data-taste="off" aria-checked="'+!S.off+'"><span>추천 순서에 반영</span><b>'+(S.off?'꺼짐':'켜짐')+'</b></button>'+
  (mine.n||S.skip.length?'<button type="button" data-taste="reset"><span>취향 다시 배우기</span><b>›</b></button>':'')+
- '<p class="nt">찜한 집과 비슷한 집을 먼저 보여 드려요.</p></section>'
+ '<p class="nt">찜한 집과 비슷한 집을 먼저 보여 드려요.</p></div></details>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-taste]');if(!b)return;
@@ -6767,9 +6765,14 @@ function myTop(det=''){
 const bkHTML=()=>(has=>`<details class="more" data-k="my-bk"${OPEN.has('my-bk')?' open':''}><summary>자료 보관·되돌리기</summary><div class="mb"><p class="nt" style="margin:0 0 8px">${!has?'받아 둔 파일이 있으면 되돌릴 수 있어요.':(window.hcGuest?.()?'입력한 조건, 찜, 메모, 체크한 내용을 파일로 받아요. 사진은 담기지 않아요.':'소득과 집 찾기 조건을 파일로 받아요. 찜과 메모는 계정에 저장돼 있어요.')+' 소득과 자산이 들어 있으니 다른 사람에게 보내지 마세요.'}</p><div style="display:flex;gap:8px">${has?'<button class="btn" data-bk="out" style="flex:1;border:0">내 자료 내려받기</button>':''}<label for="bkfile" class="btn" style="flex:1;border:0;background:var(--soft);color:var(--ink);text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer">파일로 되돌리기</label></div>${has?'<button class="seg" data-xhbk="lock" style="width:100%;margin-top:8px">비밀번호로 잠가서 내려받기</button><p class="nt" style="margin:8px 0 0">잠근 파일은 비밀번호를 알아야 열려요. 되돌릴 때도 비밀번호를 물어요.</p>':''}</div></details>`)(!!PRO||!!window.hcFilePart?.());
 const SETIN=['own','my-bk','hp-n','hp-f'];
 const wordsRow=()=>window.X_terms?'<div class="myl"><button type="button" class="myr" data-words>'+hubIcon('book')+'<span>부동산 용어 모음</span><b>›</b></button></div>':'';
-const setHTML=()=>wordsRow()+'<details class="more" data-k="my-set"'+(OPEN.has('my-set')||SETIN.some(k=>OPEN.has(k))?' open':'')+'><summary>설정과 도움</summary><div class="mb">'+helpHTML()+(PRO?.own?'':ownHTML())+bkHTML()+'</div></details>';
+const setHTML=()=>'<section class="setList"><h3>설정과 도움</h3>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b>›</b></button></div>'+helpHTML()+(PRO?.own?'':ownHTML())+bkHTML()+'<div data-devslot></div></section>';
 const mySet=()=>'';
+// "이 기기의 사진과 기록 지우기"는 다른 묶음이 그린다. 다시 그릴 때 잃지 않게 들고 있다가 설정 끝에 붙인다.
 function renderUs(){
+ const dev=$('x-my');renderUsNow();if(!dev)return;
+ const at=$('usv').querySelector('[data-devslot]');if(at)at.append(dev);else if(!dev.isConnected)$('usv').after(dev)
+}
+function renderUsNow(){
   try{admBtn()}catch{}
   if(editPro){$('usv').innerHTML=proForm();$('usv').querySelectorAll('[data-nojob]').forEach(jobFields);coach();return}
   const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득 비교, 혜택, 보험</summary><div class="mb">${h}</div></details>`;
@@ -7418,7 +7421,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.325';let isAdmin=false;
+const BUILD='v105.326';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -20833,6 +20836,8 @@ html[data-design] body #p-apt #firstHome .doorRow[data-recent]{padding:10px 14px
 .favCard{position:relative;margin:12px 0 0;border-radius:18px;background:#fff;overflow:hidden}html[data-design] body #p-apt .favCard .heartHome{display:block;width:100%;margin:0;padding:16px;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}#p-apt .favCard .heartHome>b{display:block;padding-right:44px;font-size:17px}#p-apt .favCard .heartHome>small{margin-top:2px;padding-right:44px;font-size:14px;color:#4E5968}#p-apt .favCard .heartHome .savedPrice{display:block;margin-top:8px}#p-apt .favCard .heartHome .savedPrice small{display:inline}#p-apt .favCard .heartHome .savedPrice b{font-size:20px}
 html[data-design] body #p-apt .favCard .favHeart{position:absolute;top:8px;right:6px;width:44px;height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:#D9532B;font-size:22px;line-height:1}.favCard .favFit{margin-top:8px;font-weight:500}.favCard .favFit em{display:inline-block;margin-bottom:4px;padding:3px 8px;border-radius:8px;background:#F2F4F6;color:#333D4B;font-size:14px;font-style:normal;font-weight:700}.favCard .favFit[data-ok=false] em{background:#FFF0EA;color:#A33A17}#p-apt .favCard .favFit small{margin:0;font-size:15px;color:#333D4B}
 .favCard .savedAct{padding:0 16px 16px}.favCard .savedAct:empty{display:none}.favSort{display:flex;align-items:center;gap:8px;margin:12px 0 0}html[data-design] body #p-apt .favSort :is(select,button){min-height:44px;margin:0;padding:0 14px;border:1px solid #D1D6DB!important;border-radius:22px;background-color:#fff!important;color:#191F28;font-size:15px;font-weight:600;box-shadow:none!important}html[data-design] body #p-apt .favSort button[aria-pressed=true]{border-color:#FF8F6B!important;background:#FF8F6B!important;font-weight:700}
+html[data-design] body #p-us #usv .mySummary>button{min-height:56px;padding:8px 14px}#p-us #usv .mySummary>button>small{flex:0 1 auto;margin:0;font-size:15px;text-align:right}#p-us #usv .mySummary>button>span{flex:1 0 auto}html[data-design] body #p-us #usv .mySummary>button:last-child{border-radius:0 0 16px 16px!important}
+.setList{margin-top:24px}.setList>h3{margin:0 0 8px;font-size:18px}html[data-design] body #p-us #usv .setList>:not(h3){margin:0!important;border:0!important;border-bottom:1px solid #E5E8EB!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}html[data-design] body #p-us #usv .setList>h3+*{border-radius:16px 16px 0 0!important}html[data-design] body #p-us #usv .setList>:last-child{border-radius:0 0 16px 16px!important;border-bottom:0!important}html[data-design] body #p-us #usv .setList>* :is(.myl,.more,.myr){margin:0!important;border:0!important;border-radius:inherit!important;background:none!important;box-shadow:none!important}html[data-design] body #p-us #usv .setList :is(.myr,summary,.more>summary){display:flex;align-items:center;width:100%;min-height:52px;margin:0;padding:0 14px!important;font-size:16px;font-weight:600;color:#191F28;box-sizing:border-box}#p-us #usv .setList .myr>span{flex:1;white-space:nowrap}html[data-design] body #p-us #usv .setList [data-devslot] details.more{padding:0!important}#p-us #usv .setList .more>.mb{padding:0 14px 14px}#p-us #usv .taste>summary small{margin-left:8px;font-size:14px;font-weight:500;color:#4E5968}#p-us #usv details.taste{padding-block:0}
 </style>
 </body>
 </html>
