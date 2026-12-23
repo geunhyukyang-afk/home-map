@@ -2714,7 +2714,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.122</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.123</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2725,7 +2725,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.122</div></section>');
+    '<div class="version">이집볼까 · v105.123</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3424,7 +3424,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.122.f0b23a6de007';
+  const installed='v105.123.4f2e7cf5eaf0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6841,7 +6841,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.122';let isAdmin=false;
+const BUILD='v105.123';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9687,10 +9687,11 @@ function factHTML(a,f){
  const near=(f?.prices||[]).filter(x=>Math.abs(x[0]-a.ar)<.02),lo=Math.min(...near.map(x=>x[2])),hi=Math.max(...near.map(x=>x[3])),b=f?.built;
  const day=(k,t)=>factIndex?.[k]?'<li>'+t+' · '+esc(factIndex[k].source)+' ('+esc(String(factIndex[k].asOf).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3'))+' 기준)</li>':'';
  return '<dl>'+row('세대수',f?.hh?f.hh.toLocaleString()+'세대':'',f?.dong?f.dong+'개 동':'')+row('사용승인',b?b.slice(0,4)+'년 '+Number(b.slice(4,6))+'월':a.yr?a.yr+'년':'')+
-  row('공시가격',near.length?kr(lo)+(hi>lo?' ~ '+kr(hi):''):'','세금과 보증에 쓰는 값이에요. 시세가 아니에요.')+
+  row('공시가격',near.length?'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>':'','세금과 보증에 쓰는 값이에요. 시세가 아니에요.')+
+  (STN?row('지하철역',esc(stnText(a)||stnNone(a)),(a.w==null?'직선거리라 걷는 길은 더 길 수 있어요.':'')+(stnGap(a)?' 서해선, 신림선 같은 일부 노선은 자료에 없어요.':'')):'')+
   row('초등 통학구역',f?.zone?.length?f.zone.map(z=>esc(z[0].replace(/통학구역$/,''))+(z[1]?' (공동)':'')).join(', '):'','실제 배정은 교육지원청에서 확인하세요.')+
   (f?.park?row('주차',Number(f.park).toLocaleString()+'대',f.hh?'세대당 '+(Math.floor(f.park/f.hh*100)/100)+'대':''):'')+(f?.heat?row('난방',esc(f.heat)):'')+'</dl>'+
-  '<details><summary>자료 출처와 기준일</summary><ul>'+day('homes','세대수, 사용승인')+day('prices','공시가격')+day('zones','통학구역')+(f?.park||f?.heat?day('managed','주차, 난방'):'')+'</ul></details>'
+  '<details><summary>자료 출처와 기준일</summary><ul>'+day('homes','세대수, 사용승인')+day('prices','공시가격')+day('zones','통학구역')+day('stations','역 위치')+(f?.park||f?.heat?day('managed','주차, 난방'):'')+'</ul></details>'
 }
 // 세대수는 제목 아래 한 자리에 둔다. 아직 못 받았으면 받은 뒤 채운다.
 const hhText=window.X_hhText=a=>{const n=a.hh||factDone.get(factKey(a))?.hh;if(!n&&!factDone.has(factKey(a)))setTimeout(()=>fillFacts(a),0);return n?' · '+n.toLocaleString()+'세대':factDone.has(factKey(a))?' · 세대수 확인 안 됨':''};
@@ -12376,7 +12377,7 @@ function aSheet(){
   if(mine&&ready){const t=(a.tr||[]).slice(-1)[0],sn=mk(me,'apt-'+a.id).seen;if(t&&sn!==String(t[0]))setTimeout(()=>saveMine('apt-'+a.id,{seen:String(t[0])}),0)}
   if(mine)favSaw(a);
   const T0=a.tr.filter(t=>Number.isFinite(+t[2])&&+t[2]>0),tr=T0.slice().reverse(),ends=window.X_edges(a,a.ar,T0),mxp=Math.max(...T0.map(t=>t[2])),mnp=Math.min(...T0.map(t=>t[2]));
-  const info=[['종류',isVl(a)?'빌라 (연립·다세대)':null],['위치',a.rg],['지하철역',stnText(a)||stnNone(a)],['사용승인',a.yr?`${String(a.yr).replace(/년\s*$/,'')}년${Number.isFinite(age)&&age>0?' (지은 지 '+age+'년)':''}`:null],['세대수',a.hh?`${a.hh.toLocaleString()}세대${a.h59?' (59㎡ '+a.h59+'세대)':''}`:null],['동수',a.dong?a.dong+'개':null],['최고층',a.top?(a.tlo?'동마다 '+a.tlo+'~':'')+a.top+'층':null],['전용면적',a.ar?`${arT(a.ar,true)}`:'면적 확인 안 됨'],['현관구조',a.door],['난방',a.heat||'확인 필요'],['주차',a.park?'세대당 '+a.park:null],['관리비',a.mf?a.mf:null],['용적률 / 건폐율',a.far?a.far+(a.bcr?' / '+a.bcr:''):null]].filter(r=>r[1]);
+  const info=[['종류',isVl(a)?'빌라 (연립·다세대)':null],['위치',a.rg],['사용승인',a.yr?`${String(a.yr).replace(/년\s*$/,'')}년${Number.isFinite(age)&&age>0?' (지은 지 '+age+'년)':''}`:null],['세대수',a.hh?`${a.hh.toLocaleString()}세대${a.h59?' (59㎡ '+a.h59+'세대)':''}`:null],['동수',a.dong?a.dong+'개':null],['최고층',a.top?(a.tlo?'동마다 '+a.tlo+'~':'')+a.top+'층':null],['전용면적',a.ar?`${arT(a.ar,true)}`:'면적 확인 안 됨'],['현관구조',a.door],['난방',a.heat||'확인 필요'],['주차',a.park?'세대당 '+a.park:null],['관리비',a.mf?a.mf:null],['용적률 / 건폐율',a.far?a.far+(a.bcr?' / '+a.bcr:''):null]].filter(r=>r[1]);
 
   if(SHI!==a.id){SHI=a.id;SHT='price'}
   const S3=trSum(a),age2=a.yr?` · ${esc(String(a.yr).replace(/년\s*$/,''))}년${Number.isFinite(age)&&age>0?' (지은 지 '+age+'년)':''}`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
@@ -12404,12 +12405,12 @@ function aSheet(){
    <div class="visitSteps">
     <button type="button" data-sht="area" data-open-checks>방문 체크리스트 보기</button>
    </div>`,
-   info:()=>`${factBox(a)}${areaBox(a)}${chkHTML(a)}<details class="more"><summary>단지 기본 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div><p class="nt">역 위치는 국가철도공단이 공개한 자료예요(26.12.23 확인). 서해선, 김포골드라인, 신림선, 대경선, 광역급행철도는 들어 있지 않아요.</p></details>${SL('sheet-info',a,c)}`,
+   info:()=>`${factBox(a)}${areaBox(a)}${chkHTML(a)}<details class="more"><summary>단지 기본 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
    area:()=>`${ckHTML(a)}${cmHTML(a)}<details class="more" data-k="area-more"${OPEN.has('area-more')?' open':''}><summary>방문 순서와 확인 기록</summary><div class="mb">${imHTML(a)}${SL('sheet-area',a,c)}</div></details>${vHTML(a)}${infHTML(a)}${PRO?grdHTML(a,c):''}`};
   $('sh').innerHTML=`<div class="grab"></div>
   <div class="shh">${matchDetail===cur?'<button id="matchBack" class="matchBack" type="button">‹ 검색 결과</button>':`<span class="ss" style="margin:0">${esc(rgT(a))}</span>`}<span style="display:flex"><button class="hrt" style="position:static" data-heart="${a.id}" aria-pressed="${mine}" aria-label="찜">${mine?'♥':'♡'}</button><button class="x" id="close" aria-label="닫기">×</button></span></div>
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
-  <p class="akv"><b>${isVl(a)?'빌라':'아파트'}</b><span data-hh="${esc(factKey(a))}">${hhText(a)}</span>${age2}${a.far?`<br>용적률 ${esc(a.far)}${a.bcr?' · 건폐율 '+esc(a.bcr):''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names> · <b data-apt-who style="color:var(--red)">♥\u00a0${hs.map(u=>esc(nm(u))).join('·')}\u00a0찜</b></span>`:''}</p>
+  <p class="akv"><b>${isVl(a)?'빌라':'아파트'}</b><span data-hh="${esc(factKey(a))}">${hhText(a)}</span>${age2}${(t=>t?' · <span class="nb">'+esc(t)+'</span>':'')(stnText(a))}${a.far?`<br>용적률 ${esc(a.far)}${a.bcr?' · 건폐율 '+esc(a.bcr):''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names> · <b data-apt-who style="color:var(--red)">♥\u00a0${hs.map(u=>esc(nm(u))).join('·')}\u00a0찜</b></span>`:''}</p>
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a))+sizeNote(a)):''}
   ${justLiked===a.id?'':decideHTML(a,c)}
   ${mine&&justLiked!==a.id||!knowsCash()?'':`<button type="button" class="fitLine" data-sht="loan" data-open-quote><span>${c.q.best.ok?ourW()+' 예산 안':'예산에 '+kr(Math.max(0,-c.q.best.gap))+' 부족해요'}<small>${c.q.best.ok&&c.q.best.pay>0?'매달 갚을 돈 약 '+won(c.q.best.pay)+' · '+loanHow(c.q.best):c.q.best.free?'대출 없이 살 수 있어요':'내 돈에서 자세히 보기'}</small></span><i aria-hidden="true">›</i></button>`}
