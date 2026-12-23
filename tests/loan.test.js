@@ -77,3 +77,9 @@ test('지금 빚: 혼자 명의면 그 사람 것만, 함께면 둘 다',()=>{
   A.equal(get({...p,couple:true},'은행').test.debt,130);
   const d=get({...p,price:50000,people:duo(4000,3000),couple:true},'디딤돌');A.ok(Math.abs(d.test.debt-30.1)<.01)
 });
+test('오피스텔: 은행만, 집값의 70%에서 방 공제를 빼고 6억 한도와 생애최초 우대는 없다',()=>{
+  const q={price:30000,office:true,sg:'11680',zone:'reg',people:solo(9000)},o=get(q,'은행');
+  A.deepEqual([o.amt,o.ltv,o.test.add],[15500,.7,1.5]);A.equal(o.amt,get({...q,first:false},'은행').amt);
+  A.match(get(q,'디딤돌').why,/오피스텔/);A.match(get(q,'보금자리론').why,/오피스텔/);
+  A.ok(get({...q,price:150000,people:solo(40000)},'은행').amt>60000)
+});

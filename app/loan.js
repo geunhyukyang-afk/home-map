@@ -7,6 +7,9 @@
    은행      금융위원회 2025-10-15 대책: 수도권과 규제지역은 시가 15억 이하 6억, 25억 이하 4억, 넘으면 2억, 심사 금리 +3.0%p
              지방은 +0.75%p가 2027-06-30까지(2026-12-10 가계부채 점검회의), 그 뒤는 3단계 1.5%p로 봄
              LTV: 규제지역 40%(서민·실수요자 60%), 비규제 70%, 생애최초 70%(지방 80%). DSR 40%
+   오피스텔  주택이 아니어서 디딤돌과 보금자리론은 안 된다(보금자리론 업무처리기준 제8장). 은행은 비주택 담보로 보아 LTV 70%이고,
+             비주택까지 묶인 토지거래허가구역만 40%(금융위원회 2025-10-15 대책 문답). 6억 한도는 주택담보대출에만 있다.
+             DSR은 나눠 갚으면 실제 갚는 돈으로 보고(2023-04-24), 심사 금리는 3단계 기본 1.5%p. 방 공제는 뺀 값으로 본다.
    규제지역  국토교통부 지정(2025-10-16, 2026-07-01). 투기과열지구와 조정대상지역 목록이 같다.
    소액임차보증금 주택임대차보호법 시행령(2023-02-21 시행, 2026년에도 그대로)
    방 공제    소액임차보증금은 집값의 절반까지만 뺀다(시행령 제10조). 디딤돌은 수도권 아파트면 반드시 빼고(2024-12-02부터, 연소득 4천만 이하가
@@ -66,7 +69,7 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
+function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
   const earners=people.filter(p=>p.inc>0);
@@ -89,6 +92,11 @@ function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,y
     if(cut){it.cut=cut;const less=floor(Math.min(base*ltv-cut,lim,most));if(less<it.amt)it.less=less}
     if(!it.amt)it.why=by==='소득 기준'?(own?'지금 갚는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 빌릴 수 있는 돈이 없어요';
     L.push(it)
+  }
+  if(office){
+    for(const n of ['디딤돌','보금자리론'])add(n,n,units[0],{why:'오피스텔은 대상이 아니에요',rule:{}});
+    for(const u of units)add('은행','오피스텔 담보대출',u,{ltv:.7,cut:room,lim:Infinity,rate:bankRate,rule:{kind:'DSR',share:.4,add:1.5},note:bankNote});
+    return L
   }
   // 신혼은 합친 소득이 넘어도 한 사람 소득이 기준 안이면 그 사람 소득만으로 심사받는다.
   const solo=lim=>earners.filter(p=>p.inc<=lim).sort((a,b)=>b.inc-a.inc)[0];
