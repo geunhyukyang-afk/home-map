@@ -299,7 +299,7 @@ function load(){
 }
 function save(){try{localStorage.setItem('hc-rent',JSON.stringify(S));return true}catch{toast('이 기기에 저장하지 못했어요.');return false}}
 const toast=m=>{const t=dlg?.querySelector('.told');if(t)t.textContent=m;E()?.toast?.(m)};
-const num=v=>{const s=String(v??'').replace(/[,\s만원]/g,'');return s===''?0:/^\d{1,7}(\.\d+)?$/.test(s)?+s:NaN};
+const num=v=>{if(/[억천]/.test(v))return window.X_manOf?.(v)??NaN;const s=String(v??'').replace(/[,\s만원]/g,'');return s===''?0:/^\d{1,7}(\.\d+)?$/.test(s)?+s:NaN};
 const regions=()=>Object.entries(E()?.NAT?.d||{});
 // 홈에서 고른 시도를 목록 맨 위에 둔다.
 const near=L=>{const P=E()?.pickedSds?.()||[];return [...L.filter(([sd])=>P.includes(sd)),...L.filter(([sd])=>!P.includes(sd))]};
@@ -336,9 +336,9 @@ function findHTML(){
 }
 function says(){
  const b=budget(),put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
- put('own',Number.isNaN(b.own)?'숫자로 입력해 주세요':b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
- put('mon',Number.isNaN(b.mon)?'숫자로 입력해 주세요':b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
- put('loan',[b.loan,b.rate].some(Number.isNaN)?'숫자로 입력해 주세요':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만 원'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
+ put('own',Number.isNaN(b.own)?window.X_wonLike?.(S.own)||'숫자로 입력해 주세요':b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
+ put('mon',Number.isNaN(b.mon)?window.X_wonLike?.(S.mon)||'숫자로 입력해 주세요':b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
+ put('loan',[b.loan,b.rate].some(Number.isNaN)?window.X_wonLike?.(S.loan)||'숫자로 입력해 주세요':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만 원'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
 }
 const files=new Map();
 function file(name){
