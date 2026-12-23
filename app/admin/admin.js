@@ -19,10 +19,10 @@ function clear(){
   $('records').hidden=$('notice').hidden=true;$('view').close();
   for(const id of ['search','draft','reply','filter','state'])$(id).value='';
   offLive();$('panel').hidden=true;$('panel').replaceChildren();members=null;panelDirty=false;
-  for(const id of ['metrics','list','question','who','published','preview','status','note','error','page','length','liveState'])$(id).replaceChildren();
+  for(const id of ['metrics','list','question','who','asker','published','preview','status','note','error','page','length','liveState'])$(id).replaceChildren();
 }
 function lock(message,logged=false){
-  epoch++;roleCheck++;pendingEntry=false;unwatch();unwatch=()=>{};owner='';clear();
+  epoch++;roleCheck++;pendingEntry=false;resume=kept=null;unwatch();unwatch=()=>{};owner='';clear();
   $('desk').hidden=true;$('lock').hidden=false;$('login').hidden=logged||!auth;$('logout').hidden=!logged;
   text('reason',message)
 }
@@ -88,16 +88,17 @@ function resetPanels(){
  inventory={};dirty=false;position='main';
 }
 async function overview(id){
- const [queries,local,people,deals]=await Promise.allSettled([
+ const [queries,local,people,deals,broken]=await Promise.allSettled([
   inquiries(),
   timed(fetch('../nat/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})),
   loadMembers(),
-  sales()
+  sales(),
+  faults()
  ]);
  if(id!==requestNo||!owner)return;
  if(denied(queries.reason))throw queries.reason;
  const panel=$('overview'),q=el('div','','box'),data=el('div','','box'),crowd=el('div','','box');
- panel.replaceChildren(todo(queries.value,people.value,deals.value),crowd,q,data);memberBox(crowd,people.value);panel.hidden=false;
+ panel.replaceChildren(todo(queries.value,people.value,deals.value,broken.value),crowd,q,data);memberBox(crowd,people.value);panel.hidden=false;
  q.append(el('h2','문의 처리 현황'));
  if(queries.value){
   const list=queries.value.map(d=>d.data());
@@ -127,20 +128,28 @@ async function overview(id){
  message('조회 시각 · '+when(Date.now())+' (한국 시간)')
 }
 // 들어오자마자 할 일만 모아 보인다. 누르면 처리하는 곳으로 간다.
-function todo(asks,list,deals){
+// 어제와 오늘 회원 화면에서 난 오류. 누구인지는 남지 않는다.
+async function faults(){
+ const today=dayStart(Date.now()),s=await timed(db.collection('reports').where('at','>=',today-DAYMS).limit(1500).get(server)),now=new Map();let before=0;
+ for(const d of s.docs){const u=d.data();if(u.ev!=='use')continue;for(const [k,n] of Object.entries(u.e||{}))if(num(u.at)>=today)now.set(k,(now.get(k)||0)+num(n));else before+=num(n)}
+ const L=[...now].sort((a,b)=>b[1]-a[1]);
+ return {n:L.reduce((t,x)=>t+x[1],0),before,top:L[0]?.[0]||'',more:s.docs.length>=1500}
+}
+function todo(asks,list,deals,broken){
  const box=el('div','','box'),L=[];box.append(el('h2','지금 할 일'));
  const wait=(asks||[]).filter(d=>d.data().st==='wait').map(d=>num(d.data().at)),work=(asks||[]).filter(d=>d.data().st==='working').length;
  const ago=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<1?'한 시간 안에 온 문의입니다':h<24?h+'시간 기다렸습니다':Math.floor(h/24)+'일 기다렸습니다'};
  if(wait.length)L.push(['답을 기다리는 문의 '+wait.length+'건','가장 오래된 것은 '+ago(Math.min(...wait)),'reports']);
  if(work)L.push(['처리 중인 문의 '+work+'건','마무리하고 답변 완료로 바꿔 주세요','reports',null,'working']);
+ if(broken?.n)L.push(['오늘 앱 오류 '+broken.n+(broken.more?'건 이상':'건'),'어제 '+broken.before+'건 · 가장 많은 것 '+broken.top,'numbers',null,'fault']);
  const odd=oddUse(list||[]);if(odd.length)L.push(['평소와 다른 접속 '+odd.length+'건',odd.length>1?'누르면 가장 최근 회원의 이력을 봅니다':'누르면 그 회원의 이력을 봅니다','history',odd[0].m]);
  for(const x of deals||[])if(x.good===false)L.push([x.name+' 자료가 늦습니다',x.sub,'fresh']);
  for(const [name,sub,to,m,only] of L){
   const r=el(to?'button':'div','','row'),l=el('div','');l.append(el('b',name),el('small',sub));r.append(l);
-  if(to){r.append(el('span','›'));r.onclick=()=>{if(m)histWho=m.name+' · '+m.id.slice(-4);openTab(to);if(only)$('filter').value=only}}
+  if(to){r.append(el('span','›'));r.onclick=()=>{if(m)histWho=m.name+' · '+m.id.slice(-4);if(only==='fault'){span='1';jump='faults'}openTab(to);if(only&&to==='reports')$('filter').value=only}}
   box.append(r)
  }
- const miss=[!asks&&'문의',!list&&'회원 기록',(!deals||deals.some(x=>x.good===null))&&'실거래 자료'].filter(Boolean);
+ const miss=[!asks&&'문의',!list&&'회원 기록',!broken&&'앱 오류',(!deals||deals.some(x=>x.good===null))&&'실거래 자료'].filter(Boolean);
  if(miss.length)box.append(el('p',miss.join(', ')+'은 확인하지 못했습니다. 새로고침을 눌러 주세요.'));
  else if(!L.length)box.append(el('p','지금 처리할 일이 없습니다.'));
  return box
@@ -322,7 +331,7 @@ async function history(id,box){
 const MENU={home:'홈',map:'지도',fav:'찜',week:'청약',my:'마이',all:'전체 기능',find:'이름으로 찾기',deal:'실거래 순위와 리포트',vs:'나란히 견주기',calc:'대출 계산',tax:'세금 계산',ben:'혜택',route:'임장 코스',talk:'둘만의 비밀 수첩',guide:'계약 체크리스트',calendar:'우리 달력',setting:'내 정보 관리',support:'문의와 답변'};
 const WHY={login:'로그인·설치 문제',accuracy:'정보가 정확하지 않음',ux:'사용하기 불편함',privacy:'개인정보가 걱정됨',done:'집을 찾았거나 더 필요하지 않음',other:'기타'};
 const STEPS=['예산 넣기','지역 고르기','볼 집 고르기','나란히 견주기','가서 보기','살지 정하기'];
-let span='7';
+let span='7',jump='';
 async function numbers(id,box){
  const from=dayStart(Date.now())-(+span-1)*DAYMS;
  const [list,logs,index]=await Promise.all([loadMembers(),timed(db.collection('reports').where('at','>=',from).limit(3000).get(server),20000).then(s=>s.docs.map(d=>d.data())),fetch('../nat/index.json').then(r=>r.json()).catch(()=>null)]);
@@ -352,21 +361,22 @@ async function numbers(id,box){
  card('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%)':'하루가 지나야 셀 수 있습니다.'));
  const known=list.filter(m=>m.step!==null);
  card('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다.'),bars([...STEPS,'끝까지 옴'].map((t,i)=>[(i<6?i+1+'. ':'')+t,known.filter(m=>m.step===i).length]),'명',7));
- const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),R=new Map(),V=new Map(),HT=new Map(),E=new Map(),info={},sg={};
+ const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),R=new Map(),V=new Map(),HT=new Map(),E=new Map(),last=new Map(),info={},sg={};
  for(const v of Object.values(index?.d||{}))for(const [c,x] of Object.entries(v.sg||{}))sg[c]=x[0];
  const sd={};for(const [n,v] of Object.entries(index?.d||{}))for(const c of Object.keys(v.sg||{}))sd[c]=n;
  for(const u of used){
   for(const [k,n] of Object.entries(u.m||{}))if(MENU[k])add(M,MENU[k],num(n));
   for(const [k,n] of Object.entries(u.r||{}))add(R,sg[k]?(sd[k]+' '+sg[k]):'지역 '+k,num(n));
   for(const [k,x] of Object.entries(u.a||{}))if(Array.isArray(x)){info[k]=[x[2]||'이름 확인 안 됨',x[3]||''];if(num(x[0]))add(V,k,num(x[0]));if(num(x[1]))add(HT,k,num(x[1]))}
-  for(const [k,n] of Object.entries(u.e||{}))add(E,k,num(n))
+  for(const [k,n] of Object.entries(u.e||{})){add(E,k,num(n));last.set(k,Math.max(last.get(k)||0,num(u.at)))}
  }
  const rank=m=>[...m].sort((a,b)=>b[1]-a[1]),homes=m=>rank(m).map(([k,n])=>[info[k][0],n,info[k][1]]);
  card('많이 쓰는 메뉴',bars(rank(M)));card('많이 보는 지역',bars(rank(R)));card('많이 보는 집',bars(homes(V)));card('많이 찜한 집',bars(homes(HT)));
  card('들어온 길',el('p','가입할 때 한 번만 남습니다. 홍보 주소 끝에 ?from=이름 을 붙이면 그 이름으로 셉니다.'),bars(share(count(list.filter(m=>m.from).map(m=>m.from))),'명'));
  card('휴대전화 종류',bars(share(count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:'')))),'명'),el('h3','기종'),bars(share(count(list.map(m=>m.model||'알 수 없음 (아이폰은 기종을 알려 주지 않음)'))),'명'));
  const why=count(quits.map(x=>WHY[x.why]||'고르지 않음'));card('탈퇴 이유',el('p','탈퇴 '+quits.length+'명 · 누구인지는 남기지 않습니다.'),bars(why,'명'));
- card('앱 오류',bars(rank(E)));
+ card('앱 오류',el('p',E.size?'앞의 숫자는 오류가 난 앱 판입니다. 지금 판에서 나지 않으면 이미 고친 것일 수 있습니다.':'이 기간에 남은 오류가 없습니다.'),...(E.size?[bars(rank(E).map(([k,n])=>[k,n,'마지막 '+when(last.get(k))]),'건')]:[]));box.lastElementChild.id='faults';
+ if(jump){$(jump)?.scrollIntoView({block:'start'});jump=''}
  $('n-get').onclick=()=>{
   const S=[['이집볼까 이용 통계',dayText(keys[0])+' ~ '+dayText(keys.at(-1)),'받은 때 '+when(Date.now())],[],['날짜','이용자','접속','이용 시간(분)'],...D.map(([k,d])=>[k.replace(/(....)(..)(..)/,'$1-$2-$3'),d.u,d.n,Math.round(d.s/60)]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n])];
   const more=(t,rows)=>S.push([],[t,'수'],...rows);
@@ -585,9 +595,21 @@ function render(){
  if(!found.length)$('list').append(el('p',term||filter?'일치하는 문의가 없습니다.':'표시할 기록이 없습니다.'));
  text('page',(page+1)+' / '+(last+1)+'쪽 · '+found.length.toLocaleString('ko-KR')+'건')
 }
+// 앱을 확인하러 다른 창에 다녀와도 쓰던 답을 잃지 않는다. 이 창에만 두고, 잠기면 지운다.
+let resume=null,kept=null;
+async function asker(r){
+ const box=$('asker');box.replaceChildren();if(!r.uid)return;
+ const seq=requestNo,doc=active;let L;try{L=await loadMembers()}catch{return}
+ if(seq!==requestNo||active!==doc||!owner)return;
+ const m=L.find(x=>x.id===r.uid);
+ if(!m){box.append(el('p','이용 기록이 없는 회원입니다.'));return}
+ box.append(el('p',[tag(m),[m.model,m.os,m.ver].filter(Boolean).join(' '),m.pair?'둘이 연결됨':'혼자 이용',m.seen?'마지막 이용 '+when(m.seen):''].filter(Boolean).join(' · ')));
+ const b=el('button','이 회원이 한 일 보기');b.type='button';b.onclick=()=>{if(!leaveReply())return;$('view').close();histWho=m.name+' · '+m.id.slice(-4);openTab('history')};box.append(b)
+}
 function edit(doc){
- active=doc;const r=doc.data();text('who',label(r.uid)+' · '+when(r.at));text('question',r.text);
- $('state').value=r.st;$('reply').value=r.reply||'';text('error','');$('view').showModal();
+ active=doc;const r=doc.data();asker(r);text('who',label(r.uid)+' · '+when(r.at));text('question',r.text);
+ $('state').value=r.st;$('reply').value=r.reply||'';text('error','');
+ if(kept?.id===doc.id){$('reply').value=kept.reply;$('state').value=kept.st}kept=null;$('view').showModal();
  // 답을 적으면 답변 완료로 바꿔 둔다. 직접 고른 상태는 건드리지 않고, 답을 지우면 처음 상태로 돌린다.
  let chosen=false;$('state').onchange=()=>{chosen=true};
  $('reply').oninput=()=>{if(!chosen)$('state').value=$('reply').value.trim()&&$('reply').value.trim()!==(r.reply||'')?'done':r.st}
@@ -630,7 +652,7 @@ $('save').onclick=()=>commit('reply');$('publish').onclick=()=>commit('publish')
 $('draft').oninput=preview;$('search').oninput=$('filter').onchange=()=>{page=0;render()};
 for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=d;render();$('metrics').scrollIntoView({block:'start'})};
 $('toChange').onclick=()=>openTab('change');
-$('refresh').onclick=()=>{if(canLeave())load()};
+$('refresh').onclick=()=>{if(canLeave()){members=null;load()}};
 $('retry').onclick=()=>location.reload();
 document.addEventListener('visibilitychange',()=>{
   const check=++roleCheck;
@@ -640,13 +662,13 @@ document.addEventListener('visibilitychange',()=>{
   }
   if(!owner)return;
   $('desk').style.visibility='hidden';
-  if($('view').open)$('view').close();
+  if($('view').open){resume=active;kept={id:active.id,reply:$('reply').value,st:$('state').value};$('view').close()}
   if(document.hidden)return;
   const seq=epoch;
   timed(db.doc('config/admins').get(server)).then(s=>{
     if(seq!==epoch||check!==roleCheck||document.hidden)return;
     if(auth.currentUser?.uid!==owner||!navigator.onLine||s.metadata?.fromCache||!checkRole(s,owner))lock('권한을 다시 확인해 주세요.',true);
-    else $('desk').style.visibility='visible'
+    else{$('desk').style.visibility='visible';const d=resume;resume=null;if(d&&tab==='reports')edit(d)}
   }).catch(()=>{if(seq===epoch&&check===roleCheck&&!document.hidden)lock('연결을 확인하고 다시 시도하세요.',true)})
 });
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openTab(b.dataset.tab);
