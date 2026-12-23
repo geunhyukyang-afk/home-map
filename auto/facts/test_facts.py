@@ -67,6 +67,12 @@ class Prices(unittest.TestCase):
     def test_same_name_same_lot_is_left_out(self):
         g,_,_=prices.reduce([self.row()],P);homes,_,_=build.homes([home(),home(단지고유번호='2')],P)
         self.assertEqual(prices.attach(g,homes),({},0,1))
+class Floors(unittest.TestCase):
+    def test_unknown_floors_are_left_out(self):
+        homes,_,_=build.homes([home(동수='3'),home(단지고유번호='2'),home(단지고유번호='3')],P)
+        row=lambda k,n:{'단지고유번호':k+' ','지상층수':n}
+        out,_=build.floors([row('1','15'),row('1','12'),row('1',''),row('2','0'),row('3','4'),row('3','5')],homes)
+        self.assertEqual(out,{'11110':{'1':[15,12,2]}})
 class Zone(unittest.TestCase):
     def test_hole_is_outside(self):
         sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]
