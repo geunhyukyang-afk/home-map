@@ -1,0 +1,48 @@
+const assert=require('assert'),P=require('../app/pick.js');
+const at=new Date(2026,11,24),K=[37.5,127],home=(id,yr,sale,o={})=>({a:{id,n:id,um:o.um||'장현동',ll:o.ll||K,yr,hh:o.hh??500},sizes:[{ar:o.ar||84.9,tr:o.tr||[['26.11.02',10,sale]]}]});
+const near=(H,ar=84)=>P.near(H,['장현동'],ar,at);
+// 직거래, 1·2층, 여섯 달 전 거래, 100세대가 안 되는 단지, 크기가 다른 집은 세지 않는다
+assert.deepStrictEqual(near([home('a',2022,50000,{tr:[['26.11.02',10,50000,1]]}),home('b',2022,50000,{tr:[['26.11.02',2,50000]]}),home('c',2022,50000,{tr:[['26.06.01',9,50000]]}),home('d',2022,50000,{hh:90}),home('e',2022,50000,{ar:59.9})]),[]);
+// 가장 최근 중개 거래 한 건만 쓴다. 뒤에 직거래가 있어도 중개 거래를 본다
+assert.strictEqual(near([home('a',2022,0,{tr:[['26.09.01',9,48000],['26.10.01',9,50000],['26.11.01',9,30000,1]]})])[0].t[2],50000);
+// 다른 동은 3km 안만
+assert.strictEqual(near([home('a',2022,5e4),home('b',2022,5e4,{um:'능곡동',ll:[37.52,127]}),home('c',2022,5e4,{um:'먼동',ll:[37.55,127]})]).length,2);
+// 주소에서 동 찾기: 구 이름과 앞부분이 같은 동은 넣지 않는다
+assert.deepStrictEqual(P.dongs('경기도 성남시 분당구 정자동 90번지',['정자동','분당동']),['정자동']);
+assert.deepStrictEqual(P.dongs('경기도 평택시 고덕 국제화계획지구 내 Abc-33블록',['고덕동','평택동']),['고덕동']);
+assert.deepStrictEqual(P.dongs('부산광역시 동구 초량3동 659번지',['초량동','수정동']),['초량동']);
+assert.deepStrictEqual(P.dongs('경기도 광주시 광주대로 142',['경안동']),[]);
+const many=(L,yr=2023)=>near(L.map((v,i)=>home('h'+i,yr,v))),J=(price,L,o={})=>P.judge({price,near:L,local:true,mon:0,me:null,buy:null,...o});
+// 값 판단: 넷 중 셋이 싸면 비싼 분양가, 단지 셋이 안 되면 판단하지 않는다
+assert.strictEqual(J(60000,many([50000,52000,55000,70000])).k,'skip');
+assert.strictEqual(J(60000,many([50000,52000])).k,'thin');
+assert.strictEqual(J(60000,many([50000,52000,55000]),{local:false}).k,'thin');
+assert.strictEqual(J(60000,many([50000,70000,58000,72000])).k,'even');
+// 5% 안쪽 차이는 싸다거나 비싸다고 세지 않는다
+assert.strictEqual(J(60000,many([61000,62000,63000])).k,'even');assert.strictEqual(J(60000,many([59000,59500,58000])).k,'even');
+// 5년 안에 지은 단지가 셋이면 그것만 센다
+assert.strictEqual(P.price(60000,[...many([70000,71000,72000],2024),...many([40000,41000,42000,43000],2018)],true).k,'cheap');
+const ok={ok:true,down:true,short:0,pay:false},poor={ok:false,down:true,short:5000,pay:false},hi=many([70000,71000,72000]),lo=many([50000,51000,52000]),H={n:900,heavy:true};
+assert.strictEqual(J(60000,hi).k,'ask');assert.strictEqual(J(60000,hi,{me:ok,buy:0}).k,'apply');
+// 돈이 모자라면 값이 싸도 신청을 권하지 않고, 살 집이 없으면 둘 다 기다린다
+assert.strictEqual(J(60000,hi,{me:poor,buy:2}).k,'buy');assert.strictEqual(J(60000,hi,{me:poor,buy:0}).k,'wait');
+assert.strictEqual(J(60000,hi,{me:poor,buy:0,old:3}).k,'skip');
+assert.strictEqual(J(60000,hi,{me:poor,buy:0}).why[0].k,'short');
+assert.strictEqual(J(60000,lo,{me:ok,buy:3}).k,'buy');assert.strictEqual(J(60000,lo,{me:ok,buy:3,unsold:H,coming:H}).k,'wait');
+assert.strictEqual(J(60000,hi,{me:ok,buy:0,miss:true,unsold:H}).k,'even');
+assert.strictEqual(J(60000,hi,{me:{ok:false,down:true,short:0,pay:false},buy:null}).why[0].k,'over');
+// 싸게 신고된 거래는 견줄 다른 거래가 둘 이상이고 모두보다 낮을 때만
+assert.strictEqual(P.cheap([['26.10.01',9,50000],['26.11.01',9,45000]],'26.06.24'),null);
+assert.strictEqual(P.cheap([['26.09.01',9,50000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24').pct,10);
+assert.strictEqual(P.cheap([['26.09.01',9,44000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24'),null);
+// 집 하나와 청약 하나
+const V=o=>P.versus({price:60000,home:null,notice:null,...o}).k;
+assert.strictEqual(V({sale:55000,age:4}),'home');assert.strictEqual(V({sale:62000,age:4}),'even');assert.strictEqual(V({sale:59800,age:4}),'even');assert.strictEqual(V({sale:59800,age:25}),'even');assert.strictEqual(V({sale:70000,age:4}),'notice');
+assert.strictEqual(V({sale:55000,age:25}),'older');assert.strictEqual(V({sale:70000,age:4,home:true,notice:false}),'home');assert.strictEqual(V({sale:55000,age:4,home:false,notice:false}),'both');
+// 인구에 견준 물량과 두 해 입주
+const pop={A:['',1000],B:['',1000],C:['',1000],D:['',1000],E:['',1000]};
+assert.deepStrictEqual(P.heavy([[['A'],50],[['B'],1],[['C'],2],[['D'],3],[['E'],4]],pop,'A'),{n:50,heavy:true});
+assert.strictEqual(P.heavy([[['A'],3],[['B'],50],[['C'],2]],pop,'A').heavy,false);
+const c=P.comingOf([['2026-11','A','',9,'분양'],['2027-01','A','',30,'분양'],['2027-02','A','',40,'임대'],['2028-12','A','',50,'분양']],pop,at);
+assert.strictEqual(c.find(([L])=>L[0]==='A')[1],30);
+console.log('청약과 매매 비교 시험 통과');
