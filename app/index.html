@@ -1683,7 +1683,7 @@ window.alert=m=>{
   if(isInvite())receiveInvite();
   else if(history.state?.hcInvite&&!location.hash&&!location.search)recallInvite();
   else if(incoming=parkedInvite())parked=true;
-  const continueURL=()=>incoming?inviteURL(incoming):window.catalogLinkURL(window.catalogLinkTarget());
+  const continueURL=()=>{const rent=new URLSearchParams(location.search).get('rent');if(!incoming&&rent){const u=new URL(window.catalogLinkURL(null));u.searchParams.set('rent',rent);return u.href}return incoming?inviteURL(incoming):window.catalogLinkURL(window.catalogLinkTarget())};
   const confirmed=s=>s?.metadata?.fromCache===false&&!s.metadata.hasPendingWrites;
   function validTicket(doc){
     if(!doc.exists||!confirmed(doc))return null;
@@ -2763,7 +2763,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.187</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.188</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2774,7 +2774,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.187</div></section>');
+    '<div class="version">이집볼까 · v105.188</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3473,7 +3473,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.187.d6fc4a09a1da';
+  const installed='v105.188.4226cbdfae4c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5780,6 +5780,9 @@ function selectLinkedSize(a,link){
  SZP[a.id]=link.size;szUse(a)
 }
 function openSharedCatalog(){
+  // 전월세 단지를 받은 주소는 전월세 창으로 연다.
+  const rent=new URLSearchParams(location.search).get('rent');
+  if(rent){if(me&&db&&NAT&&window.hcOwnsDevice?.()&&$('gate')?.hidden&&!document.querySelector('dialog[open]'))window.X_rentLink?.(rent);return}
   const target=window.catalogLinkTarget?.();
   if($('sharedArea')||!target||!me||!db||!window.hcOwnsDevice?.()||!$('gate')?.hidden||$('sheet')?.open||$('ourCalendar')?.open)return;
   const a=APT.find(a=>catalogId(a)===target.home&&a.sg===target.area);
@@ -6985,7 +6988,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.187';let isAdmin=false;
+const BUILD='v105.188';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10977,7 +10980,7 @@ function gdBank(id){
   d.querySelector('form').onsubmit=async e=>{
    e.preventDefault();const f=new FormData(e.target),v={n:String(f.get('n')||'').trim().slice(0,30),kind:f.get('kind'),st:f.get('st')};
    if(!v.n)return say('은행 이름을 입력해 주세요.');
-   for(const [q,t,hi] of [['lim','대출 한도',1e6],['r','금리',20],['v','담보 평가액',1e7],['y','대출 기간',50]]){const s=String(f.get(q)||'').trim();if(!s)continue;const x=gdNum(s);if(x==null||x<=0||x>hi)return say(t+' 칸에 숫자를 입력해 주세요.');v[q]=x}
+   for(const [q,t,hi] of [['lim','대출 한도',1e6],['r','금리',20],['v','담보 평가액',1e7],['y','대출 기간',50]]){const s=String(f.get(q)||'').trim();if(!s)continue;const x=(q==='lim'||q==='v')?wholeManwon(s):gdNum(s);if(!(x>0&&x<=hi))return say(t+' 칸에 숫자를 입력해 주세요.');v[q]=x}
    if(HMDeal.real(String(f.get('d')||'')))v.d=String(f.get('d'));
    const m=String(f.get('m')||'').trim().slice(0,300);if(m)v.m=m;if(f.get('pick'))v.pick=1;
    const nid=id||'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),list=[['b',nid,v]];
@@ -11732,6 +11735,7 @@ function homeText(a,url){
  return [complexFor(a)?.alias[0]||a.n,rgT(a)+' · 전용 '+arT(a.ar)+(a.yr?' · '+parseInt(a.yr)+'년 준공':''),
   s?'최근 실거래 '+s.text:'',s?'국토교통부 신고 자료예요. 지금 나온 매물의 값은 아니에요.':'',url].filter(Boolean).join('\n')
 }
+window.X_shareText=s=>shareText(s);
 async function shareText(s){if(!s)return;try{if(navigator.share){await navigator.share({text:s});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(s);toast('복사했어요. 카톡에 붙여넣으세요')}catch{toast('복사가 안 돼요')}}
 
 let nbT=0;

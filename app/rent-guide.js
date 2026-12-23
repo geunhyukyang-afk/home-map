@@ -180,7 +180,7 @@ dialog.rentPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-w
 body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage *{box-sizing:border-box}.rentPage [hidden]{display:none!important}
 .rentPage>header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #E8EBEE;padding:calc(5px + env(safe-area-inset-top)) 10px 8px}
-.rentPage .top{display:flex;align-items:center;gap:4px}.rentPage .top button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#191F28;background:none;border:0}
+.rentPage .wonFix{min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:#B5401F;text-decoration:underline;text-underline-offset:3px}.rentPage .top .sendHome{margin-left:auto;display:grid;place-items:center}.rentPage .top{display:flex;align-items:center;gap:4px}.rentPage .top button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#191F28;background:none;border:0}
 .rentPage h2{font-size:20px;line-height:1.5;margin:0;letter-spacing:-.02em}
 .rentPage h3{font-size:18px;line-height:1.45;margin:22px 0 6px;letter-spacing:-.02em}
 .rentPage .in{padding:14px 20px 0}
@@ -294,12 +294,17 @@ function load(){
  if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';if(S.type==='office'&&office===0)S.type='apt';
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
- if(S.own===''&&seed.cash>0){S.own=String(seed.cash);S.fromMine=1}
+ if(S.own===''&&seed.cash>0){S.own=String(Math.round(seed.cash));S.fromMine=1}
  if(!S.sg.length&&Array.isArray(seed.sg))S.sg=seed.sg.slice(0,3)
 }
 function save(){try{localStorage.setItem('hc-rent',JSON.stringify(S));return true}catch{toast('이 기기에 저장하지 못했어요.');return false}}
 const toast=m=>{const t=dlg?.querySelector('.told');if(t)t.textContent=m;E()?.toast?.(m)};
-const num=v=>{if(/[억천]/.test(v))return window.X_manOf?.(v)??NaN;const s=String(v??'').replace(/[,\s만원]/g,'');return s===''?0:/^\d{1,7}(\.\d+)?$/.test(s)?+s:NaN};
+const num=v=>{const s=String(v??'').replace(/[,\s만원]/g,'');return s===''?0:/^\d{1,7}(\.\d+)?$/.test(s)?+s:NaN};
+// 만원 칸에 적은 금액. "1억 5천", "1.5억"은 매매 쪽과 같은 셈(index.html의 wholeManwon)으로 읽는다.
+const man=v=>{const s=String(v??'').trim();if(/[억천백만]/.test(s))return window.X_manOf?.(s)??NaN;const t=s.replace(/[,\s원]/g,'');return t===''?0:/^\d{1,10}(\.\d+)?$/.test(t)?+t:NaN};
+// 만원 칸에 원으로 적은 값. 스스로 바꾸지 않고 고친 값을 단추로 보인다.
+const inWon=(k,n)=>n>=(k==='mon'?1e5:1e6);
+const amount=k=>{const n=man(S[k]);return inWon(k,n)||k!=='mon'&&n%1?NaN:n};
 const regions=()=>Object.entries(E()?.NAT?.d||{});
 // 홈에서 고른 시도를 목록 맨 위에 둔다.
 const near=L=>{const P=E()?.pickedSds?.()||[];return [...L.filter(([sd])=>P.includes(sd)),...L.filter(([sd])=>!P.includes(sd))]};
@@ -307,7 +312,7 @@ const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));ret
 
 /* 맞는 곳 */
 function budget(){
- const own=num(S.own),loan=num(S.loan),rate=num(S.rate),mon=num(S.mon);
+ const own=amount('own'),loan=amount('loan'),rate=num(S.rate),mon=S.k==='wol'?amount('mon'):0;
  const bad=[own,loan,rate,mon].some(Number.isNaN),interest=loan>0&&rate>0?Math.round(loan*rate/100/12*10)/10:0;
  return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest}
 }
@@ -336,9 +341,11 @@ function findHTML(){
 }
 function says(){
  const b=budget(),put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
- put('own',Number.isNaN(b.own)?window.X_wonLike?.(S.own)||'숫자로 입력해 주세요':b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
- put('mon',Number.isNaN(b.mon)?window.X_wonLike?.(S.mon)||'숫자로 입력해 주세요':b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
- put('loan',[b.loan,b.rate].some(Number.isNaN)?window.X_wonLike?.(S.loan)||'숫자로 입력해 주세요':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만 원'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
+ // 읽지 못한 금액은 적는 법을 알려 주고, 원으로 적은 듯하면 고친 값을 단추로 보인다.
+ const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'으로 바꾸기</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
+ Number.isNaN(b.own)?fix('own',HOW):put('own',b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
+ Number.isNaN(b.mon)?fix('mon','60처럼 만원 단위로 입력해 주세요.'):put('mon',b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
+ Number.isNaN(b.loan)?fix('loan',HOW):put('loan',Number.isNaN(b.rate)?'금리는 3.5처럼 입력해 주세요.':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만 원'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
 }
 const files=new Map();
 function file(name){
@@ -484,7 +491,7 @@ function openOne(h){
  const d=one=document.createElement('dialog'),name=h.k==='wol'?'월세':'전세',w=h.k==='wol'?4:3,head=TYPE[h.type][1],id=favId(h.k,h.type,h.c,h.ref);
  let sizes=null,upd='',from='',ar=h.ar,fail=0;const first=h.last;
  d.className='rentPage';d.setAttribute('aria-labelledby','rentOne');
- d.innerHTML='<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentOne">'+esc(title(h.name))+'</h2></div></header><div class="in body"></div>';
+ d.innerHTML='<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentOne">'+esc(title(h.name))+'</h2>'+(window.X_sendBtn?.(h.ref)||'')+'</div></header><div class="in body"></div>';
  const now=()=>{const L=(sizes?.find(x=>x[0]===ar)?.[1]||[]),last=ar===h.ar?first:L.filter(r=>!r[w]).at(-1)||L.at(-1);return {L,at:{...h,ar,last,odd:h.k==='jeon'&&sizes&&!last[w]?odd(sizes,ar,last[2]):0}}};
  const paint=()=>{
   if(one!==d)return;
@@ -507,6 +514,7 @@ function openOne(h){
  d.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;e.stopPropagation();const x=b.dataset,back=q=>d.querySelector(q)?.focus({preventScroll:true});
   if('shut' in x)d.close();
+  else if(x.shareHome)window.X_shareText?.(sendText(now().at));
   else if(x.ar){ar=+x.ar;paint();back('[data-ar="'+x.ar+'"]')}
   else if('again' in x)get();
   else if('keep' in x){const on=!isFav(id);if(!on)(view.gone??={})[id]=anyFav(id)||favOf(now().at);setFav(favOf(now().at),on);E()?.toast?.(on?name+' 찜에 담았어요.':'찜에서 뺐어요.');paint();back(on?'[data-check]':'[data-keep]')}
@@ -524,14 +532,36 @@ function openOne(h){
  document.body.append(d);d.showModal();d.scrollTop=0;get();d.querySelector('[data-shut]').focus({preventScroll:true});
  E()?.browseTrail?.modal(d,()=>{if(!dlg)load();openOne(h)})
 }
+// 보내는 글과 주소. 주소에는 공개된 단지 번호와 면적만 넣고, 찾던 조건과 찜은 넣지 않는다.
+function sendText(h){
+ const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('rent',[h.k,h.type,h.c,h.ref,h.ar].join('-'));
+ return [title(h.name),where(h).replace(/\u2060/g,''),'최근 신고된 '+price(h.last,h.k==='wol')+' ('+h.last[0]+')','국토교통부 신고 자료예요. 지금 나온 매물의 값은 아니에요.',u.href].join('\n').replace(/\u00a0/g,' ')
+}
+// 받은 주소(?rent=)의 단지를 연다. 앱이 열 준비가 되면 부른다. 연 뒤에는 주소에서 지워 다시 열리지 않게 한다.
+let opening='';
+window.X_rentLink=async raw=>{
+ if(opening===raw)return;opening=raw;
+ const m=/^(jeon|wol)-(apt|villa|office)-(\d{5})-([0-9a-f]{16})-(\d{1,4}(?:\.\d{1,6})?)$/.exec(raw),toast=t=>E()?.toast?.(t);
+ const clear=()=>{const u=new URL(location.href);u.searchParams.delete('rent');history.replaceState(history.state,'',u);opening=''};
+ if(!m){clear();toast('받은 주소를 확인하지 못했어요.');return}
+ const [,k,type,c,ref,size]=m;
+ let h;try{h=await pick(k,type,c,ref,+size)}catch{toast('단지 자료를 불러오지 못했어요. 받은 주소를 다시 열어 주세요.');return}
+ if(document.querySelector('dialog[open]')){opening='';return}
+ clear();if(!h){toast('이 단지의 신고된 '+KIND[k]+' 계약을 찾지 못했어요.');return}
+ if(!dlg)load();openOne(h)
+};
+// 그 단지의 가장 가까운 면적과 최근 계약. 신고된 계약이 없으면 null, 자료를 받지 못하면 오류.
+async function pick(k,type,c,ref,ar,name){
+ const head=TYPE[type][1],[x,m]=await Promise.all([k==='jeon'?file(head+c):null,file('m'+head+c)]),Z=((k==='wol'?m:x)?.d?.[ref]||[]).filter(z=>z[1].length);if(!Z.length)return null;
+ const z=Z.slice().sort((p,q)=>Math.abs(p[0]-ar)-Math.abs(q[0]-ar))[0],w=k==='wol'?4:3;
+ return {k,type,c,ref,ar:z[0],name:m?.n?.[ref]||name,last:z[1].filter(r=>!r[w]).at(-1)||z[1].at(-1)}
+}
 // 앱의 다른 화면에서 전세나 월세로 단지를 열 때 쓴다. a는 앱의 단지 자료, k는 'jeon'이나 'wol'. 열 자료가 없으면 거짓을 돌려준다.
 window.X_rentOpen=async(a,k,ar=a?.ar)=>{
  if(!a?.sg||!a.identity||!KIND[k])return false;
- const type=a.ty==='빌라'?'villa':'apt',ref=String(a.identity).slice(0,16),head=TYPE[type][1];
  try{
-  const [x,m]=await Promise.all([k==='jeon'?file(head+a.sg):null,file('m'+head+a.sg)]),Z=((k==='wol'?m:x)?.d?.[ref]||[]).filter(z=>z[1].length);if(!Z.length)return false;
-  const z=Z.slice().sort((p,q)=>Math.abs(p[0]-ar)-Math.abs(q[0]-ar))[0],w=k==='wol'?4:3;if(!dlg)load();
-  openOne({k,type,c:a.sg,ref,ar:z[0],name:m?.n?.[ref]||[a.um||'',a.n,a.yr],last:z[1].filter(r=>!r[w]).at(-1)||z[1].at(-1)});return true
+  const h=await pick(k,a.ty==='빌라'?'villa':'apt',a.sg,String(a.identity).slice(0,16),ar,[a.um||'',a.n,a.yr]);if(!h)return false;
+  if(!dlg)load();openOne(h);return true
  }catch{return false}
 };
 
@@ -632,6 +662,7 @@ function click(e){
  else if(d.unlike){const f=S.favs.find(x=>x.id===d.unlike&&!x.x)||anyFav(d.unlike)||view.gone?.[d.unlike];if(!f)return;const on=!isFav(f.id);if(!on)(view.gone??={})[f.id]=f;const {who,...x}=f;setFav(x,on);b.outerHTML=heart(f.id,'data-unlike="'+esc(f.id)+'"');back('[data-unlike="'+f.id+'"]')}
  else if(d.visit){const f=anyFav(d.visit)||view.gone?.[d.visit];if(f)visit(f)}
  else if('cmp' in d){view.cmp=d.cmp;draw();dlg.querySelector('.body button')?.focus({preventScroll:true})}
+ else if(d.won){const [k,v]=d.won.split(':'),i=dlg.querySelector('[data-in='+k+']');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus({preventScroll:true})}
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if('again' in d)search();
