@@ -2764,7 +2764,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.200</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.201</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2775,7 +2775,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.200</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.201</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3474,7 +3474,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.200.bd81dce487a5';
+  const installed='v105.201.bb6863f7c2e3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3956,8 +3956,8 @@ const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const K=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const WD='일월화수목금토';
 // 올해가 아닌 날짜는 년도를 붙인다. 상세 일정표는 항상 년도까지.
-const md=d=>`${d.getFullYear()!==now.getFullYear()?d.getFullYear()+'. ':''}${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})`;
-const mdY=d=>`${d.getFullYear()}. ${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})`;
+const md=d=>`${d.getFullYear()!==now.getFullYear()?d.getFullYear()+'.':''}${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})`;
+const mdY=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${WD[d.getDay()]})`;
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 let now=P(new Date(Date.now()+32400000).toISOString().slice(0,10));
 const base=P('2026-12-20');if(now<base)now=base;
@@ -3983,7 +3983,7 @@ const mk=(u,id)=>(marks[u]&&marks[u][id])||{};
 // 체크·댓글엔 '나' 대신 사용자A/사용자B으로 표시. 각자 한 번 고르면 marks/{uid}.who에 저장
 let whoMap={};
 const guessWho=()=>null;
-const nm=u=>whoMap[u]||guessWho(names[u])||(u===me?'나(이름 고르기 전)':'상대');
+const nm=u=>whoMap[u]||guessWho(names[u])||(u===me?'나':'상대');
 async function setWho(w){
  if(!db||!me||!ready||!canWrite)return false;
  const ok=await writeMark('who',doc=>({...doc,who:w,at:Date.now()}));
@@ -4375,7 +4375,7 @@ function missed(){
 let WOUT=[];
 function renderRec(){
   const el=$('rec');if(!el)return;
-  if(!PRO){el.innerHTML=db&&canWrite?`<p class="off" style="margin-top:12px"><button class="chip" data-myed="s0">내 조건으로 청약 찾기 ›</button></p>`:'';return}
+  if(!PRO){el.innerHTML=db&&canWrite?`<p class="off" style="margin-top:12px"><button class="chip" data-start-home>내 조건으로 청약 찾기 ›</button></p>`:'';return}
   const r=recs();
   const tag=p=>{const b=how(p.x).best;return p.w==='둘이 함께'?(b==='예비신혼부부'?'둘이 예비신혼으로':b==='각자 단독'?'둘이 각자 신청':'둘이 함께'):`${p.w} 단독 신청`};
   const must=p=>{if(p.ov)return false;{const g=cgr(p.x);if(g&&(g[0]==='제외'||g[2]<3))return false}const t=next(p.x).t,m=t.match(/D-(\d+)/);return /오늘/.test(t)||(m&&+m[1]<=7)};
@@ -7030,7 +7030,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.200';let isAdmin=false;
+const BUILD='v105.201';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7408,7 +7408,7 @@ function reachHTML(open){
   const all=reachRows();if(!all.length)return '';
   // 세 지역의 값이 같으면 고른 지역 한 줄만 보이고 같다고 적는다.
   const z=calcZone(),same=all.every(x=>x.price&&x.price===all[0].price&&!x.o.amt===!all[0].o.amt),L=same?all.filter(x=>x.z===z):all;
-  return `<section class="calcPicks reach"><h3>지금 조건으로 살 수 있는 집값</h3>${L.map(x=>x.price?`<button type="button" data-reach="${x.z}" data-price="${x.price}"><span><b>${HMLoan.ZONE[x.z]}${x.z===z?' · 고른 지역':''}</b><small>${x.o.amt?'대출 '+kr(x.o.amt)+' · 월 '+won(x.o.pay)+'<br>'+esc(x.o.kind):'대출 없이'}</small></span><strong>${kr(x.price)}까지</strong></button>`:`<button type="button" disabled><span><b>${HMLoan.ZONE[x.z]}</b><small>지금 조건으로는 어려워요</small></span></button>`).join('')}<p>${same?'다른 지역도 '+kr(all[0].price)+'까지로 같아요. ':''}전용 59㎡ 기준이고 남겨 둘 돈은 뺐어요. 규제지역은 서울과 경기 ${HMLoan.REG.size}곳이에요.</p></section>`
+  return `<section class="calcPicks reach"><h3>지금 조건으로 살 수 있는 집값</h3>${L.map(x=>x.price?`<button type="button" data-reach="${x.z}" data-price="${x.price}"><span><b>${HMLoan.ZONE[x.z]}${x.z===z&&(NATSEL.length||AF.rg.length||HMLoan.ZONE[store.get('hc-zone',null)])?' · 고른 지역':''}</b><small>${x.o.amt?'대출 '+kr(x.o.amt)+' · 월 '+won(x.o.pay)+'<br>'+esc(x.o.kind):'대출 없이'}</small></span><strong>${kr(x.price)}까지</strong></button>`:`<button type="button" disabled><span><b>${HMLoan.ZONE[x.z]}</b><small>지금 조건으로는 어려워요</small></span></button>`).join('')}<p>${same?'다른 지역도 '+kr(all[0].price)+'까지로 같아요. ':''}전용 59㎡ 기준이고 남겨 둘 돈은 뺐어요. 규제지역은 서울과 경기 ${HMLoan.REG.size}곳이에요.</p></section>`
 }
 document.addEventListener('toggle',e=>{
   const d=e.target;if(!d.open||!d.matches?.('[data-reachfold]'))return;
@@ -11819,9 +11819,14 @@ function benList(){
   {id:'npa',c:'돈',n:'국민연금 추후납부',ag:[40,64],w:'소득 없던 기간(납부예외·경력단절) 보험료를 나중에 내서 연금액 늘리기 · 대상 기간 최대 119개월 · 최대 60회 분할',el:by(w=>['f','납부예외 기간이 생기면 해당']),st:['국민연금공단 지사 또는 내곁에국민연금 앱 → 추후납부 신청'],dl:'가입 자격이 있는 동안 신청',u:'https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0047M0.do'},
   {id:'hpn',c:'집',n:'주택연금',ag:[55,99],w:'부부 중 1명 만 55세 이상 · 공시가 12억 이하 집에 살면서 평생 매달 연금 수령',el:by(w=>a(w)>=55?['?','공시가 12억 이하 확인']:['f',`만 55세부터 · ${55-a(w)}년 뒤`]),st:['한국주택금융공사 상담(1688-8114) → 은행 신청'],dl:'상시',u:'https://www.hf.go.kr'},
   ]}
+// 조건을 넣기 전에도 어떤 혜택이 있는지는 보인다. 맞는지는 판정하지 않고, 한 지역 사람만 받는 것은 뺀다.
+function benOpenHTML(){
+  const L=benList().filter(b=>!b.go&&!b.c!=='지역'&&!/^(yib|ggt|gwd)$/.test(b.id)),C=[...new Set(L.map(b=>b.c))];
+  return `<section class="benOpen"><h3 class="h3b">어떤 혜택이 있나요?</h3><p class="nt">조건을 입력하면 나에게 맞는지 확인해 드려요.</p>${C.map(c=>`<details class="more"><summary>${esc(c)} <span class="pk">${L.filter(b=>b.c===c).length}개</span></summary><div class="mb">${L.filter(b=>b.c===c).map(b=>`<p><b>${esc(b.n)}</b><small>${esc(b.w)}</small>${b.dl?`<small>${esc(b.dl)}</small>`:''}</p>`).join('')}</div></details>`).join('')}</section>`
+}
 function renderBen(){
   const s=$('p-ben');if(!s)return;if(tab!=='ben')return;
-  if(!PRO){s.innerHTML='<div class="hintCard"><div class="houseHero"><span>주거 지원</span><h3>'+ourW()+' 조건에 맞는<br>혜택 찾기</h3><svg class="residence" viewBox="0 0 190 146" aria-hidden="true"><defs><linearGradient id="wall" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7f2ec"/></linearGradient><pattern id="windows" width="16" height="17" patternUnits="userSpaceOnUse"><rect width="10" height="11" rx="1.5" x="3" y="3" fill="#629c9e"/><path d="M8 3v11" stroke="#eaf8f4" stroke-width="1.4"/></pattern></defs><circle cx="126" cy="88" r="76" fill="#cbebe1"/><circle cx="150" cy="46" r="24" fill="#ffe1a5"/><path d="M5 67h45a10 10 0 0 0-10-8 13 13 0 0 0-25-1A11 11 0 0 0 5 67M131 32h43q-2-7-12-7a11 11 0 0 0-21 0q-8 0-10 7" fill="#fff"/><path d="M5 146q3-62 69-56t112-14l10 72" fill="#a8d9ca"/><path d="M49 146V50l52-11v107M118 146V74l33-8v80" fill="url(#wall)"/><path d="M101 39l19 11v96h-19zM151 66l20 10v70h-20z" fill="#75aeaa"/><path d="M49 50l52-11 19 11v6l-19-10-52 11zM118 74l33-8 20 10v6l-20-10-33 8z" fill="#296d69"/><path d="M52 56l45-8v88H52zM121 83l28-7v60h-28z" fill="url(#windows)"/><path d="M67 146v-20h16v20" fill="#1c5a58"/><path d="M101 69l19 9m-19 9 19 9m-19 9 19 9" fill="none" stroke="#b8e2d7" stroke-width="4"/><path d="M79 29C58 12 75 3 80 13c8-11 21 1-1 16" fill="#ff8067"/><g fill="#307d6c"><ellipse cx="37" cy="112" rx="15" ry="25"/><ellipse cx="156" cy="119" rx="11" ry="20"/></g><path d="M37 145v-40m0 16-7-7m7 12 7-8m112 26v-29" fill="none" stroke="#19544c" stroke-width="3" stroke-linecap="round"/><path d="M-8 150q10-29 39-14 14-26 29 4l47-1q14-30 32-10 15-7 22 6 14-26 37-14v30" fill="#54ad8f"/></svg></div><p>소득과 무주택 여부를 입력하면 대출과 특별공급 조건을 비교할 수 있어요.</p><button type="button" data-start-home>내 조건 입력하기</button></div>'+window.hcPlacement('benefit');return}
+  if(!PRO){s.innerHTML='<div class="hintCard"><div class="houseHero"><span>주거 지원</span><h3>'+ourW()+' 조건에 맞는<br>혜택 찾기</h3><svg class="residence" viewBox="0 0 190 146" aria-hidden="true"><defs><linearGradient id="wall" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7f2ec"/></linearGradient><pattern id="windows" width="16" height="17" patternUnits="userSpaceOnUse"><rect width="10" height="11" rx="1.5" x="3" y="3" fill="#629c9e"/><path d="M8 3v11" stroke="#eaf8f4" stroke-width="1.4"/></pattern></defs><circle cx="126" cy="88" r="76" fill="#cbebe1"/><circle cx="150" cy="46" r="24" fill="#ffe1a5"/><path d="M5 67h45a10 10 0 0 0-10-8 13 13 0 0 0-25-1A11 11 0 0 0 5 67M131 32h43q-2-7-12-7a11 11 0 0 0-21 0q-8 0-10 7" fill="#fff"/><path d="M5 146q3-62 69-56t112-14l10 72" fill="#a8d9ca"/><path d="M49 146V50l52-11v107M118 146V74l33-8v80" fill="url(#wall)"/><path d="M101 39l19 11v96h-19zM151 66l20 10v70h-20z" fill="#75aeaa"/><path d="M49 50l52-11 19 11v6l-19-10-52 11zM118 74l33-8 20 10v6l-20-10-33 8z" fill="#296d69"/><path d="M52 56l45-8v88H52zM121 83l28-7v60h-28z" fill="url(#windows)"/><path d="M67 146v-20h16v20" fill="#1c5a58"/><path d="M101 69l19 9m-19 9 19 9m-19 9 19 9" fill="none" stroke="#b8e2d7" stroke-width="4"/><path d="M79 29C58 12 75 3 80 13c8-11 21 1-1 16" fill="#ff8067"/><g fill="#307d6c"><ellipse cx="37" cy="112" rx="15" ry="25"/><ellipse cx="156" cy="119" rx="11" ry="20"/></g><path d="M37 145v-40m0 16-7-7m7 12 7-8m112 26v-29" fill="none" stroke="#19544c" stroke-width="3" stroke-linecap="round"/><path d="M-8 150q10-29 39-14 14-26 29 4l47-1q14-30 32-10 15-7 22 6 14-26 37-14v30" fill="#54ad8f"/></svg></div><p>소득과 무주택 여부를 입력하면 대출과 특별공급 조건을 비교할 수 있어요.</p><button type="button" data-start-home>내 조건 입력하기</button></div>'+benOpenHTML()+window.hcPlacement('benefit');return}
   const lone=soloPerson()||(soloOn()?crew()[0]:'');
   // 나이를 모르면 나이대를 정하지 않고 모두 보인다.
   const ages=(lone?[lone]:WHO).map(age).filter(v=>v!=null),nowB=ages.length?Math.min(50,Math.max(20,Math.floor(Math.max(...ages)/10)*10)):0,BB=+(store.get('hc-bage',0))||nowB,inB=b=>{if(!BB)return true;const g=b.ag||[19,64];return g[0]<=BB+9&&g[1]>=BB};
@@ -18727,6 +18732,7 @@ html[data-design] body .mixSeg button{min-height:44px;border:0;border-radius:11p
 html[data-design] body .loanOff{display:grid;gap:10px;margin:12px 0 0;padding:14px;border-radius:14px;background:#FFF0EA;color:#191F28;word-break:keep-all}
 .loanOff p{margin:0!important;font-size:15px;line-height:1.5}.loanOff small{display:block;margin-top:4px;font-size:13px;color:#4E5968}
 html[data-design] body :is(.loanOff button,.budMix .incGo){width:100%;min-height:46px;border:0!important;border-radius:12px;background:#fff!important;color:#A33A17!important;font:inherit;font-size:15px!important;font-weight:700!important}
+.benOpen .mb p{margin:0;padding:12px 0;border-top:1px solid #EEF0F4;word-break:keep-all}.benOpen .mb p:first-child{border-top:0}.benOpen .mb b{display:block;font-size:15px}.benOpen .mb small{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#4E5968}
 .qual{margin-top:10px;padding-top:4px;border-top:1px solid #EEF0F4}
 .qualAsk{margin-top:12px;padding:14px;border-radius:14px;background:#F6F7F9}.qualAsk>b{display:block;font-size:15px;line-height:1.4}.qualAsk>div{display:flex;gap:6px;margin:10px 0 8px}.qualAsk small{display:block;font-size:13px;line-height:1.5;color:#4E5968}
 html[data-design] body .qualAsk>div button{flex:1 1 auto;min-height:44px;padding:0 12px;border:0!important;border-radius:12px;background:#fff!important;color:#A33A17!important;font:inherit;font-size:15px!important;font-weight:700;white-space:nowrap}
