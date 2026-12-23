@@ -197,7 +197,7 @@ async function guardedSave(seq,ref,apply){
 }
 async function savePromo(remove){
  if(saving||tab!=='promo'||!owner)return;
- const key=position,next=readPromo(),old=inventory[key],seq=epoch,ref=db.doc('pub/banners');
+ const key=position,next=readPromo(),old=inventory[key],seq=epoch,ref=db.doc('pub/banners');let was,later;
  if(remove?!old:!sponsorCard(next,true))return;
  if(!confirm(positions[key]+' 배너를 '+(remove?'내릴까요?':'게시할까요?')))return;
  busy(true);message('변경 내용을 저장하고 있습니다.');
@@ -205,16 +205,17 @@ async function savePromo(remove){
   await guardedSave(seq,ref,(tx,snap)=>{
    const slots={...snap.data()?.slots};
    if(stable(slots[key])!==stable(old))throw Error('conflict');
+   was=snap.data()||{};
    if(remove)delete slots[key];else slots[key]=next;
    tx.set(ref,{slots})
   });
   if(seq!==epoch)return;
-  dirty=false;note(positions[key]+' 배너 '+(remove?'내림':'게시'));await load(remove?'배너를 내렸습니다.':'배너를 게시했습니다.')
+  dirty=false;note(positions[key]+' 배너 '+(remove?'내림':'게시'));await load(remove?'배너를 내렸습니다.':'배너를 게시했습니다.');later=()=>undoLine(seq,'pub/banners',was,positions[key]+' 배너 '+(remove?'내림':'게시'))
  }catch(e){
   if(seq!==epoch)return;
   if(denied(e))lock('게시 권한을 다시 확인하세요.',true);
   else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장 결과를 확인하지 못했습니다. 연결을 확인하세요.',true)
- }finally{if(seq===epoch){busy(false);previewPromo()}}
+ }finally{if(seq===epoch){busy(false);previewPromo()}later?.()}
 }
 
 // ── 회원, 이력, 통계 ──
@@ -425,24 +426,26 @@ function note(what){
  return timed(db.runTransaction(async tx=>{const s=await tx.get(ref),old=s.exists?s.data():{};tx.set(ref,{...old,name:old.name||'관리자',adm:[...(Array.isArray(old.adm)?old.adm:[]),{t:Date.now(),k:'adm',f:[what]}].slice(-300)});return true})).then(()=>true,()=>false)
 }
 // 방금 저장한 한 가지는 그 자리에서 앞의 값으로 되돌릴 수 있다.
-function undoLine(path,old,done){
- const b=el('button','방금 바꾼 것 되돌리기');b.type='button';b.id='undo';
- b.onclick=async()=>{let now;try{now=await readDoc(path)}catch{message('지금 상태를 확인하지 못했습니다. 연결을 확인하세요.',true);return}
-  put(path,now,old,'방금 바꾼 것을 되돌릴까요?\n'+done,'되돌림: '+done,false)};
+// 그사이 다른 창에서 바꿨으면 되돌리지 않고 알린다.
+async function undoLine(seq,path,old,done){
+ const mine=tab;let now;try{now=await readDoc(path)}catch{return}
+ if(seq!==epoch||!owner||tab!==mine||saving)return;
+ $('undo')?.remove();const b=el('button','방금 바꾼 것 되돌리기');b.type='button';b.id='undo';
+ b.onclick=()=>put(path,now,old,'방금 바꾼 것을 되돌릴까요?\n'+done,'되돌림: '+done,false);
  $('status').append(el('br',''),b)
 }
 async function put(path,before,next,ask,done,undo=true){
  if(saving||!owner||!confirm(ask))return;
- const seq=epoch,ref=db.doc(path);busy(true);message('변경 내용을 저장하고 있습니다.');
+ const seq=epoch,ref=db.doc(path);let later;busy(true);message('변경 내용을 저장하고 있습니다.');
  try{
   await guardedSave(seq,ref,(tx,snap)=>{if(stable(snap.data()||{})!==stable(before))throw Error('conflict');tx.set(ref,next)});
   if(seq!==epoch)return;
-  panelDirty=false;note(done);await load('저장했습니다. '+done);if(undo&&seq===epoch&&owner)undoLine(path,before,done)
+  panelDirty=false;note(done);await load('저장했습니다. '+done);if(undo&&seq===epoch&&owner)later=()=>undoLine(seq,path,before,done)
  }catch(e){
   if(seq!==epoch)return;
   if(denied(e))lock('저장 권한을 다시 확인하세요.',true);
   else message(e.message==='conflict'?'다른 창에서 변경했습니다. 새로고침 후 확인하세요.':'저장 결과를 확인하지 못했습니다. 연결을 확인하세요.',true)
- }finally{if(seq===epoch)busy(false)}
+ }finally{if(seq===epoch)busy(false);later?.()}
 }
 const readDoc=async p=>(await timed(db.doc(p).get(server))).data()||{};
 function field(box,id,name,value,more={}){const l=el('label',name);l.htmlFor=id;const i=Object.assign(document.createElement(more.rows?'textarea':'input'),more);i.id=id;i.value=value??'';i.addEventListener('input',()=>{panelDirty=true});box.append(l,i);return i}
@@ -663,7 +666,7 @@ async function commit(mode){
  if(!isReply&&mode==='publish'&&!body)return;
  if(!confirm(isReply?'저장한 내용이 해당 고객에게 표시됩니다. 저장할까요?':body?'모든 고객에게 공지를 게시할까요?':'홈에서 공지를 내릴까요?'))return;
  const stamp=firebase.firestore.FieldValue.serverTimestamp(),ref=isReply?snap.ref:db.doc('pub/notice');
- const expected=stable(isReply?snap.data():notice);
+ const expected=stable(isReply?snap.data():notice),was=notice||{};let later;
  busy(true);
  try{
    await guardedSave(seq,ref,(tx,now)=>{
@@ -671,13 +674,13 @@ async function commit(mode){
       if(isReply)tx.update(ref,{reply,st,updatedAt:stamp});else tx.set(ref,{text:body,at:stamp})
    });
    if(seq!==epoch)return;
-   note(isReply?'문의 답변':body?'공지 게시':'공지 내림');$('view').close();await load(isReply?'문의 처리 내용을 저장했습니다.':body?'공지를 게시했습니다.':'공지를 내렸습니다.')
+   note(isReply?'문의 답변':body?'공지 게시':'공지 내림');$('view').close();await load(isReply?'문의 처리 내용을 저장했습니다.':body?'공지를 게시했습니다.':'공지를 내렸습니다.');if(!isReply)later=()=>undoLine(seq,'pub/notice',was,body?'공지 게시':'공지 내림')
  }catch(e){
    if(seq!==epoch)return;
    if(denied(e)){lock('저장 권한이 없습니다.',true);return}
    const m=e.message==='changed'?'기존 내용이 변경됐습니다. 새로고침 후 다시 확인하세요.':'저장 결과를 확인하지 못했습니다. 연결을 확인하세요.';
    if(isReply)text('error',m);else message(m,true)
- }finally{if(seq===epoch)busy(false)}
+ }finally{if(seq===epoch)busy(false);later?.()}
 }
 const leaveReply=()=>{const r=active?.data();return !r||$('reply').value.trim()===(r.reply||'').trim()&&$('state').value===r.st||confirm('저장하지 않은 답변을 버리고 닫을까요?')};
 $('view').oncancel=e=>{if(saving||!leaveReply())e.preventDefault()};
