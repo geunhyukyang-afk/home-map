@@ -1,4 +1,4 @@
-name: 역까지 걷는 시간
+name: 역과 학교까지 걷는 시간
 on:
   schedule:
     - cron: '20 19 * * *'
@@ -29,9 +29,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/facts/walk.json
+          git add app/facts/walk.json app/facts/school
           if ! git diff --cached --quiet; then
-            git commit -qm '역까지 걷는 시간 갱신'
+            git commit -qm '역과 학교까지 걷는 시간 갱신'
             gh auth setup-git
             for i in 1 2 3; do
               git push origin HEAD:"$GITHUB_REF_NAME" && break
