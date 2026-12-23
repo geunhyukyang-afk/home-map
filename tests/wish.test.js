@@ -1,0 +1,31 @@
+// 실행: node --test tests/wish.test.js
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),W=require('../app/wish.js');
+const R=f=>JSON.parse(fs.readFileSync(__dirname+'/../app/'+f)),P=W.places({d:R('nat/index.json').d,stations:R('facts/stations.json'),towns:R('facts/towns.json')});
+const read=t=>W.read(t,P),one=(t,k)=>read(t).L.find(x=>x.k===k),pick=(o,...K)=>K.map(k=>o?.[k]);
+test('금액: 이하, 이상, 대, 범위, 한글 수',()=>{
+  for(const [t,lo,hi] of [['5억 이하 아파트',0,50000],['9억원이상',90000,0],['3억에서 5억 사이',30000,50000],['예산은 이억 오천까지',0,25000],['매매 4.5억 안으로',0,45000]])A.deepEqual(pick(one(t,'price'),'lo','hi'),[lo,hi],t);
+});
+test('층: 싫은 층은 빼고 꼭대기층은 따로',()=>{
+  A.equal(one('1층 2층은 피하고 싶어요','floor').min,3);A.equal(one('5층 이상','floor').min,5);
+  A.ok(one('꼭대기층 아니면 좋겠어','top'));A.equal(one('3층 이하만','floormax').max,3);
+});
+test('넓이: 평은 전용 75%로, 타입은 전용 그대로',()=>{
+  const a=one('30평대','ar');A.ok(a.lo>74&&a.lo<75&&a.hi>98&&a.hi<100);A.equal(Math.round(one('59타입','ar').lo),59);
+});
+test('지역: 여러 곳, 빼는 곳, 고르게 할 곳',()=>{
+  A.deepEqual(one('분당아니면 상계동','rg').L.map(x=>x.n),['분당','상계동']);A.equal(one('인천은 빼고 경기도','rgno').L[0].n,'인천');
+  A.equal(one('경기 광주시 아파트','rg').L[0].many??null,null);
+});
+test('내 사정: 소득, 모은 돈, 빚, 집 보유',()=>{
+  A.deepEqual(pick(one('연봉 6천','inc'),'who','v'),['me',6000]);A.equal(one('아내 연봉은 4천만원','inc').who,'mate');
+  A.equal(one('모은 돈은 1억 8천','cash').v,18000);A.deepEqual(pick(one('카드빚 500만원','debt'),'w','amt'),['card',500]);
+  A.equal(one('지금 집은 팔 예정이에요','hold').v,'sell');A.equal(one('집이 한 채 있고 안 팔 거예요','hold').v,'keep');A.equal(one('작년에 집 팔았어요','hold').v,'none');A.equal(one('생애최초예요','first').v,'y');
+});
+test('출근: 적은 자리와 시간',()=>{
+  const r=read('서울 직장이 강남역이고 40분 안에 가고 싶어요');A.equal(r.L.find(x=>x.k==='work').n,'강남역');A.equal(r.L.find(x=>x.k==='car').min,40);
+  A.equal(one('회사가 판교고 걸어서 역까지 10분 이내','car'),undefined);
+});
+test('자료가 없는 말은 맞춘 척하지 않고, 모르는 말은 버리지 않는다',()=>{
+  const r=read('방 3개 남향 강아지 키울 수 있는 집, 쨍한 느낌');A.deepEqual(r.none.map(x=>x.t).sort(),['반려동물','방과 화장실 수','방향과 햇빛']);A.ok(r.rest.join().includes('쨍한'));
+});
+test('적지 않은 조건은 만들지 않는다',()=>{A.deepEqual(read('').L,[]);A.deepEqual(read('안녕하세요').L,[]);A.deepEqual(read('부산 해운대구').L.map(x=>x.k),['rg'])});
