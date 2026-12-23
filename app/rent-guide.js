@@ -281,7 +281,7 @@ async function push(){
 const soon=()=>{clearTimeout(later);later=setTimeout(push,900)};
 const touch=h=>{h.at=Date.now();h.u=window.X_rentStore?.me||h.u;save();soon()};
 const touchTerms=()=>{S.cAt=Date.now();save();soon()};
-const kept=()=>!window.X_rentStore?.me?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
+const kept=()=>!window.X_rentStore?.me||window.hcGuest?.()?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
 const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(HK)&&r&&!r.x&&Object.keys(r.ck||{}).length).map(([k,r])=>({...r,id:k,who:p.n})):[]};
 addEventListener('online',()=>{if(!S)return;push()});
 function load(){
