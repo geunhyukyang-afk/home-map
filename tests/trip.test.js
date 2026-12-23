@@ -18,3 +18,20 @@ test('열쇠가 없거나 위치가 틀리면 묻지 않는다',async()=>{
  const [a,b]=await Promise.all([T.car([37.5,127],[37.4,127.1]),T.car([37.5,127],[37.4,127.1])]);
  assert.equal(a.min,1);assert.equal(a,b);assert.equal(n,1);assert.equal(T.peek([37.5,127],[37.4,127.1]),a);
 });
+test('대중교통 답은 빠른 순으로 읽고 걷는 시간과 요금을 따로 센다',()=>{
+ const step=(type,time,more={})=>({properties:{type,time,distance:100,guidance:type,...more},path:{points:[[127.1,37.1],[127.2,37.2]]}});
+ const slow={properties:{type:'BUS',totalDistance:9000,totalTime:3601,transfers:0,fare:{value:1500}},steps:[step('BUS',3601)]};
+ const fast={properties:{type:'BUS_AND_SUBWAY',totalDistance:8000,totalTime:2400,transfers:1,fare:{min:1500,max:1900}},steps:[step('WALKING',301),step('BUS',900,{vehicles:[{name:'76',type:'마을'}],stops:[{name:'가'},{name:'나'}]}),step('SUBWAY',900),step('WALKING',60)]};
+ const v=Trip.readTransit({status:'OK',routes:[slow,fast]});
+ assert.equal(v.min,40);assert.equal(v.change,1);assert.equal(v.walk,7);assert.equal(v.rest,4);assert.equal(v.fare,1500);assert.equal(v.fareMax,1900);
+ assert.deepEqual(v.steps[1].cars,[{n:'76',t:'마을'}]);assert.deepEqual(v.steps[1].stops,['가','나']);assert.deepEqual(v.path[0],[37.1,127.1]);
+ assert.equal(v.routes[1].min,61);assert.equal(v.routes[1].fareMax,null);
+ assert.equal(Trip.readTransit({status:'NO_RESULTS'}),null);assert.equal(Trip.readTransit({status:'OK',routes:[]}),null)
+});
+test('도보 답은 분과 길로 읽고, 너무 멀면 값을 만들지 않는다',()=>{
+ const v=Trip.readWalk({status:'OK',route:{properties:{totalDistance:4025,totalTime:3914},legs:[{steps:[{path:{points:[[127.1,37.1]]}}]}]}});
+ assert.deepEqual(v,{min:66,m:4025,path:[[37.1,127.1]]});assert.equal(Trip.readWalk({status:'TOO_FAR_AWAY'}),null);assert.equal(Trip.readWalk({status:'SAME_POINT'}).min,1)
+});
+test('중계 서버가 없으면 도보와 대중교통은 묻지 않는다',async()=>{
+ assert.equal(Trip.wide,false);assert.equal(await Trip.get('transit',[37.5,127],[37.4,127.1]),null)
+});

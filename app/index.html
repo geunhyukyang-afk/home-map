@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.334</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.335</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.334</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.335</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3488,7 +3488,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.334.fa418f683165';
+  const installed='v105.335.2b88c20561c5';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7481,7 +7481,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.334';let isAdmin=false;
+const BUILD='v105.335';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9791,30 +9791,39 @@ function tripWarm(rows){
 const tripKm=m=>m<1000?m+'m':(m/1000).toFixed(1)+'km';
 const mapGo=(way,n,ll,j)=>'https://map.kakao.com/link/by/'+way+'/'+encodeURIComponent(n.replace(/[,/]/g,' '))+','+ll.join(',')+'/'+encodeURIComponent(j.to)+','+j.ll.join(',');
 const TRIPASK='<div class="tripAsk"><p>집과 직장의 위치만 카카오에 보내 실제 시간을 계산해요.</p><button type="button" class="goRide mainGo" data-tripon>이동 시간 보기</button></div>';
+// 차, 대중교통, 도보. 뒤의 둘은 중계 서버가 있을 때만 앱 안에서 보이고, 없으면 카카오맵으로 넘긴다.
+const TRIPWAY={transit:'대중교통',car:'차',walk:'도보'};
+let tripBy='car';
+const tripByNow=()=>window.Trip?.wide?tripBy:'car',tripLook=(ll,j,way=tripByNow())=>Trip.look(way,ll,j.ll,j.clock),tripGet=(ll,j,way=tripByNow())=>Trip.get(way,ll,j.ll,j.clock);
+const tripBar=()=>window.Trip?.wide?'<div class="knd tripBy" role="group" aria-label="무엇을 타고">'+Object.entries(TRIPWAY).map(([k,t])=>'<button type="button" data-tripby="'+k+'" aria-pressed="'+(tripBy===k)+'">'+t+'</button>').join('')+'</div>':'';
+const fareSay=v=>v.fare==null?'':v.fareMax>v.fare?v.fare.toLocaleString()+'~'+v.fareMax.toLocaleString()+'원':v.fare.toLocaleString()+'원';
+const tripMore=(way,v)=>(way==='transit'?[v.change?'환승 '+v.change+'번':'환승 없음',v.walk?'걷기 '+v.walk+'분':'',fareSay(v)]:[tripKm(v.m),v.toll?'통행료 '+v.toll.toLocaleString()+'원':'']).filter(Boolean).map(t=>'<span class="nb">'+t+'</span>').join(' · ');
 function tripRow(n,ll,j){
- const v=Trip.peek(ll,j.ll,j.clock),out=way=>'<a href="'+esc(mapGo(way,n,ll,j))+'" target="_blank" rel="noopener noreferrer">'+(way==='traffic'?'대중교통':'도보')+' <span>지도에서 ↗</span></a>';
- return '<div class="tripRow'+(tripMine(j.w)?'':' peer')+'"><b><i aria-hidden="true"></i>'+esc(j.to)+'까지</b><p>'+(v?'<strong>차량 '+hm(v.min)+'</strong> <small><span class="nb">'+tripKm(v.m)+'</span>'+(v.toll?' <span class="nb">통행료 '+v.toll.toLocaleString()+'원</span>':'')+'</small>':'<small>'+(v===null?'차량 시간을 받지 못했어요.':'차량 시간 계산 중…')+'</small>')+'</p><div class="tripOut">'+out('traffic')+(crowKm(ll,j.ll)<3?out('walk'):'')+'</div></div>'
+ const way=tripByNow(),v=tripLook(ll,j,way),name=way==='car'?'차량':TRIPWAY[way],out=w=>'<a href="'+esc(mapGo(w,n,ll,j))+'" target="_blank" rel="noopener noreferrer">'+(w==='traffic'?'대중교통':'도보')+' <span>지도에서 ↗</span></a>';
+ return '<div class="tripRow'+(tripMine(j.w)?'':' peer')+'"><b><i aria-hidden="true"></i>'+esc(j.to)+'까지</b><p>'+(v?'<strong>'+(Trip.wide?'':name+' ')+hm(v.min)+'</strong> <small>'+tripMore(way,v)+'</small>':'<small>'+(v===null?(way==='walk'?'걸어가기에는 너무 멀어요.':name+' 시간을 받지 못했어요.'):name+' 시간 계산 중…')+'</small>')+'</p><div class="tripOut">'+(Trip.wide?'<button type="button" data-tripgo="'+esc(JSON.stringify([n,ll,j]))+'">가는 길 보기</button>':out('traffic')+(crowKm(ll,j.ll)<3?out('walk'):''))+'</div></div>'
 }
 function tripGap(L){
  if(L.length!==2)return '';const [p,q]=L.map(x=>x.v?.min);if(!p||!q)return '';
  const far=p>q?L[0]:L[1],d=Math.abs(p-q);return '<p class="tripGap">'+(d<3?'두 사람이 걸리는 시간이 비슷해요.':esc(far.j.to)+'까지가 '+hm(d)+' 더 걸려요.')+'</p>'
 }
-const tripFoot=J=>'<p class="tripFoot">'+[...new Set(J.map(j=>clockSay(j.clock)))].join(', ')+' 예상 · 카카오'+'</p>';
+const tripFoot=J=>'<p class="tripFoot">'+(tripByNow()==='car'?[...new Set(J.map(j=>clockSay(j.clock)))].join(', ')+' 예상':'지금 기준 예상')+' · 카카오</p>';
 function tripInner(n,ll,J){
  const hid=tripHid();
- return J.map(j=>tripRow(n,ll,j)).join('')+tripGap(J.map(j=>({j,v:Trip.peek(ll,j.ll,j.clock)})))+(hid.length?'<p class="tripFoot">'+esc(hid[0])+' 직장은 가려져 있어 나오지 않아요.</p>':'')+(J.length?tripFoot(J):'')
+ return tripBar()+J.map(j=>tripRow(n,ll,j)).join('')+tripGap(J.map(j=>({j,v:tripLook(ll,j)})))+(hid.length?'<p class="tripFoot">'+esc(hid[0])+' 직장은 가려져 있어 나오지 않아요.</p>':'')+(J.length?tripFoot(J):'')
 }
-const tripAskAll=(ll,J)=>Promise.all(J.map(j=>Trip.car(ll,j.ll,j.clock)));
+const tripAskAll=(ll,J)=>Promise.all(J.map(j=>tripGet(ll,j)));
 // 단지 화면의 이동 시간
 function tripBox(a){
  const J=tripJobs();if(!window.Trip?.ready||!J.length||!ridePoint(a.ll))return '';
  if(tripOn())setTimeout(tripFill);
  return '<section class="tripBox" data-tripbox="'+esc(JSON.stringify([a.n,a.ll]))+'"><h3>직장까지 이동 시간</h3><div>'+(tripOn()?tripInner(a.n,a.ll,J):TRIPASK)+'</div></section>'
 }
+// 값이 도착해 다시 그려도 누르던 단추를 잃지 않게 한다.
+function tripKeep(el,draw){const k=el.contains(document.activeElement)&&document.activeElement.dataset.tripby;draw();if(k)el.querySelector('[data-tripby="'+k+'"]')?.focus({preventScroll:true})}
 function tripFill(){
  for(const el of document.querySelectorAll('[data-tripbox]')){
-  const [n,ll]=JSON.parse(el.dataset.tripbox),J=tripJobs(),put=()=>{if(el.isConnected)el.lastElementChild.innerHTML=tripInner(n,ll,J)};
-  if(J.some(j=>Trip.peek(ll,j.ll,j.clock)===undefined)){put();tripAskAll(ll,J).then(put)}
+  const [n,ll]=JSON.parse(el.dataset.tripbox),J=tripJobs(),put=()=>{if(el.isConnected)tripKeep(el,()=>{el.lastElementChild.innerHTML=tripInner(n,ll,J)})};
+  if(J.some(j=>tripLook(ll,j)===undefined)){put();tripAskAll(ll,J).then(put)}
  }
 }
 // 지도에서 고른 집: 두 사람의 길을 그리고 시간을 나란히 보인다. 순위를 누르면 그 집의 길로 바뀐다.
@@ -9832,26 +9841,71 @@ function openTrip(one,list,keep){
  // 길이 카드에 가리지 않게 지도를 머리글 바로 아래로 올린다.
  if(!keep){const m=mapNow?.el.closest('.mapBox'),d=m?m.getBoundingClientRect().top-76:0;if(d>8)scrollTo({top:scrollY+d})}
  if(!tripOn())return;
- const J=tripWay(),now=tripSel;tripAskAll(one.ll,J).then(()=>{if(tripSel===now)tripPaint(!keep)})
+ const J=tripWay(),now=tripSel;tripAskAll(one.ll,J).then(()=>{if(tripSel===now)tripKeep(el,()=>tripPaint(!keep))})
 }
 function tripPaint(fit){
  const el=document.querySelector('.tripCard'),{one,list}=tripSel||{};if(!el||!one)return;
  const J=tripWay(),a=homeOf(one),both=tripJobs().length&&tripTowns().length;
  for(const b of document.querySelectorAll('[data-maprank]'))b.setAttribute('aria-pressed',+b.dataset.maprank===one.no);
  el.innerHTML='<div class="tripTop"><button type="button" class="tripName" data-tripmore><b>'+(one.no?one.no+'위 ':'')+esc(one.name)+(a?tyTag(a):'')+'</b><small><strong>'+esc(one.price)+'</strong> · 전용 '+arT(one.ar)+' · 자세히 ›</small></button><button type="button" class="tripX" data-tripx aria-label="닫기">×</button></div>'+
-  (both&&tripOn()?'<div class="knd" role="group" aria-label="어디까지"><button type="button" data-tripto="work" aria-pressed="'+(tripTo==='work')+'">직장까지</button><button type="button" data-tripto="home" aria-pressed="'+(tripTo==='home')+'">사는 동네까지</button></div>':'')+
+  (both&&tripOn()?'<div class="knd'+(Trip.wide?' tripEnd':'')+'" role="group" aria-label="어디까지"><button type="button" data-tripto="work" aria-pressed="'+(tripTo==='work')+'">직장까지</button><button type="button" data-tripto="home" aria-pressed="'+(tripTo==='home')+'">사는 동네까지</button></div>':'')+
   '<div class="tripRows">'+(tripOn()?tripInner(one.name,one.ll,J):TRIPASK)+'</div>';
  tripClear();
  const k=window.kakao?.maps,m=mapNow?.map;if(!k||!m||!tripOn())return;
  const at=ll=>new k.LatLng(...ll),box=new k.LatLngBounds();box.extend(at(one.ll));
  // 짙은 길을 먼저 넓게, 상대의 길은 그 위에 가늘게 그려 겹쳐도 둘 다 보인다.
  for(const j of [...J].sort((p,q)=>tripMine(q.w)-tripMine(p.w))){
-  box.extend(at(j.ll));const v=Trip.peek(one.ll,j.ll,j.clock);if(!v?.path.length)continue;
+  box.extend(at(j.ll));const v=tripLook(one.ll,j);if(!v?.path.length)continue;
   const path=[one.ll,...v.path,j.ll].map(at);for(const p of path)box.extend(p);
   tripLines.push(new k.Polyline({map:m,path,strokeColor:tripMine(j.w)?'#FF6B3D':'#191F28',strokeWeight:tripMine(j.w)?8:4,strokeOpacity:tripMine(j.w)?.85:.9,strokeStyle:'solid'}))
  }
  if(fit&&J.length){const c=mapNow.el.getBoundingClientRect(),low=Math.max(24,Math.min(c.height-140,c.bottom-el.getBoundingClientRect().top+24));m.setBounds(box,56,30+TOOLW,low,30)}
 }
+// 가는 길: 한 사람이 그 집에서 직장까지 가는 길을 지도와 함께 본다. 고른 길은 짙게, 나머지는 옅게 그린다.
+let tripGoes=null;
+function openGo(n,ll,j){
+ $('tripDlg')?.remove();tripGoes={n,ll,j,way:tripByNow(),at:0};
+ const d=document.createElement('dialog');d.id='tripDlg';d.setAttribute('aria-labelledby','goTitle');d.innerHTML='<header><h2 id="goTitle">가는 길</h2><button type="button" class="x" data-goshut aria-label="닫기">×</button></header><div class="goEnds"><p><small>출발</small><b>'+esc(n)+'</b></p><p><small>도착</small><b>'+esc(j.to)+'</b></p></div><div class="goWays" role="group" aria-label="무엇을 타고"></div><div class="goMap" aria-hidden="true"></div><div class="goList"></div>';
+ d.onclose=()=>{d.remove();tripGoes=null};d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-goshut]'))d.close()});
+ document.body.append(d);d.showModal();browseTrail.modal(d,()=>openGo(n,ll,j));goPaint();
+ for(const way of ['transit','car','walk'])Trip.get(way,ll,j.ll,j.clock).then(()=>{if(tripGoes?.j===j)goPaint(way)})
+}
+const goLook=way=>Trip.look(way,tripGoes.ll,tripGoes.j.ll,tripGoes.j.clock);
+const goCar=x=>[...new Map(x.cars.map(c=>[c.n,c])).values()];
+const goIcon={WALKING:'걷기',BUS:'버스',SUBWAY:'지하철'};
+// 길 하나를 걷기, 버스, 지하철의 길이만큼 나눈 띠
+const goBar=v=>'<div class="goBar" aria-hidden="true">'+v.steps.filter(x=>x.sec>0).map(x=>'<i class="'+x.type.toLowerCase()+'" style="flex:'+Math.max(x.sec,60)+'">'+(x.sec>v.min*60*.14?hm(x.min):'')+'</i>').join('')+'</div>';
+function goStep(x){
+ if(x.type==='WALKING')return '<li class="walking"><b>걷기 '+x.min+'분</b><small>'+tripKm(x.m)+'</small></li>';
+ const L=goCar(x),on=x.stops[0],off=x.stops.at(-1),n=x.stops.length-1;
+ return '<li class="'+x.type.toLowerCase()+'"><b>'+goIcon[x.type]+' '+esc(L.slice(0,4).map(c=>c.n).join(', '))+(L.length>4?' 외 '+(L.length-4):'')+'</b><small>'+(on&&off?esc(on)+'에서 타서 '+esc(off)+'에서 내려요 · ':'')+(n>0?n+(x.type==='BUS'?'정류장':'역')+' · ':'')+hm(x.min)+'</small></li>'
+}
+function goPaint(only){
+ const d=$('tripDlg'),g=tripGoes;if(!d||!g)return;
+ d.querySelector('.goWays').innerHTML=Object.entries(TRIPWAY).map(([k,t])=>{const v=goLook(k);return '<button type="button" data-goway="'+k+'" aria-pressed="'+(g.way===k)+'"><b>'+t+'</b><span>'+(v?hm(v.min):v===null?(k==='walk'?'너무 멀어요':'없음'):'계산 중')+'</span></button>'}).join('');
+ if(only&&only!==g.way)return;
+ const v=goLook(g.way),R=g.way==='transit'?v?.routes||[]:v?[v]:[];
+ d.querySelector('.goList').innerHTML=!v?'<p class="nt">'+(v===null?(g.way==='walk'?'걸어서 갈 수 있는 길을 찾지 못했어요.':TRIPWAY[g.way]+' 길을 받지 못했어요. 잠시 뒤 다시 열어 주세요.'):'가는 길을 찾고 있어요.')+'</p>':
+  R.map((x,i)=>{const on=i===g.at;return '<article class="goOne" data-on="'+on+'">'+(R.length>1?'<button type="button" data-gopick="'+i+'" aria-expanded="'+on+'">':'<div>')+'<strong>'+hm(x.min)+'</strong>'+(i===0&&R.length>1?'<em>가장 빨라요</em>':'')+'<small>'+tripMore(g.way,x)+'</small>'+(x.steps?goBar(x)+'<span class="goCars">'+x.steps.filter(y=>y.type!=='WALKING').map(y=>'<i class="'+y.type.toLowerCase()+'">'+esc(goCar(y).slice(0,2).map(c=>c.n).join(', '))+(goCar(y).length>2?' 외 '+(goCar(y).length-2):'')+'</i>').join('')+'</span>':'')+(R.length>1?'</button>':'</div>')+(on&&x.steps?'<ol>'+x.steps.filter(y=>y.sec>0).map(goStep).join('')+'</ol>'+(x.rest>1?'<p class="nt">기다리는 시간 등 약 '+x.rest+'분이 더해져 있어요.</p>':''):'')+'</article>'}).join('')+'<p class="nt">'+(g.way==='car'?clockSay(g.j.clock)+' 예상':'지금 기준 예상')+' · 카카오</p>';
+ goDraw(R)
+}
+function goDraw(R){
+ const el=$('tripDlg').querySelector('.goMap'),k=window.kakao?.maps,g=tripGoes;el.hidden=!k||!R.length;if(el.hidden)return;
+ const at=p=>new k.LatLng(...p),box=new k.LatLngBounds();
+ if(!g.map){g.map=new k.Map(el,{center:at(g.ll),level:7,draggable:true,scrollwheel:PINCH()});
+  for(const [p,t] of [[g.ll,'집'],[g.j.ll,'도착']]){const o=document.createElement('span');o.className='goPin';o.textContent=t;new k.CustomOverlay({map:g.map,position:at(p),content:o,yAnchor:.5,zIndex:3})}}
+ for(const l of g.lines||[])l.setMap(null);
+ g.lines=R.map((x,i)=>[x,i===g.at]).sort((a,b)=>a[1]-b[1]).filter(([x])=>x.path.length).map(([x,on])=>{const path=[g.ll,...x.path,g.j.ll].map(at);if(on)for(const p of path)box.extend(p);return new k.Polyline({map:g.map,path,strokeColor:on?'#FF6B3D':'#8B95A1',strokeWeight:on?7:3,strokeOpacity:on?.95:.45,strokeStyle:'solid'})});
+ if(!box.isEmpty?.())g.map.setBounds(box,24,24,24,24)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-tripgo],[data-tripby],[data-goway],[data-gopick]');if(!b)return;
+ if(b.dataset.tripgo)return openGo(...JSON.parse(b.dataset.tripgo));
+ if(b.dataset.tripby){const box=b.closest('.tripCard,[data-tripbox]');tripBy=b.dataset.tripby;if(tripSel)openTrip(tripSel.one,tripSel.list);for(const el of document.querySelectorAll('[data-tripbox]')){const [n,ll]=JSON.parse(el.dataset.tripbox);el.lastElementChild.innerHTML=tripInner(n,ll,tripJobs())}tripFill();box?.querySelector('[data-tripby="'+tripBy+'"]')?.focus({preventScroll:true});return}
+ if(!tripGoes)return;
+ if(b.dataset.goway){tripGoes.way=b.dataset.goway;tripGoes.at=0;goPaint();document.querySelector('[data-goway="'+tripGoes.way+'"]')?.focus({preventScroll:true})}
+ else{tripGoes.at=+b.dataset.gopick;const y=$('tripDlg').scrollTop;goPaint(tripGoes.way);$('tripDlg').scrollTop=y;document.querySelector('[data-gopick="'+tripGoes.at+'"]')?.focus({preventScroll:true})}
+});
 const homeOf=one=>APT.find(a=>a.id===one.id)||areaCache.rows?.find(a=>a.id===one.id);
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-tripon],[data-tripx],[data-tripto],[data-tripmore],[data-maprank]');if(!b)return;
@@ -20314,10 +20368,21 @@ html #p-apt #firstHome .doorName.long{font-size:1.1875rem}.doorMiss{margin:4px 2
 .kmTag{font-style:normal;font-size:13px;font-weight:700;color:var(--sec-ink);background:var(--sec-soft);border-radius:8px;padding:2px 7px;white-space:nowrap}
 /* 실제 이동 시간 */
 .walkBar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:10px;font-size:15px;color:#4E5968}.walkBar b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}.walkBar input{grid-column:1/-1;width:100%;min-height:44px;margin:0}
+.tripOut button{border:0;font-family:inherit}.tripBy{display:flex;padding:3px;border-radius:14px;background:#E9ECF1;margin:4px 0;grid-column:1/-1}.tripBy button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:#4E5968;font:inherit;font-size:15px;font-weight:700}.tripBy [aria-pressed=true]{background:#fff;color:#A83A16}
+.tripCard .knd.tripEnd{background:none;padding:0;gap:16px;margin:0}.tripCard .knd.tripEnd button{flex:none;padding:0;min-height:44px}.tripCard .knd.tripEnd [aria-pressed=true]{background:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px}
+#tripDlg{box-sizing:border-box;width:min(100vw,560px);max-width:none;height:calc(100dvh - 24px);max-height:none;margin:auto auto 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:#fff;color:#191F28;overflow:auto}#tripDlg::backdrop{background:rgb(25 31 40/.5)}
+#tripDlg header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 0 6px}#tripDlg h2{margin:0;font-size:20px}#tripDlg .x{width:44px;height:44px;border:0;background:none;font-size:24px;color:#4E5968}
+.goEnds{border-radius:14px;background:#F2F4F6;padding:4px 14px}.goEnds p{display:flex;gap:12px;align-items:center;margin:0;min-height:44px}.goEnds p+p{border-top:1px solid #E1E5EA}.goEnds small{flex:none;font-size:14px;color:#4E5968}.goEnds b{font-size:16px;min-width:0;overflow-wrap:anywhere}
+.goWays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.goWays button{display:grid;gap:2px;min-height:60px;padding:8px 4px;border:1px solid #D9DEE4;border-radius:14px;background:#fff;color:#4E5968;font:inherit}.goWays b{font-size:14px}.goWays span{font-size:15px;font-weight:700;color:#191F28}.goWays [aria-pressed=true]{border:2px solid #E8623A;background:#FFF1EC}.goWays [aria-pressed=true] b{color:#A83A16}
+.goMap{height:220px;border-radius:16px;overflow:hidden;background:#E9ECF1}.goPin{padding:4px 9px;border-radius:12px;background:#191F28;color:#fff;font-size:13px;font-weight:700}
+.goOne{margin-top:10px;border:1px solid #E1E5EA;border-radius:16px;overflow:hidden}.goOne[data-on=true]{border-color:#E8623A}.goOne>:is(button,div){display:block;width:100%;box-sizing:border-box;padding:14px;border:0;background:none;color:inherit;font:inherit;text-align:left}.goOne strong{font-size:22px;font-weight:800}.goOne em{margin-left:8px;font-style:normal;font-size:14px;font-weight:700;color:#A83A16}.goOne small{display:block;font-size:14px;color:#4E5968;line-height:1.5}
+.goBar{display:flex;gap:2px;height:22px;margin:8px 0;border-radius:11px;overflow:hidden}.goBar i{display:flex;align-items:center;justify-content:center;min-width:6px;overflow:hidden;background:#E1E5EA;color:#4E5968;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}.goBar .bus{background:#FFB59C;color:#191F28}.goBar .subway{background:#A33B12;color:#fff}
+.goCars{display:flex;flex-wrap:wrap;gap:6px}.goCars i{padding:3px 9px;border-radius:9px;background:#FFE3D9;color:#191F28;font-style:normal;font-size:14px;font-weight:700}.goCars .subway{background:#A33B12;color:#fff}
+.goOne ol{margin:0;padding:0 14px 12px;list-style:none}.goOne li{position:relative;padding:7px 0 7px 20px}.goOne li:before{content:"";position:absolute;left:3px;top:0;bottom:0;width:4px;background:#D9DEE4}.goOne li.bus:before{background:#FFB59C}.goOne li.subway:before{background:#A33B12}.goOne li b{font-size:15px}.goOne .nt{margin:0;padding:0 14px 12px}
 .doorTrip{margin:0 0 10px}.doorTrip button{min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#A83A16;text-decoration:underline;text-underline-offset:3px}.doorTrip small{display:block;font-size:13px;color:#4E5968}
 .tripBox{margin:14px 0;padding:14px 16px;border:1px solid #E8EBEE;border-radius:16px;background:#fff}.tripBox h3{margin:0 0 6px;font-size:16px;font-weight:700;color:#191F28}
 .tripRow{padding:10px 0;border-top:1px solid #EDF0F3}.tripRow:first-child{border-top:0}.tripRow>b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#4E5968}.tripRow>b i{width:10px;height:10px;border-radius:50%;background:#FF6B3D;flex:none}.tripRow.peer>b i{background:#191F28}.tripRow p{margin:2px 0 0;line-height:1.5}.tripRow strong{font-size:19px;font-weight:800;color:#191F28}.tripRow small{font-size:13px;color:#4E5968;white-space:nowrap}
-.tripOut{display:flex;gap:6px;margin-top:6px}.tripOut a{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:44px;padding:4px 6px;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:13px;font-weight:700;text-decoration:none}.tripOut span{font-weight:500;color:#4E5968}
+.tripOut{display:flex;gap:6px;margin-top:6px}.tripOut :is(a,button){flex:1;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:44px;padding:4px 6px;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:13px;font-weight:700;text-decoration:none}.tripOut span{font-weight:500;color:#4E5968}
 .tripGap{margin:4px 0;font-size:14px;font-weight:700;color:#A83A16}.tripFoot{margin:4px 0 0;font-size:13px;line-height:1.45;color:#4E5968}.tripAsk p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#4E5968}
 .tripCard{position:fixed;z-index:30;left:max(10px,calc(50vw - 280px));right:max(10px,calc(50vw - 280px));bottom:calc(66px + env(safe-area-inset-bottom));max-height:calc(56svh - 40px);overflow:auto;padding:12px 16px 10px;border-radius:20px;background:#fff;box-shadow:0 6px 28px rgb(25 31 40/.24);box-sizing:border-box}.tripCard[hidden]{display:none}
 .tripTop{display:flex;align-items:flex-start;gap:4px}.tripName{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font:inherit;color:#191F28}.tripName b{display:block;font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.tripName small{font-size:14px;color:#4E5968}.tripName strong{color:#191F28}.tripX{flex:none;width:44px;height:44px;margin:-6px -10px 0 0;border:0;background:none;font-size:22px;color:#4E5968}
