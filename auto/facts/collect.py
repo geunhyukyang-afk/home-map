@@ -152,10 +152,11 @@ class Run:
         return f'{day} {total}/{listed} {stats}'
     def spots(self):
         pk='15083033';uddi=newest(pk);homes=self.index.get('homes',{}).get('edition');old=self.index.get('spots',{})
-        if self.same('spots',uddi) and old.get('homes')==homes and not self.due('spots',30):return
+        if self.same('spots',uddi) and old.get('homes')==homes and old.get('offi') and not self.due('spots',30):return
         table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
         if not table:raise RuntimeError('complex list missing')
-        trades=[e for f in Path('app/nat').glob('*.json') if re.fullmatch(r'(u|uv|v)?\d+',f.stem) for e in json.loads(f.read_text())]
+        trades=[e for f in Path('app/nat').glob('*.json') if re.fullmatch(r'(u|uv|v|o)?\d+',f.stem) for e in json.loads(f.read_text())]
+        offi=sum(e.get('rr') is not None for e in trades)
         with tempfile.TemporaryDirectory() as d:lots,streets,rows,month=spots.read(download(pk,uddi,d+'/s.zip'))
         towns=spots.codes(table);want=spots.wanted(table,trades,towns);found=spots.place(want,lots,streets)
         # Positions the app already had are only used to measure the error, never copied.
@@ -176,7 +177,7 @@ class Run:
         for f in (OUT/'spots').glob('*.json'):
             if f.stem not in out:f.unlink()
         same=sum(p[2]==1 for p in found.values())
-        self.done('spots',edition=uddi,areas=self.areas(),homes=homes,asOf=month,wanted=len(want),total=len(found),same=same,near=len(found)-same,
+        self.done('spots',edition=uddi,areas=self.areas(),homes=homes,asOf=month,offi=offi,wanted=len(want),total=len(found),same=same,near=len(found)-same,
             error=error or old.get('error'),source='소상공인시장진흥공단 상가(상권)정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',
             note='같은 지번이나 건물에 있는 상가의 위치, 없으면 이웃 번호로 어림한 위치. error는 이미 알던 위치와의 거리(m) 중간, 90%, 99%')
         self.step('역 위치',lambda:self.stations(lots,streets))
