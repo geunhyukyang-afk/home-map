@@ -287,7 +287,7 @@ const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entrie
 addEventListener('online',()=>{if(!S)return;push()});
 function load(){
  S={...blank(),...stored()};for(const k of ['sg','homes','favs','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
- if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';if(S.type==='office'&&!office)S.type='apt';
+ if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';if(S.type==='office'&&office===0)S.type='apt';
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
  if(S.own===''&&seed.cash>0){S.own=String(seed.cash);S.fromMine=1}
@@ -310,7 +310,7 @@ function budget(){
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
 // 오피스텔은 자료를 받을 수 있게 되면 저절로 나온다.
-let office=0;fetch('rent/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{office=d.office||0}).catch(()=>{});
+let office;fetch('rent/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{office=d.office||0;if(office&&dlg&&tab==='find'&&view.open&&!dlg.contains(document.activeElement?.closest?.('form')))draw(true)}).catch(()=>{});
 function findHTML(){
  const b=budget(),wol=S.k==='wol';
  const seg=`<div class="seg" role="group" aria-label="계약 종류">${Object.entries(KIND).map(([k,t])=>`<button type="button" data-set="k:${k}" aria-pressed="${S.k===k}">${t}</button>`).join('')}</div>`;
@@ -326,7 +326,7 @@ function findHTML(){
  <small data-say="loan" style="display:block;margin:4px 0 14px">은행에서 확인한 금액을 입력해요.</small></details>
  <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 고르기"><option value="">${S.sg.length?'지역 추가하기':'시군구 고르기'}</option>${near(regions()).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
  ${S.sg.length?`<div class="chips">${S.sg.map(c=>`<button type="button" data-drop="${esc(c)}" aria-pressed="true" aria-label="${esc(sgName(c))} 빼기">${esc(sgName(c))} ✕</button>`).join('')}</div>`:''}
- <div class="f">집 종류</div><div class="chips">${Object.entries(TYPE).filter(([k])=>k!=='office'||office).map(([k,[t]])=>`<button type="button" data-set="type:${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
+ <div class="f">집 종류</div><div class="chips">${Object.entries(TYPE).filter(([k])=>k!=='office'||office||S.type==='office').map(([k,[t]])=>`<button type="button" data-set="type:${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
  <div class="f">전용면적</div><div class="chips">${Object.entries(SIZE).map(([k,[t]])=>`<button type="button" data-set="size:${k}" aria-pressed="${S.size===k}">${t}</button>`).join('')}</div>
  </form><section class="out" aria-live="polite"></section><button type="button" class="main" data-fold disabled>맞는 곳 보기</button>`
 }
@@ -386,6 +386,7 @@ async function search(){
  const L=[...one.values()],lim=won(b.dep)+(wol?' · 월세 '+won(b.left):''),upd=have.map(x=>x.d.upd).sort()[0],from=have[0].d.from,miss=got.length-have.length;
  const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 지금 나온 매물이 아니에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'.'+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
  if(!L.length){
+  if(!have.some(x=>Object.keys(x.d.d).length)){say('신고된 '+tn+' '+KIND[S.k]+' 계약이 없어요','다른 지역이나 집 종류로 찾아 보세요.');out.insertAdjacentHTML('beforeend',src);return}
   near.sort((p,q)=>wol?Math.max(0,p.last[3]-b.left)*200+Math.max(0,p.last[2]-b.dep)-Math.max(0,q.last[3]-b.left)*200-Math.max(0,q.last[2]-b.dep):p.last[2]-q.last[2]);
   const n=near[0];
   say('예산 안에서 계약된 곳이 없어요',lim+' 기준이에요.'+(n?' 가장 가까운 계약은 '+esc(n.name?.[1]||'이름 확인 안 됨')+' 전용 '+size(n.ar)+'㎡, '+price(n.last,wol)+'이에요.':''));
@@ -433,7 +434,7 @@ function saleOf(h){
 function saleSay(h){
  const {got,s,r}=saleOf(h);
  return [s?'최근 매매 '+won(s[2])+' ('+s[0]+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'의 '+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
-  :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'매매와 비교하지 못했어요.':'',r>.9||r<.3&&!h.odd]
+  :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'매매 자료가 없어 전세가율은 확인하지 못했어요.':'',r>.9||r<.3&&!h.odd]
 }
 function sales(from){
  const L=view.list||[],wol=view.wol;
