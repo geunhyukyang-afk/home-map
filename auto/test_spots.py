@@ -12,8 +12,9 @@ class Spots(unittest.TestCase):
     def test_kind_is_kept_so_estimates_can_be_labelled(self):
         e=spots.settle(dict(sg='41590',jb='12-3',rg='화성 와우리',um='봉담읍 와우리'))
         self.assertEqual((e['ll'],e['spot']),([37.2,126.9],2))
-    def test_known_position_is_not_replaced_and_unknown_lot_stays_unplaced(self):
-        self.assertEqual(spots.settle(dict(sg='41590',jb='5',rg='화성 반송동',ll=[1,2]))['ll'],[1,2])
+    def test_older_position_gives_way_unless_far_off_and_unknown_lot_stays_unplaced(self):
+        self.assertEqual(spots.settle(dict(sg='41590',jb='5',rg='화성 반송동',ll=[37.1005,127.0]))['spot'],1)
+        self.assertNotIn('spot',spots.settle(dict(sg='41590',jb='5',rg='화성 반송동',ll=[37.2,127.0])))
         self.assertNotIn('ll',spots.settle(dict(sg='41590',jb='99',rg='화성 반송동')))
         self.assertNotIn('ll',spots.settle(dict(sg='11680',jb='5',rg='서울 강남구 반송동')))
 
