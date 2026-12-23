@@ -2764,7 +2764,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.211</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.212</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2775,7 +2775,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.211</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.212</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3476,7 +3476,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.211.4150f5ec0d9e';
+  const installed='v105.212.82693183021e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7036,7 +7036,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.211';let isAdmin=false;
+const BUILD='v105.212';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8447,7 +8447,7 @@ function trustMissing(a){
  return miss
 }
 function trustNote(a,row,brief){
- const c=aClass(a),short=shortfall(a,c),b=c.q?.best,pay=b?.ok&&knowsCash()?'<small class="payLine mix">'+mixLine(c.P,b)+'<span class="loanHow">'+(b.amt?'<span class="nb">'+loanHow(b)+'</span> · ':'')+'<span class="nb">세금과 복비 '+kr(Math.max(0,Math.round(b.need-c.P+b.amt)))+' 따로</span></span></small>':'';
+ const c=aClass(a),short=shortfall(a,c),b=c.q?.best,pay=b?.ok&&knowsCash()?'<small class="payLine mix">'+mixLine(c.P,b)+'<span class="loanHow">'+(b.amt?'<span class="nb">'+(brief?b.guess?'참고용 예상':'예상':loanHow(b))+'</span> · ':'')+'<span class="nb">세금과 복비 '+kr(Math.max(0,Math.round(b.need-c.P+b.amt)))+' 따로</span></span></small>':'';
  return pay+'<small class="trustWhy"><b>추천 이유</b> '+(row?.best?.length?(row.scope?esc(row.scope).replace(/단지 중에서|집 중에서/,'<span class="nb">$&</span>')+'<br>':'')+row.best.slice(0,brief?1:2).map(t=>esc(t).replace(/(\d+년 준공|\d+평|[\d,]+세대|약 [\d,]+만)/g,'<span class="nb">$1</span>')).join('<br>'):[a.yr>1900&&homeAge(a)<=30?a.yr+'년 준공':'예산 안','최근 3개월 비교할 거래 '+trustRows(a).use.length+'건'+(trustRows(a).more?' 이상':'')].join(' · '))+'</small>'+(short?'<small class="trustWhy trustBad"><b>아쉬운 점</b> '+short+'</small>':'')+(brief?'':'<small class="trustMiss"><b>확인 안 됨</b> '+trustMissing(a).join(', ')+'</small>')
 }
 // 추천의 이유와 아쉬운 점은 확인된 사실로만 적는다. 모르는 것은 이유로 쓰지 않는다.
@@ -10374,8 +10374,8 @@ function mixLine(P,o){
 function fundLine(P,o,most){
  const nb=t=>'<span class="nb">'+t+'</span>',have=aCash(),cut=have-usableCash(have),use=have-cut,cost=Math.round(o.need-P+o.amt),sum=use+o.amt,left=sum-cost-P;
  return '<p class="mix">'+nb('가진 돈 <b>'+kr(have)+'</b>')+' '+(cut?nb('− 예비자금 <b>'+kr(cut)+'</b>')+' '+nb('= <b>'+kr(use)+'</b>')+' ':'')+
-  (o.amt?nb('+ 대출 '+(most?'최대 ':'')+'<b>'+kr(o.amt)+'</b>')+' ':'')+(o.amt||cut?nb('= 총 <b>'+kr(sum)+'</b>'):'')+'</p><p class="mixNote">'+
-  (cut?rsvCut().names.split(' + ').map(nb).join(' + ')+(rsvCut().names.includes(' + ')?' '+nb('= 예비자금 '+kr(cut)):'을 예비자금으로 빼요.')+'<br>':'')+nb('세금과 복비 '+kr(cost)+'을 빼면')+' '+nb('집값 '+kr(P)+'까지예요.')+(left>=1?' '+nb(kr(left)+'은 남아요.'):'')+(o.amt?'<br>'+nb('매달 <b>'+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</b>을')+' '+nb('30년 동안 갚아요.'):'')+'</p>'
+  (o.amt?nb('+ 대출 '+(most?'최대 ':'')+'<b>'+kr(o.amt)+'</b>')+' ':'')+(o.amt||cut?nb('= 총 <b>'+kr(sum)+'</b>'):'')+'</p>|<p class="mixNote">'+
+  (cut?rsvCut().names.split(' + ').map(nb).join(' + ')+(rsvCut().names.includes(' + ')?' '+nb('= 예비자금 '+kr(cut)):'을 예비자금으로 빼요.')+'<br>':'')+nb('세금과 복비 '+kr(cost)+'을 빼면')+' '+nb('집값 '+kr(P)+'까지예요.')+(left>=1?' '+nb(kr(left)+'은 남아요.'):'')+(o.amt?' '+nb('30년 동안 갚을 때예요.'):'')+'</p>'
 }
 // 연봉을 넣기 전에 대출까지 더하면 어디까지인지. "현금만"을 고른 동안에도 같은 어림으로 센다.
 function guessMax(){const k=CASHONLY;CASHONLY=false;try{return noIncome()&&!noBorrowing()?aRec()?.pmax||0:0}finally{CASHONLY=k}}
@@ -10422,10 +10422,13 @@ function budgetMix(){
  const rec=aRec(),off=noBorrowing(),ask=!off&&noIncome();if(!rec)return off?loanOffHTML():'';
  let o=null;for(const z of areaZones()){const q=aq(rec.pmax,rec.pmax,aCash(),z).best;if(q.ok&&(!o||q.amt<o.amt))o=q}
  let less=0;const cut=rsvCut(),part=(o?.capBy||'').match(/^한도의 (\d+)%만$/);
+ const [sum,how]=o?fundLine(rec.pmax,o,!noticeCap()||rec.pmax<noticeCap()).split('|'):['',''];
  return '<section class="budMix" aria-label="예산 나눠 보기">'+
+  '<details class="budFold" data-k="bud-more"'+(OPEN.has('bud-more')?' open':'')+'><summary><h3>'+(ask&&!CASHONLY?'예상 예산':'내 예산')+' <span class="nb">최대 '+kr(rec.pmax)+'</span></h3>'+sum+
+  (o?.amt?'<p class="mixNote"><span class="nb">매달 <b>'+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</b></span>'+(o.guess?' · <span class="nb">참고용 예상</span>':'')+'</p>':'')+'</summary>'+
   (ask?'<div class="mixSeg" role="group" aria-label="대출을 넣을지 고르기">'+[[0,'대출 포함 예상'],[1,'현금만']].map(([v,t])=>'<button type="button" data-cashonly="'+v+'" aria-pressed="'+(CASHONLY===!!v)+'">'+t+'</button>').join('')+'</div>':'')+
-  '<h3>'+(ask&&!CASHONLY?'예상 예산':'내 예산')+' <span class="nb">최대 '+kr(rec.pmax)+'</span></h3>'+(o?fundLine(rec.pmax,o,!noticeCap()||rec.pmax<noticeCap()):'')+
-  (o?.guess?'<p class="mixNote"><span class="nb">참고용 예상이에요.</span> <b>연봉·기존 대출을 넣으면 <span class="nb">정확해져요.</span></b></p>':'')+
+  how+
+  (o?.guess?'<p class="mixNote"><b>연봉·기존 대출을 넣으면 <span class="nb">정확해져요.</span></b></p>':'')+
   (o?.amt&&!NATSEL.length&&!AF.rg.length?'<p class="mixNote">지금은 수도권 기준이에요. <span class="nb">지역을 고르면 달라져요.</span></p>':'')+
   (!ask&&!off&&o&&!o.amt&&!incSum()?'<p class="mixNote">'+(soloOn()&&PRO.inc?.[iAm()||WHO[0]]===0?'연봉을 0으로 적어':'소득이 없어')+' 대출을 넣지 않았어요. <button type="button" class="link" data-myed="s0">바꾸기</button></p>':'')+
   '<details class="mixWhy" data-k="bud-rsv"'+(OPEN.has('bud-rsv')?' open':'')+'><summary>예비자금<span class="nb rsvSt">'+(cut?kr(cut.sum)+' 빼는 중':'빼지 않음')+'</span></summary>'+rsvPick()+'</details>'+
@@ -10437,7 +10440,7 @@ function budgetMix(){
    (o.cut&&o.less!=null?(c=>c&&c<rec.pmax?'<p class="mixNote">모기지보험을 받아 주는 은행 기준이라 방 공제를 빼지 않았어요. 방 공제를 빼는 은행이면 <span class="nb">집값 '+kr(c)+'까지로</span> 줄어요.</p>':'')(maxIf({cut:true})):'')+
    (part?'<p class="mixNote">대출은 받을 수 있는 돈의 '+part[1]+'%까지만 넣었어요. <button type="button" class="link" data-myed="s2">바꾸기</button></p>':'')+
    '<p class="mixNote">취득세와 복비 등 '+kr(Math.max(0,Math.round(o.need-rec.pmax+o.amt)))+'은 전용 59㎡ 집을 살 때의 예상이에요.</p></details>':'')+
-  (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 바로 입력</button>':'')+
+  (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 바로 입력</button>':'')+'</details>'+
   (ask&&CASHONLY?incAskHTML():off?loanOffHTML():'')+'</section>'
 }
 document.addEventListener('click',async e=>{
@@ -18806,6 +18809,8 @@ html[data-design] body .rsvGo{min-height:44px;padding:0;margin:-4px 0 8px;border
 html[data-design] body dialog.askBox{width:min(340px,calc(100vw - 40px));margin:auto;padding:24px 20px 20px;border:0;border-radius:22px;background:#fff;color:#191F28;box-shadow:0 18px 50px rgba(25,31,40,.22)}.askBox h2{margin:0;font-size:19px;line-height:1.45;font-weight:700;word-break:keep-all}.askBox p{margin:8px 0 0;font-size:15px;line-height:1.55;color:#4E5968;word-break:keep-all}.askBox div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}html[data-design] body .askBox button{min-height:52px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font:inherit;font-size:16px;font-weight:700}html[data-design] body .askBox button.ok{background:var(--brand);border-color:var(--brand)}
 .loanHow{font-size:13px;color:#4E5968}.payLine .loanHow{display:block}
 .loanAnswer h3 small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#4E5968}
+html[data-design] body .budMix .budFold{margin:0!important;padding:0!important;border:0!important}html[data-design] body .budMix .budFold>summary{min-height:44px;padding:0 30px 0 0!important}.budFold>summary{position:relative;display:block;padding-right:30px;list-style:none;cursor:pointer}.budFold>summary::-webkit-details-marker{display:none}.budFold>summary .mixNote{margin:4px 0 0!important}.budFold[open]>summary{margin-bottom:14px}
+.budFold>summary::after{position:absolute;right:4px;top:8px}
 .rsvPick{padding:4px 0}.rsvRow{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line);font-size:15px}.rsvRow>span{flex:1;min-width:0}.rsvRow label{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--sub)}
 html[data-design] body .rsvRow input{display:block;width:84px;min-height:44px;margin:0;padding:0 10px;text-align:right;font-size:16px;border:1px solid #D1D6DB;border-radius:10px;background:#fff}
 html[data-design] body .rsvRow .tgl{flex:none;min-width:52px!important;width:52px;min-height:32px!important;height:32px;padding:0;border:0;border-radius:16px;background:#B0B8C1!important}html[data-design] body .rsvRow .tgl[aria-checked=true]{background:#D9532B!important}
