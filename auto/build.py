@@ -1,9 +1,6 @@
 import os,json,re,glob,hashlib,collections,time
 C=json.load(open('auto/codes.json'))
-SH={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'}
-def sido(cd,full):
-    if full in SH:return SH[full]
-    return '광주' if cd[:3] in('122','123') else '전남'
+from region import ORD,sido,label
 G=collections.defaultdict(list)
 total=skipped=0
 from fetch import expected,KST,datetime,Path
@@ -66,9 +63,8 @@ def one(c):
         if sd=='광주':o['rg']='광주 '+full[1]+' '+umd.split(' ')[-1]
         return sd,settle(o,umd)
     # 위치를 모르는 단지도 신고된 거래는 사실이다. 좌표 없이 따로 담아 목록과 검색에 먼저 보인다.
-    sd=sido(cd,full[0]);sg=full[1].split(' ')
-    rg=(sg[0].rstrip('시군') if sd in('경기','충남','충북','경남','경북','전남','전북','강원') and len(sg[0])>2 else sd)+(' '+sg[1] if len(sg)>1 else (' '+sg[0] if sd not in('경기','충남','충북','경남','경북','전남','전북','강원','세종') else ''))+' '+umd.split(' ')[-1]
-    e=dict(id=i0,identity=identity,n=nm,rg=rg.strip(),yr=t[-1][2],ar=ar,tr=[trade(x) for x in t],nat=1,sg=cd)
+    sd=sido(cd,full[0]);rg=label(sd,full[1],umd)
+    e=dict(id=i0,identity=identity,n=nm,rg=rg,yr=t[-1][2],ar=ar,tr=[trade(x) for x in t],nat=1,sg=cd)
     if SZ.get(c[0]):e['sz']=SZ[c[0]]
     if YR.get(c[0]):e['y']=YR[c[0]]
     e.update(jb=jb,exact=True)
@@ -91,7 +87,6 @@ print('공공 자료로 자리를 찾은 단지',sum('spot' in e for rows in out
 os.makedirs('app/nat',exist_ok=True);idx={}
 from homes import attach
 print('세대수와 층수를 이은 단지',sum(attach(e,e.get('ty')=='빌라') for source in (out,unplaced) for rows in source.values() for e in rows),flush=True)
-ORD=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주']
 seen=set()
 oldcounts=collections.Counter(o['sg'] for o in OLD.values())
 newcounts=collections.Counter()

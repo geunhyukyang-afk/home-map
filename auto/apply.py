@@ -117,7 +117,7 @@ def caller(key):
             try:
                 with urllib.request.urlopen(BASE+name+'?'+q,timeout=20) as res:return json.loads(res.read(8000000))
             except urllib.error.HTTPError as e:
-                if e.code in (401,403):raise Denied from None
+                if e.code in (401,403):raise Denied(str(e.code)) from None
                 if turn==2:raise
             except (OSError,TimeoutError):
                 if turn==2:raise
@@ -127,7 +127,7 @@ def main():
     now=datetime.now(KST)
     if not key:return print('청약 공고: 열쇠 없음')
     try:items=gather(caller(key),now.date(),json.loads(Path('auto/codes.json').read_text()))
-    except Denied:return print('청약 공고: 활용신청 승인 전이라 건너뜀')
+    except Denied as e:return print('청약 공고: 접근 거부',e,'· 앞 자료 유지')
     except Exception as e:return print('::warning::청약 공고를 받지 못해 앞 자료를 둠 '+type(e).__name__)
     OUT.write_text(json.dumps(dict(at=now.strftime('%Y-%m-%d %H:%M'),items=items),ensure_ascii=False,separators=(',',':')))
     print('청약 공고',len(items),'건')
