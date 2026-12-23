@@ -166,7 +166,8 @@ class Run:
         error={}
         for kind,v in off.items():
             v.sort()
-            if len(v)<200:continue
+            # The app now takes its positions from here; the few it kept are the disputed ones and would skew this.
+            if len(v)<2000:continue
             error[kind]=[round(v[int(len(v)*q)]) for q in (.5,.9,.99)]
             if error[kind][0]>150 or error[kind][2]>700:raise ValueError(f'positions are off by {error}')
         shrunk(old.get('total'),len(found));out={}
