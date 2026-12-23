@@ -331,7 +331,7 @@ async function history(id,box){
  }
  draw()
 }
-const MENU={home:'홈',map:'지도',fav:'찜',week:'청약',my:'마이',all:'전체 기능',find:'이름으로 찾기',deal:'실거래 순위와 리포트',vs:'나란히 견주기',calc:'대출 계산',tax:'세금 계산',ben:'혜택',route:'임장 코스',talk:'둘만의 비밀 수첩',guide:'계약 체크리스트',calendar:'우리 달력',setting:'내 정보 관리',support:'문의와 답변'};
+const MENU={home:'홈',map:'지도',fav:'찜',week:'청약',my:'마이',all:'전체 기능',find:'이름으로 찾기',deal:'실거래 순위와 리포트',vs:'비교하기',calc:'대출 계산',tax:'세금 계산',ben:'혜택',route:'방문 순서',talk:'집 메모와 비밀 수첩',rent:'전세와 월세',deed:'등기부 확인',guide:'계약 체크리스트',calendar:'우리 달력',setting:'내 정보 관리',support:'문의와 답변'};
 const WHY={login:'로그인·설치 문제',accuracy:'정보가 정확하지 않음',ux:'사용하기 불편함',privacy:'개인정보가 걱정됨',done:'집을 찾았거나 더 필요하지 않음',other:'기타'};
 // 단계 이름은 앱 홈의 순서와 같은 말로 쓴다. 전세와 월세는 jeon1처럼 종류를 붙여 남는다.
 const STEPS=['예산','지역','찜','비교','방문','결정','집을 정함'],RENTS=['찾기','방문','특약','계약'];
@@ -424,13 +424,20 @@ function note(what){
  const ref=db.doc('stats/'+owner);
  return timed(db.runTransaction(async tx=>{const s=await tx.get(ref),old=s.exists?s.data():{};tx.set(ref,{...old,name:old.name||'관리자',adm:[...(Array.isArray(old.adm)?old.adm:[]),{t:Date.now(),k:'adm',f:[what]}].slice(-300)});return true})).then(()=>true,()=>false)
 }
-async function put(path,before,next,ask,done){
+// 방금 저장한 한 가지는 그 자리에서 앞의 값으로 되돌릴 수 있다.
+function undoLine(path,old,done){
+ const b=el('button','방금 바꾼 것 되돌리기');b.type='button';b.id='undo';
+ b.onclick=async()=>{let now;try{now=await readDoc(path)}catch{message('지금 상태를 확인하지 못했습니다. 연결을 확인하세요.',true);return}
+  put(path,now,old,'방금 바꾼 것을 되돌릴까요?\n'+done,'되돌림: '+done,false)};
+ $('status').append(el('br',''),b)
+}
+async function put(path,before,next,ask,done,undo=true){
  if(saving||!owner||!confirm(ask))return;
  const seq=epoch,ref=db.doc(path);busy(true);message('변경 내용을 저장하고 있습니다.');
  try{
   await guardedSave(seq,ref,(tx,snap)=>{if(stable(snap.data()||{})!==stable(before))throw Error('conflict');tx.set(ref,next)});
   if(seq!==epoch)return;
-  panelDirty=false;note(done);await load('저장했습니다. '+done)
+  panelDirty=false;note(done);await load('저장했습니다. '+done);if(undo&&seq===epoch&&owner)undoLine(path,before,done)
  }catch(e){
   if(seq!==epoch)return;
   if(denied(e))lock('저장 권한을 다시 확인하세요.',true);
@@ -440,7 +447,7 @@ async function put(path,before,next,ask,done){
 const readDoc=async p=>(await timed(db.doc(p).get(server))).data()||{};
 function field(box,id,name,value,more={}){const l=el('label',name);l.htmlFor=id;const i=Object.assign(document.createElement(more.rows?'textarea':'input'),more);i.id=id;i.value=value??'';i.addEventListener('input',()=>{panelDirty=true});box.append(l,i);return i}
 function acts(box,...list){const b=el('div','','bar ends');for(const [t,f,main,off] of list){const x=el('button',t,main?'primary':'');x.type='button';x.disabled=!!off;x.onclick=f;b.append(x)}box.append(b)}
-const FLAGS={deal:'실거래 순위와 동네 리포트',tax:'부동산 세금 계산',ben:'받을 수 있는 혜택',week:'청약 일정',route:'임장 코스',talk:'둘만의 비밀 수첩'};
+const FLAGS={deal:'실거래 순위와 동네 리포트',tax:'부동산 세금 계산',ben:'받을 수 있는 혜택',week:'청약 일정',route:'방문 순서',talk:'집 메모와 비밀 수첩'};
 async function flags(id,box,ok){
  const v=await readDoc('pub/flags');if(id!==requestNo||!owner)return;
  const off=new Set(Array.isArray(v.off)?v.off:[]),c=el('div','','box');
