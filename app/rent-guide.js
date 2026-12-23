@@ -203,6 +203,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .main:disabled{background:#E8EBEE;color:#6B7684}
 .rentPage .sub{width:100%;min-height:48px;margin-top:10px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 .rentPage .txt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:8px}.rentPage .txt button{min-height:44px;padding:0 10px;border:0;background:none;color:#4E5968;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.rentPage .oneMoney{display:grid;gap:3px;margin:10px 0 0;padding:14px 18px;border-radius:18px;background:#F2F4F6;font-size:15px;line-height:1.5;color:#4E5968}.rentPage .oneMoney b{color:#191F28;font-size:17px}.rentPage .oneMoney small{font-size:14px}
 .rentPage .say{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
 .rentPage .say b{display:block;font-size:19px;line-height:1.4;letter-spacing:-.02em}.rentPage .say p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}
 .rentPage .cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;line-height:1.5;font-weight:600}.rentPage .cond button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
@@ -550,6 +551,26 @@ function visit(f){
  S.at=h.id;view.ph='';view.g=null;save();tab='look';if(dlg)draw()
 }
 
+const incGo=k=>{dlg?.close();const x=document.createElement('button');x.hidden=true;if(k==='inc')x.dataset.myed='s0';else x.dataset.startHome='';document.body.append(x);x.click();x.remove()};
+// 이 집을 빌릴 때의 돈. 찾기 화면과 같은 대출 계산에 이 집의 보증금과 지역을 넣는다. 부족한 만큼만 빌리는 것으로 본다.
+function oneMoney(h){
+ const own=amount('own'),dep=h.last[2],mon=h.k==='wol'?h.last[3]||0:0,box=t=>'<div class="oneMoney">'+t+'</div>';
+ if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" data-own>내 돈 입력하고 확인하기</button>');
+ const need=dep-own;
+ if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('내 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>');
+ const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 약 '+won(Math.round(i)))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
+ if(S.loan!==''){
+  const n=amount('loan'),r=num(S.rate);if(Number.isNaN(n)||Number.isNaN(r))return '';
+  return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
+ }
+ const L=window.X_rentLoan?.(own,[h.c],{big:h.ar>85,rent:mon*24});if(!L)return '';
+ if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" data-inc="'+L.ask+'">'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
+ if(L.none)return box('<b>'+nbw(won(need)+' 부족해요')+'</b><span>마이에서 현금만 쓰기로 해서 대출은 뺐어요.</span>');
+ const o=L.at(need);
+ if(!o)return box(L.max.loan&&dep>L.max.dep?'<b>'+nbw(won(dep-L.max.dep)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 최대 대출 '+won(L.max.loan))+'</span>':'<b>'+nbw(won(need)+' 부족해요')+'</b><span>지금 조건으로 이 집에 받을 수 있는 대출이 없어요.</span>');
+ return box(line(need,o.r,esc(o.base))+'<small>집과 은행 심사에 따라 달라져요.'+(o.bs==='금리 가정'?' 은행 금리는 가정한 값이에요.':'')+'</small>')
+}
+
 /* 전세와 월세로 보는 단지 한 곳. 살 때 쓰는 단지 창과 섞이지 않게 신고된 전월세 계약, 이름 붙인 매매가, 전월세 찜과 방문 체크만 둔다. */
 function openOne(h){
  if(one)return;
@@ -564,9 +585,10 @@ function openOne(h){
   const facts=[['위치',[sgName(h.c),h.name?.[0],a?.jb].filter(Boolean).join(' ')],['지은 해',h.name?.[2]?h.name[2]+'년':''],['세대수',a?.hh?a.hh.toLocaleString()+'세대':''],['가까운 역',st||'']].filter(x=>x[1]);
   d.querySelector('.body').innerHTML=(sizes?.length>1?'<div class="chips" role="group" aria-label="전용면적">'+sizes.map(([x])=>'<button type="button" data-ar="'+x+'" aria-pressed="'+(x===ar)+'">'+sqm(x)+'</button>').join('')+'</div>':'')
    +'<div class="say"><b>'+price(at.last,h.k==='wol')+'</b><p>전용 '+sqm(ar)+'\u00a0· '+day4(at.last[0])+'\u00a0계약\u00a0· '+floor(at.last[1])+'</p></div>'+(oddSay(at.odd)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
-   +(on?'<button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>')
+   +oneMoney(at)+(on?'<button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>')
    +'<h3>신고된 '+name+' 계약</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
    +'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'
+   +'<h3>계약하기 전에</h3>'+(on?'':'<button type="button" class="sub" data-check>방문 체크하기</button>')+(window.openDeed?'<button type="button" class="sub" data-deedgo>등기부등본에서 빚 확인하기</button>':'')
    +(on?'<div class="txt"><button type="button" data-keep aria-pressed="true">찜 빼기</button></div>':'')
    +'<p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.'+(upd?' 자료 기간 '+esc(from)+'~'+esc(upd)+'.':'')+'</p>';
   d.scrollTop=y
@@ -582,6 +604,9 @@ function openOne(h){
   else if(x.shareHome)window.X_shareText?.(sendText(now().at));
   else if(x.ar){ar=+x.ar;paint();back('[data-ar="'+x.ar+'"]')}
   else if('again' in x)get();
+  else if('deedgo' in x){const {a}=saleOf(now().at);window.openDeed({use:'rent',home:{rg:a?.rg||sgName(h.c),jb:a?.jb||'',n:title(h.name)}})}
+  else if('own' in x){d.close();if(!dlg)window.openRent('find');else if(tab!=='find'){tab='find';view.open=1;draw()}else{view.open=1;draw()}}
+  else if('inc' in x){d.close();incGo(x.inc)}
   else if('keep' in x){const on=!isFav(id);if(!on)(view.gone??={})[id]=anyFav(id)||favOf(now().at);setFav(favOf(now().at),on);E()?.toast?.(on?name+' 찜에 담았어요.':'찜에서 뺐어요.');paint();back(on?'[data-check]':'[data-keep]')}
   else if('check' in x){
    const f=anyFav(id)||favOf(now().at);
@@ -732,7 +757,7 @@ function click(e){
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if(d.loto){const n=+d.loto,top=budget().top;S.lo={...S.lo,[S.k]:n>=top&&S.k!=='wol'?null:n};save();const i=dlg.querySelector('[data-lo]');if(i)i.value=n;says();back('[data-loto="'+n+'"]');clearTimeout(wait);wait=setTimeout(search,250)}
- else if('inc' in d){dlg.close();const x=document.createElement('button');x.hidden=true;if(d.inc==='inc')x.dataset.myed='s0';else x.dataset.startHome='';document.body.append(x);x.click();x.remove()}
+ else if('inc' in d)incGo(d.inc)
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
  else if(d.ck){
