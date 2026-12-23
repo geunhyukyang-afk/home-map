@@ -22,16 +22,20 @@ def update(places,today,state):
     return {'seen':{**{k:v for k,v in seen.items() if v>=since},**{k:cur[k][1][3] for k in new}},
             'day':day if new else state.get('day',''),'keys':[k for k in dict.fromkeys(keys+new) if k in cur]}
 
-def board(places,state,top=20):
-    """한 지역이 앞을 차지하지 않게 전국 목록은 시도를 번갈아 놓는다. 그 안에서는 최근 계약부터."""
+def listed(places,state):
+    """새 신고 전부를 시도와 종류마다 최근 계약부터 놓는다."""
     lists=collections.defaultdict(list)
     for k in state['keys']:
         i,area,when,floor,price=k.split('|');sd,n,rg,sg,villa,rows=places[i]
         direct=any(r[4] for r in rows if key(i,r[0],r[3],r[2],r[1])==k)
         lists[sd,'villa' if villa else 'apt'].append([i,n,rg,sg,float(area),int(price),when,int(floor),int(direct)])
+    for rows in lists.values():rows.sort(key=lambda r:(r[6],r[5],r[0]),reverse=True)
+    return lists
+
+def board(places,state,top=20):
+    """한 지역이 앞을 차지하지 않게 전국 목록은 시도를 번갈아 놓는다. 그 안에서는 최근 계약부터."""
     out={};whole=collections.defaultdict(list)
-    for (sd,kind),rows in lists.items():
-        rows.sort(key=lambda r:(r[6],r[5],r[0]),reverse=True)
+    for (sd,kind),rows in listed(places,state).items():
         out.setdefault(sd,{})[kind]=[len(rows),rows[:top]]
         whole[kind]+=[(n,-int(r[6].replace('.','')),sd,r) for n,r in enumerate(rows)]
     for kind,rows in whole.items():
@@ -45,3 +49,4 @@ def save(places,today,memory='auto/x/seen.json',path='app/nat/fresh.json'):
     Path(memory).write_text(json.dumps(state,ensure_ascii=False,separators=(',',':')))
     Path(path).write_text(json.dumps(board(places,state),ensure_ascii=False,separators=(',',':')))
     print('새로 들어온 실거래',state['day'],len(state['keys']),flush=True)
+    return state
