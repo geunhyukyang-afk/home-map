@@ -115,7 +115,7 @@ function aroundHTML(a,n,b){
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' '+way(a,y,ring?'walk':'car')).join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요. 다른 곳까지의':'이곳들까지의')+' 실제 거리는 미확인이라 카카오맵 길찾기로 확인하세요.'+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 다른 곳까지의':'이곳들까지의')+' 실제 거리는 미확인이라 카카오맵 길찾기로 확인하세요.'+'</p><dl>'+first.join('')+'</dl>'+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
 const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)':'')).join(', ');
