@@ -238,7 +238,7 @@ async function loadMembers(){
  const s=await timed(db.collection('stats').limit(LIMIT).get(server),20000);
  const mine=s.docs.find(d=>d.id===owner)?.data()||{};
  adms=(Array.isArray(mine.adm)?mine.adm:[]).filter(x=>x&&Number.isFinite(x.t)).map(x=>({...x,k:'adm',m:{id:owner,name:mine.name||'관리자'}}));
- return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mail:typeof v.mail==='string'?v.mail:'',seen:v.at?.toMillis?.()||0,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
+ return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mail:typeof v.mail==='string'?v.mail:'',seen:v.at?.toMillis?.()||0,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)||/^(jeon|wol)[0-3]$/.test(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
 }
 const tag=m=>m.name+' · '+m.id.slice(-4)+(m.id===owner?' (나)':'');
 function tiles(list){const g=el('div','','tiles');for(const [k,v] of list){const x=el('div','','stat');x.append(el('small',k),el('strong',v));g.append(x)}return g}
@@ -333,7 +333,9 @@ async function history(id,box){
 }
 const MENU={home:'홈',map:'지도',fav:'찜',week:'청약',my:'마이',all:'전체 기능',find:'이름으로 찾기',deal:'실거래 순위와 리포트',vs:'나란히 견주기',calc:'대출 계산',tax:'세금 계산',ben:'혜택',route:'임장 코스',talk:'둘만의 비밀 수첩',guide:'계약 체크리스트',calendar:'우리 달력',setting:'내 정보 관리',support:'문의와 답변'};
 const WHY={login:'로그인·설치 문제',accuracy:'정보가 정확하지 않음',ux:'사용하기 불편함',privacy:'개인정보가 걱정됨',done:'집을 찾았거나 더 필요하지 않음',other:'기타'};
-const STEPS=['예산 넣기','지역 고르기','볼 집 고르기','나란히 견주기','가서 보기','살지 정하기'];
+// 단계 이름은 앱 홈의 순서와 같은 말로 쓴다. 전세와 월세는 jeon1처럼 종류를 붙여 남는다.
+const STEPS=['예산','지역','찜','비교','방문','결정','집을 정함'],RENTS=['찾기','방문','특약','계약'];
+const stepRows=(list,kind)=>kind?RENTS.map((t,i)=>[i+1+'. '+t,list.filter(m=>m.step===kind+i).length]):STEPS.map((t,i)=>[(i<6?i+1+'. ':'')+t,list.filter(m=>m.step===i).length]);
 let span='7',jump='';
 async function numbers(id,box){
  const from=dayStart(Date.now())-(+span-1)*DAYMS;
@@ -369,8 +371,8 @@ async function numbers(id,box){
  const peak=H.indexOf(Math.max(...H));card('몇 시에 많이 쓰나',chart,axis,el('p',H.some(Boolean)?peak+'시에 가장 많이 열었습니다. ('+H[peak]+'번)':'아직 쌓인 기록이 없습니다.'));
  const today=dayKey(Date.now()),old=list.filter(m=>Object.keys(m.days).some(k=>k<today)),back=old.filter(m=>Object.keys(m.days).length>1);
  card('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%)':'하루가 지나야 셀 수 있습니다.'));
- const known=list.filter(m=>m.step!==null);
- card('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다.'),bars([...STEPS,'끝까지 옴'].map((t,i)=>[(i<6?i+1+'. ':'')+t,known.filter(m=>m.step===i).length]),'명',7));
+ const known=list.filter(m=>m.step!==null),ways=[['매매',''],['전세','jeon'],['월세','wol']].map(([t,k])=>[t,stepRows(known,k)]),heads=R=>R.reduce((n,x)=>n+x[1],0);
+ card('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다. 전월세를 나눠 세기 전 판을 마지막으로 쓴 회원은 매매에 들어 있습니다.'),...ways.flatMap(([t,R])=>[el('h3',t+' '+heads(R)+'명'),...(heads(R)?[bars(R,'명',7)]:[])]));
  const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),R=new Map(),V=new Map(),HT=new Map(),E=new Map(),last=new Map(),info={},sg={};
  for(const v of Object.values(index?.d||{}))for(const [c,x] of Object.entries(v.sg||{}))sg[c]=x[0];
  const sd={};for(const [n,v] of Object.entries(index?.d||{}))for(const c of Object.keys(v.sg||{}))sd[c]=n;
@@ -391,7 +393,7 @@ async function numbers(id,box){
   const S=[['이집볼까 이용 통계',dayText(keys[0])+' ~ '+dayText(keys.at(-1)),'받은 때 '+when(Date.now())],[],['날짜','이용자','접속','이용 시간(분)'],...D.map(([k,d])=>[k.replace(/(....)(..)(..)/,'$1-$2-$3'),d.u,d.n,Math.round(d.s/60)]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n])];
   const more=(t,rows)=>S.push([],[t,'수'],...rows);
   more('메뉴',rank(M));more('지역',rank(R));S.push([],['많이 보는 집','본 횟수','위치'],...homes(V));S.push([],['많이 찜한 집','찜한 횟수','위치'],...homes(HT));
-  more('지금 단계',[...STEPS,'끝까지 옴'].map((t,i)=>[t,known.filter(m=>m.step===i).length]));more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)));more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))));more('기종',count(list.filter(m=>m.model).map(m=>m.model)));more('탈퇴 이유',why);more('앱 오류',rank(E));
+  more('지금 단계',ways.flatMap(([t,R])=>R.map(([n,c])=>[t+' '+n,c])));more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)));more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))));more('기종',count(list.filter(m=>m.model).map(m=>m.model)));more('탈퇴 이유',why);more('앱 오류',rank(E));
   saveSheet('이집볼까-통계-'+keys[0]+'-'+keys.at(-1),S);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
  };
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(logs.length>=3000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':''))
