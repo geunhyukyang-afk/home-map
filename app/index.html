@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.328</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.329</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.328</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.329</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3488,7 +3488,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.328.a71758050801';
+  const installed='v105.329.28f8a6113f2e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4204,14 +4204,15 @@ function pickMe(x,u){
  try{const r=money(x)?.rows?.find(r=>r.k===u.k);if(!r||!r.short&&r.downOk&&!r.ok&&!payCap().n)return null;return {ok:r.ok&&r.downOk&&!r.over,down:r.downOk,short:r.short,pay:!r.ok&&!r.short,mon:r.mon}}catch{return null}
 }
 const pickFits=y=>{try{return aClass({...y.a,ar:y.ar,tr:pickSizes(y.a).find(z=>z.ar===y.ar)?.tr||y.a.tr}).ok}catch{return false}};
+// 인구, 입주 물량, 미분양. 한 번만 받는다.
+let pickFactP=null;
+const pickFact=()=>pickFacts.at?Promise.resolve():pickFactP||=Promise.all(['population','supply','unsold','index'].map(k=>factJSON(k).catch(()=>null))).then(([pop,sup,uns,ix])=>{Object.assign(pickFacts,{at:pop&&sup&&uns&&ix?1:0,pop,uns:(uns||[]).map(r=>[r[0],r[2]]),sup:sup&&pop?HMPick.comingOf(sup,pop,now):[],ix})}).finally(()=>{pickFactP=null});
+const pickGlut=sg=>{const P=pickFacts.pop;return !!(P&&sg&&HMPick.heavy(pickFacts.uns,P,sg).heavy&&HMPick.heavy(pickFacts.sup,P,sg).heavy)};
 async function pickReady(x){
  if(!NAT)await natInit();
  const C=pickCodes(x),F=pickFiles(C);if(!F.length)throw Error('area');
  const done=await Promise.all(F.map(r=>Array.isArray(NATL[r.f])?true:readRegion(r.f)));if(done.some(ok=>!ok))throw Error('region');
- if(!pickFacts.at){
-  const [pop,sup,uns,ix]=await Promise.all(['population','supply','unsold','index'].map(k=>factJSON(k).catch(()=>null)));
-  Object.assign(pickFacts,{at:pop&&sup&&uns&&ix?1:0,pop,uns:(uns||[]).map(r=>[r[0],r[2]]),sup:sup&&pop?HMPick.comingOf(sup,pop,now):[],ix})
- }
+ await pickFact();
  await Promise.all(C.slice(0,4).map(async c=>{if(!pickRent.has(c)){const d=await fetch('rent/'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);pickRent.set(c,d?.d||null)}}))
 }
 const pickHas=x=>{const C=pickCodes(x),F=pickFiles(C);return !!NAT&&F.length>0&&F.every(r=>Array.isArray(NATL[r.f]))&&'pop' in pickFacts&&C.slice(0,4).every(c=>pickRent.has(c))};
@@ -4228,7 +4229,7 @@ function pickOf(x){
  return {...j,it,L,place,me,mon,sg,fit}
 }
 const waitSay=m=>m<12?m+'개월':Math.floor(m/12)+'년'+(m%12?' '+m%12+'개월':'');
-const PICKT={apply:'신청해 볼 만해요',skip:'신청 안 하는 게 좋아요',buy:'청약보다 주변 매매가 나아요',wait:'둘 다 기다리는 게 좋아요',even:'값만으로는 정하기 어려워요',ask:'주변보다 싼 편이에요',thin:'값을 판단하기엔 거래가 적어요'};
+const PICKT={apply:'신청해 볼 만해요',skip:'신청 안 하는 게 좋아요',buy:'청약보다 주변 매매가 나아요',wait:'청약도 매매도 서두르지 마세요',even:'값만으로는 정하기 어려워요',ask:'주변보다 싼 편이에요',thin:'값을 판단하기엔 거래가 적어요'};
 function pickSay(w,j){
  const n=w.n,Y=j.v.within+'년 안에 지은 가까운 단지 '+n+'곳 가운데 ';
  return ({
@@ -4257,7 +4258,10 @@ function pickHTML(x){
  const it=pickUnit(x);
  if(pickLand(x))return `<strong>주변 집과 값만 비교하면 안 돼요</strong><p>땅은 빌리고 건물만 사는 집이에요. 매달 내는 땅 사용료와 되팔 때의 조건부터 확인하세요.</p>`;
  return batch(()=>{
-  const j=pickOf(x),bad=j.why.map(w=>pickSay(w,j)),good=j.good.map(w=>pickSay(w,j)),strong=['skip','buy','wait'].includes(j.k);
+  const j=pickOf(x),U=j.why.find(w=>w.k==='unsold'),C=j.why.find(w=>w.k==='coming');
+  // 물량이 많아 둘 다 기다리라고 할 때는 그 까닭부터 적는다. 싸게 팔린 값부터 적으면 매매를 사라는 말로 읽힌다.
+  const glut=j.k==='wait'&&U&&C&&!(j.me&&!j.me.ok)?'이 지역에 안 팔린 새 집이 '+U.n.toLocaleString()+'채 있고, 앞으로 2년 동안 '+C.n.toLocaleString()+'세대가 더 들어와요. 둘 다 인구에 비해 많아요.':'';
+  const bad=[...(glut?[glut]:[]),...j.why.filter(w=>!glut||w!==U&&w!==C).map(w=>pickSay(w,j))],good=j.good.map(w=>pickSay(w,j)),strong=['skip','buy','wait'].includes(j.k);
   const thin=j.place.length?'가까운 새 아파트에서 이 면적이 팔린 단지가 '+(j.v.n?j.v.n+'곳뿐이에요.':'없어요.'):'공고 주소로 동네를 좁히지 못해 값을 비교하지 않았어요.';
   const lead=strong?bad[0]:j.k==='thin'?thin:good[0],R=[...bad,...good,...(j.k==='thin'?[thin]:[])].filter(t=>t!==lead);
   const Y=j.place.length?j.L.filter(y=>y.young&&y.age<=j.v.within):[],near=Y.slice(0,4),used=new Set(near.map(y=>y.a.id));
@@ -4299,14 +4303,18 @@ function pickNear(a){
 }
 window.X_vsNotice=a=>batch(()=>{
  const L=pickNear(a);if(!L.length)return '';
+ const at=a.id+'|'+a.ar;if(!('pop' in pickFacts))pickFact().then(()=>document.querySelectorAll('.vsNotice').forEach(b=>{if(b.dataset.vsAt===at)b.outerHTML=window.X_vsNotice(a)}));
  const {x,u,i,ar,P,hit}=L[0],m=pickMe(x,u),fit=PRO&&knowsCash()?pickFits(hit):null,v=HMPick.versus({sale:hit.t[2],age:hit.age,price:P,home:m?fit:null,notice:m?m.ok:null}),mi=moveIn(x),mon=mi?Math.max(0,(mi.getFullYear()-now.getFullYear())*12+mi.getMonth()-now.getMonth()):0,gap=kr(Math.abs(v.gap));
  const [t,s]={
   home:['청약보다 이 집이 나아요',v.by==='money'?'가까운 청약은 지금 돈으로 어려워요.':'최근 거래가 분양가보다 '+gap+' 싸요. 지금 나온 값은 확인하세요.'],
+  // 물량 자료를 받기 전에는 결론을 내지 않고 값 차이만 적는다.
+  soon:['가까운 청약보다 '+gap+' 싸요','지역의 새 집 물량을 확인하고 있어요.'],
+  glut:['청약보다 싸도 서두르지 마세요','최근 거래가 분양가보다 '+gap+' 싸요. 이 지역은 안 팔린 새 집과 들어올 새 아파트가 많아요.'],
   notice:v.by==='money'?['가까운 청약도 함께 보세요','이 집은 내 예산을 넘지만 그 청약은 예산 안이에요.']:['가까운 청약이 '+gap+' 싸요','대신 당첨돼야 하고'+(mon?' 약 '+waitSay(mon)+' 기다려야 해요.':' 옵션 값이 더 들 수 있어요.')],
   older:['가까운 청약보다 '+gap+' 싸요',(hit.age?'대신 지은 지 '+hit.age+'년 됐어요. ':'')+'수리비까지 더해서 비교하세요.'],
   even:['가까운 청약과 값이 비슷해요',(hit.young?'':'이 집은 지은 지 '+hit.age+'년 됐어요. ')+'기다리기 어려우면 이 집이 맞아요. 지금 나온 값은 확인하세요.'],
-  both:['둘 다 지금 돈으로는 어려워요','가까운 청약도 이 집도 돈을 더 모은 뒤에 보세요.']}[v.k];
- return `<button type="button" class="vsNotice" data-vs-notice="${esc(x.id)}" data-vs-unit="${i}"><span><b>${t}</b><small>${s}</small><small>${esc(x.t)} · 전용 ${arT(ar)} 분양가 ${kr(P)}${L.length>1?' · 이런 청약 '+L.length+'건':''}</small></span><i aria-hidden="true">›</i></button>`
+  both:['둘 다 지금 돈으로는 어려워요','가까운 청약도 이 집도 돈을 더 모은 뒤에 보세요.']}[v.k==='home'&&v.by==='price'?!('pop' in pickFacts)?'soon':pickGlut(a.sg)?'glut':'home':v.k];
+ return `<button type="button" class="vsNotice" data-vs-at="${esc(at)}" data-vs-notice="${esc(x.id)}" data-vs-unit="${i}"><span><b>${t}</b><small>${s}</small><small>${esc(x.t)} · 전용 ${arT(ar)} 분양가 ${kr(P)}${L.length>1?' · 이런 청약 '+L.length+'건':''}</small></span><i aria-hidden="true">›</i></button>`
 });
 document.addEventListener('click',e=>{
  const again=e.target.closest?.('[data-pick-again]');
@@ -7421,7 +7429,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.328';let isAdmin=false;
+const BUILD='v105.329';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};

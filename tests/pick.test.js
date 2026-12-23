@@ -31,10 +31,10 @@ assert.strictEqual(J(60000,hi,{me:poor,buy:0}).why[0].k,'short');
 assert.strictEqual(J(60000,lo,{me:ok,buy:3}).k,'buy');assert.strictEqual(J(60000,lo,{me:ok,buy:3,unsold:H,coming:H}).k,'wait');
 assert.strictEqual(J(60000,hi,{me:ok,buy:0,miss:true,unsold:H}).k,'even');
 assert.strictEqual(J(60000,hi,{me:{ok:false,down:true,short:0,pay:false},buy:null}).why[0].k,'over');
-// 싸게 신고된 거래는 견줄 다른 거래가 둘 이상이고 모두보다 낮을 때만
-assert.strictEqual(P.cheap([['26.10.01',9,50000],['26.11.01',9,45000]],'26.06.24'),null);
-assert.strictEqual(P.cheap([['26.09.01',9,50000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24').pct,10);
-assert.strictEqual(P.cheap([['26.09.01',9,44000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24'),null);
+// 싸게 신고된 거래는 견줄 다른 거래가 셋 이상이고 모두보다 낮을 때만
+assert.strictEqual(P.cheap([['26.09.01',9,50000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24'),null);
+assert.strictEqual(P.cheap([['26.08.01',9,51000],['26.09.01',9,50000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24').pct,10);
+assert.strictEqual(P.cheap([['26.08.01',9,51000],['26.09.01',9,44000],['26.10.01',9,52000],['26.11.01',9,45000]],'26.06.24'),null);
 // 집 하나와 청약 하나
 const V=o=>P.versus({price:60000,home:null,notice:null,...o}).k;
 assert.strictEqual(V({sale:55000,age:4}),'home');assert.strictEqual(V({sale:62000,age:4}),'even');assert.strictEqual(V({sale:59800,age:4}),'even');assert.strictEqual(V({sale:59800,age:25}),'even');assert.strictEqual(V({sale:70000,age:4}),'notice');

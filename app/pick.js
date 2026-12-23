@@ -38,9 +38,9 @@ function lastOf(sizes,ar,from){
  }
  return best
 }
-// 최근 여섯 달의 다른 중개 거래보다 모두 싸게 신고된 거래인지. 견줄 거래가 둘은 있어야 한다.
+// 최근 여섯 달의 다른 중개 거래보다 모두 싸게 신고된 거래인지. 견줄 거래가 셋은 있어야 한다.
 function cheap(tr,from){
- const T=tr.filter(t=>plain(t)&&t[0]>=from);if(T.length<3)return null;
+ const T=tr.filter(t=>plain(t)&&t[0]>=from);if(T.length<4)return null;
  const t=T.at(-1),rest=T.slice(0,-1),low=Math.min(...rest.map(x=>+x[2]));
  return +t[2]<low?{t,low,gap:low-t[2],pct:Math.round((low-t[2])/low*100),n:rest.length}:null
 }
