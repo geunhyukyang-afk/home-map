@@ -65,7 +65,7 @@ function heldWhy(kind,hold,z){
   if(kind==='보금자리론')return '지금 집을 팔아야 돼요';
   return z==='local'?'집이 있으면 한도가 은행마다 달라요. 상담이 필요해요':'지금 집을 팔지 않으면 안 돼요'
 }
-const pct=x=>+x.toFixed(2),M=n=>Math.round(n).toLocaleString('ko-KR')+'만';
+const pct=x=>+x.toFixed(2),M=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return [e?e.toLocaleString('ko-KR')+'억':'',m||!e?m.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')};
 
 // 지금 갚는 대출 하나를 한 달 돈으로 바꾼다. k 종류, amt 빌린 돈(마이너스통장은 한도), r 금리, mon 실제로 내는 돈
 // paid 실제로 내는 돈, dsr 은행 심사가 보는 돈, dti 정책대출 심사가 보는 돈
@@ -84,7 +84,7 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
+function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
   if(hold==='sell'||hold==='keep')first=false;
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
@@ -121,7 +121,12 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   const local=z==='local',off=local?.2:0,dti={kind:'DTI',share:.6};
 
   const spare=local||villa||total<=4000&&V<=30000;
-  if(couple){
+  // 신혼가구는 혼인신고 뒤 7년까지다. 넘은 부부는 일반 기준(소득 6천만, 생애최초 7천만, 5억 이하 집, 2억과 2.4억)으로 본다.
+  if(couple&&!young){
+    const top=first?7000:6000,[rate,band]=didim(total,y);
+    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>50000?'5억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
+  }else if(couple){
     const one=total>8500?solo(6000):null,u=one||units[0],rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0];
     add('디딤돌','디딤돌 신혼',u,{why:long||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
@@ -133,7 +138,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   }
 
   for(const u0 of units){
-    const top=couple?8500:7000,one=couple&&u0.inc>8500?solo(7000):null,u=one||u0,wed=couple&&total<=7000;
+    const top=young?8500:7000,one=young&&u0.inc>8500?solo(7000):null,u=one||u0,wed=young&&total<=7000;
     const ease=first||u0.inc<=7000,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>60000?'6억을 넘는 집이에요':'',
       ltv:pct((villa?.65:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:36000,rate:pct(bogeum(y)-(wed?.3:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},

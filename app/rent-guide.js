@@ -462,7 +462,7 @@ function more(from){
  const wol=view.wol,part=view.list.slice(from,view.shown);
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
-  return `<article class="hit" data-hit="${from+i}"><h4>${esc(title(h.name))}</h4><small>${esc(where(h))}</small>
+  return `<article class="hit" data-hit="${from+i}"><h4>${esc(title(h.name))}</h4><small>${esc(where(h))}</small>${/임대|행복주택/.test(title(h.name))?'<small class="limit">입주 자격이 필요할 수 있어요.</small>':''}
   <strong>${price(h.last,wol)}</strong><p>${day4(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${oddSay(h.odd)}<p class="sale"></p><div class="acts">${heart(favId(S.k,S.type,h.c,h.ref),'data-like="'+(from+i)+'"')}<button type="button" data-one="${from+i}">자세히 보기</button></div></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
@@ -567,7 +567,11 @@ function oneMoney(h){
  if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" data-inc="'+L.ask+'">'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
  if(L.none)return box('<b>'+nbw(won(need)+' 부족해요')+'</b><span>마이에서 현금만 쓰기로 해서 대출은 뺐어요.</span>');
  const o=L.at(need);
- if(!o)return box(L.max.loan&&dep>L.max.dep?'<b>'+nbw(won(dep-L.max.dep)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 최대 대출 '+won(L.max.loan))+'</span>':'<b>'+nbw(won(need)+' 부족해요')+'</b><span>지금 조건으로 이 집에 받을 수 있는 대출이 없어요.</span>');
+ if(!o){
+  // 부족한 돈은 이 집의 보증금으로 받을 수 있는 가장 큰 대출로 센다. 내 돈만으로 들어갈 수 있는 보증금의 대출과는 다르다.
+  const F=L.fit(dep),x=F.filter(f=>!f.why).sort((a,b)=>b.amt-a.amt)[0];
+  return box('<b>'+nbw(won(need-(x?.amt||0))+' 부족해요')+'</b><span>'+(x?nbw('내 돈 '+won(own))+' '+nbw('+ 이 집에서 받을 수 있는 대출 '+won(x.amt)):'이 집은 대출을 받을 수 없어요. '+esc(F.filter(f=>f.kind==='은행').map(f=>f.why)[0]||''))+'</span>')
+ }
  return box(line(need,o.r,esc(o.base))+'<small>집과 은행 심사에 따라 달라져요.'+(o.bs==='금리 가정'?' 은행 금리는 가정한 값이에요.':'')+'</small>')
 }
 
@@ -584,7 +588,7 @@ function openOne(h){
   const {L,at}=now(),{a,s}=saleOf(at),on=isFav(id),[say,bad]=h.k==='jeon'?saleSay(at):[s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')':''],st=a&&window.X_stnText?.(a),y=d.scrollTop;
   const facts=[['위치',[sgName(h.c),h.name?.[0],a?.jb].filter(Boolean).join(' ')],['지은 해',h.name?.[2]?h.name[2]+'년':''],['세대수',a?.hh?a.hh.toLocaleString()+'세대':''],['가까운 역',st||'']].filter(x=>x[1]);
   d.querySelector('.body').innerHTML=(sizes?.length>1?'<div class="chips" role="group" aria-label="전용면적">'+sizes.map(([x])=>'<button type="button" data-ar="'+x+'" aria-pressed="'+(x===ar)+'">'+sqm(x)+'</button>').join('')+'</div>':'')
-   +'<div class="say"><b>'+price(at.last,h.k==='wol')+'</b><p>전용 '+sqm(ar)+'\u00a0· '+day4(at.last[0])+'\u00a0계약\u00a0· '+floor(at.last[1])+'</p></div>'+(oddSay(at.odd)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
+   +'<div class="say"><b>'+price(at.last,h.k==='wol')+'</b><p>전용 '+sqm(ar)+'\u00a0· '+day4(at.last[0])+'\u00a0계약\u00a0· '+floor(at.last[1])+'</p>'+(/임대|행복주택/.test(title(h.name))?'<p>입주 자격이 필요할 수 있어요.</p>':'')+'</div>'+(oddSay(at.odd)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
    +oneMoney(at)+(on?'<button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>')
    +'<h3>신고된 '+name+' 계약</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
    +'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'
