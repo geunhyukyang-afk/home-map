@@ -1,6 +1,9 @@
 // 실제 이동 시간. 카카오 길찾기에 두 곳의 위치만 보내 묻고, 받은 값은 이 화면이 열려 있는 동안에만 쓴다.
 // 카카오는 길찾기 결과를 저장하거나 공개하는 것을 허락하지 않는다. 기기, 서버, 파일 어디에도 남기지 말 것.
-// 하루 무료 횟수: 자동차(시각 지정) 5,000번, 자동차(지금) 10,000번. 넘으면 답이 오지 않을 뿐 돈은 들지 않는다.
+// 그래서 같은 두 곳을 다시 묻지 않게 하는 기억(seen)도 메모리에만 두고, 화면을 닫으면 사라지게 한다. 30분이 지나면 새로 묻는다.
+// 하루 무료 횟수(2026-12-24 확인, https://developers.kakao.com/docs/latest/ko/getting-started/quota):
+// 자동차(시각 지정, future/directions) 5,000번, 자동차(지금, directions) 10,000번, 카카오맵 도보와 대중교통 각각 1,000번.
+// 유료 사용을 켜지 않았으므로 넘으면 답이 오지 않을 뿐 돈은 들지 않는다. 답이 없으면 화면에는 "미확인"으로 적고 직선거리로 메우지 않는다.
 (root=>{
  const KEEP=30*60000,CAP=150,HOST='https://apis-navi.kakaomobility.com/v1/';
  const seen=new Map(),line=[];let running=0;
@@ -46,10 +49,13 @@
  }
  const WAY={
   car:{cap:CAP,url:(a,b,clock)=>HOST+'future/directions?origin='+xy(a)+'&destination='+xy(b)+'&departure_time='+depart(clock)+'&priority=TIME',read},
+  // 집과 집 사이처럼 떠나는 시각이 없는 길. 지금 기준으로 묻는다.
+  road:{cap:60,url:(a,b)=>HOST+'directions?origin='+xy(a)+'&destination='+xy(b)+'&priority=TIME',read},
   walk:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/walk?from='+xy(a)+'&to='+xy(b),read:readWalk},
   transit:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/transit?from='+xy(a)+'&to='+xy(b),read:readTransit}
  };
- const used={},ready=way=>way==='car'?!!root.KAKAO_NAVI_KEY:!!root.ROUTE_HOST,tag=(way,a,b,clock)=>way+' '+keyOf(a,b,way==='car'?clock:'');
+ const own=way=>way==='car'||way==='road',free={car:5000,road:10000,walk:1000,transit:1000};
+ const used={},ready=way=>own(way)?!!root.KAKAO_NAVI_KEY:!!root.ROUTE_HOST,tag=(way,a,b,clock)=>way+' '+keyOf(a,b,way==='car'?clock:'');
  function get(way,a,b,clock='08:00'){
   const W=WAY[way];if(!ready(way)||!point(a)||!point(b))return Promise.resolve(null);
   const key=tag(way,a,b,clock),old=seen.get(key);
@@ -59,7 +65,7 @@
   const row={at:Date.now(),value:undefined};
   row.job=new Promise(done=>{line.push(async()=>{
    let v=null;
-   try{v=W.read(await ask(W.url(a,b,clock),way==='car'))}catch{}
+   try{v=W.read(await ask(W.url(a,b,clock),own(way)))}catch{}
    row.value=v;done(v)
   });pump()});
   seen.set(key,row);
@@ -73,6 +79,6 @@
   const r=seen.get(tag(way,a,b,clock));return r&&Date.now()-r.at<KEEP?r.value:undefined
  }
  const car=(a,b,clock)=>get('car',a,b,clock),peek=(a,b,clock)=>look('car',a,b,clock);
- root.Trip={car,peek,get,look,depart,read,readWalk,readTransit,get ready(){return ready('car')},get wide(){return ready('walk')}};
+ root.Trip={car,peek,get,look,depart,read,readWalk,readTransit,used,free,get ready(){return ready('car')},get wide(){return ready('walk')}};
  if(typeof module!=='undefined')module.exports=root.Trip
 })(typeof window==='undefined'?globalThis:window);

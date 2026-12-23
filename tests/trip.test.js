@@ -35,3 +35,15 @@ test('도보 답은 분과 길로 읽고, 너무 멀면 값을 만들지 않는�
 test('중계 서버가 없으면 도보와 대중교통은 묻지 않는다',async()=>{
  assert.equal(Trip.wide,false);assert.equal(await Trip.get('transit',[37.5,127],[37.4,127.1]),null)
 });
+test('집과 집 사이는 지금 출발로 묻고, 같은 짝은 다시 묻지 않으며, 물은 횟수를 센다',async()=>{
+ const url=[];globalThis.fetch=async u=>{url.push(u);return {ok:true,json:async()=>({routes:[{result_code:0,summary:{duration:600,distance:4200},sections:[]}]})}};
+ const before=T.used.road||0,p=[37.51,127.01],q=[37.52,127.02];
+ assert.equal((await T.get('road',p,q)).m,4200);await T.get('road',p,q);
+ assert.equal(url.length,1);assert.match(url[0],/v1\/directions\?/);assert.equal(T.used.road,before+1);assert.equal(T.look('road',p,q).min,10);
+});
+test('화면 글에 직선거리를 적지 않는다',()=>{
+ const fs=require('node:fs'),dir=__dirname+'/../app/';
+ for(const f of ['index.html',...fs.readdirSync(dir).filter(x=>x.endsWith('.js'))])for(const [i,l] of fs.readFileSync(dir+f,'utf8').split('\n').entries()){
+  const code=l.replace(/(^|[^:'"])\/\/.*$/,'$1');assert.ok(!/직선/.test(code),f+':'+(i+1));
+ }
+});
