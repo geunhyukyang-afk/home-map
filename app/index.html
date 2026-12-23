@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.235</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.236</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.235</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.236</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.235.ea1e04d8631d';
+  const installed='v105.236.9185fb0e4b12';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7097,7 +7097,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.235';let isAdmin=false;
+const BUILD='v105.236';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7234,7 +7234,6 @@ function renderSync(){
   if(foc!==null){const el=$('rqi');if(el){el.value=foc;el.focus()}}
 }
 // ── 계산기: 분양가·매매가 또는 전세 보증금 → 대출·필요 현금·이자 ──
-// 전세(2026 정리 사이트): 신혼 버팀목 7.5천·80%·수도권 2.5억·1.9~3.3% / 청년 5천·80%·1.5억·2.2~3.3% / 일반 5천·70%·1.2억·2.5~3.5% / 은행 약 4%
 let CK=store.get('hc-ck','buy');
 function calcView(){
   const m=MO(),b=CK==='buy';
@@ -7299,16 +7298,22 @@ function loans2(Pr,a,x,y=30){
   return HMLoan.offers({...site,price:x?.site&&x.buy||Pr,value:x?.site&&x.worth||Pr,area:a,years:y,first:!!m.first,hold:holdSt(m),couple:jointLoan(),deduct:ROOMCUT,
     people:WHO.map(w=>({w,inc:inc[w]||0,age:age(w)})),debt:window.XB_DEBT?.()||0,debts:window.XB_DEBTS?.()||[],bankRate:BK[1],bankNote:BK[0],day:dayNow()})
 }
+// 전세대출의 조건. 자격과 한도는 loan.js의 rentOffers에 모아 둔다.
+function rentWho(capital){
+  const m=MO(),inc=PRO?.inc||{},joint=jointLoan(),reg=ourDates.reg?.(),debts=window.XB_DEBTS?.()||[];
+  return {capital,people:WHO.map(w=>({w,inc:inc[w]||0,age:age(w)})),couple:joint,wed:joint&&reg!=='over',hold:holdSt(m),owe:Math.round(debts.reduce((t,d)=>t+HMLoan.debtMonth(d).dti,0)),bankRate:JR,bankNote:JRB}
+}
 function jl2(Dp){
   if(noBorrowing())return [];
-  const m=MO(),I=incSum(),mar=jointLoan(),yg=WHO.some(w=>{const a=age(w);return a!=null&&a>=19&&a<=34}),noAge=!yg&&crew().some(w=>age(w)==null),L=[],sz=`합산 ${I.toLocaleString()}만 초과`,nI=!I?'연봉 입력 필요':'';
-  const add=(n,lim,ltv,r,bs,why)=>{const A=why?0:Math.floor(Math.min(Dp*ltv,lim)/100)*100;L.push({n,amt:A,r,bs,why,pay:why?0:Math.round(A*r/1200)})};
-  add('신혼 버팀목',25000,.8,3.0,'범위 1.9~3.3%',nI||(!mar?(m.plan==='미정'?'결혼 예정부터':'상대 연봉을 입력해야 해요'):I>7500?sz:''));
-  add('청년 버팀목',15000,.8,3.0,'범위 2.2~3.3%',nI||(!yg?(noAge?'생년월일 확인 필요':'만 34세 초과'):I>5000?sz:''));
-  add('버팀목',12000,mar?.8:.7,3.2,'범위 2.5~3.5%',nI||(I>5000?sz:''));
-  add('은행 전세대출',Dp,.8,JR,JRB,nI);
-  return L;
+  return HMLoan.rentOffers({...rentWho(calcSite(Dp)?.zone!=='local'),dep:Dp})
 }
+// 전세 찾기에서 쓰는 자동 계산. 고른 지역에 지방이 섞이면 한도가 낮은 지방 기준으로 본다.
+window.X_rentLoan=(own,sgs,o={})=>{
+  if(!PRO||!incSum())return {ask:PRO?'inc':'start'};
+  if(noBorrowing())return {none:1};
+  const q={...rentWho(sgs.every(c=>/^(11|28|41)/.test(c))),...o},max=HMLoan.rentMax(q,own),miss=HMLoan.rentOffers({...q,dep:own+Math.min(max.loan,10000)}).filter(x=>x.why&&x.kind!=='은행');
+  return {max,at:n=>n>0?HMLoan.rentPick(q,own,n):null,miss,birth:miss.some(x=>/생년월일/.test(x.why)),fresh:crew().some(w=>PRO.inc?.[w]>0&&tenure(w)!=null&&tenure(w)<12),joint:q.couple}
+};
 function extraReserve(){return window.X_budget?.extraReserve()||0}
 function usableCash(total,base=rsvSum()){return Math.max(0,total-base-extraReserve())}
 function cappedLoan(l,b,y,pc){
@@ -9813,6 +9818,7 @@ const ourDates=(()=>{
   return {year:whole(s,day)+1,end:after(s,7)}
  }
  const period=(m,day)=>day<m.end?'7년 안':day===m.end?'7년이 되는 날':'7년 지남';
+ const reg=()=>{const m=married(values().reg,planToday());return m?planToday()>m.end?'over':'in':''};
  function regText(s){
   const m=married(s,planToday());if(!m)return '';
   return `<b>혼인신고 ${m.year}년 차 · ${period(m,planToday())}</b><span>7년이 되는 날은 ${say(m.end)}이에요. 신혼부부 특별공급은 모집공고일에 7년 이내인지 봐요.</span>`
@@ -9926,7 +9932,7 @@ const ourDates=(()=>{
  }
  addEventListener('hc-calendar-scope',()=>{if(me&&db)watch()});
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-dates]'))open()});
- return {watch,open,chip,used,row,notice,seen,forNotice,upcoming,married,whole,stage:()=>values().stage||''}
+ return {reg,watch,open,chip,used,row,notice,seen,forNotice,upcoming,married,whole,stage:()=>values().stage||''}
 })();
 function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',null),N=N0||{},o=WHO.find(x=>x!==w)||'짝꿍';
   if(w&&PRO.pend&&PRO.pend[w])R.push({k:'pend'});

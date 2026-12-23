@@ -91,3 +91,27 @@ test('이미 집이 있을 때: 팔면 은행과 보금자리론만, 그대로 �
   A.equal(get({...sell,first:true,zone:'local'},'은행').ltv,.7); // 집이 있으면 생애최초로 보지 않는다
   A.equal(get({...p,hold:'none'},'디딤돌').amt,get(p,'디딤돌').amt)
 });
+
+const R={capital:true,people:[{w:'가',inc:4000,age:31}],bankRate:4.2},rent=(o,k)=>L.rentOffers({...R,...o}).find(x=>x.kind===k);
+test('전세: 청년과 일반 버팀목의 비율, 한도, 금리',()=>{
+  A.deepEqual((({amt,r})=>[amt,r])(rent({dep:15000},'청년 버팀목')),[12000,2.5]);A.equal(rent({dep:25000},'청년 버팀목').amt,15000);
+  A.deepEqual((({amt,r})=>[amt,r])(rent({dep:15000},'버팀목')),[10500,2.9]);A.equal(rent({dep:20000,capital:false},'버팀목').amt,8000);
+  A.equal(rent({dep:15000,capital:false},'청년 버팀목').r,2.3);A.match(rent({dep:30100},'청년 버팀목').why,/30,000만|3억/);
+  A.match(rent({dep:15000,people:[{w:'가',inc:4000,age:null}]},'청년 버팀목').why,/생년월일/);A.match(rent({dep:15000,people:[{w:'가',inc:4000,age:35}]},'청년 버팀목').why,/34세/);
+  A.equal(rent({dep:25000,people:[{w:'가',inc:3000,age:24}]},'청년 버팀목').amt,12000);A.match(rent({dep:15000,hold:'keep'},'버팀목').why,/집이 없는/)
+});
+test('전세: 신혼 버팀목은 합산 7,500만, 넘으면 한 사람 5,000만 이하일 때 최고 금리에 0.3%p',()=>{
+  const two=(a,b)=>[{w:'가',inc:a,age:33},{w:'나',inc:b,age:32}];
+  A.deepEqual((({amt,r})=>[amt,r])(rent({dep:40000,couple:true,people:two(4000,3000)},'신혼 버팀목')),[25000,3.3]);
+  A.equal(rent({dep:20000,capital:false,couple:true,people:two(3000,2500)},'신혼 버팀목').r,2.7);
+  A.equal(rent({dep:20000,couple:true,people:two(6000,4000)},'신혼 버팀목').r,3.6);A.match(rent({dep:20000,couple:true,people:two(6000,5500)},'신혼 버팀목').why,/7,500만/)
+});
+test('전세: 은행은 보증금의 80%, 4억, 이자가 소득의 40%까지',()=>{
+  const p=(inc,age=40)=>[{w:'가',inc,age}];
+  A.equal(rent({dep:30000,people:p(8000)},'은행').amt,24000);A.equal(rent({dep:70000,people:p(9000)},'은행').amt,40000);A.match(rent({dep:70001,people:p(9000)},'은행').why,/까지만/);
+  A.equal(rent({dep:60000,people:p(3000)},'은행').amt,28500);A.equal(rent({dep:40000,people:p(9000),hold:'keep'},'은행').amt,20000);A.equal(rent({dep:20000},'은행').amt,18000)
+});
+test('전세: 가진 돈으로 들어갈 수 있는 가장 큰 보증금과 그때의 대출',()=>{
+  const m=L.rentMax(R,8000);A.equal(m.dep,8000+m.loan);A.ok(L.rentPick(R,8000,m.loan));A.equal(L.rentPick(R,8000,m.loan+100),null);
+  A.equal(L.rentPick(R,8000,10000).kind,'청년 버팀목');A.equal(L.rentMax({...R,people:[{w:'가',inc:0,age:31}]},8000).loan,0)
+});
