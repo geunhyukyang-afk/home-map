@@ -211,7 +211,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .hit strong{display:block;margin-top:6px;font-size:19px;letter-spacing:-.02em}
 .rentPage .hit p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}.rentPage .hit p.bad{color:#B42318;font-weight:600}
 .rentPage .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rentPage .acts button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EA);color:var(--brand-ink,#A83A16)}
-.rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #E8EBEE;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .bad{color:#B42318}
+.rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #E8EBEE;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .go{display:block;width:100%;min-height:44px;padding:0 4px;border:1px solid #D9DEE3;border-radius:12px;background:#fff;color:#191F28;font:inherit;font-size:14px;font-weight:700}.rentPage .cmp small{display:block;margin-bottom:6px;font-size:13px;color:#4E5968}.rentPage .cmp .bad{color:#B42318}
 .rentPage .hit button{min-height:44px;padding:0 14px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 .rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
@@ -465,15 +465,40 @@ const peerFavs=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries
 const ratio=f=>f.k==='jeon'&&f.s?Math.floor(f.last[2]/f.s[0]*100):0;
 const homeOf=f=>S.homes.find(h=>h.fid===f.id);
 const seen=f=>{const h=homeOf(f),n=h?ITEMS.filter(i=>h.ck[i.k]).length:0,x=h?fixes(h).length:0;return n?n+' / '+ITEMS.length+(x?', 고칠 곳 '+x+'곳':''):''};
+/* 비교 표 위의 결론. 신고된 계약끼리 차이만 말하고, 전세와 월세를 한 값으로 바꾸지 않는다. */
+function cmpSay(a,b){
+ const same=a.k===b.k,wol=a.k==='wol',B=budget(),fits=f=>f.last[2]<=B.dep&&(f.k!=='wol'||f.last[3]<=B.left);
+ const nm=f=>esc(title(f.name)+(same?title(a.name)===title(b.name)?' '+(f.name?.[0]||''):'':' '+KIND[f.k]));
+ const less=(f,o,i)=>o.last[i]-f.last[i],good=(f,o)=>[
+  same&&wol&&less(f,o,3)>0&&['m','월세가 '+won(less(f,o,3))+' 낮아요'],
+  !same&&f.k==='jeon'&&['n','월세가 없어요'],
+  less(f,o,2)>0&&['d','보증금이 '+won(less(f,o,2))+' 낮아요'],
+  f.ar-o.ar>=1&&['a',Math.round(f.ar-o.ar)+'\u2060㎡\u00a0넓어요'],
+  +f.name?.[2]>+o.name?.[2]&&['y',f.name[2]-o.name[2]+'년\u00a0늦게\u00a0지었어요']].filter(Boolean);
+ const L=[[a,good(a,b)],[b,good(b,a)]],only=same&&S.k===a.k&&!B.bad&&B.dep>0&&(!wol||B.mon>0)&&fits(a)!==fits(b)?fits(a)?a:b:null;
+ const top=only?null:['m','d','a','y'].map(k=>L.map(([f,g])=>[f,g.find(x=>x[0]===k)]).find(x=>x[1])).find(Boolean);
+ const head=only?nm(only)+'만 예산 안이에요':top?nm(top[0])+(/^[md]$/.test(top[1][0])?'의 ':' 쪽이 ')+top[1][1]:'금액과 면적이 비슷해요';
+ return '<div class="say"><b>'+head+'</b>'+L.map(([f,g])=>{const t=g.filter(x=>x!==top?.[1]).map(x=>x[1]);return t.length?'<p>'+nm(f)+': '+t.join(', ')+'</p>':''}).join('')+'</div>'
+  +[a,b].filter(f=>ratio(f)>90).map(f=>'<p class="saleLine bad">'+nm(f)+': 전세금이 매매가의 '+ratio(f)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>').join('')
+}
+// 세대수와 역은 매매 자료에 있어, 아직 받지 않았으면 받은 뒤 그 칸만 채운다.
+const factOf=(f,k)=>{const {a,got}=saleOf(f);return a?(k==='hh'?a.hh?a.hh.toLocaleString()+'세대':'':window.X_stnText?.(a)||'')||'확인 못 함':got||f.type==='office'?'확인 못 함':'불러오는 중'};
+function cmpFacts(L){
+ saleLoad(L.map(f=>f.c),L[0].type).then(()=>L[1].type===L[0].type?0:saleLoad([L[1].c],L[1].type)).catch(()=>{}).then(()=>{
+  for(const e of dlg?.querySelectorAll('[data-fact]')||[]){const [k,...id]=e.dataset.fact.split(':'),f=L.find(x=>x.id===id.join(':'));if(f){const t=factOf(f,k);e.textContent=t==='불러오는 중'?'확인 못 함':t}}
+ })
+}
 function favHTML(){
  const mine=favs(),P=peerFavs(),all=[...mine,...P.filter(f=>!mine.some(m=>m.id===f.id))];
  if(!all.length)return '<div class="say"><b>아직 찜한 집이 없어요</b><p>맞는 곳에서 찜하면 여기서 비교할 수 있어요.</p></div><button type="button" class="main" data-rtab="find">맞는 곳 찾기</button>';
  if(view.cmp&&all.length>1){
-  const a=all.find(f=>f.id===view.a)||all[0],b=all.find(f=>f.id===view.b&&f!==a)||all.find(f=>f!==a);view.a=a.id;view.b=b.id;
+  const a=all.find(f=>f.id===view.a)||all[0],b=all.find(f=>f.id===view.b&&f!==a)||all.find(f=>f!==a&&f.k===a.k)||all.find(f=>f!==a);view.a=a.id;view.b=b.id;
   const row=(t,g)=>'<tr><th scope="row">'+t+'</th>'+[a,b].map(f=>'<td>'+g(f)+'</td>').join('')+'</tr>',none='<small>확인 못 함</small>';
   const pick=(f,w,no)=>`<td><span class="box"><select data-vs="${w}" aria-label="비교할 집">${all.filter(x=>x.id!==no.id).map(x=>`<option value="${esc(x.id)}"${x===f?' selected':''}>${esc(title(x.name))} ${KIND[x.k]}</option>`).join('')}</select></span></td>`;
-  return `<table class="cmp"><tbody><tr><th></th>${pick(a,'a',b)}${pick(b,'b',a)}</tr>`+row('보증금',f=>wonCell(f.last[2]))+([a,b].some(f=>f.k==='wol')?row('월세',f=>f.k==='wol'?wonCell(f.last[3]):'없음'):'')+row('계약일',f=>day4(f.last[0]))+row('지역',f=>esc(sgName(f.c).split(' ').slice(1).join(' ')+' '+(f.name?.[0]||'')))+row('전용<wbr>면적',f=>sqm(f.ar))+row('지은 해',f=>f.name?.[2]?f.name[2]+'년':none)
-   +([a,b].some(f=>f.k==='jeon')?row('전세<wbr>가율',f=>f.k==='jeon'?ratio(f)?'<span class="'+(ratio(f)>90?'bad':'')+'">'+ratio(f)+'%</span>':none:'해당 없음'):'')+row('방문 체크',f=>seen(f)||'아직')+`</tbody></table><p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요. 전세가율은 최근 매매와 비교한 값이에요.</p><button type="button" class="main" data-cmp="">찜한 집 보기</button>`
+  const wol=[a,b].some(f=>f.k==='wol'),jeon=[a,b].some(f=>f.k==='jeon'),fact=k=>f=>`<span data-fact="${k}:${esc(f.id)}">${esc(factOf(f,k))}</span>`,facts=[a,b].some(f=>f.type!=='office');
+  if(facts)cmpFacts([a,b]);
+  return cmpSay(a,b)+`<table class="cmp"><tbody><tr><th></th>${pick(a,'a',b)}${pick(b,'b',a)}</tr>`+row('보증금',f=>wonCell(f.last[2]))+(wol?row('월세',f=>f.k==='wol'?wonCell(f.last[3]):'없음')+row('2년 월세',f=>f.k==='wol'?wonCell(f.last[3]*24):'없음'):'')+row('계약일',f=>day4(f.last[0]))+row('지역',f=>esc(sgName(f.c).split(' ').slice(1).join(' ')+' '+(f.name?.[0]||'')))+row('전용<wbr>면적',f=>sqm(f.ar))+row('지은 해',f=>f.name?.[2]?f.name[2]+'년':none)
+   +(jeon?row('전세<wbr>가율',f=>f.k==='jeon'?ratio(f)?'<span class="'+(ratio(f)>90?'bad':'')+'">'+ratio(f)+'%</span>':none:'해당 없음'):'')+(facts?row('세대수',fact('hh'))+row('가까운<wbr> 역',fact('stn')):'')+row('방문<wbr> 체크',f=>(seen(f)?'<small>'+seen(f)+'</small>':'')+`<button type="button" class="go" data-visit="${esc(f.id)}" aria-label="${esc(title(f.name))} 방문 체크하기">${seen(f)?'이어서 하기':'체크하기'}</button>`)+`</tbody></table><p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.${jeon?' 전세가율은 최근 매매와 비교한 값이에요.':''}${wol?' 2년 월세는 월세에 24를 곱한 값이고, 관리비는 빠져 있어요.':''}</p><button type="button" class="sub" data-cmp="">찜한 집 보기</button>`
  }
  return `<div class="hits">${all.map(f=>{const r=ratio(f),both=!f.who&&P.find(x=>x.id===f.id);return `<article class="hit"><h4>${esc(title(f.name))}</h4><small>${esc(where(f))}</small><strong>${price(f.last,f.k==='wol')}</strong><p>${day4(f.last[0])} 계약${r?' · 전세가율 '+r+'%':''}${seen(f)?' · 방문 체크 '+seen(f):''}</p>${f.who||both?'<p>'+esc((f.who||both.who))+(both?'님도 찜했어요':'님이 찜했어요')+'</p>':''}${r>90?'<p class="bad">돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>':''}<div class="acts">${heart(f.id,'data-unlike="'+esc(f.id)+'"')}<button type="button" data-visit="${esc(f.id)}">방문 체크하기</button><button type="button" data-one="${esc(f.id)}">자세히 보기</button></div></article>`}).join('')}</div>${all.length>1?'<button type="button" class="main" data-cmp="1">비교하기</button>':'<button type="button" class="main" data-rtab="find">맞는 곳 더 찾기</button>'}<p class="note" data-kept>${kept()}</p>`
 }
