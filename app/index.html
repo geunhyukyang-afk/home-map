@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.277</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.278</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.277</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.278</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.277.39371db136ca';
+  const installed='v105.278.fadaffd3321c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7134,7 +7134,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.277';let isAdmin=false;
+const BUILD='v105.278';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7355,9 +7355,9 @@ function cheapLoan(P,o){
 }
 function cheapNote(P,o){
   const b=cheapLoan(P,o),nb=t=>'<span class="nb">'+t+'</span>';if(!b)return '';
-  return '<div class="cheapLoan"><p><b>'+nb('매달 '+won(Math.round(o.pay)-Math.round(b.o.pay))+' 덜 내는')+' '+nb('대출이 있어요')+'</b>'+nb(esc(b.o.base)+' · 연 '+b.o.r+'%')+'<br>'+nb('집값 '+kr(b.P)+'까지')+' · '+nb('매달 약 '+won(Math.round(b.o.pay)))+(b.o.five?' '+nb('(처음 5년)'):'')+'</p><button type="button" class="subGo" data-cheap="'+b.o.amt+'">이 대출로 보기</button></div>'
+  return '<div class="cheapLoan"><p><b>'+nb('매달 '+won(Math.round(o.pay)-Math.round(b.o.pay))+' 덜 내는')+' '+nb('대출이 있어요')+'</b>'+nb(esc(b.o.base)+' · 연 '+b.o.r+'%')+'<br>'+nb('집값 '+kr(b.P)+'까지')+' · '+nb('매달 약 '+won(Math.round(b.o.pay)))+(b.o.five?' '+nb('(처음 5년)'):'')+'</p><button type="button" class="subGo" data-cheap="'+b.o.amt+'" data-name="'+esc(b.o.base)+'">이 대출로 보기</button></div>'
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cheap]');if(b){b.disabled=true;takeWay('amt',+b.dataset.cheap)}});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cheap]');if(b){b.disabled=true;store.set('hc-cheap',{amt:+b.dataset.cheap,n:b.dataset.name});takeWay('amt',+b.dataset.cheap)}});
 function loans2(Pr,a,x,y=30){
   if(noBorrowing())return [];
   const m=MO(),inc=PRO?.inc||{},site=x?.site||(x?noticeSite(x):calcSite(Pr,a));
@@ -10887,7 +10887,7 @@ function wayNote(o,P){
   const P2=maxIf({way:'easy'}),short=planShort(o.pay);if(!short&&!(P2>0&&P2<P))return '';
   return '<p class="mixNote">매달 '+nb(won(Math.round(o.pay))+'을 갚으면')+' '+(short?nb('입력한 생활비로는')+' '+nb('매달 '+won(short)+' 부족해요.'):nb('생활비가 빠듯해요.'))+(P2>0&&P2<P?' '+nb('생활비를 남기면')+' '+nb('집값 '+kr(P2)+'까지예요.')+go('easy','생활비 남기기'):'')+'</p>'
  }
- return '<p class="mixNote">'+(w==='easy'?'생활비를 남기고 빌리는 금액이에요.':w==='amt'?'직접 정한 '+nb(kr(MO().loanTop))+'까지만 빌려요.':'매달 '+nb(won(MO().pay))+'까지만 갚아요.')+go('','한도까지 보기')+'</p>'
+ return '<p class="mixNote">'+(w==='easy'?'생활비를 남기고 빌리는 금액이에요.':w==='amt'&&(k=>k?.amt===MO().loanTop&&k.n===o.base)(store.get('hc-cheap',null))?nb(esc(o.base)+'에 맞췄어요')+' · '+nb('대출 '+kr(MO().loanTop)):w==='amt'?'직접 정한 '+nb(kr(MO().loanTop))+'까지만 빌려요.':'매달 '+nb(won(MO().pay))+'까지만 갚아요.')+go('','한도까지 보기')+'</p>'
 }
 // 고른 지역 가운데 가장 비싸게 살 수 있는 값과 그때의 대출
 const topOf=Z=>Z.map(z=>{const P=PRO?aMax(aCash(),z):0;return {z,P,o:P?aq(P,P,aCash(),z).best:null}}).sort((a,b)=>b.P-a.P)[0];
@@ -13956,6 +13956,7 @@ function aSheet(){
   ${window.hcNoteWriter?.(me)||window.hcNotesPaused?.()?`<details class="more" data-k="share-opinion-${esc(a.id)}"${OPEN.has('share-opinion-'+a.id)?' open':''}><summary>${soloOn()?'내 집 메모':'둘만의 메모'}${talkOf(a.id).length?' · '+talkOf(a.id).length+'개':''}</summary><div class="mb"><p class="nt">${soloOn()?'나중에 둘이 연결하면 상대도 볼 수 있어요.':'등록한 글은 연결한 상대에게 보여요.'} 작성 중인 글은 새로고침하면 사라져요.</p>${tkSheet(a)}</div></details>`:''}
   </div>
   ${lnkGrid(a)}${verdictBar(a)}`;
+  $('sh').dataset.t=body[SHT]?SHT:'price';
   bindLoanEditor(a);
   syncNote(cur);
 }
@@ -19910,6 +19911,12 @@ html[data-design] body #p-apt .savedAct .answer.yes{justify-content:flex-end}htm
 .chosenHome.ownTop button+button{margin-left:8px}@media(max-width:340px){.chosenHome.ownTop button+button{margin-left:0}}
 #hbr h1{white-space:nowrap}@media(max-width:340px){html[data-design] body header .hd{gap:6px}html[data-design] body #hbr{gap:8px!important}html[data-design] body #hbr h1{font-size:17px}}
 .cheapLoan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#FFF0EB}.cheapLoan p{flex:1 1 180px;margin:0;font-size:15px;line-height:1.5;color:#191F28}.cheapLoan p b{display:block}html[data-design] body .cheapLoan .subGo{flex:0 0 auto;width:auto;margin:0;min-height:44px;padding:0 16px;border-radius:12px;background:#fff!important;color:#A33A17!important;font-size:15px;font-weight:700;text-decoration:none!important}
+html[data-design] body #p-calc .card.low{background:#fff!important}html[data-design] body #p-calc .card.low>strong{color:#A33A17!important}
+html[data-design] body :is(.rankBox .dn,.rankBox .dn small,.chd .dn,.atop b u.dn,.ai b.dn){color:#4E485E}.fair .dn{color:#A33A17}
+/* 단지 창: 위에 적은 이름과 값은 내 돈에서 다시 적지 않고, 메모와 지도는 어울리는 탭에만 둔다. */
+html[data-design] body #sheet .loanBasis:not(:has(~ #loanError:not(:empty))):not(:has(~* .loanFields input[aria-invalid=true])){margin:12px 2px 4px;padding:0;border:0!important;background:none!important;box-shadow:none!important}#sheet .loanBasis>strong,#sheet .loanBasis>b{display:none!important}
+#sh:not([data-t=area]) .shTools>details[data-k^=share-opinion],#sh:not([data-t=info]) .lkm,#sh:is([data-t=info],[data-t=area]) .shTools>.abt{display:none!important}
+#sh:is([data-t=info],[data-t=area]) .shTools{border-top:0!important;margin-top:0!important;padding-top:0!important}
 </style>
 </body>
 </html>
