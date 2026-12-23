@@ -24,8 +24,20 @@ def find(e,villa):
     if len(hits)>1:hits=[h for h in hits if plain(h[1][1])==plain(e['n'])]
     return hits[0][1] if len(hits)==1 else None
 
+@lru_cache(None)
+def offices(sg):
+    """Officetel rent reports of the district: (name, town, year built). Written by auto/rent.py."""
+    try:rows=json.loads(Path(f'app/rent/mo{sg}.json').read_text())['n'].values()
+    except (OSError,ValueError,KeyError):return frozenset()
+    return frozenset((plain(r[1]),r[0].split(' ')[-1],r[2]) for r in rows if len(r)>2 and r[2] and plain(r[1]))
+
+def mixed(e):
+    """True when officetel units are reported in a building of the same name, town and year."""
+    return (plain(e['n']),e['rg'].split(' ')[-1],e.get('yr')) in offices(e['sg'])
+
 def attach(e,villa=False):
-    for k in ('hh','top','tlo'):e.pop(k,None)
+    for k in ('hh','top','tlo','mx'):e.pop(k,None)
+    if mixed(e):e['mx']=1
     x=find(e,villa)
     if not x:return False
     if x[4]:e['hh']=x[4]
