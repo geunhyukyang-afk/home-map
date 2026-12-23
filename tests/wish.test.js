@@ -20,6 +20,7 @@ test('내 사정: 소득, 모은 돈, 빚, 집 보유',()=>{
   A.deepEqual(pick(one('연봉 6천','inc'),'who','v'),['me',6000]);A.equal(one('아내 연봉은 4천만원','inc').who,'mate');
   A.equal(one('모은 돈은 1억 8천','cash').v,18000);A.deepEqual(pick(one('카드빚 500만원','debt'),'w','amt'),['card',500]);
   A.equal(one('지금 집은 팔 예정이에요','hold').v,'sell');A.equal(one('집이 한 채 있고 안 팔 거예요','hold').v,'keep');A.equal(one('작년에 집 팔았어요','hold').v,'none');A.equal(one('생애최초예요','first').v,'y');
+  A.equal(one('집 팔고 신용대출이 9000만원 남아 있어요','debt').amt,9000);A.equal(one('지금 집은 팔고 대출 2억 남아 있어요','debt'),undefined);
 });
 test('출근: 적은 자리와 시간',()=>{
   const r=read('서울 직장이 강남역이고 40분 안에 가고 싶어요');A.equal(r.L.find(x=>x.k==='work').n,'강남역');A.equal(r.L.find(x=>x.k==='car').min,40);
