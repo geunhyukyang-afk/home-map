@@ -1,4 +1,4 @@
-const V='v105.191.fd0d4eb995f0';
+const V='v105.192.65ccb175ee94';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','loan.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','manifest.webmanifest','icons/icon-192.png','icon.jpg',
