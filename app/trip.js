@@ -3,7 +3,7 @@
 // 하루 무료 횟수: 자동차(시각 지정) 5,000번, 자동차(지금) 10,000번. 넘으면 답이 오지 않을 뿐 돈은 들지 않는다.
 (root=>{
  const KEEP=30*60000,CAP=150,HOST='https://apis-navi.kakaomobility.com/v1/';
- const seen=new Map(),line=[];let running=0,used=0;
+ const seen=new Map(),line=[];let running=0;
  const kst=t=>new Date(t+32400000);
  // 다가오는 평일의 그 시각에 출발한다고 묻는다. 물을 때마다 달라지지 않게 날과 시각을 정해 둔다.
  function depart(clock='08:00',t=Date.now()){
@@ -22,21 +22,44 @@
   for(const x of r.sections||[])for(const d of x.roads||[])for(let i=0;i+1<d.vertexes.length;i+=2)path.push([d.vertexes[i+1],d.vertexes[i]]);
   return {min:Math.max(1,Math.ceil(s.duration/60)),m:s.distance,toll:s.fare?.toll||0,path}
  }
- async function ask(url){
+ async function ask(url,kakao){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-  try{const r=await fetch(url,{headers:{Authorization:'KakaoAK '+root.KAKAO_NAVI_KEY},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});return r.ok?await r.json():null}finally{clearTimeout(t)}
+  try{const r=await fetch(url,{headers:kakao?{Authorization:'KakaoAK '+root.KAKAO_NAVI_KEY}:{},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});return r.ok?await r.json():null}finally{clearTimeout(t)}
  }
  function pump(){while(running<4&&line.length){running++;line.shift()().finally(()=>{running--;pump()})}}
- function car(a,b,clock='08:00'){
-  if(!root.KAKAO_NAVI_KEY||!point(a)||!point(b))return Promise.resolve(null);
-  const key=keyOf(a,b,clock),old=seen.get(key);
+ // 도보와 대중교통은 카카오가 화면에서 바로 부르지 못하게 해서 우리 중계 서버(worker/route)를 거친다. 거기에도 남기지 않는다.
+ const line2=L=>(L||[]).filter(p=>Array.isArray(p)).map(p=>[p[1],p[0]]),mins=s=>Math.max(1,Math.ceil(s/60));
+ function readWalk(j){
+  if(j?.status==='SAME_POINT')return {min:1,m:0,path:[]};
+  const p=j?.route?.properties;if(j?.status!=='OK'||!(p?.totalTime>0))return null;
+  return {min:mins(p.totalTime),m:p.totalDistance,path:(j.route.legs||[]).flatMap(l=>(l.steps||[]).flatMap(x=>line2(x.path?.points)))}
+ }
+ // 대중교통은 길이 여럿이다. 빠른 순으로 여덟 개까지 쓰고, 맨 앞의 것이 대표다.
+ function readTransit(j){
+  if(j?.status!=='OK')return null;
+  const L=(j.routes||[]).filter(r=>r?.properties?.totalTime>0).map(r=>{
+   const p=r.properties,steps=(r.steps||[]).map(x=>{const q=x.properties||{};return {type:q.type,min:mins(q.time||0),sec:q.time||0,m:q.distance||0,say:q.guidance||'',stops:(q.stops||[]).map(v=>v.name).filter(Boolean),cars:(q.vehicles||[]).filter(v=>v?.name).map(v=>({n:v.name,t:v.type||''})),path:line2(x.path?.points)}});
+   const ride=steps.filter(x=>x.type!=='WALKING').reduce((n,x)=>n+x.sec,0),walk=steps.filter(x=>x.type==='WALKING').reduce((n,x)=>n+x.sec,0);
+   return {min:mins(p.totalTime),m:p.totalDistance||0,change:p.transfers||0,fare:p.fare?.value??p.fare?.min??null,fareMax:p.fare?.value==null?p.fare?.max??null:null,walk:walk?mins(walk):0,rest:Math.max(0,Math.round((p.totalTime-ride-walk)/60)),steps,path:steps.flatMap(x=>x.path)}
+  }).sort((a,b)=>a.min-b.min||a.change-b.change).slice(0,8);
+  return L.length?{...L[0],routes:L}:null
+ }
+ const WAY={
+  car:{cap:CAP,url:(a,b,clock)=>HOST+'future/directions?origin='+xy(a)+'&destination='+xy(b)+'&departure_time='+depart(clock)+'&priority=TIME',read},
+  walk:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/walk?from='+xy(a)+'&to='+xy(b),read:readWalk},
+  transit:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/transit?from='+xy(a)+'&to='+xy(b),read:readTransit}
+ };
+ const used={},ready=way=>way==='car'?!!root.KAKAO_NAVI_KEY:!!root.ROUTE_HOST,tag=(way,a,b,clock)=>way+' '+keyOf(a,b,way==='car'?clock:'');
+ function get(way,a,b,clock='08:00'){
+  const W=WAY[way];if(!ready(way)||!point(a)||!point(b))return Promise.resolve(null);
+  const key=tag(way,a,b,clock),old=seen.get(key);
   if(old&&Date.now()-old.at<KEEP)return old.job;
-  if(used>=CAP)return Promise.resolve(null);
-  used++;
+  if((used[way]||0)>=W.cap)return Promise.resolve(null);
+  used[way]=(used[way]||0)+1;
   const row={at:Date.now(),value:undefined};
   row.job=new Promise(done=>{line.push(async()=>{
    let v=null;
-   try{v=read(await ask(HOST+'future/directions?origin='+xy(a)+'&destination='+xy(b)+'&departure_time='+depart(clock)+'&priority=TIME'))}catch{}
+   try{v=W.read(await ask(W.url(a,b,clock),way==='car'))}catch{}
    row.value=v;done(v)
   });pump()});
   seen.set(key,row);
@@ -45,10 +68,11 @@
   return row.job
  }
  // 이미 받은 값. 아직이면 undefined, 못 받았으면 null.
- function peek(a,b,clock='08:00'){
+ function look(way,a,b,clock='08:00'){
   if(!point(a)||!point(b))return null;
-  const r=seen.get(keyOf(a,b,clock));return r&&Date.now()-r.at<KEEP?r.value:undefined
+  const r=seen.get(tag(way,a,b,clock));return r&&Date.now()-r.at<KEEP?r.value:undefined
  }
- root.Trip={car,peek,depart,read,get ready(){return !!root.KAKAO_NAVI_KEY}};
+ const car=(a,b,clock)=>get('car',a,b,clock),peek=(a,b,clock)=>look('car',a,b,clock);
+ root.Trip={car,peek,get,look,depart,read,readWalk,readTransit,get ready(){return ready('car')},get wide(){return ready('walk')}};
  if(typeof module!=='undefined')module.exports=root.Trip
 })(typeof window==='undefined'?globalThis:window);
