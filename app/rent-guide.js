@@ -216,6 +216,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
 .rentPage .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#4E5968}.rentPage .note a{color:#191F28;font-weight:700}
+.rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#FFF0EB;color:#191F28}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .condPay{margin:2px 0 0;font-size:14px;color:#4E5968}
 .rentPage details.g{border-top:1px solid #E8EBEE}.rentPage details.g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
 .rentPage summary::-webkit-details-marker{display:none}
 .rentPage details.g>summary span{font-size:14px;font-weight:600;color:#4E5968;white-space:nowrap}
@@ -290,7 +291,7 @@ const kept=()=>!window.X_rentStore?.me||window.hcGuest?.()?'이 기기에 저장
 const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(HK)&&r&&!r.x&&Object.keys(r.ck||{}).length).map(([k,r])=>({...r,id:k,who:p.n})):[]};
 addEventListener('online',()=>{if(!S)return;push()});
 function load(){
- S={...blank(),...stored()};for(const k of ['sg','homes','favs','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
+ autoVal=null;S={...blank(),...stored()};for(const k of ['sg','homes','favs','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
  if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';if(S.type==='office'&&office===0)S.type='apt';
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
@@ -311,10 +312,32 @@ const near=L=>{const P=E()?.pickedSds?.()||[];return [...L.filter(([sd])=>P.incl
 const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));return r?r[0]+' '+r[1].sg[c][0]:c};
 
 /* 맞는 곳 */
+// 대출은 마이에 넣은 연봉과 나이로 한도까지 계산하고, 막대로 줄일 수 있다. 은행에서 확인한 금액을 적으면 그 값을 쓴다.
+let autoKey='',autoVal=null;
+function auto(){
+ const own=amount('own'),mon=S.k==='wol'?amount('mon')||0:0;if(!window.X_rentLoan||Number.isNaN(own))return null;
+ const k=JSON.stringify([own,S.sg,S.size,mon]);
+ if(k!==autoKey||!autoVal){autoKey=k;autoVal=window.X_rentLoan(own,S.sg,{big:S.size==='x',rent:mon*24})}
+ return autoVal
+}
 function budget(){
- const own=amount('own'),loan=amount('loan'),rate=num(S.rate),mon=S.k==='wol'?amount('mon'):0;
+ const own=amount('own'),A=S.loan===''?auto():null,top=A?.max?.loan||0;
+ const loan=A?Math.min(Number.isFinite(S.lo?.[S.k])?S.lo[S.k]:S.k==='wol'?0:top,top):amount('loan'),o=A?.at?.(loan),rate=A?o?.r||0:num(S.rate),mon=S.k==='wol'?amount('mon'):0;
  const bad=[own,loan,rate,mon].some(Number.isNaN),interest=loan>0&&rate>0?Math.round(loan*rate/100/12*10)/10:0;
- return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest}
+ return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest,A,o,top}
+}
+const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('가진 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
+function loanTop(b){
+ const A=b.A;if(!A||Number.isNaN(b.own))return '';
+ if(A.ask)return '<b>연봉을 입력하면 대출까지 계산해 드려요</b><button type="button" class="sub" data-inc="'+A.ask+'">'+(A.ask==='inc'?'연봉 입력하기':'내 조건 입력하기')+'</button>';
+ if(A.none)return '<span>마이에서 현금만 쓰기로 해서 대출은 빼고 찾아요.</span>';
+ if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>가진 돈을 입력하면 대출까지 계산해 드려요.</span>';
+ if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.</span>';
+ return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 약 '+won(Math.round(b.interest)))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
+}
+function loanNote(b){
+ const A=b.A;if(!A?.max||!b.loan)return '';
+ return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
 }
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
@@ -325,11 +348,12 @@ function findHTML(){
  const seg=`<div class="seg" role="group" aria-label="계약 종류">${Object.entries(KIND).map(([k,t])=>`<button type="button" data-set="k:${k}" aria-pressed="${S.k===k}">${t}</button>`).join('')}</div>`;
  // 조건이 다 있으면 한 줄로 접고 집부터 보인다. 고치는 동안에는 저절로 접히지 않는다.
  if(!ready())view.open=1;
- if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div><section class="out" aria-live="polite"></section>`;
+ if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 약 '+won(Math.round(b.interest))):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
- <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>${wol?'보증금 대출도 받아요':'전세대출도 받아요'}<span>선택</span></summary>
+ <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><small data-anote>${loanNote(b)}</small></section>
+ <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
  <small data-say="loan" style="display:block;margin:4px 0 14px">은행에서 확인한 금액을 입력해요.</small></details>
@@ -339,8 +363,14 @@ function findHTML(){
  <div class="f">전용면적</div><div class="chips">${Object.entries(SIZE).map(([k,[t]])=>`<button type="button" data-set="size:${k}" aria-pressed="${S.size===k}">${t}</button>`).join('')}</div>
  </form><section class="out" aria-live="polite"></section><button type="button" class="main" data-fold disabled>맞는 곳 보기</button>`
 }
+function loanSay(b){
+ const box=dlg?.querySelector('.autoLoan');if(!box)return;box.hidden=!b.A;if(!b.A)return;
+ box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);box.querySelector('[data-abar]').hidden=!b.top;
+ const i=box.querySelector('[data-lo]');if(document.activeElement!==i||+i.max!==b.top){i.max=b.top;i.value=b.loan}i.setAttribute('aria-valuetext',b.loan?'대출 '+won(b.loan):'대출 없이')
+}
 function says(){
- const b=budget(),put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
+ const b=budget();loanSay(b);
+ const put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
  // 읽지 못한 금액은 적는 법을 알려 주고, 원으로 적은 듯하면 고친 값을 단추로 보인다.
  const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'으로 바꾸기</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
  Number.isNaN(b.own)?fix('own',HOW):put('own',b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
@@ -655,7 +685,8 @@ function build(){
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(d.in){S[d.in]=t.value;if(d.in==='own')S.fromMine=0;save();says();clearTimeout(wait);wait=setTimeout(search,450)}
+  if('lo' in d){const n=+t.value;S.lo={...S.lo,[S.k]:n>=+t.max&&S.k!=='wol'?null:n};save();says();clearTimeout(wait);wait=setTimeout(search,450)}
+  else if(d.in){S[d.in]=t.value;if(d.in==='own')S.fromMine=0;save();says();clearTimeout(wait);wait=setTimeout(search,450)}
   else if('name' in d){{const h=cur();h.n=t.value.trim();touch(h)}}
   else if('memo' in d){{const h=cur();h.memo=t.value;touch(h)}}
  });
@@ -690,6 +721,7 @@ function click(e){
  else if(d.won){const [k,v]=d.won.split(':'),i=dlg.querySelector('[data-in='+k+']');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus({preventScroll:true})}
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
+ else if('inc' in d){dlg.close();const x=document.createElement('button');x.hidden=true;if(d.inc==='inc')x.dataset.myed='s0';else x.dataset.startHome='';document.body.append(x);x.click();x.remove()}
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
  else if(d.ck){
