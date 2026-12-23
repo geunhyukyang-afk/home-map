@@ -2707,7 +2707,7 @@ window.alert=m=>{
     if(!acc||acc.uid!==u)return;
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.105</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.106</div></section>');
       $i('accountBack').onclick=back;$i('guestIn').onclick=()=>askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');
       $i('editInfo').onclick=()=>{back();window.editMyHome(0)};$i('editCommute').onclick=()=>{back();window.editMyHome(1)};
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2718,7 +2718,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.105</div></section>');
+    '<div class="version">이집볼까 · v105.106</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3417,7 +3417,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.105.c16e30bd2438';
+  const installed='v105.106.12ed4f0c0083';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6803,7 +6803,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.105';let isAdmin=false;
+const BUILD='v105.106';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8021,7 +8021,7 @@ function saleCut(a,ar=a.ar,tr=a.tr||[]){
  const L=tr.map(t=>String(t[0])).sort();
  return L.length>=((a.sz||[]).some(z=>z[0]===ar)?6:12)&&L[0]>yearAgo()
 }
-window.X_saleCut=saleCut;window.X_yearStat=yearStat;
+window.X_saleCut=saleCut;window.X_yearStat=yearStat;window.X_floorPick=a=>{const min=floorMin(),cut=topCut(a);return {min,cut,name:floorsName({min,cut})}};
 function trustRows(a){
  const from=trustFrom(),recent=trS(a).filter(t=>Number.isFinite(+t[2])&&+t[2]>0&&/^\d\d\.\d\d\.\d\d$/.test(t[0])&&t[0]>=from);
  const use=recent.filter(t=>!t[3]&&Number(t[1])>2);
@@ -9558,7 +9558,7 @@ const factJSON=path=>{
  if(!factFiles.has(path))factFiles.set(path,fetch('facts/'+path+'.json',{cache:'no-cache'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('facts');return r.json()}).catch(e=>{factFiles.delete(path);throw e}));
  return factFiles.get(path)
 };
-window.X_factJSON=factJSON;
+window.X_factJSON=factJSON;window.X_factName=t=>factName(t);
 const factDone=new Map(),factName=t=>String(t||'').replace(/[\s()\[\]·,.\-]|아파트|단지/g,'').toLowerCase();
 async function loadFacts(a){
  if(!/^\d{5}$/.test(a.sg||'')||!a.jb)return null;
@@ -14462,7 +14462,84 @@ function syncDealHeart(interrupted=false){
   if(note)note.textContent=interrupted?'찜 상태가 바뀌었어요. 확인 후 다시 눌러 주세요.':''
 }
 XAFTER.push(()=>syncDealHeart());
+// ── 여러 해 실거래: 시군구와 해마다 한 파일. 열두 달이 모두 모인 해만 올라오고, 올해부터 끊기지 않고 이어진 해까지만 보여 준다. ──
+const histFiles=new Map();
+const histJSON=path=>{
+ if(!histFiles.has(path))histFiles.set(path,fetch('hist/'+path+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok||r.redirected)throw Error('hist');return r.json()}).catch(e=>{histFiles.delete(path);throw e}));
+ return histFiles.get(path)
+};
+const histYears=(index,sg)=>{const L=[];for(let y=new Date(Date.now()+32400000).getUTCFullYear();index?.years?.[y]?.includes(sg);y--)L.push(y);return L};
+// 같은 동과 지번의 신고만 잇는다. 그 지번에 이름이 여럿이면 이름까지 같은 것만 쓰고, 뺀 것이 있으면 알린다.
+function histDeals(files,a,u){
+ const name=window.X_factName,dong=String(a.rg||'').split(' ').at(-1),mine=name(a.n0||a.n),lot=[];
+ for(const [year,homes] of files)for(const [key,areas] of Object.entries(homes)){
+  const [d,jb,n]=key.split('|');
+  if(jb===a.jb&&d.split(' ').at(-1)===dong)lot.push({d,n:name(n),year,areas})
+ }
+ const other=new Set(lot.map(x=>x.d+'|'+x.n)).size>1,use=other?lot.filter(x=>x.n===mine):lot,seen=new Map(),out=[];
+ const put=t=>{const k=t.slice(0,3).join('|');seen.set(k,(seen.get(k)||0)+1);out.push(t)};
+ for(const x of use)for(const [ar,rows] of Object.entries(x.areas))if(Math.abs(ar-u.ar)<.011)
+  for(const [md,f,p,direct] of rows)put([String(x.year).slice(2)+'.'+String(Math.floor(md/100)).padStart(2,'0')+'.'+String(md%100).padStart(2,'0'),f,p,direct]);
+ // 매시간 받는 최근 거래 가운데 아직 해 파일에 없는 것만 더한다.
+ const count=new Map();
+ for(const t of u.tr){const k=[t[0],Number(t[1]),t[2]].join('|'),n=(count.get(k)||0)+1;count.set(k,n);if(n>(seen.get(k)||0))out.push(t)}
+ return {rows:out.sort((x,y)=>String(x[0]).localeCompare(String(y[0]))),other:other&&use.length<lot.length}
+}
+const histDay=d=>{const [y,m,x]=String(d).split('.').map(Number);return Date.UTC(2000+y,m-1,x)};
+const histFloor=f=>f==null||f===''?'층 확인 안 됨':(Number(f)<0?'지하 '+-f:f)+'층';
+const histSay=t=>`<b>${kr(t[2])}원</b> ${esc(t[0])} · ${histFloor(t[1])}`;
+function longSeries(u,a,all,from,pick){
+ const today=new Date(Date.now()+32400000),end=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()),back=n=>Date.UTC(today.getUTCFullYear()-n,today.getUTCMonth(),today.getUTCDate());
+ const P=[['1','1년'],...(from<today.getUTCFullYear()-3?[['3','3년']]:[]),['all',from+'년부터']];if(!P.some(([k])=>k===pick))pick='all';
+ const start=pick==='all'?Date.UTC(from,0,1):back(+pick),F=window.X_floorPick(a);
+ const L=all.rows.filter(t=>t[2]>0&&histDay(t[0])>=start&&!t[3]&&(!F.min||Number(t[1])>F.min)&&(!F.cut||Number(t[1])<F.cut));
+ const tabs=`<div class="longPick" role="group" aria-label="기간">${P.map(([k,t])=>`<button type="button" data-long-pick="${k}" aria-pressed="${k===pick}">${t}</button>`).join('')}</div>`;
+ const head=`<figcaption>실거래 흐름 <small>${L.length.toLocaleString()}건 · 전용 ${esc(String(u.ar))}㎡</small></figcaption>${tabs}`;
+ if(!L.length)return `<figure class="dealSeries">${head}<p class="nt">이 기간에 ${F.name} 거래가 없어요.</p></figure>`;
+ const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),day=L.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),lo=Math.min(...L.map(t=>t[2])),hi=top[2],gap=hi-last[2];
+ const X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
+ const years=[];for(let y=new Date(start).getUTCFullYear()+(pick==='all'?0:1);y<=today.getUTCFullYear();y++)years.push(y);
+ const ticks=years.map(y=>{const x=8+304*(Date.UTC(y,0,1)-start)/(end-start);return x>296?'':`<path d="M${x.toFixed(1)} 8V112" stroke="#eee7e2"/><text x="${x.toFixed(1)}" y="126">${y}</text>`}).join('');
+ const ring=t=>`<circle class="on" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="5"/>`;
+ const by=new Map();for(const t of L){const y='20'+t[0].slice(0,2),b=by.get(y)||[0,Infinity,0];by.set(y,[b[0]+1,Math.min(b[1],t[2]),Math.max(b[2],t[2])])}
+ return `<figure class="dealSeries long">${head}
+ <p class="longSay">${gap?`최근 거래는 가장 비쌌던 거래보다 <b class="nb">${kr(gap)}원</b> 낮아요 <span class="nb">(${(gap/hi*100).toFixed(1)}%)</span>`:L.length>1?'최근 거래가 이 기간에 가장 비싼 거래예요':'이 기간에 거래가 한 건이에요'}</p>
+ <svg viewBox="0 0 320 132" role="img" aria-label="${esc(P.find(([k])=>k===pick)[1])} 실거래 ${L.length}건, ${kr(lo)}원에서 ${kr(hi)}원">${ticks}<path d="M8 112H312" stroke="#ddd3cc"/><g class="dots">${L.map((t,i)=>`<circle data-i="${i}" data-say="${esc(histSay(t))}" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="${L.length>150?2:2.8}"/>`).join('')}</g>${gap?ring(top):''}${ring(last)}<circle class="pick" r="6" hidden/></svg>
+ <p class="longTap" role="status" data-hint>점을 누르면 그 거래가 보여요</p>
+ <dl class="longEnds"><div><dt>가장 비쌌던 거래</dt><dd>${histSay(top)}</dd></div>${gap?`<div><dt>최근 거래</dt><dd>${histSay(last)}</dd></div>`:''}</dl>
+ ${by.size>1?`<details><summary>해마다 보기</summary><table><tbody>${[...by].reverse().map(([y,b])=>`<tr><th scope="row">${y}</th><td>${b[0].toLocaleString()}건</td><td>${kr(b[1])}${b[2]>b[1]?' ~ '+kr(b[2]):''}</td></tr>`).join('')}</tbody></table></details>`:''}
+ <p class="nt">국토교통부 신고 자료예요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래와 취소된 거래는 뺐어요.${all.other?' 같은 지번에 이름이 다른 신고가 있어 그 거래는 넣지 않았어요.':''}</p></figure>`
+}
+let LONG=null;
+async function fillLong(id,ar){
+ const h=byId(id),a=h?.a,u=a&&sizes(a).find(z=>z.ar===ar),slot=()=>dlg.open&&DCUR?.id===id&&DCUR.ar===ar?dlg.querySelector('[data-long]'):null;
+ if(!u||h.ty!=='아파트'||!a.jb||!slot())return;
+ try{
+  const years=histYears(await histJSON('index'),a.sg);if(years.length<2)return;
+  const files=await Promise.all(years.map(async y=>[y,await histJSON(y+'/'+a.sg)])),box=slot();if(!box)return;
+  const all=histDeals(files,a,u);LONG={id,ar,u,a,all,from:years.at(-1)};drawLong(box)
+ }catch{}
+}
+const longPick=()=>{try{return localStorage.getItem('hc-long')||'all'}catch{return 'all'}};
+const drawLong=box=>{
+ const {u,a,all,from}=LONG;box.innerHTML=longSeries(u,a,all,from,longPick())
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-long-pick]'),box=e.target.closest?.('[data-long]');if(!box||!LONG)return;
+ if(b){try{localStorage.setItem('hc-long',b.dataset.longPick)}catch{}drawLong(box);box.querySelector(`[data-long-pick="${b.dataset.longPick}"]`)?.focus({preventScroll:true});return}
+ const svg=e.target.closest('svg');if(!svg)return;
+ let best=null,near=28;
+ for(const c of svg.querySelectorAll('[data-i]')){const q=c.getBoundingClientRect(),d=Math.hypot(q.x+q.width/2-e.clientX,q.y+q.height/2-e.clientY);if(d<near){near=d;best=c}}
+ if(!best)return;
+ const mark=svg.querySelector('.pick'),say=box.querySelector('.longTap');
+ mark.setAttribute('cx',best.getAttribute('cx'));mark.setAttribute('cy',best.getAttribute('cy'));mark.removeAttribute('hidden');
+ say.innerHTML=best.dataset.say||'';
+});
 function dealSeries(u,a){
+ setTimeout(()=>fillLong(DCUR?.id,u.ar),0);
+ return '<div data-long>'+yearSeries(u,a)+'</div>'
+}
+function yearSeries(u,a){
  const cut=window.X_saleCut(a,u.ar,u.tr),st=window.X_yearStat(a,u.ar);
  const limit=new Date(Date.now()+32400000);
  limit.setUTCFullYear(limit.getUTCFullYear()-1);
@@ -17050,6 +17127,24 @@ html[data-design] body #x-fd-dlg .sh .dealNav [data-fdopen][data-section=price]:
 #x-fd-dlg .dealSeries figcaption{font-size:var(--normal);font-weight:700;color:var(--ink)}
 #x-fd-dlg .dealSeries small{font-size:var(--caption)}
 #x-fd-dlg .dealSeries svg{width:100%;display:block}
+#x-fd-dlg .longPick{display:flex;gap:6px;margin:8px 0}
+#x-fd-dlg .longPick button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:var(--normal)}
+#x-fd-dlg .longPick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#x-fd-dlg .longSay{margin:10px 0 4px;font-size:var(--normal);color:var(--ink)}
+#x-fd-dlg .long svg{cursor:pointer}
+#x-fd-dlg .long svg text{font-size:12.5px;fill:var(--muted)}
+#x-fd-dlg .long .dots{fill:#443658;fill-opacity:.38}
+#x-fd-dlg .long .on{fill:#FF8F6B;stroke:#fff;stroke-width:2}
+#x-fd-dlg .long .pick[hidden]{display:none}
+#x-fd-dlg .long .pick{fill:none;stroke:var(--ink);stroke-width:2}
+#x-fd-dlg .longTap{min-height:1.5em;margin:4px 0;color:var(--ink)}
+#x-fd-dlg .longEnds{margin:8px 0;padding-top:8px;border-top:1px solid var(--line)}
+#x-fd-dlg .longEnds div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin:4px 0}
+#x-fd-dlg .longEnds dd{margin:0;color:var(--ink)}
+#x-fd-dlg .long summary{min-height:44px;display:flex;align-items:center;color:var(--ink)}
+#x-fd-dlg .long table{width:100%;border-collapse:collapse;color:var(--ink)}
+#x-fd-dlg .long :is(th,td){padding:7px 0;text-align:left;border-top:1px solid var(--line);font-weight:400}
+#x-fd-dlg .long td:last-child{text-align:right}
 @media(max-height:500px){#x-fd-dlg .dealPay{position:static}}
 #x-fd-dlg .sh .akv{margin:4px 0 6px}
 #x-fd-dlg .sh .x-fd-chips{flex-wrap:nowrap;overflow-x:auto;scroll-padding:5px;padding:3px 0;scroll-snap-type:x proximity}
