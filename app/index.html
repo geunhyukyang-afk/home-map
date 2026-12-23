@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.151</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.152</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.151</div></section>');
+    '<div class="version">이집볼까 · v105.152</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.151.0d249ccd1fa7';
+  const installed='v105.152.c5f7272ac3c0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6881,7 +6881,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.151';let isAdmin=false;
+const BUILD='v105.152';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8842,7 +8842,7 @@ function imHTML(a){const S=imSteps(a);
 let FPT={};
 window.XH={get commuteCount(){return commuters().length},get crew(){return crew()},get solo(){return soloOn()},get store(){return store},get esc(){return esc},get toast(){return toast},get kr(){return kr},get hm(){return hm},get aCm(){return aCm},get cmb(){return cmb},get rsvOf(){return rsvOf},get hasMoney(){return hasMoney},get TODAY(){return TODAY},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get INS(){return INS},get APT(){return APT}};function fpHTML(a){const hasAr=Number.isFinite(Number(a.ar))&&Number(a.ar)>0,TY=[...new Set([...(a.tys||[]).map(t=>Math.round(t[0])),...(hasAr?[Math.round(Number(a.ar))]:[])])].sort((x,y)=>x-y);if(!TY.length)return '';const STD=[49,59,74,84,114].filter(v=>!TY.some(t=>Math.abs(t-v)<=3)),ar=FPT[a.id]||TY[0],p=ar/3.3058,known=TY.includes(ar),E=encodeURIComponent,ty=(a.tys||[]).find(t=>Math.round(t[0])===ar);
   // 확인한 도면이 없으면 예시 구조를 그리지 않고 원본을 볼 곳만 안내한다.
-  if(!(a.fpl&&a.fpl[String(ar)]))return `<h3 class="h3b">평면도 <small>전용 ${ar}㎡</small></h3><p class="nt">확인된 도면이 없어요. 아래에서 실제 도면을 볼 수 있어요.</p><div class="phl">${nvU(a)?window.hcNaver(a):''}<a href="https://map.naver.com/p/search/${E(a.n)}" target="_blank" rel="noopener">네이버 지도<small>사진·거리뷰</small></a><a href="${a.ll?`https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17`:'https://kbland.kr/'}" target="_blank" rel="noopener">KB부동산<small>평면·시세</small></a></div>`;
+  if(!(a.fpl&&a.fpl[String(ar)]))return `<h3 class="h3b">평면도 <small>전용 ${arT(a.ar||ar)}</small></h3><p class="nt">확인된 도면이 없어요. 아래에서 실제 도면을 볼 수 있어요.</p><div class="phl">${nvU(a)?window.hcNaver(a):''}<a href="https://map.naver.com/p/search/${E(a.n)}" target="_blank" rel="noopener">네이버 지도<small>사진·거리뷰</small></a><a href="${a.ll?`https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17`:'https://kbland.kr/'}" target="_blank" rel="noopener">KB부동산<small>평면·시세</small></a></div>`;
   // 전용면적별 대표 구조 (판상형 기준 예시): [x,y,w,h,이름,종류]
   const S=p<15?[[0,14,90,80,'방2','r'],[90,14,120,80,'거실','l'],[210,14,90,80,'안방','r'],[0,94,60,66,'욕실','w'],[60,94,60,66,'현관','e'],[120,94,180,66,'주방·식당','k']]
    :p<30?[[0,14,62,80,'방3','r'],[62,14,62,80,'방2','r'],[124,14,90,80,'거실','l'],[214,14,86,80,'안방','r'],[0,94,52,66,'욕실','w'],[52,94,56,66,'현관','e'],[108,94,106,66,'주방·식당','k'],[214,94,40,66,'드레스','d'],[254,94,46,66,'욕실','w']]
@@ -8930,7 +8930,7 @@ const cmG=m=>m==null?'':m<=20?'S':m<=30?'A':m<=45?'B':m<=60?'C':m<=75?'D':m<=90?
 const GP={S:5,A:4,B:3,C:2,D:1,E:.5,F:0},gAvg=L=>{if(!L.length)return'';const v=L.reduce((x,g)=>x+GP[g],0)/L.length;return v>=4.5?'S':v>=3.6?'A':v>=2.8?'B':v>=2?'C':v>=1.2?'D':v>=.6?'E':'F'};
 const aGr=(a,c)=>{const o=c.q.best,cb=cmb(w=>aCm(a,w)),m=incSum()/12,r=c.P?(o.room??o.gap)/c.P:0,pr=m&&o.pay?o.pay/m:null,ag=a.yr?now.getFullYear()-a.yr:null;
  const G=[['출퇴근',cb?cmG(cb.mx):''],['자금',!aCash()?'':o.ok?(r>=.1?'S':r>=.03?'A':'B'):c.soon?(c.soon<=6?'C':c.soon<=12?'D':'F'):'F'],['월 부담',pr==null?'':pr<=.2?'S':pr<=.25?'A':pr<=.3?'B':pr<=.35?'C':pr<=.4?'D':'F'],['역',a.w==null?'':a.w<=5?'S':a.w<=10?'A':a.w<=15?'B':a.w<=20?'C':'D'],['연식',ag==null?'':ag<=5?'S':ag<=10?'A':ag<=20?'B':ag<=30?'C':'D']].filter(x=>x[1]);
- const pending=!commuters().length?(!aCash()?'자금 미입력':'통근 제외'):!cb?'통근 확인 안 됨':cb.late?'통근 한도 초과':cb.missingLimit?'통근 한도 미설정':!aCash()?'자금 미입력':'';
+ const pending=!commuters().length?(!aCash()?'자금 미입력':'출퇴근은 빼고 봤어요'):!cb?'통근 확인 안 됨':cb.late?'통근 한도 초과':cb.missingLimit?'통근 한도 미설정':!aCash()?'자금 미입력':'';
  if(pending)return {G,t:'',pending};
  let t=gAvg(G.map(x=>x[1]));const cg=cb?cmG(cb.mx):'';if(cg&&'DEF'.includes(cg)&&'SAB'.includes(t))t='C';return{G,t}};
 const gradeBadge=({t,pending})=>t?`<em class="cg ${cmGc(t)}">종합 ${t} · ${GW[t]}</em>`:`<em class="b">${pending||'등급 보류'}</em>`;

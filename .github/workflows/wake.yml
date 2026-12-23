@@ -1,0 +1,37 @@
+# 깃허브 예약은 자주 건너뛴다. 예약 시각을 여럿 두고 앱이 바뀔 때마다도 살펴, 밀린 수집만 깨운다.
+name: 밀린 수집 깨우기
+on:
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+    - cron: '11,26,41,56 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: wake
+  cancel-in-progress: false
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 마지막 수집이 오래된 것만 깨우기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # 도는 중이거나 90초 넘게 걸려 성공한 실행이 시작된 뒤 지난 분. 기록이 없으면 크게 잡는다.
+          age() {
+            local at
+            at=$(gh api "repos/$GH_REPO/actions/workflows/$1/runs?per_page=30" --jq '[.workflow_runs[] | select(.status != "completed" or (.conclusion == "success" and ((.updated_at | fromdate) - (.run_started_at | fromdate)) > 90)) | .created_at] | first // empty') || return 1
+            [[ -z "$at" ]] && { echo 99999; return; }
+            echo $(( ($(date +%s) - $(date -d "$at" +%s)) / 60 ))
+          }
+          for x in nat.yml:55 rent.yml:300 facts.yml:300 hist.yml:420; do
+            w=${x%:*}; most=${x#*:}
+            last=$(age "$w") || { echo "::warning::$w 기록을 읽지 못함"; continue; }
+            echo "$w ${last}분 전 (기준 ${most}분)"
+            if [[ $last -gt $most ]]; then gh api -X POST "repos/$GH_REPO/actions/workflows/$w/dispatches" -f ref=main && echo "$w 깨움" || echo "::warning::$w 깨우기 실패"; fi
+          done
