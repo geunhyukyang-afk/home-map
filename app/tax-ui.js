@@ -126,10 +126,10 @@ const tick=(k,t)=>`<label class="ck"><input type="checkbox" data-c="${k}">${t}</
 const name=()=>pick('owners','집은 누구 이름으로 하나요?',[[1,'한 사람'],[2,'둘이 반반']]);
 
 const FORM={
-  acquire:()=>money('price','살 값')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
+  acquire:()=>money('price','집값')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
   holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
-  transfer:()=>money('buy','산 값')+money('sell','팔 값')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요'),
-  gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인 전후 2년 또는 출산 후 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 적힌 산출세액이에요')}</div>`,
+  transfer:()=>money('buy','산 가격')+money('sell','팔 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요'),
+  gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인 전후 2년 또는 출산 후 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 나온 산출세액이에요')}</div>`,
   inherit:()=>money('estate','빚을 뺀 전체 재산','예 12')+money('finance','그 가운데 예금과 주식','없으면 비움')+tick('spouse','돌아가신 분의 배우자가 있어요')+count('kids','자녀 수','명')
 };
 const line=(k,v,minus)=>v?`<div class="ln"><span>${k}</span><b>${minus?'−':''}${won(v)}</b></div>`:'';
@@ -157,7 +157,7 @@ const CALC={
       '집 한 채, 2026년 부과 기준이에요. 2027년 종합부동산세 기준은 아직 다 정해지지 않았어요. 지난해 세금에 따른 상한과 지역자원시설세는 넣지 않았어요.');
   },
   transfer(){
-    if(!V.buy)return {why:'산 값을 입력해 주세요'};if(!V.sell)return {why:'팔 값을 입력해 주세요'};
+    if(!V.buy)return {why:'산 가격을 입력해 주세요'};if(!V.sell)return {why:'팔 가격을 입력해 주세요'};
     if(!V.from||!V.to)return {why:'산 때와 팔 때를 골라 주세요'};
     const r=T.transfer({buy:V.buy,sell:V.sell,cost:V.cost,from:V.from,to:V.to,live:V.live||0,adjBuy:V.adjBuy,owners:V.owners});
     if(!r.ok)return r;
