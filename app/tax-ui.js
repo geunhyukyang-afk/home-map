@@ -43,6 +43,7 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage details{margin-top:6px;font-size:14px;line-height:1.65;color:#4E5968}.taxPage summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.taxPage details p{margin:0 0 6px}
 .taxPage a.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border:1px solid #D9DDE3;border-radius:14px;background:#fff;color:#191F28;font-size:16px;font-weight:700;text-decoration:none}
 .taxPage a.find{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 8px;font-size:15px;font-weight:700;color:var(--brand-ink,#A83A16)}
+.taxPage .taxMine{display:block;width:100%;min-height:46px;margin:-4px 0 16px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
 .taxOpen{width:100%;min-height:48px;margin:10px 0 4px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
@@ -126,7 +127,7 @@ const tick=(k,t)=>`<label class="ck"><input type="checkbox" data-c="${k}">${t}</
 const name=()=>pick('owners','집은 누구 이름으로 하나요?',[[1,'한 사람'],[2,'둘이 반반']]);
 
 const FORM={
-  acquire:()=>money('price','집값')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
+  acquire:()=>money('price','집값')+(V.mine?`<button type="button" class="taxMine" data-mine>내 예산 ${words(V.mine)}으로 계산하기</button>`:'')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}</div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
   holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
   transfer:()=>money('buy','산 가격')+money('sell','팔 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요'),
   gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인 전후 2년 또는 출산 후 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 나온 산출세액이에요')}</div>`,
@@ -239,6 +240,7 @@ function build(){
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset)dlg.close();
     else if(b.dataset.kind){kind=b.dataset.kind;draw();dlg.scrollTop=0}
+    else if('mine' in b.dataset){const e=dlg.querySelector('[data-m=price]');e.value=toEok(V.mine/T.MAN);read(e);sync()}
     else if('again' in b.dataset)askPub();
     else if('low' in b.dataset||'high' in b.dataset)setPub(PUB.rows[V.pubAt]['low' in b.dataset?2:3]*T.MAN);
     else if(b.dataset.p){const v=b.dataset.v;V[b.dataset.p]=/^\d$/.test(v)?+v:v;sync()}
@@ -257,6 +259,7 @@ window.openTax=(c={})=>{
   V={price,area:+c.area||0,homes:1,adj:!!c.reg,first:!!c.first,pub:0,owners:2,age:0,years:0,
     buy:man(c.buy)||price,sell:man(c.recent),cost:0,from:/^\d{4}-\d\d$/.test(c.from||'')?c.from:ym(),to:c.from?ym():ym(24),live:c.from?0:2,adjBuy:!!c.reg&&!c.from,
     amount:0,giver:'parent',wed:false,prior:0,priorTax:0,estate:0,finance:0,spouse:false,kids:0};
+  V.mine=price?0:man(window.X_taxPrice?.());
   V.home=c.home?.jb?c.home:null;V.pubAt=0;PUB=null;
   kind=KIND.some(([k])=>k===c.kind)?c.kind:'acquire';
   build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
