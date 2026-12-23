@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.352</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.353</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.352</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.353</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.352.71be36ac8c7d';
+  const installed='v105.353.c50153358f69';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4279,15 +4279,24 @@ function coldRisks(a,c,row){
  if(row?.miss)L.push(row.miss);
  for(const t of shortList(a,c))if(!L.includes(t))L.push(t);
  if(z&&z.uns.heavy!==z.sup.heavy)L.push(z.uns.heavy?'안 팔린 새 집이 많은 지역이에요':'곧 입주할 새 집이 많은 지역이에요');
+ const pk=parseFloat(a.park)||0;if(pk>0&&pk<.7)L.push('주차가 한 집에 '+pk+'대예요');
  return {L,v,z}
+}
+// 규제지역(서울 전체와 경기 15곳, 모두 투기과열지구이자 토지거래허가구역) 아파트에서 확인할 것. 단지마다의 조합 단계는 자료가 없어 "확인 필요"로만 적는다.
+// 근거: 도시정비법 39조 2항, 국토교통부 2026-06-30 지정과 2026-12-18 재지정. 지역이 바뀌면 loan.js의 REG와 함께 고친다.
+function coldRules(a){
+ if(kindOf(a)!=='apt'||HMLoan.zone(a.sg)!=='reg')return '';
+ const g=homeAge(a),box=(k,t,h)=>'<details class="more" data-k="'+k+'"'+(OPEN.has(k)?' open':'')+'><summary>'+t+'</summary><div class="mb">'+h+'</div></details>',go=(u,t)=>'<a class="subGo" href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+ return (g>=30&&!a.rb?box('cold-jh','<span>재건축 조합이 있으면 <span class="nb">조합원이 못 될 수 있어요</span></span>','<p><b>확인 필요</b> · 조합이 세워졌는지 구청이나 조합에 물어보세요.</p><p>투기과열지구에서는 조합이 세워진 뒤에 사면 새 집 대신 돈으로 정산받을 수 있어요. 상속, 이혼, 오래 살던 1주택자의 집처럼 예외도 있어요.</p>'+go('https://www.law.go.kr/법령/도시및주거환경정비법/제39조','도시정비법 제39조 보기')):'')+
+  box('cold-permit','<span>산 뒤 2년 동안 <span class="nb">직접 살아야 해요</span></span>','<p>토지거래허가구역이라 계약 전에 구청 허가를 받아야 해요. 전세를 끼고 사기 어려워요.</p><p>지금 세입자가 있으면 들어가 살 수 있는 날을 구청에 먼저 확인하세요.</p>'+go('https://www.eum.go.kr/','토지이음에서 확인하기'))
 }
 // 단지 창: 사기 전에 알아야 할 불리한 점을 숨기지 않고 모두 적는다. 비교한 집은 눌러서 확인한다.
 function coldHTML(a,c){
  if(!(c.P>0))return '';
  const {L,v,z}=batch(()=>coldRisks(a,c)),I=pickFacts.ix,day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1.$2.$3').replaceAll('-','.');
- if(!L.length&&!v?.n)return '';
+ const rules=coldRules(a);if(!L.length&&!v?.n&&!rules)return '';
  const say={dear:'비슷한 집보다 비싸요',cheap:'비슷한 집보다 싸요',even:'비슷한 집과 값이 비슷해요',odd:'비슷한 집 실거래'}[v?.k];
- return '<section class="coldBox"><h3>조심할 점</h3>'+(L.length?'<ul>'+L.map(t=>'<li>'+nbs(t)+'</li>').join('')+'</ul>':'<p class="nt">자료에서 눈에 띄는 점은 찾지 못했어요. 집 상태는 직접 확인하세요.</p>')+
+ return '<section class="coldBox"><h3>조심할 점</h3>'+(L.length?'<ul>'+L.map(t=>'<li>'+nbs(t)+'</li>').join('')+'</ul>':rules?'':'<p class="nt">자료에서 눈에 띄는 점은 찾지 못했어요. 집 상태는 직접 확인하세요.</p>')+rules+
   (say?'<details class="more" data-k="cold-near"'+(OPEN.has('cold-near')?' open':'')+'><summary>'+say+' <span class="pk">'+v.n+'곳</span></summary><div class="mb">'+v.L.slice().sort((p,q)=>p.t[2]-q.t[2]).map(x=>'<p class="coldRow"><span>'+esc(complexFor(x.a)?.alias[0]||x.a.n)+'<small>전용 '+arT(x.ar)+' · '+x.yr+'년 · '+day4(x.t[0])+' · '+x.t[1]+'층</small></span><b>'+kr(x.t[2])+'</b></p>').join('')+'<p class="nt">이 집은 '+kr(c.P)+'으로 비교했어요. '+(v.same?'같은 동':'반경 3km 안')+', 100세대 이상, 비슷한 면적과 지은 해의 최근 여섯 달 중개 거래예요. 5% 안쪽 차이는 세지 않았어요. 국토교통부 신고</p></div></details>':'')+
   (z&&(z.uns.heavy||z.sup.heavy)?'<p class="nt">인구에 비해 전국에서 많은 쪽 20%에 들어요. '+[z.uns.heavy?'안 팔린 새 집 '+z.uns.n.toLocaleString()+'채('+day(I?.unsold?.asOf)+', 국토교통부)':'',z.sup.heavy?'두 해 동안 입주 '+z.sup.n.toLocaleString()+'세대('+day(I?.supply?.asOf)+', 한국부동산원)':''].filter(Boolean).join(', ')+'</p>':'')+'</section>'
 }
@@ -7525,7 +7534,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.352';let isAdmin=false;
+const BUILD='v105.353';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10465,7 +10474,7 @@ function chkHTML(a){const y=a.yr?now.getFullYear()-a.yr:null,far=parseInt(a.far)
   if(a.fld)R.push(['r','침수 이력',esc(a.fld),'']);
   if(a.nim&&a.nim.length)R.push(['r','주변 기피시설',esc(a.nim.join(' · ')),'']);
   const st=k=>R.filter(r=>r[0]===k).length;
-  const C=[['등기부등본','근저당·압류·신탁 · 잔금 직전 재열람'],['관리비·장기수선충당금','체납 확인 · 장충금은 잔금 때 매도인에게 정산'],['층·향·일조','남향·앞동 간격 · 오전·오후 각 1회 방문'],['조망','앞 부지 신축 계획 · 시군구 도시계획 열람'],...(y>=15?[['누수','천장 얼룩 · 윗집 누수 이력 문의']]:[]),['경매·공매','같은 단지 물건 낙찰가로 시세 하단 확인']];
+  const C=[['등기부등본','근저당·압류·신탁 · 잔금 직전 재열람'],['관리비','체납 확인 · 선수관리비는 매도인과 정산'],['층·향·일조','남향·앞동 간격 · 오전·오후 각 1회 방문'],['조망','앞 부지 신축 계획 · 시군구 도시계획 열람'],...(y>=15?[['누수','천장 얼룩 · 윗집 누수 이력 문의']]:[]),['경매·공매','같은 단지 물건 낙찰가로 시세 하단 확인']];
   return `
   <h3 class="h3b">단지 점검 <small>${['g','b','r'].filter(st).map(k=>CKS[k]+' '+st(k)).join(' · ')}</small></h3><div class="ckt">${R.map(r=>ckr(...r)).join('')}</div>
   ${fpHTML(a)}
@@ -15083,13 +15092,13 @@ function aSheet(){
   const TB=[['price','실거래'],['loan','내 돈'],['info','단지'],['area','방문 체크']],quote=Number.isFinite(a.ar)&&a.ar>0&&Number.isFinite(c.P)&&c.P>0;
   const body={price:()=>`${window.X_story(a)}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${isVl(a)?`<details class="vlw"><summary><b>빌라 계약 전 꼭 확인 4가지</b></summary><ol><li><b>위반건축물</b> 건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요.</li><li><b>대출 한도</b> 실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.</li><li><b>주차·승강기</b> 세대당 1대가 안 되는 곳이 많아요.</li><li><b>되팔기</b> 아파트보다 거래가 적어 오래 걸릴 수 있어요. 전세가 매매 값에 가까우면 전세금을 돌려주기 어려울 수 있어요.</li></ol></details>`:''}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
    ${c.bad.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}</div>`:''}
+   ${coldHTML(a,c)}
    ${window.X_series(a,'<h3 class="h3b">실거래 흐름</h3>'+chart3(a))}
    <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 확인 안 됨'}</small></h3><p class="nt">${T0.length?'':'이 면적의 거래를 확인하지 못했어요. <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문 확인 ↗</a>'}</p>
    ${!T0.length?'':(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null,st=window.X_yearStat(a,a.ar);
      // 표에 거래가 다 보이면 최고와 최저를 표 안에서 알 수 있어 따로 적지 않는다.
      return !st&&gp==null&&tr.length<=7?'':`<div class="ai">${st?`<div><span>1년 최고</span><b>${kr(st.hi)}원</b></div><div><span>1년 최저</span><b>${kr(st.lo)}원</b></div><div><span>1년 거래</span><b>${st.n.toLocaleString()}건</b></div>`:`<div><span>최고 실거래가</span><b>${kr(hi[0])}원 <small>${esc(hi[1]||'')}</small></b></div><div><span>최저 실거래가</span><b>${kr(lo[0])}원 <small>${esc(lo[1]||'')}</small></b></div><div><span>최근 ${isOf(a)?'6개월':'1년'} 확인된 거래</span><b>${y1}건</b></div>`}${gp!=null?`<div><span>최근 실거래가 대비 호가</span><b class="${gp>0?'up':'dn'}">${gp>0?'▲':gp<0?'▼':''}${Math.abs(gp)}%</b></div>`:''}</div>`})()}
    ${!tr.length?'':`<table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${tr.map((t,i)=>`<tr class="${badFl(a,t[1])?'dim':''}${i>=5&&tr.length>7?' trx':''}"><td>${day4(t[0])}</td><td>${t[1]!=null?saleFloor(t[1])+(badFl(a,t[1])?' <small>제외층</small>':''):'-'}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${tr.length>7?`<button class="amore" data-trall>${moreSay(a,a.ar,tr.length)}</button>`:''}<section class="floorList" data-floors="${esc(a.id+'|'+a.ar)}">${window.X_floorsOf?.(a.id,a.ar)||window.X_floorList(a,a.ar,tr)}</section>`}
-   ${coldHTML(a,c)}
    ${window.X_fairFold(a)}
    <details class="more" data-k="mine-price"${OPEN.has('mine-price')?' open':''}><summary>직접 본 매물 기록하기</summary><div class="mb">${atnHTML(a)}${SL('sheet-price',a,c)}</div></details>
    ${window.X_near?.(a,a.ar,trS(a))||''}${rentBox(a)}
@@ -17875,10 +17884,11 @@ function dealHTML(id,ar){
   ${office?'<p class="nt">'+window.X_ofNote+'</p>':''}
   ${window.X_story({...a,ar:u.ar})}
   ${sizeChips(id,S,u)}
+  ${window.X_cold({...a,ar:u.ar,tr:u.tr})}
   ${dealSeries(u,a)}
   <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map((t,i)=>`<tr${i>=5&&rows.length>7?' class="trx"':''}><td>${day4(t[0])}</td><td>${fl(t[1])}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${rows.length>7?`<button type="button" class="amore" data-trall>${window.X_moreSay(a,u.ar,rows.length)}</button>`:''}<section class="floorList" data-floors="${esc(id+'|'+u.ar)}">${window.X_floorsOf(id,u.ar)||window.X_floorList(a,u.ar,u.tr)}</section>
   <p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p>
-  ${window.X_cold({...a,ar:u.ar,tr:u.tr})+window.X_fairFold({...a,ar:u.ar,tr:u.tr})+window.X_near(a,u.ar,u.tr)+window.X_rent({...a,ar:u.ar,tr:u.tr})}
+  ${window.X_fairFold({...a,ar:u.ar,tr:u.tr})+window.X_near(a,u.ar,u.tr)+window.X_rent({...a,ar:u.ar,tr:u.tr})}
   <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>${a.spot?`<p class="nt spotFrom">${a.spot===2?'<b>대략 위치예요.</b> 이웃 건물 번호로 어림했어요. ':''}위치 자료 · 소상공인시장진흥공단 상가(상권)정보, 2026년 9월</p>`:''}
   ${window.X_houseBox({...a,ar:u.ar})}
   ${window.X_area(a)}
@@ -21176,6 +21186,8 @@ html[data-design] body #gate #myAccount #myData details.more{margin:0!important;
 html[data-design] body .mixPcts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 html[data-design] body .mixGap{margin:0 0 20px;padding:12px;border-radius:12px;background:#F7F8FA;font-size:15px;line-height:1.5;color:#333D4B}.mixGap b{color:#191F28}
 .mixStat .mixGrid{grid-template-columns:1.25fr 1fr;margin-top:10px}
+.coldBox .more>summary>span{flex:1;min-width:0;word-break:keep-all}.coldBox .mb>p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}
+html[data-design] body .coldBox>.more>summary{font-size:16px;font-weight:600;line-height:1.5;color:#191F28}
 </style>
 </body>
 </html>
