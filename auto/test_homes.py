@@ -18,5 +18,11 @@ class Homes(unittest.TestCase):
         b=self.row(jb='2',n='모름');self.assertFalse(homes.attach(b));self.assertNotIn('hh',b)
     def test_sale_above_registered_height_drops_the_height(self):
         a=self.row(tr=[['26.01.01',21,1]]);homes.attach(a);self.assertNotIn('top',a);self.assertEqual(a['hh'],300)
+    def test_officetel_reports_mark_the_same_building_only(self):
+        old=homes.offices;homes.offices=lambda sg:frozenset({('한빛','가동',2004)})
+        try:
+            a=self.row(yr=2004);homes.attach(a);self.assertEqual(a['mx'],1)
+            b=self.row(yr=2005,mx=1);homes.attach(b);self.assertNotIn('mx',b)
+        finally:homes.offices=old
 
 if __name__=='__main__':unittest.main()
