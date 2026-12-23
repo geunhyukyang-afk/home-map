@@ -2,7 +2,7 @@
    맞는 곳    신고된 전월세 계약(app/rent) 가운데 적은 예산 안의 새 계약을 단지마다 모은다. 지금 나온 매물이 아니다.
    방문 체크  집마다 확인한 것과 고칠 곳을 적는다. 고칠 곳은 특약의 입주 전 수리 문구로 이어진다.
    특약       상황에 맞는 문구와 이유. 법무부 주택임대차표준계약서에 있는 것과 흔히 쓰는 예시를 나눠 적는다.
-   금액과 지역은 이 기기(hc-rent)에만 둔다. 방문 체크와 고른 특약은 계정에도 저장한다(표시의 rent-h:집, rent-c). 계약 준비 화면의 전세와 월세 순서는 window.HMRent로 넘긴다.
+   금액과 지역은 이 기기(hc-rent)에만 둔다. 방문 체크와 찜, 고른 특약은 계정에도 저장한다(표시의 rent-h:집, rent-f:찜, rent-c). 계약 준비 화면의 전세와 월세 순서는 window.HMRent로 넘긴다.
    기준(2026-12-23 확인)
    표준계약서  담보권 설정 제한, 밀린 세금과 앞선 보증금, 입주 전 수리, 수리비 나누기, 철거와 재건축 계획
    보증        주택도시보증공사 전세보증금반환보증: 보증금과 앞선 빚이 집값의 90% 안, 수도권 7억 지방 5억, 계약 기간 절반 전 신청
@@ -210,7 +210,9 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .hit h4{margin:0;font-size:17px;line-height:1.4}.rentPage .hit h4+small{display:block}
 .rentPage .hit strong{display:block;margin-top:6px;font-size:19px;letter-spacing:-.02em}
 .rentPage .hit p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}.rentPage .hit p.bad{color:#B42318;font-weight:600}
-.rentPage .hit button{min-height:44px;padding:0 14px;margin-top:8px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
+.rentPage .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rentPage .acts button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EA);color:var(--brand-ink,#A83A16)}
+.rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #E8EBEE;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .bad{color:#B42318}
+.rentPage .hit button{min-height:44px;padding:0 14px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
 .rentPage .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#4E5968}.rentPage .note a{color:#191F28;font-weight:700}
 .rentPage details.g{border-top:1px solid #E8EBEE}.rentPage details.g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
@@ -226,6 +228,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .tm b{display:block;font-size:16.5px;line-height:1.45}.rentPage .tm em{font-style:normal;font-size:13px;font-weight:700;color:#4E5968}
 .rentPage .tm p{margin:8px 0 0 34px;font-size:14.5px;line-height:1.6;color:#4E5968}.rentPage .tm p.words{padding:12px 14px;border-radius:12px;background:#F7F8FA;color:#191F28}
 .rentPage textarea{display:block;width:100%;min-height:76px;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:#191F28;background:#fff;resize:vertical}
+html body .rentTop{margin:12px 0;padding:16px 18px 6px;border:1px solid #E1E5EA;border-radius:18px;background:#fff}html body .rentTop h2{margin:0;font-size:18px;line-height:1.4;letter-spacing:-.02em}html body .rentTop p{margin:2px 0 6px;font-size:14px;line-height:1.5;color:#4E5968}html body .rentTop button{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 0!important;margin:0!important;border:0!important;border-top:1px solid #E8EBEE!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#191F28;text-align:left;font:inherit}html body .rentTop button:first-child{border-top:0!important}html body .rentTop button b{display:block;font-size:16px;line-height:1.4}html body .rentTop button small{display:block;font-size:14px;line-height:1.45;color:#4E5968}html body .rentTop button strong{font-size:15px;line-height:1.4;text-align:right;flex:none}html body .rentTop button.all{justify-content:center;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
 html body #firstHome .rentHomeRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin:10px 0;padding:12px 16px;border:1px solid #E1E5EA!important;border-radius:16px;background:#fff!important;color:#191F28;text-align:left;font:inherit}
 .rentHomeRow b{display:block;font-size:16px;line-height:1.4}.rentHomeRow small{display:block;font-size:14px;line-height:1.45;color:#4E5968}.rentHomeRow i{font-style:normal;font-weight:700;font-size:15px;color:var(--brand-ink,#A83A16);white-space:nowrap}
 `;
@@ -234,10 +237,10 @@ const E=()=>window.X_fdEnv,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.cha
 const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?' ':''):'')+(m||!e?m.toLocaleString()+'만\u00a0원':'\u00a0원')};
 const KIND={jeon:'전세',wol:'월세'},TYPE={apt:['아파트',''],villa:['빌라','v'],office:['오피스텔','o']},SIZE={all:['전체',0,1e9],s:['40㎡ 아래',0,40],m:['40~60㎡',40,60],l:['60~85㎡',60,85.0001],x:['85㎡ 넘게',85.0001,1e9]};
 let S,dlg,tab='find',view={},seq=0;
-const blank=()=>({k:'jeon',type:'apt',size:'all',own:'',loan:'',rate:'',mon:'',sg:[],homes:[],at:0,cases:[],off:[]});
+const blank=()=>({k:'jeon',type:'apt',size:'all',own:'',loan:'',rate:'',mon:'',sg:[],homes:[],favs:[],at:0,cases:[],off:[]});
 /* 기기와 계정 가운데 나중에 고친 쪽을 쓴다. 계정에 저장한다고 알리기 전에 적은 집(at 없음)은 다시 고칠 때까지 기기에만 둔다.
    같은 기기에서 다른 계정이 적은 집은 지우지 않고 따로 둔다. */
-const HK='rent-h:',list=x=>Array.isArray(x)?x:[];
+const HK='rent-h:',FK='rent-f:',list=x=>Array.isArray(x)?x:[];
 function stored(){
  let v={};try{v=JSON.parse(localStorage.getItem('hc-rent')||'{}')||{}}catch{}
  const c=window.X_rentStore,u=c?.me;if(!u)return v;
@@ -252,9 +255,11 @@ function stored(){
   else if(r.at>(h.at||0))Object.assign(h,r,{ck:{...r.ck},u})
  }
  homes.sort((a,b)=>a.id-b.id);
+ const F=[...list(v.favs),...list(v.otherF)],otherF=F.filter(f=>!mine(f)),fg=new Map(F.filter(mine).map(f=>[f.id,f]));
+ for(const [key,r] of Object.entries(M))if(key.startsWith(FK)&&r?.at>(fg.get(key.slice(FK.length))?.at||0))fg.set(key.slice(FK.length),{...r,id:key.slice(FK.length),u});
  if(v.cu&&v.cu!==u){v.cases=[];v.off=[];v.cAt=0}
  const t=M['rent-c'];if(t?.at>(v.cAt||0)){v.cases=list(t.c);v.off=list(t.o);v.cAt=t.at}
- return {...v,cu:u,homes,other}
+ return {...v,cu:u,homes,other,favs:[...fg.values()],otherF}
 }
 // 홈의 전월세 안내도 새 기기에서 계정에 저장한 것을 읽는다.
 window.X_rentState=stored;
@@ -263,23 +268,24 @@ let pushing=0,later;
 async function push(){
  clearTimeout(later);const c=window.X_rentStore,u=c?.me;if(!u||!S||pushing)return;
  const M=c.mine(),out={};
- for(const h of S.homes)if(h.at&&(!h.u||h.u===u)&&h.at>(M[HK+h.id]?.at||0))out[HK+h.id]={n:h.n,ck:{...h.ck},memo:h.memo,day:h.day,at:h.at};
+ for(const h of S.homes)if(h.at&&(!h.u||h.u===u)&&h.at>(M[HK+h.id]?.at||0))out[HK+h.id]={n:h.n,ck:{...h.ck},memo:h.memo,day:h.day,...(h.fid?{fid:h.fid}:{}),at:h.at};
+ for(const f of list(S.favs))if((!f.u||f.u===u)&&f.at>(M[FK+f.id]?.at||0)){const {id,u:_,...x}=f;out[FK+id]=x}
  for(const g of list(S.gone))if((!g.u||g.u===u)&&g.at>(M[HK+g.id]?.at||0))out[HK+g.id]={x:1,at:g.at};
  if(S.cAt>(M['rent-c']?.at||0))out['rent-c']={c:[...S.cases],o:[...S.off],at:S.cAt};
  if(!Object.keys(out).length)return;
  pushing=1;let ok=false;try{ok=await c.write(I=>({...I,...out}))}catch{}pushing=0;
  if(ok){S.gone=list(S.gone).filter(g=>!out[HK+g.id]||g.at>out[HK+g.id].at);save()}
  const e=dlg?.querySelector('[data-kept]');if(e)e.textContent=ok?kept():'계정에 저장하지 못했어요. 연결되면 다시 저장할게요.';
- if(ok&&S.homes.some(h=>h.at>(c.mine()[HK+h.id]?.at||0)))soon()
+ if(ok&&(S.homes.some(h=>h.at>(c.mine()[HK+h.id]?.at||0))||list(S.favs).some(f=>f.at>(c.mine()[FK+f.id]?.at||0))))soon()
 }
 const soon=()=>{clearTimeout(later);later=setTimeout(push,900)};
 const touch=h=>{h.at=Date.now();h.u=window.X_rentStore?.me||h.u;save();soon()};
 const touchTerms=()=>{S.cAt=Date.now();save();soon()};
-const kept=()=>!window.X_rentStore?.me?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
+const kept=()=>!window.X_rentStore?.me||window.hcGuest?.()?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
 const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(HK)&&r&&!r.x&&Object.keys(r.ck||{}).length).map(([k,r])=>({...r,id:k,who:p.n})):[]};
 addEventListener('online',()=>{if(!S)return;push()});
 function load(){
- S={...blank(),...stored()};for(const k of ['sg','homes','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
+ S={...blank(),...stored()};for(const k of ['sg','homes','favs','cases','off'])if(!Array.isArray(S[k]))S[k]=[];
  if(!KIND[S.k])S.k='jeon';if(!TYPE[S.type])S.type='apt';if(!SIZE[S.size])S.size='all';if(S.type==='office'&&!office)S.type='apt';
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
@@ -347,6 +353,7 @@ function odd(sizes,ar,dep){
 }
 async function search(){
  const out=dlg?.querySelector('.out');if(!out)return;
+ if(S.top?.[S.k]){delete S.top[S.k];save()}
  const id=++seq,b=budget(),wol=S.k==='wol',w=wol?4:3,[tn,head]=TYPE[S.type],[sn,lo,hi]=SIZE[S.size];
  const go=dlg.querySelector('[data-fold]');if(go){go.disabled=true;go.textContent='맞는 곳 보기'}
  const say=(t,p='')=>{out.innerHTML='<div class="say"><b>'+t+'</b>'+(p?'<p>'+p+'</p>':'')+'</div>'};
@@ -385,11 +392,14 @@ async function search(){
  }
  view.list=L;view.wol=wol;view.shown=view.keep?view.shown:8;view.keep=0;
  const risk=L.filter(h=>h.risk).length;
+ S.top={...S.top,[S.k]:{t:condText(),n:L.length,upd,L:L.filter(h=>!h.risk).slice(0,3).map(h=>{const {a,f}=saleOf(h);return {name:h.name,c:h.c,ar:h.ar,last:h.last,...(a?{a:a.id,f}:{})}})}};save();
  say(L.length.toLocaleString()+'곳이 예산에 맞아요',risk?(risk===L.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'보증금을 더 확인해야 하는 '+risk+'곳은 맨 뒤에 있어요.'):'');
  if(go){go.disabled=false;return}
  out.insertAdjacentHTML('beforeend','<div class="hits"></div>'+src);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
+const title=n=>{const [dong,name]=n||[];return /^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨'};
+const where=h=>[[sgName(h.c).split(' ').slice(1).join(' '),h.name?.[0]].filter(Boolean).join(' '),'전용 '+size(h.ar)+'㎡',h.name?.[2]&&h.name[2]+'년\u00a0지음'].filter(Boolean).join(' · ');
 const price=(r,wol)=>wol?'보증금 '+won(r[2])+' · 월세\u00a0'+won(r[3]):'전세 '+won(r[2]);
 const size=n=>+n.toFixed(2),floor=n=>!n?'층 확인 안 됨':n<0?'지하 '+-n+'층':n+'층';
 function more(from){
@@ -397,9 +407,8 @@ function more(from){
  const wol=view.wol,part=view.list.slice(from,view.shown);
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
-  const [dong,name,yr]=h.name||[];
-  return `<article class="hit" data-hit="${from+i}"><h4>${esc(/^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨')}</h4><small>${esc([sgName(h.c).split(' ').slice(1).join(' '),dong].filter(Boolean).join(' '))} · 전용 ${size(h.ar)}㎡${yr?' · '+yr+'년\u00a0지음':''}</small>
-  <strong>${price(h.last,wol)}</strong><p>${esc(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.odd?'<p class="bad">'+(h.odd>0?'같은 면적의 다른 계약('+won(h.odd)+')':'같은 단지의 다른 계약')+'과 값이 많이 달라요. 이유를 확인해 주세요.</p>':''}<p class="sale"></p></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  return `<article class="hit" data-hit="${from+i}"><h4>${esc(title(h.name))}</h4><small>${esc(where(h))}</small>
+  <strong>${price(h.last,wol)}</strong><p>${esc(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.odd?'<p class="bad">'+(h.odd>0?'같은 면적의 다른 계약('+won(h.odd)+')':'같은 단지의 다른 계약')+'과 값이 많이 달라요. 이유를 확인해 주세요.</p>':''}<p class="sale"></p><div class="acts">${heart(favId(S.k,S.type,h.c,h.ref),'data-like="'+(from+i)+'"')}</div></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */
@@ -427,8 +436,37 @@ function sales(from){
   if(!wol)p.textContent=s?'최근 매매 '+won(s[2])+' ('+s[0]+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'의 '+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
    :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':S.type==='office'?'매매와 비교하지 못했어요.':'';
   p.classList.toggle('bad',r>.9||r<.3&&!h.odd);
-  if(a&&!p.nextElementSibling?.matches('[data-fdeal]'))p.insertAdjacentHTML('afterend','<button type="button" data-fdeal="'+esc(a.id)+'" data-fsize="'+esc(s?h.ar:a.ar)+'" data-ff="'+f+'">단지 자세히 보기</button>')
+  const acts=p.nextElementSibling;if(a&&!acts.querySelector('[data-fdeal]'))acts.insertAdjacentHTML('beforeend','<button type="button" data-fdeal="'+esc(a.id)+'" data-fsize="'+esc(s?h.ar:a.ar)+'" data-ff="'+f+'">단지 자세히 보기</button>')
  }
+}
+
+/* 찜. 전세와 월세는 따로 담고, 찜할 때 보던 계약과 매매를 함께 적는다. 지운 것은 표시만 남겨 다른 기기에서 되살아나지 않게 한다. */
+const favId=(k,type,c,ref)=>[k,type,c,ref].join('-'),favs=()=>S.favs.filter(f=>!f.x).sort((a,b)=>b.at-a.at),isFav=id=>S.favs.some(f=>f.id===id&&!f.x);
+const heart=(id,attr)=>{const on=isFav(id);return `<button type="button" ${attr} aria-pressed="${on}">${on?'♥ 찜했어요':'♡ 찜하기'}</button>`};
+function setFav(f,on){const i=S.favs.findIndex(x=>x.id===f.id),v=on?{...f,x:undefined,at:Date.now(),u:window.X_rentStore?.me||undefined}:{id:f.id,x:1,at:Date.now(),u:window.X_rentStore?.me||f.u};
+ const n=JSON.parse(JSON.stringify(v));if(i<0)S.favs.push(n);else S.favs[i]=n;save();soon()}
+const peerFavs=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(FK)&&r&&!r.x&&Array.isArray(r.last)).map(([k,r])=>({...r,id:k.slice(FK.length),who:p.n})):[]};
+const ratio=f=>f.k==='jeon'&&f.s?Math.floor(f.last[2]/f.s[0]*100):0;
+const homeOf=f=>S.homes.find(h=>h.fid===f.id);
+const seen=f=>{const h=homeOf(f),n=h?ITEMS.filter(i=>h.ck[i.k]).length:0,x=h?fixes(h).length:0;return n?n+' / '+ITEMS.length+(x?', 고칠 곳 '+x+'곳':''):''};
+function favHTML(){
+ const mine=favs(),P=peerFavs(),all=[...mine,...P.filter(f=>!mine.some(m=>m.id===f.id))];
+ if(!all.length)return '<div class="say"><b>아직 찜한 집이 없어요</b><p>맞는 곳에서 찜하면 여기서 비교할 수 있어요.</p></div><button type="button" class="main" data-rtab="find">맞는 곳 찾기</button>';
+ if(view.cmp&&all.length>1){
+  const a=all.find(f=>f.id===view.a)||all[0],b=all.find(f=>f.id===view.b&&f!==a)||all.find(f=>f!==a);view.a=a.id;view.b=b.id;
+  const row=(t,g)=>'<tr><th scope="row">'+t+'</th>'+[a,b].map(f=>'<td>'+g(f)+'</td>').join('')+'</tr>',none='<small>확인 못 함</small>';
+  const pick=(f,w,no)=>`<td><span class="box"><select data-vs="${w}" aria-label="비교할 집">${all.filter(x=>x.id!==no.id).map(x=>`<option value="${esc(x.id)}"${x===f?' selected':''}>${esc(title(x.name))} ${KIND[x.k]}</option>`).join('')}</select></span></td>`;
+  return `<table class="cmp"><tbody><tr><th></th>${pick(a,'a',b)}${pick(b,'b',a)}</tr>`+row('보증금',f=>won(f.last[2]))+([a,b].some(f=>f.k==='wol')?row('월세',f=>f.k==='wol'?won(f.last[3]):'없음'):'')+row('계약일',f=>esc(f.last[0]))+row('지역',f=>esc(sgName(f.c).split(' ').slice(1).join(' ')+' '+(f.name?.[0]||'')))+row('전용면적',f=>size(f.ar)+'㎡')+row('지은 해',f=>f.name?.[2]?f.name[2]+'년':none)
+   +([a,b].some(f=>f.k==='jeon')?row('전세가율',f=>f.k==='jeon'?ratio(f)?'<span class="'+(ratio(f)>90?'bad':'')+'">'+ratio(f)+'%</span>':none:'해당 없음'):'')+row('방문 체크',f=>seen(f)||'아직')+`</tbody></table><p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요. 전세가율은 최근 매매와 비교한 값이에요.</p><button type="button" class="main" data-cmp="">찜한 집 보기</button>`
+ }
+ return `<div class="hits">${all.map(f=>{const r=ratio(f),both=!f.who&&P.find(x=>x.id===f.id);return `<article class="hit"><h4>${esc(title(f.name))}</h4><small>${esc(where(f))}</small><strong>${price(f.last,f.k==='wol')}</strong><p>${esc(f.last[0])} 계약${r?' · 전세가율 '+r+'%':''}${seen(f)?' · 방문 체크 '+seen(f):''}</p>${f.who||both?'<p>'+esc((f.who||both.who))+(both?'님도 찜했어요':'님이 찜했어요')+'</p>':''}${r>90?'<p class="bad">돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>':''}<div class="acts">${heart(f.id,'data-unlike="'+esc(f.id)+'"')}<button type="button" data-visit="${esc(f.id)}">방문 체크하기</button></div></article>`}).join('')}</div>${all.length>1?'<button type="button" class="main" data-cmp="1">비교하기</button>':'<button type="button" class="main" data-rtab="find">맞는 곳 더 찾기</button>'}<p class="note" data-kept>${kept()}</p>`
+}
+const anyFav=id=>favs().find(f=>f.id===id)||peerFavs().find(f=>f.id===id);
+/* 찜한 집을 방문 체크로 잇는다. 이미 체크하던 집이면 그 집을 열고, 빈 칸이 있으면 그 칸에 이름을 넣는다. */
+function visit(f){
+ let h=homeOf(f);
+ if(!h){h=S.homes.find(x=>!x.n&&!x.memo&&!Object.keys(x.ck).length)||newHome('');h.n=title(f.name).slice(0,30);h.fid=f.id;touch(h)}
+ S.at=h.id;view.ph='';view.g=null;save();tab='look';draw()
 }
 
 /* 방문 체크 */
@@ -447,6 +485,7 @@ function lookHTML(){
  <div style="margin-top:14px">${LOOK.map(([g,lab,L])=>{const R=L.filter(([k])=>ph.ck[k]);return R.length?`<div class="it"><b>${g}</b>${R.map(([k,t])=>`<small>${t}: ${lab[ph.ck[k]-1]||''}</small>`).join('')}</div>`:''}).join('')}</div>${ph.memo?`<p class="note">메모: ${esc(ph.memo)}</p>`:''}`;
  return `${chips}
  <label class="f">어느 집인가요<span class="box"><input data-name maxlength="30" autocomplete="off" placeholder="예) 역 앞 3층" value="${esc(h.n)}"></span></label>
+ ${!h.n&&favs().some(f=>!homeOf(f))?`<div class="chips" role="group" aria-label="찜한 집에서 고르기">${favs().filter(f=>!homeOf(f)).slice(0,6).map(f=>`<button type="button" data-visit="${esc(f.id)}">♥ ${esc(title(f.name))}</button>`).join('')}</div>`:''}
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
  <label class="f">메모<textarea data-memo maxlength="500" placeholder="집주인이 한 약속, 다시 볼 것">${esc(h.memo)}</textarea></label>
@@ -484,14 +523,14 @@ async function copy(text){
 function draw(keep){
  for(const b of dlg.querySelectorAll('header [data-rtab]'))b.setAttribute('aria-pressed',String(b.dataset.rtab===tab));
  const top=dlg.scrollTop;
- dlg.querySelector('.body').innerHTML=(tab==='find'?findHTML:tab==='look'?lookHTML:termsHTML)();
+ dlg.querySelector('.body').innerHTML=({find:findHTML,fav:favHTML,look:lookHTML,terms:termsHTML})[tab]();
  dlg.scrollTop=keep?top:0;
  if(tab==='find'){says();search()}
 }
 let wait;
 function build(){
  dlg=document.createElement('dialog');dlg.className='rentPage';dlg.setAttribute('aria-labelledby','rentTitle');
- dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
+ dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['fav','찜'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
@@ -501,7 +540,8 @@ function build(){
  });
  dlg.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
-  if('add' in d&&t.value){
+  if(d.vs){view[d.vs]=t.value;draw(true);dlg.querySelector('[data-vs="'+d.vs+'"]')?.focus({preventScroll:true})}
+  else if('add' in d&&t.value){
    if(S.sg.includes(t.value))return;
    if(S.sg.length>=3)toast('세 곳까지 찾을 수 있어서 처음 고른 곳을 뺐어요.');
    S.sg=[...S.sg,t.value].slice(-3);save();draw(true)
@@ -521,6 +561,10 @@ function click(e){
  else if(d.rtab){tab=d.rtab;draw()}
  else if(d.set){const [k,v]=d.set.split(':');S[k]=v;save();draw(true);back('[data-set="'+d.set+'"]')}
  else if(d.drop){S.sg=S.sg.filter(c=>c!==d.drop);save();draw(true);back('[data-add]')}
+ else if(d.like){const h=view.list[+d.like],id=favId(S.k,S.type,h.c,h.ref),{s}=saleOf(h);setFav({id,k:S.k,type:S.type,c:h.c,ref:h.ref,ar:h.ar,name:h.name||[],last:h.last.slice(0,view.wol?4:3),...(s?{s:[s[2],s[0]]}:{})},!isFav(id));b.outerHTML=heart(id,'data-like="'+d.like+'"');back('[data-like="'+d.like+'"]')}
+ else if(d.unlike){const f=S.favs.find(x=>x.id===d.unlike&&!x.x)||anyFav(d.unlike)||view.gone?.[d.unlike];if(!f)return;const on=!isFav(f.id);if(!on)(view.gone??={})[f.id]=f;const {who,...x}=f;setFav(x,on);b.outerHTML=heart(f.id,'data-unlike="'+esc(f.id)+'"');back('[data-unlike="'+f.id+'"]')}
+ else if(d.visit){const f=anyFav(d.visit)||view.gone?.[d.visit];if(f)visit(f)}
+ else if('cmp' in d){view.cmp=d.cmp;draw();dlg.querySelector('.body button')?.focus({preventScroll:true})}
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if('again' in d)search();
@@ -549,7 +593,7 @@ function click(e){
 }
 window.openRent=(t='find',k)=>{
  if(dlg){tab=t;draw();return}
- load();if(KIND[k]){S.k=k;save()}tab=['find','look','terms'].includes(t)?t:'find';
+ load();if(KIND[k]){S.k=k;save()}tab=['find','fav','look','terms'].includes(t)?t:'find';
  build();draw();push();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
  E()?.browseTrail?.modal(dlg,()=>window.openRent(tab))
 };
@@ -564,5 +608,16 @@ window.X_rentRow=top=>{
   :['find',k+' 찾는 중이에요',esc(v.sg.map(sgName).join(', ')),'이어서 하기'];
  return '<button type="button" class="rentHomeRow" data-rentgo="'+go+'"><span><b>'+t+'</b><small>'+d+'</small></span><i>'+b+'</i></button>'
 };
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(b)window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
+// 홈에 찾던 조건과 맞는 곳 셋을 보인다. 조건과 금액은 기기에만 있어 새 기기에서는 나오지 않는다.
+window.X_rentHome=k=>{
+ const t=stored().top?.[k];if(!t?.L?.length)return '';
+ return '<section class="rentTop"><h2>예산에 맞는 '+KIND[k]+' '+t.n.toLocaleString()+'곳</h2><p>'+t.t+'</p>'+t.L.map(h=>'<button type="button" '+(h.a?'data-fdeal="'+esc(h.a)+'" data-fsize="'+esc(h.ar)+'" data-ff="'+esc(h.f)+'"':'data-rentgo="find" data-rentkind="'+k+'"')+'><span><b>'+esc(title(h.name))+'</b><small>'+esc((h.name?.[0]||'')+' · 전용 '+size(h.ar)+'㎡\u00a0· '+h.last[0]+'\u00a0계약')+'</small></span><strong>'+(k==='wol'?won(h.last[2])+'<br>월세 '+won(h.last[3]):won(h.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="find" data-rentkind="'+k+'">모두 보기</button><p>국토교통부 신고 기준 '+esc(t.upd)+' · 지금 나온 매물이 아니에요.</p></section>'
+};
+// 아래 찜 탭. 매매 찜이 없으면(open) 전세와 월세 찜을 바로 펼친다.
+window.X_rentFavs=open=>{
+ const m=list(stored().favs).filter(f=>!f.x&&Array.isArray(f.last)).sort((a,b)=>b.at-a.at),L=[...m,...peerFavs().filter(f=>!m.some(x=>x.id===f.id))];if(!L.length)return '';
+ if(!open)return '<button type="button" class="x-fd-it" data-rentgo="fav"><b>전세와 월세 찜 '+L.length+'곳</b><small>'+esc(L.slice(0,3).map(f=>title(f.name)).join(', '))+'</small></button>';
+ return '<section class="rentTop">'+L.slice(0,10).map(f=>'<button type="button" data-rentgo="fav"><span><b>'+esc(title(f.name))+'</b><small>'+(f.who?esc(f.who)+'님 찜 · ':'')+esc(KIND[f.k]+' · 전용 '+size(f.ar)+'㎡\u00a0· '+f.last[0]+'\u00a0계약')+'</small></span><strong>'+(f.k==='wol'?won(f.last[2])+'<br>월세 '+won(f.last[3]):won(f.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="fav"'+(L.length>1?' data-rentcmp>찜한 집 비교하기':'>찜한 집 보기')+'</button><p>국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.</p></section>'
+};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
 })();

@@ -1591,6 +1591,7 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 @keyframes hcHop{50%{transform:translateY(-8px)}}
 @keyframes hcWait{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){#hcBoot::before{animation:none}}
+#browse{margin-top:4px}#gate .guestLine{padding:18px 20px 20px;text-align:left}#gate .guestLine p{margin:0 0 14px;color:var(--sub);font-size:15px;line-height:1.5}#gate .guestLine button{display:block;width:100%;min-height:52px;margin:0;border:0;border-radius:16px;background:#ff8f6b;color:#25202a;font:inherit;font-size:16px;font-weight:800}.myHub .mineID small{white-space:normal}.myHub .mineID .guestGo{width:auto;height:auto;min-height:44px;padding:0 16px;border-radius:14px;background:var(--brand,#ff8f6b);color:#25202a;font-weight:800;font-size:15px;white-space:nowrap}#mnlogin{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#fff1ea;color:#b03a15;font:inherit;font-size:15px;font-weight:800;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1734,6 +1735,102 @@ window.alert=m=>{
   let initFailed=!on;
   try{if(on){firebase.initializeApp(cfg);auth=firebase.auth();fdb=firebase.firestore()}}catch(e){initFailed=true}
 
+  // 로그인하지 않은 사람의 자료는 이 휴대전화에만 둔다. 서버와 같은 모양으로 읽고 쓰되 밖으로는 한 글자도 보내지 않는다.
+  const GKEY='izip-guest',GU={uid:'guest',displayName:'',email:'',providerData:[],metadata:{}},realAuth=auth;
+  let GUEST=false;
+  const guestDB=(()=>{
+    const read=()=>{try{const v=JSON.parse(localStorage.getItem(GKEY));return v&&typeof v.docs==='object'&&v.docs?v:{docs:{}}}catch{return {docs:{}}}};
+    const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+    const wake=v=>Array.isArray(v)?v.map(wake):v&&typeof v==='object'?Number.isFinite(v.__at)?{toMillis:()=>v.__at,toDate:()=>new Date(v.__at)}:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,wake(x)])):v;
+    const meta={fromCache:false,hasPendingWrites:false},ops={delete:()=>({__op:'del'}),serverTimestamp:()=>({__at:Date.now()}),arrayUnion:(...a)=>({__op:'add',a}),arrayRemove:(...a)=>({__op:'cut',a})};
+    const put=(o,k,v)=>{if(v?.__op==='del')delete o[k];else if(v?.__op)o[k]=v.__op==='add'?[...new Set([...(o[k]||[]),...v.a])]:(o[k]||[]).filter(x=>!v.a.includes(x));else o[k]=copy(v)};
+    const merge=(o,v)=>{for(const [k,x] of Object.entries(v))if(x&&typeof x==='object'&&!Array.isArray(x)&&!x.__op&&!('__at' in x)){if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};merge(o[k],x)}else put(o,k,x)};
+    const subs=new Set(),tell=()=>{for(const s of [...subs])s.run()};
+    // 문의, 초대, 통계는 계정이 있어야 한다. 여기 적어 두고 보낸 척하지 않는다.
+    const mine=p=>/^(users\/guest$|couples\/guest(\/|$)|private\/guest\/)/.test(p);
+    const commit=list=>{
+      if(!GUEST)throw Object.assign(Error(),{code:'unauthenticated'});
+      if(list.some(w=>!mine(w.p)))throw Object.assign(Error(),{code:'permission-denied'});
+      if(!list.length)return;
+      const all=read();
+      for(const w of list){
+        if(w.t==='del'){delete all.docs[w.p];continue}
+        const o=w.t==='up'||w.merge?all.docs[w.p]||{}:{};
+        if(w.t==='up')for(const [k,v] of Object.entries(w.v)){const path=k.split('.'),last=path.pop();let t=o;for(const q of path)t=t[q]&&typeof t[q]==='object'?t[q]:(t[q]={});put(t,last,v)}
+        else if(w.merge)merge(o,w.v);else for(const [k,v] of Object.entries(w.v))put(o,k,v);
+        all.docs[w.p]=o
+      }
+      localStorage.setItem(GKEY,JSON.stringify(all));queueMicrotask(tell)
+    };
+    const snapDoc=(p,docs)=>{const v=docs[p];return {id:p.split('/').at(-1),ref:doc(p),exists:v!==undefined,data:()=>v===undefined?undefined:wake(v),metadata:meta}};
+    const snapAll=(p,docs,test)=>{const list=Object.keys(docs).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(k=>snapDoc(k,docs)).filter(test);return {docs:list,size:list.length,empty:!list.length,forEach:f=>list.forEach(f),metadata:meta}};
+    const listen=(make,key)=>(...a)=>{
+      const fn=a.find(x=>typeof x==='function');let old=null,live=true;
+      const s={run(){if(!live||!GUEST||ended)return;const docs=read().docs,now=key(docs);if(now===old)return;old=now;fn(make(docs))}};
+      subs.add(s);setTimeout(()=>s.run(),0);return ()=>{live=false;subs.delete(s)}
+    };
+    const doc=p=>({id:p.split('/').at(-1),path:p,get:async()=>snapDoc(p,read().docs),set:async(v,o)=>commit([{t:'set',p,v,merge:o?.merge}]),update:async v=>commit([{t:'up',p,v}]),delete:async()=>commit([{t:'del',p}]),
+      onSnapshot:listen(d=>snapDoc(p,d),d=>d[p]===undefined?'none':JSON.stringify(d[p]))});
+    const list=(p,test=()=>true)=>({get:async()=>snapAll(p,read().docs,test),doc:id=>doc(p+'/'+(id||Math.random().toString(36).slice(2,14))),where:(k,_,v)=>list(p,d=>test(d)&&d.data()[k]===v),
+      onSnapshot:listen(d=>snapAll(p,d,test),d=>JSON.stringify(Object.entries(d).filter(([k])=>k.startsWith(p+'/'))))});
+    const pen=w=>({get:async ref=>ref.get(),set:(ref,v,o)=>{w.push({t:'set',p:ref.path,v,merge:o?.merge})},update:(ref,v)=>{w.push({t:'up',p:ref.path,v})},delete:ref=>{w.push({t:'del',p:ref.path})}});
+    let turn=Promise.resolve();
+    addEventListener('storage',e=>{if(e.key===GKEY)tell()});
+    return {ops,read,doc,collection:p=>list(p),batch(){const w=[];return {...pen(w),commit:async()=>commit(w)}},
+      runTransaction(fn){const job=turn.then(async()=>{const w=[],v=await fn(pen(w));commit(w);return v});turn=job.catch(()=>{});return job},
+      waitForPendingWrites:async()=>{},disableNetwork:async()=>{},enableNetwork:async()=>{}}
+  })();
+  // 로그인한 적이 있는 휴대전화나 초대를 받은 사람에게는 예전처럼 로그인 화면을 먼저 보인다.
+  const guestFirst=()=>{try{const was=localStorage.getItem('hc-account');return !incoming&&!badLink&&!isInvite()&&!socialNote&&!localStorage.getItem('izip-member')&&(!was||was==='guest')}catch{return false}};
+  async function startGuest(){
+    GUEST=true;auth={currentUser:GU,signOut:async()=>{}};const srv=fdb;fdb=guestDB;
+    try{
+      const docs=guestDB.read().docs;
+      if(!docs['users/guest']||!docs['couples/guest']){await guestDB.doc('users/guest').set({cid:'guest'});await guestDB.doc('couples/guest').set({members:['guest'],names:{}})}
+      localStorage.removeItem('izip-member')
+    }catch{GUEST=false;auth=realAuth;fdb=srv;return false}
+    // 서버를 기다리지 않아 너무 빨리 들어올 수 있다. 화면과 나뉜 파일을 다 읽은 뒤에 연다.
+    if(document.readyState!=='complete')await new Promise(go=>{if(document.readyState==='loading')addEventListener('DOMContentLoaded',go,{once:true});else go()});
+    if(ended)return true;
+    if(realAuth.currentUser){GUEST=false;auth=realAuth;fdb=srv;await resumeAuth(realAuth.currentUser);return true}
+    await resumeAuth(GU);return true
+  }
+  window.hcGuest=()=>GUEST;
+  const askLogin=window.hcAskLogin=why=>{if(ended)return;showLogin(why)};
+  // 로그인하면 기기 자료가 비워지므로 옮길 것을 먼저 따로 둔다.
+  const DEVKEEP=['hc-aap','hc-akb','hc-rent','hc-home-kind','hc-spot-pick','hc-zone','hc-ck','hc-quiet','hc-path'];
+  function keepGuestDevice(){try{const all=guestDB.read();all.dev=Object.fromEntries(DEVKEEP.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!=null));localStorage.setItem(GKEY,JSON.stringify(all))}catch{}}
+  const guestLoad=()=>{const all=guestDB.read(),d=all.docs,m=d['couples/guest/marks/guest']||{},homes=Object.entries(m.items||{}).filter(([k,v])=>k.startsWith('apt-')&&v?.i==='yes').length;return {all,d,m,homes,pro:d['couples/guest/profile/couple'],any:Object.keys(m.items||{}).length>0||!!d['couples/guest/profile/couple']||Object.keys(all.dev||{}).some(k=>k==='hc-aap'||k==='hc-akb'||k==='hc-rent')}};
+  // 계정에 이미 있는 것은 바꾸지 않고 비어 있는 자리에만 옮긴다. 서버에서 다시 읽어 확인한 뒤에만 기기 것을 지운다.
+  async function moveGuest(uid,space){
+    const g=guestLoad();if(!g.any||g.all.skip===uid)return;
+    const base='couples/'+space,has=await timed(fdb.doc(base+'/profile/couple').get({source:'server'})),solo=CPL?.members?.length===1,pro=!!g.pro&&!has.exists&&solo;
+    const what=[g.homes?'찜한 집 '+g.homes+'곳':'',pro?'소득과 집 찾기 조건':''].filter(Boolean).join(', ')||'입력한 내용';
+    if(!window.hcOwnsDevice?.())return;
+    if(!await window.X_ask('이 휴대전화에 입력한 내용을 계정으로 옮길까요?\n'+what+(has.exists?'을 더해요. 계정에 저장된 소득과 조건은 바꾸지 않아요.':'을 옮기면 휴대전화를 바꿔도 남아요.')+(g.pro&&!has.exists&&!solo?' 소득과 조건은 상대와 함께 보는 정보라 옮기지 않아요.':''),'옮기기')){
+      try{const all=guestDB.read();all.skip=uid;localStorage.setItem(GKEY,JSON.stringify(all))}catch{}return
+    }
+    const to=p=>p==='couples/guest/marks/guest'?base+'/marks/'+uid:p.startsWith('couples/guest/profile/')?base+p.slice(13):p.startsWith('private/guest/')?'private/'+uid+p.slice(13):null;
+    const move=Object.keys(g.d).filter(p=>to(p)&&(p!=='couples/guest/profile/couple'||pro)&&(solo||!p.startsWith('couples/guest/profile/')));
+    try{
+      const wrote=await timed(fdb.runTransaction(async tx=>{
+        const now=new Map();for(const p of move)now.set(p,await tx.get(fdb.doc(to(p))));
+        if(ME?.uid!==uid||CID!==space||!window.hcOwnsDevice?.())throw Error('session');
+        const out=[];
+        for(const p of move){
+          const v=g.d[p],cur=now.get(p),ref=fdb.doc(to(p));
+          if(p.endsWith('/marks/guest')){const old=cur.exists?cur.data():{},next={...old,...(!old.who&&v.who?{who:v.who}:{}),items:{...(v.items||{}),...(old.items||{})}};tx.set(ref,next);out.push(ref)}
+          else if(!cur.exists){tx.set(ref,p.endsWith('/profile/couple')?{...v,by:uid,_rev:1}:{...v,...(v.by==='guest'?{by:uid}:{})});out.push(ref)}
+        }
+        return out
+      }),18000);
+      for(const ref of wrote)if(!(await timed(ref.get({source:'server'}))).exists)throw Error('check');
+      for(const [k,v] of Object.entries(g.all.dev||{}))if(localStorage.getItem(k)==null)localStorage.setItem(k,v);
+      if(pro)localStorage.removeItem('hc-first');
+      localStorage.removeItem(GKEY);location.reload()
+    }catch{window.X_toast?.('아직 옮기지 못했어요. 입력한 내용은 이 휴대전화에 그대로 있어요. 앱을 다시 열면 이어서 옮길 수 있어요.')}
+  }
+
   // Only retain public catalog parameters when crossing browser/login boundaries.
   const cleanSize=raw=>typeof raw==='string'&&/^\d{1,4}(?:\.\d{1,6})?$/.test(raw)&&Number(raw)>0&&Number(raw)<=1500?Number(raw):null;
   window.catalogLinkTarget=(raw=location.href)=>{
@@ -1768,7 +1865,7 @@ window.alert=m=>{
   function installLoginHelp(){
     const button=$i('glogin');if(!button)return;
     if(INAPP)addressHelp();
-    if(!incoming&&window.catalogLinkTarget()){
+    if(!incoming&&!GUEST&&window.catalogLinkTarget()){
       const note=document.createElement('p');note.textContent='로그인 후 공유된 단지를 찾습니다.';
       button.before(note);
     }
@@ -1790,7 +1887,7 @@ window.alert=m=>{
     const btn=$i('glogin'),m=$i('lgmsg');if(!btn||btn.disabled)return;
     btn.disabled=true;m.textContent='Google 계정을 선택해 주세요.';
     const returnNotice=()=>{
-      if(!document.hidden&&btn.isConnected&&!auth.currentUser){
+      if(!document.hidden&&btn.isConnected&&!realAuth.currentUser){
         m.textContent='로그인이 끝나지 않았다면 계정 선택 창을 확인하거나 다시 시도하세요.';
         addressHelp()
       }
@@ -1798,11 +1895,11 @@ window.alert=m=>{
     document.addEventListener('visibilitychange',returnNotice);
     try{
       const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
-      const result=await timed(auth.signInWithPopup(provider),60000);
-      if(btn.isConnected&&result?.user&&auth.currentUser?.uid===result.user.uid)resumeAuth(result.user)
+      const result=await timed(realAuth.signInWithPopup(provider),60000);
+      if(btn.isConnected&&result?.user&&realAuth.currentUser?.uid===result.user.uid)resumeAuth(result.user)
     }catch(e){
       if(!btn.isConnected)return;
-      if(auth.currentUser){resumeAuth(auth.currentUser);return}
+      if(realAuth.currentUser){resumeAuth(realAuth.currentUser);return}
       if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/popup-closed-by-user','auth/cancelled-popup-request','timeout','auth/web-storage-unsupported'].includes(e.code)){
         m.textContent=(e.code==='auth/popup-closed-by-user'?'로그인 창이 닫혔어요. ':'로그인을 확인하지 못했어요. ')+(/iPhone|iPad|iPod/.test(UA)?'Safari':'기본 브라우저')+'에서 이 주소를 열거나 다시 시도하세요.';
         addressHelp()
@@ -1841,7 +1938,7 @@ window.alert=m=>{
     act('note')
   }
 
-  const $i=id=>document.getElementById(id),head=t=>`<img src="icons/apple-180-brand-v64.png" alt=""><h2>${t}</h2>`,FV=()=>firebase.firestore.FieldValue;
+  const $i=id=>document.getElementById(id),head=t=>`<img src="icons/apple-180-brand-v64.png" alt=""><h2>${t}</h2>`,FV=()=>GUEST?guestDB.ops:firebase.firestore.FieldValue;
   const rnd=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(8)).forEach(v=>c+=a[v%a.length]);return c};
   const ready=f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f):f();
   const showPreparing=()=>{if(!$i('hcBoot'))gate('<p id="hcBoot" role="status">앱을 준비하고 있어요</p>')};
@@ -1940,10 +2037,11 @@ window.alert=m=>{
       }
     }catch(e){note.textContent=socialError(e)}
   }
-  const showLogin=()=>ready(()=>{gate(head('이집볼까')+`<p class="gateLede">예산에 맞는 집을 찾고, 비교하고,<br>결정하는 것까지 도와드려요.</p>`+`<div class="loginMethods"><p class="methodText">${providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자 써도 되고, 둘이 함께 써도 돼요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='로그인 후 초대 번호를 확인하고 직접 수락해 주세요.';$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
+  const showLogin=(why='')=>ready(()=>{gate(head('이집볼까')+`<p class="gateLede">${why||'예산에 맞는 집을 찾고, 비교하고,<br>결정하는 것까지 도와드려요.'}</p>`+`<div class="loginMethods"><p class="methodText">${providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자 써도 되고, 둘이 함께 써도 돼요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='로그인 후 초대 번호를 확인하고 직접 수락해 주세요.';else{const go=document.createElement('button');go.type='button';go.id='browse';go.className='sub';go.textContent=GUEST?'로그인 없이 계속 보기':'로그인 없이 둘러보기';$i('lgmsg').after(go);go.onclick=async()=>{if(GUEST){gate('');return}go.disabled=true;try{localStorage.removeItem('izip-member')}catch{}if(!await startGuest()){go.disabled=false;$i('lgmsg').textContent='이 브라우저에서는 저장할 수 없어 로그인이 필요해요.'}}}$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
 
   addEventListener('hashchange',()=>{
     if(!isInvite()||ended)return;
+    if(GUEST){receiveInvite();showLogin();return}
     if(ownsSession){
       history.replaceState(history.state,'',location.pathname+location.search);
       alert('현재 계정의 공간을 유지했어요. 다른 계정으로 연결하려면 로그아웃한 뒤 초대 링크를 다시 열어 주세요.');return
@@ -2032,6 +2130,7 @@ window.alert=m=>{
         if(result==='existing'){existingSpace(u,res);return}
         keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){res(u);return}
+        if(guestLoad().any){res(u);return}
         gate(head('가입이 끝났어요')+'<p>모은 돈과 연봉만 알려 주면 집을 추천해 드려요.</p><button id="cgo" class="pri">내 정보 입력하기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 자산의 합계, 찜, 메모를 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
         // 새로 가입한 사람은 앱에 들어가기 전에 내 정보부터 적는다. 이미 쓰던 사람에게는 적용하지 않는다.
@@ -2059,6 +2158,7 @@ window.alert=m=>{
   ready(()=>{const el=document.getElementById('policy-text');if(el)el.innerHTML=AG.find(x=>x[0]==='pri')[3]});
   let answers=null;
   async function needAgree(u){
+    if(GUEST){answers={uid:u.uid,a:{}};return false}
     const d=await timed(fdb.doc('users/'+u.uid).get({source:'server'}));
     if(auth.currentUser?.uid!==u.uid)throw Error('session');
     const a=d.data()?.agree||{};
@@ -2353,6 +2453,7 @@ window.alert=m=>{
       let firstAuth=true;
       resumeAuth=async u=>{
         if(ended)return;
+        if(GUEST&&entered){if(!u||u.uid===GU.uid)return;keepGuestDevice();retireSession(true);return}
         clearTimeout(timeout);
         if(u&&ME?.uid===u.uid)return; if(!u&&!entered){ME=null;CID=null;CPL=null} const seq=++generation;
         if(entered){if(!u||ME?.uid!==u.uid)retireSession(true);return}
@@ -2363,7 +2464,7 @@ window.alert=m=>{
             firstAuth=false;
             if(await backSoc(u)||seq!==generation)return;
           }
-          if(!u){if(cold)holdPrices();purgeDevice();showLogin();return}
+          if(!u){if(guestFirst()&&await startGuest())return;if(seq!==generation)return;if(cold)holdPrices();purgeDevice();showLogin();return}
           ME=u;
           showPreparing();
           const must=await needAgree(u);if(seq!==generation)return;
@@ -2474,7 +2575,8 @@ window.alert=m=>{
               return true
             });
             startPresence({space,uid,peerOf:()=>calendarPeer,nameOf:id=>peerNames[id],alive:()=>window.hcOwnsDevice()});
-            entered=true;gate('');res(v);
+            entered=true;gate('');res(v);ready(()=>{const b=$i('mnlogin');if(b)b.hidden=!GUEST});
+            if(!GUEST){try{localStorage.setItem('izip-member','1')}catch{}addEventListener('couple-ready',()=>setTimeout(()=>moveGuest(uid,space).catch(()=>{}),1200),{once:true})}
             for(const node of document.querySelectorAll('script[type="application/x-hc-private"]')){
               const live=document.createElement('script');live.textContent=node.textContent;node.replaceWith(live)
             }
@@ -2583,6 +2685,7 @@ window.alert=m=>{
   };
   const ico=window.homeIcon=k=>'<svg class="hmIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
   const acctMask=window.acctMask=()=>{
+    if(GUEST)return '로그인 전';
     const name=Array.from(String(auth.currentUser?.displayName||'').trim());
     if(cfg.apiKey==='demo-local')return '체험 계정';return name.length?name[0]+'*'+(name.length===3?name[2]:''):'내 계정'
   };
@@ -2590,12 +2693,20 @@ window.alert=m=>{
     if(ended)return;
     const u=ME.uid,acc=auth.currentUser;
     if(!acc||acc.uid!==u)return;
+    if(GUEST){
+      const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.91</div></section>');
+      $i('accountBack').onclick=back;$i('guestIn').onclick=()=>askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');
+      $i('editInfo').onclick=()=>{back();window.editMyHome(0)};$i('editCommute').onclick=()=>{back();window.editMyHome(1)};
+      $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
+      return
+    }
     const r=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
     gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header>'+
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.92</div></section>');
+    '<div class="version">이집볼까 · v105.97</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2657,6 +2768,7 @@ window.alert=m=>{
     }
   }
   async function panel(){
+    if(GUEST){askLogin('함께 볼 사람을 연결하려면<br>로그인이 필요해요.');return}
     if(busy)return;
     const u=ME.uid,ref=fdb.doc('couples/'+CID);
     let c;
@@ -3293,7 +3405,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.92.68455f493197';
+  const installed='v105.97.8157668b9f5e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3347,7 +3459,7 @@ window.alert=m=>{
 </script>
 <header>
   <div class="wrap" style="padding-bottom:0">
-    <div class="hd"><button id="hbr" type="button" aria-label="이집볼까 홈으로" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><img src="icons/apple-180-brand-v64.png" alt="" id="hlogo" style="object-fit:cover"><span style="min-width:0;display:flex;flex-direction:column"><h1 style="margin:0">이집볼까</h1><small id="hnm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;font-weight:600"></small></span></button><div id="brp" hidden style="position:absolute;left:0;top:calc(100% - 8px);z-index:60;width:min(300px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"><b style="font-size:15px">사진·이름 바꾸기</b><img id="brprev" alt="" hidden style="width:72px;height:72px;border-radius:18px;object-fit:cover;display:block;margin:10px 0 0"><label class="btn spup" style="margin-top:10px">사진 고르기<input type="file" id="brfile" accept="image/*" hidden></label><input id="brname" class="owi" maxlength="20" placeholder="우리 이름" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-brsave="1" style="flex:1;border:0;white-space:nowrap">저장</button><button class="btn" data-brsave="0" style="flex:1;border:0;background:var(--soft);color:var(--ink);white-space:nowrap">기본으로</button></div><p class="nt" style="margin:8px 0 0">제목 이집볼까는 그대로 · 바꾼 사진과 이름은 앱 그림과 앱 이름에도 적용돼요</p></div><small id="upd">기준 2026.12.20(일) · LH·GH·SH·청약홈 공고 확인</small><button id="nbell" hidden aria-label="알림" aria-expanded="false" style="position:relative;border:0;background:none;padding:6px;margin-left:4px;cursor:pointer;color:inherit;line-height:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><i id="nbn" style="position:absolute;right:0;top:0;min-width:16px;height:16px;border-radius:8px;background:#e03131;color:#fff;font:700 13px/16px sans-serif;text-align:center"></i></button><div id="npn" hidden style="position:absolute;right:0;top:calc(100% - 8px);z-index:60;width:min(320px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"></div><button class="mnb" id="mnb" style="display:none" aria-label="관리자 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden><button type="button" id="brandEdit" aria-expanded="false" aria-controls="brp">사진·이름 바꾸기</button>
+    <div class="hd"><button id="hbr" type="button" aria-label="이집볼까 홈으로" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><img src="icons/apple-180-brand-v64.png" alt="" id="hlogo" style="object-fit:cover"><span style="min-width:0;display:flex;flex-direction:column"><h1 style="margin:0">이집볼까</h1><small id="hnm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;font-weight:600"></small></span></button><div id="brp" hidden style="position:absolute;left:0;top:calc(100% - 8px);z-index:60;width:min(300px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"><b style="font-size:15px">사진·이름 바꾸기</b><img id="brprev" alt="" hidden style="width:72px;height:72px;border-radius:18px;object-fit:cover;display:block;margin:10px 0 0"><label class="btn spup" style="margin-top:10px">사진 고르기<input type="file" id="brfile" accept="image/*" hidden></label><input id="brname" class="owi" maxlength="20" placeholder="우리 이름" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-brsave="1" style="flex:1;border:0;white-space:nowrap">저장</button><button class="btn" data-brsave="0" style="flex:1;border:0;background:var(--soft);color:var(--ink);white-space:nowrap">기본으로</button></div><p class="nt" style="margin:8px 0 0">제목 이집볼까는 그대로 · 바꾼 사진과 이름은 앱 그림과 앱 이름에도 적용돼요</p></div><small id="upd">기준 2026.12.20(일) · LH·GH·SH·청약홈 공고 확인</small><button id="nbell" hidden aria-label="알림" aria-expanded="false" style="position:relative;border:0;background:none;padding:6px;margin-left:4px;cursor:pointer;color:inherit;line-height:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><i id="nbn" style="position:absolute;right:0;top:0;min-width:16px;height:16px;border-radius:8px;background:#e03131;color:#fff;font:700 13px/16px sans-serif;text-align:center"></i></button><div id="npn" hidden style="position:absolute;right:0;top:calc(100% - 8px);z-index:60;width:min(320px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"></div><button type="button" id="mnlogin" data-guest-login hidden>로그인</button><button class="mnb" id="mnb" style="display:none" aria-label="관리자 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden><button type="button" id="brandEdit" aria-expanded="false" aria-controls="brp">사진·이름 바꾸기</button>
 <button class="rf" id="rf"><span aria-hidden="true">↻</span> 새로고침 · 누락 확인</button></div></div>
   </div>
 </header>
@@ -3395,7 +3507,7 @@ window.alert=m=>{
   <footer class="ftr">
 
     <details name="ftr"><summary>이용 안내</summary><p>이 서비스는 공개 자료(국토교통부 실거래가, 청약홈, LH·GH·SH 공고, 카카오·오픈스트리트맵 지도)를 모아 보여주는 참고용 정보입니다. 중개나 투자 권유가 아니며, 계약·청약 전에는 반드시 공고문과 국토교통부 실거래가에서 다시 확인해 주세요. 대출·세금 계산은 2026년 12월 기준 근사치입니다.</p><p>매수 가능가, 추천 등급(적극 신청 등), 혜택 대상 판정, 저축·생활비 권장액은 입력한 값으로 계산한 추정이며 금융·세무·법률 자문이 아닙니다. 대출 가능 여부와 한도는 금융회사 심사로, 혜택 대상 여부는 담당 기관 심사로 정해집니다. 이 정보를 바탕으로 한 결정과 그 결과는 이용자 본인의 책임입니다.</p></details>
-    <details name="ftr"><summary>개인정보 처리 안내</summary><p>로그인 정보와 공동 자료는 서버에 저장됩니다. 이 기기에도 일부 정보가 저장됩니다. 내 위치는 단추를 누른 때만 가까운 단지를 찾는 데 쓰고, 저장하거나 서버로 보내지 않습니다.</p><div id="policy-text"></div></details>
+    <details name="ftr"><summary>개인정보 처리 안내</summary><p>로그인 정보와 공동 자료는 서버에 저장됩니다. 이 기기에도 일부 정보가 저장됩니다. 로그인하지 않고 쓰면 입력한 내용은 이 기기에만 저장되고 서버로 보내지 않습니다. 내 위치는 단추를 누른 때만 가까운 단지를 찾는 데 쓰고, 저장하거나 서버로 보내지 않습니다.</p><div id="policy-text"></div></details>
   <details name="ftr"><summary>이용약관</summary><p><b>서비스</b> 공개 자료를 모아 이용자의 조건에 맞춰 정리해 보여주는 정보 서비스입니다. 부동산 중개, 대출 판매·중개, 투자 자문을 하지 않습니다.<br><b>자료의 한계</b> 실거래가·공고·대출 요건은 원자료 기관의 사정으로 늦거나 틀릴 수 있습니다. 계약·청약·대출 신청 전에는 원자료와 담당 기관에서 다시 확인해야 합니다.<br><b>책임</b> 화면의 순위·등급·가능 여부는 입력값으로 계산한 추정입니다. 이를 바탕으로 한 결정과 결과는 이용자 본인의 책임입니다.<br><b>이용자가 지킬 것</b> 다른 사람의 정보를 허락 없이 입력하지 않습니다. 후기·댓글에 허위 사실이나 남을 비방하는 내용을 쓰지 않습니다.<br><b>가입·계정</b> 로그인한 뒤 씁니다. 한 사람이 한 계정을 쓰고, 계정 관리는 본인 책임입니다. 남의 계정을 쓰거나 빌려줄 수 없습니다.<br><b>함께 볼 사람 연결</b> 두 사람이 모두 동의해야 연결되고, 한쪽이 끊으면 바로 함께 보기가 멈춥니다.<br><b>요금</b> 무료입니다. 유료 기능이 생기면 쓰기 전에 값과 조건을 알립니다.<br><b>알림</b> 받겠다고 한 사람에게만 보내며 언제든 끌 수 있습니다. 광고 알림은 따로 동의를 받습니다.<br><b>내가 쓴 글</b> 후기·댓글의 권리는 쓴 사람에게 있고, 서비스 안에서 보여주는 데만 씁니다. 지워 달라고 하면 지웁니다.<br><b>글 관리</b> 약관에 어긋난 후기·댓글은 알리지 않고 가리거나 지울 수 있습니다.<br><b>이용 제한·종료</b> 약관을 어기면 이용을 막을 수 있고, 이용자는 언제든 탈퇴할 수 있습니다.<br><b>멈춤</b> 점검·장애·원자료 기관의 사정으로 잠시 멈출 수 있고, 미리 알 수 있으면 공지합니다.<br><b>권리</b> 화면 구성·등급 계산 방식의 권리는 운영자에게, 원자료의 권리는 각 기관에 있습니다. 허락 없이 베끼거나 자동으로 긁어 가거나 되팔 수 없습니다.<br><b>책임의 한계</b> 무료 정보 서비스로서, 운영자의 고의나 큰 잘못이 없는 한 이용으로 생긴 손해를 책임지지 않습니다.<br><b>다툼</b> 대한민국 법을 따르고, 소송은 민사소송법이 정한 법원에서 합니다.<br><b>외부 연결</b> 네이버·카카오 등 다른 서비스로 가는 연결은 그 서비스의 약관을 따르며, 그곳의 내용은 책임지지 않습니다.<br><b>변경</b> 약관이 바뀌면 시행 7일 전에 화면 위 공지로 알립니다.<br><b>시행</b> 2026년 12월 19일</p></details>
     <details name="ftr"><summary>광고·제휴</summary><p>'광고' 표시가 붙은 내용은 광고주가 비용을 내고 올린 것입니다. 추천 순위와 등급은 광고와 관계없이 같은 기준으로 계산합니다.<br><b>중개소 매물 광고</b> 매물의 내용과 거래 책임은 표시된 중개사무소에 있습니다. 사무소 이름·대표자·등록번호·연락처를 함께 표시합니다.<br><b>대출 정보</b> 공개된 상품 요건을 정리한 참고 자료이며, 특정 상품의 판매·중개가 아니고 수수료를 받지 않습니다.</p></details>
     </footer>
@@ -4476,7 +4588,7 @@ function admBtn(){const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.api
 function setupHTML(){
  const w=iAm(),p=PRO||{},a=window.mySession?.();
  const row=(ic,title,value,action)=>`<button type="button" ${action}><i>${hubIcon(ic)}</i><span>${title}<small>${esc(value)}</small></span><b aria-hidden="true">›</b></button>`;
- const status=typeof a?.mkt==='boolean'?'마케팅 수신 '+(a.mkt?'동의':'거부'):'로그인, 약관, 알림 설정';
+ const status=typeof a?.mkt==='boolean'?'마케팅 수신 '+(a.mkt?'동의':'거부'):window.hcGuest?.()?'로그인, 입력한 내용 지우기':'로그인, 약관, 알림 설정';
  let body='';
  if(!PRO)body=row('home',window.hcLinked?.()?'공동 조건 입력':'집 찾기 조건 입력','직장과 예산을 한 번에 설정해요','data-start-home');
  else if(!w)body='<p class="nt">위에서 본인을 선택하면 내 정보를 확인할 수 있어요.</p>';
@@ -4489,8 +4601,9 @@ function setupHTML(){
  }
  if(window.hcLinked?.())body+='<button type="button" data-setup-basic><i>'+hubIcon("home")+'</i><span>내 기본 조건<small id="basicsLabel">'+myBasics.label()+'</small></span><b aria-hidden="true">›</b></button>';
  else if(window.hcOwnsDevice?.())body+=row('heart','함께 볼 사람 초대하기','링크를 보내면 찜과 예산을 함께 봐요','data-hub="couple"');
- return `<section class="mySummary"><h3>내 집 찾기 정보</h3>${body}${row('gear','계정과 동의 내역',status,'data-hub="setting"')}</section>`
+ return `<section class="mySummary"><h3>내 집 찾기 정보</h3>${body}${row('gear',window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역',status,'data-hub="setting"')}</section>`
 }
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-guest-login]'))window.hcAskLogin?.('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.')});
 window.updateMySummary=()=>{if(!editPro&&tab==='us')renderUs()};
 let editPro=false,profileSaving=false,backToVs=false;
 function incCard(){
@@ -4828,6 +4941,7 @@ function rentGuideHTML(k){
  const v=rentState(),L=x=>Array.isArray(x)?x:[],seen=L(v.homes).filter(h=>Object.keys(h?.ck||{}).length),t=HKIND[k],go=x=>'data-rentgo="'+x+'" data-rentkind="'+k+'"';
  const S=[
   {name:'찾기',ok:L(v.sg).length>0&&v.own!==''&&v.own!=null||seen.length>0,ic:'route',t:'맞는 '+t+'를 찾아볼까요?',gain:k==='wol'?'보증금과 월세, 지역만 입력하면 돼요.':'보증금과 지역만 입력하면 돼요.',b:'맞는 곳 찾기',act:go('find')},
+  {name:'찜',ok:L(v.favs).some(f=>!f.x)||seen.length>0,ic:'heart',t:'마음에 드는 집을 찜해요',gain:'찜한 집끼리 비교할 수 있어요.',b:'맞는 곳 보기',act:go('find')},
   {name:'방문',ok:seen.length>0,ic:'date',t:'보러 간 집을 체크해요',gain:'벽지와 수압부터 관리비까지 빠짐없이 봐요.',b:'방문 체크하기',act:go('look')},
   {name:'특약',ok:L(v.cases).length>0,ic:'book',t:'필요한 특약을 골라요',gain:'내 상황에 맞는 문장을 골라 복사할 수 있어요.',b:'특약 고르기',act:go('terms')},
   {name:'계약',ok:false,ic:'home',t:t+' 계약 준비하기',gain:'보증금을 지키는 순서대로 알려 드려요.',b:'계약 체크리스트 보기',act:'data-rent-deal="'+k+'"'}];
@@ -4866,7 +4980,7 @@ function coachNow(){
   if(houseMode==='mine')return {t:'마음에 드는 집을 찜해 보세요.'};
   return {t:!mapSpot.sd?'보고 싶은 시도를 눌러 보세요.':!mapSpot.sg?'구나 시를 하나 골라 보세요.':'집을 누르면 시세와 내 예산을 볼 수 있어요.'}
  }
- if(v==='fav')return !n?{t:'마음에 드는 집을 찜하면 여기에 모여요.',b:'집 보기',act:job.id==='like'?job.act:'data-hub="map"'}:n<2?{t:'한 곳 더 고르면 비교할 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>3?go:{t:'비교할 집을 골라 보세요.'};
+ if(v==='fav')return !n&&window.X_rentFavs?.()?{t:'방문할 때 하나씩 확인해 보세요.',b:'방문 체크하기',act:'data-rentgo="look"'}:!n?{t:'마음에 드는 집을 찜하면 여기에 모여요.',b:'집 보기',act:job.id==='like'?job.act:'data-hub="map"'}:n<2?{t:'한 곳 더 고르면 비교할 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>3?go:{t:'비교할 집을 골라 보세요.'};
  if(v==='rank')return RK==='vs'?(VSL.length<2?{t:'찜한 집 두 곳을 골라 비교해 보세요.',b:'찜 보기',act:'data-hub="fav"'}:i===4||i===5?{t:'먼저 방문할 집을 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
  if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?{t:'이 순서대로 가 보면 돼요.',b:'이 순서로 방문하기',act:'data-path="course"'}:{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력하세요.'};
@@ -4994,7 +5108,7 @@ document.addEventListener('click',async e=>{
  }
  const deal=window.X_dealAt?.();
  if(deal?.id===id)window.X_dealShow(id,deal.ar);else if($('sheet').open&&cur==='apt:'+id){justLiked=v==='yes'&&patch.i?id:v==='go'?justLiked:'';aSheet()}else if(tab==='apt')renderApt();
- toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?'처음으로 되돌렸어요.':v==='yes'?'찜했어요.':'추천에서 뺐어요. 찜 화면에서 되돌릴 수 있어요.')
+ toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?'처음으로 되돌렸어요.':v==='yes'?'찜했어요.'+guestHint():'추천에서 뺐어요. 찜 화면에서 되돌릴 수 있어요.')
 });
 // 단지 화면 맨 아래에 늘 붙어 있는 단추. 고른 뒤에는 다음에 할 일로 바뀐다.
 const WHY={price:'값이 부담돼요',far:'출근이 멀어요',town:'동네가 아쉬워요',small:'집이 작아요',old:'낡았어요'};
@@ -5423,7 +5537,7 @@ function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null;
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>나</span><span>상대</span></span>':'<i>'+hubIcon('person')+'</i>';
- return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<b>'+name+'</b><small>'+esc([session?.kind,session?.email].filter(Boolean).join(' · '))+'</small></div><button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button></div>'+
+ return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인하기</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+
  (showing==null?'':'<button type="button" class="myr" id="peerShow" role="switch" aria-checked="'+showing+'">'+hubIcon('person')+'<span>내 접속을 상대에게 보이기</span><b>'+(showing?'켜짐':'꺼짐')+'</b></button>')+moneyShow()+
  (soloOn()&&!ourDates.used()?'':ourDates.row())+'</div>'
@@ -6668,7 +6782,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.92';let isAdmin=false;
+const BUILD='v105.97';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6780,6 +6894,7 @@ function threadList(){
   }
 }
 window.openSupport=()=>{
+ if(window.hcGuest?.()){window.hcAskLogin('답변을 받으려면<br>로그인이 필요해요.');return}
  $('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');cur='__support';
  $('sh').innerHTML='<div class="shh"><h2 id="s-title" style="margin:0">문의와 답변</h2><button class="x" id="close" aria-label="닫기">×</button></div>'+
  '<form id="rq" class="supportForm"><label for="rqi">새 문의</label><textarea id="rqi" required maxlength="300" rows="3" placeholder="궁금한 점을 입력해 주세요"></textarea><p>연락처·주소·소득 등 개인정보는 적지 마세요.</p><button class="btn" type="submit">문의 보내기</button></form>'+
@@ -7584,6 +7699,8 @@ function aClass(a){
   const gap=q.best.ok?0:-q.best.gap,sv=mSave(),soon=gap&&sv?Math.ceil(gap/sv):0;
   return{bad,unk,q,P,lo,hi,ok:q.best.ok,soon:soon&&soon<=24?soon:0};
 }
+// 로그인하지 않은 사람에게 처음 찜했을 때 한 번만 알린다.
+const guestHint=window.X_guestHint=()=>{if(!window.hcGuest?.()||store.get('hc-guest-hint',0))return '';store.set('hc-guest-hint',1);return ' 로그인하면 휴대전화를 바꿔도 남아요.'};
 const mSave=()=>{
   const m=MO(),n=Number(m.monthly);
   return zeroSaving(m)?0:Number.isFinite(n)&&n>0?n:null;
@@ -7862,7 +7979,7 @@ function trustNote(a,row){
  if(commuters().some(w=>!aCm(a,w)?.real))miss.push('출근 시간');
  if(!NAT?.direct)miss.push('직거래 여부');
  const c=aClass(a),short=shortfall(a,c),b=c.q?.best,pay=b?.pay?'<small class="payLine"><b>매달 갚을 돈</b> 약 '+Math.round(b.pay).toLocaleString()+'만 · <span class="nb">빌릴 돈 '+kr(b.amt)+'</span><br><span class="loanHow">'+loanHow(b)+'</span></small>':b?.ok?'<small class="payLine"><b>대출</b> 없이 살 수 있어요</small>':'';
- return pay+'<small class="trustWhy"><b>추천 이유</b> '+(row?.best?.length?row.best.map(esc).join('<br>'):[a.yr>1900&&homeAge(a)<=30?a.yr+'년 준공':'예산 안','최근 3개월 비교할 거래 '+trustRows(a).use.length+'건'+(trustRows(a).more?' 이상':'')].join(' · '))+'</small>'+(short?'<small class="trustWhy trustBad"><b>아쉬운 점</b> '+short+'</small>':'')+'<small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
+ return pay+'<small class="trustWhy"><b>추천 이유</b> '+(row?.best?.length?row.best.map(t=>esc(t).replace(/(\d+년 준공|\d+평|약 [\d,]+만)/g,'<span class="nb">$1</span>')).join('<br>'):[a.yr>1900&&homeAge(a)<=30?a.yr+'년 준공':'예산 안','최근 3개월 비교할 거래 '+trustRows(a).use.length+'건'+(trustRows(a).more?' 이상':'')].join(' · '))+'</small>'+(short?'<small class="trustWhy trustBad"><b>아쉬운 점</b> '+short+'</small>':'')+'<small class="trustMiss"><b>확인 안 됨</b> '+miss.join(', ')+'</small>'
 }
 // 추천의 이유와 아쉬운 점은 확인된 사실로만 적는다. 모르는 것은 이유로 쓰지 않는다.
 const homeAge=a=>a.yr>1900?now.getFullYear()-a.yr:null;
@@ -9223,7 +9340,7 @@ let STOK=false,DBI=false;const stGo=()=>{if(!PRO&&!OURS())try{renderApt()}catch(
 function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CONFIG?.apiKey&&(!db||!me||!canWrite))return '<p class="off">계정의 저장 권한을 확인하고 있습니다. 연결이 끊겼다면 다시 열어 주세요.</p>';const LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
   const opt=NAT?'<option value="">직장 지역 선택</option>'+Object.entries(NAT.d).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([cd,g])=>`<option value="${cd}">${esc(sd+' '+g[0])}</option>`).join('')}</optgroup>`).join(''):'<option value="">불러오는 중…</option>';
   const one=(i,ph)=>`<fieldset class="st1"><legend>${i?'함께 살 사람 <small>(혼자면 비워 두세요)</small>':'나'}</legend><input name="nm${i}" maxlength="8" placeholder="불러 드릴 이름 (${ph})" autocomplete="off" aria-label="${i?'함께 살 사람':'내'} 이름">${LG&&i?'<small>'+(window.hcLinked?.()?'상대가 자기 계정에서 입력해요.':'연결하면 그 사람이 직접 입력해요.')+'</small>':`${jobChoice(String(i),false)}${window.KAKAO_JS_KEY?`<div><input name="wkq${i}" autocomplete="off" placeholder="직장: 회사 이름이나 주소로 검색" aria-label="${i?'함께 살 사람':'내'} 직장 검색"></div>`:`<select name="wk${i}" aria-label="${i?'함께 살 사람':'내'} 직장 지역"${NAT?'':' disabled'}>${opt}</select>`}<label class="stn"><input name="inc${i}" inputmode="numeric" placeholder="연봉 (세전)" aria-label="${i?'함께 살 사람':'내'} 연봉"><span>만원</span></label>`}</fieldset>`;
-  return `<form class="stc" id="sf0"><div class="inHead"><h3>${firstRun()?'내 정보를 알려 주세요':'내 조건 입력하기'}</h3><p>아는 것만 입력해도 돼요. 나중에 마이에서 바꿀 수 있어요.</p></div>
+  return `<form class="stc" id="sf0"><div class="inHead"><h3>${firstRun()?'내 정보를 알려 주세요':'내 조건 입력하기'}</h3><p>아는 것만 입력해도 돼요. ${window.hcGuest?.()?'입력한 내용은 이 휴대전화에만 저장돼요.':'나중에 마이에서 바꿀 수 있어요.'}</p></div>
   <div class="intake"><label>모은 돈<small>살 수 있는 집값을 계산해요</small><input name="save" inputmode="numeric" placeholder="예) 8000"><em>만원</em></label>
   <label>세전 연봉<small>대출 한도와 매달 갚을 돈을 계산해요</small><input name="inc0" inputmode="numeric" placeholder="예) 4000"><em>만원</em></label>
   <label class="workSearch">직장<small>집마다 출근 시간을 알려 드려요</small>${window.KAKAO_JS_KEY?'<input name="wkq0" autocomplete="off" placeholder="회사 이름이나 주소"><button type="button" class="workLookup" data-office-search>찾기</button>':`<select name="wk0"${NAT?'':' disabled'}>${opt}</select>`}</label>${jobChoice("0",false)}</div>
@@ -11405,7 +11522,7 @@ function doorsHome(recent,bar,search,note){
  const way=firstRun()?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
  const kind=firstRun()?'buy':homeKind();
- if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+rentGuideHTML(kind)+search+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+rentGuideHTML(kind)+search+(window.X_rentHome?.(kind)||'')+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
  return `<section id="firstHome" class="twoDoors">
   ${firstRun()?'':kindBar()}
   ${low?'':way}
@@ -11514,9 +11631,9 @@ function paintApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeou
    if(hcIntake&&form&&!PRO&&vw==='list'){s.replaceChildren(nav,s.querySelector('.cleanBack'),form)}
   }
   if(ASEG==='fav'&&vw==='list'){
-   const saved=favOrder(APT.filter(a=>hearts(a.id).length));
+   const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`<h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${heartNotice()}${saved.length?favCompare():''}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(rgT(a))} ${esc(a.jb||'')}</span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">나는 관심 없음'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button><div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?vsButton(a):mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">관심 없음</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div>`).join(''):heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>마음에 드는 집을 찜해 보세요.</p>'}${passedHTML()}`);return
+   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(rgT(a))} ${esc(a.jb||'')}</span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">나는 관심 없음'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button><div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?vsButton(a):mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">관심 없음</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>마음에 드는 집을 찜해 보세요.</p>'}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
@@ -12267,7 +12384,7 @@ document.addEventListener('click',async ev=>{
      if(window.hcPairMember(me))OPEN.add('share-opinion-'+a.id)
     }
     if(b.dataset.exactAr&&!window.useExactSize(b.dataset.apt,Number(b.dataset.exactAr)))return;cur='apt:'+b.dataset.apt;aSheet();$('sheet').showModal()}
-  else if(b.dataset.heart){const k='apt-'+b.dataset.heart,on=mk(me,k).i==='yes';if(await saveMine(k,{i:on?'':'yes'},b))toast(on?'찜에서 뺐어요':'찜했어요'+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''))}
+  else if(b.dataset.heart){const k='apt-'+b.dataset.heart,on=mk(me,k).i==='yes';if(await saveMine(k,{i:on?'':'yes'},b))toast(on?'찜에서 뺐어요':'찜했어요'+guestHint()+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''))}
   else if(b.dataset.amv){AMV=b.dataset.amv;store.set('hc-amv',AMV);if(MV[AMV][1])MAPC=MV[AMV][1].slice();else mapFit();mapDraw();document.querySelectorAll('[data-amv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.amv===AMV))}
   else if(b.dataset.mz){mapZoom(+b.dataset.mz)}
 
@@ -14661,7 +14778,7 @@ document.addEventListener('click',async e=>{
     const note=dlg.querySelector('.fd-heart-note');
     if(note)note.textContent='';
     if(!await saveMine(k,on?{i:''}:(h&&h.f!=null?{i:'yes',nf:h.f}:{i:'yes'}),b))return;
-    const now2=saved(id);if(now2!==on){KS=null;try{natMerge()}catch(_){}if(now2)toast('찜했어요'+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''))}
+    const now2=saved(id);if(now2!==on){KS=null;try{natMerge()}catch(_){}if(now2)toast('찜했어요'+(window.X_guestHint?.()||'')+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''))}
     if(DCUR?.id===id&&dlg.open)openDeal(DCUR.id,DCUR.ar);
   }
   else if(d.fdopen){
