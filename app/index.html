@@ -2731,7 +2731,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.181</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.182</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2742,7 +2742,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.181</div></section>');
+    '<div class="version">이집볼까 · v105.182</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3441,7 +3441,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.181.ee59a950425c';
+  const installed='v105.182.61430fa33461';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4185,7 +4185,7 @@ function bens(){
   const homes=[...new Set(WHO.map(w=>(PRO?.home?.[w]||'').split(' ')[0]).filter(Boolean))].join('·');
   return [
    {n:'결혼세액공제 (1인 50만 원)',w:'2026.12.31까지 혼인신고 시 합산 100만 원 세액공제 · 2027년 연장 미정',st:done?'yes':left?'soon':'no',y:done?'혼인신고 완료 · 내년 초 연말정산에서 공제':`연내 혼인신고 시 적용 · ${left}일 남음`,u:'https://www.nts.go.kr'},
-   {n:'신혼부부 디딤돌 구입대출',w:'부부합산 연소득 8,500만 이하 · 순자산 5.11억 이하 · 6억 이하, 85㎡ 이하 집 · 한도 3.2억(LTV 70%) · '+(I&&ddr(I,30)[0]?`우리 합산 소득이면 30년 연 ${(ddr(I,30)[0]-.2).toFixed(2)}~${ddr(I,30)[0]}%`:'금리는 소득별')+'',st:!I?'check':I>8500&&!one(6000)?'no':mar?'yes':'soon',y:!I?'연봉 입력 필요':(I>8500&&one(6000)?'합산은 넘지만 한 사람이 6,000만 이하라 그 사람 이름으로 가능':`부부합산 ${I.toLocaleString()}만`)+(mar?'':' · 결혼 3개월 전부터 신청 가능'),u:DD},
+   {n:'신혼부부 디딤돌 구입대출',w:'부부합산 연소득 8,500만 이하 · 순자산 5.11억 이하 · 6억 이하, 85㎡ 이하 집 · 한도 3.2억(LTV 70%) · '+(I&&ddr(I,30)[0]?`${ourW()} 소득이면 30년 연 ${(ddr(I,30)[0]-.2).toFixed(2)}~${ddr(I,30)[0]}%`:'금리는 소득별')+'',st:!I?'check':I>8500&&!one(6000)?'no':mar?'yes':'soon',y:!I?'연봉 입력 필요':(I>8500&&one(6000)?'합산은 넘지만 한 사람이 6,000만 이하라 그 사람 이름으로 가능':`부부합산 ${I.toLocaleString()}만`)+(mar?'':' · 결혼 3개월 전부터 신청 가능'),u:DD},
    {n:'생애최초 디딤돌 구입대출',w:'연소득 7,000만 이하 · 5억 이하 집 · 한도 2.4억 · 결혼 전 혼자 명의는 3억·60㎡ 이하 집, 한도 2억',st:!m.first||!I?'check':I<=7000?'yes':'no',y:m.first?(I?`${sumT} ${I.toLocaleString()}만 · 기준 7,000만`:'연봉 입력 필요'):'집을 가져본 적이 없으면 확인해 보세요',u:DD},
    {n:'보금자리론',w:'연소득 7,000만 이하(신혼은 합산 8,500만) · 6억 이하 집 · 한도 '+(m.first?'4.2억(생애최초)':'3.6억')+' · DSR을 보지 않아요 · 30년 연 '+brt(30).toFixed(1)+'%, 합산 7,000만 이하 신혼은 '+(brt(30)-.3).toFixed(1)+'%(2026년 12월)',...(mar?{st:!I?'check':I<=8500||one(7000)?'yes':'no',y:!I?'연봉 입력 필요':I<=8500?`부부합산 ${I.toLocaleString()}만`:one(7000)?'합산은 넘지만 한 사람이 7,000만 이하라 가능':'소득 기준 초과'}:{st:!I?'check':one(7000)?'yes':'no',y:!I?'연봉 입력 필요':one(7000)?'결혼 전에는 한 사람 이름으로 신청':'연소득 7,000만 초과'}),u:'https://bank.hf.go.kr/IBMN01M002'},
    {n:'생애최초 취득세 감면',w:'처음 집을 사면 취득세 최대 200만 원 감면 · 12억 이하 주택 · '+(lone?'한 번만':'부부 합쳐 1번')+'.',st:m.first?'yes':'check',y:m.first?(lone?'집을 가져본 적 없음':'둘 다 집을 가져본 적 없음'):'집을 가져본 적이 없으면 해당돼요',u:'https://v.daum.net/v/Pnub8PRf5k'},
@@ -4206,7 +4206,7 @@ function benCard(inBen){
   const lone=soloOn(),wed=v=>lone&&MO().plan==='미정'&&/신혼부부 디딤돌|신혼부부전용|신생아 특례/.test(v.n);
   const o={yes:0,soon:1,check:2,no:3},DUP=/결혼세액공제|취득세 감면|청년월세|청년주택드림|청약통장 소득공제|지자체 신혼부부 전세대출/,b=bens().filter(v=>!DUP.test(v.n)).sort((p,q)=>o[p.st]-o[q.st]);
   return (inBen?'':`<h3 style="margin-top:28px">받을 수 있는 대출·특공 <span class="src" style="text-decoration:none">${b.filter(v=>v.st==='yes').length}개 해당</span></h3><button class="link" data-tab="ben" style="margin:0 0 6px">세금·적금·생활 혜택은 혜택 탭에서 ›</button>`)
-   +(F=>{const M=b.filter(v=>!wed(v)),W=b.filter(wed),a=M.filter(v=>v.st==='yes'||v.st==='soon'),r=M.filter(v=>v.st==='check'||v.st==='no');return a.map(F).join('')+(W.length?`<details class="more"><summary>결혼하면 볼 수 있는 것 ${W.length}개</summary><div class="mb" style="padding-left:12px">${W.map(F).join('')}</div></details>`:'')+(r.length?`<details class="more"><summary>나머지 ${r.length}개<span class="pk">확인 필요 · 해당 안 됨</span></summary><div class="mb" style="padding-left:12px">${r.map(F).join('')}</div></details>`:'')})(v=>fold('b-'+v.n,v.n,`<p style="margin:0 0 6px;font-size:14px">${esc(v.w)}</p><p class="off" style="font-size:13px">${esc(v.y||'')}</p>${v.u?`<a class="src" href="${esc(v.u)}" target="_blank" rel="noopener">자세히</a>`:''}`,BS[v.st][0],BS[v.st][1]))
+   +(F=>{const M=b.filter(v=>!wed(v)),W=b.filter(wed),a=M.filter(v=>v.st==='yes'||v.st==='soon'),r=M.filter(v=>v.st==='check'||v.st==='no');return a.map(F).join('')+(W.length?`<details class="more"><summary>결혼하면 볼 수 있는 것 ${W.length}개</summary><div class="mb" style="padding-left:12px">${W.map(F).join('')}</div></details>`:'')+(r.length?`<details class="more"><summary>나머지 ${r.length}개<span class="pk">확인 필요 · 해당 안 됨</span></summary><div class="mb" style="padding-left:12px">${r.map(F).join('')}</div></details>`:'')})(v=>fold('b-'+v.n,v.n,`${(L=>L.length>1?`<ul class="bw2">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p style="margin:0 0 6px;font-size:14px">${esc(v.w)}</p>`)(v.w.split(/ · (?![^(]*\))/))}<p class="off" style="font-size:13px">${esc(v.y||'')}</p>${v.u?`<a class="src" href="${esc(v.u)}" target="_blank" rel="noopener">자세히</a>`:''}`,BS[v.st][0],BS[v.st][1]))
    +`<small style="display:block;margin-top:8px;color:var(--sub);font-size:13px">2026년 12월 기준 · 금리·한도 변동, 신청 전 기금e든든·마이홈포털 확인</small>`;
 }
 function insCard(){
@@ -6921,7 +6921,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.181';let isAdmin=false;
+const BUILD='v105.182';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11586,7 +11586,10 @@ function renderBen(){
   const ages=(lone?[lone]:WHO).map(age).filter(v=>v!=null),nowB=ages.length?Math.min(50,Math.max(20,Math.floor(Math.max(...ages)/10)*10)):0,BB=+(store.get('hc-bage',0))||nowB,inB=b=>{if(!BB)return true;const g=b.ag||[19,64];return g[0]<=BB+9&&g[1]>=BB};
   const planned=MO().plan&&MO().plan!=='미정';
   // 혼자 쓰는 사람에게 아직 없는 상대의 판정을 보이지 않는다.
-  const L=benList().filter(b=>!b.go&&inB(b)).map(b=>lone?{...b,el:b.el.filter(([w])=>w===lone)}:b),iam=WHO.includes(nm(me))?nm(me):null,stOf=(w,id)=>{const u=people().find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0};
+  // 한 지역 사람만 받는 혜택은 그 지역에 살거나 그 지역을 고른 사람에게만 보인다.
+  const LOCAL={sny:/성남/,yib:/용인/,ggt:/경기/,gwd:/경기/},homeOf=w=>PRO?.home?.[w]||'',who=lone?[lone]:WHO;
+  const spots=[...who.map(homeOf),...who.some(w=>homeOf(w)&&inGG(w))?['경기']:[],...NATSEL.map(areaLabel),...(AF.rg||[])].join(),here=b=>!LOCAL[b.id]||LOCAL[b.id].test(spots);
+  const L=benList().filter(b=>!b.go&&inB(b)&&here(b)).map(b=>lone?{...b,el:b.el.filter(([w])=>w===lone)}:b),iam=WHO.includes(nm(me))?nm(me):null,stOf=(w,id)=>{const u=people().find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0};
   const cats=['전체','할 일','완료'],cat0=cats.includes(BCAT)?BCAT:'전체';
   const todo=b=>b.el.some(([w,[k]])=>k!=='x'&&k!=='-'&&k!=='f'&&stOf(w,b.id)<2);
   const stRow=b=>{const E0=b.el.filter(([w,[k]])=>k!=='x'&&k!=='-'&&k!=='f'),EO=E0.filter(([w,[k]])=>k==='o'),E=EO.length?EO:E0;if(!E.length||b.go||BEVT[b.id])return '';return `<div class="bst2">${E.map(([w])=>{const on=stOf(w,b.id)>=2;return w===iam&&canWrite?`<button class="bsw${on?' on':''}" data-bst="${b.id}:${on?0:4}" aria-pressed="${on}">${on?'✓':'○'} 신청했어요</button>`:`<em class="${on?'g':''}">${on?'✓ ':''}${lone?'':w+' '}${on?'신청했어요':'신청 전'}</em>`}).join('')}</div>`};
@@ -11594,8 +11597,7 @@ function renderBen(){
   const NOB=b=>!b.go&&!b.el.some(([,[k]])=>k!=='x');
   const V=L.filter(b=>cat0==='전체'||(cat0==='할 일'?todo(b):cat0==='완료'?fin(b):b.c===cat0));
   // 집을 구하는 데 쓰는 것을 먼저, 나머지는 접어 둔다. 결혼 혜택은 결혼 계획을 고른 사람에게만 앞에 둔다.
-  const yongin=/용인/.test(WHO.map(w=>PRO?.home?.[w]||'').join()+(AF.rg||[]).join());
-  const forHome=b=>b.id==='yib'?yongin:b.c==='집'||['rtx','csd','sny'].includes(b.id)||planned&&['gft','mtc','nlh'].includes(b.id);
+  const forHome=b=>b.c==='집'||['rtx','csd','sny'].includes(b.id)||planned&&['gft','mtc','nlh'].includes(b.id);
   const homeFirst=['buy','hds','yib','gft'];V.sort((p,q)=>(homeFirst.indexOf(p.id)+1||9)-(homeFirst.indexOf(q.id)+1||9));
   s.innerHTML=`  <details class="allc" data-k="b-loan"${OPEN.has('b-loan')?' open':''}><summary>대출과 특별공급 <small>내 조건으로 확인</small></summary>${benCard(true)}</details>
   ${ages.length?'':'<p class="nt">생년월일을 입력하면 나이에 맞는 혜택만 보여 드려요. <button type="button" class="subGo" data-myed="s0">생년월일 입력하기</button></p>'}
@@ -11612,6 +11614,7 @@ function renderBen(){
     const sec=(f,open)=>{const a1=A1.filter(f),a2=A2.filter(f),a3=A3.filter(f);return GP.map(([t,g])=>{const X=a1.filter(g);return X.length?`<p class="cgh">${t} <small>${X.length}</small></p>`+X.map(one).join(''):''}).join('')+(a2.length?(open?`<p class="cgh">조건이 맞는지 확인할 것 <small>${a2.length}</small></p>`+a2.map(one).join(''):`<details class="allc"><summary>조건 확인 필요 <small>${a2.length}개</small></summary>${a2.map(one).join('')}</details>`):'')+(a3.length?`<p class="cgh">앞으로 받을 혜택 <small>${a3.length}</small></p>`+a3.map(one).join(''):'')};
     const home=sec(forHome,true),rest=R.filter(b=>!forHome(b));
     return (home||'<p class="empty">집과 관련해 해당하는 혜택이 없어요</p>')+(rest.length?`<details class="allc" data-k="b-rest"${OPEN.has('b-rest')?' open':''}><summary>그 밖의 혜택 <small>${rest.length}개 · 저축, 교통, 건강</small></summary>${sec(b=>!forHome(b),false)}</details>`:'')})()}
+  ${who.every(homeOf)?'':'<p class="nt" style="margin-top:12px">사는 곳을 입력하면 지역 혜택도 보여 드려요. <button type="button" class="subGo" data-myed="s1">사는 곳 입력하기</button></p>'}
   ${V.some(NOB)?`<details class="allc"><summary>해당 없음 <small>${V.filter(NOB).length}개</small></summary>${V.filter(NOB).map(b=>`<p class="nob"><b>${esc(b.n)}</b><small>${esc((b.el.find(([,[k]])=>k==='x')||[,[,'']])[1][1])}</small></p>`).join('')}</details>`:''}
   <details class="allc" data-k="b-gov"${OPEN.has('b-gov')?' open':''}><summary>실제 대상인지 공식 조회 <small>본인 인증 1회</small></summary><p class="nt" style="margin:4px 0 8px">아래 판정은 입력한 정보로 계산한 예상이에요. 실제 대상 여부는 정부 조회가 정확해요.</p>${[['정부24 보조금24','로그인하면 내가 받을 수 있는 정부·지자체 혜택이 자동으로 나와요','https://www.gov.kr/portal/rcvfvrSvc/main'],['복지로 맞춤형 급여 안내','복지 혜택 대상이 되면 알려줘요','https://www.bokjiro.go.kr'],['청약홈 청약 자격 확인','통장 가입 기간·무주택 기간·당첨 사실 조회','https://www.applyhome.co.kr'],['홈택스 연말정산 미리보기','세액공제가 실제로 얼마 적용되는지 계산','https://www.hometax.go.kr'],['건강보험공단 검진 대상 조회','올해 검진 대상인지 확인','https://www.nhis.or.kr']].map(([t,d,u])=>`<a class="myr" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;box-sizing:border-box"><span style="flex:1">${t}<small style="display:block;font-weight:500;color:var(--sub);font-size:13px">${d}</small></span><span aria-hidden="true">›</span></a>`).join('')}<p class="nt" style="margin:8px 0 0">조회 결과에 맞춰 아래에서 내 이름 단추를 눌러 두세요</p></details>
   <p class="nt" style="margin-top:16px">2026.12 기준 · 신청은 해당 기관에서 하고, 신청 전 공고를 확인하세요</p>${window.hcPlacement("benefit")}`}
