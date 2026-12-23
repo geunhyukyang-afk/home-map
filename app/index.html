@@ -2067,6 +2067,14 @@ window.alert=m=>{
     CID=cid;CPL=c.data();return cid
   }
 
+  // 관리자가 이용을 멈춘 계정. 확인하지 못하면 평소처럼 연다. 쓰는 것은 저장 규칙이 막는다.
+  const STOPS={spam:'광고나 도배로 확인됐어요.',abuse:'다른 사람에게 피해를 준 것으로 확인됐어요.',fake:'거짓 신고나 문의로 확인됐어요.'};let stopped=false;
+  const stopOf=u=>GUEST?null:timed(fdb.doc('blocked/'+u.uid).get({source:'server'})).then(s=>s.exists?s.data():null,()=>null);
+  function showStop(x){
+    stopped=true;
+    gate(head('이용이 멈춰 있어요')+'<p>'+(STOPS[x.why]||'이용 약관을 지키지 않은 것으로 확인됐어요.')+' 적어 둔 내용은 그대로 있어요.</p><button id="stopAgain" class="pri">다시 확인하기</button><button id="stopOut">다른 계정으로 로그인</button><button id="stopSet" class="sub">계정 설정과 탈퇴</button>');
+    $i('stopAgain').onclick=()=>location.reload();$i('stopOut').onclick=()=>auth.signOut();$i('stopSet').onclick=()=>settings(()=>showStop(x))
+  }
   // Invitations never establish membership just by opening a URL.
   function existingSpace(u,res){
     const own=incoming&&CPL?.code===incoming&&CPL.members[0]===u.uid;
@@ -2469,10 +2477,12 @@ window.alert=m=>{
           if(!u){if(guestFirst()&&await startGuest())return;if(seq!==generation)return;if(cold)holdPrices();purgeDevice();showLogin();return}
           ME=u;
           showPreparing();
-          const must=await needAgree(u);if(seq!==generation)return;
+          const stop=stopOf(u),must=await needAgree(u);if(seq!==generation)return;
           if(must)await showAgree(u);
           if(seq!==generation)return;
           const linked=await loadCouple(u);if(seq!==generation)return;
+          const held=await stop;if(seq!==generation)return;
+          if(held){showStop(held);return}
           const finish=v=>{if(seq!==generation)return;if(entered||!CID||ME?.uid!==u.uid||auth.currentUser?.uid!==u.uid)return;
             const space=CID,uid=u.uid;
             const owns=()=>localStorage.getItem('hc-account')===uid&&localStorage.getItem('hc-space')===space;
@@ -2706,7 +2716,7 @@ window.alert=m=>{
     const r=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
     gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header>'+
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
-    (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
+    (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
     '<div class="version">이집볼까 · v105.101</div></section>');
     $i('maskName').textContent=acctMask();
@@ -2714,7 +2724,7 @@ window.alert=m=>{
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
     $i('maskPhone').textContent=tel.length>=8?'••• •••• '+tel.slice(-4):'연결 정보 없음';
     $i('accountBack').onclick=back;renderSocial(acc);
-    if(CID){
+    if(CID&&!stopped){
       $i('editInfo').onclick=()=>{back();window.editMyHome(0)};
       $i('editCommute').onclick=()=>{back();window.editMyHome(1)};
       $i('linkInfo').onclick=()=>{back();panel()}
