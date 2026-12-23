@@ -1,4 +1,4 @@
-"""Walking minutes from every published home to the stations around it, along the foot network of OpenStreetMap.
+"""Walking minutes from every published home to the stations and schools around it, along the foot network of OpenStreetMap.
 OpenStreetMap data is © OpenStreetMap contributors (ODbL): it may be stored and published with that credit.
 usage: walk.py extract.osm.pbf [app folder]"""
 import heapq,json,math,re,sys
@@ -7,6 +7,7 @@ from pathlib import Path
 
 PACE=67          # metres a minute, 4 km/h; waiting at crossings is not counted
 LIMIT=30*PACE    # nothing further than half an hour is published
+SCHOOL=20*PACE   # the same limit for schools
 DOOR=500         # an entrance belongs to the nearest station, and only within this distance
 GAP=250          # a home further than this from any path is left out
 CELL=.002        # degrees, about 200 m
@@ -80,11 +81,11 @@ class Paths:
                     g=metres(p,(u[0]+dy*t,u[1]+(v[1]-u[1])*t))
                     if g<=far:out.append((g,a,b,d*t,d*(1-t)))
         return sorted(out)
-    def reach(self,starts,limit=LIMIT):
+    def reach(self,starts,limit=LIMIT,near=150):
         """{node: metres} walked from any of the starting points."""
         dist={};heap=[]
         for p in starts:
-            s=self.spots(p,150)
+            s=self.spots(p,near)
             if s:g,a,b,x,y=s[0];heap+=[(g+x,a),(g+y,b)]
         heapq.heapify(heap)
         while heap:
@@ -135,8 +136,8 @@ def complete(official,found):
         out.append([n,[line] if line else [],round(p[0],5),round(p[1],5)]);added.append(n)
     return out,added
 
-def minutes(P,stations,doors,homes):
-    """{home: [[station number, minutes], ...]} with the four nearest, nearest first."""
+def minutes(P,stations,doors,homes,limit=LIMIT,top=4,near=150,snap=None):
+    """{home: [[station number, minutes], ...]} with the nearest ones first."""
     S=Near(.01)
     for i,s in enumerate(stations):S.add((s[2],s[3]),i)
     mine=defaultdict(list)
@@ -145,19 +146,44 @@ def minutes(P,stations,doors,homes):
         if d<=DOOR:mine[i].append(p)
     H=Near(.01)
     for p in homes:H.add(p,p)
-    snap={};out=defaultdict(list)
+    snap={} if snap is None else snap;out=defaultdict(list)
     for i,s in enumerate(stations):
-        at=(s[2],s[3]);L=[p for q,p in H.around(at,3) if metres(at,p)<=LIMIT+DOOR]
+        at=(s[2],s[3]);L=[p for q,p in H.around(at,3) if metres(at,p)<=limit+DOOR]
         if not L:continue
-        dist=P.reach(mine[i] or [at])
+        dist=P.reach(mine[i] or [at],limit,near)
         for p in L:
             if p not in snap:snap[p]=P.spots(p)
             for g,a,b,x,y in snap[p]:
                 d=min(dist.get(a,9e9)+x,dist.get(b,9e9)+y)+g
                 if d<9e8:
-                    if d<=LIMIT:out[p].append((d,i))
+                    if d<=limit:out[p].append((d,i))
                     break
-    return {p:[[i,max(1,math.ceil(d/PACE))] for d,i in sorted(v)[:4]] for p,v in out.items()},mine
+    return {p:[[i,max(1,math.ceil(d/PACE))] for d,i in sorted(v)[:top]] for p,v in out.items()},mine
+
+def regions(app):
+    """{number of the nationwide file: positions in it}, so that a phone only loads the area it is looking at."""
+    out=defaultdict(set)
+    for f in sorted((app/'nat').glob('*.json')):
+        n=re.fullmatch(r'o?(\d+)',f.stem)
+        if n:out[n[1]]|={tuple(e['ll']) for e in json.loads(f.read_text()) if e.get('ll')}
+    return out
+
+LEVELS=(('초등학교',2),('중학교',1),('고등학교',1))
+def school_files(P,schools,parts,snap=None):
+    """{number: {'s': [[name, first letter of the level, lat, lng], ...], 'at': {home: [school, minutes, ...]}}}, by level
+    and then by distance. A home that no path reaches is left out, one without a school in reach gets an empty list."""
+    homes=set().union(*parts.values());snap={} if snap is None else snap;found=defaultdict(list)
+    for kind,top in LEVELS:
+        L=[[s[0],kind[0],s[3],s[4]] for s in schools if s[1]==kind]
+        for p,v in minutes(P,L,[],homes,SCHOOL,top,GAP,snap)[0].items():found[p]+=[(L[i],m) for i,m in v]
+    out={}
+    for n,at in parts.items():
+        used={};row={}
+        for p in sorted(at):
+            if p not in snap:snap[p]=P.spots(p)
+            if snap[p]:row[f'{p[0]},{p[1]}']=[x for s,m in found.get(p,()) for x in(used.setdefault(tuple(s),len(used)),m)]
+        out[n]={'s':[list(s) for s in used],'at':row}
+    return out
 
 def main(pbf,app=Path('app')):
     official=json.loads((app/'facts/stations.json').read_text());homes=places(app)
@@ -165,7 +191,7 @@ def main(pbf,app=Path('app')):
     for p in homes:H.add(p,1)
     cells=set(H.grid);wide={(a+i,b+j) for a,b in cells for i in(-1,0,1) for j in(-1,0,1)}
     P,doors,found=read(pbf,lambda p:H.cell(p) in wide)
-    stations,added=complete(official,found);out,mine=minutes(P,stations,doors,homes)
+    snap={};stations,added=complete(official,found);out,mine=minutes(P,stations,doors,homes,snap=snap)
     # A home with a station nearby but no way there within half an hour is written with nothing, so that it is not
     # mistaken for one that has not been looked at yet.
     used=sorted({i for v in out.values() for i,_ in v});S=Near(.01);at={}
@@ -174,12 +200,19 @@ def main(pbf,app=Path('app')):
         if p in out:at[f'{p[0]},{p[1]}']=[x for i,m in out[p] for x in(i,m)]
         elif any(metres(p,q)<=LIMIT for q,_ in S.around(p,3)):at[f'{p[0]},{p[1]}']=[]
     info={'homes':len(homes),'near':len(out),'stations':len(stations),'doors':sum(map(len,mine.values())),'without':sum(1 for i in used if not mine.get(i)),'added':sorted(set(added)),'nodes':len(P.at)}
-    return {'st':stations,'at':at},info
+    schools=school_files(P,json.loads((app/'facts/schools.json').read_text()),regions(app),snap)
+    info['schools']=sum(len(v['s']) for v in schools.values());info['near_school']=sum(1 for v in schools.values() for x in v['at'].values() if x)
+    return {'st':stations,'at':at},schools,info
 
 if __name__=='__main__':
-    app=Path(sys.argv[2] if len(sys.argv)>2 else 'app');data,info=main(sys.argv[1],app)
+    app=Path(sys.argv[2] if len(sys.argv)>2 else 'app');data,schools,info=main(sys.argv[1],app)
     print(json.dumps(info,ensure_ascii=False))
     # A broken extract must not empty the file people are using.
     target=app/'facts/walk.json';old=json.loads(target.read_text())['at'] if target.exists() else {}
     if len(data['at'])<max(1000,len(old)*.9):sys.exit('too few homes, kept the last file')
     target.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
+    (app/'facts/school').mkdir(exist_ok=True)
+    for n,v in schools.items():
+        target=app/f'facts/school/{n}.json';old=json.loads(target.read_text())['at'] if target.exists() else {}
+        if len(v['at'])<len(old)*.9:sys.exit(f'too few homes near schools in {n}, kept the last file')
+        target.write_text(json.dumps(v,ensure_ascii=False,separators=(',',':')))

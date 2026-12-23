@@ -147,6 +147,11 @@ class Walk(unittest.TestCase):
         st=[['갑',[],37.5,127.0]];home=(37.507,127.0002)
         far,_=walk.minutes(self.road(),st,[],[home]);near,_=walk.minutes(self.road(),st,[(37.5015,127.0)],[home])
         self.assertEqual((far,near),({home:[[0,12]]},{home:[[0,10]]}))
+    def test_schools_by_level(self):
+        near,off=(37.507,127.0002),(37.6,127.0);sc=[['가','초등학교','',37.5,127.0],['나','초등학교','',37.504,127.0],['다','중학교','',37.503,127.0],['라','고등학교','',37.7,127.0]]
+        out=walk.school_files(self.road(),sc,{'1':{near,off},'2':{near}})
+        self.assertEqual(out['1'],{'s':[['나','초',37.504,127.0],['가','초',37.5,127.0],['다','중',37.503,127.0]],'at':{'37.507,127.0002':[0,6,1,12,2,7]}})
+        self.assertEqual(set(out),{'1','2'})
     def test_unreachable_path_is_passed_over(self):
         home=(37.5078,127.0004);out,_=walk.minutes(self.road(),[['갑',[],37.5,127.0]],[],[home])
         self.assertEqual(out[home][0][0],0)
