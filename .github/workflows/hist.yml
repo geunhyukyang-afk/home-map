@@ -1,0 +1,66 @@
+name: 지난 해 매매 신고 모으기
+on:
+  schedule:
+    - cron: '13 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: '이번에 받을 최대 구간 수'
+        default: '700'
+permissions:
+  contents: write
+concurrency:
+  group: hist
+  cancel-in-progress: false
+jobs:
+  hist:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd auto && python3 -m unittest test_hist
+      # 매매 수집이 이미 받은 최근 열네 달은 다시 부르지 않고 그대로 읽는다.
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            auto/x
+            auto/xv
+          key: nat104-none
+          restore-keys: |
+            nat104-
+      - uses: actions/cache/restore@v4
+        with:
+          path: auto/h
+          key: hist1-${{ github.run_id }}
+          restore-keys: |
+            hist1-
+      - name: 지난 달 받고 다 모인 곳부터 게시
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TRADE_KEY: ${{ secrets.TRADE_KEY }}
+          HIST_BUDGET: ${{ inputs.budget || '700' }}
+        run: python3 auto/hist.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: auto/h
+          key: hist1-${{ github.run_id }}
+      - name: 모은 자료 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [[ -d app/hist ]] || exit 0
+          git add app/hist
+          git diff --cached --quiet && exit 0
+          git commit -qm '지난 해 매매 신고 자료 추가'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && break
+            [[ $i == 3 ]] && exit 1
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
+          done
