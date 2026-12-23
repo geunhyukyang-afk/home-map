@@ -1,8 +1,8 @@
-const V='v105.315.305636d1e767';
+const V='v105.316.5929b47df308';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','icons/icon-192.png','icon.jpg',
- 'icons/icon-192-brand-v64.png','icons/icon-512-brand-v64.png','icons/maskable-512-brand-v64.png','icons/icon-brand-v64.svg','icons/apple-180-brand-v64.png','icons/favicon-16-brand-v64.png','icons/favicon-32-brand-v64.png','icons/favicon-48-brand-v64.png'];
+ 'icons/icon-192-brand-v65.png','icons/icon-512-brand-v65.png','icons/maskable-512-brand-v65.png','icons/icon-brand-v65.svg','icons/apple-180-brand-v65.png','icons/favicon-16-brand-v65.png','icons/favicon-32-brand-v65.png','icons/favicon-48-brand-v65.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await c.addAll(shell.filter(p=>p!=='index.html').map(p=>new Request(new URL(p,scope),{cache:'no-cache'})));
