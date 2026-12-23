@@ -445,7 +445,7 @@ function saleOf(h){
 function saleSay(h){
  const {got,s,r}=saleOf(h);
  return [s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'의 '+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
-  :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'매매 자료가 없어 전세가율은 확인하지 못했어요.':'',r>.9||r<.3&&!h.odd]
+  :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'오피스텔 전세가율은 아직 계산하지 않아요.':'',r>.9||r<.3&&!h.odd]
 }
 function sales(from){
  const L=view.list||[],wol=view.wol;
@@ -585,7 +585,7 @@ async function pick(k,type,c,ref,ar,name){
 window.X_rentOpen=async(a,k,ar=a?.ar)=>{
  if(!a?.sg||!a.identity||!KIND[k])return false;
  try{
-  const h=await pick(k,a.ty==='빌라'?'villa':'apt',a.sg,String(a.identity).slice(0,16),ar,[a.um||'',a.n,a.yr]);if(!h)return false;
+  const h=await pick(k,a.ty==='빌라'?'villa':a.ty==='오피스텔'?'office':'apt',a.sg,a.rr||String(a.identity).slice(0,16),ar,[a.um||'',a.n,a.yr]);if(!h)return false;
   if(!dlg)load();openOne(h);return true
  }catch{return false}
 };
