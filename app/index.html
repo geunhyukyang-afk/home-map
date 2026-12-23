@@ -2725,7 +2725,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.172</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.173</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2736,7 +2736,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.172</div></section>');
+    '<div class="version">이집볼까 · v105.173</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3435,7 +3435,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.172.b36ce2f55720';
+  const installed='v105.173.8f84ee4426b1';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6902,7 +6902,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.172';let isAdmin=false;
+const BUILD='v105.173';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10076,7 +10076,7 @@ window.X_areaCodes=w=>{
  if(D[sd]&&!(m[2]==='시'&&Object.values(D).some(v=>Object.values(v.sg).some(x=>String(x[0]).split(' ')[0]===w))))out.push({n:sd,to:/^(서울|부산|대구|인천|광주|대전|울산)$/.test(sd)?sd+(sd==='서울'?'특별시':'광역시'):sd,sgs:Object.keys(D[sd].sg)});
  for(const [k,v] of Object.entries(D)){
   const G=new Map();
-  for(const [sg,x] of Object.entries(v.sg)){const P=String(x[0]).split(' '),i=P.findIndex(p=>p===w||p.length===w.length+1&&p.startsWith(w)&&/[구시군]$/.test(p));if(i<0)continue;const n=k+' '+P.slice(0,i+1).join(' ');G.set(n,[...(G.get(n)||[]),sg])}
+  for(const [sg,x] of Object.entries(v.sg)){const P=String(x[0]).split(' '),i=P.findIndex(p=>p===w||p.length===w.length+1&&p.startsWith(w)&&/[구시군]$/.test(p)||w==='일산'&&/^일산[동서]구$/.test(p));if(i<0)continue;const n=k+' '+P.slice(0,i+1).join(' ');G.set(n,[...(G.get(n)||[]),sg])}
   for(const [n,sgs] of G)out.push({n,to:n,sgs})
  }
  return out
@@ -14291,7 +14291,7 @@ function nameRank(h,W){
   for(const n of names){
     const own=W.map(L=>L.find(w=>n.includes(w))).filter(Boolean),q=own.join('').replace(/아파트$/,'');if(!q)continue;
     const bare=place.reduce((t,x)=>t.startsWith(x)&&t.length>x.length?t.slice(x.length):t,n);
-    best=Math.min(best,n===q?0:bare===q?1:n.startsWith(q)?2:bare.startsWith(q)?3:4)
+    const whole=x=>x===q||x.replace(/\d+(차|단지)$/,'')===q;best=Math.min(best,whole(n)?0:whole(bare)?1:n.startsWith(q)?2:bare.startsWith(q)?3:4)
   }
   return best
 }
@@ -14308,7 +14308,7 @@ const headOf=t=>{let h=heads.get(t);if(h==null){h=[...t].map(c=>{const n=c.charC
 const named=(text,W)=>W.every(L=>/^[ㄱ-ㅎ\d]*[ㄱ-ㅎ]{2}[ㄱ-ㅎ\d]*$/.test(L[0])?headOf(text).includes(L[0]):L.some(w=>hasName(text,w)));
 // "잠실주공5단지", "해운대엘시티"처럼 동네와 이름을 붙여 적은 말. 그 집의 동네 이름과 "아파트", "단지"를 떼고 견준다.
 const TOWN={광교:['수원','용인'],판교:['성남 분당구'],동탄:['화성'],위례:['송파구','성남 수정구','하남'],일산:['고양'],평촌:['안양'],산본:['군포'],송도:['인천'],청라:['인천'],영종:['인천'],검단:['인천'],다산:['남양주'],별내:['남양주'],운정:['파주'],미사:['하남'],잠실:['송파구'],마곡:['강서구'],여의도:['영등포구'],목동:['양천구'],센텀:['해운대구'],둔산:['대전 서구']};
-const plainName=n=>norm(n).replace(/아파트|단지/g,'').replace(/제(?=\d)/g,''),BRANDS=SAMENAME.flat();
+const plainName=n=>norm(n).replace(/아파트|단지|신도시/g,'').replace(/제(?=\d)/g,''),BRANDS=SAMENAME.flat();
 function looseNamed(h,Q){
   const rg=String(h.a.rg||''),place=[...new Set([h.sd,...rg.split(' ')].flatMap(x=>{const v=norm(x),b=v.replace(/\d*(특별시|광역시|[동구시군읍면리가])$/,'');return [v,b]}).concat(Object.keys(TOWN).filter(t=>TOWN[t].some(x=>rg.includes(x)))))].filter(x=>x.length>1).sort((p,q)=>q.length-p.length);
   let N=null;
@@ -14321,6 +14321,25 @@ function looseNamed(h,Q){
       return cut&&n.length>2&&q.startsWith(n)&&BRANDS.includes(q.slice(n.length))
     })
   })
+}
+// 한 글자쯤 틀리게 적은 이름("리센쯔")과 가장 비슷한 단지 이름을 세 개까지 찾는다.
+const MID='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',jamo=t=>[...t].flatMap(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?[HEAD[Math.floor(n/588)],MID[Math.floor(n%588/28)],...(n%28?[String.fromCharCode(0x11A7+n%28)]:[])]:[c]}).join('');
+function offBy(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const next=[i];let low=i;for(let j=1;j<=b.length;j++){const v=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));next.push(v);if(v<low)low=v}if(low>max)return max+1;row=next}
+  return row[b.length]
+}
+const jamoOf=new Map();let nearName={key:'',L:[]};
+function similar(H,q,ty){
+  const key=[q,ty,fsd,H.length].join();if(nearName.key===key)return nearName.L;
+  const out=new Map(),max=Math.max(1,Math.floor(q.length/3)),J=jamo(q);
+  if(q.length>2&&/[가-힣]/.test(q))for(const h of H){
+    if(h.ty!==ty||fsd&&h.sd!==fsd)continue;
+    let N=jamoOf.get(h.a);if(!N){N=[h.a.n,...(window.hcComplex(h.a)?.alias||[])].map(n=>[n,jamo(plainName(n))]);jamoOf.set(h.a,N)}
+    for(const [n,j] of N){const d=offBy(J,j,max);if(d>max)continue;const was=out.get(n);if(!was||d<was.d||d===was.d&&(h.a.hh||0)>was.hh)out.set(n,{n,d,hh:h.a.hh||0,rg:h.a.rg||''})}
+  }
+  nearName={key,L:[...out.values()].sort((p,q)=>p.d-q.d||q.hh-p.hh).slice(0,3)};return nearName.L
 }
 const upd=()=>E.NAT&&E.NAT.upd?E.NAT.upd+(E.NAT.archive?' · 일부 지역 기간 제한':' 기준'):'자료 확인 중';
 
@@ -14564,6 +14583,8 @@ function askOf(text){
   take('(\\d)0\\s*평\\s*(?:대|형)?(?!\\s*(?:'+UPTO+'|'+FROM+'))',m=>{const p=+m[1]*10;return {k:'ar',lo:pyM(p),hi:pyM(p+10)-.01,t:p+'평대',how:'전용 '+m2(pyM(p))+'~'+m2(pyM(p+10))+'㎡'}});
   take('(\\d{2,3})\\s*평\\s*('+UPTO+'|'+FROM+')?',m=>{const v=pyM(+m[1]),w=m[2]||'';return !w?{k:'ar',lo:pyM(+m[1]-1.5),hi:pyM(+m[1]+1.5),t:m[1]+'평',how:'전용 '+m2(pyM(+m[1]-1.5))+'~'+m2(pyM(+m[1]+1.5))+'㎡'}:new RegExp('^('+FROM+')$').test(w)?{k:'ar',lo:v,t:m[1]+'평 이상',how:'전용 '+m2(v)+'㎡부터'}:{k:'ar',hi:v,t:m[1]+'평 이하',how:'전용 '+m2(v)+'㎡까지'}});
   take('국평|국민평형',()=>({k:'ar',lo:84,hi:85,t:'국민평형',how:'전용 84㎡'}));
+  // "송도 84", "엘스 59"처럼 이름 뒤에 숫자만 적으면 흔한 전용면적으로 읽는다.
+  take('(?<=\\s\\S{2,}\\s)(39|49|51|59|74|84|101|114|135)',m=>({k:'ar',lo:+m[1],hi:+m[1]+.9999,t:'전용 '+m[1]+'㎡'}));
   const M2='(?:㎡|m2|m²|제곱미터|제곱|타입)',top=v=>v%5?v+.9999:v; // 59㎡ 이하에는 59.96㎡가 들고, 85㎡ 이하는 85㎡까지다.
   take('(?:전용\\s*)?(\\d{2,3})\\s*'+M2+'?\\s*(?:~|-|에서)\\s*(\\d{2,3})\\s*'+M2+'(?:\\s*(?:사이|까지))?',m=>+m[1]<=+m[2]&&{k:'ar',lo:+m[1],hi:top(+m[2]),t:'전용 '+m[1]+'~'+m[2]+'㎡'});
   take('(?:전용\\s*(\\d{2,3})\\s*'+M2+'?|(\\d{2,3})\\s*'+M2+')\\s*('+UPTO+'|'+FROM+')?',m=>{const v=+(m[1]||m[2]),w=m[3]||'';return !w?{k:'ar',lo:v%5?v:v-1,hi:v+.9999,t:'전용 '+v+'㎡'}:new RegExp('^('+FROM+')$').test(w)?{k:'ar',lo:w==='초과'?v+.0001:v,t:'전용 '+v+'㎡ '+(w==='초과'?'초과':'이상')}:{k:'ar',hi:w==='미만'?v-.0001:top(v),t:'전용 '+v+'㎡ '+(w==='미만'?'미만':'이하')}});
@@ -14796,7 +14817,8 @@ function listHTML(H){
   if(stop)M=M.map((h,i)=>[away.get(h)??1/0,i,h]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]||0).map(x=>x[2]);
   // 구, 시, 군 이름이면 그 지역의 단지를 먼저 보인다.
   const inFirst=byName&&!ask.L.length&&areaName&&M.some(inArea);
-  if(byName)M=M.map((h,i)=>[inFirst&&inArea(h)?-1:nameRank(h,W),i,h]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(x=>x[2]);
+  // 이름이 똑같은 곳이 여럿이면 큰 단지부터 보인다.
+  if(byName)M=M.map((h,i)=>{const k=inFirst&&inArea(h)?-1:nameRank(h,W);return [k,k===0||k===1?-(h.a.hh||0):0,i,h]}).sort((p,q)=>p[0]-q[0]||p[1]-q[1]||p[2]-q[2]).map(x=>x[3]);
   if(ask.L.length)M=[...M.filter(h=>!h.unk),...M.filter(h=>h.unk)];
   if(ask.rent&&window.openRent){
     const k=ask.rent==='wol'?'월세':'전세',P=ask.L.find(c=>c.k==='price'),sgs=[...new Set(areaOf.size?narrow.flatMap(g=>g.sgs).filter(inAll):M.map(h=>h.a.sg))].slice(0,3),to=areaOf.size&&narrow.length===1&&narrow[0].sgs.length<=3?narrow[0].n+' ':words.length?words.join(' ')+' ':'';
@@ -14810,6 +14832,7 @@ function listHTML(H){
   const odd=!M.length&&!status.loading&&(words.length>1||ask.L.length)?words.filter((w,i)=>w!==stop&&!H.some(h=>named(h.s,[W[i]]))):[];
   const miss=odd.length?'<p class="nt">'+esc(odd.map(w=>'"'+w+'"').join(', '))+' 말은 알아듣지 못했어요.</p>'+(odd.length<words.length||ask.L.length?'<button type="button" class="amore" data-fdterm="'+esc(term.trim().split(/\s+/).filter(w=>!odd.includes(w.toLowerCase())).join(' '))+'">그 말을 빼고 찾기</button>':''):'';
   const gone=ask.none.length?'<p class="nt">'+esc(ask.none.map(w=>'"'+w+'"').join(', '))+' 조건은 신고 자료에 없어 빼고 찾았어요.</p>':'';
+  const alike=!M.length&&!status.loading&&!fit&&!stop&&words.length&&joined[0]?similar(H,joined[0],ftype):[],guess=alike.length?'<p class="nt">이 단지를 찾으세요?</p>'+alike.map(x=>'<button type="button" class="amore" data-fdterm="'+esc(x.n)+'">'+esc(x.n)+' · '+esc(x.rg)+'</button>').join(''):'';
   // 맞는 곳이 없으면 무엇 하나를 빼면 몇 곳이 되는지 보인다.
   const less=!M.length&&!status.loading&&!odd.length&&!fit&&ask.L.length+words.length>1?[
    ...ask.L.map(c=>[c.t,asked(reach(ftype),ask.L.filter(x=>x!==c)).length,' data-fddrop="'+esc(c.src)+'"']),
@@ -14821,7 +14844,7 @@ function listHTML(H){
   const bare=!stop&&words.find(w=>w.length>1&&!areaOf.get(w)?.some(g=>!g.n.includes(' '))&&window.X_stnAt(w+'역').length),near2=bare?'<button type="button" class="amore" data-fdterm="'+esc(term.trim().split(/\s+/).map(w=>w.toLowerCase()===bare?w+'역':w).join(' '))+'">'+esc(bare)+'역 가까운 집 보기</button>':'';
   // 보던 결과가 놓인 시군구를 많은 순으로 세 곳까지 넘긴다.
   const turn=(()=>{const m=new Map();for(const h of M)if(h.a.sg)m.set(h.a.sg,(m.get(h.a.sg)||0)+1);return window.X_rentTurn(words.length&&(stop?!stops.some(x=>!stnNear(x,stops[0])):m.size<=3)?[...m].sort((p,q)=>q[1]-p[1]).map(x=>x[0]):[])})();
-  return {num,cnt,html:turn+askChips()+gone+where+miss+less+(less?'':near2)+finderBar(words,stop,stops)+noStop+(also.length&&M.length?'<p class="nt">'+esc(also.join(', '))+roT(also.join(', '))+' 적힌 단지도 함께 찾았어요.</p>':'')+rows+(fit&&every>M.length&&!status.loading?'<button type="button" class="amore" data-fdfit="1">예산 상관없이 '+every.toLocaleString()+'곳 모두 보기</button>':'')+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서도 찾아보기'}</button>`:'')};
+  return {num,cnt,html:turn+askChips()+gone+where+guess+miss+less+(less?'':near2)+finderBar(words,stop,stops)+noStop+(also.length&&M.length?'<p class="nt">'+esc(also.join(', '))+roT(also.join(', '))+' 적힌 단지도 함께 찾았어요.</p>':'')+rows+(fit&&every>M.length&&!status.loading?'<button type="button" class="amore" data-fdfit="1">예산 상관없이 '+every.toLocaleString()+'곳 모두 보기</button>':'')+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서도 찾아보기'}</button>`:'')};
 }
 // 신고된 거래가 없는 단지도 이름과 주소로 찾는다. 정부 단지 목록을 고른 지역만 받아 와 거래 자료에 있는 단지를 뺀다.
 let quiet={key:'',st:'',rows:[],max:10};
