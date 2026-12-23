@@ -11207,10 +11207,11 @@ const wishPoint=x=>{
  if(S.length)return [S[0][2],S[0][3]];
  const L=(x.sgs||[]).map(wishSgAt).filter(Boolean);return L.length?[0,1].map(i=>L.reduce((s,p)=>s+p[i],0)/L.length):null
 };
+const wishDong=(a,d)=>(d.dongs||[d.dong]).some(t=>(' '+(a.rg||'')).includes(' '+t));
 const wishSgAt=cd=>{for(const v of Object.values(NAT?.d||{}))if(v.sg[cd])return [v.sg[cd][2],v.sg[cd][3]];return null};
 // 찾을 시군구. 지역을 적지 않았으면 부모님 댁, 직장 둘레를 쓰고, 그것도 없으면 물어본다.
 function wishAreas(L){
- const rg=wishOne(L,'rg'),no=new Set((wishOne(L,'rgno')?.L||[]).flatMap(x=>x.sgs)),any=wishOne(L,'any'),near=L.filter(x=>x.k==='near'&&x.n),at=L.filter(x=>x.k==='stnat'),wk=L.filter(x=>x.k==='work'),car=wishOne(L,'car');
+ const rg=wishOne(L,'rg'),no=new Set((wishOne(L,'rgno')?.L||[]).filter(x=>!x.dong).flatMap(x=>x.sgs)),any=wishOne(L,'any'),near=L.filter(x=>x.k==='near'&&x.n),at=L.filter(x=>x.k==='stnat'),wk=L.filter(x=>x.k==='work'),car=wishOne(L,'car');
  const all=NAT?regions().flatMap(r=>Object.keys(r.sg)):[],out=(sgs,why)=>({sgs:[...new Set(sgs)].filter(c=>!no.has(c)),why});
  if(WZ.pick.rg?.length)return out(WZ.pick.rg,'직접 고른 지역');
  if(rg)return out(rg.L.flatMap(x=>x.sgs),'');
@@ -11370,8 +11371,8 @@ function wishScan(deep=1){
   if(!natHas(f)){if(natFailures.has(f))failed++;else waiting=true;continue}
   for(const a of NATL[f]){
    if(!want.has(a.sg)||seen.has(a.identity)||!K.includes(kindOf(a))||a.mx&&!K.includes('offi'))continue;
-   if(dong.length&&!plain.has(a.sg)&&!dong.some(d=>d.sgs.includes(a.sg)&&areaText(a,'').includes(d.dong)))continue;
-   if(nodong.some(d=>areaText(a,'').includes(d.dong)))continue;
+   if(dong.length&&!plain.has(a.sg)&&!dong.some(d=>d.sgs.includes(a.sg)&&wishDong(a,d)))continue;
+   if(nodong.some(d=>d.sgs.includes(a.sg)&&wishDong(a,d)))continue;
    if(isTiny(a)&&!(ar?.hi>0&&ar.hi<TINY_M2))continue;
    seen.add(a.identity);
    const fit=wishFit(a,C,ctx);if(fit.no.length>deep)continue;
@@ -11400,7 +11401,7 @@ function wishScan(deep=1){
 }
 // 직거래와 지하층 값은 보통 집값으로 볼 수 없어 뺀다. 고른 층의 거래만 남긴 뒤 면적마다 가장 최근 값을 쓴다. 그런 거래가 없는 면적은 보이지 않는다.
 // 적은 지역과 그 둘레(시군구 가운데끼리 직선 15km)
-const wishNear=()=>{const S=wishAreas(wishConds()).sgs,no=new Set((wishOne(wishConds(),'rgno')?.L||[]).flatMap(x=>x.sgs));return S.length&&S.length<=6?[...new Set([...S,...S.flatMap(c=>{const p=wishSgAt(c);return p?nearSg(p,8,15):[]})])].filter(c=>!no.has(c)):[]};
+const wishNear=()=>{const S=wishAreas(wishConds()).sgs,no=new Set((wishOne(wishConds(),'rgno')?.L||[]).filter(x=>!x.dong).flatMap(x=>x.sgs));return S.length&&S.length<=6?[...new Set([...S,...S.flatMap(c=>{const p=wishSgAt(c);return p?nearSg(p,8,15):[]})])].filter(c=>!no.has(c)):[]};
 const wishClean=new WeakMap(),wishReal=tr=>(tr||[]).filter(t=>!t[3]&&!(Number(t[1])<0));
 function wishSizes(raw,min,max,top){
  let a=wishClean.get(raw);if(!a){const m=raw._m||raw;a={...raw,_m:null,ar:m.ar,tr:wishReal(m.tr),sz:(raw.sz||[]).map(z=>[z[0],z[1],z[2],z[3],wishReal(z[4])])};wishClean.set(raw,a)}
