@@ -49,10 +49,11 @@ function places({d={},stations=[],towns={}}={}){
   w=w.trim();if(memo.has(w))return memo.get(w);
   let r=null;const W=w.split(/\s+/);
   if(W.length===1)r=(PLAIN.test(w)&&!d[w])?null:one(w);
-  else {const A=W.map(x=>PLAIN.test(x)&&!d[x]?null:one(x));if(A.every(Boolean)&&!(A.slice(0,-1).some(a=>a.town)&&(!A.at(-1).dong||A.at(-1).town))){const both=A.slice(1).reduce((L,a)=>L.filter(c=>a.sgs.includes(c)),A[0].sgs);if(both.length&&both.length<=A[0].sgs.length&&(both.length<A[0].sgs.length||A.at(-1).dong))r={n:w,sgs:both,dong:A.at(-1).dong,dongs:A.at(-1).dongs,many:null}}}
+  const DD=W.length>1&&W.slice(0,-1).some(x=>/.동$/.test(x))&&/.동$/.test(W.at(-1));
+  if(W.length>1){const A=W.map(x=>PLAIN.test(x)&&!d[x]?null:one(x));if(A.every(Boolean)&&!DD&&!(A.slice(0,-1).some(a=>a.town)&&(!A.at(-1).dong||A.at(-1).town))){const both=A.slice(1).reduce((L,a)=>L.filter(c=>a.sgs.includes(c)),A[0].sgs);if(both.length&&both.length<=A[0].sgs.length&&(both.length<A[0].sgs.length||A.at(-1).dong))r={n:w,sgs:both,dong:A.at(-1).dong,dongs:A.at(-1).dongs,many:null}}}
   // "평택 고덕"은 서울 고덕이 아니다. 앞에 적은 지역 안에 같은 이름의 동네가 있으면 그곳으로 본다.
   if(!r&&W.length>1){const base=W.slice(0,-1).map(x=>PLAIN.test(x)&&!d[x]?null:one(x)),b=W.at(-1).replace(/(신도시|국제신도시|국제도시|지구)$/,'');
-   if(base.every(x=>x&&!x.town)&&b.length>1){const B=base.reduce((L,a)=>L.filter(c=>a.sgs.includes(c)),base[0].sgs),dn=[b,b+'동',b+'읍',b+'면'].find(x=>towns[x]?.some(c=>B.includes(c)));
+   if(!DD&&base.every(x=>x&&!x.town)&&b.length>1){const B=base.reduce((L,a)=>L.filter(c=>a.sgs.includes(c)),base[0].sgs),dn=[b,b+'동',b+'읍',b+'면'].find(x=>towns[x]?.some(c=>B.includes(c)));
     if(dn)r={n:w,sgs:towns[dn].filter(c=>B.includes(c)),dong:dn,many:null}}}
   memo.set(w,r);return r}
  return {area,stn:w=>/.역$/.test(w)&&(S.has(w.slice(0,-1))||S.has(({이수:'총신대입구',홍대:'홍대입구',서울대:'서울대입구',건대:'건대입구',숙대:'숙대입구',성신여대:'성신여대입구',한성대:'한성대입구'})[w.slice(0,-1)])),name:cd=>name[cd]?name[cd].join(' ').trim():''}
@@ -62,6 +63,11 @@ function places({d={},stations=[],towns={}}={}){
 function tidy(t){
  let s=' '+String(t||'').normalize('NFC').toLowerCase().replace(/[“”"'‘’`]/g,'').replace(/[~〜∼–—]/g,'~').replace(/㎡|m²|제곱미터|제곱|헤베/g,'m2').replace(/[?!]+/g,' . ').replace(/[♡♥★☆ㅋㅎㅠㅜ^*…]+/g,' ')+' ';
  s=s.replace(/이전(?:해서|해|하면서|하게 ?돼서|한대서) ?(?:그 ?)?근처로 ?(?:가야|이사|옮|구해|구하)[가-힣]*(?: ?(?:해|돼|하|되)[가-힣]*)?/g,', 직장 근처 , ').replace(/(?:현재 |지금 )?(?:1|일|한) ?주택 (?=처분|매도|팔)/g,'지금 집 ').replace(/(\d ?(?:년|분)) ?이내(?= (?:지금|집|나이|연봉|월급|아파트|직장|회사))/g,'$1 안쪽 , ').replace(/(\d{1,2}) ?년 ?(?:넘은|넘는|이상 ?된|지난|이상) ?(집|아파트|빌라|거|것|건|곳|데)(?:은|는|이)? ?(?:좀 ?|너무 ?|절대 ?)?(?:싫|안 ?돼|안 ?되|별로|빼|제외|말고)[가-힣]*/g,(m,a,b)=>a+'년 안쪽 , '+(b==='아파트'||b==='빌라'?', '+b+' ':' '));
+ s=s.replace(/저금(?!리)/g,'저축').replace(/(매달|매월|한 ?달에?|월) ?(이|삼|사|오)?백(?:(일|이|삼|사|오|육|칠|팔|구)십)? ?만/g,(m,a,b,c)=>a+' '+((b?DIG[b]:1)*100+(c?DIG[c]*10:0))+'만')
+  .replace(/(1층|2층|저층|꼭대기층?|탑층|최상층) ?(?:이랑|랑|하고|이나|과|와|,|및) ?(1층|2층|저층|꼭대기층?|탑층|최상층)(?:만|은|는)? ?(아니면|아니었|아닌|안 ?되|안 ?돼|빼|싫|피하|제외|말고|별로)/g,(m,a,b,c)=>/꼭|탑|최상/.test(a+b)&&!/원|좋/.test(m)?a+' 빼고 , '+b+' '+c:m)
+  .replace(/신축(?:은|이|아파트는)? ?(?:너무 ?|다 ?)?(?:비싸|부담|무리)[가-힣]*(?: ?포기[가-힣]*)?/g,' , ')
+  .replace(/(\d{1,2}) ?년 ?(?:에서|부터|~|-) ?(\d{1,2}) ?년 ?(?:사이|정도|쯤)?(?:에|의)? ?(?:된|지난|지은|차)/g,(m,a,b)=>+a<+b?' , '+b+'년 이내 , ':m)
+  .replace(/(대출)(?:은|을|이)? ?((?:\d+(?:\.\d+)? ?억)(?: ?\d+ ?천(?:만)?)?|\d+ ?천만?) ?(?:정도 ?|쯤 ?)?(?:가능 ?(?:한가|할까|하나|해)|될까|되나|돼나|나올까|나오나|나와)[가-힣]*/g,' , $1 $2 받으면 , ');
  s=s.replace(/(신용 ?대출|카드론|마통|마이너스 ?통장|학자금 ?대출|빚)(?:이|은|도)? ?(?:좀 |꽤 |조금 |많이 )?(?:많|있)(?:아요|어요|는데|은데|고|습니다|아서|어서) ?,? ?((?:\d+ ?억 ?)?(?:\d[\d,]* ?(?:천|만|천만)?)|(?:[일이삼사오육칠팔구]천)) ?(?:만원)? ?(?:정도|쯤|가량)/g,' , $1 $2 있어요 , ')
   .replace(/(서울|경기도?|인천|강남|분당|판교)(?:은|는) ?(?:이미 ?|이제 ?|진작 ?)?(?:포기|무리|못 ?사|비싸서 ?포기)[가-힣]*/g,' , $1 말고 , ')
   .replace(/(?:서울|강남|도심|시내)(?:로|까지|의|이랑|과)? ?(?:의 ?)?(?:접근성|교통)(?:이|도|은)? ?(?:좋|편|괜찮|용이|뛰어)[가-힣]*/g,' , 서울접근성 , ');
@@ -234,6 +240,7 @@ function read(text,P){
  if(!has('inc'))eat('(?:작년에?|지난해에?|올해|소득세|종합소득세|종소세)?(?: ?소득(?:은|을|금액은?)?)? ?'+NM+'(?:으로|을|를|정도|쯤)* ?신고(?:했|한|하|돼|된)[가-힣]*',m=>{const v=nm(m,1);return v>=300&&v<100000?inc('저',v,{how:'신고한 소득'},m[0]):false});
  eat('(?:보너스|성과급|상여금?|인센티브)(?:는|은|가|이|도)? ?(?:별도로?|따로|추가로)? ?(?:연 ?)?'+NM+'(?: ?(?:정도|쯤|나오|나와|받|있|별도|더)[가-힣]*)*',m=>{const v=nm(m,1),i=L.find(x=>x.k==='inc'&&x.who==='me');if(!i||!(v>0&&v<20000))return false;i.v+=v;i.t='내 연봉 '+won(i.v);i.how='상여 '+won(v)+' 포함';return ' ¦ '});
  eat('(?:현금|모은 ?돈|저축|예금|자산)(?:은|는|이)? ?(?:저|나|제가|본인)(?:는|은)? ?'+NM+'(?:이고|이며|,|만|정도)* ?,? ?('+MATE+')(?:은|는|이|가)? ?'+NM+'(?: ?(?:이고|이며|이에요|정도|있|쯤|모)[가-힣]*)*',m=>{const a=nm(m,1),b=nm(m,6);if(!(a>0&&b>0))return false;put('cash',{v:a+b,t:'둘이 모은 돈 '+won(a+b)},m[0])});
+ if(!has('inc'))eat('(?:연봉|연 ?소득|소득)(?:은|이)? ?('+MATE+')(?:은|는|이|가)? ?'+NM+'(?:이고|이며|,)? ?,? ?(?:저|나|제가|본인)(?:는|은)? ?'+NM+'[가-힣]*',m=>{const b=nm(m,2),a=nm(m,6);if(!(a>=1000&&b>=1000))return false;inc('저',a,{},m[0]);inc(m[1],b,{},m[0])});
  // 대출과 빚. "받을" 대출과 "있는" 대출을 가른다.
  eat('(?:빚|부채|대출|기존 ?대출|대출금|카드 ?빚|갚을 ?돈)(?:은|는|이|도|같은 ?건|같은거)?(?: ?(?:전혀|하나도|아예|따로))? ?없(?:어|음|고|습|는 ?상태|다|네|이 ?깨끗)[가-힣]*|빚(?:은|이)? ?0',m=>{if(/없는/.test(m[0]))return false;put('debt0',{t:'지금 빚이 없어요'},m[0])});
  eat('(?:대출|빚|은행 ?돈)(?:은|을|이)? ?(?:한 ?푼도 ?|전혀 ?|아예 ?|절대 ?)?(?:필요 ?없|싫|없이|안 ?받고|안 ?끼고|안 ?내고|받기 ?싫|받지 ?않고|제로|안 ?받을|안 ?받아|안 ?받는|안 ?받습|안 ?받겠|안 ?받았으면|받고 ?싶지 ?않)[가-힣]*(?: ?(?:사|살|구입)[가-힣]*)?|(?:전액|전부|모두|올) ?현금(?:으로)?[가-힣]*(?: ?(?:사|살|구입|매수)[가-힣]*(?: ?거[가-힣]*)?)?|(?:현금|가진 ?돈|있는 ?돈)(?:만|만으로|으로만|안에서만?|안에서)[가-힣]*(?: ?(?:사|살|해결|구입|하고)[가-힣]*)?',m=>{if(/현금만 ?\d/.test(m[0]))return false;put('loan',{max:0,t:'대출 없이 살래요'},m[0])});
@@ -251,7 +258,7 @@ function read(text,P){
  const PAY='(?:월 ?상환(?:액|금)?|상환(?:액|금)|원리금(?: ?상환)?|(?:대출 ?)?이자|월 ?납입(?:액|금)?|한 ?달(?:에)? ?(?:갚는|나가는|내는) ?(?:돈|금액)?|매달 ?(?:갚는|나가는|내는) ?(?:돈|금액)?|월 ?부담(?:액|금)?|갚는 ?돈|나가는 ?돈)';
  eat(PAY+'(?:은|는|이|을)? ?(?:한 ?달(?:에)?|월|매달)? ?(?:최대|많아야|한)? ?'+NM+'[가-힣]*(?: ?(?:'+RCV+'|이면|넘지 ?않|안 ?넘)[가-힣]*)?(?: ?(?:이면|좋|않|했|싶|가능|안 ?넘)[가-힣]*)?',m=>{const v=nm(m,1);if(!(v>=10&&v<=3000))return false;put('pay',{max:v,t:'매달 갚는 돈 '+won(v)+' 안'},m[0])});
  eat('(?:한 ?달(?:에)?|매달|매월|월(?:에)?) ?(?:최대|많아야)? ?'+NM+' ?(?:'+RCV+'|씩){0,2}(?:은|만|으로|로)? ?(?:은|는)? ?(?:상환|갚|낼 ?수|나가|부담|내고|납입|감당)[가-힣]*(?: ?(?:수 ?)?(?:있|가능|좋|싶)[가-힣]*)?',m=>{const v=nm(m,1);if(!(v>=10&&v<=3000))return false;put('pay',{max:v,t:'매달 갚는 돈 '+won(v)+' 안'},m[0])});
- eat('(?:한 ?달(?:에)?|매달|매월|월(?:에)?) ?'+NM+'(?:원)? ?(?:이상(?:은)?|넘게(?:는)?|보다 ?(?:더|많이)|이하(?:로|로만)?|안쪽(?:으로|으로만|만)?|안(?:으로|에서)(?:만)?|까지만|이내(?:로|로만)?|밑으로(?:만)?)? ?(?:못 ?|안 ?)?(?:갚|내기|내고|낼|상환|부담|감당|힘들|어려|무리)[가-힣]*(?: ?(?:싶|수 ?없|수 ?있|않|좋|싫)[가-힣]*)?',m=>{const v=nm(m,1);if(!(v>=10&&v<=3000))return false;put('pay',{max:v,t:'매달 갚는 돈 '+won(v)+' 안'},m[0])});
+ eat('(?:한 ?달(?:에)?|매달|매월|월(?:에)?) ?'+NM+'(?:원)? ?(?:이상(?:은)?|넘게(?:는)?|보다 ?(?:더|많이)|이하(?:로|로만)?|안쪽(?:으로|으로만|만)?|안(?:으로|에서)(?:만)?|까지만|이내(?:로|로만)?|밑으로(?:만)?)? ?(?:못 ?|안 ?)?(?:갚|내기|내고|낼|상환|부담|감당|힘들|어려|무리|선에서)[가-힣]*(?: ?(?:싶|수 ?없|수 ?있|않|좋|싫)[가-힣]*)?',m=>{const v=nm(m,1);if(!(v>=10&&v<=3000))return false;put('pay',{max:v,t:'매달 갚는 돈 '+won(v)+' 안'},m[0])});
  eat('(?:자동차|차량?|폰|휴대폰|가전)? ?할부금?(?:은|는|이)? ?(?:월|매달|한 ?달에?) ?(\\d{2,3})(?: ?만)?(?! ?(?:평|층|m|분|세대|억|년|\\d))',m=>{put('debt',{w:'month',mon:+m[1],t:'할부 월 '+won(+m[1])},m[0])});
  for(const [k,re] of DK)if(k!=='month')debtOf(k,re);
  eat('(?:대출|빚)(?:이|은|도)? ?(?:지금|현재|이미)? ?(?:한 ?)?'+MON+'(?: ?(?:정도|쯤|가량))? ?(?:있|남|갚고|쓰고|껴)[가-힣]*',m=>{const v=mon(m,1);put('debt',{w:'loan',amt:v,t:'빚 '+won(v)},m[0])});
@@ -515,7 +522,7 @@ function read(text,P){
   for(const x of IN.filter(x=>x.stn))stn(0,0,0,x.src,x.n);
   // 직장과 같은 이름만 다시 적은 것은 지역으로 보지 않는다.
   // "부산 해운대나 수영구"는 부산 전체가 아니라 해운대와 수영구다.
-  const inn=IN.filter(x=>x.sgs).filter((x,i,A)=>!x.sd||!A.some(y=>y!==x&&y.sgs.length<x.sgs.length&&y.sgs.every(c=>x.sgs.includes(c)))),seen=new Set(),U=inn.filter(x=>!seen.has(x.n)&&seen.add(x.n));
+  const inn=IN.filter(x=>x.sgs).filter((x,i,A)=>!(x.sd||/^세종/.test(x.n)||/(?:에서|중에)/.test(x.src)||new RegExp(x.n+' ?(?:에서|안에서|중에)').test(raw))||x.dong||!A.some(y=>y!==x&&y.sgs.every(c=>x.sgs.includes(c))&&(y.sgs.length<x.sgs.length||y.dong))),seen=new Set(),U=inn.filter(x=>!seen.has(x.n)&&seen.add(x.n));
   if(U.length)put('rg',{L:U.map(({n,sgs,dong,dongs,many})=>({n,sgs,dong,dongs,many})),t:U.map(x=>x.n).join(', '),how:U.filter(x=>x.dongs&&x.dongs.join()!==x.n+'동').map(x=>x.n+': '+x.dongs.join(', ')).join(' · ')},U.map(x=>x.src).join(' '));
   s=' '+T.map((x,i)=>used.has(i)?'¦':x).join(' ')+' '
  }
