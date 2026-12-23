@@ -33,7 +33,7 @@ def months(now):
 
 def rows(items,code,month,kind):
     """[동, 지번, 이름, 면적, 계약일, 층, 보증금, 갱신, 월세, 지은 해] 로 바꾼다. 읽을 수 없는 줄 수를 함께 돌려준다."""
-    out=[];bad=0
+    out=[];bad=0;why=collections.Counter()
     for it in items:
         def g(k):return escape((it.findtext(k) or '').strip())
         if g('sggCd')!=code:raise ValueError('district mismatch')
@@ -43,11 +43,12 @@ def rows(items,code,month,kind):
             area=float(g('excluUseAr'));floor=int(g('floor') or 0);name=g(NAME[kind])
             if when.strftime('%Y%m')!=month or not name or not g('umdNm') or not 0<area<2000 or deposit<0 or monthly<0:raise ValueError
         except ValueError:
-            bad+=1;continue
+            # 어느 칸 때문인지만 센다. 신고 내용은 기록에 남기지 않는다.
+            why.update([k for k in ('dealDay','deposit','monthlyRent','excluUseAr','floor',NAME[kind],'umdNm') if not g(k)] or ['값']);bad+=1;continue
         if not monthly and not deposit:continue
         built=g('buildYear');built=int(built) if built.isdigit() else 0
         out.append([g('umdNm'),g('jibun'),name,area,when.strftime('%y.%m.%d'),floor,deposit,int(g('contractType')=='갱신'),monthly,built])
-    if bad>max(5,len(items)//50):raise ValueError('too many malformed rows')
+    if bad>max(5,len(items)//50):raise ValueError(f'too many malformed rows {bad}/{len(items)} '+', '.join(f'{k} {n}' for k,n in why.most_common()))
     return out
 
 def collect(request,code,month,kind):
@@ -69,7 +70,7 @@ def due(path,month,now):
 def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
     todo=[(kind,code,month) for kind in URL for code in sorted(codes) for month in months(now) if due(base/RAW[kind]/f'{code}-{month}.json',month,now)]
     todo.sort(key=lambda t:(base/RAW[t[0]]/f'{t[1]}-{t[2]}.json').exists())
-    end=time.monotonic()+seconds;refused={};count=collections.Counter();reached=[];missed=[]
+    end=time.monotonic()+seconds;refused={};count=collections.Counter();reached=[];missed=[];failed=[]
     def lost():
         # 한 번도 닿지 못한 채 열 번 어긋나면 이 기계에서는 연결이 안 되는 것이므로 기다리지 않는다.
         return not reached and len(missed)>=10
@@ -88,11 +89,14 @@ def run(now,codes,request,budget=1500,seconds=1500,base=Path('auto')):
             except Exception as error:
                 if attempt:
                     if isinstance(error,OSError):missed.append(1)
+                    # 주소에 열쇠가 들어 있어 우리가 적은 까닭만 남긴다.
+                    failed.append(f'{kind} {code} {month} '+(str(error) if type(error) in (ValueError,RuntimeError) else type(error).__name__))
                     return type(error).__name__
                 time.sleep(1)
     with ThreadPoolExecutor(5) as pool:
         for result in pool.map(one,todo[:budget]):count[result]+=1
     if lost():refused['net']='자료 서버에 연결 안 됨'
+    for line in failed[:20]:print('받지 못함',line)
     return dict(count),refused,len(todo)-count['ok']
 
 def pack(rows,w=3):
