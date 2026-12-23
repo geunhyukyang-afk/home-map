@@ -5885,8 +5885,10 @@ addEventListener('hashchange',calendarLink);
 // 메뉴 이름표. 이용 통계와 '기능 켜고 끄기'가 같은 이름을 쓴다.
 const MENUOF={'hub:find':'find','avw:find':'find','hub:deal':'deal','hub:report':'deal','avw:rank':'deal','hub:vs':'vs','hub:calc':'calc','my:calc':'calc','tab:calc':'calc','hub:ben':'ben','my:ben':'ben','tab:ben':'ben','hub:week':'week','my:week':'week','tab:week':'week','hub:route':'route','avw:route':'route','my:route':'route','hub:talk':'talk','avw:talk':'talk','my:talk':'talk','hub:guide':'guide','avw:guide':'guide','my:guide':'guide','hub:fav':'fav','my:fav':'fav','hub:map':'map','avw:map':'map','my:map':'map','hub:calendar':'calendar','hub:setting':'setting','hub:support':'support','hub:all':'all','tab:apt':'home','tab:us':'my'};
 function menuOf(el){
- const b=el?.closest?.('[data-hub],[data-avw],[data-my],[data-tab],[data-tax]');if(!b)return '';
+ const b=el?.closest?.('[data-hub],[data-avw],[data-my],[data-tab],[data-tax],[data-rentgo],[data-deed]');if(!b)return '';
  if(b.dataset.tax!==undefined)return 'tax';
+ if(b.dataset.rentgo!==undefined)return 'rent';
+ if(b.dataset.deed!==undefined)return 'deed';
  for(const k of ['hub','avw','tab'])if(b.dataset[k]!==undefined)return MENUOF[k+':'+b.dataset[k]]||'';
  const [a,c]=String(b.dataset.my).split(':');return MENUOF['my:'+(a==='apt'?c:a)]||''
 }
