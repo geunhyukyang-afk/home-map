@@ -5,28 +5,18 @@ N=os.environ['N']
 try:c.opener.open(c.PORTAL+'/data/15013205/standard.do',timeout=20).read()
 except Exception as e:print('T blocked',e);raise SystemExit(1)
 os.makedirs('out')
-if N in '12':
-    pk='15013094';t0=json.loads(c.get(f'{c.PORTAL}/download/columList.json?pk={pk}&ext=CSV'));v=t0['tableVO'];print('T head',{k:x for k,x in t0.items() if k!='tableVO'},flush=True);rows=[]
-    for page in range(1,120):
-        q=urllib.parse.urlencode(dict(publicDataPk=pk,colNmList=v['colNmList'],totalCount=t0['totalCount'],svcTableNm=v['svcTableNm'],perPage=10000,page=page),doseq=True)
-        r=json.loads(c.get(f'{c.PORTAL}/download/standard.json?{q}'))
-        if not r:break
-        rows+=[[x.get('LNMADR'),x.get('RDNMADR'),x.get('LATITUDE'),x.get('LONGITUDE'),x.get('REFERENCE_DATE')] for x in r]
-        if page%5==1:print('T',page,len(rows),r[0]['INSTT_NM'],flush=True)
-        if len(r)<10000:break
-    json.dump(rows,open('out/cctv.json','w'),ensure_ascii=False);print('T got',len(rows),len({tuple(map(str,x)) for x in rows}))
-else:
-    found={}
-    for word in ('역위치','국가철도공단 역위치','철도 역위치 노선'):
-        for page in (1,2,3):
-            try:p=c.get(f'{c.PORTAL}/tcs/dss/selectDataSetList.do?'+urllib.parse.urlencode(dict(dType='FILE',keyword=word,currentPage=page,perPage=50)),2).decode('utf-8','replace')
-            except Exception as e:print('T',word,page,e);continue
-            for pk,t in re.findall(r'href="/data/(\d+)/fileData\.do[^"]*"[^>]*>(.*?)</a>',p,re.S):
-                t=re.sub(r'\s+',' ',re.sub(r'<[^>]+>','',t)).strip()
-                if '역위치' in t.replace(' ',''):found[pk]=t
-    print('T',len(found),found,flush=True);S={}
-    for pk,t in found.items():
-        try:
-            r=build.table(c.download(pk,c.newest(pk)));S[pk]=[t,r];print('T',pk,t,len(r),list(r[0]),flush=True)
-        except Exception as e:print('T',pk,t,type(e).__name__,str(e)[:100],flush=True)
-    json.dump(S,open('out/st.json','w'),ensure_ascii=False)
+import concurrent.futures as cf
+ids={'1':list(range(15041160,15041175))+list(range(15041296,15041340)),'2':list(range(15041480,15041500))+list(range(15041340,15041370)),
+ '3':list(range(15041140,15041160))+list(range(15041175,15041200)),'4':list(range(15041500,15041530))}[N]
+def one(pk):
+    try:
+        p=c.get(f'{c.PORTAL}/data/{pk}/fileData.do',2).decode('utf-8','replace');t=re.search(r'<title>([^<|]*)',p)[1].strip()
+        if '역위치' not in t.replace(' ',''):return pk,t,None
+        r=build.table(c.download(str(pk),c.newest(str(pk))));print('T',pk,t,len(r),list(r[0]),flush=True);return pk,t,r
+    except Exception as e:return pk,type(e).__name__+str(e)[:80],None
+S={}
+with cf.ThreadPoolExecutor(4) as ex:
+    for pk,t,r in ex.map(one,ids):
+        if r:S[pk]=[t,r]
+        else:print('T -',pk,t,flush=True)
+json.dump(S,open(f'out/st{N}.json','w'),ensure_ascii=False)

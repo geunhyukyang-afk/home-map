@@ -82,6 +82,9 @@ class Spots(unittest.TestCase):
         out={k[1]:v for k,v in spots.place(want,lots,streets).items()}
         # Lots 50-1 and 50-9 are far apart, and number 50 has no close neighbour, so neither is guessed.
         self.assertEqual(out,{'1-2':(37.5,127.0,1),'7':(37.5005,127.0,2),'8':(37.52,127.0,1),'1-5':(37.5,127.0,2)})
+    def test_disagreement_is_left_out(self):
+        lots={self.CODE+'100010002':(37.5,127.0)}
+        self.assertEqual(spots.place({(self.CODE,'1-2'):'가로 4'},lots,{('11110','가로'):{(4,0):(37.51,127.0)}}),{})
     def test_parcel_and_road(self):
         self.assertEqual((spots.lot('산 12-3'),spots.lot('5'),spots.lot('가')),('200120003','100050000',None))
         self.assertEqual((spots.road('청평면 여울길 12-3'),spots.road('사가정로72길 26'),spots.road('')),(('여울길',12,3),('사가정로72길',26,0),None))
