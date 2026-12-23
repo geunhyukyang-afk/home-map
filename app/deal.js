@@ -33,6 +33,7 @@ const LAW={
   renew:['대법원 판결','https://scourt.go.kr/sjudge/1670832383259_170623.pdf'],
   cancel:['찾기쉬운 생활법령정보','https://www.easylaw.go.kr/CSA/template/hwp/csm/1171/4-2-1-3/parsed/content.view.html'],
   flaw:['찾기쉬운 생활법령정보','https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=649&ccfNo=5&cciNo=2&cnpClsNo=1'],
+  cost:['KB부동산 안내','https://kbthink.com/house/costs.html'],
   nts:['국세청','https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020']
 };
 const IROS='https://www.iros.go.kr/',GOV='https://www.gov.kr/';
@@ -61,7 +62,7 @@ const BUY=[
   {k:'permit',t:'토지거래허가',d:'휴일을 빼고 최대 15일 걸려요. 허가 전 계약은 효력이 없어요.',only:'reg',src:LAW.permit}]},
  {k:'sign',t:'계약',subs:[
   {k:'name',t:'명의 정하기',d:'누구 이름으로 사는지에 따라 대출, 생애최초 감면, 나중에 낼 세금이 달라요.',b:'이름별 한도 비교하기',go:'data-gdname',only:'two',due:['sign',-7,'tip'],
-   more:['어느 쪽이 나은지는 소득과 집을 가진 적이 있는지에 따라 달라요. 대출은 은행에, 감면은 구청에 확인하세요.']},
+   more:['어느 쪽이 나은지는 소득과 집을 가진 적이 있는지에 따라 달라요. 대출은 은행에, 감면은 구청에 확인하세요.','함께 돈을 내면 각자 낸 금액과 이체 기록을 남기세요. 낸 돈과 명의의 비율이 다르면 증여로 볼 수 있어요.','혼인신고 전이면 배우자 증여 공제를 받을 수 있는지 국세청(126)에 먼저 확인하세요.']},
   {k:'reg',t:'등기부등본 재확인',d:'계약 당일에 새로 발급받아요.',b:'인터넷등기소에서 발급하기',go:IROS,due:['sign',0,'tip']},
   {k:'id',t:'매도인 신분증',d:'대리인이면 위임장과 인감증명서도 확인해요.',due:['sign',0,'tip']},
   {k:'loan',t:'특약: 대출이 거절될 때',d:'계약을 해제하고 계약금을 돌려받는다는 조건이에요.',due:['sign',0,'tip']},
@@ -87,6 +88,7 @@ const BUY=[
   {k:'reg',t:'등기부등본 최종 확인',d:'잔금을 보내기 직전에 새로 발급받아요.',b:'인터넷등기소에서 발급하기',go:IROS,due:['bal',0,'tip']},
   {k:'off',t:'근저당 말소',d:'매도인이 대출을 갚고 말소 서류를 냈는지 확인해요.',due:['bal',0,'tip']},
   {k:'bill',t:'관리비와 공과금 정산',d:'잔금일까지 사용한 금액은 매도인이 내요.',more:['매도인에게 선수관리비를 따로 돌려줘야 할 수 있어요. 금액은 관리사무소에 확인하세요.'],due:['bal',0,'tip']},
+  {k:'cost',t:'등기 비용 견적 받기',d:'법무사 보수, 인지세, 채권 할인 비용이 집값과 따로 들어요.',more:['법무사 두 곳에서 항목별 견적을 받아 비교하세요. 채권 할인 비용은 날마다 달라요.','중개보수에 부가세가 붙는지도 중개사무소에 미리 물어보세요.'],due:['bal',-7,'tip'],src:LAW.cost},
   {k:'key',t:'잔금 지급과 열쇠 받기',d:'집 상태를 사진으로 남기고 현관 비밀번호를 바꿔요.',due:['bal',0,'tip']},
   {k:'tax',t:'취득세 납부',d:'잔금일부터 60일 안에 내요. 등기하려면 먼저 내야 해요.',b:'취득세 계산하기',go:'tax',due:['bal',60,'law'],src:LAW.deed},
   {k:'first',t:'생애최초 감면 신청',d:'최대 200만 원이에요. 3년 안에 팔거나 임대하면 다시 내야 해요.',only:'first',due:['bal',60,'law'],src:LAW.first},
