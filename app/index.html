@@ -1798,7 +1798,7 @@ window.alert=m=>{
     await resumeAuth(GU);return true
   }
   window.hcGuest=()=>GUEST;
-  const askLogin=window.hcAskLogin=why=>{if(ended)return;showLogin(why)};
+  const askLogin=window.hcAskLogin=why=>{if(ended)return;showLogin(why);if(GUEST&&document.getElementById('gate')?.hidden===false)window.hcGateBack=()=>gate('')};
   // 로그인하면 기기 자료가 비워지므로 옮길 것을 먼저 따로 둔다.
   const DEVKEEP=['hc-aap','hc-akb','hc-rent','hc-home-kind','hc-spot-pick','hc-zone','hc-ck','hc-quiet','hc-path'];
   function keepGuestDevice(){try{const all=guestDB.read();all.dev=Object.fromEntries(DEVKEEP.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!=null));localStorage.setItem(GKEY,JSON.stringify(all))}catch{}}
@@ -1845,7 +1845,7 @@ window.alert=m=>{
     return u.href
   };
   let ended=false,ownsSession=null;
-  const gate=html=>{if(ended)return;stopTicket();let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;g.hidden=!html};
+  const gate=html=>{if(ended)return;stopTicket();let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}if(html)document.getElementById('iosg')?.remove();g.innerHTML=html;g.scrollTop=0;window.hcGateBack=null;g.hidden=!html};
   const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
   const UA=navigator.userAgent,INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|BAND\/|; wv\)/i.test(UA),
   outOpen=()=>{const u=continueURL();if(/KAKAOTALK/i.test(UA))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else if(/Android/i.test(UA))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else{addressHelp();$i('lgmsg').textContent='아래 주소를 복사해 Safari에서 열어 주세요.'}},
@@ -2705,11 +2705,13 @@ window.alert=m=>{
     if(ended)return;
     const u=ME.uid,acc=auth.currentUser;
     if(!acc||acc.uid!==u)return;
+    // 여기서 연 입력 화면은 뒤로 가면 이 화면으로 돌아온다.
+    const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.110</div></section>');
-      $i('accountBack').onclick=back;$i('guestIn').onclick=()=>askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');
-      $i('editInfo').onclick=()=>{back();window.editMyHome(0)};$i('editCommute').onclick=()=>{back();window.editMyHome(1)};
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.111</div></section>');
+      window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
+      $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
       return
     }
@@ -2718,16 +2720,16 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.110</div></section>');
+    '<div class="version">이집볼까 · v105.111</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
     $i('maskPhone').textContent=tel.length>=8?'••• •••• '+tel.slice(-4):'연결 정보 없음';
-    $i('accountBack').onclick=back;renderSocial(acc);
+    window.hcGateBack=$i('accountBack').onclick=back;renderSocial(acc);
     if(CID&&!stopped){
-      $i('editInfo').onclick=()=>{back();window.editMyHome(0)};
-      $i('editCommute').onclick=()=>{back();window.editMyHome(1)};
-      $i('linkInfo').onclick=()=>{back();panel()}
+      $i('editInfo').onclick=()=>edit(0);
+      $i('editCommute').onclick=()=>edit(1);
+      $i('linkInfo').onclick=()=>{back();panel(()=>settings(back))}
     }
     const mktRows=()=>{
       const a=answers?.uid===u?answers.a:{},label=(id,t)=>{const b=$i(id);b.lastChild.nodeType===3?b.lastChild.data=t:b.append(t)};
@@ -2753,7 +2755,7 @@ window.alert=m=>{
       gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
         '<label for="leaveReason">떠나는 이유 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
-      $i('keepAccount').onclick=()=>{if(!busy)settings(back)};
+      window.hcGateBack=$i('keepAccount').onclick=()=>{if(!busy)settings(back)};
       $i('cquit').onclick=()=>quit($i('leaveReason').value)
     }
   }
@@ -2779,7 +2781,7 @@ window.alert=m=>{
       alert(stage===0?'본인 확인을 완료하지 못해 삭제를 시작하지 않았습니다.':e.message==='large'?'삭제 대상이 많아 일괄 처리를 중단했습니다. 운영자에게 문의해 주세요.':'삭제 결과를 확인하지 못했습니다. 계정 삭제는 진행하지 않았습니다.')
     }
   }
-  async function panel(){
+  async function panel(from=()=>gate('')){
     if(GUEST){askLogin('함께 볼 사람을 연결하려면<br>로그인이 필요해요.');return}
     if(busy)return;
     const u=ME.uid,ref=fdb.doc('couples/'+CID);
@@ -2808,7 +2810,7 @@ window.alert=m=>{
       }catch(e){info.textContent=e.message==='prior'?'이전 공동 자료가 남아 있어 초대를 중단했습니다. 기존 정보를 확인하고 별도 공간을 사용하세요.':'발급 실패 · 연결 상태를 확인하세요.'}
       finally{btn.disabled=false}
     };
-    $i('ccl').onclick=()=>gate('');$i('cx1').onclick=()=>leave(false);if(solo)$i('cx2').onclick=()=>leave(true);
+    window.hcGateBack=from;$i('ccl').onclick=()=>gate('');$i('cx1').onclick=()=>leave(false);if(solo)$i('cx2').onclick=()=>leave(true);
   }
   window.openOwnerPage=async()=>{
     await timed(fdb.waitForPendingWrites(),8000);
@@ -3417,7 +3419,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.110.dd39115584dc';
+  const installed='v105.111.111a723d47d3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6803,7 +6805,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.110';let isAdmin=false;
+const BUILD='v105.111';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8495,9 +8497,23 @@ const browseTrail=(()=>{
      if(tab==='apt'&&AVW==='find'){last=scrollY;show(from,y)}
    },resume(){if(tab==='apt'&&AVW===from)show('find',last)}})
  }
+ // 계정 화면(내 정보 관리, 연결, 로그인 안내)도 한 칸이다. 꼭 거쳐야 하는 화면은 hcGateBack이 없어 넣지 않는다.
+ const gateOpen=()=>!inside()&&typeof window.hcGateBack==='function';
+ let editWay=null;
+ function editFrom(open){editWay={open,at:{tab,AVW,ASEG,RK}}}
  function sync(){
    if(playing)return;
-   const top=lane[index];
+   const top=lane[index],way=editWay;editWay=null;
+   const editing=()=>tab==='us'&&editPro;
+   if(way&&editing()){
+     const layer={edit:true,node:{get open(){return editing()}},leave(){if(!editing())return;editPro=false;PFS=0;show(way.at,0);way.open()},resume(){}};
+     if(top.gate&&!top.pending)lane[index]={...layer,key:top.key};else push(layer);
+     return
+   }
+   if(top.edit&&!editing()||top.gate&&!gateOpen()){dismiss();return}
+   if(top.edit)return;
+   if(gateOpen()){if(!top.gate&&!top.pending)push({gate:true,node:{get open(){return gateOpen()}},leave(){if(gateOpen())window.hcGateBack()},resume(){}});return}
+   if(top.gate)return;
    if(top.search&&(tab!=='apt'||AVW!=='find'))dismiss();
    else if(top.view){if(atHome())dismiss();else if(!top.pending)top.at={tab,AVW,ASEG,RK}}
    // 누른 적이 없을 때 넣은 기록은 브라우저가 건너뛰므로 첫 누름 뒤에 넣는다.
@@ -8560,7 +8576,7 @@ const browseTrail=(()=>{
   if(!layer.step||!layer.node?.open||token()!==layer.key)return false;
   dismiss();return true
  }
- return {modal,search,sync,headerMenu,step,backStep}
+ return {modal,search,sync,headerMenu,step,backStep,editFrom}
 })();
 
 const ym=s=>{const[y,m]=String(s).split('.').map(Number);return y*12+(m||1)};
