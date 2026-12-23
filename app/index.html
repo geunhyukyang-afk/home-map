@@ -2767,7 +2767,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.213</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.214</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2778,7 +2778,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.213</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.214</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3479,7 +3479,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.213.bb4da8d13ac3';
+  const installed='v105.214.a21916045199';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4402,7 +4402,7 @@ function renderRec(){
 const GOALS=[['buy','집 사기 (매수)'],['apply','청약 당첨'],['both','매수와 청약 모두'],['rent','전세·월세 구하기'],['look','일단 둘러보기']],WHENS=[['6m','6개월 안'],['1y','1년 안'],['3y','2~3년 안'],['','아직 미정']],LIVES=['자가','전세','월세','부모님 댁','기숙사·사택'];
 let profileRevision=0;let PFS=0;const PFT=['소득과 모은 돈','직장과 사는 곳','저축과 대출','계획'],PFN=['직장 입력하기','저축과 대출 입력하기','계획 입력하기',''];
 // 꼭 필요한 칸만 먼저 보이고 나머지는 접어 둔다. 이미 적은 값이 있으면 펼친다(openFilled).
-const pfMore=h=>`<details class="pfMore"><summary>더 입력하기 (선택)</summary>${h}</details>`;
+const pfMore=h=>`<details class="pfMore"><summary>더 입력하기 (선택)</summary><div class="pfMoreIn">${h}</div></details>`;
 const openFilled=f=>f.querySelectorAll('details.pfMore:not([open])').forEach(d=>{if([...d.querySelectorAll('input,select')].some(e=>e.type==='checkbox'?e.checked:e.value))d.open=true});
 function jobChoice(suffix,checked){
  return `<label class="jobChoice"><input type="checkbox" data-nojob name="off${esc(suffix)}" ${checked?'checked':''}>현재 직장 없음</label>`
@@ -7046,7 +7046,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.213';let isAdmin=false;
+const BUILD='v105.214';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -18785,9 +18785,9 @@ html[data-design] body #sf0 .intake .jobChoice{background:none;padding:0 2px;mar
 html[data-design] body #sf0>details{background:#fff;border-radius:16px;padding:2px 16px}html[data-design] body #sf0>details summary{color:#191F28;font-weight:600;padding:12px 0}
 html[data-design] body #sf0>details[open]{padding-bottom:16px}
 html[data-design] body #pf .pf{gap:8px;font-size:15px;font-weight:650;color:#191F28}
-html[data-design] body #pf .pf small{font-weight:450}
-html[data-design] body #pf .pf>:is(input:not([type=checkbox]),select){width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #d6bfb2;border-radius:12px;background-color:#fff;font-size:17px;font-weight:450}
-html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .pfMore>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;color:#191F28}html[data-design] body .mineID .guestWhy{flex:1 0 100%;grid-column:1/-1;margin:0;font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all}html[data-design] body #p-us #usv .mineID:has(.guestWhy){flex-wrap:wrap}html[data-design] body #p-us #usv .mineID:has(.guestWhy) .sessionID{flex:1 0 auto}html[data-design] body #p-us #usv .mineID:has(.guestWhy) .sessionID>*{white-space:nowrap}html[data-design] body .coach.said{flex-wrap:wrap;justify-content:flex-end}html[data-design] body .coach.said>span{flex:1 0 100%}html[data-design] body #pf .pfHere{justify-self:center;min-height:44px;padding:0 12px}html[data-design] body #pf .pfHere[hidden]{display:none}html[data-design] body #pf .pfMore[open]{display:grid;gap:18px}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
+html[data-design] body #pf .pf small{font-weight:450}html[data-design] body #pf .pf .duration{line-height:1.5;padding-bottom:4px}
+html[data-design] body #pf .pf>:is(input:not([type=checkbox]),select){width:100%;min-width:0;box-sizing:border-box;height:auto;min-height:52px!important;padding:10px 12px;line-height:1.4;border:1px solid #d6bfb2;border-radius:12px;background-color:#fff;font-size:17px;font-weight:450}
+html[data-design] body #pf .pfs,html[data-design] body #pf .pfMoreIn{gap:0!important}html[data-design] body #pf :is(.pfs,.pfMoreIn)>*+*{margin-top:18px}html[data-design] body #pf .pfMoreIn{padding-top:6px}html[data-design] body #pf .pfMore>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;color:#191F28}html[data-design] body .mineID .guestWhy{flex:1 0 100%;grid-column:1/-1;margin:0;font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all}html[data-design] body #p-us #usv .mineID:has(.guestWhy){flex-wrap:wrap}html[data-design] body #p-us #usv .mineID:has(.guestWhy) .sessionID{flex:1 0 auto}html[data-design] body #p-us #usv .mineID:has(.guestWhy) .sessionID>*{white-space:nowrap}html[data-design] body .coach.said{flex-wrap:wrap;justify-content:flex-end}html[data-design] body .coach.said>span{flex:1 0 100%}html[data-design] body #pf .pfHere{justify-self:center;min-height:44px;padding:0 12px}html[data-design] body #pf .pfHere[hidden]{display:none}html[data-design] body #pf :is(.pfs,.pfMoreIn)>.zeroHelp{margin:6px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
 .favFit small span{white-space:nowrap}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:nth-child(n+3){grid-column:1/-1}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext){display:flex;margin:0}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext)>button{flex:1;width:100%;min-height:48px;margin:0;text-align:center;justify-content:center;white-space:normal;word-break:keep-all}
 html[data-design] body #p-apt #firstHome .homeKind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 12px;border-radius:14px;background:#E4E8EE}html[data-design] body #p-apt #firstHome .homeKind button{min-height:44px;border:0!important;border-radius:11px;background:none!important;box-shadow:none!important;color:#4E5968;font-size:16px;font-weight:600;text-align:center}html[data-design] body #p-apt #firstHome .homeKind [aria-pressed=true]{background:#fff!important;color:#A83A16;font-weight:750;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
 html[data-design]{background:#EEF1F5}html[data-design] body #p-apt .x-legs>.x-leg{border-radius:0;box-shadow:none;background:none}html[data-design] body #p-apt .x-legs>.x-leg+.x-leg{border-top:1px solid #E8EBF0}
