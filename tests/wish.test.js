@@ -77,4 +77,7 @@ test('숫자 뒤에 싫다는 말이 오면 방향이 뒤집힌다',()=>{
   A.ok(!lim('500세대 넘는 건 '+g,'hh'));A.ok(!lim('20년 안 되는 건 '+g,'yr'));A.ok(!lim('10층 이하는 '+g,'floormax'));
  }
  for(const g of YES){A.equal(lim('4억 이하면 '+g,'price').hi,40000);A.ok(lim('30평 이상이면 '+g,'ar').lo);A.ok(!lim('30평 이상이면 '+g,'ar').hi);A.equal(lim('500세대 이상이면 '+g,'hh').v,500)}
+ for(const t of ['4억보다 작지 않게요','4억 안 되면 안 봐요','4억 이상 아니면 안 봐요']){const x=lim(t,'price');A.ok(x&&x.lo&&!x.hi,t)}
+ for(const t of ['4억 안 넘었으면 좋겠어요','4억 이상은 아니면 좋겠어요','4억보다 크지 않게요','4억 이하 아니면 안 봐요']){const x=lim(t,'price');A.ok(x&&x.hi&&!x.lo,t)}
+ for(const t of ['500세대 넘지 않게요','500세대 이상은 아니면 좋겠어요','500세대보다 크지 않게요'])A.ok(!lim(t,'hh'),t);
 });
