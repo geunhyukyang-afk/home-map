@@ -123,7 +123,7 @@ jobs:
             auto/xv
           key: nat104-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 검증된 전국 파일과 수집 상황 반영
-        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
+        if: ${{ !cancelled() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_OK: ${{ job.status == 'success' }}
@@ -140,7 +140,8 @@ jobs:
             for i in 1 2 3; do
               git push origin HEAD:"$GITHUB_REF_NAME" && break
               [[ $i == 3 ]] && exit 1
-              git pull --rebase origin "$GITHUB_REF_NAME"
+              # 앞 회차가 그사이 올린 것과 부딪히면 이번에 받은 새 자료를 쓴다. 바뀐 곳은 app/nat뿐이다.
+              git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
             done
           fi
       - name: 다음 차례에 이어받기
