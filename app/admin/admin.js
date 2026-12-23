@@ -519,9 +519,10 @@ const getFile=u=>timed(fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error
 async function sales(){
  const [st,rent]=await Promise.all([getFile('../nat/status.json'),getFile('../rent/11110.json')]);
  const at=s=>{const m=/^(\d\d)\.(\d\d)\.(\d\d)(?: (\d\d):(\d\d))?/.exec(s||'');return m?Date.parse('20'+m[1]+'-'+m[2]+'-'+m[3]+'T'+(m[4]||'00')+':'+(m[5]||'00')+':00+09:00'):NaN};
- const t=at(st?.at),r=at(rent?.upd);
+ // 수집 한 번이 실패해도 앱은 마지막에 올린 자료를 그대로 보인다. 늦었는지는 그 자료의 때로 본다.
+ const t=at(st?.published?.at||st?.at),r=at(rent?.upd),full=!!st&&st.regions?.[0]===st.regions?.[1];
  const L=[
-  {name:'매매',sub:st?'확인 '+st.at+' · 전국 '+st.regions?.[0]+'/'+st.regions?.[1]+'곳':'자료를 열지 못했습니다',good:st&&t?Date.now()-t<DAYMS&&st.ok!==false&&st.regions?.[0]===st.regions?.[1]:null},
+  {name:'매매',sub:st?(st.published?.at?'지금 보이는 자료 '+st.published.at:'확인 '+st.at)+' · 전국 '+st.regions?.[0]+'/'+st.regions?.[1]+'곳'+(st.ok===false?' · '+st.at+' 수집은 마치지 못해 다음 차례에 다시 받습니다':''):'자료를 열지 못했습니다',good:st&&t?Date.now()-t<DAYMS&&full:null},
   {name:'전세',sub:rent?'확인 '+rent.upd+' · 서울 종로구 기준':'자료를 열지 못했습니다',good:r?Date.now()-r<2*DAYMS:null}
  ];
  L.places=st?.places;return L
@@ -531,7 +532,7 @@ async function fresh(id,box){
  const line=(c,name,sub,good)=>{const r=el('div','','row log'),l=el('div','');l.append(el('b',name),el('small',sub));r.append(l,el('span',good===null?'확인 못 함':good?'제때':'늦음','pill '+(good===null?'':good?'done':'wait')));c.append(r)};
  const c=el('div','','box'),p=el('div','','box');c.append(el('h2','실거래 신고 자료'));
  for(const x of deals)line(c,x.name,x.sub,x.good);
- c.append(el('p','매매는 하루, 전세는 이틀 넘게 새로 확인하지 못하면 늦음으로 봅니다. 지역별 단지 수는 현황에 있습니다.'));
+ c.append(el('p','매매는 하루, 전세는 이틀 넘게 새 자료를 올리지 못하면 늦음으로 봅니다. 지역별 단지 수는 현황에 있습니다.'));
  p.append(el('h2','공공 자료'));
  const F={population:'인구',homes:'단지 목록',supply:'입주 예정',schools:'학교',unsold:'미분양',prices:'공시가격',zones:'초등학교 통학구역',managed:'단지 기본 정보'};
  for(const [k,name] of Object.entries(F)){const x=facts?.[k],d=Date.parse(x?.checked||'');line(p,name,x?'기준 '+String(x.asOf).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replace(/-/g,'.')+' · 확인 '+x.checked.replace(/-/g,'.'):'자료를 열지 못했습니다',d?Date.now()-d<35*DAYMS:null)}
