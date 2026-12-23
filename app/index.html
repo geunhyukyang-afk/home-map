@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.232.a70841f50a0b';
+  const installed='v105.232.cf67bd422cb6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5243,7 +5243,7 @@ function coachNow(){
   return {t:!mapSpot.sd?'보고 싶은 시도를 눌러 보세요.':!mapSpot.sg?'구나 시를 하나 골라 보세요.':kindNow()==='offi'?'집을 누르면 층별 실거래를 볼 수 있어요.':'집을 누르면 실거래와 내 예산을 볼 수 있어요.'}
  }
  if(v==='fav')return !n&&window.X_rentFavs?.()?{t:'방문할 때 하나씩 확인해 보세요.'}:!n?{t:'집을 찜하면 비교와 방문 순서를 볼 수 있어요.'}:n<2?{t:'한 곳 더 고르면 비교할 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>3?go:favReady()?{t:(k=>k===2?'두 곳을':k+'곳을')(favReady())+' 비교해 보세요.'}:{t:'비교할 집을 골라 보세요.'};
- if(v==='rank')return RK==='vs'?(VSL.length<2?{t:'찜한 집 두 곳을 골라 비교해 보세요.',b:'찜 보기',act:'data-hub="fav"'}:i===4||i===5?{t:'먼저 방문할 집을 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
+ if(v==='rank')return RK==='vs'||!RKT.some(t=>t[0]===RK)?(VSL.length<2?{t:'찜한 집 두 곳을 골라 비교해 보세요.',b:'찜 보기',act:'data-hub="fav"'}:i===4||i===5?{t:'먼저 방문할 집을 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
  if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?{t:'이 순서대로 가 보면 돼요.',b:'이 순서로 방문하기',act:'data-path="course"'}:{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력하세요.'};
  if(v==='talk')return {t:soloOn()?'집마다 메모를 남겨 보세요.':'둘만 보는 메모를 남겨 보세요.'};
@@ -12030,7 +12030,6 @@ function rankHTML(size){
  const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],L=(key==='new'?freshOf()[1]:set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
  return box('<div class="rankTop"><h3>실거래 순위</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
-  (natRank.d[home]?'<div class="rankSeg" role="group" aria-label="순위 지역">'+[home,'전국'].map(n=>chip('data-rank-go',n,n,n===rankAt)).join('')+'</div>':'')+
   '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,n,k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
   (key!=='vol'&&key!=='new'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
@@ -12556,7 +12555,7 @@ function renderBen(){
      ${b.dl?`<p class="bdl"><b>기한</b>${esc(b.dl)}</p>`:''}${b.tip?`<p class="wn b" style="margin-top:8px">💡 ${esc(b.tip)}</p>`:''}
      ${b.go?`<button class="btn" style="margin-top:12px;width:100%;border:0" data-tab="${b.go}">마이 탭으로</button>`:`${BAP[b.id]?`<a class="btn bgo" href="${BAP[b.id]}" target="_blank" rel="noopener">신청하러 가기</a>`:''}${b.u?(BAP[b.id]?`<a class="src" href="${esc(b.u)}" target="_blank" rel="noopener">근거 자료</a>`:`<a class="btn bgo" href="${esc(b.u)}" target="_blank" rel="noopener">공식 안내 보기</a>`):''}`}
      ${!iam&&!b.go?`<p class="nt" style="margin-top:10px">"마이" 탭에서 누구인지 고르면 체크할 수 있어요</p>`:''}`;
-    return `<div style="margin-top:8px">${fold('bf-'+b.id,b.n,body,pk,pc)}${stRow(b)}</div>`};const GP=lone?[['받을 수 있는 혜택',()=>true]]:[['둘 다 해당',b=>ow(b).length===WHO.length],...WHO.map(w=>[w+'만 해당',b=>ow(b).length===1&&ow(b)[0]===w])];
+    return `<div style="margin-top:8px">${fold('bf-'+b.id,b.n,body+stRow(b),iam&&stOf(iam,b.id)>=2?'신청함':pk,iam&&stOf(iam,b.id)>=2?'done':pc)}</div>`};const GP=lone?[['받을 수 있는 혜택',()=>true]]:[['둘 다 해당',b=>ow(b).length===WHO.length],...WHO.map(w=>[w+'만 해당',b=>ow(b).length===1&&ow(b)[0]===w])];
     const sec=(f,open)=>{const a1=A1.filter(f),a2=A2.filter(f),a3=A3.filter(f);return GP.map(([t,g])=>{const X=a1.filter(g);return X.length?`<p class="cgh">${t} <small>${X.length}</small></p>`+X.map(one).join(''):''}).join('')+(a2.length?(open?`<p class="cgh">조건이 맞는지 확인할 것 <small>${a2.length}</small></p>`+a2.map(one).join(''):`<details class="allc"><summary>조건 확인 필요 <small>${a2.length}개</small></summary>${a2.map(one).join('')}</details>`):'')+(a3.length?`<p class="cgh">앞으로 받을 혜택 <small>${a3.length}</small></p>`+a3.map(one).join(''):'')};
     const home=sec(forHome,true),rest=R.filter(b=>!forHome(b));
     return (home||'<p class="empty">집과 관련해 해당하는 혜택이 없어요</p>')+(rest.length?`<details class="allc" data-k="b-rest"${OPEN.has('b-rest')?' open':''}><summary>그 밖의 혜택 <small>${rest.length}개 · 저축, 교통, 건강</small></summary>${sec(b=>!forHome(b),false)}</details>`:'')})()}
@@ -19544,6 +19543,10 @@ html[data-design] body .myHub .mineID .sessionID small{white-space:nowrap;overfl
 #mktMsg div{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}#mktMsg :is(a,button){font:inherit;font-size:14px;font-weight:600;color:#4E5968;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}#mktMsg a{color:#191F28;font-weight:700}
 #gate label[for=leaveReason]{font-weight:600;text-align:left}#gate #leaveReason{width:100%;min-height:50px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #D7DCE1;border-radius:12px;padding:0 12px}
 #gate .mineRow[hidden]{display:none}
+/* 나눠 고르는 단추는 모든 화면에서 홈의 매매, 전세, 월세와 같은 모양으로 쓴다. */
+html[data-design] body :is(#p-apt,#p-ben,#p-all,#p-us,#p-calc) :is(.homeModes,.x-fd-knd) button[aria-pressed=true],html[data-design] body #p-calc>.tabs button[aria-pressed=true]{background:#fff!important;color:#A83A16!important;font-weight:750;border-color:transparent!important;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
+html[data-design] body :is(#p-apt,#p-ben,#p-all,#p-us,#p-calc) :is(.homeModes,.x-fd-knd){background:#E4E8EE!important;border:0!important;border-radius:14px;padding:4px}
+html[data-design] body #p-ben .bfl .chip[aria-pressed=true]{background:var(--brand-soft)!important;color:#A83A16!important;border-color:var(--brand)!important}
 </style>
 </body>
 </html>
