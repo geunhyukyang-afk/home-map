@@ -13082,8 +13082,8 @@ function gdDates(){
  })
 }
 function gdNames(){
- const ok=PRO&&hasMoney()&&!noBorrowing()&&incSum(),{R,scn}=ok?nameScn():{R:[],scn:''};
- gdPage('이름별 한도',(R.length?scn+(R.length<2?'<p class="nt">두 사람 소득을 모두 알아야 비교할 수 있어요.</p>':'')+'<p class="nt">지금 입력한 돈과 소득으로 계산한 예상이에요. 공동명의로 살 때 누가 대출받을 수 있는지는 은행에 확인하세요.</p>':'<p class="gdLead">모은 돈과 소득을 입력하면 이름별로 비교할 수 있어요.</p><button type="button" class="routeGo" '+(PRO?'data-hub="calc"':'data-start-home')+'>내 조건 입력하기</button>'),(d,shut)=>d.addEventListener('click',e=>{if(e.target.closest('.routeGo'))shut()},true))
+ const hid=WHO.find(w=>PRO?.inc?.[w]&&!seeW(w))||'',ok=PRO&&hasMoney()&&!noBorrowing()&&incSum(),{R,scn}=ok?nameScn():{R:[],scn:''};
+ gdPage('이름별 한도',(R.length?scn+(hid?'<p class="nt">'+esc(hid)+'님 단독 한도는 '+esc(hid)+'님 화면에서 볼 수 있어요.</p>':R.length<2&&!WHO.every(w=>PRO?.inc?.[w])?'<p class="nt">두 사람 소득을 모두 알아야 비교할 수 있어요.</p>':'')+'<p class="nt">지금 입력한 돈과 소득으로 계산한 예상이에요. 공동명의로 살 때 누가 대출받을 수 있는지는 은행에 확인하세요.</p>':'<p class="gdLead">모은 돈과 소득을 입력하면 이름별로 비교할 수 있어요.</p><button type="button" class="routeGo" '+(PRO?'data-hub="calc"':'data-start-home')+'>내 조건 입력하기</button>'),(d,shut)=>d.addEventListener('click',e=>{if(e.target.closest('.routeGo'))shut()},true))
 }
 const gdCal=(t,day)=>{const d=day.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia%2FSeoul&text='+encodeURIComponent('[집] '+t)+'&dates='+d+'T090000/'+d+'T093000&details='+encodeURIComponent('이집볼까에서 넣은 일정')};
 // 등기부에서 읽은 등기 종류와 건수를 할 일의 메모 초안으로 넣는다. 저장은 본인이 누른다.
