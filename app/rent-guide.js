@@ -552,7 +552,7 @@ function favHTML(){
   return cmpSay(a,b)+`<table class="cmp"><tbody><tr><th></th>${pick(a,'a',b)}${pick(b,'b',a)}</tr>`+row('보증금',f=>wonCell(f.last[2]))+(wol?row('월세',f=>f.k==='wol'?wonCell(f.last[3]):'없음')+row('2년 월세',f=>f.k==='wol'?wonCell(f.last[3]*24):'없음'):'')+row('계약일',f=>day4(f.last[0]))+row('지역',f=>esc(sgName(f.c).split(' ').slice(1).join(' ')+' '+(f.name?.[0]||'')))+row('전용<wbr>면적',f=>sqm(f.ar))+row('지은 해',f=>f.name?.[2]?f.name[2]+'년':none)
    +(jeon?row('전세<wbr>가율',f=>f.k==='jeon'?ratio(f)?'<span class="'+(ratio(f)>90?'bad':'')+'">'+ratio(f)+'%</span>':none:'해당 없음'):'')+(facts?row('세대수',fact('hh'))+row('가까운<wbr> 역',fact('stn')):'')+row('방문<wbr> 체크',f=>(seen(f)?'<small>'+seen(f)+'</small>':'')+`<button type="button" class="go" data-visit="${esc(f.id)}" aria-label="${esc(title(f.name))} 방문 체크하기">${seen(f)?'이어서 하기':'체크하기'}</button>`)+`</tbody></table><p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.${jeon?' 전세가율은 최근 매매와 비교한 값이에요.':''}${wol?' 2년 월세는 월세에 24를 곱한 값이고, 관리비는 빠져 있어요.':''}</p><button type="button" class="sub" data-cmp="">찜한 집 보기</button>`
  }
- return `<div class="hits">${all.map(f=>{const r=ratio(f),both=!f.who&&P.find(x=>x.id===f.id);return `<article class="hit"><h4>${esc(title(f.name))}</h4><small>${esc(where(f))}</small><strong>${price(f.last,f.k==='wol')}</strong><p>${day4(f.last[0])} 계약${r?' · 전세가율 '+r+'%':''}${seen(f)?' · 방문 체크 '+seen(f):''}</p>${f.who||both?'<p>'+esc((f.who||both.who))+(both?'님도 찜했어요':'님이 찜했어요')+'</p>':''}${r>90?'<p class="bad">돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>':''}<div class="acts">${heart(f.id,'data-unlike="'+esc(f.id)+'"')}<button type="button" data-visit="${esc(f.id)}">방문 체크하기</button><button type="button" data-one="${esc(f.id)}">자세히 보기</button></div></article>`}).join('')}</div>${all.length>1?'<button type="button" class="main" data-cmp="1">비교하기</button>':'<button type="button" class="main" data-rtab="find">맞는 곳 더 찾기</button>'}<p class="note" data-kept>${kept()}</p>`
+ return `<div class="hits">${all.map(f=>{const r=ratio(f),both=!f.who&&P.find(x=>x.id===f.id);return `<article class="hit"><h4>${esc(title(f.name))}</h4><small>${esc(where(f))}</small><strong>${price(f.last,f.k==='wol')}</strong><p>${day4(f.last[0])} 계약${r?' · 최근 매매의 '+r+'%':''}${seen(f)?' · 방문 체크 '+seen(f):''}</p>${f.who||both?'<p>'+esc((f.who||both.who))+(both?'님도 찜했어요':'님이 찜했어요')+'</p>':''}${r>90?'<p class="bad">돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>':''}<div class="acts">${heart(f.id,'data-unlike="'+esc(f.id)+'"')}<button type="button" data-visit="${esc(f.id)}">방문 체크하기</button><button type="button" data-one="${esc(f.id)}">자세히 보기</button></div></article>`}).join('')}</div>${all.length>1?'<button type="button" class="main" data-cmp="1">비교하기</button>':'<button type="button" class="main" data-rtab="find">맞는 곳 더 찾기</button>'}<p class="note" data-kept>${kept()}</p>`
 }
 const anyFav=id=>favs().find(f=>f.id===id)||peerFavs().find(f=>f.id===id);
 /* 찜한 집을 방문 체크로 잇는다. 이미 체크하던 집이면 그 집을 열고, 빈 칸이 있으면 그 칸에 이름을 넣는다. */
@@ -606,7 +606,7 @@ function openOne(h){
    +'<h3>신고된 '+name+' 계약</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
    +'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'
    +'<h3>계약하기 전에</h3>'+(on?'':'<button type="button" class="sub" data-check>방문 체크하기</button>')+(window.openDeed?'<button type="button" class="sub" data-deedgo>등기부등본에서 빚 확인하기</button>':'')
-   +(on?'<div class="txt"><button type="button" data-keep aria-pressed="true">찜 빼기</button></div>':'')
+   +(on?'<div class="txt"><button type="button" data-keep aria-pressed="true">찜 해제</button></div>':'')
    +'<p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.'+(upd?' 자료 기간 '+esc(from)+'~'+esc(upd)+'.':'')+'</p>';
   d.scrollTop=y
  };
@@ -681,7 +681,7 @@ function asked(h){
 }
 const askedSay=(q,k)=>q.dep==null?'':nbw((q.typed?'':'최근 신고된 ')+(k==='wol'?'보증금 '+won(q.dep):'전세 '+won(q.dep)))+(k==='wol'&&q.mon!=null?' · '+nbw('월세 '+won(q.mon)):'')+(q.typed||!q.f?'':' · '+nbw(day4(q.f.last[0])+' 계약'));
 function pickCard(h){
- const k=kindOfHome(h);if(h.pk!==k)return '<button type="button" class="main" data-pick>이 집으로 정하기</button><button type="button" class="sub" data-rtab="terms">특약 고르기</button>';
+ const k=kindOfHome(h);if(h.pk!==k)return '<button type="button" class="'+(ITEMS.some(i=>h.ck[i.k])?'main':'sub')+'" data-pick>이 집으로 정하기</button><button type="button" class="sub" data-rtab="terms">특약 고르기</button>';
  const q=asked(h),wol=k==='wol',put=(id,t,v)=>'<label class="f">'+t+'<span class="box"><input data-ask="'+id+'" inputmode="numeric" autocomplete="off" placeholder="'+(v==null?'예) '+(id==='mon'?'60':'20000'):v)+'" value="'+esc(h[id]??'')+'"><i>만원</i></span></label>';
  return '<section class="pickBox"><h3>'+KIND[k]+'로 정한 집이에요</h3>'+(wol?'<div class="two">'+put('dep','집주인이 부른 보증금',q.f?.last[2])+put('mon','집주인이 부른 월세',q.f?.last[3])+'</div>':put('dep','집주인이 부른 보증금',q.f?.last[2]))+'<div data-asked>'+pickMoney(h)+'</div></section><button type="button" class="main" data-rtab="terms">특약 고르기</button><div class="txt"><button type="button" data-unpick>정한 것 취소하기</button></div>'
 }
@@ -813,6 +813,7 @@ function click(e){
   const h=cur(),v=+d.v;if(h.ck[d.ck]===v)delete h.ck[d.ck];else h.ck[d.ck]=v;touch(h);
   for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(h.ck[d.ck]===+x.dataset.v));
   dlg.querySelector('[data-sum]').innerHTML=lookSum(h);
+  const pb=dlg.querySelector('[data-pick]');if(pb)pb.className=ITEMS.some(i=>h.ck[i.k])?'main':'sub';
   const g=LOOK.findIndex(x=>x[2].some(i=>i[0]===d.ck));dlg.querySelector('[data-gn="'+g+'"]').textContent=LOOK[g][2].filter(i=>h.ck[i[0]]).length+' / '+LOOK[g][2].length
  }
  else if(d.home){view.ph='';S.at=+d.home;save();draw()}
