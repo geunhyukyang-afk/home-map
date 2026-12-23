@@ -2710,7 +2710,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.113</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.114</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2721,7 +2721,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.113</div></section>');
+    '<div class="version">이집볼까 · v105.114</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3420,7 +3420,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.113.180d2294b106';
+  const installed='v105.114.b83668e400e0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5004,7 +5004,7 @@ function coachNow(){
   if(houseMode==='mine')return {t:'마음에 드는 집을 찜해 보세요.'};
   return {t:!mapSpot.sd?'보고 싶은 시도를 눌러 보세요.':!mapSpot.sg?'구나 시를 하나 골라 보세요.':'집을 누르면 시세와 내 예산을 볼 수 있어요.'}
  }
- if(v==='fav')return !n&&window.X_rentFavs?.()?{t:'방문할 때 하나씩 확인해 보세요.',b:'방문 체크하기',act:'data-rentgo="look"'}:!n?{t:'집을 찜하면 비교와 방문 순서를 볼 수 있어요.'}:n<2?{t:'한 곳 더 고르면 비교할 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>3?go:{t:'비교할 집을 골라 보세요.'};
+ if(v==='fav')return !n&&window.X_rentFavs?.()?{t:'방문할 때 하나씩 확인해 보세요.'}:!n?{t:'집을 찜하면 비교와 방문 순서를 볼 수 있어요.'}:n<2?{t:'한 곳 더 고르면 비교할 수 있어요.',b:'집 보기',act:'data-path="next"'}:i>3?go:favReady()?{t:(k=>k===2?'두 곳을':k+'곳을')(favReady())+' 비교해 보세요.'}:{t:'비교할 집을 골라 보세요.'};
  if(v==='rank')return RK==='vs'?(VSL.length<2?{t:'찜한 집 두 곳을 골라 비교해 보세요.',b:'찜 보기',act:'data-hub="fav"'}:i===4||i===5?{t:'먼저 방문할 집을 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
  if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?{t:'이 순서대로 가 보면 돼요.',b:'이 순서로 방문하기',act:'data-path="course"'}:{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력하세요.'};
@@ -6806,7 +6806,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.113';let isAdmin=false;
+const BUILD='v105.114';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11109,7 +11109,7 @@ function vsTell(A){
  for(const a of A)if(P.get(a.id)?.odd)say(a,0,'3층 이상을 중개사를 거쳐 거래한 기록이 없어 '+'있는 거래로 비교했어요');
  const odd=A.filter(a=>P.get(a.id)?.odd).length;
  rank(a=>a.ar,d=>[0,'전용 '+Math.round(d)+'㎡ 좁아요'],d=>[1,'전용 '+Math.round(d)+'㎡ 넓어요'],2);
- rank(a=>Number(a.yr),d=>[0,d+'년 더 오래됐어요'],d=>[1,d+'년 새 집이에요'],3);
+ rank(a=>Number(a.yr),d=>[0,d+'년 더 오래됐어요'],d=>[1,d+'년 더 새 집이에요'],3);
  rank(a=>a.w,d=>[1,'역까지 '+d+'분 가까워요'],d=>[0,'역까지 '+d+'분 멀어요'],2);
  for(const w of goers())rank(a=>{const c=aCm(a,w);return c?.real?c.car:NaN},d=>[1,w+' 출근이 '+d+'분 짧아요'],d=>[0,w+' 출근이 '+d+'분 길어요'],3);
  if(knowsCash())for(const a of A){const o=aClass(a).q?.best;if(o)say(a,o.ok?1:0,o.ok?'예산 안이에요':'지금 예산으로는 부족해요')}
@@ -11712,7 +11712,7 @@ function paintApt(){browseTrail.sync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeou
   if(ASEG==='fav'&&vw==='list'){
    const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${window.X_rentFavs?.()||''}`}${heartNotice()}${favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favCompare():''}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(rgT(a))} ${esc(a.jb||'')}</span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">나는 관심 없음'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button><div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?vsButton(a):mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">관심 없음</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>마음에 드는 집을 찜해 보세요.</p><button type="button" class="goRide" data-path="next">추천 집 보기</button>'}${passedHTML()}`);return
+   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?saved.map(a=>`<button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}</b><strong aria-hidden="true"></strong><small>${heartLabel(a.id)}<span>${esc(rgT(a))} ${esc(a.jb||'')}</span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">나는 관심 없음'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button><div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?vsButton(a):mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">관심 없음</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>마음에 드는 집을 찜해 보세요.</p><button type="button" class="goRide" data-path="next">추천 집 보기</button>'}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
@@ -11755,11 +11755,17 @@ function chosenHead(){
 // 찜한 집으로 하는 일은 찜 화면 위에 모은다. 메모는 찜이 없어도 적은 것이 있으면 남긴다.
 const favNotes=()=>comments.filter(c=>String(c.item).startsWith('apt:')).length;
 function favNav(n,rent=0){
- const notes=favNotes(),B=n?[['비교','data-hub="vs"'],menuOff('route')?null:['방문 순서','data-hub="route"'],menuOff('talk')?null:['메모'+(notes?' '+notes:''),'data-hub="talk"']]
-  :[rent>1?['비교','data-rentgo="fav" data-rentcmp']:null,rent?['방문 체크','data-rentgo="look"']:null,notes&&!menuOff('talk')?['메모 '+notes,'data-hub="talk"']:null];
+ const notes=favNotes(),B=n?[menuOff('route')?null:['방문 순서','data-hub="route"'],menuOff('talk')?null:['메모'+(notes?' '+notes:''),'data-hub="talk"']]
+  :[rent?['방문 체크','data-rentgo="look"']:null,notes&&!menuOff('talk')?['메모 '+notes,'data-hub="talk"']:null];
  const L=B.filter(Boolean);return L.length?'<div class="favNav" role="group" aria-label="찜한 집으로 할 일">'+L.map(([t,k])=>'<button type="button" '+k+'>'+t+'</button>').join('')+'</div>':''
 }
-function favCompare(){const k=pickedIds().length;if(k>1&&k<4&&VSL.filter(id=>APT.some(a=>a.id===id)).length<2)return '<button type="button" class="goRide" id="favCompare" data-path="compare">'+k+'곳 비교하기</button>';const n=VSL.filter(id=>APT.some(a=>a.id===id)).length;return '<button type="button" class="goRide" id="favCompare" data-vsgo="1"'+(n>1?'':' disabled')+'>'+(n>1?n+'곳 비교하기':'두 곳을 고르면 비교할 수 있어요')+'</button>'}
+// 바로 비교할 수 있는 곳 수. 고른 집이 두 곳 이상이면 그 집, 아니면 찜이 두세 곳일 때 찜한 집.
+const favPicked=()=>VSL.filter(id=>APT.some(a=>a.id===id)).length;
+const favReady=()=>{const n=favPicked(),k=pickedIds().length;return n>1?n:k>1&&k<4?k:0};
+function favCompare(){
+ const k=favReady();if(!k)return pickedIds().length<2?'':'<button type="button" class="goRide" id="favCompare" disabled>두 곳을 고르면 비교할 수 있어요</button>';
+ return '<button type="button" class="goRide" id="favCompare" '+(favPicked()>1?'data-vsgo="1"':'data-path="compare"')+'>'+k+'곳 비교하기</button>'
+}
 // 관심 단지 줄: 가격, 면적, 계약일을 한 묶음으로 보인다.
 function savedPrice(a){
  const t=trS(a).filter(t=>Number(t[2])>0),day=t.at(-1)?.[0],same=t.filter(x=>x[0]===day).map(x=>+x[2]);
@@ -17831,7 +17837,7 @@ html[data-design] body #p-week .must .mdo{grid-template-columns:minmax(0,1fr) au
 html[data-design] body #p-apt .h3b:first-child,html[data-design] body #p-apt .coach~.h3b:first-of-type{margin-top:8px;padding-top:0}
 html[data-design] body .phl{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}html[data-design] body .phl a{display:grid;align-content:center;min-height:56px;padding:8px;border-radius:12px;word-break:keep-all;line-height:1.35}
 html[data-design] body #p-apt .aseg+.h3b,html[data-design] body #p-apt .cleanBack~.h3b:first-of-type{margin-top:6px;padding-top:0;border-top:0}
-html[data-design] body .gdKind{display:grid;grid-template-columns:repeat(3,1fr)}html[data-design] body #p-apt #favCompare[data-path]~.savedAct .vsadd{display:none}html[data-design] body #p-apt .vsp>summary{color:#A33A17}
+html[data-design] body #favCompare:not(:disabled){justify-content:center;background:var(--primary)!important;color:#191F28!important}html[data-design] body .gdKind{display:grid;grid-template-columns:repeat(3,1fr)}html[data-design] body #p-apt #favCompare[data-path]~.savedAct .vsadd{display:none}html[data-design] body #p-apt .vsp>summary{color:#A33A17}
 html[data-design] body .calcPicks button[aria-pressed=true]{background:#FFF1EC;box-shadow:inset 0 0 0 1.5px #FF8F6B}.calcName{display:block;font-size:18px;color:#191F28}.calcPicks{margin-top:18px}.calcPicks h3{margin:0 2px 8px;font-size:17px}.calcPicks p{margin:8px 2px 0;font-size:13px;color:#4E5968}
 html[data-design] body .calcPicks button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin:0 0 8px;padding:10px 16px;border:0;border-radius:16px;background:#fff;color:#191F28;text-align:left;box-shadow:0 2px 8px rgba(25,31,40,.06)}.calcPicks span{min-width:0;word-break:keep-all}.calcPicks b{display:block;font-size:16px}.calcPicks small{font-size:13px;color:#4E5968}.calcPicks strong{flex:none;font-size:17px}
 html[data-design] body #p-ben .allc{margin:10px 0 0;padding:0 16px;background:#fff;border:0;border-radius:16px;box-shadow:0 2px 8px rgba(25,31,40,.06)}html[data-design] body #p-ben .allc>summary{min-height:56px;padding:0;margin:0;border:0}
