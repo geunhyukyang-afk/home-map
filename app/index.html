@@ -1640,9 +1640,17 @@ window.alert=m=>{
   const inviteLife=86400000,inviteKey='pending-couple-invite';
   const codeOK=s=>typeof s==='string'&&/^[A-Z0-9]{8}$/.test(s);
   const inviteURL=code=>new URL('./',location.href).href+'#invite='+code;
-  let incoming='',badLink=false;
+  let incoming='',badLink=false,parked=false;
+  // 초대를 받고 먼저 둘러보는 사람의 초대 번호. 하루가 지나면 쓰지 않는다.
+  const parkKey='invite-later';
+  const parkedInvite=()=>{try{const x=JSON.parse(localStorage.getItem(parkKey));if(codeOK(x?.code)&&Date.now()>=x.at&&Date.now()-x.at<inviteLife)return x.code;localStorage.removeItem(parkKey)}catch{}return ''};
+  function parkInvite(){
+    const code=incoming;if(!code||parked)return;
+    keepInvite('');incoming=code;parked=true;
+    try{localStorage.setItem(parkKey,JSON.stringify({code,at:Date.now()}))}catch{}
+  }
   function keepInvite(code){
-    incoming=code;
+    incoming=code;parked=false;try{localStorage.removeItem(parkKey)}catch{}
     try{
       const state={...history.state};
       if(code){
@@ -1662,6 +1670,7 @@ window.alert=m=>{
       const x=JSON.parse(sessionStorage.getItem(inviteKey));
       if(codeOK(x?.code)&&Date.now()>=x.at&&Date.now()-x.at<inviteLife){incoming=x.code;return}
     }catch{}
+    const later=parkedInvite();if(later){incoming=later;parked=true;return}
     badLink=true;keepInvite('')
   }
   function receiveInvite(){
@@ -1672,6 +1681,7 @@ window.alert=m=>{
   const isInvite=()=>/^#invite(?:=|$)/i.test(location.hash);
   if(isInvite())receiveInvite();
   else if(history.state?.hcInvite&&!location.hash&&!location.search)recallInvite();
+  else if(incoming=parkedInvite())parked=true;
   const continueURL=()=>incoming?inviteURL(incoming):window.catalogLinkURL(window.catalogLinkTarget());
   const confirmed=s=>s?.metadata?.fromCache===false&&!s.metadata.hasPendingWrites;
   function validTicket(doc){
@@ -1787,7 +1797,7 @@ window.alert=m=>{
       waitForPendingWrites:async()=>{},disableNetwork:async()=>{},enableNetwork:async()=>{}}
   })();
   // 로그인한 적이 있는 휴대전화나 초대를 받은 사람에게는 예전처럼 로그인 화면을 먼저 보인다.
-  const guestFirst=()=>{try{const was=localStorage.getItem('hc-account');return !incoming&&!badLink&&!isInvite()&&!socialNote&&!localStorage.getItem('izip-member')&&(!was||was==='guest')}catch{return false}};
+  const guestFirst=()=>{try{const was=localStorage.getItem('hc-account');return (!incoming||parked)&&!badLink&&!isInvite()&&!socialNote&&!localStorage.getItem('izip-member')&&(!was||was==='guest')}catch{return false}};
   async function startGuest(){
     GUEST=true;auth={currentUser:GU,signOut:async()=>{}};const srv=fdb;fdb=guestDB;
     try{
@@ -2045,7 +2055,7 @@ window.alert=m=>{
       }
     }catch(e){note.textContent=socialError(e)}
   }
-  const showLogin=(why='')=>ready(()=>{gate(head('이집볼까')+`<p class="gateLede">${why||'예산에 맞는 집을 찾고, 비교하고,<br>결정하는 것까지 도와드려요.'}</p>`+`<div class="loginMethods"><p class="methodText">${providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자 써도 되고, 둘이 함께 써도 돼요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='로그인 후 초대 번호를 확인하고 직접 수락해 주세요.';else{const go=document.createElement('button');go.type='button';go.id='browse';go.className='sub';go.textContent=GUEST?'로그인 없이 계속 보기':'로그인 없이 둘러보기';$i('lgmsg').after(go);go.onclick=async()=>{if(GUEST){gate('');return}go.disabled=true;try{localStorage.removeItem('izip-member')}catch{}if(!await startGuest()){go.disabled=false;$i('lgmsg').textContent='이 브라우저에서는 저장할 수 없어 로그인이 필요해요.'}}}$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
+  const showLogin=(why='')=>ready(()=>{gate(head(incoming?'함께 집을 보자는<br>초대예요':'이집볼까')+`<p class="gateLede">${why||'예산에 맞는 집을 찾고, 비교하고,<br>결정하는 것까지 도와드려요.'}</p>`+`<div class="loginMethods"><p class="methodText">${incoming&&!providers.length?'':providers.length?'처음이라면 Google로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자 써도 되고, 둘이 함께 써도 돼요.'}</p>${INAPP?'<p style="color:#e03131">카카오톡·네이버 안에서 연 화면에서는 Google 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}Google로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#e03131;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='연결하면 서로 찜한 집과 메모를 함께 봐요.';{const go=document.createElement('button');go.type='button';go.id='browse';go.className='sub';go.textContent=GUEST?'로그인 없이 계속 보기':'로그인 없이 둘러보기';$i('lgmsg').after(go);go.onclick=async()=>{parkInvite();if(GUEST){gate('');return}go.disabled=true;try{localStorage.removeItem('izip-member')}catch{}if(!await startGuest()){go.disabled=false;$i('lgmsg').textContent='이 브라우저에서는 저장할 수 없어 로그인이 필요해요.'}}}$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
 
   addEventListener('hashchange',()=>{
     if(!isInvite()||ended)return;
@@ -2095,7 +2105,7 @@ window.alert=m=>{
   }
   function showLink(u,res){ready(()=>{
     gate(head(incoming?'함께 보자는 초대를 받았어요':'이제 시작해요')+
-     (incoming?'<p>아는 상대가 보낸 링크인지 확인하세요. 수락하면 이름과 공동 공간을 공유해요.</p>':
+     (incoming?'<p>아는 상대가 보낸 링크인지 확인하세요. 수락하면 이름, 찜, 메모와 소득·자산의 합계를 서로 봐요.</p>':
        '<p>혼자 시작해도 모든 기능을 쓸 수 있어요. 함께 볼 사람은 나중에 불러도 돼요.</p>')+
      '<button id="cnew" class="pri">혼자 시작하기</button>'+
      '<label for="ccode">'+(incoming?'초대 번호':'초대 번호를 받았다면')+'</label><input id="ccode" placeholder="8자리 번호" maxlength="8" autocapitalize="characters">'+
@@ -2145,7 +2155,7 @@ window.alert=m=>{
         if(!await loadCouple(u))throw Error('not-ready');if(!current())return;
         if(result==='existing'){existingSpace(u,res);return}
         keepInvite('');act(result==='joined'?'joined':'space');
-        if(result==='joined'){res(u);return}
+        if(result==='joined'){try{sessionStorage.setItem('mate-join',u.uid)}catch{}res(u);return}
         if(guestLoad().any){res(u);return}
         gate(head('가입이 끝났어요')+'<p>모은 돈과 연봉만 알려 주면 집을 추천해 드려요.</p><button id="cgo" class="pri">내 정보 입력하기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 자산의 합계, 찜, 메모를 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
@@ -2602,7 +2612,7 @@ window.alert=m=>{
             ready(addMenu);ready(startPairRestore);startActs();
             if(socialNote){const message=socialNote;socialNote='';ready(()=>alert(message))}
             window.dispatchEvent(new Event('couple-ready'))};
-          if(linked&&(incoming||badLink))existingSpace(u,finish);
+          if(linked&&!GUEST&&(incoming||badLink))existingSpace(u,finish);
           else if(linked)finish(u);else showLink(u,finish)
         }catch(e){if(seq===generation){ME=null;fail()}}
       };
@@ -11868,6 +11878,19 @@ function bindDoors(root){
 }
 
 let recNone=0,recSeen=false;
+// 새로 연결되면 홈에서 한 번만 알린다. 혼자였던 것을 이 기기가 기억할 때만 알려서, 오래전에 연결한 사람에게는 나오지 않는다.
+let mateNew='';
+function mateHTML(){
+ if(!me||window.hcGuest?.())return '';
+ const p=pairOn(),alone=me+'|',was=store.get('hc-mate','');
+ if(!p){if(!window.hcLinked?.()&&was!==alone)store.set('hc-mate',alone);return ''}
+ let joined=false;try{joined=sessionStorage.getItem('mate-join')===me;sessionStorage.removeItem('mate-join')}catch{}
+ if(was===alone||joined){mateNew=p;store.set('hc-mate',alone+p)}
+ if(mateNew!==p)return '';
+ const n=nm(p)!=='상대'?nm(p):String(names[p]||'').trim(),W=peerWaits().length;
+ return '<button type="button" class="peerPick" data-mate '+(W?'data-path="next"':'')+'><span>'+(n?esc(n)+' 님과':'상대와')+' 연결됐어요<small>'+(W?'상대가 찜한 집 '+W+'곳이 있어요. 나는 어떤지 답해 주세요':'이제 찜과 메모를 함께 봐요')+'</small></span><i>'+(W?'보기':'확인')+'</i></button>'
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mate]');if(!b)return;mateNew='';if(!b.dataset.path)renderApt()});
 function doorsHome(recent,bar,search,note){
  const signed=!!window.hcOwnsDevice?.()&&$('gate')?.hidden;
  if(!signed)return '<section id="firstHome"></section>';
@@ -11910,12 +11933,13 @@ function doorsHome(recent,bar,search,note){
  const settled=firstRun()?'':chosenHead();
  const way=firstRun()?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
- const kind=firstRun()?'buy':homeKind();
- if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
+ const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
  return `<section id="firstHome" class="twoDoors">
   ${firstRun()?'':kindBar()}
+  ${mate}
   ${low?'':way}
-  ${(()=>{const W=firstRun()?[]:peerWaits();if(!W.length)return '';const x=APT.find(a=>a.id===W[0]);return '<button type="button" class="peerPick" data-path="next"><span>상대가 고른 집 '+W.length+'곳<small>'+esc(x.n)+(W.length>1?' 외 '+(W.length-1)+'곳':'')+' · 나는 어떤지 답해 주세요</small></span><i>보기</i></button>'})()}
+  ${(()=>{const W=firstRun()||mate?[]:peerWaits();if(!W.length)return '';const x=APT.find(a=>a.id===W[0]);return '<button type="button" class="peerPick" data-path="next"><span>상대가 고른 집 '+W.length+'곳<small>'+esc(x.n)+(W.length>1?' 외 '+(W.length-1)+'곳':'')+' · 나는 어떤지 답해 주세요</small></span><i>보기</i></button>'})()}
   ${(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>'<button type="button" class="peerPick" data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"><span>지켜보던 단지에 거래가 나왔어요<small>'+esc(a.n)+' 전용 '+arT(a.ar)+' · '+kr(a.tr.at(-1)[2])+' · '+esc(a.tr.at(-1)[0])+' 계약</small></span><i>보기</i></button>').join('')}
   ${(()=>{const W=firstRun()?[]:alertHTML(true);if(!W.length)return '';const [a,,,f]=W[0],many=W.length>1,b=PRO&&aCash()?aClass(a).q?.best:null;return '<button type="button" class="peerPick" '+(many?'data-hub="fav"':'data-apt="'+esc(a.id)+'"')+'><span>'+(many?'찜한 집 '+W.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건')+'<small>'+esc(a.n)+(many?' 외 '+(W.length-1)+'곳':' 전용 '+arT(favArea(a))+' · '+favDiff(f)+(b&&!b.ok?' · 지금 예산으로는 부족해요':''))+'</small></span><i>보기</i></button>'})()}
   ${search}
