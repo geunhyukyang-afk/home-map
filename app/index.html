@@ -2595,7 +2595,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.89</div></section>');
+    '<div class="version">이집볼까 · v105.90</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3293,7 +3293,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.89.f0c4de8330dd';
+  const installed='v105.90.9ab50526ea4d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6668,7 +6668,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.89';let isAdmin=false;
+const BUILD='v105.90';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -13699,7 +13699,21 @@ const hasName=(text,w)=>{
   for(let i=text.indexOf(w);i>=0;i=text.indexOf(w,i+1))if(!/[a-z]/.test(text[i-1]||'')&&!/[a-z]/.test(text[i+w.length]||''))return true;
   return false
 };
+// 널리 부르는 줄임말. 그 말만 적었을 때 원래 이름으로 찾는다.
+const NICK={마래푸:['마포래미안푸르지오'],마프자:['마포프레스티지자이'],래대팰:['래미안대치팰리스'],아리팍:['아크로리버파크'],래퍼:['래미안퍼스티지'],래퍼티:['래미안퍼스티지'],올파포:['올림픽파크포레온'],디퍼아:['디에이치퍼스티어아이파크'],래블:['래미안블레스티지'],개자프:['개포자이프레지던스'],경자:['경희궁자이'],도렉:['도곡렉슬'],반자:['반포자이'],판푸그:['판교푸르지오그랑블'],엘리트:['잠실엘스','리센츠','트리지움'],롯캐:['롯데캐슬']};
+// 이름이 똑같은 곳, 동네 이름만 앞에 붙은 곳, 그 말로 시작하는 곳, 이름에 든 곳, 주소만 맞는 곳 순서.
+function nameRank(h,W){
+  const names=[h.a.n,...(window.hcComplex(h.a)?.alias||[])].map(n=>norm(n).replace(/아파트$/,'')),place=String(h.a.rg||'').split(' ').map(x=>norm(x).replace(/\d*[동구시군읍면리가]$/,'')).filter(x=>x.length>1);
+  let best=9;
+  for(const n of names){
+    const own=W.map(L=>L.find(w=>n.includes(w))).filter(Boolean),q=own.join('').replace(/아파트$/,'');if(!q)continue;
+    const bare=place.reduce((t,x)=>t.startsWith(x)&&t.length>x.length?t.slice(x.length):t,n);
+    best=Math.min(best,n===q?0:bare===q?1:n.startsWith(q)?2:bare.startsWith(q)?3:4)
+  }
+  return best
+}
 function spellings(w){
+  const nick=Object.hasOwn(NICK,norm(w))&&NICK[norm(w)];if(nick)return nick.slice();
   let L=[norm(w)];
   for(const G of SAMENAME){const more=[];for(const x of L){const k=G.filter(g=>hasName(x,g)).sort((a,b)=>b.length-a.length)[0];if(k)for(const g of G)if(g!==k)more.push(x.replace(k,g))}L=[...new Set([...L,...more])].slice(0,12)}
   return L.filter(Boolean)
@@ -14063,9 +14077,11 @@ function listHTML(H){
   // 전국에서 찾되 고른 지역의 단지를 먼저 보인다.
   const near=fsd?[]:E.pickedSds(),first=near.length&&M.some(h=>near.includes(h.sd));
   if(first)M=[...M.filter(h=>near.includes(h.sd)),...M.filter(h=>!near.includes(h.sd))];
+  const byName=words.length&&!head;
+  if(byName)M=M.map((h,i)=>[nameRank(h,W),i,h]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(x=>x[2]);
   const status=finderState(),n=M.length.toLocaleString();
   const scope=(fsd||'전국')+' · '+ftype+' · ';
-  const cnt=scope+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?'검색 결과 '+n+(first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
+  const cnt=scope+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?'검색 결과 '+n+(byName?'곳 · 이름이 같은 곳 먼저':first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
   const rows=M.slice(0,limit).map(h=>{const r=dayRange(h.u.tr);return `<button class="x-fd-it" data-fdeal="${esc(h.a.id)}" data-fsize="${h.u.ar}"><b>${esc(window.hcComplex(h.a)?.alias[0]||h.a.n)}</b><strong>${r.label} ›</strong><small>${esc(h.a.rg||'')} ${esc(h.a.jb||'')}${window.hcComplex(h.a)?.alias.length?' · '+esc(h.a.n):''}</small><small>전용 ${arT(h.u.ar)} · ${dayLine(r)}</small></button>`}).join('');
   const num={[ftype]:words.length&&!status.loading?M.length:0,[other]:more},also=words.map((w,i)=>[w,SAMENAME.find(G=>W[i].length>1&&G.some(g=>hasName(W[i][0],g)))]).filter(x=>x[1]).map(([w,G])=>G.filter(g=>!hasName(norm(w),g)&&M.some(h=>hasName(h.s,g))&&/[가-힣]|^[a-z]{2}$/.test(g)).slice(0,2).map(g=>g.replace(/[a-z]{2}/,x=>x==='xi'?'Xi':x.toUpperCase())).join(', ')).filter(Boolean);
   return {num,cnt,html:(also.length&&M.length?'<p class="nt">'+esc(also.join(', '))+roT(also.join(', '))+' 적힌 단지도 함께 찾았어요.</p>':'')+rows+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서도 찾아보기'}</button>`:'')};
