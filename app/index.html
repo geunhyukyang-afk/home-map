@@ -2710,7 +2710,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.115</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.116</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2721,7 +2721,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.115</div></section>');
+    '<div class="version">이집볼까 · v105.116</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3420,7 +3420,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.115.e7a1ea761a32';
+  const installed='v105.116.7309a374c444';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3674,7 +3674,7 @@ document.addEventListener('change',e=>{if(e.target.id==='bage'){store.set('hc-ba
 // 누른 자리 그대로: 화면 이동 버튼(탭·메뉴·바로가기)이 아니면 다시 그려도 스크롤 위치 유지
 let touchEpoch=0;
 for(const name of ['pointerdown','touchstart','touchmove','wheel','keydown'])window.addEventListener(name,()=>touchEpoch++,{capture:true,passive:true});
-const NAVSEL='#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
+const NAVSEL='#pfh,#pfv,#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
 document.addEventListener('click',e=>{const epoch=++touchEpoch,t=e.target.closest?.('button,[role=button]');if(!t||t.closest(NAVSEL))return;
   const dlg=document.querySelector('#sheet[open]'),y=scrollY,ds=dlg?[dlg.scrollTop,$('sh').scrollTop]:null;
   const fix=()=>{if(dlg){if(Math.abs(dlg.scrollTop-ds[0])>40)dlg.scrollTop=ds[0];if(Math.abs($('sh').scrollTop-ds[1])>40)$('sh').scrollTop=ds[1]}else if(Math.abs(scrollY-y)>40)scrollTo(0,y)};
@@ -5019,14 +5019,31 @@ function coachNow(){
  if(v==='calc')return {t:'숫자를 바꾸면 매달 갚을 돈이 바로 바뀌어요.'};
  return go
 }
+// 돈을 고친 뒤 예산이 실제로 달라졌을 때만, 그 화면에 있는 동안 한 번 알려 준다.
+let budSay=null;
+const viewKey=()=>[tab,AVW,ASEG,RK].join();
+function budWatch(old,p){
+ const L=[],money=x=>x?.money||{},same=(a,b)=>JSON.stringify(a??0)===JSON.stringify(b??0);
+ if(!same(+money(old).save||0,+money(p).save||0))L.push('모은 돈');
+ if(!same(WHO.map(w=>[+old?.inc?.[w]||0,+old?.net?.[w]||0]),WHO.map(w=>[+p.inc?.[w]||0,+p.net?.[w]||0])))L.push('소득');
+ if(['lev','pay','payZero'].some(k=>!same(+money(old)[k]||0,+money(p)[k]||0)))L.push('대출 조건');
+ return {from:budgetCap(),why:L.length===1?L[0]:'조건',at:''}
+}
+function budLine(){
+ if(!budSay||!(budSay.from>0))return '';
+ if(!budSay.at)budSay.at=viewKey();
+ if(budSay.at!==viewKey()){budSay=null;return ''}
+ const to=budgetCap(),n=v=>kr(v).replace(/ /g,'\u00a0');
+ return to>0&&to!==budSay.from?budSay.why+'을 고쳐 예산이 '+n(budSay.from)+'에서 '+n(to)+'으로 바뀌었어요.':''
+}
 function coach(){
  const box=$('coach');if(!box)return;
  const home=tab==='apt'&&AVW==='list'&&ASEG!=='fav';
  document.body.classList.toggle('askShown',home&&!firstRun()&&askHeld()&&!guideFold());
  if(home||firstRun()||editPro||!window.hcOwnsDevice?.()||!$('gate')?.hidden){box.innerHTML='';return}
- const c=coachNow();
- box.innerHTML=guideFold()?'<button type="button" class="coachOpen" data-guide-fold="0">안내 보기</button>':
- '<div class="coach" role="note"><span>'+esc(c.t)+'</span>'+(c.act?'<button type="button" '+c.act+'>'+esc(c.b)+'</button>':'')+'<button type="button" class="fold" data-guide-fold="1" aria-label="안내 접기">접기</button></div>'
+ const c=coachNow(),said=budLine();if(said)c.t=said;
+ box.innerHTML=guideFold()&&!said?'<button type="button" class="coachOpen" data-guide-fold="0">안내 보기</button>':
+ '<div class="coach'+(said?' said':'')+'" role="note"><span>'+esc(c.t)+'</span>'+(c.act?'<button type="button" '+c.act+'>'+esc(c.b)+'</button>':'')+'<button type="button" class="fold" data-guide-fold="1" aria-label="안내 접기">접기</button></div>'
 }
 function navMark(){
  const v=tab!=='apt'?{week:'week',all:'week'}[tab]||'us':AVW==='map'?'map':ASEG==='fav'&&AVW==='list'||['route','talk'].includes(AVW)||AVW==='rank'&&RK==='vs'?'fav':'apt';
@@ -5043,7 +5060,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('click',e=>{
  const f=e.target.closest?.('[data-guide-fold]');
- if(f){store.set('hc-guide-fold',f.dataset.guideFold==='1');if(tab==='apt')renderApt();else coach();return}
+ if(f){budSay=null;store.set('hc-guide-fold',f.dataset.guideFold==='1');if(tab==='apt')renderApt();else coach();return}
  const b=e.target.closest?.('[data-path]');if(!b)return;
  const k=b.dataset.path,toApt=()=>{window.X_dealShut?.();if($('sheet').open)$('sheet').close();tab='apt';store.set('hc-tab',tab)};
  if(k==='tight'){showTight();return}
@@ -5565,7 +5582,7 @@ function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null;
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>나</span><span>상대</span></span>':'<i>'+hubIcon('person')+'</i>';
- return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인하기</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
+ return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<b>'+name+'</b><small>'+(window.hcGuest?.()?'이 기기에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인하기</button><p class="guestWhy">로그인하면 휴대전화를 바꿔도 찜이 남아요.</p>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+
  (showing==null?'':'<button type="button" class="myr" id="peerShow" role="switch" aria-checked="'+showing+'">'+hubIcon('person')+'<span>내 접속을 상대에게 보이기</span><b>'+(showing?'켜짐':'꺼짐')+'</b></button>')+moneyShow()+
  (soloOn()&&!ourDates.used()?'':ourDates.row())+'</div>'
@@ -6810,7 +6827,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.115';let isAdmin=false;
+const BUILD='v105.116';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12743,7 +12760,7 @@ document.addEventListener('submit',async ev=>{
       const status=form.querySelector('#pfStatus');
       status.textContent=msg;status.scrollIntoView({block:'center'})
     };
-    let pending=false,part=false;
+    let pending=false,part=false;const watch=PRO?budWatch(PRO,p):null;
     if(!scope&&window.FIREBASE_CONFIG?.apiKey){reportError('계정 연결을 확인한 뒤 다시 저장해 주세요.');return}
     if(scope){
       if(!uid||!canWrite){reportError('저장 권한을 확인해 주세요. 기존 정보는 유지돼요.');return}
@@ -12770,7 +12787,7 @@ document.addEventListener('submit',async ev=>{
       // For both paired and single accounts, the profile listener owns PRO.
       // A proposal changes neither the committed profile nor the route cache.
     }else{PRO=p;store.set('hc-pro',p);wlSync()}
-    window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);if(backToVs){backToVs=false;tab='apt';AVW='rank';RK='vs';store.set('hc-tab',tab)}render();scrollTo(0,0);
+    budSay=watch;window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);if(backToVs){backToVs=false;tab='apt';AVW='rank';RK='vs';store.set('hc-tab',tab)}render();scrollTo(0,0);
     toast(part?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':pending?'상대 승인 대기 · 기존 정보로 계산해요.':scope?'저장했어요':'이 휴대폰에만 저장했어요');
     return}
 
@@ -17773,7 +17790,7 @@ html[data-design] body #sf0>details[open]{padding-bottom:16px}
 html[data-design] body #pf .pf{gap:8px;font-size:15px;font-weight:650;color:#191F28}
 html[data-design] body #pf .pf small{font-weight:450}
 html[data-design] body #pf .pf>:is(input:not([type=checkbox]),select){width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #d6bfb2;border-radius:12px;background-color:#fff;font-size:17px;font-weight:450}
-html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .pfMore>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;color:#191F28}html[data-design] body #pf .pfHere{justify-self:center;min-height:44px;padding:0 12px}html[data-design] body #pf .pfHere[hidden]{display:none}html[data-design] body #pf .pfMore[open]{display:grid;gap:18px}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
+html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .pfMore>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;color:#191F28}html[data-design] body .mineID .guestWhy{flex:1 0 100%;grid-column:1/-1;margin:0;font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all}html[data-design] body .mineID:has(.guestWhy){flex-wrap:wrap}html[data-design] body .coach.said{flex-wrap:wrap;justify-content:flex-end}html[data-design] body .coach.said>span{flex:1 0 100%}html[data-design] body #pf .pfHere{justify-self:center;min-height:44px;padding:0 12px}html[data-design] body #pf .pfHere[hidden]{display:none}html[data-design] body #pf .pfMore[open]{display:grid;gap:18px}html[data-design] body #pf .zeroHelp{margin:-10px 0 0;padding:0;border:0;font-size:14px;color:#4E5968}
 .favFit small span{white-space:nowrap}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:nth-child(n+3){grid-column:1/-1}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext){display:flex;margin:0}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext)>button{flex:1;width:100%;min-height:48px;margin:0;text-align:center;justify-content:center;white-space:normal;word-break:keep-all}
 html[data-design] body #p-apt #firstHome .homeKind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 12px;border-radius:14px;background:#E4E8EE}html[data-design] body #p-apt #firstHome .homeKind button{min-height:44px;border:0!important;border-radius:11px;background:none!important;box-shadow:none!important;color:#4E5968;font-size:16px;font-weight:600;text-align:center}html[data-design] body #p-apt #firstHome .homeKind [aria-pressed=true]{background:#fff!important;color:#A83A16;font-weight:750;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
 html[data-design]{background:#EEF1F5}html[data-design] body #p-apt .x-legs>.x-leg{border-radius:0;box-shadow:none;background:none}html[data-design] body #p-apt .x-legs>.x-leg+.x-leg{border-top:1px solid #E8EBF0}
