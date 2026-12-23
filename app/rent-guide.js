@@ -333,6 +333,7 @@ function loanTop(b){
  const A=b.A;if(!A||Number.isNaN(b.own))return '';
  if(A.ask)return '<b>연봉을 입력하면 대출까지 계산해 드려요</b><button type="button" class="sub" data-inc="'+A.ask+'">'+(A.ask==='inc'?'연봉 입력하기':'내 조건 입력하기')+'</button>';
  if(A.none)return '<span>마이에서 현금만 쓰기로 해서 대출은 빼고 찾아요.</span>';
+ if(!b.top){const y=b.own&&A.fit(b.own+100).find(f=>f.kind==='은행')?.why||'';if(/^보증금/.test(y))return '<b>대출 없이 보증금 '+won(b.own)+'까지</b><span>은행 전세대출은 '+esc(y)+'.</span>'}
  if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>가진 돈을 입력하면 대출까지 계산해 드려요.</span>';
  if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>'+(S.k==='wol'?'보증금을 더 넣으면 월세를 낮출 수 있는지 물어보세요. 대출 이자와 비교해 보세요.':'대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.')+'</span>';
  return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 약 '+won(Math.round(b.interest)))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
