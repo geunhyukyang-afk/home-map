@@ -38,6 +38,11 @@ class Offi(unittest.TestCase):
         self.get(lambda c,m,n:page([row(c,m)]));self.assertEqual(offi.build(NOW,CODES,self.raw,self.out),3)
         (self.out/'o0.json').write_text(json.dumps([{**old,'id':'n%032d'%i,'tr':[['26.12.01',3,9000]]} for i in range(9)]))
         with self.assertRaises(RuntimeError):offi.build(NOW,CODES,self.raw,self.out)
+    def test_new_positions_are_added_without_new_sales(self):
+        self.get(lambda c,m,n:page([row(c,m)]));offi.build(NOW,CODES,self.raw,self.out);before=offi.load(self.out)
+        offi.place(lambda e:{**e,'ll':[37.5,127]},self.out);after=offi.load(self.out)
+        self.assertEqual({i:{**e,'ll':[37.5,127]} for i,e in before.items()},after)
+        self.assertEqual({n for _,n in json.loads((self.out/'offi.json').read_text())['sg'].values()},{0})
     def test_key_never_reaches_the_log(self):
         def ask(*a):raise OSError('https://x?serviceKey=SECRET')
         offi.time.sleep,keep=(lambda s:None),offi.time.sleep

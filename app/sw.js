@@ -1,11 +1,12 @@
-const V='v105.249.fcda2f23df1c';
+const V='v105.251.e45e7b7c582d';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','manifest.webmanifest','icons/icon-192.png','icon.jpg',
  'icons/icon-192-brand-v64.png','icons/icon-512-brand-v64.png','icons/maskable-512-brand-v64.png','icons/icon-brand-v64.svg','icons/apple-180-brand-v64.png','icons/favicon-16-brand-v64.png','icons/favicon-32-brand-v64.png','icons/favicon-48-brand-v64.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
- await c.addAll(shell.map(p=>new Request(new URL(p,scope),{cache:'reload'})));
+ await c.addAll(shell.filter(p=>p!=='index.html').map(p=>new Request(new URL(p,scope),{cache:'no-cache'})));
+ await c.put(new URL('index.html',scope),await c.match(new URL('./',scope)));
  await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -15,16 +16,33 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  }
  await self.clients.claim()
 })()));
+// 느린 연결에서 저장된 화면을 먼저 연 창. 그 창의 파일도 저장된 것으로 맞춰 판이 섞이지 않게 한다.
+const slow=new Set(),WAIT=3000;
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||!r.url.startsWith(scope)||u.search||r.headers.has('Authorization'))return;
- const rel=r.url.slice(scope.length);
- if(!['','index.html',...shell].includes(rel)&&! /^(nat|data|icons)\//.test(rel))return;
+ const rel=r.url.slice(scope.length),page=r.mode==='navigate',own=['','index.html',...shell].includes(rel);
+ if(!own&&! /^(nat|data|icons)\//.test(rel))return;
+ // 서버에 바뀌었는지 늘 묻고, 그대로면 받아 둔 것을 쓴다.
+ const net=fetch(r,{cache:r.cache==='reload'?'reload':'no-cache'});
  e.respondWith((async()=>{
  const c=await caches.open(name);
+ if(own&&!page&&slow.has(e.clientId)){const m=await c.match(r);if(m){net.catch(()=>{});return m}}
  try{
-  const a=await fetch(r,{cache:r.mode==='navigate'||r.cache==='reload'?'reload':'no-cache'});
-  if(a.ok&&!a.redirected&&!/no-store|private/i.test(a.headers.get('cache-control')||''))await c.put(r,a.clone()).catch(()=>{});
+  if(page){
+   const m=await c.match(r);
+   if(m){
+    // 글까지 다 받은 때만 새 화면을 쓴다. 늦으면 저장된 화면을 열고, 새 판은 설치가 끝난 다음에 쓴다.
+    const whole=net.then(async a=>{const b=await a.clone().blob();return {a,b}});
+    e.waitUntil(whole.catch(()=>{}));
+    const got=await Promise.race([whole,new Promise(z=>setTimeout(z,WAIT,null))]);
+    if(!got){if(e.resultingClientId)slow.add(e.resultingClientId);return m}
+    return got.a
+   }
+  }
+  const a=await net;
+  // 앱 파일은 설치할 때 한꺼번에 저장한 것만 쓴다.
+  if(!own&&a.ok&&!a.redirected&&!/no-store|private/i.test(a.headers.get('cache-control')||''))await c.put(r,a.clone()).catch(()=>{});
   return a
  }catch{ return await c.match(r)||Response.error() }
  })())
