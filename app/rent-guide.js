@@ -204,7 +204,8 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .sub{width:100%;min-height:48px;margin-top:10px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 .rentPage .txt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:8px}.rentPage .txt button{min-height:44px;padding:0 10px;border:0;background:none;color:#4E5968;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .rentPage .oneMoney{display:grid;gap:3px;margin:10px 0 0;padding:14px 18px;border-radius:18px;background:#F2F4F6;font-size:15px;line-height:1.5;color:#4E5968}.rentPage .oneMoney b{color:#191F28;font-size:17px}.rentPage .oneMoney small{font-size:14px}
-.rentPage .autoLoan small .link{min-height:32px;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rentPage .autoLoan .owe{margin:12px 0 10px;padding-top:10px;border-top:1px solid #F6D5C9;font-size:15px;line-height:1.5}.rentPage .autoLoan .owe:empty{display:none}.rentPage .autoLoan .owe .link{white-space:nowrap}
+.rentPage .autoLoan :is(small,.owe) .link{min-height:32px;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rentPage .say{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
 .rentPage .say b{display:block;font-size:19px;line-height:1.4;letter-spacing:-.02em}.rentPage .say p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}
 .rentPage .cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;line-height:1.5;font-weight:600}.rentPage .cond button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
@@ -349,8 +350,9 @@ function loanPick(b){
 }
 function loanNote(b){
  const A=b.A;if(!A?.max||!b.loan)return '';
- return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'',A.joint?window.X_wedSay?.()||'':'',window.X_debtSay?.()||'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
+ return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'',A.joint?window.X_wedSay?.()||'':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
 }
+const oweNote=b=>b.A?.max?window.X_debtSay?.()||'':'';
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
 // 오피스텔은 자료를 받을 수 있게 되면 저절로 나온다.
@@ -364,7 +366,7 @@ function findHTML(){
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
- <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><small data-anote>${loanNote(b)}</small></section>
+ <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><small data-anote>${loanNote(b)}</small></section>
  <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
@@ -377,7 +379,7 @@ function findHTML(){
 }
 function loanSay(b){
  const box=dlg?.querySelector('.autoLoan');if(!box)return;box.hidden=!b.A;if(!b.A)return;
- box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);{const e=box.querySelector('[data-apick]'),h=loanPick(b);if(e._h!==h)e.innerHTML=e._h=h}box.querySelector('[data-abar]').hidden=!b.top;
+ box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);box.querySelector('[data-aowe]').innerHTML=oweNote(b);{const e=box.querySelector('[data-apick]'),h=loanPick(b);if(e._h!==h)e.innerHTML=e._h=h}box.querySelector('[data-abar]').hidden=!b.top;
  const i=box.querySelector('[data-lo]');if(document.activeElement!==i||+i.max!==b.top){i.max=b.top;i.value=b.loan}i.setAttribute('aria-valuetext',b.loan?'대출 '+won(b.loan):'대출 없이')
 }
 function says(){
