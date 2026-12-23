@@ -1322,6 +1322,9 @@ body:has(#gate:not([hidden])){overflow:hidden}
 #ourCalendar .planBar strong{font-size:20px;letter-spacing:-.04em}
 #ourCalendar .planBar button{font-size:26px;border-radius:12px}
 #ourCalendar button[data-plan=today]{margin-left:auto;font-weight:700;font-size:14px;color:#056652;background:#e8f7f1;padding:0 14px}
+#ourCalendar .calSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 0;border-radius:14px;background:#EEF0F3}
+#ourCalendar .calSeg button{min-height:44px;border:0;border-radius:11px;background:none;color:#4E5968;font:inherit;font-size:15px;font-weight:600}
+html[data-design] body #ourCalendar .calSeg button[aria-pressed=true]{background:#fff!important;color:#A33A17!important;font-weight:700;box-shadow:0 1px 4px #191f281f}
 #ourCalendar .planGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:12px -6px 0;row-gap:2px}
 #ourCalendar .planGrid>span{font-weight:600;font-size:14px;color:#4E485E;padding:5px 0}
 #ourCalendar .planGrid>span:first-child{color:#af3f50}
@@ -2764,7 +2767,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.212</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.213</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2775,7 +2778,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.212</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.213</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3476,7 +3479,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.212.82693183021e';
+  const installed='v105.213.bb4da8d13ac3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5952,7 +5955,7 @@ function readPlans(s,marksChanged){
 function calendarNoticeLabel(id){
  const v=mk(me,id);
  const kinds=[v.a?'신청 기록':'',v.i==='yes'?'관심':'',v.n===true?'달력 표시':''].filter(Boolean);
- return kinds.length?'내 '+kinds.join(' · '):'공유된 일정'
+ return kinds.length?'내 '+kinds.join(' · '):calPicked(id)?'공유된 일정':'청약 공고'
 }
 function openNoticeSheet(id){
  unitPin=unitTrial=null;unitRate=0;cur=id;renderSheet();$('sheet').showModal()
@@ -5972,6 +5975,8 @@ function calendarVisitHome(item){
  if(!['임장','청약'].includes(item?.type)||typeof item.home!=='string'||typeof item.area!=='string')return null;
  return window.catalogLinkTarget(window.catalogLinkURL(item))
 }
+const calAll=()=>{try{return localStorage.getItem('hc-cal-all')!=='0'}catch(_){return true}};
+const calPicked=id=>Object.keys(marks).some(u=>{if(!window.hcCalendarMember(u))return false;const v=mk(u,id);return v.i==='yes'||!!v.a||v.n===true});
 function openCalendar(visit=null,focusPlan=null){
  if($('ourCalendar'))return;
  const box=document.createElement('dialog');
@@ -6006,14 +6011,17 @@ function openCalendar(visit=null,focusPlan=null){
    if(!grid.has(date))grid.set(date,[]);
    grid.get(date).push(row)
   }
-  if(planReady){
-   for(const row of planRows)if(window.hcCalendarMember(row.owner))push(row.item.day,row);
+  // 청약 공고는 앱이 가진 자료라 내 일정을 받기 전에도 보여 준다. 처음에는 전체, 고르면 내가 표시한 것만.
+  const all=calAll();
+  if(planReady)for(const row of planRows)if(window.hcCalendarMember(row.owner))push(row.item.day,row);
+  {
    for(const x of D){
-    if(!Object.keys(marks).some(u=>{if(!window.hcCalendarMember(u))return false;const v=mk(u,x.id);return v.i==='yes'||v.a||v.n===true}))continue;
+    const picked=calPicked(x.id);
+    if(!all&&!picked)continue;
     for(const [k,a,b] of x.s||[]){
      if(k==='공고')continue;
      const span=b&&a!==b;
-     const addNotice=(day,title)=>push(day,{notice:x.id,item:{day,title:x.t,type:'청약',time:x.eventTimes?.[title]||'',place:title}});
+     const addNotice=(day,title)=>push(day,{notice:x.id,picked,item:{day,title:x.t,type:'청약',time:x.eventTimes?.[title]||'',place:title}});
      addNotice(a,span?k+' 시작':k);if(span)addNotice(b,k+' 마감')
     }
    }
@@ -6024,7 +6032,7 @@ function openCalendar(visit=null,focusPlan=null){
    const dots=[...new Set(items.map(v=>v.item.type))].slice(0,3).map(t=>`<i class="color${planTypes.indexOf(t)}"></i>`).join('');
    return `<button type="button" data-day="${date}" ${i?'':'style="grid-column:'+(offset+1)+'"'} ${date===today?'aria-current="date"':''} aria-label="${date} 일정 ${items.length}건" aria-pressed="${selected===date}">${i+1}<span>${dots}</span></button>`
   }).join('');
-  const list=(grid.get(selected)||[]).sort((u,v)=>u.item.time.localeCompare(v.item.time));
+  const list=(grid.get(selected)||[]).sort((u,v)=>(!!u.notice&&!u.picked)-(!!v.notice&&!v.picked)||u.item.time.localeCompare(v.item.time));
   const focusIndex=focusPlan?list.indexOf(focusPlan):-1;
   focusPlan=null;
   const agenda=list.map(({item:v,mine,notice},i)=>{
@@ -6060,30 +6068,31 @@ function openCalendar(visit=null,focusPlan=null){
    const [year,month,day]=date.split('-').map(Number);
    return `<button type="button" data-jump="${date}" data-direction="${forward?'next':'prev'}"><span>${forward?'다음':'이전'} 일정 · ${count}건</span><strong>${year}년 ${month}월 ${day}일 <em>(${WD[P(date).getDay()]})</em></strong><b aria-hidden="true">›</b></button>`
   }
-  const neighbors=!agenda&&planReady&&(earlier||later)
+  const neighbors=!agenda&&(earlier||later)
    ?`<div class="planNeighbors">${dayLink(later,laterCount,true)}${dayLink(earlier,earlierCount,false)}</div>`:'';
   const canSave=planReady&&ready&&canWrite;
   box.innerHTML=head(ourW()+' 달력')+`<main class="planWrap">
     <div class="planBar"><button data-plan="prev" aria-label="이전 달" ${prefix==='1900-01'?'disabled':''}>‹</button><strong>${y}년 ${m+1}월</strong><button data-plan="next" aria-label="다음 달" ${prefix==='2199-12'?'disabled':''}>›</button><button data-plan="today">오늘</button></div>
+    <div class="calSeg" role="group" aria-label="보여 줄 청약 일정">${[[1,'전체 청약 일정'],[0,'내가 표시한 것만']].map(([v,t])=>`<button type="button" data-calall="${v}" aria-pressed="${all===!!v}">${t}</button>`).join('')}</div>
     <div class="planGrid">${[...WD].map(t=>'<span>'+t+'</span>').join('')}${cells}</div>
     <div class="planKey">${planTypes.map((t,i)=>'<span><i class="color'+i+'"></i>'+planSay(t)+'</span>').join('')}</div>
     <div class="planDate"><strong>${m+1}월 ${d.getDate()}일 (${WD[d.getDay()]})</strong><button class="planPrimary" data-plan="add" ${canSave?'':'disabled'}>＋ 일정 추가</button></div>
     <p class="planStatus" role="status"></p>
-    ${agenda||(!planReady?'':'<p class="planEmpty">이날은 일정이 없어요.</p>')}${neighbors}
-    <p class="planHelp">${soloOn()?'':'등록한 일정은 연결한 상대와 함께 봐요. '}관심을 누른 청약 공고의 일정도 함께 보여요.</p>
+    ${agenda||'<p class="planEmpty">이날은 '+(all?'':'표시한 ')+'일정이 없어요.</p>'}${neighbors}
+    <p class="planHelp">${soloOn()?'':'등록한 일정은 연결한 상대와 함께 봐요. '}${all?'':'찜하거나 신청을 적은 청약만 보여요. '}청약 날짜는 공고문에서 한 번 더 확인하세요.</p>
    </main>`;
   if(focusIndex>=0){
    const link=find('[data-plan-index="'+focusIndex+'"]');
    if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'nearest'})}
   }
-  message(planFailed?'달력을 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.':!planReady?'서버에서 일정을 확인하고 있어요.':note);
+  message(planFailed?'내 일정을 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.':!planReady?'내 일정을 불러오고 있어요.':note);
   box.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(!active()){e.stopPropagation();box.close();return}
    if(b.dataset.open){
     e.stopPropagation();
     const id=b.dataset.open,event=b.dataset.planEvent,sheet=$('sheet');
-    if(!planReady||!D.some(x=>x.id===id)||!b.isConnected)return;
+    if(!D.some(x=>x.id===id)||!b.isConnected)return;
     // 달력은 열린 채로 두고, 접수·발표가 같은 날이어도 누른 행으로 돌아간다.
     function restoreDay(){
      if(sheet.open)return;
@@ -6118,7 +6127,7 @@ function openCalendar(visit=null,focusPlan=null){
    }
    if(b.dataset.jump){
     e.stopPropagation();
-    if(!planReady||!neighbors||!box.contains(b)||![earlier,later].includes(b.dataset.jump))return;
+    if(!neighbors||!box.contains(b)||![earlier,later].includes(b.dataset.jump))return;
     selected=b.dataset.jump;draw();
     const heading=find('.planDate strong');
     if(heading){
@@ -6129,6 +6138,7 @@ function openCalendar(visit=null,focusPlan=null){
     }
     return
    }
+   if(b.dataset.calall){try{localStorage.setItem('hc-cal-all',b.dataset.calall)}catch(_){}draw();find('[data-calall="'+b.dataset.calall+'"]')?.focus({preventScroll:true});return}
    if(b.dataset.day){selected=b.dataset.day;draw();find('[aria-pressed=true]')?.focus({preventScroll:true});return}
    if(b.dataset.edit!==undefined){edit(list[+b.dataset.edit]);return}
    const k=b.dataset.plan;
@@ -7036,7 +7046,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.212';let isAdmin=false;
+const BUILD='v105.213';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
