@@ -85,7 +85,7 @@ for r in map(one,cand):
 start=min(Path(f).stem[-6:] for f in window)[2:];start=start[:2]+'.'+start[2:]
 now_ids={e['id'] for rows in out.values() for e in rows};kept=0
 for i,o in OLD.items():
-    if i not in now_ids and o.get('identity') and o.get('exact') and o['tr'][-1][0][:5]<start:out[sido(o['sg'],C[o['sg']][0])].append(o);kept+=1
+    if i not in now_ids and o.get('identity') and o.get('exact') and o['tr'][-1][0][:5]<start:out[sido(o['sg'],C[o['sg']][0])].append(settle(o));kept+=1
 print('최근 신고 없음, 이전 거래 유지',kept,flush=True)
 print('공공 자료로 자리를 찾은 단지',sum('spot' in e for rows in out.values() for e in rows),flush=True)
 os.makedirs('app/nat',exist_ok=True);idx={}

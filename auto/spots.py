@@ -22,9 +22,9 @@ def spot(sg,town,jibun):
     return (district(sg).get(code) or {}).get(jibun) if code else None
 
 def settle(e,town=None):
-    """Give a complex without its own position the published one, or refresh the one it got from here."""
+    """Give a complex the published position. A position from before this source is replaced too, because it came
+    from a Kakao search that may not be kept; it stays only where nothing here matches or the match is clearly off."""
     town=town or e.get('um') or e['rg'].split()[-1]
-    if 'll' in e and not e.get('spot'):return e
     p=spot(e['sg'],town,e.get('jb') or '')
-    if p:e.update(ll=[p[0],p[1]],spot=p[2],um=town)
+    if p and not('ll' in e and not e.get('spot') and source.metres(p,e['ll'])>300):e.update(ll=[p[0],p[1]],spot=p[2],um=town)
     return e
