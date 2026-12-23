@@ -2174,7 +2174,8 @@ window.alert=m=>{
   const device={os:/iPhone|iPad|iPod/.test(UA)?'아이폰·아이패드':/Android/i.test(UA)?'안드로이드':/Windows/i.test(UA)?'윈도우':/Mac/i.test(UA)?'맥':'그 밖',ver:(UA.match(/Android (\d+)/)||UA.match(/OS (\d+)[_\d]* like Mac/)||[])[1]||'',model:/iPad/.test(UA)?'아이패드':/iPhone/.test(UA)?'아이폰':''};
   try{navigator.userAgentData?.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)device.model=String(v.model).slice(0,30);if(device.os==='안드로이드'&&v.platformVersion)device.ver=v.platformVersion.split('.')[0]}).catch(()=>{})}catch{}
   let actStep=null;
-  window.hcStep=i=>{if(!Number.isInteger(i)||i===actStep||!mayAct())return;const first=actStep===null;actStep=i;if(!first)act('step')};
+  // 매매는 숫자, 전세와 월세는 앞에 종류를 붙여 적는다(jeon1). 종류를 바꿔 본 것은 단계가 넘어간 것이 아니다.
+  window.hcStep=(i,kind='')=>{const v=kind?kind+i:i;if(!Number.isInteger(i)||v===actStep||!mayAct())return;const same=actStep!==null&&String(actStep).replace(/\d+$/,'')===kind;actStep=v;if(same)act('step')};
   let actQ=[],actSec=0,actOff=false,actTimer=0,actRun=Promise.resolve(),actSeen=0,actTouch=Date.now(),actOn=false,actNow=false,actLeft=false;
   const mayAct=()=>on&&!actOff&&!!ME&&auth.currentUser?.uid===ME.uid&&answers?.uid===ME.uid&&answers.a.ver===AGV;
   function act(k,f){
@@ -4830,7 +4831,7 @@ function rentGuideHTML(k){
   {name:'방문',ok:seen.length>0,ic:'date',t:'보러 간 집을 체크해요',gain:'벽지와 수압부터 관리비까지 빠짐없이 봐요.',b:'방문 체크하기',act:go('look')},
   {name:'특약',ok:L(v.cases).length>0,ic:'book',t:'필요한 특약을 골라요',gain:'내 상황에 맞는 문장을 골라 복사할 수 있어요.',b:'특약 고르기',act:go('terms')},
   {name:'계약',ok:false,ic:'home',t:t+' 계약 준비하기',gain:'보증금을 지키는 순서대로 알려 드려요.',b:'계약 체크리스트 보기',act:'data-rent-deal="'+k+'"'}];
- const i=S.findIndex(s=>!s.ok),job=S[i],head=t+' 구하기 '+(i+1)+'/'+S.length;
+ const i=S.findIndex(s=>!s.ok),job=S[i];window.hcStep?.(i,k);const head=t+' 구하기 '+(i+1)+'/'+S.length;
  if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
  return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header><ol class="way">'+
   S.map((s,j)=>'<li class="'+(s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+s.act+'><i aria-hidden="true"></i>'+s.name+(s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
@@ -4843,7 +4844,7 @@ document.addEventListener('click',e=>{
 });
 function guideHTML(){
  if(!window.hcOwnsDevice?.())return '';
- const {S,i,job}=guideJob(),prev=store.get('hc-guide',null);{const at=S.findIndex(s=>!s.ok);window.hcStep?.(at<0?S.length:at)}const done=S.filter(s=>s.ok).map(s=>s.id);
+ const {S,i,job}=guideJob(),prev=store.get('hc-guide',null);if(homeKind()==='buy'){const at=S.findIndex(s=>!s.ok);window.hcStep?.(at<0?S.length:at)}const done=S.filter(s=>s.ok).map(s=>s.id);
  if(JSON.stringify(prev)!==JSON.stringify(done))store.set('hc-guide',done);
  const n=Math.min(i+1,S.length),head=job.head?job.head:i<S.length?'집 찾기 '+n+'/'+S.length:'계약 준비';
  if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
