@@ -41,7 +41,8 @@ def run(now,codes,request,budget=2000,seconds=1500):
             if last.strftime('%Y%m%d%H')!=now.strftime('%Y%m%d%H'):refresh.append(p)
         elif last.date()<now.date() and (now.date()-datetime.strptime(p.stem[-6:],'%Y%m').date()).days<=92:
             refresh.append(p)
-    work=missing+sorted(refresh,key=lambda p:p.stat().st_mtime)
+    # This month's sales come first, so the newest contracts are not published after last month's leftovers.
+    work=missing+sorted(refresh,key=lambda p:(not p.stem.endswith(month),p.stat().st_mtime))
     def save(todo):
         tmp=checkpoint.with_suffix('.tmp')
         tmp.write_text(json.dumps(dict(month=month,files=list(map(str,todo)))))
