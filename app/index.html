@@ -1741,6 +1741,8 @@ window.alert=m=>{
   // 로그인하지 않은 사람의 자료는 이 휴대전화에만 둔다. 서버와 같은 모양으로 읽고 쓰되 밖으로는 한 글자도 보내지 않는다.
   const GKEY='izip-guest',GU={uid:'guest',displayName:'',email:'',providerData:[],metadata:{}},realAuth=auth;
   let GUEST=false;
+  // 새로 여는 동안 뒤로 가기 기록을 정리하면 새로 열기가 취소된다. 정리를 멈추고, 그래도 남아 있으면 한 번 더 연다.
+  window.hcReload=()=>{window.hcLeaving=true;location.reload();setTimeout(()=>location.reload(),2000)};
   const guestDB=(()=>{
     const read=()=>{try{const v=JSON.parse(localStorage.getItem(GKEY));return v&&typeof v.docs==='object'&&v.docs?v:{docs:{}}}catch{return {docs:{}}}};
     const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
@@ -1830,7 +1832,7 @@ window.alert=m=>{
       for(const ref of wrote)if(!(await timed(ref.get({source:'server'}))).exists)throw Error('check');
       for(const [k,v] of Object.entries(g.all.dev||{}))if(localStorage.getItem(k)==null)localStorage.setItem(k,v);
       if(pro)localStorage.removeItem('hc-first');
-      localStorage.removeItem(GKEY);location.reload()
+      localStorage.removeItem(GKEY);window.hcReload()
     }catch{window.X_toast?.('아직 옮기지 못했어요. 입력한 내용은 이 휴대전화에 그대로 있어요. 앱을 다시 열면 이어서 옮길 수 있어요.')}
   }
 
@@ -2074,7 +2076,7 @@ window.alert=m=>{
   function showStop(x){
     stopped=true;
     gate(head('이용이 멈춰 있어요')+'<p>'+(STOPS[x.why]||'이용 약관을 지키지 않은 것으로 확인됐어요.')+' 적어 둔 내용은 그대로 있어요.</p><button id="stopAgain" class="pri">다시 확인하기</button><button id="stopOut">다른 계정으로 로그인</button><button id="stopSet" class="sub">계정 설정과 탈퇴</button>');
-    $i('stopAgain').onclick=()=>location.reload();$i('stopOut').onclick=()=>auth.signOut();$i('stopSet').onclick=()=>settings(()=>showStop(x))
+    $i('stopAgain').onclick=()=>window.hcReload();$i('stopOut').onclick=()=>auth.signOut();$i('stopSet').onclick=()=>settings(()=>showStop(x))
   }
   // Invitations never establish membership just by opening a URL.
   function existingSpace(u,res){
@@ -2238,11 +2240,11 @@ window.alert=m=>{
     lock();
     gate(`<div style="margin:auto 0;padding:12px 0"><img src="icons/apple-180-brand-v64.png" alt=""><h2>이집볼까</h2><p role="status">계정 상태를 다시 확인하고 있어요.</p><button type="button" id="resumeGate" class="pri" style="margin-top:18px">다시 불러오기</button></div>`);
     ended=true;answers=null;
-    $i('resumeGate').onclick=()=>location.reload();
+    $i('resumeGate').onclick=()=>window.hcReload();
     for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
     try{
       if(clearLocal&&ownsSession?.())purgeDevice();
-    }finally{location.reload()}
+    }finally{window.hcReload()}
   }
   window.mySession=()=>{
     if(ended)return null;
@@ -2416,8 +2418,8 @@ window.alert=m=>{
       let generation=0,entered=false;
       const fail=()=>ready(()=>{
         gate(head('접속 확인이 필요해요')+'<p>로그인이나 기존 연결 정보를 확인하지 못했어요. 새로 가입하지 않아도 됩니다.</p><button id="again" class="pri">연결 다시 확인</button><button id="switchUser">다른 계정으로 로그인</button>');
-        $i('again').onclick=()=>location.reload();
-        $i('switchUser').onclick=()=>auth.signOut().then(()=>location.reload()).catch(fail)
+        $i('again').onclick=()=>window.hcReload();
+        $i('switchUser').onclick=()=>auth.signOut().then(()=>window.hcReload()).catch(fail)
       });
       ready(showPreparing);
       const timeout=setTimeout(fail,15000);
@@ -2668,7 +2670,7 @@ window.alert=m=>{
   async function leave(wipe){
     if(busy||!confirm(wipe?'이 공간의 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':'연결과 내 관심 기록·내 일정을 지울까요? 적어 둔 프로필·기념일과 댓글은 남습니다.'))return;
     busy=true;
-    try{await detach(wipe,false);act('leave');await flushAct();location.reload()}catch(e){busy=false;alert(e.message==='shared'?'두 사람이 연결된 동안에는 공동 자료를 일괄 삭제할 수 없어요.':'변경을 확인하지 못했어요. 연결 상태를 다시 확인하세요.')}
+    try{await detach(wipe,false);act('leave');await flushAct();window.hcReload()}catch(e){busy=false;alert(e.message==='shared'?'두 사람이 연결된 동안에는 공동 자료를 일괄 삭제할 수 없어요.':'변경을 확인하지 못했어요. 연결 상태를 다시 확인하세요.')}
   }
   async function verifyOwner(){
     const u=auth.currentUser;
@@ -2710,7 +2712,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.117</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.118</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2721,7 +2723,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.117</div></section>');
+    '<div class="version">이집볼까 · v105.118</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2772,11 +2774,11 @@ window.alert=m=>{
       if(server){await u.getIdToken(true);await socialRequest('clear',u)}
       actOff=true;clearTimeout(actTimer);await actRun;
       await detach(false,true,reason);stage=2;
-      await u.delete();location.reload()
+      await u.delete();window.hcReload()
     }catch(e){
       if(stage===2){
         gate(head('계정 삭제가 남아 있어요')+'<p>개인 기록 삭제는 처리됐지만 로그인 계정 삭제를 확인하지 못했습니다. 같은 계정으로 다시 인증해 주세요.</p><button id="retryQuit">계정 삭제 다시 시도</button>');
-        $i('retryQuit').onclick=async()=>{try{const u=await verifyOwner();await u.delete();location.reload()}catch{alert('계정 삭제를 확인하지 못했습니다.')}};return
+        $i('retryQuit').onclick=async()=>{try{const u=await verifyOwner();await u.delete();window.hcReload()}catch{alert('계정 삭제를 확인하지 못했습니다.')}};return
       }
       busy=false;actOff=false;disable(false);if($i('quitStatus'))$i('quitStatus').textContent=stage===0?'본인 확인이 끝나지 않아 삭제하지 않았습니다.':'처리 결과를 확인하지 못했습니다.';
       alert(stage===0?'본인 확인을 완료하지 못해 삭제를 시작하지 않았습니다.':e.message==='large'?'삭제 대상이 많아 일괄 처리를 중단했습니다. 운영자에게 문의해 주세요.':'삭제 결과를 확인하지 못했습니다. 계정 삭제는 진행하지 않았습니다.')
@@ -2817,7 +2819,7 @@ window.alert=m=>{
     await timed(fdb.waitForPendingWrites(),8000);
     try{
       await timed(fdb.disableNetwork(),4000);
-      addEventListener('pageshow',e=>{if(e.persisted)location.reload()},{once:true});
+      addEventListener('pageshow',e=>{if(e.persisted)window.hcReload()},{once:true});
       location.assign('./admin/')
     }catch(err){fdb.enableNetwork().catch(()=>{});throw err}
   };
@@ -3182,7 +3184,7 @@ window.alert=m=>{
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 바꾸기';
       if(window.reviewPending){window.refreshSurveyStatus?.();releaseOwn()}
       if(!!before!==window.reviewPending&&s.exists)window.hcPending?.();
-      if(before&&!s.exists&&!busy){try{localStorage.removeItem('hc-pro')}catch{}location.reload()}
+      if(before&&!s.exists&&!busy){try{localStorage.removeItem('hc-pro')}catch{}window.hcReload()}
     },()=>{note.hidden=true})
   }
   function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
@@ -3413,14 +3415,14 @@ window.alert=m=>{
   }
   const wrap={changeMarks,saveSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
-  if(initFailed){ready(()=>{gate(head('로그인을 준비하지 못했어요')+'<p>네트워크 연결을 확인해 주세요.</p><button id="reloadSDK">다시 불러오기</button>');$i('reloadSDK').onclick=()=>location.reload()});window.claude={use:()=>new Promise(()=>{})};return}
+  if(initFailed){ready(()=>{gate(head('로그인을 준비하지 못했어요')+'<p>네트워크 연결을 확인해 주세요.</p><button id="reloadSDK">다시 불러오기</button>');$i('reloadSDK').onclick=()=>window.hcReload()});window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
     if(k==='db'){if(!on)return stub;await waitUser();return wrap}
     if(k==='user'){if(!on)return null;const u=await waitUser();let adm=false;try{const a=await timed(fdb.doc('config/admins').get({source:'server'}),4500);adm=a.exists&&Array.isArray(a.data().uids)&&a.data().uids.length===1&&a.data().uids[0]===u.uid}catch(e){}return{id:async()=>u.uid,can:async k=>k==='admin'?adm:true,profiles:async()=>{const o={};Object.entries((CPL&&CPL.names)||{}).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:u.displayName||''};return o}}}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.117.0e118eef6fd1';
+  const installed='v105.118.7b32c5aa9647';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3461,7 +3463,7 @@ window.alert=m=>{
       deferred=false;
       const k='app-update-retry-'+v;
       if(Date.now()-Number(sessionStorage.getItem(k)||0)<180000)return;
-      sessionStorage.setItem(k,String(Date.now()));location.reload()
+      sessionStorage.setItem(k,String(Date.now()));window.hcReload()
     }catch{}finally{checking=false}
   }
   if('serviceWorker' in navigator)addEventListener('load',async()=>{
@@ -4069,7 +4071,7 @@ window.hcComplex=complexFor;
 window.hcNaver=a=>{
  const r=complexFor(a);
  if(!r)return '<p class="hcMissing">네이버페이 부동산 단지 번호 확인 안 됨</p>';
- return `<a class="hcNaver" target="_blank" rel="noopener noreferrer" href="${nvU(a)}"><i>N</i><span><b>네이버페이 부동산 단지</b><small>${esc(r.group||r.alias[0]||r.name)} · 단지 ${r.number}</small></span><strong>↗</strong></a><div class="complexCheck"><small>${r.number==='2657'?'검증 중 연결 오류 · 단지 주소 확인':r.group?'통합 단지 · 위 실거래는 '+esc(r.name)+' 기준':'기존 단지 번호 · 외부 화면 대조 전'}</small><button type="button" aria-live="polite" data-complex-copy="${esc([r.area,r.lot,r.alias[0]||r.name].join(' '))}">주소 복사</button></div>`
+ return `<a class="hcNaver" target="_blank" rel="noopener noreferrer" href="${nvU(a)}"><i>N</i><span><b>네이버페이 부동산 단지</b><small>${esc(r.group||r.alias[0]||r.name)} · 단지 ${r.number}</small></span><strong>↗</strong></a><div class="complexCheck"><small>${r.number==='2657'?'검증 중 연결 오류 · 단지 주소 확인':r.group?'통합 단지 · 위 실거래는 '+esc(r.name)+' 기준':'다른 단지가 열리면 이름으로 찾아 주세요'}</small><button type="button" aria-live="polite" data-complex-copy="${esc([r.area,r.lot,r.alias[0]||r.name].join(' '))}">주소 복사</button></div>`
 };
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-complex-copy]');if(!b)return;
@@ -6827,7 +6829,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.117';let isAdmin=false;
+const BUILD='v105.118';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -6916,7 +6918,7 @@ async function admDo(k){if(!isAdmin)return;const[c,id]=k.split(':');try{
     const x={id:'ad'+Date.now().toString(36),t,d:g('d'),price:+g('price').replace(/[^0-9]/g,'')||0,off:g('off'),rep:g('rep'),reg:g('reg'),addr:g('addr'),tel:g('tel'),url:g('url'),on:true,at:Date.now()};if(ap)x.apt=ap.id;await db.doc('meta/ads').set({list:[...ADS,x],at:Date.now()});toast('광고를 등록했어요')}
   else if(c==='adt'){await db.doc('meta/ads').set({list:ADS.map(x=>x.id===id?{...x,on:x.on===false}:x),at:Date.now()})}
   else if(c==='add'){if(!confirm('이 광고를 지울까요?'))return;await db.doc('meta/ads').set({list:ADS.filter(x=>x.id!==id),at:Date.now()})}
-  else if(c==='reload'){try{if(window.caches)for(const n of await caches.keys())if(n.startsWith('couple-home-map-'))await caches.delete(n)}catch{}location.reload();return}
+  else if(c==='reload'){try{if(window.caches)for(const n of await caches.keys())if(n.startsWith('couple-home-map-'))await caches.delete(n)}catch{}window.hcReload();return}
   else if(c==='wipe'){if(!confirm('이 기기에만 저장된 임시 자료(적던 내용·오류 기록)를 지울까요? 함께 쓰는 자료는 그대로예요.'))return;store.set('hc-pfd',null);clearIntakeDraft();store.set('hc-err',[]);toast('지웠어요')}
   }catch(e){toast('권한이 없거나 연결이 안 돼요')}setTimeout(()=>{if(cur==='__admin')renderAdmin()},400)}
 let supportState='loading';
@@ -8495,7 +8497,7 @@ const browseTrail=(()=>{
  }
  function dismiss(){
    const layer=lane[index];
-   if(playing||!index||token()!==layer.key||layer.pending)return;
+   if(window.hcLeaving||playing||!index||token()!==layer.key||layer.pending)return;
    // 조건 입력 등으로 넘어가며 함께 닫힌 단계만 한꺼번에 정리한다.
    let dest=index-1;
    while(dest>0){
@@ -8528,7 +8530,7 @@ const browseTrail=(()=>{
  let editWay=null;
  function editFrom(open){editWay={open,at:{tab,AVW,ASEG,RK}}}
  function sync(){
-   if(playing)return;
+   if(window.hcLeaving||playing)return;
    const top=lane[index],way=editWay;editWay=null;
    const editing=()=>tab==='us'&&editPro;
    if(way&&editing()){
@@ -12620,7 +12622,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.lev&&PRO){const lev=Number(b.dataset.lev);if(LEVS.some(([v])=>v===lev))saveLife({money:{lev}})}
   else if(b.id==='mnb'){const m=$('mnu');if(m.hidden)browseTrail.headerMenu(b,m);else{m.hidden=true;b.setAttribute('aria-expanded','false')}}
   else if(b.id==='rf'){$('mnu').hidden=true;cur='__sync';renderSync();$('sheet').showModal()}
-  else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>location.reload(),300)}
+  else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>window.hcReload(),300)}
   else if(b.id==='alarm'){
    const id=b.dataset.notice;if(id!==cur||b.disabled||!window.hcOwnsDevice?.())return;
    const next=b.getAttribute('aria-pressed')!=='true';
@@ -15974,7 +15976,7 @@ async function eraseDevice(){
    stage+' 삭제를 확인하지 못했어요. 일부 자료는 이미 지워졌을 수 있어요. 저장 권한을 확인한 뒤 다시 시도하세요.'
  }finally{
   for(const {db} of opened)db.close();
-  if(done)location.reload();
+  if(done)window.hcReload();
   else{
    erasing=false;OPENK.add('my-dev');myDraw();
    document.querySelector('[data-erase-state]')?.scrollIntoView({block:'center'})
