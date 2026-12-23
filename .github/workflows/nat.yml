@@ -110,7 +110,6 @@ jobs:
         run: python3 auto/fetch.py
       - name: 전체 수신 완료 후 생성 및 품질 확인
         if: steps.ingest.outputs.ready == 'true'
-        env:
         run: timeout 20m python3 auto/build.py
       - uses: actions/cache/save@v4
         timeout-minutes: 6
