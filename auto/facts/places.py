@@ -1,5 +1,5 @@
 """Turn an address or an old district code into today's legal-district code. Never guess: no single match means None."""
-import collections
+import collections,re
 
 MERGED={'광주광역시':'전남광주통합특별시','전라남도':'전남광주통합특별시','강원도':'강원특별자치도','전라북도':'전북특별자치도'}
 SHORT={'서울':'서울특별시','부산':'부산광역시','대구':'대구광역시','인천':'인천광역시','대전':'대전광역시','울산':'울산광역시',
@@ -31,6 +31,15 @@ class Places:
             same={c for c in found if self.names[c[:5]][1].startswith(g+' ')}
         pool=same or {c for c in found if c[:5] in NEW_WARDS.get((s,g),())}
         return pool.pop() if len(pool)==1 else None
+    def districts(self,text):
+        """'경기도 안산시 단원구 …' -> ['41273']; a city with wards but no ward in the text gives every ward."""
+        w=(text or '').split();s=sido(re.sub(r'^(서울|부산|대구|인천|광주|대전|울산)시$',r'\1',w[0])) if w else ''
+        for n in (2,1):
+            g=' '.join(w[1:1+n]);hit=[c for c,v in self.names.items() if v[0]==s and g and (v[1]==g or v[1].startswith(g+' '))]
+            if hit:return hit
+            hit=[c for c in NEW_WARDS.get((s,g),()) if c in self.names]
+            if hit:return hit
+        return []
     def address(self,text):
         """'경기도 화성시 동탄구 오산동 12-3' -> (code, town, lot). Longest district name wins."""
         w=text.split()

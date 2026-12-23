@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,prices,spots,zones
+import build,prices,spots,stations,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -91,6 +91,11 @@ class Spots(unittest.TestCase):
     def test_town_name_must_be_unique(self):
         t={'41820':{'4182025021':['가면 중리',[]],'4182031021':['나면 중리',[]]}}
         self.assertEqual(spots.codes(t),{('41820','가면 중리'):'4182025021',('41820','나면 중리'):'4182031021'})
+class Stations(unittest.TestCase):
+    def test_swapped_row_is_left_out(self):
+        row=lambda n,a:{'STATN_NM':n,'ROUTE_NM':'대구 도시철도 1호선','RDNMADR':'서울특별시 종로구 가로 지하 4 (청운동)','LATITUDE':a,'LONGITUDE':'127.0'}
+        out,left=stations.merge({'수도권 1호선':[('서울역',37.55,126.97)],'공항철도':[('서울',37.553,126.97)]},[row('용 지','37.501'),row('신천','37.9')],P,{},{('11110','가로'):{(4,0):(37.5,127.0)}})
+        self.assertEqual((out,left),([['서울',['수도권 1호선','공항철도'],37.55,126.97],['용지',['대구 1호선'],37.501,127.0]],['신천']))
 class Zone(unittest.TestCase):
     def test_hole_is_outside(self):
         sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]
