@@ -22,10 +22,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # 막 실패한 수집을 앱 반영 때마다 다시 깨우지 않게, 45분 안에 멈춘 실행도 센다.
           # 도는 중이거나 90초 넘게 걸려 성공한 실행이 시작된 뒤 지난 분. 기록이 없으면 크게 잡는다.
           age() {
             local at
-            at=$(gh api "repos/$GH_REPO/actions/workflows/$1/runs?per_page=30" --jq '[.workflow_runs[] | select(.status != "completed" or (.conclusion == "success" and ((.updated_at | fromdate) - (.run_started_at | fromdate)) > 90)) | .created_at] | first // empty') || return 1
+            at=$(gh api "repos/$GH_REPO/actions/workflows/$1/runs?per_page=30" --jq '[.workflow_runs[] | select(.status != "completed" or (.conclusion == "success" and ((.updated_at | fromdate) - (.run_started_at | fromdate)) > 90) or (.conclusion != "success" and .conclusion != "skipped" and (now - (.created_at | fromdate)) < 2700)) | .created_at] | first // empty') || return 1
             [[ -z "$at" ]] && { echo 99999; return; }
             echo $(( ($(date +%s) - $(date -d "$at" +%s)) / 60 ))
           }
