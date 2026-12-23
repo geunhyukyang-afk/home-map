@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.155</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.156</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.155</div></section>');
+    '<div class="version">이집볼까 · v105.156</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.155.856c88ea1d1a';
+  const installed='v105.156.9960910e8949';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6883,7 +6883,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.155';let isAdmin=false;
+const BUILD='v105.156';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8215,9 +8215,11 @@ function trustNote(a,row,brief){
 const homeAge=a=>a.yr>1900?now.getFullYear()-a.yr:null;
 const payRate=c=>{const m=incSum()/12,p=c?.q?.best?.pay;return m&&p?Math.round(p/m*100):null};
 const goodPoints=a=>{const g=homeAge(a),n=trustRows(a).use.length;return (g==null?0:g<=10?3:g<=20?2:g<=30?1:0)+(n>=8?2:n>=4?1:0)+(a.hh>=1000?2:a.hh>=500?1:0)};
+// 계산에 쓰는 최근 거래가 1년 최고가와 같은지. 거래가 적으면 뜻이 없어 다섯 건부터 본다.
+const atTop=a=>{const y=yearStat(a);return !!y&&y.n>=5&&y.hi>y.lo&&priceSource(a)?.hi>=y.hi};
 function shortfall(a,c){
  const real=commuters().map(w=>aCm(a,w)).filter(x=>x?.real&&Number.isFinite(x.car)).map(x=>x.car),far=real.length?Math.max(...real):0,g=homeAge(a),p=payRate(c),n=trustRows(a).use.length;
- return far>45?'출근에 '+far+'분 걸려요':p>=35?'매달 갚을 돈이 월 소득의 '+p+'%예요':a.ar<49?'전용 '+Math.round(a.ar/3.3058)+'평으로 작아요':g>=25?'지은 지 '+g+'년 됐어요':a.hh>0&&a.hh<100?a.hh+'세대로 작은 단지예요':n<=3?'최근 3개월 비교할 거래가 '+n+'건으로 적어요':a.hh>0&&a.hh<200?a.hh+'세대로 작은 편이에요':g>=15?'지은 지 '+g+'년 됐어요':!a.st?'가까운 지하철역 자료가 없어요':''
+ return far>45?'출근에 '+far+'분 걸려요':p>=35?'매달 갚을 돈이 월 소득의 '+p+'%예요':a.ar<49?'전용 '+Math.round(a.ar/3.3058)+'평으로 작아요':atTop(a)?'최근 거래가 1년 중 가장 비싼 금액이에요':g>=25?'지은 지 '+g+'년 됐어요':a.hh>0&&a.hh<100?a.hh+'세대로 작은 단지예요':n<=3?'최근 3개월 비교할 거래가 '+n+'건으로 적어요':a.hh>0&&a.hh<200?a.hh+'세대로 작은 편이에요':g>=15?'지은 지 '+g+'년 됐어요':!a.st?'가까운 지하철역 자료가 없어요':''
 }
 // 앞의 몇 곳은 서로 다른 이유로 고른다. '가장'은 실제로 견준 범위 안에서 맞을 때만 쓴다.
 function reasonFirst(rows,near){
@@ -8230,12 +8232,13 @@ function reasonFirst(rows,near){
  const young=Q.filter(x=>homeAge(x.a)!=null&&homeAge(x.a)<=20),paid=(young.length>2?young:Q).filter(x=>x.c.q?.best?.pay>0),free=Q.filter(x=>x.c.q?.best?.ok&&!x.c.q.best.amt),scope=(near?'직장에서 가까운 ':'예산 안의 ')+(Q===big?'100세대 넘는 단지':'집')+' 중에서';
  const W=[
   near&&['출근이 가장 짧은 집',top(Q,x=>-real(x)),x=>'출근이 가장 짧아요 · '+real(x)+'분'],
-  ['가장 새 집',top(Q,x=>x.a.yr>1900?x.a.yr:NaN),x=>'가장 새 집이에요 · '+x.a.yr+'년 준공'],
+  // 스무 해 넘은 집은 견준 곳 중 가장 새것이어도 이유로 내세우지 않는다. 아쉬운 점과 같은 사실이라 말이 엇갈린다.
+  ['가장 새 집',top(young,x=>x.a.yr),x=>'가장 새 집이에요 · '+x.a.yr+'년 준공'],
   ['거래가 많은 집',top(Q,x=>trustRows(x.a).use.length),x=>'최근 거래가 '+(Q.some(y=>trustRows(y.a).more)?'':'가장 ')+'많아 시세를 알기 쉬워요 · 3개월 '+trustRows(x.a).use.length+'건'+(trustRows(x.a).more?' 이상':'')],
   ['역에서 가까운 집',top(Q,x=>{const o=stnOf(x.a);return o?.sure&&o.m<=800?-o.m:NaN}),x=>'지하철역이 가까워요 · '+stnText(x.a)],
   ['세대가 많은 집',top(Q.filter(x=>x.a.hh>=500&&(homeAge(x.a)??99)<=30),x=>x.a.hh),x=>'30년 안에 지은 곳 중 세대가 가장 많아요 · '+x.a.hh.toLocaleString()+'세대'],
-  ['넓은 집',top(Q.filter(x=>homeAge(x.a)!=null&&homeAge(x.a)<=30),x=>x.a.ar),x=>'30년 안에 지은 곳 중 가장 넓어요 · 전용 '+x.a.ar+'㎡'],
-  free.length>2?['대출 없이 사는 집',top(free,x=>x.a.yr>1900?x.a.yr:NaN),x=>'대출 없이 살 수 있는 곳 중 가장 새 집이에요 · '+x.a.yr+'년 준공']:paid.length>2&&['매달 부담이 적은 집',top(paid,x=>-x.c.q.best.pay),x=>(young.length>2?'20년 안에 지은 곳 중 ':'')+'매달 갚을 돈이 가장 적어요 · 약 '+Math.round(x.c.q.best.pay).toLocaleString()+'만']
+  ['넓은 집',top(Q.filter(x=>homeAge(x.a)!=null&&homeAge(x.a)<=30),x=>x.a.ar),x=>'30년 안에 지은 곳 중 가장 넓어요 · 전용 '+arT(x.a.ar)],
+  free.length>2?['대출 없이 사는 집',top(free.filter(x=>young.includes(x)),x=>x.a.yr),x=>'대출 없이 살 수 있는 곳 중 가장 새 집이에요 · '+x.a.yr+'년 준공']:paid.length>2&&['매달 부담이 적은 집',top(paid,x=>-x.c.q.best.pay),x=>(young.length>2?'20년 안에 지은 곳 중 ':'')+'매달 갚을 돈이 가장 적어요 · 약 '+Math.round(x.c.q.best.pay).toLocaleString()+'만']
  ].filter(w=>w&&w[1]);
  const out=[];
  for(const [tag,x,say] of W){const old=out.find(o=>o.a===x.a);if(old){old.best.push(say(x));continue}out.push({...x,tag,scope,best:[say(x)]})}
