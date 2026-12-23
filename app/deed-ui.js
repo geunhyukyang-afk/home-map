@@ -1,4 +1,6 @@
 /* 등기부등본 넣어 보기 화면. 여는 법: window.openDeed({use:'buy'|'rent',home:{rg,jb,n}}) 또는 <button data-deed='{"use":"rent"}'>
+   window.X_deedHome()  정한 집과 최근 실거래 한 건 {home,man(만원),from}. 매매가 칸을 미리 채운다.
+   window.X_deedDone({use,kinds,text})  "할 일에 적어 두기"를 누를 때만 부른다. 등기 종류와 건수뿐이고 저장은 받는 화면에서 사용자가 누른다.
    고른 파일과 읽은 내용은 저장하지도 보내지도 않는다. 창을 닫으면 사라진다. 읽는 법과 판단은 deed.js, 읽는 도구는 doc/ */
 (()=>{
 'use strict';
@@ -21,6 +23,7 @@ body:has(dialog.deedPage[open]){overflow:hidden}
 .deedPage .res strong{display:block;font-size:23px;line-height:1.4;letter-spacing:-.03em;margin:0 0 4px;color:#191F28}
 .deedPage .main{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:18px 0 0;border:0;border-radius:14px;background:var(--brand,#FF8F6B);color:#191F28;font-size:17px;font-weight:800;text-align:center}
 .deedPage .sub{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:8px 0 0;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700;text-decoration:none}
+.deedPage .txt{display:block;width:100%;min-height:48px;margin:4px 0 0;border:0;background:none;color:#4E5968;font-size:15px;font-weight:700}
 .deedPage .how{margin:18px 0 0;padding:0;list-style:none}.deedPage .how li{padding:12px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.6;color:#4E5968}.deedPage .how b{display:block;color:#191F28}
 .deedPage .err{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#F2F4F6;color:#191F28;font-weight:600}
 .deedPage .it{margin:0 0 10px;padding:16px;border:1px solid #DDE1E7;border-radius:16px}
@@ -41,7 +44,7 @@ body:has(dialog.deedPage[open]){overflow:hidden}
 .deedPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.5}.deedPage .ln span{color:#4E5968;flex:none}.deedPage .ln b{text-align:right}
 .deedPage details{margin-top:14px;border-top:1px solid #E8EBEE}.deedPage summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;cursor:pointer;list-style:none}.deedPage summary::-webkit-details-marker{display:none}
 .deedPage details p{padding:0 0 10px}
-.deedPage .note{margin:18px 0 0;font-size:14px;line-height:1.65}.deedPage .note a{color:var(--brand-ink,#A83A16);font-weight:700}
+.deedPage .note{margin:18px 0 0;padding:0;border:0;background:none;font-size:14px;line-height:1.65}.deedPage .note a{color:var(--brand-ink,#A83A16);font-weight:700}
 .deedPage .bar{height:8px;margin:16px 0 0;border-radius:4px;background:#F2F4F6;overflow:hidden}.deedPage .bar i{display:block;height:100%;width:0;background:var(--brand,#FF8F6B);transition:width .3s}
 @media(prefers-reduced-motion:reduce){.deedPage .bar i{transition:none}}
 @media(max-width:340px){.deedPage .two{grid-template-columns:minmax(0,1fr);gap:0}}
@@ -57,7 +60,7 @@ function eok(raw){
   const m=/^(\d{1,3})(?:\.(\d{0,4}))?$/.exec(s);return m?+m[1]*E8+ +((m[2]||'').padEnd(4,'0'))*E4:NaN
 }
 const kstDay=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
-let dlg=null,C={},use='buy',doc=null,photo=null,run=0,job=null,V={};
+let dlg=null,C={},use='buy',doc=null,photo=null,run=0,job=null,V={},FROM=null;
 
 /* 읽는 도구는 처음 쓸 때만 받는다. 모두 이 앱의 주소에서 받는다. */
 let pdfLib=null;
@@ -76,7 +79,7 @@ const fail=t=>Object.assign(new Error(t),{say:t});
 const alive=n=>{if(n!==run)throw new Stop};
 
 async function readFiles(files){
-  const n=++run;V={};doc=photo=null;job=null;view('wait');
+  const n=++run;V={};FROM=null;doc=photo=null;job=null;view('wait');
   try{
     const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name),pdfs=files.filter(isPdf);
     if(pdfs.length>1||pdfs.length&&files.length>1)throw fail('PDF는 한 번에 하나만 올려 주세요. 건물과 토지는 따로 봐요.');
@@ -163,9 +166,13 @@ function view(v,err=''){
 const flat=s=>String(s||'').replace(/\s+/g,'');
 // 정한 집과 같은 서류인지. 단지 이름이나 번지가 주소에 있으면 같다고 본다.
 function sameHome(J){
-  const h=C.home;if(!h?.n||!J.address)return '';const a=flat(J.address),jb=(String(h.jb||'').match(/\d+(-\d+)?/)||[])[0];
-  if(a.includes(flat(h.n))||jb&&new RegExp('(^|\\D)'+jb+'(?![\\d-])').test(a))return '';
-  return '정한 집 ‘'+h.n+'’의 서류가 맞는지 주소를 봐 주세요.'
+  const h=C.home;if(!h?.n||!J.address)return null;const a=flat(J.address),jb=(String(h.jb||'').match(/\d+(-\d+)?/)||[])[0];
+  return a.includes(flat(h.n))||!!jb&&new RegExp('(^|\\D)'+jb+'(?![\\d-])').test(a)
+}
+// 정한 집의 서류로 확인됐거나 주소를 못 읽는 사진이면 매매가 칸에 최근 실거래를 미리 넣는다. 다른 집이면 비워 둔다.
+function fillPrice(J){
+  if(FROM||V.price!=null||use!=='buy')return;const h=window.X_deedHome?.();if(!(h?.man>0)||!C.home||C.home.n!==h.home.n)return;
+  if(photo||sameHome(J)){V.price=String(+(h.man/E4).toFixed(4));FROM={v:V.price,t:'‘'+h.home.n+'’ '+h.from+'. 실제 매매가로 고쳐 주세요.'}}
 }
 function group(items){const G=[];for(const i of items){const g=G.find(g=>g.kind===i.kind&&i.kind!=='other');if(g)g.L.push(i);else G.push({...i,L:[i]})}return G}
 const NEED={mortgage:'채권최고액',jeonse:'전세금',tenant:'보증금',hold:'청구금액'};
@@ -174,6 +181,7 @@ const card=g=>'<section class="it '+g.level+'"><h4><span>'+esc(g.title)+(g.L.len
 const field=(k,t,hint)=>'<label class="f">'+t+'<span class="box"><input inputmode="decimal" autocomplete="off" data-in="'+k+'" value="'+esc(V[k]||'')+'" placeholder="예: 3.5"><i>억</i></span><small data-hint="'+k+'">'+(hint||'')+'</small></label>';
 function result(){
   const J=photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()),G=group(J.items),stop=G.filter(g=>g.level==='stop').length,care=G.length-stop,out=dlg.querySelector('[data-out]');
+  fillPrice(J);
   const gaps=J.gaps||[],clear=!G.length;
   const head=photo?(clear?'사진에서는 찾지 못했어요':'조심할 등기 '+G.length+'가지가 보여요'):stop?'계약 전에 해결할 것 '+stop+'가지':care?'확인할 것 '+care+'가지':gaps.length?'다 읽지 못했어요':'위험한 등기를 찾지 못했어요';
   const sub=photo?'사진은 잘못 읽거나 놓친 글자가 있을 수 있어요. 서류와 꼭 맞춰 보세요.':stop?'이 등기들이 지워지기 전에는 계약금을 보내지 마세요.':care?(use==='buy'?'계약 전에 하나씩 확인하세요.':'보증금을 넣어 집값과 비교해 보세요.'):gaps.length?'아래를 채운 뒤 다시 올려 주세요.':'등기부에 안 나오는 위험도 있으니 아래를 마저 보세요.';
@@ -181,25 +189,27 @@ function result(){
   const warn=[...gaps];
   if(photo&&J.body)warn.push('요약이 아닌 쪽이 있어요. 줄이 그어진 등기는 지워진 것이니 빼고 보세요.');
   if(photo&&clear)warn.push('없다는 뜻은 아니에요. PDF로 한 번 더 확인하세요.');
-  if(!photo){if(J.age>0)warn.push(J.age+'일 전 서류예요. 돈 보내는 날 다시 떼어 보세요.');const s=sameHome(J);if(s)warn.push(s)}
+  if(!photo){if(J.age>0)warn.push(J.age+'일 전 서류예요. 돈 보내는 날 다시 떼어 보세요.');if(use==='buy'&&sameHome(J)===false)warn.push('정한 집 ‘'+C.home.n+'’의 서류가 맞는지 주소를 봐 주세요.')}
   if(warn.length)h+='<div class="err">'+warn.map(t=>'<p style="color:inherit">'+esc(t)+'</p>').join('')+'</div>';
   if(!photo)h+='<h3>누구 집인가요</h3>'+(J.owners.length?J.owners.map(o=>'<div class="ln"><span>'+esc(o.role||'소유자')+'</span><b>'+esc(o.n)+(J.owners.length>1&&o.share?' · '+esc(o.share):'')+'</b></div>').join('')+'<p>계약할 사람의 신분증, 돈 받는 계좌와 이름이 같은지 보세요.</p>':'<p>이름을 읽지 못했어요. 갑구의 마지막 소유자를 직접 봐 주세요.</p>')+'<div class="ln" style="margin-top:10px"><span>주소</span><b>'+esc(J.address||'못 읽음')+'</b></div>'+(J.day?'<div class="ln"><span>발급일</span><b>'+J.day.replace(/-/g,'.')+'</b></div>':'');
   if(G.length)h+='<h3>'+(photo?'사진에서 보인 것':'지금 남아 있는 등기')+'</h3>'+G.map(g=>card(g)).join('');
-  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 비교하기':'빚과 매매가 비교하기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div class="two">'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'매매가')+'</div><div class="sum" role="status" data-sum></div>';
+  if(use==='rent'||J.debt.n||photo)h+='<h3>'+(use==='rent'?'보증금과 집값 비교하기':'빚과 매매가 비교하기')+'</h3>'+(photo||!J.debt.known?field('debt','먼저 돌려받을 돈','서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0'):'<div class="ln"><span>먼저 돌려받을 돈</span><b>'+won(J.debt.sum)+'</b></div>')+'<div'+(use==='rent'?' class="two"':'')+'>'+(use==='rent'?field('dep','내 보증금'):'')+field('price',use==='rent'?'집값':'매매가')+'</div><div class="sum" role="status" data-sum></div>';
   const notes=[...(J.notes||[])];if(!photo&&use==='rent'&&J.type==='건물')notes.push('다가구 주택이면 다른 세입자의 보증금이 여기에 없어요. 집주인에게 확정일자 현황을 받아 보세요.');
   if(notes.length)h+='<h3>같이 볼 것</h3>'+notes.map(t=>'<p style="margin-bottom:6px">'+esc(t)+'</p>').join('');
   h+='<details><summary>등기부에 안 나오는 것</summary><p><b>집주인이 밀린 세금</b> · 압류되기 전에는 안 보여요. 납세증명서를 받아 보세요.</p><p><b>먼저 들어온 세입자</b> · 전입세대 확인서로 봐요.</p><p><b>불법으로 고친 건물</b> · 건축물대장에서 봐요.</p></details>';
   if(J.past?.length){const P={};for(const x of J.past)P[x.kind]=(P[x.kind]||0)+1;h+='<details><summary>지워진 등기 '+J.past.length+'건</summary><p>지금은 효력이 없는 옛 기록이에요.</p>'+Object.entries(P).map(([k,n])=>'<div class="ln"><span>'+esc(T.KNAME[k])+'</span><b>'+n+'건</b></div>').join('')+'</details>'}
-  h+='<button type="button" class="main" data-shut2>확인했어요</button><button type="button" class="sub" data-pick>다른 서류 보기</button>'+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
+  // 남은 일이 있으면 할 일로 잇고, 덜 읽었으면 다시 올리게 한다. "확인했어요"는 문제를 찾지 못했을 때만 쓴다.
+  const go=G.length&&window.X_deedDone,again=!G.length&&(photo||gaps.length),btn=(c,d,t)=>'<button type="button" class="'+c+'" '+d+'>'+t+'</button>';
+  h+=(go?btn('main','data-todo','할 일에 적어 두기')+'<p class="note" style="margin-top:8px;text-align:center">등기 종류와 건수만 옮겨요. 이름, 주소, 금액은 옮기지 않아요.</p>'+btn('sub','data-pick','다른 서류 보기'):again?btn('main','data-pick','다른 서류 올리기'):btn('main','data-shut2',G.length?'닫기':'확인했어요')+btn('sub','data-pick','다른 서류 보기'))+(go||again?btn('txt','data-shut2','닫기'):'')+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
   out.innerHTML=h;
   sum(J)
 }
 function sum(J){
   const s=dlg.querySelector('[data-sum]');if(!s)return;J=J||(photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()));
   const typed=!!dlg.querySelector('[data-in=debt]'),raw=k=>String(V[k]||'').trim(),n=k=>eok(V[k]),bad=['debt','dep','price'].filter(k=>dlg.querySelector('[data-in='+k+']')&&Number.isNaN(n(k)));
-  for(const i of dlg.querySelectorAll('[data-in]')){const k=i.dataset.in,e=dlg.querySelector('[data-hint='+k+']');e.textContent=bad.includes(k)?'3.5처럼 숫자로 적어요.':raw(k)?won(n(k)):k==='debt'?'서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0':''}
+  for(const i of dlg.querySelectorAll('[data-in]')){const k=i.dataset.in,e=dlg.querySelector('[data-hint='+k+']');e.textContent=bad.includes(k)?'3.5처럼 숫자로 적어요.':k==='price'&&FROM&&FROM.v===V[k]?won(n(k))+' · '+FROM.t:raw(k)?won(n(k)):k==='debt'?'서류의 채권최고액, 전세금, 임차보증금을 더해요. 없으면 0':''}
   const debt=typed?n('debt'):J.debt.sum,dep=use==='rent'?n('dep'):0;
-  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(use==='rent'?'보증금과 집값을':'매매가를')+' 적으면 바로 비교해 드려요. 집값은 최근 실거래가로 적어요.</p>';return}
+  if(bad.length||typed&&!raw('debt')||!n('price')||use==='rent'&&!n('dep')){s.innerHTML='<p>'+(typed&&!raw('debt')&&n('price')?'먼저 돌려받을 돈을 적으면 바로 비교해 드려요.':(use==='rent'?'보증금과 집값을':'매매가를')+' 적으면 바로 비교해 드려요. 집값은 최근 실거래가로 적어요.')+'</p>';return}
   const w=T.weigh(debt,dep,n('price'));
   if(use==='buy'){s.innerHTML=w.above?'<b>빚이 매매가보다 '+won(-w.room)+' 많아요</b><p>잔금으로 다 갚지 못할 수 있어요. 은행에서 남은 빚을 확인하기 전에는 계약하지 마세요.</p>':'<b>매매가보다 적어요</b><p>빚이 매매가의 '+w.pct+'%예요. 잔금 날 갚고 지우는 것을 특약에 적으세요.</p>';return}
   const over=[w.priorOver?'먼저 돌려받을 돈이 집값의 '+T.HUG.prior+'%를 넘어요.':'',w.allOver?'보증금까지 더하면 집값의 '+T.HUG.all+'%를 넘어요.':''].filter(Boolean);
@@ -213,16 +223,21 @@ function build(){
   dlg.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset||'shut2' in b.dataset)dlg.close();
+    else if('todo' in b.dataset){
+      // 창을 닫으면 읽은 내용이 사라지므로 종류와 건수만 먼저 뽑는다. 뒤로 가기 기록이 정리된 뒤에 연다.
+      const J=photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()),x={use,...T.brief(J.items,!photo)};if(photo)for(const k of x.kinds)delete k.n;
+      dlg.close();setTimeout(()=>window.X_deedDone?.(x),60)
+    }
     else if('pick' in b.dataset)dlg.querySelector('[data-file]').click();
     else if('cancel' in b.dataset){run++;job?.();view('start')}
     else if(b.dataset.use&&b.dataset.use!==use){use=b.dataset.use;for(const x of dlg.querySelectorAll('[data-use]'))x.setAttribute('aria-pressed',x.dataset.use===use);if(now==='done')result()}
   });
   dlg.addEventListener('change',e=>{if(e.target.matches('[data-file]')&&e.target.files.length){const f=[...e.target.files];readFiles(f)}});
   dlg.addEventListener('input',e=>{const k=e.target.dataset?.in;if(k){V[k]=e.target.value;sum()}});
-  dlg.addEventListener('close',()=>{run++;job?.();doc=photo=null;V={};dlg.remove();dlg=null})
+  dlg.addEventListener('close',()=>{run++;job?.();doc=photo=null;V={};FROM=null;dlg.remove();dlg=null})
 }
 window.openDeed=(c={})=>{
-  if(dlg)return;C=c;use=c.use==='rent'?'rent':'buy';build();view('start');dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
+  if(dlg)return;C=c.home?c:{...c,home:window.X_deedHome?.()?.home};use=c.use==='rent'?'rent':'buy';build();view('start');dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
   window.XBG?.browseTrail?.modal(dlg,()=>window.openDeed(c))
 };
 document.addEventListener('click',e=>{
