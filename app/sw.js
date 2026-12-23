@@ -1,7 +1,7 @@
-const V='v105.254.8dac5a2956fc';
+const V='v105.255.c9805d2fa240';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
-const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','manifest.webmanifest','icons/icon-192.png','icon.jpg',
+const shell=['./','index.html','faq.js','loan.js','wish.js','deal.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','icons/icon-192.png','icon.jpg',
  'icons/icon-192-brand-v64.png','icons/icon-512-brand-v64.png','icons/maskable-512-brand-v64.png','icons/icon-brand-v64.svg','icons/apple-180-brand-v64.png','icons/favicon-16-brand-v64.png','icons/favicon-32-brand-v64.png','icons/favicon-48-brand-v64.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
@@ -16,8 +16,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  }
  await self.clients.claim()
 })()));
-// 느린 연결에서 저장된 화면을 먼저 연 창. 그 창의 파일도 저장된 것으로 맞춰 판이 섞이지 않게 한다.
-const slow=new Set(),WAIT=3000;
+// 저장된 것과 같은 판을 연 창. 그 창의 파일도 저장된 것을 써서 빠르고, 판이 섞이지 않는다.
+const same=new Set(),WAIT=3000;
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||!r.url.startsWith(scope)||u.search||r.headers.has('Authorization'))return;
@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  const net=fetch(r,{cache:r.cache==='reload'?'reload':'no-cache'});
  e.respondWith((async()=>{
  const c=await caches.open(name);
- if(own&&!page&&slow.has(e.clientId)){const m=await c.match(r);if(m){net.catch(()=>{});return m}}
+ if(own&&!page&&same.has(e.clientId)){const m=await c.match(r);if(m){net.catch(()=>{});return m}}
  try{
   if(page){
    const m=await c.match(r);
@@ -36,8 +36,8 @@ self.addEventListener('fetch',e=>{
     const whole=net.then(async a=>{const b=await a.clone().blob();return {a,b}});
     e.waitUntil(whole.catch(()=>{}));
     const got=await Promise.race([whole,new Promise(z=>setTimeout(z,WAIT,null))]);
-    if(!got){if(e.resultingClientId)slow.add(e.resultingClientId);return m}
-    return got.a
+    if(e.resultingClientId&&(!got||got.a.ok&&await got.b.text()===await m.clone().text()))same.add(e.resultingClientId);
+    return got?got.a:m
    }
   }
   const a=await net;
