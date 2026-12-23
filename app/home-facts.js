@@ -87,7 +87,7 @@ function buildingHTML(a,b){
  if(m?.run)out.push(row('관리 방식',esc(m.run),m.cctv?'CCTV '+num(m.cctv)+'대':''));
  if(m?.fac?.length)out.push(row('부대시설',esc(m.fac.join(', '))));
  const near=(s?.prices||[]).filter(x=>Math.abs(x[0]-a.ar)<.02),lo=Math.min(...near.map(x=>x[2])),hi=Math.max(...near.map(x=>x[3]));
- if(near.length)out.push(row('공시가격','<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'));
+ if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'));
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
  return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.'):'')+'</dl>'
 }

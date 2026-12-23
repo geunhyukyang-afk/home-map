@@ -19,3 +19,6 @@ window.LOGIN_CONFIG = {
 
 // 카카오 지도·주소 검색용 자바스크립트 키 (공개돼도 되는 값, 등록한 주소에서만 동작)
 window.KAKAO_JS_KEY = 'f76fb4e8294a95081072a0d2f6f9ad67';
+
+// 카카오 길찾기(자동차)용 REST 키. worker/wrangler.jsonc에 있는 것과 같은 공개 값이고, 유료 사용은 켜져 있지 않습니다.
+window.KAKAO_NAVI_KEY = '32755456bee439fe9f6bc7dd88489946';
