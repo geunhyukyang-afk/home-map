@@ -38,9 +38,9 @@ function lastOf(sizes,ar,from){
  }
  return best
 }
-// 최근 여섯 달의 다른 중개 거래보다 모두 싸게 신고된 거래인지. 견줄 거래가 둘은 있어야 한다.
+// 최근 여섯 달의 다른 중개 거래보다 모두 싸게 신고된 거래인지. 견줄 거래가 셋은 있어야 한다.
 function cheap(tr,from){
- const T=tr.filter(t=>plain(t)&&t[0]>=from);if(T.length<3)return null;
+ const T=tr.filter(t=>plain(t)&&t[0]>=from);if(T.length<4)return null;
  const t=T.at(-1),rest=T.slice(0,-1),low=Math.min(...rest.map(x=>+x[2]));
  return +t[2]<low?{t,low,gap:low-t[2],pct:Math.round((low-t[2])/low*100),n:rest.length}:null
 }
@@ -64,6 +64,28 @@ function price(P,L,local){
  const old=L.filter(x=>!x.young),oldOver=old.filter(x=>x.t[2]>P*ROOM).length;
  if(!local||n<MIN)return {k:'thin',within,n,under,over,old:old.length,oldOver};
  return {k:under/n>=MOST?'dear':over/n>=MOST?'cheap':'even',within,n,under,over,old:old.length,oldOver}
+}
+// 이미 지은 집 하나를 비슷한 집과 견준다. 같은 시군구의 단지마다 면적별 최근 중개 거래 한 건씩을 먼저 모아 둔다.
+function deals(homes,at=new Date()){
+ const from=dayOf(at,6),out=[];
+ for(const h of homes){
+  if(!(h.a.hh>=UNITS)||!(parseInt(h.a.yr)>1900))continue;
+  for(const z of h.sizes){const t=z.tr.filter(t=>plain(t)&&t[0]>=from).at(-1);if(t)out.push({a:h.a,ar:z.ar,t,yr:parseInt(h.a.yr)})}
+ }
+ return out
+}
+// 같은 동에 견줄 단지가 넉넉하면 같은 동만, 아니면 3km 안까지 본다. 지은 해가 5년 넘게 다르면 세지 않는다.
+// dear 이 집이 비쌈, cheap 이 집이 쌈, even 섞임, thin 견줄 단지 부족
+function peers(D,a,P){
+ const yr=parseInt(a.yr),near=new Map();
+ if(!(yr>1900)||!(P>0)||!(a.ar>0))return {k:'thin',n:0,under:0,over:0,L:[]};
+ for(const x of D){
+  const gap=Math.abs(x.ar-a.ar);if(x.a.id===a.id||gap>room(a.ar)||Math.abs(x.yr-yr)>FRESH)continue;
+  const same=!!a.um&&x.a.um===a.um;if(!same&&!(isLL(a.ll)&&isLL(x.a.ll)&&far(a.ll,x.a.ll)<=REACH))continue;
+  const b=near.get(x.a.id);if(!b||gap<b.gap)near.set(x.a.id,{...x,gap,same})
+ }
+ const all=[...near.values()],own=all.filter(x=>x.same),L=own.length>=MIN?own:all,n=L.length,under=L.filter(x=>x.t[2]<P/ROOM).length,over=L.filter(x=>x.t[2]>P*ROOM).length;
+ return {k:n<MIN?'thin':under/n>=MOST?'dear':over/n>=MOST?'cheap':'even',n,under,over,same:L===own,L}
 }
 // 인구에 견준 물량이 전국에서 어느 쯤인지. rows: [[[시군구, …], 수]]. 구가 있는 시는 시 전체를 한 줄로 받는다.
 function heavy(rows,pop,sg){
@@ -120,6 +142,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,price,heavy,comingOf,judge,versus};
+const api={room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);
