@@ -863,7 +863,7 @@ body:has(dialog.minePage[open]){overflow:hidden}
 .mineID i{border-radius:50%;background:#e4f4ee;color:#096c5b;width:50px;height:50px;display:grid;place-items:center}
 .mineID i svg{width:28px;height:28px}.mineID button{margin-left:auto}.mineID b{flex:1}
 .minePage dl{display:grid;grid-template-columns:72px 1fr;gap:9px;font-size:15px;padding:4px 20px 22px;margin:0}
-.minePage dt,.minePage .version{color:var(--muted)}.minePage dd{margin:0}.minePage .version{padding:20px;font-size:14px}
+.minePage dt,.minePage .version{color:var(--muted)}.minePage dd{margin:0}.minePage .version{padding:12px 20px!important;font-size:14px}.minePage .version summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.minePage .version p{margin:0;padding:0 0 12px}
 .readLaw article{padding:16px 21px 36px;font-size:16px;line-height:1.85;color:#344851}.readLaw p{margin:0 0 12px}.readLaw b{display:block;margin-top:16px;color:#192e32}
 .myHub{margin:5px 0 18px}.myHub .mineID{padding:15px 10px 14px 14px;background:#eef8f5;border-radius:17px}.myHub i{background:white}
 .myQuick{padding:16px 0 13px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
@@ -1886,7 +1886,7 @@ window.alert=m=>{
   const cleanSize=raw=>typeof raw==='string'&&/^\d{1,4}(?:\.\d{1,6})?$/.test(raw)&&Number(raw)>0&&Number(raw)<=1500?Number(raw):null;
   window.catalogLinkTarget=(raw=location.href)=>{
     const u=new URL(raw,location.href), home=u.searchParams.get('home')||'', area=u.searchParams.get('area')||'';
-    return /^n[0-9a-f]{7}$/.test(home)&&/^[0-9]{5}$/.test(area)?{home,area,...(u.searchParams.getAll('size').length===1&&cleanSize(u.searchParams.get('size'))?{size:cleanSize(u.searchParams.get('size'))}:{})}:null
+    return /^n(?:[0-9a-f]{7}|[0-9a-f]{32})$/.test(home)&&/^[0-9]{5}$/.test(area)?{home,area,...(u.searchParams.getAll('size').length===1&&cleanSize(u.searchParams.get('size'))?{size:cleanSize(u.searchParams.get('size'))}:{})}:null
   };
   window.catalogLinkURL=(target,raw=location.href)=>{
     const u=new URL(raw,location.href);u.search='';u.hash='';
@@ -2763,7 +2763,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.188</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.189</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2774,7 +2774,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.188</div></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.189</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3416,7 +3416,7 @@ window.alert=m=>{
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();installAsk=e;if($i('cplm'))homeButton()});
   addEventListener('appinstalled',()=>{installAsk=null;$i('addHome')?.remove()});
   function addMenu(){const m=$i('mnu');if(!m||$i('cplm'))return;
-    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 바꾸기</button><button id="cplm">함께 볼 사람 연결</button><button id="accountSettings">계정 설정</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()});homeButton()}
+    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 바꾸기</button><button id="cplm">함께 볼 사람 연결</button><button id="accountSettings">내 정보 관리</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()});homeButton()}
   // 모두에게 같은 자료(공지·광고)는 pub, 오류 신고는 reports(관리자만 읽음), 나머지는 커플 공간
   async function changeMarks(uid,mutate,checkAudience){
     const space=CID;
@@ -3473,7 +3473,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.188.4226cbdfae4c';
+  const installed='v105.189.c961c314a2df';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3527,7 +3527,7 @@ window.alert=m=>{
 </script>
 <header>
   <div class="wrap" style="padding-bottom:0">
-    <div class="hd"><button id="hbr" type="button" aria-label="이집볼까 홈으로" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><img src="icons/apple-180-brand-v64.png" alt="" id="hlogo" style="object-fit:cover"><span style="min-width:0;display:flex;flex-direction:column"><h1 style="margin:0">이집볼까</h1><small id="hnm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;font-weight:600"></small></span></button><div id="brp" hidden style="position:absolute;left:0;top:calc(100% - 8px);z-index:60;width:min(300px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"><b style="font-size:15px">사진·이름 바꾸기</b><img id="brprev" alt="" hidden style="width:72px;height:72px;border-radius:18px;object-fit:cover;display:block;margin:10px 0 0"><label class="btn spup" style="margin-top:10px">사진 고르기<input type="file" id="brfile" accept="image/*" hidden></label><input id="brname" class="owi" maxlength="20" placeholder="우리 이름" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-brsave="1" style="flex:1;border:0;white-space:nowrap">저장</button><button class="btn" data-brsave="0" style="flex:1;border:0;background:var(--soft);color:var(--ink);white-space:nowrap">기본으로</button></div><p class="nt" style="margin:8px 0 0">제목 이집볼까는 그대로 · 바꾼 사진과 이름은 앱 그림과 앱 이름에도 적용돼요</p></div><small id="upd">기준 2026.12.20(일) · LH·GH·SH·청약홈 공고 확인</small><button id="nbell" hidden aria-label="알림" aria-expanded="false" style="position:relative;border:0;background:none;padding:6px;margin-left:4px;cursor:pointer;color:inherit;line-height:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><i id="nbn" style="position:absolute;right:0;top:0;min-width:16px;height:16px;border-radius:8px;background:#e03131;color:#fff;font:700 13px/16px sans-serif;text-align:center"></i></button><div id="npn" hidden style="position:absolute;right:0;top:calc(100% - 8px);z-index:60;width:min(320px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"></div><button type="button" id="mnlogin" data-guest-login hidden>로그인</button><button class="mnb" id="mnb" style="display:none" aria-label="관리자 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden><button type="button" id="brandEdit" aria-expanded="false" aria-controls="brp">사진·이름 바꾸기</button>
+    <div class="hd"><button id="hbr" type="button" aria-label="이집볼까 홈으로" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><img src="icons/apple-180-brand-v64.png" alt="" id="hlogo" style="object-fit:cover"><span style="min-width:0;display:flex;flex-direction:column"><h1 style="margin:0">이집볼까</h1><small id="hnm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;font-weight:600"></small></span></button><div id="brp" hidden style="position:absolute;left:0;top:calc(100% - 8px);z-index:60;width:min(300px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"><b id="brpT" style="font-size:15px">내 사진·이름</b><img id="brprev" alt="" hidden style="width:72px;height:72px;border-radius:18px;object-fit:cover;display:none;margin:10px 0 0"><label class="btn spup" style="margin-top:10px">사진 고르기<input type="file" id="brfile" accept="image/*" hidden></label><input id="brname" class="owi" maxlength="20" placeholder="우리 이름" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-brsave="1" style="flex:1;border:0;white-space:nowrap">저장</button><button class="subGo" data-brsave="0" style="flex:1;white-space:nowrap">기본으로</button></div><p class="nt" style="margin:8px 0 0">앱 제목은 그대로예요. 홈 화면에 추가한 앱의 그림과 이름에도 쓰여요.</p></div><small id="upd">기준 2026.12.20(일) · LH·GH·SH·청약홈 공고 확인</small><button id="nbell" hidden aria-label="알림" aria-expanded="false" style="position:relative;border:0;background:none;padding:6px;margin-left:4px;cursor:pointer;color:inherit;line-height:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><i id="nbn" style="position:absolute;right:0;top:0;min-width:16px;height:16px;border-radius:8px;background:#e03131;color:#fff;font:700 13px/16px sans-serif;text-align:center"></i></button><div id="npn" hidden style="position:absolute;right:0;top:calc(100% - 8px);z-index:60;width:min(320px,92vw);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);box-sizing:border-box"></div><button type="button" id="mnlogin" data-guest-login hidden>로그인</button><button class="mnb" id="mnb" style="display:none" aria-label="관리자 메뉴" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mnu" id="mnu" hidden><button type="button" id="brandEdit" aria-expanded="false" aria-controls="brp"><span>내 사진·이름</span><small>홈 화면에 보이는 내 사진과 이름</small></button>
 <button class="rf" id="rf"><span aria-hidden="true">↻</span> 새로고침 · 누락 확인</button></div></div>
   </div>
 </header>
@@ -3721,6 +3721,13 @@ let WHO=(()=>{try{const v=JSON.parse(localStorage.getItem('hc-who')||'null');if(
 const OURS=()=>false;
 const scrubN=v=>{if(OURS())return v;const R=/사용자A|사용자B/;const f=x=>Array.isArray(x)?x.filter(y=>!(typeof y==='string'&&R.test(y))).map(f):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,typeof y==='string'&&R.test(y)?'':f(y)])):x;return {...f(v),v:{},top:[]}};// 우리 지도(카카오맵) · home-map 페이지가 배포되면 HM_LIVE=true. 단지·가격·두 회사 위치를 주소(#) 안에 담아 넘긴다
 const HM_URL=new URL('../',location.href).href,HM_LIVE=true;
+// 쓸 수 없는 줄은 메뉴에 내지 않는다: 자료 점검은 로그인한 사람, 함께 쓰는 정보는 연결된 사람만.
+function menuFit(){
+ const guest=!db||!!window.hcGuest?.(),w=ourW(),e=$('brandEdit'),show=(id,on)=>{const x=$(id);if(x)x.style.display=on?'':'none'};
+ show('rf',!guest);show('reviewChanges',!guest&&(!!window.hcLinked?.()||!!window.reviewPending));
+ e.querySelector('span').textContent=w+' 사진·이름';e.querySelector('small').textContent='홈 화면에 보이는 '+w+' 사진과 이름';
+ $('brpT').textContent=w+' 사진·이름';$('brname').placeholder=w+' 이름'
+}
 document.addEventListener('click',e=>{const bp=$('brp');if(bp&&!bp.hidden&&!e.target.closest('#brp,#brandEdit')){bp.hidden=true;$('brandEdit').setAttribute('aria-expanded','false')}const m=$('mnu');if(m&&!m.hidden&&!e.target.closest('#mnu,#mnb')){m.hidden=true;$('mnb').setAttribute('aria-expanded','false')}});
 // 내려받는 파일의 내용. 잠근 파일도 같은 내용이다.
 const fileText=window.X_fileText=()=>{
@@ -5682,7 +5689,7 @@ function applyBrand(){const B=brOf(),img=B.img||'',nm0=B.name||'';if(PRO&&PRO.br
   const ml=document.querySelector('link[rel="manifest"]');if(!ml)return;if(!ml.dataset.o)ml.dataset.o=ml.href;if(!img&&!nm0){ml.href=ml.dataset.o;return}
   const go=im=>{const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);return c.toDataURL('image/png')};fetch(ml.dataset.o).then(r=>r.json()).then(m=>{m.start_url=new URL('./',ml.dataset.o).href;m.scope=m.start_url;if(nm0){m.name=nm0;m.short_name=nm0}if(im)m.icons=[192,512].map(z=>({src:mk(z),sizes:z+'x'+z,type:'image/png',purpose:'any'}));else m.icons=m.icons.map(x=>({...x,src:new URL(x.src,ml.dataset.o).href}));ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}).catch(()=>{})};
   if(img){const im=new Image();im.onload=()=>go(im);im.src=img}else go(null)}
-function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=384,c=document.createElement('canvas');c.width=c.height=z;const s0=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,z,z);BRT=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);const p=document.getElementById('brprev');if(p){p.src=BRT;p.hidden=false}toast('저장을 누르면 적용돼요')};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=u}
+function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=384,c=document.createElement('canvas');c.width=c.height=z;const s0=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,z,z);BRT=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);const p=document.getElementById('brprev');if(p){p.src=BRT;p.hidden=false;p.style.display='block'}toast('저장을 누르면 적용돼요')};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=u}
 // 자세한 돈과 직장은 본인이 켰을 때(all)만 상대에게 보인다. 예전에 저절로 보이던 것(inc)은 켠 것으로 치지 않는다.
 const shOf=(w,k)=>{const v=(PRO?.share||{})[w];return !!v&&typeof v==="object"&&(k==="sp"?v.sp:v.all)===true};
 // 연결한 적이 있는 다른 사람의 칸은 본인이 켜야 보인다. 혼자 두 사람 것을 적은 경우에는 모두 보인다.
@@ -6261,7 +6268,8 @@ function showAll(){
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='lease'?'data-lease':id==='tax'?'data-tax="{}"':id==='rent'?'data-rentgo="find"':id==='deed'?'data-deed="{}"':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+
  part('집 찾아보기',[['route','이름으로 찾기','find','동네나 단지 이름으로 실거래 보기'],['calc','실거래 순위와 동네 리포트','deal','많이 거래된 곳, 오른 곳, 내린 곳'],window.openRent?['home','전세와 월세 구하기','rent','예산에 맞는 곳, 방문 체크, 특약']:null])+
- part('돈 계산하기',[['calc','대출 계산','calc','빌릴 수 있는 돈과 매달 갚을 돈'],window.openTax?['calc','부동산 세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제'],['date','청약 일정','week','이번 주에 신청할 수 있는 공고']])+
+ part('돈 계산하기',[['calc','대출 계산','calc','빌릴 수 있는 돈과 매달 갚을 돈'],window.openTax?['calc','부동산 세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제']])+
+ part('청약',[['date','청약 일정','week','이번 주에 신청할 수 있는 공고']])+
  part('결정하고 계약하기',[['book','계약 체크리스트','guide','계약 전에 확인할 것'],window.openDeed?['book','등기부등본 넣어 보기','deed','빚과 압류처럼 조심할 것 찾기']:null,['date','지금 집 계약 종료일','lease','집주인에게 알릴 때 확인하기']])+
  part('내 정보와 도움',[['gear','내 정보 관리','setting','소득, 직장, 계정 설정을 한곳에서'],['help','문의와 답변','support']]);
  mine.showModal();mine.scrollTop=0;
@@ -6988,7 +6996,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.188';let isAdmin=false;
+const BUILD='v105.189';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -13036,7 +13044,7 @@ document.addEventListener('click',async ev=>{
     document.activeElement?.blur();$('brp').hidden=true;$('mnu').hidden=true;$('npn').hidden=true;
     $('tb-apt').click();scrollTo(0,0)
   }
-  else if(b.id==='brandEdit'){$('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');const m=$('brp');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden){BRT=null;$('brname').value=brOf().name||'';const p=$('brprev');p.hidden=!brOf().img;if(brOf().img)p.src=brOf().img}}
+  else if(b.id==='brandEdit'){$('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');const m=$('brp');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden){BRT=null;$('brname').value=brOf().name||'';const p=$('brprev');p.hidden=!brOf().img;p.style.display=p.hidden?'none':'block';if(brOf().img)p.src=brOf().img}}
   else if(b.id==='ownerHome'&&isAdmin){
     b.disabled=true;b.textContent='저장 확인 중…';
     window.openOwnerPage().catch(()=>{b.disabled=false;b.textContent='운영 관리';toast('저장을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')})
@@ -13046,7 +13054,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.adm){admDo(b.dataset.adm)}
   else if(PRO&&(b.dataset.sv||b.dataset.svw||b.dataset.svre||b.dataset.svap)){svAct(b)}
   else if(b.dataset.lev&&PRO){const lev=Number(b.dataset.lev);if(LEVS.some(([v])=>v===lev))saveLife({money:{lev}})}
-  else if(b.id==='mnb'){const m=$('mnu');if(m.hidden)browseTrail.headerMenu(b,m);else{m.hidden=true;b.setAttribute('aria-expanded','false')}}
+  else if(b.id==='mnb'){const m=$('mnu');menuFit();if(m.hidden)browseTrail.headerMenu(b,m);else{m.hidden=true;b.setAttribute('aria-expanded','false')}}
   else if(b.id==='rf'){$('mnu').hidden=true;cur='__sync';renderSync();$('sheet').showModal()}
   else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>window.hcReload(),300)}
   else if(b.id==='alarm'){
@@ -17309,6 +17317,7 @@ header{background:rgba(246,247,249,.93);-webkit-backdrop-filter:saturate(1.3) bl
 .mnu{background:#FFFFFF;border:0;border-radius:20px;box-shadow:var(--np-shadow-lg);padding:8px}
 .mnu button{border-radius:12px;color:#211D2C}
 .mnu button:hover{background:#F6F7F9}
+.mnu button small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.4;color:var(--sub);word-break:keep-all}
 #demoHome{background:var(--sec-soft);color:#211D2C;font-weight:650}
 
 /* bottom navigation */
