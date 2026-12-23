@@ -65,10 +65,12 @@ const ym=t=>String(t).slice(0,4)+'년 '+Number(String(t).slice(4,6))+'월';
 const won=n=>n>=10000?(Math.round(n/1000)/10).toFixed(1).replace(/\.0$/,'')+'만원':num(n)+'원';
 const share=(park,hh)=>park&&hh?(Math.floor(park/hh*100)/100):0;
 function facts(a,b){
- const s=b.base,m=b.m,l=b.l,hh=s?.hh||m?.hh||a.hh||l?.hh||null,used=s?.built||m?.u||l?.u||'';
+ // 오피스텔은 대장의 세대수에 호실이 빠져 있어 세대수로도, 한 집당 주차를 셈하는 데도 쓰지 않는다.
+ const s=b.base,m=b.m,l=b.l,hh=s?.hh||m?.hh||a.hh||(window.X_kindOf(a)==='offi'?null:l?.hh)||null,used=s?.built||m?.u||l?.u||'';
  const old=Number(used?used.slice(0,4):a.yr)||0,f=b.floor,top=f?.[0]||m?.top||l?.top||a.top||0,park=m?.park||l?.park||0;
  return {hh,dong:s?.dong||m?.d||l?.d||null,used,old,age:old?new Date().getFullYear()-old:0,top,low:f&&f[1]!==f[0]?f[1]:0,deep:m?.low||l?.low||0,park,each:share(park,hh)||(m||l?0:Number(a.park)||0),
-  heat:m?.heat||a.heat||'',lift:m?m.lift||null:l?l.lift??null:null,frame:(m?.frame||l?.frame||'').replace(/구조$/,'')}
+  heat:m?.heat||a.heat||'',// 6층부터는 승강기가 있는 것이 보통이라, 대장에 0으로 적힌 것은 빠뜨린 것으로 보고 묻게 한다.
+  lift:m?m.lift||null:l?l.lift||(top<6&&l.lift===0?0:null):null,frame:(m?.frame||l?.frame||'').replace(/구조$/,'')}
 }
 const feeTotal=f=>f[1]+f[2]+f[3];
 function buildingHTML(a,b){

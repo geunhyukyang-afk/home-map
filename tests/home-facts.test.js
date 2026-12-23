@@ -20,4 +20,5 @@ assert(/한 집에 20만원.*2026년 10월.*18만원\(5월\).*25만원\(1월\)/s
 // 자료를 못 받은 것과 정말 없는 것을 구별한다
 const at={n:'가',ll:[37.5,127]};assert(/1\.5km 안에 없음/.test(T.aroundHTML(at,{got:{},ok:true,schools:true,big:true},none)));
 assert(!/안에 없음/.test(T.aroundHTML(at,{got:{},ok:false,schools:false,big:false},none)));assert(/정확한 위치를 아직/.test(T.aroundHTML(at,null,none)));
+assert(!/한 집에/.test(T.buildingHTML({...villa,ty:'오피스텔'},l)));
 console.log('집 정보 시험 통과');
