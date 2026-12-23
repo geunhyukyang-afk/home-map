@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,prices,spots,zones;from .places import Places
-else:import build,prices,spots,zones;from places import Places
+if __package__:from . import build,prices,spots,stations,zones;from .places import Places
+else:import build,prices,spots,stations,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -54,6 +54,16 @@ def versions(pk):
         m=re.search(r'_(20\d{6})$',v['get']['summary'].strip())
         if m:out[m[1]]=path.rsplit('/',1)[1]
     return out
+
+def standard(pk):
+    """Every row of a national standard table."""
+    head=json.loads(get(f'{PORTAL}/download/columList.json?pk={pk}&ext=CSV'));t=head['tableVO'];total=int(head['totalCount']);rows=[]
+    for page in range(1,total//10000+2):
+        if len(rows)>=total:break
+        q=urllib.parse.urlencode(dict(publicDataPk=pk,colNmList=t['colNmList'],totalCount=total,svcTableNm=t['svcTableNm'],perPage=10000,page=page),doseq=True)
+        rows+=json.loads(get(f'{PORTAL}/download/standard.json?{q}'))
+    if len(rows)!=total:raise ValueError('incomplete table')
+    return rows
 
 def shrunk(old,new):
     if old and new<old*.95:raise ValueError(f'{old} -> {new}, too large a drop')
@@ -156,7 +166,8 @@ class Run:
         error={}
         for kind,v in off.items():
             v.sort()
-            if len(v)<200:continue
+            # The app now takes its positions from here; the few it kept are the disputed ones and would skew this.
+            if len(v)<2000:continue
             error[kind]=[round(v[int(len(v)*q)]) for q in (.5,.9,.99)]
             if error[kind][0]>150 or error[kind][2]>700:raise ValueError(f'positions are off by {error}')
         shrunk(old.get('total'),len(found));out={}
@@ -168,7 +179,19 @@ class Run:
         self.done('spots',edition=uddi,areas=self.areas(),homes=homes,asOf=month,wanted=len(want),total=len(found),same=same,near=len(found)-same,
             error=error or old.get('error'),source='소상공인시장진흥공단 상가(상권)정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',
             note='같은 지번이나 건물에 있는 상가의 위치, 없으면 이웃 번호로 어림한 위치. error는 이미 알던 위치와의 거리(m) 중간, 90%, 99%')
+        self.step('역 위치',lambda:self.stations(lots,streets))
         return f'{len(found)}/{len(want)}곳, 같은 지번 {same}, 오차 {error}, 상가 {rows}'
+    def stations(self,lots,streets):
+        lines={}
+        for pk,line in stations.LINES.items():lines[line]=[(r['역명'],float(r['위도']),float(r['경도'])) for r in build.table(download(pk,newest(pk)))]
+        pk='15013205'
+        if FREE not in get(f'{PORTAL}/data/{pk}/standard.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
+        rows=standard(pk);out,left=stations.merge(lines,rows,self.places,lots,streets)
+        shrunk(self.index.get('stations',{}).get('total'),len(out));write(OUT/'stations.json',out)
+        self.done('stations',asOf=self.day,total=len(out),lines=sorted({l for s in out for l in s[1]}),left=left,
+            source='국가철도공단 노선별 역위치, 전국도시철도역사정보표준데이터',license=FREE,url=f'{PORTAL}/data/{pk}/standard.do',
+            note='서해선, 김포골드라인, 신림선, 대경선, 수도권 광역급행철도는 자료가 없어 빠져 있음. 그 둘레에서는 가장 가까운 역이 아닐 수 있음')
+        return f'{len(out)}곳, 주소와 달라 뺀 역 {left}'
     def zones(self):
         pk='15159265';points={}
         for f in Path('app/nat').glob('*.json'):
@@ -199,12 +222,9 @@ class Run:
         return f'{day} {len(rows)}곳 지역 못 찾음 {lost}'
     def schools(self):
         if not self.due('schools',7):return
-        pk='15021148';head=json.loads(get(f'{PORTAL}/download/columList.json?pk={pk}&ext=CSV'));t=head['tableVO'];total=int(head['totalCount']);rows=[]
-        for page in range(1,total//10000+2):
-            if len(rows)>=total:break
-            q=urllib.parse.urlencode(dict(publicDataPk=pk,colNmList=t['colNmList'],totalCount=total,svcTableNm=t['svcTableNm'],perPage=10000,page=page),doseq=True)
-            rows+=json.loads(get(f'{PORTAL}/download/standard.json?{q}'))
-        if len(rows)!=total or len({r['SCHOOL_ID'] for r in rows})!=total:raise ValueError('incomplete school list')
+        pk='15021148';rows=standard(pk)
+        if len({r['SCHOOL_ID'] for r in rows})!=len(rows):raise ValueError('incomplete school list')
+        total=len(rows)
         out,levels,skipped=build.schools(rows);shrunk(self.index.get('schools',{}).get('total'),len(out))
         write(OUT/'schools.json',out)
         self.done('schools',asOf=max(r['REFERENCE_DATE'] for r in rows),total=len(out),levels=levels,skipped=skipped,

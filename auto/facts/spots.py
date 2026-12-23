@@ -56,24 +56,31 @@ def tight(points):
 
 def near(street,a,reach,main_only):
     c=sorted((abs(m-a),m,s) for m,s in street if abs(m-a)<=reach and not (main_only and s))
-    return street[c[0][1:]] if c else None
+    # One building far from its neighbours, such as a shipyard gate, says nothing about the next number.
+    if not c or len(c)>1 and metres(street[c[0][1:]],street[c[1][1:]])>500:return None
+    return street[c[0][1:]]
+
+def beside(street,a,b):
+    """(point, kind) for building a-b on a road, tried from the most to the least accurate way."""
+    p=street.get((a,b))
+    if p:return p,1
+    p=(tight([q for (m,_),q in street.items() if m==a]) or between(street,a,True,20,250)
+        or between(street,a,False,1e9,400) or near(street,a,6,True) or near(street,a,12,False))
+    return p and (p,2)
 
 def place(want,lots,streets):
     """want: {(동코드10, 지번): 도로명주소 or ''} -> {(동코드10, 지번): (lat, lon, kind)}; 1 same lot or building, 2 estimate.
-    Estimates are tried from the most to the least accurate, as measured against complexes with a known position."""
+    When the lot and the road point to places over 300 m apart one of them is wrong, so the complex is left out."""
     out={};mains=defaultdict(list)
     for k,p in lots.items():mains[k[:15]].append(p)
     for (code,jibun),address in want.items():
-        tail=lot(jibun);p=tail and lots.get(code+tail);kind=1
-        if not p:
-            r=road(address);street=(r and streets.get((code[:5],r[0]))) or {}
-            p=street.get(r[1:]) if r else None
-            if not p:
-                kind=2;p=tail and tight(mains.get(code+tail[:5]))
-                if not p and street:
-                    a=r[1];p=(tight([q for (m,_),q in street.items() if m==a]) or between(street,a,True,20,250)
-                        or between(street,a,False,1e9,400) or near(street,a,6,True) or near(street,a,12,False))
-        if p:out[code,jibun]=(round(p[0],5),round(p[1],5),kind)
+        tail=lot(jibun);p=tail and lots.get(code+tail);by_lot=(p,1) if p else None
+        if tail and not p and (p:=tight(mains.get(code+tail[:5]))):by_lot=p,2
+        r=road(address);street=r and streets.get((code[:5],r[0]))
+        by_road=beside(street,r[1],r[2]) if street else None
+        if by_lot and by_road and metres(by_lot[0],by_road[0])>300:continue
+        best=min((x for x in (by_lot,by_road) if x),key=lambda x:x[1],default=None)
+        if best:(la,lo),kind=best;out[code,jibun]=(round(la,5),round(lo,5),kind)
     return out
 
 def codes(homes):

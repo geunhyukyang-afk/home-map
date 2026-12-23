@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,prices,spots,zones
+import build,prices,spots,stations,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -82,12 +82,22 @@ class Spots(unittest.TestCase):
         out={k[1]:v for k,v in spots.place(want,lots,streets).items()}
         # Lots 50-1 and 50-9 are far apart, and number 50 has no close neighbour, so neither is guessed.
         self.assertEqual(out,{'1-2':(37.5,127.0,1),'7':(37.5005,127.0,2),'8':(37.52,127.0,1),'1-5':(37.5,127.0,2)})
+    def test_disagreement_is_left_out(self):
+        lots={self.CODE+'100010002':(37.5,127.0)}
+        self.assertEqual(spots.place({(self.CODE,'1-2'):'가로 4'},lots,{('11110','가로'):{(4,0):(37.51,127.0)}}),{})
     def test_parcel_and_road(self):
         self.assertEqual((spots.lot('산 12-3'),spots.lot('5'),spots.lot('가')),('200120003','100050000',None))
         self.assertEqual((spots.road('청평면 여울길 12-3'),spots.road('사가정로72길 26'),spots.road('')),(('여울길',12,3),('사가정로72길',26,0),None))
     def test_town_name_must_be_unique(self):
         t={'41820':{'4182025021':['가면 중리',[]],'4182031021':['나면 중리',[]]}}
         self.assertEqual(spots.codes(t),{('41820','가면 중리'):'4182025021',('41820','나면 중리'):'4182031021'})
+class Stations(unittest.TestCase):
+    def test_swapped_row_is_left_out(self):
+        row=lambda n,a:{'STATN_NM':n,'ROUTE_NM':'대구 도시철도 1호선','RDNMADR':'서울특별시 종로구 가로 지하 4 (청운동)','LATITUDE':a,'LONGITUDE':'127.0'}
+        out,left=stations.merge({'수도권 1호선':[('서울역',37.55,126.97)],'공항철도':[('서울',37.553,126.97)]},[row('용 지','37.501'),row('신천','37.9')],P,{},{('11110','가로'):{(4,0):(37.5,127.0)}})
+        self.assertEqual((out,left),([['서울',['수도권 1호선','공항철도'],37.55,126.97],['용지',['대구 1호선'],37.501,127.0]],['신천']))
+    def test_copied_file_is_refused(self):
+        with self.assertRaisesRegex(ValueError,'same'):stations.merge({'가':[('갑',37.5,127.0)],'나':[('갑',37.5,127.0)]},[],P,{},{})
 class Zone(unittest.TestCase):
     def test_hole_is_outside(self):
         sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]
