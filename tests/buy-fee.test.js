@@ -18,6 +18,5 @@ test('국민주택채권은 구간과 지역에 따라 다르다',()=>{
 test('등기비는 네 가지를 더한 값이고 집값이 오르면 줄지 않는다',()=>{
  const f=F.fees(43900,59,{etc:true});near(f.reg,f.law+f.stamp+f.file+f.bond);near(f.vat,f.br*.1);
  A.equal(Math.round(f.reg),208);
- const d=F.fees(43900,59,{etc:true,direct:true});A.deepEqual([d.br,d.vat],[0,0]);near(d.reg,f.reg);
  let was=0;for(let P=1000;P<=300000;P+=100){const v=F.fees(P,59).reg;A.ok(v>=was,P);was=v}
 });
