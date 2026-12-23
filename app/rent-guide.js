@@ -401,9 +401,9 @@ function match(rows,w,fits){
  const L=rows.filter(r=>!r[w]),ok=L.filter(fits),n=X=>X.reduce((s,r)=>s+(r[w+1]||1),0);
  return ok.length?{last:ok.at(-1),n:n(ok),of:n(L),top:fits(L.at(-1))}:null
 }
-/* 같은 단지의 다른 새 전세 계약보다 절반 넘게 낮은 값. 같은 면적이 없으면 ㎡당 값으로 비교한다. */
+/* 같은 단지의 다른 전세 계약보다 절반 넘게 낮은 값. 같은 면적은 갱신 계약도 본다. 같은 면적이 없으면 ㎡당 값으로 비교한다. */
 function odd(sizes,ar,dep){
- const top=(L,a)=>Math.max(0,...L.map(r=>r[2]/a)),same=sizes.filter(([a])=>a===ar).flatMap(([,L])=>L.filter(r=>!r[3])),hi=top(same,1);
+ const top=(L,a)=>Math.max(0,...L.map(r=>r[2]/a)),same=sizes.filter(([a])=>a===ar).flatMap(([,L])=>L),hi=top(same,1);
  if(dep<hi*.5)return hi;
  return dep/ar<Math.max(0,...sizes.map(([a,L])=>top(L.filter(r=>!r[3]),a)))*.4?-1:0
 }
