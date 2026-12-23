@@ -29,7 +29,7 @@ test('자료가 없는 말은 맞춘 척하지 않고, 모르는 말은 버리�
   const r=read('방 3개 남향 강아지 키울 수 있는 집, 쨍한 느낌');A.deepEqual(r.none.map(x=>x.t).sort(),['반려동물','방과 화장실 수','방향과 햇빛']);A.ok(r.rest.join().includes('쨍한'));
 });
 test('적지 않은 조건은 만들지 않는다',()=>{A.deepEqual(read('').L,[]);A.deepEqual(read('안녕하세요').L,[]);A.deepEqual(read('부산 해운대구').L.map(x=>x.k),['rg'])});
-test('손으로 적은 글 100개: 정답과 다르게 읽지 않는다',()=>{
+test('손으로 적은 글: 정답과 다르게 읽지 않는다',()=>{
   const {flat,cases}=require('./wish.cases.js');A.ok(cases.length>=100);
   for(const [t,want] of cases){const o=flat(read(t));for(const k in want)A.equal(String(o[k]),String(want[k]),k+' · '+t)}
 });
@@ -39,5 +39,10 @@ test('바라지 않은 것을 바라는 것으로 뒤집어 읽지 않는다',()
   A.equal(one('개별난방은 요금이 많이 나와서 싫어요','heat').no,'개별');A.equal(one('개별난방 원하고 1층은 싫어요','heat').want,'개별');
   A.equal(one('지금 집은 월세 줄 거예요','deal'),undefined);A.equal(one('대출 최대 3억, 송파','price'),undefined);
   A.equal(one('서울에서 출퇴근 1시간','work'),undefined);
+  A.equal(one('저층은 피할래요','floormax'),undefined);A.equal(one('저층은 피할래요','floor').min,3);
+  A.equal(one('12억 초과는 패스','price').hi,120000);A.equal(one('12억 초과는 패스','price').lo,0);
+  A.equal(one('학교 앞은 싫어요','school'),undefined);A.equal(one('꼭 강남 아니어도 되는데 5억','rgno'),undefined);
+  A.equal(one('대출은 절대 안 받아요','loan').max,0);A.equal(one('대출 2억 보태서 사려고요','price'),undefined);
+  A.equal(one('모아 놓은 건 2억이요','cash').v,20000);A.equal(one('회사는 이천이에요','work').n,'이천시');A.equal(one('모은 돈 이천이에요','cash').v,2000);
 });
 test('자료에 없는 역은 그 동네로 읽고 거리는 확인할 것으로 남긴다',()=>{const r=read('동탄역에서 도보 10분');A.equal(r.L[0].k,'rg');A.deepEqual(r.none.map(x=>x.t),['동탄역까지 거리'])});
