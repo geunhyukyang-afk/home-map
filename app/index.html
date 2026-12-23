@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.164</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.165</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.164</div></section>');
+    '<div class="version">이집볼까 · v105.165</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.164.837f974900fb';
+  const installed='v105.165.69043d1122cf';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6887,7 +6887,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.164';let isAdmin=false;
+const BUILD='v105.165';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7957,7 +7957,7 @@ function loanAnswer(a,c){
  const say=!knowsCash()?'모은 돈을 입력하면 살 수 있는지 알려 드려요':!o.ok?`<em>${kr(-gap)}</em> 부족해요`:o.amt?`매달 <em>${won(o.pay)}</em> 갚으면 <span class="nb">살 수 있어요</span>`:gap>0?`대출 없이 사고 <em>${kr(gap)}</em> 남아요`:'대출 없이 살 수 있어요';
  return `<section class="loanAnswer" aria-label="이 집을 살 때 드는 돈"><h3>${say}</h3>
   ${row('집값','',kr(c.P))}${row('세금과 복비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 예상 ${kr(f.reg)}</i>`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>매달 ${won(o.pay)}</i>`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
-  ${row('내가 낼 돈','',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'모은 '+kr(cash)+'에서 이사비, 생활비 등은 남겨요':'',kr(have)):''}${bankSwitch()}</section>`
+  ${row('내가 낼 돈','',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'모은 '+kr(cash)+'에서 이사비, 생활비 등은 남겨요':'',kr(have)):''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
 }
 // 단지 창 맨 위의 한 줄. 새로 계산하지 않고 "내 돈"과 같은 값을 쓴다. 누르면 "내 돈"으로 간다.
 window.X_moneyLine=a=>{
@@ -10065,7 +10065,7 @@ window.X_areaCodes=w=>{
  }
  return out
 };
-window.X_fdEnv={natHas,areaCodes:w=>window.X_areaCodes(w),stnFit:(a,m)=>stnFit(a,m),knowsCash:()=>knowsCash(),fits:a=>aClass(a).ok,fitKey:()=>JSON.stringify([PRO?.money,PRO?.inc,PRO?.work,store.get('hc-zone',''),AF,AAP,new Date().getHours()]),stationMap:(...x)=>stationMap(...x),pickedSds,get tab(){return tab},natLive,villaOn:()=>villaOn(),needVilla:()=>{natVilla=true},focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
+window.X_fdEnv={natHas,areaCodes:w=>window.X_areaCodes(w),stnFit:(a,m)=>stnFit(a,m),knowsCash:()=>knowsCash(),cap:()=>budgetCap(),fits:a=>aClass(a).ok,fitKey:()=>JSON.stringify([PRO?.money,PRO?.inc,PRO?.work,store.get('hc-zone',''),AF,AAP,new Date().getHours()]),stationMap:(...x)=>stationMap(...x),pickedSds,get tab(){return tab},natLive,villaOn:()=>villaOn(),needVilla:()=>{natVilla=true},focusCatalog,readRegion,natInit,natFailures,get indexFailed(){return natIndexFailed},mapPoint:p=>ridePoint(p),loadMap:()=>kkReady(),arT,get browseTrail(){return browseTrail},get kr(){return kr},get esc(){return esc},get store(){return store},get $(){return $},get ym(){return ym},get num0(){return num0},get mk(){return mk},get people(){return people},get kmLL(){return kmLL},get nvU(){return nvU},get toast(){return toast},get NATL(){return NATL},get APT(){return APT},get recWhy(){return recWhy},get natMerge(){return natMerge},get natAuto(){return natAuto},get renderApt(){return renderApt},get aSheet(){return aSheet},get saveMine(){return saveMine},get me(){return me},get marks(){return marks},get AAP(){return AAP},get PRO(){return PRO},get db(){return db},get NAT(){return NAT},applyNatIndex,get cur(){return cur},set cur(v){cur=v}};function natGeo(){const d=afDraft;if(!NAT||!afLive(d))return;toast('위치를 확인하는 중이에요');navigator.geolocation.getCurrentPosition(g=>{if(!afLive(d))return;const la=g.coords.latitude,lo=g.coords.longitude;let best=null,bd=1e9;for(const v of Object.values(NAT.d))for(const[cd,x]of Object.entries(v.sg)){if(!x[1])continue;const d=Math.hypot((x[2]-la)*111,(x[3]-lo)*88);if(d<bd){bd=d;best=[cd,x[0]]}}if(!best||bd>60){toast('주변에 자료가 있는 지역이 없어요');return}changeArea(d,best[0]);toast(best[1]+'을(를) 넣었어요 · 위치는 저장하지 않아요')},()=>toast('위치를 쓸 수 없어요 · 목록에서 지역을 골라 주세요'),{timeout:10000,maximumAge:600000})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-natgeo]'))natGeo()});
 const areaLabel=cd=>{
  const r=regions().find(x=>Object.hasOwn(x.sg,cd));
@@ -15253,6 +15253,33 @@ function wideSales(a,ar){
   const far=x=>a.yr&&x.yr&&Math.abs(parseInt(x.yr)-parseInt(a.yr))<=10?0:1;
   return out.sort((p,q)=>far(p)-far(q)||(p.s[0]<q.s[0]?1:p.s[0]>q.s[0]?-1:p.id.localeCompare(q.id))).slice(0,8)
 }
+// 예산을 넘는 집 아래에 예산 안에서 가장 가까운 집을 잇는다. 둘레 지역 자료가 다 와 있을 때만 "가까운 순"이라고 말한다.
+const FITKM=40,FITAR=25;let nearFit={key:'',L:[]};
+function fitNear(a){
+  const cap=E.cap(),ar=+(a.ar||0);if(!cap||!ar||!E.mapPoint(a.ll)||!E.NAT)return [];
+  const key=JSON.stringify([a.id,ar,E.fitKey(),files().filter(x=>E.natHas(x.f)).length]);if(nearFit.key===key)return nearFit.L;
+  const far=files().filter(({sd})=>Object.values(E.NAT.d[sd].sg).some(g=>flatM(a.ll,[g[2],g[3]])<=FITKM*1000));
+  const out=[];
+  if(far.every(x=>E.natHas(x.f))){
+    const now=new Date(Date.now()+32400000),from=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-6,now.getUTCDate())).toISOString().slice(2,10).replace(/-/g,'.'),ty=byId(a.id)?.ty||a.ty||'아파트';
+    const L=homes().filter(h=>h.a.id!==a.id&&h.ty===ty&&(ty==='빌라'||h.a.hh>100)&&Array.isArray(h.a.ll)).map(h=>[flatM(a.ll,h.a.ll),h]).filter(x=>x[0]<=FITKM*1000).sort((p,q)=>p[0]-q[0]);
+    for(const [m,{a:b}] of L){
+      const Z=sizes(b).filter(z=>Math.abs(z.ar-ar)<=FITAR).sort((p,q)=>Math.abs(p.ar-ar)-Math.abs(q.ar-ar));
+      for(const z of Z){
+        const s=z.tr.filter(x=>!x[3]&&Number(x[1])>2&&/^\d\d\.\d\d\.\d\d$/.test(x[0])&&x[0]>=from).at(-1);
+        if(!s||s[2]>cap*1.1||!E.fits({...b,ar:z.ar,tr:z.tr}))continue;
+        out.push({id:b.id,n:window.hcComplex(b)?.alias[0]||b.n,rg:b.rg,yr:b.yr,hh:b.hh,m,spot:b.spot,ar:z.ar,s});break
+      }
+      if(out.length===3)break
+    }
+  }
+  nearFit={key,L:out};return out
+}
+window.X_fitNear=a=>{
+  const L=fitNear(a);if(!L.length)return '';
+  const km=x=>'직선 '+(a.spot===2||x.spot===2?'약 ':'')+(x.m<1000?farT(x.m):(x.m/1000).toFixed(1)+'km');
+  return `<section class="nearSales fitNear"><h3>예산 안에서 가까운 집</h3>${L.map(x=>`<button type="button" data-near="${esc(x.id)}" data-near-ar="${x.ar}"><span><b>${esc(x.n)}</b><small>${esc(x.rg||'')}</small><small><i>${km(x)}</i></small><small><i>전용 ${E.arT(x.ar)}</i>${x.yr?' · <i>'+esc(String(x.yr).replace(/년\s*$/,''))+'년</i>':''}</small></span><span><strong>${kr(x.s[2])}</strong><small>${esc(x.s[0])} · ${fl(x.s[1])}</small></span></button>`).join('')}<p class="nt">${byId(a.id)?.ty==='빌라'||a.ty==='빌라'?'':'100세대가 넘는 단지 가운데 '}<i>전용면적 ${FITAR}㎡</i> 차이까지, 최근 6개월 실거래예요. 지금 나온 매물은 아니에요. <i>국토교통부 · ${esc(E.NAT?.upd||'기준일 확인 안 됨')}</i></p></section>`
+};
 const nearPick=tr=>tr.filter(x=>!x[3]&&Number(x[1])>2).at(-1)||tr.at(-1);
 // 같은 단지에서 전용면적이 거의 같은 다른 크기. 층이 낮은 거래뿐이면 그 거래를 층과 함께 그대로 보인다.
 const sameHome=(a,ar)=>sizes(a).filter(z=>z.ar!==ar&&Math.abs(z.ar-ar)<=NEARAR).map(z=>({id:a.id,ar:z.ar,s:nearPick(z.tr)})).filter(x=>x.s).sort((p,q)=>Math.abs(p.ar-ar)-Math.abs(q.ar-ar)||p.ar-q.ar).slice(0,3);
