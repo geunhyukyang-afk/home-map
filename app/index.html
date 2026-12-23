@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.167</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.168</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.167</div></section>');
+    '<div class="version">이집볼까 · v105.168</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.167.efabde799cb6';
+  const installed='v105.168.b124f3424410';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5007,7 +5007,8 @@ addEventListener('click',async e=>{
  toast('신고된 '+HKIND[k]+' 계약이 없어 매매를 보여 드려요.');
  rentSkip=b;try{b.click()}finally{rentSkip=null}
 },true);
-function rentGuideHTML(k){
+// 전세, 월세를 찾는 사람의 다음 할 일. 홈과 마이의 안내가 같은 답을 쓴다.
+function rentGuideJob(k){
  const v=rentState(),L=x=>Array.isArray(x)?x:[],seen=L(v.homes).filter(h=>Object.keys(h?.ck||{}).length),t=HKIND[k],go=x=>'data-rentgo="'+x+'" data-rentkind="'+k+'"';
  const S=[
   {name:'찾기',ok:L(v.sg).length>0&&v.own!==''&&v.own!=null||seen.length>0,ic:'route',t:'맞는 '+t+'를 찾아볼까요?',gain:k==='wol'?'보증금과 월세, 지역만 입력하면 돼요.':'보증금과 지역만 입력하면 돼요.',b:'맞는 곳 찾기',act:go('find')},
@@ -5066,6 +5067,7 @@ function coachNow(){
  if(v==='plan'&&!knowsCash())return {t:'모은 돈을 입력하면 언제 얼마까지 살 수 있는지 나와요.'};
  if(v==='plan'&&!(MO().monthly>0))return {t:'월 저축액을 입력하면 2년 뒤까지 볼 수 있어요.'};
  if(v==='calc')return {t:'숫자를 바꾸면 매달 갚을 돈이 바로 바뀌어요.'};
+ const k=window.openRent?homeKind():'buy';if(k!=='buy'){const r=rentGuideJob(k).job;return {t:r.t,b:r.b,act:r.act}}
  return go
 }
 // 돈을 고친 뒤 예산이 실제로 달라졌을 때만, 그 화면에 있는 동안 한 번 알려 준다.
@@ -6887,7 +6889,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.167';let isAdmin=false;
+const BUILD='v105.168';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -14265,7 +14267,8 @@ function nameRank(h,W){
 }
 function spellings(w){
   const nick=Object.hasOwn(NICK,norm(w))&&NICK[norm(w)];if(nick)return nick.slice();
-  let L=[norm(w)];
+  // "은마아파트"라고 적어도 이름이 "은마"인 단지를 찾는다.
+  let L=[norm(w)];if(/^.{2,}아파트$/.test(L[0]))L.push(L[0].slice(0,-3));
   for(const G of SAMENAME){const more=[];for(const x of L){const k=G.filter(g=>hasName(x,g)).sort((a,b)=>b.length-a.length)[0];if(k)for(const g of G)if(g!==k)more.push(x.replace(k,g))}L=[...new Set([...L,...more])].slice(0,12)}
   return L.filter(Boolean)
 }
