@@ -35,12 +35,23 @@ def mixed(e):
     """True when officetel units are reported in a building of the same name, town and year."""
     return (plain(e['n']),e['rg'].split(' ')[-1],e.get('yr')) in offices(e['sg'])
 
+def care(e):
+    """Heating and parking reported by the management office. Used only when one complex has this town and lot."""
+    last=e['rg'].split(' ')[-1];codes={c for c,(name,_) in table('homes',e['sg']).items() if name.split(' ')[-1]==last}
+    rows=[m for m in table('managed',e['sg']) or [] if m['b'] in codes and m['l']==e.get('jb')]
+    if len(rows)>1:rows=[m for m in rows if plain(m['n'])==plain(e['n'])]
+    return rows[0] if len(rows)==1 else None
+
 def attach(e,villa=False):
-    for k in ('hh','top','tlo','mx'):e.pop(k,None)
+    for k in ('hh','top','tlo','mx','heat','park'):e.pop(k,None)
     if mixed(e):e['mx']=1
     x=find(e,villa)
     if not x:return False
     if x[4]:e['hh']=x[4]
+    m=None if villa else care(e)
+    if m and re.match('(개별|지역|중앙)난방$',m.get('heat') or ''):e['heat']=m['heat']
+    # Spaces per household, rounded down so that it never looks roomier than reported.
+    if m and m.get('park') and m.get('hh'):e['park']=int(m['park']*100/m['hh'])/100
     h=table('floors',e['sg']).get(x[7])
     if h:
         sold=[t[1] for t in e['tr']]+[t[1] for z in e.get('sz',[]) for t in z[4]]
