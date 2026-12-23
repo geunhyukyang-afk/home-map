@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - run: pip install --quiet osmium==4.4.0
       # 길 자료: © OpenStreetMap contributors, ODbL. 하루 한 번만 받는다.
-      - run: curl -fsSL --retry 3 -o /tmp/korea.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
+      - run: curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -o /tmp/korea.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
       - run: python3 auto/facts/walk.py /tmp/korea.osm.pbf app
       - name: 자료 반영
         env:
