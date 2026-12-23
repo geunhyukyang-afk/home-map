@@ -111,6 +111,16 @@ def build(now,codes,raw=RAW,out=OUT,settle=lambda e,town=None:e):
     print(f'오피스텔 {len(new)}곳, 거래 {sum(map(len,homes.values()))}건, 읽지 못한 줄 {bad}, 위치 모름 {sum(c[1] for c in count.values())}곳',flush=True)
     return len(new)
 
+def place(settle,out=OUT):
+    """새 신고를 다 받지 못한 차례에도 그사이 찾은 위치는 올라와 있는 자료에 붙인다. 거래는 건드리지 않는다."""
+    info=json.loads((out/'offi.json').read_text());count=collections.defaultdict(lambda:[0,0])
+    for i in range(len(info['n'])):
+        path=out/f'o{i}.json';rows=[settle(e) for e in json.loads(path.read_text())]
+        for e in rows:count[e['sg']]['ll' not in e]+=1
+        path.write_text(json.dumps(rows,ensure_ascii=False,separators=(',',':')))
+    info['sg']=dict(sorted(count.items()));(out/'offi.json').write_text(json.dumps(info,ensure_ascii=False,separators=(',',':')))
+    print(f'오피스텔 위치 모름 {sum(c[1] for c in count.values())}곳',flush=True)
+
 if __name__=='__main__':
     key=os.getenv('OFFICETEL_KEY','').strip() or os.getenv('DATA_GO_KR_KEY','').strip()
     if not key:print('오피스텔 매매 열쇠 없음 · 앞 자료 유지');raise SystemExit
@@ -127,7 +137,10 @@ if __name__=='__main__':
     now=datetime.now(KST);codes=json.loads(Path('auto/codes.json').read_text())
     refused,left=fetch(now,codes,request)
     if refused:print('오피스텔 매매 ·',refused,'· 0건, 앞 자료 유지')
-    elif left and not(len(left)<=20 and all(complete(p) and now.timestamp()-p.stat().st_mtime<86400 for p in left)):print('오피스텔 매매 · 다음 차례에 이어 받음')
+    elif left and not(len(left)<=20 and all(complete(p) and now.timestamp()-p.stat().st_mtime<86400 for p in left)):
+        from spots import settle
+        print('오피스텔 매매 · 다음 차례에 이어 받음')
+        if (OUT/'offi.json').exists():place(settle)
     else:
         from spots import settle
         build(now,codes,settle=settle)
