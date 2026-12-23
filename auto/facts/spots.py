@@ -20,11 +20,12 @@ def road(text):
     return m and (m[1],int(m[2]),int(m[3] or 0))
 
 def read(path):
-    """({parcel: point}, {(district, road): {(number, branch): point}}, rows)"""
-    lots,roads,n=defaultdict(list),defaultdict(list),0
+    """({parcel: point}, {(district, road): {(number, branch): point}}, rows, month)"""
+    lots,roads,n,month=defaultdict(list),defaultdict(list),0,''
     with zipfile.ZipFile(path) as z:
         for i in z.infolist():
             if not i.filename.lower().endswith('.csv'):continue
+            month=max(month,*re.findall(r'_(20\d{4})\.csv',i.filename),'')
             with z.open(i) as f:
                 for r in csv.DictReader(io.TextIOWrapper(f,'utf-8-sig')):
                     n+=1
@@ -37,31 +38,58 @@ def read(path):
                         roads[r['법정동코드'][:5],name,int(r['건물본번지']),int(r['건물부번지'] or 0)].append(p)
     streets=defaultdict(dict)
     for (c,name,a,b),v in roads.items():streets[c,name][a,b]=middle(v)
-    return {k:middle(v) for k,v in lots.items()},streets,n
+    return {k:middle(v) for k,v in lots.items()},streets,n,month
 
-def along(street,a,b):
-    """Point for building a-b from the nearest numbered buildings on the same road, or None when they are far apart."""
-    if (a,b) in street:return street[a,b]
-    same=[p for (m,_),p in street.items() if m==a]
-    if same:
-        if max(metres(p,q) for p in same for q in same)<=150:return middle(same)
-        return None
-    # Odd and even numbers face each other, so neighbours are taken from the same side first.
-    side=sorted((m,p) for (m,s),p in street.items() if s==0 and m%2==a%2)
-    i=bisect.bisect([m for m,_ in side],a)
-    if 0<i<len(side):
-        (m,p),(n,q)=side[i-1],side[i]
-        if n-m<=20 and metres(p,q)<=250:
-            t=(a-m)/(n-m);return p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t
-    return None
+def between(street,a,same_side,step,gap):
+    """Point for building a on the straight line between the nearest numbered buildings before and after it."""
+    line=sorted((m,p) for (m,s),p in street.items() if s==0 and (not same_side or m%2==a%2))
+    i=bisect.bisect([m for m,_ in line],a)
+    if not 0<i<len(line):return None
+    (m,p),(n,q)=line[i-1],line[i]
+    if n-m>step or metres(p,q)>gap:return None
+    t=(a-m)/(n-m);return p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t
+
+def tight(points):
+    """The middle of points that all sit within 150 m of it, else None."""
+    if not points:return None
+    m=middle(points);return m if max(metres(p,m) for p in points)<=150 else None
+
+def near(street,a,reach,main_only):
+    c=sorted((abs(m-a),m,s) for m,s in street if abs(m-a)<=reach and not (main_only and s))
+    return street[c[0][1:]] if c else None
 
 def place(want,lots,streets):
-    """want: {(동코드10, 지번): 도로명주소 or ''} -> {(동코드10, 지번): (lat, lon, kind)}; 1 same lot, 2 estimate."""
-    out={}
+    """want: {(동코드10, 지번): 도로명주소 or ''} -> {(동코드10, 지번): (lat, lon, kind)}; 1 same lot or building, 2 estimate.
+    Estimates are tried from the most to the least accurate, as measured against complexes with a known position."""
+    out={};mains=defaultdict(list)
+    for k,p in lots.items():mains[k[:15]].append(p)
     for (code,jibun),address in want.items():
         tail=lot(jibun);p=tail and lots.get(code+tail);kind=1
         if not p:
-            r=road(address);street=r and streets.get((code[:5],r[0]));p=street and along(street,r[1],r[2]);kind=2
-            if p and (r[1],r[2]) in street:kind=1
+            r=road(address);street=(r and streets.get((code[:5],r[0]))) or {}
+            p=street.get(r[1:]) if r else None
+            if not p:
+                kind=2;p=tail and tight(mains.get(code+tail[:5]))
+                if not p and street:
+                    a=r[1];p=(tight([q for (m,_),q in street.items() if m==a]) or between(street,a,True,20,250)
+                        or between(street,a,False,1e9,400) or near(street,a,6,True) or near(street,a,12,False))
         if p:out[code,jibun]=(round(p[0],5),round(p[1],5),kind)
     return out
+
+def codes(homes):
+    """{(district, town name): 동코드10}, with the short town name only where it is unique in the district."""
+    found=defaultdict(set)
+    for table in homes.values():
+        for code,(name,_) in table.items():
+            found[code[:5],name].add(code);found[code[:5],name.split()[-1]].add(code)
+    return {k:next(iter(v)) for k,v in found.items() if len(v)==1}
+
+def wanted(homes,trades,towns):
+    want={}
+    for table in homes.values():
+        for code,(_,rows) in table.items():
+            for r in rows:want.setdefault((code,r[0]),r[6])
+    for e in trades:
+        code=towns.get((e['sg'],e.get('um') or e['rg'].split()[-1]))
+        if code and lot(e.get('jb')):want.setdefault((code,e['jb']),'')
+    return want
