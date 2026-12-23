@@ -43,6 +43,9 @@ test('바라지 않은 것을 바라는 것으로 뒤집어 읽지 않는다',()
   A.equal(one('12억 초과는 패스','price').hi,120000);A.equal(one('12억 초과는 패스','price').lo,0);
   A.equal(one('학교 앞은 싫어요','school'),undefined);A.equal(one('꼭 강남 아니어도 되는데 5억','rgno'),undefined);
   A.equal(one('대출은 절대 안 받아요','loan').max,0);A.equal(one('대출 2억 보태서 사려고요','price'),undefined);
-  A.equal(one('모아 놓은 건 2억이요','cash').v,20000);A.equal(one('회사는 이천이에요','work').n,'이천시');A.equal(one('모은 돈 이천이에요','cash').v,2000);
+  A.equal(one('모아 놓은 건 2억이요','cash').v,20000);A.equal(one('회사는 이천이에요','work').n,'이천시');
+  A.equal(one('주차 1.2대 넘게 대전 중구랑 논산','rg').L[0].n,'대전 중구');A.equal(one('동네는 사천 정도','price'),undefined);
+  A.equal(one('지은 지 7년 이내 나이는 62살','yr').yr,7);A.equal(one('사는 집 팔 예정이에요 중앙난방','heat').want,'중앙');
+  A.equal(one('대전 중구살고 싶어요','rg').L[0].n,'대전 중구');A.equal(one('모은 돈 이천이에요','cash').v,2000);
 });
 test('자료에 없는 역은 그 동네로 읽고 거리는 확인할 것으로 남긴다',()=>{const r=read('동탄역에서 도보 10분');A.equal(r.L[0].k,'rg');A.deepEqual(r.none.map(x=>x.t),['동탄역까지 거리'])});
