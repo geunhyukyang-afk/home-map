@@ -9,8 +9,10 @@ const FAR=1500,NEAR=500,WIDE=1000,TILE=5000;
 
 // ── 거리 ──
 const metres=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742000*Math.asin(Math.sqrt(s))};
-// 단지 위치가 어림이면 100m, 아니면 50m로만 끊는다.
-const far=(m,rough)=>{const by=rough?100:50,v=Math.max(by,Math.round(m/by)*by);return v<1000?v+'m':(v/1000).toFixed(1).replace(/\.0$/,'')+'km'};
+// 직선거리(metres)는 가까운 곳을 추리고 줄 세울 때만 쓰고 화면에는 적지 않는다. 실제 거리는 걷는 시간 자료가 있는 역과 학교만 적고,
+// 나머지는 카카오맵 길찾기로 잇는다.
+const way=(a,x,by,t='길찾기')=>window.X_road?.link(a.n||'집',a.ll,x.name,x.ll,by,t)||'';
+const onFoot=(min,rough)=>'걸어서 약 '+min+'분'+(rough?' (대략 위치)':'');
 // 둘레 1.5km가 걸치는 칸. 한 칸은 0.05도다.
 function tilesOf(ll){
  const y=ll[0]*1e5,x=ll[1]*1e5,dy=FAR/1.11,dx=dy/Math.cos(ll[0]*Math.PI/180),out=[];
@@ -48,15 +50,15 @@ async function building(a){
 // ── 주변 ──
 async function around(a){
  if(!window.X_ridePoint(a.ll))return null;
- const [schools,big,...squares]=await Promise.all([soft('schools'),soft('near/big'),...tilesOf(a.ll).map(async([i,j])=>[i,j,await soft('near/'+i+'_'+j)])]);
- const got={},put=(k,name,ll,more)=>{const m=metres(a.ll,ll);(got[k]??=[]).push({name,m,more})};
+ const [walk,schools,big,...squares]=await Promise.all([window.X_schoolOf(a).catch(()=>null),soft('schools'),soft('near/big'),...tilesOf(a.ll).map(async([i,j])=>[i,j,await soft('near/'+i+'_'+j)])]);
+ const got={},put=(k,name,ll,more)=>{const m=metres(a.ll,ll);(got[k]??=[]).push({name,m,more,ll})};
  for(const [i,j,t] of squares)for(const [k,L] of Object.entries(t||{}))for(const [name,y,x,more] of L)put(k,name,[(i*TILE+y)/1e5,(j*TILE+x)/1e5],more);
  if(got.k)for(const x of got.k)if(!/(공원|산|숲|광장|정원|동산|마당|터|원|길|천)\)?$/.test(x.name))x.name+=' 공원';
  for(const [name,kind,,lat,lng] of schools||[])if(Math.abs(lat-a.ll[0])<.03&&Math.abs(lng-a.ll[1])<.04)put({초등학교:'es',중학교:'ms',고등학교:'hs'}[kind],name,[lat,lng]);
  for(const [name,lat,lng,kind] of big||[])if(Math.abs(lat-a.ll[0])<.12&&Math.abs(lng-a.ll[1])<.15)put(kind==='종합병원'?'gh':'gs',name,[lat,lng],kind);
  for(const k in got)got[k].sort((x,y)=>x.m-y.m);
  // 칸을 하나라도 못 받으면 "없음"이라고 말하지 않는다. 바다나 산처럼 원래 빈 칸(null)은 괜찮다.
- return {got,ok:squares.every(s=>s[2]!==undefined)&&squares.some(s=>s[2]),schools:!!schools,big:!!big}
+ return {walk,got,ok:squares.every(s=>s[2]!==undefined)&&squares.some(s=>s[2]),schools:!!schools,big:!!big}
 }
 
 // ── 화면 ──
@@ -96,7 +98,7 @@ function buildingHTML(a,b){
 const KINDS=[
  ['b','버스정류장',NEAR],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],
  ['gs','대형 매장'],['m','마트, 슈퍼',WIDE],['c','편의점',NEAR],['k','공원',WIDE]];
-const lines=n=>({ready:n?.ok,big:n?.big,schools:n?.schools,of:k=>n?.got[k]||[]});
+const lines=n=>({ready:n?.ok,big:n?.big,schools:n?.schools,walk:n?.walk,of:k=>n?.got[k]||[]});
 function aroundHTML(a,n,b){
  const rough=a.spot===2,zone=b?.base?.zone,st=window.X_stnReady()?window.X_stnText(a):'';
  const walk=window.X_walkOf(a)||[],near=walk.slice(1,3).map(v=>esc(v.n)+' '+v.min+'분').join(', ');
@@ -104,16 +106,16 @@ function aroundHTML(a,n,b){
  if(!n)return '<dl>'+(zone?.length?row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'):'')+row('확인 필요','<em>둘레 시설</em>','이 집의 정확한 위치를 아직 찾지 못했어요. 지도에서 확인하세요.')+'</dl>';
  const L=lines(n),more=[],left=[];
  for(const [k,label,ring] of KINDS){
-  const all=L.of(k),known=k==='gh'||k==='gs'?L.big:/^[emh]s$/.test(k)?L.schools:L.ready,x=all[0];
+  const all=L.of(k),w=L.walk?.[k],known=k==='gh'||k==='gs'?L.big:/^[emh]s$/.test(k)?L.schools:L.ready,x=all[0];
   if(!known){left.push(label);continue}
   if(k==='es'&&zone?.length)first.push(row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'));
   if(!x){first.push(row(label,'<em>'+(ring?'1.5km':'10km')+' 안에 없음</em>'));continue}
   const cnt=ring?all.filter(y=>y.m<=ring).length:0,kids=k==='d'?all.find(y=>y.more):null;
-  first.push(row(label,esc(x.name),[ring?(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳':'없음'):k==='gs'?esc(x.more):'',kids?'소아과 전문의 '+esc(kids.name)+' '+far(kids.m,rough):''].filter(Boolean).join('<br>'),far(x.m,rough)));
-  if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
+  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳':'없음'):k==='gs'?esc(x.more):'',kids?'소아과 전문의 '+esc(kids.name)+' '+way(a,kids,'walk'):''].filter(Boolean).join('<br>'),w?w.length?onFoot(w[0].min,rough):'걸어서 20분 넘음':way(a,x,ring?'walk':'car')));
+  if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' '+way(a,y,ring?'walk':'car')).join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(rough?'거리는 집 위치를 이웃 번지로 어림해 잰 직선거리예요.':'거리는 직선이라 걷는 길은 더 길 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요. 다른 곳까지의':'이곳들까지의')+' 실제 거리는 미확인이라 카카오맵 길찾기로 확인하세요.'+'</p><dl>'+first.join('')+'</dl>'+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
 const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)':'')).join(', ');
@@ -126,9 +128,9 @@ function storyHTML(a,b,n){
  if(how.length)out.push(['건물',say(how)]);
  const own=[v.heat?esc(v.heat):'',b.fee?'관리비 한 집에 '+won(feeTotal(b.fee))+' ('+Number(b.fee[0].slice(4))+'월)':'',!b.fee&&v.lift?'승강기 '+num(v.lift)+'대':v.lift===0?'승강기 없음':''].filter(Boolean);
  if(own.length)out.push(['살림',say(own)]);
- const L=lines(n),rough=a.spot===2,x=k=>L.of(k)[0],near=(k,t)=>x(k)&&x(k).m<=WIDE?t+' '+far(x(k).m,rough):'';
- const by=[near('es','초등학교'),near('gs',x('gs')?.more)||near('m','마트'),near('p','약국'),near('k','공원')].filter(Boolean);
- if(by.length)out.push(['주변',say(by)]);
+ const L=lines(n),rough=a.spot===2,x=k=>L.of(k)[0],near=(k,t)=>x(k)&&x(k).m<=WIDE?t:'',es=L.walk?.es?.[0];
+ const by=[near('gs',x('gs')?.more)||near('m','마트'),near('p','약국'),near('k','공원')].filter(Boolean);
+ if(es||by.length)out.push(['주변',say([es?'초등학교 '+onFoot(es.min,rough):'',by.length?'반경 1km 안에 '+by.join('·'):''].filter(Boolean))]);
  return out.length?'<dl>'+out.map(([k,t])=>row(k,t)).join('')+'</dl>':'<p>확인 필요. '+(b.soon?'건축물대장을 아직 받는 중이에요.':'공공 자료에 이 건물의 기록이 없어요.')+'</p>'
 }
 
@@ -164,5 +166,5 @@ function box(a,part,title){
 const word=a=>({villa:'빌라',offi:'오피스텔'})[window.X_kindOf(a)]||'아파트';
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
-window.X_houseTest={tilesOf,managedOf,townCodes,facts,buildingHTML,aroundHTML,storyHTML,far};
+window.X_houseTest={tilesOf,managedOf,townCodes,facts,buildingHTML,aroundHTML,storyHTML,onFoot};
 })();
