@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.153</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.154</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.153</div></section>');
+    '<div class="version">이집볼까 · v105.154</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.153.80f4c174ea0a';
+  const installed='v105.154.bedc1021e96a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6881,7 +6881,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.153';let isAdmin=false;
+const BUILD='v105.154';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -13629,7 +13629,7 @@ dialog.fitEdit{width:min(100%,500px);max-height:92dvh;overscroll-behavior:contai
 .x-rts select{min-height:44px;max-width:100%;color:var(--ink2);background:var(--pale);border:1px solid var(--hc);border-radius:10px;padding:6px;font-size:15px}
 .x-rts{margin:12px 0 4px;font-size:14px;color:var(--sub)}
 .x-leg{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.x-leg>div{min-width:0;flex:1}
+.x-leg>div{min-width:0;flex:1}.x-leg .x-far{display:block;color:#4E5968;font-weight:600}
 .x-leg b{display:block;font-size:15px;word-break:keep-all}
 .x-leg small{display:block;font-size:13px;color:var(--sub);margin:2px 0 8px;word-break:keep-all}
 .x-lk button[data-rt]{background:none;color:var(--sub);font-weight:600;padding:0 6px}
@@ -16768,8 +16768,10 @@ add('route-bottom',()=>{const APT=NX.APT,get=id=>APT.find(a=>a.id===id),RT=NX.RT
   // 고른 집이 없으면 고르는 칸이 이미 위에 있다. 제목과 단추를 한 번 더 보이지 않는다.
   if(!O.length)return !autoTrip&&automaticVisits().ids.length?'<button type="button" class="routeGo" data-xrt="auto">순서 추천받기</button>':'';
   const byCar=visitByCar();
+  // 하루에 돌기 어려운 먼 집을 한 줄로 이어 붙이지 않게, 앞 집과의 직선거리를 적고 멀면 나눠 가라고 알린다
+  const FAR_KM=50,kmLL=window.X_fdEnv.kmLL,legKm=i=>{const k=kmLL(O[i-1].ll,O[i].ll);return k<1?Math.max(10,Math.round(k*100)*10)+'m':k<10?k.toFixed(1)+'km':Math.round(k)+'km'};
   const legs=O.map((a,i)=>{const u=i?`https://map.kakao.com/link/by/${byCar?'car':'traffic'}/${kPt(O[i-1].n,O[i-1].ll)}/${kPt(a.n,a.ll)}`:`https://map.kakao.com/link/to/${kPt(a.n,a.ll)}`;
-    return `<div class="x-leg"><i>${i+1}</i><div><b>${esc(a.n)}</b><small>${i?'이전 단지에서 출발':(st?'내가 고른 출발지':'첫 방문')} · ${esc(rgT(a))}</small><div class="x-lk"><button data-path="check" data-from="${esc(a.id)}">방문 체크리스트</button>${A(u,'카카오 길찾기')}${i?A(nVisit(O[i-1],a,byCar),'네이버 길찾기'):A(nMap(a),'네이버 지도')}${tripEdit?`${i?`<button data-xrtstart="${esc(a.id)}">여기서 출발</button>`:''}<button data-rt="${esc(a.id)}">빼기</button>`:''}</div></div></div>`}).join('');
+    return `<div class="x-leg"><i>${i+1}</i><div><b>${esc(a.n)}</b><small>${i?'앞 집에서 직선 약 '+legKm(i):(st?'내가 고른 출발지':'첫 방문')} · ${esc(rgT(a))}</small>${i&&kmLL(O[i-1].ll,a.ll)>=FAR_KM?'<small class="x-far">멀리 떨어져 있으니 다른 날 나눠 가 보세요.</small>':''}<div class="x-lk"><button data-path="check" data-from="${esc(a.id)}">방문 체크리스트</button>${A(u,'카카오 길찾기')}${i?A(nVisit(O[i-1],a,byCar),'네이버 길찾기'):A(nMap(a),'네이버 지도')}${tripEdit?`${i?`<button data-xrtstart="${esc(a.id)}">여기서 출발</button>`:''}<button data-rt="${esc(a.id)}">빼기</button>`:''}</div></div></div>`}).join('');
   const k='x-rtw';
   return head+`<p class="x-rts">${O.length>1?`<label>이동 수단 <select data-visit-mode aria-label="단지 간 이동 수단"><option value="public"${byCar?'':' selected'}>대중교통</option><option value="car"${byCar?' selected':''}>자동차</option></select></label>`:W.length?'':'한 곳만 골랐어요'}${st?' · 시작 단지를 직접 골랐어요':''}</p><div class="x-legs">${legs}</div>${waits}
    <details class="x-rtw allc" data-k="${k}"${NX.OPEN.has(k)?' open':''}><summary>방문할 집별 출근 시간 <small>${NX.solo?'회사까지':'두 회사까지'}</small></summary><div class="x-ml">${O.map((a,i)=>cmCard(a,i,'t','번째 방문')).join('')}</div></details>
@@ -16972,7 +16974,7 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 #p-ben .msr>span{flex:1 1 9em;min-width:0}
 #p-ben .msr>:last-child{margin-left:auto}
 #p-ben .msb .msh{flex-wrap:wrap}
-#p-ben .bfl{flex-wrap:wrap}
+#p-ben .bfl{flex-wrap:wrap}@media(max-width:360px){#p-ben .bfl{gap:6px}#p-ben .bfl .chips{gap:5px}#p-ben .bfl .chip{padding-inline:9px}#p-ben .bfl select{padding-inline:6px;font-size:13px}}
 #p-ben .benTop{margin:14px 2px 10px;font-size:17px;font-weight:800;color:#211D2C}
 #p-ben .benLoan{margin:12px 0;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 18px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(43,58,74,.06);color:#211D2C;font:inherit;text-align:left}
 #p-ben .benLoan>span:first-child{flex:1;min-width:0}#p-ben .benLoan b{display:block;font-size:16px}#p-ben .benLoan small{display:block;margin-top:3px;font-size:13px;color:#4E485E}
