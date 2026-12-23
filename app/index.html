@@ -4634,15 +4634,16 @@ const bondLow=site=>site?.sg?HMFee.low(site.sg):NATSEL.length?NATSEL.every(HMFee
 function offiCost(P,ar,site=null){return costSum({t:P*.04,edu:P*.004,nong:P*.002,...HMFee.fees(P,ar,{office:true,etc:bondLow(site)})})}
 // 집을 그대로 두고 조정대상지역에서 한 채를 더 사면 취득세가 8%, 지방교육세 0.4%, 85㎡를 넘으면 농어촌특별세 0.6%다(지방세법 13조의2). 지금 집이 한 채일 때의 값이다.
 const heavyTax=site=>holdSt()==='keep'&&site!=null&&siteOf(site).zone==='reg';
-function buyCost(P,ar,first,office=false,site=null){if(office)return offiCost(P,ar,site);const h=heavyTax(site),e=P/10000,r=h?8:e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=h?P*.004:t*.1,nong=ar&&ar>85?P*(h?.006:.002):0,cut=first&&e<=12?Math.min(t,200):0;
- return costSum({t,edu,nong,...HMFee.fees(P,ar,{etc:bondLow(site)})},cut)}
+// direct: 청약과 무순위처럼 중개사 없이 시행사와 계약하는 집
+function buyCost(P,ar,first,office=false,site=null,direct=false){if(office)return offiCost(P,ar,site);const h=heavyTax(site),e=P/10000,r=h?8:e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=h?P*.004:t*.1,nong=ar&&ar>85?P*(h?.006:.002):0,cut=first&&e<=12?Math.min(t,200):0;
+ return costSum({t,edu,nong,...HMFee.fees(P,ar,{etc:bondLow(site),direct})},cut)}
 // 전세 중개보수 상한(만원). 공인중개사법 시행규칙 별표 1의 주택 임대차 요율. 부가세는 따로다.
 function rentFee(P){const e=P/10000;return Math.round(e<.5?Math.min(P*.005,20):e<1?Math.min(P*.004,30):e<6?P*.003:e<12?P*.004:e<15?P*.005:P*.006)}
 window.X_rentFee=rentFee;
 function plan(x,Pr,a){
   const m=MO(),mi=moveIn(x),mon=mi?Math.max(0,(mi.getFullYear()-now.getFullYear())*12+mi.getMonth()-now.getMonth()):0;
   const cash=usableCash(m.save+m.monthly*mon);
-  const cost=buyCost(Pr,null,m.first).sum;
+  const at=noticeSite(x),cost=buyCost(Pr,null,m.first,false,at.sg?at:at.zone,true).sum;
   const opts=loans2(Pr,a,x).filter(l=>!l.why).map(l=>({...l,need:Math.round(Pr-l.amt+cost)})).map(o=>({...o,ok:o.need<=cash&&!payOver(o.pay)}));
   if(!opts.length){
    const own=noCredit(Pr,cost);opts.push({...own,ok:own.need<=cash})
@@ -7211,7 +7212,7 @@ function unitAssessment(x,u,i){
    if(pl.mon&&m.monthly>0){
     hint.push('입주할 때 예상 '+houseKR(cash)+' (매달 '+houseKR(m.monthly*1e4)+'씩 '+pl.mon+'개월 저축)')
    }
-   hint.push((loan?'대출을 받고도 ':'')+'필요한 돈 약 '+houseKR(need)+' (세금, 복비, 등기비 포함)');
+   hint.push((loan?'대출을 받고도 ':'')+'필요한 돈 약 '+houseKR(need)+' (세금과 등기비 포함)');
    if(loan)hint.push('대출 '+houseKR(p.best.amt*1e4)+' · 매달 약 '+houseKR(p.best.pay*1e4)+(pc.n>0?' (실수령의 '+Math.round(p.best.pay/pc.n*100)+'%)':''));
    if(loan&&pc.v&&p.best.pay>pc.v)hint.push('생활비를 남기려면 매달 '+houseKR(pc.v*1e4)+'까지가 알맞아요.');
    hint.push('중도금과 대출 승인은 은행에서 확인하세요.');
@@ -7824,7 +7825,7 @@ function settleLoans(all,P,cost,cash,payment,interest){
   return {best,others:L.filter(o=>o!==best).sort((p,q)=>(q.ok-p.ok)||p.pay-q.pay)}
 }
 function quote0(kind,P0,cash,y,x,a,pc){
-  const b=kind==='buy',m=MO(),at=x?.site||(x?noticeSite(x):calcSite(P0,a)),cost=b?buyCost(P0,a,m.first,!!at?.office&&!(x&&!x.site),at?.sg?at:at?.zone).sum:rentFee(P0);
+  const b=kind==='buy',m=MO(),at=x?.site||(x?noticeSite(x):calcSite(P0,a)),cost=b?buyCost(P0,a,m.first,!!at?.office&&!(x&&!x.site),at?.sg?at:at?.zone,!!x&&!x.site).sum:rentFee(P0);
   const payment=(v,r)=>b?repay(v,r,y*12):v*r/1200,interest=(v,r)=>b?Math.round(repayInt(v,r,y*12)):Math.round(v*r/1200*24);
   const all=(b?loans2(P0,a,x,y):jl2(P0)).map(l=>cappedLoan(l,b,y,pc)).map(l=>({...l,int:interest(l.amt,l.r),need:Math.round(P0-l.amt+cost)}));
   const {best,others}=settleLoans(all,P0,cost,cash,payment,interest);
