@@ -125,6 +125,8 @@ for i,o in OLD.items():
 print('최근 신고 없음, 이전 거래 유지',kept,flush=True)
 print('위치 확인 다음 차례',later,flush=True)
 os.makedirs('app/nat',exist_ok=True);idx={}
+from homes import attach
+print('세대수와 층수를 이은 단지',sum(attach(e,e.get('ty')=='빌라') for source in (out,unplaced) for rows in source.values() for e in rows),flush=True)
 ORD=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주']
 seen=set()
 oldcounts=collections.Counter(o['sg'] for o in OLD.values())
