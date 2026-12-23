@@ -25,7 +25,7 @@ function acquireRate(price){
 }
 // homes: 이 집을 포함한 세대의 주택 수, adj: 조정대상지역
 function acquire({price,area,homes=1,adj=false,first=false}){
-  if(!isWon(price)||!price)return no('살 값을 적어 주세요');
+  if(!isWon(price)||!price)return no('집값을 입력해 주세요');
   const heavy=homes>=(adj?3:4)?.12:homes>=(adj?2:3)?.08:0;
   const rate=heavy||acquireRate(price),big=area>85;
   const main=cut10(mul(price,rate));
@@ -41,7 +41,7 @@ const PT_STD=[[0,0,.001],[60000000,60000,.0015],[150000000,195000,.0025],[300000
 const JT=[[0,0,.005],[3*EOK,1500000,.007],[6*EOK,3600000,.01],[12*EOK,9600000,.013],[25*EOK,26500000,.015],[50*EOK,64000000,.02],[94*EOK,152000000,.027]];
 // pub: 공동주택 공시가격, owners: 1 한 사람 이름, 2 부부 반반
 function holding({pub,owners=1,age=0,years=0}){
-  if(!isWon(pub)||!pub)return no('공시가격을 적어 주세요');
+  if(!isWon(pub)||!pub)return no('공시가격을 입력해 주세요');
   const fair=pub<=3*EOK?.43:pub<=6*EOK?.44:.45,base=mul(pub,fair);
   const main=cut10(step(base,pub<=9*EOK?PT_ONE:PT_STD)),city=cut10(mul(base,.0014)),edu=cut10(mul(main,.2));
   // 종합부동산세는 사람마다 매긴다
@@ -77,8 +77,8 @@ function stayRate(year,hold,live){
 }
 // 산 달과 판 달(YYYY-MM), live: 직접 산 햇수, adjBuy: 살 때 조정대상지역
 function transfer({buy,sell,cost=0,from,to,live=0,adjBuy=false,owners=1}){
-  if(!isWon(buy)||!buy)return no('산 값을 적어 주세요');
-  if(!isWon(sell)||!sell)return no('팔 값을 적어 주세요');
+  if(!isWon(buy)||!buy)return no('산 가격을 입력해 주세요');
+  if(!isWon(sell)||!sell)return no('팔 가격을 입력해 주세요');
   const n=months(from,to);
   if(!(n>=0))return no('판 때가 산 때보다 앞서요');
   const hold=Math.floor(n/12),year=+to.slice(0,4);
@@ -104,7 +104,7 @@ const GIFT=[[0,0,.1],[EOK,10000000,.2],[5*EOK,90000000,.3],[10*EOK,240000000,.4]
 const FREE={spouse:6*EOK,parent:50000000,grand:50000000,child:50000000,kin:10000000,none:0};
 // from: 주는 사람, extra: 혼인·출산 공제로 더 빼는 돈(최대 1억), prior: 10년 안에 같은 사람에게 받은 돈, priorTax: 그때 산출세액
 function gift({amount,from='parent',minor=false,extra=0,prior=0,priorTax=0}){
-  if(!isWon(amount)||!amount)return no('받을 돈을 적어 주세요');
+  if(!isWon(amount)||!amount)return no('받을 돈을 입력해 주세요');
   if(!(from in FREE))return no('주는 사람을 골라 주세요');
   const line=from==='parent'||from==='grand',old=prior>=10000000?prior:0;
   const free=line&&minor?20000000:FREE[from],more=line?Math.min(extra,EOK):0;
@@ -121,7 +121,7 @@ function gift({amount,from='parent',minor=false,extra=0,prior=0,priorTax=0}){
 /* ── 상속세 ── */
 // estate: 물려받는 재산에서 빚을 뺀 돈, kids: 자녀 수, finance: 그 가운데 예금 등 금융재산에서 금융 빚을 뺀 돈
 function inherit({estate,spouse=false,kids=0,finance=0}){
-  if(!isWon(estate)||!estate)return no('물려받을 재산을 적어 주세요');
+  if(!isWon(estate)||!estate)return no('물려받을 재산을 입력해 주세요');
   if(finance>estate)return no('예금이 전체 재산보다 많아요');
   if(!kids&&!spouse)return no('자녀나 배우자가 있는 경우만 계산해요');
   const each=2*EOK+kids*50000000,basic=kids?Math.max(5*EOK,each):each;
