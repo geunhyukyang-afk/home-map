@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.259</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.260</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.259</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.260</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.259.5b5135638436';
+  const installed='v105.260.273f3db3e8c2';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7107,7 +7107,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.259';let isAdmin=false;
+const BUILD='v105.260';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -12119,6 +12119,21 @@ function tkView(L){
 let natRank=null,natRankAsk=0,rankAt='전국',rankKind='apt',rankKey='';
 let natNew=null,rankFor='';
 const freshOf=()=>natNew?.d?.[rankAt]?.[rankKind]||[0,[]];
+// 예산 안만 보기: 처음에는 꺼져 있고, 켤 때만 값마다 상위권을 담은 자료를 받는다.
+let natFit=null,rankFit=false,rankFitAsk=false;
+const fitOn=()=>rankFit&&!!budgetCap()&&!!natRank?.fit;
+function fitLoad(){
+ if(natFit||rankFitAsk)return;rankFitAsk=true;
+ natJSON('rankfit').then(f=>{if(!f?.d)throw 0;natFit=f}).catch(()=>{rankFit=false;toast('예산 안 순위를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')}).finally(()=>{rankFitAsk=false;rankPaint()})
+}
+function fitRows(key){
+ const cap=budgetCap(),price=key==='new'?r=>r[5]:key==='vol'?r=>r[8][2]:r=>r[6][2];
+ const by=(rankAt==='전국'?Object.values(natFit.d):[natFit.d[rankAt]]).map(x=>(x?.[rankKind]?.[key]||[]).filter(r=>price(r)<=cap));
+ // 새로 들어온 신고는 원래 목록처럼 시도를 번갈아 놓는다.
+ if(key==='new'){const all=by.flatMap(L=>L.map((r,i)=>[i,r])).sort((a,b)=>a[0]-b[0]||(a[1][6]<b[1][6]?1:a[1][6]>b[1][6]?-1:0)).map(x=>x[1]);return {n:all.length,L:all.slice(0,20)}}
+ const seen=new Set(),all=by.flat().sort((a,b)=>key==='vol'?b[7]-a[7]||b[5]-a[5]:Math.abs(b[5])-Math.abs(a[5])).filter(r=>!seen.has(r[0])&&seen.add(r[0]));
+ return {L:all.slice(0,10)}
+}
 const rankKeys=[['new','새로 들어온'],['vol','거래 많은'],['up','오른'],['dn','내린'],['pk','최고가보다 내린']];
 function rankLoad(){
  if(natRank||Date.now()-natRankAsk<30000)return;natRankAsk=Date.now();
@@ -12127,27 +12142,30 @@ function rankLoad(){
 function rankPaint(){hotPaint();document.querySelectorAll('[data-rank-box]').forEach(e=>{e.outerHTML=rankHTML(e.dataset.rankBox)})}
 const saleFloor=f=>f?(f<0?'지하 '+-f:f)+'층':'층 확인 안 됨',saleText=t=>kr(t[2])+' · '+day4(t[0])+' · '+saleFloor(t[1]);
 const inCap=p=>{const c=budgetCap();return c&&p<=c?' <span class="inCap">예산 안</span>':''};
-function saleRow(r,no,key,kind,was='직전',tag=''){
+function saleRow(r,no,key,kind,was='직전',tag='',fit=false){
  const pct=key==='vol'?'':r[5]?Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%':'';
  const move=key==='vol'?(r[7]?natRank.days+'일 중 '+r[7]+'일':r[5]+'건'):r[5]?(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5])):'같은 값';
- return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+(r[4]?' · <span class="keep">전용 '+arT(r[4])+'</span>':'')+'</small>'+
-  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?'<small>'+(r[7]?'<span class="nb">거래 '+r[5].toLocaleString()+'건 ·</span> ':'')+'<span class="nb">마지막 계약 '+day4(r[6])+'</span></small>':'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
+ return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+(r[4]&&key!=='vol'?' · <span class="keep">전용 '+arT(r[4])+'</span>':'')+'</small>'+
+  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?'<small>'+(r[7]?'<span class="nb">거래 '+r[5].toLocaleString()+'건 ·</span> ':'')+'<span class="nb">마지막 계약 '+day4(r[6])+'</span></small>'+(fit&&r[8]?'<small><span class="nb">전용 '+arT(r[4])+'</span> '+kr(r[8][2])+' · '+day4(r[8][0])+' · <span class="nb">'+saleFloor(r[8][1])+'</span></small>':''):'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
 }
-const freshRow=(r,kind,no)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+inCap(r[5])+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+day4(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
+const freshRow=(r,kind,no,fit)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+(fit?'':inCap(r[5]))+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+day4(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
 function rankHTML(size){
  const box=body=>'<section class="rankBox" data-rank-box="'+size+'">'+body+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
  // 고른 지역이 바뀌면 그 지역 순위부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
  const home=pickedSd();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
- const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],L=(key==='new'?freshOf()[1]:set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
+ const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
+ if(fit&&!natFit)queueMicrotask(fitLoad);
+ const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
  return box('<div class="rankTop"><h3>실거래 순위</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
   '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,n,k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
+  (can?'<label class="rankFit"><input type="checkbox" data-rank-fit'+(rankFit?' checked':'')+'><span>예산 안만 보기 <small class="nb">'+kr(budgetCap())+'까지</small></span></label>':'')+(wait?'<p class="nt rankWait">불러오는 중이에요.</p>':'')+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
   (key!=='vol'&&key!=='new'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
-  (L.length?'<ol>'+L.map((r,i)=>key==='new'?freshRow(r,rankKind,i+1):saleRow(r,i+1,key,rankKind,key==='pk'?'최고':'직전',key==='vol'?'':inCap(r[6][2]))).join('')+'</ol>':key==='new'?'<p class="nt">이 지역에는 새로 들어온 신고가 없어요.</p>':'<p class="nt">최근 '+natRank.days+'일 안에 비교할 거래가 없어요.</p>')+
+  (L.length?'<ol>'+L.map((r,i)=>key==='new'?freshRow(r,rankKind,i+1,!!mine):saleRow(r,i+1,key,rankKind,key==='pk'?'최고':'직전',mine?'':key==='vol'?'':inCap(r[6][2]),!!mine)).join('')+'</ol>':wait?'':mine?'<p class="nt">예산 안에서는 찾지 못했어요. 다른 지역이나 순위도 골라 보세요.</p>':key==='new'?'<p class="nt">이 지역에는 새로 들어온 신고가 없어요.</p>':'<p class="nt">최근 '+natRank.days+'일 안에 비교할 거래가 없어요.</p>')+
   (size==='mini'?'<button type="button" class="rankMore" data-rank-all>'+(key==='new'?'더 보기':'10위까지 보기')+'</button>':'')+
-  (key==='new'?'<p class="nt">'+day4(natNew.day)+'에 새로 받은 신고 '+freshOf()[0].toLocaleString()+'건'+(freshOf()[0]>L.length?' 가운데 '+L.length+'건':'')+'이에요. '+(rankAt==='전국'?'시도를 번갈아 ':'')+'최근 계약부터 보여요. 신고는 계약 뒤 30일 안에 하므로 계약일은 더 앞이에요. 국토교통부 신고</p>':'<p class="nt">'+day4(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. '+(L[0]?.[7]?'계약이 있었던 날이 많은 순이고, 전용 30㎡보다 작은 집만 있는 단지와 ':'')+'취소된 거래는 뺐어요.':key==='pk'?'. 같은 단지, 같은 전용면적의 최근 '+(rankKind==='villa'?6:14)+'개월 최고 거래와 비교했어요. 1·2층과 직거래는 뺐어요.':'. 같은 단지, 같은 전용면적의 직전 거래와 비교했어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.'))+'</p>'))
+  (key==='new'?'<p class="nt">'+day4(natNew.day)+'에 새로 받은 신고 '+(mine?'중 예산 안은 '+mine.n.toLocaleString()+'건이에요. '+(mine.n>L.length?'그중 '+L.length+'건을 ':''):freshOf()[0].toLocaleString()+'건'+(freshOf()[0]>L.length?' 가운데 '+L.length+'건':'')+'이에요. ')+(rankAt==='전국'?'시도를 번갈아 ':'')+'최근 계약부터 보여요. 신고는 계약 뒤 30일 안에 하므로 계약일은 더 앞이에요. 국토교통부 신고</p>':'<p class="nt">'+day4(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. '+(L[0]?.[7]?'계약이 있었던 날이 많은 순이고, 전용 30㎡보다 작은 집만 있는 단지와 ':'')+'취소된 거래는 뺐어요.'+(mine?' 가격은 그 단지에서 가장 싼 면적의 최근 거래예요.':''):key==='pk'?'. 같은 단지, 같은 전용면적의 최근 '+(rankKind==='villa'?6:14)+'개월 최고 거래와 비교했어요. 1·2층과 직거래는 뺐어요.':'. 같은 단지, 같은 전용면적의 직전 거래와 비교했어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.'))+'</p>'))
 }
 // 아무 말도 적지 않은 검색 화면에 보이는 사실: 고른 지역에서 최근 신고 거래가 많은 단지 다섯 곳
 window.X_hotHTML=(sd,villa)=>{
@@ -12176,7 +12194,7 @@ document.addEventListener('click',e=>{
  const sel=b.dataset.rankGo?'[data-rank-go="'+rankAt+'"]':b.dataset.rankKey?'[data-rank-key="'+rankKey+'"]':'[data-rank-kind="'+rankKind+'"]',box=b.closest('[data-rank-box]').dataset.rankBox;
  rankPaint();document.querySelector('[data-rank-box="'+box+'"] '+sel)?.focus({preventScroll:true})
 });
-document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-at]')){rankAt=e.target.value;rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-fit]')){rankFit=e.target.checked;rankPaint();document.querySelector('[data-rank-fit]')?.focus({preventScroll:true});return}if(e.target.matches?.('[data-rank-at]')){rankAt=e.target.value;rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
 // 우리 동네 리포트: 같은 단지, 같은 면적의 이번 거래와 약 1년 전 거래만 비교한다. 예측과 평균은 만들지 않는다.
 let natReport=null,natReportAsk=0,reportSg=store.get('hc-rpsg','')||'',reportKind='apt';
 function reportLoad(){
@@ -19711,6 +19729,7 @@ html[data-design] body #debtDlg .debtNew :is(input,select){min-height:48px;borde
 html[data-design] body #p-apt .savedAct .answer.yes{justify-content:flex-end}html[data-design] body #p-apt .savedAct .answer.yes button[data-verdict]{flex:0 0 auto;min-height:44px;padding:0 6px;background:none!important;box-shadow:none!important;color:#4E5968;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 #toast.go{display:flex;align-items:center;gap:12px;pointer-events:auto;text-align:left}html[data-design] body #toast.go button{flex:none;min-height:44px;margin:-8px -10px -8px 0;padding:0 12px;border:0;border-radius:12px;background:#FF8F6B!important;color:#191F28!important;font-size:15px;font-weight:700}#toast:not(.on) button{visibility:hidden}
+.rankFit{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0 0;font-size:15px;font-weight:700;color:#211D2C}.rankFit input{width:22px;height:22px;flex:none;accent-color:#FF8F6B}.rankFit small{font-size:13px;font-weight:500;color:#5B556A}
 </style>
 </body>
 </html>
