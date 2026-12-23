@@ -127,3 +127,27 @@ test('전세: 부족한 집은 그 집의 보증금으로 받을 수 있는 가�
   A.deepEqual([45000-1000-most(45000),68000-8000-most(68000)],[8000,20000]);
   A.match(L.rentOffers({dep:71000,people:[{w:'가',inc:5000,age:null}],bankRate:4.2}).find(x=>x.kind==='은행').why,/보증금 7억까지만/)
 });
+test('자녀: 디딤돌 2자녀는 혼인 기간과 관계없이 3.2억, 6억 집까지',()=>{
+  const o=k=>get({price:55000,first:false,couple:true,wed:false,people:duo(4000,2900),kids:k},'디딤돌');
+  A.match(o(0).why,/6,000만/);A.match(o(1).why,/6,000만/);A.equal(o(2).amt,32000);
+  // 혼자 아이를 키우면 3억, 60㎡ 제한을 받지 않는다
+  A.match(get({price:40000,area:84,people:solo(5000,28)},'디딤돌').why,/만 30세/);
+  A.equal(get({price:40000,area:84,people:solo(5000,28),kids:1},'디딤돌').amt,23200)
+});
+test('자녀: 보금자리론 소득은 1자녀 9천만, 2자녀 1억, 한도 4억',()=>{
+  const o=(t,k)=>get({price:60000,first:false,people:solo(t),kids:k},'보금자리론');
+  A.match(o(8900,0).why,/7,000만/);A.equal(o(8900,1).why,'');A.match(o(9500,1).why,/9,000만/);A.equal(o(9900,2).amt,40000);
+  A.equal(+(o(7000,0).r-o(7000,2).r).toFixed(2),.5);A.equal(+(o(7000,0).r-o(7000,3).r).toFixed(2),.7)
+});
+test('신생아 특례: 맞벌이 2억, 9억 집, 4억, 처음 5년 금리',()=>{
+  const o=x=>L.offers({...base,price:80000,area:84,couple:true,kids:1,baby:true,people:duo(8000,4500),...x}).find(z=>/신생아/.test(z.base));
+  A.deepEqual([o({}).amt,o({}).r,o({}).five],[40000,3.5,true]);
+  A.equal(o({people:duo(9000,9000)}).r,4.5);A.match(o({people:duo(14000,3000)}).why,/소득/);A.match(o({price:91000}).why,/9억/);
+  A.equal(o({baby:false}),undefined);
+  const r=L.rentOffers({dep:30000,couple:true,people:duo(8000,4500),kids:1,baby:true,bankRate:4.2}).find(z=>/신생아/.test(z.kind));A.deepEqual([r.amt,r.r],[24000,3.2])
+});
+test('순자산이 기준을 넘으면 기금 대출만 빠진다',()=>{
+  const p=n=>[{w:'가',inc:5000,age:33,net:n},{w:'나',inc:0,age:null}];
+  A.match(get({price:30000,people:p(52000)},'디딤돌').why,/5억 1,100만/);A.equal(get({price:30000,people:p(51000)},'디딤돌').why,'');A.equal(get({price:30000,people:p(52000)},'보금자리론').why,'');
+  A.match(L.rentOffers({dep:20000,people:p(36000),bankRate:4.2}).find(z=>z.kind==='버팀목').why,/3억 4,500만/)
+});

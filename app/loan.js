@@ -22,6 +22,13 @@
              DTI(정책대출)는 집 담보대출이 아니면 이자만 본다. 이자율은 한국은행 가계대출 평균금리에 1%p를 더한 값
              (2026년 10월 신규취급액 5.02%, 2026-11-25 발표. 다달이 바뀐다)
    가진 집    heldWhy에 적었다. 집이 있거나 있었으면 생애최초가 아니다.
+   자녀       2026-12-24에 원문을 열어 확인. 미성년 자녀 수(kids)와 2년 안에 태어난 아이(baby)를 답한 때만 쓴다.
+             디딤돌 2자녀 이상 7천만, 집 6억, 3.2억(위 디딤돌 원문). 자녀와 함께 사는 사람은 단독세대주 제한(3억, 60㎡, 만 30세)을 받지 않는다.
+             보금자리론 1자녀 9천만, 2자녀부터 1억과 4억, 우대 2자녀 0.5%p, 3자녀부터 0.7%p(업무처리기준 제2장, 제4장)
+             신생아 특례 디딤돌 https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030801.jsp , 버팀목 …/FP0502/FP05021401.jsp (특례금리는 처음 5년, 전세는 4년)
+   순자산     디딤돌과 신생아 특례 디딤돌 5.11억, 버팀목은 모두 3.45억(2026년도). 입력한 돈에서 빚을 뺀 값이 이미 넘을 때만 뺀다.
+             보금자리론과 은행 대출에는 없다.
+   신혼 보금자리론은 합친 소득이 넘어도 한 사람이 7천만 이하면 된다(2026-10-19 신청부터, 금융위원회 8.13 대책)
    전세대출   2026-12-23에 원문을 열어 확인. rentOffers에 적었다.
              버팀목 https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp , 청년전용 …/FP05020301.jsp , 신혼부부전용 …/FP05020401.jsp
              은행은 주택도시보증공사 전세안심보증의 대출 한도로 본다 https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp
@@ -65,6 +72,12 @@ function heldWhy(kind,hold,z){
   if(kind==='보금자리론')return '지금 집을 팔아야 돼요';
   return z==='local'?'집이 있으면 한도가 은행마다 달라요. 상담이 필요해요':'지금 집을 팔지 않으면 안 돼요'
 }
+// 순자산 기준(만원). 기금 대출에만 있다.
+const ASSET={buy:51100,rent:34500};
+// 신생아 특례 금리표. 소득 상한마다 [10, 15, 20, 30년], 전세는 보증금 [5천만, 1억, 1.5억, 넘음]
+const NB=[[2000,[1.8,1.9,2.0,2.05],[1.3,1.4,1.5,1.6]],[4000,[2.15,2.25,2.35,2.4],[1.6,1.7,1.8,1.9]],[6000,[2.4,2.5,2.6,2.65],[1.9,2.0,2.1,2.2]],[7500,[2.65,2.75,2.85,2.9],[2.2,2.3,2.4,2.5]],[8500,[2.65,2.75,2.85,2.9],[2.55,2.65,2.75,2.85]],[10000,[2.9,3.0,3.1,3.2],[2.55,2.65,2.75,2.85]],[13000,[3.2,3.3,3.4,3.5],[2.9,3.0,3.1,3.2]],[15000,[3.5,3.6,3.7,3.8],[3.25,3.35,3.45,3.55]],[17000,[3.85,3.95,4.05,4.15],[3.6,3.7,3.8,3.9]],[20000,[4.2,4.3,4.4,4.5],[4.0,4.1,4.2,4.3]]];
+// 합친 소득 1.3억까지, 둘 다 벌면 한 사람이 1.3억을 넘지 않을 때 2억까지. 혼인신고를 하지 않은 부모도 둘의 소득을 합쳐 본다.
+function babyWhy(earn,total){return earn.some(p=>p.inc>13000)||total>(earn.length>1?20000:13000)?earn.length>1?'소득 기준을 넘어요':'연봉이 1억 3,000만을 넘어요':''}
 const pct=x=>+x.toFixed(2),M=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return [e?e.toLocaleString('ko-KR')+'억':'',m||!e?m.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')};
 
 // 지금 갚는 대출 하나를 한 달 돈으로 바꾼다. k 종류, amt 빌린 돈(마이너스통장은 한도), r 금리, mon 실제로 내는 돈
@@ -84,7 +97,7 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
+function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct,kids=0,baby}){
   if(hold==='sell'||hold==='keep')first=false;
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
@@ -95,8 +108,8 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   const names=new Set(people.map(p=>p.w));
   const owed=(u,k)=>debts.reduce((s,d)=>s+(couple||!u.w||d.w===u.w||!names.has(d.w)?debtMonth(d)[k]:0),debt);
   const room=Math.min(small(sg,z),Math.floor(V/2));
-  function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over,check}){
-    const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};
+  function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over,check,five}){
+    const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};if(five)it.five=true;
     if(!why&&!office)why=heldWhy(kind,hold,z);
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
@@ -115,6 +128,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     for(const u of units)add('은행','오피스텔 담보대출',u,{ltv:.7,cut:room,lim:Infinity,rate:bankRate,rule:{kind:'DSR',share:.4,add:1.5},note:bankNote});
     return L
   }
+  const two=kids>=2,rich=u=>(couple||!u.w?people.reduce((s,p)=>s+(p.net||0),0):people.find(p=>p.w===u.w)?.net||0)>ASSET.buy?'순자산이 '+M(ASSET.buy)+'을 넘어요':'';
   // 신혼은 합친 소득이 넘어도 한 사람 소득이 기준 안이면 그 사람 소득만으로 심사받는다.
   const solo=lim=>earners.filter(p=>p.inc<=lim).sort((a,b)=>b.inc-a.inc)[0];
   const long=y>30?'30년 안으로만 돼요':'';
@@ -123,26 +137,37 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   const spare=local||villa||total<=4000&&V<=30000;
   // 신혼가구는 혼인신고 뒤 7년까지다. 넘은 부부는 일반 기준(소득 6천만, 생애최초 7천만, 5억 이하 집, 2억과 2.4억)으로 본다.
   if(couple&&!young){
-    const top=first?7000:6000,[rate,band]=didim(total,y);
-    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>50000?'5억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
+    const top=first||two?7000:6000,cost=two?60000:50000,[rate,band]=didim(total,y);
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
   }else if(couple){
     const one=total>8500?solo(6000):null,u=one||units[0],rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0];
-    add('디딤돌','디딤돌 신혼',u,{why:long||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
+    add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
       note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]});
+  }else if(kids>0)for(const u of units){
+    const top=first||two?7000:6000,cost=two?60000:50000,[rate,band]=didim(u.inc,y);
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
   }else for(const u of units){
     const top=first?7000:6000,[rate,band]=didim(u.inc,y);
-    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||(u.age!=null&&u.age<30?'혼자 명의는 만 30세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>30000?'혼자 명의는 3억 이하 집만 돼요':area!=null&&area>60?'혼자 명의는 60㎡ 이하만 돼요':''),
+    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.age!=null&&u.age<30?'혼자 명의는 만 30세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>30000?'혼자 명의는 3억 이하 집만 돼요':area!=null&&area>60?'혼자 명의는 60㎡ 이하만 돼요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의',check:u.age==null?'만 30세부터라 생년월일 확인 필요':''});
   }
 
+  // 신생아 특례. 금리는 처음 5년만이고 그 뒤에 오르므로 five로 알린다.
+  if(kids>0&&baby)for(const u of units){
+    const why0=babyWhy(earners,total),rate=NB.find(([c])=>total<=c)?.[1][col(y)];
+    add('디딤돌','신생아 특례 디딤돌',u,{why:long||rich(u)||why0||(V>90000?'9억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:40000,rate:rate==null?0:pct(rate-off),rule:dti,note:'처음 5년 금리',five:true});
+  }
+
   for(const u0 of units){
-    const top=young?8500:7000,one=young&&u0.inc>8500?solo(7000):null,u=one||u0,wed=young&&total<=7000;
+    const top=two?10000:kids>0?9000:young?8500:7000,one=young&&u0.inc>top?solo(7000):null,u=one||u0,wed=young&&total<=7000;
     const ease=first||u0.inc<=7000,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>60000?'6억을 넘는 집이에요':'',
-      ltv:pct((villa?.65:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:36000,rate:pct(bogeum(y)-(wed?.3:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
-      note:[y+'년 고정',wed?'신혼 0.3%p 우대':'',z==='reg'?'규제지역 0.2%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
+      ltv:pct((villa?.65:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:two?40000:36000,rate:pct(bogeum(y)-(wed?.3:kids>0&&baby&&u0.inc<=7000?.2:0)-(kids>=3?.7:two?.5:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
+      note:[y+'년 고정',wed?'신혼 0.3%p 우대':kids>0&&baby&&u0.inc<=7000?'신생아 0.2%p 우대':'',two?'자녀 '+(kids>=3?.7:.5)+'%p 우대':'',z==='reg'?'규제지역 0.2%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
   for(const u of units){
@@ -156,12 +181,14 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
    hold 가진 집, big 85㎡를 넘는 집만 찾는지, rent 계약 기간에 내는 월세의 합, owe 지금 빚의 한 달 이자, bankRate 은행 금리(가정)
    이자만 내고 원금은 계약이 끝날 때 갚는 것으로 본다. */
 const BT=[[2000,[1.9,2.0,2.1,2.2],2.2,[2.5,2.6,2.7]],[4000,[2.2,2.3,2.4,2.5],2.5,[2.7,2.8,2.9]],[6000,[2.6,2.7,2.8,2.9],2.9,[3.0,3.1,3.2]],[7500,[3.0,3.1,3.2,3.3],3.3,[3.3,3.4,3.5]]];
-function rentOffers({dep,capital=true,people=[],couple,wed=couple,hold='',big,rent=0,owe=0,bankRate,bankNote}){
+function rentOffers({dep,capital=true,people=[],couple,wed=couple,hold='',big,rent=0,owe=0,bankRate,bankNote,kids=0,baby}){
   const L=[],total=people.reduce((t,p)=>t+(p.inc||0),0),earn=people.filter(p=>p.inc>0);
   const units=couple?[{w:'',inc:total,young:people.some(p=>p.age!=null&&p.age>=19&&p.age<35),ageOff:people.some(p=>p.age==null)}]
     :(earn.length?earn:[{w:'',inc:0,age:null}]).map(p=>({w:earn.length>1?p.w:'',inc:p.inc,age:p.age,young:p.age!=null&&p.age>=19&&p.age<35,ageOff:p.age==null}));
+  const two=kids>=2,rich=u=>(couple||!u.w&&!people.some(p=>p.inc>0)?people.reduce((s,p)=>s+(p.net||0),0):(u.w?people.find(p=>p.w===u.w):earn[0])?.net||0)>ASSET.rent;
   const own=hold==='sell'||hold==='keep',off=capital?0:.2,step=(v,A)=>{const i=A.findIndex(x=>v<=x);return i<0?A.length:i};
   const add=(kind,u,{why,ratio,lim,top,rate,cap=Infinity,note})=>{
+    if(!why&&kind!=='은행'&&rich(u))why='순자산이 '+M(ASSET.rent)+'을 넘어요';
     if(!why&&!(u.inc>0))why='연봉 입력 필요';
     if(!why&&dep>top)why='보증금 '+M(top)+'까지만 돼요';
     if(!why&&big&&kind!=='은행')why='85㎡까지만 돼요';
@@ -176,7 +203,11 @@ function rentOffers({dep,capital=true,people=[],couple,wed=couple,hold='',big,re
       add('신혼 버팀목',one?{...u,w:one.w,inc:one.inc}:u,{why:own?'집이 없는 세대만 돼요':total>7500&&!one?'합친 연봉이 7,500만을 넘어요':'',ratio:.8,lim:capital?25000:16000,top:capital?40000:30000,rate:pct(rate)})
     }else{
       add('청년 버팀목',u,{why:own?'집이 없는 세대만 돼요':u.inc>5000?'연봉이 5,000만을 넘어요':u.young?'':u.ageOff?'생년월일 확인 필요':'만 34세까지만 돼요',ratio:.8,lim:alone?12000:15000,top:30000,rate:band?pct(band[2]-off):0,note:alone?'만 25세 미만은 60㎡까지':''});
-      add('버팀목',u,{why:own?'집이 없는 세대만 돼요':u.inc>5000?'연봉이 5,000만을 넘어요':'',ratio:.7,lim:capital?12000:8000,top:capital?30000:20000,rate:band?pct(band[3][step(dep,[5000,10000])]-off):0})
+      add('버팀목',u,{why:own?'집이 없는 세대만 돼요':u.inc>(two?6000:5000)?'연봉이 '+(two?'6,000':'5,000')+'만을 넘어요':'',ratio:two?.8:.7,lim:two?capital?25000:16000:capital?12000:8000,top:two?capital?40000:30000:capital?30000:20000,rate:band?pct(band[3][step(dep,[5000,10000])]-off):0})
+    }
+    if(kids>0&&baby){
+      const rate=NB.find(([c])=>total<=c)?.[2][step(dep,[5000,10000,15000])];
+      add('신생아 특례 버팀목',u,{why:own?'집이 없는 세대만 돼요':babyWhy(earn,total),ratio:.8,lim:24000,top:capital?50000:40000,rate:rate==null?0:pct(rate-off),note:'처음 4년 금리'})
     }
     // 신혼(연소득 6천만 이하)과 청년(5천만 이하)은 보증금의 90%, 최대 금액도 크다.
     const ease=couple&&wed&&u.inc<=6000||u.young&&u.inc<=5000;

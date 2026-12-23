@@ -358,6 +358,7 @@ function loanNote(b){
  return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'',A.joint?window.X_wedSay?.()||'':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
 }
 const oweNote=b=>b.A?.max?window.X_debtSay?.()||'':'';
+window.addEventListener('hc-kids',()=>{if(dlg&&tab==='find')draw(true)});
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
 // 오피스텔은 자료를 받을 수 있게 되면 저절로 나온다.
@@ -371,7 +372,7 @@ function findHTML(){
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
- <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><small data-anote>${loanNote(b)}</small></section>
+ <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>
  <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
@@ -802,6 +803,7 @@ function click(e){
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if(d.loto){const n=+d.loto,top=budget().top;S.lo={...S.lo,[S.k]:n>=top&&S.k!=='wol'?null:n};save();const i=dlg.querySelector('[data-lo]');if(i)i.value=n;says();back('[data-loto="'+n+'"]');clearTimeout(wait);wait=setTimeout(search,250)}
+ else if(window.X_kidsPick?.(b));
  else if('debtopen' in d)window.X_openDebt?.(()=>{if(dlg)draw(true)});
  else if('dates' in d)window.X_openDates?.(()=>{if(dlg)draw(true)});
  else if('inc' in d)incGo(d.inc)
