@@ -182,8 +182,9 @@ function rentOffers({dep,capital=true,people=[],couple,wed=couple,hold='',big,re
 // 이 보증금에서 need만큼 빌릴 수 있는 대출 가운데 금리가 가장 낮은 것.
 const rentPick=(o,own,need)=>rentOffers({...o,dep:own+need}).filter(x=>!x.why&&x.amt>=need).sort((a,b)=>a.r-b.r)[0]||null;
 // 가진 돈으로 들어갈 수 있는 가장 큰 보증금. 상품마다 보증금 상한이 달라 큰 쪽부터 100만씩 살핀다.
-function rentMax(o,own){
-  for(let need=45000;need>0;need-=100){const x=rentPick(o,own,need);if(x)return {loan:need,dep:own+need,o:x}}
+// ok를 주면 그 조건에 맞는 대출만 본다(기금 대출만, 매달 이자 얼마까지).
+function rentMax(o,own,ok=()=>true){
+  for(let need=45000;need>0;need-=100){const x=rentPick(o,own,need);if(x&&ok(x,need*x.r/1200))return {loan:need,dep:own+need,o:x}}
   return {loan:0,dep:own,o:null}
 }
 // 이 대출을 받으면 한 해에 갚는 돈이 소득의 몇 %인지. rate를 주면 심사 금리가 아닌 그 금리로 본다.
