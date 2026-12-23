@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.353</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.354</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.353</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.354</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.353.c50153358f69';
+  const installed='v105.354.d4266b007487';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5320,7 +5320,7 @@ function loanFitHTML(){if(!PRO||!hasMoney())return '';if(noBorrowing())return lo
    ${cand?`<p class="sec" style="margin-top:14px">후보 단지별 <small style="font-weight:500;color:var(--sub)">· 찜·비교·추천 상위</small></p>
      <p class="nt loanNote">대출 심사 전 계산 예시예요. 실거래 수집일을 확인할 수 없어 최근 계약이 빠졌을 수 있어요.</p>
      <div data-loan-list>${cand}</div>`:''}
-   ${!bw?'':`<details class="rbx" data-k="my-bank"${OPEN.has('my-bank')?' open':''}><summary class="rbl" style="margin-top:8px!important"><span>은행별 한도 <i>${bw} 소득 기준</i></span><b>펼치기</b></summary><div class="rbi">${bank}<p class="nt" style="margin:6px 0 0">소득의 40%까지 갚는 기준(심사 금리 +${HMLoan.stress(areaZone(),dayNow())}%p) · 집값에 따른 한도는 따로 봐요 · 실제 한도는 은행 심사로 확정</p></div></details>`}
+   ${!bw?'':`<details class="rbx" data-k="my-bank"${OPEN.has('my-bank')?' open':''}><summary class="rbl" style="margin-top:8px!important"><span>은행별 한도 <i>${bw} 소득 기준</i></span><b>펼치기</b></summary><div class="rbi">${bank}<p class="nt" style="margin:6px 0 0">소득의 40%까지 갚는 기준(변동금리로 보고 심사 금리 +${HMLoan.stress(areaZone(),dayNow())}%p) · 집값에 따른 한도는 따로 봐요 · 실제 한도는 은행 심사로 확정</p></div></details>`}
    <p class="nt" style="margin-top:8px">입력한 예비자금과 생활비를 뺀 현실 예산 기준 · 정책대출 조건 2026.12 확인</p></div></details>`}
 
 // 지금 할 일 하나. 사용자가 넣은 값만 보고 정하며, 넣으면 무엇이 되는지 함께 알려 준다.
@@ -7534,7 +7534,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.353';let isAdmin=false;
+const BUILD='v105.354';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7895,6 +7895,9 @@ const debtSay=(d,m)=>{const a=Math.round(m.paid),b=Math.round(m.dsr),lo=d.lo!=nu
 // 빌린 돈만 알고 금리를 모르는 대출. 이자를 지어내지 않고, 빠져 있다고 알린다.
 const debtNoRate=()=>(window.XB_DEBTS?.()||[]).filter(d=>HMLoan.DEBT[d.k]?.[1]&&d.amt>0&&!(d.r>0)&&!(d.mon>0));
 const debtRateSay=()=>{const L=debtNoRate();return L.length?[...new Set(L.map(d=>HMLoan.DEBT[d.k][0]))].join(', ')+' 이자는 아직 빼지 않았어요.':''};
+// 한 사람의 신용대출과 마이너스통장(한도)이 1억을 넘으면 받은 날부터 1년 동안 규제지역 집을 살 수 없다(금융위원회 2025-10-15 대책 문답). 받은 날을 모르니 확인만 권한다.
+const debtBig=()=>{const T={};for(const d of window.XB_DEBTS?.()||[])if((d.k==='loan'||d.k==='line')&&d.amt>0)T[d.w||'']=(T[d.w||'']||0)+Number(d.amt);return Object.values(T).some(v=>v>10000)};
+const debtBigSay=()=>debtBig()?'<p class="debtBig"><b>신용대출이 1억을 넘어요</b> 1년 안에 받았다면 규제지역 집을 <span class="nb">못 살 수 있어요.</span> 받은 날을 은행에 확인하세요.</p>':'';
 const DEBTLV=[[0,'안 보이기'],[1,'합계만'],[2,'종류와 금액까지']];
 function shareHTML(){
   const p=debtPeer(),mw=debtMine(),hw=debtHis();if(!p||!mw||!hw)return '';
@@ -7928,7 +7931,7 @@ function debtHTML(open=debtOpen){
   debtFetch();const hw=debtShare(debtPeer())?debtHis():'',L=X_budget.debtList(),old=Number(X_budget.F().debt)||0,D=HMLoan.DEBT,by=HMLoan.DEBT[debtKind][1],n=L.filter(d=>d.w!==hw).length+(old?1:0);
   const row=(b,s,i)=>`<li><span><b>${b}</b><small>${s}</small></span><button type="button" data-debtdel="${i}" aria-label="${b} 지우기">지우기</button></li>`;
   return `<details class="debtAsk"${open?' open':''}><summary>${n?'갚고 있는 대출 '+n+'건':'갚고 있는 대출이 있나요?'}</summary>
-   ${n?`<ul>${L.map((d,i)=>{if(d.w===hw)return '';const m=HMLoan.debtMonth(d);return row((d.w?esc(d.w)+' · ':'')+esc(D[d.k][0]),debtSay(d,m)+(d.lo!=null?'<label class="debtRate"><span class="nb">정확한 '+(d.amt?'금액':'월 납입액')+'(만원)</span><input data-debtexact="'+i+'" inputmode="numeric" autocomplete="off" placeholder="예: '+(d.amt?2000:30)+'"></label>':'')+(D[d.k][1]&&d.amt>0&&!(d.r>0)&&!(d.mon>0)?'<label class="debtRate"><span class="nb">금리(%)</span><input data-debtrate="'+i+'" inputmode="decimal" autocomplete="off" placeholder="예: 6.4"></label>':''),i)}).join('')}${old?row('종류를 적지 않은 대출','매달 '+won(old),'old'):''}</ul>`:''}
+   ${n?`<ul>${L.map((d,i)=>{if(d.w===hw)return '';const m=HMLoan.debtMonth(d);return row((d.w?esc(d.w)+' · ':'')+esc(D[d.k][0]),debtSay(d,m)+(d.lo!=null?'<label class="debtRate"><span class="nb">정확한 '+(d.amt?'금액':'월 납입액')+'(만원)</span><input data-debtexact="'+i+'" inputmode="numeric" autocomplete="off" placeholder="예: '+(d.amt?2000:30)+'"></label>':'')+(D[d.k][1]&&d.amt>0&&!(d.r>0)&&!(d.mon>0)?'<label class="debtRate"><span class="nb">금리(%)</span><input data-debtrate="'+i+'" inputmode="decimal" autocomplete="off" placeholder="예: 6.4"></label>':''),i)}).join('')}${old?row('종류를 적지 않은 대출','매달 '+won(old),'old'):''}</ul>`:''}${debtBigSay()}
    <div class="debtNew">${soloOn()?'<input type="hidden" data-debtf="w" value="'+esc(crew()[0])+'">':`<label class="pf">누구 대출<select data-debtf="w">${WHO.filter(w=>w!==hw).map(w=>`<option${w===debtWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label>`}
    ${debtStep!=='exact'?'</div>'+debtPick(n)+'<p class="debtWarn" role="alert" hidden></p>':`<label class="pf">종류<select data-debtf="k">${Object.entries(D).map(([k,[t]])=>`<option value="${k}"${k===debtKind?' selected':''}>${t}</option>`).join('')}</select></label>
    ${by?`<label class="pf">${debtKind==='line'?'한도':'빌린 돈'} (만원)<input data-debtf="amt" inputmode="numeric" autocomplete="off" placeholder="예: 2000"></label><label class="pf">금리 (연 %)<input data-debtf="r" inputmode="decimal" autocomplete="off" placeholder="예: 6.4"></label>`:`<label class="pf">한 달에 내는 돈 (만원)<input data-debtf="mon" inputmode="numeric" autocomplete="off" placeholder="예: 30"></label>`}</div>
@@ -8981,7 +8984,7 @@ function loanAnswer(a,c){
  const old=ifSay(a,c),K=aKB(a),risk=cashRisk(a,c),say=!knowsCash()?'모은 돈을 입력하면 살 수 있는지 알려 드려요':old&&o.ok?`<span class="nb">${old}</span> <span class="nb">${o.amt?`${PM()} <em>${won(o.pay)}</em>`:`내 돈 <em>${kr(o.need)}</em>이`}${o.amt?'이':''} 필요해요</span>`:!o.ok?`<em>${kr(-gap)}</em> 부족해요`:o.amt?`${PM()} <em>${won(o.pay)}</em> 갚으면 <span class="nb">살 수 있어요</span>${o.guess?'<small>참고용 예상이에요. 연봉·기존 대출을 넣으면 정확해져요.</small>':''}`:gap>0?`대출 없이 사고 <em>${kr(gap)}</em> 남아요`:'대출 없이 살 수 있어요';
  return `<section class="loanAnswer" aria-label="이 집을 살 때 드는 돈"><h3>${say}</h3>
   ${row('집값',typedP(a)?typedName(a):'최근 실거래, 호가 확인 전',kr(c.P))}${row('세금, 복비, 등기비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 최대 ${kr(f.reg)}</i>`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>${PM()} ${won(o.pay)}</i>${o.bank?'':'<br><i>최대 '+kr(o.cap||o.amt)+'</i> <i>('+(kbIn(a)?'KB시세 '+kr(K)+(K>c.P?', 집값이 더 낮아 집값 기준':' 기준'):'KB시세 확인 전')+')</i>'}${o.five?'<br><i>처음 5년 금리예요. 그 뒤에는 올라요</i>':''}`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
-  ${row('준비할 현금','계약금부터 잔금까지 모두',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'가진 '+kr(cash)+'에서 예비자금을 뺀 돈':'',kr(have)):''}${knowsCash()&&o.need+gap<0?row('예비자금에서 부족한 돈','',kr(-(o.need+gap))):''}${risk||kbAsk(a)?'<div class="cashRisk">'+risk+kbAsk(a)+'</div>':''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
+  ${row('준비할 현금','계약금부터 잔금까지 모두',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'가진 '+kr(cash)+'에서 예비자금을 뺀 돈':'',kr(have)):''}${knowsCash()&&o.need+gap<0?row('예비자금에서 부족한 돈','',kr(-(o.need+gap))):''}${risk||kbAsk(a)?'<div class="cashRisk">'+risk+kbAsk(a)+'</div>':''}${!isOf(a)&&(a.sg?HMLoan.zone(String(a.sg))==='reg':a.reg)?debtBigSay():''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
 }
 // 단지 창 맨 위의 한 줄. 새로 계산하지 않고 "내 돈"과 같은 값을 쓴다. 누르면 "내 돈"으로 간다.
 window.X_taxPrice=()=>PRO&&knowsCash()?mixNow().P||0:0;
@@ -16395,7 +16398,7 @@ function budgetBody(home,c){
   <div class="xb-cases">${cases.map(sec).join('')}</div>
   ${same?'<p class="nt">두 경우의 예상 대출이 같아요. 생애최초여도 소득과 월 상환 한도, 상품 한도에 걸리면 대출이 늘지 않아요.</p>':''}
   ${home?'':'<p class="nt">상한은 살 수 있는 가장 비싼 값이라 대출도 가장 많이 잡혀요. 실제로는 이보다 낮게 잡으세요.</p>'}
-  <details class="more" data-xbk="${home?'bh':'bn'}"${op(home?'bh':'bn')}><summary>계산 기준</summary><p class="nt" style="margin-top:0">30년 동안 매달 같은 금액을 갚는 방식 · 은행은 연소득의 40%(심사 금리 +${HMLoan.stress(zone,G.dayNow())}%p), 정책대출은 연소득의 60%까지 갚는 돈으로 한도를 잡아요 · 은행은 모기지보험을 받아 주는 곳으로 보고 방 공제를 빼지 않았어요. 수도권 아파트의 디딤돌은 방 공제를 뺀 값이에요 · 가진 돈을 먼저 쓰고 부족한 만큼만 빌려요. 받을 수 있는 한도는 넘지 않아요 · ${home?'이 집의 전용면적 기준':'전용 59㎡, 담보 가격과 살 가격이 같다고 가정'} · 생애최초 취득세 감면은 최대 200만 · 실제 자격과 한도는 금융회사 심사로 정해져요</p></details>
+  <details class="more" data-xbk="${home?'bh':'bn'}"${op(home?'bh':'bn')}><summary>계산 기준</summary><p class="nt" style="margin-top:0">30년 동안 매달 같은 금액을 갚는 방식 · 은행은 연소득의 40%(변동금리로 보고 심사 금리 +${HMLoan.stress(zone,G.dayNow())}%p), 정책대출은 연소득의 60%까지 갚는 돈으로 한도를 잡아요 · 은행은 모기지보험을 받아 주는 곳으로 보고 방 공제를 빼지 않았어요. 수도권 아파트의 디딤돌은 방 공제를 뺀 값이에요 · 가진 돈을 먼저 쓰고 부족한 만큼만 빌려요. 받을 수 있는 한도는 넘지 않아요 · ${home?'이 집의 전용면적 기준':'전용 59㎡, 담보 가격과 살 가격이 같다고 가정'} · 생애최초 취득세 감면은 최대 200만 · 실제 자격과 한도는 금융회사 심사로 정해져요</p></details>
   ${home?'':`<div class="xb-acts"><button class="chip sm" data-myed="s0">소득 고치기</button><button class="chip sm" data-myed="s3">구입 이력 고치기</button><button class="chip sm" data-xbgo="fit">기존 대출 · 상담 한도 입력하기</button></div>`}`;
 }
 function topPrice(){ // 바로가기에 보일 지금 설정의 상한
@@ -21164,6 +21167,7 @@ html[data-design] body #p-apt #firstHome .doorTrack .doorActions{grid-template-c
 html[data-design] body #p-apt #firstHome .homeInfo{display:block;min-height:44px;margin:4px auto 0;padding:0 12px;border:0;background:none!important;color:#4E5968;font-size:15px;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
 html[data-design] body #p-apt #firstHome .doorRow[data-recent]{padding:10px 14px;margin:6px 0;min-height:52px}
 .cashRisk{margin-top:12px;padding:14px;border-radius:14px;background:#FFF0EA}.loanAnswer .cashRisk p,.cashGuard p{display:block;margin:0 0 8px;padding:0;border:0;font-size:15px;line-height:1.5;color:#333D4B}.loanAnswer .cashRisk p b,.cashGuard p b{font-size:inherit;color:#A33A17}html[data-design] body :is(.cashRisk,.cashGuard) .subGo{width:100%;min-height:46px;margin:0}
+.loanAnswer p.debtBig,.debtBig{display:block;margin:12px 0;padding:12px 14px;border:0;border-radius:14px;background:#FFF0EA;color:#333D4B;font-size:15px;line-height:1.5;word-break:keep-all}.loanAnswer p.debtBig b,.debtBig b{display:block;font-size:inherit;color:#A33A17}
 .cashGuard{margin:0 0 12px;padding:16px;border-radius:16px;background:#fff;border:1px solid #D1D6DB}.cashGuard.no{border:2px solid #D9532B;background:#FFF0EA}.cashGuard>b{display:block;margin-bottom:4px;font-size:18px;line-height:1.35}
 .repay{flex-basis:100%;min-width:0;margin:0 0 12px;word-break:keep-all}html[data-design] body .repay h3{margin:0 0 8px;font-size:16px;font-weight:700}.repay [role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html[data-design] body .repay [data-repay]{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:96px;margin:0;padding:12px;border:1px solid #D1D6DB!important;border-radius:14px;background:#fff!important;color:#191F28;text-align:left;font-size:15px;font-weight:500;line-height:1.45;box-shadow:none!important}html[data-design] body .repay [data-repay][aria-pressed=true]{border:2px solid #D9532B!important;background:#FFF0EA!important;padding:11px}.repay [data-repay] b{font-size:16px}.repay [data-repay] small{font-size:14px;color:#4E5968}html[data-design] body .repay p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#333D4B}
 .favHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}html[data-design] body .favHead .h3b{margin:0;padding:0}.favHead .h3b::before{display:none!important}.kbYet{margin-left:8px;font-size:14px;color:#4E5968}html[data-design] body .favHead .favNav{display:flex;gap:4px;margin:0}html[data-design] body .favHead .favNav button{flex:none;min-height:44px;padding:0 8px;border:0;background:none!important;box-shadow:none!important;color:#4E5968;font-size:15px;font-weight:600}
