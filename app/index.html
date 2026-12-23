@@ -2767,7 +2767,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.220</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.221</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2778,7 +2778,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.220</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.221</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3479,7 +3479,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.220.ca0b08780a7b';
+  const installed='v105.221.eca0b50ca49d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7050,7 +7050,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.220';let isAdmin=false;
+const BUILD='v105.221';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8202,8 +8202,12 @@ window.X_moneyLine=a=>{
 };
 // 앱이 모르는 KB시세와 호가를 직접 확인할 곳. 두 단지 창과 "내 돈"에서 같은 것을 쓴다.
 const kbU=a=>ridePoint(a?.ll)?'https://kbland.kr/map?xy='+a.ll[0]+','+a.ll[1]+',17':'https://kbland.kr/';
-const nvSale=a=>a&&nvU(a)||(ridePoint(a?.ll)?'https://new.land.naver.com/'+(isVl(a)?'houses':'complexes')+'?ms='+a.ll[0]+','+a.ll[1]+',17':'https://new.land.naver.com/');
-const priceLinks=a=>'<div class="realLinks"><a href="'+esc(kbU(a))+'" target="_blank" rel="noopener noreferrer"><span class="nb">KB부동산에서</span> <span class="nb">KB시세 보기 ↗</span></a><a href="'+esc(nvSale(a))+'" target="_blank" rel="noopener noreferrer"><span class="nb">네이버부동산에서</span> <span class="nb">호가 보기 ↗</span></a></div>';
+const nvSale=a=>!a?'https://new.land.naver.com/':nvU(a)||(ridePoint(a?.ll)?'https://new.land.naver.com/'+(isVl(a)?'houses':'complexes')+'?ms='+a.ll[0]+','+a.ll[1]+',17':'https://map.naver.com/p/search/'+encodeURIComponent([a?.rg,a?.jb,a?.n].filter(Boolean).join(' ')));
+// 위치를 모르는 집은 지도 자리로 열 수 없다. 첫 화면으로 보내지 않고, 네이버는 이름으로 찾고 KB부동산은 직접 찾으라고 적는다.
+const priceLinks=a=>{
+ const at=!a||!!ridePoint(a.ll),nv=at||nvU(a),go=(u,x,y)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><span class="nb">'+x+'</span> <span class="nb">'+y+' ↗</span></a>';
+ return '<div class="realLinks">'+go(kbU(a),'KB부동산에서',at?'KB시세 보기':'이름으로 찾기')+go(nvSale(a),nv?'네이버부동산에서':'네이버 지도에서',nv?'호가 보기':'이름으로 찾기')+'</div>'
+};
 window.X_realPrice=(a,edit)=>{
  const k=kbIn(a),day=k&&fairSaved(a).at.kb;
  return '<section class="realPrice"><h3>'+(k?'입력한 KB시세 '+kr(k):'KB시세와 호가는 직접 확인해 주세요')+'</h3><p>'+(k?(day?day+'에 입력했어요. ':'')+'KB시세는 바뀌니 계약 전에 다시 확인하세요.':'앱에는 신고된 실거래만 있어요. 실제 KB시세, 호가와 다를 수 있어요.')+'</p>'+priceLinks(a)+(edit?'<button type="button" class="subGo" data-real-in>'+(k?'값 고치기':'확인한 값 입력하기')+'</button>':'')+'</section>'
@@ -9360,7 +9364,7 @@ const nowYM=(now.getFullYear()%100)*12+now.getMonth()+1;
 const perM=()=>AF.mon||PER[AF.per]?.[1]||0,inPer=d=>!perM()||ym(d)>nowYM-perM();
 const trIn=a=>{const t=a.tr.filter(r=>inPer(r[0]));return t.length?t:a.tr};
 const isVl=a=>a.ty==='빌라';
-// 오피스텔은 대출과 세금 기준이 주택과 달라 돈 계산, 추천, 찜, 비교가 쓰는 APT에 넣지 않는다. 지도, 실거래 검색, 조건 검색에서만 자료(NATL)를 바로 읽어 보인다.
+// 오피스텔은 대출과 세금 기준이 주택과 달라 추천이 쓰는 APT에 한꺼번에 넣지 않는다. 지도, 실거래 검색, 조건 검색에서만 자료(NATL)를 바로 읽어 보인다.
 const isOf=a=>a?.ty==='오피스텔',kindOf=a=>isVl(a)?'villa':isOf(a)?'offi':'apt',kindNow=(af=AF)=>af?.kind==='villa'||af?.kind==='offi'?af.kind:'apt';
 // 오피스텔은 찜하거나 연 것만 APT에 들어간다. 추천(inRg, recTop)과 취향 배우기에는 넣지 않는다.
 const OFNOTE='오피스텔은 취득세가 4.6%이고 디딤돌과 보금자리론을 쓸 수 없어요.';window.X_ofNote=OFNOTE;
