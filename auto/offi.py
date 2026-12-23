@@ -90,9 +90,10 @@ def build(now,codes,raw=RAW,out=OUT,settle=lambda e,town=None:e):
     old=load(out);new={}
     for key,rows in homes.items():
         area,latest,rest,year=by_area(rows,now.date());code,umd,jibun,name=key;sd=sido(code,codes[code][0])
-        ident,ref=identify(key,'offi',{})
+        ident=identify(key,'offi',{})[0]
         e=dict(id=ident,n=name,rg=label(sd,codes[code][1],umd),yr=latest[-1][2],ar=area,tr=[trade(x) for x in latest],sg=code,jb=jibun,um=umd)
-        if ref[:32]!=ident[1:]:raise ValueError('identity')
+        # 전월세 자료(auto/rent.py)가 이 건물을 부르는 번호. 앱이 전세 신고를 이을 때 쓴다.
+        e['rr']=identify(key,True,{})[1][:16]
         if rest:e['sz']=rest
         if year:e['y']=year
         new[ident]=settle(e,umd)
