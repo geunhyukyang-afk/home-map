@@ -2594,7 +2594,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.85</div></section>');
+    '<div class="version">이집볼까 · v105.86</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3292,7 +3292,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.85.ff779db8053c';
+  const installed='v105.86.c50f144c3629';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6665,7 +6665,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.85';let isAdmin=false;
+const BUILD='v105.86';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10810,11 +10810,14 @@ function vsView(L){
     const ends=S.map((s,k)=>s.length?[k,Y(s[s.length-1][2]),s[s.length-1][2]]:null).filter(Boolean).sort((a,b)=>a[1]-b[1]);for(let n=1;n<ends.length;n++)if(ends[n][1]-ends[n-1][1]<15)ends[n][1]=ends[n-1][1]+15;
     chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="단지별 실거래가 흐름">${g.join('')}${S.map((s,k)=>s.length?`<polyline points="${s.map(t=>X(ym(t[0])).toFixed(1)+','+Y(t[2]).toFixed(1)).join(' ')}" fill="none" stroke="${C[k]}" stroke-width="2.5" stroke-linejoin="round"/>${s.map(t=>`<circle cx="${X(ym(t[0])).toFixed(1)}" cy="${Y(t[2]).toFixed(1)}" r="3.2" fill="#fff" stroke="${C[k]}" stroke-width="2"/>`).join('')}`:'').join('')}${ends.map(([k,y,v])=>`<text x="${W-Rp+8}" y="${(y+4).toFixed(1)}" font-size="12.5" font-weight="800" fill="${C[k]}">${(v/10000).toFixed(1)}억</text>`).join('')}</svg>`}
   const mo=a=>{const c=aClass(a);return c.q?.best?.pay?Math.round(c.q.best.pay).toLocaleString()+'만 ('+loanHow(c.q.best)+')':c.q?.best?.free?'대출 없이 살 수 있어요':'-'};
-  const rows=[['최근 실거래',a=>hist.get(a).label],['계산 기준',calc],['최근 3개월 거래와 차이',a=>{const h=hist.get(a),p=typedP(a);if(!h.high||calc(a)==='확인 안 됨')return '확인 안 됨';const j=prJ({...a,tr:h.rows},p||h.high);return j?j.w.replace('최근 거래보다 ','').replace('최근 거래 ',''):'확인 안 됨'}],['크기',size],['지은 해',a=>a.yr?a.yr+'년'+(now.getFullYear()>a.yr?' (지은 지 '+(now.getFullYear()-a.yr)+'년)':''):'-'],['세대수',a=>{const f=factDone.get(factKey(a));return f?.hh?f.hh.toLocaleString()+'세대':a.hh?a.hh.toLocaleString()+'세대':'-'}],['초등 통학구역',a=>factDone.get(factKey(a))?.zone?.map(z=>z[0].replace(/통학구역$/,'')).join(', ')||'-'],['가까운 역',a=>(a.st||'확인 안 됨')+(a.w!=null?' · 걸어서 '+a.w+'분':'')],['난방',a=>a.heat?a.heat.split(' ·')[0]:'-'],['매달 갚을 돈',mo],['호재',a=>{const r=aRg(a),t=(a.tp||[]).map(([n,st])=>n+' '+st);return [...t,...(r?.[3]||[])].slice(0,3).join(' · ')||'-'}]];
+  const rows=[['최근 실거래',a=>hist.get(a).label],['계산 기준',calc],['최근 3개월 대비',a=>{const h=hist.get(a),p=typedP(a);if(!h.high||calc(a)==='확인 안 됨')return '확인 안 됨';const j=prJ({...a,tr:h.rows},p||h.high);return j?j.w.replace('최근 거래보다 ','').replace('최근 거래 ',''):'확인 안 됨'}],['전용면적',a=>size(a).replace(/^전용 /,'')],['준공',a=>a.yr?a.yr+'년'+(now.getFullYear()>a.yr?' (지은 지 '+(now.getFullYear()-a.yr)+'년)':''):'-'],['세대수',a=>{const f=factDone.get(factKey(a));return f?.hh?f.hh.toLocaleString()+'세대':a.hh?a.hh.toLocaleString()+'세대':'-'}],['초등 통학구역',a=>factDone.get(factKey(a))?.zone?.map(z=>z[0].replace(/통학구역$/,'')).join(', ')||'-'],['가까운 역',a=>(a.st?a.st.replace(/역$/,'')+'역':'확인 안 됨')+(a.w!=null?' · 걸어서 '+a.w+'분':'')],['난방',a=>a.heat?a.heat.split(' ·')[0]:'-'],['매달 갚을 돈',mo],['호재',a=>{const r=aRg(a),t=(a.tp||[]).map(([n,st])=>n+' '+st);return [...t,...(r?.[3]||[])].slice(0,3).join(' · ')||'-'}]];
   const lack=A.filter(a=>!factDone.has(factKey(a)));
   if(lack.length)Promise.all(lack.map(a=>loadFacts(a).then(f=>{factDone.set(factKey(a),f)}))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='vs')renderApt()}).catch(()=>{});
   if(A.length>1&&!pathSaw().cmp)store.set('hc-path',{...pathSaw(),cmp:Date.now()});
-  const shown=rows.filter(([,f])=>A.some(a=>f(a)!=='-'));
+  // 계산에 쓴 값이 모두 최근 실거래와 같으면 같은 줄을 두 번 보이지 않는다.
+  const same=A.every(a=>{const h=hist.get(a);return !typedP(a)&&h.high&&calc(a).startsWith(kr(h.high)+' ')&&String(h.label).startsWith(kr(h.high))});
+  const shown=rows.filter(([k,f])=>!(same&&k==='계산 기준')&&A.some(a=>f(a)!=='-'));
+  const cell=t=>{const m=String(t).match(/^(.+?)(?: \((.+)\)| · (.+))$/);return m?esc(m[1])+'<small>'+esc(m[2]||m[3])+'</small>':esc(t)};
   const q=VSQ.trim(),rk=new Map(L.filter(({c})=>!c.bad.length).map(x=>[x.a.id,aScore(x.a,x.c)]).sort((p,q)=>q[1]-p[1]).map(([id],i)=>[id,i+1])),LL=L.filter(({a})=>!q||(a.n+' '+(a.rg||'')).includes(q)).map(x=>({...x,o:(ids.includes(x.a.id)?0:1e6)+(hearts(x.a.id).length?0:1e5)+(rk.get(x.a.id)||9e4)})).sort((p,q)=>p.o-q.o);
   if(selected.length<2&&!VSO)VSO=true;
   const areas=()=>`${selected.some(a=>vsOptions(a).size>1)||pending?`<p class="nt vsHint">${pending?'담아 둔 단지의 비교 면적을 확인해 주세요.':'면적을 바꾸면 그 면적의 거래로 비교해요.'}</p>`:''}
@@ -10835,8 +10838,8 @@ function vsView(L){
     }return `<button class="vsi" data-vs="${a.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span><span><b>${esc(a.n)}<span class="heartSlot">${heartLabel(a.id)}</span>${rk.get(a.id)<=10?` <u class="vr">추천 ${rk.get(a.id)}위</u>`:''}</b><small>${esc((a.rg||'').split(' ').slice(0,3).join(' '))} · ${size(a)}${a.yr?' · '+a.yr+'년':''}</small></span><em>${c.P>0?kr(c.P):'확인 안 됨'}<small>${parseEok(AAP[priceSlot(a)])?'직접 입력':c.P>0?'실거래 기준':''}</small></em></button>`}).join('')||'<p class="empty">찾는 단지가 없어요</p>'}</div></details>`}
   ${pending?'':A.length<2?(A.length?'<p class="off" style="margin:10px 2px">한 곳 더 고르면 비교가 나와요</p>':''):`<h3 class="h3b">${goers().length>1?'두 사람 출근길':'출근길'}</h3>${goers().some(w=>officePoint(w))?`<p class="nt" style="margin:-4px 0 8px">각자 설정한 도착 시각 기준 · 카카오 미래 예측</p>
   <div class="vwy">${A.map((a,k)=>compareCommutes(a,C[k])).join('')}</div>`:'<button type="button" class="goRide" data-myed="s1">직장 입력하고 출근 시간 비교하기</button>'}
-  <h3 class="h3b">조건 나란히 보기</h3>
-  <div class="vsScroll" role="region" aria-label="단지 조건 비교표 · 좌우 스크롤" tabindex="0" style="--vs-width:${5+5.25*A.length}em"><table class="vst"><thead><tr><th></th>${A.map((a,k)=>`<th style="color:${C[k]}">${esc(a.n)}</th>`).join('')}</tr></thead><tbody>${shown.map(([k,f])=>`<tr><th>${esc(k)}</th>${A.map(a=>`<td>${esc(f(a))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h3 class="h3b">한눈에 비교하기</h3>
+  <div class="vsScroll" role="region" aria-label="단지 조건 비교표 · 좌우 스크롤" tabindex="0" style="--vs-width:${4.4+5*A.length}em"><table class="vst"><thead><tr><th></th>${A.map((a,k)=>`<th style="color:${C[k]}">${esc(a.n)}</th>`).join('')}</tr></thead><tbody>${shown.map(([k,f])=>`<tr><th>${esc(k)}</th>${A.map(a=>`<td>${cell(f(a))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${A.some(a=>hist.get(a).previous)?`<h3 class="h3b">전년 같은 달과 비교</h3><p class="nt" style="margin:-4px 0 8px">각 단지의 표시 면적 기준 · 과거 실거래 참고 · 현재 호가 확인 안 됨</p>
   <div class="vchg">${A.map((a,k)=>{const h=hist.get(a);if(!h.high)return `<div class="vcr" style="--c:${C[k]}"><b>${esc(a.n)}</b><p class="off">유효한 실거래 확인 안 됨</p></div>`;
     const pv=h.previous,n=h.count,f=t=>`${t[0]}${t[1]?' · '+saleFloor(t[1]):''}`;
@@ -17382,6 +17385,7 @@ html[data-design] body #pf .pfs{gap:18px!important}html[data-design] body #pf .z
 .favFit small span{white-space:nowrap}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:nth-child(n+3){grid-column:1/-1}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext){display:flex;margin:0}#sheet .shTools:not(:has(.coupleNextStatus,[data-next-date],[data-plan-visit]))>:is(.abt,.coupleNext)>button{flex:1;width:100%;min-height:48px;margin:0;text-align:center;justify-content:center;white-space:normal;word-break:keep-all}
 html[data-design] body #p-apt #firstHome .homeKind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 12px;border-radius:14px;background:#E4E8EE}html[data-design] body #p-apt #firstHome .homeKind button{min-height:44px;border:0!important;border-radius:11px;background:none!important;box-shadow:none!important;color:#4E5968;font-size:16px;font-weight:600;text-align:center}html[data-design] body #p-apt #firstHome .homeKind [aria-pressed=true]{background:#fff!important;color:#A83A16;font-weight:750;box-shadow:0 1px 4px rgba(25,31,40,.12)!important}
 html[data-design]{background:#EEF1F5}html[data-design] body #p-apt .x-legs>.x-leg{border-radius:0;box-shadow:none;background:none}html[data-design] body #p-apt .x-legs>.x-leg+.x-leg{border-top:1px solid #E8EBF0}
+html[data-design] body #p-apt .vsScroll{background:#fff;border-radius:20px;padding:6px 10px}html[data-design] body #p-apt .vsScroll .vst tr>:first-child{background:#fff}html[data-design] body #p-apt .vsScroll .vst thead th{word-break:normal;text-wrap:balance;line-height:1.35}html[data-design] body #p-apt .vsScroll .vst td small{display:block;margin-top:2px;font-size:13px;color:#4E5968}html[data-design] body #p-apt .vsScroll .vst tbody tr:last-child>*{border-bottom:0}html[data-design] body #p-apt .vsScroll .vst tr>:first-child{width:4.4em;padding-left:2px}@media(max-width:359px){html[data-design] body #p-apt .vsScroll{padding:6px}html[data-design] body #p-apt .vsScroll .vst{font-size:13px}html[data-design] body #p-apt .vsScroll .vst td small{font-size:12px}html[data-design] body #p-apt .vsScroll .vst :is(th,td){padding-left:1px;padding-right:1px}}
 .srcMore{margin-top:4px}.srcMore summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--sub);cursor:pointer;list-style:none}.srcMore summary::-webkit-details-marker{display:none}.srcMore u{color:var(--ink);text-underline-offset:3px}.srcMore .nt{margin:0 0 8px}
 html[data-design] body #pf .saveHint{background:none!important;padding:0;color:#4E5968!important}
 html[data-design] body #sf0 .saveHint{background:none!important;text-align:center;padding:0;color:#4E5968!important}
