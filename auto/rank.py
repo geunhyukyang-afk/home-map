@@ -1,6 +1,7 @@
 """Rank reported sales by region. Only like for like: same complex, same exclusive area, both dated."""
 import collections,heapq,json
 from datetime import date,timedelta
+TINY=30 # Same line the app draws: a complex whose largest unit is under 30 square metres is studio-type.
 def day(s):
     y,m,d=map(int,s.split('.'));return date(2000+y,m,d)
 def moves(rows,today,days=30):
@@ -41,13 +42,15 @@ def build(places,today,counted,top=10):
             for area,last,high in below(rows,today):
                 gap=last[2]-high[2]
                 if 'pk' not in best or gap<best['pk'][5]:best['pk']=[i,n,rg,sg,area,gap,list(last),list(high)]
-        recent=sum(0<=(today-day(r[3])).days<=30 for r in rows) if counted else 0
-        if recent:best['vol']=[i,n,rg,sg,0,recent,max(r[3] for r in rows)]
+        # Ranked by the number of days with a contract, so one bulk filing on a single day does not lead the list.
+        recent=[r[3] for r in rows if 0<=(today-day(r[3])).days<30] if counted else []
+        tiny=not villa and max((r[0] for r in rows),default=0)<TINY
+        if recent and not tiny:best['vol']=[i,n,rg,sg,0,len(recent),max(recent),len(set(recent))]
         for key,row in best.items():
             for where in ('전국',sd):lists[where,kind,key].append(row)
     out={}
     for (where,kind,key),rows in lists.items():
-        out.setdefault(where,{}).setdefault(kind,{})[key]=heapq.nsmallest(top,rows,key=lambda r:(-abs(r[5]),r[0]))
+        out.setdefault(where,{}).setdefault(kind,{})[key]=heapq.nsmallest(top,rows,key=(lambda r:(-r[7],-r[5],r[0])) if key=='vol' else (lambda r:(-abs(r[5]),r[0])))
     return out
 def save(places,today,counted,path='app/nat/rank.json'):
     json.dump({'upd':today.strftime('%y.%m.%d'),'days':30,'direct':counted,'d':build(places,today,counted)},open(path,'w'),ensure_ascii=False,separators=(',',':'))
