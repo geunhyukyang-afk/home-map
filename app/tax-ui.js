@@ -41,7 +41,7 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage .ln span{color:#4E5968}.taxPage .ln b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .taxPage .taxNote{margin:14px 0 0;font-size:14px;line-height:1.65;color:#4E5968}
 .taxPage details{margin-top:6px;font-size:14px;line-height:1.65;color:#4E5968}.taxPage summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.taxPage details p{margin:0 0 6px}
-.taxPage a.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border-radius:14px;background:var(--brand,#FF8F6B);color:#191F28;font-size:16px;font-weight:700;text-decoration:none}
+.taxPage a.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border:1px solid #D9DDE3;border-radius:14px;background:#fff;color:#191F28;font-size:16px;font-weight:700;text-decoration:none}
 .taxPage a.find{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 8px;font-size:15px;font-weight:700;color:var(--brand-ink,#A83A16)}
 .taxOpen{width:100%;min-height:48px;margin:10px 0 4px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 `;
