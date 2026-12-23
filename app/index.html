@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.159</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.160</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.159</div></section>');
+    '<div class="version">이집볼까 · v105.160</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.159.749fd9b96049';
+  const installed='v105.160.ace2d39ed6d3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4133,7 +4133,7 @@ function money(x){
   const good=rows.filter(r=>!r.over&&r.ok&&r.downOk);
   return {rows,good,fit:good[0]||null,cheap:rows.slice().sort((p,q)=>p.P-q.P)[0]};
 }
-const mlab=r=>r.over?['예산 초과','hot']:!r.downOk?['계약금 부족','hot']:r.ok?['자금 검토','done']:r.short>0?[won(r.short)+' 부족','hot']:['월 상환 초과','hot'];
+const mlab=r=>r.over?['예산 초과','hot']:!r.downOk?['계약금 부족','hot']:r.ok?['예산 안','done']:r.short>0?[won(r.short)+' 부족','hot']:['매달 갚을 돈 초과','hot'];
 function moneyFold(x){
   const mn=money(x);if(!mn)return '';
   if(mn.unknown)return fold('money','자금 계획','<p class="off">분양가 공개 후 계산</p>','분양가 미정');
@@ -5062,6 +5062,8 @@ function coachNow(){
  if(v==='find')return {t:'동네, 역, 단지 이름에 "3억 이하"처럼 조건을 붙여도 돼요.'};
  if(v==='week'||v==='all')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'소득을 입력하면 공고마다 기준과 비교해 드려요.',b:'내 조건 입력하기',act:PRO?'data-myed="s0"':'data-start-home'};
  if(v==='ben')return PRO?{t:'집 살 때 쓰는 혜택부터 확인해 보세요.'}:{t:'조건을 입력하면 받을 수 있는 혜택이 나와요.',b:'내 조건 입력하기',act:'data-start-home'};
+ if(v==='plan'&&!knowsCash())return {t:'모은 돈을 입력하면 언제 얼마까지 살 수 있는지 나와요.'};
+ if(v==='plan'&&!(MO().monthly>0))return {t:'월 저축액을 입력하면 2년 뒤까지 볼 수 있어요.'};
  if(v==='calc')return {t:'숫자를 바꾸면 매달 갚을 돈이 바로 바뀌어요.'};
  return go
 }
@@ -6584,7 +6586,7 @@ function unitAssessment(x,u,i){
   const group=k=>k.replace(/-?\d$/,'');
   if(unitData[x.id].some(v=>group(v.k)===group(u.k)&&v.hi+v.ext>lim)){tone='warn';hint.push('같은 주택형의 다른 세부 타입은 예산을 넘을 수 있어요.')}
  }
- if(!has)hint.push('마이에서 모은 돈을 입력해 주세요.');
+ if(!has&&!/^모은 돈을/.test(status))hint.push('모은 돈을 입력하면 비교해 드려요.');
  return `<aside class="unitJudge ${tone}"><strong>${status}</strong>${hint.map(h=>'<small>'+h+'</small>').join('')}</aside>`+more
 }
 function unitCard(x,u,i){
@@ -6882,7 +6884,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.159';let isAdmin=false;
+const BUILD='v105.160';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7414,9 +7416,9 @@ function renderPlan(){
   s.innerHTML=`<h3 class="h3b" style="margin-top:12px">앞으로의 계획</h3>
    <p class="sec">혼인신고</p><div class="chips" style="flex-wrap:wrap">${chip('wed',LWED,lf.wed)}</div>
    <label class="sec" style="display:block;margin-top:10px">월 저축액 (만원)<input data-lmon="1" inputmode="numeric" value="${m.monthly||(zeroSaving(m)?'0':'')}" placeholder="예) 200" style="display:block;width:100%;margin-top:4px;height:42px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)"></label>
-   ${!knowsCash()?`<h3 class="h3b">언제 얼마까지 살 수 있을까요?</h3><p class="nt">모은 돈과 소득을 입력하면 바로 계산해 드려요.</p><button type="button" class="goRide" ${PRO?'data-hub="calc"':'data-start-home'}>내 조건 입력하기</button>`:`<h3 class="h3b">언제 얼마까지 살 수 있을까요?</h3><div class="rk">${st.map(([n,mo,c,mx,ln,ar])=>`<div class="rkr" style="cursor:default;grid-template-columns:1fr auto"><span><b>${esc(n)}</b><small>모은 돈 ${kr(c)}${noBorrowing(m)?'<br>대출 없이 계산':' · '+esc(ln)} · ${ar}</small></span><span class="rp"><b>${kr(mx)}까지</b></span></div>`).join('')}</div>
+   ${!knowsCash()?`<h3 class="h3b">언제 얼마까지 살 수 있을까요?</h3><p class="nt">모은 돈과 소득을 입력하면 바로 계산해 드려요.</p><button type="button" class="goRide mainGo" ${PRO?'data-hub="calc"':'data-start-home'}>내 조건 입력하기</button>`:`<h3 class="h3b">언제 얼마까지 살 수 있을까요?</h3><div class="rk">${st.map(([n,mo,c,mx,ln,ar])=>`<div class="rkr" style="cursor:default;grid-template-columns:1fr auto"><span><b>${esc(n)}</b><small>모은 돈 ${kr(c)}${noBorrowing(m)?'<br>대출 없이 계산':' · '+esc(ln)} · <span class="nb">${ar}</span></small></span><span class="rp"><b>${kr(mx)}까지</b></span></div>`).join('')}</div>
    ${sv===null?'<p class="nt">결혼 비용과 비상금, 생활비를 뺀 값이에요. 월 저축액을 입력하면 1년 뒤와 2년 뒤도 계산해 드려요.</p>':st.length>1?`<p class="nt">지금처럼 저축한다고 보고, 결혼 비용과 비상금, 생활비를 뺀 값이에요. 집값과 금리는 달라질 수 있어요.</p>`:''}`}
-   ${!(AF.rg.length||NATSEL.length)||!APT.length?(knowsCash()?'<button type="button" class="goRide" data-hmode="budget">예산 안의 집 보기</button>':''):ladHTML()}
+   ${!(AF.rg.length||NATSEL.length)||!APT.length?(knowsCash()?'<button type="button" class="goRide mainGo" data-hmode="budget">예산 안의 집 보기</button>':''):ladHTML()}
    `;
 }
 let moneySaving=false;
