@@ -39,7 +39,7 @@ assert.strictEqual(due('은행 대출','local'),null);
 assert.strictEqual(due('보금자리론','cap'),null);
 // 아닌 것이 확인된 조건만 숨긴다
 const n=ctx=>D.plan(D.BUY,ctx).flatMap(s=>s.subs).length;
-assert(n({reg:false})===ids.length-2&&n({reg:null})===ids.length&&n({first:false})===ids.length-1);
+assert(n({reg:false})===ids.length-2&&n({reg:null})===ids.length&&n({first:false})===ids.length-1&&n({two:false})===ids.length-1);
 // 아직 나누지 않은 목록도 그린다
 assert.strictEqual(D.plan([{k:'price',t:'시세',d:'값'}])[0].subs[0].k,'all');
 console.log('할 일',ids.length,'개, 모두 통과');
