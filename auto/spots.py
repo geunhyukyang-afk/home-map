@@ -26,5 +26,7 @@ def settle(e,town=None):
     from a Kakao search that may not be kept; it stays only where nothing here matches or the match is clearly off."""
     town=town or e.get('um') or e['rg'].split()[-1]
     p=spot(e['sg'],town,e.get('jb') or '')
+    # A position taken from here earlier goes too once the source no longer vouches for that lot.
+    if not p and e.get('spot') and district(e['sg']):e.pop('ll',None);e.pop('spot')
     if p and not('ll' in e and not e.get('spot') and source.metres(p,e['ll'])>300):e.update(ll=[p[0],p[1]],spot=p[2],um=town)
     return e
