@@ -206,6 +206,8 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .oneMoney{display:grid;gap:3px;margin:10px 0 0;padding:14px 18px;border-radius:18px;background:#F2F4F6;font-size:15px;line-height:1.5;color:#4E5968}.rentPage .oneMoney b{color:#191F28;font-size:17px}.rentPage .oneMoney small{font-size:14px}
 .rentPage .autoLoan .owe{margin:12px 0 10px;padding-top:10px;border-top:1px solid #F6D5C9;font-size:15px;line-height:1.5}.rentPage .autoLoan .owe:empty{display:none}.rentPage .autoLoan .owe .link{white-space:nowrap}
 .rentPage .autoLoan :is(small,.owe) .link{min-height:32px;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rentPage .pickBox h3{margin-top:26px}.rentPage .pickBox .two .f{font-size:14px}.rentPage .pickBox .note{margin:10px 0 0}
+.rentChosen .oneMoney{display:grid;gap:2px;margin-top:10px;font-size:15px;line-height:1.5}.rentChosen .oneMoney b{font-size:17px}.rentChosen>span{display:block}html body .rentChosen :is(span,b) span{display:inline}html body .rentChosen .oneMoney>span{display:block}
 .rentPage .say{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
 .rentPage .say b{display:block;font-size:19px;line-height:1.4;letter-spacing:-.02em}.rentPage .say p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}
 .rentPage .cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;line-height:1.5;font-weight:600}.rentPage .cond button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
@@ -260,13 +262,13 @@ function stored(){
   if(r.x){if(h&&!(h.at>r.at))homes=homes.filter(x=>x!==h)}
   else if(gone.has(id))continue;
   else if(!h)homes.push({memo:'',n:'',day:'',...r,ck:{...r.ck},id,u});
-  else if(r.at>(h.at||0))Object.assign(h,r,{ck:{...r.ck},u})
+  else if(r.at>(h.at||0)){delete h.pk;delete h.dep;delete h.mon;Object.assign(h,r,{ck:{...r.ck},u})}
  }
  homes.sort((a,b)=>a.id-b.id);
  const F=[...list(v.favs),...list(v.otherF)],otherF=F.filter(f=>!mine(f)),fg=new Map(F.filter(mine).map(f=>[f.id,f]));
  for(const [key,r] of Object.entries(M))if(key.startsWith(FK)&&r?.at>(fg.get(key.slice(FK.length))?.at||0))fg.set(key.slice(FK.length),{...r,id:key.slice(FK.length),u});
- if(v.cu&&v.cu!==u){v.cases=[];v.off=[];v.cAt=0}
- const t=M['rent-c'];if(t?.at>(v.cAt||0)){v.cases=list(t.c);v.off=list(t.o);v.cAt=t.at}
+ if(v.cu&&v.cu!==u){v.cases=[];v.off=[];v.td={};v.cAt=0}
+ const t=M['rent-c'];if(t?.at>(v.cAt||0)){v.cases=list(t.c);v.off=list(t.o);v.td=t.td||{};v.cAt=t.at}
  return {...v,cu:u,homes,other,favs:[...fg.values()],otherF}
 }
 // 홈의 전월세 안내도 새 기기에서 계정에 저장한 것을 읽는다.
@@ -278,10 +280,10 @@ let pushing=0,later;
 async function push(){
  clearTimeout(later);const c=window.X_rentStore,u=c?.me;if(!u||!S||pushing)return;
  const M=c.mine(),out={};
- for(const h of S.homes)if(h.at&&(!h.u||h.u===u)&&h.at>(M[HK+h.id]?.at||0))out[HK+h.id]={n:h.n,ck:{...h.ck},memo:h.memo,day:h.day,...(h.fid?{fid:h.fid}:{}),at:h.at};
+ for(const h of S.homes)if(h.at&&(!h.u||h.u===u)&&h.at>(M[HK+h.id]?.at||0))out[HK+h.id]={n:h.n,ck:{...h.ck},memo:h.memo,day:h.day,...(h.fid?{fid:h.fid}:{}),...(h.pk?{pk:h.pk}:{}),...(h.dep!=null&&h.dep!==''?{dep:h.dep}:{}),...(h.mon!=null&&h.mon!==''?{mon:h.mon}:{}),at:h.at};
  for(const f of list(S.favs))if((!f.u||f.u===u)&&f.at>(M[FK+f.id]?.at||0)){const {id,u:_,...x}=f;out[FK+id]=x}
  for(const g of list(S.gone))if((!g.u||g.u===u)&&g.at>(M[HK+g.id]?.at||0))out[HK+g.id]={x:1,at:g.at};
- if(S.cAt>(M['rent-c']?.at||0))out['rent-c']={c:[...S.cases],o:[...S.off],at:S.cAt};
+ if(S.cAt>(M['rent-c']?.at||0))out['rent-c']={c:[...S.cases],o:[...S.off],...(S.td?{td:{...S.td}}:{}),at:S.cAt};
  if(!Object.keys(out).length)return;
  pushing=1;let ok=false;try{ok=await c.write(I=>({...I,...out}))}catch{}pushing=0;
  if(ok){S.gone=list(S.gone).filter(g=>!out[HK+g.id]||g.at>out[HK+g.id].at);save()}
@@ -291,6 +293,8 @@ async function push(){
 const soon=()=>{clearTimeout(later);later=setTimeout(push,900)};
 const touch=h=>{h.at=Date.now();h.u=window.X_rentStore?.me||h.u;save();soon()};
 const touchTerms=()=>{S.cAt=Date.now();save();soon()};
+// 특약 화면을 마쳤는지. 해당하는 상황이 없어도 복사했거나 계약 준비로 넘어갔으면 마친 것이다.
+const termsDone=()=>{if(S.td?.[S.k])return;S.td={...S.td,[S.k]:1};touchTerms()};
 const kept=()=>!window.X_rentStore?.me||window.hcGuest?.()?'이 기기에 저장돼요.':window.X_rentStore.peer()?'내 계정에 저장돼요. 연결된 두 사람만 볼 수 있어요.':'내 계정에 저장돼요.';
 const peerHomes=()=>{const p=window.X_rentStore?.peer?.();return p?Object.entries(p.items).filter(([k,r])=>k.startsWith(HK)&&r&&!r.x&&Object.keys(r.ck||{}).length).map(([k,r])=>({...r,id:k,who:p.n})):[]};
 addEventListener('online',()=>{if(!S)return;push()});
@@ -411,7 +415,7 @@ async function search(){
  const out=dlg?.querySelector('.out');if(!out)return;
  if(S.top?.[S.k]){delete S.top[S.k];save()}
  const id=++seq,b=budget(),wol=S.k==='wol',w=wol?4:3,[tn,head]=TYPE[S.type],[sn,lo,hi]=SIZE[S.size];
- const go=dlg.querySelector('[data-fold]');if(go){go.disabled=true;go.textContent='맞는 곳 보기'}
+ const go=dlg.querySelector('[data-fold]');if(go){go.disabled=true;go.textContent=S.sg.length?'맞는 곳 보기':'지역을 먼저 골라 주세요'}
  const say=(t,p='')=>{out.innerHTML='<div class="say"><b>'+t+'</b>'+(p?'<p>'+p+'</p>':'')+'</div>'};
  if(b.bad){say('금액을 다시 확인해 주세요');return}
  if(!b.dep||wol&&!b.mon){say(wol?'보증금과 월세를 입력해 주세요':'보증금을 입력해 주세요','예산 안에서 실제 계약된 곳을 찾아 드려요.');return}
@@ -558,18 +562,19 @@ function visit(f){
 
 const incGo=k=>{dlg?.close();const x=document.createElement('button');x.hidden=true;if(k==='inc')x.dataset.myed='s0';else x.dataset.startHome='';document.body.append(x);x.click();x.remove()};
 // 이 집을 빌릴 때의 돈. 찾기 화면과 같은 대출 계산에 이 집의 보증금과 지역을 넣는다. 부족한 만큼만 빌리는 것으로 본다.
-function oneMoney(h){
+function oneMoney(h,to={}){
+ const toOwn=to.own||'data-own',toInc=to.inc||(a=>'data-inc="'+a+'"');
  const own=amount('own'),dep=h.last[2],mon=h.k==='wol'?h.last[3]||0:0,box=t=>'<div class="oneMoney">'+t+'</div>';
- if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" data-own>내 돈 입력하고 확인하기</button>');
+ if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" '+toOwn+'>내 돈 입력하고 확인하기</button>');
  const need=dep-own;
- if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('내 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>');
+ if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('내 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>'+(mon?'<span>'+nbw('매달 월세 '+won(mon))+'</span>':''));
  const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
  if(S.loan!==''){
   const n=amount('loan'),r=num(S.rate);if(Number.isNaN(n)||Number.isNaN(r))return '';
   return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
  }
  const L=window.X_rentLoan?.(own,[h.c],{big:h.ar>85,rent:mon*24});if(!L)return '';
- if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" data-inc="'+L.ask+'">'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
+ if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" '+toInc(L.ask)+'>'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
  if(L.none)return box('<b>'+nbw(won(need)+' 부족해요')+'</b><span>마이에서 현금만 쓰기로 해서 대출은 뺐어요.</span>');
  const o=L.at(need);
  if(!o){
@@ -664,6 +669,30 @@ window.X_rentOpen=async(a,k,ar=a?.ar)=>{
  }catch{return false}
 };
 
+/* 정한 집. 전세와 월세마다 한 곳이다. 보증금은 찜할 때의 신고 금액으로 시작하고, 실제로 부른 금액을 넣으면 그 값을 쓴다. */
+const picked=k=>S.homes.find(h=>h.pk===k),kindOfHome=h=>h.pk||anyFav(h.fid)?.k||S.k;
+function asked(h){
+ const f=h.fid?S.favs.find(x=>x.id===h.fid&&Array.isArray(x.last))||anyFav(h.fid):null,k=kindOfHome(h),n=v=>v==null||v===''?null:man(v),d=n(h.dep),m=n(h.mon),ok=x=>x!=null&&!Number.isNaN(x)&&x<1e6;
+ const dep=ok(d)?d:f?.last[2],mon=k==='wol'?ok(m)?m:f?.last[3]:0;
+ return {k,f,typed:ok(d)||k==='wol'&&ok(m),bad:d!=null&&!ok(d)||m!=null&&!ok(m),dep,mon,at:dep==null||mon==null?null:{k,type:f?.type||'apt',c:f?.c||S.sg[0],ref:f?.ref,ar:f?.ar||60,name:f?.name,last:['',0,dep,mon]}}
+}
+const askedSay=(q,k)=>q.dep==null?'':nbw((q.typed?'':'최근 신고된 ')+(k==='wol'?'보증금 '+won(q.dep):'전세 '+won(q.dep)))+(k==='wol'&&q.mon!=null?' · '+nbw('월세 '+won(q.mon)):'')+(q.typed||!q.f?'':' · '+nbw(day4(q.f.last[0])+' 계약'));
+function pickCard(h){
+ const k=kindOfHome(h);if(h.pk!==k)return '<button type="button" class="main" data-pick>이 집으로 정하기</button><button type="button" class="sub" data-rtab="terms">특약 고르기</button>';
+ const q=asked(h),wol=k==='wol',put=(id,t,v)=>'<label class="f">'+t+'<span class="box"><input data-ask="'+id+'" inputmode="numeric" autocomplete="off" placeholder="'+(v==null?'예) '+(id==='mon'?'60':'20000'):v)+'" value="'+esc(h[id]??'')+'"><i>만원</i></span></label>';
+ return '<section class="pickBox"><h3>'+KIND[k]+'로 정한 집이에요</h3>'+(wol?'<div class="two">'+put('dep','집주인이 부른 보증금',q.f?.last[2])+put('mon','집주인이 부른 월세',q.f?.last[3])+'</div>':put('dep','집주인이 부른 보증금',q.f?.last[2]))+'<div data-asked>'+pickMoney(h)+'</div></section><button type="button" class="main" data-rtab="terms">특약 고르기</button><div class="txt"><button type="button" data-unpick>정한 것 취소하기</button></div>'
+}
+function pickMoney(h){
+ const q=asked(h);if(q.bad)return '<p class="note">5000이나 1억 5천처럼 입력해 주세요.</p>';
+ return q.at?(q.typed?'':'<p class="note">'+askedSay(q,q.k)+' 기준이에요. 부른 금액을 입력하면 그 값으로 계산해요.</p>')+oneMoney(q.at,{own:'data-rtab="find"'}):'<p class="note">'+(q.k==='wol'?'보증금과 월세를':'보증금을')+' 입력하면 필요한 돈을 계산해요.</p>'
+}
+// 홈과 계약 준비 맨 위에 보이는 정한 집.
+window.X_rentPicked=k=>{
+ if(!dlg&&!one)load();const h=S&&picked(k);if(!h)return '';
+ const q=asked(h),f=q.f;
+ return '<section class="chosenHome rentChosen"><small>정한 '+KIND[k]+' 집</small><b>'+esc(h.n||'이름 없는 집')+'</b>'+(f?'<span>'+esc(where(f))+'</span>':'')+(q.dep==null?'':'<span>'+askedSay(q,k)+'</span>')+(q.at?oneMoney(q.at,{own:'data-rentgo="find" data-rentkind="'+k+'"',inc:a=>a==='inc'?'data-myed="s0"':'data-start-home'}):'')+'<button type="button" data-rentgo="look" data-rentat="'+h.id+'" data-rentkind="'+k+'">'+(q.dep==null?'보증금 입력하기':'확인한 것 다시 보기')+'</button></section>'
+};
+
 /* 방문 체크 */
 const cur=()=>S.homes.find(h=>h.id===S.at);
 function newHome(n){const h={id:Date.now(),n:n||'',ck:{},memo:'',day:new Date(Date.now()+324e5).toISOString().slice(2,10).replaceAll('-','.')};S.homes.push(h);S.at=h.id;return h}
@@ -684,7 +713,7 @@ function lookHTML(){
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
  <label class="f">메모<textarea data-memo maxlength="500" placeholder="집주인이 한 약속, 다시 볼 것">${esc(h.memo)}</textarea></label>
- <button type="button" class="main" data-rtab="terms">특약 고르기</button>
+ ${pickCard(h)}
  <div class="txt"><button type="button" data-newhome>다른 집 추가하기</button><button type="button" data-sharelook>결과 보내기</button>${S.homes.length>1?'<button type="button" data-delhome>이 집 지우기</button>':''}</div>
  <p class="note" data-kept>${kept()}</p>`
 }
@@ -696,7 +725,7 @@ const textOf=t=>typeof t.x==='function'?t.x(ctx()):t.x;
 const chosenTerms=()=>liveTerms().filter(t=>!S.off.includes(t.k));
 function termsHTML(){
  const h=cur();
- return `<h3 style="margin-top:4px">해당하는 상황이 있나요?</h3><div class="chips">${CASES.filter(([k])=>S.k==='jeon'||k!=='ins').map(([k,t])=>`<button type="button" data-case="${k}" aria-pressed="${S.cases.includes(k)}">${S.k==='wol'&&k==='loan'?'보증금 대출을 받아요':t}</button>`).join('')}</div>
+ return `<h3 style="margin-top:4px">해당하는 상황이 있나요?</h3><div class="chips">${CASES.filter(([k])=>S.k==='jeon'||k!=='ins').map(([k,t])=>`<button type="button" data-case="${k}" aria-pressed="${S.cases.includes(k)}">${S.k==='wol'&&k==='loan'?'보증금 대출을 받아요':t}</button>`).join('')}<button type="button" data-nocase aria-pressed="${!S.cases.length&&!!S.td?.[S.k]}">해당하는 것이 없어요</button></div>
  <h3>계약서에 넣을 특약</h3>${h&&fixes(h).length?`<small>${esc(h.n||'방금 확인한 집')}에서 고칠 곳 ${fixes(h).length}곳이 들어 있어요.</small>`:''}
  ${liveTerms().map(t=>`<div class="tm"><label><input type="checkbox" data-term="${t.k}"${S.off.includes(t.k)?'':' checked'}><span><b>${t.t}</b><em>${t.std?'표준계약서 내용':'예시 문구'}</em></span></label><p>${t.why}</p><p class="words">${esc(textOf(t))}</p></div>`).join('')}
  <button type="button" class="sub" data-copy>고른 특약 ${chosenTerms().length}개 복사하기</button>
@@ -729,7 +758,8 @@ function build(){
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if('lo' in d){const n=+t.value;S.lo={...S.lo,[S.k]:n>=+t.max&&S.k!=='wol'?null:n};save();says();clearTimeout(wait);wait=setTimeout(search,450)}
+  if(d.ask){const h=cur();h[d.ask]=t.value.trim();touch(h);dlg.querySelector('[data-asked]').innerHTML=pickMoney(h)}
+  else if('lo' in d){const n=+t.value;S.lo={...S.lo,[S.k]:n>=+t.max&&S.k!=='wol'?null:n};save();says();clearTimeout(wait);wait=setTimeout(search,450)}
   else if(d.in){S[d.in]=t.value;if(d.in==='own')S.fromMine=0;save();says();clearTimeout(wait);wait=setTimeout(search,450)}
   else if('name' in d){{const h=cur();h.n=t.value.trim();touch(h)}}
   else if('memo' in d){{const h=cur();h.memo=t.value;touch(h)}}
@@ -790,8 +820,15 @@ function click(e){
   send('방문 체크',[(h.n||'집')+' 방문 체크 ('+h.day+')','고칠 곳: '+(fixes(h).join(', ')||'없음'),'더 물어볼 것: '+(f.filter(i=>!i.fix).map(i=>i.t).join(', ')||'없음'),'괜찮은 것: '+(part(1).map(i=>i.t).join(', ')||'없음'),h.memo&&'메모: '+h.memo].filter(Boolean).join('\n'))
  }
  else if(d.case){S.cases=S.cases.includes(d.case)?S.cases.filter(k=>k!==d.case):[...S.cases,d.case];touchTerms();draw(true);back('[data-case="'+d.case+'"]')}
- else if('copy' in d){const L=chosenTerms();L.length?copy(L.map((t,i)=>(i+1)+'. '+textOf(t)).join('\n')):toast('특약을 골라 주세요.')}
- else if('guide' in d){const k=S.k;dlg.close();window.X_rentGuide?.(k)}
+ else if('nocase' in d){S.cases=[];S.td={...S.td,[S.k]:1};touchTerms();draw(true);back('[data-nocase]')}
+ else if('pick' in d){
+  const h=cur();if(!h.n){toast('집 이름을 먼저 입력해 주세요.');const i=dlg.querySelector('[data-name]');i.focus();i.scrollIntoView({block:'center'});return}
+  const k=kindOfHome(h);for(const x of S.homes)if(x!==h&&x.pk===k){delete x.pk;touch(x)}
+  h.pk=k;S.k=k;touch(h);draw(true);toast('이 집으로 정했어요.');dlg.querySelector('.pickBox')?.scrollIntoView({block:'center'});back('[data-unpick]')
+ }
+ else if('unpick' in d){const h=cur();delete h.pk;touch(h);draw(true);back('[data-pick]');toast('정한 것을 취소했어요. 체크한 내용은 그대로 있어요.')}
+ else if('copy' in d){const L=chosenTerms();if(L.length)termsDone();L.length?copy(L.map((t,i)=>(i+1)+'. '+textOf(t)).join('\n')):toast('특약을 골라 주세요.')}
+ else if('guide' in d){const k=S.k;termsDone();dlg.close();window.X_rentGuide?.(k)}
 }
 window.openRent=(t='find',k)=>{
  if(dlg){tab=t;draw();return}
@@ -824,5 +861,5 @@ window.X_rentFavs=open=>{
 };
 document.addEventListener('click',e=>{const o=e.target.closest?.('[data-rentone]')?.dataset.rentone;if(!o)return;
  if(!dlg)load();const [k,...x]=o.split(':'),h=k==='fav'?anyFav(x.join(':')):S.top?.[k]?.L?.[+x[0]];if(h)openOne(k==='fav'?h:{...h,k})});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';if(b.dataset.rentat&&!dlg){load();S.at=+b.dataset.rentat;save()}window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
 })();
