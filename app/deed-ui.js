@@ -177,7 +177,7 @@ function fillPrice(J){
 function group(items){const G=[];for(const i of items){const g=G.find(g=>g.kind===i.kind&&i.kind!=='other');if(g)g.L.push(i);else G.push({...i,L:[i]})}return G}
 const NEED={mortgage:'채권최고액',jeonse:'전세금',tenant:'보증금',hold:'청구금액'};
 const factOf=i=>'<p class="fact">'+[esc(i.where),esc(i.day),NEED[i.kind]?(i.amount!=null?NEED[i.kind]+' <b>'+won(i.amount)+'</b>':'<b>금액을 못 읽었어요</b>'):'',esc(i.who),i.joint?'다른 부동산과 함께 담보':'',i.doubt?'<b>원문 확인 필요</b>':''].filter(Boolean).join(' · ')+'</p>';
-const card=g=>'<section class="it '+g.level+'"><h4><span>'+esc(g.title)+(g.L.length>1?' '+g.L.length+'건':'')+'</span><em>'+(g.level==='stop'?'먼저 해결':'확인')+'</em></h4>'+(photo?'':g.L.map(factOf).join(''))+'<p>'+esc(g.why)+'</p><p class="todo">'+esc(g.todo)+'</p></section>';
+const card=g=>'<section class="it '+g.level+'"><h4><span>'+esc(g.title)+(g.L.length>1?' '+g.L.length+'건':'')+(window.X_qFor?.(g.title)||'')+'</span><em>'+(g.level==='stop'?'먼저 해결':'확인')+'</em></h4>'+(photo?'':g.L.map(factOf).join(''))+'<p>'+esc(g.why)+'</p><p class="todo">'+esc(g.todo)+'</p></section>';
 const field=(k,t,hint)=>'<label class="f">'+t+'<span class="box"><input inputmode="decimal" autocomplete="off" data-in="'+k+'" value="'+esc(V[k]||'')+'" placeholder="예: 3.5"><i>억</i></span><small data-hint="'+k+'">'+(hint||'')+'</small></label>';
 function result(){
   const J=photo?T.judgePhoto(photo,use):T.judge(doc,use,kstDay()),G=group(J.items),stop=G.filter(g=>g.level==='stop').length,care=G.length-stop,out=dlg.querySelector('[data-out]');
