@@ -2714,7 +2714,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.125</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.126</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2725,7 +2725,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.125</div></section>');
+    '<div class="version">이집볼까 · v105.126</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3424,7 +3424,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.125.b9289d03de62';
+  const installed='v105.126.9ccc8f3831d9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6168,7 +6168,7 @@ document.addEventListener('click',e=>{
  }
 });
 
-function myTop(){
+function myTop(det=''){
   const ps=db?people():[],m=MO();
   const rowD=(k,ic,t,v,body)=>`<details class="myd" data-k="my-${k}"${OPEN.has('my-'+k)?' open':''}><summary class="myr">${ic?`<span class="mi" aria-hidden="true">${ic}</span>`:''}<span>${t}</span><b>${v}</b><span class="chv" aria-hidden="true">›</span></summary><div class="mydb">${body}</div></details>`;
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a)),ci=D.filter(x=>!ap.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes')),cl=[...ap,...ci];
@@ -6185,9 +6185,10 @@ function myTop(){
   ${loanFitHTML()}
   ${bothHTML()}
   ${PRO?'</details>':''}
+  ${det}
   <div class="myl">
-  ${rowD('c','','관심 청약',cl.length+'건',cl.length?cl.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'<p class="nt">청약 탭에서 관심을 누르면 여기에 모여요</p>')}
   <button class="myr" data-aff="1"><span>${ourW()} 조건</span><b>${carLabel()} · 전용 ${arT}</b><span aria-hidden="true">›</span></button>
+  ${rowD('c','','관심 청약',cl.length+'건',cl.length?cl.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'<p class="nt">청약 탭에서 관심을 누르면 여기에 모여요</p>')}
   ${!OURS()?'':rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>사용자A</b> 구글 캘린더 앱에서 '사용자Ax사용자B 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>사용자B</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
   </div>
   <p class="sec">자료와 설정</p>
@@ -6197,14 +6198,14 @@ const mySet=()=>'';
 function renderUs(){
   try{admBtn()}catch{}
   if(editPro){$('usv').innerHTML=proForm();$('usv').querySelectorAll('[data-nojob]').forEach(jobFields);coach();return}
-  const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득·보험·대출 상세</summary><div class="mb">${h}</div></details>${helpHTML()}`;
-  if(!db){$('usv').innerHTML=myTop()+fd(incCard()+benCard()+insCard()+loanCard())+(OURS()?'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>':'')+mySet();return}
+  const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득·보험·대출 상세</summary><div class="mb">${h}</div></details>`;
+  if(!db){$('usv').innerHTML=myTop(fd(incCard()+benCard()+insCard()+loanCard()))+helpHTML()+(OURS()?'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>':'')+mySet();return}
   const ps=people();
   const both=D.filter(x=>ps.length>1&&ps.every(u=>mk(u,x.id).i==='yes'));
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a));
   const one=D.filter(x=>!both.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes'));
   const grp=(t,xs)=>xs.length?`<p class="sec">${t} ${xs.length}</p>`+xs.map(x=>{const n=next(x);return row(x,`<span class="lab ${n.c}">${esc(n.t)}</span>`)}).join(''):'';
-  $('usv').innerHTML=whoPick()+myTop()+fd(incCard()+benCard()+insCard()+loanCard());
+  $('usv').innerHTML=whoPick()+myTop(fd(incCard()+benCard()+insCard()+loanCard()))+helpHTML();
 }
 // ── 청약 일정: 앱 표시와 개인 캘린더 내보내기 ──
 let alarmOpen=null;
@@ -6842,7 +6843,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.125';let isAdmin=false;
+const BUILD='v105.126';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7193,9 +7194,10 @@ function reachRows(){
 }
 function reachHTML(open){
   if(!open)return `<details class="more" data-reachfold><summary>지역마다 살 수 있는 집값</summary><div class="mb"></div></details>`;
-  const L=reachRows();if(!L.length)return '';
-  const z=calcZone();
-  return `<section class="calcPicks reach"><h3>지금 조건으로 살 수 있는 집값</h3>${L.map(x=>x.price?`<button type="button" data-reach="${x.z}" data-price="${x.price}"><span><b>${HMLoan.ZONE[x.z]}${x.z===z?' · 고른 지역':''}</b><small>${x.o.amt?'대출 '+kr(x.o.amt)+' · 월 '+won(x.o.pay)+'<br>'+esc(x.o.kind):'대출 없이'}</small></span><strong>${kr(x.price)}까지</strong></button>`:`<button type="button" disabled><span><b>${HMLoan.ZONE[x.z]}</b><small>지금 조건으로는 어려워요</small></span></button>`).join('')}<p>전용 59㎡ 기준이고 남겨 둘 돈은 뺐어요. 규제지역은 서울과 경기 ${HMLoan.REG.size}곳이에요.</p></section>`
+  const all=reachRows();if(!all.length)return '';
+  // 세 지역의 값이 같으면 고른 지역 한 줄만 보이고 같다고 적는다.
+  const z=calcZone(),same=all.every(x=>x.price&&x.price===all[0].price&&!x.o.amt===!all[0].o.amt),L=same?all.filter(x=>x.z===z):all;
+  return `<section class="calcPicks reach"><h3>지금 조건으로 살 수 있는 집값</h3>${L.map(x=>x.price?`<button type="button" data-reach="${x.z}" data-price="${x.price}"><span><b>${HMLoan.ZONE[x.z]}${x.z===z?' · 고른 지역':''}</b><small>${x.o.amt?'대출 '+kr(x.o.amt)+' · 월 '+won(x.o.pay)+'<br>'+esc(x.o.kind):'대출 없이'}</small></span><strong>${kr(x.price)}까지</strong></button>`:`<button type="button" disabled><span><b>${HMLoan.ZONE[x.z]}</b><small>지금 조건으로는 어려워요</small></span></button>`).join('')}<p>${same?'다른 지역도 '+kr(all[0].price)+'까지로 같아요. ':''}전용 59㎡ 기준이고 남겨 둘 돈은 뺐어요. 규제지역은 서울과 경기 ${HMLoan.REG.size}곳이에요.</p></section>`
 }
 document.addEventListener('toggle',e=>{
   const d=e.target;if(!d.open||!d.matches?.('[data-reachfold]'))return;
