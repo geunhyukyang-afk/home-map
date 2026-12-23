@@ -7613,6 +7613,12 @@ const basisOf=(tr,min=floorMin(),cut=0)=>{
  return {hi,low:Math.min(...L.map(t=>t[2])),multi:new Set(L.map(t=>t[2])).size>1,day:use||undefined,floors:top.map(t=>t[1]),rows:L,under:low&&(min>0||cut>0),moved:!low&&use!==end,min,cut}
 };
 const priceSource=a=>basisOf(a.tr,floorMin(),topCut(a));
+// 등기부 화면(deed-ui.js)의 매매가 칸에 정한 집의 최근 실거래 한 건을 넘긴다. 빚과 비교하는 값이라 같은 날 여러 건이면 낮은 값을 쓴다.
+window.X_deedHome=()=>{
+ const a=APT.find(x=>x.id===chosenId());if(!a)return null;
+ const r=priceSource(a),t=r.day&&r.rows.find(t=>t[2]===r.low);
+ return {home:taxHome(a),...(t?{man:t[2],from:'전용 '+arT(a.ar)+' · '+t[0]+' 계약 · '+(t[1]?saleFloor(t[1]):'층 확인 안 됨')+' · 국토교통부 실거래'+(r.multi?' · 같은 날 중 낮은 값':'')}:{})}
+};
 // 어느 층, 며칠 거래로 셈했는지 한 줄로 적는다.
 const basisText=a=>{const r=priceSource(a),f=r.floors[0],at=f!=null&&f!==''?(Number(f)<0?'지하 '+-f:f)+'층':'층 확인 안 됨';return r.day?(r.under?'최근 거래':r.min||r.cut?floorsName(r)+' 최근 거래':'최근 거래')+'<span class="nb">('+esc(r.day)+', '+at+')</span> 기준':''};
 const describePrice=a=>{

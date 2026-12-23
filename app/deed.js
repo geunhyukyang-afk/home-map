@@ -266,6 +266,12 @@ function judgePhoto(P,use='buy'){
   return {items,body:P.some(p=>!p.sum),debt:{sum:0,n:kinds.filter(k=>['mortgage','jeonse','tenant'].includes(k)).length,known:false}}
 }
 const KNAME=Object.fromEntries(Object.entries(SAY).map(([k,v])=>[k,v[1]]));
-const api={read,judge,readPhoto,judgePhoto,weigh,HUG,KNAME,kindOf,moneyOf,AMOUNT};
+// 할 일 메모로 옮길 글. 종류와 건수만 담는다. 서류에서 읽은 글(이름, 주소, 금액, 등기 목적)은 넣지 않는다.
+const SHORT={auction:'경매나 공매',bankrupt:'회생이나 파산',notice:'소유권 소송 예고',buyback:'환매 약속',trust:'신탁',pledge:'근저당에 걸린 질권',other:'물어볼 등기',co:'공동 소유',sep:'토지 별도 등기',noland:'대지권 확인',use:'주택이 아닌 용도'};
+function brief(items,counted=true){
+  const L=[];for(const {kind:k} of items){const o=L.find(o=>o.k===k);if(o)o.n++;else L.push({k,t:SHORT[k]||KNAME[k]||SHORT.other,n:1})}
+  return {kinds:L,text:L.map(o=>o.t+(counted&&KNAME[o.k]&&o.k!=='trust'?' '+o.n+'건':'')).join(', ')}
+}
+const api={brief,read,judge,readPhoto,judgePhoto,weigh,HUG,KNAME,kindOf,moneyOf,AMOUNT};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HMDeed=api;
 })(typeof window!=='undefined'?window:globalThis);
