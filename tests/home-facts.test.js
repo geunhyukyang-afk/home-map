@@ -1,0 +1,23 @@
+const assert=require('assert');
+global.window=global;global.document={addEventListener(){},querySelectorAll:()=>[]};
+Object.assign(window,{X_kindOf:a=>a.ty==='빌라'?'villa':a.ty==='오피스텔'?'offi':'apt',X_kr:n=>n+'만',X_stnReady:()=>true,X_stnText:()=>'가역 직선 약 500m',X_stnNone:()=>'확인 안 됨'});
+require('../app/home-facts.js');const T=window.X_houseTest;
+// 칸은 둘레 1.5km가 걸치는 곳을 모두 고른다
+assert.deepStrictEqual(T.tilesOf([37.575,127.025]),[[751,2540]]);assert.strictEqual(T.tilesOf([37.551,127.001]).length,4);
+assert.strictEqual(T.far(20),'50m');assert.strictEqual(T.far(640,true),'600m');assert.strictEqual(T.far(1240),'1.3km');
+// 한 지번에 단지가 여럿이면 이름까지 같을 때만 잇는다
+const rows=[{b:'1',l:'5',n:'가아파트'},{b:'1',l:'5',n:'나'}];
+assert.strictEqual(T.managedOf({jb:'5',n:'가'},['1'],rows).n,'가아파트');assert.strictEqual(T.managedOf({jb:'5',n:'다'},['1'],rows),null);
+assert.deepStrictEqual(T.townCodes({rg:'경기 가시 나동'},{1:['나동'],2:['다동']}),['1']);
+// 없는 값은 지어내지 않고 확인 필요에 모은다
+const none={base:null,m:null,l:null,fee:null,floor:null,soon:true},villa={ty:'빌라',n:'가',ar:50};
+assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));assert(/확인 필요/.test(T.storyHTML(villa,none,null)));
+const l={...none,l:{top:4,lift:0,park:6,hh:8,frame:'철근콘크리트'},soon:false};
+assert(/승강기 없음/.test(T.storyHTML(villa,l,null))&&/한 집에 0\.75대/.test(T.buildingHTML(villa,l)));
+// 관리비는 세 항목의 합이고 기준 달을 함께 적는다
+const fee={...none,m:{k:'A',heat:'개별난방'},fee:['202610',100000,90000,10000,[180000,'202605'],[250000,'202601'],10]};
+assert(/한 집에 20만원.*2026년 10월.*18만원\(5월\).*25만원\(1월\)/s.test(T.buildingHTML({n:'가'},fee)));
+// 자료를 못 받은 것과 정말 없는 것을 구별한다
+const at={n:'가',ll:[37.5,127]};assert(/1\.5km 안에 없음/.test(T.aroundHTML(at,{got:{},ok:true,schools:true,big:true},none)));
+assert(!/안에 없음/.test(T.aroundHTML(at,{got:{},ok:false,schools:false,big:false},none)));assert(/정확한 위치를 아직/.test(T.aroundHTML(at,null,none)));
+console.log('집 정보 시험 통과');

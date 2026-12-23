@@ -302,7 +302,7 @@ class Run:
         """Register facts for the homes without a management office. A day allows a limited number of calls, so the first round takes days."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
         if not key:raise RuntimeError('key missing')
-        end=time.monotonic()+seconds;stop=threading.Event();why=[];used=[0];lock=threading.Lock()
+        end=time.monotonic()+seconds;stop=threading.Event();why=[];used=[0];bad=[0];lock=threading.Lock()
         def call(town,page,**lot):
             q=urllib.parse.urlencode(dict(lot,sigunguCd=town[:5],bjdongCd=town[5:],numOfRows=100,pageNo=page,serviceKey=key,_type='json'))
             for i in range(8):
@@ -312,11 +312,16 @@ class Run:
                     with urllib.request.urlopen('https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?'+q,timeout=15) as r:doc=json.loads(r.read())['response']
                     if doc['header']['resultCode']!='00':raise ValueError(doc['header']['resultCode'])
                     items=doc['body'].get('items');rows=items.get('item') or [] if isinstance(items,dict) else []
-                    return int(doc['body']['totalCount']),rows if isinstance(rows,list) else [rows]
+                    bad[0]=0;return int(doc['body']['totalCount']),rows if isinstance(rows,list) else [rows]
                 except urllib.error.HTTPError as e:
                     text=e.read(600).decode('utf-8','replace')
                     if e.code in (401,403,429) or 'LIMITED' in text:stop.set();why.append(f'HTTP {e.code}');raise RuntimeError('refused') from None
                 except (OSError,ValueError,KeyError,TypeError):pass
+                with lock:bad[0]+=1
+                # The register itself is down. The next turn asks again.
+                if bad[0]>=60:
+                    if not stop.is_set():stop.set();why.append('대장 서버가 답하지 않음')
+                    raise RuntimeError('down')
                 time.sleep(.5+i)
             raise RuntimeError('no answer')
         table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
@@ -327,10 +332,15 @@ class Run:
             if not re.fullmatch(r'(u|uv|v|o)?\d+',f.stem):continue
             for e in json.loads(f.read_text()):
                 code=towns.get((e['sg'],e.get('um') or e['rg'].split()[-1]));l=e.get('jb')
-                if code and l and ledger.ask(l) and (code,l) not in office:want.setdefault(code,set()).add(l)
+                # An office on the same lot answers only for the apartments there.
+                if code and l and ledger.ask(l) and ((code,l) not in office or f.stem.lstrip('u')[0] in 'vo'):want.setdefault(code,set()).add(l)
         total=sum(map(len,want.values()));todo={c:v-set(have.get(c[:5],{}).get(c,{})) for c,v in want.items()};todo={c:v for c,v in todo.items() if v}
         def one(town):
-            try:return town,ledger.gather(town,todo[town],call)
+            try:
+                got=ledger.gather(town,todo[town],call)
+                # Nothing at all in a town means the register still files it under another district code.
+                if len(got)>2 and not any(got.values()):raise ValueError('empty town')
+                return town,got
             except Exception as e:why.append(type(e).__name__);return town,None
         done=0
         # Towns with the most homes first: one call reads a hundred buildings there.
