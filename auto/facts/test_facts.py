@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,prices,zones
+import build,prices,spots,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -73,6 +73,21 @@ class Floors(unittest.TestCase):
         row=lambda k,n:{'단지고유번호':k+' ','지상층수':n}
         out,_=build.floors([row('1','15'),row('1','12'),row('1',''),row('2','0'),row('3','4'),row('3','5')],homes)
         self.assertEqual(out,{'11110':{'1':[15,12,2]}})
+class Spots(unittest.TestCase):
+    CODE='1111010100'
+    def test_same_lot_first_then_estimate(self):
+        lots={self.CODE+'100010002':(37.5,127.0),self.CODE+'100500001':(37.6,127.0),self.CODE+'100500009':(37.7,127.0)}
+        streets={('11110','가로'):{(2,0):(37.5,127.0),(6,0):(37.501,127.0),(90,1):(37.52,127.0)}}
+        want={(self.CODE,'1-2'):'가로 4',(self.CODE,'7'):'가로 4',(self.CODE,'8'):'가로 90-1',(self.CODE,'1-5'):'',(self.CODE,'50-3'):'',(self.CODE,'9'):'가로 50'}
+        out={k[1]:v for k,v in spots.place(want,lots,streets).items()}
+        # Lots 50-1 and 50-9 are far apart, and number 50 has no close neighbour, so neither is guessed.
+        self.assertEqual(out,{'1-2':(37.5,127.0,1),'7':(37.5005,127.0,2),'8':(37.52,127.0,1),'1-5':(37.5,127.0,2)})
+    def test_parcel_and_road(self):
+        self.assertEqual((spots.lot('산 12-3'),spots.lot('5'),spots.lot('가')),('200120003','100050000',None))
+        self.assertEqual((spots.road('청평면 여울길 12-3'),spots.road('사가정로72길 26'),spots.road('')),(('여울길',12,3),('사가정로72길',26,0),None))
+    def test_town_name_must_be_unique(self):
+        t={'41820':{'4182025021':['가면 중리',[]],'4182031021':['나면 중리',[]]}}
+        self.assertEqual(spots.codes(t),{('41820','가면 중리'):'4182025021',('41820','나면 중리'):'4182031021'})
 class Zone(unittest.TestCase):
     def test_hole_is_outside(self):
         sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]

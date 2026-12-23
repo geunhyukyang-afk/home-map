@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,prices,zones;from .places import Places
-else:import build,prices,zones;from places import Places
+if __package__:from . import build,prices,spots,zones;from .places import Places
+else:import build,prices,spots,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -140,6 +140,35 @@ class Run:
         self.done('floors',edition=uddi,areas=self.areas(),homes=homes,asOf=day,total=total,stats=stats,
             source='한국부동산원 공동주택 단지 식별정보 동정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
         return f'{day} {total}/{listed} {stats}'
+    def spots(self):
+        pk='15083033';uddi=newest(pk);homes=self.index.get('homes',{}).get('edition');old=self.index.get('spots',{})
+        if self.same('spots',uddi) and old.get('homes')==homes and not self.due('spots',30):return
+        table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
+        if not table:raise RuntimeError('complex list missing')
+        trades=[e for f in Path('app/nat').glob('*.json') if re.fullmatch(r'(u|uv|v)?\d+',f.stem) for e in json.loads(f.read_text())]
+        with tempfile.TemporaryDirectory() as d:lots,streets,rows,month=spots.read(download(pk,uddi,d+'/s.zip'))
+        towns=spots.codes(table);want=spots.wanted(table,trades,towns);found=spots.place(want,lots,streets)
+        # Positions the app already had are only used to measure the error, never copied.
+        off={1:[],2:[]}
+        for e in trades:
+            k=towns.get((e['sg'],e.get('um') or e['rg'].split()[-1])),e.get('jb')
+            if e.get('ll') and not e.get('spot') and k in found:off[found[k][2]].append(spots.metres(found[k],e['ll']))
+        error={}
+        for kind,v in off.items():
+            v.sort()
+            if len(v)<200:continue
+            error[kind]=[round(v[int(len(v)*q)]) for q in (.5,.9,.99)]
+            if error[kind][0]>150 or error[kind][2]>700:raise ValueError(f'positions are off by {error}')
+        shrunk(old.get('total'),len(found));out={}
+        for (code,jibun),p in found.items():out.setdefault(code[:5],{}).setdefault(code,{})[jibun]=p
+        for c,t in out.items():write(OUT/'spots'/f'{c}.json',{k:dict(sorted(v.items())) for k,v in sorted(t.items())})
+        for f in (OUT/'spots').glob('*.json'):
+            if f.stem not in out:f.unlink()
+        same=sum(p[2]==1 for p in found.values())
+        self.done('spots',edition=uddi,areas=self.areas(),homes=homes,asOf=month,wanted=len(want),total=len(found),same=same,near=len(found)-same,
+            error=error or old.get('error'),source='소상공인시장진흥공단 상가(상권)정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',
+            note='같은 지번이나 건물에 있는 상가의 위치, 없으면 이웃 번호로 어림한 위치. error는 이미 알던 위치와의 거리(m) 중간, 90%, 99%')
+        return f'{len(found)}/{len(want)}곳, 같은 지번 {same}, 오차 {error}, 상가 {rows}'
     def zones(self):
         pk='15159265';points={}
         for f in Path('app/nat').glob('*.json'):
@@ -251,7 +280,7 @@ def main():
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('초등 통학구역',r.zones)):r.step(n,j)
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones)):r.step(n,j)
     r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','2100'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()
