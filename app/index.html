@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.244</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.245</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.244</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.245</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.244.ad40de20fcf8';
+  const installed='v105.245.51c133e7ecfc';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7097,7 +7097,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.244';let isAdmin=false;
+const BUILD='v105.245';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9756,7 +9756,7 @@ const myBasics=(()=>{
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-setup-basic]'))open()});
  return {watch,profile,marks,needs,open,label}
 })();
-// 우리 기념일: 사귄 날과 결혼한 날은 첫날을 1일로 세고, 혼인신고일은 청약의 혼인기간 확인에만 쓴다.
+// 우리 기념일: 사귄 날과 결혼한 날은 첫날을 1일로 세고, 혼인신고일은 청약의 혼인기간과 대출의 신혼 기준(7년)에 쓴다.
 const ourDates=(()=>{
  const DAY=864e5,num=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY},str=n=>new Date(n*DAY).toISOString().slice(0,10);
  const good=s=>planDay(s);
@@ -9852,7 +9852,7 @@ const ourDates=(()=>{
    record=v;ready=s.metadata?.fromCache!==true;failed=false;refresh()
   },()=>{if(current()){failed=true;ready=false;refresh()}})
  }
- function open(){
+ function open(then){
   if(box?.open)return;
   if(!local()&&!(own()&&ready)){if(failed)watch();toast('기념일을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
   const rec=saved()||{},v=values(),base=rec.rev||0,uid=owner,today=planToday(),d=box=document.createElement('dialog');
@@ -9862,6 +9862,7 @@ const ourDates=(()=>{
    <ul>${list()}</ul>
    <div class="dateStage" role="radiogroup" aria-label="우리는 지금">${STAGES.map(([k,l])=>`<label><input type="radio" name="stage" value="${k}"><span>${l}</span></label>`).join('')}</div>
    ${FIELDS.map(([k,l])=>`<div class="dateRow" data-row="${k}"><span>${l}</span><button type="button" data-put="${k}" aria-label="${l} 선택">날짜 선택</button><input type="date" name="${k}" aria-label="${l}" min="1900-01-01" max="${k==='wed'?'2199-12-31':today}"><button type="button" data-wipe="${k}" aria-label="${l} 지우기">지우기</button></div>`).join('')}
+   <p class="regUse">혼인신고일은 대출과 청약 계산에 써요.</p>
    <p class="marryNote" data-reg></p>
    <label data-showrow>홈에 보일 날<select name="show"></select></label>
    <p>모두 비워 둬도 돼요. 저장을 눌러야 바뀌어요.${local()?'':' 상대도 함께 보고 고칠 수 있어요.'}</p>
@@ -9880,7 +9881,7 @@ const ourDates=(()=>{
     r.hidden=!uses(k);r.firstElementChild.textContent=n[k];
     el[k].hidden=!on;r.querySelector('[data-wipe]').hidden=!on;r.querySelector('[data-put]').hidden=on
    }
-   const text=uses('reg')&&el.reg.value&&good(el.reg.value)?regText(el.reg.value):'';reg.innerHTML=text;reg.hidden=!text;
+   const text=uses('reg')&&el.reg.value&&good(el.reg.value)?regText(el.reg.value):'';reg.innerHTML=text;reg.hidden=!text;d.querySelector('.regUse').hidden=!uses('reg');
    const choices=['wed','love'].filter(k=>uses(k)&&el[k].value),keep=pick;
    el.show.innerHTML=[...choices.map(k=>[k,n[k]]),['none','보이지 않기']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
    el.show.value=choices.includes(keep)||keep==='none'?keep:choices[0]||'none';
@@ -9890,7 +9891,7 @@ const ourDates=(()=>{
   function fill(x){
    opened.clear();pick=x.show||main(x);el.show.innerHTML='';
    for(const [k] of FIELDS)el[k].value=x[k]||'';
-   el.stage.value=STAGES.some(s=>s[0]===x.stage)?x.stage:x.reg||x.wed&&x.wed<=today?'wed':x.wed?'soon':'love';draw()
+   el.stage.value=STAGES.some(s=>s[0]===x.stage)?x.stage:x.reg||x.wed&&x.wed<=today||MO().plan==='혼인신고 함'?'wed':x.wed?'soon':'love';draw()
   }
   fill(v);
   el.show.onchange=()=>{pick=el.show.value};
@@ -9903,7 +9904,7 @@ const ourDates=(()=>{
   let waiting=false;
   d.querySelector('[data-x]').onclick=()=>d.close();
   d.oncancel=e=>{if(waiting)e.preventDefault()};
-  d.onclose=()=>{d.remove();if(box===d)box=null};
+  d.onclose=()=>{d.remove();if(box===d)box=null;then?.()};
   async function save(value){
    waiting=true;for(const x of el)x.disabled=true;note.textContent='저장하고 있어요.';
    try{
@@ -10685,9 +10686,16 @@ function incAskHTML(){
 }
 // 대출 자격: 누구 기준인지 밝히고, 모르는 것은 하나씩만 묻는다. 답하기 전에는 아니라고 보고 계산하되 "확인 필요"로 적는다.
 const bornOk=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return false;const d=new Date(+m[1],m[2]-1,+m[3]),y=now.getFullYear()-m[1];return d.getMonth()===m[2]-1&&d.getDate()===+m[3]&&y>=19&&y<=90};
+// 두 사람 소득을 합칠 때 신혼 기준인지 일반 기준인지. 날짜를 모르면 신혼으로 보고 계산한 것을 밝히고 날짜를 묻는다.
+function wedSay(){
+ if(!jointLoan())return '';
+ const g=ourDates.reg(),t=g==='over'?'혼인신고 7년이 지나 일반 기준이에요.':g==='in'?'혼인신고 7년 안이라 신혼 기준이에요.':MO().plan==='혼인신고 함'?'혼인신고 7년 안으로 보고 계산했어요.':'석 달 안에 결혼하는 신혼 기준이에요.';
+ return t+(!g&&MO().plan==='혼인신고 함'?' <button type="button" class="link" data-dates>혼인신고일 입력하기</button>':'')
+}
+window.X_wedSay=wedSay;window.X_openDates=f=>ourDates.open(f);
 function qualSay(){
  const st=firstSt(),old=age(loanMe()),solo=soloLoan(),two=!soloOn(),nb=t=>'<span class="nb">'+t+'</span>';
- return '<p class="mixNote"><b>'+(solo?'혼자(단독) 기준으로 계산 중':jointLoan()?'두 사람 소득을 합쳐 계산 중':'한 사람 이름으로 계산 중')+'</b><br>'+[st==='y'?'생애최초':st==='n'?'생애최초 아님':'생애최초 확인 필요',...(st==='n'?[HOLDSAY[holdSt()]||'지금 집이 있는지 확인 필요']:[]),old==null?'나이 확인 필요':'만 '+old+'세'].map(nb).join(' · ')+' <button type="button" class="link" data-myed="'+(old==null&&st&&st!=='x'?'s0':'s3')+'">바꾸기</button></p>'+(solo&&two?'<p class="mixNote">상대 연봉을 넣으면 두 사람 기준으로 볼 수 있어요.</p>':'')
+ return '<p class="mixNote"><b>'+(solo?'혼자(단독) 기준으로 계산 중':jointLoan()?'두 사람 소득을 합쳐 계산 중':'한 사람 이름으로 계산 중')+'</b><br>'+[st==='y'?'생애최초':st==='n'?'생애최초 아님':'생애최초 확인 필요',...(st==='n'?[HOLDSAY[holdSt()]||'지금 집이 있는지 확인 필요']:[]),old==null?'나이 확인 필요':'만 '+old+'세'].map(nb).join(' · ')+' <button type="button" class="link" data-myed="'+(old==null&&st&&st!=='x'?'s0':'s3')+'">바꾸기</button></p>'+(wedSay()?'<p class="mixNote">'+wedSay()+'</p>':'')+(solo&&two?'<p class="mixNote">상대 연봉을 넣으면 두 사람 기준으로 볼 수 있어요.</p>':'')
 }
 function qualHTML(max){
  const st=firstSt(),old=age(loanMe()),two=!soloOn(),nb=t=>'<span class="nb">'+t+'</span>';
@@ -19638,6 +19646,8 @@ html[data-design] body #p-apt .vsp .vsi[aria-pressed=true] .ck{background:#c3441
 html[data-design] body #p-apt .vsp .vsi[aria-pressed=true]{background:#FFF6F2!important}
 html[data-design] body .longPick button[aria-pressed=true]{background:#fff!important;color:#A83A16!important;border:1.5px solid #FF8F6B!important}
 .offiBud{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6F2;line-height:1.5}.offiBud b{display:block;font-size:17px}.offiBud small{display:block;margin-top:4px;font-size:14px;color:#4E5968}
+#ourDates .regUse{margin:4px 0 0;font-size:14px;line-height:1.5;color:#4E5968}
+html body #ourDates .dateStage{grid-template-columns:repeat(auto-fit,minmax(5.4em,1fr))}
 </style>
 </body>
 </html>

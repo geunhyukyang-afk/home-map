@@ -318,7 +318,7 @@ const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));ret
 let autoKey='',autoVal=null;
 function auto(){
  const own=amount('own'),mon=S.k==='wol'?amount('mon')||0:0;if(!window.X_rentLoan||Number.isNaN(own))return null;
- const k=JSON.stringify([own,S.sg,S.size,mon]);
+ const k=JSON.stringify([own,S.sg,S.size,mon,window.X_wedSay?.()]);
  if(k!==autoKey||!autoVal){autoKey=k;autoVal=window.X_rentLoan(own,S.sg,{big:S.size==='x',rent:mon*24})}
  return autoVal
 }
@@ -347,7 +347,7 @@ function loanPick(b){
 }
 function loanNote(b){
  const A=b.A;if(!A?.max||!b.loan)return '';
- return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
+ return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'',A.joint?window.X_wedSay?.()||'':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
 }
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
@@ -762,6 +762,7 @@ function click(e){
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if(d.loto){const n=+d.loto,top=budget().top;S.lo={...S.lo,[S.k]:n>=top&&S.k!=='wol'?null:n};save();const i=dlg.querySelector('[data-lo]');if(i)i.value=n;says();back('[data-loto="'+n+'"]');clearTimeout(wait);wait=setTimeout(search,250)}
+ else if('dates' in d)window.X_openDates?.(()=>{if(dlg)draw(true)});
  else if('inc' in d)incGo(d.inc)
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
