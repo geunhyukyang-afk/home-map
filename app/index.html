@@ -2763,7 +2763,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.183</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.184</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2774,7 +2774,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.183</div></section>');
+    '<div class="version">이집볼까 · v105.184</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3473,7 +3473,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.183.ff940506d138';
+  const installed='v105.184.a2a72a7a8819';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3752,7 +3752,7 @@ document.addEventListener('change',e=>{if(e.target.id==='bage'){store.set('hc-ba
 // 누른 자리 그대로: 화면 이동 버튼(탭·메뉴·바로가기)이 아니면 다시 그려도 스크롤 위치 유지
 let touchEpoch=0;
 for(const name of ['pointerdown','touchstart','touchmove','wheel','keydown'])window.addEventListener(name,()=>touchEpoch++,{capture:true,passive:true});
-const NAVSEL='[data-fdmap],#pfh,#pfv,[data-memo],#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
+const NAVSEL='#sf0 [type=submit],[data-fdmap],#pfh,#pfv,[data-memo],#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
 document.addEventListener('click',e=>{const epoch=++touchEpoch,t=e.target.closest?.('button,[role=button]');if(!t||t.closest(NAVSEL))return;
   const dlg=document.querySelector('#sheet[open]'),y=scrollY,ds=dlg?[dlg.scrollTop,$('sh').scrollTop]:null;
   const fix=()=>{if(dlg){if(Math.abs(dlg.scrollTop-ds[0])>40)dlg.scrollTop=ds[0];if(Math.abs($('sh').scrollTop-ds[1])>40)$('sh').scrollTop=ds[1]}else if(Math.abs(scrollY-y)>40)scrollTo(0,y)};
@@ -6978,7 +6978,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.183';let isAdmin=false;
+const BUILD='v105.184';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7533,6 +7533,12 @@ function moneyIssue(field,message){
 function wholeManwon(raw){
   const value=String(raw??'').trim();
   if(!value)return null;
+  // "3억", "3억 5천", "6천만원"처럼 단위를 적은 값도 만원으로 읽는다. 단위 없는 끝수가 천이나 만 앞에 없으면 만원이다.
+  const said=value.replace(/[\s,]/g,'').match(/^(?:(\d{1,4})억)?(?:(\d)천)?(\d{1,4})?(?:만)?원?$/);
+  if(said&&/[억천만]/.test(value)&&(said[1]||said[2]||said[3])){
+    if(said[2]&&said[3]&&said[3].length>3)return undefined;
+    return (+said[1]||0)*10000+(+said[2]||0)*1000+(+said[3]||0)
+  }
   if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value))return undefined;
   const n=Number(value.replace(/,/g,''));
   return Number.isSafeInteger(n)&&n<=Math.floor(Number.MAX_SAFE_INTEGER/10000)?n:undefined
@@ -9741,7 +9747,14 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
   <label class="stf" for="bkfile">저장한 조건 불러오기</label><small>${window.hcGuest?.()?'':LG?window.hcLinked?.()?'바로 저장돼요. 상대에게는 두 사람 합계만 보이고, 자세히 보일지는 마이에서 정해요.':'내 계정에 저장돼요. 다른 사람에게는 보이지 않아요.':'입력한 내용은 이 기기에만 저장돼요'}</small></form>`}
 // 만원 칸에 적은 수를 칸 이름 옆에 말로 풀어 준다. 자리를 미리 잡아 두어 화면이 밀리지 않는다.
 const moneyBox=t=>t?.matches?.('#sf0 input[name=save],#sf0 input[name^=inc],#pf input[name^=inc-],#pf input[name^=net-],#pf input[name^=asset-],#pf input[name=joint],#pf input[name=monthly]');
-function sayMoney(t){const l=t.closest('label');if(!l)return;const n=/^[\d,\s]+$/.test(t.value)?Number(t.value.replace(/\D/g,'')):0;if(n>0)l.dataset.won=kr(n)+'원';else delete l.dataset.won}
+function sayMoney(t){const l=t.closest('label');if(!l)return;const n=wholeManwon(t.value.trim())??0;if(n>0)l.dataset.won=kr(n)+'원';else delete l.dataset.won;
+  // 만원 칸에 원으로 적은 듯한 값(100억 이상)은 고친 값을 단추로 보여 준다. 스스로 바꾸지는 않는다.
+  let b=l.querySelector('.wonFix');const fix=n>=1e6&&n%10000===0?n/10000:0;
+  const s=l.querySelector('small');if(s)s.style.display=fix?'none':'';
+  if(!fix){b?.remove();return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='wonFix';s?s.before(b):l.append(b)}
+  b.dataset.v=fix;b.textContent=kr(fix)+'원으로 바꾸기'}
+document.addEventListener('click',e=>{const b=e.target.closest?.('.wonFix');if(!b)return;e.preventDefault();const i=b.closest('label')?.querySelector('input');if(!i)return;i.value=b.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))});
 for(const type of ['input','focusin'])document.addEventListener(type,e=>{if(moneyBox(e.target))sayMoney(e.target)});
 let intakeSaving=false;
 async function startSave(f){
@@ -9801,7 +9814,8 @@ async function startSave(f){
       }
       if(valid()){
         toast('조건을 저장했어요.');
-        if(tab==='apt'&&hcIntake){
+        // 저장된 값이 먼저 도착하면 그리는 쪽이 hcIntake를 이미 끈다.
+        if(tab==='apt'&&AVW==='list'){
           document.activeElement?.blur();hcIntake=false;if(backToVs){backToVs=false;AVW='rank';RK='vs'}
           if(PRO)renderApt();
           scrollTo(0,0)
@@ -18499,6 +18513,7 @@ html[data-design] body .answer.one{grid-template-columns:1fr}html[data-design] b
 html[data-design] body .tight h3{background:none!important;box-shadow:none!important}
 html[data-design] body .contractHead small a{padding:6px 0;margin:-6px 0;display:inline;min-height:0}
 html[data-design] body :is(#sf0,#pf) label:has(>input[inputmode=numeric]){position:relative}
+html[data-design] body label .wonFix{display:block;width:max-content;max-width:100%;border:0;background:none;padding:0;min-height:0;height:auto;font-size:13px;line-height:1.5;font-weight:700;color:var(--citrus);text-decoration:underline;text-underline-offset:3px}
 html[data-design] body :is(#sf0,#pf) label[data-won]::before{content:attr(data-won);position:absolute;right:2px;top:0;font-size:16px;font-weight:700;color:var(--citrus)}
 #inWait .intake i{display:block;height:76px;border-radius:12px;background:#F2F4F6}
 html[data-design] body #inWait{background:none!important;border:0;box-shadow:none;padding:0}html[data-design] body #inWait .inHead{padding:22px 2px 0}html[data-design] body #inWait .inHead h3{font-size:24px;line-height:1.35}html[data-design] body #inWait .intake{display:grid;gap:18px;background:#fff;border-radius:20px;padding:20px 18px}
