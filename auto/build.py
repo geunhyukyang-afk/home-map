@@ -1,8 +1,4 @@
-import os,json,re,glob,hashlib,collections,urllib.request,urllib.parse,time,concurrent.futures as cf
-K=os.environ.get('KAKAO_REST_KEY','').strip()
-if not K and os.path.exists('worker/wrangler.jsonc'):
-    # The login app's client id is already public in this repository and also works for address lookup.
-    K=(re.search(r'"KAKAO_REST_KEY"\s*:\s*"([0-9a-f]{32})"',open('worker/wrangler.jsonc').read()) or ['',''])[1]
+import os,json,re,glob,hashlib,collections,time
 C=json.load(open('auto/codes.json'))
 SH={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'}
 def sido(cd,full):
@@ -54,33 +50,9 @@ for f in glob.glob('app/nat/[0-9]*.json')+glob.glob('app/nat/v[0-9]*.json'):
         if '/v' in f:e.update(exact=True,nat=1,ty='빌라');e.setdefault('identity',e['id'][1:])
         OLD[e['id']]=e
 print('재사용',len(OLD),flush=True)
-cutoff=time.monotonic()+900
-from address import query,locate,Refused
-from threading import Event
-failed=Event()
-# Lots already looked up survive between hourly runs; None means the lot had no single match.
-GEO=Path('auto/x/geo.json')
-try:geo=json.loads(GEO.read_text())
-except (OSError,ValueError):geo={}
-later=0
-def kk(u):
-    if failed.is_set() or time.monotonic()>cutoff:raise RuntimeError('address build stopped')
-    try:return query(u,K)
-    except Refused:
-        failed.set()
-        raise
-def place(cd,full,umd,jb):
-    key='|'.join((cd,umd,jb))
-    if key not in geo:
-        ll=locate(kk,full[0],full[1],umd,jb,cd);st=''
-        if ll:
-            s=kk(f'https://dapi.kakao.com/v2/local/search/category.json?category_group_code=SW8&x={ll[1]}&y={ll[0]}&radius=3000&sort=distance&size=1').get('documents') or []
-            if s:
-                n0=s[0]['place_name'].split(' ')[0];st=n0[:-1] if n0.endswith('역') else n0
-        geo[key]=[ll,st] if ll else None
-    return geo[key]
+# Positions come only from public data that may be stored; Kakao does not allow keeping its search results.
+from spots import settle
 def one(c):
-    global later
     (cd,umd,jb,nm,vl),ar,t=c;full=C[cd]
     i0,identity=identify(c[0][:4],vl,OLD)
     if i0 in OLD:
@@ -92,30 +64,22 @@ def one(c):
         if YR.get(c[0]):o['y']=YR[c[0]]
         sd=sido(cd,full[0])
         if sd=='광주':o['rg']='광주 '+full[1]+' '+umd.split(' ')[-1]
-        return sd,o
+        return sd,settle(o,umd)
     # 위치를 모르는 단지도 신고된 거래는 사실이다. 좌표 없이 따로 담아 목록과 검색에 먼저 보인다.
-    if K:
-        try:found=place(cd,full,umd,jb)
-        except RuntimeError:later+=1;found=None
-    else:later+=1;found=None
-    ll,st=found or (None,'')
     sd=sido(cd,full[0]);sg=full[1].split(' ')
     rg=(sg[0].rstrip('시군') if sd in('경기','충남','충북','경남','경북','전남','전북','강원') and len(sg[0])>2 else sd)+(' '+sg[1] if len(sg)>1 else (' '+sg[0] if sd not in('경기','충남','충북','경남','경북','전남','전북','강원','세종') else ''))+' '+umd.split(' ')[-1]
-    e=dict(id=i0,identity=identity,n=nm,rg=rg.strip(),ll=ll,yr=t[-1][2],ar=ar,tr=[trade(x) for x in t],nat=1,sg=cd)
-    if st:e['st']=st
+    e=dict(id=i0,identity=identity,n=nm,rg=rg.strip(),yr=t[-1][2],ar=ar,tr=[trade(x) for x in t],nat=1,sg=cd)
     if SZ.get(c[0]):e['sz']=SZ[c[0]]
     if YR.get(c[0]):e['y']=YR[c[0]]
     e.update(jb=jb,exact=True)
-    if not ll:del e['ll'];e['um']=umd
+    e['um']=umd;settle(e,umd)
     if vl:e['ty']='빌라'
     return sd,e
 out=collections.defaultdict(list);unplaced=collections.defaultdict(list);done=0
-with cf.ThreadPoolExecutor(12) as ex:
-    for r in ex.map(one,cand):
-        done+=1
-        if done%1000==0:print(done,flush=True)
-        if r:(out if 'll' in r[1] else unplaced)[r[0]].append(r[1])
-GEO.write_text(json.dumps(geo,ensure_ascii=False,separators=(',',':')))
+for r in map(one,cand):
+    done+=1
+    if done%1000==0:print(done,flush=True)
+    if r:(out if 'll' in r[1] else unplaced)[r[0]].append(r[1])
 # A complex with no report inside the window keeps its older real trades. If its last trade falls inside
 # the window but is gone from the source, it was cancelled or corrected, so it is dropped.
 start=min(Path(f).stem[-6:] for f in window)[2:];start=start[:2]+'.'+start[2:]
@@ -123,7 +87,7 @@ now_ids={e['id'] for rows in out.values() for e in rows};kept=0
 for i,o in OLD.items():
     if i not in now_ids and o.get('identity') and o.get('exact') and o['tr'][-1][0][:5]<start:out[sido(o['sg'],C[o['sg']][0])].append(o);kept+=1
 print('최근 신고 없음, 이전 거래 유지',kept,flush=True)
-print('위치 확인 다음 차례',later,flush=True)
+print('공공 자료로 자리를 찾은 단지',sum('spot' in e for rows in out.values() for e in rows),flush=True)
 os.makedirs('app/nat',exist_ok=True);idx={}
 from homes import attach
 print('세대수와 층수를 이은 단지',sum(attach(e,e.get('ty')=='빌라') for source in (out,unplaced) for rows in source.values() for e in rows),flush=True)
@@ -140,7 +104,7 @@ for rows in out.values():
 if not seen or len(seen)<.95*len(OLD) or any(newcounts[k]==0 or (n>=20 and newcounts[k]<.8*n) for k,n in oldcounts.items()):
     raise RuntimeError('large data reduction, review before publishing')
 hold=len(cand)-len(seen)
-changed=dict(at=time.strftime('%y.%m.%d %H:%M',time.gmtime(time.time()+32400)),later=later,hold=hold-later,apt=0,villa=0,addApt=len(seen-OLD.keys()),addVilla=0)
+changed=dict(at=time.strftime('%y.%m.%d %H:%M',time.gmtime(time.time()+32400)),later=0,hold=hold,apt=0,villa=0,addApt=len(seen-OLD.keys()),addVilla=0)
 print('No mapped coordinates',hold)
 # A district whose complexes all lack coordinates still has real trades. It gets a map position from its schools.
 from center import school_places,center

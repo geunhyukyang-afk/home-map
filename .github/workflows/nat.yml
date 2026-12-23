@@ -33,7 +33,6 @@ jobs:
           RIGHTS_KEY: ${{ secrets.RIGHTS_KEY }}
           RENT_KEY: ${{ secrets.RENT_KEY }}
           VILLA_RENT_KEY: ${{ secrets.VILLA_RENT_KEY }}
-          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
           APPLY_KEY: ${{ secrets.APPLY_KEY }}
         run: python3 auto/check_sources.py
   turn:
@@ -112,7 +111,6 @@ jobs:
       - name: 전체 수신 완료 후 생성 및 품질 확인
         if: steps.ingest.outputs.ready == 'true'
         env:
-          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: timeout 20m python3 auto/build.py
       - uses: actions/cache/save@v4
         timeout-minutes: 6
