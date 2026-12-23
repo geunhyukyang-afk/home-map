@@ -124,26 +124,6 @@ def number(v):
     try:return int(float(str(v).strip()))
     except ValueError:return None
 
-def managed(entry,base,detail,places):
-    """One complex from the management-information system. Blank stays blank; 0 spaces in both means not entered.
-
-    kaptdaCnt counts one size band twice for many complexes (대곡9단지 2,696 for 1,348 homes), so hoCnt is used."""
-    if base['kaptCode']!=entry['kaptCode'] or detail['kaptCode']!=entry['kaptCode']:raise ValueError('complex mismatch')
-    code=entry.get('bjdCode') or '';names=[(entry.get(k) or '').strip() for k in ('as1','as2','as3','as4')]
-    now=places.current(code,*names)
-    addr=(base.get('kaptAddr') or '').strip();name=(entry.get('kaptName') or '').strip()
-    tail=addr[:-len(name)].strip() if name and addr.endswith(name) else addr
-    last=tail.split()[-1] if tail else '';words=tail.split()
-    place=lot(('산 ' if len(words)>1 and words[-2]=='산' else '')+last)
-    up,down=number(detail.get('kaptdPcnt')),number(detail.get('kaptdPcntu'))
-    ev=[number(detail.get('groundElChargerCnt')),number(detail.get('undergroundElChargerCnt'))]
-    used=str(base.get('kaptUsedate') or '')
-    row=dict(k=entry['kaptCode'],n=name,b=now or '',l=place,hh=number(base.get('hoCnt')) or None,d=number(base.get('kaptDongCnt')) or None,
-        u=used[:6] if re.fullmatch(r'(19|20)\d{6}',used) else None,heat=(base.get('codeHeatNm') or '').strip() or None,
-        hall=(base.get('codeHallNm') or '').strip() or None,by=(base.get('kaptBcompany') or '').strip() or None,
-        park=(up or 0)+(down or 0) or None,ev=sum(x or 0 for x in ev) or None)
-    return {k:v for k,v in row.items() if v is not None}
-
 def floors(rows,homes):
     """{complex: [floors of the tallest building, of the lowest, buildings with a known count]}"""
     size={r[7]:(c,r[3]) for c,towns in homes.items() for _,rs in towns.values() for r in rs}
