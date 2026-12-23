@@ -2715,7 +2715,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.147</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.148</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2726,7 +2726,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.147</div></section>');
+    '<div class="version">이집볼까 · v105.148</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3425,7 +3425,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.147.03d9903cb48b';
+  const installed='v105.148.10b86715a906';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6878,7 +6878,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.147';let isAdmin=false;
+const BUILD='v105.148';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7245,6 +7245,22 @@ document.addEventListener('click',e=>{
   calcAt=null;price.value=Number(b.dataset.price)/10000;price.dataset.manual='true';calc2();
   $('cres').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 });
+// 소득을 모를 때: 빌릴 돈을 넣으면 한 달에 갚을 돈만 셈한다. 얼마까지 빌릴 수 있는지는 말하지 않는다.
+const LOANTRY={amt:null,rate:null,gap:null};
+const loanTryOut=(L,r,y)=>L>0&&r!==null?'매달 <b>'+won(Math.round(mpay(L,r,y*12)))+'</b>':L>0?'금리를 숫자로 입력해 주세요':'빌릴 돈을 숫자로 입력해 주세요';
+function loanTryHTML(q,known,y){
+  const gap=known&&q.best.gap<0?Math.ceil(-q.best.gap):null;
+  if(LOANTRY.gap!==gap){LOANTRY.gap=gap;LOANTRY.amt=null}
+  const L=LOANTRY.amt??gap,r=LOANTRY.rate??BK[1];
+  return `<section class="loanTry" data-years="${y}"><h3>빌리면 매달 얼마일까요?</h3><div><label>빌릴 돈 (만원)<input data-loantry="amt" inputmode="numeric" value="${L??''}" placeholder="예: 20000"></label><label>금리 (%)<input data-loantry="rate" inputmode="decimal" value="${r}"></label></div><p role="status">${loanTryOut(L,r,y)}</p><small>${y}년 동안 매달 같은 금액을 갚을 때예요. ${BK[1]}%는 ${esc(BK[0])} 금리예요(${esc(BK[3])}).<br>얼마까지 빌릴 수 있는지는 소득을 입력하면 나와요.</small><button type="button" class="goRide" ${PRO?'data-myed="s0"':'data-start-home'}>내 조건 입력하기</button></section>`
+}
+document.addEventListener('input',e=>{
+  const f=e.target.closest?.('[data-loantry]');if(!f)return;
+  const box=f.closest('.loanTry'),k=f.dataset.loantry,t=f.value.trim(),v=k==='amt'?readMan(t):/^\d{1,2}(\.\d{1,3})?$/.test(t)?Number(t):null;
+  f.setAttribute('aria-invalid',String(!!t&&v===null));LOANTRY[k]=t?v:null;
+  const at=n=>{const x=box.querySelector('[data-loantry='+n+']').value.trim();return n==='amt'?readMan(x):/^\d{1,2}(\.\d{1,3})?$/.test(x)?Number(x):null};
+  box.querySelector('[role=status]').innerHTML=loanTryOut(at('amt'),at('rate'),Number(box.dataset.years))
+});
 function qHTML(q,sub,lite,known=q.cash>0,reason=""){
   if(q.best.cashOnly){
    const o=q.best,g=o.gap;
@@ -7370,11 +7386,11 @@ function calc2(){
  if(message){el.replaceChildren();return}
  const ar=b?window.XB_AR?.()||null:null;
  const q=quote(CK,P,cash,y,null,ar,true);
- const pick=b?calcOn(P,ar):null;
+ const pick=b?calcOn(P,ar):null,tryLoan=b&&q.best.cashOnly&&!(known&&q.best.free)&&!(known&&q.best.gap>=0)&&!incSum()&&!noBorrowing();
  if(pick&&origin)origin.textContent=pick.n+' · 최근 신고 실거래';
  el.innerHTML=(b?calcPicks(pick):'')+`<div class="calcIntro">${pick?'<b class="calcName">'+esc(pick.n)+'</b>':''}${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.free?'대출 없이 계산':q.best.cashOnly?'대출 미반영':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'면적 미입력 · 85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
-  +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+SL('calc-res',CK,P,cash,y,ar)
-  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(false)+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
+  +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+(tryLoan?loanTryHTML(q,known,y):'')+SL('calc-res',CK,P,cash,y,ar)
+  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(false)+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
 }
 // ── 계획: 혼인신고 시점과 저축에 따라 살 수 있는 값 ──
 const LWED=[['done','혼인신고 함'],['6','6개월 안'],['12','1년 안'],['24','2년 안'],['','미정']];
@@ -8558,30 +8574,7 @@ const NEWS={upd:'2026.12.16',mk:{mupd:'26.12.07',mood:[['경기',43.8,-1.3],['�
   ['25.10','서울 전역·경기 12곳 규제','up','대출 막힌 수요가 남양주·구리로'],
   ['25.08','GTX-B 착공 (2030 개통 목표)','up','평내호평·별내 호재 · 지연 가능'],
   ['25.06','수도권 주담대 최대 6억','mix','5억 집은 영향 거의 없어요']],
- rg:[['덕소·와부','추천','g',['덕소역 경의중앙선','6호선 연장 추진','새 택지·인프라','비규제'],['배차 간격 길어요','택지 착공 늦을 수도'],'와부'],
-  ['평내호평','검토','b',['GTX-B 2030','비규제'],['GTX 지연 가능','평내 새 아파트 공급'],'평내'],
-  ['진접·별내','검토','b',['4호선 진접선','별내선 연장 추진'],['왕숙 입주 28년 하반기부터','서울까지 멀어요'],'진접'],
-  ['구리','보류','r',['8호선 개통 · 잠실 20분대'],['규제 + 토허제(27.12까지)','올해 14% 올라 비싸요'],'구리'],
-  ['경기 광주','추천','g',['두 회사 중간 · 차 35~40분','경강선 · 판교 가까움','비규제'],['역까지 버스인 단지 많아요','27년 입주 약 2천 세대'],'광주'],
-  ['이천','검토','b',['경강선 이천역','SK하이닉스 수요','비규제'],['사용자B 회사 차 55분'],'이천'],
-  ['용인 처인','보류','r',['사용자A 회사 15분','반도체 클러스터'],['사용자B 회사 1시간+','구축 많아요'],'처인'],
-  ['수원 영통·망포','보류','r',['삼성 반도체 수요'],['규제지역','지역난방 많아요'],'수원'],
-  ['용인 기흥','보류','r',['반도체 클러스터'],['26.7 규제 + 토허제'],'용인']],
- top:[['dsi','4.5억 · 덕소역 2분 · 차로 사용자B 18분 · 사용자A 55분'],['tgs','4.6억 · 2022 신축 · 차로 두 회사 모두 35~40분'],['dj3','5억 · 덕소역 3분 · 예산보다 조금 비싸요']],
- v:{dsi:['추천','g',['덕소역 도보 2분','4.5억대 · KB 시세 근처','외벽·조경 관리 깔끔','한강 보이는 동 있어요'],['주차 세대당 0.7대','1996년 · 배관 교체 여부 집마다 달라요'],['단지 조용하고 쾌적','외벽 도색 깔끔'],['밤엔 주차 자리 없을 때 많아요','30년차 배관 꼭 확인'],'https://realty.daangn.com/complexes/14758501/reviews/9414'],
-  dj3:['검토','b',['덕소역 도보 3분','계단식 · 개별난방','KB 4.8억'],['최근 거래 5억 넘어 예산 위','KB보다 비싸게 사면 차액 현금','1998년 · 주차 0.78대'],[],[]],
-  hwu:['검토','b',['1,488세대 대단지','3.7~4.9억 · 층마다 차이 커요'],['덕소역까지 거리 확인(도곡리)','1998년 구축'],[],[]],
-  jlc:['검토','b',['2009년 · 덜 낡음','사용자B 회사 차 18분','매물 29개 · 전용 59㎡ 3.5억(15층) · 84㎡ 3.7억부터(2층)','전용 59㎡ KB 3.35억 · 전세 2.18억(전세가율 62%)','관리비 월 평균 16.4만 · 장현초 도보 10분'],['사용자A 회사 차 65분','역까지 거리 확인'],['채광·자재 좋아요','하자 없어요'],[]],
-  hst:['검토','b',['3억대 · 제일 싸요','GTX-B 평내호평 (2030 목표)'],['난방 확인','1998년 구축'],[],[]],
-  igp:['보류','r',['8호선으로 잠실 가까워짐'],['규제 + 토허제 (실거주 의무)','정보 부족'],[],[]],
-  ytd:['보류','r',['영통 생활권'],['규제지역','사용자B 회사 차 1시간+'],[],[]],
-  pmo:['보류','r',['2022 신축','GTX-B'],['5억 넘게 거래','역 15분'],[],[]],
-  wbi:['보류','r',['역 2분','2018 신축'],['26.7 규제 + 토허제','사용자B 회사 차 1시간'],[],[]],
-  tgs:['추천','g',['2022 신축 · 개별난방','두 회사 차 35~40분','주차 여유 · 태전IC 가까움','비규제'],['단지 안 초등학교 없음','상가 등 생활 인프라 부족','역까지 버스'],['주차하기 좋아요','IC 가까워 운전 편해요','신축이라 깨끗'],['초등학교가 없어요','한파 때 세탁기 배관 언 적 있어요'],'https://realty.daangn.com/complexes/14077258'],
-  cwm:['검토','b',['84㎡(34평)가 4.5억','초월역 도보 10분','두 회사 중간'],['난방 확인','최근 거래 26.5월 · 한 건뿐'],[],[]],
-  hie:['검토','b',['2026 신축 · 3.7억','이천역 약 1km'],['사용자B 회사 차 55분','난방 확인'],[],[]],
-  kjh:['보류','r',['2.8억 · 아주 싸요','사용자A 회사 15분'],['1995년 구축','사용자B 회사 1시간+'],[],[]],
-  mpb:['제외','k',['반도체 수요'],['지역난방','규제지역'],[],[]]},
+ rg:[],top:[],v:{},
  md:[['기사','세계일보','주담대 평균금리 1년 새 4.2→5.1%','대출 이자 부담 확대','https://www.segye.com/newsView/20261127507676','b'],
   ['기사','딜사이트','주담대 변동금리가 고정금리 추월','현재 고정형이 유리할 수 있음','https://dealsite.co.kr/articles/174755','b'],
   ['영상','유튜브','덕소의 미래 전망','덕소 재부상 주장 · 개인 의견','https://www.youtube.com/watch?v=sLF070-1b1Q','g'],
@@ -18355,6 +18348,7 @@ html[data-design] body #p-ben .cgh~div{background:#fff;border-radius:16px;paddin
 html[data-design] body #p-ben .cgh~div .bst2 :is(em,button){min-height:44px;background:#F2F4F6;color:#191F28}
 html[data-design] body #p-ben .allc>summary{display:flex!important;align-items:center;flex-wrap:nowrap}html[data-design] body #p-ben .allc>summary::after{flex:none;margin-left:auto}html[data-design] body #p-ben .allc>summary small{min-width:0;word-break:keep-all}
 html[data-design] body #p-ben .cgh~div>details>summary{word-break:keep-all}html[data-design] body #p-ben .cgh~div>details>summary .pk{flex:none;max-width:none;overflow:visible;text-overflow:clip}
+.loanTry{margin-top:12px;padding:20px;border-radius:20px;background:#fff;box-shadow:var(--np-shadow);color:#211D2C}.loanTry h3{margin:0 0 12px;font-size:17px}.loanTry div{display:grid;grid-template-columns:3fr 2fr;gap:12px}.loanTry label{font-size:13px;font-weight:600;color:#4E485E;min-width:0}.loanTry input{display:block;width:100%;min-width:0;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:700}.loanTry input[aria-invalid=true]{border-color:#C8442B}.loanTry p{margin:14px 0 6px;font-size:16px}.loanTry p b{font-size:26px;letter-spacing:-.03em}.loanTry small{display:block;margin-bottom:14px;font-size:13px;line-height:1.55;color:#4E485E;word-break:keep-all}
 .calcNext{margin-top:12px}
 html[data-design] body :is(.bankUse,.bankGo){display:block;width:100%;min-height:52px;margin:12px 0 0;padding:10px 14px;border:0;border-radius:14px;background:#F2F4F6;color:#191F28;font:inherit;font-size:15px;font-weight:700;line-height:1.45;text-align:center;word-break:keep-all}.bankUse b,.bankUse small{display:block}.bankUse small{margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}.bankRows small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}
 .loanAnswer{margin:12px 0;padding:18px 16px;border-radius:16px;background:#FFFFFF;color:#191F28;word-break:keep-all}.loanAnswer h3{margin:0 0 10px;font-size:21px;line-height:1.35}.loanAnswer h3 em{font-style:normal;color:#A33A18;white-space:nowrap}.loanAnswer p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:7px 0;font-size:15px}.loanAnswer p span{min-width:0}.loanAnswer p b{flex:none;white-space:nowrap}.loanAnswer small i{font-style:normal;white-space:nowrap}.payTest p b{flex:none}.payTest p span{min-width:0}.ckt p.plain{grid-template-columns:minmax(0,1fr) auto}.loanAnswer small{display:block;font-size:13px;line-height:1.45;color:#4E5968}.loanAnswer .sum{margin-top:4px;padding-top:11px;border-top:1px solid #D9DEE4;font-weight:700}.loanAnswer .sum b{font-size:18px}
