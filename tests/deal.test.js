@@ -43,3 +43,8 @@ assert(n({reg:false})===ids.length-2&&n({reg:null})===ids.length&&n({first:false
 // 아직 나누지 않은 목록도 그린다
 assert.strictEqual(D.plan([{k:'price',t:'시세',d:'값'}])[0].subs[0].k,'all');
 console.log('할 일',ids.length,'개, 모두 통과');
+// 지금 집 계약을 알리는 기간: 국토교통부 예(2022-12-10에 끝나면 2022-10-10 0시 전까지)와 달 끝
+assert.deepStrictEqual(D.lease('2022-12-10','2022-06-09'),{end:'2022-12-10',from:'2022-06-10',by:'2022-10-09',st:'wait'});
+for(const [t,st] of [['2022-06-10','now'],['2022-10-09','now'],['2022-10-10','late'],['2022-12-10','late'],['2022-12-11','end']])assert.strictEqual(D.lease('2022-12-10',t).st,st);
+assert.strictEqual(D.lease('2027-04-30','2026-12-23').by,'2027-02-27');
+assert.strictEqual(D.lease('','2026-12-23'),null);

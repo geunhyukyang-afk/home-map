@@ -12,7 +12,9 @@
      생애최초 취득세 감면: 2026-01-01부터 석 달 안 전입 조건이 없어지고 3년 안에 팔거나 세를 주면 다시 낸다(금천구청)
      수도권과 규제지역 주담대는 6개월 안 전입: 금융위원회 2025-06-27
      디딤돌 신청 때와 1개월 안 전입: KB국민은행 디딤돌 안내(주택도시기금 취급 은행)
-     세 든 집 해지는 알린 날부터 3개월: 찾기쉬운 생활법령정보(묵시의 갱신) */
+     세 든 집 해지는 알린 날부터 3개월: 찾기쉬운 생활법령정보(묵시의 갱신)
+     세 든 집을 이어 갈지 알리는 때: 2020-12-10 이후 맺거나 갱신한 계약은 끝나기 6개월 전부터 2개월 전까지(주택임대차보호법 6조).
+       국토교통부 설명은 2022-12-10에 끝나는 계약이면 2022-10-10 0시 전에 닿아야 한다고 하므로 마지막 날은 하루 앞선 10월 9일이다. */
 (function(root){
 'use strict';
 const LAW={
@@ -33,7 +35,7 @@ const BUY=[
   {k:'limit',t:'예산 확인',d:'대출 한도와 매달 상환액부터 확인해요.',b:'상환액 계산하기',go:'data-gdcalc'},
   {k:'debt',t:'기존 대출 정리',d:'신용대출과 할부가 있으면 한도가 줄어요.'},
   {k:'bank',t:'은행 두 곳 이상 상담',d:'같은 사람도 은행마다 한도와 금리가 달라요.',b:'상담 내용 입력하기',go:'data-gdbank'},
-  {k:'home',t:'지금 집 계약 종료일',d:'자동 연장된 계약은 해지를 알리고 3개월 뒤에 끝나요.',only:'rent',src:LAW.lease}]},
+  {k:'home',t:'지금 집 계약 종료일',d:'자동 연장된 계약은 해지를 알리고 3개월 뒤에 끝나요.',b:'종료일 입력하기',go:'data-lease',only:'rent',src:LAW.lease}]},
  {k:'visit',t:'집 방문',subs:[
   {k:'see',t:'집 안 상태 확인',d:'누수, 수압, 채광, 소음을 확인해요.',b:'방문 체크하기',go:'data-gdvisit'},
   {k:'time',t:'다른 시간대에 재방문',d:'낮과 밤, 출근 시간의 분위기가 달라요.',b:'방문 순서 짜기',go:'data-avw="route"'},
@@ -100,6 +102,12 @@ function plus(s,n){
   d.setUTCDate(Math.min(at,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));
   return d.toISOString().slice(0,10)
 }
+// 지금 사는 집 계약이 e에 끝날 때 알리는 기간. st: wait 아직, now 알릴 때, late 지남, end 계약이 끝남
+function lease(e,today){
+  if(!real(e))return null;
+  const from=plus(e,'-6m'),by=plus(plus(e,'-2m'),-1);
+  return {end:e,from,by,st:today>e?'end':today>by?'late':today>=from?'now':'wait'}
+}
 const left=(s,today)=>Math.round((Date.parse(s+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/864e5);
 const has=(c,k,s)=>!!(c&&(c[k]||c[k+'.'+s]));
 
@@ -156,6 +164,6 @@ function flip(c,step,k,on){
   if(out[step.k]){const at=out[step.k];delete out[step.k];for(const x of step.subs)out[step.k+'.'+x.k]??=at}
   delete out[id];return out
 }
-const api={BUY,WARN,ASK,KIND,STATE,plan,merge,flat,todo,when,plus,left,real,has,flip,fromOld,stay};
+const api={LAW,lease,BUY,WARN,ASK,KIND,STATE,plan,merge,flat,todo,when,plus,left,real,has,flip,fromOld,stay};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMDeal=api;
 })(typeof window==='object'?window:globalThis);
