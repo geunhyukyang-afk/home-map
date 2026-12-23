@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.280</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.281</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.280</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.281</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.280.695fd619c8b8';
+  const installed='v105.281.6fae88697a8e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4078,7 +4078,7 @@ const dayBox=e=>entryPhase(e.x).key!=='closed'&&!/발표|계약/.test(e.lab)||pe
 function renderWeek(){
   const end=add(wk,6);
   const ys=end.getFullYear()!==wk.getFullYear();
-  $('range').textContent=`${wk.getFullYear()}년 ${wk.getMonth()+1}월 ${wk.getDate()}일 – ${ys?end.getFullYear()+'년 ':''}${ys||end.getMonth()!==wk.getMonth()?end.getMonth()+1+'월 ':''}${end.getDate()}일`;
+  $('range').innerHTML=`<span class="nb">${wk.getFullYear()}년</span> <span class="nb">${wk.getMonth()+1}월 ${wk.getDate()}일 – ${ys?end.getFullYear()+'년 ':''}${ys||end.getMonth()!==wk.getMonth()?end.getMonth()+1+'월 ':''}${end.getDate()}일</span>`;
   $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(wk,i),k=K(d),ev=on(k);
     return `<button aria-pressed="${k===sel}" class="day${k===TODAY?' today':''}${k===sel?' sel':''}${d.getDay()===0?' sun':''}" data-d="${k}" aria-label="${md(d)} 일정 ${ev.length}건"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span><i class="${ev.some(e=>e.hot)?'hot':ev.length?'on':''}"></i></button>`}).join('');
   const cw=K(wk)===K(mon(now));
@@ -7134,7 +7134,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.280';let isAdmin=false;
+const BUILD='v105.281';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8801,7 +8801,7 @@ const eul=t=>{const n=String(t||'').charCodeAt(String(t||'').length-1)-44032;ret
 const farJobs=()=>{const L=commuters().map(w=>[w,officePoint(w)]).filter(x=>x[1]);return L.length===2&&L.every(([w])=>seeW(w))&&crowKm(L[0][1],L[1][1])>80?L:null};
 function farJobsHTML(){
  const L=farJobs();if(!L)return '';
- return '<div class="qualAsk farJobs" role="group" aria-label="먼저 볼 직장"><b>두 직장이 직선 '+Math.round(crowKm(L[0][1],L[1][1])).toLocaleString()+'km 떨어져 있어요</b><div>'+L.map(([w,o])=>[w,nearSg(o)]).filter(x=>x[1].length).map(([w,S])=>'<button type="button" data-jobnear="'+S.join()+'" aria-pressed="'+(S.join()===NATSEL.join())+'">'+esc((v=>/^(서울|부산|대구|인천|광주|대전|울산|세종)$/.test(v[0])||!v[1]?v[0]:v[1].replace(/(시|군)$/,''))(areaLabel(S[0]).split(' ')))+' 근처</button>').join('')+'</div><small>한쪽을 먼저 볼 수 있어요. 고르지 않으면 양쪽을 번갈아 보여 드려요.</small></div>'
+ return '<div class="qualAsk farJobs" role="group" aria-label="먼저 볼 직장"><b>두 직장이 직선 '+Math.round(crowKm(L[0][1],L[1][1])).toLocaleString()+'km 떨어져 있어요</b><div><button type="button" data-jobnear="'+areaNear('work').join()+'" aria-pressed="'+L.every(([,o])=>nearSg(o).some(c=>NATSEL.includes(c)))+'">양쪽 모두</button>'+L.map(([w,o])=>[w,nearSg(o)]).filter(x=>x[1].length).map(([w,S])=>'<button type="button" data-jobnear="'+S.join()+'" aria-pressed="'+(S.join()===NATSEL.join())+'">'+esc((v=>/^(서울|부산|대구|인천|광주|대전|울산|세종)$/.test(v[0])||!v[1]?v[0]:v[1].replace(/(시|군)$/,''))(areaLabel(S[0]).split(' ')))+' 근처</button>').join('')+'</div></div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-jobnear]');if(!b)return;
@@ -10701,10 +10701,10 @@ function natStatusLoad(){natJSON('status').then(s=>{if(Array.isArray(s?.regions)
 function natLive(){
  if(!NAT)return '<div data-natlive hidden></div>';
  const num=n=>Number(n||0).toLocaleString(),all=Object.values(NAT.d).flatMap(v=>Object.values(v.sg)),villa=all.reduce((s,x)=>s+areaCount(x,'villa'),0),apt=all.reduce((s,x)=>s+areaCount(x,'apt'),0),office=all.reduce((s,x)=>s+areaCount(x,'offi'),0);
- const s=natStatus,p=s?.published,busy=s&&!s.done,plus=n=>n>0?' <em>+'+num(n)+'</em>':'';
+ const s=natStatus,p=s?.published,busy=s&&!s.done,plus=n=>n>0?' <em>새로 '+num(n)+'</em>':'',nb=t=>'<span class="nb">'+t+'</span>';
  const [done,total]=s?.regions||[0,1],share=s?Math.round((s.got.apt+s.got.villa)/Math.max(1,s.need.apt+s.need.villa)*100):0;
  return '<div class="natLive" data-natlive role="status"><b><i class="'+(busy?'on':'')+'" aria-hidden="true"></i>'+(busy?'전국 실거래 업데이트 중':'전국 실거래 자료')+'</b>'+
- '<p>지금 볼 수 있는 곳 · 아파트 <strong>'+num(apt)+'</strong>'+plus(p?.addApt)+' · 빌라 <strong>'+num(villa)+'</strong>'+plus(p?.addVilla)+(office?' · 오피스텔 <strong>'+num(office)+'</strong>':'')+'</p>'+
+ '<p>지금 볼 수 있는 곳 · '+nb('아파트 <strong>'+num(apt)+'</strong>'+plus(p?.addApt))+' · '+nb('빌라 <strong>'+num(villa)+'</strong>'+plus(p?.addVilla))+(office?' · '+nb('오피스텔 <strong>'+num(office)+'</strong>'):'')+'</p>'+
  (s&&!s.done?'<div class="natBar" role="progressbar" aria-label="자료 받기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+share+'"><i style="width:'+share+'%"></i></div><p>시군구 '+total+'곳 중 '+done+'곳 다 받음 · 확인 전 아파트 '+num(s.places.apt)+'곳, 빌라 '+num(s.places.villa)+'곳</p>':'')+
  '<small>'+natFresh()+(NAT.archive?'<br>첫 자동 갱신을 준비하고 있어요':'')+'</small></div>'
 }
@@ -19934,6 +19934,8 @@ html[data-design] body #sheet .loanBasis:not(:has(~ #loanError:not(:empty))):not
 #sh:is([data-t=info],[data-t=area]) .shTools{border-top:0!important;margin-top:0!important;padding-top:0!important}
 .farJobs{margin:10px 0 14px}html[data-design] body .farJobs button[aria-pressed=true]{background:#FFF0EB!important;box-shadow:inset 0 0 0 1px #A33A17}
 svg [hidden]{display:none!important}html[data-design] body small.favMoney{display:block!important}html[data-design] body small.favMoney>.favLoan{display:block!important}
+html[data-design] body #hero #gorm{white-space:normal;word-break:keep-all;line-height:1.4}.natLive>b i{background:#FF8F6B}.natLive em{color:#A33A17}
+@media(max-width:360px){#p-us .myHub:has(.myQuick){container:myq/inline-size}@container myq (max-width:17.4em){#p-us #usv .myQuick{grid-template-columns:repeat(2,minmax(0,1fr))}}}
 </style>
 </body>
 </html>
