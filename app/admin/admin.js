@@ -22,7 +22,7 @@ function clear(){
   for(const id of ['metrics','list','question','who','asker','published','preview','status','note','error','page','length','liveState'])$(id).replaceChildren();
 }
 function lock(message,logged=false){
-  epoch++;roleCheck++;pendingEntry=false;resume=kept=null;unwatch();unwatch=()=>{};owner='';clear();
+  epoch++;roleCheck++;pendingEntry=false;resume=kept=null;unwatch();unwatch=()=>{};owner=grade='';clear();
   $('desk').hidden=true;$('lock').hidden=false;$('login').hidden=logged||!auth;$('logout').hidden=!logged;
   text('reason',message)
 }
@@ -30,23 +30,35 @@ function checkRole(snapshot,id){
   const ids=snapshot.exists&&snapshot.data().uids;
   return Array.isArray(ids)&&ids.length===1&&ids[0]===id
 }
+// 총괄은 모두, 운영은 문의와 공지와 배너, 보기는 누구인지 없는 이용 횟수만 본다. 저장 규칙도 같게 막는다.
+let grade='';const RANK={all:'총괄',ops:'운영',view:'보기'},OPEN={ops:['reports','change','notice','promo'],view:['numbers']};
+const may=name=>grade==='all'||!!OPEN[grade]?.includes(name);
+const rankOf=(s,id)=>{const r=s.exists&&s.data().who?.[id];return r==='ops'||r==='view'?r:''};
 async function enter(user){
   lock(user?'관리자 권한을 확인하고 있습니다.':'등록한 Google 계정으로 로그인하세요.',!!user);
   if(!user)return;
   pendingEntry=true;
   if(document.hidden)return;
-  const seq=epoch,ref=db.doc('config/admins');
+  const seq=epoch,list=db.doc('config/admins');
+  let ref=list,mine='all';
   try{
-    const snap=await timed(ref.get(server));
+    let snap=await timed(list.get(server));
     if(seq!==epoch)return;
+    const right=s=>mine==='all'?checkRole(s,user.uid):rankOf(s,user.uid)===mine;
+    if(!checkRole(snap,user.uid)){
+      ref=db.doc('config/roles');snap=await timed(ref.get(server));if(seq!==epoch)return;
+      mine=rankOf(snap,user.uid);if(!mine)throw Error('role')
+    }
     if(document.hidden)return;
     pendingEntry=false;
-    if(auth.currentUser?.uid!==user.uid||!navigator.onLine||snap.metadata?.fromCache||!checkRole(snap,user.uid))throw Error('role');
-    owner=user.uid;
+    if(auth.currentUser?.uid!==user.uid||!navigator.onLine||snap.metadata?.fromCache||!right(snap))throw Error('role');
+    owner=user.uid;grade=mine;
+    for(const b of document.querySelectorAll('[data-tab]'))b.hidden=!may(b.dataset.tab);
     const revoke=()=>{if(seq===epoch)lock('권한을 다시 확인해 주세요.',true)};
-    unwatch=ref.onSnapshot(s=>{if(!s.metadata?.fromCache&&!checkRole(s,user.uid))revoke()},revoke);
+    unwatch=ref.onSnapshot(s=>{if(!s.metadata?.fromCache&&!right(s))revoke()},revoke);
     $('desk').style.visibility='visible';$('desk').hidden=false;$('lock').hidden=true;
-    openTab('overview')
+    if(grade==='all')rulesReady().catch(()=>{});
+    openTab(grade==='all'?'overview':OPEN[grade][0])
   }catch{if(seq===epoch)lock('관리자 권한을 확인할 수 없습니다. 등록 계정과 네트워크를 확인하세요.',true)}
 }
 function init(){
@@ -236,9 +248,9 @@ async function inquiries(){
 let adms=[];
 async function loadMembers(){
  if(members)return members;
- const s=await timed(db.collection('stats').limit(LIMIT).get(server),20000);
- const mine=s.docs.find(d=>d.id===owner)?.data()||{};
- adms=(Array.isArray(mine.adm)?mine.adm:[]).filter(x=>x&&Number.isFinite(x.t)).map(x=>({...x,k:'adm',m:{id:owner,name:mine.name||'관리자'}}));
+ const [s,roles]=await Promise.all([timed(db.collection('stats').limit(LIMIT).get(server),20000),readDoc('config/roles').catch(()=>({}))]);
+ // 관리자가 바꾼 일은 총괄과 등급을 받은 사람의 것만 읽는다. 다른 회원의 문서에 적힌 것은 믿지 않는다.
+ adms=s.docs.filter(d=>d.id===owner||roles.who?.[d.id]==='ops').flatMap(d=>{const v=d.data();return(Array.isArray(v.adm)?v.adm:[]).filter(x=>x&&Number.isFinite(x.t)).map(x=>({...x,k:'adm',m:{id:d.id,name:v.name||'관리자'}}))});
  return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mail:typeof v.mail==='string'?v.mail:'',seen:v.at?.toMillis?.()||0,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)||/^(jeon|wol)[0-3]$/.test(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
 }
 const tag=m=>m.name+' · '+m.id.slice(-4)+(m.id===owner?' (나)':'');
@@ -318,7 +330,7 @@ async function history(id,box){
   out.replaceChildren();
   const L=all.filter(x=>(!term||x.m&&tag(x.m).toLowerCase().includes(term))&&(!kind||kind==='some'&&kindOf(x.k)!=='visit'||x.k!=='quit'&&kindOf(x.k)===kind||kind==='join'&&x.k==='quit'));
   message('최근순 · '+(term||kind?'고른 활동 ':'활동 ')+L.length.toLocaleString('ko-KR')+'건');
-  if(term){const M=list.filter(x=>tag(x).toLowerCase().includes(term)),m=M[0];if(M.length!==1)out.append(el('p',M.length?'맞는 회원 '+M.length+'명입니다. 뒤의 번호까지 적으면 한 명만 보입니다.':'맞는 회원이 없습니다.'));else out.append(el('p',[m.since?'가입 '+when(m.since):'',m.pair?'커플 연결됨':'혼자 이용',m.from?'들어온 길 '+m.from:'',[m.os,m.ver].filter(Boolean).join(' ')].filter(Boolean).join(' · ')))}
+  if(term){const M=list.filter(x=>tag(x).toLowerCase().includes(term)),m=M[0];if(M.length!==1)out.append(el('p',M.length?'맞는 회원 '+M.length+'명입니다. 뒤의 번호까지 적으면 한 명만 보입니다.':'맞는 회원이 없습니다.'));else out.append(el('p',[m.since?'가입 '+when(m.since):'',m.pair?'커플 연결됨':'혼자 이용',m.from?'들어온 길 '+m.from:'',[m.os,m.ver].filter(Boolean).join(' ')].filter(Boolean).join(' · ')),toPeople(m))}
   let day='';
   for(const x of L.slice(0,shown)){
    const k=dayKey(x.t);if(k!==day){day=k;out.append(el('h3',dayText(k)))}
@@ -340,12 +352,12 @@ const stepRows=(list,kind)=>kind?RENTS.map((t,i)=>[i+1+'. '+t,list.filter(m=>m.s
 let span='7',jump='';
 async function numbers(id,box){
  const from=dayStart(Date.now())-(+span-1)*DAYMS;
- const [list,logs,index]=await Promise.all([loadMembers(),timed(db.collection('reports').where('at','>=',from).limit(3000).get(server),20000).then(s=>s.docs.map(d=>d.data())),fetch('../nat/index.json').then(r=>r.json()).catch(()=>null)]);
+ const [list,logs,index]=await Promise.all([grade==='all'?loadMembers():[],timed((grade==='all'?db.collection('reports').where('at','>=',from).limit(3000):db.collection('reports').where('ev','in',['use','quit']).limit(3000)).get(server),20000).then(s=>s.docs.map(d=>d.data()).filter(x=>num(x.at)>=from)),fetch('../nat/index.json').then(r=>r.json()).catch(()=>null)]);
  if(id!==requestNo||!owner)return;
  const used=logs.filter(x=>x.ev==='use'),quits=logs.filter(x=>x.ev==='quit');
  const keys=[];for(let i=0;i<+span;i++)keys.push(dayKey(from+i*DAYMS));
- const card=(t,...x)=>{const c=el('div','','box');c.append(el('h2',t),...x);box.append(c)};
- const bar=el('div','','tools two'),get=el('button','엑셀로 받기');get.id='n-get';box.append(bar);bar.append(pick('n-span','기간',[['1','오늘'],['7','최근 7일'],['30','최근 30일'],['100','최근 100일']],span,v=>{span=v;load()}),get);
+ const whole=grade==='all',card=(t,...x)=>{const c=el('div','','box');c.append(el('h2',t),...x);box.append(c)},each=(...x)=>{if(whole)card(...x)};
+ const bar=el('div','','tools two'),get=el('button','엑셀로 받기');get.id='n-get';get.hidden=!whole;box.append(bar);bar.append(pick('n-span','기간',[['1','오늘'],['7','최근 7일'],['30','최근 30일'],['100','최근 100일']],span,v=>{span=v;load()}),get);
  const day=k=>{const L=list.map(m=>m.days[k]).filter(Boolean);return{u:L.length,n:L.reduce((s,d)=>s+num(d.n),0),s:L.reduce((s,d)=>s+num(d.s),0)}};
  const D=keys.map(k=>[k,day(k)]),sum=k=>D.reduce((s,[,d])=>s+d[k],0),alive=list.filter(m=>keys.some(k=>m.days[k]));
  // 바로 앞의 같은 길이와 견준다. 앞 기간에 기록이 없으면 견주지 않는다.
@@ -355,8 +367,8 @@ async function numbers(id,box){
   const u=list.filter(m=>P.some(k=>m.days[k])).length,n=P.reduce((s,k)=>s+day(k).n,0),j=list.filter(m=>m.since>=from-+span*DAYMS&&m.since<from).length;
   return el('p','새로 가입한 회원 '+news+'명. '+(n?name+'에는 이용한 회원 '+u+'명, 접속 '+n.toLocaleString('ko-KR')+'번, 가입 '+j+'명이었습니다.'+(span==='1'?' 오늘은 아직 끝나지 않았습니다.':''):name+'에는 기록이 없어 견주지 않습니다.'))
  };
- card('이용량',tiles([['이용한 회원',alive.length+'명'],['접속',sum('n').toLocaleString('ko-KR')+'번'],['하루 한 사람',sum('u')?stay(sum('s')/sum('u')):'-']]),against(),el('p','이용 시간은 화면을 보며 누르거나 넘긴 동안만 잽니다.'));
- if(+span>1){
+ each('이용량',tiles([['이용한 회원',alive.length+'명'],['접속',sum('n').toLocaleString('ko-KR')+'번'],['하루 한 사람',sum('u')?stay(sum('s')/sum('u')):'-']]),against(),el('p','이용 시간은 화면을 보며 누르거나 넘긴 동안만 잽니다.'));
+ if(whole&&+span>1){
   // 날짜 흐름은 세운 막대로 한눈에 보이고, 접속과 시간은 접어 둔 목록에서 본다.
   const most=Math.max(1,...D.map(([,d])=>d.u)),g=el('div','','cols'),ends=el('div','','axis'),more=el('details','');g.setAttribute('role','img');g.setAttribute('aria-label',D.map(([k,d])=>dayText(k)+' '+d.u+'명').join(', '));
   if(D.length>40)g.style.gap='1px';
@@ -369,11 +381,11 @@ async function numbers(id,box){
  const top=Math.max(1,...H),chart=el('div','','hours');chart.setAttribute('role','img');chart.setAttribute('aria-label','시간대별 접속 '+H.map((n,h)=>h+'시 '+n+'번').join(', '));
  H.forEach((n,h)=>{const c=el('i','');c.style.height=Math.max(2,Math.round(n/top*90))+'px';c.title=h+'시 '+n+'번';chart.append(c)});
  const axis=el('div','','axis');for(const t of ['0시','6시','12시','18시','24시'])axis.append(el('small',t));
- const peak=H.indexOf(Math.max(...H));card('몇 시에 많이 쓰나',chart,axis,el('p',H.some(Boolean)?peak+'시에 가장 많이 열었습니다. ('+H[peak]+'번)':'아직 쌓인 기록이 없습니다.'));
+ const peak=H.indexOf(Math.max(...H));each('몇 시에 많이 쓰나',chart,axis,el('p',H.some(Boolean)?peak+'시에 가장 많이 열었습니다. ('+H[peak]+'번)':'아직 쌓인 기록이 없습니다.'));
  const today=dayKey(Date.now()),old=list.filter(m=>Object.keys(m.days).some(k=>k<today)),back=old.filter(m=>Object.keys(m.days).length>1);
- card('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%)':'하루가 지나야 셀 수 있습니다.'));
+ each('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%)':'하루가 지나야 셀 수 있습니다.'));
  const known=list.filter(m=>m.step!==null),ways=[['매매',''],['전세','jeon'],['월세','wol']].map(([t,k])=>[t,stepRows(known,k)]),heads=R=>R.reduce((n,x)=>n+x[1],0);
- card('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다. 전월세를 나눠 세기 전 판을 마지막으로 쓴 회원은 매매에 들어 있습니다.'),...ways.flatMap(([t,R])=>[el('h3',t+' '+heads(R)+'명'),...(heads(R)?[bars(R,'명',7)]:[])]));
+ each('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다. 전월세를 나눠 세기 전 판을 마지막으로 쓴 회원은 매매에 들어 있습니다.'),...ways.flatMap(([t,R])=>[el('h3',t+' '+heads(R)+'명'),...(heads(R)?[bars(R,'명',7)]:[])]));
  const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),R=new Map(),V=new Map(),HT=new Map(),E=new Map(),last=new Map(),info={},sg={};
  for(const v of Object.values(index?.d||{}))for(const [c,x] of Object.entries(v.sg||{}))sg[c]=x[0];
  const sd={};for(const [n,v] of Object.entries(index?.d||{}))for(const c of Object.keys(v.sg||{}))sd[c]=n;
@@ -385,8 +397,8 @@ async function numbers(id,box){
  }
  const rank=m=>[...m].sort((a,b)=>b[1]-a[1]),homes=m=>rank(m).map(([k,n])=>[info[k][0],n,info[k][1]]);
  card('많이 쓰는 메뉴',bars(rank(M)));card('많이 보는 지역',bars(rank(R)));card('많이 보는 집',bars(homes(V)));card('많이 찜한 집',bars(homes(HT)));
- card('들어온 길',el('p','가입할 때 한 번만 남습니다. 홍보 주소 끝에 ?from=이름 을 붙이면 그 이름으로 셉니다.'),bars(share(count(list.filter(m=>m.from).map(m=>m.from))),'명'));
- card('휴대전화 종류',bars(share(count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:'')))),'명'),el('h3','기종'),bars(share(count(list.map(m=>m.model||'알 수 없음 (아이폰은 기종을 알려 주지 않음)'))),'명'));
+ each('들어온 길',el('p','가입할 때 한 번만 남습니다. 홍보 주소 끝에 ?from=이름 을 붙이면 그 이름으로 셉니다.'),bars(share(count(list.filter(m=>m.from).map(m=>m.from))),'명'));
+ each('휴대전화 종류',bars(share(count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:'')))),'명'),el('h3','기종'),bars(share(count(list.map(m=>m.model||'알 수 없음 (아이폰은 기종을 알려 주지 않음)'))),'명'));
  const why=count(quits.map(x=>WHY[x.why]||'고르지 않음'));card('탈퇴 이유',el('p','탈퇴 '+quits.length+'명 · 누구인지는 남기지 않습니다.'),bars(why,'명'));
  card('앱 오류',el('p',E.size?'앞의 숫자는 오류가 난 앱 판입니다. 지금 판에서 나지 않으면 이미 고친 것일 수 있습니다.':'이 기간에 남은 오류가 없습니다.'),...(E.size?[bars(rank(E).map(([k,n])=>[k,n,'마지막 '+when(last.get(k))]),'건')]:[]));box.lastElementChild.id='faults';
  if(jump){$(jump)?.scrollIntoView({block:'start'});jump=''}
@@ -400,7 +412,7 @@ async function numbers(id,box){
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(logs.length>=3000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':''))
 }
 // ── 앱 바꾸기 ──
-const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
+const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],people:['회원 멈춤과 관리자','문제 회원을 멈추고 함께 관리할 사람을 정합니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
 // 지금 회원 화면에 걸려 있는 것. 읽지 못한 것은 null로 두고 그대로 알린다.
 async function hanging(){
  const names=['notice','banners','msg','picks','flags','rates','ab','faq'],got=await Promise.all(names.map(k=>readDoc('pub/'+k).catch(e=>{if(denied(e))throw e;return null}))),v=Object.fromEntries(names.map((k,i)=>[k,got[i]])),o={},days=t=>Math.max(0,Math.floor((Date.now()-t)/DAYMS));
@@ -416,9 +428,9 @@ async function hanging(){
  return o
 }
 async function change(id,box){
- const c=el('div','','box'),now=await hanging();if(id!==requestNo||!owner)return;
- for(const [k,[t,d]] of Object.entries(changes)){const b=el('button','','row'),l=el('div','');const st=now[k];l.append(el('b',t),el('small',st?.on||st?.off?st.t:d));b.append(l);if(st?.on)b.append(el('span',st.rest?'쉬는 중':['rates','faq'].includes(k)?'바꿈':'보이는 중','pill '+(st.rest?'wait':'done')));b.append(el('span','›'));b.onclick=()=>openTab(k);c.append(b)}
- box.append(c);const on=Object.values(now).filter(x=>x.on).length;message((on?'지금 '+on+'가지를 바꿔 두었습니다.':'지금은 처음 상태 그대로입니다.')+' 바꾸면 앱을 열어 둔 회원에게도 바로 보입니다. 바꾼 일은 활동 이력에 남습니다.')
+ const c=el('div','','box'),[now,ready]=await Promise.all([hanging(),grade==='all'&&rulesReady().catch(()=>false)]);if(id!==requestNo||!owner)return;
+ for(const [k,[t,d]] of Object.entries(changes)){if(!may(k)||k==='people'&&!ready)continue;const b=el('button','','row'),l=el('div','');const st=now[k];l.append(el('b',t),el('small',st?.on||st?.off?st.t:d));b.append(l);if(st?.on)b.append(el('span',st.rest?'쉬는 중':['rates','faq'].includes(k)?'바꿈':'보이는 중','pill '+(st.rest?'wait':'done')));b.append(el('span','›'));b.onclick=()=>openTab(k);c.append(b)}
+ box.append(c);const on=Object.keys(now).filter(k=>now[k].on&&may(k)).length;message((on?'지금 '+on+'가지를 바꿔 두었습니다.':'지금은 처음 상태 그대로입니다.')+' 바꾸면 앱을 열어 둔 회원에게도 바로 보입니다. 바꾼 일은 활동 이력에 남습니다.')
 }
 // 바꾼 사람과 항목을 내 활동 이력에 남긴다. 실패해도 바꾼 내용에는 영향이 없다.
 function note(what){
@@ -438,7 +450,7 @@ async function put(path,before,next,ask,done,undo=true){
  if(saving||!owner||!confirm(ask))return;
  const seq=epoch,ref=db.doc(path);let later;busy(true);message('변경 내용을 저장하고 있습니다.');
  try{
-  await guardedSave(seq,ref,(tx,snap)=>{if(stable(snap.data()||{})!==stable(before))throw Error('conflict');tx.set(ref,next)});
+  await guardedSave(seq,ref,(tx,snap)=>{if(stable(snap.data()||{})!==stable(before))throw Error('conflict');next===null?tx.delete(ref):tx.set(ref,next)});
   if(seq!==epoch)return;
   panelDirty=false;note(done);await load('저장했습니다. '+done);if(undo&&seq===epoch&&owner)later=()=>undoLine(seq,path,before,done)
  }catch(e){
@@ -568,7 +580,53 @@ async function ab(id,box,ok){
  }
  box.append(c);message(ok||'한 번에 하나만 견줍니다. 같은 회원은 늘 같은 쪽을 보고, 누구인지는 남기지 않습니다.')
 }
-const panels={ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
+// ── 회원 멈춤과 관리자 등급 ──
+// 멈춤은 blocked/{계정}, 등급은 config/roles에 둔다. 회원 자료는 보지도 지우지도 않는다.
+const STOPS={spam:'광고나 도배',abuse:'다른 사람에게 피해를 줌',fake:'거짓 신고나 문의',other:'이용 약관을 지키지 않음'};
+let pickWho='',ruled=false;
+function toPeople(m){const d=el('div','');if(m.id===owner||!ruled)return d;const b=el('button','이용 멈추기와 등급');b.type='button';b.onclick=()=>{pickWho=m.id;openTab('people')};d.append(b);return d}
+const rulesReady=()=>timed(db.collection('blocked').limit(1).get(server)).then(()=>ruled=true,e=>{if(denied(e))return ruled=false;throw e});
+async function people(id,box,ok){
+ const got=await Promise.all([loadMembers(),timed(db.collection('blocked').limit(500).get(server)),readDoc('config/roles')]).catch(e=>{if(denied(e))return null;throw e});
+ if(id!==requestNo||!owner)return;
+ if(!got){box.append(el('p','저장 규칙을 바꾼 뒤에 쓸 수 있습니다.'));message('아직 준비 중입니다.');return}
+ const [list,stops,roles]=got,off=new Map(stops.docs.map(d=>[d.id,d.data()])),who=roles.who||{},name=uid=>{const m=list.find(x=>x.id===uid);return m?tag(m):label(uid)};
+ const line=(c,t,sub,b)=>{const r=el('div','','row log'),l=el('div','');l.append(el('b',t),el('small',sub));r.append(l);if(b)r.append(b);c.append(r)};
+ const btn=(t,f)=>{const b=el('button',t);b.type='button';b.onclick=f;return b};
+ const release=uid=>put('blocked/'+uid,off.get(uid),null,name(uid)+' 회원이 다시 쓸 수 있게 할까요?','이용 멈춤 풀기: '+name(uid),false);
+ const c=el('div','','box');c.append(el('h2','회원 고르기'));
+ const find=el('input','');find.type='search';find.id='p-who';find.placeholder='이름이나 번호';find.setAttribute('aria-label','회원 이름이나 번호로 찾기');
+ const out=el('div','');c.append(find,out);
+ const show=()=>{
+  out.replaceChildren();const q=find.value.trim().toLowerCase();
+  if(q)pickWho='';
+  const L=pickWho?list.filter(m=>m.id===pickWho):q?list.filter(m=>tag(m).toLowerCase().includes(q)):[];
+  if(!L.length){if(q||pickWho)out.append(el('p','맞는 회원이 없습니다.'));return}
+  if(L.length>1){for(const m of L.slice(0,10))out.append(btn(tag(m),()=>{find.value='';pickWho=m.id;show()}));if(L.length>10)out.append(el('p','더 있습니다. 뒤의 번호까지 적어 주세요.'));return}
+  const m=L[0];out.append(el('h3',tag(m)));
+  if(m.id===owner){out.append(el('p','총괄 관리자는 멈추거나 등급을 바꿀 수 없습니다.'));return}
+  if(off.has(m.id))acts(out,['다시 쓰게 하기',()=>release(m.id),true]);
+  else{
+   let why='spam';const l=el('label','멈추는 까닭');l.htmlFor='p-why';out.append(l,pick('p-why','멈추는 까닭',Object.entries(STOPS),why,v=>{why=v}));
+   acts(out,['이용 멈추기',()=>put('blocked/'+m.id,{},{at:Date.now(),why},tag(m)+' 회원의 이용을 멈출까요?\n회원에게 까닭이 보이고, 자료는 그대로 남습니다. 언제든 다시 풀 수 있습니다.','이용 멈춤: '+tag(m)+' ('+STOPS[why]+')',false)])
+  }
+  let r=who[m.id]||'';const l=el('label','관리자 등급');l.htmlFor='p-rank';out.append(l,pick('p-rank','관리자 등급',[['','회원'],['ops','운영 (문의, 공지, 배너)'],['view','보기 (이용 횟수만)']],r,v=>{r=v}));
+  acts(out,['등급 저장',()=>{
+   if(r===(who[m.id]||'')){message('지금 등급과 같습니다.');return}
+   const next={...who};if(r)next[m.id]=r;else delete next[m.id];
+   put('config/roles',roles,{who:next},tag(m)+' 회원을 '+(r?RANK[r]+' 관리자로 정할까요?':'관리자에서 뺄까요?'),'등급: '+tag(m)+' '+(r?RANK[r]:'회원'))}])
+ };
+ find.oninput=show;show();
+ const a=el('div','','box'),b=el('div','','box');
+ a.append(el('h2','멈춘 회원 '+off.size+'명'));if(!off.size)a.append(el('p','멈춘 회원이 없습니다.'));
+ for(const [uid,x] of off)line(a,name(uid),(STOPS[x.why]||STOPS.other)+' · '+when(x.at),btn('풀기',()=>release(uid)));
+ const staff=Object.entries(who).filter(([,r])=>OPEN[r]);
+ b.append(el('h2','함께 관리하는 사람 '+staff.length+'명'));if(!staff.length)b.append(el('p','지금은 총괄 관리자 한 명뿐입니다.'));
+ for(const [uid,r] of staff)line(b,name(uid),RANK[r],null);
+ b.append(el('p','운영은 문의에 답하고 공지와 배너를 바꿉니다. 보기는 누구인지 없는 이용 횟수만 봅니다. 총괄은 여기서 바꿀 수 없습니다.'));
+ box.append(c,a,b);message(ok||'회원의 소득, 자산, 찜한 집은 관리자도 볼 수 없습니다.')
+}
+const panels={people,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
 
 function canLeave(){
   if(!owner||saving)return false;
@@ -577,7 +635,7 @@ function canLeave(){
   return leavePromo()
 }
 function openTab(name){
-  if(!canLeave())return;
+  if(!may(name)||!canLeave())return;
   clear();tab=name;
   for(const b of document.querySelectorAll('[data-tab]')){if(b.dataset.tab===tab||b.dataset.tab==='change'&&changes[tab])b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   text('title',({overview:'운영 현황',promo:'배너 관리',reports:'고객 문의',notice:'홈 공지',history:'활동 이력',numbers:'이용 통계',change:'앱 바꾸기'})[tab]||changes[tab]?.[0]);$('toChange').hidden=!changes[tab];load()
@@ -635,7 +693,7 @@ function render(){
 // 앱을 확인하러 다른 창에 다녀와도 쓰던 답을 잃지 않는다. 이 창에만 두고, 잠기면 지운다.
 let resume=null,kept=null;
 async function asker(r){
- const box=$('asker');box.replaceChildren();if(!r.uid)return;
+ const box=$('asker');box.replaceChildren();if(!r.uid||grade!=='all')return;
  const seq=requestNo,doc=active;let L;try{L=await loadMembers()}catch{return}
  if(seq!==requestNo||active!==doc||!owner)return;
  const m=L.find(x=>x.id===r.uid);
