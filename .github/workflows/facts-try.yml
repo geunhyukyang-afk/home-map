@@ -1,0 +1,27 @@
+name: 층수 자료 시험
+on:
+  push:
+    branches: ['claude/project-thread-0cxy6s']
+    paths: ['.github/workflows/facts-try.yml']
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix: {n: [1, 2]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p s
+          python3 - <<'P'
+          import sys;sys.path.insert(0,'auto/facts')
+          import collect as c
+          u=c.newest('15106866');c.download('15106866',u,'s/dong.csv');print('층수',u)
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: 's${{ matrix.n }}', path: s, retention-days: 1}

@@ -124,6 +124,22 @@ class Run:
         self.done('prices',edition=uddi,areas=self.areas(),homes=homes,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
             source='국토교통부 주택 공시가격 정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='세금과 보증 참고용 공시가격. 시세가 아님')
         return f'{base} 연결 {matched:,}호 연결 못 함 {missed:,}호 {stats}'
+    def floors(self):
+        pk='15106866';uddi=newest(pk);homes=self.index.get('homes',{}).get('edition')
+        if self.same('floors',uddi) and self.index['floors'].get('homes')==homes:return
+        table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
+        if not table:raise RuntimeError('complex list missing')
+        out,stats=build.floors(build.table(download(pk,uddi)),table);total=sum(map(len,out.values()))
+        listed=self.index['homes']['total']
+        if total<listed*.8:raise ValueError(f'only {total} of {listed} complexes have floors {stats}')
+        shrunk(self.index.get('floors',{}).get('total'),total)
+        for c,t in out.items():write(OUT/'floors'/f'{c}.json',t)
+        for f in (OUT/'floors').glob('*.json'):
+            if f.stem not in out:f.unlink()
+        day={v:k for k,v in versions(pk).items()}.get(uddi)
+        self.done('floors',edition=uddi,areas=self.areas(),homes=homes,asOf=day,total=total,stats=stats,
+            source='한국부동산원 공동주택 단지 식별정보 동정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do')
+        return f'{day} {total}/{listed} {stats}'
     def zones(self):
         pk='15159265';points={}
         for f in Path('app/nat').glob('*.json'):
@@ -235,7 +251,7 @@ def main():
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('초등 통학구역',r.zones)):r.step(n,j)
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('초등 통학구역',r.zones)):r.step(n,j)
     r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','2100'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()

@@ -143,3 +143,22 @@ def managed(entry,base,detail,places):
         hall=(base.get('codeHallNm') or '').strip() or None,by=(base.get('kaptBcompany') or '').strip() or None,
         park=(up or 0)+(down or 0) or None,ev=sum(x or 0 for x in ev) or None)
     return {k:v for k,v in row.items() if v is not None}
+
+def floors(rows,homes):
+    """{complex: [floors of the tallest building, of the lowest, buildings with a known count]}"""
+    size={r[7]:(c,r[3]) for c,towns in homes.items() for _,rs in towns.values() for r in rs}
+    got=collections.defaultdict(list);stats=collections.Counter()
+    for r in rows:
+        key=r['단지고유번호'].strip();n=number(r['지상층수'])
+        stats['buildings']+=1
+        if key not in size:stats['unknown complex']+=1
+        elif not n or n<0:stats['no floors']+=1
+        elif n>130:raise ValueError(f'{n} floors')
+        else:got[key].append(n)
+    out=collections.defaultdict(dict)
+    for k,v in got.items():
+        code,dongs=size[k]
+        if len(v)>dongs:stats['more buildings than listed']+=1;continue
+        if len(v)<dongs:stats['some buildings unknown']+=1
+        out[code][k]=[max(v),min(v),len(v)]
+    return dict(out),dict(stats)
