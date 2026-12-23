@@ -208,6 +208,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .autoLoan :is(small,.owe) .link{min-height:32px;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rentPage .pickBox h3{margin-top:26px}.rentPage .pickBox .two .f{font-size:14px}.rentPage .pickBox .note{margin:10px 0 0}
 .rentChosen .oneMoney{display:grid;gap:2px;margin-top:10px;font-size:15px;line-height:1.5}.rentChosen .oneMoney b{font-size:17px}.rentChosen>span{display:block}html body .rentChosen :is(span,b) span{display:inline}html body .rentChosen .oneMoney>span{display:block}
+.rentPage .note.bad{color:#B42318;font-weight:600;margin-top:6px}
 .rentPage .say{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
 .rentPage .say b{display:block;font-size:19px;line-height:1.4;letter-spacing:-.02em}.rentPage .say p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}
 .rentPage .cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;line-height:1.5;font-weight:600}.rentPage .cond button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
@@ -556,7 +557,8 @@ const anyFav=id=>favs().find(f=>f.id===id)||peerFavs().find(f=>f.id===id);
 /* 찜한 집을 방문 체크로 잇는다. 이미 체크하던 집이면 그 집을 열고, 빈 칸이 있으면 그 칸에 이름을 넣는다. */
 function visit(f){
  let h=homeOf(f);
- if(!h){h=S.homes.find(x=>!x.n&&!x.memo&&!Object.keys(x.ck).length)||newHome('');h.n=title(f.name).slice(0,30);h.fid=f.id;touch(h)}
+ // 이름 없이 체크하던 집에서 찜한 집을 누르면 그 체크를 그대로 옮긴다.
+ if(!h){const now=dlg&&tab==='look'?cur():null;h=now&&!now.n&&!now.fid?now:S.homes.find(x=>!x.n&&!x.memo&&!Object.keys(x.ck).length)||newHome('');h.n=title(f.name).slice(0,30);h.fid=f.id;touch(h)}
  S.at=h.id;view.ph='';view.g=null;save();tab='look';if(dlg)draw()
 }
 
@@ -688,7 +690,8 @@ function pickMoney(h){
 }
 // 홈과 계약 준비 맨 위에 보이는 정한 집.
 window.X_rentPicked=k=>{
- if(!dlg&&!one)load();const h=S&&picked(k);if(!h)return '';
+ if(!dlg&&!one)load();const h=S&&picked(k);
+ if(!h){const x=peerHomes().find(x=>x.pk===k);return x?'<section class="chosenHome rentChosen"><small>'+esc(x.who)+(x.who==='상대'?'가':'님이')+' 정한 '+KIND[k]+' 집</small><b>'+esc(x.n||'이름 없는 집')+'</b>'+(x.dep?'<span>'+nbw('보증금 '+won(man(x.dep)||0))+(k==='wol'&&x.mon?' · '+nbw('월세 '+won(man(x.mon)||0)):'')+'</span>':'')+'<button type="button" data-rentgo="look" data-rentph="'+esc(x.id)+'" data-rentkind="'+k+'">확인한 것 보기</button></section>':S?.td?.[k]?'<section class="chosenHome rentChosen"><b>아직 정한 '+KIND[k]+' 집이 없어요</b><span>정하면 보증금과 대출 이자를 여기에 보여 드려요.</span><button type="button" data-rentgo="look" data-rentkind="'+k+'">정한 집 고르기</button></section>':''}
  const q=asked(h),f=q.f;
  return '<section class="chosenHome rentChosen"><small>정한 '+KIND[k]+' 집</small><b>'+esc(h.n||'이름 없는 집')+'</b>'+(f?'<span>'+esc(where(f))+'</span>':'')+(q.dep==null?'':'<span>'+askedSay(q,k)+'</span>')+(q.at?oneMoney(q.at,{own:'data-rentgo="find" data-rentkind="'+k+'"',inc:a=>a==='inc'?'data-myed="s0"':'data-start-home'}):'')+'<button type="button" data-rentgo="look" data-rentat="'+h.id+'" data-rentkind="'+k+'">'+(q.dep==null?'보증금 입력하기':'확인한 것 다시 보기')+'</button></section>'
 };
@@ -704,11 +707,14 @@ function lookSum(h){
 function lookHTML(){
  const P=peerHomes(),ph=P.find(x=>x.id===view.ph);
  let h=cur()||S.homes.at(-1);if(!h)h=newHome('');S.at=h.id;
+ // 찜한 집이 한 곳뿐이면 그 집으로 두고 시작한다. 다른 집을 새로 추가할 때는 비워 둔다.
+ {const L=favs().filter(f=>!homeOf(f));if(!h.n&&!h.fid&&!view.blank&&L.length===1){h.n=title(L[0].name).slice(0,30);h.fid=L[0].id;save()}}
  const chips=S.homes.length+P.length>1?`<div class="chips" role="group" aria-label="본 집">${S.homes.map((x,i)=>`<button type="button" data-home="${x.id}" aria-pressed="${!ph&&x.id===h.id}">${esc(x.n||'집 '+(i+1))}</button>`).join('')}${P.map(x=>`<button type="button" data-ph="${esc(x.id)}" aria-pressed="${ph===x}">${esc(x.who)}님 · ${esc(x.n||'집')}</button>`).join('')}</div>`:'';
  if(ph)return chips+`<h3>${esc(ph.who)}님이 확인한 ${esc(ph.n||'집')}</h3><div class="say">${lookSum(ph)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L])=>{const R=L.filter(([k])=>ph.ck[k]);return R.length?`<div class="it"><b>${g}</b>${R.map(([k,t])=>`<small>${t}: ${lab[ph.ck[k]-1]||''}</small>`).join('')}</div>`:''}).join('')}</div>${ph.memo?`<p class="note">메모: ${esc(ph.memo)}</p>`:''}`;
  return `${chips}
  <label class="f">어느 집인가요<span class="box"><input data-name maxlength="30" autocomplete="off" placeholder="예) 역 앞 3층" value="${esc(h.n)}"></span></label>
+ <p class="note bad" data-askname role="alert" hidden>${favs().some(f=>!homeOf(f))?'아래에서 찜한 집을 누르거나 집 이름을 입력해 주세요.':'집 이름을 먼저 입력해 주세요.'}</p>
  ${!h.n&&favs().some(f=>!homeOf(f))?`<div class="chips" role="group" aria-label="찜한 집에서 고르기">${favs().filter(f=>!homeOf(f)).slice(0,6).map(f=>`<button type="button" data-visit="${esc(f.id)}">♥ ${esc(title(f.name))}</button>`).join('')}</div>`:''}
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
@@ -761,7 +767,7 @@ function build(){
   if(d.ask){const h=cur();h[d.ask]=t.value.trim();touch(h);dlg.querySelector('[data-asked]').innerHTML=pickMoney(h)}
   else if('lo' in d){const n=+t.value;S.lo={...S.lo,[S.k]:n>=+t.max&&S.k!=='wol'?null:n};save();says();clearTimeout(wait);wait=setTimeout(search,450)}
   else if(d.in){S[d.in]=t.value;if(d.in==='own')S.fromMine=0;save();says();clearTimeout(wait);wait=setTimeout(search,450)}
-  else if('name' in d){{const h=cur();h.n=t.value.trim();touch(h)}}
+  else if('name' in d){{const h=cur();h.n=t.value.trim();touch(h);if(h.n)dlg.querySelector('[data-askname]').hidden=true}}
   else if('memo' in d){{const h=cur();h.memo=t.value;touch(h)}}
  });
  dlg.addEventListener('change',e=>{
@@ -809,7 +815,7 @@ function click(e){
  }
  else if(d.home){view.ph='';S.at=+d.home;save();draw()}
  else if(d.ph){view.ph=d.ph;draw()}
- else if('newhome' in d){newHome('');view.g=null;view.ph='';save();draw();back('[data-name]')}
+ else if('newhome' in d){newHome('');view.blank=1;view.g=null;view.ph='';save();draw();back('[data-name]')}
  else if('delhome' in d){
   const h=cur(),i=S.homes.indexOf(h),go=ok=>{if(!ok||!dlg)return;S.homes.splice(i,1);if(h.at)S.gone=[...list(S.gone),{id:h.id,u:h.u,at:Date.now()}];soon();S.at=S.homes.at(-1)?.id||0;save();draw()};
   const say='이 집의 기록을 지울까요? 되돌릴 수 없어요.';
@@ -822,7 +828,7 @@ function click(e){
  else if(d.case){S.cases=S.cases.includes(d.case)?S.cases.filter(k=>k!==d.case):[...S.cases,d.case];touchTerms();draw(true);back('[data-case="'+d.case+'"]')}
  else if('nocase' in d){S.cases=[];S.td={...S.td,[S.k]:1};touchTerms();draw(true);back('[data-nocase]')}
  else if('pick' in d){
-  const h=cur();if(!h.n){toast('집 이름을 먼저 입력해 주세요.');const i=dlg.querySelector('[data-name]');i.focus();i.scrollIntoView({block:'center'});return}
+  const h=cur();if(!h.n){dlg.querySelector('[data-askname]').hidden=false;const i=dlg.querySelector('[data-name]');i.focus();i.scrollIntoView({block:'center'});return}
   const k=kindOfHome(h);for(const x of S.homes)if(x!==h&&x.pk===k){delete x.pk;touch(x)}
   h.pk=k;S.k=k;touch(h);draw(true);toast('이 집으로 정했어요.');dlg.querySelector('.pickBox')?.scrollIntoView({block:'center'});back('[data-unpick]')
  }
@@ -861,5 +867,5 @@ window.X_rentFavs=open=>{
 };
 document.addEventListener('click',e=>{const o=e.target.closest?.('[data-rentone]')?.dataset.rentone;if(!o)return;
  if(!dlg)load();const [k,...x]=o.split(':'),h=k==='fav'?anyFav(x.join(':')):S.top?.[k]?.L?.[+x[0]];if(h)openOne(k==='fav'?h:{...h,k})});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';if(b.dataset.rentat&&!dlg){load();S.at=+b.dataset.rentat;save()}window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';if(b.dataset.rentph&&!dlg)view.ph=b.dataset.rentph;if(b.dataset.rentat&&!dlg){load();S.at=+b.dataset.rentat;save()}window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
 })();
