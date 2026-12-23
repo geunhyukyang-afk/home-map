@@ -1,0 +1,20 @@
+import json,os,tempfile,unittest
+from pathlib import Path
+import spots
+
+class Spots(unittest.TestCase):
+    def setUp(self):
+        self.home=os.getcwd();self.tmp=tempfile.TemporaryDirectory();os.chdir(self.tmp.name)
+        for name,data in {'homes/41590':{'4159025321':['봉담읍 와우리',[]],'4159012400':['반송동',[]]},'spots/41590':{'4159025321':{'12-3':[37.2,126.9,2]},'4159012400':{'5':[37.1,127.0,1]}}}.items():
+            p=Path('app/facts')/(name+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data))
+        spots.towns.cache_clear();spots.district.cache_clear()
+    def tearDown(self):os.chdir(self.home);self.tmp.cleanup()
+    def test_kind_is_kept_so_estimates_can_be_labelled(self):
+        e=spots.settle(dict(sg='41590',jb='12-3',rg='화성 와우리',um='봉담읍 와우리'))
+        self.assertEqual((e['ll'],e['spot']),([37.2,126.9],2))
+    def test_known_position_is_not_replaced_and_unknown_lot_stays_unplaced(self):
+        self.assertEqual(spots.settle(dict(sg='41590',jb='5',rg='화성 반송동',ll=[1,2]))['ll'],[1,2])
+        self.assertNotIn('ll',spots.settle(dict(sg='41590',jb='99',rg='화성 반송동')))
+        self.assertNotIn('ll',spots.settle(dict(sg='11680',jb='5',rg='서울 강남구 반송동')))
+
+if __name__=='__main__':unittest.main()
