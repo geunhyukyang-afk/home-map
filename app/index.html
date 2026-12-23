@@ -1611,12 +1611,13 @@ html body #gate:has(> #hcBoot){background:#F6F7F9;justify-content:center}
 <div id="gate"><p id="hcBoot" role="status">앱을 준비하고 있어요</p></div>
 <script>
 // 앱 모양의 확인 창. 취소, 바깥, 뒤로 가기는 모두 '아니요'로 본다.
-window.X_ask=(text,yes='확인')=>new Promise(done=>{
+// tri: 두 단추가 모두 답이 되는 물음. 아무것도 고르지 않고 닫으면 null.
+window.X_ask=(text,yes='확인',no2='')=>new Promise(done=>{
  const was=document.activeElement,d=document.createElement('dialog'),[head,...rest]=String(text).split('\n'),h=document.createElement('h2'),row=document.createElement('div'),no=document.createElement('button'),ok=document.createElement('button');
  d.className='askBox';d.setAttribute('role','alertdialog');h.textContent=head;h.id='askHead';d.setAttribute('aria-labelledby','askHead');d.append(h);
  if(rest.length){const p=document.createElement('p');p.textContent=rest.join(' ');d.append(p)}
- no.type=ok.type='button';no.textContent='취소';ok.textContent=yes;ok.className='ok';row.append(no,ok);d.append(row);
- let answer=false;ok.onclick=e=>{e.stopPropagation();answer=true;d.close()};no.onclick=e=>{e.stopPropagation();d.close()};
+ no.type=ok.type='button';no.textContent=no2||'취소';ok.textContent=yes;ok.className='ok';if(no2){d.classList.add('askTall');row.append(ok,no)}else row.append(no,ok);d.append(row);
+ let answer=no2?null:false;ok.onclick=e=>{e.stopPropagation();answer=true;d.close()};no.onclick=e=>{e.stopPropagation();answer=false;d.close()};
  d.onclick=e=>{e.stopPropagation();if(e.target===d)d.close()};
  d.onclose=e=>{e.stopPropagation();d.remove();if(was?.isConnected)was.focus({preventScroll:true});done(answer)};
  document.body.append(d);d.showModal();no.focus({preventScroll:true})
@@ -2771,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.284</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.285</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.284</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.285</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3488,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.284.098556e2d401';
+  const installed='v105.285.7bcf89f761a7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7134,7 +7135,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.284';let isAdmin=false;
+const BUILD='v105.285';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7853,6 +7854,7 @@ function wholeManwon(raw){
   if(!value)return null;
   // "3억", "3억 5천", "6천만원"처럼 단위를 적은 값도 읽는다.
   if(/[억천백만]/.test(value))return readEok(value)??undefined;
+  if(/^[\d,]+\s*원$/.test(value)){const w=Number(value.replace(/[^\d]/g,''));return w>=1e6&&w%1e4===0?w/1e4:undefined}
   if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value))return undefined;
   const n=Number(value.replace(/,/g,''));
   return Number.isSafeInteger(n)&&n<=Math.floor(Number.MAX_SAFE_INTEGER/10000)?n:undefined
@@ -7862,7 +7864,7 @@ function budgetNumber(el){
   const n=wholeManwon(el.value);
   if(n!==undefined)return n;
   el.value=el.defaultValue;
-  moneyIssue(el,'만원 단위로 0 이상의 정수를 입력해 주세요.');
+  moneyIssue(el,'숫자로 적어 주세요. 예: 8000 또는 8천');
   return undefined
 }
 function clearAmountIssue(form){
@@ -7896,7 +7898,7 @@ function readMoneyFields(form,step=null){
     note.id=intake?'intakeIssue':'profileIssue';
     $(note.id)?.remove();
     note.className='amountIssue';note.setAttribute('role','alert');
-    note.textContent=title+' 만원 단위로 0 이상의 정수만 입력하세요.';
+    note.textContent=title+(/^(monthly|pay$|net-)/.test(key)?' 숫자로 적어 주세요. 예: 100 또는 100만':' 숫자로 적어 주세요. 예: 8000 또는 8천');
     (field.closest('.intake')||field.closest('label')||field).after(note);
     field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id);
     field.setAttribute('data-amount-error','');
@@ -8017,8 +8019,22 @@ const parseEok=v=>{
  return n>0?n:null
 };
 // 사람이 적는 꼴(1.3억, 1억 3천, 13000, 8,500만)을 만원 단위로 읽는다. 뜻이 하나로 정해지지 않으면 읽지 않는다.
+// 팔천만, 일억 이천, 십억처럼 한글로 적은 수를 숫자로 바꾼다. 읽히지 않는 꼴은 그대로 돌려준다.
+const hanNum=s=>{
+ if(!/[일이삼사오육칠팔구]|(^|억)[십백천]/.test(s))return s;
+ const D='일이삼사오육칠팔구',U={십:10,백:100,천:1000};let ok=true;
+ const out=s.replace(/[일이삼사오육칠팔구십백천\d]+/g,t=>{
+  let sum=0,cur=null,last=1e9;
+  for(const c of t.match(/\d+|./g)){
+   if(U[c]){if(U[c]>=last)ok=false;last=U[c];sum+=(cur??1)*U[c];cur=null}
+   else{if(cur!==null)ok=false;cur=/\d/.test(c)?Number(c):D.indexOf(c)+1}
+  }
+  return sum+(cur??0)
+ });
+ return ok?out:s
+};
 const readEok=v=>{
- const s=String(v??'').replace(/[\s,]/g,'').replace(/원$/,'');if(!s)return 0;
+ const s=hanNum(String(v??'').replace(/[\s,]/g,'').replace(/원$/,''));if(!s)return 0;
  const part=x=>{
   if(!x)return 0;const t=x.replace(/만$/,'');
   if(/^\d{1,4}$/.test(t))return Number(t);
@@ -10101,8 +10117,8 @@ function pqOpen(){const o=pqOther();if(!o)return;let d=$('pqo');if(d)d.remove();
    <label class="pf">직장 위치<input name="work-pq" autocomplete="off" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"></label>
    <label class="pf">지금 사는 곳<input name="home-pq" autocomplete="off" placeholder="예: 성남 수정구 신흥동"></label><p class="zeroHelp">동까지만 저장해요.</p>
    <button class="sbtn">승인 요청 보내기</button></form>`;document.body.appendChild(d)}
-document.addEventListener('submit',e=>{if(e.target.id!=='pq')return;e.preventDefault();const f=new FormData(e.target),o=pqOther(),num=k=>{const t=String(f.get(k)||'').replace(/[^\d]/g,'');return t===''?null:parseInt(t)},v={};
-  const inc=num('inc'),as=num('asset');if(inc!=null){if(inc<1000){toast('연봉은 만원 단위예요 (예: 4000)');return}v.inc=inc}if(as!=null)v.asset=as;
+document.addEventListener('submit',e=>{if(e.target.id!=='pq')return;e.preventDefault();const f=new FormData(e.target),o=pqOther(),v={};
+  const inc=wholeManwon(f.get('inc')),as=wholeManwon(f.get('asset'));if(inc===undefined||as===undefined){toast('금액을 숫자로 적어 주세요. 예: 8000 또는 8천');return}if(inc!=null){if(inc<1000){toast('연봉은 1년 동안 받는 돈이에요. 예: 4000 또는 4천');return}v.inc=inc}if(as!=null)v.asset=as;
   const j=String(f.get('join')||'');if(j){if(new Date(j)>new Date()){toast('입사일이 오늘보다 뒤예요');return}v.join=j}
   const wk=String(f.get('work-pq')||'').trim().slice(0,40),hm=String(f.get('home-pq')||'').trim().slice(0,40);if(wk){v.work=wk;if(PFLL['work-pq'])v.wll=PFLL['work-pq']}if(hm)v.home=hm;delete PFLL['work-pq'];
   if(!Object.keys(v).length){toast('입력한 내용이 없어요');return}
@@ -10294,7 +10310,7 @@ function startHTML(){if(OURS()||PRO||!STOK||!DBI)return '';if(window.FIREBASE_CO
 // 만원 칸에 적은 수를 칸 이름 옆에 말로 풀어 준다. 자리를 미리 잡아 두어 화면이 밀리지 않는다.
 const moneyBox=t=>t?.matches?.('#sf0 input[name=save],#sf0 input[name^=inc],#pf input[name^=inc-],#pf input[name^=net-],#pf input[name^=asset-],#pf input[name=joint],#pf input[name=monthly]');
 function sayMoney(t){const l=t.closest('label');if(!l)return;const n=wholeManwon(t.value.trim())??0;  // 만원 칸에 원으로 적은 듯한 값(100억 이상)은 고친 값을 단추로 보여 준다. 스스로 바꾸지는 않는다.
-  let b=l.querySelector('.wonFix');const fix=n>=1e6&&n%10000===0?n/10000:0;
+  let b=l.querySelector('.wonFix');const fix=wonGuess(n);
   if(n>0&&!fix)l.dataset.won=kr(n)+'원';else delete l.dataset.won;
   const s=l.querySelector('small');if(s)s.style.display=fix?'none':'';
   if(!fix){b?.remove();return}
@@ -10302,6 +10318,30 @@ function sayMoney(t){const l=t.closest('label');if(!l)return;const n=wholeManwon
   b.dataset.v=fix;b.textContent=kr(fix)+'원으로 바꾸기'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.wonFix');if(!b)return;e.preventDefault();const i=b.closest('label')?.querySelector('input');if(!i)return;i.value=b.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))});
 for(const type of ['input','focusin'])document.addEventListener(type,e=>{if(moneyBox(e.target))sayMoney(e.target)});
+// 만원 칸에 원으로 적은 듯한 수(100억 이상). 만원으로 고친 값을 돌려준다.
+function wonGuess(n){return n>=1e6&&n%1e4===0||n>=1e7?Math.floor(n/1e4):0}
+// 원 단위나 월급으로 적은 것 같으면 고친 값을 단추로 묻는다. 스스로 바꾸지 않는다. 그만두면 false.
+async function moneySense(form){
+  for(const t of form.querySelectorAll('input[name=save],input[name^=inc],input[name^=asset-],input[name=joint],input[name=asset]')){
+    if(t.disabled)continue;
+    const inc=/^inc/.test(t.name),put=n=>{t.value=String(n);sayMoney(t)},back=()=>{t.focus({preventScroll:true});t.scrollIntoView({block:'center'});return false};
+    const raw=t.value.trim(),mon=inc?raw.match(/^(?:월급|매달|한\s*달|월)\s*(?:에\s*)?(.+)$/):null;
+    let n=wholeManwon(mon?mon[1]:raw);if(!n)continue;
+    const fix=wonGuess(n);
+    if(fix){
+      const a=await window.X_ask('원 단위로 적으셨나요?\n이 칸은 만원 단위예요.',kr(fix)+'원으로 바꾸기','적은 값 그대로');
+      if(a===null)return back();
+      if(!a)continue;
+      n=fix;if(!mon)put(n)
+    }
+    if(inc&&(mon||n>=100&&n<1000)){
+      const a=await window.X_ask('세전 월급이 '+kr(n)+'원인가요?\n1년이면 '+kr(n*12)+'원이에요. 상여가 있으면 더해 주세요.','연봉 '+kr(n*12)+'원으로 입력하기','연봉 다시 입력하기');
+      if(!a)return back();
+      put(n*12)
+    }
+  }
+  return true
+}
 let intakeSaving=false;
 async function startSave(f){
   const form=$('sf0');
@@ -10321,6 +10361,7 @@ async function startSave(f){
   };
   clearAmountIssue(form);
   form.querySelector('#intakeIssue')?.remove();
+  if(!await moneySense(form))return;
   const amounts=readMoneyFields(form);if(!amounts)return;
   const num=k=>amounts.get(k)??null;
   let n0=v('nm0').slice(0,8)||'나',n1=v('nm1').slice(0,8)||'짝꿍';if(n0===n1)n1=n1+'2';
@@ -10330,7 +10371,7 @@ async function startSave(f){
   if(!i0&&!i1&&amount==null&&!v('wkq0')&&!v('wk0')){
     issue('모은 돈, 연봉, 직장 가운데 하나만 입력해도 시작할 수 있어요.');form.elements.save?.focus({preventScroll:true});return
   }
-  if((i0&&i0<1000)||(i1&&i1<1000)){toast('연봉은 만원 단위예요 (예: 4000)');return}
+  if((i0&&i0<1000)||(i1&&i1<1000)){issue('연봉이 너무 적어요. 1년 동안 받는 돈을 적어 주세요. 예: 4000 또는 4천');return}
   if((i0>30000||i1>30000||sv>300000)&&!await window.X_ask('금액이 아주 커요.\n만원 단위로 입력한 값이 맞나요?','맞아요'))return;
   const g=cd=>{for(const[sd,d]of Object.entries(NAT?.d||{}))if(d.sg[cd])return [sd+' '+d.sg[cd][0],[d.sg[cd][2],d.sg[cd][3]]];return null};
   const p={inc:{},birth:{},home:{},work:{},lim:{},join:{},live:{},wll:{},money:{assets:{},joint:sv,extra:0,save:sv,monthly:0,pay:0,plan:'미정',first:false,sme:{},goal:'both',when:''}};
@@ -14321,6 +14362,7 @@ document.addEventListener('submit',async ev=>{
       editPro=false;PFS=0;render();return
     }
     if(refreshStaleProfile(ev.target)||reviewFunds(ev.target))return;
+    if(!await moneySense(ev.target))return;
     const amounts=readMoneyFields(ev.target);if(!amounts)return;
     const f=new FormData(ev.target),O=PRO||{};const p={...O,inc:{...(O.inc||{})},net:{...(O.net||{})},home:{...(O.home||{})},work:{...(O.work||{})},birth:{...(O.birth||{})},lim:{...(O.lim||{})},join:{...(O.join||{})},live:{...(O.live||{})},acct:{...(O.acct||{})},acctPaid:{...(O.acctPaid||{})}};const sme={...(O.money?.sme||{})};
     for(const w of WHO){if(!f.has('inc-'+w))continue;
@@ -14329,13 +14371,13 @@ document.addEventListener('submit',async ev=>{
         const name=k+'-'+w;if(!f.has(name)||(k==='lim'&&f.has('off-'+w)))continue;
         const raw=String(f.get(name)).trim();
         if(!raw){delete p[k][w];continue}
-        const inc=k==='inc',n=Number(raw.replace(/,/g,''));
-        if(!(inc?/^(?:\d+|\d{1,3}(?:,\d{3})+)$/:/^\d+$/).test(raw)||!Number.isSafeInteger(n)||(inc?(n>0&&n<1000):n<10||n>240)){
+        const inc=k==='inc',n=inc?wholeManwon(raw):Number(raw);
+        if(!inc&&!/^\d+$/.test(raw)||!Number.isSafeInteger(n)||(inc?(n>0&&n<1000):n<10||n>240)){
           const el=ev.target.elements.namedItem(name);
           pfStep((inc?0:1)-PFS);
           const msg=document.createElement('small');
           msg.id='profileIssue';msg.setAttribute('role','alert');
-          msg.textContent=inc?'연봉은 만원 단위로 0 또는 1,000 이상 입력하거나 비워 두세요.':'10~240분 사이의 정수를 입력하거나 비워 두세요.';
+          msg.textContent=inc?'1년 동안 받는 돈을 적어 주세요. 예: 4000 또는 4천':'10~240분 사이의 정수를 입력하거나 비워 두세요.';
           document.getElementById(msg.id)?.remove();el.after(msg);
           el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',msg.id);
           el.addEventListener('input',()=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');msg.remove()},{once:true});
@@ -19946,6 +19988,7 @@ html[data-design] body #hnm[data-tag]{display:flex!important;flex-wrap:wrap;heig
 /* 자리가 좁으면 짧은 덧붙임 말 대신 제목이 줄을 바꾼다. */
 html[data-design] body summary>small{white-space:nowrap;flex:none}.pk{flex:none;overflow:visible}.bk small{white-space:normal}.rankBox li i{white-space:nowrap}
 @media(max-width:360px){html[data-design] body .allc>summary>small{white-space:normal;word-break:keep-all;flex:0 1 auto;max-width:7em;text-align:right;margin-left:auto}html[data-design] body .allc>summary{padding-block:8px}html[data-design] body .calc select,html[data-design] body #p-us select{padding-inline:10px 4px}}
+.askBox.askTall div{grid-template-columns:1fr}
 </style>
 </body>
 </html>
