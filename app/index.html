@@ -158,8 +158,8 @@ h3{font-size:16px;margin:26px 0 10px}
 #debtScope{display:block;margin-top:5px;line-height:1.5;word-break:keep-all;font-size:14px;color:#435761}
 .calcLimit{font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:#273f46;margin:9px 0}
 .calcLimit span{display:block}
-.calcLimit b{display:block;font-size:15px;color:#07594e}
-.calcLimit{border-left:3px solid #087969;padding:2px 10px}
+.calcLimit b{display:block;font-size:15px;color:#211D2C}
+.calcLimit{border-left:3px solid #FF8F6B;padding:2px 10px}
 .budgetRule,.cashEstimate p.budgetRule{font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-align:left;margin:3px 0;color:var(--ink);border-left:3px solid var(--grn);padding:3px 10px}
 .spLabel{display:block;margin-top:14px;font-size:15px;font-weight:650}#sptxt{display:block;font-size:16px;line-height:1.5;resize:vertical}#sptxt:focus{outline:2px solid #087568}#sptxt{min-height:64px;border:1px solid #72aa9b}.spLabel{color:#006257}
 .changeIssue{margin:10px 0 0;font-size:14px;line-height:1.55;word-break:keep-all;background:#fff5e4;color:#783b09;border-radius:10px;padding:10px 12px}
@@ -2725,7 +2725,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.174</div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div class="version">이집볼까 · v105.175</div></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2736,7 +2736,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<div class="version">이집볼까 · v105.174</div></section>');
+    '<div class="version">이집볼까 · v105.175</div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3435,7 +3435,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.174.448555090533';
+  const installed='v105.175.8c201a48d1cb';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4163,10 +4163,12 @@ function moneyFold(x){
   return fold('money','자금 계획',head+body+`<small style="display:block;margin-top:8px;color:var(--sub);font-size:13px">소득·혼인 기준 최저 금리 대출 · 30년 원리금균등, 취득세·등기비 포함 추정 · 금리 근사치</small>`,pk[0],pk[1]);
 }
 // ── 받을 수 있는 혜택 매칭 ──
-const BS={yes:['해당','done'],soon:['조건 충족 시 해당','go'],check:['확인 필요',''],no:['해당 안 됨','hot']};
+const BS={yes:['해당','done'],soon:['조건부','go'],check:['확인 필요',''],no:['해당 안 됨','hot']};
 function bens(){
   const m=MO(),inc=PRO?.inc||{},I=incSum(),mar=m.plan!=='미정',done=m.plan==='혼인신고 함';
   const yg=WHO.filter(w=>{const a=age(w);return a!=null&&a>=19&&a<=34});
+  // 나이를 적지 않았으면 청년 상품을 "해당 안 됨"이라고 하지 않는다.
+  const noAge=!yg.length&&crew().some(w=>age(w)==null),askAge={st:'check',y:'생년월일을 입력하면 확인할 수 있어요'},lone=soloOn(),sumT=lone?'연소득':'부부합산';
   const left=Math.max(0,Math.round((P('2026-12-31')-now)/864e5));
   const c=I?pct(I,BASE2):null;
   const T='https://toss.im/tossfeed/article/money-policies-57',DD='https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp',one=lim=>WHO.some(w=>PRO?.inc?.[w]&&PRO.inc[w]<=lim);
@@ -4178,25 +4180,27 @@ function bens(){
   return [
    {n:'결혼세액공제 (1인 50만 원)',w:'2026.12.31까지 혼인신고 시 합산 100만 원 세액공제 · 2027년 연장 미정',st:done?'yes':left?'soon':'no',y:done?'혼인신고 완료 · 내년 초 연말정산에서 공제':`연내 혼인신고 시 적용 · ${left}일 남음`,u:'https://www.nts.go.kr'},
    {n:'신혼부부 디딤돌 구입대출',w:'부부합산 연소득 8,500만 이하 · 순자산 5.11억 이하 · 6억 이하, 85㎡ 이하 집 · 한도 3.2억(LTV 70%) · '+(I&&ddr(I,30)[0]?`우리 합산 소득이면 30년 연 ${(ddr(I,30)[0]-.2).toFixed(2)}~${ddr(I,30)[0]}%`:'금리는 소득별')+'',st:!I?'check':I>8500&&!one(6000)?'no':mar?'yes':'soon',y:!I?'연봉 입력 필요':(I>8500&&one(6000)?'합산은 넘지만 한 사람이 6,000만 이하라 그 사람 이름으로 가능':`부부합산 ${I.toLocaleString()}만`)+(mar?'':' · 결혼 3개월 전부터 신청 가능'),u:DD},
-   {n:'생애최초 디딤돌 구입대출',w:'연소득 7,000만 이하 · 5억 이하 집 · 한도 2.4억 · 결혼 전 혼자 명의는 3억·60㎡ 이하 집, 한도 2억',st:!m.first?'no':!I?'check':I<=7000?'yes':'no',y:m.first?`부부합산 ${I.toLocaleString()}만 · 기준 7,000만`:'주택 소유 이력 시 불가',u:DD},
+   {n:'생애최초 디딤돌 구입대출',w:'연소득 7,000만 이하 · 5억 이하 집 · 한도 2.4억 · 결혼 전 혼자 명의는 3억·60㎡ 이하 집, 한도 2억',st:!m.first||!I?'check':I<=7000?'yes':'no',y:m.first?(I?`${sumT} ${I.toLocaleString()}만 · 기준 7,000만`:'연봉 입력 필요'):'집을 가져본 적이 없으면 확인해 보세요',u:DD},
    {n:'보금자리론',w:'연소득 7,000만 이하(신혼은 합산 8,500만) · 6억 이하 집 · 한도 '+(m.first?'4.2억(생애최초)':'3.6억')+' · DSR을 보지 않아요 · 30년 연 '+brt(30).toFixed(1)+'%, 합산 7,000만 이하 신혼은 '+(brt(30)-.3).toFixed(1)+'%(2026년 12월)',...(mar?{st:!I?'check':I<=8500||one(7000)?'yes':'no',y:!I?'연봉 입력 필요':I<=8500?`부부합산 ${I.toLocaleString()}만`:one(7000)?'합산은 넘지만 한 사람이 7,000만 이하라 가능':'소득 기준 초과'}:{st:!I?'check':one(7000)?'yes':'no',y:!I?'연봉 입력 필요':one(7000)?'결혼 전에는 한 사람 이름으로 신청':'연소득 7,000만 초과'}),u:'https://bank.hf.go.kr/IBMN01M002'},
-   {n:'생애최초 취득세 감면',w:'처음 집을 사면 취득세 최대 200만 원 감면 · 12억 이하 주택 · 부부 합쳐 1번.',st:m.first?'yes':'no',y:m.first?'둘 다 집을 가져본 적 없음':'생애최초 아님',u:'https://v.daum.net/v/Pnub8PRf5k'},
+   {n:'생애최초 취득세 감면',w:'처음 집을 사면 취득세 최대 200만 원 감면 · 12억 이하 주택 · '+(lone?'한 번만':'부부 합쳐 1번')+'.',st:m.first?'yes':'check',y:m.first?(lone?'집을 가져본 적 없음':'둘 다 집을 가져본 적 없음'):'집을 가져본 적이 없으면 해당돼요',u:'https://v.daum.net/v/Pnub8PRf5k'},
+   lone&&!mar?{n:'생애최초 특별공급',w:'혼자여도 추첨으로 신청할 수 있어요 · 혼자 살면 전용 60㎡ 이하 · 소득세를 낸 해가 5년 이상 · 공공분양은 공고마다 달라요',st:'check',y:'집을 가져본 적이 없어야 해요. 소득세를 낸 해와 청약통장 조건도 확인하세요',u:'https://www.applyhome.co.kr'}:
    {n:'신혼부부·생애최초 특별공급',w:'예비신혼부부도 신혼 특공 가능 · 민영 신혼특공 맞벌이 소득 160% 이하(초과 시 추첨분) · 생애최초 특공은 소득세 5년 납부',st:c==null?'check':c<=160?(mar?'yes':'soon'):'check',y:(c==null?'연봉 입력 필요':`합산 ${c}% · ${c<=160?'신혼 특공 소득 기준 안':'추첨분(자산 기준)만'}`)+(()=>{const f=WHO.filter(w=>(tenure(w)??0)>=60);return f.length?` · 생애최초 5년 납세: ${f.join('·')} 충족`:''})()},
-   {n:'청년전용 버팀목 전세대출',w:'만 19~34세 무주택 세대주 · 부부합산 5,000만 이하 · 순자산 3.45억 이하 · 연 2.2~3.3% · 보증금 80% 이내',st:bt.length?'yes':yg.length?'no':'no',y:bt.length?`${bt.join('·')} 해당`:yg.length?'소득 5,000만 초과':'만 34세 초과 또는 생년월일 미입력',u:T},
+   {n:'청년전용 버팀목 전세대출',w:'만 19~34세 무주택 세대주 · '+sumT+' 5,000만 이하 · 순자산 3.45억 이하 · 연 2.2~3.3% · 보증금 80% 이내',st:bt.length?'yes':yg.length?'no':'no',y:bt.length?`${bt.join('·')} 해당`:yg.length?'소득 5,000만 초과':'만 34세 초과',...(noAge?askAge:{}),u:T},
    {n:'신혼부부전용 버팀목 전세대출',w:'전세 살 때 신혼부부 저금리 대출. 소득·한도는 마이홈포털에서 확인',st:mar?'check':'soon',y:mar?'기준 확인 후 신청':'결혼 예정이면 신청 가능',u:'https://www.myhome.go.kr'},
-   {n:'청년월세 특별지원',w:'만 19~34세 · 청년가구 소득 기준중위 60% 이하 · 월 최대 20만 원 × 24개월, 2026년부터 상시 신청',st:ws.length?'yes':'no',y:ws.length?`${ws.join('·')} 해당(원가구 소득도 봐요)`:`월 소득 ${Math.round(MED1*.6)}만 이하여야 해요`,u:T},
-   {n:'중기청 전월세보증금 대출',w:'중소·중견기업 다니는 청년 · 최대 1억 · 연 1.5%',st:sme.length?'check':'no',y:sme.length?`${sme.join('·')} 해당 가능 · 지금 신규 취급하는지 확인`:'중소기업 재직 체크 안 됨 또는 나이 초과',u:T},
-   {n:'청년주택드림 청약통장·대출',w:'만 19~34세 우대금리 청약통장 · 이 통장으로 분양 당첨되면 분양가 최대 80% 저리 대출',st:yg.length?'check':'no',y:yg.length?`${yg.join('·')} 나이 해당 · 소득 기준 확인`:'만 34세 초과',u:T},
+   {n:'청년월세 특별지원',w:'만 19~34세 · 청년가구 소득 기준중위 60% 이하 · 월 최대 20만 원 × 24개월, 2026년부터 상시 신청',st:ws.length?'yes':'no',y:ws.length?`${ws.join('·')} 해당(원가구 소득도 봐요)`:`월 소득 ${Math.round(MED1*.6)}만 이하여야 해요`,...(noAge?askAge:{}),u:T},
+   {n:'중기청 전월세보증금 대출',w:'중소·중견기업 다니는 청년 · 최대 1억 · 연 1.5%',st:sme.length?'check':'no',y:sme.length?`${sme.join('·')} 해당 가능 · 지금 신규 취급하는지 확인`:'중소기업 재직 체크 안 됨 또는 나이 초과',...(noAge?askAge:{}),u:T},
+   {n:'청년주택드림 청약통장·대출',w:'만 19~34세 우대금리 청약통장 · 이 통장으로 분양 당첨되면 분양가 최대 80% 저리 대출',st:yg.length?'check':'no',y:yg.length?`${yg.join('·')} 나이 해당 · 소득 기준 확인`:'만 34세 초과',...(noAge?askAge:{}),u:T},
    {n:'청약통장 소득공제',w:'총급여 7,000만 이하 무주택 세대주 · 연 300만 원 납입분의 40% 소득공제',st:cp.length?'yes':'no',y:cp.length?`${cp.join('·')} 해당 · 세대주 요건`:'총급여 7,000만 초과'},
    {n:'지자체 신혼부부 전세대출 이자 지원',w:'시·군별 신혼부부 전세대출 이자 일부 지원 예산·기준이 달라 사는 곳 공고 확인',st:mar?'check':'soon',y:homes?`${homes} 공고 확인`:'사는 곳 공고 확인'},
    {n:'신생아 특례 (아이가 생기면)',w:'출산하면 저금리 특례 구입·전세 대출, 취득세 최대 500만 원 감면(생애최초 감면과 중복 안 됨)',st:'soon',y:'출산 후 신청'}
   ];
 }
-function benCard(){
+function benCard(inBen){
   if(!PRO)return '';
+  const lone=soloOn(),wed=v=>lone&&MO().plan==='미정'&&/신혼부부 디딤돌|신혼부부전용|신생아 특례/.test(v.n);
   const o={yes:0,soon:1,check:2,no:3},DUP=/결혼세액공제|취득세 감면|청년월세|청년주택드림|청약통장 소득공제|지자체 신혼부부 전세대출/,b=bens().filter(v=>!DUP.test(v.n)).sort((p,q)=>o[p.st]-o[q.st]);
-  return `<h3 style="margin-top:28px">받을 수 있는 대출·특공 <span class="src" style="text-decoration:none">${b.filter(v=>v.st==='yes').length}개 해당</span></h3><button class="link" data-tab="ben" style="margin:0 0 6px">세금·적금·생활 혜택은 혜택 탭에서 ›</button>`
-   +(F=>{const a=b.filter(v=>v.st==='yes'||v.st==='soon'),r=b.filter(v=>v.st==='check'||v.st==='no');return a.map(F).join('')+(r.length?`<details class="more"><summary>나머지 ${r.length}개<span class="pk">확인 필요 · 해당 안 됨</span></summary><div class="mb" style="padding-left:12px">${r.map(F).join('')}</div></details>`:'')})(v=>fold('b-'+v.n,v.n,`<p style="margin:0 0 6px;font-size:14px">${esc(v.w)}</p><p class="off" style="font-size:13px">${esc(v.y||'')}</p>${v.u?`<a class="src" href="${esc(v.u)}" target="_blank" rel="noopener">자세히</a>`:''}`,BS[v.st][0],BS[v.st][1]))
+  return (inBen?'':`<h3 style="margin-top:28px">받을 수 있는 대출·특공 <span class="src" style="text-decoration:none">${b.filter(v=>v.st==='yes').length}개 해당</span></h3><button class="link" data-tab="ben" style="margin:0 0 6px">세금·적금·생활 혜택은 혜택 탭에서 ›</button>`)
+   +(F=>{const M=b.filter(v=>!wed(v)),W=b.filter(wed),a=M.filter(v=>v.st==='yes'||v.st==='soon'),r=M.filter(v=>v.st==='check'||v.st==='no');return a.map(F).join('')+(W.length?`<details class="more"><summary>결혼하면 볼 수 있는 것 ${W.length}개</summary><div class="mb" style="padding-left:12px">${W.map(F).join('')}</div></details>`:'')+(r.length?`<details class="more"><summary>나머지 ${r.length}개<span class="pk">확인 필요 · 해당 안 됨</span></summary><div class="mb" style="padding-left:12px">${r.map(F).join('')}</div></details>`:'')})(v=>fold('b-'+v.n,v.n,`<p style="margin:0 0 6px;font-size:14px">${esc(v.w)}</p><p class="off" style="font-size:13px">${esc(v.y||'')}</p>${v.u?`<a class="src" href="${esc(v.u)}" target="_blank" rel="noopener">자세히</a>`:''}`,BS[v.st][0],BS[v.st][1]))
    +`<small style="display:block;margin-top:8px;color:var(--sub);font-size:13px">2026년 12월 기준 · 금리·한도 변동, 신청 전 기금e든든·마이홈포털 확인</small>`;
 }
 function insCard(){
@@ -6909,7 +6913,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.174';let isAdmin=false;
+const BUILD='v105.175';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7424,7 +7428,7 @@ function calc2(){
  if(pick&&origin)origin.textContent=read+' · '+pick.n+' 최근 신고 실거래';
  el.innerHTML=(b?calcPicks(pick):'')+`<div class="calcIntro">${pick?'<b class="calcName">'+esc(pick.n)+'</b>':''}${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.free?'대출 없이 계산':q.best.cashOnly?'대출 미반영':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'면적 미입력 · 85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
   +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+(tryLoan?loanTryHTML(q,known,y):'')+SL('calc-res',CK,P,cash,y,ar)
-  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(false)+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
+  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(known&&q.best.cashOnly&&q.best.gap<0)+taxHTML(P,ar):'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
 }
 // ── 계획: 혼인신고 시점과 저축에 따라 살 수 있는 값 ──
 const LWED=[['done','혼인신고 함'],['6','6개월 안'],['12','1년 안'],['24','2년 안'],['','미정']];
@@ -11504,7 +11508,11 @@ const inGG=w=>/성남|남양주|용인|수원|구리|광주|이천|하남|고양
 function benList(){
   const inc=PRO?.inc||{},m=MO(),a=w=>age(w),Y=(w,lo,hi)=>a(w)!=null&&a(w)>=lo&&a(w)<=hi;
   const mar=m.plan==='혼인신고 함',d31=dleft(new Date(now.getFullYear(),11,31));
-  const by=(f)=>WHO.map(w=>[w,f(w)]);
+  // 적지 않은 나이, 소득, 사는 곳을 "아님"으로 판정하지 않는다.
+  const by=(f)=>WHO.map(w=>{const r=f(w),t=r[1];
+    if(a(w)==null&&/나이 초과|만 [\d~]+세|null|NaN/.test(t))return [w,['?','생년월일을 입력하면 확인할 수 있어요']];
+    if(!PRO?.home?.[w]&&/주민등록 필요|거주자만/.test(t))return [w,['?','사는 곳을 입력하면 확인할 수 있어요']];
+    return [w,/undefined|NaN/.test(t)?['?','소득을 입력하면 확인할 수 있어요']:r]});
   return [
   {id:'ymf',ag:[19,34],c:'돈',n:'청년미래적금',w:'3년 적금 · 내가 넣은 돈의 6%를 정부가 더 얹어줌 · 2027년부터 소득 제한 없어짐(예산 확정)',el:by(w=>!Y(w,19,34)?['x','나이 초과']:['o',`만 ${a(w)}세 · 만 34세까지 ${ymLeft(bd8(w,34))}`]),
    st:['서민금융진흥원 홈페이지·앱에서 다음 모집 일정 알림 설정','모집 기간에 취급 은행 앱에서 가입 신청 → 심사','통보 받으면 계좌 개설 · 매달 납입'],dl:'1차 26.6~8월 · 2차 26.10월 · 다음 모집 공고 확인',tip:'청년도약계좌 보유 시 선해지 금지 · 미래적금 개설 후 특별중도해지해야 전환 가능',u:'https://www.fsc.go.kr/no010101/87106'},
@@ -11524,7 +11532,7 @@ function benList(){
    st:['e보건소(e-health.go.kr) 또는 주소지 보건소에서 먼저 신청 → 검사의뢰서','3개월 안에 참여 병원에서 검사','검사 후 1개월 안에 비용 청구'],dl:'예산 소진 시 마감 → 1월 초 신청 추천',tip:'검사 선수검 시 지원 불가 신청이 먼저.',u:'https://www.mohw.go.kr/menu.es?mid=a10711020100'},
   {id:'hck',c:'건강',n:'국가건강검진',w:'2년마다 · 2026년은 짝수년생, 2027년은 홀수년생 · 만 20~34세는 우울증·조기정신증 검사도 포함',el:by(w=>{const y=+(PRO?.birth?.[w]||'').slice(0,4);if(!y)return['?','생년월일 필요'];const ev=y%2===now.getFullYear()%2;return ev?['o',`올해 대상 · ${d31}일 남음`]:['-','내년 대상']}),
    st:['The건강보험 앱 → 건강검진 대상 조회','검진기관 찾기 → 예약 (12월은 붐벼요)'],dl:'올해 대상자는 12월 31일까지',u:'https://www.nhis.or.kr'},
-  {id:'buy',ag:[19,64],c:'집',n:'생애최초 주택 취득세 감면',w:'처음 집 살 때 취득세 최대 200만 원 감면 (40세 미만 300만 원 상향 추진 중) · 2028년 말까지',el:by(()=>m.first?['o','둘 다 무주택이면 부부 중 1번']:['x','집을 가져본 적 있음']),
+  {id:'buy',ag:[19,64],c:'집',n:'생애최초 주택 취득세 감면',w:'처음 집 살 때 취득세 최대 200만 원 감면 (40세 미만 300만 원 상향 추진 중) · 2028년 말까지',el:by(()=>m.first?['o',soloOn()?'집을 가져본 적이 없으면 한 번':'둘 다 무주택이면 부부 중 1번']:['?','집을 가져본 적이 없으면 해당돼요']),
    st:['잔금일에 취득세 신고하면서 감면 신청 (법무사가 대신 해줌)','3년 안에 팔거나 세를 주면 감면받은 세금을 다시 내요 (2026년부터 석 달 안 전입 조건은 없어짐 · 금천구청 안내)'],dl:'2028.12.31까지',u:'https://news.mtn.co.kr/news-detail/2026082608593115058'},
   {id:'loan',c:'집',n:'디딤돌·보금자리·버팀목·특공 등 대출 8개',w:'대출·특별공급은 "마이" 탭에서 우리 소득으로 자동 판정해요',el:by(()=>['o','우리 돈 탭에서 확인']),st:['상단 "마이" 탭 → 받을 수 있는 대출·특공'],dl:'',go:'us'},
   {id:'rnt',ag:[19,34],c:'집',n:'청년월세 지원',w:'부모님과 따로 사는 무주택 청년 · 월 최대 20만 원 × 24개월 · 2027년 소득 기준 월 154만 → 274만으로 완화 예정 (정부안 · 최종 공고 확인)',el:by(w=>!Y(w,19,34)?['x','나이 초과']:inc[w]/12>274?['x',`월 소득 274만 이하만 (지금 약 ${Math.round(inc[w]/12)}만)`]:['?','부모님과 따로 월세 살면 해당']),
@@ -11535,7 +11543,7 @@ function benList(){
    st:['경기민원24(gg24.gg.go.kr) 공고 확인','혼인신고 후 모집 기간에 온라인 신청 (거주기간·소득 점수순)'],dl:'2027 공고 미정',tip:'소득은 "전년도" 기준이라 한 사람 소득이 줄어든 해에 신청하면 들어갈 수 있어요',u:'https://gnews.gg.go.kr/news/news_detail.do?SchMonth=&SchYear=&number=202506271045523813C048&page=1&s_code=C048'},
   {id:'sny',ag:[19,39],c:'지역',n:'성남 취업청년 전월세·이사비',w:'성남 사는 일하는 무주택 청년 · 중개비·이사비 최대 40만 + 전세대출 이자 또는 월세 월 20만 × 12개월',el:by(w=>!/성남/.test(PRO?.home?.[w]||'')?['x','성남 거주자만']:!Y(w,19,39)?['x','만 39세 초과']:inc[w]>4000?['x',`연소득 4,000만 초과 (부부는 합산 7,000만 이하)`]:['?','부모님과 따로 살면 해당']),
    st:['성남 청년정보 플랫폼(dept.seongnam.go.kr/youth) 공고 확인','상반기(2~3월)·하반기(10월) 온라인 신청'],dl:'2027년 2~3월 예상',u:'https://dept.seongnam.go.kr/youth/apply/business/detail/275'},
-  {id:'yib',ag:[18,39],c:'집',n:'용인 생애최초 주택 대출이자 지원',w:'용인에서 생애 첫 집을 산 만 18~39세 청년 · 주택구입 대출 잔액의 1%, 연 최대 100만 원',el:by(w=>!Y(w,18,39)?['x','만 39세 초과']:m.first?['?','용인 단지를 사면 해당']:['x','집을 가져본 적 있음']),
+  {id:'yib',ag:[18,39],c:'집',n:'용인 생애최초 주택 대출이자 지원',w:'용인에서 생애 첫 집을 산 만 18~39세 청년 · 주택구입 대출 잔액의 1%, 연 최대 100만 원',el:by(w=>!Y(w,18,39)?['x','만 39세 초과']:m.first?['?','용인 단지를 사면 해당']:['?','집을 가져본 적이 없으면 해당돼요']),
    st:['용인시청 홈페이지 공고 확인 (보통 상반기)','잔금·전입 후 대출 잔액 증명서로 신청'],dl:'매년 공고',tip:'다른 시에도 비슷한 사업이 있어요. 살 단지를 정하면 그 시청 홈페이지에서 "주택구입 대출이자"를 검색해 보세요',u:'https://housing.gg.go.kr/board/20041300000005/list'},
   {id:'wed',ag:[19,49],c:'결혼',n:'공공 예식장 지원',w:'시청·공원·박물관 같은 공공시설에서 무료나 저렴하게 결혼식 · 화성은 예식비 200만, 파주·과천은 100만 지원',el:by(()=>['?','식을 올릴 계획이면 확인']),
    st:['공유누리(share.go.kr)에서 "예식" 검색','사는 곳·회사 있는 시청에 공공 예식장 지원 있는지 확인'],dl:'예약 선착순',u:'https://www.korea.kr/news/policyNewsView.do?newsId=148930979'},
@@ -11565,8 +11573,10 @@ function benList(){
 function renderBen(){
   const s=$('p-ben');if(!s)return;if(tab!=='ben')return;
   if(!PRO){s.innerHTML='<div class="hintCard"><div class="houseHero"><span>주거 지원</span><h3>'+ourW()+' 조건에 맞는<br>혜택 찾기</h3><svg class="residence" viewBox="0 0 190 146" aria-hidden="true"><defs><linearGradient id="wall" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7f2ec"/></linearGradient><pattern id="windows" width="16" height="17" patternUnits="userSpaceOnUse"><rect width="10" height="11" rx="1.5" x="3" y="3" fill="#629c9e"/><path d="M8 3v11" stroke="#eaf8f4" stroke-width="1.4"/></pattern></defs><circle cx="126" cy="88" r="76" fill="#cbebe1"/><circle cx="150" cy="46" r="24" fill="#ffe1a5"/><path d="M5 67h45a10 10 0 0 0-10-8 13 13 0 0 0-25-1A11 11 0 0 0 5 67M131 32h43q-2-7-12-7a11 11 0 0 0-21 0q-8 0-10 7" fill="#fff"/><path d="M5 146q3-62 69-56t112-14l10 72" fill="#a8d9ca"/><path d="M49 146V50l52-11v107M118 146V74l33-8v80" fill="url(#wall)"/><path d="M101 39l19 11v96h-19zM151 66l20 10v70h-20z" fill="#75aeaa"/><path d="M49 50l52-11 19 11v6l-19-10-52 11zM118 74l33-8 20 10v6l-20-10-33 8z" fill="#296d69"/><path d="M52 56l45-8v88H52zM121 83l28-7v60h-28z" fill="url(#windows)"/><path d="M67 146v-20h16v20" fill="#1c5a58"/><path d="M101 69l19 9m-19 9 19 9m-19 9 19 9" fill="none" stroke="#b8e2d7" stroke-width="4"/><path d="M79 29C58 12 75 3 80 13c8-11 21 1-1 16" fill="#ff8067"/><g fill="#307d6c"><ellipse cx="37" cy="112" rx="15" ry="25"/><ellipse cx="156" cy="119" rx="11" ry="20"/></g><path d="M37 145v-40m0 16-7-7m7 12 7-8m112 26v-29" fill="none" stroke="#19544c" stroke-width="3" stroke-linecap="round"/><path d="M-8 150q10-29 39-14 14-26 29 4l47-1q14-30 32-10 15-7 22 6 14-26 37-14v30" fill="#54ad8f"/></svg></div><p>소득과 무주택 여부를 입력하면 대출과 특별공급 조건을 비교할 수 있어요.</p><button data-myed="s0">내 조건 입력하기</button></div>'+window.hcPlacement('benefit');return}
-  const mxA=Math.max(...WHO.map(w=>age(w)||30)),nowB=Math.min(50,Math.max(20,Math.floor(mxA/10)*10)),BB=+(store.get('hc-bage',0))||nowB,inB=b=>{const g=b.ag||[19,64];return g[0]<=BB+9&&g[1]>=BB};
-  const lone=soloPerson(),planned=MO().plan&&MO().plan!=='미정';
+  const lone=soloPerson()||(soloOn()?crew()[0]:'');
+  // 나이를 모르면 나이대를 정하지 않고 모두 보인다.
+  const ages=(lone?[lone]:WHO).map(age).filter(v=>v!=null),nowB=ages.length?Math.min(50,Math.max(20,Math.floor(Math.max(...ages)/10)*10)):0,BB=+(store.get('hc-bage',0))||nowB,inB=b=>{if(!BB)return true;const g=b.ag||[19,64];return g[0]<=BB+9&&g[1]>=BB};
+  const planned=MO().plan&&MO().plan!=='미정';
   // 혼자 쓰는 사람에게 아직 없는 상대의 판정을 보이지 않는다.
   const L=benList().filter(b=>!b.go&&inB(b)).map(b=>lone?{...b,el:b.el.filter(([w])=>w===lone)}:b),iam=WHO.includes(nm(me))?nm(me):null,stOf=(w,id)=>{const u=people().find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0};
   const cats=['전체','할 일','완료'],cat0=cats.includes(BCAT)?BCAT:'전체';
@@ -11579,8 +11589,9 @@ function renderBen(){
   const yongin=/용인/.test(WHO.map(w=>PRO?.home?.[w]||'').join()+(AF.rg||[]).join());
   const forHome=b=>b.id==='yib'?yongin:b.c==='집'||['rtx','csd','sny'].includes(b.id)||planned&&['gft','mtc','nlh'].includes(b.id);
   const homeFirst=['buy','hds','yib','gft'];V.sort((p,q)=>(homeFirst.indexOf(p.id)+1||9)-(homeFirst.indexOf(q.id)+1||9));
-  s.innerHTML=`  <button type="button" class="benLoan" data-bloan><span><b>대출과 특별공급</b><small>내 소득과 자산으로 확인해요</small></span><span aria-hidden="true">›</span></button>
-  <div class="bfl"><div class="chips" style="flex-wrap:wrap">${cats.map(c=>`<button class="chip sm" data-bcat="${c}" aria-pressed="${c===cat0}">${c==='할 일'?'신청 전':c==='완료'?'신청함':c}</button>`).join('')}</div><label class="agsel"><select id="bage" aria-label="나이대">${[20,30,40,50].map(b=>`<option value="${b}"${b===BB?' selected':''}>${b}대${b===nowB?' (지금)':''}</option>`).join('')}</select></label></div>
+  s.innerHTML=`  <details class="allc" data-k="b-loan"${OPEN.has('b-loan')?' open':''}><summary>대출과 특별공급 <small>내 조건으로 확인</small></summary>${benCard(true)}</details>
+  ${ages.length?'':'<p class="nt">생년월일을 입력하면 나이에 맞는 혜택만 보여 드려요. <button type="button" class="subGo" data-myed="s0">생년월일 입력하기</button></p>'}
+  <div class="bfl"><div class="chips" style="flex-wrap:wrap">${cats.map(c=>`<button class="chip sm" data-bcat="${c}" aria-pressed="${c===cat0}">${c==='할 일'?'신청 전':c==='완료'?'신청함':c}</button>`).join('')}</div><label class="agsel"><select id="bage" aria-label="나이대">${nowB?'':`<option value="0"${BB?'':' selected'}>모든 나이</option>`}${[20,30,40,50].map(b=>`<option value="${b}"${b===BB?' selected':''}>${b}대${b===nowB?' (지금)':''}</option>`).join('')}</select></label></div>
   ${(()=>{const OK=b=>b.el.some(([,[k]])=>k==='o'),FU=b=>!OK(b)&&b.el.some(([,[k]])=>k==='f'),R=V.filter(b=>!NOB(b)),A1=R.filter(OK),A2=R.filter(b=>!OK(b)&&!FU(b)),A3=R.filter(FU),ow=b=>b.el.filter(([,[k]])=>k==='o').map(([w])=>w),one=b=>{const ok=b.el.filter(([,[k]])=>k==='o').map(([w])=>w),q=b.el.filter(([,[k]])=>k==='?').map(([w])=>w),fu=b.el.find(([,[k]])=>k==='f'),pk=ok.length===2?'공동 대상':ok.length?(lone?'대상':ok[0]+' 대상'):q.length?'확인 필요':fu?fu[1][1].split(' · ')[0]:b.el.every(([,[k]])=>k==='-')?'내년':'해당 없음',pc=ok.length?'done':q.length||fu?'':'hot';
     const P=String(b.w).split(/ · (?![^(]*\))/);
     const body=`<p class="bw1">${esc(P[0])}</p>${P.length>1?`<ul class="bw2">${P.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -12884,7 +12895,6 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.brsave){const on=b.dataset.brsave==='1',br=on?{name:(document.getElementById('brname').value||'').trim().slice(0,20),img:BRT||brOf().img||''}:{name:'',img:''};const done=pending=>{BRT=null;if(!pending){store.set('hc-brand',br);applyBrand()}$('brp').hidden=true;$('brandEdit').setAttribute('aria-expanded','false')};
     const msg=on?'저장했어요':'기본으로 돌렸어요';
     if(PRO)opinionSave({...PRO,brand:br},b,msg,done);else{done(false);toast('이 기기에 저장했어요.')}}
-  else if('bloan' in b.dataset){OPEN.add('my-det');tab='us';store.set('hc-tab',tab);render();document.querySelector('#usv details[data-k="my-det"]')?.scrollIntoView({block:'start'})}
   else if(b.dataset.bcat){BCAT=b.dataset.bcat;store.set('hc-bcat',BCAT);renderBen()}
   else if(b.dataset.bst){const[id,i]=b.dataset.bst.split(':'),y0=b.getBoundingClientRect().top;if(!await saveMine('bf-'+id,{n:i==='0'?'':i},b))return;const nb=[...document.querySelectorAll(`#p-ben [data-bst^="${id}:"]`)].find(e=>e.offsetParent);if(nb)scrollBy(0,nb.getBoundingClientRect().top-y0)}
   else if(b.dataset.rk){RK=b.dataset.rk;store.set('hc-rk',RK);renderApt()}
@@ -17099,8 +17109,6 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 #p-ben .msb .msh{flex-wrap:wrap}
 #p-ben .bfl{flex-wrap:wrap}@media(max-width:360px){#p-ben .bfl{gap:6px}#p-ben .bfl .chips{gap:5px}#p-ben .bfl .chip{padding-inline:9px}#p-ben .bfl select{padding-inline:6px;font-size:13px}}
 #p-ben .benTop{margin:14px 2px 10px;font-size:17px;font-weight:800;color:#211D2C}
-#p-ben .benLoan{margin:12px 0;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 18px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(43,58,74,.06);color:#211D2C;font:inherit;text-align:left}
-#p-ben .benLoan>span:first-child{flex:1;min-width:0}#p-ben .benLoan b{display:block;font-size:16px}#p-ben .benLoan small{display:block;margin-top:3px;font-size:13px;color:#4E485E}
 #agenda [hidden]{display:none!important}
 .vse .btn{width:100%;border:0;margin-top:14px;min-height:48px}
 #p-ben .bfl .chip[aria-pressed=true]{box-shadow:inset 0 0 0 1px #211D2C}
