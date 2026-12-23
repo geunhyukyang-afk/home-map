@@ -26,11 +26,14 @@ def span(row,*starts):
 def event(name,days):
     if not days:return None
     return [name,days[0]] if days[0]==days[-1] else [name,days[0],days[-1]]
+def address(row):
+    """주소를 낱말로 나눈다. 화성특례시처럼 적은 곳은 화성시와 같은 곳이다."""
+    return [re.sub('특례시$','시',w) for w in str(row.get('HSSPLY_ADRES') or '').split()]
 def place(row):
     """시도와 시군구. 시도를 모르면 싣지 않는다."""
     sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
     if sido not in SIDO:return ''
-    words=str(row.get('HSSPLY_ADRES') or '').split()
+    words=address(row)
     city=words[1] if len(words)>1 and re.fullmatch(r'[가-힣]{2,}[시군구]',words[1]) else ''
     if sido=='세종' or not city:return '경기' if sido=='경기' else sido
     return re.sub('[시군]$','',city) if sido=='경기' else sido+' '+city
@@ -38,7 +41,7 @@ PREFIX=dict(서울='11',부산='26',대구='27',인천='28',광주='12',전남='
 def code(row,codes):
     """주소에 든 시군구의 번호. 하나로 정해지지 않으면 비운다. 대출 한도가 지역마다 달라 짐작하지 않는다."""
     sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
-    words=str(row.get('HSSPLY_ADRES') or '').split()
+    words=address(row)
     if sido not in PREFIX:return ''
     here=[(c,v[1].split()) for c,v in codes.items() if c.startswith(PREFIX[sido])]
     if sido=='세종':return here[0][0] if len(here)==1 else ''
