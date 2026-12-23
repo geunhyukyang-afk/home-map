@@ -17,6 +17,13 @@ test('디딤돌 신혼: 합산을 넘어도 한 사람이 6천만 이하면 그 
   const o=get({couple:true,people:duo(6000,5000)},'디딤돌');A.equal(o.r,4.45);A.equal(o.test.inc,6000);
   A.match(get({couple:true,people:duo(7000,6500)},'디딤돌').why,/8,500만/)
 });
+test('혼인신고 7년이 지난 부부는 신혼이 아니라 일반 기준으로 본다',()=>{
+  const c={price:50000,couple:true,wed:false,people:duo(3500,3000),zone:'local',sg:'26350'},d=o=>get({...c,...o},'디딤돌');
+  A.deepEqual([d({}).amt,d({first:false,people:duo(3000,3000)}).amt],[24000,20000]);
+  A.match(d({price:50001}).why,/5억/);A.match(d({people:duo(4000,3001)}).why,/7,000만/);A.match(d({first:false}).why,/6,000만/);
+  const b=o=>get({...c,...o},'보금자리론');A.match(b({people:duo(4000,3001)}).why,/7,000만/);
+  A.equal(+(b({}).r-get({...c,wed:true},'보금자리론').r).toFixed(2),.3)
+});
 test('디딤돌 혼자: 만 30세, 3억, 60㎡, 소득',()=>{
   const p={price:30000,people:solo(5000)};
   A.equal(get(p,'디딤돌').amt,16200);A.equal(get({...p,first:false},'디딤돌').amt,15000);
@@ -114,4 +121,9 @@ test('전세: 은행은 보증금의 80%, 4억, 이자가 소득의 40%까지',(
 test('전세: 가진 돈으로 들어갈 수 있는 가장 큰 보증금과 그때의 대출',()=>{
   const m=L.rentMax(R,8000);A.equal(m.dep,8000+m.loan);A.ok(L.rentPick(R,8000,m.loan));A.equal(L.rentPick(R,8000,m.loan+100),null);
   A.equal(L.rentPick(R,8000,10000).kind,'청년 버팀목');A.equal(L.rentMax({...R,people:[{w:'가',inc:0,age:31}]},8000).loan,0)
+});
+test('전세: 부족한 집은 그 집의 보증금으로 받을 수 있는 가장 큰 대출로 센다',()=>{
+  const most=dep=>Math.max(...L.rentOffers({dep,people:[{w:'가',inc:5000,age:null}],bankRate:4.2}).filter(x=>!x.why).map(x=>x.amt));
+  A.deepEqual([45000-1000-most(45000),68000-8000-most(68000)],[8000,20000]);
+  A.match(L.rentOffers({dep:71000,people:[{w:'가',inc:5000,age:null}],bankRate:4.2}).find(x=>x.kind==='은행').why,/보증금 7억까지만/)
 });
