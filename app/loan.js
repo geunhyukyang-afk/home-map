@@ -11,7 +11,8 @@
    소액임차보증금 주택임대차보호법 시행령(2023-02-21 시행, 2026년에도 그대로)
    방 공제    소액임차보증금은 집값의 절반까지만 뺀다(시행령 제10조). 디딤돌은 수도권 아파트면 반드시 빼고(2024-12-02부터, 연소득 4천만 이하가
              3억 이하 집을 살 때는 예외), 그 밖에는 모기지신용보증에 들면 안 뺀다. 은행은 모기지보험을 받아 주는 곳이면 안 뺀다.
-             은행마다 받아 주는 때가 달라 뺀 값으로 계산하고, 안 뺄 때의 한도(more)를 함께 돌려준다.
+             보증이나 보험을 쓸 수 있으면 빼지 않은 값이 기본이고, 못 쓸 때의 한도(less)를 함께 돌려준다.
+             규제지역인지와는 관계가 없다. 은행마다 보험을 받아 주는 때가 다르니(2026년 하반기에 막았다 푼 은행이 많다) 화면에 꼭 밝힌다.
              보금자리론은 아파트는 안 빼고 연립과 다세대는 방 한 칸을 뺀다(업무처리기준 제7장).
    담보 평가  KB시세 일반평균가, 없으면 한국부동산원 시세, 공시가격, 감정평가 순. 가장 낮은 층은 하한가. 살 값과 견줘 낮은 쪽(보금자리론 업무처리기준 제7장)
    지금 빚    DSR(은행)은 신용대출과 마이너스통장 한도를 5년, 카드론을 3년에 나눠 갚는 것으로 보고 이자를 더한다.
@@ -62,9 +63,10 @@ function debtMonth(d){
 }
 
 /* price 살 값, value 담보 평가액(모르면 price), people [{w,inc,age}], couple 혼인신고했거나 석 달 안에 결혼,
-   first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD)
-   돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), more(방 공제를 하지 않을 때의 한도), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day}){
+   first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
+   deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
+   돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
+function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
   const earners=people.filter(p=>p.inc>0);
@@ -74,16 +76,17 @@ function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,y
   const names=new Set(people.map(p=>p.w));
   const owed=(u,k)=>debts.reduce((s,d)=>s+(couple||!u.w||d.w===u.w||!names.has(d.w)?debtMonth(d)[k]:0),debt);
   const room=Math.min(small(sg,z),Math.floor(V/2));
-  function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over}){
+  function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over,check}){
     const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
     const own=owed(u,rule.kind==='DSR'?'dsr':'dti'),most=borrow(u.inc*rule.share/12-own,rate+(rule.add||0),n);
-    const tries=[[base*ltv-cut,'집값의 '+Math.round(ltv*100)+'%'+(cut?'에서 방 공제 '+M(cut)+' 뺀 값':'')],[lim,over||'상품 최대'],[most,'소득 기준']];
+    const off=cut&&(!free||deduct)?cut:0,floor=v=>Math.max(0,Math.floor(v/100)*100);
+    const tries=[[base*ltv-off,'집값의 '+Math.round(ltv*100)+'%'+(off?'에서 방 공제 '+M(cut)+' 뺀 값':'')],[lim,over||'상품 최대'],[most,'소득 기준']];
     const [v,by]=tries.reduce((a,b)=>b[0]<a[0]?b:a);
-    it.amt=Math.max(0,Math.floor(v/100)*100);it.by=by;it.pay=Math.round(pay(it.amt,rate,n));it.ltv=ltv;
+    it.amt=floor(v);if(check)it.check=check;it.by=by;it.pay=Math.round(pay(it.amt,rate,n));it.ltv=ltv;
     it.test={kind:rule.kind,limit:rule.share*100,rate:pct(rate+(rule.add||0)),add:rule.add||0,inc:u.inc,debt:own,paid:owed(u,'paid'),years:y};
-    const whole=Math.max(0,Math.floor(Math.min(base*ltv,lim,most)/100)*100);if(cut){it.cut=cut;if(free&&whole>it.amt)it.more=whole}
+    if(cut){it.cut=cut;const less=floor(Math.min(base*ltv-cut,lim,most));if(less<it.amt)it.less=less}
     if(!it.amt)it.why=by==='소득 기준'?(own?'지금 갚는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 빌릴 수 있는 돈이 없어요';
     L.push(it)
   }
@@ -101,7 +104,7 @@ function offers({price,value,area,villa,zone:z='cap',sg,people=[],couple,first,y
   }else for(const u of units){
     const top=first?7000:6000,[rate,band]=didim(u.inc,y);
     add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||(u.age!=null&&u.age<30?'혼자 명의는 만 30세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>30000?'혼자 명의는 3억 이하 집만 돼요':area!=null&&area>60?'혼자 명의는 60㎡ 이하만 돼요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
+      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의',check:u.age==null?'만 30세부터라 생년월일 확인 필요':''});
   }
 
   for(const u0 of units){
