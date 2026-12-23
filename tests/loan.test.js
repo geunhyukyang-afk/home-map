@@ -83,3 +83,11 @@ test('오피스텔: 은행만, 집값의 70%에서 방 공제를 빼고 6억 한
   A.match(get(q,'디딤돌').why,/오피스텔/);A.match(get(q,'보금자리론').why,/오피스텔/);
   A.ok(get({...q,price:150000,people:solo(40000)},'은행').amt>60000)
 });
+test('이미 집이 있을 때: 팔면 은행과 보금자리론만, 그대로 두면 수도권과 규제지역은 없음',()=>{
+  const p={price:40000,couple:true,people:duo(4000,3000)},sell={...p,hold:'sell'},keep={...p,hold:'keep'};
+  A.match(get(sell,'디딤돌').why,/집이 없는/);A.ok(get(sell,'보금자리론').amt>0);A.equal(get(sell,'은행').amt,get(p,'은행').amt);
+  for(const zone of ['cap','reg'])for(const k of ['디딤돌','보금자리론','은행'])A.ok(get({...keep,zone},k).why);
+  A.match(get({...keep,zone:'local'},'은행').why,/은행마다/);
+  A.equal(get({...sell,first:true,zone:'local'},'은행').ltv,.7); // 집이 있으면 생애최초로 보지 않는다
+  A.equal(get({...p,hold:'none'},'디딤돌').amt,get(p,'디딤돌').amt)
+});

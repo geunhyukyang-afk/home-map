@@ -21,6 +21,7 @@
    지금 빚    DSR(은행)은 신용대출과 마이너스통장 한도를 5년, 카드론을 3년에 나눠 갚는 것으로 보고 이자를 더한다.
              DTI(정책대출)는 집 담보대출이 아니면 이자만 본다. 이자율은 한국은행 가계대출 평균금리에 1%p를 더한 값
              (2026년 10월 신규취급액 5.02%, 2026-11-25 발표. 다달이 바뀐다)
+   가진 집    heldWhy에 적었다. 집이 있거나 있었으면 생애최초가 아니다.
    우대금리는 5년만 주거나 서류로 정해지는 것이 많아 넣지 않는다. 보금자리론 신혼 우대는 만기까지라 넣는다. */
 (function(root){
 'use strict';
@@ -50,6 +51,17 @@ const BO=[[10,5.00],[15,5.10],[20,5.15],[30,5.20],[40,5.25],[50,5.30]];
 const bogeum=y=>(BO.find(([t])=>y<=t)||BO[5])[1];
 const bankCap=v=>v<=150000?60000:v<=250000?40000:20000;
 const stress=(z,day)=>z==='local'?(day<='2027-06-30'?.75:1.5):3;
+// 이미 집이 있을 때(hold: sell 새 집을 사면서 팔 예정, keep 그대로 둠) 이 상품이 안 되는 까닭. 되면 빈 글.
+// 은행: 수도권과 규제지역은 1주택자가 집을 팔지 않으면 LTV 0%, 6개월 안에 팔면 무주택과 같다(금융위원회 2025-06-27 https://www.fsc.go.kr/no010101/84824).
+//       지방은 집을 그대로 둘 때의 비율을 공식 원문으로 확인하지 못해 숫자를 만들지 않는다.
+// 디딤돌: 신청일에 무주택 세대주(https://housing.gg.go.kr/html/24208.do). 보금자리론: 무주택이나 기한 안에 파는 일시적 2주택(하나은행 상품 안내).
+function heldWhy(kind,hold,z){
+  if(hold!=='sell'&&hold!=='keep')return '';
+  if(kind==='디딤돌')return '집이 없는 세대만 돼요';
+  if(hold==='sell')return '';
+  if(kind==='보금자리론')return '지금 집을 팔아야 돼요';
+  return z==='local'?'집이 있으면 한도가 은행마다 달라요. 상담이 필요해요':'지금 집을 팔지 않으면 안 돼요'
+}
 const pct=x=>+x.toFixed(2),M=n=>Math.round(n).toLocaleString('ko-KR')+'만';
 
 // 지금 갚는 대출 하나를 한 달 돈으로 바꾼다. k 종류, amt 빌린 돈(마이너스통장은 한도), r 금리, mon 실제로 내는 돈
@@ -69,7 +81,8 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,first,years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
+function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct}){
+  if(hold==='sell'||hold==='keep')first=false;
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
   const earners=people.filter(p=>p.inc>0);
@@ -81,6 +94,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   const room=Math.min(small(sg,z),Math.floor(V/2));
   function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over,check}){
     const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};
+    if(!why&&!office)why=heldWhy(kind,hold,z);
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
     const own=owed(u,rule.kind==='DSR'?'dsr':'dti'),most=borrow(u.inc*rule.share/12-own,rate+(rule.add||0),n);
@@ -135,6 +149,6 @@ function share(o,amt=o?.amt,rate=o?.test?.rate,debt=o?.test?.debt){
   const t=o?.test;if(!t||!(t.inc>0))return null;
   return (pay(amt,rate,t.years*12)+debt)*12/t.inc*100
 }
-const api={DEBT,debtMonth,LOANAVG,zone,ZONE,small,offers,share,didim,bogeum,stress,bankCap,pay,borrow,REG};
+const api={heldWhy,DEBT,debtMonth,LOANAVG,zone,ZONE,small,offers,share,didim,bogeum,stress,bankCap,pay,borrow,REG};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMLoan=api;
 })(typeof window==='object'?window:globalThis);
