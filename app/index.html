@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.251</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.252</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.251</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.252</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.251.e45e7b7c582d';
+  const installed='v105.252.1defe37f35f6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7097,7 +7097,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.251';let isAdmin=false;
+const BUILD='v105.252';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -11208,10 +11208,11 @@ const wishPoint=x=>{
  if(S.length)return [S[0][2],S[0][3]];
  const L=(x.sgs||[]).map(wishSgAt).filter(Boolean);return L.length?[0,1].map(i=>L.reduce((s,p)=>s+p[i],0)/L.length):null
 };
+const wishDong=(a,d)=>(d.dongs||[d.dong]).some(t=>(' '+(a.rg||'')).includes(' '+t));
 const wishSgAt=cd=>{for(const v of Object.values(NAT?.d||{}))if(v.sg[cd])return [v.sg[cd][2],v.sg[cd][3]];return null};
 // 찾을 시군구. 지역을 적지 않았으면 부모님 댁, 직장 둘레를 쓰고, 그것도 없으면 물어본다.
 function wishAreas(L){
- const rg=wishOne(L,'rg'),no=new Set((wishOne(L,'rgno')?.L||[]).flatMap(x=>x.sgs)),any=wishOne(L,'any'),near=L.filter(x=>x.k==='near'&&x.n),at=L.filter(x=>x.k==='stnat'),wk=L.filter(x=>x.k==='work'),car=wishOne(L,'car');
+ const rg=wishOne(L,'rg'),no=new Set((wishOne(L,'rgno')?.L||[]).filter(x=>!x.dong).flatMap(x=>x.sgs)),any=wishOne(L,'any'),near=L.filter(x=>x.k==='near'&&x.n),at=L.filter(x=>x.k==='stnat'),wk=L.filter(x=>x.k==='work'),car=wishOne(L,'car');
  const all=NAT?regions().flatMap(r=>Object.keys(r.sg)):[],out=(sgs,why)=>({sgs:[...new Set(sgs)].filter(c=>!no.has(c)),why});
  if(WZ.pick.rg?.length)return out(WZ.pick.rg,'직접 고른 지역');
  if(rg)return out(rg.L.flatMap(x=>x.sgs),'');
@@ -11371,8 +11372,8 @@ function wishScan(deep=1){
   if(!natHas(f)){if(natFailures.has(f))failed++;else waiting=true;continue}
   for(const a of NATL[f]){
    if(!want.has(a.sg)||seen.has(a.identity)||!K.includes(kindOf(a))||a.mx&&!K.includes('offi'))continue;
-   if(dong.length&&!plain.has(a.sg)&&!dong.some(d=>d.sgs.includes(a.sg)&&areaText(a,'').includes(d.dong)))continue;
-   if(nodong.some(d=>areaText(a,'').includes(d.dong)))continue;
+   if(dong.length&&!plain.has(a.sg)&&!dong.some(d=>d.sgs.includes(a.sg)&&wishDong(a,d)))continue;
+   if(nodong.some(d=>d.sgs.includes(a.sg)&&wishDong(a,d)))continue;
    if(isTiny(a)&&!(ar?.hi>0&&ar.hi<TINY_M2))continue;
    seen.add(a.identity);
    const fit=wishFit(a,C,ctx);if(fit.no.length>deep)continue;
@@ -11401,7 +11402,7 @@ function wishScan(deep=1){
 }
 // 직거래와 지하층 값은 보통 집값으로 볼 수 없어 뺀다. 고른 층의 거래만 남긴 뒤 면적마다 가장 최근 값을 쓴다. 그런 거래가 없는 면적은 보이지 않는다.
 // 적은 지역과 그 둘레(시군구 가운데끼리 직선 15km)
-const wishNear=()=>{const S=wishAreas(wishConds()).sgs,no=new Set((wishOne(wishConds(),'rgno')?.L||[]).flatMap(x=>x.sgs));return S.length&&S.length<=6?[...new Set([...S,...S.flatMap(c=>{const p=wishSgAt(c);return p?nearSg(p,8,15):[]})])].filter(c=>!no.has(c)):[]};
+const wishNear=()=>{const S=wishAreas(wishConds()).sgs,no=new Set((wishOne(wishConds(),'rgno')?.L||[]).filter(x=>!x.dong).flatMap(x=>x.sgs));return S.length&&S.length<=6?[...new Set([...S,...S.flatMap(c=>{const p=wishSgAt(c);return p?nearSg(p,8,15):[]})])].filter(c=>!no.has(c)):[]};
 const wishClean=new WeakMap(),wishReal=tr=>(tr||[]).filter(t=>!t[3]&&!(Number(t[1])<0));
 function wishSizes(raw,min,max,top){
  let a=wishClean.get(raw);if(!a){const m=raw._m||raw;a={...raw,_m:null,ar:m.ar,tr:wishReal(m.tr),sz:(raw.sz||[]).map(z=>[z[0],z[1],z[2],z[3],wishReal(z[4])])};wishClean.set(raw,a)}

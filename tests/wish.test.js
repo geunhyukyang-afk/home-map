@@ -60,3 +60,10 @@ test('지역과 역 이름을 다른 뜻으로 읽지 않는다',()=>{
   A.equal(one('수원으로 매일 출근해요','work').n,'수원');A.equal(one('저층은 안 할래요','floor').min,3);
   A.equal(one('지금 집 팔 거예요','hold').v,'sell');A.equal(one('제 연봉이구천만원이에요','inc').v,9000);
 });
+test('시군구보다 작은 동네는 그 법정동 안에서만 찾는다',()=>{
+  const d=t=>{const x=one(t,'rg').L[0];return (x.dongs||[x.dong]).join()};
+  A.equal(d('남양주 다산 6억'),'다산동');A.equal(d('다산신도시'),'다산동');A.equal(d('상암동 5억'),'상암동');A.equal(d('김포 마산동'),'마산동');A.match(d('위례 7억'),/창곡동/);
+  A.equal(one('분당 9억','rg').L[0].dong,undefined);A.equal(one('판교 말고 분당 12억','rgno').L[0].n,'판교');
+  A.deepEqual(one('울산 동구 북구 빼고 남구 중구 3억대','rg').L.map(x=>x.n),['울산 남구','울산 중구']);
+  A.equal(one('10년 넘은 아파트는 싫고 3억','yr').yr,10);A.deepEqual(one('10년 넘은 아파트는 싫고 3억','kind').v,['apt']);
+});
