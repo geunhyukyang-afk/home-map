@@ -24,17 +24,27 @@ def walkable(t):
     if foot:return True
     return t.get('access')!='no' and t.get('motorroad')!='yes'
 
-# City lines the map draws as ordinary railways: 서해선 (대곡~원시) and 대경선 (구미~경산), each inside its own area.
-RAIL=[({'원종','소새울','시흥대야','신천','신현','시흥시청','시흥능곡','달미','선부','초지','시우','원시'},(37.2,126.7,37.7,126.9)),
-      ({'구미','사곡','북삼','왜관','서대구','대구','동대구','경산'},(35.7,128.3,36.2,128.85))]
+# City lines the map draws as ordinary railways, each inside its own area.
+RAIL=[('서해선',{'원종','소새울','시흥대야','신천','신현','시흥시청','시흥능곡','달미','선부','초지','시우','원시'},(37.2,126.7,37.7,126.9)),
+      ('대경선',{'구미','사곡','북삼','왜관','서대구','대구','동대구','경산'},(35.7,128.3,36.2,128.85))]
+# The company names the line where the map does not.
+OWNER={'골드라인':'김포골드라인','로템SRS':'신림선','지티엑스에이':'GTX-A'}
+# Depots, airport shuttles and sightseeing rails along the east coast are not stations to live by.
+SKIP=re.compile(r'기지|임시승강장|탑승동|^제[12]터미널$|^(?:봉수항|죽변|하트해변|후정)$')
+
+def rail(n,p):
+    return next((line for line,names,(a,b,c,d) in RAIL if p and n in names and a<=p[0]<=c and b<=p[1]<=d),'')
+
+def line(t,p=None):
+    return rail(plain(t.get('name:ko') or t.get('name')),p) or next((v for k,v in OWNER.items() if k in t.get('operator','')),'')
 
 def urban(t,p=None):
     """A station node of a city line, for the lines the official files lack."""
     if t.get('railway') not in('station','halt') or t.get('disused')=='yes' or t.get('abandoned')=='yes':return False
+    if SKIP.search(plain(t.get('name:ko') or t.get('name'))):return False
     if t.get('station') in('subway','light_rail') or 'yes' in(t.get('subway'),t.get('light_rail')):return True
     if re.search('전철|도시철도|지하철|서해철도|지티엑스',t.get('network','')+t.get('line','')+t.get('operator','')):return True
-    n=plain(t.get('name:ko') or t.get('name'))
-    return bool(p) and any(n in names and a<=p[0]<=c and b<=p[1]<=d for names,(a,b,c,d) in RAIL)
+    return bool(rail(plain(t.get('name:ko') or t.get('name')),p))
 
 def plain(name):
     t=re.sub(r'\s|\(.*?\)','',name or '').replace('·','.')
@@ -93,7 +103,7 @@ def read(pbf,near):
         t=dict(o.tags)
         if o.is_node():
             if t.get('railway') in('subway_entrance','train_station_entrance'):doors.append((o.lat,o.lon))
-            elif urban(t,(o.lat,o.lon)) and (t.get('name:ko') or t.get('name')):stations.append((plain(t.get('name:ko') or t['name']),(o.lat,o.lon)))
+            elif urban(t,(o.lat,o.lon)) and (t.get('name:ko') or t.get('name')):stations.append((plain(t.get('name:ko') or t['name']),(o.lat,o.lon),line(t,(o.lat,o.lon))))
         elif walkable(t):
             old=None
             for n in o.nodes:
@@ -120,13 +130,13 @@ def places(app):
 def complete(official,found):
     """The official stations plus the city stations only the map knows."""
     out=[[n,L,a,b] for n,L,a,b in official];added=[]
-    for n,p in found:
+    for n,p,line in found:
         if any(metres((s[2],s[3]),p)<(1500 if s[0]==n else 120) for s in out):continue
-        out.append([n,[],round(p[0],5),round(p[1],5)]);added.append(n)
+        out.append([n,[line] if line else [],round(p[0],5),round(p[1],5)]);added.append(n)
     return out,added
 
 def minutes(P,stations,doors,homes):
-    """{home: [[station number, minutes], ...]} with the three nearest, nearest first."""
+    """{home: [[station number, minutes], ...]} with the four nearest, nearest first."""
     S=Near(.01)
     for i,s in enumerate(stations):S.add((s[2],s[3]),i)
     mine=defaultdict(list)
@@ -147,7 +157,7 @@ def minutes(P,stations,doors,homes):
                 if d<9e8:
                     if d<=LIMIT:out[p].append((d,i))
                     break
-    return {p:[[i,max(1,math.ceil(d/PACE))] for d,i in sorted(v)[:3]] for p,v in out.items()},mine
+    return {p:[[i,max(1,math.ceil(d/PACE))] for d,i in sorted(v)[:4]] for p,v in out.items()},mine
 
 def main(pbf,app=Path('app')):
     official=json.loads((app/'facts/stations.json').read_text());homes=places(app)

@@ -121,6 +121,8 @@ class Walk(unittest.TestCase):
     def test_missing_city_stations(self):
         t={'railway':'station','station':'train','name':'원종역'}
         self.assertTrue(walk.urban(t,(37.52,126.8)));self.assertFalse(walk.urban(t,(35.1,129.0)));self.assertFalse(walk.urban({**t,'name':'장흥'},(37.7,126.9)))
-        out,new=walk.complete([['갑',['1'],37.5,127.0]],[('갑',(37.503,127.0)),('을',(37.5005,127.0)),('병',(37.51,127.0))])
-        self.assertEqual((len(out),new),(2,['병']))
+        out,new=walk.complete([['갑',['1'],37.5,127.0]],[('갑',(37.503,127.0),''),('을',(37.5005,127.0),''),('병',(37.51,127.0),'서해선')])
+        self.assertEqual((out[1:],new),([['병',['서해선'],37.51,127.0]],['병']))
+        self.assertEqual((walk.line(t,(37.52,126.8)),walk.line({'name':'당곡','operator':'로템SRS'})),('서해선','신림선'))
+        self.assertFalse(walk.urban({'railway':'station','station':'light_rail','name':'죽변'}))
 if __name__=='__main__':unittest.main()
