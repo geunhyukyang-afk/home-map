@@ -5,18 +5,10 @@ N=os.environ['N']
 try:c.opener.open(c.PORTAL+'/data/15013205/standard.do',timeout=20).read()
 except Exception as e:print('T blocked',e);raise SystemExit(1)
 os.makedirs('out')
-import concurrent.futures as cf
-ids={'1':list(range(15041160,15041175))+list(range(15041296,15041340)),'2':list(range(15041480,15041500))+list(range(15041340,15041370)),
- '3':list(range(15041140,15041160))+list(range(15041175,15041200)),'4':list(range(15041500,15041530))}[N]
-def one(pk):
-    try:
-        p=c.get(f'{c.PORTAL}/data/{pk}/fileData.do',2).decode('utf-8','replace');t=re.search(r'<title>([^<|]*)',p)[1].strip()
-        if '역위치' not in t.replace(' ',''):return pk,t,None
-        r=build.table(c.download(str(pk),c.newest(str(pk))));print('T',pk,t,len(r),list(r[0]),flush=True);return pk,t,r
-    except Exception as e:return pk,type(e).__name__+str(e)[:80],None
 S={}
-with cf.ThreadPoolExecutor(4) as ex:
-    for pk,t,r in ex.map(one,ids):
-        if r:S[pk]=[t,r]
-        else:print('T -',pk,t,flush=True)
-json.dump(S,open(f'out/st{N}.json','w'),ensure_ascii=False)
+for pk in ('15066707','15127532','15050408','15043686','15083331'):
+    try:
+        p=c.get(f'{c.PORTAL}/data/{pk}/fileData.do',2).decode('utf-8','replace');print('T lic',pk,c.FREE in p,re.findall(r'이용허락범위[\s\S]{0,200}?<td[^>]*>([\s\S]{0,120}?)</td>',p)[:1],flush=True)
+        d=c.download(pk,re.search(r"fn_fileDataDown\('%s', '(uddi:[^']+)'"%pk,p)[1]);open(f'out/{pk}.bin','wb').write(d);r=build.table(d);S[pk]=r;print('T',pk,len(r),json.dumps(r[0],ensure_ascii=False)[:400],flush=True)
+    except Exception as e:print('T',pk,type(e).__name__,str(e)[:100],flush=True)
+json.dump(S,open('out/more.json','w'),ensure_ascii=False)
