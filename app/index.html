@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.241</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.242</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.241</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.242</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.241.20e7c04f0fb2';
+  const installed='v105.242.5af8b097ba68';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7097,7 +7097,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.241';let isAdmin=false;
+const BUILD='v105.242';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7295,7 +7295,7 @@ function loans2(Pr,a,x,y=30){
   if(noBorrowing())return [];
   const m=MO(),inc=PRO?.inc||{},site=x?.site||(x?noticeSite(x):calcSite(Pr,a));
   if(guessOn())return [guessLoan(x?.site&&x.buy||Pr,x?.site&&x.worth||Pr,site,y)];
-  return HMLoan.offers({...site,price:x?.site&&x.buy||Pr,value:x?.site&&x.worth||Pr,area:a,years:y,first:!!m.first,hold:holdSt(m),couple:jointLoan(),deduct:ROOMCUT,
+  return HMLoan.offers({...site,price:x?.site&&x.buy||Pr,value:x?.site&&x.worth||Pr,area:a,years:y,first:!!m.first,hold:holdSt(m),couple:jointLoan(),wed:jointLoan()&&ourDates.reg?.()!=='over',deduct:ROOMCUT,
     people:WHO.map(w=>({w,inc:inc[w]||0,age:age(w)})),debt:window.XB_DEBT?.()||0,debts:window.XB_DEBTS?.()||[],bankRate:BK[1],bankNote:BK[0],day:dayNow()})
 }
 // 전세대출의 조건. 자격과 한도는 loan.js의 rentOffers에 모아 둔다.
@@ -7314,7 +7314,7 @@ window.X_rentLoan=(own,sgs,o={})=>{
   const q={...rentWho(sgs.every(c=>/^(11|28|41)/.test(c))),...o},max=HMLoan.rentMax(q,own),miss=HMLoan.rentOffers({...q,dep:own+Math.min(max.loan,10000)}).filter(x=>x.why&&x.kind!=='은행');
   // 기금 대출만으로 되는 데까지와, 이자를 내고도 생활비가 남는 데까지.
   const soft=HMLoan.rentMax(q,own,x=>x.kind!=='은행'),paid=(window.XB_DEBTS?.()||[]).reduce((t,d)=>t+HMLoan.debtMonth(d).paid,0),room=Math.max(0,netAll()-livEst().v-paid),calm=HMLoan.rentMax(q,own,(x,m)=>m<=room);
-  return {max,soft,room,calm,net:netAll(),at:n=>n>0?HMLoan.rentPick(q,own,n):null,miss,birth:miss.some(x=>/생년월일/.test(x.why)),fresh:crew().some(w=>PRO.inc?.[w]>0&&tenure(w)!=null&&tenure(w)<12),joint:q.couple}
+  return {max,soft,room,calm,net:netAll(),fit:dep=>HMLoan.rentOffers({...q,dep}),at:n=>n>0?HMLoan.rentPick(q,own,n):null,miss,birth:miss.some(x=>/생년월일/.test(x.why)),fresh:crew().some(w=>PRO.inc?.[w]>0&&tenure(w)!=null&&tenure(w)<12),joint:q.couple}
 };
 function extraReserve(){return window.X_budget?.extraReserve()||0}
 function usableCash(total,base=rsvSum()){return Math.max(0,total-base-extraReserve())}
@@ -11051,6 +11051,13 @@ document.addEventListener('click',e=>{
  for(const {f} of queryScope(d.af,d.areas).files)natFailures.delete(f);
  natIndexFailed=false;updateCounts();searchCatalog(d,true)
 });
+// 오피스텔로 살 수 있는 가장 비싼 값. 방 공제가 지역마다 달라 고른 지역 안에서 값이 다르면 둘 다 적는다.
+function offiBudget(d){
+ const all=queryScope(d.af,d.areas).files.flatMap(f=>Object.keys(f.sg)),pick=all.filter(c=>d.areas.includes(c)||d.af.rg.some(n=>areaLabel(c).startsWith(n))),cash=aCash(),by=new Map();
+ for(const c of pick.length?pick:all){const cut=HMLoan.small(c,HMLoan.zone(c));if(!by.has(cut))by.set(cut,aMax(cash,{ty:'오피스텔',sg:c},59))}
+ const L=[...by.values()].sort((x,y)=>x-y),lo=L[0],hi=L.at(-1);if(!(hi>0))return '<p class="matchCaption">지금 예산으로 살 수 있는 오피스텔을 찾지 못했어요. '+OFNOTE+'</p>';
+ return '<p class="offiBud"><b>오피스텔 예산 '+(lo<hi&&lo>0?'지역에 따라 <span class="nb">'+kr(lo)+'</span>~<wbr><span class="nb">'+kr(hi)+'</span>':'최대 <span class="nb">'+kr(hi)+'</span>')+'</b><small>취득세가 4.6%이고, 방 공제를 빼고, 디딤돌과 보금자리론을 쓸 수 없어서 아파트보다 적어요.</small></p>'
+}
 function showMatches(){
  if(wishOn)return showWish();
  const d=currentFilter(),r=filterResult(d),list=r.list;
@@ -11084,7 +11091,7 @@ function showMatches(){
  <div class="shh"><button type="button" class="matchBack" id="matchEdit">‹ 조건 수정</button><button type="button" class="matchBack" id="matchMap">전국 지도</button><button class="x" id="close" aria-label="닫기">×</button></div>
  <h2 id="s-title" style="margin:0">${countLabel(r)}</h2>
  <p class="matchCaption">${esc(scope)} · ${type} · ${ACAP!==NOCAP?kr(ACAP)+' 이하':!budgetFree&&PRO&&aCash()?'지금 예산으로 살 수 있는 집만':'가격 상한 없음'} · ${capped?'최근 거래 순':'최근 6개월 거래 먼저, 낮은 가격순'}${behind?' · '+behind:''}${list.some(farUnsure)&&!list.every(farUnsure)?' · 역 거리를 확인할 집은 뒤로':''}${more?`<br>${esc(more)}`:''}</p>
- ${office?`<p class="matchCaption">${OFNOTE}${ACAP===NOCAP&&PRO&&aCash()&&!budgetFree?' 은행 대출은 집값의 70%에서 방 공제를 뺀 만큼으로 계산했어요.':''}</p>`:''}
+ ${office?ACAP===NOCAP&&PRO&&aCash()&&!budgetFree?offiBudget(d):`<p class="matchCaption">${OFNOTE}</p>`:''}
  ${ACAP===NOCAP&&PRO&&aCash()?`<button type="button" class="link" id="budgetFree" aria-pressed="${budgetFree}">${budgetFree?'내 예산으로 보기':'예산 풀고 모두 보기'}</button>`:''}
  <p class="matchCaption" role="status"${statusHTML(r)?'':' hidden'}>${statusHTML(r)}</p>
  ${NAT&&r.loaded?`<p class="matchCaption">${day4((office?NAT.offi?.at.slice(0,8):NAT.upd)||'자료 시점 확인 안 됨')}${NAT.archive?' · 수집일 확인 안 됨':' 자료'} · 최근 신고가 빠질 수 있어요.</p>`:''}
@@ -19313,7 +19320,7 @@ html[data-design] body .heartNotice.heartNotice{background:#F2F4F6!important;col
 .mapBox{position:relative;margin:14px 0}.mapBox #houseCanvas{margin:0}
 .mapTools{position:absolute;right:8px;top:8px;z-index:2;display:flex;flex-direction:column;gap:6px}
 html[data-design] body .mapTools button{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #DDE1E7!important;border-radius:12px;background:#fff!important;color:#191F28!important;box-shadow:0 2px 6px rgba(25,31,40,.14)!important}
-.mapTools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mapTools span{font-size:11px;font-weight:700;line-height:1.1;white-space:nowrap}
+.mapTools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mapTools span{font-size:12px;font-weight:700;line-height:1.1;white-space:nowrap}
 html[data-design] body .mapTools button[aria-pressed=true]{background:var(--brand-soft)!important;color:var(--brand-ink)!important;border-color:var(--brand)!important}
 .mapBox:has(.offlineMap) .mapTools{position:static;margin-top:8px}.mapBox:has(.offlineMap) [data-mzoom]{display:none!important}
 html[data-design] body #p-apt .mapResults .housePin.homePin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:44px;min-width:52px;padding:2px 8px;border-radius:12px;line-height:1.2}
@@ -19629,6 +19636,7 @@ html[data-design] body #p-apt .vsp .vsi .ck{width:24px!important;height:24px!imp
 html[data-design] body #p-apt .vsp .vsi[aria-pressed=true] .ck{background:#c3441c!important;border-color:#c3441c!important}
 html[data-design] body #p-apt .vsp .vsi[aria-pressed=true]{background:#FFF6F2!important}
 html[data-design] body .longPick button[aria-pressed=true]{background:#fff!important;color:#A83A16!important;border:1.5px solid #FF8F6B!important}
+.offiBud{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6F2;line-height:1.5}.offiBud b{display:block;font-size:17px}.offiBud small{display:block;margin-top:4px;font-size:14px;color:#4E5968}
 </style>
 </body>
 </html>
