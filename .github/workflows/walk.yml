@@ -1,0 +1,41 @@
+name: 역까지 걷는 시간
+on:
+  schedule:
+    - cron: '20 19 * * *'
+  push:
+    branches: [main]
+    paths: [auto/facts/walk.py, .github/workflows/walk.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: walk
+  cancel-in-progress: false
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet osmium==4.4.0
+      # 길 자료: © OpenStreetMap contributors, ODbL. 하루 한 번만 받는다.
+      - run: curl -fsSL --retry 3 -o /tmp/korea.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
+      - run: python3 auto/facts/walk.py /tmp/korea.osm.pbf app
+      - name: 자료 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts/walk.json
+          if ! git diff --cached --quiet; then
+            git commit -qm '역까지 걷는 시간 갱신'
+            gh auth setup-git
+            for i in 1 2 3; do
+              git push origin HEAD:"$GITHUB_REF_NAME" && break
+              [[ $i == 3 ]] && exit 1
+              git pull --rebase origin "$GITHUB_REF_NAME"
+            done
+          fi

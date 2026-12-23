@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,prices,spots,stations,zones
+import build,prices,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -102,4 +102,25 @@ class Zone(unittest.TestCase):
     def test_hole_is_outside(self):
         sq=lambda a,b:[(a,a),(b,a),(b,b),(a,b),(a,a)]
         self.assertTrue(zones.inside([sq(0,9),sq(3,6)],1,1));self.assertFalse(zones.inside([sq(0,9),sq(3,6)],4,4))
+class Walk(unittest.TestCase):
+    def road(self):
+        """A street of about 890 m going north, with a side street that does not touch it."""
+        P=walk.Paths();n=[P.node((37.5+i/1000,127.0)) for i in range(9)]
+        for a,b in zip(n,n[1:]):P.join(a,b)
+        a,b=P.node((37.5078,127.0003)),P.node((37.5078,127.001));P.join(a,b);return P
+    def test_minutes_follow_the_path_from_the_entrance(self):
+        st=[['갑',[],37.5,127.0]];home=(37.507,127.0002)
+        far,_=walk.minutes(self.road(),st,[],[home]);near,_=walk.minutes(self.road(),st,[(37.5015,127.0)],[home])
+        self.assertEqual((far,near),({home:[[0,12]]},{home:[[0,10]]}))
+    def test_unreachable_path_is_passed_over(self):
+        home=(37.5078,127.0004);out,_=walk.minutes(self.road(),[['갑',[],37.5,127.0]],[],[home])
+        self.assertEqual(out[home][0][0],0)
+    def test_what_can_be_walked(self):
+        self.assertTrue(walk.walkable({'highway':'residential','access':'private'}))
+        for t in({'highway':'motorway'},{'highway':'service','access':'no'},{'highway':'path','foot':'no'},{'railway':'rail'}):self.assertFalse(walk.walkable(t))
+    def test_missing_city_stations(self):
+        t={'railway':'station','station':'train','name':'원종역'}
+        self.assertTrue(walk.urban(t,(37.52,126.8)));self.assertFalse(walk.urban(t,(35.1,129.0)));self.assertFalse(walk.urban({**t,'name':'장흥'},(37.7,126.9)))
+        out,new=walk.complete([['갑',['1'],37.5,127.0]],[('갑',(37.503,127.0)),('을',(37.5005,127.0)),('병',(37.51,127.0))])
+        self.assertEqual((len(out),new),(2,['병']))
 if __name__=='__main__':unittest.main()
