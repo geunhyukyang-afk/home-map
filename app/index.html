@@ -2771,7 +2771,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.244</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.246</p></details></section>');
       window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2782,7 +2782,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.244</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.246</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3487,7 +3487,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.244.ad40de20fcf8';
+  const installed='v105.246.d9f3caf1d1a7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7097,7 +7097,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.244';let isAdmin=false;
+const BUILD='v105.246';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -7428,31 +7428,49 @@ document.addEventListener('click',async e=>{
 });
 // 지금 갚는 대출: 종류마다 심사에서 보는 돈이 달라 하나씩 적는다.
 let debtOpen=false,debtKind='loan',debtWho='';
-function debtHTML(){
+function debtHTML(open=debtOpen){
   debtFetch();const hw=debtShare(debtPeer())?debtHis():'',L=X_budget.debtList(),old=Number(X_budget.F().debt)||0,D=HMLoan.DEBT,by=HMLoan.DEBT[debtKind][1],n=L.filter(d=>d.w!==hw).length+(old?1:0);
   const row=(b,s,i)=>`<li><span><b>${b}</b><small>${s}</small></span><button type="button" data-debtdel="${i}" aria-label="${b} 지우기">지우기</button></li>`;
-  return `<details class="debtAsk"${debtOpen?' open':''}><summary>${n?'갚고 있는 대출 '+n+'건':'갚고 있는 대출이 있나요?'}</summary>
+  return `<details class="debtAsk"${open?' open':''}><summary>${n?'갚고 있는 대출 '+n+'건':'갚고 있는 대출이 있나요?'}</summary>
    ${n?`<ul>${L.map((d,i)=>{if(d.w===hw)return '';const m=HMLoan.debtMonth(d);return row(esc(d.w)+' · '+esc(D[d.k][0]),debtSay(d,m),i)}).join('')}${old?row('종류를 적지 않은 대출','매달 '+won(old),'old'):''}</ul>`:''}
-   <div class="debtNew"><label class="pf">누구 대출<select data-debtf="w">${WHO.filter(w=>w!==hw).map(w=>`<option${w===debtWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label>
+   <div class="debtNew">${soloOn()?'<input type="hidden" data-debtf="w" value="'+esc(crew()[0])+'">':`<label class="pf">누구 대출<select data-debtf="w">${WHO.filter(w=>w!==hw).map(w=>`<option${w===debtWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label>`}
    <label class="pf">종류<select data-debtf="k">${Object.entries(D).map(([k,[t]])=>`<option value="${k}"${k===debtKind?' selected':''}>${t}</option>`).join('')}</select></label>
    ${by?`<label class="pf">${debtKind==='line'?'한도':'빌린 돈'} (만원)<input data-debtf="amt" inputmode="numeric" autocomplete="off" placeholder="예: 2000"></label><label class="pf">금리 (연 %)<input data-debtf="r" inputmode="decimal" autocomplete="off" placeholder="예: 6.4"></label>`:`<label class="pf">한 달에 내는 돈 (만원)<input data-debtf="mon" inputmode="numeric" autocomplete="off" placeholder="예: 30"></label>`}</div>
    <button type="button" class="debtAdd" data-debtadd>추가하기</button>
    <small>카드값과 이사하며 갚을 전세대출은 빼 주세요.<br>${debtShare(me)?'상대에게 보이기로 한 것 말고는 이 기기에만 저장돼요.':'이 기기에만 저장돼요.'}</small>${shareHTML()}</details>`
 }
 function debtAgain(msg){
-  const sh=$('sheet'),top=sh.scrollTop;aSheet();sh.scrollTop=top;if(msg)toast(msg);renderApt()
+  const sh=$('sheet'),top=sh.scrollTop;if(debtDlg){debtDraw();$('debtSaid').textContent=msg||''}
+  if(sh.open){aSheet();sh.scrollTop=top}if(msg)toast(msg);renderApt()
 }
-document.addEventListener('toggle',e=>{if(e.target.matches?.('.debtAsk'))debtOpen=e.target.open},true);
+// 단지 창을 열지 않아도 갚는 대출을 넣게 한다. 넣는 칸과 저장 자리는 단지 창과 같다.
+let debtDlg=null;
+function debtDraw(){debtDlg.querySelector('.debtIn').innerHTML=debtHTML(true)}
+window.X_openDebt=then=>{
+  if(debtDlg||!window.X_budget)return;const d=debtDlg=document.createElement('dialog');d.id='debtDlg';d.setAttribute('aria-labelledby','debtTitle');
+  d.innerHTML='<h2 id="debtTitle">갚고 있는 대출</h2><p>신용대출, 마이너스통장, 할부를 입력하면 집값과 남는 돈을 다시 계산해요.</p><div class="debtIn"></div><p id="debtSaid" role="status"></p><button type="button" class="goRide mainGo" data-debtshut>닫기</button>';
+  debtDraw();d.onclose=()=>{d.remove();debtDlg=null;then?.()};d.addEventListener('click',e=>{if(e.target.closest('[data-debtshut]'))d.close()});
+  document.body.append(d);d.showModal();browseTrail.modal(d,()=>{if(!document.querySelector('dialog[open]'))X_openDebt(then)})
+};
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-debtopen]'))X_openDebt()});
+// 계산에 넣은 빚을 밝힌다. 넣지 않았으면 없는 것으로 본 것도 적는다.
+const debtSum=()=>{const L=window.XB_DEBTS?.()||[],old=window.XB_DEBT?.()||0;return {n:L.length+(old?1:0),paid:Math.round(L.reduce((t,d)=>t+HMLoan.debtMonth(d).paid,0)+old)}};
+window.X_debtSay=()=>{const {n,paid}=debtSum(),b=t=>' <button type="button" class="link" data-debtopen>'+t+'</button>';return n?'갚고 있는 대출 '+n+'건'+(paid?'(매달 '+won(paid)+')':'')+'을 넣고 계산했어요.'+b('고치기'):'갚고 있는 대출은 없는 것으로 계산했어요.'+b('대출 입력하기')};
+// 빚을 넣거나 지운 뒤 무엇이 달라졌는지 한 줄로 알린다.
+const debtNow=()=>({top:PRO&&aCash()&&!noBorrowing()?aRec()?.pmax||0:0,paid:debtSum().paid});
+const debtDiff=(a,b,t)=>{const m=b.paid-a.paid,left=m?'매달 남는 돈이 '+won(Math.abs(m))+(m>0?' 줄어요':' 늘어요'):'';return a.top!==b.top&&b.top?'최대 예산이 '+kr(b.top)+'으로 '+(b.top<a.top?'줄었어요':'늘었어요'):a.top&&left?'최대 예산은 그대로지만 '+left:left||t};
+
+document.addEventListener('toggle',e=>{if(e.target.matches?.('#sheet .debtAsk'))debtOpen=e.target.open},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-debtadd],[data-debtdel]');if(!b||!window.X_budget)return;
-  const mw=debtMine();
+  const mw=debtMine(),was=debtNow();
   if(b.dataset.debtadd!==undefined&&b.closest('.debtAsk').querySelector('[data-debtf=w]').value===mw&&!debtFetch()){toast('다른 기기에서 나눈 합계가 있어요. 그 기기에서 더해 주세요');return}
   const f=X_budget.F(),L=X_budget.debtList();
   // 나누는 중이면 고친 것도 바로 상대에게 보낸다.
   const pass=w=>{const lv=debtShare(me)?.lv;if(lv&&w&&w===mw)debtSend(lv).then(ok=>{if(!ok)toast('이 기기에는 저장했어요. 상대에게는 아직 못 보냈어요.')})};
   if(b.dataset.debtdel!==undefined){
     const i=b.dataset.debtdel;
-    if(X_budget.saveFit(i==='old'?{...f,debt:''}:{...f,debts:L.filter((d,k)=>k!==Number(i))})){debtAgain('지웠어요');if(i!=='old')pass(L[Number(i)]?.w)}return
+    if(X_budget.saveFit(i==='old'?{...f,debt:''}:{...f,debts:L.filter((d,k)=>k!==Number(i))})){debtAgain(debtDiff(was,debtNow(),'지웠어요'));if(i!=='old')pass(L[Number(i)]?.w)}return
   }
   const box=b.closest('.debtAsk'),q=k=>box.querySelector('[data-debtf="'+k+'"]'),d={w:q('w').value,k:q('k').value};
   for(const k of ['amt','r','mon']){
@@ -7463,12 +7481,12 @@ document.addEventListener('click',e=>{
     d[k]=n
   }
   if(L.length>=20){toast('스무 건까지 넣을 수 있어요');return}
-  if(X_budget.saveFit({...f,debts:[...L,d]})){debtWho=d.w;debtAgain('대출을 추가했어요');pass(d.w)}
+  if(X_budget.saveFit({...f,debts:[...L,d]})){debtWho=d.w;debtAgain(debtDiff(was,debtNow(),'대출을 추가했어요'));pass(d.w)}
 });
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.matches?.('select[data-debtf]'))return;
   if(t.dataset.debtf==='w'){debtWho=t.value;return}
-  debtKind=t.value;const top=$('sheet').scrollTop;t.closest('.debtAsk').outerHTML=debtHTML();$('sheet').scrollTop=top;$('sheet').querySelector('[data-debtf=k]')?.focus({preventScroll:true})
+  debtKind=t.value;const top=$('sheet').scrollTop,box=t.closest('dialog');t.closest('.debtAsk').outerHTML=debtHTML(true);$('sheet').scrollTop=top;box?.querySelector('[data-debtf=k]')?.focus({preventScroll:true})
 });
 // 지역마다 살 수 있는 집값. 규제가 달라 같은 조건이어도 값이 다르다.
 let reachMemo=null;
@@ -9756,7 +9774,7 @@ const myBasics=(()=>{
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-setup-basic]'))open()});
  return {watch,profile,marks,needs,open,label}
 })();
-// 우리 기념일: 사귄 날과 결혼한 날은 첫날을 1일로 세고, 혼인신고일은 청약의 혼인기간 확인에만 쓴다.
+// 우리 기념일: 사귄 날과 결혼한 날은 첫날을 1일로 세고, 혼인신고일은 청약의 혼인기간과 대출의 신혼 기준(7년)에 쓴다.
 const ourDates=(()=>{
  const DAY=864e5,num=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY},str=n=>new Date(n*DAY).toISOString().slice(0,10);
  const good=s=>planDay(s);
@@ -9852,7 +9870,7 @@ const ourDates=(()=>{
    record=v;ready=s.metadata?.fromCache!==true;failed=false;refresh()
   },()=>{if(current()){failed=true;ready=false;refresh()}})
  }
- function open(){
+ function open(then){
   if(box?.open)return;
   if(!local()&&!(own()&&ready)){if(failed)watch();toast('기념일을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
   const rec=saved()||{},v=values(),base=rec.rev||0,uid=owner,today=planToday(),d=box=document.createElement('dialog');
@@ -9862,6 +9880,7 @@ const ourDates=(()=>{
    <ul>${list()}</ul>
    <div class="dateStage" role="radiogroup" aria-label="우리는 지금">${STAGES.map(([k,l])=>`<label><input type="radio" name="stage" value="${k}"><span>${l}</span></label>`).join('')}</div>
    ${FIELDS.map(([k,l])=>`<div class="dateRow" data-row="${k}"><span>${l}</span><button type="button" data-put="${k}" aria-label="${l} 선택">날짜 선택</button><input type="date" name="${k}" aria-label="${l}" min="1900-01-01" max="${k==='wed'?'2199-12-31':today}"><button type="button" data-wipe="${k}" aria-label="${l} 지우기">지우기</button></div>`).join('')}
+   <p class="regUse">혼인신고일은 대출과 청약 계산에 써요.</p>
    <p class="marryNote" data-reg></p>
    <label data-showrow>홈에 보일 날<select name="show"></select></label>
    <p>모두 비워 둬도 돼요. 저장을 눌러야 바뀌어요.${local()?'':' 상대도 함께 보고 고칠 수 있어요.'}</p>
@@ -9880,7 +9899,7 @@ const ourDates=(()=>{
     r.hidden=!uses(k);r.firstElementChild.textContent=n[k];
     el[k].hidden=!on;r.querySelector('[data-wipe]').hidden=!on;r.querySelector('[data-put]').hidden=on
    }
-   const text=uses('reg')&&el.reg.value&&good(el.reg.value)?regText(el.reg.value):'';reg.innerHTML=text;reg.hidden=!text;
+   const text=uses('reg')&&el.reg.value&&good(el.reg.value)?regText(el.reg.value):'';reg.innerHTML=text;reg.hidden=!text;d.querySelector('.regUse').hidden=!uses('reg');
    const choices=['wed','love'].filter(k=>uses(k)&&el[k].value),keep=pick;
    el.show.innerHTML=[...choices.map(k=>[k,n[k]]),['none','보이지 않기']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
    el.show.value=choices.includes(keep)||keep==='none'?keep:choices[0]||'none';
@@ -9890,7 +9909,7 @@ const ourDates=(()=>{
   function fill(x){
    opened.clear();pick=x.show||main(x);el.show.innerHTML='';
    for(const [k] of FIELDS)el[k].value=x[k]||'';
-   el.stage.value=STAGES.some(s=>s[0]===x.stage)?x.stage:x.reg||x.wed&&x.wed<=today?'wed':x.wed?'soon':'love';draw()
+   el.stage.value=STAGES.some(s=>s[0]===x.stage)?x.stage:x.reg||x.wed&&x.wed<=today||MO().plan==='혼인신고 함'?'wed':x.wed?'soon':'love';draw()
   }
   fill(v);
   el.show.onchange=()=>{pick=el.show.value};
@@ -9903,7 +9922,7 @@ const ourDates=(()=>{
   let waiting=false;
   d.querySelector('[data-x]').onclick=()=>d.close();
   d.oncancel=e=>{if(waiting)e.preventDefault()};
-  d.onclose=()=>{d.remove();if(box===d)box=null};
+  d.onclose=()=>{d.remove();if(box===d)box=null;then?.()};
   async function save(value){
    waiting=true;for(const x of el)x.disabled=true;note.textContent='저장하고 있어요.';
    try{
@@ -10685,9 +10704,16 @@ function incAskHTML(){
 }
 // 대출 자격: 누구 기준인지 밝히고, 모르는 것은 하나씩만 묻는다. 답하기 전에는 아니라고 보고 계산하되 "확인 필요"로 적는다.
 const bornOk=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return false;const d=new Date(+m[1],m[2]-1,+m[3]),y=now.getFullYear()-m[1];return d.getMonth()===m[2]-1&&d.getDate()===+m[3]&&y>=19&&y<=90};
+// 두 사람 소득을 합칠 때 신혼 기준인지 일반 기준인지. 날짜를 모르면 신혼으로 보고 계산한 것을 밝히고 날짜를 묻는다.
+function wedSay(){
+ if(!jointLoan())return '';
+ const g=ourDates.reg(),t=g==='over'?'혼인신고 7년이 지나 일반 기준이에요.':g==='in'?'혼인신고 7년 안이라 신혼 기준이에요.':MO().plan==='혼인신고 함'?'혼인신고 7년 안으로 보고 계산했어요.':'석 달 안에 결혼하는 신혼 기준이에요.';
+ return t+(!g&&MO().plan==='혼인신고 함'?' <button type="button" class="link" data-dates>혼인신고일 입력하기</button>':'')
+}
+window.X_wedSay=wedSay;window.X_rentKey=()=>JSON.stringify([PRO?.money,PRO?.inc,PRO?.birth,PRO?.join,PRO?.noJob,CASHONLY,XB_DEBTS(),XB_DEBT(),ourDates.reg()]);window.X_openDates=f=>ourDates.open(f);
 function qualSay(){
  const st=firstSt(),old=age(loanMe()),solo=soloLoan(),two=!soloOn(),nb=t=>'<span class="nb">'+t+'</span>';
- return '<p class="mixNote"><b>'+(solo?'혼자(단독) 기준으로 계산 중':jointLoan()?'두 사람 소득을 합쳐 계산 중':'한 사람 이름으로 계산 중')+'</b><br>'+[st==='y'?'생애최초':st==='n'?'생애최초 아님':'생애최초 확인 필요',...(st==='n'?[HOLDSAY[holdSt()]||'지금 집이 있는지 확인 필요']:[]),old==null?'나이 확인 필요':'만 '+old+'세'].map(nb).join(' · ')+' <button type="button" class="link" data-myed="'+(old==null&&st&&st!=='x'?'s0':'s3')+'">바꾸기</button></p>'+(solo&&two?'<p class="mixNote">상대 연봉을 넣으면 두 사람 기준으로 볼 수 있어요.</p>':'')
+ return '<p class="mixNote"><b>'+(solo?'혼자(단독) 기준으로 계산 중':jointLoan()?'두 사람 소득을 합쳐 계산 중':'한 사람 이름으로 계산 중')+'</b><br>'+[st==='y'?'생애최초':st==='n'?'생애최초 아님':'생애최초 확인 필요',...(st==='n'?[HOLDSAY[holdSt()]||'지금 집이 있는지 확인 필요']:[]),old==null?'나이 확인 필요':'만 '+old+'세'].map(nb).join(' · ')+' <button type="button" class="link" data-myed="'+(old==null&&st&&st!=='x'?'s0':'s3')+'">바꾸기</button></p>'+(wedSay()?'<p class="mixNote">'+wedSay()+'</p>':'')+(solo&&two?'<p class="mixNote">상대 연봉을 넣으면 두 사람 기준으로 볼 수 있어요.</p>':'')
 }
 function qualHTML(max){
  const st=firstSt(),old=age(loanMe()),two=!soloOn(),nb=t=>'<span class="nb">'+t+'</span>';
@@ -10829,6 +10855,7 @@ function budgetMix(){
   (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 입력하고 정확히 보기</button>':'')+
   '<details class="budFold" data-k="bud-more"'+(OPEN.has('bud-more')?' open':'')+'><summary>계산 자세히 보기</summary>'+
   (o?fundLine(P,o,most).split('|')[1]:'')+
+  (off?'':'<p class="mixNote">'+X_debtSay()+'</p>')+
   (o?.amt&&!NATSEL.length&&!AF.rg.length?'<p class="mixNote">지금은 수도권 기준이에요. <span class="nb">지역을 고르면 달라져요.</span></p>':'')+
   '<details class="mixWhy" data-k="bud-rsv"'+(OPEN.has('bud-rsv')?' open':'')+'><summary>예비자금<span class="nb rsvSt">'+(cut?kr(cut.sum)+' 빼는 중':'빼지 않음')+'</span></summary>'+rsvPick()+'</details>'+
   (o?'<details class="mixWhy" data-k="bud-why"'+(OPEN.has('bud-why')?' open':'')+'><summary>계산 기준</summary>'+
@@ -19638,6 +19665,12 @@ html[data-design] body #p-apt .vsp .vsi[aria-pressed=true] .ck{background:#c3441
 html[data-design] body #p-apt .vsp .vsi[aria-pressed=true]{background:#FFF6F2!important}
 html[data-design] body .longPick button[aria-pressed=true]{background:#fff!important;color:#A83A16!important;border:1.5px solid #FF8F6B!important}
 .offiBud{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6F2;line-height:1.5}.offiBud b{display:block;font-size:17px}.offiBud small{display:block;margin-top:4px;font-size:14px;color:#4E5968}
+#ourDates .regUse{margin:4px 0 0;font-size:14px;line-height:1.5;color:#4E5968}
+html body #ourDates .dateStage{grid-template-columns:repeat(auto-fit,minmax(5.4em,1fr))}
+#debtDlg{width:min(420px,calc(100% - 32px));max-height:88dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:20px;padding:20px;background:#fff;color:#191F28}#debtDlg::backdrop{background:rgba(25,31,40,.42)}
+#debtDlg h2{margin:0;font-size:20px}#debtDlg>p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#4E5968}#debtDlg .debtAsk summary{display:none}#debtDlg #debtSaid{margin:10px 0 0;color:#A83A16;font-weight:700}#debtDlg #debtSaid:empty{display:none}#debtDlg .mainGo{width:100%;margin-top:14px}
+#debtDlg .debtAsk li b{font-size:15px}#debtDlg .debtAsk small{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#4E5968}
+html[data-design] body #debtDlg .debtNew :is(input,select){min-height:48px;border:1px solid #C9CED6!important;border-radius:12px;background:#fff;padding:0 12px;font-size:16px}#debtDlg .debtAsk li button{flex:none}#debtDlg .debtAsk li span{min-width:0}
 </style>
 </body>
 </html>

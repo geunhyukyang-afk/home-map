@@ -204,6 +204,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .sub{width:100%;min-height:48px;margin-top:10px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
 .rentPage .txt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:8px}.rentPage .txt button{min-height:44px;padding:0 10px;border:0;background:none;color:#4E5968;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .rentPage .oneMoney{display:grid;gap:3px;margin:10px 0 0;padding:14px 18px;border-radius:18px;background:#F2F4F6;font-size:15px;line-height:1.5;color:#4E5968}.rentPage .oneMoney b{color:#191F28;font-size:17px}.rentPage .oneMoney small{font-size:14px}
+.rentPage .autoLoan small .link{min-height:32px;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rentPage .say{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
 .rentPage .say b{display:block;font-size:19px;line-height:1.4;letter-spacing:-.02em}.rentPage .say p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}
 .rentPage .cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px;line-height:1.5;font-weight:600}.rentPage .cond button{flex:none;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
@@ -318,7 +319,7 @@ const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));ret
 let autoKey='',autoVal=null;
 function auto(){
  const own=amount('own'),mon=S.k==='wol'?amount('mon')||0:0;if(!window.X_rentLoan||Number.isNaN(own))return null;
- const k=JSON.stringify([own,S.sg,S.size,mon]);
+ const k=JSON.stringify([own,S.sg,S.size,mon,window.X_rentKey?.()]);
  if(k!==autoKey||!autoVal){autoKey=k;autoVal=window.X_rentLoan(own,S.sg,{big:S.size==='x',rent:mon*24})}
  return autoVal
 }
@@ -328,6 +329,7 @@ function budget(){
  const bad=[own,loan,rate,mon].some(Number.isNaN),interest=loan>0&&rate>0?Math.round(loan*rate/100/12*10)/10:0;
  return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest,A,o,top}
 }
+const mi=n=>n>0&&n<.5?'1만\u00a0원 미만':'약 '+won(Math.round(n));
 const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('가진 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
 function loanTop(b){
  const A=b.A;if(!A||Number.isNaN(b.own))return '';
@@ -336,7 +338,7 @@ function loanTop(b){
  if(!b.top){const y=b.own&&A.fit(b.own+100).find(f=>f.kind==='은행')?.why||'';if(/^보증금/.test(y))return '<b>대출 없이 보증금 '+won(b.own)+'까지</b><span>은행 전세대출은 '+esc(y)+'.</span>'}
  if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>가진 돈을 입력하면 대출까지 계산해 드려요.</span>';
  if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>'+(S.k==='wol'?'보증금을 더 넣으면 월세를 낮출 수 있는지 물어보세요. 대출 이자와 비교해 보세요.':'대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.')+'</span>';
- return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 약 '+won(Math.round(b.interest)))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
+ return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 '+mi(b.interest))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
 }
 // 이자가 싼 기금 대출과 가장 많이 빌리는 대출을 나란히 두고 고르게 한다. 이자가 생활비를 파고들면 알린다.
 function loanPick(b){
@@ -347,7 +349,7 @@ function loanPick(b){
 }
 function loanNote(b){
  const A=b.A;if(!A?.max||!b.loan)return '';
- return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
+ return [b.o.bs==='금리 가정'?'은행 금리는 '+b.o.r+'%로 가정했어요.':b.o.bs?esc(b.o.bs)+'.':'',b.o.kind!=='은행'&&A.fresh?'다닌 지 1년이 안 되면 2,000만까지만 나올 수 있어요.':'',A.birth?'생년월일을 입력하면 청년 버팀목도 확인해요.':'',A.joint?window.X_wedSay?.()||'':'',window.X_debtSay?.()||'','집과 은행 심사에 따라 달라져요.'].filter(Boolean).join(' ')+'<br>주택도시기금, 주택도시보증공사 기준 · 2026.12.23 확인'
 }
 const ready=()=>{const b=budget();return !b.bad&&b.dep>0&&(S.k!=='wol'||b.mon>0)&&S.sg.length>0};
 const condText=()=>{const b=budget();return [won(b.dep)+(S.k==='wol'?' · 월세\u00a0'+won(b.left):''),esc(S.sg.map(sgName).join(', ')),TYPE[S.type][0]+(S.size==='all'?'':' '+SIZE[S.size][0])].join('\u00a0· ')};
@@ -358,7 +360,7 @@ function findHTML(){
  const seg=`<div class="seg" role="group" aria-label="계약 종류">${Object.entries(KIND).map(([k,t])=>`<button type="button" data-set="k:${k}" aria-pressed="${S.k===k}">${t}</button>`).join('')}</div>`;
  // 조건이 다 있으면 한 줄로 접고 집부터 보인다. 고치는 동안에는 저절로 접히지 않는다.
  if(!ready())view.open=1;
- if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 약 '+won(Math.round(b.interest))):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
+ if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 '+mi(b.interest)):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
@@ -559,7 +561,7 @@ function oneMoney(h){
  if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" data-own>내 돈 입력하고 확인하기</button>');
  const need=dep-own;
  if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('내 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>');
- const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 약 '+won(Math.round(i)))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
+ const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
  if(S.loan!==''){
   const n=amount('loan'),r=num(S.rate);if(Number.isNaN(n)||Number.isNaN(r))return '';
   return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
@@ -762,6 +764,8 @@ function click(e){
  else if('open' in d){view.open=1;draw();back('[data-in=own]')}
  else if('fold' in d){view.open=0;draw();back('[data-open]')}
  else if(d.loto){const n=+d.loto,top=budget().top;S.lo={...S.lo,[S.k]:n>=top&&S.k!=='wol'?null:n};save();const i=dlg.querySelector('[data-lo]');if(i)i.value=n;says();back('[data-loto="'+n+'"]');clearTimeout(wait);wait=setTimeout(search,250)}
+ else if('debtopen' in d)window.X_openDebt?.(()=>{if(dlg)draw(true)});
+ else if('dates' in d)window.X_openDates?.(()=>{if(dlg)draw(true)});
  else if('inc' in d)incGo(d.inc)
  else if('again' in d)search();
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
