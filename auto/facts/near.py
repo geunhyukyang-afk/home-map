@@ -30,6 +30,7 @@ def clinics(path):
     for r in table(part['병원정보서비스']):
         k=CLINIC.get(r['종별코드명'])
         if k:out.append((k,clinic(tidy(r['요양기관명'])),number(r['좌표(Y)']),number(r['좌표(X)']),1 if r['암호화요양기호'] in kids and k in 'hd' else 0,r['주소']))
+        if r['종별코드명'] in ('상급종합','종합병원'):out.append(('종합병원',)+out[-1][1:])
     out+=[('p',tidy(r['요양기관명']),number(r['좌표(Y)']),number(r['좌표(X)']),0,r['주소']) for r in table(part['약국정보서비스'])]
     return out
 
@@ -59,6 +60,27 @@ def shops(path):
             with z.open(i) as f:
                 for r in csv.DictReader(io.TextIOWrapper(f,'utf-8-sig')):
                     if s:=shop(r):out.append((*s,number(r['위도']),number(r['경도']),0,''))
+    return out
+
+BIG={'대형마트':'대형마트','백화점':'백화점','쇼핑센터':'쇼핑몰','복합쇼핑몰':'쇼핑몰'}
+def stores(data):
+    """Open large stores from the licence list. Its positions use the old Bessel grid."""
+    from pyproj import Transformer
+    turn=Transformer.from_crs('+proj=tmerc +lat_0=38 +lon_0=127.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +towgs84=-145.907,505.034,685.756,-1.162,2.347,1.592,6.342',4326,always_xy=True)
+    out=[]
+    for r in table(data):
+        name=tidy(re.sub(r'\(주\)|㈜|주식회사','',r['사업장명']));k=BIG.get(r['업태구분명'])
+        if not k or '영업' not in r['영업상태명'] or r['점포구분명']=='준대규모점포' or re.search('에브리데이|익스프레스|익프스레스|슈퍼',name):continue
+        x,y=number(r['좌표정보(X)']),number(r['좌표정보(Y)'])
+        if x and y:
+            b,a=turn.transform(x,y);out.append((k,name,a,b,0,r['지번주소'] or r['도로명주소']))
+    return out
+
+def big(items):
+    """[[name, lat, lon, kind], …]: few enough for one file, and worth a longer way."""
+    out=[]
+    for k,n,a,b,*_ in sorted(items):
+        if not any(k==o[3] and spots.metres((a,b),o[1:3])<150 for o in out):out.append([n,round(a,5),round(b,5),k])
     return out
 
 def placed(items,lots,places):

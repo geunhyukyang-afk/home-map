@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,prices,spots,stations,zones
+import build,kapt,ledger,near,prices,spots,stations,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -49,11 +49,46 @@ class Sums(unittest.TestCase):
     def test_population_parts_must_agree(self):
         with self.assertRaisesRegex(ValueError,'add up'):build.population([dict(person('1111010100','서울특별시','종로구','청운동'),남자='1')],P)
 class Managed(unittest.TestCase):
+    def row(self,**k):
+        r=dict.fromkeys('승강기(승객용) 승강기(승객+화물) 승강기(장애인) 승강기(비상용) 총주차대수 지하층수 CCTV대수 최고층수 관리방식 시공사 건물구조 난방방식 복도유형 부대복리시설 주민운동시설 읍면 동수'.split()+
+            ['전기차 충전시설 설치대수(지상)','전기차 충전시설 설치대수(지하)'],'')
+        return dict(r,단지코드='A1',단지명='가',시도='서울특별시',시군구='종로구',동리='청운동',법정동주소='서울특별시 종로구 청운동 73- 가',세대수='120.0',사용승인일='20040517',**k)
     def test_blank_is_not_zero(self):
-        e=dict(kaptCode='A1',kaptName='가',bjdCode='1111010100',as1='서울특별시',as2='종로구',as3='청운동',as4=None)
-        row=build.managed(e,dict(kaptCode='A1',kaptAddr='서울특별시 종로구 청운동 73- 가',kaptdaCnt=240.0,hoCnt=120,kaptUsedate='20040517'),dict(kaptCode='A1',kaptdPcnt='0',kaptdPcntu=''),P)
-        self.assertEqual((row['l'],row['hh'],row['u']),('73',120,'200405'));self.assertNotIn('park',row)
-        with self.assertRaises(ValueError):build.managed(e,dict(kaptCode='B'),dict(kaptCode='A1'),P)
+        r=self.row();r.update({'승강기(승객용)':'2','부대복리시설':'문고, 없음'});row=kapt.complex(r,P)
+        self.assertEqual((row['b'],row['l'],row['hh'],row['u'],row['lift'],row['fac']),('1111010100','73',120,'200405',2,['문고']));self.assertNotIn('park',row)
+    def test_ward_without_city_letter(self):
+        r=self.row();r.update(시도='경기도',시군구='화성동탄구',동리='오산동');self.assertEqual(kapt.complex(r,P)['b'],'4159710100')
+    def test_newest_weekly_notice(self):
+        a='<a onclick="javascript:goCheck(%s, 0);">\n K-apt 단지 관리비정보(%s)\n </a>'
+        self.assertEqual(kapt.newest(a%(5,'2026년')+a%(21,'2026.12.18.')+a%(9,'2026.2.3.'),'관리비정보'),('21','20261218'))
+    def test_fee_is_shared_by_homes_and_slips_are_left_out(self):
+        r=lambda m,a,b,c:{'단지코드':'A1','발생년월(YYYYMM)':m,'공용관리비(합계)':a,'개별사용료계':b,'장충금 월부과액':c}
+        out=kapt.fees([r('202601','1.0E6','500000','100000'),r('202602','1200000','500000','0'),r('202603','1000000','90000000','0'),r('202604','1000000','0','0')],{'A1':10})
+        self.assertEqual(out,{'A1':['202602',120000,50000,0,[160000,'202601'],[170000,'202602'],2]})
+class Ledger(unittest.TestCase):
+    def row(self,bun,ji='',**k):return dict(dict(platGbCd='0',bun=bun,ji=ji,mainAtchGbCd='0',mainPurpsCdNm='공동주택',hhldCnt=8,grndFlrCnt=5,ugrndFlrCnt=0,rideUseElvtCnt=0,oudrAutoUtcnt=6,
+        useAprDay='20200907',strctCdNm='철근콘크리트구조',rserthqkDsgnApplyYn='1'),**k)
+    def test_only_the_home_counts(self):
+        rows=[self.row('0024','0019'),self.row('0024','0019',mainPurpsCdNm='제1종근린생활시설',hhldCnt=0,rideUseElvtCnt=3),self.row('0024','0019',mainAtchGbCd='1',oudrAutoUtcnt=9)]
+        self.assertEqual(ledger.summary(rows),dict(d=1,top=5,lift=0,hh=8,park=6,u='202009',frame='철근콘크리트',quake=1));self.assertIsNone(ledger.summary(rows[1:2]))
+    def test_whole_town_only_when_cheaper(self):
+        rows=[self.row(str(i).zfill(4)) for i in range(1,8)];asked=[]
+        def call(town,page,**lot):
+            asked.append(lot);hit=[r for r in rows if not lot or r['bun']==lot['bun']];return len(hit),hit[(page-1)*2:page*2]
+        self.assertEqual({k:len(v) for k,v in ledger.gather('1',['1','2','3','4'],call,2).items()},{'1':1,'2':1,'3':1,'4':1});self.assertEqual(len(asked),4)
+        asked.clear();self.assertEqual(len(ledger.gather('1',['1','산2'],call,2)['1']),1);self.assertEqual(len(asked),3)
+        self.assertEqual((ledger.jibun(dict(platGbCd='1',bun='0003',ji='0001')),ledger.ask('산3-1')),('산3-1',dict(platGbCd=1,bun='0003',ji='0001')))
+class Near(unittest.TestCase):
+    def test_wrong_district_is_left_out(self):
+        at=lambda a:('k','공원',a,127.0,0,'서울특별시 종로구 청운동 1')
+        good,left=near.placed([at(37.58),at(35.1)],[('11110',37.58,127.0),('26110',35.1,127.0)],P);self.assertEqual((len(good),left['k']),(1,1))
+    def test_squares(self):
+        out,n=near.squares([('b','정류장',37.58,127.0,0,''),('b','정류장',37.5801,127.0,0,''),('b','정류장',37.59,127.0,0,'')])
+        self.assertEqual((n['b'],out['751_2540']['b'][0]),(2,['정류장',3000,0]))
+    def test_shop_names(self):
+        s=lambda k,n:near.shop(dict(상권업종소분류명=k,상호명=n,지점명=''))
+        self.assertEqual((s('슈퍼마켓','청구마트'),s('슈퍼마켓','롯데마트문화비'),s('편의점','씨유')),(('m','청구마트'),None,('c','씨유')))
+        self.assertEqual(near.clinic('(의)서일의료재단기장병원'),'기장병원')
 class Prices(unittest.TestCase):
     def row(self,**k):return dict({'기준연도':'2026','기준월':'01','법정동코드':'1111010100','시도':'서울특별시','시군구':'종로구','읍면':'','동리':'청운동',
         '특수지코드':'0','본번':'1','부번':'9','단지명':'가','전용면적':'59.5','공시가격':'100000000'},**k)

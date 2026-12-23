@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,prices,spots,stations,zones;from .places import Places
-else:import build,prices,spots,stations,zones;from places import Places
+if __package__:from . import build,kapt,ledger,near,prices,spots,stations,zones;from .places import Places
+else:import build,kapt,ledger,near,prices,spots,stations,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -25,11 +25,11 @@ def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')));tmp.replace(path)
 
-def newest(pk):
+def newest(pk,terms=FREE):
     page=get(f'{PORTAL}/data/{pk}/fileData.do').decode('utf-8','replace')
     m=re.search(r"fn_fileDataDown\('%s', '(uddi:[^']+)'"%pk,page)
     if not m:raise RuntimeError('file link not found')
-    if FREE not in page:raise RuntimeError('license text changed, review before use')
+    if terms not in page:raise RuntimeError('license text changed, review before use')
     return m[1]
 
 def download(pk,uddi,path=None):
@@ -64,6 +64,20 @@ def standard(pk):
         rows+=json.loads(get(f'{PORTAL}/download/standard.json?{q}'))
     if len(rows)!=total:raise ValueError('incomplete table')
     return rows
+
+def stores():
+    """The licence list of large stores. Its site answers only when asked from its own page."""
+    page='https://file.localdata.go.kr/file/large_scale_retail_stores/info'
+    for url in (page,page.replace('/file/large','/file/download/large')):
+        with opener.open(urllib.request.Request(url,headers={'Referer':page,'Accept':'text/html,*/*'}),timeout=60) as r:data=r.read()
+    if '사업장명'.encode('cp949') not in data[:2000]:raise RuntimeError('page instead of file')
+    return data
+
+def replace(folder,groups):
+    """Writes one file per group and removes the files of groups that are gone."""
+    for c,t in groups.items():write(OUT/folder/f'{c}.json',t)
+    for f in (OUT/folder).glob('*.json'):
+        if f.stem not in groups:f.unlink()
 
 def shrunk(old,new):
     if old and new<old*.95:raise ValueError(f'{old} -> {new}, too large a drop')
@@ -241,67 +255,102 @@ class Run:
             source='국토교통부 통계누리(국토교통부, 미분양주택현황보고)',license='상업적 이용 가능, 출처 표시',url='https://stat.molit.go.kr/portal/cate/statView.do?hRsId=32&hFormId=2082')
         return f'{month} {len(rows)}곳 {sum(r[2] for r in rows):,}호'
 
-    def managed(self,budget,seconds):
-        """Parking, heating and household facts per complex. Two calls each, so the country takes several days."""
+    def managed(self):
+        """What the management offices publish, from the weekly workbook of K-apt."""
+        site=kapt.Site();seq,day,home=kapt.look(site,kapt.BASIC)
+        if self.same('managed',day):return
+        with tempfile.TemporaryDirectory() as d:out=[kapt.complex(r,self.places) for r in kapt.rows(kapt.download(site,kapt.BASIC,seq,home,d+'/b.xlsx'),'시도')]
+        if len({r['k'] for r in out})!=len(out):raise ValueError('complex listed twice')
+        shrunk(self.index.get('managed',{}).get('total'),len(out));lost=sum(not r['b'] for r in out)
+        if lost>len(out)*.02:raise ValueError(f'{lost} complexes without a district')
+        groups={}
+        for r in out:groups.setdefault(r['b'][:5] or 'none',[]).append(r)
+        replace('managed',{c:sorted(rs,key=lambda r:r['k']) for c,rs in groups.items()})
+        self.done('managed',edition=day,areas=self.areas(),asOf=day,total=len(out),unplaced=lost,
+            source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15073271/fileData.do',note='관리사무소가 적은 값')
+        return f'{day} {len(out)}곳 지역 못 찾음 {lost}'
+    def fees(self):
+        site=kapt.Site();seq,day,home=kapt.look(site,kapt.FEES);old=self.index.get('fees',{})
+        # The amounts change once a month, so the large workbook is not read every week.
+        if old.get('edition')==day or not self.due('fees',14) and old.get('areas')==self.areas():return
+        where={r['k']:(f.stem,r.get('hh')) for f in (OUT/'managed').glob('*.json') for r in json.loads(f.read_text())}
+        with tempfile.TemporaryDirectory() as d:
+            found=kapt.fees(kapt.rows(kapt.download(site,kapt.FEES,seq,home,d+'/f.xlsx'),'시도'),{k:v[1] for k,v in where.items() if v[1]})
+        shrunk(old.get('total'),len(found));groups={}
+        for k,v in sorted(found.items()):groups.setdefault(where[k][0],{})[k]=v
+        replace('fees',groups)
+        self.done('fees',edition=day,areas=self.areas(),asOf=day,total=len(found),
+            source='국토교통부 공동주택 단지 관리비 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/3039714/fileData.do',note='단지 전체 관리비를 세대수로 나눈 값')
+        return f'{day} {len(found)}곳'
+    def around(self):
+        shop,bus,care=newest('15083033'),newest('15067528'),newest('15051059','kogl.or.kr');edition='/'.join(u[-12:] for u in (shop,bus,care));old=self.index.get('near',{})
+        if self.same('near',edition) and not self.due('near',30):return
+        if FREE not in get(f'{PORTAL}/data/15045013/fileData.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
+        with tempfile.TemporaryDirectory() as d:
+            items=near.shops(download('15083033',shop,d+'/s.zip'))+near.clinics(download('15051059',care,d+'/h.zip'))
+        items+=near.buses(download('15067528',bus))+near.parks(standard('15012890'))+near.stores(stores())
+        lots=[(f.stem,p[0],p[1]) for f in (OUT/'spots').glob('*.json') for t in json.loads(f.read_text()).values() for p in t.values()]
+        good,left=near.placed(items,lots,self.places);large=[i for i in good if len(i[0])>1];tiles,count=near.squares([i for i in good if len(i[0])==1]);far=near.big(large)
+        for k in 'hdtopcmbk':shrunk(old.get('count',{}).get(k),count[k])
+        shrunk(old.get('large'),len(far))
+        replace('near',dict(tiles,big=far))
+        self.done('near',edition=edition,areas=self.areas(),asOf=self.day,count=dict(count),large=len(far),left=dict(left),
+            source='건강보험심사평가원 병의원 및 약국 현황, 소상공인시장진흥공단 상가(상권)정보, 국토교통부 버스정류장 위치정보, 전국도시공원정보표준데이터, 행정안전부 대규모점포',
+            license='이용허락범위 제한 없음, 병의원과 공원은 공공누리 제1유형(출처 표시)',url=f'{PORTAL}/data/15051059/fileData.do')
+        return f'{dict(count)} 큰 곳 {len(far)} 뺀 곳 {dict(left)}'
+    def ledger(self,budget,seconds):
+        """Register facts for the homes without a management office. A day allows a limited number of calls, so the first round takes days."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
         if not key:raise RuntimeError('key missing')
-        end=time.monotonic()+seconds;stop=threading.Event();why=[]
-        def api(path,**p):
-            url='https://apis.data.go.kr/1613000/'+path+'?'+urllib.parse.urlencode(dict(p,serviceKey=key))
-            for i in range(6):
+        end=time.monotonic()+seconds;stop=threading.Event();why=[];used=[0];lock=threading.Lock()
+        def call(town,page,**lot):
+            q=urllib.parse.urlencode(dict(lot,sigunguCd=town[:5],bjdongCd=town[5:],numOfRows=100,pageNo=page,serviceKey=key,_type='json'))
+            for i in range(8):
+                with lock:used[0]+=1
+                if stop.is_set() or used[0]>budget or time.monotonic()>end:raise TimeoutError('out of turn')
                 try:
-                    with urllib.request.urlopen(url,timeout=10) as r:doc=json.loads(r.read())['response']
+                    with urllib.request.urlopen('https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?'+q,timeout=15) as r:doc=json.loads(r.read())['response']
                     if doc['header']['resultCode']!='00':raise ValueError(doc['header']['resultCode'])
-                    return doc['body']
+                    items=doc['body'].get('items');rows=items.get('item') or [] if isinstance(items,dict) else []
+                    return int(doc['body']['totalCount']),rows if isinstance(rows,list) else [rows]
                 except urllib.error.HTTPError as e:
                     text=e.read(600).decode('utf-8','replace')
-                    if e.code in (401,403,429) or 'LIMITED' in text:
-                        stop.set();why.append(f'HTTP {e.code}'+(' 호출 한도' if 'LIMITED' in text or e.code==429 else ''));raise RuntimeError('refused') from None
+                    if e.code in (401,403,429) or 'LIMITED' in text:stop.set();why.append(f'HTTP {e.code}');raise RuntimeError('refused') from None
                 except (OSError,ValueError,KeyError,TypeError):pass
                 time.sleep(.5+i)
             raise RuntimeError('no answer')
-        names=[];page=1
-        while True:
-            b=api('AptListService4/getTotalAptList4',pageNo=page,numOfRows=1000);names+=b['items'];page+=1
-            if len(names)>=b['totalCount']:break
-            if not b['items']:raise ValueError('short list')
-        if len({n['kaptCode'] for n in names})!=b['totalCount']:raise ValueError('list count')
-        have={}
-        for f in (OUT/'managed').glob('*.json'):
-            for r in json.loads(f.read_text()):have[r['k']]=r
-        shrunk(self.index.get('managed',{}).get('listed'),len(names))
-        listed={n['kaptCode'] for n in names};have={k:v for k,v in have.items() if k in listed}
-        # The reversed code spreads each day's share over the whole country instead of finishing one province first.
-        todo=sorted((n for n in names if n['kaptCode'] not in have),key=lambda n:n['kaptCode'][::-1])
-        old=sorted((n for n in names if n['kaptCode'] in have and have[n['kaptCode']]['at']<(self.now-timedelta(days=90)).strftime('%Y%m%d')),key=lambda n:have[n['kaptCode']]['at'])
-        def one(n):
-            if stop.is_set() or time.monotonic()>end:return None
-            try:
-                k=n['kaptCode']
-                row=build.managed(n,api('AptBasisInfoServiceV6/getAphusBassInfoV6',kaptCode=k)['item'],api('AptBasisInfoServiceV6/getAphusDtlInfoV6',kaptCode=k)['item'],self.places)
-                return dict(row,at=self.now.strftime('%Y%m%d'))
-            except Exception as e:
-                why.append(type(e).__name__ if str(e)!='refused' else 'refused');return None
-        work=(todo+old)[:budget]
-        # The service drops connections when asked too fast, so a few at a time finish sooner than twenty.
-        with ThreadPoolExecutor(6) as pool:got=[r for r in pool.map(one,work) if r]
-        for r in got:have[r['k']]=r
-        groups={}
-        for r in have.values():groups.setdefault(r['b'][:5] or 'none',[]).append(r)
-        for c,rs in groups.items():write(OUT/'managed'/f'{c}.json',sorted(rs,key=lambda r:r['k']))
-        for f in (OUT/'managed').glob('*.json'):
-            if f.stem not in groups:f.unlink()
-        self.done('managed',asOf=self.day,listed=len(names),total=len(have),left=len(names)-len(have),
-            source='국토교통부 공동주택 단지 목록, 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15058453/openapi.do',note='관리사무소가 적은 값')
+        table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
+        if not table:raise RuntimeError('complex list missing')
+        towns=spots.codes(table);office={(r['b'],r['l']) for f in (OUT/'managed').glob('*.json') for r in json.loads(f.read_text())}
+        have={f.stem:json.loads(f.read_text()) for f in (OUT/'ledger').glob('*.json')};want={}
+        for f in Path('app/nat').glob('*.json'):
+            if not re.fullmatch(r'(u|uv|v|o)?\d+',f.stem):continue
+            for e in json.loads(f.read_text()):
+                code=towns.get((e['sg'],e.get('um') or e['rg'].split()[-1]));l=e.get('jb')
+                if code and l and ledger.ask(l) and (code,l) not in office:want.setdefault(code,set()).add(l)
+        total=sum(map(len,want.values()));todo={c:v-set(have.get(c[:5],{}).get(c,{})) for c,v in want.items()};todo={c:v for c,v in todo.items() if v}
+        def one(town):
+            try:return town,ledger.gather(town,todo[town],call)
+            except Exception as e:why.append(type(e).__name__);return town,None
+        done=0
+        # Towns with the most homes first: one call reads a hundred buildings there.
+        with ThreadPoolExecutor(8) as pool:
+            for town,got in pool.map(one,sorted(todo,key=lambda c:(-len(todo[c]),c))):
+                if got is None:continue
+                done+=len(got);have.setdefault(town[:5],{}).setdefault(town,{}).update({l:ledger.summary(rows) or 0 for l,rows in got.items()})
+        keep={c:{t:dict(sorted((l,v) for l,v in ls.items() if l in want.get(t,()))) for t,ls in sorted(ts.items()) if want.get(t)} for c,ts in have.items()}
+        keep={c:ts for c,ts in keep.items() if ts};replace('ledger',keep)
+        known=sum(len(ls) for ts in keep.values() for ls in ts.values());facts=sum(v!=0 for ts in keep.values() for ls in ts.values() for v in ls.values())
+        self.done('ledger',asOf=self.day,wanted=total,asked=known,total=facts,source='국토교통부 건축물대장 표제부(건축HUB)',license=FREE,url=f'{PORTAL}/data/15134735/openapi.do')
         from collections import Counter
-        return f'이번 {len(got)}/{len(work)} 누적 {len(have)}/{len(names)} 못 받은 까닭 {dict(Counter(why))}'
+        return f'이번 {done} 누적 {known}/{total}, 대장에서 찾음 {facts}, 부른 횟수 {used[0]}, 못 받은 까닭 {dict(Counter(why))}'
 
 def main():
     r=Run();r.step('인구',r.population)
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones)):r.step(n,j)
-    r.step('단지 관리 정보',lambda:r.managed(int(os.getenv('MANAGED_BUDGET','4500')),int(os.getenv('MANAGED_SECONDS','2100'))))
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around)):r.step(n,j)
+    r.step('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()
