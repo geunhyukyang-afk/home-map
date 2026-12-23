@@ -68,3 +68,13 @@ test('시군구보다 작은 동네는 그 법정동 안에서만 찾는다',()=
   A.deepEqual(one('울산 동구 북구 빼고 남구 중구 3억대','rg').L.map(x=>x.n),['울산 남구','울산 중구']);
   A.equal(one('10년 넘은 아파트는 싫고 3억','yr').yr,10);A.deepEqual(one('10년 넘은 아파트는 싫고 3억','kind').v,['apt']);
 });
+test('숫자 뒤에 싫다는 말이 오면 방향이 뒤집힌다',()=>{
+ const NO=['싫어요','안 돼요','안 봐요','볼 필요 없어요','사절이에요','빼 주세요','말고요','부담돼요','안 갈래요'],YES=['좋아요','괜찮아요','원해요','찾아요'];
+ const lim=(t,k)=>read(t).L.find(x=>x.k===k);
+ for(const g of NO){
+  for(const w of ['이상은','넘는 건','넘으면'])for(const [q,k] of [['4억','price'],['30평','ar'],['전용 84','ar']]){const x=lim(q+' '+w+' '+g,k);A.ok(!x||x.hi&&!x.lo,q+' '+w+' '+g)}
+  for(const w of ['이하는','아래는','밑으로는','안 되는 건'])for(const [q,k] of [['4억','price'],['30평','ar'],['전용 84','ar']]){const x=lim(q+' '+w+' '+g,k);A.ok(!x||x.lo&&!x.hi,q+' '+w+' '+g)}
+  A.ok(!lim('500세대 넘는 건 '+g,'hh'));A.ok(!lim('20년 안 되는 건 '+g,'yr'));A.ok(!lim('10층 이하는 '+g,'floormax'));
+ }
+ for(const g of YES){A.equal(lim('4억 이하면 '+g,'price').hi,40000);A.ok(lim('30평 이상이면 '+g,'ar').lo);A.ok(!lim('30평 이상이면 '+g,'ar').hi);A.equal(lim('500세대 이상이면 '+g,'hh').v,500)}
+});
