@@ -2,7 +2,7 @@
 // 값은 flat()이 만드는 꼴이다. 돈은 만원, 넓이는 전용㎡.
 const flat=r=>{const o={};const S=(k,v)=>{o[k]=v};for(const x of r.L){const k=x.k;
  if(k==='price')S('price',x.lo+'~'+x.hi);else if(k==='ar')S('ar',Math.round(x.lo)+'~'+Math.round(x.hi));else if(k==='floor')S('floor',x.min);else if(k==='floormax')S('floormax',x.max);else if(k==='top')S('top',1);
- else if(k==='heat')S('heat',[o.heat,(x.no?'-'+x.no:x.want)].filter(Boolean).sort().join());else if(k==='kind')S('kind',x.v.slice().sort().join());else if(k==='yr')S('yr',x.yr);else if(k==='hh')S('hh',x.v);else if(k==='stn')S('stn',x.m);else if(k==='stnat')S('stnat',x.n+x.m);
+ else if(k==='heat')S('heat',[o.heat,(x.no?'-'+x.no:x.want)].filter(Boolean).sort().join());else if(k==='kind')S('kind',x.v.slice().sort().join());else if(k==='yr')S('yr',x.yr);else if(k==='hh')S('hh',x.v);else if(k==='stn')S('stn',x.m);else if(k==='line')S('line',x.lines.slice().sort().join()+x.m);else if(k==='stnat')S('stnat',x.n+x.m);
  else if(k==='rg')S('rg',x.L.map(y=>y.n.replace('서울 마포구 상암동','상암동').replace('서울 강서구','강서구').replace('서울 신림동','신림동').replace('이천시','이천').replace('고양시','고양')).sort().join());else if(k==='rgno')S('rgno',x.L.map(y=>y.n).sort().join());else if(k==='deal')S('deal',x.v.slice().sort().join());else if(k==='rent')S('rent',(x.dep??'')+'/'+(x.mon??''));
  else if(k==='work')S('work'+(x.who==='mate'?'2':''),x.n);else if(k==='car')S('car',x.min);else if(k==='near')S('near',x.who+(x.n||''));else if(k==='school')S('school',x.lv);else if(k==='park')S('park',x.n);
  else if(k==='inc')S('inc_'+x.who,x.v);else if(k==='cash')S('cash',(o.cash||0)+x.v);else if(k==='debt')S('debt_'+x.w,x.mon?'m'+x.mon:x.amt);else if(k==='loan')S('loan',x.full?'full':x.max);else if(k==='pay')S('pay',x.max);
@@ -103,7 +103,7 @@ module.exports={flat,cases:[
 ['주차 1.5대는 돼야 해요 차 두 대라서',{park:2}],
 ['넓은 집이 좋아요 40평 이상 전주 완산구 4억 5천 이하 개별난방',{prio_size:1,ar:'99~0',rg:'전주 완산구',price:'0~45000',heat:'개별'}],
 ['대출이 겁나서 월 100만원 안쪽으로만 갚고 싶어요',{pay:100}],
-['서울 2호선 라인 역세권 소형 아파트 6억',{rg:'서울',stn:500,ar:'0~60',kind:'apt',price:'0~60000'},['지하철 노선']],
+['서울 2호선 라인 역세권 소형 아파트 6억',{rg:'서울',line:'수도권 2호선500',ar:'0~60',kind:'apt',price:'0~60000'}],
 ['저는 63세 은퇴했고 집 팔아서 5억 정도 남아요 작은 집으로 옮기고 남은 돈으로 생활하려고요 3억 이하 고양시',{age:63,nojob:1,hold:'sell50000',price:'0~30000',rg:'고양'}],
 ['춘천 원주 말고 강릉요 바다 가까운 곳 2억',{rgno:'원주,춘천',rg:'강릉',price:'0~20000'},['주변 자연']],
 ['초중고 다 가까운 대단지',{school:'초',hh:1000}],
@@ -275,4 +275,10 @@ module.exports={flat,cases:[
 ["30평 이하는 싫어요 7억 넘는 건 볼 필요 없어요 고양 일산서구",{"ar":"74~0","price":"0~70000","rg":"고양 일산서구"}],
 ["전용 84 넘는 건 말고요 파주 4억",{"ar":"0~85","rg":"파주","price":"0~40000"}],
 ["생애최초 아니에요 예전에 집 있었는데 지금은 없어요 울산 북구 3억",{"hold":"none","first":"n","rg":"울산 북구","price":"0~30000"}],
+["여의도 직장 1시간 안, 5억",{"work":"여의도","car":60,"price":"0~50000"}],
+["강서구 직장 30분 이내",{"work":"강서구","car":30}],
+["판교 회사 근처 5억",{"work":"판교","price":"0~50000","prio_work":1}],
+["직장은 여의도 강서구 5억",{"work":"여의도","rg":"강서구","price":"0~50000"}],
+["부산 1호선 근처 4억",{"rg":"부산","line":"부산 1호선1000","price":"0~40000"}],
+["분당선 역세권 6억",{"line":"수인분당선500","price":"0~60000"}],
 ]};

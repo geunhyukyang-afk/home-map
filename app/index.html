@@ -11431,8 +11431,17 @@ function wishConds(){
  const r=wishRead||wishParse();
  const wide=x=>{const v=WZ.wide[x.i];return !(v>0)?x:x.k==='price'?{...x,hi:v,t:kr(v)+' 이하로 올려 봄'}:{...x,m:v,min:0,t:(x.k==='stnat'?x.n:'역')+'에서 직선 '+stnDist(v)+' 안으로 넓혀 봄'}};
  const room=WZ.pick.room&&!r.L.some((x,i)=>x.k==='ar'&&!WZ.off.includes(i))?[{k:'ar',lo:59,hi:0,t:'전용 59㎡ 이상',i:'room'}]:[];
- return [...r.L.map((x,i)=>wide({...x,i})),...room].filter(x=>!WZ.off.includes(x.i)).map(x=>x.k!=='rg'?x:{...x,L:x.L.map((y,j)=>{const p=WZ.pick[x.i+':'+j],m=p!=null&&y.many?.[p];return m?{...y,n:m.n,sgs:m.sgs,many:null}:y})})
+ const wk=WZ.pick.work&&!r.L.some(x=>x.k==='work')?[{k:'work',who:'me',...WZ.pick.work,t:'내 직장 '+WZ.pick.work.n,i:'work'}]:[],st=WZ.pick.stn&&!r.L.some(x=>x.k==='stn')?[{k:'stn',m:1000,min:0,t:'역에서 1km 안',i:'stn'}]:[];
+ return [...r.L.map((x,i)=>wide(wishInc({...x,i}))),...room,...wk,...st].filter(x=>!WZ.off.includes(x.i)).map(x=>x.k!=='rg'?x:{...x,L:x.L.map((y,j)=>{const p=WZ.pick[x.i+':'+j],m=p!=null&&y.many?.[p];return m?{...y,n:m.n,sgs:m.sgs,many:null}:y})})
 }
+// 월급은 세전으로 읽고, 통장에 들어오는 돈이라고 하면 같은 요율(netWon)로 세전 연봉을 거꾸로 찾는다.
+const grossOf=m=>{let a=0,b=1e6;for(let i=0;i<40;i++){const c=(a+b)/2;netWon(c*1e4)<m*1e4?a=c:b=c}return Math.round(b/10)*10};
+const wishInc=x=>{
+ if(x.k!=='inc'||!x.month)return x;
+ const net=WZ.pick['net'+x.i]??!!x.net;if(!net)return {...x,net:0,how:x.how+' · 세전으로 봤어요'};
+ const v=x.who==='sum'?2*grossOf(x.month/2):grossOf(x.month);
+ return {...x,net:1,v,t:x.t.replace(/[\d억만, ]+$/,' 약 '+won(v)),how:'통장에 월 '+won(x.month)+'이 들어오는 세전 연봉이에요'+(x.who==='sum'?'. 둘이 반씩 번다고 봤어요':'')+' · '+NET_BASIS}
+};
 const wishOne=(L,k)=>L.find(x=>x.k===k),WISHME=new Set(['inc','cash','debt','debt0','debtq','loan','pay','hold','first','age','wed','solo','kid','fam','live','nojob']);
 const wishPoint=x=>{
  if(!x)return null;
@@ -11440,6 +11449,7 @@ const wishPoint=x=>{
  if(S.length)return [S[0][2],S[0][3]];
  const L=(x.sgs||[]).map(wishSgAt).filter(Boolean);return L.length?[0,1].map(i=>L.reduce((s,p)=>s+p[i],0)/L.length):null
 };
+const wishLine=x=>(STN||[]).filter(s=>s[1].some(n=>x.lines.includes(n)));
 const wishDong=(a,d)=>(d.dongs||[d.dong]).some(t=>(' '+(a.rg||'')).includes(' '+t));
 const wishSgAt=cd=>{for(const v of Object.values(NAT?.d||{}))if(v.sg[cd])return [v.sg[cd][2],v.sg[cd][3]];return null};
 // 찾을 시군구. 지역을 적지 않았으면 부모님 댁, 직장 둘레를 쓰고, 그것도 없으면 물어본다.
@@ -11451,28 +11461,32 @@ function wishAreas(L){
  if(at.length)return out(at.flatMap(x=>nearSg(wishPoint({...x,stn:1}),5,12)),at.map(x=>x.n).join(', ')+' 둘레');
  if(near.length)return out(near.flatMap(x=>nearSg(wishPoint(x),6,14)),near.map(x=>x.who+' 댁').join(', ')+' 둘레');
  if(wk.length){const km=car?Math.max(10,car.min*.6):20,P=wk.map(wishPoint).filter(Boolean),S=P.map(p=>new Set(nearSg(p,40,km)));let C=S.length?[...S[0]].filter(c=>S.every(s=>s.has(c))):[];if(!C.length&&P.length)C=P.flatMap(p=>nearSg(p,6,km));return out(C,'직장에서 직선 '+Math.round(km)+'km 안')}
+ const ln=wishOne(L,'line');if(ln&&!any&&new Set(ln.lines.map(n=>n.split(' ').length>1?n.split(' ')[0]:'수도권')).size===1)return out(wishLine(ln).flatMap(s=>nearSg([s[2],s[3]],3,6)),ln.t);
  if(any||no.size)return out(all,no.size?'빼 달라고 한 곳 말고 전국':'전국');
  return {sgs:[],why:''}
 }
-const wishRow=(x,t,how)=>'<li class="'+(WZ.off.includes(x.i)?'off':'')+'"><span><b>'+esc(t)+'</b>'+(how?'<small>'+esc(how)+'</small>':'')+(x.k==='rg'?x.L.map((y,j)=>y.many?'<small>'+esc(y.n)+'은 여러 곳에 있어요. 어디예요?</small><span class="chips">'+y.many.map((m,q)=>'<button type="button" class="chip sm" data-wpick="'+x.i+':'+j+':'+q+'" aria-pressed="'+(WZ.pick[x.i+':'+j]===q)+'">'+esc(m.n)+'</button>').join('')+'</span>':'').join(''):'')+'</span><button type="button" class="link" data-woff="'+x.i+'" aria-label="'+esc(t)+(WZ.off.includes(x.i)?' 다시 넣기':' 빼기')+'">'+(WZ.off.includes(x.i)?'다시 넣기':'빼기')+'</button></li>';
+const wishRow=(x,t,how)=>'<li class="'+(WZ.off.includes(x.i)?'off':'')+'"><span><b>'+esc(t)+'</b>'+(how?'<small>'+esc(how)+'</small>':'')+(x.k==='rg'?x.L.map((y,j)=>y.many?'<small>'+esc(y.n)+(endsHard(y.n)?'은':'는')+' 여러 곳에 있어요. 어디예요?</small><span class="chips">'+y.many.map((m,q)=>'<button type="button" class="chip sm" data-wpick="'+x.i+':'+j+':'+q+'" aria-pressed="'+(WZ.pick[x.i+':'+j]===q)+'">'+esc(m.n)+'</button>').join('')+'</span>':'').join(''):'')+(x.k==='inc'&&x.month?'<span class="chips"><button type="button" class="chip sm" data-wnet="'+x.i+'">'+(x.net?'세전 월급이에요':'통장에 들어오는 돈이에요')+'</button></span>':'')+'</span><button type="button" class="link" data-woff="'+x.i+'" aria-label="'+esc(t)+(WZ.off.includes(x.i)?' 다시 넣기':' 빼기')+'">'+(WZ.off.includes(x.i)?'다시 넣기':'빼기')+'</button></li>';
 function wishSheet(){
- const r=wishRead?.key===WZ.text?wishRead:wishParse(),A=r.L.map((x,i)=>({...x,i})),L=wishConds(),ORD=['rg','rgno','any','deal','price','jeon','rent','kind','ar','work','car','near','stn','stnat','school','floor','floormax','top','heat','park','yr','hh'],at=x=>(ORD.indexOf(x.k)+1||99),home=A.filter(x=>!WISHME.has(x.k)).sort((x,y)=>at(x)-at(y)),mine=A.filter(x=>WISHME.has(x.k)),has=k=>L.some(x=>x.k===k),deal=wishOne(L,'deal'),rent=deal&&!deal.v.includes('buy'),area=wishAreas(L),near=L.find(x=>x.k==='near'&&!x.n);
+ const r=wishRead?.key===WZ.text?wishRead:wishParse(),A=r.L.map((x,i)=>wishInc({...x,i})),L=wishConds(),ORD=['rg','rgno','any','deal','price','jeon','rent','kind','ar','work','car','near','line','stn','stnat','school','floor','floormax','top','heat','park','yr','hh'],at=x=>(ORD.indexOf(x.k)+1||99),home=[...A,...L.filter(x=>x.i==='work')].filter(x=>!WISHME.has(x.k)).sort((x,y)=>at(x)-at(y)),mine=A.filter(x=>WISHME.has(x.k)),has=k=>L.some(x=>x.k===k),deal=wishOne(L,'deal'),rent=deal&&!deal.v.includes('buy'),area=wishAreas(L),near=L.find(x=>x.k==='near'&&!x.n);
  const m=PRO?.money||{},I=incSum(),hold=wishOne(L,'hold'),ask=[];
  if(!area.sgs.length&&!near)ask.push('<div class="wishAsk"><b>어느 지역에서 찾을까요?</b><div class="chips">'+areaList('').map(x=>'<button type="button" class="chip sm" data-wsd="'+esc(x.name)+'" aria-pressed="false">'+esc(x.name)+'</button>').join('')+'<button type="button" class="chip sm" data-wsd="" aria-pressed="false">전국</button></div></div>');
+ if(L.some(x=>x.k==='car'||x.k==='prio'&&x.v==='work')&&!L.some(x=>x.k==='work')&&!(PRO&&commuters().some(officePoint)))ask.push('<label>직장은 어느 동네예요?<input name="work" autocomplete="off" placeholder="동네나 역 이름"></label>');
  if(near)ask.push('<label>'+esc(near.who)+' 댁은 어느 동네예요?<input name="near" autocomplete="off" placeholder="동네나 역 이름"></label>');
  if(!rent){
   if(!has('cash')&&!hasMoney())ask.push('<label>모은 돈<input name="cash" inputmode="text" autocomplete="off" placeholder="예) 8천"></label>');
   if(!has('inc')&&!I&&!noIncome0())ask.push('<label>세전 연봉<input name="inc" inputmode="text" autocomplete="off" placeholder="예) 4천"></label>');
   const st=hold?.v||(wishOne(L,'first')?.v==='y'?'none':wishOne(L,'first')?'':holdSt()||(m.first||m.firstSt==='y'?'none':''));
   if(!st||st==='have')ask.push('<div class="wishAsk"><b>'+(st==='have'?'지금 집은 어떻게 하실 거예요?':'지금 집이 있나요?')+'</b><div class="chips">'+(st==='have'?[['sell','팔고 살 거예요'],['keep','그대로 둘 거예요']]:[['first','산 적이 없어요'],['none','전에 팔았어요'],['sell','있고 팔 거예요'],['keep','있고 그대로 둬요']]).map(([k,t])=>'<button type="button" class="chip sm" data-whold="'+k+'" aria-pressed="'+(WZ.pick.hold===k)+'">'+t+'</button>').join('')+'</div></div>');
+  const kid=wishOne(L,'kid');if(kid&&!kid.plan&&!kid.n&&!kidsOf())ask.push('<div class="wishAsk"><b>함께 사는 미성년 자녀가 몇 명이에요?</b><div class="chips">'+[[1,'1명'],[2,'2명'],[3,'3명 이상']].map(([k,t])=>'<button type="button" class="chip sm" data-wkid="'+k+'" aria-pressed="'+(WZ.pick.kid===k)+'">'+t+'</button>').join('')+'</div></div>');
   if((WZ.pick.hold||hold?.v)==='sell'&&hold?.net==null&&m.sellNet==null)ask.push('<label>집을 팔고 대출을 갚으면 남는 돈<input name="net" autocomplete="off" placeholder="모르면 비워 두세요"></label>')
  }
- const lists=[home.length&&'<h3 class="h3b">원하는 집</h3><ul class="wishList">'+home.map(x=>wishRow(x,x.t,x.how)).join('')+'</ul>',mine.length&&'<h3 class="h3b">내 사정</h3><ul class="wishList">'+mine.map(x=>wishRow(x,x.t,x.how||(x.k==='hold'&&x.net!=null?'팔고 남는 돈 '+kr(x.net):x.k==='inc'&&x.net?'실수령이면 세전 연봉은 더 많을 수 있어요':''))).join('')+'</ul>'].filter(Boolean).join('');
+ const lists=[home.length&&'<h3 class="h3b">원하는 집</h3><ul class="wishList">'+home.map(x=>wishRow(x,x.t,x.how)).join('')+'</ul>',mine.length&&'<h3 class="h3b">내 사정</h3><ul class="wishList">'+mine.map(x=>wishRow(x,x.t,x.how||(x.k==='hold'&&x.net!=null?'팔고 남는 돈 '+kr(x.net):''))).join('')+'</ul>'].filter(Boolean).join('');
  $('sh').innerHTML='<div class="grab"></div><div class="shh"><span></span><button class="x" id="close" aria-label="닫기">×</button></div><h2 id="s-title" style="margin:0">'+(r.L.length?'이렇게 읽었어요':'조건을 읽지 못했어요')+'</h2>'+
   '<details class="more wishEdit"'+(r.L.length?'':' open')+'><summary>적은 글 고치기</summary><div class="mb"><textarea id="wishAgain" rows="4" maxlength="1200" aria-label="원하는 집">'+esc(WZ.text)+'</textarea><button type="button" class="btn" id="wishReread">다시 읽기</button></div></details>'+lists+
   (area.sgs.length&&!wishOne(L,'rg')?'<p class="nt">'+esc(area.why)+(area.sgs.length<30?' 시군구 '+area.sgs.length+'곳':'')+'에서 찾아요. 지역을 적으면 그곳에서만 찾아요.</p>':'')+
   (r.none.length?'<h3 class="h3b">자료가 없어 직접 볼 것</h3><p class="wishNo">'+r.none.map(x=>'<span class="nb">'+esc(x.t)+'</span>').join(', ')+'</p><p class="nt">신고 자료에 없는 내용이에요. 맞는 척하지 않고 결과에 확인할 것으로 적어 드려요.</p>':'')+
   (WZ.pick.room||r.none.some(x=>x.t==='방과 화장실 수'&&/[3-6]|세|네|셋|넷|쓰리/.test(x.w))&&!has('ar')?'<div class="wishAsk"><b>방 수 대신 넓이로 좁혀 볼까요?</b><p class="nt">신고 자료에는 방 수가 없어서 넓이로만 거를 수 있어요. 방이 몇 개인지는 직접 확인하세요.</p><div class="chips"><button type="button" class="chip sm" data-wroom aria-pressed="'+!!WZ.pick.room+'">전용 59㎡ 이상만 보기</button></div></div>':'')+
+  (WZ.pick.stn||r.none.some(x=>x.t==='지하철 노선')&&!has('stn')&&!has('line')?'<div class="wishAsk"><b>역 가까이로 볼까요?</b><p class="nt">적은 노선으로는 거르지 못해서 어느 역이든 가까운 집을 찾아요.</p><div class="chips"><button type="button" class="chip sm" data-wstn aria-pressed="'+!!WZ.pick.stn+'">역에서 1km 안만 보기</button></div></div>':'')+
   (r.rest.length?'<h3 class="h3b">알아듣지 못한 말</h3><ul class="wishList">'+r.rest.map((t,i)=>'<li><span><b>“'+esc(t)+'”</b></span><span class="chips"><button type="button" class="chip sm" data-wkeep="'+i+'" aria-pressed="'+WZ.keep.includes(t)+'">확인할 것에 적기</button></span></li>').join('')+'</ul><p class="nt">꼭 필요한 말이면 위에서 글을 고쳐 다시 읽거나, 확인할 것에 적어 두세요.</p>':'')+
   '<form id="wishGo" novalidate>'+(ask.length?'<h3 class="h3b">조금만 더 알려 주세요</h3>'+ask.join(''):'')+(mine.length||ask.length>1?'<p class="nt">내 사정은 내 정보에도 저장돼 예산과 대출 계산에 쓰여요.</p>':'')+'<p class="nt" id="wishMsg" role="alert" hidden></p><button type="submit" class="btn">'+(rent?'전월세에서 찾기':'이 조건으로 찾기')+'</button></form>'
 }
@@ -11488,8 +11502,9 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='wishGo'){e.preventDefault();wishGo(e.target)}
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-woff],[data-wpick],[data-wkeep],[data-whold],[data-wsd],#wishReread,#wishBack,#wishUndo,[data-wdrop],[data-wwide],[data-wroom],[data-wnear]');if(!b)return;
+ const b=e.target.closest?.('[data-woff],[data-wpick],[data-wkeep],[data-whold],[data-wsd],#wishReread,#wishBack,#wishUndo,[data-wdrop],[data-wwide],[data-wroom],[data-wnear],[data-wnet],[data-wkid],[data-wstn]');if(!b)return;
  const again=()=>{const y=$('sh').scrollTop,F=[...document.querySelectorAll('#wishGo input')].map(i=>[i.name,i.value]);wishSave();wishSheet();for(const [n,v] of F){const i=document.querySelector('#wishGo [name="'+n+'"]');if(i)i.value=v}$('sh').scrollTop=y},flip=(L,v)=>L.includes(v)?L.filter(x=>x!==v):[...L,v];
+ if(b.dataset.woff==='work'){WZ.pick.work=null;return again()}
  if(b.dataset.woff!=null){WZ.off=flip(WZ.off,+b.dataset.woff);return again()}
  if(b.dataset.wpick){const [i,j,q]=b.dataset.wpick.split(':');WZ.pick[i+':'+j]=+q;return again()}
  if(b.dataset.wkeep!=null){WZ.keep=flip(WZ.keep,wishRead.rest[+b.dataset.wkeep]);return again()}
@@ -11497,9 +11512,12 @@ document.addEventListener('click',e=>{
  if(b.dataset.wsd!=null){const sd=b.dataset.wsd;WZ.pick.rg=regions().filter(r=>!sd||r.sd===sd).flatMap(r=>Object.keys(r.sg));WZ.pick.rgn=sd||'전국';return again()}
  if(b.id==='wishReread'){const t=$('wishAgain').value.trim();if(t.length<2)return;WZ={text:t,off:[],pick:{},keep:[],wide:{}};wishSave();wishParse();wishSheet();$('sh').scrollTop=0;return}
  if(b.id==='wishBack'){cur='apt:__wish';wishSheet();$('sh').scrollTop=0;return}
+ if(b.dataset.wnet!=null){const i=b.dataset.wnet,x=wishRead.L[+i];WZ.pick['net'+i]=!(WZ.pick['net'+i]??!!x.net);return again()}
+ if(b.dataset.wkid){WZ.pick.kid=+b.dataset.wkid;return again()}
+ if(b.dataset.wstn!=null){WZ.pick.stn=!WZ.pick.stn;return again()}
  if(b.dataset.wroom!=null){WZ.pick.room=!WZ.pick.room;return again()}
  if(b.dataset.wnear!=null){WZ.pick.rg=wishNear();WZ.pick.rgn=(wishOne(wishConds(),'rg')?.t||'적은 곳')+'과 가까운 시군구 '+WZ.pick.rg.length+'곳';wishSave();wishApply();matchCount=20;wishRun=null;showMatches();$('sh').scrollTop=0;return}
- if(b.dataset.wdrop!=null||b.dataset.wwide){if(b.dataset.wwide){const [i,v]=b.dataset.wwide.split(':');WZ.wide={...WZ.wide,[i]:+v}}else for(const i of b.dataset.wdrop.split(',')){if(i==='room')WZ.pick.room=false;else if(!WZ.off.includes(+i))WZ.off.push(+i)}wishSave();wishApply();matchCount=20;wishRun=null;showMatches();$('sh').scrollTop=0;return}
+ if(b.dataset.wdrop!=null||b.dataset.wwide){if(b.dataset.wwide){const [i,v]=b.dataset.wwide.split(':');WZ.wide={...WZ.wide,[i]:+v}}else for(const i of b.dataset.wdrop.split(',')){if(['room','stn','work'].includes(i))WZ.pick[i]=false;else if(!WZ.off.includes(+i))WZ.off.push(+i)}wishSave();wishApply();matchCount=20;wishRun=null;showMatches();$('sh').scrollTop=0;return}
  if(b.id==='wishUndo')wishUndo()
 });
 // 읽은 돈과 사정을 내 정보에 넣는다. 적지 않은 값은 그대로 둔다.
@@ -11539,6 +11557,12 @@ async function wishStore(v){
  }
  WHO=['나','짝꿍'];store.set('hc-who',WHO);PRO=p;store.set('hc-pro',p);wlSync();return true
 }
+// 자녀 수는 이 기기에만 둔다. 이미 답한 최근 출생 여부는 수가 같으면 지킨다.
+function wishKids(C){
+ const x=wishOne(C,'kid'),n=x&&!x.plan?Math.min(3,x.n||WZ.pick.kid||0):0,old=kidsOf();if(!n)return;
+ if(old?.n===n&&!x.b)return;
+ store.set('hc-kids',{n,...(x.b?{b:true}:old?.n&&old.b!==undefined?{b:old.b}:{}),at:Date.now()});window.dispatchEvent(new Event('hc-kids'))
+}
 // 앱에 있는 조건은 그대로 맞춰 두어 홈 추천, 지도, 예산도 같은 조건을 쓴다. 적지 않은 조건은 제한하지 않는다.
 function wishApply(){
  const L=wishConds(),g=k=>wishOne(L,k),A=wishAreas(L),K=g('kind')?.v||['apt'],car=g('car'),w1=PRO?iAm()||WHO[0]:'',all=A.sgs.length>=regions().reduce((n,r)=>n+Object.keys(r.sg).length,0);
@@ -11554,7 +11578,7 @@ function wishApply(){
 async function wishGo(f){
  const L=wishConds(),ans={},say=t=>{const m=$('wishMsg');m.textContent=t;m.hidden=false;m.scrollIntoView({block:'center'})};
  for(const i of f.querySelectorAll('input')){const v=i.value.trim();if(!v)continue;
-  if(i.name==='near'){const Q=HMWish.places({d:NAT.d,stations:STN||[],towns:wishTowns||{}}),w=v.replace(/\s*(근처|쪽|부근)$/,''),st=Q.stn(w),z=st?null:Q.area(w),P=st?{n:w,stn:1}:z&&{n:z.n,sgs:z.sgs};if(!P)return say('“'+v+'”은 찾지 못했어요. 시, 구, 동이나 역 이름으로 적어 주세요.');const at=wishRead.L.find(x=>x.k==='near'&&!x.n);Object.assign(at,{n:P.n,sgs:P.sgs,stn:P.stn,t:at.who+' 댁('+P.n+') 가까이'});continue}
+  if(i.name==='near'||i.name==='work'){const Q=HMWish.places({d:NAT.d,stations:STN||[],towns:wishTowns||{}}),w=v.replace(/\s*(근처|쪽|부근)$/,''),st=Q.stn(w),z=st?null:Q.area(w),P=st?{n:w,stn:1}:z&&{n:z.n,sgs:z.sgs};if(!P)return say('“'+v+'”은 찾지 못했어요. 시, 구, 동이나 역 이름으로 적어 주세요.');if(i.name==='work'){WZ.pick.work=P;wishSave();continue}const at=wishRead.L.find(x=>x.k==='near'&&!x.n);Object.assign(at,{n:P.n,sgs:P.sgs,stn:P.stn,t:at.who+' 댁('+P.n+') 가까이'});continue}
   const n=wholeManwon(v);if(n==null||!(n>=0))return say('금액은 “8천”, “1억 2천”처럼 적어 주세요.');
   if(i.name==='inc'&&n>0&&n<1000)return say('연봉은 한 해에 버는 세전 금액이에요. 예) 4천');ans[i.name]=n}
  const C=wishConds(),deal=wishOne(C,'deal');
@@ -11562,8 +11586,8 @@ async function wishGo(f){
  const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='찾고 있어요';
  if(deal&&!deal.v.includes('buy')){const r=wishOne(C,'rent'),p=wishOne(C,'price'),own=r?.dep??p?.hi??wishMoney(C,ans).money.cash,v=store.get('hc-rent',{})||{};
   store.set('hc-rent',{...v,sg:wishAreas(C).sgs.slice(0,3),...(own>0?{own,loan:'',fromMine:0}:{}),...(r?.mon?{mon:r.mon}:{})});$('sheet').close();window.openRent?.('find',deal.v.includes('jeon')?'jeon':'wol');return}
- if(!store.get('hc-wish-prev',null))store.set('hc-wish-prev',{af:AF,cap:ACAP,nat:NATSEL,prio:store.get('hc-prio',[]),money:PRO?.money||null,inc:PRO?.inc||null,debts:X_budget.F().debts||null,fresh:!PRO});
- await wishStore(wishMoney(C,ans));
+ if(!store.get('hc-wish-prev',null))store.set('hc-wish-prev',{af:AF,cap:ACAP,nat:NATSEL,prio:store.get('hc-prio',[]),money:PRO?.money||null,inc:PRO?.inc||null,debts:X_budget.F().debts||null,kids:store.get('hc-kids',null),fresh:!PRO});
+ wishKids(C);await wishStore(wishMoney(C,ans));
  if(C.some(x=>x.k==='school')&&!wishSchools)wishSchools=await fetch('facts/schools.json').then(r=>r.ok?r.json():null).catch(()=>null);
  wishApply();wishOn=true;wishRun=null;matchCount=20;cur='apt:__matches';
  if(!$('sheet').open)return;
@@ -11574,6 +11598,7 @@ async function wishUndo(){
  AF={...AF,...v.af};ACAP=v.cap;NATSEL=v.nat||[];store.set('hc-af',AF);store.set('hc-acap3',ACAP);store.set('hc-nat',NATSEL);store.set('hc-prio',v.prio||[]);
  X_budget.saveFit({...X_budget.F(),debts:v.debts||[]});
  if(v.money&&PRO)await saveLife({money:{...Object.fromEntries(Object.keys(PRO.money||{}).filter(k=>!(k in v.money)).map(k=>[k,null])),...v.money},inc:v.inc||{}});
+ if('kids' in v){store.set('hc-kids',v.kids);window.dispatchEvent(new Event('hc-kids'))}
  store.set('hc-wish-prev',null);wishOn=false;TOPIDS=[];natAuto();$('sheet').close();renderApt();toast('글로 찾기 전 조건으로 되돌렸어요.')
 }
 // 한 단지를 적은 조건과 견준다. 자료가 없는 조건은 맞다고 하지 않고 확인할 것으로 남긴다.
@@ -11585,6 +11610,7 @@ function wishFit(a,C,ctx){
   case 'heat':{const h=String(a.heat||'').match(/^(개별|지역|중앙)/)?.[1];put(h?x.want?h===x.want:h!==x.no:null,'heat',h?h+'난방':'난방',i);break}
   case 'park':{const n=+a.park;put(n>0?n>=x.n:null,'park',n>0?'주차 세대당 '+n+'대':'주차 대수',i);break}
   case 'stn':if(x.m){const f=stnFit(a,x.m),s=stnOf(a);put(f,'stn',f==null?'역 거리':s?s.n+' 직선 '+stnDist(s.m):'역 거리',i,f===false&&step(x.m)&&stnFit(a,step(x.m))===true?step(x.m):0)}break;
+  case 'line':{let b=1/0,n='';if(ridePoint(a.ll))for(const s of ctx.line||[]){const d=crowKm(a.ll,[s[2],s[3]])*1000;if(d<b){b=d;n=s[0]}}put(!Number.isFinite(b)?null:b<=x.m-(exact?0:150)?true:b<=x.m+(exact?0:300)?null:false,'line',n?n.replace(/역$/,'')+'역 직선 '+stnDist(b,exact?50:100):'지하철 노선',i);break}
   case 'stnat':far(ctx.pt.get(x),x.m,x.n,'stnat',i);break;
   case 'school':{if(!ctx.school||!ridePoint(a.ll)){put(null,'school','학교 거리',i);break}let b=1/0,n='';for(const s of ctx.school){if(!s[1].startsWith(x.lv)||Math.abs(s[3]-a.ll[0])>.02||Math.abs(s[4]-a.ll[1])>.025)continue;const d=crowKm(a.ll,[s[3],s[4]])*1000;if(d<b){b=d;n=s[0]}}put(b<=x.m-(exact?0:150)?true:b<=x.m+(exact?0:300)?null:false,'school',n?n+' 직선 '+stnDist(b,exact?50:100):'가까운 '+({초:'초등학교',중:'중학교',고:'고등학교'})[x.lv]+' 없음',i);break}
   case 'car':{const c=PRO&&!x.by?commuters().map(w=>aCm(a,w)).filter(r=>r?.real&&Number.isFinite(r.car)).map(r=>r.car):[];if(c.length){const m=Math.max(...c);put(m<=x.min,'car','출근 '+m+'분 예측',i)}else{const d=ctx.work.length&&ridePoint(a.ll)?Math.max(...ctx.work.map(p=>crowKm(a.ll,p))):null;
@@ -11595,7 +11621,7 @@ function wishFit(a,C,ctx){
 }
 function wishScan(deep=1){
  const C=wishConds(),g=k=>wishOne(C,k),A=wishAreas(C),want=new Set(A.sgs),K=g('kind')?.v||['apt'],price=C.filter(x=>x.k==='price').at(-1),ar=g('ar'),fl=g('floor')?.min||0,fmax=g('floormax'),top=!!g('top'),pay=g('pay'),rgL=WZ.pick.rg?.length?[]:g('rg')?.L||[],dong=rgL.filter(x=>x.dong),plain=new Set(rgL.filter(x=>!x.dong).flatMap(x=>x.sgs)),nodong=(g('rgno')?.L||[]).filter(x=>x.dong);
- const ctx={pt:new Map(C.filter(x=>x.k==='stnat').map(x=>[x,wishPoint({...x,stn:1})])),school:wishSchools,work:C.filter(x=>x.k==='work').map(wishPoint).filter(Boolean)},near=C.filter(x=>x.k==='near').map(x=>[x,wishPoint(x)]).filter(x=>x[1]);
+ const ctx={pt:new Map(C.filter(x=>x.k==='stnat').map(x=>[x,wishPoint({...x,stn:1})])),school:wishSchools,line:g('line')?wishLine(g('line')):null,work:C.filter(x=>x.k==='work').map(wishPoint).filter(Boolean)},near=C.filter(x=>x.k==='near').map(x=>[x,wishPoint(x)]).filter(x=>x[1]);
  if(!ctx.work.length&&PRO)ctx.work=commuters().map(officePoint).filter(Boolean);
  const cash=PRO?aCash():0,money=cash>0,memo=new Map(),files=regions().filter(r=>Object.keys(r.sg).some(c=>want.has(c)));
  const loan=(a,ar,P)=>{const kb=Math.min(P,parseEok(AKB[a.identity+'@'+ar])||a.kb||P),k=[ar>85?2:ar>60?1:0,a.sg,a.ty||'',P,kb].join();if(!memo.has(k))memo.set(k,aq(P,kb,cash,a,false,ar));return memo.get(k)};
@@ -11649,7 +11675,7 @@ function wishRowHTML(x){
   (good.length?'<small class="wishGood"><b>맞아요</b> '+nbs(good.join(' · '))+'</small>':'')+(fit.unk.length?'<small class="wishUnk"><b>확인 필요</b> '+nbs(fit.unk.map(f=>f.t).join(' · '))+'</small>':'')+'</button>'
 }
 function showWish(){
- const key=[filterScope(),WZ.text,WZ.off.join(),JSON.stringify(WZ.pick),JSON.stringify(PRO?.money),JSON.stringify(PRO?.inc),JSON.stringify(X_budget.F().debts),regions().filter(r=>natHas(r.f)||natFailures.has(r.f)).length].join('|');
+ const key=[filterScope(),WZ.text,WZ.off.join(),JSON.stringify(WZ.pick),JSON.stringify(PRO?.money),JSON.stringify(PRO?.inc),JSON.stringify(X_budget.F().debts),kidKey(),regions().filter(r=>natHas(r.f)||natFailures.has(r.f)).length].join('|');
  if(wishRun?.key!==key)wishRun={key,...wishScan()};
  // 한 가지만 풀어서는 나오지 않으면 둘, 셋을 함께 풀었을 때를 센다.
  const loose=r=>r.miss.some(m=>m.q.every(q=>q!=='money'));
