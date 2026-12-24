@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.383</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.384</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.383</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.384</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.383.abffef4d8246';
+  const installed='v105.384.923389670cc0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4880,7 +4880,7 @@ function proForm(){
    <label class="pf">세전 연봉 (만원)<input name="inc-${w}" inputmode="numeric" value="${p.inc?.[w]??''}" placeholder="예: 4000 · 없으면 0"></label>
    <label class="pf">모은 돈 (만원 · 청약통장 제외)<input name="asset-${w}" inputmode="numeric" value="${aOf(m.assets,w)||(m.assets?.[w]?.합계===0?0:'')}" placeholder="예: 9000"></label><p class="zeroHelp">비워 두면 전에 입력한 금액 그대로예요.</p>
    <label class="pf">생년월일<input name="birth-${w}" type="date" value="${p.birth?.[w]||''}"></label>
-   ${pfMore(`<label class="pf">월 실수령 (만원)<input name="net-${w}" inputmode="numeric" value="${p.net?.[w]??''}" placeholder="통장에 들어오는 월급"></label><p class="zeroHelp">비워 두면 연봉으로 계산해요 · ${NET_YEAR}년 요율</p>
+   ${pfMore(`<label class="pf">월 실수령 (만원)<input name="net-${w}" inputmode="numeric" value="${p.net?.[w]??''}" placeholder="통장에 들어오는 월급"></label><p class="zeroHelp">비워 두면 연봉으로 계산해요 · ${netYear()}년 요율</p>
    <label class="pf">현 회사 입사일<input name="join-${w}" type="date" value="${p.join?.[w]||''}"><small class="duration">${serviceLength(p.join?.[w])}</small></label>
    <label class="pf">청약통장 가입한 달<input name="acct-${w}" type="month" value="${p.acct?.[w]||''}"></label>
    <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<small style="color:#e03131;margin-top:-6px">납입이 밀려 있어요 · 공공분양은 넣은 횟수와 금액으로 순위를 매겨요</small>`:''}
@@ -5203,7 +5203,7 @@ function goalHTML(){
   const budget=budOf(),entered=budget.filter(x=>x.has);
   const bill=pc.n?pc.L.v.toLocaleString()+'만':entered.length?entered.reduce((sum,x)=>sum+x.v,0).toLocaleString()+'만':'';
   const ledger=`<details class="rbx" data-k="my-bud"${OPEN.has('my-bud')?' open':''}><summary class="rbl"><span>생활비·고정지출 <i>가계부 쓰기</i></span><b>${bill}</b></summary><div class="rbi">${budget.map(x=>field('bud',x,pc.n?'추정 '+x.def.toLocaleString():'만원')).join('')}</div></details>`;
-  const monthly=pc.n?`<p class="sec" style="margin-top:14px">한 달에 대출로 나가도 되는 돈</p>${row('월 실수령 ('+netTag()+')',pc.n.toLocaleString()+'만')}${netGuess()?`<small class="netBasis">${NET_BASIS}</small>`:''}${ledger}<p class="livSource">${esc(pc.L.note)}</p>${row('여유·저축 (10%)',pc.buf.toLocaleString()+'만')}${row('대출 상환 한도',noBorrowing()?'0원 (대출 제외)':pc.src==='입력'?'월 '+pc.v.toLocaleString()+'만 (직접 입력)':'월 '+pc.v.toLocaleString()+'만','t')}`:ledger;
+  const monthly=pc.n?`<p class="sec" style="margin-top:14px">한 달에 대출로 나가도 되는 돈</p>${row('월 실수령 ('+netTag()+')',pc.n.toLocaleString()+'만')}${netGuess()?`<small class="netBasis">${netBasis()}</small>`:''}${ledger}<p class="livSource">${esc(pc.L.note)}</p>${row('여유·저축 (10%)',pc.buf.toLocaleString()+'만')}${row('대출 상환 한도',noBorrowing()?'0원 (대출 제외)':pc.src==='입력'?'월 '+pc.v.toLocaleString()+'만 (직접 입력)':'월 '+pc.v.toLocaleString()+'만','t')}`:ledger;
   const chip=funded?`<span class="pk ${ok?'done':'hot'}">집에 쓸 돈 ${won(use)}${pc.v?' · 월 '+pc.v.toLocaleString()+'만':''}</span>`:'<span class="pk">지출 기록</span>';
   const note=pc.n&&funded?'':`<p class="recordNote">${pc.n?'모은 돈이 없어도':funded?'소득이 없어도':'소득과 모은 돈이 없어도'} 가계부와 카드 내역을 관리할 수 있어요.</p>`;
   return `<details class="more rbd" data-k="my-rb"${OPEN.has('my-rb')?' open':''}><summary>예비자금과 생활비 ${chip}</summary><div class="mb">
@@ -6034,18 +6034,24 @@ window.hcMyName=()=>iAm();
 function meHTML(){const me1=iAm();if(!PRO)return '';if(!me1)return db&&me?'<p class="nt" style="margin:8px 0">위에서 사용자를 고르면 정보가 보여요 · 연결한 사람만 열람</p>':'';
   const one=soloOn(),ord=one?[me1]:[me1,...WHO.filter(w=>w!==me1)],shr=seeW,myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace(/-/g,'.'):''}],['연봉',w=>PRO.inc?.[w]===0?'0원':PRO.inc?.[w]?'<span style="font-size:15px;word-break:keep-all">'+kr(PRO.inc[w]).split(' ').map(part=>'<span style="white-space:nowrap">'+part+'</span>').join(' ')+' 원</span>':'미입력',w=>PRO.inc?.[w]||netTyped(w)?'실수령 월 '+netFor(w).toLocaleString()+'만 '+(netTyped(w)?'직접 입력':'추정'):''],['근무',w=>{const t=PRO.wt?.[w];return t&&t.in?`${t.in}~${t.out||''}`:'미입력'},w=>esc(PRO.wt?.[w]?.days||'')],['소득 비율<small style="display:block;font-size:13px">월 '+BASE1.toFixed(2)+'만 기준</small>',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}</span>`).join(' · '):''}],['집 조건',w=>esc(condTxt(PRO.cond?.[w])[0].split(' · ')[0]),w=>{const c=condTxt(PRO.cond?.[w]),L=[c[0].split(' · ').slice(1).join(' · '),c[1]].filter(Boolean).join(' · ').split(' · ').filter(Boolean);return esc(L.slice(0,2).join(' · '))+(L.length>2?` 외 ${L.length-2}`:'')}],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||''):''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']].filter(r=>!(one&&(r[0]==='연봉'||r[0]==='개인 자산'&&Object.keys(MO().assets?.[me1]||{}).filter(k=>k!=='합계').length<2))).filter(r=>ord.some(w=>!/^(미입력|-|)$/.test(String(r[1](w)))));
   const all=ord.every(shr),OPENROW=['만 나이','집 조건','사는 곳'],row=(k,v,sb,L)=>`<span class="cpk">${k}</span>${L.map(w=>`<div><b>${v(w)}</b>${sb(w)?`<small>${sb(w)}</small>`:''}</div>`).join('')}`;
-  const gm=MO(),gr=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`,goalCard=`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${one?'내 목표':'공동 목표 <small style="font-weight:500;color:var(--sub)">· 둘이 함께 정해요</small>'}</span><button class="chip sm" data-myed="s2">목표 수정</button></p><div class="card">${gr('목적',esc((GOALS.find(g=>g[0]===(gm.goal||'both'))||[,''])[1]))}${gr('언제쯤',esc((WHENS.find(g=>g[0]===(gm.when||''))||[,'아직 미정'])[1]))}${(()=>{const a=aMine(),tot=a[WHO[0]]+a[WHO[1]]+(+gm.joint||0)+(+gm.extra||0),iy=WHO.reduce((t,w)=>t+(+PRO.inc?.[w]||0),0),nt=netAll();return gr(one?'가진 돈':'함께 가진 돈',tot?kr(tot):'미입력')+(one&&!+gm.joint&&!+gm.extra?'':`<div class="sr" style="border:0;padding-top:0"><small style="color:var(--sub)">${all?ord.map(w=>(one?'내 자산':w)+' '+kr(a[w])).join(' + '):'두 사람 자산 '+kr(a[WHO[0]]+a[WHO[1]])}${gm.joint?(one?' + 따로 모은 돈 ':' + 공동 통장 ')+kr(gm.joint):''}${gm.extra?' + 지원 '+kr(gm.extra):''}</small></div>`)+gr(one?'연봉 (세전)':'공통 급여 (세전 합산)',iy?'연 '+kr(iy):'미입력')+(nt?gr('매달 들어오는 돈 (실수령 '+netTag()+')','월 '+kr(nt))+(netGuess()?`<small class="netBasis">${NET_BASIS}</small>`:''):'')})()}${gr('매달 모을 돈',gm.monthly?kr(gm.monthly):zeroSaving(gm)?'0원':'미입력')}${(t=>gr('예산',t.P?'최대 '+kr(t.P):'모은 돈 입력 필요')+(t.o?.amt?gr('대출','최대 '+kr(t.o.amt))+gr('매달 갚을 돈','약 '+won(Math.round(t.o.pay))):''))(topOf(areaZones()))}${gr('빌리는 방법',WAYS[wayOf(gm)]+(wayOf(gm)==='amt'?' · '+kr(gm.loanTop):wayOf(gm)==='pay'?' · 월 '+won(gm.pay):''))}</div>`+svHTML();
+  const gm=MO(),gr=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`,goalCard=`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${one?'내 목표':'공동 목표 <small style="font-weight:500;color:var(--sub)">· 둘이 함께 정해요</small>'}</span><button class="chip sm" data-myed="s2">목표 수정</button></p><div class="card">${gr('목적',esc((GOALS.find(g=>g[0]===(gm.goal||'both'))||[,''])[1]))}${gr('언제쯤',esc((WHENS.find(g=>g[0]===(gm.when||''))||[,'아직 미정'])[1]))}${(()=>{const a=aMine(),tot=a[WHO[0]]+a[WHO[1]]+(+gm.joint||0)+(+gm.extra||0),iy=WHO.reduce((t,w)=>t+(+PRO.inc?.[w]||0),0),nt=netAll();return gr(one?'가진 돈':'함께 가진 돈',tot?kr(tot):'미입력')+(one&&!+gm.joint&&!+gm.extra?'':`<div class="sr" style="border:0;padding-top:0"><small style="color:var(--sub)">${all?ord.map(w=>(one?'내 자산':w)+' '+kr(a[w])).join(' + '):'두 사람 자산 '+kr(a[WHO[0]]+a[WHO[1]])}${gm.joint?(one?' + 따로 모은 돈 ':' + 공동 통장 ')+kr(gm.joint):''}${gm.extra?' + 지원 '+kr(gm.extra):''}</small></div>`)+gr(one?'연봉 (세전)':'공통 급여 (세전 합산)',iy?'연 '+kr(iy):'미입력')+(nt?gr('매달 들어오는 돈 (실수령 '+netTag()+')','월 '+kr(nt))+(netGuess()?`<small class="netBasis">${netBasis()}</small>`:''):'')})()}${gr('매달 모을 돈',gm.monthly?kr(gm.monthly):zeroSaving(gm)?'0원':'미입력')}${(t=>gr('예산',t.P?'최대 '+kr(t.P):'모은 돈 입력 필요')+(t.o?.amt?gr('대출','최대 '+kr(t.o.amt))+gr('매달 갚을 돈','약 '+won(Math.round(t.o.pay))):''))(topOf(areaZones()))}${gr('빌리는 방법',WAYS[wayOf(gm)]+(wayOf(gm)==='amt'?' · '+kr(gm.loanTop):wayOf(gm)==='pay'?' · 월 '+won(gm.pay):''))}</div>`+svHTML();
   return goalCard+`<p class="sec" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${one?'내 정보':'개인 정보 <small style="font-weight:500;color:var(--sub)">· 바로 저장돼요</small>'}</span><button class="chip sm" data-myed="s0">내 정보 수정</button></p><div class="card myf"><div class="cpl${one?' lone':''}">${one?'':'<span></span>'+ord.map((w,i)=>`<b class="cph">${esc(w)}${i?'':' (나)'}</b>`).join('')}${R.filter(([k])=>all||OPENROW.includes(k)).map(([k,v,sb])=>row(k,v,sb,ord)).join('')}</div>${all?'':`<p class="sec" style="margin-top:16px">내 자세한 정보</p><div class="cpl lone">${R.filter(([k])=>!OPENROW.includes(k)).map(([k,v,sb])=>row(k,v,sb,[me1])).join('')}</div>`}${one?'':`<div class="shr"><span><b>지출 내역·소비 습관 공개</b><small>${myP?'상대가 분류별 금액을 볼 수 있어요':'나만 보기 · 상대 화면에서 숨김 · 공동 원본은 공유'}</small></span><button class="tgl" data-shk="sp" data-on="${myP?0:1}" role="switch" aria-checked="${myP}"><i></i></button></div><p class="nt" style="margin:6px 0 0">화면에서만 가려요. 합계와 대출 계산에는 그대로 쓰고, 출퇴근 시간은 함께 봐요.</p>`}${ord.filter(shr).map(w=>tenHTML(w)+weakHTML(w)).filter(Boolean).map(h=>'<div style="margin-top:12px">'+h+'</div>').join('')}</div>`}
 // ── 저축·생활비: 실수령 추정 → 저축 목표 → 생활비 한도 → 카드 내역 자동 분류 ──
-// 실수령은 직접 입력이 먼저다. 비어 있을 때만 2026년 법정 요율로 추정한다. 단위: y 만원/년, 결과 만원/월
-// 근거: 소득세법 47조(근로소득공제)·50조·51조의3·52조·55조(세율)·59조·59조의4, 국민연금 4.75%(2026.7~ 상한 659만), 건강 3.595%, 장기요양 0.9448%의 절반, 고용 0.9%
-// 간이세액표는 구간이 바뀔 때 세금이 급여보다 더 늘어 실수령이 줄 수 있어 쓰지 않는다. 해가 바뀌면 이 값을 함께 고친다.
-const NET_YEAR=2026;
-const NET_BASIS=NET_YEAR+'년 소득세법·4대 보험 요율로 추정 · 본인 공제만, 비과세 수당과 상여 제외';
+// 실수령은 직접 입력이 먼저다. 비어 있을 때만 그해의 법정 요율로 추정한다. 단위: y 만원/년, 결과 만원/월
+// 근거: 소득세법 47조(근로소득공제)·50조·51조의3·52조·55조(세율)·59조·59조의4, 고용 0.9%, 국민연금 기준소득월액 상한 659만(2026.7~2027.6)
+// 간이세액표는 구간이 바뀔 때 세금이 급여보다 더 늘어 실수령이 줄 수 있어 쓰지 않는다.
+// 해마다 바뀌는 근로자 몫 요율 [국민연금, 건강보험, 장기요양(소득 대비 요율의 절반)]. 오늘 날짜의 해를 쓰고, 그해 줄이 없으면 가장 가까운 앞의 해를 쓴다.
+//   2026년 국민연금 9.5%, 건강보험 7.19%, 장기요양 0.9448%
+//   2027년 국민연금 10%(국민연금법, 해마다 0.5%p씩 올라 2033년 13%), 건강보험 7.19% 동결(건강보험정책심의위원회 2026-09-08),
+//          장기요양 0.9994%(장기요양위원회 2026-10-30). 소득세의 근로소득공제, 세율, 근로소득세액공제는 2027년에도 같다(2026-12-24 확인).
+// 새해 요율이 정해지면 줄을 더하고 RECHECK의 날짜를 옮긴다.
+const NET_RATE={2026:[.0475,.03595,.004724],2027:[.05,.03595,.004997]};
+const netYear=()=>{const y=+planToday().slice(0,4);return Math.max(...Object.keys(NET_RATE).map(Number).filter(k=>k<=y),2026)};
+const netBasis=()=>netYear()+'년 소득세법·4대 보험 요율로 추정 · 본인 공제만, 비과세 수당과 상여 제외';
 function netWon(g){
   if(!(g>0))return 0;
   const m=g/12;
-  const pension=Math.min(6590000,Math.max(410000,m))*.0475*12,health=g*(.03595+.004724),job=g*.009;
+  const [pr,hr,cr]=NET_RATE[netYear()],pension=Math.min(6590000,Math.max(410000,m))*pr*12,health=g*(hr+cr),job=g*.009;
   const wage=Math.min(2e7,g<=5e6?g*.7:g<=1.5e7?3.5e6+(g-5e6)*.4:g<=4.5e7?7.5e6+(g-1.5e7)*.15:g<=1e8?1.2e7+(g-4.5e7)*.05:1.475e7+(g-1e8)*.02);
   const cap=g<=3.3e7?740000:g<=7e7?Math.max(660000,740000-(g-3.3e7)*.008):g<=1.2e8?Math.max(500000,660000-(g-7e7)*.5):Math.max(200000,500000-(g-1.2e8)*.5);
   const rates=[[1e9,.45,65940000],[5e8,.42,35940000],[3e8,.4,25940000],[1.5e8,.38,19940000],[8.8e7,.35,15440000],[5e7,.24,5760000],[1.4e7,.15,1260000],[0,.06,0]];
@@ -6292,7 +6298,7 @@ function flowHTML(living){
   return `<details class="more" data-k="my-flow"${OPEN.has('my-flow')?' open':''}><summary>${caption}</summary><div class="mb">
    ${net?`
    <div class="mys2"><div><span>월 실수령(${netTag()})</span><b>${net.toLocaleString()}만</b></div><div><span>지금 저축</span><b>${sv?sv.toLocaleString()+'만':zeroSaving(m)?'0원':'저축액 입력 필요'}</b></div><div><span>권장 저축</span><b>${goal.toLocaleString()}만</b></div></div>
-   <div class="jhr ${vd[0]||'b'}" style="margin-top:10px"><span><b>${rate!=null?'저축률 '+rate+'% · ':''}${vd[1]}</b><small>${netGuess()?NET_BASIS:'직접 입력한 실수령으로 계산'}</small></span></div>
+   <div class="jhr ${vd[0]||'b'}" style="margin-top:10px"><span><b>${rate!=null?'저축률 '+rate+'% · ':''}${vd[1]}</b><small>${netGuess()?netBasis():'직접 입력한 실수령으로 계산'}</small></span></div>
    <p class="sec" style="margin-top:14px">월급날 돈 흐름</p><ol class="flw">${[['저축 · 집 사면 대출 상환','월급 다음 날 자동이체',goal],['생활비·고정지출',esc(living.src),lv],['여유','경조사·수리',em]].map(([t,d,v],i)=>`<li><i>${i+1}</i><span><b>${t}</b><small${i===1?' class="cashSource"':''}>${d}</small></span><em>${v.toLocaleString()}만</em></li>`).join('')}</ol>
    <p class="nt" style="margin:8px 0 0">결혼·혼수·비상금은 위 예비자금에 입력하면 따로 빼 둬요 · 이 돈과 계약금은 예금·파킹통장에</p>
    `:''}
@@ -7615,7 +7621,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.383';let isAdmin=false;
+const BUILD='v105.384';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7624,7 +7630,6 @@ const RECHECK=[
  ['2026-12-29','은행연합회 12월 금리 공시(11월 취급분, 달마다)','BANK, BK, rateSrc'],
  ['2026-12-31','한국은행 가계대출 평균 금리 11월분(달마다, 지금은 10월분 5.02%)','loan.js LOANAVG'],
  ['2026-12-31','결혼세액공제 혼인신고 기한(글은 날짜에 맞춰 스스로 바뀜)','MARRY, marryAid'],
- ['2027-01-01','국민연금 요율과 건강·장기요양 보험료율(실수령 추정)','netWon, NET_YEAR'],
  ['2027-01-01','기준중위소득 2027년 값(청년월세 지원 판정)','MED1'],
  ['2027-01-01','보금자리론과 디딤돌 1월 금리','loan.js 금리표, BANK, rateSrc'],
  ['2027-01-01','디딤돌 5.11억, 버팀목 3.45억 순자산 기준(해마다)','loan.js'],
@@ -7641,7 +7646,8 @@ const RECHECK=[
  ['2027-06-01','재산세와 종합부동산세 2027년 부과 기준','tax.js, tax-ui.js'],
  ['2027-06-30','지방 심사 금리 +0.75%p 기한(지나면 1.5%p로 계산됨, 연장되는지 확인)','loan.js stress'],
  ['2027-06-30','서울과 경기 12곳 토지거래허가구역 기한','deal.js, loan.js REG, coldRules'],
- ['2027-07-01','국민연금 기준소득월액 상한(지금 659만)','netWon'],
+ ['2027-07-01','국민연금 기준소득월액 상한(지금 659만, 하한 41만)','netWon'],
+ ['2027-11-01','2028년 국민연금, 건강보험, 장기요양 요율(실수령 추정. 2027년 값은 넣어 둠)','NET_RATE'],
  ['2027-07-01','혼인지원금 신청 방법(2027년 하반기 예정)','MARRY, benList mtc'],
  ['2027-08-01','법무사 보수표(2026년 8월 기준)와 국민주택채권 할인율','HMFee, feeSay'],
  ['2027-12-31','구리, 용인 기흥, 화성 동탄 토지거래허가구역 기한','deal.js, loan.js REG'],
@@ -12614,7 +12620,7 @@ const wishInc=x=>{
  if(x.k!=='inc'||!x.month)return x;
  const net=WZ.pick['net'+x.i]??!!x.net;if(!net)return {...x,net:0,how:x.how+' · 세전으로 봤어요'};
  const v=x.who==='sum'?2*grossOf(x.month/2):grossOf(x.month);
- return {...x,net:1,v,t:x.t.replace(/[\d억만, ]+$/,' 약 '+won(v)),how:'통장에 월 '+won(x.month)+'이 들어오는 세전 연봉이에요'+(x.who==='sum'?'. 둘이 반씩 번다고 봤어요':'')+' · '+NET_BASIS}
+ return {...x,net:1,v,t:x.t.replace(/[\d억만, ]+$/,' 약 '+won(v)),how:'통장에 월 '+won(x.month)+'이 들어오는 세전 연봉이에요'+(x.who==='sum'?'. 둘이 반씩 번다고 봤어요':'')+' · '+netBasis()}
 };
 const wishOne=(L,k)=>L.find(x=>x.k===k),WISHME=new Set(['inc','cash','debt','debt0','debtq','loan','pay','hold','first','age','wed','solo','kid','fam','live','nojob']);
 const wishPoint=x=>{
