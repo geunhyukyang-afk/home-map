@@ -13,10 +13,33 @@ test('답에서 분, 거리, 길만 추린다',()=>{
 });
 test('열쇠가 없거나 위치가 틀리면 묻지 않는다',async()=>{
  assert.equal(await T.car([37.5,127],[37.4,127.1]),null);globalThis.KAKAO_NAVI_KEY='x';
- let n=0;globalThis.fetch=async()=>{n++;return {ok:true,json:async()=>({routes:[{result_code:0,summary:{duration:60,distance:5},sections:[]}]})}};
+ let n=0,urls=[];globalThis.fetch=async u=>{n++;urls.push(String(u));const p=/priority=([A-Z_]+)/.exec(String(u))[1];
+  return {ok:true,json:async()=>({routes:[{result_code:0,summary:{duration:60,distance:5,priority:p},sections:[]}]})}};
  assert.equal(await T.car([0,0],[37.4,127.1]),null);assert.equal(n,0);
  const [a,b]=await Promise.all([T.car([37.5,127],[37.4,127.1]),T.car([37.5,127],[37.4,127.1])]);
- assert.equal(a.min,1);assert.equal(a,b);assert.equal(n,1);assert.equal(T.peek([37.5,127],[37.4,127.1]),a);
+ assert.equal(a.min,1);assert.equal(a,b);assert.equal(n,3);assert.equal(T.peek([37.5,127],[37.4,127.1]),a);
+ assert.deepEqual(urls.map(u=>/priority=([A-Z_]+)/.exec(u)[1]).sort(),['DISTANCE','MAIN_ROAD','RECOMMEND']);
+});
+test('자동차 길은 우선순위 세 가지를 묻고 후보 세 개를 빠른 순으로 준다',async()=>{
+ globalThis.KAKAO_NAVI_KEY='x';
+ const R=(min,d,toll,prio)=>({routes:[{result_code:0,summary:{duration:min*60,distance:d,fare:{toll},priority:prio},sections:[{roads:[{vertexes:[127,37,127.1,37.1]}]}]}]});
+ globalThis.fetch=async u=>{const p=/priority=([A-Z_]+)/.exec(String(u))[1];
+  return {ok:true,json:async()=>p==='MAIN_ROAD'?R(102,39000,3500,'MAIN_ROAD'):p==='DISTANCE'?R(81,38000,0,'DISTANCE'):R(72,40000,640,'RECOMMEND')}};
+ const v=await T.car([37.36,127.1],[37.52,127.2]);
+ assert.deepEqual(v.routes.map(x=>[x.name,x.min,x.m,x.toll]),[['실시간 추천',72,40000,640],['거리 우선',81,38000,0],['큰길 우선',102,39000,3500]]);
+ assert.equal(v.min,72);assert.equal(v.toll,640);assert.deepEqual(v.path,[[37,127],[37.1,127.1]]);
+});
+test('큰길 우선이 이 열쇠로 오지 않으면 그 후보만 빼고 다시 묻지 않는다',async()=>{
+ globalThis.KAKAO_NAVI_KEY='x';let urls=[];
+ const R=(min,d,toll)=>({routes:[{result_code:0,summary:{duration:min*60,distance:d,fare:{toll}},sections:[]}]});
+ globalThis.fetch=async u=>{urls.push(String(u));const p=/priority=([A-Z_]+)/.exec(String(u))[1];
+  if(p==='MAIN_ROAD')return {ok:false,json:async()=>({})};
+  return {ok:true,json:async()=>p==='DISTANCE'?R(81,38000,0):R(72,40000,640)}};
+ const v=await T.car([37.30,127.02],[37.55,127.22]);
+ assert.deepEqual(v.routes.map(x=>x.name),['실시간 추천','거리 우선']);
+ assert.equal(urls.filter(u=>/MAIN_ROAD/.test(u)).length,1);
+ await T.car([37.30,127.03],[37.55,127.22]);
+ assert.equal(urls.filter(u=>/MAIN_ROAD/.test(u)).length,1);
 });
 test('대중교통 답은 빠른 순으로 읽고 걷는 시간과 요금을 따로 센다',()=>{
  const step=(type,time,more={})=>({properties:{type,time,distance:100,guidance:type,...more},path:{points:[[127.1,37.1],[127.2,37.2]]}});
