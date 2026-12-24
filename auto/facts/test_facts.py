@@ -353,4 +353,10 @@ class Office(unittest.TestCase):
         got,why=office.gather(call,['1','2','3','4','5'],'2612',30,threads=1)
         self.assertEqual((got,why,'4' in asked),({'1':['2612','http://1.co.kr',1]},{'OSError':1,'HTTP 429 호출 한도':1},False))
         self.assertEqual(office.gather(call,['1'],'2612',-1,threads=1),({},{'시간':1}))
+    def test_largest_complexes_are_asked_first(self):
+        # A day allows a limited number of calls, so the complexes with the most homes come first; asked ones wait a year.
+        sizes={'A12':300,'A2':3000,'A21':300,'A3':0,'A4':900,'A5':500,'A9':700}
+        have={'A4':['2512'],'A5':['2511','http://a.kr'],'A9':['2601']}
+        self.assertEqual(office.queue(sizes,have,'2512'),['A2','A21','A12','A3','A5','A4'])
+        self.assertEqual(office.queue({'A1':None},{},'2512'),['A1'])
 if __name__=='__main__':unittest.main()

@@ -79,6 +79,13 @@ def published(r,hosts):
         while len(r)>1 and not r[-1]:r.pop()
     return r
 
+def queue(sizes,have,year):
+    """Complex codes in the order to ask. Never asked come first, the most homes first: a day allows a limited number of calls,
+    and this way the share of a day answers for the most households (the reversed code breaks ties across the country).
+    After them the ones asked in the same month a year ago or before, the oldest first."""
+    new=sorted((k for k in sizes if k not in have),key=lambda k:(-(sizes[k] or 0),k[::-1]))
+    return new+sorted((k for k,v in have.items() if v[0]<=year),key=lambda k:(have[k][0],k))
+
 def gather(call,codes,month,seconds,threads=4):
     """({code: row}, why some are missing). Stops asking when time is up or the service refuses; the rest waits for the next run."""
     end=time.monotonic()+seconds;stop=threading.Event();why=[]

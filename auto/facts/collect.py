@@ -357,15 +357,15 @@ class Run:
             source='교육부 유치원알리미 공시자료(일반 현황)',license='공공누리 제1유형(출처 표시)',url=KINDER+'/openData.do',note='원아가 없거나 위치가 주소와 다른 곳은 뺌')
         return f'{term} {len(rows)}곳, 국공립 {sum(r[3] for r in rows)}곳, 뺀 곳 {empty+left}'
     def office(self,budget,seconds):
-        """Homepage and walking times the offices wrote. New complexes first, then the ones asked longest ago, a share each run."""
+        """Homepage and walking times the offices wrote. New complexes first (the largest first), then the ones asked longest ago, a share each run."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
         if not key:raise RuntimeError('key missing')
-        where={r['k']:f.stem for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())}
+        listed=[(f.stem,r) for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())]
+        where={r['k']:f for f,r in listed};sizes={r['k']:r.get('hh') or 0 for _,r in listed}
         if not where:raise RuntimeError('no complexes yet')
         have={k:v for f in (OUT/'office').glob('*.json') for k,v in json.loads(f.read_text()).items() if k in where}
         month=self.now.strftime('%y%m');year=f'{self.now.year-1:04d}'[2:]+f'{self.now.month:02d}';old=self.index.get('office',{})
-        # The reversed code spreads each run over the whole country instead of finishing one province first.
-        work=(sorted((k for k in where if k not in have),key=lambda k:k[::-1])+sorted((k for k,v in have.items() if v[0]<=year),key=lambda k:(have[k][0],k)))[:budget]
+        work=office.queue(sizes,have,year)[:budget]
         got,why=office.gather(office.caller(key),work,month,seconds);have.update(got)
         hosts=office.common(have.values(),old.get('fronts',()));groups={}
         for k,v in sorted(have.items()):groups.setdefault(where[k],{})[k]=office.published(v,hosts)
