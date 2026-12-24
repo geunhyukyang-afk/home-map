@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.364</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.365</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.364</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.365</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.364.a18c1fc36fc8';
+  const installed='v105.365.7ac668fa090d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5870,7 +5870,7 @@ function whyGain(w,p,x){
  if(w==='small')return x.ar>p.ar?'전용 '+p.ar+'㎡에서 '+x.ar+'㎡':'';
  if(w==='old')return parseInt(x.yr)>parseInt(p.yr)?parseInt(p.yr)+'년에서 '+parseInt(x.yr)+'년 준공':'';
  if(w==='price'){const a=homePrice(p),b=homePrice(x);return b>0&&b<a?kr(a)+'에서 '+kr(b)+(Math.abs(x.ar-p.ar)>10?', 전용 '+p.ar+'㎡에서 '+x.ar+'㎡':''):''}
- if(w==='far'){const a=officeMin(p),b=officeMin(x);return a&&b?b<a?'차로 '+hm(a)+'에서 '+hm(b):'':whyClear(w,p,x)?'직장까지 실제 시간은 미확인이에요.':''}
+ if(w==='far'){const a=officeMin(p),b=officeMin(x);return a&&b?b<a?'차로 '+hm(a)+'에서 '+hm(b):'':whyClear(w,p,x)?'직선 약 '+officeKm(p).toFixed(1)+'km에서 '+officeKm(x).toFixed(1)+'km예요. 실제 경로는 미확인이에요.':''}
  return w==='town'&&x.rg!==p.rg?rgT(x):''
 }
 let whyNext=null;
@@ -7565,7 +7565,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.364';let isAdmin=false;
+const BUILD='v105.365';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -9251,7 +9251,8 @@ function stnText(a){
  if(a.w!=null&&a.st)return a.st.replace(/역$/,'')+'역 걸어서 '+a.w+'분';
  const o=stnOf(a);return o?o.n+' '+walkSay(o.min,!o.sure):''
 }
-const stnNone=a=>walkOf(a)?'걸어서 30분 안에 없음':'확인 안 됨';
+// 걷는 길을 아직 모르는 집은 가장 가까운 역까지의 직선거리를 적고, 실제 길이 아니라고 밝힌다.
+const stnNone=a=>{if(walkOf(a))return '걸어서 30분 안에 없음';if(!STN||!ridePoint(a?.ll))return '확인 안 됨';let b=null;for(const x of STN){if(Math.abs(x[2]-a.ll[0])>.02||Math.abs(x[3]-a.ll[1])>.025)continue;const k=crowKm(a.ll,[x[2],x[3]]);if(!b||k<b.k)b={k,n:x[0]}}return b?stnName(b.n)+' '+crowSay(0,0,b.k)+' (걷는 길 미확인)':'확인 안 됨'};
 // 고른 값은 걷는 분. 예전에 직선 거리(m)로 고른 조건은 그만큼 걷는 분으로 바꿔 읽는다. 걷는 길은 직선보다 보통 1.2배 남짓 길다.
 const stnMin=w=>!(w>0)?0:w<100?Math.min(30,Math.round(w)):w<=500?10:w<=1000?20:30;
 // 어림한 위치는 열 곳 중 아홉 곳이 150m 안에서 맞았다(facts/index.json의 spots.error). 경계에 걸리면 정하지 않는다.
@@ -9489,9 +9490,10 @@ function rankBy(rows,timed,near){
   // 고른 조건을 확인할 수 없는 집은 좋게도 나쁘게도 보지 않고 낮은 쪽으로 둔다.
   let sum=0,all=0;for(const k in W){if(D[k]==null&&(k==='work'&&!O.length||k==='home'&&!H.length))continue;all+=W[k];sum+=W[k]*(D[k]??(timed&&k==='work'?0:.2))}
   const F={work:!seen?'':min!=null?far2+'직장까지 차로 '+min+'분 예측':'',home:hk==null?'':H.every(L=>L.some(t=>t.cd===a.sg))?'사는 곳과 같은 지역':tr?'사는 동네에서 차로 '+hm(tr.min)+', 도로 '+tripKm(tr.m):'',stn:s?.sure?stnText(a):pick.includes('stn')?stnText(a)||(walkOf(a)?'걸어서 30분 안에 역 없음':''):'',pay:p?.ok?(p.amt?'매달 약 '+won(Math.round(p.pay)):'매달 갚을 돈 없음'):'',size:'전용 '+arT(a.ar),age:a.yr>1900?a.yr+'년 준공':'',hh:a.hh>0?a.hh.toLocaleString()+'세대':'',school:sc?.n?sc.n.replace(/등학교$/,'')+' '+walkSay(sc.min,a.spot===2):sc?'걸어서 20분 안에 초등학교 없음':'',heat:a.heat?String(a.heat).replace(/\+.*/,''):'',park:pk?'주차 세대당 '+pk+'대':''};
+  const lost=J=>tripOn()&&!!window.Trip?.ready&&J.some(j=>Trip.peek(a.ll,j.ll,j.clock)===null);
   const good=[],bad=[],PLIM={age:.65,work:.6,home:.6,heat:1};
   // 고른 항목마다 맞는지, 아쉬운지, 모르는지를 따로 적는다.
-  const pr=pick.map(k=>({k,t:F[k]||(k==='work'?seen?'직장까지 실제 시간 미확인':'직장까지 거리 비공개':k==='home'?'사는 동네까지 실제 거리 미확인':PWHY[k]+' 확인 안 됨'),st:!F[k]||D[k]==null||k==='home'&&LV.home&&!(near&&tr)?'unk':(k in hit?hit[k]:D[k]>=(PLIM[k]||.5))?'ok':'no'}));
+  const pr=pick.map(k=>({k,t:F[k]||(k==='work'?seen?wk==null?'직장까지 실제 시간 미확인':far2+'직장에서 '+crowSay(0,0,wk)+(lost(tripJobs())?' · 실제 경로를 받지 못함':' · 실제 경로 미확인'):'직장까지 거리 비공개':k==='home'?hk==null||near&&tr?'사는 동네까지 실제 거리 미확인':'사는 동네에서 '+crowSay(0,0,hk)+(lost(tripTowns())?' · 실제 경로를 받지 못함':' · 실제 경로 미확인'):PWHY[k]+' 확인 안 됨'),st:!F[k]||D[k]==null||k==='home'&&LV.home&&!(near&&tr)?'unk':(k in hit?hit[k]:D[k]>=(PLIM[k]||.5))?'ok':'no'}));
   for(const k of ['work','home','stn','age','hh']){if(pick.includes(k))continue;if(!F[k]||D[k]==null)continue;const lim=k==='age'?.65:k==='work'||k==='home'?.6:.5;if(D[k]>=lim)good.push(F[k]);else if(pick.includes(k)||(k==='work'||k==='home')&&D[k]<.4)bad.push(k==='work'?F[k]+' 걸려요':k==='home'?F[k]+'로 멀어요':k==='size'?'전용 '+Math.round(a.ar/3.3058)+'평이에요':k==='age'?'지은 지 '+Math.max(0,g)+'년 됐어요':k==='hh'?F[k]+'로 많지 않아요':k==='stn'?F[k]+'로 멀어요':F[k]+'이에요')}
   // 고른 순위는 앞의 것부터 견준다. 고른 정도에 드는 집끼리, 그리고 한 칸(PSTEP) 안의 작은 차이는 같은 것으로 보고 다음 순위로 넘어간다.
   // 매달 부담은 월 소득의 25% 안이면 모두 같게 본다. 그러지 않으면 대출이 거의 없는 오래된 집만 앞에 선다.
@@ -9793,8 +9795,8 @@ function areaMap(){
  (myPlace&&one?'<div class="placeBar"><button type="button" class="link" data-noplace>'+(myPlace.name?esc(one[0]||sd)+' 전체 보기':'최근 거래순으로')+'</button>'+(myPlace.name&&knowsCash()&&!office?'<button type="button" class="chip sm" data-mfit aria-pressed="'+!!myPlace.fit+'">예산 안만 보기</button>':'')+'</div>':'')+
  workNote()+
  (areas.length?'<div class="areaPick">'+areas.map(x=>'<button type="button" data-marea="'+esc(x.key)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'</div>':'')+
- (one&&rows.length?'<p class="nt">'+(myPlace?(myPlace.name?esc(myPlace.name)+'까지 걷는 시간이 짧은 순이에요. 길 자료 © OpenStreetMap 기여자':'내 위치에서 가까운 곳부터예요. 실제 거리는 미확인이에요.'):'최근 계약부터 보여요.')+'</p>':'')+
- shown.map(({a,c,km})=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+homeFile(a)+'"><b>'+esc(a.n)+tyTag(a)+pickTag(a.id)+(km!=null&&myPlace?.name?' <em class="kmTag">'+walkSay(km,a.spot===2)+'</em>':'')+'</b><span class="locP"><strong>'+kr(c.P)+'</strong> 전용 '+arT(a.ar)+' '+(c.q?lackSay(c.q.best):lackAt(c.P,a,a.ar))+'</span><small>'+esc(rgT(a))+' '+esc(a.jb||'')+mixTag(a)+'</small><small>'+esc(mapPriceLabel(a))+(parseEok(AAP[priceSlot(a)])?'':agoTag(priceSource(a).day))+'</small></button>'+(km!=null&&!myPlace?.name?'<a class="roadAsk" href="'+esc('https://map.kakao.com/link/to/'+encodeURIComponent(a.n.replace(/[,/]/g,' '))+','+a.ll.join(','))+'" target="_blank" rel="noopener noreferrer">카카오맵 길찾기로 확인 ↗</a>':'')+'</div>').join('')+
+ (one&&rows.length?'<p class="nt">'+(myPlace?(myPlace.name?esc(myPlace.name)+'까지 걷는 시간이 짧은 순이에요. 길 자료 © OpenStreetMap 기여자':'내 위치에서 가까운 곳부터예요. 거리는 직선거리이고 실제 길은 더 길어요.'):'최근 계약부터 보여요.')+'</p>':'')+
+ shown.map(({a,c,km})=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+homeFile(a)+'"><b>'+esc(a.n)+tyTag(a)+pickTag(a.id)+(km!=null?' <em class="kmTag">'+(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km))+'</em>':'')+'</b><span class="locP"><strong>'+kr(c.P)+'</strong> 전용 '+arT(a.ar)+' '+(c.q?lackSay(c.q.best):lackAt(c.P,a,a.ar))+'</span><small>'+esc(rgT(a))+' '+esc(a.jb||'')+mixTag(a)+'</small><small>'+esc(mapPriceLabel(a))+(parseEok(AAP[priceSlot(a)])?'':agoTag(priceSource(a).day))+'</small></button>'+(km!=null&&!myPlace?.name?'<a class="roadAsk" href="'+esc('https://map.kakao.com/link/to/'+encodeURIComponent(a.n.replace(/[,/]/g,' '))+','+a.ll.join(','))+'" target="_blank" rel="noopener noreferrer">카카오맵 길찾기로 확인 ↗</a>':'')+'</div>').join('')+
  (shown.length<rows.length?'<button type="button" data-hmore class="goRide">단지 더 보기 · '+(rows.length-shown.length)+'곳 남음</button>':'')+
  (msg||map?'':natLive())+(map?'</div>':'')+'</section>'
 }
@@ -9961,20 +9963,24 @@ function tripWarm(rows){
 const tripKm=m=>m<1000?m+'m':(m/1000).toFixed(1)+'km';
 const mapGo=(way,n,ll,j)=>'https://map.kakao.com/link/by/'+way+'/'+encodeURIComponent(n.replace(/[,/]/g,' '))+','+ll.join(',')+'/'+encodeURIComponent(j.to)+','+j.ll.join(',');
 const TRIPASK='<div class="tripAsk"><p>집, 직장, 적어 둔 동네의 위치만 카카오에 보내 실제 시간을 계산해요.</p><button type="button" class="goRide mainGo" data-tripon>이동 시간 보기</button></div>';
-// 두 곳 사이의 실제 도로 거리와 차 시간을 적는 자리. 직선거리는 어떤 경우에도 대신 적지 않는다.
-// 아직 켜지 않았거나 받지 못하면 "실제 거리 미확인"으로 두고 카카오맵 길찾기로 잇는다. 한 번 물은 짝은 Trip이 기억해 다시 묻지 않는다.
+// 두 곳 사이의 실제 도로 거리와 차 시간을 적는 자리.
+// 근혁 님 결정(2026-12-24 12:11): 경로가 없거나, 너무 멀거나, 호출이 실패하면 직선거리로 대신하되 그 사실을 반드시 밝힌다.
+// 그래서 직선거리는 늘 "직선 약"으로 시작하고 "실제 경로 미확인"이나 "받지 못했어요"를 붙인다. 실제 값처럼 보이게 적지 않는다.
+// 한 번 물은 짝은 Trip이 기억해 다시 묻지 않는다.
+const crowSay=(p,q,km)=>{const k=km??crowKm(p,q);return '직선 약 '+(k<1?Math.max(100,Math.round(k*10)*100)+'m':k<10?k.toFixed(1)+'km':Math.round(k).toLocaleString()+'km')};
+const roadLost=new Set();
 const roadAsked=new Set();
-const roadSay=(p,q)=>{const v=tripOn()&&window.Trip?.ready?Trip.look('road',p,q):null;return v?'<span class="nb">차로 '+hm(v.min)+'</span> · <span class="nb">도로 '+tripKm(v.m)+'</span>':'실제 거리 미확인'};
+const roadSay=(p,q)=>{const v=tripOn()&&window.Trip?.ready?Trip.look('road',p,q):null;return v?'<span class="nb">차로 '+hm(v.min)+'</span> · <span class="nb">도로 '+tripKm(v.m)+'</span>':'<span class="nb">'+crowSay(p,q)+'</span> · <span class="nb">'+(tripOn()&&roadLost.has(JSON.stringify([p,q]))?'실제 경로를 받지 못했어요':'실제 경로 미확인')+'</span>'};
 const roadLink=(n,p,m,q,way='car',t='카카오맵 길찾기로 확인')=>'<a class="roadAsk" href="'+esc(mapGo(way,n,p,{to:m.replace(/[,/]/g,' '),ll:q}))+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>';
 function roadTag(n,p,m,q,link=true){setTimeout(roadFill);return '<span data-road="'+esc(JSON.stringify([p,q]))+'">'+roadSay(p,q)+'</span>'+(link?' '+roadLink(n,p,m,q):'')}
 function roadFill(){
  if(!tripOn()||!window.Trip?.ready)return;
  for(const el of document.querySelectorAll('[data-road]')){
   const key=el.dataset.road,[p,q]=JSON.parse(key),put=()=>{for(const x of document.querySelectorAll('[data-road]'))if(x.dataset.road===key)x.innerHTML=roadSay(p,q)};
-  if(Trip.look('road',p,q)){if(/미확인/.test(el.textContent))put()}else if(!roadAsked.has(key)){roadAsked.add(key);Trip.get('road',p,q).then(put)}
+  if(Trip.look('road',p,q)){if(/직선 약/.test(el.textContent))put()}else if(!roadAsked.has(key)){roadAsked.add(key);Trip.get('road',p,q).then(v=>{if(!v)roadLost.add(key);put()})}
  }
 }
-window.X_road={tag:(...x)=>roadTag(...x),link:(...x)=>roadLink(...x),on:()=>tripOn(),can:()=>!!window.Trip?.ready};
+window.X_road={crow:(...x)=>crowSay(...x),tag:(...x)=>roadTag(...x),link:(...x)=>roadLink(...x),on:()=>tripOn(),can:()=>!!window.Trip?.ready};
 // 차, 대중교통, 도보. 뒤의 둘은 중계 서버가 있을 때만 앱 안에서 보이고, 없으면 카카오맵으로 넘긴다.
 const TRIPWAY={transit:'대중교통',car:'차',walk:'도보'};
 let tripBy='car';
@@ -9983,8 +9989,8 @@ const tripBar=()=>window.Trip?.wide?'<div class="knd tripBy" role="group" aria-l
 const fareSay=v=>v.fare==null?'':v.fareMax>v.fare?v.fare.toLocaleString()+'~'+v.fareMax.toLocaleString()+'원':v.fare.toLocaleString()+'원';
 const tripMore=(way,v)=>(way==='transit'?[v.change?'환승 '+v.change+'번':'환승 없음',v.walk?'걷기 '+v.walk+'분':'',fareSay(v)]:[tripKm(v.m),v.toll?'통행료 '+v.toll.toLocaleString()+'원':'']).filter(Boolean).map(t=>'<span class="nb">'+t+'</span>').join(' · ');
 function tripRow(n,ll,j){
- const way=tripByNow(),v=tripLook(ll,j,way),name=way==='car'?'차량':TRIPWAY[way],out=w=>'<a href="'+esc(mapGo(w,n,ll,j))+'" target="_blank" rel="noopener noreferrer">'+(w==='traffic'?'대중교통':'도보')+' <span>지도에서 ↗</span></a>';
- return '<div class="tripRow'+(tripMine(j.w)?'':' peer')+'"><b><i aria-hidden="true"></i>'+esc(j.to)+'까지</b><p>'+(v?'<strong>'+(Trip.wide?'':name+' ')+hm(v.min)+'</strong> <small>'+tripMore(way,v)+'</small>':'<small>'+(v===null?(way==='walk'?'걸어가기에는 너무 멀어요.':name+' 시간을 받지 못했어요.'):name+' 시간 계산 중…')+'</small>')+'</p><div class="tripOut">'+(Trip.wide?'<button type="button" data-tripgo="'+esc(JSON.stringify([n,ll,j]))+'">가는 길 보기</button>':out('traffic')+(crowKm(ll,j.ll)<3?out('walk'):''))+'</div></div>'
+ const way=tripByNow(),v0=tripLook(ll,j,way),v=v0===undefined&&Trip.full?.(way)?null:v0,name=way==='car'?'차량':TRIPWAY[way],out=w=>'<a href="'+esc(mapGo(w,n,ll,j))+'" target="_blank" rel="noopener noreferrer">'+(w==='traffic'?'대중교통':'도보')+' <span>지도에서 ↗</span></a>';
+ return '<div class="tripRow'+(tripMine(j.w)?'':' peer')+'"><b><i aria-hidden="true"></i>'+esc(j.to)+'까지</b><p>'+(v?'<strong>'+(Trip.wide?'':name+' ')+hm(v.min)+'</strong> <small>'+tripMore(way,v)+'</small>':'<small>'+(v===null?(way==='walk'?'걸어가기에는 너무 멀어요.':name+' 시간을 받지 못했어요.')+' <span class="nb">'+crowSay(ll,j.ll)+'예요.</span>':name+' 시간 계산 중…')+'</small>')+'</p><div class="tripOut">'+(Trip.wide?'<button type="button" data-tripgo="'+esc(JSON.stringify([n,ll,j]))+'">가는 길 보기</button>':out('traffic')+(crowKm(ll,j.ll)<3?out('walk'):''))+'</div></div>'
 }
 function tripGap(L){
  if(L.length!==2)return '';const [p,q]=L.map(x=>x.v?.min);if(!p||!q)return '';
@@ -12762,7 +12768,7 @@ function wishRowHTML(x,i){
  const {id,a,u,price,q,fit}=x,b=q?.best,nb=t=>'<span class="nb">'+t+'</span>',good=fit.ok.map(f=>f.t).slice(0,5);
  return '<button type="button" class="matchRow wishRow" data-match="'+esc(id)+'" data-size="'+u.ar+'"><b>'+esc(complexFor(a)?.alias[0]||a.n)+tyTag(a)+' '+agoTag(u.day)+'</b><small>'+esc(rgT(a))+' · 전용 '+arT(u.ar)+'</small><span><strong>'+kr(price)+'</strong> '+day4(u.day)+' 계약'+(u.floors.length===1&&Number.isFinite(u.floors[0])?' · '+u.floors[0]+'층':'')+'</span>'+
   (b?.ok?'<span class="wishPay">'+(b.amt?nb('<b>'+esc(loanName(b))+'</b>')+' '+nb('<b>'+kr(b.amt)+'</b>')+' · '+nb(PM()+' 약 '+won(Math.max(1,Math.round(b.pay))))+' · '+nb('내 돈 '+kr(b.need)):nb('대출 없이 살 수 있어요'))+(b.guess?' '+nb('(참고용)'):'')+'</span>':'')+
-  (good.length?'<small class="wishGood"><b>맞아요</b> '+nbs(good.join(' · '))+'</small>':'')+x.pts.slice(0,2).map(([n,p])=>'<small class="wishRoad"><b>'+esc(n)+'</b> '+(i<TRIPTOP?roadTag('',p,'',a.ll,false):'실제 거리 미확인')+'</small>').join('')+(fit.unk.length?'<small class="wishUnk"><b>확인 필요</b> '+nbs(fit.unk.map(f=>f.t).join(' · '))+'</small>':'')+'</button>'
+  (good.length?'<small class="wishGood"><b>맞아요</b> '+nbs(good.join(' · '))+'</small>':'')+x.pts.slice(0,2).map(([n,p])=>'<small class="wishRoad"><b>'+esc(n)+'</b> '+(i<TRIPTOP?roadTag('',p,'',a.ll,false):crowSay(p,a.ll)+' · 실제 경로 미확인')+'</small>').join('')+(fit.unk.length?'<small class="wishUnk"><b>확인 필요</b> '+nbs(fit.unk.map(f=>f.t).join(' · '))+'</small>':'')+'</button>'
 }
 function showWish(){
  const key=[filterScope(),WZ.text,WZ.off.join(),JSON.stringify(WZ.pick),JSON.stringify(PRO?.money),JSON.stringify(PRO?.inc),JSON.stringify(X_budget.F().debts),kidKey(),regions().filter(r=>natHas(r.f)||natFailures.has(r.f)).length,Object.keys(SCHOOLAT).length].join('|');
@@ -17765,9 +17771,9 @@ async function drawBrokers(id){
   const draw=()=>{
    body.innerHTML=rows.slice(0,count).map(x=>{
     const tel=/^[0-9-]{8,14}$/.test(x.phone||'')?x.phone:'',url=/^https?:\/\/place\.map\.kakao\.com\/\d+$/.test(x.place_url||'')?x.place_url.replace('http:','https:'):'';
-    return '<article><b>'+esc(x.place_name)+'</b><small>'+esc(x.road_address_name||x.address_name||'주소 확인 안 됨')+'</small><p>'+(tel?'<a class="call" href="tel:'+tel.replace(/-/g,'')+'">'+esc(tel)+'</a>':'<span>공개된 전화번호 없음</span>')+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>':'')+(+x.y&&+x.x?window.X_road.link(a.n,a.ll,x.place_name,[+x.y,+x.x],'walk','길찾기'):'')+'</p></article>'
+    return '<article><b>'+esc(x.place_name)+'</b><small>'+(Number(x.distance)>=0?window.X_road.crow(0,0,Number(x.distance)/1000)+' · ':'')+esc(x.road_address_name||x.address_name||'주소 확인 안 됨')+'</small><p>'+(tel?'<a class="call" href="tel:'+tel.replace(/-/g,'')+'">'+esc(tel)+'</a>':'<span>공개된 전화번호 없음</span>')+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>':'')+(+x.y&&+x.x?window.X_road.link(a.n,a.ll,x.place_name,[+x.y,+x.x],'walk','길찾기'):'')+'</p></article>'
    }).join('')+(rows.length>count?'<button type="button" class="goRide">더 보기 · '+(rows.length-count)+'곳</button>':'')+
-   '<p class="nt">'+(a.spot===2?'단지의 대략 위치에서':'단지에서')+' 가까운 곳부터예요. 실제 걷는 거리는 미확인이라 길찾기로 확인하세요. 광고 순서가 아니에요. 카카오맵에 공개된 사무소 번호예요.</p>';
+   '<p class="nt">'+(a.spot===2?'단지의 대략 위치에서':'단지에서')+' 직선거리로 가까운 곳부터예요. 실제 걷는 길은 더 길 수 있으니 길찾기로 확인하세요. 광고 순서가 아니에요. 카카오맵에 공개된 사무소 번호예요.</p>';
    const more=body.querySelector('button');if(more)more.onclick=()=>{count=rows.length;draw()}
   };
   draw()
@@ -17816,10 +17822,10 @@ async function drawCourse(id){
   const stops=courseOrder(spots,home),safe=n=>encodeURIComponent(n.replace(/[,/]/g,' ')),done=E.store.get('hc-course',{})[id]||{};
   const walk='https://map.kakao.com/link/by/walk/'+stops.map(s=>safe(s.name)+','+s.ll.join(',')).join('/');
   const lost=['station','shops','market','school','park'].filter(x=>!spots.some(s=>s.kind===x)).map(x=>COURSE[x][0]);
-  body.innerHTML='<ol>'+stops.map((s,i)=>'<li data-kind="'+s.kind+'"><i aria-hidden="true">'+(i+1)+'</i><div><small>'+COURSE[s.kind][0]+(i?'':' · 출발')+'</small><b>'+esc(s.name)+'</b>'+(s.note?'<span>'+esc(s.note)+'</span>':'')+
+  body.innerHTML='<ol>'+stops.map((s,i)=>'<li data-kind="'+s.kind+'"><i aria-hidden="true">'+(i+1)+'</i><div><small>'+COURSE[s.kind][0]+(i?' · 앞 장소에서 '+window.X_road.crow(stops[i-1].ll,s.ll):' · 출발')+'</small><b>'+esc(s.name)+'</b>'+(s.note?'<span>'+esc(s.note)+'</span>':'')+
    COURSE[s.kind][1].map((q,j)=>'<label><input type="checkbox" data-walk="'+s.kind+j+'"'+(done[s.kind+j]?' checked':'')+'>'+q+'</label>').join('')+'</div></li>').join('')+'</ol>'+
    '<a class="walk" href="'+esc(walk)+'" target="_blank" rel="noopener noreferrer">카카오맵 길찾기로 걷는 시간 확인 ↗</a>'+
-   '<p class="nt">'+(missed?'일부 장소는 불러오지 못했어요. ':'')+(lost.length&&!missed?'가까이에서 못 찾은 것: '+lost.join('·')+'. ':'')+'장소 사이의 실제 거리는 미확인이에요. 장소는 카카오맵 검색 기준이고, 학교는 배정 학교가 아닐 수 있어요. 체크는 이 휴대폰에만 남아요.</p>'+
+   '<p class="nt">'+(missed?'일부 장소는 불러오지 못했어요. ':'')+(lost.length&&!missed?'가까이에서 못 찾은 것: '+lost.join('·')+'. ':'')+'장소 사이는 직선거리이고 실제 걷는 길은 더 길 수 있어요. 장소는 카카오맵 검색 기준이고, 학교는 배정 학교가 아닐 수 있어요. 체크는 이 휴대폰에만 남아요.</p>'+
    '<a class="bus" href="https://map.kakao.com/link/map/'+safe(a.n)+','+a.ll.join(',')+'" target="_blank" rel="noopener noreferrer">버스 정류장은 지도에서 확인 ↗</a>';
   body.onchange=e=>{const key=e.target.dataset?.walk;if(!key)return;const all=E.store.get('hc-course',{}),mine={...all[id]};if(e.target.checked)mine[key]=1;else delete mine[key];E.store.set('hc-course',{...all,[id]:mine})}
  }catch{
@@ -17910,12 +17916,12 @@ const nearPick=tr=>tr.filter(x=>!x[3]&&Number(x[1])>2).at(-1)||tr.at(-1);
 const sameHome=(a,ar)=>sizes(a).filter(z=>z.ar!==ar&&Math.abs(z.ar-ar)<=NEARAR).map(z=>({id:a.id,ar:z.ar,s:nearPick(z.tr)})).filter(x=>x.s).sort((p,q)=>Math.abs(p.ar-ar)-Math.abs(q.ar-ar)||p.ar-q.ar).slice(0,3);
 window.X_near=(a,ar,tr)=>{
   const placed=E.mapPoint(a.ll),L=placed?nearSales(a,+ar):dongSales(a,+ar),S=sameHome(byId(a.id)?.a||a,+ar),dong=String(a.rg||'').split(' ').at(-1),W=L.length?[]:wideSales(a,+ar),gu=String(a.rg||'').split(' ').slice(1,-1).join(' ')||'같은 시군구';if(!(+ar>0))return '';
-  const row=x=>`<button type="button" data-near="${esc(x.id)}" data-near-ar="${x.ar}"><span>${x.n?`<b>${esc(x.n)}</b><small>${x.rg?esc(x.rg)+' · ':''}${x.yr?''+esc(String(x.yr).replace(/년\s*$/,''))+'년 · ':''}<i>전용 ${E.arT(x.ar)}</i></small>`:`<b>전용 ${E.arT(x.ar)}</b><small>같은 단지</small>`}</span><span><strong>${kr(x.s[2])}</strong><small>${day4(x.s[0])} · ${fl(x.s[1])}</small></span></button>${x.ll?window.X_road.link(a.n,a.ll,x.n,x.ll,'walk','길찾기'):''}`;
+  const row=x=>`<button type="button" data-near="${esc(x.id)}" data-near-ar="${x.ar}"><span>${x.n?`<b>${esc(x.n)}</b><small>${x.rg?esc(x.rg)+' · ':''}${x.m!=null?window.X_road.crow(0,0,x.m/1000)+' · ':''}${x.yr?''+esc(String(x.yr).replace(/년\s*$/,''))+'년 · ':''}<i>전용 ${E.arT(x.ar)}</i></small>`:`<b>전용 ${E.arT(x.ar)}</b><small>같은 단지</small>`}</span><span><strong>${kr(x.s[2])}</strong><small>${day4(x.s[0])} · ${fl(x.s[1])}</small></span></button>${x.ll?window.X_road.link(a.n,a.ll,x.n,x.ll,'walk','길찾기'):''}`;
   const own=nearPick(tr||[]),top=L.length===4?4:3,walk=[...L,...W].some(x=>x.ll)?'<p class="nt">걷는 거리는 길찾기에서 확인해 주세요.</p>':'';
   return `<section class="nearSales"><h3>비슷한 집 실거래가</h3>
    ${own?`<p class="nearOwn"><span><b>이 집</b><small>${a.yr?esc(String(a.yr).replace(/년\s*$/,''))+'년 · ':''}전용 ${E.arT(+ar)}</small></span><span><strong>${kr(own[2])}</strong><small>${day4(own[0])} · ${fl(own[1])}</small></span></p>`:''}
    ${S.map(row).join('')}${L.length?'<h4>'+(placed?'가까운 단지':'같은 '+esc(dong)+'에서 팔린 집')+'</h4>':'<p class="nt">'+(placed?'반경 1km 안에':'같은 '+esc(dong)+'에서')+' 최근 6개월에 팔린 비슷한 면적이 없어요.</p>'+(W.length?'<details class="nearWide"><summary>'+esc(gu)+'로 넓혀 보기</summary>'+W.map(row).join('')+'<p class="nt">지은 해가 10년 안으로 비슷한 집이 먼저, 그 안에서 최근 계약 순이에요. 동네가 달라 값 차이가 클 수 있어요.</p></details>':'')}${L.slice(0,top).map(row).join('')}${L.length>top?`<details><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
-   ${walk}<details class="srcMore"><summary>국토교통부 · ${day4(E.NAT?.upd||'기준일 확인 안 됨')} <u>고른 기준</u></summary><p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${!L.length?'':placed?' 가까운 단지는 반경 1km 안에서 골랐어요. 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':' 이 집의 정확한 위치를 몰라 거리 대신 같은 동의 최근 6개월 거래를 보여요.'}</p></details></section>`
+   ${walk}<details class="srcMore"><summary>국토교통부 · ${day4(E.NAT?.upd||'기준일 확인 안 됨')} <u>고른 기준</u></summary><p class="nt">전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${!L.length?'':placed?' 가까운 단지는 직선거리 1km 안에서 골랐고, 실제 걷는 길은 더 길 수 있어요. 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':' 이 집의 정확한 위치를 몰라 거리 대신 같은 동의 최근 6개월 거래를 보여요.'}</p></details></section>`
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-near]');
