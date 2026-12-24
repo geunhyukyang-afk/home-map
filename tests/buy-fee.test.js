@@ -1,4 +1,12 @@
 const test=require('node:test'),A=require('node:assert/strict'),F=require('../app/buy-fee.js');
+test('인구감소지역: 고시 2026-61호의 92곳과 관심지역 18곳',()=>{
+  A.equal(F.SHRINK.size,92);A.equal(F.WATCH.size,18);
+  for(const s of ['12830','26170','27170','41250','48220','26410',4822000000])A.equal(F.shrink(s),true,String(s));
+  for(const s of ['11680','41650','47130','',null,'12810'])A.equal(F.shrink(s),false,String(s));
+  // 혜택 안내는 수도권과 광역시의 구를 뺀다
+  for(const s of ['12830','47130','51150','27720','48240'])A.equal(F.perk(s),true,s);
+  for(const s of ['41250','28710','26410','27170','30110','12210','41650','11680'])A.equal(F.perk(s),false,s);
+});
 const near=(a,b)=>A.ok(Math.abs(a-b)<1e-6,a+' '+b);
 test('법무사 보수표의 구간 끝이 이어진다',()=>{
  for(const [P,v] of [[5000,21],[10000,26],[30000,44],[50000,60],[100000,95],[200000,145],[2000000,865]]){near(F.lawyer(P),(v+9)*1.1);A.ok(F.lawyer(P+1)>F.lawyer(P)&&F.lawyer(P+1)-F.lawyer(P)<.01)}

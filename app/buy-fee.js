@@ -36,6 +36,15 @@ function fees(P,ar,{office=false,etc=false,direct=false}={}){
   const b=direct?0:broker(P,ar,office),f={br:b,vat:b*.1,law:lawyer(P),stamp:stamp(P,office),file:1.8,bond:bond(P,etc,office)};
   f.reg=f.law+f.stamp+f.file+f.bond;return f
 }
-const api={fees,lawyer,stamp,bond,broker,low,BOND};
+// 인구감소지역 92곳(여건이 나아져 인구활력+지역으로 나뉜 영광군, 부산 동구, 대구 서구도 부칙 제3조로 지정이 이어진다)과 인구감소관심지역 18곳의 시군구 번호.
+// 행정안전부고시 제2026-61호(2026-10-20 시행), 2026-12-24에 원문으로 확인. https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000287086
+// 생애최초 취득세 감면 한도가 인구감소지역 집은 300만원이다(지방세특례제한법 제36조의3 제1항 제1호 라목, 2026-01-01 시행).
+const SHRINK=new Set('12710 12720 12730 12740 12750 12760 12770 12780 12790 12800 12820 12830 12840 12850 12860 12870 26140 26170 26200 26410 27170 27200 27720 28710 28720 41250 41800 41820 43150 43720 43730 43740 43760 43800 44150 44180 44230 44710 44760 44770 44790 44810 44825 47170 47210 47230 47250 47280 47730 47750 47760 47770 47820 47830 47840 47920 47930 47940 48220 48270 48720 48730 48740 48820 48840 48850 48860 48870 48880 48890 51190 51230 51720 51730 51750 51760 51770 51780 51790 51800 51820 51830 52180 52190 52210 52720 52730 52740 52750 52770 52790 52800'.split(' '));
+const WATCH=new Set('12210 26110 26320 28125 30110 30140 30230 41650 47130 47150 47850 47900 48240 51150 51170 51210 51810 52140'.split(' '));
+const sg5=sg=>String(sg||'').slice(0,5);
+const shrink=sg=>SHRINK.has(sg5(sg));
+// 집이 한 채 있는 사람이 더 살 때의 특례 같은 혜택이 더 있을 수 있는 곳: 수도권 밖의 인구감소지역과 관심지역. 광역시의 구는 빠진다.
+const perk=sg=>{const s=sg5(sg);return (SHRINK.has(s)||WATCH.has(s))&&!/^(11|28|41)/.test(s)&&!/^(2[67]|30)[1-6]/.test(s)&&!/^12[23]/.test(s)};
+const api={shrink,perk,SHRINK,WATCH,fees,lawyer,stamp,bond,broker,low,BOND};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMFee=api;
 })(typeof window==='object'?window:globalThis);
