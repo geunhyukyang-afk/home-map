@@ -24,14 +24,15 @@ function acquireRate(price){
   return (Math.round(price/1500000)-300)/10000;
 }
 // homes: 이 집을 포함한 세대의 주택 수, adj: 조정대상지역
-function acquire({price,area,homes=1,adj=false,first=false}){
+// wide: 생애최초 감면 한도가 300만원인 집(인구감소지역). 그 밖에는 200만원
+function acquire({price,area,homes=1,adj=false,first=false,wide=false}){
   if(!isWon(price)||!price)return no('집값을 입력해 주세요');
   const heavy=homes>=(adj?3:4)?.12:homes>=(adj?2:3)?.08:0;
   const rate=heavy||acquireRate(price),big=area>85;
   const main=cut10(mul(price,rate));
   const edu=cut10(heavy?mul(price,.004):Math.floor(main/10));
   const farm=big?cut10(mul(price,heavy===.12?.01:heavy?.006:.002)):0;
-  const cut=first&&homes===1&&price<=12*EOK?Math.min(main,2000000):0;
+  const cut=first&&homes===1&&price<=12*EOK?Math.min(main,wide?3000000:2000000):0;
   return {ok:true,rate,main,edu,farm,cut,sum:main+edu+farm-cut};
 }
 
