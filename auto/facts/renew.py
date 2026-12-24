@@ -4,6 +4,8 @@ The sources have no coordinates and no complex code. A zone that matches nothing
 the absence of a match never means that a home is outside of one."""
 import csv,io,re
 
+RULE=1  # raise when the matching changes, so the same edition is joined again
+
 STAGE={'정비구역지정':'정비구역 지정','구역지정':'정비구역 지정','추진위구성':'추진위원회 승인','추진위원회승인':'추진위원회 승인','조합설립인가':'조합설립 인가','사업시행자지정':'사업시행자 지정',
     '사업시행인가':'사업시행 인가','사업시행계획인가':'사업시행 인가','관리처분인가':'관리처분 인가','관리처분계획인가':'관리처분 인가','이주및철거':'이주와 철거','착공':'착공','착공및일반분양':'착공','해산및청산':'해산과 청산'}
 KIND={'재개발(주택정비)':'재개발','재개발(도시정비)':'재개발','재건축(공동주택)':'재건축','재건축(단독주택)':'재건축','주거환경개선':'주거환경개선'}

@@ -129,6 +129,7 @@ function webRow(url){
 const WALKS=['','5분 안','5~10분','10~15분','15~20분','20분 넘게'];
 const told=(d,i)=>WALKS[d?.[i]]?'걸어서 '+WALKS[d[i]]:'';
 const toldRail=d=>told(d,3)?[d[4],d[5],told(d,3)].filter(Boolean).map(esc).join(', '):'';
+const PRICED='<a class="hfWeb" href="https://www.realtyprice.kr/" target="_blank" rel="noopener noreferrer">부동산공시가격알리미에서 <span class="nb">확인 ↗</span></a>';
 function buildingHTML(a,b){
  const v=facts(a,b),m=b.m,l=b.l,s=b.base,fee=v.fee,left=[],kr=window.X_kr,out=[];
  const need=(k,t,n)=>t?out.push(row(k,t,n)):left.push(k);
@@ -150,11 +151,16 @@ function buildingHTML(a,b){
  if(b.desk?.[1])out.push(webRow(b.desk[1]));
  if(m?.ev)out.push(row('전기차 충전',num(m.ev)+'대'));
  if(m?.run)out.push(row('관리 방식',esc(m.run),m.cctv?'CCTV '+num(m.cctv)+'대':''));
- if(m?.fac?.length)out.push(row('부대시설',esc(m.fac.join(', '))));
+ // 복리시설과 운동시설 두 칸에 같은 말(기타)이 따로 적힌 단지가 있어 한 번만 적는다.
+ if(m?.fac?.length)out.push(row('부대시설',esc([...new Set(m.fac)].join(', '))));
  const near=(s?.prices||[]).filter(x=>Math.abs(x[0]-a.ar)<.02),lo=Math.min(...near.map(x=>x[2])),hi=Math.max(...near.map(x=>x[3]));
- if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'));
+ // 공시된 호수가 세대수보다 적은 단지(임대 세대가 섞인 단지 등)는 몇 호의 값인지 밝힌다.
+ const told=(s?.prices||[]).reduce((t,x)=>t+x[1],0),part=s?.hh&&told&&told<s.hh*.95?' 전체 '+num(s.hh)+'세대 가운데 '+num(told)+'호의 공시가격 기준이에요.':'';
+ if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'+part));
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
- return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.'):'')+'</dl>'
+ // 공시가격은 누구나 볼 수 있는 공식 사이트가 있다. 우리 자료에 없는 집에는 물어보라고 하지 않고 그곳을 알려 준다.
+ const priced=left.includes('공시가격'),ask=(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.';
+ return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',left.length===1&&priced?PRICED:ask+(priced?'<br>공시가격은 '+PRICED:'')):'')+'</dl>'
 }
 const KINDS=[
  ['b','버스정류장',NEAR],['y','유치원',WIDE],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],

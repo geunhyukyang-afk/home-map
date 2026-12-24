@@ -19,10 +19,24 @@ def plain(name):
 def find(e,villa):
     if not e.get('jb'):return None
     words=e['rg'].split(' ');last=words[-1];dong=' '.join(words[2:])
-    hits=[(name,x) for name,rows in table('homes',e['sg']).values() if name.split(' ')[-1]==last for x in rows if x[0]==e['jb'] and (x[2]!=1)==villa]
+    town=[(name,x) for name,rows in table('homes',e['sg']).values() if name.split(' ')[-1]==last for x in rows if (x[2]!=1)==villa]
+    hits=[h for h in town if h[1][0]==e['jb']]
     if len({n for n,_ in hits})>1:hits=[h for h in hits if h[0]==dong]
     if len(hits)>1:hits=[h for h in hits if plain(h[1][1])==plain(e['n'])]
+    if not hits:return by_name(e,town,dong,villa)
     return hits[0][1] if len(hits)==1 else None
+
+def by_name(e,town,dong,villa):
+    """The register entry of a complex whose lot the register does not carry (new complexes sold under a block number) cannot be found
+    by the lot of the sale. It is taken by name when the town has one complex of exactly this name, built in the same year, and the
+    register either has no lot or, for an apartment complex, a lot with the same main number (산51-18 for 산51-19). The rule is the
+    app's (factByName in index.html)."""
+    if len({n for n,_ in town})>1:town=[h for h in town if h[0]==dong]
+    me=plain(e['n']);same=[x for _,x in town if plain(x[1])==me] if len(me)>1 else []
+    if len(same)!=1:return None
+    x=same[0];year=int(str(x[5] or '0')[:4] or 0);main=lambda t:str(t or '').split('-')[0]
+    near=not x[0] or not villa and bool(re.search(r'\d',main(x[0]))) and main(x[0])==main(e['jb'])
+    return x if e.get('yr') and year and abs(e['yr']-year)<=1 and near else None
 
 @lru_cache(None)
 def offices(sg):
