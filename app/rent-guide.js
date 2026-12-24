@@ -251,7 +251,7 @@ html body #firstHome .rentHomeRow{display:flex;align-items:center;justify-conten
 `;
 const sheet=document.createElement('style');sheet.textContent=css;document.head.append(sheet);
 const E=()=>window.X_fdEnv,day4=v=>window.hcDay(v),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?'\u00a0':''):'')+(m||!e?m.toLocaleString()+'만\u00a0원':'\u00a0원')};
+const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?'\u00a0':''):'')+(m||!e?m.toLocaleString()+'만':'')};
 // 좁은 표 칸에서는 억 뒤에서만 줄이 바뀐다.
 const wonCell=n=>won(n).replace('억\u00a0','억 ');
 const KIND={jeon:'전세',wol:'월세'},TYPE={apt:['아파트',''],villa:['빌라','v'],office:['오피스텔','o']},SIZE={all:['전체',0,1e9],s:['40㎡ 아래',0,40],m:['40~60㎡',40,60],l:['60~85㎡',60,85.0001],x:['85㎡ 넘게',85.0001,1e9]};
@@ -343,7 +343,7 @@ function budget(){
  const bad=[own,loan,rate,mon].some(Number.isNaN),interest=loan>0&&rate>0?Math.round(loan*rate/100/12*10)/10:0;
  return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest,A,o,top}
 }
-const mi=n=>n>0&&n<.5?'1만\u00a0원 미만':'약 '+won(Math.round(n));
+const mi=n=>n>0&&n<.5?'1만 미만':'약 '+won(Math.round(n));
 const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('가진 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
 function loanTop(b){
  const A=b.A;if(!A||Number.isNaN(b.own))return '';
@@ -380,7 +380,7 @@ function findHTML(){
  return seg+`<form novalidate>
  <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
- <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 빌릴 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>
+ <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 대출 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>
  <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
  <div class="two"><label class="f">대출 금액<span class="box"><input data-in="loan" inputmode="numeric" autocomplete="off" placeholder="예) 10000" value="${esc(S.loan)}"><i>만원</i></span></label>
  <label class="f">금리<span class="box"><input data-in="rate" inputmode="decimal" autocomplete="off" placeholder="예) 3.5" value="${esc(S.rate)}"><i>%</i></span></label></div>
@@ -400,10 +400,10 @@ function says(){
  const b=budget();loanSay(b);
  const put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
  // 읽지 못한 금액은 적는 법을 알려 주고, 원으로 적은 듯하면 고친 값을 단추로 보인다.
- const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'으로 바꾸기</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
+ const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'\u00a0원으로 바꾸기</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
  Number.isNaN(b.own)?fix('own',HOW):put('own',b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
  Number.isNaN(b.mon)?fix('mon','60처럼 만원 단위로 입력해 주세요.'):put('mon',b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
- Number.isNaN(b.loan)?fix('loan',HOW):put('loan',Number.isNaN(b.rate)?'금리는 3.5처럼 입력해 주세요.':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만 원'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
+ Number.isNaN(b.loan)?fix('loan',HOW):put('loan',Number.isNaN(b.rate)?'금리는 3.5처럼 입력해 주세요.':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
 }
 const files=new Map();
 function file(name){
