@@ -1,0 +1,40 @@
+name: 금리와 대출 상품 수집
+on:
+  schedule:
+    # 한국 시각 07:17. 못 받은 항목은 앞의 값을 그대로 둔다.
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rates
+  cancel-in-progress: false
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd auto && python3 -m unittest test_rates
+      - name: 받을 수 있는 금리만 새로 받고 나머지는 유지
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          FINLIFE_KEY: ${{ secrets.FINLIFE_KEY }}
+        run: python3 auto/rates.py
+      - name: 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "import json;json.load(open('app/rates.json'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/rates.json
+          if ! git diff --cached --quiet; then
+            git commit -qm '금리와 대출 상품 갱신'
+            gh auth setup-git
+            for i in 1 2 3; do
+              git push origin HEAD:"$GITHUB_REF_NAME" && break
+              [[ $i == 3 ]] && exit 1
+              git pull --rebase origin "$GITHUB_REF_NAME"
+            done
+          fi
