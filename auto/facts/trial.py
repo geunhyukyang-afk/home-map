@@ -1,18 +1,14 @@
-import sys,json,re,os,csv,io,zipfile,collections,tempfile
+import sys,json,re,os,html,urllib.parse
 sys.path.insert(0,'auto/facts')
 import collect as c
 from pathlib import Path
 O=Path('trial');O.mkdir(exist_ok=True)
-def show(*t):print(*t,flush=True)
-u=c.newest('15083033')
-with tempfile.TemporaryDirectory() as d:
-    with zipfile.ZipFile(c.download('15083033',u,d+'/s.zip')) as z:
-        n=collections.Counter();ex={};f=open(O/'edu.csv','w',newline='');w=csv.writer(f)
-        for i in z.infolist():
-            if not i.filename.lower().endswith('.csv'):continue
-            for r in csv.DictReader(io.TextIOWrapper(z.open(i),'utf-8-sig')):
-                nm=r['상호명']
-                if r['상권업종대분류명'].startswith('교육') or re.search('어린이집|유치원',nm):
-                    k=(r['상권업종대분류명'],r['상권업종중분류명'],r['상권업종소분류명']);n[k]+=1;ex.setdefault(k,[]);len(ex[k])<8 and ex[k].append(nm)
-                    w.writerow([k[2],nm,r['지점명'],r['위도'],r['경도'],r['시군구코드'],r['도로명주소'],r['층정보']])
-for k,v in n.most_common(60):show(v,k,ex[k])
+def show(*t):print('@@',*t,flush=True)
+for word in ('전국 유치원','유치원 현황','유치원 일반현황','전국 어린이집','어린이집 현황 전국','어린이집 기본정보','학원 교습소 전국','학원 및 교습소 정보'):
+    for kind in ('FILE','STD','API'):
+        try:
+            p=c.get(f'{c.PORTAL}/tcs/dss/selectDataSetList.do?'+urllib.parse.urlencode(dict(keyword=word,dType=kind,perPage=20,currentPage=1,sort='')),2).decode('utf-8','replace')
+        except Exception as e:show(word,kind,e);continue
+        for m in re.finditer(r'/data/(\d+)/(\w+)\.do[^>]*>(.*?)</a>',p,re.S):
+            t=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',m[3]))).strip()
+            if t:show(word,kind,m[1],m[2],t[:90])
