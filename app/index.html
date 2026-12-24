@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.431</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.432</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.431</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.432</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.431.f0a6997996aa';
+  const installed='v105.432.7fa78853259e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7082,7 +7082,7 @@ let OPEN=new Set(['cm','money']);window.X_OPEN={has:k=>OPEN.has(k),add:k=>OPEN.a
 // 단지 창의 긴 구역을 제목 한 줄로 접는 틀. 접힌 구역을 펼치면 그 안의 작은 접힘은 함께 펴서, 접힌 것 안에 접힌 것이 남지 않게 한다(층마다 거래를 펴는 줄은 표의 줄이라 그대로 둔다).
 const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data-k="sf-'+k+'"'+(OPEN.has('sf-'+k)?' open':'')+'><summary>'+t+'</summary>'+h+'</details>':'';
 const foldFlat=d=>d.querySelectorAll('details:not(.flr):not([open])').forEach(x=>{x.open=true});
-document.addEventListener('toggle',e=>{if(e.target.matches?.('details.shFold[open]'))foldFlat(e.target)},true);
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.shFold[open],details.slimFold[open]'))foldFlat(e.target)},true);
 addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>document.querySelectorAll('dialog[open] details.shFold[open]').forEach(foldFlat)).observe(document.body,{childList:true,subtree:true}));
 const fold=(k,t,body,peek,pc)=>`<details class="more" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary>${esc(t)}${peek?`<span class="pk ${pc||''}">${esc(peek)}</span>`:''}</summary><div class="mb">${body}</div></details>`;
 // 최대 집값은 이제 묻지 않고 aMax로 계산한다. 예전에 적은 값(money.cap)은 자료에만 남기고 쓰지 않는다.
@@ -7719,7 +7719,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.431';let isAdmin=false;
+const BUILD='v105.432';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12163,7 +12163,7 @@ async function autoRun(){
  const W=autoWork(),a=autoGet();if(!W.length)return;
  const all=[];for(const r of regions())for(const [code,[label,n,lat,lng]] of Object.entries(r.sg))if(n&&Number.isFinite(lat)&&Number.isFinite(lng)){const km=Math.max(...W.map(w=>kmLL(w,[lat,lng])));if(km<=AUTOKM)all.push({code,ll:[lat,lng],km})}
  all.sort((x,y)=>x.km-y.km);
- const put=(L,say)=>{if(!afLive(d))return;AUTO={busy:false,say,n:L.length};if(L.length){d.areas=L.slice(0,AUTOMAX).map(x=>x.code);d.af.rg=[];delete d.raw.rg}afSheet()};
+ const put=(L,say)=>{if(!afLive(d))return;AUTO={busy:false,say,n:L.length};if(L.length){d.areas=L.slice(0,AUTOMAX).map(x=>x.code);d.af.rg=[];delete d.raw.rg;store.set('hc-auto',{...autoGet(),on:d.areas.join()})}afSheet()};
  if(!all.length)return put([],'직장에서 직선 약 '+AUTOKM+'km 안에 자료가 있는 지역이 없어요.');
  if(a.way==='walk'){const near=all.filter(x=>x.km===all[0].km||x.km<=5).slice(0,3);return put(near,'직장이 있는 지역 '+near.length+'곳을 골랐어요. 걷는 시간은 집을 누르면 볼 수 있어요.')}
  if(a.way!=='car'||!window.Trip?.ready)return put(all,'직선 약 '+AUTOKM+'km 안의 지역 '+Math.min(all.length,AUTOMAX)+'곳을 골랐어요. '+(a.way==='car'?'실제 경로를 받지 못했어요.':'실제 이동 시간은 반영하지 못했어요.'));
@@ -14988,20 +14988,41 @@ function doorsHome(recent,bar,search,note){
  homeInfo=(pick?'<section class="hdSec"><h3>추천 기준</h3><p>'+reason+'</p>'+(L=>L.length?'<p>순위는 앞의 것부터 비교하고, 작은 차이는 같게 봐요. '+L.map(k=>PSAY[k]).join(', ')+' 안이에요.</p>':'')(prioGet().filter(k=>PSAY[k]))+'<p>비슷한 집보다 비싸게 팔린 집과 1·2층 값이라 싸 보이는 집은 뒤로 보내요.</p>'+(t=>t?'<p>‘가장’은 '+esc(t)+' 비교한 말이에요.</p>':'')(chosenRows.find(x=>x.scope)?.scope)+trustRule()+'</section>':'')+
   '<section class="hdSec"><h3>실거래</h3><p>신고된 실거래 값이에요. 지금 나온 매물의 값은 아니고, 최근 한 달 거래는 빠질 수 있어요.</p>'+(pick?'<p><b>확인 안 됨</b> '+[...new Set(picks.flatMap(trustMissing))].join(', ')+'</p>':'')+'</section>'+(tripOn()&&window.Trip?.ready?'<section class="hdSec"><h3>실제 이동 시간</h3><p>'+tripCount('car')+' 카카오 약관에 따라 받은 시간은 저장하지 않고, 이 화면이 열려 있는 동안만 다시 써요.</p></section>':'')+'<section class="hdSec"><h3>기준일</h3>'+note+'</section>';
  queueMicrotask(drawHD);
- return `<section id="firstHome" class="twoDoors">
-  ${firstRun()?search+wishBox():'<div class="findRow">'+search+'<button type="button" class="topFind" data-hd="wish">글로 찾기</button></div>'+kindBar()}
+ // 홈 첫 화면은 세 덩어리만: 큰 숫자 하나, 조건 한 줄, 집 카드 한 장. 나머지는 지우지 않고 아래 '더 보기'로 옮긴다.
+ const mixTop=pickOn&&!settled&&aCash()?mixNow():null,slim=!!mixTop?.P,S=h=>slim&&h?'<!--hm0-->'+h+'<!--hm1-->':h;
+ const homeTop=()=>{const o=mixTop.o,off=noBorrowing(),A=autoGet(),auto=A.on&&A.on===NATSEL.join()&&NATSEL.length,
+   q=window.X_more?.('내 돈으로 볼 수 있는 금액','집에 쓸 돈과 대출 한도로 볼 수 있는 가장 비싼 집값이에요.',[o?.amt?'<b>대출</b><br>대출 '+kr(o.amt)+' · '+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+' · 연 '+o.r+'%':'<b>대출</b><br>대출 없이 계산했어요.','<b>바꾸기</b><br>아래 더 보기의 대출 조절에서 대출 금액을 줄일 수 있어요.','<b>집마다 달라요</b><br>세금, 복비, 등기비는 집값에 따라 달라서 집을 누르면 다시 계산해요.'])||'';
+   return '<div class="homeTop"><div class="homeBig"><small>내 돈으로</small><b>'+kr(mixTop.P)+'까지</b>'+(off||!o?.amt?q?'<span class="withLoan">대출 없이'+q+'</span>':'':'<span class="withLoan">대출 포함'+q+'</span>')+'</div>'+
+    '<button type="button" class="homeCond" data-aff="1" aria-haspopup="dialog"><span>'+esc(auto?'직장 '+AUTOKM+'km · '+AUTOWAY.find(x=>x[0]===A.way)[1]+(A.way==='car'?' '+(A.min===60?'1시간':A.min+'분'):''):[areaName()||'지역 고르기',KIND[kindNow()],condCount()?'조건 '+condCount():''].filter(Boolean).join(' · '))+'</span><i aria-hidden="true">▾</i></button></div>'};
+ const slimCard=(a,i)=>{const b=aClass(a).q?.best,pay=b?.ok&&b.amt&&knowsCash()?PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))):'',base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),on=mk(me,'apt-'+a.id).i==='yes',k='sm-'+a.id,row=chosenRows[i];
+   return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">
+      <div class="slimTop"><button type="button" class="slimName${a.n.length>13&&!/\s/.test(a.n)?' long':''}" ${detail(a)}>${esc(lotName(a)[0])}</button><button type="button" class="slimHeart" data-verdict="yes" data-home="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?'찜했어요':'찜'}">${on?'♥':'♡'}</button></div>
+      <p class="slimSub">${dots([a.hh>0?'<span class="nb">'+a.hh.toLocaleString()+'세대</span>':'',g==null?'':'<span class="nb">'+(g<1?'올해 지음':'지은 지 '+g+'년')+'</span>','<span class="nb">'+esc(rgT(a))+'</span>'])}</p>
+      <p class="slimPrice">${same.length?'<b>'+kr(lo)+(hi===lo?'':' ~ '+kr(hi))+'</b>':'<b>거래 확인 전</b>'}${pay?' <span class="nb">· '+pay+'</span>':''}</p>
+      <details class="slimFold" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary aria-label="${esc(a.n)} 살펴볼 점">${same.length?dots(['<span class="nb">전용 '+pyT(a.ar)+'</span>','<span class="nb">'+(basisName(base)?basisName(base)+' · ':'')+day4(base.day)+' 계약</span>',hi===lo?'':'<span class="nb">같은 날 거래 범위</span>','<span class="nb">국토교통부 신고</span>']):'살펴볼 점'}</summary>
+      <div class="doorTags"><span class="doorStatus">${row.odd?oddKind(a)+' 값만 예산 안':row.tag||'예산 안의 집'}</span><span data-home-heart="${esc(a.id)}">${heartLabel(a.id)}</span></div>
+      <div class="trustBox">${trustNote(a,row,true)}</div>
+      ${row.why.length?'<p class="tasteWhy">'+row.why.map(esc).join('<br>')+'</p>':''}
+      ${(T=>T.length?'<div class="doorCommute">'+T.map(([w,m])=>'<span>'+esc(tripName(w))+' 직장까지 차로 '+hm(m)+'</span>').join('')+'</div>':!tripOn()&&tripJobs().length&&window.Trip?.ready&&ridePoint(a.ll)?'<div class="doorTrip"><button type="button" data-tripon>직장까지 실제 시간 보기</button><small>집, 직장, 적어 둔 동네의 위치만 카카오에 보내요.</small></div>':'')(goers().filter(w=>officePoint(w)).map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car)).map(([w,r])=>[w,r.car]))}
+      <div class="slimAct"><button type="button" class="btn sm" ${detail(a)}>${seeMore}</button><button type="button" class="link slimNo" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button></div>
+      </details>
+    </article>`};
+ const homeOut=h=>{if(!slim)return h;const R=[];h=h.replace(/<!--hm0-->([\s\S]*?)<!--hm1-->/g,(m,x)=>{R.push(x);return ''});
+   return h.replace(/<\/section>\s*$/,'<details class="homeMore" data-k="home-more"'+(OPEN.has('home-more')?' open':'')+'><summary>더 보기</summary>'+R.join('')+'</details></section>')};
+ return homeOut(`<section id="firstHome" class="twoDoors${slim?' slimHome':''}">
+  ${firstRun()?search+wishBox():S('<div class="findRow">'+search+'<button type="button" class="topFind" data-hd="wish">글로 찾기</button></div>'+kindBar())}
   ${mate}
-  ${low||!wayTop?'':way}
+  ${S(low||!wayTop?'':way)}
   ${(()=>{const W=firstRun()||mate||peerAsks()?[]:peerWaits();if(!W.length)return '';const x=APT.find(a=>a.id===W[0]);return '<button type="button" class="peerPick" data-path="next"><span>상대가 고른 집 '+W.length+'곳<small>'+esc(x.n)+(W.length>1?' 외 '+(W.length-1)+'곳':'')+' · 나는 어떤지 답해 주세요</small></span><i>보기</i></button>'})()}
   ${(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>'<button type="button" class="peerPick" data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"><span>지켜보던 단지에 거래가 나왔어요<small>'+esc(a.n)+' 전용 '+arT(a.ar)+' · '+kr(a.tr.at(-1)[2])+' · '+day4(a.tr.at(-1)[0])+' 계약</small></span><i>보기</i></button>').join('')}
   ${(()=>{const W=firstRun()?[]:alertHTML(true);if(!W.length)return '';const [a,,,f]=W[0],many=W.length>1,b=PRO&&aCash()?aClass(a).q?.best:null;return '<button type="button" class="peerPick" '+(many?'data-hub="fav"':'data-apt="'+esc(a.id)+'"')+'><span>'+(many?'찜한 집 '+W.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건')+'<small>'+esc(a.n)+(many?' 외 '+(W.length-1)+'곳':' 전용 '+arT(favArea(a))+' · '+favDiff(f)+(b&&!b.ok?' · 지금 예산으로는 부족해요':''))+'</small></span><i>보기</i></button>'})()}
   ${settled?settled+'<details class="otherHomes" data-k="other-homes"'+(OPEN.has('other-homes')?' open':'')+'><summary>다른 집 더 보기</summary>':''}
   ${`
-  ${pickOn?pickBar()+(townAsk()?'<p class="mixNote townLine">사는 곳이 여러 곳일 수 있어요. <button type="button" class="link" data-hd="area">고르기</button></p>':'')+budgetMix():''}
-  <div class="doorIntro"><h2>${heading}</h2>${!PRO?'<button type="button" data-aff="1">조건 검색</button>':pick?'<button type="button" data-hd="prio">순위 정하기</button>':''}</div>
-  ${pick?prioLine():''}${picks.length>1&&chosenRows.every(r=>r.dear)?'<p class="mixNote">모두 주변 비슷한 집보다 비싸게 팔렸어요. <span class="nb">지금은 기다려도 괜찮아요.</span></p>':''}
+  ${slim?homeTop():''}${pickOn?S(pickBar()+(townAsk()?'<p class="mixNote townLine">사는 곳이 여러 곳일 수 있어요. <button type="button" class="link" data-hd="area">고르기</button></p>':'')+budgetMix()):''}
+  ${slim&&pick?S(`<div class="doorIntro"><h2>${heading}</h2><button type="button" data-hd="prio">순위 정하기</button></div>`):`<div class="doorIntro"><h2>${heading}</h2>${!PRO?'<button type="button" data-aff="1">조건 검색</button>':pick?'<button type="button" data-hd="prio">순위 정하기</button>':''}</div>`}
+  ${S((pick?prioLine():'')+(picks.length>1&&chosenRows.every(r=>r.dear)?'<p class="mixNote">모두 주변 비슷한 집보다 비싸게 팔렸어요. <span class="nb">지금은 기다려도 괜찮아요.</span></p>':''))}
   ${pick?`<div class="doorTrack" role="region" aria-label="추천 단지" tabindex="0">
-    ${picks.map((a,i)=>`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
+    ${picks.map((a,i)=>slim?slimCard(a,i):`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
       ${lead(a,chosenRows[i].odd?oddKind(a)+' 값만 예산 안':chosenRows[i].tag)}
       <div class="trustBox">${trustNote(a,chosenRows[i],true)}</div>
       ${chosenRows[i].why.length?'<p class="tasteWhy">'+chosenRows[i].why.map(esc).join('<br>')+'</p>':''}
@@ -15011,8 +15032,7 @@ function doorsHome(recent,bar,search,note){
     </article>`).join('')}
   </div>
   ${picks.length>1?`<div class="doorDots" role="group" aria-label="추천 단지 선택"><button type="button" class="doorGo" data-doorgo="-1" aria-label="이전 집">‹<span class="goTx"> 이전 집</span></button><span class="doorAt" aria-live="polite">1 / ${picks.length}</span>${picks.map((a,i)=>`<button type="button" data-page-door="${i}" aria-label="${esc(a.n)} 전용 ${arT(a.ar)}" aria-current="${i===0}"></button>`).join('')}<button type="button" class="doorGo" data-doorgo="1" aria-label="다음 집"><span class="goTx">다음 집 </span>›</button></div>`:''}
-  ${low||!wayTop?way:''}
-  ${allRow(ranked.length,choice.near||0)}`:`  <div class="doorPanel">
+  ${S((low||!wayTop?way:'')+allRow(ranked.length,choice.near||0))}`:`  <div class="doorPanel">
     ${explore&&NAT||!explore&&stock.length?'':lead(sample)}
     ${explore&&!PRO?'':'<p class="doorWhy">'+reason+'</p>'}
     ${choice.relax?.length?'<div class="relaxWays" role="group" aria-label="조건 풀기"><p>하나만 풀어도 추천할 집이 있어요</p>'.replace('하나만 풀어도',choice.relax[0][0]==='all'?'조건을 모두 풀면':'하나만 풀어도')+choice.relax.map(([k,t,n])=>'<button type="button" data-relax="'+k+'"><span>'+t+' 조건 풀기</span><b>'+n.toLocaleString()+'곳</b></button>').join('')+'</div>':''}
@@ -15023,14 +15043,15 @@ function doorsHome(recent,bar,search,note){
   </div>
 `}`}
   ${settled?'</details>':''}
-  ${(low||!wayTop)&&!pick?way:''}
+  ${S(`  ${(low||!wayTop)&&!pick?way:''}
   ${rows?`<div class="hctitle"><b>보던 집 이어서 보기</b></div>${rows}`:''}
   ${personal?picksHTML():''}
   ${leaseRow(1)||leaseRow()}
   <button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>대출 계산, 상환 계획, 실거래 순위, 계약</small></span>${art('chevron-right')}</button>
   ${window.hcPlacement('main')}
   ${firstRun()?note:'<button type="button" class="link homeInfo" data-hd="info">자료 안내</button>'}
- </section>`
+`)}
+ </section>`)
 }
 
 
@@ -22035,6 +22056,61 @@ html[data-design] body #afForm details.walkFold{margin:8px 0 0!important;padding
 html[data-design] body #afForm details.walkFold>summary{min-height:44px;display:inline-flex;align-items:center;color:#A33A17;font-size:15px;cursor:pointer}
 html[data-design] body #afForm .afBasis{display:flex;align-items:center;margin:16px 0 0}
 html[data-design] body #afForm .searchGoal small.withLoan{display:block;font-size:13px;margin-top:2px}
+html[data-design] body #p-apt #firstHome.slimHome .homeTop{display:grid;gap:12px;margin:4px 0 16px}
+html[data-design] body #p-apt #firstHome.slimHome .homeBig{display:grid;gap:2px}
+html[data-design] body #p-apt #firstHome.slimHome .homeBig small{font-size:12px;color:#6B7684}
+html[data-design] body #p-apt #firstHome.slimHome .homeBig b{font-size:24px;line-height:1.25;font-weight:800;color:var(--ink,#191F28);letter-spacing:-.02em}
+html[data-design] body #p-apt #firstHome.slimHome .homeBig .withLoan{font-size:12px;color:#6B7684;display:flex;align-items:center}
+html[data-design] body #p-apt #firstHome.slimHome .homeCond{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 14px;border:1px solid #E5E8EB;border-radius:12px;background:#fff;font-size:14px;font-weight:600;color:var(--ink,#191F28);box-shadow:none}
+html[data-design] body #p-apt #firstHome.slimHome .homeCond span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html[data-design] body #p-apt #firstHome.slimHome .homeCond i{font-style:normal;color:#6B7684}
+html[data-design] body #p-apt #firstHome.slimHome .doorPanel.slim{padding:16px;border:1px solid #E5E8EB;border-radius:16px;background:#fff;box-shadow:none;gap:0}
+html[data-design] body #p-apt #firstHome.slimHome .slimTop{display:flex;align-items:center;gap:8px}
+html[data-design] body #p-apt #firstHome.slimHome .slimName{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:18px;font-weight:700;color:var(--ink,#191F28);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:none}
+html[data-design] body #p-apt #firstHome.slimHome .slimName.long{font-size:16px}
+html[data-design] body #p-apt #firstHome.slimHome .slimHeart{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#8B95A1;box-shadow:none}
+html[data-design] body #p-apt #firstHome.slimHome .slimHeart[aria-pressed=true]{color:#FF8F6B}
+html[data-design] body #p-apt #firstHome.slimHome .slimSub{margin:0;font-size:12px;color:#6B7684;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design] body #p-apt #firstHome.slimHome .slimPrice{margin:8px 0 0;font-size:14px;color:var(--ink,#191F28)}
+html[data-design] body #p-apt #firstHome.slimHome .slimPrice b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+html[data-design] body #p-apt #firstHome.slimHome .slimSrc{margin:2px 0 0;font-size:12px;color:#6B7684}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold{margin:8px 0 0!important;padding:0!important;border:0!important;border-top:1px solid #F2F4F6!important;background:none!important}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold>summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:#A33A17;cursor:pointer}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold .slimNo{min-height:44px}
+html[data-design] body #p-apt #firstHome.slimHome .doorPanel.slim .doorActions{margin-top:8px}
+html[data-design] body #p-apt #firstHome.slimHome .doorPanel.slim .doorActions button{width:100%;flex:1}
+html[data-design] body #p-apt #firstHome.slimHome .homeTop{margin-top:12px}
+html[data-design] body #p-apt #firstHome.slimHome details.homeMore{margin:16px 0 0!important;padding:0!important;border:0!important;border-top:1px solid #E5E8EB!important;background:none!important}
+html[data-design] body #p-apt #firstHome.slimHome details.homeMore>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer}
+html[data-design] body #p-apt #firstHome.slimHome details.homeMore>*:not(summary){margin-top:12px}
+html[data-design] body #p-apt #firstHome.slimHome .doorDots,html[data-design] body #p-apt #firstHome.slimHome .doorDots button,html[data-design] body #p-apt #firstHome.slimHome .doorDots .doorAt{font-size:14px}
+html[data-design] body #p-apt #firstHome.slimHome .doorPanel.slim .doorActions button{font-size:16px}
+html[data-design] body #p-apt #firstHome.slimHome>.doorIntro h2{font-size:16px}
+html[data-design] body #p-apt #firstHome.slimHome .doorTrack{display:block;overflow:visible;scroll-snap-type:none;background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:0 14px}
+html[data-design] body #p-apt #firstHome.slimHome .doorTrack .doorPanel.slim{position:relative;display:block;flex:none;width:auto;margin:0;padding:10px 0;border:0;border-radius:0;border-bottom:1px solid #F2F4F6;background:none;box-shadow:none}
+html[data-design] body #p-apt #firstHome.slimHome .doorTrack .doorPanel.slim:last-child{border-bottom:0;margin-right:0}
+html[data-design] body #p-apt #firstHome.slimHome .doorDots{display:none}
+html[data-design] body #p-apt #firstHome.slimHome .slimName{min-height:0;height:24px;font-size:16px;position:static}
+html[data-design] body #p-apt #firstHome.slimHome .slimName.long{font-size:15px}
+html[data-design] body #p-apt #firstHome.slimHome .slimName::after{content:"";position:absolute;inset:0 52px 26px 0}
+html[data-design] body #p-apt #firstHome.slimHome .slimTop{min-height:24px}
+html[data-design] body #p-apt #firstHome.slimHome .slimHeart{position:absolute;top:2px;right:-10px;z-index:1}
+html[data-design] body #p-apt #firstHome.slimHome .slimPrice{margin-top:4px}
+html[data-design] body #p-apt #firstHome.slimHome .slimPrice b{font-size:20px}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold{margin:2px 0 0!important;border-top:0!important}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold>summary{position:relative;min-height:0;height:20px;font-size:12px;color:#6B7684;justify-content:space-between}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold>summary::before{content:"";position:absolute;inset:-6px 0 -10px}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold[open]>summary{margin-bottom:8px}
+html[data-design] body #p-apt #firstHome.slimHome .slimAct{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+html[data-design] body #p-apt #firstHome.slimHome .slimAct .btn{min-height:44px}
+html[data-design] body #p-apt #firstHome.slimHome .homeTop{gap:8px;margin:8px 0 10px}
+html[data-design] body #p-apt #firstHome.slimHome .homeCond{min-height:38px;position:relative}
+html[data-design] body #p-apt #firstHome.slimHome .homeCond::before{content:"";position:absolute;inset:-3px 0}
+html[data-design] body #p-apt #firstHome.slimHome .doorTrack .doorPanel.slim{border-left:0!important;border-right:0!important;border-top:0!important;min-height:0!important}
+html[data-design] body #p-apt #firstHome.slimHome .slimTop{min-height:24px!important;height:24px}
+html[data-design] body #p-apt #firstHome.slimHome .slimName{min-height:0!important;height:24px!important}
+html[data-design] body #p-apt #firstHome.slimHome .slimFold>summary{min-height:0!important;height:20px!important;font-weight:400!important;padding:0!important}
+html[data-design] body #p-apt #firstHome.slimHome .slimPrice{line-height:1.3}
 </style>
 </body>
 </html>
