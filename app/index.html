@@ -2816,7 +2816,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.406</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.407</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2827,7 +2827,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.406</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.407</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3534,7 +3534,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.406.a03d6f568f1e';
+  const installed='v105.407.11520bada804';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7706,7 +7706,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.406';let isAdmin=false;
+const BUILD='v105.407';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9533,7 +9533,7 @@ function cardNote(a,row){
  const c=aClass(a),b=c.q?.best,nb=t=>'<span class="nb">'+t+'</span>',K=kbIn(a),d=K&&typedP(a)?c.P-K:0,{L:risk,v}=coldRisks(a,c,row),bad=risk[0]||'',
   good=v?.k==='cheap'?'주변 비슷한 집 '+(v.over===v.n?v.n+'곳 모두보다 싸요':v.n+'곳 중 '+v.over+'곳보다 싸요'):d<0?'희망 가격이 KB시세보다 '+kr(-d)+' 낮아요':row?.best?.length?row.best.join(' · '):[a.yr>1900&&homeAge(a)<=30&&!row?.pr?.some(x=>x.k==='age')?a.yr+'년 준공':'예산 안'].filter(Boolean).join(' · ');
  const pr=(row?.pr||[]).map((x,i)=>'<span class="prHit '+x.st+'"><i aria-hidden="true">'+({ok:'✓',no:'–',unk:'?'})[x.st]+'</i><span>'+nbs((i+1)+'순위 '+x.t)+'<span class="srOnly">'+({ok:' 맞아요',no:' 아쉬워요',unk:' 확인이 필요해요'})[x.st]+'</span></span></span>').join('');
- return (b?.ok&&knowsCash()?'<span class="cardPay">'+(b.amt?nb('준비할 현금 <b>'+kr(b.need)+'</b>')+' '+nb('+ 대출 <b>'+kr(b.amt)+'</b>')+' '+nb(PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))))+(b.five?' '+nb('(처음 5년)'):'')+(b.guess?' '+nb('(참고용)'):'')+(b.need>c.P-b.amt?'<small>'+dots([nb('세금·복비·등기비 '+kr(b.need-c.P+b.amt)+' 포함'),kbIn(a)?'':nb('KB시세 확인 전')])+'</small>':''):nb(cashBased()?'집에 쓸 돈으로 살 수 있어요':'대출이 없어도 되는 값이에요'))+'</span>':'')+pr+
+ return (b?.ok&&knowsCash()?'<span class="cardPay">'+(b.amt?nb('준비할 현금 <b>'+kr(b.need)+'</b>')+' '+nb('+ 대출 <b>'+kr(b.amt)+'</b>')+' '+nb(PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))))+(b.five?' '+nb('(처음 5년)'):'')+(b.guess?' '+nb('(참고용)'):'')+(b.need>c.P-b.amt?'<small>'+dots([nb('세금·복비·등기비 '+kr(b.need-c.P+b.amt)+' 포함'),kbIn(a)?'':nb('KB시세 확인 전 <button type="button" class="link" data-kbgo="'+esc(a.id)+'">입력하기</button>')])+'</small>':''):nb(cashBased()?'집에 쓸 돈으로 살 수 있어요':'대출이 없어도 되는 값이에요'))+'</span>':'')+pr+
   (bad?'<span class="cardPt"><b>조심할 점</b> '+nbs(bad)+'</span>':'')+'<span class="cardPt"><b>잘 맞는 점</b> '+nbs(good)+'</span>'
 }
 // 추천의 이유와 아쉬운 점은 확인된 사실로만 적는다. 모르는 것은 이유로 쓰지 않는다.
@@ -21111,7 +21111,7 @@ html[data-design] body .nearSales summary{min-height:48px;display:flex;align-ite
 .rankBox{margin:18px 0;padding:16px;background:#fff;border:1px solid var(--edge-card);border-radius:20px;color:#211D2C;word-break:keep-all}
 .rankTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rankTop h3{margin:0;font-size:1.125rem;font-weight:800}
 .rankTop select{min-height:44px;padding:0 10px;border:1px solid #C9CEDA;border-radius:12px;background:#fff;color:#211D2C;font-size:16px}
-.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html[data-design] body .cardPay small .link{font-size:13px!important;margin:-12px 0;color:#A33A17!important}
 .rankBox.rankBox button{font-family:inherit}
 .rankSeg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}:is(#p-apt #firstHome,body) .rankSeg button{flex:1;min-height:44px;border:1px solid #D9DCE5;border-radius:12px;background:#fff;color:#4E485E;font-size:15px;font-weight:600}
 :is(#p-apt #firstHome,body) .rankSeg button[aria-pressed=true]{background:var(--sec-soft);border-color:var(--sec);color:var(--sec-ink);font-weight:800}
@@ -21553,7 +21553,7 @@ html[data-design] body :is(.rankBox .dn,.rankBox .dn small,.chd .dn,.atop b u.dn
 html[data-design] body #sheet .loanBasis:not(:has(~ #loanError:not(:empty))):not(:has(~* .loanFields input[aria-invalid=true])){margin:12px 2px 4px;padding:0;border:0!important;background:none!important;box-shadow:none!important}#sheet .loanBasis>strong,#sheet .loanBasis>b{display:none!important}
 #sh:not([data-t=area]) .shTools>details[data-k^=share-opinion],#sh:not([data-t=info]) .lkm,#sh:is([data-t=info],[data-t=area]) .shTools>.abt{display:none!important}
 #sh:is([data-t=info],[data-t=area]) .shTools{border-top:0!important;margin-top:0!important;padding-top:0!important}
-.farJobs{margin:10px 0 14px}html[data-design] body .roadAsk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#A33A17;text-decoration:none;word-break:keep-all}.roadLine{display:block;margin:2px 0 6px;font-size:14px;line-height:1.5;color:#4E5968}.roadLine [data-road]{margin-right:8px}html[data-design] body .nearSales .roadAsk{width:100%;justify-content:flex-start!important;text-align:left!important;border-bottom:1px solid #EEF1F5}html[data-design] body .nearSales button:has(+.roadAsk){border-bottom:0;padding-bottom:0}.wishRoad b{color:#191F28}html[data-design] body .hf .roadAsk{min-height:0;padding:9px 0 9px 9px;margin:-9px 0;font-size:14px}html[data-design] body .farJobs button[aria-pressed=true]{background:#FFF0EB!important;box-shadow:inset 0 0 0 1px #A33A17}
+.farJobs{margin:10px 0 14px}html[data-design] body .roadAsk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#A33A17;text-decoration:none;word-break:keep-all}.roadLine{display:block;margin:2px 0 6px;font-size:14px;line-height:1.5;color:#4E5968}.roadLine [data-road]{margin-right:8px}html[data-design] body .nearSales .roadAsk{width:100%;justify-content:flex-start!important;text-align:left!important;border-bottom:1px solid #EEF1F5}html[data-design] body .nearSales button:has(+.roadAsk){border-bottom:0;padding-bottom:0}.wishRoad b{color:#191F28}html[data-design] body .hf .roadAsk{min-height:0;padding:9px 0 9px 9px;margin:-9px 0;font-size:14px}html[data-design] body .hf .hfD .roadAsk{padding:13px 0 13px 9px;margin:-13px 0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}html[data-design] body .farJobs button[aria-pressed=true]{background:#FFF0EB!important;box-shadow:inset 0 0 0 1px #A33A17}
 svg [hidden]{display:none!important}html[data-design] body small.favMoney{display:block!important}html[data-design] body small.favMoney>.favLoan{display:block!important}
 html[data-design] body #hero #gorm{white-space:normal;word-break:keep-all;line-height:1.4}.natLive>b i{background:#FF8F6B}.natLive em{color:#A33A17}
 @media(max-width:360px){html[data-design] body #p-us #usv .myQuick{padding:12px 4px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}html[data-design] body #p-us #usv .myQuick button{font-size:12px;padding-inline:0;white-space:nowrap}html[data-design] body #p-us #usv .myQuick button svg{width:40px!important;height:40px!important;padding:9px}}@media(max-width:360px){#p-us .myHub:has(.myQuick){container:myq/inline-size}@container myq (max-width:13em){#p-us #usv .myQuick{grid-template-columns:repeat(2,minmax(0,1fr))}}}

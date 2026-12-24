@@ -178,6 +178,7 @@ function buildingHTML(a,b){
 const KINDS=[
  ['b','버스정류장',NEAR],['y','유치원',WIDE],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],
  ['a','교과 학원',WIDE],['s','예체능 학원',WIDE],['gs','대형 매장'],['m','마트, 슈퍼',WIDE],['c','편의점',NEAR],['k','공원',WIDE]];
+const TOP=new Set(['b','es','m','d','k']);
 const lines=n=>({ready:n?.ok,big:n?.big,schools:n?.schools,kinder:n?.kinder,walk:n?.walk,of:k=>n?.got[k]||[]});
 function aroundHTML(a,n,b,I){
  const rough=a.spot===2,zone=b?.base?.zone,st=window.X_stnReady()?window.X_stnText(a):'';
@@ -187,20 +188,24 @@ function aroundHTML(a,n,b,I){
  const first=[row('지하철역',st?esc(st):'<em>'+esc(window.X_stnNone(a))+'</em>',(near?near+'도 걸어갈 수 있어요. ':'')+(walk.length?'출입구까지 1분에 67m로 걸을 때예요. 신호 기다리는 시간은 빠졌어요. 길 자료 © OpenStreetMap 기여자':'')+(rail?wrote(rail):''))];
  if(!n)return '<dl>'+(rail?row('지하철역',rail,'관리사무소가 적은 값이에요.'):'')+(bus?row('버스정류장',bus,'관리사무소가 적은 값이에요.'):'')+(zone?.length?row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'):'')+row('확인 필요','<em>둘레 시설</em>','이 집의 정확한 위치를 아직 찾지 못했어요. 지도에서 확인하세요.')+'</dl>';
  // 칸 자료에 아직 담기지 않은 종류는 "없음"이라고 하지 않는다. 종류마다 전국에 몇 곳인지는 index.json의 near.count에 있다.
+ // 자주 보는 여섯 가지(역, 버스, 초등학교, 마트, 의원, 공원)만 먼저 보이고 나머지는 접어 둔다. 줄은 하나도 없애지 않는다.
+ const rest=[],into=k=>TOP.has(k)?first:rest;
  const L=lines(n),more=[],left=[],held=k=>!I?.near?.count||I.near.count[k]>0;
  for(const [k,label,ring] of KINDS){
   const all=L.of(k),w=L.walk?.[k],known=k==='gh'||k==='gs'?L.big:/^[emh]s$/.test(k)?L.schools:k==='y'?L.kinder:L.ready&&held(k),x=all[0];
   if(!known){left.push(label);continue}
   if(k==='es'&&zone?.length)first.push(row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'));
   const say=k==='b'&&bus?wrote(bus):'';
-  if(!x){first.push(row(label,'<em>'+(ring?'1.5km':'10km')+' 안에 없음</em>',say));continue}
+  if(!x){into(k).push(row(label,'<em>'+(ring?'1.5km':'10km')+' 안에 없음</em>',say));continue}
   // 수를 셀 때도 화면에 적는 거리와 같은 눈금으로 끊는다. 1,020m를 "직선 약 1km"라고 적고 "반경 1km 안 없음"이라고 하지 않는다.
   const by=rough?100:50,within=y=>Math.round(y.m/by)*by<=ring,cnt=ring?all.filter(within).length:0,kids=k==='d'?all.find(y=>y.more):null,open=k==='y'?all.filter(y=>within(y)&&y.more).length:0;
-  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳'+(open?' (국공립 '+num(open)+'곳)':''):'없음'):k==='gs'?esc(x.more):'',kids?(kids===x?'소아청소년과 전문의가 있는 곳이에요':'소아청소년과 전문의 있음: '+esc(kids.name)+' '+far(kids.m,rough)):'',say,w?.length?'':(w?'걸어서 20분이 넘어 직선거리로 적었어요. ':'')+way(a,x,ring?'walk':'car','길찾기로 확인')].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):far(x.m,rough)));
+  // 직선거리로 적은 곳은 거리 글자가 그곳까지의 길찾기 링크다. 줄마다 "길찾기로 확인"을 되풀이하지 않는다.
+  into(k).push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳'+(open?' (국공립 '+num(open)+'곳)':''):'없음'):k==='gs'?esc(x.more):'',kids?(kids===x?'소아청소년과 전문의가 있는 곳이에요':'소아청소년과 전문의 있음: '+esc(kids.name)+' '+far(kids.m,rough)):'',say,w?.length||!w?'':'걸어서 20분이 넘어 직선거리로 적었어요.'].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):way(a,x,ring?'walk':'car',far(x.m,rough))||far(x.m,rough)));
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요.'+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.'+'</p><dl>'+first.join('')+'</dl>'+
+  (rest.length?fold(a,'rest','주변 시설 '+rest.length+'가지 더 보기','<dl>'+rest.join('')+'</dl>'):'')+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
 const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)':'')).join(', ');
