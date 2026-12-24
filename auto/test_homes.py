@@ -66,6 +66,19 @@ class Homes(unittest.TestCase):
             self.assertNotIn('heat',case({},[other],two))
             # It stays when it answers for both complexes (another size).
             self.assertEqual(case({},[dict(other,hh=2116)],two)['heat'],'개별난방')
+            # Another size, the same month of approval and more homes under the office: rented blocks or a block next door.
+            wide=dict(office,l='56-1',hh=360,park=396)
+            a=case({},[wide],reg);self.assertEqual((a['heat'],a['park'],a['hh']),('지역난방',1.1,300))
+            self.assertNotIn('heat',case({},[dict(wide,u='202107')],reg));self.assertNotIn('heat',case({},[dict(wide,hh=250)],reg))
+            # Another complex on the office's lot: the two together must make the office's count.
+            both=reg+[['56-1','한빛2차',1,1,60,'202106','','B']]
+            self.assertEqual(case({},[wide],both)['park'],1.1);self.assertNotIn('heat',case({},[wide],reg+[['56-1','늘푸른',1,4,673,'202106','','B']]))
+            # The building register's parking of this very lot comes before the office that answers for more lots.
+            data={('homes','11111'):{'1':['가동',reg]},('managed','11111'):[wide],('ledger','11111'):{'1':{'1':{'hh':300,'park':345}}}}
+            homes.table=lambda k,s:data.get((k,s),{});a=self.row(tr=[['26.01.01',3,1]]);homes.attach(a);self.assertEqual(a['park'],1.15)
+            data[('ledger','11111')]={'1':{'1':{'hh':900,'park':345}}};a=self.row(tr=[['26.01.01',3,1]]);homes.attach(a);self.assertEqual(a['park'],1.1)
+            # A register entry without a lot and an office without one (a complex sold under a block number).
+            self.assertEqual(case({'jb':'가-','yr':2021},[dict(wide,l='')],[['','한빛',1,3,300,'202106','','A'],['','다른새단지',1,2,500,'202301','','B']])['park'],1.1)
         finally:homes.table=old
     def test_two_towns_of_one_name_are_told_apart_by_the_lot(self):
         old=homes.table

@@ -75,15 +75,22 @@ def twin(m,e,codes):
     homes=table('homes',e['sg'])
     return bool(m.get('hh')) and any(r[0]!=e.get('jb') and r[4] and alike(r[4],m['hh']) and plain(r[1])==plain(m['n']) for c in codes for r in homes[c][1])
 
-def named(e,codes,hh):
+def named(e,codes,x=None):
     """An office typed on another lot than the sale reports use (rebuilt complexes, 산 lots: 서초그랑자이 is sold on 1757, its office says 1335).
     Linked only when it is the one office of the town with exactly this name and the same number of homes; a complex newer than the
-    register, whose homes are not known, needs the same year built. The rule is the app's (home-facts.js)."""
+    register, whose homes are not known, needs the same year built. With another number of homes it is still the complex's office when
+    the register entry `x` was approved for use in the same month and the office answers for more homes (rented blocks, a block on the
+    lot next door). Should another complex stand on the lot the office typed, the two together must make the office's count
+    (238 homes on 1560-61 and 136 on 1560-62 under one office of 374). The rule is the app's (namedOffice in home-facts.js)."""
     me=plain(e['n']);rows=[m for m in table('managed',e['sg']) or [] if m['b'] in codes and plain(m['n'])==me] if len(me)>1 else []
     if len(rows)!=1:return None
-    m=rows[0];year=int(str(m.get('u') or '0')[:4] or 0)
-    same=alike(hh,m['hh']) if hh and m.get('hh') else bool(e.get('yr') and year and abs(e['yr']-year)<=1)
-    return m if same else None
+    m=rows[0];year=int(str(m.get('u') or '0')[:4] or 0);hh=x[4] if x else None
+    if not (hh and m.get('hh')):return m if e.get('yr') and year and abs(e['yr']-year)<=1 else None
+    if alike(hh,m['hh']):return m
+    if not (x[5] and x[5]==m.get('u') and m['hh']>hh):return None
+    town=table('homes',e['sg']).get(m['b'])
+    beside=[r for r in (town[1] if town else []) if r[2]==1 and r[0]==m['l'] and r[0]!=e.get('jb')] if m.get('l') else []
+    return m if not beside or alike(hh+sum(r[4] or 0 for r in beside),m['hh']) else None
 
 def care(e,x=None):
     """Heating and parking reported by the management office. Used only when one complex has this town and lot.
@@ -96,7 +103,14 @@ def care(e,x=None):
     m=rows[0] if len(rows)==1 else None
     if m and other(m['n'],e['n']) and other(m['n'],x[1] if x else e['n']) and (
         bool(x and m.get('hh') and x[4] and m['hh']*1.5<x[4] and m.get('u') and x[5] and m['u']!=x[5]) or twin(m,e,codes)):m=None
-    return m or named(e,codes,x[4] if x else None)
+    return m or named(e,codes,x)
+
+def lot(e,x):
+    """What the building register has for this very lot (app/facts/ledger), or None. Left out when its count of homes is not the
+    complex's, since another building of the lot was mixed in. The rule is the app's (home-facts.js)."""
+    found=[v for v in ((table('ledger',e['sg']).get(c) or {}).get(e.get('jb')) for c in towns(e)) if v]
+    l=found[0] if len(found)==1 else None;hh=x[4] if x else None
+    return None if l and hh and l.get('hh') and abs(l['hh']-hh)>max(1,hh*.05) else l
 
 def count(m,x,top,sg):
     """Homes the office answers for. Offices type the number by hand and some are wrong (9 for 554, 2610 for 261):
@@ -123,7 +137,11 @@ def attach(e,villa=False):
     # Spaces per household, rounded down so that it never looks roomier than reported. The spaces are divided by the homes
     # the same office answers for. Above six a home the lot is shared with shops or a number was typed wrong, so nothing is written.
     n=count(m,x,h[0] if h else (m.get('top') or 0) if (m.get('top') or 0)<=85 else 0,e['sg']) if m else 0
-    if n and m.get('park') and m['park']/n<=6:e['park']=int(m['park']*100/n)/100
+    # An office found by name that answers for the lots next door as well: the register's parking of this very lot comes first.
+    own=lot(e,x) if m and m['l']!=e.get('jb') and x[4] and m.get('hh') and not alike(x[4],m['hh']) else None
+    if own and own.get('park'):
+        if own['park']/x[4]<=6:e['park']=int(own['park']*100/x[4])/100
+    elif n and m.get('park') and m['park']/n<=6:e['park']=int(m['park']*100/n)/100
     if h:
         sold=[t[1] for t in e['tr']]+[t[1] for z in e.get('sz',[]) for t in z[4]]
         # A sale above the registered height means the two sources disagree, so the height is not used.

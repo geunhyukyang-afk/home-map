@@ -18,7 +18,15 @@ assert.deepStrictEqual(T.townCodes({rg:'경기 가시 나동'},{1:['나동'],2:[
  assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,1446).l,'1335');assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,900),null);
  assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,null).l,'1335');assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2018},['1'],L,null),null);
  assert.strictEqual(N({n:'현대',jb:'3',yr:1990},['1'],L,300),null);assert.strictEqual(N({n:'한빛',jb:'3',yr:2000},['1'],L,100),null);
- assert.strictEqual(N({n:'(1)',jb:'3'},['1'],[{b:'1',l:'5',n:'1',hh:10}],10),null)}
+ assert.strictEqual(N({n:'(1)',jb:'3'},['1'],[{b:'1',l:'5',n:'1',hh:10}],10),null);
+ // 세대수가 달라도 사용승인 달이 같고 관리사무소가 더 많이 맡으면 잇는다. 관리사무소 지번에 다른 단지가 있으면 합친 수가 맞아야 한다
+ const W=[{b:'1',l:'1560-62',n:'아이원',hh:374,u:'200611'},{b:'1',l:'957',n:'늘푸른',hh:735,u:'199106'},{b:'1',l:'',n:'더베스트',hh:414,u:'202012'},{b:'1',l:'56-1',n:'리버',hh:606,u:'201802'},{b:'1',l:'443-2',n:'그랑블',hh:8,u:'202009'}];
+ const H={1:['가동',[['1560-61','아이원',1,4,238,'200611'],['1560-62','아이원',1,3,136,'200611'],['957','늘푸른',1,4,673,'199106'],['958','시영',1,6,615,'199106'],['','더베스트',1,3,360,'202012'],['','다른새단지',1,2,500,'202301'],['56-1','리버상가',2,1,9,'201802']]]};
+ const at=(n,jb,hh,built)=>N({n,jb,yr:Number(built.slice(0,4))},['1'],W,hh,{hh,built},H);
+ assert.strictEqual(at('아이원','1560-61',238,'200611').hh,374);assert.strictEqual(at('늘푸른','958',615,'199106'),null);
+ assert.strictEqual(at('더베스트','가-',360,'202012').hh,414);assert.strictEqual(at('리버','1553',502,'201802').hh,606);
+ assert.strictEqual(at('리버','1553',502,'201803'),null);assert.strictEqual(at('그랑블','949',280,'202009'),null);
+ assert.strictEqual(N({n:'리버',jb:'1553',yr:2018},['1'],W,502),null)}
 // 없는 값은 지어내지 않고 확인 필요에 모은다
 const none={base:null,m:null,l:null,fee:null,floor:null,soon:true},villa={ty:'빌라',n:'가',ar:50};
 assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));assert(/확인 필요/.test(T.storyHTML(villa,none,null)));
@@ -91,6 +99,13 @@ assert(/약국<\/dt>.*직선 약 1km.*반경 1km 안 1곳/s.test(T.aroundHTML(at
  // 단지의 일부만 맡은 관리사무소(임대동)의 값도 그대로 보이고, 맡은 세대수를 밝힌다
  const part=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:1369,no:1},m:{k:'A',hh:333,park:293,tel:'02-123-4567'},fee:money});
  assert(/02-123-4567/.test(part)&&/한 집에 0\.87대 \(관리사무소가 맡은 333세대 기준\)/.test(part)&&/한 집에 20만원/.test(part));
+ // 이름으로 이은 관리사무소가 옆 지번까지 맡았으면(far) 이 지번의 주차 대수와 승강기 수는 건축물대장 값을 쓰고, 대장에 없을 때만 관리사무소 값을 밝혀 적는다
+ {const far={...none,soon:false,far:true,base:{hh:58,no:1},m:{k:'A',n:'센트레빌',hh:147,park:159,lift:7,tel:'02-123-4567'},l:{hh:58,park:66,lift:3},fee:money},h=T.buildingHTML({n:'가'},far);
+  assert(/66대<small>한 집에 1\.13대<\/small>/.test(h)&&/승강기<\/dt><dd>3대/.test(h)&&/센트레빌 관리사무소가 맡은 147세대의 전체 금액을 나눈 값이라/.test(h)&&/02-123-4567/.test(h),h);
+  const bare=T.buildingHTML({n:'가'},{...far,l:{hh:58,lift:0}});
+  assert(/159대<small>한 집에 1\.08대 \(센트레빌 관리사무소가 맡은 147세대 기준\)<\/small>/.test(bare)&&/승강기<\/dt><dd>7대/.test(bare),bare);
+  // 같은 지번의 관리사무소(far가 아님)는 전과 같이 관리사무소 값을 먼저 쓴다
+  assert(/159대/.test(T.buildingHTML({n:'가'},{...far,far:false}))&&/승강기<\/dt><dd>7대/.test(T.buildingHTML({n:'가'},{...far,far:false})))}
  // 관리사무소가 세대수를 잘못 적은 단지: 자료를 만들 때 바로잡은 세대수(관리비의 여덟째 값)가 있으면 그 수로 나눈 관리비를 보이고, 주차도 그 수로 나눈다
  const fixed=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:554,no:1},m:{k:'A',hh:9,park:514,tel:'02-123-4567'},fee:[...money,554]});
  assert(/한 집에 20만원/.test(fixed)&&/전체 금액을 세대수로 나눈 값이라/.test(fixed)&&/514대<small>한 집에 0\.92대<\/small>/.test(fixed)&&!/관리사무소가 맡은/.test(fixed),fixed);
