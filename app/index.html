@@ -2464,7 +2464,9 @@ window.alert=m=>{
     try{
       let b=useRead();
       if(b&&b.d!==dayKey(Date.now())){sendUse(true);if(useRead())return;b=null}
-      b=b||{id:rnd()+rnd(),d:dayKey(Date.now()),t:Date.now(),m:{},r:{},a:{},e:{}};
+      if(!b){b={id:rnd()+rnd(),d:dayKey(Date.now()),t:Date.now(),m:{},r:{},a:{},e:{}};
+        // 쓰고 있는 앱 판: 기기 한 대가 하루에 한 번, 누구인지 없이 센다.
+        try{b.m['v:'+installed.split('.').slice(0,2).join('.')]=1}catch{}}
       if(kind==='a'||kind==='h'){
         const x=b.a[key]||[0,0,String(extra?.n||'').slice(0,40),String(extra?.rg||'').slice(0,40)];
         if(!b.a[key]&&Object.keys(b.a).length>=60)return;
@@ -7835,7 +7837,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.msg==='close'){store.set('hc-msg-x',id);msgShow();return}
  b.disabled=true;try{await window.hcMkt('mkt',false);msgShow();toast('광고 소식을 더 보내지 않을게요. '+new Date().toLocaleDateString('ko-KR')+' 수신 거부로 처리했어요')}catch{b.disabled=false;toast('처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요')}
 });
-let NTC=null;function ntcShow(){let e=$('ntc');if(!NTC||!NTC.text){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='ntc';e.style.cssText='margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:#e8f3ff;color:#1b64da;font-size:14px;font-weight:600;line-height:1.4;word-break:keep-all';const h=document.querySelector('.hd');if(h)h.insertAdjacentElement('afterend',e);else return}e.textContent='공지 · '+NTC.text}
+let NTC=null;function ntcShow(){let e=$('ntc');if(!NTC||!NTC.text||NTC.end&&Date.now()>NTC.end){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='ntc';e.style.cssText='margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:#e8f3ff;color:#1b64da;font-size:14px;font-weight:600;line-height:1.4;word-break:keep-all';const h=document.querySelector('.hd');if(h)h.insertAdjacentElement('afterend',e);else return}e.textContent='공지 · '+NTC.text}
 async function admDo(k){if(!isAdmin)return;const[c,id]=k.split(':');try{
   if(c==='adn'){const g=k=>($('adf-'+k)?.value||'').trim(),t=g('t');if(!t){toast('제목을 입력해 주세요');return}if(!g('off')||!g('reg')||!g('tel')){if(!confirm('중개소 매물 광고는 사무소 이름·등록번호·전화번호를 꼭 표시해야 해요. 중개소 광고가 아니면 계속하세요.'))return}
     const an=g('aptn'),ap=an?APT.find(a=>a.n===an)||APT.find(a=>a.n.includes(an)):null;if(an&&!ap){toast('그 이름의 단지를 찾지 못했어요');return}
