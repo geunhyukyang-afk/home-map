@@ -15,14 +15,13 @@
 const RULE=root.HMRules||(typeof require==='function'?require('./rules.js'):null);
 const BOND=RULE.v('bond');  // 날마다 바뀌는 값. rules.js에서 값과 날짜를 함께 고친다
 // [넘는 값, 기본보수, 넘는 돈의 1만분의 몇]
-const LAW=[[0,21,0],[5000,21,10],[10000,26,9],[30000,44,8],[50000,60,7],[100000,95,5],[200000,145,4],[2000000,865,1]];
+const REG=RULE.v('regFee'),LAW=REG.law;
 // [이 값부터, 특별시와 광역시, 그 밖] 1천분의 몇
-const HOME=[[60000,31,26],[26000,26,21],[16000,23,18],[10000,21,16],[5000,19,14],[2000,13,13]];
-const OFFI=[[25000,20,18],[13000,16,14],[1000,10,8]];
+const HOME=RULE.v('bondBuy').home,OFFI=RULE.v('bondBuy').offi;
 // 매입률이 낮은 "그 밖의 지역". 전남광주통합특별시(12)와 세종(36)은 높은 쪽으로 본다.
 const low=sg=>/^(41|4[3-8]|5[0-2])/.test(String(sg||''));
-function lawyer(P){let r=LAW[0];for(const t of LAW)if(P>t[0])r=t;return (r[1]+(P-r[0])*r[2]/1e4+9)*1.1}
-const stamp=(P,office)=>P>100000?35:P>10000?15:!office?0:P>5000?7:P>3000?4:P>1000?2:0;
+function lawyer(P){let r=LAW[0];for(const t of LAW)if(P>t[0])r=t;return (r[1]+(P-r[0])*r[2]/1e4+REG.lawAdd)*(1+REG.lawVat)}
+const stamp=(P,office)=>{const S=REG.stamp;return P>S[0][0]?S[0][1]:P>S[1][0]?S[1][1]:!office?0:(S.slice(2).find(t=>P>t[0])||[0,0])[1]};
 function bond(P,etc,office){
   const t=(office?OFFI:HOME).find(x=>P>=x[0]);if(!t)return 0;
   // 산 채권은 1만원 단위, 5천원 이상이면 올린다
@@ -35,7 +34,7 @@ function broker(P,ar,office){
 }
 // etc: 매입률이 낮은 지역이면 참. direct: 분양처럼 시행사와 바로 계약해 중개사가 없으면 참
 function fees(P,ar,{office=false,etc=false,direct=false}={}){
-  const b=direct?0:broker(P,ar,office),f={br:b,vat:b*RULE.v('broker').vat,law:lawyer(P),stamp:stamp(P,office),file:1.8,bond:bond(P,etc,office)};
+  const b=direct?0:broker(P,ar,office),f={br:b,vat:b*RULE.v('broker').vat,law:lawyer(P),stamp:stamp(P,office),file:REG.file,bond:bond(P,etc,office)};
   f.reg=f.law+f.stamp+f.file+f.bond;return f
 }
 // 인구감소지역 92곳(여건이 나아져 인구활력+지역으로 나뉜 영광군, 부산 동구, 대구 서구도 부칙 제3조로 지정이 이어진다)과 인구감소관심지역 18곳의 시군구 번호.
