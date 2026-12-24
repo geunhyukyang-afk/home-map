@@ -29,12 +29,13 @@ function bond(P,etc,office){
   return Math.round(P*t[etc?2:1]/1000)*BOND.rate/100
 }
 function broker(P,ar,office){
-  if(office)return P*(ar>85?.009:.005);
-  const e=P/10000;return e<.5?Math.min(P*.006,25):e<2?Math.min(P*.005,80):e<9?P*.004:e<12?P*.005:e<15?P*.006:P*.007
+  const B=RULE.v('broker');
+  if(office)return P*(ar>B.offiArea?B.offiBig:B.offi);
+  const r=B.home.find(t=>P<t[0]);return Math.min(P*r[1],r[2]||Infinity)
 }
 // etc: 매입률이 낮은 지역이면 참. direct: 분양처럼 시행사와 바로 계약해 중개사가 없으면 참
 function fees(P,ar,{office=false,etc=false,direct=false}={}){
-  const b=direct?0:broker(P,ar,office),f={br:b,vat:b*.1,law:lawyer(P),stamp:stamp(P,office),file:1.8,bond:bond(P,etc,office)};
+  const b=direct?0:broker(P,ar,office),f={br:b,vat:b*RULE.v('broker').vat,law:lawyer(P),stamp:stamp(P,office),file:1.8,bond:bond(P,etc,office)};
   f.reg=f.law+f.stamp+f.file+f.bond;return f
 }
 // 인구감소지역 92곳(여건이 나아져 인구활력+지역으로 나뉜 영광군, 부산 동구, 대구 서구도 부칙 제3조로 지정이 이어진다)과 인구감소관심지역 18곳의 시군구 번호.
