@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.437</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.438</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.437</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.438</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.437.c0604c02ba73';
+  const installed='v105.438.814b14c76ee9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7719,7 +7719,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.437';let isAdmin=false;
+const BUILD='v105.438';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12676,7 +12676,7 @@ function budgetMix(){
   holdSt()==='keep'?'<p class="mixNote">지금 집을 그대로 두면 <span class="nb">대출이 나오지 않아요.</span> <button type="button" class="link" data-hd="cond">조건 보기</button></p>':
   '<p class="mixNote">'+esc((window.X_budget?.calcReason?.()||'지금 소득과 빚으로는 받을 수 있는 대출이 없어요.'))+' <button type="button" class="link" data-myed="s0">확인하기</button></p>';
  // 홈에는 결과 두 줄만 두고, 막대와 비율, 계산은 "대출 조절"을 누르면 뜨는 창에 모은다.
- return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>'+(ask&&!CASHONLY?'내 돈으로':'예산')+' <span class="nb">최대 '+kr(P)+'</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">'+(o.amt>=lim-1?'대출 최대 ':'고른 대출 ')+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':own?'<p><span class="nb">대출 '+kr(own)+'으로는</span> <span class="nb">예산이 늘지 않아요</span></p>':lim>=100?'<p>대출 0%</p>':'')+'</div>'+say+
+ return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>내 돈으로 <span class="nb">'+kr(P)+'까지</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">'+(o.amt>=lim-1?'대출 최대 ':'고른 대출 ')+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':own?'<p><span class="nb">대출 '+kr(own)+'으로는</span> <span class="nb">예산이 늘지 않아요</span></p>':lim>=100?'<p>대출 0%</p>':'')+'</div>'+say+
   (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 입력하고 정확히 보기</button>':'')+'</section>'
 }
 function calcHTML(){
@@ -22161,6 +22161,36 @@ html[data-design] body #p-apt #firstHome.slimHome .slimTop{min-height:24px!impor
 html[data-design] body #p-apt #firstHome.slimHome .slimName{min-height:0!important;height:24px!important}
 html[data-design] body #p-apt #firstHome.slimHome .slimFold>summary{min-height:0!important;height:20px!important;font-weight:400!important;padding:0!important}
 html[data-design] body #p-apt #firstHome.slimHome .slimPrice{line-height:1.3}
+/* compact layer: 글자 세 단계(핵심 22~24, 본문 14, 보조 12), 낮은 단추, 얇은 선. 입력 칸만 16. */
+html[data-design] body :is(main,dialog) :is(p,li,dd,td,th,summary,button,a,label,figcaption,div,section,article,details,ul,ol,dl):not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){font-size:14px!important}
+html[data-design] body :is(main,dialog) :is(span,b,strong,em,i,u,time):not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){font-size:inherit!important}
+html[data-design] body :is(main,dialog) :is(h1,h2,h3,h4,h5):not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){font-size:16px!important;line-height:1.35!important;letter-spacing:-.01em}
+html[data-design] body :is(main,dialog) :is(small,dt,figcaption,.nt,.src,.mixNote,.slimSub,.withLoan,.doorDay,.srcLine):not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){font-size:12px!important;line-height:1.5!important}
+html[data-design] body :is(main,dialog) :is(small,dt,.nt,.src,.withLoan) :is(span,b,strong,em,i,u,a,button.link):not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){font-size:inherit!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(input,select,textarea){font-size:16px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(.homeBig b){font-size:24px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(.slimPrice b,.doorMoney,.keyNum,.contractHead>div>b){font-size:20px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) button.x{font-size:18px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .slimHeart{font-size:22px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .tq i{font-size:13px!important}
+html[data-design] body :is(main,dialog) *:not(#amgl *,.maplibregl-map *,.mapBox *,#unitMap *,#matchMap *,svg *){box-shadow:none!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(button,summary,a,input,select,textarea):focus-visible{outline:2px solid #FF8F6B!important;outline-offset:2px}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(.chip,.pickBar button,.homeKind button,.srt button){min-height:34px!important;height:34px!important;position:relative}
+html[data-design] body :is(main,dialog):not(#_):not(#__) :is(.chip,.pickBar button,.homeKind button,.srt button)::before{content:"";position:absolute;inset:-5px 0}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .pickBar{min-height:0!important;gap:6px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .homeKind{padding:3px!important;min-height:0!important;margin:8px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .findRow{margin-top:8px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .findRow :is(input,.topFind,label,.find){min-height:38px!important;height:38px!important;padding-top:0!important;padding-bottom:0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .allFn{min-height:52px!important;padding:8px 14px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .budMix{padding:12px!important;margin:8px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .afr{margin:12px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .doorIntro{margin:8px 0 6px!important;min-height:0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .guide{margin:8px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .myQuick button{min-height:56px!important;height:56px!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .lfc{min-height:52px!important;padding:6px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .day{min-height:60px!important;padding:4px 0!important}
+html[data-design] body :is(main,dialog):not(#_):not(#__) .areaPick button{min-height:48px!important;padding:6px 4px!important}
+html[data-design] body dialog{box-shadow:0 -4px 24px rgba(0,0,0,.12)!important}
 </style>
 </body>
 </html>
