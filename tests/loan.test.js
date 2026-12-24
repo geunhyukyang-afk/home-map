@@ -9,9 +9,10 @@ test('지역 종류와 소액임차보증금',()=>{
 });
 test('디딤돌 신혼: 평가액의 70%에서 소액임차보증금을 뺀다',()=>{
   const o=get({price:40000,couple:true,people:duo(4000,3000)},'디딤돌');
-  A.deepEqual([o.amt,o.r],[23200,3.8]);A.match(o.by,/4,800만/);
+  A.deepEqual([o.amt,o.r],[23200,3.5]);A.match(o.bs,/생애최초 신혼 금리/); // 생애최초 신혼가구 금리표는 0.3%p 낮다
+  A.equal(get({price:40000,couple:true,first:false,people:duo(4000,3000)},'디딤돌').r,3.8);A.match(o.by,/4,800만/);
   A.equal(get({price:40000,couple:true,people:duo(4000,3000),sg:'26350',zone:'local'},'디딤돌').less,29200); // 생애최초 80%. 보증에 못 들면 2,800만 공제
-  A.equal(get({price:40000,couple:true,people:duo(4000,3000),sg:'26350',zone:'local'},'디딤돌').r,3.6)
+  A.equal(get({price:40000,couple:true,people:duo(4000,3000),sg:'26350',zone:'local'},'디딤돌').r,3.3)
 });
 test('디딤돌 신혼: 합산을 넘어도 한 사람이 6천만 이하면 그 소득만으로, 최고 금리에 0.3%p',()=>{
   const o=get({couple:true,people:duo(6000,5000)},'디딤돌');A.equal(o.r,4.45);A.equal(o.test.inc,6000);
@@ -36,6 +37,8 @@ test('보금자리론: 규제지역 감액과 가산, 신혼 우대, 6억',()=>{
   A.deepEqual((({r,ltv,test})=>[r,ltv,test.limit])(get({...c,zone:'reg'},'보금자리론')),[5.4,.7,60]);
   A.equal(get({...c,people:duo(3500,3500)},'보금자리론').r,4.9);A.equal(get(c,'보금자리론').r,5.2);
   A.equal(get({...c,villa:true},'보금자리론').ltv,.65);
+  // 생애최초는 지방 아파트만 80%, 수도권과 규제지역은 70%
+  A.equal(get({...c,zone:'local'},'보금자리론').ltv,.8);A.equal(get({...c,zone:'local',first:false},'보금자리론').ltv,.7);A.equal(get({...c,zone:'local',villa:true},'보금자리론').ltv,.65);A.equal(get(c,'보금자리론').ltv,.7);
   A.match(get({...c,price:60001},'보금자리론').why,/6억/);A.match(get({...c,price:58000,value:61000},'보금자리론').why,/6억/)
 });
 test('은행: 지역과 집값에 따른 LTV와 한도',()=>{
