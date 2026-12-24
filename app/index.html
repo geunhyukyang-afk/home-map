@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.420</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.421</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.420</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.421</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.420.85d590b82423';
+  const installed='v105.421.7c6e020766fd';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4137,7 +4137,9 @@ const tags=x=>{const e=elig(x),no=e.r.filter(r=>r.st==='no').map(r=>r.w),t=[];
 const subOld=x=>`${x.comp?` · <span class="cp ${x.comp.lv}">${esc(x.comp.head.split(' · ')[0])}</span>`:''}${(e=>e.r.every(r=>r.st==='no')?' · <span class="cp hot">'+(soloOn()?'':'2인 모두 ')+'해당 없음</span>':e.r.some(r=>r.st==='no')?` · <span class="cp hot">${e.r.filter(r=>r.st==='no').map(r=>r.w).join('·')} 해당 안 됨</span>`:'')(elig(x))}${(()=>{const ls=WHO.filter(w=>cmt(x,w)).map(w=>over(x,w)?`<span class="cp hot">${esc(cmLine(x,w))}</span>`:esc(cmLine(x,w)));return ls.length?' · 출근 '+ls.join(' · '):''})()} ${usTags(x.id)}`;
 const labOf=n=>n.t?`<span class="lab ${n.c}">${esc(n.t)}</span>`:'';
 // bare: 묶음 제목이 이미 말한 단계 딱지는 줄마다 되풀이하지 않는다.
-const row=(x,right,ended=false,bare=false)=>`<button class="row" data-open="${x.id}"${bare?' data-nod':''}><span>${bare?'':entryBadge(x)}<span class="tt">${esc(x.t)}</span><span class="ss">${sub(x)}</span>${ended===true?'<span class="tg">'+usTags(x.id)+'</span>':tags(x)}</span>${right}</button>`;
+// 접수가 끝난 공고는 "접수 종료"와 다음 일정 딱지가 따로 보이면 서로 어긋나 보여서 한 줄로 잇는다.
+const closedOne=window.X_closedOne=(x,right)=>{const m=/<span class="lab[^"]*">([^<]*)<\/span>/.exec(right||'');return m&&entryPhase(x).key==='closed'?['<span class="entryPhase closed">접수는 끝났어요 · '+m[1].replace(/^서류(접수|제출)\(대상자만\)/,'대상자 서류$1')+'</span>',right.replace(m[0],'')]:null};
+const row=(x,right,ended=false,bare=false,one=bare?null:closedOne(x,right))=>`<button class="row" data-open="${x.id}"${bare?' data-nod':''}><span>${bare?'':one?one[0]:entryBadge(x)}<span class="tt">${esc(x.t)}</span><span class="ss">${sub(x)}</span>${ended===true?'<span class="tg">'+usTags(x.id)+'</span>':tags(x)}</span>${one?one[1]:right}</button>`;
 
 // 접수가 끝난 공고의 발표·계약은 접어 두고, 내가 신청한 공고만 바로 보여 준다.
 const dayBox=e=>entryPhase(e.x).key!=='closed'&&!/발표|계약/.test(e.lab)||people().some(u=>mk(u,e.x.id).a);
@@ -7010,7 +7012,10 @@ function myTop(det=''){
 const bkHTML=()=>(has=>`<details class="more" data-k="my-bk"${OPEN.has('my-bk')?' open':''}><summary>자료 보관·되돌리기</summary><div class="mb"><p class="nt" style="margin:0 0 8px">${!has?'받아 둔 파일이 있으면 되돌릴 수 있어요.':(window.hcGuest?.()?'입력한 조건, 찜, 메모, 체크한 내용을 파일로 받아요. 사진은 담기지 않아요.':'소득과 집 찾기 조건을 파일로 받아요. 찜과 메모는 계정에 저장돼 있어요.')+' 소득과 모은 돈이 들어 있으니 다른 사람에게 보내지 마세요.'}</p><div style="display:flex;gap:8px">${has?'<button class="btn" data-bk="out" style="flex:1;border:0">내 자료 내려받기</button>':''}<label for="bkfile" class="btn" style="flex:1;border:0;background:var(--soft);color:var(--ink);text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer">파일로 되돌리기</label></div>${has?'<button class="seg" data-xhbk="lock" style="width:100%;margin-top:8px">비밀번호로 잠가서 내려받기</button><p class="nt" style="margin:8px 0 0">잠근 파일은 비밀번호를 알아야 열려요. 되돌릴 때도 비밀번호를 물어요.</p>':''}</div></details>`)(!!PRO||!!window.hcFilePart?.());
 const SETIN=['own','my-bk','hp-n','hp-f'];
 const wordsRow=()=>window.X_terms?'<div class="myl"><button type="button" class="myr" data-words>'+hubIcon('book')+'<span>부동산 용어 모음</span><b>›</b></button></div>':'';
-const setHTML=()=>'<section class="setList"><h3>설정과 도움</h3>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b>›</b></button></div>'+helpHTML()+(PRO?.own?'':ownHTML())+'</section>'+newsHTML();
+// 마이는 내 정보 세 줄이 먼저 보이게, 설정과 도움은 "더 많은 기능" 한 줄로 접어 둔다. 안의 것을 바로 열어야 하면 함께 펼친다.
+const setOpen=()=>OPEN.has('my-set')||SETIN.some(k=>OPEN.has(k));
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-setmore]');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';on?OPEN.add('my-set'):(OPEN.delete('my-set'),SETIN.forEach(k=>OPEN.delete(k)));b.setAttribute('aria-expanded',String(on));b.closest('.setList').classList.toggle('shut',!on)});
+const setHTML=()=>'<section class="setList'+(setOpen()?'':' shut')+'"><button type="button" class="setMore" data-setmore aria-expanded="'+setOpen()+'"><span><b>더 많은 기능</b><small>설정과 도움 · 용어 모음, 문의, 자주 묻는 질문</small></span><i aria-hidden="true"></i></button>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b>›</b></button></div>'+helpHTML()+(PRO?.own?'':ownHTML())+'</section>'+newsHTML();
 window.X_bkHTML=()=>bkHTML();
 const mySet=()=>'';
 function renderUs(){
@@ -7709,7 +7714,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.420';let isAdmin=false;
+const BUILD='v105.421';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9797,8 +9802,9 @@ function recAllBtn(n){
 function areaGrid(home,work){
  const quick=[home.length&&['home','사는 곳 근처',home],work.length&&['work','직장 근처',work]].filter(Boolean);
  return '<div class="areaPick areaIn">'+quick.map(([k,t,L])=>'<button type="button" data-near="'+k+'"><b>'+t+'</b><small>'+esc(areaLabel(L[0]).split(' ').at(-1))+(L.length>1?' 외 '+(L.length-1)+'곳':'')+'</small></button>').join('')+
-  areaList('',AF.kind==='villa'?'villa':'apt').map(x=>'<button type="button" data-setrg="'+esc(x.name)+'" aria-pressed="'+AF.rg.includes(x.name)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'<button type="button" data-aff="area"><b>시군구로 고르기</b><small>여러 곳 함께</small></button></div>'
+  (L=>{const all=OPEN.has('area-all')||L.length<=7;return L.map((x,i)=>'<button type="button" data-setrg="'+esc(x.name)+'" aria-pressed="'+AF.rg.includes(x.name)+'"'+(all||i<6||AF.rg.includes(x.name)?'':' hidden')+'><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+(all?'':'<button type="button" class="areaAllGo" data-areaall aria-expanded="false"><b>전체 지역 보기</b><small>'+(L.length-6)+'곳 더</small></button>')})(areaList('',AF.kind==='villa'?'villa':'apt'))+'<button type="button" data-aff="area"><b>시군구로 고르기</b><small>여러 곳 함께</small></button></div>'
 }
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-areaall]');if(!b)return;OPEN.add('area-all');const box=b.closest('.areaPick');box.querySelectorAll('[data-setrg][hidden]').forEach(x=>x.hidden=false);const first=box.querySelectorAll('[data-setrg]')[6];b.remove();first?.focus({preventScroll:true})});
 // 고른 지역에 걸어갈 역이 하나도 없으면 역으로 고르게 하지 않는다.
 const stnAny=()=>{if(!STN)return true;const L=APT.filter(a=>a.exact&&inRg(a));return !L.length||L.some(a=>walkOf(a)?.length)};
 function prioHTML(){
@@ -19671,8 +19677,8 @@ function cityArt(seed){
   return s+`<path fill="${trees}" d="M0 202Q260 183 520 209V224H0Z"/></svg>`}
 const stepLine=x=>{if(nSec==='발표일'){const a=annStep(x);if(a)return a[0]+' · '+a[1].replace(/-/g,'.')}
   const st=NX.nextStep(x);return st?st[0]+' · '+st[1].replace(/-/g,'.')+(st[2]&&st[2]!==st[1]?' ~ '+dot(st[2]):''):''};
-function card(x,i,labHTML,cgHTML,bare){const hero=i<2,sl=stepLine(x);
-  return `<article class="x-nc${hero?' x-nc-h':''}">${hero?`<div class="x-nc-art">${cityArt(i+1)}<small>예시 그림</small></div>`:''}<button class="x-nc-b" data-open="${esc(x.id)}">${bare?'':NX.entryBadge(x)}<span class="x-nc-m">${esc(x.ag)} · ${esc(x.ty)} · ${esc(x.reg)}</span><strong>${esc(x.t)}</strong>${sl?`<span class="x-nc-d">${esc(sl)}</span>`:''}<span class="x-nc-t">${labHTML}${cgHTML}</span></button>${BM(x.id,fav(x.id),x.t)}</article>`}
+function card(x,i,labHTML,cgHTML,bare){const hero=i<2,sl=stepLine(x),one=bare?null:window.X_closedOne?.(x,labHTML);if(one)labHTML=one[1];
+  return `<article class="x-nc${hero?' x-nc-h':''}">${hero?`<div class="x-nc-art">${cityArt(i+1)}<small>예시 그림</small></div>`:''}<button class="x-nc-b" data-open="${esc(x.id)}">${bare?'':one?one[0]:NX.entryBadge(x)}<span class="x-nc-m">${esc(x.ag)} · ${esc(x.ty)} · ${esc(x.reg)}</span><strong>${esc(x.t)}</strong>${sl?`<span class="x-nc-d">${esc(sl)}</span>`:''}<span class="x-nc-t">${labHTML}${cgHTML}</span></button>${BM(x.id,fav(x.id),x.t)}</article>`}
 function topBar(){const el=$('x-all-top');if(!el)return;
   if(!el.firstChild)el.innerHTML=`<form class="x-nq" id="x-nq" role="search"><input id="x-nqi" type="search" enterkeyhint="search" autocomplete="off" aria-label="공고 찾기" placeholder="공고 이름이나 지역"><button type="button" id="x-ncond" data-hd="apmore" aria-haspopup="dialog">조건</button></form><div id="allPick"></div><div class="x-ninfo"><span id="x-ncnt" role="status"></span><button type="button" id="x-nclr">처음으로</button></div><p class="x-nhint" id="x-nhint" hidden></p>`;
   const sort=window.X_apSort(),n=(nSec!=='전체')+!!sort;
@@ -21792,6 +21798,7 @@ html[data-design] body #p-apt #firstHome .doorDots .doorGo{display:inline-flex;a
 #p-apt #firstHome .doorDots .doorGo:after{content:none}html[data-design] body #p-apt #firstHome .doorDots .doorGo:disabled{color:#B0B8C1}
 }
 .allRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}.twoDoors .allRow .areaAll{margin-top:0;min-width:0}.allRow .areaAll span{font-size:14px;word-break:keep-all;text-align:left}.mixNote.allSay{margin:8px 2px 0;font-size:13px;line-height:1.5;color:#4E5968}
+#p-apt #firstHome .areaPick [hidden]{display:none!important}
 #p-apt #firstHome .doorTrack~.guide,#p-apt #firstHome .doorDots~.guide{margin-top:8px}
 
 html[data-design] body #p-apt #firstHome details.cardMore{margin:0!important;padding:0!important;border:0!important;background:none!important}html[data-design] body #p-apt #firstHome details.cardMore>summary:after{content:none!important}
@@ -21804,6 +21811,10 @@ html[data-design] body #p-apt #firstHome details.cardFold{margin:2px 0 0!importa
 html[data-design] body #p-apt .locRow details.locMore{margin:4px 0 0!important;padding:0!important;border:0!important;background:none!important}
 .locMore>summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#A33A17;cursor:pointer}
 .locMore>div small{display:block;margin:4px 0 8px;word-break:keep-all}#p-apt .mapResults .locRow>button small:last-child{margin-bottom:0}
+
+html[data-design] body #p-us #usv .setList>.setMore{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:56px;padding:8px 16px!important;text-align:left;background:#fff!important;border:1px solid #E5E8EB!important;border-radius:16px!important;color:#191F28!important;box-shadow:none!important}
+.setMore b{display:block;font-size:16px;font-weight:700}.setMore small{display:block;font-size:13px;color:#4E5968;font-weight:500;word-break:keep-all}.setMore i{flex:none;width:8px;height:8px;border-right:2px solid #4E5968;border-bottom:2px solid #4E5968;transform:rotate(45deg);margin:-4px 6px 0 0}.setMore[aria-expanded=true] i{transform:rotate(-135deg);margin-top:4px}
+html[data-design] body #p-us #usv .setList.shut>:not(.setMore){display:none!important}.setList:not(.shut)>.setMore{margin-bottom:8px!important}html[data-design] body #p-us #usv .setList>.setMore+*{border-radius:16px 16px 0 0!important}
 </style>
 </body>
 </html>
