@@ -54,7 +54,7 @@ test('은행 한도까지 빌리면 심사 비율이 40%를 넘지 않고, 100�
     const o=get({price:150000,people:solo(6000),zone,debt},'은행');
     A.equal(o.by,'소득 기준');A.ok(L.share(o)<=40+1e-9);A.ok(L.share(o,o.amt+100)>40)
   }
-  A.match(get({people:solo(3000),debt:200},'은행').why,/갚는 대출/)
+  A.match(get({people:solo(3000),debt:200},'은행').why,/갚고 있는 대출/)
 });
 test('소득이 없으면 숫자를 만들지 않는다',()=>{for(const o of L.offers({...base,price:20000,people:solo(0)}))A.equal(o.amt+o.why,'0연봉을 넣어야 해요')});
 test('방 공제: 상품과 지역마다 빼는지, 안 뺄 때의 한도',()=>{
