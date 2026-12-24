@@ -109,12 +109,6 @@ def main():
     made,stamp=publish(codes,now,done,stamp)
     index=dict(years=done,stamp=stamp,at=now.strftime('%y.%m.%d'))
     if made:write(OUT/'index.json',index)
-    # 등기일을 앱에 보일 수 있는지 알기 위해, 받은 자료에 그 항목이 채워져 오는지 건수만 적는다.
-    seen=collections.Counter()
-    for p in sorted(Path('auto/x').glob(f'11680-{now.year}*.xml')):
-        for it in parse(p.read_bytes())[2]:
-            tag=it.find('rgstDate');seen['항목 없음' if tag is None else '등기일 있음' if (tag.text or '').strip() else '빈칸']+=1
-    print('등기일 확인',dict(seen),flush=True)
     print('남은 달',len(todo)-counts['ok'],'이번',dict(counts),*why[:1],'게시한 파일',made,{y:len(v) for y,v in done.items()},flush=True)
 
 if __name__=='__main__':main()

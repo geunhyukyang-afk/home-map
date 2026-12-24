@@ -1,7 +1,7 @@
 """거래가 많은 면적에서 석 달치가 모두 남고, 덜어 낸 만큼 1년 숫자가 따로 남는지 본다."""
 import unittest
 from datetime import date,timedelta
-from areas import by_area,text
+from areas import by_area,text,trade
 
 TODAY=date(2026,12,23)
 def sale(back,price,area=84.0,floor=5,direct=False):return (area,price,2000,floor,text(TODAY-timedelta(days=back)),direct)
@@ -24,5 +24,8 @@ class Areas(unittest.TestCase):
         rest=by_area(rows,TODAY)[2]
         self.assertEqual(rest[0][0],59.0);self.assertEqual(rest[0][5][0],29)
         self.assertEqual(len(by_area(rows+[sale(1,500,40.0)],TODAY)[2][0]),5)
+    def test_registered_sale_is_marked_after_direct(self):
+        r=sale(1,1000);self.assertEqual(trade(r)[3:],[])
+        self.assertEqual([trade(r[:5]+(d,g))[3:] for d,g in ((False,True),(True,True),(True,False))],[[0,1],[1,1],[1]])
 
 if __name__=='__main__':unittest.main()
