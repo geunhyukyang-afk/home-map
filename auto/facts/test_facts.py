@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,kapt,ledger,near,prices,renew,spots,stations,walk,zones
+import build,kapt,ledger,near,office,prices,renew,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -67,12 +67,66 @@ class Managed(unittest.TestCase):
         r=lambda m,a,b,c:{'단지코드':'A1','발생년월(YYYYMM)':m,'공용관리비(합계)':a,'개별사용료계':b,'장충금 월부과액':c}
         out=kapt.fees([r('202601','1.0E6','500000','100000'),r('202602','1200000','500000','0'),r('202603','1000000','90000000','0'),r('202604','1000000','0','0')],{'A1':10})
         self.assertEqual(out,{'A1':['202602',120000,50000,0,[160000,'202601'],[170000,'202602'],2]})
+    def test_floors_typed_wrong_are_left_out(self):
+        # 200 for 20: the height the building register states is used; a height no home reaches and 21 basements are not written.
+        r=self.row();r.update({'최고층수':'200','최고층수(건축물대장상)':'18','지하층수':'2'});self.assertEqual([kapt.complex(r,P)[k] for k in ('top','low')],[18,2])
+        r=self.row();r.update({'최고층수':'1','최고층수(건축물대장상)':'27','지하층수':'21'});row=kapt.complex(r,P);self.assertEqual(row['top'],27);self.assertNotIn('low',row)
+        r=self.row();r.update({'최고층수':'130','지하층수':''});self.assertNotIn('top',kapt.complex(r,P))
+        r=self.row();r.update({'최고층수':'15','최고층수(건축물대장상)':'150'});self.assertEqual(kapt.complex(r,P)['top'],15)
+        # The two columns: the higher one, unless it is the mistake.
+        for office,register,top in ((30,35,35),(49,48,49),(12,14,14),(1,16,16),(4,1,4),(10,1,10),(50,5,5),(34,13,34),(None,28,28),(15,None,15),(0,0,None),(200,None,None)):
+            self.assertEqual(kapt.tallest(office,register),top,(office,register))
+    def test_a_count_of_homes_typed_wrong_is_set_right_by_the_register_when_the_television_fee_agrees(self):
+        r=lambda k,m,tv:{'단지코드':k,'발생년월(YYYYMM)':m,'공용관리비(합계)':'110800000','개별사용료계':'55400000','장충금 월부과액':'0','TV수신료':tv}
+        three=lambda k,tv:[r(k,m,tv) for m in ('202601','202602','202603')]
+        # Nine homes on paper, 405 paying for television, 554 in the register: the bills are shared by 554.
+        out=kapt.fees(three('A1','1012500'),{'A1':9},{'A1':554});self.assertEqual(out['A1'][1:4]+out['A1'][7:],[200000,100000,0,554])
+        # Ten times too many: 2610 typed for 261, and 206 homes pay.
+        out=kapt.fees(three('A2','515000'),{'A2':2610},{'A2':261});self.assertEqual(out['A2'][7],261);self.assertEqual(out['A2'][1],424500)
+        # An office that also answers for the lots next door has more homes than the register's one entry, and they all pay.
+        out=kapt.fees(three('A3','2250000'),{'A3':960},{'A3':320});self.assertEqual(len(out['A3']),7);self.assertEqual(out['A3'][1],115400)
+        # Nothing to set the count right with, and no amount a home could pay comes out: nothing is divided.
+        self.assertEqual(kapt.fees(three('A4','1012500'),{'A4':9}),{'A4':0})
+        # More pay than counted: shops or offices may share the bills. The amount stays and is marked, however many more pay.
+        out=kapt.fees(three('A5','4392500'),{'A5':440},{'A5':440});self.assertEqual([out['A5'][1]]+out['A5'][7:],[251800,0,1])
+        out=kapt.fees(three('A6','900000'),{'A6':299},{'A6':299});self.assertEqual(out['A6'][7:],[0,1])
+        # Under a fifth of the register's homes and no television fee to check with: 0 when no amount a home could pay comes out,
+        # but the office of a small part of the complex (100 rented homes of 617) keeps its amount.
+        self.assertEqual(kapt.fees([r('A7','202601','')],{'A7':8},{'A7':617}),{'A7':0})
+        out=kapt.fees([dict(r('A9','202601',''),**{'공용관리비(합계)':'11080000','개별사용료계':'5540000'})],{'A9':100},{'A9':617});self.assertEqual((out['A9'][1],len(out['A9'])),(110800,7))
+        # One month of television fees proves nothing.
+        out=kapt.fees([r('A8','202601','5000000')],{'A8':100});self.assertEqual(len(out['A8']),7)
+    def test_office_of_another_complex_on_the_lot(self):
+        x=lambda name,hh,used,kind=1:['26',name,kind,16,hh,used,'',1]
+        # Another complex: under two thirds of the homes, another month, another name
+        self.assertFalse(kapt.whole({'n':'장미3차','hh':120,'u':'197908'},[x('장미2',1302,'198408')]))
+        self.assertFalse(kapt.whole({'n':'양지마을 금호 6단지 아파트','hh':158,'u':'199204'},[x('양지마을(1단지)(금호)',918,'199303')]))
+        self.assertFalse(kapt.whole({'n':'밀양대우아파트','hh':450,'u':'199406'},[x('유성청구타운',950,'199905')]))
+        # A part of the complex, an office for more lots, and a count typed wrong stay
+        self.assertTrue(kapt.whole({'n':'평화주공2단지아파트','hh':1350,'u':'199110'},[x('평화주공1,2',2118,'199204')]))
+        self.assertTrue(kapt.whole({'n':'왕십리텐즈힐1단지(임대)','hh':333,'u':'201504'},[x('텐즈힐(1단지)',1369,'201504')]))
+        self.assertTrue(kapt.whole({'n':'한라궁전 B동 아파트','hh':119,'u':'198912'},[x('한라궁전맨션',208,'199204')]))
+        self.assertTrue(kapt.whole({'n':'라이프,청구,신동아','hh':960,'u':'199303'},[x('라이프',320,'199210')]))
+        self.assertTrue(kapt.whole({'n':'원효산호','hh':9,'u':'197704'},[x('산호',554,'197704')]))
+        self.assertTrue(kapt.whole({'n':'가','hh':9},[]));self.assertTrue(kapt.whole({'n':'가','hh':9,'u':'1'},[x('나',500,'2'),x('다',400,'2')]))
+        # The register's entry for the same building: one apartment entry of the same month
+        self.assertEqual(kapt.same({'u':'197704'},[x('산호',554,'197704'),x('산호빌라',8,'197704',3)])[4],554)
+        self.assertIsNone(kapt.same({'u':'197704'},[x('산호',554,'197705')]));self.assertIsNone(kapt.same({},[x('산호',554,'')]));self.assertIsNone(kapt.same({'u':'1'},[x('가',5,'1'),x('나',6,'1')]))
 class Ledger(unittest.TestCase):
     def row(self,bun,ji='',**k):return dict(dict(platGbCd='0',bun=bun,ji=ji,mainAtchGbCd='0',mainPurpsCdNm='공동주택',hhldCnt=8,grndFlrCnt=5,ugrndFlrCnt=0,rideUseElvtCnt=0,oudrAutoUtcnt=6,
         useAprDay='20200907',strctCdNm='철근콘크리트구조',rserthqkDsgnApplyYn='1'),**k)
     def test_only_the_home_counts(self):
         rows=[self.row('0024','0019'),self.row('0024','0019',mainPurpsCdNm='제1종근린생활시설',hhldCnt=0,rideUseElvtCnt=3),self.row('0024','0019',mainAtchGbCd='1',oudrAutoUtcnt=9)]
         self.assertEqual(ledger.summary(rows),dict(d=1,top=5,lift=0,hh=8,park=6,u='202009',frame='철근콘크리트',quake=1));self.assertIsNone(ledger.summary(rows[1:2]))
+    def test_parking_of_the_whole_complex_written_in_every_building(self):
+        # Nine buildings of 160 homes, each entry with the 2,892 spaces of the complex
+        self.assertEqual(ledger.summary([self.row('1757',hhldCnt=160,oudrAutoUtcnt=0,indrAutoUtcnt=2892) for i in range(9)])['park'],2892)
+        # Twin buildings with their own six spaces each, and buildings that differ, are added up
+        self.assertEqual(ledger.summary([self.row('1'),self.row('1')])['park'],12)
+        self.assertEqual(ledger.summary([self.row('1',hhldCnt=10,oudrAutoUtcnt=700),self.row('1',hhldCnt=10,oudrAutoUtcnt=100)])['park'],800)
+        # What was written before: 26,028 over nine buildings looks like one total nine times, so the lot is asked again
+        self.assertTrue(ledger.repeated(dict(d=9,park=26028,hh=1446)));self.assertTrue(ledger.repeated(dict(d=4,park=192,hh=48)))
+        self.assertFalse(ledger.repeated(dict(d=2,park=12,hh=16)));self.assertFalse(ledger.repeated(dict(d=1,park=425,hh=48)));self.assertFalse(ledger.repeated(dict(d=3,park=305,hh=96)))
     def test_whole_town_only_when_cheaper(self):
         rows=[self.row(str(i).zfill(4)) for i in range(1,8)];asked=[]
         def call(town,page,**lot):
@@ -92,6 +146,15 @@ class Near(unittest.TestCase):
         self.assertEqual((s('슈퍼마켓','청구마트'),s('슈퍼마켓','롯데마트문화비'),s('편의점','씨유')),(('m','청구마트'),None,('c','씨유')))
         self.assertEqual(near.clinic('(의)서일의료재단기장병원'),'기장병원')
         self.assertEqual((s('입시·교과학원','가수학'),s('음악학원','나피아노'),s('요가/필라테스 학원','다'),s('컴퓨터 학원','업소명없음')),(('a','가수학'),('s','나피아노'),None,None))
+    def test_kindergartens(self):
+        head=['유치원명','설립유형','대표자명','주소','만3세원아수','혼합원아수','위도','경도']
+        body=[['가유치원','공립(병설)','김','서울특별시 종로구 가길 1',3,0,'37.58','127.0'],['나유치원','사립(사인)','이','서울특별시 종로구 나길 2',0,5,'37.59','127.0'],
+            ['쉬는유치원','사립(사인)','박','서울특별시 종로구 다길 3',0,0,'37.58','127.0'],['새유치원','공립(단설)','최','경기도 의왕시 라길 4',9,0,' ',' ']]
+        out,left=near.kinders(dict(header=head,body=body))
+        self.assertEqual(([i[:5] for i in out],left),([('y','가유치원',37.58,127.0,1),('y','나유치원',37.59,127.0,0)],2))
+        # 사람 이름은 어디에도 담지 않는다
+        self.assertNotIn('김',str(out))
+        with self.assertRaises(ValueError):near.kinders(dict(header=['유치원명','주소'],body=[]))
 class Renew(unittest.TestCase):
     H=[('대치동','316','은마',1979,4424),('대치동','511','한보미도맨션1',1983,1204),('대치동','511','한보미도맨션2',1985,1232),('개포동','185','개포주공6단지',1983,1060),('개포동','185','개포주공7단지',1983,900),
         ('개포동','12','개포주공6단지',2019,1000),('시흥동','109-1','무지개',1980,639),('시흥동','105-1','무지개',1981,22),('금곡동','159-59','서울',1986,365),('신림동','1','신림빌라',1990,8)]
@@ -181,4 +244,36 @@ class Walk(unittest.TestCase):
         self.assertEqual((out[1:],new),([['병',['서해선'],37.51,127.0]],['병']))
         self.assertEqual((walk.line(t,(37.52,126.8)),walk.line({'name':'당곡','operator':'로템SRS'})),('서해선','신림선'))
         self.assertFalse(walk.urban({'railway':'station','station':'light_rail','name':'죽변'}))
+class Office(unittest.TestCase):
+    def test_homepage_is_an_address_and_never_a_person(self):
+        h=office.homepage
+        self.assertEqual((h('hillxins.aptner.com/'),h('캠퍼스타워.apti.co.kr'),h('HTTP://Cafe.Naver.com/ikby2'),h('cafe.daum.net//a1')),
+            ('http://hillxins.aptner.com','http://캠퍼스타워.apti.co.kr','http://cafe.naver.com/ikby2','http://cafe.daum.net/a1'))
+        self.assertEqual(h('https://www.kohom.or.kr/moffice/1402002/index.do'),'https://www.kohom.or.kr/moffice/1402002/index.do')
+        for junk in ('kcc637@hanmail.net','없음','아파트너','(주)랜드코퍼레이션','양주성우apt i.co.kr','javascript:alert(1)','ftp://a.co.kr','a.co.kr/<b>',"a.co.kr/'x",'',None):self.assertEqual(h(junk),'',junk)
+    def test_row_keeps_only_what_was_written(self):
+        full=office.row({'kaptUrl':' '},{'kaptdWtimebus':'5분이내','kaptdWtimesub':'5~10분이내','subwayLine':'1호선, 1호선','subwayStation':'회룡역,범골역'},'2612')
+        self.assertEqual(full,['2612','',1,2,'1호선','회룡역, 범골역'])
+        # 걷는 시간 없이 노선만 적힌 것은 쓰지 않는다. 아무것도 없으면 물은 달만 남는다
+        self.assertEqual((office.row({},{'subwayLine':'1호선','subwayStation':'개봉역'},'2612'),office.row({'kaptUrl':'a.co.kr'},{'kaptdWtimebus':'모름'},'2612')),(['2612'],['2612','http://a.co.kr']))
+        self.assertEqual((office.lines('1호선, 2호선, 3호선, 4호선, 5호선'),office.station(', '),office.station('가'*21)),('','',''))
+    def test_front_page_of_a_shared_service_is_left_out(self):
+        rows=[['2612','http://www.apti.co.kr'],['2612','http://one.kr'],['2612','http://www.one.kr'],['2612','https://one.kr'],['2612','http://가.apti.co.kr'],['2612','http://one.kr/7',1]]
+        hosts=office.common(rows,['old.kr'])
+        self.assertTrue({'apti.co.kr','one.kr','old.kr'}<=set(hosts) and '가.apti.co.kr' not in hosts)
+        self.assertEqual([office.published(r,hosts) for r in rows],[['2612'],['2612'],['2612'],['2612'],['2612','http://가.apti.co.kr'],['2612','http://one.kr/7',1]])
+        self.assertEqual(office.published(['2612','http://one.kr',2],hosts),['2612','',2])
+        # A property site or a public portal is not the complex's homepage; a page inside one is
+        self.assertEqual([office.published(['2612',u],hosts) for u in ('http://www.drapt.com','http://openapt.go.kr','http://openapt.seoul.go.kr/a.do?aptCode=A1','http://hbapt.co.kr')],
+            [['2612'],['2612'],['2612','http://openapt.seoul.go.kr/a.do?aptCode=A1'],['2612','http://hbapt.co.kr']])
+    def test_gather_stops_when_refused_and_keeps_what_it_has(self):
+        asked=[]
+        def call(path,k):
+            asked.append(k)
+            if k=='3':raise office.Refused('HTTP 429 호출 한도')
+            if k=='2':raise OSError('down')
+            return {'kaptUrl':k+'.co.kr'} if path==office.BASIC else {'kaptdWtimebus':'5분이내'}
+        got,why=office.gather(call,['1','2','3','4','5'],'2612',30,threads=1)
+        self.assertEqual((got,why,'4' in asked),({'1':['2612','http://1.co.kr',1]},{'OSError':1,'HTTP 429 호출 한도':1},False))
+        self.assertEqual(office.gather(call,['1'],'2612',-1,threads=1),({},{'시간':1}))
 if __name__=='__main__':unittest.main()

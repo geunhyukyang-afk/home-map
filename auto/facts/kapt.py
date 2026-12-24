@@ -4,6 +4,10 @@ if __package__:from .build import lot,number
 else:from build import lot,number
 
 SITE='https://www.k-apt.go.kr';BOARD='/web/board/webReference/'
+# The tallest homes stand 85 floors (Haeundae LCT); basements under homes stop well before 10.
+TALLEST,DEEPEST=85,10
+# What one home pays a month for television (Broadcasting Act decree, article 43).
+LICENCE=2500
 BASIC,FEES=('01','기본정보'),('03','관리비정보')
 
 class Site:
@@ -68,6 +72,16 @@ def phone(text):
     m=re.fullmatch(r'(02|0[3-6]\d|070)(\d{3,4})(\d{4})',d) or re.fullmatch(r'()(1[5-8]\d\d)(\d{4})',d)
     return '-'.join(x for x in m.groups() if x) if m and not re.fullmatch(r'(\d)\1+',m[2]+m[3]) else None
 
+def tallest(office,register):
+    """The top floor from the two columns of the list: the one the office types and the one copied from the building register.
+    Both go wrong (1 for a tower, 150 for 15, 50 for 5), and they also differ by a floor or two where the complex has
+    buildings of several heights. The higher one is the top unless it is the mistake."""
+    a,b=(t if t and t<=TALLEST else None for t in (office,register))
+    if not a or not b:return a or b
+    if min(a,b)==1:return max(a,b)
+    if a==b*10:return b
+    return max(a,b) if max(a,b)<=min(a,b)*2 else a
+
 def complex(r,places):
     """One complex. Blank stays blank; 0 parking spaces means not entered."""
     name=r['단지명'];town=[r['읍면'],r['동리']] if r['읍면'] else [r['동리'],'']
@@ -76,10 +90,13 @@ def complex(r,places):
     used=r['사용승인일'];lifts=[number(r[k]) for k in ('승강기(승객용)','승강기(승객+화물)','승강기(장애인)','승강기(비상용)')]
     plugs=[number(r[k]) for k in ('전기차 충전시설 설치대수(지상)','전기차 충전시설 설치대수(지하)')]
     text=lambda k:r[k] if r[k] not in ('','-','.','없음','기타') else None
+    # Floors are typed in by hand: 200 for 20, 21 basements for 2. The height the building register states comes first,
+    # and what no home in the country reaches is left out.
+    top=tallest(number(r['최고층수']),number(r.get('최고층수(건축물대장상)')));low=number(r['지하층수'])
     row=dict(k=r['단지코드'],n=name,b=places.current('0'*10,r['시도'],district(places,r['시도'],r['시군구']),*town) or '',l=place,
         hh=number(r['세대수']) or None,d=number(r['동수']) or None,u=used[:6] if re.fullmatch(r'(19|20)\d{6}',used) else None,
         heat=r['난방방식'] or None,hall=r['복도유형'] or None,by=text('시공사'),park=number(r['총주차대수']) or None,ev=sum(x or 0 for x in plugs) or None,
-        lift=sum(x or 0 for x in lifts) or None,frame=text('건물구조'),top=number(r['최고층수']) or None,low=number(r['지하층수']) or None,
+        lift=sum(x or 0 for x in lifts) or None,frame=text('건물구조'),top=top,low=low if low and low<=DEEPEST else None,
         cctv=number(r['CCTV대수']) or None,run=text('관리방식'),tel=phone(r['관리사무소 연락처']),fac=words(r['부대복리시설'])+words(r['주민운동시설']) or None)
     return {k:v for k,v in row.items() if v is not None}
 
@@ -87,19 +104,63 @@ def money(v):
     try:return max(float(v or 0),0)
     except ValueError:return 0
 
-def fees(table,homes):
+def fees(table,homes,listed=None):
     """{complex: [month, shared, own use, repair reserve, [lowest, month], [highest, month], months]}: won a month for one home,
-    which is what the whole complex was charged divided by its number of homes. Months without both main parts are not finished."""
-    got=collections.defaultdict(dict)
+    which is what the whole complex was charged divided by its number of homes. Months without both main parts are not finished.
+
+    The office types its number of homes by hand, and some are wrong (9 for 554, 2610 for 261). The homes that pay the
+    television fee tell. `listed` gives the number of homes the register has on the office's lot, where that is the same
+    building (see `same`). A count that cannot be right is replaced by the register's when the paying homes fit that one,
+    and the count used is written as an eighth value. With more paying homes than counted and nothing to set it right,
+    the bills may also cover shops or offices in the building: the amount stays and a ninth value 1 says so.
+    A complex is written as 0, nothing divided, when its count cannot be right and no amount comes out of it: far more
+    homes pay than counted and the amount is beyond what a home pays, or the register has five times the homes and
+    no television fee tells."""
+    got=collections.defaultdict(dict);paid=collections.defaultdict(list);listed=listed or {}
     for r in table:
-        n=homes.get(r['단지코드']);parts=[money(r[k]) for k in ('공용관리비(합계)','개별사용료계','장충금 월부과액')]
-        if n and parts[0]>0 and parts[1]>0:got[r['단지코드']][r['발생년월(YYYYMM)']]=[p/n for p in parts]
+        k=r['단지코드'];n=homes.get(k);parts=[money(r[x]) for x in ('공용관리비(합계)','개별사용료계','장충금 월부과액')]
+        if n and parts[0]>0 and parts[1]>0:got[k][r['발생년월(YYYYMM)']]=parts
+        if n and money(r.get('TV수신료'))>0:paid[k].append(money(r['TV수신료'])/LICENCE)
     out={}
     for k,months in got.items():
-        mid=statistics.median(sum(p) for p in months.values())
+        n=count=homes[k];reg=listed.get(k);pay=statistics.median(paid[k]) if len(paid[k])>=3 else None;mixed=doubt=0
+        fits=bool(reg) and pay is not None and reg*.5<=pay<=reg*1.05
+        if pay is not None and pay>n*1.2:
+            if fits:count=reg
+            else:mixed=1;doubt=pay>n*1.5
+        elif fits and n>=reg*5:count=reg
+        elif reg and n*5<reg and pay is None:doubt=1
+        each={m:[p/count for p in parts] for m,parts in months.items()}
+        mid=statistics.median(sum(p) for p in each.values())
         # A slipped digit shows as a month several times the usual one.
-        good={m:p for m,p in months.items() if mid/3<=sum(p)<=mid*3 and 30000<=sum(p)<=2000000}
-        if not good:continue
+        good={m:p for m,p in each.items() if mid/3<=sum(p)<=mid*3 and 30000<=sum(p)<=2000000}
+        if not good:
+            if doubt:out[k]=0
+            continue
         last=max(good);total=sorted((round(sum(p),-2),m) for m,p in good.items())
         out[k]=[last,*(int(round(p,-2)) for p in good[last]),[int(total[0][0]),total[0][1]],[int(total[-1][0]),total[-1][1]],len(good)]
+        if count!=n or mixed:out[k]+=[count if count!=n else 0]+[1]*mixed
     return out
+
+def digits(text):return set(re.findall(r'\d+',str(text or '')))
+def bare(text):return re.sub(r'맨션|타운|빌라|주택|\d+차?|[a-z]?동$','',re.sub(r'[\s()\[\]·,.\-]|아파트|단지','',str(text or '')).lower())
+def other(a,b):
+    """Whether two names point at different complexes: no number in common (금호1, 금호6), or without numbers neither name inside the other."""
+    p,q=digits(a),digits(b)
+    if p and q:return not p&q
+    u,v=bare(a),bare(b);return not u or not v or not (u in v or v in u)
+
+def same(r,rows):
+    """The register's entry for the office's own complex among those on its lot (`rows`), or None when that cannot be told:
+    one apartment entry, built in the same month."""
+    flats=[x for x in rows if x[2]==1]
+    return flats[0] if len(flats)==1 and flats[0][4] and r.get('u') and r['u']==flats[0][5] else None
+
+def whole(r,rows):
+    """False for an office that belongs to another complex on the lot (장미3차 where the register has 장미2차): it answers for
+    under two thirds of the homes, was built in another month and carries another name. An office for one part of the
+    complex (the rental buildings, the first phase) still counts: the screen shows it and says how many homes it answers for."""
+    flats=[x for x in rows if x[2]==1]
+    if len(flats)!=1 or not r.get('hh') or not flats[0][4]:return True
+    x=flats[0]
+    return not (r['hh']*1.5<x[4] and r.get('u') and x[5] and r['u']!=x[5] and other(r.get('n'),x[1]))

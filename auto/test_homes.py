@@ -24,6 +24,26 @@ class Homes(unittest.TestCase):
         for e,villa in ((a,False),(v,True),(b,False),(c,False)):homes.attach(e,villa)
         self.assertEqual((a['heat'],a['park']),('개별난방',1.16));self.assertNotIn('heat',v)
         self.assertNotIn('heat',b);self.assertNotIn('park',b);self.assertEqual((c['heat'],c['park']),('지역난방',1.5))
+    def test_parking_is_divided_by_the_homes_the_office_answers_for(self):
+        old=homes.table
+        def case(office,register=None,floors=None,fees=None,name='한빛'):
+            data={('homes','11111'):{'1':['가동',[register or ['1','한빛',1,3,554,'197704','','A']]]},('managed','11111'):[dict({'b':'1','l':'1','n':name,'k':'K1','heat':'개별난방'},**office)],
+                  ('floors','11111'):{'A':floors} if floors else {},('fees','11111'):fees or {}}
+            homes.table=lambda k,s:data.get((k,s),{});a=self.row(tr=[['26.01.01',3,1]]);homes.attach(a);return a
+        try:
+            # An office that also answers for the lots next door divides by its own count.
+            self.assertEqual(case({'hh':960,'park':1056},['1','한빛',1,5,320,'199303','','A'])['park'],1.1)
+            # Nine homes typed for 554: the count set right in the fee file is used, or the register's when the file only says it is wrong.
+            self.assertEqual(case({'hh':9,'park':514,'u':'197704'},fees={'K1':['202610',1,1,1,[1,'1'],[1,'1'],10,554]})['park'],0.92)
+            self.assertEqual(case({'hh':9,'park':514,'u':'197704'},fees={'K1':0})['park'],0.92)
+            # Ten times too many homes for three buildings of nine floors.
+            self.assertEqual(case({'hh':2610,'d':3,'park':138},['1','한빛',1,3,261,'198701','','A'],[9,9,3])['park'],0.52)
+            # More than six spaces a home is a lot shared with shops, or a slip: nothing is written.
+            a=case({'hh':20,'park':181},['1','한빛',1,1,20,'','','A']);self.assertNotIn('park',a);self.assertEqual(a['heat'],'개별난방')
+            # The office of another complex on the lot is not this complex at all; a part of the complex still is.
+            a=case({'hh':158,'park':100,'u':'199204'},['1','한빛',1,16,918,'199303','','A'],name='다솔6단지');self.assertNotIn('park',a);self.assertNotIn('heat',a)
+            a=case({'hh':333,'park':293,'u':'201504'},['1','한빛',1,16,1369,'201504','','A'],name='한빛1단지(임대)');self.assertEqual((a['park'],a['heat']),(0.87,'개별난방'))
+        finally:homes.table=old
     def test_officetel_reports_mark_the_same_building_only(self):
         old=homes.offices;homes.offices=lambda sg:frozenset({('한빛','가동',2004)})
         try:

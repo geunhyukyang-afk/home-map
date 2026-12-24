@@ -4,11 +4,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,kapt,ledger,near,prices,renew,spots,stations,zones;from .places import Places
-else:import build,kapt,ledger,near,prices,renew,spots,stations,zones;from places import Places
+if __package__:from . import build,kapt,ledger,near,office,prices,renew,spots,stations,zones;from .places import Places
+else:import build,kapt,ledger,near,office,prices,renew,spots,stations,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
+MANAGED_RULE=FEES_RULE=2
 COLUMNS=('법정동코드','시도명','시군구명','읍면동명','리명')
 opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 opener.addheaders=[('User-Agent','Mozilla/5.0'),('Accept-Language','ko')]
@@ -72,6 +73,21 @@ def stores():
         with opener.open(urllib.request.Request(url,headers={'Referer':page,'Accept':'text/html,*/*'}),timeout=60) as r:data=r.read()
     if '사업장명'.encode('cp949') not in data[:2000]:raise RuntimeError('page instead of file')
     return data
+
+KINDER='https://e-childschoolinfo.moe.go.kr'
+def kinder_terms():
+    """Disclosure terms of the kindergarten site, newest first: '20262' is the second of 2026. Its download page carries the free-use mark."""
+    page=get(KINDER+'/openData.do').decode('utf-8','replace')
+    if 'new_img_opentype01' not in page:raise RuntimeError('license mark changed, review before use')
+    terms=sorted(set(re.findall(r'<option[^>]*value="(20\d\d[12])"',page)),reverse=True)
+    if not terms:raise RuntimeError('disclosure terms not found')
+    return terms
+def kinder_table(term):
+    """The general list of every kindergarten in one term, or None when that term has no such list yet."""
+    listed=json.loads(get(f'{KINDER}/gongsi/{term}/findGongsiList.do'));code=next((v for k,v in listed.items() if k.replace(' ','')=='일반현황'),None)
+    if not code:return None
+    q=urllib.parse.urlencode(dict(combineSidoName='전체 시/도',combineSidoCode='99',timingListCode=term,gongsiListCode=code,ExcelCsv='3'))
+    return json.loads(get(f'{KINDER}/download/getTotalOpenData.do?{q}').decode('utf-8-sig'))
 
 def replace(folder,groups):
     """Writes one file per group and removes the files of groups that are gone."""
@@ -273,7 +289,8 @@ class Run:
     def managed(self):
         """What the management offices publish, from the weekly workbook of K-apt."""
         site=kapt.Site();seq,day,home=kapt.look(site,kapt.BASIC)
-        if self.same('managed',day) and self.index['managed'].get('tel'):return
+        # `rule` rises when what is kept from the workbook changes, so the same week's file is read again.
+        if self.same('managed',day) and self.index['managed'].get('rule')==MANAGED_RULE:return
         with tempfile.TemporaryDirectory() as d:out=[kapt.complex(r,self.places) for r in kapt.rows(kapt.download(site,kapt.BASIC,seq,home,d+'/b.xlsx'),'시도')]
         if len({r['k'] for r in out})!=len(out):raise ValueError('complex listed twice')
         shrunk(self.index.get('managed',{}).get('total'),len(out));lost=sum(not r['b'] for r in out)
@@ -281,22 +298,27 @@ class Run:
         groups={}
         for r in out:groups.setdefault(r['b'][:5] or 'none',[]).append(r)
         replace('managed',{c:sorted(rs,key=lambda r:r['k']) for c,rs in groups.items()})
-        self.done('managed',edition=day,areas=self.areas(),asOf=day,total=len(out),tel=sum('tel' in r for r in out),unplaced=lost,
+        self.done('managed',edition=day,rule=MANAGED_RULE,areas=self.areas(),asOf=day,total=len(out),tel=sum('tel' in r for r in out),unplaced=lost,
             source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15073271/fileData.do',note='관리사무소가 적은 값')
         return f'{day} {len(out)}곳 지역 못 찾음 {lost}'
     def fees(self):
         site=kapt.Site();seq,day,home=kapt.look(site,kapt.FEES);old=self.index.get('fees',{})
         # The amounts change once a month, so the large workbook is not read every week.
-        if old.get('edition')==day or not self.due('fees',14) and old.get('areas')==self.areas():return
-        where={r['k']:(f.stem,r.get('hh')) for f in (OUT/'managed').glob('*.json') for r in json.loads(f.read_text())}
+        if old.get('rule')==FEES_RULE and (old.get('edition')==day or not self.due('fees',14) and old.get('areas')==self.areas()):return
+        offices=[(f.stem,r) for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())];where={r['k']:f for f,r in offices}
+        table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')};listed={}
+        # The register's count of homes for the same building, to check the count the office typed.
+        for _,r in offices:
+            x=kapt.same(r,[x for x in table.get(r['b'][:5],{}).get(r['b'],('',()))[1] if x[0]==r['l']])
+            if x:listed[r['k']]=x[4]
         with tempfile.TemporaryDirectory() as d:
-            found=kapt.fees(kapt.rows(kapt.download(site,kapt.FEES,seq,home,d+'/f.xlsx'),'시도'),{k:v[1] for k,v in where.items() if v[1]})
-        shrunk(old.get('total'),len(found));groups={}
-        for k,v in sorted(found.items()):groups.setdefault(where[k][0],{})[k]=v
-        replace('fees',groups)
-        self.done('fees',edition=day,areas=self.areas(),asOf=day,total=len(found),
+            found=kapt.fees(kapt.rows(kapt.download(site,kapt.FEES,seq,home,d+'/f.xlsx'),'시도'),{r['k']:r['hh'] for _,r in offices if r.get('hh')},listed)
+        told=sum(1 for v in found.values() if v);shrunk(old.get('total'),told);groups={}
+        for k,v in sorted(found.items()):groups.setdefault(where[k],{})[k]=v
+        replace('fees',groups);fixed=sum(1 for v in found.values() if v and len(v)>7 and v[7]);mixed=sum(1 for v in found.values() if v and len(v)>8)
+        self.done('fees',edition=day,rule=FEES_RULE,areas=self.areas(),asOf=day,total=told,fixed=fixed,mixed=mixed,doubted=len(found)-told,
             source='국토교통부 공동주택 단지 관리비 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/3039714/fileData.do',note='단지 전체 관리비를 세대수로 나눈 값')
-        return f'{day} {len(found)}곳'
+        return f'{day} {told}곳, 세대수를 바로잡은 곳 {fixed}, 요금을 낸 집이 세대수보다 많은 곳 {mixed}, 세대수가 맞지 않아 셈하지 않은 곳 {len(found)-told}'
     def around(self):
         shop,bus,care=newest('15083033'),newest('15067528'),newest('15051059','kogl.or.kr');edition='/'.join(u[-12:] for u in (shop,bus,care));old=self.index.get('near',{})
         if self.same('near',edition) and old.get('count',{}).get('a') and not self.due('near',30):return
@@ -313,6 +335,41 @@ class Run:
             source='건강보험심사평가원 병의원 및 약국 현황, 소상공인시장진흥공단 상가(상권)정보, 국토교통부 버스정류장 위치정보, 전국도시공원정보표준데이터, 행정안전부 대규모점포',
             license='이용허락범위 제한 없음, 병의원과 공원은 공공누리 제1유형(출처 표시)',url=f'{PORTAL}/data/15051059/fileData.do')
         return f'{dict(count)} 큰 곳 {len(far)} 뺀 곳 {dict(left)}'
+    def kinder(self):
+        """Kindergartens of the newest disclosure term that is filled in. A term that has just opened lists only a part of them."""
+        old=self.index.get('kinder',{})
+        if not self.due('kinder',7):return
+        floor=max(1000,int(old.get('listed',0)*.95))
+        for term in kinder_terms()[:2]:
+            table=kinder_table(term)
+            if table and len(table.get('body') or ())>=floor:break
+        else:raise ValueError('kindergarten list too short')
+        items,empty=near.kinders(table)
+        lots=[(f.stem,p[0],p[1]) for f in (OUT/'spots').glob('*.json') for t in json.loads(f.read_text()).values() for p in t.values()]
+        good,left=near.close(items,lots,self.places)
+        rows=sorted({(n,round(a,5),round(b,5),p) for _,n,a,b,p,_ in good});shrunk(old.get('total'),len(rows))
+        write(OUT/'kinder.json',[[n,a,b]+([1] if p else []) for n,a,b,p in rows])
+        self.done('kinder',edition=term,asOf=f'{term[:4]}년 {term[4]}차 공시',listed=len(table['body']),total=len(rows),public=sum(r[3] for r in rows),left=empty+left,
+            source='교육부 유치원알리미 공시자료(일반 현황)',license='공공누리 제1유형(출처 표시)',url=KINDER+'/openData.do',note='원아가 없거나 위치가 주소와 다른 곳은 뺌')
+        return f'{term} {len(rows)}곳, 국공립 {sum(r[3] for r in rows)}곳, 뺀 곳 {empty+left}'
+    def office(self,budget,seconds):
+        """Homepage and walking times the offices wrote. New complexes first, then the ones asked longest ago, a share each run."""
+        key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
+        if not key:raise RuntimeError('key missing')
+        where={r['k']:f.stem for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())}
+        if not where:raise RuntimeError('no complexes yet')
+        have={k:v for f in (OUT/'office').glob('*.json') for k,v in json.loads(f.read_text()).items() if k in where}
+        month=self.now.strftime('%y%m');year=f'{self.now.year-1:04d}'[2:]+f'{self.now.month:02d}';old=self.index.get('office',{})
+        # The reversed code spreads each run over the whole country instead of finishing one province first.
+        work=(sorted((k for k in where if k not in have),key=lambda k:k[::-1])+sorted((k for k,v in have.items() if v[0]<=year),key=lambda k:(have[k][0],k)))[:budget]
+        got,why=office.gather(office.caller(key),work,month,seconds);have.update(got)
+        hosts=office.common(have.values(),old.get('fronts',()));groups={}
+        for k,v in sorted(have.items()):groups.setdefault(where[k],{})[k]=office.published(v,hosts)
+        if got or not (OUT/'office').exists():replace('office',groups)
+        rows=[r for g in groups.values() for r in g.values()];n=lambda i:sum(1 for r in rows if len(r)>i and r[i])
+        self.done('office',asOf=self.day if got else old.get('asOf',self.day),listed=len(where),total=len(have),web=n(1),bus=n(2),rail=n(3),fronts=hosts,
+            source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15058453/openapi.do',note='관리사무소가 적은 값. 단지마다 따로 물어 여러 날에 걸쳐 채움')
+        return f'이번 {len(got)}/{len(work)} 누적 {len(have)}/{len(where)}, 홈페이지 {n(1)}, 버스 {n(2)}, 지하철 {n(3)}, 못 받은 까닭 {why}'
     def ledger(self,budget,seconds):
         """Register facts for the homes without a management office. A day allows a limited number of calls, so the first round takes days."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
@@ -341,15 +398,21 @@ class Run:
             raise RuntimeError('no answer')
         table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
         if not table:raise RuntimeError('complex list missing')
-        towns=spots.codes(table);office={(r['b'],r['l']) for f in (OUT/'managed').glob('*.json') for r in json.loads(f.read_text())}
+        towns=spots.codes(table)
+        # An office that answers for only a part of the lot's complex is not used on the screen, so the register is asked there too.
+        office={(r['b'],r['l']) for f in (OUT/'managed').glob('*.json') for r in json.loads(f.read_text())
+            if kapt.whole(r,[x for x in table.get(r['b'][:5],{}).get(r['b'],('',()))[1] if x[0]==r['l']])}
         have={f.stem:json.loads(f.read_text()) for f in (OUT/'ledger').glob('*.json')};want={}
+        # Lots where the complex's parking was added up once for every building are asked again, before anything else.
+        again={t:{l for l,v in ls.items() if v and ledger.repeated(v)} for ts in have.values() for t,ls in ts.items()}
         for f in Path('app/nat').glob('*.json'):
             if not re.fullmatch(r'(u|uv|v|o)?\d+',f.stem):continue
             for e in json.loads(f.read_text()):
                 code=towns.get((e['sg'],e.get('um') or e['rg'].split()[-1]));l=e.get('jb')
                 # An office on the same lot answers only for the apartments there.
                 if code and l and ledger.ask(l) and ((code,l) not in office or f.stem.lstrip('u')[0] in 'vo'):want.setdefault(code,set()).add(l)
-        total=sum(map(len,want.values()));todo={c:v-set(have.get(c[:5],{}).get(c,{})) for c,v in want.items()};todo={c:v for c,v in todo.items() if v}
+        again={t:ls&want.get(t,set()) for t,ls in again.items() if ls&want.get(t,set())}
+        total=sum(map(len,want.values()));todo={c:v-set(have.get(c[:5],{}).get(c,{}))|again.get(c,set()) for c,v in want.items()};todo={c:v for c,v in todo.items() if v}
         def one(town):
             try:
                 got=ledger.gather(town,todo[town],call)
@@ -360,22 +423,24 @@ class Run:
         done=0
         # Towns with the most homes first: one call reads a hundred buildings there.
         with ThreadPoolExecutor(8) as pool:
-            for town,got in pool.map(one,sorted(todo,key=lambda c:(-len(todo[c]),c))):
+            for town,got in pool.map(one,sorted(todo,key=lambda c:(c not in again,-len(todo[c]),c))):
                 if got is None:continue
                 done+=len(got);have.setdefault(town[:5],{}).setdefault(town,{}).update({l:ledger.summary(rows) or 0 for l,rows in got.items()})
         keep={c:{t:dict(sorted((l,v) for l,v in ls.items() if l in want.get(t,()))) for t,ls in sorted(ts.items()) if want.get(t)} for c,ts in have.items()}
         keep={c:ts for c,ts in keep.items() if ts};replace('ledger',keep)
         known=sum(len(ls) for ts in keep.values() for ls in ts.values());facts=sum(v!=0 for ts in keep.values() for ls in ts.values() for v in ls.values())
+        mended=sum(not (v and ledger.repeated(v)) for t,ls in again.items() for l in ls if (v:=have[t[:5]][t].get(l)) is not None)
         self.done('ledger',asOf=self.day,wanted=total,asked=known,total=facts,source='국토교통부 건축물대장 표제부(건축HUB)',license=FREE,url=f'{PORTAL}/data/15134735/openapi.do')
         from collections import Counter
-        return f'이번 {done} 누적 {known}/{total}, 대장에서 찾음 {facts}, 부른 횟수 {used[0]}, 못 받은 까닭 {dict(Counter(why))}'
+        return f'이번 {done} 누적 {known}/{total}, 대장에서 찾음 {facts}, 주차 대수를 바로잡은 곳 {mended}, 부른 횟수 {used[0]}, 못 받은 까닭 {dict(Counter(why))}'
 
 def main():
     r=Run();r.step('인구',r.population)
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around)):r.step(n,j)
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder)):r.step(n,j)
     r.step('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500'))))
+    r.step('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()

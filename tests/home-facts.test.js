@@ -15,7 +15,7 @@ assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));as
 const l={...none,l:{top:4,lift:0,park:6,hh:8,frame:'철근콘크리트'},soon:false};
 assert(/승강기 없음/.test(T.storyHTML(villa,l,null))&&/한 집에 0\.75대/.test(T.buildingHTML(villa,l)));
 // 관리비는 세 항목의 합이고 기준 달을 함께 적는다
-const fee={...none,m:{k:'A',heat:'개별난방'},fee:['202610',100000,90000,10000,[180000,'202605'],[250000,'202601'],10]};
+const fee={...none,m:{k:'A',heat:'개별난방',hh:100},fee:['202610',100000,90000,10000,[180000,'202605'],[250000,'202601'],10]};
 assert(/한 집에 20만원.*2026년 10월.*18만원\(5월\).*25만원\(1월\)/s.test(T.buildingHTML({n:'가'},fee)));
 // 자료를 못 받은 것과 정말 없는 것을 구별한다
 const at={n:'가',ll:[37.5,127]};assert(/1\.5km 안에 없음/.test(T.aroundHTML(at,{got:{},ok:true,schools:true,big:true},none)));
@@ -33,4 +33,68 @@ assert(/재건축 단계<\/dt><dd>조합설립 인가.*5,893세대 계획.*2026\
 const th=T.buildingHTML({n:'가'},{...none,m:{k:'A',tel:'02-722-4433'}});assert(/href="tel:027224433">02-722-4433</.test(th)&&!/관리사무소/.test(zh));
 // 학원은 반경 1km 안의 수를 적는다
 assert(/교과 학원<\/dt><dd[^>]*>(<span>)?가수학.*반경 1km 안 1곳/s.test(T.aroundHTML(at,{...some,got:{...got,a:[{name:'가수학',m:200,ll:[37.501,127]},{name:'나영어',m:1300,ll:[37.51,127]}]}},none)));
+// 유치원은 가까운 곳과 반경 1km 안의 수, 그중 국공립 수를 적는다. 자료를 못 받았으면 없다고 하지 않는다
+const kg={...some,kinder:true,got:{...got,y:[{name:'가유치원',m:300,ll:[37.502,127],more:1},{name:'나유치원',m:800,ll:[37.507,127]},{name:'다유치원',m:1400,ll:[37.512,127],more:1}]}},kh=T.aroundHTML(at,kg,none);
+assert(/유치원<\/dt><dd[^>]*>(<span>)?가유치원.*반경 1km 안 2곳 \(국공립 1곳\).*직선 약 300m/s.test(kh),kh);
+assert(/유치원<\/dt><dd><em>1\.5km 안에 없음/.test(T.aroundHTML(at,{...some,kinder:true},none))&&/확인 필요<\/dt><dd><em>[^<]*유치원/.test(T.aroundHTML(at,some,none)));
+assert(kh.indexOf('유치원</dt>')<kh.indexOf('초등학교</dt>'));
+// 칸 자료에 아직 없는 종류는 없다고 하지 않고 확인 필요로 남긴다
+const part=T.aroundHTML(at,{got:{},ok:true,schools:true,big:true,kinder:true},none,{near:{count:{p:5}}});
+assert(/약국<\/dt><dd><em>1\.5km 안에 없음/.test(part)&&!/교과 학원<\/dt><dd><em>1\.5km 안에 없음/.test(part)&&/확인 필요<\/dt><dd><em>[^<]*교과 학원/.test(part));
+// 관리사무소가 적은 홈페이지는 여럿이 쓰는 서비스 주소만 누를 수 있고, 그 밖의 주소는 글로만 보인다. 주소가 아닌 것은 줄을 만들지 않는다
+assert(/href="http:\/\/seohan1\.aptner\.com" target="_blank" rel="noopener noreferrer">새 창으로 열기 ↗<\/a><small>seohan1\.aptner\.com<br>/.test(T.webRow('http://seohan1.aptner.com')));
+assert(!/<a /.test(T.webRow('http://www.palaceapt.co.kr'))&&/www\.palaceapt\.co\.kr<small>.*연결하지 않았어요/.test(T.webRow('http://www.palaceapt.co.kr')));
+assert(!/<a /.test(T.webRow('http://xapti.co.kr'))&&/<a /.test(T.webRow('http://가.apti.co.kr')));
+assert.strictEqual(T.webRow('javascript:alert(1)')+T.webRow('http://a.co.kr/"x')+T.webRow(''),'');
+const desk={...none,soon:false,m:{k:'A',tel:'02-722-4433'},desk:['2612','http://seohan1.aptner.com',1,2,'신림선','서원역']},dh=T.buildingHTML({n:'가'},desk);
+assert(dh.indexOf('관리사무소</dt>')<dh.indexOf('홈페이지</dt>')&&!/홈페이지/.test(th));
+// 버스는 관리사무소가 적은 걷는 시간을 덧붙이고, 지하철은 잰 값이 없을 때만 덧붙인다
+const bh=T.aroundHTML(at,{...some,got:{...got,b:[{name:'가정류장',m:120,ll:[37.501,127]}]}},desk);
+assert(/버스정류장.*관리사무소가 적은 값: 걸어서 5분 안/s.test(bh)&&!/신림선/.test(bh));
+window.X_stnText=()=>'';const rh=T.aroundHTML(at,some,desk);window.X_stnText=()=>'가역 걸어서 약 8분';
+assert(/지하철역.*관리사무소가 적은 값: 신림선, 서원역, 걸어서 5~10분/s.test(rh)&&/관리사무소가 적은 값이에요/.test(T.aroundHTML(at,null,desk))&&!/관리사무소가 적은/.test(T.aroundHTML(at,some,none)));
+// 반경 안의 수는 화면에 적는 거리와 같은 눈금으로 센다
+assert(/약국<\/dt>.*직선 약 1km.*반경 1km 안 1곳/s.test(T.aroundHTML(at,{...some,got:{p:[{name:'먼약국',m:1020,ll:[37.509,127]}]}},none))&&/반경 1km 안 없음/.test(T.aroundHTML(at,{...some,got:{p:[{name:'먼약국',m:1030,ll:[37.509,127]}]}},none)));
+// 한 집당 주차는 주차 대수와 같은 자료의 세대수로 나눈다. 관리사무소가 맡은 세대수가 단지 목록과 다르면 그 수를 밝힌다
+{const money=['202610',100000,90000,10000,[180000,'202605'],[250000,'202601'],10];
+ const wide={...none,soon:false,base:{hh:320,no:1},m:{k:'A',hh:960,park:1056},fee:money},h=T.buildingHTML({n:'가'},wide);
+ assert(/1,056대/.test(h)&&/한 집에 1\.1대 \(관리사무소가 맡은 960세대 기준\)/.test(h)&&!/3\.3대/.test(h));
+ assert(/한 집에 20만원/.test(h)&&/관리사무소가 맡은 960세대의 전체 금액을 나눈 값이라 면적에 따라 달라요/.test(h));
+ assert(/한 집에 1\.1대/.test(T.storyHTML({n:'가'},wide,null)));
+ // 어느 관리사무소의 값인지 이름을 밝힌다(임대동만 맡은 곳, 옆 지번까지 맡은 곳)
+ {const named=T.buildingHTML({n:'가'},{...wide,m:{...wide.m,n:'라이프,청구<신동아>'}});
+  assert(/한 집에 1\.1대 \(라이프,청구&lt;신동아&gt; 관리사무소가 맡은 960세대 기준\)/.test(named)&&/라이프,청구&lt;신동아&gt; 관리사무소가 맡은 960세대의 전체 금액을 나눈 값이라/.test(named),named)}
+ const same=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:320,no:1},m:{k:'A',hh:322,park:400},fee:money});
+ assert(/한 집에 1\.24대/.test(same)&&!/관리사무소가 맡은/.test(same)&&/전체 금액을 세대수로 나눈 값이라 면적에 따라 달라요/.test(same));
+ // 단지의 일부만 맡은 관리사무소(임대동)의 값도 그대로 보이고, 맡은 세대수를 밝힌다
+ const part=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:1369,no:1},m:{k:'A',hh:333,park:293,tel:'02-123-4567'},fee:money});
+ assert(/02-123-4567/.test(part)&&/한 집에 0\.87대 \(관리사무소가 맡은 333세대 기준\)/.test(part)&&/한 집에 20만원/.test(part));
+ // 관리사무소가 세대수를 잘못 적은 단지: 자료를 만들 때 바로잡은 세대수(관리비의 여덟째 값)가 있으면 그 수로 나눈 관리비를 보이고, 주차도 그 수로 나눈다
+ const fixed=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:554,no:1},m:{k:'A',hh:9,park:514,tel:'02-123-4567'},fee:[...money,554]});
+ assert(/한 집에 20만원/.test(fixed)&&/전체 금액을 세대수로 나눈 값이라/.test(fixed)&&/514대<small>한 집에 0\.92대<\/small>/.test(fixed)&&!/관리사무소가 맡은/.test(fixed),fixed);
+ // 바로잡을 길이 없어 표시만 된 단지(0)와, 층마다 50세대가 넘어야 나오는 세대수는 그 수로 나눈 관리비를 보이지 않는다. 주차는 단지 목록의 세대수로 나누고 전화는 그대로다
+ for(const b of [{...none,soon:false,base:{hh:554,no:1},m:{k:'A',hh:9,park:514,tel:'02-123-4567'},fee:null,doubt:true},{...none,soon:false,base:{hh:261,no:1,dong:3},floor:[9,9,3],m:{k:'A',hh:2610,d:3,park:138,tel:'02-123-4567'},fee:money}]){
+  const h=T.buildingHTML({n:'가'},b);assert(/한 집에 0\.(92|52)대/.test(h)&&!/만원/.test(h)&&/관리비<\/dt><dd>확인 필요<small>관리사무소 자료의 세대수가 맞지 않아 한 집당 값을 셈하지 못했어요/.test(h)&&/02-123-4567/.test(h),h);assert(/주차 한 집에 0\.(92|52)대/.test(T.storyHTML({n:'가'},b,null))&&!/관리비/.test(T.storyHTML({n:'가'},b,null)))}
+ // 한 집에 6대가 넘게 나오면 한 집당 대수 대신 까닭을 적는다. 주차 대수는 그대로 보인다
+ const crowd=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:20,no:1},m:{k:'A',hh:20,park:181},fee:null});
+ assert(/181대<small>세대수에 비해 많아요\. 상가나 오피스텔과 함께 쓰는지, 잘못 적힌 값인지 확인하세요\.<\/small>/.test(crowd)&&!/한 집에/.test(crowd));
+ // TV 수신료를 낸 집이 세대수보다 조금 많은 단지는 관리비를 그대로 보이고 높게 보일 수 있다고 알린다
+ const mixed=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:299,no:1},m:{k:'A',hh:299},fee:[...money,0,1]});
+ assert(/한 집에 20만원/.test(mixed)&&/면적에 따라 달라요\. 세대수에 없는 집이나 상가 몫이 함께 들었을 수 있어요\./.test(mixed)&&!/함께 들었을/.test(fixed));
+ // 사람이 적다가 틀린 층수(지하 21층, 200층)는 적지 않는다
+ const typo=T.buildingHTML({n:'가'},{...none,soon:false,m:{k:'A',hh:100,top:200,low:21}});assert(!/200층|지하 21층/.test(typo)&&/확인 필요.*층수/s.test(typo));
+ assert(/지하 3층까지/.test(T.buildingHTML({n:'가'},{...none,soon:false,m:{k:'A',hh:100,top:20,low:3}})))}
+// 같은 지번의 다른 단지 관리사무소는 잇지 않는다: 세대수가 3분의 2가 안 되고, 지은 달이 다르고, 이름도 다른 단지일 때만
+{const O=T.otherHome,reg=(hh,built,name)=>({hh,built,name});
+ assert(O({n:'장미3차',hh:120,u:'197908'},reg(1302,'198408','장미2'),{n:'장미2'}));
+ assert(O({n:'양지마을 금호 6단지 아파트',hh:158,u:'199204'},reg(918,'199303','양지마을(1단지)(금호)'),{n:'양지마을(금호1)'}));
+ assert(O({n:'밀양대우아파트',hh:450,u:'199406'},reg(950,'199905','유성청구타운'),{n:'유성청구타운'}));
+ assert(O({n:'월성삼정그린코아카운티',hh:202,u:'202206'},reg(1392,'202204','월성삼정그린코아에듀파크'),{n:'월성삼정그린코아에듀파크'}));
+ // 단지의 일부(2단지, 임대동, B동)나 세대수만 잘못 적은 같은 단지는 잇는다
+ assert(!O({n:'평화주공2단지아파트',hh:1350,u:'199110'},reg(2118,'199204','평화주공1,2'),{n:'평화주공1,2'}));
+ assert(!O({n:'왕십리텐즈힐1단지(임대)',hh:333,u:'201504'},reg(1369,'201504','텐즈힐(1단지)'),{n:'텐즈힐(1단지)'}));
+ assert(!O({n:'한라궁전 B동 아파트',hh:119,u:'198912'},reg(208,'199204','한라궁전맨션'),{n:'한라궁전맨션'}));
+ assert(!O({n:'원효산호',hh:9,u:'197704'},reg(554,'197704','산호'),{n:'산호'}));
+ assert(!O({n:'라이프,청구,신동아',hh:960,u:'199303'},reg(320,'199210','라이프'),{n:'라이프'}));
+ assert(!O({n:'오치삼익2차',hh:165,u:'199110'},reg(519,'199206','삼익'),{n:'삼익'}))}
 console.log('집 정보 시험 통과');
