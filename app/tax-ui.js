@@ -18,7 +18,7 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage .res{margin:14px 0 18px;padding:18px;border-radius:18px;background:var(--brand-soft,#FFF1EA);min-height:112px}
 .taxPage .res p{margin:0;font-size:15px;line-height:1.55;color:#4E5968}
 .taxPage .res strong{display:block;font-size:27px;line-height:1.35;letter-spacing:-.03em;margin:2px 0}
-.taxPage .res small{display:block;font-size:14px;line-height:1.55;color:#4E5968}
+.taxPage .res small{display:block;font-size:14px;line-height:1.55;color:#4E5968}.taxPage .res strong.none{color:#B0B8C1}
 .taxPage .f{display:block;margin:0 0 14px;font-size:15px;font-weight:700;border:0;padding:0;min-width:0}
 .taxPage .f legend{padding:0;font-weight:700}
 .taxPage .box{display:flex;align-items:center;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;padding:0 14px}
@@ -147,6 +147,8 @@ const FORM={
 };
 const line=(k,v,minus)=>v?`<div class="ln"><span>${k}</span><b>${minus?'−':''}${won(v)}</b></div>`:'';
 const show=(cap,sum,sub,rows,note)=>({cap,sum,sub,rows,note});
+// 값을 넣기 전에도 결과와 같은 자리에 무엇이 나올지 적어 둔다. 상자가 비어 보이지 않고, 값을 넣어도 화면이 움직이지 않는다.
+const CAP0={acquire:'살 때 내는 세금',holding:'한 해 동안 내는 세금',transfer:'팔 때 내는 세금',net:'집을 팔면 남는 돈',gift:'받는 사람이 내는 세금',inherit:'가족이 함께 내는 세금'};
 const pct=r=>+(r*100).toFixed(2)+'%';
 
 const CALC={
@@ -216,7 +218,7 @@ function result(){
   if(kind==='net')dlg.querySelector('.useNet').hidden=!!r.why||V.left==null;
   more.hidden=!!r.why;
   box.classList.toggle('tall',kind==='holding'&&!!V.home&&PUB!=='none');
-  if(r.why){box.innerHTML='<p></p>';box.firstChild.textContent=r.why;rows.innerHTML='';note.textContent=''}
+  if(r.why){box.innerHTML='<p></p><strong class="none">- 원</strong><small></small>';box.firstChild.textContent=CAP0[kind]||'';box.lastChild.textContent=r.why;rows.innerHTML='';note.textContent=''}
   else{
     box.innerHTML=`<p>${r.cap}</p><strong>${r.sum}</strong><small>${r.sub}</small>`;
     // 꼭 알아야 할 한 문장만 보이고 나머지는 접어 둔다
@@ -262,7 +264,7 @@ function draw(){
 }
 function build(){
   dlg=document.createElement('dialog');dlg.className='taxPage';dlg.setAttribute('aria-labelledby','taxTitle');
-  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 고르기">${KIND.map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><button type="button" class="useNet" data-use hidden>이 금액 입력하기</button><p class="taxNote"></p><details class="taxBase"><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
+  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 고르기">${KIND.map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><button type="button" class="useNet" data-use hidden>이 금액 입력하기</button><p class="taxNote"></p><details class="taxBase"><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
   dlg.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset)dlg.close();

@@ -625,7 +625,7 @@ function openOne(h){
  const d=one=document.createElement('dialog'),name=h.k==='wol'?'월세':'전세',w=h.k==='wol'?4:3,head=TYPE[h.type][1],id=favId(h.k,h.type,h.c,h.ref);
  let sizes=null,upd='',from='',ar=h.ar,fail=0,guard;const first=h.last;
  d.className='rentPage';d.setAttribute('aria-labelledby','rentOne');
- d.innerHTML='<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentOne">'+esc(title(h.name))+'</h2>'+(window.X_sendBtn?.(h.ref)||'')+'</div></header><div class="in body"></div>';
+ d.innerHTML='<header><div class="top"><button type="button" data-shut aria-label="뒤로">'+(window.homeIcon?.('back')||'‹')+'</button><h2 id="rentOne">'+esc(title(h.name))+'</h2>'+(window.X_sendBtn?.(h.ref)||'')+'</div></header><div class="in body"></div>';
  const now=()=>{const L=(sizes?.find(x=>x[0]===ar)?.[1]||[]),last=ar===h.ar?first:L.filter(r=>!r[w]).at(-1)||L.at(-1);return {L,at:{...h,ar,last,odd:h.k==='jeon'&&sizes&&!last[w]?odd(sizes,ar,last[2]):0}}};
  const paint=()=>{
   if(one!==d)return;
@@ -792,7 +792,7 @@ function draw(keep){
 let wait;
 function build(){
  dlg=document.createElement('dialog');dlg.className='rentPage';dlg.setAttribute('aria-labelledby','rentTitle');
- dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['fav','찜'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
+ dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','맞는 곳'],['fav','찜'],['look','방문 체크'],['terms','특약']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;

@@ -168,7 +168,7 @@ const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)
 
 // 이야기는 자료에 있는 사실만 세 줄까지. 좋다, 나쁘다는 말은 붙이지 않는다.
 function storyHTML(a,b,n){
- const v=facts(a,b),out=[],say=L=>L.map((t,i)=>'<span class="hfP">'+t+(i<L.length-1?',':'')+'</span>').join(' ');
+ const v=facts(a,b),out=[],say=L=>'<span class="dots">'+L.map(t=>'<span class="hfP">'+t+'</span>').join('')+'</span>';
  // 지은 해, 세대수, 역은 이름 아래에 이미 있어 되풀이하지 않는다.
  const how=[v.top?(v.low?'최고 ':'')+v.top+'층':'',v.dong>1?num(v.dong)+'개 동':'',v.each?'주차 한 집에 '+v.each+'대':''].filter(Boolean);
  if(how.length)out.push(['건물',say(how)]);
