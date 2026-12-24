@@ -39,7 +39,7 @@ assert.strictEqual(due('은행 대출','local'),null);
 assert.strictEqual(due('보금자리론','cap'),null);
 // 아닌 것이 확인된 조건만 숨긴다
 const n=ctx=>D.plan(D.BUY,ctx).flatMap(s=>s.subs).length;
-assert(n({reg:false})===ids.length-2&&n({reg:null})===ids.length&&n({first:false})===ids.length-1&&n({two:false})===ids.length-1&&n({old:false})===ids.length-1&&n({sell:false})===ids.length-3);
+assert(n({reg:false})===ids.length-2&&n({reg:null})===ids.length&&n({first:false})===ids.length-1&&n({two:false})===ids.length-1&&n({old:false})===ids.length-1&&n({sell:false})===ids.length-3&&n({gift:false})===ids.length-1);
 const sold=ctx=>D.flat(D.plan(D.BUY,ctx),{},info,'2027-01-15').find(r=>r.id==='move.sell').due?.day||null;
 assert.strictEqual(sold({zone:'reg'}),'2027-08-10');assert.strictEqual(sold({zone:'cap',kind:'은행 대출'}),'2027-08-10');
 for(const x of [{zone:'local'},{},{zone:'cap',kind:'보금자리론'},{zone:'reg',loan:false}])assert.strictEqual(sold(x),null);
