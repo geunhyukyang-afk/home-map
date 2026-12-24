@@ -32,8 +32,12 @@ let grade='',perms=new Set(),boss=false,audited=false,admins=[];
 const RANK={all:'관리자',ops:'운영자',sub:'부운영자'};
 const PERMS={reports:['문의 답변','회원 문의를 읽고 답합니다'],notice:['홈 공지','첫 화면 공지를 올리고 내립니다'],promo:['배너 관리','광고 자리에 배너를 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게 소식을 보냅니다'],setup:['앱 설정','기능 켜고 끄기, 고른 집 소개, 자주 묻는 질문, 두 화면 비교'],rates:['계산 기준값','대출 계산에 쓰는 금리를 고칩니다'],numbers:['이용 통계','누구인지 없는 횟수만 봅니다'],members:['회원 목록과 활동 이력','이름, 가입일, 접속, 바꾼 항목 이름까지. 소득, 자산, 위치, 찜한 집은 없습니다'],stop:['회원 이용 멈추기','문제 회원을 멈추고 다시 풉니다'],fresh:['자료 점검','실거래와 공공 자료가 제때 들어왔는지 봅니다'],log:['관리자 작업 기록','누가 언제 무엇을 바꿨는지 봅니다']};
 const PRESET={ops:['reports','notice','promo','numbers','members','fresh','log'],sub:['reports','numbers','fresh']};
-const NEED={history:['members'],numbers:['numbers','members'],reports:['reports'],notice:['notice'],promo:['promo'],mail:['mail'],picks:['setup'],flags:['setup'],ab:['setup'],faq:['setup'],rates:['rates'],fresh:['fresh'],log:['log']};
+const NEED={members:['members'],history:['members'],numbers:['numbers','members'],reports:['reports'],notice:['notice'],promo:['promo'],mail:['mail'],picks:['setup'],flags:['setup'],ab:['setup'],faq:['setup'],rates:['rates'],fresh:['fresh'],log:['log']};
 const can=p=>grade==='all'||perms.has(p);
+// 위 메뉴 하나에 화면 여럿이 묶인다. 권한이 있는 첫 화면이 열린다.
+const GROUPS={members:['members','history','people'],staff:['staff','log']},GNAME={members:'회원 목록',history:'활동 이력',people:'이용 멈추기',staff:'계정과 권한',log:'작업 기록'};
+const groupOf=name=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(name));
+const navMay=name=>GROUPS[name]?GROUPS[name].some(may):may(name);
 const may=name=>{
  if(!grade)return false;if(grade==='all'||name==='overview')return true;
  if(name==='change')return Object.keys(changes).some(may);
@@ -69,7 +73,7 @@ async function enter(user){
     owner=user.uid;grade=mine;perms=new Set(got?.p||[]);audited=fresh;
     admins=mine==='all'?snap.data().uids.slice():[];boss=admins[0]===owner;
     document.querySelector('header .sub').textContent='운영 관리 · '+(boss?'대표 관리자':RANK[grade]);
-    for(const b of document.querySelectorAll('[data-tab]'))b.hidden=!may(b.dataset.tab);
+    for(const b of document.querySelectorAll('[data-tab]'))b.hidden=!navMay(b.dataset.tab);
     const revoke=()=>{if(seq===epoch)lock('권한을 다시 확인해 주세요.',true)};
     unwatch=ref.onSnapshot(s=>{if(!s.metadata?.fromCache&&sig(s)!==first)revoke();else if(grade==='all'&&s.exists)admins=s.data().uids.slice()},revoke);
     $('desk').style.visibility='visible';$('desk').hidden=false;$('lock').hidden=true;
@@ -116,13 +120,14 @@ function resetPanels(){
  inventory={};dirty=false;position='main';
 }
 async function overview(id){
- const [queries,local,people,deals,broken,now]=await Promise.allSettled([
+ const [queries,local,people,deals,broken,now,live]=await Promise.allSettled([
   can('reports')?inquiries():null,
   timed(fetch('../nat/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})),
   can('members')?loadMembers():null,
   sales(),
   grade==='all'?faults():null,
-  hanging()
+  hanging(),
+  timed(fetch('../sw.js',{cache:'no-store'}).then(r=>r.text())).then(t=>t.match(/const V='(v[\d.]+?)\.[0-9a-f]{12}'/)?.[1]||'')
  ]);
  if(id!==requestNo||!owner)return;
  if(denied(queries.reason))throw queries.reason;
@@ -141,7 +146,7 @@ async function overview(id){
   const other=list.filter(r=>!Object.hasOwn(statusText,r.st)).length;
   if(other)q.append(el('p','상태 확인 필요 '+other+'건'))
  }else q.append(el('p','문의 기록을 불러오지 못했습니다.'));
- data.append(el('h2','실거래 자료'));
+ if(live.value)data.append(el('h2','운영 중인 앱'),el('strong',live.value),el('p','회원이 앱을 다시 열면 이 판으로 바뀝니다.'));data.append(el('h2','실거래 자료'));
  const index=local.value,regions=Object.entries(index?.d||{}).map(([name,v])=>[name,v?.n]).sort((a,b)=>b[1]-a[1]);
  if(regions.length&&regions.every(([,n])=>Number.isSafeInteger(n)&&n>=0)){
   const total=regions.reduce((s,r)=>s+r[1],0),all=deals.value?.places,n=v=>v.toLocaleString('ko-KR');
@@ -320,7 +325,7 @@ function memberBox(box,list){
  const odd=oddUse(list);
  if(odd.length){box.append(el('h3','평소와 다른 접속 '+odd.length+'건'));for(const x of odd.slice(0,5)){const r=el('button','','row'),l=el('div','');l.append(el('b',tag(x.m)),el('small',dayText(x.k)+' · 접속 '+x.n+'번 · 이용 '+stay(x.s)));r.append(l,el('span','확인','pill wait'));r.onclick=()=>{histWho=x.m.name+' · '+x.m.id.slice(-4);openTab('history')};box.append(r)}}
  box.append(el('p',(odd.length?'':'최근 7일 동안 평소와 다른 접속은 없습니다. ')+'하루에 접속 '+ODDN+'번 또는 이용 '+ODDH+'시간을 넘으면 알립니다.'));
- const b=el('button','누가 무엇을 했는지 보기');b.onclick=()=>openTab('history');
+ const b=el('button','회원 목록 보기');b.onclick=()=>openTab('members');
  const get=el('button','회원 정보 엑셀로 받기');get.hidden=grade!=='all';get.onclick=()=>saveMembers(list,get);const two=el('div','','picks2');two.append(b,get);box.append(two)
 }
 const DID={join:'가입했습니다',agree:'바뀐 약관에 동의했습니다',visit:'앱을 열었습니다',space:'새 공간을 만들었습니다',joined:'함께 볼 사람과 연결했습니다',leave:'연결을 끊었습니다',invite:'초대 링크를 만들었습니다',info:'정보를 바꿨습니다',ask:'함께 쓰는 정보를 바꾸자고 요청했습니다',accept:'상대의 변경 요청을 받아들였습니다',reject:'상대의 변경 요청을 거절했습니다',cancel:'변경 요청을 취소했습니다',cond:'집 찾는 조건을 바꿨습니다',basics:'나만 보는 기본 조건을 바꿨습니다',dates:'기념일을 바꿨습니다',note:'둘만의 글을 남겼습니다',pick:'집에 의견을 남겼습니다',goal:'희망 가격을 적었습니다',check:'가서 볼 것을 체크했습니다',guide:'계약 준비를 체크했습니다',plan:'달력 일정을 바꿨습니다',mark:'공고나 혜택에 표시했습니다',support:'문의를 보냈습니다',mkt:'마케팅 수신 설정을 바꿨습니다',out:'로그아웃했습니다',step:'집 찾기 단계가 바뀌었습니다',adm:'관리자 화면에서 바꿨습니다'};
@@ -515,7 +520,7 @@ async function numbers(id,box){
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(all.length>=6000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':'')+(whole&&len>100?' 회원의 날짜별 기록은 최근 100일까지만 남아 있습니다.':''))
 }
 // ── 앱 바꾸기 ──
-const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],people:['회원 이용 멈추기','문제 회원을 멈추고 다시 풉니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다'],staff:['계정과 권한','관리자, 운영자, 부운영자와 계정마다의 권한을 정합니다'],log:['관리자 작업 기록','누가 언제 무엇을 바꿨는지 봅니다']};
+const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
 // 지금 회원 화면에 걸려 있는 것. 읽지 못한 것은 null로 두고 그대로 알린다.
 async function hanging(){
  const names=['notice','banners','msg','picks','flags','rates','ab','faq'],got=await Promise.all(names.map(k=>readDoc('pub/'+k).catch(e=>{if(denied(e))throw e;return null}))),v=Object.fromEntries(names.map((k,i)=>[k,got[i]])),o={},days=t=>Math.max(0,Math.floor((Date.now()-t)/DAYMS));
@@ -531,8 +536,8 @@ async function hanging(){
  return o
 }
 async function change(id,box){
- const c=el('div','','box'),[now,ready]=await Promise.all([hanging(),can('stop')&&rulesReady().catch(()=>false)]);if(id!==requestNo||!owner)return;
- for(const [k,[t,d]] of Object.entries(changes)){if(!may(k)||k==='people'&&!ready)continue;const b=el('button','','row'),l=el('div','');const st=now[k];l.append(el('b',t),el('small',st?.on||st?.off?st.t:d));b.append(l);if(st?.on)b.append(el('span',st.rest?'쉬는 중':['rates','faq'].includes(k)?'바꿈':'보이는 중','pill '+(st.rest?'wait':'done')));b.append(el('span','›'));b.onclick=()=>openTab(k);c.append(b)}
+ const c=el('div','','box'),[now]=await Promise.all([hanging()]);if(id!==requestNo||!owner)return;
+ for(const [k,[t,d]] of Object.entries(changes)){if(!may(k))continue;const b=el('button','','row'),l=el('div','');const st=now[k];l.append(el('b',t),el('small',st?.on||st?.off?st.t:d));b.append(l);if(st?.on)b.append(el('span',st.rest?'쉬는 중':['rates','faq'].includes(k)?'바꿈':'보이는 중','pill '+(st.rest?'wait':'done')));b.append(el('span','›'));b.onclick=()=>openTab(k);c.append(b)}
  box.append(c);const on=Object.keys(now).filter(k=>now[k].on&&may(k)).length;message((on?'지금 '+on+'가지를 바꿔 두었습니다.':'지금은 처음 상태 그대로입니다.')+' 바꾸면 앱을 열어 둔 회원에게도 바로 보입니다. 바꾼 일은 활동 이력에 남습니다.')
 }
 // 바꾼 사람과 항목을 내 활동 이력에 남긴다. 실패해도 바꾼 내용에는 영향이 없다.
@@ -689,6 +694,47 @@ async function ab(id,box,ok){
  }
  box.append(c);message(ok||'한 번에 하나만 비교합니다. 같은 회원은 늘 같은 쪽을 보고, 누구인지는 남기지 않습니다.')
 }
+// ── 회원 목록 ──
+// 이름(가린 것), 가입일, 마지막 이용, 상태만 보인다. 소득, 자산, 위치, 찜한 집은 여기에도 없다.
+let memQ='',memF='',memSort='seen',memOpen='';
+const MEMF=[['','모든 회원'],['today','오늘 이용'],['new','7일 안에 가입'],['quiet','30일 넘게 안 옴'],['stop','이용 멈춤'],['mkt','소식 수신 동의'],['pair','둘이 연결됨'],['staff','운영진']];
+const stepText=v=>v===null?'':Number.isInteger(v)?'매매 '+(STEPS[v]||''):(v.startsWith('jeon')?'전세 ':'월세 ')+(RENTS[+v.slice(-1)]||'');
+async function memberList(id,box,ok){
+ const [list,off,roles]=await Promise.all([loadMembers(),timed(db.collection('blocked').limit(500).get(server)).then(s=>new Map(s.docs.map(d=>[d.id,d.data()])),()=>new Map()),readDoc('config/roles').catch(()=>({}))]);
+ if(id!==requestNo||!owner)return;
+ const who=roles.who||{},today=dayKey(Date.now()),week=dayStart(Date.now())-6*DAYMS,month=Date.now()-30*DAYMS;
+ const state=m=>off.has(m.id)?['이용 멈춤','wait']:admins.includes(m.id)?['관리자','done']:PRESET[who[m.id]?.g]?[RANK[who[m.id].g],'done']:m.seen&&m.seen<month?['쉬는 중','']:['이용 중',''];
+ const F={today:m=>m.days[today],new:m=>m.since>=week,quiet:m=>m.seen&&m.seen<month,stop:m=>off.has(m.id),mkt:m=>m.mkt,pair:m=>m.pair,staff:m=>admins.includes(m.id)||who[m.id]};
+ const c=el('div','','box'),out=el('div',''),tools=el('div','','tools two'),tools2=el('div','','tools two');let shown=30;
+ box.append(tiles([['전체 회원',list.length+(list.length>=LIMIT?'명+':'명')],['오늘 이용',list.filter(F.today).length+'명'],['7일 가입',list.filter(F.new).length+'명']]));
+ const find=el('input','');find.type='search';find.id='m-find';find.placeholder='이름이나 번호';find.setAttribute('aria-label','회원 이름이나 번호로 찾기');find.value=memQ;find.oninput=()=>{memQ=find.value.trim();shown=30;draw()};
+ tools.append(find,pick('m-filter','회원 거르기',MEMF,memF,v=>{memF=v;shown=30;draw()}));
+ tools2.append(pick('m-sort','차례',[['seen','최근에 이용한 차례'],['since','최근에 가입한 차례'],['name','이름 차례']],memSort,v=>{memSort=v;draw()}));
+ if(grade==='all'){const get=btn('엑셀로 받기',()=>saveMembers(list,get));tools2.append(get)}
+ c.append(tools,tools2,out);box.append(c,el('p','이름은 가려서 보이고, 소득, 자산, 위치, 찜한 집은 관리자 화면 어디에도 없습니다. 탈퇴한 회원은 이름 없이 날짜만 활동 이력에 남습니다. 이력 기능이 생긴 뒤 앱을 연 회원만 보입니다.'));
+ function draw(){
+  out.replaceChildren();const q=memQ.toLowerCase();
+  const L=list.filter(m=>(!q||tag(m).toLowerCase().includes(q))&&(!memF||F[memF](m))).sort(memSort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):(a,b)=>b[memSort]-a[memSort]);
+  message(ok||(q||memF?'고른 회원 ':'회원 ')+L.length.toLocaleString('ko-KR')+'명');ok='';
+  for(const m of L.slice(0,shown)){
+   const r=el('button','','row'),l=el('div',''),[st,cls]=state(m);r.type='button';r.setAttribute('aria-expanded',memOpen===m.id?'true':'false');
+   l.append(el('b',tag(m)),el('small',dates(m)));r.append(l,el('span',st,'pill '+cls));r.onclick=()=>{memOpen=memOpen===m.id?'':m.id;draw()};out.append(r);
+   if(memOpen!==m.id)continue;
+   const d=el('div','','detail'),recent=m.log.filter(x=>kindOf(x.k)!=='visit').slice(-3).reverse();
+   const facts=[['가입',m.since?when(m.since):'모름'],['마지막 이용',m.seen?when(m.seen):'기록 없음'],['이용한 날',Object.keys(m.days).length+'일 (최근 100일 안)'],['함께 보기',m.pair?'둘이 연결됨':'혼자 이용'],['소식 수신',m.mkt?'동의':'동의 안 함'],['지금 단계',stepText(m.step)||'기록 없음'],['들어온 길',m.from||'기록 없음'],['기기',[m.os,m.ver,m.model].filter(Boolean).join(' ')||'기록 없음']];
+   if(off.has(m.id))facts.unshift(['멈춘 까닭',(STOPS[off.get(m.id).why]||STOPS.other)+' · '+when(off.get(m.id).at)]);
+   const dl=el('dl','');for(const [k,v] of facts){dl.append(el('dt',k),el('dd',v))}d.append(dl);
+   if(recent.length)d.append(el('h3','최근에 한 일'),...recent.map(x=>el('p',dayText(dayKey(x.t))+' · '+(DID[x.k]||'활동')+(Array.isArray(x.f)&&x.f.length?' ('+x.f.slice(0,4).join(', ')+')':''))));
+   const go=el('div','','picks2');go.append(btn('활동 이력 보기',()=>{histWho=m.name+' · '+m.id.slice(-4);openTab('history')}));
+   if(may('people')&&m.id!==owner)go.append(btn(off.has(m.id)?'멈춤 풀기':'이용 멈추기',()=>{pickWho=m.id;openTab('people')}));
+   if(grade==='all'&&audited&&m.id!==owner)go.append(btn('권한 주기',()=>{pickWho=m.id;openTab('staff')}));
+   d.append(go);out.append(d)
+  }
+  if(!L.length)out.append(el('p',q||memF?'맞는 회원이 없습니다.':'아직 회원 기록이 없습니다.'));
+  if(L.length>shown)out.append(btn('더 보기 ('+(L.length-shown)+'명 남음)',()=>{shown+=30;draw()}))
+ }
+ draw()
+}
 // ── 회원 멈춤 ──
 // 멈춤은 blocked/{계정}에 둔다. 회원 자료는 보지도 지우지도 않는다.
 const STOPS={spam:'광고나 도배',abuse:'다른 사람에게 피해를 줌',fake:'거짓 신고나 문의',other:'이용 약관을 지키지 않음'};
@@ -824,7 +870,7 @@ async function log(id,box){
  }
  c.append(tools,out);box.append(c,get,el('p',audited?'공지, 배너, 설정, 회원 멈춤, 권한 변경, 파일 내려받기가 남습니다. 새 기록은 누구도 고치거나 지울 수 없습니다.':'저장 규칙을 바꾸기 전이라 예전 방식의 기록만 보입니다.'));draw()
 }
-const panels={people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
+const panels={members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
 
 function canLeave(){
   if(!owner||saving)return false;
@@ -835,8 +881,8 @@ function canLeave(){
 function openTab(name){
   if(!may(name)||!canLeave())return;
   clear();tab=name;
-  for(const b of document.querySelectorAll('[data-tab]')){if(b.dataset.tab===tab||b.dataset.tab==='change'&&changes[tab])b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  text('title',({overview:'운영 현황',promo:'배너 관리',reports:'고객 문의',notice:'홈 공지',history:'활동 이력',numbers:'이용 통계',change:'앱 바꾸기'})[tab]||changes[tab]?.[0]);$('toChange').hidden=!changes[tab];load()
+  for(const b of document.querySelectorAll('[data-tab]')){if(b.dataset.tab===tab||b.dataset.tab==='change'&&changes[tab]||b.dataset.tab===groupOf(tab))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  text('title',({overview:'운영 현황',promo:'배너 관리',reports:'고객 문의',notice:'홈 공지',history:'활동 이력',numbers:'이용 통계',change:'앱 운영',members:'회원',people:'회원 이용 멈추기',staff:'계정과 권한',log:'관리자 작업 기록'})[tab]||changes[tab]?.[0]);$('toChange').hidden=!changes[tab];load()
 }
 function message(m,err=false){text('status',m);$('status').className=err?'warn':''}
 async function load(success=''){
@@ -849,7 +895,11 @@ async function load(success=''){
     $('overview').hidden=$('promo').hidden=true;
     if(tab==='overview')return await overview(id);
     if(tab==='promo')return await promos(id,success);
-    if(panels[tab]){$('panel').hidden=false;$('panel').replaceChildren();return await panels[tab](id,$('panel'),success)}
+    if(panels[tab]){
+      $('panel').hidden=false;$('panel').replaceChildren();
+      const g=GROUPS[groupOf(tab)]?.filter(may)||[];
+      if(g.length>1){const c=el('div','','chips');c.setAttribute('role','tablist');for(const k of g){const b=btn(GNAME[k],()=>openTab(k));b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab?'true':'false');b.dataset.go=k;c.append(b)}$('panel').append(c)}
+      return await panels[tab](id,$('panel'),success)}
     if(tab==='notice'){
       const snap=await timed(db.doc('pub/notice').get(server));
       if(id!==requestNo)return;
@@ -964,6 +1014,6 @@ document.addEventListener('visibilitychange',()=>{
     else{$('desk').style.visibility='visible';const d=resume;resume=null;if(d&&tab==='reports')edit(d)}
   }).catch(()=>{if(seq===epoch&&check===roleCheck&&!document.hidden)lock('연결을 확인하고 다시 시도하세요.',true)})
 });
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openTab(b.dataset.tab);
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openTab(GROUPS[b.dataset.tab]?.find(may)||b.dataset.tab);
 init();
 })();
