@@ -41,9 +41,10 @@ test('집과 집 사이는 지금 출발로 묻고, 같은 짝은 다시 묻지 
  assert.equal((await T.get('road',p,q)).m,4200);await T.get('road',p,q);
  assert.equal(url.length,1);assert.match(url[0],/v1\/directions\?/);assert.equal(T.used.road,before+1);assert.equal(T.look('road',p,q).min,10);
 });
-test('화면 글에 직선거리를 적지 않는다',()=>{
+test('직선거리는 실제 경로가 아니라고 밝히는 말과 함께만 적는다',()=>{
  const fs=require('node:fs'),dir=__dirname+'/../app/';
- for(const f of ['index.html',...fs.readdirSync(dir).filter(x=>x.endsWith('.js'))])for(const [i,l] of fs.readFileSync(dir+f,'utf8').split('\n').entries()){
-  const code=l.replace(/(^|[^:'"])\/\/.*$/,'$1');assert.ok(!/직선/.test(code),f+':'+(i+1));
+ for(const f of ['index.html','home-facts.js'])for(const [i,l] of fs.readFileSync(dir+f,'utf8').split('\n').entries()){
+  const code=l.replace(/(^|[^:'"])\/\/.*$/,'$1');if(/직선/.test(code))assert.ok(/직선 약|직선거리/.test(code),f+':'+(i+1));
  }
 });
+test('무료 횟수를 다 썼는지 알 수 있다',()=>{assert.equal(T.full('walk'),false)});

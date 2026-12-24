@@ -120,7 +120,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     it.amt=floor(v);if(check)it.check=check;it.by=by;it.pay=Math.round(pay(it.amt,rate,n));it.ltv=ltv;
     it.test={kind:rule.kind,limit:rule.share*100,rate:pct(rate+(rule.add||0)),add:rule.add||0,inc:u.inc,debt:own,paid:owed(u,'paid'),years:y};
     if(cut){it.cut=cut;const less=floor(Math.min(base*ltv-cut,lim,most));if(less<it.amt)it.less=less}
-    if(!it.amt)it.why=by==='소득 기준'?(own?'지금 갚는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 빌릴 수 있는 돈이 없어요';
+    if(!it.amt)it.why=by==='소득 기준'?(own?'갚고 있는 대출이 많아요':'소득 기준에 못 미쳐요'):'집값이 낮아 받을 수 있는 대출이 없어요';
     L.push(it)
   }
   if(office){
@@ -141,10 +141,11 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
   }else if(couple){
-    const one=total>8500?solo(6000):null,u=one||units[0],rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0];
+    // 생애최초 신혼가구는 금리표가 0.3%p 낮다(하나은행 디딤돌 상품 공시 2026-11-26). 합친 소득이 8,500만을 넘으면 해당 없다.
+    const one=total>8500?solo(6000):null,u=one||units[0],low=first&&!one,rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
     add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
-      note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]});
+      note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]+(low?' · 생애최초 신혼 금리':'')});
   }else if(kids>0)for(const u of units){
     const top=first||two?7000:6000,cost=two?60000:50000,[rate,band]=didim(u.inc,y);
     add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
@@ -162,11 +163,12 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:40000,rate:rate==null?0:pct(rate-off),rule:dti,note:'처음 5년 금리',five:true});
   }
 
+  // 생애최초는 지방 아파트에서 80%까지(수도권과 규제지역은 70%, 금융위원회 2025-06-27 https://www.fsc.go.kr/no010101/84824). 연립과 다세대는 확인하지 못해 65% 그대로 둔다.
   for(const u0 of units){
     const top=two?10000:kids>0?9000:young?8500:7000,one=young&&u0.inc>top?solo(7000):null,u=one||u0,wed=young&&total<=7000;
     const ease=first||u0.inc<=7000,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>60000?'6억을 넘는 집이에요':'',
-      ltv:pct((villa?.65:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:two?40000:36000,rate:pct(bogeum(y)-(wed?.3:kids>0&&baby&&u0.inc<=7000?.2:0)-(kids>=3?.7:two?.5:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
+      ltv:pct((villa?.65:first&&local?.8:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:two?40000:36000,rate:pct(bogeum(y)-(wed?.3:kids>0&&baby&&u0.inc<=7000?.2:0)-(kids>=3?.7:two?.5:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
       note:[y+'년 고정',wed?'신혼 0.3%p 우대':kids>0&&baby&&u0.inc<=7000?'신생아 0.2%p 우대':'',two?'자녀 '+(kids>=3?.7:.5)+'%p 우대':'',z==='reg'?'규제지역 0.2%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
@@ -193,7 +195,7 @@ function rentOffers({dep,capital=true,people=[],couple,wed=couple,hold='',big,re
     if(!why&&dep>top)why='보증금 '+M(top)+'까지만 돼요';
     if(!why&&big&&kind!=='은행')why='85㎡까지만 돼요';
     const tries=why?[]:[[(dep-(kind==='은행'?rent:0))*ratio,'보증금의 '+Math.round(ratio*100)+'%'],[lim,'상품 최대'],[cap,'소득 기준']],[v,by]=why?[0,'']:tries.reduce((a,b)=>b[0]<a[0]?b:a),amt=Math.max(0,Math.floor(v/100+1e-9)*100);
-    if(!why&&!amt)why=by==='소득 기준'?'소득 기준에 못 미쳐요':'빌릴 수 있는 돈이 없어요';
+    if(!why&&!amt)why=by==='소득 기준'?'소득 기준에 못 미쳐요':'받을 수 있는 대출이 없어요';
     L.push({kind,base:kind==='은행'?'은행 전세대출':kind,n:(kind==='은행'?'은행 전세대출':kind)+(u.w?' · '+u.w+' 명의':''),w:u.w,r:rate,bs:note||'',amt,by,why:why||'',pay:Math.round(amt*rate/1200)})
   };
   for(const u of units){

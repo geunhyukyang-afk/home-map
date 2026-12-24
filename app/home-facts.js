@@ -9,8 +9,9 @@ const FAR=1500,NEAR=500,WIDE=1000,TILE=5000;
 
 // ── 거리 ──
 const metres=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742000*Math.asin(Math.sqrt(s))};
-// 직선거리(metres)는 가까운 곳을 추리고 줄 세울 때만 쓰고 화면에는 적지 않는다. 실제 거리는 걷는 시간 자료가 있는 역과 학교만 적고,
-// 나머지는 카카오맵 길찾기로 잇는다.
+// 실제 걷는 시간 자료는 역과 학교에만 있다. 나머지와, 걷는 길을 찾지 못한 학교는 직선거리로 대신하고 "직선 약"이라고 밝힌 뒤
+// 카카오맵 길찾기로 잇는다(근혁 님 결정 2026-12-24). 단지 위치가 어림이면 100m, 아니면 50m로 끊는다.
+const far=(m,rough)=>{const by=rough?100:50,v=Math.max(by,Math.round(m/by)*by);return '직선 약 '+(v<1000?v+'m':(v/1000).toFixed(1).replace(/\.0$/,'')+'km')};
 const way=(a,x,by,t='길찾기')=>window.X_road?.link(a.n||'집',a.ll,x.name,x.ll,by,t)||'';
 const onFoot=(min,rough)=>'걸어서 약 '+min+'분'+(rough?' (대략 위치)':'');
 // 둘레 1.5km가 걸치는 칸. 한 칸은 0.05도다.
@@ -115,11 +116,11 @@ function aroundHTML(a,n,b){
   if(k==='es'&&zone?.length)first.push(row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'));
   if(!x){first.push(row(label,'<em>'+(ring?'1.5km':'10km')+' 안에 없음</em>'));continue}
   const cnt=ring?all.filter(y=>y.m<=ring).length:0,kids=k==='d'?all.find(y=>y.more):null;
-  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳':'없음'):k==='gs'?esc(x.more):'',kids?'소아과 전문의 '+esc(kids.name)+' '+way(a,kids,'walk'):''].filter(Boolean).join('<br>'),w?w.length?onFoot(w[0].min,rough):'걸어서 20분 넘음':way(a,x,ring?'walk':'car')));
-  if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' '+way(a,y,ring?'walk':'car')).join(', ')+'</li>')
+  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳':'없음'):k==='gs'?esc(x.more):'',kids?'소아과 전문의 '+esc(kids.name)+' '+far(kids.m,rough):'',w?.length?'':(w?'걸어서 20분이 넘어 직선거리로 적었어요. ':'')+way(a,x,ring?'walk':'car','길찾기로 확인')].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):far(x.m,rough)));
+  if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 다른 곳까지의':'이곳들까지의')+' 실제 거리는 미확인이라 카카오맵 길찾기로 확인하세요.'+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요.'+'</p><dl>'+first.join('')+'</dl>'+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
 const zoneSay=z=>z.map(x=>esc(x[0].replace(/통학구역$/,''))+(x[1]?' (공동)':'')).join(', ');
@@ -170,5 +171,5 @@ function box(a,part,title){
 const word=a=>({villa:'빌라',offi:'오피스텔'})[window.X_kindOf(a)]||'아파트';
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
-window.X_houseTest={tilesOf,managedOf,townCodes,facts,buildingHTML,aroundHTML,storyHTML,onFoot};
+window.X_houseTest={tilesOf,managedOf,townCodes,facts,buildingHTML,aroundHTML,storyHTML,onFoot,far};
 })();

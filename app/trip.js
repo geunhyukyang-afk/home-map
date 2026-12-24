@@ -3,7 +3,7 @@
 // 그래서 같은 두 곳을 다시 묻지 않게 하는 기억(seen)도 메모리에만 두고, 화면을 닫으면 사라지게 한다. 30분이 지나면 새로 묻는다.
 // 하루 무료 횟수(2026-12-24 확인, https://developers.kakao.com/docs/latest/ko/getting-started/quota):
 // 자동차(시각 지정, future/directions) 5,000번, 자동차(지금, directions) 10,000번, 카카오맵 도보와 대중교통 각각 1,000번.
-// 유료 사용을 켜지 않았으므로 넘으면 답이 오지 않을 뿐 돈은 들지 않는다. 답이 없으면 화면에는 "미확인"으로 적고 직선거리로 메우지 않는다.
+// 유료 사용을 켜지 않았으므로 넘으면 답이 오지 않을 뿐 돈은 들지 않는다. 답이 없으면 화면이 직선거리로 대신하고, 실제 경로가 아니라고 밝힌다.
 (root=>{
  const KEEP=30*60000,CAP=150,HOST='https://apis-navi.kakaomobility.com/v1/';
  const seen=new Map(),line=[];let running=0;
@@ -79,6 +79,6 @@
   const r=seen.get(tag(way,a,b,clock));return r&&Date.now()-r.at<KEEP?r.value:undefined
  }
  const car=(a,b,clock)=>get('car',a,b,clock),peek=(a,b,clock)=>look('car',a,b,clock);
- root.Trip={car,peek,get,look,depart,read,readWalk,readTransit,used,free,get ready(){return ready('car')},get wide(){return ready('walk')}};
+ root.Trip={car,peek,get,look,depart,read,readWalk,readTransit,used,free,full:way=>(used[way]||0)>=WAY[way].cap,get ready(){return ready('car')},get wide(){return ready('walk')}};
  if(typeof module!=='undefined')module.exports=root.Trip
 })(typeof window==='undefined'?globalThis:window);

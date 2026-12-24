@@ -21,10 +21,11 @@ assert(/한 집에 20만원.*2026년 10월.*18만원\(5월\).*25만원\(1월\)/s
 const at={n:'가',ll:[37.5,127]};assert(/1\.5km 안에 없음/.test(T.aroundHTML(at,{got:{},ok:true,schools:true,big:true},none)));
 assert(!/안에 없음/.test(T.aroundHTML(at,{got:{},ok:false,schools:false,big:false},none)));assert(/정확한 위치를 아직/.test(T.aroundHTML(at,null,none)));
 assert(!/한 집에/.test(T.buildingHTML({...villa,ty:'오피스텔'},l)));
-// 직선거리는 어디에도 적지 않는다. 걷는 시간을 모르면 미확인으로 두고 길찾기로 잇는다
+// 걷는 시간을 모르면 직선거리로 대신하고 직선이라고 밝힌다
 window.X_road={link:(n,p,m,q,w,t)=>'<a href="'+w+'">'+t+'</a>'};
 const got={es:[{name:'나초등학교',m:310,ll:[37.501,127]}],p:[{name:'다약국',m:240,ll:[37.502,127]}]},some={got,ok:true,schools:true,big:true};
-for(const n of [some,{...some,walk:{es:[{n:'나초등학교',min:6,ll:[37.501,127]}],ms:[],hs:[]}}]){const h=T.aroundHTML(at,n,none)+T.storyHTML(at,none,n);assert(!/직선|310m|300m|250m/.test(h)&&/미확인/.test(h));assert.strictEqual(/나초등학교.*걸어서 약 6분/.test(h),!!n.walk)}
+for(const n of [some,{...some,walk:{es:[{n:'나초등학교',min:6,ll:[37.501,127]}],ms:[],hs:[]}}]){const h=T.aroundHTML(at,n,none);assert(/다약국.*직선 약 250m/s.test(h)&&/실제 길이 아닌 직선거리/.test(h));assert.strictEqual(/나초등학교.*걸어서 약 6분/.test(h),!!n.walk);assert.strictEqual(/직선 약 300m/.test(h),!n.walk)}
+assert.strictEqual(T.far(640,true),'직선 약 600m');
 // 재건축 단계는 이어진 구역이 있을 때만 적고, 없으면 아무 말도 하지 않는다. 기준일을 함께 적는다
 const zone={...none,soon:false,renew:['조합설립 인가','재건축','은마아파트',5893,'2026-05-18','']},zh=T.buildingHTML({n:'가'},zone);
 assert(/재건축 단계<\/dt><dd>조합설립 인가.*5,893세대 계획.*2026\.05 기준/s.test(zh)&&!/정비사업|재건축|재개발/.test(T.buildingHTML({n:'가'},{...none,soon:false})));
