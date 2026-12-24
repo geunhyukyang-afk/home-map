@@ -106,7 +106,9 @@ async function around(a){
 }
 
 // ── 화면 ──
-const row=(k,v,n,d)=>'<div><dt>'+k+'</dt><dd'+(d?' class="hfD"><span>'+v+'</span><span class="nb">'+d+'</span>':'>'+v)+(n?'<small>'+n+'</small>':'')+'</dd></div>';
+// 값 아래의 긴 덧글은 첫 문장만 보이고 나머지는 물음표 안으로 보낸다(terms.js의 X_cut).
+const brief=(k,n)=>n&&typeof window==='object'&&window.X_cut&&String(n).replace(/<[^>]+>/g,'').length>38?window.X_cut(n,String(k).replace(/<[^>]+>/g,'')):n;
+const row=(k,v,n,d)=>(n=brief(k,n),'<div><dt>'+k+'</dt><dd'+(d?' class="hfD"><span>'+v+'</span><span class="nb">'+d+'</span>':'>'+v)+(n?'<small>'+n+'</small>':'')+'</dd></div>');
 const ym=t=>String(t).slice(0,4)+'년 '+Number(String(t).slice(4,6))+'월';
 const won=n=>n>=10000?(Math.round(n/1000)/10).toFixed(1).replace(/\.0$/,'')+'만원':num(n)+'원';
 const share=(park,hh)=>park&&hh?(Math.floor(park/hh*100)/100):0;
@@ -205,7 +207,7 @@ function aroundHTML(a,n,b,I){
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.'+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(window.X_more?'거리를 누르면 길찾기로 확인할 수 있어요'+window.X_more('거리와 시간 보는 법','"직선 약"은 실제 길이 아닌 직선거리예요.',[L.walk?'학교는 실제 길로 걷는 시간이에요.':'','걷는 길은 직선거리보다 더 길 수 있어요.','거리를 누르면 길찾기로 확인할 수 있어요.'],L.walk?'길 자료 © OpenStreetMap 기여자':''):(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
   (rest.length?fold(a,'rest','주변 시설 '+rest.length+'가지 더 보기','<dl>'+rest.join('')+'</dl>'):'')+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
