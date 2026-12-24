@@ -344,13 +344,13 @@ function budget(){
  return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest,A,o,top}
 }
 const mi=n=>n>0&&n<.5?'1만 미만':'약 '+won(Math.round(n));
-const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('가진 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
+const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('보증금에 쓸 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
 function loanTop(b){
  const A=b.A;if(!A||Number.isNaN(b.own))return '';
  if(A.ask)return '<b>연봉을 입력하면 대출까지 계산해 드려요</b><button type="button" class="sub" data-inc="'+A.ask+'">'+(A.ask==='inc'?'연봉 입력하기':'내 조건 입력하기')+'</button>';
  if(A.none)return '<span>마이에서 현금만 쓰기로 해서 대출은 빼고 찾아요.</span>';
  if(!b.top){const y=b.own&&A.fit(b.own+100).find(f=>f.kind==='은행')?.why||'';if(/^보증금/.test(y))return '<b>대출 없이 보증금 '+won(b.own)+'까지</b><span>은행 전세대출은 '+esc(y)+'.</span>'}
- if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>가진 돈을 입력하면 대출까지 계산해 드려요.</span>';
+ if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>보증금에 쓸 돈을 입력하면 대출까지 계산해 드려요.</span>';
  if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>'+(S.k==='wol'?'보증금을 더 넣으면 월세를 낮출 수 있는지 물어보세요. 대출 이자와 비교해 보세요.':'대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.')+'</span>';
  return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 '+mi(b.interest))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
 }
@@ -378,7 +378,7 @@ function findHTML(){
  if(!ready())view.open=1;
  if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 '+mi(b.interest)):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
  return seg+`<form novalidate>
- <label class="f">보증금으로 쓸 수 있는 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
+ <label class="f">보증금에 쓸 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
  <section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 대출 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>
  <details class="g" data-k="loan"${S.loan||view.loan?' open':''}><summary>은행에서 확인한 금액이 있어요<span>선택</span></summary>
@@ -599,13 +599,13 @@ const incGo=k=>{dlg?.close();const x=document.createElement('button');x.hidden=t
 function oneMoney(h,to={}){
  const toOwn=to.own||'data-own',toInc=to.inc||(a=>'data-inc="'+a+'"');
  const own=amount('own'),dep=h.last[2],mon=h.k==='wol'?h.last[3]||0:0,box=t=>'<div class="oneMoney">'+t+'</div>';
- if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" '+toOwn+'>내 돈 입력하고 확인하기</button>');
+ if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" '+toOwn+'>보증금에 쓸 돈 입력하고 확인하기</button>');
  const need=dep-own;
- if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('내 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>'+(mon?'<span>'+nbw('매달 월세 '+won(mon))+'</span>':''));
- const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
+ if(need<=0)return box('<b>대출 없이 돼요</b><span>'+nbw('보증금에 쓸 돈 '+won(own))+(need?' · '+nbw('보증금을 내고 '+won(-need)+' 남아요'):'')+'</span>'+(mon?'<span>'+nbw('매달 월세 '+won(mon))+'</span>':''));
+ const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
  if(S.loan!==''){
   const n=amount('loan'),r=num(S.rate);if(Number.isNaN(n)||Number.isNaN(r))return '';
-  return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
+  return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
  }
  const L=window.X_rentLoan?.(own,[h.c],{big:h.ar>85,rent:mon*24});if(!L)return '';
  if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" '+toInc(L.ask)+'>'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
@@ -614,7 +614,7 @@ function oneMoney(h,to={}){
  if(!o){
   // 부족한 돈은 이 집의 보증금으로 받을 수 있는 가장 큰 대출로 센다. 내 돈만으로 들어갈 수 있는 보증금의 대출과는 다르다.
   const F=L.fit(dep),x=F.filter(f=>!f.why).sort((a,b)=>b.amt-a.amt)[0];
-  return box('<b>'+nbw(won(need-(x?.amt||0))+' 부족해요')+'</b><span>'+(x?nbw('내 돈 '+won(own))+' '+nbw('+ 이 집에서 받을 수 있는 대출 '+won(x.amt)):'이 집은 대출을 받을 수 없어요. '+esc(F.filter(f=>f.kind==='은행').map(f=>f.why)[0]||''))+'</span>')
+  return box('<b>'+nbw(won(need-(x?.amt||0))+' 부족해요')+'</b><span>'+(x?nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 이 집에서 받을 수 있는 대출 '+won(x.amt)):'이 집은 대출을 받을 수 없어요. '+esc(F.filter(f=>f.kind==='은행').map(f=>f.why)[0]||''))+'</span>')
  }
  return box(line(need,o.r,esc(o.base))+'<small>집과 은행 심사에 따라 달라져요.'+(o.bs==='금리 가정'?' 은행 금리는 가정한 값이에요.':'')+'</small>')
 }
@@ -718,7 +718,7 @@ function pickCard(h){
 }
 function pickMoney(h){
  const q=asked(h);if(q.bad)return '<p class="note">5000이나 1억 5천처럼 입력해 주세요.</p>';
- return q.at?(q.typed?'':'<p class="note">'+askedSay(q,q.k)+' 기준이에요. 부른 금액을 입력하면 그 값으로 계산해요.</p>')+oneMoney(q.at,{own:'data-rtab="find"'}):'<p class="note">'+(q.k==='wol'?'보증금과 월세를':'보증금을')+' 입력하면 필요한 돈을 계산해요.</p>'
+ return q.at?(q.typed?'':'<p class="note">'+askedSay(q,q.k)+' 기준이에요. 부른 금액을 입력하면 그 값으로 계산해요.</p>')+oneMoney(q.at,{own:'data-rtab="find"'}):'<p class="note">'+(q.k==='wol'?'보증금과 월세를':'보증금을')+' 입력하면 준비할 현금을 계산해요.</p>'
 }
 // 홈과 계약 준비 맨 위에 보이는 정한 집.
 window.X_rentPicked=k=>{
