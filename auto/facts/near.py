@@ -34,12 +34,19 @@ def clinics(path):
     out+=[('p',tidy(r['요양기관명']),number(r['좌표(Y)']),number(r['좌표(X)']),0,r['주소']) for r in table(part['약국정보서비스'])]
     return out
 
+RULE=1  # raise when what is kept changes, so the same editions are sorted again
+# Stops no bus halts at, names made up for tests and places that are only planned. The app leaves the same names out
+# (GHOST in app/home-facts.js), so the two must be changed together.
+GHOST={'b':re.compile(r'미정차|\((?:미)?경유\)$|\(가상[^)]*\)|^가상정류장|^임시노선$|test|테스트|\(예정\)|^명칭예정지$|\(가칭\)',re.I),
+    'k':re.compile(r'\(가칭\)|^임시소공원\d*$|^예정$')}
+def real(kind,name):return bool(name) and not GHOST[kind].search(name)
+
 def buses(data):
-    return [('b',tidy(r['정류장명']),number(r['위도']),number(r['경도']),0,'') for r in table(data) if tidy(r['정류장명'])]
+    return [('b',tidy(r['정류장명']),number(r['위도']),number(r['경도']),0,'') for r in table(data) if real('b',tidy(r['정류장명']))]
 
 def parks(rows):
     return [('k',tidy(r['PARK_NM']),number(r['LATITUDE']),number(r['LONGITUDE']),0,r['LNMADR'] or r['RDNMADR'])
-        for r in rows if '묘지' not in r['PARK_SE'] and tidy(r['PARK_NM'])]
+        for r in rows if '묘지' not in r['PARK_SE'] and real('k',tidy(r['PARK_NM']))]
 
 def kinders(table):
     """([('y', name, lat, lon, 1 when national or public, address)], how many were left out) from the kindergarten disclosure.

@@ -133,7 +133,7 @@ function webRow(url){
 const WALKS=['','5분 안','5~10분','10~15분','15~20분','20분 넘게'];
 const told=(d,i)=>WALKS[d?.[i]]?'걸어서 '+WALKS[d[i]]:'';
 const toldRail=d=>told(d,3)?[d[4],d[5],told(d,3)].filter(Boolean).map(esc).join(', '):'';
-const PRICED='<a class="hfWeb" href="https://www.realtyprice.kr/" target="_blank" rel="noopener noreferrer">부동산공시가격알리미에서 <span class="nb">확인 ↗</span></a>';
+const PRICED='<a class="hfWeb" href="https://www.realtyprice.kr/" target="_blank" rel="noopener noreferrer"><span class="nb">부동산공시가격알리미</span> <span class="nb">열기 ↗</span></a>';
 function buildingHTML(a,b){
  const v=facts(a,b),m=b.m,l=b.l,s=b.base,fee=v.fee,left=[],kr=window.X_kr,out=[];
  const need=(k,t,n)=>t?out.push(row(k,t,n)):left.push(k);
@@ -164,7 +164,7 @@ function buildingHTML(a,b){
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
  // 공시가격은 누구나 볼 수 있는 공식 사이트가 있다. 우리 자료에 없는 집에는 물어보라고 하지 않고 그곳을 알려 준다.
  const priced=left.includes('공시가격'),ask=(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.';
- return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',left.length===1&&priced?PRICED:ask+(priced?'<br>공시가격은 '+PRICED:'')):'')+'</dl>'
+ return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',left.length===1&&priced?PRICED:ask+(priced?'<br>'+PRICED:'')):'')+'</dl>'
 }
 const KINDS=[
  ['b','버스정류장',NEAR],['y','유치원',WIDE],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],

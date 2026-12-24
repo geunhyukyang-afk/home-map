@@ -325,7 +325,7 @@ class Run:
         return f'{day} {told}곳, 세대수를 바로잡은 곳 {fixed}, 요금을 낸 집이 세대수보다 많은 곳 {mixed}, 세대수가 맞지 않아 셈하지 않은 곳 {len(found)-told}'
     def around(self):
         shop,bus,care=newest('15083033'),newest('15067528'),newest('15051059','kogl.or.kr');edition='/'.join(u[-12:] for u in (shop,bus,care));old=self.index.get('near',{})
-        if self.same('near',edition) and old.get('count',{}).get('a') and not self.due('near',30):return
+        if self.same('near',edition) and old.get('count',{}).get('a') and old.get('rule')==near.RULE and not self.due('near',30):return
         if FREE not in get(f'{PORTAL}/data/15045013/fileData.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
         with tempfile.TemporaryDirectory() as d:
             items=near.shops(download('15083033',shop,d+'/s.zip'))+near.clinics(download('15051059',care,d+'/h.zip'))
@@ -335,7 +335,7 @@ class Run:
         for k in 'hdtopcmbkas':shrunk(old.get('count',{}).get(k),count[k])
         shrunk(old.get('large'),len(far))
         replace('near',dict(tiles,big=far))
-        self.done('near',edition=edition,areas=self.areas(),asOf=self.day,count=dict(count),large=len(far),left=dict(left),
+        self.done('near',edition=edition,areas=self.areas(),rule=near.RULE,asOf=self.day,count=dict(count),large=len(far),left=dict(left),
             source='건강보험심사평가원 병의원 및 약국 현황, 소상공인시장진흥공단 상가(상권)정보, 국토교통부 버스정류장 위치정보, 전국도시공원정보표준데이터, 행정안전부 대규모점포',
             license='이용허락범위 제한 없음, 병의원과 공원은 공공누리 제1유형(출처 표시)',url=f'{PORTAL}/data/15051059/fileData.do')
         return f'{dict(count)} 큰 곳 {len(far)} 뺀 곳 {dict(left)}'
@@ -357,15 +357,15 @@ class Run:
             source='교육부 유치원알리미 공시자료(일반 현황)',license='공공누리 제1유형(출처 표시)',url=KINDER+'/openData.do',note='원아가 없거나 위치가 주소와 다른 곳은 뺌')
         return f'{term} {len(rows)}곳, 국공립 {sum(r[3] for r in rows)}곳, 뺀 곳 {empty+left}'
     def office(self,budget,seconds):
-        """Homepage and walking times the offices wrote. New complexes first, then the ones asked longest ago, a share each run."""
+        """Homepage and walking times the offices wrote. New complexes first (the largest first), then the ones asked longest ago, a share each run."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
         if not key:raise RuntimeError('key missing')
-        where={r['k']:f.stem for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())}
+        listed=[(f.stem,r) for f in sorted((OUT/'managed').glob('*.json')) for r in json.loads(f.read_text())]
+        where={r['k']:f for f,r in listed};sizes={r['k']:r.get('hh') or 0 for _,r in listed}
         if not where:raise RuntimeError('no complexes yet')
         have={k:v for f in (OUT/'office').glob('*.json') for k,v in json.loads(f.read_text()).items() if k in where}
         month=self.now.strftime('%y%m');year=f'{self.now.year-1:04d}'[2:]+f'{self.now.month:02d}';old=self.index.get('office',{})
-        # The reversed code spreads each run over the whole country instead of finishing one province first.
-        work=(sorted((k for k in where if k not in have),key=lambda k:k[::-1])+sorted((k for k,v in have.items() if v[0]<=year),key=lambda k:(have[k][0],k)))[:budget]
+        work=office.queue(sizes,have,year)[:budget]
         got,why=office.gather(office.caller(key),work,month,seconds);have.update(got)
         hosts=office.common(have.values(),old.get('fronts',()));groups={}
         for k,v in sorted(have.items()):groups.setdefault(where[k],{})[k]=office.published(v,hosts)
