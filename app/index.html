@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.363</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.364</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.363</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.364</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.363.0b4e6f8d777f';
+  const installed='v105.364.a18c1fc36fc8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7565,7 +7565,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.363';let isAdmin=false;
+const BUILD='v105.364';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8429,7 +8429,7 @@ async function saveLife(patch,field){
     const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
     if(result?.proposed||result?.held){restore();toast(result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':(patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'))}
-    else toast('저장했어요.')
+    else if($('homeDlg')?.dataset.kind!=='calc')toast('저장했어요.') // 대출을 고르는 창은 바뀐 숫자가 답이라 숫자를 가리는 알림을 띄우지 않는다.
   }catch(e){
     if(!current())return;
     restore();
@@ -9533,7 +9533,7 @@ const HOMEWIN={
  area:['어디에서 찾을까요?',()=>(t=>t?t+'<h3>찾을 지역</h3>':'')(townAsk())+farJobsHTML()+areaGrid(areaNear('home'),areaNear('work')),''],
  kind:['어떤 집을 찾으세요?',()=>'<div class="hdKinds">'+Object.entries(KIND).map(([k,t])=>'<button type="button" data-rec-kind="'+k+'" aria-pressed="'+(kindNow()===k)+'">'+t+'</button>').join('')+'</div>',''],
  cond:['조건',condHTML,()=>(P=>P?'예산 '+kr(P)+'으로 보기':'닫기')(PRO&&aCash()?mixNow().P:0)],
- calc:['대출 조절',calcHTML,()=>(P=>P?'예산 '+kr(P)+'으로 보기':'닫기')(PRO&&aCash()?mixNow().P:0)],
+ calc:['대출 몇 % 받을지 고르기',calcHTML,()=>PRO&&aCash()&&mixNow().P?(mixBase(mixAt('',0))?'이 대출로 집 보기':'예산 '+kr(mixNow().P)+'으로 보기'):'닫기'],
  prio:['무엇이 더 중요해요?',prioHTML,'이 순서로 보기'],
  wish:['원하는 집을 글로 적어 보세요',()=>{wishWide=true;return wishBox()},''],
  mode:['어떤 집을 볼까요?',()=>'<div class="hdKinds">'+mapModes().map(([k,t])=>'<button type="button" data-hmode="'+k+'" aria-pressed="'+(houseMode===k)+'">'+t+'</button>').join('')+'</div>',''],
@@ -12037,13 +12037,14 @@ function mixNow(kind=kindNow()){
 const rateSrc=o=>/보금자리론/.test(o.base||'')?'주택금융공사 2026년 12월 금리':/디딤돌/.test(o.base||'')?'주택도시기금 2026년 12월 금리':'은행연합회 2026년 11월 공시, 5대 은행 가운데 가장 높은 금리';
 // 대출 조절 창의 셈. %는 KB시세의 몇 %를 빌릴지 하나만 쓴다.
 // 순서: KB시세(대출을 다 받을 때 살 수 있는 최대 집값) → 지역의 최대 비율 → 고른 비율 → 대출 → 내가 낼 돈(KB시세 − 대출).
-// 막대를 움직여도 기준이 되는 KB시세는 그대로 둔다.
+// 막대를 움직여도 기준이 되는 KB시세는 그대로 둔다. 대출, 내 돈, 필요한 돈, 부족한 돈은 모두 이 집값 하나로 셈한다.
 let MIXB=null;
 function mixBase(full){
  const o=full.o,P=full.P,lim=o?.amt||0;if(!(lim>=100))return null;
  const L=Math.round((o.ltv||0)*100),stop=L>0&&lim<P*o.ltv-100,by=o.capBy||o.by||'',Z=areaZones(),
-  top=L&&!stop?L:Math.max(1,Math.floor(lim/P*100));
- return {P,lim,L:L||top,top,where:Z.length>1?'고른 지역':areaName()||ZONEROW[Z[0]][0],cost:Math.round(o.need-P+lim),
+  top=L&&!stop?L:Math.max(1,Math.floor(lim/P*100)),cost=Math.round(o.need-P+lim),
+  part=areaSites(kindNow()).map(z=>buyCost(P,undefined,MO().first,isOf(z),z)).find(x=>Math.abs(x.sum-cost)<=1);
+ return {P,lim,part,cut:o.cut||0,kept:o.less!=null,L:L||top,top,where:Z.length>1?'고른 지역':areaName()||ZONEROW[Z[0]][0],cost,
   why:!stop?'':(/소득/.test(by)?'연봉으로 갚을 수 있는 만큼이':/집값의/.test(by)&&o.cut?'방 공제 '+kr(o.cut)+'을 빼서':/최대|한도/.test(by)?'이 대출의 최대 금액이':'지금 조건이')+(/집값의/.test(by)&&o.cut?' ':' 먼저 걸려 ')+top+'%까지예요.'}
 }
 function mixPct(o,B){
@@ -12051,36 +12052,47 @@ function mixPct(o,B){
  return amt>=B.lim-1?B.top:Math.max(1,Math.min(B.top,Math.round(amt/B.P*100)))
 }
 function mixTop({o},B,pct){
- if(!B)return '';const nb=t=>'<span class="nb">'+t+'</span>',amt=o?.amt||0,row=(k,v,c='')=>'<div'+c+'><span>'+k+'</span><b>'+v+'</b></div>';
- return '<div class="mixRows">'+row('KB시세 '+kr(B.P)+'<small>'+nb(esc(B.where))+' '+nb('최대 '+B.L+'%'+X_q('ltv'))+'</small>','최대 '+kr(B.lim))+
-  row('내가 고른 비율 <strong>'+pct+'%</strong>',amt?'대출 '+kr(amt):'대출 없음')+
-  row('내가 낼 돈 <small>KB시세 − 대출</small>',kr(B.P-amt),' class="mixMine"')+'</div>'+(B.why?'<p class="mixNote">'+B.why+'</p>':'')
+ if(!B)return '';const nb=t=>'<span class="nb">'+t+'</span>';
+ return '<div class="mixRows"><div><span>KB시세 '+nb(kr(B.P)+'인 집')+'<small>'+nb(esc(B.where))+' '+nb('최대 '+B.L+'%'+X_q('ltv'))+'</small></span><b>최대 '+kr(B.lim)+'</b></div></div>'+(B.why?'<p class="mixNote">'+B.why+'</p>':'')+
+  '<p class="mixPick"><b>'+pct+'%</b><span>'+(o?.amt?'받을게요':'대출 없음')+'</span></p>'
 }
 // 호가와 KB시세의 차이. 두 값을 모두 입력한 집이 있으면 그 집의 실제 차이를 적는다.
 function mixGap(){
  const nb=t=>'<span class="nb">'+t+'</span>',ids=[...new Set([chosenId(),...pickedIds()].filter(Boolean))],a=ids.map(id=>APT.find(x=>x.id===id)).find(x=>x&&kbIn(x)&&typedP(x));
- if(!a)return '<p class="mixGap">KB시세는 '+nb('예산의 최대 집값으로')+' '+nb('계산했어요.')+' 호가가 더 비싸면 '+nb('그 차이만큼 더 내요.')+'</p>';
+ if(!a)return '';
  const P=typedP(a),K=kbIn(a),d=P-K;
  return '<p class="mixGap"><b>'+esc(a.n)+'</b> '+nb('호가 '+kr(P))+' '+nb('− KB시세 '+kr(K))+' '+nb(d>0?'= <b>'+kr(d)+' 더 내요</b>':d<0?'= '+kr(-d)+' 낮아요':'= 차이 없음')+'</p>'
 }
-function mixStat({P,o},ask,B){
- const cell=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>',amt=o?.amt||0,lack=B?B.P-amt+B.cost-usableCash(aCash()):0;
- return '<h3>'+(ask?'예상 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3>'+(B&&P<B.P&&lack>=1?'<p class="mixNote">KB시세 '+kr(B.P)+'인 집은 <span class="nb">세금, 복비, 등기비까지 '+kr(lack)+' 부족해요.</span></p>':'')+
+// 고른 비율로 이 집을 살 때 필요한 돈. 집값은 위의 KB시세 하나만 쓴다.
+function mixNeed(o,B,pct){
+ const amt=o?.amt||0,own=B.P-amt,need=own+B.cost,out=rsvSum()+extraReserve(),have=aCash()-out,gap=Math.round(need-have),c=B.part,
+  row=(k,v,cls='')=>'<div'+(cls?' class="'+cls+'"':'')+'><span>'+k+'</span><b>'+v+'</b></div>',li=(k,v)=>'<p><span>'+k+'</span><b>'+v+'</b></p>';
+ return '<h3>이 집을 '+pct+'%로 사면</h3><div class="mixRows">'+row('대출',amt?kr(amt):'0원')+row('내 돈 <small>KB시세 − 대출</small>',kr(own))+row('세금, 복비, 등기비','+ '+kr(B.cost))+row('필요한 돈',kr(need),'mixMine')+
+  row('내 현금'+(out>0?' <small>예비자금 '+kr(out)+' 뺀 돈</small>':''),have>0?kr(have):'0원')+
+  (gap>=1?row('부족한 돈',kr(gap),'mixLack'):row('남는 돈',gap<=-1?kr(-gap):'0원','mixLeft'))+'</div>'+
+  '<details class="budFold mixCost" data-k="mix-cost"'+(OPEN.has('mix-cost')?' open':'')+'><summary>세금과 비용 자세히</summary><div>'+
+  (c?li('취득세'+(c.cut?' <small>생애최초 감면 '+kr(c.cut)+' 뺀 값</small>':''),c.tax>0?kr(c.tax):'0원')+li('복비 <small>최대, 부가세 포함</small>',kr(c.br))+li('등기비 <small>최대, 법무사 보수와 채권 포함</small>',kr(c.reg)):'')+
+  '<p class="mixNote">방 공제는 비용이 아니라 대출 한도에서 빼는 돈이에요. '+(B.cut?B.kept?'지금은 빼지 않고 계산했어요.':'한도에서 '+kr(B.cut)+'을 이미 뺐어요.':'지금은 빼는 돈이 없어요.')+'</p>'+
+  '<p class="mixNote">KB시세는 대출을 최대로 받을 때 살 수 있는 집값이에요. 호가가 더 비싸면 그 차이만큼 더 내요.</p></div></details>'
+}
+function mixStat({P,o},ask,B,pct){
+ const cell=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>',amt=o?.amt||0;
+ return (B?mixNeed(o,B,pct):'<h3>'+(ask?'예상 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3>')+
   (amt?'<div class="mixGrid">'+cell(PM()+' 갚을 돈'+X_q('repay'),o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+cell('예상 금리','연 '+o.r+'%')+'</div>':'')
 }
-// 비율 막대. 오른쪽 끝이 받을 수 있는 최대 비율, 왼쪽 끝이 대출 없이다.
+// 비율 막대. 왼쪽 끝은 0%, 오른쪽 끝은 받을 수 있는 최대 비율이다.
 const mixAmtOf=(P,pct)=>Math.floor(P*pct/100);
 function mixBar(B,o){
  if(!B)return '';const v=mixPct(o,B),T=[B.top];for(let n=Math.ceil(B.top/10)*10-10;n>0&&T.length<4;n-=10)T.push(n);
- return '<label class="mixBar"><span class="srOnly">KB시세의 몇 퍼센트를 빌릴지 정하기</span><input type="range" id="mixAmt" min="0" max="'+B.top+'" step="1" value="'+v+'" aria-valuetext="'+mixSay(v,o?.amt,B)+'"><span class="mixEnds"><small>대출 없이</small><small>최대 '+B.top+'%</small></span></label><div class="mixPcts" role="group" aria-label="대출 비율">'+T.map(n=>'<button type="button" data-mixpct="'+n+'" aria-pressed="'+(n===v)+'">'+n+'%</button>').join('')+'</div>'
+ return '<label class="mixBar"><span class="srOnly">KB시세의 몇 퍼센트를 빌릴지 정하기</span><input type="range" id="mixAmt" min="0" max="'+B.top+'" step="1" value="'+v+'" aria-valuetext="'+mixSay(v,o?.amt,B)+'"><span class="mixEnds"><small>0%</small><small>최대 '+B.top+'%</small></span></label><div class="mixPcts" role="group" aria-label="대출 비율">'+T.map(n=>'<button type="button" data-mixpct="'+n+'" aria-pressed="'+(n===v)+'">'+n+'%</button>').join('')+'</div>'
 }
-const mixSay=(v,amt,B)=>v&&amt?v+'%, 대출 '+kr(amt)+', 내가 낼 돈 '+kr(B.P-amt):'대출 없이, 내가 낼 돈 '+kr(B.P);
+const mixSay=(v,amt,B)=>v&&amt?v+'%, 대출 '+kr(amt)+', 내가 낼 돈 '+kr(B.P-amt):'0%, 대출 없음, 내가 낼 돈 '+kr(B.P);
 const mixPick=e=>{const v=+e.value;return v<=0?['none',0]:!MIXB||v>=MIXB.top?['',0]:['amt',mixAmtOf(MIXB.P,v)]};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mixpct]'),el=b&&$('mixAmt');if(!el||!PRO)return;const n=b.dataset.mixpct;el.value=n;takeWay(...mixPick(el)).then(()=>setTimeout(()=>document.querySelector('[data-mixpct="'+n+'"]')?.focus({preventScroll:true}),250))});
 let mixT=0,mixHold=false;
 document.addEventListener('input',e=>{
  const el=e.target;if(el.id!=='mixAmt'||!PRO)return;mixHold=true;cancelAnimationFrame(mixT);
- mixT=requestAnimationFrame(()=>{const box=el.closest('.budMix')?.querySelector('.mixTop');if(!box||!MIXB)return;const m=mixAt(...mixPick(el)),v=+el.value,st=el.closest('.budMix').querySelector('.mixStat');box.innerHTML=mixTop(m,MIXB,v);if(st)st.innerHTML=mixStat(m,noIncome()&&!CASHONLY,MIXB);el.closest('.budMix').querySelectorAll('[data-mixpct]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mixpct===v));el.setAttribute('aria-valuetext',mixSay(v,m.o?.amt,MIXB))})
+ mixT=requestAnimationFrame(()=>{const box=el.closest('.budMix')?.querySelector('.mixTop');if(!box||!MIXB)return;const m=mixAt(...mixPick(el)),v=+el.value,st=el.closest('.budMix').querySelector('.mixStat');box.innerHTML=mixTop(m,MIXB,v);if(st)st.innerHTML=mixStat(m,noIncome()&&!CASHONLY,MIXB,v);el.closest('.budMix').querySelectorAll('[data-mixpct]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mixpct===v));el.setAttribute('aria-valuetext',mixSay(v,m.o?.amt,MIXB))})
 });
 // 빌릴 금액을 바꾸고 화면을 그 값으로 다시 그린다. 막대를 잡고 있으면 홈을 다시 그리지 않으므로 먼저 놓는다.
 async function takeWay(way,top){
@@ -12134,14 +12146,14 @@ function budgetMix(){
   holdSt()==='keep'?'<p class="mixNote">지금 집을 그대로 두면 <span class="nb">대출이 나오지 않아요.</span> <button type="button" class="link" data-hd="cond">조건 보기</button></p>':
   '<p class="mixNote">'+esc((window.X_budget?.calcReason?.()||'지금 소득과 빚으로는 받을 수 있는 대출이 없어요.'))+' <button type="button" class="link" data-myed="s0">확인하기</button></p>';
  // 홈에는 결과 두 줄만 두고, 막대와 비율, 계산은 "대출 조절"을 누르면 뜨는 창에 모은다.
- return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>'+(ask&&!CASHONLY?'예상 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">대출 '+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':lim>=100?'<p>대출 없이</p>':'')+'</div>'+say+
+ return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>'+(ask&&!CASHONLY?'예상 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">대출 '+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':lim>=100?'<p>대출 0%</p>':'')+'</div>'+say+
   (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 입력하고 정확히 보기</button>':'')+'</section>'
 }
 function calcHTML(){
  const off=noBorrowing(),{P,o}=mixNow();if(!P||!o)return '<p>아직 계산할 수 없어요.</p>';
  const full=mixAt('',0),lim=full.o?.amt||0,most=!!o.amt&&o.amt>=lim-1,C=mixChecks(P,o,full),sec=(t,h)=>h?'<section class="hdSec"><h3>'+t+'</h3>'+h+'</section>':'',F=fundLine(P,o,most).split('|'),debt=debtEffect(full);
- MIXB=mixBase(full);
- return '<div class="mixTop" aria-live="polite">'+mixTop({P,o},MIXB,MIXB&&mixPct(o,MIXB))+'</div>'+mixBar(MIXB,o)+(MIXB?mixGap():'')+'<div class="mixStat">'+mixStat({P,o},!off&&noIncome()&&!CASHONLY,MIXB)+'</div>'+(o.amt?'<button type="button" class="subGo" data-hub="plan">대출 갚고 남는 돈 보기</button>':'')+sec('확인할 것',C.join(''))+sec('예산 '+kr(P),F[0]+F[1]+kindGap(P)+zoneSay()+(wayOf()!==''&&o.amt?wayNote(o,P,most):''))+
+ MIXB=mixBase(full);const pct=MIXB&&mixPct(o,MIXB);
+ return '<div class="mixTop" aria-live="polite">'+mixTop({P,o},MIXB,pct)+'</div>'+mixBar(MIXB,o)+'<div class="mixStat">'+mixStat({P,o},!off&&noIncome()&&!CASHONLY,MIXB,pct)+'</div>'+(MIXB?mixGap():'')+(o.amt?'<button type="button" class="subGo" data-hub="plan">대출 갚고 남는 돈 보기</button>':'')+sec('확인할 것',C.join(''))+sec((MIXB?(o.amt?'대출 '+kr(o.amt)+'으로':'대출 0%로')+' 살 수 있는 집값은 ':'예산 ')+'<span class="nb">최대 '+kr(P)+'</span>',F[0]+F[1]+kindGap(P)+zoneSay()+(wayOf()!==''&&o.amt?wayNote(o,P,most):''))+
   (o.amt?'<section class="hdSec">'+repayPick(o)+'</section>'+sec('대출',mixSrc(o)+(o.guess?'<p class="mixNote">대출 한도는 '+esc(o.lawBy||o.by)+'으로 어림했어요.</p>':'')+
    (o.ltv?'<p class="mixNote">집값과 KB시세가 같은 집 기준이에요. KB시세가 1,000만 낮으면 현금이 <span class="nb">최대 '+kr(Math.round(1000*o.ltv))+' 더 필요해요.</span></p>':'')+
    (o.cut&&o.less!=null?(c=>c&&c<P?'<p class="mixNote">모기지보험을 받아 주는 은행 기준이라 방 공제를 빼지 않았어요. 방 공제를 빼는 은행이면 <span class="nb">집값 '+kr(c)+'까지로</span> 줄어요.</p>':'')(maxIf({cut:true})):'')+
@@ -21255,6 +21267,9 @@ html[data-design] body .coldBox>.more>summary{font-size:16px;font-weight:600;lin
 .payPlan .payShort{margin:12px 0 0;padding-top:12px;border-top:1px solid #E5E8EB;font-size:15px;font-weight:700;color:#A33A17}
 .winCare{padding:12px 0;border-bottom:1px solid #E5E8EB}.winCare>b{font-size:16px;color:#191F28}.winCare p,.winCare li{margin:4px 0 0;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}.winCare ul{margin:6px 0 0;padding:0;list-style:none}
 .volb.year{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.volb i{background:#FF8F6B}.volb .late i,.volKey i{background:#FFD9CC}.volKey{display:flex;align-items:center;gap:6px}.volKey i{width:12px;height:12px;border-radius:3px}
+.mixPick{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:16px 0 4px!important}.mixPick b{font-size:2rem;line-height:1.2;font-weight:800;color:#A33A17;font-variant-numeric:tabular-nums}.mixPick span{font-size:15px;color:#4E5968}
+html[data-design] body #homeDlg .mixStat>h3{margin:8px 0 0}.mixStat .mixRows>div,.mixStat .mixRows>div:first-child{padding:9px 0;border-bottom:0}.mixStat .mixRows>.mixMine{border-top:1px solid #E5E8EB}.mixStat .mixRows>.mixLack,.mixStat .mixRows>.mixLeft{margin-top:4px;padding:12px;border-radius:12px;background:#FFF1EC}.mixStat .mixRows>.mixLeft{background:#F2F4F6}.mixRows .mixLack b{font-size:1.25rem;color:#A33A17}.mixRows .mixLeft b{font-size:1.25rem}
+.mixCost>div>p:not(.mixNote){display:flex;justify-content:space-between;gap:12px;margin:6px 0!important}.mixCost b{flex:none;font-variant-numeric:tabular-nums}.mixCost small{display:block;font-size:14px;color:#4E5968}
 </style>
 </body>
 </html>
