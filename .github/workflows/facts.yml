@@ -10,14 +10,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [k]
-        n: [1]
+        part: [m, c]
+        n: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
       - env: {DATA_GO_KR_KEY: '${{ secrets.DATA_GO_KR_KEY }}'}
-        run: python3 auto/facts/trial.py ${{ matrix.part }}
+        run: python3 auto/facts/trial.py ${{ matrix.part }} ${{ matrix.n }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 't-${{ matrix.part }}-${{ matrix.n }}', path: trial, overwrite: true}
