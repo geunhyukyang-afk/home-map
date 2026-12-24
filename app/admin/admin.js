@@ -270,7 +270,7 @@ async function loadMembers(){
  return members=s.docs.map(d=>{const v=d.data();return{id:d.id,name:typeof v.name==='string'&&v.name||'회원',since:num(v.since),pair:v.pair===true,mail:typeof v.mail==='string'?v.mail:'',seen:v.at?.toMillis?.()||0,mkt:v.mkt===true,log:Array.isArray(v.log)?v.log.filter(x=>x&&Number.isFinite(x.t)&&typeof x.k==='string'):[],days:v.days&&typeof v.days==='object'?v.days:{},os:v.os||'',ver:v.ver||'',model:v.model||'',from:v.from||'',step:Number.isInteger(v.step)||/^(jeon|wol)[0-3]$/.test(v.step)?v.step:null}}).filter(m=>m.log.length||Object.keys(m.days).length)
 }
 const tag=m=>m.name+' · '+m.id.slice(-4)+(m.id===owner?' (나)':'');
-function tiles(list){const g=el('div','','tiles');for(const [k,v] of list){const x=el('div','','stat');x.append(el('small',k),el('strong',v));g.append(x)}return g}
+function tiles(list){const g=el('div','','tiles');for(const [k,v,sub] of list){const x=el('div','','stat');x.append(el('small',k),el('strong',v));if(sub)x.append(el('em',sub));g.append(x)}return g}
 function bars(rows,unit='회',most=10){
  if(!rows.length)return el('p','아직 쌓인 기록이 없습니다.');
  const top=Math.max(1,...rows.map(r=>r[1])),box=el('div','');
@@ -367,67 +367,152 @@ const STEPS=['예산','지역','찜','비교','방문','결정','집을 정함']
 const stepRows=(list,kind)=>kind?RENTS.map((t,i)=>[i+1+'. '+t,list.filter(m=>m.step===kind+i).length]):STEPS.map((t,i)=>[(i<6?i+1+'. ':'')+t,list.filter(m=>m.step===i).length]);
 // 비회원의 이용은 휴대전화 안에만 남아 여기서 셀 수 없다.
 const NOGUEST='로그인하지 않고 둘러본 사람은 들어 있지 않습니다.';
-let span='7',jump='';
-async function numbers(id,box){
- const from=dayStart(Date.now())-(+span-1)*DAYMS;
- const [list,logs,index]=await Promise.all([can('members')?loadMembers():[],timed((grade==='all'?db.collection('reports').where('at','>=',from).limit(3000):db.collection('reports').where('ev','in',['use','quit']).limit(3000)).get(server),20000).then(s=>s.docs.map(d=>d.data()).filter(x=>num(x.at)>=from)),fetch('../nat/index.json').then(r=>r.json()).catch(()=>null)]);
- if(id!==requestNo||!owner)return;
- const used=logs.filter(x=>x.ev==='use'),quits=logs.filter(x=>x.ev==='quit');
- const keys=[];for(let i=0;i<+span;i++)keys.push(dayKey(from+i*DAYMS));
- const whole=can('members'),card=(t,...x)=>{const c=el('div','','box');c.append(el('h2',t),...x);box.append(c)},each=(...x)=>{if(whole)card(...x)};
- const bar=el('div','','tools two'),get=el('button','엑셀로 받기');get.id='n-get';get.hidden=!whole;box.append(bar);bar.append(pick('n-span','기간',[['1','오늘'],['7','최근 7일'],['30','최근 30일'],['100','최근 100일']],span,v=>{span=v;load()}),get);
- const day=k=>{const L=list.map(m=>m.days[k]).filter(Boolean);return{u:L.length,n:L.reduce((s,d)=>s+num(d.n),0),s:L.reduce((s,d)=>s+num(d.s),0)}};
- const D=keys.map(k=>[k,day(k)]),sum=k=>D.reduce((s,[,d])=>s+d[k],0),alive=list.filter(m=>keys.some(k=>m.days[k]));
- // 바로 앞의 같은 길이와 견준다. 앞 기간에 기록이 없으면 견주지 않는다.
- const against=()=>{
-  const news=list.filter(m=>m.since>=from).length,name=span==='1'?'어제 하루':'바로 앞 '+span+'일';if(+span>50)return el('p','새로 가입한 회원 '+news+'명');
-  const P=[];for(let i=1;i<=+span;i++)P.push(dayKey(from-i*DAYMS));
-  const u=list.filter(m=>P.some(k=>m.days[k])).length,n=P.reduce((s,k)=>s+day(k).n,0),j=list.filter(m=>m.since>=from-+span*DAYMS&&m.since<from).length;
-  return el('p','새로 가입한 회원 '+news+'명. '+(n?name+'에는 이용한 회원 '+u+'명, 접속 '+n.toLocaleString('ko-KR')+'번, 가입 '+j+'명이었습니다.'+(span==='1'?' 오늘은 아직 끝나지 않았습니다.':''):name+'에는 기록이 없어 비교하지 않습니다.'))
- };
- each('이용량',tiles([['이용한 회원',alive.length+'명'],['접속',sum('n').toLocaleString('ko-KR')+'번'],['하루 한 사람',sum('u')?stay(sum('s')/sum('u')):'-']]),against(),el('p',NOGUEST+' 이용 시간은 화면을 보며 누르거나 넘긴 동안만 잽니다.'));
- if(whole&&+span>1){
-  // 날짜 흐름은 세운 막대로 한눈에 보이고, 접속과 시간은 접어 둔 목록에서 본다.
-  const most=Math.max(1,...D.map(([,d])=>d.u)),g=el('div','','cols'),ends=el('div','','axis'),more=el('details','');g.setAttribute('role','img');g.setAttribute('aria-label',D.map(([k,d])=>dayText(k)+' '+d.u+'명').join(', '));
-  if(D.length>40)g.style.gap='1px';
-  for(const [k,d] of D){const c=el('i','');c.style.height=Math.max(2,Math.round(d.u/most*96))+'px';c.title=dayText(k)+' '+d.u+'명';if(D.length<=7)c.dataset.n=d.u;g.append(c)}
-  ends.append(el('small',dayText(D[0][0])),el('small',D.length>7?'가장 많은 날 '+most+'명':''),el('small','오늘'));
-  more.append(el('summary','날짜마다 보기'),bars(D.slice().reverse().map(([k,d])=>[dayText(k),d.u,'접속 '+d.n+'번 · 이용 시간 합계 '+stay(d.s)]),'명',100));
-  card('날짜별 이용자',g,ends,more)
+// ── 이용 통계 ──
+// 기간을 고르고 묶음(요약, 회원, 방문, 기능, 지역과 집, 초대와 문의, 기기, 탈퇴와 오류)마다 숫자 카드, 흐름 그림, 표를 보인다.
+// 회원 기록은 날짜별로 최근 100일까지만 남아 있고, 메뉴와 지역은 누구인지 없는 하루 횟수다.
+let span='7',jump='',part='sum',ownFrom='',ownTo='',menuPick='';
+const SPANS=[['1','오늘'],['7','최근 7일'],['30','최근 30일'],['90','최근 90일'],['m0','이번 달'],['m1','지난달'],['mon','월별 (넉 달)'],['own','기간 직접 지정']];
+const PARTS=[['sum','요약'],['mem','회원'],['visit','방문'],['menu','기능'],['area','지역과 집'],['grow','초대와 문의'],['dev','기기와 유입'],['err','탈퇴와 오류']];
+const dayOf=k=>Date.parse(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6)+'T00:00:00+09:00');
+// 고른 기간의 첫날과 끝날(한국 날짜), 그리고 월별인지
+function rangeOf(){
+ const today=dayStart(Date.now()),ym=dayKey(Date.now()).slice(0,6),first=(y,m)=>Date.parse(y+'-'+String(m).padStart(2,'0')+'-01T00:00:00+09:00'),Y=+ym.slice(0,4),M=+ym.slice(4);
+ const back=n=>{const d=new Date(Date.UTC(Y,M-1-n,1));return first(d.getUTCFullYear(),d.getUTCMonth()+1)};
+ if(span==='m0')return[back(0),today];
+ if(span==='m1')return[back(1),back(0)-DAYMS];
+ if(span==='mon')return[back(3),today,true];
+ if(span==='own'){const ok=v=>/^\d{4}-\d\d-\d\d$/.test(v)?dayOf(v.replace(/-/g,'')):NaN;let a=ok(ownFrom),b=ok(ownTo);if(!Number.isFinite(a)||!Number.isFinite(b))return[today-6*DAYMS,today];if(a>b)[a,b]=[b,a];b=Math.min(b,today);a=Math.max(Math.min(a,b),b-365*DAYMS);return[a,b]}
+ return[today-(+span-1)*DAYMS,today]
+}
+// 흐름 한 장: 합계와 평균을 숫자로, 구간마다 세운 막대로, 접어 둔 표로 보인다.
+function trend(B,unit,name){
+ const f=document.createDocumentFragment(),V=B.map(x=>x[1]),total=V.reduce((a,b)=>a+b,0),most=Math.max(0,...V),at=B[V.indexOf(most)]?.[0]||'-';
+ if(B.length>1){
+  const g=el('div','','cols'),ends=el('div','','axis'),top=Math.max(1,most);g.setAttribute('role','img');g.setAttribute('aria-label',name+' '+B.map(([k,n])=>k+' '+n+unit).join(', '));
+  if(B.length>40)g.style.gap='1px';
+  for(const [k,n] of B){const c=el('i','');c.style.height=Math.max(2,Math.round(n/top*96))+'px';c.title=k+' '+n.toLocaleString('ko-KR')+unit;if(B.length<=7)c.dataset.n=n;g.append(c)}
+  ends.append(el('small',B[0][0]),el('small',most?'최고 '+most.toLocaleString('ko-KR')+unit:''),el('small',B.at(-1)[0]));
+  const more=el('details','');more.append(el('summary','표로 보기'),bars(B.slice().reverse().map(([k,n,sub])=>[k,n,sub]),unit,100));
+  f.append(g,ends,more)
  }
- const H=Array(24).fill(0);for(const m of list)for(const k of keys)for(const [h,n] of Object.entries(m.days[k]?.h||{}))if(H[h]!==undefined)H[h]+=num(n);
- const top=Math.max(1,...H),chart=el('div','','hours');chart.setAttribute('role','img');chart.setAttribute('aria-label','시간대별 접속 '+H.map((n,h)=>h+'시 '+n+'번').join(', '));
- H.forEach((n,h)=>{const c=el('i','');c.style.height=Math.max(2,Math.round(n/top*90))+'px';c.title=h+'시 '+n+'번';chart.append(c)});
- const axis=el('div','','axis');for(const t of ['0시','6시','12시','18시','24시'])axis.append(el('small',t));
- const peak=H.indexOf(Math.max(...H));each('몇 시에 많이 쓰나',chart,axis,el('p',H.some(Boolean)?peak+'시에 가장 많이 열었습니다. ('+H[peak]+'번)':'아직 쌓인 기록이 없습니다.'));
- const today=dayKey(Date.now()),old=list.filter(m=>Object.keys(m.days).some(k=>k<today)),back=old.filter(m=>Object.keys(m.days).length>1);
- each('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%)':'하루가 지나야 셀 수 있습니다.'));
- const known=list.filter(m=>m.step!==null),ways=[['매매',''],['전세','jeon'],['월세','wol']].map(([t,k])=>[t,stepRows(known,k)]),heads=R=>R.reduce((n,x)=>n+x[1],0);
- each('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다. 전월세를 나눠 세기 전 판을 마지막으로 쓴 회원은 매매에 들어 있습니다.'),...ways.flatMap(([t,R])=>[el('h3',t+' '+heads(R)+'명'),...(heads(R)?[bars(R,'명',7)]:[])]));
- const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),R=new Map(),V=new Map(),HT=new Map(),E=new Map(),last=new Map(),info={},sg={};
- for(const v of Object.values(index?.d||{}))for(const [c,x] of Object.entries(v.sg||{}))sg[c]=x[0];
- const sd={};for(const [n,v] of Object.entries(index?.d||{}))for(const c of Object.keys(v.sg||{}))sd[c]=n;
+ return f
+}
+async function numbers(id,box){
+ const [fromT,toT,monthly]=rangeOf(),len=Math.round((toT-fromT)/DAYMS)+1,whole=can('members');
+ // 바로 앞의 같은 길이와 견준다. 길면 견주지 않는다.
+ const cmp=!monthly&&len<=45,readFrom=cmp?fromT-len*DAYMS:fromT;
+ const [list,all,index]=await Promise.all([whole?loadMembers():[],timed((grade==='all'?db.collection('reports').where('at','>=',readFrom).limit(6000):db.collection('reports').where('ev','in',['use','quit']).limit(6000)).get(server),25000).then(s=>s.docs.map(d=>d.data())),fetch('../nat/index.json').then(r=>r.json()).catch(()=>null)]);
+ if(id!==requestNo||!owner)return;
+ const inside=(t,a=fromT,b=toT)=>t>=a&&t<b+DAYMS,logs=all.filter(x=>inside(num(x.at))),before=cmp?all.filter(x=>inside(num(x.at),readFrom,fromT-DAYMS)):[];
+ const used=logs.filter(x=>x.ev==='use'),quits=logs.filter(x=>x.ev==='quit'),asks=grade==='all'?logs.filter(x=>isInquiry(x)&&Object.hasOwn(statusText,x.st)):[];
+ const keys=[];for(let t=fromT;t<=toT;t+=DAYMS)keys.push(dayKey(t+36e5));
+ // 구간: 날마다, 월별이면 달마다
+ const G=monthly?[...new Set(keys.map(k=>k.slice(0,6)))].map(m=>[+m.slice(4)+'월',keys.filter(k=>k.startsWith(m))]):keys.map(k=>[dayText(k).replace(/ .$/,''),[k]]);
+ const perDay=(L,t=x=>num(x.at),n=()=>1)=>{const m=new Map();for(const x of L){const k=dayKey(t(x));m.set(k,(m.get(k)||0)+n(x))}return m};
+ const series=f=>G.map(([name,K])=>[name,K.reduce((a,k)=>a+f(k),0)]),sumOf=B=>B.reduce((a,x)=>a+x[1],0),N=v=>v.toLocaleString('ko-KR');
+ const day=k=>{let u=0,n=0,sec=0;for(const m of list){const d=m.days[k];if(d){u++;n+=num(d.n);sec+=num(d.s)}}return{u,n,s:sec}},DAY=new Map(keys.map(k=>[k,day(k)]));
+ const activeIn=K=>list.filter(m=>K.some(k=>m.days[k])).length,alive=activeIn(keys);
+ const joinM=perDay(list.filter(m=>m.since),m=>m.since),quitM=perDay(quits),askM=perDay(asks);
+ const events=k=>list.flatMap(m=>m.log.filter(x=>x.k===k&&inside(x.t))),inviteM=perDay(events('invite'),x=>x.t,x=>x.n||1),pairM=perDay(events('joined'),x=>x.t);
+ const S={join:series(k=>joinM.get(k)||0),quit:series(k=>quitM.get(k)||0),ask:series(k=>askM.get(k)||0),invite:series(k=>inviteM.get(k)||0),pair:series(k=>pairM.get(k)||0),users:G.map(([n,K])=>[n,activeIn(K)]),opens:series(k=>DAY.get(k).n),mins:series(k=>Math.round(DAY.get(k).s/60))};
+ // 견줄 앞 기간
+ const P=[];if(cmp)for(let t=readFrom;t<fromT;t+=DAYMS)P.push(dayKey(t+36e5));
+ const was={users:activeIn(P),opens:P.reduce((a,k)=>a+day(k).n,0),join:list.filter(m=>inside(m.since,readFrom,fromT-DAYMS)).length,quit:before.filter(x=>x.ev==='quit').length,ask:before.filter(x=>isInquiry(x)&&Object.hasOwn(statusText,x.st)).length};
+ const vs=(now,k)=>!cmp?'':!(was.users||was.opens||was.join)&&k!=='quit'&&k!=='ask'?'앞 기간 기록 없음':'앞 기간 '+N(was[k]);
+ const add=(o,k,n)=>o.set(k,(o.get(k)||0)+n),M=new Map(),MD=new Map(),R=new Map(),SD=new Map(),V=new Map(),HT=new Map(),E=new Map(),last=new Map(),info={},sg={},sd={};
+ for(const [n,v] of Object.entries(index?.d||{}))for(const [c,x] of Object.entries(v.sg||{})){sg[c]=x[0];sd[c]=n}
  for(const u of used){
-  for(const [k,n] of Object.entries(u.m||{}))if(MENU[k])add(M,MENU[k],num(n));
-  for(const [k,n] of Object.entries(u.r||{}))add(R,sg[k]?(sd[k]+' '+sg[k]):'지역 '+k,num(n));
+  const dk=dayKey(num(u.at)+36e5);
+  for(const [k,n] of Object.entries(u.m||{}))if(MENU[k]){add(M,MENU[k],num(n));add(MD,MENU[k]+'|'+dk,num(n))}
+  for(const [k,n] of Object.entries(u.r||{})){add(R,sg[k]?(sd[k]+' '+sg[k]):'지역 '+k,num(n));add(SD,sd[k]||'알 수 없는 지역',num(n))}
   for(const [k,x] of Object.entries(u.a||{}))if(Array.isArray(x)){info[k]=[x[2]||'이름 확인 안 됨',x[3]||''];if(num(x[0]))add(V,k,num(x[0]));if(num(x[1]))add(HT,k,num(x[1]))}
   for(const [k,n] of Object.entries(u.e||{})){add(E,k,num(n));last.set(k,Math.max(last.get(k)||0,num(u.at)))}
  }
- const rank=m=>[...m].sort((a,b)=>b[1]-a[1]),homes=m=>rank(m).map(([k,n])=>[info[k][0],n,info[k][1]]);
- card('많이 쓰는 메뉴',bars(rank(M)));card('많이 보는 지역',bars(rank(R)));card('많이 보는 집',bars(homes(V)));card('많이 찜한 집',bars(homes(HT)));
- each('들어온 길',el('p','가입할 때 한 번만 남습니다. 홍보 주소 끝에 ?from=이름 을 붙이면 그 이름으로 셉니다.'),bars(share(count(list.filter(m=>m.from).map(m=>m.from))),'명'));
- each('휴대전화 종류',bars(share(count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:'')))),'명'),el('h3','기종'),bars(share(count(list.map(m=>m.model||'알 수 없음 (아이폰은 기종을 알려 주지 않음)'))),'명'));
- const why=count(quits.map(x=>WHY[x.why]||'고르지 않음'));card('탈퇴 이유',el('p','탈퇴 '+quits.length+'명 · 누구인지는 남기지 않습니다.'),bars(why,'명'));
- card('앱 오류',el('p',E.size?'앞의 숫자는 오류가 난 앱 판입니다. 지금 판에서 나지 않으면 이미 고친 것일 수 있습니다.':'이 기간에 남은 오류가 없습니다.'),...(E.size?[bars(rank(E).map(([k,n])=>[k,n,'마지막 '+when(last.get(k))]),'건')]:[]));box.lastElementChild.id='faults';
- if(jump){$(jump)?.scrollIntoView({block:'start'});jump=''}
- $('n-get').onclick=()=>{
-  const S=[['이집볼까 이용 통계',dayText(keys[0])+' ~ '+dayText(keys.at(-1)),'받은 때 '+when(Date.now())],[],['날짜','이용자','접속','이용 시간(분)'],...D.map(([k,d])=>[k.replace(/(....)(..)(..)/,'$1-$2-$3'),d.u,d.n,Math.round(d.s/60)]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n])];
-  const more=(t,rows)=>S.push([],[t,'수'],...rows);
-  more('메뉴',rank(M));more('지역',rank(R));S.push([],['많이 보는 집','본 횟수','위치'],...homes(V));S.push([],['많이 찜한 집','찜한 횟수','위치'],...homes(HT));
-  more('지금 단계',ways.flatMap(([t,R])=>R.map(([n,c])=>[t+' '+n,c])));more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)));more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))));more('기종',count(list.filter(m=>m.model).map(m=>m.model)));more('탈퇴 이유',why);more('앱 오류',rank(E));
-  saveSheet('이집볼까-통계-'+keys[0]+'-'+keys.at(-1),S);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
+ const rank=m=>[...m].sort((a,b)=>b[1]-a[1]),homes=m=>rank(m).map(([k,n])=>[info[k][0],n,info[k][1]]),why=count(quits.map(x=>WHY[x.why]||'고르지 않음'));
+ const H=Array(24).fill(0),WD=Array(7).fill(0);for(const m of list)for(const k of keys){const d=m.days[k];if(!d)continue;WD[new Date(dayOf(k)+324e5).getUTCDay()]+=num(d.n);for(const [h,n] of Object.entries(d.h||{}))if(H[h]!==undefined)H[h]+=num(n)}
+ const known=list.filter(m=>m.step!==null),ways=[['매매',''],['전세','jeon'],['월세','wol']].map(([t,k])=>[t,stepRows(known,k)]),heads=L=>L.reduce((n,x)=>n+x[1],0);
+ const rangeText=dayText(keys[0])+' ~ '+dayText(keys.at(-1))+' ('+len+'일)';
+ // 위쪽: 기간과 묶음 고르기
+ const bar=el('div','','tools two'),get=el('button','엑셀로 받기');get.id='n-get';
+ bar.append(pick('n-span','기간',SPANS,span,v=>{span=v;if(v==='own'&&!ownFrom){ownTo=keys.at(-1).replace(/(....)(..)(..)/,'$1-$2-$3');ownFrom=keys[0].replace(/(....)(..)(..)/,'$1-$2-$3')}load()}),get);box.append(bar);
+ if(span==='own'){
+  const two=el('div','','tools two dates'),mk=(id,name,v,set)=>{const i=el('input','');i.type='date';i.id=id;i.value=v;i.max=dayKey(Date.now()).replace(/(....)(..)(..)/,'$1-$2-$3');i.setAttribute('aria-label',name);i.onchange=()=>{set(i.value);if(ownFrom&&ownTo)load()};return i};
+  two.append(mk('n-from','시작 날짜',ownFrom,v=>ownFrom=v),mk('n-to','끝 날짜',ownTo,v=>ownTo=v));box.append(two)
+ }
+ const chips=el('div','','chips');chips.setAttribute('role','tablist');chips.setAttribute('aria-label','통계 묶음');
+ const mine=PARTS.filter(([k])=>whole||['menu','area','err'].includes(k));if(!mine.some(x=>x[0]===part))part=mine[0][0];
+ if(jump==='faults')part='err';
+ for(const [k,t] of mine){const b=btn(t,()=>{part=k;draw()});b.dataset.part=k;b.setAttribute('role','tab');chips.append(b)}
+ const out=el('div','','parts');box.append(chips,el('p',rangeText+(monthly?' · 달마다 묶어 보입니다':'')),out);
+ const card=(t,...x)=>{const c=el('div','','box');c.append(el('h2',t),...x);out.append(c);return c};
+ const flow=(t,B,unit,cards,note)=>card(t,tiles(cards),trend(B,unit,t),...(note?[el('p',note)]:[]));
+ const avg=(B,unit)=>[monthly?'한 달 평균':'하루 평균',(Math.round(sumOf(B)/Math.max(1,B.length)*10)/10).toLocaleString('ko-KR')+unit];
+ const draws={
+  sum(){
+   card('한눈에',tiles([['이용한 회원',N(alive)+'명',vs(alive,'users')],['접속',N(sumOf(S.opens))+'번',vs(0,'opens')],['새 가입',N(sumOf(S.join))+'명',vs(0,'join')],['탈퇴',N(quits.length)+'명',vs(0,'quit')],['문의',grade==='all'?N(asks.length)+'건':'-',grade==='all'?vs(0,'ask'):'관리자만'],['초대 링크',N(sumOf(S.invite))+'번','']]),el('p',NOGUEST+(span==='1'?' 오늘은 아직 끝나지 않았습니다.':'')));
+   flow('이용한 회원',S.users,'명',[['기간 전체',N(alive)+'명'],avg(S.users,'명'),['전체 회원',N(list.length)+'명']]);
+   const top=rank(M).slice(0,5);card('많이 쓴 기능 다섯',top.length?bars(top):el('p','아직 쌓인 기록이 없습니다.'))
+  },
+  mem(){
+   const end=keys.at(-1),K=n=>{const L=[];for(let i=0;i<n;i++)L.push(dayKey(toT-i*DAYMS+36e5));return L},d=activeIn([end]),w=activeIn(K(7)),mo=activeIn(K(30));
+   card('활성 회원',tiles([['하루 ('+dayText(end).replace(/ .$/,'')+')',N(d)+'명'],['7일',N(w)+'명'],['30일',N(mo)+'명']]),el('p',mo?'30일 동안 온 회원 가운데 '+Math.round(d/mo*100)+'%가 이날 왔습니다. 기간의 끝날을 기준으로 거슬러 셉니다.':'아직 쌓인 기록이 없습니다.'));
+   flow('새 가입',S.join,'명',[['합계',N(sumOf(S.join))+'명',vs(0,'join')],avg(S.join,'명'),['전체 회원',N(list.length)+'명']],'이력 기능이 생긴 뒤 앱을 연 회원만 셉니다.');
+   flow('탈퇴',S.quit,'명',[['합계',N(quits.length)+'명',vs(0,'quit')],avg(S.quit,'명'),['가입에서 탈퇴를 뺀 수',N(sumOf(S.join)-quits.length)+'명']],'탈퇴는 누구인지 없이 날짜와 까닭만 남습니다.');
+   const today=dayKey(Date.now()),old=list.filter(m=>Object.keys(m.days).some(k=>k<today)),back=old.filter(m=>Object.keys(m.days).length>1);
+   card('다시 찾아오는 회원',el('p',old.length?'어제까지 한 번이라도 온 '+old.length+'명 가운데 '+back.length+'명이 다른 날 다시 왔습니다. ('+Math.round(back.length/old.length*100)+'%) 기간과 상관없이 셉니다.':'하루가 지나야 셀 수 있습니다.'));
+   card('어느 단계에 멈춰 있나',el('p','회원마다 지금 해야 할 단계입니다. 기간과 상관없이 셉니다. 전월세를 나눠 세기 전 판을 마지막으로 쓴 회원은 매매에 들어 있습니다.'),...ways.flatMap(([t,L])=>[el('h3',t+' '+heads(L)+'명'),...(heads(L)?[bars(L,'명',7)]:[])]))
+  },
+  visit(){
+   const u=keys.reduce((a,k)=>a+DAY.get(k).u,0),sec=keys.reduce((a,k)=>a+DAY.get(k).s,0);
+   flow('접속',S.opens,'번',[['합계',N(sumOf(S.opens))+'번',vs(0,'opens')],avg(S.opens,'번'),['한 사람 하루',u?(Math.round(sumOf(S.opens)/u*10)/10)+'번':'-']]);
+   flow('이용 시간',S.mins,'분',[['합계',stay(sec)],['한 사람 하루',u?stay(sec/u):'-'],avg(S.mins,'분')],'화면을 보며 누르거나 넘긴 동안만 잽니다.');
+   const top=Math.max(1,...H),chart=el('div','','hours');chart.setAttribute('role','img');chart.setAttribute('aria-label','시간대별 접속 '+H.map((n,h)=>h+'시 '+n+'번').join(', '));
+   H.forEach((n,h)=>{const c=el('i','');c.style.height=Math.max(2,Math.round(n/top*90))+'px';c.title=h+'시 '+n+'번';chart.append(c)});
+   const axis=el('div','','axis');for(const t of ['0시','6시','12시','18시','24시'])axis.append(el('small',t));
+   const peak=H.indexOf(Math.max(...H));card('몇 시에 많이 쓰나',chart,axis,el('p',H.some(Boolean)?peak+'시에 가장 많이 열었습니다. ('+H[peak]+'번)':'아직 쌓인 기록이 없습니다.'));
+   card('무슨 요일에 많이 쓰나',WD.some(Boolean)?bars([1,2,3,4,5,6,0].map(i=>['일월화수목금토'[i]+'요일',WD[i]]),'번',7):el('p','아직 쌓인 기록이 없습니다.'))
+  },
+  menu(){
+   const core=['지도','찜','대출 계산','청약','전세와 월세','비교하기'];
+   card('핵심 기능',tiles(core.map(t=>[t,N(M.get(t)||0)+'회'])),el('p','누구인지 남기지 않고 하루 횟수만 셉니다.'));
+   const names=rank(M).map(x=>x[0]);if(!names.includes(menuPick))menuPick=names[0]||'';
+   if(menuPick){const B=series(k=>MD.get(menuPick+'|'+k)||0),c=card('기능 하나의 흐름',pick('n-menu','기능',names.map(n=>[n,n]),menuPick,v=>{menuPick=v;draw()}),tiles([['합계',N(sumOf(B))+'회'],avg(B,'회'),['전체에서',Math.round(sumOf(B)/Math.max(1,sumOf([...M]))*100)+'%']]),trend(B,'회',menuPick))}
+   card('기능별 사용',bars(share(rank(M)),'회',20))
+  },
+  area(){
+   card('시도별 관심',bars(share(rank(SD)),'회',17),el('p','지도와 목록에서 본 지역의 횟수입니다.'));
+   card('많이 보는 지역',bars(rank(R)));card('많이 보는 집',bars(homes(V)));card('많이 찜한 집',bars(homes(HT)))
+  },
+  grow(){
+   flow('초대 링크 만들기',S.invite,'번',[['합계',N(sumOf(S.invite))+'번'],avg(S.invite,'번'),['연결된 회원',N(list.filter(m=>m.pair).length)+'명']],'회원마다 최근 활동 80건 안에서 셉니다. 링크를 어디에 붙였는지는 남지 않습니다.');
+   flow('함께 볼 사람과 연결',S.pair,'번',[['합계',N(sumOf(S.pair))+'번'],avg(S.pair,'번'),['초대에서 연결까지',sumOf(S.invite)?Math.round(sumOf(S.pair)/sumOf(S.invite)*100)+'%':'-']]);
+   if(grade==='all')flow('문의',S.ask,'건',[['합계',N(asks.length)+'건',vs(0,'ask')],['답을 기다림',N(asks.filter(x=>x.st==='wait').length)+'건'],['답변 완료',N(asks.filter(x=>x.st==='done').length)+'건']]);
+   else card('문의',el('p','문의 수는 문의 화면에서 봅니다.'))
+  },
+  dev(){
+   card('들어온 길',el('p','가입할 때 한 번만 남습니다. 홍보 주소 끝에 ?from=이름 을 붙이면 그 이름으로 셉니다. 기간과 상관없이 셉니다.'),bars(share(count(list.filter(m=>m.from).map(m=>m.from))),'명'));
+   const fresh=list.filter(m=>inside(m.since));card('이 기간에 가입한 회원이 들어온 길',bars(share(count(fresh.filter(m=>m.from).map(m=>m.from))),'명'));
+   card('휴대전화 종류',bars(share(count(list.filter(m=>m.os).map(m=>m.os))),'명'),el('h3','운영체제 판'),bars(share(count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:'')))),'명'),el('h3','기종'),bars(share(count(list.map(m=>m.model||'알 수 없음 (아이폰은 기종을 알려 주지 않음)'))),'명'))
+  },
+  err(){
+   card('탈퇴 이유',el('p','탈퇴 '+quits.length+'명 · 누구인지는 남기지 않습니다.'),bars(why,'명'));
+   const B=series(k=>used.filter(u=>dayKey(num(u.at)+36e5)===k).reduce((a,u)=>a+Object.values(u.e||{}).reduce((x,y)=>x+num(y),0),0));
+   const c=card('앱 오류',tiles([['합계',N(sumOf(B))+'건'],avg(B,'건'),['종류',N(E.size)+'가지']]),trend(B,'건','앱 오류'),el('p',E.size?'앞의 숫자는 오류가 난 앱 판입니다. 지금 판에서 나지 않으면 이미 고친 것일 수 있습니다.':'이 기간에 남은 오류가 없습니다.'),...(E.size?[bars(rank(E).map(([k,n])=>[k,n,'마지막 '+when(last.get(k))]),'건')]:[]));c.id='faults'
+  }
  };
- message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(logs.length>=3000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':''))
+ function draw(){out.replaceChildren();for(const b of chips.children)b.setAttribute('aria-selected',b.dataset.part===part?'true':'false');draws[part]()}
+ draw();
+ if(jump){$(jump)?.scrollIntoView({block:'start'});jump=''}
+ get.onclick=()=>{
+  const T=[['이집볼까 이용 통계',rangeText,'받은 때 '+when(Date.now())],[]],more=(t,rows,h='수')=>T.push([],[t,h],...rows);
+  if(whole)T.push([monthly?'달':'날짜','이용한 회원','접속','이용 시간(분)','새 가입','탈퇴','문의','초대 링크','연결'],...G.map(([n,K],i)=>[monthly?n:K[0].replace(/(....)(..)(..)/,'$1-$2-$3'),S.users[i][1],S.opens[i][1],S.mins[i][1],S.join[i][1],S.quit[i][1],grade==='all'?S.ask[i][1]:'',S.invite[i][1],S.pair[i][1]]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n]),[],['요일','접속'],...[1,2,3,4,5,6,0].map(i=>['일월화수목금토'[i],WD[i]]));
+  more('기능',rank(M),'횟수');T.push([],['기능별 '+(monthly?'달':'날짜'),...G.map(([n,K])=>monthly?n:K[0].slice(4,6)+'-'+K[0].slice(6))],...rank(M).map(([name])=>[name,...G.map(([,K])=>K.reduce((a,k)=>a+(MD.get(name+'|'+k)||0),0))]));
+  more('시도',rank(SD),'횟수');more('지역',rank(R),'횟수');T.push([],['많이 보는 집','본 횟수','위치'],...homes(V));T.push([],['많이 찜한 집','찜한 횟수','위치'],...homes(HT));
+  if(whole){more('지금 단계',ways.flatMap(([t,L])=>L.map(([n,c])=>[t+' '+n,c])),'회원');more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)),'회원');more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))),'회원');more('기종',count(list.filter(m=>m.model).map(m=>m.model)),'회원')}
+  more('탈퇴 이유',why,'명');more('앱 오류',rank(E),'건');
+  saveSheet('이집볼까-통계-'+keys[0]+'-'+keys.at(-1),T);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
+ };
+ message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(all.length>=6000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':'')+(whole&&len>100?' 회원의 날짜별 기록은 최근 100일까지만 남아 있습니다.':''))
 }
 // ── 앱 바꾸기 ──
 const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],people:['회원 이용 멈추기','문제 회원을 멈추고 다시 풉니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다'],staff:['계정과 권한','관리자, 운영자, 부운영자와 계정마다의 권한을 정합니다'],log:['관리자 작업 기록','누가 언제 무엇을 바꿨는지 봅니다']};
