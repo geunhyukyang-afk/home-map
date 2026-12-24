@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.419</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.420</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.419</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.420</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.419.f88d54053de1';
+  const installed='v105.420.85d590b82423';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5607,7 +5607,7 @@ function guideSteps(){
  const visit=beenThere();
  return [
   {id:'money',name:'예산',ok:money,ic:'calc',t:PRO&&incSum()?'모은 돈만 더 입력하면 예산이 나와요':'내 예산은 얼마일까요?',gain:PRO&&incSum()?'없으면 0을 입력해도 돼요.':'모은 돈과 소득만 입력하면 바로 나와요.',b:PRO&&incSum()?'모은 돈 입력하기':'내 조건 입력하기',act:PRO?'data-myed="s0"':'data-start-home'},
-  {id:'area',name:'지역',ok:set||area,skip:set&&!area,ic:'route',t:cap?'살 수 있는 집값은 최대 '+kr(cap).replace(' ','\u00a0')+'이에요':'어느 지역에서 찾을까요?',gain:cap?'지역을 고르면 맞는 집을 보여 드려요.':zeroCash()?'고른 지역의 실거래부터 보여 드려요.':'예산에 맞는 집을 골라 드려요.',b:'지역 고르기',act:area?'data-aff="1"':'data-path="area"'},
+  {id:'area',name:'지역',ok:set||area,skip:set&&!area,ic:'route',t:cap?'내 돈으로 '+kr(cap).replace(' ','\u00a0')+'까지 볼 수 있어요':'어느 지역에서 찾을까요?',gain:cap?((()=>{try{return mixNow().o?.amt}catch(e){return 0}})()?'대출 포함 · ':'')+'지역을 고르면 맞는 집을 보여 드려요.':zeroCash()?'고른 지역의 실거래부터 보여 드려요.':'예산에 맞는 집을 골라 드려요.',b:'지역 고르기',act:area?'data-aff="1"':'data-path="area"'},
   {id:'like',name:'찜',ok:set||n>=2,ic:'heart',t:n?'한 곳만 더 찜해 보세요':'마음에 드는 집을 찜해 보세요',gain:!n&&recNone?recSeen?'추천한 집은 다 봤어요. 예산 안의 다른 집을 보여 드려요.':'추천할 만큼 확인된 집이 없어 예산 안의 집을 보여 드려요.':n?'두 곳부터 비교할 수 있어요.':'예산에 맞는 집부터 한 곳씩 보여 드려요.',b:recNone?'예산 안의 집 보기':'추천 집 보기',act:'data-path="next"'},
   {id:'compare',name:'비교',ok:set||n>=2&&!!saw.cmp,skip:set&&!(n>=2&&saw.cmp),ic:'grid',t:'찜한 집을 비교해 보세요',gain:'가격, 매달 갚을 돈, 출근 시간을 한눈에 봐요.',b:'비교하기',act:n<2?'data-hub="fav"':'data-path="compare"'},
   {id:'visit',name:'방문',ok:set||visit,skip:set&&!visit,ic:'date',t:plan?'가서 본 것을 체크하세요':'직접 보러 가 볼까요?',gain:plan?'한 집에서 세 가지를 체크하면 다음으로 넘어가요.':'방문 순서와 확인할 것을 정리해 드려요.',b:plan?'방문 체크리스트 열기':'방문 순서 짜기',act:plan?'data-path="check"':'data-avw="route"',also:plan},
@@ -7709,7 +7709,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.419';let isAdmin=false;
+const BUILD='v105.420';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10414,7 +10414,7 @@ function amap(L){
  (start?'<button type="button" class="goRide" '+(PRO?'data-hub="calc"':'data-start-home')+'>내 조건 입력하기</button>':'')+
  (budget?'<button type="button" class="goRide" data-hmode="budget">예산 안의 집 보기</button>':'')+
  (shown.length?mapBox('','단지 지도',houseMode==='rec'&&tripReady()?rows.slice(0,20).filter(x=>ridePoint(x.a.ll)).slice(0,3).map(x=>rows.indexOf(x)+1):[])+sheetTop(rows.length,'매물이 아닌 신고된 실거래예요'):'')+(houseMode==='budget'&&rows.length>1?'<div class="chips budSort" role="group" aria-label="늘어놓는 순서">'+Object.entries(BUDSORT).map(([k,[t]])=>'<button type="button" class="chip" data-budsort="'+k+'" aria-pressed="'+(k===budSort)+'">'+t+'</button>').join('')+'</div>':'')+
- shown.map(({a,c,odd},i)=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><b>'+(houseMode==='rec'?i+1+'위 ':'')+esc(a.n)+tyTag(a)+pickTag(a.id)+(odd?' <em class="oddTag">'+oddKind(a)+' 값</em>':'')+'</b>'+(odd?'<small>'+(/층/.test(oddKind(a))?'3층 이상은 ':'중개 거래는 ')+'<span class="nb">'+kr(odd)+'이라</span> <span class="nb">예산을 넘어요</span></small>':'')+'<span class="locP"><strong>'+kr(c.P)+'</strong> '+['전용 '+arT(a.ar),a.yr>1900?a.yr+'년':'',a.hh>0?a.hh.toLocaleString()+'세대':''].filter(Boolean).map(t=>'<span class="nb">'+esc(t)+'</span>').join(' · ')+'</span>'+loanSmall(c)+'<small>'+esc(rgT(a))+' '+esc(a.jb||'')+mixTag(a)+' &nbsp;<span class="nb">'+esc(mapPriceLabel(a).replace(/^신고 실거래 · /,'실거래 '))+'</span></small>'+(houseMode==='rec'?trustNote(a):'')+'</button></div>').join('')+
+ shown.map(({a,c,odd},i)=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><b>'+(houseMode==='rec'?i+1+'위 ':'')+esc(lotName(a)[0])+tyTag(a)+pickTag(a.id)+(odd?' <em class="oddTag">'+oddKind(a)+' 값</em>':'')+'</b>'+(odd?'<small>'+(/층/.test(oddKind(a))?'3층 이상은 ':'중개 거래는 ')+'<span class="nb">'+kr(odd)+'이라</span> <span class="nb">예산을 넘어요</span></small>':'')+'<span class="locP"><strong>'+kr(c.P)+'</strong> '+['전용 '+arT(a.ar)+pyT(a.ar),a.yr>1900?a.yr+'년':'',a.hh>0?a.hh.toLocaleString()+'세대':''].filter(Boolean).map(t=>'<span class="nb">'+esc(t)+'</span>').join(' · ')+'</span>'+(houseMode==='rec'?'':loanSmall(c))+'<small>'+esc(rgT(a))+' '+esc(a.jb?a.jb+'번지':'')+mixTag(a)+' &nbsp;<span class="nb">'+esc(mapPriceLabel(a).replace(/^신고 실거래 · /,'실거래 '))+'</span></small></button>'+(houseMode==='rec'?(k=>'<details class="locMore" data-k="'+k+'"'+(OPEN.has(k)?' open':'')+'><summary>돈 계산과 추천 이유</summary><div>'+loanSmall(c)+trustNote(a)+'</div></details>')('lm-'+esc(a.id)):'')+'</div>').join('')+
  (shown.length<rows.length?'<button type="button" data-hmore class="goRide">단지 더 보기</button>':'')+
  (shown.length?'</div>':'')+'</section>'
 }
@@ -12384,7 +12384,7 @@ function mixDiff(o,P,B,pct){
 }
 function mixStat({P,o},ask,B,pct){
  const cell=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>',f=B?mixOffer(B,pct):o?.amt?o:null;
- return (B?mixNeed(B,pct):'<h3>'+(ask?'어림잡은 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3>')+
+ return (B?mixNeed(B,pct):'<h3>'+(ask?'내 돈으로':'예산')+' <span class="nb">최대 '+kr(P)+'</span></h3>')+
   (f?'<div class="mixGrid">'+cell(PM()+' 갚을 돈'+X_q('repay'),f.pay<1?'1만 미만':'약 '+won(Math.round(f.pay)))+cell('예상 금리','연 '+f.r+'%')+'</div>':'')
 }
 // 비율 막대. 왼쪽 끝은 0%, 오른쪽 끝은 받을 수 있는 최대 비율이다.
@@ -12453,7 +12453,7 @@ function budgetMix(){
   holdSt()==='keep'?'<p class="mixNote">지금 집을 그대로 두면 <span class="nb">대출이 나오지 않아요.</span> <button type="button" class="link" data-hd="cond">조건 보기</button></p>':
   '<p class="mixNote">'+esc((window.X_budget?.calcReason?.()||'지금 소득과 빚으로는 받을 수 있는 대출이 없어요.'))+' <button type="button" class="link" data-myed="s0">확인하기</button></p>';
  // 홈에는 결과 두 줄만 두고, 막대와 비율, 계산은 "대출 조절"을 누르면 뜨는 창에 모은다.
- return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>'+(ask&&!CASHONLY?'어림잡은 ':'')+'예산 <span class="nb">최대 '+kr(P)+'</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">'+(o.amt>=lim-1?'대출 최대 ':'고른 대출 ')+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':own?'<p><span class="nb">대출 '+kr(own)+'으로는</span> <span class="nb">예산이 늘지 않아요</span></p>':lim>=100?'<p>대출 0%</p>':'')+'</div>'+say+
+ return '<section class="budMix homeMix" aria-label="예산"><div class="mixSum" aria-live="polite"><h3>'+(ask&&!CASHONLY?'내 돈으로':'예산')+' <span class="nb">최대 '+kr(P)+'</span></h3><button type="button" data-hd="calc" aria-haspopup="dialog">'+(lim>=100?'대출 조절':'계산 보기')+'</button>'+(o?.amt?'<p><span class="nb">'+(o.amt>=lim-1?'대출 최대 ':'고른 대출 ')+kr(o.amt)+'</span> · <span class="nb">'+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+'</span><span class="wideOnly"> · <span class="nb">연 '+o.r+'%</span></span></p>':own?'<p><span class="nb">대출 '+kr(own)+'으로는</span> <span class="nb">예산이 늘지 않아요</span></p>':lim>=100?'<p>대출 0%</p>':'')+'</div>'+say+
   (o?.guess?'<button type="button" class="incGo" data-myed="s0">연봉 입력하고 정확히 보기</button>':'')+'</section>'
 }
 function calcHTML(){
@@ -17064,7 +17064,7 @@ SLOTP('apt-top',L=>{
   ${btn('bud','매수 예산','상한 계산',`data-xbgo="bud" aria-expanded="${GO==='bud'}"`)}
   ${XV.find?btn('find','실거래 검색','전국 단지','data-avw="find"'):''}
   ${btn('fit','맞춤 조건',f.active?'적용 중':'꺼짐',`data-xbgo="fit" aria-expanded="${GO==='fit'}"`)}</div>
-  ${GO==='bud'?`<div class="xb-panel"><b class="xb-title">${tp?'살 수 있는 최대 집값 · '+show(tp):'우리 조건으로 매수 예산 계산'}</b>${budgetBody(null,null)}</div>`:''}
+  ${GO==='bud'?`<div class="xb-panel"><b class="xb-title">${tp?'내 돈으로 '+show(tp)+'까지':'우리 조건으로 매수 예산 계산'}</b>${budgetBody(null,null)}</div>`:''}
   ${GO==='fit'?`<div class="xb-panel"><b class="xb-title">${f.active?'맞춤 조건 적용 중':G.solo?'내 맞춤 조건':'둘의 맞춤 조건'}</b>${fitForm()}</div>`:''}
   ${f.active&&!T.length?`<p class="nt" style="font-size:14px;line-height:1.55">${emptyReason()}</p>`:''}
   ${askCouple(T)}`;
@@ -21799,6 +21799,11 @@ html[data-design] body #p-apt #firstHome details.cardFold{margin:2px 0 0!importa
 #p-apt #firstHome .doorTrack .doorPanel .doorMoney{margin-top:8px}#p-apt #firstHome .doorTrack .doorPanel{padding-top:13px;padding-bottom:14px}
 #p-apt #firstHome .doorTrack .doorName svg{display:none}
 #p-apt #firstHome .doorDots~.guide.fold{margin-top:2px!important}@media (max-width:699px){#p-apt #firstHome .doorDots{margin-top:0}}
+
+/* 추천 목록 카드: 이름, 값, 동네 세 줄만 보이고 돈 계산과 추천 이유는 접는다. */
+html[data-design] body #p-apt .locRow details.locMore{margin:4px 0 0!important;padding:0!important;border:0!important;background:none!important}
+.locMore>summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#A33A17;cursor:pointer}
+.locMore>div small{display:block;margin:4px 0 8px;word-break:keep-all}#p-apt .mapResults .locRow>button small:last-child{margin-bottom:0}
 </style>
 </body>
 </html>
