@@ -90,9 +90,9 @@ def item(row,left,rows=(),codes={}):
     sg=code(row,codes)
     if sg:
         out['sg']=sg
-        # 시도만 적힌 곳은 찾은 시군구 이름을 붙인다(경기는 시 이름만).
-        town=codes[sg][1].split()[0];sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
-        if reg==sido and sido!='세종':out['reg']=re.sub('[시군]$','',town) if sido=='경기' else sido+' '+town
+        # 시도만 적힌 곳은 찾은 시군구 이름을 붙인다(경기는 시 이름만). 세종은 시군구 이름이 비어 있다.
+        town=codes[sg][1].split()[:1];sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
+        if town and reg==sido and sido!='세종':out['reg']=re.sub('[시군]$','',town[0]) if sido=='경기' else sido+' '+town[0]
     price=prices(rows)
     if price:out['price']=price
     return out

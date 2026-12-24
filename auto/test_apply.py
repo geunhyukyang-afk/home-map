@@ -35,6 +35,9 @@ class T(unittest.TestCase):
         row={**LEFT,'SUBSCRPT_AREA_CODE_NM':'인천','HSSPLY_ADRES':gum}
         self.assertEqual((A.place(row),A.item(row,True,(),C)['reg'],A.item(row,True,(),C)['sg']),('인천','인천 검단구',sg))
         self.assertEqual(A.item({**LEFT,'HSSPLY_ADRES':'경기도 화성시 신동 1'},True,(),C)['reg'],'화성')
+        # 세종 has no district name. A notice there must not stop every other notice from being read.
+        x=A.item({**LEFT,'SUBSCRPT_AREA_CODE_NM':'세종','HSSPLY_ADRES':'세종특별자치시 산울동 1'},True,(),C);self.assertEqual((x['reg'],x['sg']),('세종','36110'))
+        self.assertEqual([x['no'] for x in A.gather(api(left=({**LEFT,'SUBSCRPT_AREA_CODE_NM':'세종','HSSPLY_ADRES':'세종특별자치시 산울동 1'},)),date(2026,12,23),C)],['2026910400','2026000700'])
     def test_unknown(self):
         self.assertIsNone(A.item({**APT,'SUBSCRPT_AREA_CODE_NM':'모름'},False))
         self.assertIsNone(A.item({k:v for k,v in LEFT.items() if 'RCEPT' not in k},True))
