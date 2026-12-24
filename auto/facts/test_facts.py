@@ -155,6 +155,15 @@ class Near(unittest.TestCase):
         # 사람 이름은 어디에도 담지 않는다
         self.assertNotIn('김',str(out))
         with self.assertRaises(ValueError):near.kinders(dict(header=['유치원명','주소'],body=[]))
+    def test_stops_no_bus_halts_at_and_planned_parks_are_left_out(self):
+        # the same names as the app's test (tests/home-facts.test.js)
+        gone=['운중교차로(미정차)','기점출발(미정차)','석수IC(경유)','남동IC(미경유)','합정역(가상)','(가상)양산JC','부두(가상1)','서귀포버스터미널(가상정류소)','가상정류장3','임시노선',
+            'test0721','TEST2019','테스트 정류장20230104','당수지구상업부지(예정)','명칭예정지','(가칭)신동아아파트']
+        kept=['운중동행정복지센터','(구)읍사무소','(임시)브레인시티','외북동B10(임시)','가상리창고','시청 신청사예정지','오룡리 마을회관(만수리 263번 경유)','공영차고지','후평동종점']
+        data=('정류장명,위도,경도\n'+''.join(f'"{n}",37.5,127.0\n' for n in gone+kept+[''])).encode('cp949')
+        self.assertEqual([i[1] for i in near.buses(data)],kept)
+        park=lambda n,se='소공원':dict(PARK_NM=n,PARK_SE=se,LATITUDE='37.5',LONGITUDE='127.0',LNMADR='가',RDNMADR='')
+        self.assertEqual([i[1] for i in near.parks([park('신양소공원(가칭)'),park('임시소공원1'),park('예정'),park('JC 소공원'),park('가묘지공원','묘지공원'),park('')])],['JC 소공원'])
 class Renew(unittest.TestCase):
     H=[('대치동','316','은마',1979,4424),('대치동','511','한보미도맨션1',1983,1204),('대치동','511','한보미도맨션2',1985,1232),('개포동','185','개포주공6단지',1983,1060),('개포동','185','개포주공7단지',1983,900),
         ('개포동','12','개포주공6단지',2019,1000),('시흥동','109-1','무지개',1980,639),('시흥동','105-1','무지개',1981,22),('금곡동','159-59','서울',1986,365),('신림동','1','신림빌라',1990,8)]
