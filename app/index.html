@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.355</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.356</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.355</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.356</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.355.cc387f72cb9e';
+  const installed='v105.356.a02f694a0700';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3856,8 +3856,8 @@ function eligAll(x){
   const Y=r=>{const a=age(r.w);if(a==null&&!['no','check'].includes(r.st))return {...r,st:'check',why:'나이 확인 필요'};if(a==null)return r;if(a<19||a>39)return{w:r.w,st:'no',why:`만 ${a}세 · 청년(19~39세) 아님`};return{...r,why:`만 ${a}세 · `+r.why}};
   if(x.id==='lh-dorm')return {s:'청년(만 19~39세) 1인 소득 100% 이하 · 남성 전용',r:P1(1).map(Y).map(r=>({...r,st:r.st==='no'?'no':'check',why:'남성 전용 · 모집 공고에서 자격 확인'}))};
   if(x.id==='lh-yb3')return {s:'청년(만 19~39세) 본인 1인 소득 100% 이하',r:P1(1).map(Y)};
-  if(x.ty==='공공분양')return {s:'공공분양 · 소득·자산 기준은 공고문 확인',r:all('check','공고문 소득 기준 확인')};
-  return {s:'면적·계층별 기준이 달라 공고문 확인',r:all('check','공고문 확인')};
+  if(x.ty==='공공분양')return {s:'공공분양 · 소득·자산 기준은 공고문 확인',r:all('check','소득과 자산 기준은 공고문에서 확인하세요.')};
+  return {s:'면적·계층별 기준이 달라 공고문 확인',r:all('check','자격 기준은 공고문에서 확인하세요.')};
 }
 // 혼자 쓰는 사람에게는 없는 상대의 자격을 따지지 않는다.
 function elig(x){const e=eligAll(x);return soloOn()?{...e,r:e.r.filter(r=>crew().includes(r.w))}:e}
@@ -6963,9 +6963,11 @@ function why(x){
 }
 function noticeDetails(x){
  const e=elig(x);
- const check=e.r.map(r=>`<div class="noticePerson"><b>${esc(r.w)}</b><span>${esc(incomeLabel(x,r))}</span><small>${esc(r.why)}</small></div>`).join('');
+ // 아직 모르는 것은 "확인 필요"라고만 하지 않고 무엇을 확인할지 한 줄로 적는다. 두 사람이 같으면 합친다.
+ const wait=e.r.filter(r=>r.st==='check'),same=wait.length>1&&wait.length===e.r.length&&wait.every(r=>r.why===wait[0].why),
+  check=wait.length===e.r.length&&(same||e.r.length===1)?`<p>${esc(wait[0].why)}</p>`:e.r.map(r=>`<div class="noticePerson"><b>${esc(r.w)}</b>${r.st==='check'?'':`<span>${esc(incomeLabel(x,r))}</span>`}<small>${esc(r.why)}</small></div>`).join('');
  const title=x.ty==='민영 분양'?'일반공급 소득 기준':'신청 기준';
- const peek=e.r.some(r=>r.st==='no')?'미충족 항목 있음':e.r.some(r=>r.st==='check')?'확인 필요':'세부 조건 확인';
+ const peek=e.r.some(r=>r.st==='no')?'미충족 항목 있음':e.r.some(r=>r.st==='check'&&/연봉|나이/.test(r.why))?'내 조건 입력 전':wait.length?'공고에서 확인':'세부 조건 확인';
  const guidance=x.cat==='분양'?X_tail('가점은 무주택 기간, 부양가족 수와 통장 가입 기간을 모두 확인한 뒤 계산하세요.','score'):'세대 구성과 자산 기준도 모집공고에서 확인하세요.';
  const types=x.cat==='임대'?['단독 신청','예비 신혼부부','신혼부부']:['일반공급','특별공급','중복 신청'];
  const hints=x.cat==='임대'?['모집 대상과 세대 구성 요건','해당 유형 모집 여부와 혼인 증빙 기한','혼인 기간과 가구 소득·자산 기준']:['통장 가입 기간과 지역별 순위 요건','모집 유형과 소득·자산 기준','당첨자 발표일과 세대별 신청 제한'];
@@ -7236,6 +7238,31 @@ function unitAssessment(x,u,i){
  if(!has&&!/^모은 돈을/.test(status))hint.push('모은 돈을 입력하면 비교해 드려요.');
  return `<aside class="unitJudge ${tone}"><strong>${status}</strong>${hint.map(h=>'<small>'+h+'</small>').join('')}</aside>`+more
 }
+// 당첨된 뒤 돈이 나가는 순서. 공고 자료에 없는 비율과 금액은 만들지 않고, 계약금만 흔한 10%로 가정했다고 밝힌다.
+function payPlan(x,u){
+ if(u.r||!u.hi)return '';
+ const c=x.s.find(s=>s[0]==='계약'),mi=moveIn(x),day=t=>{const [y,m,d]=t.split('-');return [y,+m+'월 '+ +d+'일']},nb=t=>'<span class="nb">'+t+'</span>';
+ const when=c?(([y,a],b)=>nb(y+'년 '+a)+(b&&b[1]!==a?' '+nb('~ '+b[1]):''))(day(c[1]),c[2]&&day(c[2])):'계약일은 공고에서 확인하세요';
+ const down=u.down||Math.round(u.hi*.1),save=Number(MO().save),has=PRO&&knowsCash()&&save>0,short=has?down-Math.max(0,Math.round(usableCash(save)*1e4)):0,won4=v=>kr(Math.ceil(v/1e4));
+ const row=(k,v,t)=>'<li><div><b>'+k+'</b><span>'+t+'</span></div><strong>'+v+'</strong></li>';
+ return '<div class="payPlan"><h4>당첨되면 돈이 나가는 순서</h4><ol>'+
+  row('계약금'+(u.down?'¹':''),(u.down?'':'<small>10%라면</small> ')+won4(down),when+(u.down?'':'<br>'+nb('20%인 곳도 있어')+' '+nb('공고에서 확인하세요')))+
+  row('중도금','공고에서 확인','이자를 누가 내는지도 확인하세요')+
+  row('잔금',mi?mi.getFullYear()+'년 '+(mi.getMonth()+1)+'월 무렵':'입주할 때','그때의 대출 기준으로 '+nb('다시 심사해요'))+'</ol>'+
+  (short>0&&!u.down?'<p class="payShort">지금 모은 돈으로는 '+nb('계약금부터 '+won4(short)+' 부족해요.')+'</p>':'')+'</div>'
+}
+// 당첨되기 전에 알아 둘 것. 근거: 주택공급에 관한 규칙 7조, 58조(부적격 제한은 수도권과 규제지역 1년, 그 밖 6개월), 국토교통부 주택청약 자주 묻는 질문 124번,
+// 소유권 이전 조건부 전세대출은 분양 잔금에도 막힌다는 금융위원회 설명(파이낸셜뉴스 2025-06-30).
+function winCare(x){
+ if(x.cat==='임대')return '';
+ const local=noticeSite(x).zone==='local',nb=t=>'<span class="nb">'+t+'</span>',box=(t,h)=>'<div class="winCare"><b>'+t+'</b>'+h+'</div>',li=(k,t)=>'<li><b>'+k+'</b> '+t+'</li>',a=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+ return fold('wincare','당첨되기 전에 알아 둘 것',
+  (x.cat==='분양'?box('조건을 잘못 입력하면','<p>당첨이 취소되고 '+nb((local?'6개월':'1년')+' 동안 다른 청약에')+' '+nb('당첨될 수 없어요.')+'</p><ul>'+
+   li('무주택 기간','가점은 만 30세부터 세요. 그 전에 결혼했으면 혼인신고한 날부터예요.')+li('부양가족','부모님은 3년 이상 '+nb('같은 등본에 있어야 해요.'))+li('세대주','공고일에 등본의 세대주가 누구인지 확인하세요.')+'</ul>'):'')+
+  box('당첨된 뒤 포기하면','<p>계약하지 않아도 당첨된 것으로 남아요.'+(x.cat==='분양'?' 그 청약통장은 다시 쓸 수 없고, 특별공급 기회도 쓴 것으로 볼 수 있어요.':'')+' 다음 청약이 얼마나 제한되는지는 공고문에서 확인하세요.</p>')+
+  (local?'':box('전세를 놓아 잔금을 내려면','<p>수도권과 규제지역은 '+nb('세입자가 받은 전세대출로')+' '+nb('잔금을 내기 어려워요.')+' 은행에 먼저 확인하세요.</p>'))+
+  '<p class="nt">근거 '+[...(x.cat==='분양'?[a('https://www.easylaw.go.kr/CSA/template/hwp/csm/1773/4-3-2-8/parsed/content.view.html','당첨 취소와 제한 기간')]:[]),a('https://www.law.go.kr/법령/주택공급에관한규칙','주택공급에 관한 규칙'),...(local?[]:[a('https://www.fnnews.com/news/202506301052447161','전세대출 제한 보도')])].join(', ')+'</p>')
+}
 function unitCard(x,u,i){
  const source=unitSource[x.id],rent=u?.r;
  let main='',note='',links='';
@@ -7251,13 +7278,13 @@ function unitCard(x,u,i){
    main+=unitLine('보증금',houseKR(rent[i]))+(rent[i+1]?unitLine('월 임대료',asKR(rent[i+1])):'')+(u.down?unitLine('계약금',houseKR(u.down)):'');
    note=({'lh-hn3':'기본 조건 · 보증금 전환 및 계약 시점에 따라 변경 가능','lh-hnjs':'장기전세 · 단지와 배정 타입을 확인하세요.','lh-dorm':'남성 전용 · 1인 입주','lh-yb3':'1인 입주 · 순위와 호별 조건은 주택 목록에서 확인하세요.','lh-host':'전세대출 불가 · 배정 호수에 따라 조건이 달라요.'})[x.id];
   }else{
-   main+=unitLine('기본형 · 층별 분양가',u.cnt+'세대')+`<strong class="unitPrice">${houseKR(u.lo)} ~ ${houseKR(u.hi)}</strong>`+unitLine('확장비',houseKR(u.ext))+unitLine('최고가 + 확장비',houseKR(u.hi+u.ext))+unitLine('계약금¹',houseKR(u.down));
+   main+=unitLine('기본형 · 층별 분양가',u.cnt+'세대')+`<strong class="unitPrice">${houseKR(u.lo)} ~ ${houseKR(u.hi)}</strong>`+unitLine('확장비',houseKR(u.ext))+unitLine('최고가 + 확장비',houseKR(u.hi+u.ext));
    note='¹ 최고가·확장비 포함 기준'+(u.prior?' · 사전청약 당첨자는 '+houseKR(u.prior):'')+'. 같은 주택형의 세부 타입과 층은 선택이 보장되지 않아요. 추가 옵션 별도.';
    links=unitFile(x.id==='ah-644'?69921996:70022983,'평면도 '+u.page+'쪽',u.page);
   }
   links+=unitFile(source,'LH '+(x.id==='lh-hnjs'?'공고 HWPX':/lh-(yb3|dorm)/.test(x.id)?'주택 목록 XLSX':'공고 PDF'));
  }
- return main+unitAssessment(x,u,i)+unitEditor(x,u)+'<p>'+note+'</p>'+(links?'<div class="unitRefs">'+links+'</div>':'')
+ return main+payPlan(x,u)+unitAssessment(x,u,i)+unitEditor(x,u)+'<p>'+note+'</p>'+(links?'<div class="unitRefs">'+links+'</div>':'')
 }
 function unitPanel(x,index=0,rate=0){
  const rows=unitRows(x),u=rows[index],addr=u?.addr;
@@ -7495,6 +7522,7 @@ function renderSheet(){
   ${paperChecklist(x)}
   ${unitView(x)}
   ${why(x)}
+  ${winCare(x)}
   <ol class="tl">${x.s.map(([k,a,b])=>{const c=noticeClock(x).ended([k,a,b])?'past':a<=TODAY?'now':'';return `<li class="${c}"><b>${esc(k)}</b><span>${mdY(P(a))}${b?' ~ '+(b.slice(0,4)===a.slice(0,4)?md(P(b)).replace(/^\d{4}\. /,''):mdY(P(b))):''}</span></li>`}).join('')}</ol>
   ${!unitSource[x.id]&&!x.price?.some(([,v])=>eok(v))?mfold(x):''}
   ${x.comp?fold('comp','경쟁률',`<div class="card ${x.comp.lv}"><strong>${esc(x.comp.head)}</strong><p>${{hot:'당첨 가능성 낮음 · 가점·추첨 조건 확인',mid:'경쟁 있음 · 도전 가능',low:'미달 · 당첨 가능성 높음 · 미달 사유(가격·입지) 우선 확인'}[x.comp.lv]}</p>
@@ -7534,7 +7562,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.355';let isAdmin=false;
+const BUILD='v105.356';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -21192,6 +21220,10 @@ html[data-design] body .mixGap{margin:0 0 20px;padding:12px;border-radius:12px;b
 .mixStat .mixGrid{grid-template-columns:1.25fr 1fr;margin-top:10px}
 .coldBox .more>summary>span{flex:1;min-width:0;word-break:keep-all}.coldBox .mb>p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}
 html[data-design] body .coldBox>.more>summary{font-size:16px;font-weight:600;line-height:1.5;color:#191F28}
+.payPlan{margin:14px 0;padding:14px 16px;border-radius:14px;background:#F7F8FA}.payPlan h4{margin:0 0 4px;font-size:16px;font-weight:700;color:#191F28}.payPlan ol{margin:0;padding:0;list-style:none}
+.payPlan li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #E5E8EB}.payPlan li:last-child{border-bottom:0;padding-bottom:0}.payPlan li>div{min-width:0}.payPlan li b{display:block;font-size:15px;color:#191F28}.payPlan li span{font-size:14px;line-height:1.45;color:#4E5968;word-break:keep-all}.payPlan li>strong{flex:none;max-width:52%;text-align:right;font-size:16px;font-weight:700;color:#191F28}.payPlan strong small{font-size:14px;font-weight:500;color:#4E5968}
+.payPlan .payShort{margin:12px 0 0;padding-top:12px;border-top:1px solid #E5E8EB;font-size:15px;font-weight:700;color:#A33A17}
+.winCare{padding:12px 0;border-bottom:1px solid #E5E8EB}.winCare>b{font-size:16px;color:#191F28}.winCare p,.winCare li{margin:4px 0 0;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}.winCare ul{margin:6px 0 0;padding:0;list-style:none}
 </style>
 </body>
 </html>
