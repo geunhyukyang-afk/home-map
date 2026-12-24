@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.366</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.367</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.366</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.367</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.366.ba2bbcefe16d';
+  const installed='v105.367.10d70a8139a8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7565,7 +7565,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.366';let isAdmin=false;
+const BUILD='v105.367';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -10113,7 +10113,8 @@ document.addEventListener('click',e=>{
 });
 // 지도를 떠나거나 목록을 올리면 카드를 접는다.
 document.addEventListener('click',()=>{if(tripSel)setTimeout(()=>{if(tripSel&&!mapNow?.el.offsetWidth)closeTrip()},60)});
-addEventListener('scroll',()=>{const el=document.querySelector('.tripCard'),far=document.querySelector('.sheetTop [data-far]');if(far)far.style.visibility=far.getBoundingClientRect().top<200?'hidden':'';if(el)el.hidden=(mapNow?.el.isConnected&&document.querySelector('.mapSheet')?.getBoundingClientRect().top<200)},{passive:true});
+// 넓은 화면에서는 목록이 지도 옆 단에 있어 지도를 가리지 않으므로 숨기지 않는다.
+addEventListener('scroll',()=>{const el=document.querySelector('.tripCard'),far=document.querySelector('.sheetTop [data-far]'),side=matchMedia('(min-width:1100px)').matches;if(far)far.style.visibility=!side&&far.getBoundingClientRect().top<200?'hidden':'';if(el)el.hidden=!side&&(mapNow?.el.isConnected&&document.querySelector('.mapSheet')?.getBoundingClientRect().top<200)},{passive:true});
 // 내 위치는 단추를 누른 때만 묻고, 이 화면에서 거리를 재는 데만 쓴다. 저장하거나 보내지 않는다.
 let myPlace=null,placeBusy=false;
 async function useMyPlace(){
@@ -20891,7 +20892,7 @@ html[data-design] body #p-apt .mapTop .mapFind{flex:1;min-width:0;display:flex;a
 html[data-design] body #p-apt .mapTop .mapCond{flex:none;padding:0 16px;white-space:nowrap}#p-apt .mapResults .pickBar{margin:0 0 10px}#p-apt .mapResults{margin-top:10px}
 .mapResults:has(>.mapSheet) .mapBox{margin:0}.mapResults:has(>.mapSheet) .mapBox #houseCanvas:not(.offlineMap),.mapResults:has(>.mapSheet) .mapBox #houseCanvas.areaCanvas:not(.offlineMap){height:clamp(260px,calc(100svh - 296px - env(safe-area-inset-bottom)),760px)}
 html[data-design] body #p-apt .mapUp{min-height:44px;margin:0;padding:0 14px 0 10px;border:0!important;border-radius:12px;background:#fff!important;color:#191F28;font:inherit;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.14)!important}.mapBox:not(:has(.offlineMap)) .mapUp{position:absolute;left:8px;top:8px;z-index:4}
-.sheetTop{position:relative}html[data-design] body .sheetTop .mapGrip{display:grid;place-items:start;gap:2px;height:auto;min-height:72px;padding:16px 92px 10px 0;color:#191F28;font:inherit;text-align:left}.sheetTop .mapGrip i{position:absolute;left:calc(50% - 22px);top:7px}.sheetTop b{font-size:17px;word-break:keep-all}.sheetTop small{font-size:14px;color:#4E5968}
+.sheetTop{position:relative}html[data-design] body .sheetTop .mapGrip{display:grid;place-items:start;gap:2px;width:calc(100% - 92px);height:auto;min-height:72px;padding:16px 0 10px 0;color:#191F28;font:inherit;text-align:left}.sheetTop .mapGrip i{position:absolute;left:calc(50% - 22px);top:7px}.sheetTop b{font-size:17px;word-break:keep-all}.sheetTop small{font-size:14px;color:#4E5968}
 html[data-design] body #p-apt .sheetTop .mapInfoGo{position:absolute;right:0;top:18px;min-height:44px;margin:0;padding:0 4px;border:0!important;background:none!important;color:#4E5968;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
 .mapResults:has(.offlineMap) .sheetTop .mapGrip{display:grid!important;padding-top:4px}.mapResults:has(.offlineMap) .mapGrip i{display:none}
 html[data-design] body #p-apt .mapResults .homeModes{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;background:#E3E7EC;border-radius:14px}
@@ -20907,6 +20908,19 @@ html[data-design] body .mapGrip{display:grid;place-items:center;width:100%;heigh
 .mapGrip i{width:44px;height:5px;border-radius:3px;background:#B0B8C1}
 .mapSheet .mapKey{margin-top:0}
 .mapResults:has(>.mapSheet) .mapBox{position:sticky;top:76px;z-index:1}
+/* 넓은 화면(1100 이상): 지도를 왼쪽에 화면 높이만큼 두고, 찾기와 목록은 오른쪽 단에 둔다. 좁은 화면 배치는 그대로다. */
+@media(min-width:1100px){
+main:has(#p-apt .mapResults>.mapBox>#houseCanvas:not(.offlineMap)){max-width:1320px}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)){display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:24px;align-items:start}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>*{grid-column:2;min-width:0}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapBox{grid-column:1;grid-row:1/span 40;position:sticky;top:84px;margin:0}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapBox #houseCanvas{height:calc(100svh - 180px);min-height:420px;border-radius:20px}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapSheet{margin:0;padding:0;box-shadow:none;border-radius:0;background:none}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .mapGrip i{display:none}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapGrip{padding-top:6px;min-height:60px;cursor:default}
+html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapInfoGo{top:8px}
+.tripCard{left:calc(max(0px,50vw - 660px) + 32px);right:auto;width:400px;bottom:96px;max-height:calc(100svh - 300px)}
+}
 .mapResults:has(.offlineMap) .mapBox{position:relative;top:auto}.mapResults:has(.offlineMap) .mapSheet{margin-top:0;box-shadow:none;border-radius:0}.mapResults:has(.offlineMap) .mapGrip{display:none!important}
 .quietT{margin:20px 2px 8px;font-size:16px;font-weight:700;color:#191F28}
 .quietHome{background:#fff;border-radius:16px;margin:8px 0;box-shadow:0 2px 8px rgba(25,31,40,.06)}
