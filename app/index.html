@@ -2,6 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
+<script>
+// 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
+// 같은 주소의 화면 안(앱 안에서 여는 지도)은 그대로 열린다. 막힌 자리에는 새 창으로 여는 단추만 둔다.
+(()=>{
+ let out=false;try{out=self!==top&&top.location.origin!==location.origin}catch(e){out=true}
+ if(!out||!/\.github\.io$/.test(location.hostname))return;
+ try{window.stop()}catch(e){}
+ const h=document.documentElement;
+ h.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>이집볼까</title><style>body>:not(#hcFramed){display:none!important}</style></head><body style="margin:0;background:#F6F7F9"><div id="hcFramed" style="padding:24px;font:16px/1.6 system-ui,sans-serif;color:#191F28"><p style="margin:0 0 12px">이집볼까는 다른 사이트 안에서는 열리지 않아요.</p><a target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px;border-radius:12px;background:#FF8F6B;color:#191F28;font-weight:700;text-decoration:none">새 창에서 열기</a></div></body>';
+ h.querySelector('a').href=location.href
+})();
+</script>
 <link rel="stylesheet" href="fonts/pretendard.css">
 <style>html{background:#F6F7F9}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1625,6 +1638,34 @@ window.X_ask=(text,yes='확인',no2='')=>new Promise(done=>{
  d.onclose=e=>{e.stopPropagation();d.remove();if(was?.isConnected)was.focus({preventScroll:true});done(answer)};
  document.body.append(d);d.showModal();no.focus({preventScroll:true})
 });
+// 함께 쓰는 문서, 불러온 파일, 기기에 둔 사본에서 받은 값의 문턱.
+// 글과 키에 든 꺾쇠, 따옴표, &를 닮은 글자로 바꿔, 화면 글에 그대로 끼어도 코드로 살아나지 않게 한다.
+// 이런 글자가 없는 값은 그대로다. 시각과 위치처럼 글이 아닌 값도 그대로 둔다.
+// 저장할 때와 사용자가 적은 긴 글을 보여 줄 때는 hcRaw로 본래 글자로 되돌린다(보여 줄 때는 꼭 esc와 함께: escT).
+(()=>{
+ const P=[['&','\uff06'],['<','\u2039'],['>','\u203a'],['"','\u02ba'],["'",'\u02bc'],['`','\u02cb']];
+ const make=(from,to,keep)=>{
+  const M=Object.fromEntries(P.map(x=>[x[from],x[to]])),G=new RegExp('['+P.map(x=>x[from]).join('')+']','g');
+  const t=s=>s.replace(G,c=>M[c]);
+  const walk=(v,d)=>{
+   if(typeof v==='string')return t(v);
+   if(!v||typeof v!=='object')return v;
+   if(d>30)return keep?v:null;
+   if(Array.isArray(v))return v.map(x=>walk(x,d+1));
+   const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return v;
+   const o={};for(const k of Object.keys(v))if(k!=='__proto__')o[t(k)]=walk(v[k],d+1);return o
+  };
+  return v=>walk(v,0)
+ };
+ window.hcSafe=make(0,1,false); // 너무 깊은 값은 버린다
+ window.hcRaw=make(1,0,true)    // 적을 때는 아무것도 버리지 않는다
+})();
+// 문서 하나와 문서 묶음을 같은 문턱에 세운다. 받는 쪽은 exists, id, metadata, data(), docs만 쓴다.
+window.hcSafeSnap=s=>{
+ if(!s||typeof s!=='object')return s;
+ const one=d=>!d||typeof d.data!=='function'?d:{get exists(){return d.exists},id:window.hcSafe(d.id),ref:d.ref,metadata:d.metadata,data:()=>window.hcSafe(d.data()),get:k=>window.hcSafe(d.get(k))};
+ return Array.isArray(s.docs)?{docs:s.docs.map(one),metadata:s.metadata,size:s.size,empty:s.empty,forEach(f){this.docs.forEach(f)},docChanges:(...a)=>s.docChanges(...a).map(c=>({type:c.type,doc:one(c.doc),oldIndex:c.oldIndex,newIndex:c.newIndex}))}:one(s)
+};
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1998,7 +2039,7 @@ window.alert=m=>{
       if(!group.exists||!noteAudienceMatches(group.data()?.members)){
         freezeNotes();throw Error('audience')
       }
-      tx.set(ref,note)
+      tx.set(ref,window.hcRaw(note))
     });
     act('note')
   }
@@ -2277,7 +2318,7 @@ window.alert=m=>{
     }
     window.hcPeer=()=>{
       if(!linked())return null;
-      const name=String(nameOf(peerOf())||'').trim(),v=theirs,at=v?.at?.toMillis?.(),age=at?Math.max(0,Date.now()+skew-at):null;
+      const name=window.hcSafe(String(nameOf(peerOf())||'').trim()),v=theirs,at=v?.at?.toMillis?.(),age=at?Math.max(0,Date.now()+skew-at):null;
       const on=!failed&&navigator.onLine!==false&&v?.show!==false&&v?.on===true&&age!=null&&age<PEER_LIVE;
       const min=age==null?0:Math.floor(age/60000),ago=min<1?'방금':min<60?min+'분 전':min<1440?Math.floor(min/60)+'시간 전':Math.floor(min/1440)+'일 전';
       return {name,on,text:failed||navigator.onLine===false?'접속 상태를 확인하지 못했어요':v===undefined?'접속 상태 확인 중':v===null?'아직 접속 기록이 없어요':v.show===false?'접속 표시를 꺼 두었어요':on?'지금 접속 중':'마지막 접속 '+ago}
@@ -2594,7 +2635,7 @@ window.alert=m=>{
             const goodGroup=visitMembers.includes(uid)&&visitMembers.length<=2&&
              new Set(visitMembers).size===visitMembers.length&&visitMembers.every(x=>typeof x==='string'&&x.trim());
             let visitChanged=!goodGroup;
-            window.hcVisitScope=()=>({uid,changed:visitChanged,partner:visitChanged?null:visitMembers.find(x=>x!==uid)});
+            window.hcVisitScope=()=>({uid,changed:visitChanged,partner:visitChanged?null:window.hcSafe(visitMembers.find(x=>x!==uid))});
             window.hcVisitMatches=members=>{
               const ok=!visitChanged&&Array.isArray(members)&&members.length===visitMembers.length&&
                visitMembers.every(x=>members.includes(x));
@@ -2608,7 +2649,7 @@ window.alert=m=>{
             const goalMembers=Array.isArray(CPL?.members)?CPL.members.slice():[];
             const goalPeer=goalMembers.length===2&&goalMembers.includes(uid)&&goalMembers.find(id=>typeof id==='string'&&id&&id!==uid);
             let goalChanged=false;
-            window.hcGoalScope=()=>({uid,peer:goalPeer,changed:goalChanged});
+            window.hcGoalScope=()=>({uid,peer:window.hcSafe(goalPeer),changed:goalChanged});
             function checkGoalMembers(members){
               const stable=goalMembers.length===1&&members.length===1&&members[0]===uid||samePair(goalMembers,members);
               if(!goalChanged&&!stable){
@@ -2618,7 +2659,7 @@ window.alert=m=>{
             }
             const heartMembers=Array.isArray(CPL?.members)?CPL.members.slice():[];
             let heartsChanged=false;
-            window.hcHeartPeer=()=>heartMembers.length===2&&heartMembers.includes(uid)&&heartMembers.find(id=>id!==uid&&typeof id==='string'&&id);
+            window.hcHeartPeer=()=>window.hcSafe(heartMembers.length===2&&heartMembers.includes(uid)&&heartMembers.find(id=>id!==uid&&typeof id==='string'&&id));
             window.hcHeartsChanged=()=>heartsChanged;
             function checkHearts(members){
               const stable=members.length===1&&heartMembers.length===1&&heartMembers[0]===uid||samePair(heartMembers,members);
@@ -2775,7 +2816,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.405</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.406</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2786,7 +2827,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.405</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.406</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -2996,7 +3037,7 @@ window.alert=m=>{
     async set(data,options={}){
       if(!window.hcOwnsDevice?.())throw Error('session');
       const uid=ME.uid, base=revision, ref=profileRef(), pending=changeRef();
-      const next=JSON.parse(JSON.stringify({...data,by:uid}));let was={},done=next,saved=false,held=false;
+      const next=window.hcRaw(JSON.parse(JSON.stringify({...data,by:uid})));let was={},done=next,saved=false,held=false;
       if(auth.currentUser?.uid!==uid)throw Error('account');
       const proposed=await fdb.runTransaction(async tx=>{
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
@@ -3019,7 +3060,7 @@ window.alert=m=>{
           tx.set(pending,{author:uid,base:old,created:FV().serverTimestamp(),next,restoreMembers:options.restore.members});
           return true
         }
-        const {own,ask}=splitCells(was,next,options.mine||window.hcMyName?.()||'');
+        const {own,ask}=splitCells(was,next,window.hcRaw(options.mine)||window.hcMyName?.()||'');
         saved=held=false;done=next;
         if(ask.size&&!own.size&&d)throw Error(other?'pending':'existing');
         if(!own.size&&!ask.size)return false;
@@ -3243,7 +3284,7 @@ window.alert=m=>{
       if(!window.hcOwnsDevice?.())return;
       const before=window.reviewPending;
       const req=s.exists?s.data():null;
-      ownSurvey=req?.author===ME?.uid&&req?.next?.survey?{space:CID,uid:req.author,values:req.next.survey}:null;
+      ownSurvey=req?.author===ME?.uid&&req?.next?.survey?{space:CID,uid:req.author,values:window.hcSafe(req.next.survey)}:null;
       window.reviewPending=!!s.exists&&s.data().author===ME.uid;
       note.hidden=!s.exists;note.textContent=window.reviewPending?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요';
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 바꾸기';
@@ -3446,16 +3487,16 @@ window.alert=m=>{
     const result=await fdb.runTransaction(async tx=>{
       if(checkAudience){
         const group=await tx.get(fdb.doc('couples/'+space));
-        checkAudience(group.exists?group.data()?.members:null)
+        checkAudience(window.hcSafe(group.exists?group.data()?.members:null))
       }
       const saved=await tx.get(ref);
       if(!valid())throw Error('session');
-      const next=mutate(saved.exists?saved.data():{});
+      const next=window.hcRaw(mutate(window.hcSafe(saved.exists?saved.data():{})));
       tx.set(ref,next);
       return next
     });
     if(!valid())throw Error('session');
-    return result
+    return window.hcSafe(result)
   }
   async function saveOwnBasics(uid,base,required,values){
     const space=CID;
@@ -3480,7 +3521,7 @@ window.alert=m=>{
       const pair=await tx.get(group),old=await tx.get(ref),was=old.exists?old.data():null;
       if(!valid()||!pair.data()?.members?.includes(uid))throw Error('session');
       if((was?.rev||0)!==base)throw Error('changed');
-      tx.set(ref,{rev:base+1,values,before:was?.values||{},by:uid,at:FV().serverTimestamp()})
+      tx.set(ref,{rev:base+1,values:window.hcRaw(values),before:was?.values||{},by:uid,at:FV().serverTimestamp()})
     }),18000);act('dates');
     if(!valid())throw Error('session')
   }
@@ -3489,11 +3530,11 @@ window.alert=m=>{
   if(initFailed&&!(on&&guestFirst())){showLogin();window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
     if(k==='db'){if(!on)return stub;await waitUser();return wrap}
-    if(k==='user'){if(!on)return null;const u=await waitUser();let adm=false;try{const a=await timed(fdb.doc('config/admins').get({source:'server'}),4500);adm=a.exists&&Array.isArray(a.data().uids)&&a.data().uids.length===1&&a.data().uids[0]===u.uid}catch(e){}return{id:async()=>u.uid,can:async k=>k==='admin'?adm:true,profiles:async()=>{const o={};Object.entries((CPL&&CPL.names)||{}).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:u.displayName||''};return o}}}
+    if(k==='user'){if(!on)return null;const u=await waitUser();let adm=false;try{const a=await timed(fdb.doc('config/admins').get({source:'server'}),4500);adm=a.exists&&Array.isArray(a.data().uids)&&a.data().uids.length===1&&a.data().uids[0]===u.uid}catch(e){}return{id:async()=>u.uid,can:async k=>k==='admin'?adm:true,profiles:async()=>{const o={};Object.entries(window.hcSafe((CPL&&CPL.names)||{})).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:window.hcSafe(u.displayName||'')};return o}}}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.405.1227214476c4';
+  const installed='v105.406.a03d6f568f1e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3760,7 +3801,7 @@ const BASE1=381.3363, BASE2=586.627;
 // 연봉·집·직장은 페이지에 넣지 않는다(링크가 공개라서). 각자 휴대폰에서 한 번 입력하면 그 기기에만 저장된다.
 const CPL0=['나','짝꿍'];
 // 사용자 이름: 두 사람(우리)은 그대로, 새 사용자는 시작 화면에서 정한 이름. 새 사용자 자료는 이 기기에만 저장
-let WHO=(()=>{try{const v=JSON.parse(localStorage.getItem('hc-who')||'null');if(Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.trim()))return v;const p=JSON.parse(localStorage.getItem('hc-pro')||'null');if(p&&p.inc&&(CPL0[0] in p.inc||CPL0[1] in p.inc))return CPL0.slice()}catch(e){}return ['나','짝꿍']})();
+let WHO=(()=>{try{const v=window.hcSafe(JSON.parse(localStorage.getItem('hc-who')||'null'));if(Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.trim()))return v;const p=JSON.parse(localStorage.getItem('hc-pro')||'null');if(p&&p.inc&&(CPL0[0] in p.inc||CPL0[1] in p.inc))return CPL0.slice()}catch(e){}return ['나','짝꿍']})();
 const OURS=()=>false;
 const scrubN=v=>{if(OURS())return v;const R=/사용자A|사용자B/;const f=x=>Array.isArray(x)?x.filter(y=>!(typeof y==='string'&&R.test(y))).map(f):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,typeof y==='string'&&R.test(y)?'':f(y)])):x;return {...f(v),v:{},top:[]}};// 우리 지도(카카오맵) · home-map 페이지가 배포되면 HM_LIVE=true. 단지·가격·두 회사 위치를 주소(#) 안에 담아 넘긴다
 const HM_URL=new URL('../',location.href).href,HM_LIVE=true;
@@ -3775,7 +3816,7 @@ document.addEventListener('click',e=>{const bp=$('brp');if(bp&&!bp.hidden&&!e.ta
 // 내려받는 파일의 내용. 잠근 파일도 같은 내용이다.
 const fileText=window.X_fileText=()=>{
  const guest=window.hcFilePart?.();if(!PRO&&!guest)return '';
- return JSON.stringify({app:'이집볼까',at:Date.now(),who:WHO,...(PRO?{profile:PRO}:{}),...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{}),...(guest?{guest}:{})})
+ return JSON.stringify(window.hcRaw({app:'이집볼까',at:Date.now(),who:WHO,...(PRO?{profile:PRO}:{}),...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{}),...(guest?{guest}:{})}))
 };
 // 파일에 든 전월세 찜, 방문 체크, 계약 준비도 되돌리기 전에 적는다.
 function partSay(part){
@@ -3786,13 +3827,13 @@ function partSay(part){
 }
 async function fileBack(raw){
  try{
-  const j=JSON.parse(window.X_homeUnlock?await X_homeUnlock(raw):raw);
+  const j0=JSON.parse(window.X_homeUnlock?await X_homeUnlock(raw):raw),j=window.hcSafe(j0);
   const pro=j?.profile&&typeof j.profile.inc==='object',part=j?.guest&&typeof j.guest==='object'?j.guest:null;
   if(!j||!['이집볼까','커플부동산'].includes(j.app)||!pro&&(j.profile||!part))throw 0;
   const has=[pro?'소득과 집 찾기 조건':'',part?.homes>0?'찜한 집 '+(+part.homes)+'곳':'',...partSay(part),part?.memos>0?'메모 '+(+part.memos)+'개':''].filter(Boolean).join(', ');
   const say=(d=>j.at&&+d?d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일에 받아 둔 ':'')(new Date(j.at))+'파일로 되돌릴까요?'+(has?'\n담긴 것: '+has+'.':'')+(pro&&PRO?'\n지금 입력한 소득과 조건은 파일의 것으로 바뀌어요.':'')+(part&&window.hcFilePart?.()?.homes?'\n지금 있는 찜은 그대로 두고 더해요.':'');
   if(!await window.X_ask(say,'되돌리기')||!window.hcOwnsDevice?.())return;
-  const kept=window.hcFileBack?.(j);
+  const kept=window.hcFileBack?.(j0);
   if(window.hcGuest?.()){if(!kept)throw 0;try{localStorage.removeItem('hc-first')}catch{}if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x))store.set('hc-who',j.who.map(x=>x.slice(0,8)));toast('되돌렸어요');setTimeout(()=>window.hcReload(),600);return}
   if(!pro){toast('계정으로 옮길 준비를 했어요');setTimeout(()=>window.hcReload(),600);return}
   if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x)){WHO=j.who.map(x=>x.slice(0,8));store.set('hc-who',WHO)}
@@ -3830,7 +3871,7 @@ let TOPIDS=[];const KMAP=(id,mode)=>{
  return a?.ll?'https://map.kakao.com/link/map/'+encodeURIComponent(a.n)+','+a.ll.join(','):'https://map.kakao.com/'
 };
 function store0(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch{return v}}
-let PRO=store0('hc-pro',null); // {inc:{사용자A,사용자B}(세전 연봉 만원), home:{사용자A,사용자B}, work:{사용자A,사용자B}} 값은 PLACES 키
+let PRO=window.hcSafe(store0('hc-pro',null)); // {inc:{사용자A,사용자B}(세전 연봉 만원), home:{사용자A,사용자B}, work:{사용자A,사용자B}} 값은 PLACES 키
 // 위치 후보(동네 중심 좌표, 대략). 가까운 지역을 어림할 때만 쓴다
 const PLACES={'서울 강남':[37.498,127.028],'서울 잠실':[37.513,127.100],'서울 광화문':[37.571,126.977],'서울 여의도':[37.522,126.924],'서울 구로디지털':[37.485,126.901],
  '성남 수정구 신흥동':[37.440,127.147],'성남 중원구':[37.432,127.161],'분당 정자':[37.367,127.108],'판교':[37.395,127.111],'위례':[37.477,127.145],
@@ -3981,6 +4022,9 @@ function how(x){
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 함께 쓰는 문서의 글은 문턱(hcSafe)에서 꺾쇠, 따옴표, &가 닮은 글자로 바뀌어 들어온다.
+// 댓글과 메모처럼 사용자가 적은 긴 글은 escT로 보여 주면 적은 그대로 보인다. esc 없이 hcRaw만 쓰면 안 된다.
+const escT=s=>esc(window.hcRaw(s));
 const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const K=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const WD='일월화수목금토';
@@ -6050,7 +6094,7 @@ function tenHTML(who){const R=tenRisk().filter(r=>r.w===who);if(!R.length)return
 ].map(([t,d])=>`<li><b>${t}</b> · ${d}</li>`).join('')}</ol>
    <p class="nt">계약 전 은행 2곳 이상 사전 심사 권장 · 보수적으로는 ${x.w} 소득 미인정 금액 기준으로 단지 선택 · 2026.12 기준</p></div></details></div>`}
 const iAm=()=>{if(!OURS()&&!(db&&me&&PRO&&PRO.who))return WHO[0];const w=me&&whoMap[me];return WHO.includes(w)?w:null};
-window.hcMyName=()=>iAm();
+window.hcMyName=()=>window.hcRaw(iAm()); // 앞부분이 서버 값과 견줄 때 쓰니 본래 글자로 준다
 function meHTML(){const me1=iAm();if(!PRO)return '';if(!me1)return db&&me?'<p class="nt" style="margin:8px 0">위에서 사용자를 고르면 정보가 보여요 · 연결한 사람만 열람</p>':'';
   const one=soloOn(),ord=one?[me1]:[me1,...WHO.filter(w=>w!==me1)],shr=seeW,myP=shOf(me1,'sp'),R=[['재직',w=>{const t=tenure(w);return t!=null?tlab(t):'미입력'},w=>{const j=PRO.join?.[w];return j?'입사 '+j.replace(/-/g,'.'):''}],['연봉',w=>PRO.inc?.[w]===0?'0원':PRO.inc?.[w]?'<span style="font-size:15px;word-break:keep-all">'+kr(PRO.inc[w]).split(' ').map(part=>'<span style="white-space:nowrap">'+part+'</span>').join(' ')+' 원</span>':'미입력',w=>PRO.inc?.[w]||netTyped(w)?'실수령 월 '+netFor(w).toLocaleString()+'만 '+(netTyped(w)?'직접 입력':'추정'):''],['근무',w=>{const t=PRO.wt?.[w];return t&&t.in?`${t.in}~${t.out||''}`:'미입력'},w=>esc(PRO.wt?.[w]?.days||'')],['소득 비율<small style="display:block;font-size:13px">월 '+BASE1.toFixed(2)+'만 기준</small>',w=>PRO.inc?.[w]?pct(PRO.inc[w])+'%':'미입력',w=>PRO.inc?.[w]?'월 '+Math.round(mon$(PRO.inc[w]))+'만':''],['만 나이',w=>age(w)!=null?age(w)+'세':'-',()=>''],['개인 자산',w=>{const v=aOf(MO().assets,w);return v?kr(v):'미입력'},w=>{const o=MO().assets?.[w]||{},ks=Object.keys(o).filter(k=>k!=='합계');return ks.length>1?ks.map(k=>`<span style="white-space:nowrap">${esc(k)} ${kr(o[k])}</span>`).join(' · '):''}],['집 조건',w=>esc(condTxt(PRO.cond?.[w])[0].split(' · ')[0]),w=>{const c=condTxt(PRO.cond?.[w]),L=[c[0].split(' · ').slice(1).join(' · '),c[1]].filter(Boolean).join(' · ').split(' · ').filter(Boolean);return esc(L.slice(0,2).join(' · '))+(L.length>2?` 외 ${L.length-2}`:'')}],['이전 경력',w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];if(!c)return '-';const[y1,m1]=c.from.split('-').map(Number),[y2,m2]=c.to.split('-').map(Number),n=(y2-y1)*12+m2-m1+1;return Math.floor(n/12)+'년 '+(n%12?n%12+'개월':'')},w=>{const c=(PRO.career?.[w]||[]).filter(x=>!x.mil)[0];return c?esc(c.job||''):''}],['직장',w=>esc(PRO.work?.[w]||'미입력'),w=>CM.wloc?.[w]?'지도 위치 등록됨':''],['사는 곳',w=>esc(PRO.home?.[w]||'미입력'),w=>esc(PRO.live?.[w]||'')],['청약통장',w=>PRO.acct?.[w]?PRO.acct[w].replace('-','.')+' 가입':'미입력',w=>PRO.acctPaid?.[w]?'마지막 납입 '+PRO.acctPaid[w].replace('-','.'):'']].filter(r=>!(one&&(r[0]==='연봉'||r[0]==='개인 자산'&&Object.keys(MO().assets?.[me1]||{}).filter(k=>k!=='합계').length<2))).filter(r=>ord.some(w=>!/^(미입력|-|)$/.test(String(r[1](w)))));
   const all=ord.every(shr),OPENROW=['만 나이','집 조건','사는 곳'],row=(k,v,sb,L)=>`<span class="cpk">${k}</span>${L.map(w=>`<div><b>${v(w)}</b>${sb(w)?`<small>${sb(w)}</small>`:''}</div>`).join('')}`;
@@ -6284,7 +6328,7 @@ async function readSpendFile(input){
 // 좁은 화면이나 큰 글자에서 이름 아래 한 줄이 들어가지 않으면 자리까지 비운다. 그래야 앱 이름이 가운데 온다.
 function fitTag(){const n=document.getElementById('hnm');if(!n?.hasAttribute('data-tag'))return;n.removeAttribute('data-off');n.toggleAttribute('data-off',n.scrollHeight>n.clientHeight+4)}
 addEventListener('resize',fitTag);document.fonts?.ready.then(fitTag);
-let BRT=null;const brOf=()=>(PRO&&PRO.brand)||store.get('hc-brand',null)||{};
+let BRT=null;const brImg=v=>typeof v==='string'&&/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v);const brOf=()=>{const b=(PRO&&PRO.brand)||window.hcSafe(store.get('hc-brand',null))||{};return b.img&&!brImg(b.img)?{...b,img:''}:b};
 function applyBrand(){const B=brOf(),img=B.img||'',nm0=B.name||'';if(PRO&&PRO.brand)store.set('hc-brand',PRO.brand);const h=document.getElementById('hlogo'),n=document.getElementById('hnm');if(h)h.src=img||'icons/apple-180-brand-v65.png';if(n)n.toggleAttribute('data-custom',!!nm0);// 이름을 따로 정하지 않았으면 무엇을 하는 앱인지 한 줄로 적는다. 내 조건을 적고 혼자 쓰는 사람에게는 "둘"이라고 하지 않는다.
   if(n){n.toggleAttribute('data-tag',!nm0);if(nm0)n.textContent=nm0;else n.innerHTML='예산에 맞는 집 찾기';fitTag()}
   const key=img+'|'+nm0;if(applyBrand.last===key)return;applyBrand.last=key;document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{if(!l.dataset.o)l.dataset.o=l.getAttribute('href');l.href=img||l.dataset.o});
@@ -7636,7 +7680,7 @@ function renderSheet(){
   ${db?`<div class="ppl noticePeople" aria-live="polite">${ps.map(u=>{const v=mk(u,x.id);return `<div class="pp"><span>${esc(nm(u))}</span><span class="lab ${v.a?'done':v.i==='yes'?'go':''}">${v.a?'신청 완료':v.i==='yes'?'관심 있음':v.i==='no'?'관심 없음':'아직 안 봄'}${v.n?' · 달력':''}</span></div>`}).join('')}</div>
    ${me&&canWrite?`<div class="mine" data-mark-id="${esc(x.id)}"><button class="seg" data-m="yes" aria-pressed="${m.i==='yes'}">관심 있음</button><button class="seg" data-m="no" aria-pressed="${m.i==='no'}">관심 없음</button><button class="seg ap" data-m="ap" aria-pressed="${!!m.a}">신청했어요</button></div><p class="noticeMarkHelp">신청 여부를 기록하는 버튼이에요. 실제 접수 방법은 공고문을 확인해 주세요.</p>`:'<p class="off">편집 권한을 받으면 체크할 수 있어요</p>'}`
    :'<p class="off">Claude에 로그인한 상태로 열면 둘이 같이 체크할 수 있어요</p>'}
-  ${db?`<h3>댓글 ${cs.length}</h3><div class="cm">${cs.map(c=>`<div class="c"><b>${esc(nm(c.uid))}</b><time>${esc(new Date(c.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><p>${esc(c.text)}</p></div>`).join('')||'<p class="off">첫 댓글을 남겨 보세요</p>'}</div>
+  ${db?`<h3>댓글 ${cs.length}</h3><div class="cm">${cs.map(c=>`<div class="c"><b>${esc(nm(c.uid))}</b><time>${esc(new Date(c.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><p>${escT(c.text)}</p></div>`).join('')||'<p class="off">첫 댓글을 남겨 보세요</p>'}</div>
    ${me&&canWrite?`<form class="cf" id="cf" data-item="${esc(x.id)}"><input id="ci" maxlength="500" placeholder="댓글 입력" aria-label="댓글"><button class="sbtn">등록</button></form>`:''}`:''}
   ${alarmBox(x,m)}`;
   if(keep){
@@ -7662,7 +7706,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.405';let isAdmin=false;
+const BUILD='v105.406';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9275,9 +9319,13 @@ let MAPD=null,MAPL='',MAPB='';const SIDO=['서울','부산','대구','인천','�
 // 상세 지도(오픈스트리트맵 · 카카오맵 색) — maplibre + hmap.js. 못 쓰면 예전 그림 지도
 const HM={st:'',map:null,box:null,sync:0,raf:0,mk:null};window.HM=HM;
 function hmLoad(){if(HM.st)return;HM.st='wait';
-  const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(c);
-  const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  ld('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(()=>ld('hmap.js')).then(()=>{HM.st='ok';mapDraw()}).catch(()=>{HM.st='fail';mapDraw()})}
+  // 바깥(unpkg)에서 받는 파일은 무결성 값이 맞을 때만 쓴다(값은 maplibre-gl 4.7.1의 sha384. 판을 올리면 값도 함께 바꾼다).
+  // 짝 파일 hmap.js가 없으면 바깥 파일을 받지 않고 바로 예전 그림 지도로 간다.
+  const SRI={css:'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V',js:'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj'};
+  const ld=(u,h)=>new Promise((ok,no)=>{const s=document.createElement('script');if(h){s.integrity=h;s.crossOrigin='anonymous'}s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  fetch('hmap.js',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0;
+   const c=document.createElement('link');c.rel='stylesheet';c.integrity=SRI.css;c.crossOrigin='anonymous';c.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(c);
+   return ld('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',SRI.js)}).then(()=>ld('hmap.js')).then(()=>{HM.st='ok';mapDraw()}).catch(()=>{HM.st='fail';mapDraw()})}
 function hmEnsure(el){
   if(!HM.map){try{HM.box=document.createElement('div');HM.box.id='amgl';
     HM.map=HMAP.create(HM.box,{center:[MAPC[0],MAPC[1]],zoom:MAPC[2]-1,sub:HMAP.subGeo(MAPD)});HM.subOK=!!MAPD;
@@ -11055,7 +11103,7 @@ const ourDates=(()=>{
  const local=()=>!db&&!window.FIREBASE_CONFIG?.apiKey;
  const own=()=>!!owner&&owner===me&&scope===db&&(!window.hcOwnsDevice||window.hcOwnsDevice());
  const usable=v=>v&&typeof v==='object'&&FIELDS.every(([k])=>v[k]==null||good(v[k]));
- const saved=()=>local()?store.get('hc-dates',null):own()&&ready?record:null;
+ const saved=()=>local()?window.hcSafe(store.get('hc-dates',null)):own()&&ready?record:null;
  const values=()=>{const v=saved()?.values;return usable(v)?v:{}};
  const dday=(date,today)=>{const n=num(date)-num(today);return n===0?'오늘':n>0?'D-'+n:'D+'+(-n)};
  function next(today=planToday()){
@@ -11125,7 +11173,7 @@ const ourDates=(()=>{
   const user=owner,source=scope,current=()=>own()&&owner===user&&scope===source;
   stop=db.doc('profile/dates').onSnapshot({includeMetadataChanges:true},s=>{
    if(!current()||s.metadata?.hasPendingWrites)return;
-   const v=s.exists?s.data():null;
+   const v=s.exists?window.hcSafe(s.data()):null;
    if(v&&!usable(v.values)){failed=true;ready=false;refresh();return}
    record=v;ready=s.metadata?.fromCache!==true;failed=false;refresh()
   },()=>{if(current()){failed=true;ready=false;refresh()}})
@@ -11502,7 +11550,7 @@ async function startSave(f){
   if(!await moneySense(form))return;
   const amounts=readMoneyFields(form);if(!amounts)return;
   const num=k=>amounts.get(k)??null;
-  let n0=v('nm0').slice(0,8)||'나',n1=v('nm1').slice(0,8)||'짝꿍';if(n0===n1)n1=n1+'2';
+  let n0=window.hcSafe(v('nm0').slice(0,8))||'나',n1=window.hcSafe(v('nm1').slice(0,8))||'짝꿍';if(n0===n1)n1=n1+'2';
   const i0=num('inc0'),i1=num('inc1'),amount=num('save'),sv=amount??0;
   const KK=!!window.KAKAO_JS_KEY,LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);
   // 모은 돈이나 연봉 하나만 있어도 시작한다. 빠진 값은 추측하지 않고 나중에 물어본다.
@@ -11844,7 +11892,7 @@ function natMerge(){
   openSharedCatalog()
 }
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
-function cmLocal(){try{const i=store.get('hc-ins',null);if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
+function cmLocal(){try{const i=window.hcSafe(store.get('hc-ins',null));if(i&&!Object.keys(INS||{}).length)INS=i}catch(e){}}
 function curApply(){}
 const FAQ=(window.HC_FAQ||[]).map(x=>[...x]);
 const NOTI=[['26.12.24','인구감소지역 집은 생애최초 취득세 감면을 300만 원까지 계산해요 · 전국 92곳, 행정안전부 고시 기준'],['26.12.24','집을 팔면 얼마가 남는지 계산해요 · 대출, 복비, 양도세를 빼고 알려 드려요 · 잠시 두 채일 때 집을 파는 기한도 볼 수 있어요'],['26.12.24','준비할 현금에 법무사 보수, 인지세, 국민주택채권, 복비 부가세를 모두 넣었어요 · 예산도 그만큼 달라져요'],['26.12.24','어려운 말 옆의 물음표를 누르면 쉽게 풀어 드려요 · 모아 보려면 마이의 부동산 용어 모음을 여세요'],['26.12.23','오피스텔 매매 실거래를 따로 볼 수 있어요 · 지도, 실거래 검색, 검색 조건의 집 종류에서 오피스텔을 고르세요'],['26.12.23','오피스텔도 찜하고 비교하고 내 돈으로 계산할 수 있어요 · 취득세 4.6%와 오피스텔 담보대출 기준이에요'],['26.12.23','층 조건이 처음에는 없어요 · 필터에서 고르면 그 층의 거래로 계산하고, 단지마다 층별 실거래를 모두 볼 수 있어요'],['26.12.23','오피스텔과 함께 있는 건물을 따로 표시해요 · 아파트 추천에서는 빼요'],['26.12.23','대출을 받을 수 있는 한도까지 더해 예산을 보여요 · 예비자금은 결혼식, 혼수, 이사, 비상금 가운데 켠 것만 빼요'],['26.12.23','상담한 은행 조건으로 내 돈을 계산할 수 있어요 · 은행마다 같은 금액을 빌릴 때 매달 얼마인지 비교해요'],['26.12.23','앱 이름이 이집볼까로 바뀌었어요 · 로그인과 저장한 자료는 그대로예요'],['26.12.23','단지 화면의 내 돈에서 부족한 돈부터 보여요 · 갚고 있는 대출과 KB시세까지 넣어 계산하고, 내 대출을 상대에게 얼마나 보일지 직접 골라요'],['26.12.23','찜한 집의 호가를 중개사에게 물어볼 수 있어요 · 보낼 글을 준비해 드리고, 답변은 실거래와 비교해요'],['26.12.23','계약 준비를 할 일마다 잘게 나눴어요 · 날짜를 입력하면 기한을 알려 줘요 · 은행 상담 내용을 적고 비교할 수 있어요'],['26.12.23','혼자서도 편하게 써요 · 연결한 사람이 없으면 상대 칸과 말이 나오지 않아요 · 함께 볼 사람은 원할 때 불러요'],['26.12.23','등기부등본을 입력하면 조심할 것을 쉬운 말로 알려 줘요 · 파일은 휴대전화 안에서만 읽고 저장하지 않아요. 계약 체크리스트에서 열어요'],['26.12.23','홈 안내를 짧고 쉬운 말로 바꾸고 지금 할 일 하나만 보여요 · 상대가 확인할 정보가 있으면 바로 알려요'],['26.12.23','호가에 본 곳과 본 날을 함께 남겨요 · 최근 실거래와 몇 % 다른지, 값이 어떻게 바뀌었는지 보여요'],['26.12.23','활동 이력과 이용 통계를 남겨요 · 금액, 주소, 집 이름은 이력에 넣지 않아요. 광고 수신은 내 정보 관리에서 켜고 꺼요'],['26.12.23','계약 준비 목록을 두 사람이 함께 봐요 · 누가 확인했는지 칸마다 보여요'],['26.12.23','대출 금액을 부족한 만큼만 잡아 보여요 · 결혼식과 혼수 비용은 결혼 예정을 고른 사람에게만 빼요'],['26.12.23','화면을 집 찾는 순서대로 다시 짰어요 · 단지 화면을 값, 내 돈, 단지, 방문 체크로 나눴어요 · 비슷한 집 실거래와 전세 신고를 함께 보여요'],['26.12.23','빌라는 지하층과 직거래 값을 따로 표시해요 · 계약 준비와 부동산 세금 계산을 더했어요'],['26.12.19','직접 넣은 단지도 면적별 실거래로 맞췄어요 · 네이버 연결 고침 · 임장 코스에 확인 목록 추가 · 약관 보강'],['26.12.19','출퇴근을 평일 실제 출발·도착 시각의 길찾기로 다시 쟀어요 · 종합 등급 도입 · 아파트와 빌라 따로 보기'],['26.12.18','전국 실거래 매시간 갱신 시작']];
@@ -13594,7 +13642,7 @@ function tkRow(c,a){
    ?`<span class="unlisted">${esc(a.n)} · ${size} · 면적 자료 확인 안 됨</span>`
    :`<button type="button" class="tg" data-note-link data-apt="${esc(a.id)}" ${ar?'data-exact-ar="'+ar+'"':''}>${esc(a.n)} · ${size} <span aria-hidden="true">›</span></button>`;
  return `<div class="tk noteRow">${link}<div class="opLine"><span class="who">${title?esc(title):''}${soloOn()?'':(title?' · ':'')+esc(nm(c.uid))}<small>${tWhen(c.at)}</small></span>
- ${me&&c.uid===me?`<button class="del" data-cdel="${esc(c.id)}">지우기</button>`:''}</div>${a?'':`<small class="opSize">${size}</small>`}<p>${esc(c.text)}</p></div>`
+ ${me&&c.uid===me?`<button class="del" data-cdel="${esc(c.id)}">지우기</button>`:''}</div>${a?'':`<small class="opSize">${size}</small>`}<p>${escT(c.text)}</p></div>`
 }
 const drafts=new Map(),opinionForms=new WeakMap();
 function noteState(item,f){
@@ -15960,7 +16008,7 @@ render();
     setTimeout(()=>{DBI=true;stGo()},1800);
     if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}stGo()}
     myBasics.watch();ourDates.watch();
-    db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;
+    db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;s=window.hcSafeSnap(s);
  const lastSource=heartSource;
  heartSource=s.metadata?.fromCache?'cached':'server';
  const prevGoalSource=window.hcGoalSource;
@@ -15981,9 +16029,9 @@ render();
  window.dispatchEvent(new Event('hc-goals-update'));
  heartSource='error';refreshHeartLabels();rq();planFailed=true;planReady=false;planRows=[];refreshVisitActions();repaintPlans?.()});
     calendarLink();
-    db.doc('profile/couple').onSnapshot(s=>{myBasics.profile(s);if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));profileRevision=Number(v._rev)||0;PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
+    db.doc('profile/couple').onSnapshot(s=>{s=window.hcSafeSnap(s);myBasics.profile(s);if(s&&s.exists){const v=s.data();if(!v.who&&v.inc&&typeof v.inc==='object'){const keys=Object.keys(v.inc);if(keys.length===2&&keys.every(k=>k.length&&k.length<=40&&!['__proto__','constructor','prototype'].includes(k)))v.who=keys}if(Array.isArray(v.who)&&v.who.length===2&&v.who.every(x=>typeof x==='string'&&x)){if(WHO.join()!==v.who.join()){WHO=v.who.slice();store.set('hc-who',WHO);NW=scrubN(NWRAW)}}else if(!OURS()){WHO=CPL0.slice();NW=scrubN(NWRAW)}const v0=JSON.parse(JSON.stringify(v));profileRevision=Number(v._rev)||0;PROM={at:v.at||0,by:v.by||''};delete v0.at;delete v0.by;delete v0._rev;PRO={...v0,inc:{...(v.inc||{})},birth:{...(v.birth||{})},home:{...(v.home||{})},work:{...(v.work||{})},lim:{...(v.lim||{})},money:JSON.parse(JSON.stringify(v.money||{})),join:{...(v.join||{})},...(v.own?{own:{...v.own}}:{}),...(v.share?{share:{...v.share}}:{}),...(v.brand?{brand:{...v.brand}}:{}),...(v.live?{live:{...v.live}}:{}),...(v.spend?{spend:JSON.parse(JSON.stringify(v.spend))}:{})};applyBrand();wlSync();autoWho();nbUpd();syncUnitProfile();if(!editPro)rq()}},()=>{});
     if(me)db.doc('data/users/'+me+'/spend').onSnapshot(s=>{MYSP=s&&s.exists?JSON.parse(JSON.stringify(s.data().ms||{})):{};if(tab==='us'&&!editPro)rq()},()=>{});
-    db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=JSON.parse(JSON.stringify(s.data()||{}));rq()}},()=>{});
+    db.doc('profile/ins').onSnapshot(s=>{if(s&&s.exists){INS=window.hcSafe(JSON.parse(JSON.stringify(s.data()||{})));rq()}},()=>{});
     db.doc('meta/news').onSnapshot(s=>{if(s&&s.exists){const v=s.data()||{};NWRAW={...NEWS,...v};NW=scrubN(NWRAW);renderApt();if($('sheet').open&&String(cur).startsWith('apt:'))aSheet()}},()=>{});
     db.doc('meta/notice').onSnapshot(s=>{NTC=s&&s.exists?{...s.data()}:null;ntcShow();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/banners').onSnapshot(s=>showCampaigns(s.data()?.slots),()=>showCampaigns({}));
@@ -15996,7 +16044,7 @@ render();
     db.doc('meta/ads').onSnapshot(s=>{ADS=s&&s.exists?JSON.parse(JSON.stringify(s.data().list||[])):[];renderApt();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
-    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&c.text&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames()},()=>{});
+    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&c.text&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames()},()=>{});
     render();natInit();
   }catch{render();natInit()}
 })();
