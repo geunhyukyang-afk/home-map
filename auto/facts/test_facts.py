@@ -181,6 +181,20 @@ class Prices(unittest.TestCase):
     def test_same_name_same_lot_is_left_out(self):
         g,_,_=prices.reduce([self.row()],P);homes,_,_=build.homes([home(),home(단지고유번호='2')],P)
         self.assertEqual(prices.attach(g,homes),({},0,1))
+    def test_complex_priced_under_several_lots_is_put_together(self):
+        far=dict(본번='2',부번='0')
+        rows=[self.row(),self.row(공시가격='90000000'),self.row(공시가격='95000000'),*[self.row(**far,공시가격='130000000')]*4,self.row(**far,전용면적='84',공시가격='200000000')]
+        g,_,_=prices.reduce(rows,P);homes,_,_=build.homes([home()],P)
+        out,n,missed=prices.attach(g,homes)
+        self.assertEqual((n,missed),(8,0));self.assertEqual(out['11110']['1'],[[59.5,7,9000,13000],[84.0,1,20000,20000]])
+        # The homes must add up, the complex's own lot must be one of the lots, and no other complex there may share the name.
+        elsewhere=dict(주소='서울특별시 종로구 청운동 30',필지고유번호='1111010100100300000 ')
+        for homes in ([home(세대수='12')],[home(**elsewhere)],[home(),home(단지고유번호='2',**elsewhere)]):
+            table,_,_=build.homes(homes,P)
+            self.assertEqual(prices.attach(g,table),({},0,8))
+        said=list(prices.explain(g,table,{}))
+        self.assertIn('연립·다세대 · 제 지번 호수가 적음, 같은 이름 단지가 또 있음: 1곳 8세대',said)
+        self.assertIn('    청운동 30 가 8세대, 제 지번 0호, 같은 이름 2필지 8호',said)
 class Floors(unittest.TestCase):
     def test_unknown_floors_are_left_out(self):
         homes,_,_=build.homes([home(동수='3'),home(단지고유번호='2'),home(단지고유번호='3')],P)

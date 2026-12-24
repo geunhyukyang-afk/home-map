@@ -150,18 +150,19 @@ class Run:
         return f'{day} {kinds} 제외 {lost} 시군구 {len(out)}'
     def prices(self):
         pk='3073746';uddi=newest(pk);old=self.index.get('prices',{});homes=self.index.get('homes',{}).get('edition')
-        if self.same('prices',uddi) and old.get('homes')==homes:return
+        if self.same('prices',uddi) and old.get('homes')==homes and old.get('rule')==prices.RULE:return
         table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
         if not table:raise RuntimeError('complex list missing')
         with tempfile.TemporaryDirectory() as d:
             groups,base,stats=prices.reduce(prices.read(download(pk,uddi,d+'/p.zip')),self.places)
         out,matched,missed=prices.attach(groups,table)
+        for line in prices.explain(groups,table,out):print('  공시가격을 못 이은 까닭 ·',line,flush=True)
         if matched<stats['rows']*.9:raise ValueError(f'only {matched} of {stats["rows"]} homes matched')
         shrunk(old.get('homesPriced'),matched)
         for c,t in out.items():write(OUT/'prices'/f'{c}.json',t)
         for f in (OUT/'prices').glob('*.json'):
             if f.stem not in out:f.unlink()
-        self.done('prices',edition=uddi,areas=self.areas(),homes=homes,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
+        self.done('prices',edition=uddi,areas=self.areas(),homes=homes,rule=prices.RULE,asOf=base[:4]+'-'+base[4:]+'-01',homesPriced=matched,unmatched=missed,complexes=sum(map(len,out.values())),
             source='국토교통부 주택 공시가격 정보',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',note='세금과 보증 참고용 공시가격. 시세가 아님')
         return f'{base} 연결 {matched:,}호 연결 못 함 {missed:,}호 {stats}'
     def floors(self):
@@ -439,8 +440,11 @@ def main():
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder)):r.step(n,j)
-    r.step('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500'))))
-    r.step('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))
+    # FACTS_ONLY=공시가격,층수 does only those steps, to try one source without spending the day's calls on the others.
+    only=set(filter(None,os.getenv('FACTS_ONLY','').split(',')))
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder),
+        ('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500')))),
+        ('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))):
+        if not only or n in only:r.step(n,j)
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()
