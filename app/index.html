@@ -2772,7 +2772,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.357</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.358</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 자산, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2783,7 +2783,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.357</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.358</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.357.6af1f3d19373';
+  const installed='v105.358.6af1f3d19373';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4642,6 +4642,8 @@ function costSum(raw,cut=0){const tax=raw.t+raw.edu+raw.nong-cut,br=raw.br+raw.v
 const bondLow=site=>site?.sg?HMFee.low(site.sg):NATSEL.length?NATSEL.every(HMFee.low):AF.rg.length>0&&!AF.rg.some(n=>/^(서울|부산|대구|인천|대전|울산|광주|세종|전남)/.test(n));
 function offiCost(P,ar,site=null){return costSum({t:P*.04,edu:P*.004,nong:P*.002,...HMFee.fees(P,ar,{office:true,etc:bondLow(site)})})}
 // 집을 그대로 두고 조정대상지역에서 한 채를 더 사면 취득세가 8%, 지방교육세 0.4%, 85㎡를 넘으면 농어촌특별세 0.6%다(지방세법 13조의2). 지금 집이 한 채일 때의 값이다.
+// 집을 팔고 살 사람의 취득세는 기한 안에 팔 때 한 채 기준이다. 조정대상지역에서만 달라진다.
+const sellTax=site=>holdSt()==='sell'&&site!=null&&siteOf(site).zone==='reg';
 const heavyTax=site=>holdSt()==='keep'&&site!=null&&siteOf(site).zone==='reg';
 function buyCost(P,ar,first,office=false,site=null){if(office)return offiCost(P,ar,site);const h=heavyTax(site),e=P/10000,r=h?8:e<=6?1:e<=9?(Math.round(P/150)-300)/100:3,t=P*r/100,edu=h?P*.004:t*.1,nong=ar&&ar>85?P*(h?.006:.002):0,cut=first&&e<=12?Math.min(t,200):0;
  return costSum({t,edu,nong,...HMFee.fees(P,ar,{etc:bondLow(site)})},cut)}
@@ -7562,7 +7564,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.357';let isAdmin=false;
+const BUILD='v105.358';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
@@ -8148,7 +8150,7 @@ function taxHTML(P,ar){
  if(calcSite(P,ar).office)return `<details class="more taxBasis"><summary>세금과 대출 계산 기준</summary><p>취득 관련 세금 약 ${kr(offiCost(P,ar).tax)} · 집값의 4.6%</p><p>복비 최대 ${kr(offiCost(P,ar,calcSite(P,ar)).br)}(부가세 포함), 등기비 최대 ${kr(offiCost(P,ar,calcSite(P,ar)).reg)}. ${window.X_feeSay()}이에요.</p>${offiBasis()}</details>`;
  const at=calcSite(P,ar),heavy=heavyTax(at),a=buyCost(P,ar,MO().first,false,at);
  return `<details class="more taxBasis"><summary>세금과 대출 계산 기준</summary>
- <p>${X_tail('취득 관련 세금','acq')} 약 ${kr(a.tax)} · ${heavy?'집이 한 채 있는데 규제지역에서 더 살 때 기준(8%)으로':'주택 1채 기준으로'} 취득세와 지방교육세${ar>85?', 농어촌특별세를 합산했어요.':'를 합산했어요.'}${holdSt()==='keep'?' 이미 두 채 이상이면 세금이 더 커요.':''}</p>
+ <p>${X_tail('취득 관련 세금','acq')} 약 ${kr(a.tax)} · ${heavy?'집이 한 채 있는데 규제지역에서 더 살 때 기준(8%)으로':'주택 1채 기준으로'} 취득세와 지방교육세${ar>85?', 농어촌특별세를 합산했어요.':'를 합산했어요.'}${holdSt()==='keep'?' 이미 두 채 이상이면 세금이 더 커요.':''}${sellTax(at)?' 지금 집을 기한 안에 팔 때 기준이에요.':''}</p>
  <p>${a.cut?'생애최초 감면 '+kr(a.cut)+'을 가정했어요. 실제 감면 요건을 확인하세요.':'생애최초 감면을 차감하지 않았어요.'}</p>
  <p>복비 최대 ${kr(a.br)}(부가세 포함), 등기비 최대 ${kr(a.reg)}. 등기비는 법무사 보수, 인지세, 수수료, 국민주택채권을 더했어요. ${window.X_feeSay()}이에요.</p>
  <p>해마다 내는 재산세와 종합부동산세는 공시가격으로 계산해요. 구입 비용에는 넣지 ${X_tail('않았어요.','hold')}</p>
@@ -9011,7 +9013,7 @@ function loanAnswer(a,c){
  const f=buyCost(c.P,a.ar,MO().first,isOf(a),a),gap=o.gap,have=Math.max(0,Math.round(o.need+gap)),row=(t,d,v,k='')=>`<p${k?' class="'+k+'"':''}><span>${t}${d?`<small>${d}</small>`:''}</span><b>${v}</b></p>`;
  const old=ifSay(a,c),K=aKB(a),risk=cashRisk(a,c),say=!knowsCash()?'모은 돈을 입력하면 살 수 있는지 알려 드려요':old&&o.ok?`<span class="nb">${old}</span> <span class="nb">${o.amt?`${PM()} <em>${won(o.pay)}</em>`:`내 돈 <em>${kr(o.need)}</em>이`}${o.amt?'이':''} 필요해요</span>`:!o.ok?`<em>${kr(-gap)}</em> 부족해요`:o.amt?`${PM()} <em>${won(o.pay)}</em> 갚으면 <span class="nb">살 수 있어요</span>${o.guess?'<small>참고용 예상이에요. 연봉·기존 대출을 넣으면 정확해져요.</small>':''}`:gap>0?`대출 없이 사고 <em>${kr(gap)}</em> 남아요`:'대출 없이 살 수 있어요';
  return `<section class="loanAnswer" aria-label="이 집을 살 때 드는 돈"><h3>${say}</h3>
-  ${row('집값',typedP(a)?typedName(a):'최근 실거래, 호가 확인 전',kr(c.P))}${row('세금, 복비, 등기비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 최대 ${kr(f.reg)}</i>`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>${PM()} ${won(o.pay)}</i>${o.bank?'':'<br><i>최대 '+kr(o.cap||o.amt)+'</i> <i>('+(kbIn(a)?'KB시세 '+kr(K)+(K>c.P?', 집값이 더 낮아 집값 기준':' 기준'):'KB시세 확인 전')+')</i>'}${o.five?'<br><i>처음 5년 금리예요. 그 뒤에는 올라요</i>':''}`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
+  ${row('집값',typedP(a)?typedName(a):'최근 실거래, 호가 확인 전',kr(c.P))}${row('세금, 복비, 등기비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 최대 ${kr(f.reg)}</i>${sellTax(a)?'<br><i>지금 집을 기한 안에 팔 때 기준</i>':''}`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i><br><i>${PM()} ${won(o.pay)}</i>${o.bank?'':'<br><i>최대 '+kr(o.cap||o.amt)+'</i> <i>('+(kbIn(a)?'KB시세 '+kr(K)+(K>c.P?', 집값이 더 낮아 집값 기준':' 기준'):'KB시세 확인 전')+')</i>'}${o.five?'<br><i>처음 5년 금리예요. 그 뒤에는 올라요</i>':''}`,'− '+kr(o.amt)):row('대출',noBorrowing()?'한 달에 갚을 돈을 0원으로 정했어요':o.free?'가진 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
   ${row('준비할 현금','계약금부터 잔금까지 모두',kr(o.need),'sum')}${cash?row('지금 쓸 수 있는 돈',have<cash?'가진 '+kr(cash)+'에서 예비자금을 뺀 돈':'',kr(have)):''}${knowsCash()&&o.need+gap<0?row('예비자금에서 부족한 돈','',kr(-(o.need+gap))):''}${risk||kbAsk(a)?'<div class="cashRisk">'+risk+kbAsk(a)+'</div>':''}${!isOf(a)&&(a.sg?HMLoan.zone(String(a.sg))==='reg':a.reg)?debtBigSay():''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
 }
 // 단지 창 맨 위의 한 줄. 새로 계산하지 않고 "내 돈"과 같은 값을 쓴다. 누르면 "내 돈"으로 간다.
@@ -13041,7 +13043,7 @@ const gdLoc=k=>{
 function gdSteps(k){
  const kind=k.split(':')[0],a=kind==='buy'?APT.find(x=>x.id===k.slice(4)):null,info=gdLoc(k),lives=Object.values(PRO?.live||{}).filter(Boolean),rent=lives.filter(x=>/전세|월세/.test(x)).length;
  const bank=Object.values(info.b).find(b=>b.pick),z=a?.sg?HMLoan.zone(String(a.sg)):null;
- return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,two:soloOn()?false:null,old:!!a&&!isVl(a)&&!isOf(a)&&a.yr>1900&&now.getFullYear()-a.yr>=30,kind:bank?.kind,zone:z})
+ return HMDeal.plan(GDS[kind],{reg:a?z?z==='reg':!!a.reg||null:null,first:PRO&&MO().first!=null?!!MO().first:null,rent:rent?true:lives.length&&!noLive()?false:null,two:soloOn()?false:null,old:!!a&&!isVl(a)&&!isOf(a)&&a.yr>1900&&now.getFullYear()-a.yr>=30,sell:holdSt()==='sell',loan:!noBorrowing(),kind:bank?.kind,zone:z})
 }
 const noLive=()=>goers().some(w=>!PRO?.live?.[w]);
 const gdFlip=(k,c,id,on)=>{const [s,x]=id.split('.'),step=(GDS[k.split(':')[0]]||[]).find(y=>y.k===s);if(!step)return c;return HMDeal.flip(c,{k:s,subs:step.subs||[{k:'all'}]},x,on)};
@@ -13188,7 +13190,7 @@ function gdItem(id,note=''){
   '<p class="nt">'+(auto?(auto.law?'정해진 기한은 ':'권장일은 ')+gdMD(auto.day)+'이에요. 바꾸려면 날짜를 입력하세요.':r.x.due?({sign:'계약일',bal:'잔금일',move:'이사일'})[r.x.due[0]]+'을 입력하면 기한이 나와요.':'은행이나 중개사가 안내한 날짜를 입력하세요.'))+'</p>'+
   '<label class="gdF"><span>메모</span><textarea name="n" maxlength="300" rows="3" placeholder="안내받은 내용이나 준비물">'+esc(m.n||'')+'</textarea></label>'+(note?'<p class="nt" data-draft></p>':'')+gdShared()+'<button class="routeGo">저장하기</button></form>'+
   (r.due&&!r.done?'<a class="gdLink" target="_blank" rel="noopener noreferrer" href="'+esc(gdCal(r.x.t,r.due.day))+'">구글 캘린더에 추가하기</a>':'')+
-  (r.x.src?'<p class="nt">근거 <a target="_blank" rel="noopener noreferrer" href="'+esc(r.x.src[1])+'">'+r.x.src[0]+'</a> · 2026년 12월 23일 확인</p>':''),(d,shut,live)=>{
+  (r.x.src?'<p class="nt">근거 <a target="_blank" rel="noopener noreferrer" href="'+esc(r.x.src[1])+'">'+r.x.src[0]+'</a> · '+(r.x.src[2]||'2026년 12월 23일')+' 확인</p>':''),(d,shut,live)=>{
   d.dataset.item=id;
   d.addEventListener('click',e=>{if(e.target.closest('button.gdGo'))shut()},true);
   if(note){
