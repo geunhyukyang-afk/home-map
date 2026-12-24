@@ -173,7 +173,8 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   }
 
   for(const u of units){
-    const plain=z==='reg'&&u.inc<=9000&&V<=80000?.6:z==='reg'?.4:.7,plus=stress(z,day||'');
+    // 서민·실수요자(연소득 9천만 이하, 무주택)는 60%. 집값 기준은 투기과열지구 9억 이하(조정대상지역만이면 8억). 앱의 규제지역은 모두 투기과열지구라 9억으로 본다(금융위원회 2022-11-10 https://www.fsc.go.kr/no010101/78887, KB 2026-02-24 기준 표).
+    const plain=z==='reg'&&u.inc<=9000&&V<=90000?.6:z==='reg'?.4:.7,plus=stress(z,day||'');
     add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?.8:.7):plain,cut:room,free:true,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
       rate:bankRate,rule:{kind:'DSR',share:.4,add:plus},note:bankNote});
   }
