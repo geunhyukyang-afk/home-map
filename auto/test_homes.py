@@ -44,6 +44,39 @@ class Homes(unittest.TestCase):
             a=case({'hh':158,'park':100,'u':'199204'},['1','한빛',1,16,918,'199303','','A'],name='다솔6단지');self.assertNotIn('park',a);self.assertNotIn('heat',a)
             a=case({'hh':333,'park':293,'u':'201504'},['1','한빛',1,16,1369,'201504','','A'],name='한빛1단지(임대)');self.assertEqual((a['park'],a['heat']),(0.87,'개별난방'))
         finally:homes.table=old
+    def test_office_on_another_lot_is_linked_by_name_and_size(self):
+        old=homes.table
+        def case(e,managed,register):
+            data={('homes','11111'):{'1':['가동',register]},('managed','11111'):managed}
+            homes.table=lambda k,s:data.get((k,s),{});a=self.row(tr=[['26.01.01',3,1]],**e);homes.attach(a);return a
+        try:
+            office={'b':'1','l':'1335','n':'한빛아파트','k':'K1','hh':300,'u':'202106','park':330,'heat':'지역난방'}
+            reg=[['1','한빛',1,3,300,'202106','','A']]
+            # A rebuilt complex is sold on lot 1 while its office still says 1335.
+            a=case({},[office],reg);self.assertEqual((a['heat'],a['park']),('지역난방',1.1))
+            # Another size is another complex of the name, and two offices of the name are not decided.
+            self.assertNotIn('heat',case({},[dict(office,hh=120)],reg))
+            self.assertNotIn('heat',case({},[office,dict(office,l='7',k='K2')],reg))
+            # Newer than the register: the year built decides and the office's own count divides the parking.
+            a=case({'jb':'9','yr':2021},[office],reg);self.assertEqual((a['heat'],a['park']),('지역난방',1.1));self.assertNotIn('hh',a)
+            self.assertNotIn('heat',case({'jb':'9','yr':2018},[office],reg))
+            # An office with the exact name and size of the complex on another lot is that complex's, not this one's.
+            two=[['1','한빛',1,8,1008,'202006','','A'],['7','다솔메트로원',1,10,1108,'202206','','B']]
+            other={'b':'1','l':'1','n':'다솔 메트로원','k':'K3','hh':1108,'u':'202206','park':1179,'heat':'개별난방'}
+            self.assertNotIn('heat',case({},[other],two))
+            # It stays when it answers for both complexes (another size).
+            self.assertEqual(case({},[dict(other,hh=2116)],two)['heat'],'개별난방')
+        finally:homes.table=old
+    def test_two_towns_of_one_name_are_told_apart_by_the_lot(self):
+        old=homes.table
+        data={('homes','11111'):{'1':['화원읍 본리리',[['113-1','한빛',1,2,300,'200001','','A']]],'2':['옥포읍 본리리',[['2590','다솔',1,1,50,'','','C']]]},
+              ('managed','11111'):[{'b':'1','l':'113-1','n':'한빛','hh':300,'park':330,'heat':'개별난방'}]}
+        homes.table=lambda k,s:data.get((k,s),{})
+        try:
+            a=self.row(rg='대구 달성군 본리리',jb='113-1');homes.attach(a);self.assertEqual((a['hh'],a['heat'],a['park']),(300,'개별난방',1.1))
+            self.assertEqual(homes.towns(self.row(rg='대구 달성군 본리리',jb='9')),set())
+            self.assertEqual(homes.towns(self.row(rg='대구 달성군 옥포읍 본리리',jb='9')),{'2'})
+        finally:homes.table=old
     def test_officetel_reports_mark_the_same_building_only(self):
         old=homes.offices;homes.offices=lambda sg:frozenset({('한빛','가동',2004)})
         try:

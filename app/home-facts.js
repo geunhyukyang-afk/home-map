@@ -28,10 +28,22 @@ function managedOf(a,codes,rows){
  if(L.length>1)L=L.filter(m=>plain(m.n)===plain(a.n0||a.n));
  return L.length===1?L[0]:null
 }
+// 다시 지어 지번이 바뀐 단지와 산 번지는 관리사무소가 적은 지번이 거래 신고와 다르다(서초그랑자이는 1757, 관리사무소 자료는 1335).
+// 지번으로 못 찾으면 같은 법정동에서 이름이 꼭 같은 관리사무소 자료가 하나뿐이고 세대수가 같을 때만 잇는다. 세대수를 모르는 새 단지는 지은 해가 같아야 한다.
+const alike=(p,q)=>Math.abs(p-q)<=Math.max(5,p*.05);
+function namedOffice(a,codes,rows,hh){
+ const me=plain(a.n0||a.n),L=me.length<2?[]:(Array.isArray(rows)?rows:[]).filter(m=>codes.includes(m.b)&&plain(m.n)===me);
+ if(L.length!==1)return null;
+ const m=L[0],y=Number(String(m.u||'').slice(0,4));
+ return (hh&&m.hh?alike(hh,m.hh):!!(a.yr&&y&&Math.abs(a.yr-y)<=1))?m:null
+}
 function townCodes(a,homes){
  const words=String(a.rg||'').split(' '),last=words.at(-1),dong=words.slice(2).join(' ');
  const L=Object.entries(homes||{}).filter(([,v])=>v[0].split(' ').at(-1)===last);
- return (new Set(L.map(([,v])=>v[0])).size>1?L.filter(([,v])=>v[0]===dong):L).map(([c])=>c)
+ if(new Set(L.map(([,v])=>v[0])).size<2)return L.map(([c])=>c);
+ // 한 시군구에 이름이 같은 리가 둘이면(화원읍 본리리, 옥포읍 본리리) 지역 이름으로 가리고, 못 가리면 그 지번의 단지가 한 곳에만 있을 때 그곳으로 본다.
+ const M=L.filter(([,v])=>v[0]===dong),N=M.length?M:L.filter(([,v])=>(v[1]||[]).some(x=>x[0]===a.jb));
+ return M.length||N.length===1?N.map(([c])=>c):[]
 }
 // 이름에 든 번호가 하나도 겹치지 않거나(금호1과 금호6), 번호가 없으면 한쪽 이름이 다른 쪽에 들어 있지 않을 때 다른 단지 이름으로 본다.
 const digits=t=>new Set(String(t||'').match(/\d+/g)||[]),bare=t=>plain(t).replace(/맨션|타운|빌라|주택|\d+차?|[a-z]?동$/g,'');
@@ -40,7 +52,9 @@ function otherName(x,y){
  if(p.size&&q.size)return ![...p].some(n=>q.has(n));
  const u=bare(x),v=bare(y);return !u||!v||!(u.includes(v)||v.includes(u))
 }
-const otherHome=(m,base,a)=>!!(m.hh&&base?.hh&&m.hh*1.5<base.hh&&m.u&&base.built&&m.u!==base.built&&otherName(m.n,a.n0||a.n)&&otherName(m.n,base.name||a.n0||a.n));
+// 관리사무소의 이름과 세대수가 같은 법정동 다른 지번의 단지와 꼭 같으면 그 단지의 관리사무소다(평내동 661에 적힌 e편한세상 평내 메트로원은 667의 단지).
+const twin=(m,a,codes,homes)=>!!m.hh&&(codes||[]).some(c=>(homes?.[c]?.[1]||[]).some(x=>x[0]!==a.jb&&x[4]&&alike(x[4],m.hh)&&plain(x[1])===plain(m.n)));
+const otherHome=(m,base,a,codes,homes)=>otherName(m.n,a.n0||a.n)&&otherName(m.n,base?.name||a.n0||a.n)&&(!!(m.hh&&base?.hh&&m.hh*1.5<base.hh&&m.u&&base.built&&m.u!==base.built)||twin(m,a,codes,homes));
 async function building(a){
  const kind=window.X_kindOf(a);
  if(!/^\d{5}$/.test(a.sg||'')||!a.jb)return {base:null,soon:false};
@@ -48,10 +62,12 @@ async function building(a){
  const codes=townCodes(a,homes),found=codes.map(c=>ledger?.[c]?.[a.jb]).filter(Boolean);let m=managedOf(a,codes,managed);
  // 같은 지번의 다른 단지 관리사무소는 잇지 않는다(장미2차 자리에 장미3차). 맡은 세대수가 단지 목록의 3분의 2가 안 되고, 지은 달이 다르고,
  // 이름까지 다른 단지를 가리킬 때만 그렇게 본다. 단지의 일부만 맡은 관리사무소(임대동, 1차만)는 그대로 잇고 맡은 세대수를 밝힌다(facts의 wide).
- if(m&&otherHome(m,base,a))m=null;
- let l=!m&&found.length===1?found[0]:null;
- // 세대수가 서로 다르면 같은 지번의 다른 건물이 섞였다는 뜻이라 쓰지 않는다.
+ if(m&&otherHome(m,base,a,codes,homes))m=null;
  const hh=base?.hh||a.hh;
+ if(!m)m=namedOffice(a,codes,managed,hh);
+ // 건축물대장은 관리사무소 자료가 없는 지번만 받지만, 둘 다 있으면 관리사무소가 적지 않은 칸을 대장 값으로 채운다.
+ let l=found.length===1?found[0]:null;
+ // 세대수가 서로 다르면 같은 지번의 다른 건물이 섞였다는 뜻이라 쓰지 않는다.
  if(l&&hh&&l.hh&&Math.abs(l.hh-hh)>Math.max(1,hh*.05))l=null;
  const [fees,floors]=await Promise.all([m?soft('fees/'+a.sg):null,base?.no?soft('floors/'+a.sg):null]);
  // 건축물대장은 며칠에 걸쳐 채운다. 아직 묻지 않은 지번은 없다고 말하지 않는다.
@@ -90,14 +106,15 @@ function facts(a,b){
  // 자료를 만들 때 TV 수신료를 낸 집 수와 견줘 바로잡은 수가 있으면(관리비의 여덟째 값) 그 수를 쓰고, 맞지 않는다고 표시했거나(doubt)
  // 모든 동의 모든 층에 50세대가 넘어야 나오는 수면 모르는 것으로 둔다. 모를 때 관리비는 금액 대신 '확인 필요'로 적고(unsure), 주차는 단지 목록의 세대수로 나눈다.
  const count=b.fee?.[7]||(m?.hh&&!b.doubt&&!(m.d&&top>=5&&m.hh>Math.max(m.d,s?.dong||0)*top*50)?m.hh:0);
- const hh=s?.hh||count||a.hh||(window.X_kindOf(a)==='offi'?null:l?.hh)||null,used=s?.built||m?.u||l?.u||'';
+ const hh=s?.hh||count||a.hh||(window.X_kindOf(a)==='offi'?null:l?.hh)||null,used=s?.built||l?.u||m?.u||'';
  // 주차 대수는 같은 자료의 세대수로 나눈다. 관리사무소는 여러 지번을 함께 맡기도 해 단지 목록의 세대수와 다를 수 있다.
  // 한 집에 6대가 넘게 나오면 상가와 함께 쓰는 주차장이거나 잘못 적힌 값이라 한 집당 대수 대신 확인할 것을 적는다(crowd).
  const old=Number(used?used.slice(0,4):a.yr)||0,park=m?.park||l?.park||0,each=share(park,m?.park&&count||hh);
  return {hh,dong:s?.dong||m?.d||l?.d||null,used,old,age:old?new Date().getFullYear()-old:0,top,low:f&&f[1]!==f[0]?f[1]:0,deep:[m?.low,l?.low].find(x=>x>0&&x<=10)||0,park,
   each:(each<=6?each:0)||(m||l?0:Number(a.park)||0),crowd:each>6,wide:count&&hh&&Math.abs(count-hh)>Math.max(5,hh*.05)?count:0,fee:count?b.fee:null,mixed:!!b.fee?.[8],unsure:!!m&&(!!b.doubt||!!b.fee&&!count),
   heat:m?.heat||a.heat||'',// 6층부터는 승강기가 있는 것이 보통이라, 대장에 0으로 적힌 것은 빠뜨린 것으로 보고 묻게 한다.
-  lift:m?m.lift||null:l?l.lift||(top<6&&l.lift===0?0:null):null,frame:(m?.frame||l?.frame||'').replace(/구조$/,'')}
+  lift:m?.lift||(l?l.lift||(top<6&&l.lift===0?0:null):null),// 구조는 건축물대장이 법으로 남긴 기록이라, 둘 다 있으면 대장의 값을 쓴다.
+  frame:(l?.frame||m?.frame||'').replace(/구조$/,'')}
 }
 const feeTotal=f=>f[1]+f[2]+f[3];
 // 관리사무소가 적은 홈페이지는 여러 단지가 함께 쓰는 서비스의 주소일 때만 누를 수 있게 한다. 단지가 따로 산 주소는 주인이 바뀌었을 수 있어 글로만 보인다.
@@ -215,5 +232,5 @@ function box(a,part,title){
 const word=a=>({villa:'빌라',offi:'오피스텔'})[window.X_kindOf(a)]||'아파트';
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
-window.X_houseTest={tilesOf,managedOf,townCodes,otherHome,facts,buildingHTML,aroundHTML,storyHTML,onFoot,far,webRow};
+window.X_houseTest={tilesOf,managedOf,namedOffice,townCodes,otherHome,facts,buildingHTML,aroundHTML,storyHTML,onFoot,far,webRow};
 })();
