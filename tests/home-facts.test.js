@@ -23,8 +23,9 @@ assert.deepStrictEqual(T.townCodes({rg:'경기 가시 나동'},{1:['나동'],2:[
 const none={base:null,m:null,l:null,fee:null,floor:null,soon:true},villa={ty:'빌라',n:'가',ar:50};
 assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));assert(/확인 필요/.test(T.storyHTML(villa,none,null)));
 // 공시가격이 없으면 공식 사이트를 알려 준다. 공시가격만 없을 때는 "집을 볼 때 물어보세요"를 적지 않는다. 오피스텔은 공시가격 줄이 없다.
-{const web='href="https://www.realtyprice.kr/" target="_blank" rel="noopener noreferrer">부동산공시가격알리미에서',full={used:'202106',hh:100,dong:2,top:20,park:150,heat:'지역난방',lift:4,frame:'철근콘크리트',by:'가건설',tel:'02-555-0101',n:'가',k:'A',u:'202106'};
- const many=T.buildingHTML(villa,none);assert(many.includes('물어보세요.<br>공시가격은 <a class="hfWeb" '+web));
+// 좁은 화면에서 낱말 가운데가 끊기지 않게 사이트 이름과 "열기"를 따로 묶는다.
+{const web='href="https://www.realtyprice.kr/" target="_blank" rel="noopener noreferrer"><span class="nb">부동산공시가격알리미</span> <span class="nb">열기 ↗</span></a>',full={used:'202106',hh:100,dong:2,top:20,park:150,heat:'지역난방',lift:4,frame:'철근콘크리트',by:'가건설',tel:'02-555-0101',n:'가',k:'A',u:'202106'};
+ const many=T.buildingHTML(villa,none);assert(many.includes('물어보세요.<br><a class="hfWeb" '+web));
  const one=T.buildingHTML({n:'가',ar:59,yr:2021},{...none,soon:false,m:full,fee:[202610,1e7,0,0,0,0,0,0,0]});
  assert(/확인 필요<\/dt><dd><em>공시가격<\/em><small><a class="hfWeb"/.test(one)&&one.includes(web)&&!/물어보세요/.test(one),one.slice(-400));
  assert(!/공시가격/.test(T.buildingHTML({ty:'오피스텔',n:'가',ar:30},none)));
