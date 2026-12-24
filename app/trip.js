@@ -3,7 +3,8 @@
 // 그래서 같은 두 곳을 다시 묻지 않게 하는 기억(seen)도 메모리에만 두고, 화면을 닫으면 사라지게 한다. 30분이 지나면 새로 묻는다.
 // 하루 무료 횟수(2026-12-24 확인, https://developers.kakao.com/docs/latest/ko/getting-started/quota):
 // 자동차(시각 지정, future/directions) 5,000번, 자동차(지금, directions) 10,000번, 카카오맵 도보와 대중교통 각각 1,000번.
-// 자동차 길은 후보 세 개를 나란히 보이려고 우선순위 세 가지를 따로 묻는다(한 짝당 최대 3번). 큰길 우선은 제휴 전용이라 답이 없으면 그 후보만 뺀다.
+// 자동차 길은 먼저 실시간 추천 하나만 묻는다(순위를 세울 때 횟수를 세 배로 쓰지 않으려고). 사용자가 고른 집만 more()로 큰길 우선과 거리 우선을 더 묻는다(한 짝당 2번 더).
+// 2026-12-24 확인: 이 열쇠로 RECOMMEND, TIME, DISTANCE, MAIN_ROAD가 모두 오고, alternatives=true는 이름 없는 길을 하나 더 줄 뿐이라 쓰지 않는다. 큰길 우선이 오지 않으면 그 후보만 뺀다.
 // 유료 사용을 켜지 않았으므로 넘으면 답이 오지 않을 뿐 돈은 들지 않는다. 답이 없으면 화면이 직선거리로 대신하고, 실제 경로가 아니라고 밝힌다.
 (root=>{
  const KEEP=30*60000,CAP=150,CAPCAR=450,HOST='https://apis-navi.kakaomobility.com/v1/';
@@ -74,28 +75,35 @@
  const used={},ready=way=>own(way)?!!root.KAKAO_NAVI_KEY:!!root.ROUTE_HOST,tag=(way,a,b,clock)=>way+' '+keyOf(a,b,way==='car'?clock:'');
  // 큰길 우선이 이 열쇠로 오는지 한 번 보면 기억한다. 오지 않으면 그 뒤로는 묻지 않는다.
  let mainRoad=null;
- // 한 짝의 자동차 길을 우선순위마다 묻고, 같은 길(거리·시간·통행료·길 길이)은 하나로 합친다. 빠른 길이 대표이고, 후보는 세 개까지.
- async function carAll(a,b,clock){
-  const prios=CARP.filter(p=>p!=='MAIN_ROAD'||mainRoad!==false);
+ // 우선순위마다 한 번씩 묻는다. 무료 횟수를 지키려고 이번에 쓸 몫(CAPCAR)을 넘으면 묻지 않는다.
+ async function carAsk(a,b,clock,prios){
   const groups=await Promise.all(prios.map(async p=>{
    if((used.car||0)>=CAPCAR)return [];
    used.car=(used.car||0)+1;
    let j=null;try{j=await ask(carUrl(a,b,clock,p),true)}catch{}
-   const L=readAll(j,p);
+   const L=readAll(j,p).slice(0,1);
    if(p==='MAIN_ROAD'&&!L.some(x=>x.kind==='MAIN_ROAD'))mainRoad=false;
    return L
   }));
-  const out=[],at=new Map();
-  for(const L of groups)for(const v of L){
-   const k=[v.m,v.min,v.toll,v.path.length].join('|');
-   if(at.has(k)){const o=out[at.get(k)];if(!o.name&&v.name)o.name=v.name;continue}
-   at.set(k,out.length);out.push(v)
-  }
-  if(!out.length)return null;
-  // 가장 빠른 길이 대표이고 후보는 세 개까지. 같은 시간이면 실시간 추천을 앞에 둔다.
-  out.sort((x,y)=>x.min-y.min||CARP.indexOf(x.kind)-CARP.indexOf(y.kind));
-  const routes=out.slice(0,3),fast=routes[0];
-  return {...fast,routes}
+  return groups.flat()
+ }
+ const same=v=>[v.m,v.min,v.toll,v.path.length].join('|');
+ // 대표는 실시간 추천 하나. 모든 집을 같은 잣대로 견주려고 대표는 나중에 후보가 늘어도 바뀌지 않는다.
+ async function carAll(a,b,clock){
+  const [v]=await carAsk(a,b,clock,['RECOMMEND']);
+  return v?{...v,routes:[v]}:null
+ }
+ // 고른 집의 후보를 더 받는다. 같은 길(거리, 시간, 통행료, 길 길이)은 하나로 합치고, 대표 뒤에 빠른 순으로 둔다. 후보는 세 개까지.
+ function more(a,b,clock='08:00'){
+  return get('car',a,b,clock).then(v=>{
+   const row=seen.get(tag('car',a,b,clock));if(!v||!row||row.value!==v)return v;
+   return row.more||(row.more=carAsk(a,b,clock,CARP.filter(p=>p!=='RECOMMEND'&&(p!=='MAIN_ROAD'||mainRoad!==false))).then(L=>{
+    const at=new Map(v.routes.map(x=>[same(x),x])),rest=[];
+    for(const x of L){const o=at.get(same(x));if(o){if(!o.name&&x.name)o.name=x.name;continue}at.set(same(x),x);rest.push(x)}
+    rest.sort((x,y)=>x.min-y.min||CARP.indexOf(x.kind)-CARP.indexOf(y.kind));
+    v.routes=[v.routes[0],...rest].slice(0,3);return v
+   }))
+  })
  }
  function get(way,a,b,clock='08:00'){
   const W=WAY[way];if(!ready(way)||!point(a)||!point(b))return Promise.resolve(null);
@@ -122,6 +130,6 @@
   const r=seen.get(tag(way,a,b,clock));return r&&Date.now()-r.at<KEEP?r.value:undefined
  }
  const car=(a,b,clock)=>get('car',a,b,clock),peek=(a,b,clock)=>look('car',a,b,clock);
- root.Trip={car,peek,get,look,depart,read,readAll,readWalk,readTransit,used,free,full:way=>(used[way]||0)>=WAY[way].cap,get ready(){return ready('car')},get wide(){return ready('walk')}};
+ root.Trip={car,peek,get,look,more,depart,read,readAll,readWalk,readTransit,used,free,full:way=>(used[way]||0)>=WAY[way].cap,get ready(){return ready('car')},get wide(){return ready('walk')}};
  if(typeof module!=='undefined')module.exports=root.Trip
 })(typeof window==='undefined'?globalThis:window);
