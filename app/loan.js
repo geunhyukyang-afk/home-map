@@ -128,55 +128,56 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     for(const u of units)add('은행','오피스텔 담보대출',u,{ltv:.7,cut:room,lim:Infinity,rate:bankRate,rule:{kind:'DSR',share:.4,add:1.5},note:bankNote});
     return L
   }
+  const D=RULE.v('didimTerm'),B=RULE.v('bogeumTerm');
   const two=kids>=2,rich=u=>(couple||!u.w?people.reduce((s,p)=>s+(p.net||0),0):people.find(p=>p.w===u.w)?.net||0)>ASSET.buy?'순자산이 '+M(ASSET.buy)+'을 넘어요':'';
   // 신혼은 합친 소득이 넘어도 한 사람 소득이 기준 안이면 그 사람 소득만으로 심사받는다.
   const solo=lim=>earners.filter(p=>p.inc<=lim).sort((a,b)=>b.inc-a.inc)[0];
   const long=y>30?'30년 안으로만 돼요':'';
-  const local=z==='local',off=local?.2:0,dti={kind:'DTI',share:.6};
+  const local=z==='local',off=local?D.localOff:0,dti={kind:'DTI',share:D.dti};
 
-  const spare=local||villa||total<=4000&&V<=30000;
+  const spare=local||villa||total<=D.spareInc&&V<=D.sparePrice;
   // 신혼가구는 혼인신고 뒤 7년까지다. 넘은 부부는 일반 기준(소득 6천만, 생애최초 7천만, 5억 이하 집, 2억과 2.4억)으로 본다.
   if(couple&&!young){
-    const top=first||two?7000:6000,cost=two?60000:50000,[rate,band]=didim(total,y);
-    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
+    const top=first||two?D.incFirst:D.inc,cost=two?D.priceBig:D.price,[rate,band]=didim(total,y);
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+      ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:two?D.limBig:first?D.limFirst:D.lim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
   }else if(couple){
     // 생애최초 신혼가구는 금리표가 0.3%p 낮다(하나은행 디딤돌 상품 공시 2026-11-26). 합친 소득이 8,500만을 넘으면 해당 없다.
-    const one=total>8500?solo(6000):null,u=one||units[0],low=first&&!one,rate=one?RULE.v('didim')[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
-    add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
+    const one=total>D.incWed?solo(D.wedOne):null,u=one||units[0],low=first&&!one,rate=one?RULE.v('didim')[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
+    add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>D.incWed&&!one?'합친 연봉이 '+M(D.incWed)+'을 넘어요':V>D.priceBig?D.priceBig/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+      ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:D.limBig,rate:rate==null?0:pct(rate-off),rule:dti,
       note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]+(low?' · 생애최초 신혼 금리':'')});
   }else if(kids>0)for(const u of units){
-    const top=first||two?7000:6000,cost=two?60000:50000,[rate,band]=didim(u.inc,y);
-    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
+    const top=first||two?D.incFirst:D.inc,cost=two?D.priceBig:D.price,[rate,band]=didim(u.inc,y);
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+      ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:two?D.limBig:first?D.limFirst:D.lim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
   }else for(const u of units){
-    const top=first?7000:6000,[rate,band]=didim(u.inc,y);
-    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.age!=null&&u.age<30?'혼자 명의는 만 30세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>30000?'혼자 명의는 3억 이하 집만 돼요':area!=null&&area>60?'혼자 명의는 60㎡ 이하만 돼요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:first?20000:15000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의',check:u.age==null?'만 30세부터라 생년월일 확인 필요':''});
+    const top=first?D.incFirst:D.inc,[rate,band]=didim(u.inc,y);
+    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.age!=null&&u.age<D.soloAge?'혼자 명의는 만 '+D.soloAge+'세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>D.soloPrice?'혼자 명의는 '+D.soloPrice/10000+'억 이하 집만 돼요':area!=null&&area>D.soloArea?'혼자 명의는 '+D.soloArea+'㎡ 이하만 돼요':''),
+      ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:first?D.soloLimFirst:D.soloLim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의',check:u.age==null?'만 '+D.soloAge+'세부터라 생년월일 확인 필요':''});
   }
 
   // 신생아 특례. 금리는 처음 5년만이고 그 뒤에 오르므로 five로 알린다.
   if(kids>0&&baby)for(const u of units){
     const why0=babyWhy(earners,total),rate=NB.find(([c])=>total<=c)?.[1][col(y)];
-    add('디딤돌','신생아 특례 디딤돌',u,{why:long||rich(u)||why0||(V>90000?'9억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
-      ltv:first&&local?.8:.7,cut:room,free:spare,lim:40000,rate:rate==null?0:pct(rate-off),rule:dti,note:'처음 5년 금리',five:true});
+    add('디딤돌','신생아 특례 디딤돌',u,{why:long||rich(u)||why0||(V>D.babyPrice?D.babyPrice/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+      ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:D.babyLim,rate:rate==null?0:pct(rate-off),rule:dti,note:'처음 5년 금리',five:true});
   }
 
   // 생애최초는 지방 아파트에서 80%까지(수도권과 규제지역은 70%, 금융위원회 2025-06-27 https://www.fsc.go.kr/no010101/84824). 연립과 다세대는 확인하지 못해 65% 그대로 둔다.
   for(const u0 of units){
-    const top=two?10000:kids>0?9000:young?8500:7000,one=young&&u0.inc>top?solo(7000):null,u=one||u0,wed=young&&total<=7000;
-    const ease=first||u0.inc<=7000,less=z==='reg'&&!ease;
-    add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>60000?'6억을 넘는 집이에요':'',
-      ltv:pct((villa?.65:first&&local?.8:.7)-(less?.1:0)),cut:villa?room:0,lim:first?42000:two?40000:36000,rate:pct(bogeum(y)-(wed?.3:kids>0&&baby&&u0.inc<=7000?.2:0)-(kids>=3?.7:two?.5:0)+(z==='reg'?.2:0)),rule:{kind:'DTI',share:less?.5:.6},
-      note:[y+'년 고정',wed?'신혼 0.3%p 우대':kids>0&&baby&&u0.inc<=7000?'신생아 0.2%p 우대':'',two?'자녀 '+(kids>=3?.7:.5)+'%p 우대':'',z==='reg'?'규제지역 0.2%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
+    const top=two?B.incTwo:kids>0?B.incKid:young?B.incWed:B.inc,one=young&&u0.inc>top?solo(B.inc):null,u=one||u0,wed=young&&total<=B.inc;
+    const ease=first||u0.inc<=B.inc,less=z==='reg'&&!ease;
+    add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>B.price?B.price/10000+'억을 넘는 집이에요':'',
+      ltv:pct((villa?B.ltvVilla:first&&local?B.ltvFirstLocal:B.ltv)-(less?B.regLess:0)),cut:villa?room:0,lim:first?B.limFirst:two?B.limTwo:B.lim,rate:pct(bogeum(y)-(wed?B.wedOff:kids>0&&baby&&u0.inc<=B.inc?B.babyOff:0)-(kids>=3?B.threeOff:two?B.twoOff:0)+(z==='reg'?B.regAdd:0)),rule:{kind:'DTI',share:B.dti-(less?B.regLess:0)},
+      note:[y+'년 고정',wed?'신혼 '+B.wedOff+'%p 우대':kids>0&&baby&&u0.inc<=B.inc?'신생아 '+B.babyOff+'%p 우대':'',two?'자녀 '+(kids>=3?B.threeOff:B.twoOff)+'%p 우대':'',z==='reg'?'규제지역 '+B.regAdd+'%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
   for(const u of units){
     // 서민·실수요자(연소득 9천만 이하, 무주택)는 60%. 집값 기준은 투기과열지구 9억 이하(조정대상지역만이면 8억). 앱의 규제지역은 모두 투기과열지구라 9억으로 본다(금융위원회 2022-11-10 https://www.fsc.go.kr/no010101/78887, KB 2026-02-24 기준 표).
-    const plain=z==='reg'&&u.inc<=9000&&V<=90000?.6:z==='reg'?.4:.7,plus=stress(z,day||'');
-    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?.8:.7):plain,cut:room,free:true,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
-      rate:bankRate,rule:{kind:'DSR',share:.4,add:plus},note:bankNote});
+    const K=RULE.v('bankLtv'),plain=z==='reg'&&u.inc<=K.needInc&&V<=K.needPrice?K.regNeed:z==='reg'?K.reg:K.open,plus=stress(z,day||'');
+    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?K.firstLocal:K.first):plain,cut:room,free:true,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
+      rate:bankRate,rule:{kind:'DSR',share:K.dsr/100,add:plus},note:bankNote});
   }
   return L
 }
