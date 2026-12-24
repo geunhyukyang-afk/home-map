@@ -41,6 +41,18 @@ def parks(rows):
     return [('k',tidy(r['PARK_NM']),number(r['LATITUDE']),number(r['LONGITUDE']),0,r['LNMADR'] or r['RDNMADR'])
         for r in rows if '묘지' not in r['PARK_SE'] and tidy(r['PARK_NM'])]
 
+def kinders(table):
+    """([('y', name, lat, lon, 1 when national or public, address)], how many were left out) from the kindergarten disclosure.
+    One without a position, or without a single child this term, is left out."""
+    at={h:i for i,h in enumerate(table['header'])};kids=[i for h,i in at.items() if h.endswith('원아수')]
+    if not kids or any(k not in at for k in ('유치원명','설립유형','주소','위도','경도')):raise ValueError('kindergarten columns changed')
+    out=[];left=0
+    for r in table['body']:
+        name=tidy(r[at['유치원명']]);a,b=number(r[at['위도']]),number(r[at['경도']])
+        if name and a and b and sum(number(r[i]) for i in kids)>0:out.append(('y',name,a,b,1 if r[at['설립유형']][:2] in ('국립','공립') else 0,tidy(r[at['주소']])))
+        else:left+=1
+    return out,left
+
 def clinic(name):
     """'(의)서일의료재단기장병원' -> '기장병원'"""
     n=re.sub(r'^\((?:의|재|학|사|복|주|유)[^)]*\)\s*|^(?:의료|재단|사회복지|학교)법인\s*','',name)
@@ -98,6 +110,22 @@ def placed(items,lots,places):
             if head not in known:known[head]=set(places.districts(head))
             x,y=round(a,2),round(b,2);around=set().union(*(grid.get((round(x+i/100,2),round(y+j/100,2)),()) for i in range(-2,3) for j in range(-2,3)))
             if known[head] and around and not known[head]&around:left[k]+=1;continue
+        good.append(it)
+    return good,left
+
+def close(items,lots,places):
+    """Keeps a place when homes of the district its address names stand within about 30 km, or when that cannot be told.
+    Looser than placed(): in the countryside the homes next door can belong to the next county. lots: [(district, lat, lon)]"""
+    cells=collections.defaultdict(set)
+    for c,a,b in lots:cells[c].add((round(a*10),round(b*10)))
+    known={};good=[];left=0
+    for it in items:
+        _,_,a,b,_,address=it
+        if not (33<a<39 and 124.5<b<131.9):left+=1;continue
+        head=' '.join(address.split()[:3])
+        if head not in known:known[head]=set().union(*(cells.get(c,()) for c in places.districts(head)))
+        x,y=round(a*10),round(b*10)
+        if known[head] and not any((x+i,y+j) in known[head] for i in range(-2,3) for j in range(-2,3)):left+=1;continue
         good.append(it)
     return good,left
 
