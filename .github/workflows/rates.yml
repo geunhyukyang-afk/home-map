@@ -25,10 +25,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -c "import json;json.load(open('app/rates.json'))"
+          python3 -c "import json;json.load(open('app/facts/rates.json'))"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/rates.json
+          git add app/facts/rates.json
           if ! git diff --cached --quiet; then
             git commit -qm '금리와 대출 상품 갱신'
             gh auth setup-git

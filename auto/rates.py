@@ -1,34 +1,36 @@
 """금리와 대출 상품을 공식 출처에서 하루 한 번 받아 app/rates.json에 적는다.
 
-app/rates.json
-  at      이번에 돌린 시각(한국 시각, 'YYYY-MM-DD HH:MM')
-  base    한국은행 기준금리        {v, since, prev, ok, src, url}
-  bogeum  보금자리론 기본 금리      {since, y10, y15, y20, y30, ok, src, url}
-  didim   디딤돌 대출 금리          {since, rows:{'2000':[10년,15년,20년,30년],'4000':[…],'6000':[…]}, ok, src, url}
-  bank    은행 주택담보대출 상품    {month, list:[[은행, 상품, 담보, 상환, 금리 종류, 최저, 최고, 전달 평균]], ok, src, url}
+app/facts/rates.json (앱 스레드와 맞춘 모양. 앱은 값이 없거나 숫자가 아니면 app/rules.js의 값을 쓴다)
+  upd     이번에 돌린 시각 ('2026-12-25T07:17+09:00')
+  items
+    base    한국은행 기준금리      {v, asof(바뀐 날), prev(바로 앞 금리)}
+    bogeum  보금자리론 금리        {rows:[[만기 년, 금리], …], asof(적용일)}
+    didim   디딤돌 대출 금리        {rows:[[연소득 만원, [10년, 15년, 20년, 30년]], …], asof(적용일)}
+    banks   은행 주택담보대출 상품  {rows:[{bank, name, type(변동|고정|그 밖의 말 그대로), min, max, avg(전달 평균, 없으면 null), pay(상환), loan(담보)}], asof(공시 달 'YYYY-MM')}
+  항목마다 src(출처 이름), url(출처 주소), ok(마지막으로 제대로 받은 시각)가 붙는다.
 
 지키는 것
 - 항목마다 따로 받는다. 못 받은 항목은 앞의 값을 그대로 두고 fail(시도한 시각)과 why(까닭)만 적는다.
-  ok는 마지막으로 제대로 받은 시각이라 실패해도 바뀌지 않는다. 한 번도 못 받은 항목은 ok가 없다.
+  ok는 마지막으로 제대로 받은 시각이라 실패해도 바뀌지 않는다. 한 번도 못 받은 항목은 값도 ok도 없다.
 - 받은 값이 이상하면(범위 밖, 줄 수 부족) 받지 못한 것으로 본다.
 - 열쇠와 열쇠가 든 주소는 어디에도 찍지 않는다.
 - 은행연합회(코픽스)는 누리집이 자동 수집을 막아 두어(robots.txt 전체 금지) 받지 않는다.
 """
 import json,os,re,sys,time,urllib.error,urllib.parse,urllib.request
 
-OUT='app/rates.json'
+OUT='app/facts/rates.json'
 BOK='https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643'
 HF='https://apis.data.go.kr/B551408/'
 FIN='https://finlife.fss.or.kr/finlifeapi/mortgageLoanProductsSearch.json'
 SRC=dict(base=('한국은행',BOK),
          bogeum=('한국주택금융공사 (공공데이터포털 15082039)','https://www.data.go.kr/data/15082039/openapi.do'),
          didim=('한국주택금융공사 (공공데이터포털 15082028)','https://www.data.go.kr/data/15082028/openapi.do'),
-         bank=('금융감독원 금융상품한눈에','https://finlife.fss.or.kr'))
+         banks=('금융감독원 금융상품한눈에','https://finlife.fss.or.kr'))
 
 class Skip(Exception):
     """받지 못한 까닭을 화면에 적을 말로 알린다."""
 
-def now():return time.strftime('%Y-%m-%d %H:%M',time.gmtime(time.time()+32400))
+def now():return time.strftime('%Y-%m-%dT%H:%M+09:00',time.gmtime(time.time()+32400))
 
 def fetch(url,seconds=25):
     """열쇠가 주소에 들어 있을 수 있어 실패해도 주소를 알리지 않는다."""
@@ -60,7 +62,7 @@ def base_of(html,today):
     if len(rows)<10:raise Skip('기준금리 표를 읽지 못함')
     if any(a[0]<=b[0] for a,b in zip(rows,rows[1:])) or rows[0][0]>today:raise Skip('기준금리 표의 날짜 차례가 이상함')
     if any(abs(a[1]-b[1])>1.5 for a,b in zip(rows,rows[1:6])):raise Skip('기준금리가 한 번에 너무 크게 바뀜')
-    return dict(v=rows[0][1],since=rows[0][0],prev=rows[1][1])
+    return dict(v=rows[0][1],asof=rows[0][0],prev=rows[1][1])
 
 def rows_of(data):
     """공공데이터포털 응답에서 금리 적용일이 있는 줄만 찾는다(감싼 모양이 달라도 읽는다)."""
@@ -81,11 +83,11 @@ def latest(rows,today):
 
 def bogeum_of(rows,today):
     since,r=latest(rows,today)
-    return dict(since=since,**{f'y{y}':rate(r.get(f'interest_{y}y')) for y in(10,15,20,30)})
+    return dict(rows=[[y,rate(r.get(f'interest_{y}y'))] for y in(10,15,20,30)],asof=since)
 
 def didim_of(rows,today):
     since,r=latest(rows,today)
-    return dict(since=since,rows={str(inc):[rate(r.get(f'interest_{y}y_{inc}')) for y in(10,15,20,30)] for inc in(2000,4000,6000)})
+    return dict(rows=[[inc,[rate(r.get(f'interest_{y}y_{inc}')) for y in(10,15,20,30)]] for inc in(2000,4000,6000)],asof=since)
 
 def bank_of(pages):
     """금융상품한눈에 주택담보대출. 상품과 금리 줄을 이어 한 줄씩 만든다."""
@@ -101,9 +103,10 @@ def bank_of(pages):
             low,high=rate(o['lend_rate_min'],0,25),rate(o['lend_rate_max'],0,25)
             if low>high:raise Skip('최저 금리가 최고 금리보다 큼')
             avg=o.get('lend_rate_avg')
-            out.append([*who,str(o.get('mrtg_type_nm','')),str(o.get('rpay_type_nm','')),str(o.get('lend_rate_type_nm','')),low,high,rate(avg,0,25) if avg not in(None,'') else None])
+            kind=str(o.get('lend_rate_type_nm','')).strip()
+            out.append(dict(bank=who[0],name=who[1],type='변동' if '변동' in kind else '고정' if '고정' in kind else kind,min=low,max=high,avg=rate(avg,0,25) if avg not in(None,'') else None,pay=str(o.get('rpay_type_nm','')).strip(),loan=str(o.get('mrtg_type_nm','')).strip()))
     if len(out)<10 or not re.fullmatch(r'20\d{4}',month):raise Skip('상품 줄이 너무 적음')
-    return dict(month=f'{month[:4]}-{month[4:]}',list=sorted(out,key=lambda x:(x[5],x[0],x[1])))
+    return dict(rows=sorted(out,key=lambda x:(x['min'],x['bank'],x['name'])),asof=f'{month[:4]}-{month[4:]}')
 
 def hf(path,key):
     if not key:raise Skip('열쇠 없음 (DATA_GO_KR_KEY)')
@@ -145,18 +148,18 @@ def merge(old,name,get,at):
 
 def main():
     at=now();today=at[:10]
-    try:old=json.load(open(OUT))
-    except (OSError,ValueError):old={}
+    try:old=json.load(open(OUT)).get('items') or {}
+    except (OSError,ValueError,AttributeError):old={}
     key=os.environ.get('DATA_GO_KR_KEY','');fin=os.environ.get('FINLIFE_KEY','')
     jobs=dict(base=lambda:base_of(fetch(BOK).decode('utf-8','replace'),today),
               bogeum=lambda:bogeum_of(hf('u-loan-rate/uloan-info',key),today),
               didim=lambda:didim_of(hf('didimdol-loan-rate/didimdol-info',key),today),
-              bank=lambda:bank(fin))
-    out={'at':at};bad=0
+              banks=lambda:bank(fin))
+    items={};bad=0
     for name,get in jobs.items():
-        out[name],why=merge(old.get(name),name,get,at)
+        items[name],why=merge(old.get(name),name,get,at)
         print(name,'받음' if not why else '못 받음: '+why,flush=True);bad+=bool(why)
-    json.dump(out,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'upd':at,'items':items},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
     return bad
 
 if __name__=='__main__':
