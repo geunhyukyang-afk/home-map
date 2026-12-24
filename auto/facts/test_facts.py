@@ -263,6 +263,9 @@ class Office(unittest.TestCase):
         self.assertTrue({'apti.co.kr','one.kr','old.kr'}<=set(hosts) and '가.apti.co.kr' not in hosts)
         self.assertEqual([office.published(r,hosts) for r in rows],[['2612'],['2612'],['2612'],['2612'],['2612','http://가.apti.co.kr'],['2612','http://one.kr/7',1]])
         self.assertEqual(office.published(['2612','http://one.kr',2],hosts),['2612','',2])
+        # A property site or a public portal is not the complex's homepage; a page inside one is
+        self.assertEqual([office.published(['2612',u],hosts) for u in ('http://www.drapt.com','http://openapt.go.kr','http://openapt.seoul.go.kr/a.do?aptCode=A1','http://hbapt.co.kr')],
+            [['2612'],['2612'],['2612','http://openapt.seoul.go.kr/a.do?aptCode=A1'],['2612','http://hbapt.co.kr']])
     def test_gather_stops_when_refused_and_keeps_what_it_has(self):
         asked=[]
         def call(path,k):

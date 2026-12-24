@@ -441,6 +441,6 @@ def main():
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
     for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder)):r.step(n,j)
     r.step('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500'))))
-    r.step('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','900'))))
+    r.step('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()

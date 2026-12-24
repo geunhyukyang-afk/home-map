@@ -7,8 +7,10 @@ BASIC,DETAIL='AptBasisInfoServiceV6/getAphusBassInfoV6','AptBasisInfoServiceV6/g
 WALK={'5분이내':1,'5~10분이내':2,'10~15분이내':3,'15~20분이내':4,'20분초과':5}
 HOST=re.compile(r'(?:[0-9a-z가-힣](?:[0-9a-z가-힣-]*[0-9a-z가-힣])?\.)+(?:[a-z]{2,10}|한국)')
 # The front page of a service many complexes use is nobody's own homepage.
-FRONT={'apti.co.kr','aptner.com','ma-um.co.kr','kohom.co.kr','kohom.or.kr','gamis.or.kr','joyapt.com','raybol.net','aptree.kr','in-apt.co.kr','xisnd.co.kr','i-sh.co.kr',
-    'k-apt.go.kr','naver.com','daum.net','cafe.naver.com','cafe.daum.net','blog.naver.com','band.us','google.com','google.co.kr'}
+FRONT={'apti.co.kr','aptner.com','aptner.co.kr','ma-um.co.kr','kohom.co.kr','kohom.or.kr','gamis.or.kr','joyapt.com','raybol.net','aptree.kr','aptree.co.kr','in-apt.co.kr','xisnd.co.kr',
+    'i-sh.co.kr','apt.co.kr','aptgate.co.kr','okhomeapt.co.kr','aptstory.com','aptnet.co.kr','aptsaram.co.kr','apthome.co.kr','onlineapt.co.kr','hebibi.com','movill.net','postown.net',
+    'k-apt.go.kr','openapt.go.kr','openapt.seoul.go.kr','lh.or.kr','myhome.go.kr','drapt.com','r114.com','kbland.kr','land.naver.com','naver.com','daum.net','nate.com','kakao.com',
+    'cafe.naver.com','cafe.daum.net','blog.naver.com','band.us','google.com','google.co.kr','facebook.com','instagram.com','youtube.com'}
 
 class Refused(Exception):
     """The service said no (key, daily share). Asking again today only repeats it."""

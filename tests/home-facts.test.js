@@ -61,6 +61,9 @@ assert(/약국<\/dt>.*직선 약 1km.*반경 1km 안 1곳/s.test(T.aroundHTML(at
  assert(/1,056대/.test(h)&&/한 집에 1\.1대 \(관리사무소가 맡은 960세대 기준\)/.test(h)&&!/3\.3대/.test(h));
  assert(/한 집에 20만원/.test(h)&&/관리사무소가 맡은 960세대의 전체 금액을 나눈 값이라 면적에 따라 달라요/.test(h));
  assert(/한 집에 1\.1대/.test(T.storyHTML({n:'가'},wide,null)));
+ // 어느 관리사무소의 값인지 이름을 밝힌다(임대동만 맡은 곳, 옆 지번까지 맡은 곳)
+ {const named=T.buildingHTML({n:'가'},{...wide,m:{...wide.m,n:'라이프,청구<신동아>'}});
+  assert(/한 집에 1\.1대 \(라이프,청구&lt;신동아&gt; 관리사무소가 맡은 960세대 기준\)/.test(named)&&/라이프,청구&lt;신동아&gt; 관리사무소가 맡은 960세대의 전체 금액을 나눈 값이라/.test(named),named)}
  const same=T.buildingHTML({n:'가'},{...none,soon:false,base:{hh:320,no:1},m:{k:'A',hh:322,park:400},fee:money});
  assert(/한 집에 1\.24대/.test(same)&&!/관리사무소가 맡은/.test(same)&&/전체 금액을 세대수로 나눈 값이라 면적에 따라 달라요/.test(same));
  // 단지의 일부만 맡은 관리사무소(임대동)의 값도 그대로 보이고, 맡은 세대수를 밝힌다

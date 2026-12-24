@@ -101,7 +101,8 @@ function facts(a,b){
 }
 const feeTotal=f=>f[1]+f[2]+f[3];
 // 관리사무소가 적은 홈페이지는 여러 단지가 함께 쓰는 서비스의 주소일 때만 누를 수 있게 한다. 단지가 따로 산 주소는 주인이 바뀌었을 수 있어 글로만 보인다.
-const WEB=/(^|\.)(apti\.co\.kr|ma-um\.co\.kr|aptner\.com|gamis\.or\.kr|joyapt\.com|raybol\.net|kohom\.or\.kr|kohom\.co\.kr|xisnd\.co\.kr|i-sh\.co\.kr|aptree\.kr|in-apt\.co\.kr|cafe\.naver\.com|cafe\.daum\.net|blog\.naver\.com|band\.us)$/;
+// 아파트 홈페이지를 만들어 주는 곳과 카페처럼 주인이 바뀌지 않는 주소만 연결한다. 단지가 따로 산 주소는 기한이 지나 남의 것이 됐을 수 있다.
+const WEB=/(^|\.)(apti\.co\.kr|ma-um\.co\.kr|aptner\.com|aptner\.co\.kr|gamis\.or\.kr|joyapt\.com|raybol\.net|kohom\.or\.kr|kohom\.co\.kr|xisnd\.co\.kr|i-sh\.co\.kr|aptree\.kr|aptree\.co\.kr|in-apt\.co\.kr|aptgate\.co\.kr|okhomeapt\.co\.kr|aptstory\.com|aptnet\.co\.kr|apt\.co\.kr|openapt\.seoul\.go\.kr|cafe\.naver\.com|cafe\.daum\.net|blog\.naver\.com|band\.us)$/;
 function webRow(url){
  if(!/^https?:\/\/[^\s"'<>]+$/.test(url||''))return '';
  const shown=esc(url.replace(/^https?:\/\//,'')),host=url.replace(/^https?:\/\//,'').split(/[/:?#]/)[0];
@@ -117,14 +118,16 @@ function buildingHTML(a,b){
  need('사용승인',v.used?ym(v.used):v.old?v.old+'년':'',v.age>0?'지은 지 '+v.age+'년':'');
  need('세대수',v.hh?num(v.hh)+'세대':'',v.dong?num(v.dong)+'개 동':'');
  need('층수',v.top?(v.low?'동마다 '+v.low+'~':'')+v.top+'층':'',v.deep?'지하 '+v.deep+'층까지':'');
- need('주차',v.park?num(v.park)+'대':v.each?'한 집에 '+v.each+'대':'',v.park&&v.each?'한 집에 '+v.each+'대'+(v.wide&&m?.park?' (관리사무소가 맡은 '+num(v.wide)+'세대 기준)':''):v.park&&v.crowd?'세대수에 비해 많아요. 상가나 오피스텔과 함께 쓰는지, 잘못 적힌 값인지 확인하세요.':'');
+ // 관리사무소가 맡은 세대수가 단지와 다르면(임대동만, 옆 지번까지) 어느 관리사무소의 값인지 이름을 밝힌다.
+ const whose=(m?.n?esc(m.n)+' ':'')+'관리사무소가 맡은';
+ need('주차',v.park?num(v.park)+'대':v.each?'한 집에 '+v.each+'대':'',v.park&&v.each?'한 집에 '+v.each+'대'+(v.wide&&m?.park?' ('+whose+' '+num(v.wide)+'세대 기준)':''):v.park&&v.crowd?'세대수에 비해 많아요. 상가나 오피스텔과 함께 쓰는지, 잘못 적힌 값인지 확인하세요.':'');
  need('난방',v.heat?esc(v.heat):'');
  need('승강기',v.lift?num(v.lift)+'대':v.lift===0?'없음':'',v.lift===0?'건축물대장에 적힌 것이 없어요.':'');
  need('구조',v.frame?esc(v.frame):'',[m?.hall&&esc(m.hall),l?.quake&&'내진설계 적용'].filter(Boolean).join(' · '));
  need('건설사',m?.by?esc(m.by):'');
  // 세대수가 맞지 않아 나눌 수 없는 단지는 줄을 없애지 않고 까닭을 적는다.
  if(v.unsure)out.push(row('관리비','확인 필요','관리사무소 자료의 세대수가 맞지 않아 한 집당 값을 셈하지 못했어요. 집을 볼 때 물어보세요.'));
- else need('관리비',fee?'한 집에 '+won(feeTotal(fee)):'',fee?ym(fee[0])+'. '+(v.wide?'관리사무소가 맡은 '+num(v.wide)+'세대의 전체 금액을 나눈 값이라':'전체 금액을 세대수로 나눈 값이라')+' 면적에 따라 달라요.'+(v.mixed?' 세대수에 없는 집이나 상가 몫이 함께 들었을 수 있어요.':'')+(fee[6]>=6&&fee[4][0]!==fee[5][0]?'<br>적은 달 '+won(fee[4][0])+'('+Number(fee[4][1].slice(4))+'월), 많은 달 '+won(fee[5][0])+'('+Number(fee[5][1].slice(4))+'월)':''):'');
+ else need('관리비',fee?'한 집에 '+won(feeTotal(fee)):'',fee?ym(fee[0])+'. '+(v.wide?whose+' '+num(v.wide)+'세대의 전체 금액을 나눈 값이라':'전체 금액을 세대수로 나눈 값이라')+' 면적에 따라 달라요.'+(v.mixed?' 세대수에 없는 집이나 상가 몫이 함께 들었을 수 있어요.':'')+(fee[6]>=6&&fee[4][0]!==fee[5][0]?'<br>적은 달 '+won(fee[4][0])+'('+Number(fee[4][1].slice(4))+'월), 많은 달 '+won(fee[5][0])+'('+Number(fee[5][1].slice(4))+'월)':''):'');
  if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'',d(r[4])+' 기준'].filter(Boolean).join(' · ')+'<br>지금 단계는 구청이나 조합에 확인하세요.'))}
  if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>','관리사무소가 적은 번호예요.'));
  if(b.desk?.[1])out.push(webRow(b.desk[1]));
