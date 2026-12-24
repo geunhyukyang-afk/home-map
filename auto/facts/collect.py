@@ -275,15 +275,18 @@ class Run:
     def renewal(self):
         """Stages of reconstruction zones. They have neither a position nor a code, so only complexes named without doubt get one."""
         pk,mine='15160169','15155703';eds=versions(pk);day=max(eds);homes=self.index.get('homes',{}).get('edition');old=self.index.get('renew',{})
-        if self.same('renew',day) and old.get('homes')==homes and not self.due('renew',7):return
+        if self.same('renew',day) and old.get('homes')==homes and old.get('rule')==renew.RULE and not self.due('renew',7):return
         uddi=newest(pk);country=renew.national(download(pk,uddi));page=get(f'{PORTAL}/data/{mine}/standard.do').decode('utf-8','replace')
         # The page names the portal's general terms of use only. A narrower license would show up as a sign.
         if re.search('변경금지|상업적',page):raise RuntimeError('license text changed, review before use')
         city=renew.local(standard(mine));table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
         day=f'{day[:4]}-{day[4:6]}-{day[6:]}';out,hit,lost=renew.build(country,day,city,self.places,table)
+        # FACTS_TELL=1 writes every zone to the run log, to work on the matching away from the portal.
+        if os.getenv('FACTS_TELL'):
+            for r in [('전국',*r) for r in country]+[('지자체',*r) for r in city]:print('  정비구역 ·',json.dumps(r,ensure_ascii=False),flush=True)
         if not table or len(country)<1000:raise ValueError('zones or complexes missing')
         shrunk(old.get('matched'),hit);replace('renew',out)
-        self.done('renew',edition=day.replace('-',''),areas=self.areas(),homes=homes,asOf=day,total=len(country)+len(city),matched=hit,lost=sorted(set(lost)),
+        self.done('renew',edition=day.replace('-',''),areas=self.areas(),homes=homes,rule=renew.RULE,asOf=day,total=len(country)+len(city),matched=hit,lost=sorted(set(lost)),
             source='국토교통부 전국 도시정비사업 통합, 전국정비사업현황표준데이터',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',
             note='지역과 이름이 모두 맞는 단지만 이음. 없는 단지가 정비사업 구역 밖이라는 뜻이 아님')
         return f'{day} {len(country)}+{len(city)}구역 중 단지를 찾은 곳 {hit}'

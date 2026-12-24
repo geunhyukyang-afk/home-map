@@ -155,7 +155,7 @@ function buildingHTML(a,b){
  if(m?.fac?.length)out.push(row('부대시설',esc([...new Set(m.fac)].join(', '))));
  const near=(s?.prices||[]).filter(x=>Math.abs(x[0]-a.ar)<.02),lo=Math.min(...near.map(x=>x[2])),hi=Math.max(...near.map(x=>x[3]));
  // 공시된 호수가 세대수보다 적은 단지(임대 세대가 섞인 단지 등)는 몇 호의 값인지 밝힌다.
- const told=(s?.prices||[]).reduce((t,x)=>t+x[1],0),part=s?.hh&&told&&told<s.hh*.95?' 전체 '+num(s.hh)+'세대 가운데 가격이 공시된 '+num(told)+'호 기준이에요.':'';
+ const told=(s?.prices||[]).reduce((t,x)=>t+x[1],0),part=s?.hh&&told&&told<s.hh*.95?' 전체 '+num(s.hh)+'세대 가운데 '+num(told)+'호의 공시가격 기준이에요.':'';
  if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'+part));
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
  // 공시가격은 누구나 볼 수 있는 공식 사이트가 있다. 우리 자료에 없는 집에는 물어보라고 하지 않고 그곳을 알려 준다.

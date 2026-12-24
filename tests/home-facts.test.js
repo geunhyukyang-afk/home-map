@@ -30,7 +30,7 @@ assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));as
  assert(!/공시가격/.test(T.buildingHTML({ty:'오피스텔',n:'가',ar:30},none)));
  // 공시된 호수가 세대수보다 적으면 몇 호의 값인지 밝힌다. 거의 같으면(5% 안) 적지 않는다.
  const pr=(hh,n)=>T.buildingHTML({n:'가',ar:59.5,yr:2021},{...none,soon:false,base:{no:'1',name:'가',hh,prices:[[59.5,n,90000,120000],[84,10,150000,160000]]}});
- assert(pr(1446,1297).includes('시세가 아니에요. 전체 1,446세대 가운데 가격이 공시된 1,307호 기준이에요.'),pr(1446,1297));assert(!/기준이에요/.test(pr(1446,1380))&&/공시가격/.test(pr(1446,1380)));
+ assert(pr(1446,1297).includes('시세가 아니에요. 전체 1,446세대 가운데 1,307호의 공시가격 기준이에요.'),pr(1446,1297));assert(!/기준이에요/.test(pr(1446,1380))&&/공시가격/.test(pr(1446,1380)));
  // 부대시설에 같은 말이 두 번 적혀 있어도 한 번만 보인다
  const twice=T.buildingHTML({n:'가'},{...none,soon:false,m:{...full,fac:['관리사무소','기타','헬스장','기타']}});assert(twice.includes('관리사무소, 기타, 헬스장</dd>'),twice)}
 const l={...none,l:{top:4,lift:0,park:6,hh:8,frame:'철근콘크리트'},soon:false};

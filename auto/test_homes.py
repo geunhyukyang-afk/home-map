@@ -77,6 +77,30 @@ class Homes(unittest.TestCase):
             self.assertEqual(homes.towns(self.row(rg='대구 달성군 본리리',jb='9')),set())
             self.assertEqual(homes.towns(self.row(rg='대구 달성군 옥포읍 본리리',jb='9')),{'2'})
         finally:homes.table=old
+    def test_complex_without_a_lot_in_the_register_is_found_by_name_and_year(self):
+        old=homes.table
+        def case(rows,villa=False,**sale):
+            data={('homes','11111'):{'1':['가동',rows]},('floors','11111'):{'N':[29,20,9]}}
+            homes.table=lambda k,s:data.get((k,s),{})
+            e=self.row(**dict({'jb':'가-','n':'새빛 자이','yr':2023,'tr':[['26.01.01',12,1]]},**sale));homes.attach(e,villa);return e
+        try:
+            new=['','새빛자이',1,9,1052,'202306','','N']
+            a=case([new]);self.assertEqual((a['hh'],a['top'],a['tlo']),(1052,29,20))
+            self.assertEqual(case([new],jb='1196')['hh'],1052)
+            self.assertNotIn('hh',case([new],yr=2021),'another year built')
+            self.assertNotIn('hh',case([new],yr=None),'year not known')
+            self.assertNotIn('hh',case([new,['','새빛자이',1,2,300,'202306','','M']]),'two of one name')
+            self.assertNotIn('hh',case([new],n='새빛자이 2차'),'another name')
+            self.assertNotIn('hh',case([new],n='새빛자이',villa=True),'an apartment complex is not a villa')
+            # The register has a lot: an apartment complex on the same main number only.
+            lot=['산51-18','새빛자이',1,2,160,'202306','','N']
+            self.assertEqual(case([lot],jb='산51-19')['hh'],160)
+            self.assertNotIn('hh',case([lot],jb='산52-1'))
+            self.assertNotIn('hh',case([['603-5','새빛자이',3,1,8,'202306','','N']],villa=True,jb='603-14'),'villas stand lot by lot')
+            self.assertEqual(case([['','새빛자이',3,1,8,'202306','','N']],villa=True)['hh'],8)
+            # A lot that the register does carry goes first.
+            self.assertEqual(case([new,['7','다른 이름',1,1,40,'200001','','M']],jb='7')['hh'],40)
+        finally:homes.table=old
     def test_officetel_reports_mark_the_same_building_only(self):
         old=homes.offices;homes.offices=lambda sg:frozenset({('한빛','가동',2004)})
         try:

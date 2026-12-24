@@ -11591,13 +11591,24 @@ const factJSON=path=>{
 };
 window.X_factJSON=factJSON;window.X_factName=t=>factName(t);
 const factDone=new Map(),factName=t=>String(t||'').replace(/[\s()\[\]·,.\-]|아파트|단지/g,'').toLowerCase();
+// 단지 목록에 지번이 없는 단지(지번을 아직 받지 못한 새 단지)는 거래 신고의 지번으로 찾을 수 없다. 그때는 같은 동에 이름이 꼭 같은 단지가
+// 하나뿐이고 지은 해가 같을 때만 잇는다. 목록에 지번이 있으면 아파트이고 본번이 같을 때만 잇는다(산51-18과 산51-19).
+function factByName(a,T,dong,villa){
+ if(new Set(T.map(o=>o.name)).size>1)T=T.filter(o=>o.name===dong);
+ const me=factName(a.n0||a.n),N=me.length<2?[]:T.filter(o=>factName(o.x[1])===me);
+ if(N.length!==1)return [];
+ const x=N[0].x,y=Number(String(x[5]||'').slice(0,4)),main=t=>String(t||'').split('-')[0];
+ return a.yr&&y&&Math.abs(a.yr-y)<=1&&(!x[0]||!villa&&/\d/.test(main(x[0]))&&main(x[0])===main(a.jb))?N:[]
+}
 async function loadFacts(a){
  if(!/^\d{5}$/.test(a.sg||'')||!a.jb||isOf(a))return null;
  const homes=await factJSON('homes/'+a.sg);
- const words=String(a.rg||'').split(' '),last=words.at(-1),dong=words.slice(2).join(' '),villa=isVl(a);let L=[];
- for(const [code,[name,rows]] of Object.entries(homes||{}))if(name.split(' ').at(-1)===last)for(const x of rows)if(x[0]===a.jb&&(x[2]!==1)===villa)L.push({x,name,code});
+ const words=String(a.rg||'').split(' '),last=words.at(-1),dong=words.slice(2).join(' '),villa=isVl(a),T=[];
+ for(const [code,[name,rows]] of Object.entries(homes||{}))if(name.split(' ').at(-1)===last)for(const x of rows)if((x[2]!==1)===villa)T.push({x,name,code});
+ let L=T.filter(o=>o.x[0]===a.jb);
  if(new Set(L.map(o=>o.name)).size>1)L=L.filter(o=>o.name===dong);
  if(L.length>1)L=L.filter(o=>factName(o.x[1])===factName(a.n0||a.n));
+ if(!L.length)L=factByName(a,T,dong,villa);
  const hit=L.length===1?L[0]:null,soft=path=>factJSON(path).catch(()=>undefined);
  const [prices,zones,managed]=await Promise.all([hit?soft('prices/'+a.sg):null,soft('zones/'+a.sg),hit?soft('managed/'+a.sg):null]);
  const kept=Array.isArray(managed)?managed.filter(m=>m.b===hit.code&&m.l===a.jb):[];
