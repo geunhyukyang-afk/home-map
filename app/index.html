@@ -3490,7 +3490,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.368.3e9b24ff716a';
+  const installed='v105.369.01c8bda56f06';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4290,13 +4290,34 @@ function coldRules(a){
  return (g>=30&&!a.rb?box('cold-jh','<span>재건축 조합이 있으면 <span class="nb">조합원이 못 될 수 있어요</span></span>','<p><b>확인 필요</b> · 조합이 세워졌는지 구청이나 조합에 물어보세요.</p><p>투기과열지구에서는 조합이 세워진 뒤에 사면 새 집 대신 돈으로 정산받을 수 있어요. 상속, 이혼, 오래 살던 1주택자의 집처럼 예외도 있어요.</p>'+go('https://www.law.go.kr/법령/도시및주거환경정비법/제39조','도시정비법 제39조 보기')):'')+
   box('cold-permit','<span>산 뒤 2년 동안 <span class="nb">직접 살아야 해요</span></span>','<p>토지거래허가구역이라 계약 전에 구청 허가를 받아야 해요. 전세를 끼고 사기 어려워요.</p><p>지금 세입자가 있으면 들어가 살 수 있는 날을 구청에 먼저 확인하세요.</p>'+go('https://www.eum.go.kr/','토지이음에서 확인하기'))
 }
+// 빌라와 오피스텔은 계약 전에 확인할 것이 아파트와 다르다. "조심할 점" 안에 접어 두어 찜하기 전에도 열 수 있다.
+// 위반건축물: 시정명령은 소유자에게도 내릴 수 있고(건축법 79조 1항) 따르지 않으면 이행강제금을 매긴다(80조 1항).
+// 합법으로 바꾸는 신고 기간은 특정건축물 정리에 관한 특별조치법(경향신문 2026-12-01 보도). 기간이 끝나면 그 줄을 지운다.
+// 오피스텔 생애최초 감면 확대는 2026-12-21 국회 행정안전위원회까지만 통과했다. 본회의를 통과하면 offiCost와 이 줄을 함께 고친다.
+function coldKind(a){
+ const k=kindOf(a);if(k==='apt')return '';
+ const go=(u,t)=>'<a class="subGo" href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>',
+  box=(key,t,L,tail)=>'<details class="more vlw" data-k="'+key+'"'+(OPEN.has(key)?' open':'')+'><summary><span>'+t+'</span></summary><div class="mb"><ol>'+L.map(([b,x])=>'<li><b>'+b+'</b>'+x+'</li>').join('')+'</ol>'+tail+'</div></details>';
+ if(k==='villa')return box('cold-villa','빌라 계약 전 꼭 확인 4가지',[
+  ['위반건축물','건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요. 대장의 용도가 근린생활시설인데 집으로 쓰는 곳도 조심하세요. 산 뒤에는 새 주인에게 고치라는 명령과 이행강제금이 나올 수 있어요.'],
+  ['대출 한도','실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.'],
+  ['주차와 승강기','세대당 1대가 안 되는 곳이 많아요.'],
+  ['되팔기','아파트보다 거래가 적어 오래 걸릴 수 있어요. 전세가 매매 값에 가까우면 전세금을 돌려주기 어려울 수 있어요.']],
+  '<p>위반건축물을 합법으로 바꾸는 신고를 <span class="nb">2026.12.17부터 2028.06.16까지</span> 받아요. 2023년까지 다 지은 작은 집만 되고 심의를 통과해야 해요. 곧 풀린다고 보고 사지는 마세요.</p>'+go('https://khan.co.kr/article/202612011618021','신고 조건 기사 보기'));
+ return box('cold-offi','오피스텔 계약 전 꼭 확인 4가지',[
+  ['전입신고','할 수 있는 집인지 파는 사람과 중개사에게 물어보세요.'],
+  ['주거용인지 업무용인지','재산세가 주택으로 나오는지 물어보세요. 주택 수에 드는지는 세금마다 달라 구청과 세무서에 확인하세요.'],
+  ['관리비','전용면적에 비해 많이 나올 수 있어요. 최근 고지서를 받아 보세요.'],
+  ['부가세','파는 사람이 사업자면 건물값의 10%를 따로 받을 수 있어요. 값에 포함인지 계약서에 적으세요.']],
+  '<p>생애최초 취득세 감면을 오피스텔까지 넓히는 법안이 국회에 있어요. 아직 정해지지 않아 지금 계산에는 넣지 않았어요.</p>'+go('https://www.iusm.co.kr/news/articleView.html?idxno=1071882','2026.12.21 기사 보기'))
+}
 // 단지 창: 사기 전에 알아야 할 불리한 점을 숨기지 않고 모두 적는다. 비교한 집은 눌러서 확인한다.
 function coldHTML(a,c){
  if(!(c.P>0))return '';
  const {L,v,z}=batch(()=>coldRisks(a,c)),I=pickFacts.ix,day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1.$2.$3').replaceAll('-','.');
- const rules=coldRules(a);if(!L.length&&!v?.n&&!rules)return '';
+ const dup=window.X_dupNotice?.(a)||'',rules=dup+coldRules(a)+coldKind(a);if(!L.length&&!v?.n&&!rules)return '';
  const say={dear:'비슷한 집보다 비싸요',cheap:'비슷한 집보다 싸요',even:'비슷한 집과 값이 비슷해요',odd:'비슷한 집 실거래'}[v?.k];
- return '<section class="coldBox"><h3>조심할 점</h3>'+(L.length?'<ul>'+L.map(t=>'<li>'+nbs(t)+'</li>').join('')+'</ul>':rules?'':'<p class="nt">자료에서 눈에 띄는 점은 찾지 못했어요. 집 상태는 직접 확인하세요.</p>')+rules+
+ return '<section class="coldBox"><h3>조심할 점</h3>'+dup+(L.length?'<ul>'+L.map(t=>'<li>'+nbs(t)+'</li>').join('')+'</ul>':rules?'':'<p class="nt">자료에서 눈에 띄는 점은 찾지 못했어요. 집 상태는 직접 확인하세요.</p>')+coldRules(a)+coldKind(a)+
   (say?'<details class="more" data-k="cold-near"'+(OPEN.has('cold-near')?' open':'')+'><summary>'+say+' <span class="pk">'+v.n+'곳</span></summary><div class="mb">'+v.L.slice().sort((p,q)=>p.t[2]-q.t[2]).map(x=>'<p class="coldRow"><span>'+esc(complexFor(x.a)?.alias[0]||x.a.n)+'<small>전용 '+arT(x.ar)+' · '+x.yr+'년 · '+day4(x.t[0])+' · '+x.t[1]+'층</small></span><b>'+kr(x.t[2])+'</b></p>').join('')+'<p class="nt">이 집은 '+kr(c.P)+'으로 비교했어요. '+(v.same?'같은 동':'반경 3km 안')+', 100세대 이상, 비슷한 면적과 지은 해의 최근 여섯 달 중개 거래예요. 5% 안쪽 차이는 세지 않았어요. 국토교통부 신고</p></div></details>':'')+
   (z&&(z.uns.heavy||z.sup.heavy)?'<p class="nt">인구에 비해 전국에서 많은 쪽 20%에 들어요. '+[z.uns.heavy?'안 팔린 새 집 '+z.uns.n.toLocaleString()+'채('+day(I?.unsold?.asOf)+', 국토교통부)':'',z.sup.heavy?'두 해 동안 입주 '+z.sup.n.toLocaleString()+'세대('+day(I?.supply?.asOf)+', 한국부동산원)':''].filter(Boolean).join(', ')+'</p>':'')+'</section>'
 }
@@ -15165,7 +15186,7 @@ function aSheet(){
   if(SHI!==a.id){SHI=a.id;SHT='price'}
   const S3=trSum(a),age2=a.yr?` · ${esc(String(a.yr).replace(/년\s*$/,''))}년${Number.isFinite(age)&&age>0?' (지은 지 '+age+'년)':''}`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
   const TB=[['price','실거래'],['loan','내 돈'],['info','단지'],['area','방문 체크']],quote=Number.isFinite(a.ar)&&a.ar>0&&Number.isFinite(c.P)&&c.P>0;
-  const body={price:()=>`${window.X_story(a)}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${isVl(a)?`<details class="vlw"><summary><b>빌라 계약 전 꼭 확인 4가지</b></summary><ol><li><b>위반건축물</b> 건축물대장 첫 장에 표시돼요. 있으면 대출이 막혀요.</li><li><b>대출 한도</b> 실거래가가 아니라 감정가 기준이라 생각보다 적게 나와요.</li><li><b>주차·승강기</b> 세대당 1대가 안 되는 곳이 많아요.</li><li><b>되팔기</b> 아파트보다 거래가 적어 오래 걸릴 수 있어요. 전세가 매매 값에 가까우면 전세금을 돌려주기 어려울 수 있어요.</li></ol></details>`:''}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
+  const body={price:()=>`${window.X_story(a)}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
    ${c.bad.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}</div>`:''}
    ${coldHTML(a,c)}
    ${window.X_series(a,'<h3 class="h3b">실거래 흐름</h3>'+chart3(a))}
@@ -16794,7 +16815,7 @@ function sizeChips(id,S,u){
   (open?`<div class="x-fd-chips exact" role="group" aria-label="${open.k}㎡대에서 정확한 면적">${open.L.map(x=>chip(x.z,x.z===u,x.ar+'㎡')).join('')}</div>`:'')
 }
 const MOLIT='https://rt.molit.go.kr/';
-const DUPMSG='같은 날 같은 값 거래 · 확인 필요';
+const DUPMSG='같은 날 여러 건 거래 · 확인 필요';
 window.X_DUPMSG=DUPMSG;
 const py=ar=>Math.round(ar/3.3058);
 const fl=f=>f==null||f===''||f===0?'층 확인 안 됨':(f<0?'지하 '+(-f):f)+'층';
@@ -16911,22 +16932,41 @@ function dupOf(rows){
   if(used){p=r.high;n=m[p]}
   return {n,p,date:r.date,floors:r.same.filter(t=>t[2]===p).map(t=>t[1]),only:r.same.length===n,used};
 }
+// 건물 전체가 하루에 거래된 곳. 평형을 모두 합쳐 하루에 5건 이상이고 그것이 이 건물 거래의 80% 이상이면 시세로 보기 어렵다.
+// 거래가 많아 일부만 담긴 평형은 1년 집계의 건수로 센다. 누가 사고팔았는지는 자료에 없고 적지도 않는다.
+const WHOLE=new WeakMap();
+function wholeOf(a){
+  const h=BY?.get(a?.id)?.a||a?._m||a;if(!h||typeof h!=='object')return null;
+  if(WHOLE.has(h))return WHOLE.get(h);
+  const c=new Map();let tot=0,date='',n=0;
+  for(const z of sizes(h)){tot+=Math.max(z.tr.length,window.X_yearStat?.(h,z.ar)?.n||0);for(const t of z.tr)c.set(t[0],(c.get(t[0])||0)+1)}
+  for(const [d,k] of c)if(k>n||k===n&&String(d)>String(date)){n=k;date=d}
+  const w=n>=5&&n>=.8*tot?{date,n,tot}:null;WHOLE.set(h,w);return w
+}
 const DC=new WeakMap();
-window.X_dupTrade=a=>{const tr=a&&a.tr;if(!tr||!tr.length)return null;const c=DC.get(tr);if(c&&c.n===tr.length)return c.d;const d=dupOf(srt(tr));DC.set(tr,{n:tr.length,d});return d};
-const dupKey=(a,d)=>d.date+'/'+d.p+'/'+(a.ar||59);
+window.X_dupTrade=a=>{
+  const tr=a&&a.tr;if(!tr||!tr.length)return null;const c=DC.get(tr);if(c&&c.n===tr.length)return c.d;
+  const S=srt(tr),w=wholeOf(a);
+  // 이 평형의 가장 최근 값이 그날 거래일 때만 추천에서 뺀다. 뒤에 따로 팔린 거래가 있으면 알리기만 한다.
+  const d=w?{n:w.n,p:0,date:w.date,floors:S.filter(t=>t[0]===w.date).map(t=>t[1]),only:true,used:S.at(-1)?.[0]===w.date,bulk:true,whole:true}:dupOf(S);
+  DC.set(tr,{n:tr.length,d});return d
+};
+const dupKey=(a,d)=>d.whole?d.date+'/all':d.date+'/'+d.p+'/'+(a.ar||59);
 const dupOk=(a,d)=>store.get('hc-fd-dupok',{})[a.id]===dupKey(a,d);
 // 추천 제외 사유: 최근 실거래가로 쓰는 값이 같은 날 같은 값 2건 이상에서 나왔고, 직접 입력한 가격도 원문 확인 표시도 없을 때만
 window.X_dupWhy=a=>{const d=X_dupTrade(a);return d&&d.used&&!window.hcManualPrice(a)&&!dupOk(a,d)?DUPMSG:''};
 const exact=rows=>new Set(rows.map(t=>t.join('/'))).size<rows.length;
 
 function dupNotice(a){
-  const d=X_dupTrade(a);if(!d)return '';const ok=dupOk(a,d),ex=!!X_dupWhy(a);
-  const fs=flList(d.floors);
-  if(ok)return `<div class="x-fd-dup ok"><span>${esc(String(d.date))} 같은 날 같은 값 거래 ${d.n}건 · 원문 확인함</span><button class="link" data-fdok="${a.id}:0">확인 표시 지우기</button></div>`;
-  return `<div class="x-fd-dup"><b>${d.bulk?`같은 날 거래가 ${d.n}건 몰려 있어요 · 보통 거래와 다를 수 있어요`:`같은 날 같은 값 거래가 ${d.n}건 있어 계약 수를 확정할 수 없어요`}</b>
-  <span>${esc(String(d.date))} · ${d.bulk?'':kr(d.p)+' · '}${esc(fs)} · ${d.bulk?'건물을 한꺼번에 사들인 거래일 수 있어요':'한 번에 묶어 팔았거나 지분을 나눠 판 거래일 수 있어요'}${ex?' · 확인 전까지 추천에서 뺐어요':''}</span>
-  <div><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 원문에서 확인 ↗</a><button class="link" data-fdok="${a.id}:1">원문에서 확인했어요</button></div></div>`;
+  const d=X_dupTrade(a);if(!d)return '';const ok=dupOk(a,d),ex=!!X_dupWhy(a),day=day4(d.date);
+  if(ok)return `<div class="x-fd-dup ok"><span>${day} · ${d.whole?'하루에 '+d.n+'건 거래':d.bulk?'같은 날 '+d.n+'건 거래':'같은 날 같은 값 거래 '+d.n+'건'} · 원문 확인함</span><button type="button" class="link" data-fdok="${esc(a.id)}:0">확인 표시 지우기</button></div>`;
+  const head=d.whole?`이 건물은 하루에 ${d.n}건이 거래됐어요`:d.bulk?`같은 날 거래가 ${d.n}건 몰려 있어요`:`같은 날 같은 값 거래가 ${d.n}건 있어 계약 수를 확정할 수 없어요`;
+  const why=d.whole?'한꺼번에 사고판 거래일 수 있어 시세로 보기 어려워요':d.bulk?'한꺼번에 사들인 거래일 수 있어 보통 거래와 다를 수 있어요':'한 번에 묶어 팔았거나 지분을 나눠 판 거래일 수 있어요';
+  return `<div class="x-fd-dup"><b>${head}</b>
+  <span>${[day,d.whole||d.bulk?'':kr(d.p),d.whole?'':flList(d.floors),why,ex?'확인 전까지 추천에서 뺐어요':''].filter(Boolean).map(esc).join(' · ')}</span>
+  <div><a href="${MOLIT}" target="_blank" rel="noopener noreferrer">국토교통부 원문 보기 ↗</a><button type="button" class="link" data-fdok="${esc(a.id)}:1">원문에서 확인했어요</button></div></div>`;
 }
+window.X_dupNotice=a=>{try{return dupNotice(a)}catch(e){console.error(e);return ''}};
 
 // ── 면적별 실거래 · 출처 안내 ──
 function recordNote(a,u,c){
@@ -17084,7 +17124,7 @@ function midHTML(L){
   let h='';
   try{h=`<div data-goal-alerts>${goalAlertHTML()}</div>`}catch(e){console.error(e)}
   if(E.PRO){const X=L.filter(({a,c})=>!c.bad.length&&recWhy(a)===DUPMSG);
-    if(X.length)h+=`<details class="x-fd-dx"><summary><span><b>${DUPMSG} ${X.length}곳</b><small>추천에서 잠시 뺐어요</small></span></summary>${X.slice(0,20).map(({a})=>{const d=X_dupTrade(a);return `<button data-apt="${a.id}"><b>${esc(a.n)}</b><small>${esc(String(d.date))} · ${kr(d.p)} · ${d.n}건</small></button>`}).join('')}<p class="nt">최근 실거래가가 같은 날 같은 값으로 여러 건 신고된 거래예요 · 단지를 열어 국토교통부 원문을 확인했다고 표시하거나, 자금 탭에 살 가격을 직접 넣으면 다시 추천에 들어와요</p></details>`}
+    if(X.length)h+=`<details class="x-fd-dx"><summary><span><b>${DUPMSG} ${X.length}곳</b><small>추천에서 잠시 뺐어요</small></span></summary>${X.slice(0,20).map(({a})=>{const d=X_dupTrade(a);return `<button data-apt="${a.id}"><b>${esc(a.n)}</b><small>${day4(d.date)}${d.whole||d.bulk?'':' · '+kr(d.p)} · ${d.n}건</small></button>`}).join('')}<p class="nt">최근 실거래가가 같은 날 여러 건 함께 신고된 거래예요. 단지를 열어 국토교통부 원문을 확인했다고 표시하거나, 살 가격을 직접 입력하면 다시 추천에 들어와요.</p></details>`}
   return h;
 }
 
@@ -18059,7 +18099,7 @@ XV.find.refresh=()=>{
 // budget 묶음이 같은 화면으로 가는 바로가기(실거래 검색)를 이미 보여 줄 때는 겹치지 않게 숨긴다
 slot('apt-top',()=>window.X_budget&&E.PRO?'':`<button class="x-fd-go" data-avw="find"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><b>지역·단지명으로 실거래 검색</b></button>`);
 slot('apt-mid',L=>midHTML(L));
-slot('sheet-price-top',a=>dupNotice(a));
+// 같은 날 몰린 거래 안내는 두 단지 창 모두 "조심할 점" 안에서 보인다(coldHTML).
 slot('sheet-price',(a,c)=>{try{remember({id:a.id,ar:a.ar,f:fileOf(a),n:window.hcComplex(a)?.alias[0]||a.n,rg:a.rg})}catch(e){}return sizeHTML(a,c)});
 
 // ── 눌림 처리 ──
@@ -18174,7 +18214,13 @@ document.addEventListener('click',async e=>{
     };
     if(window.useExactSize(id,DCUR.ar))show()
   }
-  else if(d.fdok){const[id,v]=d.fdok.split(':'),a=APT.find(x=>x.id===id),dp=a&&X_dupTrade(a);if(!dp)return;const M=store.get('hc-fd-dupok',{});if(v==='1')M[id]=dupKey(a,dp);else delete M[id];store.set('hc-fd-dupok',M);const sc=$('sheet').scrollTop,s2=$('sh').scrollTop;renderApt();aSheet();$('sheet').scrollTop=sc;$('sh').scrollTop=s2;toast(v==='1'?'확인했다고 표시했어요':'확인 표시를 지웠어요')}
+  else if(d.fdok){
+    // 실거래 창에서 누르면 그 창의 평형으로, 찜한 집 창에서 누르면 그 집의 평형으로 표시한다.
+    const[id,v]=d.fdok.split(':'),inDlg=dlg.open&&DCUR?.id===id&&dlg.contains(b),h=inDlg&&byId(id)?.a,u=h&&sizes(h).find(z=>z.ar===DCUR.ar),a=u?{...h,ar:u.ar,tr:u.tr}:APT.find(x=>x.id===id),dp=a&&X_dupTrade(a);if(!dp)return;
+    const M=store.get('hc-fd-dupok',{});if(v==='1')M[id]=dupKey(a,dp);else delete M[id];store.set('hc-fd-dupok',M);
+    if(inDlg){const top=dlg.firstElementChild?.scrollTop||0;renderApt();openDeal(id,DCUR.ar);if(dlg.firstElementChild)dlg.firstElementChild.scrollTop=top}
+    else{const sc=$('sheet').scrollTop,s2=$('sh').scrollTop;renderApt();aSheet();$('sheet').scrollTop=sc;$('sh').scrollTop=s2}
+    toast(v==='1'?'확인했다고 표시했어요':'확인 표시를 지웠어요')}
   else if(d.fdtgx){
     await submitGoal(b.closest('.x-fd-tgf'),0,b);
   }
@@ -21291,6 +21337,8 @@ html[data-design] body .coldBox>.more>summary{font-size:16px;font-weight:600;lin
 .mixPick{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:16px 0 4px!important}.mixPick b{font-size:2rem;line-height:1.2;font-weight:800;color:#A33A17;font-variant-numeric:tabular-nums}.mixPick span{font-size:15px;color:#4E5968}
 html[data-design] body #homeDlg .mixStat>h3{margin:8px 0 0}.mixStat .mixRows>div,.mixStat .mixRows>div:first-child{padding:9px 0;border-bottom:0}.mixStat .mixRows>.mixMine{border-top:1px solid #E5E8EB}.mixStat .mixRows>.mixLack,.mixStat .mixRows>.mixLeft{margin-top:4px;padding:12px;border-radius:12px;background:#FFF1EC}.mixStat .mixRows>.mixLeft{background:#F2F4F6}.mixRows .mixLack b{font-size:1.25rem;color:#A33A17}.mixRows .mixLeft b{font-size:1.25rem}
 .mixCost>div>p:not(.mixNote){display:flex;justify-content:space-between;gap:12px;margin:6px 0!important}.mixCost b{flex:none;font-variant-numeric:tabular-nums}.mixCost small{display:block;font-size:14px;color:#4E5968}
+.coldBox .x-fd-dup{margin:4px 0 12px;padding:12px;border-radius:12px;background:#FFF1EC;font-size:15px;line-height:1.5}.coldBox .x-fd-dup b{font-size:16px;color:#A33A17}.coldBox .x-fd-dup span{color:#333D4B}html[data-design] body .coldBox .x-fd-dup :is(a,button.link){min-height:44px;display:inline-flex;align-items:center;padding:0;font-size:15px!important;font-weight:700;color:#A33A17!important;text-decoration:underline;text-underline-offset:3px}.coldBox .x-fd-dup.ok{background:#F2F4F6;padding:4px 12px}.coldBox .x-fd-dup>div{display:flex!important;flex-wrap:wrap;align-items:center;gap:0 16px}html[data-design] body .coldBox .x-fd-dup :is(a,button.link){width:auto!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.coldBox .vlw{border:0;background:none;padding:0;font-size:inherit}.coldBox .vlw>summary{color:#191F28}.coldBox .vlw ol{margin:0 0 10px;padding:0;list-style:none;counter-reset:ck}.coldBox .vlw li{counter-increment:ck;padding:6px 0 6px 24px;font-size:15px;line-height:1.55;color:#333D4B}.coldBox .vlw li::before{content:counter(ck);top:8px;left:0;width:18px;height:18px;border-radius:50%;background:#F2F4F6;color:#4E5968;font-size:12px;font-weight:700;line-height:18px;text-align:center}.coldBox .vlw li b{display:block;color:#191F28}
 </style>
 </body>
 </html>
