@@ -89,7 +89,7 @@ function buildingHTML(a,b){
  need('구조',v.frame?esc(v.frame):'',[m?.hall&&esc(m.hall),l?.quake&&'내진설계 적용'].filter(Boolean).join(' · '));
  need('건설사',m?.by?esc(m.by):'');
  need('관리비',fee?'한 집에 '+won(feeTotal(fee)):'',fee?ym(fee[0])+'. 전체 금액을 세대수로 나눈 값이라 면적에 따라 달라요.'+(fee[6]>=6&&fee[4][0]!==fee[5][0]?'<br>적은 달 '+won(fee[4][0])+'('+Number(fee[4][1].slice(4))+'월), 많은 달 '+won(fee[5][0])+'('+Number(fee[5][1].slice(4))+'월)':''):'');
- if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'','구역 이름 '+esc(r[2])].filter(Boolean).join(' · ')+'<br>'+d(r[4])+' 기준이라 지금은 더 나아갔을 수 있어요. 구청이나 조합에 확인하세요.'))}
+ if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'',d(r[4])+' 기준'].filter(Boolean).join(' · ')+'<br>지금 단계는 구청이나 조합에 확인하세요.'))}
  if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>','관리사무소가 적은 번호예요.'));
  if(m?.ev)out.push(row('전기차 충전',num(m.ev)+'대'));
  if(m?.run)out.push(row('관리 방식',esc(m.run),m.cctv?'CCTV '+num(m.cctv)+'대':''));

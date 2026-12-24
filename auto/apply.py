@@ -78,7 +78,10 @@ def item(row,left,rows=(),codes={}):
     m=re.fullmatch(r'(\d{4})(\d{2})',str(row.get('MVN_PREARNGE_YM') or ''))
     if m:note.append(f'입주 예정 {m[1]}.{m[2]}')
     if row.get('MDHS_TELNO'):note.append('문의 '+str(row['MDHS_TELNO']).strip())
+    notice=str(row.get('PBLANC_NO') or '')
     out=dict(id='hm-'+no,no=no,cat='무순위' if left else '분양',ty=ty,reg=reg,t=title,s=[x for x in steps if x],n='. '.join(note))
+    # 경쟁률 자료(cmpet.py)를 찾는 공고번호. 지금까지는 주택관리번호와 늘 같았다.
+    if re.fullmatch(r'\d{8,12}',notice):out['pn']=notice
     sg=code(row,codes)
     if sg:out['sg']=sg
     price=prices(rows)
@@ -113,12 +116,12 @@ def gather(call,today,codes={}):
     # 자료 모양이 바뀌어 대부분 못 읽으면 싣지 않는다.
     if not seen or len({x['no'] for x in out})!=len(out) or not out:raise ValueError('공고')
     return sorted(out,key=lambda x:(x['s'][0][1],x['no']),reverse=True)
-def caller(key):
+def caller(key,base=BASE):
     def call(name,page,cond):
         q=urllib.parse.urlencode(dict(page=page,perPage=100,serviceKey=urllib.parse.unquote(key),**cond))
         for turn in range(3):
             try:
-                with urllib.request.urlopen(BASE+name+'?'+q,timeout=20) as res:return json.loads(res.read(8000000))
+                with urllib.request.urlopen(base+name+'?'+q,timeout=20) as res:return json.loads(res.read(8000000))
             except urllib.error.HTTPError as e:
                 if e.code in (401,403):raise Denied(str(e.code)) from None
                 if turn==2:raise

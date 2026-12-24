@@ -17,6 +17,7 @@ class T(unittest.TestCase):
     def test_apt(self):
         x=A.item(APT,False,[dict(HOUSE_TY='084.9500A',LTTOT_TOP_AMOUNT='138,400'),dict(HOUSE_TY='059.9000',LTTOT_TOP_AMOUNT='57350')])
         self.assertEqual(x['reg'],'부산 해운대구');self.assertEqual(x['t'],'해운대 시험 단지')
+        self.assertEqual(x['pn'],'2026000700');self.assertNotIn('pn',A.item(LEFT,True))
         self.assertEqual(x['s'],[['공고','2026-12-11'],['특별공급','2026-12-21'],['1순위','2026-12-22','2026-12-23'],['2순위','2026-12-24'],['당첨 발표','2026-12-31'],['계약','2027-01-12','2027-01-14']])
         self.assertEqual(x['price'],[['84㎡ A','13.84억'],['59㎡','5.735억']])
     def test_left(self):
