@@ -45,7 +45,7 @@ test('은행: 지역과 집값에 따른 LTV와 한도',()=>{
   const p={people:solo(50000),couple:false};
   const b=o=>get({...p,...o},'은행');
   A.equal(b({price:140000,zone:'reg'}).amt,60000);A.equal(b({price:200000,zone:'reg'}).amt,40000);A.equal(b({price:260000,zone:'reg'}).amt,20000);
-  A.equal(b({price:100000,first:false,zone:'reg'}).amt,40000);A.equal(b({price:80000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);
+  A.equal(b({price:100000,first:false,zone:'reg'}).amt,40000);A.equal(b({price:80000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);A.equal(b({price:90000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);A.equal(b({price:90001,first:false,zone:'reg',people:solo(9000)}).ltv,.4);A.equal(b({price:90000,first:false,zone:'reg',people:solo(9001)}).ltv,.4);
   A.equal(b({price:100000,zone:'local'}).amt,80000);A.equal(b({price:100000,zone:'local'}).test.add,.75);
   A.equal(b({price:100000,zone:'local',day:'2027-07-01'}).test.add,1.5);A.match(b({years:40}).why,/30년/)
 });
