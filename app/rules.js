@@ -1,0 +1,61 @@
+/* 이집볼까 법령 기준표. 대출, 세금, 비용 계산에 쓰는 숫자를 한 곳에 모은다.
+   loan.js, tax.js, buy-fee.js와 화면의 물음표가 이 표를 읽는다. 숫자를 고칠 때는 이 파일만 고치고 from(시행일), law(근거), src(출처), seen(원문을 확인한 날)을 함께 고친다.
+   state: ok 원문 확인, wait 확인 전(예정이거나 아직 고시되지 않음. 계산에는 지금 값을 쓴다)
+   날마다 모으는 금리(app/facts/rates.json)는 apply()로 금리 항목만 덮어쓴다. 모양이 틀리거나 비면 이 표의 값을 그대로 쓴다. 돈은 만원, 금리는 연 %. */
+(function(root){
+'use strict';
+const T={
+ room:{name:'방 공제(소액임차인이 먼저 받는 돈)',v:{seoul:5500,crowd:4800,metro:2800,rest:2500},say:'서울 5,500만, 수도권 과밀억제권역과 세종·용인·화성·김포 4,800만, 광역시와 안산·광주·파주·이천·평택 2,800만, 그 밖 2,500만',
+  from:'2023-02-21',law:'주택임대차보호법 시행령 제10조',src:'https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=130113',seen:'2026-12-25',state:'ok'},
+ stress:{name:'은행 심사 때 더하는 금리',v:{cap:3,local:.75,localAfter:1.5,localUntil:'2027-06-30'},say:'수도권과 규제지역 3.0%p, 지방 0.75%p(2027-06-30까지)',
+  from:'2025-10-16',law:'금융위원회 2025-10-15 대책, 2026-12-10 가계부채 점검회의',src:'https://www.fsc.go.kr/no010101',seen:'2026-12-25',state:'ok',
+  wait:'2027년 상반기에 쓸 기준 금리는 은행연합회가 12월 말에 고시해요. 고시 전이라 지금 값으로 계산해요.'},
+ bankCap:{name:'은행 주택담보대출 최대 금액(수도권과 규제지역)',v:[[150000,60000],[250000,40000],[Infinity,20000]],say:'집값 15억 이하 6억, 25억 이하 4억, 넘으면 2억',
+  from:'2025-10-16',law:'금융위원회 2025-10-15 주택시장 안정화 대책',src:'https://fsc.go.kr/no040101?cnId=2914',seen:'2026-12-23',state:'ok'},
+ bankLtv:{name:'은행이 집값에서 빌려주는 비율',v:{reg:.4,regNeed:.6,open:.7,first:.7,firstLocal:.8,dsr:40},say:'규제지역 40%(서민·실수요자 60%), 그 밖 70%, 생애최초 70%(지방 80%), 갚는 돈은 연소득의 40%까지',
+  from:'2025-10-16',law:'은행업감독규정 별표 6, 금융위원회 2025-10-15 대책',src:'https://fsc.go.kr/no040101?cnId=2914',seen:'2026-12-23',state:'ok'},
+ didim:{name:'디딤돌 금리',v:[[2000,'2천만 이하',[2.85,2.95,3.05,3.10]],[4000,'2천만~4천만',[3.20,3.30,3.40,3.45]],[7000,'4천만~7천만',[3.55,3.65,3.75,3.80]],[8500,'7천만~8천5백만',[3.90,4.00,4.10,4.15]]],say:'연소득과 갚는 기간에 따라 연 2.85%~4.15%',
+  from:'2026-12',law:'주택도시기금 운용계획',src:'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp',seen:'2026-12-23',state:'ok',daily:1},
+ didimTerm:{name:'디딤돌 조건',v:{},say:'부부 합산 연소득 6,000만(생애최초·2자녀 7,000만, 신혼 8,500만) 이하, 순자산 5.11억 이하, 집값 5억(신혼·2자녀 6억) 이하, 최대 2억(생애최초 2.4억, 신혼·2자녀 3.2억). 혼자 명의는 3억·60㎡ 이하 집에 1.5억(생애최초 2억)',
+  from:'2026-01-01',law:'주택도시기금 대출 안내',src:'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp',seen:'2026-12-24',state:'ok'},
+ baby:{name:'신생아 특례 디딤돌 금리',v:[[2000,[1.8,1.9,2.0,2.05],[1.3,1.4,1.5,1.6]],[4000,[2.15,2.25,2.35,2.4],[1.6,1.7,1.8,1.9]],[6000,[2.4,2.5,2.6,2.65],[1.9,2.0,2.1,2.2]],[7500,[2.65,2.75,2.85,2.9],[2.2,2.3,2.4,2.5]],[8500,[2.65,2.75,2.85,2.9],[2.55,2.65,2.75,2.85]],[10000,[2.9,3.0,3.1,3.2],[2.55,2.65,2.75,2.85]],[13000,[3.2,3.3,3.4,3.5],[2.9,3.0,3.1,3.2]],[15000,[3.5,3.6,3.7,3.8],[3.25,3.35,3.45,3.55]],[17000,[3.85,3.95,4.05,4.15],[3.6,3.7,3.8,3.9]],[20000,[4.2,4.3,4.4,4.5],[4.0,4.1,4.2,4.3]]],say:'2년 안에 아이가 태어난 집. 소득과 기간에 따라 특례금리 5년',
+  from:'2026-12',law:'주택도시기금 운용계획',src:'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030801.jsp',seen:'2026-12-24',state:'ok',daily:1},
+ asset:{name:'기금 대출 순자산 기준',v:{buy:51100,rent:34500},say:'집을 살 때 5억 1,100만, 전세 3억 4,500만 이하(2026년도)',
+  from:'2026-01-01',law:'주택도시기금 대출 안내(해마다 바뀜)',src:'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp',seen:'2026-12-24',state:'ok',
+  wait:'2027년도 기준은 아직 나오지 않았어요.'},
+ bogeum:{name:'보금자리론 금리(아낌e)',v:[[10,5.00],[15,5.10],[20,5.15],[30,5.20],[40,5.25],[50,5.30]],say:'갚는 기간에 따라 연 5.00%~5.30%',
+  from:'2026-12',law:'한국주택금융공사 상품 안내',src:'https://www.hf.go.kr/ko/interest-rate-guidance.do',seen:'2026-12-23',state:'ok',daily:1},
+ bogeumTerm:{name:'보금자리론 조건',v:{},say:'부부 합산 연소득 7,000만(신혼 8,500만, 1자녀 9,000만, 2자녀부터 1억) 이하, 집값 6억 이하, 최대 3.6억(생애최초 4.2억, 2자녀부터 4억), 집값의 70%(아파트가 아니면 65%)',
+  from:'2026-10-19',law:'한국주택금융공사 보금자리론 업무처리기준',src:'https://bank.hf.go.kr/IBMN01M002',seen:'2026-12-24',state:'ok'},
+ loanAvg:{name:'갚고 있는 대출의 이자를 어림할 때 쓰는 금리',v:5.02,say:'한국은행 가계대출 평균 금리 5.02%(2026년 10월분)에 1%p를 더해요',
+  from:'2026-11-25',law:'한국은행 금융기관 가중평균금리',src:'https://www.bok.or.kr',seen:'2026-12-23',state:'ok',daily:1},
+ firstCut:{name:'생애최초 취득세 감면',v:{cap:200,wide:300,price:120000},say:'집값 12억 이하, 최대 200만(인구감소지역 300만)',
+  from:'2026-01-01',law:'지방세특례제한법 제36조의3',src:'https://www.law.go.kr/법령/지방세특례제한법',seen:'2026-12-22',state:'ok',
+  wait:'2026-08-26 지방세제 개편안(40세 미만 300만, 오피스텔 포함)은 국회 통과와 시행일을 확인하지 못해 넣지 않았어요.'},
+ acquire:{name:'취득세(집 한 채)',v:{},say:'6억 이하 1%, 6억~9억 1~3%, 9억 넘으면 3%. 지방교육세는 취득세의 10%, 전용 85㎡ 넘으면 농어촌특별세 0.2%',
+  from:'2020-01-01',law:'지방세법 제11조, 제13조의2, 제151조, 농어촌특별세법 제5조',src:'https://www.law.go.kr/법령/지방세법',seen:'2026-12-22',state:'ok'},
+ broker:{name:'복비 상한',v:{},say:'집값에 따라 0.4%~0.7%(5천만 미만 0.6%), 오피스텔은 85㎡까지 0.5%. 부가세 10%를 더해 가장 큰 값으로 계산',
+  from:'2021-10-19',law:'공인중개사법 시행규칙 별표 1, 제20조',src:'https://www.law.go.kr/법령/공인중개사법시행규칙',seen:'2026-12-24',state:'ok'},
+ bond:{name:'국민주택채권을 바로 팔 때의 할인율',v:{rate:13.10519,on:'2026-12-24'},say:'13.10519%(2026-12-24, 날마다 바뀜)',
+  from:'2026-12-24',law:'주택도시기금법 시행령 별표',src:'https://svc.wooribank.com/svc/Dream?withyou=HBNHB0036&cc=c004893%3Ac004893',seen:'2026-12-24',state:'ok',daily:1}
+};
+const LIVE={};  // 날마다 모은 값의 기준 시각과 출처
+const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<30;
+// rates.json의 items를 읽어 금리 항목만 바꾼다. 모양이 맞는 항목만 받고, 받은 것의 이름을 돌려준다.
+function apply(j){const I=j&&j.items,done=[];if(!I||typeof I!=='object')return done;
+ const take=(k,ok,set)=>{const x=I[k];try{if(x&&ok(x)){set(x);LIVE[k]={asof:String(x.asof||''),ok:String(x.ok||j.upd||''),src:String(x.src||''),url:String(x.url||'')};done.push(k)}}catch(e){}};
+ // 받은 기간과 소득 구간이 이 표에 있는 것일 때만, 그 줄만 바꾼다(수집 자료에는 40년과 50년이 없다).
+ take('bogeum',x=>Array.isArray(x.rows)&&x.rows.length>0&&x.rows.every(r=>Array.isArray(r)&&T.bogeum.v.some(o=>o[0]===r[0])&&num(r[1])),x=>{T.bogeum.v=T.bogeum.v.map(o=>{const r=x.rows.find(r=>r[0]===o[0]);return r?[o[0],r[1]]:o})});
+ take('didim',x=>Array.isArray(x.rows)&&x.rows.length>0&&x.rows.every(r=>Array.isArray(r)&&T.didim.v.some(o=>o[0]===r[0])&&Array.isArray(r[1])&&r[1].length===4&&r[1].every(num)),x=>{T.didim.v=T.didim.v.map(o=>{const r=x.rows.find(r=>r[0]===o[0]);return r?[o[0],o[1],r[1].slice()]:o})});
+ take('loanAvg',x=>num(x.v),x=>{T.loanAvg.v=x.v});
+ take('bond',x=>num(x.v)&&/^\d{4}-\d\d-\d\d$/.test(x.asof||''),x=>{Object.assign(T.bond.v,{rate:x.v,on:x.asof})});
+ for(const k of ['base','cofix','banks'])if(I[k]&&typeof I[k]==='object')LIVE[k]={...I[k]};
+ return done}
+const day=d=>String(d||'').replace(/-/g,'.');
+// 물음표 안에 넣는 한 줄: 기준일 · 근거
+function line(k){const r=T[k];if(!r)return '';const l=LIVE[k];return (l&&l.asof?day(l.asof)+' 기준':day(r.from)+(r.daily?' 기준':' 시행'))+' · '+r.law+(r.state==='wait'?' · 확인 전':'')}
+const api={T,LIVE,apply,line,v:k=>T[k]&&T[k].v,list:()=>[...Object.keys(T).map(k=>({k,...T[k],live:LIVE[k]||null})),
+  // 계산에는 쓰지 않고 참고로만 보이는 값
+  ...(LIVE.base&&num(LIVE.base.v)?[{k:'base',name:'한국은행 기준금리',say:'연 '+LIVE.base.v+'%'+(num(LIVE.base.prev)?' (바로 앞 '+LIVE.base.prev+'%)':''),from:String(LIVE.base.asof||''),law:'한국은행 금융통화위원회 결정',src:/^https:/.test(LIVE.base.url||'')?LIVE.base.url:'https://www.bok.or.kr',seen:String(LIVE.base.ok||'').slice(0,10),state:'ok',daily:1,live:LIVE.base}]:[])]};
+if(typeof module==='object'&&module.exports)module.exports=api;else root.HMRules=api;
+})(typeof window==='object'?window:globalThis);

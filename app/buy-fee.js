@@ -12,7 +12,8 @@
        https://svc.wooribank.com/svc/Dream?withyou=HBNHB0036&cc=c004893%3Ac004893 */
 (function(root){
 'use strict';
-const BOND={rate:13.10519,on:'2026-12-24'};
+const RULE=root.HMRules||(typeof require==='function'?require('./rules.js'):null);
+const BOND=RULE.v('bond');  // 날마다 바뀌는 값. rules.js에서 값과 날짜를 함께 고친다
 // [넘는 값, 기본보수, 넘는 돈의 1만분의 몇]
 const LAW=[[0,21,0],[5000,21,10],[10000,26,9],[30000,44,8],[50000,60,7],[100000,95,5],[200000,145,4],[2000000,865,1]];
 // [이 값부터, 특별시와 광역시, 그 밖] 1천분의 몇
