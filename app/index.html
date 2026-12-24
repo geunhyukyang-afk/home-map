@@ -71,7 +71,7 @@ section[hidden]{display:none}
 .day.today .n{background:var(--blue);color:#fff}
 .day.sel{background:var(--soft)}
 .day i{width:5px;height:5px;border-radius:50%;background:transparent}
-.day i.on{background:var(--sub)}.day i.hot{background:var(--red)}
+.day i.on{background:var(--sub)}.day i.hot{background:var(--red)}.day i.on.dim{background:transparent;box-shadow:inset 0 0 0 1px var(--sub)}
 .hero{margin:16px 0 4px;padding:18px;border-radius:16px;background:var(--blue2)}
 .hero p{margin:0;font-size:14px;color:var(--mid)}
 .hero strong{display:block;font-size:22px;line-height:1.3;margin-top:2px;letter-spacing:-.02em}
@@ -2816,7 +2816,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.408</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.409</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2827,7 +2827,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.408</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.409</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3534,7 +3534,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.408.81cdc7d9fa8a';
+  const installed='v105.409.e03fe133568b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4177,8 +4177,8 @@ function weekNow(){
   const end=add(wk,6);
   const ys=end.getFullYear()!==wk.getFullYear();
   $('range').innerHTML=`<span class="nb">${wk.getFullYear()}년</span> <span class="nb">${wk.getMonth()+1}월 ${wk.getDate()}일 – ${ys?end.getFullYear()+'년 ':''}${ys||end.getMonth()!==wk.getMonth()?end.getMonth()+1+'월 ':''}${end.getDate()}일</span>`;
-  $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(wk,i),k=K(d),ev=on(k);
-    return `<button aria-pressed="${k===sel}" class="day${k===TODAY?' today':''}${k===sel?' sel':''}${d.getDay()===0?' sun':''}" data-d="${k}" aria-label="${mdK(d)} 일정 ${ev.length}건"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span><i class="${ev.some(e=>e.hot)?'hot':ev.length?'on':''}"></i></button>`}).join('');
+  $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(wk,i),k=K(d),ev=on(k),live=ev.filter(e=>!outC(e.x)&&dayBox(e)),past=ev.length-live.length;
+    return `<button aria-pressed="${k===sel}" class="day${k===TODAY?' today':''}${k===sel?' sel':''}${d.getDay()===0?' sun':''}" data-d="${k}" aria-label="${mdK(d)} ${live.length?'접수 일정 '+live.length+'건':past?'발표·계약 '+past+'건':'일정 0건'}"><span class="w">${WD[d.getDay()]}</span><span class="n">${d.getDate()}</span><i class="${live.some(e=>e.hot)?'hot':live.length?'on':past?'on dim':''}"></i></button>`}).join('');
   const cw=K(wk)===K(mon(now));
   const te=(sel?[sel]:cw?[TODAY]:[0,1,2,3,4,5,6].map(i=>K(add(wk,i)))).flatMap(k=>on(k));
   const head=sel?mdK(P(sel)):cw?`오늘 ${mdK(now)}`:`${wk.getMonth()+1}월 ${wk.getDate()}일부터 일주일`;
@@ -4193,7 +4193,7 @@ function weekNow(){
      if(later.length)wend.push([later.length,`<div class="dh">${mdK(d)}</div>`+show(later)]);
      return live.length?`<div class="dh">${mdK(d)}${k===TODAY?'<span>오늘</span>':''}</div>`+show(live):''})(ev.filter(e=>dayBox(e)))}).join('');
   const over=days.flatMap(d=>onDay(K(d))).filter(e=>!pass(e.x)&&apWhere(e.x)&&!outC(e.x)&&dayBox(e)).length;
-  $('agenda').innerHTML=(html||`<p class="empty">${sel?mdK(P(sel))+'에는 일정이 없어요':wend.length?'이번 주에 접수할 일정은 없어요':'이번 주 남은 일정은 없어요'}</p>`)+(wend.length?`<details class="allc" data-k="wk-end"${OPEN.has('wk-end')?' open':''}><summary>접수 끝난 공고 <small>발표·계약 ${wend.reduce((n,x)=>n+x[0],0)}건</small></summary>${wend.map(x=>x[1]).join('')}</details>`:'')+(rmOpen.length?`<button type="button" class="link" id="gorm">전국 무순위·줍줍 접수 일정 ${rmOpen.length}건 보기 ›</button>`:'');if(over)$('agenda').insertAdjacentHTML('beforeend','<button type="button" class="link" data-apout>예산을 넘는 일정 '+over+'건도 보기</button>');WOUT=wout;try{renderRec()}catch{}
+  $('agenda').innerHTML=(html||`<p class="empty">${sel?mdK(P(sel))+(wend.length||wout.length?'에 접수할 일정은 없어요':over?'에 예산 안의 일정은 없어요':'에는 일정이 없어요'):over?'예산 안에 드는 일정은 없어요':wend.length?'이번 주에 접수할 일정은 없어요':'이번 주 남은 일정은 없어요'}</p>`+(over?'<button type="button" class="link" data-apout>예산을 넘는 일정 '+over+'건 보기</button>':''))+(wend.length?`<details class="allc" data-k="wk-end"${OPEN.has('wk-end')?' open':''}><summary>접수 끝난 공고 <small>발표·계약 ${wend.reduce((n,x)=>n+x[0],0)}건</small></summary>${wend.map(x=>x[1]).join('')}</details>`:'')+(rmOpen.length?`<button type="button" class="link" id="gorm">전국 무순위·줍줍 접수 일정 ${rmOpen.length}건 보기 ›</button>`:'');if(over&&html)$('agenda').insertAdjacentHTML('beforeend','<button type="button" class="link" data-apout>예산을 넘는 일정 '+over+'건도 보기</button>');WOUT=wout;try{renderRec()}catch{}
 }
 // ── 이달의 주요 일정: 달력과 같은 공고 자료(D)를 달마다 날짜순으로 적는다. 처음에는 공고마다 가장 가까운 일정 하나, 창에서는 그달의 모든 일정. ──
 let MONTHAT=0,MONTHSC='';
@@ -4257,7 +4257,7 @@ const rentNone=()=>{
 function monthHTML(){
  return batch(()=>{
   const all=monthEvents(monthKey(MONTHAT)).filter(e=>apIs(e.x)),L=monthNear(all,monthMine()),n=innerHeight<760?3:5;
-  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}</h3>${monthNav()}</div>${L.length?mcDays(L.slice(0,n)):`<p>${rentPick()?rentNone():all.length?'조건에 맞는 접수 일정이 없어요':'아직 나온 일정이 없어요'}</p>`}${all.length?`<button type="button" class="mcAll" data-month-all>일정 ${all.length}건 모두 보기</button>`:''}</section>`
+  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}</h3>${monthNav()}</div>${L.length?mcDays(L.slice(0,n)):`<p>${rentPick()?rentNone():all.length?'조건에 맞는 접수 일정이 없어요<br>조건 밖의 일정은 아래에서 모두 볼 수 있어요':'아직 나온 일정이 없어요'}</p>`}${all.length?`<button type="button" class="mcAll" data-month-all>일정 ${all.length}건 모두 보기</button>`:''}</section>`
  })
 }
 // 모두 보기의 갈래. 지역이나 돈을 모르면 그 갈래는 내지 않는다.
@@ -7706,7 +7706,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.408';let isAdmin=false;
+const BUILD='v105.409';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13220,12 +13220,11 @@ function afSheet(){
   ${row('역 종류',`<div class="chips">${ch('strict',1,'배차 짧은 지하철 우선',!!STRICT)}${ch('strict',0,'모든 전철 똑같이',!STRICT)}</div>`)}
 
   </details>
-  <details id="afBuilding"><summary>난방과 건물 종류<small>${AF.heat||AF.mix?[AF.heat===2?'지역난방만':AF.heat&&'개별난방만',AF.mix===1?'오피스텔 있는 건물 빼기':AF.mix===2&&'오피스텔 있는 건물만'].filter(Boolean).join(' · '):'상관없음'}</small></summary>
+  <details id="afBuilding"><summary>건물 종류<small>${AF.mix===1?'오피스텔 있는 건물 빼기':AF.mix===2?'오피스텔 있는 건물만':'상관없음'}</small></summary>
   ${row('오피스텔과 함께 있는 건물',`<div class="chips">${ch('mix',0,'함께 보기',!AF.mix)}${ch('mix',1,'빼기',AF.mix===1)}${ch('mix',2,'이것만',AF.mix===2)}</div><p class="nt">추천에서는 처음부터 빼요. 이 건물의 오피스텔은 집 종류에서 오피스텔을 고르면 보여요.</p>`)}
-  ${row('난방',`<div class="chips">${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',2,'지역난방만',AF.heat==2)}${ch('heat',0,'상관없음',AF.heat==0)}</div>`)}
   </details>
-  <details id="afTaste"><summary>취향 필터<small>${esc(prefSum(AF))}</small></summary>
-  ${row('난방 방식',`<div class="chips">${ch('heat',0,'상관없음',AF.heat==0)}${ch('heat',1,'개별난방만 (지역난방 거르기)',AF.heat==1)}${ch('heat',2,'지역난방만 (개별난방 거르기)',AF.heat==2)}</div><p class="nt">국토교통부 K-apt 공동주택 기본정보의 난방방식 자료로 거릅니다. 난방 방식을 확인하지 못한 집은 '난방 확인'으로 나와요.</p>`)}
+  <details id="afTaste"><summary>난방과 취향 필터<small>${esc(prefSum(AF))}</small></summary>
+  ${row('난방 방식',`<div class="chips">${ch('heat',0,'상관없음',AF.heat==0)}${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',2,'지역난방만',AF.heat==2)}</div><p class="nt">국토교통부 K-apt 공동주택 기본정보의 난방방식 자료로 거릅니다. 난방 방식을 확인하지 못한 집은 '난방 확인'으로 나와요.</p>`)}
   ${row('공식 자료가 없는 취향',`<div class="chips">${PREF.map(([k,t])=>`<button type="button" class="chip sm" data-pref="${k}" aria-pressed="${!!prefGet()[k]}">${t}</button>`).join('')}</div><p class="nt">벌레·동물·커뮤니티 소문·수도·배관 공사 이력은 단지별 공식 API 자료가 없어요. 없는 집을 '없다'고 단정하지 않으려고 자동으로 거르지 않고, 켜 둔 항목은 단지 정보에 '직접 확인'으로 표시해요. 자료가 확인된 난방 방식만 실제로 거릅니다.</p>`)}
   </details>
   <p class="nt">예산은 고른 층의 최근 거래로 계산해요. 그런 거래가 여섯 달 안에 없으면 마지막 거래로 계산하고 알려 드려요. 건물 정보나 교통 자료가 없으면 추가 확인으로 표시해요. 초기화하면 검색 지역은 전국으로 돌아가고 저장한 차량 수는 유지돼요.</p>
@@ -21657,10 +21656,10 @@ html[data-design] body #homeDlg .mixStat>h3{margin:8px 0 0}.mixStat .mixRows>div
 
 /* 가운뎃점으로 잇는 줄: 줄 맨 앞에 오는 점은 왼쪽으로 밀어 잘라 낸다. */
 /* 글 줄(span)에만 건다. 실거래 흐름 그래프의 점 묶음(svg의 g.dots)에 걸리면 빈 점이 모두 숨는다. */
-html body span.dots{display:flex!important;flex-wrap:wrap;align-items:baseline;margin-left:-.9em!important;clip-path:inset(-4px 0 -4px .9em);min-width:0}
-html body span.dots>*{position:relative;display:block!important;margin:0!important;padding:0 0 0 .9em!important;min-width:0;white-space:normal}
-html body span.dots>*::before{content:"·";display:inline-block;width:.9em;margin-left:-.9em;text-align:center;font-weight:400}
-html body span.dots>:empty{display:none!important}
+html body :is(span,p.akv).dots{display:flex!important;flex-wrap:wrap;align-items:baseline;margin-left:-.9em!important;clip-path:inset(-4px 0 -4px .9em);min-width:0}
+html body :is(span,p.akv).dots>*{position:relative;display:block!important;margin:0!important;padding:0 0 0 .9em!important;min-width:0;white-space:normal}
+html body :is(span,p.akv).dots>*::before{content:"·";display:inline-block;width:.9em;margin-left:-.9em;text-align:center;font-weight:400}
+html body :is(span,p.akv).dots>:empty{display:none!important}
 
 /* 온 화면을 덮는 창(세금, 전월세, 등기부)의 머리줄을 마이의 창과 같은 모양으로 */
 html body :is(.taxPage,.deedPage)>header{background:var(--apricot,#FFF1EA)!important;border-bottom:1px solid var(--line,#E8EBEE)!important}
