@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.412</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.413</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.412</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.413</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.412.b34a2508f592';
+  const installed='v105.413.c3d3ad36aa0c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7708,7 +7708,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.412';let isAdmin=false;
+const BUILD='v105.413';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -21270,6 +21270,17 @@ html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offline
 html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapGrip{padding-top:6px;min-height:60px;cursor:default}
 html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapInfoGo{top:8px}
 .tripCard{left:calc(max(0px,50vw - 660px) + 32px);right:auto;width:400px;bottom:96px;max-height:calc(100svh - 300px)}
+}
+/* 넓은 화면(1100 이상): 청약은 이달의 주요 일정을 왼쪽, 주간 달력과 일정을 오른쪽 단에 둔다. 마이는 가운데 단을 조금 넓힌다. 좁은 화면 배치는 그대로다. */
+@media(min-width:1100px){
+main:has(>#p-week:not([hidden])>#mustw:not(:empty,[hidden])){max-width:1120px}
+main:has(>#p-us:not([hidden])){max-width:800px}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>*{grid-column:1/-1;min-width:0}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>.sw2{grid-row:1}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#weekPick{grid-row:2}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#mustw{grid-column:1;grid-row:3/span 5;position:sticky;top:84px}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>:is(.wk,#days,#hero,#agenda,#rec){grid-column:2}
+html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>.wk{grid-row:3}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#days{grid-row:4}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#hero{grid-row:5}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#agenda{grid-row:6}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#rec{grid-row:7}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>.weekEnd{grid-row:8}
 }
 .mapResults:has(.offlineMap) .mapBox{position:relative;top:auto}.mapResults:has(.offlineMap) .mapSheet{margin-top:0;box-shadow:none;border-radius:0}.mapResults:has(.offlineMap) .mapGrip{display:none!important}
 .quietT{margin:20px 2px 8px;font-size:16px;font-weight:700;color:#191F28}
