@@ -15,6 +15,9 @@ test('취득세: 위택스 지방세 미리계산과 같은 값(2026-12-23)',()=
 test('취득세: 생애최초 감면은 200만원까지, 12억 이하, 첫 집만',()=>{
   eq(T.acquire({price:3*E,area:59,first:true}).cut,2000000);
   eq(T.acquire({price:1.5*E,area:59,first:true}).cut,1500000);
+  eq(T.acquire({price:3*E,area:59,first:true,wide:true}).cut,3000000);
+  eq(T.acquire({price:2.5*E,area:59,first:true,wide:true}).cut,2500000);
+  eq(T.acquire({price:3*E,area:59,wide:true}).cut,0);
   eq(T.acquire({price:12*E+M,area:59,first:true}).cut,0);
   eq(T.acquire({price:3*E,area:59,first:true,homes:2}).cut,0);
 });
