@@ -195,7 +195,7 @@ function aroundHTML(a,n,b,I){
   if(!x){first.push(row(label,'<em>'+(ring?'1.5km':'10km')+' 안에 없음</em>',say));continue}
   // 수를 셀 때도 화면에 적는 거리와 같은 눈금으로 끊는다. 1,020m를 "직선 약 1km"라고 적고 "반경 1km 안 없음"이라고 하지 않는다.
   const by=rough?100:50,within=y=>Math.round(y.m/by)*by<=ring,cnt=ring?all.filter(within).length:0,kids=k==='d'?all.find(y=>y.more):null,open=k==='y'?all.filter(y=>within(y)&&y.more).length:0;
-  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳'+(open?' (국공립 '+num(open)+'곳)':''):'없음'):k==='gs'?esc(x.more):'',kids?'소아청소년과 전문의 있음: '+esc(kids.name)+' '+far(kids.m,rough):'',say,w?.length?'':(w?'걸어서 20분이 넘어 직선거리로 적었어요. ':'')+way(a,x,ring?'walk':'car','길찾기로 확인')].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):far(x.m,rough)));
+  first.push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳'+(open?' (국공립 '+num(open)+'곳)':''):'없음'):k==='gs'?esc(x.more):'',kids?(kids===x?'소아청소년과 전문의가 있는 곳이에요':'소아청소년과 전문의 있음: '+esc(kids.name)+' '+far(kids.m,rough)):'',say,w?.length?'':(w?'걸어서 20분이 넘어 직선거리로 적었어요. ':'')+way(a,x,ring?'walk':'car','길찾기로 확인')].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):far(x.m,rough)));
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
