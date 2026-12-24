@@ -31,43 +31,42 @@ def reduce(rows,places):
     if stats['no place']>stats['rows']*.01:raise ValueError('too many unplaced prices '+str(dict(stats)))
     return out,base.pop(),dict(stats)
 
-RULE=2  # raise when attach changes, so the same edition is sorted again
+RULE=3  # raise when attach changes, so the same edition is sorted again
 
 def attach(groups,homes):
-    """Give each complex its own prices by lot and printed name. Two complexes with one key get none,
-    and neither does one whose priced homes differ from its household count by more than 5% (or two homes).
+    """Give each complex its own prices by lot and printed name, when the priced homes are its household count
+    within 5% (or two homes). Two complexes with one key get none. A complex whose lot could not be read is known
+    by its name alone, so it must be the only complex of that name in its town.
 
-    A large complex is priced building by building under several lots, so no one lot holds all of its homes.
-    It takes every unused group of its own name in its own town, but only when its own lot is one of them,
-    no other complex there has that name, and together they hold its household count."""
+    What is left is tried two more ways, each only for a complex whose own lot and name carry prices:
+    - A large complex is priced building by building under several lots. It takes every unused group of its name
+      in its town when no other complex there has that name and together they are exactly its household count.
+    - Rented homes are not priced, so a complex with some has fewer priced homes than households. It takes the
+      prices of its own lot when they cover at least half of it. The app says how many homes were priced."""
     owner=collections.defaultdict(list);named=collections.Counter()
     for towns in homes.values():
         for code,(_,rows) in towns.items():
             for r in rows:
-                named[(code,r[1])]+=1
-                if r[0]:owner[(code,r[0],r[1])].append((r[7],r[4]))
-    out=collections.defaultdict(dict);missed=households=0;spare=collections.defaultdict(dict)
-    count=lambda areas:sum(a[0] for a in areas.values())
-    for key,areas in groups.items():
-        ids=owner.get(key,());n=count(areas)
-        if len(ids)!=1 or not close(n,ids[0][1]):
-            missed+=n
-            if key[2]:spare[key[0],key[2]][key[1]]=areas
-            continue
-        households+=n
-        out[key[0][:5]][ids[0][0]]=[[a,*v] for a,v in sorted(areas.items())]
+                named[code,r[1]]+=1
+                if r[0] or r[1]:owner[code,r[0],r[1]].append((r[7],r[4]))
+    out=collections.defaultdict(dict);spare=collections.defaultdict(dict);count=lambda areas:sum(a[0] for a in areas.values())
+    def give(code,no,areas):out[code[:5]][no]=[[a,*v] for a,v in sorted(areas.items())]
+    for (code,l,name),areas in groups.items():
+        ids=owner.get((code,l,name),())
+        if len(ids)==1 and close(count(areas),ids[0][1]) and (l or named[code,name]==1):give(code,ids[0][0],areas)
+        elif l and name:spare[code,name][l]=areas
     for (code,name),lots in spare.items():
-        mine=[owner[code,l,name] for l in lots if len(owner.get((code,l,name),()))==1]
-        if named[code,name]!=1 or len(mine)!=1 or len(lots)<2:continue
-        (no,units),=mine[0];n=sum(map(count,lots.values()))
-        if not close(n,units):continue
-        whole={}
-        for areas in lots.values():
-            for a,(c,low,high) in areas.items():
-                w=whole.setdefault(a,[0,low,high]);w[0]+=c;w[1]=min(w[1],low);w[2]=max(w[2],high)
-        households+=n;missed-=n
-        out[code[:5]][no]=[[a,*v] for a,v in sorted(whole.items())]
-    return dict(out),households,missed
+        mine=[(l,*owner[code,l,name][0]) for l in lots if len(owner.get((code,l,name),()))==1]
+        if named[code,name]==1 and len(mine)==1 and len(lots)>1 and sum(map(count,lots.values()))==mine[0][2]:
+            whole={}
+            for areas in lots.values():
+                for a,(c,low,high) in areas.items():
+                    w=whole.setdefault(a,[0,low,high]);w[0]+=c;w[1]=min(w[1],low);w[2]=max(w[2],high)
+            give(code,mine[0][1],whole);continue
+        for l,no,units in mine:
+            if units<=2*count(lots[l])<2*units:give(code,no,lots[l])
+    households=sum(a[1] for t in out.values() for areas in t.values() for a in areas)
+    return dict(out),households,sum(map(count,groups.values()))-households
 
 def close(n,units):return abs(n-units)<=max(2,units*.05)
 

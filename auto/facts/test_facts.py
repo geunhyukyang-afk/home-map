@@ -187,7 +187,7 @@ class Prices(unittest.TestCase):
         g,_,_=prices.reduce(rows,P);homes,_,_=build.homes([home()],P)
         out,n,missed=prices.attach(g,homes)
         self.assertEqual((n,missed),(8,0));self.assertEqual(out['11110']['1'],[[59.5,7,9000,13000],[84.0,1,20000,20000]])
-        # The homes must add up, the complex's own lot must be one of the lots, and no other complex there may share the name.
+        # The homes must add up exactly, the complex's own lot must be one of the lots, and no other complex there may share the name.
         elsewhere=dict(주소='서울특별시 종로구 청운동 30',필지고유번호='1111010100100300000 ')
         for homes in ([home(세대수='12')],[home(**elsewhere)],[home(),home(단지고유번호='2',**elsewhere)]):
             table,_,_=build.homes(homes,P)
@@ -195,6 +195,26 @@ class Prices(unittest.TestCase):
         said=list(prices.explain(g,table,{}))
         self.assertIn('연립·다세대 · 제 지번 호수가 적음, 같은 이름 단지가 또 있음: 1곳 8세대',said)
         self.assertIn('    청운동 30 가 8세대, 제 지번 0호, 같은 이름 2필지 8호',said)
+    def test_complex_with_rented_homes_keeps_the_prices_of_its_own_lot(self):
+        g,_,_=prices.reduce([self.row(공시가격=str(n*10000000)) for n in range(10,17)],P)
+        for units,n in (('10',7),('14',7),('15',0),('4',0)):
+            homes,_,_=build.homes([home(세대수=units)],P);out,got,missed=prices.attach(g,homes)
+            self.assertEqual((got,missed),(n,7-n),units)
+        self.assertEqual(out,{});homes,_,_=build.homes([home(세대수='10')],P)
+        self.assertEqual(prices.attach(g,homes)[0]['11110']['1'],[[59.5,7,10000,16000]])
+        # Two complexes with one lot and name still get none, and neither does a group with no name.
+        homes,_,_=build.homes([home(세대수='10'),home(단지고유번호='2',세대수='10')],P);self.assertEqual(prices.attach(g,homes),({},0,7))
+        bare,_,_=prices.reduce([self.row(단지명='') for n in range(7)],P);homes,_,_=build.homes([home(세대수='10',단지명_공시가격='')],P)
+        self.assertEqual(prices.attach(bare,homes),({},0,7))
+    def test_complex_without_a_lot_is_known_by_its_name_alone(self):
+        none=dict(주소='서울특별시 종로구 청운동',필지고유번호='1111010100100000000 ')
+        g,_,_=prices.reduce([self.row(본번='0',부번='0')]*8,P);homes,_,_=build.homes([home(**none)],P)
+        self.assertEqual(homes['11110']['1111010100'][1][0][0],'')
+        self.assertEqual(prices.attach(g,homes)[1:],(8,0))
+        # Not when another complex in the town has that name, and not when it has no name.
+        homes,_,_=build.homes([home(**none),home(단지고유번호='2')],P);self.assertEqual(prices.attach(g,homes),({},0,8))
+        bare,_,_=prices.reduce([self.row(본번='0',부번='0',단지명='')]*8,P);homes,_,_=build.homes([home(**none,단지명_공시가격='')],P)
+        self.assertEqual(prices.attach(bare,homes),({},0,8))
 class Floors(unittest.TestCase):
     def test_unknown_floors_are_left_out(self):
         homes,_,_=build.homes([home(동수='3'),home(단지고유번호='2'),home(단지고유번호='3')],P)
