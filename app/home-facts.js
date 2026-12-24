@@ -161,6 +161,7 @@ function buildingHTML(a,b){
  if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'',d(r[4])+' 기준'].filter(Boolean).join(' · ')+'<br>지금 단계는 구청이나 조합에 확인하세요.'))}
  if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>','관리사무소가 적은 번호예요.'));
  if(b.desk?.[1])out.push(webRow(b.desk[1]));
+ if(b.desk?.[6]>0)out.push(row('소독','한 해 '+num(b.desk[6])+'번',(b.desk[7]?esc(b.desk[7])+'. ':'')+'관리사무소가 적은 값이에요.'));
  if(m?.ev)out.push(row('전기차 충전',num(m.ev)+'대'));
  if(m?.run)out.push(row('관리 방식',esc(m.run),m.cctv?'CCTV '+num(m.cctv)+'대':''));
  // 복리시설과 운동시설 두 칸에 같은 말(기타)이 따로 적힌 단지가 있어 한 번만 적는다.
@@ -223,7 +224,7 @@ const fold=(a,k,t,html)=>'<details data-hf-fold="'+k+'"'+(OPEN.has(k)?' open':''
 document.addEventListener('toggle',e=>{const k=e.target?.dataset?.hfFold;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 function sources(a,b,n,I){
  const day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.'),li=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 기준)</li>':'';
- return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+(b.renew?li('renew','재건축·재개발 단계'):'')+(b.desk?.length>1?li('office','홈페이지, 관리사무소가 적은 걷는 시간'):'')+
+ return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+(b.renew?li('renew','재건축·재개발 단계'):'')+(b.desk?.slice(1).some(Boolean)?li('office','홈페이지, 소독 횟수, 관리사무소가 적은 걷는 시간'):'')+
   (n?li('stations','역')+li('schools','학교')+li('kinder','유치원')+li('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집은 아직 넣지 못했어요.</li></ul>')
 }
 
