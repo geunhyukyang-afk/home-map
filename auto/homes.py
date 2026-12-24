@@ -43,16 +43,46 @@ def other(a,b):
     if p and q:return not p&q
     u,v=bare(a),bare(b);return not u or not v or not (u in v or v in u)
 
+def alike(p,q):return abs(p-q)<=max(5,p*.05)
+
+def towns(e):
+    """Legal-town codes of the complex: the app's townCodes (home-facts.js)."""
+    words=e['rg'].split(' ');last=words[-1];dong=' '.join(words[2:])
+    hits=[(c,v) for c,v in table('homes',e['sg']).items() if v[0].split(' ')[-1]==last]
+    if len({v[0] for _,v in hits})>1:
+        # Two towns of one name in a district (화원읍 본리리, 옥포읍 본리리): the region text decides, else the one town that has the lot.
+        named=[h for h in hits if h[1][0]==dong];lot=[h for h in hits if any(r[0]==e.get('jb') for r in h[1][1])]
+        hits=named or (lot if len(lot)==1 else [])
+    return {c for c,_ in hits}
+
+def twin(m,e,codes):
+    """The office carries the exact name and size of a registered complex on another lot of the town: it is that complex's office
+    (e편한세상 평내 메트로원 typed on lot 661 belongs to lot 667)."""
+    homes=table('homes',e['sg'])
+    return bool(m.get('hh')) and any(r[0]!=e.get('jb') and r[4] and alike(r[4],m['hh']) and plain(r[1])==plain(m['n']) for c in codes for r in homes[c][1])
+
+def named(e,codes,hh):
+    """An office typed on another lot than the sale reports use (rebuilt complexes, 산 lots: 서초그랑자이 is sold on 1757, its office says 1335).
+    Linked only when it is the one office of the town with exactly this name and the same number of homes; a complex newer than the
+    register, whose homes are not known, needs the same year built. The rule is the app's (home-facts.js)."""
+    me=plain(e['n']);rows=[m for m in table('managed',e['sg']) or [] if m['b'] in codes and plain(m['n'])==me] if len(me)>1 else []
+    if len(rows)!=1:return None
+    m=rows[0];year=int(str(m.get('u') or '0')[:4] or 0)
+    same=alike(hh,m['hh']) if hh and m.get('hh') else bool(e.get('yr') and year and abs(e['yr']-year)<=1)
+    return m if same else None
+
 def care(e,x=None):
     """Heating and parking reported by the management office. Used only when one complex has this town and lot.
-    An office of another complex on the lot is left out (장미3차 where the register has 장미2차): it answers for under two thirds
-    of the registered homes (`x`), was built in another month and carries another name. The rule is the app's (home-facts.js)."""
-    last=e['rg'].split(' ')[-1];codes={c for c,(name,_) in table('homes',e['sg']).items() if name.split(' ')[-1]==last}
+    An office of another complex on the lot is left out (장미3차 where the register has 장미2차): it carries another name and either
+    answers for under two thirds of the registered homes (`x`) and was built in another month, or is the `twin` of a complex on another lot.
+    Without an office on the lot the one of the same name is used (`named`). The rules are the app's (home-facts.js)."""
+    codes=towns(e)
     rows=[m for m in table('managed',e['sg']) or [] if m['b'] in codes and m['l']==e.get('jb')]
     if len(rows)>1:rows=[m for m in rows if plain(m['n'])==plain(e['n'])]
     m=rows[0] if len(rows)==1 else None
-    if m and x and m.get('hh') and x[4] and m['hh']*1.5<x[4] and m.get('u') and x[5] and m['u']!=x[5] and other(m['n'],e['n']) and other(m['n'],x[1]):return None
-    return m
+    if m and other(m['n'],e['n']) and other(m['n'],x[1] if x else e['n']) and (
+        bool(x and m.get('hh') and x[4] and m['hh']*1.5<x[4] and m.get('u') and x[5] and m['u']!=x[5]) or twin(m,e,codes)):m=None
+    return m or named(e,codes,x[4] if x else None)
 
 def count(m,x,top,sg):
     """Homes the office answers for. Offices type the number by hand and some are wrong (9 for 554, 2610 for 261):
@@ -60,17 +90,21 @@ def count(m,x,top,sg):
     Then, and when the number needs more than fifty homes on every floor of every building, the register's count is used."""
     fee=table('fees',sg).get(m.get('k'));n=m.get('hh') or 0
     if isinstance(fee,list) and len(fee)>7 and fee[7]:return fee[7]
-    if not n or fee==0 or m.get('d') and top>=5 and n>max(m['d'],x[3] or 0)*top*50:return x[4] or 0
+    if not n or fee==0 or m.get('d') and top>=5 and n>max(m['d'],x[3] or 0 if x else 0)*top*50:return x[4] or 0 if x else 0
     return n
 
 def attach(e,villa=False):
     for k in ('hh','top','tlo','mx','heat','park'):e.pop(k,None)
     if mixed(e):e['mx']=1
     x=find(e,villa)
-    if not x:return False
-    if x[4]:e['hh']=x[4]
     m=None if villa else care(e,x)
     if m and re.match('(개별|지역|중앙)난방$',m.get('heat') or ''):e['heat']=m['heat']
+    if not x:
+        # A complex newer than the register has only what its own office reports.
+        n=count(m,None,(m.get('top') or 0) if (m.get('top') or 0)<=85 else 0,e['sg']) if m else 0
+        if n and m.get('park') and m['park']/n<=6:e['park']=int(m['park']*100/n)/100
+        return False
+    if x[4]:e['hh']=x[4]
     h=table('floors',e['sg']).get(x[7])
     # Spaces per household, rounded down so that it never looks roomier than reported. The spaces are divided by the homes
     # the same office answers for. Above six a home the lot is shared with shops or a number was typed wrong, so nothing is written.

@@ -9,6 +9,16 @@ assert.strictEqual(T.onFoot(6),'걸어서 약 6분');
 const rows=[{b:'1',l:'5',n:'가아파트'},{b:'1',l:'5',n:'나'}];
 assert.strictEqual(T.managedOf({jb:'5',n:'가'},['1'],rows).n,'가아파트');assert.strictEqual(T.managedOf({jb:'5',n:'다'},['1'],rows),null);
 assert.deepStrictEqual(T.townCodes({rg:'경기 가시 나동'},{1:['나동'],2:['다동']}),['1']);
+// 한 시군구에 이름이 같은 리가 둘이면 지역 이름으로 가리고, 못 가리면 그 지번의 단지가 한 곳에만 있을 때 그곳으로 본다
+{const two={1:['화원읍 본리리',[['113-1','가']]],2:['옥포읍 본리리',[['2590','나']]],3:['가동',[]]};
+ assert.deepStrictEqual(T.townCodes({rg:'대구 달성군 본리리',jb:'113-1'},two),['1']);assert.deepStrictEqual(T.townCodes({rg:'대구 달성군 본리리',jb:'9'},two),[]);
+ assert.deepStrictEqual(T.townCodes({rg:'대구 달성군 화원읍 본리리',jb:'9'},two),['1'])}
+// 지번이 다른 관리사무소 자료는 같은 법정동에 이름이 꼭 같은 것이 하나뿐이고 세대수가 같을 때만 잇는다. 세대수를 모르는 새 단지는 지은 해가 같아야 한다
+{const N=T.namedOffice,L=[{b:'1',l:'1335',n:'서초그랑자이',hh:1446,u:'202106'},{b:'1',l:'9',n:'현대아파트',hh:300,u:'199001'},{b:'1',l:'10',n:'현대',hh:500,u:'199501'},{b:'2',l:'7',n:'한빛',hh:100,u:'200001'}];
+ assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,1446).l,'1335');assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,900),null);
+ assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2021},['1'],L,null).l,'1335');assert.strictEqual(N({n:'서초그랑자이',jb:'1757',yr:2018},['1'],L,null),null);
+ assert.strictEqual(N({n:'현대',jb:'3',yr:1990},['1'],L,300),null);assert.strictEqual(N({n:'한빛',jb:'3',yr:2000},['1'],L,100),null);
+ assert.strictEqual(N({n:'(1)',jb:'3'},['1'],[{b:'1',l:'5',n:'1',hh:10}],10),null)}
 // 없는 값은 지어내지 않고 확인 필요에 모은다
 const none={base:null,m:null,l:null,fee:null,floor:null,soon:true},villa={ty:'빌라',n:'가',ar:50};
 assert(/확인 필요.*난방.*받는 중/s.test(T.buildingHTML(villa,none)));assert(/확인 필요/.test(T.storyHTML(villa,none,null)));
@@ -84,12 +94,19 @@ assert(/약국<\/dt>.*직선 약 1km.*반경 1km 안 1곳/s.test(T.aroundHTML(at
  // 사람이 적다가 틀린 층수(지하 21층, 200층)는 적지 않는다
  const typo=T.buildingHTML({n:'가'},{...none,soon:false,m:{k:'A',hh:100,top:200,low:21}});assert(!/200층|지하 21층/.test(typo)&&/확인 필요.*층수/s.test(typo));
  assert(/지하 3층까지/.test(T.buildingHTML({n:'가'},{...none,soon:false,m:{k:'A',hh:100,top:20,low:3}})))}
+// 관리사무소 자료와 건축물대장이 둘 다 있으면 관리사무소가 적지 않은 칸을 대장 값으로 채우고, 구조는 대장을 따른다
+{const both=T.buildingHTML({n:'가'},{...none,soon:false,m:{k:'A',hh:100,top:10,frame:'철골철근콘크리트구조',hall:'계단식',park:120},l:{lift:4,frame:'철근콘크리트구조',quake:1,hh:100,park:90}});
+ assert(/승강기<\/dt><dd>4대/.test(both)&&/구조<\/dt><dd>철근콘크리트<small>계단식 · 내진설계 적용/.test(both)&&/주차<\/dt><dd>120대/.test(both),both)}
 // 같은 지번의 다른 단지 관리사무소는 잇지 않는다: 세대수가 3분의 2가 안 되고, 지은 달이 다르고, 이름도 다른 단지일 때만
 {const O=T.otherHome,reg=(hh,built,name)=>({hh,built,name});
  assert(O({n:'장미3차',hh:120,u:'197908'},reg(1302,'198408','장미2'),{n:'장미2'}));
  assert(O({n:'양지마을 금호 6단지 아파트',hh:158,u:'199204'},reg(918,'199303','양지마을(1단지)(금호)'),{n:'양지마을(금호1)'}));
  assert(O({n:'밀양대우아파트',hh:450,u:'199406'},reg(950,'199905','유성청구타운'),{n:'유성청구타운'}));
  assert(O({n:'월성삼정그린코아카운티',hh:202,u:'202206'},reg(1392,'202204','월성삼정그린코아에듀파크'),{n:'월성삼정그린코아에듀파크'}));
+ // 이름과 세대수가 다른 지번의 단지와 꼭 같은 관리사무소는 그 단지의 것이다. 두 단지를 함께 맡아 세대수가 다르면 그대로 잇는다
+ {const homes={1:['평내동',[['661','평내호평역대명루첸포레스티움',1,8,1008,'202006','','A'],['667','e편한세상평내메트로원',1,10,1108,'202206','','B'],['973','일산동문(3)',1,3,222,'199710','','C']]]};
+  assert(O({n:'e편한세상 평내 메트로원',hh:1108,u:'202206'},reg(1008,'202006','평내호평역대명루첸포레스티움'),{n:'평내호평역대명루첸포레스티움',jb:'661'},['1'],homes));
+  assert(!O({n:'일산동문(3)',hh:889,u:'199710'},reg(667,'199710','일산동문(2)'),{n:'일산동문(2)',jb:'960-6'},['1'],homes))}
  // 단지의 일부(2단지, 임대동, B동)나 세대수만 잘못 적은 같은 단지는 잇는다
  assert(!O({n:'평화주공2단지아파트',hh:1350,u:'199110'},reg(2118,'199204','평화주공1,2'),{n:'평화주공1,2'}));
  assert(!O({n:'왕십리텐즈힐1단지(임대)',hh:333,u:'201504'},reg(1369,'201504','텐즈힐(1단지)'),{n:'텐즈힐(1단지)'}));
