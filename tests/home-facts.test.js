@@ -79,6 +79,8 @@ assert.strictEqual(T.webRow('javascript:alert(1)')+T.webRow('http://a.co.kr/"x')
 const desk={...none,soon:false,m:{k:'A',tel:'02-722-4433'},desk:['2612','http://seohan1.aptner.com',1,2,'신림선','서원역']},dh=T.buildingHTML({n:'가'},desk);
 assert(dh.indexOf('관리사무소</dt>')<dh.indexOf('홈페이지</dt>')&&!/홈페이지/.test(th));
 // 버스는 관리사무소가 적은 걷는 시간을 덧붙이고, 지하철은 잰 값이 없을 때만 덧붙인다
+// 소독 횟수는 관리사무소가 적었을 때만 보이고, 0이면 줄이 없다
+assert(/소독<\/dt><dd>한 해 8번<small>분무식, 독이식\. 관리사무소가 적은 값이에요\./.test(T.buildingHTML({n:'가'},{...desk,desk:['2612','',0,0,'','',8,'분무식, 독이식']}))&&!/소독/.test(T.buildingHTML({n:'가'},{...desk,desk:['2612','',0,0,'','',0]}))&&!/소독/.test(dh));
 const bh=T.aroundHTML(at,{...some,got:{...got,b:[{name:'가정류장',m:120,ll:[37.501,127]}]}},desk);
 assert(/버스정류장.*관리사무소가 적은 값: 걸어서 5분 안/s.test(bh)&&!/신림선/.test(bh));
 window.X_stnText=()=>'';const rh=T.aroundHTML(at,some,desk);window.X_stnText=()=>'가역 걸어서 약 8분';

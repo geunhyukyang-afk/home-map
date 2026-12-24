@@ -366,14 +366,16 @@ class Run:
         have={k:v for f in (OUT/'office').glob('*.json') for k,v in json.loads(f.read_text()).items() if k in where}
         month=self.now.strftime('%y%m');year=f'{self.now.year-1:04d}'[2:]+f'{self.now.month:02d}';old=self.index.get('office',{})
         work=office.queue(sizes,have,year)[:budget]
-        got,why=office.gather(office.caller(key),work,month,seconds);have.update(got)
+        # A complex asked before pest control was read keeps its homepage and is asked only for the rest.
+        known={k:(v[1] if len(v)>1 else '') for k,v in have.items() if len(v)<office.FULL}
+        got,why=office.gather(office.caller(key),work,month,seconds,known=known);have.update(got)
         hosts=office.common(have.values(),old.get('fronts',()));groups={}
         for k,v in sorted(have.items()):groups.setdefault(where[k],{})[k]=office.published(v,hosts)
         if got or not (OUT/'office').exists():replace('office',groups)
         rows=[r for g in groups.values() for r in g.values()];n=lambda i:sum(1 for r in rows if len(r)>i and r[i])
-        self.done('office',asOf=self.day if got else old.get('asOf',self.day),listed=len(where),total=len(have),web=n(1),bus=n(2),rail=n(3),fronts=hosts,
+        self.done('office',asOf=self.day if got else old.get('asOf',self.day),listed=len(where),total=len(have),web=n(1),bus=n(2),rail=n(3),pest=n(6),fronts=hosts,
             source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15058453/openapi.do',note='관리사무소가 적은 값. 단지마다 따로 물어 여러 날에 걸쳐 채움')
-        return f'이번 {len(got)}/{len(work)} 누적 {len(have)}/{len(where)}, 홈페이지 {n(1)}, 버스 {n(2)}, 지하철 {n(3)}, 못 받은 까닭 {why}'
+        return f'이번 {len(got)}/{len(work)} 누적 {len(have)}/{len(where)}, 홈페이지 {n(1)}, 버스 {n(2)}, 지하철 {n(3)}, 소독 {n(6)}, 못 받은 까닭 {why}'
     def ledger(self,budget,seconds):
         """Register facts for the homes without a management office. A day allows a limited number of calls, so the first round takes days."""
         key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
