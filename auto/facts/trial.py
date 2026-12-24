@@ -88,3 +88,26 @@ elif part=='kapt':
     show('홈페이지 있음',sum(1 for g in got if (g['url'] or '').strip()),[g['url'] for g in got if (g['url'] or '').strip()][:12])
     show('역 이름 있음',sum(1 for g in got if (g['stn'] or '').strip()),[g['stn'] for g in got if (g['stn'] or '').strip()][:12])
     (O/f'kapt{n}.json').write_text(json.dumps(got,ensure_ascii=False))
+elif part=='cc2':
+    # 어린이집정보공개포털의 자료별 상세 화면(신청 단추, 내려받는 방법)을 받아 읽는다.
+    import http.cookiejar
+    op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def ask(url,form=None):
+        req=urllib.request.Request(url,urllib.parse.urlencode(form).encode() if form else None,headers={'User-Agent':'Mozilla/5.0','Accept-Language':'ko','Referer':'https://info.childcare.go.kr/info/oais/openapi/OpenApiSlL.jsp'})
+        try:
+            with op.open(req,timeout=40) as r:return r.read()
+        except Exception as e:return ('ERR '+type(e).__name__+' '+str(getattr(e,'code',''))).encode()
+    ask('https://info.childcare.go.kr/info/oais/openapi/OpenApiSlL.jsp')
+    for seq in ('84','82','79','63','62'):
+        t=ask('https://info.childcare.go.kr/info/oais/openapi/OpenApiInfoSl.jsp',dict(flag='VIEW',total='42',offset='',limit='10',serviceType='',serviceName='',svcseq=seq,appdiv=''))
+        (O/f'view{seq}.html').write_bytes(t);show(seq,len(t),t[:40])
+elif part=='office':
+    # 관리사무소가 적은 홈페이지와 걷는 시간을 실제로 받아 첫 자료를 만든다.
+    sys.path.insert(0,'auto/facts');import office
+    where={r['k']:f.stem for f in sorted(Path('app/facts/managed').glob('*.json')) for r in json.loads(f.read_text())}
+    have={k for f in Path('app/facts/office').glob('*.json') for k in json.loads(f.read_text())}
+    todo=sorted((k for k in where if k not in have),key=lambda k:k[::-1]);work=todo[n-1::4][:1000]
+    a=time.time();got,why=office.gather(office.caller(KEY),work,'2612',1500)
+    show('곳',len(got),'/',len(work),'걸린 시간',round(time.time()-a),'못 받은 까닭',why)
+    show('홈페이지',sum(1 for r in got.values() if len(r)>1 and r[1]),'버스',sum(1 for r in got.values() if len(r)>2 and r[2]),'지하철',sum(1 for r in got.values() if len(r)>3 and r[3]))
+    (O/f'office{n}.json').write_text(json.dumps(got,ensure_ascii=False,separators=(',',':')))
