@@ -65,9 +65,12 @@ const th=T.buildingHTML({n:'가'},{...none,m:{k:'A',tel:'02-722-4433'}});assert(
 assert(/교과 학원<\/dt><dd[^>]*>(<span>)?가수학.*반경 1km 안 1곳/s.test(T.aroundHTML(at,{...some,got:{...got,a:[{name:'가수학',m:200,ll:[37.501,127]},{name:'나영어',m:1300,ll:[37.51,127]}]}},none)));
 // 유치원은 가까운 곳과 반경 1km 안의 수, 그중 국공립 수를 적는다. 자료를 못 받았으면 없다고 하지 않는다
 const kg={...some,kinder:true,got:{...got,y:[{name:'가유치원',m:300,ll:[37.502,127],more:1},{name:'나유치원',m:800,ll:[37.507,127]},{name:'다유치원',m:1400,ll:[37.512,127],more:1}]}},kh=T.aroundHTML(at,kg,none);
-assert(/유치원<\/dt><dd[^>]*>(<span>)?가유치원.*반경 1km 안 2곳 \(국공립 1곳\).*직선 약 300m/s.test(kh),kh);
+assert(/유치원<\/dt><dd[^>]*>(<span>)?가유치원.*직선 약 300m.*반경 1km 안 2곳 \(국공립 1곳\)/s.test(kh),kh);
+// 자주 보는 여섯 가지만 먼저 보이고 나머지는 접힌다. 직선거리는 그곳까지의 길찾기 링크이고 "길찾기로 확인" 줄은 되풀이하지 않는다.
+assert(/공원<\/dt>.*<details data-hf-fold="rest"><summary>주변 시설 12가지 더 보기<\/summary><dl><div><dt>유치원/s.test(kh)&&/<a href="walk">직선 약 300m<\/a>/.test(kh)&&!/<br>길찾기|>길찾기로 확인 ↗/.test(kh),kh);
 assert(/유치원<\/dt><dd><em>1\.5km 안에 없음/.test(T.aroundHTML(at,{...some,kinder:true},none))&&/확인 필요<\/dt><dd><em>[^<]*유치원/.test(T.aroundHTML(at,some,none)));
-assert(kh.indexOf('유치원</dt>')<kh.indexOf('초등학교</dt>'));
+// 유치원은 접힌 줄의 맨 앞에 온다(초등학교는 먼저 보이는 여섯 가지에 든다).
+assert(kh.indexOf('초등학교</dt>')<kh.indexOf('data-hf-fold="rest"')&&kh.indexOf('data-hf-fold="rest"')<kh.indexOf('유치원</dt>'));
 // 칸 자료에 아직 없는 종류는 없다고 하지 않고 확인 필요로 남긴다
 const part=T.aroundHTML(at,{got:{},ok:true,schools:true,big:true,kinder:true},none,{near:{count:{p:5}}});
 assert(/약국<\/dt><dd><em>1\.5km 안에 없음/.test(part)&&!/교과 학원<\/dt><dd><em>1\.5km 안에 없음/.test(part)&&/확인 필요<\/dt><dd><em>[^<]*교과 학원/.test(part));
