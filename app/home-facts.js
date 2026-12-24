@@ -153,7 +153,8 @@ function buildingHTML(a,b){
  need('주차',v.park?num(v.park)+'대':v.each?'한 집에 '+v.each+'대':'',v.park&&v.each?'한 집에 '+v.each+'대'+(v.wide&&v.own?' ('+whose+' '+num(v.wide)+'세대 기준)':''):v.park&&v.crowd?'세대수에 비해 많아요. 상가나 오피스텔과 함께 쓰는지, 잘못 적힌 값인지 확인하세요.':'');
  need('난방',v.heat?esc(v.heat):'');
  need('승강기',v.lift?num(v.lift)+'대':v.lift===0?'없음':'',v.lift===0?'건축물대장에 적힌 것이 없어요.':'');
- need('구조',v.frame?esc(v.frame):'',[m?.hall&&esc(m.hall),l?.quake&&'내진설계 적용'].filter(Boolean).join(' · '));
+ // 뼈대 구조가 없어도 관리사무소가 적은 복도 유형(계단식, 복도식)이 있으면 그것을 보인다.
+ need('구조',v.frame?esc(v.frame):m?.hall?esc(m.hall)+' (K-apt)':'',[v.frame&&m?.hall&&esc(m.hall),l?.quake&&'내진설계 적용'].filter(Boolean).join(' · '));
  need('건설사',m?.by?esc(m.by):'');
  // 세대수가 맞지 않아 나눌 수 없는 단지는 줄을 없애지 않고 까닭을 적는다.
  if(v.unsure)out.push(row('관리비','확인 필요','관리사무소 자료의 세대수가 맞지 않아 한 집당 값을 셈하지 못했어요. 집을 볼 때 물어보세요.'));
@@ -228,9 +229,12 @@ const OPEN=new Set();
 const fold=(a,k,t,html)=>'<details data-hf-fold="'+k+'"'+(OPEN.has(k)?' open':'')+'><summary>'+t+'</summary>'+html+'</details>';
 document.addEventListener('toggle',e=>{const k=e.target?.dataset?.hfFold;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 function sources(a,b,n,I){
- const day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.'),li=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 기준)</li>':'';
+ const day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.'),li=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 기준)</li>':'',
+  // 주변 자료의 날짜는 여러 자료를 한꺼번에 받은 날이다. 상가 자료의 기준 달은 위치 자료와 같은 판이라 따로 밝힌다.
+  shop=String(I?.spots?.asOf||'').replace(/^(\d{4})(\d\d)$/,(m,y,mm)=>y+'.'+(+mm)),
+  got=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 받음'+(shop?', 상가 자료는 '+esc(shop)+' 기준':'')+')</li>':'';
  return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+(b.renew?li('renew','재건축·재개발 단계'):'')+(b.desk?.slice(1).some(Boolean)?li('office','홈페이지, 소독 횟수, 관리사무소가 적은 걷는 시간'):'')+
-  (n?li('stations','역')+li('schools','학교')+li('kinder','유치원')+li('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집은 아직 넣지 못했어요.</li></ul>')
+  (n?li('stations','역')+li('schools','학교')+li('kinder','유치원')+got('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집은 아직 넣지 못했어요.</li></ul>')
 }
 
 // ── 채우기 ──
