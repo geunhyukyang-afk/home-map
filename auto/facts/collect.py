@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,kapt,ledger,near,prices,spots,stations,zones;from .places import Places
-else:import build,kapt,ledger,near,prices,spots,stations,zones;from places import Places
+if __package__:from . import build,kapt,ledger,near,prices,renew,spots,stations,zones;from .places import Places
+else:import build,kapt,ledger,near,prices,renew,spots,stations,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -255,10 +255,25 @@ class Run:
             source='국토교통부 통계누리(국토교통부, 미분양주택현황보고)',license='상업적 이용 가능, 출처 표시',url='https://stat.molit.go.kr/portal/cate/statView.do?hRsId=32&hFormId=2082')
         return f'{month} {len(rows)}곳 {sum(r[2] for r in rows):,}호'
 
+    def renewal(self):
+        """Stages of reconstruction zones. They have neither a position nor a code, so only complexes named without doubt get one."""
+        pk,mine='15160169','15155703';eds=versions(pk);day=max(eds);homes=self.index.get('homes',{}).get('edition');old=self.index.get('renew',{})
+        if self.same('renew',day) and old.get('homes')==homes and not self.due('renew',7):return
+        uddi=newest(pk);country=renew.national(download(pk,uddi));page=get(f'{PORTAL}/data/{mine}/standard.do').decode('utf-8','replace')
+        # The page names the portal's general terms of use only. A narrower license would show up as a sign.
+        if re.search('변경금지|상업적',page):raise RuntimeError('license text changed, review before use')
+        city=renew.local(standard(mine));table={f.stem:json.loads(f.read_text()) for f in (OUT/'homes').glob('*.json')}
+        day=f'{day[:4]}-{day[4:6]}-{day[6:]}';out,hit,lost=renew.build(country,day,city,self.places,table)
+        if not table or len(country)<1000:raise ValueError('zones or complexes missing')
+        shrunk(old.get('matched'),hit);replace('renew',out)
+        self.done('renew',edition=day.replace('-',''),areas=self.areas(),homes=homes,asOf=day,total=len(country)+len(city),matched=hit,lost=sorted(set(lost)),
+            source='국토교통부 전국 도시정비사업 통합, 전국정비사업현황표준데이터',license=FREE,url=f'{PORTAL}/data/{pk}/fileData.do',
+            note='지역과 이름이 모두 맞는 단지만 이음. 없는 단지가 정비사업 구역 밖이라는 뜻이 아님')
+        return f'{day} {len(country)}+{len(city)}구역 중 단지를 찾은 곳 {hit}'
     def managed(self):
         """What the management offices publish, from the weekly workbook of K-apt."""
         site=kapt.Site();seq,day,home=kapt.look(site,kapt.BASIC)
-        if self.same('managed',day):return
+        if self.same('managed',day) and self.index['managed'].get('tel'):return
         with tempfile.TemporaryDirectory() as d:out=[kapt.complex(r,self.places) for r in kapt.rows(kapt.download(site,kapt.BASIC,seq,home,d+'/b.xlsx'),'시도')]
         if len({r['k'] for r in out})!=len(out):raise ValueError('complex listed twice')
         shrunk(self.index.get('managed',{}).get('total'),len(out));lost=sum(not r['b'] for r in out)
@@ -266,7 +281,7 @@ class Run:
         groups={}
         for r in out:groups.setdefault(r['b'][:5] or 'none',[]).append(r)
         replace('managed',{c:sorted(rs,key=lambda r:r['k']) for c,rs in groups.items()})
-        self.done('managed',edition=day,areas=self.areas(),asOf=day,total=len(out),unplaced=lost,
+        self.done('managed',edition=day,areas=self.areas(),asOf=day,total=len(out),tel=sum('tel' in r for r in out),unplaced=lost,
             source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15073271/fileData.do',note='관리사무소가 적은 값')
         return f'{day} {len(out)}곳 지역 못 찾음 {lost}'
     def fees(self):
@@ -284,14 +299,14 @@ class Run:
         return f'{day} {len(found)}곳'
     def around(self):
         shop,bus,care=newest('15083033'),newest('15067528'),newest('15051059','kogl.or.kr');edition='/'.join(u[-12:] for u in (shop,bus,care));old=self.index.get('near',{})
-        if self.same('near',edition) and not self.due('near',30):return
+        if self.same('near',edition) and old.get('count',{}).get('a') and not self.due('near',30):return
         if FREE not in get(f'{PORTAL}/data/15045013/fileData.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
         with tempfile.TemporaryDirectory() as d:
             items=near.shops(download('15083033',shop,d+'/s.zip'))+near.clinics(download('15051059',care,d+'/h.zip'))
         items+=near.buses(download('15067528',bus))+near.parks(standard('15012890'))+near.stores(stores())
         lots=[(f.stem,p[0],p[1]) for f in (OUT/'spots').glob('*.json') for t in json.loads(f.read_text()).values() for p in t.values()]
         good,left=near.placed(items,lots,self.places);large=[i for i in good if len(i[0])>1];tiles,count=near.squares([i for i in good if len(i[0])==1]);far=near.big(large)
-        for k in 'hdtopcmbk':shrunk(old.get('count',{}).get(k),count[k])
+        for k in 'hdtopcmbkas':shrunk(old.get('count',{}).get(k),count[k])
         shrunk(old.get('large'),len(far))
         replace('near',dict(tiles,big=far))
         self.done('near',edition=edition,areas=self.areas(),asOf=self.day,count=dict(count),large=len(far),left=dict(left),
@@ -360,7 +375,7 @@ def main():
     if not r.places:
         # Without today's district codes nothing else can be placed safely.
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around)):r.step(n,j)
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around)):r.step(n,j)
     r.step('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500'))))
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()

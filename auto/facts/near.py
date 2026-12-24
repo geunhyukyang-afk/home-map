@@ -46,10 +46,12 @@ def clinic(name):
     n=re.sub(r'^\((?:의|재|학|사|복|주|유)[^)]*\)\s*|^(?:의료|재단|사회복지|학교)법인\s*','',name)
     return re.sub(r'^\S*?의료재단\s*(?=\S{3,})','',n).strip() or name
 
+STUDY={'입시·교과학원':'a','외국어학원':'a','음악학원':'s','미술학원':'s','태권도/무술학원':'s'}
 def shop(r):
-    """A supermarket or convenience store of the shop list, or None."""
+    """A supermarket, convenience store or children's academy of the shop list, or None."""
     small=r['상권업종소분류명'];name=tidy(r['상호명']);full=tidy(name+(' '+r['지점명'] if r['지점명'] and r['지점명'] not in name else ''))
     if small=='편의점':return 'c',full
+    if small in STUDY and name and '업소명없음' not in name:return STUDY[small],full
     if small in ('슈퍼마켓','그 외 기타 종합 소매업') and MART.search(name) and not NOT.search(full):return 'm',full
 
 def shops(path):
