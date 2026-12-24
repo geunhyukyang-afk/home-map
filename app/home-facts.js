@@ -258,6 +258,16 @@ function box(a,part,title){
  return '<section class="factBox hf"><h3>'+title+'</h3><div data-hf="'+part+'" data-hf-key="'+esc(key)+'">'+(d?PART[part](d):wait)+'</div></section>'
 }
 const word=a=>({villa:'빌라',offi:'오피스텔'})[window.X_kindOf(a)]||'아파트';
+// 정비사업 단계를 바로 읽는다(추천 카드용). 아직 받는 중이면 undefined, 자료에 없으면 null. 건물 칸과 같은 기준(이름과 지번이 맞고 2005년까지 지은 단지)이다.
+const RENEW=new Map();
+window.X_renewOf=a=>{
+ if(!/^\d{5}$/.test(a?.sg||'')||!a.jb||window.X_kindOf(a)!=='apt')return null;
+ const k=a.sg;
+ if(!RENEW.has(k)){RENEW.set(k,undefined);soft('renew/'+k).then(async r=>{RENEW.set(k,r&&Object.keys(r).length?{r,homes:await soft('homes/'+k)}:null);if(RENEW.get(k))window.X_rqSoon?.()})}
+ const v=RENEW.get(k);if(!v)return v;
+ const z=townCodes(a,v.homes).map(c=>v.r[c]?.[a.jb]).filter(Boolean),built=Number(String(a.yr||'').slice(0,4));
+ return z.length===1&&built&&built<=2005?z[0]:null
+};
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
 // 방문 코스가 역이 없는 집에서 출발점으로 쓸 가장 가까운 버스정류장(500m 안). 주변 자료를 아직 못 받았으면 받을 때까지 기다린다.
