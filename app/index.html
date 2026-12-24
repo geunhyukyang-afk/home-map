@@ -2816,7 +2816,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.409</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.410</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2827,7 +2827,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.409</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.410</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3534,7 +3534,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.409.e03fe133568b';
+  const installed='v105.410.2d8e20e707be';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7411,7 +7411,7 @@ function unitCard(x,u,i){
  let main='',note='',links='';
  if(!u)return '<p>가격 자료가 아직 없어요. 평형과 금액은 공고 원문에 있어요.</p>';
  if(u.brief){
-  main=unitLine('주택형',esc(u.k)+' · 약 '+briefArea(u.k))+unitLine(u.v.includes('~')?'분양가 범위':'분양가 상한',esc(/^[\d.]+(억?~[\d.]+)?억$/.test(u.v)?u.v.split('~').map(v=>kr(parseFloat(v)*10000)).join(' ~ '):u.v));
+  main=unitLine('주택형',esc(u.k)+' · 약 '+briefArea(u.k))+unitLine(u.v.includes('~')?'분양가 범위':'최고 분양가',esc(/^[\d.]+(억?~[\d.]+)?억$/.test(u.v)?u.v.split('~').map(v=>kr(parseFloat(v)*10000)).join(' ~ '):u.v));
   note='면적은 공고 요약을 평으로 바꾼 값이에요. 정확한 면적과 옵션 비용은 공고 원문에 있어요.';
  }else{
   main=`<div class="unitAreas"><div>전용<b>${pyArea(u.a)}</b></div><div>공급<b>${u.s?pyArea(u.s):'원문 확인'}</b></div></div>`;
@@ -7706,7 +7706,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.409';let isAdmin=false;
+const BUILD='v105.410';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9418,11 +9418,12 @@ function stnLoad(){
  if(STN||stnBusy)return;stnBusy=true;
  fetch('facts/walk.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('walk');return r.json()}).then(v=>{WALKAT=v.at;STN=v.st;stnSeen.clear();rq()}).catch(()=>{}).finally(()=>{stnBusy=false})
 }
-stnLoad();addEventListener('online',stnLoad);
+// 1.5MB짜리 자료라 첫 화면이 그려진 뒤에 받는다. 역까지 걷는 시간을 쓰는 화면이 먼저 열리면 그때 바로 받는다.
+const stnSoon=()=>setTimeout(stnLoad,2500);document.readyState==='complete'?stnSoon():addEventListener('load',stnSoon,{once:true});addEventListener('online',stnLoad);
 const stnName=n=>n.endsWith('역')?n:n+'역';
 // 걸어서 30분 안의 역을 가까운 순으로. 없으면 빈 줄, 아직 계산하지 않은 집이면 null.
 function walkOf(a){
- if(!STN||!ridePoint(a?.ll))return null;
+ if(!STN){stnLoad();return null}if(!ridePoint(a?.ll))return null;
  const key=a.ll.join();let v=stnSeen.get(key);
  if(v===undefined){
   const w=WALKAT[key];
@@ -9449,7 +9450,7 @@ const stnFit=(a,w)=>{const L=walkOf(a),x=stnMin(w);if(!L)return null;return L.le
 // 검색창에 적은 역 이름. 같은 이름의 역이 여러 도시에 있으면 모두 돌려준다.
 const STNAKA={이수:'총신대입구',홍대:'홍대입구',서울대:'서울대입구',건대:'건대입구',숙대:'숙대입구',성신여대:'성신여대입구',한성대:'한성대입구',부경대:'경성대.부경대',경성대:'경성대.부경대',에버랜드:'전대.에버랜드',용인대:'시청.용인대'};
 window.X_stnAt=word=>{
- if(!STN||!/.역$/.test(word))return [];
+ if(!STN){stnLoad();return []}if(!/.역$/.test(word))return [];
  const n=word.slice(0,-1);return STN.filter(x=>x[0]===(STNAKA[n]||n))
 };
 // 그 역까지 걷는 분. 30분 안의 가까운 네 곳에 들지 않으면 무한대.
@@ -12752,7 +12753,7 @@ document.addEventListener('input',e=>{if(e.target.id==='wishText')wishDraft=e.ta
 async function wishLoad(){
  if(!wishTowns)wishTowns=await fetch('facts/towns.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
  if(!NAT)await natInit();
- for(let i=0;i<20&&!STN;i++)await new Promise(r=>setTimeout(r,100))
+ stnLoad();for(let i=0;i<20&&!STN;i++)await new Promise(r=>setTimeout(r,100))
 }
 function wishParse(){
  const P=HMWish.places({d:NAT?.d||{},stations:STN||[],towns:wishTowns||{}});
