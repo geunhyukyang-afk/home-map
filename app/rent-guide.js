@@ -7,12 +7,14 @@
    표준계약서  담보권 설정 제한, 밀린 세금과 앞선 보증금, 입주 전 수리, 수리비 나누기, 철거와 재건축 계획
    보증        주택도시보증공사 전세보증금반환보증: 보증금과 앞선 빚이 집값의 90% 안, 수도권 7억 지방 5억, 계약 기간 절반 전 신청
    대항력      이사와 전입신고를 마친 다음 날부터. 당일로 바꾸는 법안은 2026-11-12 현재 국회에 있었다.
+   빌라 보증   연립, 다세대 집값은 공시가격의 140%가 먼저, 감정평가가 있으면 그 값이 먼저. 그 90%(공시가격의 126%)에서 앞선 빚을 뺀 만큼(2026-12-23 확인)
+   집주인 조회 계약 전에 동의 없이 보증 건수, 보증 금지, 3년 대위변제. 최대 7일, 한 달 3번(국토교통부 2025-05-26)
    신고        보증금 6천만 원이나 월세 30만 원을 넘으면 30일 안
    세금 열람   국세징수법 109조, 지방세징수법 6조: 계약한 뒤 보증금 1천만 원을 넘으면 시작일까지 동의 없이 */
 (()=>{
 'use strict';
 const FORM_URL='https://www.immigration.go.kr/sites/moj/download/20231006_01.pdf',HUG='https://www.khug.or.kr/hug/web/ig/dr/igdr000001.jsp',GOV='https://www.gov.kr/',IROS='https://www.iros.go.kr/',RTMS='https://rtms.molit.go.kr/',LAW='https://www.easylaw.go.kr/';
-const SF=['주택임대차표준계약서',FORM_URL],SH=['주택도시보증공사',HUG],SL=['찾기쉬운 생활법령',LAW];
+const SF=['주택임대차표준계약서',FORM_URL],SH=['주택도시보증공사',HUG],SL=['찾기쉬운 생활법령',LAW],SP=['정책브리핑','https://m.korea.kr/news/policyNewsView.do?newsId=148943643'],SI=['찾기쉬운 생활법령','https://www.easylaw.go.kr/CSA/template/hwp/csm/1972/3-1-2-3/parsed/content.view.html'],SR=['찾기쉬운 생활법령','https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=629&ccfNo=4&cciNo=4&cnpClsNo=1'],SQ=['주택도시보증공사','https://www.khug.or.kr/hug/web/ge/er/geer000101.jsp?gotoPage=4'];
 const go=k=>'data-rentgo="'+k+'"';
 
 /* ── 계약 준비 화면에 넘기는 순서 ── */
@@ -21,7 +23,10 @@ const REG=[
  {k:'debt',t:'앞선 빚 확인',d:'을구의 근저당과 내 보증금을 더해 집값과 비교해요.',b:'등기부 입력하기',go:'data-deed="{}"'},
  {k:'seize',t:'압류와 신탁 확인',d:'압류, 가압류, 가등기, 임차권등기, 신탁이 있으면 멈추고 물어봐요.'},
  {k:'build',t:'건축물대장 확인',d:'위반건축물인지, 계약할 호수가 실제로 있는지 봐요.',b:'정부24 열기',go:GOV},
- {k:'multi',t:'다른 세입자 보증금',d:'한 집주인의 다가구라면 먼저 들어온 보증금이 모두 얼마인지 물어봐요.',src:SF}];
+ {k:'multi',t:'다른 세입자 보증금',d:'한 집주인의 다가구라면 먼저 들어온 보증금이 모두 얼마인지 물어봐요.',src:SF},
+ {k:'paper',t:'집주인에게 받을 서류',d:'확정일자 부여현황과 납세증명서를 보여 달라고 해요.',src:SI,more:['계약할 때 집주인은 두 서류를 보여 주거나, 내가 직접 볼 수 있게 동의해야 해요.']},
+ {k:'house',t:'전입세대확인서',d:'먼저 전입한 사람이 있는지 집주인에게 떼어 달라고 해요.',src:SI}];
+const PAST={k:'past',t:'집주인 보증 사고 조회',d:'보증공사가 대신 갚아 준 적이 있는지 봐요. 최대 7일 걸려요.',b:'신청 방법 보기',go:SP[1],due:['sign',-7,'tip'],src:SP,more:['집주인 동의 없이 볼 수 있어요. 보증에 든 집의 수, 보증이 막힌 사람인지, 최근 3년 동안 대신 갚아 준 횟수가 나와요.','공인중개사에게 계약할 뜻을 확인받고 안심전세 앱이나 주택도시보증공사 지사에서 신청해요. 한 달에 3번까지 되고, 집주인에게 문자가 가요.']};
 const SEE=[
  {k:'look',t:'집 안 확인',d:'벽지, 물, 전기, 가스, 보일러를 하나씩 확인해요.',b:'방문 체크하기',go:go('look')},
  {k:'time',t:'다른 시간에 다시 방문',d:'밤길, 주차, 소음은 낮에 알기 어려워요.'}];
@@ -38,9 +43,11 @@ const MOVE=[
  {k:'live',t:'전입신고와 확정일자',d:'같은 날 해요. 보증금을 지키는 힘은 다음 날부터 생겨요.',b:'정부24 열기',go:GOV,due:['move',0,'tip'],src:SF},
  {k:'late',t:'전입신고 기한',d:'이사하고 14일 안에 하지 않으면 과태료가 나올 수 있어요.',due:['move',14,'law']},
  {k:'bill',t:'공과금 나누기',d:'이사한 날을 기준으로 전기, 가스, 수도, 관리비를 정산해요.',due:['move',0,'tip']}];
-const END={k:'end',t:'계약이 끝날 때',subs:[
+const END={k:'end',t:'사는 동안과 끝날 때',subs:[
+ {k:'owner',t:'집주인이 바뀌면',d:'전입신고를 하고 살고 있으면 새 집주인이 보증금 돌려줄 의무를 이어받아요.',src:SQ,more:['보증보험에 들었다면 신청한 지사나 은행에 임대인 변경을 신청해요.']},
  {k:'tell',t:'나갈지 미리 알리기',d:'끝나기 6개월 전부터 2개월 전 사이에 문자로 남겨요.',src:SF},
  {k:'renew',t:'계약 갱신',d:'한 번 요구할 수 있고, 보증금과 월세는 5%까지만 올라요.',src:SF},
+ {k:'stop',t:'자동으로 이어졌다면',d:'언제든 끝낼 수 있어요. 집주인이 알림을 받은 날부터 3개월 뒤에 끝나요.',src:SR,more:['계약 갱신을 요구해서 이어진 계약도 같아요.']},
  {k:'back',t:'보증금 받고 나가기',d:'못 받았으면 짐과 주소를 옮기기 전에 임차권등기부터 알아봐요.',src:SL}]};
 window.HMRent={
  jeon:[
@@ -50,11 +57,12 @@ window.HMRent={
    {k:'loan',t:'전세대출 확인',d:'집을 정하기 전에 은행에서 되는 금액과 금리를 물어봐요.'}]},
   {k:'visit',t:'방문',subs:SEE},
   {k:'reg',t:'서류 확인',subs:REG},
-  {k:'owe',t:'집주인 세금',subs:[
+  {k:'owe',t:'집주인 확인',subs:[
+   PAST,
    {k:'nat',t:'밀린 국세 확인',d:'계약 전에는 집주인 동의가 필요해요. 계약 뒤에는 보증금이 1천만 원을 넘으면 동의 없이 세무서에서 봐요.',due:['bal',-1,'tip']},
    {k:'loc',t:'밀린 지방세 확인',d:'시군구청에서 같은 방법으로 봐요. 계약을 시작하는 날까지만 돼요.',due:['bal',-1,'tip']}]},
   {k:'guard',t:'보증보험 확인',subs:[
-   {k:'can',t:'가입되는 집인지',d:'보증금과 앞선 빚이 집값의 90% 안이어야 해요. 보증금은 수도권 7억, 그 밖은 5억까지예요.',b:'가입 조건 보기',go:HUG,src:SH},
+   {k:'can',t:'가입되는 집인지',d:'보증금과 앞선 빚이 집값의 90% 안이어야 해요. 보증금은 수도권 7억, 그 밖은 5억까지예요.',b:'가입 조건 보기',go:HUG,src:SH,more:['빌라는 공시가격의 126%에서 앞선 빚을 뺀 금액까지 돼요. 감정평가를 받으면 그 값으로 봐요.']},
    {k:'ban',t:'막는 문구 확인',d:'보증금 받을 권리를 넘기지 못한다는 특약이 있으면 가입할 수 없어요.',src:SH}]},
   {k:'sign',t:'계약',subs:SIGN},
   REPORT,
@@ -67,7 +75,7 @@ window.HMRent={
    {k:'rent',t:'월세 시세 확인',d:'내 예산으로 실제 계약된 단지와 금액을 알 수 있어요.',b:'맞는 곳 찾기',go:go('find')},
    {k:'all',t:'한 달에 드는 돈',d:'월세에 관리비, 전기, 가스, 수도, 인터넷을 더해 봐요.'}]},
   {k:'visit',t:'방문',subs:SEE},
-  {k:'reg',t:'서류 확인',subs:[...REG,{k:'tax',t:'집주인 세금',d:'계약 뒤에는 보증금이 1천만 원을 넘으면 동의 없이 밀린 세금을 볼 수 있어요.',due:['bal',-1,'tip']}]},
+  {k:'reg',t:'서류 확인',subs:[...REG,PAST,{k:'tax',t:'집주인 세금',d:'계약 뒤에는 보증금이 1천만 원을 넘으면 동의 없이 밀린 세금을 볼 수 있어요.',due:['bal',-1,'tip']}]},
   {k:'fee',t:'관리비',subs:[
    {k:'in',t:'포함된 항목',d:'수도, 인터넷, 청소, 승강기 중 무엇이 포함되는지 물어봐요.'},
    {k:'winter',t:'겨울 금액',d:'지난겨울 고지서를 보여 달라고 해요.'},
@@ -219,7 +227,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rentPage .acts button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EA);color:var(--brand-ink,#A83A16)}
 .rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #E8EBEE;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .go{display:block;width:100%;min-height:44px;padding:0 4px;border:1px solid #D9DEE3;border-radius:12px;background:#fff;color:#191F28;font:inherit;font-size:14px;font-weight:700}.rentPage .cmp small{display:block;margin-bottom:6px;font-size:13px;color:#4E5968}.rentPage .cmp .bad{color:#B42318}
 .rentPage .hit button{min-height:44px;padding:0 14px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
-.rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
+.rentPage .guard{margin-top:12px;padding:14px 16px;border:1px solid #E5E8EB;border-radius:16px}.rentPage .guard b{font-size:16px}.rentPage .guard p{margin:4px 0 0;font-size:15px;line-height:1.55}.rentPage .guard small{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#4E5968}.rentPage .guard.bad :is(b,p){color:#B42318}.rentPage .saleLine a{display:inline-block;padding:10px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
 .rentPage .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#4E5968}.rentPage .note a{color:#191F28;font-weight:700}
 .rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#FFF0EB;color:#191F28}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .loTwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:6px 0 10px}.rentPage .loTwo button{display:grid;gap:2px;align-content:start;text-align:left;padding:10px 12px;border:1px solid #F0C9BB;border-radius:14px;background:#fff;color:#191F28;font-size:14px;line-height:1.45}.rentPage .loTwo button[aria-pressed=true]{border-color:#A83A16;box-shadow:inset 0 0 0 1px #A83A16}.rentPage .loTwo b{color:#A83A16}.rentPage .rgTight{margin:4px 0 8px;font-size:14px;line-height:1.5}.rentPage .rgTight button{min-height:44px;padding:0;border:0;background:none;color:#A83A16;font-size:14px;font-weight:700;text-decoration:underline;text-align:left}
@@ -494,9 +502,32 @@ function saleOf(h){
  const [a,f]=x,near=t=>Math.abs(t-h.ar)<.02,T=near(a.ar)?a.tr:(a.sz||[]).find(z=>near(z[0]))?.[4],s=(T||[]).filter(t=>+t[2]>0).at(-1);
  return {got,a,f,s,r:s?h.last[2]/s[2]:undefined}
 }
-function saleSay(h){
+/* 빌라 전세의 보증 한도. 연립과 다세대의 집값은 공시가격의 140%이고 보증은 그 90%까지라 126%다. 면적이 맞는 공시가격이 여럿이면 낮은 값을 쓴다.
+   아파트는 KB시세, 오피스텔은 기준시가가 먼저라 이 셈을 쓰지 않는다. 단지나 면적이 맞지 않으면 null. */
+async function guardOf(h,areas){
+ if(h.k!=='jeon'||h.type!=='villa'||!window.X_factJSON)return null;
+ const {a}=saleOf(h),I=await window.X_factJSON('index');
+ const rows=a&&(await window.X_loadFacts(a))?.prices||await pubByName(h,areas);
+ return rows?.length&&I?.prices?.asOf?{rows,on:day4(String(I.prices.asOf).replace(/-/g,'.')),metro:/^(11|28|41)/.test(h.c)}:null
+}
+// 매매 자료가 없어 지번을 모르는 빌라는 같은 동에서 이름이 같은 곳이 하나뿐이고, 지은 해와 신고된 면적이 모두 맞을 때만 잇는다.
+async function pubByName(h,areas){
+ const [dong,n,yr]=h.name||[],same=window.X_factName,last=String(dong||'').split(' ').at(-1);if(!n||!last||!yr||!areas.length)return null;
+ const [homes,prices]=await Promise.all([window.X_factJSON('homes/'+h.c),window.X_factJSON('prices/'+h.c)]);
+ const hit=Object.values(homes||{}).filter(([t])=>t.split(' ').at(-1)===last).flatMap(([,L])=>L).filter(x=>x[2]!==1&&same(x[1])===same(n));
+ if(hit.length!==1||!(Math.abs(Number(String(hit[0][5]||'').slice(0,4))-yr)<=1))return null;
+ const rows=prices?.[hit[0][7]];return rows&&areas.every(ar=>rows.some(x=>Math.abs(x[0]-ar)<.02))?rows:null
+}
+function guardSay(g,h){
+ const near=(g?.rows||[]).filter(x=>Math.abs(x[0]-h.ar)<.02&&x[2]>0);
+ if(!near.length)return '<p class="saleLine">공시가격을 확인하지 못해 보증보험 한도를 계산하지 않았어요. <a href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기</a></p>';
+ const pub=Math.min(...near.map(x=>x[2])),top=g.metro?70000:50000,max=Math.min(Math.floor(pub*126/100),top),over=h.last[2]-max;
+ return '<div class="guard'+(over>0?' bad':'')+'"><b>'+(window.X_tail?.(over>0?'보증보험에 못 들 수 있어요':'빚이 없으면 보증보험 기준 안이에요','guard')||'보증보험')+'</b><p>보증금 '+won(max)+'까지 돼요.'+(over>0?' 신고된 보증금이 '+won(over)+' 더 많아요.':'')+'</p><small>'+(max===top?(g.metro?'수도권':'수도권 밖')+' 보증금 한도예요. ':'공시가격 '+won(pub)+'의 126%예요('+g.on+' 기준). ')+'앞선 빚이 있으면 그만큼 줄고, 감정평가를 받으면 달라질 수 있어요.</small></div>'
+}
+// part: 보증 한도를 따로 보일 때는 매매가로 짐작한 보증 말을 되풀이하지 않는다.
+function saleSay(h,part){
  const {got,s,r}=saleOf(h);
- return [s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.':'\u2060의\u00a0'+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
+ return [s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 '+(part?'돌려받기 어려울 수 있어요.':'돌려받기 어렵거나 보증보험이 안 될 수 있어요.'):'\u2060의\u00a0'+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
   :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'오피스텔 전세가율은 아직 계산하지 않아요.':'',r>.9||r<.3&&!h.odd]
 }
 function sales(from){
@@ -592,17 +623,17 @@ function oneMoney(h,to={}){
 function openOne(h){
  if(one)return;
  const d=one=document.createElement('dialog'),name=h.k==='wol'?'월세':'전세',w=h.k==='wol'?4:3,head=TYPE[h.type][1],id=favId(h.k,h.type,h.c,h.ref);
- let sizes=null,upd='',from='',ar=h.ar,fail=0;const first=h.last;
+ let sizes=null,upd='',from='',ar=h.ar,fail=0,guard;const first=h.last;
  d.className='rentPage';d.setAttribute('aria-labelledby','rentOne');
  d.innerHTML='<header><div class="top"><button type="button" data-shut aria-label="뒤로">‹</button><h2 id="rentOne">'+esc(title(h.name))+'</h2>'+(window.X_sendBtn?.(h.ref)||'')+'</div></header><div class="in body"></div>';
  const now=()=>{const L=(sizes?.find(x=>x[0]===ar)?.[1]||[]),last=ar===h.ar?first:L.filter(r=>!r[w]).at(-1)||L.at(-1);return {L,at:{...h,ar,last,odd:h.k==='jeon'&&sizes&&!last[w]?odd(sizes,ar,last[2]):0}}};
  const paint=()=>{
   if(one!==d)return;
-  const {L,at}=now(),{a,s}=saleOf(at),on=isFav(id),[say,bad]=h.k==='jeon'?saleSay(at):[s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')':''],st=a&&window.X_stnText?.(a),y=d.scrollTop;
+  const {L,at}=now(),{a,s}=saleOf(at),on=isFav(id),[say,bad]=h.k==='jeon'?saleSay(at,!!guard):[s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')':''],st=a&&window.X_stnText?.(a),y=d.scrollTop;
   const facts=[['위치',[sgName(h.c),h.name?.[0],a?.jb].filter(Boolean).join(' ')],['지은 해',h.name?.[2]?h.name[2]+'년':''],['세대수',a?.hh?a.hh.toLocaleString()+'세대':''],['가까운 역',st||'']].filter(x=>x[1]);
   d.querySelector('.body').innerHTML=(sizes?.length>1?'<div class="chips" role="group" aria-label="전용면적">'+sizes.map(([x])=>'<button type="button" data-ar="'+x+'" aria-pressed="'+(x===ar)+'">'+sqm(x)+'</button>').join('')+'</div>':'')
    +'<div class="say"><b>'+price(at.last,h.k==='wol')+'</b><p>전용 '+sqm(ar)+'\u00a0· '+day4(at.last[0])+'\u00a0계약\u00a0· '+floor(at.last[1])+'</p>'+(/임대|행복주택/.test(title(h.name))?'<p>입주 자격이 필요할 수 있어요.</p>':'')+'</div>'+(oddSay(at.odd)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
-   +oneMoney(at)+(on?'<button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>')
+   +(guard===undefined?'':guardSay(guard,at))+oneMoney(at)+(on?'<button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>')
    +'<h3>신고된 '+name+' 계약</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
    +(a&&window.X_houseBox?window.X_story({...a,ar})+window.X_houseBox({...a,ar}):'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>')
    +'<h3>계약하기 전에</h3>'+(on?'':'<button type="button" class="sub" data-check>방문 체크하기</button>')+(window.openDeed?'<button type="button" class="sub" data-deedgo>등기부등본에서 빚 확인하기</button>':'')
@@ -613,7 +644,7 @@ function openOne(h){
  const get=async()=>{
   fail=0;paint();
   try{const x=await file((h.k==='wol'?'m':'')+head+h.c);sizes=(x?.d?.[h.ref]||[]).slice().sort((p,q)=>p[0]-q[0]);upd=x?.upd||'';from=x?.from||''}catch{fail=1}
-  paint();if(!fail)saleLoad([h.c],h.type).then(paint,()=>{})
+  paint();if(!fail)saleLoad([h.c],h.type).then(async()=>{if(h.k==='jeon'&&h.type==='villa')guard=await guardOf(h,(sizes||[]).map(z=>z[0])).catch(()=>null);paint()},()=>{})
  };
  d.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;e.stopPropagation();const x=b.dataset,back=q=>d.querySelector(q)?.focus({preventScroll:true});
