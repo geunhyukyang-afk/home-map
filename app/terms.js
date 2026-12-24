@@ -42,8 +42,8 @@ const T=[
   '금리가 오를 때를 대비해 은행이 심사할 때만 더해 보는 금리예요.',
   '빌릴 수 있는 돈은 줄지만, 내가 실제로 내는 이자에는 붙지 않아요. 앱은 가장 많이 더하는 변동금리 기준으로 계산해요.',0,['dsr']],
  ['room','방 공제','방공제 소액임차보증금 최우선변제 방빼기',
-  '세입자가 먼저 돌려받을 보증금만큼 은행이 대출에서 미리 빼는 돈이에요.',
-  '세입자가 없어도 뺄 수 있어요. 모기지보험이나 보증에 들면 빼지 않는 경우가 많으니 상담 때 물어보세요.',0,['mi','ltv']],
+  '집이 경매로 넘어가면 세입자가 먼저 받는 보증금 몫을 은행이 대출에서 미리 빼는 돈이에요.',
+  '법이 세입자의 작은 보증금을 먼저 돌려주게 해서, 세입자가 없어도 빼요. 금액은 지역과 방 수에 따라 달라요. 보험이나 보증에 들면 빼지 않기도 해요.',0,['mi','ltv']],
  ['mi','모기지보험','mci mcg 모기지신용보험 모기지신용보증',
   '방 공제를 빼지 않고 빌릴 수 있게 해 주는 보험이에요.',
   '은행마다, 때마다 받아 주는지가 달라요. 상담 때 꼭 물어보세요.',0,['room']],
@@ -234,15 +234,16 @@ root.HMTerms=api;
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const short=t=>t.n.replace(/\s*\(.*\)$/,'');
-root.X_q=k=>{const t=BY.get(k);return t?'\u2060<button type="button" class="tq" style="min-width:20px!important;min-height:20px!important" data-tq="'+k+'" aria-label="'+esc(short(t))+' 뜻 보기"><i aria-hidden="true">?</i></button>':''};
+root.X_q=k=>{const t=BY.get(k);return t?'\u2060<button type="button" class="tq" style="min-width:26px!important;min-height:26px!important" data-tq="'+k+'" aria-label="'+esc(short(t))+' 뜻 보기"><i aria-hidden="true">?</i></button>':''};
 root.X_qFor=s=>root.X_q(pick(s));
 // 글 끝에 붙일 때. 물음표만 다음 줄로 떨어지지 않게 마지막 낱말과 묶는다.
 root.X_tail=(s,k)=>{const q=root.X_q(k);return q?String(s).replace(/(\S+)$/,'<span class="tqN">$1'+q+'</span>'):s};
 
 const css=document.createElement('style');css.textContent=`
-html body button.tq.tq.tq{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0 0 0 5px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#E1E5EB!important;color:#4E5968!important;box-shadow:none!important;vertical-align:middle;cursor:pointer;transition:background .18s}
-html body button.tq.tq.tq::after{content:"";position:absolute;inset:-12px;width:auto;height:auto;border:0;background:none;transform:none;margin:0}
-html body button.tq.tq.tq i{all:unset;font:700 13px/20px inherit;font-size:13px;font-weight:700;line-height:20px;color:inherit}
+html body button.tq.tq.tq{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;margin:-3px 0 -3px 6px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#E1E5EB!important;color:#4E5968!important;box-shadow:none!important;vertical-align:middle;cursor:pointer;transition:background .18s}
+html body button.tq.tq.tq::after{content:"";position:absolute;inset:-9px;width:auto;height:auto;border:0;background:none;transform:none;margin:0}
+html body button.tq.tq.tq i{all:unset;font:700 15px/26px inherit;font-size:15px;font-weight:700;line-height:26px;color:inherit}
+.tqList{margin:12px 0 0;padding:0;list-style:none}.tqList li{position:relative;margin:0;padding:9px 0 9px 14px;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}.tqList li:before{content:"";position:absolute;left:0;top:19px;width:5px;height:5px;border-radius:50%;background:#FF8F6B}.tqBox p.src{font-size:13px;color:#4E5968}.tqCut{display:inline}
 html body button.tq.tq.tq:active{background:#FFD9CA!important}
 html body button.tq.tq.tq:focus-visible{outline:2px solid #A83A16;outline-offset:2px}
 .tqN{white-space:nowrap}.mixGrid small:has(.tq){white-space:nowrap}.mixGrid small button.tq.tq.tq{margin-left:3px!important}
@@ -321,6 +322,28 @@ function openWords(){
   draw();document.body.append(d);d.showModal();d.scrollTop=0;d.querySelector('[data-shut]').focus({preventScroll:true});trail(d,openWords)
 }
 root.X_term=term;root.X_terms=openWords;
+/* 긴 설명은 화면에 핵심 한 줄만 두고 물음표 안에 정리해 둔다.
+   X_more(제목, 한 줄 결론, [항목…], 출처)  물음표 단추. 항목과 결론은 이미 안전하게 만든 HTML
+   X_cut(글, 제목, 출처)                    글의 첫 문장만 남기고 나머지 문장은 물음표 안의 항목으로 옮긴다. 한 문장뿐이면 그대로 둔다 */
+const NOTES=new Map(),noteKey=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return 'n'+h.toString(36)};
+root.X_more=(title,lead,items,src)=>{
+  items=(items||[]).filter(Boolean);const k=noteKey([title,lead,items.join('|'),src||''].join('~'));NOTES.set(k,{title,lead,items,src:src||''});
+  return '\u2060<button type="button" class="tq" style="min-width:26px!important;min-height:26px!important" data-tqn="'+k+'" aria-label="'+esc(String(title).replace(/<[^>]+>/g,''))+' 자세히 보기"><i aria-hidden="true">?</i></button>'
+};
+root.X_cut=(html,title,src)=>{
+  const P=String(html).split(/(?<=[요다]\.)(?:\s+|<br>)(?![^<]*>)/).map(x=>x.trim()).filter(Boolean);
+  if(P.length<2)return html;const q=root.X_more(title,P[0],P.slice(1),src);
+  return /[>]$|<[^>]*$/.test(P[0].match(/(\S+)$/)?.[1]||'>')?P[0]+q:P[0].replace(/(\S+)$/,m=>'<span class="tqN">'+m+q+'</span>')
+};
+function note(k){
+  const n=NOTES.get(k);if(!n||box)return;
+  const was=document.activeElement,d=box=document.createElement('dialog');d.className='tqBox';d.setAttribute('aria-labelledby','tqName');
+  d.innerHTML='<h2 id="tqName" tabindex="-1">'+n.title+'</h2><p class="s">'+n.lead+'</p>'+(n.items.length?'<ul class="tqList">'+n.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+(n.src?'<p class="src">'+n.src+'</p>':'')+'<button type="button" class="ok">확인</button>';
+  d.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.target===d||b)d.close()});
+  d.addEventListener('close',e=>{e.stopPropagation();d.remove();box=null;if(was?.isConnected)was.focus({preventScroll:true})});
+  document.body.append(d);d.showModal();d.scrollTop=0;d.querySelector('h2').focus({preventScroll:true});trail(d,()=>note(k))
+}
+root.addEventListener('click',e=>{const q=e.target.closest?.('[data-tqn]');if(!q)return;e.preventDefault();e.stopImmediatePropagation();note(q.dataset.tqn)},true);
 // 물음표가 접는 줄이나 입력 칸 이름 안에 있어도 그 줄은 움직이지 않는다.
 root.addEventListener('click',e=>{
   const q=e.target.closest?.('[data-tq]'),w=!q&&e.target.closest?.('[data-words]');if(!q&&!w)return;
