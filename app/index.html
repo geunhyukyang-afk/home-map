@@ -8946,7 +8946,7 @@ function aClass(a){
   if(mixOff(a))bad.push(a.mx?'오피스텔과 함께 있는 건물':'오피스텔이 없는 건물');
   if(AF.hh){if(!(a.hh>0))unk.push('세대수 확인');else if(a.hh<AF.hh)bad.push(AF.hh.toLocaleString()+'세대보다 작은 단지')}
   if(AF.yr){if(!a.yr)unk.push('준공 연도 확인');else if(now.getFullYear()-a.yr>AF.yr)bad.push('지은 지 '+AF.yr+'년 넘음')}
-  if(AFX().heat){if(a.heat&&a.heat.startsWith('지역'))bad.push('지역난방');else if(!a.heat)unk.push('난방 확인')}
+  if(AFX().heat){const h=a.heat||'';if(!h)unk.push('난방 확인');else if(AFX().heat===2){if(!/^지역/.test(h))bad.push(/^개별/.test(h)?'개별난방':'난방 방식 다름')}else if(!/^개별/.test(h))bad.push(/^(지역|중앙)/.test(h)?'지역난방':'난방 방식 다름')}
 
   if(AF.w){const ok=stnFit(a,AF.w);if(ok===false)bad.push('역 멀어요');else if(ok==null)unk.push('역까지 시간 확인')}
   for(const w of WHO){const l=AF.car[w],c=aCm(a,w);if(l&&c&&c.car>l)bad.push(w+' 회사 멀어요')}
@@ -9763,7 +9763,7 @@ function oneLot(rows){
 }
 const mapChoices=(L,mode)=>batch(()=>mapChoicesNow(L,mode));
 // 추천이 비었을 때, 고른 조건을 하나씩 풀어 보며 몇 곳이 생기는지 실제로 다시 센다.
-const RELAX=[['w','역까지 시간',f=>f.w>0,{w:0}],['top','꼭대기층 빼기',f=>f.top===1,{top:0}],['fl','찾는 층',f=>floorPick(f)>0,{fl:0,low:0}],['heat','개별난방만',f=>!!f.heat,{heat:0}],['ar','평형',f=>f.ar[0]>0||f.ar[1]>0,{ar:[0,0]}],['hh','세대수',f=>f.hh>0,{hh:0}],['yr','지은 지',f=>f.yr>0,{yr:0}],['mix','오피스텔과 함께 있는 건물',f=>!!f.mix,{mix:0}],['car','자동차 통근 한도',f=>Object.values(f.car||{}).some(v=>v>0),{car:{}}]];
+const RELAX=[['w','역까지 시간',f=>f.w>0,{w:0}],['top','꼭대기층 빼기',f=>f.top===1,{top:0}],['fl','찾는 층',f=>floorPick(f)>0,{fl:0,low:0}],['heat','난방',f=>!!f.heat,{heat:0}],['ar','평형',f=>f.ar[0]>0||f.ar[1]>0,{ar:[0,0]}],['hh','세대수',f=>f.hh>0,{hh:0}],['yr','지은 지',f=>f.yr>0,{yr:0}],['mix','오피스텔과 함께 있는 건물',f=>!!f.mix,{mix:0}],['car','자동차 통근 한도',f=>Object.values(f.car||{}).some(v=>v>0),{car:{}}]];
 function relaxWays(L){
  const was=AF,batchWas=BATCH,out=[],count=set=>{AF={...was,...set};BATCH=null;return batch(()=>L.filter(x=>{
   const a=x.a;if(!a.exact||isPassed(a.id)||!trustRows(a).rec||a.mx&&AF.mix!==2||window.X_dupWhy?.(a))return false;
@@ -10707,7 +10707,7 @@ function aScoreP(a,c){const pt=[],A=(n,t)=>{if(n)pt.push([n,t]);return n};
   const T=trS(a);if(T.length>=2){const d=(T[T.length-1][2]-T[0][2])/T[0][2];s+=A(d<-.05?3:d>.12?-3:d>0?1:0,d<0?'최근 가격 내림':'최근 가격 오름')}
   if(!o.ok&&c.soon)s+=A(Math.round(Math.max(0,22-c.soon*1.5)),c.soon+'개월 모으면 가능');
   {const K=kbIn(a),p=a.ask&&a.ask[0];if(K&&p){const d=(K-p)/K;s+=A(d>=.03?Math.min(18,Math.round(d*250)):d<=-.05?Math.max(-12,Math.round(d*120)):0,d>=.03?`호가가 입력한 KB시세보다 ${Math.round(d*100)}% 낮음`:`호가가 입력한 KB시세보다 ${Math.round(-d*100)}% 높음`)}}
-  s+=A(AFX().heat&&a.heat?.startsWith('개별')?5:0,'개별난방');s+=A(a.yr>=2015?6:a.yr>=2005?3:0,a.yr+'년 준공');
+  s+=A(AFX().heat===2?(/^지역/.test(a.heat||'')?5:0):AFX().heat&&a.heat?.startsWith('개별')?5:0,AFX().heat===2?'지역난방':'개별난방');s+=A(a.yr>=2015?6:a.yr>=2005?3:0,a.yr+'년 준공');
   if(m&&o.pay>m*.4)s+=A(-10,'매달 갚을 돈이 월급의 40% 넘음');
   return [s,pt];
 }
@@ -12469,8 +12469,9 @@ function matchingUnit(a,id,d){
   else if(now.getFullYear()-a.yr>af.yr)return
  }
  if(af.heat){
-  if(/^(지역|중앙)/.test(a.heat||''))return;
-  if(!/^개별/.test(a.heat||''))unknown.push('난방')
+  const h=a.heat||'';
+  if(h&&!(af.heat===2?/^지역/:/^개별/).test(h))return;
+  if(!h)unknown.push('난방')
  }
  if(af.w){
   const ok=stnFit(a,af.w);
@@ -13106,6 +13107,22 @@ function acceptFilter(){
 }
 
 const walkOut=w=>stnMin(w)?'걸어서 '+stnMin(w)+'분 안':'상관없음';
+// ── 취향 필터: 싫어하는 조건을 개인 취향으로 저장한다. 공식 자료가 있는 것(난방 방식 K-apt)만 실제로 거르고,
+// 자료가 없는 것(벌레·동물·커뮤니티 소문·수도 공사)은 '자료 없음'으로 밝히고 확인할 항목으로만 남긴다. ──
+const PREF=[['bug','벌레·해충','바퀴벌레·노린재·모기·벼룩·진드기'],['animal','동물','길고양이·비둘기·쥐, 사료·배설물'],['talk','커뮤니티 소문','맘카페·입주민 카페·부동산 카페 이야기'],['pipe','수도·배관 공사','배관·급수관 교체 이력']];
+const prefGet=()=>{const v=store.get('hc-pref',{});return v&&typeof v==='object'?v:{}};
+const prefAny=()=>PREF.filter(([k])=>prefGet()[k]);
+const prefSum=af=>{const H=af?.heat===2?'지역난방만':af?.heat===1?'개별난방만':'',L=prefAny();return [H,...(L.length?[L.slice(0,2).map(x=>x[1]).join('·')+(L.length>2?' 외 '+(L.length-2):'')]:[])].filter(Boolean).join(' · ')||'상관없음'};
+function prefCheckHTML(){
+ const L=prefAny();if(!L.length)return '';
+ return '<section class="prefChk"><h3 class="h3b">취향으로 골라 둔 확인 항목</h3><p class="nt">공식 자료가 없어 집을 자동으로 거르지 않아요. 직접 확인해 보세요.</p><ul>'+L.map(([,t,d])=>'<li><b>'+esc(t)+'</b><small>'+esc(d)+' · 자료 없음</small></li>').join('')+'</ul></section>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-pref]');if(!b)return;
+ const k=b.dataset.pref,t={...prefGet()};t[k]=!t[k];store.set('hc-pref',t);
+ if($('afForm')&&$('sheet')?.open){const y=$('afScroll')?.scrollTop||0;afSheet();const sc=$('afScroll');if(sc)sc.scrollTop=y}
+ else toast(t[k]?'취향 필터에 담았어요. 단지 정보에서 확인 항목으로 볼 수 있어요.':'취향 필터에서 뺐어요.')
+});
 function afSheet(){
   const d=afDraft||beginFilter(),AF=d.af,ACAP=d.cap,STRICT=d.strict;
   const summary=filterResult(d);
@@ -13139,9 +13156,13 @@ function afSheet(){
   ${row('역 종류',`<div class="chips">${ch('strict',1,'배차 짧은 지하철 우선',!!STRICT)}${ch('strict',0,'모든 전철 똑같이',!STRICT)}</div>`)}
 
   </details>
-  <details id="afBuilding"><summary>난방과 건물 종류<small>${AF.heat||AF.mix?[AF.heat&&'개별난방만',AF.mix===1?'오피스텔 있는 건물 빼기':AF.mix===2&&'오피스텔 있는 건물만'].filter(Boolean).join(' · '):'상관없음'}</small></summary>
+  <details id="afBuilding"><summary>난방과 건물 종류<small>${AF.heat||AF.mix?[AF.heat===2?'지역난방만':AF.heat&&'개별난방만',AF.mix===1?'오피스텔 있는 건물 빼기':AF.mix===2&&'오피스텔 있는 건물만'].filter(Boolean).join(' · '):'상관없음'}</small></summary>
   ${row('오피스텔과 함께 있는 건물',`<div class="chips">${ch('mix',0,'함께 보기',!AF.mix)}${ch('mix',1,'빼기',AF.mix===1)}${ch('mix',2,'이것만',AF.mix===2)}</div><p class="nt">추천에서는 처음부터 빼요. 이 건물의 오피스텔은 집 종류에서 오피스텔을 고르면 보여요.</p>`)}
-  ${row('난방',`<div class="chips">${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',0,'상관없음',AF.heat==0)}</div>`)}
+  ${row('난방',`<div class="chips">${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',2,'지역난방만',AF.heat==2)}${ch('heat',0,'상관없음',AF.heat==0)}</div>`)}
+  </details>
+  <details id="afTaste"><summary>취향 필터<small>${esc(prefSum(AF))}</small></summary>
+  ${row('난방 방식',`<div class="chips">${ch('heat',0,'상관없음',AF.heat==0)}${ch('heat',1,'개별난방만 (지역난방 거르기)',AF.heat==1)}${ch('heat',2,'지역난방만 (개별난방 거르기)',AF.heat==2)}</div><p class="nt">국토교통부 K-apt 공동주택 기본정보의 난방방식 자료로 거릅니다. 난방 방식을 확인하지 못한 집은 '난방 확인'으로 나와요.</p>`)}
+  ${row('공식 자료가 없는 취향',`<div class="chips">${PREF.map(([k,t])=>`<button type="button" class="chip sm" data-pref="${k}" aria-pressed="${!!prefGet()[k]}">${t}</button>`).join('')}</div><p class="nt">벌레·동물·커뮤니티 소문·수도·배관 공사 이력은 단지별 공식 API 자료가 없어요. 없는 집을 '없다'고 단정하지 않으려고 자동으로 거르지 않고, 켜 둔 항목은 단지 정보에 '직접 확인'으로 표시해요. 자료가 확인된 난방 방식만 실제로 거릅니다.</p>`)}
   </details>
   <p class="nt">예산은 고른 층의 최근 거래로 계산해요. 그런 거래가 여섯 달 안에 없으면 마지막 거래로 계산하고 알려 드려요. 건물 정보나 교통 자료가 없으면 추가 확인으로 표시해요. 초기화하면 검색 지역은 전국으로 돌아가고 저장한 차량 수는 유지돼요.</p>
   </div>
@@ -15403,7 +15424,7 @@ function aSheet(){
    <div class="visitSteps">
     <button type="button" data-sht="area" data-open-checks>방문 체크리스트 보기</button>
    </div>`,
-   info:()=>`${window.X_houseBox(a)}${areaBox(a)}${chkHTML(a)}<details class="more"><summary>그 밖의 단지 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
+   info:()=>`${window.X_houseBox(a)}${areaBox(a)}${chkHTML(a)}${prefCheckHTML()}<details class="more"><summary>그 밖의 단지 정보</summary><div class="kvt">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></details>${SL('sheet-info',a,c)}`,
    area:()=>`${ckHTML(a)}${cmHTML(a)}<details class="more" data-k="area-more"${OPEN.has('area-more')?' open':''}><summary>방문 순서와 확인 기록</summary><div class="mb">${imHTML(a)}${SL('sheet-area',a,c)}</div></details>${vHTML(a)}${infHTML(a)}${PRO?grdHTML(a,c):''}`};
   $('sh').innerHTML=`<div class="grab"></div>
   <div class="shh">${matchDetail===cur?'<button id="matchBack" class="matchBack" type="button">‹ 검색 결과</button>':`<span class="ss" style="margin:0">${esc(rgT(a))}</span>`}<span style="display:flex">${sendBtn(a.id)}${verdictBar(a)?'':`<button class="hrt" style="position:static" data-heart="${a.id}" aria-pressed="${mine}" aria-label="찜">${mine?'♥':'♡'}</button>`}<button class="x" id="close" aria-label="닫기">×</button></span></div>
@@ -21504,6 +21525,7 @@ html[data-design] body #p-apt .rkTwo.homeModes button{padding:6px 2px;word-break
 .pickBox{margin:12px 0;padding:14px 16px;border-radius:16px;background:#FFF0EB;color:#191F28}.pickBox strong{display:block;font-size:18px;line-height:1.4;word-break:keep-all}.pickBox>p{margin:4px 0 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox ul{margin:0;padding:0 0 0 18px}.pickBox li{margin:6px 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox h4{margin:16px 0 0;font-size:15px}.pickBox .nearSales{margin:0;padding:0;background:none}.pickTag{color:#A33A17!important;font-weight:700!important}.pickAsk{margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}.pickAsk b{color:#A33A17}
 html[data-design] body .pickMore{margin:0;padding:0;border:0;background:none}html[data-design] body .pickMore>summary{min-height:44px;display:flex;align-items:center;padding:0;font-size:14px;font-weight:700;color:#A33A17}html[data-design] body .pickBox .nearSales button{border-color:#F3D9CF}.pickBox [data-pick-again]{min-height:44px;border:0;background:none;color:#A33A17;font:inherit;font-weight:700}
 html[data-design] body .vsNotice{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin:12px 0 0;padding:12px 16px;border:1px solid #EEF0F3;border-radius:16px;background:#fff;color:#191F28;font:inherit;text-align:left}.vsNotice span{flex:1;min-width:0}.vsNotice b{display:block;font-size:16px;word-break:keep-all}.vsNotice small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#4E5968;word-break:keep-all}.vsNotice i{font-style:normal;color:#A33A17}
+.prefChk{margin:12px 0;padding:12px 14px;border-radius:16px;background:#fff}.prefChk h3{margin:0 0 4px}.prefChk ul{margin:8px 0 0;padding:0;list-style:none}.prefChk li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid #EEF0F3;font-size:14px}.prefChk li small{color:#6B7684;white-space:nowrap}
 .mcBox{margin:12px 0 16px;padding:6px 14px 4px;border-radius:18px;background:#fff}.mcHead{display:flex;align-items:center;gap:4px}.mcBox h3{flex:1;margin:0;font-size:17px}
 html[data-design] body :is(.mcBox,.mcMonths) .nav{width:44px;height:44px;border:0;background:none!important;box-shadow:none!important;font-size:20px;color:#191F28}:is(.mcBox,.mcMonths) .nav:disabled{opacity:.25}
 html[data-design] body .mcRow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 0!important;border:0;border-top:1px solid #EEF0F3;border-radius:0;background:none;text-align:left;font:inherit;color:#191F28;box-shadow:none}
