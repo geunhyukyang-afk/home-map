@@ -2775,7 +2775,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.387</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.388</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2786,7 +2786,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.387</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.388</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3493,7 +3493,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.387.e0b66b228e5b';
+  const installed='v105.388.39ec7c469e02';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4460,6 +4460,9 @@ document.addEventListener('click',e=>{
  }else{const show=()=>{if(sheet.open)return;openNoticeSheet(id);browseTrail.modal(sheet,show)};show()}
 });
 // 매매: 고른 지역에서 최근 두 달 사이, 같은 면적의 여섯 달 다른 거래보다 모두 5~20% 싸게 신고된 집
+// 계약하고 30일 안에 신고하므로 최근 30일의 거래는 아직 다 모이지 않았을 수 있다.
+// 거래를 세거나 "가장 최근"을 말하는 곳(단지 창의 실거래 흐름, 실거래 순위, 동네 리포트, 싸게 팔린 집, 검색의 거래 많은 단지)에는 이 한 문장을 같은 말로 붙인다.
+const LATE30='최근 30일 거래는 신고 전일 수 있어요.';window.X_late30=LATE30;
 function lowHTML(){
  const picked=!!(AF.rg.length||NATSEL.length),box=t=>'<section class="rankBox lowBox"><h3>싸게 팔린 집</h3>'+t+'</section>';
  if(!NAT)return box('<p class="nt rankWait">불러오는 중이에요.</p>');
@@ -4477,7 +4480,7 @@ function lowHTML(){
    if(best)L.push(best)
   }
   const fit=me?L.filter(pickFits):L;fit.sort((p,q)=>q.low.pct-p.low.pct||(p.t[0]<q.t[0]?1:-1));
-  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 집 상태나 층 때문에 쌀 수도 있어요. 누르면 지금 나온 매물을 확인할 수 있어요.</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgT(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span></small><em class="dn">▼ ${kr(y.low.gap)} <small>${y.low.pct}%</small></em><small>이번 ${kr(y.t[2])} · ${day4(y.t[0])} · ${y.t[1]}층</small><small>다른 ${y.low.n}건 가운데 가장 낮은 값 ${kr(y.low.low)}</small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 안에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+'100세대 이상 아파트에서 최근 두 달 사이 중개 거래가, 같은 면적의 여섯 달 다른 거래보다 모두 5% 이상 낮은 곳이에요. 20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요. 국토교통부 '+day4(NAT.upd||'')+'</p>')
+  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 집 상태나 층 때문에 쌀 수도 있어요. 누르면 지금 나온 매물을 확인할 수 있어요.</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgT(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span></small><em class="dn">▼ ${kr(y.low.gap)} <small>${y.low.pct}%</small></em><small>이번 ${kr(y.t[2])} · ${day4(y.t[0])} · ${y.t[1]}층</small><small>다른 ${y.low.n}건 가운데 가장 낮은 값 ${kr(y.low.low)}</small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 안에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+'100세대 이상 아파트에서 최근 두 달 사이 중개 거래가, 같은 면적의 여섯 달 다른 거래보다 모두 5% 이상 낮은 곳이에요. 20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요. '+LATE30+' 국토교통부 '+day4(NAT.upd||'')+'</p>')
  })
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant()]))natFailures.delete(r.f);renderApt()}});
@@ -7646,7 +7649,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.387';let isAdmin=false;
+const BUILD='v105.388';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13653,13 +13656,13 @@ function rankHTML(size){
   (key!=='vol'&&key!=='new'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
   (L.length?'<ol>'+L.map((r,i)=>key==='new'?freshRow(r,rankKind,i+1,!!mine):saleRow(r,i+1,key,rankKind,key==='pk'?'최고':'직전',mine?'':key==='vol'?'':inCap(r[6][2],r),!!mine)).join('')+'</ol>':wait?'':mine?'<p class="nt">예산 안에서는 찾지 못했어요. 다른 지역이나 순위도 골라 보세요.</p>':key==='new'?'<p class="nt">이 지역에는 새로 들어온 신고가 없어요.</p>':'<p class="nt">최근 '+natRank.days+'일 안에 비교할 거래가 없어요.</p>')+
   (size==='mini'?'<button type="button" class="rankMore" data-rank-all>'+(key==='new'?'더 보기':'10위까지 보기')+'</button>':'')+
-  (key==='new'?'<p class="nt">'+day4(natNew.day)+'에 새로 받은 신고 '+(mine?'중 직거래를 빼고 예산 안은 '+mine.n.toLocaleString()+'건이에요. '+(mine.n>L.length?'그중 '+L.length+'건을 ':''):freshOf()[0].toLocaleString()+'건'+(freshOf()[0]>L.length?' 가운데 '+L.length+'건':'')+'이에요. ')+(rankAt==='전국'?'시도를 번갈아 ':'')+'최근 계약부터 보여요. 신고는 계약 뒤 30일 안에 하므로 계약일은 더 앞이에요. 국토교통부 신고</p>':'<p class="nt">'+day4(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. '+(L[0]?.[7]?'계약이 있었던 날이 많은 순이고, 전용 30㎡보다 작은 집만 있는 단지와 ':'')+'취소된 거래는 뺐어요.'+(mine?' 가격은 그 단지에서 가장 싼 면적의 최근 거래예요.':''):key==='pk'?'. 같은 단지, 같은 전용면적의 최근 '+(rankKind==='villa'?6:14)+'개월 최고 거래와 비교했어요. 1·2층과 직거래는 뺐어요.':'. 같은 단지, 같은 전용면적의 직전 거래와 비교했어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.'))+'</p>'))
+  (key==='new'?'<p class="nt">'+day4(natNew.day)+'에 새로 받은 신고 '+(mine?'중 직거래를 빼고 예산 안은 '+mine.n.toLocaleString()+'건이에요. '+(mine.n>L.length?'그중 '+L.length+'건을 ':''):freshOf()[0].toLocaleString()+'건'+(freshOf()[0]>L.length?' 가운데 '+L.length+'건':'')+'이에요. ')+(rankAt==='전국'?'시도를 번갈아 ':'')+'최근 계약부터 보여요. 신고는 계약 뒤 30일 안에 하므로 계약일은 더 앞이에요. 국토교통부 신고</p>':'<p class="nt">'+day4(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. '+(L[0]?.[7]?'계약이 있었던 날이 많은 순이고, 전용 30㎡보다 작은 집만 있는 단지와 ':'')+'취소된 거래는 뺐어요.'+(mine?' 가격은 그 단지에서 가장 싼 면적의 최근 거래예요.':'')+' '+LATE30+' 건수는 더 늘 수 있어요.':key==='pk'?'. 같은 단지, 같은 전용면적의 최근 '+(rankKind==='villa'?6:14)+'개월 최고 거래와 비교했어요. 1·2층과 직거래는 뺐어요. '+LATE30:'. 같은 단지, 같은 전용면적의 직전 거래와 비교했어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.')+' '+LATE30)+'</p>'))
 }
 // 아무 말도 적지 않은 검색 화면에 보이는 사실: 고른 지역에서 최근 신고 거래가 많은 단지 다섯 곳
 window.X_hotHTML=(sd,villa)=>{
  if(!natRank){queueMicrotask(rankLoad);return ''}
  const at=natRank.d[sd]?sd:sd?'':'전국',kind=villa?'villa':'apt',L=(natRank.d[at]?.[kind]?.vol||[]).slice(0,5);if(!L.length)return '';
- return '<section class="rankBox findHot"><h3>'+esc(at)+'에서 최근 '+natRank.days+'일 거래 많은 '+(villa?'빌라':'아파트')+'</h3><ol>'+L.map((r,i)=>saleRow(r,i+1,'vol',kind)).join('')+'</ol><p class="nt">'+(L[0][7]?'계약이 있었던 날이 많은 순이에요.':'인기가 아니라 신고된 매매 건수예요. 하루에 여러 건이 계약된 곳도 있어요.')+' '+day4(natRank.upd)+' 기준, 국토교통부</p></section>'
+ return '<section class="rankBox findHot"><h3>'+esc(at)+'에서 최근 '+natRank.days+'일 거래 많은 '+(villa?'빌라':'아파트')+'</h3><ol>'+L.map((r,i)=>saleRow(r,i+1,'vol',kind)).join('')+'</ol><p class="nt">'+(L[0][7]?'계약이 있었던 날이 많은 순이에요.':'인기가 아니라 신고된 매매 건수예요. 하루에 여러 건이 계약된 곳도 있어요.')+' '+LATE30+' '+day4(natRank.upd)+' 기준, 국토교통부</p></section>'
 };
 const hotPaint=()=>{const e=$('x-fd-hot');if(e&&!e.innerHTML&&!e.hidden)window.X_finderHot?.()};
 async function rankOpen(b){
@@ -13720,7 +13723,7 @@ function reportHTML(size){
   '<p class="reportSay"><b>'+reportTitle(b)+'</b><span>최근 30일 계약 '+(b?.n||0).toLocaleString('ko-KR')+'건이 신고됐어요.</span></p>'+
   (L.length?'<ol>'+L.map((r,i)=>saleRow(r,i+1,'move',reportKind,'1년 전쯤',cap&&r[6][2]<=cap?' <span class="inCap">예산 안</span>':'')).join('')+'</ol>':'')+
   (size==='mini'&&(b?.rows.length||0)>3?'<button type="button" class="rankMore" data-report-all>리포트 더 보기</button>':'')+
-  '<p class="nt">'+day4(natReport.upd)+' 기준, 국토교통부 신고. 같은 단지, 같은 전용면적의 최근 60일 거래와 10~14개월 전 거래를 비교했어요. 1·2층과 직거래는 뺐고, 최근 계약부터 보여요.</p>')
+  '<p class="nt">'+day4(natReport.upd)+' 기준, 국토교통부 신고. 같은 단지, 같은 전용면적의 최근 60일 거래와 10~14개월 전 거래를 비교했어요. 1·2층과 직거래는 뺐고, 최근 계약부터 보여요. '+LATE30+'</p>')
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-report-kind],[data-report-all]');if(!b)return;
@@ -17761,7 +17764,7 @@ const histDay=d=>{const [y,m,x]=String(d).split('.').map(Number);return Date.UTC
 const histFloor=f=>f==null||f===''?'층 확인 안 됨':(Number(f)<0?'지하 '+-f:f)+'층';
 const histSay=t=>`<b>${kr(t[2])}원</b> ${day4(t[0])} · ${histFloor(t[1])}`;
 // 계약하고 30일 안에 신고하면 되므로 가장 최근 달의 거래는 늘어나거나 취소될 수 있다.
-const LATE='<p class="nt late">최근 30일 거래는 신고 전일 수 있어요.</p>';
+const LATE='<p class="nt late">'+window.X_late30+'</p>';
 function longSeries(u,a,all,from,pick){
  const today=new Date(Date.now()+32400000),end=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()),back=n=>Date.UTC(today.getUTCFullYear()-n,today.getUTCMonth(),today.getUTCDate());
  const P=[['1','1년'],...(from<today.getUTCFullYear()-3?[['3','3년']]:[]),['all',from+'년부터']];if(!P.some(([k])=>k===pick))pick='all';
@@ -17841,7 +17844,7 @@ function overHTML(O){
  return `${tabs}${key}<svg class="overPlot" viewBox="0 0 320 174" role="img" aria-label="${esc(O.A.map((a,k)=>a.n+' 거래 '+Q[k].length+'건').join(', '))}">${grid.join('')}${ticks}${Q.map((T,k)=>`<g fill="${O.C[k]}" stroke="#fff" stroke-width=".6">${T.map(t=>`<g data-i data-x="${X(t)}" data-y="${Y(t[2])}" data-say="${esc('<b>'+esc(O.A[k].n)+'</b> '+histSay(t))}">${overMark(k,X(t),Y(t[2]),r)}</g>`).join('')}</g>`).join('')}<circle class="pick" r="6.5" hidden/></svg>
  <p class="longTap" role="status">점을 누르면 그 거래가 보여요</p>
  <details class="overTable"><summary>해마다 보기</summary><div class="vsScroll" tabindex="0" role="region" aria-label="해마다 거래 가격"><table class="vst"><thead><tr><th></th>${O.A.map(a=>`<th>${esc(a.n)}</th>`).join('')}</tr></thead><tbody>${[...by].sort((p,q)=>q[0]-p[0]).map(([y,b])=>`<tr><th>${y}${pick!=='all'&&+y===new Date(start).getUTCFullYear()?'<small>'+(new Date(start).getUTCMonth()+1)+'월 '+new Date(start).getUTCDate()+'일부터</small>':''}</th>${b.map(c=>`<td>${c?'<span class="nb">'+kr(c[0])+'</span>'+(c[1]>c[0]?' ~ <span class="nb">'+kr(c[1])+'</span>':'')+'<small>'+c[2].toLocaleString()+'건</small>':'-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
- <p class="nt">점 하나가 신고된 거래 한 건이에요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래와 취소된 거래는 뺐어요.${O.done&&!long?' 여러 해 자료가 모두 모이지 않은 집이 있어 최근 1년만 보여요.':''}${!long&&O.A.some(a=>window.X_saleCut(a,a.ar,a.tr||[]))?' 거래가 많은 집은 최근 거래만 담겨 있어요.':''} 출처: 국토교통부 실거래가</p>`
+ <p class="nt">점 하나가 신고된 거래 한 건이에요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래와 취소된 거래는 뺐어요.${O.done&&!long?' 여러 해 자료가 모두 모이지 않은 집이 있어 최근 1년만 보여요.':''}${!long&&O.A.some(a=>window.X_saleCut(a,a.ar,a.tr||[]))?' 거래가 많은 집은 최근 거래만 담겨 있어요.':''} ${window.X_late30} 출처: 국토교통부 실거래가</p>`
 }
 async function fillOver(key){
  const O=OVER.get(key);if(!O||O.busy||O.done)return;O.busy=true;

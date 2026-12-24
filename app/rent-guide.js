@@ -254,6 +254,8 @@ const E=()=>window.X_fdEnv,day4=v=>window.hcDay(v),esc=s=>String(s??'').replace(
 const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return (e?e.toLocaleString()+'억'+(m?'\u00a0':''):'')+(m||!e?m.toLocaleString()+'만':'')};
 // 좁은 표 칸에서는 억 뒤에서만 줄이 바뀐다.
 const wonCell=n=>won(n).replace('억\u00a0','억 ');
+// 전월세도 계약하고 30일 안에 신고한다(보증금 6천만 원이나 월세 30만 원을 넘을 때). 계약 목록마다 같은 말로 붙인다.
+const LATE30='최근 30일 계약은 신고 전일 수 있어요.';
 const KIND={jeon:'전세',wol:'월세'},TYPE={apt:['아파트',''],villa:['빌라','v'],office:['오피스텔','o']},SIZE={all:['전체',0,1e9],s:['40㎡ 아래',0,40],m:['40~60㎡',40,60],l:['60~85㎡',60,85.0001],x:['85㎡ 넘게',85.0001,1e9]};
 let S,dlg,one,tab='find',view={},seq=0;
 const blank=()=>({k:'jeon',type:'apt',size:'all',own:'',loan:'',rate:'',mon:'',sg:[],homes:[],favs:[],at:0,cases:[],off:[]});
@@ -455,7 +457,7 @@ async function search(){
  hits.sort((p,q)=>!!p.risk-!!q.risk||by(p,q)||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
  const one=new Map();for(const h of hits){const k=h.c+h.ref;if(!one.has(k))one.set(k,h)}
  const L=[...one.values()],lim=won(b.dep)+(wol?' · 월세 '+won(b.left):''),upd=have.map(x=>x.d.upd).sort()[0],from=have[0].d.from,miss=got.length-have.length;
- const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 지금 나온 매물이 아니에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'.'+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
+ const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 지금 나온 매물이 아니에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'. '+LATE30+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
  if(!L.length){
   if(!have.some(x=>Object.keys(x.d.d).length)){say('신고된 '+tn+' '+KIND[S.k]+' 계약이 없어요','다른 지역이나 집 종류로 찾아 보세요.');out.insertAdjacentHTML('beforeend',src);return}
   near.sort((p,q)=>wol?Math.max(0,p.last[3]-b.left)*200+Math.max(0,p.last[2]-b.dep)-Math.max(0,q.last[3]-b.left)*200-Math.max(0,q.last[2]-b.dep):p.last[2]-q.last[2]);
@@ -638,7 +640,7 @@ function openOne(h){
    +(a&&window.X_houseBox?window.X_story({...a,ar})+window.X_houseBox({...a,ar}):'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>')
    +'<h3>계약하기 전에</h3>'+(on?'':'<button type="button" class="sub" data-check>방문 체크하기</button>')+(window.openDeed?'<button type="button" class="sub" data-deedgo>등기부등본에서 빚 확인하기</button>':'')
    +(on?'<div class="txt"><button type="button" data-keep aria-pressed="true">찜 해제</button></div>':'')
-   +'<p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.'+(upd?' 자료 기간 '+esc(from)+'~'+esc(upd)+'.':'')+'</p>';
+   +'<p class="note">국토교통부에 신고된 계약이에요. 지금 나온 매물이 아니에요.'+(upd?' 자료 기간 '+esc(from)+'~'+esc(upd)+'.':'')+' '+LATE30+'</p>';
   d.scrollTop=y
  };
  const get=async()=>{
