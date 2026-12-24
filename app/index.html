@@ -2775,7 +2775,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.395</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.396</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2786,7 +2786,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.395</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.396</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3493,7 +3493,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.395.24a25fec6799';
+  const installed='v105.396.3d0eba8d1c01';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7649,7 +7649,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.395';let isAdmin=false;
+const BUILD='v105.396';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12322,11 +12322,18 @@ function calcHTML(){
  MIXB=mixBase(full);const pct=MIXB&&mixPct(o,MIXB),own=mixOwn(o,MIXB);
  if(MIXB)MIXB.own=own>0&&own<MIXB.lim-1?{pct,amt:own}:null;
  return '<div class="mixTop" aria-live="polite">'+mixTop(MIXB,pct)+'</div>'+mixBar(MIXB,o)+'<div class="mixStat">'+mixStat({P,o},!off&&noIncome()&&!CASHONLY,MIXB,pct)+'</div>'+(MIXB?mixGap():'')+(o.amt?'<button type="button" class="subGo" data-hub="plan">대출 갚고 남는 돈 보기</button>':'')+sec('확인할 것',C.join(''))+sec((MIXB?(o.amt?'대출 '+kr(o.amt)+'일 때 ':own>0?'대출 '+kr(own)+'일 때 ':'대출 0%일 때 ')+'예산 ':'예산 ')+'<span class="nb">최대 '+kr(P)+'</span>',F[0]+F[1]+mixDiff(o,P,MIXB,pct)+kindGap(P)+zoneSay()+(wayOf()!==''&&o.amt?wayNote(o,P,most):''))+
-  (o.amt?'<section class="hdSec">'+repayPick(o)+'</section>'+sec('대출',mixSrc(o)+(o.guess?'<p class="mixNote">대출 한도는 '+esc(o.lawBy||o.by)+'으로 어림했어요.</p>':'')+
+  (o.amt?'<section class="hdSec">'+repayPick(o)+'</section>'+sec('대출',mixSrc(o)+termSay(o)+(o.guess?'<p class="mixNote">대출 한도는 '+esc(o.lawBy||o.by)+'으로 어림했어요.</p>':'')+
    (o.ltv?'<p class="mixNote">집값과 KB시세가 같은 집 기준이에요. KB시세가 1,000만 낮으면 현금이 <span class="nb">최대 '+kr(Math.round(1000*o.ltv))+' 더 필요해요.</span></p>':'')+
    (o.cut&&o.less!=null?(c=>c&&c<P?'<p class="mixNote">모기지보험을 받아 주는 은행 기준이라 방 공제를 빼지 않았어요. 방 공제를 빼는 은행이면 <span class="nb">집값 '+kr(c)+'까지로</span> 줄어요.</p>':'')(maxIf({cut:true})):'')+
    (off?'':'<p class="mixNote">'+X_debtSay()+'</p>'+(/줄었어요/.test(debt)?'':debt))):'')+
   (off||CASHONLY||kindNow()!=='apt'?'':sec('지역별 대출과 방 공제','<div class="loanAuto">'+zoneTable()+'</div>'))
+}
+// 갚는 기간은 30년으로 셈한다. 생년월일을 적은 사람에게는 30년 뒤의 나이를 그대로 알려 준다(몇 살부터 위험하다는 기준은 만들지 않는다).
+// 더 길게 고를 수 있는 조건은 계약 준비의 은행 고르기(deal.js)와 같은 말로 적는다. 계산은 바꾸지 않는다.
+function termSay(o){
+ const C=crew(),A=C.map(w=>age(w)),known=A.every(x=>x!=null)&&A.length>0,old=known?Math.max(...A):null,two=known&&Math.min(...A)!==old,nb=t=>'<span class="nb">'+t+'</span>';
+ return '<p class="mixNote">'+(known?nb('30년 동안 갚으면')+' '+(two?nb('두 사람 가운데 나이가 많은 쪽이')+' '+nb('만 '+(old+30)+'세일 때 끝나요.'):nb('만 '+(old+30)+'세에 끝나요.'))+' ':'')+nb('갚는 기간이 퇴직 뒤까지 이어지면')+' '+nb('기간과 퇴직 뒤 소득을')+' '+nb('은행에 먼저 물어보세요.')+'</p>'+
+  (/보금자리론/.test(o.base||'')&&(old==null||old<50)?'<p class="mixNote">'+['보금자리론은','만 40세 미만이면 40년,','만 35세 미만이면 50년도','고를 수 있어요.','신혼은 만 50세,','만 40세 미만까지예요.','매달 갚을 돈은 줄고','이자 합계는 늘어요.'].map(nb).join(' ')+'</p>':'')
 }
 const mixSrc=o=>'<p class="mixNote"><b>'+esc(o.base)+'</b> · 연 '+o.r+'% · 30년 동안 갚기'+(o.five?' · 처음 5년 금리':'')+(o.guess?' · 참고용 예상':'')+'<br>'+rateSrc(o)+'</p>';
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hdto]');if(!b)return;const k=b.dataset.hdto;$('homeDlg')?.close();setTimeout(()=>openHD(k),60)});
@@ -17985,6 +17992,7 @@ async function drawBrokers(id){
 // 분위기나 평판은 지어내지 않고 가서 확인할 질문으로 둔다.
 const COURSE={
  station:['역',['단지까지 언덕이나 계단이 있나요?','밤에도 길이 밝은가요?']],
+ bus:['버스정류장',['타려는 버스가 자주 오나요?','밤에도 길이 밝은가요?']],
  shops:['상권',['밤늦게 시끄럽지 않나요?','빈 가게가 많지 않나요?']],
  market:['장보기',['짐을 들고 걸을 만한가요?']],
  school:['학교',['아이 혼자 건널 만한 길인가요?']],
@@ -17993,8 +18001,8 @@ const COURSE={
 };
 const flatM=(p,q)=>{const k=Math.PI/180,x=(q[1]-p[1])*k*Math.cos((p[0]+q[0])/2*k),y=(q[0]-p[0])*k;return Math.round(Math.hypot(x,y)*6371000)};
 function courseOrder(spots,home){
- const rest=spots.slice(),first=rest.findIndex(s=>s.kind==='station'),out=[];
- // 역이 없으면 단지에서 가장 먼 곳부터 돌아 단지에서 끝낸다.
+ const rest=spots.slice(),first=(i=>i>=0?i:rest.findIndex(s=>s.kind==='bus'))(rest.findIndex(s=>s.kind==='station')),out=[];
+ // 역이 없으면 가까운 버스정류장에서, 그것도 없으면 단지에서 가장 먼 곳부터 돌아 단지에서 끝낸다.
  let at=first>=0?first:rest.reduce((m,s,i)=>flatM(s.ll,home.ll)>flatM(rest[m].ll,home.ll)?i:m,0);
  while(rest.length){const [now]=rest.splice(at,1);out.push(now);at=rest.reduce((m,s,i)=>flatM(now.ll,s.ll)<flatM(now.ll,rest[m].ll)?i:m,0)}
  return [...out,home]
@@ -18017,13 +18025,20 @@ async function drawCourse(id){
   if(got.every(g=>g.status==='rejected'))throw Error('search');
   const missed=got.some(g=>g.status==='rejected'),[sub,eat,cafe,mart,school,green]=got.map(g=>g.value||[]);
   const food=[...eat,...cafe],busy=food.length>=3?densest(food):null,kid=school.find(x=>/초등학교/.test(x.category_name)),park=green.find(x=>/^여행 > 공원/.test(x.category_name));
-  const spots=[['station',sub[0]],['shops',busy],['market',mart[0]],['school',kid],['park',park]].filter(x=>x[1]).map(([kind,x])=>({kind,ll:[+x.y,+x.x],name:kind==='shops'?x.place_name+' 근처':x.place_name,note:kind==='shops'?'가까운 음식점·카페 '+food.length+'곳 중 가장 모인 자리':x.category_name.split(' > ').at(-1)}));
+  // 역이 없는 집은 가장 가까운 버스정류장(공공 자료, 500m 안)에서 출발한다. 2초 안에 자료가 오지 않으면 전처럼 가장 먼 곳부터 돈다.
+  const stop=sub[0]||!window.X_busNear?null:await Promise.race([window.X_busNear(a),new Promise(z=>setTimeout(()=>z(null),2000))]).catch(()=>null);
+  if(!live())return;
+  // 상권은 가게 한 곳이 아니라 가게가 모인 자리다. 이름은 자리의 뜻으로 적고, 어느 가게 근처인지는 아래 줄에 둔다.
+  const spots=[['station',sub[0]],['bus',stop&&{y:stop.ll[0],x:stop.ll[1],place_name:stop.name}],['shops',busy],['market',mart[0]],['school',kid],['park',park]].filter(x=>x[1]).map(([kind,x])=>({kind,ll:[+x.y,+x.x],
+   name:kind==='shops'?'음식점·카페가 모인 곳':x.place_name,at:kind==='shops'?x.place_name+' 근처':'',
+   noteH:kind==='shops'?'<span class="nb">'+esc(x.place_name)+' 근처,</span> <span class="nb">가까운 '+food.length+'곳 중</span> <span class="nb">가장 모인 자리</span>':'',
+   note:kind==='shops'?'':kind==='bus'?'집에서 '+window.X_road.crow(a.ll,[+x.y,+x.x]):x.category_name.split(' > ').at(-1)}));
   const home={kind:'home',ll:a.ll,name:a.n,note:a.yr?String(a.yr).replace(/년\s*$/,'')+'년 준공':''};
   if(!spots.length){body.innerHTML='<p class="nt" role="status">'+(missed?'주변 정보를 다 불러오지 못했어요.':'걸어갈 거리에서 역, 상권, 마트, 초등학교, 공원을 찾지 못했어요.')+'</p>';return}
   const stops=courseOrder(spots,home),safe=n=>encodeURIComponent(n.replace(/[,/]/g,' ')),done=E.store.get('hc-course',{})[id]||{};
-  const walk='https://map.kakao.com/link/by/walk/'+stops.map(s=>safe(s.name)+','+s.ll.join(',')).join('/');
+  const walk='https://map.kakao.com/link/by/walk/'+stops.map(s=>safe(s.at||s.name)+','+s.ll.join(',')).join('/');
   const lost=['station','shops','market','school','park'].filter(x=>!spots.some(s=>s.kind===x)).map(x=>COURSE[x][0]);
-  body.innerHTML='<ol>'+stops.map((s,i)=>'<li data-kind="'+s.kind+'"><i aria-hidden="true">'+(i+1)+'</i><div><small>'+COURSE[s.kind][0]+(i?' · 앞 장소에서 '+window.X_road.crow(stops[i-1].ll,s.ll):' · 출발')+'</small><b>'+esc(s.name)+'</b>'+(s.note?'<span>'+esc(s.note)+'</span>':'')+
+  body.innerHTML='<ol>'+stops.map((s,i)=>'<li data-kind="'+s.kind+'"><i aria-hidden="true">'+(i+1)+'</i><div><small>'+COURSE[s.kind][0]+(i?' · 앞 장소에서 '+window.X_road.crow(stops[i-1].ll,s.ll):' · 출발')+'</small><b>'+esc(s.name)+'</b>'+(s.noteH?'<span>'+s.noteH+'</span>':s.note?'<span>'+esc(s.note)+'</span>':'')+
    COURSE[s.kind][1].map((q,j)=>'<label><input type="checkbox" data-walk="'+s.kind+j+'"'+(done[s.kind+j]?' checked':'')+'>'+q+'</label>').join('')+'</div></li>').join('')+'</ol>'+
    '<a class="walk" href="'+esc(walk)+'" target="_blank" rel="noopener noreferrer">카카오맵 길찾기로 걷는 시간 확인 ↗</a>'+
    '<p class="nt">'+(missed?'일부 장소는 불러오지 못했어요. ':'')+(lost.length&&!missed?'가까이에서 못 찾은 것: '+lost.join('·')+'. ':'')+'장소 사이는 직선거리이고 실제 걷는 길은 더 길 수 있어요. 장소는 카카오맵 검색 기준이고, 학교는 배정 학교가 아닐 수 있어요. 체크는 이 휴대폰에만 남아요.</p>'+
