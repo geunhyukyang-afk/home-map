@@ -147,4 +147,6 @@ for(const n of ['운중동행정복지센터','(구)읍사무소','(임시)브�
 for(const n of ['신양소공원(가칭)','임시소공원1','예정'])assert.strictEqual(T.counted('k',n),false,n);assert(T.counted('k','JC 소공원')&&T.counted('p','테스트약국'));
 // 소아청소년과 전문의가 있는 의원은 그 뜻대로 적는다(의원 이름이 소아과로 읽히지 않게)
 {const h=T.aroundHTML(at,{got:{d:[{name:'가내과의원',m:200,ll:[37.501,127]},{name:'나이비인후과의원',m:900,more:1,ll:[37.505,127]}]},ok:true,schools:true,big:true},none);assert(/소아청소년과 전문의 있음: 나이비인후과의원 직선 약 900m/.test(h)&&!/소아과 전문의 나/.test(h))}
+// 가장 가까운 의원이 바로 그 의원이면 이름과 거리를 되풀이하지 않는다
+{const h=T.aroundHTML(at,{got:{d:[{name:'나이비인후과의원',m:300,more:1,ll:[37.502,127]},{name:'가내과의원',m:600,ll:[37.504,127]}]},ok:true,schools:true,big:true},none);assert(/소아청소년과 전문의가 있는 곳이에요/.test(h)&&!/전문의 있음: 나이비인후과의원/.test(h))}
 console.log('집 정보 시험 통과');
