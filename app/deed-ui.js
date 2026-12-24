@@ -218,7 +218,7 @@ function sum(J){
 }
 function build(){
   dlg=document.createElement('dialog');dlg.className='deedPage';dlg.setAttribute('aria-labelledby','deedTitle');
-  dlg.innerHTML='<header><button type="button" data-shut aria-label="닫기">‹</button><h2 id="deedTitle">등기부등본 보기</h2></header><div class="in"></div>';
+  dlg.innerHTML='<header><button type="button" data-shut aria-label="뒤로">'+(window.homeIcon?.('back')||'‹')+'</button><h2 id="deedTitle">등기부등본 보기</h2></header><div class="in"></div>';
   document.body.append(dlg);
   dlg.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
