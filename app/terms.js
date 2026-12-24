@@ -279,7 +279,14 @@ html body .tqWords .none button{width:100%;min-height:52px;border:1px solid #DDE
 `;document.head.append(css);
 
 const exHTML=e=>e?'<table class="tqEx"><caption>'+esc(e.cap)+'</caption><thead><tr>'+e.head.map(h=>h?'<th scope="col">'+esc(h)+'</th>':'<td></td>').join('')+'</tr></thead><tbody>'+e.rows.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th>'+r.slice(1).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'';
-const says=t=>'<p class="s">'+esc(t.s)+'</p><p>'+esc(t.m)+'</p>'+exHTML(t.ex);
+// 풀이마다 법령 기준표(rules.js)의 기준일과 근거를 한 줄 붙인다.
+const RULEOF={room:'room',ltv:'bankLtv',dsr:'bankLtv',stress:'stress',didim:'didimTerm',bogeum:'bogeumTerm',firsthome:'firstCut',fee:'broker',acq:'acquire'};
+const ruleLine=k=>{const R=root.HMRules,r=R?.T[k];return r?'<p class="src">'+esc(R.line(k))+'</p>'+(r.wait?'<p class="src">확인 전 · '+esc(r.wait)+'</p>':''):''};
+const day=d=>String(d||'').replace(/-/g,'.');
+const ruleRow=r=>'<details class="tw" name="tw"><summary>'+esc(r.name)+'</summary><div><p class="s">'+esc(r.say)+'</p><ul class="tqList"><li><b>'+(r.daily?'기준':'시행')+'</b> '+esc(day(r.live?.asof||r.from))+'</li><li><b>근거</b> '+esc(r.law)+'</li><li><b>원문을 확인한 날</b> '+esc(day(r.seen))+'</li>'+
+  (r.live?.ok?'<li><b>자동으로 받은 때</b> '+esc(r.live.ok)+'</li>':'')+(r.wait?'<li><b>확인 전</b> '+esc(r.wait)+'</li>':'')+'</ul><p class="src"><a href="'+esc(/^https:/.test(r.live?.url||'')?r.live.url:r.src)+'" target="_blank" rel="noopener">출처 열기</a></p></div></details>';
+const rulesHTML=()=>root.HMRules?'<h3>법령과 대출 기준표</h3>'+root.HMRules.list().map(ruleRow).join(''):'';
+const says=t=>'<p class="s">'+esc(t.s)+'</p><p>'+esc(t.m)+'</p>'+exHTML(t.ex)+ruleLine(RULEOF[t.k]);
 // 뒤로 가기를 누르면 이 창만 닫힌다.
 const trail=(d,again)=>root.XBG?.browseTrail?.modal(d,again);
 let box=null,words=null,redraw=null;
@@ -310,7 +317,7 @@ function openWords(){
   const list=d.querySelector('.list'),input=d.querySelector('input'),row=t=>'<details class="tw" name="tw"><summary>'+esc(t.n)+'</summary><div>'+says(t)+'</div></details>';
   const draw=()=>{
     const q=input.value.trim(),R=find(q);
-    list.innerHTML=!q?api.GROUPS.map(g=>'<h3>'+g+'</h3>'+R.filter(t=>t.g===g).map(row).join('')).join(''):R.length?R.map(row).join(''):'<div class="none"><p role="status">찾는 말이 아직 없어요. 알려 주시면 더할게요.</p><button type="button" data-tell>문의 남기기</button></div>';
+    list.innerHTML=!q?rulesHTML()+api.GROUPS.map(g=>'<h3>'+g+'</h3>'+R.filter(t=>t.g===g).map(row).join('')).join(''):R.length?R.map(row).join(''):'<div class="none"><p role="status">찾는 말이 아직 없어요. 알려 주시면 더할게요.</p><button type="button" data-tell>문의 남기기</button></div>';
     if(q&&R.length&&flat(R[0].n+R[0].a).includes(flat(q)))list.querySelector('details').open=true
   };
   input.addEventListener('input',()=>{draw();d.scrollTop=0});

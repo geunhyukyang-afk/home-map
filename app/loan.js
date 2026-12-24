@@ -35,6 +35,7 @@
    우대금리는 5년만 주거나 서류로 정해지는 것이 많아 넣지 않는다. 보금자리론 신혼 우대는 만기까지라 넣는다. */
 (function(root){
 'use strict';
+const RULE=root.HMRules||(typeof require==='function'?require('./rules.js'):null);  // 숫자는 법령 기준표(rules.js)에서 읽는다
 const REG=new Set(['41290','41210','41430','41450','41131','41133','41135','41111','41115','41117','41173','41463','41465','41597','41310']);
 // reg 규제지역, cap 수도권(규제지역 아님), local 지방. 지역을 모르면 cap으로 본다.
 function zone(sg){
@@ -49,18 +50,17 @@ const T28=/^(26(?!710)|27(?!710|720)|30|31(?!710)|29|12|4127|41610|41480|41500|4
 // 지역 번호가 없으면 그 지역 종류에서 가장 크게 빠지는 값을 쓴다.
 function small(sg,z='cap'){
   const s=String(sg||'');
-  if(!/^\d{5}$/.test(s))return {reg:5500,cap:4800,local:2800}[z];
-  return s.startsWith('11')?5500:T48.test(s)?4800:T28.test(s)?2800:2500
+  const R=RULE.v('room');
+  if(!/^\d{5}$/.test(s))return {reg:R.seoul,cap:R.crowd,local:R.metro}[z];
+  return s.startsWith('11')?R.seoul:T48.test(s)?R.crowd:T28.test(s)?R.metro:R.rest
 }
 const pay=(A,r,n)=>{if(!A)return 0;if(!r)return A/n;const i=r/1200;return A*i/(1-(1+i)**-n)};
 const borrow=(p,r,n)=>{if(!(p>0))return 0;const i=r/1200;return i?p*(1-(1+i)**-n)/i:p*n};
-const DD=[[2000,'2천만 이하',[2.85,2.95,3.05,3.10]],[4000,'2천만~4천만',[3.20,3.30,3.40,3.45]],[7000,'4천만~7천만',[3.55,3.65,3.75,3.80]],[8500,'7천만~8천5백만',[3.90,4.00,4.10,4.15]]];
 const col=y=>y<=10?0:y<=15?1:y<=20?2:3;
-function didim(I,y){const r=DD.find(([c])=>I<=c);return r?[r[2][col(y)],r[1]]:[null,'']}
-const BO=[[10,5.00],[15,5.10],[20,5.15],[30,5.20],[40,5.25],[50,5.30]];
-const bogeum=y=>(BO.find(([t])=>y<=t)||BO[5])[1];
-const bankCap=v=>v<=150000?60000:v<=250000?40000:20000;
-const stress=(z,day)=>z==='local'?(day<='2027-06-30'?.75:1.5):3;
+function didim(I,y){const r=RULE.v('didim').find(([c])=>I<=c);return r?[r[2][col(y)],r[1]]:[null,'']}
+const bogeum=y=>{const BO=RULE.v('bogeum');return (BO.find(([t])=>y<=t)||BO[5])[1]};
+const bankCap=v=>RULE.v('bankCap').find(([top])=>v<=top)[1];
+const stress=(z,day)=>{const S=RULE.v('stress');return z==='local'?(day<=S.localUntil?S.local:S.localAfter):S.cap};
 // 이미 집이 있을 때(hold: sell 새 집을 사면서 팔 예정, keep 그대로 둠) 이 상품이 안 되는 까닭. 되면 빈 글.
 // 은행: 수도권과 규제지역은 1주택자가 집을 팔지 않으면 LTV 0%, 6개월 안에 팔면 무주택과 같다(금융위원회 2025-06-27 https://www.fsc.go.kr/no010101/84824).
 //       지방은 집을 그대로 둘 때의 비율을 공식 원문으로 확인하지 못해 숫자를 만들지 않는다.
@@ -73,9 +73,9 @@ function heldWhy(kind,hold,z){
   return z==='local'?'집이 있으면 한도가 은행마다 달라요. 상담이 필요해요':'지금 집을 팔지 않으면 안 돼요'
 }
 // 순자산 기준(만원). 기금 대출에만 있다.
-const ASSET={buy:51100,rent:34500};
+const ASSET=RULE.v('asset');
 // 신생아 특례 금리표. 소득 상한마다 [10, 15, 20, 30년], 전세는 보증금 [5천만, 1억, 1.5억, 넘음]
-const NB=[[2000,[1.8,1.9,2.0,2.05],[1.3,1.4,1.5,1.6]],[4000,[2.15,2.25,2.35,2.4],[1.6,1.7,1.8,1.9]],[6000,[2.4,2.5,2.6,2.65],[1.9,2.0,2.1,2.2]],[7500,[2.65,2.75,2.85,2.9],[2.2,2.3,2.4,2.5]],[8500,[2.65,2.75,2.85,2.9],[2.55,2.65,2.75,2.85]],[10000,[2.9,3.0,3.1,3.2],[2.55,2.65,2.75,2.85]],[13000,[3.2,3.3,3.4,3.5],[2.9,3.0,3.1,3.2]],[15000,[3.5,3.6,3.7,3.8],[3.25,3.35,3.45,3.55]],[17000,[3.85,3.95,4.05,4.15],[3.6,3.7,3.8,3.9]],[20000,[4.2,4.3,4.4,4.5],[4.0,4.1,4.2,4.3]]];
+const NB=RULE.v('baby');
 // 합친 소득 1.3억까지, 둘 다 벌면 한 사람이 1.3억을 넘지 않을 때 2억까지. 혼인신고를 하지 않은 부모도 둘의 소득을 합쳐 본다.
 function babyWhy(earn,total){return earn.some(p=>p.inc>13000)||total>(earn.length>1?20000:13000)?earn.length>1?'소득 기준을 넘어요':'연봉이 1억 3,000만을 넘어요':''}
 const pct=x=>+x.toFixed(2),M=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n%10000;return [e?e.toLocaleString('ko-KR')+'억':'',m||!e?m.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')};
@@ -83,14 +83,14 @@ const pct=x=>+x.toFixed(2),M=n=>{n=Math.round(n);const e=Math.floor(n/10000),m=n
 // 지금 갚는 대출 하나를 한 달 돈으로 바꾼다. k 종류, amt 빌린 돈(마이너스통장은 한도), r 금리, mon 실제로 내는 돈
 // paid 실제로 내는 돈, dsr 은행 심사가 보는 돈, dti 정책대출 심사가 보는 돈
 const DEBT={loan:['신용대출',5],line:['마이너스통장',5],card:['카드론',3],month:['할부·현금서비스·학자금',0],home:['집 담보대출',0]};
-const LOANAVG=5.02;
+const LOANAVG=RULE.v('loanAvg');
 function debtMonth(d){
   if(d?.k==='sum')return {paid:d.paid||0,dsr:d.dsr||0,dti:d.dti||0};  // 상대가 합계만 나눠 준 것
   const t=DEBT[d?.k];if(!t)return {paid:0,dsr:0,dti:0};
   const mon=d.mon>0?d.mon:0,amt=d.amt>0?d.amt:0;
   if(!t[1])return {paid:mon,dsr:mon,dti:mon};
   const own=amt*(d.r>0?d.r:0)/1200,dsr=amt/t[1]/12+own;
-  return {paid:mon||(d.k==='card'?dsr:own),dsr,dti:amt*(LOANAVG+1)/1200}
+  return {paid:mon||(d.k==='card'?dsr:own),dsr,dti:amt*(RULE.v('loanAvg')+1)/1200}
 }
 
 /* price 살 값, value 담보 평가액(모르면 price), people [{w,inc,age}], couple 혼인신고했거나 석 달 안에 결혼,
@@ -142,7 +142,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:two?32000:first?24000:20000,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
   }else if(couple){
     // 생애최초 신혼가구는 금리표가 0.3%p 낮다(하나은행 디딤돌 상품 공시 2026-11-26). 합친 소득이 8,500만을 넘으면 해당 없다.
-    const one=total>8500?solo(6000):null,u=one||units[0],low=first&&!one,rate=one?DD[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
+    const one=total>8500?solo(6000):null,u=one||units[0],low=first&&!one,rate=one?RULE.v('didim')[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
     add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>8500&&!one?'합친 연봉이 8,500만을 넘어요':V>60000?'6억을 넘는 집이에요':big?'85㎡를 넘는 집이에요':''),
       ltv:first&&local?.8:.7,cut:room,free:spare,lim:32000,rate:rate==null?0:pct(rate-off),rule:dti,
       note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]+(low?' · 생애최초 신혼 금리':'')});

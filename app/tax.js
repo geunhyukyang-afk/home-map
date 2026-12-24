@@ -7,6 +7,7 @@
    범위: 집 한 채 기준. 벗어나는 경우는 ok:false 로 돌려 숫자를 만들지 않는다. */
 (function(root){
 'use strict';
+const RULE=root.HMRules||(typeof require==='function'?require('./rules.js'):null);
 const EOK=100000000,MAN=10000;
 const cut10=x=>Math.max(0,Math.floor(x/10)*10);
 // 세율은 정수(분모 10만)로 곱해 소수 오차를 없앤다
@@ -32,7 +33,7 @@ function acquire({price,area,homes=1,adj=false,first=false,wide=false}){
   const main=cut10(mul(price,rate));
   const edu=cut10(heavy?mul(price,.004):Math.floor(main/10));
   const farm=big?cut10(mul(price,heavy===.12?.01:heavy?.006:.002)):0;
-  const cut=first&&homes===1&&price<=12*EOK?Math.min(main,wide?3000000:2000000):0;
+  const FC=RULE.v('firstCut'),cut=first&&homes===1&&price<=FC.price*MAN?Math.min(main,(wide?FC.wide:FC.cap)*MAN):0;
   return {ok:true,rate,main,edu,farm,cut,sum:main+edu+farm-cut};
 }
 
