@@ -62,6 +62,12 @@ def district(places,sido,name):
     if (sido,name) in places.names.values():return name
     return next((g for s,g in places.names.values() if s==sido and ' ' in g and g.replace('시 ','')==name),name)
 
+def phone(text):
+    """'02-555-7201' from any way of writing it. Mobile numbers belong to a person, so they are left out."""
+    d=re.sub(r'\D','',(text or '').split(',')[0].split('/')[0])
+    m=re.fullmatch(r'(02|0[3-6]\d|070)(\d{3,4})(\d{4})',d) or re.fullmatch(r'()(1[5-8]\d\d)(\d{4})',d)
+    return '-'.join(x for x in m.groups() if x) if m and not re.fullmatch(r'(\d)\1+',m[2]+m[3]) else None
+
 def complex(r,places):
     """One complex. Blank stays blank; 0 parking spaces means not entered."""
     name=r['단지명'];town=[r['읍면'],r['동리']] if r['읍면'] else [r['동리'],'']
@@ -74,7 +80,7 @@ def complex(r,places):
         hh=number(r['세대수']) or None,d=number(r['동수']) or None,u=used[:6] if re.fullmatch(r'(19|20)\d{6}',used) else None,
         heat=r['난방방식'] or None,hall=r['복도유형'] or None,by=text('시공사'),park=number(r['총주차대수']) or None,ev=sum(x or 0 for x in plugs) or None,
         lift=sum(x or 0 for x in lifts) or None,frame=text('건물구조'),top=number(r['최고층수']) or None,low=number(r['지하층수']) or None,
-        cctv=number(r['CCTV대수']) or None,run=text('관리방식'),fac=words(r['부대복리시설'])+words(r['주민운동시설']) or None)
+        cctv=number(r['CCTV대수']) or None,run=text('관리방식'),tel=phone(r['관리사무소 연락처']),fac=words(r['부대복리시설'])+words(r['주민운동시설']) or None)
     return {k:v for k,v in row.items() if v is not None}
 
 def money(v):

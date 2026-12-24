@@ -34,7 +34,8 @@ def place(row):
     sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
     if sido not in SIDO:return ''
     words=address(row)
-    city=words[1] if len(words)>1 and re.fullmatch(r'[가-힣]{2,}[시군구]',words[1]) else ''
+    # '검단신도시'처럼 지구 이름으로 시작하는 주소는 시군구가 아니다.
+    city=words[1] if len(words)>1 and re.fullmatch(r'[가-힣]{2,}[시군구]',words[1]) and not words[1].endswith('도시') else ''
     if sido=='세종' or not city:return '경기' if sido=='경기' else sido
     return re.sub('[시군]$','',city) if sido=='경기' else sido+' '+city
 PREFIX=dict(서울='11',부산='26',대구='27',인천='28',광주='12',전남='12',대전='30',울산='31',세종='36',경기='41',충북='43',충남='44',전북='52',경북='47',경남='48',제주='50',강원='51')
@@ -46,6 +47,10 @@ def code(row,codes):
     here=[(c,v[1].split()) for c,v in codes.items() if c.startswith(PREFIX[sido])]
     if sido=='세종':return here[0][0] if len(here)==1 else ''
     hit=[c for c,n in here if n and words[1:1+len(n)]==n]
+    if not hit:
+        # 주소가 지구 이름으로 시작하면 괄호 안에 적힌 주소에서 찾는다. 여럿이 걸리면 비운다.
+        flat=[w.strip('(),') for w in words]
+        hit=sorted({c for c,n in here if n and any(flat[i:i+len(n)]==n for i in range(1,len(flat)))})
     return hit[0] if len(hit)==1 else ''
 def area(v):
     m=re.match(r'0*(\d+)(?:\.\d+)?\s*([A-Z]?)',str(v or '').strip())
@@ -78,9 +83,16 @@ def item(row,left,rows=(),codes={}):
     m=re.fullmatch(r'(\d{4})(\d{2})',str(row.get('MVN_PREARNGE_YM') or ''))
     if m:note.append(f'입주 예정 {m[1]}.{m[2]}')
     if row.get('MDHS_TELNO'):note.append('문의 '+str(row['MDHS_TELNO']).strip())
+    notice=str(row.get('PBLANC_NO') or '')
     out=dict(id='hm-'+no,no=no,cat='무순위' if left else '분양',ty=ty,reg=reg,t=title,s=[x for x in steps if x],n='. '.join(note))
+    # 경쟁률 자료(cmpet.py)를 찾는 공고번호. 지금까지는 주택관리번호와 늘 같았다.
+    if re.fullmatch(r'\d{8,12}',notice):out['pn']=notice
     sg=code(row,codes)
-    if sg:out['sg']=sg
+    if sg:
+        out['sg']=sg
+        # 시도만 적힌 곳은 찾은 시군구 이름을 붙인다(경기는 시 이름만).
+        town=codes[sg][1].split()[0];sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
+        if reg==sido and sido!='세종':out['reg']=re.sub('[시군]$','',town) if sido=='경기' else sido+' '+town
     price=prices(rows)
     if price:out['price']=price
     return out
@@ -113,12 +125,12 @@ def gather(call,today,codes={}):
     # 자료 모양이 바뀌어 대부분 못 읽으면 싣지 않는다.
     if not seen or len({x['no'] for x in out})!=len(out) or not out:raise ValueError('공고')
     return sorted(out,key=lambda x:(x['s'][0][1],x['no']),reverse=True)
-def caller(key):
+def caller(key,base=BASE):
     def call(name,page,cond):
         q=urllib.parse.urlencode(dict(page=page,perPage=100,serviceKey=urllib.parse.unquote(key),**cond))
         for turn in range(3):
             try:
-                with urllib.request.urlopen(BASE+name+'?'+q,timeout=20) as res:return json.loads(res.read(8000000))
+                with urllib.request.urlopen(base+name+'?'+q,timeout=20) as res:return json.loads(res.read(8000000))
             except urllib.error.HTTPError as e:
                 if e.code in (401,403):raise Denied(str(e.code)) from None
                 if turn==2:raise

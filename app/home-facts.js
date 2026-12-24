@@ -36,7 +36,7 @@ function townCodes(a,homes){
 async function building(a){
  const kind=window.X_kindOf(a);
  if(!/^\d{5}$/.test(a.sg||'')||!a.jb)return {base:null,soon:false};
- const [base,homes,managed,ledger]=await Promise.all([window.X_loadFacts(a),soft('homes/'+a.sg),kind==='apt'?soft('managed/'+a.sg):null,soft('ledger/'+a.sg)]);
+ const [base,homes,managed,ledger,renew]=await Promise.all([window.X_loadFacts(a),soft('homes/'+a.sg),kind==='apt'?soft('managed/'+a.sg):null,soft('ledger/'+a.sg),soft('renew/'+a.sg)]);
  const codes=townCodes(a,homes),m=managedOf(a,codes,managed),found=codes.map(c=>ledger?.[c]?.[a.jb]).filter(Boolean);
  let l=!m&&found.length===1?found[0]:null;
  // 세대수가 서로 다르면 같은 지번의 다른 건물이 섞였다는 뜻이라 쓰지 않는다.
@@ -45,7 +45,9 @@ async function building(a){
  const [fees,floors]=await Promise.all([m?soft('fees/'+a.sg):null,base?.no?soft('floors/'+a.sg):null]);
  // 건축물대장은 며칠에 걸쳐 채운다. 아직 묻지 않은 지번은 없다고 말하지 않는다.
  const soon=!m&&!codes.some(c=>ledger?.[c]&&a.jb in ledger[c]);
- return {base,m,l,soon,fee:fees?.[m?.k]||null,floor:floors?.[base?.no]||null}
+ // 정비사업 구역은 이름으로 이은 것이라 법정동과 지번이 같고, 다시 짓기 전의 건물일 때만 쓴다. 없다고 구역 밖이라는 뜻은 아니다.
+ const zones=codes.map(c=>renew?.[c]?.[a.jb]).filter(Boolean),built=Number(String(base?.built||m?.u||a.yr||'').slice(0,4));
+ return {base,m,l,soon,fee:fees?.[m?.k]||null,floor:floors?.[base?.no]||null,renew:zones.length===1&&built&&built<=2005?zones[0]:null}
 }
 
 // ── 주변 ──
@@ -88,6 +90,8 @@ function buildingHTML(a,b){
  need('구조',v.frame?esc(v.frame):'',[m?.hall&&esc(m.hall),l?.quake&&'내진설계 적용'].filter(Boolean).join(' · '));
  need('건설사',m?.by?esc(m.by):'');
  need('관리비',fee?'한 집에 '+won(feeTotal(fee)):'',fee?ym(fee[0])+'. 전체 금액을 세대수로 나눈 값이라 면적에 따라 달라요.'+(fee[6]>=6&&fee[4][0]!==fee[5][0]?'<br>적은 달 '+won(fee[4][0])+'('+Number(fee[4][1].slice(4))+'월), 많은 달 '+won(fee[5][0])+'('+Number(fee[5][1].slice(4))+'월)':''):'');
+ if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'',d(r[4])+' 기준'].filter(Boolean).join(' · ')+'<br>지금 단계는 구청이나 조합에 확인하세요.'))}
+ if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>','관리사무소가 적은 번호예요.'));
  if(m?.ev)out.push(row('전기차 충전',num(m.ev)+'대'));
  if(m?.run)out.push(row('관리 방식',esc(m.run),m.cctv?'CCTV '+num(m.cctv)+'대':''));
  if(m?.fac?.length)out.push(row('부대시설',esc(m.fac.join(', '))));
@@ -98,7 +102,7 @@ function buildingHTML(a,b){
 }
 const KINDS=[
  ['b','버스정류장',NEAR],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],
- ['gs','대형 매장'],['m','마트, 슈퍼',WIDE],['c','편의점',NEAR],['k','공원',WIDE]];
+ ['a','교과 학원',WIDE],['s','예체능 학원',WIDE],['gs','대형 매장'],['m','마트, 슈퍼',WIDE],['c','편의점',NEAR],['k','공원',WIDE]];
 const lines=n=>({ready:n?.ok,big:n?.big,schools:n?.schools,walk:n?.walk,of:k=>n?.got[k]||[]});
 function aroundHTML(a,n,b){
  const rough=a.spot===2,zone=b?.base?.zone,st=window.X_stnReady()?window.X_stnText(a):'';
@@ -140,8 +144,8 @@ const fold=(a,k,t,html)=>'<details data-hf-fold="'+k+'"'+(OPEN.has(k)?' open':''
 document.addEventListener('toggle',e=>{const k=e.target?.dataset?.hfFold;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 function sources(a,b,n,I){
  const day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.'),li=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 기준)</li>':'';
- return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+
-  (n?li('stations','역')+li('schools','학교')+li('near','병원, 약국, 가게, 버스, 공원'):'')+'<li>어린이집, 학원은 쓸 만한 무료 자료가 없어 빠져 있어요.</li></ul>')
+ return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+(b.renew?li('renew','재건축·재개발 단계'):'')+
+  (n?li('stations','역')+li('schools','학교')+li('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집, 유치원은 아직 넣지 못했어요.</li></ul>')
 }
 
 // ── 채우기 ──

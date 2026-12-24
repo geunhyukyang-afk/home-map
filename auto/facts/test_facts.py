@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,kapt,ledger,near,prices,spots,stations,walk,zones
+import build,kapt,ledger,near,prices,renew,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -51,11 +51,13 @@ class Sums(unittest.TestCase):
 class Managed(unittest.TestCase):
     def row(self,**k):
         r=dict.fromkeys('승강기(승객용) 승강기(승객+화물) 승강기(장애인) 승강기(비상용) 총주차대수 지하층수 CCTV대수 최고층수 관리방식 시공사 건물구조 난방방식 복도유형 부대복리시설 주민운동시설 읍면 동수'.split()+
-            ['전기차 충전시설 설치대수(지상)','전기차 충전시설 설치대수(지하)'],'')
+            ['전기차 충전시설 설치대수(지상)','전기차 충전시설 설치대수(지하)','관리사무소 연락처'],'')
         return dict(r,단지코드='A1',단지명='가',시도='서울특별시',시군구='종로구',동리='청운동',법정동주소='서울특별시 종로구 청운동 73- 가',세대수='120.0',사용승인일='20040517',**k)
     def test_blank_is_not_zero(self):
         r=self.row();r.update({'승강기(승객용)':'2','부대복리시설':'문고, 없음'});row=kapt.complex(r,P)
         self.assertEqual((row['b'],row['l'],row['hh'],row['u'],row['lift'],row['fac']),('1111010100','73',120,'200405',2,['문고']));self.assertNotIn('park',row)
+    def test_office_phone_only(self):
+        self.assertEqual([kapt.phone(t) for t in ('027224433','0262603500','031-123-4567','15881234','01012345678','0310000000','')],['02-722-4433','02-6260-3500','031-123-4567','1588-1234',None,None,None])
     def test_ward_without_city_letter(self):
         r=self.row();r.update(시도='경기도',시군구='화성동탄구',동리='오산동');self.assertEqual(kapt.complex(r,P)['b'],'4159710100')
     def test_newest_weekly_notice(self):
@@ -89,6 +91,20 @@ class Near(unittest.TestCase):
         s=lambda k,n:near.shop(dict(상권업종소분류명=k,상호명=n,지점명=''))
         self.assertEqual((s('슈퍼마켓','청구마트'),s('슈퍼마켓','롯데마트문화비'),s('편의점','씨유')),(('m','청구마트'),None,('c','씨유')))
         self.assertEqual(near.clinic('(의)서일의료재단기장병원'),'기장병원')
+        self.assertEqual((s('입시·교과학원','가수학'),s('음악학원','나피아노'),s('요가/필라테스 학원','다'),s('컴퓨터 학원','업소명없음')),(('a','가수학'),('s','나피아노'),None,None))
+class Renew(unittest.TestCase):
+    H=[('대치동','316','은마',1979,4424),('대치동','511','한보미도맨션1',1983,1204),('대치동','511','한보미도맨션2',1985,1232),('개포동','185','개포주공6단지',1983,1060),('개포동','185','개포주공7단지',1983,900),
+        ('개포동','12','개포주공6단지',2019,1000),('시흥동','109-1','무지개',1980,639),('시흥동','105-1','무지개',1981,22),('금곡동','159-59','서울',1986,365),('신림동','1','신림빌라',1990,8)]
+    def test_only_a_name_without_doubt(self):
+        j=lambda z,k='재건축',n=0:renew.join(z,self.H,k,n)
+        self.assertEqual((j('은마아파트',n=5893),j('개포주공6,7단지',n=2698),j('금곡2(서울아파트)',n=542)),([('대치동','316')],[('개포동','185')],[('금곡동','159-59')]))
+        # two blocks of one name, a part of a town, a redevelopment zone named after its town, a name nobody has
+        self.assertEqual((j('무지개아파트'),j('무지개아파트',n=993),j('신림8','재개발'),j('신림1'),j('대치미도아파트',n=3914),j('한강맨션')),([],[('시흥동','109-1')],[],[],[],[]))
+    def test_stage_words_are_known(self):
+        row='시도,시군구,구역명칭,현 사업추진단계,사업유형,사업시행자,공급 예정 세대수\n서울특별시,강남구,은마아파트,4)조합설립인가,3)재건축(공동주택),1)조합,5893 \n'
+        self.assertEqual(renew.national(row.encode('cp949')),[('서울특별시','강남구','은마아파트','조합설립 인가','재건축',5893)])
+        with self.assertRaises(ValueError):renew.national(row.replace('4)조합설립인가','9)새단계').encode('cp949'))
+        self.assertEqual((renew.ward('안양만안구'),renew.ward('강남구')),('안양시 만안구','강남구'))
 class Prices(unittest.TestCase):
     def row(self,**k):return dict({'기준연도':'2026','기준월':'01','법정동코드':'1111010100','시도':'서울특별시','시군구':'종로구','읍면':'','동리':'청운동',
         '특수지코드':'0','본번':'1','부번':'9','단지명':'가','전용면적':'59.5','공시가격':'100000000'},**k)

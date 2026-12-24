@@ -17,6 +17,7 @@ class T(unittest.TestCase):
     def test_apt(self):
         x=A.item(APT,False,[dict(HOUSE_TY='084.9500A',LTTOT_TOP_AMOUNT='138,400'),dict(HOUSE_TY='059.9000',LTTOT_TOP_AMOUNT='57350')])
         self.assertEqual(x['reg'],'부산 해운대구');self.assertEqual(x['t'],'해운대 시험 단지')
+        self.assertEqual(x['pn'],'2026000700');self.assertNotIn('pn',A.item(LEFT,True))
         self.assertEqual(x['s'],[['공고','2026-12-11'],['특별공급','2026-12-21'],['1순위','2026-12-22','2026-12-23'],['2순위','2026-12-24'],['당첨 발표','2026-12-31'],['계약','2027-01-12','2027-01-14']])
         self.assertEqual(x['price'],[['84㎡ A','13.84억'],['59㎡','5.735억']])
     def test_left(self):
@@ -27,6 +28,13 @@ class T(unittest.TestCase):
         C=json.loads((pathlib.Path(__file__).parent/'codes.json').read_text());f=lambda s,a:A.code(dict(SUBSCRPT_AREA_CODE_NM=s,HSSPLY_ADRES=a),C)
         self.assertEqual(f('부산','부산광역시 해운대구 우동 1'),'26350');self.assertEqual(f('경기','경기도 수원시 영통구 원천동 1'),'41117')
         self.assertEqual(f('경기','경기도 수원시 원천동 1'),'');self.assertEqual(f('경남','경상남도 고성군 고성읍'),'48820');self.assertEqual(f('광주','광주광역시 북구 운암동')[:2],'12')
+        # an address that opens with a project name: the district is read from the bracket, and never guessed
+        gum='인천 검단신도시 AB13블록 호반써밋 아라 (인천광역시 검단구 이음4로 101)';sg=f('인천',gum)
+        self.assertEqual(C[sg][1],'검단구');self.assertEqual(f('경기','경기도 화성시 신동 동탄2택지개발지구(A57-2블럭)'),'')
+        self.assertEqual(f('인천','인천 검단신도시 (인천광역시 검단구 이음로) 인천광역시 연수구 송도동'),'')
+        row={**LEFT,'SUBSCRPT_AREA_CODE_NM':'인천','HSSPLY_ADRES':gum}
+        self.assertEqual((A.place(row),A.item(row,True,(),C)['reg'],A.item(row,True,(),C)['sg']),('인천','인천 검단구',sg))
+        self.assertEqual(A.item({**LEFT,'HSSPLY_ADRES':'경기도 화성시 신동 1'},True,(),C)['reg'],'화성')
     def test_unknown(self):
         self.assertIsNone(A.item({**APT,'SUBSCRPT_AREA_CODE_NM':'모름'},False))
         self.assertIsNone(A.item({k:v for k,v in LEFT.items() if 'RCEPT' not in k},True))

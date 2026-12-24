@@ -155,6 +155,8 @@ jobs:
           if [[ "$JOB_OK" != true ]]; then git checkout -- app/nat; git clean -fdq app/nat; fi
           # 청약홈 공고. 활용신청이 승인되기 전이나 받지 못한 때에는 앞 자료를 그대로 둔다.
           timeout 8m python3 auto/apply.py || echo '::warning::청약 공고 수집을 마치지 못함'
+          # 청약홈 경쟁률, 당첨가점, 특별공급. 받을 차례인 공고만 받고, 못 받은 공고는 앞 자료를 둔다.
+          { (cd auto && python3 -m unittest -q test_cmpet) && timeout 6m python3 auto/cmpet.py; } || echo '::warning::청약 경쟁률 수집을 마치지 못함'
           python3 auto/status.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
