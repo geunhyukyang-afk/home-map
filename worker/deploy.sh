@@ -32,6 +32,8 @@ CLOUDFLARE_ACCOUNT_ID=$(cf "$CF/accounts" | json result.0.id)
 export CLOUDFLARE_ACCOUNT_ID
 read -rsp '카카오 클라이언트 시크릿: ' SECRET; echo
 [ -n "$SECRET" ] || stop '클라이언트 시크릿이 비어 있습니다.'
+# 길찾기(도보, 대중교통) 서버용. 무료 횟수가 있는 카카오 "부동산" 앱(1699442)의 REST API 키여야 한다. 비워 두면 서버만 올리고 키는 나중에 넣는다.
+read -rsp '카카오 "부동산" 앱 REST API 키 (길찾기용, 지금 없으면 그냥 Enter): ' ROUTE_KEY; echo
 
 echo '3/4 로그인 전용 구글 계정'
 gcloud services enable iam.googleapis.com --project "$PROJECT"
@@ -71,6 +73,17 @@ done
 for OLD in $(gcloud iam service-accounts keys list --iam-account="$SA" --project "$PROJECT" --managed-by=user --format='value(name.basename())'); do
   [ "$OLD" = "$KEY_ID" ] || gcloud iam service-accounts keys delete "$OLD" --iam-account="$SA" --project "$PROJECT" --quiet
 done
+# 길찾기 서버(izip-route)는 로그인 서버와 따로 올린다. 구글 계정 열쇠가 든 로그인 서버와 섞지 않기 위해서다.
+# 여기서 실패해도 로그인 서버는 이미 올라가 있으므로 멈추지 않고 알리기만 한다.
+ROUTE=
+if [ -n "$ROUTE_KEY" ]; then
+  ROUTE_KEY="$ROUTE_KEY" node -e 'require("fs").writeFileSync(process.argv[1],JSON.stringify({KAKAO_REST_KEY:process.env.ROUTE_KEY}))' "$TMP/route.json"
+  (cd route && npx -y wrangler@4.176.2 deploy --secrets-file "$TMP/route.json") && ROUTE="https://izip-route.$SUB.workers.dev" || echo '길찾기 서버를 올리지 못했습니다. 로그인 서버는 정상입니다.'
+else
+  (cd route && npx -y wrangler@4.176.2 deploy) && ROUTE="https://izip-route.$SUB.workers.dev (키 없음)" || echo '길찾기 서버를 올리지 못했습니다. 로그인 서버는 정상입니다.'
+fi
+unset ROUTE_KEY
 echo
-echo '완료. 아래 한 줄은 공개돼도 되는 값입니다. Claude에게 붙여 넣어 주세요.'
+echo '완료. 아래 줄은 공개돼도 되는 값입니다. Claude에게 붙여 넣어 주세요.'
 echo "server: $URL"
+[ -z "$ROUTE" ] || echo "route: $ROUTE"
