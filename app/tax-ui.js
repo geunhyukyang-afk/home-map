@@ -1,5 +1,5 @@
 /* 부동산 세금 계산 화면. 여는 법: window.openTax({kind,price,area,reg,first,buy,from,recent,home:{sg,rg,jb,n}}) · 돈은 만원 단위로 받는다.
-   집을 팔고 남는 돈: window.openTax({kind:'net',owners,use:만원=>칸 채우기}). 세금 고르기는 숨기고, 고른 금액만 use로 돌려준다.
+   집을 팔고 남는 돈: window.openTax({kind:'net',use:만원=>칸 채우기}). 세금 고르기는 숨기고, 고른 금액만 use로 돌려준다.
    적은 값은 저장하지 않는다. 계산식은 tax.js */
 (()=>{
 'use strict';
@@ -284,13 +284,13 @@ function build(){
 window.openTax=(c={})=>{
   if(dlg)return;
   const man=x=>Number.isFinite(+x)&&+x>0?Math.round(+x)*T.MAN:0,price=man(c.price);
-  V={price,area:+c.area||0,homes:1,adj:!!c.reg,first:!!c.first,pub:0,owners:2,age:0,years:0,
+  V={price,area:+c.area||0,homes:1,adj:!!c.reg,first:!!c.first,pub:0,owners:window.XBG?.solo?1:2,age:0,years:0,
     buy:man(c.buy)||price,sell:man(c.recent),cost:0,from:/^\d{4}-\d\d$/.test(c.from||'')?c.from:ym(),to:c.from?ym():ym(24),live:c.from?0:2,adjBuy:!!c.reg&&!c.from,
     amount:0,giver:'parent',wed:false,prior:0,priorTax:0,estate:0,finance:0,spouse:false,kids:0};
   V.mine=price?0:man(window.X_taxPrice?.());
   V.home=c.home?.jb?c.home:null;V.pubAt=0;PUB=null;
   kind=c.kind==='net'||KIND.some(([k])=>k===c.kind)?c.kind:'acquire';
-  V.loan=0;V.left=null;V.use=c.use;if(kind==='net')Object.assign(V,{from:'',to:ym(),live:0,adjBuy:false,owners:c.owners===1?1:2});
+  V.loan=0;V.left=null;V.use=c.use;if(kind==='net')Object.assign(V,{from:'',to:ym(),live:0,adjBuy:false});
   build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
   window.XBG?.browseTrail?.modal(dlg,()=>window.openTax(c));
 };
