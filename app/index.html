@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.413</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.414</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.413</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.414</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.413.c3d3ad36aa0c';
+  const installed='v105.414.2fae84c9ee44';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4337,6 +4337,7 @@ function coldRisks(a,c,row){
  for(const t of shortList(a,c))if(!L.includes(t))L.push(t);
  if(z&&z.uns.heavy!==z.sup.heavy)L.push(z.uns.heavy?'안 팔린 새 집이 많은 지역이에요':'곧 입주할 새 집이 많은 지역이에요');
  const pk=parseFloat(a.park)||0;if(pk>0&&pk<.7)L.push('주차가 한 집에 '+pk+'대예요');
+ const old=homeAge(a);if(kindOf(a)==='apt'&&old>=30&&window.X_renewOf?.(a)===null)L.push('지은 지 '+old+'년이에요 · 정비사업 단계는 받은 자료에 없어요');
  return {L,v,z}
 }
 // 규제지역(서울 전체와 경기 15곳, 모두 투기과열지구이자 토지거래허가구역) 아파트에서 확인할 것. 단지마다의 조합 단계는 자료가 없어 "확인 필요"로만 적는다.
@@ -7708,7 +7709,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.413';let isAdmin=false;
+const BUILD='v105.414';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9532,9 +9533,22 @@ function trustNote(a,row,brief){
 // 가운뎃점으로 잇는 줄. 조각마다 앞에 점을 두고 줄 맨 앞의 점은 가려서, 줄이 바뀌어도 점이 줄 끝이나 줄 앞에 남지 않는다.
 const dots=window.X_dots=(L,cls='')=>{L=L.filter(Boolean);return L.length?'<span class="dots'+(cls?' '+cls:'')+'">'+L.map(x=>'<span>'+x+'</span>').join('')+'</span>':''};
 const nbs=t=>dots(String(t).split(' · ').map(x=>x.length>16?esc(x):'<span class="nb">'+esc(x)+'</span>'));
+// 값 말고 내세울 점. 확인된 사실만 적고 모르는 것은 적지 않는다. 정비사업 단계는 국토교통부 자료에 이름과 지번이 맞는 단지만 나온다.
+function homePros(a,row){
+ const L=[...(row?.best||[])],s=stnOf(a),S=kindOf(a)==='apt'?schoolOf(a):null,z=window.X_renewOf?.(a),g=homeAge(a);
+ if(z)L.push((z[1]||'정비사업')+' '+z[0]+' 단계');
+ if(s?.sure&&s.min<=10&&!L.some(t=>/역/.test(t)))L.push(stnText(a));
+ if(S?.[0]&&S[0].min<=10)L.push('초등학교 걸어서 약 '+S[0].min+'분');
+ if(a.hh>=1000)L.push(Number(a.hh).toLocaleString()+'세대 단지');
+ if(a.yr>1900&&g!=null&&g<=10&&!L.some(t=>/준공/.test(t)))L.push(a.yr+'년 준공');
+ return L.filter(Boolean)
+}
+// 값이 싸거나 예산에 든다는 것만으로는 추천하지 않는다. 고른 순위에 맞는 점(매달 부담은 빼고)이나 위의 내세울 점이 하나는 있어야 한다.
+const strongHome=x=>homePros(x.a,x).length>0||(x.pr||[]).some(p=>p.st==='ok'&&p.k!=='pay');
+window.X_rqSoon=()=>rq();
 function cardNote(a,row){
  const c=aClass(a),b=c.q?.best,nb=t=>'<span class="nb">'+t+'</span>',K=kbIn(a),d=K&&typedP(a)?c.P-K:0,{L:risk,v}=coldRisks(a,c,row),bad=risk[0]||'',
-  good=v?.k==='cheap'?'주변 비슷한 집 '+(v.over===v.n?v.n+'곳 모두보다 싸요':v.n+'곳 중 '+v.over+'곳보다 싸요'):d<0?'희망 가격이 KB시세보다 '+kr(-d)+' 낮아요':row?.best?.length?row.best.join(' · '):[a.yr>1900&&homeAge(a)<=30&&!row?.pr?.some(x=>x.k==='age')?a.yr+'년 준공':'예산 안'].filter(Boolean).join(' · ');
+  good0=v?.k==='cheap'?'주변 비슷한 집 '+(v.over===v.n?v.n+'곳 모두보다 싸요':v.n+'곳 중 '+v.over+'곳보다 싸요'):d<0?'희망 가격이 KB시세보다 '+kr(-d)+' 낮아요':'',pros=homePros(a,row),good=[pros[0],good0||pros[1]].filter(Boolean).join(' · ')||'예산 안';
  const pr=(row?.pr||[]).map((x,i)=>'<span class="prHit '+x.st+'"><i aria-hidden="true">'+({ok:'✓',no:'–',unk:'?'})[x.st]+'</i><span>'+nbs((i+1)+'순위 '+x.t)+'<span class="srOnly">'+({ok:' 맞아요',no:' 아쉬워요',unk:' 확인이 필요해요'})[x.st]+'</span></span></span>').join('');
  return (b?.ok&&knowsCash()?'<span class="cardPay">'+(b.amt?nb('준비할 현금 <b>'+kr(b.need)+'</b>')+' '+nb('+ 대출 <b>'+kr(b.amt)+'</b>')+' '+nb(PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))))+(b.five?' '+nb('(처음 5년)'):'')+(b.guess?' '+nb('(참고용)'):'')+(b.need>c.P-b.amt?'<small>'+dots([nb('세금·복비·등기비 '+kr(b.need-c.P+b.amt)+' 포함'),kbIn(a)?'':nb('KB시세 확인 전 <button type="button" class="link" data-kbgo="'+esc(a.id)+'">입력하기</button>')])+'</small>':''):nb(cashBased()?'집에 쓸 돈으로 살 수 있어요':'대출이 없어도 되는 값이에요'))+'</span>':'')+pr+
   (bad?'<span class="cardPt"><b>조심할 점</b> '+nbs(bad)+'</span>':'')+'<span class="cardPt"><b>잘 맞는 점</b> '+nbs(good)+'</span>'
@@ -9858,7 +9872,10 @@ function mapChoicesNow(L,mode){
  const pool=fit.filter(x=>{const c=cmb(w=>aCm(x.a,w));return !c||!c.late&&(!c.missingLimit||c.mx<=60)}),fitted=window.XB_SORT?XB_SORT(pool.map(x=>({...x,g:0,ct:0}))):pool;
  if(!pool.length)return {rows:[],msg:say('확인한 출근길이 모두 통근 한도를 넘었어요. 아래에서 예산 안의 다른 집을 볼 수 있어요.'),budget:affordable.length};
  const used=['budget',...(active.some(officePoint)?['work']:[]),...(homeTowns().length?['home']:[]),...prioGet()].filter((k,i,L)=>L.indexOf(k)===i).map(k=>PWHY[k]);
- const order=matchRank(fitted),best=oddBack(coldBack(whyBack(oneLot(order))));tripWarm(order);
+ const order=matchRank(fitted),ranked=oddBack(coldBack(whyBack(oneLot(order))));tripWarm(order);
+ // 역 자료를 아직 받는 중이면 거르지 않는다(받으면 다시 그린다).
+ const best=window.X_stnReady()?ranked.filter(strongHome):ranked;
+ if(!best.length)return {rows:[],msg:say('예산 안의 집은 있지만 값 말고 내세울 점이 확인된 집이 없어요. 아래에서 예산 안의 집을 모두 볼 수 있어요.'),budget:affordable.length};
  return {rows:best,near:affordable.length,msg:say(used.join(', ')+eul(used.at(-1))+' 먼저 보고, 역 거리와 지은 해, 넓이, 세대수도 함께 봤어요.')}
 }
 // 지도 가격과 계약일은 같은 거래 묶음을 기준으로 표시한다.
@@ -21628,7 +21645,7 @@ html[data-design] body #homeDlg .hdBody{flex:1;overflow:auto;overscroll-behavior
 .prioOn{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}.prioOn li{border:1px solid #D1D6DB;border-radius:16px;padding:10px 12px 12px}.prioOn li>div{display:flex;align-items:center;gap:4px}.prioOn i{flex:none;width:28px;height:28px;margin-right:6px;border-radius:50%;background:#FF8F6B;color:#191F28;font-style:normal;font-weight:800;font-size:15px;line-height:28px;text-align:center}.prioOn b{flex:1;font-size:17px}html[data-design] body #homeDlg .prioOn li>div button{flex:none;width:40px;min-width:40px;min-height:44px;margin:0;padding:0;border:0;background:none;color:#333D4B;font-size:20px;box-shadow:none}html[data-design] body #homeDlg .prioOn li>div button:disabled{color:#B0B8C1}.prioOn li>p{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0!important}html[data-design] body #homeDlg .prioOn li>p button{min-height:44px;margin:0;padding:0 13px;border:1px solid #D1D6DB!important;border-radius:22px;background:#fff!important;color:#191F28;font-size:15px;font-weight:600;box-shadow:none!important}html[data-design] body #homeDlg .prioOn li>p button[aria-pressed=true]{border-color:#FF8F6B!important;background:#FF8F6B!important;font-weight:700}.prioOn small{display:block;margin-top:8px;font-size:14px;color:#4E5968}
 .prioLine{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 10px;font-size:15px;color:#333D4B}.prioLine b{color:#A33A17}
 .prHit{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);font-size:15px;line-height:1.55;color:#191F28}.prHit>i{font-style:normal;font-weight:800;color:#4E5968}.prHit.ok>i{color:#0B6B3A}
-html[data-design] body #p-apt #firstHome .doorTrack .doorActions{grid-template-columns:auto auto minmax(0,1fr)!important}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button{grid-column:auto!important;padding-inline:14px;white-space:nowrap}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button:first-child{order:3;min-height:46px}
+html[data-design] body #p-apt #firstHome .doorTrack .doorActions{grid-template-columns:auto auto minmax(0,1fr)!important}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button{grid-column:auto!important;padding-inline:14px;white-space:nowrap}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button:first-child{order:3;min-height:46px}@media(max-width:359px){html[data-design] body #p-apt #firstHome .doorTrack .doorActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button:first-child{grid-column:1/-1!important}html[data-design] body #p-apt #firstHome .doorTrack .doorActions button{padding-inline:8px}}
 html[data-design] body #p-apt #firstHome .homeInfo{display:block;min-height:44px;margin:4px auto 0;padding:0 12px;border:0;background:none!important;color:#4E5968;font-size:15px;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
 html[data-design] body #p-apt #firstHome .doorRow[data-recent]{padding:10px 14px;margin:6px 0;min-height:52px}
 .cashRisk{margin-top:12px;padding:14px;border-radius:14px;background:#FFF0EA}.loanAnswer .cashRisk p,.cashGuard p{display:block;margin:0 0 8px;padding:0;border:0;font-size:15px;line-height:1.5;color:#333D4B}.loanAnswer .cashRisk p b,.cashGuard p b{font-size:inherit;color:#A33A17}html[data-design] body :is(.cashRisk,.cashGuard) .subGo{width:100%;min-height:46px;margin:0}
