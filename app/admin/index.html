@@ -1,5 +1,18 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
+<script>
+// 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
+// 같은 주소의 화면 안(앱 안에서 여는 지도)은 그대로 열린다. 막힌 자리에는 새 창으로 여는 단추만 둔다.
+(()=>{
+ let out=false;try{out=self!==top&&top.location.origin!==location.origin}catch(e){out=true}
+ if(!out||!/\.github\.io$/.test(location.hostname))return;
+ try{window.stop()}catch(e){}
+ const h=document.documentElement;
+ h.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>이집볼까</title><style>body>:not(#hcFramed){display:none!important}</style></head><body style="margin:0;background:#F6F7F9"><div id="hcFramed" style="padding:24px;font:16px/1.6 system-ui,sans-serif;color:#191F28"><p style="margin:0 0 12px">이집볼까는 다른 사이트 안에서는 열리지 않아요.</p><a target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px;border-radius:12px;background:#FF8F6B;color:#191F28;font-weight:700;text-decoration:none">새 창에서 열기</a></div></body>';
+ h.querySelector('a').href=location.href
+})();
+</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>운영 관리 · 이집볼까</title>
 <link rel="stylesheet" href="style.css?v=10587">
