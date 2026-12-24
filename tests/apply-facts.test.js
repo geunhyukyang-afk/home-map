@@ -18,7 +18,7 @@ assert(!/84㎡ B<\/h4>/.test(h)&&/한국부동산원 청약홈 · 12월 24일 12
 // 1순위가 끝까지 미달이면 표에는 남은 세대수를, 자세한 줄에는 지역마다 낸 값을 모두 적는다
 const b=T.bodyHTML(a,{},1);
 assert(/<h4>84㎡ B<\/h4>.*1순위 해당지역 6세대 미달.*1순위 기타경기 3세대 미달.*2순위 해당지역 400 대 1.*10세대 · 접수 1순위 7건, 2순위 1,200건/s.test(b)&&!/당첨가점|특별공급<\/dt>/.test(b.split('<h4>')[1]));
-assert.strictEqual(T.peek(a),'최고 13.86 대 1');assert.strictEqual(T.peek(A([a.t[1]])),'미달');assert.strictEqual(T.peek(A([{ty:'59㎡',sn:3,s:[['다자녀',3,1,0,0]]}])),'특별공급 접수');
+assert.strictEqual(T.peek(a),'최고 13.86 대 1');assert.strictEqual(T.peek(A([a.t[1]])),'1순위 미달');assert.strictEqual(T.peek(A([{ty:'84㎡',n:10,r:[[1,'해당지역',4,'-6'],[2,'해당지역',1,'-5']]}])),'미달');assert.strictEqual(T.peek(A([{ty:'59㎡',sn:3,s:[['다자녀',3,1,0,0]]}])),'특별공급 접수');
 // 주택형이 하나면 고르는 표를 그리지 않는다. 고른 번호가 범위를 벗어나도 틀린 주택형을 그리지 않는다
 assert(!/cmpetT/.test(T.bodyHTML(A([a.t[0]]),{},0))&&/<h4>84㎡ B<\/h4>/.test(T.bodyHTML(a,{},9)));
 // 당첨가점이 아직 없는 민영 분양만 발표 뒤에 나온다고 알린다(공공분양은 가점으로 뽑지 않는다)

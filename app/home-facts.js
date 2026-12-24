@@ -145,7 +145,7 @@ document.addEventListener('toggle',e=>{const k=e.target?.dataset?.hfFold;if(k)e.
 function sources(a,b,n,I){
  const day=t=>String(t||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3').replaceAll('-','.'),li=(k,t)=>I?.[k]?'<li>'+t+' · '+esc(I[k].source)+' ('+esc(day(I[k].asOf))+' 기준)</li>':'';
  return fold(a,'src','자료 출처와 기준일','<ul>'+(b.base?li('homes','세대수, 사용승인')+li('floors','층수')+li('prices','공시가격')+li('zones','통학구역'):'')+(b.m?li('managed','주차, 난방, 구조'):'')+(b.fee?li('fees','관리비'):'')+(b.l?li('ledger','건축물대장'):'')+(b.renew?li('renew','재건축·재개발 단계'):'')+
-  (n?li('stations','역')+li('schools','학교')+li('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집, 유치원은 쓸 수 있는 무료 자료가 없어 빠져 있어요.</li></ul>')
+  (n?li('stations','역')+li('schools','학교')+li('near','병원, 약국, 학원, 가게, 버스, 공원'):'')+'<li>학원은 상가로 등록된 곳이라 집에서 하는 교습소는 빠질 수 있어요.</li><li>어린이집, 유치원은 아직 넣지 못했어요.</li></ul>')
 }
 
 // ── 채우기 ──

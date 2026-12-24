@@ -81,12 +81,12 @@ function bodyHTML(d,x,pick=0){
  }else html='<dl>'+d.t.map(t=>lines(d,t)).join('')+'</dl>';
  return '<div class="cmpet">'+html+'<p class="cmpetSrc"><span>한국부동산원 청약홈 · '+esc(when(d.at))+' 기준 ·</span> <span>청약홈 확정값과 다를 수 있음</span></p></div>'
 }
-// 접은 줄에 보일 한마디. 1순위(무순위는 전체)에서 가장 높은 경쟁률, 모두 미달이면 미달.
+// 접은 줄에 보일 한마디. 1순위(무순위는 전체)에서 가장 높은 경쟁률. 1순위가 모두 미달이면 2순위까지 본 결과를 적는다.
 function peek(d){
- const L=d.k==='apt'?d.t.flatMap(t=>(t.r||[]).filter(r=>r[0]===1).map(r=>r[3])):d.k==='left'?d.t.map(t=>t.r[0][2]):d.t.flatMap(t=>t.k.map(k=>k[3]));
+ const rates=t=>(t.r||[]).filter(r=>r[3]!==''),L=d.k==='apt'?d.t.flatMap(t=>rates(t).filter(r=>r[0]===1).map(r=>r[3])):d.k==='left'?d.t.map(t=>t.r[0][2]):d.t.flatMap(t=>t.k.map(k=>k[3]));
  const top=Math.max(...L.filter(r=>r!==''&&!short(r)).map(Number),0);
  if(top>0)return '최고 '+ratio(String(top));
- if(L.some(r=>r!==''&&short(r)))return '미달';
+ if(L.some(r=>r!==''&&short(r)))return d.k==='apt'&&d.t.some(t=>rates(t).length&&!short(rates(t).at(-1)[3]))?'1순위 미달':'미달';
  return d.k==='apt'&&d.t.some(t=>'s' in t)?'특별공급 접수':'접수 결과'
 }
 
