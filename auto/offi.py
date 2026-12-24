@@ -60,7 +60,7 @@ def fetch(now,codes,request,raw=RAW,seconds=480):
     return (refused or [''])[0],left
 
 def sales(path):
-    """신고 한 줄을 (동, 지번, 이름), (면적, 만원, 지은 해, 층, 계약일, 직거래)로 바꾼다. 취소된 거래는 뺀다."""
+    """신고 한 줄을 (동, 지번, 이름), (면적, 만원, 지은 해, 층, 계약일, 직거래, 등기 완료)로 바꾼다. 취소된 거래는 뺀다."""
     code,month=path.stem.split('-');_,total,items=parse(path.read_bytes());out=[];bad=0
     if total!=len(items):raise ValueError('missing page')
     for it in items:
@@ -75,7 +75,7 @@ def sales(path):
             price=int(g('dealAmount').replace(',',''));area=float(g('excluUseAr'));floor=int(g('floor') or 0);built=int(g('buildYear') or 0)
             if when.strftime('%Y%m')!=month or not name or not g('umdNm') or not 0<area<2000 or price<=0:raise ValueError
         except ValueError:bad+=1;continue
-        out.append(((g('umdNm'),g('jibun'),name),(area,price,built,floor,when.strftime('%y.%m.%d'),g('dealingGbn')=='직거래')))
+        out.append(((g('umdNm'),g('jibun'),name),(area,price,built,floor,when.strftime('%y.%m.%d'),g('dealingGbn')=='직거래',bool(g('rgstDate')))))
     return out,bad,len(items)
 
 def load(out):

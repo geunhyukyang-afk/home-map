@@ -28,7 +28,7 @@ for f in window:
         dt=datetime(int(g('dealYear')),int(g('dealMonth')),int(g('dealDay')))
         area=float(g('excluUseAr'));price=int(g('dealAmount').replace(',',''))
         if not name or not area>0 or price<=0 or dt.strftime('%Y%m')!=Path(f).stem[-6:]:raise ValueError('invalid transaction '+f)
-        G[k].append((area,price,int(g('buildYear') or 0),int(g('floor') or 0),dt.strftime('%y.%m.%d'),g('dealingGbn')=='직거래'))
+        G[k].append((area,price,int(g('buildYear') or 0),int(g('floor') or 0),dt.strftime('%y.%m.%d'),g('dealingGbn')=='직거래',bool(g('rgstDate'))))
 if skipped>max(20,total//200):raise RuntimeError(f'too many malformed trades {skipped}/{total}')
 print('거래',total,'제외',skipped,flush=True)
 cand=[];SZ={};YR={}

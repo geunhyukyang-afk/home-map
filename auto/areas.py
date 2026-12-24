@@ -18,8 +18,10 @@ def year(group,kept,today):
         if 0<=back<7:months[back]+=1
     return [len(rows),min(r[1] for r in rows),max(r[1] for r in rows),today.strftime('%y.%m'),months]
 def trade(r):
-    """[date, floor, price], plus 1 when the source marks it as a direct deal between the two parties."""
-    return [r[4],r[3],r[1]]+([1] if len(r)>5 and r[5] else [])
+    """[date, floor, price], plus 1 when the source marks it as a direct deal between the two parties.
+    A sale whose ownership registration date is reported ends with one more 1: [date, floor, price, 0 or 1, 1]."""
+    direct,registered=len(r)>5 and r[5],len(r)>6 and r[6]
+    return [r[4],r[3],r[1]]+([int(direct),1] if registered else [1] if direct else [])
 def by_area(rows,today):
     # The app compares prices over three months, so every sale of that span is kept. The margin covers late builds.
     span=text(today-timedelta(days=107))
