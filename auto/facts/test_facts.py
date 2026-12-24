@@ -330,9 +330,12 @@ class Office(unittest.TestCase):
         for junk in ('kcc637@hanmail.net','없음','아파트너','(주)랜드코퍼레이션','양주성우apt i.co.kr','javascript:alert(1)','ftp://a.co.kr','a.co.kr/<b>',"a.co.kr/'x",'',None):self.assertEqual(h(junk),'',junk)
     def test_row_keeps_only_what_was_written(self):
         full=office.row({'kaptUrl':' '},{'kaptdWtimebus':'5분이내','kaptdWtimesub':'5~10분이내','subwayLine':'1호선, 1호선','subwayStation':'회룡역,범골역'},'2612')
-        self.assertEqual(full,['2612','',1,2,'1호선','회룡역, 범골역'])
+        self.assertEqual(full,['2612','',1,2,'1호선','회룡역, 범골역',0])
         # 걷는 시간 없이 노선만 적힌 것은 쓰지 않는다. 아무것도 없으면 물은 달만 남는다
-        self.assertEqual((office.row({},{'subwayLine':'1호선','subwayStation':'개봉역'},'2612'),office.row({'kaptUrl':'a.co.kr'},{'kaptdWtimebus':'모름'},'2612')),(['2612'],['2612','http://a.co.kr']))
+        self.assertEqual((office.row({},{'subwayLine':'1호선','subwayStation':'개봉역'},'2612'),office.row({'kaptUrl':'a.co.kr'},{'kaptdWtimebus':'모름'},'2612')),(['2612','',0,0,'','',0],['2612','http://a.co.kr',0,0,'','',0]))
+        # 한 해 소독 횟수와 방법. 횟수가 없거나 숫자가 아니면 방법도 적지 않는다
+        pest=lambda n,w:office.row({},{'kaptdDcnt':n,'disposalType':w},'2612')[6:]
+        self.assertEqual((pest('8','분무식,독이식'),pest(' 12 ','분무식, 분무식'),pest('','분무식'),pest('0','분무식'),pest('999','분무식'),pest('4','<b>')),([8,'분무식, 독이식'],[12,'분무식'],[0],[0],[0],[4]))
         self.assertEqual((office.lines('1호선, 2호선, 3호선, 4호선, 5호선'),office.station(', '),office.station('가'*21)),('','',''))
     def test_front_page_of_a_shared_service_is_left_out(self):
         rows=[['2612','http://www.apti.co.kr'],['2612','http://one.kr'],['2612','http://www.one.kr'],['2612','https://one.kr'],['2612','http://가.apti.co.kr'],['2612','http://one.kr/7',1]]
@@ -351,12 +354,18 @@ class Office(unittest.TestCase):
             if k=='2':raise OSError('down')
             return {'kaptUrl':k+'.co.kr'} if path==office.BASIC else {'kaptdWtimebus':'5분이내'}
         got,why=office.gather(call,['1','2','3','4','5'],'2612',30,threads=1)
-        self.assertEqual((got,why,'4' in asked),({'1':['2612','http://1.co.kr',1]},{'OSError':1,'HTTP 429 호출 한도':1},False))
+        self.assertEqual((got,why,'4' in asked),({'1':['2612','http://1.co.kr',1,0,'','',0]},{'OSError':1,'HTTP 429 호출 한도':1},False))
         self.assertEqual(office.gather(call,['1'],'2612',-1,threads=1),({},{'시간':1}))
+        # 소독을 읽기 전에 물은 단지는 홈페이지를 그대로 두고 나머지만 다시 묻는다
+        asked.clear();got,_=office.gather(call,['7'],'2612',30,threads=1,known={'7':'http://old.kr'})
+        self.assertEqual((got,asked),({'7':['2612','http://old.kr',1,0,'','',0]},['7']))
     def test_largest_complexes_are_asked_first(self):
         # A day allows a limited number of calls, so the complexes with the most homes come first; asked ones wait a year.
         sizes={'A12':300,'A2':3000,'A21':300,'A3':0,'A4':900,'A5':500,'A9':700}
-        have={'A4':['2512'],'A5':['2511','http://a.kr'],'A9':['2601']}
+        full=lambda m:[m,'',0,0,'','',0]
+        have={'A4':full('2512'),'A5':full('2511'),'A9':full('2601')}
         self.assertEqual(office.queue(sizes,have,'2512'),['A2','A21','A12','A3','A5','A4'])
+        # 소독을 읽기 전에 물은 단지가 맨 앞
+        self.assertEqual(office.queue(sizes,dict(have,A9=['2601','http://a.kr']),'2512')[:2],['A9','A2'])
         self.assertEqual(office.queue({'A1':None},{},'2512'),['A1'])
 if __name__=='__main__':unittest.main()
