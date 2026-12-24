@@ -163,6 +163,40 @@ class Renew(unittest.TestCase):
         self.assertEqual((j('은마아파트',n=5893),j('개포주공6,7단지',n=2698),j('금곡2(서울아파트)',n=542)),([('대치동','316')],[('개포동','185')],[('금곡동','159-59')]))
         # two blocks of one name, a part of a town, a redevelopment zone named after its town, a name nobody has
         self.assertEqual((j('무지개아파트'),j('무지개아파트',n=993),j('신림8','재개발'),j('신림1'),j('대치미도아파트',n=3914),j('한강맨션')),([],[('시흥동','109-1')],[],[],[],[]))
+    def test_more_ways_a_zone_names_its_complexes(self):
+        H=[('단구동','186-13','동주',1980,156),('단구동','186-11','선아',1980,110),('별양동','6','주공5',1983,800),('풍덕천동','698-2','한성',1995,774),
+            ('범어리','823','주공2',1990,420),('범어리','789','주공3',1990,410),('범어동','341','범어목련',1987,250),('신림동','244','관악',1983,119),
+            ('양평동1가','20','신동아',1982,495),('대림동','700','신동아',1987,590),('반포동','65-1','궁전',1984,108),('반포동','30-1','삼호가든맨션(5차)',1986,168),
+            ('송월동1가','10-1','송월',1980,340),('이도이동','888','주공1',1985,480),('이도일동','1','제원',1979,90),('서정동','909-1','주공3',1988,380),
+            ('가좌동','5','현대',1988,300),('북가좌동','9','삼성',1988,300)]
+        j=lambda z,n=0,d='',k='재건축':renew.join(z,H,k,n,d)
+        # names listed one by one stand in one town, and the plan is held against all of them
+        self.assertEqual(j('동주·선아아파트',340),[('단구동','186-11'),('단구동','186-13')])
+        self.assertEqual((j('동주·궁전아파트',340),j('동주·없는아파트',340),j('동주·선아아파트',100)),([],[],[]))
+        # the city or ward in front, a town written without 리, 1가 or 이동
+        self.assertEqual((j('과천주공5단지',1242,'과천시'),j('수지2(수지한성)',851,'용인시 수지구')),([('별양동','6')],[('풍덕천동','698-2')]))
+        self.assertEqual((j('범어주공2,3차',1187),j('이도주공1단지아파트',886)),([('범어리','789'),('범어리','823')],[('이도이동','888')]))
+        # brackets behind a place and a number name the complex; behind a named complex they only say where
+        self.assertEqual((j('수성구29(범어목련)',279,'수성구'),j('미성아파트(관악)',490,'관악구')),([('범어동','341')],[]))
+        self.assertEqual((j('신동아아파트',563),j('신동아아파트(양평)',563),j('신동아아파트(대림)',563)),([],[('양평동1가','20')],[('대림동','700')]))
+        # the town and the name close the zone name, unless what stands in front makes another town of it
+        self.assertEqual((j('신반포궁전아파트',249),j('서정3(송탄서정주공3단지아파트)'),j('북가좌현대아파트',400)),([('반포동','65-1')],[('서정동','909-1')],[]))
+        self.assertEqual(j('삼호가든5차아파트',305),[('반포동','30-1')])
+        # a complex named after its town of several parts is still found
+        self.assertEqual(j('송월아파트',692,k='재개발'),[('송월동1가','10-1')])
+    def test_rows_and_phases_of_one_complex(self):
+        H=[('망우동','178-80','염광(5,8,10,11동)',1984,110),('망우동','178-1','염광(1,2,3,4동)',1983,87),('망우동','178-83','염광(6,7,9)',1983,36),
+            ('구로동','23','우성(23)',1985,344),('구로동','1058','우성(1058)',1995,296),('원동','295','원동주공1',1987,430),('원동','295','원동주공2',1989,550),
+            ('연동','261-44','제원1차',1978,278),('연동','251-38','제원2차',1979,150),('화정동','858-4','한빛1',1985,276),('화정동','858-1','한빛2',1987,499),
+            ('신천동','7','장미1',1979,2100),('신천동','11','장미2',1979,1302),('신천동','11','장미3',1984,120)]
+        j=lambda z,n=0:renew.join(z,H,'재건축',n)
+        # the register keeps one complex building by building; a lot in the brackets tells two complexes apart
+        self.assertEqual(j('염광아파트(망우1)',581),[('망우동','178-1'),('망우동','178-80'),('망우동','178-83')])
+        self.assertEqual((j('구로우성아파트',522),j('염광아파트',150)),([],[]))
+        # numbered parts on one main lot are the complex; on other lots, or larger than the plan, they are not
+        self.assertEqual((j('원동주공아파트',1240),j('원동주공아파트'),j('제원아파트',700),j('한빛아파트',324)),([('원동','295')],[],[],[]))
+        # a small part of a numbered list counts once the list as a whole fits the plan
+        self.assertEqual((j('장미1,2,3차아파트',3522),j('장미1,2,3차아파트',900)),([('신천동','11'),('신천동','7')],[]))
     def test_stage_words_are_known(self):
         row='시도,시군구,구역명칭,현 사업추진단계,사업유형,사업시행자,공급 예정 세대수\n서울특별시,강남구,은마아파트,4)조합설립인가,3)재건축(공동주택),1)조합,5893 \n'
         self.assertEqual(renew.national(row.encode('cp949')),[('서울특별시','강남구','은마아파트','조합설립 인가','재건축',5893)])
