@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.469.25cbd3e3a0d7';
+  const installed='v105.470.30ef7e630e4d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.469';let isAdmin=false;
+const BUILD='v105.470';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15969,7 +15969,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(ASEG==='fav'&&vw==='list'){
    const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))} · <span class="nb">전용 ${arT(a.ar)}</span></span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:''}<div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?saved.length>3||VSL.includes(a.id)?`<span class="answer yes">${vsButton(a)}</span>`:'':mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>마음에 드는 집을 찜해 보세요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${passedHTML()}`);return
+   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))} · <span class="nb">전용 ${arT(a.ar)}</span></span></small>${savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerLine(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:''}<div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?saved.length>3||VSL.includes(a.id)?`<span class="answer yes">${vsButton(a)}</span>`:'':mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.469: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.470: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
