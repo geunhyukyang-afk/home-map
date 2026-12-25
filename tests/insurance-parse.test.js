@@ -119,3 +119,24 @@ test('화면에 보험 입력칸이 이어져 있다', () => {
   A.ok(html.includes("class=\"miSkip\" data-miskip"));
   A.ok(/id="insText"[^>]*>/.test(html));
 });
+
+test('다크모드 캡처: 평균 밝기 120 미만이면 반전·흑백 대비 보정 (어두운 바탕의 밝은 글 → 흰 바탕의 검은 글)', () => {
+  A.equal(I.DARK_AVG, 120);
+  A.ok(I.luma(0, 0, 0) < 1 && I.luma(255, 255, 255) > 254);
+  // 어두운 바탕(20)은 밝게, 밝은 글자(235)는 어둡게 뒤집히고 대비가 커진다
+  A.ok(I.invertLevel(20) > 220 && I.invertLevel(235) < 30);
+  A.ok(I.invertLevel(20) - I.invertLevel(235) > 235 - 20);
+  A.ok(/다크모드 캡처/.test(html) === false);
+  A.equal(typeof I.prepForOcr, 'function');
+  A.equal(typeof I.readImage, 'function');
+});
+
+test('내 보험 입력 초안: 입력할 때마다 hc-ins-draft에 임시 저장하고, 확인 후 저장에 성공하면 비운다', () => {
+  A.ok(html.includes("INS_DRAFT_KEY='hc-ins-draft'"));
+  A.ok(html.includes('function insPersist()') && html.includes('function insRestore()'));
+  A.ok(html.includes('insPaint();insPersist()'));
+  A.ok(html.includes('if(!INSD.text&&!dirty){store.set(INS_DRAFT_KEY,null);return}'));
+  A.ok(html.includes('아직 저장하지 않은 내용을 불러왔어요'));
+  // insSave 성공 뒤 초안을 지운다
+  A.ok(html.includes("INSD.draft=null;INSD.text='';INSD.status='';INSD.fresh=false;\n  try{store.set(INS_DRAFT_KEY,null)}catch(e){}"));
+});

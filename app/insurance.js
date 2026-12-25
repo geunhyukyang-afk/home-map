@@ -330,6 +330,38 @@
     return mergePolicies([], out);
   }
 
+  // 다크모드 캡처(토스 등 검은 배경)처럼 어두운 사진은 평균 밝기가 120 미만이면 색을 반전하고 흑백 대비를 올려 글자를 읽기 쉽게 만든다.
+  const DARK_AVG = 120;
+  function luma(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+  function invertLevel(v) { const x = (255 - v - 128) * 1.6 + 128; return x < 0 ? 0 : x > 255 ? 255 : x; }
+  // 사진을 캔버스에 올려 평균 밝기를 재고, 어두우면 반전·흑백·대비 보정한 그림을 돌려준다. 밝은 사진은 원본 그대로.
+  async function prepForOcr(file) {
+    if (typeof document === 'undefined') return null;
+    let src;
+    if (typeof createImageBitmap === 'function') { try { src = await createImageBitmap(file) } catch (e) {} }
+    if (!src) src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file) });
+    const w0 = src.width || src.naturalWidth || 0, h0 = src.height || src.naturalHeight || 0;
+    if (!w0 || !h0) { if (src.close) { try { src.close() } catch (e) {} } return null; }
+    const k = Math.min(1, 2400 / Math.max(w0, h0)), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    if (!x) { if (src.close) { try { src.close() } catch (e) {} } return null; }
+    x.drawImage(src, 0, 0, w, h);
+    if (src.close) { try { src.close() } catch (e) {} }
+    const im = x.getImageData(0, 0, w, h), d = im.data, step = Math.max(1, Math.floor(Math.sqrt(w * h / 4000)));
+    let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4 * step) { sum += luma(d[i], d[i + 1], d[i + 2]); n++; }
+    const avg = n ? sum / n : 255;
+    if (avg >= DARK_AVG) return { src: file, avg, dark: false };
+    for (let i = 0; i < d.length; i += 4) {
+      const v = invertLevel(luma(d[i], d[i + 1], d[i + 2]));
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    x.putImageData(im, 0, 0);
+    const blob = await new Promise(res => { try { c.toBlob(res, 'image/png') } catch (e) { res(null) } });
+    return { src: blob || c, avg, dark: true };
+  }
+
   // 사진에서 글자를 읽는다. ① 기기 안의 글자 인식(TextDetector) → ② 브라우저 안에서 도는 Tesseract(처음 한 번만 내려받음).
   // 사진은 어디에도 올리지 않는다. 못 읽으면 {ok:false, reason:'unsupported'}로 솔직하게 알린다.
   let tessP = null, workerP = null, ocrProg = null;
@@ -342,12 +374,16 @@
   async function readImage(file, onProgress) {
     const g = typeof window !== 'undefined' ? window : null;
     if (!g) return { ok: false, text: '', reason: 'unsupported' };
+    // 어두운 배경 사진은 반전·보정한 그림으로 읽는다. 밝은 사진은 원본 그대로.
+    let prep = null;
+    try { prep = await prepForOcr(file); } catch (e) { prep = null; }
+    const input = prep && prep.dark ? prep.src : file;
     if (typeof g.TextDetector === 'function') {
       try {
-        const bmp = typeof createImageBitmap === 'function' ? await createImageBitmap(file) : await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file) });
+        const bmp = (typeof HTMLCanvasElement !== 'undefined' && input instanceof HTMLCanvasElement) ? input : (typeof createImageBitmap === 'function' ? await createImageBitmap(input) : await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(input) }));
         const det = new g.TextDetector();
         const L = await det.detect(bmp);
-        try { bmp.close && bmp.close(); } catch (e) {}
+        if (bmp !== input) { try { bmp.close && bmp.close(); } catch (e) {} }
         const text = (L || []).map(x => x.rawText || '').join('\n');
         if (text.trim()) return { ok: true, engine: 'ondevice', text };
       } catch (e) { /* 다음 방법으로 */ }
@@ -361,7 +397,7 @@
       ocrProg = onProgress;
       if (!workerP) workerP = T.createWorker('kor+eng', 1, { logger: m => { if (m && m.status === 'recognizing text' && ocrProg) ocrProg('글자 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%'); } }).catch(e => { workerP = null; throw e; });
       const w = await workerP;
-      const r = await w.recognize(file);
+      const r = await w.recognize(input);
       return { ok: true, engine: 'browser', text: (r && r.data && r.data.text) || '' };
     } catch (e) {
       return { ok: false, text: '', reason: 'unsupported' };
@@ -371,6 +407,6 @@
   return {
     parseText, parseCoverage, amountToMan, maskSensitive, mergePolicies, applyEdits,
     policyKey, samePolicy, coverageText, covItems, findCompany, findProduct, findMonthly,
-    findPaid, findRenew, findDates, readImage, COMPANIES
+    findPaid, findRenew, findDates, readImage, prepForOcr, luma, invertLevel, DARK_AVG, COMPANIES
   };
 });

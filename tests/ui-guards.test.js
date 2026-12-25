@@ -51,12 +51,16 @@ test('지도 ↔ 목록 스크롤 분리 + 지도 넓게/목록 넓게', () => {
   A.ok(html.includes('목록 넓게 ▾') && html.includes('지도 넓게 ▴'));
 });
 
-test('지도: 주변 시설 1개 단추로 접기 + 지역 필터(상위 6개 칩·전체 지역 보기·이름 찾기)', () => {
+test('지도: 지역은 지도 위 유리 알약 하나로 안고, 누르면 검색 한 줄·많이 찾는 지역 6곳·전체 목록', () => {
   A.ok(html.includes('data-poitog') && html.includes('class="poiToggle"'));
-  A.ok(html.includes('data-areatog') && html.includes('data-areamore') && html.includes('data-areafind'));
-  A.ok(html.includes('전체 지역 보기 ▾'));
-  A.ok(html.includes('areaFilterHTML(areas,sd)'));
+  A.ok(html.includes('data-areatog') && html.includes('data-areafind'));
+  A.ok(html.includes('class="areaPill"') && html.includes('class="mapTopBar"'));
+  A.ok(html.includes('backdrop-filter:blur(8px)'));
+  A.ok(html.includes('areaFilterHTML(picks,sd,sg)'));
   A.ok(html.includes('.areaFilter{'));
+  A.ok(html.includes('areaTop') && html.includes('.slice(0,6)'));
+  A.ok(!html.includes('class="mapUp"') && !html.includes('data-areamore'), '아래에 따로 붙던 지역 필터 띠와 위로 가기 단추는 알약 안으로 합쳤다');
+  A.ok(!/<div class="areaFilter">/.test(html.slice(html.indexOf('workNote()+'))), '지도 아래 목록 영역에는 지역 칩 줄이 없다');
 });
 
 test('서비스 워커가 새 스크립트를 저장하고 판 번호가 맞는다', () => {
@@ -65,4 +69,26 @@ test('서비스 워커가 새 스크립트를 저장하고 판 번호가 맞는�
   A.ok(html.includes("const installed='" + v + "'"), 'installed 판 번호가 sw.js와 같아야 한다');
   const b = html.match(/const BUILD='([^']+)'/)[1];
   A.equal(v.split('.').slice(0, 2).join('.'), b);
+});
+
+test('청약통장 카드: 가입한 달(연·월)을 같은 카드에 두고, 기본 조건 s0(PRO.acct)와 동기화해 가입 기간·가점을 바로 센다', () => {
+  A.ok(html.includes('data-bookjoin') && html.includes('가입한 달 (연·월)'));
+  A.ok(html.includes('function acctJoinHTML(') && html.includes('function acctJoinMonths('));
+  A.ok(html.includes("→ 청약통장 가점 '+pt+'/17점"));
+  A.ok(html.includes('saveAcctJoin(j,iAm(),j.value)'));
+  A.ok(html.includes("scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true})"));
+  A.ok(!html.includes('data-myed="s0">가입한 달 넣기'), '별도 기본 조건 창으로 보내지 않고 카드 안에서 바로 넣는다');
+});
+
+test('청약 화면: 이달의 주요 일정 < > 단추가 같은 34×34 상자이고, 칸 사이 여백은 16px로 같다', () => {
+  A.ok(html.includes(':is(#mustw,#mcPage) button.nav{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px!important;min-height:34px!important'));
+  A.ok(html.includes('font-size:20px!important;line-height:1!important'));
+  A.ok(html.includes(':is(#mustw,#mcPage) button.nav:disabled{opacity:1;background:#fff!important;border-color:#EEF0F3!important'));
+  A.ok(html.includes('html[data-design] body #p-week>.sw2{margin-bottom:16px!important}'));
+  A.ok(html.includes('html[data-design] body #mustw .mcBox{margin:16px 0}'));
+  A.ok(html.includes('#p-week .days{margin-block:8px 16px}'));
+  A.ok(html.includes('html[data-design] body #p-week #agenda>.empty{padding:0;margin:0}'));
+  A.ok(html.includes('html[data-design] body #p-week #rec :is(details.more,.allc){margin-top:16px!important}'));
+  A.ok(html.includes("if(inLine){box.innerHTML='';return}"), '접은 안내 보기는 청약 화면에서 따로 한 줄을 차지하지 않는다');
+  A.ok(html.includes('data-guide-fold="0">안내 보기</button>') && html.includes("document.body.classList.contains('coachFold')"));
 });
