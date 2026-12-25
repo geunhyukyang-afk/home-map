@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.443</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.444</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.443</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.444</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.443.4ef17e780e18';
+  const installed='v105.444.e26f60e977ad';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7737,7 +7737,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.443';let isAdmin=false;
+const BUILD='v105.444';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7929,7 +7929,7 @@ function calcView(){
   const m=MO(),b=CK==='buy';
   return `<div class="tabs" style="grid-template-columns:1fr 1fr;margin-top:16px" role="group" aria-label="계산 종류"><button class="tab" data-ck="buy" aria-pressed="${b}">매매·분양</button><button class="tab" data-ck="jeonse" aria-pressed="${!b}">전세</button></div>
   <form id="calc" class="card calcForm" onsubmit="return false">
-   <label class="pf"><span class="pfl">${b?'분양가·매매가':'전세 보증금'} (만원)</span><input id="c-price" aria-describedby="priceSource" inputmode="decimal" placeholder="예: 48000" value="${b?priceIn(noticeCap()):''}"><small id="priceSource"></small></label>
+   ${b?'<div id="calcFavBox">'+calcFavPick()+'</div>':''}<label class="pf"><span class="pfl">${b?'분양가·매매가':'전세 보증금'} (만원)${b?' · 직접 입력':''}</span><input id="c-price" aria-describedby="priceSource" inputmode="decimal" placeholder="예: 48000" value="${b?priceIn(noticeCap()):''}"><small id="priceSource"></small></label>
    <label class="pf"><span class="pfl">집에 쓸 돈 (만원)</span><input id="c-cash" aria-describedby="cashSource" inputmode="numeric" value="${m.save?usableCash(m.save):''}" placeholder="예: 8000"><small id="cashSource"></small></label>
    ${soloOn()||!incSum()?`<label class="pf"><span class="pfl">연봉 (만원, 세전)</span><input id="c-inc" aria-describedby="incSource" inputmode="numeric" autocomplete="off" value="${soloOn()&&incSum()?incSum():''}" placeholder="예: 4000"><small id="incSource"></small></label>`:''}
    ${b?`<label class="pf"><span class="pfl">대출 기간</span><select id="c-term">${[10,20,30,40].map(y=>`<option value="${y}"${y===30?' selected':''}>${y}년</option>`).join('')}</select></label>`:''}
@@ -8404,6 +8404,13 @@ document.addEventListener('click',e=>{
 });
 // 정한 집이 있으면 그 집 값으로 시작한다. 직접 입력한 값이나 정해 둔 최대 집값은 덮어쓰지 않는다.
 let calcSeeded='';
+// 계산기: 찜한 집에서 골라 값 채우기. 고르면 최근 실거래 값, 지역, 넓이가 들어가고 그 뒤에 직접 고쳐 적을 수 있다.
+function calcFavPick(){
+ const L=me?APT.filter(a=>mk(me,'apt-'+a.id).i==='yes'&&priceSource(a).day).slice(0,30):[];
+ if(!L.length)return '<p class="nt calcFavNone">찜한 집이 있으면 여기서 골라 값을 채울 수 있어요.</p>';
+ return '<label class="pf calcFav"><span class="pfl">찜한 집에서 고르기</span><select data-calcfav aria-label="찜한 집에서 고르기"><option value="">고르기</option>'+L.map(a=>{const B=priceSource(a);return '<option value="'+esc(a.id)+'"'+(calcAt?.id===a.id?' selected':'')+'>'+esc(a.n)+' · 전용 '+pyT(a.ar)+' · '+kr(B.hi)+'</option>'}).join('')+'</select></label>'
+}
+document.addEventListener('change',e=>{const t=e.target;if(t?.dataset?.calcfav===undefined||!t.value)return;calcPick(t.value,false);const p=$('c-price');if(p)p.dataset.manual='1';toast('최근 실거래 값을 채웠어요. 직접 고쳐 적을 수 있어요.')});
 function calcSeed(){const id=chosenId();if(CK!=='buy'||!id||calcSeeded===id||$('c-price')?.dataset.manual)return;if(!APT.some(a=>a.id===id))return;calcSeeded=id;calcPick(id,false)}
 function calcPick(id,go){
  const a=APT.find(x=>x.id===id),B=a&&priceSource(a),t=B?.rows.find(t=>t[2]===B.hi),price=$('c-price'),zone=$('c-zone'),ar=document.querySelector('#calc [data-xbc="calcAr"]');if(!t||!price)return;
@@ -8700,6 +8707,7 @@ function switchCalc(s){
 function renderCalc(){
   if(!window.hcCalcCheck){window.hcReadyCalc=renderCalc;return}
   const s=$('p-calc');if(s.dataset.ck!==CK)switchCalc(s)
+  {const f=$('calcFavBox');if(f&&document.activeElement?.dataset?.calcfav===undefined)f.innerHTML=calcFavPick()}
   const price=$('c-price');
   if(price&&!price.dataset.manual)price.value=CK==='buy'?priceIn(noticeCap()):'';
   calc2();calcSeed();
@@ -22238,6 +22246,7 @@ html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .factBox{padding:1
 html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .dealSeries{padding:12px 14px;border-radius:14px;margin:8px 0}
 html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .hf dl dd{text-align:right!important;justify-self:end}
 html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .hf dl dd>.dots{justify-content:flex-end!important;text-align:right!important}
+html[data-design] body #calcFavBox{grid-column:1/-1}html[data-design] body #calcFavBox .nt{margin:0}
 </style>
 </body>
 </html>
