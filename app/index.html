@@ -2818,7 +2818,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.439</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.440</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2829,7 +2829,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.439</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.440</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3536,7 +3536,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.439.fa9918eecefe';
+  const installed='v105.440.1942f5dd416e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7081,6 +7081,20 @@ const WL=w=>w==='둘이 함께'?'둘이 함께':w+' 혼자';
 let OPEN=new Set(['cm','money']);window.X_OPEN={has:k=>OPEN.has(k),add:k=>OPEN.add(k)};
 // 단지 창의 긴 구역을 제목 한 줄로 접는 틀. 접힌 구역을 펼치면 그 안의 작은 접힘은 함께 펴서, 접힌 것 안에 접힌 것이 남지 않게 한다(층마다 거래를 펴는 줄은 표의 줄이라 그대로 둔다).
 const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data-k="sf-'+k+'"'+(OPEN.has('sf-'+k)?' open':'')+'><summary>'+t+'</summary>'+h+'</details>':'';
+// 옆으로 밀면 옆 탭으로: 단지 창의 실거래·내 돈·단지·방문 체크, 마이·계획·계산기, 청약의 이번 주·전체 공고.
+// 지도, 가로로 넘기는 줄, 막대 조절, 글 입력 위에서는 받지 않는다.
+(()=>{let s=null;
+ const tabsOf=t=>{const sh=t.closest?.('#sheet');if(sh)return [...sh.querySelectorAll('.sht [role=tab]')].map(b=>[b,b.getAttribute('aria-selected')==='true']);
+  if(document.querySelector('dialog[open]')||!t.closest?.('main'))return [];
+  const bar=[...document.querySelectorAll('main .sw2')].find(e=>e.offsetWidth);return bar?[...bar.querySelectorAll('button')].map(b=>[b,b.getAttribute('aria-pressed')==='true']):[]};
+ const blocked=t=>{if(t.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap,.maplibregl-map,input,textarea,select,svg,canvas,[data-noswipe]'))return true;
+  for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+8&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
+ document.addEventListener('touchstart',e=>{s=e.touches.length===1&&!blocked(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),el:e.target}:null},{passive:true});
+ document.addEventListener('touchend',e=>{const a=s;s=null;if(!a||e.changedTouches.length!==1)return;
+  const dx=e.changedTouches[0].clientX-a.x,dy=e.changedTouches[0].clientY-a.y;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2.2||Date.now()-a.t>700)return;
+  const T=tabsOf(a.el),i=T.findIndex(x=>x[1]),n=i+(dx<0?1:-1);if(i<0||n<0||n>=T.length)return;
+  T[n][0].click()},{passive:true})})();
 // 두 손가락 확대는 지도에서만 받는다(사파리).
 document.addEventListener('gesturestart',e=>{if(!e.target.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap'))e.preventDefault()},{passive:false});
 const foldFlat=d=>d.querySelectorAll('details:not(.flr):not([open])').forEach(x=>{x.open=true});
@@ -7721,7 +7735,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.439';let isAdmin=false;
+const BUILD='v105.440';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -22196,6 +22210,8 @@ html[data-design] body :is(main,dialog):not(#_):not(#__) .lfc{min-height:52px!im
 html[data-design] body :is(main,dialog):not(#_):not(#__) .day{min-height:60px!important;padding:4px 0!important}
 html[data-design] body :is(main,dialog):not(#_):not(#__) .areaPick button{min-height:48px!important;padding:6px 4px!important}
 html[data-design] body dialog{box-shadow:0 -4px 24px rgba(0,0,0,.12)!important}
+/* 탭을 바꿔도 탭 줄이 제자리에 있게: 본문이 짧아도 창 높이만큼은 차지한다. */
+html[data-design] body #sheet .shMain{min-height:86vh}
 </style>
 </body>
 </html>
