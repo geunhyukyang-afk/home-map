@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.472.80ae0016cade';
+  const installed='v105.473.8588e2fee2a2';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4562,7 +4562,7 @@ const DUP=[['분양 청약 (민영·공공분양)',[
  ['d','분양전환 공공임대 (5년·10년)','분양 당첨으로 처리돼 청약통장을 다시 못 써요'],
  ['d','분양 당첨 뒤 임대 신청·재계약','분양권도 주택으로 봐서 무주택 조건에 걸릴 수 있어요 · 공고문 확인']]]];
 function dupHTML(){const ic={o:['가능','done'],x:['불가','hot'],d:['조건부','']};
-  return `<details class="more" data-k="dup"${OPEN.has('dup')?' open':''} style="margin-bottom:10px"><summary>중복 신청 되는지 <span class="pk">가능·불가 한눈에</span></summary><div class="mb">${DUP.map(([t,R])=>`<p class="sec" style="margin-top:10px">${t}</p>`+R.map(([k,h,d])=>`<div class="dpr"><span class="lab ${ic[k][1]}">${ic[k][0]}</span><span><b>${h}</b><small>${d}</small></span></div>`).join('')).join('')}<p class="nt" style="margin-top:10px">최종 기준은 각 공고문 · 신청 전 공고문에서 중복 신청 항목을 꼭 확인하세요</p></div></details>`}
+  return `<details class="more" data-k="dup"${OPEN.has('dup')?' open':''} style="margin-bottom:10px"><summary>중복 신청 되는지</summary><div class="mb">${DUP.map(([t,R])=>`<p class="sec" style="margin-top:10px">${t}</p>`+R.map(([k,h,d])=>`<div class="dpr"><span class="lab ${ic[k][1]}">${ic[k][0]}</span><span><b>${h}</b><small>${d}</small></span></div>`).join('')).join('')}<p class="nt" style="margin-top:10px">최종 기준은 각 공고문 · 신청 전 공고문에서 중복 신청 항목을 꼭 확인하세요</p></div></details>`}
 window.NX={entryBadge,labOf,get crew(){return crew()},get solo(){return soloOn()},get D(){return D},get $(){return $},get esc(){return esc},get store(){return store},get mk(){return mk},get dated(){return dated},get outC(){return outC},get row(){return row},get hm(){return hm},get kmLL(){return kmLL},get aCm(){return aCm},get hearts(){return hearts},get inRg(){return inRg},get aClass(){return aClass},get TODAY(){return TODAY},get cgr(){return cgr},get cmOK(){return cmOK},get cmt(){return cmt},get next(){return next},nextStep,actionable,get recTop(){return recTop},get toast(){return toast},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get RT(){return RT},get me(){return me},get APT(){return APT},get TOPIDS(){return TOPIDS},get OPEN(){return OPEN},set RT(v){RT=v}};
 // 관심에서는 같은 렌더에서 진행·미정으로 분류되지 않은 날짜 있는 공고만 별도로 표시한다.
 function endedFavourites(xs,live){
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.472';let isAdmin=false;
+const BUILD='v105.473';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.472: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.473: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
