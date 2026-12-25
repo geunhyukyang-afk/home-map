@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.477.e2fa1b4b59ce';
+  const installed='v105.478.dfec841525ac';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7409,7 +7409,7 @@ const wordsRow=()=>window.X_terms?'<div class="myl"><button type="button" class=
 // 마이는 내 정보 세 줄이 먼저 보이게, 설정과 도움은 "더 많은 기능" 한 줄로 접어 둔다. 안의 것을 바로 열어야 하면 함께 펼친다.
 const setOpen=()=>OPEN.has('my-set')||SETIN.some(k=>OPEN.has(k));
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-setmore]');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';on?OPEN.add('my-set'):(OPEN.delete('my-set'),SETIN.forEach(k=>OPEN.delete(k)));b.setAttribute('aria-expanded',String(on));b.closest('.setList').classList.toggle('shut',!on)});
-const setHTML=()=>'<section class="setList'+(setOpen()?'':' shut')+'"><button type="button" class="setMore" data-setmore aria-expanded="'+setOpen()+'"><span><b>더 많은 기능</b><small>설정과 도움 · 용어 모음, 문의, 자주 묻는 질문</small></span><i aria-hidden="true"></i></button>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b>›</b></button></div>'+helpHTML()+(PRO?.own?'':ownHTML())+'</section>'+newsHTML();
+const setHTML=()=>'<section class="setList'+(setOpen()?'':' shut')+'"><button type="button" class="setMore" data-setmore aria-expanded="'+setOpen()+'"><span><b>설정과 도움</b><small>용어 모음, 문의, 자주 묻는 질문</small></span><i aria-hidden="true"></i></button>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b>›</b></button></div>'+helpHTML()+(PRO?.own?'':ownHTML())+'</section>'+newsHTML();
 window.X_bkHTML=()=>bkHTML();
 const mySet=()=>'';
 function renderUs(){
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.477';let isAdmin=false;
+const BUILD='v105.478';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.477: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.478: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
