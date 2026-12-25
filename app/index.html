@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.464.d10cf3529050';
+  const installed='v105.465.d5637e225086';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.464';let isAdmin=false;
+const BUILD='v105.465';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9302,7 +9302,8 @@ const cut1=window.X_cut1=(h,t,src)=>window.X_cut?window.X_cut(h,t,src):h;
 // 연결된 두 사람이 이 집을 찜했는지 카드 겉에 나란히 보인다(같이 고르는 느낌). 연결 전에는 아무것도 그리지 않는다.
 function duoMark(id){
  try{const p=peerOf();if(!p)return '';const H=hearts(id),m=H.includes(me),q=H.includes(p),pn=String(nm(p)||'상대').slice(0,4);
-  return `<span class="slimDuo" role="img" aria-label="${m&&q?'둘 다 찜했어요':m?'나만 찜했어요':q?esc(pn)+' 님이 찜했어요':'아직 아무도 찜하지 않았어요'}"><i class="${m?'on':''}">나 ${m?'♥':'♡'}</i><i class="${q?'on':''}">${esc(pn)} ${q?'♥':'♡'}</i></span>`}catch{return ''}
+  if(!q)return '';
+  return `<span class="slimDuo" role="img" aria-label="${m?'둘 다 찜했어요':esc(pn)+' 님이 찜했어요'}"><i class="on">${m?'둘 다':esc(pn)} ♥</i></span>`}catch{return ''}
 }
 function duoLine(){
  try{const p=peerOf();if(!p)return '';const Y=u=>new Set(Object.entries(marks[u]||{}).filter(([k,v])=>k.startsWith('apt-')&&v?.i==='yes').map(([k])=>k)),A=Y(me),B=Y(p),both=[...A].filter(k=>B.has(k)).length,mine=A.size-both,peer=B.size-both,pn=String(nm(p)||'상대').slice(0,4);
@@ -15830,7 +15831,7 @@ function doorsHome(recent,bar,search,note){
  const slimCard=(a,i)=>{const b=aClass(a).q?.best,pay=b?.ok&&b.amt&&knowsCash()?PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))):'',base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),on=mk(me,'apt-'+a.id).i==='yes',k='sm-'+a.id,row=chosenRows[i];
    return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">
       <div class="slimTop"><button type="button" class="slimName${a.n.length>13&&!/\s/.test(a.n)?' long':''}" ${detail(a)}>${esc(lotName(a)[0])}</button><span data-home-duo="${esc(a.id)}">${duoMark(a.id)}</span><button type="button" class="slimHeart" data-verdict="yes" data-home="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?'찜했어요':'찜'}">${on?'♥':'♡'}</button></div>
-      <p class="slimSub">${dots([a.hh>0?'<span class="nb">'+a.hh.toLocaleString()+'세대</span>':'',g==null?'':'<span class="nb">'+(g<1?'올해 지음':'지은 지 '+g+'년')+'</span>','<span class="nb">'+esc(rgT(a))+'</span>'])}</p>
+      <p class="slimSub">${dots([g==null?'':'<span class="nb">'+(g<1?'올해 지음':'지은 지 '+g+'년')+'</span>','<span class="nb">'+esc(rgT(a))+'</span>'])}</p>
       <p class="slimPrice">${same.length?'<b>'+kr(lo)+(hi===lo?'':' ~ '+kr(hi))+'</b>':'<b>거래 확인 전</b>'}${pay?' <span class="nb">· '+pay+'</span>':''}</p>
       <details class="slimFold" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary aria-label="${esc(a.n)} 살펴볼 점">${same.length?dots(['<span class="nb">전용 '+pyT(a.ar)+'</span>','<span class="nb">'+(basisName(base)?basisName(base)+' · ':'')+day4(base.day)+' 계약</span>',hi===lo?'':'<span class="nb">같은 날 거래 범위</span>','<span class="nb">국토교통부 신고</span>']):'살펴볼 점'}</summary>
       <div class="doorTags"><span class="doorStatus">${row.odd?oddKind(a)+' 값만 예산 안':row.tag||'예산 안의 집'}</span><span data-home-heart="${esc(a.id)}">${heartLabel(a.id)}</span></div>
@@ -23399,7 +23400,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.464: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.465: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
