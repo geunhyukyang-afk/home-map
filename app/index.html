@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.444</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.445</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.444</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.445</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.444.e26f60e977ad';
+  const installed='v105.445.d9e13db1422c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7737,7 +7737,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.444';let isAdmin=false;
+const BUILD='v105.445';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10116,11 +10116,12 @@ function spreadPins(points,w,h,wide,high,tall=0){
 let mapNow=null,mapKeep=null;
 const mapBox=(cls,label,ranks=[],path='')=>'<div class="mapBox">'+(ranks.length?'<div class="mapRank" role="group" aria-label="순위별 길 보기">'+ranks.map(n=>'<button type="button" data-maprank="'+n+'" aria-pressed="'+(tripSel?.one.no===n)+'">'+n+'위</button>').join('')+'</div>':'')+path+'<div id="houseCanvas" class="'+cls+'" aria-label="'+label+'">지도 불러오는 중…</div><div class="mapTools" role="group" aria-label="지도 도구">'+
  '<button type="button" data-mlayer aria-haspopup="true" aria-expanded="'+mapLayerOpen+'">'+LAYER_ICON+'<span>지도</span></button>'+
+ '<button type="button" data-mkind="rv" aria-pressed="'+mapRv+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M8 21l1.5-9h5L16 21M6 14c-2 .7-3 1.6-3 2.6C3 18.5 7 20 12 20s9-1.500 9-3.400c0-1-1-1.900-3-2.600"/></svg><span>로드뷰</span></button>'+
  '<button type="button" data-myplace'+(placeBusy?' disabled aria-busy="true"':'')+' aria-pressed="'+!!(myPlace&&!myPlace.name)+'">'+art('map-pin-house')+'<span>'+(placeBusy?'찾는 중':'내 위치')+'</span></button>'+
  '<button type="button" data-mzoom="-1" aria-label="지도 확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-mzoom="1" aria-label="지도 축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>'+mapLayerBox()+poiBar()+'</div>';
 // 주변 시설 켜고 끄기. 모두 우리가 받아 둔 공공 자료(역, 학교, 버스정류장, 마트, 병원, 공원, 정비사업)라 카카오에 묻지 않고 횟수도 쓰지 않는다.
 // 지도를 넓게 보면 너무 많아지므로 가까이 당겼을 때만 그리고, 한 종류에 화면 가운데에서 가까운 24곳(아주 가까이 보면 40곳)까지만 그린다. 이름은 역과 개발만 늘 적고, 나머지는 아주 가까이 보거나 눌렀을 때 알려 준다.
-const POI={sub:['지하철','역',9],bus:['버스','버',5],sch:['학교','학',7],mart:['마트','마',7],hos:['병원','병',7],park:['공원','공',7],dev:['개발','개',8]};
+const POI={sub:['지하철','역',9],bus:['버스','버',5],sch:['학교','학',7],mart:['마트','마',7],hos:['병원','병',7],park:['공원','공',7],cvs:['편의점','편',5],dev:['개발','개',8]};
 const poiOn=new Set(),poiTile=new Map();let poiPins=[],poiNote='',poiRun=0;
 const poiBar=()=>'<div class="poiBar" role="group" aria-label="주변 시설 보기">'+Object.entries(POI).map(([k,[t]])=>'<button type="button" data-poi="'+k+'" aria-pressed="'+poiOn.has(k)+'">'+t+'</button>').join('')+'</div><p class="poiNote" role="status"'+(poiNote?'':' hidden')+'>'+esc(poiNote)+'</p>';
 const poiFile=path=>{if(!poiTile.has(path))poiTile.set(path,window.X_factJSON(path).catch(()=>null));return poiTile.get(path)};
@@ -10129,7 +10130,7 @@ async function poiFind(kind,b){
  if(kind==='sub')return ((await poiFile('stations'))||[]).map(x=>({n:stnName(x[0]),ll:[x[2],x[3]],sub:(x[1]||[]).join(', ')})).filter(x=>inside(x.ll));
  if(kind==='sch')return ((await poiFile('schools'))||[]).map(x=>({n:x[0],ll:[x[3],x[4]],sub:x[1]})).filter(x=>inside(x.ll));
  if(kind==='dev')return (mapNow?.list||[]).filter(x=>x.ll&&inside(x.ll)).slice(0,300).map(x=>{const a=homeOf(x),v=a&&window.X_renewOf?.(a);if(v===undefined&&a)poiSoon();return v?{n:x.name,ll:x.ll,sub:(v[1]||'정비사업')+' · '+v[0]}:null}).filter(Boolean);
- const keys={bus:['b'],mart:['gs','m'],hos:['gh','h'],park:['k']}[kind],T=5000,out=[];
+ const keys={bus:['b'],mart:['gs','m'],hos:['gh','h'],park:['k'],cvs:['c']}[kind],T=5000,out=[];
  for(let i=Math.floor(b[0]*1e5/T);i<=Math.floor(b[2]*1e5/T);i++)for(let j=Math.floor(b[1]*1e5/T);j<=Math.floor(b[3]*1e5/T);j++){
   const t=await poiFile('near/'+i+'_'+j);
   for(const k of keys)for(const [n,y,x] of t?.[k]||[]){const ll=[(i*T+y)/1e5,(j*T+x)/1e5];if(inside(ll))out.push({n,ll,sub:k==='gs'?'대형 매장':k==='gh'?'종합병원':''})}
@@ -10150,7 +10151,7 @@ async function poiDraw(){
  show.forEach((x,i)=>{
   const L=got[i].sort((p,q)=>crowKm(c,p.ll)-crowKm(c,q.ll)).slice(0,lv<=3?40:24);if(!L.length)none.push(POI[x][0]);
   for(const o of L){
-   const e=document.createElement('button');e.type='button';e.className='poiPin poi-'+x;e.innerHTML='<i aria-hidden="true">'+POI[x][1]+'</i>'+(lv<=2||x==='sub'||x==='dev'?'<span>'+esc(o.n)+'</span>':'');e.setAttribute('aria-label',POI[x][0]+' '+o.n+(o.sub?' · '+o.sub:''));
+   const e=document.createElement('button');e.type='button';e.className='poiPin poi-'+x;e.innerHTML='<i aria-hidden="true">'+POI[x][1]+'</i>'+(x==='sub'||x==='dev'?'<span>'+esc(o.n)+'</span>':'');e.setAttribute('aria-label',POI[x][0]+' '+o.n+(o.sub?' · '+o.sub:''));
    e.onclick=()=>toast(o.n+(o.sub?' · '+o.sub:''));
    poiPins.push(new k.CustomOverlay({position:new k.LatLng(...o.ll),map:m,content:e,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:1}))
   }
@@ -10189,13 +10190,14 @@ document.addEventListener('click',e=>{
  const box=b.closest('.mapBox')?.querySelector('.mapLayer');
  if(b.dataset.mkind){const v=b.dataset.mkind;if(v==='road')mapSky=false;else if(v==='sky')mapSky=true;else if(v==='land')mapLand=!mapLand;else{mapRv=!mapRv;if(mapRv)toast('지도에서 파란 길을 누르면 로드뷰가 열려요')}mapStyle()}
  else mapLayerOpen=!mapLayerOpen;
+ document.querySelectorAll('.mapTools [data-mkind="rv"]').forEach(x=>x.setAttribute('aria-pressed',mapRv));
  if(box){const k=b.dataset.mkind;box.outerHTML=mapLayerBox();const el=document.querySelector('.mapBox');el?.querySelector('[data-mlayer]')?.setAttribute('aria-expanded',mapLayerOpen);(k?el?.querySelector('[data-mkind="'+k+'"]'):el?.querySelector('[data-mlayer]'))?.focus({preventScroll:true})}
 });
 // 지도 핀에 붙이는 달마다 내는 돈. 대출이 필요 없으면 그렇게 적고, 모르면 비운다.
 // 지도 핀에 내 돈으로 살 수 있는지 표시한다. 대출까지 따진 계산이 있으면 그것을, 없으면 "내 돈으로 N까지"와 견준다. 예산을 모르면 표시하지 않는다(-1).
 const mapCap=()=>{try{return PRO&&aCash()?mixNow().P||0:0}catch{return 0}},mapCan=(c,cap)=>{const o=c?.q?.best;return o?+!!o.ok:cap?+(c.P<=cap):-1},pinKr=P=>P>=1e4?(P/1e4).toFixed(1).replace('.0','')+'억':Math.round(P).toLocaleString()+'만';
 const mapPay=c=>{const o=c?.q?.best;return o?.ok?(o.amt?PM()+' 약 '+won(Math.round(o.pay)):'대출 없이 가능'):''};
-const TOOLW=58,TOOLH=216,PILL=34,digits=n=>[...n.toLocaleString()].reduce((s,c)=>s+(c===','?4:8.6),0),hangul=t=>[...t].reduce((s,c)=>s+(c===' '?4:/\d/.test(c)?8.6:13.2),0),pillW=(n,t)=>Math.round(Math.max(34,digits(n)+16)+hangul(t)+20);
+const TOOLW=58,TOOLH=268,PILL=34,digits=n=>[...n.toLocaleString()].reduce((s,c)=>s+(c===','?4:8.6),0),hangul=t=>[...t].reduce((s,c)=>s+(c===' '?4:/\d/.test(c)?8.6:13.2),0),pillW=(n,t)=>Math.round(Math.max(34,digits(n)+16)+hangul(t)+20);
 const PIN_WORK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>',PIN_HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>';
 // 지도에 늘 보일 자리. 상대가 가린 직장과 사는 곳은 넣지 않는다. 사는 곳은 동네까지만 적으므로 동네 가운데다.
 function placesToShow(){
@@ -10223,7 +10225,7 @@ async function displayAreas(data){
   }
   mapNow={el,map,kept:!!kv};mapStyle();
   data.list.forEach(x=>bounds.extend(at(x.ll)));
-  if(data.one&&myPlace){const dot=document.createElement('div');dot.className=myPlace.name?'stnDot':'meDot';if(myPlace.name)dot.textContent=myPlace.name;dot.setAttribute('role','img');dot.setAttribute('aria-label',myPlace.name||'내 위치');bounds.extend(at(myPlace));fixed.push(new k.CustomOverlay({position:at(myPlace),map,content:dot,xAnchor:.5,yAnchor:.5,zIndex:3}))}
+  if(data.one&&myPlace){const dot=document.createElement('div');dot.className=myPlace.name?'stnDot':'meDot';if(myPlace.name)dot.textContent=myPlace.name;dot.setAttribute('role','img');dot.setAttribute('aria-label',myPlace.name||'내 위치');bounds.extend(at(myPlace));fixed.push(new k.CustomOverlay({position:at(myPlace),map,content:dot,xAnchor:.5,yAnchor:.5,zIndex:3}));if(!myPlace.name&&k.Circle)fixed.push(new k.Circle({map,center:at(myPlace),radius:500,strokeWeight:1.5,strokeColor:'#2563EB',strokeOpacity:.7,fillColor:'#2563EB',fillOpacity:.06}))}
   const goes=placesToShow().filter(g=>data.one||!g.home);let pins=[];
   // 직장은 어느 지역을 보든 늘 보이고, 사는 곳은 지도 안에 들어올 때만 보인다. 화면 밖이면 그쪽 가장자리에 붙이고, 누르면 그 자리로 옮긴다.
   const drawPlaces=()=>{
@@ -10263,6 +10265,7 @@ async function displayAreas(data){
    const pr=map.getProjection(),w=el.clientWidth,h=el.clientHeight;
    // 길을 보는 동안에는 고른 집과 갈 곳만 남겨 길이 가려지지 않게 한다.
    const L=(tripSel&&tripOn()&&data.one?[tripSel.one]:data.list).map(x=>{const p=pr.containerPointFromCoords(at(x.ll));return {item:x,x:p.x,y:p.y}}).filter(p=>p.x>0&&p.y>0&&p.x<w&&p.y<h&&!(data.one&&p.x>w-TOOLW+8&&p.y<TOOLH-12));
+   mapNow.seen=data.one?L.length:0;
    if(!data.one){
     // 개수와 지역 이름을 알약 하나에 담는다. 개수는 실거래가 있는 단지 수다.
     for(const p of L)p.w=pillW(p.item.n,p.item.name);
@@ -10289,7 +10292,7 @@ async function displayAreas(data){
    const wide=x=>Math.max(52,Math.max([...x.price].reduce((s,c)=>s+(/[가-힣]/.test(c)?13:/[\d]/.test(c)?8.5:4.5),0),[...pinTop(x)].length*8)+18);
    const G=[],room=w*h-TOOLW*TOOLH,fill=L.length*74*52/room,near=map.getLevel()<=2?0:fill>1.2?1:fill>.5?.75:.45;
    // 한 시군구의 집을 보는 동안 화면에 걸친 옆 시군구는 묶음 알약으로 보여 주고, 누르거나 그쪽으로 옮기면 그곳 집이 펼쳐진다.
-   if(data.key!=null&&!myPlace&&!tripSel&&NAT){const S=[];for(const o of sgAll()){if(o.sd===mapSpot.sd&&o.sg===mapSpot.sg)continue;const q=pr.containerPointFromCoords(at(o.ll));if(q.x<30||q.y<70||q.x>w-30||q.y>h-30||q.x>w-TOOLW-30&&q.y<TOOLH+20)continue;S.push({x:q.x,y:q.y,w:pillW(o.n,o.name),area:o,list:[],far:Math.hypot(q.x-w/2,q.y-h/2)})}
+   if(data.key!=null&&!myPlace?.name&&!tripSel&&NAT){const S=[];for(const o of sgAll()){if(o.sd===mapSpot.sd&&o.sg===mapSpot.sg)continue;const q=pr.containerPointFromCoords(at(o.ll));if(q.x<30||q.y<70||q.x>w-30||q.y>h-30||q.x>w-TOOLW-30&&q.y<TOOLH+20)continue;S.push({x:q.x,y:q.y,w:pillW(o.n,o.name),area:o,list:[],far:Math.hypot(q.x-w/2,q.y-h/2)})}
     G.push(...S.sort((a,b)=>a.far-b.far).slice(0,6))}
    for(const p of L){p.w=wide(p.item);const g=G.find(g=>!g.area&&Math.abs(g.x-p.x)<(g.w+p.w)/2*near&&Math.abs(g.y-p.y)<46*near);if(g)g.list.push(p);else G.push({x:p.x,y:p.y,w:p.w,list:[p]})}
    for(const g of G)if(g.list.length>1){g.min=Math.min(...g.list.map(p=>p.item.P||Infinity));g.t=[g.list.length+'곳',Number.isFinite(g.min)?pinKr(g.min)+'부터':''];g.w=Math.max(56,hangul(g.t[1])+18)}
@@ -10303,6 +10306,7 @@ async function displayAreas(data){
    }
   };
   if(kv);
+  else if(data.one&&myPlace&&!myPlace.name){map.setLevel(5);map.setCenter(at(myPlace));setTimeout(()=>{if(mapNow?.map===map&&el.isConnected)map.setLevel(3,{animate:{duration:500}})},350)}
   else if(data.list.length>1&&data.one&&data.key&&!myPlace){
    // 외딴 몇 곳 때문에 지도가 멀어지지 않게 가운데 90%에 맞추고, 화면에 들어오는 만큼 더 당긴다.
    const mid=k=>{const v=data.list.map(x=>x.ll[k]).sort((a,b)=>a-b),c=v.length>=20?Math.floor(v.length*.05):0;return [v[c],v.at(-1-c)]},[y0,y1]=mid(0),[x0,x1]=mid(1),core=new k.LatLngBounds();core.extend(at([y0,x0]));core.extend(at([y1,x1]));
@@ -10314,14 +10318,14 @@ async function displayAreas(data){
   const mapHop=s=>{const c=map.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:map.getLevel()};if(myPlace?.name)myPlace=null;mapSpot=s;housePage=20;areaFail='';renderApt()};
   const auto=()=>{
    const lv=map.getLevel(),was=lv0;lv0=lv;
-   if(data.key==null||!NAT||tripSel||myPlace||!el.isConnected||document.querySelector('dialog[open]'))return;
+   if(data.key==null||!NAT||tripSel||myPlace?.name||!el.isConnected||document.querySelector('dialog[open]'))return;
    const c=map.getCenter(),C=[c.getLat(),c.getLng()],{sd,sg}=mapSpot,cur=data.one?2:sd?1:0;
    const near=()=>sgAll().reduce((b,o)=>{const km=crowKm(C,o.ll);return !b||km<b.km?{...o,km}:b},null);
    if(lv<was){const n=(lv<=9&&cur<2||lv<=12&&cur<1)&&near();if(n)mapHop({sd:n.sd,sg:lv<=9?n.sg:''});return}
    if(lv>was){if(lv>=13&&cur>0)mapHop({sd:'',sg:''});else if(lv>=11&&cur>1)mapHop({sd,sg:''});return}
    if(!cur)return;
    const n=near();if(!n)return;
-   if(cur===2){const me=NAT.d[sd]?.sg[sg];if((n.sd!==sd||n.sg!==sg)&&me&&n.km<crowKm(C,[me[2],me[3]])*.6)mapHop({sd:n.sd,sg:n.sg})}
+   if(cur===2){const me=NAT.d[sd]?.sg[sg],seen=mapNow.seen||0;if((n.sd!==sd||n.sg!==sg)&&me&&(!seen||seen<3&&n.km<crowKm(C,[me[2],me[3]])*.6))mapHop({sd:n.sd,sg:n.sg})}
    else if(n.sd!==sd){const mine=sgAll().filter(o=>o.sd===sd).reduce((m,o)=>Math.min(m,crowKm(C,o.ll)),1e9);if(n.km<mine*.6)mapHop({sd:n.sd,sg:''})}
   };
   mapNow.kill=()=>{pins.forEach(p=>p.setMap(null));pins=[];fixed.forEach(p=>p.setMap(null));k.event.removeListener(map,'idle',draw);k.event.removeListener(map,'idle',auto)};
@@ -10547,7 +10551,9 @@ async function useMyPlace(){
   let near=null;
   for(const [f,sd] of files)for(const a of Array.isArray(NATL[f])?NATL[f]:[])if(ridePoint(a.ll)&&kindOf(a)===kindNow()){const km=crowKm(ll,a.ll);if(!near||km<near.km)near={km,sd,sg:a.sg}}
   if(!near){toast('가까운 단지를 찾지 못했어요. 지역을 직접 골라 주세요.');return}
-  myPlace=ll;houseMode='all';mapSpot={sd:near.sd,sg:near.sg};housePage=20;areaFail='';
+  myPlace=ll;houseMode='all';mapSpot={sd:near.sd,sg:near.sg};housePage=20;areaFail='';mapKeep=null;
+  // 내 자리 둘레의 시설은 받아 둔 공공 자료로 바로 켠다. 위치는 어디에도 보내지 않는다.
+  for(const k of ['sub','bus','sch','mart','hos','park','cvs'])poiOn.add(k);
  }catch(e){
   toast(e?.code===1?'위치 허용이 꺼져 있어요. 휴대폰 설정에서 위치를 켜거나 지역을 직접 골라 주세요.':'위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.')
  }finally{placeBusy=false;if(tab==='apt'&&AVW==='map')renderApt()}
