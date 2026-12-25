@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.471.67f9f8d6f112';
+  const installed='v105.472.80ae0016cade';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.471';let isAdmin=false;
+const BUILD='v105.472';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15794,7 +15794,7 @@ function doorsHome(recent,bar,search,note){
  const sample=pick||null;
  const heading=pick?(pairOn()?'두 사람에게':'나에게')+' 맞는 '+(kindNow()==='apt'?'집':KIND[kindNow()])+' <span class="doorCount">'+ranked.length.toLocaleString()+'</span>':explore?(PRO?'어느 지역부터 볼까요?':'전국 실거래 둘러보기'):lost?'자료를 받지 못했어요':wait?'자료를 받고 있어요':tight?'이 지역에는 예산 안의 집이 없어요':recSeen?'추천한 집을 모두 봤어요':recNone?'이 지역에는 믿고 추천할 집이 없어요':'조건에 맞는 집이 없어요';
  const reason=pick?esc(choice.msg)
-    :explore?(PRO?'지역을 고르면 그 안에서 추천해요.':'예산과 출근 조건을 입력하면 조건에 맞는 후보를 찾아드려요.'):tight?'가장 가까운 집은 '+esc(tight.a.n)+', '+kr(tight.P)+'이에요. <span class="nb">'+kr(tight.lack)+'이 부족해요.</span>':esc(choice.msg||'저장한 조건은 유지했어요. 지역과 가격 조건을 확인해 주세요.');
+    :explore?(PRO?'':'예산과 출근 조건을 입력하면 조건에 맞는 후보를 찾아드려요.'):tight?'가장 가까운 집은 '+esc(tight.a.n)+', '+kr(tight.P)+'이에요. <span class="nb">'+kr(tight.lack)+'이 부족해요.</span>':esc(choice.msg||'저장한 조건은 유지했어요. 지역과 가격 조건을 확인해 주세요.');
  const money=a=>{
    const base=priceSource(a),day=base.day;
    if(!day)return '';
@@ -15876,7 +15876,7 @@ function doorsHome(recent,bar,search,note){
   ${picks.length>1?`<div class="doorDots" role="group" aria-label="추천 단지 선택"><button type="button" class="doorGo" data-doorgo="-1" aria-label="이전 집">‹<span class="goTx"> 이전 집</span></button><span class="doorAt" aria-live="polite">1 / ${picks.length}</span>${picks.map((a,i)=>`<button type="button" data-page-door="${i}" aria-label="${esc(a.n)} 전용 ${arT(a.ar)}" aria-current="${i===0}"></button>`).join('')}<button type="button" class="doorGo" data-doorgo="1" aria-label="다음 집"><span class="goTx">다음 집 </span>›</button></div>`:''}
   ${S((low||!wayTop?way:'')+allRow(ranked.length,choice.near||0))}`:`  <div class="doorPanel">
     ${explore&&NAT||!explore&&stock.length?'':lead(sample)}
-    ${explore&&!PRO?'':'<p class="doorWhy">'+reason+'</p>'}
+    ${explore&&!PRO||!reason?'':'<p class="doorWhy">'+reason+'</p>'}
     ${choice.relax?.length?'<div class="relaxWays" role="group" aria-label="조건 풀기"><p>하나만 풀어도 추천할 집이 있어요</p>'.replace('하나만 풀어도',choice.relax[0][0]==='all'?'조건을 모두 풀면':'하나만 풀어도')+choice.relax.map(([k,t,n])=>'<button type="button" data-relax="'+k+'"><span>'+t+' 조건 풀기</span><b>'+n.toLocaleString()+'곳</b></button>').join('')+'</div>':''}
     ${(()=>{const sg=explore&&PRO&&guideJob().i!==1&&seenArea();return sg?'<div class="doorActions" style="margin-bottom:12px"><button type="button" data-takesg="'+esc(sg)+'">'+esc(areaLabel(sg).split(' ').at(-1))+'에서 '+(aCash()?'예산에 맞는 집':'집')+' 더 보기</button></div>':''})()}
     ${explore&&PRO?areaGrid(areaNear('home'),areaNear('work')):explore?'<div class="areaPick">'+areaList('',AF.kind==='villa'?'villa':'apt').map(x=>'<button type="button" '+(PRO?'data-setrg':'data-mgo')+'="'+esc(x.name)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'</div>':''}
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.471: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.472: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
