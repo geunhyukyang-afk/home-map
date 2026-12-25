@@ -225,7 +225,7 @@ function storyHTML(a,b,n){
  if(own.length)out.push(['살림',say(own)]);
  const L=lines(n),rough=a.spot===2,x=k=>L.of(k)[0],near=(k,t)=>x(k)&&x(k).m<=WIDE?t:'',es=L.walk?.es?.[0];
  const by=[near('gs',x('gs')?.more)||near('m','마트'),near('p','약국'),near('k','공원')].filter(Boolean);
- if(es||by.length)out.push(['주변',say([es?'초등학교 '+onFoot(es.min,rough):'',by.length?'반경 1km 안에 '+by.join('·'):''].filter(Boolean))]);
+ if(es||by.length){const s=[es?'초등학교 '+onFoot(es.min,rough):'',by.length?'반경 1km 안에 '+by.join('·'):''].filter(Boolean);out.push(['주변','<span>'+s.join(' · ')+'</span>'])}
  return out.length?'<dl>'+out.map(([k,t])=>row(k,t)).join('')+'</dl>':'<p>확인 필요. '+(b.soon?'건축물대장을 아직 받는 중이에요.':'공공 자료에 이 건물의 기록이 없어요.')+'</p>'
 }
 
