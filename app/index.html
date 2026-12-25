@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.474.e38c0d8c0f7b';
+  const installed='v105.475.c200718560f3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.474';let isAdmin=false;
+const BUILD='v105.475';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15208,7 +15208,7 @@ function vsView(L){
   };
   const lackOf=a=>{const o=knowsCash()&&aClass(a).q?.best;return o&&!o.ok&&o.gap<0?-o.gap:0};
   const mo=a=>{const c=aClass(a);return lackOf(a)?'부족해서 계산하지 않음':c.q?.best?.pay?Math.round(c.q.best.pay).toLocaleString()+'만 ('+loanHow(c.q.best)+')':c.q?.best?.free?'대출 없이 살 수 있어요':'-'};
-  const rows=[['최근 실거래',a=>hist.get(a).label],['계산 기준',calc],['최근 3개월 대비',a=>{const h=hist.get(a),p=typedP(a);if(!h.high||calc(a)==='확인 안 됨')return '확인 안 됨';const j=prJ({...a,tr:h.rows},p||h.high);return j?j.w.replace('최근 거래보다 ','').replace('최근 거래 ',''):'확인 안 됨'}],['전용면적',a=>size(a).replace(/^전용 /,'')],['준공',a=>a.yr?a.yr+'년'+(now.getFullYear()>a.yr?' (지은 지 '+(now.getFullYear()-a.yr)+'년)':''):'-'],['세대수',a=>{const f=factDone.get(factKey(a));return f?.hh?f.hh.toLocaleString()+'세대':a.hh?a.hh.toLocaleString()+'세대':'-'}],['초등 통학구역',a=>factDone.get(factKey(a))?.zone?.map(z=>z[0].replace(/통학구역$/,'')).join(', ')||'-'],['지하철역',a=>stnText(a)||stnNone(a)],['난방',a=>a.heat?a.heat.split(' ·')[0]:'-'],...(knowsCash()?[['부족한 돈',a=>{const o=aClass(a).q?.best;return !o?'확인 안 됨':lackOf(a)?kr(lackOf(a)):o.ok?'없음':'확인 안 됨'}]]:[]),[PM()+' 갚을 돈',mo],['최근 전세',a=>vsRent.has(a.id)?vsRent.get(a.id):'확인하는 중'],['호재',a=>{const r=aRg(a),t=(a.tp||[]).map(([n,st])=>n+' '+st);return [...t,...(r?.[3]||[])].slice(0,3).join(' · ')||'-'}]];
+  const rows=[['최근 실거래',a=>hist.get(a).label],['계산 기준',calc],['최근 3개월 거래와 비교',a=>{const h=hist.get(a),p=typedP(a);if(!h.high||calc(a)==='확인 안 됨')return '확인 안 됨';const j=prJ({...a,tr:h.rows},p||h.high);return j?j.w.replace('최근 거래보다 ','').replace('최근 거래 ',''):'확인 안 됨'}],['전용면적',a=>size(a).replace(/^전용 /,'')],['준공',a=>a.yr?a.yr+'년'+(now.getFullYear()>a.yr?' (지은 지 '+(now.getFullYear()-a.yr)+'년)':''):'-'],['세대수',a=>{const f=factDone.get(factKey(a));return f?.hh?f.hh.toLocaleString()+'세대':a.hh?a.hh.toLocaleString()+'세대':'-'}],['초등 통학구역',a=>factDone.get(factKey(a))?.zone?.map(z=>z[0].replace(/통학구역$/,'')).join(', ')||'-'],['지하철역',a=>stnText(a)||stnNone(a)],['난방',a=>a.heat?a.heat.split(' ·')[0]:'-'],...(knowsCash()?[['부족한 돈',a=>{const o=aClass(a).q?.best;return !o?'확인 안 됨':lackOf(a)?kr(lackOf(a)):o.ok?'없음':'확인 안 됨'}]]:[]),[PM()+' 갚을 돈',mo],['최근 전세',a=>vsRent.has(a.id)?vsRent.get(a.id):'확인하는 중'],['호재',a=>{const r=aRg(a),t=(a.tp||[]).map(([n,st])=>n+' '+st);return [...t,...(r?.[3]||[])].slice(0,3).join(' · ')||'-'}]];
   // 전세는 같은 단지, 같은 전용면적의 새 계약만 적는다. 갱신 계약은 값이 달라 쓰지 않는다.
   const rentWait=A.filter(a=>!vsRent.has(a.id));
   if(rentWait.length)Promise.all(rentWait.map(a=>rentFile(rentHead(a)+a.sg).then(d=>{
@@ -15234,7 +15234,7 @@ function vsView(L){
     </div>`
   }).join('')}</div>`;
   return `${selected.length||LL.length||q?'':`<div class="vse"><b>찜한 집이 두 곳이면 비교할 수 있어요</b><button type="button" class="btn" data-hub="map">집 찾기</button></div>`}${!pending&&A.length>1?vsTell(A)+`<details class="more vsSize" data-k="vs-size"${OPEN.has('vs-size')?' open':''}><summary>면적 바꾸기</summary>${areas()}</details>`:areas()}
-  ${!LL.length&&!q&&!selected.length?'':`<details class="vsp"${window.VSO||selected.length<2?' open':''} ontoggle="window.VSO=this.open"><summary>${selected.length?'＋ 단지 바꾸기·추가하기':'＋ 비교할 단지 고르기'} <small>${selected.length}/3곳 골랐어요</small></summary><p class="vsh">${LL.some(x=>hearts(x.a.id).length)?'찜한 집이 먼저 나와요. ':''}누르면 비교에 들어가요.</p>
+  ${!LL.length&&!q&&!selected.length?'':`<details class="vsp"${window.VSO||selected.length<2?' open':''} ontoggle="window.VSO=this.open"><summary>${selected.length?'＋ 단지 바꾸기·추가하기':'＋ 비교할 단지 고르기'} <small>${selected.length}/3곳</small></summary><p class="vsh">${LL.some(x=>hearts(x.a.id).length)?'찜한 집이 먼저 나와요. ':''}누르면 비교에 들어가요.</p>
    ${heartNotice()}<input class="vsq" type="search" placeholder="단지 이름이나 동네로 찾기" value="${esc(VSQ)}" aria-label="비교할 단지 찾기">
    <div class="vsl">${LL.slice(0,60).map(({a,c})=>{const on=ids.includes(a.id);
     if(on){const choice=picked[ids.indexOf(a.id)];
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.474: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.475: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
