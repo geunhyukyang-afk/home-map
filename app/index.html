@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.448</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.449</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.448</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.449</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.448.b209d4977d3b';
+  const installed='v105.449.d00813711887';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7086,17 +7086,51 @@ const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data
 // 옆으로 밀면 옆 탭으로: 단지 창의 실거래·내 돈·단지·방문 체크, 마이·계획·계산기, 청약의 이번 주·전체 공고.
 // 지도, 가로로 넘기는 줄, 막대 조절, 글 입력 위에서는 받지 않는다.
 (()=>{let s=null;
- const tabsOf=t=>{const sh=t.closest?.('#sheet');if(sh)return [...sh.querySelectorAll('.sht [role=tab]')].map(b=>[b,b.getAttribute('aria-selected')==='true']);
-  if(document.querySelector('dialog[open]')||!t.closest?.('main'))return [];
-  const bar=[...document.querySelectorAll('main .sw2')].find(e=>e.offsetWidth);return bar?[...bar.querySelectorAll('button')].map(b=>[b,b.getAttribute('aria-pressed')==='true']):[]};
- const blocked=t=>{if(t.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap,.maplibregl-map,input,textarea,select,svg,canvas,[data-noswipe]'))return true;
-  for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+8&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
- document.addEventListener('touchstart',e=>{s=e.touches.length===1&&!blocked(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),el:e.target}:null},{passive:true});
- document.addEventListener('touchend',e=>{const a=s;s=null;if(!a||e.changedTouches.length!==1)return;
-  const dx=e.changedTouches[0].clientX-a.x,dy=e.changedTouches[0].clientY-a.y;
-  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2.2||Date.now()-a.t>700)return;
-  const T=tabsOf(a.el),i=T.findIndex(x=>x[1]),n=i+(dx<0?1:-1);if(i<0||n<0||n>=T.length)return;
-  T[n][0].click()},{passive:true})})();
+ const barOf=t=>{const sh=t.closest?.('#sheet');if(sh)return sh.querySelector('.sht');
+  if(document.querySelector('dialog[open]')||!t.closest?.('main'))return null;
+  return [...document.querySelectorAll('main .sw2')].find(e=>e.offsetWidth)||null};
+ const tabsIn=bar=>!bar?[]:bar.matches('.sht')?[...bar.querySelectorAll('[role=tab]')].map(b=>[b,b.getAttribute('aria-selected')==='true']):[...bar.querySelectorAll('button')].map(b=>[b,b.getAttribute('aria-pressed')==='true']);
+ // 지도, 글 입력, 막대 조절 위에서는 받지 않는다. 그래프 위에서는 받는다(점 누르기는 그대로).
+ const hard=t=>!!t.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap,.maplibregl-map,input,textarea,select,canvas,[data-noswipe]');
+ // 가로로 넘기는 줄은 민 쪽으로 더 갈 곳이 남아 있으면 그 줄이 먼저 움직인다.
+ const rowFirst=(t,dx)=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+8&&/auto|scroll/.test(getComputedStyle(e).overflowX)){if(dx<0?e.scrollLeft+e.clientWidth<e.scrollWidth-2:e.scrollLeft>2)return true}}return false};
+ const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}};
+ const kids=bar=>[...bar.parentElement.children].filter(c=>c!==bar&&c.offsetWidth);
+ const put=(L,x,ms)=>L.forEach(c=>{c.style.transition=ms?'transform '+ms+'ms cubic-bezier(.2,.8,.2,1)':'none';c.style.transform=x?'translate3d('+x+'px,0,0)':''});
+ const clear=L=>L.forEach(c=>{c.style.transition='';c.style.transform='';c.style.willChange=''});
+ document.addEventListener('touchstart',e=>{
+  if(s&&s.busy)return;
+  s=e.touches.length===1&&!hard(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY,el:e.target,mode:0,px:e.touches[0].clientX,pt:e.timeStamp,v:0}:null},{passive:true});
+ document.addEventListener('touchmove',e=>{
+  const a=s;if(!a||a.busy||a.mode===2)return;
+  if(e.touches.length!==1){if(a.mode===1)clear(a.L);s=null;return}
+  const X=e.touches[0].clientX,dx=X-a.x,dy=e.touches[0].clientY-a.y;
+  if(!a.mode){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
+   const bar=Math.abs(dx)>Math.abs(dy)*1.2&&!rowFirst(a.el,dx)?barOf(a.el):null,T=tabsIn(bar),i=T.findIndex(x=>x[1]);
+   if(!bar||i<0||T.length<2){a.mode=2;return}
+   Object.assign(a,{mode:1,bar,T,i,L:calm()?[]:kids(bar),ox:dx});a.L.forEach(c=>{c.style.willChange='transform'})
+  }
+  if(e.cancelable)e.preventDefault();
+  const m=dx-a.ox,edge=m<0?a.i===a.T.length-1:a.i===0;
+  if(e.timeStamp>a.pt){a.v=(X-a.px)/(e.timeStamp-a.pt);a.px=X;a.pt=e.timeStamp}
+  a.m=m;a.edge=edge;put(a.L,edge?m*.22:m,0)
+ },{passive:false});
+ const end=e=>{
+  const a=s;if(!a||a.busy)return;if(a.mode!==1){s=null;return}
+  if(e.timeStamp-a.pt>80)a.v=0;const W=innerWidth,m=a.m||0,go=e.type==='touchend'&&!a.edge&&(Math.abs(m)>W/4||Math.abs(a.v)>.5&&Math.abs(m)>24&&a.v*m>0);
+  if(!go){put(a.L,0,180);a.busy=1;setTimeout(()=>{clear(a.L);s=null},a.L.length?190:0);return}
+  const dir=m<0?-1:1,next=a.T[a.i-dir][0];
+  if(!a.L.length){s=null;next.click();return}
+  a.busy=1;put(a.L,dir*W,140);
+  setTimeout(()=>{
+   clear(a.L);next.click();
+   // 새 탭은 반대쪽에서 들어온다.
+   requestAnimationFrame(()=>{const bar=a.bar.isConnected&&a.bar.offsetWidth?a.bar:barOf(a.el.isConnected?a.el:document.querySelector('main')),L=bar?kids(bar):[];
+    put(L,-dir*W*.35,0);requestAnimationFrame(()=>{put(L,0,200);setTimeout(()=>{clear(L);s=null},210)})})
+  },145)
+ };
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})})();
 // 두 손가락 확대는 지도에서만 받는다(사파리).
 document.addEventListener('gesturestart',e=>{if(!e.target.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap'))e.preventDefault()},{passive:false});
 const foldFlat=d=>d.querySelectorAll('details:not(.flr):not([open])').forEach(x=>{x.open=true});
@@ -7737,7 +7771,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.448';let isAdmin=false;
+const BUILD='v105.449';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10770,6 +10804,21 @@ const browseTrail=(()=>{
    const wait=n=>{if(n&&(playing||lane[index].pending))setTimeout(()=>wait(n-1),30);else open()};setTimeout(()=>wait(40))
  }
  let editWay=null,leaveAsk=0,leaveN=0;
+ // 홈에서 연 "내 조건 입력하기"도 한 칸이다. 뒤로 가면 앱 밖으로 나가지 않고 보던 홈의 그 자리로 온다.
+ const intakeOpen=()=>tab==='apt'&&AVW==='list'&&ASEG!=='fav'&&hcIntake&&!PRO;
+ const resultHome=()=>tab==='apt'&&AVW==='list'&&ASEG!=='fav'&&!hcIntake&&!!PRO&&!document.querySelector('dialog[open]');
+ function intake(y){
+   if(playing||!intakeOpen()||lane[index].intake)return;
+   push({intake:true,node:{get open(){return intakeOpen()}},leave(){if(intakeOpen()){document.activeElement?.blur();hcIntake=false;renderApt();scrollTo(0,y)}},resume(){}})
+ }
+ // 조건을 저장해 예산 결과가 뜨면 그 칸을 결과 칸으로 바꾼다. 뒤로 가면 방금 적은 값이 든 입력 화면으로 온다.
+ function result(){
+   const top=lane[index];if(playing||!top.intake||top.pending)return;
+   lane[index]={result:true,key:top.key,node:{get open(){return resultHome()}},leave(){
+     if(!resultHome())return;
+     PFS=0;editPro=true;tab='us';store.set('hc-tab',tab);render();scrollTo(0,0)
+   },resume(){}}
+ }
  function editFrom(open){editWay={open,at:{tab,AVW,ASEG,RK}}}
  function sync(){
    if(window.hcLeaving||playing)return;
@@ -10781,6 +10830,8 @@ const browseTrail=(()=>{
      return
    }
    if(top.edit&&!editing()||top.gate&&!gateOpen()){dismiss();return}
+   if(top.intake){if(!intakeOpen()){if(PRO&&tab==='apt'&&AVW==='list'&&ASEG!=='fav'&&!top.pending)result();else dismiss()}return}
+   if(top.result){if(!(tab==='apt'&&AVW==='list'&&ASEG!=='fav'))dismiss();return}
    if(top.edit)return;
    if(gateOpen()){if(!top.gate&&!top.pending)push({gate:true,node:{get open(){return gateOpen()}},leave(){if(gateOpen())window.hcGateBack()},resume(){}});return}
    if(top.gate)return;
@@ -10883,7 +10934,7 @@ const browseTrail=(()=>{
   if(!layer.step||!layer.node?.open||token()!==layer.key)return false;
   dismiss();return true
  }
- return {watch,modal,search,around,spot,calc,again,sync,headerMenu,step,backStep,editFrom}
+ return {watch,modal,search,around,spot,calc,again,sync,headerMenu,step,backStep,editFrom,intake,result}
 })();
 
 // 거래마다 불리므로 같은 날짜는 한 번만 읽는다.
@@ -11851,6 +11902,7 @@ async function startSave(f){
         // 저장된 값이 먼저 도착하면 그리는 쪽이 hcIntake를 이미 끈다.
         if(tab==='apt'&&AVW==='list'){
           document.activeElement?.blur();hcIntake=false;if(backToVs){backToVs=false;AVW='rank';RK='vs'}
+          browseTrail.result();
           if(PRO)renderApt();
           scrollTo(0,0)
         }
@@ -15237,7 +15289,7 @@ function hcHome(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-start-home')){backToVs=tab==='apt'&&AVW==='rank'&&RK==='vs';if(tab!=='apt'){tab='apt';store.set('hc-tab',tab);render()}document.querySelector('#x-fd-dlg[open]')?.close();document.querySelector('#sheet[open]')?.close();AVW='list';store.set('hc-avw',AVW);hcIntake=true;renderApt();scrollTo(0,0)}
+ if(b.hasAttribute('data-start-home')){backToVs=tab==='apt'&&AVW==='rank'&&RK==='vs';if(tab!=='apt'){tab='apt';store.set('hc-tab',tab);render()}document.querySelector('#x-fd-dlg[open]')?.close();document.querySelector('#sheet[open]')?.close();AVW='list';store.set('hc-avw',AVW);const fromY=scrollY;hcIntake=true;renderApt();scrollTo(0,0);requestAnimationFrame(()=>{if(hcIntake)scrollTo(0,0)});browseTrail.intake(fromY)}
  if(b.dataset.avw==='list'||b.dataset.tab==='apt'){hcIntake=false;ASEG='';store.set('hc-aseg','');AVW='list';store.set('hc-avw','list')}
  if(b.dataset.avw==='find'){
   if(AVW!=='find')window.X_finderFresh?.();
@@ -16198,7 +16250,7 @@ document.addEventListener('click',async ev=>{
     document.activeElement?.blur();$('brp').hidden=true;$('mnu').hidden=true;$('npn').hidden=true;
     $('tb-apt').click();scrollTo(0,0)
   }
-  else if(b.id==='brandEdit'){$('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');const m=$('brp');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden){BRT=null;$('brname').value=brOf().name||'';const p=$('brprev');p.hidden=!brOf().img;p.style.display=p.hidden?'none':'block';if(brOf().img)p.src=brOf().img}}
+  else if(b.id==='brandEdit'){$('mnu').hidden=true;$('mnb').setAttribute('aria-expanded','false');const m=$('brp');if(m.hidden){BRT=null;$('brname').value=brOf().name||'';const p0=$('brprev');p0.hidden=!brOf().img;p0.style.display=p0.hidden?'none':'block';if(brOf().img)p0.src=brOf().img;browseTrail.again(()=>{if(m.hidden)browseTrail.headerMenu(b,m)});return}m.hidden=true;b.setAttribute('aria-expanded','false');if(!m.hidden){BRT=null;$('brname').value=brOf().name||'';const p=$('brprev');p.hidden=!brOf().img;p.style.display=p.hidden?'none':'block';if(brOf().img)p.src=brOf().img}}
   else if(b.id==='ownerHome'&&isAdmin){
     b.disabled=true;b.textContent='저장 확인 중…';
     window.openOwnerPage().catch(()=>{b.disabled=false;b.textContent='운영 관리';toast('저장을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')})
@@ -22360,6 +22412,9 @@ html[data-design] body main details.more>summary:not(#_):not(#__){padding-top:10
 html[data-design] body main form.calcForm:not(#_):not(#__){padding:12px!important}
 html[data-design] body main .card.low:not(#_):not(#__),html[data-design] body main .payTest:not(#_):not(#__){padding:12px!important}
 html[data-design] body main .doorPanel:not(#_):not(#__){padding:10px 12px!important}
+
+/* 좌우 밀기: 세로 스크롤만 브라우저에 맡기고 가로는 앱이 받는다(지도는 제 규칙을 따른다) */
+main,#sheet{touch-action:pan-y}
 </style>
 </body>
 </html>
