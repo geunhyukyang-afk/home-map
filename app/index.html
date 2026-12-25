@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.467.c5a03e6015ad';
+  const installed='v105.468.c25d32a23d2d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5604,7 +5604,7 @@ function setupHTML(det=''){
  const skipped=miSkipped();
  const nx=S.find(x=>!x[0]&&!skipped.includes(x[1]))||S.find(x=>!x[0]);
  const canSkip=nx&&nx[4]==='선택'&&!skipped.includes(nx[1]);
- const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>미기입 ${miss.length}개</b> — ${nx[1]==='로그인'?'로그인을 아직 안 했어요':nx[1]+' 아직 안 넣었어요'}<small>${n}/${total} 완료 · ${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:'';
+ const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>${nx[1]==='로그인'?'로그인하기':nx[1]+' 넣기'}</b><small>${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:'';
  return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}${miss.length?`${ourW()} 집 준비도 ${n}/${total} 채우기`:ourW()+' 집 준비를 마쳤어요'}</p>${bar}`+
   `<details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>내 정보</span><b>${miss.length?'미기입 '+miss.length+'개':'모두 채웠어요'}</b><i aria-hidden="true">▾</i></summary><div class="miRows">`+
   `<p class="miGrp"><b>필수</b> 이것만 넣으면 예산·출근 시간이 바로 열려요</p>`+
@@ -5963,7 +5963,7 @@ function guideSteps(){
  const visit=beenThere();
  return [
   {id:'money',name:'예산',ok:money,ic:'calc',t:PRO&&incSum()?'모은 돈만 더 입력하면 예산이 나와요':'내 예산은 얼마일까요?',gain:PRO&&incSum()?'없으면 0을 입력해도 돼요.':'모은 돈과 소득만 입력하면 바로 나와요.',b:PRO&&incSum()?'모은 돈 입력하기':'내 조건 입력하기',act:PRO?'data-myed="s0"':'data-start-home'},
-  {id:'area',name:'지역',ok:set||area,skip:set&&!area,ic:'route',t:cap?'내 돈으로 '+kr(cap).replace(' ','\u00a0')+'까지 볼 수 있어요':'어느 지역에서 찾을까요?',gain:cap?((()=>{try{return mixNow().o?.amt}catch(e){return 0}})()?'대출 포함 · ':'')+'지역을 고르면 맞는 집을 보여 드려요.':zeroCash()?'고른 지역의 실거래부터 보여 드려요.':'예산에 맞는 집을 골라 드려요.',b:'지역 고르기',act:area?'data-aff="1"':'data-path="area"'},
+  {id:'area',name:'지역',ok:set||area,skip:set&&!area,ic:'route',t:'어느 지역에서 찾을까요?',gain:cap?'지역을 고르면 맞는 집을 보여 드려요.':zeroCash()?'고른 지역의 실거래부터 보여 드려요.':'예산에 맞는 집을 골라 드려요.',b:'지역 고르기',act:area?'data-aff="1"':'data-path="area"'},
   {id:'like',name:'찜',ok:set||n>=2,ic:'heart',t:n?'한 곳만 더 찜해 보세요':'마음에 드는 집을 찜해 보세요',gain:!n&&recNone?recSeen?'추천한 집은 다 봤어요. 예산 안의 다른 집을 보여 드려요.':'추천할 만큼 확인된 집이 없어 예산 안의 집을 보여 드려요.':n?'두 곳부터 비교할 수 있어요.':'예산에 맞는 집부터 한 곳씩 보여 드려요.',b:recNone?'예산 안의 집 보기':'추천 집 보기',act:'data-path="next"'},
   {id:'compare',name:'비교',ok:set||n>=2&&!!saw.cmp,skip:set&&!(n>=2&&saw.cmp),ic:'grid',t:'찜한 집을 비교해 보세요',gain:'가격, 매달 갚을 돈, 출근 시간을 한눈에 봐요.',b:'비교하기',act:n<2?'data-hub="fav"':'data-path="compare"'},
   {id:'visit',name:'방문',ok:set||visit,skip:set&&!visit,ic:'date',t:plan?'가서 본 것을 체크하세요':'직접 보러 가 볼까요?',gain:plan?'한 집에서 세 가지를 체크하면 다음으로 넘어가요.':'방문 순서와 확인할 것을 정리해 드려요.',b:plan?'방문 체크리스트 열기':'방문 순서 짜기',act:plan?'data-path="check"':'data-avw="route"',also:plan},
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.467';let isAdmin=false;
+const BUILD='v105.468';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.467: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.468: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
