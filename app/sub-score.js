@@ -1,0 +1,48 @@
+// app/sub-score.js — 공식 청약 가점 계산 (주택공급에 관한 규칙 별표1, 84점 만점)
+// 무주택 기간(32점) + 부양가족 수(35점) + 청약통장 가입기간(17점).
+// 배우자 통장 가입기간은 본인 점수의 50%, 최대 3점까지 더하되 통장 점수 합은 17점을 넘지 않는다 (2024-03-25 시행).
+// 브라우저에서는 window.HCSubScore, Node 시험에서는 require()로 쓴다.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HCSubScore = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null), function () {
+  'use strict';
+
+  // 무주택 기간 (년). years<0 이면 0점(유주택이거나 만 30세 미만 미혼).
+  // 1년 미만 2점, 1년 4점, 2년 6점 … 15년 이상 32점.
+  function noHousePts(years) {
+    if (years == null || !isFinite(years) || years < 0) return 0;
+    if (years < 1) return 2;
+    return Math.min(32, 2 + 2 * Math.floor(years));
+  }
+
+  // 부양가족 수 (본인 제외). 0명 5점, 1명 10점 … 6명 이상 35점.
+  function familyPts(n) {
+    if (n == null || !isFinite(n) || n < 0) return 0;
+    return Math.min(35, 5 * (Math.floor(n) + 1));
+  }
+
+  // 청약통장 가입기간 (년). 6개월 미만 1점, 6개월~1년 2점, 1~2년 3점 … 15년 이상 17점.
+  function acctPts(years) {
+    if (years == null || !isFinite(years) || years < 0) return 0;
+    if (years < 0.5) return 1;
+    return Math.min(17, Math.floor(years) + 2);
+  }
+
+  // 배우자 통장: 배우자 점수의 50%, 최대 3점.
+  function spousePts(years) {
+    if (years == null || !isFinite(years) || years < 0) return 0;
+    return Math.min(3, Math.floor(acctPts(years) / 2));
+  }
+
+  // {noHouse: 무주택 기간(년, -1=0점), family: 부양가족 수, acct: 통장 가입기간(년), spouse: 배우자 통장 가입기간(년, null=없음)}
+  function score(o) {
+    o = o || {};
+    const nh = noHousePts(o.noHouse), fa = familyPts(o.family);
+    const ac = Math.min(17, acctPts(o.acct) + spousePts(o.spouse));
+    return { nohouse: nh, family: fa, acct: ac, total: nh + fa + ac, max: 84 };
+  }
+
+  return { noHousePts, familyPts, acctPts, spousePts, score };
+});
