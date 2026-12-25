@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.460.7a73fd957e78';
+  const installed='v105.461.5e22e5114da3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8137,7 +8137,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.460';let isAdmin=false;
+const BUILD='v105.461';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15780,12 +15780,12 @@ function doorsHome(recent,bar,search,note){
  // 홈 첫 화면은 세 덩어리만: 큰 숫자 하나, 조건 한 줄, 집 카드 한 장. 나머지는 지우지 않고 아래 '더 보기'로 옮긴다.
  const mixTop=pickOn&&!settled&&aCash()?mixNow():null,slim=!!mixTop?.P,S=h=>slim&&h?'<!--hm0-->'+h+'<!--hm1-->':h;
  const homeTop=()=>{const o=mixTop.o,off=noBorrowing(),A=autoGet(),auto=A.on&&A.on===NATSEL.join()&&NATSEL.length,
-   q=window.X_more?.('내 돈으로 볼 수 있는 금액','집에 쓸 돈과 대출 한도로 볼 수 있는 가장 비싼 집값이에요.',[o?.amt?'<b>대출</b><br>대출 '+kr(o.amt)+' · '+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+' · 연 '+o.r+'%':'<b>대출</b><br>대출 없이 계산했어요.','<b>바꾸기</b><br>아래 더 보기의 대출 조절에서 대출 금액을 줄일 수 있어요.','<b>집마다 달라요</b><br>세금, 복비, 등기비는 집값에 따라 달라서 집을 누르면 다시 계산해요.'])||'';
+   q=window.X_more?.('내 돈으로 볼 수 있는 금액','집에 쓸 돈과 대출 한도로 볼 수 있는 가장 비싼 집값이에요.',[o?.amt?'<b>대출</b><br>대출 '+kr(o.amt)+' · '+PM()+' '+(o.pay<1?'1만 미만':'약 '+won(Math.round(o.pay)))+' · 연 '+o.r+'%':'<b>대출</b><br>대출 없이 계산했어요.','<b>바꾸기</b><br>바로 아래 '+(off?'계산 보기':'대출 조절')+'에서 대출 금액을 바꿀 수 있어요.','<b>집마다 달라요</b><br>세금, 복비, 등기비는 집값에 따라 달라서 집을 누르면 다시 계산해요.'])||'';
    // 큰 숫자 아래에 그 숫자가 나온 셈을 한 줄로 적는다: 집값에 낼 내 돈 + 대출 = 집값(mixLine과 같은 셈이라 더하면 꼭 맞는다). 세금, 복비, 등기비는 따로 적는다.
    const loan=!off&&o?.amt>0,P0=mixTop.P,cost=o?Math.round(o.need-P0+(o.amt||0)):0,nb=t=>'<span class="nb">'+t+'</span>',
     calc=o?(loan?nb(ourW()+' 돈 '+kr(P0-o.amt))+' '+nb('+ 대출 '+kr(o.amt)+(cost>0?' ·':'')):nb(ourW()+' 돈 '+kr(P0)+(cost>0?' ·':'')))+(cost>0?' '+nb('세금·복비 '+kr(cost)+' 따로'):''):loan?'대출 포함':'대출 없이',
     st=firstSt(),chip=off||!o||kindNow()==='offi'||homeDebt()?'':st==='y'?'<button type="button" class="homeChip on" data-firstchip aria-haspopup="dialog">생애최초 적용</button>':st==='n'?'':'<button type="button" class="homeChip" data-firstchip aria-haspopup="dialog">생애최초인지 알려 주기</button>';
-   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">'+ourW()+(loan?' 돈 + 대출로':' 돈으로')+q+'</small><b>'+kr(mixTop.P)+'까지</b><span class="withLoan homeCalc"><span>'+calc+'</span></span>'+chip+'</div>'+
+   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">'+ourW()+(loan?' 돈 + 대출로':' 돈으로')+q+'</small><b>'+kr(mixTop.P)+'까지</b><span class="withLoan homeCalc"><span>'+calc+'</span></span><span class="homeChips">'+chip+'<button type="button" class="homeChip" data-hd="calc" aria-haspopup="dialog">'+(off?'계산 보기':'대출 조절')+'</button></span></div>'+
     '<button type="button" class="homeCond" data-aff="1" aria-haspopup="dialog"><span>'+esc(auto?'직장 '+AUTOKM+'km · '+AUTOWAY.find(x=>x[0]===A.way)[1]+(A.way==='car'?' '+(A.min===60?'1시간':A.min+'분'):''):[areaName()||'지역 고르기',KIND[kindNow()],condCount()?'조건 '+condCount():''].filter(Boolean).join(' · '))+'</span><i aria-hidden="true">▾</i></button></div>'};
  const slimCard=(a,i)=>{const b=aClass(a).q?.best,pay=b?.ok&&b.amt&&knowsCash()?PM()+' '+(b.pay<1?'1만 미만':'약 '+won(Math.round(b.pay))):'',base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),on=mk(me,'apt-'+a.id).i==='yes',k='sm-'+a.id,row=chosenRows[i];
    return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">
@@ -22950,6 +22950,9 @@ html[data-design] body #p-apt #firstHome.slimHome .slimName.long{font-size:15px}
 html[data-design] body #p-apt #firstHome.slimHome .slimName::after{content:"";position:absolute;inset:0 52px 26px 0}
 /* 이름 단추의 넓은 누름 자리가 펼친 카드 안의 단추(입력하기, 자세히 보기)를 덮지 않게 펼친 묶음을 그 위에 둔다. */
 html[data-design] body #p-apt #firstHome.slimHome details.slimFold[open]{position:relative;z-index:1}
+/* 홈 더 보기: 위와 겹치는 예산 카드와 고르기 단추는 숨긴다(기능은 맨 위 대출 조절과 조건 한 줄에 있다) */
+html[data-design] body #p-apt #firstHome.slimHome details.homeMore>:is(.pickBar,.homeMix){display:none!important}
+#firstHome .homeChips{display:flex;flex-wrap:wrap;gap:8px}
 html[data-design] body #p-apt #firstHome.slimHome .slimTop{min-height:24px}
 html[data-design] body #p-apt #firstHome.slimHome .slimHeart{position:absolute;top:2px;right:-10px;z-index:1}
 html[data-design] body #p-apt #firstHome.slimHome .slimPrice{margin-top:4px}
@@ -23339,7 +23342,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.460: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.461: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
