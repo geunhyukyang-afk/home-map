@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.476.2abca6538400';
+  const installed='v105.477.e2fa1b4b59ce';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7416,7 +7416,7 @@ function renderUs(){
   try{admBtn()}catch{}
   if(editPro){$('usv').innerHTML=proForm();$('usv').querySelectorAll('[data-nojob]').forEach(jobFields);coach();return}
   const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득 비교, 혜택</summary><div class="mb">${h}</div></details>`;
-  if(!db){$('usv').innerHTML=myTop(fd(incCard()+benCard()+loanCard()))+setHTML()+(OURS()?'<p class="empty">Claude에 로그인한 상태로 열면 둘의 관심·신청 체크가 여기에 모여요</p>':'')+mySet();return}
+  if(!db){$('usv').innerHTML=myTop(fd(incCard()+benCard()+loanCard()))+setHTML()+(OURS()?'<p class="empty">로그인하면 둘의 관심·신청 체크가 여기에 모여요</p>':'')+mySet();return}
   const ps=people();
   const both=D.filter(x=>ps.length>1&&ps.every(u=>mk(u,x.id).i==='yes'));
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a));
@@ -8138,8 +8138,8 @@ function renderSheet(){
   <h3>${soloOn()?'내':'우리'} 표시</h3>
   ${whoPick()}
   ${db?`<div class="ppl noticePeople" aria-live="polite">${ps.map(u=>{const v=mk(u,x.id);return `<div class="pp"><span>${esc(nm(u))}</span><span class="lab ${v.a?'done':v.i==='yes'?'go':''}">${v.a?'신청 완료':v.i==='yes'?'관심 있음':v.i==='no'?'관심 없음':'아직 안 봄'}${v.n?' · 달력':''}</span></div>`}).join('')}</div>
-   ${me&&canWrite?`<div class="mine" data-mark-id="${esc(x.id)}"><button class="seg" data-m="yes" aria-pressed="${m.i==='yes'}">관심 있음</button><button class="seg" data-m="no" aria-pressed="${m.i==='no'}">관심 없음</button><button class="seg ap" data-m="ap" aria-pressed="${!!m.a}">신청했어요</button></div><p class="noticeMarkHelp">신청 여부를 기록하는 버튼이에요. 실제 접수 방법은 공고문을 확인해 주세요.</p>`:'<p class="off">편집 권한을 받으면 체크할 수 있어요</p>'}`
-   :'<p class="off">Claude에 로그인한 상태로 열면 둘이 같이 체크할 수 있어요</p>'}
+   ${me&&canWrite?`<div class="mine" data-mark-id="${esc(x.id)}"><button class="seg" data-m="yes" aria-pressed="${m.i==='yes'}">관심 있음</button><button class="seg" data-m="no" aria-pressed="${m.i==='no'}">관심 없음</button><button class="seg ap" data-m="ap" aria-pressed="${!!m.a}">신청했어요</button></div><p class="noticeMarkHelp">실제 접수는 공고문에서 해요.</p>`:'<p class="off">편집 권한을 받으면 체크할 수 있어요</p>'}`
+   :'<p class="off">로그인하면 둘이 같이 체크할 수 있어요</p>'}
   ${db?`<h3>댓글 ${cs.length}</h3><div class="cm">${cs.map(c=>`<div class="c"><b>${esc(nm(c.uid))}</b><time>${esc(new Date(c.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time><p>${escT(c.text)}</p></div>`).join('')||'<p class="off">첫 댓글을 남겨 보세요</p>'}</div>
    ${me&&canWrite?`<form class="cf" id="cf" data-item="${esc(x.id)}"><input id="ci" maxlength="500" placeholder="댓글 입력" aria-label="댓글"><button class="sbtn">등록</button></form>`:''}`:''}
   ${alarmBox(x,m)}`;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.476';let isAdmin=false;
+const BUILD='v105.477';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.476: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.477: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
