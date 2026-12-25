@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.463.3d63f18e7bda';
+  const installed='v105.464.d10cf3529050';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5556,7 +5556,7 @@ function goalHTML(){
    ${note}${funded?reserves:''}${monthly}
    ${funded&&pc.n?`<p class="nt" style="margin-top:8px">생활비의 빈칸은 추정값이에요 · 내 돈으로 ${won(mb)}까지</p>`:''}${flowHTML(pc.L)}${funded?'':reserves}</div></details>`}
 
-function admBtn(){const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
+function admBtn(){document.body.classList.toggle('isAdm',!!isAdmin);const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
 // 마이정보: 흩어져 있던 것을 한 카드의 일곱 줄로 모은다. 모두 접어 두고, 누른 줄 하나만 열린다.
 // 4·6·7번째 줄은 안에 옛 내용을 그대로 담은 접는 줄이고, 나머지는 누르면 고치는 창이 열린다.
 function setupHTML(det=''){
@@ -7313,11 +7313,40 @@ function showAll(){
   if(me===viewer&&tab===source&&$('gate').hidden&&!document.querySelector('dialog[open]'))showAll()
  })
 }
+// 입점·광고 문의: 어떤 곳인지, 연락처, 글, 첨부(5MB까지)를 받아 문의함에 넣는다. 파일은 문서 하나에 다 못 담아 여러 조각으로 나눠 넣는다.
+const BIZMAX=5*1024*1024,BIZCUT=900000;
+function bizForm(art){
+ const old=document.createElement('details');old.className='bizRule';old.innerHTML='<summary>광고 표시 기준</summary>';while(art.firstChild)old.append(art.firstChild);
+ const guest=!!window.hcGuest?.()||!db||!me;
+ art.innerHTML=guest?'<div class="bizAsk"><p>입점이나 광고·제휴 문의는 로그인한 뒤 보낼 수 있어요.</p><button type="button" class="btn" data-support-login>로그인하고 문의하기</button></div>':
+  '<form id="bq" class="bizAsk" novalidate><div class="bizKind" role="radiogroup" aria-label="문의 종류"><label><input type="radio" name="kind" value="shop" checked><span>입점 문의</span></label><label><input type="radio" name="kind" value="ad"><span>광고·제휴</span></label></div>'+
+  '<label for="bqOrg">어떤 곳인가요</label><input id="bqOrg" maxlength="60" placeholder="예: ○○공인중개사사무소" autocomplete="organization">'+
+  '<label for="bqTel">연락처</label><input id="bqTel" maxlength="60" placeholder="전화번호나 전자우편" autocomplete="off">'+
+  '<label for="bqText">문의 글</label><textarea id="bqText" maxlength="1000" rows="5"></textarea>'+
+  '<label for="bqFile">첨부 파일 <small>5MB까지</small></label><input id="bqFile" type="file">'+
+  '<p class="bizNote">연락처는 답변에만 써요.</p><p id="bqErr" role="alert" hidden></p><button class="btn" type="submit">문의 보내기</button></form>';
+ art.append(old)
+}
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='bq')return;e.preventDefault();const f=e.target,err=f.querySelector('#bqErr'),say=t=>{err.textContent=t;err.hidden=!t},btn=f.querySelector('[type=submit]');
+ const org=f.querySelector('#bqOrg').value.trim(),tel=f.querySelector('#bqTel').value.trim(),body=f.querySelector('#bqText').value.trim(),kind=f.querySelector('[name=kind]:checked')?.value==='ad'?'ad2':'shop',file=f.querySelector('#bqFile').files[0];
+ if(!org){say('어떤 곳인지 적어 주세요.');return}if(!tel){say('답변받을 연락처를 적어 주세요.');return}if(!body){say('문의 글을 적어 주세요.');return}
+ if(file&&file.size>BIZMAX){say('첨부 파일은 5MB까지 보낼 수 있어요.');return}
+ if(!db||!me){say('로그인한 뒤 다시 보내 주세요.');return}if(btn.disabled)return;say('');btn.disabled=true;btn.textContent='보내는 중';
+ try{
+  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let parts=[];
+  if(file){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(file)});for(let i=0;i<d.length;i+=BIZCUT)parts.push(d.slice(i,i+BIZCUT))}
+  for(let i=0;i<parts.length;i++)await db.doc('requests/'+rid+'_f'+i).set({fp:rid,i,d:parts[i],uid:me});
+  await db.doc('requests/'+rid).set({text:'['+(kind==='shop'?'입점 문의':'광고·제휴 문의')+'] '+org+' · '+body.slice(0,200),body,biz:1,kind,org,tel,uid:me,at:Date.now(),st:'wait',...(file?{file:{name:file.name.slice(0,80),type:file.type||'',size:file.size,n:parts.length}}:{})});
+  f.innerHTML='<p class="bizDone">문의를 받았어요. 적어 주신 연락처로 답할게요.</p>';
+ }catch{btn.disabled=false;btn.textContent='문의 보내기';say('보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.')}
+});
 function openLegal(d){
  const dialog=document.createElement('dialog');dialog.className='minePage readLaw';dialog.setAttribute('aria-labelledby','lawTitle');
  dialog.innerHTML='<header><button aria-label="뒤로">'+hubIcon('back')+'</button><h2 id="lawTitle"></h2></header><article></article>';
  dialog.querySelector('h2').textContent=d.querySelector('summary').textContent;
  for(const e of d.children)if(e.tagName!=='SUMMARY'){const child=e.cloneNode(true);child.removeAttribute('id');dialog.querySelector('article').append(child)}
+ if(d.querySelector('summary').textContent==='광고·제휴')bizForm(dialog.querySelector('article'));
  document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal();dialog.scrollTop=0;
  const viewer=me,source=tab,parent=mine.open;
  browseTrail.modal(dialog,()=>{
@@ -8137,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.463';let isAdmin=false;
+const BUILD='v105.464';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10536,7 +10565,7 @@ function areaMap(){
  (one&&!msg&&!every?'<p class="mapNotice" role="status">'+(myPlace?.name?(myPlace.all?'이 둘레에 예산 안의 집이 없어요. 모두 보면 '+myPlace.all+'곳이에요.':'이 둘레에 신고된 매매가 없어요.')+'</p>':esc(one[0])+' '+kind+'는 최근 '+(kind==='아파트'?14:6)+'개월에 신고된 매매가 없어요.</p>'+spotWay({sd,sg},true)):'')+
  (box?mapBox(one?'':'areaCanvas','지도',[],'',filter)+sheetTop(total,one?'매물이 아닌 신고된 실거래예요':'지도에서 '+(sd?'구나 시를':'지역을')+' 눌러 보세요',!one)+(!one&&areas.length?'<div class="areaRows" role="group" aria-label="'+(sd?'시군구':'시도')+' 목록">'+areas.slice().sort((a,b)=>b.n-a.n).map(x=>'<button type="button" class="areaRow" data-marea="'+esc(x.key)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString()+'곳</small></button>').join('')+'</div>':''):'')+
  (terms&&!msg&&every?'<p class="mapTerms"><span>'+(mapFree?'조건 없이 모두 보는 중':esc(terms)+' 조건 · '+every+'곳 중 '+rows.length+'곳')+'</span><button type="button" data-mfree>'+(mapFree?'조건 다시 적용':'조건 풀기')+'</button></p>':'')+
- (myPlace&&one?'<div class="placeBar"><button type="button" class="link" data-noplace>'+(myPlace.name?esc(one[0]||sd)+' 전체 보기':'최근 거래순으로')+'</button>'+(myPlace.name&&knowsCash()&&!office?'<button type="button" class="chip sm" data-mfit aria-pressed="'+!!myPlace.fit+'">예산 안만 보기</button>':'')+'</div>':'')+
+ (myPlace&&one?'<div class="placeBar"><button type="button" class="link" data-noplace>'+(myPlace.name?esc(one[0]||sd)+' 전체 보기':'최근 거래순으로')+'</button>'+(myPlace.name&&knowsCash()&&!office?'<button type="button" class="chip sm" data-mfit aria-pressed="'+!!myPlace.fit+'">예산 안</button>':'')+'</div>':'')+
  workNote()+
  (one&&rows.length?'<p class="nt">'+(myPlace?(myPlace.name?esc(myPlace.name)+'까지 걷는 시간이 짧은 순이에요.'+osmQ():'내 위치에서 가까운 곳부터예요. 거리는 직선거리이고 실제 길은 더 길어요.'):'최근 계약부터 보여요.')+'</p>':'')+
  shown.map(({a,c,km})=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+homeFile(a)+'"><b>'+esc(a.n)+tyTag(a)+pickTag(a.id)+(km!=null?' <em class="kmTag">'+(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km))+'</em>':'')+'</b><span class="locP"><strong>'+kr(c.P)+'</strong> 전용 '+arT(a.ar)+' '+(c.q?lackSay(c.q.best):lackAt(c.P,a,a.ar))+'</span><small>'+esc(rgT(a))+' '+esc(a.jb||'')+mixTag(a)+'</small><small>'+esc(mapPriceLabel(a))+(parseEok(AAP[priceSlot(a)])?'':agoTag(priceSource(a).day))+'</small></button>'+(km!=null&&!myPlace?.name?'<a class="roadAsk" href="'+esc('https://map.kakao.com/link/to/'+encodeURIComponent(a.n.replace(/[,/]/g,' '))+','+a.ll.join(','))+'" target="_blank" rel="noopener noreferrer">카카오맵 길찾기로 확인 ↗</a>':'')+'</div>').join('')+
@@ -18602,7 +18631,7 @@ function finderBar(words,stop,stops){
   const split=stops.some(x=>!stnNear(x,stops[0])),line=stop&&!split?stnLines(stops):'';
   const far=stop&&!split?[5,10,15,20].map(m=>chip('data-fdr',m,'걸어서 '+m+'분',stnR===m)).join(''):'';
   const city=split?[...new Map(stops.map(x=>[sdOfLL([x[2],x[3]]),x])).keys()].map(sd=>chip('data-fdterm',sd+' '+term.trim(),sd+' '+stop,false)).join(''):'';
-  const fit=(words.length||ask.L.length)&&ftype!=='오피스텔'&&E.knowsCash()?chip('data-fdfit','1',(fitOnly?'✓ ':'')+'예산 안만 보기',fitOnly):'';
+  const fit=(words.length||ask.L.length)&&ftype!=='오피스텔'&&E.knowsCash()?chip('data-fdfit','1',(fitOnly?'✓ ':'')+'예산 안',fitOnly):'';
   return (split?'<p class="nt">'+esc(stop)+'이 여러 도시에 있어요. 어디를 볼까요?</p>':line?'<p class="nt">'+esc(stop)+' · '+esc(line)+'</p>':'')+(stop&&stnFar?'<p class="nt">걸어서 20분까지 볼 수 있어요.</p>':'')+(far||city||fit?'<div class="chips fdBar">'+city+far+fit+'</div>':'')+
     (stop&&!split?'<button type="button" class="link" data-fdmap="'+esc(stop)+'">'+esc(stop)+' 둘레를 지도에서 보기</button>':'')
 }
@@ -18789,7 +18818,7 @@ function listHTML(H){
   if(ftype==='오피스텔'&&E.NAT&&!E.NAT.offi?.at)return {num:Object.fromEntries(rest3),cnt:E.offiNone(),html:more?'<button class="amore" data-fdty="'+other+'">'+other+' '+more.toLocaleString()+'곳 보기</button>':''};
   const status=finderState(),n=M.length.toLocaleString();
   const scope=(ask.L.length&&areaName?areaName:fsd||'전국')+' · '+ftype+' · ';
-  const cnt=(stop?'':scope)+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?(stop?stop+'까지 걸어서 '+stnR+'분 안 '+M.filter(h=>away.has(h)).length.toLocaleString():(fit&&every>M.length?'예산 안 ':'검색 결과 ')+n)+(stop?'곳 · 가까운 순'+(M.some(h=>!away.has(h))?' · 이름에 역이 든 곳 '+M.filter(h=>!away.has(h)).length+'곳':''):inFirst?'곳 · '+areaName+' 먼저':byName?'곳 · 이름이 같은 곳 먼저':first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):fit&&every?'예산 안의 집이 없어요 · 검색 결과 '+every.toLocaleString()+'곳':'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
+  const cnt=(stop?'':scope)+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?(stop?stop+'까지 걸어서 '+stnR+'분 안 '+M.filter(h=>away.has(h)).length.toLocaleString():(fit&&every>M.length?'예산 안 ':'검색 결과 ')+n)+(stop?'곳 · 가까운 순'+(M.some(h=>!away.has(h))?' · 이름에 역이 든 곳 '+M.filter(h=>!away.has(h)).length+'곳':''):inFirst?'곳 · '+areaName+' 먼저':byName?'곳':first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):fit&&every?'예산 안의 집이 없어요 · 검색 결과 '+every.toLocaleString()+'곳':'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
   const rows=M.slice(0,limit).map(h=>{const r=dayRange(h.u.tr);return `<button class="x-fd-it" data-fdeal="${esc(h.a.id)}" data-fsize="${h.u.ar}"><b>${esc(window.hcComplex(h.a)?.alias[0]||h.a.n)}</b><strong>${r.label} ›</strong><small>${window.X_tyTag(h.a)} ${esc(h.a.rg||'')} ${esc(h.a.jb||'')}${window.hcComplex(h.a)?.alias.length?' · '+esc(h.a.n):''}${window.X_mixTag(h.a)}</small><small>전용 ${arT(h.u.ar)} · ${dayLine(r)}</small>${(t=>t?'<small>'+t+'</small>':'')(window.X_lackRow(h.a,h.u))}${away.has(h)?'<small>'+esc(stop)+' '+window.X_stnSay(away.get(h),h.a.spot===2)+'</small>':''}${ask.L.some(c=>c.k==='yr'||c.k==='hh')?'<small>'+[h.a.yr>1900?h.a.yr+'년 준공':'',h.a.hh>0?h.a.hh.toLocaleString()+'세대':'',h.unk?h.unk+' 확인 안 됨':''].filter(Boolean).join(' · ')+'</small>':h.unk?'<small>'+h.unk+' 확인 안 됨</small>':''}</button>`}).join('');
   // 어디에도 없는 말이 섞였으면 그 말을 짚고, 빼고 찾는 단추를 둔다.
   const odd=!M.length&&!status.loading&&(words.length>1||ask.L.length)?words.filter((w,i)=>w!==stop&&!H.some(h=>named(h.s,[W[i]]))):[];
@@ -18812,7 +18841,7 @@ function listHTML(H){
   const bare=!stop&&words.find(w=>w.length>1&&!areaOf.get(w)?.some(g=>!g.n.includes(' '))&&window.X_stnAt(w+'역').length),near2=bare?'<button type="button" class="amore" data-fdterm="'+esc(term.trim().split(/\s+/).map(w=>w.toLowerCase()===bare?w+'역':w).join(' '))+'">'+esc(bare)+'역 가까운 집 보기</button>':'';
   // 보던 결과가 놓인 시군구를 많은 순으로 세 곳까지 넘긴다.
   const turn=(()=>{const m=new Map();for(const h of M)if(h.a.sg)m.set(h.a.sg,(m.get(h.a.sg)||0)+1);return window.X_rentTurn(words.length&&(stop?!stops.some(x=>!stnNear(x,stops[0])):m.size<=3)?[...m].sort((p,q)=>q[1]-p[1]).map(x=>x[0]):[])})();
-  return {num,cnt,html:turn+askChips()+gone+where+guess+miss+less+(less?'':near2)+finderBar(words,stop,stops)+noStop+(also.length&&M.length?'<p class="nt">'+esc(also.join(', '))+roT(also.join(', '))+' 적힌 단지도 함께 찾았어요.</p>':'')+rows+(fit&&every>M.length&&!status.loading?'<button type="button" class="amore" data-fdfit="1">예산 상관없이 '+every.toLocaleString()+'곳 모두 보기</button>':'')+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서도 찾아보기'}</button>`:'')};
+  return {num,cnt,html:turn+askChips()+gone+where+guess+miss+less+(less?'':near2)+finderBar(words,stop,stops)+noStop+(also.length&&M.length?'<p class="nt">'+esc(also.join(', '))+roT(also.join(', '))+' 적힌 단지도 함께 찾았어요.</p>':'')+rows+(fit&&every>M.length&&!status.loading?'<button type="button" class="amore" data-fdfit="1">예산 상관없이 '+every.toLocaleString()+'곳 모두 보기</button>':'')+(M.length>limit?`<button class="amore" id="x-fd-more">거래 더 보기 · ${(M.length-limit).toLocaleString()}곳 남음</button>`:'')+(words.length&&(more||M.length<limit)?`<button class="amore" data-fdty="${other}">${more?other+' '+more.toLocaleString()+'곳 보기':other+'에서 찾기'}</button>`:'')};
 }
 // 신고된 거래가 없는 단지도 이름과 주소로 찾는다. 정부 단지 목록을 고른 지역만 받아 와 거래 자료에 있는 단지를 뺀다.
 let quiet={key:'',st:'',rows:[],max:10};
@@ -22964,6 +22993,15 @@ html[data-design] body #p-apt #firstHome.slimHome .slimName::after{content:"";po
 html[data-design] body #p-apt #firstHome.slimHome details.slimFold[open]{position:relative;z-index:1}
 /* 홈 더 보기: 위와 겹치는 예산 카드와 고르기 단추는 숨긴다(기능은 맨 위 대출 조절과 조건 한 줄에 있다) */
 html[data-design] body #p-apt #firstHome.slimHome details.homeMore>:is(.pickBar,.homeMix){display:none!important}
+/* 입점·광고 문의 */
+.bizAsk{display:grid;gap:8px;margin:0 0 20px}.bizAsk label{font-size:14px;font-weight:700;color:#191F28;margin-top:6px}.bizAsk label small{font-weight:500;color:#6B7684}
+.bizAsk input:not([type=radio]):not([type=file]),.bizAsk textarea{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid #D1D6DB;border-radius:12px;font:inherit;font-size:16px;background:#fff;box-sizing:border-box}
+.bizAsk input[type=file]{font-size:14px;max-width:100%}.bizKind{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bizKind label{margin:0}.bizKind input{position:absolute;opacity:0}
+.bizKind span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#F2F4F6;font-size:15px;font-weight:600;color:#4E5968}.bizKind input:checked+span{background:var(--sec-soft,#FFEFE8);color:#892d0b}.bizKind input:focus-visible+span{outline:3px solid #299481}
+.bizAsk .btn{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:14px;font-size:16px;font-weight:700}.bizNote{margin:0;font-size:13px;color:#6B7684}#bqErr{margin:0;color:#C2410C;font-size:14px}.bizDone{font-size:16px;font-weight:700}
+.bizRule summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:#4E5968}
+/* 자료 수집 상황은 관리자에게만 보인다 */
+body:not(.isAdm) .natLive{display:none!important}
 #firstHome .homeChips{display:flex;flex-wrap:wrap;gap:8px}
 /* 같이 고르기: 카드 겉의 두 사람 찜 표시와 홈 맨 위 한 줄 */
 #firstHome [data-home-duo]{flex:0 0 auto;margin-left:auto;margin-right:34px;position:relative;z-index:1}#firstHome [data-home-duo]:empty{display:none}#firstHome .slimTop .slimName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -23361,7 +23399,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.463: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.464: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
