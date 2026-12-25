@@ -142,6 +142,7 @@ async function overview(id){
    const item=el('button','');item.append(el('small',name),el('strong',list.filter(r=>r.st===key).length+'건'));
    item.onclick=()=>{openTab('reports');$('filter').value=key};grid.append(item)
   }
+  {const nb=list.filter(r=>r.biz&&r.st!=='done').length;if(nb){const item=el('button','');item.append(el('small','입점·광고 (답 전)'),el('strong',nb+'건'));item.onclick=()=>{openTab('reports');$('filter').value='biz'};grid.append(item)}}
   q.append(grid);
   const other=list.filter(r=>!Object.hasOwn(statusText,r.st)).length;
   if(other)q.append(el('p','상태 확인 필요 '+other+'건'))
