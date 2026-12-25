@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.459.bdd64a9c01e0';
+  const installed='v105.460.7a73fd957e78';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5604,8 +5604,8 @@ function setupHTML(det=''){
  const skipped=miSkipped();
  const nx=S.find(x=>!x[0]&&!skipped.includes(x[1]))||S.find(x=>!x[0]);
  const canSkip=nx&&nx[4]==='선택'&&!skipped.includes(nx[1]);
- const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>미기입 ${miss.length}개</b> — ${nx[1]==='로그인'?'로그인을 아직 안 했어요':nx[1]+' 아직 안 넣었어요'}<small>${n}/${total} 완료 · ${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:`<p class="miNext done"><span><b>✓ ${total}/${total} 완료</b> · 모두 채웠어요</span></p>`;
- return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}${ourW()} 집 준비도 ${n}/${total} 채우기</p>${bar}`+
+ const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>미기입 ${miss.length}개</b> — ${nx[1]==='로그인'?'로그인을 아직 안 했어요':nx[1]+' 아직 안 넣었어요'}<small>${n}/${total} 완료 · ${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:'';
+ return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}${miss.length?`${ourW()} 집 준비도 ${n}/${total} 채우기`:ourW()+' 집 준비를 마쳤어요'}</p>${bar}`+
   `<details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>내 정보</span><b>${miss.length?'미기입 '+miss.length+'개':'모두 채웠어요'}</b><i aria-hidden="true">▾</i></summary><div class="miRows">`+
   `<p class="miGrp"><b>필수</b> 이것만 넣으면 예산·출근 시간이 바로 열려요</p>`+
   row('case','직장과 출근길',work,'data-myed="s1"',!S[0][0],'필수')+
@@ -5618,7 +5618,7 @@ function setupHTML(det=''){
   `<p class="miGrp"><b>함께 쓰는 정보</b></p>`+
   row('route','찾는 집 조건',L.join(' · '),'data-aff="1"',!S[6][0])+
   fold('my-basic','home','내 기본 조건 · 지금 불리한 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'),!S[7][0])+
-  fold('my-acct','heart','우리 기념일 · 공개 · 계정 저장',guest?'이 기기에 임시 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save,!S[8][0])+
+  fold('my-acct','heart','기념일과 함께 보기 설정',guest?'이 기기에 임시 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save,!S[8][0])+
   `</div></details></section>`
 }
 // 선택 항목 건너뛰기: 이번에 안 넣어도 막지 않는다. 미기입 안내는 그대로 남는다.
@@ -8137,7 +8137,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.459';let isAdmin=false;
+const BUILD='v105.460';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14192,7 +14192,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-pref]');if(!b)return;
  const k=b.dataset.pref,t={...prefGet()};t[k]=!t[k];store.set('hc-pref',t);
  if($('afForm')&&$('sheet')?.open){const y=$('afScroll')?.scrollTop||0;afSheet();const sc=$('afScroll');if(sc)sc.scrollTop=y}
- else toast(t[k]?'취향 필터에 담았어요. 단지 정보에서 확인 항목으로 볼 수 있어요.':'취향 필터에서 뺐어요.')
+ else toast(t[k]?'직접 확인할 것에 담았어요. 단지 정보에 표시해요.':'직접 확인할 것에서 뺐어요.')
 });
 function afSheet(){
   const d=afDraft||beginFilter(),AF=d.af,ACAP=d.cap,STRICT=d.strict;
@@ -14228,11 +14228,11 @@ function afSheet(){
 
   </details>
   <details id="afBuilding"><summary>건물 종류<small>${AF.mix===1?'오피스텔 있는 건물 빼기':AF.mix===2?'오피스텔 있는 건물만':'상관없음'}</small></summary>
-  ${row('오피스텔과 함께 있는 건물',`<div class="chips">${ch('mix',0,'함께 보기',!AF.mix)}${ch('mix',1,'빼기',AF.mix===1)}${ch('mix',2,'이것만',AF.mix===2)}</div><p class="nt">추천에서는 처음부터 빼요. 이 건물의 오피스텔은 집 종류에서 오피스텔을 고르면 보여요.</p>`)}
+  ${row('오피스텔과 함께 있는 건물',`<div class="chips">${ch('mix',0,'함께 보기',!AF.mix)}${ch('mix',1,'빼기',AF.mix===1)}${ch('mix',2,'이것만',AF.mix===2)}</div><p class="nt">추천에서는 원래 빼요.</p>`)}
   </details>
-  <details id="afTaste"><summary>난방과 취향 필터<small>${esc(prefSum(AF))}</small></summary>
-  ${row('난방 방식',`<div class="chips">${ch('heat',0,'상관없음',AF.heat==0)}${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',2,'지역난방만',AF.heat==2)}</div><p class="nt">국토교통부 K-apt 공동주택 기본정보의 난방방식 자료로 거릅니다. 난방 방식을 확인하지 못한 집은 '난방 확인'으로 나와요.</p>`)}
-  ${row('공식 자료가 없는 취향',`<div class="chips">${PREF.map(([k,t])=>`<button type="button" class="chip sm" data-pref="${k}" aria-pressed="${!!prefGet()[k]}">${t}</button>`).join('')}</div><p class="nt">벌레·동물·커뮤니티 소문·수도·배관 공사 이력은 단지별 공식 API 자료가 없어요. 없는 집을 '없다'고 단정하지 않으려고 자동으로 거르지 않고, 켜 둔 항목은 단지 정보에 '직접 확인'으로 표시해요. 자료가 확인된 난방 방식만 실제로 거릅니다.</p>`)}
+  <details id="afTaste"><summary>난방과 직접 확인할 것<small>${esc(prefSum(AF))}</small></summary>
+  ${row('난방 방식',`<div class="chips">${ch('heat',0,'상관없음',AF.heat==0)}${ch('heat',1,'개별난방만',AF.heat==1)}${ch('heat',2,'지역난방만',AF.heat==2)}</div><p class="nt">국토교통부 K-apt 자료 기준 · 확인 못 한 집은 '난방 확인'으로 나와요.</p>`)}
+  ${row('직접 확인할 것',`<div class="chips">${PREF.map(([k,t])=>`<button type="button" class="chip sm" data-pref="${k}" aria-pressed="${!!prefGet()[k]}">${t}</button>`).join('')}</div><p class="nt">공식 자료가 없어 거르지는 않아요. 켜 두면 단지 정보에 '직접 확인'으로 표시해요.</p>`)}
   </details>
   <p class="nt afBasis">계산 기준${window.X_more?.('검색 조건의 계산 기준','예산은 고른 층의 최근 거래로 계산해요.',['<b>거래가 없을 때</b><br>그런 거래가 여섯 달 안에 없으면 마지막 거래로 계산하고 알려 드려요.','<b>자료가 없을 때</b><br>건물 정보나 교통 자료가 없으면 추가 확인으로 표시해요.','<b>초기화</b><br>초기화하면 검색 지역은 전국으로 돌아가고 저장한 차량 수는 유지돼요.'])||''}</p>
   </div>
@@ -15627,7 +15627,7 @@ document.addEventListener('click',async e=>{
  let v={};try{const response=await commuteRequest({cache:'no-store'});if(response.ok)v=await response.json()}catch{}
  servicesOn={kakao:v?.kakao===true,naver:v?.naver===true};const services=[servicesOn.kakao?'카카오 예측·현재':'',servicesOn.naver?'네이버 현재':''].filter(Boolean);
  ready=!!services.length;forms.forEach(f=>f.updateRoad());
- d.querySelector('.rstatus').textContent=services.length?services.join(' · ')+' 조회는 정확한 직장 선택 후 가능해요.':'자동차 교통 API 미연결 · 지도에서 확인한 시간을 입력해 비교할 수 있어요.';
+ d.querySelector('.rstatus').textContent=services.length?services.join(' · ')+' 시간은 직장을 정확히 고르면 볼 수 있어요.':'자동차 시간은 아직 자동으로 못 받아요 · 지도에서 확인한 시간을 넣어 비교할 수 있어요.';
 });
 
 let hcIntake=false;
@@ -23339,7 +23339,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.459: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.460: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
