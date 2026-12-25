@@ -188,7 +188,7 @@ function aroundHTML(a,n,b,I){
  const walk=window.X_walkOf(a)||[],near=walk.slice(1,3).map(v=>esc(v.n)+' '+v.min+'분').join(', ');
  // 걷는 시간을 잰 역이 없을 때만 관리사무소가 적은 역을 덧붙인다. 잰 값이 있으면 그것만 쓴다.
  const desk=b?.desk,rail=st?'':toldRail(desk),bus=told(desk,2),wrote=t=>'관리사무소가 적은 값: '+t;
- const first=[row('지하철역',st?esc(st):'<em>'+esc(window.X_stnNone(a))+'</em>',(near?near+'도 걸어갈 수 있어요. ':'')+(walk.length?'출입구까지 1분에 67m로 걸을 때예요. 신호 기다리는 시간은 빠졌어요. 길 자료 © OpenStreetMap 기여자':'')+(rail?wrote(rail):''))];
+ const first=[row('지하철역',st?esc(st):'<em>'+esc(window.X_stnNone(a))+'</em>',(near?near+'도 걸어갈 수 있어요. ':'')+(walk.length?'출입구까지 1분에 67m로 걸을 때예요. 신호 기다리는 시간은 빠졌어요.'+(window.X_osmQ?window.X_osmQ():' 길 자료 © OpenStreetMap 기여자'):'')+(rail?wrote(rail):''))];
  if(!n)return '<dl>'+(rail?row('지하철역',rail,'관리사무소가 적은 값이에요.'):'')+(bus?row('버스정류장',bus,'관리사무소가 적은 값이에요.'):'')+(zone?.length?row('초등 통학구역',zoneSay(zone),'실제 배정은 교육지원청에서 확인하세요.'):'')+row('확인 필요','<em>둘레 시설</em>','이 집의 정확한 위치를 아직 찾지 못했어요. 지도에서 확인하세요.')+'</dl>';
  // 칸 자료에 아직 담기지 않은 종류는 "없음"이라고 하지 않는다. 종류마다 전국에 몇 곳인지는 index.json의 near.count에 있다.
  // 자주 보는 여섯 가지(역, 버스, 초등학교, 마트, 의원, 공원)만 먼저 보이고 나머지는 접어 둔다. 줄은 하나도 없애지 않는다.
