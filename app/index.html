@@ -1304,8 +1304,8 @@ html[data-design] .hcrow div b{white-space:normal}
 .recordBox button{width:100%}.recordBox [data-applyrow]{background:#066c5d;color:white}
 </style>
 <style>html[data-hc-pending] body > :not(#gate):not(#demoHome):not(#iosg){display:none!important}</style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFF8F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="이집볼까">
 <style>
@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.451</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.452</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.451</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.452</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.451.7c1e4ab02d96';
+  const installed='v105.452.3e9b5d71c0a4';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5292,24 +5292,25 @@ function admBtn(){const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.api
 // 4·6·7번째 줄은 안에 옛 내용을 그대로 담은 접는 줄이고, 나머지는 누르면 고치는 창이 열린다.
 function setupHTML(det=''){
  const w=iAm(),p=PRO||{},guest=!!window.hcGuest?.(),linked=!!window.hcLinked?.();
- const head=(ic,title,value)=>`<i>${hubIcon(ic)}</i><span>${title}</span>${value?`<small>${esc(value)}</small>`:''}<b aria-hidden="true">›</b>`;
- const row=(ic,title,value,action)=>`<button type="button" ${action}>${head(ic,title,value)}</button>`;
- const fold=(k,ic,title,value,body,also=[])=>`<details class="miFold" name="myinfo" data-k="${k}"${[k,...also].some(x=>OPEN.has(x))?' open':''}><summary>${head(ic,title,value)}</summary><div class="miBody">${body}</div></details>`;
+ // miss가 true면 아직 안 넣은 줄이라 주황 점과 "미기입" 배지를 붙인다.
+ const head=(ic,title,value,miss)=>`<i>${hubIcon(ic)}</i><span>${title}</span>${value||miss?`<small>${miss?'<em class="miMiss">미기입</em>':''}${esc(value||'')}</small>`:''}<b aria-hidden="true">›</b>`;
+ const row=(ic,title,value,action,miss)=>`<button type="button" ${action}${miss?' data-miss':''}>${head(ic,title,value,miss)}</button>`;
+ const fold=(k,ic,title,value,body,miss)=>`<details class="miFold" name="myinfo" data-k="${k}"${OPEN.has(k)?' open':''}${miss?' data-miss':''}><summary>${head(ic,title,value,miss)}</summary><div class="miBody">${body}</div></details>`;
  if(!PRO)return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}우리 집 준비도 0/7 채우기</p>${row('home',linked?'공동 조건 입력':'집 찾기 조건 입력','아직','data-start-home')}</section>`;
  const m=MO();
  const lifeBody=moreHTML()+meHTML()+(soloOn()?'':`<p class="sec">함께 보는 정보${p.money?.goal?` <small style="font-weight:500;color:var(--sub)">· 목적 ${(GOALS.find(g=>g[0]===p.money.goal)||[,''])[1]}${p.money.when?' · '+(WHENS.find(g=>g[0]===p.money.when)||[,''])[1]:''}</small>`:''}</p><div class="card myf"><div class="mys2">${[['모은 돈',hasMoney()?won(m.save):WHO.some(x=>m.assets?.[x]?.합계===0)?'0원':'미입력'],['예산',hasMoney()?'최대 '+won(maxBuy()):'-'],['월 저축',m.monthly?won(m.monthly):zeroSaving(m)?'0원':'저축액 입력 필요']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`)+goalHTML()+loanFitHTML()+bothHTML()+det;
  if(!w)return `<section class="myInfo"><h3>마이정보</h3><p class="nt">위에서 본인을 선택하면 내 정보를 확인할 수 있어요.</p>${fold('my-compare','calc','보험 · 가계부 · 목표 · 대출','',lifeBody)}</section>`;
  const asset=p.money?.assets?.[w];
- const jobOk=noJob(w)||!!p.work?.[w],work=noJob(w)?'직장 없음':p.work?.[w]?officePoint(w)?'입력 완료':'위치 확인 필요':'아직';
+ const jobOk=noJob(w)||!!p.work?.[w],work=noJob(w)?'직장 없음':p.work?.[w]?officePoint(w)?'입력 완료':'위치 확인 필요':'';
  const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length),acct=!!p.acct?.[w];
- const money=(hasInc&&hasAsset?'입력 완료':hasInc?'자산 아직':hasAsset?'연봉 아직':'아직')+(acct?' · 통장 입력':' · 통장 아직');
+ const money=[hasInc&&hasAsset?'입력 완료':hasInc?'자산 아직':hasAsset?'연봉 아직':'',acct?'통장 입력':'통장 아직'].filter(Boolean).join(' · ');
  const credit=creditLabel();
  let debtN=0;try{debtN=(window.XB_DEBTS?.()||[]).length}catch{}
  const life=[m.goal?'목표':'',m.monthly||zeroSaving(m)?'저축':'',debtN?'대출':''].filter(Boolean);
  const ar=AF.ar||[0,0],at=!ar[0]&&!ar[1]?'':'전용 '+(ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상'),L=[ACAP===NOCAP?'':kr(ACAP)+'까지',at,NCAR()==null?'':carLabel()].filter(Boolean);
  const weak=weakAll(),weakN=[...weak.matchAll(/지금 불리한 점 (\d+)가지/g)].reduce((t,x)=>t+ +x[1],0);
  const first=firstSt(),baseOk=age(w)!=null&&!!first;
- const baseTxt=(linked?myBasics.label():baseOk?'입력 완료':'아직')+(weakN?' · 불리한 점 '+weakN+'가지':'');
+ const baseTxt=[linked?myBasics.label():baseOk?'입력 완료':'',weakN?'불리한 점 '+weakN+'가지':''].filter(Boolean).join(' · ');
  const basicBtn=linked?'<button type="button" class="myr" data-setup-basic>'+hubIcon('home')+'<span>내 기본 조건</span><b><span id="basicsLabel">'+myBasics.label()+'</span> ›</b></button>':'<button type="button" class="myr" data-myed="s0">'+hubIcon('home')+'<span>내 기본 조건</span><b>'+(baseOk?'고치기':'입력하기')+' ›</b></button>';
  const save=guest?'<p class="miSave">지금은 이 기기에 임시로 저장해요. 로그인하면 내 계정으로 옮겨져 휴대전화를 바꿔도 남아요.</p><button type="button" class="myr" data-guest-login>'+hubIcon('person')+'<span>로그인하고 계정에 저장하기</span><b>›</b></button>':'<p class="miSave">입력한 값은 내 계정에 자동으로 저장돼요. 내 계정으로 로그인한 기기에서만 보여요.</p><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>계정과 동의 내역</span><b>›</b></button>';
  const invite=!linked&&window.hcOwnsDevice?.()?'<button type="button" class="myr" data-hub="couple">'+hubIcon('heart')+'<span>함께 볼 사람 초대하기</span><b>›</b></button>':'';
@@ -5323,19 +5324,32 @@ function setupHTML(det=''){
   [baseOk,'내 기본 조건','청약 자격 확인이','data-miopen="my-basic"'],
   [!guest,'로그인','함께 보기와 계정 저장이','data-miopen="my-acct"']
  ],n=S.filter(x=>x[0]).length,nx=S.find(x=>!x[0]);
- const bar=nx?`<button type="button" class="miNext" ${nx[3]}><span><b>${n}/7 완료</b> · 다음: ${nx[1]}${nx[1]==='로그인'?'하면':' 넣으면'} ${nx[2]} 열려요</span><i aria-hidden="true">›</i></button>`:`<p class="miNext done"><span><b>7/7 완료</b> · 우리 집 준비를 모두 채웠어요</span></p>`;
+ const miss=S.filter(x=>!x[0]);
+ const bar=nx?`<button type="button" class="miNext" ${nx[3]}><span><b>미기입 ${miss.length}개</b> — ${nx[1]==='로그인'?'로그인을 아직 안 했어요':nx[1]+' 아직 안 넣었어요'}<small>${n}/7 완료 · ${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>`:`<p class="miNext done"><span><b>✓ 7/7 완료</b> · 모두 채웠어요</span></p>`;
  return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}${ourW()} 집 준비도 ${n}/7 채우기</p>${bar}`+
-  row('case','직장과 출근길',work,'data-myed="s1"')+
-  row('calc','소득과 모은 돈 · 청약통장',money,'data-myed="s0"')+
-  row('book','신용점수',credit,'data-credit')+
-  fold('my-compare','calc','보험 · 가계부 · 목표 · 대출',life.length?life.join(' · ')+' 입력':'아직',lifeBody)+
-  row('route','찾는 집 조건',L.join(' · ')||'아직','data-aff="1"')+
-  fold('my-basic','home','내 기본 조건 · 지금 불리한 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'))+
-  fold('my-acct','heart','우리 기념일 · 공개 · 계정 저장',guest?'이 기기에 임시 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save)+
+  row('case','직장과 출근길',work,'data-myed="s1"',!S[0][0])+
+  row('calc','소득과 모은 돈 · 청약통장',money,'data-myed="s0"',!S[1][0])+
+  row('book','신용점수',credit==='선택'?'':credit,'data-credit',!S[2][0])+
+  fold('my-compare','calc','보험 · 가계부 · 목표 · 대출',life.length?life.join(' · ')+' 입력':'',lifeBody,!S[3][0])+
+  row('route','찾는 집 조건',L.join(' · '),'data-aff="1"',!S[4][0])+
+  fold('my-basic','home','내 기본 조건 · 지금 불리한 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'),!S[5][0])+
+  fold('my-acct','heart','우리 기념일 · 공개 · 계정 저장',guest?'이 기기에 임시 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save,!S[6][0])+
   `</section>`
 }
 // 줄 안에서 고치는 창을 열면, 저장하고 돌아왔을 때 다시 한 줄 요약으로 접혀 있게 한다.
 document.addEventListener('click',e=>{if(e.target.closest?.('#usv .myInfo .miBody :is([data-myed],[data-setup-basic],[data-dates],[data-hub],[data-guest-login])'))for(const k of ['my-compare','my-basic','my-acct'])OPEN.delete(k)},true);
+// 호칭: 이름을 따로 정하지 않은 상대는 저장된 이름이 '짝꿍'이다. 저장된 자료는 그대로 두고, 화면에 그릴 때만 '상대방'으로 바꿔 보인다.
+(()=>{
+ const R=/짝꿍/g,fix=t=>t.replace(R,'상대방'),SKIP=/^(SCRIPT|STYLE|TEXTAREA)$/;
+ const walk=n=>{
+  if(n.nodeType===3){if(n.data.includes('짝꿍')&&!SKIP.test(n.parentNode?.nodeName||''))n.data=fix(n.data);return}
+  if(n.nodeType!==1||SKIP.test(n.nodeName))return;
+  for(const a of ['aria-label','title','placeholder']){const v=n.getAttribute(a);if(v&&v.includes('짝꿍'))n.setAttribute(a,fix(v))}
+  for(const c of n.childNodes)walk(c)
+ };
+ new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')walk(m.target);else for(const n of m.addedNodes)walk(n)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+ walk(document.body)
+})();
 // 다음 할 일을 누르면 그 줄을 연다. 한 번에 한 줄만 열린다(name을 모르는 브라우저를 위해 직접 닫는다).
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-miopen]');if(!b)return;const d=document.querySelector('#usv details.miFold[data-k="'+b.dataset.miopen+'"]');if(d){d.open=true;d.querySelector('summary')?.focus({preventScroll:true})}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.miFold'))return;if(d.open)d.parentElement.querySelectorAll(':scope>details.miFold[open]').forEach(x=>{if(x!==d)x.open=false});else if(d.dataset.k==='my-compare')OPEN.delete('my-det')},true);
@@ -7813,7 +7827,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.451';let isAdmin=false;
+const BUILD='v105.452';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10491,7 +10505,7 @@ function tripGap(L){
 }
 // 이 화면을 연 뒤 물은 횟수. 무료 횟수는 앱을 쓰는 모두가 함께 쓴다.
 const tripCount=(way=tripByNow())=>{const n=Object.values(window.Trip?.used||{}).reduce((s,v)=>s+v,0);return '<span class="nb">이번에 카카오에 '+n.toLocaleString()+'번 물었어요.</span> <span class="nb">무료는 앱 전체 하루 '+(window.Trip?.free[way]||0).toLocaleString()+'번이에요.</span>'};
-const tripFoot=J=>'<p class="tripFoot">'+(tripByNow()==='car'?[...new Set(J.map(j=>clockSay(j.clock)))].join(', ')+' 예상':'지금 기준 예상')+' · 카카오<br>'+tripCount()+'</p>';
+const tripFoot=J=>'<p class="tripFoot">'+(tripByNow()==='car'?[...new Set(J.map(j=>clockSay(j.clock)))].join(', ')+' 예상':'지금 기준 예상')+' · 카카오</p>';
 function tripInner(n,ll,J,alts){
  const hid=tripHid();
  return tripBar()+J.map(j=>tripRow(n,ll,j,alts)).join('')+tripGap(J.map(j=>({j,v:tripChosen(ll,j,alts)})))+(hid.length?'<p class="tripFoot">'+esc(hid[0])+' 직장은 가려져 있어 나오지 않아요.</p>':'')+(J.length?tripFoot(J):'')
@@ -10581,7 +10595,7 @@ function goPaint(only){
  if(only&&only!==g.way)return;
  const v=goLook(g.way),R=g.way==='transit'?(v?.routes||[]):g.way==='car'&&v?.routes?.length?v.routes:v?[v]:[];
  d.querySelector('.goList').innerHTML=!v?'<p class="nt">'+(v===null?(g.way==='walk'?'걸어서 갈 수 있는 길을 찾지 못했어요.':TRIPWAY[g.way]+' 길을 받지 못했어요. 잠시 뒤 다시 열어 주세요.'):'가는 길을 찾고 있어요.')+'</p>':
-  R.map((x,i)=>{const on=i===g.at;return '<article class="goOne" data-on="'+on+'">'+(R.length>1?'<button type="button" data-gopick="'+i+'" aria-expanded="'+on+'">':'<div>')+'<strong>'+hm(x.min)+'</strong>'+(R.length>1?(x.name?'<em>'+esc(x.name)+'</em>':i===0?'<em>가장 빨라요</em>':''):'')+'<small>'+tripMore(g.way,x)+'</small>'+(x.steps?goBar(x)+'<span class="goCars">'+x.steps.filter(y=>y.type!=='WALKING').map(y=>'<i class="'+y.type.toLowerCase()+'">'+esc(goCar(y).slice(0,2).map(c=>c.n).join(', '))+(goCar(y).length>2?' 외 '+(goCar(y).length-2):'')+'</i>').join('')+'</span>':'')+(R.length>1?'</button>':'</div>')+(on&&x.steps?'<ol>'+x.steps.filter(y=>y.sec>0).map(goStep).join('')+'</ol>'+(x.rest>1?'<p class="nt">기다리는 시간 등 약 '+x.rest+'분이 더해져 있어요.</p>':''):'')+'</article>'}).join('')+'<p class="nt">'+(g.way==='car'?clockSay(g.j.clock)+' 예상':'지금 기준 예상')+' · 카카오<br>'+tripCount()+'</p>';
+  R.map((x,i)=>{const on=i===g.at;return '<article class="goOne" data-on="'+on+'">'+(R.length>1?'<button type="button" data-gopick="'+i+'" aria-expanded="'+on+'">':'<div>')+'<strong>'+hm(x.min)+'</strong>'+(R.length>1?(x.name?'<em>'+esc(x.name)+'</em>':i===0?'<em>가장 빨라요</em>':''):'')+'<small>'+tripMore(g.way,x)+'</small>'+(x.steps?goBar(x)+'<span class="goCars">'+x.steps.filter(y=>y.type!=='WALKING').map(y=>'<i class="'+y.type.toLowerCase()+'">'+esc(goCar(y).slice(0,2).map(c=>c.n).join(', '))+(goCar(y).length>2?' 외 '+(goCar(y).length-2):'')+'</i>').join('')+'</span>':'')+(R.length>1?'</button>':'</div>')+(on&&x.steps?'<ol>'+x.steps.filter(y=>y.sec>0).map(goStep).join('')+'</ol>'+(x.rest>1?'<p class="nt">기다리는 시간 등 약 '+x.rest+'분이 더해져 있어요.</p>':''):'')+'</article>'}).join('')+'<p class="nt">'+(g.way==='car'?clockSay(g.j.clock)+' 예상':'지금 기준 예상')+' · 카카오</p>';
  goDraw(R)
 }
 function goDraw(R){
@@ -15272,7 +15286,7 @@ function doorsHome(recent,bar,search,note){
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
  const wayTop=!personal||!!settled||!!peerAsks(),pickOn=!firstRun()&&!!PRO;
  homeInfo=(pick?'<section class="hdSec"><h3>추천 기준</h3><p>'+reason+'</p>'+(L=>L.length?'<p>순위는 앞의 것부터 비교하고, 작은 차이는 같게 봐요. '+L.map(k=>PSAY[k]).join(', ')+' 안이에요.</p>':'')(prioGet().filter(k=>PSAY[k]))+'<p>비슷한 집보다 비싸게 팔린 집과 1·2층 값이라 싸 보이는 집은 뒤로 보내요.</p>'+(t=>t?'<p>‘가장’은 '+esc(t)+' 비교한 말이에요.</p>':'')(chosenRows.find(x=>x.scope)?.scope)+trustRule()+'</section>':'')+
-  '<section class="hdSec"><h3>실거래</h3><p>신고된 실거래 값이에요. 지금 나온 매물의 값은 아니고, 최근 한 달 거래는 빠질 수 있어요.</p>'+(pick?'<p><b>확인 안 됨</b> '+[...new Set(picks.flatMap(trustMissing))].join(', ')+'</p>':'')+'</section>'+(tripOn()&&window.Trip?.ready?'<section class="hdSec"><h3>실제 이동 시간</h3><p>'+tripCount('car')+' 카카오 약관에 따라 받은 시간은 저장하지 않고, 이 화면이 열려 있는 동안만 다시 써요.</p></section>':'')+'<section class="hdSec"><h3>기준일</h3>'+note+'</section>';
+  '<section class="hdSec"><h3>실거래</h3><p>신고된 실거래 값이에요. 지금 나온 매물의 값은 아니고, 최근 한 달 거래는 빠질 수 있어요.</p>'+(pick?'<p><b>확인 안 됨</b> '+[...new Set(picks.flatMap(trustMissing))].join(', ')+'</p>':'')+'</section>'+(tripOn()&&window.Trip?.ready?'<section class="hdSec"><h3>실제 이동 시간</h3><p>카카오 약관에 따라 받은 시간은 저장하지 않고, 이 화면이 열려 있는 동안만 다시 써요.</p></section>':'')+'<section class="hdSec"><h3>기준일</h3>'+note+'</section>';
  queueMicrotask(drawHD);
  // 홈 첫 화면은 세 덩어리만: 큰 숫자 하나, 조건 한 줄, 집 카드 한 장. 나머지는 지우지 않고 아래 '더 보기'로 옮긴다.
  const mixTop=pickOn&&!settled&&aCash()?mixNow():null,slim=!!mixTop?.P,S=h=>slim&&h?'<!--hm0-->'+h+'<!--hm1-->':h;
@@ -22537,6 +22551,10 @@ html[data-design] body main #usv .myInfo .miBody .myr small{display:block;font-s
 html[data-design] body main #usv .myInfo .miSave{margin:8px 2px 10px;color:#4E485E;font-size:14px;line-height:1.6;word-break:keep-all}
 html[data-design] body main #usv .myInfo .miWeak{margin:8px 0 0}html[data-design] body main #usv .myInfo .miNone{margin:8px 2px 0;font-size:14px}
 html[data-design] body main #usv .myInfo:not(#_):not(#__) :is(small,.nt,.mixNote,.netBasis,.off,.cpk,.src,.wkr span){font-size:13px!important}
+html[data-design] body main #usv .myInfo .miMiss{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:1px 8px 1px 6px;border-radius:999px;background:#FFE9DC;color:#B93A12;font-size:13px;font-style:normal;font-weight:700;vertical-align:baseline}
+html[data-design] body main #usv .myInfo .miMiss::before{content:"";width:6px;height:6px;border-radius:50%;background:#F0562A}
+html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miNext small{display:block;margin-top:2px;color:#4E485E;font-size:13px!important;font-weight:500}
+html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miNext.done b{color:#0B7A4B}
 @media(prefers-reduced-motion:reduce){html[data-design] body main #usv .myInfo b{transition:none}}
 
 /* 소득과 모은 돈: 경고는 한 줄과 물음표, 취소와 저장은 나란히 */
