@@ -44,5 +44,17 @@
     return { nohouse: nh, family: fa, acct: ac, total: nh + fa + ac, max: 84 };
   }
 
-  return { noHousePts, familyPts, acctPts, spousePts, score };
+  // 청약통장 납입 횟수·매달 넣는 돈(만원)으로 보는 단순 참고값.
+  // 공공 인정액 = 회차당 min(매달 넣는 돈, 25만 원) × 납입 횟수(만원). 실제 인정액은 청약홈 조회 기준.
+  // 둘 중 하나라도 없거나 0 미만이면 null — 짐작해서 채우지 않는다.
+  // afterYear: 매달 넣는 돈이 0보다 클 때만 1년 뒤 횟수(납입 횟수 + 12), 아니면 null.
+  function acctEstimate(cnt, mo) {
+    const n = cnt == null || cnt === '' || typeof cnt === 'boolean' || !isFinite(cnt) || cnt < 0 ? null : Math.floor(+cnt);
+    const m = mo == null || mo === '' || typeof mo === 'boolean' || !isFinite(mo) || mo < 0 ? null : +mo;
+    if (n == null || m == null) return null;
+    const per = Math.min(m, 25);
+    return { per: per, total: per * n, afterYear: m > 0 ? n + 12 : null };
+  }
+
+  return { noHousePts, familyPts, acctPts, spousePts, score, acctEstimate };
 });
