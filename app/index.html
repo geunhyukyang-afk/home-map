@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.458.ced116fe880c';
+  const installed='v105.459.bdd64a9c01e0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4191,10 +4191,11 @@ function weekNow(){
   const cw=K(wk)===K(mon(now));
   const te=(sel?[sel]:cw?[TODAY]:[0,1,2,3,4,5,6].map(i=>K(add(wk,i)))).flatMap(k=>on(k));
   const head=sel?mdK(P(sel)):cw?`오늘 ${mdK(now)}`:`${wk.getMonth()+1}월 ${wk.getDate()}일부터 일주일`;
-  const cnt=k=>te.filter(e=>e.lab.includes(k)).length;
-  const parts=[['마감',cnt('마감')],['발표',cnt('발표')]].filter(p=>p[1]).map(p=>`${p[0]} ${p[1]}`);
+  const tl=te.filter(e=>!outC(e.x)&&dayBox(e)),tp=te.length-tl.length;
+  const cnt=k=>tl.filter(e=>e.lab.includes(k)).length;
+  const parts=[['마감',cnt('마감')]].filter(p=>p[1]).map(p=>`${p[0]} ${p[1]}`);
   const rmOpen=APW.kind?[]:D.filter(x=>x.cat==='무순위'&&actionable(x)&&!(APW.fit&&noticeFits(x)===false));
-  $('hero').innerHTML=`<p style="display:flex;justify-content:space-between;align-items:center">${esc(head)}${sel||!cw?'<button class="lab go" id="today" style="border:0">오늘로</button>':''}</p><strong>${te.length?`챙길 일정 ${te.length}건`+(parts.length?` <span style="font-size:15px;color:var(--red)">${esc(parts.join(' · '))}</span>`:''):'예정 일정 없음'}</strong>`
+  $('hero').innerHTML=`<p style="display:flex;justify-content:space-between;align-items:center">${esc(head)}${sel||!cw?'<button class="lab go" id="today" style="border:0">오늘로</button>':''}</p><strong>${tl.length?`챙길 일정 ${tl.length}건`+(parts.length?` <span style="font-size:15px;color:var(--red)">${esc(parts.join(' · '))}</span>`:''):tp?`발표·계약 ${tp}건`:'예정 일정 없음'}</strong>`
    ;$('hero').hidden=!sel&&cw;
   const days=sel?[P(sel)]:[0,1,2,3,4,5,6].map(i=>add(wk,i)).filter(d=>K(d)>=TODAY);
   const wout=[],wend=[];const html=days.map(d=>{const k=K(d),ev0=on(k),ev=ev0.filter(e=>!outC(e.x));ev0.filter(e=>outC(e.x)).forEach(e=>wout.push(`<div class="dh" style="font-size:13px;margin-top:10px">${md(d)}</div>`+row(e.x,`<span class="lab">${esc(e.lab)}</span>`)));if(!ev.length)return '';
@@ -8136,7 +8137,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.458';let isAdmin=false;
+const BUILD='v105.459';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14268,12 +14269,13 @@ function visitAudience(members){
 // 이 단지에서 더 볼 것: 받아 둔 자료(준공 연도, 역까지 걷는 시간, 가까운 초등학교)로 확인되는 것만 자동으로 넣는다. 자료가 없으면 넣지 않는다.
 // 체크는 번호로 저장하므로 새 항목은 목록 맨 뒤에만 붙인다(앞의 번호를 바꾸면 저장된 체크가 어긋난다).
 const CKBASE=CKL.length;
-CKL.push('배관 교체 여부·녹물','승강기 교체 시기','밤 시간 역 주변 소음·사람 많은 정도','등하교 시간 통학로와 차량');
+CKL.push('배관 교체 여부·녹물','승강기 교체 시기','밤 시간 역 주변 소음·사람 많은 정도','등하교 시간 통학로와 차량','정비사업 이주·철거 예정 시기를 조합이나 구청에 묻기');
 function ckExtra(a){
  const R=[],old=homeAge(a),s=stnOf(a),w=a?.w!=null?a.w:s?.sure?s.min:null,sc=a?.inf?.sc;
  if(old!=null&&old>=20)R.push([parseInt(a.yr)+'년 준공 · '+old+'년 된 집',[CKBASE,14,CKBASE+1,28]]);
  if(w!=null&&w<=10)R.push(['역까지 걸어서 '+w+'분',[3,CKBASE+2]]);
  if(Array.isArray(sc)&&sc[1]>0&&sc[1]<=300)R.push([sc[0]+' '+sc[1]+'m',[24,CKBASE+3]]);
+ const z=window.X_renewOf?.(a);if(z)R.push([(z[1]||'정비사업')+' '+z[0]+' 단계',[30,CKBASE+4]]);
  return R
 }
 const ckMax=a=>CKBASE+new Set(ckExtra(a).flatMap(x=>x[1]).filter(i=>i>=CKBASE)).size;
@@ -23337,7 +23339,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.458: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.459: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
