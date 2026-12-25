@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.479.54f68b186e01';
+  const installed='v105.480.7485f77f5097';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.479';let isAdmin=false;
+const BUILD='v105.480';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10119,9 +10119,9 @@ function areaNear(k){
 }
 const PRIO={work:'직장 가까이',home:'사는 곳 가까이',stn:'역 가까이',pay:'매달 부담 적게',size:'넓은 집',age:'새 집',hh:'큰 단지',school:'초등학교 가까이',heat:'개별난방',park:'넉넉한 주차'};
 // 항목마다 고를 수 있는 정도. 고르지 않으면 가까울수록, 클수록 좋게 본다.
-const PLV={work:[[30,'차로 30분 안'],[45,'45분 안'],[60,'1시간 안']],home:[[5,'5km 안'],[10,'10km 안'],[20,'20km 안']],stn:[[5,'5분 안'],[10,'10분 안'],[15,'15분 안'],[20,'20분 안']],pay:[[50,'50만 이하'],[80,'80만 이하'],[100,'100만 이하'],[150,'150만 이하']],size:[[49,'49㎡ 이상'],[59,'59㎡ 이상'],[74,'74㎡ 이상'],[84,'84㎡ 이상']],age:[[5,'5년 안'],[10,'10년 안'],[20,'20년 안'],[30,'30년 안']],hh:[[300,'300세대 이상'],[500,'500세대 이상'],[1000,'1,000세대 이상']],school:[[5,'5분 안'],[10,'10분 안'],[15,'15분 안']],park:[[1,'세대당 1대'],[1.2,'1.2대'],[1.5,'1.5대']]};
+const PLV={work:[[30,'차로 30분 안'],[45,'45분 안'],[60,'1시간 안']],home:[[5,'5km 안'],[10,'10km 안'],[20,'20km 안']],stn:[[5,'5분 안'],[10,'10분 안'],[15,'15분 안'],[20,'20분 안']],pay:[[50,'50만 이하'],[80,'80만 이하'],[100,'100만 이하'],[150,'150만 이하']],size:[[49,'49㎡ 이상'],[59,'59㎡ 이상'],[74,'74㎡ 이상'],[84,'84㎡ 이상']],age:[[5,'5년 안'],[10,'10년 안'],[20,'20년 안'],[30,'30년 안']],hh:[[300,'300세대 이상'],[500,'500세대 이상'],[1000,'1,000세대 이상']],school:[[5,'5분 안'],[10,'10분 안'],[15,'15분 안']],park:[[1,'한 집에 1대'],[1.2,'1.2대'],[1.5,'1.5대']]};
 // 순위에서 같은 것으로 보는 차이. 자료 안내에도 그대로 적는다.
-const PSTEP={work:10,home:5,stn:5,pay:20,size:10,age:5,hh:300,school:5,park:.3},PSAY={work:'직장은 10분',home:'사는 곳은 도로로 5km',stn:'역은 걸어서 5분',pay:'매달 갚을 돈은 월 소득의 5%(25%까지는 모두 같게)',size:'넓이는 10㎡',age:'지은 해는 5년',hh:'세대수는 300세대',school:'초등학교는 걸어서 5분',park:'주차는 세대당 0.3대'};
+const PSTEP={work:10,home:5,stn:5,pay:20,size:10,age:5,hh:300,school:5,park:.3},PSAY={work:'직장은 10분',home:'사는 곳은 도로로 5km',stn:'역은 걸어서 5분',pay:'매달 갚을 돈은 월 소득의 5%(25%까지는 모두 같게)',size:'넓이는 10㎡',age:'지은 해는 5년',hh:'세대수는 300세대',school:'초등학교는 걸어서 5분',park:'주차는 한 집에 0.3대'};
 const PANY={work:'가까울수록',home:'가까울수록',stn:'가까울수록',pay:'적을수록',size:'넓을수록',age:'새것일수록',hh:'클수록',school:'가까울수록',park:'많을수록'};
 const prioLv=()=>{const v={...store.get('hc-prio-lv',{})},o={};if(v.stn>=100)v.stn=v.stn<=500?10:20;if(v.school>=100)v.school=v.school<=300?5:v.school<=500?10:15;for(const k in PLV)if(PLV[k].some(x=>x[0]===v[k]))o[k]=v[k];return o};
 const prioKey=()=>JSON.stringify([prioGet(),prioLv()]);
@@ -10186,7 +10186,7 @@ function rankBy(rows,timed,near){
   const raw={work:min??wk,home:hk,stn:s?.sure?s.min:!s&&walkOf(a)?31:null,pay:p?.ok?p.pay||0:null,size:-a.ar,age:g,hh:a.hh>0?-a.hh:null}[LV[pick[0]]?'':pick[0]]??null;
   // 고른 조건을 확인할 수 없는 집은 좋게도 나쁘게도 보지 않고 낮은 쪽으로 둔다.
   let sum=0,all=0;for(const k in W){if(D[k]==null&&(k==='work'&&!O.length||k==='home'&&!H.length))continue;all+=W[k];sum+=W[k]*(D[k]??(timed&&k==='work'?0:.2))}
-  const F={work:!seen?'':min!=null?far2+'직장까지 차로 '+min+'분 예측':'',home:hk==null?'':H.every(L=>L.some(t=>t.cd===a.sg))?'사는 곳과 같은 지역':tr?'사는 동네에서 차로 '+hm(tr.min)+', 도로 '+tripKm(tr.m):'',stn:s?.sure?stnText(a):pick.includes('stn')?stnText(a)||(walkOf(a)?'걸어서 30분 안에 역 없음':''):'',pay:p?.ok?(p.amt?'매달 약 '+won(Math.round(p.pay)):'매달 갚을 돈 없음'):'',size:'전용 '+arT(a.ar),age:a.yr>1900?(now.getFullYear()-a.yr<1?'올해 지은 집':'지은 지 '+(now.getFullYear()-a.yr)+'년'):'',hh:a.hh>0?a.hh.toLocaleString()+'세대':'',school:sc?.n?sc.n.replace(/등학교$/,'')+' '+walkSay(sc.min,a.spot===2):sc?'걸어서 20분 안에 초등학교 없음':'',heat:a.heat?String(a.heat).replace(/\+.*/,''):'',park:pk?'주차 세대당 '+pk+'대':''};
+  const F={work:!seen?'':min!=null?far2+'직장까지 차로 '+min+'분 예측':'',home:hk==null?'':H.every(L=>L.some(t=>t.cd===a.sg))?'사는 곳과 같은 지역':tr?'사는 동네에서 차로 '+hm(tr.min)+', 도로 '+tripKm(tr.m):'',stn:s?.sure?stnText(a):pick.includes('stn')?stnText(a)||(walkOf(a)?'걸어서 30분 안에 역 없음':''):'',pay:p?.ok?(p.amt?'매달 약 '+won(Math.round(p.pay)):'매달 갚을 돈 없음'):'',size:'전용 '+arT(a.ar),age:a.yr>1900?(now.getFullYear()-a.yr<1?'올해 지은 집':'지은 지 '+(now.getFullYear()-a.yr)+'년'):'',hh:a.hh>0?a.hh.toLocaleString()+'세대':'',school:sc?.n?sc.n.replace(/등학교$/,'')+' '+walkSay(sc.min,a.spot===2):sc?'걸어서 20분 안에 초등학교 없음':'',heat:a.heat?String(a.heat).replace(/\+.*/,''):'',park:pk?'주차 한 집에 '+pk+'대':''};
   const lost=J=>tripOn()&&!!window.Trip?.ready&&J.some(j=>Trip.peek(a.ll,j.ll,j.clock)===null);
   const good=[],bad=[],PLIM={age:.65,work:.6,home:.6,heat:1};
   // 고른 항목마다 맞는지, 아쉬운지, 모르는지를 따로 적는다.
@@ -11567,7 +11567,7 @@ function imSteps(a){const f=a.inf||{},e=a.env||{},pk=parseFloat(a.park)||0,E=enc
   if(a.w!=null&&stn)S.push(['🚇',`${stn} → 단지 도보 ${a.w}분`,'출근 시간대 직접 걷기 · 경사·횡단보도·밤길 조명',dir(stn,a.n),Math.max(15,a.w*2)]);
   const nz=[];if(e.rl!=null&&e.rl<400)nz.push(`철도 ${e.rl}m`);if(e.mj!=null&&e.mj<200)nz.push(`대로 ${e.mj}m`);if(e.hw!=null&&e.hw<600)nz.push(`고속도로 ${e.hw}m`);
   S.push(['🚶','단지 외곽 한 바퀴',[nz.length?nz.join(' · ')+' 쪽 동 소음 확인':'',a.nim&&a.nim.length?'기피시설 '+a.nim.join('·'):'','상가·유흥시설·공사 현장'].filter(Boolean).join(' · '),a.ll?`https://map.kakao.com/link/roadview/${a.ll[0]},${a.ll[1]}`:'',20]);
-  S.push(['🅿️','지하주차장·동 간격',pk?`세대당 ${pk}대${pk<1?' · 밤 9시 이후 재방문해 빈자리 확인':''}`:'주차 여유·이중주차 여부',null,15]);
+  S.push(['🅿️','지하주차장·동 간격',pk?`한 집에 ${pk}대${pk<1?' · 밤 9시 이후 재방문해 빈자리 확인':''}`:'주차 여유·이중주차 여부',null,15]);
   S.push(['☀️','관심 동 일조·조망','오후 2~4시 채광 · 앞동 간격 · 저층 수목 그늘',null,15]);
   if(f.sc)S.push(['🏫',`통학로 · ${f.sc[0]}`,'큰길 횡단 여부 · 보도 폭',dir(a.n,f.sc[0]),15]);
   const lv=[f.mt&&f.mt[0],f.hp&&f.hp[0]].filter(Boolean);if(lv.length)S.push(['🛒',lv.join(' · '),'장보기·병원 생활 동선',srch(lv[0]),15]);
@@ -11615,7 +11615,7 @@ function chkHTML(a){const y=a.yr?now.getFullYear()-a.yr:null,far=parseInt(a.far)
   const F=[...(y>=20?['배관','샷시']:[]),...(/개별/.test(a.heat||'')&&y>=10?['보일러']:[]),...(y>=15?['욕실','주방']:[])];
   if(F.length)R.push(['b','고친 이력 확인',F.join(' · ')+'을 언제 바꿨는지 물어보세요','']);
   if(a.hh>=1000)R.push(['g','대단지',`${a.hh.toLocaleString()}세대`,'']);else if(a.hh&&a.hh<300)R.push(['r','소규모 단지',`${a.hh}세대 · 거래 건수와 관리비를 확인하세요`,'']);
-  if(pk)R.push(pk<1?['r','주차 부족',`세대당 ${pk}대 · 야간 주차장 확인`,'']:pk>=1.2?['g','주차 여유',`세대당 ${pk}대`,'']:['b','주차 보통',`세대당 ${pk}대`,'']);
+  if(pk)R.push(pk<1?['r','주차 부족',`한 집에 ${pk}대 · 야간 주차장 확인`,'']:pk>=1.2?['g','주차 여유',`한 집에 ${pk}대`,'']:['b','주차 보통',`한 집에 ${pk}대`,'']);
   const nz=[];if(e.hw!=null&&e.hw<600)nz.push([e.hw,'고속도로',e.hw<200]);if(e.mj!=null&&e.mj<200)nz.push([e.mj,'대로',e.mj<60]);if(e.rl!=null&&e.rl<400)nz.push([e.rl,'철도',e.rl<120]);
   if(a.env)R.push(nz.length?[nz.some(n=>n[2])?'r':'b','소음',nz.sort((p,q)=>p[0]-q[0]).map(n=>`${n[1]} ${n[0]}m`).join(' · ')+' · 동 위치 확인','']:['g','소음','대로·철도에서 떨어진 입지','']);
   if(a.nb&&a.nb.length)R.push(['b','주변 대단지 개발',esc(a.nb.map(n=>`${n[0]} ${n[1]?(+n[1]).toLocaleString()+'세대':''}${n[2]?' '+n[2]:''}${n[3]?' ('+n[3]+')':''}`).join(' · ')),'중장기 호재 · 입주 전후 약세']);
@@ -13959,7 +13959,7 @@ function wishFit(a,C,ctx){
   case 'yr':if(x.yr)put(a.yr>1900?now.getFullYear()-a.yr<=x.yr:null,'yr',a.yr>1900?a.yr+'년 준공':'지은 해',i);break;
   case 'hh':put(a.hh>0?a.hh>=x.v:null,'hh',a.hh>0?a.hh.toLocaleString()+'세대':'세대수',i);break;
   case 'heat':{const h=String(a.heat||'').match(/^(개별|지역|중앙)/)?.[1];put(h?x.want?h===x.want:h!==x.no:null,'heat',h?h+'난방':'난방',i);break}
-  case 'park':{const n=+a.park;put(n>0?n>=x.n:null,'park',n>0?'주차 세대당 '+n+'대':'주차 대수',i);break}
+  case 'park':{const n=+a.park;put(n>0?n>=x.n:null,'park',n>0?'주차 한 집에 '+n+'대':'주차 대수',i);break}
   case 'stn':if(x.m||x.min){const m=wMin(x),f=stnFit(a,m);put(f,'stn',f==null?'역까지 걷는 시간':stnText(a)||'역까지 걷는 시간',i,f===false&&step(m)&&stnFit(a,step(m))===true?step(m):0)}break;
   case 'line':{const L=walkOf(a),v=(L||[]).find(v=>(ctx.line||[]).includes(v.s));put(!L?null:v?minFit(a,v.min,wMin(x)):false,'line',v?v.n+' '+walkSay(v.min,!exact):'지하철 노선',i);break}
   case 'stnat':{const L=walkOf(a),m=wMin(x),d=walkTo(a,X_stnAt(x.n)),f=!L?null:Number.isFinite(d)?minFit(a,d,m):false;put(f,'stnat',Number.isFinite(d)?x.n+' '+walkSay(d,!exact):x.n+'까지 걷는 시간',i,f===false&&step(m)&&minFit(a,d,step(m))===true?step(m):0);break}
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.479: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.480: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
