@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.445</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.446</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.445</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.446</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.445.d9e13db1422c';
+  const installed='v105.446.74af5e502493';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4951,7 +4951,7 @@ function proForm(){
    ${pfMore(`<label class="pf">월 실수령 (만원)<input name="net-${w}" inputmode="numeric" value="${p.net?.[w]??''}" placeholder="통장에 들어오는 월급"></label><p class="zeroHelp">비워 두면 연봉으로 계산해요 · ${netYear()}년 요율</p>
    <label class="pf">현 회사 입사일<input name="join-${w}" type="date" value="${p.join?.[w]||''}"><small class="duration">${serviceLength(p.join?.[w])}</small></label>
    <label class="pf">청약통장 가입한 달<input name="acct-${w}" type="month" value="${p.acct?.[w]||''}"></label>
-   <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<small style="color:#e03131;margin-top:-6px">납입이 밀려 있어요 · 공공분양은 넣은 횟수와 금액으로 순위를 매겨요</small>`:''}
+   <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<p class="acctLate">${cut1('납입이 밀려 있어요. 공공분양은 넣은 횟수와 금액으로 순위를 매겨요.','청약통장 납입')}</p>`:''}
    <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`)}${recordFields(w)}`).join('')||LK,
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
    ${jobChoice("-"+w,!!p.noJob?.[w])}<label class="pf workSearch">직장 위치<input name="work-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.work?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"><button type="button" class="workLookup" data-office-search>근무지 검색</button></label><small class="officeHint" role="status" hidden></small>
@@ -4977,11 +4977,11 @@ function proForm(){
    <label class="pf">결혼${sel('plan',[['미정','결혼 전이거나 미정이에요'],['예비신혼','예비신혼 (3개월 안에 결혼)'],['혼인신고 함','혼인신고 했어요']],m.plan)}</label>
 `];
   PFS=Math.max(0,Math.min(S.length-1,PFS));
-  return `<form id="pf" data-revision="${profileRevision}" class="card" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
+  return `<form id="pf" data-revision="${profileRevision}" class="card${PRO&&!lock?' pfEdit':''}" style="display:grid;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="pft" style="font-size:17px">${PFS+1} / ${S.length} · ${PFT[PFS]}</b><button type="button" class="link" data-pfx="1">닫기</button></div>
   <div style="display:flex;gap:4px" id="pfb">${S.map((_,i)=>`<i style="flex:1;height:4px;border-radius:2px;background:${i<=PFS?'var(--primary)':'var(--line)'}"></i>`).join('')}</div>
 <small class="saveHint" role="status">${window.hcGuest?.()?'':'입력 내용은 이 기기에 임시 저장돼요'}</small>  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
   <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">${PFN[PFS]}</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
-  ${PRO&&!lock?`<button class="link pfHere" id="pfh"${PFS===S.length-1?' hidden':''}>여기까지 저장하기</button>`:''}
+  ${PRO&&!lock?`<div class="pfEnd"><button type="button" class="sbtn pfCancel" data-pfx="1">취소</button><button class="sbtn" id="pfh"${PFS===S.length-1?' hidden':''}>저장</button></div>`:''}
   <div id="pfStatus" role="status" aria-live="polite"></div><datalist id="pls">${opt('')}</datalist><small style="color:var(--sub)">${db&&canWrite?alone?'나만 볼 수 있어요':'연결한 두 사람만 볼 수 있어요':'이 휴대폰에만 저장돼요'}</small></form>`;
 }
 // ── 의견 맞추기 설문: 각자 답하고, 둘 다 답해야 결과가 열림 ──
@@ -5289,7 +5289,7 @@ function setupHTML(){
    const asset=p.money?.assets?.[w];
    const work=noJob(w)?'직장 없음':p.work?.[w]?officePoint(w)?'입력 완료':'위치 확인 필요':'아직';
    const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length),money=hasInc&&hasAsset?'입력 완료':hasInc?'자산 아직':hasAsset?'연봉 아직':'아직';
-   body=row('case','직장과 출근길',work,'data-myed="s1"')+row('calc','소득과 모은 돈',money,'data-myed="s0"')
+   body=row('case','직장과 출근길',work,'data-myed="s1"')+row('calc','소득과 모은 돈',money,'data-myed="s0"')+row('book','신용점수',creditLabel(),'data-credit')
  }
  if(PRO){const ar=AF.ar||[0,0],at=!ar[0]&&!ar[1]?'':'전용 '+(ar[0]&&ar[1]?'15~39평만':ar[1]?'15평 미만':'40평 이상'),L=[ACAP===NOCAP?'':kr(ACAP)+'까지',at,NCAR()==null?'':carLabel()].filter(Boolean);body+=row('route','찾는 집 조건',L.join(' · ')||'아직','data-aff="1"')}
  if(window.hcLinked?.())body+='<button type="button" data-setup-basic><i>'+hubIcon("home")+'</i><span>내 기본 조건</span><small id="basicsLabel">'+myBasics.label()+'</small><b aria-hidden="true">›</b></button>';
@@ -7737,7 +7737,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.445';let isAdmin=false;
+const BUILD='v105.446';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8520,7 +8520,7 @@ function afterHTML(){
    (plus?row('줄어드는 이자',kr(Math.round(f.int-g.int)),yr(f.n-g.n)+' 먼저 끝나요','sum'):'')+'</div>'+
    '<p class="afAsk">매달 원금을 더 갚는다면</p><div class="chips">'+[0,10,30,50,100].map(v=>'<button type="button" class="chip" data-afplus="'+v+'" aria-pressed="'+(v===plus)+'">'+(v?v+'만 더':'그대로')+'</button>').join('')+'</div>'+
    (plus&&left!=null?'<p class="mixNote">'+(plus>left?'매달 남는 돈보다 많아요.':'더 갚고 나면 매달 <b>'+won(left-plus)+'</b>이 남아요.')+'</p>':'')+
-   '<table class="afTab"><caption>해마다 남는 원금</caption><thead><tr><th scope="col">언제</th><th scope="col">남은 원금</th><th scope="col">낸 이자</th></tr></thead><tbody>'+at.map(x=>'<tr><th scope="row">'+x.y+'년 뒤</th><td>'+kr(Math.round(x.left))+'</td><td>'+kr(Math.round(x.int))+'</td></tr>').join('')+'<tr><th scope="row">'+yr(g.n)+' 뒤</th><td>다 갚음</td><td>'+kr(Math.round(g.int))+'</td></tr></tbody></table>'+
+   '<details class="yearFold"><summary>해마다 남는 원금</summary><table class="afTab"><caption>해마다 남는 원금</caption><thead><tr><th scope="col">언제</th><th scope="col">남은 원금</th><th scope="col">낸 이자</th></tr></thead><tbody>'+at.map(x=>'<tr><th scope="row">'+x.y+'년 뒤</th><td>'+kr(Math.round(x.left))+'</td><td>'+kr(Math.round(x.int))+'</td></tr>').join('')+'<tr><th scope="row">'+yr(g.n)+' 뒤</th><td>다 갚음</td><td>'+kr(Math.round(g.int))+'</td></tr></tbody></table></details>'+
    '<p class="nt">'+(plus?prinOn()?'첫 달 '+won(pay+plus)+'부터 갚고':'매달 '+won(pay+plus)+'씩 갚고':y+'년 동안 '+(prinOn()?'원금을 똑같이 나눠':'매달 같은 금액을')+' 갚고')+' 금리가 그대로일 때예요.'+(/은행|담보대출/.test([o.kind,o.base,o.n].join(' '))?' 금리가 1%포인트 오르면 '+nb(PM()+' '+won(Math.round(repay(amt,o.r+1,y*12)-f.m))+'이')+' 늘어요.':'')+' 먼저 갚을 때 수수료가 있는지는 은행에 확인하세요.</p>'
  }
  out+='<h3 class="h3b">살 때 한 번 내는 돈</h3><div class="afCard">'+row('세금, 복비, 등기비',cost?'약 '+won(cost):'확인 안 됨','집값과 따로 준비해요')+rsvOf().filter(x=>x.on&&x.amt).map(x=>row(esc(x.t),won(x.amt),'켜 둔 예비자금')).join('')+'</div>'+
@@ -10756,7 +10756,7 @@ const browseTrail=(()=>{
    if(playing&&l.modal&&!l.node?.open){open();return}
    const wait=n=>{if(n&&(playing||lane[index].pending))setTimeout(()=>wait(n-1),30);else open()};setTimeout(()=>wait(40))
  }
- let editWay=null;
+ let editWay=null,leaveAsk=0,leaveN=0;
  function editFrom(open){editWay={open,at:{tab,AVW,ASEG,RK}}}
  function sync(){
    if(window.hcLeaving||playing)return;
@@ -10804,6 +10804,18 @@ const browseTrail=(()=>{
  addEventListener('close',()=>setTimeout(sync),true);
  addEventListener('popstate',()=>{
    const next=lane.findIndex(item=>item.key===token());
+   // 편집 화면에서 값을 바꾼 뒤 뒤로 가면 한 번 묻는다. 그대로 두겠다고 하면 있던 칸으로 돌아온다.
+   if(next>=0&&next<index&&!playing&&!leaveAsk&&(lane[index].view||lane[index].edit)&&!lane[index].pending&&tab==='us'&&editPro&&$('pf')?.dataset.unsaved&&!document.querySelector('dialog[open]')){
+     leaveN=index-next;leaveAsk=1;history.go(leaveN);return
+   }
+   if(leaveAsk===1&&next===index){
+     leaveAsk=2;const n=leaveN;
+     window.X_ask('저장 안 하고 나갈까요?','나가기').then(ok=>{
+       if(!ok){leaveAsk=0;return}
+       const f=$('pf');if(f)delete f.dataset.unsaved;window.homeChanged=false;try{clearProfilePlaces()}catch{}store.set('hc-pfd',null);
+       const go=k=>{if(k&&(playing||lane[index].pending||document.querySelector('dialog[open]')))setTimeout(()=>go(k-1),40);else{leaveAsk=0;history.go(-n)}};setTimeout(()=>go(40),80)
+     });return
+   }
    const old=!index&&born&&token()!==born&&location.href===place;born=null;
    if(old&&next>=0&&!atHome()){goHome();return}
    if(next<0){if(!index&&!atHome())goHome();return}
@@ -13477,6 +13489,56 @@ const PREF=[['bug','벌레·해충','바퀴벌레·노린재·모기·벼룩·�
 const prefGet=()=>{const v=store.get('hc-pref',{});return v&&typeof v==='object'?v:{}};
 const prefAny=()=>PREF.filter(([k])=>prefGet()[k]);
 const prefSum=af=>{const H=af?.heat===2?'지역난방만':af?.heat===1?'개별난방만':'',L=prefAny();return [H,...(L.length?[L.slice(0,2).map(x=>x[1]).join('·')+(L.length>2?' 외 '+(L.length-2):'')]:[])].filter(Boolean).join(' · ')||'상관없음'};
+// 신용점수: 넣고 싶은 사람만 직접 적는다. 이 기기에만 두고 서버와 상대 화면에 보내지 않는다.
+// 대출 한도와 예산 계산에는 쓰지 않는다. 보금자리론 점수 조건과 은행연합회 공시 금리를 참고로만 보인다(기준표 creditMin, creditRate).
+const CREDITWHO=[['kcb','올크레딧','KCB'],['nice','나이스','NICE']];
+const creditGet=()=>{const v=store.get('hc-credit',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+const creditOk=n=>Number.isInteger(n)&&n>=1&&n<=1000;
+const creditLabel=()=>{const v=creditGet();return CREDITWHO.filter(([k])=>creditOk(v[k])).map(([k,n])=>n+' '+v[k]+'점').join(' · ')||'선택'};
+function creditSay(v){
+ const R=window.HMRules,out=[];if(!R)return '';
+ const m=R.v('creditMin'),n=v.nice;
+ if(m&&creditOk(n)){
+  const t=n<m.nice?'보금자리론은 나이스 '+m.nice+'점부터 받을 수 있어요. 지금 점수로는 조건에 걸려요.':n<=m.lessTo?'보금자리론을 받을 수 있는 점수예요. 다만 '+m.nice+'~'+m.lessTo+'점이면 집값에서 빌려주는 비율이 '+Math.round(m.less*100)+'%p 낮아져요.':'보금자리론 점수 조건(나이스 '+m.nice+'점부터)에 걸리지 않아요.';
+  out.push('<li><b>보금자리론</b><span>'+t+'</span><small>'+esc(R.line('creditMin'))+'</small></li>')
+ }
+ const r=R.v('creditRate');
+ if(r&&/^\d{4}-\d\d$/.test(r.pub)){
+  const [y,mo]=r.pub.split('-').map(Number),d=new Date(),old=(d.getFullYear()-y)*12+d.getMonth()+1-mo;
+  // 공시한 달에서 여섯 달이 지나면 틀린 값이 될 수 있어 숨긴다.
+  if(old>=0&&old<=6)for(const [k,name,cb] of CREDITWHO){
+   if(!creditOk(v[k]))continue;
+   const i=r.cut.findIndex(c=>v[k]>=c),L=r.banks.filter(b=>b[1]===cb&&typeof b[2][i]==='number').map(b=>b[2][i]);
+   if(!L.length)continue;
+   const lo=Math.min(...L),hi=Math.max(...L),band=i===r.cut.length-1?'600점 이하':r.cut[i]+'~'+(i?r.cut[i-1]-1:1000)+'점';
+   out.push('<li><b>은행 주택담보대출 참고 금리</b><span>연 '+(lo===hi?lo.toFixed(2):lo.toFixed(2)+'~'+hi.toFixed(2))+'% · '+name+' '+band+'</span><small>'+name+' 점수를 쓴 은행 '+L.length+'곳에서 '+(+r.of.slice(5))+'월에 새로 나간 나눠 갚는 주택담보대출 · 은행연합회 '+y+'년 '+mo+'월 공시 · 참고용, 실제 금리는 은행 심사에 따라 달라요</small></li>')
+  }
+ }
+ return out.length?'<ul class="creditOut">'+out.join('')+'</ul>':''
+}
+function creditOpen(){
+ document.querySelector('dialog.creditDlg')?.remove();
+ const v=creditGet(),d=document.createElement('dialog'),today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ d.className='creditDlg';d.setAttribute('aria-labelledby','creditHead');
+ const q=window.X_more?window.X_more('신용점수','기관마다 점수가 달라 두 곳을 따로 적어요.',['올크레딧과 나이스 누리집이나 앱에서 내 점수를 무료로 볼 수 있어요.','옛 1~10등급은 지금 쓰지 않고 1~1,000점으로 봐요. 등급은 대략으로만 견줄 수 있어요.','대출 한도와 예산 계산에는 넣지 않아요. 조건 확인과 참고 금리에만 써요.'],''):'';
+ d.innerHTML='<form autocomplete="off"><h2 id="creditHead">신용점수 '+q+'</h2><p class="nt">선택이에요. 이 기기에만 저장하고 서버나 상대 화면에 보내지 않아요.</p>'+
+  CREDITWHO.map(([k,n,c])=>'<fieldset><legend>'+n+' ('+c+')</legend><label>점수 (1~1,000)<input name="'+k+'" inputmode="numeric" maxlength="4" value="'+(creditOk(v[k])?v[k]:'')+'" placeholder="예: 850"></label><label>확인한 날<input name="'+k+'On" type="date" max="'+today+'" value="'+esc(/^\d{4}-\d\d-\d\d$/.test(v[k+'On']||'')?v[k+'On']:'')+'"></label></fieldset>').join('')+
+  '<p class="creditErr" role="alert" hidden></p><div id="creditOut">'+creditSay(v)+'</div><div class="creditEnd"><button type="button" class="sbtn creditNo" data-credit-x>취소</button><button class="sbtn">저장</button></div>'+
+  (Object.keys(v).length?'<button type="button" class="link" data-credit-del>점수 지우기</button>':'')+'</form>';
+ const f=d.querySelector('form'),err=d.querySelector('.creditErr');
+ const read=()=>{const o={};let bad='';for(const [k,n] of CREDITWHO){const t=f.elements[k].value.trim(),on=f.elements[k+'On'].value;if(!t)continue;const x=Number(t);if(!/^\d+$/.test(t)||!creditOk(x)){bad=n+' 점수는 1부터 1,000 사이 숫자로 적어 주세요.';continue}o[k]=x;if(on&&on<=today)o[k+'On']=on}return {o,bad}};
+ f.addEventListener('input',()=>{const {o,bad}=read();err.hidden=true;d.querySelector('#creditOut').innerHTML=bad?'':creditSay(o)});
+ f.addEventListener('submit',e=>{e.preventDefault();const {o,bad}=read();if(bad){err.textContent=bad;err.hidden=false;return}
+  if(Object.keys(o).length)store.set('hc-credit',o);else try{localStorage.removeItem('hc-credit')}catch{}
+  d.close();toast(Object.keys(o).length?'이 기기에 저장했어요':'저장한 점수가 없어요');if(tab==='us'&&!editPro)renderUs()});
+ d.addEventListener('click',async e=>{
+  if(e.target.closest('[data-credit-x]'))d.close();
+  else if(e.target.closest('[data-credit-del]')){if(!await window.X_ask('저장한 신용점수를 지울까요?','지우기'))return;try{localStorage.removeItem('hc-credit')}catch{}d.close();toast('신용점수를 지웠어요');if(tab==='us'&&!editPro)renderUs()}
+ });
+ d.addEventListener('close',()=>d.remove());
+ document.body.append(d);d.showModal()
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-credit]'))creditOpen()});
 // 내가 들은 말: 공식 자료가 없는 취향 항목을 집마다 내가 직접 표시한다. 이 기기에만 두고, 확인된 사실로 적지 않는다.
 // 켜 둔 취향 항목에 표시한 집은 내 추천에서만 뺀다(예산 안의 집과 지도에는 그대로 나온다).
 const heardGet=()=>{const v=store.get('hc-heard',{});return v&&typeof v==='object'?v:{}};
@@ -22253,6 +22315,27 @@ html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .dealSeries{paddin
 html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .hf dl dd{text-align:right!important;justify-self:end}
 html[data-design] body :is(#x-fd-dlg,#sheet):not(#_):not(#__) .hf dl dd>.dots{justify-content:flex-end!important;text-align:right!important}
 html[data-design] body #calcFavBox{grid-column:1/-1}html[data-design] body #calcFavBox .nt{margin:0}
+
+/* 소득과 모은 돈: 경고는 한 줄과 물음표, 취소와 저장은 나란히 */
+html[data-design] body #pf .acctLate{margin:6px 0 0;color:#B42318;font-size:12px;line-height:1.5;display:flex;align-items:center;gap:6px}
+html[data-design] body #pf .pfEnd{display:flex;gap:8px}html[data-design] body #pf .pfEnd>*{flex:1}
+html[data-design] body #pf .pfEnd:has(#pfh[hidden]){display:none}
+html[data-design] body #pf .pfCancel:not(#_):not(#__),html[data-design] body #pf.pfEdit #pfn:not(#_):not(#__){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+
+/* 신용점수 창: 이 기기에만 저장 */
+html[data-design] body dialog.creditDlg{width:min(420px,calc(100vw - 24px));max-height:88dvh;margin:auto;padding:20px 18px 16px;border:0;border-radius:18px;background:#fff;color:var(--ink);overflow:auto}
+.creditDlg form{display:grid;gap:12px}.creditDlg h2{margin:0;display:flex;align-items:center;gap:6px}.creditDlg .nt{margin:0;color:var(--sub)}
+.creditDlg fieldset{margin:0;padding:12px 0 0;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.creditDlg legend{padding:0;font-weight:700;float:left;width:100%;grid-column:1/-1;margin-bottom:2px}
+.creditDlg label{display:grid;gap:4px;color:var(--sub);font-size:12px;min-width:0}html[data-design] body .creditDlg input{width:100%;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);box-sizing:border-box}
+.creditDlg .creditErr{margin:0;color:#B42318;font-size:12px}.creditOut{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}.creditOut li{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.creditOut b{font-size:12px;color:var(--sub);font-weight:600}.creditOut span{font-size:14px;line-height:1.5;color:var(--ink)}.creditOut small{font-size:12px;line-height:1.5;color:var(--sub)}
+.creditDlg .creditEnd{display:flex;gap:8px}.creditDlg .creditEnd>*{flex:1}html[data-design] body .creditDlg .creditNo:not(#_):not(#__){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html[data-design] body .creditDlg .link{justify-self:center;min-height:44px;color:var(--sub)}
+
+/* 계획: 해마다 남는 원금 표는 접어 둔다 */
+html[data-design] body details.yearFold{margin:12px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html[data-design] body details.yearFold>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;list-style:none;cursor:pointer}
+details.yearFold>summary::-webkit-details-marker{display:none}details.yearFold>summary::after{content:"";width:8px;height:8px;border-right:2px solid #8B95A1;border-bottom:2px solid #8B95A1;transform:rotate(45deg);margin:0 6px 4px 0}details.yearFold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.yearFold .afTab{margin-top:0}details.yearFold .afTab caption{display:none}
 </style>
 </body>
 </html>
