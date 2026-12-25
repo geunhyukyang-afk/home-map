@@ -2821,7 +2821,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.453</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.454</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2832,7 +2832,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.453</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.454</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.453.6aa5afb3779b';
+  const installed='v105.454.d2f08c61a7b3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8022,7 +8022,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.453';let isAdmin=false;
+const BUILD='v105.454';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14027,14 +14027,28 @@ function visitStatus(){
 function visitAudience(members){
  if(!window.hcVisitMatches?.(members)||visitStatus())throw Error('visit scope changed')
 }
-function checkProgress(label,count,kind){
- return `<span class="${kind}"><span>${label}</span> <progress aria-label="${label} 방문 체크" value="${count}" max="${CKL.length}"></progress><b>${count}/${CKL.length}</b></span>`
+// 이 단지에서 더 볼 것: 받아 둔 자료(준공 연도, 역까지 걷는 시간, 가까운 초등학교)로 확인되는 것만 자동으로 넣는다. 자료가 없으면 넣지 않는다.
+// 체크는 번호로 저장하므로 새 항목은 목록 맨 뒤에만 붙인다(앞의 번호를 바꾸면 저장된 체크가 어긋난다).
+const CKBASE=CKL.length;
+CKL.push('배관 교체 여부·녹물','승강기 교체 시기','밤 시간 역 주변 소음·사람 많은 정도','등하교 시간 통학로와 차량');
+function ckExtra(a){
+ const R=[],old=homeAge(a),s=stnOf(a),w=a?.w!=null?a.w:s?.sure?s.min:null,sc=a?.inf?.sc;
+ if(old!=null&&old>=20)R.push([parseInt(a.yr)+'년 준공 · '+old+'년 된 집',[CKBASE,14,CKBASE+1,28]]);
+ if(w!=null&&w<=10)R.push(['역까지 걸어서 '+w+'분',[3,CKBASE+2]]);
+ if(Array.isArray(sc)&&sc[1]>0&&sc[1]<=300)R.push([sc[0]+' '+sc[1]+'m',[24,CKBASE+3]]);
+ return R
+}
+const ckMax=a=>CKBASE+new Set(ckExtra(a).flatMap(x=>x[1]).filter(i=>i>=CKBASE)).size;
+const ckCount=(L,a)=>{const X=new Set(ckExtra(a).flatMap(x=>x[1]));return L.filter(i=>i<CKBASE||X.has(i)).length};
+function checkProgress(label,count,kind,max=CKBASE){
+ return `<span class="${kind}"><span>${label}</span> <progress aria-label="${label} 방문 체크" value="${count}" max="${max}"></progress><b>${count}/${max}</b></span>`
 }
 function visitMeter(id){
  const status=visitStatus(),peer=window.hcVisitScope?.()?.partner;
  if(status)return `<span role="status" class="visitStatus">${esc(status)}</span>`;
  if(!peer||!window.hcPairMember?.(peer))return '';
- return checkProgress('상대',ckOf(peer,id).length,'visitPeer')
+ const a=APT.find(x=>x.id===id);
+ return checkProgress('상대',ckCount(ckOf(peer,id),a),'visitPeer',ckMax(a))
 }
 function syncVisitChecks(){
  const box=$('sh')?.querySelector('.ckf[data-visit-id]');
@@ -14054,12 +14068,15 @@ function ckHTML(a){
  const same=$('sheet').open&&$('sh').querySelector('.ckf')?.dataset.visitId===id,expanded=previous?.dataset.visitId===id||!same;
  const closed=!same?CKG.map((_,i)=>String(i)).slice(1):expanded?[...previous.querySelectorAll('details[data-check-group]:not([open])')].map(d=>d.dataset.checkGroup):[];
  return `<details class="ckf" data-visit-id="${esc(id)}"${expanded?' open':''}>
-  <summary><b>방문 체크리스트</b>${checkProgress('나',my.length,'visitMine')}</summary>
+  <summary><b>방문 체크리스트</b>${checkProgress('나',ckCount(my,a),'visitMine',ckMax(a))}</summary>
   <div class="visitLine"><span>단지 공통${Number.isFinite(a.ar)&&a.ar>0?' · <span class="visitSize">전용 '+arT(a.ar)+'</span>':''}</span><span class="visitMeter">${visitMeter(id)}</span></div>
   <p class="nt">${soloOn()?'평형이 달라도 체크는 그대로예요.':'체크한 개수는 상대에게도 보여요.'}</p>
+  ${(X=>X.length?`<div class="ckx"><b>이 단지에서 더 볼 것</b>${X.map(([why,I])=>`<p class="ckWhy">${esc(why)}</p><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div>`).join('')}</div>`:'')(ckExtra(a))}
+  ${(W=>W.length?`<div class="ckx"><b>적어 둔 걱정</b>${W.map(c=>`<p class="ckIssue">${escT(String(c.text).slice(0,60))}</p>`).join('')}<p class="nt">메모에 "걱정"으로 적은 것이에요. 가서 직접 확인해 보세요.</p></div>`:'')(comments.filter(c=>c.item==='apt:'+id&&String(c.tg||'').split(' · ')[0]==='걱정').slice(-3))}
+  ${(V=>V.length?`<div class="ckx"><b>방문 뒤 한 줄 총평</b>${V.map(c=>`<p class="ckIssue"><small>${esc(nm(c.uid))}</small> ${escT(String(c.text).slice(0,80))}</p>`).join('')}</div>`:'')(comments.filter(c=>c.item==='apt:'+id&&String(c.tg||'').split(' · ')[0]==='임장').slice(-2))}
   ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}
   <div class="visitTools" data-ar="${Number(a.ar)||0}">
-    ${window.hcNoteWriter?.(me)&&canWrite&&db?'<button type="button" data-field-memo>메모하기</button>':''}
+    ${window.hcNoteWriter?.(me)&&canWrite&&db?'<button type="button" data-field-memo>메모하기</button><button type="button" data-field-memo data-field-sum>방문 뒤 한 줄 총평</button>':''}
     ${a.ar>0&&window.hcOwnsDevice?.()?'<button type="button" data-field-photo>사진 추가하기</button>':''}
   </div></details>`
 }
@@ -14074,6 +14091,7 @@ document.addEventListener('click',e=>{
   if(!input||!window.hcNoteWriter(me)||!canWrite||window.hcNotesPaused?.()||f.dataset.item!==cur||Number(f.dataset.noteAr)!==ar)return;
   const notes=f.closest('details');
   notes.open=true;
+  if(t.hasAttribute('data-field-sum')){[...f.closest('.opEditor').querySelectorAll('[data-ctag]')].find(b=>b.dataset.ctag==='임장')?.click();input.placeholder='방문 뒤 한 줄 총평'}
   input.focus({preventScroll:true});
   f.closest('.opEditor').scrollIntoView({block:'center'})
  }else if(t.hasAttribute('data-field-photo')&&ar>0){
@@ -22871,6 +22889,9 @@ html[data-design] body #pf .pfEnd{display:flex;gap:8px}html[data-design] body #p
 html[data-design] body #pf .pfEnd:has(#pfh[hidden]){display:none}
 html[data-design] body #pf .pfCancel:not(#_):not(#__),html[data-design] body #pf.pfEdit #pfn:not(#_):not(#__){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 
+/* 방문 체크리스트: 이 단지에서 더 볼 것 */
+.ckf .ckx{margin:10px 0;padding:12px 14px;border-radius:14px;background:#FFF8F0;box-shadow:inset 0 0 0 1px #FFE8D6}.ckf .ckx>b{display:block;font-size:15px;color:#211D2C}
+.ckf .ckWhy{margin:8px 0 4px;color:#A8501C;font-size:13px;font-weight:600}.ckf .ckIssue{margin:6px 0 0;font-size:14px;line-height:1.5;color:#211D2C;word-break:keep-all}.ckf .ckIssue small{color:#4E485E;font-size:13px}.ckf .ckx .nt{margin:6px 0 0;font-size:13px}
 /* 신용점수 창 */
 html[data-design] body dialog.creditDlg{width:min(420px,calc(100vw - 24px));max-height:88dvh;margin:auto;padding:20px 18px 16px;border:0;border-radius:18px;background:#fff;color:var(--ink);overflow:auto}
 .creditDlg form{display:grid;gap:12px}.creditDlg h2{margin:0;display:flex;align-items:center;gap:6px}.creditDlg .nt{margin:0;color:var(--sub)}
