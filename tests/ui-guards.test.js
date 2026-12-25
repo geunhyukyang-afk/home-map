@@ -43,12 +43,28 @@ test('청약통장 납입 횟수: 입력칸·예상 공공 인정액·1년 뒤 �
   A.ok(html.includes('id="acctEst"'));
 });
 
-test('지도 ↔ 목록 스크롤 분리 + 지도 넓게/목록 넓게', () => {
+test('지도 ↔ 목록 스크롤 분리 + 풀스크린 지도·바텀시트', () => {
   A.ok(html.includes("document.body.classList.toggle('mapView',mv)"));
   A.ok(html.includes('body.mapView #p-apt{position:fixed'));
   A.ok(html.includes('overscroll-behavior:contain;touch-action:pan-y'));
   A.ok(html.includes('mapListBig'));
-  A.ok(html.includes('목록 넓게 ▾') && html.includes('지도 넓게 ▴'));
+  A.ok(html.includes("'목록 ⌃'") && html.includes("'지도 ⌄'"));
+  A.ok(html.includes('translateY(calc(100% - var(--mapPeek,62px)))'));
+  A.ok(html.includes('transition:transform 280ms cubic-bezier(0.22,1,0.36,1)'));
+  A.ok(html.includes('지역을 누르거나 목록을 올려 보세요') && html.includes('핀을 누르면 집 정보가 떠요'));
+});
+
+test('지도: 풀스크린 지도 · 두 개뿐인 도구(내 위치·더보기) · 핀 누르면 미리보기 · 작은 핀', () => {
+  A.ok(html.includes('data-mtool') && html.includes('class="mapToolMenu"') && html.includes('id="mapToolMenu"'));
+  A.ok(html.includes('class="mtMain" data-myplace') && html.includes('data-mtool aria-haspopup="true"'));
+  A.ok(!html.includes('<button type="button" data-mzoom="-1" aria-label="지도 확대"><svg'), '확대·축소는 더보기 메뉴 안에만 있다');
+  A.ok(html.includes("el.className='mapPreview'") && html.includes('data-mpmore') && html.includes('자세히 보기 ›'));
+  A.ok(html.includes('function openPreview(one,btn)') && html.includes('function closePreview()'));
+  A.ok(html.includes('html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapBox{position:absolute;inset:0'));
+  A.ok(html.includes('.mapSheet>.sheetTop') && html.includes("document.addEventListener('touchmove'"));
+  A.ok(html.includes('goPin wide') || html.includes("(wide?' wide':'')"));
+  A.ok(html.includes('function setListBig(open)'));
+  A.ok(html.includes('class="areaRows"') && html.includes('class="areaRow"'));
 });
 
 test('지도: 지역은 지도 위 유리 알약 하나로 안고, 누르면 검색 한 줄·많이 찾는 지역 6곳·전체 목록', () => {
