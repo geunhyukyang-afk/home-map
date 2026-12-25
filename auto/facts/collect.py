@@ -95,6 +95,11 @@ def replace(folder,groups):
     for f in (OUT/folder).glob('*.json'):
         if f.stem not in groups:f.unlink()
 
+SPARSE=('ledger','renew','office','fees','managed')
+def listed():
+    """Districts that have a file, for each folder that leaves some districts out, so the app asks only for files that exist."""
+    return {k:sorted(f.stem for f in (OUT/k).glob('*.json')) for k in SPARSE if (OUT/k).is_dir()}
+
 def shrunk(old,new):
     if old and new<old*.95:raise ValueError(f'{old} -> {new}, too large a drop')
 
@@ -451,5 +456,6 @@ def main():
         ('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500')))),
         ('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))):
         if not only or n in only:r.step(n,j)
+    write(OUT/'files.json',listed())
     if r.failed:print('못 받은 자료',r.failed)
 if __name__=='__main__':main()

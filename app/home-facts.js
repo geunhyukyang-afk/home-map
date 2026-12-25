@@ -5,6 +5,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=n=>Number(n).toLocaleString();
 const plain=t=>String(t||'').replace(/[\s()\[\]·,.\-]|아파트|단지/g,'').toLowerCase();
 const soft=path=>window.X_factJSON(path).catch(()=>undefined);
+// 파일이 없는 지역이 섞인 자료는 있는 지역만 받는다(index.html의 factPart).
+const part=(folder,sg)=>window.X_factPart(folder,sg).catch(()=>undefined);
 const FAR=1500,NEAR=500,WIDE=1000,TILE=5000;
 // 버스가 서지 않는 점(미정차, 경유, 가상 정류장), 시험용 이름, 아직 없는 곳(예정, 가칭)은 가장 가까운 곳과 개수에서 뺀다. 자료 파일은 그대로 둔다.
 // "(구)"처럼 옛 이름이 붙은 곳과 "(임시)" 정류장은 실제로 서는 곳이라 그대로 센다.
@@ -68,7 +70,7 @@ const otherHome=(m,base,a,codes,homes)=>otherName(m.n,a.n0||a.n)&&otherName(m.n,
 async function building(a){
  const kind=window.X_kindOf(a);
  if(!/^\d{5}$/.test(a.sg||'')||!a.jb)return {base:null,soon:false};
- const [base,homes,managed,ledger,renew,office]=await Promise.all([window.X_loadFacts(a),soft('homes/'+a.sg),kind==='apt'?soft('managed/'+a.sg):null,soft('ledger/'+a.sg),soft('renew/'+a.sg),kind==='apt'?soft('office/'+a.sg):null]);
+ const [base,homes,managed,ledger,renew,office]=await Promise.all([window.X_loadFacts(a),soft('homes/'+a.sg),kind==='apt'?part('managed',a.sg):null,part('ledger',a.sg),part('renew',a.sg),kind==='apt'?part('office',a.sg):null]);
  const codes=townCodes(a,homes),found=codes.map(c=>ledger?.[c]?.[a.jb]).filter(Boolean);let m=managedOf(a,codes,managed);
  // 같은 지번의 다른 단지 관리사무소는 잇지 않는다(장미2차 자리에 장미3차). 맡은 세대수가 단지 목록의 3분의 2가 안 되고, 지은 달이 다르고,
  // 이름까지 다른 단지를 가리킬 때만 그렇게 본다. 단지의 일부만 맡은 관리사무소(임대동, 1차만)는 그대로 잇고 맡은 세대수를 밝힌다(facts의 wide).
@@ -80,7 +82,7 @@ async function building(a){
  let l=found.length===1?found[0]:null;
  // 세대수가 서로 다르면 같은 지번의 다른 건물이 섞였다는 뜻이라 쓰지 않는다.
  if(l&&hh&&l.hh&&Math.abs(l.hh-hh)>Math.max(1,hh*.05))l=null;
- const [fees,floors]=await Promise.all([m?soft('fees/'+a.sg):null,base?.no?soft('floors/'+a.sg):null]);
+ const [fees,floors]=await Promise.all([m?part('fees',a.sg):null,base?.no?soft('floors/'+a.sg):null]);
  // 건축물대장은 며칠에 걸쳐 채운다. 아직 묻지 않은 지번은 없다고 말하지 않는다.
  const soon=(!m||far)&&!codes.some(c=>ledger?.[c]&&a.jb in ledger[c]);
  // 정비사업 구역은 이름으로 이은 것이라 법정동과 지번이 같고, 다시 짓기 전의 건물일 때만 쓴다. 없다고 구역 밖이라는 뜻은 아니다.
@@ -265,7 +267,7 @@ const RENEW=new Map();
 window.X_renewOf=a=>{
  if(!/^\d{5}$/.test(a?.sg||'')||!a.jb||window.X_kindOf(a)!=='apt')return null;
  const k=a.sg;
- if(!RENEW.has(k)){RENEW.set(k,undefined);soft('renew/'+k).then(async r=>{RENEW.set(k,r&&Object.keys(r).length?{r,homes:await soft('homes/'+k)}:null);if(RENEW.get(k))window.X_rqSoon?.()})}
+ if(!RENEW.has(k)){RENEW.set(k,undefined);part('renew',k).then(async r=>{RENEW.set(k,r&&Object.keys(r).length?{r,homes:await soft('homes/'+k)}:null);if(RENEW.get(k))window.X_rqSoon?.()})}
  const v=RENEW.get(k);if(!v)return v;
  const z=townCodes(a,v.homes).map(c=>v.r[c]?.[a.jb]).filter(Boolean),built=Number(String(a.yr||'').slice(0,4));
  return z.length===1&&built&&built<=2005?z[0]:null
