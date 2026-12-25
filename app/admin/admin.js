@@ -930,16 +930,18 @@ function render(){
  const reports=tab==='reports',filter=$('filter').value,term=$('search').value.trim().toLowerCase();
  $('metrics').replaceChildren();$('list').replaceChildren();
  const items=rows.map(s=>s.data());
- const stats=reports?Object.entries(statusText).map(([k,name])=>[name,items.filter(r=>r.st===k).length]):
+ const stats=reports?[...Object.entries(statusText).map(([k,name])=>[name,items.filter(r=>r.st===k).length,k]),['입점·광고',items.filter(r=>r.biz).length,'biz']]:
  [['동의 기록',items.length],['수신 동의',items.filter(r=>r.mkt===true).length],['수신 거부',items.filter(r=>r.mkt===false).length]];
- for(const [key,n] of stats){const box=el('div','','stat');box.append(el('small',key),el('strong',n));$('metrics').append(box)}
+ // 숫자 칸을 누르면 그 상태만 걸러 보고, 한 번 더 누르면 모두 본다.
+ for(const [key,n,f] of stats){const box=el('div','','stat');box.append(el('small',key),el('strong',n));if(f){box.style.cursor='pointer';box.setAttribute('role','button');box.tabIndex=0;if(filter===f)box.style.outline='2px solid currentColor';box.onclick=()=>{$('filter').value=filter===f?'':f;page=0;render()};box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.onclick()}}}$('metrics').append(box)}
  // 거르기와 찾기는 전체에서 먼저 하고, 그다음 50건씩 나눈다.
- const found=rows.filter(doc=>{const r=doc.data();return !(filter&&r.st!==filter)&&(label(reports?r.uid:doc.id)+' '+(r.text||'')).toLowerCase().includes(term)}),last=Math.max(0,Math.ceil(found.length/50)-1);
+ const found=rows.filter(doc=>{const r=doc.data();return !(filter&&(filter==='biz'?!r.biz:r.st!==filter))&&(label(reports?r.uid:doc.id)+' '+(r.text||'')).toLowerCase().includes(term)}),last=Math.max(0,Math.ceil(found.length/50)-1);
  page=Math.min(page,last);$('prev').disabled=page===0;$('next').disabled=page===last;
  for(const doc of found.slice(page*50,page*50+50)){
    const r=doc.data(),who=label(reports?r.uid:doc.id);
    const line=el(reports?'button':'div','','row'),left=el('div','');
-   left.append(el('b',reports?r.text:who),el('small',(reports?who:'동의 '+r.ver)+' · '+when(r.at)));
+   const ms=r.at?.toMillis?.()??num(r.at),days=reports&&r.st==='wait'&&ms?Math.floor((Date.now()-ms)/864e5):0;
+   left.append(el('b',reports?r.text:who),el('small',(reports?who:'동의 '+r.ver)+' · '+when(r.at)+(days>0?' · '+days+'일째 기다림':'')+(reports&&r.biz&&r.file?' · 첨부 있음':'')));
    const st=reports?r.st:r.mkt?'done':'off';
    line.append(left,el('span',reports?statusText[st]||'확인 필요':r.mkt?'수신 동의':'수신 거부','pill '+(Object.hasOwn(statusText,st)?st:'')));
    if(reports)line.onclick=()=>edit(doc);
