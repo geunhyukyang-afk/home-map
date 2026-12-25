@@ -2820,7 +2820,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.441</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.442</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2831,7 +2831,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.441</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.442</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3538,7 +3538,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.441.4ceae1bd13af';
+  const installed='v105.442.57abff908edf';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7737,7 +7737,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.441';let isAdmin=false;
+const BUILD='v105.442';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15789,7 +15789,7 @@ function aSheet(){
   const body={price:()=>`${window.X_story(a)}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
    ${c.bad.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}</div>`:''}
    ${coldHTML(a,c)}
-   ${window.X_series(a,'<h3 class="h3b">실거래 흐름</h3>'+chart3(a))}
+   ${window.X_series(a)}
    <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 확인 안 됨'}</small></h3><p class="nt">${T0.length?'':'이 면적의 거래를 확인하지 못했어요. <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문 확인 ↗</a>'}</p>
    ${!T0.length?'':(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null,st=window.X_yearStat(a,a.ar);
      // 표에 거래가 다 보이면 최고와 최저를 표 안에서 알 수 있어 따로 적지 않는다.
@@ -18260,6 +18260,19 @@ const histFloor=f=>f==null||f===''?'층 확인 안 됨':(Number(f)<0?'지하 '+-
 const histSay=t=>`<b>${kr(t[2])}원</b> ${day4(t[0])} · ${histFloor(t[1])}`;
 // 계약하고 30일 안에 신고하면 되므로 가장 최근 달의 거래는 늘어나거나 취소될 수 있다.
 const LATE='<p class="nt late">'+window.X_late30+'</p>';
+// 시세 그래프 틀은 하나다. 거래가 두 건 이상이면 신고된 거래를 날짜순으로 이은 선과 점, 한 건이면 같은 틀에 그 거래, 없으면 같은 틀에 한 줄.
+// 선은 신고된 거래 점을 잇기만 한다. 평균선은 만들지 않는다.
+function seriesPlot(L,start,end,label){
+ const W=320,B=112,tk=[];for(let y=new Date(start).getUTCFullYear();y<=new Date(end).getUTCFullYear();y++){const x=8+304*(Date.UTC(y,0,1)-start)/(end-start||1);if(x>=8&&x<=296)tk.push(`<path d="M${x.toFixed(1)} 8V${B}" stroke="#eee7e2"/><text x="${x.toFixed(1)}" y="126">${y}</text>`)}
+ const base=`<path d="M8 ${B}H312" stroke="#ddd3cc"/>`;
+ if(!L.length)return `<svg viewBox="0 0 ${W} 132" role="img" aria-label="최근 거래 없음">${tk.join('')}${base}<text class="none" x="160" y="64" text-anchor="middle">최근 거래 없음</text></svg>`;
+ const lo=Math.min(...L.map(t=>t[2])),hi=Math.max(...L.map(t=>t[2])),X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
+ const S=L.slice().sort((a,b)=>histDay(a[0])-histDay(b[0])||a[2]-b[2]),top=L.reduce((m,t)=>t[2]>=m[2]?t:m),day=S.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m);
+ const ring=t=>`<circle class="on" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="5"/>`;
+ const one=L.length===1?`<text class="none" x="160" y="30" text-anchor="middle">거래 1건 · ${day4(L[0][0])} · ${kr(L[0][2])}원</text>`:'';
+ return `<svg viewBox="0 0 ${W} 132" role="img" aria-label="${esc(label)} 실거래 ${L.length}건, ${kr(lo)}원에서 ${kr(hi)}원">${tk.join('')}${base}${S.length>1?`<polyline class="line" points="${S.map(t=>X(t).toFixed(1)+','+Y(t).toFixed(1)).join(' ')}"/>`:''}<g class="dots">${L.map((t,i)=>`<circle data-i="${i}" data-say="${esc(histSay(t))}" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="${L.length>150?2:2.8}"/>`).join('')}</g>${top!==last&&top[2]>last[2]?ring(top):''}${ring(last)}${one}<circle class="pick" r="6" hidden/></svg>`
+}
+const noneQ=()=>window.X_more?.('최근 거래가 없어요','이 기간에 신고된 거래가 없어요.',['<b>왜 없나요</b><br>거래가 드문 집이거나, 계약한 지 30일이 안 돼 아직 신고되지 않았을 수 있어요.','<b>확인하기</b><br>국토교통부 실거래가 공개시스템에서 원문을 볼 수 있어요.'],'국토교통부 실거래가 공개시스템')||'';
 function longSeries(u,a,all,from,pick){
  const today=new Date(Date.now()+32400000),end=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()),back=n=>Date.UTC(today.getUTCFullYear()-n,today.getUTCMonth(),today.getUTCDate());
  const P=[['1','1년'],...(from<today.getUTCFullYear()-3?[['3','3년']]:[]),['all',from+'년부터']];if(!P.some(([k])=>k===pick))pick='all';
@@ -18268,7 +18281,7 @@ function longSeries(u,a,all,from,pick){
  const tabs=`<div class="longPick" role="group" aria-label="기간">${P.map(([k,t])=>`<button type="button" data-long-pick="${k}" aria-pressed="${k===pick}">${t}</button>`).join('')}</div>`;
  const since=pick==='all'?from+'년 이후':'최근 '+pick+'년';
  const head=`<figcaption>실거래 흐름 <small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small></figcaption>${tabs}`;
- if(!L.length)return `<figure class="dealSeries">${head}<p class="nt">이 기간에 ${F.name} 거래가 없어요.</p></figure>`;
+ if(!L.length)return `<figure class="dealSeries long">${head}${seriesPlot([],start,end,'')}<p class="longTap">이 기간에 ${F.name} 거래가 없어요${noneQ()}</p></figure>`;
  const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),day=L.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),lo=Math.min(...L.map(t=>t[2])),hi=top[2],gap=hi-last[2];
  const X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
  const years=[];for(let y=new Date(start).getUTCFullYear()+(pick==='all'?0:1);y<=today.getUTCFullYear();y++)years.push(y);
@@ -18277,7 +18290,7 @@ function longSeries(u,a,all,from,pick){
  const by=new Map();for(const t of L){const y='20'+t[0].slice(0,2),b=by.get(y)||[0,Infinity,0];by.set(y,[b[0]+1,Math.min(b[1],t[2]),Math.max(b[2],t[2])])}
  return `<figure class="dealSeries long">${head}
  <p class="longSay">${gap?`최근 거래는 ${since} 최고가보다 <b class="nb">${kr(gap)}원</b> 낮아요 <span class="nb">(${(gap/hi*100).toFixed(1)}%)</span>`:L.length>1?'최근 거래가 '+since+' 최고가예요':'이 기간에 거래가 한 건이에요'}</p>${LATE}
- <svg viewBox="0 0 320 132" role="img" aria-label="${esc(P.find(([k])=>k===pick)[1])} 실거래 ${L.length}건, ${kr(lo)}원에서 ${kr(hi)}원">${ticks}<path d="M8 112H312" stroke="#ddd3cc"/><g class="dots">${L.map((t,i)=>`<circle data-i="${i}" data-say="${esc(histSay(t))}" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="${L.length>150?2:2.8}"/>`).join('')}</g>${gap?ring(top):''}${ring(last)}<circle class="pick" r="6" hidden/></svg>
+ ${seriesPlot(L,start,end,P.find(([k])=>k===pick)[1])}
  <p class="longTap" role="status" data-hint>점을 누르면 그 거래가 보여요</p>
  <dl class="longEnds"><div><dt>${since} 최고가</dt><dd>${histSay(top)}</dd></div>${gap?`<div><dt>최근 거래</dt><dd>${histSay(last)}</dd></div>`:''}</dl>
  ${by.size>1?`<details><summary>해마다 보기</summary><table><tbody>${[...by].reverse().map(([y,b])=>`<tr><th scope="row">${y}</th><td>${b[0].toLocaleString()}건</td><td><span class="nb">${kr(b[1])}</span>${b[2]>b[1]?' ~ <span class="nb">'+kr(b[2])+'</span>':''}</td></tr>`).join('')}</tbody></table></details>`:''}
@@ -18304,13 +18317,13 @@ const longPick=()=>{try{return localStorage.getItem('hc-long')||'all'}catch{retu
 const longHTML=({u,a,all,from})=>longSeries(u,a,all,from,longPick());
 const drawLong=box=>{box.innerHTML=longHTML(LONG.get(box.dataset.long))};
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-long-pick]'),box=e.target.closest?.('[data-long]');if(!box||!LONG.has(box.dataset.long))return;
- if(b){try{localStorage.setItem('hc-long',b.dataset.longPick)}catch{}drawLong(box);box.querySelector(`[data-long-pick="${b.dataset.longPick}"]`)?.focus({preventScroll:true});return}
+ const b=e.target.closest?.('[data-long-pick]'),box=e.target.closest?.('[data-long]');if(!box)return;
+ if(b){if(!LONG.has(box.dataset.long))return;try{localStorage.setItem('hc-long',b.dataset.longPick)}catch{}drawLong(box);box.querySelector(`[data-long-pick="${b.dataset.longPick}"]`)?.focus({preventScroll:true});return}
  const svg=e.target.closest('svg');if(!svg)return;
  let best=null,near=28;
  for(const c of svg.querySelectorAll('[data-i]')){const q=c.getBoundingClientRect(),d=Math.hypot(q.x+q.width/2-e.clientX,q.y+q.height/2-e.clientY);if(d<near){near=d;best=c}}
  if(!best)return;
- const mark=svg.querySelector('.pick'),say=box.querySelector('.longTap');
+ const mark=svg.querySelector('.pick'),say=box.querySelector('.longTap');if(!mark||!say)return;
  mark.setAttribute('cx',best.getAttribute('cx'));mark.setAttribute('cy',best.getAttribute('cy'));mark.removeAttribute('hidden');
  say.innerHTML=best.dataset.say||'';
 });
@@ -18370,25 +18383,21 @@ document.addEventListener('click',e=>{
 });
 window.X_series=(a,plain)=>dealSeries({ar:a.ar,tr:a.tr||[]},a,plain);
 function yearSeries(u,a){
- const cut=window.X_saleCut(a,u.ar,u.tr),st=window.X_yearStat(a,u.ar);
- const limit=new Date(Date.now()+32400000);
- limit.setUTCFullYear(limit.getUTCFullYear()-1);
- const points=[];
- for(const [d,,p] of u.tr){
-   const m=/^(\d{2}|\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/.exec(String(d));
-   if(!m||!(+p>0)||!Number.isFinite(+p))continue;
-   const stamp=Date.UTC(m[1].length===2?2000+Number(m[1]):Number(m[1]),Number(m[2])-1,Number(m[3]));
-   if(new Date(stamp).getUTCMonth()!==Number(m[2])-1)continue;
-   if(stamp>=limit.setUTCHours(0,0,0,0)&&stamp<=Date.now()+32400000)points.push([stamp,+p])
- }
- if(points.length<2||points.length<4&&!cut&&!st)return '';
- const prices=points.map(x=>x[1]),lo=Math.min(...prices),hi=Math.max(...prices),start=Math.min(...points.map(x=>x[0])),end=Math.max(...points.map(x=>x[0]));
- if(start===end)return '';
- const marks=points.map(([t,p])=>`<circle cx="${(8+284*(t-start)/(end-start)).toFixed(2)}" cy="${hi===lo?47:(85-76*(p-lo)/(hi-lo)).toFixed(2)}" r="3.2"/>`).join('');
- const day=t=>new Date(t).toISOString().slice(2,10).replaceAll('-','.');
- return `<figure class="dealSeries"><figcaption>${cut?'최근 실거래':a?.ty==='오피스텔'?'실거래 6개월':'실거래 1년'} <small>${points.length}건 · 전용 ${E.arT(u.ar)}</small></figcaption>${st?`<p class="nt">1년 동안 ${st.n.toLocaleString()}건 · ${kr(st.lo)} ~ ${kr(st.hi)}</p>`:''}
- <div>${kr(hi)}원</div><svg viewBox="0 0 300 94" aria-hidden="true"><path d="M0 9H300 M0 47H300 M0 85H300" stroke="#f0dfd3" fill="none"/><g fill="#443658">${marks}</g></svg>
- <div>${kr(lo)}원</div><footer><span>${day(start)}</span><span>${day(end)}</span></footer></figure>`
+ const cut=window.X_saleCut(a,u.ar,u.tr),st=window.X_yearStat(a,u.ar),F=window.X_floorPick(a);
+ const today=new Date(Date.now()+32400000),end=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate());
+ const all=(u.tr||[]).filter(t=>/^\d{2}\.\d{1,2}\.\d{1,2}$/.test(String(t[0]))&&+t[2]>0&&Number.isFinite(+t[2])&&histDay(t[0])<=end);
+ const L=all.filter(t=>!t[3]&&(!F.min||Number(t[1])>F.min)&&(!F.cut||Number(t[1])<F.cut));
+ const first=L.length?Math.min(...L.map(t=>histDay(t[0]))):end,start=Math.min(first,Date.UTC(today.getUTCFullYear()-1,today.getUTCMonth(),today.getUTCDate()));
+ const head=`<figcaption>실거래 흐름 <small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small></figcaption>`;
+ if(!L.length)return `<figure class="dealSeries long">${head}${seriesPlot([],start,end,'')}<p class="longTap">거래가 없는 까닭${noneQ()}</p></figure>`;
+ const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),S=L.slice().sort((x,y)=>histDay(x[0])-histDay(y[0])),day=S.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),gap=top[2]-last[2];
+ return `<figure class="dealSeries long">${head}
+ <p class="longSay">${L.length===1?'':gap?`최근 거래는 이 기간 최고가보다 <b class="nb">${kr(gap)}원</b> 낮아요 <span class="nb">(${(gap/top[2]*100).toFixed(1)}%)</span>`:'최근 거래가 이 기간 최고가예요'}</p>
+ ${seriesPlot(L,start,end,cut?'최근':'담긴 기간')}
+ <p class="longTap" role="status" data-hint>${L.length>1?'점을 누르면 그 거래가 보여요':''}</p>
+ <dl class="longEnds">${L.length>1?`<div><dt>이 기간 최고가</dt><dd>${histSay(top)}</dd></div>`:''}${gap||L.length===1?`<div><dt>최근 거래</dt><dd>${histSay(last)}</dd></div>`:''}</dl>
+ ${st?`<p class="nt">1년 동안 ${st.n.toLocaleString()}건 · ${kr(st.lo)} ~ ${kr(st.hi)}</p>`:''}
+ <p class="nt">국토교통부 신고 자료예요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래는 뺐어요.${cut?' 거래가 많은 집은 최근 거래만 담겨 있어요.':''}</p></figure>`
 }
 async function drawDealLocation(id,ar){
  const a=byId(id)?.a,box=dlg.querySelector('.dealMap');
@@ -22217,6 +22226,8 @@ html[data-design] body dialog{box-shadow:0 -4px 24px rgba(0,0,0,.12)!important}
 /* 탭을 바꿔도 탭 줄이 제자리에 있게: 본문이 짧아도 창 높이만큼은 차지한다. */
 html[data-design] body #sheet .shMain{min-height:86vh}
 html[data-design] body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea):not(#_):not(#__){font-size:16px!important}
+:is(#x-fd-dlg,#sheet) .long svg .line{fill:none;stroke:#FF8F6B;stroke-width:1.4;stroke-linejoin:round;stroke-opacity:.7}
+:is(#x-fd-dlg,#sheet) .long svg text.none{font-size:13px;fill:#4E5968}
 </style>
 </body>
 </html>
