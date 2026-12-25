@@ -2821,7 +2821,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.454</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 지우기')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.455</p></details></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 휴대전화를 바꿔도<br>찜과 예산이 그대로 남아요.');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 지우기'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2832,7 +2832,7 @@ window.alert=m=>{
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
     socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.454</p></details></section>');
+    '<details class="version"><summary>앱 정보</summary><p>이집볼까 · v105.455</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.454.d2f08c61a7b3';
+  const installed='v105.455.df219450703d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5002,20 +5002,35 @@ function bookBody(w){
  const p=PRO||{},ah=acctBookOf(w),joined=p.acct?.[w]||'';
  return `<div class="bookIn">
    <p class="bookJoined">${joined?'청약통장 가입한 달 <b>'+esc(joined.replace('-','.'))+'</b>':'가입한 달은 아직 없어요. <button type="button" class="link" data-myed="s0">가입한 달 넣기</button>'}</p>
-   <div class="ins2"><label>잔액 (만원)<input data-bookf="bal" inputmode="numeric" value="${ah.bal??''}" placeholder="예: 500"></label><label>매달 넣는 돈 (만원)<input data-bookf="mo" inputmode="numeric" value="${ah.mo??''}" placeholder="예: 25"></label></div>
-   <p class="nt">잔액과 매달 넣는 돈은 이 기기에 저장해요. 공공 인정액은 회차당 25만 원 한도예요.</p>
+   <div class="ins2 book3"><label>잔액 (만원)<input data-bookf="bal" inputmode="numeric" value="${ah.bal??''}" placeholder="예: 500"></label><label>매달 넣는 돈 (만원)<input data-bookf="mo" inputmode="numeric" value="${ah.mo??''}" placeholder="예: 25"></label><label>납입 횟수 (회)<input data-bookf="cnt" inputmode="numeric" value="${ah.cnt??''}" placeholder="예: 120"></label></div>
+   <p class="acctEst" id="acctEst" role="status">${acctEstHTML(ah)}</p>
+   <p class="nt">잔액·매달 넣는 돈·납입 횟수는 이 기기에 저장해요. 공공 인정액은 회차당 25만 원 한도예요.</p>
    <p class="sec" style="margin-top:14px">청약 가점 계산기 <small style="font-weight:500;color:var(--sub)">· 84점 만점</small></p>
    <div class="subCalc">${subSel('nh','무주택 기간',SUB.nh,subOpts('nh'))}${subSel('fam','부양가족 수 (본인 빼고)',SUB.fam,subOpts('fam'))}${subSel('acct','청약통장 가입기간',SUB.acct,subOpts('acct'))}${subSel('spouse','배우자 통장 가입기간 (선택)',SUB.spouse,subOpts('spouse'))}</div>
    <div class="subOut" id="subOut" role="status">${subOut()}</div>
    <p class="nt">배우자 통장 가입기간은 점수의 50%(최대 3점)까지 더하고, 통장 점수 합은 17점 한도예요 · 2024.3.25 시행(주택공급에 관한 규칙 별표1)</p>
  </div>`
 }
+function acctSum(ah){
+ const done=ah&&ah.bal!=null&&ah.mo!=null;
+ return [done?'잔액 '+kr(ah.bal):'',done?'월 '+Number(ah.mo).toLocaleString('ko-KR')+'만':'',ah&&ah.cnt!=null?'납입 '+Number(ah.cnt).toLocaleString('ko-KR')+'회':''].filter(Boolean).join(' · ')
+}
+// 예상 공공 인정액과 1년 뒤 횟수 — 납입 횟수와 매달 넣는 돈을 모두 넣었을 때만 계산하고, 하나라도 없으면 짐작하지 않는다.
+function acctEstHTML(ah){
+ const r=window.HCSubScore?.acctEstimate?.(ah?.cnt,ah?.mo);
+ if(!r)return (ah?.cnt!=null||ah?.mo!=null)?'<span class="acctHint">납입 횟수와 매달 넣는 돈을 모두 넣으면 예상 공공 인정액과 1년 뒤 횟수를 보여 드려요.</span>':'';
+ const parts=['예상 공공 인정액 약 '+r.total.toLocaleString('ko-KR')+'만 원'];
+ if(r.afterYear!=null)parts.push('1년 뒤 약 '+r.afterYear.toLocaleString('ko-KR')+'회');
+ return `<b>${parts.join(' · ')}</b><small>단순 참고 · 실제 인정액은 청약홈 조회 기준</small>`
+}
 document.addEventListener('input',e=>{
  const f=e.target.closest?.('[data-bookf]');if(!f)return;
  const w=iAm();if(!w)return;
  const all={...acctExtra()},cur={...(all[w]||{})},k=f.dataset.bookf,s=String(f.value).replace(/[^\d]/g,'');
  if(s)cur[k]=Number(s);else delete cur[k];
- all[w]=cur;store.set('hc-acct',all)
+ all[w]=cur;store.set('hc-acct',all);
+ const o=document.getElementById('acctEst');if(o)o.innerHTML=acctEstHTML(cur);
+ const sm=f.closest?.('.miFold')?.querySelector('summary small');if(sm)sm.textContent=acctSum(cur)
 });
 document.addEventListener('change',e=>{
  const s=e.target.closest?.('[data-subf]');if(!s)return;
@@ -5475,7 +5490,7 @@ function setupHTML(det=''){
  const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length),acct=!!p.acct?.[w];
  const money=hasInc&&hasAsset?'입력 완료':hasInc?'자산 아직':hasAsset?'연봉 아직':'';
  const ah=acctBookOf(w),acctDone=ah.bal!=null&&ah.mo!=null;
- const acctTxt=[acctDone?'잔액 '+kr(ah.bal):'',acctDone?'월 '+Number(ah.mo).toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' · ');
+ const acctTxt=acctSum(ah);
  const credit=creditLabel();
  let debtN=0;try{debtN=(window.XB_DEBTS?.()||[]).length}catch{}
  const life=[m.goal?'목표':'',m.monthly||zeroSaving(m)?'저축':'',debtN?'대출':''].filter(Boolean);
@@ -8022,7 +8037,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.454';let isAdmin=false;
+const BUILD='v105.455';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20899,14 +20914,14 @@ main.wrap>#pendingNote.pendingChip::after{content:"›";font-size:1.25em;margin-
 #p-us #usv .mySummary small,#p-us #usv .myQuick button{color:#4E485E!important}
 #p-us #usv .myQuick button{min-height:52px;line-height:1.45;white-space:normal;word-break:keep-all}
 #p-us #usv .myQuick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#p-us #usv [data-k="my-compare"]{background:white;border-radius:20px;border:0;padding:0 16px;margin-block:12px 24px;box-shadow:0 6px 20px rgba(43,58,74,.06)}
+#p-us #usv details.more[data-k="my-compare"]{background:white;border-radius:20px;border:0;padding:0 16px;margin-block:12px 24px;box-shadow:0 6px 20px rgba(43,58,74,.06)}
 html[data-design] body #p-us :is(#usv,#x-home-my)>details.more:not([data-k="my-compare"]){background:#fff;border:0;border-radius:14px;margin:0 0 8px;padding:0 16px}
 html[data-design] body #p-us :is(#usv,#x-home-my)>details.more:not([data-k="my-compare"])>summary{min-height:52px;color:#191F28;font-size:15px;font-weight:600}
 html[data-design] body #p-us #usv>#supportMenu{background:#fff;border:0;border-radius:14px;margin:0 0 8px;padding:0 16px;min-height:52px;font-size:15px;font-weight:600}
 html[data-design] body #p-us .hpl button{background:#fff;border:0}#p-us .hpl{margin:0 0 8px}#p-us .more>summary .sbd{margin-left:8px}
-#p-us #usv [data-k="my-compare"]>summary{padding-block:16px;color:#211D2C;white-space:normal;line-height:1.5}
-#p-us #usv [data-k="my-compare"][open]{padding:0 0 16px;background:transparent;box-shadow:none}
-#p-us #usv [data-k="my-compare"][open]>summary{padding-inline:16px;background:var(--sec-soft);border-radius:14px}
+#p-us #usv details.more[data-k="my-compare"]>summary{padding-block:16px;color:#211D2C;white-space:normal;line-height:1.5}
+#p-us #usv details.more[data-k="my-compare"][open]{padding:0 0 16px;background:transparent;box-shadow:none}
+#p-us #usv details.more[data-k="my-compare"][open]>summary{padding-inline:16px;background:var(--sec-soft);border-radius:14px}
 #p-us #usv :focus-visible,main.wrap>#pendingNote:focus-visible{outline:3px solid #211D2C;outline-offset:-3px}
 </style>
 <style>
@@ -21433,7 +21448,7 @@ body .entryPhase.unknown{background:#ECEEF2;color:#4E485E}
 #p-us #usv .myQuick button:nth-child(4) svg{background:#fff1c9;stroke:#805300}
 #p-us #usv .mySummary h3{font-size:1.1875rem;color:var(--plum);border-left:5px solid var(--peach);padding-left:10px}
 #p-us #usv .mySummary button small,#p-us #usv .myr small{color:#4e485e;font-size:var(--label)}
-#p-us #usv [data-k="my-compare"]>summary{display:block;color:#211d2c;font-size:var(--normal);overflow-wrap:anywhere}
+#p-us #usv details.more[data-k="my-compare"]>summary{display:block;color:#211d2c;font-size:var(--normal);overflow-wrap:anywhere}
 #p-us #usv .budgetHelp{display:block;font-size:var(--label);font-weight:500;color:#4e485e;margin-top:3px}
 #p-us #usv :is([data-k="my-bk"],[data-k="my-rb"],[data-k="my-flow"])>summary{min-height:52px;white-space:normal;overflow-wrap:anywhere}
 </style>
@@ -22786,12 +22801,12 @@ html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miNext>.miGo>i{width:
 html[data-design] body main #usv .myInfo:not(#_):not(#__)>button:not(.miNext),html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miFold>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;column-gap:12px;align-items:center;width:100%;min-height:64px!important;margin:0;padding:10px 2px!important;border:0;border-radius:0;border-top:1px solid #F1EEEA;background:none;box-shadow:none;color:#211D2C;font-size:15px;font-weight:650;line-height:1.45;text-align:left;list-style:none;cursor:pointer}
 html[data-design] body main #usv .myInfo>.miFold>summary::-webkit-details-marker{display:none}
 html[data-design] body main #usv .myInfo>.miFold>summary::after{display:none}
-html[data-design] body main #usv :is(.myInfo>button:not(.miNext),.myInfo>.miFold>summary)>i{grid-row:1/3;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--mi-cream);color:var(--mi-deep)}
-html[data-design] body main #usv :is(.myInfo>button:not(.miNext),.myInfo>.miFold>summary)>i svg{width:20px;height:20px}
+html[data-design] body main #usv .myInfo>button:not(.miNext)>i,html[data-design] body main #usv .myInfo>.miFold>summary>i{grid-row:1/3;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--mi-cream);color:var(--mi-deep);flex-shrink:0}
+html[data-design] body main #usv .myInfo>button:not(.miNext)>i svg,html[data-design] body main #usv .myInfo>.miFold>summary>i svg{width:20px;height:20px}
 html[data-design] body main #usv .myInfo>:is(button,details)>span,html[data-design] body main #usv .myInfo>.miFold>summary>span{grid-column:2;min-width:0;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-design] body main #usv :is(.myInfo>button:not(.miNext),.myInfo>.miFold>summary):not(#_):not(#__)>small{grid-column:2;display:block;align-self:start;margin:0;color:#4E485E;font-size:13px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-design] body main #usv :is(.myInfo>button:not(.miNext),.myInfo>.miFold>summary)>span:only-of-type:not(:has(+small)){grid-row:1/3;align-self:center}
-html[data-design] body main #usv :is(.myInfo>button:not(.miNext),.myInfo>.miFold>summary)>b{grid-column:3;grid-row:1/3;justify-self:end;color:#8B8597;font-size:20px;font-weight:500;transition:transform .15s}
+html[data-design] body main #usv .myInfo>button:not(.miNext):not(#_):not(#__)>small,html[data-design] body main #usv .myInfo>.miFold>summary:not(#_):not(#__)>small{grid-column:2;display:block;align-self:start;margin:0;color:#4E485E;font-size:13px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-design] body main #usv .myInfo>button:not(.miNext)>span:only-of-type:not(:has(+small)),html[data-design] body main #usv .myInfo>.miFold>summary>span:only-of-type:not(:has(+small)){grid-row:1/3;align-self:center}
+html[data-design] body main #usv .myInfo>button:not(.miNext)>b,html[data-design] body main #usv .myInfo>.miFold>summary>b{grid-column:3;grid-row:1/3;justify-self:end;color:#8B8597;font-size:20px;font-weight:500;transition:transform .15s;flex-shrink:0}
 html[data-design] body main #usv .myInfo>.miFold[open]>summary>b{transform:rotate(90deg)}
 html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miFold{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important}
 html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miFold>summary{background:none!important;border-radius:0!important;white-space:nowrap}
@@ -22808,7 +22823,7 @@ html[data-design] body main #usv .myInfo:not(#_):not(#__)>.miNext.done b{color:#
 @media(prefers-reduced-motion:reduce){html[data-design] body main #usv .myInfo b{transition:none}}
 /* 마이정보: 필수·선택 구분, 건너뛰기 단추 */
 html[data-design] body main #usv .myInfo .miNext>.miGo{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;word-break:keep-all;cursor:pointer}
-html[data-design] body main #usv .myInfo .miNext>.miSkip{flex:none;align-self:center;min-height:44px;padding:0 12px;border:1px solid var(--mi-apricot);border-radius:999px;background:#fff;color:var(--mi-deep);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+html[data-design] body main #usv .myInfo .miNext>.miSkip{flex:none;flex-shrink:0;align-self:center;min-height:44px;padding:0 12px;border:1px solid var(--mi-apricot);border-radius:999px;background:#fff;color:var(--mi-deep);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 html[data-design] body main #usv .myInfo .miGrp{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px;margin:14px 2px 0;padding:0 0 2px;color:#4E485E;font-size:13px;font-weight:500;line-height:1.5;word-break:keep-all}
 html[data-design] body main #usv .myInfo .miGrp b{color:var(--mi-deep);font-size:14px;font-weight:700}
 html[data-design] body main #usv .myInfo .miTag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:13px;font-style:normal;font-weight:700;line-height:1.55;vertical-align:1px}
@@ -22854,6 +22869,7 @@ html[data-design] body main #usv .myInfo .insNote{margin:2px 0 0;color:#8B8597;f
 html[data-design] body main #usv .myInfo .miAll{margin:0;padding:0;border:0}
 html[data-design] body main #usv .myInfo .miAll>summary{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 2px;border-top:1px solid #F1EEEA;cursor:pointer;list-style:none;color:#211D2C;font-size:15px;font-weight:650}
 html[data-design] body main #usv .myInfo .miAll>summary::-webkit-details-marker{display:none}
+html[data-design] body main #usv .myInfo .miAll>summary::after{content:none!important;display:none!important}
 html[data-design] body main #usv .myInfo .miAll>summary>span{flex:1;min-width:0}
 html[data-design] body main #usv .myInfo .miAll>summary b{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:var(--mi-cream);box-shadow:inset 0 0 0 1px var(--mi-apricot);color:var(--mi-deep);font-size:13px;font-weight:700;vertical-align:1px}
 html[data-design] body main #usv .myInfo .miAll>summary i{font-style:normal;color:#8B8597;font-size:15px;transition:transform .15s}
@@ -22861,18 +22877,26 @@ html[data-design] body main #usv .myInfo .miAll[open]>summary i{transform:rotate
 html[data-design] body main #usv .myInfo .miRows>button,html[data-design] body main #usv .myInfo .miRows>.miFold>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;column-gap:12px;align-items:center;width:100%;min-height:64px!important;margin:0;padding:10px 2px!important;border:0;border-radius:0;border-top:1px solid #F1EEEA;background:none;box-shadow:none;color:#211D2C;font-size:15px;font-weight:650;line-height:1.45;text-align:left;list-style:none;cursor:pointer}
 html[data-design] body main #usv .myInfo .miRows>.miFold>summary::-webkit-details-marker{display:none}
 html[data-design] body main #usv .myInfo .miRows>.miFold>summary::after{display:none}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>i{grid-row:1/3;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--mi-cream);color:var(--mi-deep)}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>i svg{width:20px;height:20px}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>span{grid-column:2;min-width:0;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>small{grid-column:2;display:block;align-self:start;margin:0;color:#4E485E;font-size:13px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>span:only-of-type:not(:has(+small)){grid-row:1/3;align-self:center}
-html[data-design] body main #usv .myInfo .miRows>:is(button,.miFold>summary)>b{grid-column:3;grid-row:1/3;justify-self:end;color:#8B8597;font-size:20px;font-weight:500;transition:transform .15s}
+html[data-design] body main #usv .myInfo .miRows>button>i,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>i{grid-row:1/3;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--mi-cream);color:var(--mi-deep);flex-shrink:0}
+html[data-design] body main #usv .myInfo .miRows>button>i svg,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>i svg{width:20px;height:20px}
+html[data-design] body main #usv .myInfo .miRows>button>span,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>span{grid-column:2;min-width:0;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-design] body main #usv .myInfo .miRows>button>small,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>small{grid-column:2;display:block;align-self:start;margin:0;color:#4E485E;font-size:13px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-design] body main #usv .myInfo .miRows>button>span:only-of-type:not(:has(+small)),html[data-design] body main #usv .myInfo .miRows>.miFold>summary>span:only-of-type:not(:has(+small)){grid-row:1/3;align-self:center}
+html[data-design] body main #usv .myInfo .miRows>button>b,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>b{grid-column:3;grid-row:1/3;justify-self:end;color:#8B8597;font-size:20px;font-weight:500;transition:transform .15s;flex-shrink:0}
 html[data-design] body main #usv .myInfo .miRows>.miFold[open]>summary>b{transform:rotate(90deg)}
 html[data-design] body main #usv .myInfo .miRows>.miFold{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important}
 html[data-design] body main #usv .myInfo .miRows>.miFold>summary{background:none!important;border-radius:0!important;white-space:nowrap}
 html[data-design] body main #usv .myInfo .miRows>.miGrp:first-child{margin-top:4px}
-/* 청약통장 잔액·월 납입 + 청약 가점 계산기 */
+/* 청약통장 잔액·월 납입·납입 횟수 + 청약 가점 계산기 */
 html[data-design] body main #usv .myInfo .bookIn{display:grid;gap:8px}
+html[data-design] body main #usv .myInfo .bookIn .book3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+html[data-design] body main #usv .myInfo .bookIn .book3 label{min-width:0;align-content:end}
+html[data-design] body main #usv .myInfo .bookIn .book3 input{width:100%;box-sizing:border-box}
+html[data-design] body main #usv .myInfo .acctEst{margin:0;font-size:14px;line-height:1.5;color:#211D2C;word-break:keep-all}
+html[data-design] body main #usv .myInfo .acctEst:empty{display:none}
+html[data-design] body main #usv .myInfo .acctEst b{font-weight:650}
+html[data-design] body main #usv .myInfo .acctEst small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:#4E485E}
+html[data-design] body main #usv .myInfo .acctEst .acctHint{font-size:13px;color:#4E485E}
 html[data-design] body main #usv .myInfo .bookJoined{margin:0;color:#4E485E;font-size:14px;line-height:1.5}
 html[data-design] body main #usv .myInfo .subCalc{display:grid;gap:8px}
 html[data-design] body main #usv .myInfo .subCalc label{display:grid;gap:3px;font-size:13px;color:#4E485E}

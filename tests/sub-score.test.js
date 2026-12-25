@@ -45,3 +45,23 @@ test('합계: 84점 만점', () => {
   const r = S.score({ noHouse: 5, family: 2, acct: 6 });
   A.deepEqual(r, { nohouse: 12, family: 15, acct: 8, total: 35, max: 84 });
 });
+
+test('납입 횟수·매달 넣는 돈: 예상 공공 인정액 = min(월 납입액, 25) × 횟수, 1년 뒤는 +12회', () => {
+  A.equal(typeof S.acctEstimate, 'function');
+  A.deepEqual(S.acctEstimate(120, 25), { per: 25, total: 3000, afterYear: 132 });
+  A.deepEqual(S.acctEstimate(120, 10), { per: 10, total: 1200, afterYear: 132 });
+  A.deepEqual(S.acctEstimate(100, 30), { per: 25, total: 2500, afterYear: 112 }); // 25만 원 넘는 몫은 인정 안 함
+  A.deepEqual(S.acctEstimate(60, 0), { per: 0, total: 0, afterYear: null });     // 월 납입액 0이면 1년 뒤 횟수 없음
+});
+
+test('납입 횟수·매달 넣는 돈: 하나라도 없으면 짐작하지 않고 null', () => {
+  A.equal(S.acctEstimate(120, null), null);
+  A.equal(S.acctEstimate(null, 25), null);
+  A.equal(S.acctEstimate(null, null), null);
+  A.equal(S.acctEstimate('', 25), null);
+  A.equal(S.acctEstimate(undefined, undefined), null);
+  A.equal(S.acctEstimate(-1, 25), null);
+  A.equal(S.acctEstimate(120, -5), null);
+  A.equal(S.acctEstimate(NaN, 25), null);
+  A.deepEqual(S.acctEstimate('120', '25'), { per: 25, total: 3000, afterYear: 132 }); // 입력칸 문자열도 받음
+});

@@ -24,6 +24,25 @@ test('청약 가점 계산기: 공식 문구와 84점 만점 안내', () => {
   A.ok(html.includes('data-bookf="bal"') && html.includes('data-bookf="mo"'));
 });
 
+test('마이정보 행: 접는 줄도 단추 줄과 같은 3칸 그리드 + 화살표 하나', () => {
+  A.ok(html.includes('.miRows>button>i,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>i{'));
+  A.ok(html.includes('.miRows>button>b,html[data-design] body main #usv .myInfo .miRows>.miFold>summary>b{'));
+  A.ok(html.includes('.miAll>summary::after{content:none!important;display:none!important}'));
+  A.ok(html.includes('.miAll>summary::-webkit-details-marker{display:none}'));
+  A.ok(html.includes('.miNext>.miSkip{flex:none;flex-shrink:0;'));
+  A.ok(!html.includes('.miRows>:is(button,.miFold>summary)'));
+  A.ok(html.includes('#p-us #usv details.more[data-k="my-compare"]>summary{display:block'));
+});
+
+test('청약통장 납입 횟수: 입력칸·예상 공공 인정액·1년 뒤 횟수·단순 참고 문구', () => {
+  A.ok(html.includes('data-bookf="cnt"') && html.includes('납입 횟수 (회)'));
+  A.ok(html.includes('예상 공공 인정액 약 '));
+  A.ok(html.includes('단순 참고 · 실제 인정액은 청약홈 조회 기준'));
+  A.ok(html.includes("'1년 뒤 약 '"));
+  A.ok(html.includes('acctEstimate') && html.includes('acctEstHTML'));
+  A.ok(html.includes('id="acctEst"'));
+});
+
 test('지도 ↔ 목록 스크롤 분리 + 지도 넓게/목록 넓게', () => {
   A.ok(html.includes("document.body.classList.toggle('mapView',mv)"));
   A.ok(html.includes('body.mapView #p-apt{position:fixed'));
