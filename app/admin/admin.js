@@ -961,6 +961,12 @@ async function asker(r){
 }
 function edit(doc){
  active=doc;const r=doc.data();asker(r);text('who',label(r.uid)+' · '+when(r.at));text('question',r.text);
+ // 입점·광고 문의는 어떤 곳인지, 연락처, 첨부 파일을 함께 보인다.
+ if(r.biz){const q=$('question');q.replaceChildren(el('p',(r.kind==='shop'?'입점 문의':'광고·제휴 문의')+' · '+(r.org||'')),el('p','연락처 '+(r.tel||'없음')),el('p',r.body||r.text));q.lastChild.style.whiteSpace='pre-wrap';
+  if(r.file?.n>0){const b=el('button','첨부 파일 받기 · '+r.file.name+' ('+Math.max(1,Math.round(r.file.size/1024)).toLocaleString('ko-KR')+'KB)');b.type='button';
+   b.onclick=async()=>{b.disabled=true;try{let d='';for(let i=0;i<r.file.n;i++){const c=await timed(db.doc('reports/'+doc.id+'_f'+i).get(server),30000);if(!c.exists)throw 0;d+=c.data().d}
+     const bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:r.file.type||'application/octet-stream'}));a.download=r.file.name||'첨부';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    catch{message('첨부 파일을 받지 못했습니다. 대표 관리자 계정으로 다시 눌러 주세요.',true)}b.disabled=false};q.append(b)}}
  $('state').value=r.st;$('reply').value=r.reply||'';text('error','');
  if(kept?.id===doc.id){$('reply').value=kept.reply;$('state').value=kept.st}kept=null;$('view').showModal();
  // 답을 적으면 답변 완료로 바꿔 둔다. 직접 고른 상태는 건드리지 않고, 답을 지우면 처음 상태로 돌린다.
