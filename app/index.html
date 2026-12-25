@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.468.c25d32a23d2d';
+  const installed='v105.469.25cbd3e3a0d7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4384,7 +4384,7 @@ function coldHTML(a,c){
  const dup=window.X_dupNotice?.(a)||'',rules=dup+coldRules(a)+coldKind(a);if(!L.length&&!v?.n&&!rules)return '';
  const say={dear:'비슷한 집보다 비싸요',cheap:'비슷한 집보다 싸요',even:'비슷한 집과 값이 비슷해요',odd:'비슷한 집 실거래'}[v?.k];
  return '<section class="coldBox"><h3>조심할 점</h3>'+dup+(L.length?'<ul>'+L.map(t=>'<li>'+nbs(t)+'</li>').join('')+'</ul>':rules?'':'<p class="nt">자료에서 눈에 띄는 점은 찾지 못했어요. 집 상태는 직접 확인하세요.</p>')+coldRules(a)+coldKind(a)+
-  (say?'<details class="more" data-k="cold-near"'+(OPEN.has('cold-near')?' open':'')+'><summary>'+say+' <span class="pk">'+v.n+'곳</span></summary><div class="mb">'+v.L.slice().sort((p,q)=>p.t[2]-q.t[2]).map(x=>'<p class="coldRow"><span>'+esc(complexFor(x.a)?.alias[0]||x.a.n)+'<small>전용 '+arT(x.ar)+' · '+x.yr+'년 · '+day4(x.t[0])+' · '+x.t[1]+'층</small></span><b>'+kr(x.t[2])+'</b></p>').join('')+'<p class="nt">이 집은 '+kr(c.P)+'으로 비교했어요. '+(v.same?'같은 동':'반경 3km 안')+', 100세대 이상, 비슷한 면적과 지은 해의 최근 여섯 달 중개 거래예요. 5% 안쪽 차이는 세지 않았어요. 국토교통부 신고</p></div></details>':'')+
+  (say?'<details class="more" data-k="cold-near"'+(OPEN.has('cold-near')?' open':'')+'><summary>'+say+' <span class="pk">'+v.n+'곳</span></summary><div class="mb">'+v.L.slice().sort((p,q)=>p.t[2]-q.t[2]).map(x=>'<p class="coldRow"><span>'+esc(complexFor(x.a)?.alias[0]||x.a.n)+'<small>전용 '+arT(x.ar)+' · '+x.yr+'년 · '+day4(x.t[0])+' · '+x.t[1]+'층</small></span><b>'+kr(x.t[2])+'</b></p>').join('')+'<p class="nt">'+(v.same?'같은 동':'반경 3km 안')+' · 100세대 이상 · 비슷한 면적과 지은 해 · 최근 여섯 달 중개 거래 · 국토교통부 신고</p></div></details>':'')+
   (z&&(z.uns.heavy||z.sup.heavy)?'<p class="nt">인구에 비해 전국에서 많은 쪽 20%에 들어요. '+[z.uns.heavy?'안 팔린 새 집 '+z.uns.n.toLocaleString()+'채('+day(I?.unsold?.asOf)+', 국토교통부)':'',z.sup.heavy?'두 해 동안 입주 '+z.sup.n.toLocaleString()+'세대('+day(I?.supply?.asOf)+', 한국부동산원)':''].filter(Boolean).join(', ')+'</p>':'')+'</section>'
 }
 window.X_cold=a=>{try{return coldHTML(a,aClass(a))}catch(e){console.error(e);return ''}};
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.468';let isAdmin=false;
+const BUILD='v105.469';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9717,7 +9717,7 @@ const priceLinks=a=>{
 };
 window.X_realPrice=(a,edit)=>{
  const k=kbIn(a),day=k&&fairSaved(a).at.kb;
- return '<section class="realPrice"><h3>'+(k?'입력한 KB시세 '+kr(k):'KB시세와 호가는 직접 확인해 주세요')+'</h3><p>'+(k?(day?day+'에 입력했어요. ':'')+'KB시세는 바뀌니 계약 전에 다시 확인하세요.':'앱에는 신고된 실거래만 있어요. 실제 KB시세, 호가와 다를 수 있어요.')+'</p>'+priceLinks(a)+(edit?'<button type="button" class="subGo" data-real-in>'+(k?'값 고치기':'확인한 값 입력하기')+'</button>':'')+'</section>'
+ return '<section class="realPrice"><h3>'+(k?'입력한 KB시세 '+kr(k):'앱에는 신고된 실거래만 있어요')+'</h3>'+(k?'<p>'+(day?day+'에 입력했어요. ':'')+'계약 전에 다시 확인하세요.</p>':'')+priceLinks(a)+(edit?'<button type="button" class="subGo" data-real-in>'+(k?'값 고치기':'확인한 값 입력하기')+'</button>':'')+'</section>'
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-real-in]');if(!b)return;
@@ -23411,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.468: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.469: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
