@@ -120,6 +120,70 @@ test('화면에 보험 입력칸이 이어져 있다', () => {
   A.ok(/id="insText"[^>]*>/.test(html));
 });
 
+test('Firestore 저장: 배열 안의 배열(g)을 JSON 글자로 바꾸고, 구 형식·새 형식 모두 읽는다', () => {
+  const P = I.parseText('메리츠화재 예시 어린이보험2101 월 100,000원 12/360회 비갱신\n암 5,000만 · 뇌졸중 3,000만');
+  const ins = { '나': { pol: P }, at: 1 };
+  A.ok(Array.isArray(P[0].g[0][1][0]), '화면이 쓰는 모양은 배열 안의 배열이다');
+  const st = I.toStore(ins);
+  // Firestore가 거부하는 배열 안의 배열이 하나도 없어야 한다
+  const nested = (v) => Array.isArray(v) ? (v.some(Array.isArray) || v.some(nested)) : (v && typeof v === 'object' ? Object.values(v).some(nested) : false);
+  A.equal(nested(st), false);
+  A.equal(typeof st['나'].pol[0].g, 'string');
+  A.ok(st['나'].pol[0].g.includes('암'));
+  // 저장 → 다시 읽기 왕복
+  const back = I.fromStore(st);
+  A.deepEqual(I.covItems(back['나'].pol[0]).map(x => [x[0], x[1]]), [['암', 5000], ['뇌졸중', 3000]]);
+  A.equal(I.coverageText(back['나'].pol[0]), '암 5,000만 · 뇌졸중 3,000만');
+  // 예전에 저장된 구 형식(배열 안의 배열)도 그대로 읽는다
+  const old = I.fromStore({ '나': { pol: [{ co: '메리츠화재', nm: '예시', g: P[0].g }] } });
+  A.deepEqual(I.covItems(old['나'].pol[0]).map(x => [x[0], x[1]]), [['암', 5000], ['뇌졸중', 3000]]);
+  // g가 JSON 글자로만 저장된 자료도 읽는다
+  A.deepEqual(I.covItems({ g: st['나'].pol[0].g }).map(x => x[0]), ['암', '뇌졸중']);
+  A.ok(html.includes('.set(H.toStore(cur))'), 'Firestore에는 배열 안의 배열을 뺀 사본을 보낸다');
+  A.ok(html.includes('H.fromStore(raw)') && html.includes('window.HCIns.fromStore(raw)') && html.includes('window.HCIns.fromStore(j.ins)'));
+});
+
+test('보장 칸: 콜론과 값이 함께 있는 자료 줄은 표 머리줄로 버리지 않는다', () => {
+  const row = '보험사: 메리츠화재 | 상품명: 예시 어린이보험 | 월 보험료: 20,000원 | 납입: 72/360회 | 갱신 여부: 비갱신 | 보장: 암 5,000만, 뇌졸중 3,000만';
+  const P = I.parseText([
+    '| 보험사 | 상품명 | 월 보험료 | 보장 | 갱신 여부 |',
+    '| --- | --- | --- | --- | --- |',
+    row
+  ].join('\n'));
+  A.equal(P.length, 1);
+  A.equal(P[0].co, '메리츠화재');
+  A.equal(P[0].nm, '예시 어린이보험');
+  A.equal(P[0].mo, 20000);
+  A.equal(P[0].paid, 72); A.equal(P[0].tot, 360);
+  A.equal(P[0].renew, '비갱신');
+  A.deepEqual(I.covItems(P[0]).map(x => [x[0], x[1]]), [['암', 5000], ['뇌졸중', 3000]]);
+});
+
+test('보장 항목 이름: / 와 () 안의 글자를 자르지 않는다', () => {
+  const c = I.parseCoverage('골드/간접충전 3,000만 · 도수/충격파/증식 500만 · 비급여MRI/MRA 1,000만 · 수술비(1~7종) 3,000만 · 입원일당(1일) 3만');
+  A.deepEqual(c.map(x => [x[0], x[1]]), [
+    ['골드/간접충전', 3000], ['도수/충격파/증식', 500], ['비급여MRI/MRA', 1000], ['수술비(1~7종)', 3000], ['입원일당(1일)', 3]
+  ]);
+  // 금액 뒤에 바로 붙은 ( 와 / 는 여전히 다음 항목의 시작이다
+  A.deepEqual(I.parseCoverage('암 5,000만(유사암 1,000만) · 뇌졸중 3,000만/뇌혈관 1,000만').map(x => [x[0], x[1]]),
+    [['암', 5000], ['유사암', 1000], ['뇌졸중', 3000], ['뇌혈관', 1000]]);
+});
+
+test('저장할 때 보장 칸을 고치지 않았으면 읽어 둔 보장을 지킨다', () => {
+  const P = I.parseText('메리츠화재 예시 어린이보험2101 월 100,000원\n암 5,000만 · 뇌졸중 3,000만');
+  const def = I.coverageText(P[0]);
+  // 붙여넣기로 읽은 보험은 아직 저장 목록에 없다 → 기본값 그대로면 초안의 보장을 살린다
+  A.deepEqual(I.savedCoverage(def, def, P[0]), P[0].g);
+  A.deepEqual(I.savedCoverage('', def, P[0]), [], '사용자가 다 지웠으면 비운다');
+  A.deepEqual(I.savedCoverage('암 6,000만', def, P[0]), [['보장', [['암', 6000, '']]]], '고친 글은 다시 읽는다');
+  A.deepEqual(I.savedCoverage(def, def, null), [['보장', [['암', 5000, ''], ['뇌졸중', 3000, '']]]], '초안이 없으면 기본값 글에서 읽는다');
+  A.ok(html.includes('H.savedCoverage(covTxt,covEl?.defaultValue,src)'));
+});
+
+test('보장 입력 칸은 화면에 보인다(전역 textarea 숨김을 덮는다)', () => {
+  A.ok(html.includes('.insList .insPf textarea,html[data-design] body main #usv .myInfo .insPf textarea{display:block'));
+});
+
 test('다크모드 캡처: 평균 밝기 120 미만이면 반전·흑백 대비 보정 (어두운 바탕의 밝은 글 → 흰 바탕의 검은 글)', () => {
   A.equal(I.DARK_AVG, 120);
   A.ok(I.luma(0, 0, 0) < 1 && I.luma(255, 255, 255) > 254);

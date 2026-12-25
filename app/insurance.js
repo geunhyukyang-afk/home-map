@@ -170,6 +170,8 @@
   }
 
   // "암 5,000만(유사암 1,000만) · 뇌졸중 3,000만/뇌혈관 1,000만" → [['암',5000,''], ['유사암',1000,''], ...]
+  // 이름 안의 / 와 () 는 이름의 일부다: "골드/간접충전", "도수/충격파/증식", "비급여MRI/MRA", "수술비(1~7종)"
+  // 금액 뒤에 바로 붙은 ( 나 / 는 다음 항목의 시작으로 보고 앞쪽에서만 떼어 낸다.
   function parseCoverage(t) {
     t = String(t || '');
     const out = [], seen = new Set();
@@ -178,7 +180,7 @@
     while ((m = re.exec(t))) {
       const before = t.slice(prev, m.index);
       prev = re.lastIndex;
-      let name = before.split(/[·•,\/|()\n\r;:：]/).pop().replace(/^[\s:\-–~`*]+/, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+      let name = before.split(/[·•,|;\n\r:：]/).pop().replace(/^[\s\-–~`*()\[\]\/·•,|;:：]+/, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
       name = name.replace(/^(?:핵심\s*보장|보장\s*항목|보장)\s*/, '').trim();
       if (!name || name.length > 24) continue;
       if (/보험료|납입|총액|합계|계약\s*\d/.test(name)) continue;
@@ -193,15 +195,76 @@
     return out;
   }
 
+  // 보장 항목 저장 모양은 [['보장', [[이름, 금액, 메모], ...]]] 하나다.
+  // Firestore는 배열 안의 배열을 받지 않으므로, 저장할 때만 g를 JSON 글자로 바꾼다(toStore).
+  // 예전 자료(배열 안의 배열) · JSON 글자 · 평평한 객체 {groups:[{name,items:[{k,v,note}]}]} 모두 이 모양으로 맞춘다.
+  function normG(g) {
+    if (typeof g === 'string') { try { g = JSON.parse(g) } catch (e) { g = [] } }
+    if (!g) return [];
+    if (!Array.isArray(g) && typeof g === 'object') {
+      const gs = Array.isArray(g.groups) ? g.groups : (Array.isArray(g.items) ? [{ name: '보장', items: g.items }] : []);
+      g = gs.map(x => [x.name || '보장', (x.items || []).map(it => Array.isArray(it) ? it : [it.k || it.name || '', it.v != null ? it.v : (it.amount != null ? it.amount : null), it.note || ''])]);
+    }
+    if (!Array.isArray(g)) return [];
+    if (g.some(x => Array.isArray(x) && Array.isArray(x[1]))) {
+      return g.filter(x => Array.isArray(x) && Array.isArray(x[1])).map(([n, items]) => [n || '보장', items.filter(Array.isArray).map(it => [it[0], it[1], it[2] || ''])]);
+    }
+    if (g.length && Array.isArray(g[0]) && !Array.isArray(g[0][1])) return [['보장', g.map(it => [it[0], it[1], it[2] || ''])]];
+    return [];
+  }
+
   function covItems(p) {
     const out = [];
-    (p && p.g || []).forEach(g => { if (g && Array.isArray(g[1])) g[1].forEach(it => { if (it && it[0]) out.push(it) }); });
+    normG(p && p.g).forEach(g => { if (g && Array.isArray(g[1])) g[1].forEach(it => { if (it && it[0]) out.push(it) }); });
     return out;
   }
 
   function setCovItems(p, items) {
     p.g = items && items.length ? [['보장', items]] : [];
     return p;
+  }
+
+  // Firestore에 넣을 수 있는 모양으로 바꾼다. 배열 안의 배열(g)은 JSON 글자로 만든다.
+  function toStore(ins) {
+    const cur = JSON.parse(JSON.stringify(ins || {}));
+    for (const w of Object.keys(cur)) {
+      const I = cur[w];
+      if (!I || typeof I !== 'object' || !Array.isArray(I.pol)) continue;
+      I.pol = I.pol.map(p => {
+        if (!p || typeof p !== 'object') return p;
+        const q = { ...p };
+        if (q.g !== undefined) q.g = JSON.stringify(normG(q.g));
+        return q;
+      });
+    }
+    return cur;
+  }
+
+  // Firestore나 기기에 저장된 값을 화면이 쓰는 모양으로 되돌린다. 구 형식과 새 형식 모두 읽는다.
+  function fromStore(data) {
+    const cur = JSON.parse(JSON.stringify(data || {}));
+    for (const w of Object.keys(cur)) {
+      const I = cur[w];
+      if (!I || typeof I !== 'object' || !Array.isArray(I.pol)) continue;
+      I.pol = I.pol.map(p => {
+        if (!p || typeof p !== 'object') return p;
+        return { ...p, g: normG(p.g) };
+      });
+    }
+    return cur;
+  }
+
+  // 저장할 때 보장 칸: 고치지 않은 칸(value===defaultValue)은 초안에서 읽어 둔 보장을 그대로 지킨다.
+  // (붙여넣기로 막 읽은 보험은 아직 저장 목록(base)에 없어서 applyEdits가 이어 받지 못한다.)
+  function savedCoverage(covTxt, defTxt, srcPolicy) {
+    const txt = String(covTxt == null ? '' : covTxt).trim(), def = String(defTxt == null ? '' : defTxt).trim();
+    if (txt && txt === def) {
+      const it = covItems(srcPolicy);
+      if (it.length) return [['보장', it]];
+    }
+    if (!txt) return [];
+    const c = parseCoverage(txt);
+    return c.length ? [['보장', c]] : [];
   }
 
   // "5,000만" 처럼 다시 적는다. (편집 칸에 보여 줄 때)
@@ -290,7 +353,9 @@
       if (raw.includes('|')) {
         const cells = raw.split('|').map(s => s.trim()).filter(Boolean);
         if (cells.length >= 2) {
-          const isHeader = /(보험사|상품명)/.test(raw) && /(보험료|보장|납입|갱신)/.test(raw);
+          // 머리줄은 이름표만 늘어놓은 줄이다. 콜론(:)이나 숫자·원·회 값이 있으면 값이 든 자료 줄이므로 버리지 않는다.
+          const isHeader = /(보험사|상품명)/.test(raw) && /(보험료|보장|납입|갱신)/.test(raw)
+            && !/[:：]/.test(raw) && !/[0-9]/.test(raw) && !/(원|회|만|억)/.test(raw);
           if (isHeader) { flush(); continue; }
           const row = cells.join(' · ');
           if (HAS_CO(row) || HAS_MONTHLY(row)) {
@@ -406,7 +471,8 @@
 
   return {
     parseText, parseCoverage, amountToMan, maskSensitive, mergePolicies, applyEdits,
-    policyKey, samePolicy, coverageText, covItems, findCompany, findProduct, findMonthly,
+    policyKey, samePolicy, coverageText, covItems, normG, toStore, fromStore, savedCoverage,
+    findCompany, findProduct, findMonthly,
     findPaid, findRenew, findDates, readImage, prepForOcr, luma, invertLevel, DARK_AVG, COMPANIES
   };
 });
