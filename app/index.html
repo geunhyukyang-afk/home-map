@@ -3539,7 +3539,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.466.1447e12a8a53';
+  const installed='v105.467.c5a03e6015ad';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8166,7 +8166,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.466';let isAdmin=false;
+const BUILD='v105.467';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9478,6 +9478,7 @@ function aClass(a){
   const bad=[],unk=[],[lo,hi]=aRange(a);
   if(mixOff(a))bad.push(a.mx?'오피스텔과 함께 있는 건물':'오피스텔이 없는 건물');
   if(AF.hh){if(!(a.hh>0))unk.push('세대수 확인');else if(a.hh<AF.hh)bad.push(AF.hh.toLocaleString()+'세대보다 작은 단지')}
+  if(AF.pk){const n=+a.park;if(!(n>0))unk.push('주차 대수 확인');else if(n<AF.pk)bad.push('주차 한 집에 '+n+'대')}
   if(AF.yr){if(!a.yr)unk.push('준공 연도 확인');else if(now.getFullYear()-a.yr>AF.yr)bad.push('지은 지 '+AF.yr+'년 넘음')}
   if(AFX().heat){const h=a.heat||'';if(!h)unk.push('난방 확인');else if(AFX().heat===2){if(!/^지역/.test(h))bad.push(/^개별/.test(h)?'개별난방':'난방 방식 다름')}else if(!/^개별/.test(h))bad.push(/^(지역|중앙)/.test(h)?'지역난방':'난방 방식 다름')}
 
@@ -10223,7 +10224,7 @@ function areaName(){
  return same(areaNear('home'))?'사는 곳 근처':same(areaNear('work'))?'직장 근처':(t=>/구$/.test(t)&&!/시 /.test(sel[0])?sel[0]:t)(sel[0].replace(/(특별자치시|특별자치도|특별시|광역시)$/,'').split(' ').at(-1))+(sel.length>1?' 외 '+(sel.length-1):'')
 }
 // 지금 걸려 있는 조건의 수. 예산을 줄이거나 집을 거르는 것만 센다.
-const condCount=()=>[AF.hh,AF.yr,AF.ar[0]||AF.ar[1],AF.w,Object.values(AF.car||{}).some(Boolean),AF.heat,floorPick(AF),AF.mix,AF.top,ACAP!==NOCAP].filter(Boolean).length+(PRO&&aCash()?rsvOf().filter(x=>x.on).length+debtSum().n:0);
+const condCount=()=>[AF.hh,AF.pk,AF.yr,AF.ar[0]||AF.ar[1],AF.w,Object.values(AF.car||{}).some(Boolean),AF.heat,floorPick(AF),AF.mix,AF.top,ACAP!==NOCAP].filter(Boolean).length+(PRO&&aCash()?rsvOf().filter(x=>x.on).length+debtSum().n:0);
 const pickBar=()=>'<div class="pickBar" role="group" aria-label="고르기">'+[['area',areaName()||'지역'],['kind',KIND[kindNow()]],['cond',(n=>'조건'+(n?' '+n:''))(condCount())]].map(([k,t])=>'<button type="button" data-hd="'+k+'" aria-haspopup="dialog"><span>'+esc(t)+'</span></button>').join('')+'</div>';
 // 홈을 밀지 않고 아래에서 올라오는 창. 안에서 바꾸면 뒤의 홈과 창이 함께 새로 그려진다.
 let homeInfo='',mapInfo='';
@@ -10260,7 +10261,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hd]');if
 // 창 안에서 다른 화면으로 가는 단추를 누르면 창부터 닫는다.
 document.addEventListener('click',e=>{const d=e.target.closest?.('#homeDlg');if(d&&e.target.closest('[data-setrg],[data-near],[data-rec-kind],[data-hmode],[data-aff],[data-myed],[data-hub],[data-sht],[data-pqo]'))d.close()},true);
 function condHTML(){
- const sec=(t,h)=>h?'<section class="hdSec"><h3>'+t+'</h3>'+h+'</section>':'',off=noBorrowing(),has=PRO&&aCash(),F=[AF.ar[0]||AF.ar[1]?'넓이':'',AF.w?'역까지 '+stnMin(AF.w)+'분':'',AF.yr?'지은 해':'',AF.hh?'세대수':'',Object.values(AF.car||{}).some(Boolean)?'출근 시간':'',AF.heat?'난방':'',floorPick(AF)?'층':'',AF.top?'꼭대기 층':'',AF.mix?'오피스텔 함께 있는 건물':'',ACAP!==NOCAP?'집값 '+kr(ACAP)+'까지':''].filter(Boolean);
+ const sec=(t,h)=>h?'<section class="hdSec"><h3>'+t+'</h3>'+h+'</section>':'',off=noBorrowing(),has=PRO&&aCash(),F=[AF.ar[0]||AF.ar[1]?'넓이':'',AF.w?'역까지 '+stnMin(AF.w)+'분':'',AF.yr?'지은 해':'',AF.hh?'세대수':'',AF.pk?'주차':'',Object.values(AF.car||{}).some(Boolean)?'출근 시간':'',AF.heat?'난방':'',floorPick(AF)?'층':'',AF.top?'꼭대기 층':'',AF.mix?'오피스텔 함께 있는 건물':'',ACAP!==NOCAP?'집값 '+kr(ACAP)+'까지':''].filter(Boolean);
  // 예산, 지역, 집 종류를 먼저 보이고 대출 자격과 자금 조건은 한 줄로 접어 둔다. 대출이 안 나오는 까닭을 보러 온 때는 펼쳐 둔다.
  const P=has?mixNow().P:0,line=(t,v,go,b)=>'<div class="condRow"><span><small>'+t+'</small><b>'+v+'</b></span><button type="button" class="link" '+go+'>'+b+'</button></div>',k='cond-money',open=OPEN.has(k);
  return '<section class="hdSec condTop">'+(P?line('내 돈으로',kr(P)+'까지'+(mixNow().o?.amt>0?' <small class="withLoan">대출 포함</small>':''),'data-hdgo="calc"','대출 조절'):'')+line('지역',esc(areaName()||'고르지 않음'),'data-hdgo="area"','바꾸기')+line('집 종류',esc(KIND[kindNow()]),'data-hdgo="kind"','바꾸기')+line('넓이, 역, 층',F.length?'세부 조건 '+F.length+'개 적용됨'+(window.X_more?.('적용된 세부 조건','세부 조건 '+F.length+'개로 집을 걸러요.',F.map(esc))||''):'넣은 조건이 없어요','data-aff="1"',F.length?'고치기':'고르기')+'</section>'+
@@ -10330,7 +10331,7 @@ function oneLot(rows){
 }
 const mapChoices=(L,mode)=>batch(()=>mapChoicesNow(L,mode));
 // 추천이 비었을 때, 고른 조건을 하나씩 풀어 보며 몇 곳이 생기는지 실제로 다시 센다.
-const RELAX=[['w','역까지 시간',f=>f.w>0,{w:0}],['top','꼭대기층 빼기',f=>f.top===1,{top:0}],['fl','찾는 층',f=>floorPick(f)>0,{fl:0,low:0}],['heat','난방',f=>!!f.heat,{heat:0}],['ar','평형',f=>f.ar[0]>0||f.ar[1]>0,{ar:[0,0]}],['hh','세대수',f=>f.hh>0,{hh:0}],['yr','지은 지',f=>f.yr>0,{yr:0}],['mix','오피스텔과 함께 있는 건물',f=>!!f.mix,{mix:0}],['car','자동차 통근 한도',f=>Object.values(f.car||{}).some(v=>v>0),{car:{}}]];
+const RELAX=[['w','역까지 시간',f=>f.w>0,{w:0}],['top','꼭대기층 빼기',f=>f.top===1,{top:0}],['fl','찾는 층',f=>floorPick(f)>0,{fl:0,low:0}],['heat','난방',f=>!!f.heat,{heat:0}],['ar','평형',f=>f.ar[0]>0||f.ar[1]>0,{ar:[0,0]}],['hh','세대수',f=>f.hh>0,{hh:0}],['pk','주차',f=>f.pk>0,{pk:0}],['yr','지은 지',f=>f.yr>0,{yr:0}],['mix','오피스텔과 함께 있는 건물',f=>!!f.mix,{mix:0}],['car','자동차 통근 한도',f=>Object.values(f.car||{}).some(v=>v>0),{car:{}}]];
 function relaxWays(L){
  const was=AF,batchWas=BATCH,out=[],count=set=>{AF={...was,...set};BATCH=null;return batch(()=>L.filter(x=>{
   const a=x.a;if(!a.exact||isPassed(a.id)||!trustRows(a).rec||a.mx&&AF.mix!==2||window.X_dupWhy?.(a))return false;
@@ -10808,7 +10809,7 @@ async function displayAreas(data){
     if(out){const i=document.createElement('i');i.textContent='➤';i.setAttribute('aria-hidden','true');i.style.transform='rotate('+Math.atan2(p.y-y,p.x-x).toFixed(2)+'rad)';b.append(i)}
     b.setAttribute('aria-label',g.t+(out?' · 누르면 그 자리로 옮겨요':''));
     b.onclick=()=>{if(out)map.panTo(at(g.ll))};
-    pins.push(new k.CustomOverlay({position:out?pr.coordsFromContainerPoint(new k.Point(x,y)):at(g.ll),map,content:b,clickable:true,xAnchor:.5,yAnchor:out?.5:1,zIndex:wide?1:4}))
+    pins.push(new k.CustomOverlay({position:out?pr.coordsFromContainerPoint(new k.Point(x,y)):at(g.ll),map,content:b,clickable:true,xAnchor:.5,yAnchor:out?.5:1,zIndex:1}))
    }
   };
   const put=(x,y,text,label,cls,act)=>{
@@ -10868,6 +10869,8 @@ async function displayAreas(data){
     put(g.x,g.y,g.t[1]?g.t:g.t[0],'단지 '+g.list.length+'곳'+(g.t[1]?' · '+kr(g.min)+'부터':'')+' · '+(same?'목록 보기':'확대하면 펼쳐져요'),'areaPin'+(g.t[1]?' many':'')+(g.list.some(p=>p.item.can!==0)?'':' no'),()=>{if(same){const first=[...el.closest('.mapResults').querySelectorAll('.locRow [data-fdeal]')].find(b=>g.list.some(p=>p.item.id===b.dataset.fdeal));first?.focus();return}map.setLevel(Math.max(1,map.getLevel()-2),{anchor:pr.coordsFromContainerPoint(new k.Point(g.x,g.y)),animate:true})})
    }
   };
+  // 처음 범위 맞추기. 지도 칸 크기가 뒤늦게 정해지면 범위가 어긋나 한반도 전체로 잡히므로, 잠시 뒤 한 번 더 맞춘다(사용자가 움직였으면 건드리지 않는다).
+  const fitFirst=()=>{
   if(kv);
   else if(data.one&&myPlace&&!myPlace.name){map.setLevel(6);map.setCenter(at(myPlace));setTimeout(()=>{if(mapNow?.map===map&&el.isConnected)map.setLevel(5,{animate:{duration:400}})},350)}
   else if(data.list.length>1&&data.one&&data.key&&!myPlace){
@@ -10876,6 +10879,8 @@ async function displayAreas(data){
    map.setBounds(core,20,20,40,20);
    for(let i=0;i<3&&map.getLevel()>3;i++){const pr=map.getProjection(),a=pr.containerPointFromCoords(at([y0,x0])),b=pr.containerPointFromCoords(at([y1,x1]));if(Math.abs(a.x-b.x)*2>el.clientWidth-TOOLW-30||Math.abs(a.y-b.y)*2>el.clientHeight-90)break;map.setLevel(map.getLevel()-1)}
   }else if(data.list.length>1)data.one?map.setBounds(bounds,70,30+TOOLW,56,30):map.setBounds(bounds,mapSpot.sd?52:8,TOOLW,34,24);
+  };fitFirst();
+  if(!kv&&data.list.length>1){const c0=map.getCenter(),l0=map.getLevel(),w0=el.clientWidth,h0=el.clientHeight;setTimeout(()=>{try{if(mapNow?.map!==map||!el.isConnected)return;const c=map.getCenter();if(map.getLevel()!==l0||Math.abs(c.getLat()-c0.getLat())>1e-7||Math.abs(c.getLng()-c0.getLng())>1e-7)return;if(el.clientWidth!==w0||el.clientHeight!==h0||l0>=12&&mapSpot.sd){map.relayout();fitFirst()}}catch{}},450)}
   // 확대하면 시도 → 시군구 → 집으로 저절로 펼쳐지고, 축소하면 다시 묶인다. 옮기면 화면 가운데에 가장 가까운 지역으로 바뀐다.
   let lv0=map.getLevel();
   const mapHop=s=>{const c=map.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:map.getLevel()};if(myPlace?.name)myPlace=null;mapSpot=s;housePage=20;areaFail='';renderApt()};
@@ -13511,6 +13516,7 @@ function matchingUnit(a,id,d){
   if(!(a.hh>0))unknown.push('세대수');
   else if(a.hh<af.hh)return
  }
+ if(af.pk){const n=+a.park;if(!(n>0))unknown.push('주차 대수');else if(n<af.pk)return}
  if(af.yr){
   if(!a.yr)unknown.push('준공 연도');
   else if(now.getFullYear()-a.yr>af.yr)return
@@ -14114,7 +14120,7 @@ function afChoice(b){
  const d=afDraft;if(!afLive(d))return;
  const k=b.dataset.afk,v=b.dataset.afv,a=d.af;
  if(b.id==='afrs'){
-   d.af={...a,kind:'apt',rg:[],w:0,car:{},ar:[0,0],heat:0,low:0,fl:0,top:0,mix:0,yr:0,hh:0,vl:0};d.cap=NOCAP;d.strict=0;d.raw={};
+   d.af={...a,kind:'apt',rg:[],w:0,car:{},ar:[0,0],heat:0,low:0,fl:0,top:0,mix:0,yr:0,hh:0,pk:0,vl:0};d.cap=NOCAP;d.strict=0;d.raw={};
    d.cars=store.get('hc-cars',null);d.areas=[];$('afScroll').scrollTop=0
  }else if(b.id==='afrec'){const r=aRec();if(r)d.cap=r.pmax;delete d.raw.pmax}
  else if(b.dataset.cars!=null)d.cars=b.dataset.cars==='default'?null:+b.dataset.cars;
@@ -14124,7 +14130,7 @@ function afChoice(b){
  else if(k==='kind'){a.kind=v;a.vl=0;delete d.raw.vl}
  else if(k==='kindvl'){a.kind='apt';a.vl=1;delete d.raw.vl}
  else if(k==='strict')d.strict=+v;
- else if(['w','heat','fl','top','mix','yr','hh','vl'].includes(k)){a[k]=+v;delete d.raw[k]}
+ else if(['w','heat','fl','top','mix','yr','hh','pk','vl'].includes(k)){a[k]=+v;delete d.raw[k]}
  afSheet()
 }
 function acceptFilter(){
@@ -14260,6 +14266,7 @@ function afSheet(){
 
   ${row('지은 지',`<div class="chips">${[[0,'상관없음'],[5,'5년 안'],[10,'10년 안'],[20,'20년 안'],[30,'30년 안']].map(([v,t])=>ch('yr',v,t,(AF.yr||0)===v)).join('')}</div>`)}
   ${row('세대수',`<div class="chips">${[[0,'상관없음'],[300,'300세대 이상'],[500,'500세대 이상'],[1000,'1,000세대 이상']].map(([v,t])=>ch('hh',v,t,(AF.hh||0)===v)).join('')}</div>`)}
+  ${row('주차',`<div class="chips">${[[0,'상관없음'],[1,'한 집 1대 이상'],[1.2,'한 집 1.2대 이상']].map(([v,t])=>ch('pk',v,t,(AF.pk||0)===v)).join('')}</div>`)}
   ${row('찾는 층',`<div class="chips">${ch('fl',0,'상관없음',floorPick(AF)===0)}${ch('fl',1,'2층 이상',floorPick(AF)===1)}${ch('fl',2,'3층 이상',floorPick(AF)===2)}</div><div class="chips" style="margin-top:8px">${ch('top',0,'꼭대기층 포함',AF.top!=1)}${ch('top',1,'꼭대기층 제외',AF.top==1)}</div>`)}
   ${row('지하철역까지 걷는 시간',`<div class="chips">${[[0,'상관없음'],[5,'5분 안'],[10,'10분 안'],[15,'15분 안'],[20,'20분 안']].map(([v,t])=>ch('w',v,t,stnMin(AF.w)===v)).join('')}</div><details id="afWalk" class="walkFold"><summary>1분씩 맞추기</summary><label class="walkBar"><span>역까지 걷는 시간</span><b id="walkOut">${walkOut(AF.w)}</b><input type="range" data-afi="w" min="3" max="30" step="1" value="${stnMin(AF.w)||15}" aria-label="역까지 걷는 시간"></label></details>`,window.X_more?.('역까지 걷는 시간은 이렇게 쟀어요','역 출입구까지 걷는 길로 쟀어요.',['<b>재는 법</b><br>단지에서 가장 가까운 역 출입구까지 걷는 길의 길이로 분을 구했어요.','<b>길 자료</b><br>오픈스트리트맵(OpenStreetMap)의 길 자료를 썼어요.'],'길 자료 © OpenStreetMap 기여자')||'')}
   <details id="afTrip"><summary>통근<small>차량 · ${soloOn()?'':'두 사람의 '}통근 한도</small></summary>
@@ -23404,7 +23411,7 @@ html[data-design] body #p-apt .mapResults .goPin.wide{min-height:24px!important;
 html[data-design] body #p-apt .mapResults .goPin.wide svg{width:11px;height:11px}
 </style>
 <style id="pickle-v105458">
-/* v105.466: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
+/* v105.467: 지도 렉 줄이기(지도 화면에서 유리 blur 끄기), 지도 필터 표시, 마이정보 간격, 비교하기·단지 상세 정리 */
 /* 1) 지도 화면에서는 blur(유리)를 쓰지 않는다 — 움직이는 지도 뒤를 매 프레임 다시 읽는 비용이 크다 */
 body.mapView>header,body.mapView .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.mapView>header{background:#F6F7F9}
