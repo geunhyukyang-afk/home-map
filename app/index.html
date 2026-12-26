@@ -3699,7 +3699,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.553.85fb92b898e6';
+  const installed='v105.554.a07f9c6bbd02';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6744,7 +6744,7 @@ function verdictBar(a){
  if(m.i==='yes')return '<div class="verdict"><p><span class="srOnly">찜했어요</span>'+(peerOf()&&mk(peerOf(),'apt-'+a.id).i==='no'?' '+peerSays(a.id)+'.':'')+undo('yes')+'</p><div>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">비교하기</button>':'<button type="button" class="main" data-share-home="'+esc(a.id)+'">연인·가족에게 보내기</button>')+'</div></div>';
  if(m.i==='no')return '<div class="verdict"><p>어떤 점이 아쉬웠나요? 비슷한 집은 덜 보여 드려요.'+undo('no')+'</p><div class="why" role="group" aria-label="뺀 이유">'+Object.entries(WHY).filter(([k])=>k!=='far'||m.why==='far'||WHO.some(w=>!noJob(w))).map(([k,t])=>'<button type="button" data-why="'+k+'" '+at+' aria-pressed="'+(m.why===k)+'">'+t+'</button>').join('')+'</div>'+next+'</div>';
  const said=peerOf()&&mk(peerOf(),'apt-'+a.id).i?'<p>'+peerSays(a.id).replace('상대도','상대는')+'. 나는 어때요?</p>':'';
- if(picking())return '<div class="verdict">'+said+'<div><button type="button" data-verdict="yes" '+at+'>♡ 찜하기</button><button type="button" class="main" data-share-home="'+esc(a.id)+'">이 집 보내기</button></div></div>';
+ if(picking())return '<div class="verdict">'+said+'<div><button type="button" data-verdict="yes" '+at+'>♡ 찜하기</button><button type="button" class="main" data-share-home="'+esc(a.id)+'">카톡으로 보내기</button></div></div>';
  return '<div class="verdict">'+(whyNext?.id===a.id?'<p class="whyNext" role="status">'+esc(whyNext.text).replace(/[\d.]+㎡/g,'<span class="nb">$&</span>')+'</p>':'')+said+'<div><button type="button" data-verdict="no" '+at+'>추천에서 빼기</button><button type="button" class="main" data-verdict="yes" '+at+'>♡ 찜하기</button></div></div>'
 }
 // 결정하기 전에 볼 것: 사실만 차례로 보인다. 모르는 것은 모른다고 적고, 불리한 점도 그대로 둔다.
@@ -8605,7 +8605,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.553';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.554';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20466,25 +20466,14 @@ function dealHTML(id,ar){
   const rows=u.tr.slice().reverse(),on=saved(id),inApt=APT.some(x=>x.id===id),office=h.ty==='오피스텔';
   const ends=window.X_edges(a,u.ar,u.tr),edge=window.X_yearStat(a,u.ar)?'1년 ':'';
   DCUR={id,ar:u.ar};remember({id,ar:u.ar,f:h.f,n:window.hcComplex(a)?.alias[0]||a.n,rg:a.rg,ty:kindName(a)});
-  return `<div class="sh"><div class="grab"></div>
-  <div class="shSide"><div class="shh">${NBACK?`<button type="button" class="matchBack" data-near-back>‹ ${esc(NBACK.n)}</button>`:`<span class="ss" style="margin:0">${esc(rgT(a))} ${esc(a.jb||'')}</span>`}<b class="shhName" aria-hidden="true">${esc(window.hcComplex(a)?.alias[0]||a.n)}</b><span style="display:flex">${window.X_sendBtn(id)}<button class="x" id="x-fd-x" aria-label="닫기">×</button></span></div>
-  <h2 id="x-fd-t" style="margin:0">${esc(window.hcComplex(a)?.alias[0]||a.n)}</h2>
-  ${window.hcComplex(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}　지번 · ${esc(a.jb)}</p>`:''}
-  <p class="akv dots"><span><b>${esc(window.X_kindName(a))}</b></span>${a.yr?'<span>'+(new Date().getFullYear()>a.yr?'지은 지 '+(new Date().getFullYear()-a.yr)+'년':esc(String(a.yr).replace(/년\s*$/,''))+'년')+'</span>':''}<span data-hh="${esc(window.X_factKey(a))}">${window.X_hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(window.X_stnText(a))}</p>
-  ${window.X_verdict?.(a)?'':`<button class="chip x-fd-sv" aria-live="polite" data-fdsave="${esc(id)}" aria-pressed="${on}">${dealHeartLabel(on)}</button>`}
-  <p class="fd-heart-note" role="status"></p>
-  ${window.X_priceHead(a,u.ar,u.tr.filter(t=>t[0]===u.tr.at(-1)[0]),window.X_lowNote(u.tr,window.X_floorPick(a).cut))}
-  ${inApt?window.X_moneyLine({...a,ar:u.ar,tr:u.tr}):''}
-  ${inApt?window.X_putPrice({...a,ar:u.ar,tr:u.tr}):''}
-  ${window.X_liveRule(a)}
-  ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
-  </div><div class="shMain">${inApt?`<div class="dealNav" role="group" aria-label="이 평형 상세">
+  // 보낼 집을 고르러 온 사람은 "이걸 보낼까"만 정한다. 값, 불리한 사실, 면적만 남기고 나머지는 한 줄로 접는다. 지우는 것은 없다.
+  const pick=!!window.X_picking?.(),money=inApt?window.X_moneyLine({...a,ar:u.ar,tr:u.tr})+window.X_putPrice({...a,ar:u.ar,tr:u.tr}):'';
+  const nav=`${inApt?`<div class="dealNav" role="group" aria-label="이 평형 상세">
    ${[['price','실거래'],['loan',window.hcMyM()+''],['info','단지'],['area','방문 체크']].map(([k,label])=>`<button type="button" data-fdopen="${esc(id)}" data-section="${k}">${label}</button>`).join('')}
-  </div>`:'<p class="nt">찜하면 월 상환액과 출근길도 볼 수 있어요.</p>'}
-  ${office?'<p class="nt">'+window.X_ofNote+'</p>':''}
+  </div>`:'<p class="nt">찜하면 월 상환액과 출근길도 볼 수 있어요.</p>'}`,chips=sizeChips(id,S,u)+window.X_cold({...a,ar:u.ar,tr:u.tr});
+  const rest=`  ${office?'<p class="nt">'+window.X_ofNote+'</p>':''}
   ${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
-  ${sizeChips(id,S,u)}
-  ${window.X_cold({...a,ar:u.ar,tr:u.tr})}
+  ${pick?'':chips}
   ${SF('series','실거래 흐름',dealSeries(u,a))}
   <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map((t,i)=>`<tr${i>=3&&rows.length>3?' class="trx"':''}><td>${day4(t[0])}${window.X_regTag(t)}</td><td>${fl(t[1])}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${rows.length>3?`<button type="button" class="amore" data-trall>${window.X_moreSay(a,u.ar,rows.length)}</button>`:''}${SF('floor','층별 실거래와 월별 거래 건수',`<section class="floorList" data-floors="${esc(id+'|'+u.ar)}">${window.X_floorsOf(id,u.ar)||window.X_floorList(a,u.ar,u.tr)}</section>
   ${(v=>v?'<section class="volIn"><h3 class="h3b">월별 거래 건수</h3>'+v+'</section>':'')(window.X_volBox({...a,ar:u.ar,tr:u.tr}))}
@@ -20500,7 +20489,20 @@ function dealHTML(id,ar){
   ${E.mapPoint(a.ll)?SF('course','이 집 방문 코스','<section class="homeCourse"><h3 class="h3b">이 집 방문 코스</h3><div><p class="nt">가까운 역, 상권, 마트, 초등학교, 공원을 돌아 집까지 걷는 순서를 짜 드려요.</p><button type="button" class="goRide" data-course="'+esc(id)+'">추천 코스 짜기</button></div></section>'):''}
   ${E.mapPoint(a.ll)?SF('broker','인근 부동산','<section class="nearBrokers"><h3 class="h3b">인근 부동산</h3><div><p class="nt" role="status">가까운 부동산을 찾고 있어요.</p></div></section>'):''}
   ${SF('src','자료 안내',window.X_regNote(rows)+`<p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p><p class="nt">자료 기준 · ${day4((office?E.NAT?.offi?.at.slice(0,8):E.NAT?.upd)||'기준일 확인 안 됨')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p>`)}
-  ${window.hcPlacement('deal')}<div class="x-fd-lk"><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div>${inApt?`<div class="dealPay"><button type="button" class="btn" data-direct-loan data-fdopen="${esc(id)}">이 평형으로 계산하기</button></div>`:''}</div>${window.X_verdict(a)}</div>`;
+  ${window.hcPlacement('deal')}<div class="x-fd-lk"><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div>${inApt?`<div class="dealPay"><button type="button" class="btn" data-direct-loan data-fdopen="${esc(id)}">이 평형으로 계산하기</button></div>`:''}`;
+  return `<div class="sh"><div class="grab"></div>
+  <div class="shSide"><div class="shh">${NBACK?`<button type="button" class="matchBack" data-near-back>‹ ${esc(NBACK.n)}</button>`:`<span class="ss" style="margin:0">${esc(rgT(a))} ${esc(a.jb||'')}</span>`}<b class="shhName" aria-hidden="true">${esc(window.hcComplex(a)?.alias[0]||a.n)}</b><span style="display:flex">${window.X_sendBtn(id)}<button class="x" id="x-fd-x" aria-label="닫기">×</button></span></div>
+  <h2 id="x-fd-t" style="margin:0">${esc(window.hcComplex(a)?.alias[0]||a.n)}</h2>
+  ${window.hcComplex(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}　지번 · ${esc(a.jb)}</p>`:''}
+  <p class="akv dots"><span><b>${esc(window.X_kindName(a))}</b></span>${a.yr?'<span>'+(new Date().getFullYear()>a.yr?'지은 지 '+(new Date().getFullYear()-a.yr)+'년':esc(String(a.yr).replace(/년\s*$/,''))+'년')+'</span>':''}<span data-hh="${esc(window.X_factKey(a))}">${window.X_hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(window.X_stnText(a))}</p>
+  ${window.X_verdict?.(a)?'':`<button class="chip x-fd-sv" aria-live="polite" data-fdsave="${esc(id)}" aria-pressed="${on}">${dealHeartLabel(on)}</button>`}
+  <p class="fd-heart-note" role="status"></p>
+  ${window.X_priceHead(a,u.ar,u.tr.filter(t=>t[0]===u.tr.at(-1)[0]),window.X_lowNote(u.tr,window.X_floorPick(a).cut))}
+  ${pick?'':money}
+  ${window.X_liveRule(a)}
+  ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
+  </div><div class="shMain">${pick?'':nav}
+${pick?chips+SF('pickmore','단지 정보 더 보기',money+nav+rest):rest}</div>${window.X_verdict(a)}</div>`;
 }
 window.X_dealAt=()=>dlg.open?DCUR:null;
 // 단지 창의 긴 구역은 제목 한 줄로 접어 둔다. 안의 것을 바로 보여야 할 때는 X_unfold로 바깥부터 펼친다.
@@ -24640,6 +24642,7 @@ html[data-design] body #p-apt #firstHome .topIf:not(#_):not(#__):not(#___){margi
 html[data-design] body #p-apt #firstHome.slimHome .topBox .slimFold>summary .foldSay:not(#_):not(#__){color:#A83A16;font-weight:700}
 :is(.topAns,.rowSt,.ansSay).ok.if:not(#_):not(#__):not(#___){background:#EEF0F3!important;color:#243048!important}
 html[data-design] body :is(#sheet,#x-fd-dlg) .putPrice:not(#_):not(#__){display:block;min-height:44px;margin:-6px 0 0 auto;padding:0 4px;border:0;background:none;box-shadow:none;color:#A83A16;font:inherit;font-size:14px;font-weight:700;text-align:right}.putPrice+.mustLive{margin-top:0}
+html[data-design] body #x-fd-dlg details[data-k=sf-pickmore] .dealNav:not(#_):not(#__):not(#___){position:static!important;z-index:auto!important;margin:12px 0!important}
 .x-fd .pickSay{margin:4px 0 12px;font-size:20px;font-weight:800;color:#243048}
 .guide.one h2{margin:0 0 14px!important}
 #firstHome .topHome :is(.ownAsk,.topFill){position:relative;z-index:1}.ownAsk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}.ownAsk>b{font-size:14px;font-weight:500;white-space:nowrap;letter-spacing:-.03em}
