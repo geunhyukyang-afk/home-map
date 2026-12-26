@@ -34,7 +34,7 @@ function lastOf(sizes,ar,from){
  for(const z of sizes){
   const gap=Math.abs(z.ar-ar);if(gap>room(ar))continue;
   const T=z.tr.filter(t=>plain(t)&&t[0]>=from);if(!T.length)continue;
-  if(!best||gap<best.gap)best={gap,ar:z.ar,t:T.at(-1),n:T.length,tr:T}
+  if(!best||gap<best.gap)best={gap,ar:z.ar,t:T.at(-1),n:T.length,tr:T,all:z.tr}
  }
  return best
 }
@@ -53,17 +53,28 @@ function near(homes,place,ar,at=new Date()){
   if(!(h.a.hh>=UNITS))continue;
   const b=lastOf(h.sizes,ar,from);if(!b)continue;
   const age=h.a.yr?at.getFullYear()-parseInt(h.a.yr):null;
-  out.push({a:h.a,ar:b.ar,t:b.t,n:b.n,low:cheap(b.tr,from),same,m,age,young:age!=null&&age<=YOUNG})
+  out.push({a:h.a,ar:b.ar,gap:b.gap,tr:b.all,t:b.t,n:b.n,low:cheap(b.tr,from),same,m,age,young:age!=null&&age<=YOUNG})
  }
  return out.sort((p,q)=>q.young-p.young||q.same-p.same||(p.t[0]<q.t[0]?1:p.t[0]>q.t[0]?-1:String(p.a.id).localeCompare(String(q.a.id))))
 }
 // 이미 팔린 집에서 낮게 신고된 값은 층이나 집 상태 때문일 수 있다. 화면에서 지금 살 수 있는 매물처럼 적지 않는다.
+// 가장 비슷한 한 집: 같은 동, 면적 차이(2㎡씩 묶음), 새 집, 최근 거래 순서. 값은 보지 않고 고른다.
+const closest=L=>L.slice().sort((p,q)=>q.same-p.same||Math.floor((p.gap||0)/2)-Math.floor((q.gap||0)/2)||p.age-q.age||(p.t[0]<q.t[0]?1:p.t[0]>q.t[0]?-1:String(p.a.id).localeCompare(String(q.a.id))))[0]||null;
+// 그 집의 지난 거래: 석 달 넘게 앞선 가장 오래된 중개 거래와 최근 거래. 오르내림을 예상하는 데 쓰지 않고 사실만 적는다.
+function past(tr){
+ const T=(tr||[]).filter(plain),b=T.at(-1);if(!b)return null;
+ const d=new Date('20'+b[0].replace(/\./g,'-')+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-3);
+ const a=T.find(t=>t[0]<=d.toISOString().slice(2,10).replace(/-/g,'.'));return a?{a,b}:null
+}
 // 값: 새 아파트 단지마다 최근 거래 한 건씩 세어 분양가와 견준다. dear 분양가가 비쌈, cheap 분양가가 쌈, even 섞임, thin 거래 부족
+// 한쪽으로 기울어도 가장 비슷한 한 집(twin)의 값이 같은 쪽이 아니면 even으로 둔다. 화면에 적는 차이(gap)는 늘 이 한 집과의 차이다.
 function price(P,L,local){
  const all=L.filter(x=>x.young),fresh=all.filter(x=>x.age<=FRESH),Y=fresh.length>=MIN?fresh:all,within=Y===fresh?FRESH:YOUNG,under=Y.filter(x=>x.t[2]<P/ROOM).length,over=Y.filter(x=>x.t[2]>P*ROOM).length,n=Y.length;
  const old=L.filter(x=>!x.young),oldOver=old.filter(x=>x.t[2]>P*ROOM).length;
- if(!local||n<MIN)return {k:'thin',within,n,under,over,old:old.length,oldOver};
- return {k:under/n>=MOST?'dear':over/n>=MOST?'cheap':'even',within,n,under,over,old:old.length,oldOver}
+ const base={within,n,under,over,old:old.length,oldOver};
+ if(!local||n<MIN)return {k:'thin',...base};
+ const twin=closest(Y),v=twin.t[2];
+ return {k:under/n>=MOST&&v<P/ROOM?'dear':over/n>=MOST&&v>P*ROOM?'cheap':'even',...base,twin,gap:v-P}
 }
 // 이미 지은 집 하나를 비슷한 집과 견준다. 같은 시군구의 단지마다 면적별 최근 중개 거래 한 건씩을 먼저 모아 둔다.
 function deals(homes,at=new Date()){
@@ -142,6 +153,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
+const api={closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);

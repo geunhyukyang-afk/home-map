@@ -55,14 +55,24 @@ def code(row,codes):
 def area(v):
     m=re.match(r'0*(\d+)(?:\.\d+)?\s*([A-Z]?)',str(v or '').strip())
     return m and m[1]+'㎡'+(' '+m[2] if m[2] else '')
+def sizes(r):
+    num=lambda v:float(m[0]) if (m:=re.match(r'\d+(?:\.\d+)?',str(v or '').strip())) else 0
+    own,whole=round(num(r.get('HOUSE_TY')),4),round(num(r.get('SUPLY_AR')),4)
+    # 공급면적은 전용면적보다 넓다. 두 배를 넘으면 다른 값이 들어온 것으로 본다.
+    n=str(r.get('SUPLY_HSHLDCO') or '').replace(',','')
+    return own,whole if own<whole<own*2 else 0,int(n) if n.isdigit() else 0
 def prices(rows):
-    """주택형마다 가장 높은 분양가(만원). 같은 이름은 낮은 값과 높은 값을 함께 적는다."""
-    got={}
+    """주택형마다 가장 높은 분양가(만원). 같은 이름은 낮은 값과 높은 값을 함께 적는다.
+
+    뒤에 [전용면적, 공급면적, 세대수]를 붙인다. 모르는 값은 0이고, 이름이 같아도 면적이 다르면 면적을 0으로 둔다."""
+    got,size={},{}
     for r in rows:
         name,won=area(r.get('HOUSE_TY')),re.sub(r'[,\s]','',str(r.get('LTTOT_TOP_AMOUNT') or ''))
-        if name and won.isdigit() and 1000<=int(won)<=5000000:got.setdefault(name,[]).append(int(won))
+        if name and won.isdigit() and 1000<=int(won)<=5000000:got.setdefault(name,[]).append(int(won));size.setdefault(name,[]).append(sizes(r))
+    one=lambda v:v[0] if len(set(v))==1 else 0
+    more=lambda k:[one([x[0] for x in size[k]]),one([x[1] for x in size[k]]),sum(x[2] for x in size[k]) if all(x[2] for x in size[k]) else 0]
     say=lambda v:f'{v/10000:.4f}'.rstrip('0').rstrip('.')+'억'
-    return [[k,say(min(v)) if min(v)==max(v) else say(min(v))+'~'+say(max(v))] for k,v in got.items()]
+    return [[k,say(min(v)) if min(v)==max(v) else say(min(v))+'~'+say(max(v)),more(k)] for k,v in got.items()]
 def item(row,left,rows=(),codes={}):
     no,title,reg=str(row.get('HOUSE_MANAGE_NO') or ''),' '.join(str(row.get('HOUSE_NM') or '').split()),place(row)
     if not re.fullmatch(r'\d{8,12}',no) or not title or not reg:return None

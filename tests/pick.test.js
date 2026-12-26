@@ -58,3 +58,17 @@ assert.strictEqual(P0([...four.slice(0,2),home('old',2005,40000)],60000).k,'thin
 assert.strictEqual(P0([...four,home('q',2015,90000,{um:'능곡동'})],60000).n,4);
 assert.strictEqual(P0([...four.slice(0,2),home('q',2015,50000,{um:'능곡동',ll:[37.52,127]}),home('z',2015,50000,{um:'먼동',ll:[37.6,127]})],60000).n,3);
 assert.strictEqual(P0(four,60000,{...me1,yr:0}).k,'thin');
+// 가장 비슷한 한 집: 같은 동, 면적 차이, 새 집, 최근 거래 순서로 고르고 값은 보지 않는다
+{const y=(id,o)=>({a:{id},same:true,gap:0,age:3,t:['26.11.01',9,50000],...o}),c=L=>P.closest(L).a.id;
+assert.strictEqual(P.closest([]),null);
+assert.strictEqual(c([y('a',{same:false}),y('b',{gap:4})]),'b');
+assert.strictEqual(c([y('a',{gap:4}),y('b',{gap:1,age:9})]),'b');
+assert.strictEqual(c([y('a',{age:5}),y('b',{age:2,t:['26.08.01',9,90000]})]),'b');
+assert.strictEqual(c([y('a',{t:['26.09.01',9,1]}),y('b',{t:['26.11.20',9,99999]})]),'b')}
+// 여러 단지가 비싸도 가장 비슷한 한 집이 비싸지 않으면 싸다고 하지 않는다. 차이는 그 집과의 차이다
+{const L=[...many([70000,71000,72000],2022),...near([home('z',2025,60500)])];
+assert.strictEqual(P.price(60000,L,true).k,'even');assert.strictEqual(P.price(60000,L,true).gap,500);
+assert.strictEqual(P.price(60000,many([70000,71000,72000]),true).gap,P.price(60000,many([70000,71000,72000]),true).twin.t[2]-60000)}
+// 지난 거래: 석 달 넘게 앞선 것이 있을 때만. 직거래와 1·2층은 뺀다
+assert.deepStrictEqual(P.past([['26.01.02',9,40000,1],['26.02.02',9,45000],['26.11.02',9,50000]]),{a:['26.02.02',9,45000],b:['26.11.02',9,50000]});
+assert.strictEqual(P.past([['26.09.02',9,45000],['26.11.02',9,50000]]),null);assert.strictEqual(P.past([]),null);
