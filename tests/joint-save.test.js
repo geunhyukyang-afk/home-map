@@ -214,12 +214,41 @@ test('사람별 자산이 없는 옛 파일: 지금 사람별 자산이 있으�
 
 test('호가 확인: 고른 대출과 한도 가운데 작은 쪽만 빼고, 살 수 있는 가장 낮은 KB시세와 가장 높은 호가를 거꾸로 찾는다', () => {
   // 지어낸 기준: 대출은 호가와 KB시세 가운데 낮은 쪽의 70%와 상한 가운데 작은 쪽, 드는 돈은 호가에 500을 더한 것
-  const run = (cash, cap) => new Function('areaSites', 'aq', 'aCash', 'batch', cut('const askOne=', 'function bidOut(') + ';return {askLow,askTop}')(
-    () => [0], (P, K, c) => { const amt = Math.max(0, Math.min(P + 500 - c, Math.min(P, K) * .7, cap)), gap = c - (P + 500 - amt); return { best: { amt, gap, ok: gap >= 0 } }; }, () => cash, f => f());
+  const run = (cash, cap) => new Function('areaSites', 'aq', 'aCash', 'batch', cut('function askOf(q){', 'function bidOut(') + ';return {askLow,askTop}')(
+    () => [0], (P, K, c) => { const amt = Math.max(0, Math.min(P + 500 - c, Math.min(P, K) * .7, cap)), gap = c - (P + 500 - amt); const best = { amt, gap, ok: gap >= 0 }; return { best, every: [best], no: [], top: {} }; }, () => cash, f => f());
   const a = run(18000, 99999);
   A.equal(a.askLow(45000), 39300);              // 27,500 ÷ 0.7 = 39,286 → 100만 단위로 올림
-  A.equal(a.askTop(40000), 45500);              // 18,000 + 28,000 − 500
+  A.equal(a.askTop(40000).p, 45500);              // 18,000 + 28,000 − 500
   A.equal(a.askLow(90000), null); A.equal(a.askLow(17000), 0);
   // 고른 대출이 1억이면 KB시세가 아무리 높아도 그만큼만 더한다
-  const b = run(18000, 10000); A.equal(b.askTop(60000), 27500); A.equal(b.askLow(30000), null);
+  const b = run(18000, 10000); A.equal(b.askTop(60000).p, 27500); A.equal(b.askLow(30000), null);
+});
+
+test('호가 확인: 자격을 모르는 대출로는 산다고 하지 않고 금액도 내지 않는다', () => {
+  // 실제 settleLoans와 askOf에 지어낸 대출을 넣는다. 세금은 0, 가진 돈은 10,000
+  const make = new Function('repay', cut('function noCredit(', '// 살 수 있는지는 한도까지') + cut('function settleLoans(', 'function quote0(') + cut('function askOf(q){', 'const askMore=') + ';return {settleLoans,askOf}')();
+  const loan = (n, amt, more = {}) => ({ n, amt, r: 3, pay: amt / 100, why: '', ...more });
+  const ask = (P, L, cash = 10000) => {
+    const all = L.map(o => ({ ...o, need: P - o.amt })), { best, others, top } = make.settleLoans(all, P, 0, cash, v => v / 100, () => 0);
+    return make.askOf({ best, top, every: [best, ...others], no: all.filter(o => o.why) });
+  };
+  const open = { check: '생년월일 확인 필요', r: 2 };
+  // 확인 안 된 대출뿐이면 살 수 있다는 답도 금액도 없다
+  A.deepEqual(ask(30000, [loan('가', 25000, open)]), { st: 'check', o: null, gap: null, need: '생년월일' });
+  A.equal(ask(30000, [loan('가', 25000, { guess: true })]).need, '연봉');
+  A.equal(ask(30000, [loan('가', 0, { why: '연봉을 넣어야 해요' })]).st, 'check');
+  // 확인된 대출이나 현금으로 되면 그것으로 답한다. 어림한 대출이 더 싸도 고르지 않는다
+  A.equal(ask(30000, [loan('가', 25000, open), loan('나', 22000)]).o.n, '나');
+  A.equal(ask(30000, [loan('가', 25000, { guess: true, r: 1 }), loan('나', 22000)]).o.n, '나');
+  A.equal(ask(9000, [loan('가', 5000, open)]).o.free, true);
+  // 확인된 대출로 모자라고 확인 안 된 대출로는 될 때는 묻고, 모두 모자라면 부족하다고 한다
+  A.equal(ask(30000, [loan('가', 25000, open), loan('나', 5000)]).st, 'check');
+  const no = ask(90000, [loan('가', 25000, open), loan('나', 5000)]); A.equal(no.st, 'no'); A.equal(no.gap, null);
+  A.equal(ask(90000, [loan('나', 5000)]).gap, -75000);
+});
+
+test('호가 확인: 여러 지역이면 모자란 곳, 더 알아야 하는 곳, 되는 곳 순서로 앞세운다', () => {
+  const Q = { 됨: { best: { amt: 1, gap: 5, ok: true } }, 모름: { best: { amt: 1, gap: 9, ok: true, check: '확인' } }, 안됨: { best: { amt: 1, gap: -3, ok: false } } };
+  const at = L => new Function('areaSites', 'aq', 'aCash', 'batch', cut('function askOf(q){', 'const askMore=') + ';return askOne(1,1)')(() => L, (P, K, c, z) => ({ ...Q[z], every: [Q[z].best], no: [], top: {} }), () => 0, f => f());
+  A.equal(at(['됨', '모름']).st, 'check'); A.equal(at(['모름', '안됨', '됨']).st, 'no'); A.equal(at(['됨', '됨']).st, 'ok');
 });
