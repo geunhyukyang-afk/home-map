@@ -116,18 +116,18 @@ def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
             files=[base/RAW[kind]/f'{code}-{m}.json' for m in window]
             target=out/f"{HEAD[kind]}{code}.json"
             if all(f.exists() for f in files):
-                whole,monthly=[collections.defaultdict(lambda:collections.defaultdict(list)) for _ in '12'];names={}
+                whole,monthly=[collections.defaultdict(lambda:collections.defaultdict(list)) for _ in '12'];names={};lot={}
                 for f in files:
                     for umd,jb,name,area,day,floor,deposit,renew,month,built in json.loads(f.read_text()):
                         ref=identify((code,umd,jb,name),kind!='r',prior)[1][:16]
-                        names[ref]=[html.unescape(umd),html.unescape(name)]+([built] if built else [])
+                        names[ref]=[html.unescape(umd),html.unescape(name)]+([built] if built else []);lot[ref]=html.unescape(jb)
                         (monthly if month else whole)[ref][area].append([day,floor,deposit]+([month] if month else [])+([1] if renew else []))
                 upd=datetime.fromtimestamp(min(f.stat().st_mtime for f in files[:2]),KST).strftime('%y.%m.%d')
                 head={'upd':upd,'from':window[-1][2:4]+'.'+window[-1][4:]}
                 def save(path,homes,w,more={}):
                     data={k:[[area,pack(v,w)] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
                     path.write_text(json.dumps({**head,**more,'d':data},ensure_ascii=False,separators=(',',':')))
-                save(target,whole,3);save(target.with_name('m'+target.name),monthly,4,{'n':dict(sorted(names.items())),**({'q':unsold(code,names,now.year)} if kind=='r' else {})})
+                save(target,whole,3);save(target.with_name('m'+target.name),monthly,4,{'n':dict(sorted(names.items())),**(unsold(code,names,now.year,lot) if kind=='r' else {})})
             if target.exists():done[kind]+=1
     (out/'index.json').write_text(json.dumps({'apt':done['r'],'villa':done['rv'],'office':done['ro'],'of':len(codes)}))
     return dict(done)
