@@ -75,35 +75,44 @@ function card(h,i){
   '<dl>'+row('넓이',sizeT(h.size))+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
   '<div class="vote" role="group" aria-label="'+esc(h.name)+' 의견">'+['볼까','뺄까'].map(v=>'<button type="button" data-i="'+i+'" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div></section>'
 }
-function draw(){
+// 불러오는 집이 있으면 답이 아직 정해지지 않았으므로 보내기를 켜지 않고, 이미 적힌 답 글은 그대로 둔다.
+function draw(wait=homes.some(h=>h.wait)){
  box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',votes[b.dataset.i]===b.dataset.v));
+ if(wait){$('cmpSend').disabled=true;$('cmpSend').textContent='다른 집을 불러오고 있어요';return}
  const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t;$('cmpText').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent=''
 }
-// 집마다 따로 불러온다. 한 집이 안 돼도 다른 집은 그대로 보고 고를 수 있다.
-const load=i=>find(want[i],get).catch(()=>({bad:'net'}));
-async function start(){
- $('cmpFail').hidden=true;$('cmpAsk').hidden=true;
- box.innerHTML='<p class="wait" role="status">두 집을 불러오고 있어요.</p>';
- if(!want[0]||!want[1]){box.innerHTML='';fail('링크가 온전하지 않아요.','보낸 사람에게 다시 받아 주세요.',false);return}
- homes=await Promise.all([load(0),load(1)]);show()
+// 집마다 따로 불러와 먼저 온 집부터 보인다. 한 집이 늦거나 안 돼도 다른 집은 그대로 보고 고를 수 있다.
+function start(){
+ $('cmpFail').hidden=true;$('cmpAsk').hidden=true;box.innerHTML='';
+ if(!want[0]||!want[1]){fail('링크가 온전하지 않아요.','보낸 사람에게 다시 받아 주세요.',false);return}
+ homes=[{wait:true},{wait:true}];box.innerHTML=homes.map(card).join('');load(0);load(1)
+}
+async function load(i){
+ homes[i]=await find(want[i],get).catch(()=>({bad:'net'}));put(i);show()
+}
+// 카드 하나만 바꾼다. 줄 높이를 두 집이 함께 쓰므로, 보고 있던 다른 집의 단추가 밀린 만큼 화면을 맞춘다.
+function put(i){
+ const v=box.children[1-i].querySelector('.vote'),at=v?.getBoundingClientRect().top;
+ box.children[i].outerHTML=card(homes[i],i);
+ if(v&&at>=0&&at<innerHeight)scrollBy(0,v.getBoundingClientRect().top-at)
 }
 async function again(i){
- const put=()=>{box.children[i].outerHTML=card(homes[i],i)};
- homes[i]={bad:'net',wait:true};put();homes[i]=await load(i);put();
- show(true);box.children[i].querySelector('button')?.focus()
+ homes[i]={wait:true};put(i);show();await load(i);
+ if(document.activeElement===document.body)box.children[i]?.querySelector('button')?.focus()
 }
-function show(kept){
- const net=homes.filter(h=>h.bad==='net').length,bad=homes.filter(h=>h.bad).length;
- $('cmpFail').hidden=true;$('cmpAsk').hidden=bad===2;
+// 전체 안내는 두 집의 결과가 모두 나온 뒤에만 정한다.
+function show(){
+ const wait=homes.some(h=>h.wait),net=homes.filter(h=>h.bad==='net').length,bad=homes.filter(h=>h.bad).length;
+ $('cmpFail').hidden=true;$('cmpAsk').hidden=!homes.some(h=>!h.wait&&!h.bad);
  if(net===2){box.innerHTML='';fail('불러오지 못했어요.','인터넷 연결을 확인해 주세요.',true);return}
- if(!kept)box.innerHTML=homes.map(card).join('');
- if(bad===2){if(!net)fail('두 집 모두 볼 수 없어요.','보낸 사람에게 다시 받아 주세요.',false);return}
- draw()
+ if(bad===2&&!net)fail('두 집 모두 볼 수 없어요.','보낸 사람에게 다시 받아 주세요.',false);
+ if(bad<2)draw(wait)
 }
 function fail(t,s,again){$('cmpFail').hidden=false;$('cmpFail').querySelector('b').textContent=t;$('cmpFail').querySelector('span').textContent=s;$('cmpAgain').hidden=!again;$('cmpFind').className=again?'sub':'main'}
 box.addEventListener('click',e=>{const r=e.target.closest('[data-again]');if(r){again(+r.dataset.again);return}const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.i;votes[i]=votes[i]===b.dataset.v?'':b.dataset.v;draw()});
 $('cmpAgain').onclick=start;
 $('cmpSend').onclick=async()=>{
+ if(homes.some(h=>h.wait))return;
  const text=answer(homes,votes,cleanURL());if(!text)return;
  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);$('cmpSay').textContent='답을 복사했어요. 카톡에 붙여 넣어 주세요.'}
