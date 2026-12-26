@@ -56,6 +56,9 @@ class Managed(unittest.TestCase):
     def test_blank_is_not_zero(self):
         r=self.row();r.update({'승강기(승객용)':'2','부대복리시설':'문고, 없음'});row=kapt.complex(r,P)
         self.assertEqual((row['b'],row['l'],row['hh'],row['u'],row['lift'],row['fac']),('1111010100','73',120,'200405',2,['문고']));self.assertNotIn('park',row)
+    def test_rental_homes(self):
+        r=self.row();self.assertNotIn('form',kapt.complex(r,P));r.update({'분양형태':'임대','분양세대수':'0.0','임대세대수(공공)':'120.0','임대세대수(민간)':''});row=kapt.complex(r,P)
+        self.assertEqual((row['form'],row['pub']),('임대',120));self.assertNotIn('own',row);self.assertNotIn('pri',row)
     def test_office_phone_only(self):
         self.assertEqual([kapt.phone(t) for t in ('027224433','0262603500','031-123-4567','15881234','01012345678','0310000000','')],['02-722-4433','02-6260-3500','031-123-4567','1588-1234',None,None,None])
     def test_ward_without_city_letter(self):

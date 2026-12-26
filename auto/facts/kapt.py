@@ -95,7 +95,7 @@ def complex(r,places):
     top=tallest(number(r['최고층수']),number(r.get('최고층수(건축물대장상)')));low=number(r['지하층수'])
     row=dict(k=r['단지코드'],n=name,b=places.current('0'*10,r['시도'],district(places,r['시도'],r['시군구']),*town) or '',l=place,
         hh=number(r['세대수']) or None,d=number(r['동수']) or None,u=used[:6] if re.fullmatch(r'(19|20)\d{6}',used) else None,
-        heat=r['난방방식'] or None,hall=r['복도유형'] or None,by=text('시공사'),park=number(r['총주차대수']) or None,ev=sum(x or 0 for x in plugs) or None,
+        heat=r['난방방식'] or None,form=r.get('분양형태') or None,own=number(r.get('분양세대수')) or None,pub=number(r.get('임대세대수(공공)')) or None,pri=number(r.get('임대세대수(민간)')) or None,hall=r['복도유형'] or None,by=text('시공사'),park=number(r['총주차대수']) or None,ev=sum(x or 0 for x in plugs) or None,
         lift=sum(x or 0 for x in lifts) or None,frame=text('건물구조'),top=top,low=low if low and low<=DEEPEST else None,
         cctv=number(r['CCTV대수']) or None,run=text('관리방식'),tel=phone(r['관리사무소 연락처']),fac=words(r['부대복리시설'])+words(r['주민운동시설']) or None)
     return {k:v for k,v in row.items() if v is not None}

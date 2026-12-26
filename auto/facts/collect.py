@@ -9,7 +9,7 @@ else:import build,kapt,ledger,near,office,prices,renew,spots,stations,zones;from
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
-MANAGED_RULE=FEES_RULE=2
+MANAGED_RULE,FEES_RULE=3,2
 COLUMNS=('법정동코드','시도명','시군구명','읍면동명','리명')
 opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 opener.addheaders=[('User-Agent','Mozilla/5.0'),('Accept-Language','ko')]
@@ -309,7 +309,8 @@ class Run:
         replace('managed',{c:sorted(rs,key=lambda r:r['k']) for c,rs in groups.items()})
         self.done('managed',edition=day,rule=MANAGED_RULE,areas=self.areas(),asOf=day,total=len(out),tel=sum('tel' in r for r in out),unplaced=lost,
             source='국토교통부 공동주택 단지 기본 정보(K-apt)',license=FREE,url=f'{PORTAL}/data/15073271/fileData.do',note='관리사무소가 적은 값')
-        return f'{day} {len(out)}곳 지역 못 찾음 {lost}'
+        from collections import Counter
+        return f"{day} {len(out)}곳 지역 못 찾음 {lost}, 분양 형태 {dict(Counter(r.get('form') for r in out))}"
     def fees(self):
         site=kapt.Site();seq,day,home=kapt.look(site,kapt.FEES);old=self.index.get('fees',{})
         # The amounts change once a month, so the large workbook is not read every week.
