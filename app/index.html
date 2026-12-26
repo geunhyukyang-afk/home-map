@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.522.50d93069aa74';
+  const installed='v105.523.7b3a4f7c54ea';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4636,10 +4636,11 @@ function pickSay(w,j){
 }
 function pickRow(y,tag=''){
  const j=pickJeonse(y),yr=y.a.yr?parseInt(y.a.yr)+'년':'';
- return `<button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(y.a.um||'')}${yr?' · '+yr:''} · <i>전용 ${arT(y.ar)}</i></small>${tag?`<small class="pickTag">${tag}</small>`:''}</span><span><strong>${kr(y.t[2])}</strong><small>${day4(y.t[0])} · ${y.t[1]}층</small>${j?`<small><i>전세 ${kr(j)}</i></small>`:''}</span></button>`
+ return `<button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${pickDong(y)}${yr?' · '+yr:''} · <i>전용 ${arT(y.ar)}</i></small>${tag?`<small class="pickTag">${tag}</small>`:''}</span><span><strong>${kr(y.t[2])}</strong><small>${day4(y.t[0])} · ${y.t[1]}층</small>${j?`<small><i>전세 ${kr(j)}</i></small>`:''}</span></button>`
 }
 const lowSay=y=>y.low&&y.low.pct<=20?'여섯 달 새 가장 낮은 값 · '+kr(y.low.gap)+' 싸게':'';
 // 내가 적은 호가. 공고마다 하나, 창을 닫으면 지운다. 매물 자료는 모으지 않는다.
+const dongOf=u=>String(u||'').split(' ').at(-1),pickDong=y=>esc(dongOf(y.a.um))+(y.same?'':'(다른 동)');
 const PICKASK=new Map(),pickName=y=>esc(complexFor(y.a)?.alias[0]||y.a.n),pyOf=ar=>'전용 '+Math.round(ar/3.3058)+'평';
 const pickCan=(y,P)=>{try{return !!aq(P,y.t[2],aCash(),y.a,false,y.ar).best.ok}catch{return null}};
 /* 청약과 견줄 집 하나, 그리고 결론 한 줄.
@@ -4649,17 +4650,18 @@ const pickCan=(y,P)=>{try{return !!aq(P,y.t[2],aCash(),y.a,false,y.ar).best.ok}c
 const pickMost=v=>{const n=v.k==='cheap'?v.over:v.k==='dear'?v.under:0;return n?v.n+(n===v.n?'곳 모두보다':'곳 중 '+n+'곳보다')+(v.k==='cheap'?' 싸요':' 비싸요'):''};
 function pickTell(x,j){
  const P=j.it.P,v=j.v,twin=v.twin||null,poor=!!j.me&&!j.me.ok,dear=v.k==='dear',buy=j.k==='buy'?(j.fit||[]).filter(pickNearBy):[],y=buy.length?buy.find(z=>z.a.id===twin?.a.id)||buy[0]:twin;
- const ask=y&&PICKASK.get(x.id)||0,el=(()=>{try{return PRO?elig(x).r.map(q=>q.st):[]}catch{return []}})(),no=el.length>0&&el.every(t=>t==='no'),yes=el.includes('yes'),diff=(d,who)=>who+' '+kr(Math.abs(d))+(d>0?' 싸요':' 비싸요');
+ const ask=y&&PICKASK.get(x.id)||0,el=(()=>{try{return PRO?elig(x).r.map(q=>q.st):[]}catch{return []}})(),no=el.length>0&&el.every(t=>t==='no'),yes=el.includes('yes'),open=x.ty==='민영 분양'?'일반공급에 ':'',diff=(d,who)=>who+' '+kr(Math.abs(d))+(d>0?' 싸요':' 비싸요');
  if(ask){
   const w=HMPick.versus({sale:ask,age:y.age,price:P,home:j.me?pickCan(y,ask):null,notice:j.me?j.me.ok:null}),d=P-ask;
   const t={home:w.by==='money'?myM()+'으로는 이 집을 살 수 있어요':'이 집이 더 싸요',notice:no?'청약은 자격이 안 맞아요':w.by==='money'?'이 집은 내 예산을 넘어요':'분양가가 더 낮아요',older:'이 집이 더 싸지만 오래됐어요',even:'값이 비슷해요',both:'지금 돈으로는 둘 다 어려워요'}[w.k];
-  return {t,big:d?diff(d,'이 집이 청약보다'):'값이 같아요',tone:d<0&&!no?'ok':'',y,ask,buy:w.k==='home',poor}
+  // 앱은 소득 기준만 견준다. 청약통장 순위와 무주택은 모르므로 청약 쪽 결론에는 늘 자격 확인을 붙이고 초록을 쓰지 않는다.
+  return {t,big:d?diff(d,'이 집이 청약보다'):'값이 같아요',y,ask,buy:w.k==='home',poor,check:w.k==='notice'&&!no}
  }
- // 싼 쪽은 초록, 비싼 쪽은 붉은색으로 같은 크기로 적는다. 단지마다 갈리면 금액을 앞세우지 않는다.
- const gap=y?P-y.t[2]:0,tone=v.k==='cheap'?'ok':v.k==='dear'?'dear':'',say=pickMost(v)?(j.it.u.ext?'':'확장비 빼고 ')+'새 아파트 '+pickMost(v):'',out=(t,big=say,c=tone)=>({t,big,tone:big?c:'',y,ask:0,buy:j.k==='buy',poor});
- if(j.k==='apply')return no?out('자격이 안 맞아요',say,''):yes?out('자격이 되면 넣어 볼 만해요'):{...out('자격 확인 필요',say,''),check:true};
- if(j.k==='ask')return out('분양가가 더 낮아요');
- if(j.k==='buy')return dear?out('이 집이 더 싸요',diff(gap,'청약보다'),''):out(myM()+'으로는 이 집을 살 수 있어요',diff(gap,'청약보다'),'');
+ // 싼 쪽과 비싼 쪽을 같은 크기, 같은 색으로 적는다. 단지마다 갈리면 금액을 앞세우지 않는다.
+ const gap=y?P-y.t[2]:0,say=pickMost(v)?(j.it.u.ext?'':'확장비 빼고 ')+'새 아파트 '+pickMost(v):'',out=(t,big=say)=>({t,big,y,ask:0,buy:j.k==='buy',poor});
+ if(j.k==='apply')return no?out('자격이 안 맞아요'):{...out(yes?'자격이 되면 '+open+'넣어 볼 만해요':'자격 확인 필요'),check:true};
+ if(j.k==='ask')return no?out('자격이 안 맞아요'):{...out('분양가가 더 낮아요'),check:true};
+ if(j.k==='buy')return dear?out('이 집이 더 싸요',diff(gap,'청약보다')):out(myM()+'으로는 이 집을 살 수 있어요',diff(gap,'청약보다'));
  if(j.k==='wait')return out(poor?'지금 돈으로는 둘 다 어려워요':'둘 다 서두르지 마세요');
  if(j.k==='skip')return out(poor?'지금 돈으로는 어려워요':'분양가가 더 비싸요');
  if(j.k==='thin')return out('견줄 거래가 모자라요','');
@@ -4690,8 +4692,8 @@ function pickHTML(x){
    ...(y&&!s.ask?['견준 값은 지금 나온 매물이 아니라 실거래예요.']:[])];
   const Y=j.place.length?v.use:[],can=(j.fit||(j.place.length?j.L.filter(z=>z.t[2]*1.05<it.P):[])).filter(z=>j.place.length&&!Y.includes(z)).sort((p,q)=>q.young-p.young||!!lowSay(q)-!!lowSay(p)).slice(0,3);
   const ix=pickFacts.ix,ym=t=>String(t||'').replace(/^(\d{4})-?(\d\d).*/,'$1.$2');
-  const dif=y?(s.ask||y.t[2])-it.P:0,home=y?`<div class="pickVs"><p><span>이 청약<small>${pyOf(it.ar)}${it.u.ext?' · 확장비 포함':' · 확장비 별도'}</small></span><b>${kr(it.P)}</b></p><button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span>${pickName(y)}<small>${esc(String(y.a.um||'').split(' ').at(-1))} · ${pyOf(y.ar)}${y.a.yr?' · '+parseInt(y.a.yr)+'년':''}</small><small>${s.ask?'내가 적은 호가':day4(y.t[0])+' · '+y.t[1]+'층 실거래'+(y.n===1?' · 여섯 달에 1건':'')}</small></span><span><b>${kr(s.ask||y.t[2])}</b><small>${dif?'이 청약보다 '+kr(Math.abs(dif))+(dif>0?' 비싸요':' 싸요'):'값이 같아요'}</small></span></button>${v.k!=='thin'?`<p class="pickAll"><span>새 아파트 ${v.n}곳<small>최근 실거래</small></span><b>${range.replace('~','~</span> <span class="nb">').replace(/^/,'<span class="nb">')}</span></b></p>`:''}</div>`:'';
-  return `<strong>${s.t}</strong>${s.check?'<button type="button" class="pickElig" data-pick-elig>자격 확인하기</button>':''}${s.big?`<p class="pickBig ${s.tone}">${s.big.replace(/ (\S+억)? ?(\S+만)? (싸요|비싸요)$/,m=>' <span class="nb">'+m.trim()+'</span>')}</p><p class="pickCond">참고용 · 세금, <span class="nb">짓는 동안 내는 이자</span><span class="nb">(중도금 이자)</span> 별도</p>`:''}
+  const dif=y?(s.ask||y.t[2])-it.P:0,home=y?`<div class="pickVs"><p><span>이 청약<small>${j.place.length===1?esc(dongOf(j.place[0]))+' · ':''}${pyOf(it.ar)}${it.u.ext?' · <span class="nb">확장비 포함</span>':' · <span class="nb">확장비 별도</span>'}</small></span><b>${kr(it.P)}</b></p><button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span>${pickName(y)}<small>${pickDong(y)} · ${pyOf(y.ar)}${y.a.yr?' · '+parseInt(y.a.yr)+'년':''}</small><small>${s.ask?'내가 적은 호가':day4(y.t[0])+' · '+y.t[1]+'층 실거래'+(y.n===1?' · 여섯 달에 1건':'')}</small></span><span><b>${kr(s.ask||y.t[2])}</b><small>${dif?'이 청약보다 '+kr(Math.abs(dif))+(dif>0?' 비싸요':' 싸요'):'값이 같아요'}</small></span></button>${v.k!=='thin'?`<p class="pickAll"><span>새 아파트 ${v.n}곳<small>최근 실거래</small></span><b>${range.replace('~','~</span> <span class="nb">').replace(/^/,'<span class="nb">')}</span></b></p>`:''}</div>`:'';
+  return `<strong>${s.t}</strong>${s.big?`<p class="pickBig">${s.big.replace(/ (\S+억)? ?(\S+만)? (싸요|비싸요)$/,m=>' <span class="nb">'+m.trim()+'</span>')}</p><p class="pickCond">참고용 · 세금, 중도금 이자 별도</p>`:''}${s.check?'<button type="button" class="pickElig" data-pick-elig>자격 확인하기</button>':''}
   ${home}<ul>${top.map(t=>'<li>'+t+'</li>').join('')}</ul><div class="pickMind"><b>꼭 확인하세요</b>${mind.map(t=>'<span>'+t+'</span>').join('')}</div>${j.k==='ask'?'<p>모은 돈을 넣으면 살 수 있는지도 알려 드려요.</p>':''}
   ${y?`<label class="pickAskIn"><span>내가 적은 호가</span><input id="pickAskIn" inputmode="text" autocomplete="off" placeholder="예: 9.5억" value="${s.ask?esc(kr(s.ask)):''}"><small role="status"></small></label>`:''}
   <details class="pickMore"${OPEN.has('pick')?' open':''} data-k="pick"><summary>견준 거래와 확인할 것</summary>
@@ -4699,7 +4701,7 @@ function pickHTML(x){
   <div class="nearSales">${Y.length?`<h4>가까운 새 아파트 실거래</h4>${Y.map(z=>pickRow(z)).join('')}`:''}
   ${can.length?`<h4>${j.fit?'내 예산 안의 주변 집':'분양가보다 싸게 팔린 주변 집'}</h4>${can.map(z=>pickRow(z,lowSay(z))).join('')}`:''}</div>
   <p class="pickAsk"><b>공고에서 확인</b> 중도금 이자${it.u.ext?', 옵션 값':', 확장비와 옵션 값'}</p>
-  <p class="nt">${it.u.ext?'최고 분양가와 확장비':'가장 비싼 층의 분양가'} 기준. 같은 동과 반경 3km, 100세대 이상, 비슷한 면적, 최근 여섯 달 중개 거래(1·2층 제외). 5% 안쪽 차이는 비슷한 값으로 봐요. 국토교통부 ${day4(NAT?.upd||'')}${ix?', 입주 예정 물량 '+ym(ix.supply?.asOf)+', 미분양 '+ym(ix.unsold?.asOf)+' 기준':''}. 앞으로의 값은 예상하지 않아요.</p></details>`
+  <p class="nt">${it.u.ext?'최고 분양가와 확장비':'가장 비싼 층의 분양가'} 기준. 견준 단지는 같은 동, 3곳이 안 되면 동네 중심에서 1.5km 안이에요. 그 밖의 주변 집은 3km 안이에요. 100세대 이상, 비슷한 면적, 최근 여섯 달 중개 거래(1·2층 제외). 5% 안쪽 차이는 비슷한 값으로 봐요. 국토교통부 ${day4(NAT?.upd||'')}${ix?', 입주 예정 물량 '+ym(ix.supply?.asOf)+', 미분양 '+ym(ix.unsold?.asOf)+' 기준':''}. 앞으로의 값은 예상하지 않아요.</p></details>`
  })
 }
 document.addEventListener('change',e=>{
@@ -4736,12 +4738,12 @@ function pickNear(a){
  const out=[];
  for(const x of D){
   if(!pickOn(x)||pickLand(x)||!pickCodes(x).includes(a.sg))continue;
-  const units=unitRows(x).map((u,i)=>({u,i,ar:u.a||area(u.k),P:Math.round((u.hi+(u.ext||0))/1e4)})).filter(v=>v.u.hi&&Math.abs(v.ar-a.ar)<=HMPick.room(+a.ar)).sort((p,q)=>Math.abs(p.ar-a.ar)-Math.abs(q.ar-a.ar)||q.P-p.P);
+  const units=unitRows(x).map((u,i)=>({u,i,ar:u.a||area(u.k),P:Math.round((u.hi+(u.ext||0))/1e4)})).filter(v=>v.u.hi&&Math.abs(v.ar-a.ar)<=Math.min(HMPick.CLOSE,HMPick.room(+a.ar))).sort((p,q)=>Math.abs(p.ar-a.ar)-Math.abs(q.ar-a.ar)||q.P-p.P);
   if(!units.length)continue;
   const H=pickHomes(pickCodes(x)),key=x.id+'|'+H.length;let place=pickNotice.get(key);if(!place)pickNotice.set(key,place=pickPlace(x,H));
   if(!place.length)continue;
   const me=H.find(h=>h.a.id===a.id)||{a,sizes:[{ar:+a.ar,tr:trS(a)}]},hit=HMPick.near([...H.filter(h=>place.includes(h.a.um)&&h.a.id!==a.id),{a:{...me.a,hh:HMPick.UNITS},sizes:[{ar:+a.ar,tr:me.sizes.find(z=>z.ar===+a.ar)?.tr||trS(a)}]}],place,+a.ar,now).find(y=>y.a.id===a.id);
-  if(hit)out.push({x,...units[0],hit})
+  if(hit&&(hit.same||hit.m<=HMPick.NEAR))out.push({x,...units[0],hit})
  }
  return out.sort((p,q)=>q.hit.same-p.hit.same||(nextStep(p.x)?.[1]||'9').localeCompare(nextStep(q.x)?.[1]||'9'))
 }
@@ -8192,7 +8194,7 @@ function afterWin(x){
 function typeTable(x){
  const R=unitRows(x),on=R[TYS[x.id]]?TYS[x.id]:0,row=(u,i)=>{
   const ar=u.a||area(u.k),g=batch(()=>pickGap(x,i));
-  return '<button type="button" data-type="'+i+'" aria-pressed="'+(i===on)+'"><span><b>'+esc(u.k)+'</b><small>전용 '+Math.round(ar/3.3058)+'평'+(u.cnt?' · '+u.cnt.toLocaleString()+'세대':'')+'</small></span><span><b>'+(u.hi?kr(Math.round(u.hi/1e4)):'확인 못 함')+'</b>'+(g?'<small class="'+(/싸요$/.test(g)&&!/비싸요$/.test(g)?'good':/비싸요$/.test(g)?'bad':'')+'">'+g+'</small>':'')+'</span></button>'
+  return '<button type="button" data-type="'+i+'" aria-pressed="'+(i===on)+'"><span><b>'+esc(u.k)+'</b><small>전용 '+Math.round(ar/3.3058)+'평'+(u.cnt?' · '+u.cnt.toLocaleString()+'세대':'')+'</small></span><span><b>'+(u.hi?kr(Math.round(u.hi/1e4)):'확인 못 함')+'</b>'+(g?'<small>'+g+'</small>':'')+'</span></button>'
  },H=R.map(row);
  return '<div class="typeT" data-types="'+esc(x.id)+'" role="group" aria-label="주택형 고르기">'+H.slice(0,5).join('')+(H.length>5?'<details data-k="types"'+(OPEN.has('types')||on>4?' open':'')+'><summary>나머지 '+(H.length-5)+'개 주택형</summary>'+H.slice(5).join('')+'</details>':'')+'</div>'
 }
@@ -8509,7 +8511,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.522';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.523';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23485,7 +23487,7 @@ html[data-design] body .sbtn:not([style*=background],:disabled,#npn .sbtn){backg
 html[data-design] body #hnm[data-tag][data-off]{display:none!important}
 html[data-design] body #p-apt .rkTwo.homeModes button{padding:6px 2px;word-break:keep-all}
 .mcPage .calSeg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#E3E7EC}html[data-design] body .mcPage .calSeg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:#4E5968;font:inherit;font-size:15px;font-weight:600;text-align:center}html[data-design] body .mcPage .calSeg button[aria-pressed=true]{background:#fff;color:#A83A16;font-weight:700}
-html[data-design] body #sh .pickBox>strong{font-size:18px!important}html[data-design] body #sh .pickBox .pickBig{margin:2px 0 0;font-size:20px!important;line-height:1.35;font-weight:800;color:#243048}html[data-design] body #sh .pickBox .pickBig.ok{color:#1B7A4B}html[data-design] body #sh .pickBox .pickBig.dear{color:#C9341F}
+html[data-design] body #sh .pickBox>strong{font-size:18px!important}html[data-design] body #sh .pickBox .pickBig{margin:2px 0 0;font-size:20px!important;line-height:1.35;font-weight:800;color:#243048}
 /* 읽지 못한 호가를 고칠 때까지 앞의 결론과 금액을 가린다 */
 .pickBox.bad>:not(.pickAskIn){display:none!important}
 html[data-design] body #sh .pickElig{display:block;width:100%;min-height:48px;margin:10px 0 6px;padding:0 16px;border:0;border-radius:12px;background:#A83A16;color:#fff;font:inherit;font-weight:700}
