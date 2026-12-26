@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.512.910d928f9d69';
+  const installed='v105.513.511370936aae';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8416,7 +8416,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.512';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.513';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10946,11 +10946,11 @@ let limAll=false;
 // 견주는 실거래는 계약한 날과 함께 적는다. 날짜를 모르거나 값이 다르면 날짜도 출처도 붙이지 않는다. 직접 적은 값에는 국토교통부를 붙이지 않는다.
 const dealDay=t=>{const m=/^(?:20)?(\d\d)[.\-](\d\d)[.\-](\d\d)/.exec(String(t||''));return m?(2000+ +m[1]===now.getFullYear()?'':'20'+m[1]+'년 ')+ +m[2]+'월 '+ +m[3]+'일 ':''};
 function needWhen(a,p,k,P,name='호가'){
- const nb=t=>'<span class="nb">'+t+'</span>',old=!k&&a.kb>0?a.kb:0,src=priceSource(a),deal=src.hi||0,own=nb(name+' '+kr(P)),day=v=>v===deal?dealDay(src.day):'',D=v=>nb(day(v)+(src.direct&&v===deal?'직거래':'실거래'))+' '+nb(kr(v)+'과');
- if(k)return (p?own+' · ':nb('호가가')+' '+D(P)+' '+nb('같고')+' ')+nb('KB시세 '+kr(k)+'일 때');
- if(old)return (p?own+' · ':nb('호가가')+' '+D(P)+' '+nb('같고')+' ')+nb('KB시세가 전에 기록한')+' '+nb(kr(old)+'일 때');
+ const nb=t=>'<span class="nb">'+t+'</span>',old=!k&&a.kb>0?a.kb:0,src=priceSource(a),deal=src.hi||0,own=nb(name+' '+kr(P)),day=v=>v===deal?dealDay(src.day):'',D=v=>nb(day(v)+(src.direct&&v===deal?'직거래':'실거래'))+' '+nb(kr(v)+'과'),from=v=>day(v)?' <small>'+nb('(국토교통부)')+'</small>':'';
+ if(k)return (p?own+' · ':nb('호가가')+' '+D(P)+' '+nb('같고'+from(P))+' ')+nb('KB시세 '+kr(k)+'일 때');
+ if(old)return (p?own+' · ':nb('호가가')+' '+D(P)+' '+nb('같고'+from(P))+' ')+nb('KB시세가 전에 기록한')+' '+nb(kr(old)+'일 때');
  if(!deal)return own+' · '+nb('KB시세도 같을 때');
- return p?own+' · '+nb('KB시세가')+' '+D(deal)+' '+nb('같을 때'):D(P)+' '+nb('같을 때')+(day(P)?' <small>'+nb('(국토교통부)')+'</small>':'')
+ return p?own+' · '+nb('KB시세가')+' '+D(deal)+' '+nb('같을 때')+from(deal):D(P)+' '+nb('같을 때')+from(P)
 }
 function recNeedHTML(a,c){
  const P=c?.P||0,x=PRO&&knowsCash()?needCash(P,wayPick(),c?.q?.top):null;if(!x||x.ask==='way'||x.ask&&(limAll||noIncome()))return '';
@@ -10994,13 +10994,21 @@ function needMore(a,v=needIn(a)){
 }
 // 다른 화면에 다녀오거나 앱을 새로 열어도 홈에서 보던 자리와 펼친 카드를 되돌린다. 이 창이 열려 있는 동안만 남긴다.
 const needKeep=new Map();
-let homeY=0,homeBack=false;
+let homeY=0,homeBack=false,homeWho='';
 const atHome=()=>tab==='apt'&&AVW==='list'&&!!document.querySelector('#firstHome.slimHome .slimFold');
-const homeSpot=()=>{if(!atHome())return;homeY=scrollY;try{sessionStorage.setItem('izip-home',JSON.stringify({y:homeY,open:[...OPEN].filter(k=>/^sm-/.test(k)),keep:[...needKeep]}))}catch{}};
+// 보던 자리의 주인: 계정과 함께 쓰는 공간. 아직 누구인지 모르거나 로그아웃하는 중이면 빈 글이다.
+const homeOwner=()=>{try{return window.hcOwnsDevice?.()?JSON.stringify([localStorage.getItem('hc-account'),localStorage.getItem('hc-space')]):''}catch{return ''}};
+// 주인을 알게 된 첫 순간에 한 번 되살린다. 남긴 사람과 다르면 버리고, 켜 둔 채 주인이 바뀌면 앞사람이 펼친 카드와 적은 집도 비운다.
+function homeMine(){
+ const who=homeOwner();if(!who)return false;if(who===homeWho)return true;
+ if(homeWho){needKeep.clear();homeY=0;for(const k of [...OPEN])if(/^sm-/.test(k))OPEN.delete(k)}homeWho=who;
+ let v;try{v=JSON.parse(sessionStorage.getItem('izip-home')||'null');if(v&&v.who!==who){sessionStorage.removeItem('izip-home');v=null}}catch{v=null}
+ if(!v)return true;for(const k of v.open||[])OPEN.add(k);for(const [k,at] of v.keep||[])needKeep.set(k,at);homeY=+v.y||0;if(!homeY)return true;
+ let n=0;const go=()=>{if(scrollY>4||n++>40||homeWho!==who)return;if(atHome()&&document.documentElement.scrollHeight-innerHeight>=homeY)return scrollTo(0,homeY);setTimeout(go,250)};
+ for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{n=99},{once:true});setTimeout(go,250);return true
+}
+const homeSpot=()=>{if(!homeMine()||!atHome())return;homeY=scrollY;try{sessionStorage.setItem('izip-home',JSON.stringify({who:homeWho,y:homeY,open:[...OPEN].filter(k=>/^sm-/.test(k)),keep:[...needKeep]}))}catch{}};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-tab],[data-hub],[data-my]')){homeBack=!atHome();homeSpot()}},true);addEventListener('pagehide',homeSpot);
-(()=>{let v;try{v=JSON.parse(sessionStorage.getItem('izip-home')||'null')}catch{}if(!v)return;for(const k of v.open||[])OPEN.add(k);for(const [k,at] of v.keep||[])needKeep.set(k,at);homeY=+v.y||0;if(!homeY)return;
- let n=0;const go=()=>{if(scrollY>4||n++>40)return;if(atHome()&&document.documentElement.scrollHeight-innerHeight>=homeY)return scrollTo(0,homeY);setTimeout(go,250)};
- for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{n=99},{once:true});setTimeout(go,250)})();
 // 읽지 못한 글은 저장하지 않고 여기에 둔다. 홈이 다시 그려져도 적던 글과 안내가 남는다. 화면을 새로 열면 저장된 값만 나온다.
 // needKeep: 홈 카드에서 값을 적은 집과 그 자리. 적은 값이 예산을 넘어도 앱을 켜 둔 동안은 보던 자리에 둔다.
 const needBad=new Map(),NEEDERR='4억 8,000만처럼 입력해 주세요.';
@@ -16318,7 +16326,7 @@ function doorsHome(recent,bar,search,note){
  // 지도와 같은 후보 목록을 읽는다. 조건을 풀거나 임의 순위를 붙이지 않는다.
  const choice=personal?mapChoices(aAll(filtered),'rec'):{rows:[]},ranked=choice.rows.filter(r=>mk(me,'apt-'+r.a.id).i!=='yes');
  const chosenRows=[...doorRows(choice.rows,ranked)];
- if(personal)for(const [id,at] of needKeep){const row=needRows.get(id)||{why:[],tag:''},a=filtered.find(x=>x.id===id);if(row&&a&&kindOf(a)===kindNow()&&mk(me,'apt-'+id).i!=='no'&&!chosenRows.some(r=>r.a.id===id))chosenRows.splice(Math.max(0,at),0,{...row,a})}
+ if(personal&&homeMine())for(const [id,at] of needKeep){const row=needRows.get(id)||{why:[],tag:''},a=filtered.find(x=>x.id===id);if(row&&a&&kindOf(a)===kindNow()&&mk(me,'apt-'+id).i!=='no'&&!chosenRows.some(r=>r.a.id===id))chosenRows.splice(Math.max(0,at),0,{...row,a})}
  const picks=chosenRows.map(r=>r.a),pick=picks[0];
  // 자료를 못 받았거나 받는 중이면 집이 없다고 하지 않는다.
  const miss=personal&&!pick&&!ranked.length&&!choice.budget,lost=miss&&natMissed().length>0,wait=miss&&!lost&&natBusy();

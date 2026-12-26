@@ -289,11 +289,12 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   A.ok(r.line.includes('대출을 한도까지 받을 때'));
   for (const way of ['', 'amt', 'easy']) A.ok(!run({ p: 48000, way }).line.includes('한도까지'), way);
   // KB시세를 안 적었으면 단지 계산과 같이 최근 실거래와 같은 값일 때로 셈한다
-  r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 11월 25일 실거래 46000만과 같을 때'));
-  A.ok(!txt(r).includes('국토교통부'));
+  r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 11월 25일 실거래 46000만과 같을 때 (국토교통부)'));
+  // 둘 다 직접 적었으면 실거래를 쓰지 않았으니 출처를 붙이지 않는다
+  A.ok(!txt(run({ p: 48000, k: 45000 })).includes('국토교통부')); A.ok(!txt(run({ p: 48000, day: '' })).includes('국토교통부'));
   r = run({}); A.ok(txt(r).includes('11월 25일 실거래 46000만과 같을 때 (국토교통부)'));
   r = run({ day: '' }); A.ok(txt(r).includes('실거래 46000만과 같을 때')); A.ok(!/월|국토교통부/.test(txt(r)));
-  r = run({ k: 45000 }); A.ok(txt(r).includes('호가가 11월 25일 실거래 46000만과 같고 KB시세 45000만일 때'));
+  r = run({ k: 45000 }); A.ok(txt(r).includes('호가가 11월 25일 실거래 46000만과 같고 (국토교통부) KB시세 45000만일 때'));
   // 실거래도 KB시세도 없는 집에 호가만 넣으면 0이라고 적지 않는다
   r = run({ p: 48000, none: 1 }); A.ok(txt(r).includes('호가 48000만 · KB시세도 같을 때')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
   r = run({ p: 48000 }); A.ok(r.more.includes('<table'));
@@ -347,4 +348,22 @@ test('추천 카드와 홈: 계약일과 출처는 실거래에만, 단추는 �
   A.equal(top.split('data-hd="cond"').length, 2); A.equal(top.split('data-hd="ask"').length, 2); A.ok(top.includes('homeSet')); A.ok(!top.includes('data-hd="calc"')); A.ok(!top.includes('data-firstchip'));
   // 모은 두 가지는 조건 창 맨 위에 지금 고른 상태와 함께 있다
   const cond = blockFrom('function condHTML(){', '// 홈의 생애최초 칩'); A.ok(cond.includes("'data-hdgo=\"calc\"','대출 조절'")); A.ok(cond.includes('data-firstopen'));
+});
+
+test('홈에서 보던 자리는 남긴 사람에게만 되살린다', () => {
+  const src = blockFrom('let homeY=0,homeBack=false', "document.addEventListener('click',e=>{if(e.target.closest?.('[data-tab]");
+  const box = {}, ss = { getItem: k => box[k] ?? null, setItem: (k, v) => box[k] = v, removeItem: k => delete box[k] };
+  // 창을 하나 열어 그 사람의 자리를 남기거나 되살린다
+  const page = who => { const st = { who }, OPEN = new Set(['other']), needKeep = new Map();
+    const f = new Function('needKeep', 'OPEN', 'sessionStorage', 'localStorage', 'window', 'document', 'tab', 'AVW', 'scrollY', 'innerHeight', 'scrollTo', 'setTimeout', 'addEventListener', src + ';return {homeMine,homeSpot,y:()=>homeY}')(
+      needKeep, OPEN, ss, { getItem: k => st.who?.[k === 'hc-account' ? 0 : 1] ?? null }, { hcOwnsDevice: () => !!st.who }, { querySelector: () => ({}), documentElement: { scrollHeight: 0 } }, 'apt', 'list', 300, 800, () => {}, () => {}, () => {});
+    return { ...f, st, OPEN, needKeep }; };
+  const a = page(['가', '1']); a.homeMine(); a.OPEN.add('sm-7'); a.needKeep.set('7', 0); a.homeSpot(); A.ok(box['izip-home']);
+  let p = page(['가', '1']); p.homeMine(); A.ok(p.OPEN.has('sm-7')); A.equal(p.needKeep.size, 1); A.equal(p.y(), 300);
+  // 로그아웃하는 중에는 새로 남기지 않고, 누구인지 모르는 동안에는 되살리지 않는다
+  const old = box['izip-home']; a.st.who = null; a.OPEN.add('sm-8'); a.homeSpot(); A.equal(box['izip-home'], old);
+  p = page(null); A.equal(p.homeMine(), false); A.ok(!p.OPEN.has('sm-7')); p.st.who = ['가', '1']; p.homeMine(); A.ok(p.OPEN.has('sm-7'));
+  for (const who of [['나', '2'], ['guest', null], ['가', '9']]) { box['izip-home'] = old; p = page(who); p.homeMine(); A.ok(!p.OPEN.has('sm-7')); A.equal(p.needKeep.size, 0); A.equal(p.y(), 0); A.equal(box['izip-home'], undefined); }
+  // 켜 둔 채 주인이 바뀌어도 앞사람 것은 비운다. 다른 접기는 그대로 둔다.
+  box['izip-home'] = old; p = page(['가', '1']); p.homeMine(); p.st.who = ['나', '2']; p.homeMine(); A.deepEqual([...p.OPEN], ['other']); A.equal(p.needKeep.size, 0);
 });
