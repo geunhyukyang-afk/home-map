@@ -32,6 +32,17 @@
     return Math.min(17, Math.floor(years) + 2);
   }
 
+  // 가점에 인정되는 가입 달수. 미성년(만 19세 전) 기간은 2023-12-31까지 최대 24달, 2024-01-01부터의 기간과 합쳐 최대 60달만 센다.
+  // 주택공급에 관한 규칙 제10조 제6항(2023-12-20 개정, 2026-11-24 시행본에서 확인). 달까지만 받으므로 달 단위로 센다. 생일을 모르면 줄이지 않는다.
+  function acctMonths(join, birth, now) {
+    const at = s => { const m = /^(\d{4})-(\d{1,2})/.exec(String(s || '')); return m && +m[2] >= 1 && +m[2] <= 12 ? +m[1] * 12 + +m[2] - 1 : null; };
+    const j = at(join), n = at(now), b = at(birth);
+    if (j == null || n == null || n < j) return null;
+    if (b == null) return n - j;
+    const minor = Math.max(0, Math.min(n, b + 19 * 12) - j), before = Math.max(0, Math.min(minor, 2024 * 12 - j));
+    return n - j - minor + Math.min(60, Math.min(24, before) + minor - before);
+  }
+
   // 배우자 통장: 배우자 가입기간의 50% 기간으로 점수표를 적용(최대 3점).
   // 1년 미만 → 6개월 미만 1점, 1년 이상~2년 미만 → 6개월~1년 미만 2점, 2년 이상 → 1년 이상 3점.
   function spousePts(years) {
@@ -61,5 +72,5 @@
     return { per: per, total: per * n, afterYear: m > 0 ? n + 12 : null };
   }
 
-  return { noHousePts, familyPts, acctPts, spousePts, score, acctEstimate };
+  return { noHousePts, familyPts, acctPts, spousePts, acctMonths, score, acctEstimate };
 });
