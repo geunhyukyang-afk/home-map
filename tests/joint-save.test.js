@@ -135,6 +135,14 @@ test('새로 고쳐 보낸 칸은 못 보낸 값에서 빠지고, 보내지 않�
   A.equal(db[Q].next.money.loanTop, 35000); A.deepEqual(me.left(), []);
 });
 
+test('계정을 지우면 그 계정이 못 보낸 값만 모두 지우고, 연결 끊기에서는 지우지 않는다', () => {
+  const ls = { 'izip-unsent:u1:c1': '1', 'izip-unsent:u1:c2': '1', 'izip-unsent:u2:c1': '1', other: '1' };
+  Object.defineProperty(ls, 'removeItem', { value: k => delete ls[k] });
+  new Function('localStorage', cut('const unsentForget=', 'window.hcUnsent=') + ';return unsentForget')(ls)('u1');
+  A.deepEqual(Object.keys(ls), ['izip-unsent:u2:c1', 'other']);
+  A.ok(html.includes('if(quitAccount)unsentForget(u)'));
+});
+
 test('저장 결과의 말: 보내지 않았으면 보내지 않았다고 한다', () => {
   const say = new Function(cut('const saveSay=', 'const KEPTSAY') + ';return saveSay')();
   A.equal(say({ saved: true, held: true }), '내 정보는 저장했어요. 함께 정한 값은 아직 보내지 않았어요.');

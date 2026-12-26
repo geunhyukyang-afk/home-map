@@ -2775,7 +2775,8 @@ window.alert=m=>{
       else tx.set(user,{cid:FV().delete()},{merge:true});
       tx.update(group,{members:FV().arrayRemove(u),['names.'+u]:FV().delete(),code:FV().delete()})
     });
-    if(ownsSession?.())purgeDevice()
+    if(ownsSession?.())purgeDevice();
+    if(quitAccount)unsentForget(u)
   }
   async function leave(wipe){
     if(busy||!await window.X_ask(wipe?'이 공간의 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':'연결과 내 관심 기록·내 일정을 지울까요? 적어 둔 프로필·기념일과 댓글은 남습니다.'))return;
@@ -2868,7 +2869,7 @@ window.alert=m=>{
       catch{btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     });
     wire('accountDelete',()=>{
-      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
+      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글, 이 휴대전화에 남은 아직 보내지 않은 값을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
         '<label for="leaveReason">떠나는 이유 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
       window.hcGateBack=$i('keepAccount').onclick=()=>{if(!busy)settings(back)};
@@ -3114,7 +3115,7 @@ window.alert=m=>{
       const at=cellsOf(was),L=[...cells],moved=L.filter(([k,x])=>stable(at.get(k))!==stable(x.was)),rest=L.filter(x=>!moved.includes(x));
       const other=q.exists&&q.data().author!==ME.uid,stuck=q.exists&&!other&&q.data().base!==(was._rev||0),sec=(t,l)=>l.length?`<section><h3>${t}</h3>${cellRows(was,l)}</section>`:'';
       gate(head('아직 보내지 않은 값')+(other?'<p>상대가 먼저 보낸 요청이 있어요.</p>':stuck?'<p>전에 보낸 요청이 남아 있어요.</p>':'')+'<div id="diffs">'+sec('그사이 바뀐 값',moved)+sec('함께 정한 값',rest)+'</div>'+
-        (other||stuck?'<button id="unsentGo" class="pri">'+(other?'상대 요청 확인하기':'보낸 요청 확인하기')+'</button>':'<button id="unsentGo" class="pri">이어 보내기</button>')+'<button id="unsentBack">나중에 하기</button><button id="unsentDrop" class="diffQuit">보내지 않기</button>');
+        (other||stuck?'<button id="unsentGo" class="pri">'+(other?'상대 요청 확인하기':'보낸 요청 확인하기')+'</button>':'<button id="unsentGo" class="pri">'+(moved.length?'이대로 보내기':'이어 보내기')+'</button>')+'<button id="unsentBack">나중에 하기</button><button id="unsentDrop" class="diffQuit">보내지 않기</button>');
       window.hcGateBack=$i('unsentBack').onclick=()=>gate('');
       $i('unsentDrop').onclick=async()=>{
         if(!await window.X_ask('이 값을 보내지 않을까요?\n적어 둔 값이 사라져요.','보내지 않기'))return;
@@ -3123,16 +3124,18 @@ window.alert=m=>{
       };
       $i('unsentGo').onclick=async()=>{
         if(other||stuck){reviewChanges();return}
-        if(unsentBusy)return;unsentBusy=true;const b=$i('unsentGo');b.disabled=true;
+        if(unsentBusy)return;unsentBusy=true;const b=$i('unsentGo'),label=b.textContent;b.disabled=true;b.textContent='보내는 중…';
         try{
           const r=await timed(sendUnsent(Object.fromEntries(moved.map(([k])=>[k,stable(at.get(k))??'']))),22000);
           if(r.wait||r.stale||r.moved){await openUnsent();return}
           gate('');window.X_toast?.(r.saved?'저장했어요.':r.sent?'상대에게 물었어요. 확인 전까지 지금 값으로 계산해요.':'이미 보낸 값이에요.')
         }catch{window.X_tell('보냈는지 확인하지 못했어요. 값은 그대로 남아 있어요.')}
-        finally{unsentBusy=false;if(b.isConnected)b.disabled=false}
+        finally{unsentBusy=false;if(b.isConnected){b.disabled=false;b.textContent=label}}
       }
     }catch{window.X_tell('지금 값을 불러오지 못했어요. 적어 둔 값은 그대로 남아 있어요.')}
   }
+  // 계정을 지우면 그 계정이 못 보낸 값도 모두 지운다(운영자 결정 2026-12-26). 로그아웃이나 연결 끊기에서는 지우지 않는다.
+  const unsentForget=uid=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('izip-unsent:'+uid+':'))localStorage.removeItem(k)}catch{}};
   window.hcUnsent=()=>ME?.uid&&CID?unsentRead().size:0;
   window.hcUnsentWipe=()=>{localStorage.removeItem(unsentKey())};
   const sharedDoc={
@@ -3675,7 +3678,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.490.91186c1cde63';
+  const installed='v105.491.0b8321a6cd57';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8396,7 +8399,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.490';let isAdmin=false;
+const BUILD='v105.491';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10842,13 +10845,20 @@ function needCash(P,way,top){
  return {n:Math.max(0,P-top.amt),loan:top.amt,cut:top.amt<top.law}
 }
 function recNeedHTML(a,c){
- const P=c?.P||0,x=PRO&&knowsCash()?needCash(P,wayPick(),c?.q?.top):null;if(!x||x.ask==='way')return '';
+ const P=c?.P||0,x=PRO&&knowsCash()?needCash(P,wayPick(),c?.q?.top):null;if(!x||x.ask==='way'||x.ask&&noIncome())return '';
  const nb=t=>'<span class="nb">'+t+'</span>',src=nb((typedP(a)?'직접 입력':priceSource(a).hi===P?'실거래':'추정')+' '+kr(P));
- if(x.ask)return '<span class="recNeed"><b>대출 한도를 아직 몰라요</b><span class="rnSub">'+src+(noIncome()?' · '+nb('연봉을 넣으면 계산해요'):'')+'</span></span>';
+ if(x.ask)return '<span class="recNeed"><b>대출 한도를 아직 몰라요</b><span class="rnSub">'+src+'</span></span>';
  return '<span class="recNeed"><span class="rnMain"><b>최소 필요한 내 돈 '+nb(kr(x.n))+'</b></span><span class="rnSub">'+src+(x.loan?' '+nb('− '+(x.cut?'고른 대출 ':'대출 한도 ')+kr(x.loan)):' · '+nb(wayPick()==='none'?'대출 없이':'받을 수 있는 대출 없음'))+'</span><span class="rnEtc">세금·복비 별도</span></span>'
 }
-// 대출을 고르지 않았으면 금액 대신 고르는 단추를 한 번만 둔다.
-const needPick=()=>PRO&&knowsCash()&&wayPick()==null?'<button type="button" class="needPick" data-hd="calc" aria-haspopup="dialog"><span>최소 필요한 내 돈</span><b>대출 금액 고르기</b></button>':'';
+// 금액을 내지 못하는 까닭과 할 일을 목록 위에 한 번만 둔다: 대출 고르기, 예전에 고른 것 확인하기, 연봉 입력하기.
+function needPick(){
+ if(!PRO||!knowsCash())return '';
+ const way=wayPick(),old=way==null&&myWay(),one=(go,t,b)=>'<button type="button" class="needPick" '+go+'><span>'+t+'</span><b>'+b+'</b></button>';
+ if(old)return '<div class="needOld" role="group" aria-label="예전에 고른 대출"><p>예전에 고른 대출을 그대로 쓸까요?<b>'+esc(old.way==='amt'?kr(old.top):(WAYS[old.way]||WAYS['']).replace(' 직접 정하기',''))+'</b></p><div><button type="button" data-waykeep>그대로 쓰기</button><button type="button" data-hd="calc" aria-haspopup="dialog">새로 고르기</button></div></div>';
+ if(way==null)return one('data-hd="calc" aria-haspopup="dialog"','최소 필요한 내 돈','대출 금액 고르기');
+ return way!=='none'&&noIncome()?one('data-myed="s0"','최소 필요한 내 돈','연봉 입력하기'):''
+}
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-waykeep]')||!wayConfirm())return;TOPIDS=[];const y=scrollY;closePreview();render();scrollTo(0,y)});
 function areaMap(L){
  followPick();const head=mapPick(true);
  const spot=JSON.stringify(mapSpot);if(NAT&&areaMap.spot!==spot){areaMap.spot=spot;store.set('hc-spot',mapSpot)}
@@ -23836,6 +23846,11 @@ html[data-design] body main #usv>.shareNote+.myHub{margin-top:0}
 .recNeed .rnWarn{color:#A8501C;font-weight:700}
 .recNeed .rnEtc{color:#6B7684}
 .needPick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;width:100%;min-height:48px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge-card,#ECEFF3)!important;border-radius:14px;background:#fff!important;color:#243048;font:inherit;font-size:14px;text-align:left;word-break:keep-all}
+.needOld{margin:0 0 10px;padding:12px 14px;border:1px solid var(--edge-card,#ECEFF3);border-radius:14px;background:#fff;color:#243048;font-size:14px;word-break:keep-all}
+.needOld p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin:0 0 10px}
+.needOld>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.needOld button{min-height:44px;border:1px solid var(--edge-card,#ECEFF3)!important;border-radius:12px;background:#fff!important;color:#243048;font:inherit;font-weight:700}
+.needOld button[data-waykeep]{border-color:transparent!important;background:var(--brand-soft,#FFF1EC)!important;color:var(--brand-ink)}
 .needPick b{color:var(--brand-ink);font-weight:750}
 .needPick b::after{content:" ›"}
 main.wrap>#unsentNote{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--edge-card,#eee);border-radius:14px;background:#fff;color:#243048;font-size:14px;font-weight:650;line-height:1.45;text-align:left;word-break:keep-all}
