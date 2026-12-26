@@ -9,6 +9,7 @@
 q  고른 단지 모두
 qp 그 가운데 공공임대. 임대세대수가 공공으로 적혔거나 이름에 드러난 곳
 qr 그 가운데 임대인 것만 확인된 곳. 민간으로 적은 칸은 공공인 곳도 섞여 있어(행복주택, LH) 민간이라고 적지 않는다.
+qm 고르지는 않지만 분양 세대와 공공임대 세대가 함께 있다고 적힌 단지. 매매 신고가 있어도 적는다.
 """
 import json,re
 from pathlib import Path
@@ -52,9 +53,12 @@ def kind(rows,name):
     if forms!={'임대'}:return None
     return 'p' if any(r.get('pub') for r in rows) or PUBLIC.search(name) else 'r'
 
+def mixed(rows):
+    return bool(rows) and all(r['form']=='혼합' for r in rows) and any(r.get('pub') for r in rows)
+
 def unsold(code,homes,year,lot={},hist=Path('app/hist'),facts=Path('app/facts')):
-    """homes: {번호: [동, 이름, 지은 해]}, lot: {번호: 지번}. {'q':[...],'qp':[...],'qr':[...]}. 확인할 매매 자료가 없으면 고르지 않는다."""
-    out={'q':[],'qp':[],'qr':[]};was=sold(code,year,hist)
+    """homes: {번호: [동, 이름, 지은 해]}, lot: {번호: 지번}. {'q':[...],'qp':[...],'qr':[...],'qm':[...]}. 확인할 매매 자료가 없으면 고르지 않는다."""
+    out={'q':[],'qp':[],'qr':[],'qm':[]};was=sold(code,year,hist)
     if not was:return out
     refs,names=was;path=facts/'homes'/f'{code}.json';size={};towns={}
     if path.exists():
@@ -64,10 +68,12 @@ def unsold(code,homes,year,lot={},hist=Path('app/hist'),facts=Path('app/facts'))
                 if x[2]==1:size.setdefault((towns[b],short(x[1])),[]).append(x[4] or 0)
     lots,named=offices(code,towns,facts)
     for ref,(umd,name,*built) in sorted(homes.items()):
-        if ref in refs or (umd,short(name)) in names:continue
         key=(umd.split(' ')[-1],short(name));here=lots.get((key[0],lot.get(ref)),[]);same=[r for r in here if short(r['n'])==key[1]]
         # 이름까지 같은 자료가 없으면 지번으로 이은 것과 이름으로 이은 것을 함께 본다. 둘이 다르게 말하면 모르는 것으로 둔다.
-        said={kind(rows,name) for rows in ([same] if same else [here,named.get(key,[])]) if rows}
+        seen=[rows for rows in ([same] if same else [here,named.get(key,[])]) if rows]
+        if seen and all(map(mixed,seen)):out['qm'].append(ref)
+        if ref in refs or (umd,short(name)) in names:continue
+        said={kind(rows,name) for rows in seen}
         found=said.pop() if len(said)==1 else None
         if found=='':continue
         if found is None:
