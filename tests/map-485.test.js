@@ -114,38 +114,15 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
   A.ok(html.includes('class="mapRecCard" data-fdeal="\'+esc(a.id)+\'" data-fsize="\'+a.ar+\'"'));
 });
 
-test('추천 매물 카드 돈 3줄: 최소 잔여금(호가 − KB시세×대출%) · KB시세 없으면 실거래가 기준 · 대출 덜 나오면 더 필요 · 세금·복비 별도', () => {
-  const a0 = html.indexOf('function recNeedHTML(a,c){'), a1 = html.indexOf('\n}\nfunction areaMap(L){', a0);
-  A.ok(a0 >= 0 && a1 > a0);
-  const src = html.slice(a0, a1 + 2);
-  const kr = n => Math.round(n).toLocaleString('en-US') + '만';
-  const run = (o) => new Function('kbIn', 'typedP', 'kbEst', 'kr', src + ';return recNeedHTML')(o.kbIn, o.typedP, o.kbEst, kr);
-  const best = (over = {}) => ({ ltv: 0.7, cut: 0, cap: 28000, amt: 22000, free: false, ...over });
-  // KB시세를 넣은 집: 호가 5억 − KB시세 4억 × 70% = 2억 2,000만. LTV 한도(28,000)만큼 빌릴 수 있으면 경고 줄 없음
-  let h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best() } });
-  A.ok(h.includes('최소 필요한 내 돈 22,000만'));
-  A.ok(h.includes('호가 50,000만 − KB시세 40,000만 × 대출 70%'));
-  A.ok(!h.includes('대출 덜 나오면'));
-  A.ok(h.includes('세금·복비 별도'));
-  // DSR·소득·한도 때문에 실제 대출이 16,000만만 나오면: 덜 나오는 12,000만을 더 준비해야 한다
-  h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best({ cap: 16000, amt: 16000 }) } });
-  A.ok(h.includes('대출 덜 나오면 +12,000만 더 필요'));
-  A.ok(h.includes('세금·복비 별도'));
-  // KB시세가 없는 집: 지어내지 않고 'KB시세 미확인 · 실거래가 기준'
-  h = run({ kbIn: () => 0, typedP: () => false, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best() } });
-  A.ok(h.includes('KB시세 미확인 · 실거래가 기준'));
-  A.ok(h.includes('실거래가 50,000만 − KB시세 미확인 · 실거래가 기준 40,000만 × 대출 70%'));
-  A.ok(h.includes('세금·복비 별도'));
-  // 대출 상품이 없으면(LTV 없음) 잔여금은 호가 그대로이고 '대출 가능액 확인 전'
-  h = run({ kbIn: () => 0, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: { ok: false, amt: 0, gap: -50000 } } });
-  A.ok(h.includes('최소 필요한 내 돈 50,000만'));
-  A.ok(h.includes('대출 가능액 확인 전'));
-  A.ok(h.includes('세금·복비 별도'));
-  // 모은 돈만으로 살 수 있으면 대출 없이 가능하다고 적는다
-  h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 30000, q: { best: { ok: true, free: true, amt: 0, cap: 0, gap: 5000 } } });
-  A.ok(h.includes('최소 필요한 내 돈 30,000만'));
-  A.ok(h.includes('대출 없이도 살 수 있어요 · 호가 30,000만'));
-  A.ok(h.includes('세금·복비 별도'));
+test('추천 매물 카드의 최소 필요한 내 돈: 집값 근거와 뺀 대출을 적고, 세금·복비는 따로', () => {
+  const src = blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
+  const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr).replace(/<[^>]+>/g, '|');
+  let h = run('amt', { amt: 10000, law: 20000 });
+  A.ok(h.includes('최소 필요한 내 돈 |40,000만')); A.ok(h.includes('실거래 50,000만')); A.ok(h.includes('− 고른 대출 10,000만')); A.ok(h.includes('세금·복비 별도'));
+  A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).includes('직접 입력 50,000만| |− 대출 한도 20,000만'));
+  A.ok(run('none', null, { hi: 1 }).includes('추정 50,000만')); A.ok(run('none', null).includes('최소 필요한 내 돈 |50,000만'));
+  h = run('', null, { noInc: true }); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('최소 필요한'));
+  h = run(null, { amt: 20000, law: 20000 }); A.ok(h.includes('대출 금액 고르기')); A.ok(!/만/.test(h));
 });
 
 test('하단 탭 일치: 지도 화면이면 하단 탭은 지도만 켜진다 · 지도로 들어가는 경로는 모두 tab=apt', () => {
