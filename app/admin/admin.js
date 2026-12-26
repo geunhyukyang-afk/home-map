@@ -650,13 +650,15 @@ async function faq(id,box,ok){
 const getFile=u=>timed(fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})).catch(()=>null);
 // 실거래 자료가 제때 들어왔는지. 매매는 하루, 전세는 이틀이 넘으면 늦은 것으로 본다.
 async function sales(){
- const [st,rent]=await Promise.all([getFile('../nat/status.json'),getFile('../rent/11110.json')]);
+ const [st,rent,chk]=await Promise.all([getFile('../nat/status.json'),getFile('../rent/11110.json'),getFile('../nat/verify.json')]);
  const at=s=>{const m=/^(\d\d)\.(\d\d)\.(\d\d)(?: (\d\d):(\d\d))?/.exec(s||'');return m?Date.parse('20'+m[1]+'-'+m[2]+'-'+m[3]+'T'+(m[4]||'00')+':'+(m[5]||'00')+':00+09:00'):NaN};
  // 수집 한 번이 실패해도 앱은 마지막에 올린 자료를 그대로 보인다. 늦었는지는 그 자료의 때로 본다.
  const t=at(st?.published?.at||st?.at),r=at(rent?.upd),full=!!st&&st.regions?.[0]===st.regions?.[1];
  const L=[
   {name:'매매',sub:st?(st.published?.at?'지금 보이는 자료 '+st.published.at:'확인 '+st.at)+' · 전국 '+st.regions?.[0]+'/'+st.regions?.[1]+'곳'+(st.ok===false?' · '+st.at+' 수집은 마치지 못해 다음 차례에 다시 받습니다':''):'자료를 열지 못했습니다',good:st&&t?Date.now()-t<DAYMS&&full:null},
-  {name:'전세',sub:rent?'확인 '+rent.upd+' · 서울 종로구 기준':'자료를 열지 못했습니다',good:r?Date.now()-r<2*DAYMS:null}
+  {name:'전세',sub:rent?'확인 '+rent.upd+' · 서울 종로구 기준':'자료를 열지 못했습니다',good:r?Date.now()-r<2*DAYMS:null},
+  // 날마다 몇 곳씩 국토교통부 원자료를 새로 받아 견준 결과(auto/verify.py).
+  {name:'원자료와 견주기',sub:chk?'확인 '+chk.at+' · 같음 '+chk.same.toLocaleString()+'건 · 해제됐는데 남음 '+chk.left+'건 · 원자료에 없음 '+chk.gone+'건 · 아직 안 들어옴 '+chk.new+'건':'자료를 열지 못했습니다',good:chk?Date.now()-at(chk.at)<2*DAYMS&&chk.left+chk.gone<=Math.max(3,chk.same/200):null}
  ];
  L.places=st?.places;return L
 }
