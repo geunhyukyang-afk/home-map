@@ -3701,7 +3701,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.575.74fce4cd053a';
+  const installed='v105.576.1f18bcf29862';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8071,6 +8071,8 @@ function entryBadge(x){
  const {key,label}=entryPhase(x);
  return '<span class="entryPhase '+key+'">'+label+'</span>'
 }
+// 발표 시각이 지나도 실제로 발표했는지는 앱이 모른다. 단정하지 않고 공고로 보낸다.
+const guriDocs=clock=>clock<new Date('2026-12-28T17:00:00+09:00')?'서류제출 대상자는 12월 28일 17시에 발표해요.':'서류제출 대상자 발표 여부는 공고에서 확인하세요.';
 function applyActions(x,clock=new Date()){
  const phase=entryPhase(x,clock);
  const plan=paperPlans[x.id],sale=x.cat==='분양';
@@ -8093,7 +8095,7 @@ function applyActions(x,clock=new Date()){
  const at=phase.key==='later'?nextStep(x,clock):null,day0=at&&/^\d{4}-/.test(at[1]||'')?mdK(P(at[1]))+(at[2]&&at[2]!==at[1]?' ~ '+mdK(P(at[2])):''):'';
  const head=day0?(/접수$/.test(at[0])?at[0]:at[0]+' 접수')+' '+day0:final?phase.label:phase.key==='unknown'?(agency?phase.label+' · '+agency:'접수일과 신청하는 곳은 공고에서 확인'):(phase.key==='period'&&/^시간/.test(phase.label)?'접수 기간 · ':'')+phase.label+(phase.key==='period'&&agency&&url?'':' · '+(agency||'신청하는 곳은 공고에서 확인'));
  return `<section class="applyBox entry-${phase.key}"><b>${esc(head)}</b>
- ${final||plan?`<p>${esc(final&&x.id==='gh-guri'?'종전 12월 24일 안내와 달리 GH 59B 접수는 12월 21일 16시에 마감됐어요. 서류제출 대상자는 12월 28일 17시에 발표해요.':final?'서류 제출과 발표 일정을 확인하세요.':hint)}</p>`:''}
+ ${final||plan?`<p>${esc(final&&x.id==='gh-guri'?'종전 12월 24일 안내와 달리 GH 59B 접수는 12월 21일 16시에 마감됐어요. '+guriDocs(clock):final?'서류 제출과 발표 일정을 확인하세요.':hint)}</p>`:''}
  <div class="applyLinks">${!final&&url?link(url,canOpen?'접수처 열기':esc(agency)+' 열기',phase.key==='period'?'goApply':'seeNotice'):''}${link(x.u,source,'seeNotice')}</div>
  ${alarmBtn(x)}
  <details class="applyHow"><summary>신청 방법</summary>${final||plan?'':`<p>${esc(hint)}</p>`}${!final&&url?'<small>접수 시간과 바뀐 내용은 공고 원문에서 한 번 더 확인하세요.</small>':''}${!plan?'<button type="button" class="copyNotice">공고명 복사</button>':''}</details>
@@ -8696,7 +8698,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.575';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.576';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
