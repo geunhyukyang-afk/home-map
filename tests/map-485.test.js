@@ -118,7 +118,7 @@ test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 
   const src = 'const myM=()=>"내 돈",addEventListener=()=>{},sessionStorage={getItem:()=>null},now=new Date(2026,11,26),HALFAGO="26.06.26",askOf=()=>({st:"ok"}),aq=()=>0,aCash=()=>60000,usableCash=x=>x,buyCost=()=>({sum:700}),MO=()=>({}),isOf=()=>false,kbEst=()=>0,oldBasis=()=>"",AAP={},priceSlot=()=>"",parseEok=()=>0;' + blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
   const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'kbIn', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
-  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('대출 없이 살 수 있어요내 돈 40,700만'));
+  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('대출 없이 예산 내필요한 내 돈 40,700만'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).replace(/\|/g, '').includes('내 돈 30,700만'));
   A.ok(run('none', null).replace(/\|/g, '').includes('내 돈 50,700만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요'));
@@ -284,15 +284,16 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   let r = run({ p: 48000, k: 45000 });
   A.equal(Math.round(r.at.n), 16500); A.equal(Math.round(r.at.lack), 2200);
   // 카드는 답부터: 집값과 언제 값인지, 살 수 있는지, 세금·복비를 넣은 필요한 내 돈. 모은 돈(15,000)과 견준 답이 꼭 맞는다
-  A.equal(txt(r), '전용 24평 · 내가 적은 호가 · 38년차48000만내 돈 2200만 모자라요내 돈 17200만');
-  A.equal(txt(run({})), '전용 24평 · 6층 · 11월 실거래 · 38년차46000만대출받으면 살 수 있어요내 돈 14500만사고 나면 500만 남아요');
+  A.equal(txt(r), '전용 24평 · 입력한 호가 · 38년차48000만2200만 부족필요한 내 돈 17200만');
+  A.equal(txt(run({})), '전용 24평 · 6층 · 11월 실거래 · 38년차46000만KB시세 확인 필요KB시세가 5%만 낮아도 부족해요필요한 내 돈 14500만');
+  A.ok(txt(run({ k: 46000 })).includes('대출 포함 예산 내필요한 내 돈')); A.ok(run({}).more.replace(/<[^>]+>/g, '').includes('구매 후 여유 500만'));
   A.ok(!/한도|가정|일 때|KB/.test(txt(r) + txt(run({ k: 45000 }))));
   // 먼저 뺄 돈이 있으면 뺀 뒤의 돈으로 답한다. 모은 돈만 보면 되는 집도 모자란 만큼 적는다
-  A.ok(txt(run({ rsv: 1000 })).endsWith('내 돈 500만 모자라요내 돈 14500만'));
+  A.ok(txt(run({ rsv: 1000 })).endsWith('500만 부족필요한 내 돈 14500만'));
   // 둘이 쓰면 우리 돈. 두 말이 한 카드에 섞이지 않는다
-  const two = run({ two: 1, p: 48000, k: 45000 }); A.ok(txt(two).includes('우리 돈 2200만 모자라요우리 돈')); A.ok(!/(^|[^가-힣])내 돈/.test(txt(two) + two.more.replace(/<[^>]+>/g, '')));
+  const two = run({ two: 1, p: 48000, k: 45000 }); A.ok(txt(two).includes('2200만 부족필요한 우리 돈')); A.ok(!/(^|[^가-힣])내 돈/.test(txt(two) + two.more.replace(/<[^>]+>/g, '')));
   // 확인 안 된 대출로는 산다고 하지 않는다
-  A.ok(txt(run({ st: 'check' })).endsWith('46000만확인 필요대출이 되는지 은행에 확인해 주세요')); A.ok(!txt(run({ st: 'no' })).includes('살 수 있어요')); A.ok(!/class="ansSay ok/.test(run({ st: 'check' }).line + run({ st: 'no' }).line)); A.ok(!txt(run({ st: 'check' })).includes('매달'));
+  A.ok(txt(run({ st: 'check' })).endsWith('46000만대출 조건 확인 필요대출이 되는지 은행에 확인해 주세요')); A.ok(!txt(run({ st: 'no' })).includes('예산 내')); A.ok(!/class="ansSay ok/.test(run({ st: 'check' }).line + run({ st: 'no' }).line)); A.ok(!txt(run({ st: 'check' })).includes('매달'));
   // 모르는 조건이 있으면 펼친 안쪽은 금액 없이 그 칸으로 가는 단추만, 아는 집은 은행 심사 말이 맨 앞
   A.ok(/^<button[^>]+data-myed="s0">/.test(run({ st: 'check' }).more)); A.ok(!/\d만/.test(run({ st: 'check' }).more)); A.ok(/내 돈 17200만 참고용은행 심사에 따라 대출이 달라질 수 있어요/.test(r.more.replace(/<[^>]+>/g, '')));
   A.ok(r.more.includes('집값')); A.ok(r.more.replace(/<[^>]+>/g, '').includes('세금·복비 + 700만 대출 − 31500만 내 돈 17200만'));
@@ -300,7 +301,7 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   const more = o => run(o).more.replace(/<[^>]+>/g, '').split('달라질 수 있어요')[1];
   for (const o of [{}, { p: 48000 }, { k: 45000 }]) A.ok(more(o).startsWith('비워 둔 칸은 실거래로 계산해요')); A.ok(!more({ p: 48000, k: 45000 }).includes('비워 둔 칸'));
   // 실거래도 KB시세도 없는 집에 호가만 넣으면 0이라고 적지 않는다
-  r = run({ p: 48000, none: 1 }); A.ok(txt(r).startsWith('전용 24평 · 내가 적은 호가 · 38년차48000만')); A.ok(!r.more.includes('비워 둔 칸')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
+  r = run({ p: 48000, none: 1 }); A.ok(txt(r).startsWith('전용 24평 · 입력한 호가 · 38년차48000만')); A.ok(!r.more.includes('비워 둔 칸')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
   r = run({ p: 48000 }); A.ok(r.more.includes('<table'));
   // 연봉이 없으면 아무것도, 한도를 모르면 금액을 적지 않는다
   A.equal(run({ guess: true }).line, ''); A.ok(!/\d만/.test(run({ top: null }).line));
