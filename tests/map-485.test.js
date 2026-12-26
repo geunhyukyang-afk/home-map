@@ -118,7 +118,7 @@ test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 
   const src = 'const myM=()=>"내 돈",addEventListener=()=>{},sessionStorage={getItem:()=>null},now=new Date(2026,11,26),HALFAGO="26.06.26",askOf=()=>({st:"ok"}),aq=()=>0,aCash=()=>60000,usableCash=x=>x,buyCost=()=>({sum:700}),MO=()=>({}),isOf=()=>false,kbEst=()=>0,oldBasis=()=>"",AAP={},priceSlot=()=>"",parseEok=()=>0;' + blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
   const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'kbIn', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
-  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('예산 내필요한 내 돈 40,700만'));
+  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('이 값이면 예산 내필요한 내 돈 40,700만'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).replace(/\|/g, '').includes('내 돈 30,700만'));
   A.ok(run('none', null).replace(/\|/g, '').includes('내 돈 50,700만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요'));
