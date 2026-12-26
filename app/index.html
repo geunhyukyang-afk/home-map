@@ -3549,7 +3549,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.486.b7c41e9d02a6';
+  const installed='v105.487.3ad90c5e81f7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3828,10 +3828,24 @@ function menuFit(){
  $('brpT').textContent=w+' 사진·이름';$('brname').placeholder=w+' 이름'
 }
 document.addEventListener('click',e=>{const bp=$('brp');if(bp&&!bp.hidden&&!e.target.closest('#brp,#brandEdit')){bp.hidden=true;$('brandEdit').setAttribute('aria-expanded','false')}const m=$('mnu');if(m&&!m.hidden&&!e.target.closest('#mnu,#mnb')){m.hidden=true;$('mnb').setAttribute('aria-expanded','false')}});
+// 상대가 가린 돈과 직장은 내려받는 파일에도 담지 않는다. 화면에 늘 보이는 것(사는 곳, 나이, 집 조건)과 공개 여부는 그대로 담는다.
+const FILEOPEN=['share','who','home','birth','cond'],isMap=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const fileHide=(o,hid)=>isMap(o)?Object.fromEntries(Object.entries(o).filter(([k])=>!hid.includes(k)).map(([k,v])=>[k,FILEOPEN.includes(k)?v:fileHide(v,hid)])):o;
+// 되돌릴 때는 파일에 없는 상대 칸을 지금 저장된 것으로 채운다. 그래야 상대 자료가 비지 않는다.
+const fileFill=(next,now,hid)=>{
+ if(!isMap(next)||!isMap(now))return next;
+ const out={...next};
+ for(const [k,v] of Object.entries(now)){
+  if(hid.includes(k)){if(!Object.hasOwn(out,k))out[k]=v}
+  else if(isMap(v)&&!FILEOPEN.includes(k)){const x=fileFill(isMap(out[k])?out[k]:{},v,hid);if(isMap(out[k])||!Object.hasOwn(out,k)&&Object.keys(x).length)out[k]=x}
+ }
+ return out
+};
 // 내려받는 파일의 내용. 잠근 파일도 같은 내용이다.
 const fileText=window.X_fileText=()=>{
  const guest=window.hcFilePart?.();if(!PRO&&!guest)return '';
- return JSON.stringify(window.hcRaw({app:'이집볼까',at:Date.now(),who:WHO,...(PRO?{profile:PRO}:{}),...(Object.keys(CM.wloc||{}).length?{commute:{times:CM.times,wloc:CM.wloc}}:{}),...(Object.keys(INS||{}).length?{ins:INS}:{}),...(guest?{guest}:{})}))
+ const hid=WHO.filter(w=>!seeW(w)),wloc=fileHide(CM.wloc||{},hid),ins=fileHide(INS||{},hid);
+ return JSON.stringify(window.hcRaw({app:'이집볼까',at:Date.now(),who:WHO,...(hid.length?{hid}:{}),...(PRO?{profile:fileHide(PRO,hid)}:{}),...(Object.keys(wloc).length?{commute:{times:fileHide(CM.times,hid),wloc}}:{}),...(Object.keys(ins).length?{ins}:{}),...(guest?{guest}:{})}))
 };
 // 파일에 든 전월세 찜, 방문 체크, 계약 준비도 되돌리기 전에 적는다.
 function partSay(part){
@@ -3852,8 +3866,9 @@ async function fileBack(raw){
   if(window.hcGuest?.()){if(!kept)throw 0;try{localStorage.removeItem('hc-first')}catch{}if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x))store.set('hc-who',j.who.map(x=>x.slice(0,8)));toast('되돌렸어요');setTimeout(()=>window.hcReload(),600);return}
   if(!pro){toast('계정으로 옮길 준비를 했어요');setTimeout(()=>window.hcReload(),600);return}
   if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x)){WHO=j.who.map(x=>x.slice(0,8));store.set('hc-who',WHO)}
-  PRO=j.profile;store.set('hc-pro',PRO);wlSync();
-  if(j.ins&&typeof j.ins==='object'){const i=window.HCIns?window.HCIns.fromStore(j.ins):j.ins;store.set('hc-ins',i);if(!Object.keys(INS||{}).length)INS=i}
+  const hid=Array.isArray(j.hid)?j.hid.filter(w=>typeof w==='string'&&WHO.includes(w)):[];
+  PRO=hid.length?fileFill(j.profile,PRO,hid):j.profile;store.set('hc-pro',PRO);wlSync();
+  if(j.ins&&typeof j.ins==='object'){const i=window.HCIns?window.HCIns.fromStore(j.ins):j.ins;store.set('hc-ins',fileFill(i,INS,hid));if(!Object.keys(INS||{}).length)INS=i}
   NW=scrubN(NWRAW);applyBrand();render();
   if(db&&me&&canWrite&&!window.hcLinked?.())try{await db.doc('profile/couple').set({...PRO,at:Date.now()});toast('되돌렸어요')}catch{toast('이 기기에만 불러왔어요. 계정에는 저장하지 못했어요.')}
   else toast('이 기기에 불러왔어요');
@@ -8239,7 +8254,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.486';let isAdmin=false;
+const BUILD='v105.487';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
