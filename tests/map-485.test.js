@@ -116,10 +116,10 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
 
 test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 적고, 세금·복비는 따로', () => {
   const src = blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
-  const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'aKB', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
+  const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'kbIn', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
   A.ok(h.includes('필요한 내 돈 |40,000만')); A.ok(h.includes('실거래 50,000만')); A.ok(h.includes('− 고른 대출 10,000만')); A.ok(h.includes('세금·복비 별도'));
-  A.ok(h.includes('참고용')); A.ok(h.includes('호가 50,000만')); A.ok(h.includes('KB시세 45,000만일 때'));
+  A.ok(h.includes('참고용')); A.ok(h.includes('호가가 실거래 50,000만과 같고')); A.ok(h.includes('KB시세 45,000만일 때'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).includes('직접 입력 50,000만| |− 대출 한도 20,000만'));
   A.ok(run('none', null, { hi: 1 }).includes('추정 50,000만')); A.ok(run('none', null).includes('필요한 내 돈 |50,000만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요한'));
@@ -212,9 +212,9 @@ test('불러오기 요청 승인: 자산·중소기업 여부가 빠진 요청�
 
 test('한도를 모르는 집만 있으면 목록 위에 한 번만 적고, 확인할 자격이 있을 때만 단추를 둔다', () => {
   const src = html.slice(html.indexOf('function needCash('), html.indexOf("document.addEventListener('click',e=>{if(!e.target.closest?.('[data-waykeep]')"));
-  const run = (tops, first, work) => new Function('PRO', 'knowsCash', 'wayPick', 'myWay', 'noIncome', 'firstSt', 'workAsk', 'typedP', 'priceSource', 'kr', 'esc', 'WAYS', 'aKB',
+  const run = (tops, first, work) => new Function('PRO', 'knowsCash', 'wayPick', 'myWay', 'noIncome', 'firstSt', 'workAsk', 'typedP', 'priceSource', 'kr', 'esc', 'WAYS', 'kbIn',
     src + ';const L=' + JSON.stringify(tops.map(t => ({ a: {}, c: { P: 50000, q: { top: t } } }))) + ';return [needPick(L),...L.map(x=>recNeedHTML(x.a,x.c))]')(
-    {}, () => true, () => '', () => null, () => false, () => first, () => work, () => false, () => ({ hi: 50000 }), String, String, {}, () => 50000);
+    {}, () => true, () => '', () => null, () => false, () => first, () => work, () => false, () => ({ hi: 50000 }), String, String, {}, () => 0);
   let r = run([null, null], '', ''); A.ok(r[0].includes('data-firstchip')); A.ok(r[0].includes('대출 자격 확인하기')); A.deepEqual(r.slice(1), ['', '']); A.ok(!r[0].includes('연봉'));
   r = run([null, null], 'y', ''); A.ok(!r[0].includes('<button')); A.ok(r[0].includes('대출 한도를 아직 몰라요'));
   r = run([null, { amt: 20000, law: 20000 }], 'y', ''); A.equal(r[0], ''); A.ok(r[1].includes('아직 몰라요')); A.ok(r[2].includes('30000'));
@@ -276,16 +276,22 @@ test('월 부담만 바뀌어도 구 지도를 다시 그린다', () => {
 });
 
 test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, 참고용으로 적는다', () => {
-  const src = blockFrom('function needAt(', "document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]')");
+  const src = blockFrom('function needWhen(', 'function recNeedHTML(') + blockFrom('function needAt(', "document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]')");
   const run = (o = {}) => new Function('PRO', 'knowsCash', 'guessOn', 'aq', 'aCash', 'needCash', 'wayPick', 'wayOf', 'repay', 'usableCash', 'buyCost', 'MO', 'isOf', 'typedP', 'kbIn', 'priceSource', 'parseEok', 'AAP', 'priceSlot', 'kbEst', 'kr', 'batch', 'PM', 'won', 'esc',
     src + ';const a={id:1,ar:59};return {line:needLine(a),more:needMore(a),at:needAt(a,48000,45000)}')(
     {}, () => true, () => !!o.guess, (P, K) => ({ best: { amt: 0 }, every: [], top: o.top === null ? null : { amt: Math.min(P, K) * .7, law: Math.min(P, K) * .7 } }), () => 15000,
-    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => null, () => '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: 46000 }), () => 0, {}, () => 'k', () => 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String);
+    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => null, () => '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000 }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String);
+  const txt = r => r.line.replace(/<[^>]+>/g, '');
   let r = run({ p: 48000, k: 45000 });
   A.equal(Math.round(r.at.n), 16500); A.equal(Math.round(r.at.lack), 2200);
   A.ok(r.line.includes('호가 48000만') && r.line.includes('KB시세 45000만일 때') && r.line.includes('16500만') && r.line.includes('참고용') && r.line.includes('세금·복비 따로'));
   // KB시세를 안 적었으면 단지 계산과 같이 최근 실거래와 같은 값일 때로 셈한다
-  r = run({ p: 48000 }); A.ok(r.line.includes('KB시세 46000만일 때')); A.ok(r.more.includes('<table'));
+  r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 최근 실거래 46000만과 같을 때'));
+  r = run({}); A.ok(txt(r).includes('호가·KB시세가 최근 실거래 46000만과 같을 때'));
+  r = run({ k: 45000 }); A.ok(txt(r).includes('호가가 실거래 46000만과 같고 KB시세 45000만일 때'));
+  // 실거래도 KB시세도 없는 집에 호가만 넣으면 0이라고 적지 않는다
+  r = run({ p: 48000, none: 1 }); A.ok(txt(r).includes('호가 48000만 · KB시세도 같을 때')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
+  r = run({ p: 48000 }); A.ok(r.more.includes('<table'));
   // 연봉이 없으면 아무것도, 한도를 모르면 금액을 적지 않는다
   A.equal(run({ guess: true }).line, ''); A.ok(!/\d만/.test(run({ top: null }).line));
 });
@@ -297,4 +303,10 @@ test('홈의 큰 숫자: 참고용이라고 적고, 가진 돈에서 뺄 것을 
 
 test('켜 둔 앱도 돌아오면 바로 새 판을 확인하되, 쓰다 만 글이 있으면 바꾸지 않는다', () => {
   A.match(html, /Date\.now\(\)-away>30000\)\{back=true/); A.match(html, /!\(back\?typing\(\):dirty\)/); A.match(html, /finally\{back=false\}/);
+});
+
+test('핀을 소리로 읽을 때 대출이 필요한 집과 대출 없이 되는 집을 나눈다', () => {
+  const l = html.split('\n').find(x => x.includes('대출 받으면 가능')); A.ok(l && !l.includes('내 돈으로 가능'));
+  const i = l.indexOf("(one.can===1?"), e = l.slice(i, l.indexOf("+' · 상세'", i)), f = (can, pay) => new Function('one', 'pinTell', 'return ' + e)({ can, pay }, () => true);
+  A.equal(f(1, '매달 약 175만'), ' · 대출 받으면 가능 · 매달 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /모자라요/);
 });
