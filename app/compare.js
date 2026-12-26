@@ -49,14 +49,15 @@ async function find(t,get,now){
  for(const [k,ty] of [...(small?[]:[['','아파트']]),['u','아파트'],['v','빌라'],['uv','빌라'],['o','오피스텔']]){const h=pick(await get(k+def.f),ty);if(h)return h}
  return {bad:'home'}
 }
-const sizeT=v=>'전용 '+v+'㎡',pyT=v=>Math.round(v/3.3058)+'평';
+// 보이는 면적은 앱처럼 소수 한 자리에서 자른다. 링크 안의 값은 그대로다. 견주는 두 집이 같은 글이 되면 자르지 않는다.
+const cut1=v=>Math.floor(v*10+1e-6)/10,sizeN=(h,L=[])=>L.some(x=>x!==h&&x.name===h.name&&x.size!==h.size&&cut1(x.size)===cut1(h.size))?h.size:cut1(h.size),sizeT=v=>'전용 '+v+'㎡',pyT=v=>Math.round(v/3.3058)+'평';
 // 규제지역 아파트는 토지거래허가구역이라 산 뒤 2년을 직접 살아야 한다. 앱의 단지 창(liveRule)과 같은 기준이다.
 const mustLive=h=>h.ty==='아파트'&&!!root.HMLoan&&root.HMLoan.zone(h.sg)==='reg';
 // 답을 고르지 않은 집과 볼 수 없는 집도 한 줄로 적는다. 빠져 있으면 거절로 읽힐 수 있다.
 const badT={home:'찾지 못했어요',size:'거래 자료가 없어요',net:'불러오지 못했어요'};
 function answer(homes,votes,url){
  if(!homes.some((h,i)=>votes[i]&&!h.bad))return '';
- const L=homes.map((h,i)=>{const t=h.name?h.name+' ('+sizeT(h.size)+')':(i?'두':'첫')+' 번째 집';return h.bad?t+': '+badT[h.bad]:votes[i]?votes[i]+': '+t:t+': 아직 안 골랐어요'});
+ const L=homes.map((h,i)=>{const t=h.name?h.name+' ('+sizeT(sizeN(h,homes))+')':(i?'두':'첫')+' 번째 집';return h.bad?t+': '+badT[h.bad]:votes[i]?votes[i]+': '+t:t+': 아직 안 골랐어요'});
  return '[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url
 }
 const api={link,read,price,find,answer,won,day,sizeT,mustLive,stationOf};
@@ -76,11 +77,11 @@ function card(h,i){
  const fl=h.p&&(h.p.floor?(h.p.floor<0?'지하 '+-h.p.floor:h.p.floor)+'층이':'')+' 팔린 값',at=h.p&&day(h.p.day)+' 계약'+(h.p.direct?' · 직거래':h.p.many?' · 같은 날 최고':'');
  if(h.wait)return '<section class="home bad"><p role="status">불러오고 있어요.</p></section>';
  if(h.bad==='net')return '<section class="home bad"><h2 role="status">불러오지 못했어요</h2><button type="button" class="sub" data-again="'+i+'" aria-label="'+(i?'두':'첫')+' 번째 집 다시 불러오기">다시 불러오기</button></section>';
- if(h.bad)return '<section class="home bad"><h2>'+esc(h.name||'집을 찾지 못했어요')+'</h2><p>'+(h.bad==='size'?sizeT(h.size)+' 거래 자료가 없어요.':'링크가 잘못됐거나 자료가 바뀌었어요.')+'</p></section>';
+ if(h.bad)return '<section class="home bad"><h2>'+esc(h.name||'집을 찾지 못했어요')+'</h2><p>'+(h.bad==='size'?sizeT(sizeN(h,homes))+' 거래 자료가 없어요.':'링크가 잘못됐거나 자료가 바뀌었어요.')+'</p></section>';
  // 한 집만 볼 때는 견줄 줄이 없으므로 모르는 줄을 뺀다.
  const row=(t,v)=>one&&!v?'':'<div><dt>'+t+'</dt><dd>'+(v?esc(v):'<i>모름</i>')+'</dd></div>';
  return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'<span data-near>'+nearHTML(h)+'</span></p><p class="was">'+esc(fl.trim())+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p><p class="must">'+(mustLive(h)?'<b>2년 실거주 의무</b> '+nb('토지거래허가구역'):'')+'</p>'+
-  '<dl>'+row('넓이','전용 '+pyT(h.size)+' ('+h.size+'\u2060㎡)')+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
+  '<dl>'+row('넓이','전용 '+pyT(h.size)+' ('+sizeN(h,homes)+'\u2060㎡)')+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
   '<div class="vote" role="group" aria-label="'+esc(h.name)+' 의견">'+['볼까','뺄까'].map(v=>'<button type="button" data-i="'+i+'" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div></section>'
 }
 // 불러오는 집이 있으면 답이 아직 정해지지 않았으므로 보내기를 켜지 않고, 이미 적힌 답 글은 그대로 둔다.
