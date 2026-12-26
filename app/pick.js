@@ -166,6 +166,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={sameName,own,CLOSE,NEAR,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
+const api={far,sameName,own,CLOSE,NEAR,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);

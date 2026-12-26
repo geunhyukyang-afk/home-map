@@ -297,8 +297,8 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   // 확인 안 된 대출로는 산다고 하지 않는다
   A.ok(txt(run({ st: 'check' })).endsWith('46000만대출 조건 확인 필요대출이 되는지 은행에 확인해 주세요')); A.ok(!txt(run({ st: 'no' })).includes('예산 내')); A.ok(!/class="ansSay ok/.test(run({ st: 'check' }).line + run({ st: 'no' }).line)); A.ok(!txt(run({ st: 'check' })).includes('매달'));
   // 모르는 조건이 있으면 펼친 안쪽은 금액 없이 그 칸으로 가는 단추만, 아는 집은 은행 심사 말이 맨 앞
-  A.ok(/^<button[^>]+data-myed="s0">/.test(run({ st: 'check' }).more)); A.ok(!/\d만/.test(run({ st: 'check' }).more)); A.ok(/내 돈 17200만 참고용은행 심사에 따라 대출이 달라질 수 있어요/.test(r.more.replace(/<[^>]+>/g, '')));
-  A.ok(r.more.includes('집값')); A.ok(r.more.replace(/<[^>]+>/g, '').includes('세금·복비 + 700만 대출 − 31500만 내 돈 17200만'));
+  A.ok(/^<button[^>]+data-myed="s0">/.test(run({ st: 'check' }).more)); A.ok(!/\d만/.test(run({ st: 'check' }).more)); A.ok(/내 돈 17200만 참고용가진 돈보다 2200만 부족은행 심사에 따라 대출이 달라질 수 있어요/.test(r.more.replace(/<[^>]+>/g, '')));
+  A.ok(r.more.includes('집값')); A.ok(r.more.replace(/<[^>]+>/g, '').includes('세금·복비 + 700만 대출 − 31500만 필요한 내 돈 17200만'));
   // 안 적은 값을 실거래로 대신한 것은 펼친 안쪽에
   const more = o => run(o).more.replace(/<[^>]+>/g, '').split('달라질 수 있어요')[1];
   for (const o of [{}, { p: 48000 }, { k: 45000 }]) A.ok(more(o).startsWith('비워 둔 칸은 실거래로 계산해요')); A.ok(!more({ p: 48000, k: 45000 }).includes('비워 둔 칸'));
