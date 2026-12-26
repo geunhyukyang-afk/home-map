@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.505.07fe36023e3b';
+  const installed='v105.506.bf12b4cb5fed';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8409,7 +8409,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.505';let isAdmin=false;
+const BUILD='v105.506';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10964,10 +10964,10 @@ function areaMap(L){
  }else areas=areaList(sd);
  const picks=one?areaList(sd):areas,filter=areaFilterHTML(picks,sd,sg);
  const total=one?rows.length:areas.reduce((s,x)=>s+x.n,0),shown=rows.slice(0,housePage);
- // 지도 목록에는 값만 있다. 살 수 있는지는 단지 화면과 같은 계산(aClass)으로 붙인다.
- const canOf=one&&pinTell()?batch(()=>new Map(rows.filter(x=>ridePoint(x.a.ll)).map(({a})=>[a,mapCan(aClass(a))]))):null;
- const data={one:!!one,key:[sd,sg,kind,myPlace?.name||'',myPlace?.m||''].join(),list:one?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,km})=>({id:a.id,name:a.n,sg:a.sg,ar:a.ar,ll:a.ll,price:kr(c.P),label:mapPriceLabel(a),typed:!!typedP(a),pay:mapPay(c),P:c.P,can:canOf?canOf.get(a):-1,rg:rgT(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):areas};
- const panel=$('p-apt'),points=JSON.stringify([data.key,data.list.length,one?rows.map(x=>x.c.P).join():0,one?data.list.map(x=>x.can).join('')+pinTell():0]);
+ // 지도 목록에는 값만 있다. 살 수 있는지와 월 부담은 단지 화면과 같은 계산(aClass)으로 붙인다.
+ const canOf=one&&pinTell()?batch(()=>new Map(rows.filter(x=>ridePoint(x.a.ll)).map(({a})=>{const c=aClass(a);return [a,{can:mapCan(c),pay:mapPay(c)}]}))):null;
+ const data={one:!!one,key:[sd,sg,kind,myPlace?.name||'',myPlace?.m||''].join(),list:one?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,km})=>({id:a.id,name:a.n,sg:a.sg,ar:a.ar,ll:a.ll,price:kr(c.P),label:mapPriceLabel(a),typed:!!typedP(a),P:c.P,can:-1,pay:'',...canOf?.get(a),rg:rgT(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):areas};
+ const panel=$('p-apt'),points=JSON.stringify([data.key,data.list.length,one?rows.map(x=>x.c.P).join():0,one?data.list.map(x=>x.can+x.pay).join()+pinTell():0]);
  if(panel._pins!==points||panel.querySelector('#houseCanvas.offlineMap')){panel._pins=points;panel.__lh=null}
  if(areaOpen)queueMicrotask(()=>requestAnimationFrame(areaFit));
  const stay=!!mapKeep&&!data.list.length;
