@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.504.86e6092435f3';
+  const installed='v105.505.07fe36023e3b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8409,7 +8409,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.504';let isAdmin=false;
+const BUILD='v105.505';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10964,15 +10964,17 @@ function areaMap(L){
  }else areas=areaList(sd);
  const picks=one?areaList(sd):areas,filter=areaFilterHTML(picks,sd,sg);
  const total=one?rows.length:areas.reduce((s,x)=>s+x.n,0),shown=rows.slice(0,housePage);
- const data={one:!!one,key:[sd,sg,kind,myPlace?.name||'',myPlace?.m||''].join(),list:one?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,km})=>({id:a.id,name:a.n,sg:a.sg,ar:a.ar,ll:a.ll,price:kr(c.P),label:mapPriceLabel(a),typed:!!typedP(a),pay:mapPay(c),P:c.P,can:mapCan(c),rg:rgT(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):areas};
- const panel=$('p-apt'),points=JSON.stringify([data.key,data.list.length,one?rows.map(x=>x.c.P).join():0]);
+ // 지도 목록에는 값만 있다. 살 수 있는지는 단지 화면과 같은 계산(aClass)으로 붙인다.
+ const canOf=one&&pinTell()?batch(()=>new Map(rows.filter(x=>ridePoint(x.a.ll)).map(({a})=>[a,mapCan(aClass(a))]))):null;
+ const data={one:!!one,key:[sd,sg,kind,myPlace?.name||'',myPlace?.m||''].join(),list:one?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,km})=>({id:a.id,name:a.n,sg:a.sg,ar:a.ar,ll:a.ll,price:kr(c.P),label:mapPriceLabel(a),typed:!!typedP(a),pay:mapPay(c),P:c.P,can:canOf?canOf.get(a):-1,rg:rgT(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):areas};
+ const panel=$('p-apt'),points=JSON.stringify([data.key,data.list.length,one?rows.map(x=>x.c.P).join():0,one?data.list.map(x=>x.can).join('')+pinTell():0]);
  if(panel._pins!==points||panel.querySelector('#houseCanvas.offlineMap')){panel._pins=points;panel.__lh=null}
  if(areaOpen)queueMicrotask(()=>requestAnimationFrame(areaFit));
  const stay=!!mapKeep&&!data.list.length;
  if(data.list.length||stay)queueMicrotask(()=>requestAnimationFrame(()=>displayAreas(data)));
  // 지도가 없을 때도 지역 알약은 지도 자리 위쪽에 두어 다른 지역으로 옮길 수 있게 한다.
  const map=data.list.length,box=map||stay;
- if(map)mapInfo=infoSec('지도 숫자',one?'전용면적과 실거래 금액이에요. 매물이 아니에요.'+(PRO&&aCash()&&!guessOn()?' 핀 색: 진한 살구색은 살 수 있는 집, 연한 살구색은 부족한 돈이 집값의 10% 이하인 집, 흰색은 그보다 더 부족한 집이에요.':''):'실거래가 신고된 단지 수예요. 매물이 아니에요.',one&&total>map?'지도에는 위치가 확인된 '+map.toLocaleString()+'곳만 나와요. 나머지는 목록에 있어요.':'',myPlace?.name?'역까지 걷는 길 자료 © OpenStreetMap 기여자':'')+infoSec('실거래 자료',natLive());
+ if(map)mapInfo=infoSec('지도 숫자',one?'전용면적과 실거래 금액이에요. 매물이 아니에요.'+(pinTell()?' 핀 색: 진한 살구색은 살 수 있는 집, 연한 살구색은 부족한 돈이 집값의 10% 이하인 집, 흰색은 그보다 더 부족한 집, 회색은 아직 알 수 없는 집이에요.':''):'실거래가 신고된 단지 수예요. 매물이 아니에요.',one&&total>map?'지도에는 위치가 확인된 '+map.toLocaleString()+'곳만 나와요. 나머지는 목록에 있어요.':'',myPlace?.name?'역까지 걷는 길 자료 © OpenStreetMap 기여자':'')+infoSec('실거래 자료',natLive());
  const spotName=sd?(sg?(NAT.d[sd]?.sg?.[sg]?.[0]||SD_FULL[sd]||sd):(SD_FULL[sd]||sd)):'전국';
  return '<section class="mapResults">'+head+shareNote()+(box?'':'<div class="areaDock">'+filter+'</div>')+
  (msg&&!(stay&&areaFail!==sd)?'<p class="mapNotice" role="status">'+esc(msg)+'</p>'+((!NAT&&natIndexFailed||areaFail===sd&&sd)?'<button type="button" class="goRide" data-mretry>다시 불러오기</button>':''):'')+
@@ -11144,6 +11146,8 @@ document.addEventListener('click',e=>{
 // 지도 핀에 붙이는 달마다 내는 돈. 대출이 필요 없으면 그렇게 적고, 모르면 비운다.
 // 지도 핀에 내 돈으로 살 수 있는지 그 단지의 계산으로 표시한다. 1 가능, 2 조금 비쌈(부족액이 집값의 10% 이하), 0 모자람.
 // 모은 돈이나 값을 모르면, 또 연봉이나 자격을 몰라 어림한 대출(guess, check)뿐이면 말하지 않는다(-1). 집은 그대로 보인다.
+// 핀 색으로 살 수 있는지 말하는 때. 이때만 아직 모르는 집(-1)을 회색으로 가른다.
+const pinTell=()=>!!PRO&&aCash()>0&&!guessOn();
 const openLoan=o=>!!(o?.guess||o?.check),mapCan=c=>{const o=c?.q?.best;if(!PRO||!knowsCash()||!o||openLoan(o)||!o.ok&&(o.gap==null||c.q.others?.some(x=>x.ok&&openLoan(x))))return -1;return o.ok?1:-o.gap<=c.P*.1?2:0},pinKr=P=>P>=1e4?(P/1e4).toFixed(1).replace('.0','')+'억':Math.round(P).toLocaleString()+'만';
 const mapPay=c=>{const o=c?.q?.best;return o?.ok?(o.amt?PM()+' 약 '+won(Math.round(o.pay))+(openLoan(o)?' (참고용)':''):'대출 없이 가능'):''};
 // 집 핀을 누르면 시트 위로 살짝 떠오르는 미리보기 카드. '자세히 보기 ›'를 누르면 원래 상세 창을 연다.
@@ -11279,7 +11283,7 @@ async function displayAreas(data){
     const one=g.list.length===1?g.list[0].item:null;
     if(g.area){const o=g.area;put(g.x,g.y,{n:o.n.toLocaleString(),name:o.name},o.name+' 실거래 있는 단지 '+o.n+'곳 펼쳐 보기','areaPin pill side',()=>map.panTo(at(o.ll)));continue}
     tie(g,pr);
-    if(one){put(g.x,g.y,[pinTop(one),one.price],(one.no?one.no+'위 · ':'')+one.name+' 전용 '+arT(one.ar)+' · '+one.price+' · '+one.label+(one.can===1?' · 내 돈으로 가능':one.can===2?' · 내 돈보다 조금 비싸요':one.can===0?' · 내 돈으로는 모자라요':'')+' · 상세','homePin'+(one.can===0?' no':one.can===2?' near':'')+(tripSel?.id===one.id&&tripSel.ar===one.ar?' on':'')+(previewSel&&previewSel.id===one.id?' sel':''),e=>{if(data.key!=null&&openPreview(one,e.currentTarget))return;if(data.one){openTrip(one,data.list);return}if(data.pick){data.pick(one);return}const b=document.createElement('button');b.hidden=true;b.dataset.fdeal=one.id;b.dataset.fsize=one.ar;b.dataset.ff=homeFile(one);el.append(b);b.click();b.remove()});continue}
+    if(one){put(g.x,g.y,[pinTop(one),one.price],(one.no?one.no+'위 · ':'')+one.name+' 전용 '+arT(one.ar)+' · '+one.price+' · '+one.label+(one.can===1?' · 내 돈으로 가능':one.can===2?' · 내 돈보다 조금 비싸요':one.can===0?' · 내 돈으로는 모자라요':one.can===-1&&pinTell()?' · 살 수 있는지 아직 몰라요':'')+' · 상세','homePin'+(one.can===0?' no':one.can===2?' near':one.can===-1&&pinTell()?' ask':'')+(tripSel?.id===one.id&&tripSel.ar===one.ar?' on':'')+(previewSel&&previewSel.id===one.id?' sel':''),e=>{if(data.key!=null&&openPreview(one,e.currentTarget))return;if(data.one){openTrip(one,data.list);return}if(data.pick){data.pick(one);return}const b=document.createElement('button');b.hidden=true;b.dataset.fdeal=one.id;b.dataset.fsize=one.ar;b.dataset.ff=homeFile(one);el.append(b);b.click();b.remove()});continue}
     const same=map.getLevel()<=1;
     put(g.x,g.y,g.t[1]?g.t:g.t[0],'단지 '+g.list.length+'곳'+(g.t[1]?' · '+kr(g.min)+'부터':'')+' · '+(same?'목록 보기':'확대하면 펼쳐져요'),'areaPin'+(g.t[1]?' many':'')+(g.list.some(p=>p.item.can!==0)?'':' no'),()=>{if(same){const first=[...el.closest('.mapResults').querySelectorAll('.locRow [data-fdeal]')].find(b=>g.list.some(p=>p.item.id===b.dataset.fdeal));first?.focus();return}map.setLevel(Math.max(1,map.getLevel()-2),{anchor:pr.coordsFromContainerPoint(new k.Point(g.x,g.y)),animate:true})})
    }
@@ -22618,6 +22622,7 @@ html[data-design] body .tripAlts button[aria-pressed=true]{border:2px solid #E85
 html[data-design] body .poiBar button{flex:none;min-height:44px;margin:0;padding:0 13px;border:1px solid #EADBD1!important;border-radius:22px;background:#fff!important;color:#4E5968!important;font:600 14px/1 Pretendard,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(25,31,40,.14)!important}html[data-design] body .poiBar button[aria-pressed=true]{background:#FFF1EC!important;color:#A83A16!important;border-color:#E8552F!important}
 html[data-design] body #p-apt .mapResults .housePin.homePin.near{background:#FFE9E0!important;border:1.5px solid #E8552F}
 html[data-design] body #p-apt .mapResults .housePin.homePin.no{background:#fff!important;color:#4E5968!important;border:1.5px solid #B0B8C1}
+html[data-design] body #p-apt .mapResults .housePin.homePin.ask{background:#D1D6DB!important;color:#243048!important;border:1.5px solid #6B7684}
 html[data-design] body #p-apt .mapResults .housePin.areaPin.many{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;padding:2px 8px;line-height:1.2;border-radius:12px}html[data-design] body #p-apt .mapResults .housePin.areaPin.many small{font-size:12px;font-weight:600;color:#4E5968}html[data-design] body #p-apt .mapResults .housePin.areaPin.no{border-color:#B0B8C1;color:#4E5968!important}
 .housePin.areaPin.many,.housePin.areaPin.hint{white-space:nowrap!important}.areaPin.many b{font-size:13px;font-weight:800;letter-spacing:-.02em}.homePin.no small,.homePin.no b{color:#4E5968}
 html[data-design] body #p-apt .mapResults .housePin.areaPin.side{opacity:.92;border-style:dashed}
@@ -22827,6 +22832,7 @@ html[data-design] body .mapTools button[aria-pressed=true]{background:var(--bran
 .mapBox:has(.offlineMap) .mapTools{position:static;margin-top:8px}.mapBox:has(.offlineMap) [data-mzoom]{display:none!important}
 html[data-design] body #p-apt .mapResults .housePin.homePin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:44px;min-width:52px;padding:2px 8px;border-radius:12px;line-height:1.2}
 .homePin small{font-size:12px;font-weight:600;line-height:1.25;color:#243048}.homePin b{font-size:15px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:#243048}
+.homePin:not(.near):not(.no):not(.ask) small,.homePin:not(.near):not(.no):not(.ask) b{color:#fff}
 .mapBox #houseCanvas:not(.offlineMap){height:clamp(300px,50svh,520px)}.mapBox #houseCanvas.areaCanvas:not(.offlineMap){height:clamp(340px,62svh,560px)}
 html[data-design] body #p-apt .mapResults .housePin.pill{display:flex;align-items:center;gap:6px;height:34px;min-height:34px;min-width:0;padding:0 10px 0 0;border:1.5px solid var(--brand)!important;border-radius:17px;background:#fff!important;color:#243048!important;white-space:nowrap;line-height:1;box-shadow:0 2px 6px rgba(25,31,40,.18)}
 .pill::after{content:"";position:absolute;inset:-5px 0}
@@ -23900,6 +23906,7 @@ html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar{flex-
 html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill:not(#_):not(#__){padding:0 10px 0 9px;color:#243048!important;font-weight:700}
 html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill::after{display:none!important}
 html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill[aria-pressed="true"]:not(#_):not(#__){background:#243048!important;color:#fff!important}
+@media (max-width:350px){html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar{gap:5px 3px}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(#_):not(#__):not(#___){padding-inline:7px;font-size:12px!important;letter-spacing:-.03em}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(.recPill):not(#_):not(#__):not(#___){padding-right:17px}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(.recPill)::after{right:6px!important}}
 /* 3) 마이정보: 카드 사이 간격을 고르게, 프로필 카드는 세 줄로 */
 html[data-design] body main #usv>.myHub{display:flex;flex-direction:column;gap:14px;margin:14px 0 16px}
 html[data-design] body main #p-us>.sw2{margin-bottom:16px!important}

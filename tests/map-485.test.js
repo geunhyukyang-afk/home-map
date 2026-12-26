@@ -250,7 +250,22 @@ test('구 지도는 선언하지 않은 값을 쓰지 않는다', () => {
   const at = html.indexOf('function areaMap(L){'), body = html.slice(at, html.indexOf('\n}\n', at));
   const line = body.split('\n').find(x => x.includes('if(map)mapInfo='));
   A.ok(line);
-  const run = guess => new Function('map', 'infoSec', 'one', 'total', 'myPlace', 'natLive', 'PRO', 'aCash', 'guessOn', 'let mapInfo;' + line + ';return mapInfo')(3, (...x) => x.join('|'), ['강서구'], 5, null, () => '', {}, () => 100, () => guess);
+  const run = guess => new Function('map', 'infoSec', 'one', 'total', 'myPlace', 'natLive', 'pinTell', 'let mapInfo;' + line + ';return mapInfo')(3, (...x) => x.join('|'), ['강서구'], 5, null, () => '', () => !guess);
   A.match(run(false), /부족한 돈이 집값의 10% 이하/);
+  A.match(run(false), /회색은 아직 알 수 없는 집/);
   A.doesNotMatch(run(true), /핀 색/);
+});
+
+test('살 수 있는지 모르는 집은 살 수 있는 집과 다른 핀으로 그린다', () => {
+  const src = html.split('\n').find(x => x.includes("'homePin'+(one.can===0")), cls = src.slice(src.indexOf("'homePin'+"), src.indexOf("+(tripSel?.id", src.indexOf("'homePin'+")));
+  const pin = (can, tell) => new Function('one', 'pinTell', 'return ' + cls)({ can }, () => tell);
+  A.deepEqual([1, 2, 0, -1].map(c => pin(c, true)), ['homePin', 'homePin near', 'homePin no', 'homePin ask']);
+  A.equal(pin(-1, false), 'homePin');
+  A.match(html, /\.homePin\.ask\{background:#D1D6DB/);
+});
+
+test('구 지도의 핀은 단지 화면과 같은 계산으로 색을 정한다', () => {
+  // 지도 목록의 c에는 값(P)만 있어 mapCan(c)는 늘 "모름"이 된다. aClass로 셈한 답을 써야 한다.
+  A.match(html, /canOf=one&&pinTell\(\)\?batch\(\(\)=>new Map\(rows\.filter\([^\n]*mapCan\(aClass\(a\)\)/);
+  A.match(html, /can:canOf\?canOf\.get\(a\):-1/);
 });
