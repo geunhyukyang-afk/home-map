@@ -3436,6 +3436,11 @@ window.alert=m=>{
     const left=L.filter(r=>!drop.has(r));
     return {n:left.length,groups:[...new Set(left.map(r=>r.who))].sort((a,b)=>(a==='')-(b==='')).map(who=>[who,left.filter(r=>r.who===who)])}
   }
+  // 105.487에서 만든 불러오기 요청은 가린 사람의 자산과 중소기업 여부가 빠져 있다. 반영하면 지금 값이 사라지므로 막는다. 0은 빠진 것이 아니다.
+  const restoreGap=(now,next)=>{
+    const who=now?.who||next?.who||[];
+    return ['assets','sme'].some(k=>who.some(n=>Object.hasOwn(now?.money?.[k]||{},n)&&!Object.hasOwn(next?.money?.[k]||{},n)))
+  };
   async function reviewChanges(){
     const ref=profileRef(),pending=changeRef();
     try{
@@ -3471,12 +3476,13 @@ window.alert=m=>{
                    !samePair(draft.restoreMembers,[ME.uid,draft.author])||!window.hcOwnsDevice?.())throw Error('changed')
               }
               if((snapshot.data()?._rev||0)!==draft.base||stable(snapshot.data()||{})!==stable(original))throw Error('changed');
+              if(draft.restoreMembers&&restoreGap(snapshot.data(),draft.next))throw Error('gap');
               tx.set(ref,draft.next);seen=draft.next._rev
             }
             tx.delete(pending)
           });
           if(seen)markSeen(seen);act(accept?'accept':mine?'cancel':'reject');gate('')
-        }catch{window.X_tell('요청이 바뀌었거나 연결이 끊어졌어요. 다시 확인해 주세요.')}
+        }catch(e){window.X_tell(e?.message==='gap'?'자산 정보가 빠진 요청이라 반영하지 않았어요. 지금 정보는 그대로예요. 상대에게 앱을 새로 열고, 보낸 요청을 취소한 뒤 다시 보내 달라고 해 주세요.':'요청이 바뀌었거나 연결이 끊어졌어요. 다시 확인해 주세요.')}
       };
       if(!mine)$i('acceptChange').onclick=()=>apply(true);
       $i('removeChange').onclick=()=>apply(false)
@@ -3562,7 +3568,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.488.9e2f60b7a4c1';
+  const installed='v105.489.51c8d3fa06be';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8269,7 +8275,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.488';let isAdmin=false;
+const BUILD='v105.489';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
