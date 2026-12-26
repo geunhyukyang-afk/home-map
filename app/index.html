@@ -11105,7 +11105,7 @@ function ansOf(a,v,x){
  if(g.st!=='check'&&lack>0)return out('no',nb(kr(lack)+' 부족'));
  if(g.st!=='ok')return out('ask','대출 조건 확인 필요',g.need?nb(g.need+'을 입력하면')+' '+nb('알 수 있어요'):nb('대출이 되는지')+' '+nb('은행에 확인해 주세요'));
  const low=x.loan>0&&!v.k&&!(a.kb>0)?needAt(a,v.P,Math.floor(v.K*.95/500)*500):null;
- return low&&!low.ask&&low.lack>0?out('chk','KB시세 확인 필요',nb('KB시세가 낮으면')+' '+nb('대출이 줄어 부족해요')):out('ok',(v.P+cost<=usableCash(aCash())?'대출 없이':'대출 포함')+' 예산 내')
+ return low&&!low.ask&&low.lack>0?out('chk','KB시세 확인 필요',nb('KB시세가 5%만')+' '+nb('낮아도 부족해요')):out('ok',(v.P+cost<=usableCash(aCash())?'대출 없이':'대출 포함')+' 예산 내')
 }
 const payName=()=>PM()==='매달'?'월 상환액':PM()+' 상환액';
 function ansSay(a,v,x,quiet=false){
@@ -11118,6 +11118,7 @@ function ansWhat(a,v,price){
   tag=v.p?[v.name==='희망 가격'?'입력한 희망 가격':'입력한 호가']:v.P!==src.hi?['추정']:[f==null||f===''?'':(f<0?'지하 '+-f:f)+'층',(old?old+' ':m?+m[2]+'월 ':'')+(src.direct?'직거래':'실거래')];
  // 30년이 넘은 집은 불리한 사실이라 함께 적는다. 그 밖의 지은 해는 펼친 안쪽에 있다.
  const y=homeAge(a);if(price)tag[tag.length-1]+=' '+kr(v.P);
+ if(price===2){const deal=tag.pop();return '<p class="ansWhat">'+[a.ar>0?'전용 '+pyN(a.ar)+'평':'',...tag,y>=30?y+'년차':''].filter(Boolean).map(nb).join(' · ')+'</p><p class="ansWhat">'+nb(deal)+(v.p?'':' · <b class="notSale">'+nb('지금 매물 아님')+'</b>')+'</p>'}
  return '<p class="ansWhat">'+[a.ar>0?'전용 '+pyN(a.ar)+'평':'',...(price?[...tag.slice(0,-1),y>=30?y+'년차':'',tag.at(-1)]:[...tag,y>=30?y+'년차':''])].filter(Boolean).map(nb).join(' · ')+'</p>'
 }
 const ansHTML=(a,v,x,quiet)=>ansWhat(a,v)+'<p class="ansPrice"><b>'+kr(v.P)+'</b></p>'+ansSay(a,v,x,quiet);
@@ -11125,7 +11126,7 @@ const ansHTML=(a,v,x,quiet)=>ansWhat(a,v)+'<p class="ansPrice"><b>'+kr(v.P)+'</b
 function topLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x||x.ask)return needLine(a,v);
  const o=ansOf(a,v,x);
- return ansWhat(a,v,1)+(o.st==='ask'?'':'<p class="topLb"><b>필요한 '+myM()+'</b> '+nb('세금·복비 포함 · 참고용')+'</p><p class="topWon">'+kr(o.need)+'</p>'+(o.pay?'<p class="topPay">'+nb(payName()+' 약 <b>'+won(o.pay)+'</b>')+(x.r?' · '+nb('연 '+x.r+'%, 30년'):'')+(maxGuess()?'<br><small>대출을 한도까지 받을 때</small>':'')+'</p>':''))+
+ return ansWhat(a,v,2)+(o.st==='ask'?'':'<p class="topLb"><b>필요한 '+myM()+'</b> '+nb('세금·복비 포함 · 참고용')+'</p><p class="topWon">'+kr(o.need)+'</p>'+(o.pay?'<p class="topPay">'+nb(payName()+' 약 <b>'+won(o.pay)+'</b>')+(x.r?' · '+nb('연 '+x.r+'%, 30년'):'')+(maxGuess()?'<br><small>대출을 한도까지 받을 때</small>':'')+'</p>':''))+
   '<p class="topAns '+o.st+'"><b>'+o.t+'</b>'+(o.sub?'<span>'+o.sub+'</span>':'')+'</p>'
 }
 // 추천 목록의 한 집: 어떤 집인지 한 줄, 필요한 돈 한 줄. 예산 내가 아니면 그 까닭을 옆에 적는다.
@@ -16555,9 +16556,9 @@ function doorsHome(recent,bar,search,note){
  const topCard=a=>{const row=chosenRows.find(r=>r.a.id===a.id)||needRows.get(a.id)||{why:[]},p=peerOf(),H=hearts(a.id),mine=mk(me,'apt-'+a.id).i==='yes',his=!!p&&H.includes(p),pn=p&&nm(p)!=='상대'?String(nm(p)).slice(0,4):'',both=mine&&his,n2=both?pickedIds().filter(id=>hearts(id).length>1).length:0;
    needRows.set(a.id,row);
    const face=(t,on,c)=>'<i class="topFace'+c+(on?' on':'')+'">'+esc(t)+'</i>',k='sm-'+a.id;
-   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead"><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?(pn?esc(pn)+'님이':'상대가')+' 찜한 집, <span class="nb">나는?</span>':'이 집, 어때요?')+'</h2><span class="topFaces">'+(p?'<span role="img" aria-label="'+(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'<button type="button" class="topAdd" data-hub="couple" aria-label="함께 볼 사람 초대하기">＋</button>')+''+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span></div>'+
+   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead"><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?(pn?esc(pn)+'님이':'상대가')+' 찜한 집, <span class="nb">나는?</span>':'이 집, 어때요?')+'</h2><span class="topFaces">'+(p?'<span role="img" aria-label="'+(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'<button type="button" class="topAdd" data-hub="couple" aria-label="함께 볼 사람 초대하기">초대</button>')+''+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span></div>'+
     '<div class="topBox"><button type="button" class="topName" '+detail(a)+'><span>'+esc(lotName(a)[0])+'</span><i aria-hidden="true">›</i></button><div class="needOut" data-top data-odd="'+esc(oddSay(a,row))+'">'+topLine(a)+oddSay(a,row)+'</div>'+
-    '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><i class="foldSay" aria-hidden="true">호가·KB시세 입력</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div></details></div>'+
+    '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><i class="foldSay" aria-hidden="true">호가·KB시세 넣고 다시 계산</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div></details></div>'+
     '<div class="topBtns">'+(mine?'<button type="button" class="topNo" '+(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'data-topnext>다음 집':'data-hub="map">지도 보기')+'</button>'+(both?n2>1?'<button type="button" class="topYes" data-path="compare">'+Math.min(n2,3)+'곳 비교하기</button>':'<button type="button" class="topYes" data-path="check" data-from="'+esc(a.id)+'">방문 체크</button>':'<button type="button" class="topYes" data-share-home="'+esc(a.id)+'">함께 볼 사람에게 묻기</button>'):
      '<button type="button" class="topNo" data-verdict="no" data-home="'+esc(a.id)+'">빼기</button><button type="button" class="topYes" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button>')+'</div></section>'};
  const slimCard=(a,i)=>{needRows.set(a.id,chosenRows[i]);const base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),k='sm-'+a.id,row=chosenRows[i];
@@ -24295,7 +24296,7 @@ html[data-design] body #p-apt #firstHome.slimHome .homeFold>.homeCond:not(#_):no
 .topHead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-bottom:12px}
 html[data-design] body #p-apt #firstHome .topHead h2:not(#_):not(#__){margin:0;font-size:21px!important;line-height:1.3;font-weight:800;color:#243048;word-break:keep-all}
 .topFaces{display:flex;gap:6px;flex:none}.topFace{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#243048;font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.05em}.topFace.off{background:none;border:1.5px dashed #C9A99C;color:#6B5A52}.topFace.on::after{content:"♥";position:absolute;right:-3px;bottom:-5px;font-size:16px;color:#C9431F}
-html[data-design] body #p-apt #firstHome .topAdd:not(#_):not(#__){width:44px;height:44px;min-height:44px;padding:0;border:1.5px dashed #C9A99C;border-radius:50%;background:none;color:#A83A16;font-size:18px;box-shadow:none}
+html[data-design] body #p-apt #firstHome .topAdd:not(#_):not(#__){width:44px;height:44px;min-height:44px;padding:0;border:1.5px dashed #C9A99C;border-radius:50%;background:none;color:#A83A16;font-size:14px!important;font-weight:700;box-shadow:none}
 html[data-design] body #p-apt #firstHome .topMe:not(#_):not(#__){width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}
 .topBox{position:relative;padding:14px 16px 8px;border-radius:18px;background:#fff}
 html[data-design] body #p-apt #firstHome .topName:not(#_):not(#__){display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:#243048;font-size:19px!important;font-weight:700;line-height:1.35}html[data-design] body #p-apt #firstHome .topName>span:not(#_):not(#__){font-size:inherit!important}.topName i{font-style:normal;color:#6B7684}
