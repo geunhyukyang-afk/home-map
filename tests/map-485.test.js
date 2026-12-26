@@ -163,3 +163,19 @@ test('시트 하단 잘림: 하단 탭 실제 높이(--navh)를 재서 지도·�
   A.ok(html.includes('bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)))'));
   A.ok(html.includes('padding:0 14px calc(26px + env(safe-area-inset-bottom));scroll-padding-bottom:16px'));
 });
+
+test('내려받는 파일: 가린 상대의 돈·직장은 빼고, 되돌릴 때 상대 칸은 지금 것으로 지킨다(v105.487)', () => {
+  const code = blockFrom("const FILEOPEN=", '// 내려받는 파일의 내용');
+  const { fileHide, fileFill } = new Function(code + ';return {fileHide,fileFill}')();
+  const pro = { inc: { 가: 1, 나: 2 }, work: { 가: '가회사', 나: '나회사' }, wll: { 나: [37, 127] }, home: { 나: '어느 동' }, share: { 나: { all: false } },
+    money: { save: 9, assets: { 가: { 합계: 4 }, 나: { 합계: 5 } } }, list: [1] };
+  const out = fileHide(pro, ['나']), text = JSON.stringify(out);
+  A.ok(!text.includes('나회사') && !text.includes('127') && !out.money.assets.나 && out.inc.나 === undefined);
+  A.equal(out.home.나, '어느 동'); A.deepEqual(out.share, pro.share); A.deepEqual(out.list, [1]);
+  A.deepEqual(fileHide(pro, []), pro);
+  // 되돌리기: 내 칸은 파일의 것, 가린 상대 칸은 지금 것
+  const now = { ...pro, inc: { 가: 7, 나: 8 } }, back = fileFill(out, now, ['나']);
+  A.deepEqual(back.inc, { 가: 1, 나: 8 }); A.equal(back.work.나, '나회사'); A.deepEqual(back.money, pro.money); A.deepEqual(back.wll, pro.wll);
+  A.deepEqual(fileFill(out, null, ['나']), out);
+  A.ok(html.includes('profile:fileHide(PRO,hid)') && html.includes('PRO=hid.length?fileFill(j.profile,PRO,hid):j.profile'));
+});
