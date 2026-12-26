@@ -244,3 +244,13 @@ test('예비자금에 0을 넣으면 빈칸이 아니라 0으로 보인다', () 
   const row = { k: 'wed', t: '결혼식', on: true };
   A.match(show([{ ...row, has: true, amt: 0 }]), /value="0"/); A.match(show([{ ...row, has: false, amt: 0 }]), /value=""/); A.match(show([{ ...row, has: true, amt: 500 }]), /value="500"/);
 });
+
+test('구 지도는 선언하지 않은 값을 쓰지 않는다', () => {
+  // 105.500에서 cap을 지우고 설명 줄에 남겨 두어 구 지도가 멈췄다. 설명 줄까지 실제로 만들어 본다.
+  const at = html.indexOf('function areaMap(L){'), body = html.slice(at, html.indexOf('\n}\n', at));
+  const line = body.split('\n').find(x => x.includes('if(map)mapInfo='));
+  A.ok(line);
+  const run = guess => new Function('map', 'infoSec', 'one', 'total', 'myPlace', 'natLive', 'PRO', 'aCash', 'guessOn', 'let mapInfo;' + line + ';return mapInfo')(3, (...x) => x.join('|'), ['강서구'], 5, null, () => '', {}, () => 100, () => guess);
+  A.match(run(false), /부족한 돈이 집값의 10% 이하/);
+  A.doesNotMatch(run(true), /핀 색/);
+});
