@@ -227,13 +227,14 @@ test('입사한 지 한 달이 되는 날: 달 끝과 해를 넘기는 때도 �
 
 test('지도 단지 표시: 연봉이나 자격을 몰라 어림한 대출로는 가능, 조금 비쌈, 모자람을 말하지 않는다', () => {
   const src = blockFrom('const openLoan=', ',pinKr=');
-  const at = (o, others, top) => new Function('PRO', 'aCash', 'mixNow', 'o', 'others', src + ';return mapCan({P:30000,q:{best:o,others}},mapCap())')({}, () => 1, () => top, o, others);
-  const sure = { P: 40000, o: { amt: 1 } }, rough = { P: 40000, o: { amt: 1, guess: true } };
-  A.equal(at({ ok: true, guess: true }, [], rough), -1); A.equal(at({ ok: false, guess: true }, [], rough), -1); A.equal(at({ ok: true, check: '확인' }, [], sure), -1);
-  A.equal(at({ ok: false }, [{ ok: true, check: '확인' }], sure), -1); A.equal(at(undefined, [], rough), -1);
-  A.equal(at({ ok: true, free: true }, [], rough), 1); A.equal(at({ ok: true, amt: 1 }, [], sure), 1); A.equal(at({ ok: false }, [], { P: 20000, o: {} }), 0); A.equal(at({ ok: false }, [], { P: 28000, o: {} }), 2);
-  // 단지 계산이 모자라면 전체 예산 안이어도 가능이 아니다. 단지 계산이 없을 때만 전체 예산으로 본다
-  A.equal(at({ ok: false, amt: 1 }, [], sure), 2); A.equal(at(undefined, [], sure), 1);
+  const at = (o, others = [], knows = true) => new Function('PRO', 'knowsCash', 'o', 'others', src + ';return mapCan({P:30000,q:{best:o,others}})')({}, () => knows, o, others);
+  A.equal(at({ ok: true, guess: true }), -1); A.equal(at({ ok: false, gap: -9000, guess: true }), -1); A.equal(at({ ok: true, check: '확인' }), -1);
+  A.equal(at({ ok: false, gap: -9000 }, [{ ok: true, check: '확인' }]), -1);
+  A.equal(at({ ok: true, free: true }), 1); A.equal(at({ ok: true, amt: 1 }), 1);
+  // 조금 비쌈과 모자람은 그 단지의 부족액이 집값의 10% 이하인지로 나눈다
+  A.equal(at({ ok: false, gap: -3000 }), 2); A.equal(at({ ok: false, gap: -3001 }), 0);
+  // 계산이나 값, 모은 돈을 모르면 말하지 않는다
+  A.equal(at(undefined), -1); A.equal(at({ ok: false, gap: null }), -1); A.equal(at({ ok: false, gap: -3000 }, [], false), -1);
   const pay = new Function('PM', 'won', src + ';' + blockFrom('const mapPay=', '\n') + ';return o=>mapPay({q:{best:o}})')(() => '매달', x => x + '만');
   A.match(pay({ ok: true, amt: 1, pay: 50, check: '확인' }), /참고용/); A.doesNotMatch(pay({ ok: true, amt: 1, pay: 50 }), /참고용/);
 });
