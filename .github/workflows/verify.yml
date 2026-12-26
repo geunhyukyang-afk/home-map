@@ -1,0 +1,21 @@
+name: 실거래 원자료 견주기 (한 번)
+on:
+  push:
+    branches: [claude/verify-trades]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 견주기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TRADE_KEY: ${{ secrets.TRADE_KEY }}
+          VILLA_KEY: ${{ secrets.VILLA_KEY }}
+        run: python3 auto/verify.py
