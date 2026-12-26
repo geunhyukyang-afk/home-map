@@ -11,7 +11,7 @@ test('마이정보: 기본 접힌 한 줄 요약 + 완료는 실제 값이 있�
   A.ok(html.includes('[acctDone,\'청약통장\''));
   A.ok(html.includes('[myIns.length>0,\'내 보험\''));
   A.ok(html.includes('`<p class="miGrp"><b>필수</b>') && html.includes('<b>선택</b>'));
-  A.ok(html.includes('집 준비도 ${n}/${total} 채우기'));
+  A.ok(html.includes('집 준비 <b class="miCount">${n}/${total}</b>'));
 });
 
 test('청약 가점 계산기: 공식 문구와 84점 만점 안내', () => {
@@ -51,7 +51,7 @@ test('지도 ↔ 목록 스크롤 분리 + 풀스크린 지도·바텀시트', (
   A.ok(html.includes("'목록 ⌃'") && html.includes("'지도 ⌄'"));
   A.ok(html.includes('translateY(calc(100% - var(--mapPeek,62px)))'));
   A.ok(html.includes('transition:transform 280ms cubic-bezier(0.22,1,0.36,1)'));
-  A.ok(html.includes('지역을 누르거나 목록을 올려 보세요') && html.includes('핀을 누르면 집 정보가 떠요'));
+  A.ok(html.includes('동네를 누르면 단지가 보여요') && html.includes('핀을 누르면 집 정보가 떠요'));
 });
 
 test('지도: 풀스크린 지도 · 두 개뿐인 도구(내 위치·더보기) · 핀 누르면 미리보기 · 작은 핀', () => {
@@ -107,4 +107,15 @@ test('청약 화면: 이달의 주요 일정 < > 단추가 같은 34×34 상자�
   A.ok(html.includes('html[data-design] body #p-week #rec :is(details.more,.allc){margin-top:16px!important}'));
   A.ok(html.includes("if(inLine){box.innerHTML='';return}"), '접은 안내 보기는 청약 화면에서 따로 한 줄을 차지하지 않는다');
   A.ok(html.includes('data-guide-fold="0">안내 보기</button>') && html.includes("document.body.classList.contains('coachFold')"));
+});
+
+test('전면개편 색: 옛 살구색은 남지 않고, 흰 글자 단추는 --btn을 쓴다', () => {
+  A.ok(!/#(FF8F6B|A33A17|F04452|E03131)\b/i.test(html));
+  A.ok(html.includes('--btn:#C9431F;--brand:#E8552F;--brand-ink:#A83A16;'));
+});
+
+test('홈 순서: 검색과 매매·전세·월세, 큰 숫자, 찜한 집, 둘이 고른 집 · 찜 하트는 늘 단추로 있다', () => {
+  A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop()+homeFavs():''}"));
+  A.ok(html.indexOf("row('찜한 집'") < html.indexOf("row('둘이 고른 집'") && html.includes("row('찜한 집'"));
+  A.ok(html.includes('const heartBtn=id=>') && html.includes('class="duoFace"'));
 });
