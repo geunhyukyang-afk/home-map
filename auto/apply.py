@@ -77,7 +77,10 @@ def item(row,left,rows=(),codes={}):
     no,title,reg=str(row.get('HOUSE_MANAGE_NO') or ''),' '.join(str(row.get('HOUSE_NM') or '').split()),place(row)
     if not re.fullmatch(r'\d{8,12}',no) or not title or not reg:return None
     steps=[event('공고',span(row,'RCRIT_PBLANC_DE'))]
-    if left:steps.append(event('접수',span(row,'SUBSCRPT_RCEPT_') or span(row,'GNRL_RCEPT_','SPSPLY_RCEPT_')))
+    # 계약 취소분은 특별공급만 받는 공고가 있다. 둘을 한 접수로 묶으면 누구나 넣는 것처럼 보인다.
+    special=left and span(row,'SPSPLY_RCEPT_')
+    if special:steps+=[event('특별공급',special),event('일반공급',span(row,'GNRL_RCEPT_'))]
+    elif left:steps.append(event('접수',span(row,'SUBSCRPT_RCEPT_') or span(row,'GNRL_RCEPT_')))
     else:
         steps+=[event('특별공급',span(row,'SPSPLY_RCEPT_')),event('1순위',span(row,'GNRL_RNK1_')),event('2순위',span(row,'GNRL_RNK2_'))]
         if not any(steps[1:]):steps.append(event('접수',span(row,'RCEPT_')))
