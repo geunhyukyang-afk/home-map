@@ -208,3 +208,19 @@ test('불러오기 요청 승인: 자산·중소기업 여부가 빠진 요청�
   const plain = await approve(now, { who: now.who, money: money({ 가: { 합계: 4 } }, {}) }, false);
   A.equal(plain.store.ref._rev, 4); A.equal(plain.store.pending, null);
 });
+
+test('한도를 모르는 집만 있으면 목록 위에 한 번만 적고, 확인할 자격이 있을 때만 단추를 둔다', () => {
+  const src = html.slice(html.indexOf('function needCash('), html.indexOf("document.addEventListener('click',e=>{if(!e.target.closest?.('[data-waykeep]')"));
+  const run = (tops, first, work) => new Function('PRO', 'knowsCash', 'wayPick', 'myWay', 'noIncome', 'firstSt', 'workAsk', 'typedP', 'priceSource', 'kr', 'esc', 'WAYS',
+    src + ';const L=' + JSON.stringify(tops.map(t => ({ a: {}, c: { P: 50000, q: { top: t } } }))) + ';return [needPick(L),...L.map(x=>recNeedHTML(x.a,x.c))]')(
+    {}, () => true, () => '', () => null, () => false, () => first, () => work, () => false, () => ({ hi: 50000 }), String, String, {});
+  let r = run([null, null], '', ''); A.ok(r[0].includes('data-firstchip')); A.ok(r[0].includes('대출 자격 확인하기')); A.deepEqual(r.slice(1), ['', '']); A.ok(!r[0].includes('연봉'));
+  r = run([null, null], 'y', ''); A.ok(!r[0].includes('<button')); A.ok(r[0].includes('대출 한도를 아직 몰라요'));
+  r = run([null, { amt: 20000, law: 20000 }], 'y', ''); A.equal(r[0], ''); A.ok(r[1].includes('아직 몰라요')); A.ok(r[2].includes('30000'));
+});
+
+test('입사한 지 한 달이 되는 날: 달 끝과 해를 넘기는 때도 맞다', () => {
+  const src = html.slice(html.indexOf('const jobOpen='), html.indexOf('function newJobHTML('));
+  const f = new Function(src + ';return j=>{const d=jobOpen(j);return d&&[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-")}')();
+  A.equal(f('2026-12-12'), '2027-1-12'); A.equal(f('2026-01-31'), '2026-2-28'); A.equal(f('2026-11-30'), '2026-12-30'); A.equal(f('2026-12'), null);
+});
