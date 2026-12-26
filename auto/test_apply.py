@@ -31,6 +31,9 @@ class T(unittest.TestCase):
     def test_left_special(self):
         x=A.item({**LEFT,'SPSPLY_RCEPT_BGNDE':'2026-12-23','SPSPLY_RCEPT_ENDDE':'2026-12-23'},True);self.assertEqual([s[0] for s in x['s']],['공고','특별공급','당첨 발표'])
         x=A.item({**LEFT,'SPSPLY_RCEPT_BGNDE':'2026-12-23','GNRL_RCEPT_BGNDE':'2026-12-24'},True);self.assertEqual(x['s'][1:3],[['특별공급','2026-12-23'],['일반공급','2026-12-24']])
+    def test_one_side_empty_keeps_old(self):
+        for kw in (dict(left=()),dict(apt=())):
+            with self.assertRaises(ValueError):A.gather(api(**kw),date(2026,12,23),{})
     def test_code(self):
         import json,pathlib
         C=json.loads((pathlib.Path(__file__).parent/'codes.json').read_text());f=lambda s,a:A.code(dict(SUBSCRPT_AREA_CODE_NM=s,HSSPLY_ADRES=a),C)

@@ -138,6 +138,8 @@ def gather(call,today,codes={}):
             kinds=pages(call,f'get{name}Mdl',**{'cond[HOUSE_MANAGE_NO::EQ]':it['no']})
             if any(str(k.get('HOUSE_MANAGE_NO'))!=it['no'] for k in kinds):raise ValueError('주택형')
             out.append(item(row,left,kinds,codes))
+    # 한쪽이 통째로 비어 오면 받는 데 실패한 것이다. 2026-12-27 00:52에 무순위 45건이 이렇게 사라졌다.
+    if {x['cat'] for x in out}!={'분양','무순위'}:raise ValueError('한쪽 공고가 비어 있음')
     # 자료 모양이 바뀌어 대부분 못 읽으면 싣지 않는다.
     if not seen or len({x['no'] for x in out})!=len(out) or not out:raise ValueError('공고')
     return sorted(out,key=lambda x:(x['s'][0][1],x['no']),reverse=True)

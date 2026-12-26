@@ -46,7 +46,7 @@ const flat=t=>String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s·-]/g,'').repl
 function own(homes,name,ar,at=new Date()){
  const from=dayOf(at,12),L=[];
  for(const h of homes)if(sameName(h.a.n,name))for(const z of h.sizes){
-  const T=z.tr.filter(t=>plain(t)&&t[0]>=from);if(T.length&&(Number.isInteger(ar)?Math.floor(z.ar)===ar:Math.abs(z.ar-ar)<.01))L.push({a:h.a,ar:z.ar,gap:0,tr:z.tr,t:T.at(-1),n:T.length,low:null,same:true,m:0,age:h.a.yr?at.getFullYear()-parseInt(h.a.yr):null,young:true})
+  const T=z.tr.filter(t=>plain(t)&&t[0]>=from);if(T.length&&(Number.isInteger(ar)?Math.floor(z.ar)===ar:Math.abs(z.ar-ar)<.01))L.push({a:h.a,ar:z.ar,gap:0,tr:z.tr,t:T.at(-1),n:T.length,lo:Math.min(...T.map(t=>+t[2])),hi:Math.max(...T.map(t=>+t[2])),direct:z.tr.filter(t=>t[3]&&/^\d\d\.\d\d\.\d\d$/.test(t[0])&&t[0]>=from&&+t[2]>0).at(-1)||null,low:null,same:true,m:0,age:h.a.yr?at.getFullYear()-parseInt(h.a.yr):null,young:true})
  }
  return L.sort((p,q)=>p.t[0]<q.t[0]?1:-1)[0]||null
 }
