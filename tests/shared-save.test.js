@@ -36,9 +36,9 @@ test('파트너 본인 칸(연봉·모은 돈)은 바로 저장(own), 바뀌는 
 });
 
 test('내가 보낸 요청이 남아 있을 때 추가한 상대 확인 칸은 내 요청에 합친다(예전에는 existing 오류로 거절)', () => {
-  // 예전: if(ask.size&&!own.size&&d)throw Error(other?'pending':'existing');
-  // 지금: 남의 요청일 때만 막고(other), 내 요청이면 아래 'live' 합치기 길로 간다.
-  A.ok(html.includes("if(ask.size&&!own.size&&d&&other)throw Error('pending');"));
+  // 남의 요청이면 섞지 않고 따로 보관하고(joint-save.test.js), 내 요청이면 합친다.
+  A.ok(html.includes("if(ask.size&&(other||d&&!live)){undo();unsentAdd(was,ask);held=put=true}"));
+  A.ok(html.includes("if(!held)for(const [k,v] of ask)wait.set(k,v);"));
   A.ok(!html.includes("throw Error(other?'pending':'existing')"));
 });
 
@@ -49,9 +49,7 @@ test('막힘·달라짐은 팝업으로 입력을 날리지 않고 blocked로 �
 });
 
 test('개인정보 저장 화면: 막히면 적은 내용을 그대로 두고 상대 요청으로 바로 이어 간다', () => {
-  A.ok(html.includes("go.id='pfPendingGo'"));
-  A.ok(html.includes("go.textContent='상대가 보낸 요청 확인하기'"));
-  A.ok(html.includes('reviewChanges()}'));
+  A.ok(html.includes("(other?'상대 요청 확인하기':'보낸 요청 확인하기')"));
   A.ok(html.includes('입력한 내용은 그대로 두었어요'));
   // 구간별 저장: 비마지막 단계의 저장 단추를 '여기까지 저장'으로 두고, 단계를 옮길 때도 임시 저장한다.
   A.ok(html.includes('>여기까지 저장</button>'));
@@ -61,7 +59,7 @@ test('개인정보 저장 화면: 막히면 적은 내용을 그대로 두고 �
   A.ok(html.includes('적던 내용은 이 휴대전화에 남아 있어요. 다시 열면 이어서 적을 수 있어요.'));
   // 저장이 상대 확인으로 넘어갈 때도 화면의 입력값을 되돌려 지우지 않는다.
   A.ok(!/if\(result\?\.proposed\|\|result\?\.held\)\{restore\(\);/.test(html));
-  A.ok(html.includes("if(result?.blocked)toast("));
+  A.ok(html.includes("if(result?.blocked||result?.proposed||result?.held)toast(saveSay("));
 });
 
 test('내 정보 관리 단추: 직접 처리(onclick)가 없어도 위임 처리로 이어 가고, 첫 화면 열기에도 대비한다', () => {

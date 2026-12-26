@@ -2680,6 +2680,7 @@ window.alert=m=>{
             };
             let calendarPeer=peerFor(CPL?.members);
             window.hcLinked=()=>window.hcOwnsDevice()&&!!calendarPeer;
+            window.hcPairKey=()=>CID||'';
             window.hcCalendarMember=id=>window.hcOwnsDevice()&&(id===uid||!!calendarPeer&&id===calendarPeer);
             window.hcCalendarMatches=members=>Array.isArray(members)&&members.includes(uid)&&
               (members.length===1&&!calendarPeer||!!calendarPeer&&peerFor(members)===calendarPeer);
@@ -3044,10 +3045,100 @@ window.alert=m=>{
     }catch(e){if(e?.message==='name'&&tries<5)setTimeout(()=>releaseOwn(tries+1),1500*(tries+1))}
     finally{releasing=false}
   }
+  // 아직 보내지 못한 함께 정한 값. 계정과 커플마다 따로 두고, 시간이 지나도 로그아웃해도 지우지 않는다.
+  // 칸마다 보낼 값(v, 지우는 칸이면 del)과 적을 때의 값(was)을 함께 둔다. 이름이 hc-로 시작하지 않아 로그아웃할 때 지우는 것에 들지 않는다.
+  let lastProfile=null,unsentBusy=false;
+  const unsentKey=()=>'izip-unsent:'+ME.uid+':'+CID;
+  const unsentRead=()=>{try{const v=JSON.parse(localStorage.getItem(unsentKey())||'{}');return new Map(plainObj(v)?Object.entries(v):[])}catch{return new Map()}};
+  const unsentWrite=m=>{if(m.size)localStorage.setItem(unsentKey(),JSON.stringify(Object.fromEntries(m)));else localStorage.removeItem(unsentKey())};
+  const unsentAdd=(was,ask)=>{
+    const m=unsentRead(),now=cellsOf(was);
+    for(const [k,v] of ask)m.set(k,{...(v===undefined?{del:true}:{v}),...(now.has(k)?{was:now.get(k)}:{})});
+    unsentWrite(m)
+  };
+  // 이미 요청에 담겼거나 지금 값과 같아진 칸만 뺀다.
+  function unsentSettle(data){
+    if(!ME?.uid||!CID)return;
+    try{
+      const m=unsentRead(),at=cellsOf(data),n=m.size;
+      for(const [k,c] of m)if(stable(at.get(k))===stable(c.v))m.delete(k);
+      if(m.size!==n)unsentWrite(m)
+    }catch{}
+    unsentNote()
+  }
+  function unsentNote(){
+    const n=ME?.uid&&CID?unsentRead().size:0;let b=$i('unsentNote');
+    if(!n){b?.remove();return}
+    if(!b){
+      b=document.createElement('button');b.id='unsentNote';b.type='button';b.className='pendingChip';b.onclick=()=>openUnsent();
+      document.querySelector('main.wrap')?.prepend(b)
+    }
+    b.textContent='아직 보내지 않은 값 '+n+'개'
+  }
+  // 못 보낸 값을 새 요청으로 보낸다. 상대 요청에는 합치지 않는다. seen은 화면에서 확인한 "그사이 바뀐 칸"의 지금 값이다.
+  async function sendUnsent(seen={}){
+    if(!window.hcOwnsDevice?.())throw Error('session');
+    const uid=ME.uid,space=CID,ref=profileRef(),pending=changeRef(),cells=unsentRead();
+    const r=await fdb.runTransaction(async tx=>{
+      const group=await tx.get(fdb.doc('couples/'+space)),cur=await tx.get(ref),draft=await tx.get(pending);
+      if(!window.hcOwnsDevice?.()||ME?.uid!==uid||CID!==space||!group.data()?.members?.includes(uid))throw Error('session');
+      const was=cur.data()||{},rev=was._rev||0,d=draft.exists?draft.data():null,at=cellsOf(was);
+      if(d&&d.author!==uid)return {wait:true,was};
+      if(d&&d.base!==rev)return {stale:true,was};
+      // 응답이 끊겨 이미 간 요청인지 먼저 본다. 간 칸과 지금 값과 같은 칸은 다시 보내지 않는다.
+      const asked=d?cellsOf(d.next):at,left=new Map([...cells].filter(([k,c])=>stable(at.get(k))!==stable(c.v)&&stable(asked.get(k))!==stable(c.v)));
+      if(!left.size)return {sent:0,was};
+      const moved=[...left].filter(([k,c])=>stable(at.get(k))!==stable(c.was)&&!(k in seen&&seen[k]===(stable(at.get(k))??''))).map(([k])=>k);
+      if(moved.length)return {moved,was};
+      const put=new Map([...left].map(([k,c])=>[k,c.v]));
+      if(group.data().members.length===1){tx.set(ref,{...cellPut(was,put),by:uid,at:Date.now(),_rev:rev+1});return {sent:left.size,saved:true,was}}
+      const wait=d?cellDiff(was,d.next):new Map();for(const [k,v] of put)wait.set(k,v);
+      const plan={...cellPut(was,wait),by:uid,at:Date.now(),_rev:rev+1};
+      tx.set(pending,d?{...d,next:plan}:{author:uid,base:rev,created:FV().serverTimestamp(),next:plan});
+      return {sent:left.size,was}
+    });
+    if('sent' in r){
+      // 보내는 사이 다른 창에서 새로 적은 칸은 남긴다.
+      const m=unsentRead();for(const [k,c] of cells)if(m.has(k)&&stable(m.get(k))===stable(c))m.delete(k);
+      unsentWrite(m);unsentNote();if(r.sent)act(r.saved?'info':'ask',changed(r.was,cellPut(r.was,new Map([...cells].map(([k,c])=>[k,c.v])))))
+    }
+    return r
+  }
+  const cellRows=(was,list)=>{const {rows}=changeRows(was,cellPut(was,new Map(list.map(([k,c])=>[k,c.v]))),window.hcMyName?.()),line=r=>`<li><b>${clean(r.name)}</b><span>${r.fresh?'':`<s>${clean(r.from)}</s><i aria-hidden="true">→</i><span class="srOnly">에서</span>`}<strong>${clean(r.to)}</strong></span></li>`;
+    return changeCards(rows).groups.map(([who,l])=>`<ul${who?` aria-label="${clean(who)}"`:''}>${l.map(r=>line(who?{...r,name:who+' · '+r.name}:r)).join('')}</ul>`).join('')||'<p>빈칸으로 바꾸는 값이에요.</p>'};
+  async function openUnsent(){
+    try{
+      const [c,q]=await timed(Promise.all([profileRef().get({source:'server'}),changeRef().get({source:'server'})])),was=c.data()||{};
+      unsentSettle(was);if(q.exists&&q.data().author===ME.uid&&q.data().base===(was._rev||0))unsentSettle(q.data().next);
+      const cells=unsentRead();if(!cells.size){gate('');window.X_tell('보내지 않은 값이 없어요.');return}
+      const at=cellsOf(was),L=[...cells],moved=L.filter(([k,x])=>stable(at.get(k))!==stable(x.was)),rest=L.filter(x=>!moved.includes(x));
+      const other=q.exists&&q.data().author!==ME.uid,stuck=q.exists&&!other&&q.data().base!==(was._rev||0),sec=(t,l)=>l.length?`<section><h3>${t}</h3>${cellRows(was,l)}</section>`:'';
+      gate(head('아직 보내지 않은 값')+(other?'<p>상대가 먼저 보낸 요청이 있어요.</p>':stuck?'<p>전에 보낸 요청이 남아 있어요.</p>':'')+'<div id="diffs">'+sec('그사이 바뀐 값',moved)+sec('함께 정한 값',rest)+'</div>'+
+        (other||stuck?'<button id="unsentGo" class="pri">'+(other?'상대 요청 확인하기':'보낸 요청 확인하기')+'</button>':'<button id="unsentGo" class="pri">이어 보내기</button>')+'<button id="unsentBack">나중에 하기</button><button id="unsentDrop" class="diffQuit">보내지 않기</button>');
+      window.hcGateBack=$i('unsentBack').onclick=()=>gate('');
+      $i('unsentDrop').onclick=async()=>{
+        if(!await window.X_ask('이 값을 보내지 않을까요?\n적어 둔 값이 사라져요.','보내지 않기'))return;
+        const m=unsentRead();for(const [k,x] of cells)if(stable(m.get(k))===stable(x))m.delete(k);
+        try{unsentWrite(m);gate('')}catch{}unsentNote()
+      };
+      $i('unsentGo').onclick=async()=>{
+        if(other||stuck){reviewChanges();return}
+        if(unsentBusy)return;unsentBusy=true;const b=$i('unsentGo');b.disabled=true;
+        try{
+          const r=await timed(sendUnsent(Object.fromEntries(moved.map(([k])=>[k,stable(at.get(k))??'']))),22000);
+          if(r.wait||r.stale||r.moved){await openUnsent();return}
+          gate('');window.X_toast?.(r.saved?'저장했어요.':r.sent?'상대에게 물었어요. 확인 전까지 지금 값으로 계산해요.':'이미 보낸 값이에요.')
+        }catch{window.X_tell('보냈는지 확인하지 못했어요. 값은 그대로 남아 있어요.')}
+        finally{unsentBusy=false;if(b.isConnected)b.disabled=false}
+      }
+    }catch{window.X_tell('지금 값을 불러오지 못했어요. 적어 둔 값은 그대로 남아 있어요.')}
+  }
+  window.hcUnsent=()=>ME?.uid&&CID?unsentRead().size:0;
+  window.hcUnsentWipe=()=>{localStorage.removeItem(unsentKey())};
   const sharedDoc={
     onSnapshot(fn,err){return profileRef().onSnapshot(...(cfg.apiKey==='demo-local'?[]:[{includeMetadataChanges:true}]),s=>{
       if(s.metadata?.hasPendingWrites||!window.hcOwnsDevice?.())return;
-      if(!s.metadata?.fromCache){revision=s.exists?s.data()._rev||0:0;if(s.exists)tellPeer(s.data())}
+      if(!s.metadata?.fromCache){revision=s.exists?s.data()._rev||0:0;lastProfile=s.exists?s.data():{};if(s.exists)tellPeer(s.data());unsentSettle(lastProfile)}
       fn(s)
     },err)},
     async set(data,options={}){
@@ -3055,6 +3146,11 @@ window.alert=m=>{
       const uid=ME.uid, base=revision, ref=profileRef(), pending=changeRef();
       const next=window.hcRaw(JSON.parse(JSON.stringify({...data,by:uid})));let was={},done=next,saved=false,held=false;
       if(auth.currentUser?.uid!==uid)throw Error('account');
+      // 보내는 도중에 인터넷이 끊기거나 앱이 닫혀도 남도록, 상대에게 물을 칸을 먼저 이 휴대전화에 적어 둔다.
+      const mineName=window.hcRaw(options.mine)||window.hcMyName?.()||'',keeps=!options.restore&&!options.automatic;
+      const slot=unsentKey(),before=keeps?localStorage.getItem(slot):null;let early=new Map(),mineKeys=[],put=false;
+      const undo=()=>{if(!keeps)return;try{if(before===null)localStorage.removeItem(slot);else localStorage.setItem(slot,before)}catch{}};
+      if(keeps&&CPL?.members?.length===2&&lastProfile&&(lastProfile._rev||0)===base){early=splitCells(lastProfile,next,mineName).ask;if(early.size)try{unsentAdd(lastProfile,early);put=true}catch{early=new Map()}}
       const proposed=await fdb.runTransaction(async tx=>{
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
         if(!window.hcOwnsDevice?.())throw Error('session');
@@ -3064,7 +3160,7 @@ window.alert=m=>{
           stable(cur.data()||{})!==stable(options.restore.original)))throw Error('changed');
         if(old!==base||base===null||(options.createOnly&&cur.exists))throw Error('changed');
         next._rev=old+1;was=cur.data()||{};
-        if(group.data().members.length===1){tx.set(ref,next);return false}
+        if(group.data().members.length===1){tx.set(ref,next);saved=true;return false}
         // 검색 조건은 각자 휴대폰에 남기고, 상대에게 승인을 묻지 않는다.
         if(options.automatic)throw Error('held');
         const draft=await tx.get(pending);
@@ -3076,30 +3172,37 @@ window.alert=m=>{
           tx.set(pending,{author:uid,base:old,created:FV().serverTimestamp(),next,restoreMembers:options.restore.members});
           return true
         }
-        const {own,ask}=splitCells(was,next,window.hcRaw(options.mine)||window.hcMyName?.()||'');
-        saved=held=false;done=next;
-        // 내가 보낸 요청이 남아 있으면 새 변경은 그 요청에 합쳐요. 남의 요청이 먼저 있으면 저장을 막되(아래 blocked), 적은 내용은 부른 곳이 그대로 둡니다.
-        if(ask.size&&!own.size&&d&&other)throw Error('pending');
+        const {own,ask}=splitCells(was,next,mineName);
+        saved=held=false;done=next;mineKeys=[...own.keys()];
+        // 내가 보낸 요청이 남아 있으면 새 변경은 그 요청에 합쳐요. 남의 요청이 먼저 있으면 내 정보만 저장하고, 함께 정한 값은 따로 보관해요.
         if(!own.size&&!ask.size)return false;
         const live=!!d&&d.base===old;
+        if(ask.size&&(other||d&&!live)){undo();unsentAdd(was,ask);held=put=true}
         const now=own.size?{...cellPut(was,own),by:uid,at:next.at||Date.now(),_rev:old+1}:was;
         if(own.size){tx.set(ref,now);saved=true;done=now}
         // 기다리던 요청은 지우지 않고 새 정보 위로 옮긴다. 방금 내가 직접 저장한 칸은 내 요청에서 뺀다.
         const wait=live?cellDiff(was,d.next):new Map();
         if(!other)for(const k of own.keys())wait.delete(k);
-        if(ask.size){if(other||d&&!live)held=true;else for(const [k,v] of ask)wait.set(k,v)}
+        if(!held)for(const [k,v] of ask)wait.set(k,v);
         const rev=now._rev||0,plan={...cellPut(now,wait),_rev:rev+1};
         if(live){if(wait.size)tx.set(pending,{...d,base:rev,next:{...plan,by:d.next.by??d.author,at:d.next.at??next.at??0}});else tx.delete(pending)}
-        else if(ask.size&&!d)tx.set(pending,{author:uid,base:rev,created:FV().serverTimestamp(),next:{...plan,by:uid,at:next.at||Date.now()}});
+        else if(ask.size&&!held)tx.set(pending,{author:uid,base:rev,created:FV().serverTimestamp(),next:{...plan,by:uid,at:next.at||Date.now()}});
         if(!own.size)done=next;
         return ask.size>0&&!held
       }).catch(e=>{
+        // 서버의 답을 못 받은 때는 적어 둔 칸을 남긴다. 저장 권한이 없거나 계정이 바뀐 때는 되돌린다.
+        const lost=!!e?.code&&!/permission|unauth|invalid|failed-pre|not-found/.test(e.code);
+        if(lost&&put)e.kept=true;else undo();
+        unsentNote();
         // 상대가 먼저 보낸 요청 때문에 막히거나 서버 값이 달라졌을 때: 팝업으로 입력을 날리지 않고, 부른 곳이 입력을 그대로 둔 채 안내하도록 blocked를 돌려줘요.
         if(e?.message==='pending'||e?.message==='changed')return {blocked:e.message};
         throw e
       });
       if(proposed?.blocked)return {blocked:proposed.blocked,proposed:false,saved:false,held:false};
-      const parts=changed(was,done);
+      // 이번에 저장하거나 보낸 칸은 못 보낸 값에서 뺀다.
+      if(keeps)try{const m=unsentRead();for(const k of held?mineKeys:[...early.keys(),...cellDiff(was,next).keys()])m.delete(k);unsentWrite(m)}catch{}
+      unsentNote();
+      const parts=held&&!saved?[]:changed(was,done);
       if(parts.length)act(proposed&&!saved?'ask':options.automatic?'cond':'info',parts);
       if(proposed&&saved){const rest=changed(done,next);if(rest.length)act('ask',rest)}
       if(proposed){
@@ -3203,6 +3306,8 @@ window.alert=m=>{
       next.money[k]={...got,...Object.fromEntries(kept.map(n=>[n,was[n]]))};
       if(k==='assets')next.money.save=sumSaved(next.money)
     }
+    // 사람별 자산이 없는 옛 파일: 지금 사람별 자산이 있으면 합계를 다시 더하고, 없으면 파일의 합계를 둔다.
+    if(plainObj(data.money)&&!plainObj(data.money.assets)&&plainObj(old.money?.assets)&&Object.keys(old.money.assets).length)next.money.save=sumSaved(next.money);
     for(const n of data.who){
       if(Object.hasOwn(data.work||{},n)&&data.work[n]!==old.work?.[n]){
         for(const k of ['wll','wlu','noJob']){
@@ -3264,7 +3369,8 @@ window.alert=m=>{
             try{
               const deadline=Date.now()+22000;
               const result=await timed(sharedDoc.set({...next,at:Date.now()},{editor:true,restore:{members,original,active:()=>active()&&Date.now()<deadline}}),22000);
-              if(!active()||!result.proposed)return;
+              if(!active())return;
+              if(!result.proposed)throw Error('blocked');
               state.textContent='승인 요청을 보냈어요. 상대가 앱에서 함께 쓰는 정보 바꾸기 요청을 열고 승인하면 반영돼요.';
               label.textContent='';
               button('보낸 내용 확인',()=>{leave();reviewChanges()})
@@ -3316,7 +3422,8 @@ window.alert=m=>{
       window.reviewPending=!!s.exists&&s.data().author===ME.uid;
       note.hidden=!s.exists;note.textContent=window.reviewPending?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요';
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 바꾸기';
-      if(window.reviewPending){window.refreshSurveyStatus?.();releaseOwn()}
+      if(window.reviewPending){window.refreshSurveyStatus?.();if(s.data().base===revision)unsentSettle(s.data().next);releaseOwn()}
+      unsentNote();
       if(!!before!==window.reviewPending&&s.exists)window.hcPending?.();
       if(before&&!s.exists&&!busy){try{localStorage.removeItem('hc-pro')}catch{}if(tab==='us'&&editPro){try{window.X_toast?.('상대가 보낸 요청이 처리됐어요. 적던 내용은 그대로 있어요.')}catch{}}else window.hcReload()}
     },()=>{note.hidden=true})
@@ -3568,7 +3675,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.489.51c8d3fa06be';
+  const installed='v105.490.91186c1cde63';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4691,8 +4798,24 @@ let WAYIF=null;
 const wayOf=(m=MO())=>noBorrowing(m)?'none':WAYIF??(m.way==='amt'&&!(m.loanTop>0)||m.way==='pay'&&!(m.pay>0)||m.way==='none'?'':m.way||'');
 // 둘이 연결된 동안 홈에서 고른 대출 금액은 내 기기에서만 바꿔 본다. 함께 정한 저장값은 그대로라 상대에게 묻지 않고 바로 움직인다.
 let LOANWAY=store.get('hc-loanway',null);
-const myWay=()=>LOANWAY&&LOANWAY.me===me&&pairOn()?LOANWAY:null;
-const setMyWay=(way,top)=>{LOANWAY={me,way,top:top||0};store.set('hc-loanway',LOANWAY)};
+// c는 그때 연결된 커플이다. 다른 커플에서 고른 것은 쓰지 않는다. c가 없는 옛 기록은 계산에는 전처럼 쓰고, 골랐는지는 한 번 더 확인받는다.
+const pairKey=()=>window.hcPairKey?.()||'';
+const myWay=()=>LOANWAY&&LOANWAY.me===me&&pairOn()&&(!LOANWAY.c||LOANWAY.c===pairKey())?LOANWAY:null;
+const setMyWay=(way,top)=>{LOANWAY={me,way,top:top||0,c:pairKey()};store.set('hc-loanway',LOANWAY)};
+// 혼자 쓸 때 "한도까지"를 직접 골랐다는 표시. 저장된 값만으로는 안 고른 것과 구별되지 않는다.
+const maxKey=()=>(me||'')+'|'+pairKey(),keepMax=()=>store.set('hc-waymax',maxKey());
+// 대출을 골랐으면 그 방법('' 한도까지), 고르지 않았으면 null.
+const wayPick=()=>{
+  if(CASHONLY&&noIncome())return 'none';
+  const lw=myWay();if(lw)return lw.c?wayOf():null;
+  return wayOf()||(store.get('hc-waymax','')===maxKey()?'':null)
+};
+// 창에 보이는 대로 쓰겠다고 눌렀을 때 그 선택을 기록한다.
+function wayConfirm(){
+  if(!PRO||wayPick()!=null)return false;
+  if(pairOn()){const lw=myWay();setMyWay(lw?lw.way:'',lw?.top)}else keepMax();
+  return true
+}
 const MO=()=>memoB('mo',moNow);
 const moNow=()=>{const m={...M0,...(PRO?.money||{})},lw=myWay();if(lw)Object.assign(m,{way:lw.way==='none'?'':lw.way,loanTop:lw.top,pay:0,payZero:lw.way==='none'});if(window.XB_FIRST!=null)m.first=window.XB_FIRST;try{const a=m.assets||{},t=WHO.reduce((x,w)=>x+aOf(a,w),0);if(t)m.save=t+(+m.joint||0)+(+m.extra||0)}catch{}if(holdSt(m)==='sell'&&m.sellNet>0)m.save=(+m.save||0)+m.sellNet;return m};
 // 지금 가진 집: none 없음, sell 새 집을 사면서 팔 집이 있음, keep 그대로 둘 집이 있음, 빈 값은 아직 모름. 생애최초면 집이 없다.
@@ -5164,13 +5287,11 @@ async function saveAcctJoin(field,w,ym){
  try{
   const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
   if(!current())return;
-  if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
-  else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':'가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.');
-  else toast('저장했어요.')
+  toast(saveSay(result,'저장했어요.','가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.'))
  }catch(e){
   if(!current())return;
   restore();
-  toast(['existing','pending'].includes(e?.message)?'승인 대기 중인 요청을 먼저 확인해 주세요.':e?.code==='permission-denied'?'저장 권한이 없어요.':'저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.')
+  toast(e?.kept?KEPTSAY:['existing','pending'].includes(e?.message)?'승인 대기 중인 요청을 먼저 확인해 주세요.':e?.code==='permission-denied'?'저장 권한이 없어요.':'저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.')
  }finally{
   moneySaving=false;
   if(field?.isConnected){field.disabled=false;field.removeAttribute('aria-busy')}
@@ -5304,7 +5425,7 @@ function proForm(){
    <div data-hold-in${firstSt()==='n'?'':' hidden'} style="display:${firstSt()==='n'?'grid':'none'};gap:10px"><label class="pf">지금 가진 집${sel('hold',[['','선택'],['none','없어요 (팔았어요)'],['sell','있지만 새 집을 사면 팔 거예요'],['keep','그대로 둘 거예요']],holdSt())}</label>
    <label class="pf" data-sell-in${holdSt()==='sell'?'':' hidden'}>집을 팔면 남는 돈 (만원)<input name="sellNet" inputmode="numeric" value="${m.sellNet??''}" placeholder="대출과 세금을 뺀 돈"></label><div data-sell-in${holdSt()==='sell'?'':' hidden'}>${sellCalc()}</div></div>
    <section id="loanAuto" class="loanAuto" aria-live="polite"></section>
-   <label class="pf">얼마나 빌릴까요${sel('way',Object.entries(WAYS).filter(([k])=>k!=='pay'||m.pay>0),PRO?wayOf(m):'')}</label>
+   <label class="pf">얼마나 빌릴까요${(w=>sel('way',[...(w==='?'?[['?','선택']]:[]),...Object.entries(WAYS).filter(([k])=>k!=='pay'||m.pay>0)],w))(PRO?wayOf(m)||(wayPick()===''?'':'?'):'?')}</label>
    <label class="pf" data-way-in="amt" hidden>대출 금액 (만원)<input name="loanTop" inputmode="numeric" value="${m.loanTop||''}" placeholder="예: 20000"></label>
    <label class="pf" data-way-in="pay" hidden>매달 갚을 돈 (만원)<input name="pay" inputmode="numeric" value="${m.pay||''}" placeholder="예: 150"></label>
    <p class="zeroHelp" id="wayHelp"></p>
@@ -5394,9 +5515,9 @@ async function opinionSave(p,button,msg,done){
   try{
     const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
-    if(result?.blocked){opinionIssue(button,result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
+    if(result?.blocked||result?.held&&!result.saved){opinionIssue(button,saveSay(result));return}
     done(result?.proposed===true&&!result.saved);if(!editPro)render();
-    if(!result?.proposed||result.saved||!svSubmitted)toast(result?.proposed&&!result.saved?'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.':msg)
+    if(!result?.proposed||result.saved||!svSubmitted)toast(saveSay(result,msg,'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.'))
   }catch(e){
     if(!current())return;
     opinionIssue(button,['pending','existing'].includes(e?.message)?held:
@@ -6660,9 +6781,9 @@ async function saveMyAction(b){
   const result=shared?await scope.doc('profile/couple').set({...next,by:uid,at:Date.now()},{editor:true}):null;
   if(!current())return;
   if(result?.blocked){if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
-    issue(personalSaved?'내 지출에만 저장됐어요. 함께 쓰는 정보는 상대가 먼저 보낸 요청을 확인한 뒤 다시 저장해 주세요.':result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
+    issue((personalSaved?'내 지출에만 저장됐어요. ':'')+saveSay(result));return}
   if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
-  if(result?.proposed&&!result.saved)toast('승인 요청을 보냈어요. 승인 후 반영돼요.');
+  if(result?.proposed||result?.held)toast(saveSay(result,'','승인 요청을 보냈어요. 승인 후 반영돼요.'));
   else toast(b.dataset.shareone?'상대에게 보여요. 이제 상대가 내 소득·직장 정보를 볼 수 있어요.':shared?'저장했어요.':'내 지출 기록에만 저장됐어요.');
   if(b.dataset.shareone)rq()
  }catch(e){
@@ -8275,7 +8396,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.489';let isAdmin=false;
+const BUILD='v105.490';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8610,12 +8731,15 @@ function noCredit(price,cost){
 // cap은 줄이기 전 대출액, room은 한도까지 빌렸을 때 남는 돈이다.
 function settleLoans(all,P,cost,cash,payment,interest){
   const opts=all.filter(o=>!o.why&&o.amt>0),own=noCredit(P,cost),enough=cash>0&&own.need<=cash;
+  // 이 집에 빌릴 수 있는 가장 큰 대출(고른 금액까지). 연봉을 모르거나 자격을 확인해야 하는 대출뿐이면 모르는 것으로 둔다.
+  const firm=opts.filter(o=>!o.check&&!o.guess),unknown=!firm.length&&(opts.length>0||all.some(o=>/연봉을 넣어야/.test(o.why||''))),most=unknown?null:firm.reduce((t,o)=>!t||o.amt>t.amt?o:t,null);
+  const top=unknown?null:most?{amt:most.amt,law:most.law??most.amt}:{amt:0,law:0};
   opts.forEach(o=>{o.ok=o.need<=cash;o.gap=cash-o.need;o.cap=o.amt;o.capBy=o.by;o.room=o.gap});
   if(enough){
     const gap=cash-own.need,free={...own,n:'대출 없음',free:true,ok:true,gap,cap:0,room:Math.max(gap,...opts.map(o=>o.room))};
-    return {best:free,others:[]}
+    return {best:free,others:[],top}
   }
-  if(!opts.length)return {best:{...own,ok:false,gap:cash-own.need,cap:0,room:cash-own.need},others:[]};
+  if(!opts.length)return {best:{...own,ok:false,gap:cash-own.need,cap:0,room:cash-own.need},others:[],top};
   const lack=Math.ceil(P+cost-cash-1e-6);
   const L=opts.map(o=>{
     if(!o.ok||lack>=o.amt)return o;
@@ -8624,7 +8748,7 @@ function settleLoans(all,P,cost,cash,payment,interest){
   });
   // 자격을 아직 모르는 대출은 골라 주지 않고 비교에만 둔다.
   const sure=L.some(o=>!o.check)?L.filter(o=>!o.check):L,ok=sure.filter(o=>o.ok).sort((p,q)=>(p.r-q.r)||(p.pay-q.pay)),best=ok[0]||sure.slice().sort((p,q)=>p.need-q.need)[0];
-  return {best,others:L.filter(o=>o!==best).sort((p,q)=>(q.ok-p.ok)||p.pay-q.pay)}
+  return {best,top,others:L.filter(o=>o!==best).sort((p,q)=>(q.ok-p.ok)||p.pay-q.pay)}
 }
 function quote0(kind,P0,cash,y,x,a,pc){
   const b=kind==='buy',m=MO(),at=x?.site||(x?noticeSite(x):calcSite(P0,a)),cost=b?buyCost(P0,a,m.first,!!at?.office&&!(x&&!x.site),at?.sg?at:at?.zone,!!x&&!x.site).sum:rentFee(P0);
@@ -9168,8 +9292,14 @@ function readMoneyFields(form,step=null){
   return out
 }
 
+// 저장한 결과를 사실대로 말한다. 저장하는 곳은 모두 이 말을 쓴다.
+const saveSay=(r,ok='저장했어요.',ask='상대에게 물었어요. 확인 전까지 지금 값으로 계산해요.')=>
+  r?.blocked?(r.blocked==='pending'?'상대가 먼저 보낸 요청이 있어 저장하지 않았어요.':'함께 쓰는 정보가 바뀌어 저장하지 않았어요. 지금 값을 보고 다시 저장해 주세요.'):
+  r?.held?(r.saved?'내 정보는 저장했어요. ':'')+'함께 정한 값은 아직 보내지 않았어요.':
+  r?.proposed?(r.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':ask):ok;
+const KEPTSAY='저장됐는지 확인하지 못했어요. 함께 정한 값은 이 휴대전화에 남겨 두었어요.';
 async function saveLife(patch,field){
-  if(!PRO)return;
+  if(!PRO)return false;
   const uid=me,scope=db,owner=filterScope();
   const current=()=>scope===db&&me===uid&&owner===filterScope()&&(!window.hcOwnsDevice||window.hcOwnsDevice());
   const restore=()=>{if(field?.isConnected)field.value=field.defaultValue};
@@ -9181,20 +9311,20 @@ async function saveLife(patch,field){
   const money={...(PRO.money||{}),...(patch.money||{})};
   if(patch.life)money.life={...(money.life||{}),...patch.life};
   const next={...PRO,money};if(patch.home)next.home={...(PRO.home||{}),...patch.home};if(patch.birth)next.birth={...(PRO.birth||{}),...patch.birth};if(patch.inc&&Object.keys(patch.inc).length)next.inc={...(PRO.inc||{}),...patch.inc};
-  if(!scope){PRO=next;store.set('hc-pro',next);render();return}
+  if(!scope){PRO=next;store.set('hc-pro',next);render();return true}
   clearTimeout(CDT);
   moneySaving=true;
   if(field){field.disabled=true;field.setAttribute('aria-busy','true')}
   try{
     const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
-    if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
-    else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':(patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'));
+    if(result?.blocked||result?.proposed||result?.held)toast(saveSay(result,'',patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'));
     else if($('homeDlg')?.dataset.kind!=='calc')toast('저장했어요.') // 대출을 고르는 창은 바뀐 숫자가 답이라 숫자를 가리는 알림을 띄우지 않는다.
+    return !result?.blocked&&!result?.proposed&&!result?.held
   }catch(e){
     if(!current())return;
     restore();
-    moneyIssue(field,['existing','pending'].includes(e?.message)?held:
+    moneyIssue(field,e?.kept?KEPTSAY:['existing','pending'].includes(e?.message)?held:
       e?.code==='permission-denied'?'저장 권한이 없어 기존 예산을 유지해요.':
       '저장하지 못했어요. 예산을 확인한 뒤 다시 입력해 주세요.')
   }finally{
@@ -9567,8 +9697,8 @@ function aq0(P,K,cash,reg,wed,ar){
   try{
     const B=Math.min(P,K>0?K:P),m=MO(),cost=buyCost(P,ar,m.first,isOf(reg),reg).sum;
     const interest=(v,r)=>Math.round(repayInt(v,r)),all=loans2(B,ar||59,{site:siteOf(reg),buy:P,worth:K>0?K:P},30).map(l=>cappedLoan(l,true,30,PCAP)).map(l=>({...l,int:interest(l.amt,l.r),need:Math.round(P-l.amt+cost)}));
-    const {best,others}=settleLoans(all,P,cost,cash,(v,r)=>repay(v,r,360),interest);
-    return{best,others:others.slice(0,2),every:[best,...others],no:all.filter(o=>o.why),lab:[PM()+' 갚을 돈','총 이자 30년'],cash};
+    const {best,others,top}=settleLoans(all,P,cost,cash,(v,r)=>repay(v,r,360),interest);
+    return{best,top,others:others.slice(0,2),every:[best,...others],no:all.filter(o=>o.why),lab:[PM()+' 갚을 돈','총 이자 30년'],cash};
   }finally{if(wed&&PRO)PRO.money.plan=keep}
 }
 // 살 수 있는 가장 비싼 집값(100만 단위). 홈, 추천, 계산기가 모두 이 값을 쓴다.
@@ -9738,7 +9868,7 @@ function bankTopNote(b){
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-bankcap]');if(!b)return;b.disabled=true;
  const page=b.closest('dialog'),amt=+b.dataset.bankcap;store.set('hc-cheap',{amt,n:b.dataset.name,bank:1});
- page?.close();await takeWay('amt',amt);
+ page?.close();if(!await takeWay('amt',amt))return;
  const P=mixNow().P;toast('예산을 '+kr(P)+'까지로 맞췄어요')
 });
 window.X_bankLims=()=>Object.values(gdLoc('buy:').b).filter(b=>b.lim>0&&b.st!=='안 됨').sort((a,b)=>(b.pick||0)-(a.pick||0)).slice(0,3);
@@ -10372,7 +10502,7 @@ function openHD(k){
  const d=document.createElement('dialog'),foot=hdFoot();d.id='homeDlg';d.dataset.kind=k;d.setAttribute('aria-labelledby','hdTitle');
  d.innerHTML='<header><h2 id="hdTitle">'+HOMEWIN[k][0]+'</h2><button type="button" class="x" data-hdshut aria-label="닫기">×</button></header><div class="hdBody budMix">'+HOMEWIN[k][1]()+'</div>'+(foot?'<footer><button type="button" class="goRide mainGo" data-hdshut>'+foot+'</button></footer>':'');
  d.onclose=()=>{d.remove();hdNow='';if(k==='wish')wishWide=false};
- d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hdshut]'))d.close()});
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hdshut]')){const ok=k==='calc'&&e.target.closest('footer .mainGo')&&PRO&&aCash()&&mixNow().P&&wayConfirm();d.close();if(ok)rq()}});
  document.body.append(d);d.showModal();browseTrail.modal(d,()=>openHD(k));if(k==='wish')$('wishText')?.focus()
 }
 function drawHD(){
@@ -10687,7 +10817,7 @@ function areaSheetBody(L,sd,areas){
  }else{
   const rec=mapRecRows(L,sd);
   h+='<div class="mapRecHead"><b>우리 조건 추천 매물</b><button type="button" data-mrec>'+((rec&&rec.total)?'추천 '+rec.total.toLocaleString()+'곳 보기 ›':'추천 보기 ›')+'</button></div>';
-  if(rec&&rec.rows.length)h+=rec.rows.map((x,i)=>recCardHTML(x,i)).join('');
+  if(rec&&rec.rows.length)h+=needPick()+rec.rows.map((x,i)=>recCardHTML(x,i)).join('');
   else h+='<p class="nt" style="margin:0 0 8px">'+esc(rec?.msg||'지금 보는 지역에는 추천 매물이 없어요.')+'</p>'
  }
  h+='</div>';
@@ -10702,24 +10832,23 @@ function recCardHTML(row,i){
   '<small class="mrMeta">'+esc(rgT(a))+' · 전용 '+arT(a)+' · '+esc(mapPriceLabel(a))+'</small>'+
   recNeedHTML(a,c)+'</button>'
 }
-// 추천 매물 카드의 돈 3줄: ① 최소 잔여금 = 호가 − (KB시세 × 대출%) ② 대출 덜 나오면 더 필요한 돈 ③ 세금·복비 별도
-// 계산식(loan.js·tax.js·rules.js)은 그대로 두고, 이미 계산한 q(대출 한도·LTV)를 화면에 풀어 적기만 한다.
-function recNeedHTML(a,c){
- const P=c?.P||0;if(!P)return '';
- const kb=kbIn(a),typed=typedP(a),pLab=typed?'호가':'실거래가';
- const o=c?.q?.best||null,rate=o&&Number.isFinite(o.ltv)&&o.ltv>0?o.ltv:0;
- const base=rate?Math.min(P,kb||a.kb||kbEst(a)||P):0;
- const maxLoan=rate?Math.max(0,Math.floor(base*rate-(o.cut||0))):0;
- const need=Math.max(0,Math.round(P-maxLoan));
- const cap=o?(o.free?0:(Number.isFinite(o.cap)?o.cap:o.amt||0)):0;
- const short=rate&&o&&!o.free?Math.max(0,Math.round(maxLoan-cap)):0;
- const kbLine=kb?'KB시세 '+kr(kb):'KB시세 미확인 · 실거래가 기준';
- const L=['<span class="rnMain"><b>최소 필요한 내 돈 '+kr(need)+'</b>'+(rate||o?.free?'':' <span class="rnSub">대출 가능액 확인 전</span>')+'</span>'];
- L.push('<span class="rnSub">'+(rate?pLab+' '+kr(P)+' − '+kbLine+(kb?' × 대출 '+Math.round(rate*100)+'%':' '+kr(base)+' × 대출 '+Math.round(rate*100)+'%'):o?.free?'대출 없이도 살 수 있어요 · '+pLab+' '+kr(P):kbLine)+'</span>');
- if(short>0)L.push('<span class="rnWarn">대출 덜 나오면 +'+kr(short)+' 더 필요</span>');
- L.push('<span class="rnEtc">세금·복비 별도</span>');
- return '<span class="recNeed">'+L.join('')+'</span>'
+// 최소 필요한 내 돈 = 집값 − (고른 대출과 대출 한도 가운데 작은 쪽). 세금과 복비는 넣지 않고 따로 적는다.
+// way가 null이면 대출을 고르지 않은 것, top이 null이면 한도를 모르는 것이라 금액을 내지 않는다.
+function needCash(P,way,top){
+ if(!(P>0))return null;
+ if(way==null)return {ask:'way'};
+ if(way==='none')return {n:P,loan:0};
+ if(!top)return {ask:'lim'};
+ return {n:Math.max(0,P-top.amt),loan:top.amt,cut:top.amt<top.law}
 }
+function recNeedHTML(a,c){
+ const P=c?.P||0,x=PRO&&knowsCash()?needCash(P,wayPick(),c?.q?.top):null;if(!x||x.ask==='way')return '';
+ const nb=t=>'<span class="nb">'+t+'</span>',src=nb((typedP(a)?'직접 입력':priceSource(a).hi===P?'실거래':'추정')+' '+kr(P));
+ if(x.ask)return '<span class="recNeed"><b>대출 한도를 아직 몰라요</b><span class="rnSub">'+src+(noIncome()?' · '+nb('연봉을 넣으면 계산해요'):'')+'</span></span>';
+ return '<span class="recNeed"><span class="rnMain"><b>최소 필요한 내 돈 '+nb(kr(x.n))+'</b></span><span class="rnSub">'+src+(x.loan?' '+nb('− '+(x.cut?'고른 대출 ':'대출 한도 ')+kr(x.loan)):' · '+nb(wayPick()==='none'?'대출 없이':'받을 수 있는 대출 없음'))+'</span><span class="rnEtc">세금·복비 별도</span></span>'
+}
+// 대출을 고르지 않았으면 금액 대신 고르는 단추를 한 번만 둔다.
+const needPick=()=>PRO&&knowsCash()&&wayPick()==null?'<button type="button" class="needPick" data-hd="calc" aria-haspopup="dialog"><span>최소 필요한 내 돈</span><b>대출 금액 고르기</b></button>':'';
 function areaMap(L){
  followPick();const head=mapPick(true);
  const spot=JSON.stringify(mapSpot);if(NAT&&areaMap.spot!==spot){areaMap.spot=spot;store.set('hc-spot',mapSpot)}
@@ -10931,7 +11060,7 @@ function openPreview(one,btn){
  document.querySelectorAll('.housePin.homePin.sel').forEach(x=>x.classList.remove('sel'));btn?.classList.add('sel');
  el.innerHTML='<div class="mpTop"><div class="mpHead"><b>'+esc(one.name)+'</b><small class="mpMeta"><span class="nb">전용 '+arT(one.ar)+'</span>'+(one.rg?' · '+esc(one.rg):'')+(one.dist?' · <span class="nb">'+esc(one.dist)+'</span>':'')+'</small></div><button type="button" class="mpX" data-mpx aria-label="미리보기 닫기">×</button></div>'+
   '<div class="mpMid"><strong class="mpPrice">'+esc(one.price)+'</strong><small class="mpLabel">'+esc(one.label)+(one.pay?' · '+esc(one.pay):'')+'</small></div>'+
-  (a=>a?'<div class="mpNeed">'+recNeedHTML(a,aClass(a))+'</div>':'')(APT.find(x=>x.id===one.id))+
+  (a=>a?'<div class="mpNeed">'+(needPick()||recNeedHTML(a,aClass(a)))+'</div>':'')(APT.find(x=>x.id===one.id))+
   '<button type="button" class="mpMore" data-mpmore>자세히 보기 ›</button>';
  el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
  return true
@@ -11354,6 +11483,7 @@ function amap(L){
  (start?'<button type="button" class="goRide" '+(PRO?'data-hub="calc"':'data-start-home')+'>내 조건 입력하기</button>':'')+
  (budget?'<button type="button" class="goRide" data-hmode="budget">예산 안의 집 보기</button>':'')+
  (shown.length?mapBox('','단지 지도',houseMode==='rec'&&tripReady()?rows.slice(0,20).filter(x=>ridePoint(x.a.ll)).slice(0,3).map(x=>rows.indexOf(x)+1):[])+sheetTop(rows.length,'신고된 실거래 기준 · 매물 아님'):'')+(houseMode==='budget'&&rows.length>1?'<div class="chips budSort" role="group" aria-label="늘어놓는 순서">'+Object.entries(BUDSORT).map(([k,[t]])=>'<button type="button" class="chip" data-budsort="'+k+'" aria-pressed="'+(k===budSort)+'">'+t+'</button>').join('')+'</div>':'')+
+ (shown.length&&houseMode!=='budget'?needPick():'')+
  shown.map(({a,c,odd},i)=>'<div class="locRow"><button data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><b>'+(houseMode==='rec'?i+1+'위 ':'')+esc(lotName(a)[0])+tyTag(a)+pickTag(a.id)+(odd?' <em class="oddTag">'+oddKind(a)+' 값</em>':'')+'</b>'+(odd?'<small>'+(/층/.test(oddKind(a))?'3층 이상은 ':'중개 거래는 ')+'<span class="nb">'+kr(odd)+'이라</span> <span class="nb">예산을 넘어요</span></small>':'')+'<span class="locP"><strong>'+kr(c.P)+'</strong> '+['전용 '+pyT(a.ar),a.yr>1900?a.yr+'년':'',a.hh>0?a.hh.toLocaleString()+'세대':''].filter(Boolean).map(t=>'<span class="nb">'+esc(t)+'</span>').join(' · ')+'</span>'+(houseMode==='budget'?'':recNeedHTML(a,c))+(houseMode==='rec'?'':loanSmall(c))+'<small>'+esc(rgT(a))+' '+esc(a.jb?a.jb+'번지':'')+mixTag(a)+' &nbsp;<span class="nb">'+esc(mapPriceLabel(a).replace(/^신고 실거래 · /,'실거래 '))+'</span></small></button>'+(houseMode==='rec'?(k=>'<details class="locMore" data-k="'+k+'"'+(OPEN.has(k)?' open':'')+'><summary>돈 계산과 추천 이유</summary><div>'+loanSmall(c)+trustNote(a)+'</div></details>')('lm-'+esc(a.id)):'')+'</div>').join('')+
  (shown.length<rows.length?'<button type="button" data-hmore class="goRide">단지 더 보기</button>':'')+
  (shown.length?'</div>':'')+'</section>'
@@ -12654,7 +12784,8 @@ async function startSave(f){
     try{
       const r=await scope.doc('profile/couple').set({...p,at:Date.now(),by:uid},{editor:true,createOnly:true,mine:n0});
       if(!valid())return;
-      if(r?.blocked){issue(r.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 내용은 그대로 두었어요.':'이미 저장한 조건이 있어요. 최신 정보를 확인해 주세요. 입력한 내용은 그대로 두었어요.');return}
+      if(r?.blocked){issue('이미 저장한 조건이 있어요. 최신 정보를 확인해 주세요. 입력한 내용은 그대로 두었어요.');return}
+      if(r?.held&&!r.saved){issue(saveSay(r));return}
       clearIntakeDraft();window.homeChanged=false;
       if(r?.proposed&&!r.saved){draftHint(form,'상대방 승인 대기 · 함께 쓰는 정보 바꾸기에서 확인하세요.');toast('승인 요청을 보냈어요. 상대가 승인하면 계산해요.');return}
       if(!await setWho(n0)){
@@ -12662,7 +12793,7 @@ async function startSave(f){
         return
       }
       if(valid()){
-        toast('조건을 저장했어요.');
+        toast(saveSay(r,'조건을 저장했어요.'));
         // 저장된 값이 먼저 도착하면 그리는 쪽이 hcIntake를 이미 끈다.
         if(tab==='apt'&&AVW==='list'){
           document.activeElement?.blur();hcIntake=false;if(backToVs){backToVs=false;AVW='rank';RK='vs'}
@@ -13314,7 +13445,7 @@ function formPRO(f){
   if(bornOk(val('birth-'+w)))p.birth[w]=val('birth-'+w)
  }
  const joint=num('joint',m.joint),extra=num('extra',m.extra),st=val('first')||'';
- p.money={...m,hold:st==='n'?val('hold')??m.hold??'':'',sellNet:val('sellNet')?num('sellNet',m.sellNet):m.sellNet,assets,joint,extra,save:WHO.reduce((t,w)=>t+(aOf(assets,w)||0),0)+joint+extra,plan:val('plan')||m.plan||'미정',first:st==='y',firstSt:st,way:val('way')||'',loanTop:num('loanTop',m.loanTop),pay:num('pay',m.pay),payZero:false};
+ p.money={...m,hold:st==='n'?val('hold')??m.hold??'':'',sellNet:val('sellNet')?num('sellNet',m.sellNet):m.sellNet,assets,joint,extra,save:WHO.reduce((t,w)=>t+(aOf(assets,w)||0),0)+joint+extra,plan:val('plan')||m.plan||'미정',first:st==='y',firstSt:st,way:(w=>w==='?'?'':w||'')(val('way')),loanTop:num('loanTop',m.loanTop),pay:num('pay',m.pay),payZero:false};
  return p
 }
 // 지역마다 적용되는 비율, 최대 대출, 방 공제를 뺀 대출. 방 공제로 빼는 돈이 같은 지역끼리 묶고, 묶음마다 지역 번호 하나로 계산한다(loan.js의 small).
@@ -13505,10 +13636,11 @@ document.addEventListener('input',e=>{
 });
 // 빌릴 금액을 바꾸고 화면을 그 값으로 다시 그린다. 막대를 잡고 있으면 홈을 다시 그리지 않으므로 먼저 놓는다.
 async function takeWay(way,top){
- const y=scrollY,bar=document.activeElement?.id==='mixAmt';mixHold=false;cancelAnimationFrame(mixT);document.activeElement?.blur();CASHONLY=false;store.set('hc-cashonly',false);OPEN.delete('bud-why');
+ let ok=true;const y=scrollY,bar=document.activeElement?.id==='mixAmt';mixHold=false;cancelAnimationFrame(mixT);document.activeElement?.blur();CASHONLY=false;store.set('hc-cashonly',false);OPEN.delete('bud-why');
  if(pairOn()){setMyWay(way,top);TOPIDS=[];render()}
- else await saveLife({money:{way:way==='none'?'':way,loanTop:top||0,pay:0,payZero:way==='none'}});
- scrollTo(0,y);if(bar)$('mixAmt')?.focus({preventScroll:true})
+ else{if(way==='')keepMax();ok=await saveLife({money:{way:way==='none'?'':way,loanTop:top||0,pay:0,payZero:way==='none'}})}
+ scrollTo(0,y);if(bar)$('mixAmt')?.focus({preventScroll:true});
+ return ok
 }
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-capoff]'))return;const y=scrollY;ACAP=NOCAP;store.set('hc-acap3',ACAP);TOPIDS=[];renderApt();scrollTo(0,y)});
 document.addEventListener('change',e=>{if(e.target.id==='mixAmt'&&PRO)takeWay(...mixPick(e.target))});
@@ -14086,13 +14218,14 @@ async function wishStore(v){
   const m=PRO.money||{};
   if(cash!=null){const A=JSON.parse(JSON.stringify(m.assets||{}));if(WHO.some(w=>aOf(A,w)>0)||pairOn()||db){A[me1]={합계:cash,...(A[me1]?.청약?{청약:A[me1].청약}:{})};rest.assets=A;if(!pairOn())rest.joint=0;rest.save=WHO.reduce((s,w)=>s+(aOf(A,w)||0),0)+(+(rest.joint??m.joint)||0)+(+m.extra||0)}else Object.assign(rest,{joint:cash,save:cash+(+m.extra||0)})}
   if(rest.way!=null&&pairOn()){setMyWay(rest.payZero?'none':rest.way,rest.loanTop);for(const k of ['way','loanTop','pay','payZero'])delete rest[k]}
+  else if(rest.way===''&&!rest.payZero)keepMax();
   await saveLife({money:rest,inc});return true
  }
  const LG=!!(db&&me&&canWrite&&window.FIREBASE_CONFIG?.apiKey),sv=cash??0,p={inc,birth:{},home:{},work:{},lim:{},join:{},live:{},wll:{},noJob:{},money:{assets:{},joint:LG?0:sv,extra:0,save:sv,monthly:0,pay:0,plan:'미정',first:false,sme:{},goal:'both',when:'',cap:null,...rest}};
  if(LG&&cash!=null)p.money.assets={나:{합계:sv}};
  if(db||window.FIREBASE_CONFIG?.apiKey){
   if(!LG){toast('계정 연결을 확인해 주세요. 돈 계산 없이 찾아 드릴게요.');return false}
-  try{p.who=['나','짝꿍'];const r=await db.doc('profile/couple').set({...p,at:Date.now(),by:me},{editor:true,createOnly:true,mine:'나'});if(r?.blocked||(r?.proposed&&!r.saved))return false;await setWho('나');for(let i=0;i<30&&!PRO;i++)await new Promise(q=>setTimeout(q,100));return !!PRO}
+  try{p.who=['나','짝꿍'];const r=await db.doc('profile/couple').set({...p,at:Date.now(),by:me},{editor:true,createOnly:true,mine:'나'});if(r?.blocked||((r?.proposed||r?.held)&&!r.saved)){toast(saveSay(r));return false}await setWho('나');for(let i=0;i<30&&!PRO;i++)await new Promise(q=>setTimeout(q,100));return !!PRO}
   catch{toast('내 정보를 저장하지 못했어요. 돈 계산 없이 찾아 드릴게요.');return false}
  }
  WHO=['나','짝꿍'];store.set('hc-who',WHO);PRO=p;store.set('hc-pro',p);wlSync();return true
@@ -17218,7 +17351,9 @@ document.addEventListener('submit',async ev=>{
     }
     {const wt=JSON.parse(JSON.stringify(O.wt||{}));for(const w of WHO){if(!f.has('win-'+w))continue;const a=String(f.get('win-'+w)||''),b=String(f.get('wout-'+w)||''),d=String(f.get('wdays-'+w)||'');if(a||b||d)wt[w]={in:a,out:b,days:d};else delete wt[w]}p.wt=wt}
     {const OM=O.money||{},num=k=>amounts.has(k)?(amounts.get(k)??0):(+OM[k]||0);
-     const way=f.has('way')?String(f.get('way')||''):null;
+     // 고르지 않았거나 처음 보인 그대로면 고른 것으로 치지 않는다.
+     const pick=ev.target.elements.namedItem('way'),shown=pick?[...pick.options].find(o=>o.defaultSelected)?.value??pick.options[0]?.value:null;
+     const way=!f.has('way')||f.get('way')==='?'||f.get('way')===shown&&num('loanTop')===(+OM.loanTop||0)&&num('pay')===(+OM.pay||0)?null:String(f.get('way')||'');
      for(const [k,n] of [['amt','loanTop'],['pay','pay']])if(way===k&&!(amounts.get(n)>0)){
        const field=ev.target.elements.namedItem(n);pfStep(2-PFS);field.focus();toast(k==='amt'?'대출 금액을 만원 단위로 입력해 주세요':'매달 갚을 돈을 만원 단위로 입력해 주세요');return
      }
@@ -17232,7 +17367,7 @@ document.addEventListener('submit',async ev=>{
          AS[w]={합계:value,...(previous.청약?{청약:previous.청약}:{})}
        }
      }
-     if(way!=null&&pairOn())setMyWay(way,num('loanTop'));
+     if(way!=null){if(pairOn())setMyWay(way,num('loanTop'));else if(way==='')keepMax()}
      p.money={...(O.money||{}),assets:AS,joint:num('joint'),extra:num('extra'),save:aOf(AS,WHO[0])+aOf(AS,WHO[1])+num('joint')+num('extra'),monthly:num('monthly'),...(way==null?{}:{way,loanTop:num('loanTop'),pay:way==='none'?0:num('pay'),payZero:way==='none'}),plan:f.get('plan')||'미정',first:f.get('first')==='y',firstSt:String(f.get('first')||''),...(f.get('first')==='n'?{hold:String(f.get('hold')||'')}:O.money?.hold?{hold:''}:{}),...(amounts.has('sellNet')&&amounts.get('sellNet')!=null?{sellNet:amounts.get('sellNet')}:{}),sme,goal:f.get('goal')||'both',when:f.get('when')||''};
      if(amounts.has('monthly'))p.money.monthlyZero=amounts.get('monthly')===0;
     }
@@ -17258,7 +17393,7 @@ document.addEventListener('submit',async ev=>{
       const status=form.querySelector('#pfStatus');
       status.textContent=msg;status.scrollIntoView({block:'center'})
     };
-    let pending=false,part=false;const watch=budWatch();
+    let pending=false,part=false,said=null;const watch=budWatch();
     if(!scope&&window.FIREBASE_CONFIG?.apiKey){reportError('계정 연결을 확인한 뒤 다시 저장해 주세요.');return}
     if(scope){
       if(!uid||!canWrite){reportError('저장 권한을 확인해 주세요. 기존 정보는 유지돼요.');return}
@@ -17272,22 +17407,12 @@ document.addEventListener('submit',async ev=>{
         const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
         if(result?.blocked){
           keepDraft(form);
-          if(result.blocked==='pending'){
-            reportError('상대가 먼저 보낸 요청이 있어요. 그 요청을 확인해 처리하면 이어서 저장할 수 있어요. 입력한 내용은 그대로 두었어요.');
-            const st=form.querySelector('#pfStatus');
-            if(st&&!st.querySelector('#pfPendingGo')){
-              const go=document.createElement('button');go.type='button';go.id='pfPendingGo';go.className='btn';
-              go.style.cssText='margin-top:8px;border:0;min-height:46px;width:100%';
-              go.textContent='상대가 보낸 요청 확인하기';
-              go.onclick=()=>{try{keepDraft(form)}catch{}reviewChanges()};
-              st.append(go)
-            }
-          }else reportError('함께 쓰는 정보가 바뀌었어요. 입력한 내용은 그대로 두었어요. 잠시 뒤 다시 눌러 저장해 주세요.');
+          reportError('함께 쓰는 정보가 바뀌어 저장하지 않았어요. 입력한 내용은 그대로 두었어요. 잠시 뒤 다시 눌러 저장해 주세요.');
           return
         }
-        pending=result?.proposed===true;part=!!result?.saved&&(pending||result.held)
+        said=result;pending=result?.proposed===true||!!result?.held;part=!!result?.saved&&pending
       }catch(e){
-        reportError(e?.message==='existing'||e?.message==='pending'?'승인 대기 중인 요청을 먼저 확인해 주세요. 이번 수정은 저장되지 않았어요.':
+        reportError(e?.kept?KEPTSAY+' 내 정보는 다시 눌러 저장해 주세요.':e?.message==='existing'||e?.message==='pending'?'승인 대기 중인 요청을 먼저 확인해 주세요. 이번 수정은 저장되지 않았어요.':
           e?.code==='permission-denied'?'저장 권한이 없어요. 기존 정보는 유지돼요.':
           e?.message==='changed'?'함께 쓰는 정보가 바뀌었어요. 닫고 최신 정보를 확인해 주세요.':
           '저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.');
@@ -17301,7 +17426,7 @@ document.addEventListener('submit',async ev=>{
       // A proposal changes neither the committed profile nor the route cache.
     }else{PRO=p;store.set('hc-pro',p);wlSync()}
     budSay=pending&&!part?null:watch;window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);if(backToVs){backToVs=false;tab='apt';AVW='rank';RK='vs';store.set('hc-tab',tab)}else if(backTab&&tab==='us'){tab=backTab;if(tab==='apt')AVW='list';store.set('hc-tab',tab)}backTab='';render();scrollTo(0,0);
-    toast(part?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':pending?'상대 승인 대기 · 기존 정보로 계산해요.':scope?'저장했어요':'이 휴대폰에만 저장했어요');
+    toast(pending?saveSay(said,'','상대 승인 대기 · 기존 정보로 계산해요.'):scope?'저장했어요':'이 휴대폰에만 저장했어요');
     if(!pending&&tab==='us')miOn(miWas,'저장했어요.');
     return}
 
@@ -20814,7 +20939,7 @@ function erasePhotos({db,key},write){
 async function eraseDevice(){
  if(erasing)return;
  if(!await window.X_ask('이 기기에 저장한 자료를 지울까요?\n함께 저장한 프로필, 찜, 댓글은 남아요.','다음'))return;
- if(!await window.X_ask('지우면 되돌릴 수 없어요. 정말 지울까요?\n사진과 기기 기록은 내려받은 파일에도 없어요. 다른 창에 적던 내용도 사라져요.','지우기'))return;
+ if(!await window.X_ask('지우면 되돌릴 수 없어요. 정말 지울까요?\n사진과 기기 기록은 내려받은 파일에도 없어요. 다른 창에 적던 내용도 사라져요.'+(n=>n?'\n아직 보내지 않은 값 '+n+'개도 지워져요.':'')(window.hcUnsent?.()),'지우기'))return;
  const opened=[];
  let stage='확인',done=false;
  erasing=true;eraseMessage='';myDraw();
@@ -20834,6 +20959,7 @@ async function eraseDevice(){
   for(const db of opened)await erasePhotos(db,false);
   stage='설정과 기기 기록';
   for(const k of localKeys()){checkDevice();localStorage.removeItem(k)}
+  window.hcUnsentWipe?.();
   checkDevice();
   if(localKeys().length)throw Error('remaining');
   localStorage.setItem('hc-erase-event','1');
@@ -23709,6 +23835,12 @@ html[data-design] body main #usv>.shareNote+.myHub{margin-top:0}
 .recNeed .rnSub{color:#6B7684;font-size:12px}
 .recNeed .rnWarn{color:#A8501C;font-weight:700}
 .recNeed .rnEtc{color:#6B7684}
+.needPick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;width:100%;min-height:48px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge-card,#ECEFF3)!important;border-radius:14px;background:#fff!important;color:#243048;font:inherit;font-size:14px;text-align:left;word-break:keep-all}
+.needPick b{color:var(--brand-ink);font-weight:750}
+.needPick b::after{content:" ›"}
+main.wrap>#unsentNote{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--edge-card,#eee);border-radius:14px;background:#fff;color:#243048;font-size:14px;font-weight:650;line-height:1.45;text-align:left;word-break:keep-all}
+main.wrap>#unsentNote::after{content:"이어 보내기 ›";margin-left:auto;flex:none;color:var(--brand-ink);font-weight:700}
+body.askShown main.wrap>#unsentNote{display:none}
 /* v105.481: 전면개편 1~5단계. 색 기준값은 :root의 --brand(로고·강조), --btn(흰 글자 단추), --brand-ink(연살구 위 글자)만 쓴다 */
 html[data-design] body #p-apt #firstHome.slimHome .homeBig b{font-size:32px;line-height:38px;font-variant-numeric:tabular-nums}
 html[data-design] body #p-apt #firstHome.slimHome .homeBig :is(small,.withLoan){font-size:13px;color:#4E5968}
