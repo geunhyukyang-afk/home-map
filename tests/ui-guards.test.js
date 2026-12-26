@@ -71,7 +71,7 @@ test('지도: 지역은 지도 위 유리 알약 하나로 안고, 누르면 검
   A.ok(html.includes('data-poitog') && html.includes('class="poiToggle"'));
   A.ok(html.includes('data-areatog') && html.includes('data-areafind'));
   A.ok(html.includes('class="areaPill"') && html.includes('class="mapTopBar"'));
-  A.ok(html.includes('backdrop-filter:blur(8px)'));
+  A.ok(!/\.areaPill\{[^}]*backdrop-filter/.test(html) && !/\.mtMain\{[^}]*backdrop-filter/.test(html), '지도 위 유리 알약·도구에는 blur를 남기지 않는다(v105.485)');
   A.ok(html.includes('areaFilterHTML(picks,sd,sg)'));
   A.ok(html.includes('.areaFilter{'));
   A.ok(html.includes('areaTop') && html.includes('.slice(0,6)'));
