@@ -166,7 +166,7 @@ test('시트 하단 잘림: 하단 탭 실제 높이(--navh)를 재서 지도·�
 
 test('내려받는 파일: 가린 상대의 돈·직장은 빼고, 되돌릴 때 상대 칸은 지금 것으로 지킨다(v105.487)', () => {
   const code = blockFrom("const FILEOPEN=", '// 내려받는 파일의 내용');
-  const { fileHide, fileFill } = new Function(code + ';return {fileHide,fileFill}')();
+  const { fileHide, fileFill } = new Function('window', code + ';return {fileHide,fileFill}')({});
   const pro = { inc: { 가: 1, 나: 2 }, work: { 가: '가회사', 나: '나회사' }, wll: { 나: [37, 127] }, home: { 나: '어느 동' }, share: { 나: { all: false } },
     money: { save: 9, assets: { 가: { 합계: 4 }, 나: { 합계: 5 } } }, list: [1] };
   const out = fileHide(pro, ['나']), text = JSON.stringify(out);
@@ -178,4 +178,26 @@ test('내려받는 파일: 가린 상대의 돈·직장은 빼고, 되돌릴 때
   A.deepEqual(back.inc, { 가: 1, 나: 8 }); A.equal(back.work.나, '나회사'); A.deepEqual(back.money, pro.money); A.deepEqual(back.wll, pro.wll);
   A.deepEqual(fileFill(out, null, ['나']), out);
   A.ok(html.includes('profile:fileHide(PRO,hid)') && html.includes('PRO=hid.length?fileFill(j.profile,PRO,hid):j.profile'));
+});
+
+test('두 사람 정보 불러오기: 파일에 없는 사람의 값은 어느 것도 사라지지 않는다(v105.488)', () => {
+  const code = blockFrom('const plainObj=', 'const splitCells=') + blockFrom('const samePair=', 'async function pairRestore') +
+    blockFrom('const FILEOPEN=', '// 내려받는 파일의 내용');
+  const { fileHide, mergePair, pairBackup } = new Function('window', code + ';function stable(v){return JSON.stringify(v)};return {fileHide,mergePair,pairBackup}')({});
+  const two = (a, b) => ({ 가: a, 나: b });
+  const now = { who: ['가', '나'], inc: two(4000, 5000), net: two(280, 330), work: two('가회사', '나회사'), wll: two([37, 127], [37.5, 127.5]), wlu: two(1, 2),
+    birth: two('1990-01-01', '1991-01-01'), home: two('어느 동', '다른 동'), join: two('2020-01-01', '2021-01-01'), acct: two('2015-01', '2016-01'), acctPaid: two('2026-11', '2026-12'),
+    career: two([{ from: '2020-01', to: '' }], [{ from: '2021-01', to: '' }]), lim: two(60, 90), survey: two({ a: 1 }, { a: 2 }), cond: two({ rg: [] }, { rg: ['x'] }),
+    wt: two({ in: '09:00' }, { in: '08:00' }), noJob: two(false, false), live: two('전세', '월세'), spend: two({ x: 1 }, { x: 2 }), share: two({ all: true }, { all: false }),
+    money: { save: 1000, joint: 100, extra: 0, assets: two({ 합계: 400 }, { 합계: 500 }), sme: two(false, true), life: { food: 30 }, bud: { p0: 1, p1: 2 } } };
+  const file = (o, hid) => pairBackup(JSON.stringify({ app: '이집볼까', who: o.who, ...(hid.length ? { hid } : {}), profile: fileHide(o, hid) }));
+  // 그대로 되돌리면 아무것도 바뀌지 않는다: 가린 파일도, 가리지 않은 파일도
+  A.deepEqual(mergePair(now, file(now, [])), now);
+  A.deepEqual(mergePair(now, file(now, ['나'])), now);
+  // 내 값만 바뀐 파일: 상대 것은 지금 값, 모은 돈 합계는 다시 더한 값
+  const mine = JSON.parse(JSON.stringify(now)); mine.money.assets.가.합계 = 700; mine.money.save = 1300; mine.inc.나 = 1; mine.money.assets.나.합계 = 1; mine.money.sme.나 = false;
+  const back = mergePair(now, file(mine, ['나']));
+  A.equal(back.inc.나, 5000); A.deepEqual(back.money.assets, two({ 합계: 700 }, { 합계: 500 })); A.equal(back.money.sme.나, true); A.equal(back.money.save, 1300);
+  // 가리지 않은 파일은 파일의 것이 그대로 들어간다
+  A.deepEqual(mergePair(now, file(mine, [])).money, mine.money);
 });
