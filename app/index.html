@@ -3549,7 +3549,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.485.f4f29d04574d';
+  const installed='v105.486.b7c41e9d02a6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3972,7 +3972,7 @@ function cmt(x,w){
 const carOf=(x,w)=>cmt(x,w)?.car??null;
 const hm=n=>n==null?'-':n>=60?`${Math.floor(n/60)}시간${n%60?' '+n%60+'분':''}`:`${n}분`;
 const over=(x,w)=>{const c=cmt(x,w),l=limOf(w);return !!(c&&c.car!=null&&l&&c.car>l)};
-const kakao=(x,w,mode)=>{const g=GEO[x.id],o=CM.wloc?.[w];return g&&o?`https://map.kakao.com/link/by/${mode}/${encodeURIComponent(x.t.slice(0,12))},${g[0]},${g[1]}/${encodeURIComponent(w+' 직장')},${o[0]},${o[1]}`:null};
+const kakao=(x,w,mode)=>{const g=GEO[x.id],o=seeW(w)&&CM.wloc?.[w];return g&&o?`https://map.kakao.com/link/by/${mode}/${encodeURIComponent(x.t.slice(0,12))},${g[0]},${g[1]}/${encodeURIComponent(w+' 직장')},${o[0]},${o[1]}`:null};
 const roadCapacity=()=>{
  const n=store.get('hc-cars',PRO?.cars??null);
  return n==null?null:[0,1,2].includes(n)?n:0
@@ -4585,7 +4585,7 @@ const DUP=[['분양 청약 (민영·공공분양)',[
  ['d','분양 당첨 뒤 임대 신청·재계약','분양권도 주택으로 봐서 무주택 조건에 걸릴 수 있어요 · 공고문 확인']]]];
 function dupHTML(){const ic={o:['가능','done'],x:['불가','hot'],d:['조건부','']};
   return `<details class="more" data-k="dup"${OPEN.has('dup')?' open':''} style="margin-bottom:10px"><summary>중복 신청 되는지</summary><div class="mb">${DUP.map(([t,R])=>`<p class="sec" style="margin-top:10px">${t}</p>`+R.map(([k,h,d])=>`<div class="dpr"><span class="lab ${ic[k][1]}">${ic[k][0]}</span><span><b>${h}</b><small>${d}</small></span></div>`).join('')).join('')}<p class="nt" style="margin-top:10px">최종 기준은 각 공고문 · 신청 전 공고문에서 중복 신청 항목을 꼭 확인하세요</p></div></details>`}
-window.NX={entryBadge,labOf,get crew(){return crew()},get solo(){return soloOn()},get D(){return D},get $(){return $},get esc(){return esc},get store(){return store},get mk(){return mk},get dated(){return dated},get outC(){return outC},get row(){return row},get hm(){return hm},get kmLL(){return kmLL},get aCm(){return aCm},get hearts(){return hearts},get inRg(){return inRg},get aClass(){return aClass},get TODAY(){return TODAY},get cgr(){return cgr},get cmOK(){return cmOK},get cmt(){return cmt},get next(){return next},nextStep,actionable,get recTop(){return recTop},get toast(){return toast},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get RT(){return RT},get me(){return me},get APT(){return APT},get TOPIDS(){return TOPIDS},get OPEN(){return OPEN},set RT(v){RT=v}};
+window.NX={entryBadge,labOf,get crew(){return crew()},get solo(){return soloOn()},get D(){return D},get $(){return $},get esc(){return esc},get store(){return store},get mk(){return mk},get dated(){return dated},get outC(){return outC},get row(){return row},get hm(){return hm},get kmLL(){return kmLL},get aCm(){return aCm},get seeW(){return seeW},get hearts(){return hearts},get inRg(){return inRg},get aClass(){return aClass},get TODAY(){return TODAY},get cgr(){return cgr},get cmOK(){return cmOK},get cmt(){return cmt},get next(){return next},nextStep,actionable,get recTop(){return recTop},get toast(){return toast},get PRO(){return PRO},get WHO(){return WHO},get CM(){return CM},get RT(){return RT},get me(){return me},get APT(){return APT},get TOPIDS(){return TOPIDS},get OPEN(){return OPEN},set RT(v){RT=v}};
 // 관심에서는 같은 렌더에서 진행·미정으로 분류되지 않은 날짜 있는 공고만 별도로 표시한다.
 function endedFavourites(xs,live){
  const active=new Set(live);
@@ -6377,9 +6377,9 @@ function whyBack(rows){
 }
 const homePrice=a=>priceSource(a).hi||0;
 // 앞 순서를 어림할 때만 쓰는 직선거리. 화면에는 적지 않는다.
-const officeKm=a=>{const O=commuters().map(officePoint).filter(Boolean);return O.length&&ridePoint(a.ll)?Math.max(...O.map(o=>crowKm(a.ll,o))):0};
+const officeKm=a=>{const O=commuters().map(seenPoint).filter(Boolean);return O.length&&ridePoint(a.ll)?Math.max(...O.map(o=>crowKm(a.ll,o))):0};
 // 직장까지 실제 차 시간. 한 사람이라도 모르면 비운다.
-const officeMin=a=>{const T=commuters().filter(officePoint).map(w=>aCm(a,w)?.car);return T.length&&T.every(Number.isFinite)?Math.max(...T):0};
+const officeMin=a=>{const T=commuters().filter(seenPoint).map(w=>aCm(a,w)?.car);return T.length&&T.every(Number.isFinite)?Math.max(...T):0};
 function whyClear(w,p,x){
  if(w==='small')return x.ar>=p.ar+10;
  if(w==='old')return parseInt(x.yr)>=parseInt(p.yr)+5;
@@ -6755,6 +6755,8 @@ function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{
 const shOf=(w,k)=>{const v=(PRO?.share||{})[w];return !!v&&typeof v==="object"&&(k==="sp"?v.sp:v.all)===true};
 // 연결한 적이 있는 다른 사람의 칸은 본인이 켜야 보인다. 혼자 두 사람 것을 적은 경우에는 모두 보인다.
 const seeW=w=>w===iAm()||!(window.hcLinked?.()||window.hcHeartPeer?.()||whoTaken(w))||shOf(w,'inc');
+// 화면·지도·길찾기에 내보일 직장 자리. 상대가 '내 돈과 직장 보이기'를 끄면 없다. 직장을 보여 주는 곳은 officePoint 대신 이것을 쓴다.
+const seenPoint=w=>seeW(w)?officePoint(w):null;
 function flowHTML(living){
   if(!PRO||db&&!iAm())return '';
   const net=netAll(),m=MO(),sv=+m.monthly||0,rate=(sv||zeroSaving(m))&&net?Math.round(sv/net*100):null,lv=living.v,em=Math.round(net*.1),fx=0,goal=Math.max(0,net-lv-em);
@@ -7993,11 +7995,12 @@ const unitPrompt='공고와 일치하는 주소를 선택하세요. 미등록 �
 function unitTrip(x,u){
  const q=u?.addr||({'ah-644':'시흥거모 A-10블록','ah-648':'수원당수 B-3블록'})[x.id]||(x.cat==='임대'?'':x.t);
  const pin=unitPin?.id===x.id&&unitPin.addr===u?.addr?unitPin:null;
- const points=WHO.filter(w=>officePoint(w)),active=commuters();
+ const points=WHO.filter(seenPoint),active=commuters();
  // 출퇴근할 곳이 없으면 물을 것도 없다. 고를 때 이 자리를 바꿔 끼우므로 빈 칸은 남긴다.
  if(!active.length&&!pin)return '<div class="unitTrip" hidden></div>';
  const label=active.length===2?'두 사람의 직장 위치':'직장 위치와 출근길';
  const offices=crew().map((w,j)=>{
+  if(!noJob(w)&&!seeW(w))return `<div class="unitOffice"><b>${esc(w)}</b> · 직장 비공개</div>`;
   const dest=officePoint(w),name=PRO?.work?.[w],limit=limOf(w),at=PRO?.wt?.[w]?.in;
   const cap=limit?'한도 '+limit+'분':'한도 미설정';
   if(noJob(w))return `<div class="unitOffice"><b>${esc(w)}</b> · 직장 없음</div>`;
@@ -8017,7 +8020,7 @@ function unitTrip(x,u){
 async function drawUnitMap(details){
  const box=details.querySelector('#unitMap'),pin=unitPin?.id===cur?unitPin:null;
  if(!box||!details.open||!box.hidden)return;
- const pts=WHO.map((w,i)=>[String(i+1)+' '+w,officePoint(w)]).filter(p=>p[1]);
+ const pts=WHO.map((w,i)=>[String(i+1)+' '+w,seenPoint(w)]).filter(p=>p[1]);
  if(pin)pts.unshift(['출발',pin.ll]);
  if(!pts.length)return;
  try{
@@ -8236,7 +8239,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.485';let isAdmin=false;
+const BUILD='v105.486';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9947,7 +9950,7 @@ function mapDraw(){
     else if(z<12)ov+=MAPD.lab.map(([n,x,y])=>{const px=x*k-x0,py=y*k-y0;return ins(px,py,0)?`<span class="mlab" style="left:${px.toFixed(0)}px;top:${py.toFixed(0)}px">${esc(n)}</span>`:''}).join('');
     if(z>=10.5)ov+=MAPD.st.map(([n,x,y,l])=>{const px=x*k-x0,py=y*k-y0;return ins(px,py,0)?`<span class="mst" style="left:${px.toFixed(0)}px;top:${py.toFixed(0)}px;--c:${MAPD.ln[l]?.c||'#888'}"><i></i>${z>=11.5?esc(n):''}</span>`:''}).join('');
   }
-  ov+=WHO.map((w,i)=>CM.wloc?.[w]?pin(CM.wloc[w][0],CM.wloc[w][1],`<i class="wk w${i}">${z<10?w[0]:w}</i>${z>=10?`<b>${w} 회사</b>`:''}`,'wkp kp'+(z<10?' sm':''),''):'').join('');
+  ov+=WHO.map((w,i)=>seeW(w)&&CM.wloc?.[w]?pin(CM.wloc[w][0],CM.wloc[w][1],`<i class="wk w${i}">${z<10?w[0]:w}</i>${z>=10?`<b>${w} 회사</b>`:''}`,'wkp kp'+(z<10?' sm':''),''):'').join('');
   const ML=MLIST.filter(({a})=>a.ll),bdg=(fv,nc)=>fv||nc?`<u>${fv?'♥ '+fv:''}${fv&&nc?' · ':''}${nc?'💬 '+nc:''}</u>`:'';
   const apin=({a,c})=>pin(a.ll[0],a.ll[1],`<i style="--c:${col[aGroup(c)]}">${(c.P/10000).toFixed(c.P>=100000?0:1)}억</i>${z>=12.8?`<b>${esc(a.n.replace(/^(남양주|평내|인창|기흥) /,'').slice(0,9))}</b>`:''}${bdg(hearts(a.id).length,talkOf(a.id).length)}`,'kp',`data-aptm="${a.id}" role="button" tabindex="0" aria-label="${esc(a.n)} ${kr(c.P)}"`);
   {const G=[],TH=z<10.6?66:z<13?48:40;ML.forEach(o=>{const[x,y]=wpx(o.a.ll[0],o.a.ll[1],z);const g=G.find(g=>Math.hypot(g.x-x,g.y-y)<TH);if(g){g.l.push(o);g.x=(g.x*(g.l.length-1)+x)/g.l.length;g.y=(g.y*(g.l.length-1)+y)/g.l.length}else G.push({x,y,l:[o]})});
@@ -10196,7 +10199,7 @@ function nearSg(ll,n=6,km=16){
  return Object.values(NAT.d).flatMap(v=>Object.entries(v.sg)).map(([cd,x])=>[cd,crowKm(ll,[x[2],x[3]])]).sort((a,b)=>a[1]-b[1]).filter(([,d],i)=>!i||d<=km).slice(0,n).map(x=>x[0])
 }
 function areaNear(k){
- const G=k==='home'?homeTowns().map(([,T])=>[...T.map(x=>x.cd),...T.flatMap(x=>nearSg(x.ll,5))]):commuters().map(officePoint).filter(Boolean).map(o=>nearSg(o)),L=[];
+ const G=k==='home'?homeTowns().map(([,T])=>[...T.map(x=>x.cd),...T.flatMap(x=>nearSg(x.ll,5))]):commuters().map(seenPoint).filter(Boolean).map(o=>nearSg(o)),L=[];
  // 두 사람이면 한쪽 동네로 치우치지 않게 번갈아 고른다.
  for(let i=0;i<20;i++)for(const g of G)if(g[i])L.push(g[i]);
  return [...new Set(L)].slice(0,8)
@@ -10230,7 +10233,7 @@ const prioGet=()=>{const L=store.get('hc-prio',[]);return Array.isArray(L)?L.fil
 const PWHY={school:'초등학교',heat:'난방',park:'주차',work:'직장',home:'사는 곳',budget:'예산',stn:'역',pay:'매달 부담',size:'넓이',age:'지은 해',hh:'세대수'};
 const eul=t=>{const n=String(t||'').charCodeAt(String(t||'').length-1)-44032;return n>=0&&n<11172&&n%28?'을':'를'};
 // 두 직장이 한 집에서 함께 다닐 수 없을 만큼 멀면(직선 80km 넘게) 둘 중 가까운 쪽으로 견주고, 양쪽을 번갈아 보인다.
-const farJobs=()=>{const L=commuters().map(w=>[w,officePoint(w)]).filter(x=>x[1]);return L.length===2&&crowKm(L[0][1],L[1][1])>80?L:null};
+const farJobs=()=>{const L=commuters().map(w=>[w,seenPoint(w)]).filter(x=>x[1]);return L.length===2&&crowKm(L[0][1],L[1][1])>80?L:null};
 function farJobsHTML(){
  const L=farJobs();if(!L)return '';
  return '<div class="qualAsk farJobs" role="group" aria-label="먼저 볼 직장"><b>두 직장이 서로 멀어요</b><small class="roadLine">'+roadTag(tripName(L[0][0])+' 직장',L[0][1],tripName(L[1][0])+' 직장',L[1][1])+'</small><div><button type="button" data-jobnear="'+areaNear('work').join()+'" aria-pressed="'+L.every(([,o])=>nearSg(o).some(c=>NATSEL.includes(c)))+'">양쪽 모두</button>'+L.map(([w,o])=>[w,nearSg(o)]).filter(x=>x[1].length).map(([w,S])=>'<button type="button" data-jobnear="'+S.join()+'" aria-pressed="'+(S.join()===NATSEL.join())+'">'+esc((v=>/^(서울|부산|대구|인천|광주|대전|울산|세종)$/.test(v[0])||!v[1]?v[0]:v[1].replace(/(시|군)$/,''))(areaLabel(S[0]).split(' ')))+' 근처</button>').join('')+'</div></div>'
@@ -10617,21 +10620,21 @@ function areaHomes(){
 const areaTerms=()=>[ACAP===NOCAP?'':kr(ACAP)+' 이하',AF.ar[0]||AF.ar[1]?'전용 '+(AF.ar[0]?Math.round(AF.ar[0]/3.3058)+'평':'')+'~'+(AF.ar[1]?Math.round(AF.ar[1]/3.3058)+'평':''):''].filter(Boolean).join(' · ');
 const pickTag=id=>{const v=me?mk(me,'apt-'+id).i:'';return v==='yes'?' <em class="kmTag">♥ 내 찜</em>':v==='no'?' <em class="oddTag">추천에서 뺌</em>':''};
 const areaFits=({a,c})=>c.P<=ACAP&&(!AF.ar[0]||a.ar>=AF.ar[0])&&(!AF.ar[1]||a.ar<=AF.ar[1]);
-// 직장 위치가 아직 없는 사람만 알린다. 직장 핀은 돈·직장 공개 스위치와 상관없이 늘 지도에 보인다.
+// 직장 위치가 아직 없는 사람만 알린다. 상대가 가린 직장은 있는지 없는지도 말하지 않는다(가렸다는 안내는 shareNote).
 function workNote(){
  if(!PRO)return '';
- const mine=iAm()||soloPerson()||WHO[0],none=crew().filter(w=>!noJob(w)&&!officePoint(w)).map(w=>w===mine?'내':w);
+ const mine=iAm()||soloPerson()||WHO[0],none=crew().filter(w=>!noJob(w)&&seeW(w)&&!officePoint(w)).map(w=>w===mine?'내':w);
  return (none.length?'<p class="mapTerms"><span>'+esc(none.join(', '))+' 직장 위치가 아직 없어요.</span><button type="button" data-myed="1">직장 입력하기</button></p>':'')
 }
 // 돈(소득·자산) 공개 스위치가 꺼져 있으면 한 줄로 알리고, 한 번에 켤 수 있게 한다.
-// 직장 위치(핀)는 이 스위치와 상관없이 지도에 늘 보이고, 소득·자산 같은 돈 정보만 가려진다.
+// 끄면 직장 위치와 돈이 함께 가려진다(운영자 결정 2026-12-26).
 function shareNote(){
  if(!PRO)return '';
  const me=iAm();if(!me||soloOn()||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
  const p=WHO.find(w=>w!==me),mine=shOf(me,'inc'),peer=p?shOf(p,'inc'):true;
  if(mine&&peer)return '';
- if(!mine)return '<div class="shareNote" role="note"><p><b>직장·소득이 상대에게 숨겨져 있어요</b><small>직장 위치는 지도에 보이고, 소득·자산은 상대에게 안 보여요.</small></p><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">상대에게 보이기</button></div>';
- if(p)return '<div class="shareNote peer" role="note"><p><b>'+esc(p)+'가 아직 ‘내 돈과 직장 보이기’를 켜지 않았어요</b><small>'+esc(p)+' 직장 위치는 지도에 보이고, 소득·자산은 켜면 보여요.</small></p></div>';
+ if(!mine)return '<div class="shareNote" role="note"><p><b>직장·소득이 상대에게 숨겨져 있어요</b><small>직장 위치와 소득·자산이 상대 화면에 안 나와요.</small></p><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">상대에게 보이기</button></div>';
+ if(p)return '<div class="shareNote peer" role="note"><p><b>'+esc(p)+'가 아직 ‘내 돈과 직장 보이기’를 켜지 않았어요</b><small>'+'켜면 '+esc(p)+' 직장 위치와 소득·자산이 보여요.</small></p></div>';
  return ''
 }
 // 지도 시트 기본 카드: 지금 보는 지역(전국·시도) 안의 '우리 조건 추천 매물'. 지역 목록은 [지역 목록 ▾] 안으로 접는다.
@@ -10911,7 +10914,7 @@ const PIN_WORK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" wi
 function placesToShow(){
  if(!PRO)return [];
  const mine=iAm()||soloPerson()||WHO[0],name=w=>w===mine?'내':w,L=[];
- for(const w of crew()){const o=officePoint(w);if(o)L.push({w,ll:o,t:name(w)+' 직장',peer:w!==mine})}
+ for(const w of crew()){const o=seenPoint(w);if(o)L.push({w,ll:o,t:name(w)+' 직장',peer:w!==mine})}
  for(const [w,T] of homeTowns())if(T.length===1&&ridePoint(T[0].ll))L.push({w,ll:T[0].ll,t:name(w)+' 사는 동네',home:1,peer:w!==mine});
  return L
 }
@@ -11062,13 +11065,13 @@ async function displayAreas(data){
 const tripOn=()=>store.get('hc-trip',0)===1,tripMine=w=>w===(iAm()||soloPerson()||WHO[0]),tripName=w=>tripMine(w)?'내':w;
 const tripClock=w=>{const t=PRO?.wt?.[w]?.in;if(!rideTime(t))return '08:00';const m=(+t.slice(0,2)*60+ +t.slice(3)+1380)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const clockSay=c=>{const h=+c.slice(0,2),m=+c.slice(3);return '평일 '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':'')+' 출발'};
-const tripJobs=()=>PRO?crew().filter(w=>!noJob(w)&&officePoint(w)).map(w=>({w,ll:officePoint(w),to:tripName(w)+' 직장',clock:tripClock(w)})):[];
+const tripJobs=()=>PRO?crew().filter(w=>!noJob(w)&&seenPoint(w)).map(w=>({w,ll:seenPoint(w),to:tripName(w)+' 직장',clock:tripClock(w)})):[];
 const tripTowns=()=>PRO?homeTowns().filter(([,T])=>T.length===1&&ridePoint(T[0].ll)).map(([w,T])=>({w,ll:T[0].ll,to:tripName(w)+' 사는 동네',clock:tripClock(w)})):[];
 const tripReady=()=>!!window.Trip?.ready&&!!(tripJobs().length||tripTowns().length);
-const tripHid=()=>[]; // 직장은 공개 스위치와 상관없이 늘 지도·출근길에 보인다
+const tripHid=()=>PRO?crew().filter(w=>!noJob(w)&&!seeW(w)):[];
 function tripCm(a,w){
  if(!tripOn()||!window.Trip||noJob(w))return null;
- const o=officePoint(w),v=o&&ridePoint(a.ll)?Trip.peek(a.ll,o,tripClock(w)):null;
+ const o=seenPoint(w),v=o&&ridePoint(a.ll)?Trip.peek(a.ll,o,tripClock(w)):null;
  return v?{car:v.min,pt:null,real:true,source:'카카오 예측',km:v.m/1000}:null
 }
 // 추천 앞쪽 집의 직장까지 시간을 한꺼번에 받고, 다 오면 순서를 한 번만 다시 세운다.
@@ -11979,7 +11982,7 @@ const tinyOff=(a,af=AF)=>isTiny(a)&&!(af?.ar?.[1]>0&&af.ar[1]<TINY_M2);let NATWA
 const roomOff=(a,ar,af=AF)=>kindOf(a)==='apt'&&ar<TINY_M2&&ar!==Number(a._m?.ar??a.ar)&&!isTiny(a)&&!(af?.ar?.[1]>0&&af.ar[1]<=TINY_M2);
 const kmLL=(a,b)=>{const p=Math.PI/180,x=Math.sin((b[0]-a[0])*p/2)**2+Math.cos(a[0]*p)*Math.cos(b[0]*p)*Math.sin((b[1]-a[1])*p/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const CME=new Map();
-const aCm=(a,w)=>trustedRoute('apt-'+a.id,w,a.ll)||tripCm(a,w);
+const aCm=(a,w)=>!seeW(w)?null:trustedRoute('apt-'+a.id,w,a.ll)||tripCm(a,w);
 // 전국 색인과 검색 자료를 분리한다. 지도와 추천은 기존 개수 안에서만 렌더링한다.
 if(!Array.isArray(AF.rg))AF.rg=typeof AF.rg==='string'?[AF.rg]:[];
 let NAT=null,NATSEL=store.get('hc-nat',[]);const NATL={},NATMAX=3000,NATR=35;
@@ -12689,7 +12692,7 @@ function inRg(a){
  return mapScope.accepts(a,regionName(a.sg))
 }
 function workplaceRegions(){
- const list=[],points=Object.values(CM.wloc||{}).filter(ridePoint);
+ const list=[],points=autoWork();
  if(points.length)for(const r of regions())for(const [code,[label,n,lat,lng]] of Object.entries(r.sg))
   if(n&&Number.isFinite(lat)&&Number.isFinite(lng)&&points.some(w=>kmLL(w,[lat,lng])<=NATR))list.push([code,r.sd+' '+label]);
  return list
@@ -13032,7 +13035,7 @@ const areaLabel=cd=>{
 const AUTOKM=50,AUTOMAX=30,AUTOWAY=[['car','차'],['sub','지하철'],['bus','버스'],['mix','지하철+버스'],['walk','걸어서']],AUTOMIN=[30,45,60];
 const autoGet=()=>({way:'car',min:60,...(store.get('hc-auto',null)||{})});
 let AUTO={busy:false,say:'',n:0};
-const autoWork=()=>Object.entries(CM.wloc||{}).filter(([w,p])=>ridePoint(p)).map(([,p])=>p);
+const autoWork=()=>Object.entries(CM.wloc||{}).filter(([w,p])=>ridePoint(p)&&seeW(w)).map(([,p])=>p);
 function autoBox(d){
  const W=autoWork(),a=autoGet(),name=AUTOWAY.find(x=>x[0]===a.way)[1],car=a.way==='car',t=a.min===60?'1시간':a.min+'분';
  const q=window.X_more?.('자동 추천이 지역을 고르는 법','직장에서 가까운 시군구를 앱이 골라 줘요.',['<b>범위</b><br>직장에서 직선 약 '+AUTOKM+'km 안의 시군구예요.','<b>차</b><br>평일 오전 8시에 떠날 때 시군구 중심에서 직장까지 걸리는 실제 시간으로 걸러요(카카오 길찾기). 누르면 직장 위치와 시군구 중심 위치만 카카오에 보내요.','<b>지하철, 버스, 걸어서</b><br>실제 경로 시간을 아직 받을 수 없어 시간으로는 거르지 못해요. 직선 약 '+AUTOKM+'km 안의 지역을 고르고, 걸어서는 직장이 있는 시군구만 골라요.','<b>많을 때</b><br>가까운 순으로 '+AUTOMAX+'곳까지 골라요. 집마다 걸리는 시간은 지도에서 집을 누르면 볼 수 있어요.'])||'';
@@ -15393,7 +15396,7 @@ function vsView(L){
      if(!choice)return `<button class="vsi" data-vs="${esc(a.id)}" aria-pressed="true"><span class="ck">✓</span><b>${esc(a.n)}</b><small>면적 확인 필요</small></button>`;
      a=choice;c=aClass(a)
     }return `<button class="vsi" data-vs="${a.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span><span><b>${esc(a.n)}${tyTag(a)}<span class="heartSlot">${heartLabel(a.id)}</span>${rk.get(a.id)<=10?` <u class="vr">추천 ${rk.get(a.id)}위</u>`:''}</b><small>${esc((a.rg||'').split(' ').slice(0,3).join(' '))} · ${size(a).replace(/(전용|약) /g,'$1\u00a0')}${a.yr?' · '+a.yr+'년':''}</small></span><em>${c.P>0?kr(c.P):'확인 안 됨'}<small>${parseEok(AAP[priceSlot(a)])?'직접 입력':c.P>0?'실거래 기준':''}</small></em></button>`}).join('')||'<p class="empty">찾는 단지가 없어요</p>'}</div></details>`}
-  ${pending?'':A.length<2?(A.length?'<p class="off" style="margin:10px 2px">한 곳 더 고르면 비교가 나와요</p>':''):`<h3 class="h3b">${goers().length>1?'두 사람 출근길':'출근길'}</h3>${goers().some(w=>officePoint(w))?`<p class="nt" style="margin:-4px 0 8px">각자 설정한 도착 시각 기준 · 카카오 미래 예측</p>
+  ${pending?'':A.length<2?(A.length?'<p class="off" style="margin:10px 2px">한 곳 더 고르면 비교가 나와요</p>':''):`<h3 class="h3b">${goers().length>1?'두 사람 출근길':'출근길'}</h3>${goers().some(seenPoint)?`<p class="nt" style="margin:-4px 0 8px">각자 설정한 도착 시각 기준 · 카카오 미래 예측</p>
   <div class="vwy">${A.map((a,k)=>compareCommutes(a,C[k])).join('')}</div>`:'<button type="button" class="goRide" data-myed="s1">직장 입력하고 출근 시간 비교하기</button>'}
   <h3 class="h3b">한눈에 비교하기</h3>
   <div class="vsScroll" role="region" aria-label="단지 조건 비교표 · 좌우 스크롤" tabindex="0" style="--vs-width:${4.4+5*A.length}em"><table class="vst"><thead><tr><th></th>${A.map((a,k)=>`<th style="color:${C[k]}">${esc(a.n)}</th>`).join('')}</tr></thead><tbody>${shown.map(([k,f])=>`<tr><th>${esc(k)}</th>${A.map(a=>`<td>${cell(f(a))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -15670,7 +15673,7 @@ function ridePlan(target,mins,gap,limit,source,departure=target-(gap+mins)*60000
 }
 const rideDuration=n=>Number.isInteger(n)&&n>0&&n<=1440;
 const ridePoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>32&&p[0]<39&&p[1]>124&&p[1]<132;
-const officeFor=officePoint;
+const officeFor=seenPoint,officeName=w=>seeW(w)?PRO?.work?.[w]||'':null,officeTime=w=>seeW(w)?PRO?.wt?.[w]:null,officeLim=w=>seeW(w)?limOf(w):0;
 async function commuteRequest(init={}){
  const project=window.FIREBASE_CONFIG?.projectId;
  if(window.COMMUTE_ENABLED!==true){
@@ -15700,21 +15703,21 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-ride]');if(!b||!commuters().length)return;
  const solo=commuters().length===1;
  const [name,ll,id]=JSON.parse(b.dataset.ride),d=document.createElement('dialog');d.className='rides';d.setAttribute('aria-label',solo?'출근길 확인':'출근길 비교');
- const people=WHO.slice(),offices=people.map(officeFor),labels=people.map(w=>PRO?.work?.[w]||'');
+ const people=WHO.slice(),offices=people.map(officeFor),labels=people.map(officeName);
  const jobMask=commuteMask();const tripId='apt-'+id;
  let capacity=roadCapacity(),drivers=driverMask(tripId);
  const driving=i=>!!(drivers&(1<<i));
  const allowed=k=>(k&commuteMask())===k&&[0,1,2,3].includes(k)&&(capacity===null||k===0||capacity>0&&(k!==3||capacity===2));
  const options=()=>[[0,commuters().length===2?'둘 다 대중교통':'대중교통'],[1,people[0]+' 운전'],[2,people[1]+' 운전'],[3,'둘 다 운전']].filter(([k])=>allowed(k)).map(([k,label])=>`<option value="${k}" ${drivers===k?'selected':''}>${esc(label)}</option>`).join('');
- const defaults=people.map(w=>[PRO?.wt?.[w]?.in||'',PRO?.wt?.[w]?.days,limOf(w),PRO?.wlu?.[w]]);
+ const defaults=people.map(w=>[officeTime(w)?.in||'',officeTime(w)?.days,officeLim(w),PRO?.wlu?.[w]]);
  let ready=false,servicesOn={};
  d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>${solo?'출근길 확인':'두 사람 출근길'}</b></header><article><h2>${esc(name)}</h2><p>${solo?'':'각자 '}회사에 도착할 시각을 입력하세요. 걷거나 주차할 시간은 여유에 더해주세요.</p>
  <label class="rideChoice"><span></span><select aria-label="출근 교통수단과 운전자" style="display:block;width:100%;min-height:46px;margin:6px 0;padding:8px 12px;background:var(--pale);color:var(--ink2);border:1px solid var(--hc);font:600 16px system-ui;border-radius:11px">${options()}</select></label>
  <p class="transitHint">대중교통 자동 조회 미연결 · 지도에서 출근일과 도착 시각을 지정해 확인한 시간을 입력하세요.</p>
  ${WHO.map((w,i)=>{
-  const t=PRO?.wt?.[w]?.in||'',l=limOf(w);
+  const t=officeTime(w)?.in||'',l=officeLim(w);
   return `${!crew().includes(w)?'':noJob(w)?'<p class="skipRoad">'+esc(w)+' · 현재 직장 없음</p>':''}<form ${noJob(w)||!crew().includes(w)?'hidden':''}><h3>${esc(w)} <i>${driving(i)?'자동차':'대중교통'}</i></h3>
-  <div class="rgrid"><label>출근일 · 한국 시간<input type="date" name="day" required value="${rideDate(t,PRO?.wt?.[w]?.days)}"></label>
+  <div class="rgrid"><label>출근일 · 한국 시간<input type="date" name="day" required value="${rideDate(t,officeTime(w)?.days)}"></label>
   <label>회사 도착 시각<input type="time" name="at" required value="${esc(t)}"></label>
   <label>통근 한도 (분)<input name="lim" type="number" min="1" max="1440" placeholder="선택" value="${l||''}"></label>
   <label>도착 여유 (분)<input type="number" name="gap" min="0" max="180" value="0" required></label></div>
@@ -15763,8 +15766,8 @@ document.addEventListener('click',async e=>{
    f.updateRoad();o.textContent='교통수단 변경 · 경로 확인 안 됨'
   };
   f.refreshOffice=()=>{
-   const w=people[i],point=officeFor(w),label=PRO?.work?.[w]||'';
-   const saved=defaults[i],at=PRO?.wt?.[w]?.in||'',days=PRO?.wt?.[w]?.days,lim=limOf(w),revision=PRO?.wlu?.[w];
+   const w=people[i],point=officeFor(w),label=officeName(w);
+   const saved=defaults[i],at=officeTime(w)?.in||'',days=officeTime(w)?.days,lim=officeLim(w),revision=PRO?.wlu?.[w];
    const moved=labels[i]!==label||String(point)!==String(offices[i])||saved[3]!==revision;
    if(!moved&&saved[0]===at&&saved[1]===days&&saved[2]===lim)return;
    if(saved[0]!==at||saved[1]!==days){el.at.value=at;el.day.value=rideDate(at,days)}
@@ -15996,7 +15999,7 @@ function doorsHome(recent,bar,search,note){
       <div class="doorTags"><span class="doorStatus">${row.odd?oddKind(a)+' 값만 예산 안':row.tag||'예산 안의 집'}</span><span data-home-heart="${esc(a.id)}">${heartLabel(a.id)}</span></div>
       <div class="trustBox">${trustNote(a,row,true)}</div>
       ${row.why.length?'<p class="tasteWhy">'+row.why.map(esc).join('<br>')+'</p>':''}
-      ${(T=>T.length?'<div class="doorCommute">'+T.map(([w,m])=>'<span>'+esc(tripName(w))+' 직장까지 차로 '+hm(m)+'</span>').join('')+'</div>':!tripOn()&&tripJobs().length&&window.Trip?.ready&&ridePoint(a.ll)?'<div class="doorTrip"><button type="button" data-tripon>직장까지 실제 시간 보기</button><small>집, 직장, 적어 둔 동네의 위치만 카카오에 보내요.</small></div>':'')(goers().filter(w=>officePoint(w)).map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car)).map(([w,r])=>[w,r.car]))}
+      ${(T=>T.length?'<div class="doorCommute">'+T.map(([w,m])=>'<span>'+esc(tripName(w))+' 직장까지 차로 '+hm(m)+'</span>').join('')+'</div>':!tripOn()&&tripJobs().length&&window.Trip?.ready&&ridePoint(a.ll)?'<div class="doorTrip"><button type="button" data-tripon>직장까지 실제 시간 보기</button><small>집, 직장, 적어 둔 동네의 위치만 카카오에 보내요.</small></div>':'')(goers().filter(seenPoint).map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car)).map(([w,r])=>[w,r.car]))}
       <div class="slimAct"><button type="button" class="btn sm" ${detail(a)}>${seeMore}</button><button type="button" class="link slimNo" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button></div>
       </details>
     </article>`};
@@ -16022,7 +16025,7 @@ function doorsHome(recent,bar,search,note){
       ${lead(a,chosenRows[i].odd?oddKind(a)+' 값만 예산 안':chosenRows[i].tag)}
       <div class="trustBox">${trustNote(a,chosenRows[i],true)}</div>
       ${chosenRows[i].why.length?'<p class="tasteWhy">'+chosenRows[i].why.map(esc).join('<br>')+'</p>':''}
-      ${(T=>T.length?'<div class="doorCommute">'+T.map(([w,m])=>'<span>'+esc(tripName(w))+' 직장까지 차로 '+hm(m)+'</span>').join('')+'</div>':!tripOn()&&tripJobs().length&&window.Trip?.ready&&ridePoint(a.ll)?'<div class="doorTrip"><button type="button" data-tripon>직장까지 실제 시간 보기</button><small>집, 직장, 적어 둔 동네의 위치만 카카오에 보내요.</small></div>':'')(goers().filter(w=>officePoint(w)).map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car)).map(([w,r])=>[w,r.car]))}
+      ${(T=>T.length?'<div class="doorCommute">'+T.map(([w,m])=>'<span>'+esc(tripName(w))+' 직장까지 차로 '+hm(m)+'</span>').join('')+'</div>':!tripOn()&&tripJobs().length&&window.Trip?.ready&&ridePoint(a.ll)?'<div class="doorTrip"><button type="button" data-tripon>직장까지 실제 시간 보기</button><small>집, 직장, 적어 둔 동네의 위치만 카카오에 보내요.</small></div>':'')(goers().filter(seenPoint).map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car)).map(([w,r])=>[w,r.car]))}
       <details class="cardMore"><summary aria-label="더 보기"><span aria-hidden="true">⋮</span></summary><div><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button></div></details>
       <div class="doorActions two"><button type="button" ${detail(a)}>${seeMore}</button><button type="button" data-verdict="yes" data-home="${esc(a.id)}" aria-pressed="${mk(me,'apt-'+a.id).i==='yes'}">${mk(me,'apt-'+a.id).i==='yes'?'♥ 찜했어요':'♡ 찜'}</button></div>
     </article>`).join('')}
@@ -20996,6 +20999,7 @@ document.addEventListener('change',e=>{
 const A=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const mapLinks=a=>`<div class="x-lk">${A(kMap(a),'카카오맵')}${A(nMap(a),'네이버 지도')}</div>`;
 function whoLine(a,w){const o=NX.CM.wloc?.[w],c=aCm(a,w),record=TRIP()[a.id]?.[w],my=tripCurrent(record,w)?record:null;
+  if(!NX.seeW(w))return `<div class="x-mw"><span><b>${esc(w)} 회사</b><small>직장 비공개</small></span></div>`;
   if(!Array.isArray(o))return `<div class="x-mw"><span><b>${NX.solo?'':esc(w)+' '}회사</b><small>직장 위치 확인 안 됨 · 마이에서 정확한 위치를 선택하세요</small></span></div>`;
   const sl='';
   const t=c?`차 ${hm(c.car)}${c.ev?' · 퇴근 '+hm(c.ev):''}${c.pt!=null?' · 대중교통 '+hm(c.pt):''}`:'경로 확인 안 됨';
@@ -21004,10 +21008,10 @@ function whoLine(a,w){const o=NX.CM.wloc?.[w],c=aCm(a,w),record=TRIP()[a.id]?.[w
   const by=m=>`https://map.kakao.com/link/by/${m}/${kPt(a.n,a.ll)}/${kPt('회사',o)}`;
   return `<div class="x-mw"><span><b>${NX.solo?'':esc(w)+' '}회사</b><em>${t}</em><small>${[src,sl].filter(Boolean).join(' · ')}</small>${mine}</span>${okLL(a)?`<span class="x-mwl">${A(by('car'),'차량 경로')}${A(by('traffic'),'대중교통')}</span>`:''}</div>`}
 function cmCard(a,i,pre,unit){const W=NX.crew,k='x-m-'+pre+a.id;
-  const sum=W.map(w=>{const c=Array.isArray(NX.CM.wloc?.[w])?aCm(a,w):null;return `${NX.solo?'회사까지':esc(w)} ${c?'차 '+hm(c.car):'미설정'}`}).join(' · ');
+  const sum=W.map(w=>{const c=Array.isArray(NX.CM.wloc?.[w])?aCm(a,w):null;return `${NX.solo?'회사까지':esc(w)} ${!NX.seeW(w)?'비공개':c?'차 '+hm(c.car):'미설정'}`}).join(' · ');
   return `<details class="x-mc" data-k="${esc(k)}"${NX.OPEN.has(k)?' open':''}><summary><i>${i+1}</i><span><b>${esc(a.n)}</b><small>${sum}</small></span></summary><div class="x-mcb"><p class="x-mrg">${i+1}${unit} · ${esc(rgT(a))}</p>${W.map(w=>whoLine(a,w)).join('')}<div class="x-mft">${mapLinks(a)}<button class="x-go" data-apt="${esc(a.id)}">단지 자세히 ›</button></div></div></details>`}
 add('map-bottom',L=>{const APT=NX.APT;let T=recApts();if(!T.length)return '';
-  const any=NX.WHO.some(w=>Array.isArray(NX.CM.wloc?.[w]));
+  const any=NX.WHO.some(w=>NX.seeW(w)&&Array.isArray(NX.CM.wloc?.[w]));
   return `<h3 class="h3b">추천 순위 · ${NX.solo?'회사까지':'두 회사까지'} <small>${T.length}곳</small></h3>${any?'':'<p class="nt" style="margin:0 0 8px">마이에서 직장 위치를 입력하면 회사까지 길찾기를 할 수 있어요.</p>'}<div class="x-ml">${T.map((a,i)=>cmCard(a,i,'r','위')).join('')}</div><p class="nt" style="margin-top:8px">줄을 누르면 출근 시간과 길찾기가 열려요 · 차량 경로·대중교통을 누를 때만 단지와 회사 위치가 카카오맵으로 넘어가요</p>`});
 
 /* ───────── 3. 임장: 자동 구성 · 시작 단지 · 구간 길찾기 ───────── */
