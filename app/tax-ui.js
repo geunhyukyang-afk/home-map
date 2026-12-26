@@ -5,25 +5,25 @@
 'use strict';
 const T=window.HMTax;if(!T)return;
 const css=`
-dialog.taxPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#191F28;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
+dialog.taxPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#243048;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
 body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage *{box-sizing:border-box}.taxPage [hidden]{display:none!important}
-.taxPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:#fff;border-bottom:1px solid #E8EBEE;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
-.taxPage header button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#191F28;background:none;border:0}
+.taxPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:#fff;border-bottom:1px solid #F1E4DB;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
+.taxPage header button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#243048;background:none;border:0}
 .taxPage h2{font-size:20px;line-height:1.5;margin:0;letter-spacing:-.02em}
 .taxPage .in{padding:14px 20px 0}
-.taxPage .kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#F2F4F6;border-radius:14px;padding:4px}
+.taxPage .kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#F7F3F0;border-radius:14px;padding:4px}
 .taxPage .kinds button{min-height:46px;border:0;border-radius:11px;background:none;color:#4E5968;font-size:15px;font-weight:600;letter-spacing:-.03em;padding:0}
-.taxPage .kinds button[aria-pressed=true]{background:#fff;color:#191F28;font-weight:800;box-shadow:0 1px 4px rgba(25,31,40,.12)}
-.taxPage .res{margin:14px 0 18px;padding:18px;border-radius:18px;background:var(--brand-soft,#FFF1EA);min-height:112px}
+.taxPage .kinds button[aria-pressed=true]{background:#fff;color:#243048;font-weight:800;box-shadow:0 1px 4px rgba(25,31,40,.12)}
+.taxPage .res{margin:14px 0 18px;padding:18px;border-radius:18px;background:var(--brand-soft,#FFF1EC);min-height:112px}
 .taxPage .res p{margin:0;font-size:15px;line-height:1.55;color:#4E5968}
 .taxPage .res strong{display:block;font-size:27px;line-height:1.35;letter-spacing:-.03em;margin:2px 0}
 .taxPage .res small{display:block;font-size:14px;line-height:1.55;color:#4E5968}.taxPage .res strong.none{color:#B0B8C1}
 .taxPage .f{display:block;margin:0 0 14px;font-size:15px;font-weight:700;border:0;padding:0;min-width:0}
 .taxPage .f legend{padding:0;font-weight:700}
-.taxPage .box{display:flex;align-items:center;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;padding:0 14px}
+.taxPage .box{display:flex;align-items:center;margin-top:6px;border:1px solid #EADBD1;border-radius:12px;background:#fff;padding:0 14px}
 .taxPage .box:focus-within{border-color:var(--brand-ink,#A83A16);box-shadow:0 0 0 1px var(--brand-ink,#A83A16)}
-.taxPage .box input{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0;background:none;font-size:18px;font-weight:700;color:#191F28;padding:0}
+.taxPage .box input{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0;background:none;font-size:18px;font-weight:700;color:#243048;padding:0}
 .taxPage .box input:focus,.taxPage .box input:focus-visible{outline:0!important;box-shadow:none!important}
 .taxPage .box input::placeholder{color:#8B95A1;font-weight:500}
 .taxPage .box i{font-style:normal;font-weight:600;color:#4E5968}
@@ -31,22 +31,22 @@ body:has(dialog.taxPage[open]){overflow:hidden}
 .taxPage .f small.bad{color:#B42318}
 .taxPage .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .taxPage .pick{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:6px;margin-top:6px}
-.taxPage .pick button{min-height:46px;padding:0 8px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:#4E5968;font-size:15px;font-weight:600}
-.taxPage .pick button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EA);color:var(--brand-ink,#A83A16);font-weight:800}
+.taxPage .pick button{min-height:46px;padding:0 8px;border:1px solid #EADBD1;border-radius:12px;background:#fff;color:#4E5968;font-size:15px;font-weight:600}
+.taxPage .pick button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EC);color:var(--brand-ink,#A83A16);font-weight:800}
 .taxPage input[type=month]{font-size:16px!important}
 @media(max-width:360px){.taxPage .pick:has(:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.taxPage .two.mon{grid-template-columns:minmax(0,1fr);gap:0}}
-.taxPage .pubs{margin:0 0 14px}.taxPage .pubs.wait{min-height:186px}.taxPage .res.tall{min-height:162px}.taxPage .pubs p{margin:0;font-size:15px;line-height:1.55;color:#4E5968}.taxPage .pubs select{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0;background:none;font:inherit;font-size:17px;font-weight:700;color:#191F28}.taxPage .pubs .f{margin-bottom:6px}.taxPage .pubs .pick b{display:block;font-size:16px;color:#191F28;letter-spacing:-.02em}.taxPage .pubs .pick button{min-height:58px;line-height:1.4}.taxPage .pubs>small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#4E5968}.taxPage [data-again]{min-height:46px;margin-top:8px;padding:0 16px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;font-weight:700;color:#191F28}.taxPage .res .wide{font-size:22px;line-height:1.4}
+.taxPage .pubs{margin:0 0 14px}.taxPage .pubs.wait{min-height:186px}.taxPage .res.tall{min-height:162px}.taxPage .pubs p{margin:0;font-size:15px;line-height:1.55;color:#4E5968}.taxPage .pubs select{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0;background:none;font:inherit;font-size:17px;font-weight:700;color:#243048}.taxPage .pubs .f{margin-bottom:6px}.taxPage .pubs .pick b{display:block;font-size:16px;color:#243048;letter-spacing:-.02em}.taxPage .pubs .pick button{min-height:58px;line-height:1.4}.taxPage .pubs>small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#4E5968}.taxPage [data-again]{min-height:46px;margin-top:8px;padding:0 16px;border:1px solid #EADBD1;border-radius:12px;background:#fff;font-weight:700;color:#243048}.taxPage .res .wide{font-size:22px;line-height:1.4}
 .taxPage .ck{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.45}
 .taxPage .ck input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-ink,#A83A16)}
-.taxPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.5}
+.taxPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F1E4DB;font-size:15px;line-height:1.5}
 .taxPage .ln span{color:#4E5968}.taxPage .ln b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .taxPage .taxNote{margin:14px 0 0;font-size:14px;line-height:1.65;color:#4E5968}
 .taxPage details{margin-top:6px;font-size:14px;line-height:1.65;color:#4E5968}.taxPage summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.taxPage details p{margin:0 0 6px}
-.taxPage a.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border:1px solid #D9DDE3;border-radius:14px;background:#fff;color:#191F28;font-size:16px;font-weight:700;text-decoration:none}
+.taxPage a.go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border:1px solid #D9DDE3;border-radius:14px;background:#fff;color:#243048;font-size:16px;font-weight:700;text-decoration:none}
 .taxPage a.find{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 8px;font-size:15px;font-weight:700;color:var(--brand-ink,#A83A16)}
-.taxPage .soon{margin:-6px 0 10px}.taxPage .res+form{margin:0}.taxPage .useNet{display:block;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:14px;background:#FF8F6B;color:#191F28;font-size:17px;font-weight:800}
-.taxPage .taxMine{display:block;width:100%;min-height:46px;margin:-4px 0 16px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
-.taxOpen{width:100%;min-height:48px;margin:10px 0 4px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700}
+.taxPage .soon{margin:-6px 0 10px}.taxPage .res+form{margin:0}.taxPage .useNet{display:block;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:14px;background:var(--btn,#C9431F);color:#fff;font-size:17px;font-weight:800}
+.taxPage .taxMine{display:block;width:100%;min-height:46px;margin:-4px 0 16px;border:1px solid #EADBD1;border-radius:12px;background:#fff;color:var(--brand-ink,#A83A16);font-size:15px;font-weight:700}
+.taxOpen{width:100%;min-height:48px;margin:10px 0 4px;border:1px solid #EADBD1;border-radius:14px;background:#fff;color:#243048;font-size:15px;font-weight:700}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 

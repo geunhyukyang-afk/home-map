@@ -7,45 +7,45 @@
 const T=window.HMDeed;if(!T)return;
 const BASE=new URL('doc/',document.currentScript?.src||location.href).href;
 const css=`
-dialog.deedPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#191F28;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
+dialog.deedPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#243048;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
 body:has(dialog.deedPage[open]){overflow:hidden}
 .deedPage *{box-sizing:border-box}.deedPage [hidden]{display:none!important}
-.deedPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:#fff;border-bottom:1px solid #E8EBEE;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
-.deedPage header button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#191F28;background:none;border:0}
+.deedPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:#fff;border-bottom:1px solid #F1E4DB;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
+.deedPage header button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#243048;background:none;border:0}
 .deedPage h2{font-size:20px;line-height:1.5;margin:0;letter-spacing:-.02em}
 .deedPage h3{font-size:17px;line-height:1.5;margin:22px 0 8px}
 .deedPage .in{padding:14px 20px 0}
 .deedPage p{margin:0;font-size:15px;line-height:1.6;color:#4E5968}
-.deedPage .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#F2F4F6;border-radius:14px;padding:4px}
+.deedPage .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#F7F3F0;border-radius:14px;padding:4px}
 .deedPage .kinds button{min-height:46px;border:0;border-radius:11px;background:none;color:#4E5968;font-size:15px;font-weight:600;padding:0}
-.deedPage .kinds button[aria-pressed=true]{background:#fff;color:#191F28;font-weight:800;box-shadow:0 1px 4px rgba(25,31,40,.12)}
-.deedPage .res{margin:14px 0 0;padding:18px;border-radius:18px;background:var(--brand-soft,#FFF1EA)}
-.deedPage .res strong{display:block;font-size:23px;line-height:1.4;letter-spacing:-.03em;margin:0 0 4px;color:#191F28}
-.deedPage .main{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:18px 0 0;border:0;border-radius:14px;background:var(--brand,#FF8F6B);color:#191F28;font-size:17px;font-weight:800;text-align:center}
-.deedPage .sub{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:8px 0 0;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font-size:15px;font-weight:700;text-decoration:none}
+.deedPage .kinds button[aria-pressed=true]{background:#fff;color:#243048;font-weight:800;box-shadow:0 1px 4px rgba(25,31,40,.12)}
+.deedPage .res{margin:14px 0 0;padding:18px;border-radius:18px;background:var(--brand-soft,#FFF1EC)}
+.deedPage .res strong{display:block;font-size:23px;line-height:1.4;letter-spacing:-.03em;margin:0 0 4px;color:#243048}
+.deedPage .main{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:18px 0 0;border:0;border-radius:14px;background:var(--btn,#C9431F);color:#fff;font-size:17px;font-weight:800;text-align:center}
+.deedPage .sub{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:8px 0 0;border:1px solid #EADBD1;border-radius:14px;background:#fff;color:#243048;font-size:15px;font-weight:700;text-decoration:none}
 .deedPage .txt{display:block;width:100%;min-height:48px;margin:4px 0 0;border:0;background:none;color:#4E5968;font-size:15px;font-weight:700}
-.deedPage .how{margin:18px 0 0;padding:0;list-style:none}.deedPage .how li{padding:12px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.6;color:#4E5968}.deedPage .how b{display:block;color:#191F28}
-.deedPage .err{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#F2F4F6;color:#191F28;font-weight:600}
-.deedPage .it{margin:0 0 10px;padding:16px;border:1px solid #DDE1E7;border-radius:16px}
+.deedPage .how{margin:18px 0 0;padding:0;list-style:none}.deedPage .how li{padding:12px 0;border-top:1px solid #F1E4DB;font-size:15px;line-height:1.6;color:#4E5968}.deedPage .how b{display:block;color:#243048}
+.deedPage .err{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#F7F3F0;color:#243048;font-weight:600}
+.deedPage .it{margin:0 0 10px;padding:16px;border:1px solid #EADBD1;border-radius:16px}
 .deedPage .it.stop{border-color:var(--brand-ink,#A83A16)}
 .deedPage .it h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:17px;line-height:1.45}
-.deedPage .it h4 em{flex:none;font-style:normal;font-size:13px;font-weight:700;line-height:1;padding:7px 9px;border-radius:8px;background:#F2F4F6;color:#4E5968}
+.deedPage .it h4 em{flex:none;font-style:normal;font-size:13px;font-weight:700;line-height:1;padding:7px 9px;border-radius:8px;background:#F7F3F0;color:#4E5968}
 .deedPage .it.stop h4 em{background:var(--brand-ink,#A83A16);color:#fff}
-.deedPage .fact{font-size:14px;color:#4E5968}.deedPage .fact b{color:#191F28;white-space:nowrap}
-.deedPage .it .todo{color:#191F28;font-weight:700}
+.deedPage .fact{font-size:14px;color:#4E5968}.deedPage .fact b{color:#243048;white-space:nowrap}
+.deedPage .it .todo{color:#243048;font-weight:700}
 .deedPage .f{display:block;margin:0 0 12px;font-size:15px;font-weight:700}
-.deedPage .box{display:flex;align-items:center;margin-top:6px;border:1px solid #DDE1E7;border-radius:12px;background:#fff;padding:0 14px}
+.deedPage .box{display:flex;align-items:center;margin-top:6px;border:1px solid #EADBD1;border-radius:12px;background:#fff;padding:0 14px}
 .deedPage .box:focus-within{border-color:var(--brand-ink,#A83A16);box-shadow:0 0 0 1px var(--brand-ink,#A83A16)}
-.deedPage .box input{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0!important;box-shadow:none!important;background:none;font-size:18px;font-weight:700;color:#191F28;padding:0}
+.deedPage .box input{flex:1;width:100%;min-width:0;min-height:50px;border:0;outline:0!important;box-shadow:none!important;background:none;font-size:18px;font-weight:700;color:#243048;padding:0}
 .deedPage .box input:focus,.deedPage .box input:focus-visible{outline:0!important;box-shadow:none!important}.deedPage .box input::placeholder{color:#8B95A1;font-weight:500}.deedPage .box i{font-style:normal;font-weight:600;color:#4E5968}
 .deedPage .f small{display:block;min-height:21px;margin-top:4px;font-size:14px;line-height:1.5;font-weight:500;color:#4E5968}
 .deedPage .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.deedPage .sum{padding:14px 16px;border-radius:14px;background:#F2F4F6;min-height:102px}.deedPage .sum b{display:block;color:#191F28;font-size:17px}
-.deedPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.5}.deedPage .ln span{color:#4E5968;flex:none}.deedPage .ln b{text-align:right}
-.deedPage details{margin-top:14px;border-top:1px solid #E8EBEE}.deedPage summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;cursor:pointer;list-style:none}.deedPage summary::-webkit-details-marker{display:none}
+.deedPage .sum{padding:14px 16px;border-radius:14px;background:#F7F3F0;min-height:102px}.deedPage .sum b{display:block;color:#243048;font-size:17px}
+.deedPage .ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F1E4DB;font-size:15px;line-height:1.5}.deedPage .ln span{color:#4E5968;flex:none}.deedPage .ln b{text-align:right}
+.deedPage details{margin-top:14px;border-top:1px solid #F1E4DB}.deedPage summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;cursor:pointer;list-style:none}.deedPage summary::-webkit-details-marker{display:none}
 .deedPage details p{padding:0 0 10px}
 .deedPage .note{margin:18px 0 0;padding:0;border:0;background:none;font-size:14px;line-height:1.65}.deedPage .note a{color:var(--brand-ink,#A83A16);font-weight:700}
-.deedPage .bar{height:8px;margin:16px 0 0;border-radius:4px;background:#F2F4F6;overflow:hidden}.deedPage .bar i{display:block;height:100%;width:0;background:var(--brand,#FF8F6B);transition:width .3s}
+.deedPage .bar{height:8px;margin:16px 0 0;border-radius:4px;background:#F7F3F0;overflow:hidden}.deedPage .bar i{display:block;height:100%;width:0;background:var(--brand,#E8552F);transition:width .3s}
 @media(prefers-reduced-motion:reduce){.deedPage .bar i{transition:none}}
 @media(max-width:340px){.deedPage .two{grid-template-columns:minmax(0,1fr);gap:0}}
 `;

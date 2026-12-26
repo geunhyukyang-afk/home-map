@@ -243,36 +243,36 @@ const css=document.createElement('style');css.textContent=`
 html body button.tq.tq.tq{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;margin:-3px 0 -3px 6px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#E1E5EB!important;color:#4E5968!important;box-shadow:none!important;vertical-align:middle;cursor:pointer;transition:background .18s}
 html body button.tq.tq.tq::after{content:"";position:absolute;inset:-9px;width:auto;height:auto;border:0;background:none;transform:none;margin:0}
 html body button.tq.tq.tq i{all:unset;font:700 15px/26px inherit;font-size:15px;font-weight:700;line-height:26px;color:inherit}
-.tqList{margin:12px 0 0;padding:0;list-style:none}.tqList li{position:relative;margin:0;padding:9px 0 9px 14px;border-top:1px solid #E8EBEE;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}.tqList li:before{content:"";position:absolute;left:0;top:19px;width:5px;height:5px;border-radius:50%;background:#FF8F6B}.tqBox p.src{font-size:13px;color:#4E5968}.tqCut{display:inline}
+.tqList{margin:12px 0 0;padding:0;list-style:none}.tqList li{position:relative;margin:0;padding:9px 0 9px 14px;border-top:1px solid #F1E4DB;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}.tqList li:before{content:"";position:absolute;left:0;top:19px;width:5px;height:5px;border-radius:50%;background:#E8552F}.tqBox p.src{font-size:13px;color:#4E5968}.tqCut{display:inline}
 html body button.tq.tq.tq:active{background:#FFD9CA!important}
 html body button.tq.tq.tq:focus-visible{outline:2px solid #A83A16;outline-offset:2px}
 .tqN{white-space:nowrap}.mixGrid small:has(.tq){white-space:nowrap}.mixGrid small button.tq.tq.tq{margin-left:3px!important}
-html body dialog.tqBox{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:100%;max-height:86dvh;margin:0 auto;box-sizing:border-box;padding:26px 20px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:#fff;color:#191F28;overflow-y:auto;overscroll-behavior:contain;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+html body dialog.tqBox{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:100%;max-height:86dvh;margin:0 auto;box-sizing:border-box;padding:26px 20px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:#fff;color:#243048;overflow-y:auto;overscroll-behavior:contain;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .tqBox::backdrop{background:rgba(25,31,40,.42)}
-.tqBox h2{margin:0;font-size:20px;line-height:1.4;font-weight:750;color:#191F28;outline:0}
+.tqBox h2{margin:0;font-size:20px;line-height:1.4;font-weight:750;color:#243048;outline:0}
 .tqBox p,.tqWords .tw p{margin:10px 0 0;font-size:16px;line-height:1.6;color:#4E5968}
-.tqBox p.s{color:#191F28;font-weight:600}
+.tqBox p.s{color:#243048;font-weight:600}
 .tqEx{width:100%;margin:16px 0 0;border-collapse:collapse;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
 .tqEx caption{padding:0 0 6px;text-align:left;font-size:14px;color:#4E5968}
-.tqEx th,.tqEx td{padding:9px 0;border-bottom:1px solid #E8EBEE;text-align:right;font-weight:600;color:#191F28;white-space:nowrap}
+.tqEx th,.tqEx td{padding:9px 0;border-bottom:1px solid #F1E4DB;text-align:right;font-weight:600;color:#243048;white-space:nowrap}
 .tqEx th{font-weight:500;color:#4E5968}.tqEx tr>:first-child{text-align:left}
 .tqSee{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-html body .tqSee button{min-height:44px;margin:0;padding:0 14px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font:inherit;font-size:15px;font-weight:600}
-html body .tqBox button.ok{display:block;width:100%;min-height:52px;margin:20px 0 0;border:0;border-radius:16px;background:#FF8F6B;color:#191F28;font:inherit;font-size:16px;font-weight:750}
+html body .tqSee button{min-height:44px;margin:0;padding:0 14px;border:1px solid #EADBD1;border-radius:14px;background:#fff;color:#243048;font:inherit;font-size:15px;font-weight:600}
+html body .tqBox button.ok{display:block;width:100%;min-height:52px;margin:20px 0 0;border:0;border-radius:16px;background:var(--btn,#C9431F);color:#fff;font:inherit;font-size:16px;font-weight:750}
 html body .tqBox button.all{display:block;width:100%;min-height:44px;margin:4px 0 0;border:0;background:none;color:#4E5968;font:inherit;font-size:15px;font-weight:600}
 .tqWords .tf{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:1;padding:12px 20px;background:#fff}
 html body dialog.tqWords.minePage{background:#fff!important}
-html body .tqWords .tf input{display:block;width:100%;height:50px;box-sizing:border-box;margin:0;padding:0 16px;border:1px solid #DDE1E7;border-radius:14px;background:#fff;color:#191F28;font:inherit;font-size:16px}
-html body .tqWords .tf input:focus{outline:2px solid #FF8F6B;outline-offset:-1px}
-.tqWords details.tw{margin:0 20px;padding:0;border:0;border-bottom:1px solid #E8EBEE;border-radius:0;background:none}
-.tqWords .tw summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;list-style:none;font-size:16px;font-weight:600;color:#191F28;cursor:pointer}
+html body .tqWords .tf input{display:block;width:100%;height:50px;box-sizing:border-box;margin:0;padding:0 16px;border:1px solid #EADBD1;border-radius:14px;background:#fff;color:#243048;font:inherit;font-size:16px}
+html body .tqWords .tf input:focus{outline:2px solid #E8552F;outline-offset:-1px}
+.tqWords details.tw{margin:0 20px;padding:0;border:0;border-bottom:1px solid #F1E4DB;border-radius:0;background:none}
+.tqWords .tw summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;list-style:none;font-size:16px;font-weight:600;color:#243048;cursor:pointer}
 .tqWords .tw summary::-webkit-details-marker{display:none}
 .tqWords .tw summary::before{content:none}
 .tqWords .tw summary::after{content:"";flex:none;width:8px;height:8px;margin:0 5px 4px auto;border:solid #77858c;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .18s}
 .tqWords .tw[open] summary::after{transform:translateY(3px) rotate(225deg)}
-.tqWords .tw div{padding:0 0 18px}.tqWords .tw p{margin:0}.tqWords .tw p+p{margin-top:8px}.tqWords .tw p.s{color:#191F28}
+.tqWords .tw div{padding:0 0 18px}.tqWords .tw p{margin:0}.tqWords .tw p+p{margin-top:8px}.tqWords .tw p.s{color:#243048}
 .tqWords .none{padding:22px 20px}.tqWords .none p{margin:0 0 14px;font-size:16px;line-height:1.6;color:#4E5968}
-html body .tqWords .none button{width:100%;min-height:52px;border:1px solid #DDE1E7;border-radius:16px;background:#fff;color:#191F28;font:inherit;font-weight:700}
+html body .tqWords .none button{width:100%;min-height:52px;border:1px solid #EADBD1;border-radius:16px;background:#fff;color:#243048;font:inherit;font-weight:700}
 .tqWords .base{margin:0;padding:20px;font-size:14px;line-height:1.55;color:#4E5968}
 @media(prefers-reduced-motion:no-preference){dialog.tqBox[open]{animation:tqUp .3s cubic-bezier(.2,.8,.2,1)}@keyframes tqUp{from{transform:translateY(40px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){.tq,.tqWords .tw summary::after{transition:none!important}}
