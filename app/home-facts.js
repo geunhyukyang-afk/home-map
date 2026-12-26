@@ -164,7 +164,7 @@ function buildingHTML(a,b){
  if(v.unsure)out.push(row('관리비','확인 필요','관리사무소 자료의 세대수가 맞지 않아 한 집당 값을 셈하지 못했어요. 집을 볼 때 물어보세요.'));
  else need('관리비',fee?'한 집에 '+won(feeTotal(fee)):'',fee?ym(fee[0])+'. '+(v.wide?whose+' '+num(v.wide)+'세대의 전체 금액을 나눈 값이라':'전체 금액을 세대수로 나눈 값이라')+' 면적에 따라 달라요.'+(v.mixed?' 세대수에 없는 집이나 상가 몫이 함께 들었을 수 있어요.':'')+(fee[6]>=6&&fee[4][0]!==fee[5][0]?'<br>적은 달 '+won(fee[4][0])+'('+Number(fee[4][1].slice(4))+'월), 많은 달 '+won(fee[5][0])+'('+Number(fee[5][1].slice(4))+'월)':''):'');
  if(b.renew){const r=b.renew,d=t=>String(t).slice(0,7).replace('-','.');out.push(row((r[1]||'정비사업')+' 단계',esc(r[0]),[r[5]?d(r[5])+' 구역 지정':'',r[3]?'새로 '+num(r[3])+'세대 계획':'',d(r[4])+' 기준'].filter(Boolean).join(' · ')+'<br>지금 단계는 구청이나 조합에 확인하세요.'))}
- if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>','관리사무소가 적은 번호예요.'));
+ if(m?.tel)out.push(row('관리사무소','<a class="hfTel" href="tel:'+esc(m.tel.replace(/\D/g,''))+'">'+esc(m.tel)+'</a>'));
  if(b.desk?.[1])out.push(webRow(b.desk[1]));
  if(b.desk?.[6]>0)out.push(row('소독','한 해 '+num(b.desk[6])+'번',(b.desk[7]?esc(b.desk[7])+'. ':'')+'관리사무소가 적은 값이에요.'));
  if(m?.ev)out.push(row('전기차 충전',num(m.ev)+'대'));
@@ -174,7 +174,7 @@ function buildingHTML(a,b){
  const near=(s?.prices||[]).filter(x=>Math.abs(x[0]-a.ar)<.02),lo=Math.min(...near.map(x=>x[2])),hi=Math.max(...near.map(x=>x[3]));
  // 공시된 호수가 세대수보다 적은 단지(임대 세대가 섞인 단지 등)는 몇 호의 값인지 밝힌다.
  const told=(s?.prices||[]).reduce((t,x)=>t+x[1],0),part=s?.hh&&told&&told<s.hh*.95?' 전체 '+num(s.hh)+'세대 가운데 '+num(told)+'호의 공시가격 기준이에요.':'';
- if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','세금과 보증에 쓰는 값이에요. 시세가 아니에요.'+part));
+ if(near.length)out.push(row('공시가격'+(window.X_q?.('pub')||''),'<span class="nb">'+kr(lo)+(hi>lo?' ~</span> <span class="nb">'+kr(hi):'')+'</span>','시세가 아니에요.'+part));
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
  // 공시가격은 누구나 볼 수 있는 공식 사이트가 있다. 우리 자료에 없는 집에는 물어보라고 하지 않고 그곳을 알려 준다.
  const priced=left.includes('공시가격'),ask=(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.';
@@ -209,7 +209,7 @@ function aroundHTML(a,n,b,I){
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
  if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
- return '<p class="hfNote">'+(window.X_more?'거리를 누르면 길찾기로 확인할 수 있어요'+window.X_more('거리와 시간 보는 법','"직선 약"은 실제 길이 아닌 직선거리예요.',[L.walk?'학교는 실제 길로 걷는 시간이에요.':'','걷는 길은 직선거리보다 더 길 수 있어요.','거리를 누르면 길찾기로 확인할 수 있어요.'],L.walk?'길 자료 © OpenStreetMap 기여자':''):(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
+ return '<p class="hfNote">'+(window.X_more?'거리를 누르면 길찾기'+window.X_more('거리와 시간 보는 법','"직선 약"은 실제 길이 아닌 직선거리예요.',[L.walk?'학교는 실제 길로 걷는 시간이에요.':'','걷는 길은 직선거리보다 더 길 수 있어요.','거리를 누르면 길찾기로 확인할 수 있어요.'],L.walk?'길 자료 © OpenStreetMap 기여자':''):(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
   (rest.length?fold(a,'rest','주변 시설 '+rest.length+'가지 더 보기','<dl>'+rest.join('')+'</dl>'):'')+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
 }
