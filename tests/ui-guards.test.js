@@ -203,3 +203,9 @@ test('대출 고르기 단추와 청약 카드는 서로 다른 이름을 쓴다
   A.ok(html.includes("closest?.('[data-way-go]')?.closest('#sheet,#x-fd-dlg')"));
   A.ok(!html.includes("closest?.('[data-pick]')"));
 });
+
+// 달력은 표시한 청약만 보여 준다. 표시 단추가 접힌 칸에 있으면 달력이 비어 보인다.
+test('달력에 표시하는 단추는 접지 않고 접수일 아래에 하나만 있다',()=>{
+  A.equal((html.match(/id="alarm"/g)||[]).length,1);
+  A.ok(/class="applyLinks">[^\n]*\n \$\{alarmBtn\(x\)\}/.test(html));
+});
