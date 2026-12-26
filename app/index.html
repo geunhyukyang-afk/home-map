@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.507.8aa602cf5797';
+  const installed='v105.508.ef9ab1a46599';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8416,7 +8416,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.507';let isAdmin=false;
+const BUILD='v105.508';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10941,11 +10941,19 @@ function needCash(P,way,top){
 }
 // 보이는 집이 모두 한도를 모르면 카드마다 되풀이하지 않고 목록 위에 한 번만 적는다.
 let limAll=false;
+// 어떤 호가와 KB시세로 셈했는지. 직접 넣은 값만 호가, KB시세라고 적고, 안 넣은 값은 최근 실거래와 같을 때라고 밝힌다.
+function needWhen(a,p,k,P,name='호가'){
+ const nb=t=>'<span class="nb">'+t+'</span>',old=!k&&a.kb>0?a.kb:0,deal=priceSource(a).hi||0,own=nb(name+' '+kr(P));
+ if(k)return (p?own+' · ':nb('호가가 실거래 '+kr(P)+'과 같고')+' ')+nb('KB시세 '+kr(k)+'일 때');
+ if(old)return (p?own:nb('호가가 실거래 '+kr(P)+'과 같고'))+(p?' · ':' ')+nb('KB시세가 전에 기록한')+' '+nb(kr(old)+'일 때');
+ if(!deal)return own+' · '+nb('KB시세도 같을 때');
+ return p?own+' · '+nb('KB시세가')+' '+nb('최근 실거래 '+kr(deal)+'과')+' '+nb('같을 때'):nb('호가·KB시세가 최근 실거래')+' '+nb(kr(P)+'과 같을 때')
+}
 function recNeedHTML(a,c){
  const P=c?.P||0,x=PRO&&knowsCash()?needCash(P,wayPick(),c?.q?.top):null;if(!x||x.ask==='way'||x.ask&&(limAll||noIncome()))return '';
  const nb=t=>'<span class="nb">'+t+'</span>',src=nb((typedP(a)?'직접 입력':priceSource(a).hi===P?'실거래':'추정')+' '+kr(P));
  if(x.ask)return '<span class="recNeed"><b>대출 한도를 아직 몰라요</b><span class="rnSub">'+src+'</span></span>';
- return '<span class="recNeed"><span class="rnSub">'+nb('호가 '+kr(P))+' · '+nb('KB시세 '+kr(aKB(a)||P)+'일 때')+'</span><span class="rnMain"><b>필요한 내 돈 '+nb(kr(x.n))+'</b></span><span class="rnSub">'+src+(x.loan?' '+nb('− '+(x.cut?'고른 대출 ':'대출 한도 ')+kr(x.loan)):' · '+nb(wayPick()==='none'?'대출 없이':'받을 수 있는 대출 없음'))+'</span><span class="rnEtc">참고용 · 세금·복비 별도</span></span>'
+ return '<span class="recNeed"><span class="rnSub">'+needWhen(a,typedP(a),kbIn(a),P)+'</span><span class="rnMain"><b>필요한 내 돈 '+nb(kr(x.n))+'</b></span><span class="rnSub">'+src+(x.loan?' '+nb('− '+(x.cut?'고른 대출 ':'대출 한도 ')+kr(x.loan)):' · '+nb(wayPick()==='none'?'대출 없이':'받을 수 있는 대출 없음'))+'</span><span class="rnEtc">참고용 · 세금·복비 별도</span></span>'
 }
 // 금액을 내지 못하는 까닭과 할 일을 목록 위에 한 번만 둔다: 대출 고르기, 예전에 고른 것 확인하기, 연봉 입력하기.
 function needPick(L=[]){
@@ -10966,17 +10974,17 @@ function needAt(a,P,K){
  return {...x,pay:x.loan&&o?.r?repay(x.loan,o.r,360):0,lack:Math.max(0,-(usableCash(aCash())-(P-x.loan)-buyCost(P,a.ar,MO().first,isOf(a),a).sum))}
 }
 // 적어 둔 호가(희망 가격이 있으면 그 값)와 KB시세. 없으면 최근 실거래와 같은 값일 때로 셈한다(aClass와 같은 기준). 앱에는 두 값의 자료가 없다.
-const needKB=(a,k)=>k||a.kb||kbEst(a)||0,needRows=new Map();
-const needIn=a=>{const p=typedP(a),k=kbIn(a),P=p||priceSource(a).hi||0;return {p,k,P,K:needKB(a,k),name:parseEok(AAP[priceSlot(a)])?'희망 가격':'호가'}};
+const needKB=(a,k,P)=>k||a.kb||kbEst(a)||P,needRows=new Map();
+const needIn=a=>{const p=typedP(a),k=kbIn(a),P=p||priceSource(a).hi||0;return {p,k,P,K:needKB(a,k,P),name:parseEok(AAP[priceSlot(a)])?'희망 가격':'호가'}};
 function needLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x)return '';
  return x.ask?'<p class="slimNeed"><b class="off">대출 자격을 확인해야 '+nb('알 수 있어요')+'</b></p>':
-  '<p class="slimIf">'+nb(v.name+' '+kr(v.P))+' · '+nb('KB시세 '+kr(v.K)+'일 때')+'</p><p class="slimNeed"><b>'+kr(x.n)+'</b> <span>필요해요</span> <i>참고용</i> <i>세금·복비 따로</i></p>'
+  '<p class="slimIf">'+needWhen(a,v.p,v.k,v.P,v.name)+'</p><p class="slimNeed"><b>'+kr(x.n)+'</b> <span>필요해요</span> <i>참고용</i> <i>세금·복비 따로</i></p>'
 }
 function needMore(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x||x.ask)return '';
  const L=v.k||!x.loan?[]:batch(()=>[.95,.9].map(r=>Math.floor(v.K*r/500)*500).filter(k=>k>0&&k<v.P).map(k=>[k,needAt(a,v.P,k)])).filter(([,y])=>y&&!y.ask);
- return '<p class="mixNote">'+nb(v.name+' '+kr(v.P))+' '+(x.loan?nb('− 대출 '+kr(x.loan))+(x.pay?' '+nb('('+PM()+' 약 '+won(Math.round(x.pay))+')'):''):nb('대출 없이'))+' · '+nb('세금·복비 따로')+'</p>'+(x.lack?'<p class="mixNote">'+nb('세금·복비까지 내려면')+' '+nb('<b>'+kr(x.lack)+' 부족해요</b>')+'</p>':'')+
+ return '<p class="mixNote">'+nb((v.p?v.name:'실거래')+' '+kr(v.P))+' '+(x.loan?nb('− 대출 '+kr(x.loan))+(x.pay?' '+nb('('+PM()+' 약 '+won(Math.round(x.pay))+')'):''):nb('대출 없이'))+' · '+nb('세금·복비 따로')+'</p>'+(x.lack?'<p class="mixNote">'+nb('세금·복비까지 내려면')+' '+nb('<b>'+kr(x.lack)+' 부족해요</b>')+'</p>':'')+
   (L.length?'<table class="askTab"><thead><tr><th scope="col">KB시세</th><th scope="col">필요한 내 돈 (참고용)</th></tr></thead><tbody>'+L.map(([k,y])=>'<tr><td>'+kr(k)+'</td><td><b>'+kr(y.n)+'</b></td></tr>').join('')+'</tbody></table>':'')
 }
 const needEdit=a=>{const v=needIn(a),f=(k,t,n)=>'<label>'+t+'<input data-need="'+k+'" inputmode="text" autocomplete="off" value="'+(n?esc(kr(n)):'')+'" placeholder="예: 4억 8,000만"></label>';return '<div class="needBox" data-needbox="'+esc(a.id)+'"><div class="askIn">'+f('p',v.name,v.p)+f('k','KB시세',v.k)+'</div><p class="needErr" role="alert"></p><div class="needMore" role="status">'+needMore(a)+'</div></div>'};
@@ -10985,7 +10993,7 @@ function needRead(i){
  const box=i.closest('[data-needbox]'),a=APT.find(x=>x.id===box?.dataset.needbox);if(!a)return null;
  const [p,k]=['p','k'].map(n=>readEok(box.querySelector('[data-need='+n+']').value)),bad=p===null||k===null;
  box.querySelector('.needErr').textContent=bad?'4억 8,000만처럼 입력해 주세요.':'';if(bad)return null;
- const w=needIn(a),P=p||priceSource(a).hi||0,v={...w,p,k,P,K:needKB(a,k)},line=box.closest('.slim')?.querySelector('.needOut');
+ const w=needIn(a),P=p||priceSource(a).hi||0,v={...w,p,k,P,K:needKB(a,k,P)},line=box.closest('.slim')?.querySelector('.needOut');
  if(line)line.innerHTML=needLine(a,v);box.querySelector('.needMore').innerHTML=needMore(a,v);return {a,p,k}
 }
 document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]');if(i)needRead(i)});
@@ -11338,7 +11346,7 @@ async function displayAreas(data){
     const one=g.list.length===1?g.list[0].item:null;
     if(g.area){const o=g.area;put(g.x,g.y,{n:o.n.toLocaleString(),name:o.name},o.name+' 실거래 있는 단지 '+o.n+'곳 펼쳐 보기','areaPin pill side',()=>map.panTo(at(o.ll)));continue}
     tie(g,pr);
-    if(one){put(g.x,g.y,[pinTop(one),one.price],(one.no?one.no+'위 · ':'')+one.name+' 전용 '+arT(one.ar)+' · '+one.price+' · '+one.label+(one.can===1?' · 내 돈으로 가능':one.can===2?' · 내 돈보다 조금 비싸요':one.can===0?' · 내 돈으로는 모자라요':one.can===-1&&pinTell()?' · 살 수 있는지 아직 몰라요':'')+' · 상세','homePin'+(one.can===0?' no':one.can===2?' near':one.can===-1&&pinTell()?' ask':'')+(tripSel?.id===one.id&&tripSel.ar===one.ar?' on':'')+(previewSel&&previewSel.id===one.id?' sel':''),e=>{if(data.key!=null&&openPreview(one,e.currentTarget))return;if(data.one){openTrip(one,data.list);return}if(data.pick){data.pick(one);return}const b=document.createElement('button');b.hidden=true;b.dataset.fdeal=one.id;b.dataset.fsize=one.ar;b.dataset.ff=homeFile(one);el.append(b);b.click();b.remove()});continue}
+    if(one){put(g.x,g.y,[pinTop(one),one.price],(one.no?one.no+'위 · ':'')+one.name+' 전용 '+arT(one.ar)+' · '+one.price+' · '+one.label+(one.can===1?/^대출 없이/.test(one.pay)?' · 대출 없이 가능':' · 대출 받으면 가능'+(one.pay?' · '+one.pay:''):one.can===2?' · 내 돈보다 조금 비싸요':one.can===0?' · 내 돈으로는 모자라요':one.can===-1&&pinTell()?' · 살 수 있는지 아직 몰라요':'')+' · 상세','homePin'+(one.can===0?' no':one.can===2?' near':one.can===-1&&pinTell()?' ask':'')+(tripSel?.id===one.id&&tripSel.ar===one.ar?' on':'')+(previewSel&&previewSel.id===one.id?' sel':''),e=>{if(data.key!=null&&openPreview(one,e.currentTarget))return;if(data.one){openTrip(one,data.list);return}if(data.pick){data.pick(one);return}const b=document.createElement('button');b.hidden=true;b.dataset.fdeal=one.id;b.dataset.fsize=one.ar;b.dataset.ff=homeFile(one);el.append(b);b.click();b.remove()});continue}
     const same=map.getLevel()<=1;
     put(g.x,g.y,g.t[1]?g.t:g.t[0],'단지 '+g.list.length+'곳'+(g.t[1]?' · '+kr(g.min)+'부터':'')+' · '+(same?'목록 보기':'확대하면 펼쳐져요'),'areaPin'+(g.t[1]?' many':'')+(g.list.some(p=>p.item.can!==0)?'':' no'),()=>{if(same){const first=[...el.closest('.mapResults').querySelectorAll('.locRow [data-fdeal]')].find(b=>g.list.some(p=>p.item.id===b.dataset.fdeal));first?.focus();return}map.setLevel(Math.max(1,map.getLevel()-2),{anchor:pr.coordsFromContainerPoint(new k.Point(g.x,g.y)),animate:true})})
    }
