@@ -84,3 +84,7 @@ assert.strictEqual(P.price(60000,near([own[2],far('x',99000,1900),far('y',99000,
 {const H=[home('영등포자이디그니티',2026,0,{ar:84.9087,tr:[['26.05.23',22,223500]]}),home('영등포자이디그니티',2026,0,{ar:84.8353,tr:[['26.06.19',17,220000],['26.07.01',9,1000,1]]}),home('장안솔렌시아6',2021,1)],o=(n,a)=>P.own(H,n,a,at)?.t[2]??null;
 assert.strictEqual(o('영등포자이 디그니티(조합원 취소분)',84.9087),223500);assert.strictEqual(o('영등포자이 디그니티(조합원 취소분)',84),220000);
 assert.strictEqual(o('영등포자이 디그니티',59),null);assert.strictEqual(o('장안 솔렌시아 아파트',84),null);assert.ok(!P.sameName('',''))}
+
+// 같은 단지와의 차이는 분양가에 가장 가까운 거래로 센다. 범위 안이면 금액을 내세우지 않는다
+{const src=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8').match(/const pickOwnGap=(.*);/)[1],G=eval(src),y={lo:74000,hi:80000,t:['26.11.08',12,78700]};
+assert.strictEqual(G(51279,y),-22721);assert.strictEqual(G(78000,y),0);assert.strictEqual(G(90000,y),10000)}
