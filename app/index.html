@@ -2032,7 +2032,7 @@ window.alert=m=>{
     new Set(CPL.members).size===2&&CPL.members.includes(ME?.uid)&&CPL.members.includes(id);
   // 메모를 쓸 수 있는 사람: 연결된 두 사람, 또는 혼자 쓰는 본인.
   window.hcNoteWriter=id=>window.hcPairMember(id)||!notesPaused&&!!window.hcOwnsDevice?.()&&CPL?.members?.length===1&&CPL.members[0]===ME?.uid&&id===ME.uid;
-  async function saveSharedNote(cid,note){
+  async function saveSharedNote(cid,note,pics=[]){
     const space=CID,uid=ME?.uid;
     const valid=()=>!!space&&space===CID&&!!uid&&note.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
     if(!valid())throw Error('session');
@@ -2043,7 +2043,9 @@ window.alert=m=>{
       if(!group.exists||!noteAudienceMatches(group.data()?.members)){
         freezeNotes();throw Error('audience')
       }
-      tx.set(ref,window.hcRaw(note))
+      tx.set(ref,window.hcRaw(note));
+      // 사진은 기록 목록과 따로 둔다. 목록을 받을 때마다 사진까지 내려받지 않게 한다.
+      for(const p of pics)tx.set(fdb.doc('couples/'+space+'/pics/'+p.id),{uid,note:cid,at:note.at,d:p.d})
     });
     act('note')
   }
@@ -2200,7 +2202,7 @@ window.alert=m=>{
   }
   function showLink(u,res){ready(()=>{
     gate(head(incoming?'함께 보자는 초대를 받았어요':'이제 시작해요')+
-     (incoming?'<p>아는 상대가 보낸 링크인지 확인하세요. 수락하면 이름, 찜, 메모와 소득·자산의 합계를 서로 봐요.</p>':
+     (incoming?'<p>아는 상대가 보낸 링크인지 확인하세요. 수락하면 이름, 찜, 기록, 사진과 소득·자산의 합계를 서로 봐요.</p>':
        '<p>혼자 시작해도 모든 기능을 쓸 수 있어요. 함께 볼 사람은 나중에 불러도 돼요.</p>')+
      '<button id="cnew" class="pri">혼자 시작하기</button>'+
      '<label for="ccode">'+(incoming?'초대 번호':'초대 번호를 받았다면')+'</label><input id="ccode" placeholder="8자리 번호" maxlength="8" autocapitalize="characters">'+
@@ -2252,7 +2254,7 @@ window.alert=m=>{
         keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){try{sessionStorage.setItem('mate-join',u.uid)}catch{}res(u);return}
         if(guestLoad().any){res(u);return}
-        gate(head('가입이 끝났어요')+'<p>모은 돈과 연봉만 알려 주면 집을 추천해 드려요.</p><button id="cgo" class="pri">내 정보 입력하기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 메모를 서로 봐요.</p><div id="ticket"></div></details>');
+        gate(head('가입이 끝났어요')+'<p>모은 돈과 연봉만 알려 주면 집을 추천해 드려요.</p><button id="cgo" class="pri">내 정보 입력하기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
         // 새로 가입한 사람은 앱에 들어가기 전에 내 정보부터 적는다. 이미 쓰던 사람에게는 적용하지 않는다.
         try{localStorage.setItem('hc-first',u.uid);localStorage.setItem('hc-tab','"apt"');localStorage.setItem('hc-avw','"list"')}catch{}
@@ -2272,7 +2274,7 @@ window.alert=m=>{
   // 1.5) 약관 동의: 필수 항목에 동의해야 넘어간다. 고객 지원용 요약도 동의 문서와 함께 저장한다
   const AGV='2026-12-23-2';
   const AG=[['tos','이용약관',1,`<b>제1조 목적</b> 이 약관은 이집볼까(이하 "서비스")의 이용 조건과 운영자·이용자의 권리와 의무를 정합니다.<br><b>제2조 서비스 내용</b> 공공기관이 공개한 실거래가·청약 공고·지원 제도를 모아 보여 주고, 이용자가 넣은 소득·자산·직장 위치로 대출 한도·세금·출퇴근·추천 순위를 계산해 보여 줍니다.<br><b>제3조 정보의 성격</b> 서비스가 보여 주는 가격·한도·세금·자격은 참고용 계산값이며 투자 권유나 중개·대출 상담이 아닙니다. 실제 가격·한도·자격은 계약·신청 전에 공인중개사, 금융기관, 해당 기관 공고로 반드시 확인해야 하며, 이를 확인하지 않아 생긴 손해는 운영자가 책임지지 않습니다.<br><b>제4조 계정</b> 구글 등 외부 계정으로 로그인합니다. 계정 관리 책임은 이용자에게 있으며, 다른 사람의 계정이나 정보를 쓰면 안 됩니다.<br><b>제5조 함께 볼 사람 연결</b> 초대 번호로 연결한 두 사람은 서로의 소득·자산·관심 단지 등 입력한 정보를 함께 봅니다. 연결은 어느 쪽이든 언제든 끊을 수 있습니다. 상대의 정보를 대신 적으면 상대가 승인해야 반영됩니다.<br><b>제6조 금지 행위</b> 거짓 정보 입력, 타인 정보 도용, 자동 수집(긁어 가기), 서비스 방해·과도한 접속, 불법·음란·비방 글 게시, 영리 목적의 무단 이용을 금지합니다. 위반 시 사전 알림 없이 이용을 제한하거나 글을 지울 수 있습니다.<br><b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다. 권리 침해 신고가 들어오면 가리거나 지울 수 있습니다.<br><b>제8조 광고</b> 서비스는 무료이며 광고가 실릴 수 있습니다. 광고 상품의 내용과 거래 책임은 광고주에게 있습니다.<br><b>제9조 중단·변경</b> 점검, 자료 제공 기관의 사정, 천재지변 등으로 서비스가 멈추거나 바뀔 수 있으며, 무료 서비스의 중단·오류로 인한 손해는 고의나 중대한 과실이 없는 한 책임지지 않습니다.<br><b>제10조 탈퇴</b> 마이 → 내 정보 관리 → 회원 탈퇴에서 요청할 수 있습니다. 현재 공간의 개인 기록과 계정은 별도로 삭제하며, 공동 자료와 이전 공간의 기록이 남을 수 있습니다.<br><b>제11조 약관 변경</b> 바뀌면 시행 7일 전(불리한 변경은 30일 전) 앱 안에서 알리고, 다시 동의를 받습니다.<br><b>제12조 분쟁</b> 대한민국 법을 따르며, 관할 법원은 민사소송법에 따릅니다.<br><b>운영자</b> 이집볼까 운영자 · 마이 → 문의와 답변`],
-   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 함께 사는 미성년 자녀 수와 2년 안에 태어난 아이가 있는지(답한 경우), 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용<br>· 선택 입력(따로 동의할 때만): 갚고 있는 대출의 한 달 합계, 또는 대출의 종류·금액·금리·매달 내는 돈. 동의한 범위만 서버에 저장해 연결한 상대에게 보이고, 끄거나 탈퇴하면 지웁니다. 동의하지 않으면 기기에만 남습니다<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 연결한 사람과의 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글과 활동 이력 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 내 정보는 바로 저장하고 상대 정보와 함께 정한 값은 상대의 승인을 받아 바꿉니다. 화면에는 두 사람의 합계만 보이고, 자세한 내용은 본인이 켰을 때만 상대 화면에 보입니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다. 실제 이동 시간을 켜면 집, 직장, 사는 동네의 위치 좌표만 (주)카카오모빌리티에 전달하고, 이름과 계정 정보는 보내지 않으며 결과는 저장하지 않습니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 관리자와, 관리자가 권한을 준 운영자·부운영자가 맡은 권한 안에서만 문의와 답변, 활동 이력과 이용 통계를 확인합니다. 회원 목록은 관리자만 파일로 받을 수 있습니다. 권한을 주고 거둔 일과 파일을 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 이집볼까 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
+   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 청약통장 가입·납입 월, 결혼·무주택 여부, 함께 사는 미성년 자녀 수와 2년 안에 태어난 아이가 있는지(답한 경우), 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용, 둘만의 기록에 올린 글·사진과 붙인 장소<br>· 선택 입력(따로 동의할 때만): 갚고 있는 대출의 한 달 합계, 또는 대출의 종류·금액·금리·매달 내는 돈. 동의한 범위만 서버에 저장해 연결한 상대에게 보이고, 끄거나 탈퇴하면 지웁니다. 동의하지 않으면 기기에만 남습니다<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 연결한 사람과의 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글·기록·사진과 활동 이력 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 문의 삭제는 운영자에게 별도로 요청해야 합니다. 보관 기간과 별도 삭제 창구 확인 전에는 실제 정보를 입력하지 마세요.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 내 정보는 바로 저장하고 상대 정보와 함께 정한 값은 상대의 승인을 받아 바꿉니다. 화면에는 두 사람의 합계만 보이고, 자세한 내용은 본인이 켰을 때만 상대 화면에 보입니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스, Firestore 서울 리전으로 보고됨. 인증 및 기타 서비스의 이전 국가·기간은 확인 중)에 맡깁니다. 화면 제공은 GitHub, Inc.(미국), 주소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등)와 검색어가 전달됩니다. 실제 이동 시간을 켜면 집, 직장, 사는 동네의 위치 좌표만 (주)카카오모빌리티에 전달하고, 이름과 계정 정보는 보내지 않으며 결과는 저장하지 않습니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 관리자와, 관리자가 권한을 준 운영자·부운영자가 맡은 권한 안에서만 문의와 답변, 활동 이력과 이용 통계를 확인합니다. 회원 목록은 관리자만 파일로 받을 수 있습니다. 권한을 주고 거둔 일과 파일을 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 이집볼까 운영자 · 마이 → 문의와 답변<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
    ['age','만 14세 이상입니다',1,''],
    ['mkt','광고성 정보(마케팅) 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림, 이메일 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`],
    ['night','야간 광고성 정보 수신 동의',0,`위 수신 동의와 따로 받는 동의입니다. 밤 9시부터 다음 날 아침 8시 사이에도 앱에서 광고 소식을 보여 드립니다. 동의하지 않으면 그 시간에는 보이지 않습니다.`]];
@@ -2749,6 +2751,9 @@ window.alert=m=>{
       ]);
       for(const snapshot of lists.filter(Boolean))for(const d of snapshot.docs)docs.push(d.ref);
       if(docs.length>450)throw Error('large');
+      // 기록에 올린 내 사진. 많을 수 있어 나눠서 먼저 지운다.
+      const shots=(lists[1]?.docs||[]).flatMap(d=>Array.isArray(d.data().pics)?d.data().pics:[]).filter(x=>/^[a-z0-9]{6,40}$/.test(x));
+      for(let i=0;i<shots.length;i+=200){const w=fdb.batch();for(const x of shots.slice(i,i+200))w.delete(fdb.doc(b+'/pics/'+x));await w.commit()}
     }
     await fdb.runTransaction(async tx=>{
       const erase=()=>{
@@ -2884,7 +2889,7 @@ window.alert=m=>{
   });
 
   async function quit(reason){
-    if(busy||!await window.X_ask('구글 본인 확인 후 계정과 개인 지출, 내 관심 기록·일정·현재 공간의 내 댓글과 통계를 삭제합니다. 문의 삭제는 별도 요청이 필요합니다. 상대가 남으면 공동 프로필에 내 정보가 남을 수 있습니다. 이전에 연결을 끊은 공간의 글은 자동 삭제되지 않습니다. 진행할까요?'))return;
+    if(busy||!await window.X_ask('구글 본인 확인 후 계정과 개인 지출, 내 관심 기록·일정·현재 공간의 내 댓글, 기록, 사진과 통계를 삭제합니다. 문의 삭제는 별도 요청이 필요합니다. 상대가 남으면 공동 프로필에 내 정보가 남을 수 있습니다. 이전에 연결을 끊은 공간의 글은 자동 삭제되지 않습니다. 진행할까요?'))return;
     busy=true;
     let stage=0;
     const disable=v=>['cquit','keepAccount','leaveReason'].forEach(k=>{if($i(k))$i(k).disabled=v});
@@ -2912,7 +2917,7 @@ window.alert=m=>{
     try{const snap=await timed(ref.get({source:'server'}));if(!confirmed(snap)||!window.hcOwnsDevice?.())throw Error();
       c=snap.data();if(!c?.members.includes(u))throw Error()}catch{window.X_tell('현재 연결을 확인하지 못했어요. 네트워크를 확인하세요.');return}
     const solo=c.members.length===1;
-    gate(head('함께 볼 사람 연결')+(solo?'<p>연결하면 소득과 모은 돈의 합계, 찜, 메모를 서로 봐요.</p><div id="ticket"></div><button id="issue">새 초대 링크 만들기</button>':'<p><b id="peerWho"></b></p><p>내 돈과 직장은 바로 저장되고 상대에게는 합계만 보여요. 함께 정한 값을 바꿀 때만 상대에게 물어요.</p>')+
+    gate(head('함께 볼 사람 연결')+(solo?'<p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div><button id="issue">새 초대 링크 만들기</button>':'<p><b id="peerWho"></b></p><p>내 돈과 직장은 바로 저장되고 상대에게는 합계만 보여요. 함께 정한 값을 바꿀 때만 상대에게 물어요.</p>')+
     '<button id="ccl" class="pri">닫기</button><button id="cx1">'+(solo?'이 공간에서 나가기':'연결 끊기')+'</button>'+(solo?'<button id="cx2" class="red">내 자료 지우고 나가기</button>':''));
     if($i('peerWho')){const n=String(c.names?.[c.members.find(x=>x!==u)]||'').trim();$i('peerWho').textContent=n?n+' 님과 연결돼 있어요.':'상대와 연결돼 있어요. 상대 계정에 이름이 없어요.'}
     if(solo&&codeOK(c.code))showTicket(c.code);
@@ -3685,7 +3690,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.548.3389565fdbcf';
+  const installed='v105.549.8d4b2f61c9e3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3796,7 +3801,7 @@ window.alert=m=>{
     <details name="ftr"><summary>광고·제휴</summary><p>'광고' 표시가 붙은 내용은 광고주가 비용을 내고 올린 것입니다. 추천 순위와 등급은 광고와 관계없이 같은 기준으로 계산합니다.<br><b>중개소 매물 광고</b> 매물의 내용과 거래 책임은 표시된 중개사무소에 있습니다. 사무소 이름·대표자·등록번호·연락처를 함께 표시합니다.<br><b>대출 정보</b> 공개된 상품 요건을 정리한 참고 자료이며, 특정 상품의 판매·중개가 아니고 수수료를 받지 않습니다.</p></details>
     </footer>
 </main>
-<nav class="bnav tabs" role="tablist" aria-label="주요 화면"><button class="tab" role="tab" id="tb-apt" aria-selected="false" data-tab="apt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></button><button class="tab" role="tab" id="tb-map" aria-selected="false" data-hub="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5zM9 4v13M15 6.5v13"/></svg><span>지도</span></button><button class="tab" role="tab" id="tb-fav" aria-selected="false" data-hub="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg><span>찜</span></button><button class="tab" role="tab" id="tb-week" aria-selected="true" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6"/></svg><span>청약</span></button><button class="tab" role="tab" id="tb-us" aria-selected="false" data-tab="us"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>마이정보</span></button></nav>
+<nav class="bnav tabs" role="tablist" aria-label="주요 화면"><button class="tab" role="tab" id="tb-apt" aria-selected="false" data-tab="apt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></button><button class="tab" role="tab" id="tb-map" aria-selected="false" data-hub="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5zM9 4v13M15 6.5v13"/></svg><span>지도</span></button><button class="tab" role="tab" id="tb-fav" aria-selected="false" data-hub="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 3.5V18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M12 14.2S8.4 12 8.4 9.7A1.9 1.9 0 0 1 12 8.8a1.9 1.9 0 0 1 3.6.9c0 2.3-3.6 4.5-3.6 4.5z"/></svg><span>기록</span></button><button class="tab" role="tab" id="tb-week" aria-selected="true" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6"/></svg><span>청약</span></button><button class="tab" role="tab" id="tb-us" aria-selected="false" data-tab="us"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>마이정보</span></button></nav>
 
 
 <dialog id="sheet" aria-labelledby="s-title"><div class="sh" id="sh"></div></dialog>
@@ -4045,7 +4050,7 @@ function homeHeadTop(){
  };
  requestAnimationFrame(go);for(const t of [250,800,1600,2600])setTimeout(go,t)
 }
-const NAVSEL='#sf0 [type=submit],[data-setrg],[data-takesg],[data-path=area],[data-fdmap],#pfh,#pfv,[data-memo],#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-mgo],[data-marea],#homeDlg [data-near],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
+const NAVSEL='#sf0 [type=submit],[data-setrg],[data-takesg],[data-path=area],[data-fdmap],#pfh,#pfv,#afok,#matchEdit,#matchMap,#matchBack,#matchMore,[data-match],[data-tab],[data-mgo],[data-marea],#homeDlg [data-near],[data-bgo],[data-my],[data-vsgo],[data-avw],[data-sht],[data-why-see],[data-msee],[data-mbud],[data-rsv-open],[data-rsv-back],[data-myed],#mnb,.bnav,[data-apt],[data-aptm],a[href]';
 document.addEventListener('click',e=>{const epoch=++touchEpoch,t=e.target.closest?.('button,[role=button]');if(!t||t.closest(NAVSEL))return;
   const dlg=document.querySelector('#sheet[open]'),y=scrollY,ds=dlg?[dlg.scrollTop,$('sh').scrollTop]:null;
   const fix=()=>{if(dlg){if(Math.abs(dlg.scrollTop-ds[0])>40)dlg.scrollTop=ds[0];if(Math.abs($('sh').scrollTop-ds[1])>40)$('sh').scrollTop=ds[1]}else if(Math.abs(scrollY-y)>40)scrollTo(0,y)};
@@ -6461,7 +6466,7 @@ function coachNow(){
  if(v==='rank')return RK==='vs'||!RKT.some(t=>t[0]===RK)?(VSL.length<2?{t:VSL.length?'한 곳 더 고르면 비교해 드려요.':'비교할 집을 두 곳 골라 보세요.'}:i===5?{t:'어느 집으로 할지 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
  if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?{t:'이 순서대로 가 보면 돼요.',b:'이 순서로 방문하기',act:'data-path="course"'}:{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력하세요.'};
- if(v==='talk')return {t:soloOn()?'집마다 메모를 남겨 보세요.':'둘만 보는 메모를 남겨 보세요.'};
+ if(v==='talk')return null;
  if(v==='find')return {t:'동네, 역, 단지 이름에 "3억 이하"처럼 조건을 붙여도 돼요.'};
  if(v==='week'||v==='all')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'내 소득과 비교하기',b:'입력하기',act:PRO?'data-myed="s0"':'data-start-home'};
  if(v==='ben')return PRO?{t:'집 살 때 쓰는 혜택부터 확인해 보세요.'}:{t:'조건을 입력하면 받을 수 있는 혜택이 나와요.'};
@@ -6525,7 +6530,8 @@ function navMark(){
  // 지도 화면(mapView)이 떠 있으면 어느 경로로 들어왔든 하단 탭은 '지도'만 켠다.
  const onMap=document.body.classList.contains('mapView')||tab==='apt'&&AVW==='map';
  const v=onMap?'map':tab!=='apt'?{week:'week',all:'week'}[tab]||'us':ASEG==='fav'&&AVW==='list'||['route','talk'].includes(AVW)||AVW==='rank'&&RK==='vs'?'fav':'apt';
- for(const t of ['apt','map','fav','week','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t))
+ for(const t of ['apt','map','fav','week','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t));
+ usDot()
 }
 function fillVs(){
  const have=VSL.filter(id=>APT.some(a=>a.id===id));
@@ -7629,7 +7635,7 @@ function menuOf(el){
  const [a,c]=String(b.dataset.my).split(':');return MENUOF['my:'+(a==='apt'?c:a)]||''
 }
 // 운영자가 끈 기능은 목록에서 빼고, 다른 곳에서 눌러도 열지 않는다. 집을 정하는 데 꼭 필요한 기능은 끌 수 없다.
-const CANOFF=['deal','tax','ben','week','route','talk'];let FOFF=new Set(),menuAt=['',0];
+const CANOFF=['deal','tax','ben','week','route'];let FOFF=new Set(),menuAt=['',0];
 const menuOff=k=>CANOFF.includes(k)&&FOFF.has(k);
 addEventListener('click',e=>{
  const k=menuOf(e.target);if(!k)return;
@@ -8589,7 +8595,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.548';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.549';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12073,8 +12079,8 @@ const browseTrail=(()=>{
  const plans=()=>[...document.querySelectorAll('dialog[open]')].reverse().find(d=>!lane.slice(1,index+1).some(l=>l.node===d))||null;
  const homeView=()=>tab==='apt'&&AVW==='list'&&ASEG!=='fav';
  const atHome=()=>homeView()&&!plans();
- // 비교, 방문 순서, 메모는 찜 화면 아래 한 칸이다.
- const favChild=()=>tab==='apt'&&(AVW==='route'||AVW==='talk'||AVW==='rank'&&RK==='vs');
+ // 비교와 방문 순서는 찜 화면 아래 한 칸이다. 기록과 찜은 나란한 화면이다.
+ const favChild=()=>tab==='apt'&&(AVW==='route'||AVW==='rank'&&RK==='vs');
  const favView=()=>({tab:'apt',AVW:'list',ASEG:'fav',RK});
  const inside=()=>document.getElementById('gate')?.hidden===true;
  function show(v,y){
@@ -12213,7 +12219,7 @@ const browseTrail=(()=>{
    else if(top.view){
      if(atHome())dismiss();
      else if(!top.pending){
-       // 찜 화면에서 들어간 비교, 방문 순서, 메모만 찜 아래 한 칸이다. 다른 화면에서 바로 왔으면 그 화면으로 돌아간다.
+       // 찜 화면에서 들어간 비교와 방문 순서만 찜 아래 한 칸이다. 다른 화면에서 바로 왔으면 그 화면으로 돌아간다.
        const child=favChild()&&(!top.at||sameView(top.at,favView())),now=child?favView():nowView();
        if(top.at&&!sameView(top.at,now)&&navigator.userActivation?.hasBeenActive!==false){away(top.at);lane[index].at=now}
        else top.at=now;
@@ -15530,7 +15536,7 @@ function tkRow(c,a){
    ?`<span class="unlisted">${esc(a.n)} · ${size} · 면적 자료 확인 안 됨</span>`
    :`<button type="button" class="tg" data-note-link data-apt="${esc(a.id)}" ${ar?'data-exact-ar="'+ar+'"':''}>${esc(a.n)} · ${size} <span aria-hidden="true">›</span></button>`;
  return `<div class="tk noteRow">${link}<div class="opLine"><span class="who">${title?esc(title):''}${soloOn()?'':(title?' · ':'')+esc(nm(c.uid))}<small>${tWhen(c.at)}</small></span>
- ${me&&c.uid===me?`<button class="del" data-cdel="${esc(c.id)}">지우기</button>`:''}</div>${a?'':`<small class="opSize">${size}</small>`}<p>${escT(c.text)}</p></div>`
+ ${me&&c.uid===me?`<button class="del" data-cdel="${esc(c.id)}">지우기</button>`:''}</div>${a?'':ar?`<small class="opSize">${size}</small>`:''}${usShots(c)}${c.text?`<p>${escT(c.text)}</p>`:''}${usPlace(c)}</div>`
 }
 const drafts=new Map(),opinionForms=new WeakMap();
 function noteState(item,f){
@@ -15636,22 +15642,143 @@ const tkWhy=a=>hearts(a.id).length?'♥':talkOf(a.id).length?'💬':'추천';
 const tkChip=a=>`<button class="chip sm" data-tkp="${a.id}" aria-pressed="${a.id===TKP}">${esc(a.n.slice(0,10))}<small style="display:inline;margin-left:5px;opacity:.65">${TKQ.trim()?esc((a.rg||'').split(' ').slice(0,2).join(' ')):tkWhy(a)}</small></button>`;
 function tkChips(){const q=TKQ.trim(),L=q?APT.filter(a=>(a.n+' '+(a.rg||'')+' '+(a.st||'')).includes(q)).slice(0,12):TKAUTO;
   return (L.map(tkChip).join('')||'<span class="off">검색 결과 없음</span>')+`<small class="nt" style="width:100%">${q?'검색 결과 '+L.length+'곳':'자동 선택: 찜 · 우리 글 · 오늘 추천 순위'} · 누르면 그 단지로 전환</small>`}
-// 적은 메모가 없으면 찜한 집을 보여 주고, 누르면 그 집의 메모 칸으로 바로 간다.
-function tkStart(more){
- const L=pickedIds().filter(id=>!more||!talkOf(id).length).map(id=>APT.find(a=>a.id===id)).filter(Boolean);
- if(more&&!L.length)return '';
- return L.length?'<p class="nt">'+(more?'아직 메모가 없는 집':'어느 집에 메모할까요?')+'</p><div class="tkStart">'+L.map(a=>'<button type="button" class="x-fd-it" data-memo="'+esc(a.id)+'"><b>'+esc(complexFor(a)?.alias[0]||a.n)+'</b><small>'+esc(rgT(a))+'</small></button>').join('')+'</div>'
-  :'<p class="empty">집을 찜하면 그 집에 메모를 남길 수 있어요.</p><button data-path="next" class="goRide mainGo">추천 집 보기</button>'
+// 둘만의 기록: 글, 사진, 장소(집이나 맛집)를 남긴다. 연결된 두 사람만 읽고, 혼자 쓸 때는 나만 본다.
+// 집에 붙인 기록(item이 apt:…)은 그 집의 단지 창에도 보인다. 집 없는 기록은 item이 us다.
+// 카카오맵 운영 기준: 검색 결과의 이름, 주소, 좌표는 저장할 수 없다. 장소 번호와 사람이 직접 적은 이름만 남긴다(devtalk.kakao.com 152308, 153448).
+const USMAX=3,USALL=200,USPIC=170000,usCache=new Map();
+let USD=null,usMore=20,usAsk=0,usFindT=0;
+const usDraft=()=>{if(!USD||USD.uid!==me||USD.db!==db)USD={uid:me,db,text:'',pics:[],home:null,place:null,alias:'',find:false,q:'',rows:null,busy:'',err:'',id:''};return USD};
+const usPics=c=>(Array.isArray(c.pics)?c.pics:[]).filter(x=>/^[a-z0-9]{6,40}$/.test(x)).slice(0,USMAX);
+const usSeg=on=>'<div class="usSeg" role="group" aria-label="기록과 찜">'+[['talk','기록'],['fav','찜']].map(([k,t])=>'<button type="button" data-hub="'+k+'" aria-pressed="'+(k===on)+'">'+t+'</button>').join('')+'</div>';
+const usShots=c=>{const L=usPics(c);return L.length?'<div class="usShots" data-n="'+L.length+'">'+L.map(id=>'<button type="button" data-shot="'+id+'" aria-label="사진 크게 보기"><img alt="" src="'+(usCache.get(id)||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==')+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+'></button>').join('')+'</div>':''};
+const usPlace=c=>/^\d{3,15}$/.test(c.place||'')?'<a class="usAt" href="https://place.map.kakao.com/'+c.place+'" target="_blank" rel="noopener noreferrer"><b>'+escT(c.alias||'지도에서 고른 곳')+'</b><span>카카오맵 ↗</span></a>':'';
+// 사진은 화면에 들어올 때 한 장씩만 받는다.
+const usSee=window.IntersectionObserver?new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){usSee.unobserve(e.target);usLoad(e.target)}},{rootMargin:'300px'}):null;
+async function usLoad(img){
+ const box=img.closest('[data-shot]'),id=box?.dataset.shot,store=db;if(!id||!store)return;
+ try{
+  const d=(await store.doc('pics/'+id).get()).data()?.d;
+  if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
+  if(store!==db)return;
+  usCache.set(id,d);for(const x of document.querySelectorAll('[data-shot="'+id+'"] img')){x.onload=null;x.src=d}
+ }catch{if(box.isConnected){box.classList.add('miss');box.setAttribute('aria-label','사진을 불러오지 못했어요. 눌러서 다시 받기')}}
 }
-document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-memo]'),a=b&&APT.find(x=>x.id===b.dataset.memo);if(!a)return;
- OPEN.add('share-opinion-'+a.id);openHome(a);
- setTimeout(()=>{const f=$('sheet').open&&$('sh').querySelector('.opEditor');if(!f)return;f.closest('details').open=true;f.scrollIntoView({block:'center'});f.querySelector('#tf input')?.focus({preventScroll:true})},60)
+window.X_shot=img=>{img.onload=null;if(usSee)usSee.observe(img);else usLoad(img)};
+addEventListener('hc-notes-paused',()=>{usCache.clear();USD=null});
+// 줄여서 다시 그리면 사진 속 촬영 위치 정보도 함께 빠진다.
+async function usShrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  for(const edge of [1080,800,600]){
+   const k=Math.min(1,edge/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+   for(const q of [.78,.65,.5]){const d=c.toDataURL('image/jpeg',q);if(d.length<=USPIC)return d}
+  }
+  throw Error('big')
+ }finally{URL.revokeObjectURL(url)}
+}
+const usCan=()=>!!(me&&db&&canWrite&&window.hcNoteWriter?.(me));
+// 단지는 내 후보뿐 아니라 이미 받아 둔 지역 전체에서 찾는다.
+const usHomes=()=>{const own=new Set(APT.map(a=>a.id));return [...APT,...Object.values(NATL).flatMap(L=>Array.isArray(L)?L:[]).filter(e=>e.exact&&e.identity&&e.tr?.length&&!own.has(e.id))]};
+const usHome=id=>APT.find(a=>a.id===id)||usHomes().find(a=>a.id===id)||null;
+const usFile=sg=>Object.values(NAT?.d||{}).find(r=>Object.hasOwn(r.sg||{},sg))?.f??null;
+function usRows(){
+ const d=usDraft(),q=d.q.trim(),homes=(q.length>1?usHomes().filter(a=>(a.n+' '+(a.rg||'')).includes(q)).slice(0,4):q?[]:pickedIds().map(id=>APT.find(a=>a.id===id)).filter(Boolean).slice(0,6));
+ const row=(k,b,s)=>'<button type="button" '+k+'><b>'+esc(b)+'</b><small>'+esc(s)+'</small></button>';
+ const L=homes.map(a=>row('data-us-home="'+esc(a.id)+'"',a.n,rgT(a))),R=d.rows;
+ if(q.length>1&&R)L.push(...(R.L||[]).map((x,i)=>row('data-us-place="'+i+'"',x.n,x.a)));
+ const say=q.length<2?(homes.length?'찜한 집':''):!R?'찾는 중이에요':R.fail?'지도 검색에 연결하지 못했어요':!L.length?'찾는 곳이 없어요':'';
+ return (say?'<p role="status">'+say+'</p>':'')+L.join('')
+}
+function usForm(){
+ if(!usCan())return db&&window.hcNotesPaused?.()?'<p class="empty">연결 상대가 바뀌었어요. 새로고침해 주세요.</p>':'';
+ const d=usDraft(),dis=d.busy?' disabled':'',p=pairOn(),x=k=>'<button type="button" class="usX" data-us-drop="'+k+'" aria-label="빼기"'+dis+'>×</button>';
+ return '<form id="usf" class="usBox" aria-busy="'+!!d.busy+'"><textarea rows="2" maxlength="500" aria-label="기록" placeholder="오늘 본 집, 같이 간 맛집"'+(d.busy?' readonly':'')+'>'+esc(d.text)+'</textarea>'+
+ (d.pics.length?'<div class="usPick">'+d.pics.map((s,i)=>'<span><img alt="고른 사진 '+(i+1)+'" src="'+s+'">'+x('p'+i)+'</span>').join('')+'</div>':'')+
+ (d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
+ (d.place?'<div class="usTag"><span>'+esc(d.place.n)+'</span>'+x('place')+'</div><input id="usAlias" maxlength="30" autocomplete="off" aria-label="별명" placeholder="별명 (안 적어도 돼요)" value="'+esc(d.alias)+'"'+dis+'>':'')+
+ (d.find?'<div class="usFind"><input id="usQ" type="search" autocomplete="off" aria-label="집이나 맛집 이름" placeholder="집이나 맛집 이름" value="'+esc(d.q)+'"><div id="usL">'+usRows()+'</div></div>':'')+
+ '<div class="usTools"><label class="usTool"><input id="usFile" type="file" accept="image/*" multiple'+dis+'>사진</label><button type="button" class="usTool" data-us-find aria-expanded="'+d.find+'"'+dis+'>장소</button><button class="usGo"'+dis+'>'+(d.busy||'남기기')+'</button></div>'+
+ (d.err?'<p class="usNote bad" role="status">'+esc(d.err)+'</p>':'')+'<p class="usNote">'+(p?(nm(p)==='상대'?'상대와':esc(String(nm(p)).slice(0,10))+' 님과')+' 나만 봐요':'나만 봐요')+'</p></form>'
+}
+const usDraw=focus=>{const f=$('usf');if(!f)return;f.outerHTML=usForm();if(focus)$(focus)?.focus({preventScroll:true})};
+function usSeenAt(){return Math.max(0,...comments.filter(c=>c.uid!==me).map(c=>+c.at||0))}
+function tkView(){
+ const L=comments.slice().sort((a,b)=>b.at-a.at),A=c=>String(c.item).startsWith('apt:')?usHome(c.item.slice(4)):null;
+ const top=usSeenAt();if(top>store.get('hc-us-seen',0))store.set('hc-us-seen',top);
+ const home=c=>{const id=String(c.item);if(id==='us')return '';const a=A(c);
+  if(a)return '<button type="button" class="usAt" data-note-link '+(APT.includes(a)?'data-apt="'+esc(a.id)+'"':'data-fdeal="'+esc(a.id)+'" data-fsize="'+Number(a.ar||a.tr.at(-1)[1])+'"')+'><b>'+esc(a.n)+'</b><span>'+esc(rgT(a))+' ›</span></button>';
+  if(c.hs&&usFile(c.hs)!=null)return '<button type="button" class="usAt" data-us-open="'+esc(c.id)+'"><b>'+esc(c.hn||'집')+'</b><span>›</span></button>';
+  const n=id.startsWith('apt:')?c.hn||'지금 불러오지 않은 지역의 집':D.find(x=>x.id===id)?.t;return n?'<div class="usAt off"><b>'+escT(n)+'</b></div>':''};
+ const row=c=>{const t=opinionTag(c).title;return '<article class="tk usRow"><div class="opLine"><span class="who">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):t?esc(t):'')+'<small'+(pairOn()||c.uid!==me||t?'':' class="solo"')+'>'+tWhen(c.at)+'</small></span>'+(me&&c.uid===me?'<button class="del" data-cdel="'+esc(c.id)+'">지우기</button>':'')+'</div>'+usShots(c)+(c.text?'<p>'+escT(c.text)+'</p>':'')+home(c)+usPlace(c)+'</article>'};
+ return usSeg('talk')+usForm()+(!pairOn()&&!window.hcLinked?.()&&window.hcOwnsDevice?.()?'<button type="button" class="usMate" data-hub="couple">함께 쓸 사람 초대하기 <span aria-hidden="true">›</span></button>':'')+
+ (L.length?L.slice(0,usMore).map(row).join('')+(L.length>usMore?'<button type="button" class="btn" data-us-more>더 보기</button>':''):'<p class="empty">아직 기록이 없어요</p>')
+}
+// 상대가 새로 남긴 기록이 있으면 아래 메뉴에 점을 찍는다. 처음 켠 때에는 옛 기록을 새것으로 치지 않는다.
+function usDot(){
+ const b=$('tb-fav');if(!b)return;const last=usSeenAt(),seen=store.get('hc-us-seen',null);
+ if(seen===null){if(last)store.set('hc-us-seen',last);return}
+ const on=last>seen&&!(tab==='apt'&&AVW==='talk');b.classList.toggle('hasNew',on);
+ if(on)b.setAttribute('aria-label','기록, 새 기록 있음');else b.removeAttribute('aria-label')
+}
+// 맛집 같은 장소 찾기. 결과는 고르는 동안만 화면에 두고 저장하지 않는다.
+function usSearch(){
+ const d=usDraft(),q=d.q.trim(),n=++usAsk,put=r=>{if(n!==usAsk||USD!==d)return;d.rows=r;const l=$('usL');if(l)l.innerHTML=usRows()};
+ d.rows=null;clearTimeout(usFindT);const l=$('usL');if(l)l.innerHTML=usRows();if(q.length<2)return;
+ usFindT=setTimeout(()=>kkReady().then(sv=>new sv.Places().keywordSearch(q,(L,st)=>put(st===sv.Status.OK?{L:L.filter(x=>/^\d{3,15}$/.test(x.id)).slice(0,6).map(x=>({id:x.id,n:x.place_name,a:x.road_address_name||x.address_name||''}))}:{L:[],fail:st===sv.Status.ERROR}),{size:6})).catch(()=>put({L:[],fail:true})),350)
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest?.('#usf'))return;const d=usDraft();
+ if(t.tagName==='TEXTAREA')d.text=t.value;else if(t.id==='usAlias')d.alias=t.value;else if(t.id==='usQ'){d.q=t.value;usSearch()}
 });
-function tkView(L){
-  const A=id=>APT.find(x=>x.id===id),ours=comments.filter(c=>String(c.item).startsWith('apt:')).map(c=>({c,a:A(c.item.slice(4))||{id:'',n:'지금 불러오지 않은 지역의 집'}})).reverse();
-  return `<h3 class="h3b">${soloOn()?'내 집 메모':'둘만의 메모'}</h3>${ours.map(({c,a})=>tkRow(c,a)).join('')}${tkStart(ours.length>0)}`
-}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='usFile')return;const d=usDraft(),F=[...e.target.files];e.target.value='';if(!F.length||d.busy)return;
+ if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
+ if(comments.reduce((n,c)=>n+usPics(c).length,0)+d.pics.length+Math.min(F.length,USMAX-d.pics.length)>USALL){toast('사진은 '+USALL+'장까지 남길 수 있어요.');return}
+ if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n연결한 상대와 나만 볼 수 있고, 기록을 지우면 함께 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+ const room=USMAX-d.pics.length;let bad=0;d.err='';d.busy='사진 준비 중';usDraw();
+ for(const f of F.slice(0,room))try{d.pics.push(await usShrink(f))}catch{bad++}
+ d.busy='';if(F.length>room)d.err='사진은 한 번에 '+USMAX+'장까지예요.';if(bad)d.err='읽지 못한 사진이 있어요. 다른 사진을 골라 주세요.';
+ if(USD===d)usDraw()
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-us-find],[data-us-home],[data-us-place],[data-us-drop],[data-us-more],[data-us-open],[data-shot]');if(!b)return;
+ if(b.dataset.shot){const id=b.dataset.shot;
+  if(!usCache.has(id)){b.classList.remove('miss');usLoad(b.querySelector('img'));return}
+  const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');g.innerHTML='<button type="button" aria-label="닫기">×</button><img alt="기록 사진">';g.querySelector('img').src=usCache.get(id);
+  g.onclick=()=>g.close();g.onclose=()=>g.remove();document.body.append(g);g.showModal();return}
+ if(b.hasAttribute('data-us-more')){const y=scrollY;usMore+=20;renderApt();scrollTo(0,y);return}
+ // 아직 받지 않은 지역의 집이면 그 지역을 받은 뒤 연다.
+ if(b.dataset.usOpen){const c=comments.find(x=>x.id===b.dataset.usOpen),f=c&&usFile(c.hs);if(f==null)return;b.disabled=true;
+  window.X_fdFile(f).then(ok=>{if(tab!=='apt'||AVW!=='talk')return;const id=String(c.item).slice(4);renderApt();
+   const go=ok&&[...document.querySelectorAll('.usRow .usAt')].find(x=>x.dataset.apt===id||x.dataset.fdeal===id);if(go)go.click();else{b.disabled=false;toast('단지 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')}});return}
+ const d=usDraft(),k=b.dataset.usDrop;if(d.busy)return;
+ if(b.hasAttribute('data-us-find')){d.find=!d.find;d.q='';d.rows=null;usDraw(d.find&&matchMedia('(pointer:fine)').matches?'usQ':'');return}
+ // 기록 하나에는 장소를 한 곳만 붙인다.
+ if(b.dataset.usHome){const a=usHome(b.dataset.usHome);if(!a)return;d.home={id:a.id,n:a.n,sg:String(a.sg||'')};d.place=null;d.alias=''}
+ else if(b.dataset.usPlace){const x=d.rows?.L?.[+b.dataset.usPlace];if(!x)return;d.place=x;d.alias='';d.home=null}
+ if(k==='home')d.home=null;else if(k==='place'){d.place=null;d.alias=''}else if(k)d.pics.splice(+k.slice(1),1);
+ d.err='';if(!k){d.find=false;d.q='';d.rows=null}
+ usDraw(b.dataset.usPlace?'usAlias':'')
+});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='usf')return;e.preventDefault();
+ const d=usDraft(),scope=db,uid=me,text=d.text.trim().slice(0,500),alias=d.alias.trim().slice(0,30);if(d.busy)return;
+ if(!text&&!d.pics.length&&!d.place&&!d.home){e.target.querySelector('textarea').focus();return}
+ // 다시 눌러도 같은 기록이 두 번 생기지 않게 번호를 그대로 쓴다.
+ d.id||=Date.now().toString(36)+Math.random().toString(36).slice(2,8);d.err='';d.busy='저장 중';document.activeElement?.blur();usDraw();
+ try{
+  if(!usCan()||navigator.onLine===false)throw Error('offline');
+  const pics=d.pics.map((x,i)=>({id:d.id+'p'+i,d:x}));
+  await scope.saveSharedNote(d.id,{item:d.home?'apt:'+d.home.id:'us',uid,text,at:Date.now(),...(d.home?{hn:d.home.n,hs:d.home.sg}:{}),...(d.place?{place:d.place.id,...(alias?{alias}:{})}:{}),...(pics.length?{pics:pics.map(x=>x.id)}:{})},pics);
+  for(const x of pics)usCache.set(x.id,x.d);
+  if(USD===d)USD=null;
+  if(uid===me&&scope===db){toast('기록을 남겼어요');if(tab==='apt'&&AVW==='talk')renderApt()}
+ }catch(x){
+  d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
+ }
+});
 // 실거래 순위: 수집할 때 전국 신고 거래로 미리 만들어 둔 것을 읽는다. 검색 횟수나 추정값은 쓰지 않는다.
 let natRank=null,natRankAsk=0,rankAt='전국',rankKind='apt',rankKey='';
 let natNew=null,rankFor='';
@@ -16608,7 +16735,7 @@ function mateHTML(){
  if(was===alone||joined){mateNew=p;store.set('hc-mate',alone+p)}
  if(mateNew!==p)return '';
  const n=nm(p)!=='상대'?nm(p):String(names[p]||'').trim(),W=peerWaits().length;
- return '<button type="button" class="peerPick" data-mate '+(W?'data-path="next"':'')+'><span>'+(n?esc(n)+' 님과':'상대와')+' 연결됐어요<small>'+(W?'상대가 찜한 집이 '+W+'곳 있어요':'이제 찜과 메모를 함께 봐요')+'</small></span><i>'+(W?'보기':'확인')+'</i></button>'
+ return '<button type="button" class="peerPick" data-mate '+(W?'data-path="next"':'')+'><span>'+(n?esc(n)+' 님과':'상대와')+' 연결됐어요<small>'+(W?'상대가 찜한 집이 '+W+'곳 있어요':'이제 찜과 기록을 함께 봐요')+'</small></span><i>'+(W?'보기':'확인')+'</i></button>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mate]');if(!b)return;mateNew='';if(b.dataset.path)setTimeout(()=>{if(tab==='apt'&&AVW==='list')renderApt()},600);else renderApt()});
 function doorsHome(recent,bar,search,note){
@@ -16826,14 +16953,14 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(DIRECTION===7){
    if(vw!=='map'&&vw!=='find')s.__lh=null;
    const nav=s.querySelector('.aseg');
-   if(nav&&!s.querySelector(':scope > .cleanBack')&&(!['list','map','find','guide'].includes(vw)||vw==='list'&&hcIntake))nav.insertAdjacentHTML('afterend',vw==='route'||vw==='talk'||vw==='rank'&&RK==='vs'?'<button class="cleanBack" data-hub="fav">‹　찜</button>':'<button class="cleanBack" data-avw="list">‹　홈</button>');
+   if(nav&&!s.querySelector(':scope > .cleanBack')&&(!['list','map','find','guide','talk'].includes(vw)||vw==='list'&&hcIntake))nav.insertAdjacentHTML('afterend',vw==='route'||vw==='rank'&&RK==='vs'?'<button class="cleanBack" data-hub="fav">‹　찜</button>':'<button class="cleanBack" data-avw="list">‹　홈</button>');
    const form=s.querySelector('#sf0');
    if(hcIntake&&form&&!PRO&&vw==='list'){s.replaceChildren(nav,s.querySelector('.cleanBack'),form)}
   }
   if(ASEG==='fav'&&vw==='list'){
    const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:''}<div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?saved.length>3||VSL.includes(a.id)?`<span class="answer yes">${vsButton(a)}</span>`:'':mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);return
+   s.insertAdjacentHTML('beforeend',`${usSeg('fav')}${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜 <small>${saved.length}곳</small></h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:''}<div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?saved.length>3||VSL.includes(a.id)?`<span class="answer yes">${vsButton(a)}</span>`:'':mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 빼기</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
@@ -16896,11 +17023,9 @@ function chosenHead(){
  const h=comparisonHistory(a);
  return '<section class="chosenHome"><small>정한 집</small><b>'+esc(a.n)+'</b><span>'+esc(rgT(a))+' · <span class="arNb">전용 '+arT(a.ar)+'</span><br>최근 신고 실거래 '+esc(day4(h.label))+(m=>m?'<br><b class="dealCost">'+(typedP(a)?'희망 가격 '+kr(aClass(a).P)+'이면 ':'')+m+'</b>':'')(tab==='apt'&&AVW==='guide'?'':dealMoney(a))+'</span><button type="button" data-path="decide" data-from="'+esc(a.id)+'">확인한 것 다시 보기</button></section>'
 }
-// 찜한 집으로 하는 일은 찜 화면 위에 모은다. 메모는 찜이 없어도 적은 것이 있으면 남긴다.
-const favNotes=()=>comments.filter(c=>String(c.item).startsWith('apt:')).length;
+// 찜한 집으로 하는 일은 찜 화면 위에 모은다. 메모는 바로 옆 "기록"에 있다.
 function favNav(n,rent=0){
- const notes=favNotes(),B=n?[menuOff('route')?null:['방문 순서','data-hub="route"'],menuOff('talk')?null:['메모'+(notes?' '+notes:''),'data-hub="talk"']]
-  :[rent?['방문 체크','data-rentgo="look"']:null,notes&&!menuOff('talk')?['메모 '+notes,'data-hub="talk"']:null];
+ const B=[n?menuOff('route')?null:['방문 순서','data-hub="route"']:rent?['방문 체크','data-rentgo="look"']:null];
  const L=B.filter(Boolean);return L.length?'<div class="favNav" role="group" aria-label="찜한 집으로 할 일">'+L.map(([t,k])=>'<button type="button" '+k+'>'+t+'</button>').join('')+'</div>':''
 }
 // 찜이 한 곳뿐이면 카드 아래에서 다음 집으로 이어 준다.
@@ -17725,7 +17850,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.rk){RK=b.dataset.rk;store.set('hc-rk',RK);renderApt()}
   else if(b.dataset.tkf){TKF=b.dataset.tkf;renderApt()}
   else if(b.dataset.tkp){TKP=b.dataset.tkp;store.set('hc-tkp',TKP);TKQ='';renderApt()}
-  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','지우기'))db.doc('comments/'+b.dataset.cdel).delete().catch(()=>toast('지울 권한이 없어요'))}
+  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','지우기')){const store=db,id=b.dataset.cdel,shots=usPics(comments.find(c=>c.id===id)||{});store.doc('comments/'+id).delete().then(()=>Promise.all(shots.map(x=>store.doc('pics/'+x).delete()))).catch(()=>toast('지우지 못했어요. 연결을 확인해 주세요.'))}}
   else if(b.dataset.rt){
    const id=b.dataset.rt;
    if(!RT.includes(id)&&RT.length>=6){toast('최대 6곳이에요');return}
@@ -18046,7 +18171,7 @@ render();navSize();
     db.doc('meta/ads').onSnapshot(s=>{ADS=s&&s.exists?JSON.parse(JSON.stringify(s.data().list||[])):[];renderApt();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
-    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&c.text&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames()},()=>{});
+    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames()},()=>{});
     render();natInit();
   }catch{render();natInit()}
 })();
@@ -24525,6 +24650,36 @@ html[data-design] body:not(#_):not(#__) .autoBox :is(.tq,.tq i){background:#fff!
 #agenda .nextEntry:not(#_){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 16px;border:1px solid #F1E4DB;border-radius:16px;background:#fff;color:#243048;font:inherit;font-size:15px;font-weight:700;text-align:left}
 #agenda .nextEntry small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#5E5A66;word-break:keep-all}#agenda .nextEntry i{font-style:normal;font-size:14px;color:#A83A16;white-space:nowrap}
 .favRow>.goRide:not(#_):not(#__){margin-top:10px;display:flex;justify-content:center;font-weight:700}
+/* v105.549: 둘만의 기록 */
+.usSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 16px;padding:4px;border-radius:16px;background:#F6F0EB}
+html[data-design] body #p-apt .usSeg button:not(#_){min-height:44px;border:0;border-radius:12px;background:none;box-shadow:none;color:#4E5968;font-size:16px;font-weight:700}
+html[data-design] body #p-apt .usSeg button[aria-pressed=true]:not(#_){background:#fff;color:#243048}
+.usBox{margin:0 0 20px;padding:16px;border:1px solid #F1E4DB;border-radius:20px;background:#fff}
+html[data-design] body #p-apt .usBox :is(textarea,#usAlias,#usQ):not(#_){display:block;box-sizing:border-box;width:100%;margin:0;padding:12px;border:0;border-radius:12px;background:#FAF6F3;color:#243048;font:500 16px/1.5 Pretendard,sans-serif;resize:none}
+html[data-design] body #p-apt .usBox :is(#usAlias,#usQ):not(#_){min-height:48px}
+.usBox #usAlias,.usFind,.usPick,.usTag{margin-top:8px!important}
+.usPick{display:flex;gap:8px}.usPick span{position:relative;width:80px;height:80px}.usPick img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+html[data-design] body #p-apt .usX:not(#_){width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:#4E5968;font-size:20px;line-height:1}
+html[data-design] body #p-apt .usPick .usX:not(#_){position:absolute;top:-8px;right:-8px}.usPick .usX::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;z-index:-1}.usPick .usX{z-index:1}
+.usTag{display:flex;align-items:center;justify-content:space-between;padding:0 0 0 12px;border-radius:12px;background:#FFF1EC;color:#243048;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+.usFind p{margin:10px 2px 4px;font-size:14px;color:#4E5968}
+html[data-design] body #p-apt .usFind #usL button:not(#_){display:block;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:1px solid #F1E4DB;border-radius:0;background:none;box-shadow:none;text-align:left;color:#243048;font-size:15px}
+.usFind #usL :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.usFind #usL small{font-size:13px;color:#4E5968}
+.usTools{display:flex;gap:8px;margin-top:12px}
+html[data-design] body #p-apt .usTools .usTool:not(#_){position:relative;display:grid;place-items:center;min-width:64px;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#FFF1EC;box-shadow:none;color:#A83A16;font-size:16px;font-weight:700;cursor:pointer}
+.usTool input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.usTool:focus-within{outline:3px solid #243048;outline-offset:2px}
+html[data-design] body #p-apt .usTools .usGo:not(#_){flex:1;min-width:0;min-height:48px;border:0;border-radius:14px;background:var(--btn,#C9431F);color:#fff;font-size:16px;font-weight:700}.usGo:disabled{opacity:.65}
+.usNote{margin:10px 2px 0;font-size:14px;color:#4E5968}.usNote.bad{color:#B62638;font-weight:600}
+html[data-design] body #p-apt .usMate:not(#_){display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:-8px 0 12px;padding:0 4px;border:0;background:none;box-shadow:none;color:#A83A16;font-size:15px;font-weight:700}
+.tk.usRow{padding:16px 0;border-bottom:1px solid #F1E4DB;overflow-wrap:anywhere;line-height:1.5}
+.usRow .opLine{display:flex;align-items:center;justify-content:space-between;min-height:44px}.usRow .who{font-size:15px;color:#243048}.usRow .who small{font-size:13px;color:#4E5968}html[data-design] body #p-apt .usRow .who small{margin-left:8px}html[data-design] body #p-apt .usRow .who small.solo{margin-left:0}
+.usRow .del{float:none;min-width:48px;min-height:44px;padding:0;font-size:13px}.usRow p{margin:4px 0 0;font-size:16px;color:#243048;white-space:pre-wrap}
+.usShots{display:grid;gap:4px;margin:4px 0 8px}.usShots[data-n="2"]{grid-template-columns:1fr 1fr}.usShots[data-n="3"]{grid-template-columns:repeat(3,1fr)}
+html[data-design] body .usShots button:not(#_){position:relative;display:block;width:100%;min-width:0;aspect-ratio:1;padding:0;border:0;border-radius:14px;background:#F6F0EB;box-shadow:none;overflow:hidden}html[data-design] body .usShots[data-n="1"] button:not(#_){aspect-ratio:4/3}
+.usShots img{display:block;width:100%;height:100%;object-fit:cover}.usShots .miss::after{content:"다시 받기";position:absolute;inset:0;display:grid;place-items:center;color:#4E5968;font-size:14px}
+html[data-design] body .usAt:not(#_){display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:8px 0 0;padding:8px 12px;border:0;border-radius:12px;background:#FAF6F3;box-shadow:none;color:#243048;font-size:15px;text-align:left;text-decoration:none}.usAt b{min-width:0;word-break:keep-all}.usAt span{flex:none;max-width:50%;font-size:13px;color:#4E5968}
+.usBig{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000}.usBig img{width:100%;height:100%;object-fit:contain}.usBig button{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border:0;border-radius:50%;background:#0008;color:#fff;font-size:26px;line-height:1}
+.bnav .tab.hasNew::before{content:"";position:absolute;top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:#C9431F}
 </style>
 </body>
 </html>
