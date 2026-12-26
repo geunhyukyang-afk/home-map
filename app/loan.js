@@ -100,7 +100,7 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct,kids=0,baby,presale}){
+function offers({price,value,area,villa,office,rural,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct,kids=0,baby,presale}){
   if(hold==='sell'||hold==='keep')first=false;
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
@@ -134,6 +134,8 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     return L
   }
   const D=RULE.v('didimTerm'),B=RULE.v('bogeumTerm');
+  // 수도권 밖 읍·면 가운데 도시지역이 아닌 곳은 100㎡(혼자 명의 70㎡)까지 된다. 도시지역인지는 알 수 없어 한도는 내지 않고 확인하라고만 한다.
+  const wideOff=(lim,more,say=lim+'㎡를 넘는 집이에요')=>rural&&z==='local'&&area<=more?'읍·면은 '+more+'㎡까지 될 수 있어 확인 필요':say;
   const two=kids>=2,rich=u=>(couple||!u.w?people.reduce((s,p)=>s+(p.net||0),0):people.find(p=>p.w===u.w)?.net||0)>ASSET.buy?'순자산이 '+M(ASSET.buy)+'을 넘어요':'';
   // 신혼은 합친 소득이 넘어도 한 사람 소득이 기준 안이면 그 사람 소득만으로 심사받는다.
   const solo=lim=>earners.filter(p=>p.inc<=lim).sort((a,b)=>b.inc-a.inc)[0];
@@ -144,28 +146,28 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   // 신혼가구는 혼인신고 뒤 7년까지다. 넘은 부부는 일반 기준(소득 6천만, 생애최초 7천만, 5억 이하 집, 2억과 2.4억)으로 본다.
   if(couple&&!young){
     const top=first||two?D.incFirst:D.inc,cost=two?D.priceBig:D.price,[rate,band]=didim(total,y);
-    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',units[0],{why:long||rich(units[0])||(total>top?'합친 연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?wideOff(D.area,100):''),
       ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:two?D.limBig:first?D.limFirst:D.lim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band});
   }else if(couple){
     // 생애최초 신혼가구는 금리표가 0.3%p 낮다(하나은행 디딤돌 상품 공시 2026-11-26). 합친 소득이 8,500만을 넘으면 해당 없다.
     const one=total>D.incWed?solo(D.wedOne):null,u=one||units[0],low=first&&!one,rate=one?RULE.v('didim')[3][2][col(y)]+.3:didim(total,y)[0]-(low?.3:0);
-    add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>D.incWed&&!one?'합친 연봉이 '+M(D.incWed)+'을 넘어요':V>D.priceBig?D.priceBig/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+    add('디딤돌','디딤돌 신혼',u,{why:long||rich(units[0])||(total>D.incWed&&!one?'합친 연봉이 '+M(D.incWed)+'을 넘어요':V>D.priceBig?D.priceBig/10000+'억을 넘는 집이에요':big?wideOff(D.area,100):''),
       ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:D.limBig,rate:rate==null?0:pct(rate-off),rule:dti,
       note:one?one.w+' 소득만으로 심사':'소득 '+didim(total,y)[1]+(low?' · 생애최초 신혼 금리':'')});
   }else if(kids>0)for(const u of units){
     const top=first||two?D.incFirst:D.inc,cost=two?D.priceBig:D.price,[rate,band]=didim(u.inc,y);
-    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+    add('디딤돌',two?'디딤돌 2자녀':first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>cost?cost/10000+'억을 넘는 집이에요':big?wideOff(D.area,100):''),
       ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:two?D.limBig:first?D.limFirst:D.lim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의'});
   }else for(const u of units){
     const top=first?D.incFirst:D.inc,[rate,band]=didim(u.inc,y);
-    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.age!=null&&u.age<D.soloAge?'혼자 명의는 만 '+D.soloAge+'세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>D.soloPrice?'혼자 명의는 '+D.soloPrice/10000+'억 이하 집만 돼요':area!=null&&area>D.soloArea?'혼자 명의는 '+D.soloArea+'㎡ 이하만 돼요':''),
+    add('디딤돌',first?'디딤돌 생애최초':'디딤돌 일반',u,{why:long||rich(u)||(u.age!=null&&u.age<D.soloAge?'혼자 명의는 만 '+D.soloAge+'세부터예요':u.inc>top?'연봉이 '+M(top)+'을 넘어요':V>D.soloPrice?'혼자 명의는 '+D.soloPrice/10000+'억 이하 집만 돼요':area!=null&&area>D.soloArea?wideOff(D.soloArea,70,'혼자 명의는 '+D.soloArea+'㎡ 이하만 돼요'):''),
       ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:first?D.soloLimFirst:D.soloLim,rate:rate==null?0:pct(rate-off),rule:dti,note:'소득 '+band+' · 혼자 명의',check:u.age==null?'만 '+D.soloAge+'세부터라 생년월일 확인 필요':''});
   }
 
   // 신생아 특례. 금리는 처음 5년만이고 그 뒤에 오르므로 five로 알린다.
   if(kids>0&&baby)for(const u of units){
     const why0=babyWhy(earners,total),rate=NB.find(([c])=>total<=c)?.[1][col(y)];
-    add('디딤돌','신생아 특례 디딤돌',u,{why:long||rich(u)||why0||(V>D.babyPrice?D.babyPrice/10000+'억을 넘는 집이에요':big?D.area+'㎡를 넘는 집이에요':''),
+    add('디딤돌','신생아 특례 디딤돌',u,{why:long||rich(u)||why0||(V>D.babyPrice?D.babyPrice/10000+'억을 넘는 집이에요':big?wideOff(D.area,100):''),
       ltv:first&&local?D.ltvFirstLocal:D.ltv,cut:room,free:spare,lim:D.babyLim,rate:rate==null?0:pct(rate-off),rule:dti,note:'처음 5년 금리',five:true});
   }
 

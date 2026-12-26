@@ -172,3 +172,9 @@ test('집값의 70%가 딱 떨어질 때 끝자리 오차로 100만이 줄지 �
   const o = require('../app/loan.js').offers({ price: 45000, value: 45000, area: 59, villa: true, zone: 'cap', sg: '41281', people: [{ w: '가', inc: 9000, age: 40 }], first: false, bankRate: 5, day: '2026-12-27' });
   require('assert').equal(o.find(x => x.kind === '은행').amt, 31500);
 });
+
+test('수도권 밖 읍·면의 85㎡ 넘는 집은 디딤돌이 안 된다고 하지 않고 확인하라고 한다', () => {
+  const at = (x, inc = 5000) => require('../app/loan.js').offers({ price: 25000, value: 25000, zone: 'local', sg: '26710', couple: true, first: true, people: [{ w: '가', inc, age: 40 }, { w: '나', inc: 0, age: 40 }], bankRate: 5, day: '2026-12-27', ...x }).find(o => o.kind === '디딤돌').why;
+  const A = require('assert');
+  A.match(at({ area: 95, rural: true }), /확인 필요/); A.match(at({ area: 95 }), /85㎡를 넘는/); A.match(at({ area: 101, rural: true }), /85㎡를 넘는/); A.equal(at({ area: 80, rural: true }), '');
+});
