@@ -27,3 +27,8 @@ test('기록을 지우거나 탈퇴하면 사진도 지운다',()=>{
 test('아래 메뉴는 기록이고, 찜은 그 안에서 연다',()=>{
  const nav=cut('<nav class="bnav','</nav>');A.ok(nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'));A.ok(html.includes("${usSeg('fav')}")&&html.includes("usSeg('talk')+usForm()"));
 });
+test('하트는 지금 연결된 두 사람의 것만 세고, 자기 기록에 누른 것은 세지 않는다',()=>{
+ const f=new Function('me','window',cut('const usLikes=','const usHeart=')+';return usLikes')('a',{hcPairMember:u=>u==='b'});
+ A.deepEqual(f({uid:'a',like:{b:5,a:3,old:9}}),[['b',5]]);A.deepEqual(f({uid:'b',like:{a:0}}),[]);A.deepEqual(f({uid:'b',like:{a:7}}),[['a',7]]);A.deepEqual(f({uid:'b'}),[]);
+ A.ok(cut('async function detach(','await fdb.runTransaction').includes("['like.'+u]:FV().delete()"),'탈퇴하면 하트도 거둔다');
+});
