@@ -73,6 +73,7 @@ const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache
 const one=want.length===1,cleanURL=()=>link(location.href,...want);
 if(one){document.title='이 집 어때요? · 이집볼까';document.querySelector('h1').textContent='이 집 어때요?';box.className='one'}
 const nearHTML=h=>h.near?' · '+nb(esc(h.near)):'';
+const sizeSay=h=>'전용 '+pyT(h.size)+' ('+sizeN(h,homes)+'\u2060㎡)';
 function card(h,i){
  const fl=h.p&&(h.p.floor?(h.p.floor<0?'지하 '+-h.p.floor:h.p.floor)+'층이':'')+' 팔린 값',at=h.p&&day(h.p.day)+' 계약'+(h.p.direct?' · 직거래':h.p.many?' · 같은 날 최고':'');
  if(h.wait)return '<section class="home bad"><p role="status">불러오고 있어요.</p></section>';
@@ -81,7 +82,7 @@ function card(h,i){
  // 한 집만 볼 때는 견줄 줄이 없으므로 모르는 줄을 뺀다.
  const row=(t,v)=>one&&!v?'':'<div><dt>'+t+'</dt><dd>'+(v?esc(v):'<i>모름</i>')+'</dd></div>';
  return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'<span data-near>'+nearHTML(h)+'</span></p><p class="was">'+esc(fl.trim())+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p><p class="must">'+(mustLive(h)?'<b>2년 실거주 의무</b> '+nb('토지거래허가구역'):'')+'</p>'+
-  '<dl>'+row('넓이','전용 '+pyT(h.size)+' ('+sizeN(h,homes)+'\u2060㎡)')+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
+  '<dl>'+row('넓이',sizeSay(h))+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
   '<div class="vote" role="group" aria-label="'+esc(h.name)+' 의견">'+['볼까','뺄까'].map(v=>'<button type="button" data-i="'+i+'" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div></section>'
 }
 // 불러오는 집이 있으면 답이 아직 정해지지 않았으므로 보내기를 켜지 않고, 이미 적힌 답 글은 그대로 둔다.
@@ -118,6 +119,8 @@ async function near(i){
 function put(i){
  const v=box.children[1-i]?.querySelector('.vote'),at=v?.getBoundingClientRect().top;
  box.children[i].outerHTML=card(homes[i],i);
+ // 면적을 어디까지 적을지는 두 집을 견주어 정하므로, 먼저 나온 집의 글자도 다시 맞춘다.
+ homes.forEach((h,j)=>{const e=h.p&&box.children[j]?.querySelector('dl dd');if(e)e.textContent=sizeSay(h)});
  if(v&&at>=0&&at<innerHeight)scrollBy(0,v.getBoundingClientRect().top-at)
 }
 async function again(i){

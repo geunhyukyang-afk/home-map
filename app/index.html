@@ -3699,7 +3699,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.557.c1307140d357';
+  const installed='v105.558.e3713d25f919';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6427,6 +6427,8 @@ function rentGuideJob(k){
 function rentGuideHTML(k){
  const {S,i,job,t,go}=rentGuideJob(k),left=window.X_rentLeft?.()||'';window.hcStep?.(job.no??i,k);const head=t+' 구하기 '+(i+1)+'/'+S.length;
  if(guideFold())return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
+ // 아직 시작하지 않았으면 매매처럼 물음과 단추만 보인다.
+ if(i===0)return '<section class="guide one" aria-label="다음 할 일"><h2>'+esc(job.t)+'</h2><button type="button" class="go" '+job.act+'>'+job.b+'</button></section>';
  return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header><ol class="way">'+
   S.map((s,j)=>'<li class="'+(s.skip?'skip':s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+s.act+'><i aria-hidden="true"></i>'+s.name+(s.skip?'<small>안 함</small>':s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
   '<div class="job"><i aria-hidden="true">'+hubIcon(job.ic)+'</i><div><h2>'+esc(job.t)+'</h2><p>'+esc(job.gain)+'</p></div></div><button type="button" class="go" '+job.act+'>'+job.b+'</button>'+(i>2&&left?'<div class="jobAlso"><button type="button" '+go('look')+'>체크\u00a0'+left.replace(/ /g,'\u00a0')+'\u00a0· 이어서\u00a0체크하기</button></div>':'')+'</section>'
@@ -8605,7 +8607,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.557';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.558';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16817,7 +16819,7 @@ function doorsHome(recent,bar,search,note){
  const askTop=ask&&!settled&&!firstRun(),way=firstRun()||PRO?.own||askTop&&guideJob().i===0?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
- if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+window.hcPlacement('main')+note+'</section>';
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+window.hcPlacement('main')+(window.X_rentHome?.(kind)?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>';
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
  const wayTop=!personal||!!settled||!!peerAsks(),pickOn=!firstRun()&&!!PRO;
  homeInfo=(pick?'<section class="hdSec"><h3>추천 기준</h3><p>'+reason+'</p>'+(L=>L.length?'<p>순위는 앞의 것부터 비교하고, 작은 차이는 같게 봐요. '+L.map(k=>PSAY[k]).join(', ')+' 안이에요.</p>':'')(prioGet().filter(k=>PSAY[k]))+'<p>비슷한 집보다 비싸게 팔린 집과 1·2층 값이라 싸 보이는 집은 뒤로 보내요.</p>'+(t=>t?'<p>‘가장’은 '+esc(t)+' 비교한 말이에요.</p>':'')(chosenRows.find(x=>x.scope)?.scope)+trustRule()+'</section>':'')+
@@ -16940,7 +16942,7 @@ function hcHome(){
  const trip=step('route',pairOn()?'두 사람 출근길 비교':'출근길 확인','단지 선택 후 도착 시각 입력','data-avw="find"');
  const set=step('calculator','내 조건 입력하기','모은 돈과 연봉으로 계산','data-start-home');
  const check=step('notebook-pen','방문 전 체크리스트','집을 볼 때 확인할 것들','data-avw="guide"');
- const note='<p class="hcnote">'+natFresh(undefined,true)+'<br>지금 나온 매물의 호가와는 달라요.</p>';
+ const note='<p class="hcnote">'+natFresh(undefined,true)+'</p>';
  if(DIRECTION===7)return doorsHome(recent,bar,search,note);
  const plans=['',search+hero+bar([4,1,5,7])+examples+note,search+bar([4,1,5,7])+hero+examples+note+trip,hero+search+bar([1,4,2,7])+trip+examples+note,hero+bar([0,6,4,7])+examples+note+set+trip,hero+bar([4,3,5,7])+search+check+trip+examples+note,search+hero+set+bar([0,3,4,7])+examples+note];
  return `<section id="firstHome" aria-label="${topics[v]}">${plans[v]}</section>`;
@@ -24649,7 +24651,7 @@ html[data-design] body #x-fd-dlg details[data-k=sf-pickmore] .dealNav:not(#_):no
 html[data-design] body :is(#sheet,#x-fd-dlg) :is(.moneyLine,.fitLine).mn:has(.mnPick)+.putPrice:not(#_):not(#__):not(#___){position:relative;z-index:1;margin:-56px 14px 12px auto}
 html[data-design] body :is(#sheet,#x-fd-dlg) .contractHead:not(#_):not(#__):not(#___){padding-bottom:6px!important}
 .x-fd .pickSay{margin:4px 0 12px;font-size:20px;font-weight:800;color:#243048}
-.guide.one h2{margin:0 0 14px!important}
+.guide.one h2{margin:0 0 14px!important}body{min-height:100vh;min-height:100dvh;box-sizing:border-box}
 #firstHome .topHome :is(.ownAsk,.topFill){position:relative;z-index:1}.ownAsk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}.ownAsk>b{font-size:14px;font-weight:500;white-space:nowrap;letter-spacing:-.03em}
 .topBtns{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:12px}
 html[data-design] body #p-apt #firstHome .topBtns button:not(#_):not(#__){min-height:52px;padding:0 6px;border:0;border-radius:16px;font-size:16px!important;font-weight:700;letter-spacing:-.03em;white-space:nowrap}@media(max-width:350px){.wideSay{display:none}html[data-design] body #p-apt #firstHome.slimHome .topBud:not(#_){padding-right:32px;font-size:14px!important;letter-spacing:-.02em}}
