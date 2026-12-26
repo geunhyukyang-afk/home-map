@@ -3690,7 +3690,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.549.8d4b2f61c9e3';
+  const installed='v105.550.49da78a0dade';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8595,7 +8595,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.549';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.550';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -11258,9 +11258,10 @@ function topLine(a,v=needIn(a)){
   (o.st==='own'||!o.sub&&o.st!=='ask'?'':'<p class="topAns '+o.st+'"><b>'+o.t+'</b>'+(o.sub?'<span>'+o.sub+'</span>':'')+'</p>')+(o.st==='own'||o.st==='chk'&&ownAsk()?ownAskHTML():'')+(o.miss?'<button type="button" class="topFill" data-myed="s0">'+esc(o.miss)+' 입력하기</button>':'')
 }
 // 추천 목록의 한 집: 어떤 집인지 한 줄, 필요한 돈 한 줄. 예산 내가 아니면 그 까닭을 옆에 적는다.
+// 조건은 목록 제목 옆에 한 번만 적는다. 줄마다 되풀이하지 않고 색만 뺀다.
 function rowLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K);if(!x||x.ask)return needLine(a,v);const o=ansOf(a,v,x);
- return ansWhat(a,v,1)+'<p class="rowNeed">'+(o.st==='ask'?'':'<span class="nb">필요한 '+myM()+' <b>'+kr(o.need)+'</b></span> ')+(o.st==='own'?'':'<span class="rowSt '+o.cls+'">'+o.t+'</span>')+'</p>'
+ return ansWhat(a,v,1)+'<p class="rowNeed">'+(o.st==='ask'?'':'<span class="nb">필요한 '+myM()+' <b>'+kr(o.need)+'</b></span> ')+(o.st==='own'?'':'<span class="rowSt '+o.cls+'">'+o.t.replace('이 값이면 ','')+'</span>')+'</p>'
 }
 function needLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x)return '';
@@ -16429,11 +16430,11 @@ function sumText(){
  if(!rows.length){toast('현재 공유할 추천 단지가 없어요');return ''}
  return '[이집볼까 · 추천 후보]\n'+rows.map(({a},i)=>visitLine(a,i)).join('\n')
 }
-// 받은 사람이 링크를 열지 않아도 어떤 집의 언제 값인지 알 수 있게, 신고된 거래 한 건을 계약일, 층, 출처와 함께 적는다.
+// 받은 사람이 링크를 열지 않아도 어떤 집의 언제 값인지 알 수 있게, 신고된 거래 한 건을 달, 층, 출처와 함께 세 줄로 적는다. 값은 링크에 보이는 것과 같은 거래다.
 function homeText(a,url){
- const s=plainSale(a);
- return [complexFor(a)?.alias[0]||a.n,rgT(a)+' · 전용 '+arT(a.ar)+(a.yr?' · '+parseInt(a.yr)+'년 준공':''),
-  s?'최근 실거래 '+s.text:'',s?'국토교통부 신고 자료예요. 지금 나온 매물의 값은 아니에요.':'',url].filter(Boolean).join('\n')
+ const p=window.HMCompare?.price(trS(a)),[y,m]=p?p.day.split('.').map(Number):[];
+ return ['이 집 어때? '+[complexFor(a)?.alias[0]||a.n,String(a.rg||'').split(' ').at(-1),a.ar>0?'전용 '+pyN(a.ar)+'평':''].filter(Boolean).join(' · '),
+  p?[p.floor?(p.floor<0?'지하 '+-p.floor:p.floor)+'층이':'',(y===new Date().getFullYear()%100?'':'20'+p.day.slice(0,2)+'년 ')+m+'월에',kr(p.won)+'에',p.direct?'직거래로':'','팔렸어요'].filter(Boolean).join(' ')+' (국토교통부 실거래)':'',url].filter(Boolean).join('\n')
 }
 window.X_shareText=s=>shareText(s);
 async function shareText(s){if(!s)return;try{if(navigator.share){await navigator.share({text:s});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(s);toast('복사했어요. 카톡에 붙여넣으세요')}catch{toast('복사가 안 돼요')}}
@@ -16848,8 +16849,8 @@ function doorsHome(recent,bar,search,note){
   ${slim&&pick?S(`<div class="doorIntro"><h2>${heading}</h2><button type="button" data-hd="prio">순위 정하기</button></div>`):`<div class="doorIntro"><h2>${heading}</h2>${!PRO?'<button type="button" data-aff="1">조건 검색</button>':pick?'<button type="button" data-hd="prio">순위 정하기</button>':''}</div>`}
   ${S(pick?prioLine():'')}
   ${picks.length>1&&chosenRows.every(r=>r.dear)?'<p class="mixNote">모두 주변 비슷한 집보다 비싸게 팔렸어요. <span class="nb">지금은 기다려도 괜찮아요.</span></p>':''}
-  ${top?picks.every(a=>a.id===top.id)?'':'<div class="recTop"><h2 class="recHead">추천 단지</h2><small>호가·KB시세가 실거래와 같을 때 · 참고용</small></div>':slim&&pick&&pickedIds().length?'<h2 class="recHead">추천 집</h2>':''}
-  ${!top&&slim&&pick&&PRO&&aCash()&&!guessOn()?'<p class="slimFoot"><span class="nb">지금 매물이 아니라</span> <span class="nb">국토교통부 실거래예요</span><br>'+dots(['세금·복비 포함',(L=>L.length?'대출 연 '+(L[0]===L.at(-1)?L[0]:L[0]+'~'+L.at(-1))+'%, 30년':'')([...new Set(picks.map(a=>{const v=needIn(a);return needAt(a,v.P,v.K)?.r||0}).filter(Boolean))].sort((a,b)=>a-b))].filter(Boolean).map(t=>'<span class="nb">'+t+'</span>'))+'</p>':''}
+  ${top?picks.every(a=>a.id===top.id)?'':'<div class="recTop"><h2 class="recHead">추천 단지</h2><small>호가·KB시세가 실거래와 같을 때 · 참고용</small></div>':slim&&pick&&pickedIds().length?'<div class="recTop"><h2 class="recHead">추천 집</h2><small>호가·KB시세가 실거래와 같을 때 · 참고용</small></div>':''}
+  ${!top&&slim&&pick&&PRO&&aCash()&&!guessOn()?'<p class="slimFoot"><span class="nb">국토교통부 실거래예요</span><br>'+dots(['세금·복비 포함',(L=>L.length?'대출 연 '+(L[0]===L.at(-1)?L[0]:L[0]+'~'+L.at(-1))+'%, 30년':'')([...new Set(picks.map(a=>{const v=needIn(a);return needAt(a,v.P,v.K)?.r||0}).filter(Boolean))].sort((a,b)=>a-b))].filter(Boolean).map(t=>'<span class="nb">'+t+'</span>'))+'</p>':''}
   ${pick?`<div class="doorTrack" role="region" aria-label="추천 단지" tabindex="0">
     ${picks.map((a,i)=>top?.id===a.id?'':slim?slimCard(a,i):`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
       ${lead(a,chosenRows[i].odd?oddKind(a)+' 값만 예산 내':chosenRows[i].tag)}
@@ -17860,7 +17861,8 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.shareHome){
     const a=b.closest('#x-fd-dlg')?window.X_dealHome(b.dataset.shareHome):APT.find(v=>String(v.id)===b.dataset.shareHome);
     const link=a&&window.catalogLinkTarget(window.catalogLinkURL({home:catalogId(a),area:a.sg,size:a.ar}));
-    if(link)shareText(homeText(a,window.catalogLinkURL(link)));
+    // 받은 사람이 가입 없이 볼까, 뺄까로 답할 수 있는 화면(compare.html)을 보낸다. 만들 수 없을 때만 단지 링크.
+    if(link)shareText(homeText(a,window.HMCompare?.link(new URL('./',location.href).href,link)||window.catalogLinkURL(link)));
     else toast('단지 식별 정보를 확인하지 못했어요.')
   }
   else if(b.dataset.nextDate){
