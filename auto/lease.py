@@ -45,10 +45,11 @@ def offices(code,towns,facts):
     return lots,names
 
 def kind(rows,name):
-    """이 단지로 볼 수 있는 자료가 모두 임대면 'p'(공공)나 'r', 모두 그 밖이면 '', 모르거나 엇갈리면 None."""
-    forms={r['form']=='임대' for r in rows}
-    if len(forms)!=1:return None
-    if not forms.pop():return ''
+    """이 단지로 볼 수 있는 자료가 모두 임대면 'p'(공공)나 'r', 분양이나 사택이면 '', 모르면 None.
+    혼합은 임대동만 따로 신고된 것일 수 있어 모르는 것으로 본다."""
+    forms={r['form'] for r in rows}
+    if '임대' not in forms and '혼합' not in forms:return ''
+    if forms!={'임대'}:return None
     return 'p' if any(r.get('pub') for r in rows) or PUBLIC.search(name) else 'r'
 
 def unsold(code,homes,year,lot={},hist=Path('app/hist'),facts=Path('app/facts')):
