@@ -15,6 +15,8 @@ test('링크에는 공개 단지 번호, 시군구 번호, 면적만 담기고 �
 test('같은 집 두 번, 잘못된 번호, 없는 면적은 링크를 만들지 않고 읽지도 않는다', () => {
   A.equal(C.link(base, one, one), ''); A.equal(C.link(base, one, null), ''); A.equal(C.link(base, one, { ...two, size: undefined }), ''); A.equal(C.link(base, one, { ...two, home: 'legacy' }), '');
   A.ok(C.link(base, one, { ...one, size: 84.9 }));
+  // 만드는 쪽과 읽는 쪽의 면적 상한이 같다
+  A.equal(C.link(base, one, { ...two, size: 1501 }), ''); A.equal(C.read(C.link(base, one, { ...two, size: 1500 }))[1].size, 1500);
   for (const bad of ['', '?a=x&b=y', '?a=n0d20815-41463-0&b=n0d20815-41463-59', '?a=<img>&b=1']) A.ok(C.read('https://e.com/c' + bad).some(x => !x));
 });
 

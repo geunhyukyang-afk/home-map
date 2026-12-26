@@ -4,13 +4,14 @@
 'use strict';
 const ID=/^(n(?:[0-9a-f]{7}|[0-9a-f]{32}))-(\d{5})-(\d{1,4}(?:\.\d{1,6})?)$/;
 // 링크 만들기. h는 {home,area,size}. 두 집이 모두 온전할 때만 만든다.
+const sizeOk=n=>n>0&&n<=1500;
 const part=h=>h&&h.home+'-'+h.area+'-'+Number(h.size);
 function link(base,a,b){
- const A=part(a),B=part(b);if(!ID.test(A)||!ID.test(B)||A===B||!(a.size>0&&b.size>0))return '';
+ const A=part(a),B=part(b);if(!ID.test(A)||!ID.test(B)||A===B||!sizeOk(+a.size)||!sizeOk(+b.size))return '';
  const u=new URL('compare.html',base);u.search='';u.hash='';u.searchParams.set('a',A);u.searchParams.set('b',B);return u.href
 }
 function read(href){
- const q=new URL(href).searchParams,L=['a','b'].map(k=>{const m=ID.exec(q.get(k)||'');return m&&+m[3]>0&&+m[3]<=1500?{home:m[1],area:m[2],size:+m[3]}:null});
+ const q=new URL(href).searchParams,L=['a','b'].map(k=>{const m=ID.exec(q.get(k)||'');return m&&sizeOk(+m[3])?{home:m[1],area:m[2],size:+m[3]}:null});
  if(L[0]&&L[1]&&part(L[0])===part(L[1]))L[1]=null;
  return L
 }
