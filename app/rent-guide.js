@@ -1,5 +1,5 @@
 /* 전세와 월세를 구하는 화면. 여는 법: window.openRent('find'|'look'|'terms')
-   맞는 곳    신고된 전월세 계약(app/rent) 가운데 적은 예산 안의 새 계약을 단지마다 모은다. 지금 나온 매물이 아니다.
+   맞는 곳    신고된 전월세 계약(app/rent) 가운데 적은 예산 내 새 계약을 단지마다 모은다. 지금 나온 매물이 아니다.
    방문 체크  집마다 확인한 것과 고칠 곳을 적는다. 고칠 곳은 특약의 입주 전 수리 문구로 이어진다.
    특약       상황에 맞는 문구와 이유. 법무부 주택임대차표준계약서에 있는 것과 흔히 쓰는 예시를 나눠 적는다.
    금액과 지역은 이 기기(hc-rent)에만 둔다. 방문 체크와 찜, 고른 특약은 계정에도 저장한다(표시의 rent-h:집, rent-f:찜, rent-c). 계약 준비 화면의 전세와 월세 순서는 window.HMRent로 넘긴다.
@@ -430,7 +430,7 @@ async function search(){
  const go=dlg.querySelector('[data-fold]');if(go){go.disabled=true;go.textContent=S.sg.length?'맞는 곳 보기':'지역을 먼저 골라 주세요'}
  const say=(t,p='')=>{out.innerHTML='<div class="say"><b>'+t+'</b>'+(p?'<p>'+p+'</p>':'')+'</div>'};
  if(b.bad){say('금액을 다시 확인해 주세요');return}
- if(!b.dep||wol&&!b.mon){say(wol?'보증금과 월세를 입력해 주세요':'보증금을 입력해 주세요','예산 안에서 실제 계약된 곳을 찾아 드려요.');return}
+ if(!b.dep||wol&&!b.mon){say(wol?'보증금과 월세를 입력해 주세요':'보증금을 입력해 주세요','예산 내에서 실제 계약된 곳을 찾아 드려요.');return}
  if(wol&&b.left<=0){say('대출 이자가 한 달 예산을 넘어요','대출 금액이나 월세 한도를 바꿔 주세요.');return}
  if(!S.sg.length){say('어느 지역에서 찾을까요?','시군구를 세 곳까지 고를 수 있어요.');return}
  if(!view.keep)say('신고된 계약을 찾고 있어요');
@@ -462,7 +462,7 @@ async function search(){
   if(!have.some(x=>Object.keys(x.d.d).length)){say('신고된 '+tn+' '+KIND[S.k]+' 계약이 없어요','다른 지역이나 집 종류로 찾아 보세요.');out.insertAdjacentHTML('beforeend',src);return}
   near.sort((p,q)=>wol?Math.max(0,p.last[3]-b.left)*200+Math.max(0,p.last[2]-b.dep)-Math.max(0,q.last[3]-b.left)*200-Math.max(0,q.last[2]-b.dep):p.last[2]-q.last[2]);
   const n=near[0];
-  say('예산 안에서 계약된 곳이 없어요',lim+' 기준이에요.'+(n?' 가장 가까운 계약은 '+esc(n.name?.[1]||'이름 확인 안 됨')+' 전용 '+sqm(n.ar)+', '+price(n.last,wol)+'이에요.':''));
+  say('예산 내에서 계약된 곳이 없어요',lim+' 기준이에요.'+(n?' 가장 가까운 계약은 '+esc(n.name?.[1]||'이름 확인 안 됨')+' 전용 '+sqm(n.ar)+', '+price(n.last,wol)+'이에요.':''));
   out.insertAdjacentHTML('beforeend',src);return
  }
  view.list=L;view.wol=wol;view.shown=view.keep?view.shown:8;view.keep=0;
@@ -484,7 +484,7 @@ function more(from){
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
   return `<article class="hit" data-hit="${from+i}"><h4>${esc(title(h.name))}</h4><small>${esc(where(h))}</small>${/임대|행복주택/.test(title(h.name))?'<small class="limit">입주 자격이 필요할 수 있어요.</small>':''}
-  <strong>${price(h.last,wol)}</strong><p>${day4(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 안':'계약 '+h.of+'건 중 '+h.n+'건 예산 안'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${oddSay(h.odd)}<p class="sale"></p><div class="acts">${heart(favId(S.k,S.type,h.c,h.ref),'data-like="'+(from+i)+'"')}<button type="button" data-one="${from+i}">자세히 보기</button></div></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  <strong>${price(h.last,wol)}</strong><p>${day4(h.last[0])} 계약 · ${floor(h.last[1])} · ${h.n===h.of?'계약 '+h.n+'건 모두 예산 내':'계약 '+h.of+'건 중 '+h.n+'건 예산 내'}</p>${h.top?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${oddSay(h.odd)}<p class="sale"></p><div class="acts">${heart(favId(S.k,S.type,h.c,h.ref),'data-like="'+(from+i)+'"')}<button type="button" data-one="${from+i}">자세히 보기</button></div></article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */
@@ -562,7 +562,7 @@ function cmpSay(a,b){
   +f.name?.[2]>+o.name?.[2]&&['y',f.name[2]-o.name[2]+'년\u00a0늦게\u00a0지었어요']].filter(Boolean);
  const L=[[a,good(a,b)],[b,good(b,a)]],only=same&&S.k===a.k&&!B.bad&&B.dep>0&&(!wol||B.mon>0)&&fits(a)!==fits(b)?fits(a)?a:b:null;
  const top=only?null:['m','d','a','y'].map(k=>L.map(([f,g])=>[f,g.find(x=>x[0]===k)]).find(x=>x[1])).find(Boolean);
- const head=only?nm(only)+'만 예산 안이에요':top?nm(top[0])+(/^[md]$/.test(top[1][0])?'의 ':' 쪽이 ')+top[1][1]:'금액과 면적이 비슷해요';
+ const head=only?nm(only)+'만 예산 내예요':top?nm(top[0])+(/^[md]$/.test(top[1][0])?'의 ':' 쪽이 ')+top[1][1]:'금액과 면적이 비슷해요';
  return '<div class="say"><b>'+head+'</b>'+L.map(([f,g])=>{const t=g.filter(x=>x!==top?.[1]).map(x=>x[1]);return t.length?'<p>'+nm(f)+': '+t.join(', ')+'</p>':''}).join('')+'</div>'
   +[a,b].filter(f=>ratio(f)>90).map(f=>'<p class="saleLine bad">'+nm(f)+': 전세금이 매매가의 '+ratio(f)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>').join('')
 }
