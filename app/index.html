@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.529.262a997d94db';
+  const installed='v105.530.7dab6caec19d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4442,7 +4442,7 @@ const monthNear=(L,mine)=>{
  })
 };
 const monthRow=e=>{
- const fit=noticeFits(e.x)&&downSure(e.x),tag=fit?['예산 내',e.open?'on':'']:e.open?['오늘 접수','on']:null;
+ const ok=noticeFits(e.x),fit=ok&&downSure(e.x),tag=fit?['예산 내',e.open?'on':'']:ok&&(APW.fit||monthScope()==='fit')?['계약금 확인 필요','']:e.open?['오늘 접수','on']:null;
  return `<button type="button" class="mcRow" data-open="${esc(e.x.id)}"><span class="mcBody"><b>${esc(e.x.t)}</b><small>${esc(e.lab)}${e.till?' · '+P(e.till).getDate()+'일까지':''} · ${esc(e.x.reg)}</small></span>${tag?`<em class="${tag[1]}">${tag[0]}</em>`:''}</button>`
 };
 // 날짜는 같은 모양으로 적고, '오늘'은 그날 묶음 머리에 한 번만 붙인다.
@@ -4859,7 +4859,7 @@ function allNow(){
   const yOf=x=>{const f=nextStep(x);return (f?f[1]:x.s[0][1]).slice(0,4)};
   // 분양가가 나온 공고 가운데 "자금 계획"에서 살 수 있다고 나온 것만 먼저 보인다.
   const sale=DSORT==='end'&&(wide||!APW.fit)&&!savedView&&hasMoney()&&!guessOn()?live.filter(x=>!outC(x)&&x.price&&actionable(x)):[],fitSet=new Set(sale.filter(x=>{try{return !!money(x)?.fit}catch{return false}}));
-  const fitRows=fitSet.size?'<h3 class="fitHead">예산 내 분양 공고 <small>'+fitSet.size+'건</small></h3>'+[...fitSet].map(r).join('')+(live.length>fitSet.size?'<h3 class="fitHead">그 밖의 공고</h3>':''):sale.length?'<p class="nt">접수가 남은 분양 '+sale.length+'건은 지금 예산을 넘어요.</p>':'';
+  const fitRows=fitSet.size?[['예산 내 분양 공고',true],['계약금 확인 필요',false]].map(([t,k])=>{const L=[...fitSet].filter(x=>downSure(x)===k);return L.length?'<h3 class="fitHead">'+t+' <small>'+L.length+'건</small></h3>'+L.map(r).join(''):''}).join('')+(live.length>fitSet.size?'<h3 class="fitHead">그 밖의 공고</h3>':''):sale.length?'<p class="nt">접수가 남은 분양 '+sale.length+'건은 지금 예산을 넘어요.</p>':'';
   let py='';const byYear=x=>{if(DSORT!=='end')return r(x);const y=yOf(x);const h=y!==py?`<div class="yr">${y}년</div>`:'';py=y;return h+r(x)};
   const lout=live.filter(outC),lin=live.filter(x=>!outC(x)&&!fitSet.has(x));
   const noLive=savedView?(xs.length?'':'<p class="empty">표시할 관심 공고가 없어요.</p>'):wide?'':'<p class="empty">'+(rentPick()?'지금 새로 신청할 임대 공고는 없어요':'조건에 맞는 공고가 없어요')+'</p>';
@@ -5047,15 +5047,15 @@ function money(x){
   const good=rows.filter(r=>!r.over&&r.ok&&r.downOk);
   return {rows,good,fit:good[0]||null,cheap:rows.slice().sort((p,q)=>p.P-q.P)[0]};
 }
-const mlab=r=>r.over?['예산 넘음','hot']:!r.downOk?['계약금 부족','hot']:r.ok?(r.sure?['예산 내','done']:['계약금 비율 확인 필요','']):r.short>0?[won(r.short)+' 부족','hot']:['월 상환액 초과','hot'];
+const mlab=r=>r.over?['예산 넘음','hot']:!r.downOk?['계약금 부족','hot']:r.ok?(r.sure?['예산 내','done']:['계약금 확인 필요','']):r.short>0?[won(r.short)+' 부족','hot']:['월 상환액 초과','hot'];
 function moneyFold(x){
   const mn=money(x);if(!mn)return '';
   if(mn.unknown)return fold('money','자금 계획','<p class="off">분양가 공개 후 계산</p>','분양가 미정');
   const m=MO(),h=hasMoney(),r0=mn.rows[0];
   const head=h?`<p class="off" style="font-size:13px;margin-bottom:6px">지금 ${won(m.save)}${r0.mon?` → 입주 때(${r0.mon}개월 뒤) 약 ${won(r0.cash)}`:''} · ${downSure(x)?'계약금 '+(noticeTerms[x.id]?noticeTerms[x.id].down+'%는 ':'')+'곧 필요':'계약금 비율 확인 필요(10%로 추정)'}</p>`:`<p class="off" style="font-size:13px;margin-bottom:6px">'마이' 탭에 모은 돈을 입력하면 가능 여부까지 계산해요</p>`;
-  const body=mn.rows.map(r=>{const[l,c]=h?mlab(r):r.over?['예산 넘음','hot']:r.sure?['예산 내','go']:['계약금 비율 확인 필요',''];const b=r.best;
+  const body=mn.rows.map(r=>{const[l,c]=h?mlab(r):r.over?['예산 넘음','hot']:r.sure?['예산 내','go']:['계약금 확인 필요',''];const b=r.best;
     return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="pp"><b>${esc(r.k)} ${won(r.P)}</b><span class="lab ${c}">${esc(l)}</span></div><div class="fx" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px"><div><span>${esc(b.n)}</span><b>${won(b.amt)}</b></div><div><span>월 상환액 · 연 ${b.r}%</span><b>${won(b.pay)}</b></div><div><span>필요한 내 돈</span><b>${won(b.need)}</b></div></div></div>`}).join('');
-  const f=mn.fit||mn.cheap,pk=h?mlab(f):f.over?['예산 넘음','hot']:f.sure?['예산 내','go']:['계약금 비율 확인 필요',''];
+  const f=mn.fit||mn.cheap,pk=h?mlab(f):f.over?['예산 넘음','hot']:f.sure?['예산 내','go']:['계약금 확인 필요',''];
   return fold('money','자금 계획',head+body+`<small style="display:block;margin-top:8px;color:var(--sub);font-size:13px">소득·혼인 기준 최저 금리 대출 · 30년 원리금균등, 취득세·등기비 포함 추정 · 금리 근사치</small>`,pk[0],pk[1]);
 }
 // ── 받을 수 있는 혜택 매칭 ──
@@ -8520,7 +8520,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.529';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.530';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9147,7 +9147,7 @@ function mfold(x){
   if(!PRO)return '';
   const jeon=x.cat==='임대';if(jeon&&x.kind!=='전세')return '';if(!jeon&&!x.price)return '';
   const inp=jeon||!x.price.some(([,v])=>eok(v));
-  const p=mqPick(x),pk=!p?['입력 필요','']:p.q.cash?(p.q.best.ok?(p.jeon||downSure(x)?['가능','done']:['계약금 비율 확인 필요','']):[won(-p.q.best.gap)+' 부족','hot']):['필요 '+won(p.q.best.need),'go'];
+  const p=mqPick(x),pk=!p?['입력 필요','']:p.q.cash?(p.q.best.ok?(p.jeon||downSure(x)?['가능','done']:['계약금 확인 필요','']):[won(-p.q.best.gap)+' 부족','hot']):['필요 '+won(p.q.best.need),'go'];
   return fold('money',jeon?'전세 자금 계산':'자금 계산',(inp?`<label class="pf" style="max-width:240px">${jeon?'보증금':'분양가'} (억, 공고문 보고)<input id="mp-in" data-id="${x.id}" inputmode="decimal" value="${esc(MP[x.id]||'')}" placeholder="예: ${jeon?'2.5':'5'}" style="background:var(--soft)"></label>`:'')+`<div id="mq">${mqHTML(x)}</div>`,pk[0],pk[1]);
 }
 // ── 세금·대출 한도(2026.12 기준 근사) ──
