@@ -29,7 +29,7 @@ def below(rows,today,days=30):
         if not before or not 0<=(today-day(latest)).days<=days or len({s[2] for s in last})>1:continue
         high=max(before,key=lambda s:(s[2],s[0]));now=min(last)
         if now[2]<high[2]:yield area,now,high
-BEST=(lambda r:(-r[7],-r[5],r[0])),(lambda r:(-abs(r[5]),r[0]))
+BEST=(lambda r:(-r[5],-r[7],r[0])),(lambda r:(-abs(r[5]),r[0]))
 def within(rows,price,order,top=10):
     """Enough rows to name the first `top` complexes under any price ceiling: a row is dropped only when
     `top` complexes that rank above it cost no more, because no ceiling can then bring it into the list."""
@@ -37,6 +37,9 @@ def within(rows,price,order,top=10):
     for r in sorted(rows,key=order):
         if len({k[0] for k in kept if price(k)<=price(r)})<top:kept.append(r)
     return kept
+def bulk(dates):
+    """One filing of many homes at once (a builder's lot, a company's purchase): over half of five or more sales on one day."""
+    return len(dates)>=5 and max(collections.Counter(dates).values())*2>len(dates)
 def affordable(places,today,top=10):
     """Per region only; the app merges regions itself. Every area counts, not just the widest move of a complex."""
     lists=collections.defaultdict(list)
@@ -47,7 +50,7 @@ def affordable(places,today,top=10):
             if gap:lists[sd,kind,'up' if gap>0 else 'dn'].append([i,n,rg,sg,area,gap,list(last),list(prev)])
         for area,last,high in below(rows,today):lists[sd,kind,'pk'].append([i,n,rg,sg,area,last[2]-high[2],list(last),list(high)])
         recent=[r[3] for r in rows if 0<=(today-day(r[3])).days<30]
-        if not recent or not villa and max(r[0] for r in rows)<TINY:continue
+        if not recent or bulk(recent) or not villa and max(r[0] for r in rows)<TINY:continue
         # A busy complex is affordable through its cheapest area, by that area's own latest ordinary sale.
         latest={}
         for area,price,floor,when,direct in rows:
@@ -72,10 +75,10 @@ def build(places,today,counted,top=10):
             for area,last,high in below(rows,today):
                 gap=last[2]-high[2]
                 if 'pk' not in best or gap<best['pk'][5]:best['pk']=[i,n,rg,sg,area,gap,list(last),list(high)]
-        # Ranked by the number of days with a contract, so one bulk filing on a single day does not lead the list.
+        # Ranked by the number of sales. A complex sold in bulk on one day is left out, or it would lead the list.
         recent=[r[3] for r in rows if 0<=(today-day(r[3])).days<30] if counted else []
         tiny=not villa and max((r[0] for r in rows),default=0)<TINY
-        if recent and not tiny:best['vol']=[i,n,rg,sg,0,len(recent),max(recent),len(set(recent))]
+        if recent and not tiny and not bulk(recent):best['vol']=[i,n,rg,sg,0,len(recent),max(recent),len(set(recent))]
         for key,row in best.items():
             for where in ('전국',sd):lists[where,kind,key].append(row)
     out={}
