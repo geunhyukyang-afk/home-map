@@ -26,6 +26,9 @@ test('호가 줄은 KB시세와의 차이와 까닭 하나를 적고, 비슷해�
  assert.strictEqual(say(42500,40500,flat(42400)),'KB시세보다 2000만 높아요 · 이 단지 실거래도 높아요');
  assert.strictEqual(say(39000,41000,flat(41000)),'KB시세보다 2000만 낮아요 · 이 단지 실거래보다 낮아요');
  assert.strictEqual(say(39000,41000,flat(39000)),'KB시세보다 2000만 낮아요 · 이 단지 실거래도 낮아요');
+ assert.strictEqual(say(48000,41000,flat(46500)),'KB시세보다 7000만 높아요 · 이 단지 실거래도 높아요','차이의 대부분이 실거래에서 온다');
+ assert.strictEqual(say(34000,41000,flat(35500)),'KB시세보다 7000만 낮아요 · 이 단지 실거래도 낮아요');
+ assert.ok(kbw(48000,41000,flat(46500)).d.some(x=>x.includes('5500만 높아요')&&x.includes('1500만 높아요')));
  assert.strictEqual(say(41500,41000,flat(41000)),'KB시세와 비슷해요 (+500만) · 이 단지 실거래도 비슷해요');
  assert.strictEqual(say(41000,41000,flat(39000)),'KB시세와 같아요 · 이 단지 실거래보다 높아요');
  assert.strictEqual(say(41000,41000,[]),'KB시세와 같아요 · 최근 실거래 없음');
