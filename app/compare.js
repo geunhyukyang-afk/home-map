@@ -1,0 +1,96 @@
+// 집 두 곳 비교 링크(compare.html). 로그인 없이 열리고, 받은 사람의 기기나 서버에 아무것도 저장하지 않는다.
+// 주소에는 공개 단지 번호, 시군구 번호, 전용면적만 담는다. 그 밖의 값이 붙어 있어도 읽지 않는다.
+(function(root){
+'use strict';
+const ID=/^(n(?:[0-9a-f]{7}|[0-9a-f]{32}))-(\d{5})-(\d{1,4}(?:\.\d{1,6})?)$/;
+// 링크 만들기. h는 {home,area,size}. 두 집이 모두 온전할 때만 만든다.
+const part=h=>h&&h.home+'-'+h.area+'-'+Number(h.size);
+function link(base,a,b){
+ const A=part(a),B=part(b);if(!ID.test(A)||!ID.test(B)||A===B||!(a.size>0&&b.size>0))return '';
+ const u=new URL('compare.html',base);u.search='';u.hash='';u.searchParams.set('a',A);u.searchParams.set('b',B);return u.href
+}
+function read(href){
+ const q=new URL(href).searchParams,L=['a','b'].map(k=>{const m=ID.exec(q.get(k)||'');return m&&+m[3]>0&&+m[3]<=1500?{home:m[1],area:m[2],size:+m[3]}:null});
+ if(L[0]&&L[1]&&part(L[0])===part(L[1]))L[1]=null;
+ return L
+}
+const won=n=>{n=Math.round(n);const e=Math.floor(n/10000),r=n%10000;return e?e+'억'+(r?'\u00a0'+r.toLocaleString('ko-KR')+'만':''):r.toLocaleString('ko-KR')+'만'};
+const day=d=>'20'+d;
+const ago=(m,now=new Date())=>{const d=new Date(now.getFullYear(),now.getMonth()-m,now.getDate());return [d.getFullYear()%100,d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.')};
+// 앱의 계산 기준(basisOf)과 같다: 여섯 달 안의 중개 거래가 먼저, 없으면 직거래까지. 같은 날 여러 건이면 높은 값.
+function price(tr,now){
+ const T=(tr||[]).filter(t=>t&&t[2]>0&&/^\d\d\.\d\d\.\d\d$/.test(t[0])),last=L=>L.reduce((d,t)=>t[0]>d?t[0]:d,'');
+ if(!T.length)return null;
+ const N=T.filter(t=>!t[3]),L=N.length&&last(N)>=ago(6,now)?N:T,d=last(L),D=L.filter(t=>t[0]===d),top=D.reduce((a,b)=>b[2]>a[2]?b:a);
+ return {won:top[2],day:d,floor:top[1],direct:D.every(t=>t[3]),many:new Set(D.map(t=>t[2])).size>1}
+}
+// 신고된 이름이 지번이나 건물 구분뿐이면 앱처럼 동 이름과 종류를 붙인다.
+function nameOf(a,ty){
+ let n=String(a.n||'').replace(/&amp;/g,'&').replace(/&lt;/g,'〈').replace(/&gt;/g,'〉').replace(/-0\)$/,')');
+ if(/\[.*(?:\(주\)|주식회사).*\]$/.test(n))n=n.replace(/\s*\[[^[]*\]$/,'');
+ if(/^\(?\d[\d\-]*\)?$|^(?:주건축물|부속건축물)|^제?\s*\d+\s*동$|\s\d[\d\-]*\s*공동주택/.test(n.trim()))n=String(a.rg||'').split(' ').at(-1)+' '+(a.jb||n.replace(/[()]/g,''))+' '+ty;
+ return n
+}
+function homeOf(a,size,ty,now){
+ const rows=[[a.ar,a.tr],...(a.sz||[]).filter(Array.isArray).map(z=>[z[0],z[4]])],tr=rows.find(r=>r[0]===size)?.[1],p=price(tr,now);
+ const base={name:nameOf(a,ty),rg:String(a.rg||''),size,ty};
+ return p?{...base,p,yr:a.yr>1900?parseInt(a.yr):0,hh:a.hh>0?a.hh:0,heat:a.heat?String(a.heat).split(' ·')[0]:'',park:a.park>0?a.park:0,st:a.st||''}:{...base,bad:'size'}
+}
+// 단지 하나 찾기. 작은 시군구 파일을 먼저 보고, 없으면 그 시도의 나머지 파일을 차례로 본다.
+async function find(t,get,now){
+ const pick=(L,ty)=>{const a=Array.isArray(L)&&L.find(x=>x.id===t.home&&x.sg===t.area);return a?homeOf(a,t.size,ty,now):null};
+ const index=await get('index'),def=Object.values(index?.d||{}).find(r=>r.sg&&Object.hasOwn(r.sg,t.area));
+ if(!def)return {bad:'home'};
+ const small=await get('sg/'+t.area),hit=pick(small,'아파트');if(hit)return hit;
+ for(const [k,ty] of [...(small?[]:[['','아파트']]),['u','아파트'],['v','빌라'],['uv','빌라'],['o','오피스텔']]){const h=pick(await get(k+def.f),ty);if(h)return h}
+ return {bad:'home'}
+}
+const sizeT=v=>'전용 '+v+'㎡';
+function answer(homes,votes,url){
+ const L=homes.map((h,i)=>votes[i]?votes[i]+': '+h.name+' ('+sizeT(h.size)+')':'').filter(Boolean);
+ return L.length?'[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url:''
+}
+const api={link,read,price,find,answer,won,day,sizeT};
+if(typeof module!=='undefined')module.exports=api;
+root.HMCompare=api;
+if(typeof document==='undefined'||!document.getElementById('cmpPage'))return;
+
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nb=t=>'<span class="nb">'+t+'</span>';
+const want=read(location.href),votes=['',''],box=$('cmpHomes');let homes=[];
+const jobs=new Map();
+// 파일이 없는 것(404)은 빈 것으로 보고, 연결이 끊긴 것은 오류로 알린다.
+const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache',signal:AbortSignal.timeout?.(25000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('net');return r.json()}));return jobs.get(p)};
+const cleanURL=()=>link(location.href,want[0],want[1]);
+function card(h,i){
+ const at=h.p&&day(h.p.day)+' 계약 · '+(h.p.floor?(h.p.floor<0?'지하 '+-h.p.floor:h.p.floor)+'층':'층 모름')+(h.p.direct?' · 직거래':h.p.many?' · 같은 날 최고':'');
+ if(h.bad)return '<section class="home bad"><h2>'+esc(h.name||'집을 찾지 못했어요')+'</h2><p>'+(h.bad==='size'?sizeT(h.size)+' 거래 자료가 없어요.':'링크가 잘못됐거나 자료가 바뀌었어요.')+'</p></section>';
+ const row=(t,v)=>'<div><dt>'+t+'</dt><dd>'+(v?esc(v):'<i>모름</i>')+'</dd></div>';
+ return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p>'+
+  '<dl>'+row('넓이',sizeT(h.size))+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
+  '<div class="vote" role="group" aria-label="'+esc(h.name)+' 의견">'+['볼까','뺄까'].map(v=>'<button type="button" data-i="'+i+'" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div></section>'
+}
+function draw(){
+ box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',votes[b.dataset.i]===b.dataset.v));
+ const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t;$('cmpText').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent=''
+}
+async function start(){
+ $('cmpFail').hidden=true;$('cmpAsk').hidden=true;jobs.clear();
+ box.innerHTML='<p class="wait" role="status">두 집을 불러오고 있어요.</p>';
+ if(!want[0]||!want[1]){box.innerHTML='';fail('링크가 온전하지 않아요.','보낸 사람에게 다시 받아 주세요.',false);return}
+ try{homes=await Promise.all(want.map(t=>find(t,get)))}
+ catch{box.innerHTML='';fail('불러오지 못했어요.','인터넷 연결을 확인해 주세요.',true);return}
+ box.innerHTML=homes.map(card).join('');
+ if(homes.some(h=>h.bad)){fail('비교할 수 없는 집이 있어요.','보낸 사람에게 다시 받아 주세요.',false);box.querySelectorAll('.vote').forEach(v=>v.remove());return}
+ $('cmpAsk').hidden=false;draw()
+}
+function fail(t,s,again){$('cmpFail').hidden=false;$('cmpFail').querySelector('b').textContent=t;$('cmpFail').querySelector('span').textContent=s;$('cmpAgain').hidden=!again;$('cmpFind').className=again?'sub':'main'}
+box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.i;votes[i]=votes[i]===b.dataset.v?'':b.dataset.v;draw()});
+$('cmpAgain').onclick=start;
+$('cmpSend').onclick=async()=>{
+ const text=answer(homes,votes,cleanURL());if(!text)return;
+ if(navigator.share)try{await navigator.share({text});return}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);$('cmpSay').textContent='답을 복사했어요. 카톡에 붙여 넣어 주세요.'}
+ catch{getSelection()?.selectAllChildren($('cmpText'));$('cmpSay').textContent='위 답을 길게 눌러 복사해 주세요.'}
+};
+start()
+})(typeof window!=='undefined'?window:globalThis);
