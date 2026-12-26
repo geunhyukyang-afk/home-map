@@ -80,3 +80,7 @@ assert.strictEqual(P.price(60000,near(['a','b','c'].map(i=>home(i,2023,80000)),8
 assert.strictEqual(P.price(60000,near([...own,far('x',99000,900),far('y',99000,900)]),true).k,'even');
 assert.strictEqual(P.price(60000,near([own[2],far('x',99000,900),far('y',99000,900)]),true).k,'cheap');
 assert.strictEqual(P.price(60000,near([own[2],far('x',99000,1900),far('y',99000,1900)]),true).k,'thin')}
+// 이미 지은 단지의 공고: 이름이 같은 단지의 같은 넓이만, 1년 안의 중개 거래로 본다
+{const H=[home('영등포자이디그니티',2026,0,{ar:84.9087,tr:[['26.05.23',22,223500]]}),home('영등포자이디그니티',2026,0,{ar:84.8353,tr:[['26.06.19',17,220000],['26.07.01',9,1000,1]]}),home('장안솔렌시아6',2021,1)],o=(n,a)=>P.own(H,n,a,at)?.t[2]??null;
+assert.strictEqual(o('영등포자이 디그니티(조합원 취소분)',84.9087),223500);assert.strictEqual(o('영등포자이 디그니티(조합원 취소분)',84),220000);
+assert.strictEqual(o('영등포자이 디그니티',59),null);assert.strictEqual(o('장안 솔렌시아 아파트',84),null);assert.ok(!P.sameName('',''))}
