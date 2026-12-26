@@ -1,4 +1,4 @@
-// v105.485 회귀 확인: 지도 렉(blur 0 · idle 하나) · 직장 핀 무조건 노출(공개 스위치와 분리) · 1탭 보이기 안내
+// v105.485 회귀 확인: 지도 렉(blur 0 · idle 하나) · 직장 핀 맨 앞(가린 직장은 v105.486부터 안 보임) · 1탭 보이기 안내
 // · 지도 시트 기본 추천 매물(잔여금 3줄) · 지역 목록 접기 · 하단 탭 일치 · 시트 하단 여백
 // 실행: node --test tests/map-485.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -43,27 +43,44 @@ test('지도 렉 2: idle 리스너는 하나(합쳐진 핸들러)만 달고, 잠
   A.ok(html.includes("k.event.removeListener(map,'idle',idleOn)"));
 });
 
-test('직장 핀: 돈·직장 공개 스위치(seeW)와 분리해 내·상대 직장 핀을 어느 경로에서든 지도 최상위(z-index)에 보인다', () => {
-  // placesToShow: 직장은 seeW로 거르지 않는다
+test('직장 자리: 상대가 돈·직장 보이기를 끄면 핀·출근길·길찾기 어디에도 내보내지 않는다(v105.486, 운영자 결정)', () => {
   const p = blockFrom('function placesToShow(){', 'async function displayAreas');
-  A.ok(p.includes("for(const w of crew()){const o=officePoint(w);if(o)L.push({w,ll:o,t:name(w)+' 직장',peer:w!==mine})}"));
-  A.ok(!/for\(const w of crew\(\)\)\{if\(!seeW\(w\)\)continue/.test(p));
-  // 직장 핀 CustomOverlay zIndex 4 (집 핀 2, 지역 핀 2, 연결선 0보다 위) + CSS
+  A.ok(p.includes("for(const w of crew()){const o=seenPoint(w);if(o)L.push({w,ll:o,t:name(w)+' 직장',peer:w!==mine})}"));
+  A.ok(html.includes("const seeW=w=>w===iAm()||!(window.hcLinked?.()||window.hcHeartPeer?.()||whoTaken(w))||shOf(w,'inc');"));
+  // 가려졌을 때와 켰을 때, 그리고 내 직장: 실제 식을 돌려 본다
+  const line = (s) => { const i = html.indexOf(s); A.ok(i > 0, s); return html.slice(i, html.indexOf('\n', i)); };
+  const run = (share, me = '가') => new Function('share', 'me', `
+    const window={hcLinked:()=>true},WHO=['가','나'],PRO={work:{가:'가회사',나:'나회사'},wt:{가:{in:'09:00'},나:{in:'08:00'}}},P={가:[37.1,127.1],나:[37.5,127]};
+    const iAm=()=>me,whoTaken=()=>false,shOf=w=>share[w],officePoint=w=>P[w],noJob=()=>false,crew=()=>WHO,commuters=()=>WHO,limOf=()=>60;
+    const tripName=w=>w,tripClock=()=>'08:00',ridePoint=Array.isArray,CM={wloc:P},crowKm=()=>100,trustedRoute=()=>({car:30,real:true}),tripCm=()=>null;
+    ${line('const seeW=')}
+    ${line('const seenPoint=')}
+    ${line('const officeFor=')}
+    ${line('const tripJobs=')}
+    ${line('const tripHid=')}
+    ${line('const farJobs=')}
+    ${line('const autoWork=')}
+    ${line('const aCm=')}
+    return {jobs:tripJobs().map(j=>j.w),hid:tripHid(),far:!!farJobs(),auto:autoWork().length,car:WHO.map(w=>!!aCm({id:1},w)),
+      ride:WHO.map(w=>[officeFor(w),officeName(w),officeTime(w)?.in,officeLim(w)])}`)(share, me);
+  const off = run({ 가: true, 나: false }), on = run({ 가: false, 나: true });
+  A.deepEqual(off.jobs, ['가']); A.deepEqual(off.hid, ['나']); A.equal(off.far, false); A.equal(off.auto, 1);
+  A.deepEqual(off.car, [true, false]); A.deepEqual(off.ride[1], [null, null, undefined, 0]);
+  A.equal(off.ride[0][1], '가회사');
+  A.deepEqual(on.jobs, ['가', '나']); A.deepEqual(on.car, [true, true]); A.equal(on.far, true); A.equal(on.ride[1][1], '나회사');
+  // 나머지 그리는 곳
+  const unit = blockFrom('function unitTrip(x,u){', 'async function drawUnitMap');
+  A.ok(unit.indexOf('!seeW(w)') > 0 && unit.indexOf('!seeW(w)') < unit.indexOf('PRO?.work?.[w]'), '이름을 읽기 전에 막는다');
+  A.ok(html.includes("const pts=WHO.map((w,i)=>[String(i+1)+' '+w,seenPoint(w)])"));
+  A.ok(html.includes('ov+=WHO.map((w,i)=>seeW(w)&&CM.wloc?.[w]?pin('));
+  A.ok(html.includes('commuters().map(seenPoint).filter(Boolean).map(o=>nearSg(o))'));
+  A.ok(html.includes('if(!NX.seeW(w))return'));
+  A.ok(html.includes('points=autoWork();'));
+  // 가린 직장이 지도에 보인다고 말하지 않는다
+  A.ok(!html.includes('직장 위치는 지도에 보이고'));
+  // 핀 겹침 순서는 그대로
   A.ok(html.includes('xAnchor:.5,yAnchor:out?.5:1,zIndex:4}'));
   A.ok(html.includes('body #p-apt .mapResults .goPin{position:relative;z-index:7}'));
-  // 직장 위치를 쓰는 곳들도 seeW와 분리
-  A.ok(html.includes("const tripJobs=()=>PRO?crew().filter(w=>!noJob(w)&&officePoint(w)).map"));
-  A.ok(!html.includes("const autoWork=()=>Object.entries(CM.wloc||{}).filter(([w,p])=>ridePoint(p)&&seeW(w))"));
-  A.ok(!html.includes("return L.length===2&&L.every(([w])=>seeW(w))&&crowKm"));
-  A.ok(html.includes('if(!tripOn()||!window.Trip||noJob(w))return null;'));
-  A.ok(html.includes("const officePoint=w=>!noJob(w)&&typeof PRO?.work?.[w]==='string'")); // 위치 조건은 그대로
-  // 돈 정보는 여전히 seeW로 가려진다
-  A.ok(html.includes("const seeW=w=>w===iAm()||!(window.hcLinked?.()||window.hcHeartPeer?.()||whoTaken(w))||shOf(w,'inc');"));
-  A.ok(html.includes('WHO.filter(w=>inc[w]&&seeW(w))'));
-  A.ok(html.includes("shOf(w,'inc')"));
-  // '직장은 가려져 있어' 문구는 지도·출퇴근에서 사라졌다
-  A.ok(!html.includes('직장은 가려져 있어 지도에 나오지 않아요'));
-  A.ok(html.includes('const tripHid=()=>[];'));
 });
 
 test('공개 안내 띠: 지도와 마이정보 상단에 1탭 [상대에게 보이기] · 상대가 안 켰으면 정직하게 한 줄', () => {
