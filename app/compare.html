@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>어느 집이 좋아요? · 이집볼까</title>
+<meta name="description" content="두 집을 보고 볼까, 뺄까를 골라 주세요">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="어느 집이 좋아요?">
+<meta property="og:description" content="두 집을 보고 볼까, 뺄까를 골라 주세요">
+<meta property="og:image" content="https://geunhyukyang-afk.github.io/home-map/app/icons/share-izip-v66-1200x630.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-brand-v66.png">
+<link rel="stylesheet" href="fonts/pretendard.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#FFFCFA;color:#243048;font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:640px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;font-weight:700}.top img{width:32px;height:32px;border-radius:10px}
+h1{font-size:24px;line-height:1.35;margin:20px 0 16px}p{margin:0}.nb{white-space:nowrap}
+#cmpHomes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);gap:0 10px}
+.wait{grid-column:1/-1;padding:40px 0;text-align:center;color:#5B6472}
+.home{display:grid;grid-template-rows:subgrid;grid-row:span 6;min-width:0;background:#fff;border:1px solid #F1E4DB;border-radius:18px;padding:16px 12px 12px}
+.home h2{font-size:16px;line-height:1.35;margin:0}.rg,.at{font-size:13px;color:#5B6472}.rg{margin-top:4px}
+.won{font-size:20px;font-weight:800;margin-top:12px}.at{margin-top:2px}
+dl{margin:14px 0 0;border-top:1px solid #F1E4DB}dl div{padding:8px 0;border-bottom:1px solid #F7EFE9}
+dt{font-size:12px;color:#5B6472}dd{margin:0;font-weight:600;font-size:14px}dd i{font-style:normal;font-weight:400;color:#5B6472}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+button,a.main,a.sub{font:inherit;font-weight:700;min-height:48px;border-radius:14px;cursor:pointer}
+.vote button{border:1px solid #E3D6CC;background:#fff;color:#243048;padding:0}
+.vote button[data-v="볼까"][aria-pressed=true]{background:#FFF1EC;border-color:#C9431F;color:#A83A16;box-shadow:inset 0 0 0 1px #C9431F}
+.vote button[data-v="뺄까"][aria-pressed=true]{background:#243048;border-color:#243048;color:#fff}
+#cmpText{white-space:pre-line;margin-top:14px;padding:14px;border-radius:14px;background:#fff;border:1px solid #F1E4DB;font-size:14px;user-select:text;overflow-wrap:anywhere}
+.main,.sub{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;padding:12px;text-decoration:none;border:0}
+.main{background:#C9431F;color:#fff}.main:disabled{background:#EFE7E1;color:#5B6472;cursor:default}
+.sub{background:none;color:#243048}
+.note{margin-top:10px;font-size:13px;color:#5B6472;text-align:center}#cmpSay{font-weight:700;color:#A83A16;min-height:20px}
+#cmpFail{margin-top:14px;padding:20px 16px;border-radius:18px;background:#fff;border:1px solid #F1E4DB;text-align:center}#cmpFail b,#cmpFail span{display:block}#cmpFail b{font-size:17px}
+:focus-visible{outline:3px solid #243048;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="cmpPage">
+<div class="top"><img src="icons/icon-192-brand-v66.png" alt="">이집볼까</div>
+<h1>어느 집이 좋아요?</h1>
+<div id="cmpHomes"></div>
+<div id="cmpFail" role="alert" hidden><b></b><span></span><button type="button" id="cmpAgain" class="main">다시 불러오기</button><a id="cmpFind" class="main" href="./">집 찾아보기</a></div>
+<div id="cmpAsk" hidden>
+<p id="cmpText" hidden></p>
+<button type="button" id="cmpSend" class="main" disabled></button>
+<p id="cmpSay" class="note" role="status"></p>
+<p class="note">답은 저장되지 않아요. 직접 보내야 전해져요.</p>
+<p class="note">국토교통부에 신고된 실거래예요. 지금 나온 매물값은 아니에요.</p>
+<a class="sub" href="./">이집볼까 둘러보기</a>
+</div>
+<noscript>화면을 열 수 없어요. 다른 브라우저에서 열어 주세요.</noscript>
+</main>
+<script src="compare.js"></script>
+</body>
+</html>

@@ -1673,7 +1673,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -15574,6 +15574,13 @@ function comparisonHistory(a){
 // 금액은 '억' 뒤나 '~' 뒤에서만 줄을 바꾼다.
 const wonWrap=t=>String(t).replace(/억[\s\u00a0]/g,'억 ').replace(/[\d,]+만원?/g,'<span class="nb">$&</span>');
 const vsRent=new Map();
+const vsAskURL=A=>window.HMCompare?.link(new URL('./',location.href).href,...A.map(a=>({home:catalogId(a),area:a.sg,size:a.ar})))||'';
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-vsask]');if(!b)return;
+ const A=b.dataset.vsask.split(' ').map(id=>APT.find(a=>String(a.id)===id)).filter(Boolean).map(vsPick),url=A.length===2&&A.every(Boolean)?vsAskURL(A):'';
+ if(!url){toast('단지 정보를 확인하지 못했어요. 비교할 집을 다시 골라 주세요.');return}
+ shareText('이 두 집 어때? 볼까, 뺄까 골라 줘.\n'+A.map(a=>'· '+a.n+' (전용 '+a.ar+'㎡)').join('\n')+'\n'+url)
+});
 function vsView(L){
   const ids=VSL.filter(id=>APT.some(a=>a.id===id));
   const selected=ids.map(id=>APT.find(a=>a.id===id)),picked=selected.map(vsPick);
@@ -15612,7 +15619,9 @@ function vsView(L){
      ${pick?`<em>${wonWrap(esc(last(pick)))}</em><small class="vsd">${day4(lastD(pick))}</small>${(()=>{const n=window.X_lowNote(trS(pick)),x=n&&plainSale(pick);return x&&!x.odd?'<small class="vsd">중개로 거래한 최근 값 '+x.text+'</small>':''})()}`:'<small>비교 가격 보류</small>'}
     </div>`
   }).join('')}</div>`;
-  return `${selected.length||LL.length||q?'':`<div class="vse"><b>찜한 집이 두 곳이면 비교할 수 있어요</b><button type="button" class="btn" data-hub="map">집 찾기</button></div>`}${!pending&&A.length>1?vsTell(A)+`<details class="more vsSize" data-k="vs-size"${OPEN.has('vs-size')?' open':''}><summary>면적 바꾸기</summary>${areas()}</details>`:areas()}
+  // 두 집을 가입 없이 보고 답할 수 있는 링크. 공개 단지 번호와 면적만 담는다(compare.js).
+  const ask=pending||A.length<2?'':A.length===2?vsAskURL(A)?'<button type="button" class="goRide mainGo vsAsk" data-vsask="'+A.map(a=>esc(a.id)).join(' ')+'">이 두 집 물어보기</button>':'':'<p class="nt">두 곳만 남기면 링크로 물어볼 수 있어요.</p>';
+  return `${ask}${selected.length||LL.length||q?'':`<div class="vse"><b>찜한 집이 두 곳이면 비교할 수 있어요</b><button type="button" class="btn" data-hub="map">집 찾기</button></div>`}${!pending&&A.length>1?vsTell(A)+`<details class="more vsSize" data-k="vs-size"${OPEN.has('vs-size')?' open':''}><summary>면적 바꾸기</summary>${areas()}</details>`:areas()}
   ${!LL.length&&!q&&!selected.length?'':`<details class="vsp"${window.VSO||selected.length<2?' open':''} ontoggle="window.VSO=this.open"><summary>${selected.length?'＋ 단지 바꾸기·추가하기':'＋ 비교할 단지 고르기'} <small>${selected.length}/3곳</small></summary><p class="vsh">${LL.some(x=>hearts(x.a.id).length)?'찜한 집이 먼저 나와요. ':''}누르면 비교에 들어가요.</p>
    ${heartNotice()}<input class="vsq" type="search" placeholder="단지 이름이나 동네로 찾기" value="${esc(VSQ)}" aria-label="비교할 단지 찾기">
    <div class="vsl">${LL.slice(0,60).map(({a,c})=>{const on=ids.includes(a.id);
