@@ -455,11 +455,13 @@ function collect(have,{lo,hi,dep,left},wol){
    최근 60일 계약만 본다. 목록에 다시 들어온 옛 계약을 새 신고로 세지 않으려는 것이다.
    단지 번호는 동, 지번, 이름으로 만들어 이름이나 지번이 고쳐지면 바뀐다. 그래서 표시는 번호 대신 동, 면적, 계약 내용으로 만든다. */
 const NEWS={},NEWSKEY='hc-rent-news',markOf=(...x)=>{let h=7;for(const c of x.join())h=(h*31+c.charCodeAt())>>>0;return h.toString(36)};
+// 표시 앞에 계약일을 붙인다. 기준을 바꿀 때 전에 본 표시도 60일 동안은 남겨, 자료가 잠깐 빠졌다 돌아온 계약을 새것으로 세지 않는다.
+const keepSeen=(a,b,since)=>{const o={};for(const x of [a,b])for(const [id,n] of Object.entries(x||{}))if(id.slice(0,8)>=since)o[id]=Math.max(o[id]||0,n);return o};
 function freshOf(hits,wol,since,base){
  const w=wol?4:3,cur={},left={...base},L=new Map();
  for(const h of hits)if(!h.set)for(const r of h.ok){
   if(r[0]<since)continue;
-  const id=markOf(h.c,h.name?.[0],h.ar,...r.slice(0,w)),c=r[w+1]||1,n=base?c-(left[id]||0):0;cur[id]=(cur[id]||0)+c;left[id]=Math.max(0,(left[id]||0)-c);
+  const id=r[0]+markOf(h.c,h.name?.[0],h.ar,...r.slice(0,w)),c=r[w+1]||1,n=base?c-(left[id]||0):0;cur[id]=(cur[id]||0)+c;left[id]=Math.max(0,(left[id]||0)-c);
   if(n>0){const k=h.c+h.ref,x=L.get(k);if(!x)L.set(k,{h:{...h,last:r},n});else{x.n+=n;if(r[0]>x.h.last[0])x.h={...h,last:r}}}
  }
  return {cur,L:[...L.values()].sort((p,q)=>q.h.last[0].localeCompare(p.h.last[0]))}
@@ -468,9 +470,9 @@ async function lookNews(k,ask,key){
  const wol=k==='wol',got=await gather(ask.sg,TYPE[ask.type][1],wol);if(got.some(x=>!x.d))return;
  const t=new Date(Date.now()-60*864e5),two=n=>String(n).padStart(2,'0'),since=[two(t.getFullYear()%100),two(t.getMonth()+1),two(t.getDate())].join('.');
  let all={};try{all=JSON.parse(localStorage.getItem(NEWSKEY)||'{}')||{}}catch{}
- const was=all[k]?.v===2&&all[k].key===key?all[k]:null,now=Date.now(),old=!!was&&now-was.at>216e5,base=was?old?was.cur:was.base:null,{hits}=collect(got,ask,wol),{cur,L}=freshOf(hits,wol,since,base);
+ const was=all[k]?.v===3&&all[k].key===key?all[k]:null,now=Date.now(),old=!!was&&now-was.at>216e5,base=was?old?keepSeen(was.base,was.cur,since):was.base:null,{hits}=collect(got,ask,wol),{cur,L}=freshOf(hits,wol,since,base);
  if(Object.keys(cur).length>4000)return;
- try{localStorage.setItem(NEWSKEY,JSON.stringify({...all,[k]:{v:2,key,at:was&&!old?was.at:now,base,cur:was&&!old?was.cur:cur}}))}catch{return}
+ try{localStorage.setItem(NEWSKEY,JSON.stringify({...all,[k]:{v:3,key,at:was&&!old?was.at:now,base,cur:was&&!old?was.cur:cur}}))}catch{return}
  if(L.length&&NEWS[k]?.key===key){NEWS[k].L=L.map(x=>({...x,h:{...x.h,k,type:ask.type}}));document.dispatchEvent(new Event('hc-rent-news'))}
 }
 window.X_rentNews=k=>{
@@ -479,7 +481,12 @@ window.X_rentNews=k=>{
  if(!L){NEWS[k]={key,L:[]};lookNews(k,ask,key).catch(()=>{});return ''}
  return L.length?'<button type="button" class="peerPick" data-hd="rentnews" aria-haspopup="dialog"><span>지난번 뒤 새로 올라온 '+KIND[k]+' 계약 '+L.reduce((s,x)=>s+x.n,0).toLocaleString()+'건<small>'+esc(title(L[0].h.name))+' '+nbw(price(L[0].h.last,k==='wol').replace(/^전세 |^보증금 /,'').replace(' · 월세\u00a0','/'))+(L.length>1?' 외 '+(L.length-1).toLocaleString()+'곳':'')+'</small></span><i>보기</i></button>':''
 };
-window.X_rentNewsList=k=>'<p class="nt" style="margin:0 0 10px">예산 내로 계약된 곳이에요. '+nbw('계약한 날보다')+' '+nbw('늦게 올라올 수 있어요.')+'</p>'+(NEWS[k]?.L||[]).slice(0,30).map(({h},i)=>'<button type="button" class="newsRow" data-hdshut data-rentone="news:'+k+':'+i+'"><span>'+esc(title(h.name))+'<small>'+['전용 '+sqm(h.ar),price(h.last,k==='wol'),day4(h.last[0])+' 계약'].map(nbw).join(' · ')+'</small></span><i>보기</i></button>').join('')+'<p class="favSrc">국토교통부 신고 계약</p>';
+// 서른 곳까지 먼저 보이고 나머지는 단추로 펼친다.
+window.X_rentNewsList=k=>{
+ const L=(NEWS[k]?.L||[]).map(({h,n},i)=>'<button type="button" class="newsRow" data-hdshut data-rentone="news:'+k+':'+i+'"><span>'+esc(title(h.name))+'<small>'+['전용 '+sqm(h.ar),price(h.last,k==='wol'),day4(h.last[0])+' 계약',...(n>1?['새 계약 '+(n-1)+'건 더']:[])].map(nbw).join(' · ')+'</small></span><i>보기</i></button>'),rest=L.splice(30);
+ return '<p class="nt" style="margin:0 0 10px">예산 내로 계약된 곳이에요. '+nbw('계약한 날보다')+' '+nbw('늦게 올라올 수 있어요.')+'</p>'+L.join('')+(rest.length?'<button type="button" class="rankMore" data-newsmore>'+rest.length.toLocaleString()+'곳 더 보기</button><div hidden>'+rest.join('')+'</div>':'')+'<p class="favSrc">국토교통부 신고 계약</p>'
+};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-newsmore]');if(!b)return;const more=b.nextElementSibling;more.hidden=false;b.remove();more.firstElementChild?.focus({preventScroll:true})});
 async function search(){
  const out=dlg?.querySelector('.out');if(!out)return;
  if(S.top?.[S.k]){delete S.top[S.k];save()}

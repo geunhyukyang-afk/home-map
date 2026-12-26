@@ -3701,7 +3701,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.570.17956a84d9f5';
+  const installed='v105.571.eec0e75a8804';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4851,14 +4851,21 @@ document.addEventListener('click',e=>{
 // 계약하고 30일 안에 신고하므로 최근 30일의 거래는 아직 다 모이지 않았을 수 있다.
 // 거래를 세거나 "가장 최근"을 말하는 곳(단지 창의 실거래 흐름, 실거래 순위, 동네 리포트, 싸게 팔린 집, 검색의 거래 많은 단지)에는 이 한 문장을 같은 말로 붙인다.
 const LATE30='최근 30일 거래는 신고 전일 수 있어요.';window.X_late30=LATE30;
+// 고르는 칸에 초점이 있으면 renderApt가 다시 그리지 않으므로 이 상자만 바꾸고 초점을 돌려준다.
+function lowPaint(){
+ const e=document.querySelector('.lowBox');if(!e)return;
+ const at=['sd','sg'].map(k=>'[data-report-'+k+']').find(q=>e.contains(document.activeElement)&&document.activeElement.matches(q));
+ e.outerHTML=lowHTML();if(at)document.querySelector('.lowBox '+at)?.focus({preventScroll:true})
+}
 function lowHTML(){
- const picked=!!(AF.rg.length||NATSEL.length),box=t=>'<section class="rankBox lowBox"><h3>싸게 팔린 집</h3>'+t+'</section>';
+ const picked=!!(AF.rg.length||NATSEL.length),sg=picked||!NAT?'':reportArea(),box=t=>'<section class="rankBox lowBox"><h3>싸게 팔린 집</h3>'+(picked||!NAT?'':areaPick(sg))+t+'</section>';
  if(!NAT)return box('<p class="nt rankWait">불러오는 중이에요.</p>');
- if(!picked)return box('<p class="nt">지역을 고르면 그 지역에서 싸게 신고된 집을 보여 드려요.</p>');
- const want=natWant(),F=pickFiles([...want]),miss=F.filter(r=>!Array.isArray(NATL[r.f]));
+ // 메인에서 고른 지역이 없으면 동네 리포트와 같은 칸에서 고른다.
+ if(!picked&&!sg)return box('');
+ const want=picked?natWant():new Set([sg]),F=pickFiles([...want]),miss=F.filter(r=>!Array.isArray(NATL[r.f]));
  if(miss.length){
   if(miss.some(r=>natFailures.has(r.f)))return box('<p class="nt" role="status">거래 자료를 받지 못했어요.</p><button type="button" class="rankMore" data-low-again>다시 받기</button>');
-  Promise.all(miss.map(r=>readRegion(r.f))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='low')renderApt()});return box('<p class="nt rankWait">불러오는 중이에요.</p>')
+  Promise.all(miss.map(r=>readRegion(r.f))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='low')lowPaint()});return box('<p class="nt rankWait">불러오는 중이에요.</p>')
  }
  return batch(()=>{
   const from=HMPick.dayOf(now,6),since=HMPick.dayOf(now,2),me=PRO&&knowsCash(),L=[];
@@ -4868,10 +4875,10 @@ function lowHTML(){
    if(best)L.push(best)
   }
   const fit=me?L.filter(pickFits):L;fit.sort((p,q)=>q.low.pct-p.low.pct||(p.t[0]<q.t[0]?1:-1));
-  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 집 상태나 층 때문에 쌀 수도 있어요. 누르면 지금 나온 매물을 확인할 수 있어요.</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgT(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span></small><em class="dn">▼ ${kr(y.low.gap)} <small>${y.low.pct}%</small></em><small>이번 ${kr(y.t[2])} · ${day4(y.t[0])} · ${y.t[1]}층</small><small>다른 ${y.low.n}건 가운데 가장 낮은 값 ${kr(y.low.low)}</small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 내에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+'100세대 이상 아파트에서 최근 두 달 사이 중개 거래가, 같은 면적의 여섯 달 다른 거래보다 모두 5% 이상 낮은 곳이에요. 20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요. '+LATE30+' 국토교통부 '+day4(NAT.upd||'')+'</p>')
+  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 집 상태나 층 때문에 쌀 수도 있어요. 누르면 지금 나온 매물을 확인할 수 있어요.</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgT(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span></small><em class="vol">${kr(y.t[2])}</em><small>${day4(y.t[0])} · ${y.t[1]}층</small><small>다른 ${y.low.n}건 중 최저 ${kr(y.low.low)}보다 <span class="nb">${kr(y.low.gap)}(${y.low.pct}%) 낮아요</span></small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 내에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+'100세대 이상 아파트에서 최근 두 달 사이 중개 거래가, 같은 면적의 여섯 달 다른 거래보다 모두 5% 이상 낮은 곳이에요. 20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요. '+LATE30+' 국토교통부 '+day4(NAT.upd||'')+'</p>')
  })
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant()]))natFailures.delete(r.f);renderApt()}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant(),reportArea()]))natFailures.delete(r.f);renderApt()}});
 // 중복 신청 가능 여부 (주택공급에 관한 규칙·LH/SH 공고문 공통 유의사항 기준, 2026.12 확인)
 const DUP=[['분양 청약 (민영·공공분양)',[
  ['o','같은 단지에 특별공급 1건 + 일반공급 1건','특별공급에 당첨되면 일반공급은 자동 제외'],
@@ -8628,7 +8635,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.570';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.571';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15384,7 +15391,7 @@ function gView(){
  if(!GDS[AGD])AGD='buy';
  const key=gdKey(),steps=gdSteps(key),done=gdDone(key),mine=gdMine(key),peer=peerOf(),his=gdPeer(key),info=gdLoc(key),R=HMDeal.flat(steps,done,info,planToday()),n=R.filter(r=>r.done).length,T=HMDeal.todo(R),buy=AGD==='buy';
  const a=buy?APT.find(x=>x.id===chosenId()):null,at=T.length?R.find(r=>!r.done).i:-1,banks=Object.values(info.b),late=R.filter(r=>!r.done&&r.n<0&&(r.due.law||r.due.own)).length;
- if(gdOpen?.key!==key)gdOpen={key,on:new Set(at<0?[]:[steps[at].k])};
+ if(gdOpen?.key!==key)gdOpen={key,on:new Set()};
  const must=CKG[0][1],seen=a?ckOf(me,a.id).filter(i=>must.includes(i)).length:0;
  const tag=r=>{const w=r.done?'':HMDeal.when(r),who=gdWho(r.m.w),L=[w&&`<em class="${r.n<0?'late':r.n!=null&&r.n<=7?'soon':''}">${w}</em>`,r.ing&&!r.done&&r.n!=null&&'<em>하는 중</em>',who&&'<em>'+who+'</em>'].filter(Boolean);return L.join('')};
  const by=r=>{if(!peer||!r.done)return '';const m=HMDeal.has(mine,r.s.k,r.x.k),h=HMDeal.has(his,r.s.k,r.x.k);return '<em class="ok">'+(m&&h?'둘 다 확인':m?'내가 확인':esc(nm(peer))+' 확인')+'</em>'};
@@ -15882,11 +15889,11 @@ function rankHTML(size){
  if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
  // 고른 지역이 바뀌면 그 지역 순위부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
  const home=pickedSd();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
- const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:keys[0][0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
+ const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:(keys.find(([k])=>k!=='new'||freshOf()[1].length>4)||keys[0])[0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
  if(fit&&!natFit)queueMicrotask(fitLoad);
  const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:key==='vol'?byCount(set[key]||[]):set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
- return box('<div class="rankTop"><h3>실거래 순위</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+ return box('<div class="rankTop"><h3>실거래 순위'+(key==='new'?'':' <small class="nb">매매 · 최근 '+natRank.days+'일</small>')+'</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
   '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,rankName(k,n),k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
   (can?'<label class="rankFit"><input type="checkbox" data-rank-fit'+(rankFit?' checked':'')+'><span>예산 내 <small class="nb">'+kr(budgetCap(rankKind))+'까지</small></span></label>':'')+(wait?'<p class="nt rankWait">불러오는 중이에요.</p>':'')+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
@@ -15945,14 +15952,18 @@ function reportTitle(b){
  if(b.up===b.dn)return all+'곳 중 오른 곳과 내린 곳이 '+b.up+'곳씩이에요';
  return '1년 전과 비교한 '+all+'곳 중 '+(b.up>b.dn?b.up+'곳이 더 비싸게':b.dn+'곳이 더 싸게')+' 거래됐어요'
 }
+// 시·도와 시·군·구를 고르는 칸. 동네 리포트와 싸게 팔린 집이 같은 지역을 함께 쓴다.
+function areaPick(sg){
+ const at=Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg))||'';
+ const pick=(attr,name,list,on)=>'<label><span class="srOnly">'+name+'</span><select '+attr+'><option value="">'+name+'</option>'+list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===on?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+ const names=at?Object.entries(NAT.d[at].sg).map(([k,v])=>[k,v[0]||at]).sort((a,b)=>a[1].localeCompare(b[1],'ko')):[];
+ return '<div class="reportPick">'+pick('data-report-sd','시·도',Object.keys(NAT.d).map(k=>[k,k]),at)+pick('data-report-sg','시·군·구',names,sg)+'</div>'
+}
 function reportHTML(size){
  const sg=reportArea();if(size==='mini'&&!sg)return '';
  const box=body=>'<section class="rankBox" data-report-box="'+size+'">'+body+'</section>';
  if(!NAT||!natReport){if(!natReport)queueMicrotask(reportLoad);if(size==='mini')return '<section hidden data-report-box="mini"></section>';return box('<h3>우리 동네 리포트</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
- const at=Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg))||'';
- const pick=(attr,name,list,on)=>'<label><span class="srOnly">'+name+'</span><select '+attr+'><option value="">'+name+'</option>'+list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===on?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
- const names=at?Object.entries(NAT.d[at].sg).map(([k,v])=>[k,v[0]||at]).sort((a,b)=>a[1].localeCompare(b[1],'ko')):[];
- const head='<div class="rankTop"><h3>우리 동네 리포트</h3></div><div class="reportPick">'+pick('data-report-sd','시·도',Object.keys(NAT.d).map(k=>[k,k]),at)+pick('data-report-sg','시·군·구',names,sg)+'</div>';
+ const head='<div class="rankTop"><h3>우리 동네 리포트</h3></div>'+areaPick(sg);
  if(!sg)return box(head+'<p class="nt">동네를 고르면 1년 전과 지금 거래를 비교해 드려요.</p>');
  const kind=k=>'<button type="button" data-report-kind="'+k+'" aria-pressed="'+(k===reportKind)+'">'+(k==='apt'?'아파트':'빌라')+'</button>';
  const b=natReport.d[sg]?.[reportKind],cap=budgetCap(reportKind),L=(b?.rows||[]).slice(0,size==='mini'?3:12);
@@ -15971,7 +15982,7 @@ document.addEventListener('change',e=>{
  const s=e.target;if(!s.matches?.('[data-report-sd],[data-report-sg]')||!s.value)return;
  const sd=s.matches('[data-report-sd]');
  reportSg=sd?Object.entries(NAT.d[s.value].sg).sort((a,b)=>(a[1][0]||'').localeCompare(b[1][0]||'','ko'))[0][0]:s.value;
- store.set('hc-rpsg',reportSg);reportPaint();document.querySelector(sd?'[data-report-sd]':'[data-report-sg]')?.focus({preventScroll:true})
+ store.set('hc-rpsg',reportSg);if(s.closest('.lowBox')){lowPaint();return}reportPaint();document.querySelector(sd?'[data-report-sd]':'[data-report-sg]')?.focus({preventScroll:true})
 });
 const RKT=[['deal','≡','실거래 순위'],['report','✎','동네 리포트'],['low','↓','싸게 팔린 집'],['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
 const RKD={news:['우리 후보 동네에 생긴 일(교통·개발·규제)을 모았어요.',''],up:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 비싸게 팔린 곳을 많이 오른 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','거래 한 건과 비교한 값이라 층과 집 상태만으로도 달라져요.'],dn:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 싸게 팔린 곳을 많이 내린 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','거래 한 건과 비교한 값이에요. 낮은 층이나 직거래였는지 확인해 보세요.'],peak:['지난 3년 중 가장 비쌌던 거래와 비교해 지금 얼마나 싼지예요. 많이 싸진 순서예요.','왜 내렸는지는 이 자료로 알 수 없어요.'],vs:['마음에 드는 단지 2~3곳을 골라서 가격 흐름과 조건을 나란히 봐요.',''],mood:['지금 집을 사려는 사람과 팔려는 사람 중 누가 많은지, 안 팔린 새 집이 얼마나 있는지, 앞으로 새 집이 어디에 얼마나 나오는지예요.','사려는 사람이 적을수록 우리가 값을 깎기 쉬워요.']};
