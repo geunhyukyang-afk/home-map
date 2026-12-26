@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.539.ff0232fb9492';
+  const installed='v105.540.d02a276863fc';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4654,8 +4654,10 @@ const pickCan=(y,P)=>{try{return !!aq(P,y.t[2],aCash(),y.a,false,y.ar).best.ok}c
    당첨은 정해진 일이 아니라서 "넣어 볼 만해요"까지만 말하고, 자격이 모두 안 맞으면 권하지 않는다. */
 // 가장 비슷한 한 집이 비싼 쪽 끝에 있을 수 있어 큰 글에는 그 집과의 차이가 아니라 몇 곳보다 싼지를 적는다.
 const pickMost=v=>{const n=v.k==='cheap'?v.over:v.k==='dear'?v.under:0;return n?v.n+(n===v.n?'곳 모두보다':'곳 중 '+n+'곳보다')+(v.k==='cheap'?' 낮음':' 높음'):''};
+// 대표로 보일 한 집은 분양가와 값이 가장 가까운 거래. 가장 비싼 집을 내세우면 분양가가 실제보다 싸 보이고, 가장 싼 집을 내세우면 비싸 보인다.
+const pickEven=(L,P)=>L.reduce((m,z)=>!m||Math.abs(z.t[2]-P)<Math.abs(m.t[2]-P)?z:m,null);
 function pickTell(x,j){
- const P=j.it.P,v=j.v,twin=v.twin||null,poor=!!j.me&&!j.me.ok,dear=v.k==='dear',buy=j.k==='buy'?(j.fit||[]).filter(pickNearBy):[],y=j.own||(buy.length?buy.find(z=>z.a.id===twin?.a.id)||buy[0]:twin);
+ const P=j.it.P,v=j.v,twin=v.twin||null,poor=!!j.me&&!j.me.ok,dear=v.k==='dear',buy=j.k==='buy'?(j.fit||[]).filter(pickNearBy):[],y=j.own||pickEven(buy.length?buy:twin?v.use:[],P);
  const ask=y&&PICKASK.get(x.id)||0,el=(()=>{try{return PRO?elig(x).r.map(q=>q.st):[]}catch{return []}})(),no=el.length>0&&el.every(t=>t==='no'),yes=el.includes('yes'),open=x.ty==='민영 분양'?'일반공급에 ':'',diff=(d,who)=>who+' '+kr(Math.abs(d))+(d>0?' 낮음':' 높음');
  if(ask){
   const w=HMPick.versus({sale:ask,age:y.age,price:P,home:j.me?pickCan(y,ask):null,notice:j.me?j.me.ok:null}),d=P-ask;
@@ -8557,7 +8559,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.539';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.540';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
