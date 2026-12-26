@@ -75,3 +75,8 @@ assert.strictEqual(P.past([['26.09.02',9,45000],['26.11.02',9,50000]]),null);ass
 // 전용면적이 3㎡ 넘게 다른 집은 값 비교에 세지 않는다
 assert.strictEqual(P.price(60000,near(['a','b','c'].map(i=>home(i,2023,80000)),80.7),true).k,'thin');
 assert.strictEqual(P.price(60000,near(['a','b','c'].map(i=>home(i,2023,80000)),83),true).k,'cheap');
+// 같은 동에 셋이 있으면 먼 단지의 비싼 값으로 싸다고 하지 않는다. 1.5km 밖은 세지 않는다
+{const far=(id,v,d)=>home(id,2023,v,{um:'능곡동',ll:[37.5+d/111195,127]}),own=[home('a',2023,58000),home('b',2023,61000),home('c',2023,72000)];
+assert.strictEqual(P.price(60000,near([...own,far('x',99000,900),far('y',99000,900)]),true).k,'even');
+assert.strictEqual(P.price(60000,near([own[2],far('x',99000,900),far('y',99000,900)]),true).k,'cheap');
+assert.strictEqual(P.price(60000,near([own[2],far('x',99000,1900),far('y',99000,1900)]),true).k,'thin')}

@@ -7,6 +7,7 @@ const YOUNG=10;    // 새 아파트로 함께 볼 지은 햇수
 const FRESH=5;     // 이 안에 지은 단지가 넉넉하면 그것만 센다
 const UNITS=100;   // 이보다 작은 단지는 값이 들쭉날쭉해 세지 않는다
 const REACH=3000;  // 같은 동이 아니어도 동네로 볼 직선거리(m)
+const NEAR=1500;   // 값을 견줄 때는 같은 동 단지가 모자랄 때만 이 거리까지 넓힌다(m)
 const MIN=3;       // 값을 판단할 때 필요한 단지 수
 const MOST=.75;    // 이만큼이 한쪽이면 그쪽으로 본다
 const ROOM=1.05;   // 5% 안쪽 차이는 층과 집 상태, 확장비로도 나므로 싸다거나 비싸다고 세지 않는다
@@ -70,9 +71,10 @@ function past(tr){
 // 값: 새 아파트 단지마다 최근 거래 한 건씩 세어 분양가와 견준다. dear 분양가가 비쌈, cheap 분양가가 쌈, even 섞임, thin 거래 부족
 // 한쪽으로 기울어도 가장 비슷한 한 집(twin)의 값이 같은 쪽이 아니면 even으로 둔다. 화면에 적는 차이(gap)는 늘 이 한 집과의 차이다.
 function price(P,L0,local){
- const L=L0.filter(x=>!(x.gap>CLOSE)),all=L.filter(x=>x.young),fresh=all.filter(x=>x.age<=FRESH),Y=fresh.length>=MIN?fresh:all,within=Y===fresh?FRESH:YOUNG,under=Y.filter(x=>x.t[2]<P/ROOM).length,over=Y.filter(x=>x.t[2]>P*ROOM).length,n=Y.length;
+ // 같은 동에 셋이 있으면 같은 동만, 아니면 1.5km 안까지 본다. 더 멀면 동네 값이 달라 싸다거나 비싸다고 하지 않는다.
+ const L=L0.filter(x=>!(x.gap>CLOSE)),pool=[L.filter(x=>x.same),L.filter(x=>x.same||x.m!=null&&x.m<=NEAR)].map(M=>M.filter(x=>x.young)).find((M,i)=>M.length>=MIN||i),fresh=pool.filter(x=>x.age<=FRESH),Y=fresh.length>=MIN?fresh:pool,within=Y===fresh?FRESH:YOUNG,under=Y.filter(x=>x.t[2]<P/ROOM).length,over=Y.filter(x=>x.t[2]>P*ROOM).length,n=Y.length;
  const old=L.filter(x=>!x.young),oldOver=old.filter(x=>x.t[2]>P*ROOM).length;
- const base={within,n,under,over,old:old.length,oldOver};
+ const base={use:Y,within,n,under,over,old:old.length,oldOver};
  if(!local||n<MIN)return {k:'thin',...base};
  const twin=closest(Y),v=twin.t[2];
  return {k:under/n>=MOST&&v<P/ROOM?'dear':over/n>=MOST&&v>P*ROOM?'cheap':'even',...base,twin,gap:v-P}
@@ -154,6 +156,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={CLOSE,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
+const api={CLOSE,NEAR,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);
