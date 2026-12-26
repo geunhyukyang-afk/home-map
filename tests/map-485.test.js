@@ -115,11 +115,11 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
 });
 
 test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 적고, 세금·복비는 따로', () => {
-  const src = blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
+  const src = 'const addEventListener=()=>{},sessionStorage={getItem:()=>null},now=new Date(2026,11,26);' + blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
   const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'kbIn', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
   A.ok(h.includes('필요한 내 돈 |40,000만')); A.ok(h.includes('실거래 50,000만')); A.ok(h.includes('− 고른 대출 10,000만')); A.ok(h.includes('세금·복비 별도'));
-  A.ok(h.includes('참고용')); A.ok(h.includes('호가가 실거래 50,000만과 같고')); A.ok(h.includes('KB시세 45,000만일 때'));
+  A.ok(h.includes('참고용')); A.ok(h.replace(/\|/g, '').includes('호가가 실거래 50,000만과 같고')); A.ok(h.includes('KB시세 45,000만일 때'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).includes('직접 입력 50,000만| |− 대출 한도 20,000만'));
   A.ok(run('none', null, { hi: 1 }).includes('추정 50,000만')); A.ok(run('none', null).includes('필요한 내 돈 |50,000만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요한'));
@@ -276,11 +276,11 @@ test('월 부담만 바뀌어도 구 지도를 다시 그린다', () => {
 });
 
 test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, 참고용으로 적는다', () => {
-  const src = blockFrom('function needWhen(', 'function recNeedHTML(') + blockFrom('const maxGuess=', "document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]')");
-  const run = (o = {}) => new Function('PRO', 'knowsCash', 'guessOn', 'aq', 'aCash', 'needCash', 'wayPick', 'wayOf', 'repay', 'usableCash', 'buyCost', 'MO', 'isOf', 'typedP', 'kbIn', 'priceSource', 'parseEok', 'AAP', 'priceSlot', 'kbEst', 'kr', 'batch', 'PM', 'won', 'esc',
+  const src = blockFrom('const dealDay=', 'function recNeedHTML(') + blockFrom('const maxGuess=', '// 다른 화면에 다녀오거나');
+  const run = (o = {}) => new Function('PRO', 'knowsCash', 'guessOn', 'aq', 'aCash', 'needCash', 'wayPick', 'wayOf', 'repay', 'usableCash', 'buyCost', 'MO', 'isOf', 'typedP', 'kbIn', 'priceSource', 'parseEok', 'AAP', 'priceSlot', 'kbEst', 'kr', 'batch', 'PM', 'won', 'esc', 'now', 'dots',
     src + ';const a={id:1,ar:59};return {line:needLine(a),more:needMore(a),at:needAt(a,48000,45000)}')(
     {}, () => true, () => !!o.guess, (P, K) => ({ best: { amt: 0 }, every: [], top: o.top === null ? null : { amt: Math.min(P, K) * .7, law: Math.min(P, K) * .7 } }), () => 15000,
-    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => o.way === undefined ? null : o.way, () => o.way || '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000 }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String);
+    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => o.way === undefined ? null : o.way, () => o.way || '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000, day: o.day ?? '26.11.25' }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String, new Date(2026, 11, 26), L => L.filter(Boolean).join(' · '));
   const txt = r => r.line.replace(/<[^>]+>/g, '');
   let r = run({ p: 48000, k: 45000 });
   A.equal(Math.round(r.at.n), 16500); A.equal(Math.round(r.at.lack), 2200);
@@ -289,9 +289,11 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   A.ok(r.line.includes('대출을 한도까지 받을 때'));
   for (const way of ['', 'amt', 'easy']) A.ok(!run({ p: 48000, way }).line.includes('한도까지'), way);
   // KB시세를 안 적었으면 단지 계산과 같이 최근 실거래와 같은 값일 때로 셈한다
-  r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 최근 실거래 46000만과 같을 때'));
-  r = run({}); A.ok(txt(r).includes('호가·KB시세가 최근 실거래 46000만과 같을 때'));
-  r = run({ k: 45000 }); A.ok(txt(r).includes('호가가 실거래 46000만과 같고 KB시세 45000만일 때'));
+  r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 11월 25일 실거래 46000만과 같을 때'));
+  A.ok(!txt(r).includes('국토교통부'));
+  r = run({}); A.ok(txt(r).includes('11월 25일 실거래 46000만과 같을 때 (국토교통부)'));
+  r = run({ day: '' }); A.ok(txt(r).includes('실거래 46000만과 같을 때')); A.ok(!/월|국토교통부/.test(txt(r)));
+  r = run({ k: 45000 }); A.ok(txt(r).includes('호가가 11월 25일 실거래 46000만과 같고 KB시세 45000만일 때'));
   // 실거래도 KB시세도 없는 집에 호가만 넣으면 0이라고 적지 않는다
   r = run({ p: 48000, none: 1 }); A.ok(txt(r).includes('호가 48000만 · KB시세도 같을 때')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
   r = run({ p: 48000 }); A.ok(r.more.includes('<table'));
@@ -315,7 +317,7 @@ test('핀을 소리로 읽을 때 대출이 필요한 집과 대출 없이 되�
 });
 
 test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다른 칸이 틀려 있어도 맞는 칸은 바로 남는다', () => {
-  const src = blockFrom('const needKeep=', 'function areaMap(L){');
+  const src = 'const needKeep=new Map();' + blockFrom('const needBad=', 'function areaMap(L){');
   const on = {}, ls = {}, asks = [];
   const mk = (n, value = '') => ({ dataset: { need: n }, value, attr: {}, setAttribute(k, v) { this.attr[k] = v }, closest(q) { return q === '[data-need]' ? this : q === '[data-needbox]' ? box : null } });
   const p = mk('p'), k = mk('k'), err = { textContent: '' }, more = {}, cls = new Set();
@@ -336,4 +338,13 @@ test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다�
 test('화면 글: 파일 이름, 로그인, 대출 비율을 쉬운 한글로 적고 앱 정보에는 지금 판을 적는다', () => {
   for (const x of ['JSON 파일', 'TXT·CSV', 'LTV 70%', 'YYYY-MM-DD 형식', 'Google로 ', 'Google 계정', '목록 XLSX', '공고 HWPX', '이집볼까 · v105']) A.ok(!html.includes(x), x);
   A.ok(html.includes("window.hcBuild=BUILD.slice(1)"));
+});
+
+test('추천 카드와 홈: 계약일과 출처는 실거래에만, 단추는 조건 바꾸기와 호가 확인 하나씩', () => {
+  const day = new Function('now', blockFrom('const dealDay=', 'function needWhen(') + ';return dealDay')(new Date(2026, 11, 26));
+  A.equal(day('26.11.05'), '11월 5일 '); A.equal(day('2025-12-30'), '2025년 12월 30일 '); A.equal(day(''), ''); A.equal(day(null), '');
+  const top = blockFrom(' const homeTop=()=>{', ' const slimCard=');
+  A.equal(top.split('data-hd="cond"').length, 2); A.equal(top.split('data-hd="ask"').length, 2); A.ok(top.includes('homeSet')); A.ok(!top.includes('data-hd="calc"')); A.ok(!top.includes('data-firstchip'));
+  // 모은 두 가지는 조건 창 맨 위에 지금 고른 상태와 함께 있다
+  const cond = blockFrom('function condHTML(){', '// 홈의 생애최초 칩'); A.ok(cond.includes("'data-hdgo=\"calc\"','대출 조절'")); A.ok(cond.includes('data-firstopen'));
 });
