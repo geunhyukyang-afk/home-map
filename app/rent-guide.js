@@ -223,7 +223,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .hit{display:block;width:100%;text-align:left;border:0;border-top:1px solid #F1E4DB;background:none;padding:14px 0;color:inherit;font:inherit}
 .rentPage .hit h4{margin:0;font-size:17px;line-height:1.4}.rentPage .hit h4+small{display:block}
 .rentPage .hit strong{display:block;margin-top:6px;font-size:19px;letter-spacing:-.02em}
-.rentPage .hit p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}.rentPage .needCheck{white-space:nowrap;font-weight:600;color:#243048}.rentPage .say a{white-space:nowrap;display:inline-block;padding:10px 0;color:inherit;text-decoration:underline}.rentPage .hit p.bad{color:#B42318;font-weight:600}
+.rentPage .hit p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#4E5968}.rentPage .leaseHead{margin:28px 0 4px;font-size:18px;scroll-margin-top:140px;outline:0}.rentPage .say .toLease{display:block;width:100%;min-height:44px;margin:6px 0 -8px;padding:0;border:0;background:none;text-align:left;font-size:14.5px;font-weight:600;line-height:1.45;color:#243048}.rentPage .needCheck{white-space:nowrap;font-weight:600;color:#243048}.rentPage .say a{white-space:nowrap;display:inline-block;padding:10px 0;color:inherit;text-decoration:underline}.rentPage .hit p.bad{color:#B42318;font-weight:600}
 .rentPage .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rentPage .acts button[aria-pressed=true]{border-color:var(--brand-ink,#A83A16);background:var(--brand-soft,#FFF1EC);color:var(--brand-ink,#A83A16)}
 .rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #F1E4DB;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .go{display:block;width:100%;min-height:44px;padding:0 4px;border:1px solid #D9DEE3;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:14px;font-weight:700}.rentPage .cmp small{display:block;margin-bottom:6px;font-size:13px;color:#4E5968}.rentPage .cmp .bad{color:#B42318}
 .rentPage .hit button{min-height:44px;padding:0 14px;border:1px solid #EADBD1;border-radius:12px;background:#fff;color:#243048;font-size:15px;font-weight:700}
@@ -478,7 +478,8 @@ async function search(){
  S.top={...S.top,[S.k]:{t:condText(),n:open.length,upd,q:1,L:open.filter(h=>!h.risk).slice(0,3).map(h=>{return {name:h.name,c:h.c,ar:h.ar,last:h.last,ref:h.ref,type:S.type,...(h.odd?{odd:h.odd}:{})}})}};save();
  if(go){out.innerHTML='';go.textContent=(open.length?'계약된 단지 '+cnt(open.length):'입주 자격을 확인할 '+cnt(lease))+' 보기';go.disabled=false;return}
  if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
- else say('예산 내로 계약된 단지 '+cnt(open.length),[risk&&(risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'보증금을 더 확인해야 하는 '+cnt(risk)+'은 '+(lease?'':'맨 ')+'뒤에 있어요.'),lease&&'이 밖에 입주 자격을 확인해야 하는 '+cnt(lease)+'은 맨 뒤에 있어요.'].filter(Boolean).join(' '));
+ else say('예산 내로 계약된 단지 '+cnt(open.length),[risk&&(risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'보증금을 더 확인해야 하는 '+cnt(risk)+'은 '+(lease?'':'맨 ')+'뒤에 있어요.'),wol&&'월세에 관리비는 빠져 있어요.'].filter(Boolean).join(' '));
+ if(lease&&open.length)out.querySelector('.say').insertAdjacentHTML('beforeend','<button type="button" class="toLease" data-tolease="'+open.length+'">이 밖에 입주 자격을 확인할 '+cnt(lease)+' ›</button>');
  out.insertAdjacentHTML('beforeend',(L.length>1?'<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+'<div class="hits"></div>'+src);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
@@ -498,7 +499,8 @@ function more(from){
  const wol=view.wol,part=view.list.slice(from,view.shown);
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
-  return `<article class="hit row" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1))}</small>
+  const cut=h.lease&&!view.list[from+i-1]?.lease&&from+i?'<h3 class="leaseHead" tabindex="-1">입주 자격 확인이 필요한 '+(view.list.length-from-i).toLocaleString()+'곳</h3>':'';
+  return cut+`<article class="hit row" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1))}</small>
   <strong>${price(h.last,wol)}에 계약됨</strong><p>${[monthOf(h.last[0]),floor(h.last[1]),...(h.lease?[]:[h.n===h.of?'계약 '+h.n+'건 모두 예산 내':'계약 '+h.of+'건 중 '+h.n+'건 예산 내'])].map(nbw).join(' · ')}</p>${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.lease?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${oddSay(h.odd)}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
@@ -868,6 +870,7 @@ function click(e){
  else if('dates' in d)window.X_openDates?.(()=>{if(dlg)draw(true)});
  else if('inc' in d)incGo(d.inc)
  else if('again' in d)search();
+ else if(d.tolease){const n=view.shown,at=+d.tolease;if(n<=at){view.shown=at+8;more(n)}const c=dlg.querySelector('.leaseHead');c?.scrollIntoView({block:'start'});c?.focus({preventScroll:true})}
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
  else if(d.ck){
   const h=cur(),v=+d.v;if(h.ck[d.ck]===v)delete h.ck[d.ck];else h.ck[d.ck]=v;touch(h);

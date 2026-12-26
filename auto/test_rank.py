@@ -5,10 +5,12 @@ from rank import affordable,build
 T=date(2026,12,23)
 def place(rows,villa=0):return ('서울','단지','서울 마포구','11440',villa,rows)
 class Rank(unittest.TestCase):
-    def test_days_lead_over_one_bulk_day(self):
-        places={'bulk':place([[59.9,50000,5,'26.12.15',False]]*60),'steady':place([[59.9,50000,5,f'26.12.{d:02}',False] for d in range(1,15)])}
+    def test_most_sales_lead_without_bulk_days(self):
+        sold=lambda n,days:[[59.9,50000,5,f'26.12.{1+i%days:02}',False] for i in range(n)]
+        places={'bulk':place([[59.9,50000,5,'26.12.15',False]]*60),'half':place(sold(3,3)+[[59.9,50000,5,'26.12.15',False]]*4),'days':place(sold(14,14)),'most':place(sold(20,10)),'few':place([[59.9,50000,5,'26.12.15',False]]*2)}
         rows=build(places,T,True)['전국']['apt']['vol']
-        self.assertEqual([(r[0],r[5],r[7]) for r in rows],[('steady',14,14),('bulk',60,1)])
+        self.assertEqual([(r[0],r[5],r[7]) for r in rows],[('most',20,10),('days',14,14),('few',2,1)])
+        self.assertEqual({r[0] for r in affordable(places,T)['서울']['apt']['vol']},{'most','days','few'})
     def test_studio_complexes_and_old_sales_are_left_out(self):
         places={'studio':place([[20,10000,5,'26.12.15',False]]),'old':place([[59.9,1,5,'26.11.23',False]]),'villa':place([[20,1,5,'26.12.15',False]],1)}
         out=build(places,T,True)['전국']

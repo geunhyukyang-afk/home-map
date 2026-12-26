@@ -93,7 +93,7 @@ test('공개 안내 띠: 지도와 마이정보 상단에 1탭 [상대에게 보
   // 지도 화면(mapResults)과 마이정보 상단에 붙었다
   A.ok(html.includes("return '<section class=\"mapResults\">'+head+shareNote()"));
   A.ok(html.includes('+shareNote()+(one?\'\':areaSheetBody(L,sd,areas))'));
-  A.ok(html.includes('return `${shareNote()}${hub()}${setupHTML(det)}${tasteHTML()}'));
+  A.ok(html.includes('return `${shareNote()}${hub()}${setupHTML(det,!cl.length)}${tasteHTML()}'));
   // 1탭 누르면 저장 후 안내·다시 그린다
   A.ok(html.includes("b.dataset.shareone?'상대에게 보여요."));
   A.ok(html.includes('if(b.dataset.shareone)rq()'));
