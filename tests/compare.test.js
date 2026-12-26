@@ -12,6 +12,17 @@ test('링크에는 공개 단지 번호, 시군구 번호, 면적만 담기고 �
   A.deepEqual(C.read(url), [one, two]);
 });
 
+test('한 집만 물을 수 있고, 두 번째 집이 깨진 링크는 한 집 링크로 읽지 않는다', () => {
+  const url = C.link(base, one); A.deepEqual([...new URL(url).searchParams.keys()], ['a']); A.deepEqual(C.read(url), [one]);
+  A.deepEqual(C.read(url + '&b=x'), [one, null]); A.equal(C.link(base, { ...one, size: 0 }), '');
+  A.equal(C.answer([{ name: '가', size: 59 }], ['볼까'], 'u'), '[이집볼까] 내 답이에요\n볼까: 가 (전용 59㎡)\nu');
+});
+
+test('규제지역 아파트에만 2년 실거주 의무를 적는다', () => {
+  globalThis.HMLoan = require('../app/loan.js');
+  try { A.deepEqual([['11350', '아파트'], ['11350', '빌라'], ['28110', '아파트']].map(([sg, ty]) => C.mustLive({ sg, ty })), [true, false, false]); } finally { delete globalThis.HMLoan; }
+});
+
 test('같은 집 두 번, 잘못된 번호, 없는 면적은 링크를 만들지 않고 읽지도 않는다', () => {
   A.equal(C.link(base, one, one), ''); A.equal(C.link(base, one, null), ''); A.equal(C.link(base, one, { ...two, size: undefined }), ''); A.equal(C.link(base, one, { ...two, home: 'legacy' }), '');
   A.ok(C.link(base, one, { ...one, size: 84.9 }));
@@ -49,5 +60,5 @@ test('답 글에는 두 집의 이름, 면적, 답만 담기고, 하나도 고�
 
 test('비교 화면은 로그인, 저장, 바깥 주소를 쓰지 않는다', () => {
   A.ok(!/localStorage|sessionStorage|indexedDB|cookie|firebase|sendBeacon|https?:/i.test(js.replace(/\/\/.*$/gm, '')));
-  A.deepEqual([...page.matchAll(/<script[^>]*>/g)].map(m => m[0]), ['<script src="compare.js">']); A.ok(page.includes("default-src 'self'"));
+  A.deepEqual([...page.matchAll(/<script[^>]*>/g)].map(m => m[0]), ['<script src="rules.js">', '<script src="loan.js">', '<script src="compare.js">']); A.ok(page.includes("default-src 'self'"));
 });
