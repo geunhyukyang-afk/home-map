@@ -185,3 +185,12 @@ test('메인 맨 위 카드: 상대가 찜한 집이 먼저, 찜한 뒤에는 �
   // 확인이 필요한 집보다 예산 내로 확인된 집이 먼저다. 그런 집이 없으면 첫 집
   S.at = 'z'; S.ok = ['2']; A.equal(top(), '2'); S.at = 'w'; S.ok = []; A.equal(top(), '1');
 });
+
+test('지난번 온 뒤 새로 신고된 거래만 세고, 견줄 기록이 없으면 세지 않는다', () => {
+  const fs = require('fs'), A = require('assert'), h = fs.readFileSync(require('path').join(__dirname, '../app/index.html'), 'utf8');
+  const cut = h.slice(h.indexOf('const newsMark='), h.indexOf('function newsHomes('));
+  const { newsMark, newsFrom } = new Function(cut + ';return {newsMark,newsFrom}')();
+  const old = { tr: [['26.11.02', 3, 100], ['26.12.01', 5, 110]] }, mark = newsMark(old);
+  A.deepEqual(mark, ['26.12.01', 1]); A.equal(newsFrom(old, mark), 0); A.equal(newsFrom(old, undefined), 0);
+  A.equal(newsFrom({ tr: [...old.tr, ['26.12.01', 7, 112], ['26.12.20', 2, 115]] }, mark), 2);
+});
