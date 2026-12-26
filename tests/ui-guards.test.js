@@ -196,3 +196,10 @@ test('지난번 온 뒤 새로 신고된 거래만 세고, 견줄 기록이 없�
   // 계약일이 이른 늦은 신고도 세고, 담는 기간이 늘어 다시 들어온 옛 거래와 등기 표시가 붙은 거래는 세지 않는다
   A.equal(newsFrom({ tr: [['26.10.01', 1, 90], ['26.11.02', 3, 100, 0, 1], ['26.11.20', 4, 105], ['26.12.01', 5, 110]] }, mark), 1);
 });
+
+// 청약 카드도 [data-pick]을 쓴다. 대출 고르기 단추가 같은 이름을 쓰면 청약 카드 안을 누를 때마다 창이 닫힌다(105.543).
+test('대출 고르기 단추와 청약 카드는 서로 다른 이름을 쓴다',()=>{
+  A.equal((html.match(/data-way-go data-myed/g)||[]).length,2);
+  A.ok(html.includes("closest?.('[data-way-go]')?.closest('#sheet,#x-fd-dlg')"));
+  A.ok(!html.includes("closest?.('[data-pick]')"));
+});

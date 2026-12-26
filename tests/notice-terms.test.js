@@ -12,5 +12,6 @@ test('특별공급만 받는 공고를 가려낸다',()=>{
 test('원문 17곳의 비율과 주소가 공고 번호와 맞는다',()=>{
  const P=Object.entries(T).filter(([id])=>id!=='hm-2026000608');assert.equal(P.length,17);
  for(const [id,t] of P)assert.ok(t.src.includes('houseManageNo='+id.slice(3)+'&pblancNo='+id.slice(3)),id);
- const t=T['hm-2026930052'];assert.equal(48680+t.must,51279);assert.ok(T['hm-2026930054'].need)
+ const t=T['hm-2026930052'];assert.equal(48680+t.must,51279);const b=T['hm-2026930054'];assert.deepEqual([66100+b.must[0],68700+b.must[1]],[66580,69296]);
+ const y=T['hm-2026000642'];assert.equal(y.opt.reduce((m,v)=>m+v),y.must);assert.ok(T['hm-2026000651'].need)
 });
