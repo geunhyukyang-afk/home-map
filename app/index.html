@@ -1895,11 +1895,12 @@ window.alert=m=>{
     }
     if(GUEST&&isBag(j.profile)){
       const at='couples/guest/profile/couple';
-      all.docs[at]={...j.profile,...(Array.isArray(j.who)?{who:j.who}:{}),by:'guest',at:Date.now(),_rev:(all.docs[at]?._rev||0)+1};
+      const hid=Array.isArray(j.hid)?j.hid:[],fill=(v,now)=>hid.length&&window.X_fileFill?window.X_fileFill(v,now,hid):v;
+      all.docs[at]={...fill(j.profile,all.docs[at]),...(Array.isArray(j.who)?{who:j.who}:{}),by:'guest',at:Date.now(),_rev:(all.docs[at]?._rev||0)+1};
       // 예전 파일에는 누가 쓴 것인지가 없다. 소득을 적은 사람이 하나면 그 사람으로 본다.
       const mark=all.docs['couples/guest/marks/guest']||{items:{}},own=(Array.isArray(j.who)?j.who:[]).filter(w=>typeof w==='string'&&j.profile.inc?.[w]!=null);
       if(!mark.who&&own.length===1)all.docs['couples/guest/marks/guest']={...mark,who:own[0]};
-      for(const k of ['ins','commute'])if(isBag(j[k]))all.docs['couples/guest/profile/'+k]=j[k]
+      for(const k of ['ins','commute'])if(isBag(j[k]))all.docs['couples/guest/profile/'+k]=fill(j[k],all.docs['couples/guest/profile/'+k])
     }
     const dev=Object.entries(isBag(g.dev)?g.dev:{}).filter(([k,v])=>FILEKEEP.includes(k)&&typeof v==='string');
     if(!GUEST)all.dev=Object.fromEntries(dev);
@@ -2967,6 +2968,10 @@ window.alert=m=>{
     for(const k of new Set([...A.keys(),...B.keys()]))if(stable(A.get(k))!==stable(B.get(k)))d.set(k,B.get(k));
     return d
   };
+  const sumSaved=m=>{
+    const one=a=>{const k=Object.keys(a||{}).filter(x=>x!=='청약'&&x!=='합계');return k.length?k.reduce((t,x)=>t+(+a[x]||0),0):+a?.합계||0};
+    return Object.values(m.assets).reduce((t,a)=>t+one(a),0)+(+m.joint||0)+(+m.extra||0)
+  };
   const cellPut=(base,diff)=>{
     const o=JSON.parse(JSON.stringify(base||{}));
     for(const [key,v] of diff){
@@ -2977,8 +2982,7 @@ window.alert=m=>{
     // 모은 돈 합계는 적은 값에서 다시 더한다.
     const m=o.money;
     if(plainObj(m)&&plainObj(m.assets)&&[...diff.keys()].some(k=>/^\["money","(assets|joint|extra)"/.test(k))){
-      const one=a=>{const k=Object.keys(a||{}).filter(x=>x!=='청약'&&x!=='합계');return k.length?k.reduce((t,x)=>t+(+a[x]||0),0):+a?.합계||0};
-      m.save=Object.values(m.assets).reduce((t,a)=>t+one(a),0)+(+m.joint||0)+(+m.extra||0)
+      m.save=sumSaved(m)
     }
     return o
   };
@@ -3189,6 +3193,15 @@ window.alert=m=>{
     const next={...old,who:same?prev:data.who};
     for(const [k,v] of Object.entries(data)){
       if(k!=='who')next[k]={...old[k],...v}
+    }
+    // 사람별로 나뉜 돈은 한 사람씩 합친다. 파일에 없는 사람(가린 상대)의 것은 지금 값을 그대로 둔다.
+    for(const k of ['assets','sme']){
+      const was=old.money?.[k],got=data.money?.[k];
+      if(!plainObj(was)||!plainObj(got))continue;
+      const kept=Object.keys(was).filter(n=>data.who.includes(n)&&!Object.hasOwn(got,n));
+      if(!kept.length)continue;
+      next.money[k]={...got,...Object.fromEntries(kept.map(n=>[n,was[n]]))};
+      if(k==='assets')next.money.save=sumSaved(next.money)
     }
     for(const n of data.who){
       if(Object.hasOwn(data.work||{},n)&&data.work[n]!==old.work?.[n]){
@@ -3549,7 +3562,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.487.3ad90c5e81f7';
+  const installed='v105.488.9e2f60b7a4c1';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -3832,7 +3845,7 @@ document.addEventListener('click',e=>{const bp=$('brp');if(bp&&!bp.hidden&&!e.ta
 const FILEOPEN=['share','who','home','birth','cond'],isMap=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const fileHide=(o,hid)=>isMap(o)?Object.fromEntries(Object.entries(o).filter(([k])=>!hid.includes(k)).map(([k,v])=>[k,FILEOPEN.includes(k)?v:fileHide(v,hid)])):o;
 // 되돌릴 때는 파일에 없는 상대 칸을 지금 저장된 것으로 채운다. 그래야 상대 자료가 비지 않는다.
-const fileFill=(next,now,hid)=>{
+const fileFill=window.X_fileFill=(next,now,hid)=>{
  if(!isMap(next)||!isMap(now))return next;
  const out={...next};
  for(const [k,v] of Object.entries(now)){
@@ -3867,7 +3880,9 @@ async function fileBack(raw){
   if(!pro){toast('계정으로 옮길 준비를 했어요');setTimeout(()=>window.hcReload(),600);return}
   if(Array.isArray(j.who)&&j.who.length===2&&j.who.every(x=>typeof x==='string'&&x)){WHO=j.who.map(x=>x.slice(0,8));store.set('hc-who',WHO)}
   const hid=Array.isArray(j.hid)?j.hid.filter(w=>typeof w==='string'&&WHO.includes(w)):[];
-  PRO=hid.length?fileFill(j.profile,PRO,hid):j.profile;store.set('hc-pro',PRO);wlSync();
+  PRO=hid.length?fileFill(j.profile,PRO,hid):j.profile;
+  if(hid.length&&isMap(PRO.money?.assets))PRO={...PRO,money:{...PRO.money,save:WHO.reduce((t,w)=>t+aOf(PRO.money.assets,w),0)+(+PRO.money.joint||0)+(+PRO.money.extra||0)}};
+  store.set('hc-pro',PRO);wlSync();
   if(j.ins&&typeof j.ins==='object'){const i=window.HCIns?window.HCIns.fromStore(j.ins):j.ins;store.set('hc-ins',fileFill(i,INS,hid));if(!Object.keys(INS||{}).length)INS=i}
   NW=scrubN(NWRAW);applyBrand();render();
   if(db&&me&&canWrite&&!window.hcLinked?.())try{await db.doc('profile/couple').set({...PRO,at:Date.now()});toast('되돌렸어요')}catch{toast('이 기기에만 불러왔어요. 계정에는 저장하지 못했어요.')}
@@ -8254,7 +8269,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.487';let isAdmin=false;
+const BUILD='v105.488';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
