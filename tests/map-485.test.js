@@ -116,12 +116,14 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
 
 test('추천 매물 카드의 최소 필요한 내 돈: 집값 근거와 뺀 대출을 적고, 세금·복비는 따로', () => {
   const src = blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
-  const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr).replace(/<[^>]+>/g, '|');
+  const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
   A.ok(h.includes('최소 필요한 내 돈 |40,000만')); A.ok(h.includes('실거래 50,000만')); A.ok(h.includes('− 고른 대출 10,000만')); A.ok(h.includes('세금·복비 별도'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).includes('직접 입력 50,000만| |− 대출 한도 20,000만'));
   A.ok(run('none', null, { hi: 1 }).includes('추정 50,000만')); A.ok(run('none', null).includes('최소 필요한 내 돈 |50,000만'));
-  h = run('', null, { noInc: true }); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('최소 필요한'));
+  h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('최소 필요한'));
+  h = run('', null, { noInc: true }); A.ok(h.includes('연봉 입력하기')); A.ok(!/만/.test(h));
+  h = run(null, null, { old: { way: 'amt', top: 10000 } }); A.ok(h.includes('그대로 쓸까요?|10,000만')); A.ok(h.includes('그대로 쓰기') && h.includes('새로 고르기'));
   h = run(null, { amt: 20000, law: 20000 }); A.ok(h.includes('대출 금액 고르기')); A.ok(!/만/.test(h));
 });
 
