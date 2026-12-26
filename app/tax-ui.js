@@ -59,6 +59,7 @@ const won=n=>comma(n)+'원';
 // 억 단위로 적은 글을 원으로. 소수점 아래 네 자리(1만원)까지
 function eok(raw){
   const s=String(raw||'').replace(/[\s,억]/g,'');if(!s)return 0;
+  if(/^\d{4,7}$/.test(s))return +s*T.MAN; // 60000처럼 만원으로 적은 값. 읽은 값을 칸 아래에 적는다.
   const m=/^(\d{1,3})(?:\.(\d{0,4}))?$/.exec(s);if(!m)return NaN;
   return +m[1]*T.EOK+ +((m[2]||'').padEnd(4,'0'))*T.MAN;
 }
@@ -275,6 +276,8 @@ function build(){
     else if('low' in b.dataset||'high' in b.dataset)setPub(PUB.rows[V.pubAt]['low' in b.dataset?2:3]*T.MAN);
     else if(b.dataset.p){const v=b.dataset.v;V[b.dataset.p]=/^\d$/.test(v)?+v:v;sync()}
   });
+  // 만원으로 적은 값은 칸을 벗어날 때 억으로 바꿔 적는다.
+  dlg.addEventListener('change',e=>{const t=e.target;if(t.dataset?.m&&/^\d{4,7}$/.test(t.value.replace(/[\s,]/g,'')))t.value=String(eok(t.value)/T.EOK)});
   dlg.addEventListener('input',e=>{
     if('area' in e.target.dataset){V.pubAt=+e.target.value;const r=PUB.rows[V.pubAt];drawPub();setPub(r[2]===r[3]?r[2]*T.MAN:0);dlg.querySelector('[data-area]').focus({preventScroll:true});return}
     read(e.target);sync()});
