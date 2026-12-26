@@ -32,9 +32,12 @@ function nameOf(a,ty){
  if(/^\(?\d[\d\-]*\)?$|^(?:주건축물|부속건축물)|^제?\s*\d+\s*동$|\s\d[\d\-]*\s*공동주택/.test(n.trim()))n=String(a.rg||'').split(' ').at(-1)+' '+(a.jb||n.replace(/[()]/g,''))+' '+ty;
  return n
 }
+const nearT=(n,min,rough)=>n.replace(/역$/,'')+'역 걸어서 '+(rough?'약 ':'')+min+'분';
+// 미리 계산해 둔 걷는 시간(facts/walk.json)에서 가장 가까운 역. 앱의 stnOf와 같은 자료다. 30분 안에 없으면 빈 글.
+function stationOf(h,W){const w=W?.at?.[(h.ll||[]).join()];return w?.length>1&&W.st?.[w[0]]?nearT(W.st[w[0]][0],w[1],h.spot===2):''}
 function homeOf(a,size,ty,now){
  const rows=[[a.ar,a.tr],...(a.sz||[]).filter(Array.isArray).map(z=>[z[0],z[4]])],tr=rows.find(r=>r[0]===size)?.[1],p=price(tr,now);
- const base={name:nameOf(a,ty),rg:String(a.rg||''),size,ty,sg:a.sg};
+ const base={name:nameOf(a,ty),rg:String(a.rg||''),size,ty,sg:a.sg,ll:a.ll,spot:a.spot,near:a.w!=null&&a.st?nearT(a.st,a.w):''};
  return p?{...base,p,yr:a.yr>1900?parseInt(a.yr):0,hh:a.hh>0?a.hh:0,heat:a.heat?String(a.heat).split(' ·')[0]:'',park:a.park>0?a.park:0,st:a.st||''}:{...base,bad:'size'}
 }
 // 단지 하나 찾기. 작은 시군구 파일을 먼저 보고, 없으면 그 시도의 나머지 파일을 차례로 본다.
@@ -56,7 +59,7 @@ function answer(homes,votes,url){
  const L=homes.map((h,i)=>{const t=h.name?h.name+' ('+sizeT(h.size)+')':(i?'두':'첫')+' 번째 집';return h.bad?t+': '+badT[h.bad]:votes[i]?votes[i]+': '+t:t+': 아직 안 골랐어요'});
  return '[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url
 }
-const api={link,read,price,find,answer,won,day,sizeT,mustLive};
+const api={link,read,price,find,answer,won,day,sizeT,mustLive,stationOf};
 if(typeof module!=='undefined')module.exports=api;
 root.HMCompare=api;
 if(typeof document==='undefined'||!document.getElementById('cmpPage'))return;
@@ -68,6 +71,7 @@ const jobs=new Map();
 const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache',signal:AbortSignal.timeout?.(25000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('net');return r.json()}).catch(e=>{jobs.delete(p);throw e}));return jobs.get(p)};
 const one=want.length===1,cleanURL=()=>link(location.href,...want);
 if(one){document.title='이 집 어때요? · 이집볼까';document.querySelector('h1').textContent='이 집 어때요?';box.className='one'}
+const nearHTML=h=>h.near?' · '+nb(esc(h.near)):'';
 function card(h,i){
  const fl=h.p&&(h.p.floor?(h.p.floor<0?'지하 '+-h.p.floor:h.p.floor)+'층이':'')+' 팔린 값',at=h.p&&day(h.p.day)+' 계약'+(h.p.direct?' · 직거래':h.p.many?' · 같은 날 최고':'');
  if(h.wait)return '<section class="home bad"><p role="status">불러오고 있어요.</p></section>';
@@ -75,7 +79,7 @@ function card(h,i){
  if(h.bad)return '<section class="home bad"><h2>'+esc(h.name||'집을 찾지 못했어요')+'</h2><p>'+(h.bad==='size'?sizeT(h.size)+' 거래 자료가 없어요.':'링크가 잘못됐거나 자료가 바뀌었어요.')+'</p></section>';
  // 한 집만 볼 때는 견줄 줄이 없으므로 모르는 줄을 뺀다.
  const row=(t,v)=>one&&!v?'':'<div><dt>'+t+'</dt><dd>'+(v?esc(v):'<i>모름</i>')+'</dd></div>';
- return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'</p><p class="was">'+esc(fl.trim())+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p><p class="must">'+(mustLive(h)?'<b>2년 실거주 의무</b> '+nb('토지거래허가구역'):'')+'</p>'+
+ return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'<span data-near>'+nearHTML(h)+'</span></p><p class="was">'+esc(fl.trim())+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p><p class="must">'+(mustLive(h)?'<b>2년 실거주 의무</b> '+nb('토지거래허가구역'):'')+'</p>'+
   '<dl>'+row('넓이','전용 '+pyT(h.size)+' ('+h.size+'\u2060㎡)')+row('준공',h.yr&&h.yr+'년')+row('세대수',h.hh&&h.hh.toLocaleString('ko-KR')+'세대')+row('난방',h.heat)+row('주차',h.park&&'한 집에 '+h.park+'대')+'</dl>'+
   '<div class="vote" role="group" aria-label="'+esc(h.name)+' 의견">'+['볼까','뺄까'].map(v=>'<button type="button" data-i="'+i+'" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div></section>'
 }
@@ -83,7 +87,14 @@ function card(h,i){
 function draw(wait=homes.some(h=>h.wait)){
  box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',votes[b.dataset.i]===b.dataset.v));
  if(wait){$('cmpSend').disabled=true;$('cmpSend').textContent='다른 집을 불러오고 있어요';return}
- const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t;$('cmpText').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent=''
+ const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t.replace(/\nhttps?:.*$/,'');$('cmpText').hidden=$('cmpNote').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent='';next(false)
+}
+// 한 집에 답을 보낸 뒤에만 다음 할 일을 주 단추로 올린다. 볼까면 단지 창, 뺄까면 같은 구의 실거래 검색. 보내기를 취소하면 그대로다.
+function next(sent){
+ if(!one||!want[0])return;
+ const u=new URL('./',location.href),no=sent&&votes[0]==='뺄까',t=want[0],m=$('cmpMore');u.search='';u.hash='';
+ if(no)u.searchParams.set('find',t.area+({빌라:'v',오피스텔:'o'}[homes[0].ty]||''));else{u.searchParams.set('home',t.home);u.searchParams.set('area',t.area);u.searchParams.set('size',t.size)}
+ m.href=u.href;m.textContent=no?'다른 집 골라 보내기':'단지 자세히 보기';m.className=sent?'main':'sub';$('cmpSend').className=sent?'sub':'main';if(sent){$('cmpSend').textContent='답 다시 보내기';$('cmpNote').hidden=true}
 }
 // 집마다 따로 불러와 먼저 온 집부터 보인다. 한 집이 늦거나 안 돼도 다른 집은 그대로 보고 고를 수 있다.
 function start(){
@@ -92,7 +103,13 @@ function start(){
  homes=want.map(()=>({wait:true}));box.innerHTML=homes.map(card).join('');homes.forEach((h,i)=>load(i))
 }
 async function load(i){
- homes[i]=await find(want[i],get).catch(()=>({bad:'net'}));put(i);show()
+ homes[i]=await find(want[i],get).catch(()=>({bad:'net'}));put(i);show();near(i)
+}
+// 역까지 걷는 시간은 큰 자료라 한 집을 볼 때만, 카드가 나온 뒤에 받는다. 못 받으면 적지 않는다.
+async function near(i){
+ const h=homes[i];if(!one||h.bad||h.near)return;
+ h.near=await fetch('facts/walk.json').then(r=>r.ok?r.json():null).then(W=>stationOf(h,W)).catch(()=>'');
+ const e=box.querySelector('[data-near]');if(e&&homes[i]===h)e.innerHTML=nearHTML(h)
 }
 // 카드 하나만 바꾼다. 줄 높이를 두 집이 함께 쓰므로, 보고 있던 다른 집의 단추가 밀린 만큼 화면을 맞춘다.
 function put(i){
@@ -115,14 +132,13 @@ function show(){
 }
 function fail(t,s,again){$('cmpFail').hidden=false;$('cmpFail').querySelector('b').textContent=t;$('cmpFail').querySelector('span').textContent=s;$('cmpAgain').hidden=!again;$('cmpFind').className=again?'sub':'main'}
 box.addEventListener('click',e=>{const r=e.target.closest('[data-again]');if(r){again(+r.dataset.again);return}const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.i;votes[i]=votes[i]===b.dataset.v?'':b.dataset.v;draw()});
-if(one&&want[0]){const u=new URL('./',location.href);u.search='';u.hash='';u.searchParams.set('home',want[0].home);u.searchParams.set('area',want[0].area);u.searchParams.set('size',want[0].size);$('cmpMore').href=u.href;$('cmpMore').textContent='단지 자세히 보기'}
 $('cmpAgain').onclick=start;
 $('cmpSend').onclick=async()=>{
  if(homes.some(h=>h.wait))return;
  const text=answer(homes,votes,cleanURL());if(!text)return;
- if(navigator.share)try{await navigator.share({text});return}catch(e){if(e?.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text);$('cmpSay').textContent='답을 복사했어요. 카톡에 붙여 넣어 주세요.'}
- catch{getSelection()?.selectAllChildren($('cmpText'));$('cmpSay').textContent='위 답을 길게 눌러 복사해 주세요.'}
+ if(navigator.share)try{await navigator.share({text});next(true);$('cmpSay').textContent='답을 넘겼어요. 대화방에서 확인해 주세요.';return}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);next(true);$('cmpSay').textContent='답을 복사했어요. 카톡에 붙여 넣어 주세요.'}
+ catch{$('cmpText').textContent=text;getSelection()?.selectAllChildren($('cmpText'));$('cmpSay').textContent='위 답을 길게 눌러 복사해 주세요.'}
 };
 start()
 })(typeof window!=='undefined'?window:globalThis);

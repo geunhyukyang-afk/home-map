@@ -18,6 +18,12 @@ test('한 집만 물을 수 있고, 두 번째 집이 깨진 링크는 한 집 �
   A.equal(C.answer([{ name: '가', size: 59 }], ['볼까'], 'u'), '[이집볼까] 내 답이에요\n볼까: 가 (전용 59㎡)\nu');
 });
 
+test('가까운 역은 미리 계산한 걷는 시간에서만 적고, 없으면 비운다', () => {
+  const W = { st: [['불암산', 0, 1, 2]], at: { '37.1,127.1': [0, 3] } };
+  A.equal(C.stationOf({ ll: [37.1, 127.1], spot: 1 }, W), '불암산역 걸어서 3분'); A.equal(C.stationOf({ ll: [37.1, 127.1], spot: 2 }, W), '불암산역 걸어서 약 3분');
+  A.equal(C.stationOf({ ll: [1, 2] }, W), ''); A.equal(C.stationOf({}, null), '');
+});
+
 test('규제지역 아파트에만 2년 실거주 의무를 적는다', () => {
   globalThis.HMLoan = require('../app/loan.js');
   try { A.deepEqual([['11350', '아파트'], ['11350', '빌라'], ['28110', '아파트']].map(([sg, ty]) => C.mustLive({ sg, ty })), [true, false, false]); } finally { delete globalThis.HMLoan; }

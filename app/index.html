@@ -3699,7 +3699,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.552.b83e0c5a71d4';
+  const installed='v105.553.85fb92b898e6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6744,6 +6744,7 @@ function verdictBar(a){
  if(m.i==='yes')return '<div class="verdict"><p><span class="srOnly">찜했어요</span>'+(peerOf()&&mk(peerOf(),'apt-'+a.id).i==='no'?' '+peerSays(a.id)+'.':'')+undo('yes')+'</p><div>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">비교하기</button>':'<button type="button" class="main" data-share-home="'+esc(a.id)+'">연인·가족에게 보내기</button>')+'</div></div>';
  if(m.i==='no')return '<div class="verdict"><p>어떤 점이 아쉬웠나요? 비슷한 집은 덜 보여 드려요.'+undo('no')+'</p><div class="why" role="group" aria-label="뺀 이유">'+Object.entries(WHY).filter(([k])=>k!=='far'||m.why==='far'||WHO.some(w=>!noJob(w))).map(([k,t])=>'<button type="button" data-why="'+k+'" '+at+' aria-pressed="'+(m.why===k)+'">'+t+'</button>').join('')+'</div>'+next+'</div>';
  const said=peerOf()&&mk(peerOf(),'apt-'+a.id).i?'<p>'+peerSays(a.id).replace('상대도','상대는')+'. 나는 어때요?</p>':'';
+ if(picking())return '<div class="verdict">'+said+'<div><button type="button" data-verdict="yes" '+at+'>♡ 찜하기</button><button type="button" class="main" data-share-home="'+esc(a.id)+'">이 집 보내기</button></div></div>';
  return '<div class="verdict">'+(whyNext?.id===a.id?'<p class="whyNext" role="status">'+esc(whyNext.text).replace(/[\d.]+㎡/g,'<span class="nb">$&</span>')+'</p>':'')+said+'<div><button type="button" data-verdict="no" '+at+'>추천에서 빼기</button><button type="button" class="main" data-verdict="yes" '+at+'>♡ 찜하기</button></div></div>'
 }
 // 결정하기 전에 볼 것: 사실만 차례로 보인다. 모르는 것은 모른다고 적고, 불리한 점도 그대로 둔다.
@@ -8604,7 +8605,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.552';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.553';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12071,7 +12072,16 @@ const NEWS={upd:'2026.12.16',mk:{mupd:'26.12.07',mood:[['경기',43.8,-1.3],['�
   ['영상','유튜브','덕소역 라온프라이빗 리버포레 미분양','덕소 신축 미분양 · 홍보 영상 주의','https://www.youtube.com/watch?v=g_l8FDY6Be8','k'],
   ['영상','유튜브','[10분임장] 덕소뉴타운 재개발 정리','재개발 구역 위치 보기 좋아요 · 예전 영상','https://www.youtube.com/watch?v=XYbd6VzV9CA','g']],
  ev:{남양주:[['25.10','서울·경기 12곳 규제'],['26.07','구리 규제 → 남양주로'],['26.08','덕소 새 택지']]}};
+// 받은 집을 뺀 사람이 같은 구에서 다른 집을 고르는 길(compare.js). 시군구 번호와 집 종류(v 빌라, o 오피스텔)만 읽고, 검색 화면이 그 지역 이름으로 바꿔 찾는다.
+let findArea=(v=>/^\d{5}[vo]?$/.test(v||'')?v:'')(new URL(location.href).searchParams.get('find'));
+window.X_findArea=()=>findArea;window.X_findAreaDone=()=>{findArea=''};
+// 뺄까라고 답하고 온 사람은 보낼 집을 고르는 중이다. 이 검색 화면에 있는 동안만 켜지고 저장하지 않는다.
+let sendPick=!!findArea;const picking=window.X_picking=()=>sendPick&&tab==='apt'&&AVW==='find';window.X_pickDone=()=>{sendPick=false};
 let AUPD='',NWRAW=NEWS,NW=scrubN(NEWS),AVW=store.get('hc-avw','list');
+if(findArea){
+ tab='apt';AVW='find';
+ const u=new URL(location.href);u.searchParams.delete('find');history.replaceState(history.state,'',u)
+}
 if(['rec','budget','all'].includes(requestedMap)){
  tab='apt';AVW='map';
  const u=new URL(location.href);u.searchParams.delete('map');history.replaceState(history.state,'',u)
@@ -19850,7 +19860,7 @@ function listHTML(H){
   if(ftype==='오피스텔'&&E.NAT&&!E.NAT.offi?.at)return {num:Object.fromEntries(rest3),cnt:E.offiNone(),html:more?'<button class="amore" data-fdty="'+other+'">'+other+' '+more.toLocaleString()+'곳 보기</button>':''};
   const status=finderState(),n=M.length.toLocaleString();
   const scope=(ask.L.length&&areaName?areaName:fsd||'전국')+' · '+ftype+' · ';
-  const cnt=(stop?'':scope)+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?(stop?stop+'까지 걸어서 '+stnR+'분 안 '+M.filter(h=>away.has(h)).length.toLocaleString():(fit&&every>M.length?'예산 내 ':'검색 결과 ')+n)+(stop?'곳 · 가까운 순'+(M.some(h=>!away.has(h))?' · 이름에 역이 든 곳 '+M.filter(h=>!away.has(h)).length+'곳':''):inFirst?'곳 · '+areaName+' 먼저':byName?'곳':first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):fit&&every?'예산 내 집이 없어요 · 검색 결과 '+every.toLocaleString()+'곳':'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
+  const cnt=(stop?'':scope)+(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?(stop?stop+'까지 걸어서 '+stnR+'분 안 '+M.filter(h=>away.has(h)).length.toLocaleString():(fit&&every>M.length?'예산 내 ':'실거래 ')+n)+(stop?'곳 · 가까운 순'+(M.some(h=>!away.has(h))?' · 이름에 역이 든 곳 '+M.filter(h=>!away.has(h)).length+'곳':''):inFirst?'곳 · '+areaName+' 먼저':byName?'곳':first?'곳 · 고른 지역 먼저':spread?'곳 · 시도별 최근 거래':'곳 · 최근 거래 순'):fit&&every?'예산 내 집이 없어요 · 검색 결과 '+every.toLocaleString()+'곳':'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
   const rows=M.slice(0,limit).map(h=>{const r=dayRange(h.u.tr);return `<button class="x-fd-it" data-fdeal="${esc(h.a.id)}" data-fsize="${h.u.ar}"><b>${esc(window.hcComplex(h.a)?.alias[0]||h.a.n)}</b><strong>${r.label} ›</strong><small>${window.X_tyTag(h.a)} ${esc(h.a.rg||'')} ${esc(h.a.jb||'')}${window.hcComplex(h.a)?.alias.length?' · '+esc(h.a.n):''}${window.X_mixTag(h.a)}</small><small>전용 ${arT(h.u.ar)} · ${dayLine(r)}</small>${(t=>t?'<small>'+t+'</small>':'')(window.X_lackRow(h.a,h.u))}${away.has(h)?'<small>'+esc(stop)+' '+window.X_stnSay(away.get(h),h.a.spot===2)+'</small>':''}${ask.L.some(c=>c.k==='yr'||c.k==='hh')?'<small>'+[h.a.yr>1900?h.a.yr+'년 준공':'',h.a.hh>0?h.a.hh.toLocaleString()+'세대':'',h.unk?h.unk+' 확인 안 됨':''].filter(Boolean).join(' · ')+'</small>':h.unk?'<small>'+h.unk+' 확인 안 됨</small>':''}</button>`}).join('');
   // 어디에도 없는 말이 섞였으면 그 말을 짚고, 빼고 찾는 단추를 둔다.
   const odd=!M.length&&!status.loading&&(words.length>1||ask.L.length)?words.filter((w,i)=>w!==stop&&!H.some(h=>named(h.s,[W[i]]))):[];
@@ -19972,12 +19982,21 @@ document.addEventListener('toggle',async e=>{
 const hotHTML=()=>term.trim()?'':ftype==='오피스텔'?'':window.X_hotHTML?.(fsd,ftype==='빌라')||'';
 window.X_finderHot=()=>{const e=$('x-fd-hot');if(!e)return;const h=hotHTML();e.hidden=!!term.trim();if(e.dataset.k!==h){e.dataset.k=h;e.innerHTML=h}};
 // 홈에서 검색을 새로 열면 지난 검색어를 비운다. 단지에서 뒤로 올 때는 이 길을 지나지 않아 그대로 남는다.
-window.X_finderFresh=()=>{term='';limit=6};
+window.X_finderFresh=()=>{term='';limit=6;window.X_pickDone?.()};
+// 링크로 온 지역은 지역 목록을 받은 뒤 한 번만 검색어로 옮긴다. 그사이 직접 적었으면 그 말을 따른다.
+function takeArea(){
+  const at=window.X_findArea?.(),code=at?.slice(0,5);if(!code||!E.NAT)return;
+  window.X_findAreaDone();if(term.trim()||fsd)return;
+  const hit=Object.entries(E.NAT.d).find(([,v])=>v.sg?.[code]);if(!hit)return;
+  fsd=hit[0];term=hit[1].sg[code][0]+({v:' 빌라',o:' 오피스텔'}[at[5]]||'');limit=6;
+  const q=$('x-fd-q'),sd=$('x-fd-sd');if(q)q.value=term;if(sd)sd.value=fsd
+}
 function findHTML(){
+  takeArea();
   searchWords();const H=homes(),l=listHTML(H);
   if(!BUSY&&finderState().loading)setTimeout(loadAll,0);
   return `<button class="cleanBack" data-avw="list">‹　홈</button>
-  <div class="x-fd"><h3>실거래 검색</h3>
+  <div class="x-fd"><h3>실거래 검색</h3>${window.X_picking?.()?'<p class="pickSay">보낼 집을 골라 주세요</p>':''}
   <div class="x-fd-q"><select id="x-fd-sd" aria-label="시도"><option value="">전국</option>${files().map(x=>`<option value="${esc(x.sd)}"${x.sd===fsd?' selected':''}>${esc(x.sd)}</option>`).join('')}</select><input type="search" id="x-fd-q" placeholder="예) 마포 신축" aria-label="지역, 역 또는 단지명" value="${esc(term)}" autocomplete="off"></div>
   <div class="x-fd-knd" role="group" aria-label="집 종류">${FKIND.map(k=>`<button data-fdty="${k}" aria-pressed="${ftype===k}">${k}<i>${l.num[k]?' '+l.num[k].toLocaleString():''}</i></button>`).join('')}</div>
   <div id="x-fd-prog">${progHTML()}</div>
@@ -19994,6 +20013,7 @@ function repaint(all){
   if(all&&document.activeElement?.id!=='x-fd-q'){try{renderApt()}catch(e){}return}
   const sd=$('x-fd-sd');
   if(sd&&sd.options.length<2&&E.NAT)for(const x of files())sd.add(new Option(x.sd,x.sd,false,x.sd===fsd));
+  takeArea();
   const H=homes(),l=listHTML(H);st.innerHTML=stockText(H);$('x-fd-prog').innerHTML=progHTML();$('x-fd-count').textContent=l.cnt;document.querySelectorAll('.x-fd-knd [data-fdty]').forEach(b=>{const n=l.num[b.dataset.fdty];b.lastElementChild.textContent=n?' '+n.toLocaleString():''});updateSearchRows($('x-fd-list'),l.html);paintQuiet();
 }
 // A region can finish loading between touchstart and click. Keep unchanged buttons attached.
@@ -24620,6 +24640,7 @@ html[data-design] body #p-apt #firstHome .topIf:not(#_):not(#__):not(#___){margi
 html[data-design] body #p-apt #firstHome.slimHome .topBox .slimFold>summary .foldSay:not(#_):not(#__){color:#A83A16;font-weight:700}
 :is(.topAns,.rowSt,.ansSay).ok.if:not(#_):not(#__):not(#___){background:#EEF0F3!important;color:#243048!important}
 html[data-design] body :is(#sheet,#x-fd-dlg) .putPrice:not(#_):not(#__){display:block;min-height:44px;margin:-6px 0 0 auto;padding:0 4px;border:0;background:none;box-shadow:none;color:#A83A16;font:inherit;font-size:14px;font-weight:700;text-align:right}.putPrice+.mustLive{margin-top:0}
+.x-fd .pickSay{margin:4px 0 12px;font-size:20px;font-weight:800;color:#243048}
 .guide.one h2{margin:0 0 14px!important}
 #firstHome .topHome :is(.ownAsk,.topFill){position:relative;z-index:1}.ownAsk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}.ownAsk>b{font-size:14px;font-weight:500;white-space:nowrap;letter-spacing:-.03em}
 .topBtns{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:12px}
