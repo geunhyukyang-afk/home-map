@@ -7,7 +7,7 @@ const cut = (start, end) => { const i = html.indexOf(start); A.ok(i >= 0, start)
 const state = src => new Function('S', `
   const {PRO,CASHONLY,INCOFF,WHO}=S,crew=()=>S.crew,hasMoney=()=>true,noBorrowing=()=>!!S.off;
   ${cut('const noIncome=()=>', '\n')}${cut('const guessOn=()=>', '\n')}
-  const aq=n=>({best:{ok:n<=30000}});
+  const myM=()=>"내 돈",aq=n=>({best:{ok:n<=30000}});
   ${cut('const buyCuts=', '\n')}${cut('const aMaxNow=', '\n};')}
   const noticeCap=()=>S.goal||null,aCash=()=>10000,areaSites=()=>['cap'],kindNow=()=>'apt',aMax=aMaxNow,soloOn=()=>S.crew.length===1;
   ${cut('function aRec(', '\n}')}

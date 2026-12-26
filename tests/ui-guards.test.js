@@ -6,7 +6,7 @@ const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('마이정보: 기본 접힌 한 줄 요약 + 완료는 실제 값이 있을 때만', () => {
   A.ok(html.includes("class=\"miAll\" data-k=\"mi-all\"${OPEN.has('mi-all')?' open':''}"));
-  A.ok(html.includes('내 정보</span><b>${miss.length?\'미기입 \'+miss.length+\'개\':\'모두 채웠어요\'}</b>'));
+  A.ok(html.includes('내 정보</span><b>${miss.length?\'빈칸 \'+miss.length+\'개\':\'모두 채웠어요\'}</b>'));
   A.ok(html.includes('const ah=acctBookOf(w),acctDone=ah.bal!=null&&ah.mo!=null;'));
   A.ok(html.includes('[acctDone,\'청약통장\''));
   A.ok(html.includes('[myIns.length>0,\'내 보험\''));
