@@ -232,6 +232,10 @@ test('지도 단지 표시: 연봉이나 자격을 몰라 어림한 대출로는
   A.equal(at({ ok: true, guess: true }, [], rough), -1); A.equal(at({ ok: false, guess: true }, [], rough), -1); A.equal(at({ ok: true, check: '확인' }, [], sure), -1);
   A.equal(at({ ok: false }, [{ ok: true, check: '확인' }], sure), -1); A.equal(at(undefined, [], rough), -1);
   A.equal(at({ ok: true, free: true }, [], rough), 1); A.equal(at({ ok: true, amt: 1 }, [], sure), 1); A.equal(at({ ok: false }, [], { P: 20000, o: {} }), 0); A.equal(at({ ok: false }, [], { P: 28000, o: {} }), 2);
+  // 단지 계산이 모자라면 전체 예산 안이어도 가능이 아니다. 단지 계산이 없을 때만 전체 예산으로 본다
+  A.equal(at({ ok: false, amt: 1 }, [], sure), 2); A.equal(at(undefined, [], sure), 1);
+  const pay = new Function('PM', 'won', src + ';' + blockFrom('const mapPay=', '\n') + ';return o=>mapPay({q:{best:o}})')(() => '매달', x => x + '만');
+  A.match(pay({ ok: true, amt: 1, pay: 50, check: '확인' }), /참고용/); A.doesNotMatch(pay({ ok: true, amt: 1, pay: 50 }), /참고용/);
 });
 
 test('예비자금에 0을 넣으면 빈칸이 아니라 0으로 보인다', () => {

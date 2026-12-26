@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.498.357ca0dd6f39';
+  const installed='v105.499.7ac14b6899b9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8409,7 +8409,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.498';let isAdmin=false;
+const BUILD='v105.499';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9680,7 +9680,7 @@ document.addEventListener('click',async e=>{
  const m=PRO.money||{},k=b.dataset.rsvon,R=rsvOf(),x=R.find(y=>y.k===k);
  if(!k&&!R.some(y=>y.on))return;
  const money=k?{rsvOff:{...(m.rsvOff||{}),[k]:x.on}}:{rsvOff:Object.fromEntries(RSVK.map(([n])=>[n,true]))};
- if(k&&!x.on&&!x.amt&&x.def)money.rsv={...(m.rsv||{}),[k]:x.def};
+ if(k&&!x.on&&!x.has&&x.def)money.rsv={...(m.rsv||{}),[k]:x.def};
  const box=b.closest('#homeDlg')?'#homeDlg ':'.rbd ',y=scrollY;b.disabled=true;
  OPEN.add('my-rb');OPEN.add('bud-rsv');
  await saveLife({money});if(b.isConnected)b.disabled=false;
@@ -11140,9 +11140,10 @@ document.addEventListener('click',e=>{
 });
 // 지도 핀에 붙이는 달마다 내는 돈. 대출이 필요 없으면 그렇게 적고, 모르면 비운다.
 // 지도 핀에 내 돈으로 살 수 있는지 표시한다. 대출까지 따진 계산이 있으면 그것을, 없으면 "내 돈으로 N까지"와 견준다. 예산을 모르면 표시하지 않는다(-1).
+// 그 단지의 계산(o)이 모자란다고 하면 전체 예산(cap) 안이어도 가능이라고 하지 않는다.
 // 연봉이나 자격을 몰라 어림한 대출(guess, check)로는 가능, 조금 비쌈, 모자람을 말하지 않는다(-1). 집은 그대로 보인다.
-const openLoan=o=>!!(o?.guess||o?.check),mapCap=()=>{try{const x=PRO&&aCash()?mixNow():null;return x&&!openLoan(x.o)?x.P||0:0}catch{return 0}},mapCan=(c,cap)=>{const o=c?.q?.best;return openLoan(o)||!o?.ok&&c?.q?.others?.some(x=>x.ok&&openLoan(x))?-1:o?.ok?1:cap?(c.P<=cap?1:c.P<=cap*1.1?2:0):o?0:-1},pinKr=P=>P>=1e4?(P/1e4).toFixed(1).replace('.0','')+'억':Math.round(P).toLocaleString()+'만';
-const mapPay=c=>{const o=c?.q?.best;return o?.ok?(o.amt?PM()+' 약 '+won(Math.round(o.pay))+(o.guess?' (참고용)':''):'대출 없이 가능'):''};
+const openLoan=o=>!!(o?.guess||o?.check),mapCap=()=>{try{const x=PRO&&aCash()?mixNow():null;return x&&!openLoan(x.o)?x.P||0:0}catch{return 0}},mapCan=(c,cap)=>{const o=c?.q?.best;return openLoan(o)||!o?.ok&&c?.q?.others?.some(x=>x.ok&&openLoan(x))?-1:o?.ok?1:cap?(c.P<=cap&&!o?1:c.P<=cap*1.1?2:0):o?0:-1},pinKr=P=>P>=1e4?(P/1e4).toFixed(1).replace('.0','')+'억':Math.round(P).toLocaleString()+'만';
+const mapPay=c=>{const o=c?.q?.best;return o?.ok?(o.amt?PM()+' 약 '+won(Math.round(o.pay))+(openLoan(o)?' (참고용)':''):'대출 없이 가능'):''};
 // 집 핀을 누르면 시트 위로 살짝 떠오르는 미리보기 카드. '자세히 보기 ›'를 누르면 원래 상세 창을 연다.
 let previewSel=null;
 function closePreview(){previewSel=null;const el=document.querySelector('.mapPreview');if(el){el.classList.remove('on');el.hidden=true}document.querySelectorAll('.housePin.homePin.sel').forEach(x=>x.classList.remove('sel'))}
