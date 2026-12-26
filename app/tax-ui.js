@@ -138,7 +138,7 @@ const SOON={
 };
 const soon=k=>`<details class="soon"><summary>이사하느라 잠시 두 채인가요?</summary><p>${SOON[k]}</p></details>`;
 const FORM={
-  acquire:()=>money('price','집값')+(V.mine?`<button type="button" class="taxMine" data-mine>내 예산 ${words(V.mine)}으로 계산하기</button>`:'')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+soon('buy')+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}<div data-if="first">${tick('wide','인구감소지역에 있는 집이에요')}</div></div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
+  acquire:()=>money('price','집값')+(V.mine?`<button type="button" class="taxMine" data-mine>내 예산 ${words(V.mine)}으로 계산하기</button>`:'')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+soon('buy')+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}<div data-if="first">${tick('wide','인구감소지역 집이거나, 전용 60㎡ 이하 빌라예요 (6억, 수도권 밖은 3억 이하)')}</div></div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
   holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+(window.X_q?.('pub')||'')+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
   transfer:()=>money('buy','산 가격')+money('sell','팔 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
   net:()=>money('sell','팔 가격')+money('loan','남은 대출','없으면 비움','세입자가 있으면 돌려줄 보증금도 더해 주세요')+money('buy','산 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
@@ -292,7 +292,7 @@ window.openTax=(c={})=>{
   V.mine=price?0:man(window.X_taxPrice?.());
   V.home=c.home?.jb?c.home:null;V.pubAt=0;PUB=null;
   kind=c.kind==='net'||KIND.some(([k])=>k===c.kind)?c.kind:'acquire';
-  const sg=c.sg||c.home?.sg;V.wide=!!window.HMFee?.shrink(sg);V.perk=!!window.HMFee?.perk(sg);V.loan=0;V.left=null;V.use=c.use;if(kind==='net')Object.assign(V,{from:'',to:ym(),live:0,adjBuy:false});
+  const sg=c.sg||c.home?.sg;V.wide=!!window.HMFee?.shrink(sg)||c.home?.ty==='빌라'&&V.area>0&&V.area<=60&&price>0&&price<=(/^(11|28|41)/.test(sg)?6:3)*1e8;V.perk=!!window.HMFee?.perk(sg);V.loan=0;V.left=null;V.use=c.use;if(kind==='net')Object.assign(V,{from:'',to:ym(),live:0,adjBuy:false});
   build();draw();dlg.showModal();dlg.scrollTop=0;dlg.querySelector('[data-shut]').focus({preventScroll:true});
   window.XBG?.browseTrail?.modal(dlg,()=>window.openTax(c));
 };
