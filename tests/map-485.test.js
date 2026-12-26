@@ -355,9 +355,9 @@ test('홈에서 보던 자리는 남긴 사람에게만 되살린다', () => {
   const box = {}, ss = { getItem: k => box[k] ?? null, setItem: (k, v) => box[k] = v, removeItem: k => delete box[k] };
   // 창을 하나 열어 그 사람의 자리를 남기거나 되살린다
   const page = who => { const st = { who }, OPEN = new Set(['other']), needKeep = new Map();
-    const f = new Function('needKeep', 'OPEN', 'sessionStorage', 'localStorage', 'window', 'document', 'tab', 'AVW', 'scrollY', 'innerHeight', 'scrollTo', 'setTimeout', 'addEventListener', src + ';return {homeMine,homeSpot,y:()=>homeY}')(
-      needKeep, OPEN, ss, { getItem: k => st.who?.[k === 'hc-account' ? 0 : 1] ?? null }, { hcOwnsDevice: () => !!st.who }, { querySelector: () => ({}), documentElement: { scrollHeight: 0 } }, 'apt', 'list', 300, 800, () => {}, () => {}, () => {});
-    return { ...f, st, OPEN, needKeep }; };
+    const needBad = new Map(); const f = new Function('needKeep', 'needBad', 'OPEN', 'sessionStorage', 'localStorage', 'window', 'document', 'tab', 'AVW', 'scrollY', 'innerHeight', 'scrollTo', 'setTimeout', 'addEventListener', "let ASK={p:'5억',kb:''};" + src + ';return {homeMine,homeSpot,y:()=>homeY,ask:()=>ASK.p}')(
+      needKeep, needBad, OPEN, ss, { getItem: k => st.who?.[k === 'hc-account' ? 0 : 1] ?? null }, { hcOwnsDevice: () => !!st.who }, { querySelector: () => ({}), documentElement: { scrollHeight: 0 } }, 'apt', 'list', 300, 800, () => {}, () => {}, () => {});
+    return { ...f, st, OPEN, needKeep, needBad }; };
   const a = page(['가', '1']); a.homeMine(); a.OPEN.add('sm-7'); a.needKeep.set('7', 0); a.homeSpot(); A.ok(box['izip-home']);
   let p = page(['가', '1']); p.homeMine(); A.ok(p.OPEN.has('sm-7')); A.equal(p.needKeep.size, 1); A.equal(p.y(), 300);
   // 로그아웃하는 중에는 새로 남기지 않고, 누구인지 모르는 동안에는 되살리지 않는다
@@ -365,5 +365,6 @@ test('홈에서 보던 자리는 남긴 사람에게만 되살린다', () => {
   p = page(null); A.equal(p.homeMine(), false); A.ok(!p.OPEN.has('sm-7')); p.st.who = ['가', '1']; p.homeMine(); A.ok(p.OPEN.has('sm-7'));
   for (const who of [['나', '2'], ['guest', null], ['가', '9']]) { box['izip-home'] = old; p = page(who); p.homeMine(); A.ok(!p.OPEN.has('sm-7')); A.equal(p.needKeep.size, 0); A.equal(p.y(), 0); A.equal(box['izip-home'], undefined); }
   // 켜 둔 채 주인이 바뀌어도 앞사람 것은 비운다. 다른 접기는 그대로 둔다.
-  box['izip-home'] = old; p = page(['가', '1']); p.homeMine(); p.st.who = ['나', '2']; p.homeMine(); A.deepEqual([...p.OPEN], ['other']); A.equal(p.needKeep.size, 0);
+  box['izip-home'] = old; p = page(['가', '1']); p.homeMine(); p.needBad.set('s', { p: '엉터리' }); p.homeMine(); A.equal(p.needBad.size, 1); A.equal(p.ask(), '5억');
+  p.st.who = ['나', '2']; p.homeMine(); A.deepEqual([...p.OPEN], ['other']); A.equal(p.needKeep.size, 0); A.equal(p.needBad.size, 0); A.equal(p.ask(), '');
 });
