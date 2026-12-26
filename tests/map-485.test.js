@@ -277,7 +277,7 @@ test('월 부담만 바뀌어도 구 지도를 다시 그린다', () => {
 test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, 참고용으로 적는다', () => {
   const src = 'const oldBasis=()=>"";' + blockFrom('function minusHTML(', 'function recNeedHTML(') + blockFrom('const maxGuess=', '// 다른 화면에 다녀오거나');
   const run = (o = {}) => new Function('PRO', 'knowsCash', 'guessOn', 'aq', 'aCash', 'needCash', 'wayPick', 'wayOf', 'repay', 'usableCash', 'buyCost', 'MO', 'isOf', 'typedP', 'kbIn', 'priceSource', 'parseEok', 'AAP', 'priceSlot', 'kbEst', 'kr', 'batch', 'PM', 'won', 'esc', 'HALFAGO', 'dots',
-    'const homeAge=()=>38,myM=()=>"' + (o.two ? '우리' : '내') + ' 돈",pyN=()=>24,askOf=()=>({st:"' + (o.st || 'ok') + '"});' + src + ';const a={id:1,ar:59};return {line:needLine(a),more:needMore(a),at:needAt(a,48000,45000)}')(
+    'const homeAge=()=>38,myM=()=>"' + (o.two ? '우리' : '내') + ' 돈",pyN=()=>24,askOf=()=>({st:"' + (o.st || 'ok') + '"}),ownAsk=()=>' + !!o.own + ',document={addEventListener(){}};' + src + ';const a={id:1,ar:59};return {line:needLine(a),more:needMore(a),at:needAt(a,48000,45000)}')(
     {}, () => true, () => !!o.guess, (P, K) => ({ best: { amt: 0 }, every: [], top: o.top === null ? null : { amt: Math.min(P, K) * .7, law: Math.min(P, K) * .7 } }), () => 15000,
     (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => o.way === undefined ? null : o.way, () => o.way || '', () => 0, x => x - (o.rsv || 0), () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000, day: o.day ?? '26.11.25', rows: [['26.11.25', 3, 45000], ['26.11.25', 6, 46000]] }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String, '26.06.26', L => L.filter(Boolean).join(' · '));
   const txt = r => r.line.replace(/<[^>]+>/g, '');
@@ -287,6 +287,8 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   A.equal(txt(r), '전용 24평 · 입력한 호가 · 38년차48000만2200만 부족필요한 내 돈 17200만');
   A.equal(txt(run({})), '전용 24평 · 6층 · 11월 실거래 · 38년차46000만KB시세 확인 필요KB시세가 43500만이면 1250만 부족해요필요한 내 돈 14500만');
   A.ok(txt(run({ k: 46000 })).includes('대출 포함 예산 내필요한 내 돈')); A.ok(run({}).more.replace(/<[^>]+>/g, '').includes('구매 후 여유 500만'));
+  // 집이 있는지 모르면 대출이 드는 집을 예산 내라고 단정하지 않는다
+  A.ok(/class="ansSay own">집이 없으면 예산 내</.test(run({ k: 46000, own: 1 }).line)); A.ok(!/ansSay ok/.test(run({ k: 46000, own: 1 }).line));
   A.ok(!/한도|가정|일 때|KB/.test(txt(r) + txt(run({ k: 45000 }))));
   // 먼저 뺄 돈이 있으면 뺀 뒤의 돈으로 답한다. 모은 돈만 보면 되는 집도 모자란 만큼 적는다
   A.ok(txt(run({ rsv: 1000 })).endsWith('500만 부족필요한 내 돈 14500만'));
