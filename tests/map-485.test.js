@@ -118,7 +118,7 @@ test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 
   const src = 'const myM=()=>"내 돈",addEventListener=()=>{},sessionStorage={getItem:()=>null},now=new Date(2026,11,26),HALFAGO="26.06.26",askOf=()=>({st:"ok"}),aq=()=>0,aCash=()=>60000,usableCash=x=>x,buyCost=()=>({sum:700}),MO=()=>({}),isOf=()=>false,kbEst=()=>0,oldBasis=()=>"",AAP={},priceSlot=()=>"",parseEok=()=>0;' + blockFrom('function needCash(', 'function areaMap(L){'), kr = n => Math.round(n).toLocaleString('en-US') + '만';
   const run = (way, top, o = {}) => new Function('PRO', 'knowsCash', 'wayPick', 'typedP', 'priceSource', 'noIncome', 'kr', 'myWay', 'WAYS', 'esc', 'document', 'kbIn', src + ';return recNeedHTML({},{P:50000,q:{top:' + JSON.stringify(top) + '}})+needPick()')({}, () => true, () => way, () => o.typed || 0, () => ({ hi: o.hi ?? 50000 }), () => !!o.noInc, kr, () => o.old || null, { '': '한도까지' }, String, { addEventListener() {} }, () => 45000).replace(/<[^>]+>/g, '|');
   let h = run('amt', { amt: 10000, law: 20000 });
-  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('대출 없이 예산 내필요한 내 돈 40,700만'));
+  const flat = x => x.replace(/\|/g, ''); A.ok(flat(h).startsWith('예산 내필요한 내 돈 40,700만'));
   A.ok(run('', { amt: 20000, law: 20000 }, { typed: 50000 }).replace(/\|/g, '').includes('내 돈 30,700만'));
   A.ok(run('none', null).replace(/\|/g, '').includes('내 돈 50,700만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요'));
@@ -284,8 +284,8 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   let r = run({ p: 48000, k: 45000 });
   A.equal(Math.round(r.at.n), 16500); A.equal(Math.round(r.at.lack), 2200);
   // 카드는 답부터: 집값과 언제 값인지, 살 수 있는지, 세금·복비를 넣은 필요한 내 돈. 모은 돈(15,000)과 견준 답이 꼭 맞는다
-  A.equal(txt(r), '전용 24평 · 입력한 호가 · 38년차48000만2200만 부족필요한 내 돈 17200만');
-  A.equal(txt(run({})), '전용 24평 · 6층 · 11월 실거래 · 38년차46000만KB시세 확인 필요KB시세가 43500만이면 1250만 부족해요필요한 내 돈 14500만');
+  A.equal(txt(r), '전용 24평 · 38년차 · 입력한 호가48000만2200만 부족필요한 내 돈 17200만');
+  A.equal(txt(run({})), '전용 24평 · 38년차 · 6층이 11월에 팔린 값46000만KB시세 확인 필요KB시세가 43500만이면 1250만 부족해요필요한 내 돈 14500만');
   A.ok(txt(run({ k: 46000 })).includes('예산 내필요한 내 돈')); A.ok(run({}).more.replace(/<[^>]+>/g, '').includes('구매 후 여유 500만'));
   // 집이 있는지 모르면 대출이 드는 집을 예산 내라고 단정하지 않는다
   A.ok(/class="ansNeed">집이 없을 때 계산</.test(run({ k: 46000, own: 1 }).line)); A.ok(!/예산 내/.test(run({ k: 46000, own: 1 }).line));
@@ -303,7 +303,7 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
   const more = o => run(o).more.replace(/<[^>]+>/g, '').split('달라질 수 있어요')[1];
   for (const o of [{}, { p: 48000 }, { k: 45000 }]) A.ok(more(o).startsWith('비워 둔 칸은 실거래로 계산해요')); A.ok(!more({ p: 48000, k: 45000 }).includes('비워 둔 칸'));
   // 실거래도 KB시세도 없는 집에 호가만 넣으면 0이라고 적지 않는다
-  r = run({ p: 48000, none: 1 }); A.ok(txt(r).startsWith('전용 24평 · 입력한 호가 · 38년차48000만')); A.ok(!r.more.includes('비워 둔 칸')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
+  r = run({ p: 48000, none: 1 }); A.ok(txt(r).startsWith('전용 24평 · 38년차 · 입력한 호가48000만')); A.ok(!r.more.includes('비워 둔 칸')); A.ok(!/ 0만/.test(txt(r) + r.more)); A.ok(r.more.includes('45500만'));
   r = run({ p: 48000 }); A.ok(r.more.includes('<table'));
   // 연봉이 없으면 아무것도, 한도를 모르면 금액을 적지 않는다
   A.equal(run({ guess: true }).line, ''); A.ok(!/\d만/.test(run({ top: null }).line));
@@ -311,7 +311,10 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
 
 test('홈의 큰 숫자: 참고용이라고 적고, 가진 돈에서 뺄 것을 빼고 대출을 더한 셈을 보인다', () => {
   const src = blockFrom(' const homeTop=()=>{', ' const slimCard=');
-  for (const t of ['살 수 있는 집값', '참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '남는 돈', "'집값에 낼 '+myM()", '+ 대출 ', 'mine=Math.round(P0)-(loan?Math.round(o.amt):0)', '-cost-mine', 'bidTop(low)', 'maxGuess()?MAXSAY']) A.ok(src.includes(t), t);
+  for (const t of ['살 수 있는 집값', '참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '남는 돈', "'집값에 낼 '+myM()", '+ 대출 ', 'mine=Math.round(P0)-(loan?Math.round(o.amt):0)', '-cost-mine', 'bidTop(low)', 'loanPct(o.amt,P0)']) A.ok(src.includes(t), t);
+  // 대출 비율은 올려 적지 않고, 대출이 없으면 대출 없이로 적는다
+  const pct = new Function(blockFrom('const loanPct=', 'const maxGuess=') + ';return loanPct')();
+  A.equal(pct(27840, 40000), '집값 69% 대출 기준'); A.equal(pct(28000, 40000), '집값 70% 대출 기준'); A.equal(pct(0, 40000), '대출 없이');
 });
 
 test('켜 둔 앱도 돌아오면 바로 새 판을 확인하되, 쓰다 만 글이 있으면 바꾸지 않는다', () => {

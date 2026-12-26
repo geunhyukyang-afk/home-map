@@ -18,7 +18,7 @@ test('글과 사진은 한 묶음으로 저장되고, 연결 상대가 바뀌면
 });
 test('카카오맵 검색 결과의 이름, 주소, 좌표는 저장하지 않는다',()=>{
  const save=cut("await scope.saveSharedNote(d.id,{item:d.home",'for(const x of pics)');
- A.ok(save.includes('{place:d.place.id,alias}'));A.ok(!/place\.(n|a)\b|place_name|address/.test(save));
+ A.ok(save.includes('{place:d.place.id,...(alias?{alias}:{})}'));A.ok(!/place\.(n|a)\b|place_name|address/.test(save));
  A.ok(html.includes("d.place=x;d.alias=''"),'검색한 이름을 이름 칸에 저절로 채우지 않는다');
 });
 test('기록을 지우거나 탈퇴하면 사진도 지운다',()=>{
