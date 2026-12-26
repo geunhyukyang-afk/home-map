@@ -201,3 +201,31 @@ test('두 사람 정보 불러오기: 파일에 없는 사람의 값은 어느 �
   // 가리지 않은 파일은 파일의 것이 그대로 들어간다
   A.deepEqual(mergePair(now, file(mine, [])).money, mine.money);
 });
+
+test('불러오기 요청 승인: 자산·중소기업 여부가 빠진 요청은 반영하지 않고 지금 값과 요청을 그대로 둔다(v105.489)', async () => {
+  const code = blockFrom('const restoreGap=', '// 홈 화면에 추가: 설치 파일 없이');
+  // 앱의 승인 함수를 지어낸 저장소에서 그대로 돌린다
+  const approve = async (now, next, restore = true) => {
+    const store = { ref: now, pending: { author: 'u2', base: now._rev, next: { ...next, _rev: now._rev + 1 }, ...(restore ? { restoreMembers: ['u1', 'u2'] } : {}) }, group: { members: ['u1', 'u2'] } };
+    const doc = (k) => ({ k, get: async () => snap(k) }), snap = (k) => ({ exists: store[k] != null, data: () => store[k] }), el = {}, said = [];
+    const fdb = { doc: () => doc('group'), runTransaction: async (fn) => { const W = []; await fn({ get: async (d) => snap(d.k), set: (d, v) => W.push([d.k, v]), delete: (d) => W.push([d.k, null]) }); for (const [k, v] of W) store[k] = v; } };
+    const window = { X_ask: async () => true, X_tell: (t) => said.push(t), hcOwnsDevice: () => true };
+    const run = new Function('window', 'fdb', 'profileRef', 'changeRef', '$i', `const ME={uid:'u1'},CID='c',timed=p=>p,stable=JSON.stringify,clean=String,gate=()=>{},head=()=>'',act=()=>{},markSeen=()=>{},
+      changeRows=()=>({rows:[],skipped:0}),changeCards=()=>({n:0,groups:[]}),samePair=(a,b)=>a?.length===2&&b?.length===2&&a.every(x=>b.includes(x));${code};return reviewChanges`);
+    await run(window, fdb, () => doc('ref'), () => doc('pending'), (id) => (el[id] = el[id] || {}))();
+    await el.acceptChange.onclick();
+    return { store, said };
+  };
+  const money = (assets, sme) => ({ save: 9, assets, sme });
+  const now = { _rev: 3, who: ['가', '나'], money: money({ 가: { 합계: 4 }, 나: { 합계: 5 } }, { 가: false, 나: true }) };
+  for (const bad of [money({ 가: { 합계: 4 } }, { 가: false, 나: true }), money({ 가: { 합계: 4 }, 나: { 합계: 5 } }, { 가: false }), undefined]) {
+    const r = await approve(now, { who: now.who, money: bad });
+    A.equal(r.store.ref, now); A.ok(r.store.pending); A.match(r.said[0], /빠진 요청/);
+  }
+  // 0과 '아니요'는 빠진 것이 아니다. 온전한 요청은 반영되고 요청이 사라진다
+  const full = await approve(now, { who: now.who, money: money({ 가: { 합계: 0 }, 나: { 합계: 0 } }, { 가: false, 나: false }) });
+  A.equal(full.store.ref._rev, 4); A.equal(full.store.ref.money.assets.나.합계, 0); A.equal(full.store.pending, null); A.deepEqual(full.said, []);
+  // 보통 요청은 전과 같다
+  const plain = await approve(now, { who: now.who, money: money({ 가: { 합계: 4 } }, {}) }, false);
+  A.equal(plain.store.ref._rev, 4); A.equal(plain.store.pending, null);
+});
