@@ -1,0 +1,44 @@
+# 날마다 몇 곳씩 국토교통부 원자료를 새로 받아 앱의 실거래와 견준다. 한 달이면 전국을 한 번 돈다.
+name: 실거래 원자료 견주기
+on:
+  schedule:
+    # 깃허브가 예약을 자주 건너뛰어 하루에 여러 번 걸어 둔다. 오늘 이미 견줬으면 바로 끝난다.
+    - cron: '35 20,23 * * *'
+    - cron: '35 2,5,8,11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd auto && python3 -m unittest test_verify
+      - name: 견주기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          TRADE_KEY: ${{ secrets.TRADE_KEY }}
+          VILLA_KEY: ${{ secrets.VILLA_KEY }}
+        run: python3 auto/verify.py
+      - name: 결과 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/nat/verify.json
+          git diff --cached --quiet && exit 0
+          git commit -qm '실거래 원자료 견준 결과'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && break
+            [[ $i == 3 ]] && exit 1
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
