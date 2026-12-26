@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.495.0b652789f32b';
+  const installed='v105.496.de5c94a786f7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5262,7 +5262,10 @@ function acctJoinHTML(ym){
  const all=acctJoinMonths(ym),birth=PRO?.birth?.[iAm()]||'',d=new Date(),n=all==null?null:window.HCSubScore?.acctMonths?.(ym,birth,d.getFullYear()+'-'+(d.getMonth()+1))??all;
  if(n==null)return ym?'<span class="acctHint">가입한 달을 확인해 주세요. 예: 2020-03</span>':'<span class="acctHint">가입한 달을 넣으면 가입 기간과 청약통장 가점(17점 만점)을 바로 계산해 드려요.</span>';
  const y=Math.floor(n/12),m=n%12,pt=window.HCSubScore?.acctPts?.(n/12)??0;
- return '<b>'+(n<all?'인정되는 ':'')+'가입 기간 '+(y?y+'년 ':'')+(m||!y?m+'개월':'')+' → 청약통장 가점 '+pt+'/17점</b><small>'+esc(ym.replace('-','.'))+' 가입 · 6개월 미만 1점, 6개월~1년 2점, 1년 이상은 해마다 1점(15년 이상 17점)'+(n<all?'<br>미성년 때 기간은 2023년까지 2년, 모두 합쳐 5년만 인정돼요. 주택공급에 관한 규칙 제10조 제6항(2026.11.24 시행)':birth?'':'<br>생년월일을 입력하면 미성년 때 인정 기간까지 계산해요.')+'</small>'
+ const span='가입 기간 '+(y?y+'년 ':'')+(m||!y?m+'개월':'');
+ // 미성년 때 가입했으면 인정 기간이 줄어든다. 생년월일을 모르면 점수를 내지 않는다.
+ if(!birth)return '<b>'+span+'</b><button type="button" class="subGo" data-myed="s0">생년월일 입력하고 가점 보기</button>';
+ return '<b>'+(n<all?'인정되는 ':'')+span+' → 청약통장 가점 '+pt+'/17점</b><small>'+esc(ym.replace('-','.'))+' 가입 · 6개월 미만 1점, 6개월~1년 2점, 1년 이상은 해마다 1점(15년 이상 17점)'+(n<all?'<br>미성년 때 기간은 2023년까지 2년, 모두 합쳐 5년만 인정돼요. 주택공급에 관한 규칙 제10조 제6항(2026.11.24 시행)':'')+'</small>'
 }
 document.addEventListener('input',e=>{
  const j=e.target.closest?.('[data-bookjoin]');if(!j)return;
@@ -8406,7 +8409,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.495';let isAdmin=false;
+const BUILD='v105.496';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10553,6 +10556,7 @@ const askMore=need=>'<p class="askSay">대출 자격을 확인해야 <span class
 function bidOut(){
  const P=readEok(ASK.p),K=readEok(ASK.kb),B=t=>'<b class="nb">'+t+'</b>',nb=t=>'<span class="nb">'+t+'</span>',none='<p class="askSay">지금 조건으로는 살 수 있는 값이 없어요.</p>';
  if(ASK.p&&!P||ASK.kb&&!K)return '<p class="mixNote">5억 2,000만처럼 입력해 주세요.</p>';
+ if(!P&&K){const x=askTop(K);return x.need?askMore(x.need):x.p?'<p class="askSay">'+nb('호가 '+B(kr(x.p))+'까지')+' '+nb('살 수 있어요')+'</p>':none}
  if(!P){
   const top=mixNow();if(!top.P)return none;
   if(!(top.o?.amt>0))return '<p class="askSay">대출 없이 '+nb('호가 '+B(kr(top.P))+'까지')+'</p>';

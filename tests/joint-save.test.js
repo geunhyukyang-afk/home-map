@@ -252,3 +252,8 @@ test('호가 확인: 여러 지역이면 모자란 곳, 더 알아야 하는 곳
   const at = L => new Function('areaSites', 'aq', 'aCash', 'batch', cut('function askOf(q){', 'const askMore=') + ';return askOne(1,1)')(() => L, (P, K, c, z) => ({ ...Q[z], every: [Q[z].best], no: [], top: {} }), () => 0, f => f());
   A.equal(at(['됨', '모름']).st, 'check'); A.equal(at(['모름', '안됨', '됨']).st, 'no'); A.equal(at(['됨', '됨']).st, 'ok');
 });
+
+test('호가 확인: KB시세만 넣으면 그 시세로 살 수 있는 가장 높은 호가 하나를 낸다', () => {
+  const out = (kb, top) => new Function('ASK', 'readEok', 'kr', 'askTop', 'askMore', cut('function bidOut(){', 'function bidHTML(){') + ';return bidOut()')({ p: '', kb }, v => +v || 0, v => v + '만', () => top, n => '묻기 ' + n);
+  A.match(out('40000', { p: 45500, need: '' }), /45500만/); A.equal(out('40000', { p: 45500, need: '생년월일' }), '묻기 생년월일'); A.match(out('40000', { p: 0, need: '' }), /살 수 있는 값이 없어요/);
+});

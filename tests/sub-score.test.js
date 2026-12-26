@@ -79,3 +79,11 @@ test('미성년 때 가입한 기간: 2023년까지 최대 2년, 2024년부터�
   A.equal(m('2015-01', '', '2026-12'), 143);                         // 생일을 모르면 줄이지 않는다
   A.equal(m('2027-01', '2000-01-01', '2026-12'), null);
 });
+
+test('청약통장: 생년월일을 모르면 가입 기간만 보이고 점수는 내지 않는다', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../app/index.html'), 'utf8');
+  const a = html.indexOf('function acctJoinMonths(ym){'), src = html.slice(a, html.indexOf("document.addEventListener('input'", a));
+  const show = birth => new Function('window', 'PRO', 'iAm', 'esc', src + ";return acctJoinHTML('2015-03')")({ HCSubScore: require('../app/sub-score.js') }, { birth }, () => '가', x => x);
+  A.match(show({}), /가입 기간 \d+년/); A.doesNotMatch(show({}), /\/17점/); A.match(show({}), /data-myed="s0"/);
+  A.match(show({ 가: '1990-01-01' }), /가점 \d+\/17점/);
+});
