@@ -154,3 +154,11 @@ test('순자산이 기준을 넘으면 기금 대출만 빠진다',()=>{
   A.match(get({price:30000,people:p(52000)},'디딤돌').why,/5억 1,100만/);A.equal(get({price:30000,people:p(51000)},'디딤돌').why,'');A.equal(get({price:30000,people:p(52000)},'보금자리론').why,'');
   A.match(L.rentOffers({dep:20000,people:p(36000),bankRate:4.2}).find(z=>z.kind==='버팀목').why,/3억 4,500만/)
 });
+test('수도권 새 아파트 잔금에는 디딤돌을 세지 않는다. 지방, 신생아 특례, 연소득 4천만 이하의 3억 이하 집은 그대로',()=>{
+  const p={price:40000,couple:true,people:duo(4000,3000)},n=o=>get({...p,presale:true,...o},'디딤돌');
+  A.match(n({}).why,/새 아파트/);A.ok(!get(p,'디딤돌').why);A.ok(n({}).amt===0||n({}).why);
+  A.ok(!n({sg:'26350',zone:'local'}).why);
+  A.ok(!n({price:29000,people:duo(3900,0)}).why);A.match(n({price:31000,people:duo(3900,0)}).why,/새 아파트/);
+  const baby=L.offers({...base,price:80000,area:84,couple:true,kids:1,baby:true,people:duo(8000,4500),presale:true}).find(z=>/신생아/.test(z.base));
+  A.ok(baby&&!baby.why)
+});

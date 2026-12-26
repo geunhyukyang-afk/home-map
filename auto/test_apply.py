@@ -19,7 +19,9 @@ class T(unittest.TestCase):
         self.assertEqual(x['reg'],'부산 해운대구');self.assertEqual(x['t'],'해운대 시험 단지')
         self.assertEqual(x['pn'],'2026000700');self.assertNotIn('pn',A.item(LEFT,True))
         self.assertEqual(x['s'],[['공고','2026-12-11'],['특별공급','2026-12-21'],['1순위','2026-12-22','2026-12-23'],['2순위','2026-12-24'],['당첨 발표','2026-12-31'],['계약','2027-01-12','2027-01-14']])
-        self.assertEqual(x['price'],[['84㎡ A','13.84억'],['59㎡','5.735억']])
+        self.assertEqual(x['price'],[['84㎡ A','13.84억',[84.95,0,0]],['59㎡','5.735억',[59.9,0,0]]])
+        two=[dict(HOUSE_TY='084.9500A',SUPLY_AR='112.3456',SUPLY_HSHLDCO='30',LTTOT_TOP_AMOUNT='90000'),dict(HOUSE_TY='084.9100A',SUPLY_AR='999',SUPLY_HSHLDCO='5',LTTOT_TOP_AMOUNT='88000')]
+        self.assertEqual(A.prices(two[:1]),[['84㎡ A','9억',[84.95,112.3456,30]]]);self.assertEqual(A.prices(two),[['84㎡ A','8.8억~9억',[0,0,35]]])
     def test_left(self):
         x=A.item(LEFT,True)
         self.assertEqual((x['reg'],x['ty'],x['cat']),('평택','무순위(사후)','무순위'));self.assertEqual(x['s'][1],['접수','2026-12-23']);self.assertNotIn('price',x)

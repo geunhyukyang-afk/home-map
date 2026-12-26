@@ -21,6 +21,9 @@
    지금 빚    DSR(은행)은 신용대출과 마이너스통장 한도를 5년, 카드론을 3년에 나눠 갚는 것으로 보고 이자를 더한다.
              DTI(정책대출)는 집 담보대출이 아니면 이자만 본다. 이자율은 한국은행 가계대출 평균금리에 1%p를 더한 값
              (2026년 10월 신규취급액 5.02%, 2026-11-25 발표. 다달이 바뀐다)
+   새 분양    presale은 청약과 무순위의 잔금대출. 등기 전 아파트를 담보로 잡는 디딤돌(후취담보)은 수도권 아파트에서 2024-12-02 신청분부터 원칙적으로 안 된다.
+             신생아 특례, 지방, 아파트가 아닌 집, 연소득 4천만 이하가 3억 이하 집을 살 때는 예외(국토교통부 2024-11-06 https://m.korea.kr/news/policyNewsView.do?newsId=148935934, 2026-12-26 확인).
+             보금자리론은 단지마다 공사 지사의 승인을 받아야 한다(업무처리기준 2026-07-31 제9장). 자격이 아니라 단지의 일이라 한도는 내고 이름 옆에 적는다.
    가진 집    heldWhy에 적었다. 집이 있거나 있었으면 생애최초가 아니다.
    자녀       2026-12-24에 원문을 열어 확인. 미성년 자녀 수(kids)와 2년 안에 태어난 아이(baby)를 답한 때만 쓴다.
              디딤돌 2자녀 이상 7천만, 집 6억, 3.2억(위 디딤돌 원문). 자녀와 함께 사는 사람은 단독세대주 제한(3억, 60㎡, 만 30세)을 받지 않는다.
@@ -97,7 +100,7 @@ function debtMonth(d){
    first 생애최초, debt 종류를 모르는 대출의 한 달 원리금, debts [{w 누구,k,amt,r,mon}] 종류를 아는 대출, bankRate 은행 금리, day 오늘(YYYY-MM-DD),
    deduct 보증이나 보험을 못 쓰는 것으로 보고 방 공제를 모두 뺄지
    돌려주는 것: 대출마다 kind(상품 묶음), amt(한도), by(한도를 정한 것), less(방 공제를 빼는 은행일 때의 한도), check(더 확인할 자격), why(안 되는 까닭), test(갚을 힘 심사) */
-function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct,kids=0,baby}){
+function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,wed:young=couple,first,hold='',years:y=30,debt=0,debts=[],bankRate,bankNote,day,deduct,kids=0,baby,presale}){
   if(hold==='sell'||hold==='keep')first=false;
   const V=value>0?value:price,base=Math.min(price,V),n=y*12,L=[],big=area!=null&&area>85;
   const total=people.reduce((s,p)=>s+(p.inc||0),0);
@@ -108,9 +111,11 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
   const names=new Set(people.map(p=>p.w));
   const owed=(u,k)=>debts.reduce((s,d)=>s+(couple||!u.w||d.w===u.w||!names.has(d.w)?debtMonth(d)[k]:0),debt);
   const room=Math.min(small(sg,z),Math.floor(V/2));
+  const newOff=!!presale&&z!=='local'&&!villa&&!(total<=RULE.v('didimTerm').spareInc&&V<=RULE.v('didimTerm').sparePrice);
   function add(kind,name,u,{why,ltv,cut=0,free,lim,rate,note,rule,over,check,five}){
     const it={kind,base:name,n:name+(u.w&&!couple?' · '+u.w+' 명의':''),w:u.w||'',r:rate,bs:note||'',why:'',amt:0,pay:0};if(five)it.five=true;
     if(!why&&!office)why=heldWhy(kind,hold,z);
+    if(!why&&kind==='디딤돌'&&newOff&&!five)why='수도권 새 아파트 잔금에는 안 돼요';
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
     const own=owed(u,rule.kind==='DSR'?'dsr':'dti'),most=borrow(u.inc*rule.share/12-own,rate+(rule.add||0),n);
@@ -170,7 +175,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     const ease=first||u0.inc<=B.inc,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>B.price?B.price/10000+'억을 넘는 집이에요':'',
       ltv:pct((villa?B.ltvVilla:first&&local?B.ltvFirstLocal:B.ltv)-(less?B.regLess:0)),cut:villa?room:0,lim:first?B.limFirst:two?B.limTwo:B.lim,rate:pct(bogeum(y)-(wed?B.wedOff:kids>0&&baby&&u0.inc<=B.inc?B.babyOff:0)-(kids>=3?B.threeOff:two?B.twoOff:0)+(z==='reg'?B.regAdd:0)),rule:{kind:'DTI',share:B.dti-(less?B.regLess:0)},
-      note:[y+'년 고정',wed?'신혼 '+B.wedOff+'%\u2060포인트 우대':kids>0&&baby&&u0.inc<=B.inc?'신생아 '+B.babyOff+'%\u2060포인트 우대':'',two?'자녀 '+(kids>=3?B.threeOff:B.twoOff)+'%\u2060포인트 우대':'',z==='reg'?'규제지역 '+B.regAdd+'%\u2060포인트 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
+      note:[presale?'단지 승인 확인':'',y+'년 고정',wed?'신혼 '+B.wedOff+'%\u2060포인트 우대':kids>0&&baby&&u0.inc<=B.inc?'신생아 '+B.babyOff+'%\u2060포인트 우대':'',two?'자녀 '+(kids>=3?B.threeOff:B.twoOff)+'%\u2060포인트 우대':'',z==='reg'?'규제지역 '+B.regAdd+'%\u2060포인트 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
   for(const u of units){
