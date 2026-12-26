@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.494.5c9b15cbd97b';
+  const installed='v105.495.0b652789f32b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8406,7 +8406,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.494';let isAdmin=false;
+const BUILD='v105.495';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9701,7 +9701,7 @@ function aq(P,K,cash,reg,wed,ar){
   PCAP=monthlyLimit(PCF??(PRO?payRule():null));
   // 따로 둘 돈이 모은 돈보다 많으면 그 모자란 만큼도 부족한 돈에 더한다.
   const keep=RSF??rsvSum(),lack=Math.max(0,keep+extraReserve()-(+cash||0));cash=usableCash(cash,keep);
-  const _r=TENOFF&&PRO?tenRisk()[0]:null,_sv=PRO?.inc;if(_r){INCOFF=_sv?.[_r.w]>0;PRO.inc={..._sv,[_r.w]:0}}try{const q=aq0(P,K,cash,reg,wed,ar);if(lack>0)for(const o of new Set([q.best,...q.others]))if(o){o.gap-=lack;o.room=o.gap;if(o.gap<0)o.ok=false}return q}finally{INCOFF=false;if(_r)PRO.inc=_sv}}
+  const _r=TENOFF&&PRO?tenRisk()[0]:null,_sv=PRO?.inc;if(_r){INCOFF=_sv?.[_r.w]>0;PRO.inc={..._sv,[_r.w]:0}}try{const q=aq0(P,K,cash,reg,wed,ar);if(lack>0)for(const o of new Set([q.best,...q.others,...q.every]))if(o){o.gap-=lack;o.room=o.gap;if(o.gap<0)o.ok=false}return q}finally{INCOFF=false;if(_r)PRO.inc=_sv}}
 function aq0(P,K,cash,reg,wed,ar){
   const keep=PRO?.money?.plan;if(wed&&PRO){PRO.money=PRO.money||{};PRO.money.plan='혼인신고 함'}
   try{
@@ -10528,29 +10528,44 @@ document.addEventListener('click',e=>{const d=e.target.closest?.('#homeDlg');if(
 // 호가를 넣으면 KB시세가 얼마부터 되는지, 둘 다 넣으면 살 수 있는지 거꾸로 본다. 넣은 값은 저장하지 않는다.
 // 셈은 다른 화면과 같은 aq를 쓴다. 대출은 고른 대출과 두 사람 조건의 한도 가운데 작은 쪽, 내 돈은 예비자금과 세금·복비를 뺀 것이다.
 let ASK={p:'',kb:''},askBack=false;
-const askOne=(P,K)=>areaSites().map(z=>aq(P,K,aCash(),z).best).reduce((a,b)=>!a||b.gap<a.gap?b:a,null);
+// 답은 셋이다. ok 확인된 대출이나 현금으로 산다, check 자격이나 연봉을 더 알아야 한다, no 모두 받아도 모자란다.
+// 확인 안 된 대출(check, guess)로는 산다고 하지 않고 금액도 내지 않는다. gap은 그런 대출이 더 나을 수 있으면 비워 둔다.
+function askOf(q){
+ const open=o=>!!(o.check||o.guess),firm=q.every.filter(o=>!open(o)),more=q.every.filter(open),good=firm.includes(q.best)&&q.best.ok?q.best:firm.filter(o=>o.ok).sort((a,b)=>a.r-b.r||a.pay-b.pay)[0];
+ if(good)return {st:'ok',o:good,gap:good.gap};
+ const pay=q.top===null&&!q.every.some(o=>o.amt>0)&&q.no.some(o=>/연봉을 넣어야/.test(o.why));
+ if(pay||more.some(o=>o.ok||o.guess))return {st:'check',o:null,gap:null,need:pay||more.some(o=>o.guess)?'연봉':'생년월일'};
+ const o=firm.sort((a,b)=>b.gap-a.gap)[0]||null;return {st:'no',o,gap:o&&!more.some(x=>x.gap>o.gap)?o.gap:null}
+}
+// 지역을 여럿 골랐으면 어디서나 되는 답만 낸다. 모자란 곳, 더 알아야 하는 곳, 되는 곳 순서로 앞세운다.
+const askOne=(P,K)=>{const at={no:0,check:1,ok:2};return areaSites().map(z=>askOf(aq(P,K,aCash(),z))).reduce((a,b)=>!a||at[b.st]<at[a.st]||b.st===a.st&&(b.gap??-Infinity)<(a.gap??-Infinity)?b:a,null)};
 // 이 호가를 살 수 있는 가장 낮은 KB시세. 위에서부터 내려오며 처음 안 되는 곳까지만 본다. KB시세가 호가만큼 나와도 안 되면 null, 대출이 필요 없으면 0.
 const askLow=P=>batch(()=>{
- const ok=k=>askOne(P,k).ok;if(!ok(P))return null;if(!askOne(P,P).amt)return 0;
+ const ok=k=>askOne(P,k).st==='ok';if(!ok(P))return null;if(!askOne(P,P).o.amt)return 0;
  let k=P;while(k>1000&&ok(k-1000))k-=1000;while(k>100&&ok(k-100))k-=100;return Math.ceil(k/100)*100>P?P:Math.ceil(k/100)*100
 });
-// KB시세가 K일 때 살 수 있는 가장 높은 호가.
+// KB시세가 K일 때 살 수 있는 가장 높은 호가 p. 더 비싼 호가가 확인 안 된 대출에 달려 있으면 무엇을 물어야 하는지 need에 둔다.
 const askTop=K=>batch(()=>{
- const ok=p=>askOne(p,K).ok;let p=Math.ceil((K+aCash())/500)*500;while(p>0&&!ok(p))p-=500;for(let i=0;i<4&&ok(p+100);i++)p+=100;return p
+ let need='',p=Math.ceil((K+aCash())/500)*500;const ok=v=>{const x=askOne(v,K);if(x.st==='check')need=need||x.need;return x.st==='ok'};
+ while(p>0&&!ok(p))p-=500;for(let i=0;i<4&&ok(p+100);i++)p+=100;return {p:Math.max(0,p),need}
 });
+const askMore=need=>'<p class="askSay">대출 자격을 확인해야 <span class="nb">알 수 있어요</span></p><button type="button" class="goRide mainGo" data-myed="s0">'+need+' 입력하기</button>';
 function bidOut(){
- const P=readEok(ASK.p),K=readEok(ASK.kb),B=t=>'<b class="nb">'+t+'</b>',nb=t=>'<span class="nb">'+t+'</span>';
+ const P=readEok(ASK.p),K=readEok(ASK.kb),B=t=>'<b class="nb">'+t+'</b>',nb=t=>'<span class="nb">'+t+'</span>',none='<p class="askSay">지금 조건으로는 살 수 있는 값이 없어요.</p>';
  if(ASK.p&&!P||ASK.kb&&!K)return '<p class="mixNote">5억 2,000만처럼 입력해 주세요.</p>';
  if(!P){
-  const top=mixNow();if(!top.P)return '<p class="askSay">지금 조건으로는 살 수 있는 값이 없어요.</p>';
+  const top=mixNow();if(!top.P)return none;
   if(!(top.o?.amt>0))return '<p class="askSay">대출 없이 '+nb('호가 '+B(kr(top.P))+'까지')+'</p>';
-  const L=[...new Set([1,.95,.9].map(r=>Math.floor(top.P*r/500)*500))].filter(k=>k>0).map(k=>[k,askTop(k)]);
-  return '<table class="askTab"><thead><tr><th scope="col">KB시세</th><th scope="col">살 수 있는 호가</th></tr></thead><tbody>'+L.map(([k,p])=>'<tr><td>'+kr(k)+'</td><td><b>'+kr(p)+'</b>까지</td></tr>').join('')+'</tbody></table>'
+  const L=[...new Set([1,.95,.9].map(r=>Math.floor(top.P*r/500)*500))].filter(k=>k>0).map(k=>[k,askTop(k)]),need=L.find(([,x])=>x.need)?.[1].need;
+  if(need)return askMore(need);
+  return '<table class="askTab"><thead><tr><th scope="col">KB시세</th><th scope="col">살 수 있는 호가</th></tr></thead><tbody>'+L.map(([k,x])=>'<tr><td>'+kr(k)+'</td><td><b>'+kr(x.p)+'</b>까지</td></tr>').join('')+'</tbody></table>'
  }
- const low=askLow(P),o=askOne(P,K||P),cash='<p class="mixNote">'+nb('준비할 현금 '+kr(o.need))+(o.amt?' '+nb('+ 대출 '+kr(o.amt)):'')+' · '+nb('세금·복비 포함')+'</p>';
- if(low===null)return '<p class="askSay no">KB시세가 호가만큼 나와도 '+B(kr(-askOne(P,P).gap)+' 부족해요')+'</p>';
+ const full=askOne(P,P),x=K?askOne(P,K):full;
+ if(x.st==='check')return askMore(x.need);
+ if(full.st==='no')return '<p class="askSay no">KB시세가 호가만큼 나와도 '+B((full.gap==null?'':kr(-full.gap)+' ')+'부족해요')+'</p>';
+ const low=askLow(P),o=x.o,cash=o?'<p class="mixNote">'+nb('준비할 현금 '+kr(o.need))+(o.amt?' '+nb('+ 대출 '+kr(o.amt)):'')+' · '+nb('세금·복비 포함')+'</p>':'';
  if(!K)return low?'<p class="askSay">KB시세가 '+B(kr(low)+' 이상')+'이면 '+nb('살 수 있어요')+'</p>':'<p class="askSay">'+B('대출 없이 살 수 있어요')+'</p>'+cash;
- return o.ok?'<p class="askSay">'+B('살 수 있어요')+'</p>'+cash:'<p class="askSay no">'+B(kr(-o.gap)+' 부족해요')+'</p><p class="mixNote">'+(low>K?'KB시세가 '+kr(low)+' 이상이어야 해요.':'대출이나 예비자금을 바꿔 보세요.')+'</p>'
+ return x.st==='ok'?'<p class="askSay">'+B('살 수 있어요')+'</p>'+cash:'<p class="askSay no">'+B((x.gap==null?'':kr(-x.gap)+' ')+'부족해요')+'</p><p class="mixNote">'+(low>K?'KB시세가 '+kr(low)+' 이상이어야 해요.':'대출이나 예비자금을 바꿔 보세요.')+'</p>'
 }
 function bidHTML(){
  if(!PRO||!knowsCash())return '<p class="mixNote">모은 돈을 입력하면 계산해요.</p><button type="button" class="goRide" data-myed="s0">모은 돈 입력하기</button>';
@@ -23932,7 +23947,7 @@ html[data-design] body main #usv>.shareNote+.myHub{margin-top:0}
 .recNeed .rnEtc{color:#6B7684}
 .needPick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;width:100%;min-height:48px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge-card,#ECEFF3)!important;border-radius:14px;background:#fff!important;color:#243048;font:inherit;font-size:14px;text-align:left;word-break:keep-all}
 .sfNow{min-height:52px;margin:0;font-size:16px;color:#243048;word-break:keep-all}.sfNow b{font-size:22px;font-weight:700;color:var(--brand-ink)}.sfNow small{display:block;font-size:13px;color:#4E5968}
-p.needPick{cursor:default}#homeDlg .askSay:has(+.jobRow){padding:4px 0 14px}#homeDlg .askSay+.goRide{margin-top:16px}html[data-design] body #sf0 .workHours .workSearch small:not(.adl small){display:block;margin-top:2px}#homeDlg .jobRow{padding:10px 0;cursor:default}#homeDlg .jobRow b{font-size:16px;word-break:keep-all}
+p.needPick{cursor:default}#homeDlg .askSay:has(+.jobRow){padding:4px 0 14px}#homeDlg .askSay+.goRide{margin-top:16px}#homeDlg .askOut .goRide.mainGo{padding:13px 14px;color:#fff;font-size:16px;font-weight:700;text-decoration:none}html[data-design] body #sf0 .workHours .workSearch small:not(.adl small){display:block;margin-top:2px}#homeDlg .jobRow{padding:10px 0;cursor:default}#homeDlg .jobRow b{font-size:16px;word-break:keep-all}
 .askIn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.askIn label{display:block;min-width:0;font-size:14px;color:#4E5968}
 .askIn input{display:block;box-sizing:border-box;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px;font-weight:700}.askIn input::placeholder{font-weight:400;color:#8B95A1}
 .askOut{min-height:104px;padding:16px 0 12px}.askRsv{margin:0 0 14px!important}#homeDlg .hdBody .askSay{margin:0;font-size:20px;font-weight:700;line-height:1.45;color:#243048;word-break:keep-all}.askSay b{color:var(--brand-ink)}.askSay.no b{color:#B62638}
