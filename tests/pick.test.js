@@ -72,3 +72,6 @@ assert.strictEqual(P.price(60000,many([70000,71000,72000]),true).gap,P.price(600
 // 지난 거래: 석 달 넘게 앞선 것이 있을 때만. 직거래와 1·2층은 뺀다
 assert.deepStrictEqual(P.past([['26.01.02',9,40000,1],['26.02.02',9,45000],['26.11.02',9,50000]]),{a:['26.02.02',9,45000],b:['26.11.02',9,50000]});
 assert.strictEqual(P.past([['26.09.02',9,45000],['26.11.02',9,50000]]),null);assert.strictEqual(P.past([]),null);
+// 전용면적이 3㎡ 넘게 다른 집은 값 비교에 세지 않는다
+assert.strictEqual(P.price(60000,near(['a','b','c'].map(i=>home(i,2023,80000)),80.7),true).k,'thin');
+assert.strictEqual(P.price(60000,near(['a','b','c'].map(i=>home(i,2023,80000)),83),true).k,'cheap');

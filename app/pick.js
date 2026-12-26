@@ -2,6 +2,7 @@
 // 금액은 모두 만원. 평균이나 추정 시세를 만들지 않고, 신고된 중개 거래를 단지마다 한 건씩 세어 비교한다.
 (root=>{
 const room=ar=>Math.min(5,ar*.07); // 전용면적 차이(㎡). 작은 집은 더 좁게 본다
+const CLOSE=3;     // 값을 견줄 때는 전용면적이 이만큼 안에서 비슷한 집만 센다(㎡)
 const YOUNG=10;    // 새 아파트로 함께 볼 지은 햇수
 const FRESH=5;     // 이 안에 지은 단지가 넉넉하면 그것만 센다
 const UNITS=100;   // 이보다 작은 단지는 값이 들쭉날쭉해 세지 않는다
@@ -68,8 +69,8 @@ function past(tr){
 }
 // 값: 새 아파트 단지마다 최근 거래 한 건씩 세어 분양가와 견준다. dear 분양가가 비쌈, cheap 분양가가 쌈, even 섞임, thin 거래 부족
 // 한쪽으로 기울어도 가장 비슷한 한 집(twin)의 값이 같은 쪽이 아니면 even으로 둔다. 화면에 적는 차이(gap)는 늘 이 한 집과의 차이다.
-function price(P,L,local){
- const all=L.filter(x=>x.young),fresh=all.filter(x=>x.age<=FRESH),Y=fresh.length>=MIN?fresh:all,within=Y===fresh?FRESH:YOUNG,under=Y.filter(x=>x.t[2]<P/ROOM).length,over=Y.filter(x=>x.t[2]>P*ROOM).length,n=Y.length;
+function price(P,L0,local){
+ const L=L0.filter(x=>!(x.gap>CLOSE)),all=L.filter(x=>x.young),fresh=all.filter(x=>x.age<=FRESH),Y=fresh.length>=MIN?fresh:all,within=Y===fresh?FRESH:YOUNG,under=Y.filter(x=>x.t[2]<P/ROOM).length,over=Y.filter(x=>x.t[2]>P*ROOM).length,n=Y.length;
  const old=L.filter(x=>!x.young),oldOver=old.filter(x=>x.t[2]>P*ROOM).length;
  const base={within,n,under,over,old:old.length,oldOver};
  if(!local||n<MIN)return {k:'thin',...base};
@@ -153,6 +154,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
+const api={CLOSE,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);
