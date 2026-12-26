@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.533.aee6fda2aa00';
+  const installed='v105.534.3cd8634cfdd1';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8552,7 +8552,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.533';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.534';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8798,8 +8798,8 @@ const noIncome=()=>!!PRO&&hasMoney()&&!WHO.some(w=>PRO.inc?.[w]>0)&&crew().some(
 const guessOn=()=>!CASHONLY&&!INCOFF&&!noBorrowing()&&noIncome();
 function guessLoan(price,worth,site,y){
   const held=!site.office&&HMLoan.heldWhy('은행',holdSt(),site.zone||'cap');
-  const z=site.zone||'cap',first=MO().first,ltv=site.office?.7:z==='reg'&&!first?.4:z==='local'&&first?.8:.7,cut=Math.min(HMLoan.small(site.sg,z),Math.floor(worth/2));
-  const whole=Math.min(price,worth)*ltv,most=ROOMCUT||site.office?whole-cut:whole,cap=z==='local'||site.office?Infinity:HMLoan.bankCap(worth),amt=Math.max(0,Math.floor(Math.min(most,cap)/100)*100);
+  const z=site.zone||'cap',first=MO().first,top80=z==='local'&&first&&!site.office&&Math.min(price,worth)*.7<=6e4,ltv=site.office?.7:z==='reg'&&!first?.4:top80?.8:.7,cut=Math.min(HMLoan.small(site.sg,z),Math.floor(worth/2));
+  const whole=Math.min(price,worth)*ltv,most=ROOMCUT||site.office?whole-cut:whole,cap=top80?6e4:z==='local'||site.office?Infinity:HMLoan.bankCap(worth),amt=Math.max(0,Math.floor(Math.min(most,cap)/100)*100);
   return {kind:'은행',base:'은행 주담대',n:(site.office?'오피스텔 담보대출':'은행 주담대')+' 예상 · 참고용',w:'',r:BK[1],bs:BK[0]+' 금리',why:held||(amt?'':'집값이 낮아 받을 수 있는 대출이 없어요'),amt:held?0:amt,pay:held?0:Math.round(mpay(amt,BK[1],y*12)),by:cap<most?'정부가 정한 한도':'집값의 '+Math.round(ltv*100)+'%',ltv,cut,less:Math.max(0,Math.floor(Math.min(whole-cut,cap)/100)*100),guess:true}
 }
 // 자녀 답은 로그인하면 계정(money.kidN '0'~'3', kidB 'y2612'나 'n2612')에 두고 연결한 상대와 함께 본다. 로그인 전에는 이 기기에만 둔다.
