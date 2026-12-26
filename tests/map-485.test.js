@@ -310,3 +310,22 @@ test('핀을 소리로 읽을 때 대출이 필요한 집과 대출 없이 되�
   const i = l.indexOf("(one.can===1?"), e = l.slice(i, l.indexOf("+' · 상세'", i)), f = (can, pay) => new Function('one', 'pinTell', 'return ' + e)({ can, pay }, () => true);
   A.equal(f(1, '매달 약 175만'), ' · 대출 받으면 가능 · 매달 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /모자라요/);
 });
+
+test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다른 칸이 틀려 있어도 맞는 칸은 바로 남는다', () => {
+  const src = blockFrom('const needKeep=', 'function areaMap(L){');
+  const on = {}, ls = {}, asks = [];
+  const mk = (n, value = '') => ({ dataset: { need: n }, value, attr: {}, setAttribute(k, v) { this.attr[k] = v }, closest(q) { return q === '[data-need]' ? this : q === '[data-needbox]' ? box : null } });
+  const p = mk('p'), k = mk('k'), err = { textContent: '' }, more = {}, cls = new Set();
+  const box = { dataset: { needbox: '1' }, classList: { toggle: (c, v) => v ? cls.add(c) : cls.delete(c) }, closest: () => null, querySelector: q => q.includes('need=p') ? p : q.includes('need=k') ? k : q === '.needErr' ? err : more };
+  const readEok = v => !v ? 0 : /^[\d.]+$/.test(v) ? +v * 10000 : /^[\d,]+만$/.test(v) ? +v.replace(/\D/g, '') : null;
+  new Function('document', 'window', 'localStorage', 'APT', 'readEok', 'priceSlot', 'needIn', 'needLine', 'needMore', 'needKB', 'needRows', 'priceSource', 'parseEok', 'AAP', 'AKB', 'askCur', 'askPut', 'fairStamp', 'TOPIDS', 'kr', 'aClass', 'lackAmt', 'trustNote', 'esc', src)(
+    { addEventListener: (t, f) => on[t] = f, querySelectorAll: () => [box] }, { hcOwnsDevice: () => true }, { getItem: n => ls[n], setItem: (n, v) => ls[n] = v }, [{ id: '1' }], readEok, () => 's', () => ({}), () => '', () => '', () => 0, new Map(), () => ({ hi: 46000 }), v => +v || 0, {}, {},
+    () => asks.length ? { v: asks.at(-1) } : null, (key, o) => asks.push(o.v), () => {}, [], n => n + '만', () => ({}), () => 0, () => '', String);
+  const put = (i, v) => { i.value = v; on.change({ target: i }) };
+  put(k, '틀림'); A.ok(cls.has('bad')); A.ok(err.textContent); A.equal(ls['hc-akb'], undefined); A.equal(k.attr['aria-invalid'], 'true');
+  put(p, '5'); A.deepEqual(asks, [50000]); A.ok(cls.has('bad'));
+  put(k, '4.5'); A.equal(JSON.parse(ls['hc-akb']).s, '4.5'); A.ok(!cls.has('bad')); A.equal(err.textContent, '');
+  // 뒤집은 순서: 틀린 호가는 저장된 값을 지우지 않고, KB시세는 바로 남는다. 같은 호가는 두 번 적지 않는다.
+  put(p, '틀림'); A.deepEqual(asks, [50000]); put(k, '4.4'); A.equal(JSON.parse(ls['hc-akb']).s, '4.4'); put(p, '5'); A.deepEqual(asks, [50000]);
+  put(k, ''); A.equal(JSON.parse(ls['hc-akb']).s, undefined); put(p, ''); A.deepEqual(asks, [50000, 0]);
+});
