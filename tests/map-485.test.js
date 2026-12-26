@@ -1,0 +1,148 @@
+// v105.485 회귀 확인: 지도 렉(blur 0 · idle 하나) · 직장 핀 무조건 노출(공개 스위치와 분리) · 1탭 보이기 안내
+// · 지도 시트 기본 추천 매물(잔여금 3줄) · 지역 목록 접기 · 하단 탭 일치 · 시트 하단 여백
+// 실행: node --test tests/map-485.test.js
+const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+
+const lineOf = (needle) => {
+  const i = html.indexOf(needle);
+  A.ok(i >= 0, '찾음: ' + needle.slice(0, 60));
+  return i;
+};
+const blockFrom = (start, end) => {
+  const a = html.indexOf(start), b = html.indexOf(end, a);
+  A.ok(a >= 0 && b > a, '구간: ' + start.slice(0, 40));
+  return html.slice(a, b);
+};
+
+test('지도 렉 1: 지도 위 플로팅 UI에 backdrop-filter blur가 한 곳도 없다 · 지도 뷰(body.mapView)에서 blur 전부 none', () => {
+  for (const sel of ['.mapTop button{', '.areaPill{', '.areaBox{', '.poiToggle{', '.poiBar{', '.mtMain{', '.mapToolMenu button{', '.mapLayer{']) {
+    const i = html.indexOf(sel);
+    A.ok(i >= 0, sel);
+    const rule = html.slice(i, html.indexOf('}', i));
+    A.ok(!/backdrop-filter/.test(rule), sel + ' 규칙에 blur가 남아 있다');
+  }
+  // .mapTop button은 풀스크린 지도 규칙(>.mapTop button{)에도 blur가 없어야 한다
+  A.ok(!/\.mapResults:has\(>\.mapSheet\)>\.mapTop button\{[^}]*backdrop-filter/.test(html));
+  // 남은 blur는 헤더·하단 탭과 그 mapView 해제 규칙뿐
+  const blurLines = html.split('\n').filter(l => /backdrop-filter\s*:\s*[^;]*blur\(/.test(l) && !/backdrop-filter\s*:\s*none/.test(l));
+  A.ok(blurLines.length <= 3, 'blur가 남은 줄: ' + blurLines.length);
+  A.ok(blurLines.every(l => /^header\{|\.bnav\{/.test(l)), 'blur는 헤더와 하단 탭에만 있다');
+  // mapView 해제 규칙이 .mapTop·.mapTopBar·.pickBar·.mapTools 전체를 덮는다
+  const ov = lineOf('body.mapView :is(.mapTop,.mapTop *,.mapTopBar,.mapTopBar *');
+  A.ok(html.slice(ov, ov + 400).includes('backdrop-filter:none!important'));
+});
+
+test('지도 렉 2: idle 리스너는 하나(합쳐진 핸들러)만 달고, 잠깐 멈췄을 때 같은 자리·같은 줌이면 다시 그리지 않는다', () => {
+  A.equal((html.match(/addListener\(map,'idle'/g) || []).length, 1);
+  A.ok(html.includes("k.event.addListener(map,'idle',idleOn)"));
+  A.ok(!html.includes("addListener(map,'idle',draw)") && !html.includes("addListener(map,'idle',auto)") && !html.includes("addListener(map,'idle',poiDraw)"));
+  A.ok(html.includes('const idleRun=()=>{idleT=0;'));
+  A.ok(html.includes('if(s===idleSig)return;idleSig=s;auto();'));
+  A.ok(html.includes('const idleOn=()=>{clearTimeout(idleT);idleT=setTimeout(idleRun,90)}'));
+  A.ok(html.includes("k.event.removeListener(map,'idle',idleOn)"));
+});
+
+test('직장 핀: 돈·직장 공개 스위치(seeW)와 분리해 내·상대 직장 핀을 어느 경로에서든 지도 최상위(z-index)에 보인다', () => {
+  // placesToShow: 직장은 seeW로 거르지 않는다
+  const p = blockFrom('function placesToShow(){', 'async function displayAreas');
+  A.ok(p.includes("for(const w of crew()){const o=officePoint(w);if(o)L.push({w,ll:o,t:name(w)+' 직장',peer:w!==mine})}"));
+  A.ok(!/for\(const w of crew\(\)\)\{if\(!seeW\(w\)\)continue/.test(p));
+  // 직장 핀 CustomOverlay zIndex 4 (집 핀 2, 지역 핀 2, 연결선 0보다 위) + CSS
+  A.ok(html.includes('xAnchor:.5,yAnchor:out?.5:1,zIndex:4}'));
+  A.ok(html.includes('body #p-apt .mapResults .goPin{position:relative;z-index:7}'));
+  // 직장 위치를 쓰는 곳들도 seeW와 분리
+  A.ok(html.includes("const tripJobs=()=>PRO?crew().filter(w=>!noJob(w)&&officePoint(w)).map"));
+  A.ok(!html.includes("const autoWork=()=>Object.entries(CM.wloc||{}).filter(([w,p])=>ridePoint(p)&&seeW(w))"));
+  A.ok(!html.includes("return L.length===2&&L.every(([w])=>seeW(w))&&crowKm"));
+  A.ok(html.includes('if(!tripOn()||!window.Trip||noJob(w))return null;'));
+  A.ok(html.includes("const officePoint=w=>!noJob(w)&&typeof PRO?.work?.[w]==='string'")); // 위치 조건은 그대로
+  // 돈 정보는 여전히 seeW로 가려진다
+  A.ok(html.includes("const seeW=w=>w===iAm()||!(window.hcLinked?.()||window.hcHeartPeer?.()||whoTaken(w))||shOf(w,'inc');"));
+  A.ok(html.includes('WHO.filter(w=>inc[w]&&seeW(w))'));
+  A.ok(html.includes("shOf(w,'inc')"));
+  // '직장은 가려져 있어' 문구는 지도·출퇴근에서 사라졌다
+  A.ok(!html.includes('직장은 가려져 있어 지도에 나오지 않아요'));
+  A.ok(html.includes('const tripHid=()=>[];'));
+});
+
+test('공개 안내 띠: 지도와 마이정보 상단에 1탭 [상대에게 보이기] · 상대가 안 켰으면 정직하게 한 줄', () => {
+  const f = blockFrom('function shareNote(){', '// 지도 시트 기본 카드');
+  A.ok(f.includes('직장·소득이 상대에게 숨겨져 있어요'));
+  A.ok(f.includes('data-shk="inc" data-on="1" data-shareone="1"'));
+  A.ok(f.includes('>상대에게 보이기</button>'));
+  A.ok(f.includes("를 켜지 않았어요"));
+  A.ok(f.includes("shOf(me,'inc')") && f.includes("shOf(p,'inc')"));
+  // 지도 화면(mapResults)과 마이정보 상단에 붙었다
+  A.ok(html.includes("return '<section class=\"mapResults\">'+head+shareNote()"));
+  A.ok(html.includes('+shareNote()+(one?\'\':areaSheetBody(L,sd,areas))'));
+  A.ok(html.includes('return `${shareNote()}${hub()}${setupHTML(det)}${tasteHTML()}'));
+  // 1탭 누르면 저장 후 안내·다시 그린다
+  A.ok(html.includes("b.dataset.shareone?'상대에게 보여요."));
+  A.ok(html.includes('if(b.dataset.shareone)rq()'));
+});
+
+test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기본 노출 · 핀을 누르면 열리고 지역 목록은 [지역 목록 ▾] 안으로', () => {
+  A.ok(html.includes('function areaSheetBody(L,sd,areas){'));
+  A.ok(html.includes('function mapRecRows(L,sd){'));
+  A.ok(html.includes("try{r=mapChoices(L,'rec')}"));
+  A.ok(html.includes('const codes=sd?Object.keys(NAT?.d[sd]?.sg||{}):null'));
+  A.ok(html.includes("h+='<div class=\"mapRecHead\"><b>우리 조건 추천 매물</b>"));
+  A.ok(html.includes('<details class="areaFold" data-k="map-areas"><summary><span>지역 목록 ▾</span>'));
+  A.ok(html.includes("if(houseMode==='all')return areaMap(L);"));
+  A.ok(html.includes('function areaMap(L){'));
+  // 기본 시트 문구: 추천 매물을 보여요
+  A.ok(html.includes("'추천 매물을 보여요'"));
+  // 카드가 눌리면 단지 정보를 연다
+  A.ok(html.includes('class="mapRecCard" data-fdeal="\'+esc(a.id)+\'" data-fsize="\'+a.ar+\'"'));
+});
+
+test('추천 매물 카드 돈 3줄: 최소 잔여금(호가 − KB시세×대출%) · KB시세 없으면 실거래가 기준 · 대출 덜 나오면 더 필요 · 세금·복비 별도', () => {
+  const a0 = html.indexOf('function recNeedHTML(a,c){'), a1 = html.indexOf('\n}\nfunction areaMap(L){', a0);
+  A.ok(a0 >= 0 && a1 > a0);
+  const src = html.slice(a0, a1 + 2);
+  const kr = n => Math.round(n).toLocaleString('en-US') + '만';
+  const run = (o) => new Function('kbIn', 'typedP', 'kbEst', 'kr', src + ';return recNeedHTML')(o.kbIn, o.typedP, o.kbEst, kr);
+  const best = (over = {}) => ({ ltv: 0.7, cut: 0, cap: 28000, amt: 22000, free: false, ...over });
+  // KB시세를 넣은 집: 호가 5억 − KB시세 4억 × 70% = 2억 2,000만. LTV 한도(28,000)만큼 빌릴 수 있으면 경고 줄 없음
+  let h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best() } });
+  A.ok(h.includes('최소 필요한 내 돈 22,000만'));
+  A.ok(h.includes('호가 50,000만 − KB시세 40,000만 × 대출 70%'));
+  A.ok(!h.includes('대출 덜 나오면'));
+  A.ok(h.includes('세금·복비 별도'));
+  // DSR·소득·한도 때문에 실제 대출이 16,000만만 나오면: 덜 나오는 12,000만을 더 준비해야 한다
+  h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best({ cap: 16000, amt: 16000 }) } });
+  A.ok(h.includes('대출 덜 나오면 +12,000만 더 필요'));
+  A.ok(h.includes('세금·복비 별도'));
+  // KB시세가 없는 집: 지어내지 않고 'KB시세 미확인 · 실거래가 기준'
+  h = run({ kbIn: () => 0, typedP: () => false, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: best() } });
+  A.ok(h.includes('KB시세 미확인 · 실거래가 기준'));
+  A.ok(h.includes('실거래가 50,000만 − KB시세 미확인 · 실거래가 기준 40,000만 × 대출 70%'));
+  A.ok(h.includes('세금·복비 별도'));
+  // 대출 상품이 없으면(LTV 없음) 잔여금은 호가 그대로이고 '대출 가능액 확인 전'
+  h = run({ kbIn: () => 0, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 50000, q: { best: { ok: false, amt: 0, gap: -50000 } } });
+  A.ok(h.includes('최소 필요한 내 돈 50,000만'));
+  A.ok(h.includes('대출 가능액 확인 전'));
+  A.ok(h.includes('세금·복비 별도'));
+  // 모은 돈만으로 살 수 있으면 대출 없이 가능하다고 적는다
+  h = run({ kbIn: () => 40000, typedP: () => true, kbEst: () => 40000 })({ ar: 59, id: 'a' }, { P: 30000, q: { best: { ok: true, free: true, amt: 0, cap: 0, gap: 5000 } } });
+  A.ok(h.includes('최소 필요한 내 돈 30,000만'));
+  A.ok(h.includes('대출 없이도 살 수 있어요 · 호가 30,000만'));
+  A.ok(h.includes('세금·복비 별도'));
+});
+
+test('하단 탭 일치: 지도 화면이면 하단 탭은 지도만 켜진다 · 지도로 들어가는 경로는 모두 tab=apt', () => {
+  A.ok(html.includes("const onMap=document.body.classList.contains('mapView')||tab==='apt'&&AVW==='map';"));
+  A.ok(html.includes("const v=onMap?'map':tab!=='apt'?"));
+  A.ok(html.includes("if(b.dataset.mgo!=null){if(myPlace?.name)myPlace=null;houseMode='all';mapSpot={sd:b.dataset.mgo,sg:''};housePage=20;tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}"));
+  A.ok(html.includes("else if(b.dataset.avw){const was=tab;AVW=b.dataset.avw;if(AVW==='list')ASEG='';if(tab!=='apt'){tab='apt';store.set('hc-tab',tab)}store.set('hc-avw',AVW);if(was!=='apt')render();else renderApt()}"));
+  A.ok(html.includes("if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();"), '숨긴 화면 클래스를 먼저 정리한 뒤 탭 표시');
+});
+
+test('시트 하단 잘림: 하단 탭 실제 높이(--navh)를 재서 지도·시트를 그만큼 띄우고 시트 아래 여백을 늘린다', () => {
+  A.ok(html.includes('function navSize(){const n=document.querySelector(\'body>.bnav\');'));
+  A.ok(html.includes("document.documentElement.style.setProperty('--navh',h+'px')"));
+  A.ok(html.includes('render();navSize();'));
+  A.ok(html.includes('bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)))'));
+  A.ok(html.includes('padding:0 14px calc(26px + env(safe-area-inset-bottom));scroll-padding-bottom:16px'));
+});
