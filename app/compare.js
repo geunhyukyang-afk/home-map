@@ -47,9 +47,12 @@ async function find(t,get,now){
  return {bad:'home'}
 }
 const sizeT=v=>'전용 '+v+'㎡';
+// 답을 고르지 않은 집과 볼 수 없는 집도 한 줄로 적는다. 빠져 있으면 거절로 읽힐 수 있다.
+const badT={home:'찾지 못했어요',size:'거래 자료가 없어요',net:'불러오지 못했어요'};
 function answer(homes,votes,url){
- const L=homes.map((h,i)=>votes[i]?votes[i]+': '+h.name+' ('+sizeT(h.size)+')':'').filter(Boolean);
- return L.length?'[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url:''
+ if(!homes.some((h,i)=>votes[i]&&!h.bad))return '';
+ const L=homes.map((h,i)=>{const t=h.name?h.name+' ('+sizeT(h.size)+')':(i?'두':'첫')+' 번째 집';return h.bad?t+': '+badT[h.bad]:votes[i]?votes[i]+': '+t:t+': 아직 안 골랐어요'});
+ return '[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url
 }
 const api={link,read,price,find,answer,won,day,sizeT};
 if(typeof module!=='undefined')module.exports=api;
@@ -59,11 +62,13 @@ if(typeof document==='undefined'||!document.getElementById('cmpPage'))return;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nb=t=>'<span class="nb">'+t+'</span>';
 const want=read(location.href),votes=['',''],box=$('cmpHomes');let homes=[];
 const jobs=new Map();
-// 파일이 없는 것(404)은 빈 것으로 보고, 연결이 끊긴 것은 오류로 알린다.
-const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache',signal:AbortSignal.timeout?.(25000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('net');return r.json()}));return jobs.get(p)};
+// 파일이 없는 것(404)은 빈 것으로 보고, 연결이 끊긴 것은 오류로 알린다. 실패한 요청은 남기지 않아 다시 불러올 수 있다.
+const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache',signal:AbortSignal.timeout?.(25000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('net');return r.json()}).catch(e=>{jobs.delete(p);throw e}));return jobs.get(p)};
 const cleanURL=()=>link(location.href,want[0],want[1]);
 function card(h,i){
  const at=h.p&&day(h.p.day)+' 계약 · '+(h.p.floor?(h.p.floor<0?'지하 '+-h.p.floor:h.p.floor)+'층':'층 모름')+(h.p.direct?' · 직거래':h.p.many?' · 같은 날 최고':'');
+ if(h.wait)return '<section class="home bad"><p role="status">불러오고 있어요.</p></section>';
+ if(h.bad==='net')return '<section class="home bad"><h2 role="status">불러오지 못했어요</h2><button type="button" class="sub" data-again="'+i+'" aria-label="'+(i?'두':'첫')+' 번째 집 다시 불러오기">다시 불러오기</button></section>';
  if(h.bad)return '<section class="home bad"><h2>'+esc(h.name||'집을 찾지 못했어요')+'</h2><p>'+(h.bad==='size'?sizeT(h.size)+' 거래 자료가 없어요.':'링크가 잘못됐거나 자료가 바뀌었어요.')+'</p></section>';
  const row=(t,v)=>'<div><dt>'+t+'</dt><dd>'+(v?esc(v):'<i>모름</i>')+'</dd></div>';
  return '<section class="home"><h2>'+esc(h.name)+'</h2><p class="rg">'+esc(h.rg)+'</p><p class="won">'+esc(won(h.p.won))+'</p><p class="at">'+at.split(' · ').map(nb).join(' · ')+'</p>'+
@@ -74,18 +79,29 @@ function draw(){
  box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',votes[b.dataset.i]===b.dataset.v));
  const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t;$('cmpText').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent=''
 }
+// 집마다 따로 불러온다. 한 집이 안 돼도 다른 집은 그대로 보고 고를 수 있다.
+const load=i=>find(want[i],get).catch(()=>({bad:'net'}));
 async function start(){
- $('cmpFail').hidden=true;$('cmpAsk').hidden=true;jobs.clear();
+ $('cmpFail').hidden=true;$('cmpAsk').hidden=true;
  box.innerHTML='<p class="wait" role="status">두 집을 불러오고 있어요.</p>';
  if(!want[0]||!want[1]){box.innerHTML='';fail('링크가 온전하지 않아요.','보낸 사람에게 다시 받아 주세요.',false);return}
- try{homes=await Promise.all(want.map(t=>find(t,get)))}
- catch{box.innerHTML='';fail('불러오지 못했어요.','인터넷 연결을 확인해 주세요.',true);return}
- box.innerHTML=homes.map(card).join('');
- if(homes.some(h=>h.bad)){fail('비교할 수 없는 집이 있어요.','보낸 사람에게 다시 받아 주세요.',false);box.querySelectorAll('.vote').forEach(v=>v.remove());return}
- $('cmpAsk').hidden=false;draw()
+ homes=await Promise.all([load(0),load(1)]);show()
+}
+async function again(i){
+ const put=()=>{box.children[i].outerHTML=card(homes[i],i)};
+ homes[i]={bad:'net',wait:true};put();homes[i]=await load(i);put();
+ show(true);box.children[i].querySelector('button')?.focus()
+}
+function show(kept){
+ const net=homes.filter(h=>h.bad==='net').length,bad=homes.filter(h=>h.bad).length;
+ $('cmpFail').hidden=true;$('cmpAsk').hidden=bad===2;
+ if(net===2){box.innerHTML='';fail('불러오지 못했어요.','인터넷 연결을 확인해 주세요.',true);return}
+ if(!kept)box.innerHTML=homes.map(card).join('');
+ if(bad===2){if(!net)fail('두 집 모두 볼 수 없어요.','보낸 사람에게 다시 받아 주세요.',false);return}
+ draw()
 }
 function fail(t,s,again){$('cmpFail').hidden=false;$('cmpFail').querySelector('b').textContent=t;$('cmpFail').querySelector('span').textContent=s;$('cmpAgain').hidden=!again;$('cmpFind').className=again?'sub':'main'}
-box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.i;votes[i]=votes[i]===b.dataset.v?'':b.dataset.v;draw()});
+box.addEventListener('click',e=>{const r=e.target.closest('[data-again]');if(r){again(+r.dataset.again);return}const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.i;votes[i]=votes[i]===b.dataset.v?'':b.dataset.v;draw()});
 $('cmpAgain').onclick=start;
 $('cmpSend').onclick=async()=>{
  const text=answer(homes,votes,cleanURL());if(!text)return;
