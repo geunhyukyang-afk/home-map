@@ -103,6 +103,9 @@ def item(row,left,rows=(),codes={}):
         # 시도만 적힌 곳은 찾은 시군구 이름을 붙인다(경기는 시 이름만). 세종은 시군구 이름이 비어 있다.
         town=codes[sg][1].split()[:1];sido=str(row.get('SUBSCRPT_AREA_CODE_NM') or '').strip()
         if town and reg==sido and sido!='세종':out['reg']=re.sub('[시군]$','',town[0]) if sido=='경기' else sido+' '+town[0]
+    # 팔기와 살기, 대출에 제한이 걸리는 표시. 공고에 Y라고 적힌 것만 싣는다.
+    rule=[k for f,k in (('SPECLT_RDN_EARTH_AT','투기과열지구'),('MDAT_TRGET_AREA_SECD','청약과열지역'),('PARCPRC_ULS_AT','분양가상한제')) if str(row.get(f) or '').strip().upper()=='Y']
+    if rule:out['rule']=rule
     price=prices(rows)
     if price:out['price']=price
     return out
