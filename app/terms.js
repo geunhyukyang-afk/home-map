@@ -29,15 +29,15 @@ const T=[
  ['grace','거치 기간','거치식 만기일시 이자만',
   '원금은 갚지 않고 이자만 내는 기간이에요.',
   '이 기간이 끝나면 원금을 함께 갚아서 매달 내는 돈이 크게 늘어요.',0,['repay']],
- ['ltv','LTV (집값 대비 대출 비율)','엘티브이 담보인정비율 적용 비율 주택담보대출비율',
+ ['ltv','집값 대비 대출 비율 (LTV)','LTV 엘티브이 담보인정비율 적용 비율 주택담보대출비율',
   '집값의 몇 %까지 빌려 주는지 정한 비율이에요.',
-  '은행이 보는 집값이 5억이고 LTV가 70%면 3억 5천만 원까지예요. 소득에 따라 더 적게 나올 수 있어요.',0,['dsr','kb','room']],
- ['dsr','DSR (버는 돈 중 갚는 돈)','디에스알 총부채원리금상환비율 갚는 비율',
+  '은행이 보는 집값이 5억이고 이 비율이 70%면 3억 5천만 원까지예요. 소득에 따라 더 적게 나올 수 있어요.',0,['dsr','kb','room']],
+ ['dsr','버는 돈 중 갚는 돈 (DSR)','DSR 디에스알 총부채원리금상환비율 갚는 비율',
   '1년에 버는 돈 가운데 모든 대출을 갚는 데 쓰는 돈의 비율이에요.',
   '신용대출과 카드론도 들어가요. 정해진 비율을 넘으면 집값이 충분해도 대출이 줄어요.',0,['dti','stress','ltv']],
- ['dti','DTI (정책대출이 보는 비율)','디티아이 총부채상환비율',
+ ['dti','정책대출이 보는 비율 (DTI)','DTI 디티아이 총부채상환비율',
   '버는 돈 가운데 집 대출을 갚는 돈과 다른 대출의 이자가 차지하는 비율이에요.',
-  '디딤돌과 보금자리론이 봐요. 다른 대출은 이자만 넣어서 DSR보다 덜 빡빡해요.',0,['dsr','didim','bogeum']],
+  '디딤돌과 보금자리론이 봐요. 다른 대출은 이자만 넣어서 은행이 보는 비율(DSR)보다 덜 빡빡해요.',0,['dsr','didim','bogeum']],
  ['stress','심사용 금리 (스트레스 금리)','스트레스 dsr 가산금리',
   '금리가 오를 때를 대비해 은행이 심사할 때만 더해 보는 금리예요.',
   '빌릴 수 있는 돈은 줄지만, 내가 실제로 내는 이자에는 붙지 않아요. 앱은 가장 많이 더하는 변동금리 기준으로 계산해요.',0,['dsr']],
@@ -55,7 +55,7 @@ const T=[
   '집을 살 때 쓰고, 산 집에 들어가 살아야 해요.',0,['bogeum','dti']],
  ['bogeum','보금자리론','보금자리',
   '한국주택금융공사의 대출로, 처음 정한 금리가 끝까지 그대로예요.',
-  '디딤돌보다 소득 기준이 넓어요. DSR 대신 DTI를 봐요.',0,['didim','fixed']],
+  '디딤돌보다 소득 기준이 넓어요. 은행보다 덜 빡빡한 비율(DTI)로 봐요.',0,['didim','fixed']],
  ['beotim','버팀목대출','버팀목 전세자금대출',
   '전세나 월세 보증금을 낮은 금리로 빌려 주는 정부 대출이에요.',
   '소득과 자산, 보증금이 기준 안이어야 해요.',0,['guard']],
@@ -282,9 +282,9 @@ const exHTML=e=>e?'<table class="tqEx"><caption>'+esc(e.cap)+'</caption><thead><
 // 풀이마다 법령 기준표(rules.js)의 기준일과 근거를 한 줄 붙인다.
 const RULEOF={room:'room',ltv:'bankLtv',dsr:'bankLtv',stress:'stress',didim:'didimTerm',bogeum:'bogeumTerm',firsthome:'firstCut',fee:'broker',acq:'acquire'};
 const ruleLine=k=>{const R=root.HMRules,r=R?.T[k];return r?'<p class="src">'+esc(R.line(k))+'</p>'+(r.wait?'<p class="src">확인 전 · '+esc(r.wait)+'</p>':''):''};
-const day=d=>String(d||'').replace(/-/g,'.');
+const day=d=>String(d||'').slice(0,10).replace(/-/g,'.');
 const ruleRow=r=>'<details class="tw" name="tw"><summary>'+esc(r.name)+'</summary><div><p class="s">'+esc(r.say)+'</p><ul class="tqList"><li><b>'+(r.daily?'기준':'시행')+'</b> '+esc(day(r.live?.asof||r.from))+'</li><li><b>근거</b> '+esc(r.law)+'</li><li><b>원문을 확인한 날</b> '+esc(day(r.seen))+'</li>'+
-  (r.live?.ok?'<li><b>자동으로 받은 때</b> '+esc(r.live.ok)+'</li>':'')+(r.wait?'<li><b>확인 전</b> '+esc(r.wait)+'</li>':'')+'</ul><p class="src"><a href="'+esc(/^https:/.test(r.live?.url||'')?r.live.url:r.src)+'" target="_blank" rel="noopener">출처 열기</a></p></div></details>';
+  (r.live?.ok?'<li><b>자동으로 받은 때</b> '+esc(day(r.live.ok))+'</li>':'')+(r.wait?'<li><b>확인 전</b> '+esc(r.wait)+'</li>':'')+'</ul><p class="src"><a href="'+esc(/^https:/.test(r.live?.url||'')?r.live.url:r.src)+'" target="_blank" rel="noopener">출처 열기</a></p></div></details>';
 const rulesHTML=()=>root.HMRules?'<h3>법령과 대출 기준표</h3>'+root.HMRules.list().map(ruleRow).join(''):'';
 const says=t=>'<p class="s">'+esc(t.s)+'</p><p>'+esc(t.m)+'</p>'+exHTML(t.ex)+ruleLine(RULEOF[t.k]);
 // 뒤로 가기를 누르면 이 창만 닫힌다.

@@ -332,3 +332,8 @@ test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다�
   put(p, '틀림'); A.deepEqual(asks, [50000]); put(k, '4.4'); A.equal(JSON.parse(ls['hc-akb']).s, '4.4'); put(p, '5'); A.deepEqual(asks, [50000]);
   put(k, ''); A.equal(JSON.parse(ls['hc-akb']).s, undefined); put(p, ''); A.deepEqual(asks, [50000, 0]);
 });
+
+test('화면 글: 파일 이름, 로그인, 대출 비율을 쉬운 한글로 적고 앱 정보에는 지금 판을 적는다', () => {
+  for (const x of ['JSON 파일', 'TXT·CSV', 'LTV 70%', 'YYYY-MM-DD 형식', 'Google로 ', 'Google 계정', '목록 XLSX', '공고 HWPX', '이집볼까 · v105']) A.ok(!html.includes(x), x);
+  A.ok(html.includes("window.hcBuild=BUILD.slice(1)"));
+});

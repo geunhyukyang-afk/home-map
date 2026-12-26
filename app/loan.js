@@ -170,7 +170,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     const ease=first||u0.inc<=B.inc,less=z==='reg'&&!ease;
     add('보금자리론',first?'보금자리론 생애최초':'보금자리론',u,{why:u0.inc>top&&!one?(couple?'합친 연봉이 ':'연봉이 ')+M(top)+'을 넘어요':Math.max(price,V)>B.price?B.price/10000+'억을 넘는 집이에요':'',
       ltv:pct((villa?B.ltvVilla:first&&local?B.ltvFirstLocal:B.ltv)-(less?B.regLess:0)),cut:villa?room:0,lim:first?B.limFirst:two?B.limTwo:B.lim,rate:pct(bogeum(y)-(wed?B.wedOff:kids>0&&baby&&u0.inc<=B.inc?B.babyOff:0)-(kids>=3?B.threeOff:two?B.twoOff:0)+(z==='reg'?B.regAdd:0)),rule:{kind:'DTI',share:B.dti-(less?B.regLess:0)},
-      note:[y+'년 고정',wed?'신혼 '+B.wedOff+'%p 우대':kids>0&&baby&&u0.inc<=B.inc?'신생아 '+B.babyOff+'%p 우대':'',two?'자녀 '+(kids>=3?B.threeOff:B.twoOff)+'%p 우대':'',z==='reg'?'규제지역 '+B.regAdd+'%p 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
+      note:[y+'년 고정',wed?'신혼 '+B.wedOff+'%\u2060포인트 우대':kids>0&&baby&&u0.inc<=B.inc?'신생아 '+B.babyOff+'%\u2060포인트 우대':'',two?'자녀 '+(kids>=3?B.threeOff:B.twoOff)+'%\u2060포인트 우대':'',z==='reg'?'규제지역 '+B.regAdd+'%\u2060포인트 가산':'',one?one.w+' 소득만으로 심사':''].filter(Boolean).join(' · ')});
   }
 
   for(const u of units){

@@ -48,7 +48,7 @@ const roleOf=(s,id)=>{const r=s?.exists&&s.data().who?.[id];return r&&typeof r==
 const isAdm=(s,id)=>{const ids=s?.exists&&s.data().uids;return Array.isArray(ids)&&ids.includes(id)};
 const permText=L=>L.length?Object.keys(PERMS).filter(k=>L.includes(k)).map(k=>PERMS[k][0]).join(', '):'권한 없음';
 async function enter(user){
-  lock(user?'관리자 권한을 확인하고 있습니다.':'등록한 Google 계정으로 로그인하세요.',!!user);
+  lock(user?'관리자 권한을 확인하고 있습니다.':'등록한 구글 계정으로 로그인하세요.',!!user);
   if(!user)return;
   pendingEntry=true;
   if(document.hidden)return;
@@ -91,7 +91,7 @@ function init(){
 $('login').onclick=async()=>{
   $('login').disabled=true;
   try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await timed(auth.signInWithPopup(p),60000)}
-  catch{if(!owner)text('reason','로그인 창을 열지 못했거나 닫았습니다. Safari 또는 Chrome에서 팝업을 허용한 후 다시 시도하세요.')}
+  catch{if(!owner)text('reason','로그인 창을 열지 못했거나 닫았습니다. 사파리나 크롬에서 팝업을 허용한 후 다시 시도하세요.')}
   finally{$('login').disabled=false}
 };
 $('logout').onclick=async()=>{lock('로그아웃 중입니다.',true);try{await auth.signOut()}catch{lock('로그아웃하지 못했습니다. 연결을 확인하고 다시 시도하세요.',true)}};
