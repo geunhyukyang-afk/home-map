@@ -1356,8 +1356,9 @@ html[data-design] body #ourCalendar .calSeg button[aria-pressed=true]{background
 #ourCalendar .color2{--dot:#365cb7;--fill:#eaf0ff}
 #ourCalendar .color3{--dot:#735399;--fill:#f2eafb}
 #ourCalendar i{width:6px;height:6px;border-radius:50%;background:var(--dot);display:inline-block}
-#ourCalendar i.dim{background:none;box-shadow:inset 0 0 0 1.5px var(--dot);opacity:.6}
-#ourCalendar .planGrid button[aria-pressed=true] i.dim{background:none;box-shadow:inset 0 0 0 1.5px #fff;opacity:.85}
+#ourCalendar i.dim{box-sizing:border-box;background:none;border:1.5px solid var(--dot);opacity:.7}
+#ourCalendar .planGrid button[aria-pressed=true] i.dim{background:none;border-color:#fff;opacity:.9}
+#ourCalendar .planRow.lone>span:first-child{display:none}#ourCalendar .planRow[data-open].lone small:first-child{grid-column:1/3}
 #ourCalendar .planKey{padding:14px 0;gap:6px 14px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid #dde6e5;color:#4E485E;font-size:13px}
 #ourCalendar .planKey i{margin:0 4px 2px 0}
 #ourCalendar .planDate{margin:14px 0;justify-content:space-between;font-size:18px}
@@ -3699,7 +3700,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.565.fa11f1cee1a2';
+  const installed='v105.566.c20a37f7927b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7408,6 +7409,8 @@ function openCalendar(visit=null,focusPlan=null,editNow=false){
    return `<button type="button" data-day="${date}" ${i?'':'style="grid-column:'+(offset+1)+'"'} ${date===today?'aria-current="date"':''} aria-label="${date} 일정 ${items.length}건" aria-pressed="${selected===date}">${i+1}<span>${dots}</span></button>`
   }).join('');
   const list=(grid.get(selected)||[]).sort((u,v)=>(!!u.notice&&!u.picked)-(!!v.notice&&!v.picked)||u.item.time.localeCompare(v.item.time));
+  // 청약만 있는 날에는 줄마다 청약이라고 되풀이하지 않는다.
+  const lone=list.every(v=>v.item.type==='청약');
   const focusIndex=focusPlan?list.indexOf(focusPlan):-1;
   focusPlan=null;
   const agenda=list.map(({item:v,mine,notice,deal},i)=>{
@@ -7436,7 +7439,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false){
      ${v.type==='임장'&&APT.some(a=>catalogId(a)===visitHome.home&&a.sg===visitHome.area&&(!visitHome.size||hasLinkedSize(a,visitHome.size)))?`<button type="button" class="planChecks" data-plan-checks data-plan-index="${i}" data-visit-home="${esc(visitHome.home)}" data-area="${esc(visitHome.area)}" aria-labelledby="${key}Check ${key}Title"><span id="${key}Check">방문 체크리스트 열기</span></button>`:''}
     </div>`
    }
-   return `<${tag} ${att} class="planRow"><span class="color${planTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':(v.time||'종일')+' · '+(mine?'내 일정':'상대 일정')}</small><strong>${esc(v.title)}</strong>${v.place&&!bare?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
+   return `<${tag} ${att} class="planRow${lone?' lone':''}"><span class="color${planTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':(v.time||'종일')+' · '+(mine?'내 일정':'상대 일정')}</small><strong>${esc(v.title)}</strong>${v.place&&!bare?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
   }).join('');
   function dayLink(date,count,forward){
    if(!date)return '';
@@ -8607,7 +8610,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.565';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.566';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10749,6 +10752,7 @@ const HOMEWIN={
  prio:['무엇이 더 중요해요?',prioHTML,'이 순서로 보기'],
  wish:['원하는 집을 글로 적어 보세요',()=>{wishWide=true;return wishBox(true)},''],
  news:['새 실거래',freshDealsHTML,''],
+ rentnews:['새로 신고된 계약',()=>window.X_rentNewsList?.(homeKind())||'',''],
  mode:['볼 집 범위 고르기',()=>'<p class="nt" style="margin:0 0 10px">모든 집은 실거래가 있는 단지를 모두 보여 줘요. 추천 집은 예산과 조건에 맞는 집만 순서대로 골라요.</p><div class="hdKinds">'+mapModes().map(([k,t])=>'<button type="button" data-hmode="'+k+'" aria-pressed="'+(houseMode===k)+'">'+t+'</button>').join('')+'</div>',''],
  aparea:['어느 지역의 공고를 볼까요?',()=>apArea(),''],
  apkind:['어떤 공고를 볼까요?',()=>apKinds(),''],
@@ -10766,6 +10770,8 @@ function openHD(k){
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hdshut]')){const ok=k==='calc'&&e.target.closest('footer .mainGo')&&PRO&&aCash()&&mixNow().P&&wayConfirm();d.close();if(ok)rq()}});
  document.body.append(d);d.showModal();browseTrail.modal(d,()=>openHD(k));if(k==='wish')$('wishText')?.focus()
 }
+// 새로 신고된 전월세 계약을 다 찾으면 홈을 한 번 더 그린다.
+document.addEventListener('hc-rent-news',()=>{if(tab==='apt'&&homeKind()!=='buy')rq()});
 function drawHD(){
  const d=$('homeDlg');if(!d||!hdNow)return;const b=d.querySelector('.hdBody'),f=d.querySelector('footer button'),a=document.activeElement;
  if(f){f.textContent=hdFoot();f.parentElement.hidden=!f.textContent}if(hdNow==='wish'||hdNow==='info'||a&&b.contains(a)&&a.matches('input:not([type=checkbox]),textarea,select')&&(a.id!=='mixAmt'||mixHold))return;
@@ -16395,7 +16401,7 @@ function benList(){
 // 조건을 넣기 전에도 어떤 혜택이 있는지는 보인다. 맞는지는 판정하지 않고, 한 지역 사람만 받는 것은 뺀다.
 function benOpenHTML(){
   const L=benList().filter(b=>!b.go&&!b.c!=='지역'&&!/^(yib|ggt|gwd)$/.test(b.id)),C=[...new Set(L.map(b=>b.c))];
-  return `<section class="benOpen"><h3 class="h3b">어떤 혜택이 있나요?</h3><p class="nt">조건을 입력하면 나에게 맞는지 확인해 드려요.</p>${C.map(c=>`<details class="more"><summary>${esc(c)} <span class="pk">${L.filter(b=>b.c===c).length}개</span></summary><div class="mb">${L.filter(b=>b.c===c).map(b=>`<p><b>${esc(b.n)}</b><small>${esc(b.w)}</small>${b.dl?`<small>${esc(b.dl)}</small>`:''}</p>`).join('')}</div></details>`).join('')}</section>`
+  return `<section class="benOpen"><h3 class="h3b">어떤 혜택이 있나요?</h3>${C.map(c=>`<details class="more"><summary>${esc(c)} <span class="pk">${L.filter(b=>b.c===c).length}개</span></summary><div class="mb">${L.filter(b=>b.c===c).map(b=>`<p><b>${esc(b.n)}</b><small>${esc(b.w)}</small>${b.dl?`<small>${esc(b.dl)}</small>`:''}</p>`).join('')}</div></details>`).join('')}</section>`
 }
 function renderBen(){
   const s=$('p-ben');if(!s)return;if(tab!=='ben')return;
@@ -16822,7 +16828,7 @@ function doorsHome(recent,bar,search,note){
  const askTop=ask&&!settled&&!firstRun(),way=firstRun()||PRO?.own||askTop&&guideJob().i===0?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
- if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+window.hcPlacement('main')+(window.X_rentHome?.(kind)?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>';
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentNews?.(kind)||'')+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+window.hcPlacement('main')+(window.X_rentHome?.(kind)?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>';
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
  const wayTop=!personal||!!settled||!!peerAsks(),pickOn=!firstRun()&&!!PRO;
  homeInfo=(pick?'<section class="hdSec"><h3>추천 기준</h3><p>'+reason+'</p>'+(L=>L.length?'<p>순위는 앞의 것부터 비교하고, 작은 차이는 같게 봐요. '+L.map(k=>PSAY[k]).join(', ')+' 안이에요.</p>':'')(prioGet().filter(k=>PSAY[k]))+'<p>비슷한 집보다 비싸게 팔린 집과 1·2층 값이라 싸 보이는 집은 뒤로 보내요.</p>'+(t=>t?'<p>‘가장’은 '+esc(t)+' 비교한 말이에요.</p>':'')(chosenRows.find(x=>x.scope)?.scope)+trustRule()+'</section>':'')+
