@@ -174,7 +174,7 @@ test('여러 해 실거래: 새해에 올해 파일이 없으면 지난해부터
 });
 
 test('메인 맨 위 카드: 상대가 찜한 집이 먼저, 찜한 뒤에는 다음 집을 누를 때까지 그대로, 뺀 집은 나오지 않는다', () => {
-  const src = html.slice(html.indexOf("let topId='',topAt='';"), html.indexOf("document.addEventListener('click',e=>{if(!e.target.closest?.('[data-topnext]'))"));
+  const src = html.slice(html.indexOf("let topId='',topAt='';"), html.indexOf("document.addEventListener('click',e=>{const b=e.target.closest?.('[data-topnext]')"));
   const A4 = ['1', '2', '3', '4'].map(id => ({ id, k: id === '4' ? 'villa' : 'apt' })), M = {}, S = { waits: ['4', '3'], at: 'x' };
   const f = new Function('APT', 'mk', 'me', 'peerWaits', 'kindOf', 'kindNow', 'doorCond', 'needIn', 'needAt', 'ansOf', src + ';return {topHome,next(){topSkip.add(topId);topId=""}}')(
     A4, (w, k) => M[k.slice(4)] || {}, 'a', () => S.waits.filter(id => !M[id]), a => a.k, () => 'apt', () => S.at, () => ({}), a => a, a => ({ st: S.ok ? (S.ok.includes(a.id) ? 'ok' : 'chk') : 'ok' }));
@@ -191,6 +191,15 @@ test('지난번 온 뒤 새로 신고된 거래만 세고, 견줄 기록이 없�
   const cut = h.slice(h.indexOf('const newsMark='), h.indexOf('function newsHomes('));
   const { newsMark, newsFrom } = new Function(cut + ';return {newsMark,newsFrom}')();
   const old = { tr: [['26.11.02', 3, 100], ['26.12.01', 5, 110]] }, mark = newsMark(old);
-  A.deepEqual(mark, ['26.12.01', 1]); A.equal(newsFrom(old, mark), 0); A.equal(newsFrom(old, undefined), 0);
+  A.equal(mark[0], '26.11.02'); A.equal(newsFrom(old, mark), 0); A.equal(newsFrom(old, undefined), 0);
   A.equal(newsFrom({ tr: [...old.tr, ['26.12.01', 7, 112], ['26.12.20', 2, 115]] }, mark), 2);
+  // 계약일이 이른 늦은 신고도 세고, 담는 기간이 늘어 다시 들어온 옛 거래와 등기 표시가 붙은 거래는 세지 않는다
+  A.equal(newsFrom({ tr: [['26.10.01', 1, 90], ['26.11.02', 3, 100, 0, 1], ['26.11.20', 4, 105], ['26.12.01', 5, 110]] }, mark), 1);
+});
+
+// 청약 카드도 [data-pick]을 쓴다. 대출 고르기 단추가 같은 이름을 쓰면 청약 카드 안을 누를 때마다 창이 닫힌다(105.543).
+test('대출 고르기 단추와 청약 카드는 서로 다른 이름을 쓴다',()=>{
+  A.equal((html.match(/data-way-go data-myed/g)||[]).length,2);
+  A.ok(html.includes("closest?.('[data-way-go]')?.closest('#sheet,#x-fd-dlg')"));
+  A.ok(!html.includes("closest?.('[data-pick]')"));
 });

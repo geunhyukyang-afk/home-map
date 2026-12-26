@@ -3685,7 +3685,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.543.206da64a3456';
+  const installed='v105.544.9a298f51edea';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4582,7 +4582,11 @@ function coldHTML(a,c){
   (say?'<details class="more" data-k="cold-near"'+(OPEN.has('cold-near')?' open':'')+'><summary>'+say+' <span class="pk">'+v.n+'곳</span></summary><div class="mb">'+v.L.slice().sort((p,q)=>p.t[2]-q.t[2]).map(x=>'<p class="coldRow"><span>'+esc(complexFor(x.a)?.alias[0]||x.a.n)+'<small>전용 '+arT(x.ar)+' · '+x.yr+'년 · '+day4(x.t[0])+' · '+x.t[1]+'층</small></span><b>'+kr(x.t[2])+'</b></p>').join('')+'<p class="nt">'+(v.same?'같은 동':'반경 3km 안')+' · 100세대 이상 · 비슷한 면적과 지은 해 · 최근 여섯 달 중개 거래 · 국토교통부 신고</p></div></details>':'')+
   (z&&(z.uns.heavy||z.sup.heavy)?'<p class="nt">인구에 비해 새 집이 많은 지역이에요(전국에서 많은 쪽 20%). '+[z.uns.heavy?'안 팔린 새 집 '+z.uns.n.toLocaleString()+'채('+day(I?.unsold?.asOf)+', 국토교통부)':'',z.sup.heavy?'두 해 동안 입주 '+z.sup.n.toLocaleString()+'세대('+day(I?.supply?.asOf)+', 한국부동산원)':''].filter(Boolean).join(', ')+'</p>':'')+'</section>'
 }
-window.X_cold=a=>{try{return coldHTML(a,aClass(a))}catch(e){console.error(e);return ''}};
+// 접은 제목에 몇 가지인지와, 비슷한 집보다 비싼지를 함께 적는다.
+function coldFold(a,c){const h=coldHTML(a,c);if(!h)return '';const el=document.createElement('div');el.innerHTML=h;const n=el.querySelectorAll('.coldBox>ul>li').length+el.querySelectorAll('.coldBox>details:not([data-k="cold-near"])').length;return SFm('cold','<span>조심할 점'+(n?' '+n+'가지':'')+(h.includes('비슷한 집보다 비싸요')?' · 비슷한 집보다 비싸요':'')+'</span>',h)}
+// 사려면 꼭 알아야 할 조건은 접지 않고 답 아래에 한 줄로 적는다.
+const liveRule=window.X_liveRule=a=>kindOf(a)==='apt'&&HMLoan.zone(a.sg)==='reg'?'<p class="mustLive"><b>2년 실거주 의무</b> 토지거래허가구역'+(homeAge(a)>=30&&!a.rb?' · <span class="nb">재건축 조합 확인 필요</span>':'')+'</p>':'';
+window.X_cold=a=>{try{return coldFold(a,aClass(a))}catch(e){console.error(e);return ''}};
 // 비슷한 집보다 비싸게 팔린 집, 1·2층이나 직거래 값이라 싸 보이는 집은 뒤로 보낸다. 빼지는 않고 카드에 까닭을 적는다.
 function coldBack(L){
  const ok=[],back=[];
@@ -5909,7 +5913,7 @@ function setupHTML(det=''){
  // 다음 칸은 돈, 직장, 청약통장, 보험 순서로 권하고 나머지는 그 뒤에 둔다.
  const Q=[1,0,2,4,3,5,6,7,8].map(i=>S[i]),nx=Q.find(x=>!x[0]&&!skipped.includes(x[1]))||Q.find(x=>!x[0]);
  const canSkip=nx&&nx[4]==='선택'&&!skipped.includes(nx[1]);
- const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>${nx[1]==='로그인'?'로그인하기':nx[1]+' 넣기'}</b><small>${nx[1]==='로그인'?'하면':'넣으면'} ${nx[2]} 열려요</small></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:'';
+ const bar=nx?`<div class="miNext"><button type="button" class="miGo" ${nx[3]}><span><b>${nx[1]==='로그인'?'로그인하기':nx[1]+' 넣기'}</b></span><i aria-hidden="true">›</i></button>${canSkip?`<button type="button" class="miSkip" data-miskip="${esc(nx[1])}">건너뛰기</button>`:''}</div>`:'';
  return `<section class="myInfo"><h3>마이정보</h3><p class="together">${hubIcon('heart')}${miss.length?`${ourW()} 집 준비 <b class="miCount">${n}/${total}</b>`:ourW()+' 집 준비를 마쳤어요'}</p>${bar}`+
   `<details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>내 정보</span><b>${miss.length?'빈칸 '+miss.length+'개':'모두 채웠어요'}</b><i aria-hidden="true">▾</i></summary><div class="miRows">`+
   `<p class="miGrp"><b>필수</b></p>`+
@@ -6414,6 +6418,7 @@ function guideHTML(){
  const n=Math.min(i+1,S.length),head=job.head?job.head:i<S.length?'집 찾기 '+n+'/'+S.length:'계약 준비';
  // 예산과 지역을 마치면 추천이 먼저 보이게 안내를 한 줄로 줄인다. 직접 펼치거나 접은 사람은 그대로 둔다.
  if(!job.peer&&(guideFold()||store.get('hc-guide-fold',null)===null&&i>=2&&i<S.length))return '<section class="guide fold" aria-label="다음 할 일"><button type="button" class="go" '+job.act+'><small>'+head+'</small><b>'+esc(job.t)+'</b></button><button type="button" class="unfold" data-guide-fold="0" aria-label="안내 펼치기">펼치기</button></section>';
+ if(!PRO&&!job.peer&&i===0)return '<section class="guide one" aria-label="다음 할 일"><h2>얼마짜리 집까지 될까요?</h2><button type="button" class="go" '+job.act+'>'+job.b+'</button></section>';
  return '<section class="guide" aria-label="다음 할 일"><header><b>'+head+'</b><button type="button" data-guide-fold="1">접기</button></header>'+
  '<ol class="way">'+S.map((s,j)=>'<li class="'+(s.skip?'skip':s.ok?'ok':j===i?'on':'')+'"'+(j===i?' aria-current="step"':'')+'><button type="button" '+(j===i?job.act:s.ok||j<i?s.act:'aria-disabled="true" data-locked="'+LOCKED[S[Math.min(i,S.length-1)].id]+'"')+'><i aria-hidden="true"></i>'+s.name+(s.skip?'<small>안 함</small>':s.ok?'<span class="srOnly"> 마침, 다시 보기</span>':'')+'</button></li>').join('')+'</ol>'+
  '<div class="job"><i aria-hidden="true">'+hubIcon(job.ic)+'</i><div><h2>'+esc(job.t)+'</h2><p>'+esc(job.gain)+'</p></div></div><button type="button" class="go" '+job.act+'>'+job.b+'</button>'+
@@ -6482,7 +6487,7 @@ function coach(){
  const home=tab==='apt'&&AVW==='list'&&ASEG!=='fav';
  document.body.classList.toggle('askShown',home&&!firstRun()&&askHeld()&&!guideFold());
  if(home||firstRun()||editPro||!window.hcOwnsDevice?.()||!$('gate')?.hidden){box.innerHTML='';document.body.classList.remove('coachFold');return}
- const said=budLine(),c=tab==='apt'&&AVW==='map'?{}:coachNow()||{};if(said)c.t=said;
+ const said=budLine(),c=tab==='apt'&&AVW==='map'||tab==='us'?{}:coachNow()||{};if(said)c.t=said;
  // 아래 큰 단추가 같은 말을 하는 화면에는 안내 띠를 두지 않는다.
  if(!c.t||!c.b&&!said){box.innerHTML='';document.body.classList.remove('coachFold');return}
  const fold=guideFold()&&!said,inLine=fold&&(tab==='week'||tab==='all'),usFold=fold&&tab==='us',vsFold=fold&&tab==='apt'&&AVW==='rank'&&RK==='vs';
@@ -6615,7 +6620,6 @@ document.addEventListener('click',e=>{
 });
 let askGo='';
 // 추천 카드에서 찜한 뒤 갈 곳을 알림에 붙인다. 한 곳이면 방문 체크, 두 곳부터는 비교.
-const likeGo=id=>{const n=pickedIds().length;return n>1?[n+'곳 비교하기','data-path="compare"']:['방문 체크리스트 보기','data-path="check" data-from="'+esc(id)+'"']};
 // 볼래요와 뺄래요는 똑같이 한 번에 누르고, 언제든 바꿀 수 있다.
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-verdict]');if(!b||b.disabled)return;
@@ -6635,10 +6639,9 @@ document.addEventListener('click',async e=>{
  if(deal?.id===id)window.X_dealShow(id,deal.ar);else if($('sheet').open&&cur==='apt:'+id){justLiked=v==='yes'&&patch.i?id:v==='go'?justLiked:'';aSheet()}else if(tab==='apt')renderApt();
  // 넘겨 보던 자리에서 다음 집을 이어서 보게 한다.
  if(slid){const t=document.querySelector('.doorTrack');if(t)t.scrollTo({left:slid,behavior:'instant'})}
- // 창 아래 줄이 이미 "찜했어요"라고 알리면 같은 말을 알림으로 또 띄우지 않는다. 처음 한 번의 로그인 안내만 띄운다.
- const hint=v==='yes'&&patch.i?guestHint():'',said=v==='yes'&&patch.i&&[...document.querySelectorAll('dialog[open] .verdict')].some(x=>x.textContent.includes('찜했어요'));
- if(said){if(hint)toast(hint.trim())}
- else toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?now==='yes'?'찜을 해제했어요.':'다시 추천에 나와요.':v==='yes'?'찜했어요.'+hint:(now==='yes'?'찜을 해제했어요. 추천에도 나오지 않아요.':'추천에서 뺐어요. 찜 화면에서 되돌릴 수 있어요.'),v==='yes'&&patch.i&&!dlg&&ASEG!=='fav'&&likeGo(id))
+ // 창 아래 줄이 이미 "찜했어요"라고 알리면 같은 말을 알림으로 또 띄우지 않는다.
+ const said=v==='yes'&&patch.i&&[...document.querySelectorAll('dialog[open] .verdict')].some(x=>x.textContent.includes('찜했어요'));
+ if(!said)toast(v==='go'?(patch.go?'이 집으로 정했어요.':'다시 생각해 볼게요.'):!patch.i?now==='yes'?'찜을 해제했어요.':'다시 추천에 나와요.':v==='yes'?'찜했어요':(now==='yes'?'찜을 해제했어요. 추천에도 나오지 않아요.':'추천에서 뺐어요. 찜 화면에서 되돌릴 수 있어요.'))
 });
 // 단지 화면 맨 아래에 늘 붙어 있는 단추. 고른 뒤에는 다음에 할 일로 바뀐다.
 const WHY={price:'값이 부담돼요',far:'출근이 멀어요',town:'동네가 아쉬워요',small:'집이 작아요',old:'낡았어요'};
@@ -6707,7 +6710,7 @@ function verdictBar(a){
   if(L.length)return '<div class="verdict"><p>'+(peerOf()?peerSays(a.id)+'.':(L.includes('방문')?'직접 보고 결정해요.':'확인할 것이 남았어요.'))+'<button type="button" class="undo" data-verdict="go" '+at+'>이 집으로 결정하기</button></p><div><button type="button" data-verdict="no" '+at+'>찜 해제</button>'+(L.includes('방문')?'<button type="button" class="main" data-path="check" data-from="'+esc(a.id)+'">'+(ck?'이어서 체크하기':'방문 체크하기')+'</button>':'<button type="button" class="main" '+see+'>남은 '+L.length+'가지 확인하기</button>')+'</div></div>'
  }
  if(m.i==='yes'&&settling(a.id))return '<div class="verdict"><p>'+(peerOf()?peerSays(a.id)+'. ':'')+'모두 확인했어요.</p><div><button type="button" data-verdict="no" '+at+'>찜 해제</button><button type="button" class="main" data-verdict="go" '+at+'>이 집으로 결정하기</button></div></div>';
- if(m.i==='yes')return '<div class="verdict"><p>찜했어요.'+(n<2&&!chosenId()?' 한 곳 더 고르면 비교할 수 있어요.':' 지금 '+n+'곳이에요.')+(peerOf()&&mk(peerOf(),'apt-'+a.id).i==='no'?' '+peerSays(a.id)+'.':'')+undo('yes')+'</p><div>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">비교하기</button>':next)+'</div></div>';
+ if(m.i==='yes')return '<div class="verdict"><p>찜했어요'+(peerOf()&&mk(peerOf(),'apt-'+a.id).i==='no'?' '+peerSays(a.id)+'.':'')+undo('yes')+'</p><div>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">비교하기</button>':'<button type="button" class="main" data-share-home="'+esc(a.id)+'">함께 볼 사람에게 묻기</button>')+'</div></div>';
  if(m.i==='no')return '<div class="verdict"><p>어떤 점이 아쉬웠나요? 비슷한 집은 덜 보여 드려요.'+undo('no')+'</p><div class="why" role="group" aria-label="뺀 이유">'+Object.entries(WHY).filter(([k])=>k!=='far'||m.why==='far'||WHO.some(w=>!noJob(w))).map(([k,t])=>'<button type="button" data-why="'+k+'" '+at+' aria-pressed="'+(m.why===k)+'">'+t+'</button>').join('')+'</div>'+next+'</div>';
  const said=peerOf()&&mk(peerOf(),'apt-'+a.id).i?'<p>'+peerSays(a.id).replace('상대도','상대는')+'. 나는 어때요?</p>':'';
  return '<div class="verdict">'+(whyNext?.id===a.id?'<p class="whyNext" role="status">'+esc(whyNext.text).replace(/[\d.]+㎡/g,'<span class="nb">$&</span>')+'</p>':'')+said+'<div><button type="button" data-verdict="no" '+at+'>추천에서 빼기</button><button type="button" class="main" data-verdict="yes" '+at+'>♡ 찜하기</button></div></div>'
@@ -6715,7 +6718,7 @@ function verdictBar(a){
 // 결정하기 전에 볼 것: 사실만 차례로 보인다. 모르는 것은 모른다고 적고, 불리한 점도 그대로 둔다.
 function decideRows(a,c){
  const cash=knowsCash(),R=[],peer=peerOf(),pv=peer?mk(peer,'apt-'+a.id):null;
- R.push(['예산',!cash?['?','모은 돈을 입력하면 확인할 수 있어요','data-myed="s0"','입력하기']:c.q?.best?.ok?(t=>t?['?',t+' '+ourW()+' 예산 내예요'+(/KB/.test(t)?'':'. 호가와 KB시세를 확인해 주세요'),'data-kbgo="'+esc(a.id)+'"','입력하기']:c.q.best.amt>0&&ownAsk()?['?','집이 없으면 예산 내예요','data-myed="s0"','입력하기']:['ok',''+ourW()+' 예산 내예요'])(ifSay(a,c)):['no','지금 예산으로는 부족해요','data-sht="loan" data-open-quote','계산 보기']]);
+ R.push(['예산',!cash?['?','모은 돈을 입력하면 확인할 수 있어요','data-myed="s0"','입력하기']:c.q?.best?.ok?c.q.best.amt>0&&ownAsk()?['?','집이 없을 때 계산이에요','data-myed="s0"','입력하기']:(t=>t?['?',t+' '+ourW()+' 예산 내예요'+(/KB/.test(t)?'':'. 호가와 KB시세를 확인해 주세요'),'data-kbgo="'+esc(a.id)+'"','입력하기']:['ok',''+ourW()+' 예산 내예요'])(ifSay(a,c)):['no','지금 예산으로는 부족해요','data-sht="loan" data-open-quote','계산 보기']]);
  const W=goers();
  if(W.length||peer)R.push(['출근',!W.length?['?','직장을 입력하면 확인할 수 있어요','data-myed="s1"','입력하기']:(()=>{const x=W.map(w=>[w,aCm(a,w)]),miss=x.filter(([,r])=>!(r?.real&&Number.isFinite(r.car)));if(miss.length)return ['?',miss.map(([w])=>esc(w)).join('·')+' 출근길은 아직 확인 안 됨'];const late=x.filter(([w,r])=>limOf(w)&&r.car>limOf(w));return [late.length?'no':'ok',x.map(([w,r])=>esc(w)+' '+r.car+'분').join(' · ')+(late.length?' · 한도 넘음':'')]})()]);
  const f=window.X_fairWord?.(a);R.push(['가격',f?[f.good?'ok':f.good===false?'no':'?',esc(f.text),...(f.ask?['data-fair-go','입력하기']:[])]:(()=>{const T=trustRows(a).use.map(t=>+t[2]);return ['?',(T.length?'최근 3개월 거래 '+T.length+'건('+lowOff()+'직거래 빼고), '+kr(Math.min(...T))+(Math.max(...T)>Math.min(...T)?' ~ '+kr(Math.max(...T)):'')+'. ':'최근 3개월에 비교할 거래가 없어요('+lowOff()+'직거래 빼고). ')+'호가를 입력하면 비교해 드려요','data-fair-go','입력하기']})()]);
@@ -7021,11 +7024,11 @@ async function readSpendFile(input){
 
 // 우리 사진·이름: 사진을 올리면 머리줄·마이·바로가기 그림이 함께 바뀜 (앱 제목 '이집볼까'은 고정)
 // 좁은 화면이나 큰 글자에서 이름 아래 한 줄이 들어가지 않으면 자리까지 비운다. 그래야 앱 이름이 가운데 온다.
-function fitTag(){const n=document.getElementById('hnm');if(!n?.hasAttribute('data-tag'))return;n.removeAttribute('data-off');n.toggleAttribute('data-off',n.scrollHeight>n.clientHeight+4)}
+function fitTag(){const n=document.getElementById('hnm');if(!n?.hasAttribute('data-tag'))return;n.removeAttribute('data-off');n.toggleAttribute('data-off',!n.textContent||n.scrollHeight>n.clientHeight+4)}
 addEventListener('resize',fitTag);document.fonts?.ready.then(fitTag);
 let BRT=null;const brImg=v=>typeof v==='string'&&/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v);const brOf=()=>{const b=(PRO&&PRO.brand)||window.hcSafe(store.get('hc-brand',null))||{};return b.img&&!brImg(b.img)?{...b,img:''}:b};
 function applyBrand(){const B=brOf(),img=B.img||'',nm0=B.name||'';if(PRO&&PRO.brand)store.set('hc-brand',PRO.brand);const h=document.getElementById('hlogo'),n=document.getElementById('hnm');if(h)h.src=img||'icons/apple-180-brand-v66.png';if(n)n.toggleAttribute('data-custom',!!nm0);// 이름을 따로 정하지 않았으면 무엇을 하는 앱인지 한 줄로 적는다. 내 조건을 적고 혼자 쓰는 사람에게는 "둘"이라고 하지 않는다.
-  if(n){n.toggleAttribute('data-tag',!nm0);if(nm0)n.textContent=nm0;else n.innerHTML='예산에 맞는 집 찾기';fitTag()}
+  if(n){n.toggleAttribute('data-tag',!nm0);if(nm0)n.textContent=nm0;else n.innerHTML=PRO?'':'예산에 맞는 집 찾기';fitTag()}
   const key=img+'|'+nm0;if(applyBrand.last===key)return;applyBrand.last=key;document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{if(!l.dataset.o)l.dataset.o=l.getAttribute('href');l.href=img||l.dataset.o});
   let am=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(!am){am=document.createElement('meta');am.name='apple-mobile-web-app-title';document.head.appendChild(am)}am.content=nm0||'이집볼까';
   const ml=document.querySelector('link[rel="manifest"]');if(!ml)return;if(!ml.dataset.o)ml.dataset.o=ml.href;if(!img&&!nm0){ml.href=ml.dataset.o;return}
@@ -7827,6 +7830,7 @@ function exportNoticeDates(x){
 const WL=w=>w==='둘이 함께'?'둘이 함께':w+' 혼자';
 let OPEN=new Set(['cm','money']);window.X_OPEN={has:k=>OPEN.has(k),add:k=>OPEN.add(k)};
 // 단지 창의 긴 구역을 제목 한 줄로 접는 틀. 접힌 구역을 펼치면 그 안의 작은 접힘은 함께 펴서, 접힌 것 안에 접힌 것이 남지 않게 한다(층마다 거래를 펴는 줄은 표의 줄이라 그대로 둔다).
+const storyName=window.X_storyName=a=>({villa:'빌라',offi:'오피스텔'}[kindOf(a)]||'아파트')+' 이야기';
 const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data-k="sf-'+k+'"'+(OPEN.has('sf-'+k)?' open':'')+'><summary>'+t+'</summary>'+h+'</details>':'';
 // 옆으로 밀면 옆 탭으로: 단지 창의 실거래·내 돈·단지·방문 체크, 마이·계획·계산기, 청약의 이번 주·전체 공고.
 // 지도, 가로로 넘기는 줄, 막대 조절, 글 입력 위에서는 받지 않는다.
@@ -8569,7 +8573,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.543';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.544';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9733,22 +9737,23 @@ function homeFavs(){
  // 갈 곳과 출처는 두 줄에 한 번씩만 적는다.
  return rows&&rows.replace('</h2></div>','</h2><button type="button" data-hub="fav">모두 보기</button></div>')+'<p class="favSrc">국토교통부 신고 실거래 · 날짜는 계약일</p>'
 }
-// 지난번 온 뒤 고른 지역에 새로 신고된 거래. 이 기기에만 단지마다 마지막 계약일과 그날 건수를 적어 두고 견준다.
-// 처음 온 날과 지역을 바꾼 날은 견줄 것이 없어 비운다. 여섯 시간 안에 다시 열면 같은 방문으로 본다. 계약일이 마지막보다 이른 늦은 신고는 세지 않는다.
+// 지난번 온 뒤 고른 지역에 새로 신고된 거래. 거래마다 짧은 표를 이 기기에만 적어 두고 하나씩 견준다. 계약일이 이른 늦은 신고도 센다.
+// 처음 온 날과 처음 고른 지역은 견줄 것이 없어 비운다. 여섯 시간 안에 다시 열면 같은 방문으로 본다. 지역이나 계정을 바꿨다 돌아와도 최근 네 곳은 남는다.
 let AREANEW={k:'',base:null,L:[]};
-const newsMark=a=>{const d=a.tr.reduce((m,t)=>t[0]>m?t[0]:m,'');return [d,a.tr.filter(t=>t[0]===d).length]};
-const newsFrom=(a,b)=>b?a.tr.filter(t=>t[0]>b[0]).length+Math.max(0,a.tr.filter(t=>t[0]===b[0]).length-b[1]):0;
+const newsMark=a=>{const d=a.tr.reduce((m,t)=>t[0]<m?t[0]:m,'99');return [d,a.tr.map(t=>{let h=7;for(const c of t.slice(0,3).join())h=(h*31+c.charCodeAt())>>>0;return h.toString(36)})]};
+// 목록에 담는 기간이 바뀌어 다시 들어온 옛 거래는 새 신고로 세지 않는다.
+const newsFrom=(a,b)=>{if(!b)return 0;const old=[...b[1]],now=newsMark(a)[1];return a.tr.filter((t,i)=>{const at=old.indexOf(now[i]);if(at>=0){old.splice(at,1);return false}return t[0]>=b[0]}).length};
 function newsHomes(rows,all){
  const who=homeOwner();if(!who||!all.length||natBusy()||natMissed().length)return AREANEW.L=[];
  const k=JSON.stringify([who,[...NATSEL].sort(),kindNow()]);
  if(AREANEW.k!==k){
-  const book=store.get('hc-news',null),same=book?.k===k,at=Date.now(),cur=Object.fromEntries(all.map(a=>[a.id,newsMark(a)])),old=same&&at-book.at>216e5;
-  AREANEW={k,base:same?old?book.cur:book.base:null,L:[]};store.set('hc-news',{k,at:same&&!old?book.at:at,base:AREANEW.base,cur:same&&!old?book.cur:cur})
+  const kept=store.get('hc-news',null),books=kept?.v===2?kept.L:[],book=books.find(b=>b.k===k),at=Date.now(),cur=Object.fromEntries(all.map(a=>[a.id,newsMark(a)])),old=!!book&&at-book.at>216e5;
+  AREANEW={k,base:book?old?book.cur:book.base:null,L:[]};store.set('hc-news',{v:2,L:[{k,at:book&&!old?book.at:at,base:AREANEW.base,cur:book&&!old?book.cur:cur},...books.filter(b=>b.k!==k)].slice(0,4)})
  }
  const base=AREANEW.base;if(!base)return AREANEW.L=[];
  return AREANEW.L=rows.map(r=>({a:r.a,n:newsFrom(r.a,base[r.a.id])})).filter(x=>{if(!x.n)return false;const v=needIn(x.a),q=needAt(x.a,v.P,v.K);return !!q&&!q.ask&&['ok','own'].includes(ansOf(x.a,v,q).st)})
 }
-const freshDealsHTML=()=>'<p class="nt" style="margin:0 0 10px">지난번 온 뒤 신고된 거래예요. 지금 매물은 아니에요.</p>'+AREANEW.L.map(({a})=>'<button type="button" class="newsRow" data-hdshut data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><span>'+esc(lotName(a)[0])+'<small>'+['전용 '+pyT(a.ar),'실거래 '+kr(priceSource(a).hi),day4(priceSource(a).day)+' 계약'].map(t=>'<span class="nb">'+t+'</span>').join(' · ')+'</small></span><i>보기</i></button>').join('')+'<p class="favSrc">국토교통부 신고 실거래</p>';
+const freshDealsHTML=()=>'<p class="nt" style="margin:0 0 10px">지난번 온 뒤 신고된 거래예요.</p>'+AREANEW.L.map(({a})=>'<button type="button" class="newsRow" data-hdshut data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><span>'+esc(lotName(a)[0])+'<small>'+['전용 '+pyT(a.ar),'실거래 '+kr(priceSource(a).hi),day4(priceSource(a).day)+' 계약'].map(t=>'<span class="nb">'+t+'</span>').join(' · ')+'</small></span><i>보기</i></button>').join('')+'<p class="favSrc">국토교통부 신고 실거래</p>';
 // 홈에서 지금 할 일 한 줄. 맞는 것 가운데 맨 앞 하나만 보이고 나머지는 "외 N건"을 펼치면 나온다.
 // 순서: 사흘 안의 방문, 맨 위 카드 말고 상대가 찜한 집, 찜한 집의 새 실거래(없으면 고른 지역의 새 실거래), 둘 다 찜한 집 비교, 그 뒤의 방문.
 function nextHome(mated,top,news=[]){
@@ -9759,7 +9764,7 @@ function nextHome(mated,top,news=[]){
  const L=[soon&&visit,
   W.length&&go('data-path="next"','상대가 찜한 집 '+W.length+'곳'+(top?' 더':''),esc(home(W[0]).n)+more(W.length),'답하기'),
   F.length&&(([a,,,f])=>{const b=PRO&&aCash()?aClass(a).q?.best:null;return go(F.length>1?'data-hub="fav"':'data-apt="'+esc(a.id)+'"',F.length>1?'찜한 집 '+F.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건',esc(a.n)+(F.length>1?more(F.length):' 전용 '+arT(favArea(a))+' · '+favDiff(f)+(b&&!b.ok?' · 예산을 넘어요':'')),'보기')})(F[0]),
-  !F.length&&news.length&&go('data-hd="news" aria-haspopup="dialog"',esc(areaName()||'고른 지역')+(ownAsk()?'':' 예산 내')+' 새 실거래 '+news.reduce((t,x)=>t+x.n,0)+'건',esc(lotName(news[0].a)[0])+more(news.length),'보기'),
+  !F.length&&news.length&&go('data-hd="news" aria-haspopup="dialog"',esc(areaName()||'고른 지역')+' 새 실거래 '+news.reduce((t,x)=>t+x.n,0)+'건',esc(lotName(news[0].a)[0])+more(news.length),'보기'),
   ...(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>go('data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"','지켜보던 단지에 거래가 나왔어요',esc(a.n)+' 전용 '+arT(a.ar)+' · '+kr(a.tr.at(-1)[2])+' · '+day4(a.tr.at(-1)[0])+' 계약','보기')),
   both.length>1&&go('data-path="compare"','둘 다 찜한 집 '+both.length+'곳',esc(home(both[0]).n)+more(both.length),'비교하기'),
   !soon&&visit].filter(Boolean);
@@ -10144,9 +10149,10 @@ function cashGuard(a){
 // 단지 창 맨 위: 카드와 같은 집값 − 대출 = 내 돈. 은행 상담 조건으로 셈하는 중이거나 셈할 수 없으면 빈 글.
 const minusTop=(a,c)=>{
  if(c.q?.best?.bank)return '';const v=needIn(a),x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x||x.ask)return '';
- const g=maxGuess();return ansSay(a,v,x,g)+(x.loan?'<small class="mnMore">'+nb((g?'대출 한도 ':'대출 ')+kr(x.loan))+(x.pay&&!g?' · '+nb('연 '+x.r+'%로 30년'):'')+'</small>':'')
+ const g=maxGuess(),o=ansOf(a,v,x);
+ return (o.st==='ask'||g?'':'<span class="ansNeed mnNeed">필요한 '+myM()+' 참고용<b>'+kr(o.need)+'</b></span>')+ansSay(a,v,x,true)+(g&&x.loan?'<small class="mnMore">'+nb('대출 한도까지 받을 때')+'</small><span class="mnPick">대출 고르기</span>':x.loan?'<small class="mnMore">'+nb('대출 '+kr(x.loan))+(x.pay?' · '+nb(payName()+' '+won(x.pay)):'')+'</small>':'')
 };
-function fitLine(a){const c=bankView(a,aClass(a)),old=ifSay(a,c),mn=minusTop(a,c);if(mn)return '<button type="button" class="fitLine mn" data-sht="loan" data-open-quote><span>'+mn+'</span><i aria-hidden="true">›</i></button>';return `<button type="button" class="fitLine" data-sht="loan" data-open-quote><span>${c.q.best.ok?(old?old+' ':'')+ourW()+' 예산 내':lackAmt(c.q.best)?kr(lackAmt(c.q.best))+' 부족해요':'예산을 넘어요'}<small>${c.q.best.ok&&c.q.best.pay>0?(b=>[['필요한 '+myM()+' '+kr(b.need)],['+ 대출 '+kr(b.amt)+' ·'],[PM()+' 약 '+won(b.pay)],b.five&&['(처음 5년)'],b.guess&&['(참고용)'],b.bank&&['· '+esc(b.n)+' 조건']].filter(Boolean).map(x=>'<span class="nb">'+x+'</span>').join(' '))(c.q.best):c.q.best.free?old?'호가를 먼저 확인하세요':'대출 없이 예산 내예요':myM()+'에서 자세히 보기'}</small></span><i aria-hidden="true">›</i></button>`}
+function fitLine(a){const c=bankView(a,aClass(a)),old=ifSay(a,c),mn=minusTop(a,c);if(mn)return '<button type="button" class="fitLine mn" '+(mn.includes('mnPick')?'data-way-go data-myed="s2"':'data-sht="loan" data-open-quote')+'><span>'+mn+'</span><i aria-hidden="true">›</i></button>';return `<button type="button" class="fitLine" data-sht="loan" data-open-quote><span>${c.q.best.ok?(old?old+' ':'')+ourW()+' 예산 내':lackAmt(c.q.best)?kr(lackAmt(c.q.best))+' 부족해요':'예산을 넘어요'}<small>${c.q.best.ok&&c.q.best.pay>0?(b=>[['필요한 '+myM()+' '+kr(b.need)],['+ 대출 '+kr(b.amt)+' ·'],[PM()+' 약 '+won(b.pay)],b.five&&['(처음 5년)'],b.guess&&['(참고용)'],b.bank&&['· '+esc(b.n)+' 조건']].filter(Boolean).map(x=>'<span class="nb">'+x+'</span>').join(' '))(c.q.best):c.q.best.free?old?'호가를 먼저 확인하세요':'대출 없이 예산 내예요':myM()+'에서 자세히 보기'}</small></span><i aria-hidden="true">›</i></button>`}
 // 은행 상담을 고치거나 계산할 은행을 바꾸면 보던 단지의 "내 돈"만 제자리에서 다시 그린다.
 function loanRedraw(){
  const a=APT.find(x=>'apt:'+x.id===cur),fig=$('loanFigures');if(!a||!fig||!$('sheet').open)return;
@@ -10171,7 +10177,7 @@ function loanAnswer(a,c){
 window.X_taxPrice=()=>PRO&&knowsCash()?mixNow().P||0:0;
 window.X_moneyLine=a=>{
  const c=bankView(a,aClass(a)),o=c.q?.best;if(!o||!(c.P>0))return '';
- const mn=minusTop(a,c);if(mn)return '<button type="button" class="moneyLine mn" data-fdopen="'+esc(a.id)+'" data-section="loan"><span>'+mn+'</span><i aria-hidden="true">›</i></button>';
+ const mn=minusTop(a,c);if(mn)return '<button type="button" class="moneyLine mn" '+(mn.includes('mnPick')?'data-way-go data-myed="s2"':'data-fdopen="'+esc(a.id)+'" data-section="loan"')+'><span>'+mn+'</span><i aria-hidden="true">›</i></button>';
  const old=ifSay(a,c),t=!knowsCash()?myM()+'으로 살 수 있는지 보기':old&&o.ok?'<b class="nb">'+(o.amt?PM()+' '+won(o.pay):'필요한 '+myM()+' '+kr(o.need))+'</b> <span class="nb">· '+old.replace(/으로는$/,' 기준').replace(/이면$/,'일 때')+'</span>':o.ok?(o.amt?'<b class="nb">'+PM()+' '+won(o.pay)+'</b>, <span class="nb">필요한 '+myM()+' '+kr(o.need)+'이면</span> <span class="nb">살 수 있어요</span>'+(o.guess?' <span class="nb">(참고용 예상)</span>':''):'<span class="nb">대출 없이</span> <b class="nb">필요한 '+myM()+' '+kr(o.need)+'</b><span class="nb">이면 살 수 있어요</span>'):'<span class="nb">'+(cashBased()?'대출을 빼면':'지금 예산으로는')+'</span> <b class="nb">'+kr(-o.gap)+' 부족해요</b>'+(o.guess?' <span class="nb">(참고용 예상)</span>':'');
  return '<button type="button" class="moneyLine" data-fdopen="'+esc(a.id)+'" data-section="loan"><span>'+t+'</span><i aria-hidden="true">›</i></button>'
 };
@@ -10731,7 +10737,7 @@ function drawHD(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hd]');if(b)openHD(b.dataset.hd)});
 // 창 안에서 다른 화면으로 가는 단추를 누르면 창부터 닫는다.
-document.addEventListener('click',e=>{const d=e.target.closest?.('#homeDlg');if(d&&e.target.closest('[data-setrg],[data-near],[data-rec-kind],[data-hmode],[data-aff],[data-myed],[data-hub],[data-sht],[data-pqo]'))d.close()},true);
+document.addEventListener('click',e=>{const d=e.target.closest?.('#homeDlg');if(d&&e.target.closest('[data-setrg],[data-near],[data-rec-kind],[data-hmode],[data-aff],[data-myed],[data-hub],[data-sht],[data-pqo]'))d.close();const w=e.target.closest?.('[data-way-go]')?.closest('#sheet,#x-fd-dlg');if(w){const b=e.target.closest('[data-myed]');e.stopPropagation();w.close();setTimeout(()=>{const go=document.createElement('button');go.hidden=true;go.dataset.myed=b.dataset.myed;document.body.append(go);go.click();go.remove();requestAnimationFrame(()=>document.querySelector('#pf [name=way]')?.closest('label').scrollIntoView({block:'center'}))},60)}},true);
 // 호가를 넣으면 KB시세가 얼마부터 되는지, 둘 다 넣으면 살 수 있는지 거꾸로 본다. 넣은 값은 저장하지 않는다.
 // 셈은 다른 화면과 같은 aq를 쓴다. 대출은 고른 대출과 두 사람 조건의 한도 가운데 작은 쪽, 내 돈은 예비자금과 세금·복비를 뺀 것이다.
 let ASK={p:'',kb:''},askBack=false;
@@ -10775,7 +10781,7 @@ function bidOut(){
  if(full.st==='no')return '<p class="askSay no">KB시세가 호가만큼 나와도 '+B((full.gap==null?'':kr(-full.gap)+' ')+'부족해요')+'</p>';
  const low=askLow(P),o=x.o,cash=o?'<p class="mixNote">'+nb('필요한 '+myM()+' '+kr(o.need))+(o.amt?' '+nb('+ 대출 '+kr(o.amt)):'')+' · '+nb('세금·복비 포함')+'</p>':'';
  if(!K)return low?'<p class="askSay">KB시세가 '+B(kr(low)+' 이상')+'이면 '+nb('살 수 있어요')+'</p>':'<p class="askSay">'+B('대출 없이 예산 내예요')+'</p>'+cash;
- return x.st==='ok'?'<p class="askSay">'+B(x.o?.amt>0&&ownAsk()?'집이 없으면 살 수 있어요':'살 수 있어요')+'</p>'+cash:'<p class="askSay no">'+B((x.gap==null?'':kr(-x.gap)+' ')+'부족해요')+'</p><p class="mixNote">'+(low>K?'KB시세가 '+kr(low)+' 이상이어야 해요.':'대출이나 예비자금을 바꿔 보세요.')+'</p>'
+ return x.st==='ok'?'<p class="askSay">'+B(x.o?.amt>0&&ownAsk()?'집이 없을 때 계산이에요':'예산 내예요')+'</p>'+cash:'<p class="askSay no">'+B((x.gap==null?'':kr(-x.gap)+' ')+'부족해요')+'</p><p class="mixNote">'+(low>K?'KB시세가 '+kr(low)+' 이상이어야 해요.':'대출이나 예비자금을 바꿔 보세요.')+'</p>'
 }
 function bidHTML(){
  if(!PRO||!knowsCash())return '<p class="mixNote">모은 돈을 입력하면 계산해요.</p><button type="button" class="goRide" data-myed="s0">모은 돈 입력하기</button>';
@@ -11176,20 +11182,20 @@ const needIn=a=>{const p=typedP(a),k=kbIn(a),P=p||priceSource(a).hi||0;return {p
 // quiet: 대출을 아직 안 고른 사람에게 메인과 추천 카드가 아닌 곳에서는 한도로 셈한 필요한 돈을 적지 않는다(운영자 결정의 범위).
 // ansOf: 답 한 가지와 그 까닭. 초록(ok)은 KB시세를 5% 낮춰도 모자라지 않는 집에만 준다. KB시세를 모르면 실거래와 같다고 셈한 것이기 때문이다.
 function ansOf(a,v,x){
- const nb=t=>'<span class="nb">'+t+'</span>',g=askOf(aq(v.P,v.K,aCash(),a,false,a.ar)),cost=Math.round(buyCost(v.P,a.ar,MO().first,isOf(a),a).sum),need=Math.round(x.n)+cost,lack=need-Math.round(usableCash(aCash())),out=(st,t,sub='')=>({st,t,sub,need,pay:x.loan&&x.pay?Math.round(x.pay):0});
+ const nb=t=>'<span class="nb">'+t+'</span>',fee9=n=>isOf(a)&&a.ar<=85?Math.max(0,Math.round(n+v.P*.0044-usableCash(aCash()))):0,g=askOf(aq(v.P,v.K,aCash(),a,false,a.ar)),cost=Math.round(buyCost(v.P,a.ar,MO().first,isOf(a),a).sum),need=Math.round(x.n)+cost,lack=need-Math.round(usableCash(aCash())),out=(st,t,sub='')=>({st,t,sub,need,pay:x.loan&&x.pay?Math.round(x.pay):0});
  if(g.st!=='check'&&lack>0)return out('no',nb(kr(lack)+' 부족'));
  if(g.st!=='ok')return ({...out('ask','대출 조건 확인 필요',g.need?nb(g.need+'을 입력하면')+' '+nb('알 수 있어요'):nb('대출이 되는지')+' '+nb('은행에 확인해 주세요')),miss:g.need||''});
  const k5=Math.floor(v.K*.95/500)*500,low=x.loan>0&&!v.k&&!(a.kb>0)?needAt(a,v.P,k5):null;
- return low&&!low.ask&&low.lack>0?out('chk','KB시세 확인 필요',nb('KB시세가 '+kr(k5)+'이면')+' '+nb(kr(low.lack)+' 부족해요')):v.P+cost<=usableCash(aCash())?out('ok','대출 없이 예산 내'):ownAsk()?out('own','집이 없으면 예산 내'):out('ok','대출 포함 예산 내')
+ return low&&!low.ask&&low.lack>0?out('chk','KB시세 확인 필요',nb('KB시세가 '+kr(k5)+'이면')+' '+nb(kr(low.lack)+' 부족해요')):v.P+cost<=usableCash(aCash())&&!fee9(need)?out('ok','대출 없이 예산 내'):fee9(need)?out('chk','복비 확인 필요',nb('복비가 0.9%면')+' '+nb(kr(fee9(need))+' 부족해요')):ownAsk()?out('own','집이 없을 때 계산'):out('ok','예산 내')
 }
 // 맨 위 카드에서 집이 있는지 바로 묻는다. 있다고 하면 팔지 그대로 둘지까지 묻고 그때 저장한다.
 let ownHas=false;
-const ownAskHTML=(st='')=>{const b=(at,t)=>'<button type="button" '+at+'>'+t+'</button>';return '<div class="qualAsk ownAsk '+st+'" role="group" aria-label="집이 있는지 확인"><b>'+(ownHas?'지금 있는 집을 팔 건가요?':soloOn()?'지금 집이 있나요?':'둘 중 집이 있는 사람이 있나요?')+'</b><div>'+(ownHas?b('data-hold="sell" data-owned','팔 거예요')+b('data-hold="keep" data-owned','그대로 둬요'):b('data-hold="none"','없어요')+b('data-ownhas','있어요'))+'</div></div>'};
+const ownAskHTML=()=>{const b=(at,t)=>'<button type="button" '+at+'>'+t+'</button>';return '<div class="qualAsk ownAsk" role="group" aria-label="집이 있는지 확인"><b>'+(ownHas?'지금 집을 팔 건가요?':'지금 집이 있나요?')+'</b><div>'+(ownHas?b('data-hold="sell" data-owned','팔아요')+b('data-hold="keep" data-owned','안 팔아요'):b('data-hold="none"','없어요')+b('data-ownhas','있어요'))+'</div></div>'};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-ownhas]')){ownHas=true;renderApt();document.querySelector('.ownAsk button')?.focus({preventScroll:true})}else if(e.target.closest?.('[data-hold]'))ownHas=false});
 const payName=()=>PM()==='매달'?'월 상환액':PM()+' 상환액';
 function ansSay(a,v,x,quiet=false){
  const nb=t=>'<span class="nb">'+t+'</span>',o=ansOf(a,v,x);
- return '<span class="ansSay '+o.st+'">'+o.t+'</span>'+(o.sub?'<span class="ansNeed">'+o.sub+'</span>':'')+(o.st==='ask'||quiet?'':'<span class="ansNeed">'+nb('필요한 '+myM()+' <b>'+kr(o.need)+'</b>')+(o.pay?' · '+nb(payName()+' 약 <b>'+won(o.pay)+'</b>'):'')+'</span>')
+ return (o.st==='own'?'<span class="ansNeed">'+o.t+'</span>':'<span class="ansSay '+o.st+'">'+o.t+'</span>')+(o.sub?'<span class="ansNeed">'+o.sub+'</span>':'')+(o.st==='ask'||quiet?'':'<span class="ansNeed">'+nb('필요한 '+myM()+' <b>'+kr(o.need)+'</b>')+(o.pay?' · '+nb(payName()+' 약 <b>'+won(o.pay)+'</b>'):'')+'</span>')
 }
 // 집 이름 아래 한 줄: 전용 몇 평인지, 집값이 언제 팔린 몇 층의 값인지. 값, 층, 계약일은 같은 거래 한 건의 것이다.
 function ansWhat(a,v,price){
@@ -11197,22 +11203,27 @@ function ansWhat(a,v,price){
   tag=v.p?[v.name==='희망 가격'?'입력한 희망 가격':'입력한 호가']:v.P!==src.hi?['추정']:[f==null||f===''?'':(f<0?'지하 '+-f:f)+'층',(old?old+' ':m?+m[2]+'월 ':'')+(src.direct?'직거래':'실거래')];
  // 30년이 넘은 집은 불리한 사실이라 함께 적는다. 그 밖의 지은 해는 펼친 안쪽에 있다.
  const y=homeAge(a);if(price)tag[tag.length-1]+=' '+kr(v.P);
- if(price===2){const deal=tag.pop();return '<p class="ansWhat">'+[a.ar>0?'전용 '+pyN(a.ar)+'평':'',...tag,y>=30?y+'년차':''].filter(Boolean).map(nb).join(' · ')+'</p><p class="ansWhat">'+nb(deal)+(v.p?'':' · <b class="notSale">'+nb('지금 매물 아님')+'</b>')+'</p>'}
+ if(price===2)return '<p class="ansWhat topDeal">'+dots([tag.pop(),...tag,y>=30?y+'년차':'',v.p?'':'지금 매물 아님'].filter(Boolean).map(nb))+'</p>';
  return '<p class="ansWhat">'+[a.ar>0?'전용 '+pyN(a.ar)+'평':'',...(price?[...tag.slice(0,-1),y>=30?y+'년차':'',tag.at(-1)]:[...tag,y>=30?y+'년차':''])].filter(Boolean).map(nb).join(' · ')+'</p>'
 }
 const ansHTML=(a,v,x,quiet)=>ansWhat(a,v)+'<p class="ansPrice"><b>'+kr(v.P)+'</b></p>'+ansSay(a,v,x,quiet);
-// 메인 맨 위 카드의 안쪽: 필요한 돈을 가장 크게, 답은 바탕색을 준 한 칸으로.
+// 메인 맨 위 카드의 안쪽. 집, 필요한 돈, 한 달에 낼 돈, 근거가 된 실거래, 답 순서다. 세금·복비는 펼친 셈에 따로 적는다.
+// 까닭은 하나만: 직장까지 실제 길로 잰 시간이 있으면 출근 시간, 없으면 역까지 걷는 시간.
+function topPlace(a){
+ const go=goers().filter(seenPoint).map(w=>aCm(a,w)).filter(r=>r?.real&&Number.isFinite(r.car)).map(r=>hm(r.car)),s=stnOf(a),w=a.w!=null&&a.st?[a.st.replace(/역$/,'')+'역',a.w]:s?[s.n,s.min]:null;
+ return [String(a.rg||'').split(' ').at(-1),a.ar>0?'전용 '+pyN(a.ar)+'평':'',go.length?'출근 '+go.join('·'):w?w[0]+' '+w[1]+'분':''].filter(Boolean).map(t=>'<span class="nb">'+esc(t)+'</span>')
+}
 function topLine(a,v=needIn(a)){
- const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x)return needLine(a,v);
- if(x.ask)return ansWhat(a,v,2)+'<p class="topAns ask"><b>대출 조건 확인 필요</b></p><button type="button" class="topFill" data-myed="s0">대출 조건 입력하기</button>';
+ const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>',say='<p class="ansWhat">'+dots(topPlace(a))+'</p>',deal=ansWhat(a,v,2);if(!x)return say+needLine(a,v);
+ if(x.ask)return say+deal+'<p class="topAns ask"><b>대출 조건 확인 필요</b></p><button type="button" class="topFill" data-myed="s0">대출 조건 입력하기</button>';
  const o=ansOf(a,v,x);
- return ansWhat(a,v,2)+(o.st==='ask'?'':'<p class="topLb"><b>필요한 '+myM()+'</b> '+nb('세금·복비 포함 · 참고용')+'</p><p class="topWon">'+kr(o.need)+'</p>'+(o.pay?'<p class="topPay">'+nb(payName()+' 약 <b>'+won(o.pay)+'</b>')+(x.r?' · '+nb('연 '+x.r+'%, 30년'):'')+(maxGuess()?'<br><small>대출을 한도까지 받을 때</small>':'')+'</p>':''))+
-  '<p class="topAns '+o.st+'"><b>'+o.t+'</b>'+(o.sub?'<span>'+o.sub+'</span>':'')+'</p>'+(o.st==='own'||o.st==='chk'&&ownAsk()?ownAskHTML(o.st):'')+(o.miss?'<button type="button" class="topFill" data-myed="s0">'+esc(o.miss)+' 입력하기</button>':'')
+ return say+(o.st==='ask'?'':'<p class="topLb"><b>필요한 '+myM()+'</b> 참고용</p><p class="topWon">'+kr(o.need)+'</p>'+(o.pay?'<p class="topPay">'+dots([PM()==='매달'?'월 <b>'+won(o.pay)+'</b>':payName()+' <b>'+won(o.pay)+'</b>',x.r?x.r+'%, 30년':'',maxGuess()?'대출 한도까지 받을 때':''].filter(Boolean).map(nb))+'</p>':''))+deal+
+  (o.st==='own'?'':'<p class="topAns '+o.st+(o.sub?'':' one')+'"><b>'+o.t+'</b>'+(o.sub?'<span>'+o.sub+'</span>':'')+'</p>')+(o.st==='own'||o.st==='chk'&&ownAsk()?ownAskHTML():'')+(o.miss?'<button type="button" class="topFill" data-myed="s0">'+esc(o.miss)+' 입력하기</button>':'')
 }
 // 추천 목록의 한 집: 어떤 집인지 한 줄, 필요한 돈 한 줄. 예산 내가 아니면 그 까닭을 옆에 적는다.
 function rowLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K);if(!x||x.ask)return needLine(a,v);const o=ansOf(a,v,x);
- return ansWhat(a,v,1)+'<p class="rowNeed">'+(o.st==='ask'?'':'<span class="nb">필요한 돈 <b>'+kr(o.need)+'</b></span> ')+'<span class="rowSt '+o.st+'">'+(o.st==='ok'?'예산 내':o.t)+'</span></p>'
+ return ansWhat(a,v,1)+'<p class="rowNeed">'+(o.st==='ask'?'':'<span class="nb">필요한 '+myM()+' <b>'+kr(o.need)+'</b></span> ')+(o.st==='own'?'':'<span class="rowSt '+o.st+'">'+o.t+'</span>')+'</p>'
 }
 function needLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x)return '';
@@ -16546,7 +16557,7 @@ function topHome(picks){
  const now=topId&&find(topId);if(now&&mk(me,'apt-'+topId).i!=='no')return now;
  const a=peerWaits().map(find).find(a=>free(a)&&kindOf(a)===kindNow())||picks.find(a=>free(a)&&topOk(a))||picks.find(free)||picks[0];topId=a?.id||'';return a
 }
-document.addEventListener('click',e=>{if(!e.target.closest?.('[data-topnext]'))return;topSkip.add(topId);topId='';renderApt()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-topnext]');if(!b)return;topSkip.add(topId);topId=b.dataset.topnext||'';renderApt()});
 document.addEventListener('click',e=>{if(e.target.closest?.('.bnav button'))topId=''},true);
 const doorHold=b=>{const T=b.closest('.doorTrack')||b.closest('.topHome')&&document.querySelector('#firstHome.slimHome .doorTrack');if(T)doorKeep={k:doorCond(),L:[...T.querySelectorAll('[data-verdict=yes]')].map(x=>x.dataset.home)}};
 document.addEventListener('click',e=>{if(e.target.closest?.('.bnav button'))doorKeep=null},true);
@@ -16614,7 +16625,7 @@ function doorsHome(recent,bar,search,note){
  const askTop=ask&&!settled&&!firstRun(),way=firstRun()||PRO?.own||askTop&&guideJob().i===0?'':guideHTML(),low=pick&&abSide('home')==='b';if(pick&&!firstRun()){abCount('v','home');abCount('v','card')}
  const seeMore=abSide('card')==='b'&&AB.b?esc(String(AB.b).slice(0,12)):'자세히 보기';
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
- if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+'<button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>실거래 순위, 대출 계산, 혜택, 등기부 확인</small></span>'+art('chevron-right')+'</button>'+window.hcPlacement('main')+note+'</section>';
+ if(kind!=='buy')return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentPicked?.(kind)||'')+rentGuideHTML(kind)+leaseRow(1)+search+(window.X_rentHome?.(kind)||'')+leaseRow()+window.hcPlacement('main')+note+'</section>';
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
  const wayTop=!personal||!!settled||!!peerAsks(),pickOn=!firstRun()&&!!PRO;
  homeInfo=(pick?'<section class="hdSec"><h3>추천 기준</h3><p>'+reason+'</p>'+(L=>L.length?'<p>순위는 앞의 것부터 비교하고, 작은 차이는 같게 봐요. '+L.map(k=>PSAY[k]).join(', ')+' 안이에요.</p>':'')(prioGet().filter(k=>PSAY[k]))+'<p>비슷한 집보다 비싸게 팔린 집과 1·2층 값이라 싸 보이는 집은 뒤로 보내요.</p>'+(t=>t?'<p>‘가장’은 '+esc(t)+' 비교한 말이에요.</p>':'')(chosenRows.find(x=>x.scope)?.scope)+trustRule()+'</section>':'')+
@@ -16631,26 +16642,25 @@ function doorsHome(recent,bar,search,note){
     row=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>',
     calc=o?'<dl class="homeSum">'+row('가진 돈',kr(have))+row('먼저 뺄 돈'+(cut?'':' <small>결혼, 이사, 생활비</small>'),'<button type="button" class="link" data-hd="rsv" aria-haspopup="dialog">'+(cut?'− '+kr(cut):'정하기')+'</button>')+(cost>0?row('세금·복비','− '+kr(cost)):'')+(left>0?row('남는 돈','− '+kr(left)):'')+(left>=0?row('집값에 낼 '+myM(),kr(mine)):'')+(at?.p&&!at.need?row('KB시세 '+kr(low)+'이면',kr(at.p)+'까지'):'')+'</dl>':'';
    return '<div class="homeTop"><div class="homeBig">'+
-    '<details class="homeFold" data-k="home-sum"'+(OPEN.has('home-sum')?' open':'')+'><summary aria-label="'+(loan?'대출 포함':'대출 없이')+' 예산 '+kr(P0)+(loan&&ownAsk()?', 집이 없을 때':'')+', 조건 바꾸기"><span class="topBud">'+nb((loan?ownAsk()?'집이 없으면':'대출 포함':'대출 없이')+' 예산 <b>'+kr(P0)+'</b>')+' · '+nb('참고용')+'</span><i class="foldSay" aria-hidden="true">조건<span class="wideSay"> 바꾸기</span></i></summary><small class="homeHow">'+myM()+'과 대출로 살 수 있는 집값</small><small>'+nb((cut?'쓸 돈 ':'모은 돈 ')+kr(have-cut))+(loan?' · '+nb(maxGuess()?MAXSAY:'고른 대출 '+kr(o.amt)):' · 대출 없이')+' · 참고용</small><p class="homePlus">'+nb('집값에 낼 '+myM()+' '+kr(mine))+' '+nb(loan?'+ 대출 '+kr(o.amt):'· 대출 없음')+q+'</p>'+cond+calc+
+    '<details class="homeFold" data-k="home-sum"'+(OPEN.has('home-sum')?' open':'')+'><summary aria-label="'+(loan?'대출 포함':'대출 없이')+' 예산 '+kr(P0)+(loan&&ownAsk()?', 집이 없을 때':'')+', 조건 바꾸기"><span class="topBud">'+nb((loan?ownAsk()?'무주택 기준':'대출 포함':'대출 없이')+' 예산 <b>'+kr(P0)+'</b>')+' · '+nb('참고용')+'</span><i class="foldSay" aria-hidden="true">조건<span class="wideSay"> 바꾸기</span></i></summary><small class="homeHow">'+myM()+'과 대출로 살 수 있는 집값</small><small>'+nb((cut?'쓸 돈 ':'모은 돈 ')+kr(have-cut))+(loan?' · '+nb(maxGuess()?MAXSAY:'고른 대출 '+kr(o.amt)):' · 대출 없이')+' · 참고용</small><p class="homePlus">'+nb('집값에 낼 '+myM()+' '+kr(mine))+' '+nb(loan?'+ 대출 '+kr(o.amt):'· 대출 없음')+q+'</p>'+cond+calc+
     '<div class="homeBtns"><button type="button" class="homeCond homeSet" data-hd="cond" aria-haspopup="dialog">조건 바꾸기</button><button type="button" class="homeCond homeAsk1" data-hd="ask" aria-haspopup="dialog">호가로 계산</button></div></details></div></div>'};
  const oddSay=(a,row)=>row.odd&&!typedP(a)?'<span class="ansRisk"><span class="nb">'+(/층/.test(oddKind(a))?'3층 이상은 ':'중개 거래는 ')+kr(row.odd)+'이라</span> <span class="nb">예산을 넘어요</span></span>':'';
  // 맨 위 카드 한 장: 누가 고른 집인지, 필요한 돈, 답, 찜하기와 빼기. 찜하면 같은 자리의 단추가 다음 할 일로 바뀐다.
  const topCard=a=>{const row=chosenRows.find(r=>r.a.id===a.id)||needRows.get(a.id)||{why:[]},p=peerOf(),H=hearts(a.id),mine=mk(me,'apt-'+a.id).i==='yes',his=!!p&&H.includes(p),pn=p&&nm(p)!=='상대'?String(nm(p)).slice(0,4):'',both=mine&&his,n2=both?pickedIds().filter(id=>hearts(id).length>1).length:0;
    needRows.set(a.id,row);
-   const face=(t,on,c)=>'<i class="topFace'+c+(on?' on':'')+'">'+esc(t)+'</i>',k='sm-'+a.id,v=needIn(a),x=needAt(a,v.P,v.K),o=x&&!x.ask?ansOf(a,v,x):null,fit=o?.st==='ok';
-   // 왜 이 집인지: 실제로 계산해 맞은 것만 적는다. 통근은 실제 길로 잰 시간이 본인이 정한 통근 시간 한도 안일 때만.
-   const why=[esc(String(a.rg||'').split(' ').slice(-2).join(' ')),esc(stnText(a)),a.hh>0?a.hh.toLocaleString()+'세대':'',...goers().filter(seenPoint).map(w=>[w,aCm(a,w)]).filter(([w,r])=>r?.real&&Number.isFinite(r.car)&&limOf(w)&&r.car<=limOf(w)).map(([w,r])=>esc(tripName(w))+' 통근 '+hm(r.car)),...(row.why||[]).slice(0,1).map(esc)].filter(Boolean);
-   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?(pn?esc(pn)+'님이':'상대가')+' 찜한 집, <span class="nb">나는?</span>':fit?(myM()==='우리 돈'?'우리':'내')+' 조건에 <span class="nb">맞는 집</span>':o&&o.st!=='no'&&o.st!=='own'?'확인이 필요한 집':'이 집, 어때요?')+'</h2>'+(mine&&!his?'<p class="topWhy">새 실거래가 나오면 '+'<span class="nb">여기에 보여요</span>'+'</p>':why.length?'<p class="topWhy">'+dots(why.map(t=>'<span class="nb">'+t+'</span>'))+'</p>':'')+'</div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
+   const fit=!both&&!mine&&(v=>(x=>x&&!x.ask&&ansOf(a,v,x).st==='no')(needAt(a,v.P,v.K)))(needIn(a))&&picks.find(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i&&topOk(b));
+   const face=(t,on,c)=>'<i class="topFace'+c+(on?' on':'')+'">'+esc(t)+'</i>',k='sm-'+a.id;
+   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead'+(both||mine||his||p?'':' bare')+'"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?(pn?esc(pn)+'님이':'상대가')+' 찜한 집, <span class="nb">나는?</span>':'지금 볼 집')+'</h2></div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
     '<div class="topBox"><button type="button" class="topName" '+detail(a)+'><span>'+esc(lotName(a)[0])+'</span><i aria-hidden="true">›</i></button><div class="needOut" data-top data-odd="'+esc(oddSay(a,row))+'">'+topLine(a)+oddSay(a,row)+'</div>'+
-    '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><i class="foldSay" aria-hidden="true">호가·KB시세 넣고 다시 계산</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div>'+(mine?'':'<div class="slimAct"><button type="button" class="link slimNo" data-verdict="no" data-home="'+esc(a.id)+'">추천에서 빼기</button></div>')+'</details></div>'+
-    '<div class="topBtns">'+(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'<button type="button" class="topNo" data-topnext>'+(his&&!mine?'나중에':'다음 집')+'</button>':'<button type="button" class="topNo" data-hub="map">지도 보기</button>')+
+    '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><i class="foldSay" aria-hidden="true">다시 계산</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div>'+(mine?'':'<div class="slimAct"><button type="button" class="link slimNo" data-verdict="no" data-home="'+esc(a.id)+'">추천에서 빼기</button></div>')+'</details></div>'+
+    '<div class="topBtns">'+(fit?'<button type="button" class="topNo" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button><button type="button" class="topYes" data-topnext="'+esc(fit.id)+'">예산 내 집 보기</button>':(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'<button type="button" class="topNo" data-topnext>'+(his&&!mine?'나중에':'다음 집')+'</button>':'<button type="button" class="topNo" data-hub="map">지도 보기</button>')+
      (both?n2>1?'<button type="button" class="topYes" data-path="compare">'+Math.min(n2,3)+'곳 비교하기</button>':'<button type="button" class="topYes" data-path="check" data-from="'+esc(a.id)+'">방문 체크</button>':mine?'<button type="button" class="topYes" data-share-home="'+esc(a.id)+'">함께 볼 사람에게 묻기</button>':
-      '<button type="button" class="topYes" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button>')+'</div></section>'};
+      '<button type="button" class="topYes" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button>'))+'</div></section>'};
  const slimCard=(a,i)=>{needRows.set(a.id,chosenRows[i]);const base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),k='sm-'+a.id,row=chosenRows[i];
    return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">
-      <div class="slimTop"><button type="button" class="slimName${a.n.length>13&&!/\s/.test(a.n)?' long':''}" ${detail(a)}>${esc(lotName(a)[0])}</button>${heartBtn(a.id)}</div>
-      <div class="needOut">${rowLine(a)}${oddSay(a,row)}</div>
-      <details class="slimFold" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary aria-label="${esc(a.n)} 호가와 KB시세 적기, 살펴볼 점"><small class="refSay">참고용</small><i class="foldSay" aria-hidden="true">자세히</i></summary>
+      <div class="slimTop"><span class="slimName" aria-hidden="true">${esc(lotName(a)[0])}</span>${heartBtn(a.id)}</div>
+      <button type="button" class="needOut slimGo" ${detail(a)} aria-label="${esc(lotName(a)[0])} 자세히 보기">${rowLine(a).replace(/<(\/?)p\b/g,'<$1span')}${oddSay(a,row)}</button>
+      <details class="slimFold" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary aria-label="${esc(a.n)} 호가와 KB시세 적기, 살펴볼 점"><i class="foldSay" aria-hidden="true"></i></summary>
       ${needEdit(a)}
       <p class="slimSub slimDeal">${same.length?dots(['<span class="nb">실거래 '+kr(lo)+(hi===lo?'':' ~ '+kr(hi))+'</span>','<span class="nb">'+(basisName(base)?basisName(base)+' · ':'')+day4(base.day)+' 계약</span>','<span class="nb">국토교통부 신고</span>']):'거래 확인 전'}</p>
       <p class="slimSub">${dots([g==null?'':'<span class="nb">'+(g<1?'올해 지음':'지은 지 '+g+'년')+'</span>','<span class="nb">'+esc(rgT(a))+'</span>',hi===lo?'':'<span class="nb">같은 날 거래 범위</span>'])}</p>
@@ -16678,7 +16688,7 @@ function doorsHome(recent,bar,search,note){
   ${slim&&pick?S(`<div class="doorIntro"><h2>${heading}</h2><button type="button" data-hd="prio">순위 정하기</button></div>`):`<div class="doorIntro"><h2>${heading}</h2>${!PRO?'<button type="button" data-aff="1">조건 검색</button>':pick?'<button type="button" data-hd="prio">순위 정하기</button>':''}</div>`}
   ${S(pick?prioLine():'')}
   ${picks.length>1&&chosenRows.every(r=>r.dear)?'<p class="mixNote">모두 주변 비슷한 집보다 비싸게 팔렸어요. <span class="nb">지금은 기다려도 괜찮아요.</span></p>':''}
-  ${top?picks.every(a=>a.id===top.id)?'':'<div class="recTop"><h2 class="recHead">추천 집</h2><small>국토교통부 실거래</small></div>':slim&&pick&&pickedIds().length?'<h2 class="recHead">추천 집</h2>':''}
+  ${top?picks.every(a=>a.id===top.id)?'':'<div class="recTop"><h2 class="recHead">추천 단지</h2><small>실거래 · 참고용 · 지금 매물 아님</small></div>':slim&&pick&&pickedIds().length?'<h2 class="recHead">추천 집</h2>':''}
   ${!top&&slim&&pick&&PRO&&aCash()&&!guessOn()?'<p class="slimFoot"><span class="nb">지금 매물이 아니라</span> <span class="nb">국토교통부 실거래예요</span><br>'+dots(['세금·복비 포함',(L=>L.length?'대출 연 '+(L[0]===L.at(-1)?L[0]:L[0]+'~'+L.at(-1))+'%, 30년':'')([...new Set(picks.map(a=>{const v=needIn(a);return needAt(a,v.P,v.K)?.r||0}).filter(Boolean))].sort((a,b)=>a-b))].filter(Boolean).map(t=>'<span class="nb">'+t+'</span>'))+'</p>':''}
   ${pick?`<div class="doorTrack" role="region" aria-label="추천 단지" tabindex="0">
     ${picks.map((a,i)=>top?.id===a.id?'':slim?slimCard(a,i):`<article class="doorPanel" aria-label="${i+1} / ${picks.length}">
@@ -16708,7 +16718,6 @@ function doorsHome(recent,bar,search,note){
   ${slim?'<button type="button" class="allFn" data-hd="wish"><span><b>글로 찾기</b></span>'+art('chevron-right')+'</button>':''}
   ${personal?picksHTML():''}
   ${leaseRow(1)||leaseRow()}
-  <button type="button" class="allFn" data-hub="all"><span><b>전체 기능</b><small>대출 계산, 상환 계획, 실거래 순위, 계약</small></span>${art('chevron-right')}</button>
   ${window.hcPlacement('main')}
   ${firstRun()?note:'<button type="button" class="link homeInfo" data-hd="info">자료 안내</button>'}
 `)}
@@ -17391,10 +17400,10 @@ function aSheet(){
   if(SHI!==a.id){SHI=a.id;SHT='price'}
   const S3=trSum(a),age2=a.yr?` · ${Number.isFinite(age)&&age>0?'지은 지 '+age+'년':esc(String(a.yr).replace(/년\s*$/,''))+'년'}`:'',jr=a.jt&&S3?Math.round(a.jt/S3.l[2]*100):null;
   const TB=[['price','실거래'],['loan',myM()+''],['info','단지'],['area','방문 체크']],quote=Number.isFinite(a.ar)&&a.ar>0&&Number.isFinite(c.P)&&c.P>0;
-  const body={price:()=>`${window.X_story(a)}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
+  const body={price:()=>`${SFm('story',storyName(a),window.X_story(a))}${SL('sheet-price-top',a,c)}${mine&&justLiked!==a.id||!knowsCash()?loanAnswer(a,bankView(a,c)):''}${adHTML(a)}${(a.sz||[]).length?`<details class="more" data-k="szp"${OPEN.has('szp')?' open':''}><summary>평형 바꾸기 <span class="pk">지금 전용 ${arT(a.ar)}</span></summary><div class="mb">${szHTML(a)}</div></details>`:szHTML(a)}
    ${c.bad.length?`<div class="bd">${c.bad.map(t=>`<em class="r">${esc(t)}</em>`).join('')}</div>`:''}
-   ${coldHTML(a,c)}
-   ${window.X_series(a)}
+   ${coldFold(a,c)}
+   ${SFm('series','실거래 흐름',window.X_series(a))}
    <h3 class="h3b">실거래가 <small>${a.ar?'대표 전용 '+arT(a.ar,true):'면적 확인 안 됨'}</small></h3><p class="nt">${T0.length?'':'이 면적의 거래를 확인하지 못했어요. <a href="https://rt.molit.go.kr/" rel="noopener noreferrer" target="_blank">국토부 원문 확인 ↗</a>'}</p>
    ${!T0.length?'':(()=>{const hi=a.pk&&a.pk[0]>mxp?[a.pk[0],a.pk[1]]:[mxp,(T0.find(t=>t[2]===mxp)||[])[0]],lo=[mnp,(T0.find(t=>t[2]===mnp)||[])[0]],y1=T0.filter(t=>Pm(t[0])>=nowYM-12).length,gp=a.ask&&S3?Math.round((a.ask[0]-S3.l[2])/S3.l[2]*100):null,st=window.X_yearStat(a,a.ar);
      // 표에 거래가 다 보이면 최고와 최저를 표 안에서 알 수 있어 따로 적지 않는다.
@@ -17422,10 +17431,11 @@ function aSheet(){
   $('sh').innerHTML=`<div class="grab"></div>
   <div class="shSide"><div class="shh">${matchDetail===cur?'<button id="matchBack" class="matchBack" type="button">‹ 검색 결과</button>':`<span class="ss" style="margin:0">${esc(rgT(a))} ${esc(a.jb||'')}</span>`}<b class="shhName" aria-hidden="true">${esc(complexFor(a)?.alias[0]||a.n)}</b><span style="display:flex">${sendBtn(a.id)}${verdictBar(a)?'':`<button class="hrt" style="position:static" data-heart="${a.id}" aria-pressed="${mine}" aria-label="찜">${mine?'♥':'♡'}</button>`}<button class="x" id="close" aria-label="닫기">×</button></span></div>
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
-  <p class="akv dots"><span><b>${kindName(a)}</b></span>${a.ar>0&&!S3?'<span>전용 '+pyN(a.ar)+'평'+pyQ(a.ar)+'</span>':''}${age2?'<span>'+age2.slice(3)+'</span>':''}<span data-hh="${esc(factKey(a))}">${hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(stnText(a))}${a.far?`<span>용적률 ${esc(a.far)}</span>${a.bcr?'<span>건폐율 '+esc(a.bcr)+'</span>':''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names><b data-apt-who style="color:var(--red)">♥\u00a0${hs.length===1&&hs[0]===me?'찜했어요':hs.map(u=>u===me?'나':esc(nm(u))).join('·')+'\u00a0찜'}</b></span>`:''}</p>
+  <p class="akv dots">${kindOf(a)==='apt'?'':'<span><b>'+kindName(a)+'</b></span>'}${a.ar>0&&!S3?'<span>전용 '+pyN(a.ar)+'평'+pyQ(a.ar)+'</span>':''}${age2?'<span>'+age2.slice(3)+'</span>':''}<span data-hh="${esc(factKey(a))}">${hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(stnText(a))}${a.far?`<span>용적률 ${esc(a.far)}</span>${a.bcr?'<span>건폐율 '+esc(a.bcr)+'</span>':''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names><b data-apt-who style="color:var(--red)">♥\u00a0${hs.length===1&&hs[0]===me?'찜했어요':hs.map(u=>u===me?'나':esc(nm(u))).join('·')+'\u00a0찜'}</b></span>`:''}</p>
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a),topCut(a))+sizeNote(a)):''}
   ${justLiked===a.id?'':decideHTML(a,c)}
   ${mine&&justLiked!==a.id||!knowsCash()?'':fitLine(a)}
+  ${liveRule(a)}
   ${window.X_vsNotice(a)}
   </div><div class="shMain"><i class="shtTop" aria-hidden="true"></i><div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}"${k==='loan'&&quote?' data-open-quote':''} aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
@@ -17614,7 +17624,7 @@ document.addEventListener('click',async ev=>{
      if(window.hcNoteWriter(me))OPEN.add('share-opinion-'+a.id)
     }
     if(b.dataset.exactAr&&!window.useExactSize(b.dataset.apt,Number(b.dataset.exactAr)))return;cur='apt:'+b.dataset.apt;aSheet();$('sheet').showModal()}
-  else if(b.dataset.heart){const k='apt-'+b.dataset.heart,on=mk(me,k).i==='yes';if(await saveMine(k,{i:on?'':'yes'},b)&&(vsHeart(b.dataset.heart,!on),1))toast(on?'찜에서 뺐어요':'찜했어요'+guestHint()+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''),on?['되돌리기','data-heart="'+esc(b.dataset.heart)+'"']:null)}
+  else if(b.dataset.heart){const k='apt-'+b.dataset.heart,on=mk(me,k).i==='yes';if(await saveMine(k,{i:on?'':'yes'},b)&&(vsHeart(b.dataset.heart,!on),1))toast(on?'찜에서 뺐어요':'찜했어요'+(window.hcLinked?.()?' · 두 사람 모두에게 보여요':''),on?['되돌리기','data-heart="'+esc(b.dataset.heart)+'"']:null)}
   else if(b.dataset.amv){AMV=b.dataset.amv;store.set('hc-amv',AMV);if(MV[AMV][1])MAPC=MV[AMV][1].slice();else mapFit();mapDraw();document.querySelectorAll('[data-amv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.amv===AMV))}
   else if(b.dataset.mz){mapZoom(+b.dataset.mz)}
 
@@ -19927,7 +19937,7 @@ function longSeries(u,a,all,from,pick){
  return `<figure class="dealSeries long">${head}
  <p class="longSay">${gap?`최근 거래는 ${since} 최고가보다 <b class="nb">${kr(gap)}원</b> 낮아요 <span class="nb">(${(gap/hi*100).toFixed(1)}%)</span>`:L.length>1?'최근 거래가 '+since+' 최고가예요':'이 기간에 거래가 한 건이에요'}</p>
  ${seriesPlot(L,start,end,P.find(([k])=>k===pick)[1])}
- <p class="longTap" role="status" data-hint>점을 누르면 그 거래가 보여요</p>
+ <p class="longTap" role="status" data-hint></p>
  <dl class="longEnds"><div><dt>${since} 최고가</dt><dd>${histSay(top)}</dd></div>${gap?`<div><dt>최근 거래</dt><dd>${histSay(last)}</dd></div>`:''}</dl>
  ${by.size>1?`<details><summary>해마다 보기</summary><table><tbody>${[...by].reverse().map(([y,b])=>`<tr><th scope="row">${y}</th><td>${b[0].toLocaleString()}건</td><td><span class="nb">${kr(b[1])}</span>${b[2]>b[1]?' ~ <span class="nb">'+kr(b[2])+'</span>':''}</td></tr>`).join('')}</tbody></table></details>`:''}</figure>`
 }
@@ -19985,7 +19995,7 @@ function overHTML(O){
  const ticks=years.map(y=>{const x=56+256*(Date.UTC(y,0,1)-start)/(end-start);return x>296?'':`<text x="${x.toFixed(1)}" y="168">${y}</text>`}).join('');
  const r=L.length>150?2.2:3,by=new Map();Q.forEach((T,k)=>{for(const t of T){const y='20'+t[0].slice(0,2),b=by.get(y)||O.A.map(()=>null),c=b[k];b[k]=c?[Math.min(c[0],t[2]),Math.max(c[1],t[2]),c[2]+1]:[t[2],t[2],1];by.set(y,b)}});
  return `${tabs}${key}<svg class="overPlot" viewBox="0 0 320 174" role="img" aria-label="${esc(O.A.map((a,k)=>a.n+' 거래 '+Q[k].length+'건').join(', '))}">${grid.join('')}${ticks}${Q.map((T,k)=>`<g fill="${O.C[k]}" stroke="#fff" stroke-width=".6">${T.map(t=>`<g data-i data-x="${X(t)}" data-y="${Y(t[2])}" data-say="${esc('<b>'+esc(O.A[k].n)+'</b> '+histSay(t))}">${overMark(k,X(t),Y(t[2]),r)}</g>`).join('')}</g>`).join('')}<circle class="pick" r="6.5" hidden/></svg>
- <p class="longTap" role="status">점을 누르면 그 거래가 보여요</p>
+ <p class="longTap" role="status"></p>
  <details class="overTable"><summary>해마다 보기</summary><div class="vsScroll" tabindex="0" role="region" aria-label="해마다 거래 가격"><table class="vst"><thead><tr><th></th>${O.A.map(a=>`<th>${esc(a.n)}</th>`).join('')}</tr></thead><tbody>${[...by].sort((p,q)=>q[0]-p[0]).map(([y,b])=>`<tr><th>${y}${pick!=='all'&&+y===new Date(start).getUTCFullYear()?'<small>'+(new Date(start).getUTCMonth()+1)+'월 '+new Date(start).getUTCDate()+'일부터</small>':''}</th>${b.map(c=>`<td>${c?'<span class="nb">'+kr(c[0])+'</span>'+(c[1]>c[0]?' ~ <span class="nb">'+kr(c[1])+'</span>':'')+'<small>'+c[2].toLocaleString()+'건</small>':'-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
  <p class="nt">점 하나가 신고된 거래 한 건이에요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래와 취소된 거래는 뺐어요.${O.done&&!long?' 여러 해 자료가 모두 모이지 않은 집이 있어 최근 1년만 보여요.':''}${!long&&O.A.some(a=>window.X_saleCut(a,a.ar,a.tr||[]))?' 거래가 많은 집은 최근 거래만 담겨 있어요.':''} ${window.X_late30} 출처: 국토교통부 실거래가</p>`
 }
@@ -20029,7 +20039,7 @@ function yearSeries(u,a){
  return `<figure class="dealSeries long">${head}
  <p class="longSay">${L.length===1?'':gap?`최근 거래는 이 기간 최고가보다 <b class="nb">${kr(gap)}원</b> 낮아요 <span class="nb">(${(gap/top[2]*100).toFixed(1)}%)</span>`:'최근 거래가 이 기간 최고가예요'}</p>
  ${seriesPlot(L,start,end,cut?'최근':'담긴 기간')}
- <p class="longTap" role="status" data-hint>${L.length>1?'점을 누르면 그 거래가 보여요':''}</p>
+ <p class="longTap" role="status" data-hint></p>
  <dl class="longEnds">${L.length>1?`<div><dt>이 기간 최고가</dt><dd>${histSay(top)}</dd></div>`:''}${gap||L.length===1?`<div><dt>최근 거래</dt><dd>${histSay(last)}</dd></div>`:''}</dl>
  ${st?`<p class="nt">1년 동안 ${st.n.toLocaleString()}건 · ${kr(st.lo)} ~ ${kr(st.hi)}</p>`:''}
  <p class="nt">국토교통부 신고 자료예요. ${F.min||F.cut?F.name+'만 넣고 ':''}직거래는 뺐어요.${cut?' 거래가 많은 집은 최근 거래만 담겨 있어요.':''}</p></figure>`
@@ -20263,15 +20273,16 @@ function dealHTML(id,ar){
   <p class="fd-heart-note" role="status"></p>
   ${window.X_priceHead(a,u.ar,u.tr.filter(t=>t[0]===u.tr.at(-1)[0]),window.X_lowNote(u.tr,window.X_floorPick(a).cut))}
   ${inApt?window.X_moneyLine({...a,ar:u.ar,tr:u.tr}):''}
+  ${window.X_liveRule(a)}
   ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
   </div><div class="shMain">${inApt?`<div class="dealNav" role="group" aria-label="이 평형 상세">
    ${[['price','실거래'],['loan',window.hcMyM()+''],['info','단지'],['area','방문 체크']].map(([k,label])=>`<button type="button" data-fdopen="${esc(id)}" data-section="${k}">${label}</button>`).join('')}
   </div>`:'<p class="nt">찜하면 월 상환액과 출근길도 볼 수 있어요.</p>'}
   ${office?'<p class="nt">'+window.X_ofNote+'</p>':''}
-  ${window.X_story({...a,ar:u.ar})}
+  ${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
   ${sizeChips(id,S,u)}
   ${window.X_cold({...a,ar:u.ar,tr:u.tr})}
-  ${dealSeries(u,a)}
+  ${SF('series','실거래 흐름',dealSeries(u,a))}
   <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map((t,i)=>`<tr${i>=3&&rows.length>3?' class="trx"':''}><td>${day4(t[0])}${window.X_regTag(t)}</td><td>${fl(t[1])}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${rows.length>3?`<button type="button" class="amore" data-trall>${window.X_moreSay(a,u.ar,rows.length)}</button>`:''}${SF('floor','층별 실거래와 월별 거래 건수',`<section class="floorList" data-floors="${esc(id+'|'+u.ar)}">${window.X_floorsOf(id,u.ar)||window.X_floorList(a,u.ar,u.tr)}</section>
   ${(v=>v?'<section class="volIn"><h3 class="h3b">월별 거래 건수</h3>'+v+'</section>':'')(window.X_volBox({...a,ar:u.ar,tr:u.tr}))}
 `)}
@@ -23640,7 +23651,7 @@ html[data-design] body #sh .pickVs b:not(#_){font-size:16px!important}
 html[data-design] body #sh:has(.applyBox .goApply) .pickElig:not(#_){background:#fff;color:#A83A16;box-shadow:inset 0 0 0 1px #A83A16}
 html[data-design] body #sh .pickElig{display:block;width:100%;min-height:48px;margin:14px 0 4px;padding:0 16px;border:0;border-radius:12px;background:#A83A16;color:#fff;font:inherit;font-weight:700}
 #sh .pickBox>.pickCond{margin:4px 0 0;font-size:13px;color:#4E5968}
-.pickMind{margin:12px 0 0;padding:12px 0 0;border-top:1px solid #F1D5CA;font-size:14px;line-height:1.5;color:#243048;word-break:keep-all}.pickMind b,.pickMind>span{display:block}.pickMind>span{margin-top:2px}.pickBig small{font-size:13px;font-weight:500;color:#4E5968;white-space:nowrap}.pickVs+.pickMind{margin-top:0}.pickVs{margin:12px 0 0;border-top:1px solid #F1D5CA}html[data-design] body #sh .pickVs>button{flex-wrap:wrap}#sh .pickVs>button>span:last-child{margin-left:auto;text-align:right}html[data-design] body .pickVs>:is(p,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;font-size:14px;line-height:1.35;text-align:left}html[data-design] body .pickVs>:is(button,p+p,button+p){border-top:1px solid #F1D5CA}.pickVs span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.pickVs button>span:last-child{flex:none;text-align:right}.pickVs b{display:block;flex:none;font-size:16px!important;white-space:nowrap}.pickVs .pickAll>span{flex:none}.pickVs .pickAll b{flex:0 1 auto;white-space:normal;text-align:right}.pickVs small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}.pickAskIn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0 0;font-size:14px;font-weight:700}html[data-design] body .pickAskIn input{flex:1;min-width:0;width:100%;min-height:46px;margin:0;padding:8px 12px;border:1px solid #D5DAE0;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px;font-weight:500}.pickAskIn small{flex-basis:100%;font-size:13px;font-weight:500;color:#C9341F}.pickAskIn small:empty{display:none}.typeT{margin:0 0 14px;border-top:1px solid #EEF0F3}html[data-design] body .typeT button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 10px;border:0;border-bottom:1px solid #EEF0F3;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;text-align:left}html[data-design] body .typeT button[aria-pressed=true]{border-radius:12px;background:#FFF1EC;box-shadow:inset 0 0 0 1px #A83A16}.typeT button>span{min-width:0}.typeT button>span:last-child{flex:none;text-align:right}#sh .typeT b{display:block;font-size:16px!important}#sh .typeT small{display:block;margin:2px 0 0;font-size:13px;line-height:1.35;color:#4E5968}#sh .typeT small.good{color:#1B7A4B;font-weight:700}#sh .typeT small.bad{color:#C9341F;font-weight:700}html[data-design] body .typeT details{margin:0;padding:0;border:0;background:none}html[data-design] body .typeT summary{min-height:46px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:700;color:#A83A16}.unitSum{margin:8px 0}#sh .unitSum p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:7px 0;font-size:15px;line-height:1.4;color:#243048}#sh .unitSum small{display:block;margin:0;font-size:13px;color:#4E5968}.unitSum b{flex:none;white-space:nowrap}#sh .unitSum .sum{border-top:1px solid #D5DAE0;font-weight:700}#sh .unitSum .sum b{font-size:18px!important}.pickBox{margin:12px 0;padding:14px 16px;border-radius:16px;background:#FFF1EC;color:#243048}.pickBox strong{display:block;font-size:18px;line-height:1.4;word-break:keep-all}.pickBox>p{margin:4px 0 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox ul{margin:0;padding:0 0 0 18px}.pickBox li{margin:6px 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox h4{margin:16px 0 0;font-size:15px}.pickBox .nearSales{margin:0;padding:0;background:none}#sh .pickBox .pickFew{margin:12px 0;padding:0 12px;border-radius:12px;background:#fff}#sh .pickBox .pickFew h4{margin:0;padding:12px 0 0}html[data-design] body #sh .pickBox .pickFew button:last-child{border-bottom:0}.pickTag{color:#A83A16!important;font-weight:700!important}.pickAsk{margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}.pickAsk b{color:#A83A16}
+.pickMind{margin:12px 0 0;padding:12px 0 0;border-top:1px solid #F1D5CA;font-size:14px;line-height:1.5;color:#243048;word-break:keep-all}.pickMind b,.pickMind>span{display:block}.pickMind>span{margin-top:2px}.pickBig small{font-size:13px;font-weight:500;color:#4E5968;white-space:nowrap}.pickVs+.pickMind{margin-top:0}.pickVs{margin:12px 0 0;border-top:1px solid #F1D5CA}html[data-design] body #sh .pickVs>button{flex-wrap:wrap}#sh .pickVs>button>span:last-child{margin-left:auto;text-align:right}html[data-design] body .pickVs>:is(p,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;font-size:14px;line-height:1.35;text-align:left}html[data-design] body .pickVs>:is(button,p+p,button+p){border-top:1px solid #F1D5CA}.pickVs span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.pickVs button>span:last-child{flex:none;text-align:right}.pickVs b{display:block;flex:none;font-size:16px!important;white-space:nowrap}.pickVs .pickAll>span{flex:0 1 auto}.pickVs .pickAll b{flex:0 1 auto;white-space:normal;text-align:right}.pickVs small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}.pickAskIn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0 0;font-size:14px;font-weight:700}html[data-design] body .pickAskIn input{flex:1;min-width:0;width:100%;min-height:46px;margin:0;padding:8px 12px;border:1px solid #D5DAE0;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px;font-weight:500}.pickAskIn small{flex-basis:100%;font-size:13px;font-weight:500;color:#C9341F}.pickAskIn small:empty{display:none}.typeT{margin:0 0 14px;border-top:1px solid #EEF0F3}html[data-design] body .typeT button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 10px;border:0;border-bottom:1px solid #EEF0F3;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;text-align:left}html[data-design] body .typeT button[aria-pressed=true]{border-radius:12px;background:#FFF1EC;box-shadow:inset 0 0 0 1px #A83A16}.typeT button>span{min-width:0}.typeT button>span:last-child{flex:none;text-align:right}#sh .typeT b{display:block;font-size:16px!important}#sh .typeT small{display:block;margin:2px 0 0;font-size:13px;line-height:1.35;color:#4E5968}#sh .typeT small.good{color:#1B7A4B;font-weight:700}#sh .typeT small.bad{color:#C9341F;font-weight:700}html[data-design] body .typeT details{margin:0;padding:0;border:0;background:none}html[data-design] body .typeT summary{min-height:46px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:700;color:#A83A16}.unitSum{margin:8px 0}#sh .unitSum p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:7px 0;font-size:15px;line-height:1.4;color:#243048}#sh .unitSum small{display:block;margin:0;font-size:13px;color:#4E5968}.unitSum b{flex:none;white-space:nowrap}#sh .unitSum .sum{border-top:1px solid #D5DAE0;font-weight:700}#sh .unitSum .sum b{font-size:18px!important}.pickBox{margin:12px 0;padding:14px 16px;border-radius:16px;background:#FFF1EC;color:#243048}.pickBox strong{display:block;font-size:18px;line-height:1.4;word-break:keep-all}.pickBox>p{margin:4px 0 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox ul{margin:0;padding:0 0 0 18px}.pickBox li{margin:6px 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox h4{margin:16px 0 0;font-size:15px}.pickBox .nearSales{margin:0;padding:0;background:none}#sh .pickBox .pickFew{margin:12px 0;padding:0 12px;border-radius:12px;background:#fff}#sh .pickBox .pickFew h4{margin:0;padding:12px 0 0}html[data-design] body #sh .pickBox .pickFew button:last-child{border-bottom:0}.pickTag{color:#A83A16!important;font-weight:700!important}.pickAsk{margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}.pickAsk b{color:#A83A16}
 html[data-design] body .pickMore{margin:0;padding:0;border:0;background:none}html[data-design] body .pickMore>summary{min-height:44px;display:flex;align-items:center;padding:0;font-size:14px;font-weight:700;color:#A83A16}html[data-design] body .pickBox .nearSales button{border-color:#F3D9CF}.pickBox [data-pick-again]{min-height:44px;border:0;background:none;color:#A83A16;font:inherit;font-weight:700}
 html[data-design] body .vsNotice{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin:12px 0 0;padding:12px 16px;border:1px solid #EEF0F3;border-radius:16px;background:#fff;color:#243048;font:inherit;text-align:left}.vsNotice span{flex:1;min-width:0}.vsNotice b{display:block;font-size:16px;word-break:keep-all}.vsNotice small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#4E5968;word-break:keep-all}.vsNotice i{font-style:normal;color:#A83A16}
 .prefChk{margin:12px 0;padding:12px 14px;border-radius:16px;background:#fff}.prefChk h3{margin:0 0 4px}.prefChk ul{margin:8px 0 0;padding:0;list-style:none}.prefChk li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid #EEF0F3;font-size:14px}.prefChk li small{color:#6B7684}.prefChk li>span{display:grid;gap:2px;min-width:0}.prefChk li{align-items:center}.prefChk li .chip{flex:none;min-height:44px}
@@ -24386,21 +24397,39 @@ html[data-design] body #p-apt #firstHome.slimHome:not(#_):not(#__) .homeFold>sum
 html[data-design] body #p-apt .homeFold>summary:has(.topBud)>.foldSay:not(#_):not(#__){top:50%;white-space:nowrap;font-size:14px;font-weight:700;color:#A83A16}
 html[data-design] body #p-apt #firstHome.slimHome .homeFold:not(#_):not(#__):not(#___)>summary:has(.topBud){flex-wrap:nowrap;justify-content:space-between}
 html[data-design] body #p-apt #firstHome.slimHome .homeFold>.homeCond:not(#_):not(#__){margin:8px 0;min-height:44px}
-#firstHome .topHome{margin:8px 0 0;padding:16px 14px 14px;border-radius:24px;background:#FFF1EC}
+#firstHome .topHome{margin:8px 0 0;padding:16px;border:1px solid #F1E4DB;border-radius:20px;background:#fff}
 .topHead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-bottom:12px}
 html[data-design] body #p-apt #firstHome .topHead h2:not(#_):not(#__){margin:0;font-size:21px!important;line-height:1.3;font-weight:800;color:#243048;word-break:keep-all}
-.topFaces{display:flex;gap:6px;flex:none}.topFace{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#243048;font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.05em}.topFace.off{background:none;border:1.5px dashed #C9A99C;color:#6B5A52}.topFace.on::after{content:"♥";position:absolute;right:-3px;bottom:-5px;font-size:16px;color:#C9431F}
+.topFaces{display:flex;gap:6px;flex:none}.topFace{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFF1EC;color:#243048;font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.05em}.topFace.off{background:none;border:1.5px dashed #C9A99C;color:#6B5A52}.topFace.on::after{content:"♥";position:absolute;right:-3px;bottom:-5px;font-size:16px;color:#C9431F}
 html[data-design] body #p-apt #firstHome .topWhy:not(#_):not(#__){margin:2px 0 0;font-size:14px!important;line-height:1.45;color:#4E5968}
 html[data-design] body #p-apt #firstHome .topFill:not(#_):not(#__){display:block;width:100%;min-height:48px;margin:8px 0 0;border:0;border-radius:12px;background:#FFF1EC;color:#A83A16;font-size:16px!important;font-weight:700}
 html[data-design] body #p-apt #firstHome .topMe:not(#_):not(#__){width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}
-.topBox{position:relative;padding:14px 16px 8px;border-radius:18px;background:#fff}
-html[data-design] body #p-apt #firstHome .topName:not(#_):not(#__){display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:#243048;font-size:19px!important;font-weight:700;line-height:1.35}html[data-design] body #p-apt #firstHome .topName>span:not(#_):not(#__){font-size:inherit!important}.topName i{font-style:normal;color:#6B7684}
+.topBox{position:relative}
+html[data-design] body #p-apt #firstHome .topName:not(#_):not(#__){display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:#243048;font-size:16px!important;font-weight:700;line-height:1.35}html[data-design] body #p-apt #firstHome .topName>span:not(#_):not(#__){font-size:inherit!important}.topName i{font-style:normal;color:#6B7684}
 html[data-design] body #p-apt #firstHome .topLb:not(#_):not(#__){margin:12px 0 0;font-size:13px!important;line-height:1.5;color:#4E5968}.topLb b{font-size:14px;font-weight:700}
 html[data-design] body #p-apt #firstHome .topWon:not(#_):not(#__){margin:0;font-size:32px!important;line-height:1.25;font-weight:800;letter-spacing:-.04em;color:#243048;white-space:nowrap}
 html[data-design] body #p-apt #firstHome .topPay:not(#_):not(#__){margin:2px 0 0;font-size:15px!important;line-height:1.5;color:#243048}.topPay small{font-size:13px;color:#4E5968}
 html[data-design] body #p-apt #firstHome .topAns:not(#_):not(#__){margin:12px 0 0;padding:10px 12px;border-radius:12px;line-height:1.45}.topAns b{display:block;font-size:17px!important;font-weight:800}.topAns span{font-size:14px}
 .topAns.ok,.rowSt.ok{background:#E6F4EC;color:#0B6B3A}.topAns.no,.rowSt.no{background:#FCE9ED;color:#B62638}.topAns.chk,.rowSt.chk,.ansSay.chk{background:#FFF4DC;color:#6B4700}.topAns.ask,.rowSt.ask,.topAns.own,.rowSt.own,.ansSay.own{background:#EEF0F3;color:#243048}
-#firstHome .topHome :is(.ownAsk,.topFill){position:relative;z-index:1}html[data-design] body #p-apt #firstHome .topAns.own:not(#_):not(#__){border-radius:12px 12px 0 0;padding-bottom:0}.ownAsk{padding:10px 12px 12px;background:#EEF0F3}.ownAsk.own{margin-top:0;border-radius:0 0 12px 12px;padding-top:2px}.ownAsk>b{font-size:14px;font-weight:500}.ownAsk>div{margin:8px 0 0}
+.shFold[data-k="sf-story"]>.factBox>h3,.shFold[data-k="sf-cold"]>.coldBox>h3{display:none}
+html[data-design] body :is(#sheet,#x-fd-dlg) .shFold:is([data-k="sf-story"],[data-k="sf-cold"])>section:not(#_):not(#__){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.topHead.bare{min-height:0;margin:0}.topHead.bare h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-design] body #p-apt #firstHome .topDeal:not(#_):not(#__){margin-top:8px;font-size:14px!important;color:#243048}
+html[data-design] body #p-apt #firstHome .topAns.one:not(#_):not(#__){width:fit-content;max-width:calc(100% - 110px);padding:7px 12px}
+html[data-design] body #p-apt #firstHome.slimHome .topBox:has(.topAns.one) .slimFold:not([open])>summary:not(#_):not(#__):not(#___){margin-top:-31px!important}
+html[data-design] body #p-apt #firstHome.slimHome .topBox:has(.topAns.one) .slimFold:not([open])>summary:not(#_):not(#__):not(#___)::before{inset:-10px 0 -14px}
+html[data-design] body #p-apt #firstHome .slimGo:not(#_):not(#__){display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;text-align:left;font:inherit;color:inherit;min-height:44px;position:relative;z-index:1}.slimGo .ansWhat,.slimGo .rowNeed{display:block}
+.mustLive{margin:10px 0 0;font-size:14px;color:#4E5968}.mustLive b{margin-right:4px;color:#6B4700}
+/* 메인 첫 화면의 글자 크기는 큰 숫자 32, 제목과 단추 16, 본문 14, 작은 글 12 */
+html[data-design] body #p-apt #firstHome.slimHome :is(.topHead h2,.recTop .recHead,.rowNeed b):not(#_):not(#__):not(#___){font-size:16px!important}
+html[data-design] body #p-apt #firstHome.slimHome :is(.topLb,.topLb b,.topPay,.topPay b,.topPay .nb,.topAns b,.ownAsk b,.ownAsk button,.topFace):not(#_):not(#__):not(#___){font-size:14px!important}
+html[data-design] body #p-apt #firstHome.slimHome .topLb:not(#_):not(#__):not(#___),.recTop small{font-size:12px!important}
+html[data-design] body #p-apt #firstHome .ownAsk:not(#_):not(#__){padding:0;border:0;background:none;box-shadow:none}#firstHome .ownAsk>div:not(#_):not(#__){display:flex;flex-wrap:nowrap;gap:6px;margin:0}html[data-design] body #p-apt #firstHome .ownAsk button:not(#_):not(#__){min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#FFF1EC!important;color:#A83A16;font-weight:700;white-space:nowrap;letter-spacing:-.03em}
+html[data-design] body #p-apt #firstHome .slimGo:not(#_):not(#__)::after{content:"";position:absolute;inset:-26px 52px 0 0}
+html[data-design] body #p-apt #firstHome .topBtns .topNo:not(#_):not(#__):not(#___){background:#F6F4F2}
+html[data-design] body :is(.moneyLine,.fitLine).mn .mnNeed>b:not(#_):not(#__):not(#___){display:block;font-size:20px!important;font-weight:800;line-height:1.35;letter-spacing:-.03em}.mnPick{display:block;font-weight:700;color:#A83A16}
+.guide.one h2{margin:0 0 14px!important}
+#firstHome .topHome :is(.ownAsk,.topFill){position:relative;z-index:1}.ownAsk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}.ownAsk>b{font-size:14px;font-weight:500;white-space:nowrap;letter-spacing:-.03em}
 .topBtns{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:12px}
 html[data-design] body #p-apt #firstHome .topBtns button:not(#_):not(#__){min-height:52px;padding:0 6px;border:0;border-radius:16px;font-size:16px!important;font-weight:700;letter-spacing:-.03em;white-space:nowrap}@media(max-width:350px){.wideSay{display:none}html[data-design] body #p-apt #firstHome.slimHome .topBud:not(#_){padding-right:32px;font-size:14px!important;letter-spacing:-.02em}}
 html[data-design] body #p-apt #firstHome .topBtns .topYes:not(#_):not(#__){background:var(--btn,#C9431F);color:#fff}html[data-design] body #p-apt #firstHome .topBtns .topNo:not(#_):not(#__){background:#fff;color:#A83A16}
