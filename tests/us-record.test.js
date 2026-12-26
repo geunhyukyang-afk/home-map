@@ -1,0 +1,29 @@
+// 둘만의 기록: 사진과 글을 한 번에 저장하고, 지도 검색 결과는 장소 번호만 남기는지 보는 시험
+// 실행: node --test tests/us-record.test.js
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<0)throw Error('코드를 찾지 못했어요: '+a);return html.slice(i,j)};
+
+const saver=(members,sets)=>new Function('members','sets',`
+ let CID='c1',ME={uid:'a'},notesPaused=false,CPL={members:['a','b']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
+ const act=()=>{},freezeNotes=()=>{notesPaused=true},noteAudienceMatches=l=>l.join()===CPL.members.join();
+ const fdb={doc:p=>p,runTransaction:async f=>{const w=[];await f({get:async()=>({exists:true,data:()=>({members})}),set:(r,v)=>w.push([r,v])});sets.push(...w)}};
+ ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(members,sets);
+test('글과 사진은 한 묶음으로 저장되고, 연결 상대가 바뀌면 아무것도 저장하지 않는다',async()=>{
+ const note={item:'us',uid:'a',text:'좋았어',at:1,pics:['n1p0']},pics=[{id:'n1p0',d:'data:image/jpeg;base64,AA'}],ok=[],no=[];
+ await saver(['a','b'],ok)('n1',note,pics);
+ A.deepEqual(ok.map(x=>x[0]),['couples/c1/comments/n1','couples/c1/pics/n1p0']);A.equal(ok[1][1].uid,'a');
+ A.ok(!JSON.stringify(ok[0][1]).includes('base64'),'목록에는 사진이 들어가지 않는다');
+ await A.rejects(saver(['a','c'],no)('n1',note,pics),/audience/);A.equal(no.length,0);
+});
+test('카카오맵 검색 결과의 이름, 주소, 좌표는 저장하지 않는다',()=>{
+ const save=cut("await scope.saveSharedNote(d.id,{item:d.home",'for(const x of pics)');
+ A.ok(save.includes('{place:d.place.id,alias}'));A.ok(!/place\.(n|a)\b|place_name|address/.test(save));
+ A.ok(html.includes("d.place=x;d.alias=''"),'검색한 이름을 이름 칸에 저절로 채우지 않는다');
+});
+test('기록을 지우거나 탈퇴하면 사진도 지운다',()=>{
+ A.ok(html.includes("store.doc('pics/'+x).delete()"));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
+});
+test('아래 메뉴는 기록이고, 찜은 그 안에서 연다',()=>{
+ const nav=cut('<nav class="bnav','</nav>');A.ok(nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'));A.ok(html.includes("${usSeg('fav')}")&&html.includes("usSeg('talk')+usForm()"));
+});
