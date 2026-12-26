@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'../app/rent-guide.js'),'utf8');
-const code=src.match(/const NEWS=\{\}[^\n]*\n/)[0]+src.match(/function freshOf[\s\S]*?\n}/)[0];
-const freshOf=new Function(code+';return freshOf')();
+const code=src.match(/const NEWS=\{\}[^\n]*\n/)[0]+src.match(/const keepSeen=[^\n]*\n/)[0]+src.match(/function freshOf[\s\S]*?\n}/)[0];
+const [freshOf,keepSeen]=new Function(code+';return [freshOf,keepSeen]')();
 const H=(ref,ok,set=0)=>({c:'41450',ref,ar:59.9,set,ok,last:ok.at(-1)});
 test('처음에는 세지 않고, 그 뒤에 늘어난 계약만 센다',()=>{
  const a=H('a',[['26.12.01',3,30000]]),b=H('b',[['26.12.02',4,40000]]);
@@ -20,6 +20,14 @@ test('이름이 고쳐져 단지 번호가 바뀌어도 옛 계약은 새것이 
  const first=freshOf([at('a','옛 이름'),at('b','옆 단지')],false,'26.10.28',null);
  assert.deepStrictEqual(freshOf([at('z','새 이름'),at('b','옆 단지')],false,'26.10.28',first.cur).L,[]);
  assert.strictEqual(freshOf([at('z','새 이름'),at('b','옆 단지'),at('c','또 다른 단지')],false,'26.10.28',first.cur).L[0].n,1);
+});
+test('자료가 잠깐 빠졌다 돌아온 계약은 새것이 아니고, 60일이 지난 표시는 버린다',()=>{
+ const a=H('a',[['26.12.01',3,30000]]),b=H('b',[['26.12.02',4,40000]]);
+ const one=freshOf([a,b],false,'26.10.28',null).cur,two=freshOf([b],false,'26.10.28',one).cur;
+ assert.strictEqual(freshOf([a,b],false,'26.10.28',two).L.length,1);
+ assert.deepStrictEqual(freshOf([a,b],false,'26.10.28',keepSeen(one,two,'26.10.28')).L,[]);
+ assert.strictEqual(Object.keys(keepSeen(one,two,'26.12.02')).length,1);
+ assert.deepStrictEqual(keepSeen(null,one,'26.10.28'),one);
 });
 test('월세는 월세까지 같아야 같은 계약이다',()=>{
  const first=freshOf([H('a',[['26.12.01',3,1000,50]])],true,'26.10.28',null);
