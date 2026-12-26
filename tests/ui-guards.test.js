@@ -19,7 +19,7 @@ test('청약 가점 계산기: 공식 문구와 84점 만점 안내', () => {
   A.ok(html.includes('최종 예상 청약 가점은 ${r.total}점입니다 (84점 만점)'));
   A.ok(html.includes('당첨선 미확인'));
   A.ok(html.includes('공공 인정액은 회차당 25만 원 한도예요'));
-  A.ok(html.includes('배우자 통장 가입기간은 점수의 50%(최대 3점)까지 더하고, 통장 점수 합은 17점 한도예요'));
+  A.ok(html.includes('배우자 통장은 가입기간의 50% 기준으로 1년 미만 1점, 1년 이상 2년 미만 2점, 2년 이상 3점까지 더하고, 본인과 배우자의 통장 점수 합은 17점 한도예요'));
   A.ok(html.includes("subSel('nh','무주택 기간'") && html.includes("subSel('acct','청약통장 가입기간'"));
   A.ok(html.includes('data-bookf="bal"') && html.includes('data-bookf="mo"'));
 });

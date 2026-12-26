@@ -30,13 +30,16 @@ test('청약통장 가입기간: 6개월 미만 1점부터 15년 이상 17점', 
   A.equal(S.acctPts(20), 17);
 });
 
-test('배우자 통장 50% 최대 3점, 통장 점수 합은 17점 한도', () => {
+test('배우자 통장: 가입기간의 50% 기준 점수표(1년 미만 1점·1~2년 2점·2년 이상 3점), 합은 17점 한도', () => {
   A.equal(S.spousePts(null), 0);
-  A.equal(S.spousePts(1), 1);     // 3점의 50% → 1
-  A.equal(S.spousePts(5), 3);     // 7점의 50% → 3
-  A.equal(S.spousePts(15), 3);    // 17점의 50% → 8 → 최대 3
+  A.equal(S.spousePts(0.25), 1);    // 배우자 1년 미만 → 6개월 미만 → 1점
+  A.equal(S.spousePts(0.9), 1);
+  A.equal(S.spousePts(1), 2);      // 배우자 1년 이상 2년 미만 → 6개월~1년 미만 → 2점
+  A.equal(S.spousePts(1.9), 2);
+  A.equal(S.spousePts(2), 3);      // 배우자 2년 이상 → 1년 이상 → 3점(최대)
+  A.equal(S.spousePts(15), 3);
   const r = S.score({ noHouse: 2, family: 1, acct: 3, spouse: 15 });
-  A.equal(r.acct, 8);             // 5 + 3
+  A.equal(r.acct, 8);              // 3년 5점 + 배우자 15년 3점
   const r2 = S.score({ noHouse: 15, family: 6, acct: 14, spouse: 5 });
   A.deepEqual([r2.nohouse, r2.family, r2.acct, r2.total, r2.max], [32, 35, 17, 84, 84]); // 통장 합 16+3 → 17
 });
