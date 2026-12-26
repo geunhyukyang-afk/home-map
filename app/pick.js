@@ -40,6 +40,16 @@ function lastOf(sizes,ar,from){
  }
  return best
 }
+// 공고 이름과 단지 이름이 같은 곳인지. 괄호 안의 말, 띄어쓰기, 끝의 '아파트'만 뺀다. '장안솔렌시아6'처럼 한 글자라도 다르면 다른 단지다.
+const flat=t=>String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s·-]/g,'').replace(/아파트$/,'').toLowerCase(),sameName=(a,b)=>!!flat(a)&&flat(a)===flat(b);
+// 같은 단지, 같은 넓이의 최근 1년 중개 거래. 소수점까지 같은 넓이가 있으면 그것을, 공고가 정수로만 적었으면 같은 정수의 넓이를 본다.
+function own(homes,name,ar,at=new Date()){
+ const from=dayOf(at,12),L=[];
+ for(const h of homes)if(sameName(h.a.n,name))for(const z of h.sizes){
+  const T=z.tr.filter(t=>plain(t)&&t[0]>=from);if(T.length&&(Number.isInteger(ar)?Math.floor(z.ar)===ar:Math.abs(z.ar-ar)<.01))L.push({a:h.a,ar:z.ar,gap:0,tr:z.tr,t:T.at(-1),n:T.length,lo:Math.min(...T.map(t=>+t[2])),hi:Math.max(...T.map(t=>+t[2])),direct:z.tr.filter(t=>t[3]&&/^\d\d\.\d\d\.\d\d$/.test(t[0])&&t[0]>=from&&+t[2]>0).at(-1)||null,low:null,same:true,m:0,age:h.a.yr?at.getFullYear()-parseInt(h.a.yr):null,young:true})
+ }
+ return L.sort((p,q)=>p.t[0]<q.t[0]?1:-1)[0]||null
+}
 // 최근 여섯 달의 다른 중개 거래보다 모두 싸게 신고된 거래인지. 견줄 거래가 셋은 있어야 한다.
 function cheap(tr,from){
  const T=tr.filter(t=>plain(t)&&t[0]>=from);if(T.length<4)return null;
@@ -156,6 +166,6 @@ function versus(o){
  if(young)return o.sale<o.price/ROOM?{k:'home',gap,by:'price'}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap};
  return o.sale<o.price/ROOM?{k:'older',gap}:o.sale>o.price*ROOM?{k:'notice',gap,by:'price'}:{k:'even',gap}
 }
-const api={CLOSE,NEAR,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
+const api={sameName,own,CLOSE,NEAR,closest,past,room,UNITS,YOUNG,REACH,MIN,dayOf,plain,dongs,lastOf,cheap,near,deals,peers,price,heavy,comingOf,judge,versus};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HMPick=api;
 })(typeof window==='object'?window:globalThis);
