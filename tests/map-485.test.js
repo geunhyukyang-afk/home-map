@@ -104,12 +104,12 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
   A.ok(html.includes('function mapRecRows(L,sd){'));
   A.ok(html.includes("try{r=mapChoices(L,'rec')}"));
   A.ok(html.includes('const codes=sd?Object.keys(NAT?.d[sd]?.sg||{}):null'));
-  A.ok(html.includes("h+='<div class=\"mapRecHead\"><b>우리 조건 추천 매물</b>"));
+  A.ok(html.includes("h+='<div class=\"mapRecHead\"><b>'+ourW()+' 조건 추천</b>"));
   A.ok(html.includes('<details class="areaFold" data-k="map-areas"><summary><span>지역 목록 ▾</span>'));
   A.ok(html.includes("if(houseMode==='all')return areaMap(L);"));
   A.ok(html.includes('function areaMap(L){'));
-  // 기본 시트 문구: 추천 매물을 보여요
-  A.ok(html.includes("'추천 매물을 보여요'"));
+  // 기본 시트 문구: 실거래 있는 단지
+  A.ok(html.includes("'실거래 있는 단지'"));
   // 카드가 눌리면 단지 정보를 연다
   A.ok(html.includes('class="mapRecCard" data-fdeal="\'+esc(a.id)+\'" data-fsize="\'+a.ar+\'"'));
 });
@@ -235,7 +235,7 @@ test('지도 단지 표시: 연봉이나 자격을 몰라 어림한 대출로는
   A.equal(at({ ok: false, gap: -3000 }), 2); A.equal(at({ ok: false, gap: -3001 }), 0);
   // 계산이나 값, 모은 돈을 모르면 말하지 않는다
   A.equal(at(undefined), -1); A.equal(at({ ok: false, gap: null }), -1); A.equal(at({ ok: false, gap: -3000 }, [], false), -1);
-  const pay = new Function('PM', 'won', src + ';' + blockFrom('const mapPay=', '\n') + ';return o=>mapPay({q:{best:o}})')(() => '매달', x => x + '만');
+  const pay = new Function('payName', 'won', src + ';' + blockFrom('const mapPay=', '\n') + ';return o=>mapPay({q:{best:o}})')(() => '월 상환액', x => x + '만');
   A.match(pay({ ok: true, amt: 1, pay: 50, check: '확인' }), /참고용/); A.doesNotMatch(pay({ ok: true, amt: 1, pay: 50 }), /참고용/);
 });
 
@@ -319,7 +319,7 @@ test('켜 둔 앱도 돌아오면 바로 새 판을 확인하되, 쓰다 만 글
 test('핀을 소리로 읽을 때 대출이 필요한 집과 대출 없이 되는 집을 나눈다', () => {
   const l = html.split('\n').find(x => x.includes('대출 받으면 가능')); A.ok(l && !l.includes('내 돈으로 가능'));
   const i = l.indexOf("(one.can===1?"), e = l.slice(i, l.indexOf("+' · 상세'", i)), f = (can, pay) => new Function('one', 'pinTell', 'myM', 'return ' + e)({ can, pay }, () => true, () => '내 돈');
-  A.equal(f(1, '매달 약 175만'), ' · 대출 받으면 가능 · 매달 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /부족해요/);
+  A.equal(f(1, '월 상환액 약 175만'), ' · 대출 받으면 가능 · 월 상환액 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /부족해요/);
 });
 
 test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다른 칸이 틀려 있어도 맞는 칸은 바로 남는다', () => {
