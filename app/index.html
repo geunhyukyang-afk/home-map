@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.533.25cab2406ee3';
+  const installed='v105.534.a030c8cf6406';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8541,7 +8541,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.533';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.534';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9703,9 +9703,25 @@ function homeFavs(){
  // 갈 곳과 출처는 두 줄에 한 번씩만 적는다.
  return rows&&rows.replace('</h2></div>','</h2><button type="button" data-hub="fav">모두 보기</button></div>')+'<p class="favSrc">국토교통부 신고 실거래 · 날짜는 계약일</p>'
 }
+// 지난번 온 뒤 고른 지역에 새로 신고된 거래. 이 기기에만 단지마다 마지막 계약일과 그날 건수를 적어 두고 견준다.
+// 처음 온 날과 지역을 바꾼 날은 견줄 것이 없어 비운다. 여섯 시간 안에 다시 열면 같은 방문으로 본다. 계약일이 마지막보다 이른 늦은 신고는 세지 않는다.
+let AREANEW={k:'',base:null,L:[]};
+const newsMark=a=>{const d=a.tr.reduce((m,t)=>t[0]>m?t[0]:m,'');return [d,a.tr.filter(t=>t[0]===d).length]};
+const newsFrom=(a,b)=>b?a.tr.filter(t=>t[0]>b[0]).length+Math.max(0,a.tr.filter(t=>t[0]===b[0]).length-b[1]):0;
+function newsHomes(rows,all){
+ const who=homeOwner();if(!who||!all.length||natBusy()||natMissed().length)return AREANEW.L=[];
+ const k=JSON.stringify([who,[...NATSEL].sort(),kindNow()]);
+ if(AREANEW.k!==k){
+  const book=store.get('hc-news',null),same=book?.k===k,at=Date.now(),cur=Object.fromEntries(all.map(a=>[a.id,newsMark(a)])),old=same&&at-book.at>216e5;
+  AREANEW={k,base:same?old?book.cur:book.base:null,L:[]};store.set('hc-news',{k,at:same&&!old?book.at:at,base:AREANEW.base,cur:same&&!old?book.cur:cur})
+ }
+ const base=AREANEW.base;if(!base)return AREANEW.L=[];
+ return AREANEW.L=rows.map(r=>({a:r.a,n:newsFrom(r.a,base[r.a.id])})).filter(x=>{if(!x.n)return false;const v=needIn(x.a),q=needAt(x.a,v.P,v.K);return !!q&&!q.ask&&ansOf(x.a,v,q).st==='ok'})
+}
+const freshDealsHTML=()=>'<p class="nt" style="margin:0 0 10px">지난번 온 뒤 신고된 거래예요. 지금 매물은 아니에요.</p>'+AREANEW.L.map(({a})=>'<button type="button" class="newsRow" data-hdshut data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><span>'+esc(lotName(a)[0])+'<small>'+['전용 '+pyT(a.ar),'실거래 '+kr(priceSource(a).hi),day4(priceSource(a).day)+' 계약'].map(t=>'<span class="nb">'+t+'</span>').join(' · ')+'</small></span><i>보기</i></button>').join('')+'<p class="favSrc">국토교통부 신고 실거래</p>';
 // 홈에서 지금 할 일 한 줄. 맞는 것 가운데 맨 앞 하나만 보이고 나머지는 "외 N건"을 펼치면 나온다.
-// 순서: 사흘 안의 방문, 맨 위 카드 말고 상대가 찜한 집, 새 실거래, 둘 다 찜한 집 비교, 그 뒤의 방문.
-function nextHome(mated,top){
+// 순서: 사흘 안의 방문, 맨 위 카드 말고 상대가 찜한 집, 찜한 집의 새 실거래(없으면 고른 지역의 새 실거래), 둘 다 찜한 집 비교, 그 뒤의 방문.
+function nextHome(mated,top,news=[]){
  if(!me)return '';
  const go=(at,t,sub,b)=>'<button type="button" class="peerPick" '+at+'><span>'+t+'<small>'+sub+'</small></span><i>'+b+'</i></button>',more=n=>n>1?' 외 '+(n-1)+'곳':'',home=id=>APT.find(a=>a.id===id);
  const visit=visitHome(),soon=visit&&P(visitsAhead().find(r=>APT.some(a=>catalogId(a)===r.item.home&&a.sg===r.item.area)).item.day)-P(planToday())<=3*864e5;
@@ -9713,6 +9729,7 @@ function nextHome(mated,top){
  const L=[soon&&visit,
   W.length&&go('data-path="next"','상대가 찜한 집 '+W.length+'곳'+(top?' 더':''),esc(home(W[0]).n)+more(W.length),'답하기'),
   F.length&&(([a,,,f])=>{const b=PRO&&aCash()?aClass(a).q?.best:null;return go(F.length>1?'data-hub="fav"':'data-apt="'+esc(a.id)+'"',F.length>1?'찜한 집 '+F.length+'곳에 새 실거래':'찜한 집에 새 실거래 '+f.n+'건',esc(a.n)+(F.length>1?more(F.length):' 전용 '+arT(favArea(a))+' · '+favDiff(f)+(b&&!b.ok?' · 예산을 넘어요':'')),'보기')})(F[0]),
+  !F.length&&news.length&&go('data-hd="news" aria-haspopup="dialog"',esc(areaName()||'고른 지역')+' 예산 내 새 실거래 '+news.reduce((t,x)=>t+x.n,0)+'건',esc(lotName(news[0].a)[0])+more(news.length),'보기'),
   ...(window.X_quietNews?.()||[]).slice(0,1).map(({x,a,f})=>go('data-watch-open="'+esc(x.id)+'" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+f+'"','지켜보던 단지에 거래가 나왔어요',esc(a.n)+' 전용 '+arT(a.ar)+' · '+kr(a.tr.at(-1)[2])+' · '+day4(a.tr.at(-1)[0])+' 계약','보기')),
   both.length>1&&go('data-path="compare"','둘 다 찜한 집 '+both.length+'곳',esc(home(both[0]).n)+more(both.length),'비교하기'),
   !soon&&visit].filter(Boolean);
@@ -10659,6 +10676,7 @@ const HOMEWIN={
  newjob:['이직한 지 얼마 안 됐다면',newJobHTML,''],
  prio:['무엇이 더 중요해요?',prioHTML,'이 순서로 보기'],
  wish:['원하는 집을 글로 적어 보세요',()=>{wishWide=true;return wishBox(true)},''],
+ news:['새 실거래',freshDealsHTML,''],
  mode:['볼 집 범위 고르기',()=>'<p class="nt" style="margin:0 0 10px">모든 집은 실거래가 있는 단지를 모두 보여 줘요. 추천 집은 예산과 조건에 맞는 집만 순서대로 골라요.</p><div class="hdKinds">'+mapModes().map(([k,t])=>'<button type="button" data-hmode="'+k+'" aria-pressed="'+(houseMode===k)+'">'+t+'</button>').join('')+'</div>',''],
  aparea:['어느 지역의 공고를 볼까요?',()=>apArea(),''],
  apkind:['어떤 공고를 볼까요?',()=>apKinds(),''],
@@ -16617,7 +16635,7 @@ function doorsHome(recent,bar,search,note){
   ${slim?homeTop():''}
   ${mate}
   ${top?topCard(top):''}
-  ${firstRun()?'':nextHome(!!mate,top?.id)}
+  ${firstRun()?'':nextHome(!!mate,top?.id,newsHomes(ranked,filtered))}
   ${firstRun()?'':S((slim?homeFavs():'')+(slim&&pickedBoth()?'':duoLine()))}
   ${S(low||!wayTop?'':way)}
   ${settled?settled+'<details class="otherHomes" data-k="other-homes"'+(OPEN.has('other-homes')?' open':'')+'><summary>다른 집 더 보기</summary>':''}
@@ -23330,6 +23348,7 @@ html[data-design] body #p-apt .peerPick{display:flex;align-items:center;gap:12px
 .tight .areaPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html[data-design] body .tight .areaPick button{min-height:58px;border:0;border-radius:14px;background:#F7F3F0;color:#243048;font-size:16px}.tight .areaPick small{display:block;font-size:14px;color:#4E5968}
 .below{color:var(--brand-ink)}
 html[data-design] body #p-apt .peerPick{margin:14px 0}
+html[data-design] body #homeDlg .newsRow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0;padding:10px 0;border:0;border-top:1px solid #F1E4DB;border-radius:0;background:none;color:#243048;text-align:left}#homeDlg .newsRow span{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.45}#homeDlg .newsRow small{display:block;font-size:13px;font-weight:500;color:#4E5968}#homeDlg .newsRow small .nb{font:inherit}#homeDlg .newsRow i{font-style:normal;font-size:14px;font-weight:700;color:var(--brand-ink)}
 html[data-design] body .tight h3{background:none;padding:0;color:#243048;border:0}html[data-design] body .tight .areaPick button{display:grid;align-content:center;gap:2px}
 html[data-design] body #sf0 .inHead{padding:22px 2px 0}html[data-design] body #sf0 .inHead h3{font-size:24px;line-height:1.35;color:#243048}html[data-design] body #sf0 .inHead p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#4E5968;word-break:keep-all}
 html[data-design] body #sf0 .intake{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;background:#fff;border-radius:20px;padding:20px 18px;box-shadow:0 2px 10px rgba(25,31,40,.05)}
