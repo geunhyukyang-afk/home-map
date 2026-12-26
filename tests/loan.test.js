@@ -46,7 +46,7 @@ test('은행: 지역과 집값에 따른 LTV와 한도',()=>{
   const b=o=>get({...p,...o},'은행');
   A.equal(b({price:140000,zone:'reg'}).amt,60000);A.equal(b({price:200000,zone:'reg'}).amt,40000);A.equal(b({price:260000,zone:'reg'}).amt,20000);
   A.equal(b({price:100000,first:false,zone:'reg'}).amt,40000);A.equal(b({price:80000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);A.equal(b({price:90000,first:false,zone:'reg',people:solo(9000)}).ltv,.6);A.equal(b({price:90001,first:false,zone:'reg',people:solo(9000)}).ltv,.4);A.equal(b({price:90000,first:false,zone:'reg',people:solo(9001)}).ltv,.4);
-  A.equal(b({price:100000,zone:'local'}).amt,80000);A.equal(b({price:100000,zone:'local'}).test.add,.75);
+  A.equal(b({price:100000,zone:'local'}).amt,70000);A.equal(b({price:100000,zone:'local'}).test.add,.75);
   A.equal(b({price:100000,zone:'local',day:'2027-07-01'}).test.add,1.5);A.match(b({years:40}).why,/30년/)
 });
 test('은행 한도까지 빌리면 심사 비율이 40%를 넘지 않고, 100만 원 더 빌리면 넘는다',()=>{
@@ -161,4 +161,14 @@ test('수도권 새 아파트 잔금에는 디딤돌을 세지 않는다. 지방
   A.ok(!n({price:29000,people:duo(3900,0)}).why);A.match(n({price:31000,people:duo(3900,0)}).why,/새 아파트/);
   const baby=L.offers({...base,price:80000,area:84,couple:true,kids:1,baby:true,people:duo(8000,4500),presale:true}).find(z=>/신생아/.test(z.base));
   A.ok(baby&&!baby.why)
+});
+
+test('지방 생애최초 80%는 대출 6억까지이고, 집값의 70%가 더 크면 일반 비율로 본다', () => {
+  const at = price => require('../app/loan.js').offers({ price, value: price, area: 84, zone: 'local', sg: '26350', people: [{ w: '가', inc: 30000, age: 40 }], first: true, bankRate: 5, day: '2026-12-27' }).find(o => o.kind === '은행').amt;
+  require('assert').deepEqual([70000, 80000, 91000].map(at), [56000, 60000, 63700]);
+});
+
+test('집값의 70%가 딱 떨어질 때 끝자리 오차로 100만이 줄지 않는다', () => {
+  const o = require('../app/loan.js').offers({ price: 45000, value: 45000, area: 59, villa: true, zone: 'cap', sg: '41281', people: [{ w: '가', inc: 9000, age: 40 }], first: false, bankRate: 5, day: '2026-12-27' });
+  require('assert').equal(o.find(x => x.kind === '은행').amt, 31500);
 });
