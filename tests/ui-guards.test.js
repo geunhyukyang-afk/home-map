@@ -114,8 +114,8 @@ test('전면개편 색: 옛 살구색은 남지 않고, 흰 글자 단추는 --b
   A.ok(html.includes('--btn:#C9431F;--brand:#E8552F;--brand-ink:#A83A16;'));
 });
 
-test('홈 순서: 검색과 매매·전세·월세, 큰 숫자, 찜한 집, 둘 다 찜한 집 · 찜 하트는 늘 단추로 있다', () => {
-  A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop()+visitHome()+homeFavs():"));
+test('홈 순서: 매매·전세·월세와 검색, 예산 한 줄, 지금 볼 집 한 장, 추천 집 · 찜 하트는 늘 단추로 있다', () => {
+  A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop():''}\n  ${mate}\n  ${top?topCard(top):''}"));
   A.ok(html.indexOf("row('찜한 집'") < html.indexOf("row('둘 다 찜한 집'") && html.includes("row('찜한 집'"));
   A.ok(html.includes('const heartBtn=id=>') && html.includes('class="duoFace"'));
 });
@@ -146,7 +146,7 @@ test('방문 날짜: 이번 주 토요일이 기본이고, 이미 잡은 방문�
 });
 
 test('홈 찜 줄: 모두 보기와 출처는 한 번만, 거래 없는 찜도 센다', () => {
-  const src = html.slice(html.indexOf('function homeFavs(){'), html.indexOf('function duoLine(){'));
+  const src = html.slice(html.indexOf('function homeFavs(){'), html.indexOf('// 홈에서 지금 할 일 한 줄.'));
   const run = (mine, peer) => {
     const marks = { a: mine, b: peer };
     const picked = (v = 'yes', who = 'a') => marks[who];
@@ -171,4 +171,15 @@ test('여러 해 실거래: 새해에 올해 파일이 없으면 지난해부터
   A.deepEqual(at('2026-12-31T15:00:00Z', { 2026: ['1'], 2025: ['1'] }), [2026, 2025]);
   A.deepEqual(at('2027-01-20T00:00:00Z', { 2027: ['1'], 2026: ['1'], 2024: ['1'] }), [2027, 2026]);
   A.deepEqual(at('2027-01-20T00:00:00Z', { 2025: ['1'] }), []);
+});
+
+test('메인 맨 위 카드: 상대가 찜한 집이 먼저, 찜한 뒤에는 다음 집을 누를 때까지 그대로, 뺀 집은 나오지 않는다', () => {
+  const src = html.slice(html.indexOf("let topId='',topAt='';"), html.indexOf("document.addEventListener('click',e=>{if(!e.target.closest?.('[data-topnext]'))"));
+  const A4 = ['1', '2', '3', '4'].map(id => ({ id, k: id === '4' ? 'villa' : 'apt' })), M = {}, S = { waits: ['4', '3'], at: 'x' };
+  const f = new Function('APT', 'mk', 'me', 'peerWaits', 'kindOf', 'kindNow', 'doorCond', src + ';return {topHome,next(){topSkip.add(topId);topId=""}}')(
+    A4, (w, k) => M[k.slice(4)] || {}, 'a', () => S.waits.filter(id => !M[id]), a => a.k, () => 'apt', () => S.at);
+  const top = () => f.topHome(A4.slice(0, 2)).id;
+  A.equal(top(), '3'); M['3'] = { i: 'yes' }; A.equal(top(), '3');
+  f.next(); A.equal(top(), '1'); M['1'] = { i: 'no' }; A.equal(top(), '2');
+  f.next(); A.equal(top(), '1'); S.at = 'y'; delete M['1']; A.equal(top(), '1');
 });
