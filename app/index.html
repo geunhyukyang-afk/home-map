@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.513.511370936aae';
+  const installed='v105.514.38f03177da45';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8416,7 +8416,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.513';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.514';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10507,7 +10507,7 @@ const HOMEWIN={
  kind:['집 종류 고르기',()=>'<p class="nt" style="margin:0 0 10px">고르는 집의 종류예요. 아파트·빌라·오피스텔 가운데 하나를 골라요.</p><div class="hdKinds">'+Object.entries(KIND).map(([k,t])=>'<button type="button" data-rec-kind="'+k+'" aria-pressed="'+(kindNow()===k)+'">'+t+'</button>').join('')+'</div>',''],
  cond:['조건',condHTML,()=>(P=>P?'이 금액까지 집 보기':'닫기')(PRO&&aCash()?mixNow().P:0)],
  calc:['대출 몇 % 받을지 고르기',calcHTML,()=>PRO&&aCash()&&guessOn()?'':PRO&&aCash()&&mixNow().P?(mixBase(mixAt('',0))?'이 대출로 집 보기':'이 금액까지 집 보기'):'닫기'],
- ask:['이 호가, 살 수 있을까요?',bidHTML,''],
+ ask:['호가로 계산',bidHTML,''],
  rsv:['먼저 뺄 돈',rsvPick,'이 금액으로 보기'],
  newjob:['이직한 지 얼마 안 됐다면',newJobHTML,''],
  prio:['무엇이 더 중요해요?',prioHTML,'이 순서로 보기'],
@@ -10998,10 +10998,10 @@ let homeY=0,homeBack=false,homeWho='';
 const atHome=()=>tab==='apt'&&AVW==='list'&&!!document.querySelector('#firstHome.slimHome .slimFold');
 // 보던 자리의 주인: 계정과 함께 쓰는 공간. 아직 누구인지 모르거나 로그아웃하는 중이면 빈 글이다.
 const homeOwner=()=>{try{return window.hcOwnsDevice?.()?JSON.stringify([localStorage.getItem('hc-account'),localStorage.getItem('hc-space')]):''}catch{return ''}};
-// 주인을 알게 된 첫 순간에 한 번 되살린다. 남긴 사람과 다르면 버리고, 켜 둔 채 주인이 바뀌면 앞사람이 펼친 카드와 적은 집도 비운다.
+// 주인을 알게 된 첫 순간에 한 번 되살린다. 남긴 사람과 다르면 버리고, 켜 둔 채 주인이 바뀌면 앞사람이 펼친 카드, 적은 집, 적다 만 글도 비운다.
 function homeMine(){
  const who=homeOwner();if(!who)return false;if(who===homeWho)return true;
- if(homeWho){needKeep.clear();homeY=0;for(const k of [...OPEN])if(/^sm-/.test(k))OPEN.delete(k)}homeWho=who;
+ if(homeWho){needKeep.clear();needBad.clear();ASK={p:'',kb:''};homeY=0;for(const k of [...OPEN])if(/^sm-/.test(k))OPEN.delete(k)}homeWho=who;
  let v;try{v=JSON.parse(sessionStorage.getItem('izip-home')||'null');if(v&&v.who!==who){sessionStorage.removeItem('izip-home');v=null}}catch{v=null}
  if(!v)return true;for(const k of v.open||[])OPEN.add(k);for(const [k,at] of v.keep||[])needKeep.set(k,at);homeY=+v.y||0;if(!homeY)return true;
  let n=0;const go=()=>{if(scrollY>4||n++>40||homeWho!==who)return;if(atHome()&&document.documentElement.scrollHeight-innerHeight>=homeY)return scrollTo(0,homeY);setTimeout(go,250)};
@@ -16380,7 +16380,7 @@ function doorsHome(recent,bar,search,note){
     row=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>',
     calc=o?'<dl class="homeSum">'+row('가진 돈',kr(have))+row('먼저 뺄 돈'+(cut?'':' <small>결혼, 이사, 생활비</small>'),'<button type="button" class="link" data-hd="rsv" aria-haspopup="dialog">'+(cut?'− '+kr(cut):'정하기')+'</button>')+(cost>0?row('세금·복비','− '+kr(cost)):'')+(loan?row(wayOf()?'고른 대출':'대출 한도','+ '+kr(o.amt)):row('대출','없음'))+(left>0?row('남는 돈',kr(left)):'')+'</dl>':'',
     low=loan?Math.floor(P0*.95/500)*500:0,at=low?bidTop(low):null;
-   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">살 수 있는 호가 · 참고용'+q+'<button type="button" class="homeAsk1" data-hd="ask" aria-haspopup="dialog">호가 확인</button></small><b>'+kr(mixTop.P)+'</b>'+(loan?'<p class="homeKb">'+(maxGuess()?nb(MAXSAY)+' · ':'')+nb('KB시세 '+kr(P0)+'일 때')+(at?.p&&!at.need?'<br>'+nb('KB시세 '+kr(low)+'이면')+' '+nb('호가 '+kr(at.p)+'까지'):'')+'</p>':'')+calc+'</div>'+
+   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">살 수 있는 호가 · 참고용'+q+'<button type="button" class="homeAsk1" data-hd="ask" aria-haspopup="dialog">호가로 계산</button></small><b>'+kr(mixTop.P)+'</b>'+(loan?'<p class="homeKb">'+(maxGuess()?nb(MAXSAY)+' · ':'')+nb('KB시세 '+kr(P0)+'일 때')+(at?.p&&!at.need?'<br>'+nb('KB시세 '+kr(low)+'이면')+' '+nb('호가 '+kr(at.p)+'까지'):'')+'</p>':'')+calc+'</div>'+
     '<div class="homeRow">'+cond+'<button type="button" class="homeCond homeSet" data-hd="cond" aria-haspopup="dialog">조건 바꾸기</button></div></div>'};
  const slimCard=(a,i)=>{needRows.set(a.id,chosenRows[i]);const base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),k='sm-'+a.id,row=chosenRows[i];
    return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">
