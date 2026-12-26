@@ -1535,6 +1535,7 @@ a.hcSponsor:active{opacity:.8}
 #sh .papers input:checked+span{color:#07695e}
 #sh .papers a{background:#eff7f4;margin-top:10px}
 #sh .applyLinks a:active{opacity:.75}
+html[data-design] body #sh #alarm{display:block;box-sizing:border-box;width:100%;min-height:46px;margin:8px 0 0;padding:6px 12px;border:1px solid #C9CED6;border-radius:11px;background:none;color:#243048;font:inherit;font-size:14px;font-weight:700;text-align:center}html[data-design] body #sh #alarm[aria-pressed=true]{background:#fff}
 
 #sh .copyNotice{border:none;min-height:44px;display:block;font-size:14px;font-weight:600;color:#075f54;background:none;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 </style><style>
@@ -3700,7 +3701,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.568.d8945903bf0e';
+  const installed='v105.569.ab6f076de91d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7838,14 +7839,19 @@ function noticeCalendarHint(id){
   });
   return linked?'관심·신청 내역이나 상대의 표시가 있어요. 내 표시를 해제해도 달력에 남아요.':''+(soloOn()?'표시하면 마이의 달력에서 일정을 볼 수 있어요.':'표시하면 연결한 상대도 마이의 우리 달력에서 일정을 볼 수 있어요.');
 }
+// 달력에 표시하는 단추. 달력은 표시한 청약만 보여 주므로 접지 않고 접수일 바로 아래에 둔다.
+function alarmBtn(x){
+  const on=mk(me,x.id).n===true;
+  if(!evs(x).length&&!on)return '';
+  return `<button type="button" id="alarm" data-notice="${esc(x.id)}" aria-pressed="${on}" ${!me||!db||!canWrite?'disabled':''}>${on?'내 달력 표시 해제':ourW()+' 달력에 표시'}</button>`
+}
 function alarmBox(x,m){
   const list=evs(x),on=m.n===true;
   if(!list.length&&!on)return '';
   const hint=noticeCalendarHint(x.id);
   return `<section class="noticeDates" aria-label="청약 일정 관리">
    <strong>${ourW()} 달력</strong>
-   <p>${hint}</p>
-   <button type="button" id="alarm" data-notice="${esc(x.id)}" aria-pressed="${on}" ${!me||!db||!canWrite?'disabled':''}>${on?'내 달력 표시 해제':ourW()+' 달력에 표시'}</button>
+   <p data-cal-hint>${hint}</p>
    <p class="noticeHelp">앱에서 알림을 보내지 않아요. 알림이 필요하면 개인 캘린더에 저장하고 알림 설정을 확인하세요.</p>
    ${list.length?`<details id="personalDates" ${alarmOpen===x.id?'open':''}>
     <summary>개인 캘린더에 추가하기</summary>
@@ -8012,6 +8018,7 @@ function applyActions(x,clock=new Date()){
  return `<section class="applyBox entry-${phase.key}"><b>${esc(head)}</b>
  ${final||plan?`<p>${esc(final&&x.id==='gh-guri'?'종전 12월 24일 안내와 달리 GH 59B 접수는 12월 21일 16시에 마감됐어요. 서류제출 대상자는 12월 28일 17시에 발표해요.':final?'서류 제출과 발표 일정을 확인하세요.':hint)}</p>`:''}
  <div class="applyLinks">${!final&&url?link(url,canOpen?'접수처 열기':esc(agency)+' 열기',phase.key==='period'?'goApply':'seeNotice'):''}${link(x.u,source,'seeNotice')}</div>
+ ${alarmBtn(x)}
  <details class="applyHow"><summary>신청 방법</summary>${final||plan?'':`<p>${esc(hint)}</p>`}${!final&&url?'<small>접수 시간과 바뀐 내용은 공고 원문에서 한 번 더 확인하세요.</small>':''}${!plan?'<button type="button" class="copyNotice">공고명 복사</button>':''}</details>
  </section>`
 }
@@ -8548,8 +8555,8 @@ function syncNoticeMarks(){
     const on=m.n===true;
     alarm.setAttribute('aria-pressed',String(on));
     alarm.textContent=on?'내 달력 표시 해제':ourW()+' 달력에 표시';
-    const hint=alarm.previousElementSibling;
-    if(hint?.tagName==='P')hint.textContent=noticeCalendarHint(cur)
+    const hint=sheet.querySelector('[data-cal-hint]');
+    if(hint)hint.textContent=noticeCalendarHint(cur)
   }
 }
 function renderSheet(){
@@ -8612,7 +8619,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.568';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.569';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23000,7 +23007,7 @@ html[data-design] body :is(#p-apt>.aseg .tab[aria-selected=true],main section .s
 html[data-design] body :is(#p-calc .tabs [aria-pressed=true],#p-calc [data-ck][aria-selected=true],.x-fd-q+div button[aria-pressed=true],[data-fdty][aria-pressed=true],[data-bcat][aria-pressed=true],.bsw[aria-pressed=true],.homeModes [aria-pressed=true],.day.today .n,#ourCalendar .planGrid [aria-pressed=true]){
  background:var(--pick)!important;color:white!important;border-color:transparent!important;box-shadow:none!important
 }
-html[data-design] body :is(#sheet,#p-apt,#p-ben,#p-all,#p-week,#p-us,#p-plan,#p-calc,#x-fd-dlg,#ourCalendar) :is(.btn,.sbtn,.planPrimary,#alarm,#pfn,[data-plan-visit],[data-applyrow],.fitEntry,.kitPrompt,[data-direct-loan]):not([disabled],#afrs,.x-hm-red,[data-section],.delete,.danger,.copyNotice,#icsdl){
+html[data-design] body :is(#sheet,#p-apt,#p-ben,#p-all,#p-week,#p-us,#p-plan,#p-calc,#x-fd-dlg,#ourCalendar) :is(.btn,.sbtn,.planPrimary,#pfn,[data-plan-visit],[data-applyrow],.fitEntry,.kitPrompt,[data-direct-loan]):not([disabled],#afrs,.x-hm-red,[data-section],.delete,.danger,.copyNotice,#icsdl){
  color:#fff!important;background:var(--btn,#C9431F)!important;border-color:transparent!important;border-radius:15px;box-shadow:0 4px 12px #a639121c;line-height:1.4;font-weight:700
 }
 html[data-design] body :is(.btn,.sbtn,button):disabled:not(.day,.housePin,[data-day]){color:var(--muted)!important;background:var(--soft)!important;opacity:1;box-shadow:none}
