@@ -2838,10 +2838,12 @@ window.alert=m=>{
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
     $i('maskPhone').textContent=tel.length>=8?'••• •••• '+tel.slice(-4):'연결 정보 없음';
     window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;renderSocial(acc);
+    // 누른 자리에서 처리하는 함수를 단추에도 붙여 둔다. 직접 건 처리(onclick)가 사라져도 위임 처리로 한 번 더 이어 준다.
+    const wire=(id,fn)=>{const el=$i(id);if(!el)return;el.onclick=fn;el._act=fn};
     if(CID&&!stopped){
-      $i('editInfo').onclick=()=>edit(0);
-      $i('editCommute').onclick=()=>edit(1);
-      $i('linkInfo').onclick=()=>{back();panel(()=>settings(back))}
+      wire('editInfo',()=>edit(0));
+      wire('editCommute',()=>edit(1));
+      wire('linkInfo',()=>{back();panel(()=>settings(back))})
     }
     const mktRows=()=>{
       const a=answers?.uid===u?answers.a:{},label=(id,t)=>{const b=$i(id);b.lastChild.nodeType===3?b.lastChild.data=t:b.append(t)};
@@ -2849,28 +2851,33 @@ window.alert=m=>{
       $i('marketNight').hidden=!a.mkt
     };
     mktRows();
-    for(const [id,kind] of [['marketing','mkt'],['marketNight','night']])$i(id).onclick=async e=>{
-      const btn=e.currentTarget,on=!(answers?.uid===u&&answers.a[kind]);btn.disabled=true;
+    for(const [id,kind] of [['marketing','mkt'],['marketNight','night']])wire(id,async e=>{
+      const btn=$i(id)||e?.currentTarget,on=!(answers?.uid===u&&answers.a[kind]);btn.disabled=true;
       if(on&&!await window.X_ask(kind==='mkt'?'광고성 정보 수신에 동의할까요?\n새 기능과 이벤트, 제휴 혜택 소식을 앱에서 보여 드려요. 언제든 끌 수 있어요.':'밤 9시부터 아침 8시에도 광고 소식을 받을까요?\n동의하지 않으면 그 시간에는 보이지 않아요.','동의하기')){btn.disabled=false;return}
       try{await window.hcMkt(kind,on);if(btn.isConnected)mktRows();window.X_toast?.((kind==='night'?'야간 ':'')+'광고 수신을 '+(on?'동의':'거부')+'로 바꿨어요. '+new Date().toLocaleDateString('ko-KR'))}
       catch{window.X_toast?.('바꾸지 못했어요. 연결을 확인하고 다시 눌러 주세요')}
       btn.disabled=false
-    };
-    $i('gout').onclick=async e=>{
-      const btn=e.currentTarget;btn.disabled=true;
+    });
+    wire('gout',async e=>{
+      const btn=$i('gout')||e?.currentTarget;btn.disabled=true;
       if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){btn.disabled=false;return}
       actLeft=true;act('out');
       try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
       catch{btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
-    };
-    $i('accountDelete').onclick=()=>{
+    });
+    wire('accountDelete',()=>{
       gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
         '<label for="leaveReason">떠나는 이유 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
       window.hcGateBack=$i('keepAccount').onclick=()=>{if(!busy)settings(back)};
       $i('cquit').onclick=()=>quit($i('leaveReason').value)
-    }
+    })
   }
+  // 내 정보 관리 줄은 직접 건 처리(onclick)가 어떤 이유로든 사라져도, 누른 자리에서 한 번 더 이어 준다.
+  document.addEventListener('click',e=>{
+    const b=e.target.closest?.('#myAccount button.mineRow');if(!b||b.disabled||typeof b.onclick==='function'||typeof b._act!=='function')return;
+    b._act(e)
+  });
 
   async function quit(reason){
     if(busy||!await window.X_ask('Google 본인 확인 후 계정과 개인 지출, 내 관심 기록·일정·현재 공간의 내 댓글과 통계를 삭제합니다. 문의 삭제는 별도 요청이 필요합니다. 상대가 남으면 공동 프로필에 내 정보가 남을 수 있습니다. 이전에 연결을 끊은 공간의 글은 자동 삭제되지 않습니다. 진행할까요?'))return;
@@ -3067,7 +3074,8 @@ window.alert=m=>{
         }
         const {own,ask}=splitCells(was,next,window.hcRaw(options.mine)||window.hcMyName?.()||'');
         saved=held=false;done=next;
-        if(ask.size&&!own.size&&d)throw Error(other?'pending':'existing');
+        // 내가 보낸 요청이 남아 있으면 새 변경은 그 요청에 합쳐요. 남의 요청이 먼저 있으면 저장을 막되(아래 blocked), 적은 내용은 부른 곳이 그대로 둡니다.
+        if(ask.size&&!own.size&&d&&other)throw Error('pending');
         if(!own.size&&!ask.size)return false;
         const live=!!d&&d.base===old;
         const now=own.size?{...cellPut(was,own),by:uid,at:next.at||Date.now(),_rev:old+1}:was;
@@ -3082,9 +3090,11 @@ window.alert=m=>{
         if(!own.size)done=next;
         return ask.size>0&&!held
       }).catch(e=>{
-        if(e.message==='pending'||e.message==='changed')window.X_tell('먼저 온 요청이 있어요. 메뉴에서 ‘함께 쓰는 정보 바꾸기’를 확인하고 다시 해 주세요.');
+        // 상대가 먼저 보낸 요청 때문에 막히거나 서버 값이 달라졌을 때: 팝업으로 입력을 날리지 않고, 부른 곳이 입력을 그대로 둔 채 안내하도록 blocked를 돌려줘요.
+        if(e?.message==='pending'||e?.message==='changed')return {blocked:e.message};
         throw e
       });
+      if(proposed?.blocked)return {blocked:proposed.blocked,proposed:false,saved:false,held:false};
       const parts=changed(was,done);
       if(parts.length)act(proposed&&!saved?'ask':options.automatic?'cond':'info',parts);
       if(proposed&&saved){const rest=changed(done,next);if(rest.length)act('ask',rest)}
@@ -3295,7 +3305,7 @@ window.alert=m=>{
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 바꾸기';
       if(window.reviewPending){window.refreshSurveyStatus?.();releaseOwn()}
       if(!!before!==window.reviewPending&&s.exists)window.hcPending?.();
-      if(before&&!s.exists&&!busy){try{localStorage.removeItem('hc-pro')}catch{}window.hcReload()}
+      if(before&&!s.exists&&!busy){try{localStorage.removeItem('hc-pro')}catch{}if(tab==='us'&&editPro){try{window.X_toast?.('상대가 보낸 요청이 처리됐어요. 적던 내용은 그대로 있어요.')}catch{}}else window.hcReload()}
     },()=>{note.hidden=true})
   }
   function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
@@ -3539,7 +3549,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.483.7d20b1c94fa6';
+  const installed='v105.484.9f3c2a1b7d40';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5027,7 +5037,7 @@ function subOpts(kind){
  if(kind==='nh'){O.push(['-1','유주택 · 만 30세 미만 미혼 (0점)'],['0.5','1년 미만 (2점)']);for(let y=1;y<15;y++)O.push([String(y),y+'년 이상 '+(y+1)+'년 미만 ('+(2+2*y)+'점)']);O.push(['15','15년 이상 (32점)'])}
  if(kind==='fam'){for(let n=0;n<6;n++)O.push([String(n),n+'명 ('+(5*(n+1))+'점)']);O.push(['6','6명 이상 (35점)'])}
  if(kind==='acct'){O.push(['0.25','6개월 미만 (1점)'],['0.5','6개월~1년 미만 (2점)']);for(let y=1;y<15;y++)O.push([String(y),y+'년 이상 '+(y+1)+'년 미만 ('+(y+2)+'점)']);O.push(['15','15년 이상 (17점)'])}
- if(kind==='spouse'){O.push(['0.25','6개월 미만'],['0.5','6개월~1년 미만']);for(let y=1;y<15;y++)O.push([String(y),y+'년 이상 '+(y+1)+'년 미만']);O.push(['15','15년 이상'])}
+ if(kind==='spouse'){O.push(['0.25','1년 미만 (1점)'],['1','1년 이상 2년 미만 (2점)'],['2','2년 이상 (3점)'])}
  return O
 }
 const subSel=(name,label,cur,opts)=>`<label>${label}<select data-subf="${name}">${opts.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('')}</select></label>`;
@@ -5049,7 +5059,7 @@ function bookBody(w){
    <p class="sec" style="margin-top:14px">청약 가점 계산기 <small style="font-weight:500;color:var(--sub)">· 84점 만점</small></p>
    <div class="subCalc">${subSel('nh','무주택 기간',SUB.nh,subOpts('nh'))}${subSel('fam','부양가족 수 (본인 빼고)',SUB.fam,subOpts('fam'))}${subSel('acct','청약통장 가입기간',SUB.acct,subOpts('acct'))}${subSel('spouse','배우자 통장 가입기간 (선택)',SUB.spouse,subOpts('spouse'))}</div>
    <div class="subOut" id="subOut" role="status">${subOut()}</div>
-   <p class="nt">배우자 통장 가입기간은 점수의 50%(최대 3점)까지 더하고, 통장 점수 합은 17점 한도예요 · 2024.3.25 시행(주택공급에 관한 규칙 별표1)</p>
+   <p class="nt">배우자 통장은 가입기간의 50% 기준으로 1년 미만 1점, 1년 이상 2년 미만 2점, 2년 이상 3점까지 더하고, 본인과 배우자의 통장 점수 합은 17점 한도예요 · 2024.3.25 시행(주택공급에 관한 규칙 별표1)</p>
  </div>`
 }
 function acctSum(ah){
@@ -5118,7 +5128,8 @@ async function saveAcctJoin(field,w,ym){
  try{
   const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
   if(!current())return;
-  if(result?.proposed||result?.held){restore();toast(result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':'가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.')}
+  if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
+  else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':'가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.');
   else toast('저장했어요.')
  }catch(e){
   if(!current())return;
@@ -5271,7 +5282,7 @@ function proForm(){
   <div style="display:flex;gap:4px" id="pfb">${S.map((_,i)=>`<i style="flex:1;height:4px;border-radius:2px;background:${i<=PFS?'var(--primary)':'var(--line)'}"></i>`).join('')}</div>
 <small class="saveHint" role="status">${window.hcGuest?.()?'':'입력 내용은 이 기기에 임시 저장돼요'}</small>  ${S.map((h,i)=>`<div class="pfs" data-i="${i}" style="display:${i===PFS?'grid':'none'};gap:10px">${h}</div>`).join('')}
   <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="sbtn" data-pfs="-1" id="pfp" style="flex:1;background:var(--bg);color:var(--ink)${PFS===0?';visibility:hidden':''}">이전</button><button type="button" class="sbtn" data-pfs="1" id="pfn" style="flex:2${PFS===S.length-1?';display:none':''}">${PFN[PFS]}</button><button class="sbtn" id="pfv" style="flex:2${PFS===S.length-1?'':';display:none'}">저장하고 결과 보기</button></div>
-  ${PRO&&!lock?`<div class="pfEnd"><button type="button" class="sbtn pfCancel" data-pfx="1">취소</button><button class="sbtn" id="pfh"${PFS===S.length-1?' hidden':''}>저장</button></div>`:''}
+  ${PRO&&!lock?`<div class="pfEnd"><button type="button" class="sbtn pfCancel" data-pfx="1">취소</button><button class="sbtn" id="pfh"${PFS===S.length-1?' hidden':''}>여기까지 저장</button></div>`:''}
   <div id="pfStatus" role="status" aria-live="polite"></div><datalist id="pls">${opt('')}</datalist><small style="color:var(--sub)">${db&&canWrite?alone?'나만 볼 수 있어요':'연결한 두 사람만 볼 수 있어요':'이 휴대폰에만 저장돼요'}</small></form>`;
 }
 // ── 의견 맞추기 설문: 각자 답하고, 둘 다 답해야 결과가 열림 ──
@@ -5347,6 +5358,7 @@ async function opinionSave(p,button,msg,done){
   try{
     const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
+    if(result?.blocked){opinionIssue(button,result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
     done(result?.proposed===true&&!result.saved);if(!editPro)render();
     if(!result?.proposed||result.saved||!svSubmitted)toast(result?.proposed&&!result.saved?'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.':msg)
   }catch(e){
@@ -5548,7 +5560,7 @@ new MutationObserver(()=>{
  if(!f.dataset.hints){f.dataset.hints='1';if(PFS===2)setTimeout(loanAutoDraw,0);f.querySelectorAll('input[name^="work-"]').forEach(placeHint)}
 }).observe(document.documentElement,{childList:true,subtree:true});
 
-function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'var(--primary)':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfn').textContent=PFN[PFS];if(document.getElementById('pfh'))document.getElementById('pfh').hidden=PFS===n-1;document.getElementById('pfv').style.display=PFS===n-1?'':'none';if(PFS===2)loanAutoDraw();scrollTo(0,0)}
+function pfStep(d){const f=document.getElementById('pf');if(!f)return;const n=f.querySelectorAll('.pfs').length;PFS=Math.max(0,Math.min(n-1,PFS+d));f.querySelectorAll('.pfs').forEach((e,i)=>{e.style.display=i===PFS?'grid':'none'});document.getElementById('pft').textContent=`${PFS+1} / ${n} · ${PFT[PFS]}`;[...document.getElementById('pfb').children].forEach((e,i)=>e.style.background=i<=PFS?'var(--primary)':'var(--line)');document.getElementById('pfp').style.visibility=PFS?'visible':'hidden';document.getElementById('pfn').style.display=PFS===n-1?'none':'';document.getElementById('pfn').textContent=PFN[PFS];if(document.getElementById('pfh'))document.getElementById('pfh').hidden=PFS===n-1;document.getElementById('pfv').style.display=PFS===n-1?'':'none';try{if(f.isConnected)keepDraft(f)}catch{}if(PFS===2)loanAutoDraw();scrollTo(0,0)}
 // 가입 뒤 순서: 커플 연결 → 내 정보 → 직장·사는 곳 → 카드 내역 → 보험. 덜 끝난 것이 있을 때만 보임
 function goalHTML(){
   if(!PRO)return '';
@@ -6609,6 +6621,8 @@ async function saveMyAction(b){
   }
   const result=shared?await scope.doc('profile/couple').set({...next,by:uid,at:Date.now()},{editor:true}):null;
   if(!current())return;
+  if(result?.blocked){if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
+    issue(personalSaved?'내 지출에만 저장됐어요. 함께 쓰는 정보는 상대가 먼저 보낸 요청을 확인한 뒤 다시 저장해 주세요.':result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
   if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
   if(result?.proposed&&!result.saved)toast('승인 요청을 보냈어요. 승인 후 반영돼요.');
   else toast(shared?'저장했어요.':'내 지출 기록에만 저장됐어요.')
@@ -6777,7 +6791,9 @@ function flowHTML(living){
 const sendBtn=window.X_sendBtn=id=>'<button type="button" class="hrt sendHome" style="position:static" data-share-home="'+esc(id)+'" aria-label="이 단지 보내기"><svg class="hmIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5l4-3.5 4 3.5M6 11.5v7a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-7"/></svg></button>';
 const hubIcon=key=>window.homeIcon?.(key)||'';
 window.editMyHome=n=>{
- const b=document.createElement('button');b.hidden=true;b.dataset.myed='s'+n;document.body.append(b);b.click();b.remove()
+ const b=document.createElement('button');b.hidden=true;b.dataset.myed='s'+n;document.body.append(b);b.click();b.remove();
+ // 위임 처리(자료 속성)가 어떤 이유로든 잡히지 않았으면 여기서 직접 열어, 단추가 안 눌리는 일을 막는다.
+ if(!editPro){PFS=Number.isInteger(n)&&n>=0&&n<=3?n:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv')?.querySelector('form')?.scrollIntoView({block:'start'}))}
 };
 const shortcuts=[['date','달력','calendar'],['route','방문 순서','route'],['home','혜택','ben'],['grid','전체 기능','all']];
 // 내 연봉, 자산, 직장을 상대 화면에 자세히 보일지 정한다. 꺼 두면 두 사람 합계만 보인다.
@@ -8217,7 +8233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.483';let isAdmin=false;
+const BUILD='v105.484';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9130,7 +9146,8 @@ async function saveLife(patch,field){
   try{
     const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
-    if(result?.proposed||result?.held){restore();toast(result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':(patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'))}
+    if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
+    else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':(patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'));
     else if($('homeDlg')?.dataset.kind!=='calc')toast('저장했어요.') // 대출을 고르는 창은 바뀐 숫자가 답이라 숫자를 가리는 알림을 띄우지 않는다.
   }catch(e){
     if(!current())return;
@@ -12533,6 +12550,7 @@ async function startSave(f){
     try{
       const r=await scope.doc('profile/couple').set({...p,at:Date.now(),by:uid},{editor:true,createOnly:true,mine:n0});
       if(!valid())return;
+      if(r?.blocked){issue(r.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 내용은 그대로 두었어요.':'이미 저장한 조건이 있어요. 최신 정보를 확인해 주세요. 입력한 내용은 그대로 두었어요.');return}
       clearIntakeDraft();window.homeChanged=false;
       if(r?.proposed&&!r.saved){draftHint(form,'상대방 승인 대기 · 함께 쓰는 정보 바꾸기에서 확인하세요.');toast('승인 요청을 보냈어요. 상대가 승인하면 계산해요.');return}
       if(!await setWho(n0)){
@@ -13970,7 +13988,7 @@ async function wishStore(v){
  if(LG&&cash!=null)p.money.assets={나:{합계:sv}};
  if(db||window.FIREBASE_CONFIG?.apiKey){
   if(!LG){toast('계정 연결을 확인해 주세요. 돈 계산 없이 찾아 드릴게요.');return false}
-  try{p.who=['나','짝꿍'];const r=await db.doc('profile/couple').set({...p,at:Date.now(),by:me},{editor:true,createOnly:true,mine:'나'});if(r?.proposed&&!r.saved)return false;await setWho('나');for(let i=0;i<30&&!PRO;i++)await new Promise(q=>setTimeout(q,100));return !!PRO}
+  try{p.who=['나','짝꿍'];const r=await db.doc('profile/couple').set({...p,at:Date.now(),by:me},{editor:true,createOnly:true,mine:'나'});if(r?.blocked||(r?.proposed&&!r.saved))return false;await setWho('나');for(let i=0;i<30&&!PRO;i++)await new Promise(q=>setTimeout(q,100));return !!PRO}
   catch{toast('내 정보를 저장하지 못했어요. 돈 계산 없이 찾아 드릴게요.');return false}
  }
  WHO=['나','짝꿍'];store.set('hc-who',WHO);PRO=p;store.set('hc-pro',p);wlSync();return true
@@ -16916,8 +16934,10 @@ document.addEventListener('click',async ev=>{
     pfStep(step)
   }
   else if(b.dataset.pfx){
-    if(profileSaving||($('pf')?.dataset.unsaved&&!await window.X_ask('적던 내용을 저장하지 않고 닫을까요?','닫기')))return;
-    window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;store.set('hc-pfd',null);renderUs()}
+    if(profileSaving)return;
+    const pf=$('pf');if(pf&&pf.isConnected)keepDraft(pf);
+    window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;renderUs();
+    if(pf?.dataset.unsaved)window.X_toast?.('적던 내용은 이 휴대전화에 남아 있어요. 다시 열면 이어서 적을 수 있어요.')}
   else if(b.dataset.setgo){const k=b.dataset.setgo;OPEN.add(k);renderUs();const go=()=>{const d=document.querySelector(`details[data-k="${k}"]`);if(d){d.open=true;scrollTo(0,Math.max(0,d.getBoundingClientRect().top+scrollY-76))}};setTimeout(go,160);setTimeout(go,450)}
   else if(b.dataset.myed){if(tab==='us'&&!editPro)miWas=miStep();else if(!editPro)miWas='';clearTimeout(tt);$('toast').classList.remove('on');PFS=/^s\d$/.test(b.dataset.myed)?+b.dataset.myed[1]:0;editPro=true;OPEN.add('my-det');backToVs=tab==='apt'&&AVW==='rank'&&RK==='vs';backTab=tab==='apt'&&AVW==='list'?'apt':tab==='plan'||tab==='calc'?tab:'';if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
   else if(b.dataset.bopen){const d=document.querySelector(`#p-ben details[data-k="bf-${b.dataset.bopen}"]`);if(d){d.open=true;OPEN.add('bf-'+b.dataset.bopen);d.scrollIntoView({block:'start'})}}
@@ -17143,6 +17163,21 @@ document.addEventListener('submit',async ev=>{
       submit.textContent='저장 중…';enabled.forEach(el=>el.disabled=true);
       try{
         const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
+        if(result?.blocked){
+          keepDraft(form);
+          if(result.blocked==='pending'){
+            reportError('상대가 먼저 보낸 요청이 있어요. 그 요청을 확인해 처리하면 이어서 저장할 수 있어요. 입력한 내용은 그대로 두었어요.');
+            const st=form.querySelector('#pfStatus');
+            if(st&&!st.querySelector('#pfPendingGo')){
+              const go=document.createElement('button');go.type='button';go.id='pfPendingGo';go.className='btn';
+              go.style.cssText='margin-top:8px;border:0;min-height:46px;width:100%';
+              go.textContent='상대가 보낸 요청 확인하기';
+              go.onclick=()=>{try{keepDraft(form)}catch{}reviewChanges()};
+              st.append(go)
+            }
+          }else reportError('함께 쓰는 정보가 바뀌었어요. 입력한 내용은 그대로 두었어요. 잠시 뒤 다시 눌러 저장해 주세요.');
+          return
+        }
         pending=result?.proposed===true;part=!!result?.saved&&(pending||result.held)
       }catch(e){
         reportError(e?.message==='existing'||e?.message==='pending'?'승인 대기 중인 요청을 먼저 확인해 주세요. 이번 수정은 저장되지 않았어요.':
