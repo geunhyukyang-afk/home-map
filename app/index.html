@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.509.9aa0882ce52f';
+  const installed='v105.510.2dd0ff12c5e4';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8416,7 +8416,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.509';let isAdmin=false;
+const BUILD='v105.510';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10967,6 +10967,8 @@ function needPick(L=[]){
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-waykeep]')||!wayConfirm())return;TOPIDS=[];const y=scrollY;closePreview();render();scrollTo(0,y)});
 // 추천 카드의 말: "호가 P, KB시세 K일 때 필요한 내 돈". 대출은 호가와 KB시세 가운데 낮은 값으로 셈하고(aq), 필요한 돈은 호가에서 그 대출을 뺀다(needCash).
 // 대출을 아직 안 골랐으면 홈의 큰 숫자와 같이 한도까지로 셈하고 대출 금액을 함께 적는다. 확인 안 된 대출뿐이면 금액을 내지 않는다.
+// 운영자 결정(2026-12-26): 대출을 안 고른 사람에게도 홈과 추천 카드에서는 한도까지로 셈해 보이고, 그렇다고 금액 옆에 적는다. 직접 고르면 적지 않는다.
+const maxGuess=()=>wayPick()==null&&wayOf()==='',MAXSAY='대출을 한도까지 받을 때';
 function needAt(a,P,K){
  if(!(P>0)||!PRO||!knowsCash()||guessOn())return null;
  const q=aq(P,K||P,aCash(),a,false,a.ar),x=needCash(P,wayPick()??wayOf(),q.top);if(!x||x.ask)return {ask:1};
@@ -10979,7 +10981,7 @@ const needIn=a=>{const p=typedP(a),k=kbIn(a),P=p||priceSource(a).hi||0;return {p
 function needLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x)return '';
  return x.ask?'<p class="slimNeed"><b class="off">대출 자격을 확인해야 '+nb('알 수 있어요')+'</b></p>':
-  '<p class="slimIf">'+needWhen(a,v.p,v.k,v.P,v.name)+'</p><p class="slimNeed"><b>'+kr(x.n)+'</b> <span>필요해요</span> <i>참고용</i> <i>세금·복비 따로</i></p>'
+  '<p class="slimIf">'+needWhen(a,v.p,v.k,v.P,v.name)+'</p><p class="slimNeed"><b>'+kr(x.n)+'</b> <span>필요해요</span> <i>참고용</i>'+(x.loan&&maxGuess()?' <i>'+MAXSAY+'</i>':'')+' <i>세금·복비 따로</i></p>'
 }
 function needMore(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>';if(!x||x.ask)return '';
@@ -16359,7 +16361,7 @@ function doorsHome(recent,bar,search,note){
     calc=o?'<dl class="homeSum">'+row('가진 돈',kr(have))+row('먼저 뺄 돈'+(cut?'':' <small>결혼, 이사, 생활비</small>'),'<button type="button" class="link" data-hd="rsv" aria-haspopup="dialog">'+(cut?'− '+kr(cut):'정하기')+'</button>')+(cost>0?row('세금·복비','− '+kr(cost)):'')+(loan?row(wayOf()?'고른 대출':'대출 한도','+ '+kr(o.amt)):row('대출','없음'))+(left>0?row('남는 돈',kr(left)):'')+'</dl>':'',
     low=loan?Math.floor(P0*.95/500)*500:0,at=low?bidTop(low):null,
     st=firstSt(),chip=off||!o||kindNow()==='offi'||homeDebt()?'':st==='y'?'<button type="button" class="homeChip on" data-firstchip aria-haspopup="dialog">생애최초 적용</button>':st==='n'?'':'<button type="button" class="homeChip" data-firstchip aria-haspopup="dialog">생애최초 확인</button>';
-   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">살 수 있는 호가 · 참고용'+q+'</small><b>'+kr(mixTop.P)+'</b>'+(loan?'<p class="homeKb">'+nb('KB시세 '+kr(P0)+'일 때')+(at?.p&&!at.need?'<br>'+nb('KB시세 '+kr(low)+'이면')+' '+nb('호가 '+kr(at.p)+'까지'):'')+'</p>':'')+calc+'<span class="homeChips">'+chip+'<button type="button" class="homeChip" data-hd="calc" aria-haspopup="dialog">'+(off?'계산 보기':'대출 조절')+'</button><button type="button" class="homeChip" data-hd="ask" aria-haspopup="dialog">호가 확인</button></span></div>'+
+   return '<div class="homeTop"><div class="homeBig"><small class="homeHow">살 수 있는 호가 · 참고용'+q+'</small><b>'+kr(mixTop.P)+'</b>'+(loan?'<p class="homeKb">'+(maxGuess()?nb(MAXSAY)+' · ':'')+nb('KB시세 '+kr(P0)+'일 때')+(at?.p&&!at.need?'<br>'+nb('KB시세 '+kr(low)+'이면')+' '+nb('호가 '+kr(at.p)+'까지'):'')+'</p>':'')+calc+'<span class="homeChips">'+chip+'<button type="button" class="homeChip" data-hd="calc" aria-haspopup="dialog">'+(off?'계산 보기':'대출 조절')+'</button><button type="button" class="homeChip" data-hd="ask" aria-haspopup="dialog">호가 확인</button></span></div>'+
     cond+'</div>'};
  const slimCard=(a,i)=>{needRows.set(a.id,chosenRows[i]);const base=priceSource(a),same=base.day?base.rows.map(t=>t[2]):[],lo=Math.min(...same),hi=Math.max(...same),g=homeAge(a),k='sm-'+a.id,row=chosenRows[i];
    return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}">

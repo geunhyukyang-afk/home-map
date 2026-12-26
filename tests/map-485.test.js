@@ -276,15 +276,18 @@ test('월 부담만 바뀌어도 구 지도를 다시 그린다', () => {
 });
 
 test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, 참고용으로 적는다', () => {
-  const src = blockFrom('function needWhen(', 'function recNeedHTML(') + blockFrom('function needAt(', "document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]')");
+  const src = blockFrom('function needWhen(', 'function recNeedHTML(') + blockFrom('const maxGuess=', "document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]')");
   const run = (o = {}) => new Function('PRO', 'knowsCash', 'guessOn', 'aq', 'aCash', 'needCash', 'wayPick', 'wayOf', 'repay', 'usableCash', 'buyCost', 'MO', 'isOf', 'typedP', 'kbIn', 'priceSource', 'parseEok', 'AAP', 'priceSlot', 'kbEst', 'kr', 'batch', 'PM', 'won', 'esc',
     src + ';const a={id:1,ar:59};return {line:needLine(a),more:needMore(a),at:needAt(a,48000,45000)}')(
     {}, () => true, () => !!o.guess, (P, K) => ({ best: { amt: 0 }, every: [], top: o.top === null ? null : { amt: Math.min(P, K) * .7, law: Math.min(P, K) * .7 } }), () => 15000,
-    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => null, () => '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000 }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String);
+    (P, way, top) => top ? { n: P - top.amt, loan: top.amt } : { ask: 'lim' }, () => o.way === undefined ? null : o.way, () => o.way || '', () => 0, x => x, () => ({ sum: 700 }), () => ({}), () => false, () => o.p || 0, () => o.k || 0, () => ({ hi: o.none ? 0 : 46000 }), () => 0, {}, () => 'k', () => o.none ? 0 : 46000, n => Math.round(n) + '만', f => f(), () => '매달', String, String);
   const txt = r => r.line.replace(/<[^>]+>/g, '');
   let r = run({ p: 48000, k: 45000 });
   A.equal(Math.round(r.at.n), 16500); A.equal(Math.round(r.at.lack), 2200);
   A.ok(r.line.includes('호가 48000만') && r.line.includes('KB시세 45000만일 때') && r.line.includes('16500만') && r.line.includes('참고용') && r.line.includes('세금·복비 따로'));
+  // 대출을 안 골랐을 때만 한도까지로 셈했다고 적는다
+  A.ok(r.line.includes('대출을 한도까지 받을 때'));
+  for (const way of ['', 'amt', 'easy']) A.ok(!run({ p: 48000, way }).line.includes('한도까지'), way);
   // KB시세를 안 적었으면 단지 계산과 같이 최근 실거래와 같은 값일 때로 셈한다
   r = run({ p: 48000 }); A.ok(txt(r).includes('호가 48000만 · KB시세가 최근 실거래 46000만과 같을 때'));
   r = run({}); A.ok(txt(r).includes('호가·KB시세가 최근 실거래 46000만과 같을 때'));
@@ -298,7 +301,7 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
 
 test('홈의 큰 숫자: 참고용이라고 적고, 가진 돈에서 뺄 것을 빼고 대출을 더한 셈을 보인다', () => {
   const src = blockFrom(' const homeTop=()=>{', ' const slimCard=');
-  for (const t of ['살 수 있는 호가 · 참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '대출 한도', '남는 돈', 'have-cut-cost+(o.amt||0)-P0', 'bidTop(low)']) A.ok(src.includes(t), t);
+  for (const t of ['살 수 있는 호가 · 참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '대출 한도', '남는 돈', 'have-cut-cost+(o.amt||0)-P0', 'bidTop(low)', 'maxGuess()?nb(MAXSAY)']) A.ok(src.includes(t), t);
 });
 
 test('켜 둔 앱도 돌아오면 바로 새 판을 확인하되, 쓰다 만 글이 있으면 바꾸지 않는다', () => {
