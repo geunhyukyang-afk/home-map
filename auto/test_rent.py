@@ -2,6 +2,7 @@ import json,os,tempfile,unittest
 from datetime import datetime
 from pathlib import Path
 from identity import identify
+from lease import unsold
 from paging import ProviderError
 from rent import KST,collect,months,pack,publish,run
 NOW=datetime(2026,12,23,1,0,tzinfo=KST)
@@ -26,6 +27,19 @@ class Rent(unittest.TestCase):
         self.assertEqual(len(collect(ask,'11110','202612','r')),2);self.assertEqual(calls,[1,2])
     def test_other_district_is_refused(self):
         with self.assertRaises(ValueError):collect(lambda *a:page([row(sggCd='11140')]),'11110','202612','r')
+    def test_complexes_without_any_sale_are_marked(self):
+        with tempfile.TemporaryDirectory() as d:
+            hist,facts=Path(d)/'hist',Path(d)/'homes';facts.mkdir()
+            ref=lambda name:identify(('11110','가동','1-2',name),False,{})[1][:16]
+            homes={ref(n):['가동',n,y] for n,y in (('팔린단지',2000),('나 &amp; 다',2001),('휴먼시아1단지',2008),('새단지',2025),('작은집',2010),('이름만같은아파트',2005))}
+            (facts/'11110.json').write_text(json.dumps({'1111010100':['가동',[['1','작은집',1,1,30,'201001','','x']]]}))
+            def save(y,keys):(hist/str(y)).mkdir(parents=True,exist_ok=True);(hist/str(y)/'11110.json').write_text(json.dumps({k:[] for k in keys}))
+            for y in (2023,2024):save(y,['가동|1-2|팔린단지'])
+            save(2025,['가동|1-2|나 & 다','가동|9|이름만같은'])
+            save(2026,['가동|1-2|팔린단지']);self.assertEqual(unsold('11110',homes,2026,hist,facts),[ref('휴먼시아1단지')])
+            # 새해에 올해 파일이 아직 없어도 고르고, 지난 자료가 빠져 있으면 고르지 않는다.
+            (hist/'2026/11110.json').unlink();self.assertEqual(unsold('11110',homes,2026,hist,facts),[ref('휴먼시아1단지')])
+            (hist/'2024/11110.json').unlink();self.assertEqual(unsold('11110',homes,2026,hist,facts),[])
     def test_publish_waits_for_all_months_and_matches_sales_identity(self):
         with tempfile.TemporaryDirectory() as d:
             base,out=Path(d)/'a',Path(d)/'o'

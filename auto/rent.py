@@ -10,9 +10,11 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 if __package__:
     from .identity import identify
+    from .lease import unsold
     from .paging import ProviderError,parse
 else:
     from identity import identify
+    from lease import unsold
     from paging import ProviderError,parse
 
 KST=timezone(timedelta(hours=9))
@@ -125,7 +127,7 @@ def publish(now,codes,prior,base=Path('auto'),out=Path('app/rent')):
                 def save(path,homes,w,more={}):
                     data={k:[[area,pack(v,w)] for area,v in sorted(sizes.items())] for k,sizes in sorted(homes.items())}
                     path.write_text(json.dumps({**head,**more,'d':data},ensure_ascii=False,separators=(',',':')))
-                save(target,whole,3);save(target.with_name('m'+target.name),monthly,4,{'n':dict(sorted(names.items()))})
+                save(target,whole,3);save(target.with_name('m'+target.name),monthly,4,{'n':dict(sorted(names.items())),**({'q':unsold(code,names,now.year)} if kind=='r' else {})})
             if target.exists():done[kind]+=1
     (out/'index.json').write_text(json.dumps({'apt':done['r'],'villa':done['rv'],'office':done['ro'],'of':len(codes)}))
     return dict(done)
