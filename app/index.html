@@ -1673,7 +1673,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script><script src="reverse.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -3049,7 +3049,7 @@ window.alert=m=>{
     async set(data,options={}){
       if(!window.hcOwnsDevice?.())throw Error('session');
       const uid=ME.uid, base=revision, ref=profileRef(), pending=changeRef();
-      const next=window.hcRaw(JSON.parse(JSON.stringify({...data,by:uid})));let was={},done=next,saved=false,held=false;
+      const next=window.hcRaw(JSON.parse(JSON.stringify({...data,by:uid})));let was={},done=next,saved=false,held=false,queued=0,conflict=0,nothing=false;
       if(auth.currentUser?.uid!==uid)throw Error('account');
       const proposed=await fdb.runTransaction(async tx=>{
         const group=await tx.get(fdb.doc('couples/'+CID)),cur=await tx.get(ref);
@@ -3059,7 +3059,7 @@ window.alert=m=>{
           !samePair(group.data()?.members,options.restore.members)||
           stable(cur.data()||{})!==stable(options.restore.original)))throw Error('changed');
         if(old!==base||base===null||(options.createOnly&&cur.exists))throw Error('changed');
-        next._rev=old+1;was=cur.data()||{};
+        next._rev=old+1;was=cur.data()||{};saved=held=false;queued=0;conflict=0;nothing=false;done=next;
         if(group.data().members.length===1){tx.set(ref,next);return false}
         // 검색 조건은 각자 휴대폰에 남기고, 상대에게 승인을 묻지 않는다.
         if(options.automatic)throw Error('held');
@@ -3073,37 +3073,48 @@ window.alert=m=>{
           return true
         }
         const {own,ask}=splitCells(was,next,window.hcRaw(options.mine)||window.hcMyName?.()||'');
-        saved=held=false;done=next;
-        // 내가 보낸 요청이 남아 있으면 새 변경은 그 요청에 합쳐요. 남의 요청이 먼저 있으면 저장을 막되(아래 blocked), 적은 내용은 부른 곳이 그대로 둡니다.
+        if(!own.size&&!ask.size){nothing=true;return false}
+        // 기다리던 요청의 기준 번호(base)가 서버의 _rev와 어긋나면: 이번 변경은 저장하지 않고 충돌로 돌려줘요(저장 안 됐는데 저장됐다고 안내하지 않게).
+        if(d&&d.base!==old)throw Error('stale');
+        // 남의 요청이 먼저 있고 내가 바꾼 칸이 공동 칸뿐이면 저장을 막고(blocked), 적은 내용은 부른 곳이 그대로 둡니다.
         if(ask.size&&!own.size&&d&&other)throw Error('pending');
-        if(!own.size&&!ask.size)return false;
-        const live=!!d&&d.base===old;
         const now=own.size?{...cellPut(was,own),by:uid,at:next.at||Date.now(),_rev:old+1}:was;
         if(own.size){tx.set(ref,now);saved=true;done=now}
-        // 기다리던 요청은 지우지 않고 새 정보 위로 옮긴다. 방금 내가 직접 저장한 칸은 내 요청에서 뺀다.
-        const wait=live?cellDiff(was,d.next):new Map();
-        if(!other)for(const k of own.keys())wait.delete(k);
-        if(ask.size){if(other||d&&!live)held=true;else for(const [k,v] of ask)wait.set(k,v)}
+        // 기다리던 요청(내 것·상대 것)은 지우지 않고 새 정보 위로 옮긴다. 방금 내가 직접 저장한 칸은 요청에서 뺀다.
+        const wait=d?cellDiff(was,d.next):new Map();
+        for(const k of own.keys())wait.delete(k);
+        if(ask.size){
+          if(other){
+            // 상대가 보낸 요청이 남아 있으면: 겹치지 않는 공동 칸 변경은 그 요청에 함께 담아 보존하고, 같은 칸을 다르게 바꾼 것만 충돌로 알린다.
+            for(const [k,v] of ask){if(wait.has(k))conflict++;else{wait.set(k,v);queued++}}
+            held=conflict>0;
+          }else for(const [k,v] of ask)wait.set(k,v);
+        }
         const rev=now._rev||0,plan={...cellPut(now,wait),_rev:rev+1};
-        if(live){if(wait.size)tx.set(pending,{...d,base:rev,next:{...plan,by:d.next.by??d.author,at:d.next.at??next.at??0}});else tx.delete(pending)}
-        else if(ask.size&&!d)tx.set(pending,{author:uid,base:rev,created:FV().serverTimestamp(),next:{...plan,by:uid,at:next.at||Date.now()}});
+        if(wait.size){
+          if(other)tx.set(pending,{...d,base:rev,next:{...plan,by:d.next.by??d.author,at:d.next.at??next.at??0}});
+          else if(d)tx.set(pending,{...d,base:rev,next:{...plan,by:d.next?.by??uid,at:d.next?.at??next.at??Date.now()}});
+          else if(ask.size)tx.set(pending,{author:uid,base:rev,created:FV().serverTimestamp(),next:{...plan,by:uid,at:next.at||Date.now()}});
+        }else if(d)tx.delete(pending);
         if(!own.size)done=next;
-        return ask.size>0&&!held
+        return ask.size>0&&!held&&!other
       }).catch(e=>{
         // 상대가 먼저 보낸 요청 때문에 막히거나 서버 값이 달라졌을 때: 팝업으로 입력을 날리지 않고, 부른 곳이 입력을 그대로 둔 채 안내하도록 blocked를 돌려줘요.
         if(e?.message==='pending'||e?.message==='changed')return {blocked:e.message};
+        if(e?.message==='stale'||e?.message==='existing')return {blocked:e.message};
         throw e
       });
       if(proposed?.blocked)return {blocked:proposed.blocked,proposed:false,saved:false,held:false};
+      const mineReq=proposed===true;
       const parts=changed(was,done);
-      if(parts.length)act(proposed&&!saved?'ask':options.automatic?'cond':'info',parts);
-      if(proposed&&saved){const rest=changed(done,next);if(rest.length)act('ask',rest)}
-      if(proposed){
+      if(parts.length)act(mineReq&&!saved?'ask':options.automatic?'cond':'info',parts);
+      if(mineReq&&saved){const rest=changed(done,next);if(rest.length)act('ask',rest)}
+      if(mineReq){
         window.reviewPending=true;
         const b=$i('reviewChanges');if(b)b.textContent='상대 확인을 기다리고 있어요';window.hcPending?.();
         setTimeout(()=>{const note=$i('pendingNote');if(note)note.hidden=false},0)
       }
-      return {proposed,saved,held}
+      return {proposed:mineReq,saved,held,queued,conflict,nothing}
     }
   };
   // A file alone is never an account identifier. Bind the preview to this signed-in pair.
@@ -3244,14 +3255,18 @@ window.alert=m=>{
           const next=mergePair(original,data);
           if(new Blob([JSON.stringify(next)]).size>840000)throw Error('format');
           state.textContent='파일 속 이름  '+data.who.join(' · ')+'\n위 상대에게 두 사람의 소득과 모은 돈을 포함한 변경 내용을 보여 줍니다. 상대가 맞는지 확인해 주세요.';
-          button('상대에게 승인 요청',async()=>{
+          const send=async()=>{
             if(!active()||action.disabled)return;
             action.disabled=close.disabled=true;
             state.textContent='변경 요청을 저장하고 있어요.';
             try{
               const deadline=Date.now()+22000;
               const result=await timed(sharedDoc.set({...next,at:Date.now()},{editor:true,restore:{members,original,active:()=>active()&&Date.now()<deadline}}),22000);
-              if(!active()||!result.proposed)return;
+              if(!active())return;
+              // 막히거나 저장되지 않았을 때 '저장하고 있어요'에서 멈추지 않고, 까닭과 다음 단추를 바로 보여 준다.
+              if(result?.blocked==='pending'){state.textContent='상대가 먼저 보낸 요청이 있어요. 그 요청을 확인한 뒤 다시 시도해 주세요.';button('바꾸기 요청 확인',()=>{leave();reviewChanges()});return}
+              if(result?.blocked){state.textContent='저장되지 않았어요. 함께 쓰는 정보가 바뀌었어요. 최신 정보를 확인한 뒤 파일을 다시 선택해 주세요.';button('파일 다시 선택',choose);return}
+              if(!result?.proposed){state.textContent='저장되지 않았어요. 잠시 뒤 다시 시도해 주세요.';button('다시 시도',send);return}
               state.textContent='승인 요청을 보냈어요. 상대가 앱에서 함께 쓰는 정보 바꾸기 요청을 열고 승인하면 반영돼요.';
               label.textContent='';
               button('보낸 내용 확인',()=>{leave();reviewChanges()})
@@ -3259,8 +3274,9 @@ window.alert=m=>{
               if(!active())return;
               state.textContent='저장 결과를 확인하지 못했어요. 함께 쓰는 정보 바꾸기에서 요청 상태를 먼저 확인해 주세요.';
               button('바꾸기 요청 확인',()=>{leave();reviewChanges()})
-            }finally{close.disabled=false}
-          })
+            }finally{close.disabled=false;if(action.isConnected)action.disabled=false}
+          };
+          button('상대에게 승인 요청',send)
         }catch(e){
           if(!active())return;
           state.textContent=e.message==='different'?'기존 프로필과 파일 속 이름이 달라요. 현재 정보는 유지했어요.':e.xmsg||'이집볼까에서 내려받은 우리정보 JSON 파일을 확인해 주세요.';
@@ -3309,6 +3325,25 @@ window.alert=m=>{
     },()=>{note.hidden=true})
   }
   function stable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
+  // 저장 결과를 사실대로 말로 바꾼다. ① 내 칸만 저장·상대 요청에 합침(queued)·겹쳐 저장 안 됨(conflict) ② 기준 번호가 어긋남(stale)·서버 값 달라짐(changed)을 구분한다.
+  function saveSay(r,o={}){
+    if(!r)return o.fail||'저장되지 않았어요. 최신 정보를 확인한 뒤 다시 저장해 주세요.';
+    if(r.blocked){
+      if(r.blocked==='pending')return o.pending||'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.';
+      if(r.blocked==='stale')return o.stale||'저장되지 않았어요. 다른 기기에서 정보가 바뀌어 내 요청의 기준 번호가 맞지 않아요. 최신 정보를 확인한 뒤 다시 저장해 주세요.';
+      return o.changed||'저장되지 않았어요. 함께 쓰는 정보가 바뀌었어요. 최신 정보를 확인한 뒤 다시 저장해 주세요.';
+    }
+    const bits=[];
+    if(r.saved)bits.push(o.saved||'저장했어요.');
+    if(r.proposed)bits.push(o.proposed||'상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.');
+    if(r.queued>0)bits.push('함께 정한 값 '+r.queued+'개는 상대가 보낸 요청에 함께 담아 두었어요. 함께 쓰는 정보 바꾸기에서 확인하고 반영해 주세요.');
+    if(r.conflict>0)bits.push('함께 정한 값 '+r.conflict+'개는 상대가 보낸 요청과 겹쳐 저장되지 않았어요. 상대 요청을 확인한 뒤 다시 저장해 주세요.');
+    if(bits.length)return bits.join(' ');
+    if(r.nothing)return o.nothing||'바뀐 내용이 없어요.';
+    return o.fail||'저장되지 않았어요. 최신 정보를 확인한 뒤 다시 저장해 주세요.'
+  }
+  window.hcSaveSay=saveSay;
+  window.hcSaveBlockedSay=k=>saveSay({blocked:k});
   // What the partner reads before accepting: every changed value, in words, never raw keys or coordinates.
   const clean=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const wonText=n=>{
@@ -3549,7 +3584,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.485.f4f29d04574d';
+  const installed='v105.486.7acf5bcb307a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5046,6 +5081,7 @@ function subOut(){
  if(s.nh===''||s.fam===''||s.acct==='')return '<p class="subAsk">무주택 기간·부양가족 수·통장 가입기간을 고르면 예상 가점이 나와요.</p>';
  if(!window.HCSubScore)return '';
  const r=window.HCSubScore.score({noHouse:+s.nh,family:+s.fam,acct:+s.acct,spouse:s.spouse===''?null:+s.spouse});
+ if(!acctBirthOf())return `<p class="subParts">무주택 ${r.nohouse} + 부양가족 ${r.family} + 통장 ${r.acct}점 (고른 값 기준)</p><p class="subCut">생년월일 입력 시 미성년 한도 정확 반영 · 생년월일을 넣으면 청약통장의 미성년 기간 한도(2023년까지 2년, 2024년 이후와 합산 5년)까지 반영해 점수를 확정해요</p>`;
  return `<p class="subTotal"><b>최종 예상 청약 가점은 ${r.total}점입니다 (84점 만점)</b></p><p class="subParts">무주택 ${r.nohouse} + 부양가족 ${r.family} + 통장 ${r.acct}점</p><p class="subCut">당첨선 미확인 · 공고별 실제 커트라인은 청약홈 공고문에서 확인</p>`
 }
 function bookBody(w){
@@ -5090,11 +5126,18 @@ function acctJoinMonths(ym){
  const now=new Date(),n=(now.getFullYear()-y)*12+(now.getMonth()+1-mo);
  return n>=0?n:null
 }
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const acctBirthOf=()=>{const w=iAm()||WHO[0];return w?(PRO?.birth?.[w]||''):''};
 function acctJoinHTML(ym){
  const n=acctJoinMonths(ym);
  if(n==null)return ym?'<span class="acctHint">가입한 달을 확인해 주세요. 예: 2020-03</span>':'<span class="acctHint">가입한 달을 넣으면 가입 기간과 청약통장 가점(17점 만점)을 바로 계산해 드려요.</span>';
- const y=Math.floor(n/12),m=n%12,pt=window.HCSubScore?.acctPts?.(n/12)??0;
- return '<b>가입 기간 '+(y?y+'년 ':'')+(m||!y?m+'개월':'')+' → 청약통장 가점 '+pt+'/17점</b><small>'+esc(ym.replace('-','.'))+' 가입 · 6개월 미만 1점, 6개월~1년 2점, 1년 이상은 해마다 1점(15년 이상 17점)</small>'
+ const y=Math.floor(n/12),m=n%12,birth=acctBirthOf();
+ // 생년월일이 없으면 점수를 확정해 보이지 않는다(미성년 기간 한도를 알 수 없어서).
+ if(!birth)return '<b>가입 기간 '+(y?y+'년 ':'')+(m||!y?m+'개월':'')+'</b><small>생년월일 입력 시 미성년 한도 정확 반영 · 미성년 기간은 2023년까지 2년, 2024년 이후 기간과 합산해 5년까지만 인정해요(주택공급에 관한 규칙 제10조 제6항)</small>';
+ const r=window.HCSubScore?.acctFor?.({join:ym,birth,asOf:todayISO()});
+ if(!r)return '<b>가입 기간 '+(y?y+'년 ':'')+(m||!y?m+'개월':'')+'</b><small>생년월일과 가입한 달을 확인해 주세요.</small>';
+ const pt=r.pts,iy=Math.floor(r.months/12),im=r.months%12;
+ return '<b>인정 가입 기간 '+(iy?iy+'년 ':'')+(im||!iy?im+'개월':'')+' → 청약통장 가점 '+pt+'/17점</b><small>'+esc(ym.replace('-','.'))+' 가입'+(r.capped?' · 미성년 기간 한도 적용':'')+' · 미성년 기간은 2023년까지 2년, 2024년 이후와 합산해 5년까지만 인정(주택공급에 관한 규칙 제10조 제6항) · 6개월 미만 1점, 1년 이상은 해마다 1점(15년 이상 17점)</small>'
 }
 document.addEventListener('input',e=>{
  const j=e.target.closest?.('[data-bookjoin]');if(!j)return;
@@ -5128,9 +5171,9 @@ async function saveAcctJoin(field,w,ym){
  try{
   const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
   if(!current())return;
-  if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
-  else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':'가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.');
-  else toast('저장했어요.')
+  if(result?.blocked||result?.proposed||result?.held||result?.queued||result?.conflict||result?.nothing||!result?.saved){
+    toast(window.hcSaveSay(result,{saved:'저장했어요.',proposed:'가입한 달은 상대가 확인하면 바뀌어요. 확인 전까지 지금 값으로 계산해요.'}))
+  }else toast('저장했어요.')
  }catch(e){
   if(!current())return;
   restore();
@@ -5253,7 +5296,7 @@ function proForm(){
    <label class="pf">현 회사 입사일<input name="join-${w}" type="date" value="${p.join?.[w]||''}"><small class="duration">${serviceLength(p.join?.[w])}</small></label>
    <label class="pf">청약통장 가입한 달<input name="acct-${w}" type="month" value="${p.acct?.[w]||''}"></label>
    <label class="pf">청약통장에 마지막으로 넣은 달<input name="acctPaid-${w}" type="month" value="${p.acctPaid?.[w]||''}"></label>${p.acctPaid?.[w]&&(Date.now()-new Date(p.acctPaid[w]+'-01'))/2592e6>3?`<p class="acctLate">${cut1('납입이 밀려 있어요. 공공분양은 넣은 횟수와 금액으로 순위를 매겨요.','청약통장 납입')}</p>`:''}
-   <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`)}${recordFields(w)}`).join('')||LK,
+   <label class="ck"><input type="checkbox" name="sme-${w}"${m.sme?.[w]?' checked':''}>중소·중견기업에 다녀요</label>`)}${recordFields(w)}`).join('')+jobStartHTML()||LK,
   mine.map(w=>`${mine.length>1?`<b style="margin-top:4px">${w}</b>`:''}
    ${jobChoice("-"+w,!!p.noJob?.[w])}<label class="pf workSearch">직장 위치<input name="work-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.work?.[w]||'')}" placeholder="${window.KAKAO_JS_KEY?'회사 이름이나 주소로 검색':'예: 용인 처인구 이동읍'}"><button type="button" class="workLookup" data-office-search>근무지 검색</button></label><small class="officeHint" role="status" hidden></small>
    <label class="pf">지금 사는 곳<input name="home-${w}" ${window.KAKAO_JS_KEY?'':'list="pls" '}autocomplete="off" value="${esc(p.home?.[w]||'')}" placeholder="예: 성남 수정구 신흥동"></label><p class="zeroHelp">동까지만 저장해요.</p>
@@ -5358,9 +5401,11 @@ async function opinionSave(p,button,msg,done){
   try{
     const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
-    if(result?.blocked){opinionIssue(button,result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
+    if(result?.blocked){opinionIssue(button,window.hcSaveSay(result));return}
     done(result?.proposed===true&&!result.saved);if(!editPro)render();
-    if(!result?.proposed||result.saved||!svSubmitted)toast(result?.proposed&&!result.saved?'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.':msg)
+    if(result?.queued||result?.held||result?.conflict)toast(window.hcSaveSay(result,{saved:msg}));
+    else if(result?.nothing)toast('바뀐 내용이 없어요.');
+    else if(!result?.proposed||result.saved||!svSubmitted)toast(result?.proposed&&!result.saved?'변경 요청을 보냈어요. 승인 전까지 기존 정보로 계산해요.':msg)
   }catch(e){
     if(!current())return;
     opinionIssue(button,['pending','existing'].includes(e?.message)?held:
@@ -5489,6 +5534,8 @@ function refreshStaleProfile(f){
  }
  return true
 }
+// 임시값이 서버 최신 정보보다 오래됐는지: 기준 번호(_rev)가 다르거나, 번호를 모르면 적은 뒤 서버가 바뀌었으면 오래된 것으로 본다.
+const draftStale=(saved,revNow,atNow)=>!!saved&&(saved.rev!=null&&revNow!=null?saved.rev!==revNow:(saved.baseAt!=null&&atNow>0&&atNow>Number(saved.baseAt)));
 function keepDraft(f){
  if(!f?.isConnected||f.getAttribute('aria-busy')==='true')return;
  try{
@@ -5509,7 +5556,7 @@ function keepDraft(f){
    localStorage.removeItem(formDraftKey(f));delete f.dataset.unsaved;
    draftHint(f,window.hcGuest?.()?'':'입력 내용은 이 기기에 임시 저장돼요');return true
   }
-  const item={scope,at:Date.now(),values,places};if(f.id==='pf')item.funds=funds;
+  const item={scope,at:Date.now(),values,places,rev:profileRevision>0?profileRevision:null,baseAt:PROM?.at||0};if(f.id==='pf')item.funds=funds;
   localStorage.setItem(formDraftKey(f),JSON.stringify(item));
   f.dataset.unsaved='1';window.homeChanged=true;
   draftHint(f,'이 휴대전화에 임시 저장했어요');return true
@@ -5525,6 +5572,11 @@ function fillDraft(f){
   if(!Object.hasOwn(saved,'scope')||scope!==saved.scope)return;
   if(!Number.isFinite(saved.at)||saved.at>Date.now()||!saved.values||typeof saved.values!=='object'||Array.isArray(saved.values))return;
   if(Date.now()-saved.at>86400000){store.set(key,null);return}
+  // 두 기기에서 편집할 때: 임시값을 적은 뒤 서버 정보가 바뀌었으면(기준 번호·시각 대조) 오래된 임시값으로 최신값을 말없이 덮지 않는다.
+  if(draftStale(saved,profileRevision>0?profileRevision:null,PROM?.at||0)){
+    store.set(key,null);delete f.dataset.unsaved;window.homeChanged=false;
+    draftHint(f,'다른 기기에서 정보가 바뀌어 적던 내용을 불러오지 않았어요. 최신 내용을 확인해 주세요.');return
+  }
   const values=saved.values;
   let restored=false;
   for(const el of draftFields(f)){
@@ -5578,7 +5630,7 @@ function goalHTML(){
   const note=pc.n&&funded?'':`<p class="recordNote">${pc.n?'모은 돈이 없어도':funded?'소득이 없어도':'소득과 모은 돈이 없어도'} 가계부와 카드 내역을 관리할 수 있어요.</p>`;
   return `<details class="more rbd" data-k="my-rb"${OPEN.has('my-rb')?' open':''}><summary>예비자금과 생활비 ${chip}</summary><div class="mb">
    ${note}${funded?reserves:''}${monthly}
-   ${funded&&pc.n?`<p class="nt" style="margin-top:8px">생활비의 빈칸은 추정값이에요 · 내 돈으로 ${won(mb)}까지</p>`:''}${flowHTML(pc.L)}${funded?'':reserves}</div></details>`}
+   ${funded&&pc.n?`<p class="nt" style="margin-top:8px">생활비의 빈칸은 추정값이에요 · 내 돈으로 ${won(mb)}까지</p>`:''}${flowHTML(pc.L)}${funded?'':reserves}${jobStartHTML()}${reverseCard({})}</div></details>`}
 
 function admBtn(){document.body.classList.toggle('isAdm',!!isAdmin);const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
 // 마이정보: 흩어져 있던 것을 한 카드의 일곱 줄로 모은다. 모두 접어 두고, 누른 줄 하나만 열린다.
@@ -6624,9 +6676,10 @@ async function saveMyAction(b){
   const result=shared?await scope.doc('profile/couple').set({...next,by:uid,at:Date.now()},{editor:true}):null;
   if(!current())return;
   if(result?.blocked){if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
-    issue(personalSaved?'내 지출에만 저장됐어요. 함께 쓰는 정보는 상대가 먼저 보낸 요청을 확인한 뒤 다시 저장해 주세요.':result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요.':'함께 쓰는 정보가 바뀌었어요. 다시 저장해 주세요.');return}
+    issue(personalSaved?'내 지출에만 저장됐어요. 함께 쓰는 정보는 상대가 먼저 보낸 요청을 확인한 뒤 다시 저장해 주세요.':window.hcSaveSay(result));return}
   if(mine&&input===SPM){SPM=null;if(tab==='us'&&!editPro)renderUs()}
-  if(result?.proposed&&!result.saved)toast('승인 요청을 보냈어요. 승인 후 반영돼요.');
+  if(result&&(result.proposed||result.queued||result.held||result.conflict))toast(window.hcSaveSay(result,{saved:b.dataset.shareone?'저장했어요. 상대에게 보여요.':shared?'저장했어요.':'내 지출 기록에만 저장됐어요.',proposed:'승인 요청을 보냈어요. 승인 후 반영돼요.'}));
+  else if(result?.nothing)toast('바뀐 내용이 없어요.');
   else toast(b.dataset.shareone?'상대에게 보여요. 이제 상대가 내 소득·직장 정보를 볼 수 있어요.':shared?'저장했어요.':'내 지출 기록에만 저장됐어요.');
   if(b.dataset.shareone)rq()
  }catch(e){
@@ -8236,7 +8289,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.485';let isAdmin=false;
+const BUILD='v105.486';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8964,7 +9017,7 @@ function calcRun(){
  if(!price.value.trim()&&!message){
    if(extra?.debtPending)$('debtScope').textContent='가격을 입력해야 이 기기에 저장돼요.';
    err.hidden=true;err.textContent='';
-   el.innerHTML=b&&reachHTML(true)+calcPicks()||'<p class="empty">'+(b?'계산할 분양가나 매매가를 입력하세요.':'계산할 전세 보증금을 입력하세요.')+'</p>';return
+   el.innerHTML=((b&&reachHTML(true)+calcPicks())||'<p class="empty">'+(b?'계산할 분양가나 매매가를 입력하세요.':'계산할 전세 보증금을 입력하세요.')+'</p>')+(b?reverseCard({P:0,ar:window.XB_AR?.()||null,site:calcSite(0,window.XB_AR?.()||null),years:+($('c-term')?.value)||30}):'');return
  }
  if(!message&&extra&&!extra.commit())message='조건을 저장할 수 없어 계산을 멈췄어요. 기기 저장 공간과 다른 창의 변경을 확인하세요.';
  if(message&&extra?.debtPending)$('debtScope').textContent='바꾼 매달 내는 돈은 아직 저장되지 않았어요.';
@@ -8976,8 +9029,151 @@ function calcRun(){
  if(pick&&origin)origin.textContent=read+' · '+pick.n+' 최근 신고 실거래';
  el.innerHTML=(b?calcPicks(pick):'')+`<div class="calcIntro">${pick?'<b class="calcName">'+esc(pick.n)+'</b>':''}${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.free?'대출 없이 계산':q.best.cashOnly?'대출 미반영':q.best.guess?'연봉을 뺀 참고용 예상 대출. 연봉과 갚고 있는 대출을 입력하면 정확해져요':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'면적 미입력 · 85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first,!!calcSite(P,ar).office).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
   +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+(tryLoan?loanTryHTML(q,known,y):'')+SL('calc-res',CK,P,cash,y,ar)
-  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(known&&q.best.cashOnly&&q.best.gap<0)+taxHTML(P,ar)+'<div class="calcReal"><p class="nt">앱에는 신고된 실거래만 있어요. KB시세와 호가는 직접 확인하세요.</p>'+priceLinks(null)+'</div>':'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
+  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(known&&q.best.cashOnly&&q.best.gap<0)+taxHTML(P,ar)+'<div class="calcReal"><p class="nt">앱에는 신고된 실거래만 있어요. KB시세와 호가는 직접 확인하세요.</p>'+priceLinks(null)+'</div>':'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>')+(b?reverseCard({P,ar,site:calcSite(P,ar),years:y}):'');
 }
+// ── 역산 안전표 · 예비비 빼고 계산 (v105.486) ──
+// KB시세·호가를 몰라도, 총 보유 현금에서 예비비를 먼저 빼고(C) 내 실제 조건의 대출(loan.js offers)으로 거꾸로 계산한다.
+// 고정 LTV(70% 등)를 쓰지 않는다. 연봉·조건이 비면 계산하지 않고 안내만 한다.
+const REVKEY='hc-rev';
+let REV=(()=>{try{const v=JSON.parse(localStorage.getItem(REVKEY)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return{}}})();
+function revSave(){try{localStorage.setItem(REVKEY,JSON.stringify(REV))}catch{}}
+const revVal=v=>{const n=readMan(String(v??'').trim());return n!=null&&n>=0?n:0};
+const revCash=()=>REV.cash!=null?Math.max(0,+REV.cash||0):(PRO?aCash():0);
+const revManual=()=>{const r=REV.r||{};return {life:revVal(r.life),wedding:revVal(r.wedding),furniture:revVal(r.furniture),move:revVal(r.move),firstInterest:revVal(r.firstInterest)}};
+function revTaxFee(P,ctx){try{const site=ctx?.site||{zone:calcZone()};const c=buyCost(Math.max(0,Math.round(P||0)),ctx?.ar??null,!!MO().first,!!site.office,site);return Math.max(0,Math.round(c?.sum||0))}catch{return 0}}
+function revC(ctx,P){const man=revManual(),cash=revCash(),taxFee=REV.tax===false?0:revTaxFee(P||ctx?.P||ctx?.K||50000,ctx);const r=HCReverse.cashForHome({cash,...man,taxFee});return {...r,taxFee}}
+function revLctx(ctx){
+  if(!PRO)return null;
+  const hasInc=WHO.some(w=>(+PRO.inc?.[w]||0)>0);
+  if(!hasInc||guessOn())return null;
+  const site=ctx?.site||{zone:calcZone()},inc=PRO.inc||{},m=MO(),ar=Number(ctx?.ar);
+  return {area:ar>0?ar:null,zone:site.zone||'cap',sg:site.sg,villa:!!site.villa,office:!!site.office,years:+ctx?.years||30,first:!!m.first,hold:holdSt(m),couple:jointLoan(),wed:jointLoan()&&ourDates.reg?.()!=='over',deduct:ROOMCUT,...kidArg(),people:WHO.map((w,i)=>({w,inc:inc[w]||0,age:age(w),net:worthOf(w,i)})),debt:window.XB_DEBT?.()||0,debts:window.XB_DEBTS?.()||[],bankRate:BK[1],bankNote:BK[0],day:dayNow()}
+}
+function revResultHTML(ctx){
+  const cash=revCash(),refP=Math.max(0,+ctx?.P||0),refK=Math.max(0,+ctx?.K||0);
+  const C=revC(ctx,refP||refK||50000),out=[];
+  out.push('<div class="revC"><span>총 보유 현금</span><b>'+kr(cash)+'</b></div>');
+  out.push('<div class="revC"><span>먼저 뺄 예비비'+(C.taxFee?' (세금·복비 추정 포함)':'')+'</span><b>− '+kr(C.cut)+'</b></div>');
+  out.push('<div class="revC tot"><span>집값에 쓸 진짜 내 돈 (C)</span><b>'+kr(C.usable)+'</b></div>');
+  const lctx=revLctx(ctx);
+  if(!lctx){
+    out.push('<p class="revWarn">연봉·조건을 넣으면 내 실제 대출 한도·LTV 기준으로 역산돼요.</p>');
+    out.push('<p class="nt revEx">예) '+esc(HCReverse.EXAMPLE)+' (예시일 뿐 · 내 조건은 연봉·지역·생애최초·부채를 넣으면 loan.js가 계산해요)</p>');
+    out.push('<button type="button" class="goRide" '+(PRO?'data-myed="s0"':'data-start-home')+'>연봉·조건 입력하기</button>');
+    return out.join('')
+  }
+  const Cfn=P=>revC(ctx,P).usable;
+  const rowsK=HCReverse.kbRows(refK||refP||0);
+  let any=false;const trs=[];
+  for(const K of rowsK){
+    const r=HCReverse.maxAskForK(lctx,K,Cfn);if(!r)continue;
+    if(r.loan>0)any=true;
+    const o=r.o;
+    trs.push('<tr'+(refK&&K===refK?' class="on"':'')+'><th scope="row">'+kr(K)+'</th><td><b>'+kr(r.P)+'</b>'+(r.pricedDown?' <i class="revDn">살 값이 KB보다 낮음</i>':'')+'</td><td>'+kr(r.loan)+(o?' <small>'+esc(o.n)+' · LTV '+Math.round((o.ltv||0)*100)+'% · 연 '+o.r+'%</small>':' <small>대출 없음</small>')+'</td></tr>')
+  }
+  if(!any){
+    const whys=HCReverse.whyList(lctx,refP||refK||50000,refK||refP||50000);
+    out.push('<p class="revWarn">지금 조건으로는 받을 수 있는 대출이 없어요. 현금만으로는 최대 호가 '+kr(C.usable)+'까지예요.</p>');
+    if(whys.length)out.push('<p class="nt">'+whys.slice(0,3).map(esc).join(' · ')+'</p>');
+  }else{
+    out.push('<p class="sec revSec">① KB시세별 살 수 있는 최대 호가 <small>실제 대출 한도(loan.js) 기준</small></p>');
+    out.push('<table class="revTab"><caption>KB시세별 살 수 있는 최대 호가</caption><thead><tr><th scope="col">KB시세</th><th scope="col">최대 호가</th><th scope="col">대출</th></tr></thead><tbody>'+trs.join('')+'</tbody></table>')
+  }
+  const ask=REV.ask!=null?Math.max(0,+REV.ask||0):refP;
+  if(ask>0){
+    const m=HCReverse.minKbForP(lctx,ask,Cfn);
+    if(m.cashEnough)out.push('<p class="revSay"><b>호가 '+kr(ask)+'</b>는 내 돈 '+kr(C.usable)+'만으로 살 수 있어요. KB시세는 필요 없어요.</p>');
+    else if(!m.ok)out.push('<p class="revWarn"><b>대출 한도 부족</b> · 현금 '+kr(m.shortage)+' 더 필요</p><p class="nt">호가 '+kr(ask)+' · 필요 대출 '+kr(m.need)+' · 최대 대출 '+kr(m.cap)+(m.o?' ('+esc(m.o.n)+' LTV '+Math.round((m.o.ltv||0)*100)+'%)':'')+'</p>');
+    else out.push('<p class="revSay"><b>호가 '+kr(ask)+' → 최소 필요 KB시세 '+kr(m.K)+'</b></p><p class="nt">필요 대출 '+kr(m.need)+' ÷ LTV '+Math.round((m.o?.ltv||0)*100)+'%'+(ROOMCUT&&m.o?.cut?' (+ 방 공제 '+kr(m.o.cut)+')':'')+' · '+esc(m.o?.n||'')+' · 연 '+(m.o?.r??'')+'% · 실제 대출 '+kr(m.loan)+(m.o?.less!=null&&m.o.less<m.loan?' · 방 공제를 빼는 은행이면 한도 '+kr(m.o.less)+'까지':'')+'</p>');
+  }
+  const tp=Math.max(0,+REV.tp||0),tk=Math.max(0,+REV.tk||0);
+  if(tp>0&&tk>0){
+    const h=HCReverse.houseAt(lctx,tp,tk,Cfn);
+    out.push('<p class="revSay"><b>호가 '+kr(tp)+' · KB시세 '+kr(tk)+'</b> → 대출 '+kr(h.loan)+(h.o?' ('+esc(h.o.n)+' '+Math.round((h.o.ltv||0)*100)+'%)':'')+' → 필요한 내 돈 '+kr(Math.max(0,tp-h.loan))+' → '+(h.gap>=0?'<b>'+kr(h.gap)+' 남아요</b>':'<b>'+kr(-h.gap)+' 부족해요</b>')+'</p>')
+  }
+  out.push('<p class="nt revEx">예) '+esc(HCReverse.EXAMPLE)+' · 고정 LTV를 쓰지 않고 연봉·혼인·생애최초·지역·기존 부채·방공제·만기·면적으로 offers()가 돌린 상품별 LTV·한도·금리를 써요'+(C.taxFee?' · 세금·복비 추정 '+kr(C.taxFee):'')+'. 실제 한도는 금융회사 심사로 정해져요.</p>');
+  return out.join('')
+}
+let revSeq=0;
+function reverseCard(ctx={}){
+  if(!PRO)return '';
+  const id='rev'+(++revSeq),R=REV.r||{},open=OPEN.has('rev-calc');
+  const v=k=>R[k]!=null&&R[k]!==''?R[k]:'';
+  const ctxj=esc(JSON.stringify({P:+ctx.P||0,K:+ctx.K||0,ar:ctx.ar??null,site:ctx.site||null,years:+ctx.years||0}));
+  return `<details class="more revCalc" data-k="rev-calc" data-revid="${id}" data-revctx="${ctxj}"${open?' open':''}><summary>역산 안전표 · 예비비 빼고 계산</summary><div class="mb">
+   <p class="nt revLead">KB시세·호가를 몰라도 돼요. 총 보유 현금에서 예비비를 먼저 빼고(C), 내 연봉과 조건으로 실제 대출 한도를 돌려 KB시세별 살 수 있는 호가와 호가별 최소 KB시세를 거꾸로 계산해요.</p>
+   <div class="revIn">
+    <label>총 보유 현금<input data-rev="cash" inputmode="numeric" value="${REV.cash!=null?REV.cash:''}" placeholder="${aCash()||'예: 23000'}"></label>
+    <label>생활비 비상금<input data-rev="r.life" inputmode="numeric" value="${v('life')}" placeholder="0"></label>
+    <label>결혼·가전비<input data-rev="r.wedding" inputmode="numeric" value="${v('wedding')}" placeholder="0"></label>
+    <label>이사·인테리어비<input data-rev="r.move" inputmode="numeric" value="${v('move')}" placeholder="0"></label>
+    <label>초도 이자<input data-rev="r.firstInterest" inputmode="numeric" value="${v('firstInterest')}" placeholder="0"></label>
+   </div>
+   <div class="revRow"><button type="button" class="chip sm" data-revfill>추천값 넣기</button><label class="revTaxck"><input type="checkbox" data-rev="tax"${REV.tax===false?'':' checked'}> 세금·복비 추정 자동으로 빼기</label></div>
+   <div class="revAsk"><label>호가별 최소 KB시세를 볼 호가 <input data-rev="ask" inputmode="numeric" value="${REV.ask!=null?REV.ask:(ctx.P||'')}" placeholder="예: 60000">만</label></div>
+   <div class="revTest"><label>직접 넣어 보기 · 호가 <input data-rev="tp" inputmode="numeric" value="${REV.tp!=null?REV.tp:''}" placeholder="예: 60000">만</label><label>KB시세 <input data-rev="tk" inputmode="numeric" value="${REV.tk!=null?REV.tk:''}" placeholder="예: 50000">만</label></div>
+   <div class="revOut">${open?revResultHTML(ctx):'<p class="nt">펼치면 내 조건으로 계산해요.</p>'}</div>
+  </div></details>`
+}
+function revReadInput(name,el){
+  const raw=String(el.value??'').trim();
+  const setNum=(obj,k)=>{if(!raw)delete obj[k];else{const n=readMan(raw);if(n!=null){if(n>0)obj[k]=n;else delete obj[k]}}};
+  if(name==='tax')REV.tax=!!el.checked;
+  else if(name==='cash'){if(!raw)delete REV.cash;else{const n=readMan(raw);if(n!=null)REV.cash=n}}
+  else if(name==='ask'||name==='tp'||name==='tk')setNum(REV,name);
+  else if(name.startsWith('r.')){REV.r=REV.r||{};setNum(REV.r,name.slice(2))}
+  revSave()
+}
+function refreshRev(root){
+  const out=root.querySelector('.revOut');if(!out)return;
+  let ctx={};try{ctx=JSON.parse(root.dataset.revctx||'{}')}catch{}
+  out.innerHTML=revResultHTML(ctx)
+}
+document.addEventListener('input',e=>{
+  const t=e.target.closest?.('[data-rev]');if(!t)return;
+  revReadInput(t.dataset.rev,t);
+  const root=t.closest('.revCalc');if(root&&root.open)refreshRev(root)
+});
+document.addEventListener('change',e=>{
+  const t=e.target.closest?.('[data-rev]');if(!t||t.type!=='checkbox')return;
+  revReadInput(t.dataset.rev,t);
+  const root=t.closest('.revCalc');if(root&&root.open)refreshRev(root)
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.revCalc')&&d.open)refreshRev(d)},true);
+document.addEventListener('click',e=>{
+  const f=e.target.closest?.('[data-revfill]');if(!f)return;
+  // 추천값: 앱의 예비자금 기준(결혼식·혼수·이사·비상금)과 월 생활비 3개월. 필요 없으면 지워도 된다.
+  const R={};
+  try{const L=livEst().v;R.life=Math.round((L||0)*3)}catch{}
+  try{const x=rsvOf();const am=k=>{const y=x.find(z=>z.k===k);return y?Math.round(y.amt||y.def||0):0};R.wedding=am('wed')+am('furn');R.move=am('inte');if(!R.life)R.life=am('emg')}catch{}
+  // 초도 이자: 첫 6개월 이자 어림 — 지금 조건으로 빌릴 수 있는 한도의 6개월분
+  try{const root=f.closest('.revCalc');let ctx={};try{ctx=JSON.parse(root?.dataset.revctx||'{}')}catch{}const lctx=revLctx(ctx);if(lctx){const K=+ctx.K||+ctx.P||50000;const r=HCReverse.maxAskForK(lctx,K,P=>revC(ctx,P).usable);R.firstInterest=r&&r.loan?Math.round(r.loan*(r.o?.r||BK[1])/1200*6):0}}catch{}
+  REV.r={...R};revSave();
+  const root=f.closest('.revCalc');
+  if(root){root.querySelectorAll('[data-rev^="r."]').forEach(inp=>{const k=inp.dataset.rev.slice(2);inp.value=REV.r[k]!=null?REV.r[k]:''});if(root.open)refreshRev(root)}
+  toast('추천값을 넣었어요. 필요 없으면 지워도 돼요.')
+});
+// 단지·추천 카드에서 역산 안전표를 바로 연다: 계산기로 옮겨 그 호가를 채우고 카드를 펼친다.
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-revopen]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const P=Math.max(0,+b.dataset.revopen||0);
+  if(b.dataset.revzone)store.set('hc-zone',b.dataset.revzone);
+  if(P>0){REV.ask=P;revSave()}
+  OPEN.add('rev-calc');
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  tab='calc';CK='buy';store.set('hc-tab',tab);store.set('hc-ck',CK);
+  render();scrollTo(0,0);
+  if(P>0){const pr=$('c-price');if(pr){pr.value=priceIn(P);pr.dataset.manual='true';calc2()}}
+  requestAnimationFrame(()=>{const d=document.querySelector('#p-calc details.revCalc');if(d){d.open=true;refreshRev(d);d.scrollIntoView({block:'start'})}})
+});
+// 이직·입사 초기 1줄 안내 카드 (소득 입력 화면·예산 보기)
+const jobStartHTML=()=>`<details class="more jobStart" data-k="job-start"${OPEN.has('job-start')?' open':''}><summary>이직·입사 초기라면?</summary><div class="mb">
+ <p>현 직장에 <b>1개월 이상</b> 다닌 사람은 급여명세서로 <b>일할 연환산</b>한 소득을 인정받을 수 있어요.</p>
+ <p><b>정규직(상시소득)은 10% 차감 예외</b>가 있어요. <b>전 직장 소득은 인정되지 않아요.</b> 연환산 한도를 넘으면 초과 주의가 필요해요.</p>
+ <p><b>준비 서류 3종</b> · 건강보험자격득실확인서 · 재직증명서 · 급여명세서</p>
+ <p class="nt">출처: HUG·한국주택금융공사 공식 기준 · 실제 승인은 취급 은행 심사로 확인하세요.</p>
+</div></details>`;
 // ── 계획: 혼인신고 시점과 저축에 따라 살 수 있는 값 ──
 const LWED=[['done','혼인신고 함'],['6','6개월 안'],['12','1년 안'],['24','2년 안'],['','미정']];
 const lifeOf=()=>MO().life||{};
@@ -9149,8 +9345,11 @@ async function saveLife(patch,field){
   try{
     const result=await scope.doc('profile/couple').set({...next,at:Date.now(),by:uid},{editor:true});
     if(!current())return;
-    if(result?.blocked)toast(result.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 값은 그대로 두었어요.':'함께 쓰는 정보가 바뀌었어요. 입력한 값은 그대로 두었어요. 다시 저장해 주세요.');
-    else if(result?.proposed||result?.held)toast(result.held&&result.saved?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':result.held?'상대가 보낸 정보를 먼저 확인해 주세요.':(patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.'));
+    if(result?.blocked)toast(window.hcSaveSay(result));
+    else if(result?.held||result?.queued||result?.conflict||result?.proposed||result?.nothing||!result?.saved){
+      const ok=patch.money&&'kidN' in patch.money&&Object.keys(patch.money).length===2?'함께 보는 정보라 상대에게 물었어요. 확인 전까지 지금 답으로 계산해요.':'함께 정한 금액이라 상대에게 물었어요. 확인 전까지 지금 예산으로 계산해요.';
+      toast(window.hcSaveSay(result,{saved:'저장했어요.',proposed:ok}));
+    }
     else if($('homeDlg')?.dataset.kind!=='calc')toast('저장했어요.') // 대출을 고르는 창은 바뀐 숫자가 답이라 숫자를 가리는 알림을 띄우지 않는다.
   }catch(e){
     if(!current())return;
@@ -10658,10 +10857,11 @@ function areaSheetBody(L,sd,areas){
 // 추천 매물 카드 한 장 (지도 시트 기본 카드)
 function recCardHTML(row,i){
  const {a,c}=row;
- return '<button type="button" class="mapRecCard" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+esc(homeFile(a))+'">'+
+ return '<div class="mapRecWrap"><button type="button" class="mapRecCard" data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'" data-ff="'+esc(homeFile(a))+'">'+
   '<span class="mrTop"><i class="mrRank">'+(i+1)+'위</i><b class="mrName">'+esc(a.n)+tyTag(a)+'</b><strong class="mrPrice">'+kr(c.P)+'</strong></span>'+
   '<small class="mrMeta">'+esc(rgT(a))+' · 전용 '+arT(a)+' · '+esc(mapPriceLabel(a))+'</small>'+
-  recNeedHTML(a,c)+'</button>'
+  recNeedHTML(a,c)+'</button>'+
+  '<button type="button" class="revMini" data-revopen="'+Math.round(c.P||0)+'" data-revzone="'+esc(HMLoan.zone(a.sg))+'" data-revar="'+esc(String(a.ar||''))+'" data-revk="'+Math.round(kbIn(a)||0)+'">역산 안전표 · 예비비 빼고 계산 ›</button></div>'
 }
 // 추천 매물 카드의 돈 3줄: ① 최소 잔여금 = 호가 − (KB시세 × 대출%) ② 대출 덜 나오면 더 필요한 돈 ③ 세금·복비 별도
 // 계산식(loan.js·tax.js·rules.js)은 그대로 두고, 이미 계산한 q(대출 한도·LTV)를 화면에 풀어 적기만 한다.
@@ -12615,9 +12815,11 @@ async function startSave(f){
     try{
       const r=await scope.doc('profile/couple').set({...p,at:Date.now(),by:uid},{editor:true,createOnly:true,mine:n0});
       if(!valid())return;
-      if(r?.blocked){issue(r.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 내용은 그대로 두었어요.':'이미 저장한 조건이 있어요. 최신 정보를 확인해 주세요. 입력한 내용은 그대로 두었어요.');return}
+      if(r?.blocked){issue(r.blocked==='pending'?'상대가 먼저 보낸 요청이 있어요. 확인한 뒤 다시 저장해 주세요. 입력한 내용은 그대로 두었어요.':r.blocked==='stale'?'저장되지 않았어요. 다른 기기에서 정보가 바뀌었어요. 최신 정보를 확인한 뒤 다시 저장해 주세요. 입력한 내용은 그대로 두었어요.':'이미 저장한 조건이 있어요. 최신 정보를 확인해 주세요. 입력한 내용은 그대로 두었어요.');return}
       clearIntakeDraft();window.homeChanged=false;
       if(r?.proposed&&!r.saved){draftHint(form,'상대방 승인 대기 · 함께 쓰는 정보 바꾸기에서 확인하세요.');toast('승인 요청을 보냈어요. 상대가 승인하면 계산해요.');return}
+      if(r?.queued||r?.held||r?.conflict){issue(window.hcSaveSay(r));return}
+      if(r?.nothing){issue('바뀐 내용이 없어요. 금액을 바꿔 다시 저장해 주세요.');return}
       if(!await setWho(n0)){
         if(valid())toast('조건은 저장됐어요. 마이에서 본인을 선택해 주세요.');
         return
@@ -16746,7 +16948,7 @@ function aSheet(){
     <button type="button" id="loanRetry" hidden>다시 저장</button><button type="button" id="loanLoad" hidden>기기 저장값 불러오기</button></div></div></details>
    <p class="nt" id="loanError" role="alert"></p>
    <div id="loanAnswer">${loanAnswer(a,bankView(a,c))}</div><div id="loanIllustration">${paymentCard(bankView(a,c))}</div>
-   <div id="loanFigures">${loanFigures(a,bankView(a,c))}</div>
+   <div id="loanFigures">${loanFigures(a,bankView(a,c))}</div>${reverseCard({P:c.P,K:kbIn(a)||0,ar:a.ar,site:siteOf(a)})}
    <div class="visitSteps">
     <button type="button" data-sht="area" data-open-checks>방문 체크리스트 보기</button>
    </div>`,
@@ -17003,9 +17205,17 @@ document.addEventListener('click',async ev=>{
   }
   else if(b.dataset.pfx){
     if(profileSaving)return;
-    const pf=$('pf');if(pf&&pf.isConnected)keepDraft(pf);
-    window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;renderUs();
-    if(pf?.dataset.unsaved)window.X_toast?.('적던 내용은 이 휴대전화에 남아 있어요. 다시 열면 이어서 적을 수 있어요.')}
+    const pf=$('pf');
+    if(b.classList.contains('pfCancel')){
+      // 취소: 적던 내용과 임시값을 버린다(닫기만 임시 저장을 남긴다).
+      try{store.set('hc-pfd',null)}catch(_){}
+      if(pf)delete pf.dataset.unsaved;
+      window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;renderUs();toast('적던 내용을 지웠어요.')
+    }else{
+      const pf=$('pf');if(pf&&pf.isConnected)keepDraft(pf);
+      window.homeChanged=false;clearProfilePlaces();editPro=false;PFS=0;renderUs();
+      if(pf?.dataset.unsaved)window.X_toast?.('적던 내용은 이 휴대전화에 남아 있어요. 다시 열면 이어서 적을 수 있어요.')
+    }}
   else if(b.dataset.setgo){const k=b.dataset.setgo;OPEN.add(k);renderUs();const go=()=>{const d=document.querySelector(`details[data-k="${k}"]`);if(d){d.open=true;scrollTo(0,Math.max(0,d.getBoundingClientRect().top+scrollY-76))}};setTimeout(go,160);setTimeout(go,450)}
   else if(b.dataset.myed){if(tab==='us'&&!editPro)miWas=miStep();else if(!editPro)miWas='';clearTimeout(tt);$('toast').classList.remove('on');PFS=/^s\d$/.test(b.dataset.myed)?+b.dataset.myed[1]:0;editPro=true;OPEN.add('my-det');backToVs=tab==='apt'&&AVW==='rank'&&RK==='vs';backTab=tab==='apt'&&AVW==='list'?'apt':tab==='plan'||tab==='calc'?tab:'';if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv').querySelector('form')?.scrollIntoView({block:'start'}))}
   else if(b.dataset.bopen){const d=document.querySelector(`#p-ben details[data-k="bf-${b.dataset.bopen}"]`);if(d){d.open=true;OPEN.add('bf-'+b.dataset.bopen);d.scrollIntoView({block:'start'})}}
@@ -17219,7 +17429,7 @@ document.addEventListener('submit',async ev=>{
       const status=form.querySelector('#pfStatus');
       status.textContent=msg;status.scrollIntoView({block:'center'})
     };
-    let pending=false,part=false;const watch=budWatch();
+    let pending=false,part=false,result=null;const watch=budWatch();
     if(!scope&&window.FIREBASE_CONFIG?.apiKey){reportError('계정 연결을 확인한 뒤 다시 저장해 주세요.');return}
     if(scope){
       if(!uid||!canWrite){reportError('저장 권한을 확인해 주세요. 기존 정보는 유지돼요.');return}
@@ -17230,7 +17440,7 @@ document.addEventListener('submit',async ev=>{
       form.querySelector('#pfStatus').textContent='';
       submit.textContent='저장 중…';enabled.forEach(el=>el.disabled=true);
       try{
-        const result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
+        result=await scope.doc('profile/couple').set({...p,who:WHO,at:Date.now(),by:uid},{editor:true});
         if(result?.blocked){
           keepDraft(form);
           if(result.blocked==='pending'){
@@ -17243,10 +17453,13 @@ document.addEventListener('submit',async ev=>{
               go.onclick=()=>{try{keepDraft(form)}catch{}reviewChanges()};
               st.append(go)
             }
-          }else reportError('함께 쓰는 정보가 바뀌었어요. 입력한 내용은 그대로 두었어요. 잠시 뒤 다시 눌러 저장해 주세요.');
+          }else if(result.blocked==='stale')reportError('저장되지 않았어요. 다른 기기에서 정보가 바뀌어 내 요청의 기준 번호가 맞지 않아요. 입력한 내용은 그대로 두었어요. 최신 정보를 확인한 뒤 다시 저장해 주세요.');
+          else reportError('저장되지 않았어요. 함께 쓰는 정보가 바뀌었어요. 입력한 내용은 그대로 두었어요. 최신 정보를 확인한 뒤 다시 저장해 주세요.');
           return
         }
-        pending=result?.proposed===true;part=!!result?.saved&&(pending||result.held)
+        // 공동 칸이 상대가 보낸 요청과 겹쳐 저장되지 않았을 때: 저장됐다고 안내하지 않고 입력을 그대로 둔 채 사실대로 알린다.
+        if(result?.held||result?.conflict){keepDraft(form);reportError(window.hcSaveSay(result));return}
+        pending=result?.proposed===true;part=!!result?.saved&&(pending||result?.queued>0||result?.held)
       }catch(e){
         reportError(e?.message==='existing'||e?.message==='pending'?'승인 대기 중인 요청을 먼저 확인해 주세요. 이번 수정은 저장되지 않았어요.':
           e?.code==='permission-denied'?'저장 권한이 없어요. 기존 정보는 유지돼요.':
@@ -17261,8 +17474,8 @@ document.addEventListener('submit',async ev=>{
       // For both paired and single accounts, the profile listener owns PRO.
       // A proposal changes neither the committed profile nor the route cache.
     }else{PRO=p;store.set('hc-pro',p);wlSync()}
-    budSay=pending&&!part?null:watch;window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);if(backToVs){backToVs=false;tab='apt';AVW='rank';RK='vs';store.set('hc-tab',tab)}else if(backTab&&tab==='us'){tab=backTab;if(tab==='apt')AVW='list';store.set('hc-tab',tab)}backTab='';render();scrollTo(0,0);
-    toast(part?'내 정보는 저장했어요. 함께 정한 값은 상대가 확인하면 바뀌어요.':pending?'상대 승인 대기 · 기존 정보로 계산해요.':scope?'저장했어요':'이 휴대폰에만 저장했어요');
+    budSay=(result?.proposed&&!result?.saved)?null:watch;window.homeChanged=false;clearProfilePlaces();PFS=0;editPro=false;store.set('hc-pfd',null);if(backToVs){backToVs=false;tab='apt';AVW='rank';RK='vs';store.set('hc-tab',tab)}else if(backTab&&tab==='us'){tab=backTab;if(tab==='apt')AVW='list';store.set('hc-tab',tab)}backTab='';render();scrollTo(0,0);
+    toast(scope?window.hcSaveSay(result,{saved:result?.proposed?'내 정보는 저장했어요.':'저장했어요.',proposed:pending&&part?'함께 정한 값은 상대가 확인하면 바뀌어요.':'상대 승인 대기 · 기존 정보로 계산해요.',nothing:'바뀐 내용이 없어요.'}):'이 휴대폰에만 저장했어요');
     if(!pending&&tab==='us')miOn(miWas,'저장했어요.');
     return}
 
@@ -23723,6 +23936,35 @@ html[data-design] body:not(#_):not(#__) .autoBox :is(.tq,.tq i){background:#fff!
 #agenda .nextEntry:not(#_){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 16px;border:1px solid #F1E4DB;border-radius:16px;background:#fff;color:#243048;font:inherit;font-size:15px;font-weight:700;text-align:left}
 #agenda .nextEntry small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#5E5A66;word-break:keep-all}#agenda .nextEntry i{font-style:normal;font-size:14px;color:#A83A16;white-space:nowrap}
 .favRow>.goRide:not(#_):not(#__){margin-top:10px;display:flex;justify-content:center;font-weight:700}
+/* v105.486: 역산 안전표 · 이직 초기 안내 */
+.revCalc .revLead{margin:0 0 8px;font-size:13px;line-height:1.5;color:#4E5968}
+.revIn,.revTest{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.revIn label,.revAsk label,.revTest label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#4E5968}
+.revIn input,.revAsk input,.revTest input{width:100%;box-sizing:border-box;min-height:42px;padding:8px 10px;border:1px solid #E5E8EC;border-radius:10px;background:#fff;font:inherit;font-size:15px;color:#243048}
+.revRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.revTaxck{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4E5968}
+.revAsk{margin:8px 0 0}
+.revTest{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:8px 0 0}
+.revOut{margin-top:10px;display:grid;gap:6px}
+.revC{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13.5px;color:#4E5968}
+.revC b{color:#243048;font-weight:700}
+.revC.tot{padding-top:6px;border-top:1px dashed #E5E8EC;font-size:14.5px;color:#243048}
+.revC.tot b{font-size:17px;font-weight:800}
+.revSec{margin:10px 0 4px}
+.revTab{width:100%;border-collapse:collapse;font-size:13px}
+.revTab th,.revTab td{padding:7px 6px;border-bottom:1px solid #F1F3F5;text-align:left;vertical-align:top}
+.revTab thead th{font-size:12px;color:#6B7684;font-weight:600}
+.revTab td small{display:block;font-size:11.5px;color:#6B7684;line-height:1.35}
+.revTab tr.on th,.revTab tr.on td{background:#FFF7F2}
+.revDn{font-style:normal;font-size:11px;color:#A8501C}
+.revSay{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#243048}
+.revWarn{margin:8px 0 0;padding:9px 11px;border-radius:10px;background:#FFF1E9;color:#8d351d;font-size:13.5px;font-weight:700;line-height:1.5}
+.revEx{font-size:12px;color:#6B7684;line-height:1.45}
+.mapRecWrap{margin:0 0 8px}
+.mapRecWrap .mapRecCard{margin:0;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+.mapRecWrap .revMini{display:block;width:100%;min-height:40px;padding:8px 12px;border:1px solid #ECEFF3;border-top:0;border-radius:0 0 14px 14px;background:#FBF8F5;color:#A83A16;font:inherit;font-size:13px;font-weight:700;text-align:center}
+.jobStart .mb p{margin:0 0 8px;font-size:13.5px;line-height:1.55;word-break:keep-all}
+.jobStart .mb p:last-child{margin-bottom:0}
 </style>
 </body>
 </html>
