@@ -224,3 +224,18 @@ test('입사한 지 한 달이 되는 날: 달 끝과 해를 넘기는 때도 �
   const f = new Function(src + ';return j=>{const d=jobOpen(j);return d&&[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-")}')();
   A.equal(f('2026-12-12'), '2027-1-12'); A.equal(f('2026-01-31'), '2026-2-28'); A.equal(f('2026-11-30'), '2026-12-30'); A.equal(f('2026-12'), null);
 });
+
+test('지도 단지 표시: 연봉이나 자격을 몰라 어림한 대출로는 가능, 조금 비쌈, 모자람을 말하지 않는다', () => {
+  const src = blockFrom('const openLoan=', ',pinKr=');
+  const at = (o, others, top) => new Function('PRO', 'aCash', 'mixNow', 'o', 'others', src + ';return mapCan({P:30000,q:{best:o,others}},mapCap())')({}, () => 1, () => top, o, others);
+  const sure = { P: 40000, o: { amt: 1 } }, rough = { P: 40000, o: { amt: 1, guess: true } };
+  A.equal(at({ ok: true, guess: true }, [], rough), -1); A.equal(at({ ok: false, guess: true }, [], rough), -1); A.equal(at({ ok: true, check: '확인' }, [], sure), -1);
+  A.equal(at({ ok: false }, [{ ok: true, check: '확인' }], sure), -1); A.equal(at(undefined, [], rough), -1);
+  A.equal(at({ ok: true, free: true }, [], rough), 1); A.equal(at({ ok: true, amt: 1 }, [], sure), 1); A.equal(at({ ok: false }, [], { P: 20000, o: {} }), 0); A.equal(at({ ok: false }, [], { P: 28000, o: {} }), 2);
+});
+
+test('예비자금에 0을 넣으면 빈칸이 아니라 0으로 보인다', () => {
+  const show = R => new Function('rsvOf', 'extraReserve', 'esc', 'kr', blockFrom('function rsvPick(){', "document.addEventListener('click',async e=>{") + ';return rsvPick()')(() => R, () => 0, x => x, x => x);
+  const row = { k: 'wed', t: '결혼식', on: true };
+  A.match(show([{ ...row, has: true, amt: 0 }]), /value="0"/); A.match(show([{ ...row, has: false, amt: 0 }]), /value=""/); A.match(show([{ ...row, has: true, amt: 500 }]), /value="500"/);
+});
