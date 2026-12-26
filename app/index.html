@@ -3684,7 +3684,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.520.b0d65aaffdf6';
+  const installed='v105.521.f1a830d2a8f5';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4503,7 +4503,7 @@ const pickOn=x=>x.cat!=='임대'&&actionable(x)&&!!pickUnit(x);
 // 내 돈으로 이 분양가를 감당할 수 있는지. 모은 돈이나 소득을 모르면 판단하지 않는다.
 function pickMe(x,u){
  if(!PRO||!knowsCash())return null;
- try{const r=money(x)?.rows?.find(r=>r.k===u.k);if(!r||!r.short&&r.downOk&&!r.ok&&!payCap().n)return null;return {ok:r.ok&&r.downOk&&!r.over,down:r.downOk,short:r.short,pay:!r.ok&&!r.short,mon:r.mon,loan:r.best?.amt||0,month:r.best?.pay||0}}catch{return null}
+ try{const r=money(x)?.rows?.find(r=>r.k===u.k);if(!r||!r.short&&r.downOk&&!r.ok&&!payCap().n)return null;return {ok:r.ok&&r.downOk&&!r.over,down:r.downOk,short:r.short,pay:!r.ok&&!r.short,mon:r.mon,loan:r.best?.amt||0,month:r.best?.pay||0,rate:r.best?.r}}catch{return null}
 }
 const pickFits=y=>{try{return aClass({...y.a,ar:y.ar,tr:pickSizes(y.a).find(z=>z.ar===y.ar)?.tr||y.a.tr}).ok}catch{return false}};
 // 인구, 입주 물량, 미분양. 한 번만 받는다.
@@ -4599,11 +4599,13 @@ function pickJeonse(y){
  const L=(pickRent.get(y.a.sg)?.[rentRef(y.a)]||[]).filter(z=>Math.abs(z[0]-y.ar)<.02).flatMap(z=>z[1]).filter(t=>!t[3]);
  return L.at(-1)?.[2]||0
 }
+// 하나로 권할 집: 새 아파트, 비슷한 넓이, 같은 동이나 1.5km 안
+const pickNearBy=y=>y.young&&!(y.gap>HMPick.CLOSE)&&(y.same||y.m!=null&&y.m<=HMPick.NEAR);
 function pickOf(x,i=null){
  const it=pickUnit(x,i),H=pickHomes(pickCodes(x)),place=pickPlace(x,H),L=HMPick.near(H,place,it.ar,now),me=pickMe(x,it.u);
  const fit=me?L.filter(y=>y.t[2]*1.05<it.P&&pickFits(y)):null,sg=x.sg||H.find(h=>place.includes(h.a.um))?.a.sg||'',P=pickFacts.pop;
  const mi=moveIn(x),mon=mi?Math.max(0,(mi.getFullYear()-now.getFullYear())*12+mi.getMonth()-now.getMonth()):null;
- const j=HMPick.judge({price:it.P,near:L,local:place.length>0,mon,me,buy:fit&&place.length?fit.filter(y=>y.young&&!(y.gap>HMPick.CLOSE)).length:null,old:fit?.filter(y=>!y.young||y.gap>HMPick.CLOSE).length??null,miss:x.comp?.lv==='low',unsold:P&&sg?HMPick.heavy(pickFacts.uns,P,sg):null,coming:P&&sg?HMPick.heavy(pickFacts.sup,P,sg):null});
+ const j=HMPick.judge({price:it.P,near:L,local:place.length>0,mon,me,buy:fit&&place.length?fit.filter(pickNearBy).length:null,old:fit?.filter(y=>!pickNearBy(y)).length??null,miss:x.comp?.lv==='low',unsold:P&&sg?HMPick.heavy(pickFacts.uns,P,sg):null,coming:P&&sg?HMPick.heavy(pickFacts.sup,P,sg):null});
  return {...j,it,L,place,me,mon,sg,fit}
 }
 // 주택형마다 가장 비슷한 한 집과의 차이. 자료를 받기 전이나 견줄 거래가 모자라면 빈 글.
@@ -4638,7 +4640,7 @@ function pickRow(y,tag=''){
 }
 const lowSay=y=>y.low&&y.low.pct<=20?'여섯 달 새 가장 낮은 값 · '+kr(y.low.gap)+' 싸게':'';
 // 내가 적은 호가. 공고마다 하나, 창을 닫으면 지운다. 매물 자료는 모으지 않는다.
-const PICKASK=new Map(),pickName=y=>esc(complexFor(y.a)?.alias[0]||y.a.n),pyOf=ar=>'전용 '+(Number.isInteger(ar)?ar:Number(ar).toFixed(1))+'㎡';
+const PICKASK=new Map(),pickName=y=>esc(complexFor(y.a)?.alias[0]||y.a.n),pyOf=ar=>'전용 '+Math.round(ar/3.3058)+'평';
 const pickCan=(y,P)=>{try{return !!aq(P,y.t[2],aCash(),y.a,false,y.ar).best.ok}catch{return null}};
 /* 청약과 견줄 집 하나, 그리고 결론 한 줄.
    견줄 집: 이 집을 권할 때는 내 예산 안의 새 아파트, 그 밖에는 가장 비슷한 한 집(HMPick.closest).
@@ -4646,18 +4648,18 @@ const pickCan=(y,P)=>{try{return !!aq(P,y.t[2],aCash(),y.a,false,y.ar).best.ok}c
 // 가장 비슷한 한 집이 비싼 쪽 끝에 있을 수 있어 큰 글에는 그 집과의 차이가 아니라 몇 곳보다 싼지를 적는다.
 const pickMost=v=>{const n=v.k==='cheap'?v.over:v.k==='dear'?v.under:0;return n?v.n+(n===v.n?'곳 모두보다':'곳 중 '+n+'곳보다')+(v.k==='cheap'?' 싸요':' 비싸요'):''};
 function pickTell(x,j){
- const P=j.it.P,v=j.v,twin=v.twin||null,poor=!!j.me&&!j.me.ok,dear=v.k==='dear',buy=j.k==='buy'?(j.fit||[]).filter(y=>y.young&&!(y.gap>HMPick.CLOSE)):[],y=buy.length?buy.find(z=>z.a.id===twin?.a.id)||buy[0]:twin;
+ const P=j.it.P,v=j.v,twin=v.twin||null,poor=!!j.me&&!j.me.ok,dear=v.k==='dear',buy=j.k==='buy'?(j.fit||[]).filter(pickNearBy):[],y=buy.length?buy.find(z=>z.a.id===twin?.a.id)||buy[0]:twin;
  const ask=y&&PICKASK.get(x.id)||0,el=(()=>{try{return PRO?elig(x).r.map(q=>q.st):[]}catch{return []}})(),no=el.length>0&&el.every(t=>t==='no'),yes=el.includes('yes'),diff=(d,who)=>who+' '+kr(Math.abs(d))+(d>0?' 싸요':' 비싸요');
  if(ask){
   const w=HMPick.versus({sale:ask,age:y.age,price:P,home:j.me?pickCan(y,ask):null,notice:j.me?j.me.ok:null}),d=P-ask;
-  const t={home:w.by==='money'?'내 돈으로는 이 집을 살 수 있어요':'이 집이 더 싸요',notice:no?'청약은 자격이 안 맞아요':w.by==='money'?'이 집은 내 예산을 넘어요':'분양가가 더 낮아요',older:'이 집이 더 싸지만 오래됐어요',even:'값이 비슷해요',both:'지금 돈으로는 둘 다 어려워요'}[w.k];
+  const t={home:w.by==='money'?myM()+'으로는 이 집을 살 수 있어요':'이 집이 더 싸요',notice:no?'청약은 자격이 안 맞아요':w.by==='money'?'이 집은 내 예산을 넘어요':'분양가가 더 낮아요',older:'이 집이 더 싸지만 오래됐어요',even:'값이 비슷해요',both:'지금 돈으로는 둘 다 어려워요'}[w.k];
   return {t,big:d?diff(d,'이 집이 청약보다'):'값이 같아요',tone:d<0&&!no?'ok':'',y,ask,buy:w.k==='home',poor}
  }
  // 싼 쪽은 초록, 비싼 쪽은 붉은색으로 같은 크기로 적는다. 단지마다 갈리면 금액을 앞세우지 않는다.
- const gap=y?P-y.t[2]:0,tone=v.k==='cheap'?'ok':v.k==='dear'?'dear':'',say=pickMost(v)?'새 아파트 '+pickMost(v):'',out=(t,big=say,c=tone)=>({t,big,tone:big?c:'',y,ask:0,buy:j.k==='buy',poor});
+ const gap=y?P-y.t[2]:0,tone=v.k==='cheap'?'ok':v.k==='dear'?'dear':'',say=pickMost(v)?(j.it.u.ext?'':'확장비 빼고 ')+'새 아파트 '+pickMost(v):'',out=(t,big=say,c=tone)=>({t,big,tone:big?c:'',y,ask:0,buy:j.k==='buy',poor});
  if(j.k==='apply')return no?out('자격이 안 맞아요',say,''):yes?out('자격이 되면 넣어 볼 만해요'):{...out('자격 확인 필요',say,''),check:true};
  if(j.k==='ask')return out('분양가가 더 낮아요');
- if(j.k==='buy')return dear?out('이 집이 더 싸요',diff(gap,'청약보다'),''):out('내 돈으로는 이 집을 살 수 있어요',diff(gap,'청약보다'),'');
+ if(j.k==='buy')return dear?out('이 집이 더 싸요',diff(gap,'청약보다'),''):out(myM()+'으로는 이 집을 살 수 있어요',diff(gap,'청약보다'),'');
  if(j.k==='wait')return out(poor?'지금 돈으로는 둘 다 어려워요':'둘 다 서두르지 마세요');
  if(j.k==='skip')return out(poor?'지금 돈으로는 어려워요':'분양가가 더 비싸요');
  if(j.k==='thin')return out('견줄 거래가 모자라요','');
@@ -4671,13 +4673,13 @@ function pickHTML(x){
  if(pickLand(x))return `<strong>주변 집과 값만 비교하면 안 돼요</strong><p>땅은 빌리고 건물만 사는 집이에요. 매달 내는 땅 사용료와 되팔 때의 조건부터 확인하세요.</p>`;
  return batch(()=>{
   const j=pickOf(x),s=pickTell(x,j),y=s.y,v=j.v,mon=j.mon,far=mon>0?'약 '+waitSay(mon):'';
-  const thin=j.place.length?'가까운 새 아파트에서 이 면적이 실거래가 있는 단지가 '+(v.n?v.n+'곳뿐이에요.':'없어요.'):'공고 주소로 동네를 좁히지 못했어요.';
+  const thin=j.place.length?'가까운 새 아파트 중 이 넓이의 실거래가 있는 단지가 '+(v.n?v.n+'곳뿐이에요.':'없어요.'):'공고 주소로 동네를 좁히지 못했어요.';
   // 까닭은 셋까지만 바로 보인다. 나머지는 접은 안쪽에 둔다.
   const all=j.why.map(w=>[w.k,pickSay(w,j)]),money=all.filter(([k])=>['down','short','pay','over'].includes(k)),heavy=all.filter(([k])=>['unsold','coming'].includes(k));
-  const Y0=j.L.filter(z=>z.young&&z.age<=v.within&&!(z.gap>HMPick.CLOSE)).map(z=>z.t[2]),lo=Math.min(...Y0),hi=Math.max(...Y0),range=lo===hi?kr(lo):kr(lo)+'~'+kr(hi),same=v.n-v.over-v.under;
-  const count=v.k==='thin'?thin:'가까운 새 아파트 '+v.n+'곳 중 '+[[v.over,'비싸게'],[v.under,'싸게'],[same,'비슷하게']].filter(([n])=>n).map(([n,t])=>n+'곳은 '+t).join(', ')+' 팔렸어요.';
+  const Y0=v.use.map(z=>z.t[2]),lo=Math.min(...Y0),hi=Math.max(...Y0),range=lo===hi?kr(lo):kr(lo)+'~'+kr(hi),same=v.n-v.over-v.under;
+  const count=v.k==='thin'?thin:'가까운 새 아파트 '+v.n+'곳'+(v.n===Math.max(v.over,v.under,same)?' ':' 중 ')+[[v.over,'비싸게'],[v.under,'싸게'],[same,'비슷하게']].filter(([n])=>n).map(([n,t])=>n===v.n?'모두 '+t:n+'곳은 '+t).join(', ')+' 팔렸어요.';
   const wait=s.buy?(mon>=6?'청약과 달리 입주까지 '+far+' 기다리지 않아도 돼요.':''):(far?'당첨돼야 하고, 입주까지 '+far+' 기다려야 해요.':'당첨돼야 살 수 있어요.'),old=pickPast(y);
-  const loan=(()=>{try{if(s.buy||s.ask&&!s.poor&&s.t.includes('이 집')){const q=aq(s.ask||y.t[2],y.t[2],aCash(),y.a,false,y.ar).best;return q.ok&&q.amt>0?[q.amt,q.pay]:null}return j.me?.ok&&j.me.loan>0?[j.me.loan,j.me.month]:null}catch{return null}})(),pays=loan?'대출 '+kr(Math.round(loan[0]))+'을 받으면 매달 '+kr(Math.round(loan[1]))+' 갚아요.':'';
+  const loan=(()=>{try{if(s.buy||s.ask&&!s.poor&&s.t.includes('이 집')){const q=aq(s.ask||y.t[2],y.t[2],aCash(),y.a,false,y.ar).best;return q.ok&&q.amt>0?[q.amt,q.pay,q.r]:null}return j.me?.ok&&j.me.loan>0?[j.me.loan,j.me.month,j.me.rate]:null}catch{return null}})(),pays=loan?'대출 '+kr(Math.round(loan[0]))+'을 받으면 매달 '+kr(Math.round(loan[1]))+' 갚아요. <span class="nb">(연 '+loan[2]+'%, 30년)</span>':'';
   // 계약금은 10%인 곳도 20%인 곳도 있다. 10%만 되는 돈이면 그 사실을 먼저 적는다.
   const d20=j.me?.ok&&!it.u.down&&!s.buy?Math.ceil(it.P*.2-usableCash(Number(MO().save)||0)):0,first=d20>0?'계약금이 20%면 지금 '+kr(d20)+' 모자라요.':'';
   const R=[...(s.poor?money.map(r=>(s.buy?'청약은 ':'')+r[1]).slice(0,1):[]),first,...(j.k==='wait'?heavy.map(r=>r[1]).slice(0,1):[]),...(s.ask||s.big&&!s.buy?[]:[count]),pays,wait].filter(Boolean),top=R.slice(0,4),rest=[...R.slice(4),old,...(v.k==='thin'?[]:[pickSay({k:v.k,...v},j)]),...all.filter(([k])=>k!=='late'&&k!=='dear').map(r=>r[1]),...j.good.filter(w=>w.k!=='cheap'&&w.k!=='even').map(w=>pickSay(w,j))].filter((t,i,L)=>t&&!top.includes(t)&&L.indexOf(t)===i);
@@ -4686,10 +4688,10 @@ function pickHTML(x){
    (x.rule?.length?x.rule.join(', ')+' 집이에요. ':'')+'팔 수 없는 기간과 꼭 살아야 하는 기간을 공고에서 확인하세요.',
    ...(cap&&cap<60000?['입주 때 은행 대출은 많아도 '+kr(cap)+'이에요.']:[]),
    ...(y&&!s.ask?['견준 값은 지금 나온 매물이 아니라 실거래예요.']:[])];
-  const Y=j.place.length?j.L.filter(z=>z.young&&z.age<=v.within&&!(z.gap>HMPick.CLOSE)):[],can=(j.fit||(j.place.length?j.L.filter(z=>z.t[2]*1.05<it.P):[])).filter(z=>j.place.length&&!Y.includes(z)).sort((p,q)=>q.young-p.young||!!lowSay(q)-!!lowSay(p)).slice(0,3);
+  const Y=j.place.length?v.use:[],can=(j.fit||(j.place.length?j.L.filter(z=>z.t[2]*1.05<it.P):[])).filter(z=>j.place.length&&!Y.includes(z)).sort((p,q)=>q.young-p.young||!!lowSay(q)-!!lowSay(p)).slice(0,3);
   const ix=pickFacts.ix,ym=t=>String(t||'').replace(/^(\d{4})-?(\d\d).*/,'$1.$2');
-  const dif=y?(s.ask||y.t[2])-it.P:0,home=y?`<div class="pickVs"><p><span>이 청약<small>${pyOf(it.ar)}${it.u.ext?' · 확장비 포함':' · 확장비 별도'}</small></span><b>${kr(it.P)}</b></p><button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span>${pickName(y)}<small>${pyOf(y.ar)}${y.a.yr?' · '+parseInt(y.a.yr)+'년':''}</small><small>${s.ask?'내가 적은 호가':day4(y.t[0])+' · '+y.t[1]+'층 실거래'+(y.n===1?' · 여섯 달에 1건':'')}</small></span><span><b>${kr(s.ask||y.t[2])}</b><small>${dif?kr(Math.abs(dif))+(dif>0?' 비싸요':' 싸요'):'값이 같아요'}</small></span></button>${v.k!=='thin'?`<p class="pickAll"><span>새 아파트 ${v.n}곳<small>최근 실거래</small></span><b>${range.replace('~','~</span> <span class="nb">').replace(/^/,'<span class="nb">')}</span></b></p>`:''}</div>`:'';
-  return `<strong>${s.t}</strong>${s.check?'<button type="button" class="pickElig" data-pick-elig>자격 확인하기</button>':''}${s.big?`<p class="pickBig ${s.tone}">${s.big.replace(/ (\S+억)? ?(\S+만)? (싸요|비싸요)$/,m=>' <span class="nb">'+m.trim()+'</span>')}</p><p class="pickCond">참고용 · ${it.u.ext?'':'확장비, '}세금, 중도금 이자 별도</p>`:''}
+  const dif=y?(s.ask||y.t[2])-it.P:0,home=y?`<div class="pickVs"><p><span>이 청약<small>${pyOf(it.ar)}${it.u.ext?' · 확장비 포함':' · 확장비 별도'}</small></span><b>${kr(it.P)}</b></p><button type="button" data-near="${esc(y.a.id)}" data-near-ar="${y.ar}"><span>${pickName(y)}<small>${esc(String(y.a.um||'').split(' ').at(-1))} · ${pyOf(y.ar)}${y.a.yr?' · '+parseInt(y.a.yr)+'년':''}</small><small>${s.ask?'내가 적은 호가':day4(y.t[0])+' · '+y.t[1]+'층 실거래'+(y.n===1?' · 여섯 달에 1건':'')}</small></span><span><b>${kr(s.ask||y.t[2])}</b><small>${dif?'이 청약보다 '+kr(Math.abs(dif))+(dif>0?' 비싸요':' 싸요'):'값이 같아요'}</small></span></button>${v.k!=='thin'?`<p class="pickAll"><span>새 아파트 ${v.n}곳<small>최근 실거래</small></span><b>${range.replace('~','~</span> <span class="nb">').replace(/^/,'<span class="nb">')}</span></b></p>`:''}</div>`:'';
+  return `<strong>${s.t}</strong>${s.check?'<button type="button" class="pickElig" data-pick-elig>자격 확인하기</button>':''}${s.big?`<p class="pickBig ${s.tone}">${s.big.replace(/ (\S+억)? ?(\S+만)? (싸요|비싸요)$/,m=>' <span class="nb">'+m.trim()+'</span>')}</p><p class="pickCond">참고용 · 세금, <span class="nb">짓는 동안 내는 이자</span><span class="nb">(중도금 이자)</span> 별도</p>`:''}
   ${home}<ul>${top.map(t=>'<li>'+t+'</li>').join('')}</ul><div class="pickMind"><b>꼭 확인하세요</b>${mind.map(t=>'<span>'+t+'</span>').join('')}</div>${j.k==='ask'?'<p>모은 돈을 넣으면 살 수 있는지도 알려 드려요.</p>':''}
   ${y?`<label class="pickAskIn"><span>내가 적은 호가</span><input id="pickAskIn" inputmode="text" autocomplete="off" placeholder="예: 9.5억" value="${s.ask?esc(kr(s.ask)):''}"><small role="status"></small></label>`:''}
   <details class="pickMore"${OPEN.has('pick')?' open':''} data-k="pick"><summary>견준 거래와 확인할 것</summary>
@@ -8130,8 +8132,8 @@ function unitAssessment(x,u,i){
     else status=loan?'대출이 나오면 살 수 있어요':'모은 돈으로 살 수 있어요';
    }
    const w4=v=>kr(Math.round(v/1e4)),P4=Math.round(high/1e4),L4=Math.round(p.best.amt||0),N4=Math.round(need/1e4),row=(k,v,s='',c='')=>'<p class="'+c+'"><span>'+k+(s?'<small>'+s+'</small>':'')+'</span><b>'+v+'</b></p>';
-   sum='<div class="unitSum">'+row(u.ext?'분양가와 확장비':'분양가',kr(P4),u.ext?'':'확장비와 옵션 별도')+row('대출',L4?'− '+kr(L4):'없음',L4?esc(p.best.n)+' · 연 '+p.best.r+'%':'')+row('세금과 등기비','+ '+kr(N4-P4+L4))+row('필요한 내 돈',kr(N4),'참고용','sum')+
-    row(pl.mon&&m.monthly>0?'입주 때 내 돈':'지금 내 돈',w4(pl.mon&&m.monthly>0?cash:usable),pl.mon&&m.monthly>0?'지금 '+w4(usable)+' + 매달 '+kr(m.monthly)+' × '+pl.mon+'개월':'')+(L4?row(PM()+' 갚을 돈',kr(Math.round(p.best.pay)),pc.n>0?'실수령의 '+Math.round(p.best.pay/pc.n*100)+'%':''):'')+'</div>';
+   sum='<div class="unitSum">'+row(u.ext?'분양가와 확장비':'분양가',kr(P4),u.ext?'':'확장비와 옵션 별도')+row('대출',L4?'− '+kr(L4):'없음',L4?esc(p.best.n)+' · 연 '+p.best.r+'% · 30년':'')+row('세금과 등기비','+ '+kr(N4-P4+L4))+row('필요한 '+myM(),kr(N4),'참고용','sum')+
+    row(pl.mon&&m.monthly>0?'입주 때 '+myM():'지금 '+myM(),w4(pl.mon&&m.monthly>0?cash:usable),pl.mon&&m.monthly>0?'지금 '+w4(usable)+' + 매달 '+kr(m.monthly)+' × '+pl.mon+'개월':'')+(L4?row(PM()+' 갚을 돈',kr(Math.round(p.best.pay)),pc.n>0?'실수령의 '+Math.round(p.best.pay/pc.n*100)+'%':''):'')+'</div>';
    const capAt=v=>HMLoan.bankCap(v),zone=noticeSite(x).zone,twin=pickHas(x)&&pickOn(x)&&!pickLand(x)?batch(()=>pickOf(x)).v.twin:null;
    if(L4&&p.best.kind==='은행'&&zone!=='local'&&twin&&twin.t[2]>P4&&capAt(twin.t[2])<L4)hint.push('입주 때 시세가 '+(twin.t[2]>250000?'25억':'15억')+'을 넘으면 대출은 '+kr(capAt(twin.t[2]))+'까지로 줄어요.');
    if(loan&&pc.v&&p.best.pay>pc.v)hint.push('생활비를 남기려면 매달 '+houseKR(pc.v*1e4)+'까지가 알맞아요.');
@@ -8507,7 +8509,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.520';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.521';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23485,9 +23487,9 @@ html[data-design] body #p-apt .rkTwo.homeModes button{padding:6px 2px;word-break
 html[data-design] body #sh .pickBox>strong{font-size:18px!important}html[data-design] body #sh .pickBox .pickBig{margin:2px 0 0;font-size:20px!important;line-height:1.35;font-weight:800;color:#243048}html[data-design] body #sh .pickBox .pickBig.ok{color:#1B7A4B}html[data-design] body #sh .pickBox .pickBig.dear{color:#C9341F}
 /* 읽지 못한 호가를 고칠 때까지 앞의 결론과 금액을 가린다 */
 .pickBox.bad>:not(.pickAskIn){display:none!important}
-html[data-design] body .pickElig{min-height:44px;margin:4px 0;padding:0;border:0;background:none;color:#A83A16;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+html[data-design] body #sh .pickElig{display:block;width:100%;min-height:48px;margin:10px 0 6px;padding:0 16px;border:0;border-radius:12px;background:#A83A16;color:#fff;font:inherit;font-weight:700}
 #sh .pickBox>.pickCond{margin:4px 0 0;font-size:13px;color:#4E5968}
-.pickMind{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #F1C9B8;font-size:14px;line-height:1.5;color:#243048;word-break:keep-all}.pickMind b,.pickMind span{display:block}.pickMind span{margin-top:2px}.pickBig small{font-size:13px;font-weight:500;color:#4E5968;white-space:nowrap}.pickVs{margin:12px 0;padding:0 12px;border-radius:12px;background:#fff}html[data-design] body .pickVs>:is(p,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;font-size:15px;line-height:1.35;text-align:left}html[data-design] body .pickVs>:is(button,p+p,button+p){border-top:1px solid #F1E4DB}.pickVs span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.pickVs button>span:last-child{flex:none;text-align:right}.pickVs b{display:block;flex:none;font-size:17px!important;white-space:nowrap}.pickVs .pickAll>span{flex:none}.pickVs .pickAll b{flex:0 1 auto;white-space:normal;text-align:right}.pickVs small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}.pickAskIn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0 0;font-size:14px;font-weight:700}html[data-design] body .pickAskIn input{flex:1;min-width:0;width:100%;min-height:46px;margin:0;padding:8px 12px;border:1px solid #D5DAE0;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px;font-weight:500}.pickAskIn small{flex-basis:100%;font-size:13px;font-weight:500;color:#C9341F}.pickAskIn small:empty{display:none}.typeT{margin:0 0 14px;border-top:1px solid #EEF0F3}html[data-design] body .typeT button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 10px;border:0;border-bottom:1px solid #EEF0F3;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;text-align:left}html[data-design] body .typeT button[aria-pressed=true]{border-radius:12px;background:#FFF1EC;box-shadow:inset 0 0 0 1px #A83A16}.typeT button>span{min-width:0}.typeT button>span:last-child{flex:none;text-align:right}#sh .typeT b{display:block;font-size:16px!important}#sh .typeT small{display:block;margin:2px 0 0;font-size:13px;line-height:1.35;color:#4E5968}#sh .typeT small.good{color:#1B7A4B;font-weight:700}#sh .typeT small.bad{color:#C9341F;font-weight:700}html[data-design] body .typeT details{margin:0;padding:0;border:0;background:none}html[data-design] body .typeT summary{min-height:46px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:700;color:#A83A16}.unitSum{margin:8px 0}#sh .unitSum p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:7px 0;font-size:15px;line-height:1.4;color:#243048}#sh .unitSum small{display:block;margin:0;font-size:13px;color:#4E5968}.unitSum b{flex:none;white-space:nowrap}#sh .unitSum .sum{border-top:1px solid #D5DAE0;font-weight:700}#sh .unitSum .sum b{font-size:18px!important}.pickBox{margin:12px 0;padding:14px 16px;border-radius:16px;background:#FFF1EC;color:#243048}.pickBox strong{display:block;font-size:18px;line-height:1.4;word-break:keep-all}.pickBox>p{margin:4px 0 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox ul{margin:0;padding:0 0 0 18px}.pickBox li{margin:6px 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox h4{margin:16px 0 0;font-size:15px}.pickBox .nearSales{margin:0;padding:0;background:none}.pickTag{color:#A83A16!important;font-weight:700!important}.pickAsk{margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}.pickAsk b{color:#A83A16}
+.pickMind{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #F1C9B8;font-size:14px;line-height:1.5;color:#243048;word-break:keep-all}.pickMind b,.pickMind span{display:block}.pickMind span{margin-top:2px}.pickBig small{font-size:13px;font-weight:500;color:#4E5968;white-space:nowrap}.pickVs{margin:12px 0;padding:0 12px;border-radius:12px;background:#fff}html[data-design] body #sh .pickVs>button{flex-wrap:wrap}#sh .pickVs>button>span:last-child{margin-left:auto;text-align:right}html[data-design] body .pickVs>:is(p,button){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;font-size:15px;line-height:1.35;text-align:left}html[data-design] body .pickVs>:is(button,p+p,button+p){border-top:1px solid #F1E4DB}.pickVs span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.pickVs button>span:last-child{flex:none;text-align:right}.pickVs b{display:block;flex:none;font-size:17px!important;white-space:nowrap}.pickVs .pickAll>span{flex:none}.pickVs .pickAll b{flex:0 1 auto;white-space:normal;text-align:right}.pickVs small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4E5968}.pickAskIn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 0 0;font-size:14px;font-weight:700}html[data-design] body .pickAskIn input{flex:1;min-width:0;width:100%;min-height:46px;margin:0;padding:8px 12px;border:1px solid #D5DAE0;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px;font-weight:500}.pickAskIn small{flex-basis:100%;font-size:13px;font-weight:500;color:#C9341F}.pickAskIn small:empty{display:none}.typeT{margin:0 0 14px;border-top:1px solid #EEF0F3}html[data-design] body .typeT button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin:0;padding:8px 10px;border:0;border-bottom:1px solid #EEF0F3;border-radius:0;background:none;box-shadow:none;color:#243048;font:inherit;text-align:left}html[data-design] body .typeT button[aria-pressed=true]{border-radius:12px;background:#FFF1EC;box-shadow:inset 0 0 0 1px #A83A16}.typeT button>span{min-width:0}.typeT button>span:last-child{flex:none;text-align:right}#sh .typeT b{display:block;font-size:16px!important}#sh .typeT small{display:block;margin:2px 0 0;font-size:13px;line-height:1.35;color:#4E5968}#sh .typeT small.good{color:#1B7A4B;font-weight:700}#sh .typeT small.bad{color:#C9341F;font-weight:700}html[data-design] body .typeT details{margin:0;padding:0;border:0;background:none}html[data-design] body .typeT summary{min-height:46px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:700;color:#A83A16}.unitSum{margin:8px 0}#sh .unitSum p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:7px 0;font-size:15px;line-height:1.4;color:#243048}#sh .unitSum small{display:block;margin:0;font-size:13px;color:#4E5968}.unitSum b{flex:none;white-space:nowrap}#sh .unitSum .sum{border-top:1px solid #D5DAE0;font-weight:700}#sh .unitSum .sum b{font-size:18px!important}.pickBox{margin:12px 0;padding:14px 16px;border-radius:16px;background:#FFF1EC;color:#243048}.pickBox strong{display:block;font-size:18px;line-height:1.4;word-break:keep-all}.pickBox>p{margin:4px 0 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox ul{margin:0;padding:0 0 0 18px}.pickBox li{margin:6px 0;font-size:15px;line-height:1.5;word-break:keep-all}.pickBox h4{margin:16px 0 0;font-size:15px}.pickBox .nearSales{margin:0;padding:0;background:none}.pickTag{color:#A83A16!important;font-weight:700!important}.pickAsk{margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}.pickAsk b{color:#A83A16}
 html[data-design] body .pickMore{margin:0;padding:0;border:0;background:none}html[data-design] body .pickMore>summary{min-height:44px;display:flex;align-items:center;padding:0;font-size:14px;font-weight:700;color:#A83A16}html[data-design] body .pickBox .nearSales button{border-color:#F3D9CF}.pickBox [data-pick-again]{min-height:44px;border:0;background:none;color:#A83A16;font:inherit;font-weight:700}
 html[data-design] body .vsNotice{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin:12px 0 0;padding:12px 16px;border:1px solid #EEF0F3;border-radius:16px;background:#fff;color:#243048;font:inherit;text-align:left}.vsNotice span{flex:1;min-width:0}.vsNotice b{display:block;font-size:16px;word-break:keep-all}.vsNotice small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#4E5968;word-break:keep-all}.vsNotice i{font-style:normal;color:#A83A16}
 .prefChk{margin:12px 0;padding:12px 14px;border-radius:16px;background:#fff}.prefChk h3{margin:0 0 4px}.prefChk ul{margin:8px 0 0;padding:0;list-style:none}.prefChk li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid #EEF0F3;font-size:14px}.prefChk li small{color:#6B7684}.prefChk li>span{display:grid;gap:2px;min-width:0}.prefChk li{align-items:center}.prefChk li .chip{flex:none;min-height:44px}
