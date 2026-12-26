@@ -209,3 +209,9 @@ test('달력에 표시하는 단추는 접지 않고 접수일 아래에 하나�
   A.equal((html.match(/id="alarm"/g)||[]).length,1);
   A.ok(/class="applyLinks">[^\n]*\n \$\{alarmBtn\(x\)\}/.test(html));
 });
+
+// 비교 결과가 늦게 와도 보이던 접수 단추가 밀리면 안 된다(기다리는 동안 한 화면을 잡고, 채울 때 자리를 맞춘다).
+test('청약 비교 카드는 늦게 채워져도 접수 단추를 밀지 않는다',()=>{
+  A.ok(html.includes(".pickBox.wait{box-sizing:border-box;min-height:100vh;min-height:100dvh}"));
+  A.equal((html.match(/pickStill\(\(\)=>/g)||[]).length,2);
+});
