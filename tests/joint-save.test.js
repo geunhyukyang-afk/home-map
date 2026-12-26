@@ -21,14 +21,15 @@ function phone(db, uid, name, box = new Map(), cid = 'c1') {
     if (st.fail === 'denied') throw Object.assign(Error('x'), { code: 'permission-denied' });
     const W = [], r = await fn({ get: async d => snap(d.k), set: (d, v) => W.push([d.k, copy(v)]), delete: d => W.push([d.k, null]) });
     for (const [k, v] of W) { if (v == null) delete db[k]; else db[k] = v; if (k === Q && v?.author === uid) st.writes++; }
+    if (st.after) { st.after(); st.after = null; }
     if (st.fail === 'lost') throw Object.assign(Error('x'), { code: 'deadline-exceeded' });
     return r;
   } };
   const window = { hcRaw: v => v, hcSafe: v => v, hcMyName: () => name, hcOwnsDevice: () => true, hcLinked: () => true, X_ask: async () => st.answer, X_tell: t => st.said.push(t), X_toast: t => st.said.push(t) };
   const document = { querySelector: () => null, createElement: () => ({ setAttribute() {}, remove() {} }) };
-  const api = new Function('window', 'document', 'localStorage', 'fdb', '$i', 'st', 'uid', 'CID', `const ME={uid},CPL={members:['u1','u2']},auth={currentUser:{uid}},cfg={apiKey:'demo-local'},timed=p=>p,FV=()=>({serverTimestamp:()=>'now'}),act=()=>{},changed=()=>[],
+  const api = new Function('window', 'document', 'localStorage', 'fdb', '$i', 'st', 'uid', 'space', `let ME={uid},CID=space,acts=[];const CPL={members:['u1','u2']},auth={currentUser:{uid}},cfg={apiKey:'demo-local'},timed=p=>p,FV=()=>({serverTimestamp:()=>'now'}),act=(...a)=>acts.push(a),changed=()=>[],
     WAYS={},gate=h=>{st.gate=h},head=t=>t,setTimeout=()=>{},samePair=(a,b)=>a?.length===2&&b?.length===2&&a.every(x=>b.includes(x));${code}
-    ;return {sharedDoc,sendUnsent,openUnsent,reviewChanges,unsentRead,look:()=>sharedDoc.onSnapshot(()=>{},()=>{})}`)
+    ;return {acts,quit:()=>{ME=null;CID=null},swap:c=>{CID=c},sharedDoc,sendUnsent,openUnsent,reviewChanges,unsentRead,look:()=>sharedDoc.onSnapshot(()=>{},()=>{})}`)
     (window, document, localStorage, fdb, id => (st.el[id] = st.el[id] || { id, isConnected: true, remove() {} }), st, uid, cid);
   api.look();
   const edit = async f => { api.look(); const n = copy(db[P]); f(n); return api.sharedDoc.set(n, { editor: true }); };
@@ -70,6 +71,25 @@ test('상대가 취소, 내가 거절, 내가 반영한 뒤에도 못 보낸 값
     // 내가 보낸 요청은 내가 승인하지 못하고, 상대가 승인하면 반영된다
     await me.reviewChanges(); A.ok(!me.st.gate.includes('acceptChange'));
     await him.reviewChanges(); await him.st.el.acceptChange.onclick(); A.equal(db[P].money.loanTop, 30000);
+  }
+});
+
+test('보내는 도중 로그아웃하거나 커플이 바뀌면 보내던 자리만 그대로 두고 다른 자리는 건드리지 않는다', async () => {
+  for (const how of ['quit', 'swap']) {
+    const { db, him, me } = await held(); await him.reviewChanges(); await him.st.el.removeChange.onclick();
+    me.box.set('izip-unsent:u1:c2', 'keep'); const n = me.acts.length;
+    // 서버에 들어간 뒤, 답을 받기 전에 바뀐 때
+    const real = me.st; let done; const go = me.sendUnsent();
+    real.after = () => { how === 'quit' ? me.quit() : me.swap('c2'); }; done = await go;
+    A.equal(done.left, true, how); A.equal(done.sent, 1); A.equal(db[Q].author, 'u1');
+    A.equal(me.box.has('izip-unsent:u1:c1'), false, how); A.equal(me.box.get('izip-unsent:u1:c2'), 'keep'); A.equal(me.acts.length, n);
+  }
+});
+
+test('상대 요청을 거절하거나 반영하면 못 보낸 값 확인으로 바로 이어진다', async () => {
+  for (const id of ['acceptChange', 'removeChange']) {
+    const { me } = await held(); await me.reviewChanges(); await me.st.el[id].onclick();
+    A.ok(me.st.gate.includes('unsentGo'), id); A.ok(me.st.gate.includes('이어 보내기'));
   }
 });
 
@@ -152,7 +172,7 @@ test('저장 결과의 말: 보내지 않았으면 보내지 않았다고 한다
   A.ok(!/held&&result\.saved\?'내 정보는/.test(html));
 });
 
-test('최소 필요한 내 돈: 고른 대출과 한도 가운데 작은 쪽만 뺀다. 안 골랐거나 한도를 모르면 금액이 없다', () => {
+test('필요한 내 돈: 고른 대출과 한도 가운데 작은 쪽만 뺀다. 안 골랐거나 한도를 모르면 금액이 없다', () => {
   const need = new Function(cut('function needCash(', 'function recNeedHTML(') + ';return needCash')();
   const settle = new Function(cut('function noCredit(', 'function quote0(') + ';return settleLoans')();
   // 고른 금액으로 줄인 대출을 앱의 고르기 함수에 넣어 한도를 얻는다
@@ -190,4 +210,16 @@ test('사람별 자산이 없는 옛 파일: 지금 사람별 자산이 있으�
   const who = ['가', '나'], now = { who, money: { assets: { 가: { 합계: 400 }, 나: { 합계: 500 } }, joint: 0, extra: 0, save: 900 } };
   const got = merge(now, { who, money: { joint: 100, save: 77 } }); A.equal(got.money.save, 1000); A.deepEqual(got.money.assets, now.money.assets);
   A.equal(merge({ who, money: { save: 1 } }, { who, money: { save: 77 } }).money.save, 77);
+});
+
+test('호가 확인: 고른 대출과 한도 가운데 작은 쪽만 빼고, 살 수 있는 가장 낮은 KB시세와 가장 높은 호가를 거꾸로 찾는다', () => {
+  // 지어낸 기준: 대출은 호가와 KB시세 가운데 낮은 쪽의 70%와 상한 가운데 작은 쪽, 드는 돈은 호가에 500을 더한 것
+  const run = (cash, cap) => new Function('areaSites', 'aq', 'aCash', 'batch', cut('const askOne=', 'function bidOut(') + ';return {askLow,askTop}')(
+    () => [0], (P, K, c) => { const amt = Math.max(0, Math.min(P + 500 - c, Math.min(P, K) * .7, cap)), gap = c - (P + 500 - amt); return { best: { amt, gap, ok: gap >= 0 } }; }, () => cash, f => f());
+  const a = run(18000, 99999);
+  A.equal(a.askLow(45000), 39300);              // 27,500 ÷ 0.7 = 39,286 → 100만 단위로 올림
+  A.equal(a.askTop(40000), 45500);              // 18,000 + 28,000 − 500
+  A.equal(a.askLow(90000), null); A.equal(a.askLow(17000), 0);
+  // 고른 대출이 1억이면 KB시세가 아무리 높아도 그만큼만 더한다
+  const b = run(18000, 10000); A.equal(b.askTop(60000), 27500); A.equal(b.askLow(30000), null);
 });

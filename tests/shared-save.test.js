@@ -37,7 +37,7 @@ test('파트너 본인 칸(연봉·모은 돈)은 바로 저장(own), 바뀌는 
 
 test('내가 보낸 요청이 남아 있을 때 추가한 상대 확인 칸은 내 요청에 합친다(예전에는 existing 오류로 거절)', () => {
   // 남의 요청이면 섞지 않고 따로 보관하고(joint-save.test.js), 내 요청이면 합친다.
-  A.ok(html.includes("if(ask.size&&(other||d&&!live)){undo();unsentAdd(was,ask);held=put=true}"));
+  A.ok(html.includes("if(ask.size&&(other||d&&!live)){undo();unsentAdd(was,ask,slot);held=put=true}"));
   A.ok(html.includes("if(!held)for(const [k,v] of ask)wait.set(k,v);"));
   A.ok(!html.includes("throw Error(other?'pending':'existing')"));
 });
