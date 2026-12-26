@@ -2032,6 +2032,12 @@ window.alert=m=>{
     new Set(CPL.members).size===2&&CPL.members.includes(ME?.uid)&&CPL.members.includes(id);
   // 메모를 쓸 수 있는 사람: 연결된 두 사람, 또는 혼자 쓰는 본인.
   window.hcNoteWriter=id=>window.hcPairMember(id)||!notesPaused&&!!window.hcOwnsDevice?.()&&CPL?.members?.length===1&&CPL.members[0]===ME?.uid&&id===ME.uid;
+  // 글과 사진은 한 묶음으로 지운다. 도중에 끊겨도 사진만 서버에 남지 않는다.
+  async function dropSharedNote(cid,pics=[]){
+    const base='couples/'+CID,w=fdb.batch();
+    for(const x of pics)w.delete(fdb.doc(base+'/pics/'+x));
+    w.delete(fdb.doc(base+'/comments/'+cid));await w.commit()
+  }
   async function saveSharedNote(cid,note,pics=[]){
     const space=CID,uid=ME?.uid;
     const valid=()=>!!space&&space===CID&&!!uid&&note.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
@@ -3684,7 +3690,7 @@ window.alert=m=>{
     }),18000);act('dates');
     if(!valid())throw Error('session')
   }
-  const wrap={changeMarks,saveSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
+  const wrap={changeMarks,saveSharedNote,dropSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
   if(initFailed&&!(on&&guestFirst())){showLogin();window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
@@ -3693,7 +3699,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.551.41f0c7d2be96';
+  const installed='v105.552.b83e0c5a71d4';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8598,7 +8604,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.551';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.552';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17866,7 +17872,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.rk){RK=b.dataset.rk;store.set('hc-rk',RK);renderApt()}
   else if(b.dataset.tkf){TKF=b.dataset.tkf;renderApt()}
   else if(b.dataset.tkp){TKP=b.dataset.tkp;store.set('hc-tkp',TKP);TKQ='';renderApt()}
-  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','지우기')){const store=db,id=b.dataset.cdel,shots=usPics(comments.find(c=>c.id===id)||{});store.doc('comments/'+id).delete().then(()=>Promise.all(shots.map(x=>store.doc('pics/'+x).delete()))).catch(()=>toast('지우지 못했어요. 연결을 확인해 주세요.'))}}
+  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','지우기')){const store=db,id=b.dataset.cdel,shots=usPics(comments.find(c=>c.id===id)||{});store.dropSharedNote(id,shots).catch(()=>toast('지우지 못했어요. 연결을 확인해 주세요.'))}}
   else if(b.dataset.rt){
    const id=b.dataset.rt;
    if(!RT.includes(id)&&RT.length>=6){toast('최대 6곳이에요');return}

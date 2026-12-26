@@ -21,8 +21,12 @@ test('카카오맵 검색 결과의 이름, 주소, 좌표는 저장하지 않�
  A.ok(save.includes('{place:d.place.id,...(alias?{alias}:{})}'));A.ok(!/place\.(n|a)\b|place_name|address/.test(save));
  A.ok(html.includes("d.place=x;d.alias=''"),'검색한 이름을 이름 칸에 저절로 채우지 않는다');
 });
-test('기록을 지우거나 탈퇴하면 사진도 지운다',()=>{
- A.ok(html.includes("store.doc('pics/'+x).delete()"));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
+test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
+ let fail=true;const left=new Set(['couples/c1/comments/n1','couples/c1/pics/a','couples/c1/pics/b','couples/c1/pics/c']);
+ const fdb={doc:p=>p,batch:()=>{const w=[];return {delete:p=>w.push(p),commit:async()=>{if(fail)throw Error('끊김');w.forEach(p=>left.delete(p))}}}};
+ const drop=new Function('CID','fdb',cut('async function dropSharedNote(','async function saveSharedNote(')+';return dropSharedNote')('c1',fdb);
+ await A.rejects(drop('n1',['a','b','c']));A.equal(left.size,4,'끊기면 글과 사진이 모두 남는다');fail=false;await drop('n1',['a','b','c']);A.equal(left.size,0);
+ A.ok(html.includes('store.dropSharedNote(id,shots)'));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
 });
 test('아래 메뉴는 기록이고, 찜은 그 안에서 연다',()=>{
  const nav=cut('<nav class="bnav','</nav>');A.ok(nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'));A.ok(html.includes("${usSeg('fav')}")&&html.includes("usSeg('talk')+usForm()"));
