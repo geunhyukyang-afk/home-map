@@ -31,18 +31,18 @@ class Rent(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             hist,facts=Path(d)/'hist',Path(d)/'facts';[(facts/k).mkdir(parents=True) for k in ('homes','managed')]
             ref=lambda name:identify(('11110','가동','1-2',name),False,{})[1][:16]
-            built=dict(팔린단지=2000,휴먼시아1단지=2008,새단지=2025,작은집=2010,이름만같은아파트=2005,분양단지=2020,새공공=2026,섞인단지=2015,민간임대=2025,행복주택=2022);built['나 &amp; 다']=2001
+            built=dict(팔린단지=2000,휴먼시아1단지=2008,새단지=2025,작은집=2010,이름만같은아파트=2005,분양단지=2020,새공공=2026,섞인단지=2015,민간임대=2025,행복주택=2022,엇갈린단지=2000);built['나 &amp; 다']=2001
             homes={ref(n):['가동',n,y] for n,y in built.items()}
             (facts/'homes/11110.json').write_text(json.dumps({'1111010100':['가동',[['1','작은집',1,1,30,'201001','','x']]]}))
             office=lambda n,l,form,**k:dict(k='A',n=n,l=l,b='1111010100',form=form,**k)
-            (facts/'managed/11110.json').write_text(json.dumps([office('분양단지','3','분양',own=9),office('관리소가 적은 다른 이름','4','임대',pub=9),office('민간임대','5','임대',pri=9),office('섞인단지','7','혼합',own=9,pub=2),office('행복주택','6','임대',pri=9)]))
+            (facts/'managed/11110.json').write_text(json.dumps([office('분양단지','3','분양',own=9),office('관리소가 적은 다른 이름','4','임대',pub=9),office('민간임대','5','임대',pri=9),office('섞인단지','7','혼합',own=9,pub=2),office('행복주택','6','임대',pri=9),office('이웃 임대','8','임대',pub=9),office('엇갈린단지','9','분양',own=9)]))
             def save(y,keys):(hist/str(y)).mkdir(parents=True,exist_ok=True);(hist/str(y)/'11110.json').write_text(json.dumps({k:[] for k in keys}))
             for y in (2023,2024):save(y,['가동|1-2|팔린단지'])
             save(2025,['가동|1-2|나 & 다','가동|9|이름만같은'])
-            save(2026,['가동|1-2|팔린단지']);lot={ref('새공공'):'4'}
+            save(2026,['가동|1-2|팔린단지']);lot={ref('새공공'):'4',ref('엇갈린단지'):'8'}
             S=lambda *n:sorted(map(ref,n));ask=lambda **k:unsold('11110',homes,2026,hist=hist,facts=facts,**k)
-            # 분양이라고 적힌 곳은 매매가 없어도 빼고, 임대라고 적힌 곳은 새로 지었어도 고른다. 이름이 달라도 지번으로 잇는다.
-            all=dict(q=S('휴먼시아1단지','섞인단지','새공공','민간임대','행복주택'),qp=S('새공공','행복주택'),qr=S('민간임대'));self.assertEqual(ask(lot=lot),all)
+            # 분양이라고 적힌 곳은 매매가 없어도 빼고, 임대라고 적힌 곳은 새로 지었어도 고른다. 이름이 달라도 지번으로 잇는다. 지번과 이름이 다르게 말하는 곳은 q에만 둔다.
+            all=dict(q=S('휴먼시아1단지','섞인단지','새공공','민간임대','행복주택','엇갈린단지'),qp=S('새공공','행복주택'),qr=S('민간임대'));self.assertEqual(ask(lot=lot),all)
             self.assertNotIn(ref('새공공'),ask()['q'])
             # 새해에 올해 파일이 아직 없어도 고르고, 지난 자료가 빠져 있으면 고르지 않는다.
             (hist/'2026/11110.json').unlink();self.assertEqual(ask(lot=lot),all)

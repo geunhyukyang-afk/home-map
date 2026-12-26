@@ -66,7 +66,9 @@ def unsold(code,homes,year,lot={},hist=Path('app/hist'),facts=Path('app/facts'))
     for ref,(umd,name,*built) in sorted(homes.items()):
         if ref in refs or (umd,short(name)) in names:continue
         key=(umd.split(' ')[-1],short(name));here=lots.get((key[0],lot.get(ref)),[]);same=[r for r in here if short(r['n'])==key[1]]
-        found=kind(same or here or named.get(key,[]),name) if same or here or key in named else None
+        # 이름까지 같은 자료가 없으면 지번으로 이은 것과 이름으로 이은 것을 함께 본다. 둘이 다르게 말하면 모르는 것으로 둔다.
+        said={kind(rows,name) for rows in ([same] if same else [here,named.get(key,[])]) if rows}
+        found=said.pop() if len(said)==1 else None
         if found=='':continue
         if found is None:
             many=size.get(key,[])

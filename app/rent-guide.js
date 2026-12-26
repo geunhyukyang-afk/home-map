@@ -428,7 +428,7 @@ function match(rows,w,fits){
    유난히 싸면 함께 보일 다른 계약(가장 최근 것)을, 아니면 0을 준다. */
 const rentSum=r=>r[2]+200*r[3];
 function oddRent(rows,row){
- const L=rows.filter(r=>!r[4]),V=L.map(rentSum).sort((a,b)=>a-b),n=V.length,half=n>2?(V[n-1>>1]+V[n>>1])/4:0;
+ const L=rows.filter(r=>!r[4]),V=L.flatMap(r=>Array(r[5]||1).fill(rentSum(r))).sort((a,b)=>a-b),n=V.length,half=n>2?(V[n-1>>1]+V[n>>1])/4:0;
  return rentSum(row)<half?L.filter(r=>rentSum(r)>=half).at(-1):0
 }
 /* 같은 단지의 다른 전세 계약보다 절반 넘게 낮은 값. 같은 면적은 갱신 계약도 본다. 같은 면적이 없으면 ㎡당 값으로 비교한다. */
