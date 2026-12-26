@@ -114,8 +114,61 @@ test('전면개편 색: 옛 살구색은 남지 않고, 흰 글자 단추는 --b
   A.ok(html.includes('--btn:#C9431F;--brand:#E8552F;--brand-ink:#A83A16;'));
 });
 
-test('홈 순서: 검색과 매매·전세·월세, 큰 숫자, 찜한 집, 둘이 고른 집 · 찜 하트는 늘 단추로 있다', () => {
-  A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop()+homeFavs():''}"));
-  A.ok(html.indexOf("row('찜한 집'") < html.indexOf("row('둘이 고른 집'") && html.includes("row('찜한 집'"));
+test('홈 순서: 검색과 매매·전세·월세, 큰 숫자, 찜한 집, 둘 다 찜한 집 · 찜 하트는 늘 단추로 있다', () => {
+  A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop()+visitHome()+homeFavs():"));
+  A.ok(html.indexOf("row('찜한 집'") < html.indexOf("row('둘 다 찜한 집'") && html.includes("row('찜한 집'"));
   A.ok(html.includes('const heartBtn=id=>') && html.includes('class="duoFace"'));
+});
+
+test('첫 화면 지역은 여섯 곳만 보이고 나머지는 접어 둔다', () => {
+  const src = html.slice(html.indexOf('function areaTiles(L,go){'), html.indexOf('function areaGrid(home,work){'));
+  const L = [...Array(17)].map((_, i) => ({ name: '곳' + i, n: i }));
+  const run = open => new Function('OPEN', 'AF', 'esc', src + ';return areaTiles')(new Set(open), { rg: ['곳9'] }, String);
+  const seen = (h, go) => (h.match(new RegExp('<button type="button" ' + go + '[^>]*>', 'g')) || []).filter(x => !x.includes(' hidden')).length;
+  const first = run([])(L, 'data-mgo');
+  A.equal(seen(first, 'data-mgo'), 6);
+  A.equal(first.split('data-mgo=').length - 1, 17);
+  A.equal(first.split('전체 지역 보기').length, 2);
+  A.equal(seen(run([])(L, 'data-setrg'), 'data-setrg'), 7);
+  A.ok(!run(['area-all'])(L, 'data-mgo').includes(' hidden'));
+});
+
+test('방문 날짜: 이번 주 토요일이 기본이고, 이미 잡은 방문은 새로 만들지 않고 고친다', () => {
+  const line = html.split('\n').find(x => x.startsWith('const visitSat='));
+  const sat = day => new Function('P', 'K', 'add', 'planToday', line + ';return visitSat()')(
+    s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) },
+    d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'),
+    (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), () => day);
+  A.equal(sat('2026-12-23'), '2026-12-26');
+  A.equal(sat('2026-12-26'), '2026-12-26');
+  A.equal(sat('2026-12-27'), '2027-01-02');
+  A.ok(html.includes('if(r)openCalendar(null,r,r.mine);else openCalendar(a)'));
+});
+
+test('홈 찜 줄: 모두 보기와 출처는 한 번만, 거래 없는 찜도 센다', () => {
+  const src = html.slice(html.indexOf('function homeFavs(){'), html.indexOf('function duoLine(){'));
+  const run = (mine, peer) => {
+    const marks = { a: mine, b: peer };
+    const picked = (v = 'yes', who = 'a') => marks[who];
+    return new Function('peerOf', 'pickedIds', 'mk', 'me', 'hearts', 'APT', 'priceSource', 'esc', 'lotName', 'kr', 'dots', 'pyT', 'basisName', 'day4', 'heartBtn', src + ';return homeFavs()')(
+      () => 'b', picked, () => ({}), 'a', id => ['a', 'b'].filter(w => marks[w].includes(id)), [{ id: '1', n: '가', ar: 59, tr: [] }],
+      () => ({ rows: [] }), String, a => [a.n], String, L => L.join(' · '), () => '18평', () => '', String, () => '');
+  };
+  const h = run(['1', '2', '3'], ['2', '3']);
+  A.equal(h.split('모두 보기').length - 1, 1);
+  A.equal(h.split('국토교통부').length - 1, 1);
+  A.match(h, /찜한 집 <span class="doorCount">1</);
+  A.match(h, /둘 다 찜한 집 <span class="doorCount">2</);
+  A.match(h, /거래 확인 전/);
+  A.equal(run([], []), '');
+});
+
+test('여러 해 실거래: 새해에 올해 파일이 없으면 지난해부터 잇고, 중간이 빈 해에서 멈춘다', () => {
+  const line = html.split('\n').find(l => l.startsWith('const histYears='));
+  const at = (day, years) => new Function('Date', line + ';return histYears(' + JSON.stringify({ years }) + ",'1')")(
+    class extends Date { constructor(...a) { super(...a); } static now() { return Date.parse(day); } });
+  A.deepEqual(at('2026-12-31T14:59:59Z', { 2026: ['1'], 2025: ['1'] }), [2026, 2025]);
+  A.deepEqual(at('2026-12-31T15:00:00Z', { 2026: ['1'], 2025: ['1'] }), [2026, 2025]);
+  A.deepEqual(at('2027-01-20T00:00:00Z', { 2027: ['1'], 2026: ['1'], 2024: ['1'] }), [2027, 2026]);
+  A.deepEqual(at('2027-01-20T00:00:00Z', { 2025: ['1'] }), []);
 });

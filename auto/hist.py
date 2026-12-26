@@ -1,6 +1,6 @@
 """Collects apartment sales of past years and publishes one small file per district and year.
 
-Past months hardly change, so each finished file is written once. A district-year is published only
+Past months hardly change, so each finished file is written once, except last year's until March. A district-year is published only
 when all of its months arrived in full. Every row is a reported sale: nothing is averaged or guessed.
 The hourly collection comes first, so this stops at once when the provider reports its call limit.
 
@@ -74,10 +74,11 @@ def write(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 
 def publish(codes,now,done,stamp):
-    made=0
+    made=0;fresh=now.timestamp()-stamp<REFRESH
     for year in range(now.year,FIRST-1,-1):
-        have=set(done.get(str(year),[]));this=year==now.year
-        if this and have and now.timestamp()-stamp<REFRESH:continue
+        # Sales are reported up to 30 days late, so last year's files stay open until the end of March.
+        have=set(done.get(str(year),[]));this=year==now.year or year==now.year-1 and now.month<4
+        if this and have and fresh:continue
         for code in sorted(codes):
             if code in have and not this:continue
             paths=[source(code,year,m) for m in range(1,last_month(year,now)+1)]

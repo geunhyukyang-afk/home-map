@@ -25,6 +25,15 @@ class Hist(unittest.TestCase):
         self.assertEqual(hist.publish({'11111':0},self.now,done,0)[0],1);self.assertEqual(done,{'2021':['11111']})
         self.assertIn('가동|1|한빛',json.loads(Path('app/hist/2021/11111.json').read_text()))
         self.assertEqual(list(hist.plan({'11111':0},self.now,done)),[])
+    def test_last_year_takes_late_reports_until_march(self):
+        for m in range(1,13):self.put('auto/x',f'2021{m:02}')
+        done={};made,stamp=hist.publish({'11111':0},datetime(2022,1,2,tzinfo=hist.KST),done,0)
+        self.assertEqual((made,done),(1,{'2021':['11111']}))
+        self.put('auto/x','202112',[('한빛',30,'10,000',5,'','')])
+        self.assertEqual(hist.publish({'11111':0},datetime(2022,1,3,tzinfo=hist.KST),done,stamp)[0],0)
+        self.assertEqual(hist.publish({'11111':0},datetime(2022,1,20,tzinfo=hist.KST),done,stamp)[0],1)
+        self.assertIn('가동|1|한빛',json.loads(Path('app/hist/2021/11111.json').read_text()))
+        self.assertEqual(hist.publish({'11111':0},datetime(2022,4,1,tzinfo=hist.KST),done,0)[0],0)
     def test_limit_stops_the_run(self):
         def request(p,page):raise hist.ProviderError('호출 한도')
         counts,why=hist.fetch([Path(f'auto/h/x/11111-2021{m:02}.xml') for m in range(1,13)],request,60)
