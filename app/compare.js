@@ -87,14 +87,16 @@ function card(h,i){
 function draw(wait=homes.some(h=>h.wait)){
  box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',votes[b.dataset.i]===b.dataset.v));
  if(wait){$('cmpSend').disabled=true;$('cmpSend').textContent='다른 집을 불러오고 있어요';return}
- const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t.replace(/\nhttps?:.*$/,'');$('cmpText').hidden=$('cmpNote').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?'카톡으로 답 보내기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent='';next(false)
+ const t=answer(homes,votes,cleanURL());$('cmpText').textContent=t.replace(/\nhttps?:.*$/,'');$('cmpText').hidden=$('cmpNote').hidden=!t;$('cmpSend').disabled=!t;$('cmpSend').textContent=t?navigator.share?'카톡으로 답 보내기':'답 복사하기':'볼까, 뺄까를 골라 주세요';$('cmpSay').textContent='';next(false)
 }
 // 한 집에 답을 보낸 뒤에만 다음 할 일을 주 단추로 올린다. 볼까면 단지 창, 뺄까면 같은 구의 실거래 검색. 보내기를 취소하면 그대로다.
-function next(sent){
+// 공유 창이 없어 복사만 된 때(copied)는 아직 보낸 것이 아니므로 붙여 넣으라는 말을 크게 두고, 단추는 모두 연하게 둔다. 이런 기기에서는 처음부터 "답 복사하기"라고 적는다.
+function next(sent,copied){
+ $('cmpSend').className='main';$('cmpSay').className=copied?'note big':'note';if(copied){$('cmpSend').className='sub';$('cmpSend').textContent='답 다시 복사하기';$('cmpNote').hidden=true}
  if(!one||!want[0])return;
  const u=new URL('./',location.href),no=sent&&votes[0]==='뺄까',t=want[0],m=$('cmpMore');u.search='';u.hash='';
  if(no)u.searchParams.set('find',t.area+({빌라:'v',오피스텔:'o'}[homes[0].ty]||''));else{u.searchParams.set('home',t.home);u.searchParams.set('area',t.area);u.searchParams.set('size',t.size)}
- m.href=u.href;m.textContent=no?'다른 집 골라 보내기':'단지 자세히 보기';m.className=sent?'main':'sub';$('cmpSend').className=sent?'sub':'main';if(sent){$('cmpSend').textContent='답 다시 보내기';$('cmpNote').hidden=true}
+ m.href=u.href;m.textContent=no?'다른 집 골라 보내기':'단지 자세히 보기';m.className=sent&&!copied?'main':'sub';$('cmpSend').className=sent?'sub':'main';if(sent&&!copied){$('cmpSend').textContent='답 다시 보내기';$('cmpNote').hidden=true}
 }
 // 집마다 따로 불러와 먼저 온 집부터 보인다. 한 집이 늦거나 안 돼도 다른 집은 그대로 보고 고를 수 있다.
 function start(){
@@ -137,7 +139,7 @@ $('cmpSend').onclick=async()=>{
  if(homes.some(h=>h.wait))return;
  const text=answer(homes,votes,cleanURL());if(!text)return;
  if(navigator.share)try{await navigator.share({text});next(true);$('cmpSay').textContent='답을 넘겼어요. 대화방에서 확인해 주세요.';return}catch(e){if(e?.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text);next(true);$('cmpSay').textContent='답을 복사했어요. 카톡에 붙여 넣어 주세요.'}
+ try{await navigator.clipboard.writeText(text);next(true,true);$('cmpSay').textContent='답을 복사했어요.\n카톡에 붙여 넣어 주세요.'}
  catch{$('cmpText').textContent=text;getSelection()?.selectAllChildren($('cmpText'));$('cmpSay').textContent='위 답을 길게 눌러 복사해 주세요.'}
 };
 start()
