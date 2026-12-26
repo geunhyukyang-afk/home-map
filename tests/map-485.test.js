@@ -319,7 +319,7 @@ test('켜 둔 앱도 돌아오면 바로 새 판을 확인하되, 쓰다 만 글
 test('핀을 소리로 읽을 때 대출이 필요한 집과 대출 없이 되는 집을 나눈다', () => {
   const l = html.split('\n').find(x => x.includes('대출 받으면 가능')); A.ok(l && !l.includes('내 돈으로 가능'));
   const i = l.indexOf("(one.can===1?"), e = l.slice(i, l.indexOf("+' · 상세'", i)), f = (can, pay) => new Function('one', 'pinTell', 'myM', 'return ' + e)({ can, pay }, () => true, () => '내 돈');
-  A.equal(f(1, '매달 약 175만'), ' · 대출 받으면 가능 · 매달 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /모자라요/);
+  A.equal(f(1, '매달 약 175만'), ' · 대출 받으면 가능 · 매달 약 175만'); A.equal(f(1, '대출 없이 가능'), ' · 대출 없이 가능'); A.match(f(0, ''), /부족해요/);
 });
 
 test('추천 카드의 호가와 KB시세는 칸마다 따로 저장한다: 다른 칸이 틀려 있어도 맞는 칸은 바로 남는다', () => {
