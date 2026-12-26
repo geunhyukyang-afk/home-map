@@ -215,3 +215,10 @@ test('청약 비교 카드는 늦게 채워져도 접수 단추를 밀지 않는
   A.ok(html.includes(".pickBox.wait{box-sizing:border-box;min-height:100vh;min-height:100dvh}"));
   A.equal((html.match(/pickStill\(\(\)=>/g)||[]).length,2);
 });
+
+// 발표 시각이 지난 뒤에도 "발표해요"가 남거나, 확인하지 않고 "발표했어요"라고 하면 안 된다.
+test('구리역 서류제출 대상자 문구는 발표 시각에 바뀐다',()=>{
+  const say=eval(html.match(/const guriDocs=(.*);\n/)[1]);
+  A.ok(say(new Date('2026-12-28T16:59:59+09:00')).includes('17시에 발표해요'));
+  A.ok(say(new Date('2026-12-28T17:00:00+09:00')).includes('발표 여부는 공고에서 확인'));
+});
