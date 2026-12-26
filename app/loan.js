@@ -119,7 +119,7 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
     if(!why&&!(u.inc>0))why='연봉을 넣어야 해요';
     if(why){it.why=why;if(!L.some(x=>x.why===why&&x.n===it.n))L.push(it);return}
     const own=owed(u,rule.kind==='DSR'?'dsr':'dti'),most=borrow(u.inc*rule.share/12-own,rate+(rule.add||0),n);
-    const off=cut&&(!free||deduct)?cut:0,floor=v=>Math.max(0,Math.floor(v/100)*100);
+    const off=cut&&(!free||deduct)?cut:0,floor=v=>Math.max(0,Math.floor(v/100+1e-6)*100);  // 9억의 70%가 6억 2,999만으로 셈해지는 끝자리 오차를 막는다
     const tries=[[base*ltv-off,'집값의 '+Math.round(ltv*100)+'%'+(off?'에서 방 공제 '+M(cut)+' 뺀 값':'')],[lim,over||'상품 최대'],[most,'소득 기준']];
     const [v,by]=tries.reduce((a,b)=>b[0]<a[0]?b:a);
     it.amt=floor(v);if(check)it.check=check;it.by=by;it.pay=Math.round(pay(it.amt,rate,n));it.ltv=ltv;
@@ -180,8 +180,10 @@ function offers({price,value,area,villa,office,zone:z='cap',sg,people=[],couple,
 
   for(const u of units){
     // 서민·실수요자(연소득 9천만 이하, 무주택)는 60%. 집값 기준은 투기과열지구 9억 이하(조정대상지역만이면 8억). 앱의 규제지역은 모두 투기과열지구라 9억으로 본다(금융위원회 2022-11-10 https://www.fsc.go.kr/no010101/78887, KB 2026-02-24 기준 표).
-    const K=RULE.v('bankLtv'),plain=z==='reg'&&u.inc<=K.needInc&&V<=K.needPrice?K.regNeed:z==='reg'?K.reg:K.open,plus=stress(z,day||'');
-    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?K.firstLocal:K.first):plain,cut:room,free:true,lim:local?Infinity:bankCap(V),over:'정부가 정한 한도',
+    const K=RULE.v('bankLtv'),plain=z==='reg'&&u.inc<=K.needInc&&V<=K.needPrice?K.regNeed:z==='reg'?K.reg:K.open,plus=stress(z,day||''),
+      // 지방 생애최초 80%는 대출이 6억을 넘을 수 없다(은행업감독규정 별표 6 제2장 2-바(2), 2026-12-27 확인). 집값의 70%가 6억보다 크면 일반 비율이 더 크다.
+      big8=base*K.open<=K.firstTop;
+    add('은행','은행 주담대',u,{why:!local&&y>30?'수도권과 규제지역은 30년까지예요':'',ltv:first?(local?big8?K.firstLocal:K.open:K.first):plain,cut:room,free:true,lim:local?first&&big8?K.firstTop:Infinity:bankCap(V),over:'정부가 정한 한도',
       rate:bankRate,rule:{kind:'DSR',share:K.dsr/100,add:plus},note:bankNote});
   }
   return L
