@@ -459,23 +459,23 @@ async function search(){
  const fits=wol?r=>r[2]<=b.dep&&r[3]<=b.left:r=>r[2]<=b.dep,hits=[],near=[];
  for(const x of have)for(const [ref,sizes] of Object.entries(x.d.d))for(const [ar,rows] of sizes){
   if(ar<lo||ar>=hi&&hi<1e9)continue;
-  // 유난히 싼 월세 계약은 예산에 드는 다른 계약이 있으면 그것으로 바꿔 보인다.
-  const m=match(rows,w,fits);if(m&&wol&&oddRent(rows,m.last))m.last=rows.filter(r=>!r[w]&&fits(r)&&!oddRent(rows,r)).at(-1)||m.last;
+  // 유난히 싼 계약은 예산에 드는 다른 계약이 있으면 그것으로 바꿔 보인다.
+  const cheap=r=>wol?oddRent(rows,r):odd(sizes,ar,r[2]),m=match(rows,w,fits);if(m&&cheap(m.last))m.last=rows.filter(r=>!r[w]&&fits(r)&&!cheap(r)).at(-1)||m.last;
   const row={c:x.c,ref,ar,name:x.n[ref],lease:leaseOf(x.m,ref,x.n[ref]),mix:!!x.m?.qm?.includes(ref)};
-  if(m)hits.push({...row,...m,odd:wol?oddRent(rows,m.last):odd(sizes,ar,m.last[2])});else{const L=rows.filter(r=>!r[w]).at(-1);if(L)near.push({...row,last:L})}
+  if(m)hits.push({...row,...m,odd:cheap(m.last)});else{const L=rows.filter(r=>!r[w]).at(-1);if(L)near.push({...row,last:L})}
  }
  // 매매와 비교할 자료를 잠시 기다린다. 늦으면 먼저 보여 주고 오는 대로 붙인다.
  const late=hits.length?saleLoad(S.sg):null;
  if(late)await Promise.race([late,new Promise(r=>setTimeout(r,5000))]);
  if(id!==seq||!dlg)return;
- for(const h of hits){const r=wol?0:saleOf(h).r;h.risk=!!h.odd||!wol&&(r>.9||r<.3);h.known=r>0}
- // 입주 자격이 있어야 할 수 있는 곳은 값이 싸서 앞에 나오므로 맨 뒤로, 보증금이 위험할 수 있는 곳은 그 앞으로 보낸다. 가장 최근 새 계약이 예산 안인 곳을 앞에 두고, 그 안에서는 최근 계약부터 보인다. 비싼 집을 앞세우지 않는다.
+ for(const h of hits){const r=wol?0:saleOf(h).r;h.risk=!wol&&(r>.9||r<.3);h.set=h.lease?2:h.odd?1:0;h.known=r>0}
+ // 입주 자격이 있어야 할 수 있는 곳은 값이 싸서 앞에 나오므로 맨 뒤 묶음으로, 유난히 싸게 계약된 곳은 그 앞 묶음으로, 보증금이 위험할 수 있는 곳은 그 앞으로 보낸다. 가장 최근 새 계약이 예산 안인 곳을 앞에 두고, 그 안에서는 최근 계약부터 보인다. 비싼 집을 앞세우지 않는다.
  // 고른 순서가 있으면 그 순서로 놓되, 보증금을 더 확인할 곳은 어느 순서에서나 뒤에 둔다. 처음에는 매매가와 비교해 본 곳을 앞에 둔다.
  const by={low:(p,q)=>p.last[w-1]-q.last[w-1]||p.last[2]-q.last[2],big:(p,q)=>q.ar-p.ar,age:(p,q)=>(+q.name?.[2]||0)-(+p.name?.[2]||0),last:()=>0}[S.sort]||((p,q)=>!!q.known-!!p.known);
- hits.sort((p,q)=>!!p.lease-!!q.lease||!!p.risk-!!q.risk||by(p,q)||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
+ hits.sort((p,q)=>p.set-q.set||!!p.risk-!!q.risk||by(p,q)||q.top-p.top||q.last[0].localeCompare(p.last[0])||p.last[2]-q.last[2]);
  const one=new Map();for(const h of hits){const k=h.c+h.ref;if(!one.has(k))one.set(k,h)}
  const L=[...one.values()],lim=won(b.dep)+(wol?' · 월세 '+won(b.left):''),upd=have.map(x=>x.d.upd).sort()[0],from=have[0].d.from,miss=got.length-have.length;
- const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'. '+LATE30+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+'</p>';
+ const src='<p class="note">국토교통부에 신고된 '+KIND[S.k]+' 새 계약이에요. 자료 기간 '+esc(from)+'~'+esc(upd)+'. '+LATE30+(miss?' '+miss+'곳은 자료를 준비하고 있어요.':'')+(wol?' 월세에 관리비는 빠져 있어요.':'')+'</p>';
  if(!L.length){
   if(!have.some(x=>Object.keys(x.d.d).length)){say('신고된 '+tn+' '+KIND[S.k]+' 계약이 없어요','다른 지역이나 집 종류로 찾아 보세요.');out.insertAdjacentHTML('beforeend',src);return}
   near.sort((p,q)=>wol?Math.max(0,p.last[3]-b.left)*200+Math.max(0,p.last[2]-b.dep)-Math.max(0,q.last[3]-b.left)*200-Math.max(0,q.last[2]-b.dep):p.last[2]-q.last[2]);
@@ -484,13 +484,14 @@ async function search(){
   out.insertAdjacentHTML('beforeend',src);return
  }
  view.list=L;view.wol=wol;view.shown=view.keep?view.shown:8;view.keep=0;
- const open=L.filter(h=>!h.lease),lease=L.length-open.length,risk=open.filter(h=>h.risk).length,cnt=n=>n.toLocaleString()+'곳';
- S.top={...S.top,[S.k]:{t:condText(),n:open.length,upd,q:1,L:open.filter(h=>!h.risk).slice(0,3).map(h=>{return {name:h.name,c:h.c,ar:h.ar,last:h.last,ref:h.ref,type:S.type,...(h.odd?{odd:h.odd}:{})}})}};save();
- if(go){out.innerHTML='';go.textContent=(open.length?'계약된 단지 '+cnt(open.length):'입주 자격을 확인할 '+cnt(lease))+' 보기';go.disabled=false;return}
- const more1=wol?'값을':'보증금을';
- if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
- else say('예산 내로 계약된 단지 '+cnt(open.length),[risk&&(risk===open.length?'모두 '+more1+' 더 확인해야 하는 곳이에요.':more1+' 더 확인해야 하는 '+cnt(risk)+'은 '+(lease?'':'맨 ')+'뒤에 있어요.'),wol&&'월세에 관리비는 빠져 있어요.'].filter(Boolean).join(' '));
- if(lease&&open.length)out.querySelector('.say').insertAdjacentHTML('beforeend','<button type="button" class="toLease" data-tolease="'+open.length+'">이 밖에 입주 자격을 확인할 '+cnt(lease)+' ›</button>');
+ const open=L.filter(h=>!h.set),cheapN=L.filter(h=>h.set===1).length,lease=L.length-open.length-cheapN,risk=open.filter(h=>h.risk).length,cnt=n=>n.toLocaleString()+'곳';
+ S.top={...S.top,[S.k]:{t:condText(),n:open.length,upd,q:1,L:open.filter(h=>!h.risk).slice(0,3).map(h=>{return {name:h.name,c:h.c,ar:h.ar,last:h.last,ref:h.ref,type:S.type}})}};save();
+ if(go){out.innerHTML='';go.textContent=(open.length?'계약된 단지 '+cnt(open.length):cheapN?'값을 확인할 '+cnt(cheapN):'입주 자격을 확인할 '+cnt(lease))+' 보기';go.disabled=false;return}
+ const jump=(n,at,t)=>n&&at?'<button type="button" class="toLease" data-tolease="'+at+'">이 밖에 '+t+' '+cnt(n)+' ›</button>':'';
+ if(!open.length&&cheapN)say('값이 너무 낮아 확인할 단지 '+cnt(cheapN),'예산에 드는 다른 계약은 없었어요.');
+ else if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
+ else say('예산 내로 계약된 단지 '+cnt(open.length),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'그중 보증금을 더 확인해야 하는 '+cnt(risk)+'은 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
+ out.querySelector('.say').insertAdjacentHTML('beforeend',jump(cheapN,open.length,'값이 너무 낮아 확인할')+jump(lease,open.length+cheapN,'입주 자격을 확인할'));
  out.insertAdjacentHTML('beforeend',(L.length>1?'<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+'<div class="hits"></div>'+src);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
@@ -506,14 +507,16 @@ const price=(r,wol)=>wol?'보증금 '+won(r[2])+' · 월세\u00a0'+won(r[3]):'�
 const size=n=>+n.toFixed(2),sqm=n=>size(n)+'\u2060㎡',floor=n=>!n?'층 확인 안 됨':n<0?'지하 '+-n+'층':n+'층';
 // 공공임대 세대가 섞인 단지면 그 사실을 적는다. 그 계약이 공공임대인지는 자료에 없다.
 const oddSay=(o,mix)=>Array.isArray(o)?'<p class="bad">유난히 싼 계약이에요. '+nbw('다른 계약은')+' '+price(o,true)+'이에요.</p>':o?'<p class="bad">'+(o>0?'같은 면적의 다른 계약('+won(o)+')':'같은 단지의 다른 계약')+'과 값이 많이 달라요. '+(mix?'공공임대 세대도 있는 단지예요. '+nbw('입주 자격을 확인해 주세요.'):nbw('이유를 확인해 주세요.'))+'</p>':'';
+// 유난히 싼 묶음의 줄. 제목이 까닭을 말하므로 견줄 계약만 적는다.
+const cheapSay=h=>'<p>'+[Array.isArray(h.odd)?nbw('다른 계약은')+' '+price(h.odd,true):h.odd>0?nbw('다른 계약은 '+won(h.odd)):'다른 면적의 계약보다 많이 낮아요',h.mix&&nbw('공공임대 세대도 있는 단지')].filter(Boolean).join(' · ')+'</p>';
 function more(from){
  const box=dlg?.querySelector('.hits');if(!box)return;
  const wol=view.wol,part=view.list.slice(from,view.shown);
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
-  const cut=h.lease&&!view.list[from+i-1]?.lease&&from+i?'<h3 class="leaseHead" tabindex="-1">입주 자격 확인이 필요한 '+(view.list.length-from-i).toLocaleString()+'곳</h3>':'';
+  const at=from+i,cut=at&&h.set!==view.list[at-1].set?'<h3 class="leaseHead" data-head="'+at+'" tabindex="-1">'+(h.lease?'입주 자격 확인이 필요한 ':'값이 너무 낮아 확인이 필요한 ')+view.list.filter(x=>x.set===h.set).length.toLocaleString()+'곳</h3>':'';
   return cut+`<article class="hit row" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1))}</small>
-  <strong>${price(h.last,wol)}에 계약됨</strong><p>${[monthOf(h.last[0]),floor(h.last[1]),...(h.lease?[]:[h.n===h.of?'계약 '+h.n+'건 모두 예산 내':'계약 '+h.of+'건 중 '+h.n+'건 예산 내'])].map(nbw).join(' · ')}</p>${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.lease||Array.isArray(h.odd)?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${oddSay(h.odd,h.mix)}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  <strong>${price(h.last,wol)}에 계약됨</strong><p>${[monthOf(h.last[0]),floor(h.last[1]),...(h.set?[]:[h.n===h.of?'계약 '+h.n+'건 모두 예산 내':'계약 '+h.of+'건 중 '+h.n+'건 예산 내'])].map(nbw).join(' · ')}</p>${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.set?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.set===1?cheapSay(h):''}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */
@@ -568,7 +571,7 @@ function sales(from){
  const L=view.list||[],wol=view.wol;
  for(let i=from;i<Math.min(view.shown,L.length);i++){
   const h=L[i],p=dlg.querySelector('[data-hit="'+i+'"] .sale');if(!p)continue;
-  const [t,bad]=wol||h.lease&&!saleOf(h).s?['']:saleSay(h,0,1);p.textContent=t;p.classList.toggle('bad',!!bad)
+  const [t,bad]=wol||h.lease&&!saleOf(h).s?['']:saleSay(h,0,1);p.textContent=h.set===1&&!bad?'':t;p.classList.toggle('bad',!!bad)
  }
 }
 
@@ -886,7 +889,7 @@ function click(e){
  else if('dates' in d)window.X_openDates?.(()=>{if(dlg)draw(true)});
  else if('inc' in d)incGo(d.inc)
  else if('again' in d)search();
- else if(d.tolease){const n=view.shown,at=+d.tolease;if(n<=at){view.shown=at+8;more(n)}const c=dlg.querySelector('.leaseHead');c?.scrollIntoView({block:'start'});c?.focus({preventScroll:true})}
+ else if(d.tolease){const n=view.shown,at=+d.tolease;if(n<=at){view.shown=at+8;more(n)}const c=dlg.querySelector('[data-head="'+at+'"]');c?.scrollIntoView({block:'start'});c?.focus({preventScroll:true})}
  else if('more' in d){const n=view.shown;view.shown+=8;more(n)}
  else if(d.ck){
   const h=cur(),v=+d.v;if(h.ck[d.ck]===v)delete h.ck[d.ck];else h.ck[d.ck]=v;touch(h);
