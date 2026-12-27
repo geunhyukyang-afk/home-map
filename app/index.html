@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.703.3f9494b108ec';
+  const installed='v105.704.e8725337fb8b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9229,7 +9229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.703';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.704';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16253,7 +16253,7 @@ document.addEventListener('click',e=>{
 // 방문 체크와 고른 특약은 계약 체크리스트처럼 각자의 표시(marks)에 둔다. 금액은 넘기지 않는다.
 window.X_rentStore={get me(){return db&&me&&ready?me:''},mine:()=>marks[me]||{},peer:()=>{const p=peerOf();return p?{n:nm(p),items:marks[p]||{}}:null},
  write:f=>writeMark('gd/rent/look',doc=>({...doc,items:f({...(doc.items||{})}),at:Date.now()}),null,true)};
-window.X_rentSeed=()=>({cash:PRO?aCash():0,sg:NATSEL});
+window.X_rentSeed=()=>({cash:PRO?aCash():0,sg:NATSEL,home:(()=>{try{return [...new Set(homeTowns().map(([,L])=>L[0].cd))]}catch{return []}})()});
 window.X_rentGuide=k=>{AGD=k;store.set('hc-agd',AGD);tab='apt';AVW='guide';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)};
 let RK=store.get('hc-rk','news'),TKF='all',TKP=store.get('hc-tkp',''),TKQ='';
 const CTAGS=[['임장','🚶 방문'],['좋아요','👍 좋아요'],['걱정','👎 걱정'],['메모','📝 메모']];
