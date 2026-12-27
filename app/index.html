@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.678.6b74d4db2932';
+  const installed='v105.679.3003080d85ec';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9221,7 +9221,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.678';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.679';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17067,7 +17067,7 @@ function rhNearMapView(){
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
-   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 주소 검색" aria-label="장소, 주소 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 선택"><b>'+esc(RHNEAR.src==='start'?'동네 선택':rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
+   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네, 음식" aria-label="장소, 동네, 음식 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 선택"><b>'+esc(RHNEAR.src==='start'?'동네 선택':rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
    '<button type="button" class="rhOpenBtn" data-rhntab="mine" aria-label="'+(pairOn()?'우리':'내')+' 기록 보기"><b aria-hidden="true">★</b> '+(pairOn()?'우리':'내')+' 기록</button>'+
    '<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
    '<button type="button" class="rhMapSearch" id="rhMapSearch" data-rhmapsearch hidden>현 지도에서 검색</button>'+
@@ -17321,31 +17321,69 @@ function rhAfterCenter(){
  if(box)box.innerHTML=rhNearSheet();
  rhMiniMount();
 }
+// 내가 찾은 말만 이 휴대전화에 여섯 개까지 둔다. 찾은 결과는 두지 않는다.
+const MFFOOD=['파스타','고기','초밥','국밥','브런치','디저트','술집','전시'];
+const mfWords=()=>{const L=store.get('hc-mapq',[]);return Array.isArray(L)?L.filter(x=>typeof x==='string'&&x).slice(0,6):[]};
+const mfKeep=q=>{q=String(q||'').trim();if(q.length<2||q.length>30||MFFOOD.includes(q))return;store.set('hc-mapq',[q,...mfWords().filter(x=>x!==q)].slice(0,6))};
+const mfForget=()=>store.set('hc-mapq',[]);
+const mfHere=()=>{const N=RHNEAR;return N.only?N.back?.name||N.back?.centerName||'이':rhCenterLabel()||'이'};
 // 지도 위쪽 찾기 칸: 카카오에서 장소와 동네를 찾는다. 결과는 화면에만 두고 저장하지 않는다.
-let RHFQ='',RHFR=null,RHFN=0,RHFT=null;
+let RHFQ='',RHFR=null,RHFN=0,RHFT=null,RHFO=-1;
+// 찾기 칸을 누르면 여는 첫 화면. 다른 일을 하면(RHFN이 바뀌면) 저절로 닫힌다.
+const rhFO=()=>RHFO===RHFN;
 const rhToolsH=()=>{const t=document.querySelector('.rhNearTop');return t?t.offsetTop+t.offsetHeight:74};
+// 보고 있는 동네의 가까운 곳을 먼저, 그다음 전국에서 찾는다.
 function rhFindGo(q,now,at){
- RHFQ=q.trim();RHFR=null;const n=++RHFN;clearTimeout(RHFT);RHNEAR.sel='';
+ const near=at||(RHNEAR.only?RHNEAR.back?.ll:RHNEAR.ll);
+ RHFQ=q.trim();RHFR=null;const n=++RHFN;RHFO=n;clearTimeout(RHFT);RHNEAR.sel='';
  rhAfterFind();if(RHFQ.length<2)return;
- RHFT=setTimeout(()=>plFind(RHFQ,at,at?3000:0).then(r=>{if(n!==RHFN)return;RHFR={t:r.a.filter(x=>x.town),a:r.a.filter(x=>!x.town),p:r.p,fail:r.fail};rhAfterFind()}),now?0:350);
+ RHFT=setTimeout(()=>Promise.all([near?plFind(RHFQ,near,3000,true):{a:[],p:[]},plFind(RHFQ,at||null,at?20000:0)]).then(([k,r])=>{if(n!==RHFN)return;
+  const L=k.p.slice().sort((a,b)=>a.dist-b.dist),I=new Set(L.map(x=>x.id));
+  RHFR={t:r.a.filter(x=>x.town),a:r.a.filter(x=>!x.town),n:L,p:r.p.filter(x=>!I.has(x.id)),fail:r.fail};rhAfterFind()}),now?0:350);
 }
-function rhAfterFind(){const b=$('rhSheetIn');if(!b||!rhNearOn())return;b.innerHTML=rhNearSheet();b.scrollTop=RHSC=0;if(RHFQ.length>1&&RHSH==='min')rhSheetSet('mid')}
+function rhAfterFind(){const b=$('rhSheetIn');if(!b||!rhNearOn())return;b.innerHTML=rhNearSheet();b.scrollTop=RHSC=0;if((RHFQ.length>1||rhFO())&&RHSH!=='full')rhSheetSet('full')}
+const mfWord=(L,x)=>'<div class="mfW">'+L.map(q=>'<button type="button" data-mfq="'+esc(q)+'">'+esc(q)+'</button>').join('')+(x||'')+'</div>';
+// 아직 아무것도 적지 않았을 때: 최근 찾은 말, 음식, 찜한 가게
+function mapFindHome(){
+ const W=mfWords(),V=plLoves().slice(0,3);
+ return '<div class="mfTop"><b>무엇을 찾으세요?</b><button type="button" data-mfx>닫기</button></div>'+
+  (W.length?'<h3 class="mfH">최근 찾은 말<button type="button" data-mfclear>지우기</button></h3>'+mfWord(W):'')+
+  '<h3 class="mfH">'+esc(mfHere())+' 근처에서 찾기</h3>'+mfWord(MFFOOD)+
+  (V.length?'<h3 class="mfH">찜한 가게<button type="button" data-ploves>모두 보기</button></h3><ul class="mfList">'+V.map(o=>'<li><button type="button" data-plvgo="'+esc(o.id)+'"><b>'+esc(o.q)+'</b><small>'+esc([DCK[o.c]||'장소',plWho(o)].filter(Boolean).join(' · '))+'</small></button></li>').join('')+'</ul>':'')
+}
 function mapFindHTML(){
  const r=RHFR;
  if(!r)return '<p class="mfMsg" role="status">찾는 중</p>';
- if(!r.t.length&&!r.a?.length&&!r.p.length)return '<p class="mfMsg" role="status">'+(r.fail?'지금은 찾지 못했어요. 인터넷 연결을 확인해 주세요.':'검색 결과가 없어요. 지도를 눌러 직접 선택해 보세요.')+'</p>';
- const row=(k,b,s)=>'<li><button type="button" data-mf="'+k+'"><b>'+esc(b)+'</b><small>'+esc(s)+'</small></button></li>';
- return '<ul class="mfList">'+r.t.map((x,i)=>row('t'+i,x.n,'동네')).join('')+(r.a||[]).map((x,i)=>row('a'+i,x.n,'주소')).join('')+r.p.map((x,i)=>row('p'+i,x.name,[x.catShort,x.addr].filter(Boolean).join(' · '))).join('')+'</ul>';
+ const near=r.n||[],row=(k,b,s,x)=>'<li><button type="button" data-mf="'+k+'"><b>'+esc(b)+'</b><small>'+esc(s)+'</small>'+(x||'')+'</button></li>';
+ if(!r.t.length&&!r.a?.length&&!r.p.length&&!near.length)return '<p class="mfMsg" role="status">'+(r.fail?'지금은 찾지 못했어요. 인터넷 연결을 확인해 주세요.':'“'+esc(RHFQ)+'” 검색 결과가 없어요.')+'</p>'+(r.fail?mfWord([RHFQ]).replace('>'+esc(RHFQ)+'<','>다시 찾기<'):'<h3 class="mfH">이렇게 찾아보세요</h3>'+mfWord(MFFOOD));
+ const far=r.p.slice(0,near.length>2?5:15);
+ return (r.t.length||r.a?.length?'<ul class="mfList">'+r.t.map((x,i)=>row('t'+i,x.n,'동네')).join('')+(r.a||[]).map((x,i)=>row('a'+i,x.n,'주소')).join('')+'</ul>':'')+
+  (near.length?'<h3 class="mfH">'+esc(mfHere())+' 근처 '+near.length+'곳'+(near.length>1?'<button type="button" data-mfmap>지도에서 모두 보기</button>':'')+'</h3><ul class="mfList">'+near.map((x,i)=>row('n'+i,x.name,[x.catShort,RH.fmtDist(x.dist),window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '),srSlot(x))).join('')+'</ul>':'')+
+  (far.length?(near.length?'<h3 class="mfH">다른 지역</h3>':'')+'<ul class="mfList">'+far.map((x,i)=>row('p'+i,x.name,[x.catShort,x.addr].filter(Boolean).join(' · '))).join('')+'</ul>':'');
 }
 function rhFindPick(k){
- let x=RHFR?.[k[0]]?.[+k.slice(1)];if(!x)return;const N=RHNEAR,shop=k[0]!=='t',back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName};if(k[0]==='a')x={...plPoint(x.ll,RHFQ),name:x.n,addr:x.n};
- Object.assign(N,{ll:shop?[x.lat,x.lng]:x.ll,src:'pick',name:shop?x.name:x.n.split(' ').slice(-2).join(' '),centerName:'',items:shop?[{...x,dist:0}]:[],sel:shop?x.id:'',status:shop?'ok':'idle',key:'',asked:true,only:shop,course:'',back:shop?back:null,radOpen:false});N.seq++;
+ let x=RHFR?.[k[0]]?.[+k.slice(1)];if(!x)return;const N=RHNEAR,shop=k[0]!=='t',back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName},find={q:RHFQ,r:RHFR};mfKeep(RHFQ);if(k[0]==='a')x={...plPoint(x.ll,RHFQ),name:x.n,addr:x.n};
+ Object.assign(N,{ll:shop?[x.lat,x.lng]:x.ll,src:'pick',name:shop?x.name:x.n.split(' ').slice(-2).join(' '),centerName:'',items:shop?[{...x,dist:0}]:[],sel:shop?x.id:'',status:shop?'ok':'idle',key:'',asked:true,only:shop,course:'',back:shop?back:null,find:shop?find:null,radOpen:false});N.seq++;
  RHFQ='';RHFR=null;RHFN++;{const q=$('rhFind');if(q){q.value='';q.blur()}}
  rhSheetSet('mid');rhAfterCenter();
 }
+// 찾은 곳을 보고 나오면 찾던 목록으로 돌아온다.
+function rhFindBack(){
+ const N=RHNEAR,f=N.find,b=N.back||{};if(!f)return false;
+ Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,find:null,asked:!!b.ll});N.seq++;
+ RHFQ=f.q;RHFR=f.r;RHFO=++RHFN;const q=$('rhFind');if(q)q.value=f.q;rhTripLineClear();rhAfterCenter();rhSheetSet('full');return true
+}
+function rhFindMap(){const L=RHFR?.n||[],find={q:RHFQ,r:RHFR},q=RHFQ;if(!L.length)return;mfKeep(q);plOnly(L.map(x=>({...x})),{course:mfHere()+' '+q,name:mfHere(),find});const i=$('rhFind');if(i){i.value='';i.blur()}rhSheetSet('mid');rhAfterCenter();nearFitSoon()}
+document.addEventListener('focusin',e=>{if(e.target.id!=='rhFind'||rhFO()||RHFQ)return;RHFO=RHFN;rhAfterFind()});
 document.addEventListener('input',e=>{if(e.target.id==='rhFind')rhFindGo(e.target.value)});
-document.addEventListener('submit',e=>{if(e.target.id!=='rhFindF')return;e.preventDefault();const q=$('rhFind');rhFindGo(q.value,true);q.blur()});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mf],[data-mapmenu]');if(!b)return;if(b.dataset.mf)rhFindPick(b.dataset.mf);else $('mnb')?.click()});
+document.addEventListener('submit',e=>{if(e.target.id!=='rhFindF')return;e.preventDefault();const q=$('rhFind');mfKeep(q.value);rhFindGo(q.value,true);q.blur()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mf],[data-mapmenu],[data-mfq],[data-mfx],[data-mfclear],[data-mfmap]');if(!b)return;const D=b.dataset,q=$('rhFind');
+ if(D.mf)rhFindPick(D.mf);
+ else if(D.mfq){if(q){q.value=D.mfq;q.blur()}rhFindGo(D.mfq,true)}
+ else if('mfx' in D){RHFQ='';RHFR=null;RHFN++;if(q){q.value='';q.blur()}rhSheetSet('mid');rhAfterCenter()}
+ else if('mfclear' in D){mfForget();rhAfterFind()}
+ else if('mfmap' in D)rhFindMap();
+ else $('mnb')?.click()});
 // 화면을 열 때는 위치를 묻지 않는다. 내 위치는 단추(rhNearMyLocation)를 누른 때만 쓴다.
 function rhCenterResolve(){
  const N=RHNEAR;if(N.asked&&(N.ll||!rhCenterSync().ll))return;N.asked=true;
@@ -17523,8 +17561,9 @@ function rhNearSheet(){
  let out='';
  if(RHCOMP||RHEDIT)out+=usForm();
  if(RHFQ.length>1)return out+mapFindHTML();
+ if(rhFO())return out+mapFindHome();
  if(!N.ll)return out;
- if(plCourseOn())return out+'<div class="plCH rhNearHead"><b id="rhNearWhere">'+esc(N.course)+'</b><button type="button" data-plend>닫기</button></div><div id="rhNearList">'+rhNearListHTML()+'</div>';
+ if(plCourseOn())return out+'<div class="plCH rhNearHead"><b id="rhNearWhere">'+esc(N.course)+'</b><button type="button" data-plend>'+(N.find?'검색 결과':'닫기')+'</button></div><div id="rhNearList">'+rhNearListHTML()+'</div>';
  out+='<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
  out+='<div id="rhRadWrap">'+rhRadDrawerHTML()+'</div>';
  out+='<div id="rhNearList">'+rhNearListHTML()+'</div>';
@@ -17601,6 +17640,7 @@ function rhNearSelect(id){
  if(!id||id!==N.sel){const k=N.items.length;N.items=N.items.filter(y=>!y.point||y.no||y.id===id||N.only);if(k!==N.items.length)rhPinsRefresh()}
  N.sel=(id&&N.sel===id)?'':(id||'');
  if(!rhNearOn())return;
+ if(!N.sel&&N.only&&N.find&&!plCourseOn()&&rhFindBack())return;
  // v105.584 핀을 누르면 반반(mid)으로: 고른 핀이 지도 위에 그대로 보이게.
  if(N.sel)rhSheetSet('mid');
  const l=$('rhNearList');if(l)l.innerHTML=rhNearListHTML();
@@ -18114,7 +18154,7 @@ document.addEventListener('click',e=>{
  }
  if(t.dataset.rhncat!=null){
   if(RHNEAR.cat!==t.dataset.rhncat){
-   RHNEAR.cat=t.dataset.rhncat;RHNEAR.sel='';RHNEAR.only=false;if(RHFQ){RHFQ='';RHFR=null;RHFN++;{const q=$('rhFind');if(q)q.value=''}rhAfterFind()}
+   RHNEAR.cat=t.dataset.rhncat;RHNEAR.sel='';RHNEAR.only=false;if(RHFQ||rhFO()){RHFQ='';RHFR=null;RHFN++;{const q=$('rhFind');if(q)q.value=''}rhAfterFind()}
    document.querySelectorAll('.rhNearMap [data-rhncat]').forEach(b=>{const on=b.dataset.rhncat===RHNEAR.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
    rhNearSearchNow(false);
   }
@@ -19423,9 +19463,9 @@ const plPoint=(ll,name='')=>({id:'pt'+(++plSeq),name:name||'찍은 자리',typed
 const plOfTour=p=>({id:p.id,name:p.name,tour:p,group:p.kind,cat:'',catShort:p.kind==='date'?'관광지':'',addr:'',jb:'',phone:'',url:'',lat:p.lat,lng:p.lng,dist:p.dist||0});
 const plAddr=(x,cb)=>kkReady().then(sv=>new sv.Geocoder().coord2Address(x.lng,x.lat,(r,st)=>{if(st!==sv.Status.OK||!r?.[0])return;x.addr=r[0].road_address?.address_name||r[0].address?.address_name||'';x.jb=r[0].address?.address_name||'';cb()})).catch(()=>{});
 // 찾은 말로 주소와 장소를 함께 찾는다. 결과는 고르는 동안만 화면에 둔다.
-const plFind=(q,ll,radius)=>kkReady().then(sv=>new Promise(ok=>{
- const out={a:[],p:[],fail:false};let left=2,bad=0;const T=setTimeout(()=>{left=1;bad=2;fin()},9000),fin=()=>{if(--left)return;clearTimeout(T);out.fail=bad>1;ok(out)};
- new sv.Geocoder().addressSearch(q,(L,st)=>{if(st===sv.Status.OK)out.a=L.filter(x=>RH.inKorea(+x.y,+x.x)).slice(0,3).map(x=>({n:x.address_name,town:x.address_type==='REGION',ll:[+x.y,+x.x]}));else if(st===sv.Status.ERROR)bad++;fin()});
+const plFind=(q,ll,radius,only)=>kkReady().then(sv=>new Promise(ok=>{
+ const out={a:[],p:[],fail:false};let left=2,bad=0;const T=setTimeout(()=>{left=1;bad=2;fin()},9000),fin=()=>{if(only)left=1;if(--left)return;clearTimeout(T);out.fail=bad>1||!!only&&bad>0;ok(out)};
+ if(!only)new sv.Geocoder().addressSearch(q,(L,st)=>{if(st===sv.Status.OK)out.a=L.filter(x=>RH.inKorea(+x.y,+x.x)).slice(0,3).map(x=>({n:x.address_name,town:x.address_type==='REGION',ll:[+x.y,+x.x]}));else if(st===sv.Status.ERROR)bad++;fin()});
  new sv.Places().keywordSearch(q,(L,st)=>{if(st===sv.Status.OK)out.p=L.map(x=>RH.nearFromKakao(ll?x:{...x,distance:''},ll||[+x.y,+x.x])).filter(Boolean);else if(st===sv.Status.ERROR)bad++;fin()},{size:15,...(ll?{location:new window.kakao.maps.LatLng(ll[0],ll[1]),...(radius?{radius}:{})}:{})})
 })).catch(()=>({a:[],p:[],fail:true}));
 // 고른 곳을 코스 한 칸으로 바꾼다.
@@ -19473,7 +19513,7 @@ const plStay=ll=>kkReady().then(sv=>new Promise(ok=>new sv.Places().categorySear
 // 지도를 누르면 그 자리를 찍는다. 보던 목록은 그대로 두고 핀 하나만 더한다.
 function plTap(ll){
  const N=RHNEAR;if(!rhNearOn()||!RH.inKorea(ll[0],ll[1]))return;
- if(RHFQ){RHFQ='';RHFR=null;RHFN++;const q=$('rhFind');if(q){q.value='';q.blur()}rhAfterFind()}
+ if(RHFQ||rhFO()){RHFQ='';RHFR=null;RHFN++;const q=$('rhFind');if(q){q.value='';q.blur()}rhAfterFind()}
  if(N.status!=='ok'){N.seq++;N.status='ok';N.key=''}
  plShow(plPoint(ll))
 }
@@ -19482,7 +19522,7 @@ function plShow(x){
  if(x.point&&!x.addr)plAddr(x,()=>{if(rhNearOn()&&N.sel===x.id)rhNearPaintList()})
 }
 // 지금 보던 목록 대신 고른 곳만 편다. 데이트의 내 위치는 back에 두었다가 그대로 쓴다.
-const plOnly=(items,o)=>{const N=RHNEAR,back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName};Object.assign(N,{ll:[items[0].lat,items[0].lng],src:'pick',name:'',centerName:'',items,sel:'',status:'ok',key:'',asked:true,only:true,course:'',radOpen:false,back,...o});N.seq++;RHFQ='';RHFR=null;RHFN++};
+const plOnly=(items,o)=>{const N=RHNEAR,back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName};Object.assign(N,{ll:[items[0].lat,items[0].lng],src:'pick',name:'',centerName:'',items,sel:'',status:'ok',key:'',asked:true,only:true,course:'',radOpen:false,back,find:null,...o});N.seq++;RHFQ='';RHFR=null;RHFN++};
 // 코스를 지도에서 순서대로 본다.
 function mapCourse(C,sel,name){
  const L=C.map((k,i)=>({cat:'',catShort:'',addr:'',jb:'',phone:'',url:'',group:k.c==='own'?'etc':k.c,...k.x,id:k.x.id||'pt'+(++plSeq),point:k.c==='pin'||!!k.x.point,no:i+1,dist:0,pics:k.pics||null})).filter(x=>x.lat!=null);
@@ -19491,7 +19531,7 @@ function mapCourse(C,sel,name){
  const x=sel==null?null:L.find(y=>y.no===sel+1);if(x)setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
 }
 const plCourseOn=()=>RHNEAR.only&&!!RHNEAR.course;
-function plCourseOff(){const N=RHNEAR,b=N.back||{};Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,asked:!!b.ll});N.seq++;rhAfterCenter()}
+function plCourseOff(){const N=RHNEAR,b=N.back||{};if(N.find&&rhFindBack())return;Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,asked:!!b.ll});N.seq++;rhAfterCenter()}
 // 남긴 코스를 지도에서 본다. 카카오 장소는 적어 둔 이름으로 다시 찾아 번호가 같은 곳만 쓴다.
 async function cpMap(c){
  const L=await Promise.all(cpOf(c).map(async s=>{let x=s.ll?{id:'',name:cpName(s),lat:s.ll[0],lng:s.ll[1]}:s.p?dcFind(s.p):null;if(!x&&s.p&&s.n)x=(await plFind(s.n)).p.find(y=>y.id===s.p);return {c:s.k,x:x?{...x,name:s.n||x.name}:{},pics:s.g}}));
@@ -29491,6 +29531,15 @@ html[data-design] body :is(.taxPage .res,.deedPage .res):not(#_):not(#__):not(#_
 html[data-design] body .deedPage .res:not(#_):not(#__):not(#___) strong{font-size:20px!important}
 html[data-design] body #p-apt #firstHome.slimHome:not(#_):not(#__):not(#___) .homeFold>summary>.topBud>b{display:block;font-size:26px!important;line-height:1.3!important;font-weight:800;letter-spacing:-.02em}
 html[data-design] body #p-apt #firstHome.slimHome .homeTop:has(.topBud):not(#_):not(#__):not(#___){margin-top:12px!important}
+/* 지도에서 찾기: 최근 찾은 말, 음식, 찜한 가게를 먼저 보이고 결과는 가까운 곳부터 */
+html[data-design] body #p-apt .mfTop:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}.mfTop b{font-size:20px;font-weight:800;color:#243048}
+html[data-design] body #p-apt .mfTop:not(#_):not(#__):not(#___) b{font-size:20px!important}
+html[data-design] body #p-apt .mfH:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 4px!important;padding:0!important;border:0!important;font-size:16px!important;font-weight:750;color:#243048}
+html[data-design] body #p-apt :is(.mfH,.mfTop):not(#_):not(#__):not(#___)>button{flex:none;min-height:44px!important;padding:0 0 0 12px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:15px!important;font-weight:600;color:#4B5568!important}
+html[data-design] body #p-apt .mfH:first-child:not(#_):not(#__):not(#___){margin-top:0!important}
+html[data-design] body #p-apt .mfH:not(#_):not(#__):not(#___)>button[data-mfmap]{color:#A83A16!important;font-weight:700}
+html[data-design] body #p-apt .mfW:not(#_):not(#__):not(#___){display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+html[data-design] body #p-apt .mfW:not(#_):not(#__):not(#___)>button{min-height:44px!important;padding:0 16px!important;border:0!important;border-radius:12px!important;background:#F5F4F2!important;box-shadow:none!important;font-size:15px!important;font-weight:600;color:#243048!important}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B7585!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
