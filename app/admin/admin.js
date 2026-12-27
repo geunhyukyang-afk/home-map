@@ -32,7 +32,7 @@ let grade='',perms=new Set(),boss=false,audited=false,admins=[];
 const RANK={all:'관리자',ops:'운영자',sub:'부운영자'};
 const PERMS={reports:['문의 답변','회원 문의를 읽고 답합니다'],notice:['홈 공지','첫 화면 공지를 올리고 내립니다'],promo:['배너 관리','광고 자리에 배너를 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게 소식을 보냅니다'],setup:['앱 설정','기능 켜고 끄기, 고른 집 소개, 자주 묻는 질문, 두 화면 비교'],rates:['계산 기준값','대출 계산에 쓰는 금리를 고칩니다'],numbers:['이용 통계','누구인지 없는 횟수만 봅니다'],members:['회원 목록과 활동 이력','이름, 가입일, 접속, 바꾼 항목 이름까지. 소득, 자산, 위치, 찜한 집은 없습니다'],stop:['회원 이용 멈추기','문제 회원을 멈추고 다시 풉니다'],fresh:['자료 점검','실거래와 공공 자료가 제때 들어왔는지 봅니다'],log:['관리자 작업 기록','누가 언제 무엇을 바꿨는지 봅니다']};
 const PRESET={ops:['reports','notice','promo','numbers','members','fresh','log'],sub:['reports','numbers','fresh']};
-const NEED={members:['members'],history:['members'],numbers:['numbers','members'],reports:['reports'],notice:['notice'],promo:['promo'],mail:['mail'],picks:['setup'],flags:['setup'],ab:['setup'],faq:['setup'],rates:['rates'],fresh:['fresh'],log:['log']};
+const NEED={members:['members'],history:['members'],numbers:['numbers','members'],reports:['reports'],posts:['reports'],notice:['notice'],promo:['promo'],mail:['mail'],picks:['setup'],flags:['setup'],ab:['setup'],faq:['setup'],rates:['rates'],fresh:['fresh'],log:['log']};
 const can=p=>grade==='all'||perms.has(p);
 // 위 메뉴 하나에 화면 여럿이 묶인다. 권한이 있는 첫 화면이 열린다.
 const GROUPS={members:['members','history','people'],staff:['staff','log']},GNAME={members:'회원 목록',history:'활동 이력',people:'이용 멈추기',staff:'계정과 권한',log:'작업 기록'};
@@ -126,7 +126,7 @@ async function overview(id){
   can('members')?loadMembers():null,
   sales(),
   grade==='all'?faults():null,
-  hanging(),
+  Promise.all([hanging(),can('reports')?flagged().catch(()=>null):[]]).then(([h,f])=>({...h,asks:f})),
   timed(fetch('../sw.js',{cache:'no-store'}).then(r=>r.text())).then(t=>t.match(/const V='(v[\d.]+?)\.[0-9a-f]{12}'/)?.[1]||'')
  ]);
  if(id!==requestNo||!owner)return;
@@ -176,6 +176,7 @@ function todo(asks,list,deals,broken,now){
  const ago=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<1?'한 시간 안에 온 문의입니다':h<24?h+'시간 기다렸습니다':Math.floor(h/24)+'일 기다렸습니다'};
  if(wait.length)L.push(['답을 기다리는 문의 '+wait.length+'건','가장 오래된 것은 '+ago(Math.min(...wait)),'reports']);
  if(work)L.push(['처리 중인 문의 '+work+'건','마무리하고 답변 완료로 바꿔 주세요','reports',null,'working']);
+ if(now?.asks?.length)L.push(['확인할 공개 글 신고 '+now.asks.length+'건','글을 보고 가릴지 정해 주세요','posts']);
  if(broken?.n)L.push(['오늘 앱 오류 '+broken.n+(broken.more?'건 이상':'건'),'어제 '+broken.before+'건 · 가장 많은 것 '+broken.top,'numbers',null,'fault']);
  const odd=oddUse(list||[]);if(odd.length)L.push(['평소와 다른 접속 '+odd.length+'건',odd.length>1?'누르면 가장 최근 회원의 이력을 봅니다':'누르면 그 회원의 이력을 봅니다','history',odd[0].m]);
  if(now?.flags?.rest)L.push(['쉬게 한 기능이 있습니다',now.flags.t.replace('쉬는 중: ','')+' · 끝났으면 다시 켜 주세요','flags']);
@@ -524,7 +525,7 @@ async function numbers(id,box){
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(all.length>=6000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':'')+(whole&&len>100?' 회원의 날짜별 기록은 최근 100일까지만 남아 있습니다.':''))
 }
 // ── 앱 바꾸기 ──
-const changes={notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
+const changes={posts:['공개 글 신고','신고가 들어온 글을 보고 가리거나 다시 보입니다'],notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
 // 지금 회원 화면에 걸려 있는 것. 읽지 못한 것은 null로 두고 그대로 알린다.
 async function hanging(){
  const names=['notice','banners','msg','picks','flags','rates','ab','faq'],got=await Promise.all(names.map(k=>readDoc('pub/'+k).catch(e=>{if(denied(e))throw e;return null}))),v=Object.fromEntries(names.map((k,i)=>[k,got[i]])),o={},days=t=>Math.max(0,Math.floor((Date.now()-t)/DAYMS));
@@ -883,7 +884,36 @@ async function log(id,box){
  }
  c.append(tools,out);box.append(c,get,el('p',audited?'공지, 배너, 설정, 회원 멈춤, 권한 변경, 파일 내려받기가 남습니다. 새 기록은 누구도 고치거나 지울 수 없습니다.':'저장 규칙을 바꾸기 전이라 예전 방식의 기록만 보입니다.'));draw()
 }
-const panels={members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
+// 공개 글 신고. 개인 정보나 몸이 드러났다는 신고는 이미 모두에게 가려져 있고, 나머지는 아직 보인다.
+async function flagged(){
+ const s=await timed(db.collection('flags').limit(300).get(server)),M=new Map();
+ for(const d of s.docs){const v=d.data();if(typeof v.post!=='string')continue;const t=v.at?.toMillis?.()||0,x=M.get(v.post)||{id:v.post,list:[]};x.list.push({ref:d.ref,k:v.k,why:String(v.why||''),t});M.set(v.post,x)}
+ const L=await Promise.all([...M.values()].map(async x=>{const p=await timed(db.doc('posts/'+x.id).get(server));return{...x,post:p.exists?p.data():null}}));
+ // 가렸다가 다시 보이게 한 글은 그 뒤에 온 신고만 남긴다.
+ return L.map(x=>({...x,list:x.list.filter(f=>!(x.post?.on>f.t&&f.k==='now'))})).filter(x=>x.list.length).sort((a,b)=>Math.max(...b.list.map(f=>f.t))-Math.max(...a.list.map(f=>f.t)))
+}
+async function posts(id,box,ok){
+ const L=await flagged();if(id!==requestNo||!owner)return;
+ const end=async(x,next,ask,done)=>{
+  if(saving||!confirm(ask))return;const seq=epoch;busy(true);
+  try{const w=db.batch();if(next&&x.post)w.update(db.doc('posts/'+x.id),next);if(!(next?.on>0))for(const f of x.list)w.delete(f.ref);if(audited)w.set(db.collection('audit').doc(),entry(done));await timed(w.commit());if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
+  catch{if(seq===epoch)message('저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
+ };
+ for(const x of L){
+  const c=el('div','','box'),p=x.post;c.append(el('h2',!p?'이미 내린 글':p.on>0?'지금 보이는 글':'가려진 글'),el('p',[...new Set(x.list.map(f=>f.why||'까닭 없음'))].join(', ')+' · 신고 '+x.list.length+'건 · '+when(Math.max(...x.list.map(f=>f.t)))));
+  if(p){
+   if(p.place)c.append(el('b',p.place));if(p.text)c.append(el('p',p.text));for(const t of Array.isArray(p.stops)?p.stops:[])if(t?.n||t?.t)c.append(el('p',[t.n,t.t].filter(Boolean).join(' · ')));
+   for(const k of Array.isArray(p.pics)?p.pics:[]){const i=el('img','');i.alt='신고된 글의 사진';i.style.cssText='display:block;max-width:240px;max-height:240px;margin:8px 0;border-radius:8px';db.doc('postpics/'+k).get(server).then(s=>{const d=s.data()?.d;if(/^data:image\/jpeg;base64,/.test(d||''))i.src=d;else i.remove()},()=>i.replaceWith(el('small','사진을 불러오지 못했습니다')));c.append(i)}
+   const now=Date.now(),show={on:now,uo:p.uid+'_'+now,pk:p.pid?p.pid+'_'+now:''},hide={on:0,uo:'',pk:''};
+   if(p.on>0)acts(c,['문제없음',()=>end(x,null,'이 글을 그대로 둘까요?','공개 글 신고 확인: 그대로 둠')],['모두에게 가리기',()=>end(x,hide,'이 글을 모두에게 가릴까요?','공개 글을 가림'),true]);
+   else acts(c,['다시 보이기',()=>end(x,show,'이 글을 다시 보이게 할까요?','가린 공개 글을 다시 보임')],['가린 채로 두기',()=>end(x,null,'가린 채로 두고 신고를 마칠까요?','공개 글 신고 확인: 가린 채로 둠'),true])
+  }else acts(c,['신고 마치기',()=>end(x,null,'쓴 사람이 이미 내린 글입니다. 신고를 마칠까요?','공개 글 신고 확인: 이미 내려감'),true]);
+  box.append(c)
+ }
+ if(!L.length)box.append(el('p','확인할 신고가 없습니다.'));
+ message(ok||'개인 정보나 몸이 드러났다는 신고는 모두에게 바로 가려집니다. 나머지는 신고한 사람에게만 안 보입니다.')
+}
+const panels={posts,members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
 
 function canLeave(){
   if(!owner||saving)return false;

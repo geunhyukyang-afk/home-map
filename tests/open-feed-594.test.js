@@ -32,8 +32,8 @@ test('우리터 평점은 한 사람에 하나, 최근 것만 세고 막은 사�
   A.deepEqual([T.n,T.avg],[2,4.5]);A.equal(O.tally([],new Set()).n,0);
 });
 test('별명은 두 글자에서 열두 글자',()=>{A.equal(O.nickOK(' 바다 '),'바다');A.equal(O.nickOK('가'),'');A.equal(O.nickOK('가'.repeat(13)),'')});
-test('규칙을 게시하기 전에는 꺼 둔다',()=>{
-  A.ok(html.includes('const OPENON=false;'),'켜려면 서버 규칙 게시와 개인정보 안내가 먼저다');
+test('켤 때는 켠 날을 함께 적고, 로그인하지 않은 사람에게는 아무것도 부르지 않는다',()=>{
+  A.ok(html.includes('const OPENON=true;')&&/const OPENDAY=\d{13};/.test(html));A.match(read('firestore.rules'),/^\/\/ 우리터 서버 규칙 · 2026-12-27 19시 40분 판/);for(const t of [html,read('privacy.html')])A.ok(t.includes('<b>모두에게 보이는 글</b>'),'개인정보 안내에 적혀 있다');
   A.ok(html.includes("if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null"));
   A.ok(html.includes('<script src="open-feed.js"></script>')&&read('sw.js').includes("'open-feed.js'"));
 });
@@ -60,4 +60,14 @@ test('혼자일 때는 켠 뒤에 쓴 기록만, 둘일 때는 둘 다 답한 �
   const c={uid:'a',at:5,rt:4,ok:{a:true}};
   A.equal(O.state(c,'a',['a'],10),'shut');A.equal(O.state({...c,at:12},'a',['a'],10),'open');
   A.equal(O.state({...c,ok:{a:true,b:true}},'a',['a','b'],10),'open');A.equal(O.state(c,'a',['a'],Infinity),'shut');
+});
+
+test('신고는 까닭에 따라 나뉜다: 개인 정보와 몸이 드러난 사진만 모두에게 바로 가린다',async()=>{
+  const log=[],doc=p=>({p}),fdb={doc,collection:()=>({}),batch:()=>({set:(r,v)=>log.push([r.p,v.k]),update:(r,v)=>log.push([r.p,v.on]),commit:async()=>{}})};
+  const S=O.server(fdb,()=>({uid:'u',cid:'c'}),()=>0);await S.flag('p1','etc','광고');A.deepEqual(log,[['flags/p1_u','etc']]);
+  log.length=0;await S.flag('p1','now','개인 정보');A.deepEqual(log,[['flags/p1_u','now'],['posts/p1',0]]);
+  const L=[{id:'1',uid:'a',on:3,pics:P}];A.equal(O.shown(L,new Set(),new Set(),false,new Set(['1'])).length,0,'내가 신고한 글은 나에게 안 보인다');
+});
+test('코스가 있는 기록은 장소와 글을 기록 그대로 싣고, 없으면 칸도 만들지 않는다',()=>{
+  const st=[{k:'food',n:'우리 밥집'}];A.equal(O.postOf({item:'us',pics:P,stops:st},'a',1).stops,st);A.ok(!('stops' in O.postOf({item:'us',pics:P},'a',1)));
 });
