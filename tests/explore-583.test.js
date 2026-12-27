@@ -106,11 +106,11 @@ test('화면 확인: 내 기록 카드에 🔒 비공개 / 🌐 공개 배지, �
   A.equal(html.includes('직접 방문 실후기') || html.includes('실후기'), false, '인증 주장 문구 없음');
   A.ok(html.includes('아직 후기가 없어요'), '0건이면 지어내지 않는다');
   A.ok(html.includes('RH.publicReviews(comments,place)'));
-  // 주변 장소 상세: 실후기 → 장소 정보(카카오맵 기준) 순서
+  // 주변 장소 상세: 평점 → 가게 정보 → 우리터 후기 순서 (105.660)
   const nearDet = html.slice(html.indexOf('function rhNearDetail(x)'), html.indexOf('function rhNearListHTML()'));
   A.ok(nearDet.includes('rhRealRevHTML({id:x.id,name:x.name})'));
-  A.ok(nearDet.indexOf('rhRealRevHTML') < nearDet.indexOf('class="rhInfo"'), '실후기가 참고 정보보다 위');
-  A.ok(nearDet.includes('rhExtLab'));
+  A.ok(nearDet.indexOf("srSlot(x,'head')") < nearDet.indexOf('rhRealRevHTML'), '평점은 이름 바로 아래(커플 평점이 앞, 없으면 블로그 참고 점수)');
+  A.ok(nearDet.includes("srSlot(x,'info')"));
   const det = html.slice(html.indexOf('function rhDetailCard(c,ctx)'), html.indexOf('function rhFeedCard(c)'));
   A.ok(det.includes('rhRealRevHTML({id:revId,name:revName})') && det.includes('rhKwRow'));
   A.ok(html.includes('.rhRealRev{') && html.includes('.rhRRBadge{') && html.includes('.rhExtLab{'));

@@ -68,7 +68,7 @@ test('실제 이동 시간: 도보·차량·대중교통 한 줄 칩 + 경로 �
   A.ok(html.includes('const RHTP=new Map();'));
   A.ok(!/RHTP[^\n]{0,80}(localStorage|sessionStorage|store\.set|firestore)/.test(html), 'RHTP는 메모리에만');
   A.equal(html.includes("RH.fmtDist(x.dist)+' · 반경 '+esc(RH.radiusLabel(RHNEAR.radius))"), false, '반경 안 거리 행은 직선거리로 바로잡음');
-  A.ok(html.includes('<span class=\"rhInfoK\">직선거리</span>'));
+  A.ok(html.includes("(x.dist?' · '+RH.fmtDist(x.dist):'')"));
 });
 
 test('다녀간 곳 ★: 주변 탐색 핀은 초록 별표, 카드·상세에는 ★ 다녀옴 딱지', () => {

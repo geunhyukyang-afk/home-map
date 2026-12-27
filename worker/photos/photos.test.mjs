@@ -25,3 +25,20 @@ test('Cloudflare가 막지 않아도 한 곳에서 1분에 60번까지만 받고
   for(let i=0;i<60;i++)assert.equal((await go('5.5.5.5')).status,200);assert.equal((await go('5.5.5.5')).status,429);assert.equal((await go('6.6.6.6')).status,200)
   t.mock.timers.tick(60000);assert.equal((await go('5.5.5.5')).status,200)
 })
+
+import {score} from './rate.js'
+const D=(k,t,c)=>Array.from({length:k},(_,i)=>({title:t,contents:c,url:t+c+i}))
+test('가게 이름과 동네가 맞는 글만 세고 협찬 글은 뺀다',()=>{
+  const r=score([...D(12,'성수 온도 후기','성수동 정말 맛있어요'),...D(3,'성수 온도','체험단으로 제공받아 맛있'),...D(4,'성수 다른집','맛있어요'),...D(5,'온도 이야기','날씨')],'온도',['성수'])
+  assert.deepEqual([r.n,r.ad,r.good,r.bad,r.rate],[15,3,12,0,4.5])
+})
+test('글이 적거나 반응이 없으면 점수를 내지 않는다',()=>{
+  assert.equal(score(D(9,'성수 온도','성수 맛있어요'),'온도',['성수']).rate,null);assert.equal(score(D(20,'성수 온도','성수 다녀옴'),'온도',['성수']).rate,null);assert.equal(score(D(20,'온','성수'),'온',['성수']).n,0)
+})
+test('아쉽다는 글이 많으면 점수가 내려간다',()=>{
+  const r=score([...D(10,'성수 온도','성수 맛있어요'),...D(10,'성수 온도','성수 별로 실망')],'온도',['성수']);assert.equal(r.rate,3);assert.equal(score(D(15,'성수 온도','성수 최악이에요'),'온도',['성수']).rate<2,true)
+})
+test('점수 길은 글을 돌려주지 않는다',async t=>{
+  let u;t.mock.method(globalThis,'fetch',async x=>{u=x;return Response.json({documents:D(12,'성수 온도','성수 맛있어요')})})
+  const r=await(await ask('/rate?q='+encodeURIComponent('성수 온도')+'&n='+encodeURIComponent('온도')+'&a='+encodeURIComponent('성수,성동구'))).json();assert.match(u,/blog\?size=50&/);assert.deepEqual(Object.keys(r).sort(),['ad','bad','full','good','n','rate'])
+})
