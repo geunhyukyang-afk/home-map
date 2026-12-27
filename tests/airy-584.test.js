@@ -75,7 +75,7 @@ test('다녀간 곳 ★: 주변 탐색 핀은 초록 별표, 카드·상세에�
   A.ok(html.includes('rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
   A.ok(html.includes("vis?' visited':''") && html.includes("(vis?'★':'')"));
   A.ok(html.includes('.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150'));
-  A.ok(html.includes("' <span class=\"rhNVisited\">★ 다녀옴</span>'") && html.includes('class=\"rhNVisited\"'));
+  A.equal(html.split('visTag(x)').length-1, 2); A.ok(html.includes('class="rhNVisited"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));
   A.ok(html.includes('<24') || html.includes('<24)'), '핀 겹침 기준을 24px로 넉넉히');
 });

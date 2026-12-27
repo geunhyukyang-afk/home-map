@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.687.02c73f532d4b';
+  const installed='v105.688.9914f46763eb';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9230,7 +9230,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.687';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.688';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17092,7 +17092,7 @@ function rhNearMapView(){
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
    '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네, 음식" aria-label="장소, 동네, 음식 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 선택"><b>'+esc(RHNEAR.src==='start'?'동네 선택':rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
-   '<button type="button" class="rhOpenBtn" data-rhntab="mine" aria-label="'+(pairOn()?'우리':'내')+' 기록 보기"><b aria-hidden="true">★</b> '+(pairOn()?'우리':'내')+' 기록</button>'+
+   '<button type="button" class="rhOpenBtn" data-recmap aria-pressed="'+(plCourseOn()&&RHNEAR.course===RECMAP)+'"><b aria-hidden="true">★</b> '+RECMAP+'</button>'+
    '<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
    '<button type="button" class="rhMapSearch" id="rhMapSearch" data-rhmapsearch hidden>현 지도에서 검색</button>'+
    '<button type="button" class="rhAddBtn" data-rhcomp2 aria-label="기록 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록</button>'+
@@ -17454,7 +17454,7 @@ function rhNearCard(x){
  const T=RHNEAR.tour?.[x.group],m=x.pics?.length?{pics:x.pics}:dMine(x),ph=m?dShot(m):x.tour||window.DateMedia?.match(x,T)?DateMedia.photo(x.tour||DateMedia.match(x,T)):'';
  const on=RHNEAR.sel===x.id,vis=!!rhNearVisited(x),tel=String(x.phone||'').replace(/[^0-9+]/g,'');
  return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'">'+
-  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.no?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</small>'+srSlot(x)+'</button>'+
+  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.no?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+(vis?visTag(x):'')+'</small>'+srSlot(x)+'</button>'+
   (ph?'<span class="plTh">'+ph+'</span>':tel?'<a class="srTel" href="tel:'+esc(tel)+'" aria-label="'+esc(x.name)+' 전화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 5 5.5 1.5 1.5 0 0 1 6.5 4Z"/></svg></a>':'<i class="mGo" aria-hidden="true"></i>')+
  '</li>';
 }
@@ -17554,7 +17554,7 @@ function rhNearDetail(x){
   '<header class="rhDetH"><button type="button" class="rhDetBack" '+(recBack()?'data-eatback aria-label="보던 기록으로"':'data-rhnclose aria-label="목록으로"')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>'+(recBack()?'보던 기록':'목록')+'</b>'+plHeart(x)+'</header>'+
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
-   '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
+   '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?visTag(x):'')+'</p>'+
    srSlot(x,'head')+plActs(x,ph)+plShots(x)+plSlot(x)+srSlot(x,'info')+siSlot(x)+rhPlaceVisitHead(pv)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
@@ -19555,7 +19555,7 @@ function plShow(x){
  if(x.point&&!x.addr)plAddr(x,()=>{if(rhNearOn()&&N.sel===x.id)rhNearPaintList()})
 }
 // 지금 보던 목록 대신 고른 곳만 편다. 데이트의 내 위치는 back에 두었다가 그대로 쓴다.
-const plOnly=(items,o)=>{const N=RHNEAR,back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName};Object.assign(N,{ll:[items[0].lat,items[0].lng],src:'pick',name:'',centerName:'',items,sel:'',status:'ok',key:'',asked:true,only:true,course:'',radOpen:false,back,find:null,...o});N.seq++;RHFQ='';RHFR=null;RHFN++};
+const plOnly=(items,o)=>{recPress();const N=RHNEAR,back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName};Object.assign(N,{ll:[items[0].lat,items[0].lng],src:'pick',name:'',centerName:'',items,sel:'',status:'ok',key:'',asked:true,only:true,course:'',radOpen:false,back,find:null,...o});N.seq++;RHFQ='';RHFR=null;RHFN++};
 // 코스를 지도에서 순서대로 본다.
 function mapCourse(C,sel,name){
  const L=C.map((k,i)=>({cat:'',catShort:'',addr:'',jb:'',phone:'',url:'',group:k.c==='own'?'etc':k.c,...k.x,id:k.x.id||'pt'+(++plSeq),point:k.c==='pin'||!!k.x.point,no:i+1,dist:0,pics:k.pics||null})).filter(x=>x.lat!=null);
@@ -19564,7 +19564,8 @@ function mapCourse(C,sel,name){
  const x=sel==null?null:L.find(y=>y.no===sel+1);if(x)setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
 }
 const plCourseOn=()=>RHNEAR.only&&!!RHNEAR.course;
-function plCourseOff(){const N=RHNEAR,b=N.back||{};if(N.find&&rhFindBack())return;Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,asked:!!b.ll});N.seq++;rhAfterCenter()}
+const recPress=()=>queueMicrotask(()=>document.querySelector('[data-recmap]')?.setAttribute('aria-pressed',plCourseOn()&&RHNEAR.course===RECMAP));
+function plCourseOff(){recPress();const N=RHNEAR,b=N.back||{};if(N.find&&rhFindBack())return;Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,asked:!!b.ll});N.seq++;rhAfterCenter()}
 // 남긴 코스를 지도에서 본다. 카카오 장소는 적어 둔 이름으로 다시 찾아 번호가 같은 곳만 쓴다.
 async function cpMap(c){
  const L=await Promise.all(cpOf(c).map(async s=>{let x=s.ll?{id:'',name:cpName(s),lat:s.ll[0],lng:s.ll[1]}:s.p?dcFind(s.p):null;if(!x&&s.p&&s.n)x=(await plFind(s.n)).p.find(y=>y.id===s.p);return {c:s.k,x:x?{...x,name:s.n||x.name}:{},pics:s.g}}));
@@ -19613,6 +19614,13 @@ async function recShop(id){
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
 }
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-recshop]');if(!b||b.disabled)return;b.disabled=true;await recShop(b.dataset.recshop);b.disabled=false});
+// 지도의 다녀온 곳: 기록에 남긴 가게를 지도에 모두 꽂는다. 다시 누르면 보던 주변으로 돌아간다.
+const RECMAP='다녀온 곳',recPlaces=()=>{const M=new Map();for(const c of rhOf()){if(rhIsHome(c)||rhSaved(c))continue;const ll=rhCoords(c),id=recShopOn(c)?String(c.place):ll?'rec-'+c.id:'',g=RH.bucketOf(c,RHCUSTOM);if(id&&!M.has(id))M.set(id,{id,q:rhTitle(c),c:DCK[g]?g:'etc',ll:recShopOn(c)?null:ll})}return [...M.values()].slice(0,30)};
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-recmap]');if(!b||b.disabled)return;
+ if(plCourseOn()&&RHNEAR.course===RECMAP){plCourseOff();return}
+ const P=recPlaces();if(!P.length){toast('아직 지도에 보일 기록이 없어요',['기록하기','data-uhrec']);return}
+ b.disabled=true;const L=await plLoveAll(P);b.disabled=false;if(!L.length){toast('지금은 가게 자리를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
+ plOnly(L,{course:RECMAP,name:RECMAP});setMapNear(true)});
 // 데이트 첫 화면의 찜한 곳 줄. 둘 다 찜한 곳이 앞에 온다.
 function plLoveRail(){
  const L=plLoves();if(!L.length)return '';
@@ -19653,6 +19661,8 @@ document.addEventListener('click',async e=>{
 });
 const plTourOf=id=>[...Object.values(RHNEAR.tour||{}).flat(),...Object.values(DTV).flatMap(P=>[...(P.food||[]),...(P.cafe||[]),...(P.date||[])]),...Object.values(DPK.pics||{}).flat()].find(p=>p.id===id);
 // 이곳에서 찍은 우리 사진. 누르면 크게, 코스에서 찍은 것이면 그날 코스로 이어진다.
+// 다녀온 표시에 우리가 준 별점을 함께 적는다. 별점이 없으면 다녀옴만.
+const visTag=x=>{const o={};try{for(const c of plSeen(x).slice().sort((a,b)=>b.at-a.at))if(RH.normRating(c.rt)&&!(c.uid in o))o[c.uid]=c.rt}catch{}const k=Object.keys(o).sort((a,b)=>(b===me)-(a===me));return ' <span class="rhNVisited">★ '+(k.length?k.map(u=>(pairOn()?esc(nm(u))+' ':'내 별점 ')+RH.ratingLabel(o[u])).join(' · '):'다녀옴')+'</span>'};
 const plSeen=x=>x.point?rhOf().filter(c=>{const p=rhCoords(c);return p&&RH.crowMeters(p,[x.lat,x.lng])<60}):RH.placeVisits(rhOf(),{id:x.id,name:x.tour||/^pt/.test(x.id)?x.name:/^\d/.test(x.id)?x.name:''});
 function plShots(x){
  const V=plSeen(x),P=[...new Set(V.slice().reverse().flatMap(c=>{const S=cpOf(c);if(!S.length)return RH.picsOf(c);const s=S.find(s=>s.p?s.p===x.id:s.ll?RH.crowMeters(s.ll,[x.lat,x.lng])<60:s.n&&s.n===x.name);return s?s.g:[]}))],r=V.filter(c=>cpOf(c).length).at(-1);
@@ -29622,6 +29632,9 @@ html[data-design] body #p-apt .favCard>.savedAct:not(#_):not(#__):not(#___){padd
 html[data-design] body #firstHome .favMiniGo .who:not(#_):not(#__):not(#___){font-size:13px!important;font-weight:600!important;color:#5B6472!important}html[data-design] body #firstHome .favMiniGo .who[data-both=true]:not(#_):not(#__):not(#___){color:#A83A16!important}html[data-design] body #firstHome .favMini .duoFace:not(#_):not(#__):not(#___){display:none!important}
 html[data-design] body .mbRow:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:12px;padding:0;border-top:1px solid #ECEAE8}html[data-design] body .mbRow:first-child:not(#_):not(#__):not(#___){border-top:0}html[data-design] body .mbRow>[data-apt]:not(#_):not(#__):not(#___){flex:1;min-width:0;display:grid;gap:2px;min-height:60px;align-content:center;margin:0;padding:8px 0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;color:#243048!important}html[data-design] body .mbRow b:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:600!important;word-break:keep-all}html[data-design] body .mbRow small:not(#_):not(#__):not(#___){font-size:13px!important;color:#5B6472!important;font-weight:400!important}html[data-design] body .mbRow .mbGo:not(#_):not(#__):not(#___){flex:none;min-height:44px;margin:0;padding:0 14px!important;border:0!important;border-radius:12px;background:#F4F3F1!important;color:#243048!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important}html[data-design] body .myBoth .myl:not(#_):not(#__):not(#___){border:0!important;padding:0!important;margin:0!important;background:none!important}
 html[data-design] body #p-us #usv details.more:is(.taste,.myBoth):not(#_):not(#__):not(#___):not(#____){border:0!important;border-top:1px solid #ECEAE8!important;border-radius:0!important;background:none!important;margin:0!important;padding:0!important;box-shadow:none!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>summary:not(#_):not(#__):not(#___):not(#____){min-height:60px!important;padding:0!important;margin:0!important;border:0!important;font-size:16px!important;font-weight:600!important;color:#243048!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>summary>small:not(#_):not(#__):not(#___):not(#____){margin-left:8px!important;font-size:13px!important;font-weight:400!important;color:#5B6472!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>:is(.mb,.myl):not(#_):not(#__):not(#___):not(#____){padding:0 0 12px!important}
+html[data-design] body #p-apt .rhOpenBtn[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
+/* 비교표: 값은 한 줄에 */
+@media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B7585!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
