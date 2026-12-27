@@ -131,14 +131,14 @@ function view(sv,x){
   function html(){
     fresh();if(!S.ready&&!S.busy&&!S.err)queueMicrotask(()=>load());
     const tab=(k,n)=>'<button type="button" role="tab" data-of="seg-'+k+'" aria-selected="'+(S.seg===k)+'">'+n+'</button>',P=L();
-    const none=S.err?'<div class="ofNone"><b>불러오지 못했어요</b><button type="button" data-of="again">다시 보기</button></div>':S.busy||!S.ready?'<p class="ofNone" role="status">불러오는 중</p>':
-      '<div class="ofNone"><b>'+(S.seg==='fo'?'팔로우한 사람의 사진이 여기 모여요':'아직 공개된 사진이 없어요')+'</b></div>';
-    return '<div class="ofSeg" role="tablist" aria-label="둘러보기">'+tab('all','모두')+tab('fo','팔로우')+'</div>'+
+    const none=S.err?'<div class="ofNone"><b>불러오지 못했어요</b><button type="button" data-of="again">다시 시도</button></div>':S.busy||!S.ready?'<p class="ofNone" role="status">불러오는 중</p>':
+      '<div class="ofNone"><b>'+(S.seg==='fo'?'팔로우하면 새 사진이 여기 모여요':'첫 사진을 기다리는 중')+'</b></div>';
+    return '<div class="ofSeg" role="tablist" aria-label="둘러보기">'+tab('all','전체')+tab('fo','팔로우')+'</div>'+
       (P.length?'<div class="rhPGrid3">'+P.map(p=>'<button type="button" class="rhPT" data-of="open" data-id="'+e(p.id)+'" aria-label="'+e(names.get(p.uid)||'')+' 사진 보기">'+pic(p.pics[0],'')+(p.pics.length>1?'<em aria-hidden="true">+'+(p.pics.length-1)+'</em>':'')+'<small>'+e(names.get(p.uid)||'')+'</small></button>').join('')+'</div>'+
         (S.seg==='all'&&!S.end?'<button type="button" class="btn" data-of="more"'+(S.busy?' disabled':'')+'>더 보기</button>':''):none)
   }
   const fobtn=u=>u===S.uid?'':'<button type="button" class="ofFo" data-of="fo" data-u="'+e(u)+'" aria-pressed="'+S.fo.has(u)+'">'+(S.fo.has(u)?'팔로잉':'팔로우')+'</button>';
-  const post=p=>'<article class="rhPost" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="rhPoH ofH"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+day(p.on)+'</span>'+fobtn(p.uid)+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">내리기</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 안 보기</button>')+'</details></div>'+
+  const post=p=>'<article class="rhPost" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="rhPoH ofH"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+day(p.on)+'</span>'+fobtn(p.uid)+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">공개 취소</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 글 숨기기</button>')+'</details></div>'+
     '<div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg"'+(p.stops&&x.at?' data-cs="'+x.at(p,i)+'"':'')+'>'+pic(i,p.place||'사진')+(p.stops&&x.badge?x.badge(p,i):'')+'</div>').join('')+'</div>'+
     '<div class="rhFdC">'+(p.place?'<div class="rhFdTop"><b>'+e(p.place)+'</b></div>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+(p.stops&&x.stops?x.stops(p):'')+
     '</div></article>';
@@ -150,10 +150,10 @@ function view(sv,x){
     document.body.append(d);d.showModal();fill(d)
   }
   // 신고하는 까닭. 앞의 셋은 모두에게 바로 가린다.
-  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['now','내 사진이나 얼굴이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
+  const WHY=[['now','개인정보 노출'],['now','노출이 심한 사진'],['now','내 사진이나 얼굴을 허락 없이 사용'],['etc','광고·도배'],['etc','욕설·괴롭힘'],['etc','기타']];
   const whyAsk=()=>new Promise(done=>{
     const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
-    d.innerHTML='<h2>무엇이 문제인가요?</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">그만두기</button>';
+    d.innerHTML='<h2>신고 이유</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">취소</button>';
     let v=null;d.onclick=e=>{const b=e.target.closest('button');if(b){v=WHY[b.dataset.w]||null;d.close()}else if(e.target===d)d.close()};
     d.onclose=()=>{d.remove();done(v)};document.body.append(d);d.showModal()
   });
@@ -163,31 +163,31 @@ function view(sv,x){
     let n='';try{n=await sv.nick(u)}catch{fail();return false}
     const two=x.members().length>1,ask=c.uid!==u;
     const r=await new Promise(done=>{
-      const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
-      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+      const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','전체 공개');
+      d.innerHTML='<form method="dialog"><h2>전체 공개할까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 취소할 수 있어요. 이름과 집은 보이지 않아요.</p>'+
         '<p>직접 찍은 사진만 올려 주세요. 다른 사람 얼굴은 허락을 받아 주세요. 돈이나 할인을 받고 쓴 글은 맨 앞에 "광고"라고 적어 주세요.</p>'+
-        (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
+        (two&&!ask?'<p>상대도 동의해야 공개돼요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
-        '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';
+        '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">공개</button></div></form>';
       let v=null;d.querySelector('[data-no]').onclick=()=>d.close();
       d.querySelector('form').onsubmit=ev=>{const i=d.querySelector('input');if(i){v=nickOK(i.value);if(!v){ev.preventDefault();i.focus();return}}else v=n||'-'};
       d.onclose=()=>{d.remove();done(v)};document.body.append(d);d.showModal()
     });
     if(!r||u!==x.me())return false;
     try{if(!n&&!ask)await sv.setNick(r);await sv.agree(c.id,true);S.put.delete(c.id);
-      say(two&&!ask?'상대가 좋다고 하면 모두에게 보여요':'모두에게 보여요');setTimeout(sync,0);return true}catch{fail();return false}
+      say(two&&!ask?'상대가 동의하면 전체 공개돼요':'전체 공개했어요');setTimeout(sync,0);return true}catch{fail();return false}
   }
   async function down(c){
-    try{await sv.pull(c.id,picsOf(c));spots.clear();S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('내렸어요');return true}catch{fail();return false}
+    try{await sv.pull(c.id,picsOf(c));spots.clear();S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('공개를 취소했어요');return true}catch{fail();return false}
   }
   // 내 기록 글 아래 한 줄
   function line(c){
     fresh();const u=S.uid,s=state(c,u,x.members(),x.since),b=(k,t)=>'<button type="button" data-of="'+k+'" data-id="'+e(c.id)+'">'+t+'</button>';
     if(!u||!openable(c))return '';
-    if(s==='ask')return '<div class="ofLine"><span>모두에게 보여도 될까요?</span>'+b('yes','좋아요')+'</div>';
-    if(s==='wait')return '<div class="ofLine"><span>상대 답을 기다려요</span>'+b('off','그만두기')+'</div>';
-    if(s==='open')return S.mine?.get(c.id)?.on===0?'<div class="ofLine"><span>신고를 받아 가려졌어요</span>'+b('off','내리기')+'</div>':'<div class="ofLine"><span>모두에게 보여요</span>'+b('off','내리기')+'</div>';
-    return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 봐요':'나만 봐요')+'</span>'+(s==='shut'?'':b('yes','모두에게 보이기'))+'</div>':''
+    if(s==='ask')return '<div class="ofLine"><span>전체 공개해도 될까요?</span>'+b('yes','동의')+'</div>';
+    if(s==='wait')return '<div class="ofLine"><span>상대 동의 대기 중</span>'+b('off','취소')+'</div>';
+    if(s==='open')return S.mine?.get(c.id)?.on===0?'<div class="ofLine"><span>신고로 숨겨졌어요</span>'+b('off','공개 취소')+'</div>':'<div class="ofLine"><span>전체 공개</span>'+b('off','공개 취소')+'</div>';
+    return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 보기':'나만 보기')+'</span>'+(s==='shut'?'':b('yes','전체 공개로 변경'))+'</div>':''
   }
   // 장소 창: 우리터 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
   const spots=new Map();
@@ -207,7 +207,7 @@ function view(sv,x){
     if(k==='again'||k==='more'){load(k==='more');return}
     if(k==='open'){open(id);return}
     if(k==='yes'||k==='off'||k==='down'){
-      if(!c){if(k!=='down')return;t.disabled=true;const p=[...S.list,...S.fol].find(z=>z.id===id);try{await sv.drop(id,p?.pics);t.closest('article')?.remove();S.list=S.list.filter(z=>z.id!==id);say('내렸어요')}catch{fail();t.disabled=false}return}
+      if(!c){if(k!=='down')return;t.disabled=true;const p=[...S.list,...S.fol].find(z=>z.id===id);try{await sv.drop(id,p?.pics);t.closest('article')?.remove();S.list=S.list.filter(z=>z.id!==id);say('공개를 취소했어요')}catch{fail();t.disabled=false}return}
       t.disabled=true;const done=k==='yes'?await agree(c):await down(c);t.disabled=false;if(!done)return;
       if(k==='down')t.closest('article')?.remove();else{const l=t.closest('.ofLine'),now={...c,ok:{...c.ok,[S.uid]:k==='yes'}};if(l)l.outerHTML=line(now)}
       return}
@@ -215,8 +215,8 @@ function view(sv,x){
       try{await sv.follow(u,on);on?S.fo.add(u):S.fo.delete(u);document.querySelectorAll('.ofFo').forEach(b=>{if(b.dataset.u===u){b.setAttribute('aria-pressed',on);b.textContent=on?'팔로잉':'팔로우'}})}catch{fail()}t.disabled=false;return}
     if(k==='flag'){const w=await whyAsk();if(!w)return;
       try{await sv.flag(id,w[0],w[1]);S.hid.add(id);t.closest('article')?.remove();say('신고했어요')}catch{fail()}return}
-    if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 안 볼까요? 서로 팔로우도 끊겨요.','안 보기'))return;
-      try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('이제 안 보여요')}catch{fail()}}
+    if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 숨길까요? 서로 팔로우도 끊겨요.','숨기기'))return;
+      try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('숨겼어요')}catch{fail()}}
   }
   return{spot,html,load,sync,fill,line,click,agree,down,S}
 }
