@@ -105,12 +105,14 @@ test('2초 기록: 사진 한 장(선택) + 시각 자동 + 한 줄 → 누르�
   // 홈의 '기록 남기기' → 빠른 작성 폼 곧바로
   A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=true;RHCOMP=true;"));
   const quick = cut("if(RHQUICK&&!RHEDIT){", "const crit=RH.criteriaFor");
-  A.ok(quick.includes('<textarea rows="2" maxlength="500" aria-label="한 줄 기록" placeholder="한 줄"'));
+  A.ok(quick.includes('<textarea rows="2" maxlength="500" aria-label="한 줄 기록" placeholder="한 줄만 적어도 돼요"'));
   A.ok(quick.includes('<input id="usFile" type="file" accept="image/*"'), '사진 한 장(선택)');
   A.ok(quick.includes('class="usGo"') && quick.includes('남기기'), '남기기 단추');
-  A.equal(quick.includes('data-rhrt=') || quick.includes('data-rhrv=') || quick.includes('rhQKw'), false, '별점·평가 강제 없음');
+  // v105.599: 한 줄만 써도 저장되고, 폴더와 별점은 원하면 한 번에 고른다(고르지 않아도 저장).
+  A.ok(quick.includes('data-rhfd=') && quick.includes("aria-label=\"폴더\""), '기본 폴더 1탭 칩');
+  A.ok(quick.includes('data-rhrt=') && quick.includes("aria-label=\"별점\""), '별점 1탭(선택)');
   // 시각은 저절로 (at: Date.now()), 저장 뒤 빠른 폼은 닫힌다
-  A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at||Date.now(),'));
+  A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at||usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;"));
   // 저장 뒤 자연스러운 다음 걸음 한 줄
   A.ok(html.includes("toast('기록을 남겼어요',['지도에서 보기','data-rhback'])"));
@@ -181,7 +183,7 @@ test('기존 흐름 유지: 청약·마이정보 그대로 · 586의 3단 시트
   A.ok(html.includes('id="rhMyLoc"') && html.includes('data-rhmyll') && html.includes('function rhNearMyLocation()'));
   A.ok(html.includes('const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
   A.ok(html.includes('function rhTripHTML(x)') && html.includes('function rhTripLineDraw(id)'));
-  A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;renderApt();rhSheetSet('full')"));
+  A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;") && html.includes("renderApt();rhSheetSet('full');"));
   // 582·583 혜택·거리 필터도 남아 있다
   A.ok(html.includes('benEntryHTML()') && html.includes('rhRadDrawerHTML()'));
 });

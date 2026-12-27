@@ -5,12 +5,13 @@ const RH = require('../app/record-hub.js');
 const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
-test('기본 폴더 4개: 이름·색깔·종류', () => {
+test('기본 폴더 5개: 이름·색깔·종류 (v105.599 우리 추억 추가)', () => {
   A.deepEqual(RH.FOLDERS.map(f => [f.id, f.name, f.color, f.kind]), [
     ['apt', '임장 아파트', '#E8552F', 'home'],
     ['estate', '부동산', '#243048', 'home'],
     ['food', '데이트·맛집', '#E11D48', 'food'],
     ['must', '가고 싶은 곳', '#D97706', 'food'],
+    ['mem', '우리 추억', '#7C3AED', 'food'],
   ]);
   A.equal(RH.folderInfo('apt').color, '#E8552F');
   A.equal(RH.folderInfo('없는폴더').id, 'etc');
@@ -38,7 +39,7 @@ test('폴더별 개수·필터', () => {
   A.equal(RH.filterFolder(recs, '').length, 4);
   A.deepEqual(RH.filterFolder(recs, 'etc').map(x => x.id), ['d']);
   const sum = RH.summarizeFolders(recs, []);
-  A.deepEqual(sum.map(x => [x.id, x.count]), [['apt', 1], ['estate', 0], ['food', 2], ['must', 0], ['etc', 1]]);
+  A.deepEqual(sum.map(x => [x.id, x.count]), [['apt', 1], ['estate', 0], ['food', 2], ['must', 0], ['mem', 0], ['etc', 1]]);
   A.equal(RH.summarizeFolders([{ id: 'a', fd: 'apt' }], []).some(x => x.id === 'etc'), false, '기타 기록이 없으면 기타 폴더는 안 보인다');
 });
 

@@ -13,7 +13,9 @@
     { id: 'apt', name: '임장 아파트', color: '#E8552F', kind: 'home' },
     { id: 'estate', name: '부동산', color: '#243048', kind: 'home' },
     { id: 'food', name: '데이트·맛집', color: '#E11D48', kind: 'food' },
-    { id: 'must', name: '가고 싶은 곳', color: '#D97706', kind: 'food' }
+    { id: 'must', name: '가고 싶은 곳', color: '#D97706', kind: 'food' },
+    // v105.599: 맛집·집이 아닌 일상의 순간도 남기는 기본 폴더. 별점·키워드 없이 사진과 한 줄이면 된다.
+    { id: 'mem', name: '우리 추억', color: '#7C3AED', kind: 'food' }
   ];
   const LEGACY = { id: 'etc', name: '기타', color: '#64748B', kind: 'food' };
   const PALETTE = ['#E8552F', '#243048', '#E11D48', '#D97706', '#059669', '#2563EB', '#7C3AED', '#64748B'];
