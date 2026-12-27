@@ -40,3 +40,8 @@ test('화면에 붙어 있고 저장하지 않는다', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8'), /'shop-rate\.js'/);
   assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/); assert.match(src, /no-store/);
 });
+test('사진 카드: 평점 줄과 영업·거리 줄을 나누고, 자료 글은 읽기 좋게 띄운다', () => {
+  assert.match(S.card(null, { n: 31, rate: 4.5 }, null, '216m'), /srL1.*4\.5.*블로그 31개.*srL2">216m/);
+  assert.equal(S.neat('11:30~21:30- 준비시간(평일) 15:30~17:00- 마지막 주문 21:00'), '11:30~21:30 · 준비시간(평일) 15:30~17:00 · 마지막 주문 21:00');
+  assert.equal(S.neat('가능요금 (무료)'), '가능 · 요금 (무료)'); assert.equal(S.neat(null), '');
+});
