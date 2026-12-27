@@ -210,6 +210,7 @@
   function recordCoords(rec, homeLL) {
     const la = num(rec && rec.lat), ln = num(rec && rec.lng);
     if (inKorea(la, ln)) return [la, ln];
+    const st = rec && rec.priv ? stopsOf(rec).find(s => s.ll) : null; if (st) return st.ll.slice();
     if (Array.isArray(homeLL) && homeLL.length === 2) {
       const a = num(homeLL[0]), b = num(homeLL[1]);
       if (inKorea(a, b)) return [a, b];
@@ -342,7 +343,7 @@
     const o = p || {}, out = {};
     if (!p) return out;
     if (/^\d{3,15}$/.test(String(o.id || ''))) out.place = String(o.id);
-    if (o.ps === 'll' && Array.isArray(o.ll) && o.ll.length === 2) {
+    if ((o.ps === 'll' || o.ps === 'tour') && Array.isArray(o.ll) && o.ll.length === 2) {
       const la = num(o.ll[0]), ln = num(o.ll[1]);
       if (inKorea(la, ln)) { out.lat = la; out.lng = ln; }
     }
@@ -350,6 +351,7 @@
     if (o.ps) out.ps = String(o.ps).slice(0, 10);
     const a = str(alias).slice(0, 30);
     if (a) out.alias = a;
+    if (o.hid) out.hid = true;
     return out;
   }
   function placeTitle(rec, homeName) {
@@ -504,17 +506,18 @@
   // ── v105.580 주변 탐색: 카카오 로컬 카테고리 검색(FD6 맛집 · CE7 카페 · AG2 부동산) ──
   const NEAR_RADII = [200, 500, 1000, 2000, 5000];
   const NEAR_CATS = [
+    { id: 'all', name: '전체', code: '' },
     { id: 'food', name: '맛집', code: 'FD6' },
     { id: 'cafe', name: '카페', code: 'CE7' },
     { id: 'date', name: '나들이', code: 'CT1' },
+    { id: 'stay', name: '숙소', code: 'AD5' },
     { id: 'home', name: '집', code: '' },
-    { id: 'all', name: '전체', code: '' },
     { id: 'estate', name: '중개사', code: 'AG2' }
   ];
-  const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', estate: 'AG2' };
+  const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', stay: 'AD5', estate: 'AG2' };
   const DATE_CODES = ['CT1', 'AT4']; // 문화시설, 관광명소
-  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', date: '#2F7D6B', estate: '#243048' };
-  const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', date: '데이트', estate: '중개사' };
+  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', date: '#2F7D6B', stay: '#5B5F97', estate: '#243048', pin: '#243048', etc: '#667085' };
+  const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', date: '데이트', stay: '숙소', estate: '중개사', pin: '찍은 자리', etc: '장소' };
   function fmtDist(m) {
     const n = +m;
     if (!Number.isFinite(n) || n < 0) return '';
@@ -533,12 +536,12 @@
     return NEAR_RADII[i];
   }
   function catCodeOf(id) { return NEAR_CODE[id] || ''; }
-  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : ''; }
+  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : code === 'AD5' ? 'stay' : ''; }
   function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : '장소'; }
   function catColor(group) { return NEAR_COLOR[group] || '#C9431F'; }
   function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
   function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
-  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AG2'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
+  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AD5'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
   // 오늘의 추천 순서: 날짜와 장소 번호로만 정한다. 같은 날에는 둘이 같은 곳을 보고, 가 본 곳은 뺀다.
   // 장소마다 정해진 순서로 한 줄을 세우고, 날마다 시작 자리만 일곱 칸쯤 옮긴다. 모두 한 번씩 나온 뒤에야 같은 곳이 다시 첫 번째로 온다.
   function dayPicks(list, day, visited) {
@@ -576,7 +579,7 @@
     const parts = cat.split('>').map(t => t.trim()).filter(Boolean);
     let url = safeUrl(x.place_url || '');
     if (/^http:\/\//i.test(url)) url = 'https://' + url.slice(7);
-    const group = catOfCode(code || x.category_group_code || '') || catOfCode(x.category_group_code || '') || 'food';
+    const group = catOfCode(code || x.category_group_code || '') || catOfCode(x.category_group_code || '') || (/숙박/.test(cat) ? 'stay' : 'etc');
     return {
       id,
       name: String(x.place_name || '').trim().slice(0, 80) || '장소',
@@ -598,6 +601,21 @@
       seen.add(x.id); out.push(x);
     }
     return nearSort(out);
+  }
+  // 전체를 볼 때 한 종류가 자리를 다 차지하지 않게, 종류마다 가까운 몇 곳을 먼저 담고 나머지는 가까운 차례로 채운다.
+  function nearMix(groups, max, each) {
+    const all = nearMerge(groups), n = {}, top = all.filter(x => (n[x.group] = (n[x.group] || 0) + 1) <= (each || 5)), on = new Set(top);
+    return nearSort(top.concat(all.filter(x => !on.has(x)).slice(0, Math.max(0, (max || 30) - top.length))));
+  }
+  // 코스의 들른 곳. 둘만 보는 칸(priv)에 따로 둔 숙소와 찍은 자리를 제자리에 합친다. 공개 글에는 priv가 없어 이름과 위치가 안 나온다.
+  function stopsOf(rec) {
+    const P = Array.isArray(rec && rec.priv) ? rec.priv : [];
+    return (Array.isArray(rec && rec.stops) ? rec.stops : []).map((s, i) => {
+      if (!s || typeof s !== 'object') return null;
+      const v = P.find(p => p && p.i === i); if (!v) return s;
+      const ll = [num(v.la), num(v.ln)];
+      return { ...s, ...(v.k ? { k: v.k, h: true } : {}), ...(v.p ? { p: v.p } : {}), ...(v.n ? { n: v.n } : {}), ...(inKorea(ll[0], ll[1]) ? { ll } : {}) };
+    }).filter(Boolean);
   }
   function nearKakaoUrl(x) {
     if (!x) return '';
@@ -652,7 +670,7 @@
       if (!r || savedOnly(r)) continue;
       const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
       const rn = normPlaceName(str(r.pn) || str(r.alias));
-      if (Array.isArray(r.stops) && r.stops.some(s => s && (s.p ? pid && String(s.p) === pid : pn && normPlaceName(s.n) === pn))) { out.push(r); continue; }
+      if (Array.isArray(r.stops) && stopsOf(r).some(s => (s.p ? pid && String(s.p) === pid : pn && normPlaceName(s.n) === pn))) { out.push(r); continue; }
       // 번호가 둘 다 있으면 번호로만 본다. 이름만 같은 다른 지점을 한곳으로 세지 않는다.
       if (pid && rid ? rid === pid : pn && rn === pn) out.push(r);
     }
@@ -861,7 +879,7 @@
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
-    nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
+    nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearMix, stopsOf, nearKakaoUrl, crowMeters,
     QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
     kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
     savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,

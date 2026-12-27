@@ -8,10 +8,12 @@ const picsOf=c=>(Array.isArray(c?.pics)?c.pics:[]).filter(x=>PICID.test(x));
 // 집 기록은 이름도 자리도 싣지 않는다. 가게는 직접 적은 이름만 싣는다.
 // 집 폴더와 직접 만든 폴더의 기록은 사는 곳을 알릴 수 있어 자리를 싣지 않는다.
 const spotOK=c=>['','food','must','etc'].includes(String(c?.fd||''));
-const placeOf=c=>String(c?.item||'').startsWith('apt:')||!spotOK(c)?'':String(c?.alias||'').trim().slice(0,40);
+// 숙소, 사는 집, 직접 찍은 자리는 이름도 번호도 싣지 않는다.
+const hidden=c=>c?.hid===true||c?.ps==='ll';
+const placeOf=c=>String(c?.item||'').startsWith('apt:')||!spotOK(c)||hidden(c)?'':String(c?.alias||'').trim().slice(0,40);
 const rateOf=c=>{const n=Number(c?.rt);return n>=.5&&n<=5?n:0};
 // 카카오 장소만 번호로 묶는다. 집 기록에는 싣지 않는다.
-const pidOf=c=>c?.item==='us'&&spotOK(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
+const pidOf=c=>c?.item==='us'&&spotOK(c)&&!hidden(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
 const openable=c=>picsOf(c).length>0||rateOf(c)>0;
 // 한 가게의 우리터 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
 function tally(L,walls){
@@ -147,8 +149,8 @@ function view(sv,x){
     d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-ofx]'))d.close()});d.onclose=()=>{d.remove();if(x.on())x.draw()};
     document.body.append(d);d.showModal();fill(d)
   }
-  // 신고하는 까닭. 앞의 둘은 모두에게 바로 가린다.
-  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
+  // 신고하는 까닭. 앞의 셋은 모두에게 바로 가린다.
+  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['now','내 사진이나 얼굴이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
   const whyAsk=()=>new Promise(done=>{
     const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
     d.innerHTML='<h2>무엇이 문제인가요?</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">그만두기</button>';
@@ -163,6 +165,7 @@ function view(sv,x){
     const r=await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
       d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+        '<p>직접 찍은 사진만 올려 주세요. 다른 사람 얼굴은 허락을 받아 주세요. 돈이나 할인을 받고 쓴 글은 맨 앞에 "광고"라고 적어 주세요.</p>'+
         (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
         '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';
