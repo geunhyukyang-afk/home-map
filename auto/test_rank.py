@@ -11,6 +11,11 @@ class Rank(unittest.TestCase):
         rows=build(places,T,True)['전국']['apt']['vol']
         self.assertEqual([(r[0],r[5],r[7]) for r in rows],[('most',20,10),('days',14,14),('few',2,1)])
         self.assertEqual({r[0] for r in affordable(places,T)['서울']['apt']['vol']},{'most','days','few'})
+        self.assertEqual(rows[2][8],['26.12.15',5,50000,59.9])
+    def test_newest_ordinary_sale_is_shown_beside_the_count(self):
+        rows=[[84.9,70000,9,'26.12.10',False],[59.9,50000,5,'26.12.05',False],[59.9,30000,5,'26.12.20',True],[59.9,20000,1,'26.12.21',False]]
+        self.assertEqual(build({'a':place(rows)},T,True)['전국']['apt']['vol'][0][5:],[4,'26.12.21',4,['26.12.10',9,70000,84.9]])
+        self.assertEqual(len(build({'a':place(rows[2:])},T,True)['전국']['apt']['vol'][0]),8)
     def test_studio_complexes_and_old_sales_are_left_out(self):
         places={'studio':place([[20,10000,5,'26.12.15',False]]),'old':place([[59.9,1,5,'26.11.23',False]]),'villa':place([[20,1,5,'26.12.15',False]],1)}
         out=build(places,T,True)['전국']
