@@ -19,3 +19,9 @@ test('카카오가 거절하면 까닭만 구분한다',async t=>{
   let n=429;t.mock.method(globalThis,'fetch',async()=>{if(!n)throw Error('x');return new Response('{"msg":"secret"}',{status:n})})
   const r=await ask('/walk'+Q);assert.equal(r.status,429);assert.equal(await r.text(),'');n=403;assert.equal((await ask('/walk'+Q)).status,502);n=0;assert.equal((await ask('/walk'+Q)).status,502)
 })
+test('한 곳에서 1분에 너무 많이 물으면 막는다',async t=>{
+  let n=0;t.mock.method(globalThis,'fetch',async()=>{n++;return Response.json({status:'OK'})})
+  const one=ip=>route.fetch(new Request('https://r.test/walk'+Q,{headers:{origin:'https://a.test','cf-connecting-ip':ip}}),env)
+  for(let i=0;i<40;i++)assert.equal((await one('1.1.1.1')).status,200)
+  assert.equal((await one('1.1.1.1')).status,429);assert.equal((await one('2.2.2.2')).status,200);assert.equal(n,41)
+})
