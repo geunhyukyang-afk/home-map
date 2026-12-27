@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.653.cdf15f8a3bfa';
+  const installed='v105.654.966c624cbe44';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5290,11 +5290,11 @@ function lowPaint(){
  e.outerHTML=lowHTML();if(at)document.querySelector('.lowBox '+at)?.focus({preventScroll:true})
 }
 function lowHTML(){
- const how=(window.X_more?.('싸게 팔린 집을 고른 방법','같은 단지, 같은 면적의 다른 거래보다 5% 이상 낮게 팔린 집이에요.',['100세대 이상 아파트에서 최근 두 달 사이 부동산을 통해 판 거래만 봐요.','같은 단지, 같은 면적의 최근 여섯 달 거래와 하나하나 견줘, 모두보다 5% 이상 낮은 곳만 보여요.','20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요.'],'국토교통부 신고 거래')||''),picked=!!(AF.rg.length||NATSEL.length),sg=picked||!NAT?'':reportArea(),box=t=>'<section class="rankBox lowBox"><h3>싸게 팔린 집'+how+'</h3>'+(picked||!NAT?'':areaPick(sg))+t+'</section>';
+ const how=(window.X_more?.('싸게 팔린 집을 고른 방법','같은 단지, 같은 면적의 다른 거래보다 5% 이상 낮게 팔린 집이에요.',['100세대 이상 아파트에서 최근 두 달 사이 부동산을 통해 판 거래만 봐요.','같은 단지, 같은 면적의 최근 여섯 달 거래와 하나하나 견줘, 모두보다 5% 이상 낮은 곳만 보여요.','20% 넘게 낮은 값은 특별한 사정이 있는 거래일 수 있어 뺐어요.'],'국토교통부 신고 거래')||''),picked=!!(AF.rg.length||NATSEL.length),sg=picked||!NAT?'':reportArea(),sd=picked||sg||!NAT?'':reportSd(),box=t=>'<section class="rankBox lowBox"><h3>싸게 팔린 집'+how+'</h3>'+(picked||!NAT?'':areaPick(sg,sd?'전체':''))+t+'</section>';
  if(!NAT)return box('<p class="nt rankWait">불러오는 중이에요.</p>');
  // 메인에서 고른 지역이 없으면 동네 리포트와 같은 칸에서 고른다.
- if(!picked&&!sg)return box('');
- const want=picked?natWant():new Set([sg]),F=pickFiles([...want]),miss=F.filter(r=>!Array.isArray(NATL[r.f]));
+ if(!picked&&!sg&&!sd)return box('');
+ const want=picked?natWant():new Set(sd?Object.keys(NAT.d[sd].sg):[sg]),F=pickFiles([...want]),miss=F.filter(r=>!Array.isArray(NATL[r.f]));
  if(miss.length){
   if(miss.some(r=>natFailures.has(r.f)))return box('<p class="nt" role="status">거래 자료를 받지 못했어요.</p><button type="button" class="rankMore" data-low-again>다시 받기</button>');
   Promise.all(miss.map(r=>readRegion(r.f))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='low')lowPaint()});return box('<p class="nt rankWait">불러오는 중이에요.</p>')
@@ -5310,7 +5310,7 @@ function lowHTML(){
   return box('<p class="nt"><b>이미 팔린 값이에요.</b> 층·집 상태 확인 필요</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgT(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span></small><em class="vol">${kr(y.t[2])}</em><small>${day4(y.t[0])} · ${y.t[1]}층</small><small>같은 단지, 같은 면적 ${y.low.n}건 중 최저 ${kr(y.low.low)}보다 <span class="nb">${kr(y.low.gap)}(${y.low.pct}%) 낮아요</span></small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 내에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+LATE30+' <span class="nb">국토교통부 '+day4(NAT.upd||'')+'</span></p>')
  })
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant(),reportArea()]))natFailures.delete(r.f);renderApt()}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant(),reportArea(),...Object.keys(NAT?.d[reportSd()]?.sg||{})]))natFailures.delete(r.f);renderApt()}});
 // 중복 신청 가능 여부 (주택공급에 관한 규칙·LH/SH 공고문 공통 유의사항 기준, 2026.12 확인)
 const DUP=[['분양 청약 (민영·공공분양)',[
  ['o','같은 단지에 특별공급 1건 + 일반공급 1건','특별공급에 당첨되면 일반공급은 자동 제외'],
@@ -9178,7 +9178,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.653';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.654';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18109,7 +18109,7 @@ function saleRow(r,no,key,kind,was='직전',tag='',fit=false){
  const pct=key==='vol'?'':r[5]?Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%':'';
  const move=key==='vol'?r[5].toLocaleString()+'건':r[5]?(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5])):'같은 값';
  return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+(r[4]&&key!=='vol'?' · <span class="keep">전용 '+arT(r[4])+'</span>':'')+'</small>'+
-  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?(fit&&r[8]?'<small><span class="nb">전용 '+arT(r[4])+'</span> '+kr(r[8][2])+' · '+day4(r[8][0])+' · <span class="nb">'+saleFloor(r[8][1])+'</span></small>':''):'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
+  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?(fit&&r[8]?'<small><span class="nb">전용 '+arT(r[4])+'</span> '+kr(r[8][2])+' · '+day4(r[8][0])+' · <span class="nb">'+saleFloor(r[8][1])+'</span></small>':r[8]?'<small class="volAt">'+kr(r[8][2])+' · 전용 '+arT(r[8][3])+' · '+day4(r[8][0])+' 계약</small>':''):'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
 }
 const freshRow=(r,kind,no,fit)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+(fit?'':inCap(r[5],r,r[8]))+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+day4(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
 // 부동산 첫 화면: 새로 신고된 실거래 몇 건. 자료가 없으면 거래 많은 단지로 대신한다. 값은 신고된 그대로이고 매물이 아니다.
@@ -18145,13 +18145,15 @@ function rankHTML(size){
  const box=body=>'<section class="rankBox" data-rank-box="'+size+'">'+body+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
  // 고른 지역이 바뀌면 그 지역 순위부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
+ // 옆으로 미는 줄에서 고른 단추가 다시 그린 뒤에도 보이게 한다.
+ queueMicrotask(()=>document.querySelectorAll('.rankKeys [aria-pressed=true]').forEach(b=>{const p=b.parentElement;p.scrollLeft=Math.max(0,b.offsetLeft-p.offsetLeft-p.clientWidth/2+b.offsetWidth/2)}));
  const home=estArea();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
  const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:(keys.find(([k])=>k!=='new'||freshOf()[1].length>4)||keys[0])[0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
  if(fit&&!natFit)queueMicrotask(fitLoad);
  const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:key==='vol'?byCount(set[key]||[]):set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
  return box('<div class="rankTop"><h3>실거래 순위'+(key==='new'?'':' <small class="nb">매매 · 최근 '+natRank.days+'일</small>')+'</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
-  '<div class="rankSeg" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,rankName(k,n),k===key)).join('')+'</div><div class="rankSeg" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
+  '<div class="rankSeg rankKeys" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,rankName(k,n),k===key)).join('')+'</div><div class="rankSeg rankKind" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
   (can?'<label class="rankFit"><input type="checkbox" data-rank-fit'+(rankFit?' checked':'')+'><span>예산 내 <small class="nb">'+kr(budgetCap(rankKind))+'까지</small></span></label>':'')+(wait?'<p class="nt rankWait">불러오는 중이에요.</p>':'')+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
   (key!=='vol'&&key!=='new'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
@@ -18193,9 +18195,11 @@ function reportLoad(){
  if(natReport||Date.now()-natReportAsk<30000)return;natReportAsk=Date.now();
  natJSON('report').then(r=>{if(r?.d&&typeof r.upd==='string'){natReport=r;reportPaint()}}).catch(()=>document.querySelectorAll('[data-report-box] .rankWait').forEach(e=>e.textContent='리포트 자료를 아직 모으는 중이에요. 다 모이면 여기에 보여요.'))
 }
+const reportSd=()=>{const s=estArea();return NAT?.d[s]?s:''};
 function reportArea(){
  const has=sg=>sg&&NAT&&Object.values(NAT.d).some(v=>Object.hasOwn(v.sg,sg));
- if(has(reportSg))return reportSg;
+ // 다른 목록에서 나중에 고른 시도가 있으면 그 안에서 다시 고르게 한다.
+ const sd=reportSd();if(has(reportSg)&&(!sd||Object.hasOwn(NAT.d[sd].sg,reportSg)))return reportSg;if(sd)return '';
  const loved=APT.find(a=>hearts(a.id).length&&has(a.sg));if(loved)return loved.sg;
  if(!NATWANT.size)return '';
  const count={};for(const a of APT)if(has(a.sg)&&inRg(a))count[a.sg]=(count[a.sg]||0)+1;
@@ -18210,21 +18214,23 @@ function reportTitle(b){
  return '1년 전과 비교한 '+all+'곳 중 '+(b.up>b.dn?b.up+'곳이 더 비싸게':b.dn+'곳이 더 싸게')+' 거래됐어요'
 }
 // 시·도와 시·군·구를 고르는 칸. 동네 리포트와 싸게 팔린 집이 같은 지역을 함께 쓴다.
-function areaPick(sg){
- const at=Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg))||'';
- const pick=(attr,name,list,on)=>'<label><span class="srOnly">'+name+'</span><select '+attr+'><option value="">'+name+'</option>'+list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===on?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+function areaPick(sg,all=''){
+ const at=Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg))||reportSd();
+ const pick=(attr,name,list,on)=>'<label><span class="srOnly">'+name+'</span><select '+attr+'><option value="">'+(attr==='data-report-sg'&&at&&all||name)+'</option>'+list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===on?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
  const names=at?Object.entries(NAT.d[at].sg).map(([k,v])=>[k,v[0]||at]).sort((a,b)=>a[1].localeCompare(b[1],'ko')):[];
- return '<div class="reportPick">'+pick('data-report-sd','시·도',Object.keys(NAT.d).map(k=>[k,k]),at)+pick('data-report-sg','시·군·구',names,sg)+'</div>'
+ // 시·군·구를 고르기 전에는 눌러서 바로 고르게 늘어놓는다.
+ const tiles=sg||all?'':'<div class="reportTiles">'+(at?names:Object.keys(NAT.d).map(k=>[k,k])).map(([k,n])=>'<button type="button" data-report-tile="'+esc(k)+'">'+esc(n)+'</button>').join('')+'</div>';
+ return '<div class="reportPick">'+pick('data-report-sd','시·도',Object.keys(NAT.d).map(k=>[k,k]),at)+pick('data-report-sg','시·군·구',names,sg)+'</div>'+tiles
 }
 function reportHTML(size){
  const sg=reportArea();if(size==='mini'&&!sg)return '';
  const box=body=>'<section class="rankBox" data-report-box="'+size+'">'+body+'</section>';
  if(!NAT||!natReport){if(!natReport)queueMicrotask(reportLoad);if(size==='mini')return '<section hidden data-report-box="mini"></section>';return box('<h3>우리 동네 리포트</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
- const head='<div class="rankTop"><h3>우리 동네 리포트</h3></div>'+areaPick(sg);
- if(!sg)return box(head+'<p class="nt">동네를 고르면 1년 전과 지금 거래를 비교해 드려요.</p>');
+ const head='<div class="rankTop"><h3>1년 전과 지금 거래 비교</h3></div>'+areaPick(sg);
+ if(!sg)return box(head);
  const kind=k=>'<button type="button" data-report-kind="'+k+'" aria-pressed="'+(k===reportKind)+'">'+(k==='apt'?'아파트':'빌라')+'</button>';
  const b=natReport.d[sg]?.[reportKind],cap=budgetCap(reportKind),L=(b?.rows||[]).slice(0,size==='mini'?3:12);
- return box(head+'<div class="rankSeg" role="group" aria-label="주택 종류">'+kind('apt')+kind('villa')+'</div>'+
+ return box(head+'<div class="rankSeg rankKind" role="group" aria-label="주택 종류">'+kind('apt')+kind('villa')+'</div>'+
   '<p class="reportSay"><b>'+reportTitle(b)+'</b><span>최근 30일 계약 '+(b?.n||0).toLocaleString('ko-KR')+'건이 신고됐어요.</span></p>'+
   (L.length?'<ol>'+L.map((r,i)=>saleRow(r,i+1,'move',reportKind,'1년 전쯤',cap&&r[6][2]<=cap?' <span class="inCap">예산 내</span>':'')).join('')+'</ol>':'')+
   (size==='mini'&&(b?.rows.length||0)>3?'<button type="button" class="rankMore" data-report-all>리포트 더 보기</button>':'')+
@@ -18235,11 +18241,18 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-report-all')){AVW='rank';RK='report';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0);return}
  reportKind=b.dataset.reportKind;reportPaint();document.querySelector('[data-report-kind="'+reportKind+'"]')?.focus({preventScroll:true})
 });
+// 리포트에서 고른 시도도 매매, 전월세, 청약이 함께 쓰는 지역으로 남긴다.
+function reportTo(sd,sg){
+ reportSg=sg;store.set('hc-rpsg',sg);const at=sd||Object.keys(NAT.d).find(k=>Object.hasOwn(NAT.d[k].sg,sg));if(at)X_estSet(at)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-report-tile]');if(!b)return;const k=b.dataset.reportTile,low=b.closest('.lowBox');
+ NAT.d[k]?reportTo(k,''):reportTo('',k);low?lowPaint():reportPaint();document.querySelector(NAT.d[k]?'[data-report-tile]':'[data-report-sg]')?.focus({preventScroll:true})
+});
 document.addEventListener('change',e=>{
- const s=e.target;if(!s.matches?.('[data-report-sd],[data-report-sg]')||!s.value)return;
- const sd=s.matches('[data-report-sd]');
- reportSg=sd?Object.entries(NAT.d[s.value].sg).sort((a,b)=>(a[1][0]||'').localeCompare(b[1][0]||'','ko'))[0][0]:s.value;
- store.set('hc-rpsg',reportSg);if(s.closest('.lowBox')){lowPaint();return}reportPaint();document.querySelector(sd?'[data-report-sd]':'[data-report-sg]')?.focus({preventScroll:true})
+ const s=e.target;if(!s.matches?.('[data-report-sd],[data-report-sg]'))return;
+ const sd=s.matches('[data-report-sd]');if(sd&&!s.value)return;
+ reportTo(sd?s.value:'',sd?'':s.value);if(s.closest('.lowBox')){lowPaint();return}reportPaint();document.querySelector(sd?'[data-report-sd]':'[data-report-sg]')?.focus({preventScroll:true})
 });
 const RKT=[['deal','≡','실거래 순위'],['report','✎','동네 리포트'],['low','↓','싸게 팔린 집'],['vs','⇄','단지 비교'],['up','↗','오른 곳'],['dn','↘','내린 곳']];
 const RKD={news:['우리 후보 동네에 생긴 일(교통·개발·규제)을 모았어요.',''],up:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 비싸게 팔린 곳을 많이 오른 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','거래 한 건과 비교한 값이라 층과 집 상태만으로도 달라져요.'],dn:['단지마다 가장 최근에 팔린 거래와 그 바로 전 거래를 비교해서, 싸게 팔린 곳을 많이 내린 순서로 보여요. 두 거래의 날짜와 층이 같이 나와요. (층이 다르면 그것만으로도 값 차이가 나요)','거래 한 건과 비교한 값이에요. 낮은 층이나 직거래였는지 확인해 보세요.'],peak:['지난 3년 중 가장 비쌌던 거래와 비교해 지금 얼마나 싼지예요. 많이 싸진 순서예요.','왜 내렸는지는 이 자료로 알 수 없어요.'],vs:['마음에 드는 단지 2~3곳을 골라서 가격 흐름과 조건을 나란히 봐요.',''],mood:['지금 집을 사려는 사람과 팔려는 사람 중 누가 많은지, 안 팔린 새 집이 얼마나 있는지, 앞으로 새 집이 어디에 얼마나 나오는지예요.','사려는 사람이 적을수록 우리가 값을 깎기 쉬워요.']};
@@ -29202,6 +29215,8 @@ html[data-design] body .mcRow .mcPay{flex:none;display:flex;flex-direction:colum
 html[data-design] body #p-all .pickBar button:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;color:#243048!important}html[data-design] body #p-all #x-nq input:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;padding-left:14px!important}html[data-design] body #p-all #x-ncond:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important}html[data-design] body #p-all .x-nrow:not(#_):not(#__):not(#___):not(#____){position:relative;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:baseline;gap:2px 10px!important;width:100%;min-height:76px!important;margin:0!important;padding:12px 36px 12px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row>span:first-child:not(#_):not(#__):not(#___):not(#____){display:contents!important}html[data-design] body #p-all .x-nrow .lab:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:1;justify-self:start;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:700!important}html[data-design] body #p-all .x-nrow .lab.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;margin:0!important;font-size:16px!important;font-weight:700!important;line-height:1.4;word-break:keep-all}html[data-design] body #p-all .x-nrow .ss:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:3;margin:0!important;color:#667085!important;font-size:13px!important}html[data-design] body #p-all .x-nrow .ss .dot:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-all .x-nrow .tg:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;margin:0!important;gap:2px}html[data-design] body #p-all .x-nrow .tg:has(.us:not(:empty)):not(#_):not(#__):not(#___):not(#____){grid-row:2/4}html[data-design] body #p-all .x-nrow .tg>em:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:600!important}html[data-design] body #p-all .x-nrow .tg>.cp:first-child:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-size:16px!important;font-weight:800!important;white-space:nowrap}html[data-design] body #p-all .x-nrow .tg>.cp.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .ss>*:not(#_):not(#__):not(#___):not(#____){color:#667085!important;background:none!important}@media(max-width:350px){html[data-design] body #p-all .x-nrow .tg:has(>.cp):not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:4;align-items:flex-start}}html[data-design] body #p-all .x-nrow>.x-nbm:not(#_):not(#__):not(#___):not(#____){position:absolute;top:50%;right:-10px;width:44px;height:44px;margin:-22px 0 0!important;border:0!important;background:none!important;box-shadow:none!important}
 /* 검색 결과와 단지 창: 값 하나를 크게, 같은 넓이의 전세와 월세를 바로 옆에 */
 html[data-design] body :is(#sheet,#x-fd-dlg) .dealWon>b:not(#_):not(#__):not(#___):not(#____){font-size:28px!important;line-height:38px!important;letter-spacing:-.5px}html[data-design] body .pairBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}html[data-design] body .pairBox>*:not(#_):not(#__):not(#___):not(#____){display:grid!important;align-content:start;gap:2px;min-width:0;min-height:84px!important;margin:0!important;padding:12px 14px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:inherit;text-align:left}html[data-design] body .pairBox span:not(#_):not(#__):not(#___):not(#____){font-size:13px!important;color:#667085!important;font-weight:500!important}html[data-design] body .pairBox b .nb:not(#_):not(#__):not(#___):not(#____){font-size:inherit!important;font-weight:inherit!important;color:inherit!important}html[data-design] body .pairBox b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:800!important;line-height:1.4}html[data-design] body .pairBox p>b:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-weight:600!important}html[data-design] body .pairBox small:not(#_):not(#__):not(#___):not(#____){font-size:13px!important;color:#667085!important}html[data-design] body #p-apt .x-fd-it:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .x-fd-it>b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .x-fd-it>strong:not(#_):not(#__):not(#___):not(#____){font-size:17px!important;font-weight:800!important;color:#243048!important}html[data-design] body #p-apt .x-fd-it>small:first-of-type:not(#_):not(#__):not(#___):not(#____){grid-column:1}html[data-design] body #p-apt .x-fd-it>.fdDay:not(#_):not(#__):not(#___):not(#____){grid-column:2;text-align:right;white-space:nowrap}html[data-design] body #p-apt .x-fd-it>.pairRow:not(#_):not(#__):not(#___):not(#____){min-height:20px;color:#4E5968!important;font-weight:600}@media(max-width:350px){html[data-design] body #p-apt .x-fd-it>:is(small:first-of-type,.fdDay):not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;text-align:left}}html[data-design] body #p-apt .x-fd-q>:is(select,input):not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background-color:#F6F4F2!important;box-shadow:none!important}html[data-design] body #p-apt .x-fd-q>input:focus:not(#_):not(#__):not(#___):not(#____){outline:2px solid #243048!important;outline-offset:-2px}
+/* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
+html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#98A2B3!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
 html[data-design] body #p-apt .homeSale .hsEnd:not(#_):not(#__):not(#___):not(#____){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}html[data-design] body #p-apt .homeSale .hsEnd small:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale .hsEnd button:not(#_):not(#__):not(#___):not(#____){min-height:44px!important;padding:0!important;border:0!important;background:none!important;color:#243048!important;font-size:14px!important;font-weight:700!important}
 html[data-design] body #p-apt .homeSale .hsN::before{content:" · "}
