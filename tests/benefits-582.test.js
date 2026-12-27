@@ -222,5 +222,5 @@ test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카�
   A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
   // 기존 v105.580 기능·로고 유지
   A.ok(html.includes('function rhStoryView()') && html.includes('record-hub.js'));
-  A.ok(sw.includes('icon-192-brand-v66.png'));
+  A.ok(sw.includes('icon-192-brand-v67.png'));
 });
