@@ -115,8 +115,8 @@ test('내 절세·혜택 슬림화: 접힌 내 조건 ▾ · 얇은 글자 탭(�
   A.ok(html.includes('연금저축 · IRP · ISA 나란히 비교'));
 });
 
-test('판 번호 v105.586 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.587 이후 (index.html · sw.js 일치)', () => {
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(/^v105\.586\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.586');
+  A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0,2).join('.'));
 });

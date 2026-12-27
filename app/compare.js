@@ -58,7 +58,7 @@ const badT={home:'찾지 못했어요',size:'거래 자료가 없어요',net:'�
 function answer(homes,votes,url){
  if(!homes.some((h,i)=>votes[i]&&!h.bad))return '';
  const L=homes.map((h,i)=>{const t=h.name?h.name+' ('+sizeT(sizeN(h,homes))+')':(i?'두':'첫')+' 번째 집';return h.bad?t+': '+badT[h.bad]:votes[i]?votes[i]+': '+t:t+': 아직 안 골랐어요'});
- return '[이집볼까] 내 답이에요\n'+L.join('\n')+'\n'+url
+ return '[우리터] 내 답이에요\n'+L.join('\n')+'\n'+url
 }
 const api={link,read,price,find,answer,won,day,sizeT,mustLive,stationOf};
 if(typeof module!=='undefined')module.exports=api;
@@ -71,7 +71,7 @@ const jobs=new Map();
 // 파일이 없는 것(404)은 빈 것으로 보고, 연결이 끊긴 것은 오류로 알린다. 실패한 요청은 남기지 않아 다시 불러올 수 있다.
 const get=p=>{if(!jobs.has(p))jobs.set(p,fetch('nat/'+p+'.json',{cache:'no-cache',signal:AbortSignal.timeout?.(25000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error('net');return r.json()}).catch(e=>{jobs.delete(p);throw e}));return jobs.get(p)};
 const one=want.length===1,cleanURL=()=>link(location.href,...want);
-if(one){document.title='이 집 어때요? · 이집볼까';document.querySelector('h1').textContent='이 집 어때요?';box.className='one'}
+if(one){document.title='이 집 어때요? · 우리터';document.querySelector('h1').textContent='이 집 어때요?';box.className='one'}
 const nearHTML=h=>h.near?' · '+nb(esc(h.near)):'';
 const sizeSay=h=>'전용 '+pyT(h.size)+' ('+sizeN(h,homes)+'\u2060㎡)';
 function card(h,i){
