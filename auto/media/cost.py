@@ -12,7 +12,7 @@ import tour
 OUT=Path('app/facts/cost');PK='3045247';FREE='이용허락범위 제한 없음'
 PLAY={'12':('usetime','restdate','usefee','spendtime'),'14':('usetimeculture','restdateculture','usefee','spendtime')}
 MAX_ASK,KEEP,LIMIT=850,120,700   # 하루 무료 1,000번 안에서만 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 열두 분까지만.
-WEEK='일월화수목금토';RULE=3   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
+WEEK='일월화수목금토';RULE=4   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
 SKIP=re.compile(r'미용|이용|세탁|목욕|숙박|여관|모텔|사진|수선|컴퓨터|노래|당구|체육|헬스')
 CAFE=re.compile(r'카페|커피|제과|다과|베이커리|찻집|다방');DRINK=re.compile(r'아메리카노|커피|라떼')
 NOFOOD=re.compile(r'사진|꽃|이용료|입장권|대여|\d ?시간|커트|컷트|파마|염색|드라이')
@@ -150,6 +150,7 @@ def seasons(win,mid,summer,feb):return [[540,*(win if m in(1,11,12) else feb if 
 PALACE={'경복궁':dict(fee=3000,open=dict(off=[2],hol=1,m=seasons((1020,960),(1080,1020),(1110,1050),(1020,960)))),
  '창덕궁':dict(fee=3000,open=dict(off=[1],hol=1,m=seasons((1050,990),(1080,1020),(1110,1050),(1080,1020)))),
  '덕수궁':dict(fee=1000,open=dict(off=[1],hol=1,h=[[540,1260]],last=1200)),'창경궁':dict(fee=1000,open=dict(off=[1],hol=1,h=[[540,1260]],last=1200))}
+for k in ('창덕궁','덕수궁','창경궁'):PALACE[k]['free']=[3]   # 문화가 있는 날(매주 수요일)은 무료. 경복궁과 창덕궁 후원은 빠진다.
 PALACE['창덕궁과 후원']=PALACE['창덕궁']   # 전각 값이다. 후원은 따로 5,000원이고 예약해야 한다.
 # 종묘는 요일마다 해설을 따라 들어가는 방식이 달라 넣지 않았다.
 

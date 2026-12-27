@@ -68,7 +68,8 @@
   const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
 
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
-  function known(p, n) {
+  function known(p, n, day) {
+    if (Array.isArray(p.free) && p.free.includes(day)) return won(0, 0, 'free', { asOf: p.asOf });
     if (p.fee === 0) return won(0, 0, 'free', { asOf: p.asOf });
     if (p.fee > 0) return won(p.fee * n, (p.feeMax || p.fee) * n, 'fee', { asOf: p.asOf });
     const M = (p.menu || []).filter(m => m && m[1] > 0);
@@ -100,13 +101,14 @@
     return ['dinner', 'night'];
   }
 
-  // spots: {food:[], cafe:[], date:[]}. 장소마다 {id,name,lat,lng} 와 있으면 cat, fee, menu, open, spend(분), asOf.
+  // spots: {food:[], cafe:[], date:[]}. 장소마다 {id,name,lat,lng} 와 있으면 cat, fee, free(무료인 요일), menu, open, spend(분), asOf.
   // 돌려주는 값: {ok, stops:[{c,x,at,end,stay,hop,cost,open}], move, sum:{lo,hi}, over, left, miss:[…]}
   function plan(o) {
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = ways(o, n), adult = o.adult === true, turn = o.turn || 0;
     const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && NOTGO.test(p.name || '')) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const sure0 = p => Array.isArray(p.free) && p.free.includes(day) ? 0 : p.fee || 0;
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
     for (let i = 0; i < want.length; i++) {
@@ -124,8 +126,8 @@
         const open = openAt(p, t, stay, day, o.holiday, o.month);
         if (open === false) continue;
         // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
-        if (c === 'date' && (p.fee > purse || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
-        const sure = known(p, n), cost = sure || rough(p, k, c, S, n), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
+        if (c === 'date' && (sure0(p) > purse || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
+        const sure = known(p, n, day), cost = sure || rough(p, k, c, S, n), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
         // 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
@@ -138,7 +140,7 @@
       used.add(g.p.id);
       stops.push({ k, c, x: g.p, at: g.t, end: g.t + g.stay, stay: g.stay, hop: g.h, cost: g.cost, open: g.open });
       now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; // 밥과 카페에서 아낀 만큼 놀 곳에 쓸 수 있다.
-      if (c === 'date') purse -= g.p.fee || 0; else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - g.cost.hi / n;
+      if (c === 'date') purse -= sure0(g.p); else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - g.cost.hi / n;
     }
     const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };

@@ -79,3 +79,7 @@ test('한 곳의 안팎을 두 곳으로 치지 않고, 일찍 닫는 곳에 먼
  const t=town(),h={off:[],h:[[540,1020]],last:960};t.date=[P('g',1,{name:'시험궁',fee:0,open:h}),P('g2',1.5,{name:'시험궁 대문',fee:0,open:{always:true}}),P('w',3,{name:'산책길',fee:0,open:{always:true}})];
  const D=go(100000,{spots:t}).stops.filter(s=>s.c==='date').map(s=>s.x.id);assert.deepEqual(D,['g','w']);
 });
+test('무료인 요일에는 입장료를 받지 않는다',()=>{
+ const t=town();t.date=[P('q',1,{name:'시험궁',fee:3000,free:[3]})];const c=d=>go(200000,{spots:t,day:d}).stops.find(s=>s.x.id==='q').cost;
+ assert.equal(c(3).by,'free');assert.equal(c(3).hi,0);assert.equal(c(4).hi,6000);
+});

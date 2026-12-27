@@ -24,6 +24,8 @@ class Cost(unittest.TestCase):
         with self.assertRaises(RuntimeError):cost.shops('가,나\n1,2\n'.encode())
     def test_palace(self):
         m=cost.PALACE['경복궁']['open']['m'];self.assertEqual((m[0],m[4],m[6],m[11]),([540,1020,960],[540,1080,1020],[540,1110,1050],[540,1020,960]))
+    def test_free_wednesday(self):
+        self.assertEqual({k:v.get('free') for k,v in cost.PALACE.items()},{'경복궁':None,'창덕궁':[3],'덕수궁':[3],'창경궁':[3],'창덕궁과 후원':[3]})
     def test_play_adds_and_keeps(self):
         with tempfile.TemporaryDirectory() as d,mock.patch.object(cost,'OUT',Path(d)/'cost'),mock.patch.object(cost.tour,'OUT',Path(d)/'tour'):
             (Path(d)/'tour').mkdir();(Path(d)/'tour'/'375_1269.json').write_text(json.dumps([[i,'곳',37.56,126.97,'date',1,'x'] for i in range(1,6)]+[[9,'밥',37.56,126.97,'food',1,'x']]))
