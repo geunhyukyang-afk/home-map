@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.705.b2dd585ed742';
+  const installed='v105.706.c87d92611d0d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9229,7 +9229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.705';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.706';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13188,8 +13188,8 @@ const aGr=(a,c)=>{const o=c.q.best,cb=cmb(w=>aCm(a,w)),m=incSum()/12,r=c.P?(o.ro
  const pending=!commuters().length?(!aCash()?'자금 미입력':'출퇴근은 빼고 봤어요'):!cb?'통근 확인 안 됨':cb.late?'통근 시간 한도 초과':cb.missingLimit?'통근 시간 한도 미설정':!aCash()?'자금 미입력':'';
  if(pending)return {G,t:'',pending};
  let t=gAvg(G.map(x=>x[1]));const cg=cb?cmG(cb.mx):'';if(cg&&'DEF'.includes(cg)&&'SAB'.includes(t))t='C';return{G,t}};
-const gradeBadge=({t,pending})=>t?`<em class="cg ${cmGc(t)}">종합 ${t} · ${GW[t]}</em>`:`<em class="b">${pending||'등급 보류'}</em>`;
-const grdHTML=(a,c)=>{const data=aGr(a,c),{G}=data;return G.length?`<details class="grdd" data-k="grd"><summary>${gradeBadge(data)}<small>항목별 등급 보기 ›</small></summary><div class="grd">${G.map(([t,g])=>`<em class="cg ${cmGc(g)}">${t}<b>${g}</b></em>`).join('')}</div></details>`:''};
+const gradeBadge=({t,pending})=>t?`<em class="cg ${cmGc(t)}">우리 조건에 ${GW[t]}</em>`:`<em class="b">${pending||'등급 보류'}</em>`;
+const grdHTML=(a,c)=>{const data=aGr(a,c),{G}=data;return G.length?`<details class="grdd" data-k="grd"><summary>${gradeBadge(data)}<small>조건별로 보기 ›</small></summary><div class="grd">${G.map(([t,g])=>`<em class="cg ${cmGc(g)}">${t} <b>${GW[g]}</b></em>`).join('')}</div></details>`:''};
 // 네이버부동산에서 직접 확인해 받은 매물 (날짜와 함께 그대로 표시)
 function lstX(){}
 const GW={S:'아주 좋음',A:'좋음',B:'괜찮음',C:'보통',D:'아쉬움',E:'나쁨',F:'맞지 않음'};
@@ -13299,7 +13299,7 @@ function topHTML(L){
   <div class="aws">${[['bal','종합'],['rg','지역별'],['price','낮은 가격순'],['live','출퇴근순']].map(([k,t])=>`<button class="chip sm" data-aw="${k}" aria-pressed="${AW===k}">${t}</button>`).join('')}</div>
   ${AW==='rg'?rgHTML(L):T.slice(0,TOPN).map(({a,c},i)=>{const o=c.q.best,st=(a.st||'').split(/[ ·(]/)[0],gm=GMN.has(a.id);
     return `<button class="arc" data-apt="${a.id}"><div class="arh"><i class="${o.ok?'':'no'}">${NOREC?'·':i+1}</i><span class="arn"><b>${esc(a.n)}${tyTag(a)}${mv(a.id,i)}</b><small>${esc((a.rg||'').split(' ').slice(0,2).join(' '))} · ${a.ar?'전용 '+jpy(a)+'평':'면적 확인 안 됨'}</small></span><span class="arp"><b>${kr(c.P)}</b><small style="color:var(--sub);font-weight:500;white-space:nowrap">${AAP[priceSlot(a)]?'입력한 가격':(t=>t?day4(String(t[0]))+' 거래':'')(ltT(a))}</small>${a.ask&&a.ask[0]&&a.askd?`<small style="display:block;color:var(--sub);font-weight:600;white-space:nowrap">매물 ${kr(a.ask[0])}~</small>`:''}</span></div>
-    <p class="ars">${(t=>t?`<em class="cg ${cmGc(t)}">종합 ${t} · ${GW[t]}</em>`:'')(aGr(a,c).t)}<em class="${o.ok?'ok':c.soon?'sn':'no'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</em>${gm?'<em class="gm">급매</em>':''}</p>
+    <p class="ars">${(t=>t?`<em class="cg ${cmGc(t)}">우리 조건에 ${GW[t]}</em>`:'')(aGr(a,c).t)}<em class="${o.ok?'ok':c.soon?'sn':'no'}">${o.ok?'매수 가능':c.soon?c.soon+'개월 뒤 가능':'자금 부족'}</em>${gm?'<em class="gm">급매</em>':''}</p>
     <p class="arf">${[stnText(a)?['역',esc(stnText(a))]:0,o.pay?[PM()+' 갚을 돈',won(o.pay)]:0,...(cb=>cb?WHO.map((w,i)=>[w,`${cb.o[i][0]} ${hmn(cb.o[i][1])}`]):[])(cmb(w=>aCm(a,w)))].filter(Boolean).map(([k,v])=>`<span><span>${k}</span>${v}</span>`).join('')}</p>${SL('rec-card',a,c)}</button>`}).join('')}
   <details class="crit"><summary>추천 기준</summary>${carPicker()}
   <p>· ${carLabel()} 기준으로 ${soloOn()?'':'두 사람의 '}통근 시간을 확인해요. 한도를 초과했거나 경로를 확인하지 못한 곳은 추천 순위에서 보류해요.<br>
@@ -15927,7 +15927,7 @@ function ckHTML(a){
   ${(V=>V.length?`<div class="ckx"><b>방문 뒤 한 줄 총평</b>${V.map(c=>`<p class="ckIssue"><small>${esc(nm(c.uid))}</small> ${escT(String(c.text).slice(0,80))}</p>`).join('')}</div>`:'')(comments.filter(c=>c.item==='apt:'+id&&String(c.tg||'').split(' · ')[0]==='임장').slice(-2))}
   ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}
   <div class="visitTools" data-ar="${Number(a.ar)||0}">
-    ${window.hcNoteWriter?.(me)&&canWrite&&db?'<button type="button" data-field-memo>메모하기</button><button type="button" data-field-memo data-field-sum>방문 뒤 한 줄 총평</button>':''}
+    ${window.hcNoteWriter?.(me)&&canWrite&&db?'<button type="button" data-field-memo>메모하기</button><button type="button" data-field-memo data-field-sum>한 줄 총평</button>':''}
     ${a.ar>0&&window.hcOwnsDevice?.()?'<button type="button" data-field-photo>사진 추가하기</button>':''}
   </div></details>`
 }
@@ -16256,7 +16256,7 @@ window.X_rentStore={get me(){return db&&me&&ready?me:''},mine:()=>marks[me]||{},
 window.X_rentSeed=()=>({cash:PRO?aCash():0,sg:NATSEL,home:(()=>{try{return [...new Set(homeTowns().map(([,L])=>L[0].cd))]}catch{return []}})()});
 window.X_rentGuide=k=>{AGD=k;store.set('hc-agd',AGD);tab='apt';AVW='guide';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)};
 let RK=store.get('hc-rk','news'),TKF='all',TKP=store.get('hc-tkp',''),TKQ='';
-const CTAGS=[['임장','🚶 방문'],['좋아요','👍 좋아요'],['걱정','👎 걱정'],['메모','📝 메모']];
+const CTAGS=[['임장','방문 뒤'],['좋아요','좋아요'],['걱정','걱정'],['메모','메모']];
 const talkOf=id=>comments.filter(c=>c.item==='apt:'+id);
 const tWhen=t=>{const d=(Date.now()-t)/6e4;return d<1?'방금':d<60?Math.floor(d)+'분 전':d<1440?Math.floor(d/60)+'시간 전':new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})};
 // 기존 공용 태그 문자열에 작성자가 선택한 면적만 붙인다. 본문에서는 면적을 추측하지 않는다.
@@ -18959,7 +18959,7 @@ function rideReturn(parent,key){
    if(parent.open&&trigger?.dataset.ride===key)trigger.click()
  }
 }
-const commuteButton=a=>a.ll&&commuters().length?tripBox(a)+`<button type="button" class="goRide" data-ride="${esc(JSON.stringify([a.n,a.ll,a.id]))}">도착 시각으로 계산하기 <span>›</span></button>`:'';
+const commuteButton=a=>a.ll&&commuters().length?tripBox(a)+`<button type="button" class="goRide" data-ride="${esc(JSON.stringify([a.n,a.ll,a.id]))}">출근 시간 확인하기 <span>›</span></button>`:'';
 window.commuteButton=commuteButton;
 const asKst=t=>new Date(t+32400000).toISOString(),fmt=t=>asKst(t).slice(11,16);
 const rideTime=value=>typeof value==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
@@ -19007,7 +19007,7 @@ function rideLinks(n,ll,to,work,drive){
  const enc=encodeURIComponent,loc=(n,l)=>enc(n.replace(/[,/]/g,' '))+','+l.join(','),u='https://map.kakao.com/link/';
  const a=loc(n,ll),k=to?u+'by/'+(drive?'car':'traffic')+'/'+a+'/'+loc('회사',to):u+'map/'+a;
  const nav=to?'nmap://route/'+(drive?'car':'public')+'?slat='+ll[0]+'&slng='+ll[1]+'&sname='+enc(n)+'&dlat='+to[0]+'&dlng='+to[1]+'&dname='+enc('회사')+'&appname='+enc(location.origin):'https://map.naver.com/p/search/'+enc(n);
- return `<div class="roadLinks"><a href="${esc(k)}" target="_blank" rel="noopener noreferrer">카카오맵${to?' 경로':' 위치'} ↗</a><a href="${esc(nav)}"${to?'':' target="_blank"'} rel="noopener noreferrer">네이버 지도${to?' 앱':' 위치'} ↗</a></div><small>${to?'도착지 · '+esc(work||'저장한 회사')+' · 경로의 양 끝을 확인하세요.':work===null?'상대 회사는 가려져 있어 단지 위치만 열어요.':'회사 좌표가 없어 단지 위치만 열어요. 지도에서 회사와 도착 시각을 지정해 주세요.'}</small>`;
+ return `<div class="roadLinks"><a href="${esc(k)}" target="_blank" rel="noopener noreferrer">카카오맵${to?' 경로':' 위치'} ↗</a><a href="${esc(nav)}"${to?'':' target="_blank"'} rel="noopener noreferrer">네이버 지도${to?' 앱':' 위치'} ↗</a></div><small>${to?'도착지 · '+esc(work||'저장한 회사')+' · 경로의 양 끝을 확인하세요.':work===null?'상대 회사가 가려져 있어 단지 위치만 열어요.':'회사 위치를 몰라 단지 위치만 열어요.'}</small>`;
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-ride]');if(!b||!commuters().length)return;
@@ -19021,21 +19021,21 @@ document.addEventListener('click',async e=>{
  const options=()=>[[0,commuters().length===2?'둘 다 대중교통':'대중교통'],[1,people[0]+' 운전'],[2,people[1]+' 운전'],[3,'둘 다 운전']].filter(([k])=>allowed(k)).map(([k,label])=>`<option value="${k}" ${drivers===k?'selected':''}>${esc(label)}</option>`).join('');
  const defaults=people.map(w=>[officeTime(w)?.in||'',officeTime(w)?.days,officeLim(w),PRO?.wlu?.[w]]);
  let ready=false,servicesOn={};
- d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>${solo?'출근길 확인':'두 사람 출근길'}</b></header><article><h2>${esc(name)}</h2><p>${solo?'':'각자 '}회사에 도착할 시각을 입력하세요. 걷거나 주차할 시간은 여유에 더해주세요.</p>
+ d.innerHTML=`<header><button type="button" aria-label="닫기">‹</button><b>${solo?'출근길 확인':'두 사람 출근길'}</b></header><article><h2>${esc(name)}</h2><p>${solo?'':'각자 '}회사에 도착할 시각을 적고, 지도에서 걸리는 시간을 확인해요.</p>
  <label class="rideChoice"><span></span><select aria-label="출근 교통수단과 운전자" style="display:block;width:100%;min-height:46px;margin:6px 0;padding:8px 12px;background:var(--pale);color:var(--ink2);border:1px solid var(--hc);font:600 16px system-ui;border-radius:11px">${options()}</select></label>
- <p class="transitHint">대중교통 자동 조회 미연결 · 지도에서 출근일과 도착 시각을 지정해 확인한 시간을 입력하세요.</p>
+ <p class="transitHint">대중교통 시간은 지도에서 보고 아래에 적어 주세요.</p>
  ${WHO.map((w,i)=>{
   const t=officeTime(w)?.in||'',l=officeLim(w);
   return `${!crew().includes(w)?'':noJob(w)?'<p class="skipRoad">'+esc(w)+' · 현재 직장 없음</p>':''}<form ${noJob(w)||!crew().includes(w)?'hidden':''}><h3>${esc(w)} <i>${driving(i)?'자동차':'대중교통'}</i></h3>
-  <div class="rgrid"><label>출근일 · 한국 시간<input type="date" name="day" required value="${rideDate(t,officeTime(w)?.days)}"></label>
   <label>회사 도착 시각<input type="time" name="at" required value="${esc(t)}"></label>
-  <label>통근 시간 한도 (분)<input name="lim" type="number" min="1" max="1440" placeholder="선택" value="${l||''}"></label>
-  <label>도착 여유 (분)<input type="number" name="gap" min="0" max="180" value="0" required></label></div>
   <div class="rideMaps">${rideLinks(name,ll,offices[i],labels[i],driving(i))}</div>
   <section hidden><small>조회 시 단지와 회사 좌표를 표시된 지도 서비스에 전송합니다. 오늘부터 7일 이내 날짜를 선택하세요.</small><button class="goRide">도로 상황 조회</button></section>
-  <label>직접 확인한 소요 시간 (분)<input type="number" min="1" max="1440" name="mins" placeholder="지도에서 확인한 시간"></label>
-  <output aria-live="polite">경로 확인 안 됨</output></form>`
- }).join('')}<p class="rstatus">연결 확인 중</p><p>기본 출근일과 저장한 도착 시각에 맞는 카카오 예측만 최대 5분간 추천에 반영해요. 현재 교통과 직접 입력한 시간은 이 창에서만 보여요.</p></article>`;
+  <label>지도에서 확인한 시간 (분)<input type="number" min="1" max="1440" name="mins" placeholder="예) 45"></label>
+  <details class="rideMore"><summary>날짜, 한도, 여유 시간 바꾸기</summary><div class="rgrid"><label>출근일 · 한국 시간<input type="date" name="day" required value="${rideDate(t,officeTime(w)?.days)}"></label>
+  <label>통근 시간 한도 (분)<input name="lim" type="number" min="1" max="1440" placeholder="선택" value="${l||''}"></label>
+  <label>걷기와 주차 여유 (분)<input type="number" name="gap" min="0" max="180" value="0" required></label></div></details>
+  <output aria-live="polite">시각과 걸리는 시간을 적으면 언제 나서면 되는지 나와요</output></form>`
+ }).join('')}<p class="rstatus">연결 확인 중</p><p>카카오 예측은 최대 5분간 추천에 반영해요. 직접 적은 시간은 이 창에서만 보여요.</p></article>`;
  document.body.append(d);d.querySelector('header button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();
  const parent=b.closest('dialog');
  if($('x-fd-dlg')?.open&&parent){
@@ -29715,6 +29715,13 @@ html[data-design] body #p-apt .moreRow:not(#_):not(#__):not(#___){display:flex;a
 .moreRow b{flex:none;font-size:16px;font-weight:600}.moreRow small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:14px;color:#667085}.moreRow i{flex:none;margin-left:auto;font-style:normal;font-size:16px;color:#8A94A6}
 html[data-design] body #p-apt #firstHome.slimHome details.homeMore>.moreRows{margin-top:0}
 html[data-design] body #homeDlg .hdBody:not(#_):not(#__):not(#___){padding:4px 20px 20px!important}
+/* 출근길 창: 회색 하나로, 덜 쓰는 칸은 접는다 */
+html[data-design] body .rides form:not(#_):not(#__):not(#___){margin:16px 0 0;padding:20px 0 16px;border:0;border-top:1px solid #EDEBE8;border-radius:0}
+html[data-design] body .rides input:not(#_):not(#__):not(#___),html[data-design] body .rides select:not(#_):not(#__):not(#___){border:1px solid #DAD6D2!important;background:#fff!important;color:#243048!important}
+html[data-design] body .rides h3 i:not(#_):not(#__):not(#___){padding:0;background:none;color:#667085!important;font-size:14px!important;font-weight:500}
+.rides label{margin-top:12px}.rides .rideMaps{margin-top:12px}.rides .rideMore{margin-top:12px}.rides .rideMore>summary{display:flex;align-items:center;min-height:44px;color:#667085;font-size:14px;font-weight:600;cursor:pointer}.rides .rideMore .rgrid label{margin-top:0}
+html[data-design] body .rides .roadLinks a:not(#_):not(#__):not(#___){background:#F4F3F1!important;color:#243048!important}
+html[data-design] body #ourCalendar .planContext:not(.unlink):not(#_):not(#__):not(#___){border:0!important;border-radius:12px;color:#243048!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
