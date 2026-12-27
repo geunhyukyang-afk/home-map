@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
-const saver=(txs,o)=>new Function('txs','o',`let CID='c1',ME={uid:'a'},notesPaused=false,CPL={members:['a']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
+const saver=(txs,o)=>new Function('txs','o',`let CID='c1',OLDS=null,GUEST=false,ME={uid:'a'},notesPaused=false,CPL={members:['a']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
  const act=()=>{},freezeNotes=()=>{notesPaused=true},noteAudienceMatches=l=>l.join()==='a';
  const fdb={doc:p=>p,runTransaction:async f=>{if(txs.length===o.failAt)throw Error('끊김');const w=[];await f({get:async()=>({exists:true,data:()=>({members:o.members||['a']})}),set:(r,v)=>w.push(r)});txs.push(w)}};
  ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(txs,o);
