@@ -42,10 +42,10 @@ test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.ok(nav.includes('<span>피드</span>'), '아래 메뉴 이름은 근혁 님이 정한 피드');
-  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 작성"'));
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록하기"'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
-  A.ok(html.includes('첫 기록 작성'));
+  A.ok(html.includes('>기록하기</button>'));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼·전체 폼 이원화 폐지');
   A.ok(html.includes('function usForm(){') && (html.match(/<form id="usf"/g) || []).length === 1, '작성 화면 하나');
   // 기본 유형 추억
@@ -70,7 +70,7 @@ test('4. ＋키워드: 수와 길이 제한 없음 · 빈값/중복 차단(기�
   // 화면 연결
   A.ok(html.includes("store.get('hc-rh-kw'") && html.includes("store.set('hc-rh-kw',RHMYKW)") && html.includes("db?.doc('reckw/main').set"), '기기 저장 + 계정 동기화');
   A.ok(html.includes("db.doc('reckw/main').onSnapshot"));
-  A.ok(html.includes('키워드 직접 쓰기') && html.includes('id="usKw"'));
+  A.ok(html.includes('키워드 추가') && html.includes('id="usKw"'));
   A.ok(html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '×·길게 눌러 빼기');
   A.ok(html.includes('if(!cur.includes(r.kw))'), '중복이면 기존 칩 선택 + 토스트');
   A.ok(html.includes('const cur=RH.kwList({kw:d.kw||[]}),mine=RHMYKW.filter'), '내 키워드가 먼저 1탭');
@@ -114,13 +114,13 @@ test('6. 공유 확인·내용: 비공개는 1단계 확인, 장소명 · 한 �
   A.equal(RH.approxArea('수정구 신흥동'), '수정구 신흥동');
   // 비공개 기록은 확인 안내 1단계 (rhShareRecord → rhShareDialog)
   const dlg = cut('function rhShareDialog(o){', 'function rhShareRecord(c){');
-  A.ok(dlg.includes("priv?'이대로 보낼까요?':'공유하기'"));
-  A.ok(dlg.includes('적어 둔 글과 사진은 보내지 않아요'));
+  A.ok(dlg.includes("priv?'이대로 공유할까요?':'공유하기'"));
+  A.ok(dlg.includes('글과 사진은 공유되지 않아요'));
   A.ok(dlg.includes('data-shcm') && dlg.includes('placeholder="예: 여기 진짜 괜찮다"'));
   A.ok(dlg.includes('data-shgo>보내기') && dlg.includes('data-shcancel>취소'));
   // 내 기록은 고른 것만 보낸다. 사진과 적은 글은 처음에 꺼져 있다.
   const send = cut('function rhShareRecord(c){', 'function rhCopyText(');
-  A.ok(send.includes('on=new Set()') && send.includes('text:false') && send.includes('고른 것만 보내요'));
+  A.ok(send.includes('on=new Set()') && send.includes('text:false') && send.includes('선택한 것만 공유돼요'));
   A.ok(send.includes("(any?'':' disabled')"), '고른 것이 없으면 보내지 못한다');
   A.equal(send.includes('nm(c.uid)'), false); A.equal(send.includes('rhCoords'), false);
   // 보안 경계: 일기 본문·사진·집 주소·실시간 GPS·상대 실명·집 좌표 링크 금지
