@@ -22,3 +22,24 @@ test('블로그 이름과 원래 글 링크를 함께 보이고 글자를 그대
   const h = S.photosHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P)); A.match(h, /href="https:\/\/blog\.test\/1"/); A.match(h, /<small>&#60;b&#62;<\/small>/);
 });
 test('중계 서버 주소가 없으면 자리도 물음도 없다', async () => { const was = S.RELAY; S.RELAY = ''; A.equal(S.slot(P), ''); A.deepEqual(await S.find(P), []); S.RELAY = was; });
+test('구글 중계: 이상한 말은 묻지 않고, 필요한 것만 돌려주며, 열쇠를 답에 싣지 않는다', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'); let seen = [], code = 200;
+  const c = vm.createContext({ console, PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'secret ' }) }, ContentService: { MimeType: { JSON: 'j' }, createTextOutput: t => ({ t, setMimeType() { return this; } }) },
+    UrlFetchApp: { fetch: (u, o) => { seen.push([u, o.headers.Authorization]); return { getResponseCode: () => code, getContentText: () => JSON.stringify({ documents: [{ title: 't', contents: 'c', url: 'u', blogname: 'b', thumbnail: 'i', datetime: 'd' }] }) }; } } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../worker/photos-google/Code.gs'), 'utf8'), c);
+  const get = p => JSON.parse(c.doGet({ parameter: p }).t);
+  A.deepEqual(get({ way: 'web', q: '가게' }), { error: 404 }); A.deepEqual(get({ way: 'blog', q: '가' }), { error: 400 }); A.deepEqual(get({ way: 'blog', q: 'https://a.b' }), { error: 400 }); A.equal(seen.length, 0);
+  A.deepEqual(get({ way: 'blog', q: '성수 가게&size=50' }), [{ title: 't', text: 'c', url: 'u', by: 'b', img: 'i' }]);
+  A.deepEqual(seen[0], ['https://dapi.kakao.com/v2/search/blog?size=15&query=' + encodeURIComponent('성수 가게&size=50'), 'KakaoAK secret']);
+  code = 429; A.deepEqual(get({ way: 'video', q: '성수 맛집' }), { error: 429 }); A.equal(JSON.stringify(get({ way: 'blog', q: '성수' })).includes('secret'), false);
+});
+test('두 중계 모두 알맞은 주소로 묻고, 횟수를 다 쓰면 멈춘다', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), asked = []; let reply = [D()];
+  const w = { fetch: async u => { asked.push(u); return { ok: true, json: async () => reply }; } }; w.window = w;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../app/shop-photos.js'), 'utf8'), w); const X = w.ShopPhotos;
+  return (async () => {
+    X.RELAY = 'https://script.google.com/macros/s/x/exec'; A.equal((await X.find(P)).length, 1); A.match(asked[0], /\/exec\?way=blog&q=%/);
+    X.RELAY = 'https://a.test/'; await X.find(P); A.match(asked[1], /^https:\/\/a\.test\/blog\?q=%/); await X.find(P); A.equal(asked.length, 2);
+    reply = { error: 429 }; A.equal((await X.find({ ...P, name: '다른 가게' })).length, 0); await X.find({ ...P, name: '또 다른 가게' }); A.equal(asked.length, 3);
+  })();
+});
