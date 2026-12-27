@@ -47,7 +47,7 @@ test('지도 위 버튼: ◎ 내 위치로 다시 찾기 · + 기록 · 현 지�
 test('정보 중복 0: 상세 카드로 연 장소는 바로 아래 목록에서 뺀다', () => {
   const list = html.slice(html.indexOf('function rhNearListHTML()'), html.indexOf('function rhNearSheet()'));
   A.ok(list.includes('if(sel)out+=rhNearDetail(sel);'));
-  A.ok(list.includes('const rest=sel?list.filter(x=>x.id!==sel.id):list;'));
+  A.ok(list.includes('const rest=sel?[]:list;'));
   A.ok(list.includes("out+='<ol class=\"rhNearList\">'+rest.map(rhNearCard).join('')+'</ol>'"));
   A.equal(list.includes('list.map(rhNearCard)'), false, '고른 곳을 목록에 또 넣지 않는다');
 });
@@ -75,7 +75,7 @@ test('다녀간 곳 ★: 주변 탐색 핀은 초록 별표, 카드·상세에�
   A.ok(html.includes('const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
   A.ok(html.includes("(vis?' visited':'')") && html.includes("(vis?'★':'')"));
   A.ok(html.includes('.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150'));
-  A.ok(html.includes("'<span class=\"rhNVisited\">★ 다녀옴</span>'") && html.includes('class=\"rhNVisited\"'));
+  A.ok(html.includes("' <span class=\"rhNVisited\">★ 다녀옴</span>'") && html.includes('class=\"rhNVisited\"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));
   A.ok(html.includes('<24') || html.includes('<24)'), '핀 겹침 기준을 24px로 넉넉히');
 });

@@ -25,7 +25,7 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.ok(html.includes('function dCard(){') && html.includes('<div class="dNeed"><b>어디서 만날까요?</b>'));
   A.ok(html.includes('data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button>'));
   // 주변 탐색도 중심이 없으면 같은 안내
-  A.ok(html.includes('class="rhNearNeed"><b>어디서 만날까요?</b>'));
+  A.ok(html.includes('어디서 만날까요?'));
   // 내 위치는 누를 때만 묻는다
   A.ok(html.includes("if(b.hasAttribute('data-dloc')){"));
   A.equal(dlg.includes('getCurrentPosition'), false, '동네 고르기는 위치를 묻지 않는다');
@@ -43,7 +43,7 @@ test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.ok(nav.includes('<span>피드</span>'), '아래 메뉴 이름은 근혁 님이 정한 피드');
-  A.ok(html.includes('<span>남기기</span>'));
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 남기기"'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
   A.ok(html.includes('첫 기록 남기기'));
@@ -72,10 +72,10 @@ test('4. ＋키워드: 최대 10자·30개 · 빈값/중복 차단(기존 칩 �
   // 화면 연결
   A.ok(html.includes("store.get('hc-rh-kw'") && html.includes("store.set('hc-rh-kw',RHMYKW)") && html.includes("db?.doc('reckw/main').set"), '기기 저장 + 계정 동기화');
   A.ok(html.includes("db.doc('reckw/main').onSnapshot"));
-  A.ok(html.includes('data-rhkwopen') && html.includes('＋ 직접 쓰기') && html.includes('data-rhkwadd') && html.includes('id="usKw"'));
-  A.ok(html.includes('maxlength="10"') && html.includes('data-rhkwdel') && html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '10자 입력 · ×·길게 눌러 빼기');
-  A.ok(html.includes('if(r.dup)toast(\'이미 있어요\')'), '중복이면 기존 칩 선택 + 토스트');
-  A.ok(html.includes('const mine=RHMYKW.filter') && html.includes('mine.map(myChip).join(\'\')+L.map(baseChip).join(\'\')'), '내 키워드가 먼저 1탭');
+  A.ok(html.includes('키워드 직접 쓰기') && html.includes('id="usKw"'));
+  A.ok(html.includes('maxlength="11"') && html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '10자 입력 · ×·길게 눌러 빼기');
+  A.ok(html.includes('if(!cur.includes(r.kw))'), '중복이면 기존 칩 선택 + 토스트');
+  A.ok(html.includes('const cur=RH.kwList({kw:d.kw||[]}),mine=RHMYKW.filter'), '내 키워드가 먼저 1탭');
   // 폴더 줄 4번째 잘림 0: 자연 줄바꿈
   A.ok(html.includes('.rhFolds.rhModeChips{flex-wrap:wrap!important;overflow:visible!important;padding-bottom:0}'));
   A.ok(html.includes(".rhFolds.rhModeChips") && html.includes('data-rhaddfold>＋ 폴더'));

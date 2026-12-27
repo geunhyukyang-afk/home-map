@@ -34,7 +34,7 @@ test('주변 탐색 기본 모드: 내 기록이 0곳이면 주변 탐색을 먼
 });
 
 test('카테고리 칩: 맛집이 먼저 · 데이트는 문화시설(CT1)과 명소(AT4) · 집은 집 지도로', () => {
-  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['맛집', '카페', '데이트', '집', '전체', '중개사']);
+  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['맛집', '카페', '나들이', '집', '전체', '중개사']);
   A.deepEqual(RH.nearSearchCodes('all'), ['FD6', 'CE7', 'CT1', 'AT4', 'AG2']);
   A.deepEqual(RH.nearSearchCodes('food'), ['FD6']);
   A.deepEqual(RH.nearSearchCodes('cafe'), ['CE7']);
@@ -103,7 +103,7 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   A.ok(html.includes('RH.nearSearchCodes') && html.includes('RH.nearFromKakao') && html.includes('RH.nearMerge'));
   A.ok(html.includes('rhNearCard') && html.includes('rhNName') && html.includes('rhNDist'));
   A.ok(html.includes('카카오맵') && html.includes('rhNActs') && html.includes('data-rhnrec'));
-  A.ok((html.match(/\+ 기록 남기기/g)||[]).length>=2);
+  A.ok(html.includes('data-rhcomp2 aria-label="기록 추가"'));
   A.ok(html.includes('data-rhnp="') && html.includes('rhNearPinsHTML') && html.includes('rhNPin'));
   A.ok(html.includes('rhNearDetail') && html.includes('data-rhcopy') && html.includes('tel:'));
   A.ok(html.includes('rhNDet') && html.includes('주변 장소'));

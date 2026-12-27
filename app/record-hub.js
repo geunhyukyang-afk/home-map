@@ -506,7 +506,7 @@
   const NEAR_CATS = [
     { id: 'food', name: '맛집', code: 'FD6' },
     { id: 'cafe', name: '카페', code: 'CE7' },
-    { id: 'date', name: '데이트', code: 'CT1' },
+    { id: 'date', name: '나들이', code: 'CT1' },
     { id: 'home', name: '집', code: '' },
     { id: 'all', name: '전체', code: '' },
     { id: 'estate', name: '중개사', code: 'AG2' }
