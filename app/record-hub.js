@@ -654,7 +654,13 @@
     if (i >= 0) { list.splice(i, 1); return list; }
     list.push(s); return list;
   }
-  function normPlaceName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  // 같은 이름을 기록 수만큼 거듭 다듬지 않게 적어 둔다.
+  const NAMES = new Map();
+  function normPlaceName(s) {
+    const k = String(s || ''); let v = NAMES.get(k);
+    if (v === undefined) { v = k.replace(/\s+/g, '').toLowerCase(); if (NAMES.size > 4000) NAMES.clear(); NAMES.set(k, v); }
+    return v;
+  }
   // 공개로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같으면 그 장소의 '우리터 실후기'다.
   function publicReviews(records, place) {
     return placeVisits(records, place).filter(r => visOf(r) === VIS_PUBLIC).reverse();

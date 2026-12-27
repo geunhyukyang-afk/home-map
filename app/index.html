@@ -1493,6 +1493,8 @@ main.wrap>#pendingNote{position:static;width:100%!important;margin:0 0 14px!impo
 @keyframes hcEnter{from{opacity:.9;transform:translateY(4px)}to{opacity:1;transform:none}}
 dialog[open],main>section[role=tabpanel]:not([hidden]){animation:hcEnter .135s cubic-bezier(.2,.8,.3,1)}
 .bnav button,.myHub button,.goRide,.hcrow{transition:transform .12s ease,background-color .13s}
+/* 손이 닿는 순간 바로 표시한다. 화면은 그 뒤에 바뀐다. */
+html[data-design] .bnav .tab:active:not(#_){color:var(--hc)!important}
 
 }
 html:has(dialog[open]){overflow:hidden}
@@ -2270,7 +2272,22 @@ window.alert=m=>{
   }
   // 휴지통, 파일로 받기, 이 휴대전화의 사본.
   let keepUi=null;
-  const KEEP=()=>keepUi||=HcKeepUi.make({fdb,at:()=>!GUEST&&ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID,members:CPL?.members||[ME.uid]}:null,name:u=>window.X_nm?.(u)||'',toast:(m,g)=>window.X_toast?.(m,g),ask:(a,b)=>window.X_ask(a,b)});
+  const KEEP=()=>keepUi||=HcKeepUi.make({fdb,at:()=>!GUEST&&ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID,members:CPL?.members||[ME.uid]}:null,name:u=>window.X_nm?.(u)||'',toast:(m,g)=>window.X_toast?.(m,g),ask:(a,b)=>window.X_ask(a,b),pull:(p,look)=>picGet(p,look)});
+  // 사진 한 장은 따로 받는다. 글을 실시간으로 받는 길로 큰 사진을 함께 받으면 받을 때마다 앞서 받은 것까지 다시 읽어 화면이 멈춘다.
+  // 저장 규칙과 읽기 횟수는 같다. 이 길이 안 되면 전에 쓰던 길로 받고, 없다는 답도 그 길로 한 번 더 확인한다. look이면 있는지만 본다.
+  async function picGet(path,look){
+    const u=auth.currentUser,db1=fdb;
+    try{
+      if(GUEST||!u?.getIdToken)throw 0;
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/'+path+'?mask.fieldPaths='+(look?'uid':'d'),{headers:{Authorization:'Bearer '+await u.getIdToken()},cache:'no-store'});
+      if(!r.ok)throw 0;
+      const f=(await r.json()).fields||{};if(look)return true;
+      const d=f.d?.stringValue;if(d)return d
+    }catch{}
+    if(auth.currentUser!==u||fdb!==db1)throw Error('session');
+    const s=await db1.doc(path).get({source:'server'});return look?s.exists:s.data()?.d
+  }
+  window.hcPic=id=>!GUEST&&ME?.uid&&CID&&/^[a-z0-9]{6,40}$/.test(id)?picGet('couples/'+CID+'/pics/'+id):null;
   window.hcKeep=()=>!GUEST&&ME?.uid&&CID?KEEP():null;
   addEventListener('couple-ready',()=>setTimeout(()=>window.hcKeep()?.sync(),9000),{once:true});
   // 댓글도 상대가 그대로인지 확인한 뒤 한 번에 넣는다. 쓸 수 있는 양이 차면 기다리지 않고 바로 알린다.
@@ -16320,7 +16337,8 @@ const rhMonthDay=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return (
 const rhStarsHTML=rt=>{const n=RH.normRating?RH.normRating(rt):0;let h='';for(let i=1;i<=5;i++)h+='<i aria-hidden="true" class="'+(n>=i?'on':n>=i-.5?'half':'')+'">★</i>';return '<span class="rhStarsV" role="img" aria-label="별점 '+(n||0)+'점">'+h+'</span>'};
 const usSeg=on=>'<div class="usSeg" role="group" aria-label="기록과 찜">'+[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']].map(([k,t])=>k==='fav'?'<button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">'+t+'</button>':on==='fav'?'<button type="button" data-hub="talk">'+t+'</button>':'<button type="button" data-rhseg="'+k+'" aria-pressed="'+(on===k)+'">'+t+'</button>').join('')+'</div>';
 // 사진 수에는 제한을 두지 않는다. USPIC은 사진 한 장을 줄이는 크기(글자 수)다.
-const USPIC=170000,usCache=new Map();
+// 받은 사진은 최근 300장만 들고 있는다. 다 들고 있으면 휴대전화 기억 공간이 차서 느려진다. 빠진 것은 사본에서 다시 읽는다.
+const USPIC=170000,usCache=new class extends Map{set(k,v){this.delete(k);super.set(k,v);if(this.size>300)this.delete(this.keys().next().value);return this}};
 let USD=null,usMore=20,usAsk=0,usFindT=0;
 // 새로 쓰던 것(USN)은 다른 기록을 고치는 동안에도 남겨 둔다. 고치던 것이 새 기록으로 잘못 저장되지 않게 자리를 나눈다.
 let USN=null,USKEPT='',USHOLD=null; // USKEPT: '' 없음, wait 담는 중, ok 담김, no 못 담음
@@ -16344,7 +16362,7 @@ const usSee=window.IntersectionObserver?new IntersectionObserver(L=>{for(const e
 async function usLoad(img){
  const box=img.closest('[data-shot]')||img,id=box.dataset.shot||img.dataset.shotid,store=db;if(!id||!store)return;
  try{
-  const d=await window.hcKeep?.()?.pic(id)||(await store.doc('pics/'+id).get()).data()?.d;
+  const d=await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
   if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
   if(store!==db)return;
   usCache.set(id,d);for(const x of document.querySelectorAll('[data-shot="'+id+'"] img,img[data-shotid="'+id+'"]')){x.onload=null;x.src=d}
@@ -16937,7 +16955,8 @@ function rhProject(items,W,H){
  const s=Math.min(dx>1e-6?iw/dx:Infinity,dy>1e-6?ih/dy:Infinity);
  return items.map(x=>({x:Math.round(W/2+(x.ll[1]-cx)*cos*s),y:Math.round(padTop+ih/2-(x.ll[0]-cy)*s)}));
 }
-const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{return null}};
+// 다녀온 곳인지는 기록이 바뀔 때만 다시 찾는다.
+const rhSeenAt=new WeakMap(),rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{}rhSeenAt.set(x,{c:comments,n:comments.length,v});return v};
 function rhNearPinsHTML(items){
  return items.map(x=>{const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),vis=!!rhNearVisited(x);
   return '<button type="button" class="rhNPin'+(on?' sel':'')+(x.no?' num':vis?' visited':'')+'" data-rhnp="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+(vis?' · 다녀옴':'')+' 핀" style="--fc:'+col+'"><i aria-hidden="true">'+(x.no||(vis?'★':''))+'</i><b class="rhNPinLab">'+esc(x.name)+'</b></button>'}).join('');
@@ -17059,6 +17078,14 @@ function rhMiniKakao(area,cv){
    else if(recLL.length===1){map.setCenter(new kk.LatLng(recLL[0][0],recLL[0][1]));map.setLevel(4)}
    else{map.setCenter(new kk.LatLng(centerLL[0],centerLL[1]));map.setLevel(5)}
   }
+  // 지도를 끄는 동안에는 핀 묶음을 통째로 함께 밀고, 멈춘 뒤에 한 번만 자리를 다시 잡는다.
+  let spot=null;
+  const slide=()=>{try{
+   if(!area.isConnected||RHMINIK?.map!==map)return;
+   if(!spot||map.getLevel()!==spot.lv){place();return}
+   const q=map.getProjection().containerPointFromCoords(spot.ll);
+   pinsBox.style.transform='translate3d('+(q.x-spot.x)+'px,'+(q.y-spot.y)+'px,0)';
+  }catch{}};
   const place=()=>{try{
    if(!area.isConnected||RHMINIK?.map!==map)return;
    const pr=map.getProjection(),W=cv.clientWidth,H=cv.clientHeight;
@@ -17066,7 +17093,9 @@ function rhMiniKakao(area,cv){
    const list=nearMode?RHNEAR.items.map(x=>[x.lat,x.lng]):rhPinnable().map(rhCoords);
    const sel=nearMode?'[data-rhnp]':'.rhPin';
    const els=[...pinsBox.querySelectorAll(sel)];
-   const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-12&&q.x<W+12&&q.y>4&&q.y<H+30;return q});
+   const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-160&&q.x<W+160&&q.y>-160&&q.y<H+160;return q});
+   const c0=map.getCenter(),p0=pr.containerPointFromCoords(c0),tall=els[0]?.offsetHeight||34;
+   spot={ll:c0,x:p0.x,y:p0.y,lv:map.getLevel()};pinsBox.style.transform='';pinsBox.style.opacity='';
    const hide=new Set();
    if(nearMode){
     // v105.584 겹칠 때는 고른 핀 → 다녀온 곳 ★ 핀 → 나머지 순으로 보인다.
@@ -17076,12 +17105,12 @@ function rhMiniKakao(area,cv){
    els.forEach((b,i)=>{
     const q=pts[i];if(!q){b.hidden=true;return}
     b.hidden=false;b.style.left=q.x+'px';b.style.top=q.y+'px';b.style.visibility=q.ok&&!hide.has(i)?'visible':'hidden';
-    b.classList.toggle('low',q.y-(b.offsetHeight||34)<64);
+    b.classList.toggle('low',q.y-tall<64);
    });
    if(nearMode)rhMapSearchCheck();
   }catch{}};
   RHMINIK.place=place;
-  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',place)}
+  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',slide);kk.event.addListener(map,'zoom_start',()=>{pinsBox.style.opacity='0';setTimeout(place,900)})}
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
   if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
@@ -17770,6 +17799,7 @@ document.addEventListener('click',e=>{
   b.disabled=true;put(on);
   store.doc('comments/'+c.id).update({['like.'+uid]:on?Date.now():0}).catch(()=>{put(!on);toast('좋아요를 누르지 못했어요. 잠시 뒤 다시 눌러 주세요.')}).finally(()=>{b.disabled=false});return}
  if(b.dataset.shot){const id=b.dataset.shot;
+  {const im=b.querySelector('img');if(!usCache.has(id)&&/^data:image\/jpeg/.test(im?.src||''))usCache.set(id,im.src)}
   if(!usCache.has(id)){b.classList.remove('miss');usLoad(b.querySelector('img'));return}
   const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');const own=comments.find(c=>usPics(c).includes(id)),L=b.closest('#usG')?usSeq(usDraft()).filter(x=>!x.startsWith('data:')):own?usPics(own):[id];
   g.innerHTML='<button type="button" aria-label="닫기">×</button><div class="usBigRow">'+L.map(k=>'<div><img alt="기록 사진" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>';
@@ -28453,6 +28483,7 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhNPin{position:absolute;width:28px;height:28px;padding:0;margin:0;border:0;background:none;transform:translate(-50%,-50%);transform-origin:50% 50%;z-index:3;pointer-events:auto;line-height:0}
 .rhNPin i{display:grid;place-items:center;width:14px;height:14px;margin:7px;border-radius:50%;background:var(--fc,#C9431F);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,48,72,.28);box-sizing:border-box;font-style:normal;font-size:0;color:#fff;line-height:1}
 .rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150;border:2px solid #fff;font-size:11px;box-shadow:0 1px 5px rgba(11,122,75,.35)}
+.rhNPin:active{transform:translate(-50%,-50%) scale(1.3)}
 .rhNPin.sel{z-index:8;transform:translate(-50%,-50%) scale(1.3)}
 .rhNPin.sel i{box-shadow:0 0 0 3px rgba(201,67,31,.24),0 3px 8px rgba(36,48,72,.4)}
 .rhNPin.visited.sel i{box-shadow:0 0 0 3px rgba(18,161,80,.26),0 3px 8px rgba(11,122,75,.4)}
