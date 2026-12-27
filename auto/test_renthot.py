@@ -28,5 +28,10 @@ class RentHot(unittest.TestCase):
     def test_nothing_is_written_without_data(self):
         with tempfile.TemporaryDirectory() as d:
             b=Path(d);(b/'i.json').write_text(json.dumps({'d':{'서울':{'sg':{'11110':[]}}}}))
-            self.assertIsNone(publish(T,b,b/'i.json'));self.assertFalse((b/'hot.json').exists())
+            self.assertEqual(publish(T,b,b/'i.json'),{});self.assertFalse((b/'hot.json').exists())
+    def test_villa_and_office_keep_small_homes(self):
+        with tempfile.TemporaryDirectory() as d:
+            b=Path(d)
+            for code,area in (('o11110',22.5),('mo11110',22.5)):(b/f'{code}.json').write_text(json.dumps({'upd':'26.12.27','from':'26.07','n':{'a':['가동','가']},'d':{'a':[[area,[['26.12.20',3,1000,60] if code[0]=='m' else ['26.12.20',3,9000]]]]}}))
+            got=build({'11110':'서울'},b,T,head='o')['d']['서울'];self.assertEqual((got['jeon'][0][3],got['wol'][0][4]),(22.5,['26.12.20',3,1000,60]))
 if __name__=='__main__':unittest.main()

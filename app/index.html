@@ -2100,7 +2100,7 @@ window.alert=m=>{
   window.hcGuest=()=>GUEST;
   const askLogin=window.hcAskLogin=why=>{if(ended)return;showLogin(why);if(GUEST&&document.getElementById('gate')?.hidden===false)window.hcGateBack=()=>gate('')};
   // 로그인하면 기기 자료가 비워지므로 옮길 것을 먼저 따로 둔다.
-  const DEVKEEP=['hc-aap','hc-akb','hc-rent','hc-home-kind','hc-spot-pick','hc-zone','hc-ck','hc-quiet','hc-path'];
+  const DEVKEEP=['hc-aap','hc-akb','hc-rent','hc-home-kind','hc-est-at','hc-spot-pick','hc-zone','hc-ck','hc-quiet','hc-path'];
   function keepGuestDevice(){try{const all=guestDB.read();all.dev=Object.fromEntries(DEVKEEP.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!=null));localStorage.setItem(GKEY,JSON.stringify(all))}catch{}}
   const guestLoad=()=>{const all=guestDB.read(),d=all.docs,m=d['couples/guest/marks/guest']||{},homes=Object.entries(m.items||{}).filter(([k,v])=>k.startsWith('apt-')&&v?.i==='yes').length;const memos=Object.keys(d).filter(p=>p.startsWith('couples/guest/comments/')).length;return {all,d,m,homes,memos,pro:d['couples/guest/profile/couple'],any:Object.keys(m.items||{}).length>0||memos>0||!!d['couples/guest/profile/couple']||Object.keys(all.dev||{}).some(k=>k==='hc-aap'||k==='hc-akb'||k==='hc-rent')}};
   // 로그인하지 않은 사람의 파일에는 찜, 메모, 방문 체크, 계약 준비까지 담는다. 계정 표시와 상대 자료는 담지 않는다.
@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.650.80f1973b0ce9';
+  const installed='v105.651.cee1ff8d58c9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4828,7 +4828,7 @@ const monthRow=e=>{
  return `<button type="button" class="mcRow" data-open="${esc(e.x.id)}"><span class="mcBody"><b>${esc(e.x.t)}</b><small>${esc(e.lab)}${e.till?' · '+P(e.till).getDate()+'일까지':''} · ${esc(e.x.reg)}</small></span>${tag?`<em class="${tag[1]}">${tag[0]}</em>`:''}</button>`
 };
 // 날짜는 같은 모양으로 적고, '오늘'은 그날 묶음 머리에 한 번만 붙인다.
-const mcDayHead=day=>`<div class="mcDate" role="heading" aria-level="3">${mdK(P(day))}${day===TODAY?'<span class="todayMark">오늘</span>':''}</div>`;
+const mcDayHead=day=>`<div class="mcDate" role="heading" aria-level="3">${mdK(P(day))}${day===TODAY?'<span class="todayMark">오늘</span>':day===K(new Date(P(TODAY).getTime()+864e5))?'<span class="todayMark">내일</span>':''}</div>`;
 const mcDays=L=>{let at='';return L.map(e=>{const h=e.day!==at?mcDayHead(e.day):'';at=e.day;return h+monthRow(e)}).join('')};
 const monthTitle=n=>n?Number(monthKey(n).slice(5))+'월 주요 일정':'다가오는 청약 일정';
 const monthLast=()=>{const m=D.flatMap(x=>(x.s||[]).flatMap(e=>e.slice(1))).sort().pop()||TODAY,[y,k]=m.split('-').map(Number);return Math.max(0,(y-now.getFullYear())*12+k-1-now.getMonth())};
@@ -6891,6 +6891,7 @@ function guideJob(){
 // 홈은 매매, 전세, 월세 가운데 고른 것의 순서를 보여 준다. 고른 적이 없으면 전월세를 찾던 사람만 그쪽으로 연다.
 const HKIND={buy:'매매',jeon:'전세',wol:'월세'};
 const rentState=()=>{try{const v=window.X_rentState?.()||JSON.parse(localStorage.getItem('hc-rent')||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
+window.X_homeKind=()=>homeKind();
 function homeKind(){const k=store.get('hc-home-kind','');if(HKIND[k])return k;return window.X_rentRow?.(1)?rentState().k==='wol'?'wol':'jeon':'buy'}
 const kindBar=()=>window.openRent?'<div class="homeKind" role="group" aria-label="찾는 집">'+Object.entries(HKIND).map(([k,t])=>'<button type="button" data-home-kind="'+k+'" aria-pressed="'+(homeKind()===k)+'">'+t+'</button>').join('')+'</div>':'';
 // 전세나 월세를 찾는 사람에게 매매 자료를 보일 때는 매매라고 밝히고, 보던 지역 그대로 전월세로 넘긴다.
@@ -9150,7 +9151,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.650';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.651';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18086,10 +18087,15 @@ function saleRow(r,no,key,kind,was='직전',tag='',fit=false){
 const freshRow=(r,kind,no,fit)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+(fit?'':inCap(r[5],r,r[8]))+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+day4(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
 // 부동산 첫 화면: 새로 신고된 실거래 몇 건. 자료가 없으면 거래 많은 단지로 대신한다. 값은 신고된 그대로이고 매물이 아니다.
 const hotRow=(r,kind)=>{const t=r[8],d=s=>s.split('.').slice(1).map(Number).join('.');return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(t?.[3]||'')+'" data-rank-of="'+kind+'"><b>'+esc(r[1])+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+'<span class="nb hsN">'+r[5].toLocaleString()+'건 거래</span></small>'+(t?'<em>'+kr(t[2])+'</em><small>전용 '+arT(t[3])+' · '+d(t[0])+' 계약</small>':'<em>'+r[5].toLocaleString()+'건</em>')+'</button></li>'};
+// 부동산에서 보던 지역 하나. 매매, 전세, 월세 목록과 순위가 같은 지역을 이어서 보이고, 앱을 다시 열어도 남는다.
+// 목록에서 직접 고른 지역, 홈에서 고른 지역, 지난번 지역, 데이트에서 고른 동네의 시도 순서다.
+let estPick='',estBase='';
+function estArea(){const p=pickedSd();if(p!==estBase){estBase=p;estPick=''}return estPick||p||store.get('hc-est-at','')||(typeof dSpot==='function'?dSpot()?.sd:'')||''}
+window.X_estArea=estArea;window.X_estSet=v=>{estBase=pickedSd();estPick=String(v||'');store.set('hc-est-at',estPick)};
 function homeSales(){
  const box=h=>'<section class="rankBox homeSale" data-rank-box="home">'+h+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h2>새로 신고된 실거래</h2><p class="nt rankWait">불러오는 중이에요.</p>')}
- const home=pickedSd()||(typeof dSpot==='function'?dSpot()?.sd:'')||'';if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
+ const home=estArea();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
  const kind=kindNow()==='villa'?'villa':'apt',cap=natRank.fit&&!fitBad?budgetCap(kind):0,was=rankKind;rankKind=kind;
  // 예산을 넣은 사람에게는 그 안에서 거래된 집부터 보인다. 금액은 그 단지에서 가장 싼 넓이의 최근 실거래다.
  if(cap&&!natFit)queueMicrotask(fitLoad);
@@ -18112,7 +18118,7 @@ function rankHTML(size){
  const box=body=>'<section class="rankBox" data-rank-box="'+size+'">'+body+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h3>실거래 순위</h3><p class="nt rankWait">불러오는 중이에요.</p>')}
  // 고른 지역이 바뀌면 그 지역 순위부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
- const home=pickedSd();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
+ const home=estArea();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
  const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:(keys.find(([k])=>k!=='new'||freshOf()[1].length>4)||keys[0])[0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
  if(fit&&!natFit)queueMicrotask(fitLoad);
  const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:key==='vol'?byCount(set[key]||[]):set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
@@ -18149,11 +18155,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-rank-key],[data-rank-kind],[data-rank-go],[data-rank-open],[data-rank-all]');if(!b)return;
  if(b.dataset.rankOpen){rankOpen(b);return}
  if(b.hasAttribute('data-rank-all')){if(b.closest('.homeSale')){rankKey='vol';rankFit=b.dataset.rankAll==='fit'}AVW='rank';RK='deal';store.set('hc-avw',AVW);store.set('hc-rk',RK);renderApt();scrollTo(0,0);return}
- if(b.dataset.rankGo)rankAt=b.dataset.rankGo;else if(b.dataset.rankKey)rankKey=b.dataset.rankKey;else rankKind=b.dataset.rankKind;
+ if(b.dataset.rankGo){rankAt=rankFor=b.dataset.rankGo;X_estSet(rankAt)}else if(b.dataset.rankKey)rankKey=b.dataset.rankKey;else rankKind=b.dataset.rankKind;
  const sel=b.dataset.rankGo?'[data-rank-go="'+rankAt+'"]':b.dataset.rankKey?'[data-rank-key="'+rankKey+'"]':'[data-rank-kind="'+rankKind+'"]',box=b.closest('[data-rank-box]').dataset.rankBox;
  rankPaint();document.querySelector('[data-rank-box="'+box+'"] '+sel)?.focus({preventScroll:true})
 });
-document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-fit]')){rankFit=e.target.checked;rankPaint();document.querySelector('[data-rank-fit]')?.focus({preventScroll:true});return}if(e.target.matches?.('[data-rank-at]')){rankAt=e.target.value;rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-rank-fit]')){rankFit=e.target.checked;rankPaint();document.querySelector('[data-rank-fit]')?.focus({preventScroll:true});return}if(e.target.matches?.('[data-rank-at]')){rankAt=rankFor=e.target.value;X_estSet(rankAt);rankPaint();document.querySelector('[data-rank-at]')?.focus({preventScroll:true})}});
 // 우리 동네 리포트: 같은 단지, 같은 면적의 이번 거래와 약 1년 전 거래만 비교한다. 예측과 평균은 만들지 않는다.
 let natReport=null,natReportAsk=0,reportSg=store.get('hc-rpsg','')||'',reportKind='apt';
 function reportLoad(){
@@ -19106,7 +19112,7 @@ function doorsHome(recent,bar,search,note){
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
  if(kind!=='buy'){
   // 조건을 넣기 전에는 매매처럼 실제 계약을 먼저 보이고 그 아래에서 조건을 묻는다. 조건을 넣은 뒤에는 할 일과 맞는 곳이 먼저다.
-  const top=window.X_rentHome?.(kind)||'',hot=top?'':window.X_rentHot?.(kind,pickedSd()||(typeof dSpot==='function'?dSpot()?.sd:'')||'')||'',cold=!!hot&&rentGuideJob(kind).i===0,way=rentGuideHTML(kind);
+  const top=window.X_rentHome?.(kind)||'',hot=top?'':window.X_rentHot?.(kind,estArea())||'',cold=!!hot&&rentGuideJob(kind).i===0,way=rentGuideHTML(kind);
   return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentNews?.(kind)||'')+(window.X_rentPicked?.(kind)||'')+(cold?'':way)+leaseRow(1)+search+hot+(cold?way:'')+top+leaseRow()+window.hcPlacement('main')+(top||hot?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>'
  }
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
@@ -22922,11 +22928,13 @@ const FKIND=['아파트','빌라','오피스텔'],isKindWord=w=>FKIND.includes(w
 // 빌라와 오피스텔 자료는 고른 때만 받는다.
 const needKind=()=>{if(ftype==='빌라'&&!E.villaOn()||ftype==='오피스텔'&&!E.offiOn()){(ftype==='빌라'?E.needVilla:E.needOffi)();setTimeout(loadAll,0)}};
 let term='',limit=6,ftype='아파트',fsd='',RSO=false,BUSY=false,ftPicked=false;
+// 전세나 월세 목록에서 고른 집 종류. 매매를 볼 때는 빈 값이다.
+const rentFt=()=>(window.X_homeKind?.()||'buy')==='buy'?'':window.X_rentType?.()||'';
 // 검색은 고른 집 종류로 열고, 적은 말에 종류가 있으면 그쪽을 따른다.
 function searchWords(){
   ask=askOf(term);
   const all=ask.rest.split(/\s+/).filter(Boolean),said=all.filter(isKindWord).at(-1);
-  const want=said||(ftPicked?ftype:{villa:'빌라',offi:'오피스텔'}[store.get('hc-af',{})?.kind]||'아파트');
+  const want=said||(ftPicked?ftype:rentFt()||{villa:'빌라',offi:'오피스텔'}[store.get('hc-af',{})?.kind]||'아파트');
   if(want!==ftype){ftype=want;limit=6}
   needKind();
   document.querySelectorAll('.x-fd-knd [data-fdty]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fdty===ftype));
@@ -23323,10 +23331,12 @@ document.addEventListener('toggle',async e=>{
   }catch(e){d.dataset.ready='';text='<p class="nt">공시가격을 받지 못했어요. 접었다가 다시 펴 주세요.</p>'}
   box.querySelector('p').outerHTML=text
 },true);
-const hotHTML=()=>term.trim()?'':ftype==='오피스텔'?'':window.X_hotHTML?.(fsd,ftype==='빌라')||'';
-window.X_finderHot=()=>{const e=$('x-fd-hot');if(!e)return;const h=hotHTML();e.hidden=!!term.trim();if(e.dataset.k!==h){e.dataset.k=h;e.innerHTML=h}};
+// 전세나 월세를 보다가 검색을 열면 적기 전까지는 매매 목록 대신 그 계약을 보인다. 자료가 없으면 전처럼 매매를 보인다.
+const rentIdle=()=>{const k=term.trim()||window.X_picking?.()?'buy':window.X_homeKind?.()||'buy';return k==='buy'?'':window.X_rentFind?.(k,fsd||window.X_estArea?.()||'',{빌라:'villa',오피스텔:'office'}[ftype]||'apt')||''};
+const hotHTML=()=>term.trim()?'':rentIdle()||(ftype==='오피스텔'?'':window.X_hotHTML?.(fsd,ftype==='빌라')||'');
+window.X_finderHot=()=>{const e=$('x-fd-hot');if(!e)return;const h=hotHTML();e.hidden=!!term.trim();if(e.dataset.k!==h){e.dataset.k=h;e.innerHTML=h}e.closest('.x-fd')?.classList.toggle('rentIdle',h.includes('rentFindHot'))};
 // 홈에서 검색을 새로 열면 지난 검색어를 비운다. 단지에서 뒤로 올 때는 이 길을 지나지 않아 그대로 남는다.
-window.X_finderFresh=()=>{term='';limit=6;window.X_pickDone?.()};
+window.X_finderFresh=()=>{term='';limit=6;if(rentFt())ftPicked=false;window.X_pickDone?.()};
 // 링크로 온 지역은 지역 목록을 받은 뒤 한 번만 검색어로 옮긴다. 그사이 직접 적었으면 그 말을 따른다.
 function takeArea(){
   const at=window.X_findArea?.(),code=at?.slice(0,5);if(!code||!E.NAT)return;
@@ -23340,7 +23350,7 @@ function findHTML(){
   searchWords();const H=homes(),l=listHTML(H);
   if(!BUSY&&finderState().loading)setTimeout(loadAll,0);
   return `<button class="cleanBack" data-avw="list">‹　부동산</button>
-  <div class="x-fd"><h3>실거래 검색</h3>${window.X_picking?.()?'<p class="pickSay">보낼 집을 골라 주세요</p>':''}
+  <div class="x-fd${rentIdle()?' rentIdle':''}"><h3>실거래 검색</h3>${window.X_picking?.()?'<p class="pickSay">보낼 집을 골라 주세요</p>':''}
   <div class="x-fd-q"><select id="x-fd-sd" aria-label="시도"><option value="">전국</option>${files().map(x=>`<option value="${esc(x.sd)}"${x.sd===fsd?' selected':''}>${esc(x.sd)}</option>`).join('')}</select><input type="search" id="x-fd-q" placeholder="예) 마포 신축" aria-label="지역, 역 또는 단지명" value="${esc(term)}" autocomplete="off"></div>
   <div class="x-fd-knd" role="group" aria-label="집 종류">${FKIND.map(k=>`<button data-fdty="${k}" aria-pressed="${ftype===k}">${k}<i>${l.num[k]?' '+l.num[k].toLocaleString():''}</i></button>`).join('')}</div>
   <div id="x-fd-prog">${progHTML()}</div>
@@ -29155,6 +29165,9 @@ html[data-design] body #p-apt #firstHome .homeSale~.doorIntro:not(#_):not(#__):n
 html[data-design] body #p-apt .homeSale:not(#_):not(#__):not(#___):not(#____){margin:28px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .homeSale h2:not(#_):not(#__):not(#___):not(#____){margin:0!important;font-size:20px!important;font-weight:800!important}
 html[data-design] body #p-apt .homeSale select:not(#_):not(#__):not(#___):not(#____){min-height:40px!important;padding:0 8px!important;border:0!important;background-color:transparent!important;color:#667085!important;font-size:15px!important}html[data-design] body #p-apt .homeSale ol:not(#_):not(#__):not(#___):not(#____){margin:4px 0 0!important;padding:0!important;list-style:none}
 html[data-design] body #p-apt .homeSale li button:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:2px 12px!important;width:100%;min-height:68px!important;padding:12px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left}html[data-design] body #p-apt .homeSale li button>i:not(#_):not(#__):not(#___):not(#____){display:none!important}
+html[data-design] body .x-fd.rentIdle :is(#x-fd-count,#x-fd-list,#x-fd-quiet,#x-fd-resume,#x-fd-list~.nt){display:none!important}
+html[data-design] body .hotSeg{display:flex;gap:8px;margin:10px 0 6px}html[data-design] body #p-apt .hotSeg button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px!important;padding:0 14px!important;border:0!important;border-radius:12px!important;background:#F5F4F2!important;color:#4E5968!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important}html[data-design] body #p-apt .hotSeg button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){background:#243048!important;color:#fff!important;font-weight:800!important}
+html[data-design] body #p-week .mcBox .mcRow:not(#_):not(#__){min-height:60px!important;padding:8px 0!important}html[data-design] body #p-week .mcBox .mcDate:not(#_):not(#__){margin:16px 0 4px!important;font-size:14px}html[data-design] body #p-week .mcBox .mcBody small{margin-top:3px}html[data-design] body #p-week .mcBox .mcAll:not(#_):not(#__){margin-top:12px!important}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
 html[data-design] body #p-apt .homeSale .hsEnd:not(#_):not(#__):not(#___):not(#____){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}html[data-design] body #p-apt .homeSale .hsEnd small:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale .hsEnd button:not(#_):not(#__):not(#___):not(#____){min-height:44px!important;padding:0!important;border:0!important;background:none!important;color:#243048!important;font-size:14px!important;font-weight:700!important}
 html[data-design] body #p-apt .homeSale .hsN::before{content:" · "}

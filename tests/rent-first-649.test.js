@@ -7,11 +7,11 @@ test('조건을 넣기 전에는 계약이 먼저, 물음이 그 아래이고, �
   A.ok(html.includes("hot=top?'':window.X_rentHot?."),'맞는 곳을 이미 찾았으면 이 목록은 나오지 않는다');
 });
 test('출처와 새 계약임을 밝히고, 매물이나 추천이라고 하지 않는다',()=>{
-  const s=rent.slice(rent.indexOf('const HOT='),rent.indexOf('// 아래 찜 탭.'));
+  const s=rent.slice(rent.indexOf('const HOT={'),rent.indexOf('// 아래 찜 탭.'));
   A.ok(s.includes('갱신 뺀 새 계약 · 국토교통부 '));A.ok(!/매물|추천|많이/.test(s.replace(/\/\/.*/g,'')));
 });
 test('자료를 못 받으면 빈 상자를 보이지 않는다',()=>{
-  A.ok(rent.includes("(HOT.d?'':' hidden')")&&rent.includes('e.hidden=!HOT.d'));
+  A.ok(rent.includes("(hotReady()?'':' hidden')")&&rent.includes('e.hidden=!hotReady()'));
 });
 test('올라간 목록: 시도마다 전세와 월세가 있고 한 단지는 한 번만, 갱신 표시 없는 줄만 있다',()=>{
   A.ok(hot.d['전국']&&Object.keys(hot.d).length>=17);
