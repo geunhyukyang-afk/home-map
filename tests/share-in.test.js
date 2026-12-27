@@ -58,7 +58,7 @@ test('받은 공유는 주소에서 지우고 한 번만 꺼낸다. 다른 주�
   A.deepEqual(fakeWindow('https://x.test/?share_text=hi').ShareIn.take(), { empty: true });
 });
 
-// v105.591 화면에 잇기
+// v105.592 화면에 잇기
 const fs = require('node:fs'), path = require('node:path'), read = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const RH = require('../app/record-hub.js'), html = read('index.html');
 test('링크만 담은 곳은 방문, 배지, 추억, 후기로 세지 않는다. 사진이나 별점이 붙으면 센다', () => {

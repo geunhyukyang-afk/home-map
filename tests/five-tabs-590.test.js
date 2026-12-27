@@ -39,3 +39,11 @@ test('혼자 쓰는 사람의 화면에는 상대가 없다는 말이 없다', (
   for (const w of ['커플', '연인', '솔로', '혼자']) A.equal(d.includes(w), false, w);
   A.ok(html.includes("(pairOn()?'우리':'내')+' 기록 <small>'+(pairOn()?'둘만':'나만')+' 봐요</small></h1>'"));
 });
+
+test('오늘의 추천은 모두 한 번씩 나온 뒤에야 같은 곳이 다시 첫 번째로 온다', () => {
+  for (const n of [2, 3, 6, 7, 14, 20, 45]) {
+    const L = Array.from({ length: n }, (_, i) => ({ id: String(1000 + i) }));
+    const first = Array.from({ length: n }, (_, d) => RH.dayPicks(L, new Date(Date.UTC(2026, 11, 20 + d)).toISOString().slice(0, 10))[0].id);
+    A.equal(new Set(first).size, n, n + '곳이면 ' + n + '일 동안 겹치지 않는다');
+  }
+});
