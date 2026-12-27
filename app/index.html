@@ -1931,7 +1931,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="shop-info.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="shop-rate.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="shop-info.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="shop-rate.js"></script><script src="weather-food.js"></script><script src="trend.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -4089,7 +4089,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.738.4e40501dfd1f';
+  const installed='v105.739.0478b16103cd';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9271,7 +9271,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.738';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.739';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17459,12 +17459,19 @@ function rhFindGo(q,now,at){
 }
 function rhAfterFind(){const b=$('rhSheetIn');if(!b||!rhNearOn())return;b.innerHTML=rhNearSheet();b.scrollTop=RHSC=0;if((RHFQ.length>1||rhFO())&&RHSH!=='full')rhSheetSet('full')}
 const mfWord=(L,x)=>'<div class="mfW">'+L.map(q=>'<button type="button" data-mfq="'+esc(q)+'">'+esc(q)+'</button>').join('')+(x||'')+'</div>';
-// 아직 아무것도 적지 않았을 때: 최근 찾은 말, 음식, 찜한 가게
+// 지금 뜨는 검색어: 찾기를 연 화면과 데이트 순위 아래에 같은 목록을 보인다. 받지 못하면 자리도 두지 않는다.
+let TRD=null;
+const trHTML=head=>window.Trend?.html(TRD,Date.now(),esc,head)||'';
+function trLoad(){if(!window.Trend)return;Trend.load(fetch).then(d=>{if(!d||d===TRD)return;TRD=d;const b=$('dTrend');if(b)dSet(b,dTrendHTML());if(rhNearOn()&&rhFO())rhAfterFind()})}
+const dTrendHTML=()=>trHTML(t=>'<h2>'+t+'</h2>');
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-trq]');if(!b)return;const w=b.dataset.trq;if(!rhNearOn())document.querySelector('[data-dfind]')?.click();const q=$('rhFind');if(q){q.value=w;q.blur()}rhFindGo(w,true)});
+// 아직 아무것도 적지 않았을 때: 최근 찾은 말, 음식, 뜨는 말, 찜한 가게
 function mapFindHome(){
- const W=mfWords(),V=plLoves().slice(0,3);
+ const W=mfWords(),V=plLoves().slice(0,3);trLoad();
  return '<div class="mfTop"><b>무엇을 찾으세요?</b><button type="button" data-mfx>닫기</button></div>'+
   (W.length?'<h3 class="mfH">최근 찾은 말<button type="button" data-mfclear>지우기</button></h3>'+mfWord(W):'')+
   '<h3 class="mfH">'+esc(mfHere())+' 근처에서 찾기</h3>'+mfWord(MFFOOD)+
+  trHTML(t=>'<h3 class="mfH">'+t+'</h3>')+
   (V.length?'<h3 class="mfH">찜한 가게<button type="button" data-ploves>모두 보기</button></h3><ul class="mfList">'+V.map(o=>'<li><button type="button" data-plvgo="'+esc(o.id)+'"><b>'+esc(o.q)+'</b><small>'+esc([DCK[o.c]||'장소',plWho(o)].filter(Boolean).join(' · '))+'</small></button></li>').join('')+'</ul>':'')
 }
 const mfOrder=r=>{const L=r?.n||[];if(!r?.by||!r.ids)return L;const at=new Map(r.ids.map((id,i)=>[id,i]));return L.slice().sort((a,b)=>(at.get(a.id)??99)-(at.get(b.id)??99))};
@@ -20596,13 +20603,13 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))r
 function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>첫 기록을 기다리는 중</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gotab]');if(b)$('tb-'+b.dataset.gotab)?.click()});
 function uriteoHome(){
- queueMicrotask(()=>{dLoad();dMapDraw();dBootTap();dLegFill()});
+ queueMicrotask(()=>{dLoad();dMapDraw();dBootTap();dLegFill();trLoad()});
  const h=dHere(),st=dStory();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
   '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="동네 선택"'+(h.src==='start'?' hidden':'')+'>'+dHeadName(h)+'</button>'+
    '<button type="button" data-dloc'+(h.src==='start'?'="card"':'')+'>'+LOCI+'내 주변</button>'+(h.src==='start'?'<button type="button" data-darea>동네 선택</button>':'')+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!dSpot()?.by+'">중간 동네</button>':'')+(st?'':'<button type="button" class="dAdd" data-uhrec aria-label="기록하기">'+FPI.plus+'기록하기</button>')+'</div>'+
-  '<div id="dStart">'+dStartHTML()+'</div>'+(dTopNow()?dTop():'')+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
+  '<div id="dStart">'+dStartHTML()+'</div>'+(dTopNow()?dTop():'')+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+'<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+
   '<div id="dToday">'+(DPK.status==='loading'?'':dCard())+'</div>'+st+
   '<section id="dMeal" aria-label="끼니 고르기">'+mealHTML()+'</section>'+
   '<div id="dRails">'+dRails()+'</div>'+
@@ -30046,6 +30053,10 @@ html[data-design] body #p-apt .rkI .srO:not(#_):not(#__):not(#___){padding:0 8px
 .rkW i{display:block;height:92px;margin:0 0 16px;border-radius:12px;background:#F3F3F2}.rkW i:first-child{height:auto;aspect-ratio:16/10;border-radius:16px}html[data-design] body #p-apt .rkS .dAll:not(#_):not(#__):not(#___){margin:16px 0 0;width:100%}html[data-design] body #p-apt .rkS .dWhy:not(#_):not(#__):not(#___){margin:12px 0 0!important}
 .srNo{font-style:normal;font-weight:800;color:#667085;margin-right:6px;font-variant-numeric:tabular-nums}
 .fpAt>.mGo{align-self:center;margin-left:auto}
+.trS0:empty{display:none}.trS0{margin-top:28px;padding:0 20px}html[data-design] body #p-apt .trS0>h2:not(#_):not(#__):not(#___){margin:0 0 8px!important;font-size:22px!important;font-weight:800;color:#243048}
+.trL{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:20px;margin:0;padding:0;list-style:none}.trL li{min-width:0}
+html[data-design] body #p-apt .trL :is(a,button):not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;width:100%;min-height:44px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:15px!important;font-weight:600;color:#243048!important;text-align:left;text-decoration:none!important}
+.trL i{flex:none;width:18px;font-style:normal;font-weight:800;color:#667085}.trL li:nth-child(-n+3) i{color:#B93C1B}.trL span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trL em{flex:none;font-style:normal;font-size:13px;color:#667085}.trS{margin:4px 0 0;font-size:12px;line-height:18px;color:#667085}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
