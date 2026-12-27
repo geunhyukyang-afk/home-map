@@ -15,7 +15,7 @@ test('예산을 고르면 금액, 두 사람 기준, 출처가 함께 나온다.
 });
 test('공휴일에는 쉬는 요일만으로 문을 연다고 하지 않는다',()=>{const H=world({}).HOL;for(const d of ['2027-01-01','2027-02-07','2027-12-25'])A.ok(H.test(d));A.ok(!H.test('2027-01-02'))});
 test('차로 가면 기름값과 주차비가 빠졌다고 적고 교통비를 더하지 않는다',()=>{
-  const h=world({won:100000,all,way:'car'}).dbHTML();A.match(h,/기름값과 주차비는 빠져 있어요/);A.ok(!/지하철비/.test(h));const n=s=>(s.match(/값 모르는 곳 \d+/)||[''])[0];A.equal(n(h),n(world({won:100000,all}).dbHTML()));
+  const h=world({won:100000,all,way:'car'}).dbHTML();A.match(h,/기름값과 주차비 빼고/);A.ok(!/지하철비/.test(h));const n=s=>(s.match(/값 모르는 곳 \d+/)||[''])[0];A.equal(n(h),n(world({won:100000,all}).dbHTML()));
 });
 const tally=(o,H,leg)=>world({all,...o,homes:H,leg}).tally();
 test('실제 걷는 시간이 길면 도착 시각이 그만큼 늦어진다',()=>{
