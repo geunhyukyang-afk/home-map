@@ -52,7 +52,7 @@ test('2. 지도 카드: 핀 옆 가게 이름표 + 카카오 로고를 지우지
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.ok(nav.includes('<span>피드</span>'), '아래 메뉴 이름은 근혁 님이 정한 피드');
-  A.ok(html.includes('<span>기록 남기기</span>'));
+  A.ok(html.includes('<span>남기기</span>'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
   A.ok(html.includes('첫 기록 남기기'));
@@ -92,10 +92,11 @@ test('4. ＋키워드: 최대 10자·30개 · 빈값/중복 차단(기존 칩 �
 
 test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록·상세 · 44px · flex:1 · 저장/해제', () => {
   const bar = cut('function rhActBar(c){', '// ── v105.601 공유');
-  for (const w of ['좋아요', '공유하기', '저장하기']) A.ok(bar.includes(w), w);
-  A.ok(bar.includes('data-us-like=') && bar.includes('data-rhshare=') && bar.includes('data-rhsave='));
+  for (const w of ['좋아요', '보내기']) A.ok(bar.includes(w), w);
+  A.ok(bar.includes('data-us-like=') && bar.includes('data-rhshare='));
+  const more = cut('function rhPostMenu(', 'function rhWhoMenu(');
+  A.ok(more.includes("row('data-rhsave',rhPicked(c)?'저장한 기록에서 빼기':'저장한 기록에 넣기')"), '저장은 점 세 개 안으로 옮겼다');
   A.ok(bar.includes("if(mine){") && bar.includes("도 좋아해요"), '내 기록에는 상대가 누른 것만 ○○도 좋아해요');
-  A.ok(bar.includes('rhPicked(c)'));
   A.ok(html.includes('rhActBar(c)') && (html.match(/rhActBar\(c\)/g) || []).length >= 4, '타임라인·피드·상세카드·상세창');
   A.ok(html.includes('.rhActBar{display:flex;align-items:stretch;gap:6px;'));
   A.ok(html.includes('.rhAct{flex:1 1 0;min-width:0;min-height:44px;'));
@@ -128,7 +129,11 @@ test('6. 공유 확인·내용: 비공개는 1단계 확인, 장소명 · 한 �
   A.ok(dlg.includes('적어 둔 글과 사진은 보내지 않아요'));
   A.ok(dlg.includes('data-shcm') && dlg.includes('placeholder="예: 여기 진짜 괜찮다"'));
   A.ok(dlg.includes('data-shgo>보내기') && dlg.includes('data-shcancel>취소'));
-  A.ok(html.includes("rhShareDialog({name:rhShareTitleOf(c),area:rhShareAreaOf(c),url:rhShareUrlOf(c),private:RH.visOf?RH.visOf(c)!=='public':true})"), 'rhShareRecord는 확인 창을 거친다');
+  // 내 기록은 고른 것만 보낸다. 사진과 적은 글은 처음에 꺼져 있다.
+  const send = cut('function rhShareRecord(c){', 'function rhCopyText(');
+  A.ok(send.includes('on=new Set()') && send.includes('text:false') && send.includes('고른 것만 보내요'));
+  A.ok(send.includes("(any?'':' disabled')"), '고른 것이 없으면 보내지 못한다');
+  A.equal(send.includes('nm(c.uid)'), false); A.equal(send.includes('rhCoords'), false);
   // 보안 경계: 일기 본문·사진·집 주소·실시간 GPS·상대 실명·집 좌표 링크 금지
   const url = cut('function rhShareUrlOf(c){', 'function rhShareTitleOf(c)');
   A.ok(url.includes("if(/^\\d{3,15}$/.test(String(c.place||'')))return 'https://place.map.kakao.com/'+c.place;"));

@@ -197,10 +197,10 @@ test('장소 상세: 장소 번호·이름이 같은 기록을 시간순으로 �
 
 test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피드/장소 상세의 방문 문장 · rhWeather · 무료 Open-Meteo', () => {
   // 타임라인 목록: 시간 · 폴더 · N번째 방문 (2회 이상만)
-  A.ok(html.includes("const v=(vn&&vn.get(c.id))||1,meta=[pairOn()?nm(c.uid):'',RH.timeLabel(c.at),v>1?v+'번째 방문':''].filter(Boolean).join(' · ');"));
+  A.ok(html.includes("hero=bare?'':String(rhVisitMeta(c)?.hero||'')"));
   A.ok(html.includes("const _v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),f.name,_v>1?_v+'번째 방문':''].filter(Boolean).join(' · ');"));
   // 상세 카드(recCard) · 상세 대화상자 · 피드 상세 모달 · 타임라인 detail 모두 같은 머리글
-  A.ok((html.match(/rhVisitHead\(c\)/g) || []).length >= 4, 'rhVisitHead를 상세 카드·모달·피드에 붙인다');
+  A.ok((html.match(/rhVisitHead\(c\)/g) || []).length >= 3, 'rhVisitHead를 상세 카드와 모달에 붙인다');
   A.ok(html.includes('data-rhvhead="'));
   A.ok(html.includes('function rhVisitHead(c){'));
   A.ok(html.includes('rhPlaceVisitHead(pv)+'), '장소 상세 시트 상단');
