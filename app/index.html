@@ -1811,6 +1811,45 @@ html[data-design] body dialog.rhFd .rhVHead .rhVHero:not(#_):not(#__):not(#___){
 </head>
 <body>
 <div id="gate"><p id="hcBoot" role="status">앱을 준비하고 있어요</p></div>
+<style id="boot-631">
+html body #gate:has(> #bootOne){display:block;padding:0;overflow:hidden;background:#fff}
+#gate:has(> #bootOne)>#hcBoot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bootOne{max-width:640px;margin:0 auto;color:#243048;text-align:left;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+#bootOne>.bt{display:flex;align-items:center;gap:12px;height:68px;padding:0 20px;font-size:18px;font-weight:800}#bootOne>.bt img{width:40px;height:40px;border-radius:12px}
+#bootOne>.bf{display:flex;align-items:center;height:54px;margin:12px 20px 0;padding:0 16px;border-radius:14px;background:#F3F3F2;color:#667085;font-size:16px}#bootOne>.bk{height:57px}
+#gate #bootOne :is(div,span,p,b,small,img,button){border:0;box-shadow:none}#gate #bootOne .dOneP img{width:100%;height:100%;margin:0;border-radius:0;max-width:none}#gate #bootOne .dOneT>button{width:auto;margin:0;min-width:92px!important;padding:0 18px}#gate #bootOne .dOneP{min-width:0!important}#gate #bootOne .dOneT b{font-size:20px}
+.dOneP,html[data-design] body #p-apt .dOneP:not(#_):not(#__):not(#___){display:block;width:100%;aspect-ratio:4/3;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:#F3F3F2!important;overflow:hidden}
+.dOneP img{display:block;width:100%;height:100%;object-fit:cover}
+.dOneT{display:flex;align-items:center;gap:12px;padding:14px 20px 0}.dOneT>span{flex:1;min-width:0}.dOneT small{display:block;font-size:13px!important;line-height:18px;color:#667085}.dOneT b,html[data-design] body #p-apt .dOneT b:not(#_):not(#__):not(#___){display:block;font-size:20px!important;line-height:28px!important;font-weight:800!important;color:#243048;letter-spacing:-.02em;overflow-wrap:anywhere}
+.dOneT>button,html[data-design] body #p-apt .dOneT>button:not(#_):not(#__):not(#___){flex:none;width:auto;min-width:92px;height:48px;min-height:48px!important;padding:0 18px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font:700 16px/1 inherit;font-size:16px!important;font-weight:700!important}
+.dOneC,html[data-design] body #p-apt .dOneC:not(#_):not(#__):not(#___){margin:6px 20px 0!important;font-size:12px!important;line-height:18px!important;color:#667085}
+</style>
+<script>
+// 앱을 받는 몇 초 동안 빈 화면 대신 오늘의 한 곳을 먼저 보인다. 데이트 화면이 열릴 때만, 주소에 딸린 것이 없을 때만 한다.
+// 자료는 지난번에 본 동네의 것(hc-dayone), 없으면 날마다 바뀌는 서울 동네의 것이다. 누르면 앱이 열리자마자 그곳을 편다.
+(()=>{
+ try{
+  if(window.claude||location.search||location.hash)return;
+  const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},v=L('hc-avw'),left=Number(localStorage.getItem('izip-left'))||0,idle=!sessionStorage.getItem('izip-on')&&left&&Date.now()-left>18e5;
+  if((L('hc-tab')||'apt')!=='apt'||!idle&&v&&(v!=='list'||L('hc-uhou')||L('hc-aseg')))return;
+  const T=idle&&Array.isArray(L('hc-tabs'))?L('hc-tabs'):[];if(T.length&&['map','feed','home'].some(k=>T.filter(x=>x===k).length>=6))return;
+  const day=Math.floor((Date.now()+324e5)/864e5),was=L('hc-dayone'),spot=L('uriteo-date-spot');
+  const show=(town,p)=>{
+   const g=document.getElementById('gate');if(!p||!g||g.hidden||!g.querySelector('#hcBoot')||!/^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(p[2]))return;
+   const d=document.createElement('div'),e=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};d.id='bootOne';
+   const top=e('div','bt'),lg=e('img'),im=e('img'),ph=e('button','dOneP'),t=e('div','dOneT'),s=e('span'),b=e('button','','보러 가기');
+   lg.src='icons/apple-180-brand-v66.png';lg.alt='';top.append(lg,e('span','','우리터'));im.src=p[2];im.alt=p[1];im.referrerPolicy='no-referrer';im.onerror=()=>d.remove();ph.type=b.type='button';ph.append(im);
+   s.append(e('small','','오늘의 한 곳 · '+town),e('b','',p[1]));t.append(s,b);
+   ph.onclick=b.onclick=()=>{window.hcBootTap=p[0];b.textContent='여는 중'};
+   d.append(top,e('div','bf','장소, 동네, 음식 검색'),e('div','bk'),ph,t,e('p','dOneC','사진 한국관광공사'));g.append(d)
+  };
+  if(was&&Array.isArray(was.L)&&was.L.length&&spot&&was.k===spot.sd+spot.sg+(spot.n||'')){show(was.town,was.L[day%was.L.length]);return}
+  if(spot)return;
+  const N=['서울숲','연남동','북촌','석촌호수'][day%4];
+  fetch('facts/tour/first.json').then(r=>r.json()).then(j=>{const A=j[N]||[],r=A[Math.floor(day/4)%A.length];if(r)show(N,['t'+r[0],r[1],r[6]])}).catch(()=>{})
+ }catch(e){}
+})();
+</script>
 <script>
 // 앱 모양의 확인 창. 취소, 바깥, 뒤로 가기는 모두 '아니요'로 본다.
 // tri: 두 단추가 모두 답이 되는 물음. 아무것도 고르지 않고 닫으면 null.
@@ -1859,7 +1898,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -2219,14 +2258,21 @@ window.alert=m=>{
   window.hcNoteWriter=id=>window.hcPairMember(id)||!notesPaused&&!!window.hcOwnsDevice?.()&&CPL?.members?.length===1&&CPL.members[0]===ME?.uid&&id===ME.uid;
   // 글과 사진은 한 묶음으로 지운다. 도중에 끊겨도 사진만 서버에 남지 않는다.
   async function dropSharedNote(cid,pics=[]){
+    if(!GUEST&&!await KEEP().before(cid))return false;
     const base='couples/'+CID,w=fdb.batch();
     if(OLDS)await HcCarry.wipe(fdb,ME.uid,OLDS,CID,cid);
     await dropReplies((await fdb.collection(base+'/replies').where('to','==',cid).get()).docs.map(d=>d.ref));
     // 한 번에 지울 수 있는 수가 정해져 있어, 많으면 글을 남긴 채 사진부터 나눠 지운다.
     while(pics.length>400){const p=fdb.batch();for(const x of pics.slice(0,400))p.delete(fdb.doc(base+'/pics/'+x));await p.commit();pics=pics.slice(400)}
     for(const x of pics)w.delete(fdb.doc(base+'/pics/'+x));
-    w.delete(fdb.doc(base+'/comments/'+cid));await w.commit()
+    w.delete(fdb.doc(base+'/comments/'+cid));await w.commit();
+    if(!GUEST)KEEP().after(cid)
   }
+  // 휴지통, 파일로 받기, 이 휴대전화의 사본.
+  let keepUi=null;
+  const KEEP=()=>keepUi||=HcKeepUi.make({fdb,at:()=>!GUEST&&ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID,members:CPL?.members||[ME.uid]}:null,name:u=>window.X_nm?.(u)||'',toast:(m,g)=>window.X_toast?.(m,g),ask:(a,b)=>window.X_ask(a,b)});
+  window.hcKeep=()=>!GUEST&&ME?.uid&&CID?KEEP():null;
+  addEventListener('couple-ready',()=>setTimeout(()=>window.hcKeep()?.sync(),9000),{once:true});
   // 댓글도 상대가 그대로인지 확인한 뒤 한 번에 넣는다. 쓸 수 있는 양이 차면 기다리지 않고 바로 알린다.
   async function saveReply(rid,v){
     const space=CID,uid=ME?.uid,valid=()=>!!space&&space===CID&&!!uid&&v.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
@@ -2241,6 +2287,7 @@ window.alert=m=>{
   // 기록에 달린 댓글은 기록보다 먼저 지운다. 기록이 있어야 상대 댓글까지 지울 수 있다.
   async function dropReplies(refs){for(let i=0;i<refs.length;i+=8){const w=fdb.batch();for(const r of refs.slice(i,i+8))w.delete(r);await w.commit()}}
   async function saveSharedNote(cid,note,pics=[],go={}){
+    const sent=pics;
     const space=CID,uid=ME?.uid;
     const valid=()=>!!space&&space===CID&&!!uid&&note.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
     if(!valid())throw Error('session');
@@ -2265,6 +2312,8 @@ window.alert=m=>{
       // 사진은 기록 목록과 따로 둔다. 목록을 받을 때마다 사진까지 내려받지 않게 한다.
       for(const p of pics)tx.set(...pic(p))
     });
+    // 서버에서 다시 읽어 글과 사진이 모두 있는 것을 본 뒤에만 남겼다고 말한다.
+    if(!GUEST)await HcKeep.ensure(fdb,space,cid,window.hcRaw(note),sent,{uid,alive:valid});
     if(OLDS&&!GUEST)HcCarry.wipe(fdb,uid,OLDS,space,cid,true).catch(()=>{});
     act('note')
   }
@@ -2516,7 +2565,7 @@ window.alert=m=>{
   // 1.5) 약관 동의: 필수 항목에 동의해야 넘어간다. 고객 지원용 요약도 동의 문서와 함께 저장한다
   const AGV='2026-12-23-2';
   const AG=[['tos','이용약관',1,`<b>제1조 목적</b> 이 약관은 우리터(이하 "서비스")의 이용 조건과 운영자·이용자의 권리와 의무를 정합니다.<br><b>제2조 서비스 내용</b> 공공기관이 공개한 실거래가·청약 공고·지원 제도를 모아 보여 주고, 이용자가 넣은 소득·자산·직장 위치로 대출 한도·세금·출퇴근·추천 순위를 계산해 보여 줍니다.<br><b>제3조 정보의 성격</b> 서비스가 보여 주는 가격·한도·세금·자격은 참고용 계산값이며 투자 권유나 중개·대출 상담이 아닙니다. 실제 가격·한도·자격은 계약·신청 전에 공인중개사, 금융기관, 해당 기관 공고로 반드시 확인해야 하며, 이를 확인하지 않아 생긴 손해는 운영자가 책임지지 않습니다.<br><b>제4조 계정</b> 구글 등 외부 계정으로 로그인합니다. 계정 관리 책임은 이용자에게 있으며, 다른 사람의 계정이나 정보를 쓰면 안 됩니다.<br><b>제5조 함께 볼 사람 연결</b> 초대 번호로 연결한 두 사람은 서로의 소득·자산·관심 단지 등 입력한 정보를 함께 봅니다. 연결은 어느 쪽이든 언제든 끊을 수 있습니다. 상대의 정보를 대신 적으면 상대가 승인해야 반영됩니다.<br><b>제6조 금지 행위</b> 거짓 정보 입력, 타인 정보 도용, 자동 수집(긁어 가기), 서비스 방해·과도한 접속, 불법·음란·비방 글 게시, 영리 목적의 무단 이용을 금지합니다. 위반 시 사전 알림 없이 이용을 제한하거나 글을 지울 수 있습니다.<br><b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다. 권리 침해 신고가 들어오면 가리거나 지울 수 있습니다.<br><b>제8조 광고</b> 서비스는 무료이며 광고가 실릴 수 있습니다. 광고 상품의 내용과 거래 책임은 광고주에게 있습니다.<br><b>제9조 중단·변경</b> 점검, 자료 제공 기관의 사정, 천재지변 등으로 서비스가 멈추거나 바뀔 수 있으며, 무료 서비스의 중단·오류로 인한 손해는 고의나 중대한 과실이 없는 한 책임지지 않습니다.<br><b>제10조 탈퇴</b> 마이 → 내 정보 관리 → 회원 탈퇴에서 요청할 수 있습니다. 현재 공간의 개인 기록과 계정은 별도로 삭제하며, 공동 자료와 이전 공간의 기록이 남을 수 있습니다.<br><b>제11조 약관 변경</b> 바뀌면 시행 7일 전(불리한 변경은 30일 전) 앱 안에서 알리고, 다시 동의를 받습니다.<br><b>제12조 분쟁</b> 대한민국 법을 따르며, 관할 법원은 민사소송법에 따릅니다.<br><b>2027년 1월 31일부터 바뀔 게시물 약속</b> 글과 사진의 권리와 책임은 올린 사람에게 있습니다. 모두에게 보이기로 고른 것만 우리터 안에서 보여 줍니다. 남의 사진이나 글, 다른 사람의 얼굴을 허락 없이 올리면 안 됩니다. 돈, 물건, 할인을 받고 쓴 글은 맨 앞에 '광고'라고 적어야 합니다. 권리를 침해당한 사람은 신고나 문의로 삭제를 요청할 수 있습니다. 확인하는 동안 길게 30일까지 가릴 수 있고, 올린 사람은 문의로 다시 보이게 해 달라고 할 수 있습니다.<br><b>운영자</b> 우리터 운영자 · 마이 → 문의와 답변`],
-   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 혼자 쓰다 상대와 연결하면 내가 쌓은 기록, 사진, 댓글, 찜, 데이트 출발 동네를 함께 쓰는 공간에 옮겨 담습니다. 원본은 나만 볼 수 있게 두며, 옮긴 기록을 지우면 원본도 지우고 탈퇴하면 모두 지웁니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 데이트 출발 동네(고르면 연결한 상대에게도 보여요), 점심과 저녁에 고른 음식(연결한 상대에게도 보여요), 청약통장 가입·납입 월, 결혼·무주택 여부, 함께 사는 미성년 자녀 수와 2년 안에 태어난 아이가 있는지(답한 경우), 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 전월세 방문 체크(집 별명, 확인한 항목, 메모)와 고른 특약(적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용, 둘만의 기록에 올린 글·사진·하트와 붙인 장소·링크, 서로 남긴 댓글, 짜 둔 데이트 순서, 별명과 모두에게 보이기로 고른 글·사진·별점·가게, 팔로우·안 보기·신고 내용<br>· 선택 입력(따로 동의할 때만): 갚고 있는 대출의 한 달 합계, 또는 대출의 종류·금액·금리·매달 내는 돈. 동의한 범위만 서버에 저장해 연결한 상대에게 보이고, 끄거나 탈퇴하면 지웁니다. 동의하지 않으면 기기에만 남습니다<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 연결한 사람과의 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글·기록·사진과 활동 이력, 모두에게 보인 글과 사진, 별명, 팔로우와 안 보기 목록, 보낸 문의 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 다른 사람의 글을 신고한 내용은 운영자가 확인을 마칠 때까지 남습니다. 탈퇴할 때까지 보관합니다.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 내 정보는 바로 저장하고 상대 정보와 함께 정한 값은 상대의 승인을 받아 바꿉니다. 화면에는 두 사람의 합계만 보이고, 자세한 내용은 본인이 켰을 때만 상대 화면에 보입니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>모두에게 보이는 글</b> 직접 고른 기록만 우리터에 로그인한 사람에게 별명으로 보입니다. 글, 사진, 별점과 직접 적은 가게 이름, 가게 번호가 보이고 이름, 이메일, 집 이름, 주소는 넣지 않습니다. 둘이 쓰는 기록은 두 사람이 모두 좋다고 해야 보입니다. 언제든 내릴 수 있고, 내리거나 연결을 끊거나 탈퇴하면 지웁니다. 신고를 받은 글은 운영자가 볼 수 있습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스)에 맡깁니다. 적은 자료와 사진은 서울 서버에 두는 것으로 알고 있고, 로그인 정보(이름, 이메일, 계정 번호, 프로필 사진 주소, 아이피 주소)는 미국에 둡니다. 로그인할 때 인터넷으로 보내고 탈퇴할 때까지 둡니다. 아이피 주소는 몇 주, 탈퇴한 뒤 남은 사본은 길게 180일 안에 구글이 지웁니다(firebase.google.com/support/privacy, 2026년 12월 27일 확인). 화면 제공은 GitHub, Inc.(미국), 지도와 장소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등), 검색어, 보고 있는 지도 자리가 전달됩니다. 내 위치 단추를 누르면 그때의 좌표도 이름 없이 카카오에 전달되고, 우리터 서버에는 저장하지 않습니다. 실제 이동 시간을 켜면 집, 직장, 사는 동네의 위치 좌표만 (주)카카오모빌리티에 전달하고, 이름과 계정 정보는 보내지 않으며 결과는 저장하지 않습니다. 기록에 담은 영상은 재생을 누를 때만 유튜브(Google LLC, YouTube API 서비스 사용)나 틱톡(TikTok)에서 불러오며, 이때 접속 정보가 그곳에 전달됩니다. 데이트 화면에 맛집 영상이나 장소 사진이 있으면 그 그림은 누르기 전에도 유튜브와 한국관광공사 서버에서 불러오며 접속 정보가 그곳에 전달됩니다. 구글 개인정보처리방침은 policies.google.com/privacy, 유튜브 약관은 youtube.com/t/terms에서 볼 수 있습니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 관리자와, 관리자가 권한을 준 운영자·부운영자가 맡은 권한 안에서만 문의와 답변, 활동 이력과 이용 통계를 확인합니다. 회원 목록은 관리자만 파일로 받을 수 있습니다. 권한을 주고 거둔 일과 파일을 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 우리터 개인정보 담당 · <a href="mailto:geunhyukyang@gmail.com">geunhyukyang@gmail.com</a><br>내 정보나 사진, 글을 지워 달라는 요청은 로그인하지 않아도 이 메일로 보낼 수 있습니다. 앱에서는 마이 → 문의와 답변으로도 받습니다.<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
+   ['pri','개인정보 수집·이용 동의',1,`<b>수집 항목</b><br>· 선택한 간편 로그인 연결 시 제공사별 식별자의 해시와 내 계정의 연결 정보를 저장합니다. 내 정보 관리에서 해제하거나 탈퇴하면 이 연결을 삭제합니다.<br>· 혼자 쓰다 상대와 연결하면 내가 쌓은 기록, 사진, 댓글, 찜, 데이트 출발 동네를 함께 쓰는 공간에 옮겨 담습니다. 원본은 나만 볼 수 있게 두며, 옮긴 기록을 지우면 원본도 지우고 탈퇴하면 모두 지웁니다.<br>· 로그인: 이름(별명), 이메일, 계정 고유 번호, 프로필 사진 주소<br>· 직접 입력: 세전 연봉, 자산·저축액, 생년월일, 입사일·재직 정보, 직장 위치, 사는 곳(동까지), 사는 형태, 데이트 출발 동네(고르면 연결한 상대에게도 보여요), 점심과 저녁에 고른 음식(연결한 상대에게도 보여요), 청약통장 가입·납입 월, 결혼·무주택 여부, 함께 사는 미성년 자녀 수와 2년 안에 태어난 아이가 있는지(답한 경우), 사귄 날·결혼한 날·혼인신고일(적은 경우), 집 계약일·잔금일·이사일과 은행 상담 내용(은행 이름, 들은 한도와 금리, 메모, 적은 경우), 전월세 방문 체크(집 별명, 확인한 항목, 메모)와 고른 특약(적은 경우), 지출 항목별 합계, 보험 가입 내용, 관심 단지·메모·후기·댓글·문의 내용, 둘만의 기록에 올린 글·사진·하트와 붙인 장소·링크, 서로 남긴 댓글, 짜 둔 데이트 순서, 별명과 모두에게 보이기로 고른 글·사진·별점·가게, 팔로우·안 보기·신고 내용<br>· 선택 입력(따로 동의할 때만): 갚고 있는 대출의 한 달 합계, 또는 대출의 종류·금액·금리·매달 내는 돈. 동의한 범위만 서버에 저장해 연결한 상대에게 보이고, 끄거나 탈퇴하면 지웁니다. 동의하지 않으면 기기에만 남습니다<br>· 자동 생성: 접속 일시, 연결한 상대에게 보이는 접속 상태(마이에서 끌 수 있음), 기기·브라우저 정보, 오류 기록<br>· 활동 이력: 가린 이름, 로그인 이메일(마케팅 수신에 동의하면 전체, 아니면 일부를 가림), 마케팅 수신 여부, 가입일, 접속한 날과 시각, 지금 접속 중인지, 이용 시간, 처음 들어온 경로, 기종과 운영체제, 집 찾기 단계, 정보를 바꾼 시각과 항목 이름. 바꾼 값(금액, 주소, 집 이름 등)은 이력에 넣지 않습니다.<br>· 이용 통계: 누른 메뉴와 본 지역·단지, 찜한 집의 횟수, 앱 오류. 누구인지는 남기지 않습니다.<br>· 받지 않는 것: 주민등록번호, 계좌번호, 카드번호, 상세 주소(번지·호수), 가맹점별 결제 내역<br><b>이용 목적</b> 본인 확인과 로그인 유지, 연결한 사람과의 정보 공유, 대출 한도·세금·출퇴근·청약 자격·추천 순위 계산, 알림 제공, 문의 응대, 부정 이용 방지, 서비스 제공 및 개선<br><b>보유 및 삭제</b> 가입 중 서버와 기기에 정보를 저장합니다. 탈퇴할 때 현재 계정의 지출·관심 내역, 현재 공간의 내 댓글·기록·사진과 활동 이력, 모두에게 보인 글과 사진, 별명, 팔로우와 안 보기 목록, 보낸 문의 삭제를 요청합니다. 탈퇴가 있었다는 사실은 이름 없이 날짜만 남습니다. 접속 기록은 최근 100일, 활동은 최근 80건까지만 보관합니다. 지운 기록과 사진은 되돌릴 수 있게 나만 볼 수 있는 자리에 30일 두고, 그 뒤 앱을 열 때 지웁니다. 탈퇴하면 바로 지웁니다. 볼 수 있는 기록과 사진의 사본을 쓰는 기기에도 두며, 로그아웃하거나 탈퇴하면 지웁니다. 연결을 끊으면 내 기록과 사진을 나만 쓰는 새 공간에 옮겨 담고, 함께 쓰던 공간의 것은 상대에게 남습니다. 상대가 남은 경우 공동 소득·자산·위치 등의 자료와 이전 공간에 남긴 글은 자동 삭제되지 않을 수 있습니다. 다른 사람의 글을 신고한 내용은 운영자가 확인을 마칠 때까지 남습니다. 탈퇴할 때까지 보관합니다.<br><b>공동 자료</b> 연결된 두 사람은 공동 프로필 원본을 읽을 수 있으며, 내 정보는 바로 저장하고 상대 정보와 함께 정한 값은 상대의 승인을 받아 바꿉니다. 화면에는 두 사람의 합계만 보이고, 자세한 내용은 본인이 켰을 때만 상대 화면에 보입니다. 화면 표시를 끄더라도 서버의 접근 권한이 사라지지 않습니다.<br><b>모두에게 보이는 글</b> 직접 고른 기록만 우리터에 로그인한 사람에게 별명으로 보입니다. 글, 사진, 별점과 직접 적은 가게 이름, 가게 번호가 보이고 이름, 이메일, 집 이름, 주소는 넣지 않습니다. 둘이 쓰는 기록은 두 사람이 모두 좋다고 해야 보입니다. 언제든 내릴 수 있고, 내리거나 연결을 끊거나 탈퇴하면 지웁니다. 신고를 받은 글은 운영자가 볼 수 있습니다.<br><b>처리 위탁·국외 이전</b> 자료 보관과 로그인 처리를 위해 Google LLC(파이어베이스)에 맡깁니다. 적은 자료와 사진은 서울 서버에 두는 것으로 알고 있고, 로그인 정보(이름, 이메일, 계정 번호, 프로필 사진 주소, 아이피 주소)는 미국에 둡니다. 로그인할 때 인터넷으로 보내고 탈퇴할 때까지 둡니다. 아이피 주소는 몇 주, 탈퇴한 뒤 남은 사본은 길게 180일 안에 구글이 지웁니다(firebase.google.com/support/privacy, 2026년 12월 27일 확인). 화면 제공은 GitHub, Inc.(미국), 지도와 장소 검색은 (주)카카오를 이용하며 이때 접속 정보(아이피 주소 등), 검색어, 보고 있는 지도 자리가 전달됩니다. 내 위치 단추를 누르면 그때의 좌표도 이름 없이 카카오에 전달되고, 우리터 서버에는 저장하지 않습니다. 실제 이동 시간을 켜면 집, 직장, 사는 동네의 위치 좌표만 (주)카카오모빌리티에 전달하고, 이름과 계정 정보는 보내지 않으며 결과는 저장하지 않습니다. 기록에 담은 영상은 재생을 누를 때만 유튜브(Google LLC, YouTube API 서비스 사용)나 틱톡(TikTok)에서 불러오며, 이때 접속 정보가 그곳에 전달됩니다. 데이트 화면에 맛집 영상이나 장소 사진이 있으면 그 그림은 누르기 전에도 유튜브와 한국관광공사 서버에서 불러오며 접속 정보가 그곳에 전달됩니다. 구글 개인정보처리방침은 policies.google.com/privacy, 유튜브 약관은 youtube.com/t/terms에서 볼 수 있습니다.<br><b>이용자의 권리</b> 마이에서 내용을 확인·수정하고, 계정 설정에서 마케팅 수신 철회 및 탈퇴를 진행할 수 있습니다. 만 14세 미만은 가입할 수 없습니다.<br><b>동의를 거부할 권리</b> 동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 서비스를 이용할 수 없습니다.<br><b>안전 조치</b> 관리자와, 관리자가 권한을 준 운영자·부운영자가 맡은 권한 안에서만 문의와 답변, 활동 이력과 이용 통계를 확인합니다. 회원 목록은 관리자만 파일로 받을 수 있습니다. 권한을 주고 거둔 일과 파일을 받은 때는 기록에 남습니다. 소득·자산·위치와 찜 목록은 운영자가 볼 수 없습니다. 연결한 상대는 공동 저장 자료를 볼 수 있습니다. 화면의 비공개 설정만으로 공동 저장 원본에 대한 접근이 차단되지는 않습니다.<br><b>개인정보 보호책임자</b> 우리터 개인정보 담당 · <a href="mailto:geunhyukyang@gmail.com">geunhyukyang@gmail.com</a><br>내 정보나 사진, 글을 지워 달라는 요청은 로그인하지 않아도 이 메일로 보낼 수 있습니다. 앱에서는 마이 → 문의와 답변으로도 받습니다.<br><b>침해 신고·상담</b> 개인정보침해신고센터 118 · 개인정보분쟁조정위원회 1833-6972 · 경찰청 182`],
    ['age','만 14세 이상입니다',1,''],
    ['mkt','광고성 정보(마케팅) 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림, 이메일 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`],
    ['night','야간 광고성 정보 수신 동의',0,`위 수신 동의와 따로 받는 동의입니다. 밤 9시부터 다음 날 아침 8시 사이에도 앱에서 광고 소식을 보여 드립니다. 동의하지 않으면 그 시간에는 보이지 않습니다.`]];
@@ -3006,11 +3055,15 @@ window.alert=m=>{
       // 내가 쓴 댓글과, 내 기록에 달린 댓글도 지운다.
       if(CID){const own=new Set((lists[1]?.docs||[]).map(d=>d.id));await dropReplies((await fdb.collection(b+'/replies').get({source:'server'})).docs.filter(d=>d.data().uid===u||own.has(d.data().to)).map(d=>d.ref))}
       for(const snapshot of lists.filter(Boolean))for(const d of snapshot.docs)docs.push(d.ref);
-      if(docs.length>450)throw Error('large');
       // 기록에 올린 내 사진. 많을 수 있어 나눠서 먼저 지운다.
       const shots=(lists[1]?.docs||[]).flatMap(d=>Array.isArray(d.data().pics)?d.data().pics:[]).filter(x=>/^[a-z0-9]{6,40}$/.test(x));
       for(let i=0;i<shots.length;i+=200){const w=fdb.batch();for(const x of shots.slice(i,i+200))w.delete(fdb.doc(b+'/pics/'+x));await w.commit()}
+      // 한 번에 지울 수 있는 수를 넘으면 먼저 나눠 지운다. 기록이 많아도 탈퇴할 수 있어야 한다.
+      while(docs.length>400){const w=fdb.batch();for(const d of docs.splice(0,200))w.delete(d);await w.commit()}
     }
+    if(quitAccount){await HcKeep.purge(fdb,u);await window.hcKeep()?.forget().catch(()=>{})}
+    // 끊는 사람은 자기 기록을 새 공간에 먼저 담는다. 덜 담기면 끊지 않는다.
+    const own=!quitAccount&&!wipe&&CPL?.members?.length===2?(await HcKeep.carryOut(fdb,{uid:u,name:CPL.names?.[u]||'',from:CID,alive:()=>!!ownsSession?.()})).to:'';
     await fdb.runTransaction(async tx=>{
       const erase=()=>{
         for(const d of docs)tx.delete(d);
@@ -3036,14 +3089,14 @@ window.alert=m=>{
       if(!quitAccount)tx.delete(fdb.doc(b+'/meal/'+u));
       tx.delete(fdb.doc('band/'+CID));
       if(quitAccount)erase();
-      else tx.set(user,{cid:FV().delete(),inv:FV().delete()},{merge:true});
+      else tx.set(user,{cid:own||FV().delete(),inv:FV().delete()},{merge:true});
       tx.update(group,{members:FV().arrayRemove(u),['names.'+u]:FV().delete(),code:FV().delete()})
     });
     if(ownsSession?.())purgeDevice();
     if(quitAccount){unsentForget(u);await window.DraftKeep?.wipe(u)}
   }
   async function leave(wipe){
-    if(busy||!await window.X_ask(wipe?'이 공간의 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':'연결과 내 관심 기록·내 일정을 지울까요? 적어 둔 프로필·기념일과 댓글은 남습니다.'))return;
+    if(busy||!await window.X_ask(wipe?'이 공간의 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':CPL?.members?.length===2?'연결을 끊을까요?\n내가 남긴 기록과 사진은 내가 가지고 나와요. 상대에게도 그대로 남아요.\n내 관심 기록과 내 일정은 지워져요.':'이 공간에서 나갈까요?\n쌓은 기록과 사진은 다시 볼 수 없어요. 먼저 파일로 받아 두세요.',CPL?.members?.length===2&&!wipe?'연결 끊기':'나가기'))return;
     busy=true;
     try{await detach(wipe,false);act('leave');await flushAct();window.hcReload()}catch(e){busy=false;window.X_tell(e.message==='shared'?'두 사람이 연결된 동안에는 공동 자료를 일괄 삭제할 수 없어요.':'변경을 확인하지 못했어요. 연결 상태를 다시 확인하세요.')}
   }
@@ -3098,7 +3151,7 @@ window.alert=m=>{
     gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header>'+
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
-    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
+    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+''+(k=>k?'<h3>추억 지키기</h3>'+k.html():'')(window.hcKeep?.())+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
     '<details class="version"><summary>앱 정보</summary><p>우리터 · '+(window.hcBuild||'')+'</p></details></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
@@ -3129,7 +3182,7 @@ window.alert=m=>{
       const btn=$i('gout')||e?.currentTarget;btn.disabled=true;
       if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){btn.disabled=false;return}
       actLeft=true;act('out');
-      try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
+      try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await window.hcKeep()?.forget().catch(()=>{});await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
       catch{btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     });
     wire('accountDelete',()=>{
@@ -3196,11 +3249,33 @@ window.alert=m=>{
           for(const x of olds)tx.delete(x);
           tx.set(mine,{inv:code},{merge:true});tx.set(fdb.doc('codes/'+code),{cid:CID,owner:u,issuedAt:FV().serverTimestamp()})
         });INV=code;act('invite');if(btn.isConnected&&window.hcOwnsDevice())showTicket(code)
-      }catch(e){info.textContent=e.message==='prior'?'이전 공동 자료가 남아 있어 초대를 중단했습니다. 기존 정보를 확인하고 별도 공간을 사용하세요.':'발급 실패 · 연결 상태를 확인하세요.'}
+      }catch(e){if(e.message!=='prior')info.textContent='초대를 만들지 못했어요. 인터넷 연결을 확인해 주세요.';else await moveOn(info)}
       finally{btn.disabled=false}
     };
     window.hcGateBack=from;$i('ccl').onclick=()=>gate('');$i('cx1').onclick=()=>leave(false);if(solo)$i('cx2').onclick=()=>leave(true);
   }
+  // 상대가 떠난 공간에는 그 사람의 기록과 소득이 남아 있다. 새 상대에게 보이지 않게 내 기록만 새 공간에 담고 거기서 초대한다. 옛 공간은 지우지 않는다.
+  async function moveOn(info){
+    info.textContent='';
+    if(busy||!await window.X_ask('새 상대와 쓸 공간을 만들까요?\n내 기록과 사진은 그대로 옮겨요.\n예전 상대의 기록과 함께 적은 예산, 기념일은 새 공간에 보이지 않아요. 간직할 것은 먼저 파일로 받아 주세요.','새로 만들기'))return;
+    busy=true;info.textContent='기록과 사진을 옮기고 있어요. 창을 닫지 마세요.';
+    const u=ME.uid,from=CID,mine=fdb.doc('users/'+u),code=rnd(),alive=()=>!!ownsSession?.()&&ME?.uid===u&&CID===from;
+    try{
+      const {to}=await HcKeep.carryOut(fdb,{uid:u,name:CPL.names?.[u]||'',from,alive});
+      await fdb.runTransaction(async tx=>{
+        const me=(await tx.get(mine)).data(),c=(await tx.get(fdb.doc('couples/'+from))).data();
+        if(!alive()||me?.cid!==from||c?.members?.length!==1||c.members[0]!==u)throw Error('account');
+        const used=codeOK(me.inv)?await tx.get(fdb.doc('codes/'+me.inv)):null;
+        if((await tx.get(fdb.doc('codes/'+code))).exists)throw Error('collision');
+        if(used?.exists&&used.data().cid===from)tx.delete(used.ref);
+        tx.set(mine,{cid:to,inv:code,olds:{[from]:{at:Date.now(),done:true}}},{merge:true});
+        tx.set(fdb.doc('codes/'+code),{cid:to,owner:u,issuedAt:FV().serverTimestamp()})
+      });
+      try{sessionStorage.setItem('hc-invite-open','1')}catch{}
+      act('invite');await flushAct();purgeDevice();window.hcReload()
+    }catch{busy=false;info.textContent='옮기지 못했어요. 지금 기록은 그대로 있어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+  }
+  addEventListener('couple-ready',()=>{try{if(sessionStorage.getItem('hc-invite-open')!=='1')return;sessionStorage.removeItem('hc-invite-open')}catch{return}setTimeout(()=>panel(),600)},{once:true});
   window.openOwnerPage=async()=>{
     await timed(fdb.waitForPendingWrites(),8000);
     try{
@@ -3961,7 +4036,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.632.d95ca9836560';
+  const installed='v105.633.7c5f8c9b0489';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4063,7 +4138,7 @@ window.alert=m=>{
 
   <section id="p-calc" role="tabpanel" aria-label="계산기" hidden></section>
   <section id="p-plan" role="tabpanel" aria-labelledby="tb-us" hidden></section>
-  <aside id="ownPrompt" hidden><span>나만 보는 기본 조건</span><button type="button" data-setup-basic>내 조건 입력하기</button></aside>
+  <aside id="ownPrompt" hidden><span>예산에 맞는 집 보기</span><button type="button" data-setup-basic>내 조건 입력하기</button></aside>
   <section id="p-apt" role="tabpanel" aria-labelledby="tb-apt" hidden></section>
   <section id="p-ben" role="tabpanel" aria-label="맞춤 혜택" hidden></section>
   <footer class="ftr">
@@ -4526,7 +4601,7 @@ const mk=(u,id)=>(marks[u]&&marks[u][id])||{};
 // 체크·댓글엔 '나' 대신 사용자A/사용자B으로 표시. 각자 한 번 고르면 marks/{uid}.who에 저장
 let whoMap={};
 const guessWho=()=>null;
-const nm=u=>whoMap[u]||guessWho(names[u])||(u===me?'나':'상대');
+const nm=u=>whoMap[u]||guessWho(names[u])||(u===me?'나':'상대');window.X_nm=u=>nm(u);
 async function setWho(w){
  if(!db||!me||!ready||!canWrite)return false;
  const ok=await writeMark('who',doc=>({...doc,who:w,at:Date.now()}));
@@ -9052,7 +9127,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.632';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.633';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13229,8 +13304,11 @@ const myBasics=(()=>{
     record=v;server=true;error=false;refresh()
   },failed)
  }
+ // 적은 값이 계산에 쓰이도록 '소득과 모은 돈'으로 보낸다. 예전에 나만 보게 적어 둔 값이 있으면 그 창을 먼저 연다.
+ const toCalc=()=>{const b=document.createElement('button');b.hidden=true;b.dataset.myed='s0';document.body.append(b);b.click();b.remove()};
  function open(){
   if(!active()||openBox?.open)return;
+  if(PRO&&!Object.values(record?.values||{}).some(number)){toCalc();return}
   if(!server){if(error)watch();toast('내 조건을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
   const d=openBox=document.createElement('dialog'),have=known(),start=record?.rev||0,uid=owner;
   d.id='personalBasics';d.setAttribute('aria-labelledby','myBasicsTitle');
@@ -13239,7 +13317,7 @@ const myBasics=(()=>{
    fields.map(([k,label,unit])=>'<div class="basicLine"><label><input type="checkbox" data-need="'+k+'">'+label+'</label>'+
     '<div><input inputmode="numeric" type="text" data-amount="'+k+'" aria-label="'+label+' '+unit+'" placeholder="'+(have[k]?'기존 입력 있음':'미입력')+'"><span>'+unit+'</span></div></div>').join('')+
    '<p>0도 입력한 값이에요. 통근하지 않으면 0분으로 적으세요.</p>'+
-   '<p class="onlyMe">여기에 입력한 값은 내 계정에만 저장돼요. 상대에게 공유되지 않으며 공동 예산과 추천 계산에 쓰이지 않아요.</p>'+
+   '<p class="onlyMe">이 창의 값은 나만 봐요. 예산과 추천에 쓰려면 소득과 모은 돈에 입력해 주세요. 상대에게는 합계만 보여요.</p><button type="button" class="toCalc">소득과 모은 돈 입력하기</button>'+
    '<p role="status"></p><div class="basicActions"><button type="button">닫기</button><button type="submit">내 조건 저장</button></div></form>';
   const form=d.querySelector('form'),note=d.querySelector('[role=status]'),buttons=form.querySelectorAll('button');
   const required=k=>form.querySelector('[data-need="'+k+'"]'),input=k=>form.querySelector('[data-amount="'+k+'"]');
@@ -13248,7 +13326,8 @@ const myBasics=(()=>{
     if(number(record?.values?.[k]))input(k).value=record.values[k]
   }
   let waiting=false;
-  buttons[0].onclick=()=>d.close();
+  form.querySelector('.toCalc').onclick=()=>{if(!waiting){d.close();toCalc()}};
+  form.querySelector('.basicActions button').onclick=()=>d.close();
   d.oncancel=e=>{if(waiting)e.preventDefault()};
   d.onclose=()=>{d.remove();if(openBox===d)openBox=null};
   form.onsubmit=async e=>{
@@ -13481,7 +13560,7 @@ function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',nul
 // 알림 수는 집 목록을 모두 다시 셈하므로, 한 번 누를 때 여러 번 불려도 화면이 바뀐 뒤 한 번만 구한다.
 let nbLate=0;
 function nbUpd(){clearTimeout(nbLate);nbLate=setTimeout(()=>{try{nbNow()}catch{}},300)}
-function nbNow(){const b=$('nbell');if(!b)return;let R=[];try{R=nbItems()}catch(e){}if(myBasics.needs())R.unshift({go:'basics',t:'내 조건 입력하기',s:'내가 선택한 기본 조건을 채워 주세요.'});{const soon=ourDates.notice();if(soon)R.unshift(soon)}{const due=gdNotice();if(due)R.unshift(due)}b._r=R;b.hidden=!R.length;$('nbn').textContent=R.length||'';if(!R.length){$('npn').hidden=true;b.setAttribute('aria-expanded','false')}}
+function nbNow(){const b=$('nbell');if(!b)return;let R=[];try{R=nbItems()}catch(e){}if(myBasics.needs())R.unshift({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'});{const soon=ourDates.notice();if(soon)R.unshift(soon)}{const due=gdNotice();if(due)R.unshift(due)}b._r=R;b.hidden=!R.length;$('nbn').textContent=R.length||'';if(!R.length){$('npn').hidden=true;b.setAttribute('aria-expanded','false')}}
 function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');if(NBCUR)store.set('hc-nb',NBCUR);ourDates.seen();nbNow()}
 function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn'),R=($('nbell')._r||[]).filter(x=>x.k!=='pend');if(!q&&!R.length){n.hidden=true;return}
   n._reviewed=JSON.stringify([surveyOwner(),q||null]);
@@ -16236,12 +16315,13 @@ const usSeg=on=>'<div class="usSeg" role="group" aria-label="기록과 찜">'+[[
 const USPIC=170000,usCache=new Map();
 let USD=null,usMore=20,usAsk=0,usFindT=0;
 // 새로 쓰던 것(USN)은 다른 기록을 고치는 동안에도 남겨 둔다. 고치던 것이 새 기록으로 잘못 저장되지 않게 자리를 나눈다.
-let USN=null,USKEPT=false;
+let USN=null,USKEPT='',USHOLD=null; // USKEPT: '' 없음, wait 담는 중, ok 담김, no 못 담음
 const usFull=d=>!!d&&!!(d.text?.trim()||d.pics?.length||d.place||d.home||d.lk||d.kw?.length||d.kwText?.trim()||d.rt);
 const usSlot=d=>d.edit?'e'+d.edit:'n',usSpace=()=>{try{return localStorage.getItem('hc-space')||''}catch{return ''}};
 const usKeep=d=>{if(!d||!me||d.uid!==me||d.db!==db||d.done||!window.DraftKeep)return;if(!d.edit)USN=d;if(d.edit?d.touched:usFull(d))DraftKeep.keep(me,usSlot(d),usSpace(),d);else if(!d.edit)DraftKeep.drop(me,'n')};
 // 공간이 달라졌으면 그곳에 올린 사진 번호는 쓰지 않는다.
 const usBackFill=(d,r)=>{const o=r.d;if(r.space!==usSpace()){delete o.ids;delete o.up;if(!o.edit)o.id=''}Object.assign(d,o,{back:true,busy:'',err:''});return d};
+const usPausedHTML=()=>'<div class="empty usPaused"><p>연결이 바뀌었어요.'+({wait:'<br>쓰던 글과 사진을 저장하고 있어요.',ok:'<br>쓰던 글과 사진은 그대로 있어요.',no:'<br>쓰던 글과 사진을 이 휴대전화에 저장하지 못했어요.'}[USKEPT]||'')+'</p>'+(USKEPT==='no'?'<button type="button" data-us-stow>다시 저장</button>'+(USHOLD?.text?.trim()?'<button type="button" class="usLt" data-us-copy>글 복사</button>':'')+'<button type="button" class="usLt" data-us-again>저장하지 않고 열기</button>':'<button type="button" data-us-again'+(USKEPT==='wait'?' disabled':'')+'>'+(USKEPT?'이어 쓰기':'다시 열기')+'</button>')+'</div>';
 const usDrop=d=>{if(!d)return;d.done=true;if(!d.edit&&USN===d)USN=null;if(d.uid)window.DraftKeep?.drop(d.uid,usSlot(d))};
 // 버리는 글에 딸려 먼저 올라간 사진을 서버에서도 지운다.
 const usUnsend=d=>{if(d?.up?.size||d?.ids?.size)for(const x of d.ids?.values?.()||[])d.db?.doc?.('pics/'+x).delete().catch(()=>{})};
@@ -16256,16 +16336,20 @@ const usSee=window.IntersectionObserver?new IntersectionObserver(L=>{for(const e
 async function usLoad(img){
  const box=img.closest('[data-shot]')||img,id=box.dataset.shot||img.dataset.shotid,store=db;if(!id||!store)return;
  try{
-  const d=(await store.doc('pics/'+id).get()).data()?.d;
+  const d=await window.hcKeep?.()?.pic(id)||(await store.doc('pics/'+id).get()).data()?.d;
   if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
   if(store!==db)return;
   usCache.set(id,d);for(const x of document.querySelectorAll('[data-shot="'+id+'"] img,img[data-shotid="'+id+'"]')){x.onload=null;x.src=d}
  }catch{if(box.isConnected){box.classList.add('miss');box.setAttribute('aria-label','사진을 불러오지 못했어요. 눌러서 다시 받기')}}
 }
 window.X_shot=img=>{img.onload=null;if(usSee)usSee.observe(img);else usLoad(img)};
-addEventListener('hc-notes-paused',()=>{USKEPT=usFull(USD||USN);window.DraftKeep?.flush();usCache.clear();USD=USN=null});
+// 이 휴대전화에 담긴 것을 본 뒤에만 그대로 있다고 말한다. 못 담았으면 글을 들고 있다가 복사하거나 다시 담게 한다.
+const usStow=async()=>{const h=USHOLD,draw=()=>{const f=$('usf')||document.querySelector('.usPaused');if(f&&!usCan())f.outerHTML=usPausedHTML()};USKEPT=h?'wait':'';draw();const ok=await Promise.resolve(window.DraftKeep?.flush()).catch(()=>false);if(USHOLD!==h||!h)return;USKEPT=ok?'ok':'no';if(ok)USHOLD=null;draw()};
+addEventListener('hc-notes-paused',()=>{const d=USD?.edit?USD.touched?USD:USN:USD||USN;USHOLD=usFull(d)?d:null;usStow();usCache.clear();USD=USN=null});
 document.addEventListener('click',async e=>{
- if(e.target.closest?.('[data-us-again]')){await window.DraftKeep?.flush();try{sessionStorage.setItem('hc-draft-open','1')}catch{}window.hcReload();return}
+ if(e.target.closest?.('[data-us-stow]')){usStow();return}
+ if(e.target.closest?.('[data-us-copy]')){rhCopyText(USHOLD?.text||'','글을 복사했어요');return}
+ if(e.target.closest?.('[data-us-again]')){if(USKEPT==='wait'||USKEPT==='no'&&!await window.X_ask('저장하지 않고 다시 열까요?\n쓰던 글과 사진이 사라져요.','다시 열기'))return;await window.DraftKeep?.flush();try{sessionStorage.setItem('hc-draft-open','1')}catch{}window.hcReload();return}
  if(e.target.closest?.('[data-us-fresh]')){const d=USD;if(!d||d.busy||!await window.X_ask('쓰던 글과 고른 사진을 버리고 새로 쓸까요?','새로 쓰기')||USD!==d)return;usUnsend(d);usDrop(d);USD=null;usDraft().fd='mem';usDraw()}
 });
 // 앱이 다시 열리면 쓰던 기록과 코스를 되살린다.
@@ -16348,7 +16432,7 @@ const usIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+USI[k]+'</svg>';
 let USHINT=null;const usHint1=()=>{if(USHINT===null){USHINT=!store.get('hc-ushint',0);if(USHINT)store.set('hc-ushint',1)}return USHINT};
 const usRow=(k,name,val,attr)=>'<button type="button" class="usRow" '+attr+'>'+usIc(k)+'<b>'+name+'</b><small>'+esc(val||'')+'</small></button>';
 function usForm(){
- if(!usCan())return db&&window.hcNotesPaused?.()?'<div class="empty usPaused"><p>연결이 바뀌었어요.'+(USKEPT?'<br>쓰던 글과 사진은 그대로 있어요.':'')+'</p><button type="button" data-us-again>'+(USKEPT?'이어 쓰기':'다시 열기')+'</button></div>':'';
+ if(!usCan())return db&&window.hcNotesPaused?.()?usPausedHTML():'';
  const d=usDraft(),dis=d.busy?' disabled':'',p=pairOn(),x=k=>'<button type="button" class="usX" data-us-drop="'+k+'" aria-label="제외"'+dis+'>×</button>';
  const type=rhTypeNow(d),mem=type==='mem';
  const crit=RH.criteriaFor?RH.criteriaFor(d.fd||'food',RHCUSTOM):[];
@@ -16431,6 +16515,7 @@ document.addEventListener('toggle',e=>{if(e.target.classList?.contains('usEx')&&
   const d=usDraft(),S=usSeq(d),i=+t.dataset.ti,j=i+k;if(j<0||j>=S.length)return;[S[i],S[j]]=[S[j],S[i]];d.seq=S;usDraw();document.querySelector('#usG .usT[data-ti="'+j+'"] button')?.focus()});
 })();
 // 사진첩을 바로 연다. 이미 쓰던 글이나 사진이 있거나 로그인 전이면 열지 않는다.
+document.addEventListener('click',e=>{if(!window.hcGuest?.()||!e.target.matches?.('#usFile,[data-cpf]'))return;e.preventDefault();toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login'])},true);
 const usPickNow=()=>{const d=usDraft();if(!RHEDIT&&!d.text&&!d.pics.length&&!d.busy&&!window.hcGuest?.()&&!d.place&&!d.home&&!d.lk)$('usFile')?.click()};
 const usBusy=(d,t)=>{d.busy=t;usKeep(d);const b=document.querySelector('#usf .usGo');if(b&&USD===d)b.textContent=t};
 const usDraw=focus=>{if(USD){USD.touched=true;usKeep(USD)}const f=$('usf');if(!f)return;f.outerHTML=usForm();if(focus)$(focus)?.focus({preventScroll:true})};
@@ -17660,7 +17745,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rhq')return;RH
 document.addEventListener('change',async e=>{
  if(e.target.id!=='usFile')return;const d=usDraft(),F=[...e.target.files];e.target.value='';if(!F.length||d.busy)return;
  if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
- if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+ if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 30일 뒤 완전히 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
  let bad=0,same=0,n=0;d.err='';d.busy='사진 준비 중';usDraw();
  const have=new Set([...d.pics,...(d.keepPics||[]).map(k=>usCache.get(k)).filter(Boolean)]);
  // 똑같은 사진은 한 번만 담는다.
@@ -19272,7 +19357,7 @@ function cpOpen(stops,edit){
   if('cpd' in t.dataset){D.date=t.value;D.touched=true;cpKeep(D);return}if(!('cpf' in t.dataset))return;
   const s=D.S[t.closest('[data-i]').dataset.i],F=[...t.files];t.value='';if(!F.length||D.busy)return;
   if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
-  if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+  if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 30일 뒤 완전히 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
   let bad=0,same=0,n=0;D.err='';const have=new Set(D.S.flatMap(x=>x.g).map(x=>x.startsWith('data:')?x:usCache.get(x)));
   for(const f of F){busy('사진 준비 중 '+(++n)+'/'+F.length);try{const p=await usShrink(f);if(have.has(p))same++;else{have.add(p);s.g.push(p)}}catch{bad++}}
   D.busy='';if(bad)D.err='읽지 못한 사진이 있어요. 다른 사진을 골라 주세요.';if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');draw()});
@@ -19443,7 +19528,7 @@ function dMedia(key,ll){
  const M=window.DateMedia;DPK.pics=DPK.clips=null;if(!M)return;
  if(!$('dmCss')){const c=document.createElement('style');c.id='dmCss';c.textContent=M.CSS;document.head.append(c)}
  const put=(k,v)=>{if(DPK.key===key){DPK[k]=v;dPaint()}};
- M.places(ll).then(L=>{if(L.food.length||L.cafe.length||L.date.length)put('pics',L)}).catch(()=>{});
+ M.places(ll).then(L=>put('pics',L.food.length||L.cafe.length||L.date.length?L:false)).catch(()=>put('pics',false));
  DPK.wx=null;window.WeatherFood?.here(ll).then(w=>{if(w)put('wx',w)}).catch(()=>{});
  M.clips(dClipKey(ll)).then(c=>{if(c.list.length)put('clips',c)}).catch(()=>{});
 }
@@ -19456,7 +19541,7 @@ function dCard(){
  const C=dCourse();
  if(!C.length){
   const wait=P.status==='loading';
-  return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'지금은 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
+  return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
  const mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
  return '<div class="dBody"><div class="dCH"><h2 class="uhD">오늘의 '+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine?'':'<p class="dWhy1">'+(h.src==='start'?'매일 한 동네씩 골라 드려요':mwWhy()||(h.src==='geo'?'내 주변':'이 동네')+'에서 서로 가까운 곳만 모았어요')+'</p>')+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
@@ -19498,6 +19583,7 @@ function dEat(){
 }
 function dRails(){
  const h=dHere();
+ if(DPK.status==='error'&&DPK.pics&&window.DateMedia)return plRail(h.name+'에서 가까운 관광지',DPK.pics.date.slice(0,12))+plRail('카페 사진',DPK.pics.cafe.slice(0,10))+plRail('맛집 사진',DPK.pics.food.slice(0,10));
  if(DPK.status!=='ok')return DPK.status==='loading'?'<div class="dcR dcW" aria-hidden="true"><i></i><i></i><i></i></div>':'';
  const M=window.DateMedia,pic=dNearPhoto(h),P=DPK.pics,C=DPK.clips;
  return (P&&M?plRail((h.src==='geo'?'내 위치에서 가까운':h.name+'에서 가까운')+' 관광지',P.date.slice(0,12)):'')+dWx()+dEat()+
@@ -19509,8 +19595,28 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 // 바뀐 것이 없으면 다시 그리지 않는다. 사진이 깜박이지 않고 덜 버벅인다.
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
+ dSet($('dOne'),dOneHTML());dOneKeep();dBootTap();if(dHere().src!=='start'){document.querySelector('.dNearC')?.remove();mealPaint()}
  dSet($('dToday'),DPK.status==='loading'?'':dCard());dSet($('dRails'),dRails());dMapDraw();
- const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere());
+ const w=document.querySelector('#uhome .uhWhere');if(w){const h=dHere();w.innerHTML=h.src==='start'?'동네 선택':dHeadName(h)}
+}
+// 오늘의 한 곳: 고른 동네에서 가까운 나들이 곳을 날마다 하나씩. 켜지는 동안 보인 곳과 같은 곳이다.
+function dOneOf(){
+ const h=dHere(),L=window.DateMedia?.dayList?.(DPK.pics?.date)||[];if(!L.length)return null;
+ const day=Math.floor((Date.parse(planToday())||0)/864e5);return {h,L,p:L[(h.src==='start'?Math.floor(day/4):day)%L.length]};
+}
+function dOneHTML(){
+ const o=dOneOf();if(!o)return DPK.pics===false||DPK.status==='error'||DPK.status==='none'?'':DPK.pics?'':'<div class="dOneP" aria-hidden="true"></div><div class="dOneT"><span><small>오늘의 한 곳</small><b>\u00a0</b></span></div>';
+ const {h,p}=o;return '<button type="button" class="dOneP" data-pltour="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><img src="'+esc(p.pic)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.closest(\'#dOne\').innerHTML=\'\'"></button><div class="dOneT"><span><small>오늘의 한 곳 · '+esc(h.src==='geo'?'내 위치에서 직선 약 '+RH.fmtDist(p.dist):h.name)+'</small><b>'+esc(p.name)+'</b></span><button type="button" data-pltour="'+esc(p.id)+'">보러 가기</button></div><p class="dOneC">사진 한국관광공사</p>'
+}
+// 다음에 켤 때 바로 보이게 직접 고른 동네의 것만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
+function dOneKeep(){const o=dOneOf(),s=dSpot();if(o&&o.h.src==='area'&&s)store.set('hc-dayone',{k:s.sd+s.sg+(s.n||''),town:o.h.name,L:o.L.map(p=>[p.id,p.name,p.pic])})}
+// 켜지는 동안 누른 것은 화면이 준비되면 이어서 연다.
+function dBootTap(){const id=window.hcBootTap;if(!id||$('gate')?.hidden===false||!plTourOf(id))return;window.hcBootTap=null;document.querySelector('#dOne [data-pltour]')?.click()}
+// 위치는 앞을 막지 않고 카드 한 장으로 하루만 권한다. 누른 때만 휴대전화가 묻고, 거절하면 동네 선택으로 잇는다.
+const dNearDue=()=>{const d=store.get('hc-nearask','');return dHere().src==='start'&&!!navigator.geolocation&&(!d||d===planToday())};
+function dNearCard(){
+ if(!dNearDue())return '';if(!store.get('hc-nearask',''))store.set('hc-nearask',planToday());
+ return '<section class="dNearC"><b>지금 내 근처부터 볼까요?</b><p>가까운 맛집과 가 볼 곳, 오늘 날씨에 맞는 음식을 먼저 보여 드려요.</p><div><button type="button" data-dloc="card">내 위치로 보기</button><button type="button" data-darea>동네 직접 선택</button></div><small>정확한 위치는 저장하거나 상대에게 보내지 않아요</small></section>'
 }
 const dHeadName=h=>'<b>'+esc(h.name)+'</b><i aria-hidden="true"></i>';
 // 사진이 있는 우리 기록을 동그랗게 늘어놓는다. 누르면 그 기록이 열린다.
@@ -19637,7 +19743,8 @@ function mealNow(){
  const m=window.Meal?.now();if(!m)return null;const p=pairOn();
  return {m,mine:Meal.pickOf(m,store.get('hc-meal',null)),peer:p?Meal.pickOf(m,MEALS[p]):'',pair:!!p,name:p?nm(p):'',set:MEALSET===m.k,here:dHere().src!=='start',esc}
 }
-const mealHTML=()=>{const o=mealNow();return o?Meal.html(o):''};
+// 동네를 고르기 전 첫날에는 위치 카드만 보인다. 한 화면에서 한 가지만 묻는다.
+const mealHTML=()=>{if(dNearDue())return '';const o=mealNow();return o?Meal.html(o):''};
 const mealPaint=()=>dSet($('dMeal'),mealHTML());
 function mealPick(f){
  const m=window.Meal?.now();if(!m?.foods.includes(f)){mealPaint();return}
@@ -19680,7 +19787,7 @@ function uriteoHome(){
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
   '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="동네 선택">'+(h.src==='start'?'동네 선택':dHeadName(h))+'</button>'+
    '<button type="button" data-dloc>'+LOCI+'내 주변</button>'+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!dSpot()?.by+'">둘의 중간</button>':'')+(st?'':'<button type="button" class="dAdd" data-uhrec aria-label="기록하기">'+FPI.plus+'기록하기</button>')+'</div>'+
-  dTop()+st+
+  dTop()+'<div id="dOne">'+dOneHTML()+'</div>'+dNearCard()+st+
   '<div id="dToday">'+(DPK.status==='loading'?'':dCard())+'</div>'+
   '<section id="dMeal" aria-label="끼니 고르기">'+mealHTML()+'</section>'+
   '<div id="dRails">'+dRails()+'</div>'+
@@ -19716,7 +19823,7 @@ document.addEventListener('click',e=>{
    if(!RH.inKorea(ll[0],ll[1])){toast('국내 위치만 찾을 수 있어요');dPaint();return}
    Object.assign(RHNEAR,{ll,src:'geo',name:'',centerName:'',items:[],sel:'',status:'idle',key:''});dLoad();dPaint();
    rhNearGeocode(()=>dPaint());
-  },()=>{toast('위치를 확인하지 못했어요. 동네를 골라 주세요.');dPaint()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});return}
+  },()=>{if(b.dataset.dloc==='card'){dPaint();dAreaDialog(document.querySelector('#uhome .uhWhere'));return}toast('위치를 확인하지 못했어요. 동네를 골라 주세요.');dPaint()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});return}
  if(b.hasAttribute('data-darea')){dAreaDialog(b);return}
  // 고른 곳을 맛집 지도에서 바로 편다.
  const x=b.dataset.dmap?dcFind(b.dataset.dmap):null,h=dHere();DPK.cat=DPK.by[b.dataset.c]?b.dataset.c:'food';const mine=DPK.by[DPK.cat]||[];
@@ -20717,7 +20824,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.rk){RK=b.dataset.rk;store.set('hc-rk',RK);renderApt()}
   else if(b.dataset.tkf){TKF=b.dataset.tkf;renderApt()}
   else if(b.dataset.tkp){TKP=b.dataset.tkp;store.set('hc-tkp',TKP);TKQ='';renderApt()}
-  else if(b.dataset.cdel){if(await window.X_ask('이 글을 지울까요?','삭제')){const store=db,id=b.dataset.cdel,shots=usPics(comments.find(c=>c.id===id)||{});(openV()&&comments.find(c=>c.id===id)?.ok?window.hcOpen.server.drop(id,shots):Promise.resolve()).then(()=>store.dropSharedNote(id,shots)).catch(()=>toast('지우지 못했어요. 연결을 확인해 주세요.'))}}
+  else if(b.dataset.cdel){if(await window.X_ask(window.hcGuest?.()?'이 글을 지울까요?':'이 글을 지울까요?\n30일 안에는 마이에서 되돌릴 수 있어요.','삭제')){const store=db,id=b.dataset.cdel,shots=usPics(comments.find(c=>c.id===id)||{});(openV()&&comments.find(c=>c.id===id)?.ok?window.hcOpen.server.drop(id,shots):Promise.resolve()).then(()=>store.dropSharedNote(id,shots)).catch(()=>toast('지우지 못했어요. 연결을 확인해 주세요.'))}}
   else if(b.dataset.rt){
    const id=b.dataset.rt;
    if(!RT.includes(id)&&RT.length>=6){toast('최대 6곳이에요');return}
@@ -26013,7 +26120,7 @@ html body #personalBasics .basicLine span{flex:none;font-size:15px}
 html body #personalBasics .basicActions{display:flex;flex-wrap:wrap;gap:8px}
 html body #personalBasics button{background:#E9EBF0;color:#243048;flex:1 1 64px}
 html body #personalBasics button[type=submit]{flex:2 1 128px}
-html body #personalBasics button[type=submit],html body #ownPrompt button{background:var(--btn,#C9431F);color:#fff}
+html body #personalBasics .toCalc{width:100%;margin-bottom:10px}html body #personalBasics button[type=submit],html body #ownPrompt button{background:var(--btn,#C9431F);color:#fff}
 html body #personalBasics button:disabled{opacity:.62}
 /* 우리 기념일: 홈의 작은 칩, 입력 창, 공고의 혼인기간 안내 */
 #firstHome.twoDoors .dayChip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:auto;max-width:100%;min-height:44px;margin:10px 0 2px;padding:9px 14px;border:0;border-radius:12px;background:var(--sec-soft);color:#243048;font-size:15px;text-align:left}
@@ -28619,6 +28726,11 @@ html[data-design] body #p-us :is(.myInfo,.setList):not(#_):not(#__):not(#___):no
 html[data-design] body #p-us .miRows :is(.miRows>button>i,.miFold>summary>i,.benEntry>summary>i):not(#_):not(#__):not(#___):not(#____),html[data-design] body #p-us .miRows>button>i:not(#_):not(#__):not(#___):not(#____){background:none!important;color:#243048!important}html[data-design] body #p-us .miRows{padding-bottom:12px}html[data-design] body #p-us .benGo:not(#_):not(#__):not(#___):not(#____){padding:0!important;background:none!important;color:#667085!important}html[data-design] body #p-us .benSub .benMore:not(#_):not(#__):not(#___):not(#____){display:inline!important;margin:0!important;padding:0!important;border:0!important}html[data-design] body #p-us .benSub:not(#_):not(#__):not(#___):not(#____){align-items:baseline!important;gap:0 8px!important}html[data-design] body #p-us .benEntry>summary:not(#_):not(#__):not(#___):not(#____){padding:12px 0!important}html[data-design] body #p-us .benOkN:not(#_):not(#__):not(#___):not(#____){color:#243048!important}
 html[data-design] body #p-us .miOut{padding:0;border-top:1px solid #F1EFED}html[data-design] body #p-us .miOut>.miFold>summary:not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miOut>.miFold>summary>i:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-us .miOut>.miFold>summary>span:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;align-self:auto;font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miOut>.miFold>summary>small:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;order:3}html[data-design] body #p-us .setList>.setMore:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important;border-radius:0!important;background:none!important}html[data-design] body #p-us .setList>.setMore b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}
 </style>
+<style id="near-631">
+html[data-design] body #p-apt #dOne{margin:0 0 24px}html[data-design] body #p-apt #dOne:empty{display:none}
+.dNearC{margin:0 20px 24px;padding:18px 16px 14px;border-radius:16px;background:#F6F4F2;color:#243048}.dNearC>b{display:block;font-size:17px;font-weight:700}.dNearC>p{margin:4px 0 14px;font-size:15px;line-height:1.5;color:#475467;word-break:keep-all}.dNearC>div{display:flex;gap:8px}.dNearC>small{display:block;margin-top:10px;font-size:12px;color:#667085}
+html[data-design] body #p-apt .dNearC>div>button:not(#_):not(#__):not(#___){flex:1 1 0;min-width:0;height:48px;min-height:48px!important;padding:0 4px!important;border:1px solid #DDD8D3!important;border-radius:12px!important;background:#fff!important;color:#243048!important;font-size:15px!important;font-weight:700!important}
+</style>
 <style id="course-614">
 /* 코스 짜기: 지도, 순서, 더하기, 아래 단추 하나 */
 html[data-design] body #p-apt .dCH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}html[data-design] body #p-apt #uhome .dCH .uhD{margin:0!important;min-width:0}
@@ -28714,7 +28826,7 @@ html[data-design] body #p-apt .dStop .dlP{flex:none;width:72px;height:72px;borde
 <style id="keep-629">
 html[data-design] body .usBack:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0!important;color:#667085!important;font-size:14px!important}html[data-design] body .usBack button:not(#_):not(#__):not(#___){min-height:44px!important;padding:0 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:#243048!important;font-size:14px!important;font-weight:700!important}
 html[data-design] body .usBack>span:not(#_):not(#__):not(#___){flex:1;white-space:nowrap}html[data-design] body .usBack button:not(#_):not(#__):not(#___){flex:none!important;width:auto!important}
-html[data-design] body .usPaused:not(#_):not(#__):not(#___){padding:40px 20px!important;text-align:center}html[data-design] body .usPaused button:not(#_):not(#__):not(#___){min-height:48px!important;margin-top:16px!important;padding:0 24px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font-size:16px!important;font-weight:700!important}
+html[data-design] body .usPaused:not(#_):not(#__):not(#___){padding:40px 20px!important;text-align:center}html[data-design] body .usPaused button.usLt:not(#_):not(#__):not(#___):not(#____){display:block;margin:4px auto 0!important;background:none!important;color:#667085!important;font-weight:500!important}html[data-design] body .usPaused button:not(#_):not(#__):not(#___){min-height:48px!important;margin-top:16px!important;padding:0 24px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font-size:16px!important;font-weight:700!important}
 </style>
 <style id="estate-628">
 /* 부동산: 맨 위 한 줄, 흰 바탕, 상자 대신 여백과 가는 줄. 빨강은 주 단추에만 */

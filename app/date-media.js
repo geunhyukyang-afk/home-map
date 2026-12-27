@@ -46,6 +46,10 @@
     return out;
   }
 
+  // 오늘의 한 곳 후보: 둘이 걷고 구경하기 좋은 곳, 자를 수 있는 1유형 사진만, 가까운 열둘. auto/media/tour.py의 first와 같은 기준이다.
+  const GOOD = /숲|공원|미술관|갤러리|거리|골목|호수|박물관|뮤지엄|궁|한옥|시장|타워|전망|해변|해수욕장|식물원|수목원|가옥|마을|섬|폭포|계곡|정원|성곽|다리$|책|길$|산$|등대/, SKIP = /^\[|전적|기념|추모|전쟁|체육|고분|묘|교육|광고|회관|병원|성당|교회|사찰|순교|독립|형무소/;
+  const dayList = L => (L || []).filter(p => p.kind === 'date' && !p.whole && GOOD.test(p.name) && !SKIP.test(p.name)).slice(0, 12);
+
   // 다른 곳에서 찾은 가게와 이름이 똑같고 150m 안일 때만 그 가게 사진으로 본다. 하나로 정해지지 않으면 없는 것으로 친다.
   const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[^0-9a-z가-힣]/g, '');
   function match(x, list) {
@@ -93,5 +97,5 @@
     '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#667085}' +
     '.dmBy{margin:8px 20px 0;font-size:13px;color:#667085}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
 
-  return { places, match, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
+  return { places, match, dayList, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
 });
