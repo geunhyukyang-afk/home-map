@@ -33,7 +33,7 @@ test('우리터 평점은 한 사람에 하나, 최근 것만 세고 막은 사�
 });
 test('별명은 두 글자에서 열두 글자',()=>{A.equal(O.nickOK(' 바다 '),'바다');A.equal(O.nickOK('가'),'');A.equal(O.nickOK('가'.repeat(13)),'')});
 test('켤 때는 켠 날을 함께 적고, 로그인하지 않은 사람에게는 아무것도 부르지 않는다',()=>{
-  A.ok(html.includes('const OPENON=true;')&&/const OPENDAY=\d{13};/.test(html));A.match(read('firestore.rules'),/^\/\/ 우리터 서버 규칙 · 2026-12-27 19시 40분 판/);for(const t of [html,read('privacy.html')])A.ok(t.includes('<b>모두에게 보이는 글</b>'),'개인정보 안내에 적혀 있다');
+  A.ok(html.includes('const OPENON=true;')&&/const OPENDAY=\d{13};/.test(html));A.match(read('firestore.rules'),/^\/\/ 우리터 서버 규칙 · 2026-12-27 21시 20분 판/);for(const t of [html,read('privacy.html')])A.ok(t.includes('<b>모두에게 보이는 글</b>'),'개인정보 안내에 적혀 있다');
   A.ok(html.includes("if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null"));
   A.ok(html.includes('<script src="open-feed.js"></script>')&&read('sw.js').includes("'open-feed.js'"));
 });
