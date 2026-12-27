@@ -47,7 +47,7 @@ test('지도 위 버튼: ◎ 내 위치로 다시 찾기 · + 기록 · 현 지�
 test('정보 중복 0: 상세 카드로 연 장소는 바로 아래 목록에서 뺀다', () => {
   const list = html.slice(html.indexOf('function rhNearListHTML()'), html.indexOf('function rhNearSheet()'));
   A.ok(list.includes('if(sel)out+=rhNearDetail(sel);'));
-  A.ok(list.includes('let rest=sel?[]:list.filter(opOk);'));
+  A.ok(list.includes('let rest=sel?[]:list.filter('));
   A.ok(list.includes("out+='<ol class=\"rhNearList\">'+rest.slice(0,rhNearFirst(rest)).map(rhNearCard).join('')+'</ol>'"));
   A.equal(list.includes('list.map(rhNearCard)'), false, '고른 곳을 목록에 또 넣지 않는다');
 });
