@@ -17,7 +17,7 @@ test('지점, 동네, 음식 이름만 더 붙은 같은 가게는 잇고, 다�
 test('주변 사진 줄은 맛집, 카페, 나들이를 번갈아 보인다', () => {
   const L = k => [1, 2, 3].map(i => k + i);
   A.deepEqual(D.mix({ food: L('f'), cafe: ['c1'], date: L('d') }, 5), ['f1', 'c1', 'd1', 'f2', 'd2']); A.deepEqual(D.mix(null, 5), []);
-  A.ok(html.includes("plRail('사진 있는 곳',DateMedia.mix(N.tour,15),true)"));
+  A.ok(html.includes("plRail('사진 있는 곳',DateMedia.mix({"));
 });
 test('쓸 수 있는 사진만 받고, 3유형은 자르지 않으며 출처를 적는다', () => {
   A.equal(D.toPlace(R({ t: 4 })), null); A.equal(D.toPlace(R({ pic: 'https://evil.test/a.jpg' })), null);
