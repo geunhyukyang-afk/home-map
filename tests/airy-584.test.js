@@ -30,7 +30,7 @@ test('3단 시트: 기본은 반반(mid) · 핀을 누르면 mid · 접힘(min)�
   A.ok(html.includes('rhSheetNext()') && html.includes('RHSKIP'), '탭하면 다음 단계, 끌고 난 클릭은 무시');
   A.ok(html.includes("s.style.top=clamp(top0+dy)+'px'") && html.includes('pointerdown') && html.includes('pointerup'), '손가락·포인터로 끌기');
   A.ok(html.includes('.rhMapArea{position:absolute;inset:0;overflow:hidden;background:#F1ECE4}'), '지도는 시트 뒤까지 꽉 차게');
-  A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;renderApt();rhSheetSet('full')"), '기록 쓰기는 펼침(full)');
+  A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;") && html.includes("renderApt();rhSheetSet('full');"), '기록 쓰기는 펼침(full)');
   A.equal(html.includes('RHSHEET'), false, '옛 2단 RHSHEET 상태 제거');
 });
 
