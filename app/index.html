@@ -1364,21 +1364,20 @@ html[data-design] body #ourCalendar .calSeg button[aria-pressed=true]{background
 #ourCalendar .planDate{margin:14px 0;justify-content:space-between;font-size:18px}
 #ourCalendar .planPrimary{border-radius:12px;padding:0 13px;background:#006b59;color:white;font-weight:700;font-size:15px}
 #ourCalendar .planHelp,#ourCalendar .planEmpty,#ourCalendar .planStatus{font-size:15px;line-height:1.6;word-break:keep-all;margin:10px 0;color:#667085}
-#ourCalendar .planEmpty{text-align:center;padding:18px 0;background:#f4f7f8;border-radius:12px;font-size:15px}
+#ourCalendar .planEmpty{padding:14px 0;font-size:15px}
 #ourCalendar .planStatus{font-weight:650;color:#006758}
 #ourCalendar .planStatus:empty{display:none}
 #ourCalendar .planRow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border-bottom:1px solid #e9eded;padding:12px 0}
 #ourCalendar .planRow>span:first-child{color:var(--dot);background:var(--fill);border-radius:12px;padding:5px 9px;font-size:15px;font-weight:700}
 #ourCalendar .planRow>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
 #ourCalendar .planRow strong{display:block;font-size:15px;margin:3px 0}
-#ourCalendar .planNeighbors{display:grid;gap:8px;margin:10px 0}
-#ourCalendar .planNeighbors button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:12px 14px;min-width:0;min-height:48px;border-radius:12px;text-align:left;line-height:1.45;background:#edf7f4;color:#0b5447;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
-#ourCalendar .planNeighbors button[data-direction=prev]{background:#f4f6f8;color:#374e5a}
-#ourCalendar .planNeighbors span{font-weight:600;font-size:15px}
-#ourCalendar .planNeighbors strong{grid-column:1;font-weight:700;text-wrap:balance}
-#ourCalendar .planNeighbors b{grid-area:1/2/3/3;font-size:18px;font-weight:500}
+#ourCalendar .planNearT{margin:24px 0 4px;font-size:17px;font-weight:700;color:#243048}
+#ourCalendar .planNeighbors{display:grid;margin:0 0 8px}
+#ourCalendar .planNeighbors button,#ourCalendar .planLove{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;min-height:60px;padding:10px 0;border:0;border-bottom:1px solid #EDEBE8;border-radius:0;background:none;color:#243048;text-align:left;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#ourCalendar .planNeighbors strong{font-size:16px;font-weight:600}#ourCalendar .planNeighbors span{grid-column:1;font-size:14px;font-weight:400;color:#667085}
+#ourCalendar .planNeighbors b{grid-area:1/2/3/3;font-size:15px;font-weight:700;white-space:nowrap}
+#ourCalendar .planLove{font-size:15px;font-weight:600}#ourCalendar .planLove i{align-self:center;font-style:normal;line-height:1;color:#8A94A6}
 #ourCalendar .planDate strong[tabindex]{scroll-margin-top:74px}
-#ourCalendar .planNeighbors em{font-style:normal;white-space:nowrap}
 #ourCalendar .planVisit{margin:12px 0;padding:0 13px 12px;border:1px solid #d8e5e1;background:#fff;border-radius:20px}
 #ourCalendar .planVisit .planRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 9px;align-items:center;min-width:0;border:0;line-height:1.4;border-radius:12px}
 #ourCalendar .planVisit .planRow>span:first-child{white-space:nowrap;padding:4px 8px}
@@ -4076,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.701.6d4397698579';
+  const installed='v105.702.4f343c12227c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -7952,6 +7951,8 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
  const box=document.createElement('dialog');
  box.className='minePage';box.id='ourCalendar';box.setAttribute('aria-labelledby','calendarTitle');
  document.body.append(box);
+ // 달력에서 기념일을 고치고 나오면 바로 달력에 보인다.
+ box.addEventListener('click',e=>{if(e.target.closest('[data-dates]'))setTimeout(()=>$('ourDates')?.addEventListener('close',()=>setTimeout(()=>{if(active()&&!editing)draw()},60)))});
  const uid=me,scope=db,active=()=>box.open&&scope===db&&me===uid&&window.hcOwnsDevice?.();
  let selected=focusPlan?.item.day||planToday(),editing=false,busy=false,pendingVisit=visit,pendingPreset=preset,pendingEdit=editNow?focusPlan:null,leaveEdit=null;
  const find=s=>box.querySelector(s);
@@ -7970,16 +7971,11 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
   if(pendingPreset&&planReady&&ready&&canWrite){const x=pendingPreset;pendingPreset=null;edit(null,null,x);return}
   const d=P(selected),y=d.getFullYear(),m=d.getMonth(),today=planToday(),prefix=selected.slice(0,7);
   const grid=new Map();
-  let earlier='',later='',earlierCount=0,laterCount=0;
+  // 다가오는 것과 지난 것은 우리 일정, 기념일, 기록, 표시한 청약만 센다.
+  const ahead=[],behind=[];
   function push(date,row){
    if(!planDay(date))return;
-   if(date<selected){
-    if(!earlier||date>earlier){earlier=date;earlierCount=0}
-    if(date===earlier)earlierCount++
-   }else if(date>selected){
-    if(!later||date<later){later=date;laterCount=0}
-    if(date===later)laterCount++
-   }
+   if(!row.notice||row.picked){if(date!==selected)(date<today?behind:ahead).push([date,row.item])}
    if(!date.startsWith(prefix))return;
    if(!grid.has(date))grid.set(date,[]);
    grid.get(date).push(row)
@@ -8015,6 +8011,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
   const lone=list.every(v=>v.item.type==='청약'),applies=list.filter(v=>v.item.type==='청약').length;
   const focusIndex=focusPlan?list.indexOf(focusPlan):-1;
   focusPlan=null;
+  const gap=date=>{const n=Math.round((P(date)-P(today))/864e5);return n>0?n+'일 뒤':n?-n+'일 전':'오늘'};
   const agenda=list.map(({item:v,mine,notice,deal,rec,ann},i)=>{
    const visitHome=deal||rec||ann?null:calendarVisitHome(v),bare=notice&&v.place&&calendarNoticeLabel(notice)==='청약 공고';
    const tag=notice||mine||deal||rec?'button':'div';
@@ -8041,15 +8038,11 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
      ${v.type==='임장'&&APT.some(a=>catalogId(a)===visitHome.home&&a.sg===visitHome.area&&(!visitHome.size||hasLinkedSize(a,visitHome.size)))?`<button type="button" class="planChecks" data-plan-checks data-plan-index="${i}" data-visit-home="${esc(visitHome.home)}" data-area="${esc(visitHome.area)}" aria-labelledby="${key}Check ${key}Title"><span id="${key}Check">방문 체크리스트 열기</span></button>`:''}
     </div>`
    }
-   return `<${tag} ${att} class="planRow${lone?' lone':''}"><span class="color${calTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':rec||ann?esc(v.place):(v.time||'종일')+' · '+(mine?'내 일정':pj('상대 일정'))}</small><strong>${esc(v.title)}</strong>${v.place&&!bare&&!rec&&!ann?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
+   return `<${tag} ${att} class="planRow${lone?' lone':''}"><span class="color${calTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':ann?gap(selected):rec?esc(v.place):(v.time||'종일')+' · '+(mine?'내 일정':pj('상대 일정'))}</small><strong>${esc(v.title)}</strong>${v.place&&!bare&&!rec&&!ann?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
   }).join('');
-  function dayLink(date,count,forward){
-   if(!date)return '';
-   const [year,month,day]=date.split('-').map(Number);
-   return `<button type="button" data-jump="${date}" data-direction="${forward?'next':'prev'}"><span>${forward?'다음':'이전'} 일정 · ${count}건</span><strong>${year}년 ${month}월 ${day}일 <em>(${WD[P(date).getDay()]})</em></strong><b aria-hidden="true">›</b></button>`
-  }
-  const neighbors=!agenda&&(earlier||later)
-   ?`<div class="planNeighbors">${dayLink(later,laterCount,true)}${dayLink(earlier,earlierCount,false)}</div>`:'';
+  const byDay=(p,q)=>p[0].localeCompare(q[0])||(p[1].time||'').localeCompare(q[1].time||''),soon=ahead.sort(byDay).slice(0,3),gone=agenda||soon.length>1?[]:behind.sort(byDay).slice(-2).reverse(),jumps=[...soon,...gone].map(x=>x[0]);
+  const near=(t,L)=>L.length?`<p class="planNearT" role="heading" aria-level="3">${t}</p><div class="planNeighbors">${L.map(([date,v])=>{const q=P(date);return `<button type="button" data-jump="${date}"><strong>${esc(v.title)}</strong><span>${q.getFullYear()!==y?q.getFullYear()+'년 ':''}${q.getMonth()+1}월 ${q.getDate()}일 (${WD[q.getDay()]}) · ${planSay(v.type)}</span><b>${gap(date)}</b></button>`}).join('')}</div>`:'';
+  const noLove=!(ourDates.values?.()||{}).love,neighbors=near('다가오는 날',soon)+near('지난 날',gone)+(noLove?'<button type="button" class="planLove" data-dates>사귄 날을 넣고 기념일 보기<i aria-hidden="true">›</i></button>':'');
   const canSave=planReady&&ready&&canWrite;
   box.innerHTML=head(ourW()+' 달력')+`<main class="planWrap">
     <div class="planBar"><button data-plan="prev" aria-label="이전 달" ${prefix==='1900-01'?'disabled':''}>‹</button><strong>${y}년 ${m+1}월</strong><button data-plan="next" aria-label="다음 달" ${prefix==='2199-12'?'disabled':''}>›</button><button data-plan="today">오늘</button></div>
@@ -8108,7 +8101,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
    }
    if(b.dataset.jump){
     e.stopPropagation();
-    if(!neighbors||!box.contains(b)||![earlier,later].includes(b.dataset.jump))return;
+    if(!neighbors||!box.contains(b)||!jumps.includes(b.dataset.jump))return;
     selected=b.dataset.jump;draw();
     const heading=find('.planDate strong');
     if(heading){
@@ -8124,7 +8117,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
    if(b.dataset.edit!==undefined){edit(list[+b.dataset.edit]);return}
    const k=b.dataset.plan;
    if(k==='back'){box.close();return}
-   if(k==='add'){edit();return}
+   if(k==='add'){const an=calMemory().find(([d,x])=>x.ann&&d===selected);edit(null,null,an?{day:selected,title:(an[1].item.title+' 데이트').slice(0,60)}:null);return}
    if(k==='today')selected=planToday();
    else if(k==='prev'||k==='next'){
     const month=m+(k==='next'?1:-1);
@@ -9234,7 +9227,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.701';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.702';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -26775,7 +26768,7 @@ html body #ourDates .dateStage span{display:grid;place-items:center;min-height:4
 html body #ourDates .dateStage input:checked+span{border:2px solid #243048;background:#243048;color:#fff}
 html body #ourDates .dateStage input:focus-visible+span{outline:3px solid #243048;outline-offset:2px}
 html body #ourDates .dateRow{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;align-items:center;gap:8px;font-weight:670}
-html body #ourDates .dateRow [data-put]{grid-column:2/4;background:#fff;border:1px dashed #a08f8f;font-weight:600}
+html body #ourDates .dateRow [data-put]{grid-column:2/4;background:#F4F3F1;border:0;font-weight:600}
 html body #ourDates .dateRow [data-wipe]{padding:8px 10px;font-weight:600}
 @media(max-width:370px){html body #ourDates .dateRow{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}html body #ourDates .dateRow>span{grid-column:1/3}html body #ourDates .dateRow [data-put]{grid-column:1/3}}
 html body #ourDates [role=status]{color:var(--sec-ink);font-weight:650}
