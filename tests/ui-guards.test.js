@@ -10,7 +10,7 @@ test('마이정보: 돈과 직장은 접힌 한 줄, 빈칸을 재촉하지 않�
   A.ok(!/미기입|빈칸 '|miTag|miCount|miSkip/.test(my.replace(/\/\/.*/g, '')));
   for (const t of ['직장과 출근길', '소득과 모은 돈', '청약통장', '신용점수', '내 보험', '가계부 · 목표 · 대출', '찾는 집 조건', '내 기본 조건', '기념일과 함께 보기 설정']) A.ok(my.includes(t), t);
   A.ok(my.includes('상대는 두 사람 합계만 볼 수 있어요') && my.includes('나만 볼 수 있어요'));
-  A.ok(html.indexOf("'</div>'+myMine()+") > 0, '내 기록과 찜이 먼저');
+  A.ok(html.indexOf("'</div>'+ourDates.mine()+myMine()+") > 0, '내 기록과 찜이 먼저');
 });
 
 test('청약 가점 계산기: 공식 문구와 84점 만점 안내', () => {
