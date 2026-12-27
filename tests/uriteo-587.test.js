@@ -179,7 +179,7 @@ test('기존 흐름 유지: 청약·마이정보 그대로 · 586의 3단 시트
   A.ok(html.includes("let RHPIN='',RHSH='mid'"));
   A.ok(html.includes('function rhSheetSet(stop)') && html.includes('function rhSheetDragBind()') && html.includes('class="rhPeek" id="rhSheetPeek"'));
   A.ok(html.includes('id="rhMyLoc"') && html.includes('data-rhmyll') && html.includes('function rhNearMyLocation()'));
-  A.ok(html.includes('const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
+  A.ok(html.includes('rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
   A.ok(html.includes('function rhTripHTML(x)') && html.includes('function rhTripLineDraw(id)'));
   A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;") && html.includes("renderApt();rhSheetSet('full');"));
   // 582·583 혜택·거리 필터도 남아 있다

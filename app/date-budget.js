@@ -192,7 +192,7 @@
     const free = Math.floor((p.budget - hi) / 1000) * 1000;
     if (left) left.cost.upTo = Math.max(0, free);
     return { ...p, sum: { lo, hi }, over: hi > p.budget, sure: lo > p.budget, left: Math.max(0, free),
-      ask: L.filter(c => c.by === 'ask').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') };
+      ask: L.filter(c => c.by === 'ask' && c.way !== 'car').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') };
   }
 
   // 5만 원보다 적으면 12,000원처럼, 많으면 7만 8천 원처럼 적는다. 낮은 값은 내리고 높은 값은 올려 천 원까지만 적는다.

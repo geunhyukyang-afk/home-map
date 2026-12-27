@@ -195,27 +195,38 @@ function copy(key){
   let P=null;const nm='uriteo-keep/'+key;
   const db=()=>P||=new Promise((go,no)=>{const q=indexedDB.open(nm,1);q.onupgradeneeded=()=>{q.result.createObjectStore('notes');q.result.createObjectStore('pics')};q.onsuccess=()=>{q.result.onversionchange=()=>{q.result.close();P=null};go(q.result)};q.onerror=q.onblocked=()=>{P=null;no(Error('device'))}});
   const run=async(s,mode,f)=>{const d=await db();return new Promise((go,no)=>{const t=d.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>go(q?.result);t.onabort=t.onerror=()=>no(t.error||Error('device'))})};
-  const get=(s,k)=>run(s,'readonly',o=>o.get(k)),keys=s=>run(s,'readonly',o=>o.getAllKeys()),put=(s,k,v)=>run(s,'readwrite',o=>o.put(v,k)),del=(s,k)=>run(s,'readwrite',o=>o.delete(k));
+  // 여럿을 쓸 때는 한 번에 묶는다. 하나씩 열고 닫으면 그때마다 화면이 멈칫한다.
+  const many=(s,f)=>run(s,'readwrite',o=>{f(o)});
+  // 어디까지 살펴봤는지 적어 두는 자리. 기록이 아니므로 셀 때 뺀다.
+  const LOOK='.look';
+  const get=(s,k)=>run(s,'readonly',o=>o.get(k)),keys=async s=>(await run(s,'readonly',o=>o.getAllKeys())).filter(k=>k!==LOOK),put=(s,k,v)=>run(s,'readwrite',o=>o.put(v,k)),del=(s,k)=>run(s,'readwrite',o=>o.delete(k));
   const pic=async p=>{const b=await get('pics',p).catch(()=>null);return b?.d instanceof Uint8Array?b64(b.d):''};
   const wipeNote=async(id,n)=>{for(const p of picsOf(n))await del('pics',p);await del('notes',id)};
   // 한 번에 max장까지만 받는다. 서버에 있는데 여기 없는 것만 받아 무료 조회 횟수를 아낀다.
-  async function sync(fdb,{uid,cid,members,alive,max=40,look=8,now=Date.now()}){
+  // pull: 사진 한 장만 따로 받는 길. rest: 손을 뗄 때까지 기다리는 일. 둘 다 없어도 돈다.
+  async function sync(fdb,{uid,cid,members,alive,max=40,look=8,now=Date.now(),pull=async p=>(await fdb.doc(p).get(SRV)).data()?.d,rest=async()=>{}}){
     const N=new Map(rows(await fdb.collection(at(cid)+'/comments').get(SRV)).filter(x=>members.includes(x.data.uid)).map(x=>[x.id,x.data])),gone=new Set((await fdb.collection(at(cid)+'/gone').get(SRV)).docs.map(d=>d.id)),lost=[];live(alive);
-    for(const id of await keys('notes')){
-      const old=await get('notes',id),now=N.get(id);live(alive);
+    const ids=await run('notes','readonly',o=>o.getAllKeys()),vals=await run('notes','readonly',o=>o.getAll()),was=new Map(ids.map((k,i)=>[k,vals[i]])),seen=was.get(LOOK);was.delete(LOOK);
+    for(const [id,old] of was){
+      const now=N.get(id);live(alive);
       if(now){const keep=new Set(picsOf(now));for(const p of picsOf(old))if(!keep.has(p))await del('pics',p);continue}
       // 지웠다는 표시가 있거나 떠난 사람의 것이면 여기서도 지운다. 표시 없이 없어진 것만 "사라진 것"이다.
       if(gone.has(id)||!members.includes(old?.uid))await wipeNote(id,old);else if(old.uid===uid)lost.push(id)
     }
+    // 글은 바뀐 것만 한 묶음으로 적는다.
+    const fresh=[];for(const [id,c] of N){const v=JSON.parse(JSON.stringify({...pack(c,c.uid===uid),uid:c.uid}));if(JSON.stringify(was.get(id))!==JSON.stringify(v))fresh.push([id,v])}
+    if(fresh.length){live(alive);await many('notes',o=>{for(const [id,v] of fresh)o.put(v,id)})}
     const have=new Set(await keys('pics'));let n=0,left=0;
-    for(const [id,c] of [...N].sort((a,b)=>(+b[1].at||0)-(+a[1].at||0))){
-      live(alive);await put('notes',id,JSON.parse(JSON.stringify({...pack(c,c.uid===uid),uid:c.uid})));
-      for(const p of picsOf(c)){if(have.has(p))continue;if(n>=max){left++;continue}n++;
-        const d=(await fdb.doc(at(cid)+'/pics/'+p).get(SRV)).data()?.d;live(alive);if(JPG.test(d||''))await put('pics',p,{d:bytes(d),at:now});else if(c.uid===uid)lost.push(id)}
+    for(const [id,c] of [...N].sort((a,b)=>(+b[1].at||0)-(+a[1].at||0)))for(const p of picsOf(c)){
+      if(have.has(p))continue;if(n>=max){left++;continue}n++;
+      await rest();live(alive);
+      const d=await pull(at(cid)+'/pics/'+p);live(alive);if(JPG.test(d||''))await put('pics',p,{d:bytes(d),at:now});else if(c.uid===uid)lost.push(id)
     }
-    // 화면은 이 사본을 먼저 보이므로, 서버에서 사진만 없어지면 눈치채지 못한다. 본 지 오래된 것부터 몇 장씩 서버에 있는지 본다.
-    const old=[];for(const [id,c] of N)if(c.uid===uid)for(const p of picsOf(c))if(have.has(p))old.push({id,p,at:(await get('pics',p))?.at||0});
-    await each(old.sort((a,b)=>a.at-b.at).slice(0,look),4,async x=>{const s=await fdb.doc(at(cid)+'/pics/'+x.p).get(SRV);live(alive);if(!s.exists)lost.push(x.id);else await put('pics',x.p,{...await get('pics',x.p),at:now})});
+    // 화면은 이 사본을 먼저 보이므로, 서버에서 사진만 없어지면 눈치채지 못한다. 지난번에 본 다음 것부터 몇 장씩 서버에 있는지 본다.
+    const old=[];for(const [id,c] of N)if(c.uid===uid)for(const p of picsOf(c))if(have.has(p))old.push({id,p});
+    old.sort((a,b)=>a.p<b.p?-1:1);const from=Math.max(0,old.findIndex(x=>x.p>(seen?.p||''))),turn=[...old.slice(from),...old.slice(0,from)].slice(0,look);
+    for(const x of turn){await rest();live(alive);if(!await pull(at(cid)+'/pics/'+x.p,true))lost.push(x.id)}
+    if(turn.length)await put('notes',LOOK,{p:turn.at(-1).p});
     return {got:n,left,lost:[...new Set(lost)]}
   }
   // 서버에서 사라진 내 기록과 사진을 이 휴대전화의 사본으로 다시 올린다.

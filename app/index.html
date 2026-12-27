@@ -1493,6 +1493,8 @@ main.wrap>#pendingNote{position:static;width:100%!important;margin:0 0 14px!impo
 @keyframes hcEnter{from{opacity:.9;transform:translateY(4px)}to{opacity:1;transform:none}}
 dialog[open],main>section[role=tabpanel]:not([hidden]){animation:hcEnter .135s cubic-bezier(.2,.8,.3,1)}
 .bnav button,.myHub button,.goRide,.hcrow{transition:transform .12s ease,background-color .13s}
+/* 손이 닿는 순간 바로 표시한다. 화면은 그 뒤에 바뀐다. */
+html[data-design] .bnav .tab:active:not(#_){color:var(--hc)!important}
 
 }
 html:has(dialog[open]){overflow:hidden}
@@ -1817,36 +1819,37 @@ html body #gate:has(> #bootOne){display:block;padding:0;overflow:hidden;backgrou
 #bootOne{max-width:640px;margin:0 auto;color:#243048;text-align:left;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 #bootOne>.bt{display:flex;align-items:center;gap:12px;height:68px;padding:0 20px;font-size:18px;font-weight:800}#bootOne>.bt img{width:40px;height:40px;border-radius:12px}
 #bootOne>.bf{display:flex;align-items:center;height:54px;margin:12px 20px 0;padding:0 16px;border-radius:14px;background:#F3F3F2;color:#667085;font-size:16px}#bootOne>.bk{height:57px}
-#gate #bootOne :is(div,span,p,b,small,img,button){border:0;box-shadow:none}#gate #bootOne .dOneP img{width:100%;height:100%;margin:0;border-radius:0;max-width:none}#gate #bootOne .dOneT>button{width:auto;margin:0;min-width:92px!important;padding:0 18px}#gate #bootOne .dOneP{min-width:0!important}#gate #bootOne .dOneT b{font-size:20px}
+#gate #bootOne :is(div,span,p,b,small,img,button){border:0;box-shadow:none}#gate #bootOne .dOneP img{width:100%;height:100%;margin:0;border-radius:0;max-width:none}#gate #bootOne .dOneP{min-width:0!important}#gate #bootOne button[data-on]{opacity:.55}#gate #bootOne .dSt0 h2{margin:0 0 4px;font-size:24px;line-height:32px}#gate #bootOne .dOneP{width:calc((100% - 40px)*.78);margin:45px 20px 0}#gate #bootOne .bh{margin:26px 20px 0;font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.02em;color:#243048}
+.dSt0{padding:18px 20px 0;color:#243048;text-align:left}.dSt0 h2,html[data-design] body #p-apt .dSt0 h2:not(#_):not(#__):not(#___){margin:0 0 4px;font-size:24px!important;line-height:32px!important;font-weight:800!important;letter-spacing:-.02em;color:#243048}.dSt0S,#gate #bootOne .dSt0S,html[data-design] body #p-apt .dSt0S:not(#_):not(#__):not(#___){margin:0 0 16px;font-size:15px!important;line-height:22px;color:#667085;font-weight:400}.dSt0B{display:flex;gap:8px}.dSt0B button,#gate #bootOne .dSt0B button,html[data-design] body #p-apt .dSt0B button:not(#_):not(#__):not(#___){flex:1 1 0;min-width:0!important;width:auto;height:50px;min-height:50px!important;margin:0;padding:0 4px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font:inherit;font-size:16px!important;font-weight:700!important}.dSt0B button+button,#gate #bootOne .dSt0B button+button,html[data-design] body #p-apt .dSt0B button+button:not(#_):not(#__):not(#___){background:#243048!important}
+.dSt0>small{display:block;margin:10px 0 22px;font-size:13px;line-height:18px;color:#667085}.dSt0T{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 10px}.dSt0T button,#gate #bootOne .dSt0T button,html[data-design] body #p-apt .dSt0T button:not(#_):not(#__):not(#___){display:block;width:100%;min-width:0!important;min-height:0!important;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:#243048!important;text-align:left;font:inherit}
+.dSt0T span{display:block;aspect-ratio:4/3;border-radius:14px;background:#F3F3F2;overflow:hidden}.dSt0T span.whole{border-radius:0}.dSt0T img,#gate #bootOne .dSt0T img{display:block;width:100%;height:100%;margin:0;border-radius:0;max-width:none;object-fit:cover}.dSt0T .whole img,#gate #bootOne .dSt0T .whole img{object-fit:contain}.dSt0T b,html[data-design] body #p-apt .dSt0T b:not(#_):not(#__):not(#___){display:block;margin:8px 0 0;font-size:17px!important;line-height:24px;font-weight:700}.dSt0T small,html[data-design] body #p-apt .dSt0T small:not(#_):not(#__):not(#___){display:block;font-size:13px!important;line-height:18px;color:#667085}
 .dOneP,html[data-design] body #p-apt .dOneP:not(#_):not(#__):not(#___){display:block;width:100%;aspect-ratio:4/3;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:#F3F3F2!important;overflow:hidden}
 .dOneP img{display:block;width:100%;height:100%;object-fit:cover}
-.dOneT{display:flex;align-items:center;gap:12px;padding:14px 20px 0}.dOneT>span{flex:1;min-width:0}.dOneT small{display:block;font-size:13px!important;line-height:18px;color:#667085}.dOneT b,html[data-design] body #p-apt .dOneT b:not(#_):not(#__):not(#___){display:block;font-size:20px!important;line-height:28px!important;font-weight:800!important;color:#243048;letter-spacing:-.02em;overflow-wrap:anywhere}
-.dOneT>button,html[data-design] body #p-apt .dOneT>button:not(#_):not(#__):not(#___){flex:none;width:auto;min-width:92px;height:48px;min-height:48px!important;padding:0 18px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font:700 16px/1 inherit;font-size:16px!important;font-weight:700!important}
 .dOneC,html[data-design] body #p-apt .dOneC:not(#_):not(#__):not(#___){margin:6px 20px 0!important;font-size:12px!important;line-height:18px!important;color:#667085}
 </style>
 <script>
-// 앱을 받는 몇 초 동안 빈 화면 대신 오늘의 한 곳을 먼저 보인다. 데이트 화면이 열릴 때만, 주소에 딸린 것이 없을 때만 한다.
-// 자료는 지난번에 본 동네의 것(hc-dayone), 없으면 날마다 바뀌는 서울 동네의 것이다. 누르면 앱이 열리자마자 그곳을 편다.
+// 앱을 받는 몇 초 동안 빈 화면 대신 곧 나올 화면의 맨 위를 먼저 보인다. 데이트 화면이 열릴 때만, 주소에 딸린 것이 없을 때만 한다.
+// 동네를 고른 사람에게는 오늘 짠 코스(hc-dayone), 처음 온 사람에게는 동네 고르기다. 누른 것은 앱이 열리자마자 이어서 한다.
 (()=>{
  try{
   if(window.claude||location.search||location.hash)return;
   const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},v=L('hc-avw'),left=Number(localStorage.getItem('izip-left'))||0,idle=!sessionStorage.getItem('izip-on')&&left&&Date.now()-left>18e5;
   if((L('hc-tab')||'apt')!=='apt'||!idle&&v&&(v!=='list'||L('hc-uhou')||L('hc-aseg')))return;
   const T=idle&&Array.isArray(L('hc-tabs'))?L('hc-tabs'):[];if(T.length&&['map','feed','home'].some(k=>T.filter(x=>x===k).length>=6))return;
-  const day=Math.floor((Date.now()+324e5)/864e5),was=L('hc-dayone'),spot=L('uriteo-date-spot');
-  const show=(town,p)=>{
-   const g=document.getElementById('gate');if(!p||!g||g.hidden||!g.querySelector('#hcBoot')||!/^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(p[2]))return;
-   const d=document.createElement('div'),e=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};d.id='bootOne';
-   const top=e('div','bt'),lg=e('img'),im=e('img'),ph=e('button','dOneP'),t=e('div','dOneT'),s=e('span'),b=e('button','','보러 가기');
-   lg.src='icons/apple-180-brand-v66.png';lg.alt='';top.append(lg,e('span','','우리터'));im.src=p[2];im.alt=p[1];im.referrerPolicy='no-referrer';im.onerror=()=>d.remove();ph.type=b.type='button';ph.append(im);
-   s.append(e('small','','오늘의 한 곳 · '+town),e('b','',p[1]));t.append(s,b);
-   ph.onclick=b.onclick=()=>{window.hcBootTap=p[0];b.textContent='여는 중'};
-   d.append(top,e('div','bf','장소, 동네, 음식 검색'),e('div','bk'),ph,t,e('p','dOneC','사진 한국관광공사'));g.append(d)
-  };
-  if(was&&Array.isArray(was.L)&&was.L.length&&spot&&was.k===spot.sd+spot.sg+(spot.n||'')){show(was.town,was.L[day%was.L.length]);return}
-  if(spot)return;
-  const N=['서울숲','연남동','북촌','석촌호수'][day%4];
-  fetch('facts/tour/first.json').then(r=>r.json()).then(j=>{const A=j[N]||[],r=A[Math.floor(day/4)%A.length];if(r)show(N,['t'+r[0],r[1],r[6]])}).catch(()=>{})
+  const day=new Date(Date.now()+324e5).toISOString().slice(0,10),was=L('hc-dayone'),spot=L('uriteo-date-spot'),g=document.getElementById('gate');if(!g||g.hidden)return;
+  const d=document.createElement('div'),e=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;if(t==='button')n.type='button';return n},OK=u=>/^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(u);d.id='bootOne';
+  const img=(u,n)=>{const i=e('img');i.src=u;i.alt=n;i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();return i},tap=(b,v)=>{b.onclick=()=>{window.hcBootTap=v;d.querySelectorAll('[data-on]').forEach(x=>x.removeAttribute('data-on'));b.dataset.on='1'}};
+  const top=e('div','bt'),lg=e('img');lg.src='icons/apple-180-brand-v66.png';lg.alt='';top.append(lg,e('span','','우리터'));d.append(top,e('div','bf','장소, 동네, 음식 검색'));
+  if(spot){
+   if(!was||was.v!==2||was.k!==spot.sd+spot.sg+(spot.n||''))return;
+   const on=was.day===day,box=e('button','dOneP');d.append(e('div','bk'),e('h2','bh',on?was.t:'오늘의 '+was.town+' 코스'),box);if(on&&OK(was.pic))box.append(img(was.pic,was.name));box.setAttribute('aria-label',on?was.name:was.town);tap(box,'course')
+  }else{
+   const h=e('div','dSt0'),row=e('div','dSt0B'),a=e('button','','내 위치로 보기'),b=e('button','','동네 직접 선택'),ul=e('div','dSt0T');tap(a,'loc');tap(b,'area');row.append(a,b);
+   h.append(e('h2','','오늘 어디서 만날까요?'),e('p','dSt0S','동네를 고르면 하루 코스를 바로 보여 드려요'),row,e('small','','정확한 위치는 저장하지 않아요'),ul);d.append(h);
+   ['서울숲','연남동','북촌','석촌호수'].forEach((n,i)=>{const t=e('button'),p=e('span');t.append(p,e('b','',n),e('small','','서울'));tap(t,i);ul.append(t)});
+   fetch('facts/tour/towns.json').then(r=>r.json()).then(j=>{[...ul.children].forEach(t=>{const x=j[t.querySelector('b').textContent];if(x&&OK(x[2])){if(x[1]===3)t.firstChild.className='whole';t.firstChild.append(img(x[2],x[0]))}})}).catch(()=>{})
+  }
+  g.append(d)
  }catch(e){}
 })();
 </script>
@@ -2270,7 +2273,22 @@ window.alert=m=>{
   }
   // 휴지통, 파일로 받기, 이 휴대전화의 사본.
   let keepUi=null;
-  const KEEP=()=>keepUi||=HcKeepUi.make({fdb,at:()=>!GUEST&&ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID,members:CPL?.members||[ME.uid]}:null,name:u=>window.X_nm?.(u)||'',toast:(m,g)=>window.X_toast?.(m,g),ask:(a,b)=>window.X_ask(a,b)});
+  const KEEP=()=>keepUi||=HcKeepUi.make({fdb,at:()=>!GUEST&&ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID,members:CPL?.members||[ME.uid]}:null,name:u=>window.X_nm?.(u)||'',toast:(m,g)=>window.X_toast?.(m,g),ask:(a,b)=>window.X_ask(a,b),pull:(p,look)=>picGet(p,look)});
+  // 사진 한 장은 따로 받는다. 글을 실시간으로 받는 길로 큰 사진을 함께 받으면 받을 때마다 앞서 받은 것까지 다시 읽어 화면이 멈춘다.
+  // 저장 규칙과 읽기 횟수는 같다. 이 길이 안 되면 전에 쓰던 길로 받고, 없다는 답도 그 길로 한 번 더 확인한다. look이면 있는지만 본다.
+  async function picGet(path,look){
+    const u=auth.currentUser,db1=fdb;
+    try{
+      if(GUEST||!u?.getIdToken)throw 0;
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/'+path+'?mask.fieldPaths='+(look?'uid':'d'),{headers:{Authorization:'Bearer '+await u.getIdToken()},cache:'no-store'});
+      if(!r.ok)throw 0;
+      const f=(await r.json()).fields||{};if(look)return true;
+      const d=f.d?.stringValue;if(d)return d
+    }catch{}
+    if(auth.currentUser!==u||fdb!==db1)throw Error('session');
+    const s=await db1.doc(path).get({source:'server'});return look?s.exists:s.data()?.d
+  }
+  window.hcPic=id=>!GUEST&&ME?.uid&&CID&&/^[a-z0-9]{6,40}$/.test(id)?picGet('couples/'+CID+'/pics/'+id):null;
   window.hcKeep=()=>!GUEST&&ME?.uid&&CID?KEEP():null;
   addEventListener('couple-ready',()=>setTimeout(()=>window.hcKeep()?.sync(),9000),{once:true});
   // 댓글도 상대가 그대로인지 확인한 뒤 한 번에 넣는다. 쓸 수 있는 양이 차면 기다리지 않고 바로 알린다.
@@ -4041,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.636.0f4d4fb066b9';
+  const installed='v105.638.c04608ccbc32';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9132,7 +9150,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.636';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.638';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12441,14 +12459,15 @@ function tripPaint(fit){
 }
 // 가는 길: 한 사람이 그 집에서 직장까지 가는 길을 지도와 함께 본다. 고른 길은 짙게, 나머지는 옅게 그린다.
 let tripGoes=null;
-function openGo(n,ll,j){
- $('tripDlg')?.remove();tripGoes={n,ll,j,way:tripByNow(),at:0};
+function openGo(n,ll,j,way=tripByNow()){
+ $('tripDlg')?.remove();tripGoes={n,ll,j,way,at:0};
  const d=document.createElement('dialog');d.id='tripDlg';d.setAttribute('aria-labelledby','goTitle');d.innerHTML='<header><h2 id="goTitle">가는 길</h2><button type="button" class="x" data-goshut aria-label="닫기">×</button></header><div class="goEnds"><p><small>출발</small><b>'+esc(n)+'</b></p><p><small>도착</small><b>'+esc(j.to)+'</b></p></div><div class="goWays" role="group" aria-label="무엇을 타고"></div><div class="goMap" aria-hidden="true"></div><div class="goList"></div>';
  d.onclose=()=>{d.remove();tripGoes=null};d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-goshut]'))d.close()});
- document.body.append(d);d.showModal();browseTrail.modal(d,()=>openGo(n,ll,j));goPaint();
- for(const way of ['transit','car','walk'])Trip.get(way,ll,j.ll,j.clock).then(()=>{if(tripGoes?.j===j)goPaint(way)})
+ document.body.append(d);d.showModal();browseTrail.modal(d,()=>openGo(n,ll,j,way));goPaint();
+ for(const way of ['transit','car','walk'])Trip.get(goWay(way),ll,j.ll,j.clock).then(()=>{if(tripGoes?.j===j)goPaint(way)})
 }
-const goLook=way=>Trip.look(way,tripGoes.ll,tripGoes.j.ll,tripGoes.j.clock);
+// 코스처럼 떠나는 시각이 없는 길(now)은 차도 지금 기준으로 묻는다.
+const goWay=(way,j=tripGoes?.j)=>way==='car'&&j?.now?'road':way,goLook=way=>Trip.look(goWay(way),tripGoes.ll,tripGoes.j.ll,tripGoes.j.clock);
 const goCar=x=>[...new Map(x.cars.map(c=>[c.n,c])).values()];
 const goIcon={WALKING:'걷기',BUS:'버스',SUBWAY:'지하철'};
 // 길 하나를 걷기, 버스, 지하철의 길이만큼 나눈 띠
@@ -12464,14 +12483,14 @@ function goPaint(only){
  if(only&&only!==g.way)return;
  const v=goLook(g.way),R=g.way==='transit'?(v?.routes||[]):g.way==='car'&&v?.routes?.length?v.routes:v?[v]:[];
  d.querySelector('.goList').innerHTML=!v?'<p class="nt">'+(v===null?(g.way==='walk'?'걸어서 갈 수 있는 길을 찾지 못했어요.':TRIPWAY[g.way]+' 길을 받지 못했어요. 잠시 뒤 다시 열어 주세요.'):'가는 길을 찾고 있어요.')+'</p>':
-  R.map((x,i)=>{const on=i===g.at;return '<article class="goOne" data-on="'+on+'">'+(R.length>1?'<button type="button" data-gopick="'+i+'" aria-expanded="'+on+'">':'<div>')+'<strong>'+hm(x.min)+'</strong>'+(R.length>1?(x.name?'<em>'+esc(x.name)+'</em>':i===0?'<em>가장 빨라요</em>':''):'')+'<small>'+tripMore(g.way,x)+'</small>'+(x.steps?goBar(x)+'<span class="goCars">'+x.steps.filter(y=>y.type!=='WALKING').map(y=>'<i class="'+y.type.toLowerCase()+'">'+esc(goCar(y).slice(0,2).map(c=>c.n).join(', '))+(goCar(y).length>2?' 외 '+(goCar(y).length-2):'')+'</i>').join('')+'</span>':'')+(R.length>1?'</button>':'</div>')+(on&&x.steps?'<ol>'+x.steps.filter(y=>y.sec>0).map(goStep).join('')+'</ol>'+(x.rest>1?'<p class="nt">기다리는 시간 등 약 '+x.rest+'분이 더해져 있어요.</p>':''):'')+'</article>'}).join('')+'<p class="nt">'+(g.way==='car'?clockSay(g.j.clock)+' 예상':'지금 기준 예상')+' · 카카오</p>';
+  R.map((x,i)=>{const on=i===g.at;return '<article class="goOne" data-on="'+on+'">'+(R.length>1?'<button type="button" data-gopick="'+i+'" aria-expanded="'+on+'">':'<div>')+'<strong>'+hm(x.min)+'</strong>'+(R.length>1?(x.name?'<em>'+esc(x.name)+'</em>':i===0?'<em>가장 빨라요</em>':''):'')+'<small>'+tripMore(g.way,x)+'</small>'+(x.steps?goBar(x)+'<span class="goCars">'+x.steps.filter(y=>y.type!=='WALKING').map(y=>'<i class="'+y.type.toLowerCase()+'">'+esc(goCar(y).slice(0,2).map(c=>c.n).join(', '))+(goCar(y).length>2?' 외 '+(goCar(y).length-2):'')+'</i>').join('')+'</span>':'')+(R.length>1?'</button>':'</div>')+(on&&x.steps?'<ol>'+x.steps.filter(y=>y.sec>0).map(goStep).join('')+'</ol>'+(x.rest>1?'<p class="nt">기다리는 시간 등 약 '+x.rest+'분이 더해져 있어요.</p>':''):'')+'</article>'}).join('')+'<p class="nt">'+(g.way==='car'&&!g.j.now?clockSay(g.j.clock)+' 예상':'지금 기준 예상')+' · 카카오</p>';
  goDraw(R)
 }
 function goDraw(R){
  const el=$('tripDlg').querySelector('.goMap'),k=window.kakao?.maps,g=tripGoes;el.hidden=!k||!R.length;if(el.hidden)return;
  const at=p=>new k.LatLng(...p),box=new k.LatLngBounds();
  if(!g.map){g.map=new k.Map(el,{center:at(g.ll),level:7,draggable:true,scrollwheel:PINCH()});
-  for(const [p,t] of [[g.ll,'집'],[g.j.ll,'도착']]){const o=document.createElement('span');o.className='goPin';o.textContent=t;new k.CustomOverlay({map:g.map,position:at(p),content:o,yAnchor:.5,zIndex:3})}}
+  for(const [p,t] of [[g.ll,g.j.now?'출발':'집'],[g.j.ll,'도착']]){const o=document.createElement('span');o.className='goPin';o.textContent=t;new k.CustomOverlay({map:g.map,position:at(p),content:o,yAnchor:.5,zIndex:3})}}
  for(const l of g.lines||[])l.setMap(null);
  g.lines=R.map((x,i)=>[x,i===g.at]).sort((a,b)=>a[1]-b[1]).filter(([x])=>x.path.length).map(([x,on])=>{const path=[g.ll,...x.path,g.j.ll].map(at);if(on)for(const p of path)box.extend(p);return new k.Polyline({map:g.map,path,strokeColor:on?'#FF6B3D':'#8B95A1',strokeWeight:on?7:3,strokeOpacity:on?.95:.45,strokeStyle:'solid'})});
  if(!box.isEmpty?.())g.map.setBounds(box,24,24,24,24)
@@ -16320,7 +16339,8 @@ const rhMonthDay=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return (
 const rhStarsHTML=rt=>{const n=RH.normRating?RH.normRating(rt):0;let h='';for(let i=1;i<=5;i++)h+='<i aria-hidden="true" class="'+(n>=i?'on':n>=i-.5?'half':'')+'">★</i>';return '<span class="rhStarsV" role="img" aria-label="별점 '+(n||0)+'점">'+h+'</span>'};
 const usSeg=on=>'<div class="usSeg" role="group" aria-label="기록과 찜">'+[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']].map(([k,t])=>k==='fav'?'<button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">'+t+'</button>':on==='fav'?'<button type="button" data-hub="talk">'+t+'</button>':'<button type="button" data-rhseg="'+k+'" aria-pressed="'+(on===k)+'">'+t+'</button>').join('')+'</div>';
 // 사진 수에는 제한을 두지 않는다. USPIC은 사진 한 장을 줄이는 크기(글자 수)다.
-const USPIC=170000,usCache=new Map();
+// 받은 사진은 최근 300장만 들고 있는다. 다 들고 있으면 휴대전화 기억 공간이 차서 느려진다. 빠진 것은 사본에서 다시 읽는다.
+const USPIC=170000,usCache=new class extends Map{set(k,v){this.delete(k);super.set(k,v);if(this.size>300)this.delete(this.keys().next().value);return this}};
 let USD=null,usMore=20,usAsk=0,usFindT=0;
 // 새로 쓰던 것(USN)은 다른 기록을 고치는 동안에도 남겨 둔다. 고치던 것이 새 기록으로 잘못 저장되지 않게 자리를 나눈다.
 let USN=null,USKEPT='',USHOLD=null; // USKEPT: '' 없음, wait 담는 중, ok 담김, no 못 담음
@@ -16344,7 +16364,7 @@ const usSee=window.IntersectionObserver?new IntersectionObserver(L=>{for(const e
 async function usLoad(img){
  const box=img.closest('[data-shot]')||img,id=box.dataset.shot||img.dataset.shotid,store=db;if(!id||!store)return;
  try{
-  const d=await window.hcKeep?.()?.pic(id)||(await store.doc('pics/'+id).get()).data()?.d;
+  const d=await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
   if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
   if(store!==db)return;
   usCache.set(id,d);for(const x of document.querySelectorAll('[data-shot="'+id+'"] img,img[data-shotid="'+id+'"]')){x.onload=null;x.src=d}
@@ -16937,7 +16957,8 @@ function rhProject(items,W,H){
  const s=Math.min(dx>1e-6?iw/dx:Infinity,dy>1e-6?ih/dy:Infinity);
  return items.map(x=>({x:Math.round(W/2+(x.ll[1]-cx)*cos*s),y:Math.round(padTop+ih/2-(x.ll[0]-cy)*s)}));
 }
-const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{return null}};
+// 다녀온 곳인지는 기록이 바뀔 때만 다시 찾는다.
+const rhSeenAt=new WeakMap(),rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{}rhSeenAt.set(x,{c:comments,n:comments.length,v});return v};
 function rhNearPinsHTML(items){
  return items.map(x=>{const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),vis=!!rhNearVisited(x);
   return '<button type="button" class="rhNPin'+(on?' sel':'')+(x.no?' num':vis?' visited':'')+'" data-rhnp="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+(vis?' · 다녀옴':'')+' 핀" style="--fc:'+col+'"><i aria-hidden="true">'+(x.no||(vis?'★':''))+'</i><b class="rhNPinLab">'+esc(x.name)+'</b></button>'}).join('');
@@ -17059,6 +17080,14 @@ function rhMiniKakao(area,cv){
    else if(recLL.length===1){map.setCenter(new kk.LatLng(recLL[0][0],recLL[0][1]));map.setLevel(4)}
    else{map.setCenter(new kk.LatLng(centerLL[0],centerLL[1]));map.setLevel(5)}
   }
+  // 지도를 끄는 동안에는 핀 묶음을 통째로 함께 밀고, 멈춘 뒤에 한 번만 자리를 다시 잡는다.
+  let spot=null;
+  const slide=()=>{try{
+   if(!area.isConnected||RHMINIK?.map!==map)return;
+   if(!spot||map.getLevel()!==spot.lv){place();return}
+   const q=map.getProjection().containerPointFromCoords(spot.ll);
+   pinsBox.style.transform='translate3d('+(q.x-spot.x)+'px,'+(q.y-spot.y)+'px,0)';
+  }catch{}};
   const place=()=>{try{
    if(!area.isConnected||RHMINIK?.map!==map)return;
    const pr=map.getProjection(),W=cv.clientWidth,H=cv.clientHeight;
@@ -17066,7 +17095,9 @@ function rhMiniKakao(area,cv){
    const list=nearMode?RHNEAR.items.map(x=>[x.lat,x.lng]):rhPinnable().map(rhCoords);
    const sel=nearMode?'[data-rhnp]':'.rhPin';
    const els=[...pinsBox.querySelectorAll(sel)];
-   const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-12&&q.x<W+12&&q.y>4&&q.y<H+30;return q});
+   const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-160&&q.x<W+160&&q.y>-160&&q.y<H+160;return q});
+   const c0=map.getCenter(),p0=pr.containerPointFromCoords(c0),tall=els[0]?.offsetHeight||34;
+   spot={ll:c0,x:p0.x,y:p0.y,lv:map.getLevel()};pinsBox.style.transform='';pinsBox.style.opacity='';
    const hide=new Set();
    if(nearMode){
     // v105.584 겹칠 때는 고른 핀 → 다녀온 곳 ★ 핀 → 나머지 순으로 보인다.
@@ -17076,12 +17107,12 @@ function rhMiniKakao(area,cv){
    els.forEach((b,i)=>{
     const q=pts[i];if(!q){b.hidden=true;return}
     b.hidden=false;b.style.left=q.x+'px';b.style.top=q.y+'px';b.style.visibility=q.ok&&!hide.has(i)?'visible':'hidden';
-    b.classList.toggle('low',q.y-(b.offsetHeight||34)<64);
+    b.classList.toggle('low',q.y-tall<64);
    });
    if(nearMode)rhMapSearchCheck();
   }catch{}};
   RHMINIK.place=place;
-  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',place)}
+  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',slide);kk.event.addListener(map,'zoom_start',()=>{pinsBox.style.opacity='0';setTimeout(place,900)})}
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
   if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
@@ -17770,6 +17801,7 @@ document.addEventListener('click',e=>{
   b.disabled=true;put(on);
   store.doc('comments/'+c.id).update({['like.'+uid]:on?Date.now():0}).catch(()=>{put(!on);toast('좋아요를 누르지 못했어요. 잠시 뒤 다시 눌러 주세요.')}).finally(()=>{b.disabled=false});return}
  if(b.dataset.shot){const id=b.dataset.shot;
+  {const im=b.querySelector('img');if(!usCache.has(id)&&/^data:image\/jpeg/.test(im?.src||''))usCache.set(id,im.src)}
   if(!usCache.has(id)){b.classList.remove('miss');usLoad(b.querySelector('img'));return}
   const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');const own=comments.find(c=>usPics(c).includes(id)),L=b.closest('#usG')?usSeq(usDraft()).filter(x=>!x.startsWith('data:')):own?usPics(own):[id];
   g.innerHTML='<button type="button" aria-label="닫기">×</button><div class="usBigRow">'+L.map(k=>'<div><img alt="기록 사진" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>';
@@ -19537,7 +19569,9 @@ function dNearPhoto(h){
 }
 // 밥, 차, 나들이를 한 번에 찾아 오늘의 코스와 줄을 만든다. 결과는 저장하지 않는다.
 function dLoad(){
- const {ll}=dHere();if(!ll){Object.assign(DPK,{key:'',status:'none',by:{},list:[],at:0});return}
+ const {ll,src}=dHere();
+ // 동네를 고르기 전에는 아무 곳도 찾거나 권하지 않는다.
+ if(!ll||src==='start'){Object.assign(DPK,{key:'',status:'none',by:{},all:{},list:[],at:0,pics:null,clips:null});return}
  const key=ll.map(x=>(+x).toFixed(3))+'|'+planToday();
  if(DPK.key===key)return;
  Object.assign(DPK,{key,status:'loading',by:{},all:{},list:[],at:0});
@@ -19565,16 +19599,17 @@ function dMedia(key,ll){
  M.clips(dClipKey(ll)).then(c=>{if(c.list.length)put('clips',c)}).catch(()=>{});
 }
 // 오늘의 코스: 짜 둔 코스가 있으면 그것을, 없으면 자주 가는 순서(없으면 밥, 차, 나들이)대로 가까운 곳을 잇는다. 한 건물에 겹치지 않게 조금 떨어진 곳부터 고른다.
-// 추천 코스에는 위에 크게 보인 오늘의 한 곳을 넣어, 사진과 코스가 이어지게 한다.
-function dAuto(){const O=dOrder(),o=dOneOf();return o&&o.p.dist<=2500&&O.some(s=>s.c==='date')?dcPick(O,[{c:'date',w:o.p.name,ll:[o.p.lat,o.p.lng]}],o.p):dcPick(O)}
-function dCourse(){return DPK.status==='ok'?dcMine()||dbCourse()||dcLink(dAuto()):[]}
+const dAuto=()=>dcPick(dOrder());
+// 예산에 맞추는 동안에는 다른 코스를 잠깐 보였다가 바꾸지 않는다.
+const dbWait=()=>!!(window.DateBudget&&dbWon()&&DPK.status==='ok'&&!dcMine()&&!dbPlan());
+function dCourse(){return DPK.status==='ok'&&!dbWait()?dcMine()||dbCourse()||dcLink(dAuto()):[]}
 const dTownsHTML=()=>'<div class="dTowns">'+DTOWNS.map((t,i)=>'<button type="button" data-dtown="'+i+'"><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('')+'</div>';
 // ── 예산으로 짜는 코스 ── 값과 시간은 date-budget.js가 셈한다. 고른 예산만 이 기기에 둔다.
 const DBU={key:'',data:null,plan:null,at:''};
 const DBSD={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'전남광주통합특별시',전남:'전남광주통합특별시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
 // 날짜가 정해진 공휴일과 2027년 음력 명절. 이날은 쉬는 요일만으로 문을 연다고 말하지 않는다.
 const DBHOL=/-(01-01|03-01|05-05|06-06|08-15|10-03|10-09|12-25)$|^2027-(02-0[6-9]|05-13|09-1[4-6])$/;
-const dbWon=()=>{const b=+store.get('hc-dbud',0);return window.DateBudget?.TIERS.includes(b)?b:0};
+const dbWon=()=>{const b=+store.get('hc-dbud',100000);return window.DateBudget?.TIERS.includes(b)?b:0};
 function dbArea(){
  let sd='',sg='';const s=dHere().src==='area'?dSpot():null;if(s){sd=s.sd;sg=s.sg}else{const k=dClipKey(dHere().ll);for(const [d,v] of Object.entries(NAT?.d||{}))if(v.sg?.[k]){sd=d;sg=k;break}}
  const f=DBSD[String(sd).slice(0,2)]||'',n=String(NAT?.d?.[sd]?.sg?.[sg]?.[0]||'').split(' ')[0];return f&&f+' '+(f===DBSD.세종?f:n)
@@ -19586,11 +19621,11 @@ function dbWhen(){
 }
 function dbPlan(){
  const b=dbWon();if(!b||DPK.status!=='ok'||DPK.pics===null)return null;
- const w=dbWhen(),key=[DPK.key,b,DPK.at,w.iso,w.start,!!DPK.pics].join('|');if(DBU.at===key)return DBU.plan;
+ const w=dbWhen(),car=dWay()==='car',key=[DPK.key,b,DPK.at,w.iso,w.start,!!DPK.pics,car].join('|');if(DBU.at===key)return DBU.plan;
  if(DBU.key!==DPK.key){DBU.key=DPK.key;DBU.data=null;const k=DPK.key;DateBudget.load(dbArea()).then(d=>{if(DBU.key!==k)return;DBU.data=d;DBU.at='';dPaint()}).catch(()=>{if(DBU.key===k){DBU.data={};DBU.at='';dPaint()}})}
  if(!DBU.data)return null;
  const T=DPK.pics?.date||[],K=c=>(DPK.all?.[c]||[]).map(x=>({...x,road:x.addr})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)).map(plOfTour),had=new Set(near.map(x=>x.name));
- const go=date=>{const P=DateBudget.plan({budget:b,...w,turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
+ const go=date=>{const P=DateBudget.plan({budget:b,...w,...(car?{car:{}}:{}),turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
  // 사진이 있는 곳부터 짜 보고, 하루가 덜 차면 카카오에서 찾은 나들이 곳까지 넣는다.
  let P=near.length>2?go(near):null;if(n(P)<4){const Q=go([...near,...K('date').filter(x=>!had.has(x.name))]);if(!P||n(Q)>n(P))P=Q}
  DBU.at=key;return DBU.plan={...P,when:w}
@@ -19598,7 +19633,9 @@ function dbPlan(){
 function dbCourse(){
  const P=dbPlan();if(!P?.ok)return null;
  const L=dcLink(P.stops.map(s=>s.x.tour?{c:'date',w:s.x.name,ll:[s.x.lat,s.x.lng],tm:DateBudget.clock(s.at)}:{c:s.c,id:s.x.id,tm:DateBudget.clock(s.at)}));
- return L.length===P.stops.length?L.map((k,i)=>({...k,b:P.stops[i]})):null
+ if(L.length!==P.stops.length)return null;
+ // 실제 걷는 시간을 받았으면 도착 시각을 그만큼 늦춘다. 머무는 시간은 줄이지 않는다.
+ let end=0;return L.map((k,i)=>{const b=P.stops[i],v=i&&dLegOf(L[i-1].x,k.x)?.v,at=i?Math.max(b.at,Math.ceil((end+(v?v.min:b.hop.min))/5)*5):b.at;end=at+b.stay;return {...k,b,tm:DateBudget.clock(at)}})
 }
 const dbMin=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60?(m>=60?' ':'')+m%60+'분':'');
 function dbHTML(){
@@ -19606,27 +19643,60 @@ function dbHTML(){
  const b=dbWon(),P=b?dbPlan():null,B=DateBudget,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
  return '<div class="dBud"><b>둘이 쓸 돈</b><div role="group" aria-label="둘이 쓸 돈">'+B.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===b)+'">'+t/1e4+'만원</button>').join('')+'</div></div>'+
   (!b?'':!P?'<p class="dBudS" role="status">예산에 맞추는 중</p>':!P.ok?'<p class="dBudS" role="status">이 동네에서는 예산에 맞는 코스를 못 찾았어요. 아래는 가까운 곳으로 모은 코스예요.</p>':
-   '<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'지금은 늦어서 내일 낮 12시 코스예요 · ':'')+'두 사람 기준 · 오가는 교통비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함'+'</small></div>')
+   '<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'지금은 늦어서 내일 낮 12시 코스예요 · ':'')+'두 사람 기준 · '+(P.move.way==='car'?'기름값과 주차비는 빠져 있어요':'집에서 오가는 버스·지하철비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함')+'</small></div>')
 }
 // 값의 출처와 기준. 접지 않고 코스 바로 아래에 둔다.
 function dbFrom(){
  const P=dbWon()&&!dcMine()?dbPlan():null;if(!P?.ok)return '';const B=DateBudget,by=new Set(P.stops.map(s=>s.cost.by));
- return '<p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'','교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':''].filter(Boolean).map(esc).join(' · ')+'</p>'
+ return '<p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'',P.move.way==='car'?'':'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':''].filter(Boolean).map(esc).join(' · ')+'</p>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
 const dKind=x=>x.off?'':String(x.catShort||'').split(',')[0]||(DCK[x.group]||RH.groupName(x.group));
 function dCard(){
- const P=DPK,h=dHere();
+ const P=DPK,h=dHere();if(h.src==='start')return '';
  const C=dCourse();
  if(!C.length){
-  const wait=P.status==='loading';
+  const wait=P.status==='loading'||dbWait();
   return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
  const mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
- return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine||dbWon()?'':'<p class="dWhy1">'+(h.src==='start'?'매일 한 동네씩 골라 드려요':mwWhy()||(h.src==='geo'?'내 주변':'이 동네')+'에서 서로 가까운 곳만 모았어요')+'</p>')+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
-  dbHTML()+'<ol class="dStops">'+C.map(({c,x,m,f,tm,b},i)=>{const m1=dMine(x),p=x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c]),sub=esc([dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',i&&m?(b?'':f+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10))):!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(b?'<small class="dCost">'+esc((b.cost.hi>0?'둘이 ':'')+DateBudget.say(b.cost))+'</small>':'')+'</span>';return '<li>'+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+(m1?'<span class="dlP">'+dShot(m1)+'</span>':p?DateMedia.photo(p):'<em class="mGo" aria-hidden="true"></em>')+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+'</ol>'+dbFrom()+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+(C.some(({c,x})=>x.id&&window.DateMedia?.match(x,DPK.pics?.[c]))?'<p class="dWhy">사진 한국관광공사</p>':'')+
-  '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 만들기</button><button type="button" class="dGo" data-dsend>코스 공유</button></div><button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button></div>'
+ return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine?'':'<p class="dWhy1">'+esc(mwWhy()||(h.src==='geo'?'내 주변':h.name)+'에서 서로 가까운 곳만 이었어요')+'</p>')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
+  dbHTML()+dWayHTML(C)+'<ol class="dStops">'+C.map(({c,x,f,tm,b},i)=>{const sub=esc([dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(b?'<small class="dCost">'+esc((b.cost.hi>0?'둘이 ':'')+DateBudget.say(b.cost))+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+'</ol>'+dbFrom()+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+
+  '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div>'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'</div>'
 }
+// 코스의 사진을 맨 위에 크게 늘어놓는다. 그 장소의 사진이 있는 곳만 싣고, 없으면 아래 지도가 대신한다. 사진 위에는 아무것도 얹지 않는다.
+function dPics(C){
+ const L=C.map(({c,x},i)=>({x,i,m:dMine(x),p:x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])})).filter(o=>o.m||o.p);
+ return L.length?'<ul class="dPh'+(L.length>1?'':' one')+'">'+L.map(o=>'<li><button type="button" data-dcmap="'+o.i+'">'+(o.m?'<span class="dmPic">'+dShot(o.m)+'</span>':DateMedia.photo(o.p))+'<b>'+(o.i+1)+' · '+esc(o.x.name)+'</b></button></li>').join('')+'</ul>'+(L.some(o=>!o.m)?'<p class="dWhy">사진 한국관광공사</p>':''):''
+}
+// ── 코스 구간의 이동 ── 가까우면 걷기, 멀면 버스·지하철이나 차. 카카오 길찾기의 실제 길이고, 못 받으면 직선거리라고 적는다.
+// 화면에 보이는 코스의 구간마다 하나씩만 묻는다. 나머지 둘은 누른 때 묻는다. 받은 값은 저장하지 않는다(Trip이 30분만 기억).
+const dWay=()=>store.get('hc-dway','ride')==='car'?'car':'ride',dLL=x=>x&&x.lat!=null?[+x.lat,+x.lng]:null;
+function dLegOf(a,b,by=dWay()){
+ const p=dLL(a),q=dLL(b);if(!p||!q)return null;const m=RH.crowMeters(p,q),way=m<=(by==='car'?500:1200)?'walk':by==='car'?'road':'transit';
+ return {p,q,m,way,v:window.Trip?.look(way,p,q)||null}
+}
+const DLEG={walk:'걸어서',transit:'버스·지하철로',road:'차로'};
+const dLegSay=g=>{const v=g.v;return v?DLEG[g.way]+' '+hm(v.min)+(g.way==='transit'?fareSay(v)?' · 한 사람 '+fareSay(v):'':' · '+tripKm(v.m)):'직선 약 '+RH.fmtDist(Math.max(10,Math.round(g.m/10)*10))};
+function dLegHTML(a,b){const g=dLegOf(a,b);return g?'<button type="button" class="dLeg" data-dleg="'+esc(JSON.stringify([a.name,g.p,b.name,g.q]))+'" aria-label="'+esc(a.name+'에서 '+b.name+'까지 가는 길')+'"><span>'+esc(dLegSay(g))+'</span><small>가는 길</small></button>':''}
+function dWayHTML(C){
+ if(C.filter(k=>k.x.lat!=null).length<2)return '';const w=dWay();
+ return '<div class="dBud dWy"><b>가는 방법</b><div role="group" aria-label="가는 방법">'+[['ride','걷기·대중교통'],['car','차']].map(([k,t])=>'<button type="button" data-dway="'+k+'" aria-pressed="'+(k===w)+'">'+t+'</button>').join('')+'</div></div>'
+}
+let dLegT=0;
+function dLegFill(){
+ clearTimeout(dLegT);if(!window.Trip||!$('dToday'))return;
+ dLegT=setTimeout(()=>{
+  if(document.hidden||!$('dToday')?.isConnected||DPK.status!=='ok')return;
+  const C=dCourse().filter(k=>k.x.lat!=null),G=C.slice(1).map((k,i)=>dLegOf(C[i].x,k.x)).filter(g=>g&&!g.v&&Trip.look(g.way,g.p,g.q)===undefined);
+  if(G.length)Promise.all(G.map(g=>Trip.get(g.way,g.p,g.q))).then(V=>{if(V.some(Boolean))dPaint()})
+ },700)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-dway],[data-dleg]');if(!b)return;
+ if(b.dataset.dway){store.set('hc-dway',b.dataset.dway);dPaint();document.querySelector('[data-dway="'+b.dataset.dway+'"]')?.focus({preventScroll:true});return}
+ const [n,p,to,q]=JSON.parse(b.dataset.dleg),g=dLegOf({lat:p[0],lng:p[1]},{lat:q[0],lng:q[1]});openGo(n,p,{to,ll:q,now:true},g.way==='road'?'car':g.way)
+});
 // 음식 종류마다 옆으로 넘기는 줄. 세 곳이 넘는 종류만 따로 세우고 나머지는 한 줄에 모은다. 순위와 점수는 매기지 않는다.
 const DFN={'육류':'고기','해물':'해산물','돈까스':'돈까스·우동','떡볶이':'분식','제과':'빵집','아이스크림':'디저트'};
 function dFoodRows(L){
@@ -19674,30 +19744,29 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 // 바뀐 것이 없으면 다시 그리지 않는다. 사진이 깜박이지 않고 덜 버벅인다.
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
- dSet($('dOne'),dOneHTML());dOneKeep();dBootTap();if(dHere().src!=='start'){document.querySelector('.dNearC')?.remove();mealPaint()}
- dSet($('dToday'),DPK.status==='loading'?'':dCard());dSet($('dRails'),dRails());dMapDraw();
- const w=document.querySelector('#uhome .uhWhere');if(w){const h=dHere();w.innerHTML=h.src==='start'?'동네 선택':dHeadName(h)}
+ dSet($('dStart'),dStartHTML());mealPaint();
+ dSet($('dToday'),DPK.status==='loading'?'':dCard());dSet($('dRails'),dRails());dMapDraw();dOneKeep();dBootTap();dLegFill();
+ const w=document.querySelector('#uhome .uhWhere');if(w){const h=dHere();if(w.hidden&&h.src!=='start'){renderApt();return}w.innerHTML=dHeadName(h)}
 }
-// 오늘의 한 곳: 고른 동네에서 가까운 나들이 곳을 날마다 하나씩. 켜지는 동안 보인 곳과 같은 곳이다.
-function dOneOf(){
- const h=dHere(),L=window.DateMedia?.dayList?.(DPK.pics?.date)||[];if(!L.length)return null;
- // 예산으로 짠 코스가 있으면 그 코스의 사진을 크게 보인다.
- const B=window.DateBudget&&!dcMine()&&dbPlan(),t=B?.ok&&B.stops.find(s=>s.x.tour&&!s.x.tour.whole);if(t)return {h,L,p:t.x.tour};
- const day=Math.floor((Date.parse(planToday())||0)/864e5);return {h,L,p:L[((h.src==='start'?Math.floor(day/4):day)+DPK.at)%L.length]};
+// 동네를 고르기 전의 맨 위. 까닭을 댈 수 없는 장소는 권하지 않고, 어디서 만날지만 묻는다.
+// 사진은 그 동네를 나타내는 것만 쓴다(facts/tour/towns.json, 한국관광공사). 위치는 누른 때만 휴대전화가 묻는다.
+let DTPIC=null;
+function dStartHTML(){
+ if(dHere().src!=='start')return '';
+ if(!DTPIC){DTPIC={};fetch('facts/tour/towns.json').then(r=>r.ok?r.json():{}).then(j=>{DTPIC=j;dPaint()}).catch(()=>{})}
+ const pic=n=>{const x=DTPIC[n];return x&&/^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(x[2])?x:null};
+ return '<section class="dSt0"><h2>오늘 어디서 만날까요?</h2><p class="dSt0S">동네를 고르면 하루 코스를 바로 보여 드려요</p><div class="dSt0B"><button type="button" data-dloc="card">내 위치로 보기</button><button type="button" data-darea>동네 직접 선택</button></div><small>정확한 위치는 저장하지 않아요</small><div class="dSt0T">'+DTOWNS.map((t,i)=>{const x=pic(t[0]);return '<button type="button" data-dtown="'+i+'"><span'+(x?.[1]===3?' class="whole"':'')+'>'+(x?'<img src="'+esc(x[2])+'" alt="'+esc(x[0])+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>'}).join('')+'</div>'+(Object.keys(DTPIC).length?'<p class="dWhy">사진 한국관광공사</p>':'')+'</section>'
 }
-function dOneHTML(){
- const o=dOneOf();if(!o)return DPK.pics===false||DPK.status==='error'||DPK.status==='none'?'':DPK.pics?'':'<div class="dOneP" aria-hidden="true"></div><div class="dOneT"><span><small>오늘의 한 곳</small><b>\u00a0</b></span></div>';
- const {h,p}=o;return '<button type="button" class="dOneP" data-pltour="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><img src="'+esc(p.pic)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.closest(\'#dOne\').innerHTML=\'\'"></button><div class="dOneT"><span><small>오늘의 한 곳 · '+esc(h.src==='geo'?'내 위치에서 직선 약 '+RH.fmtDist(p.dist):h.name)+'</small><b>'+esc(p.name)+'</b></span><button type="button" data-pltour="'+esc(p.id)+'">보러 가기</button></div><p class="dOneC">사진 한국관광공사</p>'
+// 다음에 켤 때 바로 보이게 직접 고른 동네의 오늘 코스만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
+function dOneKeep(){
+ const s=dSpot(),h=dHere();if(!s||h.src!=='area'||DPK.status!=='ok')return;
+ const C=dCourse(),o=C.map(({c,x})=>x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])).find(Boolean),t=document.querySelector('#dToday .uhD')?.textContent||'';if(!o||!t)return;
+ const v={v:2,k:s.sd+s.sg+(s.n||''),day:planToday(),town:h.name,t,pic:o.pic,name:o.name};if(JSON.stringify(v)!==JSON.stringify(store.get('hc-dayone',null)))store.set('hc-dayone',v)
 }
-// 다음에 켤 때 바로 보이게 직접 고른 동네의 것만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
-function dOneKeep(){const o=dOneOf(),s=dSpot();if(o&&o.h.src==='area'&&s)store.set('hc-dayone',{k:s.sd+s.sg+(s.n||''),town:o.h.name,L:o.L.map(p=>[p.id,p.name,p.pic])})}
-// 켜지는 동안 누른 것은 화면이 준비되면 이어서 연다.
-function dBootTap(){const id=window.hcBootTap;if(!id||$('gate')?.hidden===false||!plTourOf(id))return;window.hcBootTap=null;document.querySelector('#dOne [data-pltour]')?.click()}
-// 위치는 앞을 막지 않고 카드 한 장으로 하루만 권한다. 누른 때만 휴대전화가 묻고, 거절하면 동네 선택으로 잇는다.
-const dNearDue=()=>{const d=store.get('hc-nearask','');return dHere().src==='start'&&!!navigator.geolocation&&(!d||d===planToday())};
-function dNearCard(){
- if(!dNearDue())return '';if(!store.get('hc-nearask',''))store.set('hc-nearask',planToday());
- return '<section class="dNearC"><b>지금 내 근처부터 볼까요?</b><p>가까운 맛집과 가 볼 곳, 오늘 날씨에 맞는 음식을 먼저 보여 드려요.</p><div><button type="button" data-dloc="card">내 위치로 보기</button><button type="button" data-darea>동네 직접 선택</button></div><small>정확한 위치는 저장하거나 상대에게 보내지 않아요</small></section>'
+// 켜지는 동안 누른 것은 화면이 준비되면 이어서 한다.
+function dBootTap(){
+ const v=window.hcBootTap;if(v==null||$('gate')?.hidden===false||!$('uhome'))return;
+ const b=document.querySelector(v==='loc'?'#dStart [data-dloc]':v==='area'?'#dStart [data-darea]':v==='course'?'#dToday .dPh button':'#dStart [data-dtown="'+(+v)+'"]');if(b){window.hcBootTap=null;b.click()}else if($('dStart')?.innerHTML&&v==='course')window.hcBootTap=null
 }
 const dHeadName=h=>'<b>'+esc(h.name)+'</b><i aria-hidden="true"></i>';
 // 사진이 있는 우리 기록을 동그랗게 늘어놓는다. 누르면 그 기록이 열린다.
@@ -19707,7 +19776,7 @@ const dDays=()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planTo
 let DMAP=null;
 function dMapDraw(at='dMapSlot',all=dCourse()){
  const slot=$(at),kk=window.kakao?.maps;
- if(!slot)return;const C=all.map((k,n)=>({...k,n:n+1})).filter(k=>k.x.lat!=null),key=C.map(x=>x.n+(x.x.id||x.x.lat+','+x.x.lng)).join();
+ if(!slot)return;const C=all.map((k,n)=>({...k,n:n+1})).filter(k=>k.x.lat!=null),way=C.slice(1).map((k,i)=>dLegOf(C[i].x,k.x)?.v?.path||[]),key=C.map(x=>x.n+(x.x.id||x.x.lat+','+x.x.lng)).join()+way.map(p=>p.length);
  if(!kk?.Map||!C.length){slot.parentNode.hidden=true;return}
  slot.parentNode.hidden=false;
  try{
@@ -19717,7 +19786,7 @@ function dMapDraw(at='dMapSlot',all=dCourse()){
   if(DMAP.key!==key){
    DMAP.on.forEach(o=>o.setMap(null));
    DMAP.on=P.map((position,i)=>new kk.CustomOverlay({map:DMAP.map,position,content:'<span class="dNo1">'+C[i].n+'</span>',xAnchor:.5,yAnchor:.5,zIndex:9-i}));
-   if(P.length>1)DMAP.on.push(new kk.Polyline({map:DMAP.map,path:P,strokeWeight:3,strokeColor:'#243048',strokeOpacity:.8,strokeStyle:'shortdot'}));
+   if(P.length>1)DMAP.on.push(new kk.Polyline({map:DMAP.map,path:P.flatMap((p,i)=>i?[...way[i-1].map(q=>new kk.LatLng(q[0],q[1])),p]:[p]),strokeWeight:3,strokeColor:'#243048',strokeOpacity:.8,strokeStyle:way.every(p=>p.length)?'solid':'shortdot'}));
    DMAP.key=key;
   }
   if(P.length>1){const b=new kk.LatLngBounds();P.forEach(p=>b.extend(p));DMAP.map.setBounds(b,84,44,44,44);if(DMAP.map.getLevel()<3)DMAP.map.setLevel(3)}else DMAP.map.setCenter(P[0]);
@@ -19825,7 +19894,7 @@ function mealNow(){
  return {m,mine:Meal.pickOf(m,store.get('hc-meal',null)),peer:p?Meal.pickOf(m,MEALS[p]):'',pair:!!p,name:p?nm(p):'',set:MEALSET===m.k,here:dHere().src!=='start',esc}
 }
 // 동네를 고르기 전 첫날에는 위치 카드만 보인다. 한 화면에서 한 가지만 묻는다.
-const mealHTML=()=>{if(dNearDue())return '';const o=mealNow();return o?Meal.html(o):''};
+const mealHTML=()=>{if(dHere().src==='start')return '';const o=mealNow();return o?Meal.html(o):''};
 const mealPaint=()=>dSet($('dMeal'),mealHTML());
 function mealPick(f){
  const m=window.Meal?.now();if(!m?.foods.includes(f)){mealPaint();return}
@@ -19862,14 +19931,14 @@ function dRows(){
 const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="eatNear" data-deat="'+a.ll.join()+'" data-n="'+esc(a.n||'')+'">이 집 주변 맛집 ›</button>':'';
 function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>첫 기록을 기다리는 중</b><small>사진 한 장이면 충분해요. '+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button></div>'}
 function uriteoHome(){
- queueMicrotask(()=>{dLoad();dMapDraw()});
+ queueMicrotask(()=>{dLoad();dMapDraw();dBootTap();dLegFill()});
  const h=dHere(),st=dStory();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
-  '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="동네 선택">'+(h.src==='start'?'동네 선택':dHeadName(h))+'</button>'+
-   '<button type="button" data-dloc>'+LOCI+'내 주변</button>'+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!dSpot()?.by+'">둘의 중간</button>':'')+(st?'':'<button type="button" class="dAdd" data-uhrec aria-label="기록하기">'+FPI.plus+'기록하기</button>')+'</div>'+
-  dTop()+'<div id="dOne">'+dOneHTML()+'</div>'+dNearCard()+st+
-  '<div id="dToday">'+(DPK.status==='loading'?'':dCard())+'</div>'+
+  '<div class="uhHead"'+(h.src==='start'&&!pairOn()?' hidden':'')+'><button type="button" class="uhWhere" data-darea aria-label="동네 선택"'+(h.src==='start'?' hidden':'')+'>'+dHeadName(h)+'</button>'+
+   (h.src==='start'?'':'<button type="button" data-dloc>'+LOCI+'내 주변</button>')+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!dSpot()?.by+'">둘의 중간</button>':'')+(st?'':'<button type="button" class="dAdd" data-uhrec aria-label="기록하기">'+FPI.plus+'기록하기</button>')+'</div>'+
+  dTop()+'<div id="dStart">'+dStartHTML()+'</div>'+
+  '<div id="dToday">'+(DPK.status==='loading'?'':dCard())+'</div>'+st+
   '<section id="dMeal" aria-label="끼니 고르기">'+mealHTML()+'</section>'+
   '<div id="dRails">'+dRails()+'</div>'+
   dRows()+
@@ -28453,6 +28522,7 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhNPin{position:absolute;width:28px;height:28px;padding:0;margin:0;border:0;background:none;transform:translate(-50%,-50%);transform-origin:50% 50%;z-index:3;pointer-events:auto;line-height:0}
 .rhNPin i{display:grid;place-items:center;width:14px;height:14px;margin:7px;border-radius:50%;background:var(--fc,#C9431F);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,48,72,.28);box-sizing:border-box;font-style:normal;font-size:0;color:#fff;line-height:1}
 .rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150;border:2px solid #fff;font-size:11px;box-shadow:0 1px 5px rgba(11,122,75,.35)}
+.rhNPin:active{transform:translate(-50%,-50%) scale(1.3)}
 .rhNPin.sel{z-index:8;transform:translate(-50%,-50%) scale(1.3)}
 .rhNPin.sel i{box-shadow:0 0 0 3px rgba(201,67,31,.24),0 3px 8px rgba(36,48,72,.4)}
 .rhNPin.visited.sel i{box-shadow:0 0 0 3px rgba(18,161,80,.26),0 3px 8px rgba(11,122,75,.4)}
@@ -28808,16 +28878,17 @@ html[data-design] body #p-us .miRows :is(.miRows>button>i,.miFold>summary>i,.ben
 html[data-design] body #p-us .miOut{padding:0;border-top:1px solid #F1EFED}html[data-design] body #p-us .miOut>.miFold>summary:not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miOut>.miFold>summary>i:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-us .miOut>.miFold>summary>span:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;align-self:auto;font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miOut>.miFold>summary>small:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;order:3}html[data-design] body #p-us .setList>.setMore:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important;border-radius:0!important;background:none!important}html[data-design] body #p-us .setList>.setMore b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}
 </style>
 <style id="bud-635">
-html[data-design] body #p-apt #uhome #dToday .dBtns .dGo:not(#_):not(#__):not(#___):not(#____){background:#F6F4F2!important;color:#243048!important}
 html[data-design] body #p-apt .dBud{display:flex;align-items:center;gap:8px;margin:12px 0 4px}html[data-design] body #p-apt .dBud>b:not(#_):not(#__):not(#___){flex:none;margin-right:4px;font-size:15px!important;font-weight:700;color:#243048;white-space:nowrap}html[data-design] body #p-apt .dBud>div{display:flex;gap:6px;min-width:0}
 html[data-design] body #p-apt .dBud button:not(#_):not(#__):not(#___){flex:none;width:auto;min-width:0!important;height:40px;min-height:40px!important;padding:0 12px!important;border:0!important;border-radius:20px!important;background:#F3F3F2!important;color:#243048!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}html[data-design] body #p-apt .dBud button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
 html[data-design] body #p-apt .dBudR{margin:12px 0 4px}html[data-design] body #p-apt .dBudR strong:not(#_):not(#__):not(#___){display:block;font-size:20px!important;font-weight:800;line-height:1.4;color:#243048;word-break:keep-all}html[data-design] body #p-apt .dBudR small:not(#_):not(#__):not(#___){display:block;margin-top:4px;font-size:13px!important;line-height:1.5;color:#667085;word-break:keep-all}html[data-design] body #p-apt .dBudR b:not(#_):not(#__):not(#___){display:block;margin-top:2px;font-size:14px!important;font-weight:600;color:#A83A16}html[data-design] body #p-apt .dBudS:not(#_):not(#__):not(#___){margin:12px 0 4px;font-size:14px!important;color:#667085}
 html[data-design] body #p-apt .dStop small.dCost:not(#_):not(#__):not(#___){display:block;margin-top:2px;color:#243048!important;font-weight:600}html[data-design] body #p-apt #uhome .dBody>.dMapBox:not(#_):not(#__):not(#___){margin:12px 0 16px}
 </style>
-<style id="near-631">
-html[data-design] body #p-apt #dOne{margin:0 0 24px}html[data-design] body #p-apt #dOne:empty{display:none}
-.dNearC{margin:0 20px 24px;padding:18px 16px 14px;border-radius:16px;background:#F6F4F2;color:#243048}.dNearC>b{display:block;font-size:17px;font-weight:700}.dNearC>p{margin:4px 0 14px;font-size:15px;line-height:1.5;color:#475467;word-break:keep-all}.dNearC>div{display:flex;gap:8px}.dNearC>small{display:block;margin-top:10px;font-size:12px;color:#667085}
-html[data-design] body #p-apt .dNearC>div>button:not(#_):not(#__):not(#___){flex:1 1 0;min-width:0;height:48px;min-height:48px!important;padding:0 4px!important;border:1px solid #DDD8D3!important;border-radius:12px!important;background:#fff!important;color:#243048!important;font-size:15px!important;font-weight:700!important}
+<style id="top-637">
+html[data-design] body #p-apt :is(#dStart,#dToday):empty{display:none}html[data-design] body #p-apt #dStart{margin:0 0 28px}html[data-design] body #p-apt #uhome :is(.uhWhere,.uhHead)[hidden]{display:none!important}html[data-design] body #p-apt .dSt0 .dWhy{margin:14px 0 0}
+html[data-design] body #p-apt .dPh{display:flex;gap:10px;margin:0 -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none;list-style:none}html[data-design] body #p-apt .dPh::-webkit-scrollbar{display:none}html[data-design] body #p-apt .dPh li{flex:none;width:78%;scroll-snap-align:start;padding:0;border:0}html[data-design] body #p-apt .dPh.one li{width:100%}
+html[data-design] body #p-apt .dPh button:not(#_):not(#__):not(#___){display:block;width:100%;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;text-align:left;color:#243048!important}html[data-design] body #p-apt .dPh .dmPic{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;overflow:hidden}html[data-design] body #p-apt .dPh .dmPic.whole{border-radius:0}html[data-design] body #p-apt .dPh .dmPic img{display:block;width:100%;height:100%;object-fit:cover}html[data-design] body #p-apt .dPh .dmPic.whole img{object-fit:contain}html[data-design] body #p-apt .dPh b:not(#_):not(#__):not(#___){display:block;margin-top:8px;font-size:15px!important;line-height:22px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design] body #p-apt .dLeg:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;min-height:44px!important;padding:0 0 0 42px!important;border:0!important;border-radius:0!important;background:none!important;color:#475467!important;text-align:left;font-size:14px!important;font-weight:600!important}html[data-design] body #p-apt .dLeg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .dLeg small:not(#_):not(#__):not(#___){flex:none;margin-left:8px;font-size:13px!important;font-weight:400;color:#667085;text-decoration:underline;text-underline-offset:3px}html[data-design] body #p-apt #uhome .dStops li+li{border-top:0}html[data-design] body #p-apt #uhome .dStops li{display:block}
+html[data-design] body #p-apt .dWy{margin:14px 0 6px}
 </style>
 <style id="course-614">
 /* 코스 짜기: 지도, 순서, 더하기, 아래 단추 하나 */
