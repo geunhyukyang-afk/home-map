@@ -56,7 +56,13 @@
 
   const mapUrl = p => 'https://map.kakao.com/link/map/' + encodeURIComponent(p.name.replace(/,/g, ' ')) + ',' + p.lat + ',' + p.lng;
   // 사진이 안 열리면 카드를 통째로 감춘다. 다른 사진으로 메우지 않는다.
-  const photo = p => '<span class="dmPic' + (p.whole ? ' whole' : '') + '"><img src="' + esc(p.pic) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="(this.closest(\'.dmCard\')||this.parentNode).hidden=true"></span>';
+  const photo = p => '<span class="dmPic' + (p.whole ? ' whole' : '') + '"><img src="' + esc(p.pic) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="DateMedia.gone(this)"></span>';
+  // 안 열린 사진은 모았다가 한 번에 감춘다. 하나씩 감추면 그때마다 화면 전체를 다시 셈한다.
+  let lost = null;
+  function gone(img) {
+    const hide = () => { const L = lost; lost = null; L.forEach(i => { const c = i.closest('.dmCard') || i.parentNode; if (c) c.hidden = true; }); };
+    if (lost) lost.push(img); else { lost = [img]; root.setTimeout(hide, 120); }
+  }
   function placesHTML(title, list) {
     return list?.length ? '<section class="dmRow"><h2 class="dmH">' + esc(title) + '</h2><div class="dmRail">' + list.map(p =>
       '<a class="dmCard" href="' + esc(mapUrl(p)) + '" target="_blank" rel="noopener noreferrer">' + photo(p) + '<b>' + esc(p.name) + '</b></a>').join('') +
@@ -86,5 +92,5 @@
     '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#667085}' +
     '.dmBy{margin:8px 20px 0;font-size:13px;color:#667085}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
 
-  return { places, match, placesHTML, photo, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
+  return { places, match, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
 });

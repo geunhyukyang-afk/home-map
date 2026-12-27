@@ -3928,7 +3928,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.618.1b9d6d62bd0a';
+  const installed='v105.619.18304ea0ef16';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9003,7 +9003,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.618';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.619';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16885,7 +16885,7 @@ function rhMiniKakao(area,cv){
      RHMINIK.baseCenter=(()=>{const c=map.getCenter();return [c.getLat(),c.getLng()]})();
     }else map.setCenter(cll);
    }catch{}};
-   RHMINIK.fitNear();
+   nearFitSoon();
   }else{
    if(recLL.length>1&&kk.LatLngBounds){const b=new kk.LatLngBounds();recLL.forEach(x=>b.extend(new kk.LatLng(x[0],x[1])));map.setBounds(b,84,40,52,44)}
    else if(recLL.length===1){map.setCenter(new kk.LatLng(recLL[0][0],recLL[0][1]));map.setLevel(4)}
@@ -17200,7 +17200,7 @@ function rhNearPaintList(scrollTop){
  const c=$('rhNearCount');if(c)c.textContent=rhNearCountText();
  const cat=$('rhRadCat');if(cat)cat.textContent=RH.catName(RHNEAR.cat);
  const pill=$('rhRadPillLab');if(pill)pill.textContent=RH.radiusLabel(RHNEAR.radius);
- if(scrollTop){const box=$('rhSheetIn');if(box){box.scrollTop=0;RHSC=0}}
+ if(scrollTop){const box=$('rhSheetIn');if(box){if(RHSC)box.scrollTop=0;RHSC=0}}
  rhSheetPeekPaint();
 }
 function rhPinsRefresh(){
@@ -17213,11 +17213,14 @@ function rhPinsRefresh(){
  }
  if(RHMINIK?.place)RHMINIK.place();
 }
+// 지도 맞추기는 한 번 그릴 때 한 번만 한다.
+let nearFitT=0;
+const nearFitSoon=()=>{if(!nearFitT)nearFitT=requestAnimationFrame(()=>{nearFitT=0;if(rhNearOn())RHMINIK?.fitNear?.()})};
 function rhNearPaintAll(){
  if(!rhNearOn())return;
  rhNearPaintList(true);
  rhPinsRefresh();
- if(RHMINIK?.fitNear)RHMINIK.fitNear();
+ nearFitSoon();
 }
 function rhNearSearchNow(force){
  const N=RHNEAR;if(!N.ll)return;
@@ -17228,7 +17231,7 @@ function rhNearSearchNow(force){
  rhTripLineClear();
  rhNearPaintList(true);
  rhPinsRefresh();
- if(RHMINIK?.fitNear)RHMINIK.fitNear();
+ nearFitSoon();
  kkReady().then(svc=>{
   if(seq!==N.seq)return;
   const codes=RH.nearSearchCodes(N.cat);
@@ -17262,7 +17265,7 @@ function rhNearSelect(id){
  // v105.584 핀을 누르면 반반(mid)으로: 고른 핀이 지도 위에 그대로 보이게.
  if(N.sel)rhSheetSet('mid');
  const l=$('rhNearList');if(l)l.innerHTML=rhNearListHTML();
- const box=$('rhSheetIn');if(box){box.scrollTop=0;RHSC=0}
+ const box=$('rhSheetIn');if(box){if(RHSC)box.scrollTop=0;RHSC=0}
  document.querySelectorAll('#rhMiniPins .rhNPin').forEach(b=>{const on=b.dataset.rhnp===N.sel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
  if(N.sel)rhTripLineDraw(N.sel);else rhTripLineClear();
  rhSheetPeekPaint();
@@ -17288,7 +17291,7 @@ function rhAfterPaint(){
  const box=$('rhSheetIn');
  if(box){
   box.addEventListener('scroll',()=>{RHSC=box.scrollTop},{passive:true});
-  box.scrollTop=RHSC;
+  if(RHSC)box.scrollTop=RHSC;
  }
  rhSheetDragBind();
  rhSheetPeekPaint();
@@ -19271,9 +19274,11 @@ function dRails(){
   (C&&M?M.clipsHTML(C.name||h.name,C.list):'')+
   (pic?'<button type="button" class="dHero" data-shot="'+esc(pic)+'" aria-label="'+(pairOn()?'우리':'내')+' 추억 사진 크게 보기"><img alt="" src="'+(usCache.get(pic)||RHLOCK)+'"'+(usCache.has(pic)?'':' onload="window.X_shot?.(this)"')+'><span>이 근처 '+(pairOn()?'우리':'내')+' 추억</span></button>':'')
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]');if(!b)return;DKIND=b.dataset.dkind;const s=b.parentElement.scrollLeft,r=$('dRails');r.innerHTML=dRails();const k=r.querySelector('.dKs');k.scrollLeft=s;k.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]');if(!b)return;DKIND=b.dataset.dkind;const s=b.parentElement.scrollLeft,r=$('dRails');dSet(r,dRails());const k=r.querySelector('.dKs');k.scrollLeft=s;k.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
+// 바뀐 것이 없으면 다시 그리지 않는다. 사진이 깜박이지 않고 덜 버벅인다.
+const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
- const b=$('dToday'),r=$('dRails');if(b)b.innerHTML=DPK.status==='loading'?'':dCard();if(r)r.innerHTML=dRails();dMapDraw();
+ dSet($('dToday'),DPK.status==='loading'?'':dCard());dSet($('dRails'),dRails());dMapDraw();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere());
 }
 const dHeadName=h=>'<b>'+esc(h.name)+'</b><i aria-hidden="true"></i>';
@@ -19382,7 +19387,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-dtown],[data-dsend],[data-dnext],[data-dmap],[data-dloc],[data-darea],[data-dsee]');if(!b)return;
- if(b.dataset.dsee){DPK.see=b.dataset.dsee;const r=$('dRails'),y=scrollY;if(r)r.innerHTML=dRails();scrollTo(0,y);return}
+ if(b.dataset.dsee){DPK.see=b.dataset.dsee;const r=$('dRails'),y=scrollY;dSet(r,dRails());scrollTo(0,y);return}
  if(b.hasAttribute('data-dsend')){dSendCourse();return}
  if(b.dataset.dtown){const t=DTOWNS[+b.dataset.dtown];natInit().then(()=>{const sg=Object.entries(NAT?.d?.[t[1]]?.sg||{}).find(x=>x[1][0]===t[2])?.[0];if(!sg){toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
   store.set(DATE_SPOT_KEY,{sd:t[1],sg,n:t[0]});Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false});RHNEAR.seq++;renderApt();scrollTo(0,0)});return}
@@ -19463,7 +19468,9 @@ document.addEventListener('click',e=>{
 },true);
 
 // 하단 탭 높이만큼 지도·시트가 탭에 가리지 않게 실제 높이를 재서 넣는다.
-function navSize(){const n=document.querySelector('body>.bnav');const h=n?Math.round(n.getBoundingClientRect().height):0;if(h>0)document.documentElement.style.setProperty('--navh',h+'px')}
+// 아래 메뉴 높이는 바뀔 때만 다시 잰다. 화면을 그릴 때마다 재면 그때마다 화면 전체를 다시 셈한다.
+let navRO=null,navWas=0;
+function navSize(){const n=document.querySelector('body>.bnav');if(navRO&&navWas)return;if(n&&!navRO&&window.ResizeObserver){navRO=new ResizeObserver(()=>{const h=Math.round(n.getBoundingClientRect().height);if(h>0&&h!==navWas){navWas=h;document.documentElement.style.setProperty('--navh',h+'px')}});navRO.observe(n)}const h=n?Math.round(n.getBoundingClientRect().height):0;if(h>0&&h!==navWas){navWas=h;document.documentElement.style.setProperty('--navh',h+'px')}}
 addEventListener('resize',navSize);addEventListener('orientationchange',()=>setTimeout(navSize,120));
 function renderApt(){if(tripSel&&AVW!=='map')closeTrip();paintApt();navMark();coach()}
 function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
@@ -25175,7 +25182,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
   button,.chip,.btn,.arc,.myr,.rkr,.tab,.hrt,.doorListing,.x-fd-it,.card,.goRide,.hcrow,.rgr,.tdr,.bsw,.itemGrid button,.myQuick button,.mySummary button,.myHub>.myr{
     transition:transform 220ms cubic-bezier(.34,1.56,.64,1),box-shadow 220ms ease,background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease;
   }
-  .bnav .tab,#p-apt>.aseg .tab,#p-calc>.tabs button,.tabs .tab{transition:color var(--mo-press) ease,box-shadow var(--mo-press) ease,background-color var(--mo-press) ease}
+  .bnav.bnav .tab,.bnav.bnav .tab *{transition:none}#p-apt>.aseg .tab,#p-calc>.tabs button,.tabs:not(.bnav) .tab{transition:color var(--mo-press) ease,box-shadow var(--mo-press) ease,background-color var(--mo-press) ease}
   .lnk:active{opacity:.7}
   .hrt.np-pop,.np-pop{animation:heartPop 420ms cubic-bezier(.34,1.56,.64,1)}
   @keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
