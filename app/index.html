@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.666.ed1e4b8deb97';
+  const installed='v105.667.41cfe1304346';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9207,7 +9207,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.666';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.667';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -29318,6 +29318,18 @@ html[data-design] body #p-apt :is(.gdNow,.gdAll,.gdDates):not(#_):not(#__):not(#
 html[data-design] body dialog .tf+.list>h3:not(#_):not(#__):not(#___),html[data-design] body #p-ben #pkSpot:not(#_):not(#__):not(#___){color:#243048!important}html[data-design] body #p-ben .gvB:not(#_):not(#__):not(#___),html[data-design] body #p-ben :has(>.gvB):not(#_):not(#__):not(#___){padding-left:0!important;padding-right:0!important}
 html[data-design] body #p-apt .plR.dsR:not(#_):not(#__):not(#___){margin:4px -20px 12px}
 .srSort{display:flex;align-items:center;gap:16px;margin:4px 0 0}.srSort span{font-size:13px;color:#667085}html[data-design] body #p-apt .srSort button:not(#_):not(#__):not(#___){height:44px;min-height:44px!important;width:auto;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:15px!important;font-weight:500!important}html[data-design] body #p-apt .srSort button[aria-pressed=true]:not(#_):not(#__):not(#___){color:#243048!important;font-weight:800!important}
+/* 전세와 월세 구하기: 큰 값 하나, 그 값을 이루는 세 가지, 나머지는 접는다 */
+html[data-design] body .rentPage .autoLoan:not(#_):not(#__):not(#___){margin:20px 0 24px!important;padding:0 0 4px!important;border-radius:0!important;background:none!important}
+html[data-design] body .rentPage .alBig:not(#_):not(#__):not(#___){margin:0!important;display:grid!important;gap:2px!important}
+html[data-design] body .rentPage .alBig span:not(#_):not(#__):not(#___){font-size:14px!important;font-weight:500!important;color:#5B6472!important}
+html[data-design] body .rentPage .alBig b:not(#_):not(#__):not(#___){font-size:28px!important;line-height:1.25!important;font-weight:700!important;letter-spacing:-.02em!important;color:#1F2A44!important}
+html[data-design] body .rentPage .alSum:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;margin:14px 0 0!important;padding:12px 0!important;border-top:1px solid #EAE8E4!important;border-bottom:1px solid #EAE8E4!important}
+html[data-design] body .rentPage .alSum dt:not(#_):not(#__):not(#___){font-size:13px!important;font-weight:500!important;color:#5B6472!important}
+html[data-design] body .rentPage .alSum dd:not(#_):not(#__):not(#___){margin:2px 0 0!important;font-size:16px!important;font-weight:600!important;color:#1F2A44!important}
+html[data-design] body .rentPage .alHow:not(#_):not(#__):not(#___){margin-top:8px!important;font-size:13px!important;color:#5B6472!important}
+html[data-design] body .rentPage .autoLoan label[data-abar]:not(#_):not(#__):not(#___){margin-top:12px!important;font-size:14px!important;font-weight:500!important;color:#1F2A44!important}
+html[data-design] body .rentPage .autoLoan .rgTight:not(#_):not(#__):not(#___){margin:0 0 6px!important}
+html[data-design] body .rentPage .alMore:not(#_):not(#__):not(#___){margin:4px 0 0!important;border:0!important}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#98A2B3!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}

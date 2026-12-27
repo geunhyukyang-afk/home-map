@@ -373,7 +373,8 @@ function loanTop(b){
  if(!b.top){const y=b.own&&A.fit(b.own+100).find(f=>f.kind==='은행')?.why||'';if(/^보증금/.test(y))return '<b>대출 없이 보증금 '+won(b.own)+'까지</b><span>은행 전세대출은 '+esc(y)+'.</span>'}
  if(!b.top)return b.own?'<span>지금 조건으로 받을 수 있는 대출이 없어요.</span>':'<span>보증금에 쓸 돈을 입력하면 대출까지 계산해 드려요.</span>';
  if(!b.loan)return '<b>보증금 '+won(b.dep)+'까지</b><span>'+(S.k==='wol'?'보증금을 더 넣으면 월세를 낮출 수 있는지 물어보세요. 대출 이자와 비교해 보세요.':'대출을 받으면 최대 '+won(b.own+b.top)+'까지 돼요.')+'</span>';
- return '<b>보증금 '+(b.loan===b.top?'최대 ':'')+won(b.dep)+'</b><span>'+plus(b)+'</span><span>'+nbw('매달 이자 '+mi(b.interest))+' · '+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
+ // 큰 값 하나와 그 값을 이루는 세 가지. 어떤 대출인지는 이자 아래에 둔다.
+ return '<p class="alBig"><span>보증금'+(b.loan===b.top?' 최대':'')+'</span><b>'+won(b.dep)+'</b></p><dl class="alSum"><div><dt>내 돈</dt><dd>'+won(b.own)+'</dd></div><div><dt>대출</dt><dd>'+won(b.loan)+'</dd></div><div><dt>매달 이자</dt><dd>'+mi(b.interest)+'</dd></div></dl><span class="alHow">'+nbw(esc(b.o.base)+' 연 '+b.o.r+'%')+'</span>'
 }
 // 이자가 싼 기금 대출과 가장 많이 빌리는 대출을 나란히 두고 고르게 한다. 이자가 생활비를 파고들면 알린다.
 function loanPick(b){
@@ -399,7 +400,7 @@ function findHTML(){
  if(!ready())view.open=1;
  if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 변경</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 '+mi(b.interest)):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
  // 꼭 넣을 것(보증금, 지역)을 먼저 둔다. 대출을 셈한 값은 보증금 바로 아래에, 연봉을 아직 안 넣은 사람의 안내는 맨 아래에 둔다.
- const low=!b.A||!!b.A.ask,loan=`<section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 대출 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>`;
+ const low=!b.A||!!b.A.ask,loan=`<section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><span>대출 금액 조절</span><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><details class="alMore" data-k="alm"${view.alm?' open':''}${b.A?.max?'':' hidden'}><summary>대출 조건과 기준</summary><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></details></section>`;
  return seg+`<form novalidate>
  <label class="f">보증금에 쓸 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
@@ -417,7 +418,7 @@ function findHTML(){
 }
 function loanSay(b){
  const box=dlg?.querySelector('.autoLoan');if(!box)return;box.hidden=!b.A;if(!b.A)return;
- box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);box.querySelector('[data-aowe]').innerHTML=oweNote(b);{const e=box.querySelector('[data-apick]'),h=loanPick(b);if(e._h!==h)e.innerHTML=e._h=h}box.querySelector('[data-abar]').hidden=!b.top;
+ box.querySelector('[data-atop]').innerHTML=loanTop(b);box.querySelector('[data-anote]').innerHTML=loanNote(b);box.querySelector('[data-aowe]').innerHTML=oweNote(b);{const e=box.querySelector('[data-apick]'),h=loanPick(b);if(e._h!==h)e.innerHTML=e._h=h}box.querySelector('[data-abar]').hidden=!b.top;box.querySelector('.alMore').hidden=!b.A.max;
  const i=box.querySelector('[data-lo]');if(document.activeElement!==i||+i.max!==b.top){i.max=b.top;i.value=b.loan}i.setAttribute('aria-valuetext',b.loan?'대출 '+won(b.loan):'대출 없이')
 }
 function says(){
@@ -937,7 +938,7 @@ function build(){
    S.sg=[...S.sg,t.value].slice(-3);save();draw(true)
   }else if(d.term){S.off=t.checked?S.off.filter(k=>k!==d.term):[...S.off,d.term];touchTerms();dlg.querySelector('[data-copy]').textContent='고른 특약 '+chosenTerms().length+'개 복사하기'}
  });
- dlg.addEventListener('toggle',e=>{const d=e.target.dataset;if(d?.g)(view.g??={})[d.g]=e.target.open;else if(d?.k==='loan')view.loan=e.target.open},true);
+ dlg.addEventListener('toggle',e=>{const d=e.target.dataset;if(d?.g)(view.g??={})[d.g]=e.target.open;else if(d?.k==='loan')view.loan=e.target.open;else if(d?.k==='alm')view.alm=e.target.open},true);
  dlg.addEventListener('submit',e=>{e.preventDefault();clearTimeout(wait);document.activeElement?.blur();const go=dlg.querySelector('[data-fold]');go&&!go.disabled?go.click():search()});
  dlg.addEventListener('close',()=>{push();seq++;clearTimeout(wait);dlg.remove();dlg=null;view={};E()?.renderApt?.()});
  document.body.append(dlg)
