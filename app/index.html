@@ -11491,9 +11491,9 @@ function homesAround(ll,name){
 function townRow(){
  const N=RHNEAR;if(!N.ll||!['geo','pick','map'].includes(N.src)||!NAT)return '';
  const g=Object.values(NAT.d||{}).flatMap(v=>Object.values(v.sg)).map(x=>({n:x[0],km:crowKm(N.ll,[x[2],x[3]])})).sort((a,b)=>a.km-b.km)[0];
- return g?'<button type="button" class="allFn townRow" data-dtown><span><b>'+esc(g.n)+' 주변 실거래</b></span>'+art('chevron-right')+'</button>':''
+ return g?'<button type="button" class="allFn townRow" data-nearhomes><span><b>'+esc(g.n)+' 주변 실거래</b></span>'+art('chevron-right')+'</button>':''
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-dtown]')&&RHNEAR.ll){MAPNEAR=0;homesAround(RHNEAR.ll,rhCenterLabel())}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-nearhomes]')&&RHNEAR.ll){MAPNEAR=0;homesAround(RHNEAR.ll,rhCenterLabel())}});
 const homeFile=a=>{for(const v of Object.values(NAT?.d||{}))if(v.sg[a.sg])return v.f;return NAT.d[mapSpot.sd]?.f};
 function areaHomes(){
  if(myPlace?.name){
@@ -16739,7 +16739,7 @@ function rhNearMapView(){
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
-   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네 검색" aria-label="장소, 동네 검색" value="'+esc(RHFQ)+'"></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
+   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네 검색" aria-label="장소, 동네 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 고르기"><b>'+esc(rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
    '<button type="button" class="rhOpenBtn" data-rhntab="mine" aria-label="'+(pairOn()?'우리':'내')+' 기록 보기"><b aria-hidden="true">★</b> '+(pairOn()?'우리':'내')+' 기록</button>'+
    '<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
    '<button type="button" class="rhMapSearch" id="rhMapSearch" data-rhmapsearch hidden>현 지도에서 검색</button>'+
@@ -16777,6 +16777,8 @@ function rhMiniMount(){
  const mode=rhMode();
  if(mode==='near'){
   if(!RHNEAR.ll&&(!RHNEAR.asked||rhCenterSync().ll)){rhCenterResolve();return}
+  // 고른 동네도 내 위치도 없으면 서울시청 둘레를 편다. 누구의 자리로 짐작한 것이 아니라 처음 펴는 자리다.
+  if(!RHNEAR.ll){Object.assign(RHNEAR,{ll:RHWIDE.slice(),src:'start',name:'서울시청',status:'idle',key:''});rhAfterCenter();return}
   // 지역을 새로 고르고 돌아오면 그 지역부터 다시 찾는다. 내 위치나 지도에서 옮긴 자리는 그대로 둔다.
   if(RHNEAR.ll&&!['geo','map','pick'].includes(RHNEAR.src)){const c=rhCenterSync();if(c.src==='area'&&(c.ll[0]!==RHNEAR.ll[0]||c.ll[1]!==RHNEAR.ll[1])){Object.assign(RHNEAR,{ll:c.ll,src:c.src,name:c.name||'',centerName:'',items:[],sel:'',status:'idle',key:''});RHNEAR.seq++;rhAfterCenter();return}}
   pinsBox.innerHTML=RHNEAR.items.length?rhNearPinsHTML(RHNEAR.items):'';
@@ -16809,13 +16811,13 @@ function rhMiniKakao(area,cv){
   const mode=rhMode(),fb=$('rhMapFail');if(fb)fb.hidden=true;
   const fallback=rhCenterSync();
   const recLL=rhPinnable().map(c=>rhCoords(c)).filter(Boolean);
-  const wide=mode==='near'&&!RHNEAR.ll,centerLL=wide?RHWIDE:mode==='near'?RHNEAR.ll:(recLL[0]||fallback.ll);
+  const centerLL=mode==='near'?RHNEAR.ll:(recLL[0]||fallback.ll);
   if(!centerLL)return 'nocenter';
   cv.innerHTML='';
-  const map=new kk.Map(cv,{center:new kk.LatLng(centerLL[0],centerLL[1]),level:wide?8:5,draggable:true,zoomable:true});
+  const map=new kk.Map(cv,{center:new kk.LatLng(centerLL[0],centerLL[1]),level:5,draggable:true,zoomable:true});
   RHMINIK={map,area,cv,mode};
   area.dataset.map='kakao';
-  if(mode==='near'&&!wide){
+  if(mode==='near'){
    const cll=new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]);
    let circle=null,me=null;
    if(kk.Circle)circle=new kk.Circle({map,center:cll,radius:RHNEAR.radius,strokeWeight:1.2,strokeColor:'#C9431F',strokeOpacity:.35,fillColor:'#C9431F',fillOpacity:.04});
@@ -16833,7 +16835,7 @@ function rhMiniKakao(area,cv){
     }else map.setCenter(cll);
    }catch{}};
    RHMINIK.fitNear();
-  }else if(!wide){
+  }else{
    if(recLL.length>1&&kk.LatLngBounds){const b=new kk.LatLngBounds();recLL.forEach(x=>b.extend(new kk.LatLng(x[0],x[1])));map.setBounds(b,84,40,52,44)}
    else if(recLL.length===1){map.setCenter(new kk.LatLng(recLL[0][0],recLL[0][1]));map.setLevel(4)}
    else{map.setCenter(new kk.LatLng(centerLL[0],centerLL[1]));map.setLevel(5)}
@@ -16862,7 +16864,6 @@ function rhMiniKakao(area,cv){
   RHMINIK.place=place;
   if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',place)}
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
-  if(wide)rhMapSearchCheck();
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
   if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
   return true;
@@ -16888,7 +16889,7 @@ function rhCenterLabel(){
  const N=RHNEAR;
  if(!N.ll)return '어디서 만날까요?';
  if(N.centerName)return N.centerName;
- return N.src==='geo'?'내 위치':N.src==='map'?'지도에서 고른 곳':N.src==='work'?(N.name||'직장 위치'):N.src==='area'?(N.name||'고른 동네'):N.src==='record'?'최근 기록한 곳':N.src==='home'?(N.name||'사는 곳'):N.src==='pick'?(N.name||'고른 곳'):'';
+ return N.src==='geo'?'내 위치':N.src==='map'?'지도에서 고른 곳':N.src==='work'?(N.name||'직장 위치'):N.src==='area'?(N.name||'고른 동네'):N.src==='record'?'최근 기록한 곳':N.src==='home'?(N.name||'사는 곳'):N.src==='pick'||N.src==='start'?(N.name||'고른 곳'):'';
 }
 
 function rhNearCenterUrl(){
@@ -16906,7 +16907,7 @@ function rhNearGeocode(cb){
    const nm2=String([r.region_2depth_name,r.region_3depth_name].filter(Boolean).join(' ').trim()||r.address_name||[r.region_1depth_name,r.region_2depth_name,r.region_3depth_name].filter(Boolean).join(' ')).slice(0,30);
    if(!nm2)return;
    RHNEAR.centerName=nm2;
-   const w=$('rhNearWhere');if(w)w.textContent=rhCenterLabel();
+   const w=$('rhNearWhere');if(w)w.textContent=rhCenterLabel();areaPillPaint();
    if(typeof cb==='function')cb(nm2);
   });
  }).catch(()=>{});
@@ -16919,7 +16920,7 @@ function rhMapMoved(){
 }
 function rhMapSearchCheck(){
  const b=$('rhMapSearch');if(!b)return;
- b.hidden=!(rhNearOn()&&(RHNEAR.ll?rhMapMoved():!!RHMINIK?.map));
+ b.hidden=!(rhNearOn()&&!!RHNEAR.ll&&rhMapMoved());
 }
 function rhMapSearchNow(){
  const m=RHMINIK,box=$('rhMapSearch');if(!m||!m.map)return;
@@ -16966,13 +16967,14 @@ function rhNearMyLocation(){
 }
 function rhAfterCenter(){
  if(!rhNearOn())return;
+ areaPillPaint();
  const box=$('rhSheetIn');
  document.querySelector('.rhNearMap')?.classList.toggle('noLL',!RHNEAR.ll);
  if(box)box.innerHTML=rhNearSheet();
  rhMiniMount();
 }
 // 지도 위쪽 찾기 칸: 카카오에서 장소와 동네를 찾는다. 결과는 화면에만 두고 저장하지 않는다.
-const RHWIDE=[37.5665,126.978]; // 고른 곳이 없을 때 펼쳐 두는 자리. 여기서 저절로 찾지는 않는다.
+const RHWIDE=[37.5665,126.978]; // 서울시청
 let RHFQ='',RHFR=null,RHFN=0,RHFT=null;
 const rhToolsH=()=>{const t=document.querySelector('.rhNearTop');return t?t.offsetTop+t.offsetHeight:74};
 function rhFindGo(q,now){
@@ -17135,8 +17137,8 @@ function rhNearSheet(){
  let out='';
  if(RHCOMP||RHEDIT)out+=usForm();
  if(RHFQ.length>1)return out+mapFindHTML();
- if(!N.ll){queueMicrotask(dMapDraw);return out+'<div class="dNeed"><b>어디서 만날까요?</b><div class="dNeedBtns"><button type="button" class="dGo" data-rhmyll>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button></div></div>'+dTownsHTML()}
- out+='<div class="rhNearHead"><button type="button" data-darea aria-label="동네 고르기"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b> <i aria-hidden="true">▾</i></button><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
+ if(!N.ll)return out;
+ out+='<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
  out+='<div id="rhRadWrap">'+rhRadDrawerHTML()+'</div>';
  out+='<div id="rhNearList">'+rhNearListHTML()+'</div>';
  return out;
@@ -17144,7 +17146,7 @@ function rhNearSheet(){
 function rhNearPaintList(scrollTop){
  if(!rhNearOn())return;
  const l=$('rhNearList');if(l)l.innerHTML=rhNearListHTML();
- const w=$('rhNearWhere');if(w)w.textContent=rhCenterLabel();
+ const w=$('rhNearWhere');if(w)w.textContent=rhCenterLabel();areaPillPaint();
  const c=$('rhNearCount');if(c)c.textContent=rhNearCountText();
  const cat=$('rhRadCat');if(cat)cat.textContent=RH.catName(RHNEAR.cat);
  const pill=$('rhRadPillLab');if(pill)pill.textContent=RH.radiusLabel(RHNEAR.radius);
@@ -18948,32 +18950,33 @@ function dSendCourse(){
  if(navigator.share)navigator.share({text}).catch(e=>{if(e?.name!=='AbortError')toast('보내지 못했어요')});else rhCopyText(text,'코스를 복사했어요. 대화창에 붙여 넣어 주세요.');
 }
 // 동네 고르기: 데이트 홈 전용 저장값(uriteo-date-spot)을 시도 → 시군구에서 고른다. 부동산 지도와 따로 산다.
-function dAreaDialog(){
- if(typeof NAT==='undefined'||!NAT||!NAT.d){toast('동네 목록을 준비하고 있어요');return}
- const cur=dSpot();
- let sd=DAREA_SD||(cur&&cur.sd)||(NAT.d['서울']?'서울':Object.keys(NAT.d)[0]);
- const sds=Object.keys(NAT.d);
+function dAreaDialog(at){
+ if(typeof NAT==='undefined'||!NAT||!NAT.d){natInit().then(()=>NAT?.d?dAreaDialog(at):toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'));return}
+ const cur=dSpot(),sds=Object.keys(NAT.d);
+ let sd=DAREA_SD||(cur&&cur.sd)||(NAT.d['서울']?'서울':sds[0]);
  const d=document.createElement('dialog');d.className='dAreaDlg';d.setAttribute('aria-label','동네 고르기');
- const draw=()=>{
-  const sgs=Object.entries(NAT.d[sd]?.sg||{}).sort((a,b)=>String(a[1][0]).localeCompare(String(b[1][0]),'ko'));
-  d.innerHTML='<div class="dAreaBox"><header class="dAreaHead"><b>어느 동네에서 만날까요?</b><button type="button" class="dAreaX" data-dacx aria-label="닫기">×</button></header>'+
-   '<button type="button" class="dAreaMe" data-dloc>내 위치에서 찾기</button>'+
-   '<div class="dAreaTabs" role="tablist" aria-label="시도">'+sds.map(k=>'<button type="button" role="tab" data-dasd="'+esc(k)+'" aria-selected="'+(k===sd)+'">'+esc(k)+'</button>').join('')+'</div>'+
-   '<div class="dAreaList">'+sgs.map(([sg,g])=>'<button type="button" data-dasg="'+esc(sg)+'" aria-pressed="'+(!!cur&&cur.sd===sd&&cur.sg===sg)+'"><b>'+esc(g[0]||sg)+'</b></button>').join('')+'</div>'+
-   '</div>';
- };
- const seek=()=>d.querySelectorAll('[data-dasd][aria-selected=true],[data-dasg][aria-pressed=true]').forEach(x=>x.scrollIntoView({block:'nearest',inline:'center'}));
- draw();document.body.append(d);d.showModal();seek();
+ const list=()=>Object.entries(NAT.d[sd]?.sg||{}).sort((a,b)=>String(a[1][0]).localeCompare(String(b[1][0]),'ko')).map(([sg,g])=>'<button type="button" data-dasg="'+esc(sg)+'" aria-pressed="'+(!!cur&&!cur.n&&cur.sd===sd&&cur.sg===sg)+'">'+esc(g[0]||sg)+'</button>').join('');
+ d.innerHTML='<button type="button" class="dAreaMe" data-dloc>'+LOCI+'내 위치</button>'+
+  '<div class="dAreaHot" role="group" aria-label="이름난 곳">'+DTOWNS.map((t,k)=>'<button type="button" data-dtown="'+k+'" aria-pressed="'+(cur?.n===t[0])+'">'+t[0]+'</button>').join('')+'</div>'+
+  '<select class="dAreaSd" aria-label="시도">'+sds.map(k=>'<option'+(k===sd?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'+
+  '<div class="dAreaList">'+list()+'</div>';
+ document.body.append(d);d.showModal();
+ // 누른 단추 바로 아래에 붙인다. 화면 밖으로는 나가지 않는다.
+ const r=at?.getBoundingClientRect?.(),W=document.documentElement.clientWidth,w=d.offsetWidth,top=Math.max(8,Math.min(r?r.bottom+6:96,innerHeight-d.offsetHeight-84));
+ d.style.left=Math.max(12,Math.min(r?r.right-w>12?r.right-w:r.left:12,W-w-12))+'px';d.style.top=top+'px';
+ d.querySelector('[data-dasg][aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ d.querySelector('.dAreaSd').addEventListener('change',e=>{sd=e.target.value;DAREA_SD=sd;const L=d.querySelector('.dAreaList');L.innerHTML=list();L.scrollTop=0});
  d.addEventListener('click',e=>{
-  if(e.target===d||e.target.closest('[data-dacx]')){d.close();return}
-  const t=e.target.closest('[data-dasd]');if(t){sd=t.dataset.dasd;DAREA_SD=sd;draw();seek();return}
-  const g=e.target.closest('[data-dasg]');if(g){DAREA_SD=sd;store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg});if(RHNEAR.src==='geo')Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',asked:false});d.close();Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});renderApt();scrollTo(0,0);
-   if(rhNearOn()){RHNEAR.asked=false;RHNEAR.ll=null;RHNEAR.src='';RHNEAR.name='';rhCenterResolve()}
-   toast('동네를 골랐어요');return}
-  if(e.target.closest('[data-dloc]'))d.close();
+  if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close();return}
+  const g=e.target.closest('[data-dasg]');if(g){DAREA_SD=sd;store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg});if(['geo','map','pick'].includes(RHNEAR.src))Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',asked:false});d.close();Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});renderApt();scrollTo(0,0);
+   if(rhNearOn()){Object.assign(RHNEAR,{asked:false,ll:null,src:'',name:'',centerName:'',items:[],sel:'',only:false,status:'idle',key:''});RHNEAR.seq++;rhCenterResolve();areaPillPaint()}
+   return}
+  if(e.target.closest('[data-dloc],[data-dtown]'))d.close();
  });
  d.onclose=()=>d.remove();
 }
+const LOCI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/></svg>';
+function areaPillPaint(){const b=$('mapArea');if(b)b.firstElementChild.textContent=rhCenterLabel()}
 let DAREA_SD='';
 const dShot=c=>{const id=(RH.picsOf(c)||[])[0];return id?'<img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+id+'">':'<i aria-hidden="true">★</i>'};
 // 상대가 새로 올린 기록. 피드를 연 때까지 본 것으로 친다.
@@ -19029,7 +19032,7 @@ document.addEventListener('click',e=>{
    Object.assign(RHNEAR,{ll,src:'geo',name:'',centerName:'',items:[],sel:'',status:'idle',key:''});dLoad();dPaint();
    rhNearGeocode(()=>dPaint());
   },()=>{toast('위치를 확인하지 못했어요. 동네를 골라 주세요.');dPaint()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});return}
- if(b.hasAttribute('data-darea')){dAreaDialog();return}
+ if(b.hasAttribute('data-darea')){dAreaDialog(b);return}
  // 고른 곳을 맛집 지도에서 바로 편다.
  const x=DPK.list.find(y=>y.id===b.dataset.dmap),h=dHere();DPK.cat=b.dataset.c||'food';const mine=DPK.by[DPK.cat]||[];
  if(!h.ll){dAreaDialog();return}
@@ -27881,6 +27884,17 @@ html[data-design] body #p-apt .mfList{margin:0;padding:0;list-style:none}html[da
 html[data-design] body #p-apt #rhSheetIn:has(>#rhNearList .rhNDet)>:is(.rhNearHead,#rhRadWrap){display:none}html[data-design] body #p-apt .rhNearMap .rhHandle:not(#_):not(#__):not(#___){height:26px!important;min-height:26px!important;padding:0!important}html[data-design] body #p-apt .rhNearMap .rhSheet[data-stop=min] .rhHandle:not(#_):not(#__):not(#___){height:auto!important;min-height:92px!important}html[data-design] body #p-apt .mapFind input::-webkit-search-cancel-button{filter:grayscale(1)}
 /* 지도에서는 위쪽 줄 대신 찾기 칸의 메뉴 단추로 같은 메뉴를 연다 */
 html[data-design] body.mapView:has(.rhNearMap)>header:not(#_):not(#__):not(#___){display:block!important;position:static;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}html[data-design] body.mapView:has(.rhNearMap)>header .hd>*:not(#mnu),html[data-design] body.mapView:has(.rhNearMap)>header>.wrap>*:not(.hd){display:none!important}html[data-design] body.mapView:has(.rhNearMap)>header #mnu:not([hidden]){position:fixed;z-index:90;left:12px;right:auto;top:calc(64px + env(safe-area-inset-top))}
+</style>
+<style id="area-609">
+html[data-design] body #p-apt .rhNearHead #rhNearCount:not(#_):not(#__):not(#___){margin:0 auto 0 0!important}html[data-design] body .dAreaDlg .dAreaSd{appearance:auto}
+/* 지역 고르기: 누른 단추 아래 작은 창. 뒤의 화면은 그대로 보인다 */
+html[data-design] body dialog.dAreaDlg:not(#_):not(#__):not(#___){position:fixed;inset:auto;width:min(256px,calc(100vw - 24px));max-width:none;max-height:min(330px,60vh);margin:0;padding:12px;border:0;border-radius:18px;background:#fff;box-shadow:0 8px 32px rgba(25,31,40,.24);overflow:hidden}html[data-design] body dialog.dAreaDlg[open]:not(#_):not(#__):not(#___){display:flex;flex-direction:column;gap:8px}html[data-design] body dialog.dAreaDlg::backdrop{background:transparent!important}
+html[data-design] body .dAreaDlg button:not(#_):not(#__):not(#___){min-width:0!important;min-height:36px!important;height:36px;margin:0;padding:0 12px!important;border:0!important;border-radius:18px;background:#F5F3F1!important;color:#243048;font-size:14px!important;font-weight:600;white-space:nowrap}html[data-design] body .dAreaDlg button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff}
+html[data-design] body .dAreaDlg .dAreaMe:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;flex:none;height:40px;padding:0 4px!important;background:none!important;font-size:15px!important;font-weight:700}html[data-design] body .dAreaMe svg{width:20px;height:20px;fill:none;stroke:#243048;stroke-width:1.7;stroke-linecap:round}
+html[data-design] body .dAreaHot{display:flex;flex-wrap:wrap;gap:6px;flex:none}html[data-design] body .dAreaDlg .dAreaSd:not(#_):not(#__):not(#___){flex:none;width:100%;height:40px;min-height:40px!important;margin:4px 0 0;padding:0 12px;border:0;border-radius:12px;background-color:#F5F3F1;color:#243048;font-size:15px!important;font-weight:600}
+html[data-design] body .dAreaDlg .dAreaList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;flex:1;min-height:0;overflow-y:auto;padding:0}html[data-design] body .dAreaDlg .dAreaList button:not(#_):not(#__):not(#___){height:40px;padding:0 8px!important;border-radius:10px;background:none!important;text-align:left;font-weight:500}html[data-design] body .dAreaDlg .dAreaList button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important}
+html[data-design] body .mapFind .mapArea:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:6px;flex:none;max-width:44%;min-width:0!important;height:36px;min-height:36px!important;margin:0 6px 0 0;padding:0 12px!important;border:0;border-radius:18px;background:#F5F3F1!important;color:#243048}html[data-design] body .mapArea b{min-width:0;overflow:hidden;font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}html[data-design] body .mapArea i{flex:none;width:6px;height:6px;margin-top:-3px;border:solid #667085;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}html[data-design] body .mapFind:has(input:focus) .mapArea{display:none!important}
+html[data-design] body main .rhNearHead #rhNearWhere:not(#_):not(#__):not(#___){font-size:20px!important}
 </style>
 <style id="feed-604">
 /* 공통 틀: 옆 여백 20, 위쪽 줄 56, 제목 22, 본문 16, 작은 글 13, 사진은 화면 폭 */

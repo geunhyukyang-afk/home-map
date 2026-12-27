@@ -16,12 +16,12 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.ok(center.indexOf("src:'area'") < center.indexOf("src:'geo'"), '순서: 고른 동네 → 누른 내 위치');
   for (const w of ["src:'work'", "src:'home'", "src:'record'", 'seenPoint', 'PLACES']) A.equal(center.includes(w), false, '짐작하지 않는다: ' + w);
   A.ok(html.includes("const DATE_SPOT_KEY='uriteo-date-spot';"), '데이트 홈 전용 저장값');
-  A.ok(html.includes('const dSpot=()=>') && html.includes('function dCenter()') && html.includes('function dAreaDialog()'), '동네 고르기');
+  A.ok(html.includes('const dSpot=()=>') && html.includes('function dCenter()') && html.includes('function dAreaDialog('), '동네 고르기');
   // 도 이름 단독 금지: 시군구가 없을 때 도 이름을 동네 이름처럼 쓰지 않는다
   A.equal(center.includes("name:mapSpot.sg?g[0]:mapSpot.sd"), false);
   A.equal(center.includes("name:p.sg?g[0]:p.sd"), false);
   // 없으면 '어디서 만날까요? [내 위치] [동네 고르기]'
-  const dlg = cut('function dAreaDialog(){', 'let DAREA_SD=');
+  const dlg = cut('function dAreaDialog(at){', 'let DAREA_SD=');
   A.ok(html.includes('function dCard(){') && html.includes('<div class="dNeed"><b>어디서 만날까요?</b>'));
   A.ok(html.includes('data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button>'));
   // 주변 탐색도 중심이 없으면 같은 안내
