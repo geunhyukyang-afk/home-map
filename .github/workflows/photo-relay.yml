@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths: ['worker/photos/**','.github/workflows/photo-relay.yml']
   workflow_dispatch:
+    inputs:
+      look: {description: '실제 가게로 사진이 얼마나 나오는지 세기', type: boolean, default: false}
 permissions:
   contents: read
 concurrency:
@@ -53,3 +55,7 @@ jobs:
           done
           jq -r '.[].url|split("/")[2]' /tmp/a.json | sort | uniq -c
           echo "공개돼도 되는 주소: $URL"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+      - name: 실제 가게로 세어 보기
+        if: inputs.look
+        run: node worker/photos/look.mjs "$URL"
