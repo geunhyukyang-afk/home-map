@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.719.cf7a39a00063';
+  const installed='v105.720.2190a97fd4b6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9238,7 +9238,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.719';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.720';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20617,7 +20617,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(ASEG==='fav'&&vw==='list'){
    const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`${estSeg('fav')}${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜${saved.length?` <small>${saved.length}곳</small>`:''}</h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${/아파트/.test(tyTag(a))?'':tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:''}<div class="savedAct">${mk(me,'apt-'+a.id).i==='yes'?pickedIds().length>3||VSL.includes(a.id)?`<span class="answer yes">${vsButton(a)}</span>`:'':mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:`<span class="answer"><button type="button" data-verdict="no" data-home="${esc(a.id)}">추천에서 제외</button><button type="button" class="go" data-verdict="yes" data-home="${esc(a.id)}">♡ 찜하기</button></span>`}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);return
+   s.insertAdjacentHTML('beforeend',`${estSeg('fav')}${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜${saved.length?` <small>${saved.length}곳</small>`:''}</h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${/아파트/.test(tyTag(a))?'':tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:mk(me,'apt-'+a.id).i==='no'?'':`<button type="button" class="favHeart off" data-heart="${esc(a.id)}" aria-pressed="false" aria-label="${esc(a.n)} 찜하기">♡</button>`}<div class="savedAct">${mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:''}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)
@@ -20641,7 +20641,7 @@ function favOrder(L){
  return L.map(a=>[at(a.id),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])
 }
 // 셈할 수 있으면 홈 카드와 같은 답(평수, 층, 집값, 살 수 있는지)을 쓴다. 셈할 수 없으면 빈 글이라 예전 줄이 나온다.
-const favAns=a=>{const v=needIn(a),x=needAt(a,v.P,v.K);return x&&!x.ask?'<span class="favAns">'+ansHTML(a,v,x,maxGuess()).replace(/<(\/?)p\b/g,'<$1span')+'</span>':''};
+const favAns=a=>{const v=needIn(a),x=needAt(a,v.P,v.K);return x&&!x.ask?'<span class="favAns">'+ansHTML(a,v,x,maxGuess()).replace(/<(\/?)p\b/g,'<$1span').replace('이 값이면 ','')+'</span>':''};
 const favFit=a=>{
  const c=PRO&&knowsCash()?aClass(a):null,b=c?.P>0?c.q?.best:null;if(!b)return '';
  const t=typedP(a),K=kbIn(a),base=[t&&typedName(a).replace(/^내가 입력한 |^내 /,'')+' '+kr(c.P),K&&'KB시세 '+kr(K)].filter(Boolean).join(' · ');
@@ -20652,7 +20652,7 @@ const FAVS={by:'',fit:false},FAVBY=[['','찜한 순'],['price','낮은 가격순
 const favPrice=a=>aClass(a).P||Infinity;
 function favSort(L){
  if(L.length<4){FAVS.by='';FAVS.fit=false;return ''}
- return '<div class="favSort"><label><span class="srOnly">찜 순서</span><select data-favby>'+FAVBY.map(([k,t])=>'<option value="'+k+'"'+(k===FAVS.by?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(knowsCash()&&!guessOn()?'<button type="button" data-favfit aria-pressed="'+FAVS.fit+'">예산 내</button>':'')+'</div>'+(favShown(L).length?'':'<p class="empty">예산 내 찜이 없어요.</p>')
+ return '<div class="favSort"><label><span class="srOnly">찜 순서</span><select data-favby>'+FAVBY.map(([k,t])=>'<option value="'+k+'"'+(k===FAVS.by?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(!knowsCash()||guessOn()?'':L.every(a=>aClass(a).q?.best?.ok)?'':'<button type="button" data-favfit aria-pressed="'+FAVS.fit+'">예산 내</button>')+'</div>'+(favShown(L).length?'':'<p class="empty">예산 내 찜이 없어요.</p>')
 }
 function favShown(L){
  const out=FAVS.fit&&!guessOn()?L.filter(a=>aClass(a).q?.best?.ok):L.slice(),day=a=>dateKey(trS(a).at(-1)?.[0]||'');
@@ -20687,11 +20687,11 @@ function favNav(n,rent=0){
 }
 // 찜이 한 곳뿐이면 카드 아래에서 다음 집으로 이어 준다.
 const favMore=()=>!favReady()&&pickedIds().length===1&&!chosenId()?'<button type="button" class="goRide mainGo" data-path="next">다른 집 더 보기</button>':'';
-// 바로 비교할 수 있는 곳 수. 고른 집이 두 곳 이상이면 그 집, 아니면 찜이 두세 곳일 때 찜한 집.
+// 바로 비교할 수 있는 곳 수. 고른 집이 두 곳 이상이면 그 집, 아니면 찜한 집에서 세 곳까지. 바꿔 넣는 일은 비교 화면에서 한다.
 const favPicked=()=>VSL.filter(id=>APT.some(a=>a.id===id)).length;
-const favReady=()=>{const n=favPicked(),k=pickedIds().length;return n>1?n:k>1&&k<4?k:0};
+const favReady=()=>{const n=favPicked(),k=pickedIds().length;return n>1?n:k>1?Math.min(k,3):0};
 function favCompare(){
- const k=favReady();if(!k)return pickedIds().length<2?'':'<button type="button" class="goRide" id="favCompare" disabled>두 곳을 고르면 비교할 수 있어요</button>';
+ const k=favReady();if(!k)return '';
  return '<button type="button" class="goRide" id="favCompare" '+(favPicked()>1?'data-vsgo="1"':'data-path="compare"')+'>'+k+'곳 비교하기</button>'
 }
 // 관심 단지 줄: 가격, 면적, 계약일을 한 묶음으로 보인다.
@@ -29827,6 +29827,7 @@ html[data-design] body .rhFoldSec~.rhCard2:not(#_):not(#__):not(#___){border:0!i
 html[data-design] body #usf .usWhereH:not(#_):not(#__):not(#___){margin-bottom:16px!important}
 html[data-design] body .usFind .usSec:not(#_):not(#__):not(#___){margin:16px 0 4px!important;font-size:14px;font-weight:600;color:#667085}
 html[data-design] body .vsk .tyTag:not(#_):not(#__):not(#___),html[data-design] body .vsi .tyTag:not(#_):not(#__):not(#___){width:fit-content!important;display:inline-block!important;margin-left:0!important}
+html[data-design] body #p-apt .favCard>.favHeart.off:not(#_):not(#__):not(#___){color:#667085!important}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
