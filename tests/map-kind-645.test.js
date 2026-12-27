@@ -34,5 +34,5 @@ test('지도 메뉴는 다시 누르면 닫히고, 사진과 이름 창도 지�
 });
 
 test('넓은 화면에서도 장소 지도의 높이가 있다', () => {
-  A.match(html, /@media\(min-width:1100px\)\{html\[data-design\] body\.mapView:has\(\.rhNearMap\)\{overflow:hidden\}html\[data-design\] body\.mapView:has\(\.rhNearMap\) #p-apt\{position:fixed;[^}]*bottom:var\(--navh/);
+  A.match(html, /@media\(min-width:1100px\)\{html\[data-design\] body\.mapView\.hNear\{overflow:hidden\}html\[data-design\] body\.mapView\.hNear #p-apt\{position:fixed;[^}]*bottom:var\(--navh/);
 });

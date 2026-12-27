@@ -869,7 +869,7 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 #gate:has(#myAccount){padding-inline:0;padding-top:env(safe-area-inset-top)}#gate #myAccount{width:min(100%,560px);margin:0 auto}
 dialog.minePage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100%;height:100dvh;max-height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding-bottom:calc(20px + env(safe-area-inset-bottom));border:0}
 dialog.minePage::backdrop{background:rgba(16,37,35,.36)}
-body:has(dialog.minePage[open]){overflow:hidden}
+body.hMine.hMine{overflow:hidden}
 .minePage header{display:flex;align-items:center;gap:4px;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
 #myAccount header{padding-top:5px}
 .minePage h2,#gate .minePage h2{font-size:18px;letter-spacing:-.6px;margin:0;color:#243048;line-height:1.5}
@@ -1316,7 +1316,7 @@ html[data-design] .hcrow div b{white-space:normal}
 #gate button{touch-action:manipulation;min-width:min(240px,100%)!important;min-height:48px;height:auto!important;padding:12px;line-height:1.4}
 #gate .agr{max-height:none!important;overflow:visible!important}
 #gate .agr input[type=checkbox]{flex:0 0 22px}
-body:has(#gate:not([hidden])){overflow:hidden}
+body.hGate:not(#_){overflow:hidden}
 @media(max-height:620px){#gate{gap:9px}#gate img{width:46px!important;height:46px!important}}
 
 #gate:has(#diffs) img{display:none}
@@ -1441,7 +1441,7 @@ html[data-design="7"] #p-us .myQuick button{gap:3px}html[data-design="7"] #p-us 
 
 #gate #pairImport div{padding:12px 16px;background:#e8f6f3;border-radius:12px}#gate #pairImport #pairState{color:#142f36;font-weight:650}
 #gate:has(#diffs) p{color:#455968}
-body:has(#gate:not([hidden]) #diffs) #demoHome{position:fixed;inset:0 0 auto;height:38px;line-height:38px}
+body.hDiffs.hDiffs:not(#_):not(#__) #demoHome{position:fixed;inset:0 0 auto;height:38px;line-height:38px}
 #gate[hidden]{display:none}#gate img{width:72px;height:72px;border-radius:20px}#gate h2{margin:4px 0 0;font-size:18px}#gate p{margin:0;color:#667085;font-size:15px;line-height:1.5}
 #gate button{min-width:240px;height:50px;border-radius:12px;border:1px solid #dadce0;background:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
 #gate input{width:240px;height:48px;border-radius:12px;border:1px solid #dadce0;font:inherit;font-size:18px;text-align:center;letter-spacing:3px;box-sizing:border-box}#gate button.kko{background:#FEE500;border-color:#FEE500;color:#191600}#gate button.nvr{background:#03C75A;border-color:#03C75A;color:#fff}#gate button.pri{background:#3182f6;color:#fff;border-color:#3182f6}#gate button.sub{border:0;height:40px;color:#667085;font-size:15px;font-weight:500}#gate button.red{color:#b62638}
@@ -1496,7 +1496,7 @@ dialog[open],main>section[role=tabpanel]:not([hidden]){animation:hcEnter .135s c
 html[data-design] .bnav .tab:active:not(#_){color:var(--hc)!important}
 
 }
-html:has(dialog[open]){overflow:hidden}
+html.hDlg{overflow:hidden}
 dialog[open],dialog[open] .sh{overscroll-behavior-y:contain}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style><style>
@@ -1785,7 +1785,7 @@ html[data-design] body .rhBar button:not(#_):not(#__):not(#___){min-width:44px!i
 /* 지도 위 ★ 내 기록 */
 html[data-design] body #p-apt .mapTop .mapRec{flex:none;display:inline-flex;align-items:center;gap:4px;padding:0 12px;white-space:nowrap;color:#A83A16;background:#F5F4F2!important;border-color:#ECEAE8!important;font-weight:800}
 html[data-design] body #p-apt .mapTop .mapRec b{color:#E8552F;font-size:14px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapTop .mapRec{background:#F5F4F2!important;color:#A83A16!important;box-shadow:0 2px 10px rgba(25,31,40,.16)!important;padding:0 12px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapTop .mapRec{background:#F5F4F2!important;color:#A83A16!important;box-shadow:0 2px 10px rgba(25,31,40,.16)!important;padding:0 12px}
 /* 지도 탭 안 주변 탐색 */
 html[data-design] body.mapView #p-apt .mapResults.rhNearMap{position:relative;flex:1;min-height:0;display:block;margin:0;padding:0;overflow:hidden}
 .rhNearMap{--rhTop:45%}
@@ -1809,6 +1809,20 @@ html[data-design] body dialog.rhFd .rhVHead .rhVHero:not(#_):not(#__):not(#___){
 @media (max-width:359px){.uhD{font-size:28px}.rhTiTx{font-size:14px}.uhCard{padding:16px 14px}.uhBud{padding:12px 14px;gap:6px}.uhBud b{font-size:16px}}
 </style>
 </style>
+<script>
+// 화면 상태를 바깥 상자에 이름표로 단다. 줄 하나가 바뀔 때마다 화면 전체의 모양을 다시 셈하지 않게 하려는 것이다.
+(()=>{const D=document,q=(s,r=D)=>!!r.querySelector(s),on=(e,k,v)=>{if(e&&e.classList.contains(k)!==v)e.classList.toggle(k,v)};
+const mark=window.hcMark=()=>{const b=D.body,h=D.documentElement;if(!b)return;const a=D.getElementById('p-apt'),w=D.getElementById('p-week'),g=D.getElementById('gate'),m=D.querySelector('main'),A=a&&!a.hidden,W=w&&!w.hidden,G=!!g&&!g.hidden;let wide=false;
+ if(a)for(const r of a.querySelectorAll('.mapResults')){const c=r.querySelector(':scope>.mapBox>#houseCanvas:not(.offlineMap)');on(r,'mSheet',q(':scope>.mapSheet',r));on(r,'mOff',q('.offlineMap',r));on(r,'mWide',!!c);wide=wide||!!c}
+ const fav=!!A&&q(':scope>.favCard~.favCard',a),mu=w&&w.querySelector(':scope>#mustw'),wk=!!W&&!!mu&&!mu.hidden&&!!mu.firstChild;
+ on(m,'mWide',wide);on(m,'hFav',fav);on(a,'hFav',fav);on(m,'hWeek',wk);on(w,'hWeek',wk);
+ on(w,'hRow',!!w&&q('#mustw .mcRow',w));on(w,'hBox',!!w&&q('#mustw .mcBox',w)&&q('#wkFold:not([open])',w));
+ on(a,'hEst',!!a&&q(':scope>.estSeg',a));on(a,'hPick',!!a&&q('.pickBar',a));
+ on(b,'hNear',q('.rhNearMap'));on(b,'hHome',!!D.getElementById('uhome'));on(b,'hDoor',!!A&&q('#firstHome.twoDoors,#x-fd-stock',a));on(b,'hFind',!!A&&q('#firstHome .findIn',a));
+ on(D.getElementById('rhSheetIn'),'hDet',q('#rhNearList .rhNDet'));on(b,'hFull',q('.usFull'));on(h,'hTalk',b.classList.contains('rhTalk'));on(b,'hGate',G);on(b,'hDiffs',G&&q('#diffs',g));
+ const d=q('dialog[open]');on(h,'hDlg',d);on(b,'hMine',d&&q('dialog:is(.minePage,.deedPage,.rentPage,.taxPage)[open]'))};
+new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','id']});mark()})();
+</script>
 </head>
 <body>
 <div id="gate"><p id="hcBoot" role="status">앱을 준비하고 있어요</p></div>
@@ -4075,7 +4089,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.732.6b8affe2bf5d';
+  const installed='v105.733.af5e02cd6fde';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9257,7 +9271,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.732';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.733';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20639,7 +20653,7 @@ document.addEventListener('click',e=>{
 let navRO=null,navWas=0;
 function navSize(){const n=document.querySelector('body>.bnav');if(navRO&&navWas)return;if(n&&!navRO&&window.ResizeObserver){navRO=new ResizeObserver(()=>{const h=Math.round(n.getBoundingClientRect().height);if(h>0&&h!==navWas){navWas=h;document.documentElement.style.setProperty('--navh',h+'px')}});navRO.observe(n)}const h=n?Math.round(n.getBoundingClientRect().height):0;if(h>0&&h!==navWas){navWas=h;document.documentElement.style.setProperty('--navh',h+'px')}}
 addEventListener('resize',navSize);addEventListener('orientationchange',()=>setTimeout(navSize,120));
-function renderApt(){if(tripSel&&AVW!=='map')closeTrip();paintApt();navMark();coach()}
+function renderApt(){if(tripSel&&AVW!=='map')closeTrip();paintApt();window.hcMark?.();navMark();coach()}
 function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
   const s=$('p-apt');if(!s)return;const ae=document.activeElement,bar=ae?.id==='mixAmt';if(bar?mixHold:ae&&ae.matches('input:not([type=range]),textarea,select')&&s.contains(ae))return;if(bar)setTimeout(()=>$('mixAmt')?.focus({preventScroll:true}));if(previewSel)closePreview();document.body.classList.remove('mapView','mapListBig');
   const vw=AVW==='news'?(RK='news','rank'):['list','rank','talk','map','guide','route'].includes(AVW)||XV[AVW]?AVW:'list';
@@ -20663,7 +20677,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
    ${vw==='list'&&PRO?`<div class="fbar" role="group" aria-label="조건 · 누르면 바꿔요">${[[...AF.rg.map(k=>RGS.find(r=>r[0]===k)?.[1]||k),...NATSEL.map(areaLabel)].join('·')||'전국',kcap(ACAP),AF.ar.join()==='49,132'?'전용 15~39평':AF.ar.join()==='0,49'?'소형':AF.ar.join()==='132,0'?'대형':AF.ar[0]||AF.ar[1]?`전용 ${AF.ar[0]?Math.round(AF.ar[0]/3.3058):''}~${AF.ar[1]?Math.round(AF.ar[1]/3.3058):''}평`:'평형 전체',AF.w?'역까지 걸어서 '+stnMin(AF.w)+'분 안':'역까지 시간 제한 없음',...WHO.filter(w=>AF.car[w]).map(w=>`${w} 🚗~${AF.car[w]}분`),'실거래 '+(AF.mon?AF.mon+'개월':PER[AF.per][0])].map(t=>`<button data-aff="1">${esc(t)}</button>`).join('')}</div>`:''}
    ${vw==='map'?amap(L):vw==='rank'?rkView(L):vw==='talk'?tkView(L):vw==='news'?nView():vw==='route'?rtView():XV[vw]?XV[vw](L):vw==='ladx'?'':vw==='guide'?`<button class="cleanBack" data-avw="list">‹　뒤로</button>${AGD==='buy'?chosenHead():window.X_rentPicked?.(AGD)||''}`+gView():SL('apt-top',L)+startHTML()+todayHTML(L)+SL('apt-mid',L)+`<div class="knd" role="group" aria-label="집 종류">${[['apt','아파트'],['villa','빌라']].map(([k,t])=>`<button data-knd="${k}" aria-pressed="${(AF.kind==='villa')===(k==='villa')}">${t}</button>`).join('')}</div>`+topHTML(L)+adHTML()+gmHTML(L)+`<details class="allc"${window.ALO?' open':''} ontoggle="window.ALO=this.open"><summary>후보 전체 <small>${L.length}곳</small></summary><div class="chips" style="margin:10px 0 4px">${tabs.map(([k,t,l])=>`<button class="chip sm" data-aseg="${k}" aria-pressed="${k===sg}">${t} ${l.length}</button>`).join('')}</div>`+srtRow('asort',ASORT,[['rank','추천순'],['price','가격순'],['new','최신순'],['size','면적순']])+(cur2.length?aSort(cur2).slice(0,ACN).map(({a,c})=>aCard(a,c)).join('')+(cur2.length>ACN?`<button class="btn acmore" data-acmore="1">더 보기 · ${cur2.length-ACN}곳</button>`:''):`<p class="empty">${sg==='1'?'2년 내 저축으로 매수 가능한 단지':sg==='fav'?'마음에 드는 단지에 ♡를 눌러 찜하세요':sg==='0'?(cash?'현재 자금으로 조건 충족 단지 없음<br>후보·돈 부족 탭을 보세요':'모은 돈을 입력하면 골라 드려요'):'없어요'}</p>`)+'</details>'}
    ${vw==='guide'?'':''}${vw==='list'?`<div class="abot"><button data-avw="route">방문 순서</button><button data-share="sum">카톡 공유</button><button data-avw="guide">계약 체크리스트</button></div><p class="nt" style="margin-top:12px">${esc(AUPD||'')} 기준 · 출근은 회사 도착 시각 기준</p>`:''}`;
-  if(vw==='talk'||rhNearOn())queueMicrotask(rhAfterPaint);
+  window.hcMark?.();if(vw==='talk'||rhNearOn())queueMicrotask(rhAfterPaint);
   {const mv=vw==='map'&&!!s.querySelector('.mapResults>.mapSheet,.mapResults.rhNearMap');if(mv){const hh=Math.round(document.querySelector('body>header,header')?.getBoundingClientRect().height||0)||76;document.body.style.setProperty('--mh',hh+'px');navSize()}document.body.classList.toggle('mapView',mv);document.body.classList.toggle('mapListBig',mv&&mapListBig)}
   window.X_restoreVisitNotice?.(s,vw==='route');
   if(DIRECTION===7){
@@ -21336,7 +21350,7 @@ function render(){browseTrail.sync();logoTurn();condPull();try{curApply()}catch(
   for(const f of ({week:[renderWeek,renderRec],all:[renderAll],us:[renderUs],calc:[renderCalc],plan:[renderPlan],apt:[renderApt],ben:[renderBen]}[tab]||[renderWeek,renderRec,renderAll,renderUs,renderCalc,renderPlan,renderApt,renderBen])){try{f()}catch(e){console.error(e)}}
   if(SWS)$('p-'+tab).insertAdjacentHTML('afterbegin',`<div class="sw2" role="group">${SWS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>`);if($('sheet').open&&cur!=='__support')(cur==='__sync'?renderSync():String(cur).startsWith('apt:')?aSheet():renderSheet());
   document.querySelector('main>.estSeg')?.remove();if(tab==='week'||tab==='all')$('coach').insertAdjacentHTML('beforebegin',estSeg(1));
-  for(const f of XAFTER){try{f(tab)}catch(e){console.error(e)}}
+  window.hcMark?.();for(const f of XAFTER){try{f(tab)}catch(e){console.error(e)}}
   navMark();
   coach();warmLine();clearTimeout(warmT);warmT=setTimeout(warmLine,700)
 }
@@ -25931,7 +25945,7 @@ html[data-design] body .subGo{display:block;width:100%;min-height:44px;border:0;
 #p-calc>.tabs button[aria-pressed=true]{background:var(--hc);color:#243048}
 
 /* 매매 홈과 실거래 검색 */
-body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
+body.hDoor.hDoor:not(#_):not(#__) {
   background:var(--cream);
 }
 #p-apt #firstHome.twoDoors {
@@ -26000,7 +26014,7 @@ body:has(#p-apt:not([hidden]) :is(#firstHome.twoDoors, #x-fd-stock)) {
 html[data-design] body #mustw .mcBox{margin:16px 0}
 html[data-design] body #wkFold{margin:16px 0 0;padding:0;border:0;border-top:1px solid #EEF0F3;border-radius:0;background:none}html[data-design] body #wkFold>summary{min-height:48px;display:flex;align-items:center;padding:0;font-size:15px;font-weight:700;color:#243048}html[data-design] body #wkFold .wk{margin:0 0 8px}
 /* 이달의 일정에 다음 접수가 이미 보이면 같은 줄을 또 두지 않는다 */
-#p-week:has(#mustw .mcRow) #agenda .nextEntry:not(#_){display:none}
+#p-week.hRow:not(#_) #agenda .nextEntry:not(#_){display:none}
 html[data-design] body #p-week #agenda>.empty{padding:0;margin:0}
 html[data-design] body #p-week #rec :is(details.more,.allc){margin-top:16px!important}
 html[data-design] body #p-week .weekEnd{margin-top:16px}
@@ -27246,10 +27260,10 @@ html[data-design] body #firstHome .allFn{display:flex;align-items:center;justify
 html[data-design] body #p-apt .mapTop{display:flex;gap:8px;margin:0 0 8px}html[data-design] body #p-apt .mapTop button{min-height:46px;margin:0;border:1px solid #D1D6DB!important;border-radius:14px;background:#fff!important;color:#243048;font:inherit;font-size:15px;font-weight:700;box-shadow:none!important}
 html[data-design] body #p-apt .mapTop .mapFind{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px;color:#4E5968;font-weight:600;text-align:left}.mapFind svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 html[data-design] body #p-apt .mapTop .mapCond{flex:none;padding:0 16px;white-space:nowrap}#p-apt .mapResults .pickBar{margin:0 0 10px}#p-apt .mapResults{margin-top:10px}
-.mapResults:has(>.mapSheet) .mapBox{margin:0}.mapResults:has(>.mapSheet) .mapBox #houseCanvas:not(.offlineMap),.mapResults:has(>.mapSheet) .mapBox #houseCanvas.areaCanvas:not(.offlineMap){height:clamp(260px,calc(100svh - 296px - env(safe-area-inset-bottom)),760px)}
+.mapResults.mSheet .mapBox{margin:0}.mapResults.mSheet .mapBox #houseCanvas:not(.offlineMap),.mapResults.mSheet .mapBox #houseCanvas.areaCanvas:not(.offlineMap){height:clamp(260px,calc(100svh - 296px - env(safe-area-inset-bottom)),760px)}
 .sheetTop{position:relative}html[data-design] body .sheetTop .mapGrip{display:grid;place-items:start;gap:2px;width:calc(100% - 92px);height:auto;min-height:72px;padding:16px 0 10px 0;color:#243048;font:inherit;text-align:left}.sheetTop .mapGrip i{position:absolute;left:calc(50% - 22px);top:7px}.sheetTop b{font-size:18px;word-break:keep-all}.sheetTop small{font-size:13px;color:#667085}
 html[data-design] body #p-apt .sheetTop .mapInfoGo{position:absolute;right:0;top:18px;min-height:44px;margin:0;padding:0 4px;border:0!important;background:none!important;color:#4E5968;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
-.mapResults:has(.offlineMap) .sheetTop .mapGrip{display:grid!important;padding-top:4px}.mapResults:has(.offlineMap) .mapGrip i{display:none}
+.mapResults.mOff .sheetTop .mapGrip{display:grid!important;padding-top:4px}.mapResults.mOff .mapGrip i{display:none}
 html[data-design] body #p-apt .mapResults .homeModes{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;background:#E6E3E0;border-radius:14px}
 /* 볼래요, 뺄래요 */
 .verdict{position:sticky;bottom:-28px;z-index:5;margin:18px -20px -28px;padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ECEAE8;box-shadow:0 -6px 18px rgba(25,31,40,.07)}
@@ -27262,26 +27276,26 @@ html[data-design] body #p-apt .mapResults .homeModes{display:grid;grid-template-
 html[data-design] body .mapGrip{display:grid;place-items:center;width:100%;height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none}
 .mapGrip i{width:44px;height:5px;border-radius:3px;background:#B0B8C1}
 .mapSheet .mapKey{margin-top:0}
-.mapResults:has(>.mapSheet) .mapBox{position:sticky;top:76px;z-index:1}
+.mapResults.mSheet .mapBox{position:sticky;top:76px;z-index:1}
 /* 넓은 화면(1100 이상): 지도를 왼쪽에 화면 높이만큼 두고, 찾기와 목록은 오른쪽 단에 둔다. 좁은 화면 배치는 그대로다. */
 @media(min-width:1100px){
-main:has(#p-apt .mapResults>.mapBox>#houseCanvas:not(.offlineMap)){max-width:1320px}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)){display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:24px;align-items:start}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>*{grid-column:2;min-width:0}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapBox{grid-column:1;grid-row:1/span 40;position:sticky;top:84px;margin:0}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapBox #houseCanvas{height:calc(100svh - 180px);min-height:420px;border-radius:20px}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap))>.mapSheet{margin:0;padding:0;box-shadow:none;border-radius:0;background:none}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .mapGrip i{display:none}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapGrip{padding-top:6px;min-height:60px;cursor:default}
-html[data-design] body #p-apt .mapResults:has(>.mapBox>#houseCanvas:not(.offlineMap)) .sheetTop .mapInfoGo{top:8px}
+main.mWide:not(#_):not(#__){max-width:1320px}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_){display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:24px;align-items:start}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_)>*{grid-column:2;min-width:0}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_)>.mapBox{grid-column:1;grid-row:1/span 40;position:sticky;top:84px;margin:0}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_)>.mapBox #houseCanvas{height:calc(100svh - 180px);min-height:420px;border-radius:20px}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_)>.mapSheet{margin:0;padding:0;box-shadow:none;border-radius:0;background:none}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_) .mapGrip i{display:none}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_) .sheetTop .mapGrip{padding-top:6px;min-height:60px;cursor:default}
+html[data-design] body #p-apt .mapResults.mWide.mWide:not(#_) .sheetTop .mapInfoGo{top:8px}
 .tripCard{left:calc(max(0px,50vw - 660px) + 32px);right:auto;width:400px;bottom:96px;max-height:calc(100svh - 300px)}
 }
 /* 넓은 화면(1100 이상): 찜한 집이 둘 이상이면 카드를 두 줄로 나란히 둔다. */
 @media(min-width:1100px){
-main:has(>#p-apt:not([hidden])>.favCard~.favCard){max-width:1120px}
-html[data-design] body #p-apt:not([hidden]):has(>.favCard~.favCard){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
-html[data-design] body #p-apt:not([hidden]):has(>.favCard~.favCard)>*{grid-column:1/-1;min-width:0}
-html[data-design] body #p-apt:not([hidden]):has(>.favCard~.favCard)>.favCard{grid-column:auto}
+main.hFav:not(#_){max-width:1120px}
+html[data-design] body #p-apt:not([hidden]).hFav.hFav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+html[data-design] body #p-apt:not([hidden]).hFav.hFav>*{grid-column:1/-1;min-width:0}
+html[data-design] body #p-apt:not([hidden]).hFav.hFav>.favCard{grid-column:auto}
 }
 /* 단지 창 머리줄은 내려 읽는 동안에도 위에 붙어 있다. 이름이 가려지면 머리줄의 동네 자리에 단지 이름을 보인다. 높이는 그대로라 화면이 밀리지 않는다. */
 .shh .shhName{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:700;color:var(--ink,#243048)}
@@ -27303,15 +27317,15 @@ html[data-design] body :is(#sh,#x-fd-dlg .sh)>.shMain{display:block;grid-column:
 }
 /* 넓은 화면(1100 이상): 청약은 이달의 주요 일정을 왼쪽, 주간 달력과 일정을 오른쪽 단에 둔다. 마이는 머리와 아래 단추에 맞춰 같은 폭으로 둔다. 좁은 화면 배치는 그대로다. */
 @media(min-width:1100px){
-main:has(>#p-week:not([hidden])>#mustw:not(:empty,[hidden])){max-width:1120px}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>*{grid-column:1/-1;min-width:0}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>.sw2{grid-row:1}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#weekPick{grid-row:2}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#mustw{grid-column:1;grid-row:3/span 5;position:sticky;top:84px}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>:is(#wkFold,#hero,#agenda,#rec){grid-column:2}
-html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#wkFold{grid-row:3}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#hero{grid-row:5}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#agenda{grid-row:6}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>#rec{grid-row:7}html[data-design] body #p-week:not([hidden]):has(>#mustw:not(:empty,[hidden]))>.weekEnd{grid-row:8}
+main.hWeek:not(#_):not(#__){max-width:1120px}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>*{grid-column:1/-1;min-width:0}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>.sw2{grid-row:1}html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#weekPick{grid-row:2}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#mustw{grid-column:1;grid-row:3/span 5;position:sticky;top:84px}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>:is(#wkFold,#hero,#agenda,#rec){grid-column:2}
+html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#wkFold{grid-row:3}html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#hero{grid-row:5}html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#agenda{grid-row:6}html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>#rec{grid-row:7}html[data-design] body #p-week:not([hidden]).hWeek:not(#_)>.weekEnd{grid-row:8}
 }
-.mapResults:has(.offlineMap) .mapBox{position:relative;top:auto}.mapResults:has(.offlineMap) .mapSheet{margin-top:0;box-shadow:none;border-radius:0}.mapResults:has(.offlineMap) .mapGrip{display:none!important}
+.mapResults.mOff .mapBox{position:relative;top:auto}.mapResults.mOff .mapSheet{margin-top:0;box-shadow:none;border-radius:0}.mapResults.mOff .mapGrip{display:none!important}
 .quietT{margin:20px 2px 8px;font-size:15px;font-weight:700;color:#243048}
 .quietHome{background:#fff;border-radius:20px;margin:8px 0;box-shadow:0 2px 8px rgba(25,31,40,.06)}
 .quietHome summary{display:grid;gap:3px;padding:14px 40px 14px 14px;cursor:pointer}
@@ -28119,40 +28133,40 @@ html[data-design] body.mapView{overflow:hidden}
 /* 풀스크린 지도: 지도가 화면 끝까지 차지하고, 검색·고르기·시트는 그 위에 떠 있는다. */
 html[data-design] body.mapView #p-apt{position:fixed;left:0;right:0;top:var(--mh,76px);bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)));z-index:4;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0;background:#F5F4F2;overflow:hidden}
 html[data-design] body.mapView #p-apt>.aseg{display:none}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet){position:relative;flex:1;min-height:0;display:block;margin:0;padding:0;overflow:hidden}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapTop{position:absolute;left:12px;right:12px;top:8px;z-index:8;margin:0;gap:6px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapTop button{min-height:38px!important;height:38px;border:0!important;border-radius:13px;background:rgba(255,255,255,.95)!important;box-shadow:0 2px 10px rgba(25,31,40,.16)!important;;font-size:14px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapTop .mapCond{padding:0 13px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar{position:absolute;left:12px;right:auto;top:52px;z-index:8;margin:0!important;gap:5px!important;max-width:calc(100% - 24px)}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(#_):not(#__){flex:0 1 auto;min-height:28px!important;height:28px!important;padding:0 22px 0 10px;border:0!important;border-radius:14px;background:rgba(255,255,255,.9)!important;color:#333D4B!important;font-size:12.5px;font-weight:700;box-shadow:0 1px 6px rgba(25,31,40,.12)!important;}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button::after{right:9px;width:6px;height:6px;margin-top:-5px;border-width:0 1.6px 1.6px 0}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapNotice{position:absolute;left:12px;right:12px;top:88px;z-index:8;margin:0;background:rgba(255,255,255,.95);border-radius:12px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapBox{position:absolute;inset:0;top:0;display:block;margin:0;z-index:1}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapBox>#houseCanvas{width:100%;height:100%!important;min-height:160px;border-radius:0}
+html[data-design] body.mapView #p-apt .mapResults.mSheet{position:relative;flex:1;min-height:0;display:block;margin:0;padding:0;overflow:hidden}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapTop{position:absolute;left:12px;right:12px;top:8px;z-index:8;margin:0;gap:6px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapTop button{min-height:38px!important;height:38px;border:0!important;border-radius:13px;background:rgba(255,255,255,.95)!important;box-shadow:0 2px 10px rgba(25,31,40,.16)!important;;font-size:14px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapTop .mapCond{padding:0 13px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar{position:absolute;left:12px;right:auto;top:52px;z-index:8;margin:0!important;gap:5px!important;max-width:calc(100% - 24px)}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button:not(#_):not(#__){flex:0 1 auto;min-height:28px!important;height:28px!important;padding:0 22px 0 10px;border:0!important;border-radius:14px;background:rgba(255,255,255,.9)!important;color:#333D4B!important;font-size:12.5px;font-weight:700;box-shadow:0 1px 6px rgba(25,31,40,.12)!important;}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button::after{right:9px;width:6px;height:6px;margin-top:-5px;border-width:0 1.6px 1.6px 0}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapNotice{position:absolute;left:12px;right:12px;top:88px;z-index:8;margin:0;background:rgba(255,255,255,.95);border-radius:12px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapBox{position:absolute;inset:0;top:0;display:block;margin:0;z-index:1}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapBox>#houseCanvas{width:100%;height:100%!important;min-height:160px;border-radius:0}
 html[data-design] body.mapView #p-apt .mapTopBar{top:88px;left:10px;right:52px}
 html[data-design] body.mapView #p-apt .mapTools{top:88px;right:8px}
 html[data-design] body.mapView #p-apt .mapRank{top:88px}
 /* 좁은 화면에서 고르기 줄이 두 줄이 되면 '추천만' 칩이 순위 단추를 덮는다: 순위 단추를 한 줄만큼 내린다 */
-@media (max-width:520px){html[data-design] body.mapView #p-apt:has(.pickBar) .mapRank{top:134px}}
+@media (max-width:520px){html[data-design] body.mapView #p-apt.hPick .mapRank{top:134px}}
 /* 바텀시트: 접히면 한 줄만 보이고, 누르거나 끌어 올리면 목록이 올라온다. */
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapSheet{position:absolute;left:8px;right:8px;bottom:0;z-index:6;height:min(76%,560px);margin:0;padding:0 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -4px 26px rgba(25,31,40,.2);overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - var(--mapPeek,62px)));transition:transform 280ms cubic-bezier(0.22,1,0.36,1);will-change:transform}
-html[data-design] body.mapView.mapListBig #p-apt .mapResults:has(>.mapSheet)>.mapSheet{transform:none;overflow-y:auto}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetTop{position:sticky;top:0;z-index:4;background:#fff;border-radius:20px 20px 0 0;min-height:var(--mapPeek,62px);touch-action:none}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetTop::before{content:"";position:absolute;left:calc(50% - 18px);top:7px;width:36px;height:4px;border-radius:2px;background:#D1D6DB}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetTop .mapGrip:not(#_):not(#__){display:flex;flex-wrap:wrap;align-items:center;width:100%;min-height:var(--mapPeek,62px)!important;height:auto;padding:16px 2px 4px;text-align:left;position:relative}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .mapGrip i{display:none}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetLine{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1 1 100%;width:100%}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetLine b{flex:none;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#243048;white-space:nowrap}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetCta{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#6B7684;letter-spacing:-.01em}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .mapGripTxt{display:block;flex:none;font-style:normal;font-size:12.5px;font-weight:800;color:#A8501C;white-space:nowrap}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetSub{font-size:13px;color:#6B7684;margin-top:2px}
-html[data-design] body.mapView:not(.mapListBig) #p-apt .mapResults:has(>.mapSheet) .sheetSub{display:none}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet) .sheetTop .mapInfoGo{position:absolute;right:0;top:12px;min-height:34px!important;padding:0 2px;font-size:12px;color:#6B7684}
-html[data-design] body.mapView:not(.mapListBig) #p-apt .mapResults:has(>.mapSheet) .sheetTop .mapInfoGo{display:none!important}
-html[data-design] body.mapView.mapListBig #p-apt .mapResults:has(>.mapSheet) .sheetTop .mapGrip:not(#_):not(#__){padding-right:74px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet{position:absolute;left:8px;right:8px;bottom:0;z-index:6;height:min(76%,560px);margin:0;padding:0 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -4px 26px rgba(25,31,40,.2);overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - var(--mapPeek,62px)));transition:transform 280ms cubic-bezier(0.22,1,0.36,1);will-change:transform}
+html[data-design] body.mapView.mapListBig #p-apt .mapResults.mSheet>.mapSheet{transform:none;overflow-y:auto}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop{position:sticky;top:0;z-index:4;background:#fff;border-radius:20px 20px 0 0;min-height:var(--mapPeek,62px);touch-action:none}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop::before{content:"";position:absolute;left:calc(50% - 18px);top:7px;width:36px;height:4px;border-radius:2px;background:#D1D6DB}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop .mapGrip:not(#_):not(#__){display:flex;flex-wrap:wrap;align-items:center;width:100%;min-height:var(--mapPeek,62px)!important;height:auto;padding:16px 2px 4px;text-align:left;position:relative}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .mapGrip i{display:none}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetLine{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1 1 100%;width:100%}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetLine b{flex:none;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#243048;white-space:nowrap}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetCta{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#6B7684;letter-spacing:-.01em}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .mapGripTxt{display:block;flex:none;font-style:normal;font-size:12.5px;font-weight:800;color:#A8501C;white-space:nowrap}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetSub{font-size:13px;color:#6B7684;margin-top:2px}
+html[data-design] body.mapView:not(.mapListBig) #p-apt .mapResults.mSheet .sheetSub{display:none}
+html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop .mapInfoGo{position:absolute;right:0;top:12px;min-height:34px!important;padding:0 2px;font-size:12px;color:#6B7684}
+html[data-design] body.mapView:not(.mapListBig) #p-apt .mapResults.mSheet .sheetTop .mapInfoGo{display:none!important}
+html[data-design] body.mapView.mapListBig #p-apt .mapResults.mSheet .sheetTop .mapGrip:not(#_):not(#__){padding-right:74px}
 /* 집 핀을 누르면 시트 위로 살짝 떠오르는 미리보기 카드 */
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapPreview{position:absolute;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;margin:0;padding:12px 14px 12px;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(25,31,40,.26);opacity:0;transform:translateY(14px);transition:transform 280ms cubic-bezier(0.22,1,0.36,1),opacity 220ms ease;pointer-events:none}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapPreview.on{opacity:1;transform:none;pointer-events:auto}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapPreview{position:absolute;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;margin:0;padding:12px 14px 12px;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(25,31,40,.26);opacity:0;transform:translateY(14px);transition:transform 280ms cubic-bezier(0.22,1,0.36,1),opacity 220ms ease;pointer-events:none}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapPreview.on{opacity:1;transform:none;pointer-events:auto}
 html[data-design] body.mapView #p-apt .mapPreview[hidden]{display:none}
 html[data-design] body.mapView #p-apt .mapPreview .mpTop{display:flex;align-items:flex-start;gap:6px}
 html[data-design] body.mapView #p-apt .mapPreview .mpHead{flex:1;min-width:0}
@@ -28165,7 +28179,7 @@ html[data-design] body.mapView #p-apt .mapPreview .mpLabel{font-size:12px;color:
 html[data-design] body.mapView #p-apt .mapPreview .mpPay{display:block;margin:2px 0 10px;font-size:13px;color:#4E5968}
 html[data-design] body.mapView #p-apt .mapPreview .recNeed .mpPay{margin-bottom:0}
 html[data-design] body.mapView #p-apt .mapPreview .mpMore{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px!important;height:42px;margin:0;padding:0 12px;border:0!important;border-radius:12px;background:#F5F4F2!important;color:#A83A16!important;font-size:14px;font-weight:800;box-shadow:none!important}
-html[data-design] body.mapView.mapListBig #p-apt .mapResults:has(>.mapSheet)>.mapPreview{display:none}
+html[data-design] body.mapView.mapListBig #p-apt .mapResults.mSheet>.mapPreview{display:none}
 }
 /* 지도 위에 녹인 지역 알약과 주변 시설 알약: 지도 위에 떠 있는 반투명 유리 알약 + 지도 안쪽에 내려오는 목록 */
 .mapTopBar{position:absolute;left:8px;right:62px;top:8px;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none}
@@ -28277,18 +28291,18 @@ body.mapView .bnav{background:#fff}
 html[data-design] body.mapView :is(.mapTop,.mapTop *,.mapTopBar,.mapTopBar *,.pickBar,.pickBar *,.mapTools,.mapTools *,.areaPill,.areaBox,.poiBar,.mapSheet,.mapSheet *,.mapPreview,.mapPreview *){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-design] body.mapView .mapTopBar :is(.areaPill,.poiToggle){background:rgba(255,255,255,.97)!important}
 html[data-design] body.mapView .pickBar button{background:rgba(255,255,255,.97)!important}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(#_):not(#__){background:rgba(255,255,255,.97)!important}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button:not(#_):not(#__){background:rgba(255,255,255,.97)!important}
 html[data-design] body.mapView :is(.mapTopBar .areaBox,.mapTopBar .poiBar,.mapTools .mtMain,.mapTools .mapToolMenu button,.mapTools .mapLayer){background:rgba(255,255,255,.97)!important}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapSheet{box-shadow:0 -2px 10px rgba(25,31,40,.14)}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet{box-shadow:0 -2px 10px rgba(25,31,40,.14)}
 html[data-design] body #p-apt .mapResults .housePin.pill{box-shadow:0 1px 4px rgba(25,31,40,.16)}
 html[data-design] body #p-apt .mapResults .housePin.homePin.sel{box-shadow:0 0 0 2.5px rgba(232,85,47,.55),0 2px 6px rgba(25,31,40,.18)}
 html[data-design] body #p-apt .mapResults .goPin.wide{box-shadow:0 1px 4px rgba(25,31,40,.16)}
 /* 2) 지도 필터: 지금 보는 범위를 분명히 적고, '✨ 추천만'을 한 번에 켜고 끈다 */
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar{flex-wrap:wrap;row-gap:5px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill:not(#_):not(#__){padding:0 10px 0 9px;color:#243048!important;font-weight:700}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill::after{display:none!important}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button.recPill[aria-pressed="true"]:not(#_):not(#__){background:#243048!important;color:#fff!important}
-@media (max-width:350px){html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar{gap:5px 3px}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(#_):not(#__):not(#___){padding-inline:7px;font-size:12px!important;letter-spacing:-.03em}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(.recPill):not(#_):not(#__):not(#___){padding-right:17px}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar button:not(.recPill)::after{right:6px!important}}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar{flex-wrap:wrap;row-gap:5px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button.recPill:not(#_):not(#__){padding:0 10px 0 9px;color:#243048!important;font-weight:700}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button.recPill::after{display:none!important}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button.recPill[aria-pressed="true"]:not(#_):not(#__){background:#243048!important;color:#fff!important}
+@media (max-width:350px){html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar{gap:5px 3px}html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button:not(#_):not(#__):not(#___){padding-inline:7px;font-size:12px!important;letter-spacing:-.03em}html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button:not(.recPill):not(#_):not(#__):not(#___){padding-right:17px}html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar button:not(.recPill)::after{right:6px!important}}
 html[data-design] body #p-apt #firstHome .homeSum :is(dt,dd):not(#_):not(#__){font-size:15px!important}
 /* 3) 마이정보: 카드 사이 간격을 고르게, 프로필 카드는 세 줄로 */
 html[data-design] body main #usv>.myHub{display:flex;flex-direction:column;gap:14px;margin:14px 0 16px}
@@ -28317,8 +28331,8 @@ html[data-design] body #p-all .dupRow>[data-hd="apinfo"]{flex:none;min-height:44
 
 /* v105.485: 지도 렉(플로팅 UI blur 0) · 직장 핀 항상 맨 앞 · 지도 시트 추천 매물 + 지역 목록 접기 · 하단 탭 여백 · 공개 안내 띠 */
 html[data-design] body #p-apt .mapResults .goPin{position:relative;z-index:7}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapSheet{padding:0 14px calc(26px + env(safe-area-inset-bottom));scroll-padding-bottom:16px}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapSheet>.sheetTop+.shareNote{margin:8px 0 2px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet{padding:0 14px calc(26px + env(safe-area-inset-bottom));scroll-padding-bottom:16px}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet>.sheetTop+.shareNote{margin:8px 0 2px}
 .shareNote{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid #ECEAE8;border-radius:12px;background:#FFF6EF;color:#243048;font-size:13px;line-height:1.4;word-break:keep-all}
 .shareNote p{flex:1;min-width:0;margin:0}
 .shareNote p b{display:block;font-size:13px;font-weight:800;color:#A83A16}
@@ -28326,8 +28340,8 @@ html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapSheet>.she
 .shareNote .shareOne{flex:none;min-height:38px;margin:0;padding:0 12px;border:0!important;border-radius:12px;background:#C9431F!important;color:#fff!important;font:800 13px/1 Pretendard,sans-serif;white-space:nowrap;box-shadow:none!important}
 .shareNote.peer{border-color:#E3E8EE;background:#F4F7FA}
 .shareNote.peer p b{color:#243048}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.shareNote{position:absolute;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;margin:0;box-shadow:0 4px 16px rgba(25,31,40,.16)}
-html[data-design] body.mapView.mapListBig #p-apt .mapResults:has(>.mapSheet)>.shareNote{display:none}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.shareNote{position:absolute;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;margin:0;box-shadow:0 4px 16px rgba(25,31,40,.16)}
+html[data-design] body.mapView.mapListBig #p-apt .mapResults.mSheet>.shareNote{display:none}
 html[data-design] body main #usv>.shareNote{margin:0 0 12px}
 html[data-design] body main #usv>.shareNote+.myHub{margin-top:0}
 .areaFold{margin:10px 0 0;border:1px solid #ECEFF3;border-radius:12px;background:#FAF9F8}
@@ -28619,7 +28633,7 @@ html[data-design] body #p-apt #firstHome .doorPanel:has(>.areaPick):not(#_):not(
 html[data-design] body #p-apt #firstHome .findIn:not(#_){display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 0;border:1px solid var(--rule);border-radius:12px;background:#fff}html[data-design] body #p-apt #firstHome .findIn .topFind:not(#_):not(#__){flex:1;min-width:0;height:46px;min-height:0;margin:0!important;padding:0 0 0 16px;border:0!important;background:none!important;box-shadow:none!important;color:var(--aux);overflow:hidden;white-space:nowrap}html[data-design] body #p-apt #firstHome .findIn .findWish:not(#_):not(#__){flex:none;min-height:46px;padding:0;border:0;background:none;color:var(--tap);font-size:15px!important;font-weight:700}
 html[data-design] body #p-apt #firstHome .guide.one:not(#_):not(#__){margin:12px 0 24px!important;padding:20px!important;border:1px solid var(--rule)!important;border-radius:20px;background:#fff!important}
 html[data-design] body #p-apt #firstHome .doorIntro h2:not(#_):not(#__){padding:0;border:0;font-size:18px!important;font-weight:800}html[data-design] body #p-apt #firstHome .doorIntro h2::before{display:none}html[data-design] body #p-apt #firstHome .doorIntro button:not(#_):not(#__){min-height:44px;padding:0;color:var(--tap);font-size:15px!important;font-weight:700}
-.ftInfo{display:none;order:9;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit}body:has(#p-apt:not([hidden]) #firstHome .findIn) .ftInfo{display:inline-flex}
+.ftInfo{display:none;order:9;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit}body.hFind.hFind:not(#_):not(#__) .ftInfo{display:inline-flex}
 html[data-design] body #p-apt #firstHome.slimHome .topBud:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body #p-apt #firstHome.slimHome:not(#_):not(#__):not(#___) .homeFold>summary>.topBud>.nb>b{font-size:15px!important}
 html[data-design] body #p-us .idLine small:not(#_):not(#__){white-space:normal;overflow:visible}
 /* 채운 단추는 화면에 하나: 단지 창에서는 아래의 찜하기만 채운다 */
@@ -29380,7 +29394,7 @@ html[data-design] body :is(main,dialog) .rhNearHead #rhRadPillLab:not(#_):not(#_
 ::view-transition-group(top),::view-transition-group(tabs){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}::view-transition-old(top):only-child{display:none}
 html[data-design] body #p-apt .rhNearMap .rhNearHead{padding-top:0;margin-top:0}html[data-design] body #p-apt .rhNDet .rhDetH .rhDetBack:not(#_):not(#__):not(#___){min-width:28px!important;width:28px!important;padding:0!important;margin-left:-4px}
 /* 지도 탭도 지도가 화면을 다 쓴다. 로그인과 메뉴는 다른 탭 위쪽에 그대로 있다 */
-html[data-design] body.mapView:has(.rhNearMap)>header{display:none}html[data-design] body.mapView:has(.rhNearMap) #p-apt{top:0}html[data-design] body #p-apt .rhNearMap #rhMiniCanvas{width:100%;height:100%!important}
+html[data-design] body.mapView.hNear>header{display:none}html[data-design] body.mapView.hNear #p-apt{top:0}html[data-design] body #p-apt .rhNearMap #rhMiniCanvas{width:100%;height:100%!important}
 html[data-design] body #p-apt .rhNearTop{top:calc(6px + env(safe-area-inset-top))}html[data-design] body #p-apt .rhNearTop .rhNCat:not(#_):not(#__):not(#___){padding:0 14px}
 html[data-design] body #p-apt .rhNearMap :is(.rhOpenBtn,.rhMapSearch){top:calc(62px + env(safe-area-inset-top))}html[data-design] body #p-apt .rhNearMap.noLL .rhSheetIn{padding-top:env(safe-area-inset-top)}
 .mGo{flex:none;width:8px;height:8px;margin-right:3px;border:solid #98A2B3;border-width:1.500px 1.500px 0 0;transform:rotate(45deg);pointer-events:none}
@@ -29402,7 +29416,7 @@ html[data-design] body #p-apt .dAdd:not(#_):not(#__):not(#___){display:flex;alig
 html[data-design] body #p-apt .dUs{margin-top:36px}html[data-design] body #p-apt .dUs>.dH{display:flex;align-items:baseline;justify-content:space-between;margin:0 20px 12px}html[data-design] body #p-apt .dUs .uhL:not(#_):not(#__):not(#___){font-size:13px!important;font-weight:400;color:#667085}html[data-design] body #p-apt #uhome .dUs .dRow:not(.dMem){margin-top:0}
 html[data-design] body #p-apt #uhome .dUs .dRow.dMem{width:calc(100% - 40px);margin:16px 20px 0}html[data-design] body #p-apt #uhome .dMem .dTh{border-radius:16px}html[data-design] body #p-apt #uhome .dMem>span:last-child{padding:10px 0 0}html[data-design] body :is(main,dialog) #uhome .dMem b:not(#_):not(#__):not(#___){font-size:16px!important}html[data-design] body :is(main,dialog) #uhome .dMem small:not(#_):not(#__):not(#___){font-size:13px!important}
 html[data-design] body #p-apt .dH3{margin:24px 20px 8px;color:#243048;font-weight:700}html[data-design] body :is(main,dialog) .dH3:not(#_):not(#__):not(#___){font-size:16px!important}html[data-design] body #p-apt #uhome .dHero{width:calc(100% - 40px);margin:32px 20px 0;border-radius:16px}
-html[data-design] body #p-apt .dMore{width:calc(100% - 40px);margin-top:12px;border-radius:14px;background:#F6F4F2;color:#243048;text-align:center}html[data-design] body:has(#uhome){background:#fff}
+html[data-design] body #p-apt .dMore{width:calc(100% - 40px);margin-top:12px;border-radius:14px;background:#F6F4F2;color:#243048;text-align:center}html[data-design] body.hHome:not(#_){background:#fff}
 </style>
 <style id="map-608">
 /* 지도: 위에 찾기 칸, 그 아래 종류. 고른 곳이 없어도 지도가 보인다 */
@@ -29415,14 +29429,14 @@ html[data-design] body #p-apt .rhNearTop .rhNCats{padding:8px 12px}
 html[data-design] body #p-apt .rhNearMap .rhMapSearch{top:calc(116px + env(safe-area-inset-top))}html[data-design] body #p-apt .rhNearMap .rhOpenBtn{left:12px;right:auto;top:calc(var(--rhTop) - 52px)}html[data-design] body #p-apt .rhNearMap[data-stop=full] :is(.rhOpenBtn,.rhAddBtn,.rhMyLoc,.rhMapSearch){visibility:hidden}html[data-design] body #p-apt .rhNearMap .rhMyLoc{top:calc(var(--rhTop) - 104px)}
 html[data-design] body #p-apt :is(.rhHandle,.rhNearHead,.rhNDet .rhDetH){touch-action:none}
 html[data-design] body #p-apt .mfList{margin:0;padding:0;list-style:none}html[data-design] body #p-apt .mfList button:not(#_):not(#__):not(#___){display:block;width:100%;min-height:64px!important;padding:10px 0!important;border:0;border-bottom:1px solid #ECEAE8;border-radius:0;background:none!important;text-align:left;color:#243048}html[data-design] body #p-apt .mfList b{display:block;font-size:16px;font-weight:700}html[data-design] body #p-apt .mfList small{display:block;margin-top:2px;overflow:hidden;color:#667085;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .mfMsg{padding:24px 0;text-align:center;color:#667085}
-html[data-design] body #p-apt #rhSheetIn:has(>#rhNearList .rhNDet)>:is(.rhNearHead,#rhRadWrap){display:none}html[data-design] body #p-apt .rhNearMap .rhHandle:not(#_):not(#__):not(#___){height:26px!important;min-height:26px!important;padding:0!important}html[data-design] body #p-apt .rhNearMap .rhSheet[data-stop=min] .rhHandle:not(#_):not(#__):not(#___){height:auto!important;min-height:92px!important}html[data-design] body #p-apt .mapFind input::-webkit-search-cancel-button{filter:grayscale(1)}
+html[data-design] body #p-apt #rhSheetIn.hDet:not(#_)>:is(.rhNearHead,#rhRadWrap){display:none}html[data-design] body #p-apt .rhNearMap .rhHandle:not(#_):not(#__):not(#___){height:26px!important;min-height:26px!important;padding:0!important}html[data-design] body #p-apt .rhNearMap .rhSheet[data-stop=min] .rhHandle:not(#_):not(#__):not(#___){height:auto!important;min-height:92px!important}html[data-design] body #p-apt .mapFind input::-webkit-search-cancel-button{filter:grayscale(1)}
 /* 지도에서는 위쪽 줄 대신 찾기 칸의 메뉴 단추로 같은 메뉴를 연다 */
-html[data-design] body.mapView:has(.rhNearMap)>header:not(#_):not(#__):not(#___){display:block!important;position:static;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}html[data-design] body.mapView:has(.rhNearMap)>header .hd>*:not(#mnu,#brp),html[data-design] body.mapView:has(.rhNearMap)>header>.wrap>*:not(.hd){display:none!important}html[data-design] body.mapView:has(.rhNearMap)>header :is(#mnu,#brp):not([hidden]):not(#_){position:fixed!important;z-index:90!important;left:max(12px,calc(50vw - 308px))!important;right:auto!important;top:calc(64px + env(safe-area-inset-top))!important}
+html[data-design] body.mapView.hNear>header:not(#_):not(#__):not(#___){display:block!important;position:static;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}html[data-design] body.mapView.hNear>header .hd>*:not(#mnu,#brp),html[data-design] body.mapView.hNear>header>.wrap>*:not(.hd){display:none!important}html[data-design] body.mapView.hNear>header :is(#mnu,#brp):not([hidden]):not(#_){position:fixed!important;z-index:90!important;left:max(12px,calc(50vw - 308px))!important;right:auto!important;top:calc(64px + env(safe-area-inset-top))!important}
 /* 넓은 화면에서도 장소 지도가 아래 메뉴와 같은 너비로 화면을 채운다 */
-@media(min-width:1100px){html[data-design] body.mapView:has(.rhNearMap){overflow:hidden}html[data-design] body.mapView:has(.rhNearMap) #p-apt{position:fixed;left:0;right:0;top:0;bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)));z-index:4;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0;overflow:hidden}}
+@media(min-width:1100px){html[data-design] body.mapView.hNear{overflow:hidden}html[data-design] body.mapView.hNear #p-apt{position:fixed;left:0;right:0;top:0;bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)));z-index:4;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0;overflow:hidden}}
 /* 집 종류 셋은 한 묶음으로, 늘 보이게 */
 html[data-design] body #p-apt .kindSeg{display:inline-flex;flex:none;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 1px 6px rgba(25,31,40,.12)}html[data-design] body #p-apt .mapResults .pickBar .kindSeg button:not(#_):not(#__):not(#___){flex:none;min-width:0!important;border:0!important;padding:0 10px!important;border-radius:14px;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .mapResults .pickBar .kindSeg button::after{display:none!important}html[data-design] body #p-apt .mapResults .pickBar .kindSeg button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
-html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar:not(#_){flex-wrap:nowrap;left:0;right:0;max-width:none;padding:0 12px 6px;overflow-x:auto;scrollbar-width:none}html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.pickBar>*{flex:none!important}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar:not(#_){flex-wrap:nowrap;left:0;right:0;max-width:none;padding:0 12px 6px;overflow-x:auto;scrollbar-width:none}html[data-design] body.mapView #p-apt .mapResults.mSheet>.pickBar>*{flex:none!important}
 html[data-design] body #p-apt .rhNearTop .rhNCats{gap:5px}html[data-design] body #p-apt .rhNearTop .rhNCat:not(#_):not(#__):not(#___){padding:0 12px}
 @media(max-width:350px){html[data-design] body #p-apt .mapResults .pickBar .kindSeg button:not(#_):not(#__):not(#___){padding:0 7px!important}}
 </style>
@@ -29587,7 +29601,7 @@ html[data-design] body .usPaused:not(#_):not(#__):not(#___){padding:40px 20px!im
 <style id="estate-628">
 /* 부동산: 맨 위 한 줄, 흰 바탕, 상자 대신 여백과 가는 줄. 빨강은 주 단추에만 */
 html[data-design] body{background:#fff!important}html[data-design] body main>.estSeg,html[data-design] body #p-apt .estSeg{gap:20px!important;margin:0 0 4px!important;padding:0!important;border:0!important}html[data-design] body :is(main,dialog) .estSeg button:not(#_):not(#__):not(#___):not(#____){min-width:0!important;min-height:52px!important;font-size:20px!important;color:#6B7585!important;font-weight:700!important}html[data-design] body :is(main,dialog) .estSeg button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body .estSeg button::after{display:none!important}
-html[data-design] body #p-apt .estSeg~#firstHome .homeKind:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-apt:has(>.estSeg){position:relative!important}html[data-design] body #p-apt .estSeg~#firstHome .topBar{position:absolute!important;right:0!important;top:4px!important;margin:0!important}
+html[data-design] body #p-apt .estSeg~#firstHome .homeKind:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-apt.hEst{position:relative!important}html[data-design] body #p-apt .estSeg~#firstHome .topBar{position:absolute!important;right:0!important;top:4px!important;margin:0!important}
 html[data-design] body #p-apt #firstHome .topHome:not(#_):not(#__):not(#___):not(#____){margin-top:12px!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}html[data-design] body #p-apt #firstHome :is(.guide.one,.guide.one+*:is(.go)):not(#_):not(#__):not(#___):not(#____){padding:8px 0 20px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 html[data-design] body #p-apt #firstHome :is(.topFind,.findIn):not(.topBar *):not(#_):not(#__):not(#___):not(#____){border-color:transparent!important;background:#F6F4F2!important;box-shadow:none!important}html[data-design] body #p-apt #firstHome .rentHomeRow:not(#_):not(#__):not(#___):not(#____){padding:16px 0!important;border:0!important;border-top:1px solid #ECEAE8!important;border-radius:0!important;background:none!important}
 html[data-design] body :is(main,dialog) :is(.foldSay,.homeFold .foldSay,.rentHomeRow>i,.nextEntry>i,.mcAll,.areaMore,.findWish):not(#_):not(#__):not(#___):not(#____){color:#243048!important}html[data-design] body :is(main,dialog) .homeFold>summary .foldSay::before:not(#_):not(#__):not(#___):not(#____){color:#243048!important}
@@ -29613,7 +29627,7 @@ html[data-design] body .mcRow .mcPay{flex:none;display:flex;flex-direction:colum
 /* 전체 공고: 이번 주 목록과 같은 줄 모양. 남은 날, 이름과 값, 지역 순서로 한 색만 쓴다. */
 html[data-design] body #p-all .pickBar button:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;color:#243048!important}html[data-design] body #p-all #x-nq input:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;padding-left:14px!important}html[data-design] body #p-all #x-ncond:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important}html[data-design] body #p-all .x-nrow:not(#_):not(#__):not(#___):not(#____){position:relative;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:baseline;gap:2px 10px!important;width:100%;min-height:76px!important;margin:0!important;padding:12px 36px 12px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row>span:first-child:not(#_):not(#__):not(#___):not(#____){display:contents!important}html[data-design] body #p-all .x-nrow .lab:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:1;justify-self:start;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:700!important}html[data-design] body #p-all .x-nrow .lab.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;margin:0!important;font-size:16px!important;font-weight:700!important;line-height:1.4;word-break:keep-all}html[data-design] body #p-all .x-nrow .ss:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:3;margin:0!important;color:#667085!important;font-size:13px!important}html[data-design] body #p-all .x-nrow .ss .dot:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-all .x-nrow .tg:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;margin:0!important;gap:2px}html[data-design] body #p-all .x-nrow .tg:has(.us:not(:empty)):not(#_):not(#__):not(#___):not(#____){grid-row:2/4}html[data-design] body #p-all .x-nrow .tg>em:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:600!important}html[data-design] body #p-all .x-nrow .tg>.cp:first-child:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-size:16px!important;font-weight:800!important;white-space:nowrap}html[data-design] body #p-all .x-nrow .tg>.cp.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .ss>*:not(#_):not(#__):not(#___):not(#____){color:#667085!important;background:none!important}@media(max-width:350px){html[data-design] body #p-all .x-nrow .tg:has(>.cp):not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:4;align-items:flex-start}}html[data-design] body #p-all .x-nrow>.x-nbm:not(#_):not(#__):not(#___):not(#____){position:absolute;top:50%;right:-10px;width:44px;height:44px;margin:-22px 0 0!important;border:0!important;background:none!important;box-shadow:none!important}
 /* 청약 날짜별 일정: 위 목록과 같은 두 줄 모양. 이름과 값, 단계와 지역만 한 색으로 */
-html[data-design] body #p-week:has(#mustw .mcBox):has(#wkFold:not([open])) :is(#agenda,#hero):not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-week #agenda .row .ss:not(#_):not(#__):not(#___):not(#____){gap:0!important}html[data-design] body #p-week #agenda .agTime:not(#_):not(#__):not(#___):not(#____){margin:20px 0 0!important;font-size:13px!important;line-height:18px!important;color:#667085!important}html[data-design] body #p-week #agenda .row[data-open]:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:baseline!important;gap:3px 0!important;width:100%!important;min-height:64px!important;margin:0!important;padding:12px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-week #agenda .row>span:first-child:not(#_):not(#__):not(#___):not(#____){display:contents!important}html[data-design] body #p-week #agenda .row .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1/3!important;grid-row:1!important;margin:0 10px 0 0!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;word-break:keep-all!important}html[data-design] body #p-week #agenda .row>.lab:not(#_):not(#__):not(#___):not(#____){grid-column:1!important;grid-row:2!important;order:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:700!important}html[data-design] body #p-week #agenda .row>.lab.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-week #agenda .row .ss:not(#_):not(#__):not(#___):not(#____){grid-column:2/4!important;grid-row:2!important;margin:0!important;color:#667085!important;font-size:13px!important}html[data-design] body #p-week #agenda .row:has(>.lab) .ss:not(#_):not(#__):not(#___):not(#____)::before{content:"·"!important;margin:0 5px 0 4px!important}html[data-design] body #p-week #agenda .row:not(:has(>.lab)) .ss:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important}html[data-design] body #p-week #agenda .row .ss .dot:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-week #agenda .row .ss>*:not(#_):not(#__):not(#___):not(#____){color:#667085!important;background:none!important}html[data-design] body #p-week #agenda .row .entryPhase:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important;grid-row:3!important;margin:0!important;padding:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:500!important}html[data-design] body #p-week #agenda .row .tg:not(#_):not(#__):not(#___):not(#____){grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;margin:0!important}html[data-design] body #p-week #agenda .row .tg:has(>em~em,.us em):not(#_):not(#__):not(#___):not(#____){grid-row:1/3!important}html[data-design] body #p-week #agenda .row:has(.tg>em~em,.us em) .ss:not(#_):not(#__):not(#___):not(#____){grid-column:2/3!important}html[data-design] body #p-week #agenda .row .tg>em:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:600!important}html[data-design] body #p-week #agenda .row .tg>.cp:first-child:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-size:16px!important;font-weight:800!important;white-space:nowrap!important}html[data-design] body #p-week #agenda .row .tg>.cp.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}@media(max-width:350px){html[data-design] body #p-week #agenda .row .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important}html[data-design] body #p-week #agenda .row .tg:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important;grid-row:4!important;align-items:flex-start!important}}
+html[data-design] body #p-week.hBox.hBox:not(#_):not(#__) :is(#agenda,#hero):not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-week #agenda .row .ss:not(#_):not(#__):not(#___):not(#____){gap:0!important}html[data-design] body #p-week #agenda .agTime:not(#_):not(#__):not(#___):not(#____){margin:20px 0 0!important;font-size:13px!important;line-height:18px!important;color:#667085!important}html[data-design] body #p-week #agenda .row[data-open]:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:baseline!important;gap:3px 0!important;width:100%!important;min-height:64px!important;margin:0!important;padding:12px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-week #agenda .row>span:first-child:not(#_):not(#__):not(#___):not(#____){display:contents!important}html[data-design] body #p-week #agenda .row .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1/3!important;grid-row:1!important;margin:0 10px 0 0!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;word-break:keep-all!important}html[data-design] body #p-week #agenda .row>.lab:not(#_):not(#__):not(#___):not(#____){grid-column:1!important;grid-row:2!important;order:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:700!important}html[data-design] body #p-week #agenda .row>.lab.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-week #agenda .row .ss:not(#_):not(#__):not(#___):not(#____){grid-column:2/4!important;grid-row:2!important;margin:0!important;color:#667085!important;font-size:13px!important}html[data-design] body #p-week #agenda .row:has(>.lab) .ss:not(#_):not(#__):not(#___):not(#____)::before{content:"·"!important;margin:0 5px 0 4px!important}html[data-design] body #p-week #agenda .row:not(:has(>.lab)) .ss:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important}html[data-design] body #p-week #agenda .row .ss .dot:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-week #agenda .row .ss>*:not(#_):not(#__):not(#___):not(#____){color:#667085!important;background:none!important}html[data-design] body #p-week #agenda .row .entryPhase:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important;grid-row:3!important;margin:0!important;padding:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:500!important}html[data-design] body #p-week #agenda .row .tg:not(#_):not(#__):not(#___):not(#____){grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;margin:0!important}html[data-design] body #p-week #agenda .row .tg:has(>em~em,.us em):not(#_):not(#__):not(#___):not(#____){grid-row:1/3!important}html[data-design] body #p-week #agenda .row:has(.tg>em~em,.us em) .ss:not(#_):not(#__):not(#___):not(#____){grid-column:2/3!important}html[data-design] body #p-week #agenda .row .tg>em:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:600!important}html[data-design] body #p-week #agenda .row .tg>.cp:first-child:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-size:16px!important;font-weight:800!important;white-space:nowrap!important}html[data-design] body #p-week #agenda .row .tg>.cp.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}@media(max-width:350px){html[data-design] body #p-week #agenda .row .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important}html[data-design] body #p-week #agenda .row .tg:not(#_):not(#__):not(#___):not(#____){grid-column:1/4!important;grid-row:4!important;align-items:flex-start!important}}
 /* 검색 결과와 단지 창: 값 하나를 크게, 같은 넓이의 전세와 월세를 바로 옆에 */
 html[data-design] body :is(#sheet,#x-fd-dlg) .dealWon>b:not(#_):not(#__):not(#___):not(#____){font-size:28px!important;line-height:38px!important;letter-spacing:-.5px}html[data-design] body .pairBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}html[data-design] body .pairBox>*:not(#_):not(#__):not(#___):not(#____){display:grid!important;align-content:start;gap:2px;min-width:0;min-height:84px!important;margin:0!important;padding:12px 14px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:inherit;text-align:left}html[data-design] body .pairBox span:not(#_):not(#__):not(#___):not(#____){font-size:13px!important;color:#667085!important;font-weight:500!important}html[data-design] body .pairBox b .nb:not(#_):not(#__):not(#___):not(#____){font-size:inherit!important;font-weight:inherit!important;color:inherit!important}html[data-design] body .pairBox b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:800!important;line-height:1.4}html[data-design] body .pairBox p>b:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-weight:600!important}html[data-design] body .pairBox small:not(#_):not(#__):not(#___):not(#____){font-size:13px!important;color:#667085!important}html[data-design] body #p-apt .x-fd-it:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .x-fd-it>b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .x-fd-it>strong:not(#_):not(#__):not(#___):not(#____){font-size:17px!important;font-weight:800!important;color:#243048!important}html[data-design] body #p-apt .x-fd-it>small:first-of-type:not(#_):not(#__):not(#___):not(#____){grid-column:1}html[data-design] body #p-apt .x-fd-it>.fdDay:not(#_):not(#__):not(#___):not(#____){grid-column:2;text-align:right;white-space:nowrap}html[data-design] body #p-apt .x-fd-it>.pairRow:not(#_):not(#__):not(#___):not(#____){min-height:20px;color:#4E5968!important;font-weight:600}@media(max-width:350px){html[data-design] body #p-apt .x-fd-it>:is(small:first-of-type,.fdDay):not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;text-align:left}}html[data-design] body #p-apt .x-fd-q>:is(select,input):not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background-color:#F6F4F2!important;box-shadow:none!important}html[data-design] body #p-apt .x-fd-q>input:focus:not(#_):not(#__):not(#___):not(#____){outline:2px solid #243048!important;outline-offset:-2px}
 /* 단지 창 아래쪽: 실거래 묶음과 위치 묶음으로 나누고, 테두리 단추는 옅은 바탕으로 */
@@ -29751,7 +29765,7 @@ html[data-design] body #p-apt .usNm:not(#_):not(#__):not(#___) button{flex:none;
 html[data-design] body #p-apt .eatBack:not(#_):not(#__):not(#___){display:block;min-height:44px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#A83A16!important;font-size:15px!important;font-weight:650;text-align:left}
 html[data-design] body .factBox.areaNew>summary b{font-weight:650!important}
 html[data-design] body #p-us .miAllSum:not(#_):not(#__):not(#___)>i{border-color:#4B5568!important;border-width:0 2px 2px 0!important;color:#4B5568!important}
-html[data-design]:has(body.rhTalk){background:#fff}
+html[data-design].hTalk{background:#fff}
 /* 두 사람 기록: 가게 정보로 잇기, 첫 화면 기록 묶음의 모두 보기 */
 html[data-design] body dialog.rhDetail .rhDAct:not(#_):not(#__):not(#___){flex-wrap:wrap}html[data-design] body dialog.rhDetail .rhDAct>*:not(#_):not(#__):not(#___){flex:1 1 calc(50% - 4px)!important}html[data-design] body dialog.rhDetail .rhDAct>.pri:not(#_):not(#__):not(#___){background:var(--btn,#C9431F)!important;color:#fff!important}
 html[data-design] body #p-apt .dUs>.dH [data-mygo]:not(#_):not(#__):not(#___){min-height:44px!important;margin:0!important;padding:0 0 0 12px!important;border:0!important;background:none!important;box-shadow:none!important;color:#5B6478!important;font-size:14px!important;font-weight:500!important}
@@ -30054,7 +30068,7 @@ html[data-design] body #p-apt .usFull textarea:not(#_):not(#__):not(#___){min-he
 .usExR{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:52px;margin:0;border-top:1px solid #ECEAE8}.usExR>span{margin-right:auto;font-weight:600;color:#243048}html[data-design] body #p-apt .usExR>button:not(#_):not(#__){min-height:44px;padding:0;border:0;border-radius:0;background:none;color:#A83A16;font-weight:700}.usExR input[type=date]{flex:1 0 100%;height:48px;margin-bottom:8px;border-radius:12px}
 .usEx .rhTypeChips{margin:0;padding:10px 0;border-top:1px solid #ECEAE8}.usEx .rhModeChips{padding:10px 0;border-top:1px solid #ECEAE8}.usEx{padding-bottom:16px}.usFull .rhStars{display:flex;align-items:center}.usFull .rhStars .rhFdL{margin-right:4px;font-weight:600}.usFull .rhStars button[aria-pressed=false]{color:#C9BFB7}
 /* 쓰는 동안에는 아래 메뉴를 접고 왼쪽 위 뒤로로 나간다 */
-html[data-design] body.rhTalk:has(.usFull) .bnav{display:none}html[data-design] body.rhTalk:has(.usFull) #p-apt{bottom:0}
+html[data-design] body.rhTalk.hFull .bnav{display:none}html[data-design] body.rhTalk.hFull #p-apt{bottom:0}
 .usFull .usTools{position:sticky;bottom:0;z-index:2;display:block;margin:8px 0 0;padding:8px 0 0;background:#fff}html[data-design] body #p-apt .usFull .usTools .usGo:not(#_):not(#__):not(#___){width:100%;min-height:54px;border-radius:16px;font-size:17px!important}.usFull .usTools .usNote{margin:8px 0 calc(8px + env(safe-area-inset-bottom));text-align:center}
 /* 보내기 */
 .fpPick{display:flex;gap:8px;margin:12px -18px!important;padding:0 18px!important;scroll-padding:0 18px;overflow-x:auto;scrollbar-width:none}.fpPick button{position:relative;flex:none;width:148px;height:185px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#F5F4F2}.fpPick img{width:100%;height:100%;object-fit:cover}.fpPick i{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:26px;height:26px;border:2px solid #fff;border-radius:50%;background:rgba(25,31,40,.35);color:transparent;font-style:normal;box-sizing:border-box}.fpPick [aria-pressed=true]{outline:3px solid #C9431F;outline-offset:-3px}.fpPick [aria-pressed=true] i{background:#C9431F;color:#fff}

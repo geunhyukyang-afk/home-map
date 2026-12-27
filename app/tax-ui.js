@@ -6,7 +6,7 @@
 const T=window.HMTax;if(!T)return;
 const css=`
 dialog.taxPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#243048;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
-body:has(dialog.taxPage[open]){overflow:hidden}
+
 .taxPage *{box-sizing:border-box}.taxPage [hidden]{display:none!important}
 .taxPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:#fff;border-bottom:1px solid #ECEAE8;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
 .taxPage header button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#243048;background:none;border:0}
