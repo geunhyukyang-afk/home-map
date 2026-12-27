@@ -130,14 +130,15 @@
         // 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
         const fit = cost ? cost.hi > cap * n ? 200 : 0 : c === 'food' && S[k] === 'left' ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
       const g = list[stops.length ? 0 : turn % list.length];
       used.add(g.p.id);
       stops.push({ k, c, x: g.p, at: g.t, end: g.t + g.stay, stay: g.stay, hop: g.h, cost: g.cost, open: g.open });
-      now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; if (c === 'date') purse -= g.p.fee || 0;
+      now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; // 밥과 카페에서 아낀 만큼 놀 곳에 쓸 수 있다.
+      if (c === 'date') purse -= g.p.fee || 0; else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - g.cost.hi / n;
     }
     const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };
