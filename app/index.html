@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.731.d17650d8bb21';
+  const installed='v105.732.6b8affe2bf5d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9257,7 +9257,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.731';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.732';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17524,11 +17524,13 @@ const srSlot=(x,big)=>{const S=window.ShopRate;if(!S||x.point||x.no&&!big)return
  if(!$('srCss')){const c=document.createElement('style');c.id='srCss';c.textContent=S.CSS;document.head.append(c)}
  if(!srWait)srWait=setTimeout(()=>{srWait=0;S.fill(document,openV()?id=>openV()?.mark(id):null)},0);
  return S.slot({...x,url:!big?'':x.url||!x.tour?RH.nearKakaoUrl(x):'https://map.kakao.com/link/search/'+encodeURIComponent([String(x.addr||x.jb||'').split(' ')[1],x.name].filter(Boolean).join(' ').replace(/[,/]/g,' ').slice(0,60))},big)};
+// 다녀온 곳에는 내가 남긴 한 줄이 목록에서 바로 보인다.
+const nearMine=x=>{if(x.no||plCourseOn())return '';const c=plSeen(x).filter(c=>String(c.text||'').trim()).sort((a,b)=>b.at-a.at)[0];return c?'<span class="srMy">'+(pairOn()&&c.uid!==me?esc(nm(c.uid))+' 님 기록':'내 기록')+' “'+esc(String(c.text).trim().split('\n')[0].slice(0,60))+'”</span>':''};
 function rhNearCard(x){
  const T=RHNEAR.tour?.[x.group],m=x.pics?.length?{pics:x.pics}:dMine(x),ph=m?dShot(m):x.tour||window.DateMedia?.match(x,T)?DateMedia.photo(x.tour||DateMedia.match(x,T)):'';
  const on=RHNEAR.sel===x.id,vis=!!rhNearVisited(x),tel=String(x.phone||'').replace(/[^0-9+]/g,'');
  return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'">'+
-  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.no?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+(vis?visTag(x):'')+'</small>'+srSlot(x)+'</button>'+
+  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.no?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+(vis?visTag(x):'')+'</small>'+srSlot(x)+nearMine(x)+'</button>'+
   (ph?'<span class="plTh">'+ph+'</span>':tel?'<a class="srTel" href="tel:'+esc(tel)+'" aria-label="'+esc(x.name)+' 전화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 5 5.5 1.5 1.5 0 0 1 6.5 4Z"/></svg></a>':'<i class="mGo" aria-hidden="true"></i>')+
  '</li>';
 }
@@ -29952,6 +29954,7 @@ html[data-design] body #p-apt .srOpG :is(.dc,.dc>button,.dcP,.dmPic):not(#_):not
 html[data-design] body #p-apt .srKn button:not(#_):not(#__):not(#___){position:relative;flex:none;width:auto;height:36px;min-height:36px!important;padding:0 14px!important;border:0!important;border-radius:18px;background:#F4F3F1!important;color:#243048!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
 html[data-design] body #p-apt .srKn button:not(#_):not(#__):not(#___)::before{content:"";position:absolute;inset:-4px 0}
 html[data-design] body #p-apt .srKn button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
+.srMy{display:block;margin-top:2px;font-size:14px;line-height:20px;font-weight:400;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rhNMain{min-width:0}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
