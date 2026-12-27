@@ -114,9 +114,6 @@ test('화면에 보험 입력칸이 이어져 있다', () => {
   A.ok(html.includes('대출 심사 기준·금융 자문이 아닌 단순 참고용이며, 실제 약관 확인이 필요해요.'));
   A.ok(html.includes('data-inssave'));
   A.ok(html.includes('accept="image/*" multiple'));
-  A.ok(html.includes('data-miskip'));
-  A.ok(html.includes("miTag ${tag==='필수'?'req':'opt'}"));
-  A.ok(html.includes("class=\"miSkip\" data-miskip"));
   A.ok(/id="insText"[^>]*>/.test(html));
 });
 
