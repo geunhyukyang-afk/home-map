@@ -16,7 +16,7 @@ test('장소 없는 기록은 직접 쓴 글이 제목이고, 보낼 때 이름�
  A.equal(T({text:'맛있다',pn:'언덕 식당'}),'언덕 식당');A.equal(S({text:'맛있다',pn:'언덕 식당'}),'언덕 식당');
  A.equal(T({pics:['abcdef1']}),'사진 기록');
 });
-test('똑같은 사진은 한 번만 담고, 열 장을 넘으면 몇 장이 빠졌는지 알린다',()=>{
+test('똑같은 사진은 한 번만 담고, 몇 장이든 담는다',()=>{
  const c=cut("if(e.target.id!=='usFile')return;",'document.addEventListener(');
- A.ok(html.includes('USMAX=10,'));A.ok(c.includes('if(have.has(p))same++')&&c.includes("left+'장은 빠졌어요.'"));
+ A.ok(!/USMAX|USALL/.test(html));A.ok(c.includes('if(have.has(p))same++'));
 });

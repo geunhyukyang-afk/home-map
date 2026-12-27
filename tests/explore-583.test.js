@@ -14,17 +14,16 @@ test('한눈 키워드 칩: 맛집·카페 6개 / 임장·부동산 6개, 카테
   const custom = [{ id: 'cafetour', name: '카페 투어', color: '#059669', kind: 'food' }, { id: 'homechk', name: '임장 체크', color: '#243048', kind: 'home' }];
   A.deepEqual(RH.quickKwFor('cafetour', custom), RH.QUICK_KW.food);
   A.deepEqual(RH.quickKwFor('homechk', custom), RH.QUICK_KW.home);
-  // 고르기·빼기, 최대 5개
-  A.equal(RH.KW_MAX, 5);
+  // 고르기·빼기. 수와 길이에는 제한이 없다(근혁 님 2026-12-27 18:43)
   let cur = [];
   cur = RH.toggleKw(cur, '맛있어요'); A.deepEqual(cur, ['맛있어요']);
   cur = RH.toggleKw(cur, '친절해요'); A.deepEqual(cur, ['맛있어요', '친절해요']);
   cur = RH.toggleKw(cur, '맛있어요'); A.deepEqual(cur, ['친절해요'], '다시 누르면 빠진다');
-  cur = RH.toggleKw(['a', 'b', 'c', 'd', 'e'], 'f'); A.deepEqual(cur, ['a', 'b', 'c', 'd', 'e'], '5개를 넘기지 않는다');
-  cur = RH.toggleKw(['a', 'b', 'c', 'd', 'e'], 'c'); A.deepEqual(cur, ['a', 'b', 'd', 'e'], '가득 차도 빼기는 된다');
+  cur = RH.toggleKw(['a', 'b', 'c', 'd', 'e'], 'f'); A.deepEqual(cur, ['a', 'b', 'c', 'd', 'e', 'f']);
+  cur = RH.toggleKw(['a', 'b', 'c', 'd', 'e'], 'c'); A.deepEqual(cur, ['a', 'b', 'd', 'e'], '빼기');
   A.deepEqual(RH.toggleKw(null, '맛있어요'), ['맛있어요']);
   A.deepEqual(RH.kwList({ kw: [' 맛있어요 ', '맛있어요', '', 3, '친절해요'] }), ['맛있어요', '친절해요'], '겹침·빈 값·숫자는 버린다');
-  A.equal(RH.kwList({ kw: ['1', '2', '3', '4', '5', '6'] }).length, 5);
+  A.equal(RH.kwList({ kw: ['1', '2', '3', '4', '5', '6'] }).length, 6);
   A.deepEqual(RH.kwList({}), []);
 });
 
@@ -93,7 +92,7 @@ test('화면 확인: 작성 폼에 작은 비공개|공개 토글(기본 비공�
   A.ok(html.includes("vis:'private'") && html.includes("vis:c.vis==='public'?'public':'private'"), '기본 비공개 유지');
   A.ok(html.includes("vis:d.vis==='public'?'public':'private'") && html.includes('...(kw.length?{kw}:{})'), '기록에 vis·kw 저장');
   A.ok(html.includes('rhQuickKwHTML') && html.includes('data-rhqkw="') && html.includes('키워드 직접 쓰기'));
-  A.ok(html.includes('RH.toggleKw') && html.includes('RH.KW_MAX'));
+  A.ok(html.includes('RH.toggleKw'));
   A.ok(html.includes('!kw.length&&!RH.normRating(d.rt)'), '별점·키워드만 있어도 저장 막지 않는다');
   A.ok(html.includes('c.text||c.place||c.pics?.length||c.kw?.length||c.rt'), '글 없이 키워드·별점만 남긴 기록도 목록에 보인다');
   A.ok(html.includes('.rhVisTog{') && html.includes('.rhQKwC[') && html.includes('.rhKwPill{'));

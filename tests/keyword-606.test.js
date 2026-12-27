@@ -8,7 +8,7 @@ test('앱이 키워드를 권하지 않고, 전에 고른 키워드는 그대로
  for(const k of RH.QUICK_KW.food)A.equal(none.includes(k),false,k);
  A.ok(none.includes('id="usKw"'));
  A.ok(f([],{fd:'mem',kw:['맛있어요']}).includes('#맛있어요 ×'),'추억에도 적고, 옛 키워드도 남는다');
- A.equal(f([],{kw:['가','나','다','라','마']}).includes('id="usKw"'),false,'다섯 개까지');
+ A.ok(f([],{kw:['가','나','다','라','마','바','사']}).includes('id="usKw"'),'몇 개든 더 적는다');
 });
 test('주제나 폴더를 바꿔도 적은 키워드를 지우지 않는다',()=>{
  A.equal(cut("if(t.dataset.rhtype!=null)","if(t.dataset.rhad!=null)").includes('d.kw='),false);

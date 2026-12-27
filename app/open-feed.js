@@ -63,8 +63,10 @@ function server(fdb,now,stamp){
       const data=await Promise.all(list.map(p=>fdb.doc('couples/'+x.cid+'/pics/'+p).get()));
       if(data.some(s=>!s.exists)||at().uid!==x.uid)throw Error('pics');
       w.set(fdb.doc('posts/'+c.id),{...postOf(c,x.uid,Date.now()),at:stamp()});
-      data.forEach((s,i)=>w.set(fdb.doc('postpics/'+list[i]),{uid:x.uid,post:c.id,d:s.data().d}));
-      await w.commit()
+      const put=(b,i)=>b.set(fdb.doc('postpics/'+list[i]),{uid:x.uid,post:c.id,d:data[i].data().d});
+      for(let i=0;i<list.length&&i<8;i++)put(w,i);
+      await w.commit();
+      for(let i=8;i<list.length;i+=8){const b=fdb.batch();for(let k=i;k<list.length&&k<i+8;k++)put(b,k);await b.commit()}
     },
     drop,
     async flag(id,why){const u=at().uid,w=fdb.batch();w.set(fdb.doc('flags/'+id+'_'+u),{by:u,post:id,why:String(why||'').slice(0,200),at:stamp()});w.update(fdb.doc('posts/'+id),{on:0,uo:'',pk:''});await w.commit()},

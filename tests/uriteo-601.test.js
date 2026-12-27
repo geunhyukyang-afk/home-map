@@ -52,10 +52,9 @@ test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하�
   A.ok(html.includes("if(!d.fd&&!d.place&&!d.home&&!d.lk)d.fd='mem'"));
 });
 
-test('4. ＋키워드: 최대 10자·30개 · 빈값/중복 차단(기존 칩 선택) · 기기+계정 저장 · 길게 눌러/×로 빼기', () => {
+test('4. ＋키워드: 수와 길이 제한 없음 · 빈값/중복 차단(기존 칩 선택) · 기기+계정 저장 · 길게 눌러/×로 빼기', () => {
   // 순수 함수
-  A.equal(RH.MY_KW_LEN, 10); A.equal(RH.MY_KW_MAX, 30);
-  A.equal(RH.cleanMyKw('  주차   편해요 아주 길게 '), '주차 편해요 아주', '공백 정리·10자 자름');
+  A.equal(RH.cleanMyKw('  주차   편해요 아주 길게 '), '주차 편해요 아주 길게', '공백만 정리');
   let r = RH.addMyKw(['조용해요'], '  ', ['맛있어요']);
   A.equal(r.kw, ''); A.deepEqual(r.list, ['조용해요'], '빈 값 거부');
   r = RH.addMyKw(['조용해요'], '맛 있어요', ['맛있어요']);
@@ -66,13 +65,13 @@ test('4. ＋키워드: 최대 10자·30개 · 빈값/중복 차단(기존 칩 �
   A.equal(r.add, true); A.equal(r.kw, '분위기 좋아요'); A.deepEqual(r.list, ['분위기 좋아요', '조용해요'], '새 말은 맨 앞(최근 쓴 순)');
   const many = Array.from({ length: 35 }, (_, i) => '말' + i);
   r = RH.addMyKw(many, '새말', []);
-  A.equal(r.list.length, 30, '보관 30개 상한'); A.equal(r.list[0], '새말'); A.equal(r.list.includes('말34'), false, '오래된 것부터 뺀다');
+  A.equal(r.list.length, 36); A.equal(r.list[0], '새말');
   A.deepEqual(RH.removeMyKw(['조용해요', '분위기 좋아요'], '조용 해요'), ['분위기 좋아요']);
   // 화면 연결
   A.ok(html.includes("store.get('hc-rh-kw'") && html.includes("store.set('hc-rh-kw',RHMYKW)") && html.includes("db?.doc('reckw/main').set"), '기기 저장 + 계정 동기화');
   A.ok(html.includes("db.doc('reckw/main').onSnapshot"));
   A.ok(html.includes('키워드 직접 쓰기') && html.includes('id="usKw"'));
-  A.ok(html.includes('maxlength="11"') && html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '10자 입력 · ×·길게 눌러 빼기');
+  A.ok(html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '×·길게 눌러 빼기');
   A.ok(html.includes('if(!cur.includes(r.kw))'), '중복이면 기존 칩 선택 + 토스트');
   A.ok(html.includes('const cur=RH.kwList({kw:d.kw||[]}),mine=RHMYKW.filter'), '내 키워드가 먼저 1탭');
   // 폴더 줄 4번째 잘림 0: 자연 줄바꿈
