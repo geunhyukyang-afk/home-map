@@ -28,10 +28,14 @@ class Tour(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'tour';rows={i:[i,'가',37.54,127.03,'food',1,'https://a.visitkorea.or.kr/a.jpg'] for i in range(10)}
             tour.save(rows,out,'2026-12-27');self.assertEqual(len(json.loads((out/'375_1270.json').read_text())),10)
+            self.assertEqual(json.loads((out/'first.json').read_text())['서울숲'],[])
             with self.assertRaises(RuntimeError):tour.save({1:rows[1]},out)
             self.assertEqual(json.loads((out/'index.json').read_text())['total'],10)
 class Clips(unittest.TestCase):
     ALL=[(str(i),'곳'+str(i)) for i in range(200)]
+    def test_first(self):
+        rows=[[1,'먼 숲',37.56,127.0374,'date',1,'u'],[2,'가까운 숲',37.545,127.0374,'date',1,'u'],[3,'자르면 안 됨',37.545,127.0374,'date',3,'u'],[4,'밥집',37.545,127.0374,'food',1,'u'],[5,'부산',35.1,129.1,'date',1,'u']]
+        self.assertEqual([r[0] for r in tour.first(rows)['서울숲']],[2,1])
     def test_daily_limit_and_order(self):
         now=10**9;out,done,_=clips.update({},self.ALL,'k',now,lambda k,n:[['a'*11,n,'']]);self.assertEqual((done,len(out)),(90,90))
         out,done,_=clips.update(out,self.ALL,'k',now+86400,lambda k,n:[]);self.assertEqual((done,len(out)),(90,180))
