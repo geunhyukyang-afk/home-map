@@ -105,6 +105,7 @@
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
     for (let i = 0; i < want.length; i++) {
       const k = want[i], c = k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date';
+      if (k === 'cafe' && stops.length && stops[stops.length - 1].c === 'food') continue;
       const list = [];
       for (const p of (o.spots && o.spots[c]) || []) {
         if (!okPlace(p, k)) continue;
@@ -134,6 +135,8 @@
     const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };
     rest(stops);
+    // 놀 곳이 모자라 저녁까지 한 시간 반 넘게 비면 저녁을 빼고 반나절 코스로 둔다.
+    if (stops[stops.length - 1].gap > 90) stops.pop();
     for (const s of stops) if (!s.cost) s.cost = won(0, 0, S[s.k] === 'left' ? 'left' : 'ask');
     return total({ ok: true, budget, people: n, start, stops, move, miss });
   }
@@ -153,7 +156,7 @@
         stops[q].at += add; stops[q].end += add;
       }
     }
-    stops[i].gap = Math.max(0, gap);
+    if (gap > 0) stops[i].gap = gap;
   }
 
   // 오가는 교통비. 집에서 오가는 길을 모르면 대중교통 기본요금 왕복부터 30km 거리까지의 폭으로 적는다.
