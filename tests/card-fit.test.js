@@ -29,7 +29,19 @@ test('카드 이름을 권하지 않고, 적은 값을 저장하거나 보내지
   for(const w of ['신한','국민','현대','삼성','롯데','우리카드','하나카드'])A.equal(src.includes(w),false,w);
   for(const w of ['localStorage','sessionStorage','fetch(','firestore'])A.equal(src.includes(w),false,w);
 });
-test('마이에 한 줄로 들어가고 누를 때만 읽는다',()=>{
+test('저장해 둔 카드 내역은 다시 묻지 않고, 사람이 바뀌면 앞사람 값을 버린다',()=>{
+  const a={key:'a',who:['나','상대방'],inc:4000,past:[{ym:'2026-11',total:120,fixed:30},null]},S=C.start(a);
+  A.deepEqual(S.v,{t0:'120',f0:'30'});A.match(S.from,/2026년 11월 카드 내역/);
+  S.v.t1='60';A.equal(C.start(a).v.t1,'60','다시 열면 남아 있다');
+  A.deepEqual(C.start({key:'b',who:['나'],inc:null,past:[]}).v,{});A.equal(C.start({key:'b',who:['나'],past:[]}).from,'');
+});
+test('혜택 화면과 카드 내역에서 이어지고, 상대가 공개한 내역만 쓴다',()=>{
   A.ok(!html.includes('src="card-fit.js"')&&html.includes("s.src='card-fit.js'")&&at('sw.js').includes("'card-fit.js'"));
-  A.equal(html.split('cardFitRow(row)').length-1,3);
+  const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+  A.ok(cut('function renderBen(){','// ── 임장 코스').split('cardFitRow()').length===3);
+  A.ok(!cut('function setupHTML(','let miWas').includes('cardFit'),'마이에 따로 떨어진 줄은 없다');
+  const info=(share,spend)=>new Function('PRO','share',"const WHO=['ㄱ','ㄴ'],me='1',db=null,iAm=()=>'ㄱ',noJob=()=>false,soloOn=()=>false,crew=()=>WHO,mySp=()=>PRO.spend['ㄱ'],shOf=()=>share,spWon=v=>Math.round(Number(v||0)*10000),spSum=c=>Object.values(c||{}).reduce((t,v)=>t+spWon(v),0);"+cut('function cardFitInfo(){','// 혜택 화면의 한 줄')+'return cardFitInfo()')({inc:{'ㄱ':4000,'ㄴ':9999},spend},share);
+  const spend={'ㄱ':{'2026-10':{cat:{'식비':50}},'2026-11':{cat:{'식비':80,'공과금·관리비':20,'보험·의료':10}}},'ㄴ':{'2026-11':{cat:{'식비':70}}}};
+  A.deepEqual(info(true,spend).past,[{ym:'2026-11',total:110,fixed:30},{ym:'2026-11',total:70,fixed:0}]);
+  const h=info(false,spend);A.equal(h.past[1],null);A.ok(!JSON.stringify(h).includes('9999'),'상대 연봉은 넘기지 않는다');
 });

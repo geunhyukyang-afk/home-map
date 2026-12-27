@@ -1,7 +1,7 @@
 // app/card-fit.js — 나에게 맞는 카드 찾기.
 // 특정 카드의 이름을 권하지 않는다. 금융위원회(2021-09-07)가 온라인의 금융상품 비교·추천을 중개로 보기 때문이다.
 // 쓰는 돈으로 어떤 조건의 카드가 맞는지 알려 주고, 사용자가 적은 카드 두 장의 1년 할인액을 견준다.
-// 적은 값은 이 화면이 열려 있는 동안에만 쓴다. 저장하거나 보내지 않는다.
+// 적은 값은 앱이 열려 있는 동안에만 기억한다. 저장하거나 보내지 않는다.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -95,7 +95,7 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
     return S.who.map(row).join('') +
       `<fieldset><legend>많이 쓰는 곳 ${MAXP}곳까지</legend><div class="cfPick">${PLACES.map(p => `<button type="button" data-cf-p="${p}" aria-pressed="${S.places.includes(p)}">${p}</button>`).join('')}</div></fieldset>` +
       `<fieldset><legend>매달 정해진 금액을 채워 쓸 수 있나요?</legend><div class="cfPick"><button type="button" data-cf-c="1" aria-pressed="${S.care === true}">채울 수 있어요</button><button type="button" data-cf-c="0" aria-pressed="${S.care === false}">신경 쓰기 싫어요</button></div></fieldset>` +
-      `<p class="cfErr" role="alert" hidden></p><button type="button" class="cfGo" data-cf-go="fit">맞는 카드 조건 보기</button>`;
+      (S.from ? `<p class="cfSrc">${S.from}</p>` : '') + `<p class="cfErr" role="alert" hidden></p><button type="button" class="cfGo" data-cf-go="fit">맞는 카드 조건 보기</button>`;
   }
   function fitHTML(S) {
     const r = S.r, two = r.each.length > 1, t = r.tax, rows = [];
@@ -106,7 +106,7 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
     else rows.push(['연말정산', `연봉의 ${TAX.floorPct}%를 넘긴 뒤에는 체크카드`, `넘은 돈만 공제돼요. 신용카드 ${TAX.credit}%, 체크카드 ${TAX.check}%예요.`]);
     return `<div><p class="cfBig">${esc(r.title)}</p></div><div>${rows.map(x => `<div class="cfRow"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('')}</div>` +
       `<div><h3>신청 전에 볼 것</h3><ul class="cfNote"><li>할인은 한 달 한도까지만 돼요.</li><li>관리비, 세금, 상품권은 실적에서 빠지는 카드가 많아요.</li><li>혼수나 가전을 무이자 할부로 사면 할인이 안 되는 카드가 많아요.</li></ul></div>` +
-      `<button type="button" class="cfGo" data-cf-go="vs">카드 두 장 비교하기</button><a class="cfLink" href="${SITE}" target="_blank" rel="noopener noreferrer">여신금융협회에서 카드 찾기</a>` +
+      `<button type="button" class="cfGo" data-cf-go="vs">카드 두 장 비교하기</button><a class="cfLink" href="${SITE}" target="_blank" rel="noopener noreferrer">여신금융협회에서 카드 찾기</a>${S.canSpend && !S.from ? '<button type="button" class="cfLink" data-cf-to="spend">카드 내역으로 더 정확하게</button>' : ''}` +
       `<p class="cfSrc">참고용이에요. 공제 한도는 따로 있어요. ${TAX.basis}</p>`;
   }
   function vsHTML(S) {
@@ -128,16 +128,28 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
     const R = L.map(c => c && year(c, all)), N = ['첫 번째 카드', '두 번째 카드'];
     let top = '';
     if (R[0] && R[1]) { const v = versus(R[0], R[1]); top = `<p class="cfBig">${v.best == null ? '두 카드가 같아요' : N[v.best] + '가 1년에 ' + won(v.diff) + ' 더 아껴요'}</p>`; if (Math.max(R[0].net, R[1].net) <= 0) top = '<p class="cfBig">두 카드 모두 아끼는 돈이 없어요</p>'; }
-    return top + R.map((r, i) => r ? `<div><span>${N[i]}</span><b>1년 ${won(r.net)}</b><small>${r.met ? `한 달 할인 ${won(r.month)}${r.capped ? ' (한도까지)' : ''}, 연회비 ${won(L[i].fee)}` : `전월 실적 ${man(L[i].need)}을 못 채워 할인이 없어요`}</small></div>` : '').join('');
+    return top + R.map((r, i) => r ? `<div><span>${N[i]}</span><b>1년 ${won(r.net)}</b><small>${r.met ? `한 달 할인 ${won(r.month)}${r.capped ? ' (한도까지)' : ''}, 연회비 ${won(L[i].fee)}` : `전월 실적 ${man(L[i].need)}을 못 채워 할인이 없어요`}</small></div>` : '').join('') + (S.canSpend && R.some(r => r && r.net > 0) ? '<button type="button" class="cfLink" data-cf-to="save">아낀 돈만큼 저축액 고치기</button>' : '');
   }
 
-  // ctx: { who:['나','상대방'], inc: 내 연봉(만 원) 또는 null }
+  // ctx: { key: 쓰는 사람, who:['나','상대방'], inc: 내 연봉(만 원) 또는 null, past:[{ym,total,fixed}], canSpend, go(어디로) }
+  // 다시 열면 적던 값이 그대로 있다. 다른 사람이 쓰거나 혼자·둘이 바뀌면 새로 시작한다.
+  let kept = null;
+  const filled = past => (past || []).filter(Boolean);
+  function start(ctx) {
+    const who = ctx?.who?.length ? ctx.who : ['나'], tag = JSON.stringify([ctx?.key || '', who, ctx?.inc ?? null, ctx?.past || []]);
+    if (kept?.tag !== tag) {
+      const v = {}, P = ctx?.past || [], ms = [...new Set(filled(P).map(p => p.ym))].sort();
+      who.forEach((_, i) => { if (P[i]) { v['t' + i] = String(P[i].total); v['f' + i] = String(P[i].fixed); } });
+      kept = { tag, who, inc: ctx?.inc ?? null, places: [], care: null, v, r: null, from: ms.length ? ms.map(m => m.slice(0, 4) + '년 ' + +m.slice(5) + '월').join(', ') + ' 카드 내역이에요. 고쳐도 돼요.' : '' };
+    }
+    return Object.assign(kept, { step: 'ask', canSpend: !!(ctx?.canSpend && ctx.go) });
+  }
   function open(ctx) {
-    const doc = root.document, S = { step: 'ask', who: ctx?.who?.length ? ctx.who : ['나'], inc: ctx?.inc ?? null, places: [], care: null, v: {}, r: null };
+    const doc = root.document, S = start(ctx);
     doc.querySelector('dialog.cfDlg')?.remove();
     if (!doc.getElementById('cfCss')) { const s = doc.createElement('style'); s.id = 'cfCss'; s.textContent = CSS + STRONG; doc.head.append(s); }
     const d = doc.createElement('dialog'); d.className = 'cfDlg'; d.setAttribute('aria-labelledby', 'cfHead');
-    const T = { ask: '나에게 맞는 카드 찾기', fit: '맞는 카드 조건', vs: '카드 두 장 비교' };
+    const T = { ask: '나에게 맞는 카드', fit: '맞는 카드 조건', vs: '카드 두 장 비교' };
     const paint = () => {
       d.innerHTML = `<div class="cfTop">${S.step === 'ask' ? '<span></span>' : '<button type="button" class="cfIc" data-cf-back aria-label="이전">‹</button>'}<h2 id="cfHead" tabindex="-1">${T[S.step]}</h2><button type="button" class="cfIc" data-cf-x aria-label="닫기">×</button></div><div class="cfBody">${S.step === 'ask' ? askHTML(S) : S.step === 'fit' ? fitHTML(S) : vsHTML(S)}</div>`;
       d.scrollTop = 0;
@@ -148,6 +160,7 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
       const b = e.target.closest('button'); if (!b) return;
       if ('cfX' in b.dataset) return d.close();
       if ('cfBack' in b.dataset) { S.step = S.step === 'vs' ? 'fit' : 'ask'; return paint(); }
+      if (b.dataset.cfTo) { d.close(); return ctx.go(b.dataset.cfTo); }
       if (b.dataset.cfP) {
         const p = b.dataset.cfP, i = S.places.indexOf(p);
         if (i >= 0) S.places.splice(i, 1); else if (S.places.length < MAXP) S.places.push(p); else return fail(MAXP + '곳까지 고를 수 있어요. 하나를 빼고 골라 주세요.');
@@ -168,5 +181,5 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
     d.addEventListener('close', () => d.remove());
     doc.body.append(d); paint(); d.showModal(); d.querySelector('#cfHead').focus();
   }
-  return { PLACES, MAXP, TAX, SITE, read, tax, plan, year, versus, won, open };
+  return { PLACES, MAXP, TAX, SITE, read, tax, plan, year, versus, won, start, open };
 });
