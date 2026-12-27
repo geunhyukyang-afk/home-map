@@ -114,7 +114,7 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
   A.ok(form.includes('data-rhtype="') && form.includes('aria-label="주제"'));
   A.ok(form.includes("type==='home'?'한 줄 후기 · 예: 채광 좋고 주차 편함'"), '임장 예시문');
-  A.ok(form.includes("(mem?'':'<div class=\"usRow\">'+usIc('star')") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·평가를 숨긴다');
+  A.ok(form.includes("(mem?'':'<div class=\"usRow usStarR\">'+usIc('star')") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·평가를 숨긴다');
   A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
   A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&f.id!==\'food\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
