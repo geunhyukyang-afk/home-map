@@ -1742,6 +1742,7 @@ dialog.rhFd[open]{display:block}
 .dCats button{min-height:44px;padding:0 16px;border:1px solid #EADFD6;border-radius:999px;background:#fff;font-size:15px;font-weight:700;color:#243048}
 .dCats button[aria-pressed=true]{background:#243048;border-color:#243048;color:#fff}
 .dPick{border-radius:20px;overflow:hidden;border:1px solid #F1E4DB;background:#fff}
+.dElse{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:14px 16px;border:1px solid #F1E4DB;border-radius:14px;background:#fff;text-align:left;color:#243048}.dElse small,.dElse span{font-size:13px;color:#667085;white-space:nowrap}.dElse b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dMap{height:176px;background:#F1ECE6;overflow:hidden}.dMap[hidden]{display:none}.dMap *{pointer-events:none}
 .dBody{padding:16px}
 .dBody h2{margin:0;font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.02em;color:#243048;word-break:keep-all;min-height:0}
@@ -3900,7 +3901,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.596.0041d5335f99';
+  const installed='v105.597.2d1da16ccf62';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8984,7 +8985,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.596';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.597';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -11485,6 +11486,13 @@ function homesAround(ll,name){
  const spot=Object.entries(NAT?.d||{}).flatMap(([sd,v])=>Object.entries(v.sg).map(([sg,x])=>({sd,sg,km:crowKm(ll,[x[2],x[3]])}))).sort((a,b)=>a.km-b.km)[0];if(!spot)return;
  followPick();browseTrail.around(()=>{myPlace=Object.assign(ll.slice(),{at:name});houseMode='all';mapSpot={sd:spot.sd,sg:spot.sg};housePage=20;areaFail='';mapKeep=null;tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)})
 }
+// 데이트나 지도에서 직접 고른 자리가 있으면 부동산에서도 그 둘레부터 본다. 저절로 바꾸지 않고 한 줄로 권한다.
+function townRow(){
+ const N=RHNEAR;if(!N.ll||!['geo','pick','map'].includes(N.src)||!NAT)return '';
+ const g=Object.values(NAT.d||{}).flatMap(v=>Object.values(v.sg)).map(x=>({n:x[0],km:crowKm(N.ll,[x[2],x[3]])})).sort((a,b)=>a.km-b.km)[0];
+ return g?'<button type="button" class="allFn townRow" data-dtown><span><b>'+esc(g.n)+' 주변 실거래</b></span>'+art('chevron-right')+'</button>':''
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-dtown]')&&RHNEAR.ll){MAPNEAR=0;homesAround(RHNEAR.ll,rhCenterLabel())}});
 const homeFile=a=>{for(const v of Object.values(NAT?.d||{}))if(v.sg[a.sg])return v.f;return NAT.d[mapSpot.sd]?.f};
 function areaHomes(){
  if(myPlace?.name){
@@ -18613,6 +18621,7 @@ function doorsHome(recent,bar,search,note){
     ${explore&&!PRO||!reason?'':'<p class="doorWhy">'+reason+'</p>'}
     ${choice.relax?.length?'<div class="relaxWays" role="group" aria-label="조건 풀기"><p>하나만 풀어도 추천할 집이 있어요</p>'.replace('하나만 풀어도',choice.relax[0][0]==='all'?'조건을 모두 풀면':'하나만 풀어도')+choice.relax.map(([k,t,n])=>'<button type="button" data-relax="'+k+'"><span>'+t+' 조건 풀기</span><b>'+n.toLocaleString()+'곳</b></button>').join('')+'</div>':''}
     ${(()=>{const sg=explore&&!near&&PRO&&guideJob().i!==1&&seenArea();return sg?'<div class="doorActions" style="margin-bottom:12px"><button type="button" data-takesg="'+esc(sg)+'">'+esc(areaLabel(sg).split(' ').at(-1))+'에서 '+(aCash()&&!guessOn()?'예산에 맞는 집':'집')+' 더 보기</button></div>':''})()}
+    ${near||!explore?'':townRow()}
     ${near?'':explore&&PRO?areaGrid(areaNear('home'),areaNear('work')):explore?'<div class="areaPick">'+areaTiles(areaList('',AF.kind==='villa'?'villa':'apt'),'data-mgo')+'<button type="button" class="areaCond" data-aff="1"><b>조건 검색</b></button></div>':''}
     ${explore&&!PRO&&!near?'':(way=>way?'<div class="doorActions">'+way.replace('class="goRide" ','')+'</div><button type="button" class="link" data-mgo="">전국 지도에서 보기</button>':'<div class="doorActions"><button type="button" data-mgo="">전국 지도에서 보기</button></div>')(explore?near:lost?'<button type="button" data-nat-again>다시 받기</button>':tight?'<button type="button" data-path="tight">지금 할 수 있는 것 보기</button>':recNone?'<button type="button" data-mbud>예산 내 집 '+recNone.toLocaleString()+'곳 보기</button>':spotWay(pickedSpot()))}
     ${explore||lost||wait?'':cheapHTML()}
@@ -18659,10 +18668,12 @@ function dCard(){
  const where='<p class="dWhere"><span>'+esc(h.name||'고른 곳')+' 주변에서 골랐어요</span><button type="button" data-dloc>내 위치로</button></p>';
  const art='<div class="dMap" id="dMap" hidden></div>';
  if(x){const url=RH.nearKakaoUrl(x);return cats+'<article class="dPick">'+art+'<div class="dBody"><h2>'+esc(x.name)+'</h2><p>'+esc([x.catShort,(h.name?h.name+'에서 ':'')+RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</p><div class="dLinks">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵 사진·후기 ›</a>':'')+'<button type="button" class="dSend" data-dshare="'+esc(x.id)+'">공유하기</button></div>'+
-  '<div class="dBtns">'+(P.list.length>1?'<button type="button" class="dNo" data-dnext>다른 곳</button>':'')+'<button type="button" class="dGo" data-dmap="'+esc(x.id)+'">지도에서 보기</button></div></div></article>'+where}
+  '<div class="dBtns">'+(P.list.length>1?'<button type="button" class="dNo" data-dnext>다른 곳</button>':'')+'<button type="button" class="dGo" data-dmap="'+esc(x.id)+'">지도에서 보기</button></div></div></article>'+dElse()+where}
  const wait=P.status==='loading';
  return cats+'<article class="dPick dWait" role="status">'+art+'<div class="dBody"><h2>'+(wait?'찾고 있어요':P.status==='ok'?'이 주변은 다 가 봤거나 없어요':'지금은 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div></article>'+where
 }
+// 큰 카드가 끌리지 않을 때 견줄 한 곳. 후보가 하나뿐이면 보이지 않는다.
+function dElse(){const L=DPK.list,y=L.length>1&&L[(DPK.at+1)%L.length];return y?'<button type="button" class="dElse" data-dmap="'+esc(y.id)+'"><small>아니면 여기</small><b>'+esc(y.name)+'</b><span>'+esc(RH.fmtDist(y.dist))+'</span></button>':''}
 function dPaint(){const b=$('dToday');if(b){b.innerHTML=dCard();dMapDraw()}}
 // 카드 위에는 그 장소의 실제 지도를 보인다. 지도를 못 받으면 자리를 비우지 않고 글만 보인다.
 function dMapDraw(){
@@ -18687,7 +18698,7 @@ function uriteoHome(){
  let days=null;try{if(v&&v.love&&RH.parseDate&&RH.parseDate(v.love))days=RH.daysSince(v.love,today)}catch{}
  queueMicrotask(()=>{dLoad();dMapDraw()});
  return '<section id="uhome" class="uh" aria-label="데이트">'+
-  '<div class="uhHead">'+(days?'<p class="uhL">우리 D+'+days.toLocaleString()+'</p>':'')+'<h1 class="uhD">오늘의 한 곳</h1></div>'+
+  '<div class="uhHead">'+(days?'<p class="uhL">우리 D+'+days.toLocaleString()+'</p>':'')+'<h1 class="uhD">오늘 가 볼 곳</h1></div>'+
   '<div id="dToday">'+dCard()+'</div>'+
   '<button type="button" class="uhCta" data-uhrec><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록 남기기</button>'+
   dRows()+
