@@ -12,15 +12,24 @@ test('둘이 쓰면 둘 다 좋다고 해야 공개된다',()=>{
 test('사진이 없거나 연결이 끊긴 사람의 기록은 공개되지 않는다',()=>{
   A.equal(O.state({uid:'a',ok:{a:true}},'a',['a']),'none');A.equal(O.state({uid:'z',pics:P,ok:{z:true}},'a',['a','b']),'none');A.equal(O.state({uid:'a',pics:P,ok:{a:true}},'a',[]),'none');
 });
-test('집 이름, 자리, 별점, 이름은 나가지 않는다',()=>{
+test('집 이름, 자리, 이름은 나가지 않는다',()=>{
   const p=O.postOf({id:'n',item:'apt:1',hn:'어느 단지',pn:'옛 이름',pa:'주소',lat:1,lng:2,rt:5,alias:'우리 집',text:'글',pics:P},'a',10);
-  A.deepEqual(Object.keys(p).sort(),['cat','on','pics','place','text','uid','uo']);A.equal(p.place,'');
+  A.deepEqual(Object.keys(p).sort(),['cat','on','pics','pid','pk','place','rt','text','uid','uo']);A.equal(p.place,'');
   A.equal(O.postOf({item:'us',pn:'카카오 이름',pics:P},'a',10).place,'');A.equal(O.postOf({item:'us',alias:'우리 카페',pics:P},'a',10).place,'우리 카페');
 });
 test('막은 사람과 가린 글은 목록에 없고, 팔로우는 그 사람만 남긴다',()=>{
-  const L=[{id:'1',uid:'a',on:3},{id:'2',uid:'b',on:2},{id:'3',uid:'a',on:0}];
+  const L=[{id:'1',uid:'a',on:3,pics:P},{id:'2',uid:'b',on:2,pics:P},{id:'3',uid:'a',on:0,pics:P}];
   A.deepEqual(O.shown(L,new Set(['b']),new Set(),false).map(p=>p.id),['1']);A.deepEqual(O.shown(L,new Set(),new Set(['b']),true).map(p=>p.id),['2']);
   A.deepEqual(O.merge([L[1]],[L[0],L[1]]).map(p=>p.id),['1','2']);
+});
+test('가게는 카카오 번호로만 묶고 집과 네이버 장소는 묶지 않는다',()=>{
+  A.equal(O.postOf({item:'us',ps:'kakao',place:'12345',rt:4.5},'a',10).pk,'12345_10');
+  for(const c of [{item:'apt:1',ps:'kakao',place:'12345'},{item:'us',ps:'naver',place:'12345'},{item:'us',ps:'kakao',place:'x'}])A.equal(O.pidOf(c),'');
+  A.ok(O.openable({rt:3}));A.ok(!O.openable({lk:'https://a.b',text:'글'}),'가 보지 않고 담기만 한 곳은 공개하지 않는다');
+});
+test('우리터 평점은 한 사람에 하나, 최근 것만 세고 막은 사람과 가린 글은 뺀다',()=>{
+  const T=O.tally([{uid:'a',on:1,rt:1},{uid:'a',on:5,rt:5},{uid:'b',on:3,rt:4},{uid:'c',on:0,rt:1},{uid:'d',on:4,rt:1},{uid:'e',on:4,rt:0}],new Set(['d']));
+  A.deepEqual([T.n,T.avg],[2,4.5]);A.equal(O.tally([],new Set()).n,0);
 });
 test('별명은 두 글자에서 열두 글자',()=>{A.equal(O.nickOK(' 바다 '),'바다');A.equal(O.nickOK('가'),'');A.equal(O.nickOK('가'.repeat(13)),'')});
 test('규칙을 게시하기 전에는 꺼 둔다',()=>{

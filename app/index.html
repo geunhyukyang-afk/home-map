@@ -1776,6 +1776,7 @@ dialog.rhFd[open]{display:block}
 .ofAct{justify-content:flex-end;gap:16px}.ofAct button{min-height:44px;padding:0;background:none;font-size:13px;color:#667085}
 .ofLine{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid #F1E9E2;font-size:13px;color:#667085}.ofLine button{min-height:44px;margin-left:auto;padding:0 4px;background:none;font-size:13px;font-weight:700;color:#A83A16}
 .ofVis{display:flex;gap:8px;margin:8px 0}.ofVis button{min-height:44px;padding:0 16px;border:1px solid #E4DDD6;border-radius:12px;background:#fff;font-size:15px;font-weight:700;color:#667085}.ofVis [aria-pressed=true]{border-color:#243048;color:#243048}
+.ofPl:empty{display:none}.ofPl{margin:16px 0;padding:16px;border-radius:14px;background:#F8F5F2}.ofPl h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:15px;font-weight:800;color:#243048}.ofPl h3 b{font-size:18px}.ofPl i{font-style:normal;color:#E8552F}.ofPl small{font-size:13px;font-weight:600;color:#667085}.ofPl p{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;padding:10px 0 0;font-size:13px;color:#667085}.ofPl p b{color:#243048}.ofPl q{grid-column:1/-1;quotes:none;font-size:15px;line-height:1.5;color:#243048;word-break:keep-all}
 .ofAsk{width:min(360px,calc(100vw - 40px));padding:24px 20px;border:0;border-radius:20px;background:#fff;color:#243048}.ofAsk::backdrop{background:#24304880}.ofAsk h2{margin:0 0 8px;font-size:18px;font-weight:800}.ofAsk p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#667085;word-break:keep-all}.ofAsk p b{color:#243048}
 .ofAsk label{display:block;margin-top:12px;font-size:13px;font-weight:700}.ofAsk input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid #D8D2CB;border-radius:12px;font-size:16px;box-sizing:border-box}
 .ofAsk form>div{display:flex;gap:8px;margin-top:18px}.ofAsk form>div button{flex:1;min-height:48px;border-radius:12px;background:#F5F0EC;font-size:15px;font-weight:700;color:#243048}.ofAsk form>div .pri{background:#C9431F;color:#fff}
@@ -3899,7 +3900,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.594.08b52da3f98f';
+  const installed='v105.595.ab2b591025b2';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8983,7 +8984,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.594';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.595';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16382,6 +16383,7 @@ function rhTimelineBody(){
  return out;
 }
 // v105.583 우리터 실후기: 공개(vis==='public')로 남긴 실제 기록만 장소 상세 맨 위에 따로 보여 준다. 0건이면 지어내지 않고 그대로 안내한다.
+function ofPlaceHTML(id){if(!openV())return '';setTimeout(()=>document.querySelectorAll('[data-ofplace]:empty').forEach(el=>openV()?.spot(el)),0);return '<section class="ofPl" data-ofplace="'+esc(id||'')+'" aria-label="우리터 평점"></section>'}
 function rhRealRevHTML(place){
  if(!RHPUB)return '';
  const list=RH.publicReviews?RH.publicReviews(comments,place):[];
@@ -16502,7 +16504,7 @@ function rhDetailCard(c,ctx){
    '<p class="rhDMeta">'+esc([area,cat].filter(Boolean).join(' · ')||'동네 정보 없음')+'</p>'+
    rhVisitHead(c)+
    (rt?'<div class="rhDRate"><span class="rhDRateV"><i aria-hidden="true">★</i>'+RH.ratingLabel(rt)+'</span><small>내 별점</small></div>':'')+
-   ((revId||revName)?rhRealRevHTML({id:revId,name:revName}):'')+
+   ofPlaceHTML(c.ps==='kakao'?c.place:'')+((revId||revName)?rhRealRevHTML({id:revId,name:revName}):'')+
    '<div class="rhPills" role="group" aria-label="기록 빠른 동작">'+
     '<button type="button" data-rhcheckin>'+ic(IC_CHECK)+'체크인</button>'+
     '<button type="button" data-rhsavepin aria-pressed="'+RHMAP+'" aria-label="지도에 ★ 핀으로 저장">'+ic(IC_SAVE)+'저장</button>'+
@@ -16520,7 +16522,7 @@ function rhDetailCard(c,ctx){
     (kws.length?'<div class="rhKwRow">'+kws.map(k=>'<span class="rhKwPill">'+esc(k)+'</span>').join('')+'</div>':'')+'</section>':'')+
    rhAreaBox(c,area)+
    (pics.length?'<section class="rhPSec"><h3>사진 <small>'+pics.length+'장</small></h3>'+(pics.length>1?'<div class="rhPTabs" role="tablist" aria-label="사진 분류"><button type="button" role="tab" aria-selected="true">전체 <b>'+pics.length+'</b></button></div>':'')+'<div class="rhPGrid">'+pics.map(id=>'<button type="button" class="rhPCell" data-shot="'+id+'" aria-label="사진 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+'></button>').join('')+'</div></section>':'')+
-   (me&&c.uid===me?'<div class="rhDAct"><button type="button" class="usGo" data-rhedit="'+esc(c.id)+'">기록 편집</button></div>':'')+
+   (openV()?.line(c)||'')+(me&&c.uid===me?'<div class="rhDAct"><button type="button" class="usGo" data-rhedit="'+esc(c.id)+'">기록 편집</button></div>':'')+
    '<div class="rhFoot"><span class="rhWho">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):'')+(bd&&bd.lv>0?'<em class="rhLv" style="--lc:'+bd.color+'">Lv.'+bd.lv+'</em>':'')+'<small>'+esc(meta)+'</small></span>'+
     '<span class="rhEnd">'+usHeart(c)+(me&&c.uid===me?'<button class="del" data-cdel="'+esc(c.id)+'">지우기</button>':'')+'</span></div>'+
   '</div></article>';
@@ -17023,7 +17025,7 @@ function rhNearDetail(x){
    '<p class="rhDMeta">'+esc(x.cat||RH.groupName(x.group))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
    rhPlaceVisitHead(pv)+
    rhTripBox(x)+
-   rhRealRevHTML({id:x.id,name:x.name})+
+   ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name})+
    '<p class="rhExtLab">장소 정보 <small>· 카카오맵 기준</small></p>'+
    '<div class="rhInfo">'+
     (x.addr?'<div class="rhInfoR"><span class="rhInfoK">주소</span><b class="rhInfoV">'+esc(x.addr)+'</b><button type="button" class="rhCopy" data-rhcopy="'+esc(x.addr)+'">복사</button></div>':'')+
@@ -17409,7 +17411,7 @@ document.addEventListener('submit',async e=>{
   await scope.saveSharedNote(d.id,note,pics);
   for(const x of pics)usCache.set(x.id,x.d);
   try{rhWeatherEnsure([RH.kstDate(note.at)],p&&Array.isArray(p.ll)?p.ll:null)}catch{}
-  if(d.open&&openV()&&uid===me&&scope===db){if(note.pics)setTimeout(()=>openV()?.agree({...note,id:d.id}),0);else setTimeout(()=>toast('사진이 있어야 모두에게 보여요'),0)}
+  if(d.open&&openV()&&uid===me&&scope===db){if(window.OpenFeed.openable(note))setTimeout(()=>openV()?.agree({...note,id:d.id}),0);else setTimeout(()=>toast('사진이나 별점이 있어야 모두에게 보여요'),0)}
   if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('담아 뒀어요'):toast('기록을 남겼어요',['지도에서 보기','data-rhback']);if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
