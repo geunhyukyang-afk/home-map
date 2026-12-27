@@ -19,3 +19,9 @@ test('한 곳에서 너무 많이 물으면 카카오에 묻지 않고 429로 �
   const go=ok=>photos.fetch(new Request('https://r.test/blog?q=가게',{headers:{origin:'https://a.test','cf-connecting-ip':'1.2.3.4'}}),{...env,LIMIT:{limit:async o=>{key=o.key;return {success:ok}}}})
   assert.equal((await go(false)).status,429);assert.equal(asked,0);assert.equal(key,'1.2.3.4');assert.equal((await go(true)).status,200)
 })
+test('Cloudflare가 막지 않아도 한 곳에서 1분에 60번까지만 받고, 다른 곳은 그대로 받는다',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()+120000});t.mock.method(globalThis,'fetch',async()=>Response.json({documents:[]}))
+  const go=ip=>photos.fetch(new Request('https://r.test/blog?q=가게',{headers:{origin:'https://a.test','cf-connecting-ip':ip}}),env)
+  for(let i=0;i<60;i++)assert.equal((await go('5.5.5.5')).status,200);assert.equal((await go('5.5.5.5')).status,429);assert.equal((await go('6.6.6.6')).status,200)
+  t.mock.timers.tick(60000);assert.equal((await go('5.5.5.5')).status,200)
+})

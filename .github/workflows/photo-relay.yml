@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths: ['worker/photos/**','.github/workflows/photo-relay.yml']
   workflow_dispatch:
+    inputs:
+      look: {description: '실제 가게로 사진이 얼마나 나오는지 세기 (few는 5곳만)', type: choice, options: ['', few, all], default: ''}
 permissions:
   contents: read
 concurrency:
@@ -26,8 +28,14 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$KAKAO_REST_KEY" ]; then echo '::notice::열쇠 두 개가 아직 없어 건너뜀'; exit 0; fi
           CF=https://api.cloudflare.com/client/v4
           cf() { curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
-          CLOUDFLARE_ACCOUNT_ID=$(cf "$CF/accounts" | jq -r '.result[0].id // empty'); export CLOUDFLARE_ACCOUNT_ID
-          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo '::error::Cloudflare 토큰이 맞지 않음'; exit 1; }
+          # 붙일 때 딸려 온 빈칸과 줄바꿈은 뗀다. 열쇠 값은 어디에도 적지 않는다.
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); export CLOUDFLARE_API_TOKEN; echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          A=$(cf "$CF/accounts"); CLOUDFLARE_ACCOUNT_ID=$(jq -r '.result[0].id // empty' <<<"$A"); export CLOUDFLARE_ACCOUNT_ID
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "계정 목록: $(jq -c '[.success,(.result|length),[.errors[]?.code]]' <<<"$A")"
+            echo "열쇠 확인: $(cf "$CF/user/tokens/verify" | jq -c '[.success,.result.status,[.errors[]?.code]]')"
+            echo '::error::Cloudflare 열쇠로 계정을 찾지 못함'; exit 1
+          fi
           SUB=$(cf "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
           if [ -z "$SUB" ]; then
             SUB=$(cf -X PUT "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -d "{\"subdomain\":\"couple-$(openssl rand -hex 4)\"}" | jq -r '.result.subdomain // empty')
@@ -47,3 +55,7 @@ jobs:
           done
           jq -r '.[].url|split("/")[2]' /tmp/a.json | sort | uniq -c
           echo "공개돼도 되는 주소: $URL"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+      - name: 실제 가게로 세어 보기
+        if: inputs.look != ''
+        run: node worker/photos/look.mjs "$URL" "${{ inputs.look }}"

@@ -10,8 +10,8 @@
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
 
-  // 중계 주소(worker/photos-google의 …/exec 또는 worker/photos). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
-  const RELAY = '';
+  // 중계 주소(worker/photos, photo-relay.yml이 올린다. 공개돼도 된다). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
+  const RELAY = 'https://uriteo-photos.geunhyukyang.workers.dev';
   // 카카오가 다음 검색을 끝내는 때(2027년 4월 2일 0시, https://devtalk.kakao.com/t/daum-api-daum-search-api-new-usage-suspension-and-end-of-service/152877). 그때부터 저절로 묻지 않고
   // 한국관광공사 사진만 쓴다.
   const END = Date.parse('2027-04-02T00:00:00+09:00');
