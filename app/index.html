@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.689.fcf4037ee25f';
+  const installed='v105.690.e9f8ad46b593';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6731,9 +6731,9 @@ function tasteHTML(){
  if(!me||!window.hcOwnsDevice?.())return '';
  const T=tastes(),S=tasteSet(),mine=T.find(t=>t.me)||{me:true,n:0,likes:{}},peer=T.find(t=>!t.me);
  const words=t=>Object.values(t.likes).map(([v,n])=>v+' <small>'+t.n+'곳 중 '+n+'곳</small>');
- const line=t=>'<li><b>'+(t.me?'나':'상대')+'</b><span>'+(words(t).join('<br>')||(t.n<3?'찜 3곳부터 알 수 있어요 · 지금 '+t.n+'곳':'아직 뚜렷하게 겹치는 점이 없어요'))+'</span></li>';
+ const line=t=>'<li><b>'+(t.me?'나':esc(nm(peerOf())))+'</b><span>'+(words(t).join('<br>')||(t.n<3?'찜 3곳부터 알 수 있어요 · 지금 '+t.n+'곳':'아직 뚜렷하게 겹치는 점이 없어요'))+'</span></li>';
  const same=peer?Object.keys(TASTE).filter(k=>mine.likes[k]&&mine.likes[k][0]===peer.likes[k]?.[0]).map(k=>mine.likes[k][0]):[];
- const diff=peer?Object.keys(TASTE).filter(k=>mine.likes[k]&&peer.likes[k]&&mine.likes[k][0]!==peer.likes[k][0]).map(k=>'나 '+mine.likes[k][0]+'<br>상대 '+peer.likes[k][0]):[];
+ const diff=peer?Object.keys(TASTE).filter(k=>mine.likes[k]&&peer.likes[k]&&mine.likes[k][0]!==peer.likes[k][0]).map(k=>'나 '+mine.likes[k][0]+'<br>'+esc(nm(peerOf()))+' '+peer.likes[k][0]):[];
  if(!peer&&mine.n<3&&!S.off&&!S.skip.length)return '';
  return '<details class="more taste" data-k="my-taste"'+(OPEN.has('my-taste')?' open':'')+'><summary>찜으로 배운 취향<small>'+(S.off?'꺼짐':'추천에 반영')+'</small></summary><div class="mb"><ul>'+line(mine)+(peer?line(peer):'')+(same.length?'<li><b>같아요</b><span>'+same.join('<br>')+'</span></li>':'')+(diff.length?'<li><b>달라요</b><span>'+diff.join('<br>')+'</span></li>':'')+'</ul>'+
  '<button type="button" role="switch" data-taste="off" aria-checked="'+!S.off+'"><span>추천 순서에 반영</span><b>'+(S.off?'꺼짐':'켜짐')+'</b></button>'+
@@ -6765,10 +6765,13 @@ const pathSaw=()=>store.get('hc-path',{})||{};
 // 아직 정하지 않은 다음 집. 조건에 맞는 추천을 먼저, 없으면 고른 지역의 최근 거래순.
 // 상대가 볼래요를 눌렀는데 내가 아직 답하지 않은 집.
 const peerWaits=()=>{const p=peerOf();return p?Object.entries(marks[p]||{}).filter(([k,x])=>k.startsWith('apt-')&&x?.i==='yes'&&!mk(me,k).i&&!mk(me,k).think).map(([k])=>k.slice(4)).filter(id=>APT.some(a=>a.id===id)):[]};
-const peerSays=id=>{const p=peerOf();if(!p)return '';const v=mk(p,'apt-'+id);return v.i==='yes'&&v.go?'상대가 이 집으로 정했어요':v.i!=='no'&&v.think&&mk(me,'apt-'+id).go?'상대는 더 생각해 보기로 했어요':v.i==='yes'?'상대도 찜했어요':v.i==='no'?'상대는 추천에서 뺐어요'+(WHY[v.why]?' · '+WHY[v.why]:''):'상대는 아직 안 골랐어요'};
+// 상대를 이름으로 부른다: '상대는' 대신 '하늘 님은'. 이름을 모르면 그대로 둔다.
+const pj=(t,n=nm(peerOf()))=>n&&n!=='상대'?String(t).replace(/상대(는|가|도|의|와|에게)?(?![가-힣])/g,(m,j)=>esc(n)+' 님'+({는:'은',가:'이',와:'과'}[j]||j||'')):String(t);
+const peerSays=id=>pj(peerRaw(id));
+const peerRaw=id=>{const p=peerOf();if(!p)return '';const v=mk(p,'apt-'+id);return v.i==='yes'&&v.go?'상대가 이 집으로 정했어요':v.i!=='no'&&v.think&&mk(me,'apt-'+id).go?'상대는 더 생각해 보기로 했어요':v.i==='yes'?'상대도 찜했어요':v.i==='no'?'상대는 추천에서 뺐어요'+(WHY[v.why]?' · '+WHY[v.why]:''):'상대는 아직 안 골랐어요'};
 // 둘 다 찜한 것이 이미 보이는 자리에서는 같은 말을 되풀이하지 않는다. 정했거나 더 생각한다는 말만 남긴다.
-const peerMore=id=>peerSays(id)==='상대도 찜했어요'?'':peerLine(id);
-const peerLine=id=>{const t=peerSays(id).replace(/^상대가/,peerIs()).replace(/^상대는/,peerIs().replace(/(이|가)$/,'는').replace('님는','님은')).replace(/^상대도/,peerIs().replace(/(이|가)$/,'도'));return t?'<span class="peerSays" data-v="'+(mk(peerOf(),'apt-'+id).i||'')+'">'+t+'</span>':''};
+const peerMore=id=>peerRaw(id)==='상대도 찜했어요'?'':peerLine(id);
+const peerLine=id=>{const t=peerSays(id);return t?'<span class="peerSays" data-v="'+(mk(peerOf(),'apt-'+id).i||'')+'">'+t+'</span>':''};
 function nextHome(skip=''){
  const first=peerWaits().find(id=>id!==skip);if(first)return APT.find(a=>a.id===first);
  return nextRows(skip)[0]?.a||null
@@ -7321,7 +7324,7 @@ function verdictBar(a){
  if(m.i==='yes'&&settling(a.id))return '<div class="verdict"><p>'+(peerOf()?peerSays(a.id)+'. ':'')+'모두 확인했어요.</p><div><button type="button" data-verdict="no" '+at+'>찜 해제</button><button type="button" class="main" data-verdict="go" '+at+'>이 집으로 결정하기</button></div></div>';
  if(m.i==='yes')return '<div class="verdict"><p><span class="srOnly">찜했어요</span>'+(peerOf()&&mk(peerOf(),'apt-'+a.id).i==='no'?' '+peerSays(a.id)+'.':'')+'</p><div class="withHeart"><button type="button" class="heart" data-verdict="yes" '+at+' aria-pressed="true" aria-label="찜 해제">♥</button>'+(n>=2?next.replace('class="main"','')+'<button type="button" class="main" data-path="compare">비교하기</button>':'<button type="button" class="main" data-share-home="'+esc(a.id)+'">연인·가족에게 보내기</button>')+'</div></div>';
  if(m.i==='no')return '<div class="verdict"><p>어떤 점이 아쉬웠나요? 비슷한 집은 덜 보여 드려요.'+undo('no')+'</p><div class="why" role="group" aria-label="뺀 이유">'+Object.entries(WHY).filter(([k])=>k!=='far'||m.why==='far'||WHO.some(w=>!noJob(w))).map(([k,t])=>'<button type="button" data-why="'+k+'" '+at+' aria-pressed="'+(m.why===k)+'">'+t+'</button>').join('')+'</div>'+next+'</div>';
- const said=peerOf()&&mk(peerOf(),'apt-'+a.id).i?'<p>'+peerSays(a.id).replace('상대도','상대는')+'. 나는 어때요?</p>':'';
+ const said=peerOf()&&mk(peerOf(),'apt-'+a.id).i?'<p>'+pj(peerRaw(a.id).replace('상대도','상대는'))+'. 나는 어때요?</p>':'';
  if(picking())return '<div class="verdict">'+said+'<div><button type="button" data-verdict="yes" '+at+'>♡ 찜하기</button><button type="button" class="main" data-share-home="'+esc(a.id)+'">카톡으로 보내기</button></div></div>';
  return '<div class="verdict">'+(whyNext?.id===a.id?'<p class="whyNext" role="status">'+esc(whyNext.text).replace(/[\d.]+㎡/g,'<span class="nb">$&</span>')+'</p>':'')+said+'<div><button type="button" data-verdict="no" '+at+'>추천에서 제외</button><button type="button" class="main" data-verdict="yes" '+at+'>♡ 찜하기</button></div></div>'
 }
@@ -7333,7 +7336,7 @@ function decideRows(a,c){
  if(W.length||peer)R.push(['출근',!W.length?['?','직장을 입력하면 확인할 수 있어요','data-myed="s1"','입력하기']:(()=>{const x=W.map(w=>[w,aCm(a,w)]),miss=x.filter(([,r])=>!(r?.real&&Number.isFinite(r.car)));if(miss.length)return ['?',miss.map(([w])=>esc(w)).join('·')+' 출근길은 아직 확인 안 됨'];const late=x.filter(([w,r])=>limOf(w)&&r.car>limOf(w));return [late.length?'no':'ok',x.map(([w,r])=>esc(w)+' '+r.car+'분').join(' · ')+(late.length?' · 한도 넘음':'')]})()]);
  const f=window.X_fairWord?.(a);R.push(['가격',f?[f.good?'ok':f.good===false?'no':'?',esc(f.text),...(f.ask?['data-fair-go','입력하기']:[])]:(()=>{const T=trustRows(a).use.map(t=>+t[2]);return ['?',(T.length?'최근 3개월 거래 '+T.length+'건('+lowOff()+'직거래 빼고), '+kr(Math.min(...T))+(Math.max(...T)>Math.min(...T)?' ~ '+kr(Math.max(...T)):'')+'. ':'최근 3개월에 비교할 거래가 없어요('+lowOff()+'직거래 빼고). ')+'호가를 입력하면 비교해 드려요','data-fair-go','입력하기']})()]);
  const br=window.X_heard?.(a);if(br)R.push(['매물',br]);
- if(peer)R.push(['둘의 의견',pv.i==='yes'?['ok','둘 다 찜했어요']:pv.i==='no'?['no','상대는 관심 없다고 했어요'+(WHY[pv.why]?' · '+WHY[pv.why]:''),...(WHYSEE[pv.why]?['data-why-see="'+pv.why+'"',WHYSEE[pv.why][1]]:[])]:['?','상대가 아직 고르지 않았어요']]);
+ if(peer)R.push(['둘의 의견',pv.i==='yes'?['ok','둘 다 찜했어요']:pv.i==='no'?['no',pj('상대는 관심 없다고 했어요')+(WHY[pv.why]?' · '+WHY[pv.why]:''),...(WHYSEE[pv.why]?['data-why-see="'+pv.why+'"',WHYSEE[pv.why][1]]:[])]:['?',pj('상대가 아직 고르지 않았어요')]]);
  const ck=ckOf(me,a.id).filter(i=>CKG[0][1].includes(i)).length,all=CKG[0][1].length;
  R.push(['방문',ck>=all&&all?['ok','꼭 볼 것을 모두 확인했어요']:['?','꼭 볼 것 '+all+'가지 중 '+ck+'가지 확인','data-sht="area" data-open-checks',ck?'이어서 체크하기':'체크하기']]);
  if(isVl(a))R.push(['빌라라서 볼 것',store.get('hc-vl',{})[a.id]?['ok','네 가지를 봤어요. 건축물대장은 계약 전에 다시 떼 보세요','data-vlopen','다시 보기']:['?','위반건축물, 대출 한도, 주차, 되팔기','data-vlopen','네 가지 보기']]);
@@ -7925,7 +7928,7 @@ const visitSat=()=>{const d=P(planToday());return K(add(d,6-d.getDay()))};
 function visitDayHTML(a){
  if(!me||!db||!planReady||!canWrite||!(a.ar>0))return '';
  const r=visitOf(a);
- return '<button type="button" class="visitDay" data-visit-day="'+esc(a.id)+'">'+(r?'<span><small>'+(r.mine?'방문하는 날':'상대가 잡은 방문')+'</small><b>'+visitWhen(r.item)+'</b></span><i>'+(r.mine?'날짜 변경':'달력 보기')+'</i>':'<b>방문 날짜 잡기</b><i aria-hidden="true">›</i>')+'</button>'
+ return '<button type="button" class="visitDay" data-visit-day="'+esc(a.id)+'">'+(r?'<span><small>'+(r.mine?'방문하는 날':pj('상대가 잡은 방문'))+'</small><b>'+visitWhen(r.item)+'</b></span><i>'+(r.mine?'날짜 변경':'달력 보기')+'</i>':'<b>방문 날짜 잡기</b><i aria-hidden="true">›</i>')+'</button>'
 }
 function refreshVisitDay(){
  const box=$('sheet')?.querySelector('[data-visit-box]'),a=box&&APT.find(x=>'apt:'+x.id===cur);
@@ -8024,7 +8027,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
     return `<div class="planVisit">
      <${tag} ${att} ${editLabel} class="planRow">
       <span id="${key}Type" class="color${planTypes.indexOf(v.type)}">${planSay(v.type)}</span>
-      <small id="${key}When" class="visitWhen">${v.time||'종일'} · <span>${mine?'내 일정':'상대 일정'}</span></small>
+      <small id="${key}When" class="visitWhen">${v.time||'종일'} · <span>${mine?'내 일정':pj('상대 일정')}</span></small>
       <strong id="${key}Title">${esc(v.title)}</strong>
       ${v.place?`<small id="${key}Place" class="visitWhere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(v.place)}</small>`:''}
       ${mine?`<b id="${key}Edit">수정</b>`:''}
@@ -8037,7 +8040,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
      ${v.type==='임장'&&APT.some(a=>catalogId(a)===visitHome.home&&a.sg===visitHome.area&&(!visitHome.size||hasLinkedSize(a,visitHome.size)))?`<button type="button" class="planChecks" data-plan-checks data-plan-index="${i}" data-visit-home="${esc(visitHome.home)}" data-area="${esc(visitHome.area)}" aria-labelledby="${key}Check ${key}Title"><span id="${key}Check">방문 체크리스트 열기</span></button>`:''}
     </div>`
    }
-   return `<${tag} ${att} class="planRow${lone?' lone':''}"><span class="color${calTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':rec||ann?esc(v.place):(v.time||'종일')+' · '+(mine?'내 일정':'상대 일정')}</small><strong>${esc(v.title)}</strong>${v.place&&!bare&&!rec&&!ann?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
+   return `<${tag} ${att} class="planRow${lone?' lone':''}"><span class="color${calTypes.indexOf(v.type)}">${planSay(v.type)}</span><span><small>${bare?esc(v.place):notice?calendarNoticeLabel(notice):deal?'계약 준비에 입력한 날짜':rec||ann?esc(v.place):(v.time||'종일')+' · '+(mine?'내 일정':pj('상대 일정'))}</small><strong>${esc(v.title)}</strong>${v.place&&!bare&&!rec&&!ann?'<small>'+esc(v.place)+'</small>':''}</span>${tag==='button'?'<b aria-hidden="true">›</b>':''}</${tag}>`
   }).join('');
   function dayLink(date,count,forward){
    if(!date)return '';
@@ -9230,7 +9233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.689';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.690';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10424,7 +10427,7 @@ function newsHomes(rows,all){
 const freshDealsHTML=()=>'<p class="nt" style="margin:0 0 10px">지난번 온 뒤 신고된 거래예요.</p>'+AREANEW.L.map(({a})=>'<button type="button" class="newsRow" data-hdshut data-fdeal="'+esc(a.id)+'" data-fsize="'+a.ar+'"><span>'+esc(lotName(a)[0])+'<small>'+['전용 '+pyT(a.ar),'실거래 '+kr(priceSource(a).hi),day4(priceSource(a).day)+' 계약'].map(t=>'<span class="nb">'+t+'</span>').join(' · ')+'</small></span><i>보기</i></button>').join('')+'<p class="favSrc">국토교통부 신고 실거래</p>';
 // 홈에서 지금 할 일 한 줄. 맞는 것 가운데 맨 앞 하나만 보이고 나머지는 "외 N건"을 펼치면 나온다.
 // 순서: 사흘 안의 방문, 맨 위 카드 말고 상대가 찜한 집, 찜한 집의 새 실거래(없으면 고른 지역의 새 실거래), 그 뒤의 방문. 둘 다 찜한 집 비교는 찜한 집 묶음에 있다.
-function nextHome(mated,top,news=[]){
+function homeTodo(mated,top,news=[]){
  if(!me)return '';
  const go=(at,t,sub,b)=>'<button type="button" class="peerPick" '+at+'><span>'+t+'<small>'+sub+'</small></span><i>'+b+'</i></button>',more=n=>n>1?' 외 '+(n-1)+'곳':'',home=id=>APT.find(a=>a.id===id);
  const visit=visitHome(),soon=visit&&P(visitsAhead().find(r=>APT.some(a=>catalogId(a)===r.item.home&&a.sg===r.item.area)).item.day)-P(planToday())<=3*864e5;
@@ -19241,7 +19244,7 @@ function mateHTML(){
  if(was===alone||joined){mateNew=p;store.set('hc-mate',alone+p)}
  if(mateNew!==p)return '';
  const n=nm(p)!=='상대'?nm(p):String(names[p]||'').trim(),W=peerWaits().length;
- return '<button type="button" class="peerPick" data-mate '+(W?'data-path="next"':'')+'><span>'+(n?esc(n)+' 님과':'상대와')+' 연결됐어요<small>'+(W?'상대가 찜한 집이 '+W+'곳 있어요':'이제 찜과 기록을 함께 봐요')+'</small></span><i>'+(W?'보기':'확인')+'</i></button>'
+ return '<button type="button" class="peerPick" data-mate '+(W?'data-path="next"':'')+'><span>'+(n?esc(n)+' 님과':'상대와')+' 연결됐어요<small>'+(W?'찜한 집이 '+W+'곳 있어요':'이제 찜과 기록을 함께 봐요')+'</small></span><i>'+(W?'보기':'확인')+'</i></button>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mate]');if(!b)return;mateNew='';if(b.dataset.path)setTimeout(()=>{if(tab==='apt'&&AVW==='list')renderApt()},600);else renderApt()});
 function doorsHome(recent,bar,search,note){
@@ -19318,7 +19321,7 @@ function doorsHome(recent,bar,search,note){
    needRows.set(a.id,row);
    const fit=!both&&!mine&&(v=>(x=>x&&!x.ask&&ansOf(a,v,x).st==='no')(needAt(a,v.P,v.K)))(needIn(a))&&picks.find(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i&&topOk(b));
    const face=(t,on,c)=>'<i class="topFace'+c+(on?' on':'')+'">'+esc(t)+'</i>',k='sm-'+a.id;
-   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead'+(both||his||p?'':mine?' bare face1':' bare')+'"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?(pn?esc(pn)+'님이':'상대가')+' 찜한 집, <span class="nb">나는?</span>':'지금 볼 집')+'</h2></div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
+   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead'+(both||his||p?'':mine?' bare face1':' bare')+'"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?peerIs()+' 찜한 집, <span class="nb">나는?</span>':'지금 볼 집')+'</h2></div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+pj(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
     '<div class="topBox"><button type="button" class="topName" '+detail(a)+'><span>'+esc(lotName(a)[0])+'</span><i aria-hidden="true">›</i></button><div class="needOut" data-top data-odd="'+esc(oddSay(a,row))+'">'+topLine(a)+oddSay(a,row)+'</div>'+
     '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><span class="basis">'+topBasis(a)+'</span><i class="foldSay" aria-hidden="true">'+basisSay(a)+'</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div>'+(mine?'':'<div class="slimAct"><button type="button" class="link slimNo" data-verdict="no" data-home="'+esc(a.id)+'">추천에서 제외</button></div>')+'</details><div class="topAsk">'+topAsk(a)+'</div></div>'+
     '<div class="topBtns">'+(fit?'<button type="button" class="topNo" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button><button type="button" class="topYes" data-topnext="'+esc(fit.id)+'">예산 내 집 보기</button>':(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'<button type="button" class="topNo" data-topnext>'+(his&&!mine?'나중에':'다음 집')+'</button>':'<button type="button" class="topNo" data-hub="map">지도 보기</button>')+
@@ -19338,7 +19341,7 @@ function doorsHome(recent,bar,search,note){
   ${slim?homeTop():''}
   ${mate}
   ${top?topCard(top):''}
-  ${firstRun()?'':nextHome(!!mate,top?.id,newsHomes(ranked,filtered))}
+  ${firstRun()?'':homeTodo(!!mate,top?.id,newsHomes(ranked,filtered))}
   ${firstRun()?'':S(slim?homeFavs()||duoLine():settled?duoLine():'')}
   ${S(low||!wayTop||saleFirst?'':way)}
   ${settled?settled+'<details class="otherHomes" data-k="other-homes"'+(OPEN.has('other-homes')?' open':'')+'><summary>다른 집 더 보기</summary>':''}
@@ -21098,7 +21101,7 @@ function visitSummary(row){
  const v=row.item,d=P(v.day),year=v.day.slice(0,4)===planToday().slice(0,4)?'':v.day.slice(0,4)+'년 ';
  const when=year+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+') · '+(v.time||'종일');
  return `<button type="button" data-next-date="${v.day}" data-next-size="${v.size}" data-next-time="${v.time}" data-next-kind="${v.type}" data-next-mine="${row.mine}">
-   <span><small>다가오는 ${v.type} · ${row.mine?'내 일정':'상대 일정'}</small><strong>${when}</strong><span>전용 ${v.size}㎡</span></span>
+   <span><small>다가오는 ${v.type} · ${row.mine?'내 일정':pj('상대 일정')}</small><strong>${when}</strong><span>전용 ${v.size}㎡</span></span>
    <b>달력 보기 <span aria-hidden="true">›</span></b></button>`
 }
 let visitExpiry=0;
@@ -21111,7 +21114,7 @@ function visitActions(a,hs){
  }
  const text=!window.hcPairMember(me)?''
   :both?(!planReady?'달력 연결을 확인해 주세요.':'둘 다 찜했어요. 일정을 정해 보세요.')
-  :hs.length===1?'한 사람이 찜했어요. 상대 의견을 확인해 보세요.':'';
+  :hs.length===1?'한 사람이 찜했어요. 둘의 생각을 나눠 보세요.':'';
  return `${visit?visitSummary(visit):text?`<p class="coupleNextStatus">${text}</p>`:''}${both?`<button type="button" class="vsadd" data-plan-visit="${esc(a.id)}">${visit?'다른 일정 추가':'방문·청약 일정 잡기'}</button>`:''}`
 }
 function refreshVisitActions(){
