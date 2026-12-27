@@ -1,0 +1,81 @@
+// app/shop-photos.js — 가게 이름으로 다음 블로그 글의 작은 사진과 동네 맛집 영상을 그때그때 찾아 보인다.
+// 사진의 권리는 글쓴이에게 있다. 작은 사진만 블로그 이름과 함께 보이고, 누르면 원래 글로 간다. 저장하지 않는다.
+// 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있을 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
+// 브라우저에서는 window.ShopPhotos, Node 시험에서는 require()로 쓴다.
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else if (root) root.ShopPhotos = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+
+  // 중계 서버 주소(worker/photos). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
+  const RELAY = '';
+  // 글쓴이가 빼 달라고 한 글의 주소. 여기 적으면 바로 안 보인다.
+  const HIDE = [];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const text = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(lt|gt|quot|amp|#0?39);/g, (m, k) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[k] || "'").trim();
+  const plain = s => text(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  const relay = () => api.RELAY.replace(/\/$/, '');
+
+  // "서울 성동구 성수동1가 685" → ['성수', '성동구']. 한 글자만 남는 이름(중구)은 그대로 쓴다.
+  function areas(addr) {
+    const t = String(addr || '').split(/\s+/), cut = (w, re) => { const s = w.replace(re, ''); return s.length > 1 ? s : w; };
+    return [...t.filter(w => /[가-힣]\d*(동|동\d*가|읍|면|리)$/.test(w)).map(w => cut(w, /\d*(동\d*가?|읍|면|리)$/)), ...t.filter(w => /[가-힣](구|군|시)$/.test(w) && !/(특별|광역)/.test(w))].filter((w, i, a) => w.length > 1 && a.indexOf(w) === i);
+  }
+  // 길 주소에는 동 이름이 없어 지번 주소(jb)를 함께 본다.
+  const where = p => [p?.jb, p?.addr].filter(Boolean).join(' ');
+  const query = p => [areas(where(p))[0], text(p.name)].filter(Boolean).join(' ').slice(0, 80);
+  function pick(docs, p, max) {
+    const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set();
+    if (n.length < 2 || !A.length) return out;
+    for (const d of Array.isArray(docs) ? docs : []) {
+      const title = plain(d.title), img = String(d.img || '').replace(/^http:/, 'https:'), url = String(d.url || '');
+      if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
+      if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(img)) continue;
+      seen.add(img); out.push({ img, url, by: text(d.by) || '블로그', title: text(d.title) });
+      if (out.length >= (max || 8)) break;
+    }
+    return out;
+  }
+
+  // 앱을 켜 둔 동안만 기억한다. 못 받은 것은 기억하지 않아 다음에 다시 찾는다.
+  const kept = new Map();
+  let off = 0;
+  function ask(way, q) {
+    const u = relay() + '/' + way + '?q=' + encodeURIComponent(q);
+    if (!relay() || q.length < 2 || Date.now() < off) return Promise.resolve([]);
+    if (!kept.has(u)) kept.set(u, root.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(r => {
+      // 하루 횟수를 다 쓰면 한동안 묻지 않는다.
+      if (r.status === 429) off = Date.now() + 30 * 60000;
+      if (!r.ok) throw Error(r.status); return r.json();
+    }).catch(() => { kept.delete(u); return []; }));
+    return kept.get(u);
+  }
+  const find = async (p, max) => pick(await ask('blog', query(p)), p, max);
+  // 재생할 수 있는 유튜브 영상만, 받은 차례 그대로. DateMedia.clipsHTML에 그대로 넣는다.
+  async function clips(area) {
+    const L = await ask('video', String(area || '') + ' 맛집');
+    return L.map(x => ({ v: root.ShareIn?.readLink(x.url), title: text(x.title), by: text(x.by) })).filter(x => x.v?.site === 'youtube' && x.v.id && x.title).slice(0, 8).map(x => ({ id: x.v.id, title: x.title, by: x.by }));
+  }
+
+  // 사진 자리. 안에 링크가 들어가므로 단추 안에 넣지 않는다. 화면에 넣은 뒤 fill()을 부른다.
+  const slot = (p, max) => relay() ? '<span class="spSlot" data-sn="' + esc(p.name) + '" data-sa="' + esc(where(p)) + '" data-max="' + (max || 1) + '"></span>' : '';
+  const photosHTML = L => L.map(x => '<a class="spPic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.title) + ' 글 보기"><img src="' + esc(x.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small>' + esc(x.by) + '</small></a>').join('');
+  // 눈에 들어온 자리만 찾는다. 맞는 사진이 없으면 none이 붙어 자리가 사라진다.
+  let eye = null;
+  async function load(el) {
+    const L = await find({ name: el.dataset.sn, addr: el.dataset.sa }, +el.dataset.max || 1);
+    el.innerHTML = photosHTML(L); el.classList.add(L.length ? 'on' : 'none');
+  }
+  function fill(box) {
+    if (!relay()) return;
+    eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '200px' }) : { observe: load });
+    (box || root.document).querySelectorAll('.spSlot:not([data-on])').forEach(el => { el.dataset.on = 1; eye.observe(el); });
+  }
+
+  const CSS = '.spSlot{display:flex;gap:4px;overflow-x:auto;min-height:130px;scrollbar-width:none}.spSlot::-webkit-scrollbar{display:none}.spSlot.none{display:none}' +
+    '.spPic{flex:none;width:130px;color:#667085;text-decoration:none}.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  const api = { RELAY, areas, query, pick, find, clips, slot, photosHTML, fill, CSS };
+  return api;
+});

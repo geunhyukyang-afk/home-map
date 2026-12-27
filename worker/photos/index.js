@@ -1,0 +1,20 @@
+// 가게 이름으로 다음 블로그 글과 동영상을 찾아 주는 중계 서버 (Cloudflare Workers 무료 요금제).
+// 카카오 키를 앱에 적지 않으려고 대신 묻는다. 물은 말도 답도 저장하거나 기록하지 않는다.
+// 다음 검색은 종류마다 하루 30,000번까지 무료이고 넘으면 답이 오지 않는다.
+const WAY={blog:'blog?size=15&query=',video:'vclip?size=15&query='}
+const KEEP={blog:x=>({title:x.title,text:x.contents,url:x.url,by:x.blogname,img:x.thumbnail}),video:x=>({title:x.title,url:x.url,by:x.author})}
+export default {
+  async fetch(request,env){
+    if(request.headers.get('origin')!==env.ORIGIN)return new Response(null,{status:403})
+    const headers={'cache-control':'no-store','access-control-allow-origin':env.ORIGIN,vary:'Origin'}
+    const url=new URL(request.url),way=url.pathname.slice(1),q=(url.searchParams.get('q')||'').trim()
+    if(!Object.hasOwn(WAY,way))return new Response(null,{status:404,headers})
+    if(request.method!=='GET')return new Response(null,{status:405,headers})
+    if(q.length<2||q.length>80||!/[가-힣A-Za-z0-9]/.test(q)||/[\u0000-\u001f<>]|https?:/i.test(q))return new Response(null,{status:400,headers})
+    try{
+      const r=await fetch('https://dapi.kakao.com/v2/search/'+WAY[way]+encodeURIComponent(q),{headers:{authorization:'KakaoAK '+env.KAKAO_REST_KEY},signal:AbortSignal.timeout(7000)})
+      if(!r.ok)return new Response(null,{status:r.status===429?429:502,headers})
+      return Response.json(((await r.json()).documents||[]).map(KEEP[way]),{headers})
+    }catch{return new Response(null,{status:502,headers})}
+  }
+}

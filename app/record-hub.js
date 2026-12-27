@@ -582,6 +582,7 @@
       name: String(x.place_name || '').trim().slice(0, 80) || '장소',
       cat, catShort: parts.length ? parts[parts.length - 1].slice(0, 24) : '',
       addr: String(x.road_address_name || x.address_name || '').trim().slice(0, 120),
+      jb: String(x.address_name || '').trim().slice(0, 120),
       phone: String(x.phone || '').trim().slice(0, 24),
       url, lat: la, lng: ln, dist: Number.isFinite(dist) ? Math.round(dist) : 0,
       group
