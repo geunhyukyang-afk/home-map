@@ -136,10 +136,10 @@ function view(sv,x){
         (S.seg==='all'&&!S.end?'<button type="button" class="btn" data-of="more"'+(S.busy?' disabled':'')+'>더 보기</button>':''):none)
   }
   const fobtn=u=>u===S.uid?'':'<button type="button" class="ofFo" data-of="fo" data-u="'+e(u)+'" aria-pressed="'+S.fo.has(u)+'">'+(S.fo.has(u)?'팔로잉':'팔로우')+'</button>';
-  const post=p=>'<article class="rhPost" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="rhPoH ofH"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+day(p.on)+'</span>'+fobtn(p.uid)+'</div>'+
-    '<div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg">'+pic(i,p.place||'사진')+'</div>').join('')+'</div>'+
-    '<div class="rhFdC">'+(p.place?'<div class="rhFdTop"><b>'+e(p.place)+'</b></div>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+
-    '<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">내리기</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 안 보기</button>')+'</details></div></article>';
+  const post=p=>'<article class="rhPost" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="rhPoH ofH"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+day(p.on)+'</span>'+fobtn(p.uid)+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">내리기</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 안 보기</button>')+'</details></div>'+
+    '<div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg"'+(p.stops&&x.at?' data-cs="'+x.at(p,i)+'"':'')+'>'+pic(i,p.place||'사진')+(p.stops&&x.badge?x.badge(p,i):'')+'</div>').join('')+'</div>'+
+    '<div class="rhFdC">'+(p.place?'<div class="rhFdTop"><b>'+e(p.place)+'</b></div>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+(p.stops&&x.stops?x.stops(p):'')+
+    '</div></article>';
   function open(id){
     const P=L(),i=P.findIndex(p=>p.id===id);if(i<0)return;
     const d=document.createElement('dialog');d.className='rhFd ofFd';d.setAttribute('aria-label','둘러보기');
@@ -162,7 +162,7 @@ function view(sv,x){
     const two=x.members().length>1,ask=c.uid!==u;
     const r=await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
-      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
         (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
         '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';
