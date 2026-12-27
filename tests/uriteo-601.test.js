@@ -31,7 +31,7 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
 });
 
 test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지 않으며, 없는 사진을 지어내지 않는다', () => {
-  const draw = cut('function dMapDraw(){', 'function dSendCourse(){');
+  const draw = cut('function dMapDraw(at=', 'function dSendCourse(){');
   A.ok(draw.includes('new kk.CustomOverlay(') && draw.includes('setBounds(') && draw.includes("DMAP.key!==key"), '지도는 하나를 옮겨 쓰고 코스가 바뀔 때만 다시 그린다');
   A.equal(/dMap[^}]*display\s*:\s*none[^}]*kakao/i.test(html), false);
   A.equal(html.includes('kakao logo'), false);
