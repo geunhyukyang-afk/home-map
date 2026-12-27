@@ -19,6 +19,9 @@ for(const [name,ll] of Object.entries(T)){
 }
 slow.sort((a,b)=>a-b);console.log(`가게 ${shops}곳 · 블로그 사진 ${blog} · 세 장 이상 ${three} · 관광공사 ${tour} · 하나라도 ${either} · 답 가운데 ${slow[slow.length>>1]}ms, 가장 느림 ${slow.at(-1)}ms`)
 // 막는 장치는 센 횟수를 조금 늦게 나눠 보아, 한순간보다 이어서 부를 때를 본다.
-await wait(61000);const line=[]
-for(let k=0;k<8;k++){const n={};for(const c of await Promise.all(Array.from({length:20},()=>fetch(URL_+'/video?q='+encodeURIComponent('성수 맛집'),{headers:{origin:ORIGIN}}).then(r=>r.status))))n[c]=(n[c]||0)+1;line.push(JSON.stringify(n));await wait(4000)}
-console.log('4초마다 20번씩:',line.join(' '),'· 다른 곳 이름:',(await fetch(URL_+'/blog?q=ab',{headers:{origin:'https://b.test'}})).status)
+// 시험하는 곳의 주소가 여럿이면 막히지 않아 보일 수 있어 몇 개인지 먼저 센다(주소는 적지 않는다). 그다음 한 줄로 이어서 부른다.
+const from=await Promise.all(Array.from({length:20},()=>fetch('https://www.cloudflare.com/cdn-cgi/trace').then(r=>r.text())))
+console.log('시험하는 곳의 주소',new Set(from.map(t=>/^ip=(.*)/m.exec(t)?.[1])).size,'개 · 서버 자리',new Set(from.map(t=>/^colo=(.*)/m.exec(t)?.[1])).size,'곳')
+await wait(61000);const n={};let first=0
+for(let k=1;k<=160;k++){const c=(await fetch(URL_+'/video?q='+encodeURIComponent('성수 맛집'),{headers:{origin:ORIGIN}}).then(async r=>{await r.arrayBuffer();return r.status}));n[c]=(n[c]||0)+1;if(c===429)first||=k}
+console.log('이어서 160번:',JSON.stringify(n),'· 처음 막힌 때',first||'없음','· 다른 곳 이름:',(await fetch(URL_+'/blog?q=ab',{headers:{origin:'https://b.test'}})).status)
