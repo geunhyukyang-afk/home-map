@@ -123,13 +123,13 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   A.ok(html.includes('function rhNearToRecord(') && html.includes('RHCOMP=true'));
 });
 
-test('화면 확인: v105.579 기능(노트|피드·폴더·배지·기념일·상세·지도 핀) 보존 및 v105.580 판 번호', () => {
+test('화면 확인: v105.579 기능(노트|피드·폴더·배지·기념일·상세·지도 핀) 보존 및 판 번호', () => {
   A.ok(html.includes('function rhStoryView()') && html.includes('rhFolderView') && html.includes('rhDatesView'));
   A.ok(html.includes('rhVT') && html.includes('data-rhview="feed"') && html.includes('data-rhview="note"'));
   A.ok(html.includes('data-rhbadge') && html.includes('rhBadgeSheet') && html.includes('rhDetailCard'));
   A.ok(html.includes('data-rhmappins') && html.includes('data-rhmapfold'));
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(v.startsWith('v105.580.') && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.580');
+  A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
   A.ok(sw.includes("'record-hub.js'"));
 });

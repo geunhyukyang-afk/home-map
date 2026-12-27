@@ -37,7 +37,7 @@ jobs:
             for i in 1 2 3; do
               git push origin HEAD:"$GITHUB_REF_NAME" && break
               [[ $i == 3 ]] && exit 1
-              # 그사이 다른 차례가 같은 파일을 올렸으면 먼저 올라간 것을 그대로 두고 나머지만 올린다. 빠진 것은 다음 차례가 다시 받는다.
-              git pull --rebase -X ours origin "$GITHUB_REF_NAME"
+              # 같은 파일이 겹치면 한쪽으로 덮지 않고 멈춰서 실패로 알린다. 못 올린 것은 다음 차례가 다시 받는다.
+              git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; echo '::error::수집한 자료가 먼저 올라간 자료와 겹쳐 올리지 않았습니다.'; exit 1; }
             done
           fi
