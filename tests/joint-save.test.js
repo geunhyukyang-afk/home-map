@@ -160,7 +160,7 @@ test('계정을 지우면 그 계정이 못 보낸 값만 모두 지우고, 연�
   Object.defineProperty(ls, 'removeItem', { value: k => delete ls[k] });
   new Function('localStorage', cut('const unsentForget=', 'window.hcUnsent=') + ';return unsentForget')(ls)('u1');
   A.deepEqual(Object.keys(ls), ['izip-unsent:u2:c1', 'other']);
-  A.ok(html.includes('if(quitAccount)unsentForget(u)'));
+  A.ok(html.includes('if(quitAccount){unsentForget(u);await window.DraftKeep?.wipe(u)}'));
 });
 
 test('저장 결과의 말: 보내지 않았으면 보내지 않았다고 한다', () => {

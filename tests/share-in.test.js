@@ -70,7 +70,7 @@ test('링크만 담은 곳은 방문, 배지, 추억, 후기로 세지 않는다
 test('공유 받기 설정과 받는 화면이 같은 판에 있고, 기록에는 링크만 남긴다', () => {
   for (const f of ['manifest.json', 'manifest.webmanifest']) A.deepEqual(JSON.parse(read(f)).share_target, { action: './', method: 'GET', params: { title: 'share_title', text: 'share_text', url: 'share_url' } });
   A.ok(html.includes('<script src="share-in.js"></script>') && read('sw.js').includes("'share-in.js'"));
-  A.ok(html.includes('rhWeatherBackfill();rhShareOpen()}'), '자료를 받은 뒤에 연다');
+  A.ok(html.includes('usDraftBack().catch(()=>{}).then(rhShareOpen)}else rhShareOpen()}'), '자료를 받은 뒤에 연다');
   A.ok(html.includes('...(rhLink(d)?{lk:rhLink(d).url}:{})'));
 });
 test('영상 단추: 누르기 전에는 재생 창이 없고, 주소는 안전하게 적는다', () => {

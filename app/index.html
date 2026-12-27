@@ -1859,7 +1859,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="date-media.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="date-media.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -3039,7 +3039,7 @@ window.alert=m=>{
       tx.update(group,{members:FV().arrayRemove(u),['names.'+u]:FV().delete(),code:FV().delete()})
     });
     if(ownsSession?.())purgeDevice();
-    if(quitAccount)unsentForget(u)
+    if(quitAccount){unsentForget(u);await window.DraftKeep?.wipe(u)}
   }
   async function leave(wipe){
     if(busy||!await window.X_ask(wipe?'이 공간의 프로필·기념일·보험·통근 자료와 내 관심 기록·내 일정을 삭제하고 나갈까요?':'연결과 내 관심 기록·내 일정을 지울까요? 적어 둔 프로필·기념일과 댓글은 남습니다.'))return;
@@ -3960,7 +3960,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.628.b8af34fe603d';
+  const installed='v105.629.cd1617e44061';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9051,7 +9051,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.628';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.629';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16234,7 +16234,17 @@ const usSeg=on=>'<div class="usSeg" role="group" aria-label="기록과 찜">'+[[
 // 사진 수에는 제한을 두지 않는다. USPIC은 사진 한 장을 줄이는 크기(글자 수)다.
 const USPIC=170000,usCache=new Map();
 let USD=null,usMore=20,usAsk=0,usFindT=0;
-const usDraft=()=>{if(!USD||USD.uid!==me||USD.db!==db)USD={uid:me,db,text:'',pics:[],keepPics:[],home:null,place:null,alias:'',find:false,q:'',rows:null,busy:'',err:'',id:'',fd:'',rt:0,rv:{},kw:[],vis:'private',link:'',lmsg:null,more:false,lk:'',lkIn:false,date:'',showDate:false,kwOpen:false,kwIn:false,kwText:'',ck:false,ad:false};return USD};
+// 새로 쓰던 것(USN)은 다른 기록을 고치는 동안에도 남겨 둔다. 고치던 것이 새 기록으로 잘못 저장되지 않게 자리를 나눈다.
+let USN=null,USKEPT=false;
+const usFull=d=>!!d&&!!(d.text?.trim()||d.pics?.length||d.place||d.home||d.lk||d.kw?.length||d.kwText?.trim()||d.rt);
+const usSlot=d=>d.edit?'e'+d.edit:'n',usSpace=()=>{try{return localStorage.getItem('hc-space')||''}catch{return ''}};
+const usKeep=d=>{if(!d||!me||d.uid!==me||d.db!==db||d.done||!window.DraftKeep)return;if(!d.edit)USN=d;if(d.edit?d.touched:usFull(d))DraftKeep.keep(me,usSlot(d),usSpace(),d);else if(!d.edit)DraftKeep.drop(me,'n')};
+// 공간이 달라졌으면 그곳에 올린 사진 번호는 쓰지 않는다.
+const usBackFill=(d,r)=>{const o=r.d;if(r.space!==usSpace()){delete o.ids;delete o.up;if(!o.edit)o.id=''}Object.assign(d,o,{back:true,busy:'',err:''});return d};
+const usDrop=d=>{if(!d)return;d.done=true;if(!d.edit&&USN===d)USN=null;if(d.uid)window.DraftKeep?.drop(d.uid,usSlot(d))};
+// 버리는 글에 딸려 먼저 올라간 사진을 서버에서도 지운다.
+const usUnsend=d=>{if(d?.up?.size||d?.ids?.size)for(const x of d.ids?.values?.()||[])d.db?.doc?.('pics/'+x).delete().catch(()=>{})};
+const usDraft=()=>{if(USD&&(USD.edit||'')!==(RHEDIT||''))USD=null;if(!USD&&!RHEDIT&&USN&&USN.uid===me&&USN.db===db)USD=USN;if(!USD||USD.uid!==me||USD.db!==db)USD={uid:me,db,text:'',pics:[],keepPics:[],home:null,place:null,alias:'',find:false,q:'',rows:null,busy:'',err:'',id:'',fd:'',rt:0,rv:{},kw:[],vis:'private',link:'',lmsg:null,more:false,lk:'',lkIn:false,date:'',showDate:false,kwOpen:false,kwIn:false,kwText:'',ck:false,ad:false};return USD};
 const usPics=c=>(Array.isArray(c.pics)?c.pics:[]).filter(x=>/^[a-z0-9]{6,40}$/.test(x));
 // 사진 차례: 이미 올린 것은 번호로, 새로 고른 것은 그림 그대로 한 줄에 둔다. 맨 앞이 대표 사진이다.
 const usSeq=d=>{const all=[...(d.keepPics||[]),...d.pics],in1=new Set(all),L=(d.seq||[]).filter(x=>in1.has(x)),has=new Set(L);return [...L,...all.filter(x=>!has.has(x))]};
@@ -16252,7 +16262,22 @@ async function usLoad(img){
  }catch{if(box.isConnected){box.classList.add('miss');box.setAttribute('aria-label','사진을 불러오지 못했어요. 눌러서 다시 받기')}}
 }
 window.X_shot=img=>{img.onload=null;if(usSee)usSee.observe(img);else usLoad(img)};
-addEventListener('hc-notes-paused',()=>{usCache.clear();USD=null});
+addEventListener('hc-notes-paused',()=>{USKEPT=usFull(USD||USN);window.DraftKeep?.flush();usCache.clear();USD=USN=null});
+document.addEventListener('click',async e=>{
+ if(e.target.closest?.('[data-us-again]')){await window.DraftKeep?.flush();try{sessionStorage.setItem('hc-draft-open','1')}catch{}window.hcReload();return}
+ if(e.target.closest?.('[data-us-fresh]')){const d=USD;if(!d||d.busy||!await window.X_ask('쓰던 글과 고른 사진을 버리고 새로 쓸까요?','새로 쓰기')||USD!==d)return;usUnsend(d);usDrop(d);USD=null;usDraft().fd='mem';usDraw()}
+});
+// 앱이 다시 열리면 쓰던 기록과 코스를 되살린다.
+async function usDraftBack(){
+ const uid=me,scope=db;if(!window.DraftKeep||!usCan())return;
+ const [n,c]=await Promise.all([DraftKeep.load(uid,'n'),DraftKeep.load(uid,'cn')]);if(uid!==me||scope!==db)return;
+ if(n&&!usFull(USN)&&!usFull(USD?.edit?null:USD)){const edit=USD?.edit?USD:null;USD=null;const e=RHEDIT;RHEDIT='';const d=usBackFill(usDraft(),n);RHEDIT=e;USN=d;USD=edit||d}
+ if(c&&!CPD)CPD=usBackFill({uid,db:scope,edit:'',text:'',date:'',S:[],sp:null,open:false,ids:new Map(),up:new Set()},c);
+ let go=false;try{go=sessionStorage.getItem('hc-draft-open')==='1';sessionStorage.removeItem('hc-draft-open')}catch{}
+ if(go&&usFull(USN)){RHEDIT='';RHOPEN=false;openRhRec();RHCOMP=true;renderApt();setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),50)}
+ else if(go&&CPD)cpOpen();
+ else if($('usf')&&!USD?.edit)usDraw()
+}
 // 줄여서 다시 그리면 사진 속 촬영 위치 정보도 함께 빠진다.
 async function usShrink(file){
  const url=URL.createObjectURL(file);
@@ -16320,7 +16345,7 @@ const USI={course:'<circle cx="6" cy="6" r="2.300"/><circle cx="18" cy="18" r="2
 const usIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+USI[k]+'</svg>';
 const usRow=(k,name,val,attr)=>'<button type="button" class="usRow" '+attr+'>'+usIc(k)+'<b>'+name+'</b><small>'+esc(val||'')+'</small></button>';
 function usForm(){
- if(!usCan())return db&&window.hcNotesPaused?.()?'<p class="empty">연결 상대가 바뀌었어요. 새로고침해 주세요.</p>':'';
+ if(!usCan())return db&&window.hcNotesPaused?.()?'<div class="empty usPaused"><p>연결이 바뀌었어요.'+(USKEPT?'<br>쓰던 글과 사진은 그대로 있어요.':'')+'</p><button type="button" data-us-again>'+(USKEPT?'이어 쓰기':'다시 열기')+'</button></div>':'';
  const d=usDraft(),dis=d.busy?' disabled':'',p=pairOn(),x=k=>'<button type="button" class="usX" data-us-drop="'+k+'" aria-label="빼기"'+dis+'>×</button>';
  const type=rhTypeNow(d),mem=type==='mem';
  const crit=RH.criteriaFor?RH.criteriaFor(d.fd||'food',RHCUSTOM):[];
@@ -16350,6 +16375,7 @@ function usForm(){
   (d.place?'<div class="usTag"><span><b>'+esc(placeName)+'</b>'+(d.place.a?'<small>'+esc(d.place.a)+'</small>':'')+'</span>'+x('place')+'</div><input id="usAlias" autocomplete="off" aria-label="우리가 부를 이름" placeholder="우리가 부를 이름" value="'+esc(d.alias)+'"'+dis+'>'+(openV()&&(d.place.hid||d.place.ps==='ll')?'<p class="plHid">모두에게 보여도 이곳의 이름과 위치는 빼고 보여요</p>':''):'');
  const own=AVW==='talk';
  return '<form id="usf" class="usBox rhForm'+(own?' usFull':'')+'" aria-busy="'+!!d.busy+'">'+
+(d.back?'<p class="usBack"><span>쓰던 기록이에요</span>'+(RHEDIT?'':'<button type="button" data-us-fresh'+dis+'>새로 쓰기</button>')+'</p>':'')+
  (own?'':RHEDIT?'<p class="rhEditNote">기록 고치는 중 <button type="button" data-rhcancel>취소</button></p>':RHCOMP?'<p class="rhEditNote rhFormHead">기록 남기기 <button type="button" data-rhcomp>닫기</button></p>':'')+near+
  photo+
  '<textarea rows="2" aria-label="기록 글" placeholder="'+ph+'"'+(d.busy?' readonly':'')+'>'+esc(d.text)+'</textarea>'+
@@ -16403,8 +16429,8 @@ document.addEventListener('toggle',e=>{if(e.target.classList?.contains('usEx')&&
 })();
 // 사진첩을 바로 연다. 이미 쓰던 글이나 사진이 있거나 로그인 전이면 열지 않는다.
 const usPickNow=()=>{const d=usDraft();if(!RHEDIT&&!d.text&&!d.pics.length&&!d.busy&&!window.hcGuest?.()&&!d.place&&!d.home&&!d.lk)$('usFile')?.click()};
-const usBusy=(d,t)=>{d.busy=t;const b=document.querySelector('#usf .usGo');if(b&&USD===d)b.textContent=t};
-const usDraw=focus=>{const f=$('usf');if(!f)return;f.outerHTML=usForm();if(focus)$(focus)?.focus({preventScroll:true})};
+const usBusy=(d,t)=>{d.busy=t;usKeep(d);const b=document.querySelector('#usf .usGo');if(b&&USD===d)b.textContent=t};
+const usDraw=focus=>{if(USD){USD.touched=true;usKeep(USD)}const f=$('usf');if(!f)return;f.outerHTML=usForm();if(focus)$(focus)?.focus({preventScroll:true})};
 // 하트는 기록에 like:{사람:누른 때}로 붙는다. 0이면 거둔 것이다. 지금 연결된 두 사람의 것만 센다.
 const usLikes=c=>Object.entries(c.like&&typeof c.like==='object'?c.like:{}).filter(([u,t])=>t>0&&u!==c.uid&&(u===me||window.hcPairMember?.(u)));
 const usHeart=c=>{const on=usLikes(c).length>0;
@@ -17355,7 +17381,7 @@ function rhShareOpen(){
  const l=ShareIn.take();if(!l)return;
  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
  RHEDIT='';openRhRec();RHCOMP=true;
- USD=null;const d=usDraft();if(l.empty)d.lkIn=true;else rhTakeLink(d,l);
+ USD=null;const d=usDraft();if(l.empty)d.lkIn=true;else if(d.lk&&d.lk!==l.url)toast('쓰던 기록이 있어요. 링크는 저장한 뒤 다시 보내 주세요.');else rhTakeLink(d,l);
  renderApt();setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),50);
  if(l.empty)toast('받은 글에 링크가 없어요')
 }
@@ -17538,11 +17564,14 @@ function rhEdit(id){
  const c=rhRec(id);if(!c||c.uid!==me){toast('내 기록만 고칠 수 있어요.');return}
  if(c.stops?.length){cpOpen(null,c);return}
  const hasPlace=!!(c.pn||c.place||c.lat!=null||c.pa||c.pu);
- USD={uid:me,db,text:c.text||'',pics:[],keepPics:(RH.picsOf?RH.picsOf(c):usPics(c)),home:(c.item&&String(c.item).startsWith('apt:'))?{id:String(c.item).slice(4),n:c.hn||'',sg:c.hs||''}:null,
+ if(USD&&!USD.edit&&usFull(USD))USN=USD;
+ const d=USD={uid:me,db,edit:id,text:c.text||'',pics:[],keepPics:(RH.picsOf?RH.picsOf(c):usPics(c)),home:(c.item&&String(c.item).startsWith('apt:'))?{id:String(c.item).slice(4),n:c.hn||'',sg:c.hs||''}:null,
   place:hasPlace?{id:/^\d{3,15}$/.test(String(c.place||''))?c.place:'',n:c.pn||'',a:c.pa||'',ll:(c.lat!=null&&c.lng!=null)?[+c.lat,+c.lng]:null,cat:c.cat||'',url:c.pu||'',ps:c.ps||'',hid:c.hid===true,kept:c.id}:null,
   alias:c.alias||'',find:false,q:'',rows:null,busy:'',err:'',id:c.id,fd:c.fd||'',rt:+c.rt||0,rv:RH.rvOf(c),kw:RH.kwList?RH.kwList(c):(Array.isArray(c.kw)?c.kw:[]),open:c.ok?.[me]===true,vis:c.vis==='public'?'public':'private',link:'',lmsg:null,more:false,lk:rhLink(c)?.url||'',lkIn:false,date:RH.kstDate(c.at)||'',date0:RH.kstDate(c.at)||'',showDate:false,kwOpen:false,kwIn:false,kwText:'',ck:!!c.ck,ad:!!c.ad};
  RHEDIT=id;RHCOMP=true;RHSEG='story';RHPIN='';RHSC=0;store.set('hc-rhseg','story');document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.querySelector('.recCard')?.remove();
- renderApt();scrollTo(0,0);setTimeout(()=>{const f=$('usf');if(f){f.scrollIntoView({block:'start'});f.querySelector('textarea')?.focus({preventScroll:true})}},40)
+ renderApt();scrollTo(0,0);setTimeout(()=>{const f=$('usf');if(f){f.scrollIntoView({block:'start'});f.querySelector('textarea')?.focus({preventScroll:true})}},40);
+ // 고치다 앱이 닫혔으면 고치던 것을 되살린다. 그 사이 지운 사진은 뺀다.
+ window.DraftKeep?.load(me,'e'+id).then(r=>{if(!r||USD!==d||d.touched||d.busy)return;const now=new Set(RH.picsOf(c));usBackFill(d,r);d.keepPics=(d.keepPics||[]).filter(x=>now.has(x));usDraw()})
 }
 const rhLvBody=(lv,bd)=>{const b=RH.badgeLevel(lv);return '<section class="rhLvCard" style="--lc:'+b.color+'"><h3><em>Lv.'+b.lv+'</em> '+esc(b.name)+'</h3><ul><li>기록 '+b.rec+'개 이상 <b>'+(bd.rec>=b.rec?'✓':'')+'</b></li><li>'+(b.pic>0?'사진이 있는 기록 '+b.pic+'개 이상 <b>'+(bd.pic>=b.pic?'✓':'')+'</b>':'사진은 없어도 돼요')+'</li></ul><p>지금 우리: 기록 '+bd.rec+'개 · 사진 있는 기록 '+bd.pic+'개'+(bd.lv>=b.lv?' · 도달했어요':'')+'</p></section>'};
 function rhBadgeSheet(lv){
@@ -17621,6 +17650,7 @@ function usSearch(){
 }
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest?.('#usf'))return;const d=usDraft();
  if(t.tagName==='TEXTAREA')d.text=t.value;else if(t.id==='usAlias')d.alias=t.value;else if(t.id==='usQ'){d.q=t.value;usSearch()}else if(t.id==='usLink'){d.link=t.value;d.lmsg=null}else if(t.id==='usKw'){d.kwText=t.value;if(/[,，]$/.test(t.value)){d.kwText=t.value.slice(0,-1);rhAddKw(d);return}}
+ d.touched=true;usKeep(d)
 });
 document.addEventListener('keydown',e=>{if(e.target?.id!=='usKw'||e.key!=='Enter')return;e.preventDefault();const d=usDraft();if(d.busy)return;d.kwText=e.target.value;rhAddKw(d)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rhq')return;RHQ=t.value;clearTimeout(RHQT);RHQT=setTimeout(()=>{const y=scrollY;renderApt();scrollTo(0,y);const q=$('rhq');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}},260)});
@@ -17713,10 +17743,10 @@ document.addEventListener('submit',async e=>{
   if(orig)for(const x of RH.picsOf(orig))if(!order.includes(x))scope.doc('pics/'+x).delete().catch(()=>{});
   try{rhWeatherEnsure([RH.kstDate(note.at)],p&&Array.isArray(p.ll)?p.ll:null)}catch{}
   if(d.open&&openV()&&uid===me&&scope===db){if(window.OpenFeed.openable(note))setTimeout(()=>openV()?.agree({...note,id:d.id}),0);else setTimeout(()=>toast('사진이나 별점이 있어야 모두에게 보여요'),0)}
-  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine';
+  usDrop(d);if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('담아 뒀어요'):note.lat!=null?toast('기록을 남겼어요',['지도에서 보기','data-rhback']):toast('기록을 남겼어요');if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
-  d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
+  d.busy='';d.err=x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열면 쓰던 그대로 이어져요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
  }
 });
 // ── v105.579 기록 허브 조작 ──
@@ -17772,7 +17802,7 @@ document.addEventListener('click',e=>{
   d.fd=fd;if(ty==='mem'){d.rt=0;d.rv={};d.more=false}usDraw();return}
  if(t.dataset.rhad!=null){const d=usDraft();if(d.busy)return;d.ad=t.dataset.rhad==='1';usDraw();return}
  if(t.dataset.rhqkw!=null){if(RHKWLONG){RHKWLONG=false;return}const d=usDraft();if(d.busy)return;const k=t.dataset.rhqkw,cur=d.kw||[],nx=RH.toggleKw?RH.toggleKw(cur,k):cur.slice();d.kw=nx;d.kwOpen=true;usDraw();return}
- if(t.hasAttribute('data-rhcancel')){USD=null;RHEDIT='';renderApt();return}
+ if(t.hasAttribute('data-rhcancel')){if(USD?.edit){usUnsend(USD);usDrop(USD)}USD=null;RHEDIT='';renderApt();return}
  if(t.dataset.rhopen!=null){rhDetailOpen(t.dataset.rhopen);return}
  if(t.dataset.rhedit!=null){rhEdit(t.dataset.rhedit);return}
  if(t.hasAttribute('data-rhmappins')){RHMAP=true;RHMF='';tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
@@ -19202,7 +19232,8 @@ async function cpUse(c){
  document.querySelector('.bnav [data-tab="apt"]')?.click();dLoad();if(DPK.status==='ok'){dcLoad();dPaint()}scrollTo(0,0);toast('데이트 코스로 옮겼어요')
 }
 const cpFrom=(k,x,s)=>({k,p:x.id||'',n:x.id||x.name==='찍은 곳'?'':x.name,t:'',g:[],...(x.id||x.lat==null?{}:{ll:[x.lat,x.lng]}),...(k==='stay'||k==='pin'||s?.h?{h:true}:{})});
-let CPD=null;
+let CPD=null,DRBACK=false;
+const cpKeep=D=>{if(!window.DraftKeep||D.done||D.uid!==me||D.db!==db)return;const on=D.edit?D.touched:D.text.trim()||D.S.some(s=>s.t.trim()||s.g.length||s.n.trim()&&s.k!=='own');if(on)DraftKeep.keep(me,'c'+(D.edit||'n'),usSpace(),D);else if(!D.edit)DraftKeep.drop(me,'cn')},cpDrop=D=>{D.done=true;window.DraftKeep?.drop(D.uid,'c'+(D.edit||'n'))};
 // 닫아도 쓰던 것은 남겨 두고, 다시 열면 이어서 쓴다.
 function cpOpen(stops,edit){
  const blank=()=>({k:'own',p:'',n:'',t:'',g:[]}),full=x=>!!x&&(x.text.trim()||x.S.some(s=>s.t.trim()||s.g.length||s.n.trim()&&s.k!=='own'));
@@ -19223,17 +19254,19 @@ function cpOpen(stops,edit){
    '<button type="button" class="cpMore" data-cpadd>+ 들른 곳 더하기</button>'+(openV()&&D.S.some(s=>s.h)?'<p class="plHid">모두에게 보여도 숙소와 찍은 곳의 이름과 위치는 빼고 보여요</p>':'')+
    '<label class="cpDt"><b>날짜</b><input type="date" data-cpd max="'+today+'" value="'+esc(D.date||today)+'"></label>'+
    (openV()?'<div class="cpDt"><b>보는 사람</b><div class="ofVis" role="group" aria-label="누가 볼까요"><button type="button" data-cpv="" aria-pressed="'+!D.open+'">'+(pairOn()?'둘만':'나만')+'</button><button type="button" data-cpv="1" aria-pressed="'+D.open+'">모두</button></div></div>':'<div class="cpDt"><b>보는 사람</b><span>'+(pairOn()?'둘만':'나만')+'</span></div>')+
-   '</div><footer>'+(D.err?'<p class="usNote bad" role="alert">'+esc(D.err)+'</p>':'')+'<button type="button" data-cpok'+off+'>'+(D.busy||(D.edit?'고치기':'남기기'))+'</button></footer></div>';
-  d.querySelector('.dEdB').scrollTop=y;d.querySelectorAll('textarea').forEach(grow)};
- const busy=t=>{D.busy=t;const b=d.querySelector('[data-cpok]');if(b){b.textContent=t||(D.edit?'고치기':'남기기');b.disabled=!!t}};
+   '</div><footer>'+(D.back&&!D.edit?'<p class="usBack"><span>쓰던 코스예요</span><button type="button" data-cpfresh'+off+'>새로 쓰기</button></p>':'')+(D.err?'<p class="usNote bad" role="alert">'+esc(D.err)+'</p>':'')+'<button type="button" data-cpok'+off+'>'+(D.busy||(D.edit?'고치기':'남기기'))+'</button></footer></div>';
+  d.querySelector('.dEdB').scrollTop=y;d.querySelectorAll('textarea').forEach(grow);if(shown){D.touched=true;cpKeep(D)}shown=true};
+ let shown=false;
+ const busy=t=>{D.busy=t;cpKeep(D);const b=d.querySelector('[data-cpok]');if(b){b.textContent=t||(D.edit?'고치기':'남기기');b.disabled=!!t}};
  document.body.append(d);d.showModal();draw();
  d.addEventListener('cancel',e=>{e.preventDefault();if(!D.busy)shut()});d.onclose=()=>d.remove();
+ if(D.edit)window.DraftKeep?.load(me,'c'+D.edit).then(r=>{if(!r||D.touched||D.busy||!d.isConnected)return;const now=new Set(RH.picsOf(edit));usBackFill(D,r);for(const s of D.S)s.g=s.g.filter(x=>x.startsWith('data:')||now.has(x));draw()});
  const first=D.edit?JSON.stringify([D.text,D.date,D.S,D.open]):'';
- const shut=async()=>{if(D.edit){if(JSON.stringify([D.text,D.date,D.S,D.open])!==first&&!await window.X_ask('고친 것을 저장하지 않고 닫을까요?','닫기'))return;CPD=null}else if(full(D))toast('쓰던 것은 그대로 있어요');d.close()};
+ const shut=async()=>{if(D.edit){if(JSON.stringify([D.text,D.date,D.S,D.open])!==first&&!await window.X_ask('고친 것을 저장하지 않고 닫을까요?','닫기'))return;usUnsend(D);cpDrop(D);CPD=null}else if(full(D))toast('쓰던 것은 그대로 있어요');d.close()};
  d.addEventListener('input',e=>{const t=e.target,s=D.S[t.closest('[data-i]')?.dataset.i];
-  if('cpall' in t.dataset){D.text=t.value;grow(t)}else if('cpt' in t.dataset){s.t=t.value;grow(t)}else if('cpn' in t.dataset)s.n=t.value});
+  if('cpall' in t.dataset){D.text=t.value;grow(t)}else if('cpt' in t.dataset){s.t=t.value;grow(t)}else if('cpn' in t.dataset)s.n=t.value;D.touched=true;cpKeep(D)});
  d.addEventListener('change',async e=>{const t=e.target;
-  if('cpd' in t.dataset){D.date=t.value;return}if(!('cpf' in t.dataset))return;
+  if('cpd' in t.dataset){D.date=t.value;D.touched=true;cpKeep(D);return}if(!('cpf' in t.dataset))return;
   const s=D.S[t.closest('[data-i]').dataset.i],F=[...t.files];t.value='';if(!F.length||D.busy)return;
   if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
   if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
@@ -19243,6 +19276,7 @@ function cpOpen(stops,edit){
  d.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const A=b.dataset,i=+(b.closest('[data-i]')?.dataset.i??-1);
   if('cpclose' in A){if(!D.busy)shut();return}if(D.busy)return;
+  if('cpfresh' in A){if(!await window.X_ask('쓰던 글과 고른 사진을 버리고 새로 쓸까요?','새로 쓰기')||D.busy)return;usUnsend(D);cpDrop(D);CPD=null;d.close();cpOpen();return}
   if('cpadd' in A){plOpen({title:'들른 곳 찾기',own:true,done:x=>{const s=plStop(x);if(s.id)(DPK.found=DPK.found||[]).push(x);const v=cpFrom(s.c,s.id?x:{id:'',name:x.own?x.name:x.tour?x.name:x.typed||'찍은 곳',...(x.own?{}:{lat:x.lat,lng:x.lng})},s),L=D.S.at(-1);if(L&&!L.p&&!L.n.trim()&&!L.t.trim()&&!L.g.length&&!L.ll)D.S.pop();D.S.push(v);draw();d.querySelector('ol').lastElementChild.scrollIntoView({block:'center'})}});return}
   if('cpx' in A){D.S[i].g.splice(+b.closest('.cpP').dataset.p,1);draw();return}
   if('cpdel' in A){const s=D.S[i];if((s.g.length||s.t.trim())&&!await window.X_ask('이곳에 넣은 사진과 글도 함께 뺄까요?','빼기'))return;D.S.splice(i,1);if(!D.S.length)D.S.push(blank());draw();return}
@@ -19271,10 +19305,10 @@ function cpOpen(stops,edit){
    // 뺀 사진은 기록이 저장된 뒤에 지운다.
    if(orig)for(const x of RH.picsOf(orig))if(!pics.includes(x))scope.doc('pics/'+x).delete().catch(()=>{});
    if(D.open&&openV()&&uid===me&&scope===db){if(window.OpenFeed.openable(note))setTimeout(()=>openV()?.agree({...note,id:D.id}),0);else setTimeout(()=>toast('사진이 있어야 모두에게 보여요'),0)}
-   if(CPD===D)CPD=null;d.close();document.querySelectorAll('dialog[open]:not(.ofAsk)').forEach(x=>x.close());
+   cpDrop(D);if(CPD===D)CPD=null;d.close();document.querySelectorAll('dialog[open]:not(.ofAsk)').forEach(x=>x.close());
    if(uid===me&&scope===db){RHOPEN=false;RHCOMP=false;RHEDIT='';RHTY='';RHSEG='story';RHSC=0;toast('코스를 남겼어요');const f=document.querySelector('.bnav [data-rhntab="mine"]');if(!(tab==='apt'&&AVW==='talk')&&f)f.click();else renderApt()}
   }catch(x){
-   D.busy='';D.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(d.isConnected)draw()
+   D.busy='';D.err=x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열면 쓰던 그대로 이어져요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(d.isConnected)draw()
   }
  }
  // 사진을 길게 눌러 같은 장소 안에서, 또는 다른 장소로 옮긴다.
@@ -19339,7 +19373,7 @@ function rpOpen(id){
   dr.busy=true;er.hidden=true;grow();
   try{if(!usCan()||navigator.onLine===false)throw Error('offline');await scope.saveReply(rid,v);
    if(uid!==me||scope!==db)return;REPL=REPL.filter(x=>x.id!==rid).concat([{id:rid,...window.hcSafe(v)}]);Object.assign(dr,{t:'',ed:'',id:'',busy:false});ta.value='';RPD?.paint();ls.scrollTop=1e6;grow()
-  }catch(x){dr.busy=false;er.hidden=false;er.textContent=x?.code==='resource-exhausted'?'오늘 쓸 수 있는 양이 다 찼어요. 쓴 글은 그대로 있으니 나중에 다시 눌러 주세요.':x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':'남기지 못했어요. 연결을 확인하고 다시 눌러 주세요.';grow()}
+  }catch(x){dr.busy=false;er.hidden=false;er.textContent=x?.code==='resource-exhausted'?'오늘 쓸 수 있는 양이 다 찼어요. 쓴 글은 그대로 있으니 나중에 다시 눌러 주세요.':x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열면 쓰던 그대로 이어져요.':'남기지 못했어요. 연결을 확인하고 다시 눌러 주세요.';grow()}
  })
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rpopen]');if(b)rpOpen(b.dataset.rpopen)});
@@ -20965,7 +20999,7 @@ render();navSize();
     db.doc('meta/ads').onSnapshot(s=>{ADS=s&&s.exists?JSON.parse(JSON.stringify(s.data().list||[])):[];renderApt();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
-    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt||c.lk||c.stops?.length)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames();openV()?.sync();rhWeatherBackfill();rhShareOpen()},()=>{});
+    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt||c.lk||c.stops?.length)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames();openV()?.sync();rhWeatherBackfill();if(!DRBACK){DRBACK=true;usDraftBack().catch(()=>{}).then(rhShareOpen)}else rhShareOpen()},()=>{});
     db.collection('replies').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;const was=JSON.stringify(REPL);REPL=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&typeof r.text==='string'&&r.text&&typeof r.to==='string'&&(r.uid===me||window.hcPairMember(r.uid))).map(r=>({...r,at:+r.at||0}));if(JSON.stringify(REPL)===was)return;rpPaint();if(tab==='apt'&&AVW==='home')rq()},()=>{});
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     if(me)db.doc('picks/'+me).onSnapshot(s=>{const m=s&&s.exists?s.data()?.ids:null;RHPICKS=m&&typeof m==='object'?{...m}:{}},()=>{});
@@ -28635,6 +28669,11 @@ html[data-design] body .rhNDet .dBtns button:not(#_):not(#__):not(#___){flex:1 1
 .plHid{margin:0 0 12px 40px;font-size:13px;color:#667085}.cpD .plHid{margin:6px 0 0}
 html[data-design] body .cpAct{display:flex;gap:8px}
 html[data-design] body #p-apt .dStop .dlP{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden}.dStop .dlP img{display:block;width:100%;height:100%;object-fit:cover}
+</style>
+<style id="keep-629">
+html[data-design] body .usBack:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0!important;color:#667085!important;font-size:14px!important}html[data-design] body .usBack button:not(#_):not(#__):not(#___){min-height:44px!important;padding:0 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:#243048!important;font-size:14px!important;font-weight:700!important}
+html[data-design] body .usBack>span:not(#_):not(#__):not(#___){flex:1;white-space:nowrap}html[data-design] body .usBack button:not(#_):not(#__):not(#___){flex:none!important;width:auto!important}
+html[data-design] body .usPaused:not(#_):not(#__):not(#___){padding:40px 20px!important;text-align:center}html[data-design] body .usPaused button:not(#_):not(#__):not(#___){min-height:48px!important;margin-top:16px!important;padding:0 24px!important;border:0!important;border-radius:12px!important;background:#C9431F!important;color:#fff!important;font-size:16px!important;font-weight:700!important}
 </style>
 <style id="estate-628">
 /* 부동산: 맨 위 한 줄, 흰 바탕, 상자 대신 여백과 가는 줄. 빨강은 주 단추에만 */
