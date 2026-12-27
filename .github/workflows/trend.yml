@@ -1,0 +1,36 @@
+name: 뜨는 검색어 수집
+on:
+  schedule:
+    - cron: '12 * * * *'
+  push:
+    branches: [main]
+    paths: [auto/media/trend.py, .github/workflows/trend.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: trend
+  cancel-in-progress: false
+jobs:
+  trend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 auto/media/test_trend.py
+      # trend 가지에는 언제나 마지막 것 하나만 둔다.
+      - name: 구글 트렌드 급상승 목록
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c http.extraheader= fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" trend 2>/dev/null && git show FETCH_HEAD:trend.json > /tmp/old.json || true
+          python3 auto/media/trend.py /tmp/trend.json /tmp/old.json
+          [ -s /tmp/trend.json ] || exit 0
+          mkdir /tmp/t && cd /tmp/t && git init -q -b trend && mv /tmp/trend.json .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trend.json && git commit -qm '구글 트렌드 급상승 목록'
+          git push -q --force origin trend
