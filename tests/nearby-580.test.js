@@ -111,7 +111,7 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   // 가짜 SVG 격자 지도는 더 이상 덮지 않는다
   A.equal(html.includes('class="rhMapBg"'), false, '가짜 SVG 배경을 쓰지 않는다');
   A.equal(html.includes('function rhMapSVG()'), false, '가짜 약도 함수 제거');
-  // 지도 중심: 내 위치 → 직장/관심 지역 → 저장 동네 → 기본(서울 강남)
+  // 지도 중심: 고른 지역 → 보여도 되는 직장 → 최근 기록 → 사는 곳 → 기본(서울 강남). 내 위치는 단추를 누른 때만.
   A.ok(html.includes('function rhCenterSync()') && html.includes('function rhCenterResolve()'));
   A.ok(html.includes("src:'work'") && html.includes("src:'area'") && html.includes('서울 강남'));
   A.ok(html.includes('navigator.geolocation.getCurrentPosition'));
@@ -132,4 +132,25 @@ test('화면 확인: v105.579 기능(노트|피드·폴더·배지·기념일·�
   A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
   A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
   A.ok(sw.includes("'record-hub.js'"));
+});
+
+test('주변 탐색을 열 때 위치를 묻지 않고, 상대가 숨긴 직장은 지도 중심에도 쓰지 않는다', () => {
+  const cut = (a, b) => { const i = html.indexOf(a); return html.slice(i, html.indexOf(b, i)); };
+  const code = cut('function rhCenterSync(){', 'function rhCenterLabel(){') + cut('function rhCenterResolve(){', 'function rhNearCountText(){');
+  const run = o => {
+    let asks = 0;
+    const N = { ll: null, src: '', name: '', asked: false };
+    const f = new Function('RHNEAR', 'RH', 'PRO', 'WHO', 'nm', 'me', 'seenPoint', 'NAT', 'pickedSpot', 'mapSpot', 'rhOf', 'rhCoords', 'PLACES', 'rhAfterCenter', 'navigator',
+      code + ';rhCenterResolve();return RHNEAR');
+    const pro = { wll: { 가: o.mine || null, 나: [37.4, 127.1] }, work: { 가: '회사 가', 나: '회사 나' }, home: {} };
+    const r = f(N, { inKorea: (a, b) => a > 33 && b > 124 }, pro, ['가', '나'], x => x, '가', w => w === '나' && o.hidden ? null : pro.wll[w],
+      { d: { 서울: { sg: { 11110: ['종로구', 0, 37.57, 126.98] } } } }, () => null, o.spot || { sd: '', sg: '' }, () => [], () => null, {}, () => {},
+      { geolocation: { getCurrentPosition() { asks++; } } });
+    return { ...r, asks };
+  };
+  const hidden = run({ hidden: true });
+  A.equal(hidden.src, 'default'); A.equal(JSON.stringify(hidden).includes('회사 나'), false); A.equal(hidden.asks, 0);
+  A.equal(run({}).name, '회사 나', '상대가 보여 준 직장은 쓴다');
+  const area = run({ mine: [37.5, 127], spot: { sd: '서울', sg: '11110' } });
+  A.equal(area.src, 'area', '고른 지역이 직장보다 먼저'); A.equal(area.name, '종로구'); A.equal(area.asks, 0);
 });
