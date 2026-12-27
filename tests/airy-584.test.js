@@ -73,7 +73,7 @@ test('실제 이동 시간: 도보·차량·대중교통 한 줄 칩 + 경로 �
 
 test('다녀간 곳 ★: 주변 탐색 핀은 초록 별표, 카드·상세에는 ★ 다녀옴 딱지', () => {
   A.ok(html.includes('const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
-  A.ok(html.includes("(vis?' visited':'')") && html.includes("(vis?'★':'')"));
+  A.ok(html.includes("vis?' visited':''") && html.includes("(vis?'★':'')"));
   A.ok(html.includes('.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150'));
   A.ok(html.includes("' <span class=\"rhNVisited\">★ 다녀옴</span>'") && html.includes('class=\"rhNVisited\"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));

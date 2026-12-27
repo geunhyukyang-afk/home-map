@@ -23,7 +23,7 @@
   }
   function toPlace(r) {
     return Array.isArray(r) && r[1] && (r[5] === 1 || r[5] === 3) && /^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(r[6] || '')
-      ? { id: 't' + r[0], name: r[1], lat: +r[2], lng: +r[3], kind: r[4], whole: r[5] === 3, pic: r[6] } : null;
+      ? { id: 't' + r[0], name: String(r[1]).replace(/\s*\(외국어\s*사이트용\)/, ''), lat: +r[2], lng: +r[3], kind: r[4], whole: r[5] === 3, pic: r[6] } : null;
   }
 
   const kept = new Map();
