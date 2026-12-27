@@ -768,7 +768,7 @@ function openOne(h){
   else if('own' in x){d.close();if(!dlg)window.openRent('find');else if(tab!=='find'){tab='find';view.open=1;draw()}else{view.open=1;draw()}}
   else if('inc' in x){d.close();incGo(x.inc)}
   // 같은 단지, 같은 면적의 매매 창으로 잇는다.
-  else if('eat' in x){const {a}=saleOf(now().at),g=document.createElement('button');if(!a?.ll)return;dlg?.close();d.close();g.hidden=true;g.dataset.deat=a.ll.join();g.dataset.n=title(h.name);document.body.append(g);setTimeout(()=>{g.click();g.remove()},80)}
+  else if('eat' in x){const {a}=saleOf(now().at),g=document.createElement('button');if(!a?.ll)return;dlg?.close();d.close();g.hidden=true;g.dataset.deat=a.ll.join();g.dataset.n=title(h.name);g.eatBack={t:h.k==='wol'?'월세':'전세',go:()=>{if(!dlg)load();openOne(h)}};document.body.append(g);setTimeout(()=>{g.click();g.remove()},80)}
   else if('sale' in x){const {a}=saleOf(now().at),g=document.createElement('button');if(!a)return;d.close();g.hidden=true;g.dataset.fdeal=a.id;g.dataset.fsize=ar;document.body.append(g);setTimeout(()=>{g.click();g.remove()},80)}
   else if('keep' in x){const on=!isFav(id);if(!on)(view.gone??={})[id]=anyFav(id)||favOf(now().at);setFav(favOf(now().at),on);E()?.toast?.(on?name+' 찜에 담았어요.':'찜에서 뺐어요.');paint();back(on?'[data-check]':'[data-keep]')}
   else if('check' in x){

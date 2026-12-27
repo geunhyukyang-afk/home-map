@@ -1746,7 +1746,7 @@ dialog.rhFd[open]{display:block}
 .dBody a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:#A83A16;text-decoration:none}
 .dLinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dSend{min-height:44px;padding:0;background:none;font-size:15px;font-weight:700;color:#A83A16}
 .rhNext{display:flex;gap:8px;margin-top:8px}.rhNext button{flex:1;min-height:46px;padding:0 6px;border-radius:12px;background:#F5F4F2;font-size:13px;font-weight:700;color:#243048;white-space:nowrap}
-.eatNear{min-height:44px;margin-top:8px;padding:0;background:none;font-size:15px;font-weight:700;color:#A83A16}
+.eatNear{margin-top:8px}
 .dBtns{display:flex;gap:8px;margin-top:6px}
 .dBtns button{flex:1;min-height:50px;border-radius:14px;font-size:15px;font-weight:700;white-space:nowrap}
 .dNo{background:#F5F4F2;color:#243048}.dGo{background:#C9431F;color:#fff}
@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.682.3cbed79d9566';
+  const installed='v105.683.710213ff3831';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9229,7 +9229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.682';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.683';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17575,7 +17575,7 @@ function rhNearSheet(){
  if(rhFO())return out+mapFindHome();
  if(!N.ll)return out;
  if(plCourseOn())return out+'<div class="plCH rhNearHead"><b id="rhNearWhere">'+esc(N.course)+'</b><button type="button" data-plend>'+(N.find?'검색 결과':'닫기')+'</button></div><div id="rhNearList">'+rhNearListHTML()+'</div>';
- out+='<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
+ out+=eatBack()+'<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
  out+='<div id="rhRadWrap">'+rhRadDrawerHTML()+'</div>';
  out+='<div id="rhNearList">'+rhNearListHTML()+'</div>';
  return out;
@@ -20340,7 +20340,11 @@ function dRows(){
   (M||V||P.length||T.length||news?'</div>':'')
 }
 // 집에서 맛집으로: 그 단지를 가운데에 둔 맛집 지도를 연다.
-const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="eatNear" data-deat="'+a.ll.join()+'" data-n="'+esc(a.n||'')+'">이 집 주변 맛집 ›</button>':'';
+const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="goRide eatNear" data-deat="'+a.ll.join()+'" data-n="'+esc(a.n||'')+'" data-hid="'+esc(a.id||'')+'" data-har="'+(a.ar||'')+'">이 집 주변 맛집과 카페 <span>›</span></button>':'';
+window.X_eatNear=eatNear;
+// 주변 맛집을 보다가 그 집으로 돌아가는 줄. 가운데가 그 집일 때만 보인다.
+const eatBack=()=>{const N=RHNEAR,h=N.home;return h&&!N.only&&N.src==='pick'&&N.name===h.n?'<button type="button" class="eatBack" data-eatback>‹ '+esc(h.n)+' '+esc(h.t||'실거래')+'로</button>':''};
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))return;const h=RHNEAR.home;if(h?.go)h.go();else if(h&&!window.X_dealShow?.(h.id,h.ar))toast('단지 정보를 열지 못했어요')});
 function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>첫 기록을 기다리는 중</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gotab]');if(b)$('tb-'+b.dataset.gotab)?.click()});
 function uriteoHome(){
@@ -20365,8 +20369,8 @@ document.addEventListener('click',e=>{
 // 맛집에서 다음 걸음으로: 상대에게 보내기, 그 주변 집 보기. 집에서는 그 주변 맛집.
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-dshare],[data-dhomes],[data-deat]');if(!b)return;
- if(b.dataset.deat){const ll=b.dataset.deat.split(',').map(Number);if(!ridePoint(ll))return;$('sheet').close();
-  Object.assign(RHNEAR,{ll,src:'pick',name:b.dataset.n,centerName:b.dataset.n,cat:'food',items:[],status:'idle',key:'',asked:true});setMapNear(true);return}
+ if(b.dataset.deat){const ll=b.dataset.deat.split(',').map(Number);if(!ridePoint(ll))return;document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+  Object.assign(RHNEAR,{ll,src:'pick',name:b.dataset.n,centerName:b.dataset.n,cat:'food',items:[],status:'idle',key:'',asked:true,only:false,course:'',back:null,find:null,home:b.eatBack?{n:b.dataset.n,...b.eatBack}:b.dataset.hid?{id:b.dataset.hid,ar:+b.dataset.har||0,n:b.dataset.n}:null});setMapNear(true);return}
  const id=b.dataset.dshare||b.dataset.dhomes,x=[...DPK.list,...(RHNEAR.items||[])].find(y=>y.id===id);if(!x)return;
  if(b.dataset.dhomes){if(!NAT)await natInit();MAPNEAR=0;homesAround([x.lat,x.lng],x.name);return}
  // 4차 공방: 장소명 · 한 줄 코멘트 · 대략 위치(시·구·동) · 카카오맵 링크만 보내는 공유 창을 거친다.
@@ -24106,7 +24110,7 @@ function dealHTML(id,ar){
   <h3 class="shPart">위치와 단지</h3>
   <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>${a.spot?`<p class="nt spotFrom">${a.spot===2?'<b>대략 위치예요.</b> 이웃 건물 번호로 추정했어요. ':''}위치 자료 · 소상공인시장진흥공단 상가(상권)정보, 2026년 9월</p>`:''}
   <div class="listLinks">${nvU(a)?window.hcNaver(a):`<a href="https://map.naver.com/p/search/${encodeURIComponent([a.rg,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>`}${E.mapPoint(a.ll)?`<a href="https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17" target="_blank" rel="noopener noreferrer">KB부동산 지도 ↗</a>`:''}</div>
-  ${window.commuteButton(a)}
+  ${window.commuteButton(a)}${window.X_eatNear({...a,ar:u.ar})}
   ${SF('fact','건물과 주변 시설',window.X_houseBox({...a,ar:u.ar}))}${window.X_prefCheck?.(a)||''}
   ${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
   ${window.X_area(a)}
@@ -29568,6 +29572,8 @@ html[data-design] body .rankTop h3 small:not(#_):not(#__):not(#___){font-size:14
 html[data-design] body #p-apt .usNm:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;margin:12px 0 0}
 html[data-design] body #p-apt .usBox .usNm:not(#_):not(#__):not(#___) #usAlias{flex:1;min-width:0;width:auto;margin:0!important}
 html[data-design] body #p-apt .usNm:not(#_):not(#__):not(#___) button{flex:none;min-height:48px!important;padding:0 14px!important;border:0!important;border-radius:12px!important;background:#243048!important;color:#fff!important;font-size:15px!important;font-weight:650;box-shadow:none!important}
+html[data-design] body #p-apt .eatBack:not(#_):not(#__):not(#___){display:block;min-height:44px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#A83A16!important;font-size:15px!important;font-weight:650;text-align:left}
+html[data-design] body .factBox.areaNew>summary b{font-weight:650!important}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B7585!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
