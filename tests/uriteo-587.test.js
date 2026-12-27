@@ -117,7 +117,7 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');
   A.ok(form.includes("(mem?'':'<div class=\"rhStars\"") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·키워드·평가를 숨긴다');
   A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
-  A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
+  A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&f.id!==\'food\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
   A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at||usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;"));

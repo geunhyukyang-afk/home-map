@@ -9,7 +9,7 @@ test('기본 폴더 5개: 이름·색깔·종류 (v105.599 우리 추억 추가)
   A.deepEqual(RH.FOLDERS.map(f => [f.id, f.name, f.color, f.kind]), [
     ['apt', '임장 아파트', '#E8552F', 'home'],
     ['estate', '부동산', '#243048', 'home'],
-    ['food', '데이트·맛집', '#E11D48', 'food'],
+    ['food', '맛집·데이트', '#E11D48', 'food'],
     ['must', '가고 싶은 곳', '#D97706', 'food'],
     ['mem', '우리 추억', '#7C3AED', 'food'],
   ]);
@@ -22,7 +22,7 @@ test('기본 폴더 5개: 이름·색깔·종류 (v105.599 우리 추억 추가)
 test('새 폴더: 이름 정리·중복 금지·기본 id 침범 금지·색·종류 검증', () => {
   const f = RH.newFolder('  카페   투어  ', '#059669', 'food', []);
   A.ok(f && /^[a-z0-9]+$/.test(f.id) && f.name === '카페 투어' && f.color === '#059669' && f.kind === 'food');
-  A.equal(RH.newFolder('데이트·맛집', '#059669', 'food', []), null, '기본 폴더 이름과 같으면 안 만든다');
+  A.equal(RH.newFolder('맛집·데이트', '#059669', 'food', []), null, '기본 폴더 이름과 같으면 안 만든다');
   A.equal(RH.newFolder('   ', '#059669', 'food', []), null);
   A.equal(RH.newFolder('카페 투어', '#059669', 'food', [f]), null, '같은 이름');
   const g = RH.newFolder('학군 메모', '#빨강', 'home', [f]);
@@ -260,7 +260,7 @@ test('화면 확인: 가짜 만화 창문 예시 카드 제거 · 하위 탭 4�
 test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한눈 평가) · 링크 붙여넣기 · 지도 ★ 내 기록 · 기념일', () => {
   A.ok(html.includes('id="usf" class="usBox rhForm"'));
   A.ok(html.includes('data-rhrt="') && html.includes('data-rhfd="') && html.includes('data-rhrv="'));
-  A.ok(html.includes('한눈 평가 · 더 넣기'));
+  A.ok(html.includes('항목별 평가'));
   A.ok(html.includes('카카오맵·네이버지도 링크 붙여넣기') && html.includes('id="usLink"') && html.includes('data-rhlink'));
   A.ok(html.includes("d.err=x?.message==='audience'") || html.includes("연결 상대가 바뀌었어요"));
   A.ok(html.includes('data-mrecs') && html.includes("className='recPin'") && html.includes('.recPin{'));
