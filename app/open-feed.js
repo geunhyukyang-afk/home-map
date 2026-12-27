@@ -147,8 +147,8 @@ function view(sv,x){
     d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-ofx]'))d.close()});d.onclose=()=>{d.remove();if(x.on())x.draw()};
     document.body.append(d);d.showModal();fill(d)
   }
-  // 신고하는 까닭. 앞의 둘은 모두에게 바로 가린다.
-  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
+  // 신고하는 까닭. 앞의 셋은 모두에게 바로 가린다.
+  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['now','내 사진이나 얼굴이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
   const whyAsk=()=>new Promise(done=>{
     const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
     d.innerHTML='<h2>무엇이 문제인가요?</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">그만두기</button>';
@@ -163,6 +163,7 @@ function view(sv,x){
     const r=await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
       d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+        '<p>직접 찍은 사진만 올려 주세요. 다른 사람 얼굴은 허락을 받아 주세요. 돈이나 할인을 받고 쓴 글은 맨 앞에 "광고"라고 적어 주세요.</p>'+
         (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
         '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';

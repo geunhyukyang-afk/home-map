@@ -4,3 +4,4 @@
 - tesseract.min.js, worker.min.js: tesseract.js 7.0.0 (Apache-2.0)
 - tesseract-core-simd-lstm.wasm.js: tesseract.js-core 7.0.0 (Apache-2.0)
 - kor.traineddata.gz: @tesseract.js-data/kor 1.0.0의 4.0.0_best_int (MIT, 학습 자료는 Apache-2.0)
+이용 허락 글: LICENSE.txt (Apache-2.0 전문)
