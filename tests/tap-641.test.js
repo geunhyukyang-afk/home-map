@@ -1,4 +1,4 @@
-// 누르면 바로 바뀌는 화면(v105.640)
+// 누르면 바로 바뀌는 화면(v105.641)
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
 
