@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.639.5dfaebc655d3';
+  const installed='v105.639.95617228bc56';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -19647,7 +19647,7 @@ function dTally(C){
 const dLotKey=C=>C.map(k=>k.x.lat+','+k.x.lng).join();
 function dLots(C){const k=dLotKey(C);if(dWay()!=='car'||DBU.lotsAt===k||DBU.lotsAsk===k)return;DBU.lotsAsk=k;DateBudget.lots(C.map(o=>o.x)).then(L=>{if(DBU.lotsAsk!==k)return;DBU.lots=L;DBU.lotsAt=k;dPaint()}).catch(()=>{})}
 function dSumHTML(t,when){
- const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.over?'<b>'+esc([l.miss,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([when?.next?'지금은 늦어서 내일 낮 12시 코스예요':'','두 사람 기준',...t.move.items.map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
+ const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.over?'<b>'+esc([l.miss,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([when?.next?'오늘은 늦어서 내일 낮 12시에 만나는 코스예요':'','두 사람 기준',...t.move.items.map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
 }
 function dbPlan(){
  const b=dbWon();if(!b||DPK.status!=='ok'||DPK.pics===null)return null;
@@ -19672,7 +19672,7 @@ function dbHTML(t){
  const b=dbWon(),P=b?dbPlan():null,B=DateBudget,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
  return '<div class="dBud"><b>둘이 쓸 돈</b><div role="group" aria-label="둘이 쓸 돈">'+B.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===b)+'">'+t/1e4+'만원</button>').join('')+'</div></div>'+
   (!b?'':!P?'<p class="dBudS" role="status">예산에 맞추는 중</p>':!P.ok?'<p class="dBudS" role="status">이 동네에서는 예산에 맞는 코스를 못 찾았어요. 아래는 가까운 곳으로 모은 코스예요.</p>':
-   t?.ok&&(dHomes().length||dWay()==='car')?dSumHTML(t,P.when):'<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'지금은 늦어서 내일 낮 12시 코스예요 · ':'')+'두 사람 기준 · '+(P.move.way==='car'?'기름값과 주차비는 빠져 있어요':'집에서 오가는 버스·지하철비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함')+'</small></div>')
+   t?.ok&&(dHomes().length||dWay()==='car')?dSumHTML(t,P.when):'<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'오늘은 늦어서 내일 낮 12시에 만나는 코스예요 · ':'')+'두 사람 기준 · '+(P.move.way==='car'?'기름값과 주차비는 빠져 있어요':'집에서 오가는 버스·지하철비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함')+'</small></div>')
 }
 // 값의 출처와 기준. 접지 않고 코스 바로 아래에 둔다.
 function dbFrom(t){
@@ -19716,14 +19716,14 @@ function dWayHTML(C){
 function dhHTML(t){
  const H=dHomes(),p=pairOn();
  if(!H.length)return '<button type="button" class="dHb" data-dhome><span><b>'+(p?'각자 동네에서 출발':'내 동네에서 출발')+'</b><small>나서는 시각과 오가는 교통비까지 넣어요</small></span></button>';
- const c=dCar();return '<button type="button" class="dHb on" data-dhome><span><b>'+H.map(h=>esc(h.who+' '+h.n)).join(' · ')+'에서 출발</b><small>동네 가운데에서 잰 시간'+(p&&H.length<2?' · '+esc(H[0].who==='나'?nm(p)+' 님 동네는 아직 몰라요':'내 동네를 골라 주세요'):'')+'</small></span><em>변경</em></button>'+
+ const c=dCar();return '<button type="button" class="dHb on" data-dhome><span><b>'+H.map(h=>esc(h.who+' '+h.n)).join(' · ')+'에서 출발</b><small>동네 가운데 기준이라 집과 조금 달라요'+(p&&H.length<2?' · '+esc(H[0].who==='나'?nm(p)+' 님 동네는 아직 몰라요':'내 동네를 골라 주세요'):'')+'</small></span><em>변경</em></button>'+
   (dWay()==='car'&&H.length>1?'<div class="dBud dWy"><div role="group" aria-label="차로 만나는 방법">'+[['me','내가 데리러'],['peer',H[1].who+' 님이 데리러'],['apart','따로 만나기']].map(([k,l])=>'<button type="button" data-dcar="'+k+'" aria-pressed="'+(c.v===k)+'">'+esc(l)+'</button>').join('')+'</div></div>':'')
 }
 function dhRows(t,C,at){
  const H=dHomes(),clock=C[0]?.b||C[0]?.tm;if(!t?.homes.length||!H.length)return '';
  const P=C.filter(k=>k.x.lat!=null),to=at==='go'?P[0]?.x:P.at(-1)?.x;if(!to)return '';
  return t.homes.map((h,i)=>{
-  const g=h[at],n=H[i],say=(g.real?'':'약 ')+hm(g.min),way={walk:'걸어서',transit:'버스·지하철로',car:'차로'}[g.way],c=dCar(),pick=dWay()==='car'&&H.length>1&&c.pickup,text=pick?(g.picked?H[1-i].who+(H[1-i].who==='나'?'와':' 님과')+' 차로 ':(at==='go'?H[1-i].who+' 님을 태우고 ':H[1-i].who+' 님을 내려 주고 ').replace('나 님을','나를'))+say:way+' '+say+(g.cost?.hi?' · '+DateBudget.span(g.cost.lo,g.cost.hi):'');
+  const g=h[at],n=H[i],say=(g.real?'':'약 ')+hm(g.min),way={walk:'걸어서',transit:'버스·지하철로',car:'차로'}[g.way],c=dCar(),pick=dWay()==='car'&&H.length>1&&c.pickup,text=pick?(g.picked?H[1-i].who+(H[1-i].who==='나'?'와':' 님과')+' 차로 ':(H[1-i].who==='나'?'내':H[1-i].who+' 님')+' 동네에 들러 모두 ')+say:way+' '+say+(g.cost?.hi?' · '+DateBudget.span(g.cost.lo,g.cost.hi):'');
   const v='<i aria-hidden="true"></i><span><b>'+esc(h.who+(clock?' '+dTm(DateBudget.clock((at==='go'?h.leave:h.home)%1440))+(at==='go'?' 출발':' 도착'):at==='go'?' 가는 길':' 오는 길'))+'</b><small>'+esc(n.n+' · '+text)+'</small></span>',a=[n.n,n.ll],b=[to.name,dLL(to)];
   return '<li>'+(pick?'<div class="dHr">'+v+'</div>':'<button type="button" class="dHr" data-dleg="'+esc(JSON.stringify(at==='go'?[...a,...b]:[...b,...a]))+'">'+v+'<em class="mGo" aria-hidden="true"></em></button>')+'</li>'
  }).join('')
@@ -19914,7 +19914,7 @@ function mwOpen(home=false){
    '<section><h3>내 출발 동네</h3><div class="mwS"><select data-mwsd aria-label="시도">'+Object.keys(NAT.d).map(k=>'<option'+(k===sd?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select><select data-mwsg aria-label="시군구"><option value="">선택</option>'+L.map(([k,g])=>'<option value="'+esc(k)+'"'+(k===sg?' selected':'')+'>'+esc(g[0])+'</option>').join('')+'</select></div><p>'+(p?esc(nm(p))+' 님에게는 고른 동네만 보여요':'고른 동네는 이 휴대전화에만 둬요')+'</p></section>'+
    (!p?'':'<section><h3>'+esc(nm(p))+' 님 출발 동네</h3><div class="mwP"><b>'+(b?esc(b.sd+' '+b.n):'아직 선택 전')+'</b>'+(b?'':'<button type="button" data-mwask'+(asked?' disabled':'')+'>'+(asked?'물어봤어요':'물어보기')+'</button>')+'</div></section>')+
    (err?'<p class="usNote bad" role="alert">'+esc(err)+'</p>':'')+
-   (home?'<footer><button type="button" class="mwG" data-mwhome'+(busy||!sg?' disabled':'')+'>여기서 출발</button>'+(dHomes().length?'<div><button type="button" data-mwoff>출발 동네 빼기</button></div>':'')+'</footer>':'<footer><button type="button" class="mwG" data-mwby="mid"'+(busy||!sg||!b?' disabled':'')+'>중간에서 만나기</button><div><button type="button" data-mwby="me"'+(busy||!sg?' disabled':'')+' aria-pressed="'+(by==='me')+'">내 쪽</button><button type="button" data-mwby="peer"'+(busy||!b?' disabled':'')+' aria-pressed="'+(by==='peer')+'">'+esc(nm(p))+' 님 쪽</button></div></footer>')};
+   (home?'<footer><button type="button" class="mwG" data-mwhome'+(busy||!sg?' disabled':'')+'>이 동네로 정하기</button>'+(dHomes().length?'<div><button type="button" data-mwoff>출발 동네 없이 보기</button></div>':'')+'</footer>':'<footer><button type="button" class="mwG" data-mwby="mid"'+(busy||!sg||!b?' disabled':'')+'>중간에서 만나기</button><div><button type="button" data-mwby="me"'+(busy||!sg?' disabled':'')+' aria-pressed="'+(by==='me')+'">내 쪽</button><button type="button" data-mwby="peer"'+(busy||!b?' disabled':'')+' aria-pressed="'+(by==='peer')+'">'+esc(nm(p))+' 님 쪽</button></div></footer>')};
  document.body.append(d);d.showModal();draw();d.onclose=()=>d.remove();
  d.addEventListener('change',e=>{if('mwsd' in e.target.dataset){sd=e.target.value;sg=''}else sg=e.target.value;draw()});
  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top)d.close()}return}if('mwx' in b.dataset){d.close();return}if(busy)return;
