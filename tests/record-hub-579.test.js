@@ -258,7 +258,7 @@ test('화면 확인: 가짜 만화 창문 예시 카드 제거 · 하위 탭 4�
 });
 
 test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한눈 평가) · 링크 붙여넣기 · 지도 ★ 내 기록 · 기념일', () => {
-  A.ok(html.includes('id="usf" class="usBox rhForm"'));
+  A.ok(html.includes('id="usf" class="usBox rhForm'));
   A.ok(html.includes('data-rhrt="') && html.includes('data-rhfd="') && html.includes('data-rhrv="'));
   A.ok(html.includes('항목별 평가'));
   A.ok(html.includes('카카오맵·네이버지도 링크 붙여넣기') && html.includes('id="usLink"') && html.includes('data-rhlink'));

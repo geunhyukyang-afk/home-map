@@ -108,7 +108,7 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=false;RHCOMP=true;"));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼(따로 돌던 작성 화면)은 없앴다');
   A.equal(html.includes('<span>올리기</span>'), false, '+ 올리기 폐지');
-  A.ok(html.includes('<span>기록 남기기</span>'), '헤더 작성 버튼 이름 하나');
+  A.ok(html.includes('<span>남기기</span>') && html.includes("back('data-rhcomp','기록 남기기')"), '머리 단추와 쓰는 화면 이름');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
   A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었나요?'"), '한 줄 기본 예시문');
@@ -121,43 +121,36 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
   A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at||usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;"));
-  A.ok(html.includes("toast('기록을 남겼어요',['지도에서 보기','data-rhback'])"));
+  A.ok(html.includes("note.lat!=null?toast('기록을 남겼어요',['지도에서 보기','data-rhback']):toast('기록을 남겼어요')"), '자리가 없는 기록에는 지도 단추를 띄우지 않는다');
   // 팝업·강요 문구 없음
   for (const bad of ['남겨 볼까요', '지금 남기세요', '오늘 한 줄', '사진 1칸']) A.equal(html.includes(bad), false, '인위적인 유도 문구: ' + bad);
 });
 
-test('★ 내 기록 화면: 순백 타임라인(오늘/어제 22px·24px 번호 원·12px 회색 메타·140px 콜라주)과 3열 피드(2px 간격·동그라미 폴더 링·4:5 큰 사진)', () => {
-  // 머리·탭: 타임라인 | 피드 + 도구 달력·검색·폴더·기념일·주변
-  A.ok(html.includes('data-rhview="note" aria-pressed="\'+(cur===\'note\')+\'">날짜순</button>') && html.includes('>사진</button>'));
-  A.ok(html.includes('data-rhcal aria-expanded="\'+RHCAL+\'">달력</button>') && html.includes('data-rhsearch aria-expanded="\'+RHSEARCH+\'">검색</button>'));
-  A.ok(html.includes('data-rhseg="folder"') && html.includes('data-rhseg="dates"') && html.includes('data-rhtools aria-expanded="false">더 보기</button>'));
-  // 타임라인: 날짜 묶음(RH.groupByDay) → 오늘/어제
-  const tl = cut('function rhTimelineBody(){', 'function rhRingRow(D){');
-  A.ok(tl.includes('RH.groupByDay(L,planToday())'));
-  A.ok(tl.includes('class="rhDay"') && tl.includes('class="rhDayH"') && tl.includes('class="rhTl"'));
-  A.ok(tl.includes('rhTiItem(it.rec,it.no,vn)'));
-  const item = cut('function rhTiItem(c,no,vn){', 'function rhTimelineBody(){');
-  A.ok(item.includes('class="rhTiNo" aria-hidden="true">\'+no+\'<'), '번호 원');
-  A.ok(item.includes('rhPhotoGrid(c)'), '콜라주');
-  A.ok(item.includes('class="rhTiS"') && item.includes('class="rhTiTx"'), '별점·한 줄');
+test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
+  // 머리에는 제목, 찾기와 보기, 남기기만. 나머지는 한 창에 모은다.
+  const top = cut('function rhRecTop(){', 'function rhRecShell(inner){'), menu = cut('function rhMenu(){', 'function rhPostMenu(id){');
+  A.equal(['달력', '검색', '더 보기'].some(w => top.includes(w)), false);
+  for (const w of ['검색', '날짜로 찾기', '저장한 기록', '폴더', '기념일', '크게 보기', '모아 보기']) A.ok(menu.includes(w), w);
+  // 글 하나: 언제, 큰 사진(옆으로 넘기기), 직접 쓴 글. 뜻 없는 번호와 '오늘의 한 줄' 제목은 없다.
+  const post = cut('function rhPostHTML(c){', '// 누른 사진부터');
+  A.ok(cut('function rhTimelineBody(){', '// v105.583').includes('.map(rhPostHTML)'));
+  A.ok(post.includes('fpPics(c)') && post.includes('class="fpT') && post.includes('rhActBar(c)'));
+  A.equal(html.includes('오늘의 한 줄'), false);
+  A.ok(html.includes('scroll-snap-type:x mandatory') && html.includes('aspect-ratio:4/5'));
   // 피드: 동그라미 폴더 링 + 3열 사진 타일 + 큰 사진 4:5 창
   A.ok(html.includes("function rhRingRow(D){") && html.includes('class="rhRings"') && html.includes('class="rhRing'));
   A.ok(html.includes('class="rhPGrid3"') && html.includes("shown.map(rhFeedTile).join('')"));
   A.ok(html.includes('function rhFeedTile(c){') && html.includes('data-rhfeedopen="'));
-  A.ok(html.includes('function rhFeedOpen(id){') && html.includes('class="rhFdImg"') && html.includes('class="rhFdTx"'));
+  A.ok(html.includes('function rhFeedOpen(id){') && html.includes('L.slice(at,n).map(rhPostHTML)'));
   // 순백 · 박스 테두리 없음 · 12px 미만 없음
   A.ok(html.includes('.rhRec{background:#fff!important;color:#243048}'));
   A.ok(html.includes('html[data-design] body.rhTalk #p-apt{background:#fff;color:#243048}'));
-  A.ok(html.includes('.rhDayH{margin:0 0 2px;font-size:22px;line-height:30px;'));
-  A.ok(html.includes('.rhTiNo{display:grid;place-items:center;width:24px;height:24px;'));
-  A.ok(html.includes('.rhTiM{display:block;margin-top:2px;font-size:12px;line-height:16px;color:#667085;'));
-  A.ok(html.includes('.rhTi .rhCol{height:210px;'));
   A.ok(html.includes('.rhPGrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;'));
   A.ok(html.includes('.rhRingC{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;'));
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
   A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:1/1;'));
   // 빈 화면·배지 줄·팝업 없음: 기록이 없으면 담백한 한 줄만
-  A.ok(html.includes("if(!all.length&&!comp)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
+  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
   A.equal(html.includes('rhEmptyCard'), false, '인위적인 빈 안내 카드 없음');
   A.equal(html.includes('class="rhBadgeStrip"'), false, '내 기록 배지 Lv 줄은 접었다');
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');

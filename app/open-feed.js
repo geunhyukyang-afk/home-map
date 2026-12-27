@@ -128,14 +128,14 @@ function view(sv,x){
     const none=S.err?'<div class="ofNone"><b>불러오지 못했어요</b><button type="button" data-of="again">다시 보기</button></div>':S.busy||!S.ready?'<p class="ofNone" role="status">불러오는 중</p>':
       '<div class="ofNone"><b>'+(S.seg==='fo'?'팔로우한 사람의 사진이 여기 모여요':'아직 공개된 사진이 없어요')+'</b></div>';
     return '<div class="ofSeg" role="tablist" aria-label="둘러보기">'+tab('all','모두')+tab('fo','팔로우')+'</div>'+
-      (P.length?'<div class="rhPGrid3">'+P.map(p=>'<button type="button" class="rhPT" data-of="open" data-id="'+e(p.id)+'" aria-label="'+e(names.get(p.uid)||'')+' 사진 보기">'+pic(p.pics[0],'')+(p.pics.length>1?'<em aria-hidden="true">+'+(p.pics.length-1)+'</em>':'')+'</button>').join('')+'</div>'+
+      (P.length?'<div class="rhPGrid3">'+P.map(p=>'<button type="button" class="rhPT" data-of="open" data-id="'+e(p.id)+'" aria-label="'+e(names.get(p.uid)||'')+' 사진 보기">'+pic(p.pics[0],'')+(p.pics.length>1?'<em aria-hidden="true">+'+(p.pics.length-1)+'</em>':'')+'<small>'+e(names.get(p.uid)||'')+'</small></button>').join('')+'</div>'+
         (S.seg==='all'&&!S.end?'<button type="button" class="btn" data-of="more"'+(S.busy?' disabled':'')+'>더 보기</button>':''):none)
   }
   const fobtn=u=>u===S.uid?'':'<button type="button" class="ofFo" data-of="fo" data-u="'+e(u)+'" aria-pressed="'+S.fo.has(u)+'">'+(S.fo.has(u)?'팔로잉':'팔로우')+'</button>';
   const post=p=>'<article class="rhPost" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="rhPoH ofH"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+day(p.on)+'</span>'+fobtn(p.uid)+'</div>'+
     '<div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg">'+pic(i,p.place||'사진')+'</div>').join('')+'</div>'+
     '<div class="rhFdC">'+(p.place?'<div class="rhFdTop"><b>'+e(p.place)+'</b></div>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+
-    '<div class="rhPoAct ofAct">'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">내리기</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 안 보기</button>')+'</div></div></article>';
+    '<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">내리기</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 안 보기</button>')+'</details></div></article>';
   function open(id){
     const P=L(),i=P.findIndex(p=>p.id===id);if(i<0)return;
     const d=document.createElement('dialog');d.className='rhFd ofFd';d.setAttribute('aria-label','둘러보기');

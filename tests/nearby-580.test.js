@@ -119,14 +119,14 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   // 지도 핀 클릭 → 상세 카드가 목록 맨 위로
   A.ok(html.includes('function rhNearSelect(') && html.includes("box.scrollTop=0"));
   // 빈 글쓰기 폼은 + 기록을 눌러야만 열린다
-  A.equal((html.match(/const comp=RHCOMP\|\|RHEDIT;/g) || []).length, 2, '노트·피드 모두 빈 기록일 때 폼을 접는다');
+  A.equal((html.match(/if\(RHCOMP\|\|RHEDIT\)return usForm\(\);/g) || []).length, 2, '쓸 때는 쓰는 화면만, 아니면 폼을 그리지 않는다');
   A.equal(html.includes('RHCOMP||RHEDIT||!all.length'), false);
   A.ok(html.includes('function rhNearToRecord(') && html.includes('RHCOMP=true'));
 });
 
 test('화면 확인: v105.579 기능(노트|피드·폴더·배지·기념일·상세·지도 핀) 보존 및 판 번호', () => {
   A.ok(html.includes('function rhStoryView()') && html.includes('rhFolderView') && html.includes('rhDatesView'));
-  A.ok(html.includes('rhVT') && html.includes('data-rhview="feed"') && html.includes('data-rhview="note"'));
+  A.ok(html.includes("seg('note','크게 보기')+seg('feed','모아 보기')") && html.includes('data-rhview="'));
   A.ok(html.includes('data-rhbadge') && html.includes('rhBadgeSheet') && html.includes('rhDetailCard'));
   A.ok(html.includes('data-rhmappins') && html.includes('data-rhmapfold'));
   const v = sw.match(/^const V='([^']+)'/m)[1];
