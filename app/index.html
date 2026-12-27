@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.715.c09dd9b5c4ef';
+  const installed='v105.716.3fca0e88e5ea';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5665,7 +5665,7 @@ function insCard(inFold){
       return `${H?`<div class="ihd"><b>${esc(H[1])}</b><small>${esc(H[2]||'')}</small></div>`:''}${todo.length?`<p class="sec" style="margin-top:12px">챙길 것</p>${todo.map(row).join('')}`:''}${ok.length?fold('insok-'+w,'잘 돼 있는 것 '+ok.length+'개',ok.map(row).join('')):''}`})()}
      ${I.pol.map((p,j)=>fold('ins-'+w+j,p.co+' · '+p.nm,`<p class="off" style="font-size:13px;margin:0 0 6px">${p.mo?'월 '+p.mo.toLocaleString()+'원':'내는 돈 없음'}${p.paid?` · ${p.paid}/${p.tot}회 냄`:''}${p.payEnd?' · 납입 '+esc(p.payEnd)+'까지':''} ${p.covEnd?' · 보장 '+esc(p.covEnd)+(/^\d/.test(p.covEnd)?'까지':''):''}${p.renew?' · '+esc(p.renew):''}</p>`+p.g.map(([gt,L])=>`<p class="sec" style="margin-top:10px">${esc(gt)}</p>`+L.map(([n,v,x])=>`<div class="pp" style="margin:3px 0"><span style="font-size:15px">${esc(n)}${x?` <small style="color:var(--sub)">${esc(x)}</small>`:''}</span><b style="font-size:15px">${mv(v)}</b></div>`).join('')).join(''),p.mo?'월 '+mw(p.mo):'내는 돈 없음')).join('')}`;
     return fold('ins-'+w,w+' 보험 '+I.pol.length+'건',body,(I.chk||[]).filter(c=>c[0]==='r').length?`확인 ${(I.chk||[]).filter(c=>c[0]==='r').length}개`:'',(I.chk||[]).some(c=>c[0]==='r')?'hot':'done')};
-  const mineW=iAm()||soloPerson()||WHO[0],miss=WHO.filter(w=>!W.includes(w)&&(!soloOn()||w===mineW)).map(w=>`<p class="nt" style="margin-top:8px">${w} 보험은 아직 없어요 · 아래에서 사진이나 글로 넣어 보세요</p>`).join('');
+  const mineW=iAm()||soloPerson()||WHO[0],miss=WHO.filter(w=>!W.includes(w)&&(!soloOn()||w===mineW)).map(w=>`<p class="nt" style="margin-top:8px">${w} 보험은 아직 없어요</p>`).join('');
   if(inFold)return W.map(per).join('')+miss;
   return `<h3 style="margin-top:28px">우리 보험 ${tot?`<span class="src" style="text-decoration:none">월 ${mw(tot)}</span>`:''}</h3>${W.map(per).join('')}${miss}`}
 // ── 내 보험: 사진·글을 넣으면 기기 안에서 글자를 읽어 보험 목록으로 정리한다. 확인 후 저장. ──
@@ -5713,14 +5713,14 @@ function insEditRow(p,i,open){
 function insInputHTML(){
   const D=insDraftOf(iAm());
   return `<div class="insIn">
-    <p class="insLead">가입한 보험을 <b>사진</b>이나 <b>글</b>로 넣으면 보험사·상품명·월 보험료·납입 회차·갱신 여부·보장 항목을 읽어 정리해요. 사진은 몇 장이든, 글은 얼마든 계속 넣을 수 있어요.</p>
+    <p class="insLead">사진이나 글을 넣으면 보험료, 납입 회차, 갱신 여부, 보장 항목을 읽어 정리해요.</p>
     <p class="insSafe"><b>주민번호·계좌·연락처는 가리고 올려 주세요.</b> 사진은 서버에 올리지 않고 이 기기에서만 글자를 읽어요.</p>
-    <label class="insUp"><span>사진 여러 장 선택 · 계속 추가<input id="insFile" type="file" accept="image/*" multiple></span></label>
+    <label class="insUp"><span>사진 선택<input id="insFile" type="file" accept="image/*" multiple></span></label>
     <ul class="insImgs" id="insImgs">${insImgsHTML()}</ul>
-    <label class="insPaste"><span>글 붙여넣기 · 길이·개수 제한 없음</span><textarea id="insText" rows="4" placeholder="보험사·상품명·월 보험료·납입 회차·갱신 여부·보장 항목을 붙여넣어 주세요">${esc(INSD.text)}</textarea></label>
+    <label class="insPaste"><span>글 붙여넣기</span><textarea id="insText" rows="4" placeholder="보험사·상품명·월 보험료·납입 회차·갱신 여부·보장 항목을 붙여넣어 주세요">${esc(INSD.text)}</textarea></label>
     <p class="insStat" id="insStat" role="status">${esc(INSD.status)}</p>
-    <p class="insCount" id="insCount"><b>${D.length}건</b> 정리됨 · 확인하고 고친 뒤 저장해요</p>
-    <div class="insList" id="insList">${D.map((p,i)=>insEditRow(p,i,INSD.fresh)).join('')||'<p class="nt miNone">아직 정리된 보험이 없어요. 위에 사진을 올리거나 글을 붙여넣어 보세요.</p>'}</div>
+    <p class="insCount" id="insCount"${D.length?'':' hidden'}><b>${D.length}건</b> 정리됨 · 확인하고 고친 뒤 저장해요</p>
+    <div class="insList" id="insList">${D.map((p,i)=>insEditRow(p,i,INSD.fresh)).join('')}</div>
     <div class="insActs"><button type="button" class="sbtn" data-inssave="1"${D.length?'':' disabled'}>확인 후 저장</button><button type="button" class="insClear" id="insClear" data-insclear="1"${D.length?'':' hidden'}>정리한 목록 비우기</button></div>
     ${insNoteHTML}
   </div>`
@@ -5728,8 +5728,9 @@ function insInputHTML(){
 function insPaint(){
   const D=insDraftOf(iAm()),g=id=>document.getElementById(id);
   if(g('insStat'))g('insStat').textContent=INSD.status||'';
+  if(g('insCount'))g('insCount').hidden=!D.length;
   if(g('insCount'))g('insCount').innerHTML=`<b>${D.length}건</b> 정리됨 · 확인하고 고친 뒤 저장해요`;
-  if(g('insList'))g('insList').innerHTML=D.map((p,i)=>insEditRow(p,i,INSD.fresh)).join('')||'<p class="nt miNone">아직 정리된 보험이 없어요. 위에 사진을 올리거나 글을 붙여넣어 보세요.</p>';
+  if(g('insList'))g('insList').innerHTML=D.map((p,i)=>insEditRow(p,i,INSD.fresh)).join('');
   if(g('insImgs'))g('insImgs').innerHTML=insImgsHTML();
   if(g('insClear'))g('insClear').hidden=!D.length;
   const sv=document.querySelector('#usv .insActs [data-inssave]');if(sv)sv.disabled=!D.length
@@ -9237,7 +9238,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.715';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.716';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -29797,6 +29798,10 @@ html[data-design] body #p-apt .needMore .mixNote b:not(#_):not(#__):not(#___){fo
 html[data-design] body #calcFavBox:empty{display:none}
 /* 닫기 표시는 어느 창이든 같은 크기 */
 html[data-design] body button[aria-label="닫기"]:not(#_):not(#__):not(#___){font-size:27px!important;font-weight:400!important;line-height:1!important;color:#243048;min-width:44px;min-height:44px}
+html[data-design] body #afForm .searchGoal:not(#_):not(#__):not(#___){margin-bottom:20px!important}
+/* 내 정보 적기: 첫 단계에는 이전이 없으니 다음 단추를 넓게 */
+#pf #pfp[style*="visibility:hidden"],#pf #pfp[style*="visibility: hidden"]{display:none!important}
+#insCount[hidden],#insImgs:empty,#insList:empty,#insStat:empty{display:none!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
