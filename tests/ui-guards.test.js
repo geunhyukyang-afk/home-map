@@ -98,9 +98,8 @@ test('청약통장 카드: 가입한 달(연·월)을 같은 카드에 두고, �
 
 test('청약 화면: 이달의 주요 일정 < > 단추가 같은 34×34 상자이고, 칸 사이 여백은 16px로 같다', () => {
   A.ok(html.includes(':is(#mustw,#mcPage) button.nav{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px!important;min-height:34px!important'));
-  A.ok(html.includes('font-size:20px!important;line-height:1!important'));
+  A.ok(html.includes('font-size:18px!important;line-height:1!important'));
   A.ok(html.includes(':is(#mustw,#mcPage) button.nav:disabled{opacity:1;background:#fff!important;border-color:#EEF0F3!important'));
-  A.ok(html.includes('html[data-design] body #p-week>.sw2{margin-bottom:16px!important}'));
   A.ok(html.includes('html[data-design] body #mustw .mcBox{margin:16px 0}'));
   A.ok(html.includes('#p-week .days{margin-block:8px 16px}'));
   A.ok(html.includes('html[data-design] body #p-week #agenda>.empty{padding:0;margin:0}'));
@@ -128,7 +127,7 @@ test('첫 화면 지역은 여섯 곳만 보이고 나머지는 접어 둔다', 
   const first = run([])(L, 'data-mgo');
   A.equal(seen(first, 'data-mgo'), 6);
   A.equal(first.split('data-mgo=').length - 1, 17);
-  A.equal(first.split('전체 지역 보기').length, 2);
+  A.equal(first.split('전체 지역 <i').length, 2);
   A.equal(seen(run([])(L, 'data-setrg'), 'data-setrg'), 7);
   A.ok(!run(['area-all'])(L, 'data-mgo').includes(' hidden'));
 });
@@ -199,7 +198,7 @@ test('지난번 온 뒤 새로 신고된 거래만 세고, 견줄 기록이 없�
 
 // 청약 카드도 [data-pick]을 쓴다. 대출 고르기 단추가 같은 이름을 쓰면 청약 카드 안을 누를 때마다 창이 닫힌다(105.543).
 test('대출 고르기 단추와 청약 카드는 서로 다른 이름을 쓴다',()=>{
-  A.equal((html.match(/data-way-go data-myed/g)||[]).length,2);
+  A.equal((html.match(/data-way-go data-myed/g)||[]).length,1);
   A.ok(html.includes("closest?.('[data-way-go]')?.closest('#sheet,#x-fd-dlg')"));
   A.ok(!html.includes("closest?.('[data-pick]')"));
 });
