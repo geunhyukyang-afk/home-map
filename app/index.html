@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.714.b56699720b52';
+  const installed='v105.715.c09dd9b5c4ef';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9237,7 +9237,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.714';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.715';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -23956,7 +23956,7 @@ window.X_mini=(a,ar)=>{
  const L=(a.tr||[]).filter(t=>/^\d\d\.\d\d\.\d\d$/.test(String(t[0]))&&+t[2]>0&&!t[3]&&histDay(t[0])>=start&&histDay(t[0])<=end&&(!F.min||Number(t[1])>F.min)&&(!F.cut||Number(t[1])<F.cut)).sort((x,y)=>histDay(x[0])-histDay(y[0])||x[2]-y[2]);
  if(L.length<2)return '';
  const V=L.map(t=>+t[2]),lo=Math.min(...V),hi=Math.max(...V),at=histDay(L[0][0]),X=t=>(6+308*(histDay(t[0])-at)/(end-at||1)).toFixed(1),Y=t=>(hi===lo?26:8+36*(hi-t[2])/(hi-lo)).toFixed(1),z=L.at(-1),d0=String(L[0][0]),day=(+d0.slice(0,2)===t0.getUTCFullYear()%100?'':'20'+d0.slice(0,2)+'년 ')+ +d0.slice(3,5)+'월';
- return `<button type="button" class="miniPlot" data-mini aria-label="실거래 흐름 보기"><span><b class="nb">${L.length<6?day+'부터':'실거래'} ${L.length.toLocaleString()}건</b><i>${hi===lo?kr(lo):kr(lo)+' ~ '+kr(hi)}</i><u>흐름</u></span>${L.length<6?'':`<svg viewBox="0 0 320 52" aria-hidden="true"><path d="M6 50H314" class="ax"/><polyline points="${L.map(t=>X(t)+','+Y(t)).join(' ')}"/>${L.length>60?'':L.map(t=>`<circle cx="${X(t)}" cy="${Y(t)}" r="2.6"/>`).join('')}<circle class="on" cx="${X(z)}" cy="${Y(z)}" r="5"/></svg><span class="when"><i>${day}</i><i>오늘</i></span>`}</button>`
+ return `<button type="button" class="miniPlot" data-mini aria-label="실거래 흐름 보기"><span><b class="nb">${day}부터 ${L.length.toLocaleString()}건</b><i>${hi===lo?kr(lo):kr(lo)+' ~ '+kr(hi)}</i><u>흐름</u></span>${L.length<6?'':`<svg viewBox="0 0 320 52" aria-hidden="true"><path d="M6 50H314" class="ax"/><polyline points="${L.map(t=>X(t)+','+Y(t)).join(' ')}"/>${L.length>60?'':L.map(t=>`<circle cx="${X(t)}" cy="${Y(t)}" r="2.6"/>`).join('')}<circle class="on" cx="${X(z)}" cy="${Y(z)}" r="5"/></svg><span class="when"><i>${day}</i><i>오늘</i></span>`}</button>`
 };
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mini]'),d=b?.closest('dialog');if(!d)return;const go=()=>{const f=d.querySelector('details[data-k="sf-series"]');if(!f)return false;window.X_unfold(f.firstElementChild);f.scrollIntoView({block:'start'});f.querySelector('summary')?.focus({preventScroll:true});return true};if(!go()){d.querySelector('[data-sht=price]')?.click();go()}});
 window.X_series=(a,plain)=>dealSeries({ar:a.ar,tr:a.tr||[]},a,plain);
@@ -28335,7 +28335,7 @@ html[data-design] body #p-apt #firstHome .topMe:not(#_):not(#__){width:44px;heig
 
 
 
-.ansSay.chk{background:#FFF4DC;color:#6B4700}.ansSay.own{background:#EFEDEA;color:#243048}
+.ansSay.chk{background:#F5F4F2;color:#A83A16}.ansSay.own{background:#EFEDEA;color:#243048}
 .shFold[data-k="sf-story"]>.factBox>h3,.shFold[data-k="sf-cold"]>.coldBox>h3{display:none}
 html[data-design] body :is(#sheet,#x-fd-dlg) .shFold:is([data-k="sf-story"],[data-k="sf-cold"])>section:not(#_):not(#__){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 .topHead.bare{min-height:0;margin:0}.topHead.bare h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -28502,7 +28502,7 @@ html[data-design] body #p-apt #firstHome .topName:not(#_):not(#__){display:flex;
 html[data-design] body #p-apt #firstHome [data-top]>.ansWhat:not(#_):not(#__){margin:0;font-size:13px!important;line-height:20px;color:var(--aux)}
 html[data-design] body #p-apt #firstHome .topDeal:not(#_):not(#__){margin:8px 0 12px;padding:0 0 12px;border-bottom:1px solid var(--rule);font-size:15px!important;line-height:24px;color:var(--ink)}.topDeal b{font-weight:800}
 html[data-design] body #p-apt #firstHome .topAns:not(#_):not(#__){margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:15px!important;line-height:1.45}.topAns b{display:block;font-weight:800}html[data-design] body #p-apt #firstHome .topAns span:not(#_):not(#__){font-size:13px!important}
-.topAns.no,.rowSt.no{background:#FCE9ED;color:var(--warn)}.topAns.chk,.rowSt.chk{background:#FFF6DC;color:#5B4300}.topAns.ask,.rowSt.ask{background:#EFEDEA;color:var(--ink)}
+.topAns.no,.rowSt.no{background:#FCE9ED;color:var(--warn)}.topAns.chk,.rowSt.chk{background:#F5F4F2;color:#A83A16}.topAns.ask,.rowSt.ask{background:#EFEDEA;color:var(--ink)}
 html[data-design] body #p-apt #firstHome .topFill:not(#_):not(#__){display:block;width:100%;min-height:48px;margin:8px 0 0;border:0;border-radius:12px;background:var(--quiet);color:var(--ink);font-size:15px!important;font-weight:700}
 html[data-design] body #p-apt #firstHome .topBox .slimFold:not(#_){margin:0!important;border:0!important}
 html[data-design] body #p-apt #firstHome .topBox .slimFold>summary:not(#_):not(#__){display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:4px 0 0;padding:0!important;cursor:pointer}
@@ -28535,7 +28535,7 @@ html[data-design] body .moneyBox>button:is(.fitLine,.moneyLine):not(#_):not(#__)
 .mnAct,.putRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.mnAct{margin-top:4px}.mnSt,.mnAsk{min-width:0;color:var(--aux)}.mnSt b{font-weight:500}.mnSt.no b{color:var(--warn);font-weight:800}.mnSt:is(.ok,.chk,.ask) b{color:var(--ink);font-weight:700}.mnSt small{display:block}.mnAsk{display:block;color:var(--ink)}
 html[data-design] body .mnSt :is(b,small):not(#_):not(#__){font-size:13px!important}html[data-design] body .mnSt.no b:not(#_):not(#__){font-size:15px!important}html[data-design] body .mnAsk b:not(#_):not(#__){font-size:18px!important}
 html[data-design] body :is(#sheet,#x-fd-dlg) :is(.mnGo,.putPrice):not(#_):not(#__){flex:none;width:auto;min-height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none;color:var(--tap);font:inherit;font-size:15px!important;font-weight:700;white-space:nowrap}
-html[data-design] body :is(#sheet,#x-fd-dlg) .mustLive:not(#_):not(#__){margin:0 0 16px;padding:6px 12px;border-radius:12px;background:#FFF6DC;color:#5B4300;font-size:13px!important;line-height:20px}.mustLive b{margin-right:4px}
+html[data-design] body :is(#sheet,#x-fd-dlg) .mustLive:not(#_):not(#__){margin:0 0 16px;padding:6px 12px;border-radius:12px;background:#F5F4F2;color:#4E5968;font-size:14px!important;line-height:22px}.mustLive b{margin-right:4px;color:#A83A16}
 html[data-design] body :is(#sheet,#x-fd-dlg) .verdict button:not(.main,.undo,.heart):not(#_):not(#__){border:0!important;background:var(--quiet)!important;color:var(--ink)!important}
 /* 지역 고르기는 두 칸 줄 목록 */
 html[data-design] body #p-apt .areaPick:not(.areaBox *,.tight *):not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0}
@@ -29228,7 +29228,7 @@ html[data-design] body main #usv .myInfo .benEntry>summary>i svg{width:20px;heig
 .benItMax .benDl{font-style:normal;font-weight:600;color:#B62638}
 .benBdg{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;align-self:center}
 .benBdg.ok{background:#E7F6EE;color:#0B7A4B}
-.benBdg.check{background:#FFF2D9;color:#9A5B00}
+.benBdg.check{background:#F5F4F2;color:#A83A16}
 .benBdg.need{background:#EAF1FE;color:#2455B8}
 .benBdg.no{background:#F5F4F2;color:#6B6577}
 .benChev{display:none}
@@ -29730,7 +29730,7 @@ html[data-design] body #usf .rhStars .rhStarClr:not(#_):not(#__):not(#___):not(#
 /* 혜택: 이름 아래에 무엇을 얼마나 받는지 바로 */
 html[data-design] body #p-ben .cleanBack:not(#_):not(#__):not(#___){color:#667085!important;padding-left:0!important}html[data-design] body #p-ben .benTop:not(#_):not(#__):not(#___){margin:4px 0 16px!important;font-size:22px!important;line-height:30px;font-weight:800;color:#243048}html[data-design] body #p-ben .benN:not(#_):not(#__):not(#___){display:grid;gap:2px;flex:1;min-width:0;word-break:keep-all}html[data-design] body #p-ben .benN b:not(#_):not(#__):not(#___){font-size:16px!important;font-weight:600;color:#243048}html[data-design] body #p-ben .benN small:not(#_):not(#__):not(#___){font-size:14px!important;line-height:20px;font-weight:400;color:#667085}html[data-design] body #p-ben .pkIt>summary:not(#_):not(#__):not(#___){padding:14px 0!important}html[data-design] body #p-ben .pkCh:not(#_):not(#__):not(#___){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:-20px!important;padding-right:20px}html[data-design] body #p-ben .pkCh button:not(#_):not(#__):not(#___){flex:none;white-space:nowrap}html[data-design] body #p-ben summary:has(>.benN):not(#_):not(#__):not(#___){padding-top:12px!important;padding-bottom:12px!important;height:auto!important;gap:12px}
 /* 마이의 꺾쇠를 모두 같은 모양으로 */
-html[data-design] body #usv .myInfo :is(.miRows button,.miFold>summary)>b[aria-hidden]:not(#_):not(#__):not(#___){flex:none;width:8px!important;height:8px!important;margin:0 4px 0 8px!important;font-size:0!important;border:solid #77858C;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)!important;background:none!important}html[data-design] body #usv .myInfo .miFold[open]>summary>b[aria-hidden]:not(#_):not(#__):not(#___){transform:rotate(45deg)!important}
+html[data-design] body #usv .myInfo :is(.miRows button,.miFold>summary)>b[aria-hidden]:not(#_):not(#__):not(#___){flex:none;width:8px!important;height:8px!important;margin:0 4px 0 8px!important;font-size:0!important;border:solid #98A2B3;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)!important;background:none!important}html[data-design] body #usv .myInfo .miFold[open]>summary>b[aria-hidden]:not(#_):not(#__):not(#___){transform:rotate(135deg)!important}
 /* 지도 목록의 추천: 상자 없이 줄로 */
 html[data-design] body .mapResults .locRow .tyTag:not(#_):not(#__):not(#___){display:none!important}html[data-design] body .mapRecCard:not(#_):not(#__):not(#___){margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid #ECEAE8!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body .mapRecCard .mrRank:not(#_):not(#__):not(#___){font-style:normal;color:#667085;font-weight:600}html[data-design] body .mapRecCard .mrName:not(#_):not(#__):not(#___){font-size:16px;font-weight:600}html[data-design] body .mapRecCard .mrPrice:not(#_):not(#__):not(#___){font-size:17px;font-weight:700}html[data-design] body .mapRecCard .mrMeta:not(#_):not(#__):not(#___){font-size:13px;line-height:19px;color:#667085;word-break:keep-all}
 /* 지도에서 고른 집: 값을 크게, 붉은 단추는 상세 하나만 */
@@ -29795,6 +29795,8 @@ html[data-design] body :is(#priceSource,#cashSource):not(#_):not(#__):not(#___){
 html[data-design] body #p-apt .needMore .mixNote:has(b):not(#_):not(#__):not(#___){margin:18px 0 8px!important;font-size:15px!important}
 html[data-design] body #p-apt .needMore .mixNote b:not(#_):not(#__):not(#___){font-size:15px!important;color:#243048}
 html[data-design] body #calcFavBox:empty{display:none}
+/* 닫기 표시는 어느 창이든 같은 크기 */
+html[data-design] body button[aria-label="닫기"]:not(#_):not(#__):not(#___){font-size:27px!important;font-weight:400!important;line-height:1!important;color:#243048;min-width:44px;min-height:44px}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
