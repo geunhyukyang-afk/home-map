@@ -1,0 +1,49 @@
+name: 가게 사진 중계 서버 올리기
+on:
+  push:
+    branches: [main]
+    paths: ['worker/photos/**','.github/workflows/photo-relay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: photo-relay
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: node --test worker/photos/photos.test.mjs
+      - name: 올리고 물어보기
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$KAKAO_REST_KEY" ]; then echo '::notice::열쇠 두 개가 아직 없어 건너뜀'; exit 0; fi
+          CF=https://api.cloudflare.com/client/v4
+          cf() { curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          CLOUDFLARE_ACCOUNT_ID=$(cf "$CF/accounts" | jq -r '.result[0].id // empty'); export CLOUDFLARE_ACCOUNT_ID
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo '::error::Cloudflare 토큰이 맞지 않음'; exit 1; }
+          SUB=$(cf "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            SUB=$(cf -X PUT "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -d "{\"subdomain\":\"couple-$(openssl rand -hex 4)\"}" | jq -r '.result.subdomain // empty')
+            [ -n "$SUB" ] || { echo '::error::Cloudflare 주소를 만들지 못함. 이메일 인증을 마쳤는지 확인'; exit 1; }
+          fi
+          umask 077; S=$(mktemp); trap 'rm -f "$S"' EXIT
+          jq -n '{KAKAO_REST_KEY:(env.KAKAO_REST_KEY|gsub("\\s";""))}' > "$S"
+          (cd worker/photos && npx -y wrangler@4.176.2 deploy --secrets-file "$S")
+          URL="https://uriteo-photos.$SUB.workers.dev"
+          for way in blog video; do
+            for i in $(seq 12); do
+              CODE=$(curl -sS -m 20 -o /tmp/a.json -w '%{http_code}' -G "$URL/$way" --data-urlencode 'q=성수 맛집' -H 'Origin: https://geunhyukyang-afk.github.io' || true)
+              [ "$CODE" = 200 ] && break; sleep 10
+            done
+            echo "$way $CODE $(jq length /tmp/a.json 2>/dev/null || true)건"
+            [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
+          done
+          jq -r '.[].url|split("/")[2]' /tmp/a.json | sort | uniq -c
+          echo "공개돼도 되는 주소: $URL"
