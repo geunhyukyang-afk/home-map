@@ -33,9 +33,9 @@ test('주변 탐색 기본 모드: 내 기록이 0곳이면 주변 탐색을 먼
   A.equal(RH.nearDefaultMode(null), 'near');
 });
 
-test('카테고리 칩: 전체·맛집(FD6)·카페(CE7)·부동산(AG2)', () => {
-  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['전체', '맛집', '카페', '부동산']);
-  A.deepEqual(RH.nearSearchCodes('all'), ['FD6', 'CE7', 'AG2']);
+test('카테고리 칩: 맛집이 먼저 · 데이트는 문화시설(CT1)과 명소(AT4) · 집은 집 지도로', () => {
+  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['맛집', '카페', '데이트', '집', '전체', '중개사']);
+  A.deepEqual(RH.nearSearchCodes('all'), ['FD6', 'CE7', 'CT1', 'AT4', 'AG2']);
   A.deepEqual(RH.nearSearchCodes('food'), ['FD6']);
   A.deepEqual(RH.nearSearchCodes('cafe'), ['CE7']);
   A.deepEqual(RH.nearSearchCodes('estate'), ['AG2']);
@@ -43,7 +43,7 @@ test('카테고리 칩: 전체·맛집(FD6)·카페(CE7)·부동산(AG2)', () =>
   A.equal(RH.catColor('food'), '#E8552F');
   A.equal(RH.catColor('cafe'), '#B45309');
   A.equal(RH.catColor('estate'), '#243048');
-  A.equal(RH.groupName('estate'), '부동산');
+  A.equal(RH.groupName('estate'), '중개사');
 });
 
 test('카카오 categorySearch 결과 정리: 있는 값만 쓰고, 거리·전화·링크를 그대로 옮긴다', () => {
@@ -103,7 +103,7 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   A.ok(html.includes('RH.nearSearchCodes') && html.includes('RH.nearFromKakao') && html.includes('RH.nearMerge'));
   A.ok(html.includes('rhNearCard') && html.includes('rhNName') && html.includes('rhNDist'));
   A.ok(html.includes('카카오맵') && html.includes('rhNActs') && html.includes('data-rhnrec'));
-  A.ok(html.includes('+ 내 기록에 남기기') && html.includes('+ 내 기록으로 남기기'));
+  A.ok((html.match(/\+ 기록 남기기/g)||[]).length>=2);
   A.ok(html.includes('data-rhnp="') && html.includes('rhNearPinsHTML') && html.includes('rhNPin'));
   A.ok(html.includes('rhNearDetail') && html.includes('data-rhcopy') && html.includes('tel:'));
   A.ok(html.includes('rhNDet') && html.includes('주변 장소'));

@@ -37,11 +37,11 @@ test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  await A.rejects(drop('n1',['a','b','c']));A.equal(left.size,4,'끊기면 글과 사진이 모두 남는다');fail=false;await drop('n1',['a','b','c']);A.equal(left.size,0);
  A.ok(html.includes('store.dropSharedNote(id,shots)'));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
 });
-test('아래 메뉴는 4탭(홈·지도·청약·마이정보)이고, 기록은 지도 안 ★ 내 기록으로 연다',()=>{
+test('아래 메뉴는 5탭(데이트·지도·피드·부동산·마이)이고, 기록은 피드에서 바로 연다',()=>{
  const nav=cut('<nav class="bnav','</nav>');
- A.equal((nav.match(/class="tab"/g)||[]).length,4,'아래 메뉴는 4탭');
- A.ok(nav.includes('id="tb-apt"')&&nav.includes('id="tb-map"')&&nav.includes('id="tb-week"')&&nav.includes('id="tb-us"'));
- A.ok(!nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'),'기록은 별도 탭이 아니라 지도 안 ★ 내 기록으로 연다');
+ A.equal((nav.match(/class="tab"/g)||[]).length,5,'아래 메뉴는 5탭');
+ A.ok(nav.includes('id="tb-apt"')&&nav.includes('id="tb-map"')&&nav.includes('id="tb-feed" aria-selected="false" data-rhntab="mine"')&&nav.includes('id="tb-home"')&&nav.includes('id="tb-us"'));
+ A.ok(!nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'),'옛 기록 탭 단추는 없다');
  A.ok(html.includes('data-rhopenrec')&&html.includes('data-rhntab="mine"'),'지도 위 ★ 내 기록 1탭 · 내 기록으로 돌아오기');
  A.ok(html.includes("${usSeg('fav')}"));
  A.ok(html.includes("[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']]"));

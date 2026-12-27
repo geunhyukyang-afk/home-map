@@ -1,0 +1,41 @@
+// v105.590 다섯 칸 메뉴 · 오늘의 한 곳 · 맛집, 지도, 기록, 집이 이어지는 길
+const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const RH = require('../app/record-hub.js');
+const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw Error('코드를 찾지 못했어요: ' + a); return html.slice(i, j); };
+const at = d => Date.parse(d + 'T12:00:00+09:00');
+
+test('오늘의 추천: 같은 날은 같은 순서, 날이 바뀌면 순서도 바뀌고, 가 본 곳은 빠진다', () => {
+  const L = Array.from({ length: 12 }, (_, i) => ({ id: String(1000 + i) })), ids = x => x.map(y => y.id).join();
+  A.equal(ids(RH.dayPicks(L, '2026-12-27')), ids(RH.dayPicks(L.slice().reverse(), '2026-12-27')), '받은 순서와 상관없이 둘이 같은 곳을 본다');
+  A.notEqual(ids(RH.dayPicks(L, '2026-12-27')), ids(RH.dayPicks(L, '2026-12-28')));
+  A.equal(RH.dayPicks(L, '2026-12-27', x => x.id === '1003').some(x => x.id === '1003'), false);
+  const first = new Set(Array.from({ length: 30 }, (_, d) => RH.dayPicks(L, '2026-11-' + String(d + 1).padStart(2, '0'))[0].id));
+  A.ok(first.size >= 6, '한 달 동안 여러 곳이 첫 자리에 온다: ' + first.size);
+  A.deepEqual(RH.dayPicks(null, 'x'), []);
+});
+test('추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 30일 전, 그것도 없으면 아무것도 보이지 않는다', () => {
+  A.equal(RH.onThisDay([{ id: 'a', at: at('2025-12-27') }, { id: 'b', at: at('2026-11-27') }], '2026-12-27').label, '작년 오늘');
+  A.equal(RH.onThisDay([{ id: 'a', at: at('2023-12-27') }], '2026-12-27').label, '3년 전 오늘');
+  A.equal(RH.onThisDay([{ id: 'b', at: at('2026-11-27') }], '2026-12-27').label, '30일 전 오늘');
+  A.equal(RH.onThisDay([{ id: 'c', at: at('2026-12-27') }, { id: 'd', at: at('2026-12-20') }], '2026-12-27'), null);
+});
+test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌렀을 때만 묻는다', () => {
+  const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
+  A.equal((d.match(/store\.set\(/g) || []).length, 1, '저장은 피드를 본 시각 하나뿐');
+  A.ok(d.includes("const k='hc-feed-seen-'+me"));
+  A.ok(d.indexOf('getCurrentPosition') > d.indexOf("b.hasAttribute('data-dloc')"));
+  A.equal(cut('function dLoad(){', 'function dCard(){').includes('geolocation'), false);
+  A.ok(!d.includes('PRO.wll') && !d.includes('PRO.work'), '숨긴 직장은 rhCenterSync만 거친다');
+});
+test('메뉴가 이어진다: 맛집에서 상대에게 보내기와 주변 집, 집에서 주변 맛집', () => {
+  const d = cut('function rhNearDetail(x){', 'function rhNearListHTML(){');
+  A.ok(d.includes('data-dshare="') && d.includes('data-dhomes="') && d.includes('data-rhnrec="'));
+  A.ok(html.includes("window.X_houseBox(a)+eatNear(a)"));
+  A.ok(html.includes("homesAround([x.lat,x.lng],x.name)"));
+});
+test('혼자 쓰는 사람의 화면에는 상대가 없다는 말이 없다', () => {
+  const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
+  for (const w of ['커플', '연인', '솔로', '혼자']) A.equal(d.includes(w), false, w);
+  A.ok(html.includes("(pairOn()?'우리':'내')+' 기록 <small>'+(pairOn()?'둘만':'나만')+' 봐요</small></h1>'"));
+});

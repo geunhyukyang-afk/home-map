@@ -197,7 +197,7 @@ test('장소 상세: 장소 번호·이름이 같은 기록을 시간순으로 �
 
 test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피드/장소 상세의 방문 문장 · rhWeather · 무료 Open-Meteo', () => {
   // 타임라인 목록: 시간 · 폴더 · N번째 방문 (2회 이상만)
-  A.ok(html.includes("const v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),f.name,v>1?v+'번째 방문':''].filter(Boolean).join(' · ');"));
+  A.ok(html.includes("const v=(vn&&vn.get(c.id))||1,meta=[pairOn()?nm(c.uid):'',RH.timeLabel(c.at),v>1?v+'번째 방문':''].filter(Boolean).join(' · ');"));
   A.ok(html.includes("const _v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),f.name,_v>1?_v+'번째 방문':''].filter(Boolean).join(' · ');"));
   // 상세 카드(recCard) · 상세 대화상자 · 피드 상세 모달 · 타임라인 detail 모두 같은 머리글
   A.ok((html.match(/rhVisitHead\(c\)/g) || []).length >= 4, 'rhVisitHead를 상세 카드·모달·피드에 붙인다');
@@ -207,6 +207,8 @@ test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피�
   A.ok(html.includes("function rhVisitHeadPaint(root,c){"));
   // 날씨: 저장 키 rhWeather, 날짜→날씨, 무료 Open-Meteo 하나로 통일 (키 없음)
   A.ok(html.includes("const RHW_KEY='rhWeather';"));
+  // 105.590: 무료 이용이 광고 없는 앱에만 되고 방문 날짜와 좌표가 밖으로 나가므로 새로 받지 않는다. 받아 둔 날씨는 그대로 보인다.
+  A.ok(html.includes('const RHWASK=false;')&&html.includes('if(!RHWASK)return Promise.resolve(0);'));
   A.ok(html.includes('https://api.open-meteo.com/v1/forecast?') && html.includes('https://archive-api.open-meteo.com/v1/archive?'));
   A.equal(/open-meteo[^\s'"]*key=/i.test(html), false, 'API 키 없이 쓰는 무료 주소');
   A.ok(html.includes("rhWeatherEnsure([RH.kstDate(note.at)]"), '기록 저장 때 그날 날씨를 받는다');
