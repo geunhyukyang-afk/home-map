@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.641.1f054935f3ac';
+  const installed='v105.642.38a40b457cec';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9150,7 +9150,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.641';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.642';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17342,7 +17342,24 @@ function rhTripLineDraw(id){
  if(pts.length>500){const step=Math.ceil(pts.length/500),thin=[];for(let i=0;i<pts.length;i+=step)thin.push(pts[i]);thin.push(pts[pts.length-1]);pts=thin}
  try{m.line=new kk.Polyline({map:m.map,path:pts.map(p=>new kk.LatLng(p[0],p[1])),strokeWeight:4,strokeColor:'#2F6BFF',strokeOpacity:.85,strokeStyle:'solid',endArrow:true})}catch{}
 }
+// 관광공사 장소에는 주소와 전화가 없다. 가게 창을 연 때 같은 이름, 150m 안의 카카오 장소를 한 번 찾아 이 화면에만 붙인다. 저장하지 않는다.
+const plAsk=new Set(),PLIN=new Map(),plEq=s=>String(s||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^0-9a-z가-힣]/g,'');
+function plInfo(x){
+ const key=x.name+'|'+x.lat,had=PLIN.get(key);if(had&&!x.addr)[x.addr,x.phone]=had;
+ if(x.addr||x.point||plAsk.has(key)||!(x.tour||x.lat!=null&&!/^\d/.test(x.id||'')&&window.DateMedia?.match(x,DPK.pics?.[x.group]||DPK.pics?.date)))return;plAsk.add(key);
+ kkReady().then(sv=>new sv.Places().keywordSearch(x.name,(L,st)=>{
+  if(st!==sv.Status.OK)return;const k=(L||[]).find(k=>plEq(k.place_name)===plEq(x.name)&&RH.crowMeters([+k.y,+k.x],[x.lat,x.lng])<=150);if(!k)return;
+  x.addr=k.road_address_name||k.address_name||'';x.phone=k.phone||'';PLIN.set(key,[x.addr,x.phone]);if(rhNearOn()&&RHNEAR.sel===x.id)renderApt()
+ },{location:new window.kakao.maps.LatLng(x.lat,x.lng),radius:300,size:5})).catch(()=>plAsk.delete(key))
+}
+// 사진보다 먼저 보이는 줄: 주소와 전화번호, 그리고 할 수 있는 일을 한 줄로. 넘치면 옆으로 민다.
+function plActs(x,ph){
+ const go=x.lat!=null?'https://map.kakao.com/link/to/'+encodeURIComponent(String(x.name||'장소').replace(/[,/]/g,' ').slice(0,60))+','+x.lat+','+x.lng:'';
+ return (x.addr||x.phone?'<p class="plAd">'+esc([x.name==='찍은 자리'?'':x.addr,x.phone].filter(Boolean).join(' · '))+'</p>':'')+
+  '<div class="plAc"><button type="button" class="dGo" data-rhnrec="'+esc(x.id)+'">기록하기</button>'+(go?'<a href="'+esc(go)+'" target="_blank" rel="noopener noreferrer">길찾기</a>':'')+(ph?'<a href="tel:'+esc(ph)+'">전화</a>':'')+(x.no?'':'<button type="button" data-pladd="'+esc(x.id)+'">코스에 추가</button>')+'<button type="button" data-dshare="'+esc(x.id)+'">보내기</button>'+(x.addr?'<button type="button" data-rhcopy="'+esc(x.addr)+'">주소 복사</button>':'')+'</div>'
+}
 function rhNearDetail(x){
+ plInfo(x);
  const col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),ph=String(x.phone||'').replace(/[^0-9+]/g,''),vis=!!rhNearVisited(x);
  const pv=plSeen(x).slice().sort((a,b)=>a.at-b.at);
  if(pv.length)rhWeatherEnsure([RH.kstDate(pv[0].at)],null,()=>{if(rhNearOn()&&RHNEAR.sel===x.id)renderApt()});
@@ -17351,14 +17368,11 @@ function rhNearDetail(x){
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
    '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
-   plShots(x)+plSlot(x)+rhPlaceVisitHead(pv)+
+   plActs(x,ph)+plShots(x)+plSlot(x)+rhPlaceVisitHead(pv)+
    rhTripBox(x)+
-   '<div class="dBtns"><button type="button" class="dNo" data-dshare="'+esc(x.id)+'">보내기</button>'+(x.no?'':'<button type="button" class="dNo" data-pladd="'+esc(x.id)+'">코스에 추가</button>')+'<button type="button" class="dGo" data-rhnrec="'+esc(x.id)+'">기록하기</button></div>'+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
-   (x.addr||x.phone||x.dist?'<p class="rhExtLab">장소 정보'+(x.tour?'':' <small>· 카카오맵 기준</small>')+'</p>':'')+
+   (x.dist?'<p class="rhExtLab">장소 정보'+(x.tour?'':' <small>· 카카오맵 기준</small>')+'</p>':'')+
    '<div class="rhInfo">'+
-    (x.addr?'<div class="rhInfoR"><span class="rhInfoK">주소</span><b class="rhInfoV">'+esc(x.addr)+'</b><button type="button" class="rhCopy" data-rhcopy="'+esc(x.addr)+'">복사</button></div>':'')+
-    (x.phone?'<div class="rhInfoR"><span class="rhInfoK">전화</span><b class="rhInfoV">'+esc(x.phone)+'</b><a class="rhCopy" href="tel:'+esc(ph)+'">전화</a></div>':'')+
     (x.dist?'<div class="rhInfoR"><span class="rhInfoK">직선거리</span><b class="rhInfoV">'+esc(rhCenterLabel())+'에서 '+esc(RH.fmtDist(x.dist))+'</b></div>':'')+
    '</div>'+
    '<div class="mMore">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵'+(/^\d/.test(x.id)?' 사진·후기':'에서 보기')+' ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button></div>'+
@@ -19198,6 +19212,8 @@ const dcSearch=q=>kkReady().then(sv=>new Promise((ok,no)=>{const {ll}=dHere(),T=
  new sv.Places().keywordSearch(q,(L,st)=>{clearTimeout(T);if(st===sv.Status.ERROR){no(Error('fail'));return}ok(st===sv.Status.OK?L.map(x=>RH.nearFromKakao(x,ll,/^(FD6|CE7)$/.test(x.category_group_code)?x.category_group_code:'CT1')).filter(Boolean):[])},{size:10,location:new window.kakao.maps.LatLng(ll[0],ll[1])})}));
 const dcCat=x=>['food','cafe','stay','etc'].includes(x.group)?x.group:'date';
 const dcOrdName=r=>r.map(s=>(s.tm?dTm(s.tm)+' ':'')+DCK[s.c]).join(' · ');
+// 코스 수정 목록의 작은 사진. 우리 사진이 먼저이고, 없으면 관광공사 사진, 그것도 없으면 갈래 그림.
+const dEdPic=k=>{const m=dMine(k.x),p=!m&&k.x.lat!=null&&window.DateMedia?.match(k.x,DPK.pics?.[k.c]);return '<span class="dEdI'+(m||p?'':' no')+'" aria-hidden="true">'+(m?dShot(m):p?DateMedia.photo(p):esc((DCK[k.c]||'장소').slice(0,3)))+'</span>'};
 function dcEdit(){
  // 예산 코스는 화면에 보이던(실제 길로 다시 센) 시각을 그대로 옮긴다.
  const C0=dCourse(),t0=C0[0]?.b&&dTally(C0),first=C0.map(({c,x,tm,s},i)=>{const v=t0?.ok?DateBudget.clock(t0.stops[i].at):tm;return {...(s||{c,id:x.id}),...(v?{tm:v}:{})}});
@@ -19209,13 +19225,13 @@ function dcEdit(){
   return (DPK.by[S[i].c]||[]).filter(x=>!used.has(x.id)).map(x=>({x,d:at?.lat!=null?RH.crowMeters([at.lat,at.lng],[x.lat,x.lng]):x.dist})).sort((a,b)=>a.d-b.d)};
  const opened=(k,i)=>{const N=DPK.by[S[i].c]?near(i):[];return '<div class="dEdO"><div class="dEdT"><label>시간<input type="time" data-detm value="'+esc(S[i].tm||'')+'" aria-label="'+esc(k.x.name)+' 시간"></label>'+(S[i].tm?'<button type="button" data-detx>시간 삭제</button>':'')+'<button type="button" data-dedel>코스에서 제외</button></div>'+
   (N.length?'<h3>다른 '+DCK[S[i].c]+'</h3><ul>'+N.slice(0,more?40:5).map(({x,d})=>line(x,'data-deto="'+esc(x.id)+'"',(i?'앞 장소에서 ':'지금 가게에서 ')+'직선 약 '+RH.fmtDist(Math.max(10,Math.round(d/10)*10)))).join('')+'</ul>'+(!more&&N.length>5?'<button type="button" class="dEdM" data-demore>더 보기</button>':''):'')+'</div>'};
- const listHTML=()=>dcLink(S).map((k,i,L)=>'<li data-dei="'+i+'"'+(open===i?' class="on"':'')+'><div class="dEdR"><button type="button" class="dEdN" data-deopen aria-expanded="'+(open===i)+'"><i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(k.x.name)+'</b><small>'+esc([dTm(k.tm),k.x.id?dKind(k.x):k.x.lat!=null&&k.x.name!==DCK[k.c]?DCK[k.c]:'',k.m&&k.f&&L[k.f-1]?dLegSay(dLegOf(L[k.f-1].x,k.x,dWay())).split(' · ')[0]:''].filter(Boolean).join(' · ')||(k.x.off?DCK[k.c]:k.x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음'))+'</small></span><em>'+(DCR.includes(k.c)?'변경':'수정')+'</em></button><button type="button" class="dEdH" data-dehan aria-label="'+esc(k.x.name)+' 순서 옮기기, 위아래 화살표">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button></div>'+(open===i?opened(k,i):'')+'</li>').join('');
+ const listHTML=()=>dcLink(S).map((k,i,L)=>'<li data-dei="'+i+'"'+(open===i?' class="on"':'')+'><div class="dEdR"><button type="button" class="dEdN" data-deopen aria-expanded="'+(open===i)+'">'+dEdPic(k)+'<span><b>'+(i+1)+' · '+esc(k.x.name)+'</b><small>'+esc([dTm(k.tm),k.x.id?dKind(k.x):k.x.lat!=null&&k.x.name!==DCK[k.c]?DCK[k.c]:'',k.m&&k.f&&L[k.f-1]?dLegSay(dLegOf(L[k.f-1].x,k.x,dWay())).split(' · ')[0]:''].filter(Boolean).join(' · ')||(k.x.off?DCK[k.c]:k.x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음'))+'</small></span><em>'+(DCR.includes(k.c)?'변경':'수정')+'</em></button><button type="button" class="dEdH" data-dehan aria-label="'+esc(k.x.name)+' 순서 옮기기, 위아래 화살표">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button></div>'+(open===i?opened(k,i):'')+'</li>').join('');
  const routHTML=()=>{const r=dRoutine(),now=JSON.stringify(drClean([S])[0]||[]),has=r.list.findIndex(x=>JSON.stringify(x)===now);
   return (r.list.length?'<h3>저장한 순서</h3><div class="dEdC">'+r.list.map((x,i)=>'<span class="'+(i===has?'on':'')+'"><button type="button" data-derun="'+i+'" aria-pressed="'+(i===has)+'">'+esc(dcOrdName(x))+'</button><button type="button" data-derdel="'+i+'" aria-label="'+esc(dcOrdName(x))+' 삭제">×</button></span>').join('')+'</div>':'')+
    (has<0&&now!=='[]'?'<button type="button" class="dEdS" data-desave>다음에도 '+esc(JSON.parse(now).map(s=>DCK[s.c]).join(', '))+' 순서로 만들기</button>':'')};
  d.innerHTML='<div class="dEdBox"><header><button type="button" data-dex aria-label="닫기">×</button><b>코스 수정</b></header><div class="dEdB"><span class="dEdMap"><span id="dEdMap"></span></span>'+dhHTML().replace(/<div class="dBud[\s\S]*$/,'')+'<ol></ol><p class="dEdW">오른쪽 줄을 끌어 순서 변경</p><div class="dEdAdd" role="group" aria-label="추가">'+['food','cafe','date'].map(c=>'<button type="button" data-deplus="'+c+'">+ '+DCK[c]+'</button>').join('')+'<button type="button" data-defind>장소, 주소 검색</button></div><section></section></div><footer><button type="button" data-deok>이 코스로 결정</button></footer></div>';
  const ol=d.querySelector('ol'),sec=d.querySelector('section');
- const draw=()=>{ol.innerHTML=listHTML();sec.innerHTML=routHTML();d.querySelector('[data-deok]').disabled=!S.length;d.querySelectorAll('[data-deplus]').forEach(b=>{b.disabled=!(DPK.by[b.dataset.deplus]||[]).some(x=>!S.some(s=>s.id===x.id))});dMapDraw('dEdMap',dcLink(S))};
+ const draw=()=>{ol.innerHTML=listHTML();d.querySelector('.dEdW').textContent='오른쪽 줄을 끌어 순서 변경'+(ol.querySelector('.dEdI .dmPic')&&dcLink(S).some(k=>!dMine(k.x)&&k.x.lat!=null&&window.DateMedia?.match(k.x,DPK.pics?.[k.c]))?' · 사진 한국관광공사':'');sec.innerHTML=routHTML();d.querySelector('[data-deok]').disabled=!S.length;d.querySelectorAll('[data-deplus]').forEach(b=>{b.disabled=!(DPK.by[b.dataset.deplus]||[]).some(x=>!S.some(s=>s.id===x.id))});dMapDraw('dEdMap',dcLink(S))};
  const put=s=>{S.push(s);open=-1;draw();ol.lastElementChild?.scrollIntoView({block:'nearest'})};
  document.body.append(d);d.showModal();draw();
  const shut=async()=>{if(JSON.stringify(S)!==was&&!await window.X_ask('변경한 코스를 저장하지 않고 닫을까요?','닫기'))return;d.close()};
@@ -28953,6 +28969,8 @@ html[data-design] body #p-apt .dPh{display:flex;gap:10px;margin:0 -20px 0;paddin
 html[data-design] body #p-apt .dPh button:not(#_):not(#__):not(#___){display:block;width:100%;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;text-align:left;color:#243048!important}html[data-design] body #p-apt .dPh .dmPic{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;overflow:hidden}html[data-design] body #p-apt .dPh .dmPic.whole{border-radius:0}html[data-design] body #p-apt .dPh .dmPic img{display:block;width:100%;height:100%;object-fit:cover}html[data-design] body #p-apt .dPh .dmPic.whole img{object-fit:contain}html[data-design] body #p-apt .dPh b:not(#_):not(#__):not(#___){display:block;margin-top:8px;font-size:15px!important;line-height:22px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-design] body #p-apt .dLeg:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;min-height:44px!important;padding:0 0 0 42px!important;border:0!important;border-radius:0!important;background:none!important;color:#475467!important;text-align:left;font-size:14px!important;font-weight:600!important}html[data-design] body #p-apt .dLeg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .dLeg small:not(#_):not(#__):not(#___){flex:none;margin-left:8px;font-size:13px!important;font-weight:400;color:#667085;text-decoration:underline;text-underline-offset:3px}html[data-design] body #p-apt #uhome .dStops li+li{border-top:0}html[data-design] body #p-apt #uhome .dStops li{display:block}
 html[data-design] body #p-apt .dWy{margin:14px 0 6px}
+html[data-design] body .dEd .dEdI:not(#_):not(#__):not(#___){flex:none;display:grid;place-items:center;width:52px;height:52px;overflow:hidden;border-radius:10px;background:#F6F4F2;color:#667085;font-size:13px}html[data-design] body .dEd .dEdI :is(span,img):not(#_):not(#__):not(#___){display:block;width:100%;height:100%;margin:0;border-radius:0}html[data-design] body .dEd .dEdI img:not(#_):not(#__):not(#___){object-fit:contain}
+html[data-design] body #p-apt .rhNDet .plAd:not(#_):not(#__):not(#___){margin:6px 0 0;font-size:14px!important;line-height:20px;color:#475467;word-break:keep-all}html[data-design] body #p-apt .rhNDet .plAc{display:flex;gap:8px;margin:12px -20px 14px;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rhNDet .plAc::-webkit-scrollbar{display:none}html[data-design] body #p-apt .rhNDet .plAc :is(a,button):not(#_):not(#__):not(#___){display:inline-flex;flex:none;white-space:nowrap;align-items:center;min-height:40px!important;padding:0 16px!important;border:0!important;border-radius:20px!important;background:#F3F3F2!important;color:#243048!important;font-size:14px!important;font-weight:600!important;text-decoration:none}html[data-design] body #p-apt .rhNDet .plAc .dGo:not(#_):not(#__):not(#___):not(#____){background:#C9431F!important;color:#fff!important}
 html[data-design] body #p-apt .dMt label:not(#_):not(#__):not(#___){position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#F3F3F2;color:#243048;font-size:14px;font-weight:600}html[data-design] body #p-apt .dMt label span::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid #667085;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}html[data-design] body #p-apt .dMt input:not(#_):not(#__):not(#___){position:absolute;inset:0;width:100%;height:100%;min-height:0!important;margin:0;padding:0;opacity:0;cursor:pointer}html[data-design] body #p-apt .dMt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}html[data-design] body #p-apt .dMt:focus-within label{outline:2px solid #243048;outline-offset:2px}
 html[data-design] body #p-apt .dWy>div:has([data-dcar]){flex-wrap:wrap}
 html[data-design] body :is(#p-apt,dialog.dEd) .dHb:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px!important;margin:10px 0 12px;padding:10px 16px!important;border:0!important;border-radius:14px!important;background:#F6F4F2!important;color:#243048!important;text-align:left}html[data-design] body :is(#p-apt,dialog.dEd) .dHb span{min-width:0}html[data-design] body :is(#p-apt,dialog.dEd) .dHb b:not(#_):not(#__):not(#___){display:block;font-size:15px!important;line-height:22px;font-weight:700;color:#243048;word-break:keep-all}html[data-design] body :is(#p-apt,dialog.dEd) .dHb small:not(#_):not(#__):not(#___){display:block;font-size:13px!important;line-height:18px;font-weight:400;color:#667085;word-break:keep-all}html[data-design] body :is(#p-apt,dialog.dEd) .dHb em{flex:none;font-style:normal;font-size:14px;font-weight:600;color:#475467}
