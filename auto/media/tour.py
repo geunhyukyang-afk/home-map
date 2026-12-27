@@ -1,0 +1,88 @@
+"""한국관광공사 국문 관광정보(data.go.kr 15101578)에서 사진이 있는 밥집, 카페, 나들이 곳만 모은다.
+사진은 그 장소의 자료에 붙은 것만 쓰고, 공공누리 1유형과 3유형이 아니면 버린다. 하나라도 어긋나면 앞의 자료를 그대로 둔다."""
+import json,math,os,re,shutil,sys,urllib.error,urllib.parse,urllib.request
+from datetime import datetime,timedelta,timezone
+from pathlib import Path
+
+OUT=Path('app/facts/tour');KST=timezone(timedelta(hours=9))
+API='https://apis.data.go.kr/B551011/KorService2/areaBasedList2'
+KINDS={'39':'food','12':'date','14':'date'}   # 음식점, 관광지, 문화시설
+CAFE=('A05020900','FD05')                     # 카페와 찻집 갈래(옛 번호, 새 번호)
+RIGHTS={'Type1':1,'Type3':3}
+ROWS,MAX_CALLS,DAYS=1000,120,6
+
+def cell(lat,lng):
+    """0.1도 칸. 화면은 고른 자리 둘레의 칸만 받는다."""
+    return f'{math.floor(lat*10+1e-6)}_{math.floor(lng*10+1e-6)}'
+
+def row(x):
+    """[번호, 이름, 위도, 경도, 갈래, 사진 유형, 사진 주소] 또는 None."""
+    kind=KINDS.get(str(x.get('contenttypeid')));right=RIGHTS.get(x.get('cpyrhtDivCd'));name=re.sub(r'\s+',' ',str(x.get('title') or '')).strip()
+    try:lat,lng=float(x['mapy']),float(x['mapx'])
+    except (KeyError,TypeError,ValueError):return None
+    pic=re.sub('^http:','https:',str(x.get('firstimage') or ''))
+    u=urllib.parse.urlsplit(pic)
+    if not(kind and right and name and re.fullmatch(r'\d+',str(x.get('contentid'))) and 32<lat<39.5 and 124<lng<132):return None
+    if u.scheme!='https' or not(u.hostname or '').endswith('.visitkorea.or.kr') or re.search(r'[\s"\'<>]',pic):return None
+    if kind=='food' and (x.get('cat3')==CAFE[0] or str(x.get('lclsSystm2') or '').startswith(CAFE[1])):kind='cafe'
+    return [int(x['contentid']),name[:60],round(lat,5),round(lng,5),kind,right,pic]
+
+def ask(key,kind,page):
+    q=dict(serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json',arrange='Q',contentTypeId=kind,numOfRows=ROWS,pageNo=page)
+    try:
+        with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=60) as r:doc=json.loads(r.read())
+    # 오류 글에는 열쇠가 든 주소가 섞일 수 있어 번호와 종류만 남긴다.
+    except urllib.error.HTTPError as e:
+        if e.code in(401,403):raise PermissionError('활용신청이 필요하거나 아직 열리지 않음') from None
+        raise RuntimeError(f'관광 자료 {e.code}') from None
+    except (OSError,ValueError) as e:raise RuntimeError('관광 자료 '+type(e).__name__) from None
+    try:
+        head,body=doc['response']['header'],doc['response']['body']
+        if head['resultCode']!='0000':raise RuntimeError('관광 자료 응답 '+str(head['resultCode'])[:8])
+        items=(body.get('items') or {}).get('item') or []
+        return int(body['totalCount']),items if isinstance(items,list) else [items]
+    except (KeyError,TypeError,AttributeError):raise RuntimeError('관광 자료 모양이 바뀜') from None
+
+def collect(key,ask=ask):
+    rows,seen,calls={},0,0
+    for kind in KINDS:
+        page,got=1,0
+        while True:
+            calls+=1
+            if calls>MAX_CALLS:raise RuntimeError('조회 횟수가 예상보다 많아 멈춤')
+            total,items=ask(key,kind,page);got+=len(items)
+            for x in items:
+                r=row(x)
+                if r:rows[r[0]]=r
+            if got>=total:break
+            if not items:raise RuntimeError('관광 자료가 중간에 끊김')
+            page+=1
+        seen+=got
+    return rows,seen
+
+def save(rows,out=OUT,today=None):
+    before=0
+    try:before=json.loads((out/'index.json').read_text())['total']
+    except (OSError,ValueError,KeyError):pass
+    if not rows or len(rows)<before*.7:raise RuntimeError(f'사진이 있는 곳이 너무 적음({before} → {len(rows)})')
+    cells={}
+    for r in sorted(rows.values()):cells.setdefault(cell(r[2],r[3]),[]).append(r)
+    tmp=out.with_name(out.name+'.tmp');shutil.rmtree(tmp,ignore_errors=True);tmp.mkdir(parents=True)
+    dump=lambda f,d:(tmp/f).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
+    for k,L in cells.items():dump(k+'.json',L)
+    dump('index.json',dict(asOf=today or datetime.now(KST).date().isoformat(),total=len(rows),cells=sorted(cells),source='한국관광공사 국문 관광정보 서비스',license='이용허락범위 제한 없음, 사진은 공공누리 1유형과 3유형',url='https://www.data.go.kr/data/15101578/openapi.do'))
+    shutil.rmtree(out,ignore_errors=True);tmp.rename(out)
+
+def fresh(out=OUT,now=None):
+    try:return ((now or datetime.now(KST)).date()-datetime.fromisoformat(json.loads((out/'index.json').read_text())['asOf']).date()).days<DAYS
+    except (OSError,ValueError,KeyError):return False
+
+def main():
+    key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
+    if not key:return print('열쇠가 없어 건너뜀')
+    if fresh():return print('받은 지 엿새가 안 되어 건너뜀')
+    try:rows,seen=collect(key)
+    except PermissionError as e:return print('::notice::관광 자료:',e)
+    save(rows);print('살펴본 곳',seen,'· 사진을 쓸 수 있는 곳',len(rows))
+
+if __name__=='__main__':main()

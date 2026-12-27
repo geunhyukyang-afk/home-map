@@ -1,0 +1,62 @@
+name: 데이트 사진과 영상 수집
+on:
+  schedule:
+    - cron: '23 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: date-media
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 -m unittest auto/media/test_media.py
+      - name: 관광공사 사진 (엿새마다)
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/media/tour.py
+      - name: 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d app/facts/tour ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts/tour
+          git diff --cached --quiet && exit 0
+          git commit -qm '관광공사 사진 자료 갱신'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+          done
+          exit 1
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 -m unittest auto/media/test_media.py
+      # 유튜브 자료는 30일 넘게 둘 수 없다. clips 가지에는 언제나 마지막 것 하나만 둔다.
+      - name: 유튜브 맛집 영상
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/clips && cd /tmp/clips && git init -q -b clips
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          gh auth setup-git
+          had=
+          if git ls-remote --exit-code origin refs/heads/clips >/dev/null; then had=1; git fetch -q --depth 1 origin clips && git show FETCH_HEAD:clips.json > clips.json; fi
+          [ -n "$had" ] || [ -n "$YOUTUBE_KEY" ] || { echo '열쇠가 없어 건너뜀'; exit 0; }
+          (cd "$GITHUB_WORKSPACE" && python3 auto/media/clips.py /tmp/clips/clips.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add clips.json && git commit -qm '유튜브 맛집 영상 찾기 결과'
+          git push -q --force origin clips

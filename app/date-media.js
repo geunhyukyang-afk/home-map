@@ -1,0 +1,90 @@
+// app/date-media.js — 데이트 첫 화면의 장소 사진(한국관광공사)과 동네 맛집 영상(유튜브)
+// 사진은 그 장소의 자료에 붙은 것만 그 장소 이름과 함께 보인다. 맞는 사진이 없으면 비워 둔다.
+// 3유형 사진은 바꾸면 안 되므로 자르지 않는다. 영상은 유튜브가 준 차례 그대로 따로 보인다.
+// 브라우저에서는 window.DateMedia, Node 시험에서는 require()로 쓴다.
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else if (root) root.DateMedia = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+
+  const TOUR = 'facts/tour/', CLIPS = 'https://raw.githubusercontent.com/geunhyukyang-afk/home-map/clips/clips.json';
+  const KEEP = 30 * 86400, NEAR = 5000, SAME = 150;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const deg = Math.PI / 180;
+  const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos((a[0] + b[0]) / 2 * deg));
+  const cell = (lat, lng) => Math.floor(lat * 10 + 1e-6) + '_' + Math.floor(lng * 10 + 1e-6);
+
+  // 고른 자리에서 5km 안에 걸치는 칸.
+  function cellsNear(ll) {
+    const y = NEAR / 111195, x = y / Math.cos(ll[0] * deg);
+    return [...new Set([-y, 0, y].flatMap(a => [-x, 0, x].map(b => cell(ll[0] + a, ll[1] + b))))];
+  }
+  function toPlace(r) {
+    return Array.isArray(r) && r[1] && (r[5] === 1 || r[5] === 3) && /^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\/[^\s"'<>]+$/i.test(r[6] || '')
+      ? { id: 't' + r[0], name: r[1], lat: +r[2], lng: +r[3], kind: r[4], whole: r[5] === 3, pic: r[6] } : null;
+  }
+
+  const kept = new Map();
+  function json(url) {
+    if (!kept.has(url)) kept.set(url, root.fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => { kept.delete(url); return null; }));
+    return kept.get(url);
+  }
+  // 가까운 차례로 { food:[], cafe:[], date:[] }. 자료가 없으면 모두 빈 줄.
+  async function places(ll) {
+    const out = { food: [], cafe: [], date: [] };
+    if (!Array.isArray(ll) || !ll.every(Number.isFinite)) return out;
+    const index = await json(TOUR + 'index.json'), has = new Set(index?.cells || []);
+    const all = await Promise.all(cellsNear(ll).filter(c => has.has(c)).map(c => json(TOUR + c + '.json')));
+    for (const r of all.flat()) {
+      const p = toPlace(r); if (!p || !out[p.kind]) continue;
+      p.dist = Math.round(metres(ll, [p.lat, p.lng]));
+      if (p.dist <= NEAR) out[p.kind].push(p);
+    }
+    for (const L of Object.values(out)) L.sort((a, b) => a.dist - b.dist);
+    return out;
+  }
+
+  // 다른 곳에서 찾은 가게와 이름이 똑같고 150m 안일 때만 그 가게 사진으로 본다. 하나로 정해지지 않으면 없는 것으로 친다.
+  const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[^0-9a-z가-힣]/g, '');
+  function match(x, list) {
+    const n = plain(x?.name); if (!n) return null;
+    const hit = (list || []).filter(p => plain(p.name) === n && metres([+x.lat, +x.lng], [p.lat, p.lng]) <= SAME);
+    return hit.length === 1 ? hit[0] : null;
+  }
+
+  const mapUrl = p => 'https://map.kakao.com/link/map/' + encodeURIComponent(p.name.replace(/,/g, ' ')) + ',' + p.lat + ',' + p.lng;
+  // 사진이 안 열리면 카드를 통째로 감춘다. 다른 사진으로 메우지 않는다.
+  const photo = p => '<span class="dmPic' + (p.whole ? ' whole' : '') + '"><img src="' + esc(p.pic) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="(this.closest(\'.dmCard\')||this.parentNode).hidden=true"></span>';
+  function placesHTML(title, list) {
+    return list?.length ? '<section class="dmRow"><h2 class="dmH">' + esc(title) + '</h2><div class="dmRail">' + list.map(p =>
+      '<a class="dmCard" href="' + esc(mapUrl(p)) + '" target="_blank" rel="noopener noreferrer">' + photo(p) + '<b>' + esc(p.name) + '</b></a>').join('') +
+      '</div><p class="dmBy">사진 <a href="https://korean.visitkorea.or.kr" target="_blank" rel="noopener noreferrer">한국관광공사</a></p></section>' : '';
+  }
+
+  // key는 이름난 곳 이름이나 시군구 번호. 30일이 지난 결과는 보이지 않는다.
+  function readClips(doc, key, now) {
+    const v = doc && Object.prototype.hasOwnProperty.call(doc, key) ? doc[key] : null;
+    if (!v || !(now / 1000 - v.at < KEEP)) return { name: '', list: [] };
+    return { name: String(v.n || ''), list: (v.v || []).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x?.[0] || '') && x[1]).map(([id, title, by]) => ({ id, title, by: by || '' })) };
+  }
+  const clips = async key => readClips(key ? await json(CLIPS) : null, String(key || ''), Date.now());
+  const searchUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' 맛집');
+  // 재생은 share-in.js가 맡는다(.siPlay). 받아 둔 영상이 없으면 유튜브로 가는 단추만 보인다.
+  function clipsHTML(name, list) {
+    if (!name) return '';
+    return '<section class="dmRow"><h2 class="dmH">' + esc(name) + ' 맛집 영상</h2>' + (list?.length ? '<div class="dmRail">' + list.map(c =>
+      '<div class="dmClip"><button type="button" class="siPlay" data-si="https://www.youtube.com/watch?v=' + esc(c.id) + '" aria-label="' + esc(c.title) + ' 재생"><img src="https://i.ytimg.com/vi/' + esc(c.id) + '/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"></button><b>▶ ' + esc(c.title) + '</b><small>' + esc(c.by) + '</small></div>').join('') + '</div>' : '') +
+      '<p class="dmBy"><a href="' + esc(searchUrl(name)) + '" target="_blank" rel="noopener noreferrer">유튜브에서 ' + (list?.length ? '더 ' : '') + '보기 ↗</a></p></section>';
+  }
+
+  const CSS = '.dmRow{margin:32px 0 0}.dmH{margin:0 20px 8px;font-size:20px;font-weight:800;color:#243048}' +
+    '.dmRail{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none}.dmRail::-webkit-scrollbar{display:none}' +
+    '.dmCard{flex:none;width:240px;color:#243048;text-decoration:none}.dmCard[hidden]{display:none}.dmPic{display:block;height:180px;border-radius:14px;overflow:hidden;background:#EFEAE2}.dmPic img{display:block;width:100%;height:100%;object-fit:cover}.dmPic.whole{border-radius:0}.dmPic.whole img{object-fit:contain}' +
+    '.dmCard b,.dmClip b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:16px;font-weight:700;line-height:1.4;color:#243048;overflow-wrap:anywhere}' +
+    '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#667085}' +
+    '.dmBy{margin:8px 20px 0;font-size:13px;color:#667085}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
+
+  return { places, match, placesHTML, photo, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
+});
