@@ -29,8 +29,9 @@ function state(c,uid,members,since=0){
   if(M.every(u=>ok[u]===true))return 'open';
   return ok[uid]===true?'wait':'ask';
 }
-const postOf=(c,uid,now)=>({rt:c.rt??0,pid:pidOf(c),pk:pidOf(c)?pidOf(c)+'_'+now:'',uid,text:String(c.text||''),place:placeOf(c),pics:c.pics||[],on:now,uo:uid+'_'+now,cat:String(c.fd||'').slice(0,20)});
-const shown=(L,walls,fo,only)=>L.filter(p=>p.on>0&&p.pics?.length&&!walls.has(p.uid)&&(!only||fo.has(p.uid)));
+// 코스의 장소와 글은 가게 기록에만 있다. 있으면 기록 그대로 싣는다(서버 규칙이 같은지 본다).
+const postOf=(c,uid,now)=>({...(Array.isArray(c.stops)&&c.stops.length?{stops:c.stops}:{}),rt:c.rt??0,pid:pidOf(c),pk:pidOf(c)?pidOf(c)+'_'+now:'',uid,text:String(c.text||''),place:placeOf(c),pics:c.pics||[],on:now,uo:uid+'_'+now,cat:String(c.fd||'').slice(0,20)});
+const shown=(L,walls,fo,only,hid)=>L.filter(p=>p.on>0&&!hid?.has(p.id)&&p.pics?.length&&!walls.has(p.uid)&&(!only||fo.has(p.uid)));
 const merge=(a,b)=>[...new Map([...a,...b].map(p=>[p.id,p])).values()].sort((x,y)=>y.on-x.on);
 
 // 서버와 주고받는 일. now()는 이 계정이 그대로일 때만 값을 준다.
@@ -69,10 +70,11 @@ function server(fdb,now,stamp){
       for(let i=8;i<list.length;i+=8){const b=fdb.batch();for(let k=i;k<list.length&&k<i+8;k++)put(b,k);await b.commit()}
     },
     drop,
-    async flag(id,why){const u=at().uid,w=fdb.batch();w.set(fdb.doc('flags/'+id+'_'+u),{by:u,post:id,why:String(why||'').slice(0,200),at:stamp()});w.update(fdb.doc('posts/'+id),{on:0,uo:'',pk:''});await w.commit()},
+    // k가 now(개인 정보나 몸이 드러남)면 모두에게 바로 가리고, etc면 신고한 사람에게만 안 보인다.
+    async flag(id,k,why){const u=at().uid,w=fdb.batch();w.set(fdb.doc('flags/'+id+'_'+u),{by:u,post:id,k,why:String(why||'').slice(0,200),at:stamp()});if(k==='now')w.update(fdb.doc('posts/'+id),{on:0,uo:'',pk:''});await w.commit()},
     follow:(to,on)=>{const u=at().uid,r=fdb.doc('follows/'+u+'_'+to);return on?r.set({by:u,to,at:stamp()}):r.delete()},
     wall:async(to)=>{const u=at().uid,w=fdb.batch();w.set(fdb.doc('walls/'+u+'_'+to),{by:u,to,at:stamp()});w.delete(fdb.doc('follows/'+u+'_'+to));w.delete(fdb.doc('follows/'+to+'_'+u));await w.commit()},
-    ties:async()=>{const u=at().uid,[f,b]=await Promise.all([fdb.collection('follows').where('by','==',u).get(),fdb.collection('walls').where('by','==',u).get()]);return{fo:new Set(rows(f).map(x=>x.to)),walls:new Set(rows(b).map(x=>x.to))}},
+    ties:async()=>{const u=at().uid,[f,b,g]=await Promise.all([fdb.collection('follows').where('by','==',u).get(),fdb.collection('walls').where('by','==',u).get(),fdb.collection('flags').where('by','==',u).get()]);return{hid:new Set(rows(g).map(x=>x.post)),fo:new Set(rows(f).map(x=>x.to)),walls:new Set(rows(b).map(x=>x.to))}},
     // 연결을 끊거나 탈퇴할 때: 내 글과, 내가 좋다고 한 상대 글을 먼저 내린다.
     async close(comments,quit){
       const u=at().uid,mine=await this.mine();
@@ -91,15 +93,15 @@ function server(fdb,now,stamp){
 
 // 화면. x는 앱이 빌려주는 것: esc, me, members, comments, toast, ask, draw, on(둘러보기를 보는 중인지)
 function view(sv,x){
-  const S={uid:'',seg:'all',list:[],fol:[],end:false,busy:false,err:false,fo:new Set(),walls:new Set(),nick:null,mine:null,ready:false,put:new Set()};
-  const e=s=>x.esc(String(s??'')),fresh=()=>{if(S.uid!==x.me())Object.assign(S,{uid:x.me(),seg:'all',list:[],fol:[],end:false,busy:false,err:false,fo:new Set(),walls:new Set(),nick:null,mine:null,ready:false,put:new Set()})};
+  const S={uid:'',seg:'all',list:[],fol:[],end:false,busy:false,err:false,fo:new Set(),walls:new Set(),hid:new Set(),nick:null,mine:null,ready:false,put:new Set()};
+  const e=s=>x.esc(String(s??'')),fresh=()=>{if(S.uid!==x.me())Object.assign(S,{uid:x.me(),seg:'all',list:[],fol:[],end:false,busy:false,err:false,fo:new Set(),walls:new Set(),hid:new Set(),nick:null,mine:null,ready:false,put:new Set()})};
   const names=new Map(),say=t=>x.toast(t),fail=()=>say('잠시 뒤 다시 눌러 주세요.');
-  const L=()=>shown(S.seg==='fo'?S.fol:S.list,S.walls,S.fo,S.seg==='fo');
+  const L=()=>shown(S.seg==='fo'?S.fol:S.list,S.walls,S.fo,S.seg==='fo',S.hid);
   async function load(more){
     fresh();if(S.busy||!S.uid||navigator.onLine===false&&!(S.err=true))return;
     const u=S.uid;S.busy=true;S.err=false;
     try{
-      if(!S.ready){const t=await sv.ties();if(u!==x.me())return;S.fo=t.fo;S.walls=t.walls;S.ready=true}
+      if(!S.ready){const t=await sv.ties();if(u!==x.me())return;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
       if(S.seg==='fo'){const r=await Promise.all([...S.fo].slice(0,FOMAX).map(sv.of));if(u!==x.me())return;S.fol=merge([],r.flat())}
       else{const r=await sv.page(more&&S.list.length?S.list.at(-1).on:0);if(u!==x.me())return;S.list=merge(more?S.list:[],r);S.end=r.length<PAGE}
       await Promise.all([...new Set(L().map(p=>p.uid))].filter(i=>!names.has(i)).map(i=>sv.nick(i).then(n=>names.set(i,n||'별명 없음'),()=>{})));
@@ -145,6 +147,14 @@ function view(sv,x){
     d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-ofx]'))d.close()});d.onclose=()=>{d.remove();if(x.on())x.draw()};
     document.body.append(d);d.showModal();fill(d)
   }
+  // 신고하는 까닭. 앞의 둘은 모두에게 바로 가린다.
+  const WHY=[['now','개인 정보가 보여요'],['now','몸이 드러난 사진이에요'],['etc','광고나 도배예요'],['etc','욕설이나 괴롭힘이에요'],['etc','다른 문제가 있어요']];
+  const whyAsk=()=>new Promise(done=>{
+    const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
+    d.innerHTML='<h2>무엇이 문제인가요?</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">그만두기</button>';
+    let v=null;d.onclick=e=>{const b=e.target.closest('button');if(b){v=WHY[b.dataset.w]||null;d.close()}else if(e.target===d)d.close()};
+    d.onclose=()=>{d.remove();done(v)};document.body.append(d);d.showModal()
+  });
   // 처음 공개할 때 한 번 별명을 정하고, 무엇이 보이는지 확인한다.
   async function agree(c){
     fresh();const u=S.uid;
@@ -152,7 +162,7 @@ function view(sv,x){
     const two=x.members().length>1,ask=c.uid!==u;
     const r=await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
-      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요.</p>'+
+      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요. 이름과 집은 보이지 않아요.</p>'+
         (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
         '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';
@@ -181,9 +191,9 @@ function view(sv,x){
   async function spot(el){
     const id=el.dataset.ofplace;if(!/^\d{3,15}$/.test(id))return;fresh();const u=S.uid;
     try{
-      if(!S.ready){const t=await sv.ties();if(u!==x.me())return;S.fo=t.fo;S.walls=t.walls;S.ready=true}
+      if(!S.ready){const t=await sv.ties();if(u!==x.me())return;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
       if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
-      const T=tally(await spots.get(id),S.walls);if(!T.n||u!==x.me()||!el.isConnected)return;
+      const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);if(!T.n||u!==x.me()||!el.isConnected)return;
       const top=T.rows.slice(0,3);await Promise.all(top.map(p=>names.has(p.uid)?0:sv.nick(p.uid).then(n=>names.set(p.uid,n||'별명 없음'),()=>{})));
       el.innerHTML='<h3>우리터 평점 <b><i aria-hidden="true">★</i>'+T.avg+'</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>★'+rateOf(p)+'</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
     }catch{}
@@ -200,8 +210,8 @@ function view(sv,x){
       return}
     if(k==='fo'){const u=t.dataset.u,on=!S.fo.has(u);t.disabled=true;
       try{await sv.follow(u,on);on?S.fo.add(u):S.fo.delete(u);document.querySelectorAll('.ofFo').forEach(b=>{if(b.dataset.u===u){b.setAttribute('aria-pressed',on);b.textContent=on?'팔로잉':'팔로우'}})}catch{fail()}t.disabled=false;return}
-    if(k==='flag'){if(!await x.ask('이 글을 신고할까요? 신고하면 바로 가려지고 관리자가 확인해요.','신고'))return;
-      try{await sv.flag(id,'');[S.list,S.fol].forEach(z=>z.forEach(p=>{if(p.id===id)p.on=0}));t.closest('article')?.remove();say('신고했어요')}catch{fail()}return}
+    if(k==='flag'){const w=await whyAsk();if(!w)return;
+      try{await sv.flag(id,w[0],w[1]);S.hid.add(id);t.closest('article')?.remove();say('신고했어요')}catch{fail()}return}
     if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 안 볼까요? 서로 팔로우도 끊겨요.','안 보기'))return;
       try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('이제 안 보여요')}catch{fail()}}
   }
