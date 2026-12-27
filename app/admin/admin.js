@@ -924,23 +924,26 @@ async function shops(id,box,ok){
  const run=async(f,ask,done)=>{
   if(saving||!confirm(ask))return;const seq=epoch;busy(true);
   try{await timed(f(tx=>{if(audited)tx.set(db.collection('audit').doc(),entry(done))}),30000);if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
-  catch(e){if(seq===epoch)message(e.message==='changed'?'그 사이 신청이 바뀌었습니다. 새로고침 후 확인하세요.':e.message==='owner'||e.message==='proof'?'지금 등록한 사람과 신청한 사람이 다릅니다. 사장님 확인이 필요합니다.':'저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
+  catch(e){if(seq===epoch)message(e.message==='changed'?'그 사이 신청이 바뀌었습니다. 새로고침 후 확인하세요.':e.message==='owner'||e.message==='proof'?'지금 등록한 사람과 신청한 사람이 다르거나 서류가 모자랍니다. 돌려보내 주세요.':e.message==='own'?'사진 사용 확인이 없는 신청입니다. 돌려보내 주세요.':'저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
  };
  box.append(el('h2','확인할 신청 '+L.length+'건'));
  for(const r of L){
-  const c=el('div','','box'),was=live.get(r.pid),same=was?.by===r.uid,name=String(r.name||'이름 없음');
-  c.append(el('h2',name),el('p',[r.off?'내려 달라는 신청':same?'이미 확인한 사장님의 수정':'새 등록',r.addr,label(r.uid),when(r.at)].filter(Boolean).join(' · ')));
-  if(was&&!same)c.append(el('p','다른 계정이 이미 등록한 가게입니다. 승인하면 이 계정으로 바뀝니다.','warn'));
+  const c=el('div','','box'),was=live.get(r.pid),type=ShopInfo.typeOf(r.info?.type),T=ShopInfo.TYPES[type],same=was?.by===r.uid&&ShopInfo.typeOf(was.info?.type)===type,name=String(r.name||'이름 없음');
+  c.append(el('h2',name),el('p',[r.off?'내려 달라는 신청':same?'이미 확인한 사장님의 수정':was?.by===r.uid?'업종을 바꾼 사장님':'새 등록',r.off?'':T.name,r.addr,label(r.uid),when(r.at)].filter(Boolean).join(' · ')));
+  if(was&&was.by!==r.uid)c.append(el('p','다른 계정이 이미 등록한 가게입니다. 승인하면 이 계정으로 바뀝니다.','warn'));
   c.append(out('https://place.map.kakao.com/'+encodeURIComponent(r.pid),'카카오맵에서 가게 보기'));
   if(r.off){acts(c,['앱에서 내리기',()=>run(log=>K.remove(r.pid,r,log),name+' 정보를 앱에서 내릴까요?','가게 정보 내림'),true]);box.append(c);continue}
   if(r.proof){
    c.append(out('https://www.hometax.go.kr','홈택스에서 사업자 상태 조회'),el('p','사업자등록번호 '+ShopInfo.bnoText(String(r.proof.bno||''))));
-   const b=el('button','사업자등록증 보기');b.type='button';b.onclick=async()=>{b.disabled=true;try{const d=await timed(K.proof(r),30000);if(!d)throw 0;const i=el('img','');i.src=d;i.alt='사업자등록증';i.style.cssText='display:block;max-width:100%;border-radius:8px';b.replaceWith(i)}catch{b.disabled=false;message('사진을 불러오지 못했습니다. 다시 눌러 주세요.',true)}};c.append(b)
+   for(const k of T.docs){const n=ShopInfo.DOCS[k];if(!r.proof.docs?.includes?.(k)){c.append(el('p',n+' 사진이 없습니다.','warn'));continue}
+   const b=el('button',n+' 보기');b.type='button';b.style.marginRight='8px';b.onclick=async()=>{b.disabled=true;try{const d=await timed(K.proof(r,k),30000);if(!d)throw 0;const i=el('img','');i.src=d;i.alt=n;i.style.cssText='display:block;max-width:100%;border-radius:8px';b.replaceWith(i)}catch{b.disabled=false;message('사진을 불러오지 못했습니다. 다시 눌러 주세요.',true)}};c.append(b)}
   }
+  // 자격증만으로는 중개업을 할 수 없어, 등록번호로 영업 중인 중개사무소인지 본다.
+  if(type==='home')c.append(el('p','중개사무소 등록번호 '+(ShopInfo.regNo(r.info?.reg)||'없음')),out('https://land.seoul.go.kr/land/broker/brokerInfo.do','서울 중개업소 조회'),out('https://www.vworld.kr','전국 중개업소 조회 (브이월드)'));
   const at=el('div','');at.append(el('p','사진을 불러오는 중입니다.'));c.append(at);let pics=null;
   const why=el('input','');why.maxLength=200;why.placeholder='돌려보내는 까닭 (사장님에게 보입니다)';why.setAttribute('aria-label','돌려보내는 까닭');why.style.cssText='width:100%;margin-top:12px';c.append(why);
   acts(c,['돌려보내기',()=>{if(!why.value.trim()){message('돌려보내는 까닭을 적어 주세요.',true);why.focus();return}run(log=>K.refuse(r,why.value,log),name+' 신청을 돌려보낼까요?','가게 신청 돌려보냄')}],
-   ['앱에 올리기',()=>{if(!pics){message('사진을 아직 다 불러오지 못했습니다.',true);return}run(log=>K.approve(r,pics,log),(same?'':'상호, 주소, 등록번호가 맞는지 확인했나요? ')+name+' 정보를 앱에 올릴까요?','가게 정보 올림')},true]);
+   ['앱에 올리기',()=>{if(!pics){message('사진을 아직 다 불러오지 못했습니다.',true);return}run(log=>K.approve(r,pics,log),(same?'':'서류의 상호, 주소, 번호가 맞는지 확인했나요? ')+name+' 정보를 앱에 올릴까요?','가게 정보 올림')},true]);
   timed(K.pics(r),30000).then(P=>{if(P.length<(r.pics||0))throw 0;pics=P;at.replaceChildren(view({info:r.info,pics:P,at:r.at}))},()=>at.replaceChildren(el('p','사진을 불러오지 못했습니다. 새로고침해 주세요.','warn')));
   box.append(c)
  }
@@ -950,7 +953,7 @@ async function shops(id,box,ok){
   const m=el('details','');m.append(el('summary','올린 내용 보기'),view(d));c.append(m);
   acts(c,['앱에서 내리기',()=>run(log=>K.remove(p,null,log),d.name+' 정보를 앱에서 내릴까요?','가게 정보 내림')]);box.append(c)
  }
- message(ok||'올리거나 돌려보내면 사업자등록번호와 등록증 사진은 바로 지워집니다.')
+ message(ok||'올리거나 돌려보내면 사업자등록번호와 서류 사진은 바로 지워집니다. 사진 도용 신고는 고객 문의로 옵니다.')
 }
 const panels={shops,posts,members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
 
