@@ -7,9 +7,8 @@ test('종류 단추가 지도 위에 있어도 고른 표시가 바뀐다', () =
   A.ok(!html.includes("document.querySelectorAll('#rhSheetIn [data-rhncat]')"));
 });
 test('고른 곳이 없어도 지도부터 보이고, 처음 펴는 자리는 사람에게서 짐작하지 않는다', () => {
-  A.ok(html.includes("src:'start',name:'서울시청'"));
-  A.ok(!/PRO\.|wll|comments/.test(cut('const RHWIDE=', 'let RHFQ')));
-  A.ok(!cut('function rhCenterSync(){', 'function rhCenterLabel(){').includes('RHWIDE'));
+  A.ok(!/PRO\.|wll|comments|PLACES/.test(cut('const dStart=', 'const dHere=')));
+  A.ok(!cut('function rhCenterSync(){', 'function rhCenterLabel(){').includes('dStart'));
 });
 test('찾은 결과는 저장하지 않고, 화면에 넣을 때 글자를 걸러 넣는다', () => {
   const f = cut("let RHFQ=''", '// 화면을 열 때는 위치를 묻지');
