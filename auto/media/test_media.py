@@ -1,5 +1,6 @@
-import json,tempfile,unittest
+import io,json,tempfile,unittest,urllib.error
 from pathlib import Path
+from unittest import mock
 if __package__:from . import clips,tour
 else:import clips,tour
 X=dict(contentid='7',contenttypeid='39',title=' 가게  하나 ',mapx='127.0374',mapy='37.5444',cpyrhtDivCd='Type3',firstimage='http://tong.visitkorea.or.kr/cms/a.jpg',cat3='A05020100')
@@ -14,6 +15,12 @@ class Tour(unittest.TestCase):
         two=lambda key,kind,page:(2,[dict(X,contentid=kind+str(page),contenttypeid=kind)])
         rows,seen=tour.collect('k',two);self.assertEqual((len(rows),seen),(6,6))
         with self.assertRaises(RuntimeError):tour.collect('k',lambda *a:(2,[]))
+    def test_retry_but_not_when_refused(self):
+        good=io.BytesIO(json.dumps({'response':{'header':{'resultCode':'0000'},'body':{'totalCount':0,'items':''}}}).encode())
+        with mock.patch.object(tour.time,'sleep'),mock.patch.object(tour.urllib.request,'urlopen',side_effect=[urllib.error.URLError('x'),good]):self.assertEqual(tour.ask('k','39',1),(0,[]))
+        with mock.patch.object(tour.urllib.request,'urlopen',side_effect=[urllib.error.HTTPError('u',403,'',{},None)]) as m:
+            with self.assertRaises(PermissionError):tour.ask('k','39',1)
+            self.assertEqual(m.call_count,1)
     def test_save_keeps_last_good(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'tour';rows={i:[i,'가',37.54,127.03,'food',1,'https://a.visitkorea.or.kr/a.jpg'] for i in range(10)}
