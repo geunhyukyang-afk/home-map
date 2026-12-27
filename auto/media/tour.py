@@ -27,18 +27,18 @@ def row(x):
     if kind=='food' and (x.get('cat3')==CAFE[0] or str(x.get('lclsSystm2') or '').startswith(CAFE[1])):kind='cafe'
     return [int(x['contentid']),name[:60],round(lat,5),round(lng,5),kind,right,pic]
 
-def ask(key,kind,page,tries=4):
+def ask(key,kind,page,tries=3):
     q=dict(serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json',arrange='Q',contentTypeId=kind,numOfRows=ROWS,pageNo=page)
     for i in range(tries):
         try:
-            with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=45) as r:doc=json.loads(r.read());break
+            with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=30) as r:doc=json.loads(r.read());break
         # 오류 글에는 열쇠가 든 주소가 섞일 수 있어 번호와 종류만 남긴다.
         except urllib.error.HTTPError as e:
             if e.code in(401,403):raise PermissionError('활용신청이 필요하거나 아직 열리지 않음') from None
             why=str(e.code)
         except (OSError,ValueError) as e:why=type(e).__name__+' '+type(getattr(e,'reason',None)).__name__
-        # 이 서버는 가끔 연결을 받지 않는다. 조금 쉬었다가 다시 묻는다.
-        if i==tries-1:raise RuntimeError('관광 자료 '+why)
+        # 깃허브의 어떤 컴퓨터에서는 이 서버에 닿지 않는다. 몇 번 묻고 안 되면 다음 차례의 다른 컴퓨터에 맡긴다.
+        if i==tries-1:raise (ConnectionError if 'Timeout' in why or 'URLError' in why else RuntimeError)('관광 자료 '+why)
         time.sleep(5*(i+1))
     try:
         head,body=doc['response']['header'],doc['response']['body']
@@ -86,7 +86,7 @@ def main():
     if not key:return print('열쇠가 없어 건너뜀')
     if fresh():return print('받은 지 엿새가 안 되어 건너뜀')
     try:rows,seen=collect(key)
-    except PermissionError as e:return print('::notice::관광 자료:',e)
+    except (PermissionError,ConnectionError) as e:return print('::warning::이번에는 받지 못함, 앞의 자료를 그대로 둠:',e)
     save(rows);print('살펴본 곳',seen,'· 사진을 쓸 수 있는 곳',len(rows))
 
 if __name__=='__main__':main()

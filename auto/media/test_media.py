@@ -21,6 +21,9 @@ class Tour(unittest.TestCase):
         with mock.patch.object(tour.urllib.request,'urlopen',side_effect=[urllib.error.HTTPError('u',403,'',{},None)]) as m:
             with self.assertRaises(PermissionError):tour.ask('k','39',1)
             self.assertEqual(m.call_count,1)
+    def test_unreachable_waits_for_next_turn(self):
+        with mock.patch.object(tour.time,'sleep'),mock.patch.object(tour.urllib.request,'urlopen',side_effect=urllib.error.URLError(TimeoutError())):
+            with self.assertRaises(ConnectionError):tour.ask('k','39',1)
     def test_save_keeps_last_good(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'tour';rows={i:[i,'가',37.54,127.03,'food',1,'https://a.visitkorea.or.kr/a.jpg'] for i in range(10)}
