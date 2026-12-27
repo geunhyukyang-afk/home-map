@@ -4036,7 +4036,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.634.7c1e94b05ad3';
+  const installed='v105.635.9b2f60e47c1d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9127,7 +9127,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.634';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.635';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16002,7 +16002,7 @@ function gdItem(id,note=''){
  const k=gdKey(),r=gdRows(k).find(x=>x.id===id);if(!r)return;
  const a=AGD==='buy'?APT.find(x=>x.id===chosenId()):null,p=peerOf(),m=r.m,opt=[['','아직'],[me,'내가'],[p,esc(nm(p))],['both','둘이']];
  const auto=HMDeal.flat([{...r.s,subs:[r.x]}],{},{...gdLoc(k),m:{}},planToday())[0].due;
- gdPage(r.x.t,'<p class="gdLead">'+X_tail(r.x.d,window.HMTerms?.pick(r.x.t))+'</p>'+(r.x.list?'<ul class="gdDoc">'+r.x.list.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nt">'+(r.x.tail||'은행과 상황에 따라 달라요. 상담 때 안내받은 목록을 메모해 두세요.')+'</p>':'')+(r.x.more||[]).map(t=>'<p class="gdLead">'+t+'</p>').join('')+gdAct(r.x,a)+
+ gdPage(r.x.t,'<p class="gdLead">'+X_tail(r.x.d,window.HMTerms?.pick(r.x.t))+'</p>'+(r.x.list?'<ul class="gdDoc">'+r.x.list.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nt">'+(r.x.tail||'은행과 상황에 따라 달라요. 상담 때 안내받은 목록을 메모해 두세요.')+'</p>':'')+(r.x.more||[]).map(t=>'<p class="gdLead">'+t+'</p>').join('')+(r.x.v?'<div class="rhLk gdVid"><button type="button" class="siPlay" data-si="'+esc(r.x.v[0])+'">▶ '+r.x.v[1]+'</button></div><p class="nt">'+r.x.v[2]+' 영상 · '+r.x.v[3]+' · '+r.x.v[4]+'</p>':'')+gdAct(r.x,a)+
   '<form><fieldset class="gdPick"><legend>진행 상태</legend>'+[['','시작 전'],['ing','하는 중'],['ok','끝났어요']].map(([v,t])=>'<label><input type="radio" name="s" value="'+v+'"'+((r.done?'ok':r.ing?'ing':'')===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>'+
   (p?'<fieldset class="gdPick"><legend>담당</legend>'+opt.map(([v,t])=>'<label><input type="radio" name="w" value="'+esc(v)+'"'+((m.w||'')===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>':'')+
   (id==='money.home'?'<input type="hidden" name="d" value="'+esc(m.d||'')+'"><p class="nt">'+(m.d?'계약 종료일은 '+gdMD(m.d)+'이에요.':'종료일을 입력하면 집주인에게 알릴 때가 나와요.'):'<label class="gdF"><span>마감일</span><input type="date" name="d" value="'+esc(m.d||'')+'"></label>'+
@@ -26789,7 +26789,7 @@ html[data-design] body .gdThen,html[data-design] body .gdBankRow{display:flex;al
 html[data-design] body .gdBankRow{margin:0 0 8px;padding:10px 16px;border-radius:20px;background:#fff;box-shadow:0 2px 8px rgba(25,31,40,.06)}.gdBankRow span{min-width:0;word-break:keep-all}.gdBankRow b{display:block;font-size:15px}.gdBankRow small{font-size:13px;color:#667085}
 html[data-design] body .gdGo{flex:none;min-height:48px;display:grid;place-items:center;text-align:center;border:0;border-radius:12px;padding:0 16px;background:#F7F3F0;color:#243048;font-size:15px;font-weight:700;text-decoration:none;word-break:keep-all}
 .gdBody{padding:16px 20px 32px}.gdBody form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}.gdBody .nt{margin:0;font-size:13px;line-height:1.55;color:#667085;word-break:keep-all}.gdBody form~.nt{margin-top:16px}.gdLead{margin:0 0 12px;font-size:15px;line-height:1.6;color:#243048;word-break:keep-all}
-.gdF{display:grid;gap:6px;min-width:0}.gdF>span:first-child,.gdPick legend{font-size:15px;font-weight:700;color:#243048;padding:0}html[data-design] body .gdBody :is(input:not([type=radio],[type=checkbox]),select,textarea){width:100%;min-width:0;min-height:50px;box-sizing:border-box;padding:12px 14px;border:1px solid #EADBD1;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px}html[data-design] body .gdBody textarea{display:block;min-height:96px;margin:0;resize:vertical}
+.gdVid{margin:4px 0 6px}.gdVid~.nt:not(#_){margin-bottom:12px}.gdF{display:grid;gap:6px;min-width:0}.gdF>span:first-child,.gdPick legend{font-size:15px;font-weight:700;color:#243048;padding:0}html[data-design] body .gdBody :is(input:not([type=radio],[type=checkbox]),select,textarea){width:100%;min-width:0;min-height:50px;box-sizing:border-box;padding:12px 14px;border:1px solid #EADBD1;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:16px}html[data-design] body .gdBody textarea{display:block;min-height:96px;margin:0;resize:vertical}
 .gdTwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gdU{position:relative;display:block}html[data-design] body .gdBody .gdU input{padding-right:48px}.gdU em{position:absolute;right:14px;top:0;height:100%;display:grid;place-items:center;font-style:normal;font-size:15px;color:#667085}
 .gdPick{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}.gdPick legend{margin-bottom:6px}.gdPick label{flex:1 1 0;min-width:0}.gdPick input{position:absolute;opacity:0;pointer-events:none}.gdPick span{display:grid;place-items:center;min-height:48px;padding:0 6px;border-radius:12px;background:#F7F3F0;font-size:15px;font-weight:600;color:#243048;text-align:center;word-break:keep-all}.gdPick input:checked+span{background:#FFF1EC;color:#A83A16;box-shadow:inset 0 0 0 1.5px var(--brand)}.gdPick input:focus-visible+span{outline:3px solid #243048;outline-offset:2px}
 .gdSw{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;font-weight:600;color:#243048}.gdSw input{width:24px;height:24px;margin:0;accent-color:#E8552F}
