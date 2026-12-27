@@ -92,7 +92,7 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   // 예산은 부동산에 있고 데이트 첫 화면에는 돈 이야기가 없다
   A.ok(!home.includes('예산') && html.includes('estSeg(0)+hcHome()'));
   A.ok(home.includes('id="dToday"') && home.includes('dRows()'));
-  A.ok(home.includes('class="dAdd" data-uhrec') && home.includes('aria-label="기록 남기기"'));
+  A.ok(home.includes('class="dAdd" data-uhrec') && home.includes('aria-label="기록 작성"'));
   A.ok(home.includes('class="dFind" data-dfind'), '맨 위는 큰 찾기 칸');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), 'v105.601: 헤더에 동네 고르기');
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
@@ -107,10 +107,10 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=false;RHCOMP=true;"));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼(따로 돌던 작성 화면)은 없앴다');
   A.equal(html.includes('<span>올리기</span>'), false, '+ 올리기 폐지');
-  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 남기기"') && html.includes("back('data-rhcomp','기록 남기기')"), '머리 단추와 쓰는 화면 이름');
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 작성"') && html.includes("back('data-rhcomp','새 기록')"), '머리 단추와 쓰는 화면 이름');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
-  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었나요?'"), '한 줄 기본 예시문');
+  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'문구 입력'"), '한 줄 기본 예시문');
   A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
   A.ok(form.includes('data-rhtype="') && form.includes('aria-label="주제"'));
   A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');

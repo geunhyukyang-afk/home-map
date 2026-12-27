@@ -128,7 +128,7 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
     const R = L.map(c => c && year(c, all)), N = ['첫 번째 카드', '두 번째 카드'];
     let top = '';
     if (R[0] && R[1]) { const v = versus(R[0], R[1]); top = `<p class="cfBig">${v.best == null ? '두 카드가 같아요' : N[v.best] + '가 1년에 ' + won(v.diff) + ' 더 아껴요'}</p>`; if (Math.max(R[0].net, R[1].net) <= 0) top = '<p class="cfBig">두 카드 모두 아끼는 돈이 없어요</p>'; }
-    return top + R.map((r, i) => r ? `<div><span>${N[i]}</span><b>1년 ${won(r.net)}</b><small>${r.met ? `한 달 할인 ${won(r.month)}${r.capped ? ' (한도까지)' : ''}, 연회비 ${won(L[i].fee)}` : `전월 실적 ${man(L[i].need)}을 못 채워 할인이 없어요`}</small></div>` : '').join('') + (S.canSpend && R.some(r => r && r.net > 0) ? '<button type="button" class="cfLink" data-cf-to="save">아낀 돈만큼 저축액 고치기</button>' : '');
+    return top + R.map((r, i) => r ? `<div><span>${N[i]}</span><b>1년 ${won(r.net)}</b><small>${r.met ? `한 달 할인 ${won(r.month)}${r.capped ? ' (한도까지)' : ''}, 연회비 ${won(L[i].fee)}` : `전월 실적 ${man(L[i].need)}을 못 채워 할인이 없어요`}</small></div>` : '').join('') + (S.canSpend && R.some(r => r && r.net > 0) ? '<button type="button" class="cfLink" data-cf-to="save">아낀 돈만큼 저축액 수정</button>' : '');
   }
 
   // ctx: { key: 쓰는 사람, who:['나','상대방'], inc: 내 연봉(만 원) 또는 null, past:[{ym,total,fixed}], canSpend, go(어디로) }

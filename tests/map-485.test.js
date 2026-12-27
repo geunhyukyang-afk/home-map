@@ -123,8 +123,8 @@ test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 
   A.ok(run('none', null).replace(/\|/g, '').includes('내 돈 50,700만'));
   h = run('', null); A.ok(h.includes('대출 한도를 아직 몰라요')); A.ok(!h.includes('필요'));
   h = run('', null, { noInc: true }); A.ok(h.includes('연봉 입력하기')); A.ok(!/만/.test(h));
-  h = run(null, null, { old: { way: 'amt', top: 10000 } }); A.ok(h.includes('그대로 쓸까요?|10,000만')); A.ok(h.includes('그대로 쓰기') && h.includes('새로 고르기'));
-  h = run(null, { amt: 20000, law: 20000 }); A.ok(h.includes('대출 금액 고르기')); A.ok(!/만/.test(h));
+  h = run(null, null, { old: { way: 'amt', top: 10000 } }); A.ok(h.includes('그대로 쓸까요?|10,000만')); A.ok(h.includes('그대로 쓰기') && h.includes('다시 선택'));
+  h = run(null, { amt: 20000, law: 20000 }); A.ok(h.includes('대출 금액 선택')); A.ok(!/만/.test(h));
 });
 
 test('하단 탭 일치: 지도 화면이면 하단 탭은 지도만 켜진다 · 지도로 들어가는 경로는 모두 tab=apt', () => {
