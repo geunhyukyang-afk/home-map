@@ -8,10 +8,12 @@ const picsOf=c=>(Array.isArray(c?.pics)?c.pics:[]).filter(x=>PICID.test(x));
 // 집 기록은 이름도 자리도 싣지 않는다. 가게는 직접 적은 이름만 싣는다.
 // 집 폴더와 직접 만든 폴더의 기록은 사는 곳을 알릴 수 있어 자리를 싣지 않는다.
 const spotOK=c=>['','food','must','etc'].includes(String(c?.fd||''));
-const placeOf=c=>String(c?.item||'').startsWith('apt:')||!spotOK(c)?'':String(c?.alias||'').trim().slice(0,40);
+// 숙소, 사는 집, 직접 찍은 자리는 이름도 번호도 싣지 않는다.
+const hidden=c=>c?.hid===true||c?.ps==='ll';
+const placeOf=c=>String(c?.item||'').startsWith('apt:')||!spotOK(c)||hidden(c)?'':String(c?.alias||'').trim().slice(0,40);
 const rateOf=c=>{const n=Number(c?.rt);return n>=.5&&n<=5?n:0};
 // 카카오 장소만 번호로 묶는다. 집 기록에는 싣지 않는다.
-const pidOf=c=>c?.item==='us'&&spotOK(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
+const pidOf=c=>c?.item==='us'&&spotOK(c)&&!hidden(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
 const openable=c=>picsOf(c).length>0||rateOf(c)>0;
 // 한 가게의 우리터 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
 function tally(L,walls){
