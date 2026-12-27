@@ -11,8 +11,8 @@ import tour
 
 OUT=Path('app/facts/cost');PK='3045247';FREE='이용허락범위 제한 없음'
 PLAY={'12':('usetime','restdate','usefee','spendtime'),'14':('usetimeculture','restdateculture','usefee','spendtime')}
-MAX_ASK,KEEP,LIMIT=850,120,420   # 하루 무료 1,000번 안에서만 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 일곱 분까지만.
-WEEK='일월화수목금토'
+MAX_ASK,KEEP,LIMIT=850,120,700   # 하루 무료 1,000번 안에서만 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 열두 분까지만.
+WEEK='일월화수목금토';RULE=2   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
 SKIP=re.compile(r'미용|이용|세탁|목욕|숙박|여관|모텔|사진|수선|컴퓨터|노래|당구|체육|헬스')
 CAFE=re.compile(r'카페|커피|제과|다과|베이커리|찻집|다방')
 
@@ -44,11 +44,11 @@ def text(v):return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' / ',str(v
 
 def fee(v):
     """어른 한 사람 입장료. 무료면 0, 뜻이 하나로 정해지지 않으면 None."""
-    t=text(v)
+    t=re.split(r'\[? ?단체',text(v))[0] if re.match(r'\[ ?개인 ?\]',text(v)) else text(v)
     if not t:return None
     if '원' not in t:return 0 if re.match(r'(입장료 ?:? ?|관람료 ?:? ?|상설 ?전시 ?:? ?)?무료(?! ?(대상|관람일|입장일))',t) and not re.search(r'유료|별도|일부|특별전|기획전|상이|예외',t) else None
     if re.search(r'특별전|기획전|패키지|상이|변동|부터|~ ?[\d,]+ ?원',t):return None
-    n={int(x.replace(',','')) for x in re.findall(r'(?:성인|어른|대인|일반)(?: ?\([^)]*\))?(?: ?개인)? ?:? ?([\d,]{3,7}) ?원',t)}
+    n={int(x.replace(',','')) for x in re.findall(r'(?:성인|어른|대인|일반) ?(?:\([^)]*\))?(?: ?개인)? ?:? ?([\d,]{3,7}) ?원',t)}
     return n.pop() if len(n)==1 and 500<=max(n)<=100000 else None
 
 def spend(v):
@@ -58,31 +58,68 @@ def spend(v):
     n=int(m[1] or 0)*60+(30 if m[2] else 0)+int(m[3] or 0)
     return n if 15<=n<=240 else None
 
+def days(t):
+    """'화요일~토요일, 월요일' -> [1,2,3,4,5,6]"""
+    D=set()
+    for a,b in re.findall(r'([일월화수목금토])요일(?: ?[~\-] ?([일월화수목금토])요일)?',t):
+        i=WEEK.index(a);D.add(i)
+        while b and i!=WEEK.index(b):i=(i+1)%7;D.add(i)
+    return D
+
+TIME=r'(\d{1,2}):(\d\d) ?[~\-–∼] ?(\d{1,2}):(\d\d)'
+def one(t):
+    """때가 하나뿐인 글 -> [여는 분, 닫는 분, 마지막 입장 또는 None]. 아니면 None."""
+    s=set(re.findall(TIME,t));day=lambda a,b:int(a)*60+int(b)
+    if len(s)!=1 or re.search(r'야간|휴게|준비|점심|브레이크|상이',t):return None
+    a,b,c,d=s.pop();a,b=day(a,b),day(c,d)
+    if not 0<=a<b<=1440:return None
+    m=re.search(r'(?:입장 ?마감|마지막 ?입장|매표 ?마감)[^\d]{0,6}(\d{1,2}):(\d\d)',t) or re.search(r'(\d{1,2}):(\d\d) ?입장 ?마감',t);q=re.search(r'(?:마감|종료|폐관|폐장) ?(\d{1,2}) ?(분|시간) ?전',t)
+    if m:return [a,b,day(m[1],m[2])]
+    if q:return [a,b,b-int(q[1])*(60 if q[2]=='시간' else 1)]
+    return None if '마감' in t and ('입장' in t or '매표' in t) else [a,b,None]
+
+SPAN=r'\d{1,2}월(?: ?[~\-] ?\d{1,2}월)?'
+def months(t):
+    """철마다 다른 글 -> {달: [여는 분, 닫는 분, 마지막 입장]}. 열두 달이 모두 하나씩 정해질 때만."""
+    H=list(re.finditer(rf'{SPAN}(?: ?[/,] ?{SPAN})*',t));out={}
+    if len(H)<2 or re.search(TIME,t[:H[0].start()]):return None
+    for h,n in zip(H,H[1:]+[None]):
+        v=one(t[h.end():n.start() if n else len(t)])
+        if not v:return None
+        for a,b in re.findall(r'(\d{1,2})월(?: ?[~\-] ?(\d{1,2})월)?',h[0]):
+            i,e=int(a),int(b or a)
+            if not(1<=i<=12 and 1<=e<=12):return None
+            while True:
+                if i in out:return None
+                out[i]=v
+                if i==e:break
+                i=i%12+1
+    return out if len(out)==12 else None
+
 def hours(v,off):
-    """{'h':[[여는 분, 닫는 분]],'last':…,'off':[요일],'hol':1} 또는 None. off는 쉬는 날 글."""
+    """{'h':[[여는 분, 닫는 분]],'last':…} 또는 철마다 {'m':[열두 달의 [여는 분, 닫는 분, 마지막 입장]]}, 거기에 'off':[쉬는 요일],'hol':1. 정해지지 않으면 None."""
     t,r=text(v),text(off);o={}
-    day=lambda a,b:int(a)*60+int(b)
     if re.search(r'상시 ?(개방|이용)|24시간|연중 ?개방',t) and not re.search(r'\d{1,2}:\d\d',t):o['always']=1
+    elif re.search(r'평일|주말|공휴일',t):return None
+    elif (M:=re.search(SPAN,t) and months(t)):
+        if re.search('요일',t):return None
+        o['m']=[M[i] for i in range(1,13)]
     else:
-        s=re.findall(r'(\d{1,2}):(\d\d) ?[~\-–∼] ?(\d{1,2}):(\d\d)',t)
-        if len(set(s))!=1 or re.search(r'하절기|동절기|여름|겨울|평일|주말|토요일|일요일|금요일|수요일|야간|\d월',t):return None
-        a,b=day(*s[0][:2]),day(*s[0][2:])
-        if not 0<=a<b<=1440:return None
-        o['h']=[[a,b]]
-        m=re.search(r'(?:입장 ?마감|마지막 ?입장|매표 ?마감)[^\d]{0,6}(\d{1,2}):(\d\d)',t);q=re.search(r'(?:마감|종료|폐관|폐장) ?(\d{1,2}) ?(분|시간) ?전',t)
-        if m:o['last']=day(m[1],m[2])
-        elif q:o['last']=b-int(q[1])*(60 if q[2]=='시간' else 1)
-        elif '마감' in t and '입장' in t:return None
+        x=None if re.search(r'하절기|동절기|여름|겨울|\d월',t) else one(t)
+        if not x:return None
+        o['h']=[x[:2]]
+        if x[2] is not None:o['last']=x[2]
     if re.match(r'(연중 ?무휴|없음)',r):o['off']=[]
     else:
         # '매주 월요일'만 요일로 읽는다. 첫째 주, 마지막 주처럼 달마다 다른 것은 비운다.
-        if re.search(r'첫|둘째|셋째|넷째|마지막|격주|\d주',r):return o if o.get('always') else None
-        D=[WEEK.index(c) for g in re.findall(r'((?:[일월화수목금토]요일[ ,·/및]*)+)',r) for c in re.findall(r'([일월화수목금토])요일',g)]
-        if D and '매주' in r:o['off']=sorted(set(D))
-        elif not r:return o if o.get('always') else None
-        elif D:return None
+        if re.search(r'첫|둘째|셋째|넷째|마지막|격주|\d ?주|매월',r):return o if o.get('always') else None
+        D=days(re.sub(r'\([^)]*\)|※.*','',r))
+        if D and '매주' in r:o['off']=sorted(D)
+        elif not r or D or '상이' in r or '참조' in r or '문의' in r:return o if o.get('always') else None
         else:o['off']=[]
         if re.search(r'1월 ?1일|설|추석|명절|공휴일|신정|성탄',r):o['hol']=1
+    # 여는 요일을 적었으면 쉬는 요일과 합쳐 한 주가 꼭 맞아야 믿는다.
+    if '요일' in t and not o.get('always') and (days(t)&set(o['off']) or len(days(t)|set(o['off']))!=7):return None
     return o
 
 def shops(data):
@@ -128,12 +165,12 @@ def play(key,today,halls=None,get=intro):
     """나들이 곳을 하루 몫만큼 묻고, 앞서 물은 것에 더한다. 서울, 경기, 인천을 먼저 본다."""
     D=read(OUT/'play.json',{'at':{}});at=D['at'];now=datetime.fromisoformat(today)
     todo=[r for f in sorted(tour.OUT.glob('*_*.json')) for r in json.loads(f.read_text()) if r[4]=='date']
-    old=lambda i:(now-datetime.fromisoformat(at[i][0])).days if i in at else 9999
+    old=lambda i:9999 if i not in at or at[i][2:]!=[RULE] and not {'fee','open'}<=set(at[i][1]) else (now-datetime.fromisoformat(at[i][0])).days
     near=lambda r:0 if 37.42<r[2]<37.7 and 126.76<r[3]<127.19 else 1
-    todo=sorted((r for r in todo if old(str(r[0]))>=KEEP),key=lambda r:(near(r),-old(str(r[0])),r[0]))[:MAX_ASK]
+    todo=sorted((r for r in todo if old(str(r[0]))>=KEEP),key=lambda r:(near(r),str(r[0]) in at,-old(str(r[0])),r[0]))[:MAX_ASK]
     if not todo:return print('나들이 곳: 새로 볼 곳이 없음')
     halls=culture(key) if halls is None else halls;t0=time.time();odd=[]
-    def one(r):
+    def look(r):
         if time.time()-t0>LIMIT:return None
         k='14' if r[0] in halls else '12';x=get(key,r[0],k)
         if x is None:return None
@@ -143,10 +180,10 @@ def play(key,today,halls=None,get=intro):
         if (m:=spend(s)):v['spend']=m
         for name,raw,got in (('입장료',f,'fee'),('시간',str(u or '')+' | '+str(o or ''),'open'),('관람',s,'spend')):
             if text(raw).strip(' |') and got not in v:odd.append(name+': '+text(raw)[:110])
-        return str(r[0]),[today,v]
-    with ThreadPoolExecutor(8) as E:got=[g for g in E.map(one,todo) if g]
+        return str(r[0]),[today,v,RULE]
+    with ThreadPoolExecutor(8) as E:got=[g for g in E.map(look,todo) if g]
     if len(got)<len(todo)*.3:return print('::warning::관광공사에서 거의 받지 못해 앞의 자료를 그대로 둠:',len(got),'/',len(todo))
-    at.update(got);V=[v for _,v in at.values()]
+    at.update(got);V=[x[1] for x in at.values()]
     write(OUT/'play.json',dict(asOf=today,source='한국관광공사 국문 관광정보 서비스 소개정보',license=FREE,url='https://www.data.go.kr/data/15101578/openapi.do',at=at))
     print('나들이 곳: 이번',len(got),'· 모두',len(V),'· 입장료',sum('fee' in v for v in V),'(무료',sum(v.get('fee')==0 for v in V),') · 여는 시간',sum('open' in v for v in V),'· 관람 시간',sum('spend' in v for v in V))
     print('숫자로 못 옮긴 글',len(odd),*odd[::max(1,len(odd)//150)],sep='\n  ')

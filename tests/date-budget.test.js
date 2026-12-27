@@ -70,3 +70,8 @@ test('받아 둔 입장료, 여는 시간, 차림 값을 맞는 장소에만 붙
  assert.deepEqual(d.food[0].menu,[['백반',8000]]);assert.equal(d.food[1].menu,undefined);assert.equal(d.date[0].fee,0);assert.equal(d.date[0].show,true);assert.equal(d.date[1].fee,3000);assert.equal(d.date[2].fee,undefined);
  assert.equal(B.openAt({open:{off:[1],hol:1,h:[[600,1080]]}},700,60,3,true),null);
 });
+test('철마다 다른 시간은 그 달 것으로 보고, 달을 모르면 모른다고 한다',()=>{
+ const m=Array.from({length:12},(_,i)=>i>1&&i<10?[600,1080,1020]:[600,1020,960]),p={open:{off:[1],m}};
+ assert.equal(B.openAt(p,960,80,3,false,7),true);assert.equal(B.openAt(p,960,80,3,false,1),false);assert.equal(B.openAt(p,960,80,3),null);assert.equal(B.openAt(p,1025,30,3,false,7),false);
+});
+test('볼일이 있어야 가는 곳은 놀 곳으로 넣지 않는다',()=>{const t=town();t.date=[P('l',1,{name:'시험 도서관',fee:0}),t.date[0]];assert.ok(!go(100000,{spots:t}).stops.some(s=>s.x.id==='l'))});

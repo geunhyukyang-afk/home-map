@@ -9,9 +9,10 @@
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
 
-  // 서울 음식점 평균(한 사람). 한국소비자원 참가격 2026년 9월, https://www.thepublic.kr/news/articleView.html?idxno=326070
-  const AVG = { asOf: '2026-09', where: '서울', source: '한국소비자원 참가격', url: 'https://www.price.go.kr',
-    menu: { 김밥: 3923, 자장면: 7808, 김치찌개: 8846, 칼국수: 10038, 비빔밥: 12000, 냉면: 12692, 삼계탕: 18269, '삼겹살 200g': 21321 } };
+  // 서울 음식점 평균(한 사람). 행정안전부 지방물가정보 2026년 11월. 원문은 못 열어 두 보도의 같은 숫자를 옮겼다.
+  // https://www.fnnews.com/news/202612211330403942 , http://www.mediadale.com/news/articleView.html?idxno=300518
+  const AVG = { asOf: '2026-11', where: '서울', source: '행정안전부 지방물가정보',
+    menu: { 김밥: 3923, 자장면: 7808, 김치찌개: 8923, 칼국수: 10115, 비빔밥: 12077, 냉면: 12692, 삼계탕: 18192, '삼겹살 200g': 21509 } };
   // 한 끼 값의 폭(한 사람). 위 평균 가운데 두 차림을 골라 천 원 단위로 벌린 것이다.
   // of는 근거로 삼은 차림, cat은 그 차림을 파는 집의 갈래다. 갈래가 맞지 않는 집에는 이 값을 붙이지 않는다.
   const NOODLE = /중식|중국|칼국수|국수|분식|김밥|찌개|백반|기사식당|한식뷔페|우동|돈까스|덮밥/;
@@ -30,6 +31,8 @@
   const STAY = { food: 60, dinner: 80, cafe: 70, walk: 60, show: 90, night: 40 };
   const TIERS = [50000, 100000, 200000];
   const PUB = /술집|호프|요리주점|포장마차|와인바|칵테일|이자카야|맥주|단란|유흥/;
+  // 이름만 남은 자리나 볼일이 있어야 가는 곳은 놀 곳으로 넣지 않는다.
+  const NOTGO = /도서관|문화원|어학|학원|문화회관|문화센터|공연장|극장|아트홀|콘서트홀|교육|사택|전투지|의거지|자결|집결지|관광특구| 터$|센터$/;
   const LEG = 1500, GAP = 270, DINNER = 17 * 60 + 30;
 
   const deg = Math.PI / 180;
@@ -48,16 +51,16 @@
       : { min: Math.ceil(12 + m / 300), m: Math.round(m), way: 'ride', real: false, fare: null };
   }
 
-  // 그 시각에 들어가 머물 수 있는지: true, false, null(모름). open: {off:[쉬는 요일 0~6], h:[[여는 분, 닫는 분]], last: 마지막 입장 분, always: 늘 엶, hol: 명절이나 공휴일에 쉼}
-  function openAt(p, at, stay, day, holiday) {
+  // 그 시각에 들어가 머물 수 있는지: true, false, null(모름). open: {off:[쉬는 요일 0~6], h:[[여는 분, 닫는 분]], last: 마지막 입장 분, always: 늘 엶, hol: 명절이나 공휴일에 쉼, m: 열두 달마다 [여는 분, 닫는 분, 마지막 입장]}
+  function openAt(p, at, stay, day, holiday, month) {
     const o = p.open;
     if (!o) return null;
     if (o.always) return true;
     if (holiday && o.hol) return null;
     if (Array.isArray(o.off) && o.off.includes(day)) return holiday ? null : false;
-    const H = o.days && o.days[day] || o.h;
+    const M = o.m && o.m[(month || 0) - 1], H = o.m ? M && [[M[0], M[1]]] : o.h, last = o.m ? M && M[2] : o.last;
     if (!Array.isArray(H) || !H.length) return null;
-    const ok = H.some(([a, b]) => at >= a && at + stay <= b) && !(o.last != null && at > o.last);
+    const ok = H.some(([a, b]) => at >= a && at + stay <= b) && !(last != null && at > last);
     return ok ? (Array.isArray(o.off) ? true : null) : false;
   }
 
@@ -100,7 +103,7 @@
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = ways(o, n), adult = o.adult === true, turn = o.turn || 0;
-    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && NOTGO.test(p.name || '')) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
     for (let i = 0; i < want.length; i++) {
@@ -115,7 +118,7 @@
         const stay = (o.stay && o.stay[stops.length]) || p.spend || (k === 'dinner' ? STAY.dinner : c === 'food' ? STAY.food : c === 'cafe' ? STAY.cafe : k === 'night' ? STAY.night : show ? STAY.show : STAY.walk);
         let t = five(now + h.min);
         if (k === 'dinner') t = Math.max(t, Math.min(DINNER, start >= 14 * 60 ? DINNER : 24 * 60), five(fed + GAP));
-        const open = openAt(p, t, stay, day, o.holiday);
+        const open = openAt(p, t, stay, day, o.holiday, o.month);
         if (open === false) continue;
         if (c === 'date' && p.fee > purse) continue;
         const sure = known(p, n), cost = sure || rough(p, k, c, S, n), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
@@ -134,7 +137,7 @@
     }
     const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };
-    rest(stops);
+    rest(stops, o.month);
     // 놀 곳이 모자라 저녁까지 한 시간 반 넘게 비면 저녁을 빼고 반나절 코스로 둔다.
     if (stops[stops.length - 1].gap > 90) stops.pop();
     for (const s of stops) if (!s.cost) s.cost = won(0, 0, S[s.k] === 'left' ? 'left' : 'ask');
@@ -142,16 +145,17 @@
   }
 
   // 저녁까지 시간이 남으면 바로 앞의 놀 곳과 카페에 나누어 더 머문다. 한 곳에 40분 넘게 더하지 않고, 닫는 시각은 넘기지 않는다.
-  function rest(stops) {
+  function rest(stops, month) {
+    const time = o => !o || o.always ? null : o.m ? o.m[(month || 0) - 1] && [o.m[month - 1].slice(0, 2)] : o.h;
     const i = stops.findIndex(s => s.k === 'dinner'); if (i < 1) return;
     let gap = stops[i].at - five(stops[i - 1].end + stops[i].hop.min);
     for (let j = i - 1; j >= 0 && gap >= 10; j--) {
       const s = stops[j]; if (s.c === 'food' || s.x.spend) continue;
-      const o = s.x.open, H = o && !o.always && o.h, room = H ? Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end)) : 40;
+      const H = time(s.x.open), room = H ? Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end)) : 40;
       const add = Math.floor(Math.min(gap, 40, room) / 5) * 5; if (add < 5) continue;
       s.stay += add; s.end += add; gap -= add;
       for (let q = j + 1; q < i; q++) {
-        const later = stops[q].x.open, L = later && !later.always && later.h;
+        const L = time(stops[q].x.open);
         if (L && !L.some(([a, b]) => stops[q].at + add >= a && stops[q].end + add <= b)) { s.stay -= add; s.end -= add; gap += add; for (let r = j + 1; r < q; r++) { stops[r].at -= add; stops[r].end -= add; } break; }
         stops[q].at += add; stops[q].end += add;
       }
