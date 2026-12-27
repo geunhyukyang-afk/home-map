@@ -2,6 +2,7 @@
 import test from 'node:test';
 import A from 'node:assert/strict';
 import fs from 'node:fs';
+const NAME=JSON.parse(fs.readFileSync(new URL('../app/manifest.json',import.meta.url),'utf8')).name;
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('app/index.html'),priv=read('app/privacy.html'),feed=read('app/open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a);A.ok(i>=0,a);return html.slice(i,html.indexOf(b,i))};
@@ -39,5 +40,5 @@ test('약관은 약속한 30일을 두고 바꾼다: 지금 글은 그대로, �
 test('개인정보 담당의 메일은 두 안내에 같은 값으로 하나만 있다',()=>{
   const m=t=>[...t.matchAll(/mailto:([^"]+)"/g)].map(x=>x[1]);
   A.equal(m(priv).length,1);A.ok(m(html).includes(m(priv)[0]));
-  A.ok(priv.includes('보호책임자</b> 우리터 개인정보 담당'));
+  A.ok(priv.includes('보호책임자</b> '+NAME+' 개인정보 담당'));
 });

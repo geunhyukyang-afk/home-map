@@ -1,5 +1,6 @@
 // v105.583 「기록」 탭 주변 탐색: 접이식 거리 필터(거리 1km ▾) · 현 지도에서 검색 · 비공개↔우리터 공개 토글 · 우리터 실후기 분리 · 한눈 키워드 칩
 // 실행: node --test tests/explore-583.test.js
+const NAME=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/manifest.json'),'utf8')).name;
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
 const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
@@ -102,7 +103,7 @@ test('화면 확인: 작성 폼에 작은 비공개|공개 토글(기본 비공�
 test('화면 확인: 내 기록 카드에 🔒 비공개 / 🌐 공개 배지, 키워드 알약 · 상세에 우리터 실후기 분리', () => {
   A.ok(html.includes('rhVisB') && html.includes('RH.visIcon') && html.includes('RH.visLabel'));
   // v105.601: 검증 전엔 '직접 방문'·'실후기' 같은 인증 주장을 쓰지 않는다. 카드 위 한 줄 신뢰 메타로 바꾼다.
-  A.ok(html.includes('rhRealRevHTML') && html.includes('우리터 공개 후기') && html.includes('RH.reviewMetaLine'));
+  A.ok(html.includes('rhRealRevHTML') && html.includes(NAME+' 공개 후기') && html.includes('RH.reviewMetaLine'));
   A.equal(html.includes('직접 방문 실후기') || html.includes('실후기'), false, '인증 주장 문구 없음');
   A.ok(html.includes('아직 후기가 없어요'), '0건이면 지어내지 않는다');
   A.ok(html.includes('RH.publicReviews(comments,place)'));

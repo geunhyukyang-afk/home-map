@@ -12,7 +12,7 @@ test('집을 보는 화면에서만 로고가 집 모양이다',()=>{
  A.equal(turn('apt','map',0),false);A.equal(turn('week','list',0),false);A.equal(turn('apt','rank',1),false);
 });
 test('초대 글은 집만 말하지 않는다',()=>{
- A.ok(!html.includes('우리터에서 함께 집을 찾아요'));A.ok(html.includes('데이트 갈 곳, 우리 기록, 함께 살 집까지 둘이 같이 봐요'));
+ A.ok(!/에서 함께 집을 찾아요/.test(html));A.ok(html.includes('데이트 갈 곳, 우리 기록, 함께 살 집까지 둘이 같이 봐요'));
 });
 test('며칠째 줄은 다음 기념일까지 남은 날을 말로 적는다',()=>{
  const src=html.slice(html.indexOf(' function mine(){'),html.indexOf(' function row(){\n  const v=values(),k=v.wed'));

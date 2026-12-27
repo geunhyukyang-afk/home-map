@@ -24,13 +24,13 @@ function make({fdb,at,name,toast,ask,pull,redraw=()=>{},device=true}){
     const sub=lost?'이 휴대전화에 남은 것으로 되살릴 수 있어요.':S.left?'앱을 열 때마다 저절로 더 받아 둬요.':'앱을 지워도 남게 파일로도 받아 두세요.';
     const go=S.file?['save','휴대전화에 저장하기']:lost?['heal','되살리기']:['make','사진과 글 모두 받기'];
     return '<section id="keepBox" class="kp" aria-busy="'+!!S.busy+'"><style>'+css+'</style><p class="kpBig">'+(S.file?'사진 '+n(S.file.pics)+'장과 글이 준비됐어요':big)+'</p>'+
-      '<p>'+(S.file?(S.file.lost?'서버에 없는 사진 '+n(S.file.lost)+'장은 빠졌어요.':'우리터가 없어도 열리는 사진과 글이에요.'):sub)+'</p>'+
+      '<p>'+(S.file?(S.file.lost?'서버에 없는 사진 '+n(S.file.lost)+'장은 빠졌어요.':'피크니가 없어도 열리는 사진과 글이에요.'):sub)+'</p>'+
       (S.err?'<p role="alert" style="color:var(--red,#d6313d)">'+esc(S.err)+'</p>':'')+
       '<button type="button" class="kpGo" data-keep="'+go[0]+'"'+(S.busy?' disabled':'')+'>'+esc(S.busy||go[1])+'</button>'+
       '<div class="kpSub"><button type="button" data-keep="bin" aria-expanded="'+S.open+'">지운 기록</button><label>받은 파일로 되살리기<input type="file" id="keepFile" accept=".zip,application/zip"></label></div>'+
       (S.open?S.bin?.length?'<ul class="kpBin">'+S.bin.map(x=>'<li><span><b>'+esc(x.note.text||x.note.alias||x.note.hn||'사진 '+(x.pics||[]).length+'장')+'</b><small>'+(x.pics?.length?'사진 '+n(x.pics.length)+'장 · ':'')+x.left+'일 뒤 지워져요</small></span><button type="button" data-keep="back" data-id="'+esc(x.id)+'">되돌리기</button></li>').join('')+'</ul>':'<p>'+(S.bin?'지운 기록이 없어요.':'불러오는 중이에요.')+'</p>':'')+'</section>'
   }
-  const why=e=>e?.message==='file'?'우리터에서 받은 추억 파일이 아니에요.':e?.message==='huge'?'한 파일에 담기에는 너무 많아요.':e?.code==='resource-exhausted'?'오늘 쓸 수 있는 양이 다 찼어요. 내일 다시 눌러 주세요.':e?.message==='session'?'계정이 바뀌어 멈췄어요.':'끝내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+  const why=e=>e?.message==='file'?'피크니에서 받은 추억 파일이 아니에요.':e?.message==='huge'?'한 파일에 담기에는 너무 많아요.':e?.code==='resource-exhausted'?'오늘 쓸 수 있는 양이 다 찼어요. 내일 다시 눌러 주세요.':e?.message==='session'?'계정이 바뀌어 멈췄어요.':'끝내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
   async function work(first,f){if(S.busy)return;const a=at();if(!a)return;S.err='';S.busy=first;draw();try{await f(a,()=>same(a))}catch(e){S.err=why(e)}finally{S.busy='';draw()}}
   // 앱을 연 뒤 한가할 때 조용히 한 번. 자료를 아끼는 설정이면 사진은 받지 않는다.
   // 다 받아 둔 휴대전화는 여섯 시간에 한 번만 서버에 묻는다. 무료 조회 횟수는 모두가 함께 쓴다.

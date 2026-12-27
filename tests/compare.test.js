@@ -1,5 +1,6 @@
 // 집 두 곳 비교 링크
 // 실행: node --test tests/compare.test.js
+const NAME=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/manifest.json'),'utf8')).name;
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const C = require('../app/compare.js'), dir = path.join(__dirname, '../app/nat'), js = fs.readFileSync(path.join(__dirname, '../app/compare.js'), 'utf8'), page = fs.readFileSync(path.join(__dirname, '../app/compare.html'), 'utf8');
 const memo = new Map(), get = async p => { if (!memo.has(p)) { const f = path.join(dir, p + '.json'); memo.set(p, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null); } return memo.get(p); };
@@ -15,7 +16,7 @@ test('링크에는 공개 단지 번호, 시군구 번호, 면적만 담기고 �
 test('한 집만 물을 수 있고, 두 번째 집이 깨진 링크는 한 집 링크로 읽지 않는다', () => {
   const url = C.link(base, one); A.deepEqual([...new URL(url).searchParams.keys()], ['a']); A.deepEqual(C.read(url), [one]);
   A.deepEqual(C.read(url + '&b=x'), [one, null]); A.equal(C.link(base, { ...one, size: 0 }), '');
-  A.equal(C.answer([{ name: '가', size: 59 }], ['볼까'], 'u'), '[우리터] 내 답이에요\n볼까: 가 (전용 59㎡)\nu');
+  A.equal(C.answer([{ name: '가', size: 59 }], ['볼까'], 'u'), `[${NAME}] 내 답이에요\n볼까: 가 (전용 59㎡)\nu`);
 });
 
 test('보이는 면적은 한 자리로 자르고, 두 집이 같은 글이 되면 그대로 적는다', () => {
@@ -61,9 +62,9 @@ test('값: 중개 거래가 먼저, 여섯 달 안에 없으면 직거래를 밝
 
 test('답 글에는 두 집의 이름, 면적, 답만 담기고, 하나도 고르지 않으면 비어 있다', () => {
   const H = [{ name: '가', size: 59 }, { name: '나', size: 84 }];
-  A.equal(C.answer(H, ['', ''], 'u'), ''); A.equal(C.answer(H, ['볼까', '뺄까'], 'u'), '[우리터] 내 답이에요\n볼까: 가 (전용 59㎡)\n뺄까: 나 (전용 84㎡)\nu');
+  A.equal(C.answer(H, ['', ''], 'u'), ''); A.equal(C.answer(H, ['볼까', '뺄까'], 'u'), `[${NAME}] 내 답이에요\n볼까: 가 (전용 59㎡)\n뺄까: 나 (전용 84㎡)\nu`);
   // 고르지 않은 집과 볼 수 없는 집도 적는다. 볼 수 없는 집만 있으면 보낼 답이 없다
-  A.equal(C.answer(H, ['볼까', ''], 'u'), '[우리터] 내 답이에요\n볼까: 가 (전용 59㎡)\n나 (전용 84㎡): 아직 안 골랐어요\nu');
+  A.equal(C.answer(H, ['볼까', ''], 'u'), `[${NAME}] 내 답이에요\n볼까: 가 (전용 59㎡)\n나 (전용 84㎡): 아직 안 골랐어요\nu`);
   A.match(C.answer([H[0], { ...H[1], bad: 'size' }], ['뺄까', ''], 'u'), /뺄까: 가 .*\n나 \(전용 84㎡\): 거래 자료가 없어요/);
   A.match(C.answer([{ bad: 'home' }, H[1]], ['', '볼까'], 'u'), /첫 번째 집: 찾지 못했어요\n볼까: 나/); A.match(C.answer([H[0], { bad: 'net' }], ['볼까', ''], 'u'), /두 번째 집: 불러오지 못했어요/);
   A.equal(C.answer([H[0], { bad: 'size', name: '나', size: 84 }], ['', '볼까'], 'u'), '');

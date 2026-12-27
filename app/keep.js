@@ -136,11 +136,11 @@ async function make(fdb,{uid,cid,members=[uid],name=()=>'',step=()=>{},alive,loc
     txt.push(day(t)+' · '+say(c.uid),...L,...Object.values(files).map(f=>'사진: '+f.slice(3)),...(miss?['서버에서 찾지 못한 사진 '+miss+'장']:[]),...rs.map(r=>'댓글('+say(r.data.uid)+'): '+r.data.text),'');
     htm.push('<article><h2>'+day(t).replace(/-/g,'.')+'</h2><small>'+esc(say(c.uid))+'</small>'+L.map(x=>'<p>'+esc(x).replace(/https?:\/\/[^\s&]+/g,u=>'<a href="'+u+'">'+u+'</a>')+'</p>').join('')+Object.values(files).map(f=>'<img loading="lazy" alt="" src="'+f.split('/').map(encodeURIComponent).join('/')+'">').join('')+rs.map(r=>'<p class="r"><b>'+esc(say(r.data.uid))+'</b> '+esc(r.data.text)+'</p>').join('')+'</article>')
   }
-  z.add('글과 장소.txt',enc('\ufeff우리터에서 '+day(now)+'에 받은 추억이에요. 기록 '+N.length+'개, 사진 '+(all-lost)+'장.\r\n\r\n'+txt.join('\n').replace(/\r?\n/g,'\r\n')),now);
+  z.add('글과 장소.txt',enc('\ufeff피크니에서 '+day(now)+'에 받은 추억이에요. 기록 '+N.length+'개, 사진 '+(all-lost)+'장.\r\n\r\n'+txt.join('\n').replace(/\r?\n/g,'\r\n')),now);
   z.add('컴퓨터에서 보기.html',enc('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>우리 추억</title><style>body{max-width:640px;margin:0 auto;padding:24px 20px;font:16px/1.6 sans-serif;color:#222;word-break:keep-all;overflow-wrap:anywhere}article{margin:0 0 48px}h2{margin:0;font-size:20px}small{color:#666}p{margin:6px 0;white-space:pre-wrap}img{display:block;width:100%;margin:8px 0;border-radius:8px}.r{color:#555}</style><h1>우리 추억</h1>'+htm.reverse().join('')+'</html>'),now);
   // 잃은 뒤에도 되살릴 수 있게, 받은 사람이 누구였는지는 알아볼 수 없는 값으로만 적는다.
   z.add('되살리기.json',enc(JSON.stringify({app:'uriteo-memories',v:1,at:now,me:who[uid],notes})),now);
-  return {blob:z.done(),name:'우리터_추억_'+day(now)+'.zip',notes:N.length,pics:all-lost,lost}
+  return {blob:z.done(),name:'피크니_추억_'+day(now)+'.zip',notes:N.length,pics:all-lost,lost}
 }
 
 /* 4. 파일로 되살리기: 서버에 없는 것만 채운다. 있는 기록은 바꾸지 않는다. */
