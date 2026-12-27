@@ -49,7 +49,7 @@ test('지도는 하나: 기록 화면에는 미니 지도가 없고, 주변 탐�
   A.ok(html.includes("const rhNearOn=()=>tab==='apt'&&AVW==='map'&&MAPNEAR;"));
   A.ok(html.includes('function rhNearMapView(){'));
   A.ok(html.includes('function amap(L){\n if(MAPNEAR)return rhNearMapView();'));
-  A.ok(html.includes('class="rhNCat" data-mapnear="0"') && html.includes('class="mapRec" data-rhntab="near"'), '지도 탭 안에서 집 지도 ↔ 주변 탐색');
+  A.ok(html.includes('class="rhNCat" data-mapnear="0" data-mapkind="') && html.includes('class="mapRec" data-rhntab="near"'), '지도 탭 안에서 집 지도 ↔ 주변 탐색');
   A.ok(html.includes('.mapResults>.mapSheet,.mapResults.rhNearMap'), '주변 탐색도 같은 지도 화면(mapView)');
   // 주변 탐색의 옛 가드(기록 화면 안 주변)는 사라졌다
   A.equal(/tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story'&&rhMode\(\)==='near'/.test(html), false);
