@@ -1,6 +1,6 @@
 // app/benefits.js — 「내 절세·혜택 자동 찾기」 순수 로직 (v105.582)
 // 입력해 둔 프로필(나이·총급여·무주택·거주형태·중소기업·혼인신고)만 보고
-// 2026년 기준 절세·혜택 9가지를 자동으로 맞춰 순위와 최대 예상 혜택 합계(추정)를 낸다.
+// 2026년 기준 절세·혜택 9가지를 자동으로 맞춘다. 소득공제와 세액공제는 단위가 달라 합계를 내지 않는다.
 // 화면(app/index.html)은 그리기만 한다. 브라우저에서는 window.Benefits, Node 시험에서는 require().
 (function (root, factory) {
   const api = factory();
@@ -18,7 +18,7 @@
     no:    { key: 'no',    label: '해당 안 됨',     rank: 3 }
   };
   const DISCLAIMER = '공식 세법·정책 기준의 단순 추정이며, 개인별 최종 적용 여부와 환급액은 국세청·금융사·소속 회사에서 확정하세요.';
-  const BASIS = '세액공제·감면·소득공제·기여금을 각 항목 최대치로 단순 합산했어요(연금저축·IRP 합산 한도 반영).';
+  const BASIS = '금액은 항목마다 따로 본 최대치라 더하면 안 돼요. 소득공제는 돌려받는 돈이 아니라 세금을 매기는 소득에서 빼는 금액이에요.';
 
   // ── 2026년 기준 수치 (만 원 단위) ──
   const R = {
@@ -194,7 +194,7 @@
       else { st = 'ok'; why = `만 ${p.age}세 무주택 · 연소득 ${fmt(inc)}만 원(기준 7,000만 원 이하)`; }
       items.push({
         id: 'housing_dream', name: '청년주택드림 청약통장', cat: '자산·청약', max: R.dreamDeductMax, value: R.dreamDeductMax, status: st, why,
-        maxLabel: '금리 최고 연 4.5% · 연 소득공제 최대 120만 원',
+        maxLabel: '금리 최고 연 4.5% · 소득공제 연 최대 120만 원',
         merit: '최고 연 4.5% 우대금리 · 연 납입 300만 원의 40% 소득공제(최대 120만 원) · 2년 이상·1,000만 원 이상 납입 후 당첨 시 연계 대출 검토',
         caution: '가입은 만 34세까지 · 5년 안에 해지하면 소득공제는 추징 · 당첨돼도 대출은 소득·집값 심사가 따로 있어요',
         deadlineTag: '상시', deadline: '',
@@ -260,8 +260,8 @@
       else if (!kind) { st = 'check'; why = '월세면 월세 세액공제(최대 170만 원), 전세면 전세대출 소득공제(한도 400만 원) — 지금 사는 형태를 고르면 바로 맞춰요.'; }
       else if (p.firstHome !== 'y') { st = 'check'; why = `${kind === 'monthly' ? '월세' : '전세'} 거주 · 무주택 세대주 여부를 확인하면 바로 계산해요.`; }
       else if (kind === 'monthly') { st = 'ok'; mx = val = monthlyMax; why = `월세 거주 · 총급여 ${fmt(inc)}만 원(${inc <= R.rentSalaryCut ? '17%' : '15%'}) · 연 1,000만 원 한도 → 최대 ${fmt(monthlyMax)}만 원`; }
-      else { st = 'ok'; mx = val = 60; why = '전세 거주 · 전세자금대출 원리금 상환액의 40%를 연 400만 원까지 소득공제(약 60만 원 절감 추정)'; }
-      const maxLabel = kind === 'jeonse' ? '소득공제 한도 연 400만 원 · 약 60만 원 절감(15% 가정)'
+      else { st = 'ok'; mx = val = 60; why = '전세 거주 · 전세자금대출 원리금 상환액의 40%를 연 400만 원까지 소득공제 · 줄어드는 세금은 내 세율에 따라 달라요'; }
+      const maxLabel = kind === 'jeonse' ? '소득공제 연 최대 400만 원(청약저축 공제와 합친 한도)'
         : kind === 'monthly' ? `연 최대 ${fmt(monthlyMax)}만 원 세액공제`
         : '월세 최대 170만 원 · 전세 소득공제 한도 400만 원';
       const merit = kind === 'jeonse' ? '전세자금대출 원리금 상환액의 40%를 소득공제(연 400만 원 한도, 청약저축 소득공제와 합산)'
@@ -270,7 +270,7 @@
       const caution = kind === 'jeonse' ? '소득공제는 과세표준을 줄이는 것이라 실제 절감액은 소득·세율에 따라 달라요 · 전세자금대출이 있어야 해요'
         : '무주택 세대주 · 계약서·이체 내역·전입신고 확인 · 낼 세금(결정세액) 한도 내';
       const rows = kind === 'jeonse'
-        ? [['소득공제', '원리금 상환액의 40%'], ['한도', '연 400만 원(청약저축 공제와 합산)'], ['절감 추정', '약 60만 원(15% 가정)'], ['요건', '전세자금대출 · 무주택']]
+        ? [['소득공제', '원리금 상환액의 40%'], ['한도', '연 400만 원(청약저축 공제와 합산)'], ['요건', '전세자금대출 · 무주택']]
         : [['공제율', '17% (5,500만↓) · 15% (8,000만↓)'], ['한도', '연 1,000만 원'], ['최대 환급', `연 최대 ${fmt(monthlyMax)}만 원`], ['요건', '무주택 세대주 · 계약서']];
       items.push({
         id: 'housing', name: '월세 세액공제 · 전세대출 소득공제', cat: '주거·혼인', max: mx, value: val, status: st, why, maxLabel, merit, caution,
@@ -315,14 +315,8 @@
 
   function summarize(items) {
     const c = { ok: 0, check: 0, need: 0, no: 0 };
-    let sum = 0, pension = 0;
-    for (const it of items) {
-      if (c[it.status] != null) c[it.status]++;
-      if (it.status !== 'ok') continue;
-      if (it.group === 'pension') pension = Math.max(pension, +it.value || 0);
-      else sum += +it.value || 0;
-    }
-    return { ok: c.ok, check: c.check, need: c.need, no: c.no, total: Math.round((sum + pension) * 10) / 10 };
+    for (const it of items) if (c[it.status] != null) c[it.status]++;
+    return { ok: c.ok, check: c.check, need: c.need, no: c.no };
   }
 
   function match(input) {
@@ -332,7 +326,7 @@
       .sort((a, b) => (STATUS[a.it.status].rank - STATUS[b.it.status].rank) || (b.it.max - a.it.max) || (a.i - b.i))
       .map(x => x.it);
     const summary = summarize(items);
-    return { profile, items, summary, total: summary.total };
+    return { profile, items, summary };
   }
 
   function filterItems(items, cat) {

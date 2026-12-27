@@ -3708,7 +3708,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.584.e41b54f081e8';
+  const installed='v105.585.2807045ebd15';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6011,8 +6011,8 @@ function benInput(){
  };
 }
 function benSubHTML(res){
- const B=window.Benefits,s=res.summary;
- return `<em class="benOkN">해당 가능 ${s.ok}건</em> · 최대 예상 혜택 합계(추정) <strong class="benTotV">약 ${B.fmt(s.total)}만 원</strong>`;
+ const s=res.summary,more=s.check+s.need;
+ return `<em class="benOkN">해당 가능 ${s.ok}건</em>${more?`<span class="benMore">확인할 것 ${more}건</span>`:''}`;
 }
 function benBodyHTML(res){
  const B=window.Benefits;if(!B)return '';
@@ -8785,7 +8785,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.584';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.585';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16883,6 +16883,8 @@ document.addEventListener('submit',async e=>{
  const orig=RHEDIT?rhRec(RHEDIT):null;
  // 별점·한눈 키워드 칩만으로도 저장할 수 있다. 정말 아무것도 없을 때만 한 줄 칸으로 데려간다.
  if(!text&&!d.pics.length&&!d.place&&!d.home&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)){e.target.querySelector('textarea').focus();return}
+ // 번호 없는 카카오 링크는 저장할 수 있는 값이 없어, 직접 적은 이름이 있어야 다시 알아볼 수 있다.
+ if(d.place&&d.place.ps==='kakao'&&!d.place.kept&&!/^\d{3,15}$/.test(String(d.place.id||''))&&!alias){d.err='장소 이름을 적어 주세요.';usDraw('usAlias');document.getElementById('usAlias')?.scrollIntoView({block:'start'});return}
  // 다시 눌러도 같은 기록이 두 번 생기지 않게 번호를 그대로 쓴다.
  d.id=RHEDIT||d.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);d.err='';d.busy='저장 중';document.activeElement?.blur();usDraw();
  try{
@@ -25727,6 +25729,7 @@ html[data-design] body main #usv .mineID .sessionID{display:flex;flex-direction:
 html[data-design] body main #usv .mineID .sessionID strong{display:block;margin:0;font-size:15px;font-weight:750;line-height:1.45}
 html[data-design] body main #usv .mineID .sessionID .peerLive{margin:0;line-height:1.45}
 html[data-design] body main #usv .mineID .sessionID .idLine{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%;margin-top:1px}
+@media(max-width:359px){html[data-design] body main #usv .mineID .guestGo{padding-inline:12px}}
 html[data-design] body main #usv .mineID .sessionID .idLine b{flex:none;font-size:13px;font-weight:650;line-height:1.5;color:#243048}
 html[data-design] body main #usv .mineID .sessionID .idLine small{display:block;min-width:0;font-size:13px;line-height:1.5;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-design] body main #usv .myInfo:not(#_):not(#__)>h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -26659,8 +26662,8 @@ html[data-design] body main #usv .myInfo .benEntry>summary>i{grid-area:ico;width
 html[data-design] body main #usv .myInfo .benEntry>summary>i svg{width:20px;height:20px}
 .benTtl{grid-area:ttl;min-width:0;font-size:15px;font-weight:700;line-height:1.45;color:#243048;word-break:keep-all}
 .benSub{grid-area:sub;min-width:0;font-size:13px;font-weight:500;line-height:1.45;color:#667085;word-break:keep-all}
+.benSub{display:flex;flex-wrap:wrap;gap:0 8px}.benSub .benOkN,.benSub .benMore{white-space:nowrap}
 .benSub .benOkN{font-style:normal;font-weight:800;color:#A83A16}
-.benSub .benTotV{font-weight:800;color:#243048}
 .benGo{grid-area:go;align-self:center;padding:7px 11px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.2}
 .benEntry[open] .benGo{background:#243048;color:#fff}
 .benBody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
