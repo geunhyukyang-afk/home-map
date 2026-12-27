@@ -13,7 +13,8 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.equal(center.includes('서울 강남'), false, '기본 좌표를 지어내지 않는다');
   A.ok(center.includes("return {ll:null,src:'none',name:''};"));
   A.ok(center.includes("typeof dSpot==='function'?dSpot():null"), '데이트에서 직접 고른 동네가 ①');
-  A.ok(center.indexOf("src:'area'") < center.indexOf("src:'geo'") && center.indexOf("src:'geo'") < center.indexOf("src:'work'") && center.indexOf("src:'work'") < center.indexOf("src:'home'") && center.indexOf("src:'home'") < center.indexOf("src:'record'"), '순서: 고른 동네 → 내 위치(누를 때만) → 직장 → 사는 곳 → 최근 기록');
+  A.ok(center.indexOf("src:'area'") < center.indexOf("src:'geo'"), '순서: 고른 동네 → 누른 내 위치');
+  for (const w of ["src:'work'", "src:'home'", "src:'record'", 'seenPoint', 'PLACES']) A.equal(center.includes(w), false, '짐작하지 않는다: ' + w);
   A.ok(html.includes("const DATE_SPOT_KEY='uriteo-date-spot';"), '데이트 홈 전용 저장값');
   A.ok(html.includes('const dSpot=()=>') && html.includes('function dCenter()') && html.includes('function dAreaDialog()'), '동네 고르기');
   // 도 이름 단독 금지: 시군구가 없을 때 도 이름을 동네 이름처럼 쓰지 않는다
@@ -21,7 +22,7 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.equal(center.includes("name:p.sg?g[0]:p.sd"), false);
   // 없으면 '어디서 만날까요? [내 위치] [동네 고르기]'
   const dlg = cut('function dAreaDialog(){', 'let DAREA_SD=');
-  A.ok(html.includes('function dCard(){') && html.includes("return '<div class=\"dNeed\"><b>어디서 만날까요?</b>"));
+  A.ok(html.includes('function dCard(){') && html.includes('<div class="dNeed"><b>어디서 만날까요?</b>'));
   A.ok(html.includes('data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button>'));
   // 주변 탐색도 중심이 없으면 같은 안내
   A.ok(html.includes('class="rhNearNeed"><b>어디서 만날까요?</b>'));
@@ -30,23 +31,13 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.equal(dlg.includes('getCurrentPosition'), false, '동네 고르기는 위치를 묻지 않는다');
 });
 
-test('2. 지도 카드: 핀 옆 가게 이름표 + 카카오 로고를 지우지 않고 작은 썸네일로', () => {
-  const draw = cut('function dMapDraw(){', '// 동네 고르기:');
-  A.ok(draw.includes("new kk.StaticMap(el,{center:p,level:5})"), '기본 핀 대신 이름표 핀(211에 표시) · 작은 레벨로 타일 글자 줄임');
-  A.equal(draw.includes('marker'), false, '기본 파란 핀 없음');
-  A.ok(draw.includes('dPinLab') && draw.includes('lab.textContent=x.name'), '핀 옆 가게 이름표');
-  A.ok(html.includes('id="dPin"') && html.includes('id="dPinLab"') && html.includes('class="dPin"'));
-  // 카카오 로고는 지우거나 가리지 않는다
+test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지 않으며, 없는 사진을 지어내지 않는다', () => {
+  const draw = cut('function dMapDraw(){', 'function dSendCourse(){');
+  A.ok(draw.includes('new kk.CustomOverlay(') && draw.includes('setBounds(') && draw.includes("DMAP.key!==key"), '지도는 하나를 옮겨 쓰고 코스가 바뀔 때만 다시 그린다');
   A.equal(/dMap[^}]*display\s*:\s*none[^}]*kakao/i.test(html), false);
   A.equal(html.includes('kakao logo'), false);
-  A.ok(html.includes('.dMap{height:120px;'), '지도 높이를 줄여 카드 안 썸네일로');
-  A.ok(html.includes('.dPin b{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 16px);'), '이름표는 지도 안에서 잘리지 않게 가운데 · 넓게');
-  // 카드 순서: 사진(있으면) → 이름·거리 → 링크 → 작은 지도 → 단추들
-  const dcard = cut('function dCard(){', 'function dElse(){');
-  const cardHTML = dcard.slice(dcard.indexOf("return cats+'<article"));
-  A.ok(cardHTML.indexOf('<h2>') < cardHTML.indexOf('art+') && cardHTML.indexOf('art+') < cardHTML.indexOf('class="dBtns"'), '이름·거리 → 작은 지도 → 단추');
   A.ok(html.includes('function dNearPhoto(h)') && html.includes('RH.crowMeters(co,h.ll)>3000'), '그 동네 우리 사진이 있을 때만 사진');
-  A.ok(dcard.includes("const hero=pic?'<button type=\"button\" class=\"dHero\""), '사진이 없으면 사진을 지어내지 않는다');
+  A.ok(cut('function dRails(){', 'function dPaint(){').includes("(pic?'<button type=\"button\" class=\"dHero\""), '사진이 없으면 사진을 지어내지 않는다');
 });
 
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
@@ -165,10 +156,10 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   A.ok(html.includes('function rhCheckin()') && html.includes('d.ck=true'), '체크인은 누를 때만 위치를 묻고 기록에 남긴다');
   // 데이트 홈 3덩어리: 우리 D+ · 동네 ▾ → 오늘 가 볼 곳 카드 1장 → + 기록 남기기
   const home = cut('function uriteoHome(){', 'function hcHome(){');
-  const a = home.indexOf('class="uhHead"'), b = home.indexOf('class="uhD"'), c = home.indexOf('id="dToday"'), d = home.indexOf('data-uhrec');
-  A.ok(a >= 0 && a < b && b < c && c < d, '헤더 → 오늘 가 볼 곳 → 카드 → 기록 남기기 순서');
+  const a = home.indexOf('class="uhHead"'), d = home.indexOf('data-uhrec'), c = home.indexOf('id="dToday"'), r = home.indexOf('dRows()'), e = home.indexOf('id="dRails"');
+  A.ok(a >= 0 && a < d && d < c && c < r && r < e, '동네와 남기기 → 코스 → 추억 → 이어지는 줄');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), '헤더의 동네 ▾');
-  A.ok(home.includes("esc(h.name||'어디서 만날까요?')"));
+  A.ok(html.includes('<h2 class="uhD">오늘의 코스</h2>'));
 });
 
 test('판 번호: 두 파일이 같다', () => {

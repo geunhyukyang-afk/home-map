@@ -113,7 +113,7 @@ test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 �
   A.equal(html.includes('function rhMapSVG()'), false, '가짜 약도 함수 제거');
   // 지도 중심: 고른 지역 → 보여도 되는 직장 → 최근 기록 → 사는 곳 → 기본(서울 강남). 내 위치는 단추를 누른 때만.
   A.ok(html.includes('function rhCenterSync()') && html.includes('function rhCenterResolve()'));
-  A.ok(html.includes("src:'work'") && html.includes("src:'area'"));
+  A.ok(html.includes("src:'area'") && html.includes("src:'geo'"));
   A.ok(html.includes("return {ll:null,src:'none',name:''};"), '기준 위치가 없으면 지어내지 않는다');
   A.ok(html.includes('navigator.geolocation.getCurrentPosition'));
   // 지도 핀 클릭 → 상세 카드가 목록 맨 위로
@@ -141,18 +141,18 @@ test('주변 탐색을 열 때 위치를 묻지 않고, 상대가 숨긴 직장�
   const run = o => {
     let asks = 0;
     const N = { ll: o.geoLl || null, src: o.geoSrc || '', name: '', centerName: o.geoName || '', asked: false };
-    const f = new Function('RHNEAR', 'RH', 'PRO', 'WHO', 'nm', 'me', 'seenPoint', 'NAT', 'pickedSpot', 'mapSpot', 'rhOf', 'rhCoords', 'PLACES', 'rhAfterCenter', 'navigator', 'dSpot',
+    const f = new Function('RHNEAR', 'RH', 'PRO', 'WHO', 'nm', 'me', 'seenPoint', 'NAT', 'pickedSpot', 'mapSpot', 'rhOf', 'rhCoords', 'PLACES', 'rhAfterCenter', 'navigator', 'dSpot', 'dTown',
       code + ';rhCenterResolve();return RHNEAR');
     const pro = { wll: { 가: o.mine || null, 나: [37.4, 127.1] }, work: { 가: '회사 가', 나: '회사 나' }, home: {} };
     const r = f(N, { inKorea: (a, b) => a > 33 && b > 124 }, pro, ['가', '나'], x => x, '가', w => w === '나' && o.hidden ? null : pro.wll[w],
       { d: { 서울: { sg: { 11110: ['종로구', 0, 37.57, 126.98] } } } }, () => null, o.spot || { sd: '', sg: '' }, () => [], () => null, {}, () => {},
-      { geolocation: { getCurrentPosition() { asks++; } } }, o.dateSpot || (() => null));
+      { geolocation: { getCurrentPosition() { asks++; } } }, o.dateSpot || (() => null), () => null);
     return { ...r, asks };
   };
-  // v105.601: 기준 위치 ① 데이트에서 직접 고른 동네 ② 누를 때만 허용한 내 위치 ③ 직장 ④ 사는 곳 ⑤ 최근 기록. 부동산 지도 저장값(hc-spot)·부동산 고른 지역은 쓰지 않는다.
+  // v105.601: 기준 위치 ① 데이트에서 직접 고른 동네 ② 누를 때만 허용한 내 위치 까지만. 부동산 지도 저장값(hc-spot)·부동산 고른 지역은 쓰지 않는다.
   const hidden = run({ hidden: true });
   A.equal(hidden.src, 'none'); A.equal(hidden.ll, null, '없으면 좌표를 지어내지 않는다'); A.equal(JSON.stringify(hidden).includes('회사 나'), false); A.equal(hidden.asks, 0);
-  A.equal(run({}).src, 'work'); A.equal(run({}).name, '회사 나', '상대가 보여 준 직장은 쓴다');
+  A.equal(run({}).src, 'none', '보여 준 직장이라도 자리를 짐작하는 데 쓰지 않는다'); A.equal(run({ mine: [37.5, 127] }).ll, null);
   const spot = run({ hidden: true, spot: { sd: '서울', sg: '11110' } });
   A.equal(spot.src, 'none', '부동산 지도 저장값(hc-spot)은 데이트·주변 탐색 기준 위치로 쓰지 않는다');
   const area = run({ dateSpot: () => ({ sd: '서울', sg: '11110' }) });
