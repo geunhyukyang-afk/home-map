@@ -369,7 +369,7 @@
       });
       far.forEach((f, i) => { f.who = homes[i].who; f.leave = Math.floor((start - f.go.min) / 5) * 5; f.home = five(fin + f.back.min); f.cost = !drive || (!pickup && i !== D) ? sumOf([f.go.cost, f.back.cost]) : null; });
     } else if (drive && carAt) carAt.to = stops[stops.length - 1].end;
-    if (homes.length < n) lack('home', homes.length ? '출발 동네를 모르는 사람의 오가는 값' : '집에서 오가는 값');
+    if (homes.length < n) lack('home', homes.length ? '한 사람이 오가는 값' : '집에서 오가는 값');
 
     // 교통비. 버스와 지하철, 기름값, 통행료, 주차비를 따로 셈해 둔다.
     const E = o.edits || {}, mine = k => E[k] != null && E[k] !== '' && Number.isFinite(+E[k]) && +E[k] >= 0 ? won(Math.round(+E[k]), Math.round(+E[k]), 'mine') : null, move = [];
