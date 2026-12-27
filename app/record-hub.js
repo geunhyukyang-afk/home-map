@@ -546,11 +546,59 @@
     return '';
   }
 
+  // ── v105.583 우리터 실후기: 공개 범위(vis) · 공개 실후기 분리 · 한눈 키워드 칩 ──
+  // 기록은 기본이 비공개(나·우리 둘만). 사람이 '우리터 공개'를 고른 기록만 실후기로 나눠 보여 준다.
+  const VIS_PRIVATE = 'private', VIS_PUBLIC = 'public';
+  function visOf(rec) { return rec && rec.vis === VIS_PUBLIC ? VIS_PUBLIC : VIS_PRIVATE; }
+  function visLabel(rec) { return visOf(rec) === VIS_PUBLIC ? '공개' : '비공개'; }
+  function visIcon(rec) { return visOf(rec) === VIS_PUBLIC ? '🌐' : '🔒'; }
+
+  // 한눈 키워드 칩: 폴더 종류(맛집·카페 / 임장·부동산)에 맞는 것만 보여 준다.
+  const KW_MAX = 5;
+  const QUICK_KW = {
+    food: ['맛있어요', '가성비 좋아요', '친절해요', '매장이 청결해요', '주차 편해요', '분위기가 편안해요'],
+    home: ['채광 좋아요', '주차 편해요', '조용해요', '관리비 적당해요', '역 가까워요', '학군·주변 좋아요']
+  };
+  function quickKwFor(folderId, custom) {
+    return (kindOfFolder(folderId || 'food', custom) === 'home' ? QUICK_KW.home : QUICK_KW.food).slice();
+  }
+  function kwList(rec) {
+    const L = Array.isArray(rec && rec.kw) ? rec.kw : [];
+    const out = [];
+    for (const x of L) { const s = str(x).slice(0, 14); if (s && !out.includes(s)) out.push(s); if (out.length >= KW_MAX) break; }
+    return out;
+  }
+  function toggleKw(cur, k, max) {
+    const list = (Array.isArray(cur) ? cur : []).slice();
+    const s = str(k); if (!s) return list;
+    const i = list.indexOf(s);
+    if (i >= 0) { list.splice(i, 1); return list; }
+    if (list.length >= (max || KW_MAX)) return list;
+    list.push(s); return list;
+  }
+  function normPlaceName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  // 공개로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같으면 그 장소의 '우리터 실후기'다.
+  function publicReviews(records, place) {
+    const p = place || {};
+    const pid = /^\d{3,15}$/.test(String(p.id || '')) ? String(p.id) : '';
+    const pn = normPlaceName(p.name || p.n || '');
+    if (!pid && !pn) return [];
+    const out = [];
+    for (const r of (records || [])) {
+      if (!r || visOf(r) !== VIS_PUBLIC) continue;
+      const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
+      const rn = normPlaceName(str(r.pn) || str(r.alias));
+      if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) out.push(r);
+    }
+    return out.sort((a, b) => (+b.at || 0) - (+a.at || 0));
+  }
+
   return {
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
-    nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl,
+    nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
+    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
