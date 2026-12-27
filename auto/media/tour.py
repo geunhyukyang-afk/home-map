@@ -5,7 +5,7 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 
 OUT=Path('app/facts/tour');KST=timezone(timedelta(hours=9))
-API='https://apis.data.go.kr/B551011/KorService2/areaBasedList2'
+API='https://apis.data.go.kr/B551011/KorService2/'
 KINDS={'39':'food','12':'date','14':'date'}   # 음식점, 관광지, 문화시설
 CAFE=('A05020900','FD05')                     # 카페와 찻집 갈래(옛 번호, 새 번호)
 RIGHTS={'Type1':1,'Type3':3}
@@ -27,11 +27,13 @@ def row(x):
     if kind=='food' and (x.get('cat3')==CAFE[0] or str(x.get('lclsSystm2') or '').startswith(CAFE[1])):kind='cafe'
     return [int(x['contentid']),name[:60],round(lat,5),round(lng,5),kind,right,pic]
 
-def ask(key,kind,page,tries=3):
-    q=dict(serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json',arrange='Q',contentTypeId=kind,numOfRows=ROWS,pageNo=page)
+def ask(key,kind,page,tries=3):return call(key,'areaBasedList2',dict(arrange='Q',contentTypeId=kind,numOfRows=ROWS,pageNo=page),tries)
+
+def call(key,way,q,tries=3):
+    q=dict(q,serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json')
     for i in range(tries):
         try:
-            with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=30) as r:doc=json.loads(r.read());break
+            with urllib.request.urlopen(API+way+'?'+urllib.parse.urlencode(q),timeout=30) as r:doc=json.loads(r.read());break
         # 오류 글에는 열쇠가 든 주소가 섞일 수 있어 번호와 종류만 남긴다.
         except urllib.error.HTTPError as e:
             if e.code in(401,403):raise PermissionError('활용신청이 필요하거나 아직 열리지 않음') from None

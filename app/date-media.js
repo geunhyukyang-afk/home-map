@@ -69,20 +69,21 @@
       '</div><p class="dmBy">사진 <a href="https://korean.visitkorea.or.kr" target="_blank" rel="noopener noreferrer">한국관광공사</a></p></section>' : '';
   }
 
-  // key는 이름난 곳 이름이나 시군구 번호. 30일이 지난 결과는 보이지 않는다.
+  // key는 이름난 곳 이름이나 시군구 번호. 앞에 d:를 붙이면 데이트 코스 영상이다. 30일이 지난 결과는 보이지 않는다.
   function readClips(doc, key, now) {
     const v = doc && Object.prototype.hasOwnProperty.call(doc, key) ? doc[key] : null;
     if (!v || !(now / 1000 - v.at < KEEP)) return { name: '', list: [] };
     return { name: String(v.n || ''), list: (v.v || []).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x?.[0] || '') && x[1]).map(([id, title, by]) => ({ id, title, by: by || '' })) };
   }
   const clips = async key => readClips(key ? await json(CLIPS) : null, String(key || ''), Date.now());
-  const searchUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' 맛집');
+  const searchUrl = (name, word) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' ' + word);
   // 재생은 share-in.js가 맡는다(.siPlay). 받아 둔 영상이 없으면 유튜브로 가는 단추만 보인다.
-  function clipsHTML(name, list) {
+  function clipsHTML(name, list, word) {
+    word = word || '맛집';
     if (!name) return '';
-    return '<section class="dmRow"><h2 class="dmH">' + esc(name) + ' 맛집 영상</h2>' + (list?.length ? '<div class="dmRail">' + list.map(c =>
+    return '<section class="dmRow"><h2 class="dmH">' + esc(name) + ' ' + esc(word) + ' 영상</h2>' + (list?.length ? '<div class="dmRail">' + list.map(c =>
       '<div class="dmClip"><button type="button" class="siPlay" data-si="https://www.youtube.com/watch?v=' + esc(c.id) + '" aria-label="' + esc(c.title) + ' 재생"><img src="https://i.ytimg.com/vi/' + esc(c.id) + '/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"></button><b>▶ ' + esc(c.title) + '</b><small>' + esc(c.by) + '</small></div>').join('') + '</div>' : '') +
-      '<p class="dmBy"><a href="' + esc(searchUrl(name)) + '" target="_blank" rel="noopener noreferrer">유튜브에서 ' + (list?.length ? '더 ' : '') + '보기 ↗</a></p></section>';
+      '<p class="dmBy"><a href="' + esc(searchUrl(name, word)) + '" target="_blank" rel="noopener noreferrer">유튜브에서 ' + (list?.length ? '더 ' : '') + '보기 ↗</a></p></section>';
   }
 
   const CSS = '.dmRow{margin:32px 0 0}.dmH{margin:0 20px 8px;font-size:20px;font-weight:800;color:#243048}' +

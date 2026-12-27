@@ -24,7 +24,7 @@ test('영상은 받은 차례 그대로, 30일이 지나면 보이지 않는다'
   A.equal(D.readClips({}, 'constructor', now).list.length, 0);
 });
 test('영상이 없어도 유튜브로 가는 길은 있고, 재생 창은 200 이상', () => {
-  A.match(D.clipsHTML('서울숲', []), /results\?search_query=/); A.equal(D.clipsHTML('', []), ''); A.match(D.CSS, /\.siFrame\{[^}]*width:280px;height:200px/);
+  A.match(D.clipsHTML('서울숲', []), /results\?search_query=/); A.equal(D.clipsHTML('', []), ''); A.match(D.clipsHTML('서울숲', [], '데이트 코스'), /서울숲 데이트 코스 영상/); A.match(D.CSS, /\.siFrame\{[^}]*width:280px;height:200px/);
   A.match(D.clipsHTML('서울숲', [{ id: 'a'.repeat(11), title: '가', by: '' }]), /class="siPlay" data-si="https:\/\/www\.youtube\.com\/watch\?v=a{11}"/);
 });
 test('영상을 모으는 이름난 곳이 첫 화면의 것과 같다', () => {
