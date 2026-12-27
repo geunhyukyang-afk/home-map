@@ -36,7 +36,10 @@
   const NOTKIND = /공연장|연극극장|도서관|문화원|교육|학원|상담|복지/;
   // 여는 시간을 모르는 곳은 늘 드나드는 바깥 자리만 저녁(6시 넘어서까지)에 넣는다. 그것도 밤 10시까지만.
   const OUTSIDE = /공원|거리|광장|한강|호수|해변|해수욕장|산책|둘레길|야경|전망|하천|천$|길$/, DUSK = 18 * 60, LATE = 22 * 60;
-  const dark = (p, end) => !(p.open && (p.open.always || p.open.h || p.open.m)) && end > (OUTSIDE.test(p.name || '') ? LATE : DUSK);
+  const dark = (p, end) => !(p.open && (p.open.h || p.open.m)) && end > (OUTSIDE.test(p.name || '') || (p.open && p.open.always) ? LATE : DUSK);
+  const fun = p => !NOTGO.test(p.name || '') && !NOTKIND.test(p.cat || '');
+  // 밤 10시를 넘겨 머무는데 여는지 모르는 가게와, 자정 가까이 버스와 지하철로 돌아가는 길은 확인하라고 적는다.
+  const unsure = q => q.end > LATE && q.open !== true && !OUTSIDE.test((q.x && q.x.name) || ''), lastRide = f => f.back.way === 'transit' && f.home > 23 * 60 + 30;
   const LEG = 1500, GAP = 270, DINNER = 17 * 60 + 30;
 
   const deg = Math.PI / 180;
@@ -119,7 +122,7 @@
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = o.moved || ways(o, n), adult = o.adult === true, turn = o.turn || 0;
-    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && (NOTGO.test(p.name || '') || NOTKIND.test(p.cat || ''))) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && !fun(p)) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const sure0 = p => Array.isArray(p.free) && p.free.includes(day) ? 0 : p.fee || 0;
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
@@ -386,19 +389,19 @@
       if (carAt) parks.push(carAt);
       const m = mine('park'), L = m ? [] : parks.map(v => Number.isFinite(v.to) ? parking(v.x, Math.max(0, v.to - v.from), o.lots) : null), ok = L.filter(Boolean);
       if (m) move.push({ k: 'park', say: '주차비', cost: m });
-      else { if (ok.length) move.push({ k: 'park', say: '주차비', at: ok.map(v => v.name), cost: { ...sumOf(ok), by: 'guess' } }); if (ok.length < parks.length) lack('park', ok.length ? '주차비 ' + (parks.length - ok.length) + '곳' : '주차비', { key: 'park' }); }
+      else { if (ok.length) move.push({ k: 'park', say: '주차비', at: ok.map(v => v.name), apart: true, cost: { ...sumOf(ok), by: 'guess' } }); if (ok.length < parks.length) lack('park', ok.length ? '주차비 ' + (parks.length - ok.length) + '곳' : '주차비', { key: 'park' }); }
     }
 
     // 확인한 값과 예상한 값은 끝까지 따로 더한다.
-    const costs = [...stops.map(s => s.cost), ...move.map(v => v.cost)], isSure = c => ['mine', 'free', 'fee', 'shop', 'fare'].includes(c.by);
+    const costs = [...stops.map(s => s.cost), ...move.filter(v => !v.apart).map(v => v.cost)], isSure = c => ['mine', 'free', 'fee', 'shop', 'fare'].includes(c.by);
     const part = L => ({ ...sumOf(L), ask: L.filter(c => c.by === 'ask').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') });
-    const eat = part(stops.filter(s => s.c === 'food' || s.c === 'cafe').map(s => s.cost)), play = part(stops.filter(s => s.c !== 'food' && s.c !== 'cafe').map(s => s.cost)), trip = part(move.map(v => v.cost));
+    const eat = part(stops.filter(s => s.c === 'food' || s.c === 'cafe').map(s => s.cost)), play = part(stops.filter(s => s.c !== 'food' && s.c !== 'cafe').map(s => s.cost)), trip = part(move.filter(v => !v.apart).map(v => v.cost));
     const known0 = sumOf(costs.filter(isSure)), guess = sumOf(costs.filter(c => c.by === 'avg' || c.by === 'guess')), sum = sumOf(costs), B = +o.budget > 0 ? +o.budget : null;
     const s0 = stops[0].at, s1 = stops[stops.length - 1].end, F = far.filter(Boolean);
     const time = { start: s0, end: s1, stay: stops.reduce((a, s) => a + s.stay, 0), move: stops.reduce((a, s) => a + (s.hop ? s.hop.min : 0), 0), leave: F.length ? Math.min(...F.map(f => f.leave)) : null, home: F.length ? Math.max(...F.map(f => f.home)) : null };
     time.wait = s1 - s0 - time.stay - time.move; time.total = (time.home == null ? s1 : time.home) - (time.leave == null ? s0 : time.leave);
     return { ok: true, people: n, way, stops, homes: far, eat, play, move: { ...trip, items: move }, sum, known: known0, guess, miss, asks, time,
-      real: !asks.length, budget: B, over: B != null && sum.hi > B, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
+      real: !asks.length, budget: B, over: B != null && sum.hi + move.filter(v => v.apart).reduce((w, v) => w + v.cost.hi, 0) > B, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
   }
   function sumOf(L) { return L.filter(Boolean).reduce((a, c) => ({ lo: a.lo + c.lo, hi: a.hi + c.hi }), { lo: 0, hi: 0 }); }
 
@@ -406,7 +409,7 @@
   function lines(t) {
     const m = t.miss.filter(v => v.what !== 'time').map(v => v.say), none = !t.sum.hi && m.length > 0, exact = t.guess.hi === 0 && t.sum.lo === t.sum.hi && !m.length;
     return { big: none ? '아직 모르는 값이 많아요' : t.miss.some(v => v.what === 'spot') ? only(t.stops.map(s => s.cost), t.sum.lo, t.sum.hi) : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
-      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', over: t.sure ? '예산을 넘어요' : t.over ? '예산을 넘을 수 있어요' : '' };
+      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.sure ? '예산을 넘어요' : t.over ? '예산을 넘을 수 있어요' : '' };
   }
 
   // 세 수단을 나란히. 같은 코스를 수단만 바꿔 셈한다.
@@ -430,5 +433,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
+  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
 });
