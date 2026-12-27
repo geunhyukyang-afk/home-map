@@ -36,7 +36,7 @@ test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌
 test('메뉴가 이어진다: 맛집에서 상대에게 보내기와 주변 집, 집에서 주변 맛집', () => {
   const d = cut('function plActs(x,ph){', 'function rhNearListHTML(){');
   A.ok(d.includes('data-dshare="') && d.includes('data-dhomes="') && d.includes('data-rhnrec="'));
-  A.ok(html.includes("window.X_houseBox(a)+eatNear(a)"));
+  A.ok(html.includes("${window.X_vsNotice(a)}\n  ${eatNear(a)}"));
   A.ok(html.includes("homesAround([x.lat,x.lng],x.name)"));
 });
 test('혼자 쓰는 사람의 화면에는 상대가 없다는 말이 없다', () => {

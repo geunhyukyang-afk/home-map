@@ -1745,7 +1745,7 @@ dialog.rhFd[open]{display:block}
 .dBody a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:#A83A16;text-decoration:none}
 .dLinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dSend{min-height:44px;padding:0;background:none;font-size:15px;font-weight:700;color:#A83A16}
 .rhNext{display:flex;gap:8px;margin-top:8px}.rhNext button{flex:1;min-height:46px;padding:0 6px;border-radius:12px;background:#F5F4F2;font-size:13px;font-weight:700;color:#243048;white-space:nowrap}
-.eatNear{margin-top:8px}
+.eatNear{display:flex;align-items:center;gap:8px;margin:12px 0 4px}.eatNear>span{margin-right:4px;font-size:14px;color:#5C6577}.eatNear>button{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#F4F3F1;color:#243048;font:inherit;font-size:14px;font-weight:600;white-space:nowrap}
 .dBtns{display:flex;gap:8px;margin-top:6px}
 .dBtns button{flex:1;min-height:50px;border-radius:14px;font-size:15px;font-weight:700;white-space:nowrap}
 .dNo{background:#F5F4F2;color:#243048}.dGo{background:#C9431F;color:#fff}
@@ -4089,7 +4089,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.737.9480adb4d565';
+  const installed='v105.738.4e40501dfd1f';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9271,7 +9271,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.737';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.738';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16621,7 +16621,7 @@ const OPENDAY=1798367480178;
 let RHOPEN=false,OPENV=null;
 window.hcOpenOn=()=>OPENON;
 const openV=()=>{if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null;
- return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
+ return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,shop:ofShop,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
 document.addEventListener('click',e=>{
  const s=e.target.closest?.('[data-ofside]');if(s){RHOPEN=s.dataset.ofside==='open';RHCOMP=false;RHEDIT='';renderApt();if(RHOPEN)openV()?.load();return}
  const v=e.target.closest?.('[data-ofvis]');if(v){const d=usDraft();if(!d.busy){d.open=v.dataset.ofvis==='all';document.querySelectorAll('[data-ofvis]').forEach(b=>b.setAttribute('aria-pressed',b===v))}return}
@@ -17051,7 +17051,7 @@ function rhPostHTML(c){
  return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="fpH"><b>'+esc(fpDay(k))+'</b><span>'+esc([pairOn()?nm(c.uid):'',noon?'':RH.timeLabel(c.at)].filter(Boolean).join(' · '))+'</span><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
   fpPics(c)+rhLinkHTML(c)+
   '<div class="fpC">'+(window.OpenFeed.newsOf({nw:c.nw})?'<p class="ofNews">'+window.OpenFeed.newsOf({nw:c.nw})+'</p>':'')+
-  (bare||c.stops?.length?'':'<button type="button" class="fpAt" data-rhopen="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em>'+RH.ratingLabel(rt)+'</em>'+(rhIsHome(c)?'':'<small class="vF'+(rt>=4?'':' no')+'">'+RH.feelOf(rt)+'</small>'):'')+(area?'<small>'+esc(area)+'</small>':'')+'</button>')+
+  (bare||c.stops?.length?'':'<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em>'+RH.ratingLabel(rt)+'</em>'+(rhIsHome(c)?'':'<small class="vF'+(rt>=4?'':' no')+'">'+RH.feelOf(rt)+'</small>'):'')+(area?'<small>'+esc(area)+'</small>':'')+(recShopOn(c)?'<i class="mGo" aria-hidden="true"></i>':'')+'</button>')+
   (text?'<p class="fpT'+((bare||c.stops?.length)&&text.length<=40?' big':'')+'">'+escT(c.text)+'</p>':'')+cpList(c)+
   (RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+
   rhOpenAsk(c)+rhActBar(c)+rpHTML(c)+'</div></article>'
@@ -17658,7 +17658,7 @@ function rhNearDetail(x){
    srSlot(x,'head')+plActs(x,ph)+rhPlaceVisitHead(pv)+plShots(x)+plSlot(x)+srSlot(x,'info')+siSlot(x)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
-   '<div class="mMore">'+(url&&!window.ShopRate?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵에서 보기 ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기</button>'+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a class="plBoss" href="shop/">사장님이세요?</a>':'')+'</div>'+
+   '<div class="mMore">'+(url&&!window.ShopRate?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵에서 보기 ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집값 보기</button>'+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a class="plBoss" href="shop/">사장님이세요?</a>':'')+'</div>'+
   '</div></article>';
 }
 // 목록은 화면에 보이는 앞쪽 카드부터 그리고, 나머지는 바로 다음 한가한 때에 이어 붙인다. 내려 보던 중이면 자리가 튀지 않게 한 번에 그린다.
@@ -19715,11 +19715,20 @@ async function plLoveShow(id){
 const recShopOn=c=>!rhIsHome(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''));
 const recBack=()=>RHNEAR.only&&!!RHNEAR.home?.rec&&RHNEAR.course===RHNEAR.home.n;
 async function recShop(id){
- const c=rhRec(id);if(!c)return;const from=document.querySelector('.bnav .tab[aria-selected="true"]')?.id||'tb-feed',n=rhTitle(c),g=RH.bucketOf(c,RHCUSTOM);
+ const c=rhRec(id);if(!c)return;const from=document.querySelector('.bnav .tab[aria-selected="true"]')?.id||'tb-feed',n=rhTitle(c),dg=[...document.querySelectorAll('dialog[open]')].at(-1),back=!dg?null:dg.matches('.rhFd')?()=>rhFeedOpen(id):()=>rhDetailOpen(id),g=RH.bucketOf(c,RHCUSTOM);
  const [x]=await plLoveAll([{id:String(c.place),q:n,c:DCK[g]?g:'etc'}]);
  if(!x){const u=RH.kakaoMapUrl(c);toast('이 이름으로는 가게를 찾지 못했어요'+(u?'. 카카오맵에서 볼 수 있어요':''));return}
- plOnly([x],{course:n,name:n,home:{n,t:'기록',rec:1,go:()=>{plCourseOff();$(from)?.click();setTimeout(()=>rhDetailOpen(id),60)}}});
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());browseTrail.near(recBack,()=>rhDetailOpen(id),plCourseOff);setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
+ plGo(x,n,from,back)
+}
+// 피드의 글에서 가게 창으로. back은 돌아왔을 때 다시 열 창이고, 없으면 보던 피드 그 자리로 간다.
+function plGo(x,n,from,back){
+ plOnly([x],{course:n,name:n,home:{n,t:'기록',rec:1,go:()=>{plCourseOff();$(from)?.click();if(back)setTimeout(back,60)}}});
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());browseTrail.near(recBack,back||null,plCourseOff);setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
+}
+// 다른 사람이 전체 공개한 글의 가게도 같은 창으로 연다.
+async function ofShop(p){
+ const [x]=await plLoveAll([{id:p.pid,q:p.place,c:'etc'}]);if(!x){toast('이 이름으로는 가게를 찾지 못했어요');return}
+ plGo(x,p.place,'tb-feed',null)
 }
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-recshop]');if(!b||b.disabled)return;b.disabled=true;await recShop(b.dataset.recshop);b.disabled=false});
 // 지도의 다녀온 곳: 기록에 남긴 가게를 지도에 모두 꽂는다. 다시 누르면 보던 주변으로 돌아간다.
@@ -20578,7 +20587,7 @@ function dRows(){
   (M||V||P.length||T.length||news?'</div>':'')
 }
 // 집에서 맛집으로: 그 단지를 가운데에 둔 맛집 지도를 연다.
-const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="goRide eatNear" data-deat="'+a.ll.join()+'" data-n="'+esc(a.n||'')+'" data-hid="'+esc(a.id||'')+'" data-har="'+(a.ar||'')+'">이 집 주변 맛집과 카페 <span class="mGo" aria-hidden="true"></span></button>':'';
+const eatNear=a=>ridePoint(a?.ll)?'<div class="eatNear" role="group" aria-label="이 집 주변"><span>이 집 주변</span>'+[['food','맛집'],['cafe','카페'],['date','가 볼 곳']].map(([k,t])=>'<button type="button" data-deat="'+a.ll.join()+'" data-cat="'+k+'" data-n="'+esc(a.n||'')+'" data-hid="'+esc(a.id||'')+'" data-har="'+(a.ar||'')+'">'+t+'</button>').join('')+'</div>':'';
 window.X_eatNear=eatNear;
 // 주변 맛집을 보다가 그 집으로 돌아가는 줄. 가운데가 그 집일 때만 보인다.
 const eatBack=()=>{const N=RHNEAR,h=N.home;return h&&(!N.only||h.rec)&&N.src==='pick'&&N.name===h.n?'<button type="button" class="eatBack" data-eatback>‹ '+esc(h.n)+' '+esc(h.t||'실거래')+'로</button>':''};
@@ -21352,7 +21361,7 @@ function aSheet(){
    ${a.ask?`<h3 class="h3b">매물 호가</h3>${fakeHTML(a,a.ask[0],'제일 싼 매물')}<div class="ai"><div><span>호가 범위</span><b>${a.ask[0]>0?kr(a.ask[0])+'원':'확인 안 됨'}${a.ask[1]>0&&a.ask[1]!==a.ask[0]?' ~ '+kr(a.ask[1])+'원':''}</b></div>${a.ask[2]?`<div><span>매물수</span><b>${a.ask[2]}개</b></div>`:''}</div>`:''}
    ${a.lst&&a.lst.length?`<h3 class="h3b">확인 매물 <small>직접 확인한 매물</small></h3><div class="ai">${a.lst.map(l=>`<div><span>전용 ${Math.round(l[0]/3.3058)}평 · ${esc(l[3]||'')}${l[2]?' · 관리비 '+l[2]+'만':''}${l[4]?`<small style="display:block;color:var(--sub);font-size:13px;margin-top:2px">${esc(l[4])}</small>`:''}</span><b style="white-space:nowrap">${kr(l[1])}</b></div>`).join('')}</div>`:''}
    <details class="more" data-k="deals"${OPEN.has('deals')?' open':''}><summary>월별 거래 건수</summary><div class="mb">${volBox(a)}</div></details>
-   ${SFm('fact','건물과 주변 시설',window.X_houseBox(a)+eatNear(a))}
+   ${SFm('fact','건물과 주변 시설',window.X_houseBox(a))}
    <div class="visitSteps"><button type="button" data-sht="area" data-open-checks>방문 체크리스트 보기</button></div>`,
    loan:()=>`<div class="loanBasis" aria-live="polite"><strong>${esc(a.n)}</strong>${describePrice(a)}</div><details class="more" data-k="loan-edit"${OPEN.has('loan-edit')?' open':''}><summary>${kbIn(a)||typedP(a)?'매매가와 KB시세 변경':'매매가와 KB시세 입력하기'}</summary><div class="mb"><p class="nt">대출은 둘 중 낮은 값으로 정해져요. KB시세는 가장 낮은 층이면 하한가, 나머지는 일반가를 입력하세요.</p>${priceLinks(a)}<div class="loanFields"><label class="pf">매매가 (억원)<input data-aap="${a.id}" inputmode="decimal" value="${esc(AAP[priceSlot(a)]||'')}" placeholder="${priceSource(a).hi/10000||'선택'}" aria-describedby="loanError loanStatus"></label><label class="pf">KB시세 (억원)<input data-akb="${a.id}" inputmode="decimal" value="${esc(AKB[priceSlot(a)]||'')}" placeholder="직접 입력" aria-describedby="loanError loanStatus"></label></div>
    <div id="loanStore"><button type="button" id="priceVerify">저장됐는지 보기</button><span id="loanStatus" role="status">이 기기에만 저장돼요.</span>
@@ -21374,6 +21383,7 @@ function aSheet(){
   ${justLiked===a.id?'':decideHTML(a,c)}
   ${liveRule(a)}
   ${window.X_vsNotice(a)}
+  ${eatNear(a)}
   </div><div class="shMain"><i class="shtTop" aria-hidden="true"></i><div class="sht" role="tablist">${TB.map(([k,t])=>`<button role="tab" data-sht="${k}"${k==='loan'&&quote?' data-open-quote':''} aria-selected="${SHT===k}">${t}</button>`).join('')}</div>
   <div class="shb">${(body[SHT]||body.price)()}</div>
   ${justLiked===a.id?decideHTML(a,c):''}
@@ -24350,7 +24360,7 @@ function dealHTML(id,ar){
   <h3 class="shPart">위치와 단지</h3>
   <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>${a.spot?`<p class="nt spotFrom">${a.spot===2?'<b>대략 위치예요.</b> 이웃 건물 번호로 추정했어요. ':''}위치 자료 · 소상공인시장진흥공단 상가(상권)정보, 2026년 9월</p>`:''}
   <div class="listLinks">${nvU(a)?window.hcNaver(a):`<a href="https://map.naver.com/p/search/${encodeURIComponent([a.rg,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>`}${E.mapPoint(a.ll)?`<a href="https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17" target="_blank" rel="noopener noreferrer">KB부동산 지도 ↗</a>`:''}</div>
-  ${window.commuteButton(a)}${window.X_eatNear({...a,ar:u.ar})}
+  ${window.commuteButton(a)}
   ${/* 위의 "단지"를 누르면 같은 내용이 나오는 집은 여기서 되풀이하지 않는다. */inApt&&!pick?'':SF('fact','건물과 주변 시설',window.X_houseBox({...a,ar:u.ar}))}${window.X_prefCheck?.(a)||''}
   ${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
   ${window.X_area(a)}
@@ -24371,6 +24381,7 @@ function dealHTML(id,ar){
   ${pick?'':money}
   ${window.X_liveRule(a)}
   ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
+  ${pick?'':window.X_eatNear({...a,ar:u.ar})}
   </div><div class="shMain">${pick?'':nav}
 ${pick?cold+SF('pickmore','단지 정보 더 보기',money+nav+rest):rest}</div>${window.X_verdict(a)}</div>`;
 }
@@ -30034,6 +30045,7 @@ html[data-design] body #p-apt .rkI .srO:not(#_):not(#__):not(#___){padding:0 8px
 /* 고치면 안 되는 사진(공공누리 3유형)은 자르지 않고 온 모습으로 둔다. */.rkP.w{height:auto;border-radius:0;background:none}.rkP.w .dmPic{height:auto;background:none}.rkP.w img{height:auto;object-fit:contain}.rkI.big .rkP.w{aspect-ratio:auto;border-radius:0}.rkI.big .rkP.w img{max-height:340px;object-position:left center}
 .rkW i{display:block;height:92px;margin:0 0 16px;border-radius:12px;background:#F3F3F2}.rkW i:first-child{height:auto;aspect-ratio:16/10;border-radius:16px}html[data-design] body #p-apt .rkS .dAll:not(#_):not(#__):not(#___){margin:16px 0 0;width:100%}html[data-design] body #p-apt .rkS .dWhy:not(#_):not(#__):not(#___){margin:12px 0 0!important}
 .srNo{font-style:normal;font-weight:800;color:#667085;margin-right:6px;font-variant-numeric:tabular-nums}
+.fpAt>.mGo{align-self:center;margin-left:auto}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
