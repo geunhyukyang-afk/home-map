@@ -298,9 +298,25 @@
     }
     return out;
   }
+  // 서버에 남겨도 되는 장소 값만 고른다. 카카오 검색 결과의 이름, 주소, 좌표, 분류는 저장할 수 없다
+  // (devtalk.kakao.com 153448, 153568). 장소 번호와 사람이 직접 적은 이름, 직접 정한 자리만 남긴다.
+  function placeToStore(p, alias) {
+    const o = p || {}, out = {};
+    if (!p) return out;
+    if (/^\d{3,15}$/.test(String(o.id || ''))) out.place = String(o.id);
+    if (o.ps === 'll' && Array.isArray(o.ll) && o.ll.length === 2) {
+      const la = num(o.ll[0]), ln = num(o.ll[1]);
+      if (inKorea(la, ln)) { out.lat = la; out.lng = ln; }
+    }
+    if (o.ps === 'naver' && safeUrl(o.url)) out.pu = safeUrl(o.url).slice(0, 400);
+    if (o.ps) out.ps = String(o.ps).slice(0, 10);
+    const a = str(alias).slice(0, 30);
+    if (a) out.alias = a;
+    return out;
+  }
   function placeTitle(rec, homeName) {
     const r = rec || {};
-    return str(r.pn) || str(r.alias) || str(r.hn) || str(homeName) || '장소';
+    return str(r.alias) || str(r.pn) || str(r.hn) || str(homeName) || (r.place ? '지도에서 고른 곳' : '장소');
   }
   function categoryOf(rec, custom) {
     const c = str(rec && rec.cat); if (c) return c.split(/[>,]/)[0].trim().slice(0, 16);
@@ -539,7 +555,7 @@
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
     picsOf, normRating, ratingLabel, rvOf, rvLabel, cycleRv, criteriaList, criteriaLine, criteriaShort, keywordCounts, hasKeyword,
-    kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
+    kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeToStore, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
     collageLayout,
     daysSince, ddayOf, nextMilestones, nextBirthday, anniversarySummary, fmtNum,
     badgeStats, badgeAt, badgeFor, badgeLevel

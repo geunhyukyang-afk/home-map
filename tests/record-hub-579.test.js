@@ -124,7 +124,8 @@ test('N번째 방문: 같은 장소만 센다', () => {
   ];
   const v = RH.visitNumbers(recs);
   A.deepEqual(['a', 'b', 'c', 'd', 'e', 'f'].map(id => v.get(id)), [1, 1, 2, 3, 1, 2]);
-  A.equal(RH.placeTitle({ pn: '진접 순대국', alias: '별명' }), '진접 순대국');
+  A.equal(RH.placeTitle({ pn: '진접 순대국', alias: '별명' }), '별명', '직접 적은 이름이 먼저다');
+  A.equal(RH.placeTitle({ place: '123456789' }), '지도에서 고른 곳');
   A.equal(RH.placeTitle({ alias: '별명' }), '별명');
   A.equal(RH.placeTitle({}, '덕소주공3단지'), '덕소주공3단지');
   A.equal(RH.placeTitle({}), '장소');
@@ -251,8 +252,8 @@ test('화면 확인: 가짜 만화 창문 예시 카드 제거 · 하위 탭 4�
   A.ok(html.includes('function rhStoryView()') && html.includes('function rhFolderView()') && html.includes('function rhDatesView()'));
   A.ok(html.includes("data-rhseg=\"'+k+'\""));
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(v.startsWith('v105.580.') && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.580');
+  A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
 });
 
 test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한눈 평가) · 링크 붙여넣기 · 지도 ★ 내 기록 · 기념일', () => {

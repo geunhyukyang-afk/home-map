@@ -16,15 +16,19 @@ test('글과 사진은 한 묶음으로 저장되고, 연결 상대가 바뀌면
  A.ok(!JSON.stringify(ok[0][1]).includes('base64'),'목록에는 사진이 들어가지 않는다');
  await A.rejects(saver(['a','c'],no)('n1',note,pics),/audience/);A.equal(no.length,0);
 });
-// v105.579부터 사용자가 고른 장소의 이름·주소·좌표·폴더·별점·한눈 평가를 기록과 함께 저장한다(「기록」 탭 전면개편 지시).
-test('v105.579: 고른 장소의 이름·좌표·폴더·별점·한눈 평가를 함께 저장한다',()=>{
+test('카카오맵 검색 결과의 이름, 주소, 좌표, 분류는 저장하지 않는다',()=>{
+ const RH=require('../app/record-hub.js');
+ const found={id:'123456789',n:'검색한 이름',a:'검색한 주소',ll:[37.5,127],cat:'음식점 > 국수',url:'https://map.kakao.com/link/map/검색한 이름,37.5,127',ps:'kakao'};
+ A.deepEqual(RH.placeToStore(found,''),{place:'123456789',ps:'kakao'});
+ A.deepEqual(RH.placeToStore(found,' 우리 국숫집 '),{place:'123456789',ps:'kakao',alias:'우리 국숫집'});
+ A.deepEqual(RH.placeToStore({id:'',n:'이름',ll:[37.5,127],url:'https://map.kakao.com/link/map/이름,37.5,127',ps:'kakao'},''),{ps:'kakao'},'링크 속 좌표도 남기지 않는다');
+ A.deepEqual(RH.placeToStore({id:'',ll:[37.5,127],ps:'ll'},'우리 자리'),{lat:37.5,lng:127,ps:'ll',alias:'우리 자리'},'직접 정한 자리는 남긴다');
+ A.deepEqual(RH.placeToStore(null,'x'),{});
  const save=cut('const note={item:d.home','await scope.saveSharedNote');
- A.ok(save.includes("...(p.n?{pn:String(p.n).slice(0,60)}:{})"));
- A.ok(save.includes("...(p.a?{pa:String(p.a).slice(0,120)}:{})"));
- A.ok(save.includes('...(lat!=null?{lat,lng}:{})'));
+ A.ok(save.includes('RH.placeToStore(p,alias)'));A.ok(!/p\.(n|a|cat|url|ll)\b/.test(save),'저장 길에서 검색 값을 바로 쓰지 않는다');
+ A.ok(!html.includes('d.alias=x.name')&&!html.includes("d.alias=r.name"),'검색한 이름을 이름 칸에 저절로 채우지 않는다');
  A.ok(save.includes('...(d.fd?{fd:d.fd}:{})')&&save.includes('...(rt?{rt}:{})')&&save.includes('...(Object.keys(rv).length?{rv}:{})'));
- A.ok(save.includes('...(orig&&orig.like&&typeof orig.like===\'object\'?{like:orig.like}:{})'),'고칠 때 하트·좋아요는 남긴다');
- A.ok(html.includes("d.place={...x,ps:x.ps||'kakao'};d.alias='';d.home=null"),'검색 결과를 고르면 좌표·카테고리와 함께 붙는다');
+ A.ok(save.includes("...(orig&&orig.like&&typeof orig.like==='object'?{like:orig.like}:{})"),'고칠 때 하트는 남긴다');
 });
 test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  let fail=true;const left=new Set(['couples/c1/comments/n1','couples/c1/pics/a','couples/c1/pics/b','couples/c1/pics/c']);

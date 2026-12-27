@@ -3708,7 +3708,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.580.3dcea0b11569';
+  const installed='v105.581.995815154be9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8718,7 +8718,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.580';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.581';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12189,7 +12189,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-hmode],[data-hmore],[data-marea],[data-mretry],[data-mgo],[data-mfree],[data-myplace],[data-mfit],[data-noplace],[data-mzoom],[data-mrecs]');if(!b)return;
- if(b.hasAttribute('data-mrecs')){RHMAP=!RHMAP;RHMF='';if(RHMAP&&!rhPinnable().length)toast('지도에 표시할 기록이 없어요. 장소를 검색하거나 링크로 남기면 위치가 함께 저장돼요.');renderApt();return}
+ if(b.hasAttribute('data-mrecs')){RHMAP=!RHMAP;RHMF='';if(RHMAP&&!rhPinnable().length)toast('지도에 표시할 기록이 없어요. 아파트를 고르거나 현장 체크인으로 남기면 지도에 보여요.');renderApt();return}
  if(b.dataset.mzoom){const m=mapNow?.map;if(m&&mapNow.el.isConnected)m.setLevel(Math.max(1,Math.min(13,m.getLevel()+ +b.dataset.mzoom)),{animate:true});return}
  if(b.hasAttribute('data-myplace')){useMyPlace();return}
  if(b.hasAttribute('data-mfit')){if(myPlace)myPlace.fit=!myPlace.fit;window.X_fitOnly(!!myPlace?.fit);housePage=20;renderApt();return}
@@ -15840,7 +15840,7 @@ let RHPIN='',RHSHEET=false,RHSC=0,RHMINIK=null;
 // ── v105.580 주변 탐색 상태 (카카오 로컬 카테고리 검색 · 반경 슬라이더) ──
 let RHMODE='',RHNT=0;
 const RHNEAR={ll:null,src:'',name:'',centerName:'',cat:'all',radius:1000,items:[],status:'idle',sel:'',seq:0,asked:false,geo:null,key:''};
-const rhMode=()=>RHMODE||(rhPinnable().length?'mine':'near');
+const rhMode=()=>RHMODE||(comments.length?'mine':'near');
 let RHCUSTOM=RH.cleanFolders?RH.cleanFolders(store.get('hc-rh-folders',[])):[];
 let RHCHECK={busy:false,ll:null,near:[]},RHQT=0;
 const rhFolder=id=>RH.folderInfo?RH.folderInfo(id,RHCUSTOM):{id:'etc',name:'기타',color:'#64748B',kind:'food'};
@@ -15918,7 +15918,7 @@ function usForm(){
  '<textarea rows="2" maxlength="500" aria-label="한 줄 기록" placeholder="한 줄만 적어도 돼요 · 예: 국물 진하고 주차 편해요"'+(d.busy?' readonly':'')+'>'+esc(d.text)+'</textarea>'+
  ((d.pics.length||(d.keepPics||[]).length)?'<div class="usPick">'+picsKeep+picsNew+'</div>':'')+
  (d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
- (d.place?'<div class="usTag"><span><b>'+esc(placeName)+'</b>'+(d.place.a?'<small>'+esc(d.place.a)+'</small>':'')+'</span>'+x('place')+'</div><input id="usAlias" maxlength="30" autocomplete="off" aria-label="장소 이름" placeholder="장소 이름 (안 적어도 돼요)" value="'+esc(d.alias)+'"'+dis+'>':'')+
+ (d.place?'<div class="usTag"><span><b>'+esc(placeName)+'</b>'+(d.place.a?'<small>'+esc(d.place.a)+'</small>':'')+'</span>'+x('place')+'</div><input id="usAlias" maxlength="30" autocomplete="off" aria-label="우리가 부를 이름" placeholder="우리가 부를 이름" value="'+esc(d.alias)+'"'+dis+'>':'')+
  (d.find?'<div class="usFind"><input id="usQ" type="search" autocomplete="off" aria-label="장소 이름" placeholder="장소·아파트·맛집 이름으로 찾기" value="'+esc(d.q)+'"><div id="usL">'+usRows()+'</div>'+
    '<details class="rhLinkPaste"><summary>카카오맵·네이버지도 링크 붙여넣기</summary><div><input id="usLink" type="url" inputmode="url" autocomplete="off" aria-label="장소 링크" placeholder="링크를 붙여넣어 주세요" value="'+esc(d.link)+'"'+dis+'><button type="button" class="usTool" data-rhlink'+dis+'>링크로 찾기</button></div>'+(d.lmsg?'<p class="usNote'+(d.lmsg.bad?' bad':'')+'" role="status">'+esc(d.lmsg.t)+'</p>':'')+'</details></div>':'')+
  '<div class="rhStars" role="group" aria-label="별점">'+stars+(d.rt?'<button type="button" class="rhStarClr" data-rhrt="0" aria-label="별점 지우기">지우기</button>':'')+'</div>'+
@@ -16003,7 +16003,7 @@ const rhToolsRow=()=>'<div class="rhToolsRow" role="group" aria-label="기록 �
  '<button type="button" class="rhToolChip" data-rhcal aria-expanded="'+RHCAL+'">달력</button>'+
  '<button type="button" class="rhToolChip" data-rhpic aria-pressed="'+RHPIC+'">사진만</button>'+
  '<button type="button" class="rhToolChip" data-rhguide>방법 안내</button></div>';
-const rhTownTitle=a=>{const p=String(a||'').trim().split(/\s+/).filter(Boolean);if(!p.length)return '내 기록';return (p.length>1?p.slice(-2).join(' · '):p[0])+' 생활권'};
+const rhTownTitle=a=>{const p=String(a||'').trim().split(/\s+/).filter(Boolean);if(!p.length||a==='동네 미상')return '내 기록';return (p.length>1?p.slice(-2).join(' · '):p[0])+' 생활권'};
 function rhTownCounts(list){
  const order=[],m={};
  for(const c of list){const b=RH.bucketOf(c,RHCUSTOM);const nm=b==='apt'?'아파트':b==='estate'?'부동산':(b==='food'||b==='must')?'맛집':rhFolder(b).name;if(!m[nm]){m[nm]=0;order.push(nm)}m[nm]++}
@@ -16015,14 +16015,14 @@ function rhStoryGroups(L){
  return [...m.entries()].map(([name,list])=>({name,list})).sort((a,b)=>b.list.length-a.list.length||a.name.localeCompare(b.name));
 }
 function rhNoteView(){
- const n=rhPinnable().length,mode=rhMode();
+ const n=comments.length,mode=rhMode();
  return '<section class="rhNote" aria-label="기록 노트">'+
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
    '<div class="rhTopSeg" role="tablist" aria-label="기록 탐색">'+
     '<button type="button" role="tab" class="rhSegB'+(mode==='near'?' on':'')+'" data-rhntab="near" aria-pressed="'+(mode==='near')+'">주변 탐색</button>'+
-    '<button type="button" role="tab" class="rhSegB'+(mode==='mine'?' on':'')+'" data-rhntab="mine" aria-pressed="'+(mode==='mine')+'"><span aria-hidden="true">★</span> 내 기록 <b>'+n+'곳</b></button>'+
+    '<button type="button" role="tab" class="rhSegB'+(mode==='mine'?' on':'')+'" data-rhntab="mine" aria-pressed="'+(mode==='mine')+'"><span aria-hidden="true">★</span> 내 기록 <b>'+n+'개</b></button>'+
    '</div>'+
    '<button type="button" class="rhAddBtn" data-rhcomp2 aria-label="기록 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록</button>'+
    '<div class="rhMapFail" id="rhMapFail" hidden></div>'+
@@ -16517,7 +16517,7 @@ function rhNearToRecord(id){
  if(!usCan()){toast('기록을 남기려면 로그인이 필요해요.');return}
  const d=usDraft();if(d.busy)return;
  d.place={id:x.id,n:x.name,a:x.addr,ll:[x.lat,x.lng],cat:x.cat,url:x.url||RH.nearKakaoUrl(x),ps:'kakao'};
- d.alias=x.name;d.home=null;d.err='';d.find=false;d.q='';d.rows=null;
+ d.alias='';d.home=null;d.err='';d.find=false;d.q='';d.rows=null;
  RHNEAR.sel='';RHCOMP=true;RHEDIT='';RHSC=0;
  renderApt();scrollTo(0,0);
  setTimeout(()=>{const f=$('usf');if(f){f.scrollIntoView({block:'start'});const ta=f.querySelector('textarea');if(ta&&matchMedia('(pointer:fine)').matches)ta.focus({preventScroll:true})}},50);
@@ -16622,7 +16622,7 @@ function rhEdit(id){
  const c=rhRec(id);if(!c||c.uid!==me){toast('내 기록만 고칠 수 있어요.');return}
  const hasPlace=!!(c.pn||c.place||c.lat!=null||c.pa||c.pu);
  USD={uid:me,db,text:c.text||'',pics:[],keepPics:(RH.picsOf?RH.picsOf(c):usPics(c)),home:(c.item&&String(c.item).startsWith('apt:'))?{id:String(c.item).slice(4),n:c.hn||'',sg:c.hs||''}:null,
-  place:hasPlace?{id:/^\d{3,15}$/.test(String(c.place||''))?c.place:'',n:c.pn||'',a:c.pa||'',ll:(c.lat!=null&&c.lng!=null)?[+c.lat,+c.lng]:null,cat:c.cat||'',url:c.pu||'',ps:c.ps||''}:null,
+  place:hasPlace?{id:/^\d{3,15}$/.test(String(c.place||''))?c.place:'',n:c.pn||'',a:c.pa||'',ll:(c.lat!=null&&c.lng!=null)?[+c.lat,+c.lng]:null,cat:c.cat||'',url:c.pu||'',ps:c.ps||'',kept:c.id}:null,
   alias:c.alias||'',find:false,q:'',rows:null,busy:'',err:'',id:c.id,fd:c.fd||'',rt:+c.rt||0,rv:RH.rvOf(c),link:'',lmsg:null,more:false};
  RHEDIT=id;RHCOMP=true;RHSEG='story';RHPIN='';RHSC=0;store.set('hc-rhseg','story');document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.querySelector('.recCard')?.remove();
  renderApt();scrollTo(0,0);setTimeout(()=>{const f=$('usf');if(f){f.scrollIntoView({block:'start'});f.querySelector('textarea')?.focus({preventScroll:true})}},40)
@@ -16751,23 +16751,23 @@ document.addEventListener('submit',async e=>{
   if(!usCan()||navigator.onLine===false)throw Error('offline');
   const stamp=Date.now().toString(36);
   const pics=d.pics.map((x,i)=>({id:d.id+'p'+(orig?stamp:'')+i,d:x}));
-  const p=d.place,lat=p&&p.ll?+p.ll[0]:null,lng=p&&p.ll?+p.ll[1]:null;
-  if(lat!=null&&(!isFinite(lat)||!isFinite(lng)))throw Error('offline');
+  // 장소를 바꾸지 않고 글만 고칠 때는 이미 있던 값을 건드리지 않는다.
+  const p=d.place,was=orig&&p&&p.kept===orig.id?Object.fromEntries(['place','pn','pa','lat','lng','cat','pu','ps','area'].filter(k=>orig[k]!=null).map(k=>[k,orig[k]])):null;
   const rv={};for(const k of RH.criteriaFor(d.fd||'food',RHCUSTOM))if(d.rv[k]!=null)rv[k]=d.rv[k];
   const rt=RH.normRating(d.rt);
   const a=d.home?usHome(d.home.id):null;
-  const area=(p&&p.pa?RH.deriveArea(p.pa):'')||(a&&a.rg?RH.deriveArea(a.rg):'')||'';
+  const area=(a&&a.rg?RH.deriveArea(a.rg):'')||'';
   const keep=orig?RH.picsOf(orig):[];
   const note={item:d.home?'apt:'+d.home.id:'us',uid,text,at:orig?.at||Date.now(),
    ...(d.home?{hn:d.home.n,hs:d.home.sg}:orig?.hn||orig?.hs?{...(orig.hn?{hn:orig.hn}:{}),...(orig.hs?{hs:orig.hs}:{})}:{}),
    ...(d.fd?{fd:d.fd}:{}),...(rt?{rt}:{}),...(Object.keys(rv).length?{rv}:{}),
-   ...(p?{...(p.id&&/^\d{3,15}$/.test(String(p.id))?{place:String(p.id)}:{}),...(p.n?{pn:String(p.n).slice(0,60)}:{}),...(p.a?{pa:String(p.a).slice(0,120)}:{}),...(lat!=null?{lat,lng}:{}),...(p.cat?{cat:String(p.cat).slice(0,40)}:{}),...(p.url?{pu:String(p.url).slice(0,400)}:{}),...(p.ps?{ps:String(p.ps).slice(0,10)}:{}),...(alias?{alias}:{})}:{}),
+   ...(was?{...was,...(alias?{alias}:{})}:p?RH.placeToStore(p,alias):{}),
    ...(area?{area}:{}),
    ...(keep.length||pics.length?{pics:[...keep,...pics.map(x=>x.id)]}:{}),
    ...(orig&&orig.like&&typeof orig.like==='object'?{like:orig.like}:{}),...(orig&&orig.tg?{tg:orig.tg}:{}),...(orig&&orig.kw?{kw:orig.kw}:{})};
   await scope.saveSharedNote(d.id,note,pics);
   for(const x of pics)usCache.set(x.id,x.d);
-  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHSHEET=false;
+  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHSHEET=false;RHMODE='mine';
   if(uid===me&&scope===db){toast('기록을 남겼어요');if(tab==='apt'&&AVW==='talk')renderApt()}
  }catch(x){
   d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
@@ -16805,8 +16805,8 @@ document.addEventListener('click',e=>{
   if(!d.link.trim()){d.lmsg={t:'링크를 붙여넣어 주세요.',bad:true};usDraw('usLink');return}
   const r=RH.parseLink(d.link);
   if(!r.ok){d.lmsg={t:'카카오맵·네이버지도 공유 링크를 붙여넣어 주세요. 예: place.map.kakao.com/… 또는 map.kakao.com/link/map/이름,위도,경도',bad:true};usDraw('usLink');return}
-  d.place={id:r.placeId||'',n:r.name||'',a:'',ll:r.lat!=null?[r.lat,r.lng]:null,cat:'',url:r.url,ps:r.source};d.alias=r.name||'';d.home=null;d.find=false;d.q='';d.rows=null;
-  d.lmsg=null;usDraw(r.name?'':'usAlias');if(r.name)toast('장소를 붙였어요');return}
+  d.place={id:r.placeId||'',n:r.name||'',a:'',ll:r.lat!=null?[r.lat,r.lng]:null,cat:'',url:r.url,ps:r.source};d.alias='';d.home=null;d.find=false;d.q='';d.rows=null;
+  d.lmsg=null;usDraw('usAlias');if(r.name)toast('장소를 붙였어요');return}
  if(t.dataset.rhrt!=null){const d=usDraft();if(d.busy)return;const v=+t.dataset.rhrt;d.rt=(v===0||d.rt===v)?0:v;usDraw();return}
  if(t.dataset.rhrv!=null){const d=usDraft();if(d.busy)return;const k=t.dataset.rhrv,nx=RH.cycleRv(d.rv[k]);if(nx==null)delete d.rv[k];else d.rv[k]=nx;d.more=true;usDraw();return}
  if(t.dataset.rhfd!=null){const d=usDraft();if(d.busy)return;d.fd=d.fd===t.dataset.rhfd?'':t.dataset.rhfd;usDraw();return}
@@ -16815,7 +16815,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rhedit!=null){rhEdit(t.dataset.rhedit);return}
  if(t.hasAttribute('data-rhmappins')){RHMAP=true;RHMF='';tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(t.dataset.rhmapfold!=null){RHMAP=true;RHMF=t.dataset.rhmapfold;tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
- if(t.dataset.rhmap!=null){const c=rhRec(t.dataset.rhmap),ll=c&&rhCoords(c);if(!ll){toast('이 기록에는 지도 위치가 없어요. 장소를 검색하거나 링크로 남기면 핀이 생겨요.');return}
+ if(t.dataset.rhmap!=null){const c=rhRec(t.dataset.rhmap),ll=c&&rhCoords(c);if(!ll){toast('이 기록에는 지도 위치가 없어요. 카카오맵에서 볼 수 있어요.');return}
   RHMAP=true;RHMF='';RHFOCUS=c.id;document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.querySelector('.recCard')?.remove();tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(t.hasAttribute('data-rhnewf')){RHNEWF=!RHNEWF;keepY();return}
  if(t.dataset.rhbadge!=null){rhBadgeSheet(+t.dataset.rhbadge);return}
@@ -18578,14 +18578,14 @@ window.addEventListener('storage',e=>{
 
 
 // Reuse only the current pair's confirmed calendar rows. A heart is for the whole
-// complex, so never infer an appointment's unit from the last size viewed.
+// complex, so match by complex and show the size written on the appointment itself.
 function nextVisitFor(a){
- if(!planReady||planFailed||!a||!Number.isFinite(a.ar)||a.ar<=0||!me||!db||!window.hcPairMember(me))return null;
+ if(!planReady||planFailed||!a||!me||!db||!window.hcPairMember(me))return null;
  const stamp=new Date(Date.now()+32400000).toISOString(),day=stamp.slice(0,10),time=stamp.slice(11,16);
  let first=null;
  for(const row of planRows){
   const v=row.item;
-  if(!window.hcCalendarMember(row.owner)||!window.hcPairMember(row.owner)||v.home!==catalogId(a)||v.area!==a.sg||v.size!==a.ar||
+  if(!window.hcCalendarMember(row.owner)||!window.hcPairMember(row.owner)||v.home!==catalogId(a)||v.area!==a.sg||
      v.day<day||v.day===day&&v.time&&v.time<time||!calendarVisitHome(v))continue;
   if(!first||v.day<first.item.day||v.day===first.item.day&&v.time<first.item.time)first=row
  }
