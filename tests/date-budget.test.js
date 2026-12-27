@@ -83,3 +83,67 @@ test('무료인 요일에는 입장료를 받지 않는다',()=>{
  const t=town();t.date=[P('q',1,{name:'시험궁',fee:3000,free:[3]})];const c=d=>go(200000,{spots:t,day:d}).stops.find(s=>s.x.id==='q').cost;
  assert.equal(c(3).by,'free');assert.equal(c(3).hi,0);assert.equal(c(4).hi,6000);
 });
+// ── 어떤 코스든 다시 셈하기 ──
+const S=(c,id,i,more={},x={})=>({c,x:P(id,i,x),...more}),H=[{who:'나',ll:[37.5,126.9]},{who:'너',ll:[37.65,127.05]}];
+const own=()=>[S('food','a',0,{},{cat:'칼국수'}),S('cafe','b',2,{},{cat:'커피전문점'}),S('date','c',4,{},{fee:3000}),S('food','d',30,{},{cat:'프랑스음식'})];
+const sums=t=>{const L=[...t.stops.map(s=>s.cost),...t.move.items.map(v=>v.cost)];assert.equal(t.sum.lo,L.reduce((a,c)=>a+c.lo,0));assert.equal(t.sum.hi,L.reduce((a,c)=>a+c.hi,0));assert.equal(t.sum.hi,t.known.hi+t.guess.hi);assert.equal(t.sum.hi,t.eat.hi+t.play.hi+t.move.hi)};
+test('직접 짠 코스: 총액은 칸마다의 합이고 모르는 값은 0원이 아니라 빠졌다고 적는다',()=>{
+ for(const way of ['auto','transit','car','walk']){const t=B.tally({stops:own(),homes:H,way,day:6});sums(t);assert.ok(t.miss.some(m=>m.key==='d'&&/밥값/.test(m.say)),way);assert.match(B.lines(t).miss,/빼고$/)}
+});
+test('본인이 고친 값은 확인한 값이 되고 빠진 목록에서 사라진다',()=>{
+ const t=B.tally({stops:own(),homes:H,day:6,edits:{d:64000}});sums(t);assert.equal(t.stops[3].cost.by,'mine');assert.ok(!t.miss.length);assert.equal(B.say(t.stops[3].cost),'64,000원');
+ assert.equal(B.tally({stops:own(),day:6,edits:{d:0}}).stops[3].cost.by,'mine');assert.equal(B.tally({stops:own(),day:6,edits:{d:''}}).stops[3].cost.by,'ask');
+});
+test('빼고 넣고 차례를 바꾸면 값과 시간이 따라 바뀐다',()=>{
+ const a=B.tally({stops:own(),homes:H,day:6}),L=own();L.splice(2,1);const b=B.tally({stops:L,homes:H,day:6});assert.equal(a.play.hi,6000);assert.equal(b.play.hi,0);assert.ok(b.time.end<a.time.end);
+ const c=B.tally({stops:[own()[3],...own().slice(0,3)],homes:H,day:6});assert.notEqual(c.homes[0].go.m,a.homes[0].go.m);assert.equal(c.eat.hi,a.eat.hi);
+});
+test('수단: 가까우면 걷고, 멀면 고른 수단으로 간다. 걷기만 고르면 교통비가 없다',()=>{
+ const way=w=>B.tally({stops:own(),homes:H,way:w,day:6});assert.deepEqual(way('auto').stops.slice(1).map(s=>s.hop.way),['walk','walk','transit']);assert.equal(way('car').stops[3].hop.way,'car');
+ const w=way('walk');assert.equal(w.move.items.length,0);assert.ok(w.homes.every(h=>h.go.way==='walk'));assert.equal(B.compare({stops:own(),homes:H,day:6}).length,3);
+});
+test('각자 출발: 나서는 시각과 집에 닿는 시각이 저마다 나온다',()=>{
+ const t=B.tally({stops:own(),homes:H,day:6,start:'12:00'});for(const h of t.homes){assert.ok(h.leave<=720-h.go.min&&h.leave>720-h.go.min-5);assert.ok(h.home>=t.time.end+h.back.min);assert.ok(h.cost.hi>=h.cost.lo&&h.cost.lo>=3000)}
+ assert.equal(t.time.leave,Math.min(...t.homes.map(h=>h.leave)));assert.equal(t.time.total,t.time.home-t.time.leave);
+ const one=B.tally({stops:own(),homes:H.slice(0,1),people:1,day:6});assert.equal(one.homes.length,1);assert.equal(one.play.hi,3000);assert.ok(!one.miss.some(m=>m.what==='home'));
+ assert.ok(B.tally({stops:own(),homes:H.slice(0,1),people:2,day:6}).miss.some(m=>m.what==='home'));assert.ok(B.tally({stops:own(),day:6}).miss.some(m=>m.say==='집에서 오가는 값'));
+});
+test('차: 한 사람만 차로 오면 다른 사람은 대중교통이고, 데리러 가면 한 차의 값만 든다',()=>{
+ const a=B.tally({stops:own(),homes:H,way:'car',car:{driver:1},day:6});assert.equal(a.homes[1].go.way,'car');assert.equal(a.homes[0].go.way,'transit');assert.ok(a.move.items.some(v=>v.k==='ride'));assert.equal(a.homes[1].cost,null);
+ const b=B.tally({stops:own(),homes:H,way:'car',car:{driver:1,pickup:true},day:6});assert.ok(!b.move.items.some(v=>v.k==='ride'));assert.ok(b.homes[1].go.min>b.homes[0].go.min);assert.ok(b.homes[1].leave<b.homes[0].leave);
+ assert.ok(b.miss.some(m=>m.say==='통행료')&&b.miss.some(m=>m.say==='주차비'));sums(a);sums(b);
+});
+test('실제 길을 받으면 그 시간, 요금, 통행료를 쓰고 물을 길이 남지 않는다',()=>{
+ const leg=(a,b,w)=>({min:20,m:10000,fare:w==='transit'?1650:null,toll:w==='car'?1000:0});
+ const t=B.tally({stops:own(),homes:H,leg,day:6});assert.equal(t.asks.length,0);assert.equal(t.move.hi,1650*6);assert.equal(t.move.items[0].cost.by,'fare');
+ const c=B.tally({stops:own(),homes:H,way:'car',car:{pickup:true},leg,day:6,perL:10});const g=k=>c.move.items.find(v=>v.k===k).cost;assert.equal(g('toll').hi,5000);assert.equal(c.move.items[0].km,50);assert.equal(g('gas').hi,9200);assert.ok(!c.miss.some(m=>m.what==='toll'));
+ assert.ok(B.tally({stops:own(),homes:H,day:6}).asks.every(q=>['walk','transit'].includes(q.way)));
+});
+test('세워 둔 차로 돌아가는 길까지 셈한다',()=>{
+ const t=B.tally({stops:own(),way:'car',day:6});assert.ok(t.stops[3].hop.back>0);
+});
+test('주차비: 가까운 주차장의 요금표로 머문 만큼 셈하고, 없으면 빠졌다고 적는다',()=>{
+ const lot=(i,...v)=>['주차장'+i,37.56+i*.0018,126.97,...v,'2026-07-29'],L=[lot(0,30,1000,10,500,0),lot(1,60,2000,10,1000,10000),lot(30,0,0,0,0,0)],t=B.tally({stops:own(),way:'car',day:6,lots:L}),p=t.move.items.find(v=>v.k==='park');
+ assert.ok(p&&p.cost.by==='guess');assert.ok(p.cost.lo>=1000&&p.cost.hi>=p.cost.lo);assert.ok(!t.miss.some(m=>m.what==='park'));assert.ok(B.tally({stops:own(),way:'car',day:6,lots:L.slice(0,2)}).miss.some(m=>m.say==='주차비 1곳'));
+});
+test('대중교통 값은 거리만큼 오르고, 아주 멀면 어림하지 않는다',()=>{
+ assert.deepEqual(B.rideFare(5000),{lo:1500,hi:1550});assert.deepEqual(B.rideFare(26000),{lo:1700,hi:1950});assert.equal(B.rideFare(300000),null);
+ const t=B.tally({stops:own(),homes:[{who:'나',ll:[35.1,129]}],people:1,day:6});assert.ok(t.miss.some(m=>m.say==='먼 길 교통비'));
+});
+test('본인이 정한 시각을 지키고, 못 맞추면 몇 분 늦는지 알려 준다',()=>{
+ const L=own();L[1].tm='15:00';L[2].tm='15:10';const t=B.tally({stops:L,day:6});assert.equal(t.stops[1].at,900);assert.ok(t.stops[1].wait>0);assert.ok(t.stops[2].late>0);assert.ok(t.stops[2].at>=t.stops[1].end);
+});
+test('자리 없는 곳, 숙소, 두 번 가는 곳도 멈추지 않는다',()=>{
+ const L=[S('food','a',0,{},{cat:'중식'}),{c:'own',x:{id:'',name:'우리 집'}},S('food','a',0,{},{cat:'중식'}),S('stay','h',3)],t=B.tally({stops:L,homes:H,way:'car',day:6});sums(t);
+ assert.equal(new Set(t.stops.map(s=>s.key)).size,4);assert.ok(t.miss.some(m=>/숙소값/.test(m.say))&&t.miss.some(m=>m.what==='time'));assert.equal(B.tally({stops:[]}).ok,false);
+});
+test('추천 코스를 그대로 넘기면 장소 값과 시각이 같다',()=>{
+ for(const b of B.TIERS){const p=go(b),t=B.tally({stops:B.fromPlan(p),day:6,budget:b});assert.deepEqual(t.stops.map(s=>s.at),p.stops.map(s=>s.at));p.stops.forEach((s,i)=>s.cost.by==='left'||s.cost.by==='ask'?assert.ok(['ask','avg'].includes(t.stops[i].cost.by)):assert.equal(t.stops[i].cost.hi,s.cost.hi))}
+});
+test('비싼 갈래에는 평균 밥값을 붙이지 않는다',()=>{
+ for(const [cat,by] of [['음식점 > 한식 > 한정식','ask'],['음식점 > 한식 > 해물,생선 > 회','ask'],['음식점 > 한식 > 육류,고기','avg'],['음식점 > 한식 > 국수 > 칼국수','avg']])assert.equal(B.tally({stops:[S('food','a',0,{},{cat})],day:6}).stops[0].cost.by,by,cat);
+});
+test('추천 코스에 각자 집에서 오가는 값까지 넣어 짠다. 멀어진 곳은 타고 갈 때만 넣는다',()=>{
+ for(const way of ['auto','car','walk','transit']){const c=B.course({budget:100000,day:6,spots:town(),homes:H,way});assert.ok(c.plan.ok&&c.t.ok);sums(c.t);assert.equal(c.t.homes.length,2);assert.equal(c.t.over,c.t.sum.hi>100000)}
+ const t=town();t.date=[P('z',18,{fee:0})];assert.ok(!go(100000,{spots:t}).stops.some(s=>s.x.id==='z'));assert.ok(go(100000,{spots:t,way:'car'}).stops.some(s=>s.x.id==='z'));
+});
