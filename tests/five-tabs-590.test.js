@@ -23,8 +23,10 @@ test('추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 30일 전, �
 test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌렀을 때만 묻는다', () => {
   const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
   // v105.601: 저장은 ① 피드를 본 시각 ② 대표가 직접 고른 데이트 동네(uriteo-date-spot) 둘뿐. 추천 결과·내 위치는 저장하지 않는다.
-  A.equal((d.match(/store\.set\(/g) || []).length, 3, '저장은 본 시각과 직접 고른 동네뿐');
+  A.equal((d.match(/store\.set\(/g) || []).length, 4, '저장은 본 시각과 직접 고른 동네뿐');
   A.ok(d.includes("const k='hc-feed-seen-'+me") && d.includes("store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg})"));
+  // v105.624: 둘이 직접 고른 출발 동네에서 정한 동네(시군구)도 같은 자리에 둔다. 좌표는 넣지 않는다.
+  A.ok(d.includes('store.set(DATE_SPOT_KEY,{...s,by})'));
   A.equal(d.includes('geolocation.getCurrentPosition(p=>') && !/store\.set\([^)]*(ll|lat|lng)/.test(d), true, '내 위치 좌표는 저장하지 않는다');
   A.ok(d.indexOf('getCurrentPosition') > d.indexOf("b.hasAttribute('data-dloc')"));
   A.equal(cut('function dLoad(){', 'function dCourse(){').includes('geolocation'), false);
