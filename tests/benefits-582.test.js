@@ -203,7 +203,7 @@ test('개인 정보를 코드에 박아 넣지 않는다(누가 쓰든 같은 �
 test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카드·안내문·버전', () => {
   A.ok(html.includes('<script src="benefits.js"></script>'));
   A.ok(html.includes('benEntryHTML()') && html.includes('  benEntryHTML(),'));
-  A.ok(html.includes('내 절세·혜택 자동 찾기') && html.includes('비교하기 ›'));
+  A.ok(html.includes('내 절세·혜택 자동 찾기') && html.includes('benGoI'));
   A.ok(html.includes('해당 가능 ${s.ok}건') && !html.includes('최대 예상 혜택 합계'));
   A.ok(html.includes("tg('sme','중소기업 재직 여부')") && html.includes("tg('rent','월세/전세 거주')") && html.includes("tg('married','혼인신고(2024~2026)')"));
   A.ok(html.includes('data-bentog="${k}"') && html.includes("data-bencat=\"${esc(c)}\""));
