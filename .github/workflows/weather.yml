@@ -1,0 +1,36 @@
+name: 날씨 예보 수집
+on:
+  schedule:
+    # 기상청이 한국 시각 2시부터 세 시간마다 발표한다. 그 20분 뒤에 받는다.
+    - cron: '20 2,5,8,11,14,17,20,23 * * *'
+  push:
+    paths: [auto/media/weather.py, .github/workflows/weather.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: weather
+  cancel-in-progress: false
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 -m unittest auto/media/test_weather.py
+      # weather 가지에는 언제나 마지막 것 하나만 둔다. 앱을 새로 올리지 않아도 날씨가 바뀐다.
+      - name: 기상청 단기예보
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 auto/media/weather.py /tmp/weather.json
+          [ -s /tmp/weather.json ] || exit 0
+          mkdir /tmp/w && cd /tmp/w && git init -q -b weather && mv /tmp/weather.json .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weather.json && git commit -qm '기상청 단기예보'
+          git push -q --force origin weather
