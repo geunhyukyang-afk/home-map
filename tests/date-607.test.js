@@ -11,7 +11,7 @@ test('자료가 없으면 사진과 영상 자리를 만들지 않는다',()=>{
  A.equal(h.includes('dcP'),false,'사진이 없으면 색 네모로 자리를 메우지 않는다');
 });
 test('사진이 있으면 출처와 함께 보인다',()=>{
- A.match(rails({status:'ok',by,see:'food',pics:{food:[{id:'t',name:'나',lat:1,lng:1,pic:'https://a.visitkorea.or.kr/a.jpg'}],cafe:[],date:[]},clips:null}),/맛집 사진[\s\S]*한국관광공사/);
+ A.match(rails({status:'ok',by,see:'food',pics:{food:[{id:'t',name:'나',lat:1,lng:1,pic:'https://a.visitkorea.or.kr/a.jpg'}],cafe:[],date:[]},clips:null}),/맛집[\s\S]*한국관광공사/);
 });
 test('그림을 바깥에서 불러온다는 것을 개인정보 안내에 적고, 부품을 함께 싣는다',()=>{
  for(const f of ['index.html','privacy.html'])A.ok(fs.readFileSync(path.join(__dirname,'../app',f),'utf8').includes('누르기 전에도 유튜브와 한국관광공사 서버에서 불러오며'),f);

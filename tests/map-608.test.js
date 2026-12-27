@@ -17,7 +17,7 @@ test('찾은 결과는 저장하지 않고, 화면에 넣을 때 글자를 걸�
   A.ok(f.includes('esc(b)') && f.includes('esc(s)'));
 });
 test('지역은 작은 창에서 고르고, 이름난 곳을 눌러도 부동산 지도로 튀지 않는다', () => {
-  const d = cut('function dAreaDialog(at){', "let DAREA_SD='';");
-  A.ok(d.includes('data-dtown="') && d.includes('getBoundingClientRect') && html.includes('dAreaDialog(b);return'));
+  const d = cut('function dAreaDialog(){', "let DAREA_SD='';");
+  A.ok(d.includes('data-dtown="') && d.includes('tsHTML(sd,on)') && html.includes('dAreaDialog(b);return'));
   A.ok(!html.includes("closest?.('[data-dtown]')&&RHNEAR.ll"), '집 둘레로 가는 단추는 이름이 다르다');
 });
