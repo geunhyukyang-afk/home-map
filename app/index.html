@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.721.a7aef5ea969b';
+  const installed='v105.722.fb017749b380';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5821,6 +5821,12 @@ async function insSave(){
 const acctExtra=()=>{const v=store.get('hc-acct',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
 const acctBookOf=w=>{const e=acctExtra()[w];return e&&typeof e==='object'?e:{}};
 let SUB={nh:'',fam:'',acct:'',spouse:''};
+// 고른 값은 통장 정보와 함께 이 기기에 남긴다. 통장 가입기간은 위에 적은 가입한 달로 셀 수 있으면 다시 묻지 않는다.
+const subYears=n=>n<6?'0.25':n<12?'0.5':String(Math.min(15,Math.floor(n/12)));
+function subFromJoin(w){
+ const ym=PRO?.acct?.[w]||'',birth=PRO?.birth?.[w]||'',d=new Date();if(acctJoinMonths(ym)==null||!birth)return '';
+ const n=window.HCSubScore?.acctMonths?.(ym,birth,d.getFullYear()+'-'+(d.getMonth()+1));return n==null?'':subYears(n)
+}
 function subOpts(kind){
  const O=[['','골라 주세요']];
  if(kind==='nh'){O.push(['-1','유주택 · 만 30세 미만 미혼 (0점)'],['0.5','1년 미만 (2점)']);for(let y=1;y<15;y++)O.push([String(y),y+'년 이상 '+(y+1)+'년 미만 ('+(2+2*y)+'점)']);O.push(['15','15년 이상 (32점)'])}
@@ -5838,17 +5844,16 @@ function subOut(){
  return `<p class="subTotal"><b>최종 예상 청약 가점은 ${r.total}점입니다 (84점 만점)</b></p><p class="subParts">무주택 ${r.nohouse} + 부양가족 ${r.family} + 통장 ${r.acct}점</p><p class="subCut">당첨선 미확인 · 공고별 실제 커트라인은 청약홈 공고문에서 확인</p>`
 }
 function bookBody(w){
- const p=PRO||{},ah=acctBookOf(w),joined=p.acct?.[w]||'';
+ const p=PRO||{},ah=acctBookOf(w),joined=p.acct?.[w]||'',byJoin=subFromJoin(w);SUB={nh:'',fam:'',acct:'',spouse:'',...(ah.sub||{})};if(byJoin)SUB.acct=byJoin;
  return `<div class="bookIn">
    <label class="bookJoin">가입한 달 (연·월)<input type="month" data-bookjoin value="${esc(joined)}" aria-label="청약통장 가입한 달"></label>
    <p class="acctEst acctJoin" id="acctJoin" role="status">${acctJoinHTML(joined)}</p>
-   <div class="ins2 book3"><label>잔액 (만원)<input data-bookf="bal" inputmode="numeric" value="${ah.bal??''}" placeholder="예: 500"></label><label>매달 넣는 돈 (만원)<input data-bookf="mo" inputmode="numeric" value="${ah.mo??''}" placeholder="예: 25"></label><label>납입 횟수 (회)<input data-bookf="cnt" inputmode="numeric" value="${ah.cnt??''}" placeholder="예: 120"></label></div>
+   <div class="ins2 book3"><label>잔액 (만원)<input data-bookf="bal" inputmode="numeric" value="${ah.bal??''}" placeholder="예: 500"></label><label>매달 (만원)<input aria-label="매달 넣는 돈 (만원)" data-bookf="mo" inputmode="numeric" value="${ah.mo??''}" placeholder="예: 25"></label><label>납입 횟수 (회)<input data-bookf="cnt" inputmode="numeric" value="${ah.cnt??''}" placeholder="예: 120"></label></div>
    <p class="acctEst" id="acctEst" role="status">${acctEstHTML(ah)}</p>
-   <p class="nt">잔액·매달 넣는 돈·납입 횟수는 이 기기에 저장하고, 가입한 달은 내 기본 조건의 청약통장 가입한 달과 같은 값이에요. 공공 인정액은 회차당 25만 원 한도예요.</p>
    <p class="sec" style="margin-top:14px">청약 가점 계산기 <small style="font-weight:500;color:var(--sub)">· 84점 만점</small></p>
-   <div class="subCalc">${subSel('nh','무주택 기간',SUB.nh,subOpts('nh'))}${subSel('fam','부양가족 수 (본인 빼고)',SUB.fam,subOpts('fam'))}${subSel('acct','청약통장 가입기간',SUB.acct,subOpts('acct'))}${subSel('spouse','배우자 통장 가입기간 (선택)',SUB.spouse,subOpts('spouse'))}</div>
+   <div class="subCalc">${subSel('nh','무주택 기간',SUB.nh,subOpts('nh'))}${subSel('fam','부양가족 수 (본인 빼고)',SUB.fam,subOpts('fam'))}${byJoin?'':subSel('acct','청약통장 가입기간',SUB.acct,subOpts('acct'))}${subSel('spouse','배우자 통장 가입기간 (선택)',SUB.spouse,subOpts('spouse'))}</div>
    <div class="subOut" id="subOut" role="status">${subOut()}</div>
-   <p class="nt">배우자 통장은 가입기간의 50% 기준으로 1년 미만 1점, 1년 이상 2년 미만 2점, 2년 이상 3점까지 더하고, 본인과 배우자의 통장 점수 합은 17점 한도예요 · 2024.3.25 시행(주택공급에 관한 규칙 별표1)</p>
+   <details class="more subHow"><summary>계산 기준</summary><div class="mb"><p class="nt">잔액·매달 넣는 돈·납입 횟수와 고른 값은 이 기기에 저장하고, 가입한 달은 내 기본 조건과 같은 값이에요. 공공 인정액은 회차당 25만 원 한도예요.</p><p class="nt">배우자 통장은 가입기간의 50% 기준으로 1년 미만 1점, 1년 이상 2년 미만 2점, 2년 이상 3점까지 더하고, 본인과 배우자의 통장 점수 합은 17점 한도예요 · 2024.3.25 시행(주택공급에 관한 규칙 별표1)</p></div></details>
  </div>`
 }
 function acctSum(ah){
@@ -5932,7 +5937,7 @@ async function saveAcctJoin(field,w,ym){
 }
 document.addEventListener('change',e=>{
  const s=e.target.closest?.('[data-subf]');if(!s)return;
- SUB[s.dataset.subf]=s.value;
+ SUB[s.dataset.subf]=s.value;{const w=iAm();if(w){const all={...acctExtra()};all[w]={...(all[w]||{}),sub:{...(all[w]?.sub||{}),[s.dataset.subf]:s.value}};store.set('hc-acct',all)}}
  const o=document.getElementById('subOut');if(o)o.innerHTML=subOut()
 });
 function BANKR(){
@@ -6408,12 +6413,18 @@ function benSubHTML(res){
  const s=res.summary,more=s.check+s.need;
  return `<em class="benOkN">해당 가능 ${s.ok}건</em>${more?`<span class="benMore">확인할 것 ${more}건</span>`:''}`;
 }
+// 마감이 2주 안이면 며칠 남았는지 함께 적는다.
+function benLeft(tag,now=new Date()){
+ const m=/^(\d{1,2})\/(\d{1,2}) 마감$/.exec(tag||'');if(!m)return '';
+ const n=Math.round((new Date(now.getFullYear(),m[1]-1,+m[2])-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+ return n===0?' · 오늘까지':n>0&&n<15?' · '+n+'일 남음':''
+}
 function benBodyHTML(res){
  const B=window.Benefits;if(!B)return '';
  const list=B.filterItems(res.items,BENCAT),main=list.filter(it=>it.status!=='no'),no=list.filter(it=>it.status==='no');
  const TAB={'세액공제':'절세','자산·청약':'청약','주거·혼인':'주거'};
  const card=it=>{const S=B.STATUS[it.status],op=BENOPEN.has(it.id);return `<details class="benIt ${it.status}" data-ben="${esc(it.id)}" data-benid="${esc(it.id)}"${op?' open':''} ontoggle="window.BENTOGLE&&window.BENTOGLE(this.dataset.benid,this.open)">
-   <summary><span class="benItTxt"><span class="benItName">${esc(it.name)}</span><span class="benItMax">${esc(it.maxLabel)}${it.deadlineTag?` · <em class="benDl">${esc(it.deadlineTag)}</em>`:''}</span></span><span class="benBdg ${it.status}">${esc(S.label)}</span></summary>
+   <summary><span class="benItTxt"><span class="benItName">${esc(it.name)}</span><span class="benItMax">${esc(it.maxLabel)}${it.deadlineTag?` · <em class="benDl">${esc(it.deadlineTag)}${benLeft(it.deadlineTag)}</em>`:''}</span></span><span class="benBdg ${it.status}">${esc(S.label)}</span></summary>
    <div class="benMore">
     <p class="benWhy">${esc(it.why)}</p>
     <p class="benLn"><b>장점</b>${esc(it.merit)}</p>
@@ -6434,7 +6445,7 @@ function benEntryHTML(){
  const w=iAm();if(!PRO||!w||!window.Benefits)return '';
  const B=window.Benefits,res=B.match(benInput());
  return `<details class="benEntry" data-k="my-ben" id="benEntry"${OPEN.has('my-ben')?' open':''}>
-   <summary aria-label="내 절세·혜택 자동 찾기"><i aria-hidden="true">${hubIcon('box')}</i><span class="benTtl">내 절세·혜택 자동 찾기</span><span class="benSub">${benSubHTML(res)}</span><span class="benGo">비교하기 ›</span></summary>
+   <summary aria-label="내 절세·혜택 자동 찾기"><i aria-hidden="true">${hubIcon('box')}</i><span class="benTtl">내 절세·혜택 자동 찾기</span><span class="benSub">${benSubHTML(res)}</span><i class="mGo benGoI" aria-hidden="true"></i></summary>
    <div class="benBody" id="benBody">${benBodyHTML(res)}</div>
   </details>`;
 }
@@ -9240,7 +9251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.721';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.722';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -29830,6 +29841,23 @@ html[data-design] body #usf .usWhereH:not(#_):not(#__):not(#___){margin-bottom:1
 html[data-design] body .usFind .usSec:not(#_):not(#__):not(#___){margin:16px 0 4px!important;font-size:14px;font-weight:600;color:#667085}
 html[data-design] body .vsk .tyTag:not(#_):not(#__):not(#___),html[data-design] body .vsi .tyTag:not(#_):not(#__):not(#___){width:fit-content!important;display:inline-block!important;margin-left:0!important}
 html[data-design] body #p-apt .favCard>.favHeart.off:not(#_):not(#__):not(#___){color:#667085!important}
+html[data-design] body #usv .bookIn :is(input,select):not(#_):not(#__):not(#___){width:100%!important;min-width:0!important;height:46px!important;padding:0 12px!important;border:1px solid #EDEBE8!important;border-radius:12px!important;background-color:#fff!important;color:#243048!important;font-size:15px!important;box-sizing:border-box!important}
+html[data-design] body #usv .bookIn label:not(#_):not(#__):not(#___){display:grid!important;gap:6px!important;font-size:13px!important;font-weight:500!important;color:#667085!important}
+html[data-design] body #usv .bookIn .sec:not(#_):not(#__):not(#___){margin:16px 0 0!important;font-size:16px!important;font-weight:700!important;color:#243048!important}
+/* 절세와 혜택: 상자 대신 줄로 */
+html[data-design] body #usv .benList:not(#_):not(#__):not(#___){gap:0!important}
+html[data-design] body #usv .benIt:not(#_):not(#__):not(#___){margin:0!important;border:0!important;border-bottom:1px solid #EDEBE8!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html[data-design] body #usv .benIt>summary:not(#_):not(#__):not(#___){min-height:0!important;padding:14px 0!important}
+html[data-design] body #usv .benIt>.benMore:not(#_):not(#__):not(#___){margin:0!important;padding:0 0 16px!important;border:0!important}
+html[data-design] body #usv .benBdg:not(#_):not(#__):not(#___){padding:0!important;background:none!important;color:#667085!important;font-size:13px!important}
+html[data-design] body #usv .benBdg.ok:not(#_):not(#__):not(#___){color:#0B7A4B!important}
+html[data-design] body #usv .benBdg.check:not(#_):not(#__):not(#___){color:#A83A16!important}
+html[data-design] body #usv .benItMax .benDl:not(#_):not(#__):not(#___){color:#A83A16!important;white-space:nowrap!important}
+html[data-design] body #usv :is(.benCond,.benCmp,.benNo):not(#_):not(#__):not(#___){margin:0!important;border:0!important;border-bottom:1px solid #EDEBE8!important;border-radius:0!important;background:none!important}
+html[data-design] body #usv :is(.benCond,.benCmp,.benNo)>summary:not(#_):not(#__):not(#___){padding:10px 0!important}
+html[data-design] body #usv .benTogs:not(#_):not(#__):not(#___),html[data-design] body #usv .benCmpG:not(#_):not(#__):not(#___),html[data-design] body #usv .benNo>.benList:not(#_):not(#__):not(#___){padding-left:0!important;padding-right:0!important}
+html[data-design] body #usv .benEntry .benGoI:not(#_):not(#__):not(#___){grid-area:go!important;grid-row:1/3!important;align-self:center!important;margin-right:4px!important}
+html[data-design] body #usv .benEntry[open] .benGoI:not(#_):not(#__):not(#___){transform:rotate(135deg)!important}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
