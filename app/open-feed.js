@@ -7,15 +7,24 @@ const nickOK=s=>{const n=String(s||'').trim();return n.length>=2&&n.length<=12?n
 const picsOf=c=>(Array.isArray(c?.pics)?c.pics:[]).filter(x=>PICID.test(x));
 // 집 기록은 이름도 자리도 싣지 않는다. 가게는 직접 적은 이름만 싣는다.
 const placeOf=c=>String(c?.item||'').startsWith('apt:')?'':String(c?.alias||'').trim().slice(0,40);
+const rateOf=c=>{const n=Number(c?.rt);return n>=.5&&n<=5?n:0};
+// 카카오 장소만 번호로 묶는다. 집 기록에는 싣지 않는다.
+const pidOf=c=>c?.item==='us'&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
+const openable=c=>picsOf(c).length>0||rateOf(c)>0;
+// 한 가게의 우리터 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
+function tally(L,walls){
+  const by=new Map();for(const p of [...L].sort((a,b)=>b.on-a.on))if(p.on>0&&!walls.has(p.uid)&&!by.has(p.uid)&&rateOf(p))by.set(p.uid,p);
+  const V=[...by.values()];return{n:V.length,avg:V.length?Math.round(V.reduce((n,p)=>n+rateOf(p),0)/V.length*10)/10:0,rows:V}
+}
 // 내 기록이 지금 어떤 상태인지: none(둘만), wait(상대 답 기다림), ask(내 답이 필요함), open(모두 좋다고 함)
 function state(c,uid,members){
   const M=Array.isArray(members)?members:[],ok=c?.ok&&typeof c.ok==='object'?c.ok:{};
-  if(!M.includes(uid)||!M.includes(c?.uid)||!picsOf(c).length||ok[c.uid]!==true)return 'none';
+  if(!M.includes(uid)||!M.includes(c?.uid)||!openable(c)||ok[c.uid]!==true)return 'none';
   if(M.every(u=>ok[u]===true))return 'open';
   return ok[uid]===true?'wait':'ask';
 }
-const postOf=(c,uid,now)=>({uid,text:String(c.text||''),place:placeOf(c),pics:c.pics,on:now,uo:uid+'_'+now,cat:String(c.fd||'').slice(0,20)});
-const shown=(L,walls,fo,only)=>L.filter(p=>p.on>0&&!walls.has(p.uid)&&(!only||fo.has(p.uid)));
+const postOf=(c,uid,now)=>({rt:c.rt??0,pid:pidOf(c),pk:pidOf(c)?pidOf(c)+'_'+now:'',uid,text:String(c.text||''),place:placeOf(c),pics:c.pics||[],on:now,uo:uid+'_'+now,cat:String(c.fd||'').slice(0,20)});
+const shown=(L,walls,fo,only)=>L.filter(p=>p.on>0&&p.pics?.length&&!walls.has(p.uid)&&(!only||fo.has(p.uid)));
 const merge=(a,b)=>[...new Map([...a,...b].map(p=>[p.id,p])).values()].sort((x,y)=>y.on-x.on);
 
 // 서버와 주고받는 일. now()는 이 계정이 그대로일 때만 값을 준다.
@@ -30,6 +39,7 @@ function server(fdb,now,stamp){
   return{
     page:async before=>rows(await P.where('on','>',0).orderBy('on','desc').startAfter(before||Number.MAX_SAFE_INTEGER).limit(PAGE).get()),
     of:async u=>rows(await P.where('uo','>=',u+'_').where('uo','<',u+'_~').orderBy('uo','desc').limit(10).get()),
+    at:async id=>rows(await P.where('pk','>=',id+'_').where('pk','<',id+'_~').orderBy('pk','desc').limit(30).get()),
     mine:async()=>rows(await P.where('uid','==',at().uid).get()),
     pic:id=>{if(!pics.has(id))pics.set(id,fdb.doc('postpics/'+id).get().then(s=>{if(!s.exists)throw Error('gone');return s.data().d}).catch(e=>{pics.delete(id);throw e}));return pics.get(id)},
     nick:u=>{if(!nicks.has(u))nicks.set(u,fdb.doc('people/'+u).get().then(s=>s.exists?String(s.data().nick):'').catch(e=>{nicks.delete(u);throw e}));return nicks.get(u)},
@@ -46,7 +56,7 @@ function server(fdb,now,stamp){
       await w.commit()
     },
     drop,
-    async flag(id,why){const u=at().uid,w=fdb.batch();w.set(fdb.doc('flags/'+id+'_'+u),{by:u,post:id,why:String(why||'').slice(0,200),at:stamp()});w.update(fdb.doc('posts/'+id),{on:0,uo:''});await w.commit()},
+    async flag(id,why){const u=at().uid,w=fdb.batch();w.set(fdb.doc('flags/'+id+'_'+u),{by:u,post:id,why:String(why||'').slice(0,200),at:stamp()});w.update(fdb.doc('posts/'+id),{on:0,uo:'',pk:''});await w.commit()},
     follow:(to,on)=>{const u=at().uid,r=fdb.doc('follows/'+u+'_'+to);return on?r.set({by:u,to,at:stamp()}):r.delete()},
     wall:async(to)=>{const u=at().uid,w=fdb.batch();w.set(fdb.doc('walls/'+u+'_'+to),{by:u,to,at:stamp()});w.delete(fdb.doc('follows/'+u+'_'+to));w.delete(fdb.doc('follows/'+to+'_'+u));await w.commit()},
     ties:async()=>{const u=at().uid,[f,b]=await Promise.all([fdb.collection('follows').where('by','==',u).get(),fdb.collection('walls').where('by','==',u).get()]);return{fo:new Set(rows(f).map(x=>x.to)),walls:new Set(rows(b).map(x=>x.to))}},
@@ -85,7 +95,7 @@ function view(sv,x){
     fresh();const u=S.uid,want=x.comments().filter(c=>c.uid===u&&state(c,u,x.members())==='open'&&!S.put.has(c.id));if(!u||!want.length||navigator.onLine===false)return;
     want.forEach(c=>S.put.add(c.id));
     try{if(!S.mine){const m=await sv.mine();if(u!==x.me())return;S.mine=new Map(m.map(p=>[p.id,p]))}
-      for(const c of want)if(!S.mine.has(c.id)){await sv.put(c);if(u!==x.me())return;S.mine.set(c.id,{id:c.id,on:1})}
+      for(const c of want)if(!S.mine.has(c.id)){await sv.put(c);if(u!==x.me())return;spots.clear();S.mine.set(c.id,{id:c.id,on:1})}
       x.draw()}catch{}
   }
   const pic=(id,alt)=>'<img alt="'+e(alt)+'" data-ofpic="'+e(id)+'">';
@@ -124,7 +134,7 @@ function view(sv,x){
     const two=x.members().length>1,ask=c.uid!==u;
     const r=await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','모두에게 보이기');
-      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>사진과 글이 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요.</p>'+
+      d.innerHTML='<form method="dialog"><h2>모두에게 보일까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 내릴 수 있어요.</p>'+
         (two&&!ask?'<p>상대도 좋다고 해야 보여요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
         '<div><button type="button" data-no>'+(two?'둘만 보기':'나만 보기')+'</button><button class="pri" value="ok">보이기</button></div></form>';
@@ -137,16 +147,28 @@ function view(sv,x){
       say(two&&!ask?'상대가 좋다고 하면 모두에게 보여요':'모두에게 보여요');setTimeout(sync,0);return true}catch{fail();return false}
   }
   async function down(c){
-    try{await sv.agree(c.id,false);await sv.drop(c.id,picsOf(c));S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('내렸어요');return true}catch{fail();return false}
+    try{await sv.agree(c.id,false);await sv.drop(c.id,picsOf(c));spots.clear();S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('내렸어요');return true}catch{fail();return false}
   }
   // 내 기록 글 아래 한 줄
   function line(c){
     fresh();const u=S.uid,s=state(c,u,x.members()),b=(k,t)=>'<button type="button" data-of="'+k+'" data-id="'+e(c.id)+'">'+t+'</button>';
-    if(!u||!picsOf(c).length)return '';
+    if(!u||!openable(c))return '';
     if(s==='ask')return '<div class="ofLine"><span>모두에게 보여도 될까요?</span>'+b('yes','좋아요')+'</div>';
     if(s==='wait')return '<div class="ofLine"><span>상대 답을 기다려요</span>'+b('off','그만두기')+'</div>';
     if(s==='open')return S.mine?.get(c.id)?.on===0?'<div class="ofLine"><span>신고를 받아 가려졌어요</span>'+b('off','내리기')+'</div>':'<div class="ofLine"><span>모두에게 보여요</span>'+b('off','내리기')+'</div>';
     return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 봐요':'나만 봐요')+'</span>'+b('yes','모두에게 보이기')+'</div>':''
+  }
+  // 장소 창: 우리터 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
+  const spots=new Map();
+  async function spot(el){
+    const id=el.dataset.ofplace;if(!/^\d{3,15}$/.test(id))return;fresh();const u=S.uid;
+    try{
+      if(!S.ready){const t=await sv.ties();if(u!==x.me())return;S.fo=t.fo;S.walls=t.walls;S.ready=true}
+      if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
+      const T=tally(await spots.get(id),S.walls);if(!T.n||u!==x.me()||!el.isConnected)return;
+      const top=T.rows.slice(0,3);await Promise.all(top.map(p=>names.has(p.uid)?0:sv.nick(p.uid).then(n=>names.set(p.uid,n||'별명 없음'),()=>{})));
+      el.innerHTML='<h3>우리터 평점 <b><i aria-hidden="true">★</i>'+T.avg+'</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>★'+rateOf(p)+'</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
+    }catch{}
   }
   async function click(t){
     const k=t.dataset.of,id=t.dataset.id,c=x.comments().find(z=>z.id===id);fresh();
@@ -165,7 +187,7 @@ function view(sv,x){
     if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 안 볼까요? 서로 팔로우도 끊겨요.','안 보기'))return;
       try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('이제 안 보여요')}catch{fail()}}
   }
-  return{html,load,sync,fill,line,click,agree,down,S}
+  return{spot,html,load,sync,fill,line,click,agree,down,S}
 }
-return{state,postOf,placeOf,nickOK,shown,merge,picsOf,server,view}
+return{tally,pidOf,openable,state,postOf,placeOf,nickOK,shown,merge,picsOf,server,view}
 });
