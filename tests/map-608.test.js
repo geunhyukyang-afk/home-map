@@ -6,15 +6,19 @@ test('종류 단추가 지도 위에 있어도 고른 표시가 바뀐다', () =
   A.ok(html.includes("document.querySelectorAll('.rhNearMap [data-rhncat]')"));
   A.ok(!html.includes("document.querySelectorAll('#rhSheetIn [data-rhncat]')"));
 });
-test('고른 곳이 없어도 지도는 보이지만 저절로 찾지는 않는다', () => {
-  const m = cut('function rhMiniMount(){', 'function rhMiniKakao(');
-  A.ok(m.includes("if(RHNEAR.ll&&RHNEAR.status==='idle')rhNearSearchNow(false)"));
-  A.ok(cut('function rhMiniKakao(', 'function rhCenterSync(').includes('wide?RHWIDE:'));
-  A.ok(!cut('<style id="map-608">', '</style>').includes('.rhMapArea{display:none}'));
+test('고른 곳이 없어도 지도부터 보이고, 처음 펴는 자리는 사람에게서 짐작하지 않는다', () => {
+  A.ok(html.includes("src:'start',name:'서울시청'"));
+  A.ok(!/PRO\.|wll|comments/.test(cut('const RHWIDE=', 'let RHFQ')));
+  A.ok(!cut('function rhCenterSync(){', 'function rhCenterLabel(){').includes('RHWIDE'));
 });
 test('찾은 결과는 저장하지 않고, 화면에 넣을 때 글자를 걸러 넣는다', () => {
   const f = cut("let RHFQ=''", '// 화면을 열 때는 위치를 묻지');
   A.ok(f.includes('keywordSearch(RHFQ') && f.includes('addressSearch(RHFQ'));
   A.ok(!/store\.set|localStorage|\.doc\(|geolocation/.test(f));
   A.ok(f.includes('esc(b)') && f.includes('esc(s)'));
+});
+test('지역은 작은 창에서 고르고, 이름난 곳을 눌러도 부동산 지도로 튀지 않는다', () => {
+  const d = cut('function dAreaDialog(at){', "let DAREA_SD='';");
+  A.ok(d.includes('data-dtown="') && d.includes('getBoundingClientRect') && html.includes('dAreaDialog(b);return'));
+  A.ok(!html.includes("closest?.('[data-dtown]')&&RHNEAR.ll"), '집 둘레로 가는 단추는 이름이 다르다');
 });
