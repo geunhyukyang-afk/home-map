@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.728.ecba1fd85e5f';
+  const installed='v105.729.dcb96b299bed';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9257,7 +9257,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.728';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.729';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -29917,6 +29917,15 @@ html[data-design] body #p-us .miOut:not(#_):not(#__):not(#___):first-child{borde
 html[data-design] body #p-us #usv .myHub .myQuick:not(#_):not(#__):not(#___):not(#____){grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:14px!important}
 html[data-design] body #p-us .myLove:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:12px;width:100%;min-height:64px!important;margin:12px 0 0!important;padding:12px 16px!important;border:0;border-radius:14px;background:#F4F3F1;color:#243048;text-align:left}
 .myLove span{flex:1;min-width:0}.myLove b{display:block;font-size:17px;font-weight:700}.myLove small{display:block;margin-top:2px;font-size:14px;color:#667085}
+/* 잰 기준: 회색 칸의 작은 글씨 대비 4.5 이상, 글자뿐인 탭과 단지 이름은 옆과 위아래 빈틈까지 누르는 자리로 쓴다 */
+html[data-design] body :is(.dFind span,.myLove small,.shareNote small,.dHb small):not(#_):not(#__):not(#___){color:#5C6577!important}
+html[data-design] body .dHb em:not(#_):not(#__):not(#___){color:#B93C1B!important}
+html[data-design] body :is(.sw2,.homeModes,.estSeg,.dsT,.fpTy,#p-calc .tabs)>button:not(#_):not(#__):not(#___){position:relative}
+html[data-design] body :is(.sw2,.homeModes,.estSeg,.dsT,.fpTy,#p-calc .tabs)>button:not(#_):not(#__):not(#___)::before{content:"";position:absolute;inset:0 -9px}
+html[data-design] body article.hit h4>.open:not(#_):not(#__):not(#___){position:relative}
+html[data-design] body article.hit h4>.open:not(#_):not(#__):not(#___)::before{content:"";position:absolute;inset:-12px 0}
+html[data-design] body :is(main,dialog) .tq:not(#_):not(#__):not(#___){position:relative}
+html[data-design] body :is(main,dialog) .tq:not(#_):not(#__):not(#___)::before{content:"";position:absolute;inset:-9px}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
