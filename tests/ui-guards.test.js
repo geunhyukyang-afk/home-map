@@ -114,7 +114,7 @@ test('전면개편 색: 옛 살구색은 남지 않고, 흰 글자 단추는 --b
 
 test('홈 순서: 매매·전세·월세와 검색, 예산 한 줄, 지금 볼 집 한 장, 추천 집 · 찜 하트는 늘 단추로 있다', () => {
   A.ok(html.includes("</div>'+kindBar()}\n  ${slim?homeTop():''}\n  ${mate}\n  ${top?topCard(top):''}"));
-  A.ok(html.indexOf("row('찜한 집'") < html.indexOf("row('둘 다 찜한 집'") && html.includes("row('찜한 집'"));
+  A.ok(html.includes("[...ids.filter(both),...ids.filter(id=>!both(id))]"), '둘 다 찜한 집이 앞에 온다');
   A.ok(html.includes('const heartBtn=id=>') && html.includes('class="duoFace"'));
 });
 
@@ -148,16 +148,16 @@ test('홈 찜 줄: 모두 보기와 출처는 한 번만, 거래 없는 찜도 �
   const run = (mine, peer) => {
     const marks = { a: mine, b: peer };
     const picked = (v = 'yes', who = 'a') => marks[who];
-    return new Function('peerOf', 'pickedIds', 'mk', 'me', 'hearts', 'APT', 'priceSource', 'esc', 'lotName', 'kr', 'dots', 'pyT', 'basisName', 'day4', 'heartBtn', src + ';return homeFavs()')(
+    return new Function('peerOf', 'pickedIds', 'mk', 'me', 'hearts', 'APT', 'priceSource', 'esc', 'lotName', 'kr', 'dots', 'pyT', 'basisName', 'day4', 'heartBtn', 'nm', src + ';return homeFavs()')(
       () => 'b', picked, () => ({}), 'a', id => ['a', 'b'].filter(w => marks[w].includes(id)), [{ id: '1', n: '가', ar: 59, tr: [] }],
-      () => ({ rows: [] }), String, a => [a.n], String, L => L.join(' · '), () => '18평', () => '', String, () => '');
+      () => ({ rows: [] }), String, a => [a.n], String, L => L.join(' · '), () => '18평', () => '', String, () => '', () => '상대');
   };
   const h = run(['1', '2', '3'], ['2', '3']);
   A.equal(h.split('모두 보기').length - 1, 1);
   A.equal(h.split('국토교통부').length - 1, 1);
-  A.match(h, /찜한 집 <span class="doorCount">1</);
-  A.match(h, /둘 다 찜한 집 <span class="doorCount">2</);
+  A.match(h, /찜한 집 <span class="doorCount">3</);
   A.match(h, /거래 확인 전/);
+  A.match(h, /class="who" data-both="false">내가 찜</);
   A.equal(run([], []), '');
 });
 
