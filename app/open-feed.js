@@ -6,20 +6,26 @@ const PICID=/^[a-z0-9]{6,40}$/,PAGE=30,FOMAX=30;
 const nickOK=s=>{const n=String(s||'').trim();return n.length>=2&&n.length<=12?n:''};
 const picsOf=c=>(Array.isArray(c?.pics)?c.pics:[]).filter(x=>PICID.test(x));
 // 집 기록은 이름도 자리도 싣지 않는다. 가게는 직접 적은 이름만 싣는다.
-const placeOf=c=>String(c?.item||'').startsWith('apt:')?'':String(c?.alias||'').trim().slice(0,40);
+// 집 폴더와 직접 만든 폴더의 기록은 사는 곳을 알릴 수 있어 자리를 싣지 않는다.
+const spotOK=c=>['','food','must','etc'].includes(String(c?.fd||''));
+const placeOf=c=>String(c?.item||'').startsWith('apt:')||!spotOK(c)?'':String(c?.alias||'').trim().slice(0,40);
 const rateOf=c=>{const n=Number(c?.rt);return n>=.5&&n<=5?n:0};
 // 카카오 장소만 번호로 묶는다. 집 기록에는 싣지 않는다.
-const pidOf=c=>c?.item==='us'&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
+const pidOf=c=>c?.item==='us'&&spotOK(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
 const openable=c=>picsOf(c).length>0||rateOf(c)>0;
 // 한 가게의 우리터 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
 function tally(L,walls){
   const by=new Map();for(const p of [...L].sort((a,b)=>b.on-a.on))if(p.on>0&&!walls.has(p.uid)&&!by.has(p.uid)&&rateOf(p))by.set(p.uid,p);
   const V=[...by.values()];return{n:V.length,avg:V.length?Math.round(V.reduce((n,p)=>n+rateOf(p),0)/V.length*10)/10:0,rows:V}
 }
-// 내 기록이 지금 어떤 상태인지: none(둘만), wait(상대 답 기다림), ask(내 답이 필요함), open(모두 좋다고 함)
-function state(c,uid,members){
+// 내 기록이 지금 어떤 상태인지: none(둘만), wait(상대 답 기다림), ask(내 답이 필요함), open(모두 좋다고 함), shut(함께 쓰다 떠난 사람의 동의가 없어 공개할 수 없음)
+// since: 켜기 전에 이미 헤어진 사이의 옛 기록에는 동의 안 함이 남아 있지 않다. 혼자일 때는 켠 뒤에 쓴 기록만 공개한다.
+function state(c,uid,members,since=0){
   const M=Array.isArray(members)?members:[],ok=c?.ok&&typeof c.ok==='object'?c.ok:{};
-  if(!M.includes(uid)||!M.includes(c?.uid)||!openable(c)||ok[c.uid]!==true)return 'none';
+  if(!M.includes(uid)||!M.includes(c?.uid)||!openable(c))return 'none';
+  if(Object.keys(ok).some(u=>ok[u]===false&&!M.includes(u)))return 'shut';
+  if(M.length===1&&!((+c.at||0)>=since))return 'shut';
+  if(ok[c.uid]!==true)return 'none';
   if(M.every(u=>ok[u]===true))return 'open';
   return ok[uid]===true?'wait':'ask';
 }
@@ -45,6 +51,11 @@ function server(fdb,now,stamp){
     nick:u=>{if(!nicks.has(u))nicks.set(u,fdb.doc('people/'+u).get().then(s=>s.exists?String(s.data().nick):'').catch(e=>{nicks.delete(u);throw e}));return nicks.get(u)},
     setNick:async n=>{const u=at().uid;await fdb.doc('people/'+u).set({nick:n,at:stamp()});nicks.set(u,Promise.resolve(n))},
     agree:(id,on)=>own(id).update({['ok.'+at().uid]:on}),
+    // 동의를 거두는 것과 글을 내리는 것은 한 번에 한다. 하나만 되면 거둔 글이 계속 보인다.
+    async pull(id,list){
+      const w=fdb.batch();w.update(own(id),{['ok.'+at().uid]:false});w.delete(fdb.doc('posts/'+id));await w.commit();
+      if(list?.length){const p=fdb.batch();for(const x of list)p.delete(fdb.doc('postpics/'+x));await p.commit().catch(()=>{})}
+    },
     async put(c){
       // 화면 값은 다듬어져 있을 수 있어 서버에 있는 글 그대로를 다시 읽는다.
       const x=at(),src=await own(c.id).get();if(!src.exists)throw Error('gone');c={id:c.id,...src.data()};
@@ -65,6 +76,9 @@ function server(fdb,now,stamp){
       const u=at().uid,mine=await this.mine();
       for(const p of mine)await drop(p.id,p.pics);
       for(const c of comments||[])if(c.uid!==u&&c.ok?.[u]===true)await drop(c.id,picsOf(c));
+      // 떠난 뒤 남은 사람이 혼자 공개하지 못하게, 함께 쓰던 상대 기록마다 동의하지 않음을 남긴다.
+      const no=(comments||[]).filter(c=>c.uid!==u&&c.ok?.[u]!==false);
+      for(let i=0;i<no.length;i+=200){const w=fdb.batch();for(const c of no.slice(i,i+200))w.update(own(c.id),{['ok.'+u]:false});await w.commit()}
       if(!quit)return;
       const refs=(await Promise.all(['by','to'].map(k=>fdb.collection('follows').where(k,'==',u).get()))).flatMap(q=>q.docs.map(d=>d.ref));
       refs.push(...(await fdb.collection('walls').where('by','==',u).get()).docs.map(d=>d.ref),fdb.doc('people/'+u));
@@ -92,10 +106,12 @@ function view(sv,x){
   }
   // 모두 좋다고 한 내 기록을 올린다. 한 번 실패한 것은 앱을 다시 열 때 해 본다.
   async function sync(){
-    fresh();const u=S.uid,want=x.comments().filter(c=>c.uid===u&&state(c,u,x.members())==='open'&&!S.put.has(c.id));if(!u||!want.length||navigator.onLine===false)return;
+    fresh();const u=S.uid,own=x.comments().filter(c=>c.uid===u&&c.ok),is=c=>state(c,u,x.members(),x.since)==='open',want=own.filter(c=>is(c)&&!S.put.has(c.id));if(!u||!own.length||navigator.onLine===false||!want.length&&S.mine&&!own.some(c=>S.mine.has(c.id)&&!is(c)))return;
     want.forEach(c=>S.put.add(c.id));
     try{if(!S.mine){const m=await sv.mine();if(u!==x.me())return;S.mine=new Map(m.map(p=>[p.id,p]))}
-      for(const c of want)if(!S.mine.has(c.id)){await sv.put(c);if(u!==x.me())return;spots.clear();S.mine.set(c.id,{id:c.id,on:1})}
+      // 동의가 사라진 기록의 글이 남아 있으면 내린다.
+      for(const c of own)if(S.mine.has(c.id)&&!is(c)){await sv.drop(c.id,S.mine.get(c.id).pics||picsOf(c));if(u!==x.me())return;S.mine.delete(c.id);spots.clear()}
+      for(const c of want)if(!S.mine.has(c.id)){await sv.put(c);if(u!==x.me())return;spots.clear();S.mine.set(c.id,{id:c.id,on:1,pics:picsOf(c)})}
       x.draw()}catch{}
   }
   const pic=(id,alt)=>'<img alt="'+e(alt)+'" data-ofpic="'+e(id)+'">';
@@ -147,16 +163,16 @@ function view(sv,x){
       say(two&&!ask?'상대가 좋다고 하면 모두에게 보여요':'모두에게 보여요');setTimeout(sync,0);return true}catch{fail();return false}
   }
   async function down(c){
-    try{await sv.agree(c.id,false);await sv.drop(c.id,picsOf(c));spots.clear();S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('내렸어요');return true}catch{fail();return false}
+    try{await sv.pull(c.id,picsOf(c));spots.clear();S.mine?.delete(c.id);S.put.delete(c.id);S.list=S.list.filter(p=>p.id!==c.id);S.fol=S.fol.filter(p=>p.id!==c.id);say('내렸어요');return true}catch{fail();return false}
   }
   // 내 기록 글 아래 한 줄
   function line(c){
-    fresh();const u=S.uid,s=state(c,u,x.members()),b=(k,t)=>'<button type="button" data-of="'+k+'" data-id="'+e(c.id)+'">'+t+'</button>';
+    fresh();const u=S.uid,s=state(c,u,x.members(),x.since),b=(k,t)=>'<button type="button" data-of="'+k+'" data-id="'+e(c.id)+'">'+t+'</button>';
     if(!u||!openable(c))return '';
     if(s==='ask')return '<div class="ofLine"><span>모두에게 보여도 될까요?</span>'+b('yes','좋아요')+'</div>';
     if(s==='wait')return '<div class="ofLine"><span>상대 답을 기다려요</span>'+b('off','그만두기')+'</div>';
     if(s==='open')return S.mine?.get(c.id)?.on===0?'<div class="ofLine"><span>신고를 받아 가려졌어요</span>'+b('off','내리기')+'</div>':'<div class="ofLine"><span>모두에게 보여요</span>'+b('off','내리기')+'</div>';
-    return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 봐요':'나만 봐요')+'</span>'+b('yes','모두에게 보이기')+'</div>':''
+    return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 봐요':'나만 봐요')+'</span>'+(s==='shut'?'':b('yes','모두에게 보이기'))+'</div>':''
   }
   // 장소 창: 우리터 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
   const spots=new Map();

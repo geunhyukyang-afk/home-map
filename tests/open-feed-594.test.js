@@ -37,3 +37,27 @@ test('규칙을 게시하기 전에는 꺼 둔다',()=>{
   A.ok(html.includes("if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null"));
   A.ok(html.includes('<script src="open-feed.js"></script>')&&read('sw.js').includes("'open-feed.js'"));
 });
+
+test('상대가 떠난 뒤에는 상대가 동의하지 않은 기록을 혼자 공개할 수 없다', async () => {
+  const O = require('../app/open-feed.js'), eq = require('node:assert/strict');
+  const c = { id: 'x1', uid: 'a', item: 'us', rt: 4, pics: [], ok: { a: true } };
+  eq.equal(O.state(c, 'a', ['a', 'b']), 'wait');
+  const log = [], doc = p => ({ p, delete: async () => log.push(['지움', p]) });
+  const none = { get: async () => ({ docs: [] }), where: () => none };
+  const fdb = { doc, collection: () => none, batch: () => ({ update: (r, v) => log.push([r.p, v]), delete: r => log.push(['지움', r.p]), commit: async () => {} }) };
+  await O.server(fdb, () => ({ uid: 'b', cid: 'c' }), () => 0).close([c], false);
+  eq.deepEqual(log, [['couples/c/comments/x1', { 'ok.b': false }]]);
+  eq.equal(O.state({ ...c, ok: { a: true, b: false } }, 'a', ['a']), 'shut');
+  eq.equal(O.state({ ...c, ok: { a: true } }, 'a', ['a']), 'open', '처음부터 혼자 쓴 기록은 공개할 수 있다');
+  eq.equal(O.state({ ...c, ok: { a: true, b: false } }, 'b', ['a', 'b']), 'ask', '함께 쓰는 동안에는 다시 답할 수 있다');
+});
+test('집 폴더의 기록은 가게 이름과 번호를 싣지 않는다', () => {
+  const O = require('../app/open-feed.js'), eq = require('node:assert/strict').equal, c = { item: 'us', ps: 'kakao', place: '12345', alias: '우리 집' };
+  for (const fd of ['apt', 'estate', 'cabc123']) { eq(O.pidOf({ ...c, fd }), ''); eq(O.placeOf({ ...c, fd }), ''); }
+  eq(O.pidOf({ ...c, fd: 'food' }), '12345');
+});
+test('혼자일 때는 켠 뒤에 쓴 기록만, 둘일 때는 둘 다 답한 기록이면 공개된다',()=>{
+  const c={uid:'a',at:5,rt:4,ok:{a:true}};
+  A.equal(O.state(c,'a',['a'],10),'shut');A.equal(O.state({...c,at:12},'a',['a'],10),'open');
+  A.equal(O.state({...c,ok:{a:true,b:true}},'a',['a','b'],10),'open');A.equal(O.state(c,'a',['a'],Infinity),'shut');
+});
