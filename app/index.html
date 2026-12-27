@@ -1898,7 +1898,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -2471,6 +2471,9 @@ window.alert=m=>{
     }
   }
   // 혼자 쓰던 사람이 초대를 받았을 때. 쌓은 기록을 두고 가지 않게 함께 이어 담는다.
+  // 켜 둔 앱이 옛 판이면 서버 규칙과 맞지 않아 연결이 막힐 수 있다. 초대 번호를 그대로 들고 한 번 새로 연다.
+  const joinFresh=(e,code)=>{if(e?.code!=='permission-denied')return false;try{if(sessionStorage.getItem('hc-join-retry')===code)return false;sessionStorage.setItem('hc-join-retry',code)}catch{return false}keepInvite(code);window.hcReload();return true};
+  const joinSay=e=>e?.code==='permission-denied'?'연결하지 못했어요. 앱을 완전히 닫았다가 초대 링크를 다시 눌러 주세요.':'서버에서 연결을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도하세요.';
   function carrySpace(u,res){
     gate(head('같이 쓰자는 초대가 왔어요')+'<p>아는 상대가 보낸 링크인지 확인하세요. 연결하면 이름, 찜, 기록, 사진과 소득·자산의 합계를 서로 봐요.</p><p><span id="carryN">지금까지 쌓은 기록</span>, 사진, 댓글, 찜과 출발 동네를 상대가 보게 돼요. 소득과 모은 돈은 옮기지 않으니 연결한 뒤 다시 넣어 주세요.</p>'+
      '<button id="cjoin" class="pri">내 기록도 가지고 연결하기</button><button id="keepSpace">지금처럼 혼자 쓰기</button><button id="switchInvite" class="sub">다른 계정으로 로그인</button><p role="status" id="cmsg"></p>');
@@ -2485,8 +2488,9 @@ window.alert=m=>{
         await timed(HcCarry.join(fdb,{uid:u.uid,name:u.displayName||'',from,code,ticketOf:validTicket,FV:FV(),alive:live}),18000);
         keepInvite('');act('joined');try{sessionStorage.setItem('mate-join',u.uid)}catch{}window.hcReload()
       }catch(e){
+        if(joinFresh(e,code))return;
         B.forEach(b=>b.disabled=false);
-        say(e.message==='missing'?'만료됐거나 사용한 번호예요. 새 링크를 요청하세요.':'서버에서 연결을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도하세요.');
+        say(e.message==='missing'?'만료됐거나 사용한 번호예요. 새 링크를 요청하세요.':joinSay(e));
         if(e.message==='missing')$i('cjoin').hidden=true
       }
     }
@@ -2552,10 +2556,11 @@ window.alert=m=>{
         showTicket(code)
       }catch(e){
         if(!current())return;
+        if(!fresh&&joinFresh(e,code))return;
         if(e.message==='missing'){
           status.textContent='만료됐거나 사용한 번호 또는 잘못된 초대예요. 새 링크를 요청하세요.';
           keepInvite('');field.readOnly=false;field.value='';cancel.hidden=true;create.hidden=false;join.textContent='초대 번호로 연결';join.className=''
-        }else status.textContent='서버에서 연결을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도하세요.';
+        }else status.textContent=joinSay(e);
         lock(false)
       }finally{clearTimeout(slow)}
     }
@@ -4036,7 +4041,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.635.9b2f60e47c1d';
+  const installed='v105.636.0f4d4fb066b9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9127,7 +9132,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.635';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.636';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19131,14 +19136,16 @@ const dcMine=()=>{if(DCO.auto||!DCO.s||DCO.key!==dcAreaKey())return null;const L
 // 번호를 장소로 잇고 앞 장소에서 잰 직선거리를 붙인다.
 function dcLink(S){let at=null,af=0,n=0;return S.map(s=>{const x=s.w?{id:'',name:s.w,...(s.ll?{lat:s.ll[0],lng:s.ll[1],group:s.c,point:s.c==='pin'}:{})}:dcFind(s.id)||(s.n?{id:s.id,name:s.n,off:true}:null);if(!x)return null;const m=at&&x.lat!=null?Math.round(RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])):0;const f=af;n++;if(x.lat!=null){at=x;af=n}return {c:s.c,x,m,f,tm:s.tm||'',s}}).filter(Boolean)}
 // 사진이 있는 곳(관광공사)이 걸어갈 만한 데 있으면 그곳부터 코스에 넣어, 코스가 사진으로 보이게 한다.
-const dcTours=c=>{const P=DPK.pics?.[c];if(!P?.length)return [];const M=P.day||={};return M[planToday()]||=RH.dayPicks(P.filter(p=>p.dist<=1500).map(plOfTour),planToday(),rhNearVisited)};
+const DKID=/어린이|키즈|유아/;
+const dcTours=c=>{const P=DPK.pics?.[c];if(!P?.length)return [];const M=P.day||={};return M[planToday()]||=RH.dayPicks(P.filter(p=>p.dist<=1500&&!DKID.test(p.name)).map(plOfTour),planToday(),rhNearVisited)};
 // 순서(종류)에 맞춰 가게를 고른다. have에 이미 고른 곳이 있으면 그대로 쓴다.
-function dcPick(order,have=[]){
- const pool=have.slice(),used=new Set(have.map(s=>s.id)),out=[];let at=null;
+// by가 있으면 첫 곳을 그 자리에서 가까운 곳으로 고른다.
+function dcPick(order,have=[],by=null){
+ const pool=have.slice(),used=new Set([...have.map(s=>s.id),...(by?[by.id]:[])]),out=[];let at=null;
  for(const o of order){
   const i=pool.findIndex(s=>s.c===o.c);let s=i<0?null:pool.splice(i,1)[0];
   if(!s){const T=dcTours(o.c).filter(x=>!used.has(x.id)),L=T.length?T:(DPK.by[o.c]||[]).filter(x=>!used.has(x.id));let x=null;
-   if(L.length){if(!at)x=L[DPK.at%L.length];else{const M=L.map(x=>({x,d:RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d);x=(M.find(m=>m.d>=120)||M.at(-1)).x}}
+   if(L.length){if(!at&&by){const M=(DPK.by[o.c]||[]).map(x=>({x,d:RH.crowMeters([by.lat,by.lng],[x.lat,x.lng])})).filter(m=>m.d>=60&&m.d<=1500).sort((a,b)=>a.d-b.d).slice(0,8);x=M.length?M[DPK.at%M.length].x:L[DPK.at%L.length]}else if(!at)x=L[DPK.at%L.length];else{const M=L.map(x=>({x,d:RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d);x=(M.find(m=>m.d>=120)||M.at(-1)).x}}
    if(!x)continue;s=x.tour?{c:o.c,w:x.name,ll:[x.lat,x.lng]}:{c:o.c,id:x.id};if(x.tour){used.add(x.id);at=x}}
   if(s.id){used.add(s.id);const x=dcFind(s.id);if(x)at=x}out.push({...s,...(o.tm?{tm:o.tm}:{})})}
  return out;
@@ -19558,8 +19565,55 @@ function dMedia(key,ll){
  M.clips(dClipKey(ll)).then(c=>{if(c.list.length)put('clips',c)}).catch(()=>{});
 }
 // 오늘의 코스: 짜 둔 코스가 있으면 그것을, 없으면 자주 가는 순서(없으면 밥, 차, 나들이)대로 가까운 곳을 잇는다. 한 건물에 겹치지 않게 조금 떨어진 곳부터 고른다.
-function dCourse(){return DPK.status==='ok'?dcMine()||dcLink(dcPick(dOrder())):[]}
+// 추천 코스에는 위에 크게 보인 오늘의 한 곳을 넣어, 사진과 코스가 이어지게 한다.
+function dAuto(){const O=dOrder(),o=dOneOf();return o&&o.p.dist<=2500&&O.some(s=>s.c==='date')?dcPick(O,[{c:'date',w:o.p.name,ll:[o.p.lat,o.p.lng]}],o.p):dcPick(O)}
+function dCourse(){return DPK.status==='ok'?dcMine()||dbCourse()||dcLink(dAuto()):[]}
 const dTownsHTML=()=>'<div class="dTowns">'+DTOWNS.map((t,i)=>'<button type="button" data-dtown="'+i+'"><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('')+'</div>';
+// ── 예산으로 짜는 코스 ── 값과 시간은 date-budget.js가 셈한다. 고른 예산만 이 기기에 둔다.
+const DBU={key:'',data:null,plan:null,at:''};
+const DBSD={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'전남광주통합특별시',전남:'전남광주통합특별시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
+// 날짜가 정해진 공휴일과 2027년 음력 명절. 이날은 쉬는 요일만으로 문을 연다고 말하지 않는다.
+const DBHOL=/-(01-01|03-01|05-05|06-06|08-15|10-03|10-09|12-25)$|^2027-(02-0[6-9]|05-13|09-1[4-6])$/;
+const dbWon=()=>{const b=+store.get('hc-dbud',0);return window.DateBudget?.TIERS.includes(b)?b:0};
+function dbArea(){
+ let sd='',sg='';const s=dHere().src==='area'?dSpot():null;if(s){sd=s.sd;sg=s.sg}else{const k=dClipKey(dHere().ll);for(const [d,v] of Object.entries(NAT?.d||{}))if(v.sg?.[k]){sd=d;sg=k;break}}
+ const f=DBSD[String(sd).slice(0,2)]||'',n=String(NAT?.d?.[sd]?.sg?.[sg]?.[0]||'').split(' ')[0];return f&&f+' '+(f===DBSD.세종?f:n)
+}
+// 지금부터 갈 수 있으면 오늘, 저녁 7시가 넘었으면 내일 낮부터.
+function dbWhen(){
+ const n=new Date(Date.now()+9*36e5),m=n.getUTCHours()*60+n.getUTCMinutes(),next=m>19*60,d=new Date(n.getTime()+(next?864e5:0)),iso=d.toISOString().slice(0,10),at=next||m<12*60?720:Math.ceil((m+20)/30)*30;
+ return {next,start:DateBudget.clock(at),day:d.getUTCDay(),month:d.getUTCMonth()+1,holiday:DBHOL.test(iso),iso}
+}
+function dbPlan(){
+ const b=dbWon();if(!b||DPK.status!=='ok'||DPK.pics===null)return null;
+ const w=dbWhen(),key=[DPK.key,b,DPK.at,w.iso,w.start,!!DPK.pics].join('|');if(DBU.at===key)return DBU.plan;
+ if(DBU.key!==DPK.key){DBU.key=DPK.key;DBU.data=null;const k=DPK.key;DateBudget.load(dbArea()).then(d=>{if(DBU.key!==k)return;DBU.data=d;DBU.at='';dPaint()}).catch(()=>{if(DBU.key===k){DBU.data={};DBU.at='';dPaint()}})}
+ if(!DBU.data)return null;
+ const T=DPK.pics?.date||[],K=c=>(DPK.all?.[c]||[]).map(x=>({...x,road:x.addr})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)).map(plOfTour),had=new Set(near.map(x=>x.name));
+ const go=date=>{const P=DateBudget.plan({budget:b,...w,turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
+ // 사진이 있는 곳부터 짜 보고, 하루가 덜 차면 카카오에서 찾은 나들이 곳까지 넣는다.
+ let P=near.length>2?go(near):null;if(n(P)<4){const Q=go([...near,...K('date').filter(x=>!had.has(x.name))]);if(!P||n(Q)>n(P))P=Q}
+ DBU.at=key;return DBU.plan={...P,when:w}
+}
+function dbCourse(){
+ const P=dbPlan();if(!P?.ok)return null;
+ const L=dcLink(P.stops.map(s=>s.x.tour?{c:'date',w:s.x.name,ll:[s.x.lat,s.x.lng],tm:DateBudget.clock(s.at)}:{c:s.c,id:s.x.id,tm:DateBudget.clock(s.at)}));
+ return L.length===P.stops.length?L.map((k,i)=>({...k,b:P.stops[i]})):null
+}
+const dbMin=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60?(m>=60?' ':'')+m%60+'분':'');
+function dbHTML(){
+ if(!window.DateBudget||dcMine())return '';
+ const b=dbWon(),P=b?dbPlan():null,B=DateBudget,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
+ return '<div class="dBud"><b>둘이 쓸 돈</b><div role="group" aria-label="둘이 쓸 돈">'+B.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===b)+'">'+t/1e4+'만원</button>').join('')+'</div></div>'+
+  (!b?'':!P?'<p class="dBudS" role="status">예산에 맞추는 중</p>':!P.ok?'<p class="dBudS" role="status">이 동네에서는 예산에 맞는 코스를 못 찾았어요. 아래는 가까운 곳으로 모은 코스예요.</p>':
+   '<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'지금은 늦어서 내일 낮 12시 코스예요 · ':'')+'두 사람 기준 · 오가는 교통비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함'+'</small></div>')
+}
+// 값의 출처와 기준. 접지 않고 코스 바로 아래에 둔다.
+function dbFrom(){
+ const P=dbWon()&&!dcMine()?dbPlan():null;if(!P?.ok)return '';const B=DateBudget,by=new Set(P.stops.map(s=>s.cost.by));
+ return '<p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'','교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':''].filter(Boolean).map(esc).join(' · ')+'</p>'
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
 const dKind=x=>x.off?'':String(x.catShort||'').split(',')[0]||(DCK[x.group]||RH.groupName(x.group));
 function dCard(){
  const P=DPK,h=dHere();
@@ -19569,8 +19623,8 @@ function dCard(){
   return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
  const mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
- return '<div class="dBody"><div class="dCH"><h2 class="uhD">오늘의 '+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine?'':'<p class="dWhy1">'+(h.src==='start'?'매일 한 동네씩 골라 드려요':mwWhy()||(h.src==='geo'?'내 주변':'이 동네')+'에서 서로 가까운 곳만 모았어요')+'</p>')+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
-  '<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button><ol class="dStops">'+C.map(({c,x,m,f,tm},i)=>{const m1=dMine(x),p=x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c]),sub=esc([dTm(tm),x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',i&&m?f+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10)):!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small></span>';return '<li>'+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+(m1?'<span class="dlP">'+dShot(m1)+'</span>':p?DateMedia.photo(p):'<em class="mGo" aria-hidden="true"></em>')+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+'</ol>'+(C.some(({c,x})=>x.id&&window.DateMedia?.match(x,DPK.pics?.[c]))?'<p class="dWhy">사진 한국관광공사</p>':'')+
+ return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine||dbWon()?'':'<p class="dWhy1">'+(h.src==='start'?'매일 한 동네씩 골라 드려요':mwWhy()||(h.src==='geo'?'내 주변':'이 동네')+'에서 서로 가까운 곳만 모았어요')+'</p>')+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
+  dbHTML()+'<ol class="dStops">'+C.map(({c,x,m,f,tm,b},i)=>{const m1=dMine(x),p=x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c]),sub=esc([dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',i&&m?(b?'':f+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10))):!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(b?'<small class="dCost">'+esc((b.cost.hi>0?'둘이 ':'')+DateBudget.say(b.cost))+'</small>':'')+'</span>';return '<li>'+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+(m1?'<span class="dlP">'+dShot(m1)+'</span>':p?DateMedia.photo(p):'<em class="mGo" aria-hidden="true"></em>')+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+'</ol>'+dbFrom()+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+(C.some(({c,x})=>x.id&&window.DateMedia?.match(x,DPK.pics?.[c]))?'<p class="dWhy">사진 한국관광공사</p>':'')+
   '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 만들기</button><button type="button" class="dGo" data-dsend>코스 공유</button></div><button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button></div>'
 }
 // 음식 종류마다 옆으로 넘기는 줄. 세 곳이 넘는 종류만 따로 세우고 나머지는 한 줄에 모은다. 순위와 점수는 매기지 않는다.
@@ -19627,7 +19681,9 @@ function dPaint(){
 // 오늘의 한 곳: 고른 동네에서 가까운 나들이 곳을 날마다 하나씩. 켜지는 동안 보인 곳과 같은 곳이다.
 function dOneOf(){
  const h=dHere(),L=window.DateMedia?.dayList?.(DPK.pics?.date)||[];if(!L.length)return null;
- const day=Math.floor((Date.parse(planToday())||0)/864e5);return {h,L,p:L[(h.src==='start'?Math.floor(day/4):day)%L.length]};
+ // 예산으로 짠 코스가 있으면 그 코스의 사진을 크게 보인다.
+ const B=window.DateBudget&&!dcMine()&&dbPlan(),t=B?.ok&&B.stops.find(s=>s.x.tour&&!s.x.tour.whole);if(t)return {h,L,p:t.x.tour};
+ const day=Math.floor((Date.parse(planToday())||0)/864e5);return {h,L,p:L[((h.src==='start'?Math.floor(day/4):day)+DPK.at)%L.length]};
 }
 function dOneHTML(){
  const o=dOneOf();if(!o)return DPK.pics===false||DPK.status==='error'||DPK.status==='none'?'':DPK.pics?'':'<div class="dOneP" aria-hidden="true"></div><div class="dOneT"><span><small>오늘의 한 곳</small><b>\u00a0</b></span></div>';
@@ -26793,7 +26849,7 @@ html[data-design] body .gdGo{flex:none;min-height:48px;display:grid;place-items:
 .gdTwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gdU{position:relative;display:block}html[data-design] body .gdBody .gdU input{padding-right:48px}.gdU em{position:absolute;right:14px;top:0;height:100%;display:grid;place-items:center;font-style:normal;font-size:15px;color:#667085}
 .gdPick{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}.gdPick legend{margin-bottom:6px}.gdPick label{flex:1 1 0;min-width:0}.gdPick input{position:absolute;opacity:0;pointer-events:none}.gdPick span{display:grid;place-items:center;min-height:48px;padding:0 6px;border-radius:12px;background:#F7F3F0;font-size:15px;font-weight:600;color:#243048;text-align:center;word-break:keep-all}.gdPick input:checked+span{background:#FFF1EC;color:#A83A16;box-shadow:inset 0 0 0 1.5px var(--brand)}.gdPick input:focus-visible+span{outline:3px solid #243048;outline-offset:2px}
 .gdSw{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;font-weight:600;color:#243048}.gdSw input{width:24px;height:24px;margin:0;accent-color:#E8552F}
-.gdBody [role=alert]{margin:0;font-size:15px;color:#A83A16}.gdBody [role=alert]:empty{display:none}html[data-design] body .gdPage .routeGo{display:grid;place-items:center;width:100%;min-height:54px;margin:0;border:0;border-radius:12px;background:var(--btn,#C9431F);color:#fff;font-size:18px;font-weight:700}
+.gdBody [role=alert]{margin:0;font-size:15px;color:#A83A16}.gdBody [role=alert]:empty{display:none}html[data-design] body .gdPage .routeGo:not(#_):not(#__):not(#___){color:#fff!important}html[data-design] body .gdPage .routeGo{display:grid;place-items:center;width:100%;min-height:54px;margin:0;border:0;border-radius:12px;background:var(--btn,#C9431F);color:#fff;font-size:18px;font-weight:700}
 html[data-design] body .gdPage .gdLink{display:grid;place-items:center;width:100%;min-height:50px;margin-top:12px;border-radius:12px;background:#F7F3F0;color:#243048;font-size:15px;font-weight:700;text-decoration:none}
 .gdDoc{margin:0 0 8px;padding-left:20px;font-size:15px;line-height:1.7;color:#243048}.gdBody .gdDoc~.gdGo{margin-top:12px}
 .gdBks{display:grid;gap:10px;margin-bottom:12px}html[data-design] body .gdPage .gdBks~.routeGo{margin-top:16px}html[data-design] body .gdPage .gdBk{display:block;width:100%;padding:16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #EADBD1;text-align:left}html[data-design] body .gdPage .gdBk.on{box-shadow:inset 0 0 0 2px var(--brand)}.gdBk>b{display:block;font-size:18px}.gdBk>small{font-size:13px;color:#667085}.gdPage .gdBk dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:10px 0 0;padding:0;background:none}.gdBk dl div{display:flex;justify-content:space-between;gap:12px}.gdPage .gdBk dt{flex:none;color:#667085}.gdPage .gdBk dd{font-weight:700;text-align:right}.gdBk em{margin-left:6px;font-style:normal;font-size:13px;font-weight:600;color:#0B6B3A;white-space:nowrap}.gdBk>strong{display:block;margin-top:10px;font-size:15px;color:#A83A16}
@@ -28750,6 +28806,13 @@ html[data-design] body #p-us .myQuick:not(#_):not(#__):not(#___):not(#____){padd
 html[data-design] body #p-us :is(.myInfo,.setList):not(#_):not(#__):not(#___):not(#____){border-top:1px solid #F1EFED!important;padding-top:0!important;padding-bottom:0!important}html[data-design] body #p-us .miAll>summary:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miAll>summary>span:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miAll>summary small:not(#_):not(#__):not(#___):not(#____){display:block;margin-top:3px;font-size:13px!important;font-weight:400!important;color:#667085}html[data-design] body #p-us .miAll>summary>i:not(#_):not(#__):not(#___):not(#____){width:9px;height:9px;margin:-5px 4px 0 0;border:solid #98A2B3;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)!important}html[data-design] body #p-us .miAll[open]>summary>i:not(#_):not(#__):not(#___):not(#____){transform:rotate(225deg)!important;margin-top:5px}
 html[data-design] body #p-us .miRows :is(.miRows>button>i,.miFold>summary>i,.benEntry>summary>i):not(#_):not(#__):not(#___):not(#____),html[data-design] body #p-us .miRows>button>i:not(#_):not(#__):not(#___):not(#____){background:none!important;color:#243048!important}html[data-design] body #p-us .miRows{padding-bottom:12px}html[data-design] body #p-us .benGo:not(#_):not(#__):not(#___):not(#____){padding:0!important;background:none!important;color:#667085!important}html[data-design] body #p-us .benSub .benMore:not(#_):not(#__):not(#___):not(#____){display:inline!important;margin:0!important;padding:0!important;border:0!important}html[data-design] body #p-us .benSub:not(#_):not(#__):not(#___):not(#____){align-items:baseline!important;gap:0 8px!important}html[data-design] body #p-us .benEntry>summary:not(#_):not(#__):not(#___):not(#____){padding:12px 0!important}html[data-design] body #p-us .benOkN:not(#_):not(#__):not(#___):not(#____){color:#243048!important}
 html[data-design] body #p-us .miOut{padding:0;border-top:1px solid #F1EFED}html[data-design] body #p-us .miOut>.miFold>summary:not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miOut>.miFold>summary>i:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-us .miOut>.miFold>summary>span:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;align-self:auto;font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miOut>.miFold>summary>small:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;order:3}html[data-design] body #p-us .setList>.setMore:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important;border-radius:0!important;background:none!important}html[data-design] body #p-us .setList>.setMore b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}
+</style>
+<style id="bud-635">
+html[data-design] body #p-apt #uhome #dToday .dBtns .dGo:not(#_):not(#__):not(#___):not(#____){background:#F6F4F2!important;color:#243048!important}
+html[data-design] body #p-apt .dBud{display:flex;align-items:center;gap:8px;margin:12px 0 4px}html[data-design] body #p-apt .dBud>b:not(#_):not(#__):not(#___){flex:none;margin-right:4px;font-size:15px!important;font-weight:700;color:#243048;white-space:nowrap}html[data-design] body #p-apt .dBud>div{display:flex;gap:6px;min-width:0}
+html[data-design] body #p-apt .dBud button:not(#_):not(#__):not(#___){flex:none;width:auto;min-width:0!important;height:40px;min-height:40px!important;padding:0 12px!important;border:0!important;border-radius:20px!important;background:#F3F3F2!important;color:#243048!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}html[data-design] body #p-apt .dBud button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
+html[data-design] body #p-apt .dBudR{margin:12px 0 4px}html[data-design] body #p-apt .dBudR strong:not(#_):not(#__):not(#___){display:block;font-size:20px!important;font-weight:800;line-height:1.4;color:#243048;word-break:keep-all}html[data-design] body #p-apt .dBudR small:not(#_):not(#__):not(#___){display:block;margin-top:4px;font-size:13px!important;line-height:1.5;color:#667085;word-break:keep-all}html[data-design] body #p-apt .dBudR b:not(#_):not(#__):not(#___){display:block;margin-top:2px;font-size:14px!important;font-weight:600;color:#A83A16}html[data-design] body #p-apt .dBudS:not(#_):not(#__):not(#___){margin:12px 0 4px;font-size:14px!important;color:#667085}
+html[data-design] body #p-apt .dStop small.dCost:not(#_):not(#__):not(#___){display:block;margin-top:2px;color:#243048!important;font-weight:600}html[data-design] body #p-apt #uhome .dBody>.dMapBox:not(#_):not(#__):not(#___){margin:12px 0 16px}
 </style>
 <style id="near-631">
 html[data-design] body #p-apt #dOne{margin:0 0 24px}html[data-design] body #p-apt #dOne:empty{display:none}
