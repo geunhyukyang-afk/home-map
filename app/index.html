@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.642.38a40b457cec';
+  const installed='v105.644.58eeaa5fbda0';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9150,7 +9150,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.642';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.644';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17394,7 +17394,7 @@ function rhNearListHTML(){
  const N=RHNEAR,list=N.items||[],sel=N.sel&&list.find(x=>x.id===N.sel);
  let out='';
  if(sel)out+=rhNearDetail(sel);
- else if(N.tour&&!plCourseOn()&&!N.only){const c=N.cat==='all'?'date':N.cat;out+=plRail(c==='date'?'가까운 관광지':'사진 있는 '+RH.catName(c),(N.tour[c]||[]).slice(0,12))}
+ else if(N.tour&&!plCourseOn()&&!N.only){const c=N.cat;out+=c==='all'?plRail('사진 있는 곳',DateMedia.mix(N.tour,15),true):plRail(c==='date'?'가까운 관광지':'사진 있는 '+RH.catName(c),(N.tour[c]||[]).slice(0,12))}
  // 한 곳을 연 동안에는 그곳만 보인다. 왼쪽 위 '목록'으로 돌아간다.
  const rest=sel?[]:list;
  if(N.status==='loading'&&!list.length)out+='<div class="rhNearLoad" role="status"><i></i><i></i><i></i><span>주변 '+esc(RH.catName(N.cat))+'를 찾는 중이에요</span></div>';
@@ -19354,7 +19354,7 @@ function plAdd(x){
  toast('코스에 담았어요 · '+S.length+'곳',['코스 보기','data-plgo'])
 }
 // 관광공사 사진이 있는 곳. 사진을 누르면 지도에서 그곳을 편다.
-const plRail=(title,L)=>L?.length?'<section class="dcR plR"><h2 class="uhD">'+esc(title)+'</h2><ul class="dcL">'+L.map(p=>'<li class="dc dmCard"><button type="button" data-pltour="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><span class="dcP">'+DateMedia.photo(p)+'</span><b>'+esc(p.name)+'</b><small>직선 약 '+esc(RH.fmtDist(p.dist))+'</small></button></li>').join('')+'</ul><p class="dWhy">사진 <a href="https://korean.visitkorea.or.kr" target="_blank" rel="noopener noreferrer">한국관광공사</a></p></section>':'';
+const plRail=(title,L,kind)=>L?.length?'<section class="dcR plR"><h2 class="uhD">'+esc(title)+'</h2><ul class="dcL">'+L.map(p=>'<li class="dc dmCard"><button type="button" data-pltour="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><span class="dcP">'+DateMedia.photo(p)+'</span><b>'+esc(p.name)+'</b><small>'+(kind?esc(RH.catName(p.kind))+' · ':'직선 약 ')+esc(RH.fmtDist(p.dist))+'</small></button></li>').join('')+'</ul><p class="dWhy">사진 <a href="https://korean.visitkorea.or.kr" target="_blank" rel="noopener noreferrer">한국관광공사</a></p></section>':'';
 const plTourOf=id=>[...Object.values(RHNEAR.tour||{}).flat(),...Object.values(DPK.pics||{}).flat()].find(p=>p.id===id);
 // 이곳에서 찍은 우리 사진. 누르면 크게, 코스에서 찍은 것이면 그날 코스로 이어진다.
 const plSeen=x=>x.point?rhOf().filter(c=>{const p=rhCoords(c);return p&&RH.crowMeters(p,[x.lat,x.lng])<60}):RH.placeVisits(rhOf(),{id:x.id,name:x.tour||/^pt/.test(x.id)?x.name:/^\d/.test(x.id)?x.name:''});
@@ -19828,11 +19828,11 @@ function dEat(){
 }
 function dRails(){
  const h=dHere();
- if(DPK.status==='error'&&DPK.pics&&window.DateMedia)return plRail(h.name+'에서 가까운 관광지',DPK.pics.date.slice(0,12))+plRail('카페 사진',DPK.pics.cafe.slice(0,10))+plRail('맛집 사진',DPK.pics.food.slice(0,10));
+ if(DPK.status==='error'&&DPK.pics&&window.DateMedia)return plRail(h.name+'에서 가까운 관광지',DPK.pics.date.slice(0,12))+plRail('맛집 사진',DPK.pics.food.slice(0,10))+plRail('카페 사진',DPK.pics.cafe.slice(0,10));
  if(DPK.status!=='ok')return DPK.status==='loading'?'<div class="dcR dcW" aria-hidden="true"><i></i><i></i><i></i></div>':'';
  const M=window.DateMedia,pic=dNearPhoto(h),P=DPK.pics,C=DPK.clips;
- return (P&&M?plRail((h.src==='geo'?'내 위치에서 가까운':h.name+'에서 가까운')+' 관광지',P.date.slice(0,12)):'')+dWx()+dEat()+
-  (P&&M?plRail('카페 사진',P.cafe.slice(0,10))+plRail('맛집 사진',P.food.slice(0,10)):'')+
+ return (P&&M?plRail((h.src==='geo'?'내 위치에서 가까운':h.name+'에서 가까운')+' 관광지',P.date.slice(0,12)):'')+dWx()+
+  (P&&M?plRail('맛집 사진',P.food.slice(0,10))+plRail('카페 사진',P.cafe.slice(0,10)):'')+dEat()+
   (C&&M?M.clipsHTML(C.name||h.name,C.list):'')+
   (pic?'<button type="button" class="dHero" data-shot="'+esc(pic)+'" aria-label="'+(pairOn()?'우리':'내')+' 추억 사진 크게 보기"><img alt="" src="'+(usCache.get(pic)||RHLOCK)+'"'+(usCache.has(pic)?'':' onload="window.X_shot?.(this)"')+'><span>이 근처 '+(pairOn()?'우리':'내')+' 추억</span></button>':'')
 }

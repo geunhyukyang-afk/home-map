@@ -50,13 +50,28 @@
   const GOOD = /숲|공원|미술관|갤러리|거리|골목|호수|박물관|뮤지엄|궁|한옥|시장|타워|전망|해변|해수욕장|식물원|수목원|가옥|마을|섬|폭포|계곡|정원|성곽|다리$|책|길$|산$|등대/, SKIP = /^\[|전적|기념|추모|전쟁|체육|고분|묘|교육|광고|회관|병원|성당|교회|사찰|순교|독립|형무소/;
   const dayList = L => (L || []).filter(p => p.kind === 'date' && !p.whole && GOOD.test(p.name) && !SKIP.test(p.name)).slice(0, 12);
 
-  // 다른 곳에서 찾은 가게와 이름이 똑같고 150m 안일 때만 그 가게 사진으로 본다. 하나로 정해지지 않으면 없는 것으로 친다.
+  // 다른 곳에서 찾은 가게와 같은 가게일 때만 그 가게 사진으로 본다. 하나로 정해지지 않으면 없는 것으로 친다.
+  // 먼저 이름이 똑같고 150m 안인 곳. 없으면 끝에 지점, 동네, 음식 이름만 더 붙었고 100m 안인 곳(얼스어스 = 얼스어스 연남).
   const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[^0-9a-z가-힣]/g, '');
+  const ALIKE = 100, TYPE = /^(칼국수|커피|카페|케이크|베이커리|식당|갈비|국밥|냉면)$/, OTHER = /\d|호점|별관|신관|리저브|포장|협동조합/;
+  // 이름을 [가게, 끝에 붙은 말]로 나눈 것들. 붙은 말이 없으면 ''. "본점", "직영점"은 "점"으로 본다.
+  function split(name) {
+    const w = String(name || '').trim().split(/\s+/), all = plain(name), out = [[all, '']];
+    const last = plain(w[w.length - 1]), base = plain(w.slice(0, -1).join(' '));
+    if (w.length > 1 && base.length > 1 && !OTHER.test(last) && (/점$/.test(last) || TYPE.test(last) || base.length > 3 && /^[가-힣]{2,4}$/.test(last))) out.push([base, last.replace(/(본|직영)?점$/, '점')]);
+    if (w.length === 1 && all.endsWith('칼국수') && all.length > 5) out.push([all.slice(0, -3), '칼국수']);
+    return out;
+  }
+  const alike = (a, b) => split(a).some(([n, t]) => split(b).some(([m, u]) => n === m && (!t || !u || t === u)));
   function match(x, list) {
     const n = plain(x?.name); if (!n) return null;
-    const hit = (list || []).filter(p => plain(p.name) === n && metres([+x.lat, +x.lng], [p.lat, p.lng]) <= SAME);
-    return hit.length === 1 ? hit[0] : null;
+    const near = (list || []).map(p => [p, metres([+x.lat, +x.lng], [p.lat, p.lng])]).filter(r => r[1] <= SAME);
+    let hit = near.filter(r => plain(r[0].name) === n);
+    if (!hit.length) hit = near.filter(r => r[1] <= ALIKE && alike(x.name, r[0].name));
+    return hit.length === 1 ? hit[0][0] : null;
   }
+  // 맛집, 카페, 나들이를 번갈아 가까운 차례로. 한쪽만 몰리지 않는다.
+  const mix = (T, n) => Array.from({ length: n }, (_, i) => ['food', 'cafe', 'date'].map(k => T?.[k]?.[i])).flat().filter(Boolean).slice(0, n);
 
   const mapUrl = p => 'https://map.kakao.com/link/map/' + encodeURIComponent(p.name.replace(/,/g, ' ')) + ',' + p.lat + ',' + p.lng;
   // 사진이 안 열리면 카드를 통째로 감춘다. 다른 사진으로 메우지 않는다.
@@ -97,5 +112,5 @@
     '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#667085}' +
     '.dmBy{margin:8px 20px 0;font-size:13px;color:#667085}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
 
-  return { places, match, dayList, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
+  return { places, match, mix, dayList, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
 });

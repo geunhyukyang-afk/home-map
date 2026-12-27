@@ -8,6 +8,17 @@ test('이름이 똑같고 150m 안인 가게에만 사진을 붙인다', () => {
   A.equal(at('가게하나', 37.5445).id, 't1'); A.equal(at('가게 하나 2호점', 37.5444), null); A.equal(at('가게 하나', 37.5464), null); A.equal(at('', 37.5444), null);
   A.equal(D.match({ name: '가게 하나', lat: 37.5444, lng: 127.0374 }, [D.toPlace(R()), D.toPlace(R({ id: 2 }))]), null);
 });
+test('지점, 동네, 음식 이름만 더 붙은 같은 가게는 잇고, 다른 가게는 잇지 않는다', () => {
+  const m = (a, b, lat = 37.5445) => !!D.match({ name: a, lat, lng: 127.0374 }, [D.toPlace(R({ name: b }))]);
+  for (const [a, b] of [['미테이블 성수본점', '미테이블 성수점'], ['플래드카페', '플래드카페 서울숲'], ['카모플라쥬', '카모플라쥬 커피'], ['얼스어스 연남', '얼스어스'], ['파롤앤랑그 연남본점', '파롤앤랑그'], ['돌판짜장 짜마', '돌판짜장 짜마 본점'], ['베테랑', '베테랑칼국수'], ['미블랑', '미블랑 케이크']]) A.ok(m(a, b), a);
+  for (const [a, b] of [['카페서울숲', '플래드카페 서울숲'], ['성수지앵', '성수지앵협동조합'], ['더마시랑게', '마시랑게'], ['차만다 성수', '차만다 본점'], ['가게 하나 별관', '가게 하나'], ['이모네 식당', '이모네 커피']]) A.equal(m(a, b), false, a);
+  A.equal(m('얼스어스 연남', '얼스어스', 37.5456), false, '100m 밖');
+});
+test('주변 사진 줄은 맛집, 카페, 나들이를 번갈아 보인다', () => {
+  const L = k => [1, 2, 3].map(i => k + i);
+  A.deepEqual(D.mix({ food: L('f'), cafe: ['c1'], date: L('d') }, 5), ['f1', 'c1', 'd1', 'f2', 'd2']); A.deepEqual(D.mix(null, 5), []);
+  A.ok(html.includes("plRail('사진 있는 곳',DateMedia.mix(N.tour,15),true)"));
+});
 test('쓸 수 있는 사진만 받고, 3유형은 자르지 않으며 출처를 적는다', () => {
   A.equal(D.toPlace(R({ t: 4 })), null); A.equal(D.toPlace(R({ pic: 'https://evil.test/a.jpg' })), null);
   const h = D.placesHTML('맛집', [D.toPlace(R({ t: 3, name: '<b>가' }))]);
