@@ -173,7 +173,7 @@ test('탈(脫)AI 디자인: 새 화면에 이모지·AI식 권유 문구·그라
 
 test('기존 흐름 유지: 청약·마이정보 그대로 · 586의 3단 시트·내 위치·이동 시간 칩·다녀온 곳 ★ 그대로', () => {
   A.ok(html.includes("function tkView(){return RHSEG==='folder'?rhFolderView():RHSEG==='dates'?rhDatesView():rhStoryView()}"));
-  A.ok(html.includes('${usSeg(\'fav\')}') && html.includes("[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']]"));
+  A.ok(html.includes('${estSeg(\'fav\')}') && html.includes("[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']]"));
   A.ok(html.includes('data-rhseg="folder"') && html.includes('function rhFolderBody()') && html.includes('function rhDatesBody()'));
   // 586(3단 시트 · 내 위치 · 다녀온 곳 ★ · 이동 시간 칩)
   A.ok(html.includes("let RHPIN='',RHSH='mid'"));

@@ -44,7 +44,7 @@ test('아래 메뉴는 5탭(데이트·지도·피드·부동산·마이)이고,
  A.ok(nav.includes('id="tb-apt"')&&nav.includes('id="tb-map"')&&nav.includes('id="tb-feed" aria-selected="false" data-rhntab="mine"')&&nav.includes('id="tb-home"')&&nav.includes('id="tb-us"'));
  A.ok(!nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'),'옛 기록 탭 단추는 없다');
  A.ok(html.includes('data-rhopenrec')&&html.includes('data-rhntab="mine"'),'지도 위 ★ 내 기록 1탭 · 내 기록으로 돌아오기');
- A.ok(html.includes("${usSeg('fav')}"));
+ A.ok(html.includes("${estSeg('fav')}"),'집 찜은 부동산의 매매, 전세, 월세, 청약 옆에 있다');
  A.ok(html.includes("[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']]"));
  A.ok(html.includes("function tkView(){return RHSEG==='folder'?rhFolderView():RHSEG==='dates'?rhDatesView():rhStoryView()}"));
 });
