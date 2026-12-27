@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.704.e8725337fb8b';
+  const installed='v105.705.b2dd585ed742';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9229,7 +9229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.704';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.705';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19299,8 +19299,8 @@ function doorsHome(recent,bar,search,note){
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
  if(kind!=='buy'){
   // 조건을 넣기 전에는 매매처럼 실제 계약을 먼저 보이고 그 아래에서 조건을 묻는다. 조건을 넣은 뒤에는 할 일과 맞는 곳이 먼저다.
-  const top=window.X_rentHome?.(kind)||'',hot=top?'':window.X_rentHot?.(kind,estArea())||'',cold=!!hot&&rentGuideJob(kind).i===0,way=rentGuideHTML(kind);
-  return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentNews?.(kind)||'')+(window.X_rentPicked?.(kind)||'')+(cold?'':way)+leaseRow(1)+search+hot+(cold?way:'')+top+leaseRow()+window.hcPlacement('main')+(top||hot?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>'
+  const top=window.X_rentHome?.(kind)||'',hot=window.X_rentHot?.(kind,estArea())||'',first=rentGuideJob(kind).i===0,cold=!top&&!!hot&&first,way=top&&first?'':rentGuideHTML(kind);
+  return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentNews?.(kind)||'')+(window.X_rentPicked?.(kind)||'')+(cold?'':way)+leaseRow(1)+search+top+hot+(cold?way:'')+leaseRow()+window.hcPlacement('main')+(top||hot?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>'
  }
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
  const wayTop=!personal||!!settled||!!peerAsks(),pickOn=!firstRun()&&!!PRO;
