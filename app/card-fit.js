@@ -62,7 +62,7 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
 .cfDlg .cfIn{display:flex;align-items:center;border-bottom:1px solid #CFC8C0}
 .cfDlg .cfIn:focus-within{border-bottom:2px solid #243048;margin-bottom:-1px}
 .cfDlg .cfPick{display:flex;flex-wrap:wrap;gap:8px}
-.cfDlg .cfRow{display:grid;gap:4px;padding:14px 0;border-top:1px solid #F1EEEA}
+.cfDlg .cfRow{display:grid;gap:4px;padding:14px 0;border-top:1px solid #F5F4F2}
 .cfDlg .cfNote{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .cfDlg .cfOut{padding:16px;border-radius:14px;background:#F7F5F2;display:grid;gap:12px}
 .cfDlg .cfOut>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
