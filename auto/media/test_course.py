@@ -12,4 +12,9 @@ class T(unittest.TestCase):
         self.assertEqual(C.course(x,[part(0,'1','서울숲')],AT),'장소 수');self.assertEqual(C.course(x,[{}],AT),'차례 없음')
     def test_pages(self):
         ask=lambda key,kind,page:(3,[{'n':page}]*(2 if page==1 else 1));self.assertEqual(len(C.pages('k','25',ask)),3)
+    def test_merge(self):
+        from datetime import datetime
+        now=datetime(2026,12,27);L=[dict(contentid=str(i),title='c') for i in(1,2,3)];P=[part(0,'1','a'),part(1,'2','b')]
+        doc,_=C.merge(dict(list=[[2,'옛것',[]],[9,'없어진 것',[]]]),L,[(L[0],P),(L[1],None)],AT,now)
+        self.assertEqual([c[0] for c in doc['list']],[1,2]);self.assertEqual(doc['left'],[2,3]);self.assertFalse(C.fresh(doc,now));self.assertTrue(C.fresh(dict(doc,left=[]),now));self.assertFalse(C.fresh({},now))
 if __name__=='__main__':unittest.main()
