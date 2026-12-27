@@ -85,9 +85,9 @@ test('직장 자리: 상대가 돈·직장 보이기를 끄면 핀·출근길·�
 
 test('공개 안내 띠: 지도와 마이정보 상단에 1탭 [상대에게 보이기] · 상대가 안 켰으면 정직하게 한 줄', () => {
   const f = blockFrom('function shareNote(){', '// 지도 시트 기본 카드');
-  A.ok(f.includes('직장·소득이 상대에게 숨겨져 있어요'));
+  A.ok(f.includes('내 직장과 소득은 상대에게 안 보여요'));
   A.ok(f.includes('data-shk="inc" data-on="1" data-shareone="1"'));
-  A.ok(f.includes('>상대에게 보이기</button>'));
+  A.ok(f.includes('>보이기</button>'));
   A.ok(f.includes("를 켜지 않았어요"));
   A.ok(f.includes("shOf(me,'inc')") && f.includes("shOf(p,'inc')"));
   // 지도 화면(mapResults)과 마이정보 상단에 붙었다

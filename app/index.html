@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.690.e9f8ad46b593';
+  const installed='v105.691.1a3e15db2299';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8396,7 +8396,7 @@ function myTop(det=''){
   const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[],bst=(w,id)=>{const u=ps.find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0},bms=bn.filter(b=>!BEVT[b.id]&&b.el.some(([w,[k]])=>k==='o'&&bst(w,b.id)===0)).length;
   return `${shareNote()}${hub()}${setupHTML(det,!cl.length)}${tasteHTML()}
   ${PRO?'':moreHTML()+goalHTML()+loanFitHTML()+bothHTML()}
-  ${PRO&&!cl.length&&!soloOn()?`<p class="nt myWishHint"><button type="button" class="link" data-my="week:">관심 청약 선택 ›</button></p>`:''}
+  ${PRO&&!cl.length&&!soloOn()?`<p class="nt myWishHint"><button type="button" class="link" data-my="week:"><span>관심 청약 선택</span><i class="mGo" aria-hidden="true"></i></button></p>`:''}
   ${cl.length||OURS()?`<div class="myl">
   ${!cl.length?'':rowD('c','','관심 청약',cl.length+'건',cl.length?cl.map(x=>row(x,labOf(next(x)))).join(''):'<p class="nt">청약 탭에서 관심을 누르면 여기에 모여요</p>')}
   ${!OURS()?'':rowD('a','🔔','알림 설정','캘린더',`<p class="nt" style="margin:0"><b>사용자A</b> 구글 캘린더 앱에서 '사용자Ax사용자B 청약알리미' 켜기 · 접수·마감·발표일 아침 8시 알림<br><b>사용자B</b> 메일의 캘린더 공유 초대 수락 → 아이폰 설정 → 캘린더 → 계정 추가(Google) → 캘린더만 켜기</p>`)}
@@ -9233,7 +9233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.690';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.691';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10842,7 +10842,7 @@ function loanAnswer(a,c){
  const old=ifSay(a,c),K=aKB(a),risk=cashRisk(a,c),say=!knowsCash()?'모은 돈을 입력하면 살 수 있는지 알려 드려요':old&&o.ok?`<span class="nb">${o.amt&&!noBorrowing()&&Math.abs(gap)<1?myM()+'을 다 쓰면':old}</span> <span class="nb">${o.amt?`${PM()} <em>${won(o.pay)}</em>`:`필요한 ${myM()} <em>${kr(o.need)}</em>이`}${o.amt?'이':''} 필요해요</span>`:!o.ok?`<em>${kr(-gap)}</em> 부족해요`:o.amt?`${PM()} <em>${won(o.pay)}</em> 갚으면 <span class="nb">살 수 있어요</span>${o.guess?'<small>참고용 예상이에요. 연봉과 갚고 있는 대출을 입력하면 정확해져요.</small>':''}`:gap>0?`대출 없이 사고 <em>${kr(gap)}</em> 남아요`:'대출 없이 예산 내예요';
  return `<section class="loanAnswer" aria-label="이 집을 살 때 드는 돈"><h3>${say}</h3>
   ${row('집값',typedP(a)?typedName(a):(o=>o?o+' 실거래':'최근 실거래')(oldBasis(a,c.P)),kr(c.P))}${row('세금, 복비, 등기비',`<i>취득세 ${kr(Math.max(0,f.tax))}${f.cut?'(감면)':''}</i> · <i>복비 최대 ${kr(f.br)}</i> · <i>등기비 최대 ${kr(f.reg)}</i>${isOf(a)&&a.ar<=85?'<br><i>부엌이나 욕실이 없으면 복비 0.9%까지</i>':''}${sellTax(a)?'<br><i>지금 집을 기한 안에 팔 때 기준</i>':''}${!isOf(a)&&a.sg&&HMFee.perk(a.sg)?'<br><i>취득세 혜택이 더 있을 수 있어요. 시군구청 세무과에 확인</i>':''}`,'+ '+kr(o.need-c.P+o.amt))}${o.amt?row('대출',`<i>${esc(o.n||o.kind)}</i> · <i>연 ${o.r}%</i>${o.bank?'':'<br><i>최대 '+kr(o.cap||o.amt)+'</i> <i>('+(kbIn(a)?'KB시세 '+kr(K)+(K>c.P?', 집값이 더 낮아 집값 기준':' 기준'):'실거래로 계산')+')</i>'}${o.five?'<br><i>처음 5년 금리예요. 그 뒤에는 올라요</i>':''}`,'− '+kr(o.amt)):row('대출',noBorrowing()?'월 상환액을 0원으로 정했어요':o.free?'집에 쓸 돈으로 낼 수 있어요':!incSum()?'소득을 입력하면 계산해요':'지금 조건으로는 받기 어려워요','없음')}
-  ${row('필요한 '+myM(),'계약금부터 잔금까지 모두',kr(o.need),'sum')}${cash&&Math.abs(have-o.need)>=1?row('집에 쓸 돈',have<cash?'가진 돈 '+kr(cash)+'에서 예비자금을 뺀 돈':'',kr(have)):''}${knowsCash()&&o.need+gap<0?row('예비자금에서 부족한 돈','',kr(-(o.need+gap))):''}${risk?'<div class="cashRisk">'+risk+kbAsk(a)+'</div>':''}${!isOf(a)&&(a.sg?HMLoan.zone(String(a.sg))==='reg':a.reg)?debtBigSay():''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
+  ${o.amt&&knowsCash()&&Math.abs(gap)<1?row('쓰는 '+myM(),'가진 돈을 모두 쓰고 모자란 만큼만 빌릴 때',kr(o.need),'sum'):row('필요한 '+myM(),'계약금부터 잔금까지 모두',kr(o.need),'sum')}${cash&&Math.abs(have-o.need)>=1?row('집에 쓸 돈',have<cash?'가진 돈 '+kr(cash)+'에서 예비자금을 뺀 돈':'',kr(have)):''}${knowsCash()&&o.need+gap<0?row('예비자금에서 부족한 돈','',kr(-(o.need+gap))):''}${risk?'<div class="cashRisk">'+risk+kbAsk(a)+'</div>':''}${!isOf(a)&&(a.sg?HMLoan.zone(String(a.sg))==='reg':a.reg)?debtBigSay():''}${bankSwitch()}</section>${knowsCash()&&!o.ok&&window.X_fitNear?window.X_fitNear(a):''}`
 }
 // 단지 창 맨 위의 한 줄. 새로 계산하지 않고 "내 돈"과 같은 값을 쓴다. 누르면 "내 돈"으로 간다.
 window.X_taxPrice=()=>PRO&&knowsCash()?mixNow().P||0:0;window.X_taxFirst=()=>!!(PRO&&knowsCash()&&MO().first);
@@ -11786,7 +11786,7 @@ function shareNote(){
  const me=iAm();if(!me||soloOn()||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
  const p=WHO.find(w=>w!==me),mine=shOf(me,'inc'),peer=p?shOf(p,'inc'):true;
  if(mine&&peer)return '';
- if(!mine)return '<div class="shareNote" role="note"><p><b>직장·소득이 상대에게 숨겨져 있어요</b><small>직장 위치와 소득·자산이 상대 화면에 안 나와요.</small></p><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">상대에게 보이기</button></div>';
+ if(!mine)return '<div class="shareNote" role="note"><p><b>'+pj('내 직장과 소득은 상대에게 안 보여요')+'</b><small>'+pj('두 사람 합계만 상대 화면에 나와요')+'</small></p><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">보이기</button></div>';
  if(p)return '<div class="shareNote peer" role="note"><p><b>'+esc(p)+'가 아직 ‘내 돈과 직장 보이기’를 켜지 않았어요</b><small>'+'켜면 '+esc(p)+' 직장 위치와 소득·자산이 보여요.</small></p></div>';
  return ''
 }
@@ -15896,7 +15896,7 @@ function visitMeter(id){
  if(status)return `<span role="status" class="visitStatus">${esc(status)}</span>`;
  if(!peer||!window.hcPairMember?.(peer))return '';
  const a=APT.find(x=>x.id===id);
- return checkProgress('상대',ckCount(ckOf(peer,id),a),'visitPeer',ckMax(a))
+ return checkProgress(nm(peer),ckCount(ckOf(peer,id),a),'visitPeer',ckMax(a))
 }
 function syncVisitChecks(){
  const box=$('sh')?.querySelector('.ckf[data-visit-id]');
@@ -21114,7 +21114,7 @@ function visitActions(a,hs){
  }
  const text=!window.hcPairMember(me)?''
   :both?(!planReady?'달력 연결을 확인해 주세요.':'둘 다 찜했어요. 일정을 정해 보세요.')
-  :hs.length===1?'한 사람이 찜했어요. 둘의 생각을 나눠 보세요.':'';
+  :'';
  return `${visit?visitSummary(visit):text?`<p class="coupleNextStatus">${text}</p>`:''}${both?`<button type="button" class="vsadd" data-plan-visit="${esc(a.id)}">${visit?'다른 일정 추가':'방문·청약 일정 잡기'}</button>`:''}`
 }
 function refreshVisitActions(){
@@ -29636,6 +29636,14 @@ html[data-design] body #p-us #usv details.more:is(.taste,.myBoth):not(#_):not(#_
 html[data-design] body #p-apt .rhOpenBtn[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
 /* 가게 창의 우리 기록 */
 html[data-design] body #p-apt .plRec:not(#_):not(#__):not(#___){margin:24px 0 0!important}html[data-design] body #p-apt .plRec h3:not(#_):not(#__):not(#___){margin:0 0 4px!important;font-size:17px!important;font-weight:700!important;color:#243048!important}html[data-design] body #p-apt .plRec h3 small:not(#_):not(#__):not(#___){font-size:13px!important;font-weight:400!important;color:#5B6472!important;margin-left:4px}html[data-design] body #p-apt .plRec ul:not(#_):not(#__):not(#___){margin:0;padding:0;list-style:none}html[data-design] body #p-apt .plRec li+li:not(#_):not(#__):not(#___){border-top:1px solid #ECEAE8}html[data-design] body #p-apt .plRec li>button:not(#_):not(#__):not(#___){display:flex!important;align-items:center;gap:12px;width:100%;min-height:56px;margin:0!important;padding:10px 0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;color:#243048!important}html[data-design] body #p-apt .plRec li>button>span:not(#_):not(#__):not(#___){flex:1;min-width:0;display:grid;gap:3px}html[data-design] body #p-apt .plRec li b:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:600!important}html[data-design] body #p-apt .plRec li b i:not(#_):not(#__):not(#___){font-style:normal;color:#C8421E!important;font-size:15px!important}html[data-design] body #p-apt .plRec li small:not(#_):not(#__):not(#___){font-size:14px!important;font-weight:400!important;color:#5B6472!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* 찜 목록, 예산을 넣은 뒤: 이름과 값을 한 줄에, 예산 답은 값 아래 */
+html[data-design] body #p-apt .favCard>.heartHome>.favAns:not(#_):not(#__):not(#___){display:contents!important}html[data-design] body #p-apt .favCard>.heartHome .ansPrice:not(#_):not(#__):not(#___){grid-column:2!important;grid-row:1!important;justify-self:end!important;margin:0!important}html[data-design] body #p-apt .favCard>.heartHome .ansPrice b:not(#_):not(#__):not(#___){font-size:17px!important;font-weight:700!important;white-space:nowrap}html[data-design] body #p-apt .favCard>.heartHome .ansSay:not(#_):not(#__):not(#___){grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:start!important;margin:0!important;padding:0!important;background:none!important;font-size:13px!important;font-weight:600!important;color:#5B6472!important;text-align:right}html[data-design] body #p-apt .favCard>.heartHome .ansSay.ok:not(#_):not(#__):not(#___){color:#14663f!important}html[data-design] body #p-apt .favCard>.heartHome .ansWhat:not(#_):not(#__):not(#___){grid-column:1/-1!important;grid-row:3!important;margin:0!important;font-size:13px!important;font-weight:400!important;color:#5B6472!important}html[data-design] body #p-apt .favCard>.heartHome>:is(.favNew,.peerSays):not(#_):not(#__):not(#___){grid-column:1/-1!important}
+html[data-design] body #p-us .shareNote:not(#_):not(#__):not(#___){background:#F4F3F1!important;border:0!important;border-radius:16px!important}html[data-design] body #p-us .shareNote b:not(#_):not(#__):not(#___){color:#243048!important}html[data-design] body #p-us .shareNote .shareOne:not(#_):not(#__):not(#___){background:#fff!important;color:#A83A16!important;border:1px solid #E4E1DD!important}
+html[data-design] body #p-us .myWishHint:not(#_):not(#__):not(#___){margin:0!important;border-top:1px solid #ECEAE8}html[data-design] body #p-us .myWishHint .link:not(#_):not(#__):not(#___){display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:56px!important;margin:0!important;padding:0!important;font-size:16px!important;font-weight:600!important;color:#243048!important;text-decoration:none!important}
+/* 단지 창의 돈과 방문 체크: 바탕색을 하나로, 숨 쉴 자리 */
+html[data-design] body dialog .moneyBox:not(#_):not(#__):not(#___){padding:14px 16px 8px!important}
+html[data-design] body dialog :is(.paymentCard,.payTest):not(#_):not(#__):not(#___){background:#F4F3F1!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
+html[data-design] body dialog .ckf :is(.visitMine,.visitPeer):not(#_):not(#__):not(#___){background:none!important;color:#243048!important;padding:4px 0!important;border-radius:0!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
