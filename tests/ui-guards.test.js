@@ -121,7 +121,7 @@ test('홈 순서: 매매·전세·월세와 검색, 예산 한 줄, 지금 볼 �
 test('첫 화면 지역은 여섯 곳만 보이고 나머지는 접어 둔다', () => {
   const src = html.slice(html.indexOf('function areaTiles(L,go){'), html.indexOf('function areaGrid(home,work){'));
   const L = [...Array(17)].map((_, i) => ({ name: '곳' + i, n: i }));
-  const run = open => new Function('OPEN', 'AF', 'esc', src + ';return areaTiles')(new Set(open), { rg: ['곳9'] }, String);
+  const run = open => new Function('OPEN', 'AF', 'esc', 'kindNow', src + ';return areaTiles')(new Set(open), { rg: ['곳9'] }, String, () => 'apt');
   const seen = (h, go) => (h.match(new RegExp('<button type="button" ' + go + '[^>]*>', 'g')) || []).filter(x => !x.includes(' hidden')).length;
   const first = run([])(L, 'data-mgo');
   A.equal(seen(first, 'data-mgo'), 6);

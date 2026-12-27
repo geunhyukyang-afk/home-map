@@ -78,7 +78,12 @@ def build(places,today,counted,top=10):
         # Ranked by the number of sales. A complex sold in bulk on one day is left out, or it would lead the list.
         recent=[r[3] for r in rows if 0<=(today-day(r[3])).days<30] if counted else []
         tiny=not villa and max((r[0] for r in rows),default=0)<TINY
-        if recent and not tiny and not bulk(recent):best['vol']=[i,n,rg,sg,0,len(recent),max(recent),len(set(recent))]
+        if recent and not tiny and not bulk(recent):
+            best['vol']=[i,n,rg,sg,0,len(recent),max(recent),len(set(recent))]
+            # The newest ordinary sale, so the first screen can show a real price beside the count.
+            usual=[(when,area,floor,price) for area,price,floor,when,direct in rows if not direct and floor>2 and 0<=(today-day(when)).days<30]
+            if usual:
+                when,area,floor,price=max(usual);best['vol'].append([when,floor,price,area])
         for key,row in best.items():
             for where in ('전국',sd):lists[where,kind,key].append(row)
     out={}
