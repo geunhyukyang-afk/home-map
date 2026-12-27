@@ -236,12 +236,16 @@ html[data-design] body .onePage .in>section:not(#_):not(#__):not(#___){margin:28
 .rentPage .cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}.rentPage .cmp th{width:72px;text-align:left;font-weight:600;color:#4E5968}.rentPage .cmp :is(th,td){padding:12px 4px;border-bottom:1px solid #ECEAE8;vertical-align:middle;line-height:1.45}.rentPage .cmp td{font-weight:700}.rentPage .cmp .box{padding:0 8px;margin:0}.rentPage .cmp select{font-size:15px;text-overflow:ellipsis}.rentPage .cmp .go{display:block;width:100%;min-height:44px;padding:0 4px;border:1px solid #D9DEE3;border-radius:12px;background:#fff;color:#243048;font:inherit;font-size:14px;font-weight:700}.rentPage .cmp small{display:block;margin-bottom:6px;font-size:13px;color:#4E5968}.rentPage .cmp .bad{color:#B42318}
 .rentPage .hit button{min-height:44px;padding:0 14px;border:1px solid #E0DEDB;border-radius:12px;background:#fff;color:#243048;font-size:15px;font-weight:700}
 .rentPage .guard{margin-top:12px;padding:14px 16px;border:1px solid #ECEAE8;border-radius:16px}.rentPage .guard b{font-size:16px}.rentPage .guard p{margin:4px 0 0;font-size:15px;line-height:1.55}.rentPage .guard small{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#4E5968}.rentPage .guard.bad :is(b,p){color:#B42318}.rentPage .saleLine a{display:inline-block;padding:10px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.rentPage .saleLine{margin:10px 0 0;font-size:15px;line-height:1.55;color:#4E5968}.rentPage .saleLine.bad{color:#B42318;font-weight:600}.rentPage .deals td:last-child{text-align:right}.rentPage .deals td{vertical-align:middle}.rentPage .deals{table-layout:auto}.rentPage .deals :is(td:first-child,small){white-space:nowrap}.rentPage .cmp :is(th,td){overflow-wrap:break-word;word-break:keep-all}.rentPage .deals small{display:inline-block;margin-left:6px}
+.rentPage .hit .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:6px}.rentPage .hit .pr span{font-size:14px;color:#667085}
+html[data-design] body .rentPage .hit .pr strong:not(#_):not(#__):not(#___){margin:0;font-size:18px!important;font-weight:700;color:#243048!important}
+html[data-design] body .rentPage #rentOut .say:has(.sortBy):not(#_):not(#__),html[data-design] body .rentPage .say:has(.sortBy):not(#_):not(#__):not(#___){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;margin:8px 0 0;padding:0 0 8px;border:0;border-radius:0;background:none}
+.rentPage .say:has(.sortBy)>:not(b,.sortBy){grid-column:1/-1}.rentPage .say .sortBy{grid-area:1/2;margin:0}.rentPage .say:has(.sortBy)>b{grid-area:1/1;font-size:17px}.rentPage .say:has(.sortBy)>p{margin:0}
 .rentPage .hit.row{position:relative;cursor:pointer;padding-right:48px}.rentPage .hit .open:not(#_):not(#__){display:block;width:100%;min-height:0!important;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left}.rentPage .hit .open i{font-style:normal;font-weight:500;color:#6B7280}.rentPage .hit .heartI:not(#_):not(#__){position:absolute;top:6px;right:-10px;z-index:1;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#6B7280;font-size:22px!important;line-height:44px;text-align:center}.rentPage .hit .heartI[aria-pressed=true]:not(#_):not(#__){color:#E8552F}
 .rentPage .sortBy{display:flex;justify-content:flex-end;margin:6px 0 0}.rentPage .sortBy select{min-height:44px;border:0;background:none;color:#4E5968;font:inherit;font-size:14px;font-weight:600;text-align:right}
 .rentPage .rentGoBar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:2;margin:16px -20px calc(-24px - env(safe-area-inset-bottom));padding:8px 20px calc(16px + env(safe-area-inset-bottom));background:#fff}.rentPage .rentGoBar .main{margin:0}
 .rentPage .hit[aria-busy=true] .sale{visibility:hidden}
 .rentPage .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#4E5968}.rentPage .note a{color:#243048;font-weight:700}
-.rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#F5F4F2;color:#243048}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .loTwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:6px 0 10px}.rentPage .loTwo button{display:grid;gap:2px;align-content:start;text-align:left;padding:10px 12px;border:1px solid #F0C9BB;border-radius:14px;background:#fff;color:#243048;font-size:14px;line-height:1.45}.rentPage .loTwo button[aria-pressed=true]{border-color:#A83A16;box-shadow:inset 0 0 0 1px #A83A16}.rentPage .loTwo b{color:#A83A16}.rentPage .rgTight{margin:4px 0 8px;font-size:14px;line-height:1.5}.rentPage .rgTight button{min-height:44px;padding:0;border:0;background:none;color:#A83A16;font-size:14px;font-weight:700;text-decoration:underline;text-align:left}
+.rentPage .autoLoan{margin:14px 0;padding:14px 16px;border-radius:16px;background:#F5F4F2;color:#243048}.rentPage .autoLoan [data-atop]{display:grid;gap:3px;font-size:15px;line-height:1.45}.rentPage .autoLoan [data-atop]>b{font-size:19px}.rentPage .autoLoan .sub{margin-top:8px}.rentPage .autoLoan label{display:block;margin-top:10px;font-size:14px}.rentPage .autoLoan input{display:block;width:100%;height:44px;margin:0;accent-color:#C3421A;touch-action:pan-y}.rentPage .autoLoan small{display:block;color:#4E5968;font-size:13px;line-height:1.5}.rentPage .autoLoan [hidden]{display:none}.rentPage .loTwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:6px 0 10px}.rentPage .loTwo button{display:grid;gap:2px;align-content:start;text-align:left;padding:10px 12px;border:1px solid #E3DFDB;border-radius:14px;background:#fff;color:#243048;font-size:14px;line-height:1.45}.rentPage .loTwo button[aria-pressed=true]{border-color:#243048;box-shadow:inset 0 0 0 1px #243048}.rentPage .loTwo b{color:#667085;font-weight:600}.rentPage .loTwo strong{font-size:17px}.rentPage .loTwo button>span{color:#667085;font-size:13px}.rentPage .rgTight{margin:4px 0 8px;font-size:14px;line-height:1.5}.rentPage .rgTight button{min-height:44px;padding:0;border:0;background:none;color:#A83A16;font-size:14px;font-weight:700;text-decoration:underline;text-align:left}
 .rentPage .condPay{margin:2px 0 0;font-size:14px;color:#4E5968}
 .rentPage details.g{border-top:1px solid #ECEAE8}.rentPage details.g>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
 .rentPage summary::-webkit-details-marker{display:none}
@@ -326,7 +330,9 @@ function load(){
  // 앞에서 넣은 예산과 지역은 다시 묻지 않는다.
  const seed=window.X_rentSeed?.()||{};
  if(S.own===''&&seed.cash>0){S.own=String(Math.round(seed.cash));S.fromMine=1}
- if(!S.sg.length&&Array.isArray(seed.sg))S.sg=seed.sg.slice(0,3)
+ if(!S.sg.length&&Array.isArray(seed.sg))S.sg=seed.sg.slice(0,3);
+ // 고른 지역이 없으면 적어 둔 사는 곳부터 보인다. 지우면 다시 넣지 않는다.
+ if(!S.sg.length&&!S.sgOff&&Array.isArray(seed.home))S.sg=seed.home.filter(c=>sidoOf(c)).slice(0,2)
 }
 function save(){try{localStorage.setItem('hc-rent',JSON.stringify(S));return true}catch{toast('이 기기에 저장하지 못했어요.');return false}}
 const toast=m=>{const t=dlg?.querySelector('.told');if(t)t.textContent=m;E()?.toast?.(m)};
@@ -365,7 +371,7 @@ function budget(){
  return {bad,own,loan,rate,mon,interest,dep:own+loan,left:mon-interest,A,o,top}
 }
 const mi=n=>n>0&&n<.5?'1만 미만':'약 '+won(Math.round(n));
-const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('보증금에 쓸 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
+const nbw=t=>'<span style="white-space:nowrap">'+t+'</span>',plus=b=>nbw('내 돈 '+won(b.own))+' '+nbw('+ 대출 '+won(b.loan));
 function loanTop(b){
  const A=b.A;if(!A||Number.isNaN(b.own))return '';
  if(A.ask)return '<b>연봉을 입력하면 대출까지 계산해 드려요</b><button type="button" class="sub" data-inc="'+A.ask+'">'+(A.ask==='inc'?'연봉 입력하기':'내 조건 입력하기')+'</button>';
@@ -379,7 +385,7 @@ function loanTop(b){
 // 이자가 싼 기금 대출과 가장 많이 빌리는 대출을 나란히 두고 고르게 한다. 이자가 생활비를 파고들면 알린다.
 function loanPick(b){
  const A=b.A;if(!A?.max||!b.top)return '';
- const mon=x=>Math.round(x.loan*x.o.r/1200),row=(t,x)=>'<button type="button" data-loto="'+x.loan+'" aria-pressed="'+(x.loan===b.loan)+'"><b>'+t+'</b><span>'+nbw(esc(x.o.base)+' 연 '+x.o.r+'%')+'</span><span>'+nbw('보증금 '+won(x.dep)+'까지')+' · '+nbw('매달 약 '+won(mon(x)))+'</span></button>',two=A.soft.loan&&A.max.o.kind==='은행'&&A.soft.loan<A.max.loan;
+ const mon=x=>Math.round(x.loan*x.o.r/1200),row=(t,x)=>'<button type="button" data-loto="'+x.loan+'" aria-pressed="'+(x.loan===b.loan)+'"><b>'+t+'</b><span>'+nbw(esc(x.o.base)+' 연 '+x.o.r+'%')+'</span><strong>'+nbw(won(x.dep)+'까지')+'</strong><span>'+nbw('매달 이자 '+won(mon(x)))+'</span></button>',two=A.soft.loan&&A.max.o.kind==='은행'&&A.soft.loan<A.max.loan;
  return (two?'<div class="loTwo">'+row('이자가 싼 쪽',A.soft)+row('많이 빌리는 쪽',A.max)+'</div>':'')+
   (b.interest>A.room?'<p class="rgTight">이 이자를 내면 생활비가 빠듯해요.'+(A.calm.loan?' <button type="button" data-loto="'+A.calm.loan+'">생활비를 남기면 '+nbw('보증금 '+won(A.calm.dep)+'까지')+'</button>':'')+'</p>':A.net&&b.interest/A.net>.3?'<p class="rgTight">매달 이자가 실수령 월급의 '+Math.round(b.interest/A.net*100)+'%예요.</p>':'')
 }
@@ -550,9 +556,10 @@ async function search(){
  const jump=(n,at,t)=>n&&at?'<button type="button" class="toLease" data-tolease="'+at+'">이 밖에 '+t+' '+cnt(n)+' ›</button>':'';
  if(!open.length&&cheapN)say('값이 너무 낮아 확인할 단지 '+cnt(cheapN),'예산에 드는 다른 계약은 없었어요.');
  else if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
- else say('예산 내로 계약된 단지 '+cnt(open.length),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':'그중 보증금을 더 확인해야 하는 '+cnt(risk)+'은 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
+ else say('예산 내로 계약된 단지 '+cnt(open.length),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
  out.querySelector('.say').insertAdjacentHTML('beforeend',jump(cheapN,open.length,'값이 너무 낮아 확인할')+jump(lease,open.length+cheapN,'입주 자격을 확인할'));
- out.insertAdjacentHTML('beforeend',(L.length>1?'<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+'<div class="hits"></div>'+src);
+ if(L.length>1)out.querySelector('.say').insertAdjacentHTML('beforeend','<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>');
+ out.insertAdjacentHTML('beforeend','<div class="hits"></div>'+src);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
 // 목록에서는 몇 월 계약인지까지만 적는다. 날짜와 자세한 면적은 누르면 나온다.
@@ -576,7 +583,7 @@ function more(from){
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
   const at=from+i,cut=at&&h.set!==view.list[at-1].set?'<h3 class="leaseHead" data-head="'+at+'" tabindex="-1">'+(h.lease?'입주 자격 확인이 필요한 ':'값이 너무 낮아 확인이 필요한 ')+view.list.filter(x=>x.set===h.set).length.toLocaleString()+'곳'+(!h.lease&&wol&&window.X_more?.('값을 견준 방법','보증금과 월세를 함께 견주려고 월세 1만원을 보증금 200만원으로 셈했어요.')||'')+'</h3>':'';
   return cut+`<article class="hit row" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1))}</small>
-  <strong>${price(h.last,wol)}에 계약됨</strong><p>${[monthOf(h.last[0]),floor(h.last[1]),...(h.set?[]:[h.n===h.of?'계약 '+h.n+'건 모두 예산 내':'계약 '+h.of+'건 중 '+h.n+'건 예산 내'])].map(nbw).join(' · ')}</p>${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.set?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.set===1?cheapSay(h):''}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  <p class="pr"><strong>${price(h.last,wol)}</strong> <span>${[monthOf(h.last[0])+' 계약',floor(h.last[1])].map(nbw).join(' · ')}</span></p>${h.set||h.n===h.of?'':'<p>계약 '+h.of+'건 중 '+h.n+'건 예산 내</p>'}${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.set?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.set===1?cheapSay(h):''}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */
@@ -623,7 +630,7 @@ function saleSay(h,part,brief){
  const {got,s,r}=saleOf(h);
  // 유난히 싼 계약으로 낸 비율은 안전한 집처럼 보이게 해서 적지 않는다.
  if(h.odd&&s&&r<=.9)return ['최근 매매 '+won(s[2])+' ('+(brief===1?monthOf(s[0]):day4(s[0]))+')',false];
- if(brief&&s&&!(r>.9||r<.3&&!h.odd))return ['전세금이 매매가의 '+Math.floor(r*100)+'% ('+(brief===2?day4(s[0]):monthOf(s[0]))+'\u00a0'+won(s[2]).replace(/ /g,'\u00a0')+')',false];
+ if(brief&&s&&!(r>.9||r<.3&&!h.odd))return ['매매가의 '+Math.floor(r*100)+'% ('+(brief===2?day4(s[0]):monthOf(s[0]))+'\u00a0'+won(s[2]).replace(/ /g,'\u00a0')+')',false];
  return [s?'최근 매매 '+won(s[2])+' ('+day4(s[0])+')'+(r>.9?'. 전세금이 매매가의 '+Math.floor(r*100)+'%라 '+(part?'돌려받기 어려울 수 있어요.':'돌려받기 어렵거나 보증보험이 안 될 수 있어요.'):'\u2060의\u00a0'+Math.floor(r*100)+'%'+(r<.3&&!h.odd?'. 매매가보다 많이 낮아요. 이유를 확인해 주세요.':''))
   :got?'최근 매매가 없어 전세가율은 확인하지 못했어요.':(h.type||S.type)==='office'?'오피스텔 전세가율은 아직 계산하지 않아요.':'',r>.9||r<.3&&!h.odd]
 }
@@ -706,14 +713,14 @@ function oneMoney(h,to={}){
  if(S.own===''||Number.isNaN(own))return box('<b>이 집에 얼마가 필요할까요?</b><button type="button" class="sub" '+toOwn+'>보증금에 쓸 돈 입력하고 확인하기</button>');
  const need=dep-own,usual=Array.isArray(h.odd)?h.odd[2]:h.odd>0?h.odd:0;
  // 유난히 싼 계약은 다른 계약의 값으로 모자라는 돈을 먼저 알린다.
- if(need<=0&&usual>own)return box('<b>'+nbw('다른 계약('+won(usual)+')이면')+' '+nbw(won(usual-own)+' 부족해요')+'</b><span>'+nbw('보증금에 쓸 돈 '+won(own))+'</span>');
+ if(need<=0&&usual>own)return box('<b>'+nbw('다른 계약('+won(usual)+')이면')+' '+nbw(won(usual-own)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+'</span>');
  // 자격이 있어야 할 수 있는 집에는 된다고 하지 않고 남는 돈만 적는다. 유난히 싼 계약도 같다.
- const left=need?nbw('보증금을 내고 '+won(-need)+' 남아요'):nbw('보증금에 딱 맞아요'),mine=nbw('보증금에 쓸 돈 '+won(own));
+ const left=need?nbw(won(-need)+' 남아요'):nbw('보증금에 딱 맞아요'),mine=nbw('내 돈 '+won(own));
  if(need<=0)return box((h.lease||h.odd?'<b>이 값이면 '+(need?nbw(won(-need)+' 남아요'):left)+'</b><span>'+mine:'<b>이 값이면 대출 없이 돼요</b><span>'+mine+(need?' · '+left:''))+'</span>'+(mon?'<span>'+nbw('매달 월세 '+won(mon))+'</span>':''));
- const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
+ const line=(n,r,name)=>{const i=n*r/1200;return '<b>'+nbw('내 돈 '+won(own))+' '+nbw('+ 대출 '+won(n))+'</b><span>'+(r>0?nbw('매달 이자 '+mi(i))+' · ':'')+nbw(name+(r>0?' 연 '+r+'%':''))+'</span>'+(mon&&r>0?'<span>'+nbw('월세까지 매달 약 '+won(Math.round(i+mon)))+'</span>':'')};
  if(S.loan!==''){
   const n=amount('loan'),r=num(S.rate);if(Number.isNaN(n)||Number.isNaN(r))return '';
-  return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
+  return box(n>=need?line(need,r,'입력한 대출'):'<b>'+nbw(won(need-n)+' 부족해요')+'</b><span>'+nbw('내 돈 '+won(own))+' '+nbw('+ 입력한 대출 '+won(n))+'</span>')
  }
  const L=window.X_rentLoan?.(own,[h.c],{big:h.ar>85,rent:mon*24});if(!L)return '';
  if(L.ask)return box('<b>'+nbw(won(need)+'을 빌려야 해요')+'</b><button type="button" class="sub" '+toInc(L.ask)+'>'+(L.ask==='inc'?'연봉 입력하고 대출 확인하기':'내 조건 입력하고 대출 확인하기')+'</button>');
@@ -722,7 +729,7 @@ function oneMoney(h,to={}){
  if(!o){
   // 부족한 돈은 이 집의 보증금으로 받을 수 있는 가장 큰 대출로 센다. 내 돈만으로 들어갈 수 있는 보증금의 대출과는 다르다.
   const F=L.fit(dep),x=F.filter(f=>!f.why).sort((a,b)=>b.amt-a.amt)[0];
-  return box('<b>'+nbw(won(need-(x?.amt||0))+' 부족해요')+'</b><span>'+(x?nbw('보증금에 쓸 돈 '+won(own))+' '+nbw('+ 이 집에서 받을 수 있는 대출 '+won(x.amt)):'이 집은 대출을 받을 수 없어요. '+esc(F.filter(f=>f.kind==='은행').map(f=>f.why)[0]||''))+'</span>')
+  return box('<b>'+nbw(won(need-(x?.amt||0))+' 부족해요')+'</b><span>'+(x?nbw('내 돈 '+won(own))+' '+nbw('+ 이 집에서 받을 수 있는 대출 '+won(x.amt)):'이 집은 대출을 받을 수 없어요. '+esc(F.filter(f=>f.kind==='은행').map(f=>f.why)[0]||''))+'</span>')
  }
  return box(line(need,o.r,esc(o.base))+'<small>집과 은행 심사에 따라 달라져요.'+(o.bs==='금리 가정'?' 은행 금리는 가정한 값이에요.':'')+'</small>')
 }
@@ -952,7 +959,7 @@ function click(e){
  if('shut' in d)dlg.close();
  else if(d.rtab){tab=d.rtab;draw()}
  else if(d.set){const [k,v]=d.set.split(':');S[k]=v;save();draw(true);back('[data-set="'+d.set+'"]')}
- else if(d.drop){S.sg=S.sg.filter(c=>c!==d.drop);save();draw(true);back('[data-add]')}
+ else if(d.drop){S.sg=S.sg.filter(c=>c!==d.drop);if(!S.sg.length)S.sgOff=1;save();draw(true);back('[data-add]')}
  else if(d.like){const h=view.list[+d.like],id=favId(S.k,S.type,h.c,h.ref);setFav(favOf({...h,k:S.k,type:S.type}),!isFav(id));b.outerHTML=heartI(+d.like);back('[data-like="'+d.like+'"]')}
  else if(d.one){const h=tab==='find'?view.list?.[+d.one]:anyFav(d.one)||view.gone?.[d.one];if(h)openOne(tab==='find'?{...h,k:S.k,type:S.type}:h)}
  else if(d.unlike){const f=S.favs.find(x=>x.id===d.unlike&&!x.x)||anyFav(d.unlike)||view.gone?.[d.unlike];if(!f)return;const on=!isFav(f.id);if(!on)(view.gone??={})[f.id]=f;const {who,...x}=f;setFav(x,on);b.outerHTML=heart(f.id,'data-unlike="'+esc(f.id)+'"');back('[data-unlike="'+f.id+'"]')}
