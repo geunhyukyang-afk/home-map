@@ -12,12 +12,15 @@
 
   // 중계 주소(worker/photos-google의 …/exec 또는 worker/photos). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
   const RELAY = '';
+  // 카카오가 다음 검색을 끝내는 때(2027년 4월 2일 0시, https://devtalk.kakao.com/t/daum-api-daum-search-api-new-usage-suspension-and-end-of-service/152877). 그때부터 저절로 묻지 않고
+  // 한국관광공사 사진만 쓴다.
+  const END = Date.parse('2027-04-02T00:00:00+09:00');
   // 글쓴이가 빼 달라고 한 글의 주소. 여기 적으면 바로 안 보인다.
   const HIDE = [];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const text = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(lt|gt|quot|amp|#0?39);/g, (m, k) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[k] || "'").trim();
   const plain = s => text(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
-  const relay = () => api.RELAY.replace(/\/$/, '');
+  const relay = () => Date.now() < END ? api.RELAY.replace(/\/$/, '') : '';
 
   // "서울 성동구 성수동1가 685" → ['성수', '성동구']. 한 글자만 남는 이름(중구)은 그대로 쓴다.
   function areas(addr) {
@@ -63,23 +66,33 @@
     return L.map(x => ({ v: root.ShareIn?.readLink(x.url), title: text(x.title), by: text(x.by) })).filter(x => x.v?.site === 'youtube' && x.v.id && x.title).slice(0, 8).map(x => ({ id: x.v.id, title: x.title, by: x.by }));
   }
 
-  // 사진 자리. 안에 링크가 들어가므로 단추 안에 넣지 않는다. 화면에 넣은 뒤 fill()을 부른다.
-  const slot = (p, max) => relay() ? '<span class="spSlot" data-sn="' + esc(p.name) + '" data-sa="' + esc(where(p)) + '" data-max="' + (max || 1) + '"></span>' : '';
+  // 이름과 자리가 모두 맞는 관광공사 사진 한 장. 자료가 아직 없으면 빈 글자.
+  async function tour(p) {
+    const M = root.DateMedia, ll = [+p.lat, +p.lng];
+    if (!M || !p.lat || !p.lng || !ll.every(Number.isFinite)) return '';
+    const hit = M.match(p, Object.values(await M.places(ll)).flat());
+    return hit ? '<span class="dmCard spTour">' + M.photo(hit) + '<small>사진 한국관광공사</small></span>' : '';
+  }
+
+  // 사진 자리. 관광공사 사진을 먼저, 이어서 블로그 사진을 넣는다. 안에 링크가 들어가므로 단추 안에 넣지 않는다. 화면에 넣은 뒤 fill()을 부른다.
+  const slot = (p, max) => relay() || (root?.DateMedia && p.lat && p.lng) ? '<span class="spSlot' + (relay() ? ' may' : '') + '" data-la="' + esc(p.lat) + '" data-ln="' + esc(p.lng) + '" data-sn="' + esc(p.name) + '" data-sa="' + esc(where(p)) + '" data-max="' + (max || 1) + '"></span>' : '';
   const photosHTML = L => L.map(x => '<a class="spPic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.title) + ' 글 보기"><img src="' + esc(x.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small>' + esc(x.by) + '</small></a>').join('');
   // 눈에 들어온 자리만 찾는다. 맞는 사진이 없으면 none이 붙어 자리가 사라진다.
   let eye = null;
   async function load(el) {
-    const L = await find({ name: el.dataset.sn, addr: el.dataset.sa }, +el.dataset.max || 1);
-    el.innerHTML = photosHTML(L); el.classList.add(L.length ? 'on' : 'none');
+    const d = el.dataset, max = +d.max || 1, p = { name: d.sn, addr: d.sa, lat: d.la, lng: d.ln };
+    const T = await tour(p).catch(() => ''), L = T && max < 2 ? [] : await find(p, max - (T ? 1 : 0));
+    el.innerHTML = T + photosHTML(L); el.classList.add(T || L.length ? 'on' : 'none');
   }
   function fill(box) {
-    if (!relay()) return;
     eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '200px' }) : { observe: load });
     (box || root.document).querySelectorAll('.spSlot:not([data-on])').forEach(el => { el.dataset.on = 1; eye.observe(el); });
   }
 
-  const CSS = '.spSlot{display:flex;gap:4px;overflow-x:auto;min-height:130px;scrollbar-width:none}.spSlot::-webkit-scrollbar{display:none}.spSlot.none{display:none}' +
-    '.spPic{flex:none;width:130px;color:#667085;text-decoration:none}.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, areas, query, pick, find, clips, slot, photosHTML, fill, CSS };
+  const CSS = '.spSlot{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.spSlot.may{min-height:130px}.spSlot::-webkit-scrollbar{display:none}.spSlot.none{display:none}' +
+    '.spPic{flex:none;width:130px;color:#667085;text-decoration:none}' +
+    '.dmCard.spTour{width:130px;color:#667085}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
+    '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  const api = { RELAY, END, areas, query, pick, find, clips, slot, photosHTML, fill, CSS };
   return api;
 });
