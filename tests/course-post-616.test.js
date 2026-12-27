@@ -3,7 +3,7 @@ const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('no
 const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js'),OF=require('../app/open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const run=out=>new Function('RH','DCK','dcFind','esc','escT',cut('const cpOf=','document.addEventListener(\'scroll\',e=>{const r=e.target;if(!r.matches')+out)(RH,{food:'맛집',cafe:'카페',date:'나들이',own:'직접 쓴 곳'},id=>id==='101'?{name:'검색 이름'}:null,esc,esc);
+const run=out=>new Function('RH','DCK','dcFind','esc','escT','rhRec',cut('const cpOf=','document.addEventListener(\'scroll\',e=>{const r=e.target;if(!r.matches')+out)(RH,{food:'맛집',cafe:'카페',date:'나들이',own:'직접 쓴 곳'},id=>id==='101'?{name:'검색 이름'}:null,esc,esc,()=>null);
 const C={id:'c1',item:'us',uid:'a',fd:'food',text:'좋은 날',pics:['aaaaaa1','aaaaaa2'],stops:[{k:'food',p:'101',n:'우리 국숫집',t:'또 가자',g:['aaaaaa1']},{k:'cafe',p:'102',g:['aaaaaa2']},{k:'own',n:'<강변>',g:[]}]};
 test('이름이 없으면 종류로, 있으면 우리가 지은 이름으로 보인다',()=>{
   const n=run('return cpOf('+JSON.stringify(C)+').map(cpName)');A.deepEqual(n,['우리 국숫집','카페','<강변>']);
