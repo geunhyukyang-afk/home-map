@@ -222,8 +222,8 @@ test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피�
   A.ok(html.includes('html[data-design] body :is(main,dialog) .rhVHead .rhVHero:not(#_):not(#__):not(#___){font-size:18px!important;'), '상세 창 안에서도 큰 문장이 묻히지 않는다');
 });
 
-test('판 번호 v105.588: sw.js · index.html 일치', () => {
+test('판 번호: sw.js · index.html 일치', () => {
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(/^v105\.588\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.588', '두 파일의 판 번호가 같다');
+  A.ok(/^v\d+\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], sw.match(/const V='(v\d+\.\d+)\./)[1], '두 파일의 판 번호가 같다');
 });

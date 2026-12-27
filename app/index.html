@@ -3827,7 +3827,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.588.6389a9e396aa';
+  const installed='v105.589.a72e90741a53';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8909,7 +8909,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.588';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.589';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16584,6 +16584,8 @@ function rhMiniMount(){
  const mode=rhMode();
  if(mode==='near'){
   if(!RHNEAR.ll){rhCenterResolve();return}
+  // 지역을 새로 고르고 돌아오면 그 지역부터 다시 찾는다. 내 위치나 지도에서 옮긴 자리는 그대로 둔다.
+  if(!['geo','map'].includes(RHNEAR.src)){const c=rhCenterSync();if(c.src==='area'&&(c.ll[0]!==RHNEAR.ll[0]||c.ll[1]!==RHNEAR.ll[1])){Object.assign(RHNEAR,{ll:c.ll,src:c.src,name:c.name||'',centerName:'',items:[],sel:'',status:'idle',key:''});RHNEAR.seq++;rhAfterCenter();return}}
   pinsBox.innerHTML=RHNEAR.items.length?rhNearPinsHTML(RHNEAR.items):'';
   const go=()=>{
    if(!area.isConnected||$('rhMapArea')!==area)return;
@@ -16672,13 +16674,12 @@ function rhMiniKakao(area,cv){
  }catch(e){return false}
 }
 // ── v105.580 주변 탐색: 지도 중심 찾기 · 실제 카카오 로컬 카테고리 검색 ──
+// 직접 고른 지역이 먼저고, 없을 때만 직장, 최근 기록, 사는 곳 순서로 본다.
 function rhCenterSync(){
  try{
-  if(typeof PRO!=='undefined'&&PRO){
-   const w=(typeof WHO!=='undefined'&&Array.isArray(WHO)&&typeof nm==='function'&&me)?WHO.find(x=>x===nm(me)):'';
-   const wl=w&&PRO.wll?PRO.wll[w]:null;
-   if(Array.isArray(wl)&&RH.inKorea(+wl[0],+wl[1]))return {ll:[+wl[0],+wl[1]],src:'work',name:PRO.work?.[w]||'직장 위치'};
-   for(const k of Object.keys(PRO.wll||{})){const v=PRO.wll[k];if(Array.isArray(v)&&RH.inKorea(+v[0],+v[1]))return {ll:[+v[0],+v[1]],src:'work',name:PRO.work?.[k]||'직장 위치'}}
+  if(typeof NAT!=='undefined'&&NAT&&typeof mapSpot!=='undefined'&&mapSpot&&NAT.d?.[mapSpot.sd]){
+   const g=mapSpot.sg?NAT.d[mapSpot.sd].sg?.[mapSpot.sg]:Object.values(NAT.d[mapSpot.sd].sg||{})[0];
+   if(g&&RH.inKorea(+g[2],+g[3]))return {ll:[+g[2],+g[3]],src:'area',name:mapSpot.sg?g[0]:mapSpot.sd};
   }
  }catch{}
  try{
@@ -16689,10 +16690,8 @@ function rhCenterSync(){
   }
  }catch{}
  try{
-  if(typeof NAT!=='undefined'&&NAT&&typeof mapSpot!=='undefined'&&mapSpot&&NAT.d?.[mapSpot.sd]){
-   const g=mapSpot.sg?NAT.d[mapSpot.sd].sg?.[mapSpot.sg]:Object.values(NAT.d[mapSpot.sd].sg||{})[0];
-   if(g&&RH.inKorea(+g[2],+g[3]))return {ll:[+g[2],+g[3]],src:'area',name:mapSpot.sg?g[0]:mapSpot.sd};
-  }
+  // 직장은 화면에 보여도 되는 것만 쓴다(seenPoint). 상대가 숨긴 직장은 위치도 이름도 쓰지 않는다.
+  if(PRO)for(const w of [WHO.find(x=>me&&x===nm(me)),...WHO]){const ll=w&&seenPoint(w);if(ll&&RH.inKorea(+ll[0],+ll[1]))return {ll:[+ll[0],+ll[1]],src:'work',name:PRO.work?.[w]||'직장 위치'}}
  }catch{}
  try{
   const rec=(typeof rhOf==='function'?rhOf():[]).find(c=>!!rhCoords(c));
@@ -16792,38 +16791,11 @@ function rhAfterCenter(){
  if(box)box.innerHTML=rhNearSheet();
  rhMiniMount();
 }
+// 화면을 열 때는 위치를 묻지 않는다. 내 위치는 단추(rhNearMyLocation)를 누른 때만 쓴다.
 function rhCenterResolve(){
  const N=RHNEAR;if(N.asked)return;N.asked=true;
- const sync=()=>{const c=rhCenterSync();N.ll=c.ll;N.src=c.src;N.name=c.name||''};
- const upgrade=()=>{
-  if(!rhNearOn())return;
-  N.items=[];N.sel='';N.status='idle';N.key='';N.seq++;
-  renderApt();
-  rhNearGeocode();
- };
- if(navigator.geolocation&&N.geo!==false){
-  let settled=false;
-  const onPos=pos=>{
-   const ll=[pos.coords.latitude,pos.coords.longitude];
-   if(!RH.inKorea(ll[0],ll[1])){if(!settled){settled=true;if(!N.ll){sync();rhAfterCenter()}}return}
-   const moved=!N.ll||Math.abs(N.ll[0]-ll[0])+Math.abs(N.ll[1]-ll[1])>0.0008;
-   N.ll=ll;N.src='geo';N.name='';N.centerName='';N.geo=true;
-   if(!settled){settled=true;if(moved)upgrade();else rhAfterCenter()}
-   else if(moved)upgrade();
-   rhNearGeocode();
-  };
-  const onErr=()=>{N.geo=false;if(settled)return;settled=true;if(!N.ll){sync();rhAfterCenter()}};
-  const ask=()=>navigator.geolocation.getCurrentPosition(onPos,onErr,{enableHighAccuracy:true,timeout:8000,maximumAge:300000});
-  const fallback=()=>{if(settled)return;settled=true;if(!N.ll){sync();rhAfterCenter()}};
-  if(navigator.permissions?.query){
-   navigator.permissions.query({name:'geolocation'}).then(st=>{
-    if(st.state==='granted'){ask();setTimeout(fallback,2200)}
-    else{sync();rhAfterCenter();ask()}
-   }).catch(()=>{sync();rhAfterCenter();ask()});
-  }else{sync();rhAfterCenter();ask()}
-  return;
- }
- sync();rhAfterCenter();
+ const c=rhCenterSync();N.ll=c.ll;N.src=c.src;N.name=c.name||'';
+ rhAfterCenter();
 }
 function rhNearCountText(){
  const N=RHNEAR;
