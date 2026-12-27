@@ -9,7 +9,7 @@ test('직접 고른 자리일 때만 그 둘레 실거래를 권한다',()=>{
   A.equal(go({ll:null,src:'geo'}),'');
 });
 test('견줄 곳은 큰 카드와 다르고, 후보가 하나면 없다',()=>{
-  const f=new Function('DPK','RH','esc',cut('function dElse(){','function dPaint(){')+'return dElse()'),R={fmtDist:String};
-  A.equal(f({list:[{id:'1',name:'가'}],at:0},R,String),'');
-  A.ok(f({list:[{id:'1',name:'가'},{id:'2',name:'나'}],at:1},R,String).includes('data-dmap="1"'));
+  const f=new Function('DPK','RH','esc','RHNEAR',cut('function dElse(){','function dPaint(){')+'return dElse()'),R={fmtDist:String};
+  A.equal(f({list:[{id:'1',name:'가'}],at:0},R,String,{}),'');
+  A.ok(f({list:[{id:'1',name:'가'},{id:'2',name:'나'}],at:1},R,String,{}).includes('data-dmap="1"'));
 });
