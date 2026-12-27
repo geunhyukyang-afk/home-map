@@ -26,5 +26,5 @@ test('보내는 값은 고른 동네와 물어본 때뿐이고, 위치와 직장
 });
 test('개인정보 안내에 적혀 있고, 탈퇴할 때 함께 지운다',()=>{
   for(const t of [html,read('privacy.html')])A.ok(t.includes('데이트 출발 동네(고르면 연결한 상대에게도 보여요)'));
-  A.match(html,/for\(const k of \['routine','picks','datefrom'\]\)tx\.delete/);
+  A.match(html,/for\(const k of \['routine','picks','datefrom','meal'\]\)tx\.delete/);
 });
