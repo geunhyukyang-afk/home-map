@@ -12,5 +12,10 @@ test('필요한 것만 돌려주고 저장하지 않게 한다',async t=>{
   assert.deepEqual(seen,['https://dapi.kakao.com/v2/search/blog?size=15&query='+encodeURIComponent('성수 가게&size=50'),'KakaoAK k']);assert.equal(r.headers.get('cache-control'),'no-store')
 })
 test('카카오가 거절하면 까닭만 구분한다',async t=>{
-  let n=429;t.mock.method(globalThis,'fetch',async()=>new Response('secret',{status:n}));const r=await ask('/blog?q=가게');assert.equal(r.status,429);assert.equal(await r.text(),'');n=401;assert.equal((await ask('/blog?q=가게')).status,502)
+  let n=429;t.mock.method(globalThis,'fetch',async()=>new Response('secret',{status:n}));const r=await ask('/blog?q=가게');assert.equal(r.status,503);assert.equal(await r.text(),'');n=401;assert.equal((await ask('/blog?q=가게')).status,502)
+})
+test('한 곳에서 너무 많이 물으면 카카오에 묻지 않고 429로 막는다',async t=>{
+  let asked=0,key;t.mock.method(globalThis,'fetch',async()=>{asked++;return Response.json({documents:[]})})
+  const go=ok=>photos.fetch(new Request('https://r.test/blog?q=가게',{headers:{origin:'https://a.test','cf-connecting-ip':'1.2.3.4'}}),{...env,LIMIT:{limit:async o=>{key=o.key;return {success:ok}}}})
+  assert.equal((await go(false)).status,429);assert.equal(asked,0);assert.equal(key,'1.2.3.4');assert.equal((await go(true)).status,200)
 })

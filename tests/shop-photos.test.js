@@ -31,7 +31,7 @@ test('구글 중계: 이상한 말은 묻지 않고, 필요한 것만 돌려주�
   A.deepEqual(get({ way: 'web', q: '가게' }), { error: 404 }); A.deepEqual(get({ way: 'blog', q: '가' }), { error: 400 }); A.deepEqual(get({ way: 'blog', q: 'https://a.b' }), { error: 400 }); A.equal(seen.length, 0);
   A.deepEqual(get({ way: 'blog', q: '성수 가게&size=50' }), [{ title: 't', text: 'c', url: 'u', by: 'b', img: 'i' }]);
   A.deepEqual(seen[0], ['https://dapi.kakao.com/v2/search/blog?size=15&query=' + encodeURIComponent('성수 가게&size=50'), 'KakaoAK secret']);
-  code = 429; A.deepEqual(get({ way: 'video', q: '성수 맛집' }), { error: 429 }); A.equal(JSON.stringify(get({ way: 'blog', q: '성수' })).includes('secret'), false);
+  code = 429; A.deepEqual(get({ way: 'video', q: '성수 맛집' }), { error: 503 }); A.equal(JSON.stringify(get({ way: 'blog', q: '성수' })).includes('secret'), false);
 });
 test('두 중계 모두 알맞은 주소로 묻고, 횟수를 다 쓰면 멈춘다', () => {
   const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), asked = []; let reply = [D()];
@@ -40,6 +40,6 @@ test('두 중계 모두 알맞은 주소로 묻고, 횟수를 다 쓰면 멈춘�
   return (async () => {
     X.RELAY = 'https://script.google.com/macros/s/x/exec'; A.equal((await X.find(P)).length, 1); A.match(asked[0], /\/exec\?way=blog&q=%/);
     X.RELAY = 'https://a.test/'; await X.find(P); A.match(asked[1], /^https:\/\/a\.test\/blog\?q=%/); await X.find(P); A.equal(asked.length, 2);
-    reply = { error: 429 }; A.equal((await X.find({ ...P, name: '다른 가게' })).length, 0); await X.find({ ...P, name: '또 다른 가게' }); A.equal(asked.length, 3);
+    reply = { error: 503 }; A.equal((await X.find({ ...P, name: '다른 가게' })).length, 0); await X.find({ ...P, name: '또 다른 가게' }); A.equal(asked.length, 3);
   })();
 });
