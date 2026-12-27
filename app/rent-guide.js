@@ -744,7 +744,9 @@ function openOne(h){
    +'<div class="oneTop"><small>최근 '+name+' 계약 · '+floor(at.last[1])+' · '+day4(at.last[0])+(sizes?.length>1?'':' · 전용 '+sqm(ar))+'</small><b>'+(h.k==='wol'?nbw(won(at.last[2])+' / 월 '+won(at.last[3]||0)):won(at.last[2]))+'</b></div>'+(lease?'<p class="saleLine">'+leaseSay(lease)+(lease==='p'?' <a href="https://www.myhome.go.kr" target="_blank" rel="noopener noreferrer">마이홈에서 공고 찾기</a>':'')+'</p>':'')+(oddSay(at.odd,mix)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
    +(guard===undefined?'':guardSay(guard,at))+(own?'<button type="button" class="oneGo" data-own><span>내 돈으로 들어갈 수 있는지 보기</span><i class="mGo" aria-hidden="true"></i></button>':oneMoney(at))
    +'<h3>'+name+' 실거래</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
+   +(s&&a?.id?'<button type="button" class="oneRow" data-sale><span>이 단지 매매 보기</span><i class="mGo" aria-hidden="true"></i></button>':'')
    +(a&&window.X_houseBox?window.X_story({...a,ar})+'<details class="g houseAll"'+(d.querySelector('.houseAll')?.open?' open':'')+'><summary>건물과 주변 자세히</summary>'+window.X_houseBox({...a,ar})+'</details>':'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>')
+   +(Array.isArray(a?.ll)?'<button type="button" class="oneRow" data-eat><span>이 근처 맛집과 카페</span><i class="mGo" aria-hidden="true"></i></button>':'')
    +(window.openDeed?'<button type="button" class="oneRow" data-deedgo><span>등기부등본에서 빚 확인하기</span><i class="mGo" aria-hidden="true"></i></button>':'')
    +'<details class="g oneSrc"'+(d.querySelector('.oneSrc')?.open?' open':'')+'><summary>자료 안내</summary><p class="note">국토교통부에 신고된, 이미 끝난 계약이에요.'+(upd?' 자료 기간 '+esc(from)+'~'+esc(upd)+'.':'')+' '+LATE30+'</p></details>';
   d.querySelector(':scope>footer').innerHTML=on?'<button type="button" class="sub" data-keep aria-pressed="true">♥ 찜 해제</button><button type="button" class="main" data-check>방문 체크하기</button>':'<button type="button" class="sub" data-check>방문 체크</button><button type="button" class="main" data-keep aria-pressed="false">♡ 찜하기</button>';
@@ -764,6 +766,9 @@ function openOne(h){
   else if('deedgo' in x){const {a}=saleOf(now().at);window.openDeed({use:'rent',home:{rg:a?.rg||sgName(h.c),jb:a?.jb||'',n:title(h.name)}})}
   else if('own' in x){d.close();if(!dlg)window.openRent('find');else if(tab!=='find'){tab='find';view.open=1;draw()}else{view.open=1;draw()}}
   else if('inc' in x){d.close();incGo(x.inc)}
+  // 같은 단지, 같은 면적의 매매 창으로 잇는다.
+  else if('eat' in x){const {a}=saleOf(now().at),g=document.createElement('button');if(!a?.ll)return;dlg?.close();d.close();g.hidden=true;g.dataset.deat=a.ll.join();g.dataset.n=title(h.name);document.body.append(g);setTimeout(()=>{g.click();g.remove()},80)}
+  else if('sale' in x){const {a}=saleOf(now().at),g=document.createElement('button');if(!a)return;d.close();g.hidden=true;g.dataset.fdeal=a.id;g.dataset.fsize=ar;document.body.append(g);setTimeout(()=>{g.click();g.remove()},80)}
   else if('keep' in x){const on=!isFav(id);if(!on)(view.gone??={})[id]=anyFav(id)||favOf(now().at);setFav(favOf(now().at),on);E()?.toast?.(on?name+' 찜에 담았어요.':'찜에서 뺐어요.');paint();back(on?'[data-check]':'[data-keep]')}
   else if('check' in x){
    const f=anyFav(id)||favOf(now().at);
