@@ -59,7 +59,7 @@ test('지도: 풀스크린 지도 · 두 개뿐인 도구(내 위치·더보기)
   A.ok(!html.includes('<button type="button" data-mzoom="-1" aria-label="지도 확대"><svg'), '확대·축소는 더보기 메뉴 안에만 있다');
   A.ok(html.includes("el.className='mapPreview'") && html.includes('data-mpmore') && html.includes('자세히 보기 ›'));
   A.ok(html.includes('function openPreview(one,btn)') && html.includes('function closePreview()'));
-  A.ok(html.includes('html[data-design] body.mapView #p-apt .mapResults:has(>.mapSheet)>.mapBox{position:absolute;inset:0'));
+  A.ok(html.includes('html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapBox{position:absolute;inset:0'));
   A.ok(html.includes('.mapSheet>.sheetTop') && html.includes("document.addEventListener('touchmove'"));
   A.ok(html.includes('goPin wide') || html.includes("(wide?' wide':'')"));
   A.ok(html.includes('function setListBig(open)'));

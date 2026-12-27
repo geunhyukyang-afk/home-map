@@ -188,7 +188,7 @@ const TERMS=[
 /* ── 화면 ── */
 const css=`
 dialog.rentPage{position:fixed;inset:0;margin:0 auto;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:#243048;overflow-y:scroll;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
-body:has(dialog.rentPage[open]){overflow:hidden}
+
 .rentPage *{box-sizing:border-box}.rentPage [hidden]{display:none!important}
 .rentPage>header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #ECEAE8;padding:calc(5px + env(safe-area-inset-top)) 10px 8px}
 .rentPage .wonFix{min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:#B5401F;text-decoration:underline;text-underline-offset:3px}.rentPage .top .sendHome{margin-left:auto;display:grid;place-items:center}.rentPage .top{display:flex;align-items:center;gap:4px}.rentPage .top button{min-width:44px;min-height:44px;font-size:26px;line-height:1;color:#243048;background:none;border:0}

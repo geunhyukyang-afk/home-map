@@ -1,4 +1,4 @@
-const V='v105.732.6b8affe2bf5d';
+const V='v105.733.af5e02cd6fde';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','open-feed.js','shop-info.js','carry.js','perks.js','keep.js','keep-ui.js','draft-keep.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','record-hub.js','share-in.js','date-media.js','date-budget.js','shop-photos.js','shop-rate.js','weather-food.js','meal.js','benefits.js','card-fit.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',
@@ -17,7 +17,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
 })()));
 // 저장된 것과 같은 판을 연 창. 그 창의 파일도 저장된 것을 써서 빠르고, 판이 섞이지 않는다.
-const same=new Set(),WAIT=3000;
+const same=new Set(),WAIT=1200;
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  // 다른 앱에서 공유받아 열 때는 그 글과 링크를 서버로 보내지 않는다. 화면은 주소에서 직접 읽는다.
