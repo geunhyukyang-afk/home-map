@@ -93,7 +93,7 @@ test('지도·카드 시원하게: 반경 원·핀·상단 알약을 가볍게, 
   A.ok(html.includes('.rhNAddr{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:#64748B;line-height:1.5'));
   A.ok(html.includes('.rhRRText{margin:6px 0 0;font-size:14px;font-weight:400;color:#334155;line-height:1.55'));
   A.ok(html.includes('.rhDMeta{margin:4px 0 0;font-size:13px;font-weight:400;color:#64748B;line-height:1.55}'));
-  A.ok(html.includes('.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #F0EAE4;font-size:13.5px;line-height:1.5}'));
+  A.ok(html.includes('.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #ECEAE8;font-size:13.5px;line-height:1.5}'));
 });
 
 test('내 절세·혜택 슬림화: 접힌 내 조건 ▾ · 얇은 글자 탭(전체·절세·청약·주거) · 한 줄 요약 카드(눌러서 펼침)', () => {
