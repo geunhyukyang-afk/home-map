@@ -21,4 +21,8 @@ class T(unittest.TestCase):
             self.assertEqual(W.points(Path(d)),{'150_507':(60,127)})
         doc=W.build({'a':{'2026122721':[1,1,0,0],'2027010100':[1,1,0,0]},'b':{'2026122800':[2,3,1,60]}},at('2026-12-27T20:00:00'))
         self.assertEqual(doc['hours'],['2026122721','2026122800']);self.assertEqual(doc['cells'],{'a':[[1,1,0,0],None],'b':[None,[2,3,1,60]]})
+    def test_had(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'o';self.assertFalse(W.had(f,at('2026-12-27T20:00:00')));f.write_text('{"at":"2026-12-27T20:00:00+09:00"}')
+            self.assertTrue(W.had(f,at('2026-12-27T20:00:00')));self.assertFalse(W.had(f,at('2026-12-27T23:00:00')))
 if __name__=='__main__':unittest.main()

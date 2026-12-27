@@ -68,13 +68,19 @@ def build(got,at):
     end=(at+timedelta(days=DAYS)).strftime('%Y%m%d%H');hours=sorted({h for v in got.values() for h in v if h<=end})
     return dict(at=at.isoformat(),source='기상청 단기예보',license='공공누리 1유형',url='https://www.data.go.kr/data/15084084/openapi.do',hours=hours,cells={k:[v.get(h) for h in hours] for k,v in sorted(got.items())})
 
-def main(out):
+def had(old,at):
+    try:return json.loads(Path(old).read_text())['at']==at.isoformat()
+    except (OSError,ValueError,KeyError,TypeError):return False
+
+def main(out,old=''):
     key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
     if not key:return print('열쇠가 없어 건너뜀')
-    P=points();at=base(datetime.now(KST));got,bad={},{}
+    at=base(datetime.now(KST));got,bad={},{}
+    if had(old,at):return print('이 발표는 이미 받아 건너뜀')
+    P=points()
     try:
         # 하나를 먼저 물어, 서버에 닿지 않거나 신청이 안 된 날에는 거기서 멈춘다.
-        k0=next(iter(P));got[k0]=ask(key,at,P[k0])
+        k0=next(iter(P));got[k0]=ask(key,at,P[k0],1)
         def one(k):
             try:return k,ask(key,at,P[k]),''
             except ConnectionError as e:return k,None,str(e)
@@ -87,4 +93,4 @@ def main(out):
     doc=build(got,at);Path(out).write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')))
     print('발표',doc['at'],'· 칸',len(got),'/',len(P),'· 때',len(doc['hours']),'·',Path(out).stat().st_size,'바이트',bad or '')
 
-if __name__=='__main__':main(sys.argv[1])
+if __name__=='__main__':main(*sys.argv[1:3])
