@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.713.4906b745f5f1';
+  const installed='v105.714.b56699720b52';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9237,7 +9237,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.713';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.714';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9434,7 +9434,7 @@ function calcView(){
   const m=MO(),b=CK==='buy';
   return `<div class="tabs" style="grid-template-columns:1fr 1fr;margin-top:16px" role="group" aria-label="계산 종류"><button class="tab" data-ck="buy" aria-pressed="${b}">매매·분양</button><button class="tab" data-ck="jeonse" aria-pressed="${!b}">전세</button></div>
   <form id="calc" class="card calcForm" onsubmit="return false">
-   ${b?'<div id="calcFavBox">'+calcFavPick()+'</div>':''}<label class="pf"><span class="pfl">${b?'집값':'전세 보증금'}</span><span class="wonIn"><input id="c-price" aria-describedby="priceSource" inputmode="decimal" placeholder="예: ${b?4.8:3}" value="${b?priceIn(noticeCap()):''}"><i>억</i></span><small id="priceSource"></small></label>
+   ${'<div id="calcFavBox">'+(b?calcFavPick():calcRentPick())+'</div>'}<label class="pf"><span class="pfl">${b?'집값':'전세 보증금'}</span><span class="wonIn"><input id="c-price" aria-describedby="priceSource" inputmode="decimal" placeholder="예: ${b?4.8:3}" value="${b?priceIn(noticeCap()):''}"><i>억</i></span><small id="priceSource"></small></label>
    <label class="pf"><span class="pfl">집에 쓸 돈</span><span class="wonIn"><input id="c-cash" aria-describedby="cashSource" inputmode="numeric" value="${m.save?usableCash(m.save):''}" placeholder="예: 8000"><i>만원</i></span><small id="cashSource"></small></label>
    ${soloOn()||!incSum()?`<label class="pf"><span class="pfl">연봉(세전)</span><span class="wonIn"><input id="c-inc" aria-describedby="incSource" inputmode="numeric" autocomplete="off" value="${soloOn()&&incSum()?incSum():''}" placeholder="예: 4000"><i>만원</i></span><small id="incSource"></small></label>`:''}
    ${b?`<label class="pf"><span class="pfl">대출 기간</span><select id="c-term">${[10,20,30,40].map(y=>`<option value="${y}"${y===30?' selected':''}>${y}년</option>`).join('')}</select></label>`:''}
@@ -9915,6 +9915,15 @@ function calcFavPick(){
  const ids=[...new Set([chosenId(),...pickedIds(),...(me?APT.filter(a=>mk(me,'apt-'+a.id).i==='yes').map(a=>a.id):[])].filter(Boolean))],L=ids.map(id=>APT.find(a=>a.id===id)).filter(a=>a&&priceSource(a).hi>0).slice(0,30);
  return L.length?'<section class="calcRail"><h3>찜한 집으로 계산</h3><div>'+L.map(a=>'<button type="button" data-calcpick="'+esc(a.id)+'" aria-pressed="'+(calcAt?.id===a.id)+'"><b>'+esc(a.n)+'</b><small>'+kr(priceSource(a).hi)+' · 전용 '+arT(a.ar)+'</small></button>').join('')+'</div></section>':''
 }
+// 전세 계산도 찜한 전셋집에서 바로 시작한다.
+function calcRentPick(){
+ const L=window.X_rentFavs?.(3)||[];
+ return L.length?'<section class="calcRail"><h3>찜한 전셋집으로 계산</h3><div>'+L.map(x=>'<button type="button" data-calcrent="'+x.dep+'" aria-pressed="false"><b>'+esc(x.n)+'</b><small>'+kr(x.dep)+' · 전용 '+arT(x.ar)+'</small></button>').join('')+'</div></section>':''
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-calcrent]'),p=$('c-price');if(!b||!p)return;p.value=priceIn(+b.dataset.calcrent);p.dataset.manual='1';p.dispatchEvent(new Event('input',{bubbles:true}));
+ document.querySelectorAll('[data-calcrent]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+});
 function calcSeed(){const id=chosenId();if(CK!=='buy'||!id||calcSeeded===id||$('c-price')?.dataset.manual)return;if(!APT.some(a=>a.id===id))return;calcSeeded=id;calcPick(id,false)}
 function calcPick(id,go){
  const a=APT.find(x=>x.id===id),B=a&&priceSource(a),t=B?.rows.find(t=>t[2]===B.hi),price=$('c-price'),zone=$('c-zone'),ar=document.querySelector('#calc [data-xbc="calcAr"]');if(!t||!price)return;
@@ -9942,10 +9951,13 @@ function calcRun(){
  // 집값을 아직 적지 않았으면 지금 돈으로 살 수 있는 가장 비싼 집값에서 시작한다.
  const auto=b&&PRO&&!noticeCap()&&!price.dataset.manual&&!cashInput.dataset.manual&&aCash()>0?aMax(aCash(),calcZone()):0;
  if(b&&!noticeCap()&&!price.dataset.manual)price.value=priceIn(auto);
+ // 전세도 비워 두지 않는다. 내 돈과 받을 수 있는 전세대출을 더한 금액에서 시작한다.
+ const rentTop=!b&&PRO&&!price.dataset.manual?(()=>{const own=readMan(cashInput.value)||0,x=own>0?window.X_rentLoan?.(own,(window.X_rentSeed?.().home||[])):null;const T=own+(x?.max?.loan>0?x.max.loan:0);if(!T)return 0;let d=T;for(let i=0;i<4;i++)d=T-rentFee(d);return Math.floor(d/100)*100})():0;
+ if(!b&&!price.dataset.manual)price.value=priceIn(rentTop);
  const origin=$('priceSource');
  if(origin){
    const cap=noticeCap(),manual=!!price.dataset.manual;
-   origin.textContent=!b||manual?'':cap?(soloOn()?'내 목표':'공동 목표')+' 집값':auto?'내 예산':'';
+   origin.textContent=manual?'':!b?(rentTop?'복비 뺀 내 예산':''):cap?(soloOn()?'내 목표':'공동 목표')+' 집값':auto?'내 예산':'';
    if(b&&manual&&cap){
      const reset=document.createElement('button');
      reset.id='priceRestore';reset.type='button';reset.textContent=(soloOn()?'내':'공동')+' 목표 '+kr(cap)+' 적용';
@@ -9983,7 +9995,7 @@ function calcRun(){
  if(pick&&origin)origin.textContent=read+' · '+pick.n+' 최근 신고 실거래';
  calcPaint(pick?.id||'');el.innerHTML=`<div class="calcIntro">${pick?'<b class="calcName">'+esc(pick.n)+'</b>':''}${b?'매매가':'전세 보증금'} ${kr(P)} · ${q.best.free?'대출 없이 계산':q.best.cashOnly?'대출 미반영':q.best.guess?'연봉 없이 가정한 대출 · 실제 한도 아님':'입력 조건에 따른 대출 예시'}${b?'<small>'+(ar?'전용 '+arT(ar):'85㎡ 이하로 가정')+' · '+(buyCost(P,ar,MO().first,!!calcSite(P,ar).office).cut?'생애최초 감면 가정':'취득세 감면 미반영')+'</small>':''}</div>`
   +(window.X_budget?.calcLimitHTML(b)||'')+qHTML(q,'',false,known,window.X_budget?.calcReason())+(tryLoan?loanTryHTML(q,known,y):'')+SL('calc-res',CK,P,cash,y,ar)
-  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(known&&q.best.cashOnly&&q.best.gap<0)+taxHTML(P,ar)+'<div class="calcReal"><p class="nt">앱에는 신고된 실거래만 있어요. KB시세와 호가는 직접 확인하세요.</p>'+(PRO&&knowsCash()?'<button type="button" class="subGo" data-hd="ask" aria-haspopup="dialog">호가와 KB시세로 확인하기</button>':'')+priceLinks(null)+'</div>':'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
+  +(b?(chosenId()?'<button type="button" class="goRide calcNext" data-gdback>계약 준비로 돌아가기</button>':known&&!tryLoan?'<button type="button" class="goRide calcNext" data-path="next">'+(q.best.ok?'예산에 맞는 집 보기':'지금 예산으로 되는 집 보기')+'</button>':'')+reachHTML(known&&q.best.cashOnly&&q.best.gap<0)+taxHTML(P,ar)+'<div class="calcReal"><p class="nt">앱에는 신고된 실거래만 있어요. KB시세와 호가는 직접 확인하세요.</p>'+(PRO&&knowsCash()?'<button type="button" class="subGo" data-hd="ask" aria-haspopup="dialog">호가와 KB시세로 확인하기</button>':'')+priceLinks(null)+'</div>':(known?'<button type="button" class="goRide calcNext" data-rentgo="find" data-rentkind="jeon">예산에 맞는 전세 보기</button>':'')+'<p class="nt">전세대출은 2년 만기 일시상환 예시예요. 실제 금리와 보증 한도는 금융회사에서 확인하세요.</p>');
 }
 // ── 계획: 혼인신고 시점과 저축에 따라 살 수 있는 값 ──
 const LWED=[['done','했어요'],['6','6개월 안'],['12','1년 안'],['24','2년 안'],['','미정']];
@@ -10225,7 +10237,7 @@ function switchCalc(s){
 function renderCalc(){
   if(!window.hcCalcCheck){window.hcReadyCalc=renderCalc;return}
   const s=$('p-calc');if(s.dataset.ck!==CK)switchCalc(s)
-  {const f=$('calcFavBox');if(f&&document.activeElement?.dataset?.calcpick===undefined)f.innerHTML=calcFavPick()}
+  {const f=$('calcFavBox');if(f&&document.activeElement?.dataset?.calcpick===undefined)f.innerHTML=CK==='buy'?calcFavPick():calcRentPick()}
   const price=$('c-price');
   if(price&&!price.dataset.manual)price.value=CK==='buy'?priceIn(noticeCap()):'';
   calc2();calcSeed();
@@ -29778,6 +29790,11 @@ html[data-design] body #p-apt .x-legs:not(#_):not(#__):not(#___){padding-left:0!
 html[data-design] body #p-apt .x-legs>.x-leg:not(#_):not(#__):not(#___){padding-left:0!important;padding-right:0!important}
 html[data-design] body #p-apt .x-leg>i:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
 html[data-design] body #p-apt .x-leg small:not(#_):not(#__):not(#___){display:block;line-height:1.5}
+/* 계산기: 두 칸의 아래 글 높이를 맞춘다. 집 카드: KB시세별 표를 앞의 안내와 띄운다 */
+html[data-design] body :is(#priceSource,#cashSource):not(#_):not(#__):not(#___){margin:0!important;display:block}
+html[data-design] body #p-apt .needMore .mixNote:has(b):not(#_):not(#__):not(#___){margin:18px 0 8px!important;font-size:15px!important}
+html[data-design] body #p-apt .needMore .mixNote b:not(#_):not(#__):not(#___){font-size:15px!important;color:#243048}
+html[data-design] body #calcFavBox:empty{display:none}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
