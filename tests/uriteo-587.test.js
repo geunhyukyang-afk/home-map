@@ -108,14 +108,14 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=false;RHCOMP=true;"));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼(따로 돌던 작성 화면)은 없앴다');
   A.equal(html.includes('<span>올리기</span>'), false, '+ 올리기 폐지');
-  A.ok(html.includes('<span>남기기</span>') && html.includes("back('data-rhcomp','기록 남기기')"), '머리 단추와 쓰는 화면 이름');
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 남기기"') && html.includes("back('data-rhcomp','기록 남기기')"), '머리 단추와 쓰는 화면 이름');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
   A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었나요?'"), '한 줄 기본 예시문');
   A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
-  A.ok(form.includes('data-rhtype="') && form.includes('aria-label="기록 유형"'));
+  A.ok(form.includes('data-rhtype="') && form.includes('aria-label="주제"'));
   A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');
-  A.ok(form.includes("(mem?'':'<div class=\"rhStars\"") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·키워드·평가를 숨긴다');
+  A.ok(form.includes("(mem?'':'<div class=\"usRow\">'+usIc('star')") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·평가를 숨긴다');
   A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
   A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&f.id!==\'food\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다

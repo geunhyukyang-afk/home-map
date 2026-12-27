@@ -3895,7 +3895,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.605.e4ec844e76e5';
+  const installed='v105.606.2e1af67d9015';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8986,7 +8986,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.605';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.606';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16113,7 +16113,7 @@ function tkChips(){const q=TKQ.trim(),L=q?APT.filter(a=>(a.n+' '+(a.rg||'')+' '+
 const RH=window.RecordHub||{};
 const RHLOCK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 let RHSEG=(v=>['story','folder','dates'].includes(v)?v:'story')(store.get('hc-rhseg','story'));
-let RHQ='',RHPIC=false,RHDATE='',RHFOLD='',RHAREA='',RHKW='',RHSEARCH=false,RHCAL=false;
+let RHTY='',RHQ='',RHPIC=false,RHDATE='',RHFOLD='',RHAREA='',RHKW='',RHSEARCH=false,RHCAL=false;
 let RHCOMP=false,RHEDIT='',RHNEWF=false,RHFOCUS='';
 let RHMAP=false,RHMF='';
 let RHVIEW=(v=>v==='feed'?'feed':'note')(store.get('hc-rhview','feed'));
@@ -16130,14 +16130,12 @@ let RHCUSTOM=RH.cleanFolders?RH.cleanFolders(store.get('hc-rh-folders',[])):[];
 let RHMYKW=RH.cleanMyKws?RH.cleanMyKws(store.get('hc-rh-kw',[])):[];
 function rhSaveKw(){store.set('hc-rh-kw',RHMYKW);try{db?.doc('reckw/main').set({list:RHMYKW,at:Date.now()}).catch(()=>{})}catch{}}
 function rhAddKw(d){
- const base=RH.quickKwFor?RH.quickKwFor(d.fd||'food',RHCUSTOM):[];
- const r=RH.addMyKw?RH.addMyKw(RHMYKW,d.kwText||'',base):null;if(!r)return;
- if(!r.kw){toast('1~10자로 적어 주세요');usDraw('usKw');return}
+ const r=RH.addMyKw(RHMYKW,String(d.kwText||'').replace(/^[#\s]+/,''),[]);
+ if(!r.kw)return;
  if(r.add){RHMYKW=r.list;rhSaveKw()}
  const cur=d.kw||[];
- if(!cur.includes(r.kw)){if(cur.length>=(RH.KW_MAX||5))toast('좋았던 점은 '+(RH.KW_MAX||5)+'개까지 고를 수 있어요');else d.kw=cur.concat([r.kw])}
- if(r.dup)toast('이미 있어요');
- d.kwIn=false;d.kwText='';d.kwOpen=true;usDraw();
+ if(!cur.includes(r.kw)){if(cur.length>=(RH.KW_MAX||5))toast('키워드는 '+(RH.KW_MAX||5)+'개까지 적을 수 있어요');else d.kw=cur.concat([r.kw])}
+ d.kwText='';usDraw('usKw');
 }
 function rhDelKw(k){RHMYKW=RH.removeMyKw?RH.removeMyKw(RHMYKW,k):RHMYKW.filter(x=>x!==k);rhSaveKw();const d=usDraft();d.kw=(d.kw||[]).filter(x=>x!==k);usDraw();toast('뺐어요')}
 let RHKWTIMER=0,RHKWLONG=false;
@@ -16241,22 +16239,23 @@ const rhVisTogHTML=d=>{if(!RHPUB)return '';const vis=d.vis==='public'?'public':'
  '<button type="button" data-rhvis="private" aria-pressed="'+(vis==='private')+'"><span aria-hidden="true">🔒</span>비공개</button>'+
  '<button type="button" data-rhvis="public" aria-pressed="'+(vis==='public')+'"><span aria-hidden="true">🌐</span>공개</button></div>'+
  (vis==='public'?'<div class="rhAdTog" role="group" aria-label="광고·협찬"><button type="button" data-rhad="0" aria-pressed="'+(!d.ad)+'">광고·협찬 없음</button><button type="button" data-rhad="1" aria-pressed="'+!!d.ad+'">광고·협찬 받음</button></div>':'')};
-const rhQuickKwHTML=d=>{const L=RH.quickKwFor?RH.quickKwFor(d.fd||'food',RHCUSTOM):[],cur=RH.kwList?RH.kwList({kw:d.kw||[]}):(d.kw||[]).slice();if(!L.length)return '';
- const open=cur.length>0||!!d.kwOpen;
- // 내가 추가한 말이 먼저(최근 쓴 순) 1탭으로, 그다음 기본 키워드. 내 말은 길게 누르거나 ×로 뺀다.
- const kk=RH.kwKeyOf||(x=>String(x||'').replace(/\s+/g,'').toLowerCase());
- const mine=RHMYKW.filter(k=>!L.some(b=>kk(b)===kk(k)));
- const myChip=k=>'<span class="rhMineKw"><button type="button" class="rhQKwC rhMyKwC" data-rhqkw="'+esc(k)+'" data-rhminekw="'+esc(k)+'" aria-pressed="'+cur.includes(k)+'">'+esc(k)+'</button><button type="button" class="rhKwX" data-rhkwdel="'+esc(k)+'" aria-label="'+esc(k)+' 빼기">×</button></span>';
- const baseChip=k=>'<button type="button" class="rhQKwC" data-rhqkw="'+esc(k)+'" aria-pressed="'+cur.includes(k)+'">'+esc(k)+'</button>';
- return '<details class="rhQKw"'+(open?' open':'')+' ontoggle="window.RHQKWON=this.open"><summary>좋았던 점 <small>선택</small>'+(cur.length?'<em>'+cur.length+'/'+(RH.KW_MAX||5)+'</em>':'')+'</summary><div class="rhQKwChips">'+
-  mine.map(myChip).join('')+L.map(baseChip).join('')+
-  (d.kwIn?'<span class="rhKwIn"><input id="usKw" type="text" maxlength="10" autocomplete="off" aria-label="좋았던 점 직접 쓰기 (10자까지)" placeholder="10자까지" value="'+esc(d.kwText||'')+'"><button type="button" class="rhKwAdd" data-rhkwadd>추가</button></span>'
-   :'<button type="button" class="rhQKwAdd" data-rhkwopen>＋ 직접 쓰기</button>')+'</div></details>'};
+// 키워드는 쓰는 사람이 직접 적는다. 앱이 낱말을 권하지 않는다. 전에 적은 내 말만 옅게 보이고, 길게 누르면 뺀다.
+const rhQuickKwHTML=d=>{const cur=RH.kwList({kw:d.kw||[]}),mine=RHMYKW.filter(k=>!cur.includes(k)).slice(0,8);
+ return '<div class="fpKw">'+cur.map(k=>'<button type="button" class="on" data-rhqkw="'+esc(k)+'" aria-label="'+esc(k)+' 빼기">#'+esc(k)+' ×</button>').join('')+
+  (cur.length<RH.KW_MAX?'<input id="usKw" type="text" maxlength="11" enterkeyhint="done" autocomplete="off" aria-label="키워드 직접 쓰기 (10자까지)" placeholder="'+(cur.length?'키워드 더 쓰기':'키워드 직접 쓰기')+'" value="'+esc(d.kwText||'')+'">':'')+
+  (mine.length&&cur.length<RH.KW_MAX?'<div class="fpKwOld" role="group" aria-label="전에 적은 키워드">'+mine.map(k=>'<button type="button" data-rhqkw="'+esc(k)+'" data-rhminekw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</div>':'')+'</div>'};
 const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];
 const rhKindOf=fd=>fd&&RH.kindOfFolder?RH.kindOfFolder(fd,RHCUSTOM):'food';
+const rhTypeOf=c=>rhTypeNow({fd:RH.bucketOf(c,RHCUSTOM)});
+const rhTyBar=()=>rhOf().length?'<div class="fpTy" role="group" aria-label="주제로 보기">'+[['','전체'],...RHTYPECHIPS].map(([k,t])=>'<button type="button" data-rhty="'+k+'" aria-pressed="'+(RHTY===k)+'">'+t+'</button>').join('')+'</div>':'';
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rhty]');if(!b)return;RHTY=b.dataset.rhty;RHSC=0;renderApt()});
 const rhTypeNow=d=>d.fd==='mem'?'mem':rhKindOf(d.fd||'food')==='home'?'home':'food';
 // 다른 날짜로 올린 추억은 그날 낮 12시로 넣는다(날짜만 고르므로).
 const usWhen=d=>{const day=String(d?.date||'');if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&day!==planToday()){const t=new Date(day+'T12:00:00+09:00').getTime();if(Number.isFinite(t)&&t<=Date.now())return t}return Date.now()};
+// 기록 남기기의 한 줄: 가는 선 그림, 이름, 고른 값, 화살표
+const USI={topic:'<path d="M4 5h7v7H4zM15 5h5M15 9h5M4 16h16M4 20h10"/>',tag:'<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.500 15h16"/>',star:'<path d="m12 4 2.500 5.200 5.500.800-4 4 .900 5.600L12 17l-4.900 2.600L8 14l-4-4 5.500-.800z"/>',place:'<path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.300"/>',date:'<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8 3.500v4M16 3.500v4"/>',link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',eye:'<path d="M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500"/>'};
+const usIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+USI[k]+'</svg>';
+const usRow=(k,name,val,attr)=>'<button type="button" class="usRow" '+attr+'>'+usIc(k)+'<b>'+name+'</b><small>'+esc(val||'')+'</small></button>';
 function usForm(){
  if(!usCan())return db&&window.hcNotesPaused?.()?'<p class="empty">연결 상대가 바뀌었어요. 새로고침해 주세요.</p>':'';
  const d=usDraft(),dis=d.busy?' disabled':'',p=pairOn(),x=k=>'<button type="button" class="usX" data-us-drop="'+k+'" aria-label="빼기"'+dis+'>×</button>';
@@ -16270,43 +16269,43 @@ function usForm(){
  const near=(RHCHECK.near&&RHCHECK.near.length)?'<div class="rhNear"><small>가까운 저장 장소</small>'+RHCHECK.near.slice(0,3).map((n,i)=>'<button type="button" data-rhchecknear="'+i+'"><b>'+esc(n.title)+'</b><span>'+esc(n.dist)+'</span></button>').join('')+'</div>':'';
  const stars=[1,2,3,4,5].map(n=>'<button type="button" data-rhrt="'+n+'" aria-pressed="'+(d.rt>=n)+'" aria-label="별점 '+n+'">★</button>').join('');
  const dayToday=planToday(),dayOdd=!!d.date&&d.date!==dayToday;
- const dateRow='<div class="usDateRow usExR"><span>날짜</span><button type="button" class="usDateBtn'+(dayOdd?' on':'')+'" data-us-date aria-expanded="'+(!!d.showDate)+'">'+(dayOdd?esc(rhMonthDay(d.date)):'오늘')+' ›</button>'+
-  (d.showDate?'<input id="usDate" type="date" max="'+dayToday+'" value="'+esc(d.date||dayToday)+'" aria-label="날짜 바꾸기">'+(dayOdd?'<button type="button" class="usDateClr" data-us-date="today">오늘로</button>':''):'')+'</div>';
- // 유형 칩: 추억 | 맛집·데이트 | 임장·부동산 (기본 추억). 추억이면 별점·키워드·평가·폴더를 숨긴다.
- const typeRow='<div class="rhFolds rhTypeChips" role="group" aria-label="기록 유형">'+RHTYPECHIPS.map(([k,t])=>'<button type="button" data-rhtype="'+k+'" aria-pressed="'+(type===k)+'">'+esc(t)+'</button>').join('')+'</div>';
+ const dateRow='<div class="usDateRow">'+usRow('date','날짜',dayOdd?rhMonthDay(d.date):'오늘','data-us-date aria-expanded="'+(!!d.showDate)+'"')+
+  (d.showDate?'<div class="usSub"><input id="usDate" type="date" max="'+dayToday+'" value="'+esc(d.date||dayToday)+'" aria-label="날짜 바꾸기">'+(dayOdd?'<button type="button" class="usDateClr" data-us-date="today">오늘로</button>':'')+'</div>':'')+'</div>';
+ // 주제: 추억 | 맛집·데이트 | 임장·부동산 (기본 추억). 추억이면 별점·평가·폴더를 숨긴다.
+ const typeRow='<div class="fpTy" role="group" aria-label="주제">'+RHTYPECHIPS.map(([k,t])=>'<button type="button" data-rhtype="'+k+'" aria-pressed="'+(type===k)+'">'+esc(t)+'</button>').join('')+'</div>';
  const folds=rhFoldChoices().filter(f=>f.id!=='mem'&&f.id!=='food'&&rhKindOf(f.id)===type);
  const foldRow=mem?'':'<div class="rhFolds rhModeChips" role="group" aria-label="폴더"><small class="rhFdL">폴더</small>'+folds.map(f=>'<button type="button" data-rhfd="'+esc(f.id)+'" aria-pressed="'+(d.fd===f.id)+'" style="--fc:'+f.color+'"><i aria-hidden="true">★</i>'+esc(f.name)+'</button>').join('')+'<button type="button" class="rhFoldAdd" data-rhaddfold>＋ 폴더</button></div>';
  const ph=mem?'오늘 어떤 일이 있었나요?':type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요':'한 줄만 적어도 돼요 · 예: 국물 진하고 주차 편해요';
- // 사진, 글, 남기기만 크게 둔다. 날짜, 장소, 종류는 접어 두고 고른 것이 있으면 펼친다.
+ // 사진, 글, 그 아래 한 줄에 하나씩, 맨 아래 남기기 하나.
  const pick='<input id="usFile" type="file" accept="image/*" multiple aria-label="사진 고르기"'+dis+'>';
  const photo=hasPics?'<div class="usPick usPickBig">'+picsKeep+picsNew+(nPics<USMAX?'<label class="usAdd">'+pick+'<b aria-hidden="true">+</b><small>'+nPics+'/'+USMAX+'</small></label>':'')+'</div>'
   :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진 고르기</b></label>';
- const auto=!mem||dayOdd||d.showDate||d.find||d.lkIn||!!d.lk||!!d.place||!!d.home,exOn=d.ex==null?auto:d.ex;
- const tags=(d.lk?'<div class="usTag"><b>'+esc(rhLinkName(rhLink(d)))+'</b>'+x('lk')+'</div>':'')+
-  (d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
+ const exOn=d.ex==null?false:d.ex;
+ const tagLk=d.lk?'<div class="usTag"><b>'+esc(rhLinkName(rhLink(d)))+'</b>'+x('lk')+'</div>':'';
+ const tags=(d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
   (d.place?'<div class="usTag"><span><b>'+esc(placeName)+'</b>'+(d.place.a?'<small>'+esc(d.place.a)+'</small>':'')+'</span>'+x('place')+'</div><input id="usAlias" maxlength="30" autocomplete="off" aria-label="우리가 부를 이름" placeholder="우리가 부를 이름" value="'+esc(d.alias)+'"'+dis+'>':'');
  const own=AVW==='talk';
  return '<form id="usf" class="usBox rhForm'+(own?' usFull':'')+'" aria-busy="'+!!d.busy+'">'+
  (own?'':RHEDIT?'<p class="rhEditNote">기록 고치는 중 <button type="button" data-rhcancel>취소</button></p>':RHCOMP?'<p class="rhEditNote rhFormHead">기록 남기기 <button type="button" data-rhcomp>닫기</button></p>':'')+near+
  photo+
- '<textarea rows="3" maxlength="500" aria-label="한 줄 기록" placeholder="'+ph+'"'+(d.busy?' readonly':'')+'>'+esc(d.text)+'</textarea>'+
- tags+
- (mem?'':'<div class="rhStars" role="group" aria-label="별점"><small class="rhFdL">별점</small>'+stars+(d.rt?'<button type="button" class="rhStarClr" data-rhrt="0" aria-label="별점 지우기">지우기</button>':'')+'</div>')+
- (openV()?ofVisHTML(d):rhVisTogHTML(d))+
- '<details class="usEx"'+(exOn?' open':'')+'><summary>날짜·장소·종류<small>'+esc((dayOdd?rhMonthDay(d.date):'오늘')+' · '+RHTYPECHIPS.find(z=>z[0]===type)[1])+'</small></summary>'+
- dateRow+typeRow+
- '<div class="usExR"><span>장소</span><button type="button" data-us-find aria-expanded="'+d.find+'"'+dis+'>'+(d.find?'닫기':d.place||d.home?'바꾸기':'찾기')+' ›</button></div>'+
+ '<textarea rows="2" maxlength="500" aria-label="한 줄 기록" placeholder="'+ph+'"'+(d.busy?' readonly':'')+'>'+esc(d.text)+'</textarea>'+
+ '<div class="usRows">'+
+ '<div class="usRow">'+usIc('topic')+typeRow+'</div>'+
+ (mem?'':'<div class="usRow">'+usIc('star')+'<b>별점</b><div class="rhStars" role="group" aria-label="별점">'+stars+(d.rt?'<button type="button" class="rhStarClr" data-rhrt="0" aria-label="별점 지우기">지우기</button>':'')+'</div></div>')+
+ '<div class="usRow usKwR">'+usIc('tag')+rhQuickKwHTML(d)+'</div>'+
+ usRow('place','장소',d.place||d.home?'바꾸기':'','data-us-find aria-expanded="'+d.find+'"'+dis)+near+
  (d.find?'<div class="usFind"><input id="usQ" type="search" autocomplete="off" aria-label="장소 이름" placeholder="장소·아파트·맛집 이름으로 찾기" value="'+esc(d.q)+'"><div id="usL">'+usRows()+'</div>'+
    '<details class="rhLinkPaste"><summary>카카오맵·네이버지도 링크 붙여넣기</summary><div><input id="usLink" type="url" inputmode="url" autocomplete="off" aria-label="장소 링크" placeholder="링크를 붙여넣어 주세요" value="'+esc(d.link)+'"'+dis+'><button type="button" class="usTool" data-rhlink'+dis+'>링크로 찾기</button></div>'+(d.lmsg?'<p class="usNote'+(d.lmsg.bad?' bad':'')+'" role="status">'+esc(d.lmsg.t)+'</p>':'')+'</details></div>':'')+
- '<div class="usExR"><span>링크</span><button type="button" data-us-lk'+dis+'>붙이기 ›</button></div>'+
+ tags+dateRow+
+ usRow('link','영상·가게 링크','','data-us-lk'+dis)+tagLk+
  (d.lkIn&&!d.lk?'<div class="usFind usLkIn"><input id="usLk" type="url" inputmode="url" autocomplete="off" aria-label="영상이나 가게 링크" placeholder="링크를 붙여 넣어 주세요"'+dis+'></div>':'')+
- foldRow+
- (mem?'':rhQuickKwHTML(d)+
- '<details class="rhMore"'+(d.more?' open':'')+' ontoggle="window.RHMOR=this.open"><summary>항목별 평가 <small>선택</small></summary><div class="rhCrit" role="group" aria-label="항목별 평가">'+crit.map(k=>'<button type="button" data-rhrv="'+esc(k)+'" aria-pressed="'+(d.rv[k]!=null)+'">'+esc(k)+(d.rv[k]!=null?' <b>'+RH.rvLabel(d.rv[k])+'</b>':'')+'</button>').join('')+'</div></details>')+
- '</details>'+
+ (openV()?ofVisHTML(d):RHPUB?rhVisTogHTML(d):'<div class="usRow usSee">'+usIc('eye')+'<b>보는 사람</b><small>'+(p?'둘만':window.hcGuest?.()?'나만 · 이 기기에 저장':'나만')+'</small></div>')+
+ (mem?'':'<details class="usEx"'+(exOn?' open':'')+'><summary>폴더와 항목별 평가</summary>'+foldRow+
+ '<div class="rhCrit" role="group" aria-label="항목별 평가">'+crit.map(k=>'<button type="button" data-rhrv="'+esc(k)+'" aria-pressed="'+(d.rv[k]!=null)+'">'+esc(k)+(d.rv[k]!=null?' <b>'+RH.rvLabel(d.rv[k])+'</b>':'')+'</button>').join('')+'</div></details>')+
+ '</div>'+
  (d.err?'<p class="usNote bad" role="alert">'+esc(d.err)+'</p>':'')+
  '<div class="usTools"><button class="usGo"'+dis+'>'+(d.busy||(RHEDIT?'고치기':'남기기'))+'</button>'+
- '<p class="usNote"'+(openV()?' hidden':'')+'>'+(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요':p?'둘만 봐요':window.hcGuest?.()?'나만 봐요. 이 기기에만 남아요':'나만 봐요')+'</p></div></form>'
+ '<p class="usNote">'+(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요':'')+'</p></div></form>'
 }
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('usEx')&&e.target.isConnected)usDraft().ex=e.target.open},true);
 // 사진첩을 바로 연다. 이미 쓰던 글이나 사진이 있거나 로그인 전이면 열지 않는다.
@@ -16363,6 +16362,7 @@ function rhStoryData(){
  const today=planToday(),all=rhOf();
  let L=all;
  if(RHFOLD)L=L.filter(c=>RHFOLD==='saved_'?rhPicked(c):RH.bucketOf(c,RHCUSTOM)===RHFOLD);
+ if(RHTY)L=L.filter(c=>rhTypeOf(c)===RHTY);
  if(RHPIC)L=L.filter(c=>RH.picsOf(c).length>0);
  if(RHDATE)L=L.filter(c=>RH.kstDate(c.at)===RHDATE);
  if(RHKW)L=L.filter(c=>RH.hasKeyword(c,RHKW));
@@ -16379,8 +16379,8 @@ const rhChipsHTML=D=>(D.all.length?'<div class="rhChips" role="tablist" aria-lab
  D.sums.filter(f=>f.count>0||f.id!=='etc').map(f=>'<button type="button" class="rhChip'+(RHFOLD===f.id?' on':'')+'" data-rhfold="'+esc(f.id)+'" aria-pressed="'+(RHFOLD===f.id)+'" style="--fc:'+f.color+'"><i aria-hidden="true">★</i>'+esc(f.name)+' <b>'+f.count+'</b></button>').join('')+'</div>':'');
 const rhFindHTML=()=>'<div class="rhFind"><input id="rhq" type="search" autocomplete="off" aria-label="기록 검색" placeholder="장소·한 줄·동네로 찾기" value="'+esc(RHQ)+'"></div>';
 const rhDaysHTML=D=>'<div class="rhDays" role="group" aria-label="날짜 고르기"><button type="button" data-rhday="" aria-pressed="'+(!RHDATE)+'">전체</button>'+D.days.map(d=>'<button type="button" data-rhday="'+d+'" aria-pressed="'+(RHDATE===d)+'">'+esc(RH.dayLabel(d,D.today))+'</button>').join('')+'</div>';
-const rhKwsHTML=D=>'<div class="rhKws" role="group" aria-label="좋았던 점"><span>좋았던 점</span>'+D.kws.map(k=>'<button type="button" data-rhkw="'+esc(k.name)+'" aria-pressed="'+(RHKW===k.name)+'">'+esc(k.name)+' <b>'+k.count+'</b></button>').join('')+'</div>';
-const rhFilterBarHTML=D=>D.filtered?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('좋았던 점 · '+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
+const rhKwsHTML=D=>'<div class="rhKws" role="group" aria-label="키워드"><span>키워드</span>'+D.kws.map(k=>'<button type="button" data-rhkw="'+esc(k.name)+'" aria-pressed="'+(RHKW===k.name)+'">'+esc(k.name)+' <b>'+k.count+'</b></button>').join('')+'</div>';
+const rhFilterBarHTML=D=>D.filtered?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
 // 피드 위에는 제목, 보기 바꾸기, 남기기만 둔다. 달력, 검색, 저장, 폴더, 기념일은 한 창에 모은다.
 const FPI={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>'};
 let RHAUTO='';
@@ -16420,10 +16420,10 @@ function rhRecTop(){
  const side=(k,n)=>'<button type="button" role="tab" data-ofside="'+k+'" aria-selected="'+((k==='open')===RHOPEN)+'">'+n+'</button>',back=(a,t)=>'<header class="rhHead fpHead"><button type="button" class="fpIc" '+a+' aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1 class="rhH1">'+t+'</h1></header>';
  if(RHEDIT)return back('data-rhcancel','기록 고치기');if(RHCOMP)return back('data-rhcomp','기록 남기기');
  if(RHSEG!=='story')return back('data-rhseg="story"',RHSEG==='folder'?'폴더':'기념일');
- return '<header class="rhHead fpHead">'+
+ return '<header class="rhHead fpHead fpMid">'+
+  '<button type="button" class="fpIc" data-rhcomp2 aria-label="기록 남기기">'+FPI.plus+'</button>'+
   (openV()?'<div class="ofSide" role="tablist" aria-label="피드">'+side('mine',(pairOn()?'우리':'내')+' 기록')+side('open','둘러보기')+'</div>':'<h1 class="rhH1">'+(pairOn()?'우리':'내')+' 기록'+(()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<small>'+n.toLocaleString()+'일째</small>':''})()+'</h1>')+
-  (RHOPEN&&openV()?'':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.list+'</button>')+
-  '<button type="button" class="rhNew" data-rhcomp2 aria-label="기록 남기기">'+FPI.plus+'<span>남기기</span></button>'+
+  (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.list+'</button>')+
  '</header>'
 }
 function rhRecShell(inner){
@@ -16436,7 +16436,7 @@ function rhNoteView(){return rhTimelineBody()}
 function rhNoteSheet(){return rhTimelineBody()}
 function rhTimelineBody(){
  if(RHCOMP||RHEDIT)return usForm();
- const D=rhStoryData(),{all,L,filtered}=D;let out='';
+ const D=rhStoryData(),{all,L,filtered}=D;let out=rhTyBar();
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
@@ -16616,6 +16616,7 @@ function rhPostHTML(c){
   '<div class="fpC">'+
   (bare?'':'<button type="button" class="fpAt" data-rhopen="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em><i aria-hidden="true">★</i>'+RH.ratingLabel(rt)+'</em>':'')+(area?'<small>'+esc(area)+'</small>':'')+'</button>')+
   (text?'<p class="fpT'+(bare&&text.length<=40?' big':'')+'">'+escT(c.text)+'</p>':'')+
+  (RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+
   rhOpenAsk(c)+rhActBar(c)+'</div></article>'
 }
 // 누른 사진부터 아래로 다음 기록이 이어진다. 끝이 있는 목록이고, 스무 개씩만 편다.
@@ -16635,7 +16636,7 @@ function rhFeedOpen(id){
 function rhFeedStory(){
  const D=rhStoryData(),{all,L,kws,days,filtered}=D;
  if(RHCOMP||RHEDIT)return usForm();
- let out='';
+ let out=rhTyBar();
  if(RHFOLD)out+=rhRingRow(D);
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
@@ -16732,14 +16733,12 @@ function rhMapFail(area){
  fb.innerHTML='<div class="rhMapFailIn"><b>지도를 불러오지 못했어요</b><span>인터넷 연결을 확인하거나 카카오맵에서 이어서 보세요.</span>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵으로 열기 ↗</a>':'')+'</div>';
 }
 function rhNearMapView(){
- return '<section class="mapResults rhNearMap" data-stop="'+RHSH+'" aria-label="주변 탐색">'+
+ return '<section class="mapResults rhNearMap'+(RHNEAR.ll?'':' noLL')+'" data-stop="'+RHSH+'" aria-label="주변 탐색">'+
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
-   '<div class="rhNearTop">'+
-    '<span></span>'+
-    '<button type="button" class="rhOpenBtn" data-rhntab="mine" aria-label="내 기록 보기"><b aria-hidden="true">★</b> 내 기록</button>'+
-   '</div>'+
+   '<div class="rhNearTop"><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
+   '<button type="button" class="rhOpenBtn" data-rhntab="mine" aria-label="'+(pairOn()?'우리':'내')+' 기록 보기"><b aria-hidden="true">★</b> '+(pairOn()?'우리':'내')+' 기록</button>'+
    '<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
    '<button type="button" class="rhMapSearch" id="rhMapSearch" data-rhmapsearch hidden>현 지도에서 검색</button>'+
    '<button type="button" class="rhAddBtn" data-rhcomp2 aria-label="기록 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록</button>'+
@@ -16928,7 +16927,7 @@ function rhMapSearchNow(){
   if(m.me&&m.me.setPosition)m.me.setPosition(c);
   if(box)box.hidden=true;
   const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
-  if(row)row.innerHTML=rhNearCatsHTML();
+  if(row)row.innerHTML=rhNearCatsHTML();{const q=$('rhRadBox');if(q)q.innerHTML=rhRadPillHTML()}
   if(wrap)wrap.innerHTML=rhRadDrawerHTML();
   rhNearGeocode();
   rhNearSearchNow(true);
@@ -16952,7 +16951,7 @@ function rhNearMyLocation(){
    try{if(m.circle&&m.circle.setPosition)m.circle.setPosition(m.map.getCenter());else if(m.circle&&m.circle.setCenter)m.circle.setCenter(m.map.getCenter())}catch{}
    try{if(m.me&&m.me.setPosition)m.me.setPosition(m.map.getCenter())}catch{}}
   const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
-  if(row)row.innerHTML=rhNearCatsHTML();
+  if(row)row.innerHTML=rhNearCatsHTML();{const q=$('rhRadBox');if(q)q.innerHTML=rhRadPillHTML()}
   if(wrap)wrap.innerHTML=rhRadDrawerHTML();
   rhNearGeocode();
   rhNearSearchNow(true);
@@ -16962,12 +16961,13 @@ function rhNearMyLocation(){
 function rhAfterCenter(){
  if(!rhNearOn())return;
  const box=$('rhSheetIn');
+ document.querySelector('.rhNearMap')?.classList.toggle('noLL',!RHNEAR.ll);
  if(box)box.innerHTML=rhNearSheet();
  rhMiniMount();
 }
 // 화면을 열 때는 위치를 묻지 않는다. 내 위치는 단추(rhNearMyLocation)를 누른 때만 쓴다.
 function rhCenterResolve(){
- const N=RHNEAR;if(N.asked)return;N.asked=true;
+ const N=RHNEAR;if(N.asked&&(N.ll||!rhCenterSync().ll))return;N.asked=true;
  const c=rhCenterSync();N.ll=Array.isArray(c.ll)?c.ll:null;N.src=c.src||'none';N.name=c.name||'';
  rhAfterCenter();
 }
@@ -16988,20 +16988,15 @@ function rhRadiusHTML(){
 // v105.583 거리 필터는 기본으로 접어 둔 한 알약(거리 1km ▾). 누르면 바로 아래에 슬라이더가 열린다.
 function rhRadDrawerHTML(){ return RHNEAR.radOpen?rhRadiusHTML():''; }
 function rhNearCatsHTML(){
- const c=RHNEAR.cat,open=!!RHNEAR.radOpen;
- return '<div class="rhNCatsRow"><div class="rhNCats" role="tablist" aria-label="주변 장소 종류">'+RH.NEAR_CATS.map(x=>x.id==='home'?'<button type="button" class="rhNCat" data-mapnear="0">'+esc(x.name)+'</button>':'<button type="button" role="tab" class="rhNCat'+(c===x.id?' on':'')+'" data-rhncat="'+x.id+'" aria-pressed="'+(c===x.id)+'">'+esc(x.name)+'</button>').join('')+'</div>'+
-  '<button type="button" class="rhRadPill'+(open?' open':'')+'" data-rhradopen aria-expanded="'+open+'" aria-controls="rhRadWrap" aria-label="거리 필터 '+(open?'접기':'열기')+'"><span>거리</span> <b id="rhRadPillLab">'+esc(RH.radiusLabel(RHNEAR.radius))+'</b> <i aria-hidden="true">'+(open?'▴':'▾')+'</i></button></div>';
+ const c=RHNEAR.cat;
+ return '<div class="rhNCats" role="tablist" aria-label="주변 장소 종류">'+RH.NEAR_CATS.map(x=>x.id==='home'?'<button type="button" class="rhNCat" data-mapnear="0">'+esc(x.name)+'</button>':'<button type="button" role="tab" class="rhNCat'+(c===x.id?' on':'')+'" data-rhncat="'+x.id+'" aria-pressed="'+(c===x.id)+'">'+esc(x.name)+'</button>').join('')+'</div>';
 }
+function rhRadPillHTML(){const open=!!RHNEAR.radOpen;return '<button type="button" class="rhRadPill'+(open?' open':'')+'" data-rhradopen aria-expanded="'+open+'" aria-controls="rhRadWrap" aria-label="거리 필터 '+(open?'접기':'열기')+'"><span>거리</span> <b id="rhRadPillLab">'+esc(RH.radiusLabel(RHNEAR.radius))+'</b> <i aria-hidden="true">'+(open?'▴':'▾')+'</i></button>'}
 function rhNearCard(x){
- const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),vis=!!rhNearVisited(x);
- return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'" style="--fc:'+col+'">'+
-  '<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'">'+
-   '<span class="rhNTop"><span class="rhNTopL"><em class="rhNCatTag"><i aria-hidden="true"></i>'+esc(x.catShort||RH.groupName(x.group))+'</em>'+(vis?'<span class="rhNVisited">★ 다녀옴</span>':'')+'</span><b class="rhNDist">'+esc(RH.fmtDist(x.dist))+'</b></span>'+
-   '<strong class="rhNName">'+esc(x.name)+'</strong>'+
-   (x.addr?'<span class="rhNAddr">'+esc(x.addr)+'</span>':'')+
-   (x.phone?'<span class="rhNPh">'+esc(x.phone)+'</span>':'')+
-  '</button>'+
-  '<div class="rhNActs">'+(url?'<a class="t-kakao rhKm" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵</a>':'')+'<button type="button" class="rhNAdd" data-rhnrec="'+esc(x.id)+'">+ 기록 남기기</button></div>'+
+ const on=RHNEAR.sel===x.id,url=RH.nearKakaoUrl(x),vis=!!rhNearVisited(x);
+ return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'">'+
+  '<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc((dKind(x)||RH.groupName(x.group))+' · '+RH.fmtDist(x.dist))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</small></button>'+
+  '<i class="mGo" aria-hidden="true"></i>'+
  '</li>';
 }
 // ── v105.584 실제 이동 시간: 도보·차량·대중교통을 한 줄 칩으로. 카카오 약관에 따라 받은 값은 메모리에만 둔다(저장 금지, PR #661). ──
@@ -17067,14 +17062,14 @@ function rhNearDetail(x){
  const col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),ph=String(x.phone||'').replace(/[^0-9+]/g,''),vis=!!rhNearVisited(x);
  const pv=RH.placeVisits?RH.placeVisits(comments,{id:x.id,name:x.name}):[];
  if(pv.length)rhWeatherEnsure([RH.kstDate(pv[0].at)],null,()=>{if(rhNearOn()&&RHNEAR.sel===x.id)renderApt()});
- const pinSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.8-6 6.8-11.4A6.8 6.8 0 1 0 5.2 9.6C5.2 15 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="2.3" fill="currentColor"/></svg>';
  return '<article class="rhNDet" data-rhndet="'+esc(x.id)+'" style="--fc:'+col+'" aria-label="'+esc(x.name)+' 상세">'+
-  '<header class="rhDetH"><button type="button" class="rhDetBack" data-rhnclose aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>주변 장소</b><span class="rhTag" style="--fc:'+col+'">'+esc(RH.groupName(x.group))+'</span></header>'+
+  '<header class="rhDetH"><button type="button" class="rhDetBack" data-rhnclose aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>목록</b></header>'+
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
-   '<p class="rhDMeta">'+esc(x.cat||RH.groupName(x.group))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
+   '<p class="rhDMeta">'+esc((dKind(x)||RH.groupName(x.group))+' · '+RH.fmtDist(x.dist))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
    rhPlaceVisitHead(pv)+
    rhTripBox(x)+
+   '<div class="dBtns"><button type="button" class="dNo" data-dshare="'+esc(x.id)+'">보내기</button><button type="button" class="dGo" data-rhnrec="'+esc(x.id)+'">기록 남기기</button></div>'+
    ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name})+
    '<p class="rhExtLab">장소 정보 <small>· 카카오맵 기준</small></p>'+
    '<div class="rhInfo">'+
@@ -17082,30 +17077,28 @@ function rhNearDetail(x){
     (x.phone?'<div class="rhInfoR"><span class="rhInfoK">전화</span><b class="rhInfoV">'+esc(x.phone)+'</b><a class="rhCopy" href="tel:'+esc(ph)+'">전화</a></div>':'')+
     '<div class="rhInfoR"><span class="rhInfoK">직선거리</span><b class="rhInfoV">'+esc(rhCenterLabel())+'에서 '+esc(RH.fmtDist(x.dist))+'</b></div>'+
    '</div>'+
-   '<div class="rhDAct">'+(url?'<a class="usTool" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+pinSvg+'카카오맵</a>':'')+'<button type="button" class="usGo" data-rhnrec="'+esc(x.id)+'">+ 기록 남기기</button></div>'+
-   '<div class="rhNext"><button type="button" data-dshare="'+esc(x.id)+'">공유하기</button><button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기</button></div>'+
+   '<div class="mMore">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵 사진·후기 ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button></div>'+
   '</div></article>';
 }
 function rhNearListHTML(){
  const N=RHNEAR,list=N.items||[],sel=N.sel&&list.find(x=>x.id===N.sel);
  let out='';
  if(sel)out+=rhNearDetail(sel);
- // v105.584 상세 카드로 연 장소는 아래 목록에서 뺐다(같은 곳이 두 장으로 겹치지 않게).
- const rest=sel?list.filter(x=>x.id!==sel.id):list;
+ // 한 곳을 연 동안에는 그곳만 보인다. 왼쪽 위 '목록'으로 돌아간다.
+ const rest=sel?[]:list;
  if(N.status==='loading'&&!list.length)out+='<div class="rhNearLoad" role="status"><i></i><i></i><i></i><span>주변 '+esc(RH.catName(N.cat))+'를 찾는 중이에요</span></div>';
  else if(N.status==='error')out+='<div class="rhNearErr" role="status"><b>주변 장소를 불러오지 못했어요</b><span>인터넷 연결을 확인하거나 카카오맵에서 이어서 보세요.</span><div><button type="button" class="rhBtnPri" data-rhnre>다시 찾기</button><a class="rhNearMapLink" href="'+esc(rhNearCenterUrl())+'" target="_blank" rel="noopener noreferrer">카카오맵으로 열기 ↗</a></div></div>';
  else if(N.status==='ok'&&!list.length)out+='<div class="rhNearZero" role="status"><b>반경 '+esc(RH.radiusLabel(N.radius))+' 안에 '+esc(RH.catName(N.cat))+'이 없어요</b><span>반경을 넓히거나 다른 종류를 골라 보세요.</span>'+(N.radius<RH.NEAR_RADII[RH.NEAR_RADII.length-1]?'<button type="button" class="rhBtnPri" data-rhnmore>반경 '+esc(RH.radiusLabel(RH.radiusStep(N.radius,1)))+'로 넓히기</button>':'')+'</div>';
  if(rest.length)out+='<ol class="rhNearList">'+rest.map(rhNearCard).join('')+'</ol>';
- if(list.length)out+='<p class="rhNearSrc">카카오맵 장소 검색 결과예요 · 영업시간·메뉴는 카카오맵에서 확인하세요</p>';
+ if(rest.length)out+='<p class="rhNearSrc">카카오맵 장소 검색 결과예요 · 영업시간·메뉴는 카카오맵에서 확인하세요</p>';
  return out;
 }
 function rhNearSheet(){
  const N=RHNEAR;
  let out='';
  if(RHCOMP||RHEDIT)out+=usForm();
- if(!N.ll)return out+'<div class="rhNearNeed"><b>어디서 만날까요?</b><span>동네를 고르거나 내 위치를 알려 주면 주변을 찾아요.</span><div class="rhNeedBtns"><button type="button" class="rhBtnPri" data-rhmyll>내 위치</button><button type="button" class="usTool" data-darea>동네 고르기</button></div></div>';
- out+='<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span class="rhNearMeta">일대 · <span id="rhNearCount">'+esc(rhNearCountText())+'</span></span>'+(N.ll?'<a class="rhNearMapLink" href="'+esc(rhNearCenterUrl())+'" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>':'')+'</div>';
- out+='<div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div>';
+ if(!N.ll){queueMicrotask(dMapDraw);return out+'<div class="dNeed"><b>어디서 만날까요?</b><div class="dNeedBtns"><button type="button" class="dGo" data-rhmyll>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button></div></div>'+dTownsHTML()}
+ out+='<div class="rhNearHead"><button type="button" data-darea aria-label="동네 고르기"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b> <i aria-hidden="true">▾</i></button><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
  out+='<div id="rhRadWrap">'+rhRadDrawerHTML()+'</div>';
  out+='<div id="rhNearList">'+rhNearListHTML()+'</div>';
  return out;
@@ -17427,7 +17420,7 @@ function rhBadgeSheet(lv){
 function rhCheckinHelp(){
  const slides=[
   {t:'발품 도착하면 현장 체크인',d:'현장 체크인을 누르면 위치를 한 번 읽어<br>가까운 저장 장소를 먼저 보여 드려요.'},
-  {t:'사진 · 장소 · 한 줄로 3초 저장',d:'사진을 고르고 별점과 한 줄만 적으면 끝.<br>좋았던 점과 평가는 원할 때만 더해요.'},
+  {t:'사진 · 장소 · 한 줄로 3초 저장',d:'사진을 고르고 별점과 한 줄만 적으면 끝.<br>키워드과 평가는 원할 때만 더해요.'},
   {t:'놓친 발품은 사진 한 장으로',d:'돌아와서 사진 한 장만 골라도<br>나중에 기록을 남길 수 있어요.'}];
  let i=0;const d=document.createElement('dialog');d.className='rhHelpDlg';d.setAttribute('aria-label','기록 방법 안내');
  const draw=()=>{d.innerHTML='<div class="rhDlg"><header class="rhDlgH"><button type="button" data-dx aria-label="닫기">×</button><b>기록 방법 안내</b></header>'+
@@ -17479,7 +17472,7 @@ function usSearch(){
  usFindT=setTimeout(()=>kkReady().then(sv=>new sv.Places().keywordSearch(q,(L,st)=>put(st===sv.Status.OK?{L:L.filter(x=>/^\d{3,15}$/.test(x.id)).slice(0,6).map(x=>({id:x.id,n:x.place_name,a:x.road_address_name||x.address_name||'',ll:[+x.y,+x.x],cat:x.category_name||'',ps:'kakao'}))}:{L:[],fail:st===sv.Status.ERROR}),{size:6})).catch(()=>put({L:[],fail:true})),350)
 }
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest?.('#usf'))return;const d=usDraft();
- if(t.tagName==='TEXTAREA')d.text=t.value;else if(t.id==='usAlias')d.alias=t.value;else if(t.id==='usQ'){d.q=t.value;usSearch()}else if(t.id==='usLink'){d.link=t.value;d.lmsg=null}else if(t.id==='usKw')d.kwText=t.value
+ if(t.tagName==='TEXTAREA')d.text=t.value;else if(t.id==='usAlias')d.alias=t.value;else if(t.id==='usQ'){d.q=t.value;usSearch()}else if(t.id==='usLink'){d.link=t.value;d.lmsg=null}else if(t.id==='usKw'){d.kwText=t.value;if(/[,，]$/.test(t.value)){d.kwText=t.value.slice(0,-1);rhAddKw(d);return}}
 });
 document.addEventListener('keydown',e=>{if(e.target?.id!=='usKw'||e.key!=='Enter')return;e.preventDefault();const d=usDraft();if(d.busy)return;d.kwText=e.target.value;rhAddKw(d)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rhq')return;RHQ=t.value;clearTimeout(RHQT);RHQT=setTimeout(()=>{const y=scrollY;renderApt();scrollTo(0,y);const q=$('rhq');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}},260)});
@@ -17531,7 +17524,7 @@ document.addEventListener('submit',async e=>{
   if(!f){toast(name?'같은 이름의 폴더가 있어요.':'폴더 이름을 적어 주세요.');F.name.focus();return}
   RHCUSTOM=RHCUSTOM.concat([f]);rhSaveFolders();RHNEWF=false;renderApt();toast('폴더를 만들었어요');return}
  if(e.target.id!=='usf')return;e.preventDefault();
- const d=usDraft(),scope=db,uid=me,text=d.text.trim().slice(0,500),alias=d.alias.trim().slice(0,30),kw0=RH.kwList?RH.kwList({kw:d.kw||[]}):(d.kw||[]).slice(0,5),kw=d.fd==='mem'?[]:kw0;if(d.busy)return;
+ const d=usDraft(),scope=db,uid=me,text=d.text.trim().slice(0,500),alias=d.alias.trim().slice(0,30),kwNew=RH.cleanMyKw(String(d.kwText||'').replace(/^[#\s]+/,'')),kw=RH.kwList({kw:[...(d.kw||[]),kwNew].filter(Boolean)});if(d.busy)return;if(kwNew&&!RHMYKW.includes(kwNew)){RHMYKW=RH.addMyKw(RHMYKW,kwNew,[]).list;rhSaveKw()}
  const orig=RHEDIT?rhRec(RHEDIT):null;
  // 별점·한눈 키워드 칩만으로도 저장할 수 있다. 정말 아무것도 없을 때만 한 줄 칸으로 데려간다.
  if(!text&&!d.pics.length&&!d.place&&!d.home&&!d.lk&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)){e.target.querySelector('textarea').focus();return}
@@ -17567,7 +17560,7 @@ document.addEventListener('submit',async e=>{
   for(const x of pics)usCache.set(x.id,x.d);
   try{rhWeatherEnsure([RH.kstDate(note.at)],p&&Array.isArray(p.ll)?p.ll:null)}catch{}
   if(d.open&&openV()&&uid===me&&scope===db){if(window.OpenFeed.openable(note))setTimeout(()=>openV()?.agree({...note,id:d.id}),0);else setTimeout(()=>toast('사진이나 별점이 있어야 모두에게 보여요'),0)}
-  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHSH='mid';RHMODE='mine';
+  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('담아 뒀어요'):note.lat!=null?toast('기록을 남겼어요',['지도에서 보기','data-rhback']):toast('기록을 남겼어요');if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
   d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
@@ -17619,16 +17612,13 @@ document.addEventListener('click',e=>{
   d.lmsg=null;usDraw('usAlias');if(r.name)toast('장소를 붙였어요');return}
  if(t.dataset.rhrt!=null){const d=usDraft();if(d.busy)return;const v=+t.dataset.rhrt;d.rt=(v===0||d.rt===v)?0:v;usDraw();return}
  if(t.dataset.rhrv!=null){const d=usDraft();if(d.busy)return;const k=t.dataset.rhrv,nx=RH.cycleRv(d.rv[k]);if(nx==null)delete d.rv[k];else d.rv[k]=nx;d.more=true;usDraw();return}
- if(t.dataset.rhfd!=null){const d=usDraft();if(d.busy)return;d.fd=d.fd===t.dataset.rhfd&&rhKindOf(d.fd)==='food'?'food':t.dataset.rhfd;const qk=RH.quickKwFor?RH.quickKwFor(d.fd||'food',RHCUSTOM):[];if(qk.length)d.kw=(d.kw||[]).filter(k=>qk.includes(k)||RHMYKW.includes(k));usDraw();return}
+ if(t.dataset.rhfd!=null){const d=usDraft();if(d.busy)return;d.fd=d.fd===t.dataset.rhfd&&rhKindOf(d.fd)==='food'?'food':t.dataset.rhfd;usDraw();return}
  if(t.dataset.rhvis!=null){const d=usDraft();if(d.busy)return;d.vis=t.dataset.rhvis==='public'?'public':'private';usDraw();return}
- if(t.dataset.rhkwdel!=null){rhDelKw(t.dataset.rhkwdel);return}
- if(t.hasAttribute('data-rhkwopen')){const d=usDraft();if(d.busy)return;d.kwIn=true;d.kwOpen=true;usDraw('usKw');return}
- if(t.hasAttribute('data-rhkwadd')){const d=usDraft();if(d.busy)return;d.kwText=$('usKw')?.value??d.kwText??'';rhAddKw(d);return}
- if(t.dataset.rhtype!=null){const d=usDraft();if(d.busy)return;const ty=t.dataset.rhtype;
+  if(t.dataset.rhtype!=null){const d=usDraft();if(d.busy)return;const ty=t.dataset.rhtype;
   const fd=ty==='mem'?'mem':ty==='home'?(rhKindOf(d.fd)==='home'?d.fd:'apt'):(d.fd&&d.fd!=='mem'&&rhKindOf(d.fd)==='food'?d.fd:'food');
-  d.fd=fd;if(ty==='mem'){d.rt=0;d.rv={};d.kw=[];d.kwOpen=false;d.kwIn=false;d.kwText='';d.more=false}usDraw();return}
+  d.fd=fd;if(ty==='mem'){d.rt=0;d.rv={};d.more=false}usDraw();return}
  if(t.dataset.rhad!=null){const d=usDraft();if(d.busy)return;d.ad=t.dataset.rhad==='1';usDraw();return}
- if(t.dataset.rhqkw!=null){if(RHKWLONG){RHKWLONG=false;return}const d=usDraft();if(d.busy)return;const k=t.dataset.rhqkw,cur=d.kw||[],nx=RH.toggleKw?RH.toggleKw(cur,k,RH.KW_MAX||5):cur.slice();if(nx.length===cur.length&&!cur.includes(k)){toast('좋았던 점은 '+(RH.KW_MAX||5)+'개까지 고를 수 있어요');return}d.kw=nx;d.kwOpen=true;usDraw();return}
+ if(t.dataset.rhqkw!=null){if(RHKWLONG){RHKWLONG=false;return}const d=usDraft();if(d.busy)return;const k=t.dataset.rhqkw,cur=d.kw||[],nx=RH.toggleKw?RH.toggleKw(cur,k,RH.KW_MAX||5):cur.slice();if(nx.length===cur.length&&!cur.includes(k)){toast('키워드는 '+(RH.KW_MAX||5)+'개까지 적을 수 있어요');return}d.kw=nx;d.kwOpen=true;usDraw();return}
  if(t.hasAttribute('data-rhcancel')){USD=null;RHEDIT='';renderApt();return}
  if(t.dataset.rhopen!=null){rhDetailOpen(t.dataset.rhopen);return}
  if(t.dataset.rhedit!=null){rhEdit(t.dataset.rhedit);return}
@@ -17692,7 +17682,7 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-rhradopen')){
   RHNEAR.radOpen=!RHNEAR.radOpen;
   const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
-  if(row)row.innerHTML=rhNearCatsHTML();
+  if(row)row.innerHTML=rhNearCatsHTML();{const q=$('rhRadBox');if(q)q.innerHTML=rhRadPillHTML()}
   if(wrap)wrap.innerHTML=rhRadDrawerHTML();
   if(RHNEAR.radOpen)setTimeout(()=>{const r=$('rhRad');if(r)r.focus({preventScroll:true})},20);
   return;
@@ -18852,13 +18842,14 @@ function dCourse(){
  for(const [c] of DCATS){const L=B[c]||[];if(!L.length)continue;put(c,out.length?near(L,out.at(-1).x):L[DPK.at%L.length])}
  return out;
 }
+const dTownsHTML=()=>'<div class="dTowns">'+DTOWNS.map((t,i)=>'<button type="button" data-dtown="'+i+'"><span class="dTm" data-dtm="'+i+'" aria-hidden="true"></span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('')+'</div>';
 const dKind=x=>String(x.catShort||'').split(',')[0]||RH.catName(x.group);
 function dCard(){
  const P=DPK,h=dHere();
  if(!h.ll){
   // 기준 위치가 없으면 자리를 지어내지 않는다. 내 위치, 동네 고르기, 이름난 곳 가운데 하나를 누른다.
   return '<div class="dNeed"><b>어디서 만날까요?</b><div class="dNeedBtns"><button type="button" class="dGo" data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button></div></div>'+
-   '<div class="dTowns">'+DTOWNS.map((t,i)=>'<button type="button" data-dtown="'+i+'"><span class="dTm" data-dtm="'+i+'" aria-hidden="true"></span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('')+'</div>';
+   dTownsHTML();
  }
  const C=dCourse();
  if(!C.length){
@@ -18881,7 +18872,7 @@ const dHeadName=h=>h.ll?esc(h.name)+' <i aria-hidden="true">▾</i>':'데이트'
 // 코스의 실제 카카오 지도. 화면을 다시 그려도 지도는 하나만 만들어 옮겨 쓰고, 코스가 바뀔 때만 번호를 새로 얹는다. 카카오 표시는 가리지 않는다.
 let DMAP=null;
 function dMapDraw(){
- const slot=$('dMapSlot'),kk=window.kakao?.maps,need=document.querySelectorAll('#uhome [data-dtm]:empty');
+ const slot=$('dMapSlot'),kk=window.kakao?.maps,need=document.querySelectorAll('[data-dtm]:empty');
  if(need.length)kkReady().then(()=>{const K=window.kakao.maps;need.forEach(el=>{if(!el.isConnected||el.firstChild)return;const [la,ln]=DTOWNS[+el.dataset.dtm][3];try{new K.StaticMap(el,{center:new K.LatLng(la,ln),level:6})}catch{}})}).catch(()=>{});
  if(!slot)return;const C=dCourse(),key=C.map(x=>x.x.id).join();
  if(!kk?.Map||!C.length){slot.parentNode.hidden=true;return}
@@ -18973,9 +18964,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-dtown],[data-dsend],[data-dnext],[data-dmap],[data-dloc],[data-darea]');if(!b)return;
  if(b.hasAttribute('data-dsend')){dSendCourse();return}
  if(b.dataset.dtown){const t=DTOWNS[+b.dataset.dtown];natInit().then(()=>{const sg=Object.entries(NAT?.d?.[t[1]]?.sg||{}).find(x=>x[1][0]===t[2])?.[0];if(!sg){toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
-  store.set(DATE_SPOT_KEY,{sd:t[1],sg,n:t[0]});if(RHNEAR.src==='geo')Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',asked:false});renderApt();scrollTo(0,0)});return}
+  store.set(DATE_SPOT_KEY,{sd:t[1],sg,n:t[0]});Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false});RHNEAR.seq++;renderApt();scrollTo(0,0)});return}
  if(b.hasAttribute('data-dnext')){DPK.at++;dPaint();return}
  if(b.hasAttribute('data-dloc')){
+  if(rhNearOn()){rhNearMyLocation();return}
   if(!navigator.geolocation){toast('이 기기에서는 내 위치를 확인할 수 없어요');return}
   b.disabled=true;navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
    if(!RH.inKorea(ll[0],ll[1])){toast('국내 위치만 찾을 수 있어요');dPaint();return}
@@ -27767,7 +27759,7 @@ html[data-design] body #p-apt .dStop{display:flex;flex:1;align-items:center;gap:
 html[data-design] body #p-apt .dStop i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#C9431F;color:#fff;font-style:normal;font-size:15px;font-weight:800}
 html[data-design] body #p-apt .dStop span{min-width:0}html[data-design] body #p-apt .dStop b{display:block;font-size:17px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .dStop small{display:block;margin-top:2px;font-size:13px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-design] body #p-apt #uhome .dStops a{flex:none;padding:0 0 0 8px;font-size:13px}
-html[data-design] body #p-apt #uhome .dBtns{margin-top:16px}
+html[data-design] body #p-apt .dBtns{margin-top:16px}
 html[data-design] body #p-apt .dRailH{display:flex;align-items:center;justify-content:space-between;margin:32px 20px 8px}html[data-design] body #p-apt .dRailH .dH{margin:0;font-size:20px}html[data-design] body #p-apt .dRailH button{min-height:44px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:#A83A16}
 html[data-design] body #p-apt .dRail{display:flex;gap:10px;overflow-x:auto;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none}html[data-design] body #p-apt .dRail::-webkit-scrollbar{display:none}
 html[data-design] body #p-apt .dRail button{flex:none;width:148px;padding:0;border:0;background:none;text-align:left;color:#243048}
@@ -27778,13 +27770,28 @@ html[data-design] body #p-apt #uhome .dRow{width:calc(100% - 40px);margin:4px 20
 html[data-design] body #p-apt #uhome .dRow.dMem{display:block;width:100%;margin:32px 0 0;padding:0;border-radius:0;background:none}html[data-design] body #p-apt .dMem .dTh{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:0}html[data-design] body #p-apt .dMem>span:last-child{display:block;padding:12px 20px 0}html[data-design] body #p-apt #uhome .dMem b{font-size:20px}html[data-design] body #p-apt #uhome .dMem small{font-size:15px}
 html[data-design] body #p-apt #uhome>.dH{margin:32px 20px 8px;font-size:20px}html[data-design] body #p-apt #uhome .dAgain{margin:0;scroll-padding:0 20px}html[data-design] body #p-apt #uhome .dAgain button,html[data-design] body #p-apt #uhome .dAgain .dTh{width:148px}html[data-design] body #p-apt #uhome .dAgain .dTh{height:185px}
 html[data-design] body #p-apt #uhome .dHero{height:auto;aspect-ratio:4/3;margin-top:32px;border-radius:0}
-html[data-design] body #p-apt #uhome .dNeed{padding:16px 20px 28px;border:0;border-radius:0;text-align:left}html[data-design] body #p-apt #uhome .dNeed b{font-size:26px;margin-bottom:16px}
+html[data-design] body #p-apt .dNeed{padding:16px 20px 28px;border:0;border-radius:0;text-align:left}html[data-design] body #p-apt .dNeed b{font-size:26px;margin-bottom:16px}
 html[data-design] body #p-apt .dTowns{display:grid;grid-template-columns:1fr 1fr;gap:20px 10px;padding:0 20px}html[data-design] body #p-apt .dTowns button{padding:0;border:0;background:none;text-align:left;color:#243048}html[data-design] body #p-apt .dTm{display:block;height:132px;border-radius:14px;overflow:hidden;background:#F1ECE6}html[data-design] body #p-apt .dTm *{pointer-events:none}html[data-design] body #p-apt .dTowns b{display:block;margin-top:8px;font-size:17px;font-weight:700}html[data-design] body #p-apt .dTowns small{font-size:13px;color:#667085}
 html[data-design] body .dAreaMe{min-height:48px;margin:8px 0;border:0;border-radius:14px;background:#F5F0EC;font-size:15px;font-weight:700;color:#243048}
 html[data-design] body :is(main,dialog) .uhHead .uhWhere:not(#_):not(#__):not(#___){font-size:22px!important}html[data-design] body :is(main,dialog) .dNeed>b:not(#_):not(#__):not(#___){font-size:26px!important}html[data-design] body :is(main,dialog) .dBody .uhD:not(#_):not(#__):not(#___){font-size:22px!important}html[data-design] body :is(main,dialog) .dRailH .dH:not(#_):not(#__):not(#___){font-size:20px!important}html[data-design] body :is(main,dialog) .dH:not(#_):not(#__):not(#___){font-size:20px!important}html[data-design] body :is(main,dialog) .dStop b:not(#_):not(#__):not(#___){font-size:17px!important}html[data-design] body :is(main,dialog) .dStop small:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .dK:not(#_):not(#__):not(#___){font-size:20px!important}html[data-design] body :is(main,dialog) .dTowns b:not(#_):not(#__):not(#___){font-size:17px!important}html[data-design] body :is(main,dialog) .dMem b:not(#_):not(#__):not(#___){font-size:20px!important}html[data-design] body :is(main,dialog) .dStops a:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .dRailH button:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .dNo1:not(#_):not(#__):not(#___){font-size:17px!important}
-html[data-design] body #p-apt .dStops li{padding:12px 0}html[data-design] body #p-apt #uhome .dBody .uhD{margin-bottom:4px}html[data-design] body #p-apt #uhome .dBtns button:not(#_):not(#__):not(#___){min-height:50px!important}
+html[data-design] body #p-apt .dStops li{padding:12px 0}html[data-design] body #p-apt #uhome .dBody .uhD{margin-bottom:4px}html[data-design] body #p-apt .dBtns button:not(#_):not(#__):not(#___){min-height:50px!important}
 html[data-design] body #p-apt .dWhy{margin:0;color:#667085}html[data-design] body :is(main,dialog) .dWhy:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body #p-apt #uhome .uhWhere{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-design] body dialog.dAreaDlg .dAreaTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;margin:0 -16px 8px;padding:4px 16px;scrollbar-width:none}html[data-design] body dialog.dAreaDlg .dAreaTabs button{flex:none}
+</style>
+<style id="map-606">
+/* 지도 탭: 종류는 지도 위, 동네와 거리는 아래 창 한 줄, 목록은 이름만 크게 */
+html[data-design] body #p-apt .rhNearMap.noLL>.rhMapArea,html[data-design] body #p-apt .rhNearMap.noLL .rhHandle{display:none}html[data-design] body #p-apt .rhNearMap.noLL>.rhSheet{top:0;border-radius:0;box-shadow:none}html[data-design] body #p-apt .rhNearMap .dNeed{padding:24px 0 28px}html[data-design] body #p-apt .rhNearMap .dTowns{padding:0 0 24px}html[data-design] body #p-apt .rhNearMap .rhSheetIn{padding:0 20px 28px}html[data-design] body #p-apt .rhNearTop{left:0;right:0;top:10px;display:block}html[data-design] body #p-apt .rhNearTop .rhNCats{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px;padding:2px 12px 8px}html[data-design] body #p-apt .rhNearTop .rhNCat{flex:none;border:0;background:#fff;color:#243048;font-weight:700;box-shadow:0 2px 8px rgba(25,31,40,.16)}html[data-design] body #p-apt .rhNearTop .rhNCat.on{background:#243048;color:#fff}html[data-design] body #p-apt .rhNearMap .rhOpenBtn{position:absolute;right:12px;top:66px;z-index:6;height:44px}html[data-design] body #p-apt .rhNearMap .rhMapSearch{top:66px}html[data-design] body #p-apt .rhNearMap .rhMyLoc{top:calc(var(--rhTop,45%) - 108px)}html[data-design] body #p-apt .rhNearMap .rhAddBtn{background:#fff;color:#A83A16;box-shadow:0 2px 8px rgba(25,31,40,.16)}html[data-design] body #p-apt .rhNearMap .rhAddBtn svg{stroke:#A83A16}html[data-design] body #p-apt .rhNearHead{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 0 4px;overflow:visible}html[data-design] body #p-apt .rhNearHead>button{display:flex;align-items:center;gap:4px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#243048}html[data-design] body #p-apt .rhNearHead b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .rhNearHead>button i{flex:none;font-style:normal;font-size:11px;color:#8A94A3}html[data-design] body #p-apt .rhNearHead #rhNearCount{flex:none;color:#667085;font-weight:400}html[data-design] body #p-apt .rhNearHead #rhRadBox{flex:none;margin-left:auto}html[data-design] body #p-apt .rhNearHead .rhRadPill{border:0;background:#F5F0EC;color:#243048}html[data-design] body #p-apt .rhNearList{gap:0;margin:0}html[data-design] body #p-apt .rhNearList .rhNItem{display:flex;align-items:center;gap:8px;padding:0;border:0;border-bottom:1px solid #F1E9E2;border-radius:0;box-shadow:none}html[data-design] body #p-apt .rhNItem .rhNMain{flex:1;min-width:0;min-height:72px;padding:12px 0}html[data-design] body #p-apt .rhNItem .rhNName{margin:0;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .rhNItem .rhNMain small{display:block;margin-top:2px;color:#667085}html[data-design] body #p-apt .mLink{flex:none;display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#A83A16;text-decoration:none}html[data-design] body #p-apt .rhNDet{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}html[data-design] body #p-apt .rhNDet .rhDetH{padding:0;border:0;background:none;position:static}html[data-design] body #p-apt .rhNDet .rhDetBack{width:32px;background:none;place-items:center start}html[data-design] body #p-apt .rhNDet .rhDBody{padding:4px 0 0}html[data-design] body #p-apt .rhNDet .rhDTitle{margin:0}html[data-design] body #p-apt .rhNDet .rhInfo{margin-top:16px;padding:0;background:none}html[data-design] body #p-apt .mMore{display:grid}html[data-design] body #p-apt .mMore>*{display:flex;align-items:center;min-height:52px;padding:0;border:0;border-bottom:1px solid #F1E9E2;background:none;font-weight:700;color:#A83A16;text-decoration:none}
+html[data-design] body :is(main,dialog) .rhNearHead b:not(#_):not(#__):not(#___){font-size:22px!important}html[data-design] body :is(main,dialog) .rhNearHead #rhNearCount:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .rhNItem .rhNName:not(#_):not(#__):not(#___){font-size:17px!important}html[data-design] body :is(main,dialog) .rhNItem small:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .mLink:not(#_):not(#__):not(#___){font-size:13px!important}html[data-design] body :is(main,dialog) .rhNDet .rhDTitle:not(#_):not(#__):not(#___){font-size:24px!important}html[data-design] body :is(main,dialog) .mMore>*:not(#_):not(#__):not(#___){font-size:15px!important}html[data-design] body :is(main,dialog) .dBtns button:not(#_):not(#__):not(#___){min-height:50px!important}
+html[data-design] body :is(main,dialog) .rhNearHead #rhRadPillLab:not(#_):not(#__):not(#___){font-size:15px!important}html[data-design] body #p-apt .rhNearMap .rhHandle{min-height:28px;height:28px;padding-bottom:0}html[data-design] body #p-apt .rhNDet .rhDetH{gap:0;min-height:44px}
+.usTools .usNote:empty{display:none}html[data-design] body #p-apt .rhNVisited:not(#_){height:auto;padding:0;background:none}
+/* 탭을 바꿀 때 사라지는 위쪽 줄이 새 화면을 흐리던 것 */
+::view-transition-group(top),::view-transition-group(tabs){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}::view-transition-old(top):only-child{display:none}
+html[data-design] body #p-apt .rhNearMap .rhNearHead{padding-top:0;margin-top:0}html[data-design] body #p-apt .rhNDet .rhDetH .rhDetBack:not(#_):not(#__):not(#___){min-width:28px!important;width:28px!important;padding:0!important;margin-left:-4px}
+/* 지도 탭도 지도가 화면을 다 쓴다. 로그인과 메뉴는 다른 탭 위쪽에 그대로 있다 */
+html[data-design] body.mapView:has(.rhNearMap)>header{display:none}html[data-design] body.mapView:has(.rhNearMap) #p-apt{top:0}html[data-design] body #p-apt .rhNearMap #rhMiniCanvas{width:100%;height:100%!important}
+html[data-design] body #p-apt .rhNearTop{top:calc(6px + env(safe-area-inset-top))}html[data-design] body #p-apt .rhNearTop .rhNCat:not(#_):not(#__):not(#___){padding:0 14px}
+html[data-design] body #p-apt .rhNearMap :is(.rhOpenBtn,.rhMapSearch){top:calc(62px + env(safe-area-inset-top))}html[data-design] body #p-apt .rhNearMap.noLL .rhSheetIn{padding-top:env(safe-area-inset-top)}
+.mGo{flex:none;width:8px;height:8px;margin-right:3px;border:solid #98A2B3;border-width:1.500px 1.500px 0 0;transform:rotate(45deg);pointer-events:none}
 </style>
 <style id="feed-604">
 /* 공통 틀: 옆 여백 20, 위쪽 줄 56, 제목 22, 본문 16, 작은 글 13, 사진은 화면 폭 */
@@ -27831,6 +27838,30 @@ html[data-design] body.rhTalk:has(.usFull) .bnav{display:none}html[data-design] 
 .fpTog{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 0;border:0;border-bottom:1px solid #F1E9E2;background:none;text-align:left;color:#243048}.fpTog span{flex:1;min-width:0}.fpTog b,.fpTog small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fpTog small{color:#667085}.fpTog i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:#D5CDC6}.fpTog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}.fpTog[aria-pressed=true] i{background:#C9431F}.fpTog[aria-pressed=true] i::after{left:21px}
 .fpSend [data-shgo]:disabled{opacity:.4}
 .usBigRow{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.usBigRow>div{flex:none;display:grid;place-items:center;width:100%;height:100%;scroll-snap-align:start}
+/* 주제는 글자만, 키워드는 적은 그대로 */
+.fpTy{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}.fpTy::-webkit-scrollbar{display:none}.rhRec .rhFBody>.fpTy{margin:0 -20px;padding:0 20px}
+html[data-design] body :is(main,dialog) .fpTy button:not(#_):not(#__):not(#___){flex:none;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:#98A2B3;font-size:16px!important;font-weight:600;white-space:nowrap}html[data-design] body :is(main,dialog) .fpTy button[aria-pressed=true]:not(#_):not(#__):not(#___){color:#243048;font-weight:800}
+.fpKw{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0 0 4px}html[data-design] body :is(main,dialog) .fpKw input:not(#_):not(#__):not(#___){flex:1 1 140px;min-width:140px;min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:#243048;font-size:16px!important}.fpKwOld{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0 14px}
+html[data-design] body :is(main,dialog) :is(.fpKw,.fpTags) button:not(#_):not(#__):not(#___){min-height:40px;padding:0;border:0;background:none;color:#98A2B3;font-size:15px!important;font-weight:500}html[data-design] body :is(main,dialog) .fpKw .on:not(#_):not(#__):not(#___){color:#243048;font-weight:700}
+.fpTags{display:flex;flex-wrap:wrap;gap:0 12px;margin:0}html[data-design] body :is(main,dialog) .fpTags button:not(#_):not(#__):not(#___){color:#667085}
+/* 머리: 왼쪽 더하기, 가운데 이름, 오른쪽 보기 */
+.rhRec .fpHead.fpMid{display:grid;grid-template-columns:44px 1fr 44px;padding:0 8px!important}html[data-design] body :is(main,dialog) .fpMid .rhH1:not(#_):not(#__):not(#___){margin:0!important;text-align:center}.fpMid .fpIc svg{width:27px;height:27px;stroke-width:1.700}.fpMid .ofSide{margin:0 auto}
+/* 기록 남기기: 한 줄에 하나씩 */
+.usRows{margin:0}html[data-design] body #p-apt .usRow:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:16px;width:100%;min-height:56px;margin:0;padding:0;border:0;border-radius:0;background:none;color:#243048;text-align:left}
+.usRow>svg{flex:none;width:24px;height:24px;fill:none;stroke:#243048;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}html[data-design] body #p-apt .usRow>b:not(#_):not(#__):not(#___){font-size:16px!important;font-weight:500}html[data-design] body #p-apt .usRow>small:not(#_):not(#__):not(#___){margin-left:auto;font-size:15px!important;color:#667085}
+button.usRow::after{content:"";flex:none;width:8px;height:8px;margin:0 3px 0 -6px;border:solid #98A2B3;border-width:1.500px 1.500px 0 0;transform:rotate(45deg)}button.usRow[aria-expanded=true]::after{transform:rotate(135deg)}
+.usRow .fpTy{flex:1;min-width:0;gap:16px}.usRow .rhStars{gap:0}.usRow .fpKw{flex:1;min-width:0;margin:0}.usKwR{align-items:flex-start!important}.usKwR>svg{margin-top:16px}.usKwR .fpKw{padding:6px 0}html[data-design] body #p-apt .usKwR .fpKw input:not(#_):not(#__):not(#___){min-height:44px}html[data-design] body #p-apt .usKwR .fpKw input::placeholder{color:#243048;opacity:1}
+.usRows>:is(.usTag,.usFind,.rhNear,#usAlias),.usRows .usSub{margin:0 0 12px 40px!important;width:auto}.usRows>#usAlias{width:calc(100% - 40px)}.usSub{display:flex;gap:12px}.usSub input{flex:1;min-width:0;height:48px}
+.usFull .usEx{padding:0;border:0}html[data-design] body #p-apt .usFull .usEx>summary:not(#_):not(#__):not(#___){padding-left:40px;min-height:56px;font-size:16px!important;font-weight:500}.usFull .usEx>summary::after{margin-left:auto}.usFull .usEx>:not(summary){margin-left:40px;border:0}
+.usFull .usPhotoBig,.usAdd{background:#F6F4F2}.usFull .usPhotoBig{color:#243048}.usFull .usAdd{color:#243048}.usFull .usPickBig>*{width:200px!important;height:250px!important}.usFull .usPickBig>.usAdd{width:96px!important}.usFull .usPickBig:not(:has(>:nth-child(3)))>:first-child{margin-left:max(0px,calc(50% - 152px))}html[data-design] body #p-apt .usFull textarea:not(#_):not(#__):not(#___){min-height:76px;font-size:17px!important}
+html[data-design] body :is(main,dialog) :is(.fpTy,.fpKw,.fpTags) button:not(#_):not(#__):not(#___){min-width:0;padding:0;margin:0}.usRow .rhStars{margin:0 -6px 0 auto!important}
+html[data-design] body #p-apt .fpKw input:not(#_):not(#__):not(#___):is(:focus,:focus-visible){outline:0;box-shadow:none;caret-color:#C9431F}html[data-design] body #p-apt .usKwR .fpKw input:not(#_):not(#__):not(#___){flex-basis:96px;min-width:96px}
+html[data-design] body :is(main,dialog) :is(.fpTy,.fpKw,.fpTags) button:not(#_):not(#__):not(#___){min-width:0!important;padding:0!important}html[data-design] body #p-apt .usRow .rhStars button[data-rhrt]:not(#_):not(#__):not(#___){width:38px!important;min-width:38px!important;padding:0!important}html[data-design] body #p-apt .usRow .rhStars:not(#_):not(#__):not(#___){padding:0;margin-right:-8px!important}
+html[data-design] body #p-apt .fpKw input:not(#_):not(#__):not(#___):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+html[data-design] body #p-apt .fpMid .rhH1:not(#_):not(#__):not(#___){justify-self:center;text-align:center!important}
+html[data-design] body #p-apt .fpHead:not(#_){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}.rhRec .rhFirst{background:#F6F4F2!important}.rhRec .rhFirst svg{stroke:#243048!important}
+/* 남기기는 늘 화면 맨 아래 */
+.rhRec .usFull{display:flex;flex-direction:column;min-height:calc(100dvh - 60px);box-sizing:border-box}.usFull>*{flex:none}.usFull .usTools{margin-top:auto;padding-top:14px}.usFull .usTools .usGo{margin-bottom:calc(8px + env(safe-area-inset-bottom))}
 </style>
 <style id="continuity-601">
 .rhFolds.rhTypeChips:not(#_){display:grid;grid-template-columns:auto auto auto;gap:6px}.rhFolds.rhTypeChips:not(#_) button{justify-content:center;padding:0 6px;white-space:nowrap}
