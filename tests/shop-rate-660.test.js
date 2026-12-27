@@ -45,3 +45,7 @@ test('사진 카드: 평점 줄과 영업·거리 줄을 나누고, 자료 글�
   assert.equal(S.neat('11:30~21:30- 준비시간(평일) 15:30~17:00- 마지막 주문 21:00'), '11:30~21:30 · 준비시간(평일) 15:30~17:00 · 마지막 주문 21:00');
   assert.equal(S.neat('가능요금 (무료)'), '가능 · 요금 (무료)'); assert.equal(S.neat(null), '');
 });
+test('평점순: 커플 평점, 블로그 점수, 자료 부족 차례', () => {
+  const L = [['a', null, { n: 40, rate: 4.2 }], ['b', { n: 2, avg: 3.5 }, null], ['c', null, { n: 4, rate: null }], ['d', null, { n: 20, rate: 4.6 }]].map(([id, u, v]) => ({ id, s: S.score(u, v) }));
+  assert.deepEqual(L.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(x => x.id), ['b', 'd', 'a', 'c']);
+});
