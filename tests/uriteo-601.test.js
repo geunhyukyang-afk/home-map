@@ -23,7 +23,9 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   // 없으면 막지 않고 이름난 동네를 편다(근혁 님 2026-12-27 18:54)
   const dlg = cut('function dAreaDialog(at){', 'let DAREA_SD=');
   A.ok(html.includes('function dCard(){'));
-  A.equal(cut('function dCard(){', 'function uriteoHome(){').includes('어디서 만날까요'), false);
+  // 105.637: 까닭 없는 관광지를 권하지 않고, 동네를 고르기 전에는 어디서 만날지만 묻는다(근혁 님 2026-12-27 21:32)
+  A.ok(cut('function dStartHTML(){', 'function dOneKeep(){').includes('오늘 어디서 만날까요?'));
+  A.ok(cut('function dLoad(){', 'const dClipKey=').includes("src==='start'"), '고르기 전에는 찾지 않는다');
   A.ok(html.includes("src:'start',name:t[0]"));
   // 내 위치는 누를 때만 묻는다
   A.ok(html.includes("if(b.hasAttribute('data-dloc')){"));
