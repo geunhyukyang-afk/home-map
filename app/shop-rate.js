@@ -1,6 +1,6 @@
 // app/shop-rate.js — 가게의 평점, 가격, 영업시간, 메뉴를 한자리에서 보여 준다.
-// 평점은 두 가지다. 우리터 사람이 매긴 별점이 있으면 그것을 앞에, 없으면 블로그 글의 반응을 센 참고 점수를 보인다. 글이 적으면 점수를 내지 않는다.
-// 참고 점수는 볼 때마다 중계 서버(worker/photos/rate.js)가 새로 세고, 어디에도 저장하지 않는다.
+// 점수는 하나다. 우리터 사람이 매긴 별점과 블로그 글의 반응을 모아 100점으로 셈한다. 글이 적고 별점도 없으면 점수를 내지 않는다.
+// 블로그 반응은 볼 때마다 중계 서버(worker/photos/rate.js)가 새로 세고, 어디에도 저장하지 않는다.
 // 가격은 착한가격업소(행정안전부), 영업시간과 메뉴는 한국관광공사 소개정보. 없는 값은 짐작하지 않고 비운다.
 // 브라우저에서는 window.ShopRate, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
@@ -64,12 +64,19 @@
   }
   const count = v => v.full && v.n >= 45 ? v.n + '개 이상' : v.n + '개';
 
+  // 100점 점수: 이용자 별점 하나를 글 다섯 개만큼 치고, 모두 모은 뒤 72점짜리 열 개를 섞는다.
+  // 그래서 한두 명이 5점을 준 가게가 많은 사람이 좋다고 한 가게를 앞지르지 않는다. 글이 적고 별점도 없으면 점수를 내지 않는다.
+  const points = (us, v) => {
+    const a = us && us.n ? us.n * 5 : 0, b = v && v.rate != null ? v.n : 0;
+    return a + b ? Math.round((a * (us ? us.avg : 0) * 20 + b * (v ? v.rate : 0) * 20 + 720) / (a + b + 10)) : null;
+  };
   // 목록 한 줄: 우리터 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
   function line(us, v, f) {
     const L = [];
-    if (us && us.n) L.push('<b class="srS"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 평점 ' + us.n + '명</span>');
-    else if (v && v.rate != null) L.push('<span class="srN">참고</span><b class="srS b">' + v.rate.toFixed(1) + '</b><span>글 ' + count(v) + '</span>');
-    else if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
+    const pt = points(us, v);
+    if (pt != null) L.push('<b class="srS b">' + pt + '점</b>');
+    if (us && us.n) L.push('<b class="srS u"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 ' + us.n + '명</span>');
+    if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
     if (p) L.push('<span class="srP">' + esc(p) + '</span>'); if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>');
     // 이용자가 전체 공개한 한 줄 평이 있으면 목록에서 바로 읽는다.
@@ -83,16 +90,16 @@
     const I = f && f.info || {}, M = f && f.menu || [], row = (k, t) => t ? '<div><dt>' + k + '</dt><dd>' + esc(t) + '</dd></div>' : '', o = openNow(I.o);
     const menu = M.length ? '<ul class="srM">' + M.map(m => '<li><span>' + esc(m[0]) + '</span><b>' + won(m[1]) + '</b></li>').join('') + '</ul>' : '';
     const list = menu ? '' : I.m && I.f && !I.m.includes(I.f) ? I.f + ', ' + I.m : I.m || I.f || '';
-    const head = us && us.n ? '<p class="srH"><b><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 평점 · ' + us.n + '명</span></p>' : '';
-    const blog = !v ? '' : v.rate != null ? '<p class="srH' + (head ? ' sub' : '') + '"><b>' + v.rate.toFixed(1) + '</b><span>블로그 참고 점수 · 글 ' + count(v) + '</span></p>' : '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>';
-    const why = [v && v.rate != null ? '참고 점수는 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
+    const pt = points(us, v), from = [us && us.n ? '이용자 별점 ' + us.avg.toFixed(1) + ' (' + us.n + '명)' : '', v && v.n ? '블로그 글 ' + count(v) : ''].filter(Boolean).join(' · ');
+    const head = pt != null ? '<p class="srH"><b>' + pt + '점</b><span>' + from + '</span></p>' : '', blog = pt == null && v ? '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>' : '';
+    const why = [pt != null ? '점수는 100점 만점이에요. 이용자 별점과 블로그 글 반응을 모아 셈하고, 별점과 글이 많을수록 더 크게 반영해요.' : '', v && v.rate != null ? '블로그 반응은 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
     const ph = String(x && x.phone || I.c || '').trim(), tel = ph.replace(/[^0-9+]/g, ''), where = x && (x.addr || x.jb) || '';
     const dl = (where ? '<div class="srAd"><dt>주소</dt><dd>' + '<span>' + esc(where) + '</span><button type="button" class="srCp" data-rhcopy="' + esc(where) + '">복사</button></dd></div>' : '') + (tel.length > 6 ? '<div><dt>전화</dt><dd><a href="tel:' + esc(tel) + '">' + esc(ph) + '</a></dd></div>' : '') + row('영업', [o, neat(I.t)].filter(Boolean).join(' · ')) + row('쉬는 날', neat(I.r)) + row('메뉴', list.replace(/\s*\/\s*/g, ', ')) + row('주차', neat(I.p));
     const url = x && x.url, none = !M.length && !I.t && !I.m;
     if (part === 'head') return head + blog;
     return (part ? '' : head + blog) + (dl ? '<dl class="srD">' + dl + '</dl>' : '') + menu +
       (url ? '<a class="srK" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (none ? '영업시간·메뉴·후기 보기' : '사진·후기 더 보기') + ' ↗</a>' : '') +
-      (why.length ? '<details class="srW"><summary>' + (v && v.rate != null ? '점수 계산과 출처' : '출처') + '</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
+      (why.length ? '<details class="srW"><summary>' + (pt != null ? '점수 계산과 출처' : '출처') + '</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
   }
 
   // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 우리터 평점 { n, avg }를 주는 함수다.
@@ -105,8 +112,8 @@
     const [id, name, addr, jb, lat, lng, url, group, phone, far] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe';
     const R = { us: null, v: null, f: null }, draw = () => { if (el.isConnected) { const h = el.dataset.big === 'mini' ? line(R.us, R.v, null) : el.dataset.big === 'card' ? card(R.us, R.v, R.f, far) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f); if (el.srWas !== h) el.innerHTML = el.srWas = h; } }, put = () => later(el, draw);
     await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, shop && el.dataset.big !== 'mini' ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
-    // 이용자 평점이 있는 목록 줄에는 블로그 점수를 묻지 않는다.
-    if (big && !/card|mini/.test(el.dataset.big) || !(R.us && R.us.n)) R.v = await rate(x);
+    // 목록에서는 가게만 점수를 낸다. 호수나 공원에 점수가 붙으면 무슨 뜻인지 알 수 없다.
+    R.v = shop || big ? await rate(x) : null;
     put();
   }
   function fill(boxEl, get) {
@@ -114,15 +121,16 @@
     eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '60px' }) : { observe: load, unobserve() {} });
     (boxEl || root.document).querySelectorAll('[data-sr]:not([data-on])').forEach(el => { el.dataset.on = ''; eye.observe(el); });
   }
-  const CSS = '.srQ{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srL1 .srQ{display:none}.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
-  // 평점순: 이용자 평점이 있는 곳, 블로그 참고 점수가 있는 곳, 글이 적은 곳 차례. 가까운 스물만 묻고, 순서는 저장하지 않는다.
-  const score = (us, v) => us && us.n ? [2, us.avg, us.n] : v && v.rate != null ? [1, v.rate, v.n] : [0, 0, v ? v.n : 0];
+  const CSS = '.srQ{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srL1 .srQ{display:none}.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS.b{color:#B93C1B}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
+  // 점수순: 점수가 높은 곳부터. 점수가 없는 곳은 뒤로 간다. 가까운 스물만 묻고, 순서는 저장하지 않는다.
+  const score = (us, v) => { const p = points(us, v); return [p != null ? 1 : 0, p || 0, v ? v.n : 0]; };
   async function rank(list, get) {
-    const L = (list || []).slice(0, 20), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; return { x, s: score(us, us && us.n ? null : await rate(x)) }; }));
+    const L = (list || []).slice(0, 20), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; return { x, s: score(us, await rate(x)) }; }));
     if (!P.some(p => p.s[0])) return null;
-    return P.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(p => p.x.id);
+    const R = P.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(p => p.x.id);
+    R.known = P.filter(p => p.s[0]).length; return R;
   }
   // 어디쯤인지 짧게: 길 이름과 번호만.
   const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
-  return { rank, score, neat, spot, slot, fill, facts, rate, line, card, box, area, priceSay, openNow, CSS };
+  return { rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, area, priceSay, openNow, CSS };
 });
