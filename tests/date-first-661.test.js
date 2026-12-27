@@ -16,7 +16,7 @@ test('둘러본 동네는 저장하지 않고, 켜지는 화면의 동네와 순
   A.deepEqual(boot,names);
 });
 test('중간 동네 창: 못 누르는 단추 대신 두 줄과 결과가 나온다',()=>{
-  for(const t of ['중간 동네 찾기','출발 동네 선택','두 사람의 가운데','에서 만나기'])A.ok(mw.includes(t),t);
+  for(const t of ['중간 동네 찾기','출발 동네 선택','가운데 동네','에서 만나기'])A.ok(mw.includes(t),t);
   A.doesNotMatch(mw,/data-mwby="mid"[^>]*disabled/);A.ok(!mw.includes('아직 선택 전'));
 });
 test('설명 글은 접는다',()=>{A.match(cut('function dbFrom(t){','\n}\n'),/<details class="dBudF"><summary>값 계산 기준/)});

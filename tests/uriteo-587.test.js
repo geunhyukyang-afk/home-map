@@ -12,7 +12,7 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.ok(html.includes('<h1 style="margin:0">우리터</h1>'), '머리글 브랜드');
   A.ok(html.includes('<meta name="apple-mobile-web-app-title" content="우리터">'));
   A.equal(manifest.name, '우리터'); A.equal(manifest.short_name, '우리터');
-  A.ok(/커플들만의 공간|데이트부터 집까지/.test(manifest.description), '슬로건');
+  A.ok(/혼자서도 함께여도/.test(manifest.description), '슬로건');
   // v66 두 지붕 한 붓 로고·아이콘은 그대로
   A.ok(html.includes('icon-192-brand-v67.png') && html.includes('apple-180-brand-v67.png') && html.includes('icon-brand-v67.svg'));
   A.ok(sw.includes('icons/icon-192-brand-v67.png') && sw.includes('icons/maskable-512-brand-v67.png'));
