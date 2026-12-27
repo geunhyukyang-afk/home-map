@@ -317,7 +317,7 @@ function openWords(){
   const list=d.querySelector('.list'),input=d.querySelector('input'),row=t=>'<details class="tw" name="tw"><summary>'+esc(t.n)+'</summary><div>'+says(t)+'</div></details>';
   const draw=()=>{
     const q=input.value.trim(),R=find(q);
-    list.innerHTML=!q?rulesHTML()+api.GROUPS.map(g=>'<h3>'+g+'</h3>'+R.filter(t=>t.g===g).map(row).join('')).join(''):R.length?R.map(row).join(''):'<div class="none"><p role="status">찾는 말이 아직 없어요. 알려 주시면 더할게요.</p><button type="button" data-tell>문의 남기기</button></div>';
+    list.innerHTML=!q?rulesHTML()+api.GROUPS.map(g=>'<h3>'+g+'</h3>'+R.filter(t=>t.g===g).map(row).join('')).join(''):R.length?R.map(row).join(''):'<div class="none"><p role="status">찾는 말이 아직 없어요. 알려 주시면 더할게요.</p><button type="button" data-tell>문의 작성</button></div>';
     if(q&&R.length&&flat(R[0].n+R[0].a).includes(flat(q)))list.querySelector('details').open=true
   };
   input.addEventListener('input',()=>{draw();d.scrollTop=0});

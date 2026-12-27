@@ -33,13 +33,13 @@ const SEE=[
 const SIGN=[
  {k:'who',t:'집주인 본인 확인',d:'대리인이 나오면 위임장과 인감증명서를 보고 집주인과 통화해요.'},
  {k:'again',t:'등기부 다시 확인',d:'계약하는 날 새로 떼어 바뀐 것이 없는지 봐요.',b:'인터넷등기소 열기',go:IROS,due:['sign',0,'tip']},
- {k:'terms',t:'특약 정하기',d:'말로 한 약속은 계약서에 있어야 지켜져요.',b:'특약 고르기',go:go('terms'),src:SF},
+ {k:'terms',t:'특약 정하기',d:'말로 한 약속은 계약서에 있어야 지켜져요.',b:'특약 선택',go:go('terms'),src:SF},
  {k:'acct',t:'집주인 계좌로 보내기',d:'계약금과 잔금은 등기부 소유자 이름의 계좌로만 보내요.'}];
 const REPORT={k:'report',t:'임대차 신고',subs:[
  {k:'file',t:'30일 안에 신고',d:'보증금 6천만 원이나 월세 30만 원을 넘으면 해요. 신고가 필요 없는 군 지역도 있어요.',b:'신고 홈페이지 열기',go:RTMS,due:['sign',30,'law'],src:SF}]};
 const MOVE=[
  {k:'before',t:'잔금 보내기 전 등기부',d:'그날 다시 떼어 새 빚이 없을 때만 잔금을 보내요.',b:'인터넷등기소 열기',go:IROS,due:['bal',0,'tip']},
- {k:'photo',t:'들어간 날 사진 남기기',d:'흠이 있는 곳과 계량기 숫자를 찍어 집주인에게 보내요.',b:'방문 체크하기',go:go('look'),due:['move',0,'tip']},
+ {k:'photo',t:'들어간 날 사진 저장',d:'흠이 있는 곳과 계량기 숫자를 찍어 집주인에게 보내요.',b:'방문 체크하기',go:go('look'),due:['move',0,'tip']},
  {k:'live',t:'전입신고와 확정일자',d:'같은 날 해요. 보증금을 지키는 힘은 다음 날부터 생겨요.',b:'정부24 열기',go:GOV,due:['move',0,'tip'],src:SF},
  {k:'late',t:'전입신고 기한',d:'이사하고 14일 안에 하지 않으면 과태료가 나올 수 있어요.',due:['move',14,'law']},
  {k:'bill',t:'공과금 나누기',d:'이사한 날을 기준으로 전기, 가스, 수도, 관리비를 정산해요.',due:['move',0,'tip']}];
@@ -381,15 +381,15 @@ function findHTML(){
  const seg=`<div class="seg" role="group" aria-label="계약 종류">${Object.entries(KIND).map(([k,t])=>`<button type="button" data-set="k:${k}" aria-pressed="${S.k===k}">${t}</button>`).join('')}</div>`;
  // 조건이 다 있으면 한 줄로 접고 집부터 보인다. 고치는 동안에는 저절로 접히지 않는다.
  if(!ready())view.open=1;
- if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 바꾸기</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 '+mi(b.interest)):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
+ if(!view.open)return seg+`<div class="cond"><span>${condText()}</span><button type="button" data-open>조건 변경</button></div>${b.loan>0?`<p class="condPay">${plus(b)}${b.interest?' · '+nbw('매달 이자 '+mi(b.interest)):''}</p>`:''}<section class="out" aria-live="polite"></section>`;
  // 꼭 넣을 것(보증금, 지역)을 먼저 둔다. 대출을 셈한 값은 보증금 바로 아래에, 연봉을 아직 안 넣은 사람의 안내는 맨 아래에 둔다.
  const low=!b.A||!!b.A.ask,loan=`<section class="autoLoan" aria-label="예상 대출"${b.A?'':' hidden'}><div data-atop aria-live="polite">${loanTop(b)}</div><label data-abar${b.top?'':' hidden'}><b>밀어서 대출 금액 정하기</b><input type="range" data-lo min="0" max="${b.top||0}" step="100" value="${b.loan||0}"></label><div data-apick>${loanPick(b)}</div><p class="owe" data-aowe>${oweNote(b)}</p><div data-akid>${b.A?.max?window.X_kidsAsk?.()||"":""}</div><small data-anote>${loanNote(b)}</small></section>`;
  return seg+`<form novalidate>
  <label class="f">보증금에 쓸 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
  ${low?'':loan}
- <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 고르기"><option value="">${S.sg.length?'지역 추가하기':'시군구 고르기'}</option>${near(regions()).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
- ${S.sg.length?`<div class="chips">${S.sg.map(c=>`<button type="button" data-drop="${esc(c)}" aria-pressed="true" aria-label="${esc(sgName(c))} 빼기">${esc(sgName(c))} ✕</button>`).join('')}</div>`:''}
+ <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 선택"><option value="">${S.sg.length?'지역 추가하기':'시군구 선택'}</option>${near(regions()).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
+ ${S.sg.length?`<div class="chips">${S.sg.map(c=>`<button type="button" data-drop="${esc(c)}" aria-pressed="true" aria-label="${esc(sgName(c))} 제외">${esc(sgName(c))} ✕</button>`).join('')}</div>`:''}
  <div class="f">집 종류</div><div class="chips">${Object.entries(TYPE).filter(([k])=>k!=='office'||office||S.type==='office').map(([k,[t]])=>`<button type="button" data-set="type:${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
  <div class="f">전용면적</div><div class="chips">${Object.entries(SIZE).map(([k,[t]])=>`<button type="button" data-set="size:${k}" aria-pressed="${S.size===k}">${t}</button>`).join('')}</div>
  ${low?loan:''}
@@ -408,7 +408,7 @@ function says(){
  const b=budget();loanSay(b);
  const put=(k,t)=>{const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.textContent=t};
  // 읽지 못한 금액은 적는 법을 알려 주고, 원으로 적은 듯하면 고친 값을 단추로 보인다.
- const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'\u00a0원으로 바꾸기</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
+ const fix=(k,how)=>{const n=man(S[k]);if(!inWon(k,n)||n%10000)return put(k,how);const e=dlg?.querySelector('[data-say="'+k+'"]');if(e)e.innerHTML='<button type="button" class="wonFix" data-won="'+k+':'+n/10000+'">'+won(n/10000)+'\u00a0원으로 변경</button>'},HOW='5000이나 1억 5천처럼 입력해 주세요.';
  Number.isNaN(b.own)?fix('own',HOW):put('own',b.own?won(b.own)+(S.fromMine?' · 마이에 입력한 모은 돈':''):'나중에 돌려받는 돈이에요.');
  Number.isNaN(b.mon)?fix('mon','60처럼 만원 단위로 입력해 주세요.'):put('mon',b.mon?won(b.mon)+' · 관리비는 빼고 입력해요.':'관리비는 빼고 입력해요.');
  Number.isNaN(b.loan)?fix('loan',HOW):put('loan',Number.isNaN(b.rate)?'금리는 3.5처럼 입력해 주세요.':b.interest?'한 달 이자 약 '+b.interest.toLocaleString()+'만'+(S.k==='wol'?'을 뺀 월세로 찾아요.':'이 들어요.'):b.loan?'금리를 입력하면 한 달 이자가 나와요.':'은행에서 확인한 금액을 입력해요.')
@@ -803,9 +803,9 @@ function asked(h){
 }
 const askedSay=(q,k)=>q.dep==null?'':nbw((q.typed?'':'최근 신고된 ')+(k==='wol'?'보증금 '+won(q.dep):'전세 '+won(q.dep)))+(k==='wol'&&q.mon!=null?' · '+nbw('월세 '+won(q.mon)):'')+(q.typed||!q.f?'':' · '+nbw(day4(q.f.last[0])+' 계약'));
 function pickCard(h){
- const k=kindOfHome(h);if(h.pk!==k)return '<button type="button" class="'+(ITEMS.some(i=>h.ck[i.k])?'main':'sub')+'" data-pick>이 집으로 정하기</button><button type="button" class="sub" data-rtab="terms">특약 고르기</button>';
+ const k=kindOfHome(h);if(h.pk!==k)return '<button type="button" class="'+(ITEMS.some(i=>h.ck[i.k])?'main':'sub')+'" data-pick>이 집으로 정하기</button><button type="button" class="sub" data-rtab="terms">특약 선택</button>';
  const q=asked(h),wol=k==='wol',put=(id,t,v)=>'<label class="f">'+t+'<span class="box"><input data-ask="'+id+'" inputmode="numeric" autocomplete="off" placeholder="'+(v==null?'예) '+(id==='mon'?'60':'20000'):v)+'" value="'+esc(h[id]??'')+'"><i>만원</i></span></label>';
- return '<section class="pickBox"><h3>'+KIND[k]+'로 정한 집이에요</h3>'+(wol?'<div class="two">'+put('dep','집주인이 부른 보증금',q.f?.last[2])+put('mon','집주인이 부른 월세',q.f?.last[3])+'</div>':put('dep','집주인이 부른 보증금',q.f?.last[2]))+'<div data-asked>'+pickMoney(h)+'</div></section><button type="button" class="main" data-rtab="terms">특약 고르기</button><div class="txt"><button type="button" data-unpick>정한 것 취소하기</button></div>'
+ return '<section class="pickBox"><h3>'+KIND[k]+'로 정한 집이에요</h3>'+(wol?'<div class="two">'+put('dep','집주인이 부른 보증금',q.f?.last[2])+put('mon','집주인이 부른 월세',q.f?.last[3])+'</div>':put('dep','집주인이 부른 보증금',q.f?.last[2]))+'<div data-asked>'+pickMoney(h)+'</div></section><button type="button" class="main" data-rtab="terms">특약 선택</button><div class="txt"><button type="button" data-unpick>정한 것 취소하기</button></div>'
 }
 function pickMoney(h){
  const q=asked(h);if(q.bad)return '<p class="note">5000이나 1억 5천처럼 입력해 주세요.</p>';
@@ -814,7 +814,7 @@ function pickMoney(h){
 // 홈과 계약 준비 맨 위에 보이는 정한 집.
 window.X_rentPicked=k=>{
  if(!dlg&&!one)load();const h=S&&picked(k);
- if(!h){const x=peerHomes().find(x=>x.pk===k);return x?'<section class="chosenHome rentChosen"><small>'+esc(x.who)+(x.who==='상대'?'가':'님이')+' 정한 '+KIND[k]+' 집</small><b>'+esc(x.n||'이름 없는 집')+'</b>'+(x.dep?'<span>'+nbw('보증금 '+won(man(x.dep)||0))+(k==='wol'&&x.mon?' · '+nbw('월세 '+won(man(x.mon)||0)):'')+'</span>':'')+'<button type="button" data-rentgo="look" data-rentph="'+esc(x.id)+'" data-rentkind="'+k+'">확인한 것 보기</button></section>':S?.td?.[k]?'<section class="chosenHome rentChosen"><b>아직 정한 '+KIND[k]+' 집이 없어요</b><span>정하면 보증금과 대출 이자를 여기에 보여 드려요.</span><button type="button" data-rentgo="look" data-rentkind="'+k+'">정한 집 고르기</button></section>':''}
+ if(!h){const x=peerHomes().find(x=>x.pk===k);return x?'<section class="chosenHome rentChosen"><small>'+esc(x.who)+(x.who==='상대'?'가':'님이')+' 정한 '+KIND[k]+' 집</small><b>'+esc(x.n||'이름 없는 집')+'</b>'+(x.dep?'<span>'+nbw('보증금 '+won(man(x.dep)||0))+(k==='wol'&&x.mon?' · '+nbw('월세 '+won(man(x.mon)||0)):'')+'</span>':'')+'<button type="button" data-rentgo="look" data-rentph="'+esc(x.id)+'" data-rentkind="'+k+'">확인한 것 보기</button></section>':S?.td?.[k]?'<section class="chosenHome rentChosen"><b>아직 정한 '+KIND[k]+' 집이 없어요</b><span>정하면 보증금과 대출 이자를 여기에 보여 드려요.</span><button type="button" data-rentgo="look" data-rentkind="'+k+'">정한 집 선택</button></section>':''}
  const q=asked(h),f=q.f;
  return '<section class="chosenHome rentChosen"><small>정한 '+KIND[k]+' 집</small><b>'+esc(h.n||'이름 없는 집')+'</b>'+(f?'<span>'+esc(where(f))+'</span>':'')+(q.dep==null?'':'<span>'+askedSay(q,k)+'</span>')+(q.at?oneMoney(q.at,{own:'data-rentgo="find" data-rentkind="'+k+'"',inc:a=>a==='inc'?'data-myed="s0"':'data-start-home'}):'')+'<button type="button" data-rentgo="look" data-rentat="'+h.id+'" data-rentkind="'+k+'">'+(q.dep==null?'보증금 입력하기':'확인한 것 다시 보기')+'</button></section>'
 };
@@ -838,12 +838,12 @@ function lookHTML(){
  return `${chips}
  <label class="f">어느 집인가요<span class="box"><input data-name maxlength="30" autocomplete="off" placeholder="예) 역 앞 3층" value="${esc(h.n)}"></span></label>
  <p class="note bad" data-askname role="alert" hidden>${favs().some(f=>!homeOf(f))?'아래에서 찜한 집을 누르거나 집 이름을 입력해 주세요.':'집 이름을 먼저 입력해 주세요.'}</p>
- ${!h.n&&favs().some(f=>!homeOf(f))?`<div class="chips" role="group" aria-label="찜한 집에서 고르기">${favs().filter(f=>!homeOf(f)).slice(0,6).map(f=>`<button type="button" data-visit="${esc(f.id)}">♥ ${esc(title(f.name))}</button>`).join('')}</div>`:''}
+ ${!h.n&&favs().some(f=>!homeOf(f))?`<div class="chips" role="group" aria-label="찜한 집에서 선택">${favs().filter(f=>!homeOf(f)).slice(0,6).map(f=>`<button type="button" data-visit="${esc(f.id)}">♥ ${esc(title(f.name))}</button>`).join('')}</div>`:''}
  <div class="say" role="status" data-sum>${lookSum(h)}</div>
  <div style="margin-top:14px">${LOOK.map(([g,lab,L],gi)=>{const open=view.g?.[gi]??gi===0;return `<details class="g" data-g="${gi}"${open?' open':''}><summary>${g}<span data-gn="${gi}">${L.filter(([k])=>h.ck[k]).length} / ${L.length}</span></summary>${L.map(([k,t,d])=>`<div class="it"><b>${t}</b><small>${d}</small><div role="group" aria-label="${t}">${lab.map((x,i)=>`<button type="button" data-ck="${k}" data-v="${i+1}" aria-pressed="${h.ck[k]===i+1}">${x}</button>`).join('')}</div></div>`).join('')}</details>`}).join('')}</div>
  <label class="f">메모<textarea data-memo maxlength="500" placeholder="집주인이 한 약속, 다시 볼 것">${esc(h.memo)}</textarea></label>
  ${pickCard(h)}
- <div class="txt"><button type="button" data-newhome>다른 집 추가하기</button><button type="button" data-sharelook>결과 보내기</button>${S.homes.length>1?'<button type="button" data-delhome>이 집 지우기</button>':''}</div>
+ <div class="txt"><button type="button" data-newhome>다른 집 추가하기</button><button type="button" data-sharelook>결과 보내기</button>${S.homes.length>1?'<button type="button" data-delhome>이 집 삭제</button>':''}</div>
  <p class="note" data-kept>${kept()}</p>`
 }
 
@@ -947,7 +947,7 @@ function click(e){
  else if('delhome' in d){
   const h=cur(),i=S.homes.indexOf(h),go=ok=>{if(!ok||!dlg)return;S.homes.splice(i,1);if(h.at)S.gone=[...list(S.gone),{id:h.id,u:h.u,at:Date.now()}];soon();S.at=S.homes.at(-1)?.id||0;save();draw()};
   const say='이 집의 기록을 지울까요? 되돌릴 수 없어요.';
-  window.X_ask?Promise.resolve(window.X_ask(say,'지우기')).then(go):go(confirm(say))
+  window.X_ask?Promise.resolve(window.X_ask(say,'삭제')).then(go):go(confirm(say))
  }
  else if('sharelook' in d){
   const h=cur(),part=v=>ITEMS.filter(i=>h.ck[i.k]===v),f=part(2);
