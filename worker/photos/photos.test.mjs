@@ -38,7 +38,11 @@ test('글이 적거나 반응이 없으면 점수를 내지 않는다',()=>{
 test('아쉽다는 글이 많으면 점수가 내려간다',()=>{
   const r=score([...D(10,'성수 온도','성수 맛있어요'),...D(10,'성수 온도','성수 별로 실망')],'온도',['성수']);assert.equal(r.rate,3);assert.equal(score(D(15,'성수 온도','성수 최악이에요'),'온도',['성수']).rate<2,true)
 })
+test('많이 나온 말은 글 수로만 센다',()=>{
+  const r=score([...D(4,'성수 온도','성수 맛있고 정말 맛있고 푸짐해요'),...D(2,'성수 온도','성수 불친절하고 별로'),...D(3,'성수 온도','협찬 받아 맛있')],'온도',['성수'])
+  assert.deepEqual(r.say,{taste:4,much:4,sorry:2});for(const v of Object.values(r.say))assert.equal(typeof v,'number')
+})
 test('점수 길은 글을 돌려주지 않는다',async t=>{
   let u;t.mock.method(globalThis,'fetch',async x=>{u=x;return Response.json({documents:D(12,'성수 온도','성수 맛있어요')})})
-  const r=await(await ask('/rate?q='+encodeURIComponent('성수 온도')+'&n='+encodeURIComponent('온도')+'&a='+encodeURIComponent('성수,성동구'))).json();assert.match(u,/blog\?size=50&/);assert.deepEqual(Object.keys(r).sort(),['ad','bad','full','good','n','rate'])
+  const r=await(await ask('/rate?q='+encodeURIComponent('성수 온도')+'&n='+encodeURIComponent('온도')+'&a='+encodeURIComponent('성수,성동구'))).json();assert.match(u,/blog\?size=50&/);assert.deepEqual(Object.keys(r).sort(),['ad','bad','full','good','n','rate','say'])
 })

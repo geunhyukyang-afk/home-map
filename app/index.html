@@ -1873,11 +1873,10 @@ html[data-design] body #p-apt .dsR{margin:20px 0 0}html[data-design] body #p-apt
   const top=e('div','bt'),lg=e('img');lg.src='icons/apple-180-brand-v67.png';lg.alt='';top.append(lg,e('span','','가보니'));d.append(top,e('div','bf','장소, 동네, 음식 검색'));
   if(spot){
    if(!was||was.v!==2||was.k!==spot.sd+spot.sg+(spot.n||''))return;
-   const w=e('div','rkW');w.append(e('i'),e('i'),e('i'));d.append(e('div','bk'),e('h2','bh',was.town+' 맛집 순위'),w)
+   const w=e('div','rkW');w.append(e('i'),e('i'),e('i'));const h=e('div','bhd');h.append(e('span','bw',was.town));d.append(h,e('div','bk2'),w)
   }else{
-   const N=['서울숲','연남동','북촌','석촌호수','광안리','행궁동','전주한옥마을','동성로'],n=Math.floor(Date.parse(day)/864e5)%4,h=e('div','dSt0'),row=e('div','dSt0B'),a=e('button','','내 주변'),b=e('button','','동네 선택'),T=e('div','dsT'),w=e('div','rkW');tap(a,'loc');tap(b,'area');row.append(a,b);
-   N.forEach((x,i)=>{const t=e('button','',x);t.setAttribute('aria-pressed',String(i===n));tap(t,i);T.append(t)});
-   w.append(e('i'),e('i'),e('i'));h.append(row,T);d.append(h,e('p','dsB',N[n]+' 맛집 순위'),w)
+   const N=['서울숲','연남동','북촌','석촌호수'],n=Math.floor(Date.parse(day)/864e5)%4,h=e('div','bhd'),a=e('button','bw',N[n]),b=e('button','bn','내 주변'),w=e('div','rkW');tap(a,'area');tap(b,'loc');h.append(a,b);
+   w.append(e('i'),e('i'),e('i'));d.append(h,e('div','bk2'),w)
   }
   g.append(d)
  }catch(e){}
@@ -4089,7 +4088,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.741.730c0f889c23';
+  const installed='v105.742.47268c856b5b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8395,7 +8394,7 @@ document.addEventListener('click',e=>{
  if(k==='all')showAll();
  else if(k==='near')$('tb-map')?.click();
  // 데이트로 가서 보던 동네의 하루 코스를 편다. 동네를 고르기 전이면 첫 화면의 코스 단추를 대신 누른다.
- else if(k==='day'||k==='mid'){$('tb-apt')?.click();scrollTo(0,0);setTimeout(()=>{const b=document.querySelector(k==='mid'?'#p-apt [data-mw]':'#p-apt .dsGo [data-dtown]');if(b)b.click();else if(k==='day'){DCF=true;renderApt();scrollTo(0,0)}},120)}
+ else if(k==='day'||k==='mid'){$('tb-apt')?.click();scrollTo(0,0);setTimeout(()=>{if(k==='mid'){mwOpen();return}const b=document.querySelector('#p-apt .dsGo [data-dtown]');if(b)b.click();else{DCF=true;renderApt();scrollTo(0,0)}},120)}
  else if(k==='calendar')openCalendar();
  else if(k==='loves')plLoveOpen();
  else if(k==='setting'||k==='couple'){const a=$(k==='setting'?'accountSettings':'cplm');if(a)a.click();else toast('계정 연결을 확인하고 있어요. 잠시 후 다시 눌러 주세요.')}
@@ -9272,7 +9271,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.741';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.742';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20353,24 +20352,18 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 // 바뀐 것이 없으면 다시 그리지 않는다. 사진이 깜박이지 않고 덜 버벅인다.
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
- dSet($('dStart'),dStartHTML());dSet($('dRank'),dRankHTML());mealPaint();
+ rkDraw();mealPaint();
  dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dOneKeep();dBootTap();dLegFill();dSetDraw();
- const w=document.querySelector('#uhome .uhWhere');if(w){const h=dHere();if(w.hidden&&h.src!=='start'){renderApt();return}w.innerHTML=dHeadName(h)}
+ const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
 }
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
 // 권하는 순서가 아니라 그 동네 가운데에서 가까운 순서다. 사진은 자를 수 있는 것(1유형)만 써서 크기가 고르다. 위치는 누른 때만 휴대전화가 묻는다.
 const DTV={};
 // 걸어가기 어려운 곳(2km 밖)은 가까운 곳이 셋보다 적을 때만 넣는다.
 const dsNear=L=>{const A=(L||[]).filter(p=>!p.whole),B=A.length>3?A:L||[],C=B.filter(p=>!(p.dist>2000));return (C.length>2?C:B).slice(0,10)};
-function dStartHTML(){
- if(dHere().src!=='start')return '';
- const i=DTAT();
- if(store.get('hc-pairw',0)!==(pairOn()?1:0))store.set('hc-pairw',pairOn()?1:0);
- return '<section class="dSt0"><div class="dsT" role="group" aria-label="둘러볼 동네">'+DTOWNS.map((x,k)=>'<button type="button" data-dtab="'+k+'" aria-pressed="'+(k===i)+'">'+x[0]+'</button>').join('')+'</div></section>'
-}
 // ── 메인의 순위 ── 앱을 켜면 그 동네에서 어디가 좋은지부터 보인다. 맛집과 카페는 점수순, 가 볼 곳은 가까운 순이다.
 // 순위는 화면이 열려 있는 동안만 두고 저장하지 않는다. 고른 동네에서는 카카오 장소와 관광공사 사진을 함께 넣는다.
-const RKS=new Map();let RKC='food';
+const RKS=new Map();let RKC='food',RKO='',RKOP=null;
 const RKN={food:'맛집',cafe:'카페',date:'가 볼 곳'};
 function rkSet(){
  const h=dHere(),c=RKC,at=h.src==='start'?DTAT():-1,t=DTOWNS[at],P=t?DTV[at]:DPK.pics;
@@ -20386,7 +20379,7 @@ function rkSet(){
 function rkSort(o){
  if(RKC==='date'||!window.ShopRate||!o.L.length)return {L:o.L,n:0};
  const r=RKS.get(o.key);
- if(!r){const v={};RKS.set(o.key,v);const end=()=>{if(onDate()&&rkSet().key===o.key)dSet($('dRank'),dRankHTML())};
+ if(!r){const v={};RKS.set(o.key,v);const end=()=>{if(onDate()&&rkSet().key===o.key)rkDraw()};
   // 오래 걸리면 가까운 순으로 먼저 보이고, 순위가 나오면 바꾼다.
   setTimeout(()=>{if(!v.ids&&!v.no){v.slow=1;end()}},3500);
   ShopRate.rank(o.L,openV()?id=>openV()?.mark(id):null).catch(()=>null).then(ids=>{if(ids)v.ids=ids;else{v.no=1;setTimeout(()=>RKS.delete(o.key),6e4)}end()});return {wait:1}}
@@ -20394,23 +20387,55 @@ function rkSort(o){
  const at=new Map(r.ids.map((id,i)=>[id,i]));return {L:o.L.slice().sort((a,b)=>(at.get(a.id)??99)-(at.get(b.id)??99)),n:r.ids.known}
 }
 function dRankHTML(){
- const o=rkSet(),c=RKC,start=o.at>=0,S=o.wait||o.fail?{wait:o.wait}:rkSort(o),date=c==='date',L=(S.L||[]).slice(0,5);
- const tail=start?'<div class="dsGo"><button type="button" data-dcf data-dtown="'+o.at+'">'+o.name+' 하루 코스 보기</button></div>'+plLoveRail()+(dStory()?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>'):'';
+ const o=rkSet(),c=RKC,start=o.at>=0,S=o.wait||o.fail?{wait:o.wait}:rkSort(o),date=c==='date',op=!date&&RKOP?.key===o.key?RKOP:null,at=new Map((S.L||[]).map((x,i)=>[x.id,i])),L=(S.L||[]).filter(x=>!op?.ids||op.ids.has(x.id)).slice(0,5);
+ const tail=start?'<div class="dsGo"><button type="button" data-dcf data-dtown="'+o.at+'">'+o.name+' 하루 코스 보기</button></div>'+plLoveRail():'';
  if(!start&&!o.ll)return '';
  if(!start&&!o.wait&&!L.length&&!S.wait&&!['food','cafe','date'].some(k=>(DPK.by[k]||[]).length||DPK.pics?.[k]?.length))return '';
- return '<section class="rkS" aria-label="'+esc(o.name)+' '+RKN[c]+'"><h2>'+esc(o.name)+(o.far&&o.name!=='내 주변'?' 근처':'')+' '+RKN[c]+(date?'':' 순위')+'</h2><div class="rkC" role="group" aria-label="종류">'+Object.keys(RKN).map(k=>'<button type="button" data-rkc="'+k+'" aria-pressed="'+(k===c)+'">'+RKN[k]+'</button>').join('')+'</div>'+
-  (S.wait?'<div class="rkW" role="status" aria-label="순위 매기는 중"><i></i><i></i><i></i></div>':o.fail?'<p class="dMiss" role="status">가게 자료를 받지 못했어요. '+(start?'<button type="button" class="link" data-dretry="'+o.at+'">다시 불러오기</button>':'')+'</p>':
-   !L.length?'<p class="dMiss" role="status">가까운 '+RKN[c]+' 자료가 아직 없어요</p>':
-   '<ol class="rkL">'+L.map((x,i)=>rkRow(x,i,i<S.n?i+1:0,c)).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+o.L.length+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+tail
+ return '<section class="rkS" aria-label="'+esc(o.name)+' '+RKN[c]+'"><h2'+(DCF||dTopNow()?'':' class="srOnly"')+'>'+esc(o.name)+(o.far&&o.name!=='내 주변'?' 근처':'')+' '+RKN[c]+(date?'':' 순위')+'</h2><div class="rkC" role="group" aria-label="종류">'+Object.keys(RKN).map(k=>'<button type="button" data-rkc="'+k+'" aria-pressed="'+(k===c)+'">'+RKN[k]+'</button>').join('')+(date?'':'<button type="button" class="rkOp" data-rkop aria-pressed="'+!!op+'">영업 중</button>')+'</div>'+
+  (S.wait||op&&!op.ids?'<div class="rkW" role="status" aria-label="순위 매기는 중"><i></i><i></i><i></i></div>':o.fail?'<p class="dMiss" role="status">가게 자료를 받지 못했어요. '+(start?'<button type="button" class="link" data-dretry="'+o.at+'">다시 불러오기</button>':'')+'</p>':
+   !L.length?'<p class="dMiss" role="status">'+(op?'지금 문을 연 것으로 확인된 곳이 없어요. 여는 시각을 모르는 가게가 많아요.':'가까운 '+RKN[c]+' 자료가 아직 없어요')+'</p>':
+   '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return rkRow(x,i<S.n?i+1:0,c)}).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+o.L.length+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+tail
 }
-function rkRow(x,i,no,c){
- const big=!i&&x.pic,ph=x.pic?'<span class="rkP'+(x.pic.whole?' w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'';
- return '<li class="rkI'+(big?' big':'')+(ph?'':' np')+'"><button type="button" '+(x.tour?'data-pltour="'+esc(x.id)+'"':'data-dmap="'+esc(x.id)+'" data-c="'+c+'"')+'>'+(big?ph:'')+'<span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RKN[c],RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</small>'+(c==='date'?'':srSlot(x))+nearMine(x)+'</span>'+(big?'':ph)+'</button></li>'
+// 다섯 곳을 모두 같은 크기로 둔다. 누르면 다른 화면으로 가지 않고 그 자리에서 펼쳐진다.
+function rkRow(x,no,c){
+ return '<li class="rkI" data-rk="'+esc(x.id)+'"><button type="button" data-rko="'+esc(x.id)+'" aria-expanded="false"><span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RKN[c],RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</small>'+(c==='date'?'':srSlot(x))+nearMine(x)+'</span><span class="rkR">'+(x.pic?'<span class="rkP'+(x.pic.whole?' w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'')+'<i class="rkV" aria-hidden="true"></i></span></button></li>'
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkc]');if(!b)return;RKC=b.dataset.rkc;dSet($('dRank'),dRankHTML());document.querySelector('.rkC [aria-pressed=true]')?.focus({preventScroll:true})});
+// 펼친 칸: 한 줄 리뷰, 사진, 할 일, 가게 정보 순서. 블로그의 글과 사진은 가게 하나를 볼 때만 쓰므로 한 번에 한 곳만 펼친다.
+function rkPanel(x){
+ const P=window.ShopPhotos,go=x.lat!=null?'https://map.kakao.com/link/to/'+encodeURIComponent(String(x.name||'장소').replace(/[,/]/g,' ').slice(0,60))+','+x.lat+','+x.lng:'',tel=String(x.phone||'').replace(/[^0-9+]/g,'');
+ if(P&&!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+P.CSS;document.head.append(c)}
+ PLSEEN.set(x.id,{...x,dist:0});plInfo(x);
+ return '<div class="rkX" role="region" aria-label="'+esc(x.name)+' 정보"><div class="rkQ"></div>'+plShots(x)+(P?P.slot(x,8):'')+
+  '<div class="plAc">'+(go?'<a href="'+esc(go)+'" target="_blank" rel="noopener noreferrer">'+PLI('way')+'길찾기</a>':'')+(tel?'<a href="tel:'+esc(tel)+'">'+PLI('tel')+'전화</a>':'')+plHeart(x)+'<button type="button" data-rkrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button></div>'+
+  srSlot(x,'info')+siSlot(x)+(/^\d/.test(x.id)?ofPlaceHTML(x.id):'')+
+  '<button type="button" class="dAll" '+(x.tour?'data-pltour="'+esc(x.id)+'"':'data-dmap="'+esc(x.id)+'" data-c="'+esc(RKC)+'"')+'>지도에서 보기</button></div>'
+}
+const rkFind=id=>(rkSet().L||[]).find(x=>x.id===id);
+// 순위를 다시 그린 뒤에도 펼쳐 둔 곳을 그대로 둔다.
+function rkPut(){
+ const li=RKO&&document.querySelector('#dRank [data-rk="'+CSS.escape(RKO)+'"]');if(!li||li.querySelector('.rkX'))return;const x=rkFind(RKO);if(!x)return;
+ li.classList.add('on');li.firstElementChild.setAttribute('aria-expanded','true');li.insertAdjacentHTML('beforeend',rkPanel(x));
+ const q=li.querySelector('.rkQ'),P=window.ShopPhotos;if(!P)return;P.fill(li);
+ P.says(x,3).then(L=>{if(q.isConnected)q.innerHTML=L.length?'<h3>블로그 한 줄 리뷰</h3>'+L.map(v=>'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(v.t)+'</q><small>'+esc(v.by)+' ↗</small></a>').join(''):''}).catch(()=>{})
+}
+const rkDraw=()=>{dSet($('dRank'),dRankHTML());rkPut()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-rko]');if(!b)return;const id=b.dataset.rko,was=document.querySelector('#dRank .rkI.on'),li=b.parentElement,y=li.getBoundingClientRect().top;
+ if(was){was.classList.remove('on');was.firstElementChild.setAttribute('aria-expanded','false');was.querySelector('.rkX')?.remove()}
+ RKO=was===li?'':id;rkPut();
+ // 위의 가게가 접혀도 누른 가게가 손가락 아래에 그대로 있게 한다.
+ const d=li.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy(0,d)
+});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkrec]');if(!b)return;const x=rkFind(b.dataset.rkrec);if(!x)return;if(!usCan()){toast('기록을 남기려면 로그인이 필요해요.');return}
+ if(!(RHNEAR.items||[]).some(y=>y.id===x.id))RHNEAR.items=[...(RHNEAR.items||[]),x];setMapNear(true);rhNearToRecord(x.id)});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest?.('[data-rkop]'))return;const o=rkSet();if(RKOP?.key===o.key){RKOP=null;rkDraw();return}
+ const mine=RKOP={key:o.key};rkDraw();const O=await Promise.all((o.L||[]).map(x=>ShopRate.facts(x).then(f=>[x.id,ShopRate.openNow(f.info&&f.info.o)]).catch(()=>[x.id,''])));
+ if(RKOP!==mine)return;mine.ids=new Set(O.filter(v=>v[1]==='영업 중').map(v=>v[0]));if(onDate())rkDraw()
+});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkc]');if(!b)return;RKC=b.dataset.rkc;RKO='';rkDraw();document.querySelector('.rkC [aria-pressed=true]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-dcal]'))return;const h=dHere(),C=dCourse().map(o=>o.x?.name||o.x?.n).filter(Boolean);openCalendar(null,null,false,{day:planToday(),title:(h.name+' 데이트').slice(0,60),place:C.slice(0,3).join(', ').slice(0,90)})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b){delete DTV[+b.dataset.dretry];dPaint()}});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dtab]');if(!b)return;DTAB=+b.dataset.dtab;const x=b.parentElement.scrollLeft;dPaint();const T=document.querySelector('.dsT');if(T){T.scrollLeft=x;const n=T.querySelector('[aria-pressed=true]');if(n){n.focus({preventScroll:true});T.scrollTo({left:n.offsetLeft-T.offsetLeft-T.clientWidth/2+n.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}});
 // 다음에 켤 때 바로 보이게 직접 고른 동네의 오늘 코스만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
 function dOneKeep(){
  const s=dSpot(),h=dHere();if(!s||h.src!=='area'||DPK.status!=='ok')return;
@@ -20420,9 +20445,11 @@ function dOneKeep(){
 // 켜지는 동안 누른 것은 화면이 준비되면 이어서 한다.
 function dBootTap(){
  const v=window.hcBootTap;if(v==null||$('gate')?.hidden===false||!$('uhome'))return;
- const b=document.querySelector(v==='loc'?'#dStart [data-dloc]':v==='area'?'#dStart [data-darea]':v==='course'?'#dToday .dPh button':'#dStart [data-dtab="'+(+v)+'"]');if(b){window.hcBootTap=null;b.click()}else if($('dStart')?.innerHTML&&v==='course')window.hcBootTap=null
+ const b=document.querySelector(v==='loc'?'#uhome [data-dloc]':v==='area'?'#uhome [data-darea]':'#dToday .dPh button');if(b){window.hcBootTap=null;b.click()}else if(v!=='loc'&&v!=='area'&&dHere().src==='start')window.hcBootTap=null
 }
-const dHeadName=h=>'<b>'+esc(h.name)+'</b><i aria-hidden="true"></i>';
+// 동네를 고르기 전에는 지금 둘러보는 동네의 이름을 적는다. 이름을 누르면 다른 동네를 고른다.
+const dHeadAt=h=>h.src==='start'?dStart()[0]:h.src==='geo'?'내 주변':h.name;
+const dHeadName=h=>'<b>'+esc(dHeadAt(h))+'</b><i aria-hidden="true"></i>';
 // 사진이 있는 우리 기록을 동그랗게 늘어놓는다. 누르면 그 기록이 열린다.
 function dStory(){const L=rhOf().filter(c=>RH.picsOf(c).length).slice(0,12);return L.length?'<ul class="dSt" aria-label="'+(pairOn()?'우리':'내')+' 기록"><li><button type="button" class="dAdd" data-uhrec aria-label="기록하기"><span>'+FPI.plus+'</span><small>기록하기</small></button></li>'+L.map(c=>'<li><button type="button" data-rhopen="'+esc(c.id)+'"><span>'+dShot(c)+'</span><small>'+esc(rhTitle(c))+'</small></button></li>').join('')+'</ul>':''}
 const dDays=()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<span class="uhL">우리 '+n.toLocaleString()+'일째</span>':''};
@@ -20461,7 +20488,7 @@ function dAreaDialog(){
  const cur=dSpot(),on=cur&&!cur.n?cur.sd+cur.sg:'';let sd=DAREA_SD||cur?.sd||'서울';if(!NAT.d[sd])sd=Object.keys(NAT.d)[0];
  const d=document.createElement('dialog');d.className='mwD tsD';d.setAttribute('aria-label','만날 동네 선택');
  d.innerHTML='<header><h2>'+(pairOn()?'어느 동네에서 만날까요?':'어느 동네로 갈까요?')+'</h2><button type="button" data-mwx aria-label="닫기">×</button></header>'+
-  '<div class="tsHot" role="group" aria-label="바로 선택"><button type="button" data-dloc>'+LOCI+'내 위치</button>'+DTOWNS.map((t,k)=>'<button type="button" data-dtown="'+k+'" aria-pressed="'+(cur?.n===t[0])+'">'+t[0]+'</button>').join('')+'</div><h3>다른 동네</h3><div class="tsAll">'+tsHTML(sd,on)+'</div><p class="tsN">내 위치는 누를 때만 확인하고 저장하지 않아요</p>';
+  '<div class="tsHot" role="group" aria-label="바로 선택"><button type="button" data-dloc>'+LOCI+'내 위치</button>'+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!cur?.by+'">중간 동네</button>':'')+DTOWNS.map((t,k)=>'<button type="button" data-dtown="'+k+'" aria-pressed="'+(cur?.n===t[0])+'">'+t[0]+'</button>').join('')+'</div><h3>다른 동네</h3><div class="tsAll">'+tsHTML(sd,on)+'</div><p class="tsN">내 위치는 누를 때만 확인하고 저장하지 않아요</p>';
  document.body.append(d);d.showModal();tsShow(d);
  d.addEventListener('click',e=>{
   if(e.target===d){if(e.clientY<d.getBoundingClientRect().top)d.close();return}
@@ -20470,7 +20497,7 @@ function dAreaDialog(){
   const g=e.target.closest('[data-dasg]');if(g){DAREA_SD=sd;store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg});if(['geo','map','pick'].includes(RHNEAR.src))Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',asked:false});d.close();Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});renderApt();scrollTo(0,0);
    if(rhNearOn()){Object.assign(RHNEAR,{asked:false,ll:null,src:'',name:'',centerName:'',items:[],sel:'',only:false,status:'idle',key:''});RHNEAR.seq++;rhCenterResolve();areaPillPaint()}
    return}
-  if(e.target.closest('[data-dloc],[data-dtown]'))d.close();
+  if(e.target.closest('[data-dloc],[data-dtown],[data-mw]'))d.close();
  });
  d.onclose=()=>d.remove();
 }
@@ -20611,13 +20638,12 @@ let DCF=false;
 const dTodayHTML=()=>DPK.status!=='loading'?dCard():DCF?'<p class="dMiss" role="status">'+esc(dHere().name)+' 하루 코스를 짜고 있어요</p>':'';
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt'))DCF=false;else{const b=e.target.closest?.('[data-dtown]');if(b)DCF=b.hasAttribute('data-dcf')}},true);
 function uriteoHome(){
- queueMicrotask(()=>{dLoad();dMapDraw();dBootTap();dLegFill();trLoad()});
+ queueMicrotask(()=>{dLoad();rkPut();dMapDraw();dBootTap();dLegFill();trLoad()});
  const h=dHere(),st=dStory();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
-  '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="동네 선택"'+(h.src==='start'?' hidden':'')+'>'+dHeadName(h)+'</button>'+
-   '<button type="button" data-dloc'+(h.src==='start'?'="card"':'')+'>'+LOCI+'내 주변</button>'+(h.src==='start'?'<button type="button" data-darea>동네 선택</button>':'')+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!dSpot()?.by+'">중간 동네</button>':'')+(st?'':'<button type="button" class="dAdd" data-uhrec aria-label="기록하기">'+FPI.plus+'기록하기</button>')+'</div>'+
-  '<div id="dStart">'+dStartHTML()+'</div>'+(dTopNow()?dTop():'')+(DCF?'<div id="dToday">'+dTodayHTML()+'</div>':'')+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+'<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+
+  '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button><button type="button" class="uhNear" data-dloc="'+(h.src==='start'?'card':'')+'">'+LOCI+'내 주변</button></div>'+
+  (dTopNow()?dTop():'')+(DCF?'<div id="dToday">'+dTodayHTML()+'</div>':'')+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+'<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+
   (DCF?'':'<div id="dToday">'+dTodayHTML()+'</div>')+st+
   '<section id="dMeal" aria-label="끼니 고르기">'+mealHTML()+'</section>'+
   '<div id="dRails">'+dRails()+'</div>'+
@@ -30053,20 +30079,26 @@ html[data-design] body #p-apt .rhNItem.rw .plTh{align-self:flex-start;width:88px
 html[data-design] body :is(main,dialog) .srMy .vF:not(#_):not(#__):not(#___){display:inline!important;margin:0!important;font-size:inherit!important;line-height:inherit!important}.vfB{font-size:17px}html[data-design] body #p-apt .rhNItem.rw{flex-wrap:wrap}html[data-design] body #p-apt .rhNItem.rw>.rwP:not(#_):not(#__):not(#___){order:3;flex:1 0 100%;display:flex;gap:4px;width:100%;height:148px;margin:10px 0 0;padding:0;border:0;border-radius:12px;overflow:hidden;background:#F3F1EF}.rwP>*{flex:1 1 0;min-width:0;height:100%}.rwP img{display:block;width:100%;height:100%;object-fit:cover}.rwP .dmPic{height:100%;border-radius:0}.rwP>.w{border-radius:0}.rwP>.w .dmPic{background:none}.rhNItem.rw .plTh.w{height:auto!important;background:none!important;border-radius:0!important}.rhNItem.rw .plTh.w :is(.dmPic,img){height:auto!important;background:none}.plTh .whole img{object-fit:contain}.rwP>.w img{object-fit:contain;object-position:left center}
 .rhNItem.rw .srMy{margin-top:4px;font-size:15px;line-height:22px;color:#344054}.vF{font-weight:700;color:#B93C1B}.vF.no{color:#475467}.fpAt small.vF{font-size:13px!important;font-weight:700!important;color:#B93C1B!important}.fpAt small.vF.no{color:#475467!important}.rhNPin.visited.no i{background:#667085}.srMy{display:block;margin-top:2px;font-size:14px;line-height:20px;font-weight:400;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rhNMain{min-width:0}
 .rkS{padding:18px 20px 0}html[data-design] body #p-apt #uhome #dStart:not(#_):not(#__){margin:0}html[data-design] body #p-apt #dStart .dSt0:not(#_):not(#__){padding-top:0}html[data-design] body #p-apt #dStart .dsT:not(#_):not(#__){margin-top:2px}html[data-design] body #p-apt #dRank{margin:0 0 28px}html[data-design] body #p-apt .rkS>h2:not(#_):not(#__):not(#___){margin:0;font-size:26px!important;line-height:34px!important;font-weight:800!important;letter-spacing:-.04em;color:#243048}
-.rkC{display:flex;gap:8px;margin:12px 0 16px}html[data-design] body #p-apt .rkC button:not(#_):not(#__):not(#___){width:auto;height:40px;min-height:40px!important;margin:0;padding:0 16px!important;border:0!important;border-radius:20px!important;background:#F4F3F1!important;color:#344054!important;font-size:15px!important;font-weight:600!important}html[data-design] body #p-apt .rkC button[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important;font-weight:700!important}
+.rkC{display:flex;align-items:center;gap:22px;margin:0 0 6px}html[data-design] body #p-apt .rkS{padding-top:6px}html[data-design] body #p-apt .rkC button:not(#_):not(#__):not(#___){position:relative;flex:none;width:auto;min-width:0!important;height:44px;min-height:44px!important;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:#667085!important;font-size:17px!important;font-weight:500!important;white-space:nowrap}html[data-design] body #p-apt .rkC [data-rkc][aria-pressed=true]:not(#_):not(#__):not(#___){color:#243048!important;font-weight:800!important}.rkC [data-rkc][aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:#243048}
+html[data-design] body #p-apt .rkC .rkOp:not(#_):not(#__):not(#___):not(#____){display:flex;align-items:center;gap:6px;height:36px;min-height:36px!important;margin-left:auto;padding:0 13px!important;border:1px solid #DDDAD6!important;border-radius:18px!important;background:#fff!important;color:#243048!important;font-size:14px!important;font-weight:600!important}.rkC .rkOp::before{content:"";width:7px;height:7px;border-radius:50%;background:#1F8A5B}html[data-design] body #p-apt .rkC .rkOp[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){border-color:#1A6249!important;background:#E4F1EA!important;color:#1A6249!important}
+html[data-design] body #p-apt #uhome .uhHead:not(#_):not(#__):not(#___):not(#____){justify-content:space-between;gap:12px;margin:0;padding:14px 20px 0;overflow:visible}html[data-design] body #p-apt #uhome .uhHead .uhWhere:not(#_):not(#__):not(#___):not(#____){display:flex;flex:0 1 auto;gap:8px;min-width:0!important;height:44px;padding:0!important;border:0!important;border-radius:0;background:none!important;color:#243048!important}html[data-design] body #p-apt #uhome .uhHead .uhWhere b:not(#_):not(#__):not(#___){overflow:hidden;font-size:24px!important;line-height:32px;font-weight:800;letter-spacing:-.03em;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt #uhome .uhHead .uhWhere i:not(#_):not(#__):not(#___){flex:none;width:9px;height:9px;margin:-4px 0 0;border:solid #243048;border-width:0 2px 2px 0}html[data-design] body #p-apt #uhome .uhHead .uhNear:not(#_):not(#__):not(#___):not(#____){flex:none;height:44px;padding:0!important;border:0!important;background:none!important;color:#475467!important;font-size:15px!important;font-weight:600}
 .rkL{margin:0;padding:0;list-style:none}.rkI{border-bottom:1px solid #EFEDEA}html[data-design] body #p-apt .rkI>button:not(#_):not(#__):not(#___){position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-height:0!important;margin:0;padding:16px 0!important;border:0!important;border-radius:0!important;background:none!important;color:#243048!important;text-align:left}html[data-design] body #p-apt .rkI.big>button:not(#_):not(#__):not(#___){display:block;padding-top:0!important}
 .rkT{display:block;flex:1;min-width:0}html[data-design] body #p-apt .rkT strong:not(#_):not(#__):not(#___){display:block;font-size:18px!important;line-height:26px!important;font-weight:700!important;letter-spacing:-.03em;color:#243048}html[data-design] body #p-apt .rkT small:not(#_):not(#__):not(#___){display:block;margin:0;font-size:14px!important;line-height:22px!important;color:#5C6577!important}
 .rkP{display:block;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;background:#F3F1EF}.rkP .dmPic{display:block;width:100%;height:100%;border-radius:0}.rkP img{display:block;width:100%;height:100%;object-fit:cover}.rkI.big .rkP{width:100%;height:auto;aspect-ratio:16/10;margin:0 0 12px;border-radius:16px}html[data-design] body #p-apt .rkI.big .rkT strong:not(#_):not(#__):not(#___){padding-right:64px;font-size:20px!important;line-height:28px!important}
 html[data-design] body #p-apt .rkI .srL{gap:0 8px;margin-top:4px;line-height:22px;color:#344054}html[data-design] body #p-apt .rkI .srL span:not(#_):not(#__):not(#___){font-size:15px!important;margin:0}.rkI .srL>span::before{content:none!important}html[data-design] body #p-apt .rkI .srL .srS.b:not(#_):not(#__):not(#___){font-size:17px!important;line-height:22px!important}html[data-design] body #p-apt .rkI.big .srL .srS.b:not(#_):not(#__):not(#___){position:absolute;right:0;bottom:auto;margin-top:-52px!important;font-size:22px!important;line-height:28px!important}
 html[data-design] body #p-apt .rkI .srO:not(#_):not(#__):not(#___){padding:0 8px;border-radius:6px;background:#E4F1EA;color:#1A6249;font-size:13px!important;line-height:22px;font-weight:700}.rkI .srMy{margin-top:4px;color:#344054}
+.rkR{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:8px}.rkR .rkP{width:112px;height:84px;border-radius:10px}@media(max-width:360px){.rkR .rkP{width:92px;height:69px}}.rkV{display:block;width:9px;height:9px;margin:2px 4px 4px 0;border:solid #98A2B3;border-width:0 2px 2px 0;transform:rotate(45deg)}.rkI.on .rkV{margin-top:7px;transform:rotate(225deg)}html[data-design] body #p-apt .rkI .srY:not(#_):not(#__):not(#___),html[data-design] body #p-apt .rkI .srQ:not(#_):not(#__):not(#___){font-size:15px!important;line-height:22px!important;color:#344054!important;white-space:normal}
+.rkX{padding:0 0 20px}.rkQ:empty{display:none}.rkQ{margin:0 0 16px;padding:14px 16px 6px;border-radius:12px;background:#F8F6F4}html[data-design] body #p-apt .rkQ h3:not(#_):not(#__):not(#___){margin:0 0 4px;font-size:15px!important;line-height:22px;font-weight:700;color:#243048}.rkQ a{display:block;padding:8px 0;border-top:1px solid #ECE8E4;color:#243048;text-decoration:none}.rkQ h3+a{border-top:0}.rkQ q{display:block;font-size:15px;line-height:22px}html[data-design] body #p-apt .rkQ small:not(#_):not(#__):not(#___){display:block;margin:2px 0 0;font-size:13px!important;line-height:18px!important;color:#667085!important}
+html[data-design] body #p-apt .rkX .plAc:not(#_):not(#__):not(#___){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:12px 0 8px}html[data-design] body #p-apt .rkX .plAc :is(a,button):not(#_):not(#__):not(#___){display:grid;justify-items:center;gap:6px;width:auto;min-width:0!important;min-height:64px!important;margin:0;padding:8px 0!important;border:0!important;border-radius:12px!important;background:none!important;color:#1F2A44!important;font-size:13px!important;font-weight:500!important;white-space:nowrap;text-decoration:none}html[data-design] body #p-apt .rkX .plAc .plHt:not(#_):not(#__):not(#___):not(#____):not(#_____){display:grid!important;justify-items:center;gap:6px!important;width:auto!important;height:auto!important;padding:8px 0!important;background:none!important;color:#1F2A44!important;font-size:13px!important}.rkX .plAc svg{width:24px!important;height:24px!important;fill:none;stroke:#1F2A44;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.rkX .plAc [aria-pressed=true] svg{fill:#C9431F;stroke:#C9431F}
 /* 고치면 안 되는 사진(공공누리 3유형)은 자르지 않고 온 모습으로 둔다. */.rkP.w{height:auto;border-radius:0;background:none}.rkP.w .dmPic{height:auto;background:none}.rkP.w img{height:auto;object-fit:contain}.rkI.big .rkP.w{aspect-ratio:auto;border-radius:0}.rkI.big .rkP.w img{max-height:340px;object-position:left center}
-.rkW i{display:block;height:92px;margin:0 0 16px;border-radius:12px;background:#F3F3F2}.rkW i:first-child{height:auto;aspect-ratio:16/10;border-radius:16px}html[data-design] body #p-apt .rkS .dAll:not(#_):not(#__):not(#___){margin:16px 0 0;width:100%}html[data-design] body #p-apt .rkS .dWhy:not(#_):not(#__):not(#___){margin:12px 0 0!important}
+.rkW i{display:block;height:92px;margin:0 0 16px;border-radius:12px;background:#F3F3F2}html[data-design] body #p-apt .rkS .dAll:not(#_):not(#__):not(#___){margin:16px 0 0;width:100%}html[data-design] body #p-apt .rkS .dWhy:not(#_):not(#__):not(#___){margin:12px 0 0!important}
 .srNo{font-style:normal;font-weight:800;color:#667085;margin-right:6px;font-variant-numeric:tabular-nums}
 .fpAt>.mGo{align-self:center;margin-left:auto}
 .trS0:empty{display:none}.trS0{margin-top:28px;padding:0 20px}html[data-design] body #p-apt .trS0>h2:not(#_):not(#__):not(#___){margin:0 0 8px!important;font-size:22px!important;font-weight:800;color:#243048}
 .trL{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:20px;margin:0;padding:0;list-style:none}.trL li{min-width:0}
 html[data-design] body #p-apt .trL :is(a,button):not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;width:100%;min-height:44px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:15px!important;font-weight:600;color:#243048!important;text-align:left;text-decoration:none!important}
 .trL i{flex:none;width:18px;font-style:normal;font-weight:800;color:#667085}.trL li:nth-child(-n+3) i{color:#B93C1B}.trL span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;overflow-wrap:anywhere}.trL em{flex:none;font-style:normal;font-size:13px;color:#667085}.trS{margin:4px 0 0;font-size:12px;line-height:18px;color:#667085}
+#bootOne .bhd{display:flex;align-items:center;justify-content:space-between;height:44px;margin:14px 20px 0}#gate #bootOne .bhd .bw{width:auto;padding:0;background:none;color:#243048;font-size:24px;line-height:32px;font-weight:800;letter-spacing:-.03em}#gate #bootOne .bhd .bn{width:auto;padding:0;background:none;color:#475467;font-size:15px;font-weight:600}#bootOne .bk2{height:54px}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){

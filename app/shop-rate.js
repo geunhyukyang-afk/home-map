@@ -70,6 +70,12 @@
     const a = us && us.n ? us.n * 5 : 0, b = v && v.rate != null ? v.n : 0;
     return a + b ? Math.round((a * (us ? us.avg : 0) * 20 + b * (v ? v.rate : 0) * 20 + 720) / (a + b + 10)) : null;
   };
+  // 한 줄 리뷰: 블로그 글에서 많이 나온 말 둘과, 있으면 아쉽다는 글까지. 좋은 말만 골라 적지 않는다. 수는 그 말이 나온 글의 수다. 글을 옮기지 않고 센 수만 적는다.
+  const SAID = { taste: '맛있어요', much: '푸짐해요', kind: '친절해요', again: '또 갈래요', mood: '분위기 좋아요', fresh: '신선해요', clean: '깔끔해요' };
+  function said(v) {
+    const s = v && v.say || {}, L = Object.keys(SAID).filter(k => s[k] > 1).sort((a, b) => s[b] - s[a]).slice(0, 2).map(k => SAID[k] + ' <b>' + s[k] + '</b>');
+    if (s.sorry > 0) L.push('아쉬워요 <b>' + s.sorry + '</b>'); return L.map(t => '<i>' + t + '</i>').join('');
+  }
   // 목록 한 줄: 가보니 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
   function line(us, v, f) {
     const L = [];
@@ -82,6 +88,7 @@
     if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     // 이용자가 전체 공개한 한 줄 평이 있으면 목록에서 바로 읽는다.
     if (us && us.n && us.say) L.push('<q class="srQ">' + esc(us.say) + '</q>');
+    else if (f && said(v)) L.push('<span class="srY">' + said(v) + '</span>');
     return L.join('');
   }
   // 사진 카드: 평점 한 줄, 그 아래 영업과 거리 한 줄.
@@ -122,7 +129,7 @@
     eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '60px' }) : { observe: load, unobserve() {} });
     (boxEl || root.document).querySelectorAll('[data-sr]:not([data-on])').forEach(el => { el.dataset.on = ''; eye.observe(el); });
   }
-  const CSS = '.srQ{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srL1 .srQ{display:none}.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS.b{color:#B93C1B}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
+  const CSS = '.srQ{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srL1 .srQ{display:none}.srL .srY{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577}.srL .srY::before{content:none!important}.srY i{font-style:normal;white-space:nowrap}.srY i{margin-right:10px}.srY b{font-weight:700;color:#243048}.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS.b{color:#B93C1B}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
   // 점수순: 점수가 높은 곳부터. 점수가 없는 곳은 뒤로 간다. 가까운 스물만 묻고, 순서는 저장하지 않는다.
   const score = (us, v) => { const p = points(us, v); return [p != null ? 1 : 0, p || 0, v ? v.n : 0]; };
   async function rank(list, get) {
@@ -133,5 +140,5 @@
   }
   // 어디쯤인지 짧게: 길 이름과 번호만.
   const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
-  return { rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, area, priceSay, openNow, CSS };
+  return { said, rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, area, priceSay, openNow, CSS };
 });
