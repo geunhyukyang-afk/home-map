@@ -6,7 +6,8 @@ const at=cid=>'couples/'+cid;
 const rows=q=>q.docs.map(d=>({id:d.id,data:d.data()}));
 const mineOf=(fdb,cid,kind,uid)=>fdb.collection(at(cid)+'/'+kind).where('uid','==',uid).get({source:'server'});
 // 새 공간에서는 공개 동의와 하트를 처음부터 다시 받는다.
-const fresh=c=>{const n={...c,ok:{}};delete n.like;return n};
+// 예전 체크인은 기기가 잰 좌표를 담고 있다. 내 위치를 상대에게 넘기지 않게 좌표를 뺀다. 지도에서 직접 찍은 자리는 그대로 둔다.
+const fresh=c=>{const n={...c,ok:{}};delete n.like;if(n.ck===true&&n.ps==='ll')for(const k of ['ps','lat','lng','ll'])delete n[k];return n};
 const union=(a,b)=>{const key=x=>typeof x==='string'?x:String(x?.id||JSON.stringify(x)),L=Array.isArray(a)?a:[],K=new Set(L.map(key));return L.concat((Array.isArray(b)?b:[]).filter(x=>!K.has(key(x))))};
 async function count(fdb,cid,uid){return (await mineOf(fdb,cid,'comments',uid)).size}
 // 연결: 새 공간에 들어가고, 옛 공간의 번호를 내 계정에만 적어 둔다. 옛 공간에서 나가지 않아 원본을 계속 읽을 수 있다.
@@ -39,7 +40,7 @@ async function one(fdb,from,to,uid,alive){
     await fdb.runTransaction(async tx=>{const r=fdb.doc(b+'/'+f),now=await tx.get(r);ok();tx.set(r,{...(now.exists?now.data():s.data()),list:union(now.data()?.list,s.data().list)})})
   }
   for(const c of notes){
-    ok();const to=fdb.doc(b+'/comments/'+c.id);if((await to.get({source:'server'})).exists)continue;
+    ok();const to=fdb.doc(b+'/comments/'+c.id),src=fdb.doc(a+'/comments/'+c.id);if((await to.get({source:'server'})).exists||!(await src.get({source:'server'})).exists)continue;
     const P=Array.isArray(c.data.pics)?c.data.pics.filter(x=>typeof x==='string'&&x):[];
     // 사진을 먼저 담고 글을 마지막에 담는다. 끊겨도 사진 빠진 기록이 보이지 않는다.
     for(let i=0;i<P.length;i+=4){
@@ -47,7 +48,10 @@ async function one(fdb,from,to,uid,alive){
       const w=fdb.batch();let k=0;for(const s of S)if(s.exists){w.set(fdb.doc(b+'/pics/'+s.id),{...s.data(),uid});k++}
       if(k)await w.commit()
     }
-    ok();await to.set(fresh(c.data));n++
+    ok();await to.set(fresh(c.data));
+    // 담는 사이에 지운 기록은 되살리지 않는다.
+    if(!(await src.get({source:'server'})).exists){const w=fdb.batch();w.delete(to);for(const x of P)w.delete(fdb.doc(b+'/pics/'+x));await w.commit();continue}
+    n++
   }
   const R=rows(await mineOf(fdb,from,'replies',uid)).filter(r=>ids.has(r.data.to));
   for(let i=0;i<R.length;i+=8){ok();const w=fdb.batch();for(const r of R.slice(i,i+8))w.set(fdb.doc(b+'/replies/'+r.id),r.data);await w.commit()}
@@ -69,6 +73,18 @@ async function run(fdb,{uid,to,alive}){
   }
   return n
 }
+// 옮긴 기록을 지우거나 고치면 옛 공간의 같은 원본도 지운다. 지웠다고 믿는 글과 사진이 남지 않게 한다.
+async function wipe(fdb,uid,olds,now,id,edit){
+  for(const [cid,v] of Object.entries(olds||{})){
+    // 아직 담는 중이면 고친 것만으로는 원본을 치우지 않는다. 댓글을 덜 담았을 수 있다.
+    if(cid===now||edit&&!v?.done)continue;
+    const a=at(cid),s=await fdb.doc(a+'/comments/'+id).get({source:'server'});if(!s.exists||s.data().uid!==uid)continue;
+    const R=(await fdb.collection(a+'/replies').where('to','==',id).get({source:'server'})).docs.map(d=>d.ref),P=(s.data().pics||[]).filter(x=>typeof x==='string'&&x).map(x=>fdb.doc(a+'/pics/'+x)),L=[...R,...P];
+    for(let i=0;i<L.length;i+=8){const w=fdb.batch();for(const r of L.slice(i,i+8))w.delete(r);await w.commit()}
+    await s.ref.delete()
+  }
+}
+async function wipeReply(fdb,olds,now,id){for(const cid of Object.keys(olds||{}))if(cid!==now)await fdb.doc(at(cid)+'/replies/'+id).delete()}
 // 탈퇴: 옛 공간에 남은 원본도 지우고 나온다.
 async function purge(fdb,uid,FV,now){
   const O=(await fdb.doc('users/'+uid).get({source:'server'})).data()?.olds||{};
@@ -81,6 +97,6 @@ async function purge(fdb,uid,FV,now){
     await fdb.doc(a).update({members:FV.arrayRemove(uid),['names.'+uid]:FV.delete(),code:FV.delete()})
   }
 }
-const API={count,join,run,purge,fresh,union};
+const API={count,join,run,wipe,wipeReply,purge,fresh,union};
 if(typeof module==='object'&&module.exports)module.exports=API;else root.HcCarry=API;
 })(typeof window==='object'?window:globalThis);
