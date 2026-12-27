@@ -34,7 +34,7 @@ test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌
   A.ok(!d.includes('PRO.wll') && !d.includes('PRO.work'), '숨긴 직장은 rhCenterSync만 거친다');
 });
 test('메뉴가 이어진다: 맛집에서 상대에게 보내기와 주변 집, 집에서 주변 맛집', () => {
-  const d = cut('function rhNearDetail(x){', 'function rhNearListHTML(){');
+  const d = cut('function plActs(x,ph){', 'function rhNearListHTML(){');
   A.ok(d.includes('data-dshare="') && d.includes('data-dhomes="') && d.includes('data-rhnrec="'));
   A.ok(html.includes("window.X_houseBox(a)+eatNear(a)"));
   A.ok(html.includes("homesAround([x.lat,x.lng],x.name)"));
