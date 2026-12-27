@@ -206,7 +206,7 @@ test('개인 정보를 코드에 박아 넣지 않는다(누가 쓰든 같은 �
   A.equal(src.includes('document.'), false);
 });
 
-test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카드·안내문·버전 v105.583', () => {
+test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카드·안내문·버전', () => {
   A.ok(html.includes('<script src="benefits.js"></script>'));
   A.ok(html.includes('benEntryHTML()') && html.includes('${benEntryHTML()}</section>'));
   A.ok(html.includes('내 절세·혜택 자동 찾기') && html.includes('비교하기 ›'));
@@ -224,8 +224,8 @@ test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카�
   A.ok(html.includes('localStorage.setItem(BENXKEY'), '빠른 토글은 이 기기에만 저장');
   A.ok(sw.includes("'benefits.js'"));
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(v.startsWith('v105.583.') && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.583');
+  A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
   // 기존 v105.580 기능·로고 유지
   A.ok(html.includes('function rhStoryView()') && html.includes('record-hub.js'));
   A.ok(sw.includes('icon-192-brand-v66.png'));

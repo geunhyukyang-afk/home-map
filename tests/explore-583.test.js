@@ -116,12 +116,19 @@ test('화면 확인: 내 기록 카드에 🔒 비공개 / 🌐 공개 배지, �
   A.ok(html.includes('kws.map(k=>\'<span class="rhKwPill">\'+esc(k)+\'</span>\')'), '기록 카드·실후기 카드에 키워드 알약');
 });
 
-test('화면 확인: v105.580·v105.582·로고 유지 및 판 번호 v105.583', () => {
+test('화면 확인: v105.580·v105.582·로고 유지 및 판 번호', () => {
   A.ok(html.includes('rhNearCatsHTML') && html.includes('rhNearDetail') && html.includes('rhNearPinsHTML'));
   A.ok(html.includes('benEntryHTML()') && sw.includes("'benefits.js'"));
   A.ok(html.includes('icon-192-brand-v66.png') && sw.includes('icon-192-brand-v66.png'));
   A.ok(sw.includes("'record-hub.js'"));
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(/^v105\.583\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.583');
+  A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
+});
+
+test('다른 커플이 읽을 자리가 생기기 전에는 공개 단추, 공개 표시, 실후기 칸을 보이지 않는다', () => {
+  A.ok(html.includes('const RHPUB=false;'));
+  A.ok(html.includes("const rhVisTogHTML=d=>{if(!RHPUB)return '';"));
+  A.ok(/function rhRealRevHTML\(place\)\{\s*if\(!RHPUB\)return '';/.test(html));
+  A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로") && !html.includes('const visB=(me&&c.uid===me)'));
 });
