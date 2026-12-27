@@ -251,8 +251,8 @@ test('화면 확인: 가짜 만화 창문 예시 카드 제거 · 하위 탭 4�
   A.ok(html.includes('function rhStoryView()') && html.includes('function rhFolderView()') && html.includes('function rhDatesView()'));
   A.ok(html.includes("data-rhseg=\"'+k+'\""));
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(v.startsWith('v105.579.') && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.579');
+  A.ok(v.startsWith('v105.580.') && html.includes("const installed='" + v + "'"));
+  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.580');
 });
 
 test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한눈 평가) · 링크 붙여넣기 · 지도 ★ 내 기록 · 기념일', () => {

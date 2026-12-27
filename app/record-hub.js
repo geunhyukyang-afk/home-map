@@ -1,4 +1,4 @@
-// app/record-hub.js — 「기록」 탭 순수 로직 (v105.579)
+// app/record-hub.js — 「기록」 탭 순수 로직 (v105.580: 주변 탐색 반경·거리·카카오 결과 정리 추가)
 // 폴더 · 장소 링크 파서 · 기념일 D-day · 타임라인 묶음 · 사진 콜라주 · 4항목 평가 · 취향 TOP3 · 기록 배지 Lv.1~7
 // 화면(app/index.html)이 그리기만 하면 되도록 여기서는 계산만 한다. 브라우저에서는 window.RecordHub, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
@@ -446,8 +446,95 @@
   }
   function badgeLevel(lv) { return BADGES.find(b => b.lv === lv) || BADGES[0]; }
 
+
+  // ── v105.580 주변 탐색: 카카오 로컬 카테고리 검색(FD6 맛집 · CE7 카페 · AG2 부동산) ──
+  const NEAR_RADII = [200, 500, 1000, 2000, 5000];
+  const NEAR_CATS = [
+    { id: 'all', name: '전체', code: '' },
+    { id: 'food', name: '맛집', code: 'FD6' },
+    { id: 'cafe', name: '카페', code: 'CE7' },
+    { id: 'estate', name: '부동산', code: 'AG2' }
+  ];
+  const NEAR_CODE = { food: 'FD6', cafe: 'CE7', estate: 'AG2' };
+  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', estate: '#243048' };
+  const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', estate: '부동산' };
+  function fmtDist(m) {
+    const n = +m;
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n < 1000) return Math.max(1, Math.round(n)) + 'm';
+    const km = n / 1000;
+    return (km >= 10 ? Math.round(km) : Math.round(km * 10) / 10) + 'km';
+  }
+  function radiusIndex(r) {
+    const n = +r; let best = 0, d = Infinity;
+    NEAR_RADII.forEach((x, i) => { const dd = Math.abs(x - n); if (dd < d) { d = dd; best = i; } });
+    return best;
+  }
+  function radiusLabel(r) { return fmtDist(NEAR_RADII[radiusIndex(r)]); }
+  function radiusStep(r, dir) {
+    const i = Math.max(0, Math.min(NEAR_RADII.length - 1, radiusIndex(r) + (dir < 0 ? -1 : 1)));
+    return NEAR_RADII[i];
+  }
+  function catCodeOf(id) { return NEAR_CODE[id] || ''; }
+  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : code === 'AG2' ? 'estate' : ''; }
+  function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : NEAR_CATS[0].name; }
+  function catColor(group) { return NEAR_COLOR[group] || '#C9431F'; }
+  function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
+  function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
+  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', 'AG2'] : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
+  function crowMeters(a, b) {
+    const R = 6371000, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLn = (b[1] - a[1]) * rad;
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLn / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  // 카카오 categorySearch 결과를 화면에서 쓰는 모양으로 바꾼다. 없는 값은 지어내지 않는다.
+  function nearFromKakao(x, center, code) {
+    if (!x || typeof x !== 'object') return null;
+    const id = String(x.id || '');
+    if (!/^\d{3,15}$/.test(id)) return null;
+    const la = +x.y, ln = +x.x;
+    if (!inKorea(la, ln)) return null;
+    let dist = +x.distance;
+    if (!Number.isFinite(dist) || dist <= 0) dist = center ? crowMeters(center, [la, ln]) : NaN;
+    const cat = String(x.category_name || '').trim().slice(0, 60);
+    const parts = cat.split('>').map(t => t.trim()).filter(Boolean);
+    let url = safeUrl(x.place_url || '');
+    if (/^http:\/\//i.test(url)) url = 'https://' + url.slice(7);
+    const group = catOfCode(code || x.category_group_code || '') || catOfCode(x.category_group_code || '') || 'food';
+    return {
+      id,
+      name: String(x.place_name || '').trim().slice(0, 80) || '장소',
+      cat, catShort: parts.length ? parts[parts.length - 1].slice(0, 24) : '',
+      addr: String(x.road_address_name || x.address_name || '').trim().slice(0, 120),
+      phone: String(x.phone || '').trim().slice(0, 24),
+      url, lat: la, lng: ln, dist: Number.isFinite(dist) ? Math.round(dist) : 0,
+      group
+    };
+  }
+  function nearSort(list) {
+    return (Array.isArray(list) ? list : []).slice().sort((a, b) => (+a.dist || 0) - (+b.dist || 0) || String(a.name || '').localeCompare(String(b.name || '')));
+  }
+  function nearMerge(groups) {
+    const seen = new Set(), out = [];
+    for (const L of (Array.isArray(groups) ? groups : [])) for (const x of (Array.isArray(L) ? L : [])) {
+      if (!x || !x.id || seen.has(x.id)) continue;
+      seen.add(x.id); out.push(x);
+    }
+    return nearSort(out);
+  }
+  function nearKakaoUrl(x) {
+    if (!x) return '';
+    if (safeUrl(x.url)) return safeUrl(x.url);
+    const la = num(x.lat), ln = num(x.lng);
+    if (inKorea(la, ln)) return 'https://map.kakao.com/link/map/' + encodeURIComponent(String(x.name || '장소').replace(/[,/]/g, ' ').slice(0, 60)) + ',' + la + ',' + ln;
+    return '';
+  }
+
   return {
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
+    NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
+    fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
+    nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
