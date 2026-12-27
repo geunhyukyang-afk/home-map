@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.651.cee1ff8d58c9';
+  const installed='v105.652.1adf69c93652';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -4134,6 +4134,7 @@ window.alert=m=>{
     <div id="x-week-top"></div>
     <div id="weekPick"></div>
     <div id="mustw"></div>
+    <div id="weekAsk"></div>
     <details id="wkFold" open><summary>주간 달력</summary><div class="wk"><button class="nav" id="prev" aria-label="이전 주">‹</button><b id="range"></b><button class="nav" id="next" aria-label="다음 주">›</button></div>
     <div class="days" id="days"></div></details>
     <div class="hero" id="hero"></div>
@@ -4716,15 +4717,20 @@ const APKIND={'':'모든 종류',min:'민영 분양',pub:'공공 분양',rent:'�
 const RENTK={jeon:'전세',wol:'월세'},rentPick=()=>APW.kind==='rent'||!!RENTK[APW.kind];
 const apKind=x=>x.cat==='임대'?'rent':x.cat==='무순위'?'left':/공공/.test(x.ty)?'pub':'min';
 const apIs=x=>!APW.kind||(RENTK[APW.kind]?x.cat==='임대'&&x.kind===RENTK[APW.kind]:apKind(x)===APW.kind);
-const apNear=x=>APW.all?null:noticeNear(x);
+// 매매와 전월세에서 마지막으로 고른 시도. 청약에서 따로 고르기 전에는 이 지역을 이어서 보인다. 빈칸이면 홈에서 고른 지역을 그대로 쓴다.
+const apSd=()=>{if(APW.all||!NAT)return '';const s=estArea();return NAT.d[s]&&s!==pickedSd()&&(estPick||!AF.rg.length&&!NATSEL.length)?s:''};
+const apAll=()=>APW.all||estPick==='전국';
+const apPlace=()=>apAll()?'':apSd()||areaName();
+window.X_apFollow=()=>{if(APW.all){APW.all=false;store.set('hc-apw',APW)}};
+const apNear=x=>apAll()?null:noticeNear(x);
 // 고른 지역과 종류에 드는지, 예산을 넘지 않는지. 내가 표시한 공고는 늘 보인다.
 const apWhere=x=>monthMark(x)||apNear(x)!==false&&apIs(x);
 const apPick=x=>monthMark(x)||apWhere(x)&&!(APW.fit&&noticeFits(x)===false);
-const weekBar=()=>'<div class="pickBar" role="group" aria-label="선택">'+[['aparea',!APW.all&&areaName()||'전국'],['apkind',APW.kind?APKIND[APW.kind]:'종류']].map(([k,t])=>'<button type="button" data-hd="'+k+'" aria-haspopup="dialog"><span>'+esc(t)+'</span></button>').join('')+(PRO&&knowsCash()&&!rentPick()?'<button type="button" class="pickTog" data-apfit aria-pressed="'+!!APW.fit+'">예산 내</button>':'')+'</div>';
+const weekBar=()=>'<div class="pickBar" role="group" aria-label="선택">'+[['aparea',apPlace()||'전국'],['apkind',APW.kind?APKIND[APW.kind]:'종류']].map(([k,t])=>'<button type="button" data-hd="'+k+'" aria-haspopup="dialog"><span>'+esc(t)+'</span></button>').join('')+(PRO&&knowsCash()&&!rentPick()?'<button type="button" class="pickTog" data-apfit aria-pressed="'+!!APW.fit+'">예산 내</button>':'')+'</div>';
 const apArea=()=>{
  if(!NAT){natInit().then(ok=>ok&&hdNow==='aparea'&&drawHD());return '<p role="status">지역을 불러오고 있어요.</p>'}
  const near=[['home','사는 곳 근처'],['work','직장 근처']].map(([k,t])=>[k,t,areaNear(k)]).filter(x=>x[2].length);
- return '<div class="areaPick areaIn"><button type="button" data-apall aria-pressed="'+(APW.all||!areaName())+'"><b>전국</b></button>'+near.map(([k,t,L])=>'<button type="button" data-near="'+k+'"><b>'+t+'</b><small>'+esc(areaLabel(L[0]).split(' ').at(-1))+(L.length>1?' 외 '+(L.length-1)+'곳':'')+'</small></button>').join('')+areaList('','apt').map(x=>'<button type="button" data-setrg="'+esc(x.name)+'" aria-pressed="'+(!APW.all&&AF.rg.includes(x.name))+'"><b>'+esc(x.name)+'</b></button>').join('')+'</div>'
+ return '<div class="areaPick areaIn"><button type="button" data-apall aria-pressed="'+!apPlace()+'"><b>전국</b></button>'+near.map(([k,t,L])=>'<button type="button" data-near="'+k+'"><b>'+t+'</b><small>'+esc(areaLabel(L[0]).split(' ').at(-1))+(L.length>1?' 외 '+(L.length-1)+'곳':'')+'</small></button>').join('')+areaList('','apt').map(x=>'<button type="button" data-setrg="'+esc(x.name)+'" aria-pressed="'+(!apAll()&&(apSd()?apSd()===x.name:AF.rg.includes(x.name)))+'"><b>'+esc(x.name)+'</b></button>').join('')+'</div>'
 };
 const apKinds=()=>'<div class="hdKinds">'+Object.entries(APKIND).map(([k,t])=>'<button type="button" data-apkind="'+k+'" aria-pressed="'+(APW.kind===k)+'">'+t+'</button>').join('')+'</div>';
 // 전체 공고의 나머지 조건: 모아 볼 것, 순서, 보기 방식
@@ -4741,7 +4747,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.apkind!==undefined)APW.kind=b.dataset.apkind;else if(b.dataset.apall!==undefined)APW.all=true;else APW.fit=!APW.fit;
  $('homeDlg')?.close();apDraw();if(b.dataset.apfit!==undefined||b.dataset.apout!==undefined)document.querySelector('#p-'+tab+' [data-apfit]')?.focus({preventScroll:true})
 });
-function renderWeek(){batch(weekNow)}
+function renderWeek(){batch(()=>{monthDraw();weekNow()})}
 // 이번 주가 비었을 때 바로 이어 볼 다음 접수 하나. 지금 고른 지역, 종류, 예산에 드는 공고만 본다.
 function nextEntry(pass){
  // 맞는 공고가 없으면 예산만 넘는 공고, 그다음 다른 지역 순서로 넓히고 무엇이 다른지 함께 적는다.
@@ -4750,7 +4756,8 @@ function nextEntry(pass){
   for(const x of D){if(outC(x)||!ok(x))continue;for(const [k,a] of x.s||[])if(entryEvent(k)&&a>TODAY&&(!n||a<n.a))n={x,a,say:say(x)}}
   if(n)break
  }
- if(!n)return '';
+ // 위 목록에 이미 나온 공고는 한 번 더 적지 않는다.
+ if(!n||document.querySelector('#mustw .mcRow[data-open="'+CSS.escape(n.x.id)+'"]'))return '';
  const left=Math.round((P(n.a)-P(TODAY))/864e5);
  return '<button type="button" class="peerPick nextEntry" data-open="'+esc(n.x.id)+'"><span>다음 접수 '+mdK(P(n.a))+'<small>'+esc(n.x.t)+' · '+(n.say?esc(n.say)+' · ':'')+left+'일 남음</small></span><i>보기</i></button>'
 }
@@ -4785,8 +4792,8 @@ const monthKey=n=>{const d=new Date(now.getFullYear(),now.getMonth()+n,1);return
 const stepSay=(k,end='')=>(entryEvent(k)&&!/접수$/.test(k)?k+' 접수':k)+(end?' '+end:'');
 // 고른 지역에 있는 공고인지. 지역을 고르지 않았거나 공고의 시군구를 모르면 null.
 function noticeNear(x){
- if(!NAT||!AF.rg.length&&!NATSEL.length)return null;
- const want=natWant(),L=x.sg?[x.sg]:String(x.reg).split('·').flatMap(r=>window.X_areaCodes(r.trim()).flatMap(v=>v.sgs));
+ const sd=apSd();if(!NAT||!sd&&!AF.rg.length&&!NATSEL.length)return null;
+ const want=sd?new Set(Object.keys(NAT.d[sd].sg)):natWant(),L=x.sg?[x.sg]:String(x.reg).split('·').flatMap(r=>window.X_areaCodes(r.trim()).flatMap(v=>v.sgs));
  return L.length?L.some(c=>want.has(c)):null
 }
 // 분양가가 예산 안인지. 임대, 분양가 미정, 모은 돈을 모르는 때는 null.
@@ -4823,12 +4830,14 @@ const monthNear=(L,mine)=>{
   seen.add(e.x.id);return true
  })
 };
+// 주택형 가운데 가장 싼 것 하나의 값과 넓이. 값은 그 주택형의 가장 비싼 층 분양가다. 임대와 분양가 미정은 없다.
+const apLow=x=>x.cat==='임대'?null:(x.price||[]).map(p=>({P:eok(p[1]),ar:p[2]?.[0]||area(p[0])})).filter(p=>p.P).sort((a,b)=>a.P-b.P).map((p,i,L)=>({...p,more:L.length>1}))[0]||null;
 const monthRow=e=>{
- const ok=noticeFits(e.x),fit=ok&&downSure(e.x),tag=fit?fitOwn(e.x)?null:['예산 내',e.open?'on':'']:ok&&(APW.fit||monthScope()==='fit')?['확인 필요','']:e.open?['오늘 접수','on']:null;
- return `<button type="button" class="mcRow" data-open="${esc(e.x.id)}"><span class="mcBody"><b>${esc(e.x.t)}</b><small>${esc(e.lab)}${e.till?' · '+P(e.till).getDate()+'일까지':''} · ${esc(e.x.reg)}</small></span>${tag?`<em class="${tag[1]}">${tag[0]}</em>`:''}</button>`
+ const low=apLow(e.x),ok=noticeFits(e.x),fit=ok&&downSure(e.x),tag=fit?fitOwn(e.x)?null:['예산 내',e.open?'on':'']:ok&&(APW.fit||monthScope()==='fit')?['확인 필요','']:e.open&&!low?['오늘 접수','on']:null;
+ return `<button type="button" class="mcRow" data-open="${esc(e.x.id)}"><span class="mcBody"><b>${esc(e.x.t)}</b><small>${esc(e.lab)}${e.till?' · '+P(e.till).getDate()+'일까지':''} · ${esc(e.x.reg)}</small></span>${low?`<span class="mcPay"><b>${kr(low.P)}${low.more?'부터':''}</b><small>${tag?`<i>${tag[0]}</i>`:''}${low.ar?'전용 '+arT(low.ar):''}</small></span>`:tag?`<em class="${tag[1]}">${tag[0]}</em>`:''}</button>`
 };
 // 날짜는 같은 모양으로 적고, '오늘'은 그날 묶음 머리에 한 번만 붙인다.
-const mcDayHead=day=>`<div class="mcDate" role="heading" aria-level="3">${mdK(P(day))}${day===TODAY?'<span class="todayMark">오늘</span>':day===K(new Date(P(TODAY).getTime()+864e5))?'<span class="todayMark">내일</span>':''}</div>`;
+const mcDayHead=day=>`<div class="mcDate" role="heading" aria-level="3">${mdK(P(day))}${day===TODAY?'<span class="todayMark">오늘</span>':day===K(new Date(P(TODAY).getTime()+864e5))?'<span class="todayMark">내일</span>':`<span class="dayLeft">${Math.round((P(day)-P(TODAY))/864e5)}일 뒤</span>`}</div>`;
 const mcDays=L=>{let at='';return L.map(e=>{const h=e.day!==at?mcDayHead(e.day):'';at=e.day;return h+monthRow(e)}).join('')};
 const monthTitle=n=>n?Number(monthKey(n).slice(5))+'월 주요 일정':'다가오는 청약 일정';
 const monthLast=()=>{const m=D.flatMap(x=>(x.s||[]).flatMap(e=>e.slice(1))).sort().pop()||TODAY,[y,k]=m.split('-').map(Number);return Math.max(0,(y-now.getFullYear())*12+k-1-now.getMonth())};
@@ -4840,12 +4849,12 @@ const rentNone=()=>{
 };
 function monthHTML(){
  return batch(()=>{
-  const all=monthEvents(monthKey(MONTHAT)).filter(e=>apIs(e.x)),L=monthNear(all,monthMine()),n=3;
-  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}${APW.fit&&PRO&&knowsCash()&&!guessOn()&&ownAsk()&&L.length?' <small>집이 없을 때 계산</small>':''}</h3></div>${L.length?mcDays(L.slice(0,n)):`<p>${rentPick()?rentNone():all.length?'조건에 맞는 일정 없음':'아직 나온 일정이 없어요'}</p>`}${all.length?`<button type="button" class="mcAll" data-month-all>일정 ${all.length}건 모두 보기</button>`:''}</section>`
+  const all=monthEvents(monthKey(MONTHAT)).filter(e=>apIs(e.x)),L=monthNear(all,monthMine()),n=3,near=all.filter(e=>apNear(e.x)!==false),out=!L.length&&!rentPick()&&apPlace()&&!near.some(e=>e.enter)?monthNear(all,x=>!outC(x)&&!(APW.fit&&noticeFits(x)===false)).slice(0,n):[];
+  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}${APW.fit&&PRO&&knowsCash()&&!guessOn()&&ownAsk()&&L.length?' <small>집이 없을 때 계산</small>':''}</h3></div>${L.some(e=>apLow(e.x))||out.some(e=>apLow(e.x))?'<small class="mcSrc">주택형별 최고 분양가 · 청약홈'+(APPLYAT?' '+APPLYAT:'')+'</small>':''}${L.length?mcDays(L.slice(0,n)):`<p>${rentPick()?rentNone():out.length?esc(apPlace())+'에는 접수할 청약이 없어요':all.length?'조건에 맞는 일정 없음':'아직 나온 일정이 없어요'}</p>`+(out.length?'<h4 class="mcOut">다른 지역</h4>'+mcDays(out):'')}${all.length?`<button type="button" class="mcAll" data-month-all>${near.length&&apPlace()?esc(apPlace())+' ':''}일정 ${(near.length||all.length)}건 모두 보기</button>`:''}</section>`
  })
 }
 // 모두 보기의 갈래. 지역이나 돈을 모르면 그 갈래는 내지 않는다.
-const monthScopes=()=>[...(NAT&&!APW.all&&(AF.rg.length||NATSEL.length)?[['area','고른 지역']]:[]),...(PRO&&knowsCash()&&!guessOn()&&!rentPick()?[['fit','예산 내']]:[]),['all','전체']];
+const monthScopes=()=>[...(NAT&&apPlace()?[['area',apPlace()]]:[]),...(PRO&&knowsCash()&&!guessOn()&&!rentPick()?[['fit','예산 내']]:[]),['all','전체']];
 const monthScope=()=>{const S=monthScopes();return S.some(([k])=>k===MONTHSC)?MONTHSC:S[0][0]==='area'?'area':'all'};
 function monthPage(){
  return batch(()=>{
@@ -6810,7 +6819,7 @@ async function showTight(){
 document.addEventListener('click',e=>{
  const h=e.target.closest?.('[data-tight-home]');if(h){const a=APT.find(x=>x.id===h.dataset.tightHome);mine.close();if(a)setTimeout(()=>openHome(a),60);return}
  const b=e.target.closest?.('[data-setrg]');if(!b)return;
- AF.rg=[b.dataset.setrg];NATSEL=[];store.set('hc-nat-auto',1);store.set('hc-nat',NATSEL);TOPIDS=[];store.set('hc-af',AF);if(mine.open)mine.close();
+ AF.rg=[b.dataset.setrg];NATSEL=[];X_estSet(NAT?.d[b.dataset.setrg]?b.dataset.setrg:'');store.set('hc-nat-auto',1);store.set('hc-nat',NATSEL);TOPIDS=[];store.set('hc-af',AF);if(mine.open)mine.close();
  if(tab==='week'||tab==='all'){APW.all=false;natAuto();apDraw();return}
  if(tab==='apt'&&AVW==='map'){mapPicked();natAuto();render();scrollTo(0,0);return}
  tab='apt';AVW='list';ASEG='';store.set('hc-tab',tab);store.set('hc-avw',AVW);natAuto();render();homeHeadTop()
@@ -6993,7 +7002,8 @@ function coachNow(){
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력하세요.'};
  if(v==='talk')return null;
  if(v==='find')return {t:'동네, 역, 단지 이름에 "3억 이하"처럼 조건을 붙여도 돼요.'};
- if(v==='week'||v==='all')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'내 소득과 비교하기',b:'입력하기',act:PRO?'data-myed="s0"':'data-start-home'};
+ if(v==='all')return null;
+ if(v==='week')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'내 소득과 비교하기',b:'입력하기',act:PRO?'data-myed="s0"':'data-start-home'};
  if(v==='ben')return PRO?{t:'집 살 때 쓰는 혜택부터 확인해 보세요.'}:{t:'조건을 입력하면 받을 수 있는 혜택이 나와요.'};
  if(v==='plan'&&!knowsCash())return {t:'모은 돈을 입력하면 언제 얼마까지 살 수 있는지 나와요.'};
  if(v==='plan')return {t:Number.isFinite(afterSet().live)?'집값이나 더 갚을 돈을 바꿔 비교해 보세요.':'생활비를 실제 금액으로 바꾸면 남는 돈이 정확해져요.'};
@@ -7029,7 +7039,8 @@ function budLine(){
  return budSay.why+'을 고쳐 예산이 '+n(budSay.from)+'에서 '+n(to)+'으로 바뀌었어요.'
 }
 function coach(){
- const box=$('coach');if(!box)return;
+ // 청약은 일정부터 보이고, 소득을 넣으라는 안내는 그 아래에 둔다.
+ const low=tab==='week'&&$('weekAsk'),box=low||$('coach');if(!box)return;for(const id of ['coach','weekAsk'])if($(id)&&$(id)!==box)$(id).innerHTML='';
  const home=tab==='apt'&&AVW==='list'&&ASEG!=='fav';
  document.body.classList.toggle('askShown',home&&!firstRun()&&askHeld()&&!guideFold());
  if(home||firstRun()||editPro||!window.hcOwnsDevice?.()||!$('gate')?.hidden){box.innerHTML='';document.body.classList.remove('coachFold');return}
@@ -9151,7 +9162,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.651';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.652';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18091,7 +18102,7 @@ const hotRow=(r,kind)=>{const t=r[8],d=s=>s.split('.').slice(1).map(Number).join
 // 목록에서 직접 고른 지역, 홈에서 고른 지역, 지난번 지역, 데이트에서 고른 동네의 시도 순서다.
 let estPick='',estBase='';
 function estArea(){const p=pickedSd();if(p!==estBase){estBase=p;estPick=''}return estPick||p||store.get('hc-est-at','')||(typeof dSpot==='function'?dSpot()?.sd:'')||''}
-window.X_estArea=estArea;window.X_estSet=v=>{estBase=pickedSd();estPick=String(v||'');store.set('hc-est-at',estPick)};
+window.X_estArea=estArea;window.X_estSet=v=>{estBase=pickedSd();estPick=String(v||'');store.set('hc-est-at',estPick);window.X_apFollow?.()};
 function homeSales(){
  const box=h=>'<section class="rankBox homeSale" data-rank-box="home">'+h+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h2>새로 신고된 실거래</h2><p class="nt rankWait">불러오는 중이에요.</p>')}
@@ -26789,10 +26800,10 @@ html[data-design] body #p-apt #firstHome .guide details li button{display:flex;a
 html[data-design] body #p-apt #firstHome .guide.fold.fold .go.go{flex:1;display:block;text-align:left;min-height:56px;padding:6px 0;background:none!important;box-shadow:none!important;border:0!important}.guide.fold .go small{display:block;font-size:13px;font-weight:600}.guide.fold .go b{font-size:18px}
 .coach{display:flex;align-items:center;gap:6px;min-height:52px;margin:12px 0 2px;padding:4px 4px 4px 14px;border-radius:12px;background:#fff;border-left:4px solid var(--brand)}
 .coach.coach{flex-wrap:wrap;row-gap:2px;padding-block:8px 4px}.coach .coachAct{display:flex;align-items:center;gap:6px;margin-left:auto}.coach span{flex:1 1 6.5em;min-width:min-content;font-size:15px;font-weight:600;line-height:1.4;color:#243048;word-break:keep-all}
-html[data-design] body #coach button{border:0!important;box-shadow:none!important;background:none!important;min-height:44px;font-weight:700;font-size:15px;white-space:nowrap;padding:0 10px;flex:none}
-html[data-design] body #coach .coach button:not(.fold){background:var(--brand-soft)!important;color:var(--brand-ink)!important;border-radius:12px}
-html[data-design] body #coach :is(.fold,.coachOpen){color:#667085!important;font-weight:600}
-#coach .coachOpen{display:block;margin:4px -6px -6px auto}
+html[data-design] body :is(#coach,#weekAsk) button{border:0!important;box-shadow:none!important;background:none!important;min-height:44px;font-weight:700;font-size:15px;white-space:nowrap;padding:0 10px;flex:none}
+html[data-design] body :is(#coach,#weekAsk) .coach button:not(.fold){background:var(--brand-soft)!important;color:var(--brand-ink)!important;border-radius:12px}
+html[data-design] body :is(#coach,#weekAsk) :is(.fold,.coachOpen){color:#667085!important;font-weight:600}
+:is(#coach,#weekAsk) .coachOpen{display:block;margin:4px -6px -6px auto}
 main.wrap>#peerNote{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--edge-card,#eee);border-radius:12px;background:#fff;color:#243048;font-size:15px;font-weight:650;line-height:1.45;text-align:left;word-break:keep-all}
 main.wrap>#peerNote::after{content:"확인";margin-left:auto;flex:none;color:var(--sub);font-weight:600}
 body.askShown main.wrap>#pendingNote.pendingChip.pendingChip:not([hidden]){display:none!important}
@@ -29159,7 +29170,7 @@ html[data-design] body #p-apt .ownAsk:not(#_):not(#__):not(#___):not(#____){marg
 html[data-design] body #p-apt .ownAsk>div:not(#_):not(#__):not(#___):not(#____){margin:0!important;gap:8px!important}
 html[data-design] body #p-apt .topFold,footer:not(#_):not(#__):not(#___):not(#____){border-color:#ECEAE8!important}
 html[data-design] body #p-apt .areaPick :is(.areaAllGo,.areaCond) b:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-weight:600!important}
-html[data-design] body #coach .coach:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;box-shadow:none!important}html[data-design] body #coach .coach button:not(#_):not(#__):not(#___):not(#____){background:transparent!important;border:0!important;box-shadow:none!important;color:#243048!important}html[data-design] body #coach .coach button:last-child:not(#_):not(#__):not(#___):not(#____){color:#667085!important}
+html[data-design] body :is(#coach,#weekAsk) .coach:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;box-shadow:none!important}html[data-design] body :is(#coach,#weekAsk) .coach button:not(#_):not(#__):not(#___):not(#____){background:transparent!important;border:0!important;box-shadow:none!important;color:#243048!important}html[data-design] body :is(#coach,#weekAsk) .coach button:last-child:not(#_):not(#__):not(#___):not(#____){color:#667085!important}
 html[data-design] body #p-week #gorm:not(#_):not(#__):not(#___):not(#____){color:#243048!important;text-decoration:none!important}html[data-design] body #p-week #rec .off .chip:not(#_):not(#__):not(#___):not(#____){padding:0!important;border:0!important;background:none!important;color:#243048!important}html[data-design] body #p-apt #firstHome .doorActions:not(#_):not(#__):not(#___):not(#____){margin-top:16px!important}
 html[data-design] body #p-apt #firstHome .homeSale~.doorIntro:not(#_):not(#__):not(#___):not(#____){margin:28px 0 0!important}html[data-design] body #p-apt #firstHome .doorIntro h2:not(#_):not(#__):not(#___):not(#____){font-size:20px!important;font-weight:800!important}html[data-design] body #p-apt #firstHome .doorIntro button:not(#_):not(#__):not(#___):not(#____){color:#667085!important}html[data-design] body #p-apt #firstHome .doorActions>button[data-mgo]:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;color:#243048!important;box-shadow:none!important}html[data-design] body #p-apt #firstHome .guide.one h2:not(#_):not(#__):not(#___):not(#____){margin:0 0 12px!important;font-size:24px!important;font-weight:800!important}
 html[data-design] body #p-apt .homeSale:not(#_):not(#__):not(#___):not(#____){margin:28px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .homeSale h2:not(#_):not(#__):not(#___):not(#____){margin:0!important;font-size:20px!important;font-weight:800!important}
@@ -29168,6 +29179,9 @@ html[data-design] body #p-apt .homeSale li button:not(#_):not(#__):not(#___):not
 html[data-design] body .x-fd.rentIdle :is(#x-fd-count,#x-fd-list,#x-fd-quiet,#x-fd-resume,#x-fd-list~.nt){display:none!important}
 html[data-design] body .hotSeg{display:flex;gap:8px;margin:10px 0 6px}html[data-design] body #p-apt .hotSeg button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px!important;padding:0 14px!important;border:0!important;border-radius:12px!important;background:#F5F4F2!important;color:#4E5968!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important}html[data-design] body #p-apt .hotSeg button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){background:#243048!important;color:#fff!important;font-weight:800!important}
 html[data-design] body #p-week .mcBox .mcRow:not(#_):not(#__){min-height:60px!important;padding:8px 0!important}html[data-design] body #p-week .mcBox .mcDate:not(#_):not(#__){margin:16px 0 4px!important;font-size:14px}html[data-design] body #p-week .mcBox .mcBody small{margin-top:3px}html[data-design] body #p-week .mcBox .mcAll:not(#_):not(#__){margin-top:12px!important}
+html[data-design] body .mcRow .mcPay{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.35;white-space:nowrap}html[data-design] body .mcRow .mcPay b{font-size:16px;font-weight:800;color:#243048}html[data-design] body .mcRow .mcPay small{margin-top:3px;font-size:13px;color:#667085}html[data-design] body .mcRow .mcPay i{font-style:normal;font-weight:700;color:#A83A16}html[data-design] body .mcRow .mcPay i::after{content:" · ";font-weight:500;color:#667085}html[data-design] body .mcRow .mcPay i:last-child::after{content:none}html[data-design] body .mcSrc{display:block;margin:4px 0 0;font-size:13px;color:#667085}html[data-design] body .mcDate .dayLeft{margin-left:6px;font-weight:500;color:#667085}html[data-design] body .mcBox .mcOut{margin:16px 0 0;font-size:15px;color:#243048}html[data-design] body #weekAsk .coach{margin:4px 0 16px}
+/* 전체 공고: 이번 주 목록과 같은 줄 모양. 남은 날, 이름과 값, 지역 순서로 한 색만 쓴다. */
+html[data-design] body #p-all .pickBar button:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#F6F4F2!important;color:#243048!important}html[data-design] body #p-all #x-nq input:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;padding-left:14px!important}html[data-design] body #p-all #x-ncond:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important}html[data-design] body #p-all .x-nrow:not(#_):not(#__):not(#___):not(#____){position:relative;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:baseline;gap:2px 10px!important;width:100%;min-height:76px!important;margin:0!important;padding:12px 36px 12px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-all .x-nrow>.row>span:first-child:not(#_):not(#__):not(#___):not(#____){display:contents!important}html[data-design] body #p-all .x-nrow .lab:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:1;justify-self:start;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:700!important}html[data-design] body #p-all .x-nrow .lab.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .tt:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;margin:0!important;font-size:16px!important;font-weight:700!important;line-height:1.4;word-break:keep-all}html[data-design] body #p-all .x-nrow .ss:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:3;margin:0!important;color:#667085!important;font-size:13px!important}html[data-design] body #p-all .x-nrow .ss .dot:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-all .x-nrow .tg:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;margin:0!important;gap:2px}html[data-design] body #p-all .x-nrow .tg:has(.us:not(:empty)):not(#_):not(#__):not(#___):not(#____){grid-row:2/4}html[data-design] body #p-all .x-nrow .tg>em:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:13px!important;font-weight:600!important}html[data-design] body #p-all .x-nrow .tg>.cp:first-child:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-size:16px!important;font-weight:800!important;white-space:nowrap}html[data-design] body #p-all .x-nrow .tg>.cp.hot:not(#_):not(#__):not(#___):not(#____){color:#A83A16!important}html[data-design] body #p-all .x-nrow .ss>*:not(#_):not(#__):not(#___):not(#____){color:#667085!important;background:none!important}@media(max-width:350px){html[data-design] body #p-all .x-nrow .tg:has(>.cp):not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:4;align-items:flex-start}}html[data-design] body #p-all .x-nrow>.x-nbm:not(#_):not(#__):not(#___):not(#____){position:absolute;top:50%;right:-10px;width:44px;height:44px;margin:-22px 0 0!important;border:0!important;background:none!important;box-shadow:none!important}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
 html[data-design] body #p-apt .homeSale .hsEnd:not(#_):not(#__):not(#___):not(#____){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}html[data-design] body #p-apt .homeSale .hsEnd small:not(#_):not(#__):not(#___):not(#____){color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale .hsEnd button:not(#_):not(#__):not(#___):not(#____){min-height:44px!important;padding:0!important;border:0!important;background:none!important;color:#243048!important;font-size:14px!important;font-weight:700!important}
 html[data-design] body #p-apt .homeSale .hsN::before{content:" · "}
