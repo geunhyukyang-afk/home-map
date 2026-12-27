@@ -535,10 +535,16 @@
   function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
   function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
   function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AG2'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
-  // 오늘의 추천 순서: 날짜와 장소 번호로만 섞는다. 같은 날에는 둘이 같은 곳을 보고, 날이 바뀌면 순서도 바뀐다. 가 본 곳은 뺀다.
+  // 오늘의 추천 순서: 날짜와 장소 번호로만 정한다. 같은 날에는 둘이 같은 곳을 보고, 가 본 곳은 뺀다.
+  // 장소마다 정해진 순서로 한 줄을 세우고, 날마다 시작 자리만 일곱 칸쯤 옮긴다. 모두 한 번씩 나온 뒤에야 같은 곳이 다시 첫 번째로 온다.
   function dayPicks(list, day, visited) {
     const h = t => { let x = 2166136261; for (const c of String(t)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } x ^= x >>> 15; x = Math.imul(x, 2246822507); return (x ^ x >>> 13) >>> 0; };
-    return (Array.isArray(list) ? list : []).filter(x => x && x.id && !(visited && visited(x))).map(x => [h(day + ':' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const L = (Array.isArray(list) ? list : []).filter(x => x && x.id && !(visited && visited(x))).map(x => [h(x.id), x]).sort((a, b) => a[0] - b[0] || (String(a[1].id) < String(b[1].id) ? -1 : 1)).map(x => x[1]);
+    const n = L.length, gcd = (a, b) => b ? gcd(b, a % b) : a, d = dateNum(day);
+    if (n < 2 || !Number.isFinite(d)) return L;
+    let step = 7; while (gcd(step, n) > 1) step++;
+    const at = ((d * step) % n + n) % n;
+    return L.slice(at).concat(L.slice(0, at));
   }
   // 오늘 꺼내 볼 추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 한 달 전 오늘. 없으면 아무것도 보이지 않는다.
   function onThisDay(records, today) {
