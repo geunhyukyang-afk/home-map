@@ -64,3 +64,9 @@ test('착한가격업소는 이름과 길 이름, 번호가 모두 같을 때만
 });
 test('돈은 읽기 쉽게 적는다',()=>{assert.equal(B.span(78000,99800),'7만 8천~10만 원');assert.equal(B.span(6000,7800),'6,000~8,000원');assert.equal(B.span(0,0),'0원');assert.equal(B.span(3000,3000),'3,000원')});
 test('값의 폭은 근거로 삼은 평균을 감싼다',()=>{for(const m of Object.values(B.MEAL)){const v=m.of.map(k=>B.AVG.menu[k]);assert.ok(m.lo<=Math.min(...v)&&m.hi>=Math.max(...v),m.say)}});
+test('받아 둔 입장료, 여는 시간, 차림 값을 맞는 장소에만 붙인다',()=>{
+ const spots={food:[{id:'1',name:'바다식당',road:'서울 중구 세종대로 11',...at(0)},{id:'2',name:'산식당',road:'서울 중구 세종대로 11',...at(0)}],cafe:[],date:[{id:'t7',name:'미술관',...at(1)},{id:'99',name:'박물관',...at(2)},{id:'98',name:'박물관',...at(9)}]};
+ const d=B.dress(spots,{play:{7:['2026-12-27',{fee:0,show:1,spend:60,open:{off:[1],h:[[600,1080]]}}],8:['2026-12-27',{fee:3000}]},tours:[{id:'t8',name:'박물관',...at(2)}],shops:[['바다식당','서울특별시 중구 세종대로 11 1층','food',[['백반',8000]]]],shopsAsOf:'2026-10-16'});
+ assert.deepEqual(d.food[0].menu,[['백반',8000]]);assert.equal(d.food[1].menu,undefined);assert.equal(d.date[0].fee,0);assert.equal(d.date[0].show,true);assert.equal(d.date[1].fee,3000);assert.equal(d.date[2].fee,undefined);
+ assert.equal(B.openAt({open:{off:[1],hol:1,h:[[600,1080]]}},700,60,3,true),null);
+});

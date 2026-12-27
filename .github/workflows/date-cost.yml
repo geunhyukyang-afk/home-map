@@ -1,31 +1,42 @@
-name: 데이트 값 자료 수집
+name: 데이트 값과 시간 자료 수집
 on:
+  schedule:
+    # 하루 무료 횟수(1,000번) 안에서 나들이 곳을 조금씩 채운다. 착한가격업소는 분기마다 새 파일이 있을 때만 바뀐다.
+    - cron: '7 20 * * *'
   push:
-    paths: [auto/media/cost_probe.py, .github/workflows/date-cost.yml]
+    paths: [auto/media/cost.py, .github/workflows/date-cost.yml]
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: date-cost
+  cancel-in-progress: false
 jobs:
   cost:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix: {turn: [1, 2, 3, 4]}
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {ref: '${{ github.ref_name }}', persist-credentials: false}
       - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
-      - uses: actions/cache/restore@v4
-        id: done
-        with: {path: /tmp/probe/ok, key: 'probe-${{ github.run_id }}'}
-      - if: steps.done.outputs.cache-hit != 'true'
+      - run: python3 -m unittest auto/media/test_cost.py
+      - name: 착한가격업소와 관광공사 소개정보
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python3 auto/media/cost_probe.py
-      - uses: actions/upload-artifact@v4
-        if: always() && steps.done.outputs.cache-hit != 'true'
-        with: {name: 'probe-${{ matrix.turn }}', path: /tmp/probe, retention-days: 2, if-no-files-found: ignore}
-      - if: success() && steps.done.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with: {path: /tmp/probe/ok, key: 'probe-${{ github.run_id }}'}
+        run: python3 auto/media/cost.py
+      - name: 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d app/facts/cost ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts/cost
+          git diff --cached --quiet && exit 0
+          git commit -qm '데이트 값과 시간 자료 갱신'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+          done
+          exit 1

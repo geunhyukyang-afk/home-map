@@ -48,11 +48,12 @@
       : { min: Math.ceil(12 + m / 300), m: Math.round(m), way: 'ride', real: false, fare: null };
   }
 
-  // 그 시각에 들어가 머물 수 있는지: true, false, null(모름). open: {off:[요일 0~6], h:[[여는 분, 닫는 분]], last: 마지막 입장 분}
+  // 그 시각에 들어가 머물 수 있는지: true, false, null(모름). open: {off:[쉬는 요일 0~6], h:[[여는 분, 닫는 분]], last: 마지막 입장 분, always: 늘 엶, hol: 명절이나 공휴일에 쉼}
   function openAt(p, at, stay, day, holiday) {
     const o = p.open;
     if (!o) return null;
     if (o.always) return true;
+    if (holiday && o.hol) return null;
     if (Array.isArray(o.off) && o.off.includes(day)) return holiday ? null : false;
     const H = o.days && o.days[day] || o.h;
     if (!Array.isArray(H) || !H.length) return null;
@@ -202,5 +203,32 @@
     return hit.length === 1 ? hit[0] : null;
   }
 
-  return { plan, total, shape, slots, hop, openAt, known, good, road, say, head, span, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
+  // 받아 둔 값과 시간을 장소에 붙인다. play: facts/cost/play.json의 at, shops: 그 시군구의 착한가격업소 줄.
+  // 관광공사 장소는 번호로, 카카오에서 찾은 나들이 곳은 이름이 같고 150m 안일 때만 잇는다. tours는 DateMedia.places가 준 줄이다.
+  function dress(spots, data) {
+    const D = data || {}, at = D.play || {}, out = {};
+    const tours = D.tours || [];
+    for (const c of ['food', 'cafe', 'date']) out[c] = ((spots && spots[c]) || []).map(p => {
+      if (c !== 'date') { const g = good(p, D.shops); return g ? { ...p, menu: g[3], asOf: D.shopsAsOf } : p; }
+      let id = /^t\d+$/.test(p.id || '') ? p.id.slice(1) : '';
+      if (!id) { const n = plain(p.name), H = n ? tours.filter(t => plain(t.name) === n && metres(t, p) <= 150) : []; if (H.length === 1) id = String(H[0].id).slice(1); }
+      const r = id && Object.prototype.hasOwnProperty.call(at, id) ? at[id] : null;
+      return r && r[1] ? { ...p, ...r[1], show: !!r[1].show, asOf: r[0] } : p;
+    });
+    return out;
+  }
+
+  // 시군구 하나의 값 자료를 받는다. area는 '서울특별시 중구' 같은 이름. 못 받으면 비워 두고 값은 확인 필요로 남는다.
+  const kept = new Map();
+  function json(url) {
+    if (!kept.has(url)) kept.set(url, root.fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => { kept.delete(url); return null; }));
+    return kept.get(url);
+  }
+  async function load(area) {
+    const [P, G] = await Promise.all([json('facts/cost/play.json'), json('facts/cost/good/index.json')]);
+    const i = G && G.areas && G.areas[area], L = Number.isInteger(i) ? await json('facts/cost/good/' + i + '.json') : null;
+    return { play: (P && P.at) || {}, playAsOf: P && P.asOf, shops: L || [], shopsAsOf: G && G.asOf };
+  }
+
+  return { plan, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
 });
