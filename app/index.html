@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.684.707c6df8dcb2';
+  const installed='v105.685.5a30466d2a26';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9229,7 +9229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.684';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.685';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17363,6 +17363,12 @@ function mapFindHome(){
   '<h3 class="mfH">'+esc(mfHere())+' 근처에서 찾기</h3>'+mfWord(MFFOOD)+
   (V.length?'<h3 class="mfH">찜한 가게<button type="button" data-ploves>모두 보기</button></h3><ul class="mfList">'+V.map(o=>'<li><button type="button" data-plvgo="'+esc(o.id)+'"><b>'+esc(o.q)+'</b><small>'+esc([DCK[o.c]||'장소',plWho(o)].filter(Boolean).join(' · '))+'</small></button></li>').join('')+'</ul>':'')
 }
+const mfOrder=r=>{const L=r?.n||[];if(!r?.by||!r.ids)return L;const at=new Map(r.ids.map((id,i)=>[id,i]));return L.slice().sort((a,b)=>(at.get(a.id)??99)-(at.get(b.id)??99))};
+async function mfSort(k){
+ const r=RHFR;if(!r?.n)return;r.by=k||'';rhAfterFind();if(!k||r.ids)return;
+ const ids=await window.ShopRate.rank(r.n,openV()?id=>openV()?.mark(id):null).catch(()=>null);if(RHFR!==r)return;
+ if(ids)r.ids=ids;else{r.by='';toast('지금은 평점을 모으지 못했어요. 가까운 순으로 보여 드려요.')}rhAfterFind()
+}
 function mapFindHTML(){
  const r=RHFR;
  if(!r)return '<p class="mfMsg" role="status">찾는 중</p>';
@@ -17370,7 +17376,9 @@ function mapFindHTML(){
  if(!r.t.length&&!r.a?.length&&!r.p.length&&!near.length)return '<p class="mfMsg" role="status">'+(r.fail?'지금은 찾지 못했어요. 인터넷 연결을 확인해 주세요.':'“'+esc(RHFQ)+'” 검색 결과가 없어요.')+'</p>'+(r.fail?mfWord([RHFQ]).replace('>'+esc(RHFQ)+'<','>다시 찾기<'):'<h3 class="mfH">이렇게 찾아보세요</h3>'+mfWord(MFFOOD));
  const far=r.p.slice(0,near.length>2?5:15);
  return (r.t.length||r.a?.length?'<ul class="mfList">'+r.t.map((x,i)=>row('t'+i,x.n,'동네')).join('')+(r.a||[]).map((x,i)=>row('a'+i,x.n,'주소')).join('')+'</ul>':'')+
-  (near.length?'<h3 class="mfH">'+esc(mfHere())+' 근처 '+near.length+'곳'+(near.length>1?'<button type="button" data-mfmap>지도에서 모두 보기</button>':'')+'</h3><ul class="mfList">'+near.map((x,i)=>row('n'+i,x.name,[x.catShort,RH.fmtDist(x.dist),window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '),srSlot(x))).join('')+'</ul>':'')+
+  (near.length?'<h3 class="mfH">'+esc(mfHere())+(near.length>14?' 가까운 ':' 근처 ')+near.length+'곳'+(near.length>1?'<button type="button" data-mfmap>지도에서 모두 보기</button>':'')+'</h3>'+
+   (near.length>3&&window.ShopRate?'<div class="srSort" role="group" aria-label="순서"><button type="button" data-mfsort="" aria-pressed="'+!r.by+'">가까운 순</button><button type="button" data-mfsort="rate" aria-pressed="'+!!r.by+'">평점순</button>'+(r.by&&!r.ids?'<span role="status">평점 모으는 중</span>':'')+'</div>':'')+
+   '<ul class="mfList">'+mfOrder(r).map(x=>row('n'+near.indexOf(x),x.name,[x.catShort,RH.fmtDist(x.dist),window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '),srSlot(x))).join('')+'</ul>':'')+
   (far.length?(near.length?'<h3 class="mfH">다른 지역</h3>':'')+'<ul class="mfList">'+far.map((x,i)=>row('p'+i,x.name,[x.catShort,x.addr].filter(Boolean).join(' · '))).join('')+'</ul>':'');
 }
 function rhFindPick(k){
@@ -17385,16 +17393,17 @@ function rhFindBack(){
  Object.assign(N,{ll:b.ll||null,src:b.src||'',name:b.name||'',centerName:b.centerName||'',items:[],sel:'',status:'idle',key:'',only:false,course:'',back:null,find:null,asked:!!b.ll});N.seq++;
  RHFQ=f.q;RHFR=f.r;RHFO=++RHFN;const q=$('rhFind');if(q)q.value=f.q;rhTripLineClear();rhAfterCenter();rhSheetSet('full');return true
 }
-function rhFindMap(){const L=RHFR?.n||[],find={q:RHFQ,r:RHFR},q=RHFQ;if(!L.length)return;mfKeep(q);plOnly(L.map(x=>({...x})),{course:mfHere()+' '+q,name:mfHere(),find});const i=$('rhFind');if(i){i.value='';i.blur()}rhSheetSet('mid');rhAfterCenter();nearFitSoon()}
+function rhFindMap(){const L=mfOrder(RHFR),find={q:RHFQ,r:RHFR},q=RHFQ;if(!L.length)return;mfKeep(q);plOnly(L.map(x=>({...x})),{course:mfHere()+' '+q,name:mfHere(),find});const i=$('rhFind');if(i){i.value='';i.blur()}rhSheetSet('mid');rhAfterCenter();nearFitSoon()}
 document.addEventListener('focusin',e=>{if(e.target.id!=='rhFind'||rhFO()||RHFQ)return;RHFO=RHFN;rhAfterFind()});
 document.addEventListener('input',e=>{if(e.target.id==='rhFind')rhFindGo(e.target.value)});
 document.addEventListener('submit',e=>{if(e.target.id!=='rhFindF')return;e.preventDefault();const q=$('rhFind');mfKeep(q.value);rhFindGo(q.value,true);q.blur()});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mf],[data-mapmenu],[data-mfq],[data-mfx],[data-mfclear],[data-mfmap]');if(!b)return;const D=b.dataset,q=$('rhFind');
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mf],[data-mapmenu],[data-mfq],[data-mfx],[data-mfclear],[data-mfmap],[data-mfsort]');if(!b)return;const D=b.dataset,q=$('rhFind');
  if(D.mf)rhFindPick(D.mf);
  else if(D.mfq){if(q){q.value=D.mfq;q.blur()}rhFindGo(D.mfq,true)}
  else if('mfx' in D){RHFQ='';RHFR=null;RHFN++;if(q){q.value='';q.blur()}rhSheetSet('mid');rhAfterCenter()}
  else if('mfclear' in D){mfForget();rhAfterFind()}
  else if('mfmap' in D)rhFindMap();
+ else if('mfsort' in D)mfSort(D.mfsort);
  else $('mnb')?.click()});
 // 화면을 열 때는 위치를 묻지 않는다. 내 위치는 단추(rhNearMyLocation)를 누른 때만 쓴다.
 function rhCenterResolve(){
@@ -20136,7 +20145,8 @@ function dPaint(){
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
 // 권하는 순서가 아니라 그 동네 가운데에서 가까운 순서다. 사진은 자를 수 있는 것(1유형)만 써서 크기가 고르다. 위치는 누른 때만 휴대전화가 묻는다.
 const DTV={};
-const dsNear=L=>{const A=(L||[]).filter(p=>!p.whole);return (A.length>3?A:L||[]).slice(0,10)};
+// 걸어가기 어려운 곳(2km 밖)은 가까운 곳이 셋보다 적을 때만 넣는다.
+const dsNear=L=>{const A=(L||[]).filter(p=>!p.whole),B=A.length>3?A:L||[],C=B.filter(p=>!(p.dist>2000));return (C.length>2?C:B).slice(0,10)};
 const dsRail=(h,L,k,jb)=>L.length?'<section class="dcR dsR"><h3 class="uhD">'+esc(h)+'</h3><ul class="dcL">'+L.map(p=>'<li class="dc dmCard"><button type="button" data-pltour="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><span class="dcP">'+DateMedia.photo(p)+'</span><b>'+esc(p.name)+'</b>'+(k==='date'||!jb||!window.ShopRate?'<small>'+esc(RH.fmtDist(p.dist))+'</small>':srSlot({id:p.id,name:p.name,lat:p.lat,lng:p.lng,jb,group:k,far:RH.fmtDist(p.dist)},'card'))+'</button></li>').join('')+'</ul></section>':'';
 // 고른 동네의 사진 줄 셋. 출처는 마지막에 한 번만 적는다.
 function dsRails(P,h){
