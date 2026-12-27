@@ -9,7 +9,7 @@ test('기본 폴더 4개: 이름·색깔·종류', () => {
   A.deepEqual(RH.FOLDERS.map(f => [f.id, f.name, f.color, f.kind]), [
     ['apt', '임장 아파트', '#E8552F', 'home'],
     ['estate', '부동산', '#243048', 'home'],
-    ['food', '데이트 맛집', '#E11D48', 'food'],
+    ['food', '데이트·맛집', '#E11D48', 'food'],
     ['must', '꼭 가야돼!', '#D97706', 'food'],
   ]);
   A.equal(RH.folderInfo('apt').color, '#E8552F');
@@ -21,7 +21,7 @@ test('기본 폴더 4개: 이름·색깔·종류', () => {
 test('새 폴더: 이름 정리·중복 금지·기본 id 침범 금지·색·종류 검증', () => {
   const f = RH.newFolder('  카페   투어  ', '#059669', 'food', []);
   A.ok(f && /^[a-z0-9]+$/.test(f.id) && f.name === '카페 투어' && f.color === '#059669' && f.kind === 'food');
-  A.equal(RH.newFolder('데이트 맛집', '#059669', 'food', []), null, '기본 폴더 이름과 같으면 안 만든다');
+  A.equal(RH.newFolder('데이트·맛집', '#059669', 'food', []), null, '기본 폴더 이름과 같으면 안 만든다');
   A.equal(RH.newFolder('   ', '#059669', 'food', []), null);
   A.equal(RH.newFolder('카페 투어', '#059669', 'food', [f]), null, '같은 이름');
   const g = RH.newFolder('학군 메모', '#빨강', 'home', [f]);
@@ -265,7 +265,7 @@ test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한�
   A.ok(html.includes('data-mrecs') && html.includes("className='recPin'") && html.includes('.recPin{'));
   A.ok(html.includes('RH.kakaoMapUrl') && html.includes('RH.naverMapUrl'));
   A.ok(html.includes('data-rhmap') && html.includes('data-rhmappins') && html.includes('data-rhmapfold'));
-  A.ok(html.includes('function rhDetailOpen(') && html.includes('살기 검증'));
+  A.ok(html.includes('function rhDetailOpen(') && html.includes('에서 남긴 다른 곳'));
   A.ok(html.includes('처음 만난 날') && html.includes('우리 기념일을 넣어 볼까요?') && html.includes('data-dates'));
   A.ok(html.includes('RH.anniversarySummary') && html.includes('ourDates.values'));
   A.ok(!/자동\s?체크인(이|은)?\s?(되는|됩니다|가능)/.test(html), '자동 체크인이 되는 것처럼 적지 않는다');
@@ -295,9 +295,23 @@ test('화면 확인: 동네 살기 검증 — 집 기록과 동네 맛집이 같
   A.ok(html.includes('const rhArea=c=>'));
   A.ok(html.includes('RH.areaOf(c)') && html.includes('RH.deriveArea(a.rg)'));
   A.ok(html.includes('data-rharea='));
-  A.ok(html.includes('살기 검증'));
-  A.ok(html.includes('RH.kindOfFolder(RH.bucketOf(x,RHCUSTOM),RHCUSTOM)===\'home\''));
+  A.ok(html.includes('에서 남긴 다른 곳'));
+  A.ok(html.includes('RH.kindOfFolder(RH.bucketOf(c,RHCUSTOM),RHCUSTOM)===\'home\'') && html.includes('tot.filter(rhIsHome)'));
   A.ok(html.includes("RH.kindOfFolder"));
   // 집 기록은 단지 좌표로 핀이 찍힌다
   A.ok(html.includes('RH.recordCoords(c,a&&a.ll?a.ll:null)'));
+});
+
+test('기록 창: 같은 곳은 한 번만, 지금 보는 곳은 빼고, 매기지 않은 평가는 안 보인다', () => {
+  const a = html.indexOf('const rhIsHome='), b = html.indexOf('// 피드 위 동그라미 그림', a);
+  const list = [
+    { id: 'a1', at: 1, place: '11111', pn: '가게 하나', ar: '어느동' }, { id: 'a2', at: 5, place: '11111', pn: '가게 하나', ar: '어느동' },
+    { id: 'b1', at: 2, place: '22222', pn: '가게 둘', ar: '어느동' }, { id: 'b2', at: 6, place: '22222', pn: '가게 둘', ar: '어느동' }];
+  const box = new Function('RH', 'RHCUSTOM', 'comments', 'rhArea', 'esc', 'rhFolder', 'rhTitle', html.slice(a, b) + ';return rhAreaBox')(
+    RH, [], list, x => x.ar, String, id => RH.folderInfo(id, []), x => x.pn);
+  const out = box(list[1], '어느동');
+  A.deepEqual([...out.matchAll(/data-rhopen="(\w+)"/g)].map(m => m[1]), ['b2']);
+  A.equal(box({ ...list[0], id: 'x' }, ''), '');
+  A.deepEqual(RH.criteriaList({ fd: 'food', rv: {} }, []), []);
+  A.ok(!html.includes("RH.rvLabel(rv[k]):'–'"));
 });
