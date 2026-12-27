@@ -1676,7 +1676,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -3708,7 +3708,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.581.995815154be9';
+  const installed='v105.582.75d796cfae11';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5988,6 +5988,73 @@ function goalHTML(){
    ${funded&&pc.n?`<p class="nt" style="margin-top:8px">생활비의 빈칸은 추정값이에요${mb?' · '+myM()+'으로 '+won(mb)+'까지':''}</p>`:''}${flowHTML(pc.L)}${funded?'':reserves}</div></details>`}
 
 function admBtn(){document.body.classList.toggle('isAdm',!!isAdmin);const lg=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),nb=$('mnb');if(nb){nb.style.display=isAdmin||lg?'':'none';nb.setAttribute('aria-label',isAdmin?'관리자 메뉴':'메뉴')}const m=$('mnu');if(!m)return;if(!isAdmin&&!lg)m.hidden=true;const b=$('admb');if(isAdmin&&!b)m.insertAdjacentHTML('beforeend','<button id="ownerHome">운영 관리</button><button id="admb">자료 점검·광고</button>');else if(!isAdmin&&b){b.remove();$('ownerHome')?.remove()}}
+// ── v105.582 내 절세·혜택 자동 찾기: 입력해 둔 프로필만 보고 9가지를 자동 매칭·비교한다 ──
+// 계산은 app/benefits.js(window.Benefits)가 하고, 여기서는 그리기만 한다. 빠른 토글은 이 기기에만 저장한다.
+let BENCAT='전체';
+const BENXKEY='hc-ben-x';
+function benX(){try{const v=JSON.parse(localStorage.getItem(BENXKEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return{}}}
+function benInput(){
+ const w=iAm(),p=PRO||{},x=benX();
+ const inc=(w&&p.inc&&p.inc[w]!=null&&p.inc[w]!=='')?+p.inc[w]:null;
+ const b=(w&&p.birth?p.birth[w]:'')||'',join=(w&&p.join?p.join[w]:'')||'';
+ let startAge=null;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(b)&&/^\d{4}-\d{2}-\d{2}$/.test(join)){
+  const [by,bm,bd]=b.split('-').map(Number),[jy,jm,jd]=join.split('-').map(Number);
+  let a=jy-by;if(jm<bm||(jm===bm&&jd<bd))a--;
+  startAge=a;
+ }
+ let reg='';try{reg=ourDates.regDay()||''}catch{}
+ return {
+  today:planToday(),age:w?age(w):null,startAge,income:Number.isFinite(inc)?inc:null,
+  couple:!soloOn()&&crew().length>1,firstHome:(firstSt()||''),live:(w&&p.live?.[w])||'',
+  sme:!!p.money?.sme?.[w],marriageReg:reg||null,marriagePlan:(MO().plan||'미정'),extra:x
+ };
+}
+function benSubHTML(res){
+ const B=window.Benefits,s=res.summary;
+ return `<em class="benOkN">해당 가능 ${s.ok}건</em> · 최대 예상 혜택 합계(추정) <strong class="benTotV">약 ${B.fmt(s.total)}만 원</strong>`;
+}
+function benBodyHTML(res){
+ const B=window.Benefits;if(!B)return '';
+ const list=B.filterItems(res.items,BENCAT),main=list.filter(it=>it.status!=='no'),no=list.filter(it=>it.status==='no');
+ const card=it=>{const S=B.STATUS[it.status];return `<article class="benIt ${it.status}" data-ben="${esc(it.id)}">
+   <div class="benItT"><span class="benBdg ${it.status}">${esc(S.label)}</span>${it.deadlineTag?`<span class="benDl">${esc(it.deadlineTag)}</span>`:''}<span class="benCat">${esc(it.cat)}</span></div>
+   <h4>${esc(it.name)}</h4>
+   <p class="benMax">${esc(it.maxLabel)}</p>
+   <p class="benWhy">${esc(it.why)}</p>
+   <p class="benLn"><b>장점</b>${esc(it.merit)}</p>
+   <p class="benLn warn"><b>주의</b>${esc(it.caution)}</p>
+  </article>`};
+ const tg=(k,label)=>`<button type="button" class="benTog" data-bentog="${k}" aria-pressed="${!!res.profile.toggles[k]}">${esc(label)}</button>`;
+ return `<div class="benTogs" role="group" aria-label="빠른 조건">${tg('sme','중소기업 재직 여부')}${tg('rent','월세/전세 거주')}${tg('married','혼인신고(2024~2026)')}</div>
+  <div class="benChips" role="group" aria-label="혜택 분류">${B.CATS.map(c=>`<button type="button" class="benChip${c===BENCAT?' on':''}" data-bencat="${esc(c)}" aria-pressed="${c===BENCAT}">${esc(c)}</button>`).join('')}</div>
+  <details class="benCmp" data-k="ben-cmp"${OPEN.has('ben-cmp')?' open':''}><summary>연금저축 · IRP · ISA 나란히 비교</summary><div class="benCmpG">${B.ACCOUNTS.map(a=>`<div class="benCmpC"><b>${esc(a.name)}</b>${a.rows.map(r=>`<p><span>${esc(r[0])}</span>${esc(r[1])}</p>`).join('')}</div>`).join('')}</div></details>
+  <p class="benBasis">${esc(B.BASIS)}</p>
+  <div class="benList">${main.length?main.map(card).join(''):'<p class="benEmpty">이 분류에서 확인할 혜택이 없어요.</p>'}</div>
+  ${no.length?`<details class="benNo" data-k="ben-no"${OPEN.has('ben-no')?' open':''}><summary>해당 안 됨 ${no.length}건 보기</summary><div class="benList">${no.map(card).join('')}</div></details>`:''}
+  <p class="benDisc">${esc(B.DISCLAIMER)}</p>`;
+}
+function benEntryHTML(){
+ const w=iAm();if(!PRO||!w||!window.Benefits)return '';
+ const B=window.Benefits,res=B.match(benInput());
+ return `<details class="benEntry" data-k="my-ben" id="benEntry"${OPEN.has('my-ben')?' open':''}>
+   <summary aria-label="내 절세·혜택 자동 찾기"><i aria-hidden="true">${hubIcon('box')}</i><span class="benTtl">내 절세·혜택 자동 찾기</span><span class="benSub">${benSubHTML(res)}</span><span class="benGo">비교하기 ›</span></summary>
+   <div class="benBody" id="benBody">${benBodyHTML(res)}</div>
+  </details>`;
+}
+function benRefresh(focusSel){
+ const d=document.getElementById('benEntry');if(!d||!window.Benefits){try{renderUs()}catch{}return}
+ const res=window.Benefits.match(benInput());
+ const sub=d.querySelector('.benSub');if(sub)sub.innerHTML=benSubHTML(res);
+ const body=document.getElementById('benBody');if(body)body.innerHTML=benBodyHTML(res);
+ if(focusSel){const el=document.querySelector(focusSel);if(el)el.focus({preventScroll:true})}
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest?.('[data-bencat]');
+ if(c){BENCAT=c.dataset.bencat||'전체';benRefresh(`[data-bencat="${BENCAT}"]`);return}
+ const t=e.target.closest?.('[data-bentog]');
+ if(t){const k=t.dataset.bentog,cur=t.getAttribute('aria-pressed')==='true',x=benX();x[k]=!cur;try{localStorage.setItem(BENXKEY,JSON.stringify(x))}catch{};benRefresh(`[data-bentog="${k}"]`);return}
+});
 // 마이정보: 흩어져 있던 것을 한 카드의 일곱 줄로 모은다. 모두 접어 두고, 누른 줄 하나만 열린다.
 // 4·6·7번째 줄은 안에 옛 내용을 그대로 담은 접는 줄이고, 나머지는 누르면 고치는 창이 열린다.
 function setupHTML(det='',wish=false){
@@ -6051,7 +6118,7 @@ function setupHTML(det='',wish=false){
   row('route','찾는 집 조건',L.join(' · '),'data-aff="1"',!S[6][0])+
   fold('my-basic','home','내 기본 조건 · 지금 불리한 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'),!S[7][0])+
   fold('my-acct','heart','기념일과 함께 보기 설정',guest?'이 기기에 임시 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save,!S[8][0])+
-  `</div></details></section>`
+  `</div></details>${benEntryHTML()}</section>`
 }
 // 넣거나 건너뛴 칸이 끝났으면 다음 칸을 바로 연다. 권하던 칸이 그대로면(다른 값만 고친 때) 열지 않는다. 네 칸이 끝나면 예산 안의 집으로 잇는다.
 let miWas='';
@@ -8718,7 +8785,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.581';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.582';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -26448,4 +26515,61 @@ html[data-design] body #p-apt .rhNearErr span,html[data-design] body #p-apt .rhN
 html[data-design] body #p-apt .rhNearLoad span{font-size:12.5px!important}
 @media(max-width:350px){html[data-design] body #p-apt .rhNearHead b{font-size:13px!important}html[data-design] body #p-apt .rhNearMeta{font-size:11.5px!important}.rhNearMapLink{font-size:11px}}
 @media(max-height:720px){.rhNearHead{padding:0 0 3px}.rhRad{padding:4px 10px 5px}.rhRad input[type=range]{height:18px}.rhNCats{padding:5px 0 4px}.rhNDet .rhDetH{padding:4px 10px 0}.rhNDet .rhDetBack{width:32px;height:32px}.rhNDet .rhDTitle{font-size:18px;margin-top:4px}.rhNDet .rhDMeta{font-size:11.5px}.rhNDet .rhInfo{margin-top:6px}.rhNDet .rhInfoR{padding:4px 0;font-size:12px}.rhNDet .rhDAct{margin-top:7px}.rhNDet .rhDAct .usGo,.rhNDet .rhDAct .usTool{min-height:42px}}
+/* ── v105.582 내 절세·혜택 자동 찾기 (마이정보 안 접는 카드) ── */
+html[data-design] body main #usv .myInfo .benEntry{margin:0;padding:0;border:0;border-top:1px solid #F1EEEA}
+html[data-design] body main #usv .myInfo .benEntry>summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ico ttl go" "ico sub sub";column-gap:10px;row-gap:1px;align-items:center;min-height:66px;padding:10px 2px;margin:0;list-style:none;cursor:pointer}
+html[data-design] body main #usv .myInfo .benEntry>summary::-webkit-details-marker{display:none}
+html[data-design] body main #usv .myInfo .benEntry>summary::after{display:none}
+html[data-design] body main #usv .myInfo .benEntry>summary>i{grid-area:ico;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF4EC;color:#A83A16;font-style:normal;align-self:center}
+html[data-design] body main #usv .myInfo .benEntry>summary>i svg{width:20px;height:20px}
+.benTtl{grid-area:ttl;min-width:0;font-size:15px;font-weight:700;line-height:1.45;color:#243048;word-break:keep-all}
+.benSub{grid-area:sub;min-width:0;font-size:13px;font-weight:500;line-height:1.45;color:#667085;word-break:keep-all}
+.benSub .benOkN{font-style:normal;font-weight:800;color:#A83A16}
+.benSub .benTotV{font-weight:800;color:#243048}
+.benGo{grid-area:go;align-self:center;padding:7px 11px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.2}
+.benEntry[open] .benGo{background:#243048;color:#fff}
+.benBody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
+.benTogs{display:flex;flex-wrap:wrap;gap:6px}
+.benTog{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E6DDD5;background:#fff;color:#5F6B7A;font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1.2}
+.benTog::before{content:"";width:15px;height:15px;border-radius:50%;border:1.5px solid #C9C1BA;box-sizing:border-box;flex:none}
+.benTog[aria-pressed=true]{background:#FFF1EC;border-color:#E8552F;color:#A83A16}
+.benTog[aria-pressed=true]::before{border-color:#C9431F;background:#C9431F;box-shadow:inset 0 0 0 3px #FFF1EC}
+.benChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0;margin:0}
+.benChips::-webkit-scrollbar{display:none}
+.benChip{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid #ECE2DA;background:#fff;font-size:12.5px;font-weight:700;color:#5F6B7A;white-space:nowrap}
+.benChip.on{background:#243048;border-color:#243048;color:#fff;font-weight:800}
+.benCmp,.benNo{border:1px solid #EFE7E1;border-radius:14px;background:#fff;overflow:hidden}
+.benCmp>summary,.benNo>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:10px 12px;margin:0;list-style:none;cursor:pointer;font-size:13px;font-weight:800;color:#243048;line-height:1.35}
+.benCmp>summary::-webkit-details-marker,.benNo>summary::-webkit-details-marker{display:none}
+.benCmp>summary::after,.benNo>summary::after{content:"▾";color:#7C8797;font-size:12px;flex:none}
+.benCmp[open]>summary::after,.benNo[open]>summary::after{transform:rotate(180deg)}
+.benCmpG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 10px}
+.benCmpC{min-width:0;background:#FAF7F4;border-radius:12px;padding:8px 7px}
+.benCmpC>b{display:block;font-size:12.5px;font-weight:800;color:#243048;white-space:nowrap}
+.benCmpC>p{margin:5px 0 0;font-size:11px;line-height:1.4;color:#243048;word-break:keep-all}
+.benCmpC>p>span{display:block;font-size:10.5px;font-weight:700;color:#8A94A3;line-height:1.3}
+.benNo>summary{font-size:13px;color:#5F6B7A}
+.benNo>.benList{padding:0 10px 10px}
+.benBasis{margin:0;font-size:11.5px;color:#8A94A3;line-height:1.5;word-break:keep-all}
+.benList{display:flex;flex-direction:column;gap:8px}
+.benEmpty{margin:0;padding:14px 0;font-size:13px;color:#7C8797;text-align:center}
+.benIt{border:1px solid #EFE7E1;border-radius:14px;background:#FAF7F4;padding:11px 12px;min-width:0}
+.benIt.ok{background:#fff;border-color:#F3D6C8;box-shadow:0 2px 10px rgba(36,48,72,.05)}
+.benItT{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.benBdg{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap}
+.benBdg.ok{background:#E7F6EE;color:#0B7A4B}
+.benBdg.check{background:#FFF2D9;color:#9A5B00}
+.benBdg.need{background:#EAF1FE;color:#2455B8}
+.benBdg.no{background:#F1EEE9;color:#6B6577}
+.benDl{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;background:#FDECEA;color:#B62638;white-space:nowrap}
+.benCat{margin-left:auto;font-size:11.5px;font-weight:700;color:#8A94A3;white-space:nowrap}
+.benIt>h4{margin:6px 0 0;font-size:15px;font-weight:800;color:#243048;line-height:1.35;word-break:keep-all}
+.benMax{margin:3px 0 0;font-size:14px;font-weight:800;color:#A83A16;line-height:1.4;word-break:keep-all}
+.benIt.no .benMax,.benIt.need .benMax{color:#3D4A5C}
+.benWhy{margin:4px 0 0;font-size:12.5px;font-weight:600;color:#5F6B7A;line-height:1.45;word-break:keep-all}
+.benLn{margin:5px 0 0;font-size:12.5px;color:#333D4D;line-height:1.5;word-break:keep-all}
+.benLn>b{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:5px;font-size:11px;font-weight:800;background:#EAF1F6;color:#3D5A73;vertical-align:1px}
+.benLn.warn>b{background:#FDECEA;color:#B62638}
+.benDisc{margin:0;padding-top:2px;font-size:11.5px;color:#8A94A3;line-height:1.5;word-break:keep-all}
+@media(max-width:350px){html[data-design] body main #usv .myInfo .benEntry>summary{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"ico ttl ttl" "sub sub go";column-gap:8px}html[data-design] body main #usv .myInfo .benEntry>summary>i{width:36px;height:36px}.benGo{padding:6px 9px;font-size:12px}.benTtl{font-size:14px}.benSub{font-size:12.5px}.benChips{flex-wrap:wrap;overflow-x:visible}.benChip{height:32px;padding:0 11px;font-size:12px}.benCmpG{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:120px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.benCmpG::-webkit-scrollbar{display:none}.benCmpC{scroll-snap-align:start}.benCmpC>p{font-size:11px}}
 </style>
