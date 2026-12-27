@@ -11,7 +11,7 @@ import tour
 
 OUT=Path('app/facts/cost');PK='3045247';FREE='이용허락범위 제한 없음'
 PLAY={'12':('usetime','restdate','usefee','spendtime'),'14':('usetimeculture','restdateculture','usefee','spendtime')}
-MAX_ASK,KEEP,LIMIT=850,120,700   # 하루 무료 1,000번 안에서만 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 열두 분까지만.
+MAX_ASK,KEEP,LIMIT=300,120,700   # 하루 무료 1,000번을 밥집(shop.py, 600번)과 나눠 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 열두 분까지만.
 WEEK='일월화수목금토';RULE=4   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
 SKIP=re.compile(r'미용|이용|세탁|목욕|숙박|여관|모텔|사진|수선|컴퓨터|노래|당구|체육|헬스')
 CAFE=re.compile(r'카페|커피|제과|다과|베이커리|찻집|다방');DRINK=re.compile(r'아메리카노|커피|라떼')

@@ -1917,7 +1917,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="shop-info.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="shop-info.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="shop-rate.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.659.cd0d34dcb2dd';
+  const installed='v105.660.987beb617479';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9201,7 +9201,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.659';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.660';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17346,12 +17346,18 @@ function rhNearCatsHTML(){
  return '<div class="rhNCats" role="tablist" aria-label="주변 장소 종류">'+RH.NEAR_CATS.map(x=>x.id==='home'?Object.entries(KIND).map(([k,t])=>'<button type="button" class="rhNCat" data-mapnear="0" data-mapkind="'+k+'">'+t+'</button>').join(''):'<button type="button" role="tab" class="rhNCat'+(c===x.id?' on':'')+'" data-rhncat="'+x.id+'" aria-pressed="'+(c===x.id)+'">'+esc(x.name)+'</button>').join('')+'</div>';
 }
 function rhRadPillHTML(){const open=!!RHNEAR.radOpen;return '<button type="button" class="rhRadPill'+(open?' open':'')+'" data-rhradopen aria-expanded="'+open+'" aria-controls="rhRadWrap" aria-label="거리 필터 '+(open?'접기':'열기')+'"><span>거리</span> <b id="rhRadPillLab">'+esc(RH.radiusLabel(RHNEAR.radius))+'</b> <i aria-hidden="true">'+(open?'▴':'▾')+'</i></button>'}
+// 평점, 가격, 영업시간 자리(shop-rate.js). 화면에 그린 다음 보이는 것만 채운다.
+let srWait=0;
+const srSlot=(x,big)=>{const S=window.ShopRate;if(!S||x.point||x.no&&!big)return '';
+ if(!$('srCss')){const c=document.createElement('style');c.id='srCss';c.textContent=S.CSS;document.head.append(c)}
+ if(!srWait)srWait=setTimeout(()=>{srWait=0;S.fill($('rhSheetIn')||document,openV()?id=>openV()?.mark(id):null)},0);
+ return S.slot({...x,url:big?RH.nearKakaoUrl(x):''},big)};
 function rhNearCard(x){
  const T=RHNEAR.tour?.[x.group],m=x.pics?.length?{pics:x.pics}:dMine(x),ph=m?dShot(m):x.tour||window.DateMedia?.match(x,T)?DateMedia.photo(x.tour||DateMedia.match(x,T)):'';
- const on=RHNEAR.sel===x.id,url=RH.nearKakaoUrl(x),vis=!!rhNearVisited(x);
+ const on=RHNEAR.sel===x.id,vis=!!rhNearVisited(x),tel=String(x.phone||'').replace(/[^0-9+]/g,'');
  return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'">'+
-  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no?'':RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</small></button>'+
-  (ph?'<span class="plTh">'+ph+'</span>':'<i class="mGo" aria-hidden="true"></i>')+
+  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no?'':RH.fmtDist(x.dist),x.no?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</small>'+srSlot(x)+'</button>'+
+  (ph?'<span class="plTh">'+ph+'</span>':tel?'<a class="srTel" href="tel:'+esc(tel)+'" aria-label="'+esc(x.name)+' 전화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 5 5.5 1.5 1.5 0 0 1 6.5 4Z"/></svg></a>':'<i class="mGo" aria-hidden="true"></i>')+
  '</li>';
 }
 // ── v105.584 실제 이동 시간: 도보·차량·대중교통을 한 줄 칩으로. 카카오 약관에 따라 받은 값은 메모리에만 둔다(저장 금지, PR #661). ──
@@ -17436,7 +17442,7 @@ const siOn=()=>!!window.ShopInfo?.ON,siSlot=x=>{
 const siReport=(pid,d,why)=>db.doc('requests/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({text:'[가게 정보 신고] '+String(d.name||'').slice(0,60)+' ('+pid+') · '+why,uid:me,at:Date.now(),st:'wait'});
 function plActs(x,ph){
  const go=x.lat!=null?'https://map.kakao.com/link/to/'+encodeURIComponent(String(x.name||'장소').replace(/[,/]/g,' ').slice(0,60))+','+x.lat+','+x.lng:'';
- return (x.addr||x.phone?'<p class="plAd">'+esc([x.name==='찍은 자리'?'':x.addr,x.phone].filter(Boolean).join(' · '))+'</p>':'')+
+ return ((x.addr||x.phone)&&(!window.ShopRate||x.point)?'<p class="plAd">'+esc([x.name==='찍은 자리'?'':x.addr,x.phone].filter(Boolean).join(' · '))+'</p>':'')+
   '<div class="plAc"><button type="button" class="dGo" data-rhnrec="'+esc(x.id)+'">기록하기</button>'+(go?'<a href="'+esc(go)+'" target="_blank" rel="noopener noreferrer">길찾기</a>':'')+(ph?'<a href="tel:'+esc(ph)+'">전화</a>':'')+(x.no?'':'<button type="button" data-pladd="'+esc(x.id)+'">코스에 추가</button>')+'<button type="button" data-dshare="'+esc(x.id)+'">보내기</button>'+(x.addr?'<button type="button" data-rhcopy="'+esc(x.addr)+'">주소 복사</button>':'')+'</div>'
 }
 function rhNearDetail(x){
@@ -17449,14 +17455,10 @@ function rhNearDetail(x){
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
    '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
-   plActs(x,ph)+siSlot(x)+plShots(x)+plSlot(x)+rhPlaceVisitHead(pv)+
+   srSlot(x,'head')+plActs(x,ph)+plShots(x)+plSlot(x)+srSlot(x,'info')+siSlot(x)+rhPlaceVisitHead(pv)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
-   (x.dist?'<p class="rhExtLab">장소 정보'+(x.tour?'':' <small>· 카카오맵 기준</small>')+'</p>':'')+
-   '<div class="rhInfo">'+
-    (x.dist?'<div class="rhInfoR"><span class="rhInfoK">직선거리</span><b class="rhInfoV">'+esc(rhCenterLabel())+'에서 '+esc(RH.fmtDist(x.dist))+'</b></div>':'')+
-   '</div>'+
-   '<div class="mMore">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵'+(/^\d/.test(x.id)?' 사진·후기':'에서 보기')+' ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button>'+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a href="shop/">사장님이세요?</a>':'')+'</div>'+
+   '<div class="mMore">'+(url&&!window.ShopRate?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵에서 보기 ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button>'+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a href="shop/">사장님이세요?</a>':'')+'</div>'+
   '</div></article>';
 }
 // 목록은 화면에 보이는 앞쪽 카드부터 그리고, 나머지는 바로 다음 한가한 때에 이어 붙인다. 내려 보던 중이면 자리가 튀지 않게 한 번에 그린다.
@@ -17482,7 +17484,7 @@ function rhNearListHTML(){
  else if(N.status==='error')out+='<div class="rhNearErr" role="status"><b>주변 장소를 불러오지 못했어요</b><span>인터넷 연결을 확인하거나 카카오맵에서 이어서 보세요.</span><div><button type="button" class="rhBtnPri" data-rhnre>다시 찾기</button><a class="rhNearMapLink" href="'+esc(rhNearCenterUrl())+'" target="_blank" rel="noopener noreferrer">카카오맵으로 열기 ↗</a></div></div>';
  else if(N.status==='ok'&&!list.length)out+='<div class="rhNearZero" role="status"><b>반경 '+esc(RH.radiusLabel(N.radius))+' 안에 '+esc(RH.catName(N.cat))+'이 없어요</b><span>반경을 넓히거나 다른 종류를 선택해 보세요.</span>'+(N.radius<RH.NEAR_RADII[RH.NEAR_RADII.length-1]?'<button type="button" class="rhBtnPri" data-rhnmore>반경 '+esc(RH.radiusLabel(RH.radiusStep(N.radius,1)))+'로 넓히기</button>':'')+'</div>';
  if(rest.length)out+='<ol class="rhNearList">'+rest.slice(0,rhNearFirst(rest)).map(rhNearCard).join('')+'</ol>';
- if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">카카오맵 장소 검색 결과예요 · 영업시간·메뉴는 카카오맵에서 확인하세요</p>';
+ if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">장소 카카오맵 · 평점 없는 숫자는 블로그 참고 점수</p>';
  return out;
 }
 function rhNearSheet(){
@@ -19833,7 +19835,8 @@ function dbFrom(t){
  return '<p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'',plain||M.has('ride')?'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)':'',M.has('gas')?'기름값은 전국 평균 휘발유 1리터 '+Math.round(B.GAS.won).toLocaleString()+'원(한국석유공사, 2026년 12월 셋째 주)과 1리터에 '+B.PERL.lo+'~'+B.PERL.hi+'km로 어림':'',M.has('park')?'주차비는 근처 주차장 요금표로 어림(전국주차장정보표준데이터, 2026년 12월 27일)':'',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':''].filter(Boolean).map(esc).join(' · ')+'</p>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
-const dKind=x=>x.off?'':String(x.catShort||'').split(',')[0]||(DCK[x.group]||RH.groupName(x.group));
+// 갈래 끝이 가게 이름과 같으면(체인점) 한 칸 위의 음식 종류를 적는다.
+const dKind=x=>{if(x.off)return '';const P=String(x.cat||'').split('>').map(t=>t.trim().split(',')[0]).filter(Boolean),n=plEq(x.name),s=String(x.catShort||'').split(',')[0];return (s&&P.length>1&&n.includes(plEq(s))?P.at(-2):s)||DCK[x.group]||RH.groupName(x.group)};
 function dCard(){
  const P=DPK,h=dHere();if(h.src==='start')return '';
  const C=dCourse();
@@ -29258,6 +29261,8 @@ html[data-design] body #x-fd-dlg .shPart:not(#_):not(#__):not(#___):not(#____){m
 html[data-design] body #afForm .afi:not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;min-height:50px!important;padding:0 14px!important}html[data-design] body #afForm .afi:focus-within:not(#_):not(#__):not(#___):not(#____){outline:2px solid #243048!important}html[data-design] body #afForm .chip.sm:not(#_):not(#__):not(#___):not(#____){border-radius:12px!important;border:0!important;min-height:40px!important;padding:0 14px!important}html[data-design] body #afForm .afr:not(#_):not(#__):not(#___):not(#____){margin:0 0 24px!important}html[data-design] body #afForm .afr>span:not(#_):not(#__):not(#___):not(#____){display:block;margin:0 0 10px!important;font-size:15px!important;font-weight:700!important;color:#243048!important}html[data-design] body #afForm .autoBox:not(#_):not(#__):not(#___):not(#____){padding:16px!important;border-radius:16px!important}html[data-design] body #afForm .autoBox .btn.sm:not(#_):not(#__):not(#___):not(#____){border:0!important;background:#fff!important;color:#243048!important;box-shadow:none!important}html[data-design] body #afForm #afrs:not(#_):not(#__):not(#___):not(#____){color:#243048!important}
 html[data-design] body #sf0 .intake:not(#_):not(#__):not(#___):not(#____){padding:8px 0 0!important;gap:18px!important;background:none!important;box-shadow:none!important}html[data-design] body #sf0 .inHead:not(#_):not(#__):not(#___):not(#____){padding:22px 0 0!important}html[data-design] body #sf0 :is(input:not([type=checkbox],[type=file]),select):not(#_):not(#__):not(#___):not(#____){border:0!important;border-radius:12px!important;background-color:#F6F4F2!important;box-shadow:none!important;min-height:52px}html[data-design] body #sf0 :is(input:not([type=checkbox],[type=file]),select):focus:not(#_):not(#__):not(#___):not(#____){outline:2px solid #243048!important}html[data-design] body #sf0 input[inputmode=numeric]:not(#_):not(#__):not(#___):not(#____){padding-left:14px!important}html[data-design] body #sf0 .sfNow:not(#_):not(#__):not(#___):not(#____){margin:12px 0 0!important;min-height:44px}html[data-design] body #sf0 >.btn:not(#_):not(#__):not(#___):not(#____){margin:4px 0 0!important}html[data-design] body #sf0 details:not(#_):not(#__):not(#___):not(#____){padding:0!important;border-radius:0!important;border-bottom:1px solid #F1EFED!important;box-shadow:none!important}html[data-design] body #sf0 >.btn~details:first-of-type:not(#_):not(#__):not(#___):not(#____){margin-top:20px!important}
 html[data-design] body #sh .matchRow:not(#_):not(#__):not(#___):not(#____){margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid #F1EFED!important;border-radius:0!important;box-shadow:none!important}html[data-design] body #sh .matchRow:not(.wishRow):not(#_):not(#__):not(#___):not(#____){grid-template-columns:minmax(0,1fr) auto!important;align-items:baseline;gap:3px 12px!important}html[data-design] body #sh .matchRow:not(.wishRow):not(#_):not(#__):not(#___):not(#____)::after{content:none!important}html[data-design] body #sh .matchRow:not(.wishRow)>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;font-size:16px!important;font-weight:700!important}html[data-design] body #sh .matchRow:not(.wishRow)>strong:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;margin:0!important;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right;white-space:nowrap}html[data-design] body #sh .matchRow:not(.wishRow)>span:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;font-size:13px!important;text-align:right;white-space:nowrap}html[data-design] body #sh .matchRow:not(.wishRow)>small:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1}html[data-design] body #sh .matchRow:not(.wishRow)>small:first-of-type:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2}html[data-design] body #sh :is(#matchMore,.matchUnk):not(#_):not(#__):not(#___):not(#____){width:100%!important;min-height:48px!important;margin:16px 0 0!important;border:0!important;background:#F6F4F2!important;color:#243048!important;box-shadow:none!important}@media(max-width:350px){html[data-design] body #sh .matchRow:not(.wishRow)>span:not(#_):not(#__):not(#___):not(#____){grid-column:1/-1;grid-row:3;text-align:left}}
+/* 가게 줄: 평점과 가격을 이름 아래 한 줄로, 전화는 오른쪽에 */
+html[data-design] body #p-apt .rhNItem .srTel:not(#_):not(#__):not(#___){flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -8px 0 6px;border-radius:50%;color:#243048}.srTel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}html[data-design] body :is(main,dialog) .srL .srS:not(#_):not(#__):not(#___){font-size:15px!important}html[data-design] body :is(main,dialog) .srL span:not(#_):not(#__):not(#___){font-size:14px!important}html[data-design] body :is(main,dialog) .srH b:not(#_):not(#__):not(#___){font-size:28px!important}html[data-design] body :is(main,dialog) .srH.sub b:not(#_):not(#__):not(#___){font-size:18px!important}html[data-design] body :is(main,dialog) .srW :is(p,summary):not(#_):not(#__):not(#___){font-size:13px!important;color:#667085!important}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#98A2B3!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}

@@ -288,6 +288,13 @@ function view(sv,x){
   }
   // 장소 창: 우리터 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
   const spots=new Map();
+  // 목록에 붙일 평점만. 막은 사람과 숨긴 글은 창과 같이 뺀다.
+  async function mark(id){
+    if(!/^\d{3,15}$/.test(String(id||'')))return null;fresh();const u=S.uid;if(!u)return null;
+    if(!S.ready){const t=await sv.ties();if(u!==x.me())return null;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
+    if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
+    const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);return u===x.me()&&T.n?{n:T.n,avg:T.avg}:null
+  }
   async function spot(el){
     const id=el.dataset.ofplace;if(!/^\d{3,15}$/.test(id))return;fresh();const u=S.uid;
     try{
@@ -317,7 +324,7 @@ function view(sv,x){
     if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 숨길까요? 서로 팔로우도 끊겨요.','숨기기'))return;
       try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);if(WHO?.u===u)WHO.d.close();document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('숨겼어요')}catch{fail()}}
   }
-  return{who,spot,html,load,sync,fill,line,click,agree,down,S}
+  return{who,spot,mark,html,load,sync,fill,line,click,agree,down,S}
 }
 return{NEWS,newsKey,newsOf,look,rank,line2,MULTI,dots,tally,pidOf,openable,state,postOf,placeOf,nickOK,shown,merge,picsOf,server,view}
 });

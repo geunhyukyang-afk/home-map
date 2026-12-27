@@ -1,0 +1,110 @@
+// app/shop-rate.js — 가게의 평점, 가격, 영업시간, 메뉴를 한자리에서 보여 준다.
+// 평점은 두 가지다. 우리터 사람이 매긴 별점이 있으면 그것을 앞에, 없으면 블로그 글의 반응을 센 참고 점수를 보인다. 글이 적으면 점수를 내지 않는다.
+// 참고 점수는 볼 때마다 중계 서버(worker/photos/rate.js)가 새로 세고, 어디에도 저장하지 않는다.
+// 가격은 착한가격업소(행정안전부), 영업시간과 메뉴는 한국관광공사 소개정보. 없는 값은 짐작하지 않고 비운다.
+// 브라우저에서는 window.ShopRate, Node 시험에서는 require()로 쓴다.
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else if (root) root.ShopRate = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const WEEK = '일월화수목금토';
+  // 시도 이름을 자료의 이름으로. 자료는 '서울특별시 송파구', '경기도 수원시'처럼 적혀 있다.
+  const SD = { 서울: '서울특별시', 부산: '부산광역시', 대구: '대구광역시', 인천: '인천광역시', 광주: '전남광주통합특별시', 전남: '전남광주통합특별시', 대전: '대전광역시', 울산: '울산광역시', 세종: '세종특별자치시', 경기: '경기도', 강원: '강원특별자치도', 충북: '충청북도', 충남: '충청남도', 전북: '전북특별자치도', 경북: '경상북도', 경남: '경상남도', 제주: '제주특별자치도' };
+  function area(addr) { const w = String(addr || '').trim().split(/\s+/), s = SD[(w[0] || '').slice(0, 2)]; return s && w[1] ? s + ' ' + (s === SD.세종 ? s : w[1]) : ''; }
+
+  const won = n => n >= 10000 && n % 1000 === 0 ? (n / 10000) + '만원' : n.toLocaleString('ko-KR') + '원';
+  // 목록에는 대표 하나만: 가장 싼 것의 값. 여러 개면 '부터'.
+  const priceSay = M => { const L = (M || []).filter(m => m && m[1] > 0); return L.length ? won(Math.min(...L.map(m => m[1]))) + (L.length > 1 ? '부터' : '') : ''; };
+  const hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  // 때가 하나로 정해진 가게만 지금 문을 열었는지 말한다. 명절처럼 다른 날은 알 수 없어 창에서 확인하게 한다.
+  function openNow(o, at) {
+    if (!Array.isArray(o) || !(o[1] > o[0])) return '';
+    const d = new Date((at || Date.now()) + 9 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return (o[2] || []).includes(d.getUTCDay()) ? '오늘 휴무' : m < o[0] ? hm(o[0]) + ' 영업 시작' : m < o[1] ? '영업 중' : '영업 종료';
+  }
+
+  const kept = new Map();
+  function json(url) {
+    if (!kept.has(url)) kept.set(url, root.fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => { kept.delete(url); return null; }));
+    return kept.get(url);
+  }
+  // 한 가게의 값과 시간. { menu:[[이름, 값]], menuAt, info:{t,r,f,m,p,c,o}, infoAt }
+  async function facts(x) {
+    const B = root.DateBudget, M = root.DateMedia, out = { menu: [], info: {} }, ll = [+x.lat, +x.lng], a = area(x.jb || x.addr);
+    const [D, I] = await Promise.all([B && a ? B.load(a).catch(() => null) : null, M && ll.every(Number.isFinite) ? json('facts/shop/index.json') : null]);
+    const g = D && B.good(x, D.shops); if (g) { out.menu = g[3]; out.menuAt = D.shopsAsOf; }
+    const has = new Set(I && I.cells || []), C = has.size ? M.cellsNear(ll).filter(c => has.has(c)) : [];
+    if (C.length) {
+      let id = /^t\d+$/.test(x.id || '') ? x.id : '';
+      if (!id) { const P = await M.places(ll), hit = M.match(x, [...P.food, ...P.cafe]); id = hit ? hit.id : ''; }
+      if (id) for (const S of await Promise.all(C.map(c => json('facts/shop/' + c + '.json')))) { const v = S && S[id.slice(1)]; if (v) { out.info = v[1] || {}; out.infoAt = v[0]; break; } }
+    }
+    return out;
+  }
+
+  // ── 블로그 참고 점수 ── 한 번에 둘씩, 화면에 보이는 가게만 묻는다. 막히면 한동안 쉰다.
+  let off = 0, busy = 0; const wait = [], seen = new Map();
+  function next() { while (busy < 2 && wait.length) { const f = wait.shift(); busy++; f().finally(() => { busy--; next(); }); } }
+  function rate(x) {
+    const S = root.ShopPhotos, base = S && Date.now() < S.END ? String(S.RELAY || '').replace(/\/$/, '') : '', A = S && S.areas ? S.areas([x.jb, x.addr].filter(Boolean).join(' ')) : [], n = String(x.name || '').trim();
+    if (!base || /\/exec$/.test(base) || n.length < 2 || !A.length || Date.now() < off) return Promise.resolve(null);
+    const u = base + '/rate?q=' + encodeURIComponent((A[0] + ' ' + n).slice(0, 80)) + '&n=' + encodeURIComponent(n.slice(0, 40)) + '&a=' + encodeURIComponent(A.join(',').slice(0, 60));
+    if (!seen.has(u)) seen.set(u, new Promise(done => { wait.push(() => root.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(r => {
+      if (r.status === 429 || r.status === 503) off = Date.now() + (r.status === 503 ? 30 : 1) * 60000;
+      if (!r.ok) throw Error(r.status); return r.json();
+    }).then(v => done(Number.isFinite(v && v.n) ? v : null)).catch(() => { seen.delete(u); done(null); })); next(); }));
+    return seen.get(u);
+  }
+  const count = v => v.full && v.n >= 45 ? v.n + '개 이상' : v.n + '개';
+
+  // 목록 한 줄: 우리터 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
+  function line(us, v, f) {
+    const L = [];
+    if (us && us.n) L.push('<b class="srS"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 ' + us.n + '명</span>');
+    else if (v && v.rate != null) L.push('<b class="srS b">' + v.rate.toFixed(1) + '</b><span>블로그 ' + count(v) + '</span>');
+    else if (v && v.n) L.push('<span>블로그 ' + count(v) + '</span>');
+    const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
+    if (p) L.push('<span class="srP">' + esc(p) + '</span>'); if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>');
+    return L.join('');
+  }
+  // 가게 창: 평점 하나를 크게, 그 아래 메뉴와 시간. 셈한 법과 출처는 접어 둔다.
+  function box(us, v, f, x, part) {
+    const I = f && f.info || {}, M = f && f.menu || [], row = (k, t) => t ? '<div><dt>' + k + '</dt><dd>' + esc(t) + '</dd></div>' : '', o = openNow(I.o);
+    const menu = M.length ? '<ul class="srM">' + M.map(m => '<li><span>' + esc(m[0]) + '</span><b>' + won(m[1]) + '</b></li>').join('') + '</ul>' : '';
+    const list = menu ? '' : I.m && I.f && !I.m.includes(I.f) ? I.f + ', ' + I.m : I.m || I.f || '';
+    const head = us && us.n ? '<p class="srH"><b><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 · ' + us.n + '명</span></p>' : '';
+    const blog = !v ? '' : v.rate != null ? '<p class="srH' + (head ? ' sub' : '') + '"><b>' + v.rate.toFixed(1) + '</b><span>블로그 참고 점수 · 글 ' + count(v) + '</span></p>' : '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>';
+    const why = [v && v.rate != null ? '참고 점수는 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
+    const ph = String(x && x.phone || I.c || '').trim(), tel = ph.replace(/[^0-9+]/g, ''), where = x && (x.addr || x.jb) || '';
+    const dl = row('주소', where) + (tel.length > 6 ? '<div><dt>전화</dt><dd><a href="tel:' + esc(tel) + '">' + esc(ph) + '</a></dd></div>' : '') + row('영업', [o, I.t].filter(Boolean).join(' · ')) + row('쉬는 날', I.r) + row('메뉴', list) + row('주차', I.p);
+    const url = x && x.url, none = !M.length && !I.t && !I.m;
+    if (part === 'head') return head + blog;
+    return (part ? '' : head + blog) + (dl ? '<dl class="srD">' + dl + '</dl>' : '') + menu +
+      (url ? '<a class="srK" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (none ? '영업시간·메뉴·후기 보기' : '사진·후기 더 보기') + ' ↗</a>' : '') +
+      (why.length ? '<details class="srW"><summary>출처</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
+  }
+
+  // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 우리터 평점 { n, avg }를 주는 함수다.
+  const slot = (x, big) => '<span class="' + (big ? 'srBox' : 'srL') + '" data-sr="' + esc(JSON.stringify([x.id, x.name, x.addr || '', x.jb || '', x.lat, x.lng, big ? x.url || '' : '', x.group || '', big ? x.phone || '' : ''])) + '"' + (big ? ' data-big="' + (big === 'info' ? 'info' : 'head') + '"' : '') + '></span>';
+  let eye = null, couple = null;
+  async function load(el) {
+    const [id, name, addr, jb, lat, lng, url, group, phone] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe';
+    const R = { us: null, v: null, f: null }, put = () => { if (el.isConnected) { const h = big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f); if (el.srWas !== h) el.innerHTML = el.srWas = h; } };
+    await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, shop ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
+    // 커플 평점이 있는 목록 줄에는 블로그 점수를 묻지 않는다.
+    if (big || !(R.us && R.us.n)) R.v = await rate(x);
+    put();
+  }
+  function fill(boxEl, get) {
+    if (get) couple = get;
+    eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '60px' }) : { observe: load, unobserve() {} });
+    (boxEl || root.document).querySelectorAll('[data-sr]:not([data-on])').forEach(el => { el.dataset.on = ''; eye.observe(el); });
+  }
+  const CSS = '.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srL>*+*{margin-left:5px}.srL>span+span::before,.srL>.srS+span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
+  // 어디쯤인지 짧게: 길 이름과 번호만.
+  const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
+  return { spot, slot, fill, facts, rate, line, box, area, priceSay, openNow, CSS };
+});

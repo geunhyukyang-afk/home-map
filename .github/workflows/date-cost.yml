@@ -4,7 +4,7 @@ on:
     # 하루 무료 횟수(1,000번) 안에서 나들이 곳을 조금씩 채운다. 착한가격업소는 분기마다 새 파일이 있을 때만 바뀐다.
     - cron: '7 20 * * *'
   push:
-    paths: [auto/media/cost.py, auto/media/park.py, .github/workflows/date-cost.yml]
+    paths: [auto/media/cost.py, auto/media/park.py, auto/media/shop.py, .github/workflows/date-cost.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,12 +14,12 @@ concurrency:
 jobs:
   cost:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref_name }}', persist-credentials: false}
       - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
-      - run: python3 -m unittest auto/media/test_cost.py auto/media/test_park.py
+      - run: python3 -m unittest auto/media/test_cost.py auto/media/test_park.py auto/media/test_shop.py
       - name: 주차장 요금
         continue-on-error: true
         timeout-minutes: 6
@@ -28,14 +28,19 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python3 auto/media/cost.py
+      - name: 가게 영업시간과 메뉴 (하루 600곳)
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        continue-on-error: true
+        run: python3 auto/media/shop.py
       - name: 반영
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -d app/facts/cost ] || exit 0
+          mkdir -p app/facts/shop; [ -d app/facts/cost ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/facts/cost
+          git add app/facts/cost app/facts/shop
           git diff --cached --quiet && exit 0
           git commit -qm '데이트 값과 시간 자료 갱신'
           gh auth setup-git
