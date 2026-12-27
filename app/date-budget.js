@@ -145,10 +145,10 @@
         if (c === 'date' && (sure0(p) > Math.max(0, purse) || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
         const sure = known(p, n, day), cost = sure || rough(p, k, c, S, n) || (c === 'food' && S[k] !== 'left' ? anyMeal(p, n) : null), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
-        // 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
+        // 찜해 둔 곳, 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
         const fit = cost ? cost.hi > cap * n ? 200 : 0 : c === 'food' && S[k] === 'left' ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
