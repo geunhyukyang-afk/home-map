@@ -555,7 +555,7 @@
     const L = (Array.isArray(records) ? records : []).filter(r => r && r.at && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
     const pick = (f, t) => { const m = L.filter(f).sort((a, b) => picsOf(b.r).length - picsOf(a.r).length)[0]; return m ? { rec: m.r, label: t(m) } : null; };
     const y = pick(x => x.d.slice(5) === today.slice(5), x => { const n = +today.slice(0, 4) - +x.d.slice(0, 4); return n === 1 ? '작년 오늘' : n + '년 전 오늘'; });
-    const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전 오늘');
+    const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전');
     return y || ago(100) || ago(30);
   }
   function crowMeters(a, b) {
