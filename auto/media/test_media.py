@@ -44,6 +44,6 @@ class Clips(unittest.TestCase):
         doc={'items':[{'id':{'videoId':'b'*11},'snippet':{'title':'A &amp; B','channelTitle':'c'}},{'id':{'videoId':'x'},'snippet':{'title':'t'}},{'id':{'videoId':'a'*11},'snippet':{'title':'t'}}]}
         self.assertEqual([x[:2] for x in clips.read(doc)],[['b'*11,'A & B'],['a'*11,'t']])
     def test_places_are_real(self):
-        P=clips.places(json.loads(Path('app/nat/index.json').read_text()));self.assertEqual(len(P),len({p[0] for p in P}));self.assertGreater(len(P),250)
+        P=clips.places(json.loads(Path('app/nat/index.json').read_text()));self.assertEqual(len(P),len({p[0] for p in P}));self.assertGreater(len(P),500);seen=[];clips.update({},[P[0],P[-1]],'k',10**9,lambda k,n:seen.append(n) or []);self.assertTrue(seen[0].endswith(' 데이트 코스') and seen[1].endswith(' 맛집'))
         self.assertLess(len(P),clips.LIMIT*clips.AGAIN/86400)
 if __name__=='__main__':unittest.main()
