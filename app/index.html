@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.676.63c0550e5055';
+  const installed='v105.677.26fd89872bc9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9221,7 +9221,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.676';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.677';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19517,6 +19517,13 @@ async function plLoveAll(L=plLoves().slice(0,30)){
   if(x){x={...x,dist:0};PLSEEN.set(o.id,x)}return x}));
  return R.filter(Boolean)
 }
+// 코스를 짜기 전에 찜한 곳의 자리를 한 번 찾아 둔다. 4초가 지나면 기다리지 않는다.
+let PLRD='';
+function plLoveReady(){
+ const L=plLoves().slice(0,30).filter(o=>!PLSEEN.has(o.id)),k=L.map(o=>o.id).join();if(!k||PLRD===k)return true;if(PLRD==='…'+k)return false;PLRD='…'+k;
+ Promise.race([plLoveAll(),new Promise(ok=>setTimeout(ok,4000))]).catch(()=>{}).then(()=>{PLRD=plLoves().slice(0,30).filter(o=>!PLSEEN.has(o.id)).map(o=>o.id).join()||'-';if(onDate())dPaint()});return false
+}
+const plLovedAt=x=>!!x&&(plLoved(x.id)||[...PLSEEN.values()].some(y=>plLoved(y.id)&&y.name===x.name&&(x.lat==null||RH.crowMeters([y.lat,y.lng],[x.lat,x.lng])<60)));
 async function plLoveShow(id){
  const L=await plLoveAll(),x=L.find(y=>y.id===id);if(id?!x:!L.length){toast('지금은 이곳을 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
  plOnly(L,{course:'찜한 곳',name:'찜한 곳'});document.querySelectorAll('dialog[open]').forEach(d=>d.close());setMapNear(true);if(id)setTimeout(()=>{if(RHNEAR.sel!==id)rhNearSelect(id)},60)
@@ -19894,12 +19901,15 @@ function dSumHTML(t){
 }
 function dbPlan(){
  const b=dbWon();if(!b||DPK.status!=='ok'||DPK.pics===null)return null;
- const w=dbWhen(),car=dWay()==='car',mv=dMoved(car),key=[DPK.key,b,DPK.at,w.iso,w.start,!!DPK.pics,car,mv?.hi].join('|');if(DBU.at===key)return DBU.plan;
+ const w=dbWhen(),car=dWay()==='car',mv=dMoved(car),key=[DPK.key,b,DPK.at,w.iso,w.start,!!DPK.pics,car,mv?.hi,plLoves().map(o=>o.id).join()].join('|');if(DBU.at===key)return DBU.plan;
  dbData();
- if(!DBU.data)return null;
- const T=DPK.pics?.date||[],K=c=>(DPK.all?.[c]||[]).map(x=>({...x,road:x.addr})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)).map(plOfTour),had=new Set(near.map(x=>x.name));
+ if(!DBU.data||!plLoveReady())return null;
+ // 걸어갈 만한 데 찜해 둔 곳이 있으면 그곳부터 코스에 넣는다.
+ const LV=[...PLSEEN.values()].filter(x=>plLoved(x.id)||peerOf()&&plLoved(x.id,peerOf())).filter(x=>RH.crowMeters(dHere().ll,[x.lat,x.lng])<=1500),LI=new Set(LV.map(x=>x.id));
+ const T=DPK.pics?.date||[],K=c=>[...LV.filter(x=>!x.tour&&(c==='date'?!/^(food|cafe|stay|estate)$/.test(x.group):x.group===c)),...(DPK.all?.[c]||[]).filter(x=>!LI.has(x.id))].map(x=>({...x,road:x.addr,...(LI.has(x.id)?{love:1}:{})})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)).map(p=>({...plOfTour(p),...(LI.has(p.id)?{love:1}:{})})),had=new Set(near.map(x=>x.name));
  const go=date=>{const P=DateBudget.plan({budget:b,...w,...(mv?{moved:mv}:car?{car:{}}:{}),turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
  // 사진이 있는 곳부터 짜 보고, 하루가 덜 차면 카카오에서 찾은 나들이 곳까지 넣는다.
+ near.unshift(...K('date').filter(x=>x.love));
  let P=near.length>2?go(near):null;if(n(P)<4){const Q=go([...near,...K('date').filter(x=>!had.has(x.name))]);if(!P||n(Q)>n(P))P=Q}
  DBU.at=key;return DBU.plan={...P,when:w}
 }
@@ -19937,7 +19947,7 @@ function dCard(){
  }
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
  return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+((mine?dMeet()&&dbWhen().next:dbWon()&&dbPlan()?.ok&&dbPlan().when.next)?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
-  dbHTML(TK)+dSetHTML(TK,C)+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini'):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?'둘이 ':'')+DateBudget.say(cost))+'</small>':'')+(tm&&q&&x.lat!=null&&DateBudget.unsure(q)?'<small class="dCost">늦은 시각이라 영업 확인 필요</small>':'')+(!b&&q?.late>=5&&tm0?'<small class="dCost">'+esc('정한 시각보다 '+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+
+  dbHTML(TK)+dSetHTML(TK,C)+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([plLovedAt(x)?'찜한 곳':'',q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini'):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?'둘이 ':'')+DateBudget.say(cost))+'</small>':'')+(tm&&q&&x.lat!=null&&DateBudget.unsure(q)?'<small class="dCost">늦은 시각이라 영업 확인 필요</small>':'')+(!b&&q?.late>=5&&tm0?'<small class="dCost">'+esc('정한 시각보다 '+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+
   '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div><div class="dBtns2">'+((mine?dMeet()&&dbWhen().next:dbWon()&&dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'<button type="button" class="dDone" data-dcal>'+usIc('date')+'달력에 넣기</button></div></div>'
 }
 // 코스의 사진을 맨 위에 크게 늘어놓는다. 그 장소의 사진이 있는 곳만 싣고, 없으면 아래 지도가 대신한다. 사진 위에는 아무것도 얹지 않는다.
