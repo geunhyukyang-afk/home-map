@@ -23,7 +23,8 @@ test('추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 30일 전, �
 test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌렀을 때만 묻는다', () => {
   const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
   // v105.601: 저장은 ① 피드를 본 시각 ② 대표가 직접 고른 데이트 동네(uriteo-date-spot) 둘뿐. 추천 결과·내 위치는 저장하지 않는다.
-  A.equal((d.match(/store\.set\(/g) || []).length, 4, '저장은 본 시각과 직접 고른 동네뿐');
+  A.equal((d.match(/store\.set\(/g) || []).length, 9, '저장은 본 시각, 직접 고른 동네, 본 추억, 고른 음식 이름, 오늘의 한 곳, 위치를 권한 날, 고른 예산뿐');
+  A.ok(d.includes("store.set('hc-mem-seen',dMemKey(M))") && d.includes("store.set('hc-meal',v)"));
   A.ok(d.includes("const k='hc-feed-seen-'+me") && d.includes("store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg})"));
   // v105.624: 둘이 직접 고른 출발 동네에서 정한 동네(시군구)도 같은 자리에 둔다. 좌표는 넣지 않는다.
   A.ok(d.includes('store.set(DATE_SPOT_KEY,{...s,by})'));
@@ -41,7 +42,7 @@ test('메뉴가 이어진다: 맛집에서 상대에게 보내기와 주변 집,
 test('혼자 쓰는 사람의 화면에는 상대가 없다는 말이 없다', () => {
   const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
   for (const w of ['커플', '연인', '솔로', '혼자']) A.equal(d.includes(w), false, w);
-  A.ok(html.includes("(pairOn()?'우리':'내')+' 기록'+") && html.includes("pairOn()?'둘만 봐요':'나만 봐요'"));
+  A.ok(html.includes("(pairOn()?'우리':'내')+' 기록'+") && html.includes("pairOn()?'둘만 보기':'나만 보기'"));
 });
 
 test('오늘의 추천은 모두 한 번씩 나온 뒤에야 같은 곳이 다시 첫 번째로 온다', () => {

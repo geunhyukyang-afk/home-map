@@ -32,13 +32,13 @@
   // ── 기록 배지 Lv.1~7 (기록 수 + 사진 있는 기록 수만. 돈·포인트·조회수 없음) ──
   const BADGES = [
     { lv: 0, name: '아직 배지가 없어요', color: '#94A3B8', rec: 0, pic: 0 },
-    { lv: 1, name: '첫 발자국', color: '#64748B', rec: 1, pic: 0 },
-    { lv: 2, name: '동네 탐방객', color: '#D97706', rec: 5, pic: 2 },
+    { lv: 1, name: '첫 기록', color: '#64748B', rec: 1, pic: 0 },
+    { lv: 2, name: '동네 산책자', color: '#D97706', rec: 5, pic: 2 },
     { lv: 3, name: '임장 기록가', color: '#059669', rec: 15, pic: 6 },
-    { lv: 4, name: '깐깐한 감별사', color: '#E11D48', rec: 30, pic: 12 },
-    { lv: 5, name: '발품 심사관', color: '#2563EB', rec: 60, pic: 25 },
-    { lv: 6, name: '동네 권위자', color: '#7C3AED', rec: 120, pic: 50 },
-    { lv: 7, name: '절대 안목', color: '#E8552F', rec: 250, pic: 100 }
+    { lv: 4, name: '취향 확실한 사람', color: '#E11D48', rec: 30, pic: 12 },
+    { lv: 5, name: '믿고 묻는 사람', color: '#2563EB', rec: 60, pic: 25 },
+    { lv: 6, name: '동네 단골', color: '#7C3AED', rec: 120, pic: 50 },
+    { lv: 7, name: '안목 있는 사람', color: '#E8552F', rec: 250, pic: 100 }
   ];
 
   const str = v => typeof v === 'string' ? v.trim() : '';

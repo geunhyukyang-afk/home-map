@@ -3,9 +3,9 @@ const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs')
 const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 test('사진 번호가 그림 자체에 있어도 서버에서 받아 보여 준다',async()=>{
- const f=new Function('db','usCache','document',cut('async function usLoad(img){','window.X_shot=')+'return usLoad');
+ const f=new Function('db','usCache','document','window',cut('async function usLoad(img){','window.X_shot=')+'return usLoad');
  const img={dataset:{shotid:'abcdef1'},closest:()=>null,isConnected:true},cache=new Map(),d='data:image/jpeg;base64,AAAA';
- await f({doc:p=>(A.equal(p,'pics/abcdef1'),{get:async()=>({data:()=>({d})})})},cache,{querySelectorAll:q=>q.includes('img[data-shotid="abcdef1"]')?[img]:[]})(img);
+ await f({doc:p=>(A.equal(p,'pics/abcdef1'),{get:async()=>({data:()=>({d})})})},cache,{querySelectorAll:q=>q.includes('img[data-shotid="abcdef1"]')?[img]:[]},{})(img);
  A.equal(img.src,d);A.equal(cache.get('abcdef1'),d);
  for(const g of ['function rhFeedTile(c){','const dShot=c=>'])A.ok(html.slice(html.indexOf(g),html.indexOf(g)+900).includes('data-shotid="'),g);
 });

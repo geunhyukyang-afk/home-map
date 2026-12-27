@@ -2,10 +2,10 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
-const saver=(txs,o)=>new Function('txs','o',`let CID='c1',OLDS=null,GUEST=false,ME={uid:'a'},notesPaused=false,CPL={members:['a']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
+const saver=(txs,o)=>new Function('txs','o','HcKeep',`let CID='c1',OLDS=null,GUEST=false,ME={uid:'a'},notesPaused=false,CPL={members:['a']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
  const act=()=>{},freezeNotes=()=>{notesPaused=true},noteAudienceMatches=l=>l.join()==='a';
  const fdb={doc:p=>p,runTransaction:async f=>{if(txs.length===o.failAt)throw Error('끊김');const w=[];await f({get:async()=>({exists:true,data:()=>({members:o.members||['a']})}),set:(r,v)=>w.push(r)});txs.push(w)}};
- ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(txs,o);
+ ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(txs,o,{ensure:async(f,c,id,n,p)=>{o.seen=p.length}});
 const pics=n=>Array.from({length:n},(_,i)=>({id:'n1p'+i,d:'x'}));
 test('사진이 많으면 나눠 올리고 글은 맨 마지막에 올린다. 끊긴 뒤 다시 누르면 남은 것만 올린다',async()=>{
  const o={failAt:3},txs=[],up=new Set(),save=saver(txs,o),note={uid:'a',at:1},seen=[];

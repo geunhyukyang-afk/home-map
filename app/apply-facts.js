@@ -60,7 +60,7 @@ const low=t=>t.g?.length?(t.g[0][0]==='해당지역'?'':t.g[0][0]+' ')+score(t.g
 const asked=t=>'s' in t?num(t.s.reduce((n,s)=>n+s[2]+s[3]+s[4],0))+'건':'';
 function table(d,pick){
  const cols=[['주택형',t=>t.ty],['1순위',lead],['최저 가점',low],['특별공급',asked]].filter((c,i)=>i<2||d.t.some(t=>c[1](t)));
- return '<div class="cmpetT" role="group" aria-label="주택형 고르기" style="--n:'+(cols.length-2)+'"><p aria-hidden="true">'+cols.map(c=>'<span>'+c[0]+'</span>').join('')+'</p>'+
+ return '<div class="cmpetT" role="group" aria-label="주택형 선택" style="--n:'+(cols.length-2)+'"><p aria-hidden="true">'+cols.map(c=>'<span>'+c[0]+'</span>').join('')+'</p>'+
   d.t.map((t,i)=>'<button type="button" data-cf-pick="'+i+'" aria-pressed="'+(i===pick)+'" aria-label="'+esc(cols.map((c,j)=>(j?c[0]+' ':'')+(c[1](t)||'없음')).join(', '))+'">'+cols.map(c=>'<span>'+(esc(c[1](t))||'<i>없음</i>')+'</span>').join('')+'</button>').join('')+'</div>'
 }
 // 무순위와 임의공급은 주택형마다 한 줄, 계약 취소분은 주택형 안의 공급 유형마다 한 줄이다.
