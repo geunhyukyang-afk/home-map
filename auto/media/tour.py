@@ -10,6 +10,17 @@ KINDS={'39':'food','12':'date','14':'date'}   # 음식점, 관광지, 문화시�
 CAFE=('A05020900','FD05')                     # 카페와 찻집 갈래(옛 번호, 새 번호)
 RIGHTS={'Type1':1,'Type3':3}
 ROWS,MAX_CALLS,DAYS=1000,120,6
+# 처음 온 사람에게 날마다 하나씩 펴는 동네. 앱의 DTOWNS 앞 네 곳과 같아야 한다.
+FIRST=dict(서울숲=(37.5444,127.0374),연남동=(37.5627,126.9256),북촌=(37.5826,126.9836),석촌호수=(37.5081,127.1003))
+
+# 둘이 걷고 구경하기 좋은 곳의 이름만 오늘의 한 곳으로 권한다. date-media.js의 GOOD, SKIP과 같은 말이다.
+GOOD=re.compile('숲|공원|미술관|갤러리|거리|골목|호수|박물관|뮤지엄|궁|한옥|시장|타워|전망|해변|해수욕장|식물원|수목원|가옥|마을|섬|폭포|계곡|정원|성곽|다리$|책|길$|산$|등대')
+SKIP=re.compile(r'^\[|전적|기념|추모|전쟁|체육|고분|묘|교육|광고|회관|병원|성당|교회|사찰|순교|독립|형무소')
+
+def first(rows):
+    """동네마다 가까운 나들이 곳 열둘. 앱이 켜지는 동안 사진 한 장을 먼저 띄울 때 쓴다. 자르면 안 되는 3유형 사진은 뺀다."""
+    def far(a,r):return math.hypot((a[0]-r[2])*111195,(a[1]-r[3])*111195*math.cos(math.radians((a[0]+r[2])/2)))
+    return {n:sorted((r for r in rows if r[4]=='date' and r[5]==1 and far(a,r)<=5000 and GOOD.search(r[1]) and not SKIP.search(r[1])),key=lambda r:far(a,r))[:12] for n,a in FIRST.items()}
 
 def cell(lat,lng):
     """0.1도 칸. 화면은 고른 자리 둘레의 칸만 받는다."""
@@ -76,6 +87,7 @@ def save(rows,out=OUT,today=None):
     tmp=out.with_name(out.name+'.tmp');shutil.rmtree(tmp,ignore_errors=True);tmp.mkdir(parents=True)
     dump=lambda f,d:(tmp/f).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
     for k,L in cells.items():dump(k+'.json',L)
+    dump('first.json',first(rows.values()))
     dump('index.json',dict(asOf=today or datetime.now(KST).date().isoformat(),total=len(rows),cells=sorted(cells),source='한국관광공사 국문 관광정보 서비스',license='이용허락범위 제한 없음, 사진은 공공누리 1유형과 3유형',url='https://www.data.go.kr/data/15101578/openapi.do'))
     shutil.rmtree(out,ignore_errors=True);tmp.rename(out)
 

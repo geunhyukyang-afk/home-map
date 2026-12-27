@@ -4,11 +4,11 @@ const test=require('node:test'),A=require('node:assert/strict'),fs=require('node
 const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<0)throw Error('코드를 찾지 못했어요: '+a);return html.slice(i,j)};
 
-const saver=(members,sets)=>new Function('members','sets',`
+const saver=(members,sets)=>new Function('members','sets','HcKeep',`
  let OLDS=null,GUEST=false,CID='c1',ME={uid:'a'},notesPaused=false,CPL={members:['a','b']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
  const act=()=>{},freezeNotes=()=>{notesPaused=true},noteAudienceMatches=l=>l.join()===CPL.members.join();
  const fdb={doc:p=>p,runTransaction:async f=>{const w=[];await f({get:async()=>({exists:true,data:()=>({members})}),set:(r,v)=>w.push([r,v])});sets.push(...w)}};
- ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(members,sets);
+ ${cut('async function saveSharedNote(','  const $i=id=>')} return saveSharedNote`)(members,sets,{ensure:async()=>true});
 test('글과 사진은 한 묶음으로 저장되고, 연결 상대가 바뀌면 아무것도 저장하지 않는다',async()=>{
  const note={item:'us',uid:'a',text:'좋았어',at:1,pics:['n1p0']},pics=[{id:'n1p0',d:'data:image/jpeg;base64,AA'}],ok=[],no=[];
  await saver(['a','b'],ok)('n1',note,pics);
@@ -33,7 +33,8 @@ test('카카오맵 검색 결과의 이름, 주소, 좌표, 분류는 저장하�
 test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  let fail=true;const left=new Set(['couples/c1/comments/n1','couples/c1/pics/a','couples/c1/pics/b','couples/c1/pics/c','couples/c1/replies/r1']);
  const fdb={doc:p=>p,collection:p=>({where:(k,_,v)=>({get:async()=>({docs:p==='couples/c1/replies'&&k==='to'&&v==='n1'&&left.has(p+'/r1')?[{ref:p+'/r1'}]:[]})})}),batch:()=>{const w=[];return {delete:p=>w.push(p),commit:async()=>{if(fail)throw Error('끊김');w.forEach(p=>left.delete(p))}}}};
- const drop=new Function('CID','fdb','OLDS',cut('async function dropSharedNote(','async function saveSharedNote(')+';return dropSharedNote')('c1',fdb,null);
+ const drop=new Function('CID','fdb','OLDS','GUEST','window','addEventListener','HcKeepUi','ME',cut('async function dropSharedNote(','async function saveSharedNote(')+';return dropSharedNote')('c1',fdb,null,false,{},()=>{},{make:()=>({before:async()=>keep,after(){}})},{uid:'a'});
+ let keep=false;fail=false;A.equal(await drop('n1',['a','b','c']),false);A.equal(left.size,5,'휴지통에 못 담으면 지우지 않는다');keep=true;fail=true;
  await A.rejects(drop('n1',['a','b','c']));A.equal(left.size,5,'끊기면 글, 사진, 댓글이 모두 남는다');fail=false;await drop('n1',['a','b','c']);A.equal(left.size,0);
  A.ok(html.includes('store.dropSharedNote(id,shots)'));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
 });
