@@ -309,8 +309,10 @@
   }
   // 기록 id → { no: 이 장소 몇 번째 방문, total: 이 장소 총 방문 수, gap: 직전 방문과 날짜 차이, firstAt: 첫 방문 시각, prevAt: 직전 방문 시각 }
   // 기록을 지우거나 더하거나 날짜를 고치면 부를 때마다 새로 계산된다(따로 저장하지 않는다).
+  // 링크만 담고 사진도 별점도 없으면 아직 가 보지 않은 곳이다. 방문 횟수, 배지, 추억에 넣지 않는다.
+  function savedOnly(r) { return !!(r && r.lk && !picsOf(r).length && !normRating(r.rt)); }
   function visitOrdMap(records) {
-    const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object');
+    const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object' && !savedOnly(r));
     const sorted = list.slice().sort(timeOrder);
     const totals = new Map(), firstAt = new Map();
     for (const r of sorted) {
@@ -468,7 +470,7 @@
 
   // ── 기록 배지 Lv.1~7 ──
   function badgeStats(records) {
-    const L = records || [];
+    const L = (records || []).filter(r => !savedOnly(r));
     return { rec: L.length, pic: L.filter(r => picsOf(r).length > 0).length };
   }
   function badgeAt(recCount, picCount) {
@@ -542,7 +544,7 @@
   }
   // 오늘 꺼내 볼 추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 한 달 전 오늘. 없으면 아무것도 보이지 않는다.
   function onThisDay(records, today) {
-    const L = (Array.isArray(records) ? records : []).filter(r => r && r.at).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
+    const L = (Array.isArray(records) ? records : []).filter(r => r && r.at && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
     const pick = (f, t) => { const m = L.filter(f).sort((a, b) => picsOf(b.r).length - picsOf(a.r).length)[0]; return m ? { rec: m.r, label: t(m) } : null; };
     const y = pick(x => x.d.slice(5) === today.slice(5), x => { const n = +today.slice(0, 4) - +x.d.slice(0, 4); return n === 1 ? '작년 오늘' : n + '년 전 오늘'; });
     const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전 오늘');
@@ -639,7 +641,7 @@
     if (!pid && !pn) return [];
     const out = [];
     for (const r of (records || [])) {
-      if (!r) continue;
+      if (!r || savedOnly(r)) continue;
       const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
       const rn = normPlaceName(str(r.pn) || str(r.alias));
       if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) out.push(r);
@@ -784,7 +786,7 @@
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
     KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
-    visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
+    savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,

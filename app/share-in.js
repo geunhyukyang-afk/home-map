@@ -5,7 +5,7 @@
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else if (root) { root.ShareIn = api; api.capture(); }
+  else if (root) { root.ShareIn = api; api.capture(); root.document?.addEventListener('click', e => { const b = e.target.closest?.('.siPlay'); if (b) api.play(b); }); }
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
 
@@ -92,34 +92,25 @@
     try { return readShare({ text: await root.navigator.clipboard.readText() }); } catch { return null; }
   }
 
-  // box 안에 재생 단추를 그린다. 앱 안 재생이 안 되는 곳은 그 앱으로 가는 단추를 그린다.
-  function mount(box, link) {
-    const d = box.ownerDocument;
-    box.textContent = '';
-    if (!link || !/^https?:\/\//i.test(link.url || '')) return;
-    const open = () => {
-      const a = d.createElement('a');
-      a.className = 'siOpen'; a.href = link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = link.site === 'web' ? '링크 열기' : link.name + '에서 보기';
-      return a;
-    };
-    const src = playerUrl(link);
-    if (!src) { box.append(open()); return; }
-    const b = d.createElement('button');
-    b.type = 'button'; b.className = 'siPlay' + (link.tall ? ' tall' : ''); b.textContent = '▶ ' + link.name + ' 영상 보기';
-    b.onclick = () => {
-      // 한 화면에서 영상은 하나만 재생한다.
-      d.querySelectorAll('.siFrame').forEach(f => { const host = f.parentNode; if (host && host !== box && host.siLink) mount(host, host.siLink); });
-      const f = d.createElement('iframe');
-      f.className = 'siFrame' + (link.tall ? ' tall' : ''); f.title = link.name + ' 영상';
-      f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.src = src;
-      b.replaceWith(f);
-    };
-    box.siLink = link;
-    box.append(b, open());
+  // 재생 단추나 그 앱으로 가는 단추. 누르기 전에는 바깥에 아무것도 부르지 않는다.
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  function html(link) {
+    if (!link || !/^https?:\/\//i.test(link.url || '')) return '';
+    const open = '<a class="siOpen" href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + (link.site === 'web' ? '링크 열기' : esc(link.name) + '에서 보기') + '</a>';
+    return (playerUrl(link) ? '<button type="button" class="siPlay" data-si="' + esc(link.url) + '">▶ ' + esc(link.name) + ' 영상 보기</button>' : '') + open;
+  }
+  function play(b) {
+    const link = readLink(b.dataset.si), src = playerUrl(link), d = b.ownerDocument;
+    if (!src) return;
+    // 한 화면에서 영상은 하나만 재생한다. 앞의 것은 단추로 되돌린다.
+    d.querySelectorAll('.siFrame').forEach(f => { if (f.siBtn) f.replaceWith(f.siBtn); });
+    const f = d.createElement('iframe');
+    f.className = 'siFrame' + (link.tall ? ' tall' : ''); f.title = link.name + ' 영상'; f.siBtn = b;
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = src;
+    b.replaceWith(f);
   }
 
-  return { SITE, readLink, readShare, playerUrl, capture, take, paste, mount };
+  return { SITE, readLink, readShare, playerUrl, capture, take, paste, html, play };
 });

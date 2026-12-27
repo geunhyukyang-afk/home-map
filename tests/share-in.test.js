@@ -57,3 +57,28 @@ test('받은 공유는 주소에서 지우고 한 번만 꺼낸다. 다른 주�
   const n = fakeWindow('https://x.test/home-map/app/?code=1&state=2'); A.equal(n.moved, undefined); A.equal(n.ShareIn.take(), null);
   A.deepEqual(fakeWindow('https://x.test/?share_text=hi').ShareIn.take(), { empty: true });
 });
+
+// v105.591 화면에 잇기
+const fs = require('node:fs'), path = require('node:path'), read = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
+const RH = require('../app/record-hub.js'), html = read('index.html');
+test('링크만 담은 곳은 방문, 배지, 추억, 후기로 세지 않는다. 사진이나 별점이 붙으면 센다', () => {
+  const at = Date.parse('2025-12-27T12:00:00+09:00'), link = { id: 'a', at, alias: '국밥집', lk: 'https://naver.me/x' };
+  A.equal(RH.savedOnly(link), true); A.equal(RH.visitNumbers([link]).size, 0); A.equal(RH.badgeFor([link]).rec, 0);
+  A.equal(RH.onThisDay([link], '2026-12-27'), null); A.equal(RH.placeVisits([link], { name: '국밥집' }).length, 0);
+  A.equal(RH.badgeFor([{ ...link, rt: 4 }]).rec, 1); A.equal(RH.savedOnly({ id: 'b', text: '글' }), false);
+});
+test('공유 받기 설정과 받는 화면이 같은 판에 있고, 기록에는 링크만 남긴다', () => {
+  for (const f of ['manifest.json', 'manifest.webmanifest']) A.deepEqual(JSON.parse(read(f)).share_target, { action: './', method: 'GET', params: { title: 'share_title', text: 'share_text', url: 'share_url' } });
+  A.ok(html.includes('<script src="share-in.js"></script>') && read('sw.js').includes("'share-in.js'"));
+  A.ok(html.includes('rhWeatherBackfill();rhShareOpen()}'), '자료를 받은 뒤에 연다');
+  A.ok(html.includes('...(rhLink(d)?{lk:rhLink(d).url}:{})'));
+});
+test('영상 단추: 누르기 전에는 재생 창이 없고, 주소는 안전하게 적는다', () => {
+  const y = S.html(S.readLink('https://youtu.be/sLF070-1b1Q'));
+  A.ok(y.includes('class="siPlay"') && !y.includes('<iframe'));
+  A.ok(!S.html(S.readLink('https://www.instagram.com/p/abcdef/')).includes('siPlay'));
+  A.ok(!S.html({ site: 'web', name: '링크', kind: 'link', url: 'https://a.kr/"><img src=x>' }).includes('<img'));
+});
+test('개인정보 안내에 영상을 불러오는 곳을 두 글 모두 똑같이 적는다', () => {
+  const m = /기록에 담은 영상은 재생을 누를 때만[^<]*/; A.equal(html.match(m)[0], read('privacy.html').match(m)[0]);
+});
