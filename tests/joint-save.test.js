@@ -257,3 +257,22 @@ test('호가 확인: KB시세만 넣으면 그 시세로 살 수 있는 가장 �
   const out = (kb, top) => new Function('ASK', 'readEok', 'kr', 'askTop', 'askMore', cut('function bidOut(){', 'function bidHTML(){') + ';return bidOut()')({ p: '', kb }, v => +v || 0, v => v + '만', () => top, n => '묻기 ' + n);
   A.match(out('40000', { p: 45500, need: '' }), /45500만/); A.equal(out('40000', { p: 45500, need: '생년월일' }), '묻기 생년월일'); A.match(out('40000', { p: 0, need: '' }), /살 수 있는 값이 없어요/);
 });
+test('파일로 불러오기: 보내지 않은 때는 까닭과 다음 단추를 말하고, 보냈는지 모를 때만 모른다고 한다', () => {
+  const f = new Function(cut('  const restoreFail=', '  async function pairRestore') + ';return restoreFail')();
+  for (const k of ['pending', 'existing', 'changed', 'permission-denied']) A.ok(/보내지 않았어요/.test(f(k)[0]), k);
+  A.equal(f('changed')[2], 'again'); A.equal(f('pending')[2], 'ask');
+  for (const k of ['deadline-exceeded', '', undefined]) A.ok(/확인하지 못했어요/.test(f(k)[0]));
+});
+test('파일로 불러오기: 막힌 까닭이 저장 함수에서 그대로 온다', async () => {
+  const db = server(), him = phone(db, 'u2', '나'), me = phone(db, 'u1', '가'), at = copy(db[P]);
+  await him.edit(n => { n.money.monthly = 200; });
+  const opt = o => ({ editor: true, restore: { members: ['u1', 'u2'], original: o, active: () => true } });
+  me.look(); A.equal((await me.sharedDoc.set({ ...at, x: 1 }, opt(at))).blocked, 'pending');
+  A.equal((await me.sharedDoc.set({ ...at, x: 1 }, opt({ ...at, y: 1 }))).blocked, 'changed');
+  A.equal(db[Q].author, 'u2');
+});
+test('적던 임시값: 모든 칸의 처음 값을 함께 적어 두고, 그사이 바뀐 칸은 고르게 한다', () => {
+  const keep = cut('function keepDraft(f){', 'function fillDraft(f){'), fill = cut('function fillDraft(f){', 'function goalHTML(){');
+  A.ok(keep.includes("if(f.id==='pf')funds[key]=el.draftOrigin??initial;"));
+  A.ok(fill.includes('Object.hasOwn(saved.funds||{},k)'));
+});
