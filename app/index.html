@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.694.2ea0e6e37968';
+  const installed='v105.695.ebc3b8351eb8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9233,7 +9233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.694';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.695';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12879,6 +12879,12 @@ const browseTrail=(()=>{
    if(tab==='apt'&&AVW==='find')push({stop:true,node:{get open(){return stopView()}},leave(){if(stopView()){myPlace=null;show(at,y)}},resume:open});
    document.activeElement?.blur();open()
  }
+ // 집, 기록, 찜 목록에서 넘어온 주변 지도도 한 칸이다. 뒤로 가면 보던 화면의 그 자리로 오고, 보던 창이 다시 열린다.
+ function near(on,go,off){
+   const at=nowView(),y=scrollY;
+   push({near:true,stop:true,node:{get open(){return tab==='apt'&&AVW==='map'&&!!MAPNEAR&&on()}},leave(){if(!this.node.open)return;off?.();show(at,y);if(go)again(go)},resume(){}})
+ }
+ function nearBack(){const top=lane[index];if(!top?.near||top.pending||!top.node.open)return false;history.back();return true}
  // 할 일에서 연 계산기도 한 칸이다. 뒤로 가면 보던 할 일로 돌아온다.
  function calc(open,back){
    const y=scrollY,at={tab,AVW,ASEG,RK};
@@ -12923,7 +12929,7 @@ const browseTrail=(()=>{
    if(top.edit)return;
    if(gateOpen()){if(!top.gate&&!top.pending)push({gate:true,node:{get open(){return gateOpen()}},leave(){if(gateOpen())window.hcGateBack()},resume(){}});return}
    if(top.gate)return;
-   if(top.stop){if(!stopView())dismiss();return}
+   if(top.stop){if(!top.node.open)dismiss();return}
    if(top.spot){if(!top.node.open)dismiss();return}
    if(top.calc){if(tab!=='calc')dismiss();return}
    if(top.search&&(tab!=='apt'||AVW!=='find'))dismiss();
@@ -12943,8 +12949,8 @@ const browseTrail=(()=>{
  }
  // 기록에 따로 넣지 않고 연 창도 열릴 때 한 칸을 만든다. 휴대전화의 뒤로 가기를 누르면 그 창만 닫히고 앱 밖으로 나가지 않는다.
  // 저장하는 중이라 닫기를 막은 창은 그대로 두고 칸을 다시 만들어, 끝난 뒤의 뒤로 가기도 그 창을 닫는다.
- function hold(d){
-   if(!d.open||playing||lane.slice(1,index+1).some(l=>l.node===d))return;
+ function hold(d,now){
+   if(!d.open||playing&&!now||lane.slice(1,index+1).some(l=>l.node===d))return;
    push({node:d,modal:true,resume(){},leave(){
      if(!d.open)return;
      if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();
@@ -12952,7 +12958,9 @@ const browseTrail=(()=>{
    }});watch(d)
  }
  const rawShow=HTMLDialogElement.prototype.showModal;
- HTMLDialogElement.prototype.showModal=function(){rawShow.call(this);const d=this;if(!playing)setTimeout(()=>hold(d))};
+ HTMLDialogElement.prototype.showModal=function(){rawShow.call(this);const d=this;
+   // 뒤로 가며 다시 연 창은 그 창이 있던 빈 칸을 이어 쓴다. 그러지 않으면 한 번 더 눌러야 닫힌다.
+   if(!playing)setTimeout(()=>hold(d));else{const l=lane[index];if(l?.modal&&!l.node?.open)hold(d,true)}};
  addEventListener('click',()=>{if(!document.querySelector('dialog[open]'))snapY=scrollY;setTimeout(sync)},true);
  addEventListener('close',()=>setTimeout(sync),true);
  addEventListener('popstate',()=>{
@@ -13022,7 +13030,7 @@ const browseTrail=(()=>{
   if(!layer.step||!layer.node?.open||token()!==layer.key)return false;
   dismiss();return true
  }
- return {watch,modal,search,around,spot,calc,again,sync,headerMenu,step,backStep,editFrom,intake,result}
+ return {watch,modal,search,around,near,nearBack,spot,calc,again,sync,headerMenu,step,backStep,editFrom,intake,result}
 })();
 
 // 거래마다 불리므로 같은 날짜는 한 번만 읽는다.
@@ -19603,7 +19611,8 @@ function plLoveReady(){
 const plLovedAt=x=>!!x&&(plLoved(x.id)||[...PLSEEN.values()].some(y=>plLoved(y.id)&&y.name===x.name&&(x.lat==null||RH.crowMeters([y.lat,y.lng],[x.lat,x.lng])<60)));
 async function plLoveShow(id){
  const L=await plLoveAll(),x=L.find(y=>y.id===id);if(id?!x:!L.length){toast('지금은 이곳을 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
- plOnly(L,{course:'찜한 곳',name:'찜한 곳'});document.querySelectorAll('dialog[open]').forEach(d=>d.close());setMapNear(true);if(id)setTimeout(()=>{if(RHNEAR.sel!==id)rhNearSelect(id)},60)
+ const sheet=!!document.querySelector('.plVD[open]');
+ plOnly(L,{course:'찜한 곳',name:'찜한 곳'});document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!MAPNEAR||AVW!=='map')browseTrail.near(()=>RHNEAR.only&&RHNEAR.course==='찜한 곳',sheet?plLoveOpen:null,plCourseOff);setMapNear(true);if(id)setTimeout(()=>{if(RHNEAR.sel!==id)rhNearSelect(id)},60)
 }
 // 다녀온 기록에서 그 가게 창으로 간다. 전화, 영업시간, 찜, 코스가 거기 있다. 돌아오면 보던 기록이 다시 열린다.
 const recShopOn=c=>!rhIsHome(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''));
@@ -19613,7 +19622,7 @@ async function recShop(id){
  const [x]=await plLoveAll([{id:String(c.place),q:n,c:DCK[g]?g:'etc'}]);
  if(!x){const u=RH.kakaoMapUrl(c);toast('이 이름으로는 가게를 찾지 못했어요'+(u?'. 카카오맵에서 볼 수 있어요':''));return}
  plOnly([x],{course:n,name:n,home:{n,t:'기록',rec:1,go:()=>{plCourseOff();$(from)?.click();setTimeout(()=>rhDetailOpen(id),60)}}});
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());browseTrail.near(recBack,()=>rhDetailOpen(id),plCourseOff);setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
 }
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-recshop]');if(!b||b.disabled)return;b.disabled=true;await recShop(b.dataset.recshop);b.disabled=false});
 // 지도의 다녀온 곳: 기록에 남긴 가게를 지도에 모두 꽂는다. 다시 누르면 보던 주변으로 돌아간다.
@@ -20403,7 +20412,7 @@ const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="goRide eatNear" 
 window.X_eatNear=eatNear;
 // 주변 맛집을 보다가 그 집으로 돌아가는 줄. 가운데가 그 집일 때만 보인다.
 const eatBack=()=>{const N=RHNEAR,h=N.home;return h&&(!N.only||h.rec)&&N.src==='pick'&&N.name===h.n?'<button type="button" class="eatBack" data-eatback>‹ '+esc(h.n)+' '+esc(h.t||'실거래')+'로</button>':''};
-document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))return;const h=RHNEAR.home;if(h?.go)h.go();else if(h&&!window.X_dealShow?.(h.id,h.ar))toast('단지 정보를 열지 못했어요')});
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))return;if(browseTrail.nearBack())return;const h=RHNEAR.home;if(h?.go)h.go();else if(h&&!window.X_dealShow?.(h.id,h.ar))toast('단지 정보를 열지 못했어요')});
 function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>첫 기록을 기다리는 중</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gotab]');if(b)$('tb-'+b.dataset.gotab)?.click()});
 function uriteoHome(){
@@ -20429,7 +20438,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-dshare],[data-dhomes],[data-deat]');if(!b)return;
  if(b.dataset.deat){const ll=b.dataset.deat.split(',').map(Number);if(!ridePoint(ll))return;document.querySelectorAll('dialog[open]').forEach(x=>x.close());
-  Object.assign(RHNEAR,{ll,src:'pick',name:b.dataset.n,centerName:b.dataset.n,cat:'food',items:[],status:'idle',key:'',asked:true,only:false,course:'',back:null,find:null,home:b.eatBack?{n:b.dataset.n,...b.eatBack}:b.dataset.hid?{id:b.dataset.hid,ar:+b.dataset.har||0,n:b.dataset.n}:null});setMapNear(true);return}
+  Object.assign(RHNEAR,{ll,src:'pick',name:b.dataset.n,centerName:b.dataset.n,cat:'food',items:[],status:'idle',key:'',asked:true,only:false,course:'',back:null,find:null,home:b.eatBack?{n:b.dataset.n,...b.eatBack}:b.dataset.hid?{id:b.dataset.hid,ar:+b.dataset.har||0,n:b.dataset.n}:null});const h=RHNEAR.home;if(h)browseTrail.near(()=>RHNEAR.home===h&&RHNEAR.src==='pick'&&RHNEAR.name===h.n,()=>h.go?h.go():window.X_dealShow?.(h.id,h.ar),()=>{RHNEAR.home=null});setMapNear(true);return}
  const id=b.dataset.dshare||b.dataset.dhomes,x=[...DPK.list,...(RHNEAR.items||[])].find(y=>y.id===id);if(!x)return;
  if(b.dataset.dhomes){if(!NAT)await natInit();MAPNEAR=0;homesAround([x.lat,x.lng],x.name);return}
  // 4차 공방: 장소명 · 한 줄 코멘트 · 대략 위치(시·구·동) · 카카오맵 링크만 보내는 공유 창을 거친다.
