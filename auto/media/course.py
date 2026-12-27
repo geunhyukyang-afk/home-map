@@ -1,5 +1,5 @@
 """한국관광공사가 만든 여행코스(data.go.kr 15101578, 갈래 25)를 하루에 걸어서나 차로 도는 데이트 코스로 추린다.
-코스 이름, 장소 이름, 차례는 받은 그대로 쓴다. 자리를 못 찾은 장소가 하나라도 있는 코스는 버린다."""
+코스 이름, 장소 이름, 차례는 받은 그대로 쓰되 식당은 뺀다. 자리를 못 찾은 장소가 하나라도 있는 코스는 버린다."""
 import json,math,os,re,sys,time,urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -40,6 +40,8 @@ def course(x,parts,at):
     for p in parts:
         i,name=str(p.get('subcontentid') or ''),re.sub(r'\s+',' ',str(p.get('subname') or '')).strip()
         if not name:return '이름 없음'
+        # 오래전에 적힌 식당은 지금 문을 여는지 알 수 없어 뺀다. 밥집은 앱의 맛집 찾기가 맡는다.
+        if re.match('(아침|점심|저녁) ?식사',name) or (i in at and at[i][2]=='food'):continue
         if i not in at:return '자리 모름'
         if any(s[0]==int(i) for s in S):continue
         S.append([int(i),name[:60],*at[i]])
