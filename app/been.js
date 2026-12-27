@@ -47,15 +47,23 @@ function readExif(buf){
  }catch{}
  return none
 }
-// 사진은 한 장씩 앞부분만 읽는다. 못 읽은 사진도 빼지 않고 때를 모르는 사진으로 둔다.
-async function readShots(files){
- const out=[];
- for(const [i,f] of [...files].entries()){
-  let x={at:null,ll:null};
-  try{x=readExif(await f.slice(0,512*1024).arrayBuffer());if(!x.at&&!x.ll&&/hei[cf]/i.test(f.type+' '+f.name))x=readExif(await f.arrayBuffer())}catch{}
-  out.push({i,...x})
- }
- return out
+// 메신저로 받은 사진과 화면 갈무리는 속에 때가 없고 파일 이름에만 있는 일이 많다. 이름의 때는 받은 때일 수 있어 by:'name'으로 갈라 둔다.
+function nameTime(name,now=Date.now()){
+ const s=String(name||''),ok=t=>Number.isFinite(t)&&t>=Date.UTC(2000,0,1)&&t<=now+DAY?t:null;
+ const m=/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[-_. ]*([01]\d|2[0-3])[-_.]?([0-5]\d)[-_.]?([0-5]\d))?(?=\D|\d{3}(?:\D|$)|$)/.exec(s);
+ if(m){const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.getUTCDate()===+m[3]?ok(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]??12),+(m[5]||0),+(m[6]||0))-KST):null}
+ const e=/(?:^|\D)(1\d{12})(?=\D|$)/.exec(s);return e?ok(+e[1]):null
+}
+// 앞부분만 읽고, 한 번에 여섯 장씩 본다. 못 읽은 사진도 빼지 않고 때를 모르는 사진으로 둔다. 원본은 들고 있지 않는다.
+async function readShots(files,{tick,live=()=>true}={}){
+ const F=[...files],out=Array(F.length);let at=0,done=0;
+ const one=async i=>{
+  const f=F[i];let x={at:null,ll:null};
+  try{x=readExif(await f.slice(0,128*1024).arrayBuffer());if(!x.at&&!x.ll&&/hei[cf]/i.test(f.type+' '+f.name))x=readExif(await f.arrayBuffer())}catch{}
+  const t=x.at?null:nameTime(f.name);out[i]={i,at:x.at||t,ll:x.ll,...(t?{by:'name'}:{})};tick?.(++done,F.length)
+ };
+ await Promise.all(Array.from({length:Math.min(6,F.length)},async()=>{while(at<F.length&&live())await one(at++)}));
+ return out.filter(Boolean)
 }
 
 // ── 들른 곳으로 묶기 ──
@@ -72,6 +80,14 @@ function groupStops(shots){
 function groupDays(shots){
  const m=new Map();for(const s of shots)if(s.at){const k=dayOf(s.at);m.set(k,[...(m.get(k)||[]),s])}
  return {days:[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([day,L])=>({day,stops:groupStops(L)})),loose:shots.filter(s=>!s.at).map(s=>s.i)}
+}
+
+// 지난 사진을 한꺼번에: 날마다 묶고, 다닌 곳의 수와 지도에 찍을 자리를 센다. 집과 직장 둘레는 곳으로 세지 않는다.
+function past(shots,{today=dayOf(Date.now()),avoid=[]}={}){
+ const {days,loose}=groupDays(shots),spots=[];
+ for(const s of shots)if(inKorea(s.ll)&&!avoided(s.ll,avoid)){const o=spots.find(p=>Math.abs(p.ll[0]-s.ll[0])<.002&&meters(p.ll,s.ll)<=SAME);if(o)o.n++;else spots.push({ll:s.ll,n:1})}
+ const same=days.filter(d=>d.day<today&&d.day.slice(5)===today.slice(5)).at(-1);
+ return {days:days.reverse().map(d=>({...d,shots:d.stops.flatMap(x=>x.shots)})),loose,spots,photos:shots.length,from:days.at(-1)?.day||'',ago:same?{day:same.day,years:+today.slice(0,4)-+same.day.slice(0,4)}:null}
 }
 
 // ── 밖으로 나가는 자리 ──
@@ -142,6 +158,6 @@ function toStops(rows,{share=false}={}){
   return {k:o.c||'own',p:id,n:id?'':String(o.w||'').trim(),t:'',g:(r.shots||[]).slice(),...(!id&&inKorea(o.ll)?{ll:o.ll.slice()}:{}),...(o.h||o.c==='stay'||o.c==='pin'?{h:true}:{})}});
  return {stops,mine}
 }
-const api={readExif,readShots,groupStops,groupDays,sendPoint,mayLook,guess,matchPlan,planRows,toStops,dayOf,meters,RADIUS};
+const api={readExif,nameTime,readShots,past,groupStops,groupDays,sendPoint,mayLook,guess,matchPlan,planRows,toStops,dayOf,meters,RADIUS};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Been=api;
 })(typeof window==='object'?window:globalThis);

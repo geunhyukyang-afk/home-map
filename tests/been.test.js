@@ -80,3 +80,15 @@ test('사진 속 자리로 찾은 곳은 따로 켜기 전에는 상대에게 �
  const r=B.toStops([{ok:{c:'food',id:'101',loc:true},shots:[0]},{ok:{c:'cafe',id:'202'},shots:[1]}]);
  A.ok(!JSON.stringify(r.stops).includes('101'));A.deepEqual(r.mine,[{i:0,k:'food',p:'101'}]);A.equal(r.stops[1].p,'202');
 });
+test('사진 속에 때가 없으면 파일 이름의 날짜를 쓰고, 아닌 숫자는 날짜로 보지 않는다',async()=>{
+ const N=Date.parse('2026-12-27T12:00:00+09:00'),day=n=>{const t=B.nameTime(n,N);return t&&new Date(t+9*3600000).toISOString().slice(0,16)};
+ for(const [n,v] of [['20231225_131000.jpg','2023-12-25T13:10'],['IMG_20231225_131000.jpg','2023-12-25T13:10'],['KakaoTalk_20231225_131000123.jpg','2023-12-25T13:10'],['KakaoTalk_20231225_131000123_01.jpg','2023-12-25T13:10'],['Screenshot_20231225-131000.png','2023-12-25T13:10'],['KakaoTalk_Photo_2023-12-25-13-10-00 001.jpeg','2023-12-25T13:10'],['IMG-20231225-WA0001.jpg','2023-12-25T12:00'],['1703477400000.jpg','2023-12-25T13:10'],['IMG_1234.JPG',null],['1000012345.jpg',null],['20231345.jpg',null],['20230231.jpg',null],['20991225.jpg',null],['image.jpg',null]])A.equal(day(n),v,n);
+ const [x]=await B.readShots([Object.assign(new Blob(['글']),{name:'20231225_131000.jpg'})]);A.equal(x.by,'name');A.ok(x.at);
+});
+test('지난 사진 천 장을 날마다 묶고, 다닌 곳과 몇 해 전 오늘을 센다',async()=>{
+ const T=at('2026-12-26T12:00:00'),L=Array.from({length:1000},(_,i)=>({i,at:T-Math.floor(i/4)*3*86400000,ll:i%2?null:off((i%40)*500)}));L.push({i:1000,at:null,ll:null},{i:1001,at:at('2023-12-27T12:00:00'),ll:P});
+ const t=performance.now(),r=B.past(L,{today:'2026-12-27'});A.ok(performance.now()-t<1000);
+ A.equal(r.photos,1002);A.equal(r.days.length,251);A.ok(r.days[0].day>r.days[1].day);A.equal(r.spots.length,20);A.deepEqual(r.loose,[1000]);A.deepEqual(r.ago,{day:'2024-12-27',years:2});
+ A.equal(B.past(L,{avoid:[P]}).spots.length,19);
+ let n=0;await B.readShots(Array.from({length:30},()=>new Blob(['글'])),{tick:x=>n=x});A.equal(n,30);
+});
