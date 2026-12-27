@@ -261,7 +261,7 @@ function view(sv,x){
     let seen=false;try{seen=!!n&&!ask&&localStorage.getItem(OKD)==='1'}catch{}
     const r=seen?n:await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','전체 공개');
-      d.innerHTML='<form method="dialog"><h2>전체 공개할까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 별점'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 취소할 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+      d.innerHTML='<form method="dialog"><h2>전체 공개할까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 점수'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 우리터에 로그인한 사람이면 누구나 볼 수 있고, 언제든 취소할 수 있어요. 이름과 집은 보이지 않아요.</p>'+
         '<p>직접 찍은 사진만 올려 주세요. 다른 사람 얼굴은 허락을 받아 주세요. 돈이나 할인을 받고 쓴 글은 맨 앞에 "광고"라고 적어 주세요.</p>'+
         (two&&!ask?'<p>상대도 동의해야 공개돼요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
@@ -293,7 +293,7 @@ function view(sv,x){
     if(!/^\d{3,15}$/.test(String(id||'')))return null;fresh();const u=S.uid;if(!u)return null;
     if(!S.ready){const t=await sv.ties();if(u!==x.me())return null;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
     if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
-    const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);return u===x.me()&&T.n?{n:T.n,avg:T.avg,say:String(T.rows.find(p=>p.text)?.text||'').trim().split('\n')[0].slice(0,60)}:null
+    const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);return u===x.me()&&T.n?{n:T.n,avg:T.avg,good:T.rows.filter(p=>rateOf(p)>=4).length,say:String(T.rows.find(p=>p.text)?.text||'').trim().split('\n')[0].slice(0,60)}:null
   }
   async function spot(el){
     const id=el.dataset.ofplace;if(!/^\d{3,15}$/.test(id))return;fresh();const u=S.uid;
@@ -302,7 +302,7 @@ function view(sv,x){
       if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
       const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);if(!T.n||u!==x.me()||!el.isConnected)return;
       const top=T.rows.slice(0,3);await Promise.all(top.map(p=>names.has(p.uid)?0:sv.nick(p.uid).then(n=>names.set(p.uid,n||'별명 없음'),()=>{})));
-      el.innerHTML='<h3>우리터 평점 <b><i aria-hidden="true">★</i>'+T.avg+'</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>★'+rateOf(p)+'</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
+      el.innerHTML='<h3>우리터 이용자 점수 <b>'+Math.round(T.avg*20)+'점</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+(rateOf(p)>=4?'호감 ':'비호감 ')+rateOf(p)*20+'점</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
     }catch{}
   }
   async function click(t){
