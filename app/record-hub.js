@@ -615,7 +615,7 @@
   function visIcon(rec) { return visOf(rec) === VIS_PUBLIC ? '🌐' : '🔒'; }
 
   // 한눈 키워드 칩: 폴더 종류(맛집·카페 / 임장·부동산)에 맞는 것만 보여 준다.
-  const KW_MAX = 5;
+  // 키워드의 수와 길이에는 제한을 두지 않는다.
   const QUICK_KW = {
     food: ['맛있어요', '가성비 좋아요', '친절해요', '매장이 청결해요', '주차 편해요', '분위기가 편안해요'],
     home: ['채광 좋아요', '주차 편해요', '조용해요', '관리비 적당해요', '역 가까워요', '학군·주변 좋아요']
@@ -626,15 +626,14 @@
   function kwList(rec) {
     const L = Array.isArray(rec && rec.kw) ? rec.kw : [];
     const out = [];
-    for (const x of L) { const s = str(x).slice(0, 14); if (s && !out.includes(s)) out.push(s); if (out.length >= KW_MAX) break; }
+    for (const x of L) { const s = str(x); if (s && !out.includes(s)) out.push(s); }
     return out;
   }
-  function toggleKw(cur, k, max) {
+  function toggleKw(cur, k) {
     const list = (Array.isArray(cur) ? cur : []).slice();
     const s = str(k); if (!s) return list;
     const i = list.indexOf(s);
     if (i >= 0) { list.splice(i, 1); return list; }
-    if (list.length >= (max || KW_MAX)) return list;
     list.push(s); return list;
   }
   function normPlaceName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
@@ -790,26 +789,25 @@
   }
 
   // ── v105.601 내 키워드: 한눈 키워드에 직접 추가해 다음 기록에도 1탭으로 쓴다 ──
-  const MY_KW_MAX = 30, MY_KW_LEN = 10;
   function kwKeyOf(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
-  function cleanMyKw(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, MY_KW_LEN).trim(); }
+  function cleanMyKw(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function cleanMyKws(list) {
     const out = [], seen = new Set();
     for (const x of Array.isArray(list) ? list : []) {
       const s = cleanMyKw(x), k = kwKeyOf(s);
       if (!s || !k || seen.has(k)) continue;
-      seen.add(k); out.push(s); if (out.length >= MY_KW_MAX) break;
+      seen.add(k); out.push(s);
     }
     return out;
   }
-  // 빈 값은 버린다. 이미 있는 말(기본 칩 포함)이면 새로 만들지 않고 그 칩을 쓴다. 새 말은 맨 앞에(최대 30개, 오래된 것부터 뺀다).
+  // 빈 값은 버린다. 이미 있는 말(기본 칩 포함)이면 새로 만들지 않고 그 칩을 쓴다. 새 말은 맨 앞에 둔다.
   function addMyKw(list, raw, base) {
     const cur = cleanMyKws(list), s = cleanMyKw(raw), k = kwKeyOf(s);
     if (!s || !k) return { list: cur, kw: '', dup: false, add: false };
     const B = Array.isArray(base) ? base : [];
     const hit = cur.find(x => kwKeyOf(x) === k) || B.find(x => kwKeyOf(x) === k) || '';
     if (hit) return { list: cur, kw: hit, dup: true, add: false };
-    return { list: [s].concat(cur).slice(0, MY_KW_MAX), kw: s, dup: false, add: true };
+    return { list: [s].concat(cur), kw: s, dup: false, add: true };
   }
   function removeMyKw(list, k) {
     const key = kwKeyOf(k);
@@ -863,8 +861,8 @@
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
-    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
-    MY_KW_MAX, MY_KW_LEN, kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
+    QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
+    kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
     savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
