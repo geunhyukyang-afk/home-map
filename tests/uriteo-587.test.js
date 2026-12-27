@@ -25,11 +25,11 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(shown.length, 0, '보이는 글에 옛 이름이 남으면 안 된다: ' + shown.map(x => x.slice(0, 60)).join(' | '));
 });
 
-test('하단은 5탭: 데이트·지도·기록·부동산·마이 · 청약은 부동산 안', () => {
+test('하단은 5탭: 데이트·지도·피드·부동산·마이 · 청약은 부동산 안', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '지도', '기록', '부동산', '마이'], 'v105.601: 하단 탭 이름을 기록 하나로');
+  A.deepEqual(names, ['데이트', '지도', '피드', '부동산', '마이'], 'v105.601: 하단 탭 이름은 피드');
   A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-map"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');
   A.ok(html.includes('html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}'), '하단 칸도 5개');
@@ -111,7 +111,7 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes('<span>기록 남기기</span>'), '헤더 작성 버튼 이름 하나');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
-  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었어?'"), '한 줄 기본 예시문');
+  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었나요?'"), '한 줄 기본 예시문');
   A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
   A.ok(form.includes('data-rhtype="') && form.includes('aria-label="기록 유형"'));
   A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');

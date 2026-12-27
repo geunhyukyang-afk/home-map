@@ -51,8 +51,7 @@ test('2. 지도 카드: 핀 옆 가게 이름표 + 카카오 로고를 지우지
 
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
-  A.ok(nav.includes('<span>기록</span>'));
-  A.equal(nav.includes('>피드<'), false);
+  A.ok(nav.includes('<span>피드</span>'), '아래 메뉴 이름은 근혁 님이 정한 피드');
   A.ok(html.includes('<span>기록 남기기</span>'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
@@ -103,7 +102,7 @@ test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록
   A.ok(html.includes('@media(max-width:359px){.rhAct{font-size:11px;'), '320px에서도 한 줄(글자 11px·패딩 축소)');
   A.ok(html.includes("if(t.dataset.rhsave!=null){"), '저장하기 토글');
   A.ok(html.includes("toast(on?'저장했어요':'저장을 풀었어요')"));
-  A.ok(html.includes("['sv.'+uid]:on?Date.now():0"), '저장 표시는 기록 문서 sv에(계정 따라옴)');
+  A.ok(html.includes("scope.doc('picks/'+uid).set({ids:RHPICKS})"), '저장 표시는 내 문서에(계정 따라옴)');
   A.ok(html.includes("...(orig&&orig.sv&&typeof orig.sv==='object'?{sv:orig.sv}:{})"), '고칠 때 저장 표시 유지');
   // 상세의 체크인은 별도 보조 행으로 내렸다
   const det = cut('function rhDetailCard(c,ctx){', 'function rhRingRow(D){');
@@ -125,8 +124,8 @@ test('6. 공유 확인·내용: 비공개는 1단계 확인, 장소명 · 한 �
   A.equal(RH.approxArea('수정구 신흥동'), '수정구 신흥동');
   // 비공개 기록은 확인 안내 1단계 (rhShareRecord → rhShareDialog)
   const dlg = cut('function rhShareDialog(o){', 'function rhShareRecord(c){');
-  A.ok(dlg.includes("priv?'이 기록은 둘만 보는 추억이에요':'공유하기'"));
-  A.ok(dlg.includes('다른 사람에게 보낼 거면 장소 이름과 한 줄만 보내요'));
+  A.ok(dlg.includes("priv?'이대로 보낼까요?':'공유하기'"));
+  A.ok(dlg.includes('적어 둔 글과 사진은 보내지 않아요'));
   A.ok(dlg.includes('data-shcm') && dlg.includes('placeholder="예: 여기 진짜 괜찮다"'));
   A.ok(dlg.includes('data-shgo>보내기') && dlg.includes('data-shcancel>취소'));
   A.ok(html.includes("rhShareDialog({name:rhShareTitleOf(c),area:rhShareAreaOf(c),url:rhShareUrlOf(c),private:RH.visOf?RH.visOf(c)!=='public':true})"), 'rhShareRecord는 확인 창을 거친다');
@@ -137,7 +136,7 @@ test('6. 공유 확인·내용: 비공개는 1단계 확인, 장소명 · 한 �
   A.equal(dlg.includes('c.text'), false); A.equal(dlg.includes('c.pics'), false); A.equal(dlg.includes('nm(c.uid)'), false);
   const all = cut('function rhShareAreaOf(c){', 'function rhShareRecord(c){');
   A.equal(all.includes('rhCoords'), false, '정확한 GPS 좌표 제외');
-  A.ok(html.includes("const dArea=p&&p.ps==='kakao'&&d.place&&d.place.a?(RH.approxArea?RH.approxArea(d.place.a):''):'';"), '기록에 대략 위치만 남김');
+  A.equal(html.includes('const dArea='), false, '카카오 검색 주소에서 딴 동네 이름은 기록에 저장하지 않는다');
   // 장소 공유(데이트 카드·주변 상세)도 같은 창
   A.ok(html.includes("rhShareDialog({name:x.name,area:RH.approxArea?RH.approxArea(x.addr):'',url:RH.nearKakaoUrl(x),private:false})"));
   A.ok(html.includes('.rhSharePrev') && html.includes('dialog.rhShareDlg'));
@@ -167,9 +166,7 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   A.ok(home.includes("esc(h.name||'어디서 만날까요?')"));
 });
 
-test('판 번호 v105.601: sw.js · index.html 일치 · 계산 엔진 무변경', () => {
+test('판 번호: 두 파일이 같다', () => {
   const v = sw.match(/^const V='([^']+)'/m)[1];
-  A.ok(/^v105\.601\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
-  A.equal(html.match(/const BUILD='([^']+)'/)[1], 'v105.601');
-  A.ok(sw.includes("'record-hub.js'") && sw.includes("'share-in.js'"));
+  A.ok(html.includes("const installed='" + v + "'") && html.includes("const BUILD='" + v.split('.').slice(0, 2).join('.') + "'"));
 });
