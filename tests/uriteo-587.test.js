@@ -89,11 +89,11 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   const home = cut('function uriteoHome(){', 'function hcHome(){');
   // 사귄 날이 있을 때만 D+N, 없으면 '우리터' (지어낸 날짜 없음)
   A.ok(home.includes("let days=null;try{if(v&&v.love&&RH.parseDate&&RH.parseDate(v.love))days=RH.daysSince(v.love,today)}catch{}"));
-  A.ok(home.includes("(days?'<p class=\"uhL\">우리 D+'+days.toLocaleString()+'</p>':'')"));
+  A.ok(home.includes("(days?'<p class=\"uhL\">우리 '+days.toLocaleString()+'일째</p>':'')"));
   // 예산은 부동산에 있고 데이트 첫 화면에는 돈 이야기가 없다
   A.ok(!home.includes('예산') && html.includes('estSeg(0)+hcHome()'));
   A.ok(home.includes('id="dToday"') && home.includes('dRows()'));
-  A.ok(home.includes('class="uhCta" data-uhrec') && home.includes('기록 남기기'));
+  A.ok(home.includes('class="uhCta" data-uhrec') && home.includes('aria-label="기록 남기기"'));
   A.ok((home.match(/<button /g) || []).length <= 3, '동네 고르기·기록 남기기·전체 메뉴 세 단추');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), 'v105.601: 헤더에 동네 고르기');
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
