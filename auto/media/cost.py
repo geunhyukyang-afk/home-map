@@ -12,9 +12,10 @@ import tour
 OUT=Path('app/facts/cost');PK='3045247';FREE='이용허락범위 제한 없음'
 PLAY={'12':('usetime','restdate','usefee','spendtime'),'14':('usetimeculture','restdateculture','usefee','spendtime')}
 MAX_ASK,KEEP,LIMIT=850,120,700   # 하루 무료 1,000번 안에서만 묻는다. 한 곳은 120일마다 다시 본다. 한 번에 열두 분까지만.
-WEEK='일월화수목금토';RULE=2   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
+WEEK='일월화수목금토';RULE=3   # 글을 읽는 규칙을 고치면 올린다. 덜 읽힌 곳만 다시 묻는다.
 SKIP=re.compile(r'미용|이용|세탁|목욕|숙박|여관|모텔|사진|수선|컴퓨터|노래|당구|체육|헬스')
-CAFE=re.compile(r'카페|커피|제과|다과|베이커리|찻집|다방')
+CAFE=re.compile(r'카페|커피|제과|다과|베이커리|찻집|다방');DRINK=re.compile(r'아메리카노|커피|라떼')
+NOFOOD=re.compile(r'사진|꽃|이용료|입장권|대여|\d ?시간|커트|컷트|파마|염색|드라이')
 
 def intro(key,i,kind,wait=12):
     """소개정보 한 곳. 없으면 {}, 이번에 못 받았으면 None. 오류 글에는 열쇠가 섞일 수 있어 적지 않는다."""
@@ -139,9 +140,18 @@ def shops(data):
             # 단체 값이나 오타로 보이는 값은 버린다. 한 사람 차림으로 볼 수 있는 폭만 남긴다.
             if m and re.fullmatch(r'\d{4,5}',p) and 1000<=int(p)<=30000:M.append([m[:30],int(p)])
         k=(name,addr)
-        if not M or k in seen:continue
-        seen.add(k);out.setdefault((text(r['시도'])+' '+text(r['시군'])).strip(),[]).append([name[:40],addr[:80],'cafe' if CAFE.search(kind) else 'food',M])
+        if not M or k in seen or any(NOFOOD.search(m) for m,_ in M):continue
+        seen.add(k);out.setdefault((text(r['시도'])+' '+text(r['시군'])).strip(),[]).append([name[:40],addr[:80],'cafe' if CAFE.search(kind) or DRINK.search(M[0][0]) else 'food',M])
     return out
+
+# 네 궁. 관광공사 자료에 입장료가 비어 있어 궁능유적본부 안내를 옮겼다(2026-12-27 확인, 만 25~64세 개인).
+# https://royal.khs.go.kr/ROYAL/contents/R703000000.do , https://royal.khs.go.kr/ROYAL/contents/R702000000.do
+def seasons(win,mid,summer,feb):return [[540,*(win if m in(1,11,12) else feb if m==2 else summer if m in(6,7,8) else mid)] for m in range(1,13)]
+PALACE={'경복궁':dict(fee=3000,open=dict(off=[2],hol=1,m=seasons((1020,960),(1080,1020),(1110,1050),(1020,960)))),
+ '창덕궁':dict(fee=3000,open=dict(off=[1],hol=1,m=seasons((1050,990),(1080,1020),(1110,1050),(1080,1020)))),
+ '덕수궁':dict(fee=1000,open=dict(off=[1],hol=1,h=[[540,1260]],last=1200)),'창경궁':dict(fee=1000,open=dict(off=[1],hol=1,h=[[540,1260]],last=1200))}
+PALACE['창덕궁과 후원']=PALACE['창덕궁']   # 전각 값이다. 후원은 따로 5,000원이고 예약해야 한다.
+# 종묘는 요일마다 해설을 따라 들어가는 방식이 달라 넣지 않았다.
 
 def write(f,d):f.parent.mkdir(parents=True,exist_ok=True);f.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
 def read(f,d):
@@ -151,14 +161,15 @@ def read(f,d):
 def good(today):
     import collect
     uddi=collect.newest(PK);old=read(OUT/'good'/'index.json',{})
-    if old.get('edition')==uddi:return print('착한가격업소: 그대로')
+    if old.get('edition')==uddi and old.get('rule')==RULE:return print('착한가격업소: 그대로')
     S=shops(collect.download(PK,uddi));n=sum(map(len,S.values()))
     if n<2000 or n<old.get('total',0)*.7:raise RuntimeError(f'착한가격업소가 너무 적음({n})')
-    names={}
+    names={};day={v:k for k,v in collect.versions(PK).items()}.get(uddi,'')
+    day=f'{day[:4]}-{day[4:6]}-{day[6:]}' if re.fullmatch(r'20\d{6}',day) else today
     for i,(k,L) in enumerate(sorted(S.items())):names[k]=i;write(OUT/'good'/f'{i}.json',L)
     for f in (OUT/'good').glob('[0-9]*.json'):
         if int(f.stem)>=len(S):f.unlink()
-    write(OUT/'good'/'index.json',dict(asOf=today,edition=uddi,total=n,areas=names,source='행정안전부 착한가격업소 현황',license=FREE,url=f'https://www.data.go.kr/data/{PK}/fileData.do'))
+    write(OUT/'good'/'index.json',dict(asOf=day,gotOn=today,rule=RULE,edition=uddi,total=n,areas=names,source='행정안전부 착한가격업소 현황',license=FREE,url=f'https://www.data.go.kr/data/{PK}/fileData.do'))
     print('착한가격업소: 밥집과 카페',n,'· 시군구',len(S))
 
 def play(key,today,halls=None,get=intro):
@@ -178,6 +189,7 @@ def play(key,today,halls=None,get=intro):
         if (n:=fee(f)) is not None:v['fee']=n
         if (h:=hours(u,o)):v['open']=h
         if (m:=spend(s)):v['spend']=m
+        v.update(PALACE.get(re.sub(r'\(.*?\)|\[.*?\]','',r[1]).strip(),{}))
         for name,raw,got in (('입장료',f,'fee'),('시간',str(u or '')+' | '+str(o or ''),'open'),('관람',s,'spend')):
             if text(raw).strip(' |') and got not in v:odd.append(name+': '+text(raw)[:110])
         return str(r[0]),[today,v,RULE]

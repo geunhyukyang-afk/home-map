@@ -75,3 +75,7 @@ test('철마다 다른 시간은 그 달 것으로 보고, 달을 모르면 모�
  assert.equal(B.openAt(p,960,80,3,false,7),true);assert.equal(B.openAt(p,960,80,3,false,1),false);assert.equal(B.openAt(p,960,80,3),null);assert.equal(B.openAt(p,1025,30,3,false,7),false);
 });
 test('볼일이 있어야 가는 곳은 놀 곳으로 넣지 않는다',()=>{const t=town();t.date=[P('l',1,{name:'시험 도서관',fee:0}),t.date[0]];assert.ok(!go(100000,{spots:t}).stops.some(s=>s.x.id==='l'))});
+test('한 곳의 안팎을 두 곳으로 치지 않고, 일찍 닫는 곳에 먼저 간다',()=>{
+ const t=town(),h={off:[],h:[[540,1020]],last:960};t.date=[P('g',1,{name:'시험궁',fee:0,open:h}),P('g2',1.5,{name:'시험궁 대문',fee:0,open:{always:true}}),P('w',3,{name:'산책길',fee:0,open:{always:true}})];
+ const D=go(100000,{spots:t}).stops.filter(s=>s.c==='date').map(s=>s.x.id);assert.deepEqual(D,['g','w']);
+});

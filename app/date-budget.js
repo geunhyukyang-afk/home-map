@@ -64,6 +64,9 @@
     return ok ? (Array.isArray(o.off) ? true : null) : false;
   }
 
+  // 닫는 시각. 일찍 닫는 곳은 낮에 먼저 간다.
+  const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
+
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n) {
     if (p.fee === 0) return won(0, 0, 'free', { asOf: p.asOf });
@@ -120,13 +123,14 @@
         if (k === 'dinner') t = Math.max(t, Math.min(DINNER, start >= 14 * 60 ? DINNER : 24 * 60), five(fed + GAP));
         const open = openAt(p, t, stay, day, o.holiday, o.month);
         if (open === false) continue;
-        if (c === 'date' && p.fee > purse) continue;
+        // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
+        if (c === 'date' && (p.fee > purse || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
         const sure = known(p, n), cost = sure || rough(p, k, c, S, n), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
         // 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
         const fit = cost ? cost.hi > cap * n ? 200 : 0 : c === 'food' && S[k] === 'left' ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, rank: fit - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        list.push({ p, h, t, stay, open, cost, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
