@@ -239,7 +239,7 @@ async function carryOut(fdb,{uid,name='',from,alive,carry=root.HcCarry}){
   // 도중에 끊겼다가 다시 누르면 같은 공간에 이어 담는다.
   let to=old?.from===from&&typeof old.to==='string'?old.to:'';
   if(!to){to=fdb.collection('couples').doc().id;await user.set({from,to,at:Date.now()})}
-  const g=fdb.doc(at(to));if(!old||!(await g.get(SRV).catch(()=>({exists:false}))).exists)await g.set({members:[uid],names:{[uid]:name},at:Date.now()});
+  const g=fdb.doc(at(to));if(!old||!(await g.get(SRV).catch(()=>({exists:false}))).exists)await g.set({members:[uid],names:{[uid]:name},code:'own',at:Date.now()}); // code가 비어 있으면 상대가 떠난 공간이라는 뜻이라, 처음부터 내 것인 공간은 적어 둔다.
   live(alive);await carry.one(fdb,from,to,uid,alive||(()=>true));
   // 하나라도 덜 담겼으면 나가지 않는다.
   const A=rows(await fdb.collection(at(from)+'/comments').where('uid','==',uid).get(SRV)),B=new Map(rows(await fdb.collection(at(to)+'/comments').where('uid','==',uid).get(SRV)).map(x=>[x.id,x.data])),K=new Set((await fdb.collection(at(to)+'/pics').where('uid','==',uid).get(SRV)).docs.map(d=>d.id));

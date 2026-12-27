@@ -11,6 +11,13 @@ test('사진 한 장을 못 읽어도 나머지 글과 사진은 살린다',()=>
   A.deepEqual(K.unpack(p,n=>n===2?'그림':undefined),{text:'글',pics:['그림'],ids:new Map([['그림','b']])});
 });
 test('저장하면 지우고, 연결이 바뀌면 먼저 담고, 공간이 달라지면 옛 사진 번호를 버린다',()=>{
-  for(const x of ["usDrop(d);if(USD===d)USD=null;","window.DraftKeep?.flush();usCache.clear();USD=USN=null","if(r.space!==usSpace()){delete o.ids;delete o.up;"])A.ok(html.includes(x),x);
+  for(const x of ["usDrop(d);if(USD===d)USD=null;","usStow();usCache.clear();USD=USN=null","if(r.space!==usSpace()){delete o.ids;delete o.up;"])A.ok(html.includes(x),x);
   A.ok(html.includes('<script src="draft-keep.js"></script>')&&read('sw.js').includes("'draft-keep.js'"));
+});
+test('이 휴대전화에 못 담으면 그대로 있다고 하지 않고, 다시 담으면 된다',async()=>{
+  let ok=false;const store=new Map(),idb={open(){const r={};queueMicrotask(()=>{if(!ok){r.error=Error('full');return r.onerror()}
+    r.result={transaction(){const t={};t.objectStore=()=>({put:(v,k)=>{store.set(k,v);return {}},delete:()=>({})});queueMicrotask(()=>t.oncomplete());return t}};r.onsuccess()});return r}};
+  const D=K.make(idb);D.keep('a','n','s',{text:'바다'});A.equal(await D.flush(),false);A.equal(await D.flush(),false);
+  ok=true;A.equal(await D.flush(),true);A.equal(store.get('a/n').body.text,'바다');
+  A.ok(html.includes("no:'<br>쓰던 글과 사진을 이 휴대전화에 저장하지 못했어요.'")&&html.includes('data-us-stow>다시 저장'));
 });

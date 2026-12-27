@@ -21,3 +21,11 @@ test('끊는 사람은 자기 기록을 먼저 담고 새 공간으로 간다. �
   const w=world(true);await w.leave(false);A.ok(w.log.indexOf('기록 담음')<w.log.indexOf('씀 users/u new')&&w.log.includes('기록 담음')&&w.log.includes('씀 users/u new'),w.log.join());
   const x=world(true);x.stuck();await x.leave(false);A.equal(x.told.length,1);A.ok(!x.log.includes('고침 couples/s')&&!x.log.includes('기기 비움'));
 });
+test('상대가 떠난 공간에서 새로 초대하면 내 기록만 새 공간에 담고 거기로 초대한다',async()=>{
+  const src=cut('  async function moveOn(info){',"  addEventListener('couple-ready',()=>{try{if(sessionStorage.getItem('hc-invite-open')"),log=[];
+  const run=async(me,carry)=>{log.length=0;const info={},doc=p=>({path:p}),tx={get:async r=>r.path==='users/u'?{data:()=>({cid:'s'})}:r.path==='couples/s'?{data:()=>({members:me})}:{exists:false},delete:r=>log.push('지움 '+r.path),set:(r,v)=>log.push('씀 '+r.path+' '+v.cid)};
+    await new Function('info','window','fdb','HcKeep','log',"let busy=false;const ME={uid:'u'},CID='s',CPL={},ownsSession=()=>true,rnd=()=>'ABCDEFGH',codeOK=x=>!!x,FV=()=>({serverTimestamp(){}}),act=()=>{},flushAct=async()=>{},purgeDevice=()=>{},sessionStorage={setItem(){}};"+src+'return moveOn(info)')(info,{X_ask:async()=>true,hcReload:()=>log.push('다시 엶')},{doc,runTransaction:f=>f(tx)},{carryOut:carry},log);return info.textContent};
+  await run(['u'],async()=>({to:'new'}));A.deepEqual(log,['씀 users/u new','씀 codes/ABCDEFGH new','다시 엶']);
+  A.match(await run(['u'],async()=>{throw Error('carry')}),/그대로 있어요/);A.deepEqual(log,[]);
+  await run(['u','v'],async()=>({to:'new'}));A.deepEqual(log,[]);
+});

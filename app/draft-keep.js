@@ -23,7 +23,7 @@ function unpack(v,pic){
 }
 function make(idb){
   let open=null,last=Promise.resolve();
-  const seen=new Map(),later=new Map();
+  const seen=new Map(),later=new Map(),bad=new Map(); // bad: 이 기기에 못 담은 것. 다시 담을 수 있게 들고 있는다.
   const db=()=>open||=new Promise((ok,no)=>{const r=idb.open('hc-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>{open=null;no(r.error)}});
   const run=(mode,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('d',mode),s=t.objectStore('d');let out;t.oncomplete=()=>ok(out?.result);t.onerror=t.onabort=()=>no(t.error);out=f(s)}));
   const all=k=>root.IDBKeyRange.bound(k+'|',k+'|\uffff');
@@ -35,21 +35,23 @@ function make(idb){
     await run('readwrite',s=>{for(const [n,x] of fresh)s.put(x,k+'|'+n);for(const [x,n] of had)if(!now.has(x))s.delete(k+'|'+n);return s.put({space,at:Date.now(),body},k)});
     seen.set(k,now)
   });
-  const drop=k=>{clearTimeout(later.get(k)?.t);later.delete(k);return line(async()=>{seen.delete(k);await run('readwrite',s=>{s.delete(all(k));return s.delete(k)})}).catch(()=>{})};
-  const flush=()=>Promise.all([...later].map(([k,x])=>{clearTimeout(x.t);later.delete(k);return put(k,x.space,x.d).catch(()=>{})}));
+  const save=(k,x)=>put(k,x.space,x.d).then(()=>{if(bad.get(k)===x)bad.delete(k)},()=>{if(!later.has(k))bad.set(k,x)});
+  const drop=k=>{clearTimeout(later.get(k)?.t);later.delete(k);bad.delete(k);return line(async()=>{seen.delete(k);await run('readwrite',s=>{s.delete(all(k));return s.delete(k)})}).catch(()=>{})};
+  // 모두 이 기기에 담겼으면 참. 담고 있던 것과 앞서 못 담은 것까지 기다려 본다.
+  const flush=async()=>{const go=new Map([...bad,...later]);for(const [k,x] of later)clearTimeout(x.t);later.clear();for(const [k,x] of go)save(k,x);await line(()=>{}).catch(()=>{});await null;return !bad.size};
   return {
     // 잇달아 고칠 때는 마지막 것만 담는다.
-    keep(uid,slot,space,d){const k=uid+'/'+slot;clearTimeout(later.get(k)?.t);later.set(k,{space,d,t:setTimeout(()=>{later.delete(k);put(k,space,d).catch(()=>{})},350)})},
+    keep(uid,slot,space,d){const k=uid+'/'+slot;clearTimeout(later.get(k)?.t);bad.delete(k);const x={space,d,t:setTimeout(()=>{later.delete(k);save(k,x)},350)};later.set(k,x)},
     flush,
     drop:(uid,slot)=>drop(uid+'/'+slot),
     load:(uid,slot)=>line(async()=>{const k=uid+'/'+slot,x=await run('readonly',s=>s.get(k));if(!x)return null;
       const pics=new Map();for(const key of await run('readonly',s=>s.getAllKeys(all(k))))pics.set(key.slice(k.length+1),await run('readonly',s=>s.get(key)));
       seen.set(k,new Map([...pics].map(([n,p])=>[p,n])));return {space:x.space,at:x.at,d:unpack(x.body,n=>pics.get(n))}}).catch(()=>null),
-    wipe:uid=>{for(const [k,x] of later)if(k.startsWith(uid+'/')){clearTimeout(x.t);later.delete(k)}return line(async()=>{seen.clear();await run('readwrite',s=>s.delete(root.IDBKeyRange.bound(uid+'/',uid+'/\uffff')))}).catch(()=>{})}
+    wipe:uid=>{for(const [k,x] of later)if(k.startsWith(uid+'/')){clearTimeout(x.t);later.delete(k)}bad.clear();return line(async()=>{seen.clear();await run('readwrite',s=>s.delete(root.IDBKeyRange.bound(uid+'/',uid+'/\uffff')))}).catch(()=>{})}
   };
 }
 const api={pack,unpack,LOST,make};
 if(typeof module!=='undefined')module.exports=api;
-else{const none={keep(){},flush:async()=>{},drop:async()=>{},load:async()=>null,wipe:async()=>{}};let k=none;try{if(root.indexedDB)k=make(root.indexedDB)}catch{}
+else{const held=new Set(),none={keep(u,s){held.add(u+'/'+s)},flush:async()=>!held.size,drop:async(u,s)=>{held.delete(u+'/'+s)},load:async()=>null,wipe:async()=>{held.clear()}};let k=none;try{if(root.indexedDB)k=make(root.indexedDB)}catch{}
   root.DraftKeep=k;addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')k.flush()});addEventListener('pagehide',()=>k.flush())}
 })(typeof window!=='undefined'?window:globalThis);
