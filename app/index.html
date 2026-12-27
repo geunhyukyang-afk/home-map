@@ -2967,6 +2967,7 @@ window.alert=m=>{
       const erase=()=>{
         for(const d of docs)tx.delete(d);
         tx.delete(fdb.doc('stats/'+u));tx.delete(user);
+        if(CID)for(const k of ['routine','picks'])tx.delete(fdb.doc(b+'/'+k+'/'+u));
         tx.set(fdb.collection('reports').doc(),{ev:'quit',at:dayStart(Date.now()),...(reasons[reason]?{why:reason}:{})});
 
       };
@@ -3907,7 +3908,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.613.07d467bed0f3';
+  const installed='v105.614.74ba18eb39b3';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8971,7 +8972,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.613';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.614';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17622,7 +17623,7 @@ document.addEventListener('submit',async e=>{
   if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('담아 뒀어요'):note.lat!=null?toast('기록을 남겼어요',['지도에서 보기','data-rhback']):toast('기록을 남겼어요');if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
-  d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'오늘은 서버에 더 올릴 수 없어요. 여기까지 올린 사진은 두었으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
+  d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
  }
 });
 // ── v105.579 기록 허브 조작 ──
@@ -18851,6 +18852,101 @@ function doorsHome(recent,bar,search,note){
 
 // 부동산 탭의 두 갈래. 집 찾기에는 매매, 전세, 월세가 있고 청약에는 이번 주와 전체 공고가 있다.
 const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산"><button type="button" data-uhou aria-pressed="'+!on+'">실거래</button><button type="button" data-tab="week" aria-pressed="'+!!on+'">청약</button></div>';
+// ── 코스 짜기 ──
+// 둘이 다니는 순서대로 짠다. 카카오 장소는 번호만 두고, 이름과 자리는 화면을 열 때 찾은 결과에서 다시 잇는다. 직접 쓴 이름과 찾은 말은 그대로 둔다.
+// hc-dcourse: {동네 열쇠:[{c,id,q,w,tm}]}, hc-droutine: {list:[[{c,tm}]],on}
+const DCK={food:'맛집',cafe:'카페',date:'나들이',own:'직접 쓴 곳'};
+const DCO={key:'',s:null,auto:false};
+const dcClean=L=>(Array.isArray(L)?L:[]).filter(s=>s&&DCK[s.c]&&(/^\d{3,15}$/.test(s.id||'')||typeof s.w==='string'&&s.w.trim())).map(s=>({c:s.c,...(s.id?{id:String(s.id)}:{}),...(s.q?{q:String(s.q)}:{}),...(s.w?{w:String(s.w)}:{}),...(/^\d\d:\d\d$/.test(s.tm||'')?{tm:s.tm}:{})}));
+const drClean=L=>(Array.isArray(L)?L:[]).map(r=>(Array.isArray(r)?r:Array.isArray(r?.s)?r.s:[]).filter(s=>s&&DCK[s.c]&&s.c!=='own').map(s=>({c:s.c,...(/^\d\d:\d\d$/.test(s.tm||'')?{tm:s.tm}:{})}))).filter(r=>r.length);
+const dRoutine=()=>{const v=store.get('hc-droutine',null)||{};const list=drClean(v.list);return {list,on:Number.isInteger(v.on)&&list[v.on]?v.on:-1}};
+function dRoutinePut(v){store.set('hc-droutine',v);if(me&&db&&canWrite)try{db.doc('routine/'+me).set({list:v.list.map(s=>({s})),on:v.on,at:Date.now()}).catch(()=>{})}catch{}}
+const dOrder=()=>{const r=dRoutine();return r.on<0?DCATS.map(([c])=>({c})):r.list[r.on]};
+const dTm=t=>{if(!t)return '';const [h,m]=String(t||'').split(':').map(Number);return Number.isFinite(h)?(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':''):''};
+// 내 위치로 볼 때도 좌표는 남기지 않고 시군구 이름만 쓴다.
+const dcAreaKey=()=>{const h=dHere(),s=h.src==='area'?dSpot():null;return s?s.n||s.sd+' '+s.sg:h.src==='geo'?'geo '+dClipKey(h.ll):h.name};
+const dcFind=id=>[...Object.values(DPK.all||{}).flat(),...(DPK.found||[])].find(x=>x.id===id);
+// 짜 둔 코스가 이 동네에 있으면 그것을 먼저 편다. 목록에 없는 곳은 찾았던 말로 한 번 더 찾는다.
+function dcLoad(){
+ const key=dcAreaKey();if(DCO.key===key)return;Object.assign(DCO,{key,s:null,auto:false});
+ const L=dcClean((store.get('hc-dcourse',null)||{})[key]);if(!L.length)return;DCO.s=L;
+ for(const s of L)if(s.id&&!dcFind(s.id)&&s.q)dcSearch(s.q).then(R=>{const x=R.find(y=>y.id===s.id);if(x&&DCO.key===key){(DPK.found=DPK.found||[]).push(x);dPaint()}}).catch(()=>{});
+}
+const dcMine=()=>{if(DCO.auto||!DCO.s||DCO.key!==dcAreaKey())return null;const L=dcLink(DCO.s);return L.length?L:null};
+// 번호를 장소로 잇고 앞 장소에서 잰 직선거리를 붙인다.
+function dcLink(S){let at=null,af=0,n=0;return S.map(s=>{const x=s.w?{id:'',name:s.w}:dcFind(s.id);if(!x)return null;const m=at&&x.lat!=null?Math.round(RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])):0;const f=af;n++;if(x.lat!=null){at=x;af=n}return {c:s.c,x,m,f,tm:s.tm||'',s}}).filter(Boolean)}
+// 순서(종류)에 맞춰 가게를 고른다. have에 이미 고른 곳이 있으면 그대로 쓴다.
+function dcPick(order,have=[]){
+ const pool=have.slice(),used=new Set(have.map(s=>s.id)),out=[];let at=null;
+ for(const o of order){
+  const i=pool.findIndex(s=>s.c===o.c);let s=i<0?null:pool.splice(i,1)[0];
+  if(!s){const L=(DPK.by[o.c]||[]).filter(x=>!used.has(x.id));let x=null;
+   if(L.length){if(!at)x=L[DPK.at%L.length];else{const M=L.map(x=>({x,d:RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d);x=(M.find(m=>m.d>=120)||M.at(-1)).x}}
+   if(!x)continue;s={c:o.c,id:x.id}}
+  used.add(s.id);const x=dcFind(s.id);if(x)at=x;out.push({...s,...(o.tm?{tm:o.tm}:{})})}
+ return out;
+}
+const dcSearch=q=>kkReady().then(sv=>new Promise((ok,no)=>{const {ll}=dHere(),T=setTimeout(()=>no(Error('late')),9000);
+ new sv.Places().keywordSearch(q,(L,st)=>{clearTimeout(T);if(st===sv.Status.ERROR){no(Error('fail'));return}ok(st===sv.Status.OK?L.map(x=>RH.nearFromKakao(x,ll,/^(FD6|CE7)$/.test(x.category_group_code)?x.category_group_code:'CT1')).filter(Boolean):[])},{size:10,location:new window.kakao.maps.LatLng(ll[0],ll[1])})}));
+const dcCat=x=>x.group==='food'?'food':x.group==='cafe'?'cafe':'date';
+const dcOrdName=r=>r.map(s=>(s.tm?dTm(s.tm)+' ':'')+DCK[s.c]).join(' · ');
+function dcEdit(){
+ const first=dCourse().map(({c,x,tm,s})=>s?{...s}:{c,id:x.id,...(tm?{tm}:{})});
+ const lost=dcMine()?DCO.s.filter(s=>s.id&&!dcFind(s.id)):[];
+ let S=first.map(s=>({...s})),open=-1,find=null,rows=null,ask=0,late=0,more=false;
+ const was=JSON.stringify(S),d=document.createElement('dialog');d.className='dEd';d.setAttribute('aria-label','코스 짜기');
+ const line=(x,attr,from)=>'<li><button type="button" class="dEdP" '+attr+'><span><b>'+esc(x.name)+'</b><small>'+esc([dKind(x),from].filter(Boolean).join(' · '))+'</small></span></button></li>';
+ const near=i=>{const C=dcLink(S),me1=C[i]?.x,at=C.slice(0,i).reverse().find(k=>k.x.lat!=null)?.x||me1,used=new Set(S.map(s=>s.id));
+  return (DPK.by[S[i].c]||[]).filter(x=>!used.has(x.id)).map(x=>({x,d:at?.lat!=null?RH.crowMeters([at.lat,at.lng],[x.lat,x.lng]):x.dist})).sort((a,b)=>a.d-b.d)};
+ const opened=(k,i)=>{const N=S[i].c==='own'?[]:near(i);return '<div class="dEdO"><div class="dEdT"><label>시간<input type="time" data-detm value="'+esc(S[i].tm||'')+'" aria-label="'+esc(k.x.name)+' 시간"></label>'+(S[i].tm?'<button type="button" data-detx>시간 지우기</button>':'')+'<button type="button" data-dedel>코스에서 빼기</button></div>'+
+  (N.length?'<h3>다른 '+DCK[S[i].c]+'</h3><ul>'+N.slice(0,more?40:5).map(({x,d})=>line(x,'data-deto="'+esc(x.id)+'"',(i?'앞 장소에서 ':'지금 가게에서 ')+'직선 약 '+RH.fmtDist(Math.max(10,Math.round(d/10)*10)))).join('')+'</ul>'+(!more&&N.length>5?'<button type="button" class="dEdM" data-demore>더 보기</button>':''):'')+'</div>'};
+ const listHTML=()=>dcLink(S).map((k,i)=>'<li data-dei="'+i+'"'+(open===i?' class="on"':'')+'><div class="dEdR"><button type="button" class="dEdN" data-deopen aria-expanded="'+(open===i)+'"><i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(k.x.name)+'</b><small>'+esc([dTm(k.tm),k.x.id?dKind(k.x):'',k.m?k.f+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(k.m/10)*10)):''].filter(Boolean).join(' · ')||'직접 쓴 곳 · 지도에 없음')+'</small></span><em>'+(k.c==='own'?'고치기':'바꾸기')+'</em></button><button type="button" class="dEdH" data-dehan aria-label="'+esc(k.x.name)+' 순서 옮기기, 위아래 화살표">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button></div>'+(open===i?opened(k,i):'')+'</li>').join('');
+ const findHTML=()=>find==null?'':'<div class="dEdF"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="넣을 곳 찾기" placeholder="가게나 장소 이름" value="'+esc(find)+'"><ul>'+rowsHTML()+'</ul></div>';
+ const rowsHTML=()=>{const q=find.trim();if(!q)return '';return (rows?rows.L.map((x,i)=>line(x,'data-deadd="'+i+'"',RH.fmtDist(x.dist))).join(''):'')+'<li><button type="button" class="dEdP" data-deown><span><b>'+esc(q)+'</b><small>'+(rows?.fail?'찾기에 연결하지 못했어요 · ':'')+'이 이름 그대로 넣기</small></span></button></li>'};
+ const routHTML=()=>{const r=dRoutine(),now=JSON.stringify(drClean([S])[0]||[]),has=r.list.findIndex(x=>JSON.stringify(x)===now);
+  return (r.list.length?'<h3>저장한 순서</h3><div class="dEdC">'+r.list.map((x,i)=>'<span class="'+(i===has?'on':'')+'"><button type="button" data-derun="'+i+'" aria-pressed="'+(i===has)+'">'+esc(dcOrdName(x))+'</button><button type="button" data-derdel="'+i+'" aria-label="'+esc(dcOrdName(x))+' 지우기">×</button></span>').join('')+'</div>':'')+
+   (has<0&&now!=='[]'?'<button type="button" class="dEdS" data-desave>다음에도 '+esc(JSON.parse(now).map(s=>DCK[s.c]).join(', '))+' 순서로 짜기</button>':'')};
+ d.innerHTML='<div class="dEdBox"><header><button type="button" data-dex aria-label="닫기">×</button><b>코스 짜기</b></header><div class="dEdB"><span class="dEdMap"><span id="dEdMap"></span></span><ol></ol><p class="dEdW">오른쪽 두 줄을 잡고 끌면 순서가 바뀌어요</p><div class="dEdAdd" role="group" aria-label="더하기">'+['food','cafe','date'].map(c=>'<button type="button" data-deplus="'+c+'">+ '+DCK[c]+'</button>').join('')+'<button type="button" data-defind>찾아서 넣기</button></div><div class="dEdFb"></div><section></section></div><footer><button type="button" data-deok>이 코스로 정하기</button></footer></div>';
+ const ol=d.querySelector('ol'),fb=d.querySelector('.dEdFb'),sec=d.querySelector('section');
+ const draw=()=>{ol.innerHTML=listHTML();sec.innerHTML=routHTML();d.querySelector('[data-deok]').disabled=!S.length;d.querySelectorAll('[data-deplus]').forEach(b=>{b.disabled=!(DPK.by[b.dataset.deplus]||[]).some(x=>!S.some(s=>s.id===x.id))});dMapDraw('dEdMap',dcLink(S))};
+ const put=s=>{S.push(s);open=-1;draw();ol.lastElementChild?.scrollIntoView({block:'nearest'})};
+ const seek=()=>{const q=find.trim(),n=++ask;rows=null;clearTimeout(late);if(q.length<2){fb.querySelector('ul').innerHTML=rowsHTML();return}
+  fb.querySelector('ul').innerHTML=rowsHTML();late=setTimeout(()=>dcSearch(q).then(L=>({L}),()=>({L:[],fail:true})).then(r=>{if(n!==ask||find==null)return;rows=r;const u=fb.querySelector('ul');if(u)u.innerHTML=rowsHTML()}),350)};
+ document.body.append(d);d.showModal();draw();
+ const shut=async()=>{if(JSON.stringify(S)!==was&&!await window.X_ask('바꾼 코스를 저장하지 않고 닫을까요?','닫기'))return;d.close()};
+ d.addEventListener('cancel',e=>{e.preventDefault();shut()});
+ d.onclose=()=>{d.remove();dMapDraw()};
+ d.addEventListener('input',e=>{if(e.target.matches('.dEdF input')){find=e.target.value;seek()}});
+ d.addEventListener('change',e=>{if(e.target.matches('[data-detm]')&&open>=0){if(e.target.value)S[open].tm=e.target.value;else delete S[open].tm;draw()}});
+ d.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset,i=+(b.closest('[data-dei]')?.dataset.dei??-1);
+  if('dex' in D){shut();return}
+  if('deok' in D){const all=store.get('hc-dcourse',null)||{};all[DCO.key]=S=dcClean([...S,...lost]);store.set('hc-dcourse',all);Object.assign(DCO,{s:S,auto:false});d.close();dPaint();toast('코스를 정했어요');return}
+  if('deopen' in D){open=open===i?-1:i;more=false;draw();if(open>=0)ol.children[open]?.scrollIntoView({block:'nearest'});return}
+  if('demore' in D){more=true;draw();return}
+  if('dedel' in D){S.splice(i,1);open=-1;draw();return}
+  if('detx' in D){delete S[i].tm;draw();return}
+  if(D.deto){S[i]={c:S[i].c,id:D.deto,...(S[i].tm?{tm:S[i].tm}:{})};open=-1;draw();return}
+  if(D.deplus){const used=new Set(S.map(x=>x.id)),at=dcLink(S).reverse().find(k=>k.x.lat!=null)?.x;
+   const L=(DPK.by[D.deplus]||[]).filter(x=>!used.has(x.id)).map(x=>({x,d:at?RH.crowMeters([at.lat,at.lng],[x.lat,x.lng]):x.dist})).sort((a,b)=>a.d-b.d);if(L.length)put({c:D.deplus,id:(L.find(m=>m.d>=120)||L[0]).x.id});return}
+  if('defind' in D){find=find==null?'':null;rows=null;fb.innerHTML=findHTML();fb.querySelector('input')?.focus();return}
+  if(D.deadd!=null){const x=rows?.L[+D.deadd];if(!x)return;if(S.some(s=>s.id===x.id)){toast('이미 코스에 있어요');return}(DPK.found=DPK.found||[]).push(x);const q=find.trim();find=null;fb.innerHTML='';put({c:dcCat(x),id:x.id,q});return}
+  if('deown' in D){const w=find.trim();if(!w)return;find=null;fb.innerHTML='';put({c:'own',w});return}
+  if('desave' in D){const r=dRoutine(),n=drClean([S])[0];if(!n)return;r.list.push(n);r.on=r.list.length-1;dRoutinePut(r);draw();sec.scrollIntoView({block:'nearest'});return}
+  if(D.derun!=null){const r=dRoutine();r.on=+D.derun;dRoutinePut(r);const own=S.filter(s=>s.c==='own');S=[...dcPick(r.list[r.on],S.filter(s=>s.c!=='own')),...own];open=-1;draw();return}
+  if(D.derdel!=null){const k=+D.derdel;if(!await window.X_ask('이 순서를 지울까요?','지우기'))return;const r=dRoutine();r.list.splice(k,1);r.on=r.on===k?-1:r.on>k?r.on-1:r.on;dRoutinePut(r);draw()}
+ });
+ // 손잡이를 잡고 위아래로 옮긴다. 자판으로는 위아래 화살표.
+ let P=null;const li=()=>[...ol.children];
+ d.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-dehan]');if(!h||e.button)return;e.preventDefault();const t=h.closest('li');open=-1;ol.querySelectorAll('.dEdO').forEach(x=>x.remove());P={t,id:e.pointerId};t.classList.add('lift');navigator.vibrate?.(10)});
+ d.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const box=d.querySelector('.dEdB'),r=box.getBoundingClientRect();if(e.clientY<r.top+50)box.scrollTop-=8;else if(e.clientY>r.bottom-50)box.scrollTop+=8;
+  const o=li().filter(x=>x!==P.t),to=o.find(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2})||null;if(P.t.nextElementSibling!==to)ol.insertBefore(P.t,to);li().forEach((x,i)=>{x.querySelector('i').textContent=i+1})});
+ const drop=e=>{if(!P||e.pointerId!==P.id)return;P=null;S=li().map(x=>S[+x.dataset.dei]);draw()};
+ d.addEventListener('pointerup',drop);d.addEventListener('pointercancel',drop);
+ d.addEventListener('keydown',e=>{const h=e.target.closest?.('[data-dehan]'),k={ArrowUp:-1,ArrowDown:1}[e.key];if(!h||!k)return;e.preventDefault();const i=+h.closest('li').dataset.dei,j=i+k;if(j<0||j>=S.length)return;[S[i],S[j]]=[S[j],S[i]];open=-1;draw();ol.children[j].querySelector('[data-dehan]').focus()});
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dplan],[data-dwho]');if(!b)return;if(b.hasAttribute('data-dplan')){dcEdit();return}DCO.auto=b.dataset.dwho==='auto';dPaint()});
+
 // ── 데이트 첫 화면 ──
 // 오늘의 추천은 카카오 장소 검색 결과를 화면이 열려 있는 동안만 쓴다(저장하지 않는다). 별점과 사진은 카카오가 주지 않아 카카오맵으로 이어 준다.
 const DPK={cat:'food',key:'',status:'',by:{},list:[],at:0,see:'food',pics:null,clips:null};
@@ -18883,8 +18979,8 @@ function dLoad(){
  const {ll}=dHere();if(!ll){Object.assign(DPK,{key:'',status:'none',by:{},list:[],at:0});return}
  const key=ll.map(x=>(+x).toFixed(3))+'|'+planToday();
  if(DPK.key===key)return;
- Object.assign(DPK,{key,status:'loading',by:{},list:[],at:0});
- const done=(st,by)=>{if(DPK.key!==key||DPK.status!=='loading')return;DPK.status=st;for(const [k] of DCATS)DPK.by[k]=RH.dayPicks(by[k]||[],planToday(),rhNearVisited);DPK.list=DCATS.flatMap(([k])=>DPK.by[k]);dPaint()};
+ Object.assign(DPK,{key,status:'loading',by:{},all:{},list:[],at:0});
+ const done=(st,by)=>{if(DPK.key!==key||DPK.status!=='loading')return;DPK.status=st;DPK.all=by;for(const [k] of DCATS)DPK.by[k]=RH.dayPicks(by[k]||[],planToday(),rhNearVisited);DPK.list=DCATS.flatMap(([k])=>DPK.by[k]);DCO.key='';dcLoad();dPaint()};
  dMedia(key,ll);
  const T=setTimeout(()=>done('error',{}),9000);
  kkReady().then(sv=>{
@@ -18906,13 +19002,8 @@ function dMedia(key,ll){
  M.places(ll).then(L=>{if(L.food.length||L.cafe.length||L.date.length)put('pics',L)}).catch(()=>{});
  M.clips(dClipKey(ll)).then(c=>{if(c.list.length)put('clips',c)}).catch(()=>{});
 }
-// 오늘의 코스: 밥집 하나를 정하고, 거기서 가까운 찻집과 나들이 곳을 잇는다. 한 건물에 겹치지 않게 조금 떨어진 곳부터 고른다.
-function dCourse(){
- const B=DPK.by,out=[],used=new Set(),ll=x=>[x.lat,x.lng],put=(c,x)=>{if(x){used.add(x.id);out.push({c,x,m:out.length?Math.round(RH.crowMeters(ll(out.at(-1).x),ll(x))):0})}};
- const near=(L,from)=>{const M=(L||[]).filter(x=>!used.has(x.id)).map(x=>({x,d:RH.crowMeters(ll(from),ll(x)),gap:Math.min(...out.map(o=>RH.crowMeters(ll(o.x),ll(x))))})).sort((a,b)=>a.d-b.d);return (M.find(m=>m.gap>=120)||M.sort((a,b)=>b.gap-a.gap)[0])?.x};
- for(const [c] of DCATS){const L=B[c]||[];if(!L.length)continue;put(c,out.length?near(L,out.at(-1).x):L[DPK.at%L.length])}
- return out;
-}
+// 오늘의 코스: 짜 둔 코스가 있으면 그것을, 없으면 자주 가는 순서(없으면 밥, 차, 나들이)대로 가까운 곳을 잇는다. 한 건물에 겹치지 않게 조금 떨어진 곳부터 고른다.
+function dCourse(){return DPK.status==='ok'?dcMine()||dcLink(dcPick(dOrder())):[]}
 const dTownsHTML=()=>'<div class="dTowns">'+DTOWNS.map((t,i)=>'<button type="button" data-dtown="'+i+'"><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('')+'</div>';
 const dKind=x=>String(x.catShort||'').split(',')[0]||RH.catName(x.group);
 function dCard(){
@@ -18922,8 +19013,10 @@ function dCard(){
   const wait=P.status==='loading';
   return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스를 짜고 있어요':P.status==='ok'?'이 주변은 다 가 봤거나 없어요':'지금은 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
- return '<div class="dBody"><h2 class="uhD">오늘의 '+esc(h.src==='geo'?'':h.name+' ')+'코스</h2><button type="button" class="dMapBox" data-dmap="'+esc(C[0].x.id)+'" data-c="'+C[0].c+'" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button><ol class="dStops">'+C.map(({c,x,m},i)=>{const p=window.DateMedia?.match(x,DPK.pics?.[c]);return '<li><button type="button" class="dStop" data-dmap="'+esc(x.id)+'" data-c="'+c+'"><i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+esc([dKind(x),i?i+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10)):h.src==='geo'?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · '))+'</small></span>'+(p?DateMedia.photo(p):'<em class="mGo" aria-hidden="true"></em>')+'</button></li>'}).join('')+'</ol>'+(C.some(({c,x})=>window.DateMedia?.match(x,DPK.pics?.[c]))?'<p class="dWhy">사진 한국관광공사</p>':'')+
-  '<div class="dBtns">'+((P.by[C[0].c]||[]).length>1?'<button type="button" class="dNo" data-dnext>다른 코스 보기</button>':'')+'<button type="button" class="dGo" data-dsend>코스 보내기</button></div></div>'
+ const mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
+ return '<div class="dBody"><div class="dCH"><h2 class="uhD">오늘의 '+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 짠 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
+  '<button type="button" class="dMapBox" data-dmap="'+esc(M.x.id)+'" data-c="'+M.c+'" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button><ol class="dStops">'+C.map(({c,x,m,f,tm},i)=>{const p=x.id&&window.DateMedia?.match(x,DPK.pics?.[c]),sub=esc([dTm(tm),x.id?dKind(x):'',i&&m?f+'번에서 직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10)):!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||'직접 쓴 곳 · 지도에 없음'),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small></span>';return '<li>'+(x.id?'<button type="button" class="dStop" data-dmap="'+esc(x.id)+'" data-c="'+c+'">'+t+(p?DateMedia.photo(p):'<em class="mGo" aria-hidden="true"></em>')+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+'</ol>'+(C.some(({c,x})=>x.id&&window.DateMedia?.match(x,DPK.pics?.[c]))?'<p class="dWhy">사진 한국관광공사</p>':'')+
+  '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 짜기</button><button type="button" class="dGo" data-dsend>코스 보내기</button></div></div>'
 }
 // 음식 종류마다 옆으로 넘기는 줄. 세 곳이 넘는 종류만 따로 세우고 나머지는 한 줄에 모은다. 순위와 점수는 매기지 않는다.
 const DFN={'육류':'고기','해물':'해산물','돈까스':'돈까스·우동','떡볶이':'분식','제과':'빵집','아이스크림':'디저트'};
@@ -18973,17 +19066,18 @@ function dStory(){const L=rhOf().filter(c=>RH.picsOf(c).length).slice(0,12);retu
 const dDays=()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<span class="uhL">우리 '+n.toLocaleString()+'일째</span>':''};
 // 코스의 실제 카카오 지도. 화면을 다시 그려도 지도는 하나만 만들어 옮겨 쓰고, 코스가 바뀔 때만 번호를 새로 얹는다. 카카오 표시는 가리지 않는다.
 let DMAP=null;
-function dMapDraw(){
- const slot=$('dMapSlot'),kk=window.kakao?.maps;
- if(!slot)return;const C=dCourse(),key=C.map(x=>x.x.id).join();
+function dMapDraw(at='dMapSlot',all=dCourse()){
+ const slot=$(at),kk=window.kakao?.maps;
+ if(!slot)return;const C=all.map((k,n)=>({...k,n:n+1})).filter(k=>k.x.lat!=null),key=C.map(x=>x.n+x.x.id).join();
  if(!kk?.Map||!C.length){slot.parentNode.hidden=true;return}
+ slot.parentNode.hidden=false;
  try{
   const P=C.map(({x})=>new kk.LatLng(x.lat,x.lng));
   if(!DMAP){const el=document.createElement('span');el.className='dMapEl';slot.append(el);DMAP={el,map:new kk.Map(el,{center:P[0],level:4,draggable:false,scrollwheel:false,disableDoubleClickZoom:true}),on:[],key:''}}
   else if(DMAP.el.parentNode!==slot){slot.append(DMAP.el);DMAP.map.relayout()}
   if(DMAP.key!==key){
    DMAP.on.forEach(o=>o.setMap(null));
-   DMAP.on=P.map((position,i)=>new kk.CustomOverlay({map:DMAP.map,position,content:'<span class="dNo1">'+(i+1)+'</span>',xAnchor:.5,yAnchor:.5,zIndex:9-i}));
+   DMAP.on=P.map((position,i)=>new kk.CustomOverlay({map:DMAP.map,position,content:'<span class="dNo1">'+C[i].n+'</span>',xAnchor:.5,yAnchor:.5,zIndex:9-i}));
    if(P.length>1)DMAP.on.push(new kk.Polyline({map:DMAP.map,path:P,strokeWeight:3,strokeColor:'#243048',strokeOpacity:.8,strokeStyle:'shortdot'}));
    DMAP.key=key;
   }
@@ -18992,7 +19086,7 @@ function dMapDraw(){
 }
 function dSendCourse(){
  const C=dCourse();if(!C.length)return;
- const text='오늘 여기 어때요?\n\n'+C.map(({x},i)=>(i+1)+'. '+x.name+' · '+dKind(x)+'\n'+RH.nearKakaoUrl(x)).join('\n\n');
+ const text='오늘 여기 어때요?\n\n'+C.map(({x,tm},i)=>(i+1)+'. '+[dTm(tm),x.name,x.id?dKind(x):''].filter(Boolean).join(' · ')+(x.id?'\n'+RH.nearKakaoUrl(x):'')).join('\n\n');
  if(navigator.share)navigator.share({text}).catch(e=>{if(e?.name!=='AbortError')toast('보내지 못했어요')});else rhCopyText(text,'코스를 복사했어요. 대화창에 붙여 넣어 주세요.');
 }
 // 동네 고르기: 데이트 홈 전용 저장값(uriteo-date-spot)을 시도 → 시군구에서 고른다. 부동산 지도와 따로 산다.
@@ -19087,7 +19181,7 @@ document.addEventListener('click',e=>{
   },()=>{toast('위치를 확인하지 못했어요. 동네를 골라 주세요.');dPaint()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});return}
  if(b.hasAttribute('data-darea')){dAreaDialog(b);return}
  // 고른 곳을 맛집 지도에서 바로 편다.
- const x=DPK.list.find(y=>y.id===b.dataset.dmap),h=dHere();DPK.cat=b.dataset.c||'food';const mine=DPK.by[DPK.cat]||[];
+ const x=b.dataset.dmap?dcFind(b.dataset.dmap):null,h=dHere();DPK.cat=DPK.by[b.dataset.c]?b.dataset.c:'food';const mine=DPK.by[DPK.cat]||[];
  if(!h.ll){dAreaDialog();return}
  // 데이트에서 보던 자리를 지도에도 그대로 편다.
  Object.assign(RHNEAR,{ll:h.ll,src:h.src,name:h.name,centerName:h.src==='geo'?RHNEAR.centerName:h.name,asked:true});
@@ -20408,6 +20502,7 @@ render();navSize();
     db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt||c.lk)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames();openV()?.sync();rhWeatherBackfill();rhShareOpen()},()=>{});
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     if(me)db.doc('picks/'+me).onSnapshot(s=>{const m=s&&s.exists?s.data()?.ids:null;RHPICKS=m&&typeof m==='object'?{...m}:{}},()=>{});
+    if(me)db.doc('routine/'+me).onSnapshot(s=>{const v=s&&s.exists?s.data():null;if(!v)return;const n={list:drClean(v.list),on:Number.isInteger(v.on)?v.on:-1};if(JSON.stringify(n)!==JSON.stringify(store.get('hc-droutine',null))){store.set('hc-droutine',n);if(tab==='apt'&&AVW==='home')dPaint()}},()=>{});
     db.doc('reckw/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanMyKws?RH.cleanMyKws(L):L;if(JSON.stringify(C)!==JSON.stringify(RHMYKW)){RHMYKW=C;store.set('hc-rh-kw',C)}},()=>{});
     render();natInit();
   }catch{render();natInit()}
@@ -27977,6 +28072,37 @@ html[data-design] body #p-us .myQuick:not(#_):not(#__):not(#___):not(#____){padd
 html[data-design] body #p-us :is(.myInfo,.setList):not(#_):not(#__):not(#___):not(#____){border-top:1px solid #F1EFED!important;padding-top:0!important;padding-bottom:0!important}html[data-design] body #p-us .miAll>summary:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miAll>summary>span:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miAll>summary small:not(#_):not(#__):not(#___):not(#____){display:block;margin-top:3px;font-size:13px!important;font-weight:400!important;color:#667085}html[data-design] body #p-us .miAll>summary>i:not(#_):not(#__):not(#___):not(#____){width:9px;height:9px;margin:-5px 4px 0 0;border:solid #98A2B3;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)!important}html[data-design] body #p-us .miAll[open]>summary>i:not(#_):not(#__):not(#___):not(#____){transform:rotate(225deg)!important;margin-top:5px}
 html[data-design] body #p-us .miRows :is(.miRows>button>i,.miFold>summary>i,.benEntry>summary>i):not(#_):not(#__):not(#___):not(#____),html[data-design] body #p-us .miRows>button>i:not(#_):not(#__):not(#___):not(#____){background:none!important;color:#243048!important}html[data-design] body #p-us .miRows{padding-bottom:12px}html[data-design] body #p-us .benGo:not(#_):not(#__):not(#___):not(#____){padding:0!important;background:none!important;color:#667085!important}html[data-design] body #p-us .benSub .benMore:not(#_):not(#__):not(#___):not(#____){display:inline!important;margin:0!important;padding:0!important;border:0!important}html[data-design] body #p-us .benSub:not(#_):not(#__):not(#___):not(#____){align-items:baseline!important;gap:0 8px!important}html[data-design] body #p-us .benEntry>summary:not(#_):not(#__):not(#___):not(#____){padding:12px 0!important}html[data-design] body #p-us .benOkN:not(#_):not(#__):not(#___):not(#____){color:#243048!important}
 html[data-design] body #p-us .miOut{padding:0;border-top:1px solid #F1EFED}html[data-design] body #p-us .miOut>.miFold>summary:not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;min-height:68px!important;padding:10px 0!important;border:0!important}html[data-design] body #p-us .miOut>.miFold>summary>i:not(#_):not(#__):not(#___):not(#____){display:none!important}html[data-design] body #p-us .miOut>.miFold>summary>span:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;align-self:auto;font-size:16px!important;font-weight:600!important}html[data-design] body #p-us .miOut>.miFold>summary>small:not(#_):not(#__):not(#___):not(#____){flex:1 0 80%;order:3}html[data-design] body #p-us .setList>.setMore:not(#_):not(#__):not(#___):not(#____){min-height:68px!important;padding:10px 0!important;border:0!important;border-radius:0!important;background:none!important}html[data-design] body #p-us .setList>.setMore b:not(#_):not(#__):not(#___):not(#____){font-size:16px!important;font-weight:600!important}
+</style>
+<style id="course-614">
+/* 코스 짜기: 지도, 순서, 더하기, 아래 단추 하나 */
+html[data-design] body #p-apt .dCH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}html[data-design] body #p-apt #uhome .dCH .uhD{margin:0!important;min-width:0}
+html[data-design] body #p-apt .dNx:not(#_):not(#__):not(#___){flex:none;width:auto;min-height:40px!important;padding:0!important;border:0!important;background:none!important;color:#667085!important;font-size:14px!important;font-weight:500!important}
+html[data-design] body #p-apt .dWho{display:flex;gap:6px;margin:0 0 12px}html[data-design] body #p-apt .dWho button:not(#_):not(#__):not(#___){flex:none;width:auto;height:36px;min-height:36px!important;padding:0 14px!important;border:1px solid #E3DFDB!important;border-radius:18px!important;background:#fff!important;color:#475467!important;font-size:14px!important;font-weight:500!important}html[data-design] body #p-apt .dWho button[aria-pressed=true]:not(#_):not(#__):not(#___){border-color:#243048!important;background:#243048!important;color:#fff!important}
+html[data-design] body #p-apt .dMapBox[hidden]:not(#_):not(#__):not(#___){display:none!important}
+.dEd{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;padding:0;border:0;background:#fff;color:#243048}.dEd::backdrop{background:rgba(36,48,72,.4)}
+.dEdBox{display:flex;flex-direction:column;height:100%}.dEdBox header{display:flex;align-items:center;flex:none;height:56px;padding:0 8px}.dEdBox header b{flex:1;padding-right:44px;text-align:center;font-size:17px;font-weight:700}
+.dEdB{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px}
+.dEdMap{display:block;height:190px;border-radius:14px;overflow:hidden;background:#F3F3F2}.dEdMap[hidden]{display:none}.dEdMap :is(#dEdMap,.dMapEl){display:block;width:100%;height:100%}.dEdMap .dNo1{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#243048;color:#fff;font-size:14px;font-weight:800;box-shadow:0 0 0 2px #fff}
+.dEdB ol,.dEdB ul{margin:0;padding:0;list-style:none}.dEdB ol{margin-top:8px}.dEdB ol>li{border-bottom:1px solid #F1EFED;background:#fff}.dEdB ol>li.lift{position:relative;z-index:2;border-color:transparent;border-radius:12px;box-shadow:0 6px 20px rgba(36,48,72,.18)}
+.dEdR{display:flex;align-items:center}
+html[data-design] body .dEd button:not(#_):not(#__):not(#___){min-width:0;margin:0;border:0;box-shadow:none;letter-spacing:-.01em}
+html[data-design] body .dEd header button:not(#_):not(#__):not(#___){width:44px;height:44px;padding:0;background:none;color:#243048;font-size:28px!important;font-weight:300!important;line-height:1}
+html[data-design] body .dEd .dEdN:not(#_):not(#__):not(#___){display:flex;flex:1;align-items:center;gap:14px;min-height:64px!important;padding:8px 0!important;background:none;color:#243048;text-align:left}
+.dEdN i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#243048;color:#fff;font-style:normal;font-size:14px;font-weight:800}.dEdN span,.dEdP span{min-width:0}
+html[data-design] body .dEd :is(.dEdN,.dEdP) :is(b,small):not(#_):not(#__):not(#___){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}html[data-design] body .dEd .dEdN b:not(#_):not(#__):not(#___){font-size:17px!important;font-weight:700}html[data-design] body .dEd .dEdP b:not(#_):not(#__):not(#___){font-size:16px!important;font-weight:500}html[data-design] body .dEd :is(.dEdN,.dEdP) small:not(#_):not(#__):not(#___){margin-top:2px;font-size:13px!important;font-weight:400;color:#667085}
+html[data-design] body .dEd .dEdH:not(#_):not(#__):not(#___){flex:none;display:grid;place-items:center;width:44px;height:56px;margin-right:-10px;padding:0;background:none;touch-action:none;cursor:grab}.dEdH svg{width:24px;height:24px;fill:none;stroke:#98A2B3;stroke-width:1.8;stroke-linecap:round}
+.dEdO{padding:0 0 12px 42px}.dEdT{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.dEdT label{display:flex;align-items:center;gap:8px;font-size:14px;color:#667085}
+html[data-design] body .dEd .dEdT input:not(#_):not(#__):not(#___){width:auto;min-width:118px;height:40px;min-height:40px!important;padding:0 10px;border:1px solid #E3DFDB;border-radius:10px;background:#fff;color:#243048;font-size:16px!important}
+html[data-design] body .dEd .dEdT button:not(#_):not(#__):not(#___){width:auto;min-height:40px!important;padding:0;background:none;color:#667085;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}
+html[data-design] body .dEd h3:not(#_):not(#__):not(#___){margin:14px 0 4px;font-size:15px!important;font-weight:700;color:#243048}
+html[data-design] body .dEd .dEdP:not(#_):not(#__):not(#___){display:block;width:100%;min-height:52px!important;padding:7px 0!important;background:none;color:#243048;text-align:left}.dEdO li+li,.dEdF li+li{border-top:1px solid #F1EFED}
+html[data-design] body .dEd .dEdM:not(#_):not(#__):not(#___){width:100%;min-height:44px!important;background:none;color:#667085;font-size:14px!important;font-weight:500!important}
+.dEdAdd{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
+html[data-design] body .dEd .dEdAdd button:not(#_):not(#__):not(#___),html[data-design] body .dEd .dEdC button:not(#_):not(#__):not(#___){width:auto;height:40px;min-height:40px!important;padding:0 14px!important;border-radius:20px;background:#F3F3F2;color:#243048;font-size:14px!important;font-weight:600!important;white-space:nowrap}html[data-design] body .dEd .dEdAdd button:disabled{opacity:.4}
+html[data-design] body .dEd .dEdF input:not(#_):not(#__):not(#___){width:100%;height:48px;margin:10px 0 4px;padding:0 14px;border:0;border-radius:12px;background:#F3F3F2;color:#243048;font-size:16px!important}
+.dEdC{display:flex;flex-wrap:wrap;gap:8px}.dEdC span{display:flex;max-width:100%;border-radius:20px;background:#F3F3F2}.dEdC span.on{background:#243048}html[data-design] body .dEd .dEdC button:not(#_):not(#__):not(#___){background:none;overflow:hidden;text-overflow:ellipsis}html[data-design] body .dEd .dEdC button+button:not(#_):not(#__):not(#___){flex:none;padding:0 12px 0 0!important;color:#98A2B3;font-size:18px!important}html[data-design] body .dEd .dEdC .on button:not(#_):not(#__):not(#___){color:#fff}
+html[data-design] body .dEd .dEdS:not(#_):not(#__):not(#___){display:block;width:100%;min-height:48px!important;margin-top:20px;padding:10px 14px!important;border:1px solid #D9D5D1;border-radius:12px;background:#fff;color:#243048;font-size:14px!important;font-weight:600!important;word-break:keep-all}.dEdW{margin:10px 0 0;font-size:13px;color:#667085}.dEdN>span{flex:1}html[data-design] body .dEd .dEdN em:not(#_):not(#__):not(#___){flex:none;color:#667085;font-size:13px!important;font-style:normal;font-weight:500}
+.dEdBox footer{flex:none;padding:10px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #F1EFED}html[data-design] body .dEd footer button:not(#_):not(#__):not(#___){width:100%;height:52px;border-radius:14px;background:#C9431F;color:#fff;font-size:16px!important;font-weight:700!important}html[data-design] body .dEd footer button:disabled{opacity:.4}
 </style>
 <style id="rec-613">
 /* 기록 남기기: 대표 사진은 크게, 나머지는 격자로 */
