@@ -6,7 +6,7 @@ const make=(o,x,v)=>{const two=cut('const moneyTwo=','\n').trim()+cut('const pct
  return new Function('bankView','needIn','needAt','maxGuess','ansOf','kr','won','myM','PM','payName',two+row+'const f='+cut('(a,c)=>{\n if(c.q?.best?.bank)return','\n}')+';return (a,c)=>mnHTML("moneyLine",f(a,c),"")')(0,()=>v,()=>x,()=>o.g,()=>o,n=>n+'만',n=>n+'만',()=>'내 돈',()=>'매달',()=>'월 상환액')({},{q:{}})};
 test('대출을 안 골라도 금액 옆에 참고용과 대출과 상환액이 함께 있다',()=>{
  const h=make({st:'ok',t:'예산 내',need:13156,pay:161,g:true},{loan:28700,pay:161},{P:41000,K:41000});
- for(const t of ['참고용','13156만','대출 28700만','70%','월 161만','세금·복비 포함','예산 내','대출 고르기'])assert.ok(h.includes(t),t);
+ for(const t of ['참고용','13156만','대출 28700만','70%','월 161만','세금·복비 포함','예산 내','대출 선택'])assert.ok(h.includes(t),t);
 });
 test('돈이 모자라면 얼마가 모자란지 접지 않고 적는다',()=>{
  assert.ok(make({st:'no',t:'4200만 부족',need:13156,pay:161},{loan:28700,pay:161},{P:41000,K:41000}).includes('4200만 부족'));

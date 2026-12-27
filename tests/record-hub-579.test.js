@@ -218,9 +218,9 @@ test('기념일: 처음 만난 날 N일째 · N00일 · N년 · 생일 · 계약
 test('기록 배지 Lv.1~7: 기록 수 + 사진 있는 기록 수만, 경계값·최고 단계', () => {
   A.equal(RH.BADGES.length, 8);
   A.deepEqual(RH.BADGES.slice(1).map(b => [b.lv, b.name, b.color, b.rec, b.pic]), [
-    [1, '첫 발자국', '#64748B', 1, 0], [2, '동네 탐방객', '#D97706', 5, 2], [3, '임장 기록가', '#059669', 15, 6],
-    [4, '깐깐한 감별사', '#E11D48', 30, 12], [5, '발품 심사관', '#2563EB', 60, 25], [6, '동네 권위자', '#7C3AED', 120, 50],
-    [7, '절대 안목', '#E8552F', 250, 100],
+    [1, '첫 기록', '#64748B', 1, 0], [2, '동네 산책자', '#D97706', 5, 2], [3, '임장 기록가', '#059669', 15, 6],
+    [4, '취향 확실한 사람', '#E11D48', 30, 12], [5, '믿고 묻는 사람', '#2563EB', 60, 25], [6, '동네 단골', '#7C3AED', 120, 50],
+    [7, '안목 있는 사람', '#E8552F', 250, 100],
   ]);
   A.equal(RH.badgeAt(0, 0).lv, 0);
   A.equal(RH.badgeAt(1, 0).lv, 1);
@@ -239,7 +239,7 @@ test('기록 배지 Lv.1~7: 기록 수 + 사진 있는 기록 수만, 경계값�
   A.equal(top.lv, 7); A.equal(top.next, null); A.equal(top.progress.pct, 100);
   const none = RH.badgeFor([]);
   A.equal(none.lv, 0); A.equal(none.next.lv, 1); A.deepEqual(none.toNext, { rec: 1, pic: 0 });
-  A.equal(RH.badgeLevel(4).name, '깐깐한 감별자'.replace('자', '사'));
+  A.equal(RH.badgeLevel(4).name, '취향 확실한 사람');
   A.equal(RH.badgeStats([{ pics: ['photo00001'] }, { pics: [] }, {}]).pic, 1);
 });
 
@@ -267,7 +267,7 @@ test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한�
   A.ok(html.includes('RH.kakaoMapUrl') && html.includes('RH.naverMapUrl'));
   A.ok(html.includes('data-rhmap') && html.includes('data-rhmappins') && html.includes('data-rhmapfold'));
   A.ok(html.includes('function rhDetailOpen(') && html.includes('에서 남긴 다른 곳'));
-  A.ok(html.includes('처음 만난 날') && html.includes('우리 기념일을 넣어 볼까요?') && html.includes('data-dates'));
+  A.ok(html.includes('처음 만난 날') && html.includes('오늘로 며칠째일까요?') && html.includes('data-dates'));
   A.ok(html.includes('RH.anniversarySummary') && html.includes('ourDates.values'));
   A.ok(!/자동\s?체크인(이|은)?\s?(되는|됩니다|가능)/.test(html), '자동 체크인이 되는 것처럼 적지 않는다');
   A.ok(html.includes('저절로 체크인하는 기능은 없어요'), '정직한 경계 1줄');
@@ -276,7 +276,7 @@ test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한�
 });
 
 test('화면 확인: 폴더 탭 우리의 취향·관심 지역·우리 배지·새 폴더 · 타사 문구/색 없음', () => {
-  A.ok(html.includes('우리의 취향') && html.includes('우리의 관심 지역') && html.includes('장소를 저장하면 자동 집계돼요'));
+  A.ok(html.includes('우리 취향') && html.includes('우리의 관심 지역') && html.includes('장소를 저장하면 자동 집계돼요'));
   A.ok(html.includes('RH.topTaste') && html.includes('RH.topAreas'));
   A.ok(html.includes('전체 보기 ›') && html.includes('function rhBadgeSheet(') && html.includes('const rhLvBody='));
   A.ok(html.includes('우리 배지 안내') && html.includes('돈·포인트·조회수 보상은 없어요'));

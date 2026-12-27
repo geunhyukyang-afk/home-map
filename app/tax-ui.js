@@ -265,7 +265,7 @@ function draw(){
 }
 function build(){
   dlg=document.createElement('dialog');dlg.className='taxPage';dlg.setAttribute('aria-labelledby','taxTitle');
-  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 고르기">${KIND.map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><button type="button" class="useNet" data-use hidden>이 금액 입력하기</button><p class="taxNote"></p><details class="taxBase"><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
+  dlg.innerHTML=`<header><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="taxTitle">부동산 세금 계산</h2></header><div class="in"><div class="kinds" role="group" aria-label="세금 선택">${KIND.map(([k,t,w])=>`<button type="button" data-kind="${k}" aria-label="${t}, ${w}">${t}</button>`).join('')}</div><div class="res" role="status"></div><form novalidate></form><div class="rows"></div><button type="button" class="useNet" data-use hidden>이 금액 입력하기</button><p class="taxNote"></p><details class="taxBase"><summary>계산 기준</summary><p></p></details><a class="go" target="_blank" rel="noopener"></a></div>`;
   dlg.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if('shut' in b.dataset)dlg.close();

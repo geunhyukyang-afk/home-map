@@ -61,10 +61,10 @@ test('공개 안내는 정직하다: 공개 단추·공개 표시는 접혀 있�
   A.ok(html.includes('const RHPUB=false;'));
   A.ok(html.includes("const rhVisTogHTML=d=>{if(!RHPUB)return '';"));
   A.ok(/function rhRealRevHTML\(place\)\{\s*if\(!RHPUB\)return '';/.test(html));
-  A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로") && !html.includes('const visB=(me&&c.uid===me)'));
+  A.ok(html.includes("(RHPUB&&d.vis==='public'?'전체 공개 ·") && !html.includes('const visB=(me&&c.uid===me)'));
   // 공개 안내는 RHPUB 뒤에만 있어 화면에 나오지 않는다
-  A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요'"), '공개 안내는 RHPUB 뒤에만');
-  A.equal(/\?\s*'우리터 공개로 남겨요/.test(html.replace("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요'", '')), false);
+  A.ok(html.includes("(RHPUB&&d.vis==='public'?'전체 공개 · 이 장소를 찾는 누구나 볼 수 있어요'"), '공개 안내는 RHPUB 뒤에만');
+  A.equal(/\?\s*'우리터 공개로 남겨요/.test(html.replace("(RHPUB&&d.vis==='public'?'전체 공개 · 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요'", '')), false);
   A.equal(html.includes('실후기'), false, '검증 전에는 인증 주장 문구를 쓰지 않는다');
   A.ok(html.includes('RH.publicReviews(comments,place)'), '진짜 공개가 열릴 때 쓸 함수는 남겨 둔다');
 });
@@ -92,7 +92,7 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   // 예산은 부동산에 있고 데이트 첫 화면에는 돈 이야기가 없다
   A.ok(!home.includes('예산') && html.includes('estSeg(0)+hcHome()'));
   A.ok(home.includes('id="dToday"') && home.includes('dRows()'));
-  A.ok(home.includes('class="dAdd" data-uhrec') && home.includes('aria-label="기록 남기기"'));
+  A.ok(home.includes('class="dAdd" data-uhrec') && home.includes('aria-label="기록하기"'));
   A.ok(home.includes('class="dFind" data-dfind'), '맨 위는 큰 찾기 칸');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), 'v105.601: 헤더에 동네 고르기');
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
@@ -107,20 +107,20 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=false;RHCOMP=true;"));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼(따로 돌던 작성 화면)은 없앴다');
   A.equal(html.includes('<span>올리기</span>'), false, '+ 올리기 폐지');
-  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 남기기"') && html.includes("back('data-rhcomp','기록 남기기')"), '머리 단추와 쓰는 화면 이름');
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록하기"') && html.includes("back('data-rhcomp','새 기록')"), '머리 단추와 쓰는 화면 이름');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
-  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었나요?'"), '한 줄 기본 예시문');
+  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'문구 입력'"), '한 줄 기본 예시문');
   A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
   A.ok(form.includes('data-rhtype="') && form.includes('aria-label="주제"'));
-  A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');
+  A.ok(form.includes("type==='home'?'한 줄 후기 · 예: 채광 좋고 주차 편함'"), '임장 예시문');
   A.ok(form.includes("(mem?'':'<div class=\"usRow\">'+usIc('star')") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·평가를 숨긴다');
   A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
   A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&f.id!==\'food\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
   A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at&&(!d.date0||(d.date||planToday())===d.date0)?orig.at:usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;"));
-  A.ok(html.includes("note.lat!=null?toast('기록을 남겼어요',['지도에서 보기','data-rhback']):toast('기록을 남겼어요')"), '자리가 없는 기록에는 지도 단추를 띄우지 않는다');
+  A.ok(html.includes("note.lat!=null?toast('저장했어요',['지도에서 보기','data-rhback']):toast('저장했어요')"), '자리가 없는 기록에는 지도 단추를 띄우지 않는다');
   // 팝업·강요 문구 없음
   for (const bad of ['남겨 볼까요', '지금 남기세요', '오늘 한 줄', '사진 1칸']) A.equal(html.includes(bad), false, '인위적인 유도 문구: ' + bad);
 });
@@ -149,7 +149,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
   A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:1/1;'));
   // 빈 화면·배지 줄·팝업 없음: 기록이 없으면 담백한 한 줄만
-  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
+  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>첫 기록을 기다리는 중</b>'));
   A.equal(html.includes('rhEmptyCard'), false, '인위적인 빈 안내 카드 없음');
   A.equal(html.includes('class="rhBadgeStrip"'), false, '내 기록 배지 Lv 줄은 접었다');
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');

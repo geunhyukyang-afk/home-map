@@ -12,7 +12,7 @@ test('고른 곳이 없어도 지도부터 보이고, 처음 펴는 자리는 �
 });
 test('찾은 결과는 저장하지 않고, 화면에 넣을 때 글자를 걸러 넣는다', () => {
   const f = cut("let RHFQ=''", '// 화면을 열 때는 위치를 묻지') + cut('const plFind=', '// 고른 곳을 코스 한 칸으로');
-  A.ok(f.includes('plFind(RHFQ)') && f.includes('keywordSearch(q') && f.includes('addressSearch(q'));
+  A.ok(f.includes('plFind(RHFQ,at,') && f.includes('keywordSearch(q') && f.includes('addressSearch(q'));
   A.ok(!/store\.set|localStorage|\.doc\(|geolocation/.test(f));
   A.ok(f.includes('esc(b)') && f.includes('esc(s)'));
 });
