@@ -48,6 +48,7 @@
     return out;
   }
 
+  const day = () => { const d = new Date(Date.now() + 324e5); return d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; };
   // ── 블로그 참고 점수 ── 한 번에 둘씩, 화면에 보이는 가게만 묻는다. 막히면 한동안 쉰다.
   let off = 0, busy = 0; const wait = [], seen = new Map();
   function next() { while (busy < 2 && wait.length) { const f = wait.shift(); busy++; f().finally(() => { busy--; next(); }); } }
@@ -67,8 +68,8 @@
   function line(us, v, f) {
     const L = [];
     if (us && us.n) L.push('<b class="srS"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 ' + us.n + '명</span>');
-    else if (v && v.rate != null) L.push('<b class="srS b">' + v.rate.toFixed(1) + '</b><span>블로그 ' + count(v) + '</span>');
-    else if (v && v.n) L.push('<span>블로그 ' + count(v) + '</span>');
+    else if (v && v.rate != null) L.push('<span class="srN">참고</span><b class="srS b">' + v.rate.toFixed(1) + '</b><span>글 ' + count(v) + '</span>');
+    else if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
     if (p) L.push('<span class="srP">' + esc(p) + '</span>'); if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>');
     return L.join('');
@@ -82,14 +83,14 @@
     const list = menu ? '' : I.m && I.f && !I.m.includes(I.f) ? I.f + ', ' + I.m : I.m || I.f || '';
     const head = us && us.n ? '<p class="srH"><b><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 · ' + us.n + '명</span></p>' : '';
     const blog = !v ? '' : v.rate != null ? '<p class="srH' + (head ? ' sub' : '') + '"><b>' + v.rate.toFixed(1) + '</b><span>블로그 참고 점수 · 글 ' + count(v) + '</span></p>' : '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>';
-    const why = [v && v.rate != null ? '참고 점수는 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
+    const why = [v && v.rate != null ? '참고 점수는 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
     const ph = String(x && x.phone || I.c || '').trim(), tel = ph.replace(/[^0-9+]/g, ''), where = x && (x.addr || x.jb) || '';
     const dl = row('주소', where) + (tel.length > 6 ? '<div><dt>전화</dt><dd><a href="tel:' + esc(tel) + '">' + esc(ph) + '</a></dd></div>' : '') + row('영업', [o, neat(I.t)].filter(Boolean).join(' · ')) + row('쉬는 날', neat(I.r)) + row('메뉴', list.replace(/\s*\/\s*/g, ', ')) + row('주차', neat(I.p));
     const url = x && x.url, none = !M.length && !I.t && !I.m;
     if (part === 'head') return head + blog;
     return (part ? '' : head + blog) + (dl ? '<dl class="srD">' + dl + '</dl>' : '') + menu +
       (url ? '<a class="srK" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (none ? '영업시간·메뉴·후기 보기' : '사진·후기 더 보기') + ' ↗</a>' : '') +
-      (why.length ? '<details class="srW"><summary>출처</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
+      (why.length ? '<details class="srW"><summary>' + (v && v.rate != null ? '점수 계산과 출처' : '출처') + '</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
   }
 
   // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 우리터 평점 { n, avg }를 주는 함수다.

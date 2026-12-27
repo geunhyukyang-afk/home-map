@@ -5,7 +5,7 @@ test('목록 줄: 커플 평점이 있으면 블로그 점수를 쓰지 않는�
   const v = { n: 32, rate: 4.1, good: 10, bad: 2, ad: 1 };
   assert.match(S.line({ n: 12, avg: 4.83 }, v), /★<\/i>4\.8.*커플 평점 12명/);
   assert.doesNotMatch(S.line({ n: 12, avg: 4.83 }, v), /블로그/);
-  assert.match(S.line(null, v), /4\.1<\/b><span>블로그 32개/);
+  assert.match(S.line(null, v), /참고<\/span><b class="srS b">4\.1<\/b><span>글 32개/);
   assert.equal(S.line(null, null, null), '');
 });
 test('글이 적으면 점수 대신 자료 부족이라고 한다', () => {
@@ -41,7 +41,7 @@ test('화면에 붙어 있고 저장하지 않는다', () => {
   assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/); assert.match(src, /no-store/);
 });
 test('사진 카드: 평점 줄과 영업·거리 줄을 나누고, 자료 글은 읽기 좋게 띄운다', () => {
-  assert.match(S.card(null, { n: 31, rate: 4.5 }, null, '216m'), /srL1.*4\.5.*블로그 31개.*srL2">216m/);
+  assert.match(S.card(null, { n: 31, rate: 4.5 }, null, '216m'), /srL1.*참고.*4\.5.*글 31개.*srL2">216m/);
   assert.equal(S.neat('11:30~21:30- 준비시간(평일) 15:30~17:00- 마지막 주문 21:00'), '11:30~21:30 · 준비시간(평일) 15:30~17:00 · 마지막 주문 21:00');
   assert.equal(S.neat('가능요금 (무료)'), '가능 · 요금 (무료)'); assert.equal(S.neat(null), '');
 });
@@ -49,3 +49,5 @@ test('평점순: 커플 평점, 블로그 점수, 자료 부족 차례', () => {
   const L = [['a', null, { n: 40, rate: 4.2 }], ['b', { n: 2, avg: 3.5 }, null], ['c', null, { n: 4, rate: null }], ['d', null, { n: 20, rate: 4.6 }]].map(([id, u, v]) => ({ id, s: S.score(u, v) }));
   assert.deepEqual(L.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(x => x.id), ['b', 'd', 'a', 'c']);
 });
+
+test('참고 점수에는 셈한 날과 방법이 붙는다', () => assert.match(S.box(null, { n: 31, rate: 4.5, good: 20, bad: 2 }, null, {}), /앱이 셈한 값이에요.*20\d\d년 \d+월 \d+일에 셌고/));
