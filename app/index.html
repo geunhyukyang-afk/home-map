@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.716.3fca0e88e5ea';
+  const installed='v105.717.c9e787e33690';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9238,7 +9238,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.716';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.717';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16733,7 +16733,7 @@ function rhItem(c,no,vn){
      '<span class="rhActs">'+(km?'<a class="t-kakao rhKm" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">'+pinSvg+'카카오맵</a>':'')+
      '</span></div>':'')+
    rhHomeLink(c)+
-   '<div class="rhFoot"><span class="rhWho">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):'')+(bd&&bd.lv>0?'<em class="rhLv" style="--lc:'+bd.color+'">Lv.'+bd.lv+'</em>':'')+'<small>'+esc(meta)+'</small></span>'+
+   '<div class="rhFoot"><span class="rhWho">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):'')+(bd&&bd.lv>0?'<em class="rhLv" style="--lc:'+bd.color+'">'+bd.lv+'단계</em>':'')+'<small>'+esc(meta)+'</small></span>'+
     '<span class="rhEnd"><button type="button" class="rhLink" data-rhopen="'+esc(c.id)+'">자세히 ›</button>'+usHeart(c)+(me&&c.uid===me?'<button class="del" data-cdel="'+esc(c.id)+'">삭제</button>':'')+'</span></div>'+
   '</article></li>'
 }
@@ -16760,6 +16760,8 @@ const rhChipsHTML=D=>(D.all.length?'<div class="rhChips" role="tablist" aria-lab
 const rhFindHTML=()=>'<div class="rhFind"><input id="rhq" type="search" autocomplete="off" aria-label="기록 검색" placeholder="장소, 문구, 동네 검색" value="'+esc(RHQ)+'"></div>';
 const rhDaysHTML=D=>'<div class="rhDays" role="group" aria-label="날짜 선택"><button type="button" data-rhday="" aria-pressed="'+(!RHDATE)+'">전체</button>'+D.days.map(d=>'<button type="button" data-rhday="'+d+'" aria-pressed="'+(RHDATE===d)+'">'+esc(RH.dayLabel(d,D.today))+'</button>').join('')+'</div>';
 const rhKwsHTML=D=>'<div class="rhKws" role="group" aria-label="키워드"><span>키워드</span>'+D.kws.map(k=>'<button type="button" data-rhkw="'+esc(k.name)+'" aria-pressed="'+(RHKW===k.name)+'">'+esc(k.name)+' <b>'+k.count+'</b></button>').join('')+'</div>';
+// 저장한 기록이 하나도 없을 때는 어디서 저장하는지 적는다.
+const rhNone=()=>'<p class="rhEmpty">'+(RHFOLD==='saved_'?'저장한 기록이 아직 없어요.<br>기록 오른쪽의 점 세 개를 눌러 저장하세요.':'조건에 맞는 기록이 없어요.')+'</p>';
 const rhFilterBarHTML=D=>D.filtered?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
 // 피드 위에는 제목, 보기 바꾸기, 남기기만 둔다. 달력, 검색, 저장, 폴더, 기념일은 한 창에 모은다.
 const FPI={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>'};
@@ -16820,7 +16822,7 @@ function rhTimelineBody(){
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
- if(all.length&&!L.length)out+='<p class="rhEmpty">조건에 맞는 기록이 없어요.</p>';
+ if(all.length&&!L.length)out+=rhNone();
  out+=rpNewRow();out+='<div class="fpList">'+L.slice(0,usMore).map(rhPostHTML).join('')+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  else if(all.length&&all.length<6&&!filtered)out+='<button type="button" class="fpOld" data-rhcomp2="old">지난 사진 올리기</button>';
@@ -16967,7 +16969,7 @@ function rhDetailCard(c,ctx){
    rhAreaBox(c,area)+
    (pics.length?'<section class="rhPSec"><h3>사진 <small>'+pics.length+'장</small></h3>'+(pics.length>1?'<div class="rhPTabs" role="tablist" aria-label="사진 분류"><button type="button" role="tab" aria-selected="true">전체 <b>'+pics.length+'</b></button></div>':'')+'<div class="rhPGrid">'+pics.map(id=>'<button type="button" class="rhPCell" data-shot="'+id+'" aria-label="사진 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+'></button>').join('')+'</div></section>':'')+
    (openV()?.line(c)||'')+(me&&c.uid===me?'<div class="rhDAct"><button type="button" class="usGo" data-rhedit="'+esc(c.id)+'">기록 편집</button></div>':'')+
-   '<div class="rhFoot"><span class="rhWho">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):'')+(bd&&bd.lv>0?'<em class="rhLv" style="--lc:'+bd.color+'">Lv.'+bd.lv+'</em>':'')+'<small>'+esc(meta)+'</small></span>'+
+   '<div class="rhFoot"><span class="rhWho">'+(pairOn()||c.uid!==me?esc(nm(c.uid)):'')+(bd&&bd.lv>0?'<em class="rhLv" style="--lc:'+bd.color+'">'+bd.lv+'단계</em>':'')+'<small>'+esc(meta)+'</small></span>'+
     '<span class="rhEnd">'+(me&&c.uid===me?'<button class="del" data-cdel="'+esc(c.id)+'">삭제</button>':'')+'</span></div>'+
   '</div></article>';
 }
@@ -17019,7 +17021,7 @@ function rhFeedStory(){
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
- if(all.length&&!L.length)out+='<p class="rhEmpty">조건에 맞는 기록이 없어요.</p>';
+ if(all.length&&!L.length)out+=rhNone();
  const shown=L.slice(0,usMore);
  out+='<div class="rhPGrid3">'+shown.map(rhFeedTile).join('')+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
@@ -17869,25 +17871,18 @@ function rhFolderView(){return rhFeedShell(rhFolderBody())}
 function rhFolderBody(){
  const all=rhOf(),taste=RH.topTaste(all,RHCUSTOM,3),areas=RH.topAreas(all,3),bd=RH.badgeFor(all),sums=RH.summarizeFolders(all,RHCUSTOM);
  let out='';
- out+='<section class="rhCard2 rhTaste"><h3>우리 취향</h3><p class="rhTSub">기록할수록 취향이 보여요</p>';
- if(taste.length){
-  out+='<ol class="rhBars">'+taste.map((x,i)=>'<li class="rhBar b'+(i+1)+'"><em>'+(i+1)+'</em><span class="rhBarT"><b>'+esc(x.name)+'</b><i style="width:'+Math.max(8,x.pct)+'%"></i></span><small>'+x.count+'</small></li>').join('')+'</ol>';
- }else{
-  out+='<ol class="rhBars empty" aria-hidden="true"><li class="rhBar b1"><em>1</em><span class="rhBarT"><i style="width:70%"></i></span></li><li class="rhBar b2"><em>2</em><span class="rhBarT"><i style="width:46%"></i></span></li><li class="rhBar b3"><em>3</em><span class="rhBarT"><i style="width:26%"></i></span></li></ol><p class="rhTEmpty">장소를 저장하면 자동 집계돼요</p>';
- }
- out+='<h4>우리의 관심 지역</h4>';
- if(areas.length){
-  out+='<div class="rhAreas">'+areas.map((x,i)=>'<button type="button" class="rhAreaChip a'+(i+1)+'" data-rharea="'+esc(x.name)+'"><em>'+(i+1)+'</em><b>'+esc(x.name)+'</b><small>'+x.count+'곳</small></button>').join('')+'</div>';
- }else{
-  out+='<div class="rhAreas empty" aria-hidden="true"><span class="rhAreaChip a1"><em>1</em><b>—</b></span><span class="rhAreaChip a2"><em>2</em><b>—</b></span><span class="rhAreaChip a3"><em>3</em><b>—</b></span></div><p class="rhTEmpty">장소를 저장하면 자동 집계돼요</p>';
- }
- out+='</section>';
- const nx=bd.next;
- out+='<section class="rhCard2 rhBadgeC"><div class="rhBHead"><span class="rhBIcon" style="--lc:'+bd.color+'">'+(bd.lv>0?'★':'☆')+'</span><div><b>'+(bd.lv>0?'Lv.'+bd.lv+' '+esc(bd.name):'Lv.0 아직 배지가 없어요')+'</b><small>'+(nx?('다음 배지까지: 기록 '+bd.rec+'/'+nx.rec+' · 사진 '+bd.pic+'/'+nx.pic):'최고 배지예요')+'</small></div><button type="button" class="rhLink" data-rhbadge="'+bd.lv+'">전체 보기 ›</button></div>'+
-  '<div class="rhProg" role="progressbar" aria-valuenow="'+bd.progress.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="다음 배지까지"><i style="width:'+bd.progress.pct+'%;background:'+bd.color+'"></i></div></section>';
  out+='<section class="rhFoldSec"><div class="rhSecHead"><h3>우리 폴더</h3><button type="button" class="rhNewFbtn" data-rhnewf aria-expanded="'+RHNEWF+'">＋ 새 폴더</button></div>';
  if(RHNEWF)out+=rhNewForm();
- out+='<ul class="rhFoldList">'+sums.map(f=>'<li class="rhFold" style="--fc:'+f.color+'"><button type="button" class="rhFoldGo" data-rhfold="'+esc(f.id)+'"><i aria-hidden="true">★</i><b>'+esc(f.name)+'</b><small>'+f.count+'개</small></button><button type="button" class="rhFoldMap" data-rhmapfold="'+esc(f.id)+'">지도에서 보기</button></li>').join('')+'</ul></section>';
+ out+='<ul class="rhFoldList">'+sums.map(f=>'<li class="rhFold" style="--fc:'+f.color+'"><button type="button" class="rhFoldGo" data-rhfold="'+esc(f.id)+'"><i aria-hidden="true">★</i><b>'+esc(f.name)+'</b><small>'+f.count+'개</small></button>'+(f.count?'<button type="button" class="rhFoldMap" data-rhmapfold="'+esc(f.id)+'">지도에서 보기</button>':'')+'</li>').join('')+'</ul></section>';
+ // 모인 것이 있을 때만 순위를 보인다. 빈 막대로 자리를 채우지 않는다.
+ out+='<section class="rhCard2 rhTaste"><h3>우리 취향</h3>';
+ if(!taste.length&&!areas.length)out+='<p class="rhTSub">맛집이나 집을 기록하면 자주 가는 종류와 동네가 여기에 모여요.</p>';
+ if(taste.length)out+='<ol class="rhBars">'+taste.map((x,i)=>'<li class="rhBar b'+(i+1)+'"><em>'+(i+1)+'</em><span class="rhBarT"><b>'+esc(x.name)+'</b><i style="width:'+Math.max(8,x.pct)+'%"></i></span><small>'+x.count+'</small></li>').join('')+'</ol>';
+ if(areas.length)out+='<h4>우리의 관심 지역</h4><div class="rhAreas">'+areas.map((x,i)=>'<button type="button" class="rhAreaChip a'+(i+1)+'" data-rharea="'+esc(x.name)+'"><em>'+(i+1)+'</em><b>'+esc(x.name)+'</b><small>'+x.count+'곳</small></button>').join('')+'</div>';
+ out+='</section>';
+ const nx=bd.next;
+ out+='<section class="rhCard2 rhBadgeC"><div class="rhBHead"><span class="rhBIcon" style="--lc:'+bd.color+'">'+(bd.lv>0?'★':'☆')+'</span><div><b>'+(bd.lv>0?bd.lv+'단계 '+esc(bd.name):'아직 배지가 없어요')+'</b><small>'+(nx?('다음 배지까지: 기록 '+bd.rec+'/'+nx.rec+' · 사진 '+bd.pic+'/'+nx.pic):'최고 배지예요')+'</small></div><button type="button" class="rhLink" data-rhbadge="'+bd.lv+'">전체 보기 ›</button></div>'+
+  '<div class="rhProg" role="progressbar" aria-valuenow="'+bd.progress.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="다음 배지까지"><i style="width:'+bd.progress.pct+'%;background:'+bd.color+'"></i></div></section>';
  return out
 }
 function rhDatesView(){return rhFeedShell(rhDatesBody())}
@@ -17940,13 +17935,13 @@ function rhEdit(id){
  // 고치다 앱이 닫혔으면 고치던 것을 되살린다. 그 사이 지운 사진은 뺀다.
  window.DraftKeep?.load(me,'e'+id).then(r=>{if(!r||USD!==d||d.touched||d.busy)return;const now=new Set(RH.picsOf(c));usBackFill(d,r);d.keepPics=(d.keepPics||[]).filter(x=>now.has(x));usDraw()})
 }
-const rhLvBody=(lv,bd)=>{const b=RH.badgeLevel(lv);return '<section class="rhLvCard" style="--lc:'+b.color+'"><h3><em>Lv.'+b.lv+'</em> '+esc(b.name)+'</h3><ul><li>기록 '+b.rec+'개 이상 <b>'+(bd.rec>=b.rec?'✓':'')+'</b></li><li>'+(b.pic>0?'사진이 있는 기록 '+b.pic+'개 이상 <b>'+(bd.pic>=b.pic?'✓':'')+'</b>':'사진은 없어도 돼요')+'</li></ul><p>지금 우리: 기록 '+bd.rec+'개 · 사진 있는 기록 '+bd.pic+'개'+(bd.lv>=b.lv?' · 달성':'')+'</p></section>'};
+const rhLvBody=(lv,bd)=>{const b=RH.badgeLevel(lv);return '<section class="rhLvCard" style="--lc:'+b.color+'"><h3><em>'+b.lv+'단계</em> '+esc(b.name)+'</h3><ul><li>기록 '+b.rec+'개 이상 <b>'+(bd.rec>=b.rec?'✓':'')+'</b></li><li>'+(b.pic>0?'사진이 있는 기록 '+b.pic+'개 이상 <b>'+(bd.pic>=b.pic?'✓':'')+'</b>':'사진은 없어도 돼요')+'</li></ul><p>지금 우리: 기록 '+bd.rec+'개 · 사진 있는 기록 '+bd.pic+'개'+(bd.lv>=b.lv?' · 달성':'')+'</p></section>'};
 function rhBadgeSheet(lv){
  const bd=RH.badgeFor(rhOf()),cur=lv==null?bd.lv:lv;
  const d=document.createElement('dialog');d.className='rhBadgeDlg';d.setAttribute('aria-label','우리 배지 안내');
  d.innerHTML='<div class="rhDlg"><header class="rhDlgH"><button type="button" data-rhdx aria-label="닫기">×</button><b>우리 배지 안내</b></header>'+
   '<p class="rhDlgLead">기록 수와 사진이 있는 기록 수만으로 올라가요.<br>돈·포인트·조회수 보상은 없어요.</p>'+
-  '<div class="rhLvChips" role="tablist" aria-label="배지 단계">'+RH.BADGES.slice(1).map(x=>'<button type="button" role="tab" data-rhlv="'+x.lv+'" aria-selected="'+(x.lv===cur)+'" style="--lc:'+x.color+'"><i aria-hidden="true">★</i>Lv.'+x.lv+'</button>').join('')+'</div>'+
+  '<div class="rhLvChips" role="tablist" aria-label="배지 단계">'+RH.BADGES.slice(1).map(x=>'<button type="button" role="tab" data-rhlv="'+x.lv+'" aria-selected="'+(x.lv===cur)+'" style="--lc:'+x.color+'"><i aria-hidden="true">★</i>'+x.lv+'단계</button>').join('')+'</div>'+
   '<div id="rhLvBody">'+rhLvBody(cur,bd)+'</div></div>';
  document.body.append(d);d.showModal();
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-rhdx]')){d.close();return}const t=e.target.closest('[data-rhlv]');if(t){const n=+t.dataset.rhlv;d.querySelectorAll('[data-rhlv]').forEach(x=>x.setAttribute('aria-selected',String(+x.dataset.rhlv===n)));const body=d.querySelector('#rhLvBody');if(body)body.innerHTML=rhLvBody(n,bd)}});
@@ -29802,6 +29797,17 @@ html[data-design] body #afForm .searchGoal:not(#_):not(#__):not(#___){margin-bot
 /* 내 정보 적기: 첫 단계에는 이전이 없으니 다음 단추를 넓게 */
 #pf #pfp[style*="visibility:hidden"],#pf #pfp[style*="visibility: hidden"]{display:none!important}
 #insCount[hidden],#insImgs:empty,#insList:empty,#insStat:empty{display:none!important}
+html[data-design] body dialog.rpD .rpBox:not(#_):not(#__):not(#___){border-radius:24px 24px 0 0!important;overflow:hidden}
+/* 창 뒤의 어둠은 어느 창이든 같은 색 */
+html[data-design] body dialog:is(#rpDlg,[class],[id]):not(.dAreaDlg,.rhFd)::backdrop{background-color:rgba(28,28,32,.46)!important}
+html[data-design] body .rhCols:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(8,minmax(0,34px));gap:6px;justify-content:space-between}
+html[data-design] body .rhNewF input[name=name]:not(#_):not(#__):not(#___){border:1px solid #E0DEDB!important}
+/* 기록 폴더: 줄 목록으로, 취향과 배지는 아래에 */
+html[data-design] body .rhFoldList:not(#_):not(#__):not(#___){gap:0!important}
+html[data-design] body .rhFold:not(#_):not(#__):not(#___){align-items:center;border-bottom:1px solid #EDEBE8}
+html[data-design] body .rhFoldGo:not(#_):not(#__):not(#___){border:0!important;border-radius:0!important;padding:0!important;min-height:54px}
+html[data-design] body .rhFoldMap:not(#_):not(#__):not(#___){border:0!important;background:none!important;padding:0 0 0 12px!important;color:#243048!important;font-weight:600}
+html[data-design] body .rhFoldSec~.rhCard2:not(#_):not(#__):not(#___){border:0!important;padding:0!important;margin:32px 0 0!important;border-radius:0!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
