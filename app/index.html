@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.718.63ffa2f811d4';
+  const installed='v105.719.cf7a39a00063';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9238,7 +9238,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.718';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.719';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -28658,7 +28658,7 @@ html[data-design] body #p-apt #firstHome .doorIntro:not(#_):not(#__){padding-rig
 .rhEditNote{margin:0 0 8px;font-size:13px;color:#A83A16;font-weight:700}
 .rhEditNote button{min-height:32px;padding:0 6px;color:#667085;font-size:13px;text-decoration:underline}
 .rhStars{display:flex;align-items:center;gap:2px;margin:10px 0 4px}
-.rhStars button{width:40px;height:40px;min-width:40px;font-size:24px;line-height:1;color:#D1D6DB}
+.rhStars button{width:40px;height:40px;min-width:40px;font-size:24px;line-height:1;color:#CFC6C0}
 .rhStars button[aria-pressed=true]{color:var(--brand,#E8552F)}
 .rhStarClr{width:auto!important;min-width:0!important;font-size:13px!important;color:#667085!important;margin-left:6px;font-weight:700}
 .rhMore{margin:2px 0 4px}
@@ -28766,7 +28766,7 @@ dialog.rhDetail::backdrop,dialog.rhBadgeDlg::backdrop,dialog.rhHelpDlg::backdrop
 .rhDStar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rhDStar small{font-size:13px;color:#667085}
 .rhStarsV{display:inline-flex;gap:1px}
-.rhStarsV i{font-style:normal;font-size:18px;color:#D1D6DB;line-height:1}
+.rhStarsV i{font-style:normal;font-size:18px;color:#CFC6C0;line-height:1}
 .rhStarsV i.on{color:var(--brand,#E8552F)}
 .rhStarsV i.half{color:var(--brand,#E8552F);opacity:.55}
 .rhDText{font-size:15px;line-height:1.65;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -29826,6 +29826,22 @@ html[data-design] body .rhFoldMap:not(#_):not(#__):not(#___){border:0!important;
 html[data-design] body .rhFoldSec~.rhCard2:not(#_):not(#__):not(#___){border:0!important;padding:0!important;margin:32px 0 0!important;border-radius:0!important}
 html[data-design] body #usf .usWhereH:not(#_):not(#__):not(#___){margin-bottom:16px!important}
 html[data-design] body .usFind .usSec:not(#_):not(#__):not(#___){margin:16px 0 4px!important;font-size:14px;font-weight:600;color:#667085}
+html[data-design] body .vsk .tyTag:not(#_):not(#__):not(#___),html[data-design] body .vsi .tyTag:not(#_):not(#__):not(#___){width:fit-content!important;display:inline-block!important;margin-left:0!important}
+/* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
+html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
+@media(max-width:359px){
+html[data-design] body #p-apt .estSeg:not(#_):not(#__):not(#___){gap:14px!important}
+html[data-design] body #p-apt .estSeg>button:not(#_):not(#__):not(#___){font-size:17px!important}
+html[data-design] body .calcSum .csTwo b:not(#_):not(#__):not(#___){font-size:21px!important;white-space:nowrap}
+html[data-design] body #usf .rhStars:not(#_):not(#__):not(#___){flex-wrap:wrap}
+html[data-design] body #usf .rhStars button[data-rhrt]:not(#_):not(#__):not(#___):not(.rhStarClr){width:34px!important;min-width:34px!important}
+html[data-design] body #usf .rhStarN:not(#_):not(#__):not(#___){white-space:nowrap;font-size:13px}
+html[data-design] body .overTable .vsScroll:not(#_):not(#__):not(#___){overflow-x:auto!important}
+html[data-design] body .overTable table.vst:not(#_):not(#__):not(#___){min-width:400px!important}
+html[data-design] body #p-apt table.vst td small:not(#_):not(#__):not(#___){font-size:12px!important;letter-spacing:-.04em;word-break:keep-all}
+html[data-design] body #p-apt .x-leg .x-lk:not(#_):not(#__):not(#___){grid-template-columns:1fr 1fr!important}
+html[data-design] body #p-apt .x-leg .x-lk>button[data-path=check]:not(#_):not(#__):not(#___){grid-column:1/-1!important}
+}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
