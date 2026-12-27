@@ -1,5 +1,6 @@
 // app/shop-photos.js — 가게 이름으로 다음 블로그 글의 작은 사진과 동네 맛집 영상을 그때그때 찾아 보인다.
 // 사진의 권리는 글쓴이에게 있다. 작은 사진만 블로그 이름과 함께 보이고, 누르면 원래 글로 간다. 저장하지 않는다.
+// 카카오가 된다고 답한 것은 가게 하나를 보는 화면이다. 가게 여럿을 늘어놓는 목록에는 답을 받기 전까지 쓰지 않는다.
 // 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있을 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
 // 브라우저에서는 window.ShopPhotos, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
@@ -9,7 +10,7 @@
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
 
-  // 중계 서버 주소(worker/photos). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
+  // 중계 주소(worker/photos-google의 …/exec 또는 worker/photos). 비어 있으면 아무것도 찾지 않고 자리도 보이지 않는다.
   const RELAY = '';
   // 글쓴이가 빼 달라고 한 글의 주소. 여기 적으면 바로 안 보인다.
   const HIDE = [];
@@ -43,12 +44,14 @@
   const kept = new Map();
   let off = 0;
   function ask(way, q) {
-    const u = relay() + '/' + way + '?q=' + encodeURIComponent(q);
+    const u = relay() + (/\/exec$/.test(relay()) ? '?way=' + way + '&q=' : '/' + way + '?q=') + encodeURIComponent(q);
     if (!relay() || q.length < 2 || Date.now() < off) return Promise.resolve([]);
     if (!kept.has(u)) kept.set(u, root.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(r => {
       // 하루 횟수를 다 쓰면 한동안 묻지 않는다.
-      if (r.status === 429) off = Date.now() + 30 * 60000;
-      if (!r.ok) throw Error(r.status); return r.json();
+      if (!r.ok) return { error: r.status }; return r.json();
+    }).then(L => {
+      if (L?.error === 429) off = Date.now() + 30 * 60000;
+      if (!Array.isArray(L)) throw Error(L?.error); return L;
     }).catch(() => { kept.delete(u); return []; }));
     return kept.get(u);
   }
