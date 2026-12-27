@@ -2471,10 +2471,10 @@ window.alert=m=>{
         keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){try{sessionStorage.setItem('mate-join',u.uid)}catch{}res(u);return}
         if(guestLoad().any){res(u);return}
-        gate(head('가입이 끝났어요')+'<p>모은 돈과 연봉만 알려 주면 집을 추천해 드려요.</p><button id="cgo" class="pri">내 정보 입력하기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
+        gate(head('가입이 끝났어요')+'<p>혼자서도 모두 쓸 수 있어요.</p><button id="cgo" class="pri">시작하기</button><button id="cbud">집 예산부터 넣기</button><details class="callMate"><summary>함께 볼 사람 초대하기 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
-        // 새로 가입한 사람은 앱에 들어가기 전에 내 정보부터 적는다. 이미 쓰던 사람에게는 적용하지 않는다.
-        try{localStorage.setItem('hc-first',u.uid);localStorage.setItem('hc-tab','"apt"');localStorage.setItem('hc-avw','"list"')}catch{}
+        // 돈 이야기부터 꺼내지 않는다. 집 예산을 먼저 고른 사람만 내 정보 칸에서 시작한다.
+        $i('cbud').onclick=()=>{try{localStorage.setItem('hc-first',u.uid);localStorage.setItem('hc-tab','"apt"');localStorage.setItem('hc-avw','"list"')}catch{}res(u)};
         showTicket(code)
       }catch(e){
         if(!current())return;
@@ -3927,7 +3927,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.624.561c0d296d25';
+  const installed='v105.625.c631d9e24b52';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9018,7 +9018,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.624';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.625';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13575,7 +13575,7 @@ document.addEventListener('click',e=>{
   }
   const rows=parseRows(txt.value),display=(k,v)=>!v?'미입력':k==='asset'||k==='inc'?Number(v.replaceAll(',','')).toLocaleString()+'만 원':v;
   box._values=rows.map(([k,v])=>{const f=recordInput(box,k);if(!f)throw Error('내 정보 수정 화면에서 다시 시도해 주세요.');return [f,v,f.value]});
-  out.textContent=rows.map(([k,v],i)=>{const old=box._values[i][2];return titles[k]+' · '+display(k,old)+(old===v?' 일치':' → '+display(k,v))}).join('\n')+'\n직접 대조한 값입니다. 저장하면 연결한 상대도 볼 수 있어요.';
+  out.textContent=rows.map(([k,v],i)=>{const old=box._values[i][2];return titles[k]+' · '+display(k,old)+(old===v?' 일치':' → '+display(k,v))}).join('\n')+'\n직접 대조한 값입니다.'+(soloOn()?'':' 저장하면 연결한 상대도 볼 수 있어요.');
   apply.hidden=false
  }catch(err){out.textContent=err.message;box._values=null;apply.hidden=true}
 });
@@ -17594,7 +17594,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rhq')return;RH
 document.addEventListener('change',async e=>{
  if(e.target.id!=='usFile')return;const d=usDraft(),F=[...e.target.files];e.target.value='';if(!F.length||d.busy)return;
  if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
- if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n연결한 상대와 나만 볼 수 있고, 기록을 지우면 함께 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+ if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
  let bad=0,same=0,n=0;d.err='';d.busy='사진 준비 중';usDraw();
  const have=new Set([...d.pics,...(d.keepPics||[]).map(k=>usCache.get(k)).filter(Boolean)]);
  // 똑같은 사진은 한 번만 담는다.
@@ -19181,7 +19181,7 @@ function cpOpen(stops,edit){
   if('cpd' in t.dataset){D.date=t.value;return}if(!('cpf' in t.dataset))return;
   const s=D.S[t.closest('[data-i]').dataset.i],F=[...t.files];t.value='';if(!F.length||D.busy)return;
   if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
-  if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n연결한 상대와 나만 볼 수 있고, 기록을 지우면 함께 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+  if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
   let bad=0,same=0,n=0;D.err='';const have=new Set(D.S.flatMap(x=>x.g).map(x=>x.startsWith('data:')?x:usCache.get(x)));
   for(const f of F){busy('사진 준비 중 '+(++n)+'/'+F.length);try{const p=await usShrink(f);if(have.has(p))same++;else{have.add(p);s.g.push(p)}}catch{bad++}}
   D.busy='';if(bad)D.err='읽지 못한 사진이 있어요. 다른 사진을 골라 주세요.';if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');draw()});
@@ -19395,7 +19395,7 @@ let DKIND='';
 function dKinds(){return [...dFoodRows(DPK.by.food||[]).map(([t,L])=>[t,'food',L]),['카페','cafe',DPK.by.cafe||[]],['나들이','date',DPK.by.date||[]]].filter(x=>x[2].length)}
 function dWx(){
  const w=DPK.wx,F=w&&WeatherFood.pick(DPK.by.food||[],w,3).filter(f=>f.places?.length)||[];if(!F.length)return '';
- return '<section class="dcR"><h2 class="uhD">'+esc(w.day)+', '+esc(F.map(f=>f.name).join(' · '))+'</h2><ul class="dlL">'+F.map(f=>dLine(f.places[0],'food')).join('')+'</ul><p class="dWhy">'+esc(w.line)+' · '+esc(w.credit||'기상청 단기예보')+'</p></section>'
+ return '<section class="dcR"><h2 class="uhD">'+esc(w.day)+', '+esc(F.map(f=>f.name).join(' · '))+'</h2><ul class="dlL">'+F.map(f=>dLine(f.places[0],'food')).join('')+'</ul><p class="dWhy">'+(w.hour!=null&&Number.isFinite(+w.hour)?esc(w.hour)+'시 예보 ':'')+esc(w.line)+' · '+esc(w.credit||'기상청 단기예보')+'</p></section>'
 }
 function dEat(){
  const K=dKinds();if(!K.length)return '';
