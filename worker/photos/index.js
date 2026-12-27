@@ -11,9 +11,12 @@ export default {
     if(!Object.hasOwn(WAY,way))return new Response(null,{status:404,headers})
     if(request.method!=='GET')return new Response(null,{status:405,headers})
     if(q.length<2||q.length>80||!/[가-힣A-Za-z0-9]/.test(q)||/[\u0000-\u001f<>]|https?:/i.test(q))return new Response(null,{status:400,headers})
+    // 부른 곳 이름은 꾸밀 수 있어, 한 곳에서 하루 횟수를 다 써 버리지 못하게 1분 횟수를 막는다. 주소는 세는 데만 쓰고 남기지 않는다.
+    // 한 곳이 막히면 429, 하루 횟수가 끝나면 503으로 나눠 앱이 쉬는 시간을 다르게 한다.
+    if(env.LIMIT&&!(await env.LIMIT.limit({key:request.headers.get('cf-connecting-ip')||'?'})).success)return new Response(null,{status:429,headers})
     try{
       const r=await fetch('https://dapi.kakao.com/v2/search/'+WAY[way]+encodeURIComponent(q),{headers:{authorization:'KakaoAK '+env.KAKAO_REST_KEY},signal:AbortSignal.timeout(7000)})
-      if(!r.ok)return new Response(null,{status:r.status===429?429:502,headers})
+      if(!r.ok)return new Response(null,{status:r.status===429?503:502,headers})
       return Response.json(((await r.json()).documents||[]).map(KEEP[way]),{headers})
     }catch{return new Response(null,{status:502,headers})}
   }

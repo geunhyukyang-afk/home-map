@@ -50,7 +50,8 @@
       // 하루 횟수를 다 쓰면 한동안 묻지 않는다.
       if (!r.ok) return { error: r.status }; return r.json();
     }).then(L => {
-      if (L?.error === 429) off = Date.now() + 30 * 60000;
+      if (L?.error === 503) off = Date.now() + 30 * 60000;
+      if (L?.error === 429) off = Date.now() + 60000;
       if (!Array.isArray(L)) throw Error(L?.error); return L;
     }).catch(() => { kept.delete(u); return []; }));
     return kept.get(u);
