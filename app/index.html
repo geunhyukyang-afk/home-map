@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.724.d73090a65dd7';
+  const installed='v105.725.c91a84b3095c';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8554,7 +8554,8 @@ const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})})();
 // 두 손가락 확대는 지도에서만 받는다(사파리).
 document.addEventListener('gesturestart',e=>{if(!e.target.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap'))e.preventDefault()},{passive:false});
-const foldFlat=d=>d.querySelectorAll('details:not(.flr):not([open])').forEach(x=>{x.open=true});
+// 다만 "몇 곳 더 보기"와 보낼 글처럼 긴 것(shut)은 접은 채로 둔다.
+const foldFlat=d=>d.querySelectorAll('details:not(.flr,.shut):not([open])').forEach(x=>{x.open=true});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.shFold[open],details.slimFold[open]'))foldFlat(e.target)},true);
 addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>document.querySelectorAll('dialog[open] details.shFold[open]').forEach(foldFlat)).observe(document.body,{childList:true,subtree:true}));
 const fold=(k,t,body,peek,pc)=>`<details class="more" data-k="${esc(k)}"${OPEN.has(k)?' open':''}><summary>${esc(t)}${peek?`<span class="pk ${pc||''}">${esc(peek)}</span>`:''}</summary><div class="mb">${body}</div></details>`;
@@ -9256,7 +9257,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.724';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.725';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20939,7 +20940,7 @@ function brokerText(a){
 }
 const goneWord=a=>askCur(priceSlot(a))?.g?'거래 완료 취소하기':'거래 완료로 표시하기';
 function brokerHTML(a){
- return '<details class="askBroker" data-k="broker"'+(OPEN.has('broker')?' open':'')+'><summary>중개사에게 물어보기</summary>'+
+ return '<details class="askBroker shut" data-k="broker"'+(OPEN.has('broker')?' open':'')+'><summary>중개사에게 물어보기</summary>'+
   '<p class="nt">내용은 고쳐서 보내도 돼요.</p><textarea data-broker-text rows="9" aria-label="중개사에게 보낼 글">'+esc(brokerText(a))+'</textarea>'+
   '<div class="brokerGo"><button type="button" data-broker="send">글 보내기</button>'+(ridePoint(a.ll)?'<button type="button" data-broker="near">부동산 찾기</button>':'')+'</div>'+
   '<label class="brokerIn">답변 받은 호가<span><input data-broker-in inputmode="decimal" autocomplete="off" placeholder="예: 4.8">억</span></label>'+
@@ -24208,7 +24209,7 @@ window.X_near=(a,ar,tr)=>{
   const own=nearPick(tr||[]),top=L.length===4?4:3,walk=[...L,...W].some(x=>x.ll)?'<p class="nt">걷는 거리는 길찾기에서 확인해 주세요.</p>':'';
   return `<section class="nearSales"><h3>비슷한 집 실거래가</h3>
    ${own?`<p class="nearOwn"><span><b>이 집</b><small>${a.yr?esc(String(a.yr).replace(/년\s*$/,''))+'년 · ':''}전용 ${E.arT(+ar)}</small></span><span><strong>${kr(own[2])}</strong><small>${day4(own[0])} · ${fl(own[1])}</small></span></p>`:''}
-   ${S.map(row).join('')}${L.length?'<h4>'+(placed?'가까운 단지':'같은 '+esc(dong)+'에서 팔린 집')+'</h4>':'<p class="nt">'+(placed?'반경 1km 안에':'같은 '+esc(dong)+'에서')+' 최근 6개월에 팔린 비슷한 면적이 없어요.</p>'+(W.length?'<details class="nearWide"><summary>'+esc(gu)+'로 넓혀 보기</summary>'+W.map(row).join('')+'<p class="nt">지은 해가 10년 안으로 비슷한 집이 먼저, 그 안에서 최근 계약 순이에요. 동네가 달라 값 차이가 클 수 있어요.</p></details>':'')}${L.slice(0,top).map(row).join('')}${L.length>top?`<details><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
+   ${S.map(row).join('')}${L.length?'<h4>'+(placed?'가까운 단지':'같은 '+esc(dong)+'에서 팔린 집')+'</h4>':'<p class="nt">'+(placed?'반경 1km 안에':'같은 '+esc(dong)+'에서')+' 최근 6개월에 팔린 비슷한 면적이 없어요.</p>'+(W.length?'<details class="nearWide"><summary>'+esc(gu)+'로 넓혀 보기</summary>'+W.map(row).join('')+'<p class="nt">지은 해가 10년 안으로 비슷한 집이 먼저, 그 안에서 최근 계약 순이에요. 동네가 달라 값 차이가 클 수 있어요.</p></details>':'')}${L.slice(0,top).map(row).join('')}${L.length>top?`<details class="shut"><summary>${Math.min(L.length,10)-top}곳 더 보기</summary>${L.slice(top,10).map(row).join('')}</details>`:''}
    ${walk}<p class="nt srcLine">국토교통부 · ${day4(E.NAT?.upd||'기준일 확인 안 됨')} · ${window.X_cut1(`전용면적 ${NEARAR}㎡ 차이까지, 마지막 신고 거래 한 건씩이에요. 1·2층과 직거래는 다른 거래가 없을 때만 보여요.${!L.length?'':placed?' 가까운 단지는 직선거리 1km 안에서 골랐고, 실제 걷는 길은 더 길 수 있어요. 최근 6개월 거래이고 지은 해가 10년 안으로 비슷한 곳이 먼저예요.':' 이 집의 정확한 위치를 몰라 거리 대신 같은 동의 최근 6개월 거래를 보여요.'}`,'비슷한 집을 고른 기준','국토교통부 실거래 신고 자료')}</p></section>`
 };
 document.addEventListener('click',e=>{
@@ -27757,7 +27758,7 @@ html[data-design] body #x-fd-dlg details.shFold{margin:12px 0 0!important;paddin
 html[data-design] body #sheet details.shFold{margin:12px 0 0!important;padding:0 16px!important;border:1px solid #ECEAE8!important;border-radius:20px!important;background:#fff!important}
 #sheet .shFold>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:700;color:#243048;cursor:pointer}
 #sheet .shFold[open]{padding-bottom:14px!important}#sheet .shFold>:is(section,details):first-of-type{margin-top:0!important}#sheet .shFold>.nearSales>h3:first-child{display:none}
-:is(#sheet,#x-fd-dlg) .shFold details:not(.flr)>summary{pointer-events:none;cursor:default}html[data-design] body :is(#sheet,#x-fd-dlg) .shFold details:not(.flr)>summary:after{content:none!important}
+:is(#sheet,#x-fd-dlg) .shFold details:not(.flr,.shut)>summary{pointer-events:none;cursor:default}html[data-design] body :is(#sheet,#x-fd-dlg) .shFold details:not(.flr,.shut)>summary:after{content:none!important}
 html[data-design] body #homeDlg .condRow b small.withLoan{display:inline;margin-left:6px;font-size:13px;font-weight:500;color:var(--muted,#667085)}
 html[data-design] body #homeDlg .condRow{cursor:pointer}
 html[data-design] body #afForm .autoBox{padding:14px;border-radius:12px;background:var(--soft,#F5F4F2);display:grid;gap:8px}
@@ -29881,6 +29882,15 @@ html[data-design] body #p-apt .areaBox .areaFind input:not(#_):not(#__):not(#___
 html[data-design] body #p-apt .askNext:not(#_):not(#__):not(#___){justify-content:center!important;text-align:center!important}
 /* 단지 창의 거래 그래프: 제목이 위에 있으니 상자와 되풀이되는 제목을 뺀다 */
 html[data-design] body .dealSeries.long:not(#_):not(#__):not(#___){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html[data-design] body .fair .askOut:empty:not(#_):not(#__):not(#___){min-height:0!important;padding:0!important}
+html[data-design] body .fair:not(#_):not(#__):not(#___){border:0!important;padding:0!important}
+/* 단지 창의 비슷한 집: 제목과 왼쪽을 맞추고 길찾기는 작게 */
+html[data-design] body .shFold>.nearSales:not(#_):not(#__):not(#___){padding:0!important}
+html[data-design] body .nearSales .nearOwn:not(#_):not(#__):not(#___){margin:0 0 6px!important;padding:10px 12px!important;border:0!important;border-radius:12px!important;box-sizing:border-box!important}
+html[data-design] body .nearSales .roadAsk:not(#_):not(#__):not(#___){min-height:36px!important;margin:-10px 0 0!important;font-size:13px!important;font-weight:500!important;color:#667085!important}
+html[data-design] body .nearSales button:has(+.roadAsk):not(#_):not(#__):not(#___){border-bottom:0!important}
+html[data-design] body .nearSales .roadAsk+button:not(#_):not(#__):not(#___){border-top:1px solid #EDEBE8!important}
+html[data-design] body .askBroker:not(#_):not(#__):not(#___){padding:0!important;border:0!important;border-top:1px solid #EDEBE8!important;border-radius:0!important;background:none!important}
 /* 집 지도 목록: 지역 고르기 */
 html[data-design] body #p-apt .areaFold>summary:not(#_):not(#__):not(#___)::after{content:''!important}
 html[data-design] body #p-apt .mapTerms button:not(#_):not(#__):not(#___){border:0!important;background:#F4F3F1!important;color:#243048!important;font-weight:600!important}
