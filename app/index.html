@@ -1732,6 +1732,15 @@ html[data-design] body.mapView #p-apt .mapResults.rhNearMap{position:relative;fl
 .rhNearBack,.rhOpenBtn{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(25,31,40,.16);font-size:14px;font-weight:700;color:#243048}
 .rhNearBack svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rhOpenBtn b{color:#E8552F}
+/* v105.588 방문 문장: 큰 문장 1줄 + 회색 보조 1줄 */
+.rhVHead{margin:6px 0 2px}
+.rhVHero{margin:0;font-size:18px;font-weight:800;line-height:1.45;color:#243048;word-break:keep-all}
+.rhVFirst,.rhVAux{margin:4px 0 0;font-size:12px;line-height:17px;color:#667085;word-break:keep-all}
+.rhFd .rhVHead{margin:8px 0 0}
+html[data-design] body :is(main,dialog) .rhVHead .rhVHero:not(#_):not(#__):not(#___){font-size:18px!important;line-height:1.45!important;font-weight:800!important;color:#243048!important}
+html[data-design] body :is(main,dialog) .rhVHead .rhVFirst:not(#_):not(#__):not(#___){font-size:12px!important;line-height:17px!important;color:#667085!important}
+html[data-design] body :is(main,dialog) .rhVHead .rhVAux:not(#_):not(#__):not(#___){font-size:12px!important;line-height:17px!important;color:#667085!important}
+html[data-design] body dialog.rhFd .rhVHead .rhVHero:not(#_):not(#__):not(#___){font-size:16px!important}
 @media (max-width:359px){.uhD{font-size:28px}.rhTiTx{font-size:14px}.uhCard{padding:16px 14px}.uhBud{padding:12px 14px;gap:6px}.uhBud b{font-size:16px}}
 </style>
 </style>
@@ -3818,7 +3827,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.587.7830b7471e8e';
+  const installed='v105.588.6389a9e396aa';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8900,7 +8909,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.587';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.588';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16161,7 +16170,7 @@ function rhItem(c,no,vn){
  const f=rhFolder(RH.bucketOf?RH.bucketOf(c,RHCUSTOM):''),title=rhTitle(c),area=rhArea(c),cat=RH.categoryOf?RH.categoryOf(c,RHCUSTOM):'';
  const sub=[area,cat].filter(Boolean).join(' · ');
  const rt=RH.normRating?RH.normRating(c.rt):0,brief=rhCritBrief(c),km=RH.kakaoMapUrl?RH.kakaoMapUrl(c):'',co=!!rhCoords(c),bd=rhBadgeOf(c.uid);
- const meta=RH.timeLabel(c.at)+' · '+(vn.get(c.id)||1)+'번째 방문';
+ const _v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),f.name,_v>1?_v+'번째 방문':''].filter(Boolean).join(' · ');
  const dateTop=String(RH.kstDate(c.at)).slice(5).replace('-','.');
  const tabs=rhCritTagList(c),thumb=rhThumb(c),on=RHPIN===c.id,kws=RH.kwList?RH.kwList(c):[];
  const visB=(RHPUB&&me&&c.uid===me)?'<span class="rhVisB '+(RH.visOf?RH.visOf(c):'private')+'"><span aria-hidden="true">'+(RH.visIcon?RH.visIcon(c):'🔒')+'</span> '+esc(RH.visLabel?RH.visLabel(c):'비공개')+'</span>':'';
@@ -16240,7 +16249,7 @@ function rhNoteView(){return rhTimelineBody()}
 function rhNoteSheet(){return rhTimelineBody()}
 function rhTiItem(c,no,vn){
  const f=rhFolder(RH.bucketOf(c,RHCUSTOM)),title=rhTitle(c),area=rhArea(c),rt=RH.normRating(c.rt),pics=RH.picsOf?RH.picsOf(c):usPics(c);
- const v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),v>1?v+'번째 방문':'',f.name].filter(Boolean).join(' · ');
+ const v=(vn&&vn.get(c.id))||1,meta=[RH.timeLabel(c.at),f.name,v>1?v+'번째 방문':''].filter(Boolean).join(' · ');
  return '<li class="rhTi" data-rhid="'+esc(c.id)+'">'+
   '<span class="rhTiNo" aria-hidden="true">'+no+'</span>'+
   '<div class="rhTiC">'+
@@ -16285,6 +16294,73 @@ function rhRealRevHTML(place){
  return '<section class="rhRealRev" aria-label="우리터 실후기"><div class="rhRRHead"><span class="rhRRBadge">직접 방문 실후기</span><b>우리터 실후기</b>'+(list.length?'<em>'+list.length+'</em>':'')+'</div>'+
   (list.length?list.slice(0,3).map(card).join(''):'<p class="rhRREmpty">아직 공개된 우리터 실후기가 없어요</p>')+'</section>';
 }
+// ── v105.588 방문 문장: 그날 날씨(맑음·흐림·비·눈 + 기온)를 날짜별로 저장한다. 실패·오프라인이면 조용히 생략, 날씨를 지어내지 않는다 ──
+const RHW_KEY='rhWeather';
+let RHWPEND=null;
+function rhWeatherAll(){const w=store.get(RHW_KEY,{});return w&&typeof w==='object'&&!Array.isArray(w)?w:{}}
+function rhWeatherSave(day,w){const all=rhWeatherAll();all[day]={c:w.c,t:w.t==null?null:w.t};store.set(RHW_KEY,all)}
+function rhWeatherLL(){
+ try{const cs=comments.map(c=>rhCoords(c)).filter(Boolean);if(cs.length)return cs[cs.length-1]}catch{}
+ try{const c=rhCenterSync();if(c&&Array.isArray(c.ll)&&RH.inKorea(+c.ll[0],+c.ll[1]))return c.ll}catch{}
+ return null;
+}
+function rhWeatherUrl(day,ll){
+ const q='latitude='+Number(ll[0]).toFixed(3)+'&longitude='+Number(ll[1]).toFixed(3)+'&daily=weather_code,temperature_2m_mean,temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&start_date='+day+'&end_date='+day;
+ const back=RH.dateNum(RH.kstDate(Date.now()))-RH.dateNum(day);
+ return (back>=0&&back<=89?'https://api.open-meteo.com/v1/forecast?':'https://archive-api.open-meteo.com/v1/archive?')+q;
+}
+function rhWeatherLoad(days,ll){
+ if(RHWPEND)return RHWPEND.then(()=>rhWeatherLoad(days,ll));
+ if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(0);
+ const at=[...new Set((Array.isArray(days)?days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))];
+ const have=rhWeatherAll(),todo=at.filter(d=>!have[d]).slice(0,4);
+ const pos=ll&&RH.inKorea(+ll[0],+ll[1])?ll:rhWeatherLL();
+ if(!todo.length||!pos)return Promise.resolve(0);
+ RHWPEND=(async()=>{let got=0;try{
+  for(const day of todo){
+   try{
+    const r=await fetch(rhWeatherUrl(day,pos),{cache:'no-store'});
+    if(!r.ok)continue;
+    const j=await r.json(),w=RH.weatherFromDaily?RH.weatherFromDaily(j&&j.daily,day):null;
+    if(!w)continue;
+    rhWeatherSave(day,w);got++;
+   }catch{}
+  }
+ }finally{RHWPEND=null}
+ return got})();
+ return RHWPEND;
+}
+function rhWeatherEnsure(days,ll,cb){
+ const have=rhWeatherAll(),miss=[...new Set((Array.isArray(days)?days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!have[d]))];
+ if(!miss.length)return;
+ rhWeatherLoad(miss,ll).then(n=>{if(n>0&&typeof cb==='function')cb()},()=>{});
+}
+function rhWeatherBackfill(){
+ const have=rhWeatherAll();
+ const days=[...new Set(comments.map(c=>RH.kstDate(c.at)))].sort().reverse().filter(d=>!have[d]).slice(0,4);
+ if(!days.length)return;
+ rhWeatherLoad(days).then(n=>{if(n>0)rq()},()=>{});
+}
+function rhLoveDate(){try{const v=ourDates.values?ourDates.values():{};return v&&typeof v.love==='string'?v.love:''}catch{return ''}}
+function rhVisitMeta(c){return RH.visitMeta?RH.visitMeta(c,comments,{today:planToday(),love:rhLoveDate(),weather:rhWeatherAll()}):null}
+function rhVisitHead(c){
+ const m=rhVisitMeta(c);if(!m||!m.hero)return '';
+ return '<div class="rhVHead" data-rhvhead="'+esc(c.id)+'">'+
+  '<p class="rhVHero">'+esc(m.hero)+'</p>'+
+  (m.firstLine?'<p class="rhVFirst">'+esc(m.firstLine)+'</p>':'')+
+  (m.aux?'<p class="rhVAux">'+esc(m.aux)+'</p>':'')+'</div>';
+}
+function rhVisitHeadPaint(root,c){const h=root&&root.querySelector?root.querySelector('[data-rhvhead]'):null;if(h&&h.isConnected)h.outerHTML=rhVisitHead(c)}
+function rhPlaceVisitHead(pv){
+ if(!pv||!pv.length)return '';
+ const first=pv[0],m=rhVisitMeta(first)||{},hero=RH.visitHero?RH.visitHero(pv.length):'';
+ const firstLine=RH.firstVisitLine?RH.firstVisitLine(+first.at||0,rhWeatherAll()):'';
+ if(!hero)return '';
+ return '<div class="rhVHead"><p class="rhVHero">'+esc(hero)+'</p>'+
+  (firstLine?'<p class="rhVFirst">'+esc(firstLine)+'</p>':'')+
+  (m.aux?'<p class="rhVAux">'+esc(m.aux)+'</p>':'')+'</div>';
+}
+function rhVisitDay(c){const m=rhVisitMeta(c);return RH.kstDate((m&&m.firstAt)||c&&c.at||0)}
 function rhDetailCard(c,ctx){
  const f=rhFolder(RH.bucketOf(c,RHCUSTOM)),title=rhTitle(c),area=rhArea(c),cat=RH.categoryOf?RH.categoryOf(c,RHCUSTOM):'';
  const visB=(RHPUB&&me&&c.uid===me)?'<span class="rhVisB '+(RH.visOf?RH.visOf(c):'private')+'"><span aria-hidden="true">'+(RH.visIcon?RH.visIcon(c):'🔒')+'</span> '+esc(RH.visLabel?RH.visLabel(c):'비공개')+'</span>':'';
@@ -16296,8 +16372,8 @@ function rhDetailCard(c,ctx){
  const same=area?comments.filter(x=>x.id!==c.id&&rhArea(x)===area).slice(0,6):[];
  const tot=area?comments.filter(x=>rhArea(x)===area):[];
  const homeN=tot.filter(x=>RH.kindOfFolder(RH.bucketOf(x,RHCUSTOM),RHCUSTOM)==='home').length;
- const vn=RH.visitNumbers?RH.visitNumbers(comments):new Map(),bd=rhBadgeOf(c.uid);
- const meta=(RH.kstDate?RH.kstDate(c.at):'')+' '+RH.timeLabel(c.at)+(vn.get(c.id)?' · '+vn.get(c.id)+'번째 방문':'');
+ const bd=rhBadgeOf(c.uid);
+ const meta=(RH.kstDate?RH.kstDate(c.at):'')+' '+RH.timeLabel(c.at);
  const ic=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const IC_CHECK='<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 12.2l2.2 2.2L15.5 10"/>';
  const IC_SAVE='<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.6L6 20V5a1 1 0 0 1 1-1z"/>';
@@ -16310,6 +16386,7 @@ function rhDetailCard(c,ctx){
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(title)+'</h2>'+
    '<p class="rhDMeta">'+esc([area,cat].filter(Boolean).join(' · ')||'동네 정보 없음')+'</p>'+
+   rhVisitHead(c)+
    (rt?'<div class="rhDRate"><span class="rhDRateV"><i aria-hidden="true">★</i>'+RH.ratingLabel(rt)+'</span><small>내 별점</small></div>':'')+
    ((revId||revName)?rhRealRevHTML({id:revId,name:revName}):'')+
    '<div class="rhPills" role="group" aria-label="기록 빠른 동작">'+
@@ -16354,9 +16431,11 @@ function rhFeedOpen(id){
   (pid?'<div class="rhFdImg"><img alt="'+esc(title)+'" src="'+(usCache.get(pid)||RHLOCK)+'"'+(usCache.has(pid)?'':' onload="window.X_shot?.(this)"')+'></div>':'')+
   '<div class="rhFdC"><div class="rhFdTop"><b>'+esc(title)+'</b>'+(rt?'<em><i aria-hidden="true">★</i>'+RH.ratingLabel(rt)+'</em>':'')+'</div>'+
   '<small class="rhFdM">'+esc([area,rhMonthDay(RH.kstDate(c.at))].filter(Boolean).join(' · '))+'</small>'+
+  rhVisitHead(c)+
   (c.text?'<p class="rhFdTx">'+escT(c.text)+'</p>':'')+
   '<button type="button" class="rhFdMore" data-rhopen="'+esc(c.id)+'" data-rhfdx>기록 전체 보기</button></div></div>';
  document.body.append(d);d.showModal();
+ rhWeatherEnsure([rhVisitDay(c)],null,()=>rhVisitHeadPaint(d,c));
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-rhfdx]')){d.close();return}});
  d.onclose=()=>d.remove();
 }
@@ -16840,12 +16919,15 @@ function rhTripLineDraw(id){
 }
 function rhNearDetail(x){
  const col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),ph=String(x.phone||'').replace(/[^0-9+]/g,''),vis=!!rhNearVisited(x);
+ const pv=RH.placeVisits?RH.placeVisits(comments,{id:x.id,name:x.name}):[];
+ if(pv.length)rhWeatherEnsure([RH.kstDate(pv[0].at)],null,()=>{if(rhNearOn()&&RHNEAR.sel===x.id)renderApt()});
  const pinSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.8-6 6.8-11.4A6.8 6.8 0 1 0 5.2 9.6C5.2 15 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="2.3" fill="currentColor"/></svg>';
  return '<article class="rhNDet" data-rhndet="'+esc(x.id)+'" style="--fc:'+col+'" aria-label="'+esc(x.name)+' 상세">'+
   '<header class="rhDetH"><button type="button" class="rhDetBack" data-rhnclose aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>주변 장소</b><span class="rhTag" style="--fc:'+col+'"><i aria-hidden="true">★</i>'+esc(RH.groupName(x.group))+'</span></header>'+
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
    '<p class="rhDMeta">'+esc(x.cat||RH.groupName(x.group))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
+   rhPlaceVisitHead(pv)+
    rhTripBox(x)+
    rhRealRevHTML({id:x.id,name:x.name})+
    '<p class="rhExtLab">장소 정보 <small>· 카카오맵 기준</small></p>'+
@@ -17048,11 +17130,13 @@ function rhDetailOpen(id){
   rhPhotoGrid(c)+
   '<h2 class="rhDTitle">'+esc(title)+'</h2>'+
   '<div class="rhDStar">'+rhStarsHTML(rt)+'<small>'+esc([area,rhMonthDay(RH.kstDate(c.at))].filter(Boolean).join(' | '))+'</small></div>'+
+  rhVisitHead(c)+
   (c.text?'<p class="rhDText">'+escT(c.text)+'</p>':'')+
   '<p class="rhDCrit">'+crit.map(x=>'<b'+((x.v!=null&&x.v!==1)?' class="v'+(x.v===2?'g':'b')+'"':'')+'>'+esc(x.key)+': '+esc(x.label)+'</b>').join('<i>|</i>')+'</p>'+
   (area?'<section class="rhVerify"><h3>'+esc(area)+' 살기 검증</h3><p>이 동네 기록 <b>'+tot.length+'</b>개 · 집·부동산 <b>'+homeN+'</b> · 맛집·카페 <b>'+(tot.length-homeN)+'</b></p>'+(same.length?'<div class="rhSame">'+same.map(x=>'<button type="button" data-rhopen="'+esc(x.id)+'" data-close="1"><i aria-hidden="true" style="color:'+rhFolder(RH.bucketOf(x,RHCUSTOM)).color+'">★</i><b>'+esc(rhTitle(x))+'</b></button>').join('')+'</div>':'')+'</section>':'')+
   '<div class="rhDAct">'+(km?'<a class="rhBtnPri" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>':nv?'<a class="rhBtnPri" href="'+esc(nv)+'" target="_blank" rel="noopener noreferrer">네이버지도 열기</a>':'')+(me&&c.uid===me?'<button type="button" class="usTool" data-rhedit="'+esc(c.id)+'">기록 편집</button>':'')+(ll?'<button type="button" class="usTool" data-rhmap="'+esc(c.id)+'">지도에서 보기</button>':'')+'</div></div>';
  document.body.append(d);d.showModal();
+ rhWeatherEnsure([rhVisitDay(c)],null,()=>rhVisitHeadPaint(d,c));
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-rhdx]')){d.close();return}const s=e.target.closest('[data-rhopen][data-close]');if(s){e.stopPropagation();d.close();rhDetailOpen(s.dataset.rhopen)}});
  d.onclose=()=>d.remove()
 }
@@ -17116,7 +17200,8 @@ function openRecCard(c){
  document.querySelectorAll('.recPin').forEach(b=>{const on=b.dataset.rhrp===c.id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
  const el=document.createElement('section');el.className='recCard';el.setAttribute('role','dialog');el.setAttribute('aria-label','발품 기록');
  el.innerHTML=rhDetailCard(c,'card');
- document.body.append(el);setTimeout(()=>el.classList.add('on'),10)
+ document.body.append(el);setTimeout(()=>el.classList.add('on'),10);
+ rhWeatherEnsure([rhVisitDay(c)],null,()=>rhVisitHeadPaint(el,c));
 }
 function rhSaveFolders(){
  store.set('hc-rh-folders',RHCUSTOM);
@@ -17204,6 +17289,7 @@ document.addEventListener('submit',async e=>{
    ...(orig&&orig.like&&typeof orig.like==='object'?{like:orig.like}:{}),...(orig&&orig.tg?{tg:orig.tg}:{})};
   await scope.saveSharedNote(d.id,note,pics);
   for(const x of pics)usCache.set(x.id,x.d);
+  try{rhWeatherEnsure([RH.kstDate(note.at)],p&&Array.isArray(p.ll)?p.ll:null)}catch{}
   if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){toast('기록을 남겼어요',['지도에서 보기','data-rhback']);if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
@@ -19747,7 +19833,7 @@ render();navSize();
     db.doc('meta/ads').onSnapshot(s=>{ADS=s&&s.exists?JSON.parse(JSON.stringify(s.data().list||[])):[];renderApt();if(cur==='__admin'&&$('sheet').open)renderAdmin()},()=>{});
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
-    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames()},()=>{});
+    db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames();rhWeatherBackfill()},()=>{});
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     render();natInit();
   }catch{render();natInit()}

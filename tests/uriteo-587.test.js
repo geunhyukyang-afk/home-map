@@ -195,6 +195,6 @@ test('판 번호 v105.587: sw.js · index.html 일치 · 기존 시험 전부 �
   const v = sw.match(/^const V='([^']+)'/m)[1];
   A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
   A.equal(html.match(/const BUILD='([^']+)'/)[1], v.split('.').slice(0, 2).join('.'), '두 파일의 판 번호가 같다');
-  A.ok(v.startsWith('v105.587.'), '이번 판은 105.587 (585·586은 이미 머지됨)');
+  A.ok(+v.split('.')[1] >= 587, '이번 판은 v105.587 이후 (585·586·587은 이미 머지됨)');
   A.ok(sw.includes("'record-hub.js'") && sw.includes("'benefits.js'"));
 });
