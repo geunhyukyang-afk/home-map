@@ -3708,7 +3708,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.585.2807045ebd15';
+  const installed='v105.586.0b4693df3335';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5991,6 +5991,9 @@ function admBtn(){document.body.classList.toggle('isAdm',!!isAdmin);const lg=!!(
 // ── v105.582 내 절세·혜택 자동 찾기: 입력해 둔 프로필만 보고 9가지를 자동 매칭·비교한다 ──
 // 계산은 app/benefits.js(window.Benefits)가 하고, 여기서는 그리기만 한다. 빠른 토글은 이 기기에만 저장한다.
 let BENCAT='전체';
+// v105.584 슬림 혜택 카드: '내 조건'과 카드 펼침은 화면을 다시 그려도 그대로 둔다(기기 저장 없음).
+const BENOPEN=new Set();
+window.BENTOGLE=(id,open)=>{if(!id)return;if(open)BENOPEN.add(id);else BENOPEN.delete(id)};
 const BENXKEY='hc-ben-x';
 function benX(){try{const v=JSON.parse(localStorage.getItem(BENXKEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return{}}}
 function benInput(){
@@ -6017,21 +6020,23 @@ function benSubHTML(res){
 function benBodyHTML(res){
  const B=window.Benefits;if(!B)return '';
  const list=B.filterItems(res.items,BENCAT),main=list.filter(it=>it.status!=='no'),no=list.filter(it=>it.status==='no');
- const card=it=>{const S=B.STATUS[it.status];return `<article class="benIt ${it.status}" data-ben="${esc(it.id)}">
-   <div class="benItT"><span class="benBdg ${it.status}">${esc(S.label)}</span>${it.deadlineTag?`<span class="benDl">${esc(it.deadlineTag)}</span>`:''}<span class="benCat">${esc(it.cat)}</span></div>
-   <h4>${esc(it.name)}</h4>
-   <p class="benMax">${esc(it.maxLabel)}</p>
-   <p class="benWhy">${esc(it.why)}</p>
-   <p class="benLn"><b>장점</b>${esc(it.merit)}</p>
-   <p class="benLn warn"><b>주의</b>${esc(it.caution)}</p>
-  </article>`};
+ const TAB={'세액공제':'절세','자산·청약':'청약','주거·혼인':'주거'};
+ const card=it=>{const S=B.STATUS[it.status],op=BENOPEN.has(it.id);return `<details class="benIt ${it.status}" data-ben="${esc(it.id)}" data-benid="${esc(it.id)}"${op?' open':''} ontoggle="window.BENTOGLE&&window.BENTOGLE(this.dataset.benid,this.open)">
+   <summary><span class="benItTxt"><span class="benItName">${esc(it.name)}</span><span class="benItMax">${esc(it.maxLabel)}${it.deadlineTag?` · <em class="benDl">${esc(it.deadlineTag)}</em>`:''}</span></span><span class="benBdg ${it.status}">${esc(S.label)}</span></summary>
+   <div class="benMore">
+    <p class="benWhy">${esc(it.why)}</p>
+    <p class="benLn"><b>장점</b>${esc(it.merit)}</p>
+    <p class="benLn warn"><b>주의</b>${esc(it.caution)}</p>
+   </div>
+  </details>`};
  const tg=(k,label)=>`<button type="button" class="benTog" data-bentog="${k}" aria-pressed="${!!res.profile.toggles[k]}">${esc(label)}</button>`;
- return `<div class="benTogs" role="group" aria-label="빠른 조건">${tg('sme','중소기업 재직 여부')}${tg('rent','월세/전세 거주')}${tg('married','혼인신고(2024~2026)')}</div>
-  <div class="benChips" role="group" aria-label="혜택 분류">${B.CATS.map(c=>`<button type="button" class="benChip${c===BENCAT?' on':''}" data-bencat="${esc(c)}" aria-pressed="${c===BENCAT}">${esc(c)}</button>`).join('')}</div>
-  <details class="benCmp" data-k="ben-cmp"${OPEN.has('ben-cmp')?' open':''}><summary>연금저축 · IRP · ISA 나란히 비교</summary><div class="benCmpG">${B.ACCOUNTS.map(a=>`<div class="benCmpC"><b>${esc(a.name)}</b>${a.rows.map(r=>`<p><span>${esc(r[0])}</span>${esc(r[1])}</p>`).join('')}</div>`).join('')}</div></details>
-  <p class="benBasis">${esc(B.BASIS)}</p>
+ const on=res.profile.toggles,nOn=[on.sme,on.rent,on.married].filter(Boolean).length;
+ return `<details class="benCond" data-k="ben-cond"${window.BENCOND?' open':''} ontoggle="window.BENCOND=this.open"><summary>내 조건${nOn?` <em>${nOn}개 켜짐</em>`:''}</summary><div class="benTogs" role="group" aria-label="빠른 조건">${tg('sme','중소기업 재직 여부')}${tg('rent','월세/전세 거주')}${tg('married','혼인신고(2024~2026)')}</div></details>
+  <div class="benTabs" role="tablist" aria-label="혜택 분류">${B.CATS.map(c=>`<button type="button" role="tab" class="benTab${c===BENCAT?' on':''}" data-bencat="${esc(c)}" aria-selected="${c===BENCAT}">${esc(TAB[c]||c)}</button>`).join('')}</div>
   <div class="benList">${main.length?main.map(card).join(''):'<p class="benEmpty">이 분류에서 확인할 혜택이 없어요.</p>'}</div>
   ${no.length?`<details class="benNo" data-k="ben-no"${OPEN.has('ben-no')?' open':''}><summary>해당 안 됨 ${no.length}건 보기</summary><div class="benList">${no.map(card).join('')}</div></details>`:''}
+  <details class="benCmp" data-k="ben-cmp"${OPEN.has('ben-cmp')?' open':''}><summary>연금저축 · IRP · ISA 나란히 비교</summary><div class="benCmpG">${B.ACCOUNTS.map(a=>`<div class="benCmpC"><b>${esc(a.name)}</b>${a.rows.map(r=>`<p><span>${esc(r[0])}</span>${esc(r[1])}</p>`).join('')}</div>`).join('')}</div></details>
+  <p class="benBasis">${esc(B.BASIS)}</p>
   <p class="benDisc">${esc(B.DISCLAIMER)}</p>`;
 }
 function benEntryHTML(){
@@ -8785,7 +8790,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.585';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.586';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15903,7 +15908,8 @@ let RHQ='',RHPIC=false,RHDATE='',RHFOLD='',RHAREA='',RHKW='',RHSEARCH=false,RHCA
 let RHCOMP=false,RHEDIT='',RHNEWF=false,RHFOCUS='';
 let RHMAP=false,RHMF='';
 let RHVIEW=(v=>v==='feed'?'feed':'note')(store.get('hc-rhview','note'));
-let RHPIN='',RHSHEET=false,RHSC=0,RHMINIK=null;
+let RHPIN='',RHSH='mid',RHSC=0,RHMINIK=null,RHSKIP=false;
+const RHTP=new Map();
 // ── v105.580 주변 탐색 상태 (카카오 로컬 카테고리 검색 · 반경 슬라이더) ──
 let RHMODE='',RHNT=0;
 const RHNEAR={ll:null,src:'',name:'',centerName:'',cat:'all',radius:1000,radOpen:false,items:[],status:'idle',sel:'',seq:0,asked:false,geo:null,key:''};
@@ -16096,7 +16102,7 @@ function rhStoryGroups(L){
 }
 function rhNoteView(){
  const n=comments.length,mode=rhMode();
- return '<section class="rhNote" aria-label="기록 노트">'+
+ return '<section class="rhNote" data-stop="'+RHSH+'" aria-label="기록 노트">'+
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins" id="rhMiniPins"></div>'+
@@ -16106,12 +16112,13 @@ function rhNoteView(){
     '<button type="button" role="tab" class="rhSegB'+(mode==='mine'?' on':'')+'" data-rhntab="mine" aria-pressed="'+(mode==='mine')+'"><span aria-hidden="true">★</span> 내 기록 <b>'+n+'개</b></button>'+
    '</div>'+
    '<button type="button" class="rhAddBtn" data-rhcomp2 aria-label="기록 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록</button>'+
+   (mode==='near'?'<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>':'')+
    '<div class="rhMapFail" id="rhMapFail" hidden></div>'+
    (mode==='mine'&&!n?'<div class="rhMapEmpty rhMapEmptySm"><b>아직 내 기록이 없어요</b><span>주변 탐색에서 맛집·카페·부동산을 찾아 담아 보세요.</span><button type="button" data-rhntab="near">주변 탐색 보기</button></div>':'')+
   '</div>'+
   rhVT('note')+
-  '<section class="rhSheet'+(RHSHEET?' exp':'')+'" id="rhSheet" aria-label="동네 노트">'+
-   '<button type="button" class="rhHandle" data-rhsheet aria-expanded="'+RHSHEET+'" aria-label="'+(RHSHEET?'동네 노트 접기':'동네 노트 펼치기')+'"><i></i></button>'+
+  '<section class="rhSheet" data-stop="'+RHSH+'" id="rhSheet" aria-label="동네 노트">'+
+   '<button type="button" class="rhHandle" data-rhsheet aria-expanded="'+(RHSH==='full')+'" aria-label="'+rhHandleLabel()+'"><i></i><span class="rhPeek" id="rhSheetPeek">'+esc(rhSheetPeekText())+'</span></button>'+
    '<div class="rhSheetIn" id="rhSheetIn">'+rhNoteSheet()+'</div>'+
   '</section></section>';
 }
@@ -16255,14 +16262,57 @@ function rhAfterPin(){
  const box=$('rhSheetIn');if(!box)return;
  box.innerHTML=rhNoteSheet();
  if(RHPIN){rhSheetScrollDetail()}else{box.scrollTop=0;RHSC=0}
+ rhSheetPeekPaint();
 }
-function rhPinPick(id){RHPIN=(id&&RHPIN===id)?'':(id||'');rhAfterPin()}
+function rhPinPick(id){RHPIN=(id&&RHPIN===id)?'':(id||'');if(RHPIN)rhSheetSet('mid');rhAfterPin()}
 function rhSheetScrollDetail(){
  const box=$('rhSheetIn'),d=box&&box.querySelector('.rhDet');if(!box||!d)return;
  box.scrollTop=Math.max(0,d.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-6);
  RHSC=box.scrollTop;
 }
-function rhSheetSet(exp){RHSHEET=!!exp;const s=$('rhSheet');if(!s)return;s.classList.toggle('exp',RHSHEET);const h=s.querySelector('.rhHandle');if(h){h.setAttribute('aria-expanded',String(RHSHEET));h.setAttribute('aria-label',RHSHEET?'동네 노트 접기':'동네 노트 펼치기')}}
+// v105.584 3단 시트: min(접힘) · mid(반반, 기본) · full(펼침)
+function rhHandleLabel(){return RHSH==='min'?'동네 노트 펼치기':RHSH==='full'?'동네 노트 접기':'동네 노트 더 펼치기'}
+function rhSheetPeekText(){
+ if(rhMode()==='near'){
+  const N=RHNEAR,sel=N.sel&&(N.items||[]).find(x=>x.id===N.sel);
+  if(sel)return sel.name+' · '+RH.fmtDist(sel.dist);
+  if(N.status==='loading')return '주변 '+RH.catName(N.cat)+' 찾는 중…';
+  if(N.status==='ok')return '주변 '+RH.catName(N.cat)+' '+N.items.length+'곳';
+  return '주변 탐색';
+ }
+ const p=RHPIN&&rhRec(RHPIN);if(p)return rhTitle(p);
+ return '내 기록 '+(comments.length||0)+'개';
+}
+function rhSheetPeekPaint(){const el=$('rhSheetPeek');if(el)el.textContent=rhSheetPeekText()}
+function rhSheetSet(stop){
+ const st=stop===true?'full':stop===false?'mid':(stop==='min'||stop==='full'||stop==='mid'?stop:'mid');
+ const was=RHSH;RHSH=st;
+ const s=$('rhSheet');if(!s)return;
+ s.dataset.stop=st;
+ const note=s.closest('.rhNote')||document.querySelector('.rhNote');if(note)note.dataset.stop=st;
+ const h=s.querySelector('.rhHandle');
+ if(h){h.setAttribute('aria-expanded',String(st==='full'));h.setAttribute('aria-label',rhHandleLabel())}
+ const box=$('rhSheetIn');
+ if(box&&was==='min'&&st!=='min')box.scrollTop=RHSC||0;
+ rhSheetPeekPaint();
+}
+function rhSheetNext(){rhSheetSet(RHSH==='min'?'mid':RHSH==='mid'?'full':'mid')}
+function rhSheetDragBind(){
+ const s=$('rhSheet'),h=s&&s.querySelector('.rhHandle');if(!s||!h)return;
+ const note=s.parentElement;
+ let y0=null,top0=0,moved=false;
+ const stops=()=>{const H=(note&&note.clientHeight)||innerHeight;return {full:74,mid:Math.round(H*0.45),min:Math.round(H-92)}};
+ const clamp=v=>{const t=stops();return Math.max(t.full,Math.min(t.min,v))};
+ h.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;y0=e.clientY;top0=Math.round(s.getBoundingClientRect().top-(note?note.getBoundingClientRect().top:0));moved=false;try{h.setPointerCapture(e.pointerId)}catch{}});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(!moved)return;s.style.transition='none';s.style.top=clamp(top0+dy)+'px'});
+ const end=()=>{if(y0==null)return;y0=null;if(!moved)return;moved=false;RHSKIP=true;setTimeout(()=>{RHSKIP=false},400);
+  const cur=s.getBoundingClientRect().top-(note?note.getBoundingClientRect().top:0),t=stops();
+  const near=[['full',t.full],['mid',t.mid],['min',t.min]].sort((a,b)=>Math.abs(a[1]-cur)-Math.abs(b[1]-cur))[0][0];
+  s.style.transition='';s.style.top='';rhSheetSet(near);
+ };
+ h.addEventListener('pointerup',end);
+ h.addEventListener('pointercancel',()=>{if(moved){s.style.transition='';s.style.top='';moved=false}y0=null});
+}
 function rhMinPinsHTML(items){
  return items.map(({c})=>{const f=rhFolder(RH.bucketOf(c,RHCUSTOM)),on=RHPIN===c.id;
   return '<button type="button" class="rhPin'+(on?' sel':'')+'" data-rhpin="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="'+esc(rhTitle(c))+' · '+esc(f.name)+' 핀" style="--fc:'+f.color+'"><svg viewBox="0 0 34 42" aria-hidden="true"><path d="M17 1C8.2 1 1 8.1 1 16.9 1 28 17 41 17 41s16-13 16-24.1C33 8.1 25.8 1 17 1z" fill="'+f.color+'" stroke="#fff" stroke-width="2"/><path d="M17 10.4l2.05 4.05 4.45.65-3.25 3.15.8 4.45L17 20.6l-4.05 2.1.8-4.45-3.25-3.15 4.45-.65z" fill="#fff"/></svg><b class="rhPinLab">'+esc(rhTitle(c))+'</b></button>'}).join('');
@@ -16276,9 +16326,10 @@ function rhProject(items,W,H){
  const s=Math.min(dx>1e-6?iw/dx:Infinity,dy>1e-6?ih/dy:Infinity);
  return items.map(x=>({x:Math.round(W/2+(x.ll[1]-cx)*cos*s),y:Math.round(padTop+ih/2-(x.ll[0]-cy)*s)}));
 }
+const rhNearVisited=x=>{try{return RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{return null}};
 function rhNearPinsHTML(items){
- return items.map(x=>{const on=RHNEAR.sel===x.id,col=RH.catColor(x.group);
-  return '<button type="button" class="rhNPin'+(on?' sel':'')+'" data-rhnp="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+' 핀" style="--fc:'+col+'"><i aria-hidden="true"></i><b class="rhNPinLab">'+esc(x.name)+'</b></button>'}).join('');
+ return items.map(x=>{const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),vis=!!rhNearVisited(x);
+  return '<button type="button" class="rhNPin'+(on?' sel':'')+(vis?' visited':'')+'" data-rhnp="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+(vis?' · 다녀옴':'')+' 핀" style="--fc:'+col+'"><i aria-hidden="true">'+(vis?'★':'')+'</i><b class="rhNPinLab">'+esc(x.name)+'</b></button>'}).join('');
 }
 function rhMapFail(area){
  if(area)area.dataset.map='fail';
@@ -16332,7 +16383,7 @@ function rhMiniKakao(area,cv){
   if(mode==='near'){
    const cll=new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]);
    let circle=null,me=null;
-   if(kk.Circle)circle=new kk.Circle({map,center:cll,radius:RHNEAR.radius,strokeWeight:1.6,strokeColor:'#C9431F',strokeOpacity:.55,fillColor:'#C9431F',fillOpacity:.06});
+   if(kk.Circle)circle=new kk.Circle({map,center:cll,radius:RHNEAR.radius,strokeWeight:1.2,strokeColor:'#C9431F',strokeOpacity:.35,fillColor:'#C9431F',fillOpacity:.04});
    if(kk.CustomOverlay)me=new kk.CustomOverlay({map,position:cll,content:'<div class="rhMeDot" aria-hidden="true"></div>',xAnchor:.5,yAnchor:.5,zIndex:2});
    RHMINIK.circle=circle;RHMINIK.me=me;
    RHMINIK.fitNear=()=>{try{
@@ -16340,7 +16391,10 @@ function rhMiniKakao(area,cv){
     if(kk.LatLngBounds){
      const b=new kk.LatLngBounds(),la=RHNEAR.ll[0],ln=RHNEAR.ll[1],dLa=RHNEAR.radius/111000,dLn=RHNEAR.radius/(111000*Math.max(.2,Math.cos(la*Math.PI/180)));
      b.extend(new kk.LatLng(la-dLa,ln-dLn));b.extend(new kk.LatLng(la+dLa,ln+dLn));
-     map.setBounds(b,26,54,26,58);
+     // v105.584 시트에 가린 아래쪽을 빼고 보이는 지도 안에 반경 원을 맞춘다.
+     let pb=60;try{const ar=$('rhMapArea'),sh=$('rhSheet');if(ar&&sh){const ah=ar.clientHeight,vis=Math.min(ah,Math.max(120,sh.getBoundingClientRect().top-ar.getBoundingClientRect().top));pb=Math.max(24,Math.min(Math.round(ah-vis)+24,Math.max(24,ah-160)))}}catch{}
+     map.setBounds(b,50,24,pb,24);
+     RHMINIK.baseCenter=(()=>{const c=map.getCenter();return [c.getLat(),c.getLng()]})();
     }else map.setCenter(cll);
    }catch{}};
    RHMINIK.fitNear();
@@ -16359,8 +16413,9 @@ function rhMiniKakao(area,cv){
    const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-12&&q.x<W+12&&q.y>4&&q.y<H+30;return q});
    const hide=new Set();
    if(nearMode){
-    const si=RHNEAR.items.findIndex(x=>x.id===RHNEAR.sel),order=si>=0?[si,...pts.map((_,i)=>i).filter(i=>i!==si)]:pts.map((_,i)=>i),shown=[];
-    for(const i of order){const q=pts[i];if(!q||!q.ok)continue;if(i!==si&&shown.some(s=>Math.hypot(s.x-q.x,s.y-q.y)<17)){hide.add(i);continue}shown.push(q)}
+    // v105.584 겹칠 때는 고른 핀 → 다녀온 곳 ★ 핀 → 나머지 순으로 보인다.
+    const si=RHNEAR.items.findIndex(x=>x.id===RHNEAR.sel),vi=RHNEAR.items.map((x,i)=>rhNearVisited(x)?i:-1).filter(i=>i>=0),order=[...new Set([...(si>=0?[si]:[]),...vi,...pts.map((_,i)=>i)])],shown=[];
+    for(const i of order){const q=pts[i];if(!q||!q.ok)continue;if(i!==si&&shown.some(s=>Math.hypot(s.x-q.x,s.y-q.y)<24)){hide.add(i);continue}shown.push(q)}
    }
    els.forEach((b,i)=>{
     const q=pts[i];if(!q){b.hidden=true;return}
@@ -16373,6 +16428,7 @@ function rhMiniKakao(area,cv){
   if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',place)}
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
+  if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
   return true;
  }catch(e){return false}
 }
@@ -16442,9 +16498,10 @@ function rhNearGeocode(){
  }).catch(()=>{});
 }
 // v105.583 지도를 끌어 옮기면 현재 중심과 찾은 중심이 달라진다. 그때만 '현 지도에서 검색' 알약을 띄운다.
+// v105.584 시트에 가린 만큼 아래를 띄워 맞춘(fitNear) 뒤의 지도 중심(baseCenter)과 견준다.
 function rhMapMoved(){
  const m=RHMINIK;if(!m||!m.map||m.mode!=='near'||!RHNEAR.ll)return false;
- try{const c=m.map.getCenter();return RH.crowMeters?RH.crowMeters([c.getLat(),c.getLng()],RHNEAR.ll)>60:false}catch{return false}
+ try{const c=m.map.getCenter(),base=m.baseCenter||RHNEAR.ll;return RH.crowMeters?RH.crowMeters([c.getLat(),c.getLng()],base)>60:false}catch{return false}
 }
 function rhMapSearchCheck(){
  const b=$('rhMapSearch');if(!b)return;
@@ -16466,6 +16523,29 @@ function rhMapSearchNow(){
   rhNearSearchNow(true);
   toast('현 지도 중심으로 다시 찾았어요');
  }catch{}
+}
+// v105.584 ◎ 내 위치: 지금 GPS 위치를 중심으로 다시 찾는다(반경 원·내 점도 옴긴다).
+function rhNearMyLocation(){
+ const N=RHNEAR,btn=$('rhMyLoc');
+ if(!navigator.geolocation){toast('이 기기에서는 내 위치를 확인할 수 없어요');return}
+ if(btn)btn.classList.add('busy');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  if(btn)btn.classList.remove('busy');
+  const ll=[pos.coords.latitude,pos.coords.longitude];
+  if(!RH.inKorea(ll[0],ll[1])){toast('현재 위치를 국내에서 찾지 못했어요');return}
+  N.ll=ll;N.src='geo';N.name='';N.centerName='';N.geo=true;N.sel='';N.status='idle';N.key='';N.radOpen=false;
+  rhTripLineClear();
+  const m=RHMINIK;
+  if(m&&m.map){try{m.map.setCenter(new window.kakao.maps.LatLng(ll[0],ll[1]))}catch{}
+   try{if(m.circle&&m.circle.setPosition)m.circle.setPosition(m.map.getCenter());else if(m.circle&&m.circle.setCenter)m.circle.setCenter(m.map.getCenter())}catch{}
+   try{if(m.me&&m.me.setPosition)m.me.setPosition(m.map.getCenter())}catch{}}
+  const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
+  if(row)row.innerHTML=rhNearCatsHTML();
+  if(wrap)wrap.innerHTML=rhRadDrawerHTML();
+  rhNearGeocode();
+  rhNearSearchNow(true);
+  toast('내 위치로 다시 찾았어요');
+ },()=>{if(btn)btn.classList.remove('busy');toast('현재 위치를 확인하지 못했어요. 위치 권한을 확인해 주세요.')},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 }
 function rhAfterCenter(){
  if(!(tab==='apt'&&AVW==='talk'))return;
@@ -16528,10 +16608,10 @@ function rhNearCatsHTML(){
   '<button type="button" class="rhRadPill'+(open?' open':'')+'" data-rhradopen aria-expanded="'+open+'" aria-controls="rhRadWrap" aria-label="거리 필터 '+(open?'접기':'열기')+'"><span>거리</span> <b id="rhRadPillLab">'+esc(RH.radiusLabel(RHNEAR.radius))+'</b> <i aria-hidden="true">'+(open?'▴':'▾')+'</i></button></div>';
 }
 function rhNearCard(x){
- const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),url=RH.nearKakaoUrl(x);
+ const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),vis=!!rhNearVisited(x);
  return '<li class="rhNItem'+(on?' on':'')+'" data-rhnitem="'+esc(x.id)+'" style="--fc:'+col+'">'+
   '<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'">'+
-   '<span class="rhNTop"><em class="rhNCatTag"><i aria-hidden="true"></i>'+esc(x.catShort||RH.groupName(x.group))+'</em><b class="rhNDist">'+esc(RH.fmtDist(x.dist))+'</b></span>'+
+   '<span class="rhNTop"><span class="rhNTopL"><em class="rhNCatTag"><i aria-hidden="true"></i>'+esc(x.catShort||RH.groupName(x.group))+'</em>'+(vis?'<span class="rhNVisited">★ 다녀옴</span>':'')+'</span><b class="rhNDist">'+esc(RH.fmtDist(x.dist))+'</b></span>'+
    '<strong class="rhNName">'+esc(x.name)+'</strong>'+
    (x.addr?'<span class="rhNAddr">'+esc(x.addr)+'</span>':'')+
    (x.phone?'<span class="rhNPh">'+esc(x.phone)+'</span>':'')+
@@ -16539,20 +16619,80 @@ function rhNearCard(x){
   '<div class="rhNActs">'+(url?'<a class="t-kakao rhKm" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵</a>':'')+'<button type="button" class="rhNAdd" data-rhnrec="'+esc(x.id)+'">+ 내 기록에 남기기</button></div>'+
  '</li>';
 }
+// ── v105.584 실제 이동 시간: 도보·차량·대중교통을 한 줄 칩으로. 카카오 약관에 따라 받은 값은 메모리에만 둔다(저장 금지, PR #661). ──
+function rhTripMin(m){m=Math.max(1,Math.round(+m||0));return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')}
+function rhTripLook(x){
+ const o=RHNEAR.ll;if(!o||!x||!Number.isFinite(+x.lat)||!Number.isFinite(+x.lng))return null;
+ const ok=x.id+'@'+o[0].toFixed(4)+','+o[1].toFixed(4);
+ let rec=RHTP.get(x.id);if(rec&&rec.ok===ok)return rec;
+ rec={ok,o:o.slice(),d:[+x.lat,+x.lng],dist:RH.crowMeters?RH.crowMeters(o,[+x.lat,+x.lng]):(+x.dist||0),walk:null,car:null,transit:null,path:null,pending:false,sup:{walk:false,car:false,transit:false}};
+ RHTP.set(x.id,rec);
+ const T=window.Trip;if(!T||rec.dist<100)return rec;
+ rec.sup={walk:!!T.wide,car:!!T.ready,transit:!!T.wide};
+ const ask=way=>new Promise(res=>{try{const p=T.get(way,rec.o,rec.d);if(p&&typeof p.then==='function')p.then(v=>res(v||null),()=>res(null));else res(null)}catch{res(null)}});
+ const jobs=[];
+ // 차량은 지금 출발 기준(trip.js의 road). 작업·등교용 아침 8시(car)가 아니라 주변을 지금 둘러볼 때의 시간이다.
+ const WAY={walk:'walk',car:'road',transit:'transit'};
+ for(const mode of ['walk','car','transit'])if(rec.sup[mode])jobs.push(ask(WAY[mode]).then(v=>{rec[mode]=v||null}));
+ if(!jobs.length)return rec;
+ rec.pending=true;
+ Promise.allSettled(jobs).then(()=>{
+  rec.pending=false;
+  const pick=[rec.walk,rec.car,rec.transit].find(v=>v&&Array.isArray(v.path)&&v.path.length>1);
+  rec.path=pick?pick.path:null;
+  if(tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story'&&rhMode()==='near'&&RHNEAR.sel===x.id){rhTripPaint();rhTripLineDraw(x.id)}
+ });
+ return rec;
+}
+function rhTripHTML(x){
+ const rec=RHTP.get(x.id);if(!rec)return '';
+ const pend=rec.pending,W=rec.walk,C=rec.car,T=rec.transit;
+ const wait=ic=>'<span class="rhTripC is-wait"><em aria-hidden="true">'+ic+'</em><b>확인 중</b></span>';
+ const off=ic=>'<span class="rhTripC is-off"><em aria-hidden="true">'+ic+'</em><b>–</b></span>';
+ const wh=pend&&rec.sup.walk&&!W,ch=pend&&rec.sup.car&&!C,th=pend&&rec.sup.transit&&!T;
+ const wc=W?'<span class="rhTripC"><em aria-hidden="true">🚶</em><b>'+rhTripMin(W.min)+'</b><i>'+esc(RH.fmtDist(W.m))+'</i></span>':wh?wait('🚶'):off('🚶');
+ const cc=C?'<span class="rhTripC"><em aria-hidden="true">🚗</em><b>'+rhTripMin(C.min)+'</b></span>':ch?wait('🚗'):off('🚗');
+ const tc=T?'<span class="rhTripC"><em aria-hidden="true">🚌</em><b>'+rhTripMin(T.min)+'</b></span>':th?wait('🚌'):off('🚌');
+ const any=!!(W||C||T),all=W&&C&&T,from=RHNEAR.src==='geo'?'내 위치':rhCenterLabel();
+ let note;
+ if(pend)note='경로 확인 중…';
+ else if(rec.dist<100)note='직선거리 '+RH.fmtDist(rec.dist)+' · 걸어서 바로 갈 거리예요 (경로 미지원)';
+ else if(any)note=from+'에서 출발 · 실제 경로 기준'+(all?'':' · 일부는 경로 미지원');
+ else note='직선거리 '+RH.fmtDist(rec.dist)+' (경로 미지원)';
+ return '<div class="rhTrip" data-rhtrip="'+esc(x.id)+'" role="status" aria-label="이동 시간">'+
+  '<div class="rhTripRow">'+wc+'<span class="rhTripBar" aria-hidden="true"></span>'+cc+'<span class="rhTripBar" aria-hidden="true"></span>'+tc+'</div>'+
+  '<p class="rhTripNote">'+esc(note)+'</p></div>';
+}
+function rhTripBox(x){rhTripLook(x);return rhTripHTML(x)}
+function rhTripPaint(){
+ const el=document.querySelector('[data-rhtrip]');if(!el)return;
+ const x=(RHNEAR.items||[]).find(v=>v.id===RHNEAR.sel);if(!x)return;
+ el.outerHTML=rhTripHTML(x);
+}
+function rhTripLineClear(){const m=RHMINIK;if(m&&m.line){try{m.line.setMap(null)}catch{}m.line=null}}
+function rhTripLineDraw(id){
+ const m=RHMINIK;if(!m||!m.map||rhMode()!=='near')return;
+ rhTripLineClear();
+ const rec=id?RHTP.get(id):null;let pts=rec&&rec.path;if(!pts||pts.length<2)return;
+ const kk=window.kakao&&window.kakao.maps;if(!kk||!kk.Polyline||!kk.LatLng)return;
+ if(pts.length>500){const step=Math.ceil(pts.length/500),thin=[];for(let i=0;i<pts.length;i+=step)thin.push(pts[i]);thin.push(pts[pts.length-1]);pts=thin}
+ try{m.line=new kk.Polyline({map:m.map,path:pts.map(p=>new kk.LatLng(p[0],p[1])),strokeWeight:4,strokeColor:'#2F6BFF',strokeOpacity:.85,strokeStyle:'solid',endArrow:true})}catch{}
+}
 function rhNearDetail(x){
- const col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),ph=String(x.phone||'').replace(/[^0-9+]/g,'');
+ const col=RH.catColor(x.group),url=RH.nearKakaoUrl(x),ph=String(x.phone||'').replace(/[^0-9+]/g,''),vis=!!rhNearVisited(x);
  const pinSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.8-6 6.8-11.4A6.8 6.8 0 1 0 5.2 9.6C5.2 15 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="2.3" fill="currentColor"/></svg>';
  return '<article class="rhNDet" data-rhndet="'+esc(x.id)+'" style="--fc:'+col+'" aria-label="'+esc(x.name)+' 상세">'+
   '<header class="rhDetH"><button type="button" class="rhDetBack" data-rhnclose aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>주변 장소</b><span class="rhTag" style="--fc:'+col+'"><i aria-hidden="true">★</i>'+esc(RH.groupName(x.group))+'</span></header>'+
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
-   '<p class="rhDMeta">'+esc([x.cat,RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</p>'+
+   '<p class="rhDMeta">'+esc(x.cat||RH.groupName(x.group))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
+   rhTripBox(x)+
    rhRealRevHTML({id:x.id,name:x.name})+
    '<p class="rhExtLab">장소 정보 <small>· 카카오맵 기준</small></p>'+
    '<div class="rhInfo">'+
     (x.addr?'<div class="rhInfoR"><span class="rhInfoK">주소</span><b class="rhInfoV">'+esc(x.addr)+'</b><button type="button" class="rhCopy" data-rhcopy="'+esc(x.addr)+'">복사</button></div>':'')+
     (x.phone?'<div class="rhInfoR"><span class="rhInfoK">전화</span><b class="rhInfoV">'+esc(x.phone)+'</b><a class="rhCopy" href="tel:'+esc(ph)+'">전화</a></div>':'')+
-    '<div class="rhInfoR"><span class="rhInfoK">거리</span><b class="rhInfoV">'+esc(RH.fmtDist(x.dist))+' · 반경 '+esc(RH.radiusLabel(RHNEAR.radius))+' 안</b></div>'+
+    '<div class="rhInfoR"><span class="rhInfoK">직선거리</span><b class="rhInfoV">'+esc(RH.fmtDist(x.dist))+' · 반경 '+esc(RH.radiusLabel(RHNEAR.radius))+' 안</b></div>'+
    '</div>'+
    '<div class="rhDAct">'+(url?'<a class="usTool" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+pinSvg+'카카오맵</a>':'')+'<button type="button" class="usGo" data-rhnrec="'+esc(x.id)+'">+ 내 기록으로 남기기</button></div>'+
   '</div></article>';
@@ -16561,13 +16701,13 @@ function rhNearListHTML(){
  const N=RHNEAR,list=N.items||[],sel=N.sel&&list.find(x=>x.id===N.sel);
  let out='';
  if(sel)out+=rhNearDetail(sel);
+ // v105.584 상세 카드로 연 장소는 아래 목록에서 뺐다(같은 곳이 두 장으로 겹치지 않게).
+ const rest=sel?list.filter(x=>x.id!==sel.id):list;
  if(N.status==='loading'&&!list.length)out+='<div class="rhNearLoad" role="status"><i></i><i></i><i></i><span>주변 '+esc(RH.catName(N.cat))+'를 찾는 중이에요</span></div>';
  else if(N.status==='error')out+='<div class="rhNearErr" role="status"><b>주변 장소를 불러오지 못했어요</b><span>인터넷 연결을 확인하거나 카카오맵에서 이어서 보세요.</span><div><button type="button" class="rhBtnPri" data-rhnre>다시 찾기</button><a class="rhNearMapLink" href="'+esc(rhNearCenterUrl())+'" target="_blank" rel="noopener noreferrer">카카오맵으로 열기 ↗</a></div></div>';
  else if(N.status==='ok'&&!list.length)out+='<div class="rhNearZero" role="status"><b>반경 '+esc(RH.radiusLabel(N.radius))+' 안에 '+esc(RH.catName(N.cat))+'이 없어요</b><span>반경을 넓히거나 다른 종류를 골라 보세요.</span>'+(N.radius<RH.NEAR_RADII[RH.NEAR_RADII.length-1]?'<button type="button" class="rhBtnPri" data-rhnmore>반경 '+esc(RH.radiusLabel(RH.radiusStep(N.radius,1)))+'로 넓히기</button>':'')+'</div>';
- if(list.length){
-  out+='<ol class="rhNearList">'+list.map(rhNearCard).join('')+'</ol>';
-  out+='<p class="rhNearSrc">카카오맵 장소 검색 결과예요 · 영업시간·메뉴는 카카오맵에서 확인하세요</p>';
- }
+ if(rest.length)out+='<ol class="rhNearList">'+rest.map(rhNearCard).join('')+'</ol>';
+ if(list.length)out+='<p class="rhNearSrc">카카오맵 장소 검색 결과예요 · 영업시간·메뉴는 카카오맵에서 확인하세요</p>';
  return out;
 }
 function rhNearSheet(){
@@ -16588,6 +16728,7 @@ function rhNearPaintList(scrollTop){
  const cat=$('rhRadCat');if(cat)cat.textContent=RH.catName(RHNEAR.cat);
  const pill=$('rhRadPillLab');if(pill)pill.textContent=RH.radiusLabel(RHNEAR.radius);
  if(scrollTop){const box=$('rhSheetIn');if(box){box.scrollTop=0;RHSC=0}}
+ rhSheetPeekPaint();
 }
 function rhPinsRefresh(){
  const pinsBox=$('rhMiniPins');if(!pinsBox)return;
@@ -16611,6 +16752,7 @@ function rhNearSearchNow(force){
  if(key===N.key&&(N.status==='loading'||(N.status==='ok'&&!force)))return;
  N.key=key;const seq=++N.seq;
  N.status='loading';N.items=[];N.sel='';
+ rhTripLineClear();
  rhNearPaintList(true);
  rhPinsRefresh();
  if(RHMINIK?.fitNear)RHMINIK.fitNear();
@@ -16644,10 +16786,13 @@ function rhNearSelect(id){
  const N=RHNEAR;
  N.sel=(id&&N.sel===id)?'':(id||'');
  if(!(tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story'&&rhMode()==='near'))return;
- if(N.sel)rhSheetSet(true);
+ // v105.584 핀을 누르면 반반(mid)으로: 고른 핀이 지도 위에 그대로 보이게.
+ if(N.sel)rhSheetSet('mid');
  const l=$('rhNearList');if(l)l.innerHTML=rhNearListHTML();
  const box=$('rhSheetIn');if(box){box.scrollTop=0;RHSC=0}
  document.querySelectorAll('#rhMiniPins .rhNPin').forEach(b=>{const on=b.dataset.rhnp===N.sel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
+ if(N.sel)rhTripLineDraw(N.sel);else rhTripLineClear();
+ rhSheetPeekPaint();
 }
 function rhNearToRecord(id){
  const x=(RHNEAR.items||[]).find(v=>v.id===id);if(!x)return;
@@ -16657,6 +16802,7 @@ function rhNearToRecord(id){
  d.alias='';d.home=null;d.err='';d.find=false;d.q='';d.rows=null;
  RHNEAR.sel='';RHCOMP=true;RHEDIT='';RHSC=0;
  renderApt();scrollTo(0,0);
+ rhSheetSet('full');
  setTimeout(()=>{const f=$('usf');if(f){f.scrollIntoView({block:'start'});const ta=f.querySelector('textarea');if(ta&&matchMedia('(pointer:fine)').matches)ta.focus({preventScroll:true})}},50);
  toast('장소를 붙였어요 · 한 줄 적고 남기기를 누르면 저장돼요');
 }
@@ -16667,15 +16813,9 @@ function rhAfterPaint(){
  if(box){
   box.addEventListener('scroll',()=>{RHSC=box.scrollTop},{passive:true});
   box.scrollTop=RHSC;
-  const h=$('.rhHandle');
-  if(h){let y0=null,dy=0,moved=false;
-   h.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;moved=false;try{h.setPointerCapture(e.pointerId)}catch{}});
-   h.addEventListener('pointermove',e=>{if(y0==null)return;dy=e.clientY-y0;if(Math.abs(dy)>10)moved=true});
-   h.addEventListener('pointerup',()=>{if(y0==null)return;const d=dy;y0=null;if(moved){moved=false;h.__drag=true;if(d<-24)rhSheetSet(true);else if(d>24)rhSheetSet(false)}});
-   h.addEventListener('pointercancel',()=>{y0=null});
-   h.addEventListener('click',()=>{if(h.__drag){h.__drag=false;return}rhSheetSet(!RHSHEET)});
-  }
  }
+ rhSheetDragBind();
+ rhSheetPeekPaint();
  rhMiniMount();
 }
 function rhShareRecord(c){
@@ -16908,7 +17048,7 @@ document.addEventListener('submit',async e=>{
    ...(orig&&orig.like&&typeof orig.like==='object'?{like:orig.like}:{}),...(orig&&orig.tg?{tg:orig.tg}:{})};
   await scope.saveSharedNote(d.id,note,pics);
   for(const x of pics)usCache.set(x.id,x.d);
-  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHSHEET=false;RHMODE='mine';
+  if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHSH='mid';RHMODE='mine';
   if(uid===me&&scope===db){toast('기록을 남겼어요');if(tab==='apt'&&AVW==='talk')renderApt()}
  }catch(x){
   d.busy='';d.err=x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
@@ -16920,13 +17060,13 @@ document.addEventListener('click',e=>{
  const inNote=()=>tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story';
  const keepY=()=>{if(tab==='apt'&&AVW==='talk'){const b=$('rhSheetIn');if(b)RHSC=b.scrollTop;renderApt()}else{const y=scrollY;renderApt();scrollTo(0,y)}};
  if(t.dataset.rhview!=null){const v=t.dataset.rhview==='feed'?'feed':'note';if(v!==RHVIEW){RHVIEW=v;store.set('hc-rhview',v);RHPIN='';RHSC=0;if(v==='note'){RHSEG='story';store.set('hc-rhseg','story')}renderApt()}return}
- if(t.hasAttribute('data-rhsheet')){rhSheetSet(!RHSHEET);return}
+ if(t.hasAttribute('data-rhsheet')){if(RHSKIP){RHSKIP=false;return}rhSheetNext();return}
  if(t.dataset.rhpin!=null){rhPinPick(t.dataset.rhpin);return}
  if(t.hasAttribute('data-rhpinclose')){rhPinPick('');return}
  if(t.dataset.rhcard!=null){if(inNote())rhPinPick(t.dataset.rhcard);else rhDetailOpen(t.dataset.rhcard);return}
  if(t.hasAttribute('data-rhseg')){RHSEG=t.dataset.rhseg;store.set('hc-rhseg',RHSEG);renderApt();scrollTo(0,0);return}
- if(t.hasAttribute('data-rhcomp')){RHCOMP=!RHCOMP;renderApt();if(RHCOMP)setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),40);return}
- if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;renderApt();setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),40);return}
+ if(t.hasAttribute('data-rhcomp')){RHCOMP=!RHCOMP;renderApt();if(RHCOMP){rhSheetSet('full');setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),40)}return}
+ if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;renderApt();rhSheetSet('full');setTimeout(()=>$('usf')?.scrollIntoView({block:'start'}),40);return}
  if(t.hasAttribute('data-rhpic')){RHPIC=!RHPIC;keepY();return}
  if(t.hasAttribute('data-rhcal')){RHCAL=!RHCAL;keepY();return}
  if(t.dataset.rhday!=null){RHDATE=t.dataset.rhday;keepY();return}
@@ -16981,7 +17121,7 @@ document.addEventListener('change',e=>{
  clearTimeout(RHNT);rhNearSearchNow(false);
 });
 document.addEventListener('click',e=>{
- const t=e.target.closest?.('[data-rhntab],[data-rhnp],[data-rhnclose],[data-rhncat],[data-rhnrec],[data-rhnre],[data-rhnmore],[data-rhradopen],[data-rhmapsearch]');if(!t)return;
+ const t=e.target.closest?.('[data-rhntab],[data-rhnp],[data-rhnclose],[data-rhncat],[data-rhnrec],[data-rhnre],[data-rhnmore],[data-rhradopen],[data-rhmapsearch],[data-rhmyll]');if(!t)return;
  if(t.hasAttribute('data-rhntab')){
   const m=t.dataset.rhntab==='mine'?'mine':'near';
   if(rhMode()!==m||RHMODE!==m){
@@ -17019,6 +17159,7 @@ document.addEventListener('click',e=>{
   return;
  }
  if(t.hasAttribute('data-rhmapsearch')){rhMapSearchNow();return}
+ if(t.hasAttribute('data-rhmyll')){rhNearMyLocation();return}
 });
 // 실거래 순위: 수집할 때 전국 신고 거래로 미리 만들어 둔 것을 읽는다. 검색 횟수나 추정값은 쓰지 않는다.
 let natRank=null,natRankAsk=0,rankAt='전국',rankKind='apt',rankKey='';
@@ -26329,8 +26470,10 @@ html[data-design] body.rhTalk{overflow:hidden}
 html[data-design] body.rhTalk>header{display:none}
 html[data-design] body.rhTalk #p-apt{position:fixed;inset:0 0 var(--navh,64px) 0;z-index:4;display:block;max-width:640px;margin:0 auto;padding:0;background:#FAF8F6;overflow:hidden}
 html[data-design] body.rhTalk #p-apt[hidden]{display:none}
-.rhNote{position:absolute;inset:0;background:#F1ECE4;overflow:hidden}
-.rhMapArea{position:absolute;left:0;right:0;top:0;height:37%;min-height:150px;max-height:330px;overflow:hidden;background:#F1ECE4}
+.rhNote{position:absolute;inset:0;background:#F1ECE4;overflow:hidden;--rhTop:45%}
+.rhNote[data-stop=min]{--rhTop:calc(100% - 92px)}
+.rhNote[data-stop=full]{--rhTop:74px}
+.rhMapArea{position:absolute;inset:0;overflow:hidden;background:#F1ECE4}
 .rhMapBg{position:absolute;inset:0}
 .rhMapBg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rhMiniCanvas{position:absolute;inset:0;z-index:1}
@@ -26347,15 +26490,20 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhChipTop{position:absolute;left:14px;top:14px;z-index:40;height:34px;padding:0 13px 0 11px;border-radius:999px;background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#243048;box-shadow:0 4px 14px rgba(36,48,72,.14);white-space:nowrap}
 .rhChipTop span{color:#E08A1E;font-size:13px}
 .rhChipTop b{color:#C9431F;font-weight:800}
-.rhVT{position:absolute;top:15px;right:14px;z-index:40;display:inline-flex;background:#fff;border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(36,48,72,.16)}
-.rhVT button{height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:#6B7686;white-space:nowrap}
-.rhVT button[aria-pressed=true]{background:#243048;color:#fff;font-weight:800}
-.rhAddBtn{position:absolute;right:14px;bottom:22px;z-index:5;height:42px;padding:0 15px 0 11px;border-radius:999px;background:#C9431F;color:#fff;display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:800;letter-spacing:-.01em;box-shadow:0 8px 18px rgba(201,67,31,.34);white-space:nowrap}
-.rhAddBtn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
-.rhSheet{position:absolute;left:0;right:0;top:37%;bottom:0;z-index:10;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(36,48,72,.16);display:flex;flex-direction:column;overflow:hidden;transition:top .28s cubic-bezier(.2,.8,.2,1)}
-.rhSheet.exp{top:74px}
-.rhHandle{flex:none;display:block;width:100%;height:22px;padding-top:8px;cursor:grab;touch-action:none}
-.rhHandle i{display:block;width:40px;height:5px;border-radius:3px;background:#DCD4CC;margin:0 auto}
+.rhVT{position:absolute;top:12px;right:12px;z-index:40;display:inline-flex;background:rgba(255,255,255,.9);border-radius:999px;padding:2px;box-shadow:0 2px 8px rgba(36,48,72,.12)}
+.rhVT button{height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:#5F6B7A;white-space:nowrap}
+.rhVT button[aria-pressed=true]{background:#243048;color:#fff;font-weight:700}
+.rhAddBtn{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 52px);z-index:6;height:36px;padding:0 12px 0 9px;border-radius:999px;background:#C9431F;color:#fff;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 3px 10px rgba(201,67,31,.26);white-space:nowrap}
+.rhAddBtn svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.rhSheet{position:absolute;left:0;right:0;top:45%;bottom:0;z-index:10;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px rgba(36,48,72,.12);display:flex;flex-direction:column;overflow:hidden;transition:top .32s cubic-bezier(.2,.8,.2,1)}
+.rhSheet[data-stop=full]{top:74px}
+.rhSheet[data-stop=min]{top:calc(100% - 92px)}
+.rhSheet[data-stop=min] .rhSheetIn{visibility:hidden}
+.rhHandle{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:8px 16px;cursor:grab;touch-action:none;background:#fff}
+.rhHandle i{display:block;width:38px;height:4px;border-radius:3px;background:#D9D2CB}
+.rhPeek{display:none;max-width:100%;font-size:13.5px;font-weight:600;color:#243048;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.rhSheet[data-stop=min] .rhHandle{padding-bottom:14px}
+.rhSheet[data-stop=min] .rhPeek{display:block}
 .rhSheetIn{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 26px;scrollbar-width:none}
 .rhSheetIn::-webkit-scrollbar{display:none}
 .rhBadgeStrip{display:flex;align-items:center;gap:6px;width:100%;height:28px;margin:0 0 4px;text-align:left}
@@ -26428,8 +26576,8 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhDPics{padding:6px 12px 0}
 .rhDPics .rhCol{margin:0}
 .rhDBody{padding:0 14px}
-.rhDTitle{font-size:22px;font-weight:800;letter-spacing:-.03em;color:#243048;margin:10px 0 0;line-height:1.25;overflow-wrap:anywhere}
-.rhDMeta{margin:4px 0 0;font-size:13px;font-weight:600;color:#6B7686}
+.rhDTitle{font-size:22px;font-weight:700;letter-spacing:-.03em;color:#243048;margin:10px 0 0;line-height:1.35;overflow-wrap:anywhere}
+.rhDMeta{margin:4px 0 0;font-size:13px;font-weight:400;color:#64748B;line-height:1.55}
 .rhDRate{display:flex;align-items:baseline;gap:8px;margin-top:6px}
 .rhDRateV{display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:800;color:#243048;letter-spacing:-.02em}
 .rhDRateV i{font-style:normal;color:#E08A1E;font-size:19px}
@@ -26441,11 +26589,11 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 @media(max-width:340px){.rhPills svg{display:none}.rhPills button,.rhPills a{padding:0 10px}}
 .rhPills button[aria-pressed=true]{background:#FFF4EE;border-color:#E8552F;color:#A83A16}
 .rhPills button[aria-pressed=true] svg{stroke:#A83A16}
-.rhInfo{margin-top:12px;padding:2px 12px;border-radius:16px;background:#FAF7F4}
-.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid #EFE7E1;font-size:13px}
+.rhInfo{margin-top:12px;padding:4px 14px;border-radius:16px;background:#FAF8F5}
+.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #F0EAE4;font-size:13.5px;line-height:1.5}
 .rhInfoR:last-of-type{border-bottom:0}
-.rhInfoK{flex:none;width:64px;color:#7C8797;font-weight:600;font-size:12.5px;white-space:nowrap}
-.rhInfoV{flex:1;min-width:0;color:#243048;font-weight:600;overflow-wrap:anywhere}
+.rhInfoK{flex:none;width:64px;color:#64748B;font-weight:400;font-size:12.5px;white-space:nowrap;line-height:1.5}
+.rhInfoV{flex:1;min-width:0;color:#243048;font-weight:500;overflow-wrap:anywhere;line-height:1.5}
 .rhCopy{flex:none;height:26px;padding:0 8px;border-radius:8px;background:#FFF1EC;color:#A83A16;font-size:11.5px;font-weight:800}
 .rhInfoB{display:flex;gap:6px;padding:4px 0 8px}
 .rhInfoBtn{flex:1;height:38px;border-radius:12px;background:#fff;border:1px solid #E8DFD8;font-size:12.5px;font-weight:700;color:#243048;white-space:nowrap}
@@ -26507,33 +26655,35 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .recCard{padding:0 0 4px;max-height:70svh}
 .recCard .rhDet{border:0;border-radius:20px;margin:0;box-shadow:none}
 /* ── v105.580 주변 탐색: 상단 탭 · 반경 슬라이더 · 실제 주변 장소 카드/핀 · 지도 실패 안내 ── */
-.rhTopSeg{position:absolute;left:14px;top:14px;z-index:40;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(36,48,72,.16)}
-.rhSegB{height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;color:#6B7686;white-space:nowrap;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:3px}
-.rhSegB span{color:#E08A1E;font-size:11.5px}
-.rhSegB b{font-weight:800;font-size:11.5px}
-.rhSegB.on{background:#243048;color:#fff;font-weight:800}
+.rhTopSeg{position:absolute;left:12px;top:12px;z-index:40;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(36,48,72,.12)}
+.rhSegB{height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:#5F6B7A;white-space:nowrap;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:3px}
+.rhSegB span{color:#E08A1E;font-size:11px}
+.rhSegB b{font-weight:700;font-size:11px}
+.rhSegB.on{background:#243048;color:#fff;font-weight:700}
 .rhSegB.on span{color:#FFC766}
 .rhSegB.on b{color:#fff}
 @media(max-width:350px){.rhSegB{padding:0 8px;font-size:11.5px}.rhTopSeg{left:10px}}
-.rhMapEmptySm{top:auto;bottom:14px;left:14px;right:74px;transform:none;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.rhMapEmptySm{top:calc(var(--rhTop,45%) - 74px);bottom:auto;left:14px;right:74px;transform:none;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px}
 .rhMapEmptySm b{font-size:13px}
 .rhMapEmptySm span{font-size:11.5px;margin:0}
 .rhMapEmptySm button{align-self:flex-start;margin-top:2px;height:30px;padding:0 11px;border-radius:999px;background:#243048;color:#fff;font-size:11.5px;font-weight:800}
-.rhMapFail{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:16px;background:#F1ECE4}
+.rhMapFail{position:absolute;left:0;right:0;top:0;height:45%;z-index:35;display:flex;align-items:center;justify-content:center;padding:16px;background:#F1ECE4}
 .rhMapFail[hidden]{display:none}
 .rhMapFailIn{max-width:280px;padding:16px;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(36,48,72,.14);text-align:center}
 .rhMapFailIn b{display:block;font-size:14.5px;font-weight:800;color:#243048}
 .rhMapFailIn span{display:block;margin-top:5px;font-size:12.5px;font-weight:600;color:#6B7686;line-height:1.5}
 .rhMapFailIn a{display:inline-flex;align-items:center;margin-top:10px;height:36px;padding:0 14px;border-radius:999px;background:#C9431F;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none}
 .rhMeDot{width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,99,235,.25),0 2px 6px rgba(36,48,72,.3)}
-.rhNPin{position:absolute;width:22px;height:22px;padding:0;margin:0;border:0;background:none;transform:translate(-50%,-50%);transform-origin:50% 50%;z-index:3;pointer-events:auto;line-height:0}
-.rhNPin i{display:block;width:18px;height:18px;margin:2px;border-radius:50%;background:var(--fc,#C9431F);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(36,48,72,.35);box-sizing:border-box}
-.rhNPin.sel{z-index:8;transform:translate(-50%,-50%) scale(1.38)}
-.rhNPin.sel i{box-shadow:0 0 0 3px rgba(201,67,31,.28),0 3px 8px rgba(36,48,72,.4)}
+.rhNPin{position:absolute;width:28px;height:28px;padding:0;margin:0;border:0;background:none;transform:translate(-50%,-50%);transform-origin:50% 50%;z-index:3;pointer-events:auto;line-height:0}
+.rhNPin i{display:grid;place-items:center;width:14px;height:14px;margin:7px;border-radius:50%;background:var(--fc,#C9431F);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,48,72,.28);box-sizing:border-box;font-style:normal;font-size:0;color:#fff;line-height:1}
+.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#12A150;border:2px solid #fff;font-size:11px;box-shadow:0 1px 5px rgba(11,122,75,.35)}
+.rhNPin.sel{z-index:8;transform:translate(-50%,-50%) scale(1.3)}
+.rhNPin.sel i{box-shadow:0 0 0 3px rgba(201,67,31,.24),0 3px 8px rgba(36,48,72,.4)}
+.rhNPin.visited.sel i{box-shadow:0 0 0 3px rgba(18,161,80,.26),0 3px 8px rgba(11,122,75,.4)}
 .rhNPinLab{display:none;position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;padding:5px 9px;border-radius:9px;background:#fff;box-shadow:0 4px 12px rgba(36,48,72,.24);font-size:11.5px;font-weight:800;color:#243048;letter-spacing:-.02em;pointer-events:none}
 .rhNPin.sel .rhNPinLab{display:block}
 .rhNPin.low .rhNPinLab{bottom:auto;top:calc(100% + 5px)}
-.rhNearHead{display:flex;align-items:baseline;gap:3px;padding:2px 0 6px;font-size:12.5px;font-weight:600;color:#6B7686;white-space:nowrap;overflow:hidden}
+.rhNearHead{display:flex;align-items:baseline;gap:4px;padding:2px 0 8px;font-size:12.5px;font-weight:400;color:#64748B;white-space:nowrap;overflow:hidden}
 .rhNearHead b{flex:1;min-width:0;font-size:14px;font-weight:800;color:#243048;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
 .rhNearMeta{flex:none;white-space:nowrap}
 .rhNearHead #rhNearCount{font-weight:800;color:#C9431F}
@@ -26547,8 +26697,8 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhRadTicks span.on{color:#C9431F;font-weight:800}
 .rhNCats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 6px}
 .rhNCats::-webkit-scrollbar{display:none}
-.rhNCat{flex:none;height:32px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid #ECE2DA;font-size:12.5px;font-weight:700;color:#5F6B7A;white-space:nowrap}
-.rhNCat.on{background:#243048;border-color:#243048;color:#fff;font-weight:800}
+.rhNCat{flex:none;height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #EFE9E3;font-size:12.5px;font-weight:600;color:#64748B;white-space:nowrap}
+.rhNCat.on{background:#243048;border-color:#243048;color:#fff;font-weight:700}
 .rhNearLoad{display:flex;align-items:center;justify-content:center;gap:5px;padding:22px 0;font-size:12.5px;font-weight:600;color:#7C8797}
 .rhNearLoad i{width:6px;height:6px;border-radius:50%;background:#C9431F;opacity:.35;animation:rhDot 1s infinite}
 .rhNearLoad i:nth-child(2){animation-delay:.15s}.rhNearLoad i:nth-child(3){animation-delay:.3s}
@@ -26558,45 +26708,47 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhNearErr span,.rhNearZero span{font-size:12px;font-weight:600;color:#6B7686}
 .rhNearErr div{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
 .rhBtnPri{height:38px;padding:0 15px;border-radius:12px;background:#C9431F;color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.rhNearList{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.rhNItem{border:1px solid #EFE7E1;border-radius:16px;background:#fff;padding:10px 12px 10px;transition:border-color .15s,box-shadow .15s}
+.rhNearList{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.rhNItem{border:1px solid #EFEDE8;border-radius:18px;background:#fff;padding:14px 16px;transition:border-color .15s,box-shadow .15s}
 .rhNItem.on{border-color:#C9431F;box-shadow:0 0 0 2px rgba(201,67,31,.12)}
 .rhNMain{display:block;width:100%;text-align:left;padding:0;margin:0;background:none;border:0}
 .rhNTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rhNCatTag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#6B7686;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rhNTopL{display:flex;align-items:center;gap:6px;min-width:0}
+.rhNCatTag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#64748B;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rhNCatTag i{width:7px;height:7px;border-radius:50%;background:var(--fc,#C9431F);flex:none}
-.rhNDist{flex:none;font-size:12px;font-weight:800;color:#C9431F;letter-spacing:-.01em}
-.rhNName{display:block;margin-top:3px;font-size:15.5px;font-weight:800;letter-spacing:-.025em;color:#243048;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rhNAddr{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#6B7686;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rhNPh{display:block;margin-top:1px;font-size:12px;font-weight:600;color:#7C8797}
-.rhNActs{display:flex;align-items:center;gap:6px;margin-top:7px}
+.rhNDist{flex:none;font-size:12.5px;font-weight:700;color:#C9431F;letter-spacing:-.01em}
+.rhNVisited{display:inline-flex;align-items:center;gap:2px;height:21px;padding:0 7px;border-radius:999px;background:#E7F6EE;color:#0B7A4B;font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.02em;vertical-align:1px}
+.rhNName{display:block;margin-top:5px;font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:#243048;line-height:1.45;overflow-wrap:anywhere}
+.rhNAddr{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:#64748B;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rhNPh{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:#64748B;line-height:1.5}
+.rhNActs{display:flex;align-items:center;gap:8px;margin-top:10px}
 .rhNActs .t-kakao{height:30px;padding:0 10px;font-size:11.5px}
-.rhNAdd{margin-left:auto;height:30px;padding:0 11px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:11.5px;font-weight:800;white-space:nowrap}
-.rhNearSrc{margin:10px 0 0;font-size:11px;font-weight:600;color:#9AA1AB;text-align:center}
-.rhNDet{margin:2px 0 8px;padding:0 0 10px;border:1.5px solid #C9431F;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(201,67,31,.10);overflow:hidden}
-.rhNDet .rhDetH{padding:6px 12px 0}
+.rhNAdd{margin-left:auto;height:34px;padding:0 12px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:12.5px;font-weight:600;white-space:nowrap}
+.rhNearSrc{margin:12px 0 0;font-size:12px;font-weight:400;color:#94A3B8;text-align:center;line-height:1.5}
+.rhNDet{margin:2px 0 14px;padding:0 0 14px;border:1px solid #F3D9CB;border-radius:20px;background:#fff;box-shadow:0 3px 14px rgba(201,67,31,.07);overflow:hidden}
+.rhNDet .rhDetH{padding:8px 16px 0}
 .rhNDet .rhDetBack{width:36px;height:36px}
-.rhNDet .rhDBody{padding:0 13px}
-.rhNDet .rhDTitle{font-size:20px;margin-top:6px}
-.rhNDet .rhDMeta{margin-top:2px;font-size:12.5px}
-.rhNDet .rhInfo{margin-top:8px;padding:0 10px}
-.rhNDet .rhInfoR{padding:6px 0;font-size:12.5px}
-.rhNDet .rhDAct{display:flex;gap:7px;margin-top:10px}
-.rhNDet .rhDAct .usGo{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#C9431F;color:#fff;font-size:13.5px;font-weight:800;white-space:nowrap}
-.rhNDet .rhDAct .usTool{flex:none;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:4px;border:1px solid #E8DFD8;border-radius:12px;background:#fff;font-size:13px;font-weight:700;color:#243048;text-decoration:none;white-space:nowrap}
+.rhNDet .rhDBody{padding:0 16px}
+.rhNDet .rhDTitle{font-size:21px;margin-top:6px;line-height:1.35}
+.rhNDet .rhDMeta{margin-top:4px;font-size:13px;font-weight:400;color:#64748B;line-height:1.55}
+.rhNDet .rhInfo{margin-top:12px;padding:4px 14px;border-radius:14px;background:#FAF8F5}
+.rhNDet .rhInfoR{padding:9px 0;font-size:13.5px;line-height:1.5}
+.rhNDet .rhDAct{display:flex;gap:8px;margin-top:14px}
+.rhNDet .rhDAct .usGo{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#C9431F;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.rhNDet .rhDAct .usTool{flex:none;min-height:46px;padding:0 13px;display:inline-flex;align-items:center;gap:4px;border:1px solid #EDE6DF;border-radius:12px;background:#fff;font-size:13.5px;font-weight:600;color:#243048;text-decoration:none;white-space:nowrap}
 .rhNDet .rhDAct .usTool svg{width:15px;height:15px}
 .rhNDet .rhCopy{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-html[data-design] body #p-apt .rhNearHead b{font-size:14px!important}
-html[data-design] body #p-apt .rhNearMeta{font-size:12px!important}
+html[data-design] body #p-apt .rhNearHead b{font-size:15px!important}
+html[data-design] body #p-apt .rhNearMeta{font-size:12.5px!important}
 html[data-design] body #p-apt .rhNearHead #rhNearCount{font-size:12.5px!important}
-html[data-design] body #p-apt .rhNCatTag{font-size:11.5px!important}
-html[data-design] body #p-apt .rhNDist{font-size:12px!important}
-html[data-design] body #p-apt .rhNName{font-size:15.5px!important}
-html[data-design] body #p-apt .rhNAddr{font-size:12px!important}
-html[data-design] body #p-apt .rhNPh{font-size:12px!important}
+html[data-design] body #p-apt .rhNCatTag{font-size:12px!important}
+html[data-design] body #p-apt .rhNDist{font-size:12.5px!important}
+html[data-design] body #p-apt .rhNName{font-size:16.5px!important}
+html[data-design] body #p-apt .rhNAddr{font-size:12.5px!important}
+html[data-design] body #p-apt .rhNPh{font-size:12.5px!important}
 html[data-design] body #p-apt .rhNPinLab{font-size:11.5px!important}
 html[data-design] body #p-apt .rhNDet .rhInfoK{font-size:12.5px!important}
-html[data-design] body #p-apt .rhNDet .rhInfoV{font-size:13px!important}
+html[data-design] body #p-apt .rhNDet .rhInfoV{font-size:13.5px!important}
 html[data-design] body #p-apt .rhNDet .rhDetH>b{font-size:13px!important}
 html[data-design] body #p-apt .rhNearErr b,html[data-design] body #p-apt .rhNearZero b{font-size:14px!important}
 html[data-design] body #p-apt .rhNearErr span,html[data-design] body #p-apt .rhNearZero span{font-size:12px!important}
@@ -26614,7 +26766,7 @@ html[data-design] body #p-apt .rhNearLoad span{font-size:12.5px!important}
 #rhRadWrap:empty{display:none}
 #rhRadWrap .rhRad{margin:0 0 4px}
 @media(max-height:720px){.rhNCatsRow{padding:5px 0 4px}}
-.rhMapSearch{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #E8DFD8;font-size:12.5px;font-weight:800;color:#243048;box-shadow:0 6px 18px rgba(36,48,72,.22);white-space:nowrap;letter-spacing:-.02em}
+.rhMapSearch{position:absolute;left:50%;top:calc(var(--rhTop,45%) - 52px);transform:translateX(-50%);z-index:6;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #EDE6DF;font-size:12.5px;font-weight:700;color:#243048;box-shadow:0 3px 12px rgba(36,48,72,.16);white-space:nowrap;letter-spacing:-.02em}
 .rhMapSearch[hidden]{display:none}
 .rhVisTog{display:inline-flex;margin:8px 0 0;padding:3px;border-radius:999px;background:#F3EDE8;gap:2px}
 .rhVisTog button{height:32px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:#6B7686;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;letter-spacing:-.02em}
@@ -26637,77 +26789,100 @@ html[data-design] body #p-apt .rhNearLoad span{font-size:12.5px!important}
 .rhVisB.private{background:#F1F3F5;color:#5F6B7A}
 .rhVisB.public{background:#E7F6EE;color:#0B7A4B}
 .t-topL{display:flex;align-items:center;gap:5px;min-width:0}
-.rhRealRev{margin:8px 0 2px;padding:9px 10px 10px;border-radius:16px;background:#FFF8F3;border:1px solid #F6DED1}
-.rhRRHead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.rhRRHead b{font-size:13.5px;font-weight:800;color:#243048}
-.rhRRHead em{font-style:normal;font-size:11.5px;font-weight:800;color:#C9431F}
+.rhRealRev{margin:14px 0 2px;padding:12px 14px 14px;border-radius:16px;background:#FFF9F5;border:1px solid #F7E1D5}
+.rhRRHead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.rhRRHead b{font-size:14px;font-weight:700;color:#243048}
+.rhRRHead em{font-style:normal;font-size:12px;font-weight:700;color:#C9431F}
 .rhRRBadge{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:999px;background:#C9431F;color:#fff;font-size:10px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
-.rhRREmpty{margin:0;padding:2px 0;font-size:12px;font-weight:600;color:#8A94A3}
-.rhRRCard{display:block;width:100%;text-align:left;padding:8px 9px;margin-top:6px;border-radius:12px;background:#fff;border:1px solid #F0E2D9}
+.rhRREmpty{margin:0;padding:2px 0;font-size:12.5px;font-weight:400;color:#94A3B8;line-height:1.5}
+.rhRRCard{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:8px;border-radius:12px;background:#fff;border:1px solid #F3E4DA}
 .rhRRTop{display:flex;align-items:center;gap:5px}
-.rhRRRate{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:#243048}
+.rhRRRate{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:#243048}
 .rhRRRate i{font-style:normal;color:#E08A1E}
-.rhRRAt{margin-left:auto;font-size:10.5px;font-weight:600;color:#8A94A3;white-space:nowrap}
-.rhRRText{margin:5px 0 0;font-size:13px;font-weight:500;color:#243048;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.rhRRMeta{display:block;margin-top:4px;font-size:10.5px;font-weight:600;color:#7C8797}
-.rhExtLab{display:flex;align-items:center;gap:4px;margin:10px 0 0;font-size:11px;font-weight:700;color:#8A94A3}
-.rhExtLab small{font-weight:600}
+.rhRRAt{margin-left:auto;font-size:11.5px;font-weight:400;color:#94A3B8;white-space:nowrap}
+.rhRRText{margin:6px 0 0;font-size:14px;font-weight:400;color:#334155;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rhRRMeta{display:block;margin-top:5px;font-size:12px;font-weight:400;color:#64748B;line-height:1.5}
+.rhExtLab{display:flex;align-items:center;gap:4px;margin:14px 0 0;font-size:12px;font-weight:400;color:#94A3B8}
+.rhExtLab small{font-weight:400}
 @media(max-width:350px){.rhRRBadge{font-size:9.5px;padding:0 6px}.rhRRAt{font-size:10px}.rhRRRate{font-size:11px}.rhRRTop{gap:4px}}
+/* ── v105.584 3단 시트 · 이동 시간 칩 · 내 위치 버튼 ── */
+.rhMyLoc{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 96px);z-index:6;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(36,48,72,.16);display:grid;place-items:center;color:#243048}
+.rhMyLoc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.rhMyLoc.busy{opacity:.55}
+.rhTrip{margin:12px 0 2px;padding:12px 14px;border-radius:16px;background:#F8FAFC;border:1px solid #EEF2F6}
+.rhTripRow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden}
+.rhTripC{display:inline-flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;font-size:13.5px;line-height:1.4;color:#243048}
+.rhTripC em{font-style:normal;font-size:14px;line-height:1}
+.rhTripC b{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.rhTripC i{font-style:normal;font-size:12.5px;font-weight:400;color:#64748B}
+.rhTripC.is-off b,.rhTripC.is-wait b{font-weight:600;color:#94A3B8}
+.rhTripC.is-wait b{font-size:12.5px}
+.rhTripBar{flex:none;width:1px;height:14px;background:#DCE3EA}
+.rhTripNote{margin:6px 0 0;font-size:12px;font-weight:400;color:#64748B;line-height:1.5;word-break:keep-all}
 /* ── v105.582 내 절세·혜택 자동 찾기 (마이정보 안 접는 카드) ── */
 html[data-design] body main #usv .myInfo .benEntry{margin:0;padding:0;border:0;border-top:1px solid #F1EEEA}
-html[data-design] body main #usv .myInfo .benEntry>summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ico ttl go" "ico sub sub";column-gap:10px;row-gap:1px;align-items:center;min-height:66px;padding:10px 2px;margin:0;list-style:none;cursor:pointer}
+html[data-design] body main #usv .myInfo .benEntry>summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ico ttl go" "ico sub sub";column-gap:10px;row-gap:2px;align-items:center;min-height:70px;padding:12px 2px;margin:0;list-style:none;cursor:pointer}
 html[data-design] body main #usv .myInfo .benEntry>summary::-webkit-details-marker{display:none}
 html[data-design] body main #usv .myInfo .benEntry>summary::after{display:none}
 html[data-design] body main #usv .myInfo .benEntry>summary>i{grid-area:ico;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF4EC;color:#A83A16;font-style:normal;align-self:center}
 html[data-design] body main #usv .myInfo .benEntry>summary>i svg{width:20px;height:20px}
-.benTtl{grid-area:ttl;min-width:0;font-size:15px;font-weight:700;line-height:1.45;color:#243048;word-break:keep-all}
-.benSub{grid-area:sub;min-width:0;font-size:13px;font-weight:500;line-height:1.45;color:#667085;word-break:keep-all}
+.benTtl{grid-area:ttl;min-width:0;font-size:16px;font-weight:700;line-height:1.5;color:#243048;word-break:keep-all}
+.benSub{grid-area:sub;min-width:0;font-size:13px;font-weight:400;line-height:1.5;color:#64748B;word-break:keep-all}
 .benSub{display:flex;flex-wrap:wrap;gap:0 8px}.benSub .benOkN,.benSub .benMore{white-space:nowrap}
-.benSub .benOkN{font-style:normal;font-weight:800;color:#A83A16}
-.benGo{grid-area:go;align-self:center;padding:7px 11px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.2}
+.benSub .benOkN{font-style:normal;font-weight:700;color:#A83A16}
+.benGo{grid-area:go;align-self:center;padding:7px 11px;border-radius:999px;background:#FFF1EC;color:#A83A16;font-size:13px;font-weight:700;white-space:nowrap;line-height:1.2}
 .benEntry[open] .benGo{background:#243048;color:#fff}
-.benBody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
-.benTogs{display:flex;flex-wrap:wrap;gap:6px}
-.benTog{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #E6DDD5;background:#fff;color:#5F6B7A;font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1.2}
+/* v105.584 슬림화: 내 조건 접기 · 얇은 글자 탭 · 한 줄 요약 카드(펼치면 장점·주의·계산 설명) */
+.benBody{display:flex;flex-direction:column;gap:12px;padding:2px 0 16px}
+.benCond{border:1px solid #EFECE7;border-radius:14px;background:#fff;overflow:hidden}
+.benCond>summary{display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 14px;margin:0;list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:#334155;line-height:1.5}
+.benCond>summary::-webkit-details-marker{display:none}
+.benCond>summary em{font-style:normal;font-size:12.5px;font-weight:400;color:#A83A16}
+.benCond>summary::after{margin:0 2px 4px auto}
+.benTogs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px}
+.benTog{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid #E9E3DC;background:#fff;color:#475569;font-size:12.5px;font-weight:400;white-space:nowrap;line-height:1.4}
 .benTog::before{content:"";width:15px;height:15px;border-radius:50%;border:1.5px solid #C9C1BA;box-sizing:border-box;flex:none}
-.benTog[aria-pressed=true]{background:#FFF1EC;border-color:#E8552F;color:#A83A16}
+.benTog[aria-pressed=true]{background:#FFF1EC;border-color:#E8552F;color:#A83A16;font-weight:600}
 .benTog[aria-pressed=true]::before{border-color:#C9431F;background:#C9431F;box-shadow:inset 0 0 0 3px #FFF1EC}
-.benChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0;margin:0}
-.benChips::-webkit-scrollbar{display:none}
-.benChip{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid #ECE2DA;background:#fff;font-size:12.5px;font-weight:700;color:#5F6B7A;white-space:nowrap}
-.benChip.on{background:#243048;border-color:#243048;color:#fff;font-weight:800}
-.benCmp,.benNo{border:1px solid #EFE7E1;border-radius:14px;background:#fff;overflow:hidden}
-.benCmp>summary,.benNo>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:10px 12px;margin:0;list-style:none;cursor:pointer;font-size:13px;font-weight:800;color:#243048;line-height:1.35}
+.benTabs{display:flex;align-items:center;gap:24px;padding:0 4px;margin:0;border-bottom:1px solid #EFECE7}
+.benTab{position:relative;flex:none;height:42px;padding:0 2px;font-size:15px;font-weight:400;color:#64748B;line-height:1.5;letter-spacing:-.01em}
+.benTab.on{color:#243048;font-weight:700}
+.benTab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#243048}
+.benCmp,.benNo{border:1px solid #EFECE7;border-radius:14px;background:#fff;overflow:hidden}
+.benCmp>summary,.benNo>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 14px;margin:0;list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:#334155;line-height:1.5}
 .benCmp>summary::-webkit-details-marker,.benNo>summary::-webkit-details-marker{display:none}
-.benCmp>summary::after,.benNo>summary::after{content:"▾";color:#7C8797;font-size:12px;flex:none}
-.benCmp[open]>summary::after,.benNo[open]>summary::after{transform:rotate(180deg)}
-.benCmpG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 10px}
-.benCmpC{min-width:0;background:#FAF7F4;border-radius:12px;padding:8px 7px}
-.benCmpC>b{display:block;font-size:12.5px;font-weight:800;color:#243048;white-space:nowrap}
-.benCmpC>p{margin:5px 0 0;font-size:11px;line-height:1.4;color:#243048;word-break:keep-all}
-.benCmpC>p>span{display:block;font-size:10.5px;font-weight:700;color:#8A94A3;line-height:1.3}
-.benNo>summary{font-size:13px;color:#5F6B7A}
-.benNo>.benList{padding:0 10px 10px}
-.benBasis{margin:0;font-size:11.5px;color:#8A94A3;line-height:1.5;word-break:keep-all}
-.benList{display:flex;flex-direction:column;gap:8px}
-.benEmpty{margin:0;padding:14px 0;font-size:13px;color:#7C8797;text-align:center}
-.benIt{border:1px solid #EFE7E1;border-radius:14px;background:#FAF7F4;padding:11px 12px;min-width:0}
-.benIt.ok{background:#fff;border-color:#F3D6C8;box-shadow:0 2px 10px rgba(36,48,72,.05)}
-.benItT{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.benBdg{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap}
+.benCmp>summary::after,.benNo>summary::after{margin:0 2px 4px 0}
+.benCmpG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.benCmpC{min-width:0;background:#FAF8F5;border-radius:12px;padding:10px 9px}
+.benCmpC>b{display:block;font-size:13px;font-weight:700;color:#243048;white-space:nowrap}
+.benCmpC>p{margin:6px 0 0;font-size:12px;line-height:1.5;color:#334155;word-break:keep-all}
+.benCmpC>p>span{display:block;font-size:11.5px;font-weight:400;color:#94A3B8;line-height:1.4}
+.benNo>summary{font-weight:400;color:#64748B}
+.benNo>.benList{padding:0 12px 12px}
+.benBasis{margin:0;font-size:12px;color:#94A3B8;line-height:1.55;word-break:keep-all}
+.benList{display:flex;flex-direction:column;gap:12px}
+.benEmpty{margin:0;padding:14px 0;font-size:13.5px;color:#64748B;text-align:center}
+.benIt{border:1px solid #EFECE7;border-radius:16px;background:#fff;min-width:0;overflow:hidden}
+.benIt>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;column-gap:10px;min-height:68px;padding:16px;margin:0;list-style:none;cursor:pointer}
+.benIt>summary::-webkit-details-marker{display:none}
+.benIt>summary::after{align-self:center;margin:0 2px 4px 0}
+.benItTxt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.benItName{font-size:16px;font-weight:700;color:#243048;line-height:1.5;letter-spacing:-.015em;word-break:keep-all}
+.benItMax{font-size:13px;font-weight:400;color:#64748B;line-height:1.5;word-break:keep-all}
+.benItMax .benDl{font-style:normal;font-weight:600;color:#B62638}
+.benBdg{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.4;white-space:nowrap;align-self:center}
 .benBdg.ok{background:#E7F6EE;color:#0B7A4B}
 .benBdg.check{background:#FFF2D9;color:#9A5B00}
 .benBdg.need{background:#EAF1FE;color:#2455B8}
 .benBdg.no{background:#F1EEE9;color:#6B6577}
-.benDl{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;background:#FDECEA;color:#B62638;white-space:nowrap}
-.benCat{margin-left:auto;font-size:11.5px;font-weight:700;color:#8A94A3;white-space:nowrap}
-.benIt>h4{margin:6px 0 0;font-size:15px;font-weight:800;color:#243048;line-height:1.35;word-break:keep-all}
-.benMax{margin:3px 0 0;font-size:14px;font-weight:800;color:#A83A16;line-height:1.4;word-break:keep-all}
-.benIt.no .benMax,.benIt.need .benMax{color:#3D4A5C}
-.benWhy{margin:4px 0 0;font-size:12.5px;font-weight:600;color:#5F6B7A;line-height:1.45;word-break:keep-all}
-.benLn{margin:5px 0 0;font-size:12.5px;color:#333D4D;line-height:1.5;word-break:keep-all}
-.benLn>b{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:5px;font-size:11px;font-weight:800;background:#EAF1F6;color:#3D5A73;vertical-align:1px}
-.benLn.warn>b{background:#FDECEA;color:#B62638}
-.benDisc{margin:0;padding-top:2px;font-size:11.5px;color:#8A94A3;line-height:1.5;word-break:keep-all}
-@media(max-width:350px){html[data-design] body main #usv .myInfo .benEntry>summary{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"ico ttl ttl" "sub sub go";column-gap:8px}html[data-design] body main #usv .myInfo .benEntry>summary>i{width:36px;height:36px}.benGo{padding:6px 9px;font-size:12px}.benTtl{font-size:14px}.benSub{font-size:12.5px}.benChips{flex-wrap:wrap;overflow-x:visible}.benChip{height:32px;padding:0 11px;font-size:12px}.benCmpG{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:120px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.benCmpG::-webkit-scrollbar{display:none}.benCmpC{scroll-snap-align:start}.benCmpC>p{font-size:11px}}
+.benChev{display:none}
+.benIt.no{background:#FCFBF9}
+.benIt.no .benItName{color:#64748B}
+.benMore{display:flex;flex-direction:column;gap:9px;margin:0 16px;padding:14px 0 16px;border-top:1px solid #F1EEE9}
+.benWhy{margin:0;font-size:13.5px;font-weight:400;color:#475569;line-height:1.55;word-break:keep-all}
+.benLn{margin:0;font-size:13.5px;color:#475569;line-height:1.55;word-break:keep-all}
+.benLn>b{display:inline-block;margin-right:6px;font-size:12.5px;font-weight:600;color:#64748B}
+.benLn.warn>b{color:#B62638}
+.benDisc{margin:0;padding-top:2px;font-size:12px;color:#94A3B8;line-height:1.55;word-break:keep-all}
+@media(max-width:350px){html[data-design] body main #usv .myInfo .benEntry>summary{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"ico ttl ttl" "sub sub go";column-gap:8px}html[data-design] body main #usv .myInfo .benEntry>summary>i{width:36px;height:36px}.benGo{padding:6px 9px;font-size:12px}.benTtl{font-size:15.5px}.benSub{font-size:12.5px}.benTabs{gap:18px}.benTab{font-size:14.5px}.benCmpG{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:120px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.benCmpG::-webkit-scrollbar{display:none}.benCmpC{scroll-snap-align:start}.benIt>summary{padding:14px 14px;column-gap:8px}.benMore{margin:0 14px}.benItName{font-size:15.5px}}
 </style>
