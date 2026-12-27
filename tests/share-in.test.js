@@ -82,3 +82,11 @@ test('영상 단추: 누르기 전에는 재생 창이 없고, 주소는 안전�
 test('개인정보 안내에 영상을 불러오는 곳을 두 글 모두 똑같이 적는다', () => {
   const m = /기록에 담은 영상은 재생을 누를 때만[^<]*/; A.equal(html.match(m)[0], read('privacy.html').match(m)[0]);
 });
+
+test('저장할 링크에서 로그인 열쇠와 추적 값을 뗀다', () => {
+  const S = require('../app/share-in.js');
+  assertUrl('https://example.com/a?access_token=abc&x=1#k', 'https://example.com/a?x=1#k');
+  assertUrl('https://example.com/a?id=3#access_token=abc', 'https://example.com/a?id=3');
+  assertUrl('https://map.naver.com/p/entry/place/1?utm_source=x&c=15', 'https://map.naver.com/p/entry/place/1?c=15');
+  function assertUrl(from, to) { require('node:assert/strict').equal(S.readShare({ text: from }).url, to); }
+});

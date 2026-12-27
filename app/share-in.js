@@ -18,6 +18,9 @@
     if (!m) return null;
     try {
       const u = new URL(m[0].replace(/[)\],.;!?]+$/, ''));
+      // 상대에게 보일 링크라, 로그인 열쇠나 추적 값은 떼고 남긴다.
+      for (const k of [...u.searchParams.keys()]) if (/token|secret|passw|session|^auth|signature|^utm_|^(fbclid|gclid|igsh|igshid)$/i.test(k)) u.searchParams.delete(k);
+      if (/(token|secret|session|passw)[^=]*=/i.test(u.hash)) u.hash = '';
       return u.href.length <= 500 && !u.username && !u.password ? u : null;
     } catch { return null; }
   }

@@ -229,3 +229,11 @@ test('판 번호: sw.js · index.html 일치', () => {
   A.ok(/^v\d+\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));
   A.equal(html.match(/const BUILD='([^']+)'/)[1], sw.match(/const V='(v\d+\.\d+)\./)[1], '두 파일의 판 번호가 같다');
 });
+
+test('장소 번호가 다르면 이름이 같아도 다른 곳으로 센다', () => {
+  const R = require('../app/record-hub.js'), eq = require('node:assert/strict').equal;
+  const a = { id: 'a', at: 1, place: '1111111', alias: '같은 이름' }, b = { id: 'b', at: 2, place: '2222222', alias: '같은 이름', vis: 'public' }, c = { id: 'c', at: 3, alias: '같은 이름' };
+  eq(R.placeVisits([a, b], { id: '1111111', name: '같은 이름' }).length, 1);
+  eq(R.publicReviews([a, b], { id: '1111111', name: '같은 이름' }).length, 0);
+  eq(R.placeVisits([a, c], { id: '1111111', name: '같은 이름' }).length, 2);
+});
