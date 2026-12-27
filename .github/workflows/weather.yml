@@ -15,6 +15,10 @@ jobs:
   weather:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # 깃허브의 어떤 컴퓨터에서는 기상청 자료 서버에 닿지 않는다. 한 대씩 차례로 맡기고, 한 대가 받으면 나머지는 바로 끝난다.
+    strategy:
+      max-parallel: 1
+      matrix: {turn: [1, 2, 3, 4, 5, 6, 7, 8]}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -25,7 +29,8 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 auto/media/weather.py /tmp/weather.json
+          git -c http.extraheader= fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" weather 2>/dev/null && git show FETCH_HEAD:weather.json > /tmp/old.json || true
+          python3 auto/media/weather.py /tmp/weather.json /tmp/old.json
           [ -s /tmp/weather.json ] || exit 0
           mkdir /tmp/w && cd /tmp/w && git init -q -b weather && mv /tmp/weather.json .
           git remote add origin "https://github.com/$GITHUB_REPOSITORY"

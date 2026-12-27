@@ -17,8 +17,12 @@ class T(unittest.TestCase):
         self.assertEqual(W.read(L),{'2026122721':[-3,4,3,60]})
     def test_points_and_build(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d)/'375_1269.json').write_text(json.dumps([[1,'a',37.5714,126.9658,'food',1,''],[2,'b',37.572,126.966,'food',1,''],[3,'c',37.7,126.8,'food',1,'']]))
+            (Path(d)/'375_1269.json').write_text(json.dumps([[1,'a',37.5714,126.9658,'food',1,''],[2,'b',37.572,126.966,'food',1,''],[3,'c',37.7,126.8,'date',1,''],[4,'d',37.7,126.8,'date',1,''],[5,'e',37.7,126.8,'date',1,'']]))
             self.assertEqual(W.points(Path(d)),{'150_507':(60,127)})
         doc=W.build({'a':{'2026122721':[1,1,0,0],'2027010100':[1,1,0,0]},'b':{'2026122800':[2,3,1,60]}},at('2026-12-27T20:00:00'))
         self.assertEqual(doc['hours'],['2026122721','2026122800']);self.assertEqual(doc['cells'],{'a':[[1,1,0,0],None],'b':[None,[2,3,1,60]]})
+    def test_had(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'o';self.assertFalse(W.had(f,at('2026-12-27T20:00:00')));f.write_text('{"at":"2026-12-27T20:00:00+09:00"}')
+            self.assertTrue(W.had(f,at('2026-12-27T20:00:00')));self.assertFalse(W.had(f,at('2026-12-27T23:00:00')))
 if __name__=='__main__':unittest.main()

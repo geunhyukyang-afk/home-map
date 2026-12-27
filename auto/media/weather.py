@@ -21,14 +21,15 @@ def grid(lat,lng):
     return int(ra*math.sin(t)+43+.5),int(ro-ra*math.cos(t)+136+.5)
 
 def points(tour=TOUR):
-    """칸마다 갈 곳이 몰린 자리 하나. 산꼭대기나 바다 한가운데의 날씨를 쓰지 않으려고 가운데 값에 가장 가까운 실제 장소를 고른다."""
+    """칸마다 갈 곳이 몰린 자리 하나. 산꼭대기나 바다 한가운데의 날씨를 쓰지 않으려고, 밥집과 카페가 있으면 그것만으로 가운데 값을 내고 거기에 가장 가까운 실제 장소를 고른다."""
     C={}
     for f in sorted(tour.glob('*_*.json')):
-        for r in json.loads(f.read_text()):C.setdefault(cell(r[2],r[3]),[]).append((r[2],r[3]))
+        for r in json.loads(f.read_text()):C.setdefault(cell(r[2],r[3]),[]).append((r[2],r[3],r[4]!='date'))
     out={}
     for k,L in C.items():
+        L=[x for x in L if x[2]] or L
         m=[statistics.median(x[i] for x in L) for i in(0,1)]
-        out[k]=grid(*min(L,key=lambda x:(x[0]-m[0])**2+(x[1]-m[1])**2))
+        out[k]=grid(*min(L,key=lambda x:(x[0]-m[0])**2+(x[1]-m[1])**2)[:2])
     if not out or len(out)>MAX_CELLS:raise RuntimeError(f'칸 수가 예상과 다름({len(out)})')
     return out
 
@@ -68,13 +69,19 @@ def build(got,at):
     end=(at+timedelta(days=DAYS)).strftime('%Y%m%d%H');hours=sorted({h for v in got.values() for h in v if h<=end})
     return dict(at=at.isoformat(),source='기상청 단기예보',license='공공누리 1유형',url='https://www.data.go.kr/data/15084084/openapi.do',hours=hours,cells={k:[v.get(h) for h in hours] for k,v in sorted(got.items())})
 
-def main(out):
+def had(old,at):
+    try:return json.loads(Path(old).read_text())['at']==at.isoformat()
+    except (OSError,ValueError,KeyError,TypeError):return False
+
+def main(out,old=''):
     key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
     if not key:return print('열쇠가 없어 건너뜀')
-    P=points();at=base(datetime.now(KST));got,bad={},{}
+    at=base(datetime.now(KST));got,bad={},{}
+    if had(old,at):return print('이 발표는 이미 받아 건너뜀')
+    P=points()
     try:
         # 하나를 먼저 물어, 서버에 닿지 않거나 신청이 안 된 날에는 거기서 멈춘다.
-        k0=next(iter(P));got[k0]=ask(key,at,P[k0])
+        k0=next(iter(P));got[k0]=ask(key,at,P[k0],1)
         def one(k):
             try:return k,ask(key,at,P[k]),''
             except ConnectionError as e:return k,None,str(e)
@@ -87,4 +94,4 @@ def main(out):
     doc=build(got,at);Path(out).write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')))
     print('발표',doc['at'],'· 칸',len(got),'/',len(P),'· 때',len(doc['hours']),'·',Path(out).stat().st_size,'바이트',bad or '')
 
-if __name__=='__main__':main(sys.argv[1])
+if __name__=='__main__':main(*sys.argv[1:3])
