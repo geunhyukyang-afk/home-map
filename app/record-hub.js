@@ -282,20 +282,54 @@
       return { key, label: dayLabel(key, today), items: items.map((r, i) => ({ rec: r, no: i + 1 })) };
     });
   }
-  function placeKey(rec) {
+  // ── v105.588 방문 순번: 같은 장소를 가리키는 키 ──
+  // 카카오 장소 번호(place) → 네이버 장소 번호(np) → 좌표+이름 정규화 → 이름 정규화(공백제거·소문자) → 좌표 → 집(item) → 기록 id
+  function visitKey(rec) {
     const r = rec || {};
     if (r.place && /^\d{3,15}$/.test(String(r.place))) return 'p:' + r.place;
     if (r.np && /^\d{5,20}$/.test(String(r.np))) return 'n:' + r.np;
-    const t = str(r.pn) || str(r.alias) || str(r.hn);
-    if (t) return 't:' + t.replace(/\s+/g, '').toLowerCase();
+    const name = normPlaceName(str(r.pn) || str(r.alias) || str(r.hn));
+    const la = num(r.lat), ln = num(r.lng), co = inKorea(la, ln);
+    if (name && co) return 'c:' + la.toFixed(3) + ',' + ln.toFixed(3) + ':' + name;
+    if (name) return 't:' + name;
+    if (co) return 'l:' + la.toFixed(3) + ',' + ln.toFixed(3);
     if (r.item && r.item !== 'us') return 'i:' + r.item;
-    return 'u:' + (r.id || Math.random());
+    return 'u:' + (r.id == null ? '' : String(r.id));
+  }
+  function placeKey(rec) { return visitKey(rec); }
+  // 같은 시각이면 기록 id로 안정 정렬해, 목록 순서가 달라져도 순번이 흔들리지 않는다.
+  function timeOrder(a, b) {
+    return (+a.at || 0) - (+b.at || 0) || String(a.id == null ? '' : a.id).localeCompare(String(b.id == null ? '' : b.id));
+  }
+  // 직전 방문일과의 날짜 차이(한국 날짜 기준). 같은 날 재방문이면 0.
+  function revisitGap(prevAt, at) {
+    if (prevAt == null || at == null) return 0;
+    const d = dateNum(kstDate(at)) - dateNum(kstDate(prevAt));
+    return Number.isFinite(d) && d > 0 ? d : 0;
+  }
+  // 기록 id → { no: 이 장소 몇 번째 방문, total: 이 장소 총 방문 수, gap: 직전 방문과 날짜 차이, firstAt: 첫 방문 시각, prevAt: 직전 방문 시각 }
+  // 기록을 지우거나 더하거나 날짜를 고치면 부를 때마다 새로 계산된다(따로 저장하지 않는다).
+  function visitOrdMap(records) {
+    const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object');
+    const sorted = list.slice().sort(timeOrder);
+    const totals = new Map(), firstAt = new Map();
+    for (const r of sorted) {
+      const k = visitKey(r);
+      totals.set(k, (totals.get(k) || 0) + 1);
+      if (!firstAt.has(k)) firstAt.set(k, +r.at || 0);
+    }
+    const seen = new Map(), lastAt = new Map(), out = new Map();
+    for (const r of sorted) {
+      const k = visitKey(r), at = +r.at || 0, n = (seen.get(k) || 0) + 1;
+      const prev = n > 1 ? lastAt.get(k) : null;
+      seen.set(k, n); lastAt.set(k, at);
+      if (r.id != null) out.set(r.id, { no: n, total: totals.get(k), gap: n > 1 ? revisitGap(prev, at) : 0, firstAt: firstAt.get(k), prevAt: prev });
+    }
+    return out;
   }
   function visitNumbers(records) {
-    const out = new Map(), seen = new Map();
-    for (const r of (records || []).slice().sort((a, b) => (+a.at || 0) - (+b.at || 0))) {
-      const k = placeKey(r), n = (seen.get(k) || 0) + 1; seen.set(k, n); out.set(r.id, n);
-    }
+    const out = new Map();
+    for (const [id, v] of visitOrdMap(records)) out.set(id, v.no);
     return out;
   }
   // 서버에 남겨도 되는 장소 값만 고른다. 카카오 검색 결과의 이름, 주소, 좌표, 분류는 저장할 수 없다
@@ -579,35 +613,153 @@
   function normPlaceName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
   // 공개로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같으면 그 장소의 '우리터 실후기'다.
   function publicReviews(records, place) {
+    return placeVisits(records, place).filter(r => visOf(r) === VIS_PUBLIC).reverse();
+  }
+  // 장소 하나에 남긴 기록을 시간순으로 모은다(공개 범위와 상관없이 장소 번호가 같거나 이름이 같으면 같은 곳).
+  function placeVisits(records, place) {
     const p = place || {};
     const pid = /^\d{3,15}$/.test(String(p.id || '')) ? String(p.id) : '';
     const pn = normPlaceName(p.name || p.n || '');
     if (!pid && !pn) return [];
     const out = [];
     for (const r of (records || [])) {
-      if (!r || visOf(r) !== VIS_PUBLIC) continue;
+      if (!r) continue;
       const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
       const rn = normPlaceName(str(r.pn) || str(r.alias));
       if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) out.push(r);
     }
-    return out.sort((a, b) => (+b.at || 0) - (+a.at || 0));
+    return out.sort(timeOrder);
   }
   // v105.584 다녀간 곳 표시: 공개 범위와 상관없이 실제 기록 중 장소 번호가 같거나 이름이 같은 기록을 찾는다(가장 최근 것).
   function visitedPlace(records, place) {
-    const p = place || {};
-    const pid = /^\d{3,15}$/.test(String(p.id || '')) ? String(p.id) : '';
-    const pn = normPlaceName(p.name || p.n || '');
-    if (!pid && !pn) return null;
-    let hit = null;
-    for (const r of (records || [])) {
-      if (!r) continue;
-      const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
-      const rn = normPlaceName(str(r.pn) || str(r.alias));
-      if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) {
-        if (!hit || (+r.at || 0) > (+hit.at || 0)) hit = r;
+    const list = placeVisits(records, place);
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  // ── v105.588 상세 창: 세게 문장 1줄(첫 방문 / 두 번째 방문, 또 왔어 / N번째 방문, 이젠 우리 단골집) ──
+  const KO_ORD_ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+  const KO_ORD_TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
+  function koOrdinal(n) {
+    n = Math.floor(+n || 0);
+    if (n <= 0) return '';
+    if (n === 1) return '첫';
+    if (n > 99) return String(n);
+    if (n < 10) return KO_ORD_ONES[n];
+    const t = Math.floor(n / 10), o = n % 10;
+    if (!o) return n === 20 ? '스무' : KO_ORD_TENS[t];
+    return (t === 1 ? '열' : KO_ORD_TENS[t]) + KO_ORD_ONES[o];
+  }
+  function visitHero(total) {
+    const t = Math.floor(+total || 0);
+    if (t <= 0) return '';
+    if (t === 1) return '첫 방문';
+    if (t === 2) return '두 번째 방문, 또 왔어';
+    return koOrdinal(t) + ' 번째 방문, 이젠 우리 단골집';
+  }
+  // WMO 날씨 번호 → 맑음(clear)·흐림(cloudy)·비(rain)·눈(snow). 모르는 값은 지어내지 않고 빈 값.
+  function weatherKind(code) {
+    if (code === null || code === undefined || code === '') return '';
+    const c = +code;
+    if (!Number.isFinite(c)) return '';
+    if (c === 0 || c === 1) return 'clear';
+    if (c === 2 || c === 3 || c === 45 || c === 48) return 'cloudy';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || (c >= 95 && c <= 99)) return 'rain';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    return '';
+  }
+  const WEATHER_NAME = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈' };
+  const WEATHER_PHRASE = { clear: '맑았어', cloudy: '흐렸어', rain: '비가 왔어', snow: '눈이 왔어' };
+  function weatherName(kind) { return WEATHER_NAME[kind] || ''; }
+  // Open-Meteo daily 응답에서 날짜 하나를 { c, t }로. 그날 값이 없거나 모르는 번호면 null(지어내지 않음).
+  function weatherFromDaily(daily, day) {
+    if (!daily || !Array.isArray(daily.time)) return null;
+    const i = daily.time.indexOf(day);
+    if (i < 0) return null;
+    const c = weatherKind(daily.weather_code ? daily.weather_code[i] : null);
+    if (!c) return null;
+    const pick = a => { const v = a == null || a === '' ? null : num(a); return v == null || !Number.isFinite(v) ? null : v; };
+    const mean = pick(daily.temperature_2m_mean ? daily.temperature_2m_mean[i] : null);
+    const mx = pick(daily.temperature_2m_max ? daily.temperature_2m_max[i] : null);
+    const mn = pick(daily.temperature_2m_min ? daily.temperature_2m_min[i] : null);
+    const t = mean != null ? mean : (mx != null && mn != null ? (mx + mn) / 2 : null);
+    return { c, t: t != null ? Math.round(t) : null };
+  }
+  // 첫 방문일 + 그날 날씨 한 문장. 날짜가 없으면 빈 값. 날씨가 없으면 날짜만(가짜 날씨 0건).
+  // 예: '4월 12일 처음 왔고, 그날은 맑았어 · 18°' / '4월 12일 처음 왔어'
+  function firstVisitLine(firstAt, weather) {
+    const at = +firstAt || 0;
+    if (!(at > 0)) return '';
+    const day = kstDate(at), p = day.split('-').map(Number);
+    const head = p[1] + '월 ' + p[2] + '일';
+    const w = weather && typeof weather === 'object' ? weather[day] : null;
+    const kind = w && WEATHER_PHRASE[w.c] ? w.c : '';
+    if (!kind) return head + ' 처음 왔어';
+    const t = w.t != null && Number.isFinite(+w.t) ? Math.round(+w.t) : null;
+    return head + ' 처음 왔고, 그날은 ' + WEATHER_PHRASE[kind] + (t != null ? ' · ' + t + '°' : '');
+  }
+  // 기록의 동네 이름: 주소(area·pa)에서 읍·면·동 → 없으면 시·군·구. 없으면 빈 값(동네 순번 숨김).
+  function areaNameOf(rec) {
+    const r = rec || {};
+    const raw = [str(r.area), str(r.pa), str(r.addr)].filter(Boolean).join(' ');
+    if (!raw) return '';
+    const toks = raw.replace(/[,()]/g, ' ').split(/\s+/).filter(Boolean);
+    const pick = re => {
+      for (let i = toks.length - 1; i >= 0; i--) {
+        const t = toks[i];
+        if (t.length <= 8 && re.test(t)) return t;
       }
+      return '';
+    };
+    const dong = pick(/(?:읍|면|동)$/);
+    if (dong) return dong.slice(0, 16);
+    const gu = pick(/(?:시|군|구)$/);
+    return gu ? gu.slice(0, 16) : '';
+  }
+  // 기록 id → { no: 이 동네 몇 번째 기록, total: 이 동네 총 기록 수, area: 동네 이름 } (동네 이름이 있는 기록만)
+  function areaOrdMap(records) {
+    const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object');
+    const sorted = list.slice().sort(timeOrder);
+    const totals = new Map();
+    for (const r of sorted) { const a = areaNameOf(r); if (a) totals.set(a, (totals.get(a) || 0) + 1); }
+    const seen = new Map(), out = new Map();
+    for (const r of sorted) {
+      const a = areaNameOf(r); if (!a) continue;
+      const n = (seen.get(a) || 0) + 1; seen.set(a, n);
+      if (r.id != null) out.set(r.id, { no: n, total: totals.get(a), area: a });
     }
-    return hit;
+    return out;
+  }
+  // 사귄 날이 실제로 입력돼 있을 때만: 그 기록을 남긴 날이 사귄 지 며칠째인지. 이전이면 빈 값.
+  function loveDayLabel(at, love) {
+    const l = typeof love === 'string' ? love.trim() : '';
+    if (!parseDate(l) || at == null) return '';
+    const d = kstDate(at);
+    if (!parseDate(d)) return '';
+    const n = dateNum(d) - dateNum(l) + 1;
+    if (!(n >= 1)) return '';
+    return '사귄 지 ' + fmtNum(n) + '일째';
+  }
+  // 상세 창 하나에 필요한 방문 정보를 한번에: hero(큰 문장) · firstLine(첫 방문 + 날씨) · aux(사귄 지 · 동네 순번) · listLabel(목록용 'N번째 방문')
+  function visitMeta(rec, records, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const r = rec || {}, list = Array.isArray(records) ? records : [];
+    const vm = r.id != null ? visitOrdMap(list).get(r.id) : null;
+    const no = vm ? vm.no : 1, total = vm ? vm.total : 1, gap = vm ? vm.gap : 0;
+    const firstAt = vm ? vm.firstAt : (+r.at || 0);
+    const am = r.id != null ? areaOrdMap(list).get(r.id) : null;
+    const areaNo = am ? am.no : 0, areaName = am ? am.area : '';
+    const love = loveDayLabel(r.at, o.love);
+    const areaOrdLabel = areaNo >= 2 ? areaName + ' ' + areaNo + '번째 기록' : '';
+    return {
+      no, total, gap, firstAt, areaNo, areaName,
+      hero: visitHero(total),
+      firstLine: firstVisitLine(firstAt, o.weather),
+      loveLabel: love,
+      areaOrdLabel,
+      aux: [love, areaOrdLabel].filter(Boolean).join(' · '),
+      visitLabel: no > 1 ? no + '번째 방문' : '첫 방문',
+      listLabel: no > 1 ? no + '번째 방문' : ''
+    };
   }
 
   return {
@@ -615,7 +767,9 @@
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
-    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace,
+    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
+    visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
+    weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
