@@ -10,6 +10,6 @@ test('주차비 폭은 합계에 섞지 않고 바로 옆에 따로 적는다',(
 });
 test('이름만 관광지인 곳은 사진 줄에서도 권하지 않는다',()=>{A.ok(!B.fun({name:'마음상담센터'}));A.ok(B.fun({name:'북촌전망대'}));A.equal(html.split('.filter(window.DateBudget?.fun||Boolean)').length,4)});
 test('메인에는 조건을 한 줄로 두고 네 가지는 한 창에 모은다',()=>{
- A.ok(html.includes("dbHTML(TK)+dSetHTML(TK,C)+'<ol"));A.ok(html.includes("dbBud()+dWayHTML(C)+'$1'"));
+ A.ok(html.includes("dbHTML(TK)+(dcMine()?'':dWetHTML())+dSetHTML(TK,C)+'<ol"));A.ok(html.includes("dbBud()+dWayHTML(C)+'$1'"));
  A.ok(html.includes("x.querySelector('b u').textContent=i+1")&&html.includes("<b><u>'+(i+1)"),'끌어 옮기면 번호가 따라간다');
 });

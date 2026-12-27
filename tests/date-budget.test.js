@@ -62,7 +62,7 @@ test('착한가격업소는 이름과 길 이름, 번호가 모두 같을 때만
  assert.equal(B.good({name:'바다식당',road:'서울 중구 세종대로 11'},L),L[0]);assert.equal(B.good({name:'바다식당',road:'서울 중구 세종대로 12'},L),null);assert.equal(B.good({name:'바다',road:'서울 중구 세종대로 11'},L),null);
  assert.equal(B.road('서울 강북구 도봉로65길 29 (미아동) 1층'),'도봉로65길 29');assert.equal(B.road('서울 중구 세종대로 11-2'),'세종대로 11-2');assert.equal(B.road(''),'');
 });
-test('돈은 읽기 쉽게 적는다',()=>{assert.equal(B.span(78000,99800),'7만 8천~10만 원');assert.equal(B.span(6000,7800),'6,000~8,000원');assert.equal(B.span(0,0),'0원');assert.equal(B.span(3000,3000),'3,000원')});
+test('돈은 읽기 쉽게 적는다',()=>{assert.equal(B.span(78000,99800),'78,000~100,000원');assert.equal(B.span(6000,7800),'6,000~8,000원');assert.equal(B.span(0,0),'0원');assert.equal(B.span(3000,3000),'3,000원')});
 test('값의 폭은 근거로 삼은 평균을 감싼다',()=>{for(const m of Object.values(B.MEAL)){const v=m.of.map(k=>B.AVG.menu[k]);assert.ok(m.lo<=Math.min(...v)&&m.hi>=Math.max(...v),m.say)}});
 test('받아 둔 입장료, 여는 시간, 차림 값을 맞는 장소에만 붙인다',()=>{
  const spots={food:[{id:'1',name:'바다식당',road:'서울 중구 세종대로 11',...at(0)},{id:'2',name:'산식당',road:'서울 중구 세종대로 11',...at(0)}],cafe:[],date:[{id:'t7',name:'미술관',...at(1)},{id:'99',name:'박물관',...at(2)},{id:'98',name:'박물관',...at(9)}]};
