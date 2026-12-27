@@ -22,10 +22,10 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   A.equal(center.includes("name:p.sg?g[0]:p.sd"), false);
   // 없으면 '어디서 만날까요? [내 위치] [동네 고르기]'
   const dlg = cut('function dAreaDialog(at){', 'let DAREA_SD=');
-  A.ok(html.includes('function dCard(){') && html.includes('<div class="dNeed"><b>어디서 만날까요?</b>'));
+  A.ok(html.includes('function dCard(){'));
   A.ok(html.includes('data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button>'));
-  // 주변 탐색도 중심이 없으면 같은 안내
-  A.ok(html.includes('어디서 만날까요?'));
+  // 지도는 고르라고 막지 않는다(근혁 님 2026-12-27 18:54). 서울시청 둘레를 펴고 그 이름을 적는다
+  A.ok(html.includes("src:'start',name:'서울시청'"));
   // 내 위치는 누를 때만 묻는다
   A.ok(html.includes("if(b.hasAttribute('data-dloc')){"));
   A.equal(dlg.includes('getCurrentPosition'), false, '동네 고르기는 위치를 묻지 않는다');
