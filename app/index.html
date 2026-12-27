@@ -1901,7 +1901,7 @@ window.hcSafeSnap=s=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
+<script src="rules.js"></script><script src="faq.js"></script><script src="open-feed.js"></script><script src="shop-info.js"></script><script src="carry.js"></script><script src="keep.js"></script><script src="keep-ui.js"></script><script src="draft-keep.js"></script><script src="terms.js"></script><script>window.X_q??=()=>'';window.X_qFor??=()=>'';window.X_tail??=s=>s</script><script src="loan.js"></script><script src="buy-fee.js"></script><script src="wish.js"></script><script src="deal.js"></script><script src="home-facts.js"></script><script src="apply-facts.js"></script><script src="pick.js"></script><script src="compare.js"></script><script src="town.js"></script><script src="trip.js"></script><script src="record-hub.js"></script><script src="share-in.js"></script><script src="shop-photos.js"></script><script src="weather-food.js"></script><script src="meal.js"></script><script src="date-media.js"></script><script src="date-budget.js"></script><script src="benefits.js"></script><script src="insurance.js"></script><script src="sub-score.js"></script>
 <script defer src="tax.js"></script>
 <script defer src="tax-ui.js"></script>
 <script defer src="deed.js"></script>
@@ -14239,7 +14239,7 @@ const NOTI=[['26.12.24','인구감소지역 집은 생애최초 취득세 감면
 // 바뀐 내용 기록은 관리자에게만 보인다(근혁 님 2026-12-25: 고객에게 보일 필요 없는 것은 내보이지 않는다).
 const newsHTML=()=>!(typeof isAdmin!=='undefined'&&isAdmin)?'':`<details class="newsTail" data-k="hp-n"${OPEN.has('hp-n')?' open':''}><summary>새로 바뀐 것 ${day4(NOTI[0][0])}</summary>${NOTI.map(x=>`<p class="nt"><b>${day4(x[0])}</b> ${esc(x[1])}</p>`).join('')}</details>`;
 function helpHTML(){const d=(k,t,v,b)=>`<details class="more" data-k="hp-${k}"${OPEN.has('hp-'+k)?' open':''}><summary>${t}${v?` <span class="sbd">${v}</span>`:''}</summary><div class="mb">${b}</div></details>`;
-  return `<button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>${d('f','자주 묻는 질문',FAQ.length+'개',FAQ.map(x=>`<p style="margin:12px 0 2px;font-weight:700">${esc(x[0])}</p><p class="nt" style="margin:0">${esc(x[1])}</p>`).join(''))}<button type="button" class="myr" data-hp="send"><span>앱 주소 보내기</span><b>›</b></button>`}
+  return `<button type="button" class="myr" id="supportMenu" data-hub="support">${hubIcon("help")}<span>문의와 답변</span><b>›</b></button>${d('f','자주 묻는 질문',FAQ.length+'개',FAQ.map(x=>`<p style="margin:12px 0 2px;font-weight:700">${esc(x[0])}</p><p class="nt" style="margin:0">${esc(x[1])}</p>`).join(''))}<button type="button" class="myr" data-hp="send"><span>앱 주소 보내기</span><b>›</b></button>${window.ShopInfo?.ON?`<a class="myr" href="shop/" style="text-decoration:none;color:inherit"><span>가게 사장님 로그인</span><b>›</b></a>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;if(k==='ask'||k==='ad'){window.openSupport();if(k==='ad')setTimeout(()=>{const t=document.getElementById('rqi');if(t&&!t.value){t.value='[광고·제휴 문의] ';t.focus()}},200)}else if(k==='term'){const d=[...document.querySelectorAll('.ftr details')].find(x=>x.querySelector('summary').textContent==='이용약관');if(d)openLegal(d)}else if(k==='send'){shareText('우리터 · 데이트부터 집까지\n'+new URL('./',location.href).href)}});
 // 갱신이 멈추면 숨기지 않고 알린다. 날짜가 없는 자료는 자동 갱신 전 자료다.
 // 화면에 적는 날짜는 네 자리 연도로 쓴다. 저장한 값(26.12.23)은 그대로 둔다.
@@ -17353,6 +17353,14 @@ function plInfo(x){
  },{location:new window.kakao.maps.LatLng(x.lat,x.lng),radius:300,size:5})).catch(()=>plAsk.delete(key))
 }
 // 사진보다 먼저 보이는 줄: 주소와 전화번호, 그리고 할 수 있는 일을 한 줄로. 넘치면 옆으로 민다.
+// 사장님이 등록한 가게 정보(shop-info.js). 꺼져 있거나 로그인 전이면 아무것도 부르지 않는다.
+let SIREAD=null;
+const siOn=()=>!!window.ShopInfo?.ON,siSlot=x=>{
+ if(!siOn()||!me||!db||window.hcGuest?.()||!ShopInfo.PID.test(x.id||''))return '';
+ if(!$('siCss')){const c=document.createElement('style');c.id='siCss';c.textContent=ShopInfo.CSS;document.head.append(c)}
+ SIREAD||=ShopInfo.reader(p=>db.doc(p.replace(/^pub\//,'meta/')).get().then(s=>s.exists?s.data():null));
+ setTimeout(()=>ShopInfo.fill(document,SIREAD),0);return '<div data-shopinfo="'+esc(x.id)+'"></div>'
+};
 function plActs(x,ph){
  const go=x.lat!=null?'https://map.kakao.com/link/to/'+encodeURIComponent(String(x.name||'장소').replace(/[,/]/g,' ').slice(0,60))+','+x.lat+','+x.lng:'';
  return (x.addr||x.phone?'<p class="plAd">'+esc([x.name==='찍은 자리'?'':x.addr,x.phone].filter(Boolean).join(' · '))+'</p>':'')+
@@ -17368,14 +17376,14 @@ function rhNearDetail(x){
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
    '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?' <span class="rhNVisited">★ 다녀옴</span>':'')+'</p>'+
-   plActs(x,ph)+plShots(x)+plSlot(x)+rhPlaceVisitHead(pv)+
+   plActs(x,ph)+siSlot(x)+plShots(x)+plSlot(x)+rhPlaceVisitHead(pv)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
    (x.dist?'<p class="rhExtLab">장소 정보'+(x.tour?'':' <small>· 카카오맵 기준</small>')+'</p>':'')+
    '<div class="rhInfo">'+
     (x.dist?'<div class="rhInfoR"><span class="rhInfoK">직선거리</span><b class="rhInfoV">'+esc(rhCenterLabel())+'에서 '+esc(RH.fmtDist(x.dist))+'</b></div>':'')+
    '</div>'+
-   '<div class="mMore">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵'+(/^\d/.test(x.id)?' 사진·후기':'에서 보기')+' ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button></div>'+
+   '<div class="mMore">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵'+(/^\d/.test(x.id)?' 사진·후기':'에서 보기')+' ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집 보기 ›</button>'+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a href="shop/">사장님이세요?</a>':'')+'</div>'+
   '</div></article>';
 }
 // 목록은 화면에 보이는 앞쪽 카드부터 그리고, 나머지는 바로 다음 한가한 때에 이어 붙인다. 내려 보던 중이면 자리가 튀지 않게 한 번에 그린다.
