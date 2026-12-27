@@ -1,5 +1,6 @@
 // v105.587 우리터: 4탭 통합 · 새 홈 · ★ 내 기록(타임라인|피드) · 지도 하나 · 2초 기록 · 탈(脫)AI 디자인
 // 실행: node --test tests/uriteo-587.test.js
+const NAME=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/manifest.json'),'utf8')).name;
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
 const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
@@ -8,10 +9,10 @@ const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../app/manifes
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw Error('코드를 찾지 못했어요: ' + a); return html.slice(i, j); };
 
 test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저장 키·주소는 그대로', () => {
-  A.ok(html.includes('<title>우리터</title>'), '브라우저 탭 제목');
-  A.ok(html.includes('<h1 style="margin:0">우리터</h1>'), '머리글 브랜드');
-  A.ok(html.includes('<meta name="apple-mobile-web-app-title" content="우리터">'));
-  A.equal(manifest.name, '우리터'); A.equal(manifest.short_name, '우리터');
+  A.ok(html.includes(`<title>${NAME}</title>`), '브라우저 탭 제목');
+  A.ok(html.includes(`<h1 style="margin:0">${NAME}</h1>`), '머리글 브랜드');
+  A.ok(html.includes('<meta name="apple-mobile-web-app-title" content="'+NAME+'">'));
+  A.equal(manifest.name, NAME); A.equal(manifest.short_name, NAME);
   A.ok(/혼자서도 함께여도/.test(manifest.description), '슬로건');
   // v66 두 지붕 한 붓 로고·아이콘은 그대로
   A.ok(html.includes('icon-192-brand-v67.png') && html.includes('apple-180-brand-v67.png') && html.includes('icon-brand-v67.svg'));

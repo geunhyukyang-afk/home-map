@@ -5,5 +5,6 @@ test('앱 그림과 바로가기 그림이 모두 있고 앞 판도 남아 있�
   const m=JSON.parse(fs.readFileSync(R('app/manifest.webmanifest'),'utf8'));A.equal(m.start_url,'./');A.equal(m.scope,'./');
   for(const i of m.icons){A.match(i.src,/v67/);A.ok(fs.existsSync(R('app/'+i.src)),i.src);A.ok(fs.existsSync(R('app/'+i.src.replace('v67','v66'))))}
   A.equal(html.includes('brand-v66'),false);A.ok(fs.existsSync(R('app/icons/share-v67-1200x630.png')));
+  const og=html.match(/og:image" content="[^"]*\/icons\/([^"]+)"/)[1];A.ok(fs.existsSync(R('app/icons/'+og)),og);
 });
 test('직접 올린 사진은 돌리지 않는다',()=>A.ok(html.includes("classList.toggle('turn',!brOf().img&&")));

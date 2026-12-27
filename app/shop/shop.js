@@ -25,7 +25,7 @@ const PREV={find:'home',form:'find',proof:'form'};
 function go(s,push=true){
   step=s;if(push)history.pushState({s},'');else history.replaceState({s},'');
   const back=s==='form'&&D?.edit?'home':PREV[s];$('back').hidden=!back;
-  $('app').hidden=!!back;$('top').textContent=back?'가게 등록':'우리터 사장님';if(back&&D?.edit)$('top').textContent='가게 정보 수정';
+  $('app').hidden=!!back;$('top').textContent=back?'가게 등록':'피크니 사장님';if(back&&D?.edit)$('top').textContent='가게 정보 수정';
   draw[s]();scrollTo(0,0);main.focus({preventScroll:true})
 }
 addEventListener('popstate',e=>{
@@ -68,7 +68,7 @@ const draw={
       (v.menu.length<I.MENUS?'<button type="button" class="add" data-a="menu">+ '+T.item+' 추가</button>':''))+
       '<p class="lab">사진 <small>'+D.pics.length+'/'+I.PICS+'</small></p><div class="pics">'+D.pics.map((p,i)=>'<div><img src="'+p+'" alt="가게 사진 '+(i+1)+'"><button type="button" data-a="unpic" data-k="'+i+'" aria-label="사진 '+(i+1)+' 삭제">×</button></div>').join('')+
       (D.pics.length<I.PICS?'<label class="pick">+ 추가<input type="file" id="pic" accept="image/*" multiple></label>':'')+'</div>'+
-      (D.pics.length?'<label class="agree"><input type="checkbox" id="own"'+(D.own?' checked':'')+'><span>직접 찍었거나 사용을 허락받은 사진이고, 우리터 앱에 보여도 돼요.</span></label><p class="hint">손님 얼굴이 나온 사진은 빼 주세요.</p>':'')+
+      (D.pics.length?'<label class="agree"><input type="checkbox" id="own"'+(D.own?' checked':'')+'><span>직접 찍었거나 사용을 허락받은 사진이고, 피크니 앱에 보여도 돼요.</span></label><p class="hint">손님 얼굴이 나온 사진은 빼 주세요.</p>':'')+
       '<label for="say">한 줄 소개</label><input id="say" maxlength="60" value="'+esc(v.say)+'">'+(home?'<p class="hint">매물은 여기에 적을 수 없어요.</p>':'')+
       '<details class="more"'+(D.more?' open':'')+'><summary>전화, 주차, '+(home?'홈페이지':'예약')+'</summary><label for="tel">가게 전화</label><input id="tel" type="tel" maxlength="20" value="'+esc(v.tel)+'">'+
       '<label for="rest">쉬는 시간</label><input id="rest" maxlength="30" placeholder="예: 15:00~17:00" value="'+esc(v.rest)+'">'+
@@ -167,7 +167,7 @@ main.addEventListener('click',async e=>{
   }
   else if(a==='copy'){try{await navigator.clipboard.writeText(location.href);toast('주소를 복사했어요')}catch{say('주소를 복사하지 못했어요. '+location.href)}}
   else if(a==='reload')api?refresh():location.reload();
-  else if(a==='out'){if(confirm('이 휴대전화의 우리터 앱에서도 로그아웃돼요. 계속할까요?'))try{await auth.signOut()}catch{toast('로그아웃하지 못했어요. 다시 눌러 주세요.')}}
+  else if(a==='out'){if(confirm('이 휴대전화의 피크니 앱에서도 로그아웃돼요. 계속할까요?'))try{await auth.signOut()}catch{toast('로그아웃하지 못했어요. 다시 눌러 주세요.')}}
   else if(a==='home')go('home',false);
   else if(a==='new')go('find');
   else if(a==='resume'){const d=kept();if(d){D={shop:d.shop,info:forForm(d.info),pics:[]};go('form')}}

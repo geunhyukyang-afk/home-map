@@ -149,7 +149,7 @@ function keeper(fdb,FV,stamp=Date.now){
       const prior=old?.rid&&old.rid!==r.id&&RID.test(old.rid)?await tx.get(at(old.rid)):null;
       tx.set(pub,{by:r.uid,rid:r.id,name:line(r.name,60),addr:line(r.addr,120),info:clean(r.info),pics:picsOf(pics),at:stamp()});
       tx.set(index,{ids:{[r.pid]:1}},{merge:true});
-      strip(tx,r);tx.update(at(r.id),{st:'done',reply:'가게 정보가 우리터에 보여요.',pics:0,proof:FV.delete(),updatedAt:FV.serverTimestamp()});
+      strip(tx,r);tx.update(at(r.id),{st:'done',reply:'가게 정보가 피크니에 보여요.',pics:0,proof:FV.delete(),updatedAt:FV.serverTimestamp()});
       if(prior?.exists)tx.delete(at(old.rid));log?.(tx)
     }),
     refuse:(r,why,log)=>fdb.runTransaction(async tx=>{

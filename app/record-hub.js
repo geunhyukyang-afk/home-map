@@ -628,8 +628,8 @@
     return '';
   }
 
-  // ── v105.583 우리터 실후기: 공개 범위(vis) · 공개 실후기 분리 · 한눈 키워드 칩 ──
-  // 기록은 기본이 비공개(나·우리 둘만). 사람이 '우리터 공개'를 고른 기록만 실후기로 나눠 보여 준다.
+  // ── v105.583 피크니 실후기: 공개 범위(vis) · 공개 실후기 분리 · 한눈 키워드 칩 ──
+  // 기록은 기본이 비공개(나·우리 둘만). 사람이 '피크니 공개'를 고른 기록만 실후기로 나눠 보여 준다.
   const VIS_PRIVATE = 'private', VIS_PUBLIC = 'public';
   function visOf(rec) { return rec && rec.vis === VIS_PUBLIC ? VIS_PUBLIC : VIS_PRIVATE; }
   function visLabel(rec) { return visOf(rec) === VIS_PUBLIC ? '공개' : '비공개'; }
@@ -664,7 +664,7 @@
     if (v === undefined) { v = k.replace(/\s+/g, '').toLowerCase(); if (NAMES.size > 4000) NAMES.clear(); NAMES.set(k, v); }
     return v;
   }
-  // 공개로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같으면 그 장소의 '우리터 실후기'다.
+  // 공개로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같으면 그 장소의 '피크니 실후기'다.
   function publicReviews(records, place) {
     return placeVisits(records, place).filter(r => visOf(r) === VIS_PUBLIC).reverse();
   }
