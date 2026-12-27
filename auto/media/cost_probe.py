@@ -15,9 +15,11 @@ for pk in ('3045247','15172358'):
     except Exception as e:print(pk,'실패',type(e).__name__,str(e)[:80])
 import tour
 key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
-def call(way,q,n=4):
+T0=__import__('time').time()
+def call(way,q,n=3):
     import time
     for i in range(n):
+        if time.time()-T0>240:return '시간'
         v=once(way,q)
         if not isinstance(v,str) or v=='HTTPError 429':return v
         time.sleep(2*i+1)
@@ -26,7 +28,7 @@ def once(way,q):
     import urllib.request,urllib.error
     q=dict(q,serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json')
     try:
-        with urllib.request.urlopen(tour.API.rsplit('/',1)[0]+'/'+way+'?'+urllib.parse.urlencode(q),timeout=30) as r:d=json.loads(r.read())
+        with urllib.request.urlopen(tour.API.rsplit('/',1)[0]+'/'+way+'?'+urllib.parse.urlencode(q),timeout=10) as r:d=json.loads(r.read())
         i=(d['response']['body'].get('items') or {}).get('item') or [];return i if isinstance(i,list) else [i]
     except urllib.error.HTTPError as e:return f'HTTPError {e.code}'
     except Exception as e:return type(e).__name__
@@ -42,9 +44,9 @@ if key and not isinstance(call('detailIntro2',dict(contentId=126508,contentTypeI
         for x in L if 1 else call('areaBasedList2',dict(contentTypeId=k,lDongRegnCd='11',numOfRows=1000,pageNo=1)):types[str(x['contentid'])]=(k,x['title'],x['mapy'],x['mapx'],x.get('addr1'))
     print('서울 전체',collections.Counter(v[0] for v in types.values()))
     pick=[(i,v) for i,v in types.items() if v[0]=='14'][:450]+[(i,v) for i,v in types.items() if v[0]=='12'][:350]+[(i,v) for i,v in types.items() if v[0]=='15'][:40]+[(i,v) for i,v in types.items() if v[0]=='39'][:30]
-    with ThreadPoolExecutor(5) as E:got=list(E.map(lambda p:(p[0],p[1],call('detailIntro2',dict(contentId=p[0],contentTypeId=p[1][0]))),pick))
+    with ThreadPoolExecutor(10) as E:got=list(E.map(lambda p:(p[0],p[1],call('detailIntro2',dict(contentId=p[0],contentTypeId=p[1][0]))),pick))
     (OUT/'intro.json').write_text(json.dumps(got,ensure_ascii=False))
-    print('받음',sum(not isinstance(g[2],str) for g in got),'/',len(got))
+    print(collections.Counter(g[2] for g in got if isinstance(g[2],str)));print('받음',sum(not isinstance(g[2],str) for g in got),'/',len(got))
     st=call('areaBasedList2',dict(contentTypeId='32',lDongRegnCd='11',numOfRows=40,pageNo=1))
     if not isinstance(st,str):
         rooms=[(x['title'],x.get('modifiedtime'),call('detailInfo2',dict(contentId=x['contentid'],contentTypeId=32))) for x in st[:25]]
