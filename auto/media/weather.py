@@ -21,14 +21,15 @@ def grid(lat,lng):
     return int(ra*math.sin(t)+43+.5),int(ro-ra*math.cos(t)+136+.5)
 
 def points(tour=TOUR):
-    """칸마다 갈 곳이 몰린 자리 하나. 산꼭대기나 바다 한가운데의 날씨를 쓰지 않으려고 가운데 값에 가장 가까운 실제 장소를 고른다."""
+    """칸마다 갈 곳이 몰린 자리 하나. 산꼭대기나 바다 한가운데의 날씨를 쓰지 않으려고, 밥집과 카페가 있으면 그것만으로 가운데 값을 내고 거기에 가장 가까운 실제 장소를 고른다."""
     C={}
     for f in sorted(tour.glob('*_*.json')):
-        for r in json.loads(f.read_text()):C.setdefault(cell(r[2],r[3]),[]).append((r[2],r[3]))
+        for r in json.loads(f.read_text()):C.setdefault(cell(r[2],r[3]),[]).append((r[2],r[3],r[4]!='date'))
     out={}
     for k,L in C.items():
+        L=[x for x in L if x[2]] or L
         m=[statistics.median(x[i] for x in L) for i in(0,1)]
-        out[k]=grid(*min(L,key=lambda x:(x[0]-m[0])**2+(x[1]-m[1])**2))
+        out[k]=grid(*min(L,key=lambda x:(x[0]-m[0])**2+(x[1]-m[1])**2)[:2])
     if not out or len(out)>MAX_CELLS:raise RuntimeError(f'칸 수가 예상과 다름({len(out)})')
     return out
 

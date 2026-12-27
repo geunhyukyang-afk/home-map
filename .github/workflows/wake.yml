@@ -30,7 +30,7 @@ jobs:
             [[ -z "$at" ]] && { echo 99999; return; }
             echo $(( ($(date +%s) - $(date -d "$at" +%s)) / 60 ))
           }
-          for x in nat.yml:55 rent.yml:300 facts.yml:300 hist.yml:420; do
+          for x in nat.yml:55 rent.yml:300 facts.yml:300 hist.yml:420 weather.yml:400; do
             w=${x%:*}; most=${x#*:}
             last=$(age "$w") || { echo "::warning::$w 기록을 읽지 못함"; continue; }
             echo "$w ${last}분 전 (기준 ${most}분)"
