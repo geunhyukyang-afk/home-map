@@ -1004,7 +1004,7 @@ dialog.buyChoice{width:min(90%,410px);max-height:88dvh;position:fixed;inset:0;ma
 #sh .unitTrip .roadLinks a{padding:0 8px}
 </style>
 
-<style>html[data-no-trades] #p-apt:before{content:"실거래 자료를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.";display:block;padding:12px 0;color:#913d25;font-size:15px}</style><!-- ISC License
+<!-- ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
 
@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.669.ab442e856e3a';
+  const installed='v105.670.1df6ffcc8e80';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9208,7 +9208,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.669';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.670';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12007,7 +12007,7 @@ function areaMap(L){
  // 지도가 없을 때도 지역 알약은 지도 자리 위쪽에 두어 다른 지역으로 옮길 수 있게 한다.
  const map=data.list.length,box=map||stay;
  if(map)mapInfo=infoSec('지도 숫자',one?'전용면적과 실거래 금액이에요. 매물이 아니에요.'+(pinTell()?' 핀 색: 진한 살구색은 예산 내 집, 연한 살구색은 부족한 돈이 집값의 10% 이하인 집, 흰색은 그보다 더 부족한 집, 회색은 아직 알 수 없는 집이에요.':''):'실거래가 신고된 단지 수예요.',one&&total>map?'지도에는 위치가 확인된 '+map.toLocaleString()+'곳만 나와요. 나머지는 목록에 있어요.':'',myPlace?.name?'역까지 걷는 길 자료 © OpenStreetMap 기여자':'')+infoSec('실거래 자료',natLive());
- const spotName=sd?(sg?(NAT.d[sd]?.sg?.[sg]?.[0]||SD_FULL[sd]||sd):(SD_FULL[sd]||sd)):'전국';
+ const spotName=sd?(sg?(NAT?.d[sd]?.sg?.[sg]?.[0]||SD_FULL[sd]||sd):(SD_FULL[sd]||sd)):'전국';
  return '<section class="mapResults">'+head+shareNote()+(box?'':'<div class="areaDock">'+filter+'</div>')+
  (msg&&!(stay&&areaFail!==sd)?'<p class="mapNotice" role="status">'+esc(msg)+'</p>'+((!NAT&&natIndexFailed||areaFail===sd&&sd)?'<button type="button" class="goRide" data-mretry>다시 불러오기</button>':''):'')+
  (one?window.X_rentTurn(myPlace?.name&&rows.length?[...new Set(rows.map(x=>x.a.sg))]:[sg]):window.X_rentTurn())+
@@ -18143,8 +18143,9 @@ const rankKeys=[['new','새로 들어온'],['vol','거래 많은'],['up','오른
 const byCount=L=>[...L].sort((a,b)=>b[5]-a[5]||b[7]-a[7]);
 function rankLoad(){
  if(natRank||Date.now()-natRankAsk<30000)return;natRankAsk=Date.now();
- Promise.all([natJSON('rank'),natJSON('fresh').catch(()=>null)]).then(([r,f])=>{if(f?.d&&f.day)natNew=f;if(r?.d&&typeof r.upd==='string'){natRank=r;rankPaint()}}).catch(()=>document.querySelectorAll('[data-rank-box] .rankWait').forEach(e=>e.textContent='순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'))
+ Promise.all([natJSON('rank'),natJSON('fresh').catch(()=>null)]).then(([r,f])=>{if(f?.d&&f.day)natNew=f;if(r?.d&&typeof r.upd==='string'){natRank=r;rankPaint()}}).catch(()=>document.querySelectorAll('[data-rank-box] .rankWait').forEach(e=>e.innerHTML='자료를 받지 못했어요. <button type="button" class="link" data-rankretry>다시 불러오기</button>'))
 }
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rankretry]');if(!b)return;b.closest('.rankWait').textContent='불러오는 중이에요.';natRankAsk=0;rankLoad();if(!NAT)natInit()});
 function rankPaint(){hotPaint();document.querySelectorAll('[data-rank-box]').forEach(e=>{e.outerHTML=rankHTML(e.dataset.rankBox)})}
 const saleFloor=f=>f?(f<0?'지하 '+-f:f)+'층':'층 확인 안 됨',saleText=t=>kr(t[2])+' · '+day4(t[0])+' · '+saleFloor(t[1]);
 // 순위 줄의 지역, 종류, 면적으로 대출과 세금을 셈한다. 면적을 모르는 줄에는 적지 않는다.
@@ -19163,8 +19164,8 @@ function doorsHome(recent,bar,search,note){
  if(personal&&homeMine())for(const [id,at] of needKeep){const row=needRows.get(id)||{why:[],tag:''},a=filtered.find(x=>x.id===id);if(row&&a&&kindOf(a)===kindNow()&&mk(me,'apt-'+id).i!=='no'&&!chosenRows.some(r=>r.a.id===id))chosenRows.splice(Math.max(0,at),0,{...row,a})}
  const picks=chosenRows.map(r=>r.a),pick=picks[0];
  // 자료를 못 받았거나 받는 중이면 집이 없다고 하지 않는다.
- const miss=personal&&!pick&&!ranked.length&&!choice.budget,lost=miss&&natMissed().length>0,wait=miss&&!lost&&natBusy();
- if(lost)choice.msg='고른 지역의 실거래 자료를 받지 못했어요. 연결을 확인하고 다시 받아 주세요.';else if(wait)choice.msg='고른 지역의 실거래 자료를 받고 있어요.';
+ const miss=personal&&!pick&&!ranked.length&&!choice.budget,early=!NAT&&!stock.length,lost=miss&&natMissed().length>0||early&&natIndexFailed,wait=!lost&&(miss&&natBusy()||early);
+ if(!miss);else if(lost)choice.msg='고른 지역의 실거래 자료를 받지 못했어요. 연결을 확인하고 다시 받아 주세요.';else if(wait)choice.msg='고른 지역의 실거래 자료를 받고 있어요.';
  // 추천이 없을 때 안내와 단추가 같은 말을 하게 한다. 없는 '맞는 집'을 보여 준다고 하지 않는다.
  recNone=!pick&&!ranked.length&&choice.budget||0;recSeen=!!recNone&&!!choice.seen;
  const explore=!personal,near=ask&&chosen?spotWay(pickedSpot()):'',tight=!pick&&!explore&&!lost&&!wait?tightNow():null;
@@ -19187,7 +19188,7 @@ function doorsHome(recent,bar,search,note){
   <span class="doorArea">${dots([tyTag(sample).trim()+' '+esc(rgT(sample)+lotName(sample)[1]),'<span class="nb">전용 '+pyT(sample.ar)+'</span>',sample.hh>0?'<span class="nb">'+sample.hh.toLocaleString()+'세대</span>':'',sample.mx?'<span class="nb">오피스텔과 함께 있는 건물</span>':''])}</span>
   ${money(sample).replace('<span class="doorMoney">','<span class="doorMoney"><em class="realLb">최근 실제 거래된 값</em>')}
  </button>`
- :`<p class="doorEmpty">${!stock.length?lost?'자료를 받지 못했어요.':wait?'자료를 받고 있어요.':'확인할 실거래 자료가 없어요.':lost?'자료를 받지 못했어요.':wait?'자료를 받고 있어요.':'지금 추천할 수 있는 단지가 없어요.'}</p>`;
+ :`<p class="doorEmpty">${!stock.length?lost?'자료를 받지 못했어요. <button type="button" class="link" data-mretry>다시 불러오기</button>':wait?'자료를 받고 있어요.':'확인할 실거래 자료가 없어요.':lost?'자료를 받지 못했어요.':wait?'자료를 받고 있어요.':'지금 추천할 수 있는 단지가 없어요.'}</p>`;
  const more=recent.filter(a=>a.id!==chosenId()&&!(me&&mk(me,'apt-'+a.id).i==='no')).slice(0,3);
  const rows=more.map(a=>`<button type="button" class="doorRow" ${recent.length?'data-recent':''} data-fdeal="${esc(a.id)}" data-fsize="${Number(a.ar)}" ${a.f!=null?'data-ff="'+Number(a.f)+'"':''}>
   <span><b>${esc(a.n)}${seenTag(a)}</b><small>${esc(rgT(a))} · 전용 ${arT(Number(a.ar))}</small></span>
@@ -20012,15 +20013,16 @@ function dsRails(P,h){
 function dStartHTML(){
  if(dHere().src!=='start')return '';
  const i=DTAT(),t=DTOWNS[i],P=DTV[i];
- if(!P&&window.DateMedia){DTV[i]={wait:1};DateMedia.places(t[3]).then(v=>{DTV[i]=v}).catch(()=>{delete DTV[i]}).then(()=>{if(onDate())dPaint()})}
+ if(!P&&window.DateMedia){DTV[i]={wait:1};DateMedia.places(t[3]).then(v=>{DTV[i]=v}).catch(()=>{DTV[i]={fail:1}}).then(()=>{if(onDate())dPaint()})}
  const jb=t[1]+' '+t[2],rail=(h,L,k)=>dsRail(h,dsNear(L),k,jb);
  const go='<div class="dsGo"><button type="button" data-dtown="'+i+'">'+t[0]+' 하루 코스 보기</button></div>';
  return '<section class="dSt0"><h2>오늘 어디서 만날까요?</h2><div class="dSt0B"><button type="button" data-dloc="card">내 주변</button><button type="button" data-darea>동네 선택</button>'+(pairOn()?'<button type="button" data-mw>중간 동네</button>':'')+'</div>'+
   '<div class="dsT" role="group" aria-label="둘러볼 동네">'+DTOWNS.map((x,k)=>'<button type="button" data-dtab="'+k+'" aria-pressed="'+(k===i)+'">'+x[0]+'</button>').join('')+'</div></section>'+
-  (!P||P.wait?'<div class="dcR dcW" aria-hidden="true"><i></i><i></i><i></i></div>'+go:
+  (!P||P.wait?'<div class="dcR dcW" aria-hidden="true"><i></i><i></i><i></i></div>'+go:P.fail||!(P.food?.length||P.cafe?.length||P.date?.length)?'<p class="dMiss" role="status">가게 자료를 받지 못했어요. <button type="button" class="link" data-dretry="'+i+'">다시 불러오기</button></p>'+go:
    rail('맛집',P.food,'food')+go+rail('카페',P.cafe,'cafe')+rail('가 볼 곳',(P.date||[]).filter(window.DateBudget?.fun||Boolean),'date')+'<p class="dWhy dsC">'+t[0]+' 가운데에서 직선거리로 가까운 순서 · 사진 한국관광공사</p>')+
   (dStory()?'':'<button type="button" class="dsN" data-uhrec><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')
 }
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b){delete DTV[+b.dataset.dretry];dPaint()}});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dtab]');if(!b)return;DTAB=+b.dataset.dtab;const x=b.parentElement.scrollLeft;dPaint();const T=document.querySelector('.dsT');if(T){T.scrollLeft=x;const n=T.querySelector('[aria-pressed=true]');if(n){n.focus({preventScroll:true});T.scrollTo({left:n.offsetLeft-T.offsetLeft-T.clientWidth/2+n.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}});
 // 다음에 켤 때 바로 보이게 직접 고른 동네의 오늘 코스만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
 function dOneKeep(){
@@ -29364,6 +29366,8 @@ html[data-design] body #p-apt .vsTell>div:not(#_):not(#__):not(#___){padding:14p
 html[data-design] body #p-apt .vsTell>div>b:not(#_):not(#__):not(#___){font-size:16px!important}
 html[data-design] body #p-apt .vsp:not(#_):not(#__):not(#___){border:0!important;border-bottom:1px solid #EAE8E4!important;border-radius:0!important;padding:0!important;background:none!important}
 html[data-design] body #p-apt .vsp>summary:not(#_):not(#__):not(#___){padding:14px 0!important;color:#1F2A44!important}
+html[data-design] body .dMiss:not(#_):not(#__):not(#___){margin:16px 0!important;padding:0!important;font-size:15px!important;color:#1F2A44!important}
+html[data-design] body .rhRadPill.open b:not(#_):not(#__):not(#___){color:#1F2A44!important}html[data-design] body .rhRadTicks:not(#_):not(#__):not(#___){color:#5B6472!important}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
 html[data-design] body #p-apt .rankKeys:not(#_):not(#__):not(#___):not(#____){display:flex;flex-wrap:nowrap;gap:8px;margin:12px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}html[data-design] body #p-apt .rankKeys button:not(#_):not(#__):not(#___):not(#____){flex:none!important}html[data-design] body #p-apt .rankKind:not(#_):not(#__):not(#___):not(#____){display:flex;gap:18px;margin:8px 0 0}html[data-design] body #p-apt .rankKind button:not(#_):not(#__):not(#___):not(#____){flex:none!important;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B7585!important;font-weight:600!important}html[data-design] body #p-apt .rankKind button[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){color:#243048!important;font-weight:800!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button:not(#_):not(#__):not(#___):not(#____){grid-template-columns:22px minmax(0,1fr) auto;padding:14px 0}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-size:16px!important}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:3;grid-row:1;margin:0;font-size:16px!important;text-align:right;white-space:nowrap}html[data-design] body #p-apt .rankBox:not(.homeSale) li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:2/-1;font-size:13px!important}html[data-design] body #p-apt .reportTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}html[data-design] body #p-apt .reportTiles button:not(#_):not(#__):not(#___):not(#____){min-height:48px;margin:0;padding:4px 6px!important;border:0!important;border-radius:12px!important;background:#F6F4F2!important;box-shadow:none!important;color:#243048!important;font:600 15px/1.3 Pretendard,sans-serif!important;word-break:keep-all}
 html[data-design] body #p-apt .homeSale li button>b:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px!important;font-weight:700!important}html[data-design] body #p-apt .homeSale li button>small:not(#_):not(#__):not(#___):not(#____){grid-column:1;grid-row:2;color:#667085!important;font-size:13px!important}html[data-design] body #p-apt .homeSale li button>em:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:1;font-style:normal;font-size:17px!important;font-weight:800!important;color:#243048!important;text-align:right}html[data-design] body #p-apt .homeSale li button>em~small:not(#_):not(#__):not(#___):not(#____){grid-column:2;grid-row:2;text-align:right}
