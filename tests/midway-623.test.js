@@ -20,8 +20,16 @@ test('한 사람만 골랐거나 짝이 없으면 중간을 만들지 않는다'
   m.set({a:{sd:'없는도',sg:'9'},b:{sd:'가도',sg:'3'}});A.equal(m.mwSpot('mid'),null);
   m=make('');m.set({a:{sd:'가도',sg:'1'}});A.equal(m.mwSpot('mid'),null);
 });
+test('상대가 직접 고르면 내가 대신 고른 동네보다 앞선다',()=>{
+  const f=new Function('NAT','RH','DTOWNS','me','pairOn',src+';return {mwSpot,set:(v,w)=>{DFROM=v;DPEER=w}}')(NAT,RH,[],'a',()=>'b'),g={u:'b',sd:'가도',sg:'3'};
+  f.set({a:{sd:'가도',sg:'1'}},g);A.deepEqual(f.mwSpot('mid'),{sd:'가도',sg:'2'});
+  f.set({a:{sd:'가도',sg:'1'}},{...g,u:'c'});A.equal(f.mwSpot('mid'),null);
+  f.set({a:{sd:'가도',sg:'1'},b:{sd:'가도',sg:'1'}},g);A.deepEqual(f.mwSpot('mid'),{sd:'가도',sg:'1'});
+});
 test('보내는 값은 고른 동네와 물어본 때뿐이고, 위치와 직장과 사는 곳을 읽지 않는다',()=>{
-  A.deepEqual([...src.matchAll(/await put\((\{[^}]*\})\)/g)].map(x=>x[1]).sort(),['{ask:Date.now()}','{sd,sg}','{sd,sg}']);
+  A.deepEqual([...src.matchAll(/await put\((\{[^}]*\})\)/g)].map(x=>x[1]).sort(),['{ask:Date.now()}','{sd,sg}']);
+  // 상대 대신 골라 본 동네는 이 휴대전화에만 둔다.
+  A.ok(src.includes("DPEER={u:p,sd,sg:b.dataset.dasg};store.set('hc-dpeer',DPEER)"));
   for(const w of ['geolocation','getCurrentPosition','workOf','seenPoint','seeW','pickedSpot','mapSpot','homeOf'])A.ok(!src.includes(w),w);
 });
 test('개인정보 안내에 적혀 있고, 탈퇴할 때 함께 지운다',()=>{
