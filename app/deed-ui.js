@@ -158,7 +158,7 @@ const PICK='<input type="file" data-file accept="application/pdf,.pdf,image/*" m
 let now='start';
 function view(v,err=''){
   now=v;if(!dlg)return;const b=dlg.querySelector('.in');
-  if(v==='start')b.innerHTML=kinds()+'<div class="res"><strong>등기부등본을 올려 주세요</strong><p>조심할 것을 쉬운 말로 알려 드려요. 파일은 이 기기에서만 읽고, 저장하거나 보내지 않아요.</p></div><p class="err" role="alert"'+(err?'':' hidden')+'>'+esc(err)+'</p><button type="button" class="main" data-pick>등기부등본 고르기</button>'+PICK+'<a class="sub" href="https://www.iros.go.kr/" target="_blank" rel="noopener noreferrer">인터넷등기소에서 발급받기</a><ul class="how"><li><b>PDF가 가장 정확해요</b>인터넷등기소에서 ‘말소사항 포함’으로 발급받고 ‘주요 등기사항 요약’도 함께 받으세요.</li><li><b>종이는 사진으로 찍어요</b>맨 뒤 ‘주요 등기사항 요약’ 쪽을 밝은 곳에서 꽉 차게 찍어 주세요.</li></ul>';
+  if(v==='start')b.innerHTML=kinds()+'<div class="res"><strong>등기부등본을 올려 주세요</strong><p>조심할 것을 쉬운 말로 알려 드려요. 파일은 이 기기에서만 읽고, 저장하거나 보내지 않아요.</p></div><p class="err" role="alert"'+(err?'':' hidden')+'>'+esc(err)+'</p><button type="button" class="main" data-pick>등기부등본 선택</button>'+PICK+'<a class="sub" href="https://www.iros.go.kr/" target="_blank" rel="noopener noreferrer">인터넷등기소에서 발급받기</a><ul class="how"><li><b>PDF가 가장 정확해요</b>인터넷등기소에서 ‘말소사항 포함’으로 발급받고 ‘주요 등기사항 요약’도 함께 받으세요.</li><li><b>종이는 사진으로 찍어요</b>맨 뒤 ‘주요 등기사항 요약’ 쪽을 밝은 곳에서 꽉 차게 찍어 주세요.</li></ul>';
   else if(v==='wait')b.innerHTML='<div class="res"><strong>읽고 있어요</strong><p data-step role="status">파일을 여는 중이에요.</p><div class="bar"><i></i></div></div><button type="button" class="sub" data-cancel>그만두기</button>';
   else b.innerHTML=kinds()+'<div data-out></div>',result();
   dlg.scrollTop=0;if(v!=='start'||err)dlg.querySelector(v==='start'?'[data-pick]':v==='wait'?'[data-cancel]':'[data-shut]')?.focus({preventScroll:true})
@@ -200,7 +200,7 @@ function result(){
   if(J.past?.length){const P={};for(const x of J.past)P[x.kind]=(P[x.kind]||0)+1;h+='<details><summary>지워진 등기 '+J.past.length+'건</summary><p>지금은 효력이 없는 옛 기록이에요.</p>'+Object.entries(P).map(([k,n])=>'<div class="ln"><span>'+esc(T.KNAME[k])+'</span><b>'+n+'건</b></div>').join('')+'</details>'}
   // 남은 일이 있으면 할 일로 잇고, 덜 읽었으면 다시 올리게 한다. "확인했어요"는 문제를 찾지 못했을 때만 쓴다.
   const go=G.length&&window.X_deedDone,again=!G.length&&(photo||gaps.length),btn=(c,d,t)=>'<button type="button" class="'+c+'" '+d+'>'+t+'</button>';
-  h+=(go?btn('main','data-todo','할 일에 적어 두기')+'<p class="note" style="margin-top:8px;text-align:center">등기 종류와 건수만 옮겨요. 이름, 주소, 금액은 옮기지 않아요.</p>'+btn('sub','data-pick','다른 서류 보기'):again?btn('main','data-pick','다른 서류 올리기'):btn('main','data-shut2',G.length?'닫기':'확인했어요')+btn('sub','data-pick','다른 서류 보기'))+(go||again?btn('txt','data-shut2','닫기'):'')+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
+  h+=(go?btn('main','data-todo','할 일에 적어 두기')+'<p class="note" style="margin-top:8px;text-align:center">등기 종류와 건수만 옮겨요. 이름, 주소, 금액은 옮기지 않아요.</p>'+btn('sub','data-pick','다른 서류 보기'):again?btn('main','data-pick','다른 서류 추가'):btn('main','data-shut2',G.length?'닫기':'확인했어요')+btn('sub','data-pick','다른 서류 보기'))+(go||again?btn('txt','data-shut2','닫기'):'')+PICK+'<p class="note">서류에 적힌 글자를 읽어 알려 드려요. 법률 판단은 아니에요. 돈을 보내기 전에는 중개사나 법무사와 원문을 함께 보세요. <a href="tel:132">무료 법률 상담 132</a></p>';
   out.innerHTML=h;
   sum(J)
 }

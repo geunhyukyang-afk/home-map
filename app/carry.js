@@ -21,7 +21,7 @@ async function join(fdb,{uid,name,from,code,ticketOf,FV,alive}){
     const t=ticketOf(invite);if(!t||t.owner===uid||t.cid===from)throw Error('missing');
     const old=[...new Set([c.data().code,u.data().inv])].filter(x=>typeof x==='string'&&x&&x!==code),stale=[];
     for(const x of old){const s=await tx.get(fdb.doc('codes/'+x));if(s.exists&&s.data().cid===from)stale.push(s.ref)}
-    tx.update(fdb.doc(at(t.cid)),{members:FV.arrayUnion(uid),['names.'+uid]:name||''});
+    tx.update(fdb.doc(at(t.cid)),{members:FV.arrayUnion(uid),['names.'+uid]:name||'',via:code});
     tx.set(user,{cid:t.cid,olds:{[from]:{at:Date.now(),done:false}},inv:FV.delete()},{merge:true});
     tx.delete(ref);for(const r of stale)tx.delete(r);
     return t.cid

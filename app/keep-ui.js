@@ -42,7 +42,7 @@ function make({fdb,at,name,toast,ask,redraw=()=>{},device=true}){
   async function before(id){
     const a=at();if(!a)return false;undo='';
     try{if(await K.bin(fdb,a.uid,a.cid,id,{alive:()=>same(a)}))undo=id;return true}
-    catch(e){if(e?.message==='session')return false;return !!await ask('지금은 되돌릴 수 있게 담아 두지 못했어요.\n지우면 되돌릴 수 없어요. 그래도 지울까요?','지우기')}
+    catch(e){if(e?.message==='session')return false;return !!await ask('지금은 되돌릴 수 있게 담아 두지 못했어요.\n지우면 되돌릴 수 없어요. 그래도 지울까요?','삭제')}
   }
   function after(id){box()?.del(id).catch(()=>{});if(undo===id)toast('지웠어요',['되돌리기','data-keep="undo"']);else toast('지웠어요');if(S.open)bin()}
   const make1=()=>work('받는 중',async(a,alive)=>{S.file=await K.make(fdb,{...a,name,alive,local:p=>box()?.pic(p),step:(i,all)=>say('받는 중 '+n(i)+'/'+n(all))})});

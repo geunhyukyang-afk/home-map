@@ -42,10 +42,10 @@ test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.ok(nav.includes('<span>피드</span>'), '아래 메뉴 이름은 근혁 님이 정한 피드');
-  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 남기기"'));
+  A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록 작성"'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
-  A.ok(html.includes('첫 기록 남기기'));
+  A.ok(html.includes('첫 기록 작성'));
   A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼·전체 폼 이원화 폐지');
   A.ok(html.includes('function usForm(){') && (html.match(/<form id="usf"/g) || []).length === 1, '작성 화면 하나');
   // 기본 유형 추억
@@ -84,7 +84,7 @@ test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록
   for (const w of ['좋아요', '보내기']) A.ok(bar.includes(w), w);
   A.ok(bar.includes('data-us-like=') && bar.includes('data-rhshare='));
   const more = cut('function rhPostMenu(', 'function rhWhoMenu(');
-  A.ok(more.includes("row('data-rhsave',rhPicked(c)?'저장한 기록에서 빼기':'저장한 기록에 넣기')"), '저장은 점 세 개 안으로 옮겼다');
+  A.ok(more.includes("row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')"), '저장은 점 세 개 안으로 옮겼다');
   A.ok(bar.includes("if(mine){") && bar.includes("도 좋아해요"), '내 기록에는 상대가 누른 것만 ○○도 좋아해요');
   A.ok(html.includes('rhActBar(c)') && (html.match(/rhActBar\(c\)/g) || []).length >= 4, '타임라인·피드·상세카드·상세창');
   A.ok(html.includes('.rhActBar{display:flex;align-items:stretch;gap:6px;'));
