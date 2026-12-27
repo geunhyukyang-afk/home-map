@@ -120,7 +120,7 @@ test('화면 확인: 내 기록 카드에 🔒 비공개 / 🌐 공개 배지, �
 test('화면 확인: v105.580·v105.582·로고 유지 및 판 번호', () => {
   A.ok(html.includes('rhNearCatsHTML') && html.includes('rhNearDetail') && html.includes('rhNearPinsHTML'));
   A.ok(html.includes('benEntryHTML()') && sw.includes("'benefits.js'"));
-  A.ok(html.includes('icon-192-brand-v66.png') && sw.includes('icon-192-brand-v66.png'));
+  A.ok(html.includes('icon-192-brand-v67.png') && sw.includes('icon-192-brand-v67.png'));
   A.ok(sw.includes("'record-hub.js'"));
   const v = sw.match(/^const V='([^']+)'/m)[1];
   A.ok(/^v105\.\d+\.[0-9a-f]{12}$/.test(v) && html.includes("const installed='" + v + "'"));

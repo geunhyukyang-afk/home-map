@@ -14,8 +14,8 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(manifest.name, '우리터'); A.equal(manifest.short_name, '우리터');
   A.ok(/커플들만의 공간|데이트부터 집까지/.test(manifest.description), '슬로건');
   // v66 두 지붕 한 붓 로고·아이콘은 그대로
-  A.ok(html.includes('icon-192-brand-v66.png') && html.includes('apple-180-brand-v66.png') && html.includes('icon-brand-v66.svg'));
-  A.ok(sw.includes('icons/icon-192-brand-v66.png') && sw.includes('icons/maskable-512-brand-v66.png'));
+  A.ok(html.includes('icon-192-brand-v67.png') && html.includes('apple-180-brand-v67.png') && html.includes('icon-brand-v67.svg'));
+  A.ok(sw.includes('icons/icon-192-brand-v67.png') && sw.includes('icons/maskable-512-brand-v67.png'));
   // 저장 키·서버 경로·자료 파일 이름표는 그대로 (기존 이용자 자료가 그대로 열린다)
   A.ok(html.includes("store.get('hc-tab'") && html.includes("store.get('hc-avw'"));
   A.ok(html.includes('couples/') && html.includes("app:'이집볼까'"), '자료 파일 형식 이름표는 유지');
