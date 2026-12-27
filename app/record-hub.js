@@ -509,9 +509,9 @@
     { id: 'all', name: '전체', code: '' },
     { id: 'food', name: '맛집', code: 'FD6' },
     { id: 'cafe', name: '카페', code: 'CE7' },
+    { id: 'home', name: '집', code: '' },
     { id: 'date', name: '나들이', code: 'CT1' },
     { id: 'stay', name: '숙소', code: 'AD5' },
-    { id: 'home', name: '집', code: '' },
     { id: 'estate', name: '중개사', code: 'AG2' }
   ];
   const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', stay: 'AD5', estate: 'AG2' };
