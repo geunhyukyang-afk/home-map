@@ -3342,6 +3342,13 @@ window.alert=m=>{
     }
     return next
   }
+  // 파일로 불러오기를 보내지 못한 까닭과 다음에 누를 단추. 보냈는지 모를 때만 모른다고 한다.
+  const restoreFail=k=>({
+    pending:['상대가 먼저 보낸 요청이 있어 보내지 않았어요.','바꾸기 요청 확인','ask'],
+    existing:['전에 보낸 요청이 남아 있어 보내지 않았어요.','바꾸기 요청 확인','ask'],
+    changed:['그사이 함께 쓰는 정보가 바뀌어 보내지 않았어요.','최신 정보로 다시 하기','again'],
+    'permission-denied':['저장 권한이 없어 보내지 않았어요. 연결 상태를 확인해 주세요.','다시 하기','again']
+  })[k]||['보냈는지 확인하지 못했어요. 요청 상태를 먼저 확인해 주세요.','바꾸기 요청 확인','ask'];
   async function pairRestore(file){
     if(!window.hcOwnsDevice?.())return;
     const uid=ME.uid,space=CID;
@@ -3394,14 +3401,14 @@ window.alert=m=>{
               const deadline=Date.now()+22000;
               const result=await timed(sharedDoc.set({...next,at:Date.now()},{editor:true,restore:{members,original,active:()=>active()&&Date.now()<deadline}}),22000);
               if(!active())return;
-              if(!result.proposed)throw Error('blocked');
+              if(!result.proposed)throw Error(result.blocked||'');
               state.textContent='승인 요청을 보냈어요. 상대가 앱에서 함께 쓰는 정보 바꾸기 요청을 열고 승인하면 반영돼요.';
               label.textContent='';
               button('보낸 내용 확인',()=>{leave();reviewChanges()})
-            }catch{
+            }catch(e){
               if(!active())return;
-              state.textContent='저장 결과를 확인하지 못했어요. 함께 쓰는 정보 바꾸기에서 요청 상태를 먼저 확인해 주세요.';
-              button('바꾸기 요청 확인',()=>{leave();reviewChanges()})
+              const [say,name,go]=restoreFail(e?.code||e?.message);state.textContent=say;
+              button(name,go==='again'?()=>pairRestore(f):()=>{leave();reviewChanges()})
             }finally{close.disabled=false}
           })
         }catch(e){
@@ -3701,7 +3708,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.576.1f18bcf29862';
+  const installed='v105.577.62e1a91d5494';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -5822,6 +5829,15 @@ function draftInitial(el){
  return el.type==='checkbox'?el.defaultChecked:el.tagName==='SELECT'?
     ([...el.options].find(o=>o.defaultSelected)||el.options[0])?.value:el.defaultValue
 }
+// 내 정보의 다른 칸도 적는 사이 바뀌었으면 어느 값을 쓸지 고르게 한다. 오래된 임시값이 최신 값을 말없이 덮지 않는다.
+const draftNames={inc:'세전 연봉',asset:'모은 돈',birth:'생년월일',net:'월 실수령',join:'입사일',acct:'청약통장 가입한 달',acctPaid:'청약통장에 마지막으로 넣은 달',sme:'중소·중견기업',off:'현재 직장 없음',work:'직장 위치',home:'지금 사는 곳',lim:'출퇴근 허용 시간',live:'지금 사는 형태',win:'출근 시각',wout:'퇴근 시각',wdays:'근무 형태',first:'집을 가져본 적',hold:'지금 가진 집',goal:'이 앱을 쓰는 목적',when:'언제쯤',plan:'결혼'};
+const draftName=k=>sharedFunds[k]||draftNames[k.split('-')[0]]||'입력한 값',draftVal=el=>el.type==='checkbox'?el.checked:el.value;
+function draftText(el,v){
+ const k=el.name;if(Object.hasOwn(sharedFunds,k))return fundText(k,v);
+ if(el.type==='checkbox')return v?'선택':'선택 안 함';
+ if(el.tagName==='SELECT')return [...el.options].find(o=>o.value===v)?.text||'미입력';
+ return !String(v).trim()?'미입력':v+(/^(inc|asset|net)-/.test(k)?'만 원':/^lim-/.test(k)?'분':'')
+}
 function fundText(key,v){
  if(key==='way')return WAYS[v]||'한도까지';
  if(!v.trim())return ({monthly:'저축액 입력 필요',pay:'자동 계산'})[key]||'미입력';
@@ -5830,21 +5846,20 @@ function fundText(key,v){
 }
 function compareFund(el,prior){
  const key=el.name,latest=draftInitial(el),f=el.form;
- if(latest===prior||latest===el.value)return;
+ if(latest===prior||latest===draftVal(el))return;
  const box=document.createElement('section'),title=document.createElement('b'),buttons=document.createElement('div');
- box.className='pfChoice';box.setAttribute('aria-label',sharedFunds[key]+' 선택');
- title.textContent=sharedFunds[key]+'가 바뀌었어요';
- title.textContent=sharedFunds[key]+'이 바뀌었어요';
+ box.className='pfChoice';box.setAttribute('aria-label',draftName(key)+' 선택');
+ title.textContent=draftName(key)+' · 그사이 바뀌었어요';
  box.append(title,buttons);el.closest('label').after(box);if(el.closest('details'))el.closest('details').open=true;
  el.draftOrigin=prior;
  const choose=mine=>{
    const button=document.createElement('button');button.type='button';
    button.dataset.fund=mine?'mine':'latest';
-   const label=()=>button.textContent=(mine?'내 입력 · ':'최신 값 · ')+fundText(key,mine?el.value:latest);
+   const label=()=>button.textContent=(mine?'내 입력 · ':'최신 값 · ')+draftText(el,mine?draftVal(el):latest);
    label();buttons.append(button);
    button.onclick=()=>{
      if(!f.isConnected||refreshStaleProfile(f))return;
-     if(!mine)el.value=latest;
+     if(!mine){if(el.type==='checkbox')el.checked=latest;else el.value=latest;PFChoice.delete(key);delete PFLL[key];if(el.matches('[data-nojob]'))jobFields(el);if(el.nextElementSibling?.classList.contains('duration'))el.nextElementSibling.textContent=serviceLength(latest)}
      delete el.draftOrigin;box.remove();keepDraft(f);
      if(!f.querySelector('.pfChoice'))f.querySelector('#pfStatus').textContent='';
      el.focus()
@@ -5854,14 +5869,14 @@ function compareFund(el,prior){
  choose(false);const update=choose(true);
  const sync=()=>{
    if(!box.isConnected)return;
-   if(el.value===latest){box.remove();delete el.draftOrigin}
+   if(draftVal(el)===latest){box.remove();delete el.draftOrigin}
    else update()
  };
  el.addEventListener('input',sync);el.addEventListener('change',sync)
 }
 function reviewFunds(f){
  const box=f.querySelector('.pfChoice');if(!box)return false;
- pfStep(2-PFS);draftHint(f,'같은 항목이 바뀌었어요. 적용할 금액이나 비율을 선택해 주세요.');
+ pfStep([...f.querySelectorAll('.pfs')].indexOf(box.closest('.pfs'))-PFS);draftHint(f,'그사이 바뀐 칸이 있어요. 쓸 값을 골라 주세요.');
  box.querySelector('button').focus({preventScroll:true});box.scrollIntoView({block:'center'});
  return true
 }
@@ -5894,7 +5909,7 @@ function keepDraft(f){
    // Leave unrelated saved fields alone when reopening a partial edit.
    if(!chosen&&initial===value)continue;
    values[key]=value;
-   if(f.id==='pf'&&Object.hasOwn(sharedFunds,key))funds[key]=el.draftOrigin??initial;
+   if(f.id==='pf')funds[key]=el.draftOrigin??initial;
    if(chosen)places[key]=PFLL[key]
   }
   if(!Object.keys(values).length){
@@ -5931,7 +5946,7 @@ function fillDraft(f){
     }
     if(el.nextElementSibling?.classList.contains('duration'))el.nextElementSibling.textContent=serviceLength(value)
    }else continue;
-   if(f.id==='pf'&&Object.hasOwn(sharedFunds,k))compareFund(el,saved.funds?.[k]);
+   if(f.id==='pf'&&(Object.hasOwn(sharedFunds,k)||Object.hasOwn(saved.funds||{},k)))compareFund(el,saved.funds?.[k]);
    restored=true;
    if((el.type==='checkbox'?el.checked:el.value)&&el.closest('details'))el.closest('details').open=true
   }
@@ -8698,7 +8713,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.576';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.577';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
