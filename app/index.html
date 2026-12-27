@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.723.0337a1906fe7';
+  const installed='v105.724.d73090a65dd7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6728,7 +6728,7 @@ function tastes(){
 }
 function tasteWhy(a,T){
  const out=[];
- for(const k in TASTE){const v=TASTE[k](a),who=T.filter(t=>t.likes[k]?.[0]===v);if(v&&who.length)out.push((who.length>1?'둘 다 ':who[0].me?'내 ':'상대 ')+'취향 · '+v)}
+ for(const k in TASTE){const v=TASTE[k](a),who=T.filter(t=>t.likes[k]?.[0]===v);if(v&&who.length)out.push((who.length>1?'둘 다 ':who[0].me?'내 ':pj('상대')+' ')+'취향 · '+v)}
  return out
 }
 // 취향에 맞는 네 곳과, 취향 밖에서 조건이 가장 좋은 한 곳을 함께 보여 준다.
@@ -8187,7 +8187,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
    editing=false;draw()
   };
   const context=find('.planContext');
-  const label=source?[sourceName||'연결한 단지',source.size?'전용 '+source.size+'㎡':'면적 미지정'].join(' · '):'';
+  const label=source?[sourceName||'연결한 단지',source.size?'전용 '+arT(source.size):'면적 미지정'].join(' · '):'';
   function showLink(){
    if(!context)return;
    const type=form.elements.kind.value,linked=['임장','청약'].includes(type);
@@ -9256,7 +9256,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.723';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.724';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15959,6 +15959,8 @@ function syncVisitChecks(){
 }
 addEventListener('hc-visit-scope',syncVisitChecks);
 function ckHTML(a){
+ // 같은 확인 거리는 한 번만 보인다: 꼭 먼저 볼 것이 먼저고, 이 단지에서 더 볼 것에 나온 것은 아래 묶음에서 뺀다.
+ const more=ckExtra(a).map(([why,I])=>[why,I.filter(i=>!CKG[0][1].includes(i))]).filter(x=>x[1].length),dup=new Set(more.flatMap(x=>x[1])),groups=CKG.map(([g,I])=>[g,I.filter(i=>!dup.has(i))]);
  const id=a.id,my=ckOf(me,id),blocked=!!visitStatus();
  const previous=$('sheet').open?$('sh').querySelector('.ckf[open]'):null;
  const same=$('sheet').open&&$('sh').querySelector('.ckf')?.dataset.visitId===id,expanded=previous?.dataset.visitId===id||!same;
@@ -15967,10 +15969,10 @@ function ckHTML(a){
   <summary><b>방문 체크리스트</b>${checkProgress('나',ckCount(my,a),'visitMine',ckMax(a))}</summary>
   <div class="visitLine"><span>단지 공통${Number.isFinite(a.ar)&&a.ar>0?' · <span class="visitSize">전용 '+arT(a.ar)+'</span>':''}</span><span class="visitMeter">${visitMeter(id)}</span></div>
   <p class="nt">${soloOn()?'평형이 달라도 체크는 그대로예요.':'체크한 개수는 상대에게도 보여요.'}</p>
-  ${(X=>X.length?`<div class="ckx"><b>이 단지에서 더 볼 것</b>${X.map(([why,I])=>`<p class="ckWhy">${esc(why)}</p><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div>`).join('')}</div>`:'')(ckExtra(a))}
+  ${(X=>X.length?`<div class="ckx"><b>이 단지에서 더 볼 것</b>${X.map(([why,I])=>`<p class="ckWhy">${esc(why)}</p><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div>`).join('')}</div>`:'')(more)}
   ${(W=>W.length?`<div class="ckx"><b>적어 둔 걱정</b>${W.map(c=>`<p class="ckIssue">${escT(String(c.text).slice(0,60))}</p>`).join('')}<p class="nt">메모에 "걱정"으로 적은 것이에요. 가서 직접 확인해 보세요.</p></div>`:'')(comments.filter(c=>c.item==='apt:'+id&&String(c.tg||'').split(' · ')[0]==='걱정').slice(-3))}
   ${(V=>V.length?`<div class="ckx"><b>방문 뒤 한 줄 총평</b>${V.map(c=>`<p class="ckIssue"><small>${esc(nm(c.uid))}</small> ${escT(String(c.text).slice(0,80))}</p>`).join('')}</div>`:'')(comments.filter(c=>c.item==='apt:'+id&&String(c.tg||'').split(' · ')[0]==='임장').slice(-2))}
-  ${CKG.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}
+  ${groups.map(([g,I],ix)=>`<details data-check-group="${ix}"${closed.includes(String(ix))?'':' open'}><summary class="ckg">${g}<span>${I.filter(i=>my.includes(i)).length}/${I.length}</span></summary><div class="ckl">${I.map(i=>`<button type="button" data-ick="${esc(id)}:${i}" aria-pressed="${my.includes(i)}"${blocked||markBusy.has('ck-'+id+'/check/'+i)?' disabled':''}><i aria-hidden="true">${my.includes(i)?'✓':''}</i><span>${CKL[i]}</span></button>`).join('')}</div></details>`).join('')}
   <div class="visitTools" data-ar="${Number(a.ar)||0}">
     ${window.hcNoteWriter?.(me)&&canWrite&&db?'<button type="button" data-field-memo>메모하기</button><button type="button" data-field-memo data-field-sum>한 줄 총평</button>':''}
     ${a.ar>0&&window.hcOwnsDevice?.()?'<button type="button" data-field-photo>사진 추가하기</button>':''}
@@ -23886,7 +23888,7 @@ function longSeries(u,a,all,from,pick){
  const L=all.rows.filter(t=>t[2]>0&&histDay(t[0])>=start&&!t[3]&&(!F.min||Number(t[1])>F.min)&&(!F.cut||Number(t[1])<F.cut));
  const tabs=`<div class="longPick" role="group" aria-label="기간">${P.map(([k,t])=>`<button type="button" data-long-pick="${k}" aria-pressed="${k===pick}">${t}</button>`).join('')}</div>`;
  const since=pick==='all'?from+'년 이후':'최근 '+pick+'년';
- const head=`<figcaption>실거래 흐름 <small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small>${window.X_more?.('실거래 흐름 보는 법','국토교통부에 신고된 거래예요.',[(F.min||F.cut?F.name+'만 넣고 ':'')+'직거래와 취소된 거래는 뺐어요.',window.X_late30,all.other?'같은 지번에 이름이 다른 신고가 있어 그 거래는 넣지 않았어요.':''],'국토교통부 실거래 신고 자료')||''}</figcaption>${tabs}`;
+ const head=`<figcaption><span class="srOnly">실거래 흐름</span><small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small>${window.X_more?.('실거래 흐름 보는 법','국토교통부에 신고된 거래예요.',[(F.min||F.cut?F.name+'만 넣고 ':'')+'직거래와 취소된 거래는 뺐어요.',window.X_late30,all.other?'같은 지번에 이름이 다른 신고가 있어 그 거래는 넣지 않았어요.':''],'국토교통부 실거래 신고 자료')||''}</figcaption>${tabs}`;
  if(!L.length)return `<figure class="dealSeries long">${head}${seriesPlot([],start,end,'')}<p class="longTap">이 기간에 ${F.name} 거래가 없어요${noneQ()}</p></figure>`;
  const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),day=L.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),lo=Math.min(...L.map(t=>t[2])),hi=top[2],gap=hi-last[2];
  const X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
@@ -24002,7 +24004,7 @@ function yearSeries(u,a){
  const all=(u.tr||[]).filter(t=>/^\d{2}\.\d{1,2}\.\d{1,2}$/.test(String(t[0]))&&+t[2]>0&&Number.isFinite(+t[2])&&histDay(t[0])<=end);
  const L=all.filter(t=>!t[3]&&(!F.min||Number(t[1])>F.min)&&(!F.cut||Number(t[1])<F.cut));
  const first=L.length?Math.min(...L.map(t=>histDay(t[0]))):end,start=Math.min(first,Date.UTC(today.getUTCFullYear()-1,today.getUTCMonth(),today.getUTCDate()));
- const head=`<figcaption>실거래 흐름 <small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small></figcaption>`;
+ const head=`<figcaption><span class="srOnly">실거래 흐름</span><small>${L.length.toLocaleString()}건 · 전용 ${E.arT(u.ar)}</small></figcaption>`;
  if(!L.length)return `<figure class="dealSeries long">${head}${seriesPlot([],start,end,'')}<p class="longTap">거래가 없는 까닭${noneQ()}</p></figure>`;
  const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),S=L.slice().sort((x,y)=>histDay(x[0])-histDay(y[0])),day=S.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),gap=top[2]-last[2];
  return `<figure class="dealSeries long">${head}
@@ -29877,6 +29879,8 @@ html[data-design] body #p-apt .areaBox :is(.areaTop,.areaPick) button b:not(#_):
 html[data-design] body #p-apt .areaBox :is(.areaTop,.areaPick) button small:not(#_):not(#__):not(#___){display:none!important}
 html[data-design] body #p-apt .areaBox .areaFind input:not(#_):not(#__):not(#___){border:0!important;background:#F4F3F1!important}
 html[data-design] body #p-apt .askNext:not(#_):not(#__):not(#___){justify-content:center!important;text-align:center!important}
+/* 단지 창의 거래 그래프: 제목이 위에 있으니 상자와 되풀이되는 제목을 뺀다 */
+html[data-design] body .dealSeries.long:not(#_):not(#__):not(#___){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 /* 집 지도 목록: 지역 고르기 */
 html[data-design] body #p-apt .areaFold>summary:not(#_):not(#__):not(#___)::after{content:''!important}
 html[data-design] body #p-apt .mapTerms button:not(#_):not(#__):not(#___){border:0!important;background:#F4F3F1!important;color:#243048!important;font-weight:600!important}
