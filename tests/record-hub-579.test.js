@@ -276,7 +276,7 @@ test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한�
 });
 
 test('화면 확인: 폴더 탭 우리의 취향·관심 지역·우리 배지·새 폴더 · 타사 문구/색 없음', () => {
-  A.ok(html.includes('우리 취향') && html.includes('우리의 관심 지역') && html.includes('장소를 저장하면 자동 집계돼요'));
+  A.ok(html.includes('우리 취향') && html.includes('우리의 관심 지역') && html.includes('자주 가는 종류와 동네가 여기에 모여요'));
   A.ok(html.includes('RH.topTaste') && html.includes('RH.topAreas'));
   A.ok(html.includes('전체 보기 ›') && html.includes('function rhBadgeSheet(') && html.includes('const rhLvBody='));
   A.ok(html.includes('우리 배지 안내') && html.includes('돈·포인트·조회수 보상은 없어요'));
