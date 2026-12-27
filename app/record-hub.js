@@ -12,7 +12,7 @@
   const FOLDERS = [
     { id: 'apt', name: '임장 아파트', color: '#E8552F', kind: 'home' },
     { id: 'estate', name: '부동산', color: '#243048', kind: 'home' },
-    { id: 'food', name: '데이트 맛집', color: '#E11D48', kind: 'food' },
+    { id: 'food', name: '데이트·맛집', color: '#E11D48', kind: 'food' },
     { id: 'must', name: '꼭 가야돼!', color: '#D97706', kind: 'food' }
   ];
   const LEGACY = { id: 'etc', name: '기타', color: '#64748B', kind: 'food' };
@@ -500,14 +500,17 @@
   // ── v105.580 주변 탐색: 카카오 로컬 카테고리 검색(FD6 맛집 · CE7 카페 · AG2 부동산) ──
   const NEAR_RADII = [200, 500, 1000, 2000, 5000];
   const NEAR_CATS = [
-    { id: 'all', name: '전체', code: '' },
     { id: 'food', name: '맛집', code: 'FD6' },
     { id: 'cafe', name: '카페', code: 'CE7' },
-    { id: 'estate', name: '부동산', code: 'AG2' }
+    { id: 'date', name: '데이트', code: 'CT1' },
+    { id: 'home', name: '집', code: '' },
+    { id: 'all', name: '전체', code: '' },
+    { id: 'estate', name: '중개사', code: 'AG2' }
   ];
-  const NEAR_CODE = { food: 'FD6', cafe: 'CE7', estate: 'AG2' };
-  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', estate: '#243048' };
-  const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', estate: '부동산' };
+  const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', estate: 'AG2' };
+  const DATE_CODES = ['CT1', 'AT4']; // 문화시설, 관광명소
+  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', date: '#2F7D6B', estate: '#243048' };
+  const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', date: '데이트', estate: '중개사' };
   function fmtDist(m) {
     const n = +m;
     if (!Number.isFinite(n) || n < 0) return '';
@@ -526,12 +529,25 @@
     return NEAR_RADII[i];
   }
   function catCodeOf(id) { return NEAR_CODE[id] || ''; }
-  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : code === 'AG2' ? 'estate' : ''; }
-  function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : NEAR_CATS[0].name; }
+  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : ''; }
+  function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : '장소'; }
   function catColor(group) { return NEAR_COLOR[group] || '#C9431F'; }
   function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
   function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
-  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', 'AG2'] : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
+  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AG2'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
+  // 오늘의 추천 순서: 날짜와 장소 번호로만 섞는다. 같은 날에는 둘이 같은 곳을 보고, 날이 바뀌면 순서도 바뀐다. 가 본 곳은 뺀다.
+  function dayPicks(list, day, visited) {
+    const h = t => { let x = 2166136261; for (const c of String(t)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } x ^= x >>> 15; x = Math.imul(x, 2246822507); return (x ^ x >>> 13) >>> 0; };
+    return (Array.isArray(list) ? list : []).filter(x => x && x.id && !(visited && visited(x))).map(x => [h(day + ':' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
+  // 오늘 꺼내 볼 추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 한 달 전 오늘. 없으면 아무것도 보이지 않는다.
+  function onThisDay(records, today) {
+    const L = (Array.isArray(records) ? records : []).filter(r => r && r.at).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
+    const pick = (f, t) => { const m = L.filter(f).sort((a, b) => picsOf(b.r).length - picsOf(a.r).length)[0]; return m ? { rec: m.r, label: t(m) } : null; };
+    const y = pick(x => x.d.slice(5) === today.slice(5), x => { const n = +today.slice(0, 4) - +x.d.slice(0, 4); return n === 1 ? '작년 오늘' : n + '년 전 오늘'; });
+    const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전 오늘');
+    return y || ago(100) || ago(30);
+  }
   function crowMeters(a, b) {
     const R = 6371000, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLn = (b[1] - a[1]) * rad;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLn / 2) ** 2;
@@ -686,11 +702,11 @@
   }
   // 첫 방문일 + 그날 날씨 한 문장. 날짜가 없으면 빈 값. 날씨가 없으면 날짜만(가짜 날씨 0건).
   // 예: '4월 12일 처음 왔고, 그날은 맑았어 · 18°' / '4월 12일 처음 왔어'
-  function firstVisitLine(firstAt, weather) {
+  function firstVisitLine(firstAt, weather, now) {
     const at = +firstAt || 0;
     if (!(at > 0)) return '';
     const day = kstDate(at), p = day.split('-').map(Number);
-    const head = p[1] + '월 ' + p[2] + '일';
+    const head = (p[0] < +kstDate(now || at).slice(0, 4) ? p[0] + '년 ' : '') + p[1] + '월 ' + p[2] + '일';
     const w = weather && typeof weather === 'object' ? weather[day] : null;
     const kind = w && WEATHER_PHRASE[w.c] ? w.c : '';
     if (!kind) return head + ' 처음 왔어';
@@ -766,7 +782,7 @@
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
-    nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
+    nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
     KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
     visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,

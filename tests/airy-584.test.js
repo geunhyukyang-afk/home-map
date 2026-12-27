@@ -57,8 +57,8 @@ test('실제 이동 시간: 도보·차량·대중교통 한 줄 칩 + 경로 �
   A.ok(html.includes("data-rhtrip=\"'+esc(x.id)+'\"") && html.includes('rhTripRow') && html.includes('.rhTripC{') && html.includes('.rhTripNote{'));
   A.ok(html.includes("for(const mode of ['walk','car','transit'])") && html.includes("const WAY={walk:'walk',car:'road',transit:'transit'}"), '세 가지 이동 수단 · 차량은 지금 출발(road)');
   A.ok(html.includes('T.wide') && html.includes('T.ready') && html.includes('T.get(way,rec.o,rec.d)'), '기존 trip.js(카카오 길찾기·중계 서버) 재사용');
-  A.ok(html.includes("note='경로 확인 중…'") && html.includes('(경로 미지원)'), '정직한 대기·미지원 안내');
-  A.ok(html.includes("else if(rec.dist<100)"), '100m 안쪽은 길찾기를 묻지 않는다');
+  A.ok(html.includes("note='경로 확인 중…'") && html.includes('일부는 경로 미지원') && html.includes("if(!pend&&!any)return '<div data-rhtrip="), '못 구한 시간은 지어내지도, 빈 칸으로 늘어놓지도 않는다');
+  A.ok(html.includes("if(!T||rec.dist<100)return rec;"), '100m 안쪽은 길찾기를 묻지 않는다');
   A.ok(html.includes('const wait=ic=>') && html.includes('확인 중'), '기다리는 동안 확인 중');
   A.ok(html.includes('function rhTripLineDraw(id)') && html.includes("new kk.Polyline({map:m.map,path:pts.map") && html.includes("strokeColor:'#2F6BFF'"), '받은 경로 좌표로만 파란 선');
   A.ok(html.includes('function rhTripLineClear()') && html.includes('rhTripLineClear()'), '고르기 풀거나 다시 찾으면 선을 지운다');

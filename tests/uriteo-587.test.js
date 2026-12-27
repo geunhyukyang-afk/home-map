@@ -25,19 +25,19 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(shown.length, 0, '보이는 글에 옛 이름이 남으면 안 된다: ' + shown.map(x => x.slice(0, 60)).join(' | '));
 });
 
-test('하단은 4탭: 홈·지도·청약·마이정보 (기록 탭 없음) · 기록은 지도 안 ★ 내 기록 1탭', () => {
+test('하단은 5탭: 데이트·지도·피드·부동산·마이 · 청약은 부동산 안', () => {
   const nav = cut('<nav class="bnav', '</nav>');
-  A.equal((nav.match(/class="tab"/g) || []).length, 4, '4탭');
+  A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['홈', '지도', '청약', '마이정보']);
-  A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-map"') && nav.includes('id="tb-week"') && nav.includes('id="tb-us"'));
+  A.deepEqual(names, ['데이트', '지도', '피드', '부동산', '마이']);
+  A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-map"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');
-  A.ok(html.includes('html[data-design] body .bnav{grid-template-columns:repeat(4,1fr)}'), '하단 칸도 4개');
+  A.ok(html.includes('html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}'), '하단 칸도 5개');
   // 청약·마이정보는 그대로
-  A.ok(html.includes('<section id="p-week" role="tabpanel" aria-labelledby="tb-week">') && html.includes('<section id="p-us" role="tabpanel" aria-labelledby="tb-us" hidden>'));
+  A.ok(html.includes('<section id="p-week" role="tabpanel" aria-labelledby="tb-home">') && html.includes('<section id="p-us" role="tabpanel" aria-labelledby="tb-us" hidden>'));
   // 지도 위 ★ 내 기록 → 기록 화면, 기록 화면 ← 지도 → 지도
-  A.ok(html.includes('class="mapRec" data-rhopenrec aria-label="내 기록 열기"'));
-  A.ok(html.includes('data-rhback aria-label="지도로 돌아가기"'));
+  A.ok(html.includes('class="mapRec" data-rhntab="near">맛집·카페<'));
+  A.ok(html.includes('data-rhopenrec') && html.includes("const estSeg=on=>"), '맛집 지도의 내 기록 · 부동산의 집 찾기와 청약');
 });
 
 test('지도는 하나: 기록 화면에는 미니 지도가 없고, 주변 탐색도 지도 탭 안에서 같은 지도를 쓴다', () => {
@@ -49,12 +49,12 @@ test('지도는 하나: 기록 화면에는 미니 지도가 없고, 주변 탐�
   A.ok(html.includes("const rhNearOn=()=>tab==='apt'&&AVW==='map'&&MAPNEAR;"));
   A.ok(html.includes('function rhNearMapView(){'));
   A.ok(html.includes('function amap(L){\n if(MAPNEAR)return rhNearMapView();'));
-  A.ok(html.includes('data-mapnear="0"') && html.includes('class="rhNearBack"'), '지도 탭 안에서 집 지도 ↔ 주변 탐색');
+  A.ok(html.includes('class="rhNCat" data-mapnear="0"') && html.includes('class="mapRec" data-rhntab="near"'), '지도 탭 안에서 집 지도 ↔ 주변 탐색');
   A.ok(html.includes('.mapResults>.mapSheet,.mapResults.rhNearMap'), '주변 탐색도 같은 지도 화면(mapView)');
   // 주변 탐색의 옛 가드(기록 화면 안 주변)는 사라졌다
   A.equal(/tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story'&&rhMode\(\)==='near'/.test(html), false);
   // 홈의 '오늘 데이트·맛집'은 지도 탭 주변 탐색으로
-  A.ok(html.includes('<button type="button" class="uhCard" data-rhntab="near">'));
+  A.ok(html.includes("RHNEAR.cat=DPK.cat;") && html.includes("setMapNear(true);if(x)"));
 });
 
 test('공개 안내는 정직하다: 공개 단추·공개 표시는 접혀 있고( RHPUB=false ), 남은 공개 값도 비공개로 다룬다', () => {
@@ -84,24 +84,19 @@ test('★ 내 기록을 닫으면 지도 중심·확대·필터가 그대로 돌
   A.ok(html.includes('function setMapNear(on){') && html.includes('mapKeep={c:[c.getLat(),c.getLng()],lv:m.getLevel()}'));
 });
 
-test('새 홈: 우리 D+N(사귄 날 있을 때만)·예산 한 줄·큰 카드 2·기록 남기기 1 · 원소 7개 이하', () => {
+test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만 · 예산은 부동산으로', () => {
   const home = cut('function uriteoHome(){', 'function hcHome(){');
   // 사귄 날이 있을 때만 D+N, 없으면 '우리터' (지어낸 날짜 없음)
   A.ok(home.includes("let days=null;try{if(v&&v.love&&RH.parseDate&&RH.parseDate(v.love))days=RH.daysSince(v.love,today)}catch{}"));
-  A.ok(home.includes("const head=days?'우리 D+'+days.toLocaleString():'우리터';"));
-  // 예산은 언제나 한 줄로 보인다 (접지 않는다) · 계산기로 이어짐
-  A.ok(home.includes('<span>우리 예산</span><b>') && home.includes('data-hub="calc"'));
-  A.ok(home.includes("P=(mixNow()?.P)||0") && home.includes('uhBud0'), '예산을 모르면 입력하기');
-  // 큰 카드 2장 + 채운 단추 1개
-  A.equal((home.match(/class="uhCard"/g) || []).length, 2, '큰 카드 두 장');
-  A.ok(home.includes('<b>오늘 데이트·맛집</b>') && home.includes('<b>우리 집 찾기</b>'));
-  A.ok(home.includes('class="uhCta" data-uhrec') && home.includes('기록 남기기'), '채운 단추 하나');
-  // 홈 원소는 7개 이하: D+N · 한 줄 · 예산 · 카드2 · 기록 · 전체 메뉴
-  const tags = (home.match(/<button /g) || []).length;
-  A.ok(tags <= 6, '버튼 6개 이하(예산 줄 있음/없음 두 갈래 중 하나 + 카드2 + 기록 + 전체 메뉴): ' + tags);
+  A.ok(home.includes("(days?'<p class=\"uhL\">우리 D+'+days.toLocaleString()+'</p>':'')"));
+  // 예산은 부동산에 있고 데이트 첫 화면에는 돈 이야기가 없다
+  A.ok(!home.includes('예산') && html.includes('estSeg(0)+hcHome()'));
+  A.ok(home.includes('id="dToday"') && home.includes('dRows()'));
+  A.ok(home.includes('class="uhCta" data-uhrec') && home.includes('기록 남기기'));
+  A.ok((home.match(/<button /g) || []).length <= 2);
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
-  A.ok(html.includes("if(b.hasAttribute('data-uhou')){UHOU=true;"));
-  A.ok(html.includes("if(UHOU){s.innerHTML=navHtml+'<button type=\"button\" class=\"cleanBack\" data-uhback>‹　홈</button>'+hcHome();bindDoors(s);return}"));
+  A.ok(html.includes("if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;"));
+  A.ok(html.includes("if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);return}"));
   A.ok(html.includes("if(vw==='list'&&(!hcIntake||PRO&&!NATWANT.size)&&ASEG!=='fav'&&(!PRO||DIRECTION===7)){if(UHOU){"));
   A.ok(html.includes("s.innerHTML=uriteoHome();return}"));
 });
@@ -125,9 +120,9 @@ test('2초 기록: 사진 한 장(선택) + 시각 자동 + 한 줄 → 누르�
 
 test('★ 내 기록 화면: 순백 타임라인(오늘/어제 22px·24px 번호 원·12px 회색 메타·140px 콜라주)과 3열 피드(2px 간격·동그라미 폴더 링·4:5 큰 사진)', () => {
   // 머리·탭: 타임라인 | 피드 + 도구 달력·검색·폴더·기념일·주변
-  A.ok(html.includes('data-rhview="note" aria-pressed="\'+(cur===\'note\')+\'">타임라인</button>') && html.includes('>피드</button>'));
+  A.ok(html.includes('data-rhview="note" aria-pressed="\'+(cur===\'note\')+\'">날짜순</button>') && html.includes('>사진</button>'));
   A.ok(html.includes('data-rhcal aria-expanded="\'+RHCAL+\'">달력</button>') && html.includes('data-rhsearch aria-expanded="\'+RHSEARCH+\'">검색</button>'));
-  A.ok(html.includes('data-rhseg="folder"') && html.includes('data-rhseg="dates"') && html.includes('data-rhntab="near">주변</button>'));
+  A.ok(html.includes('data-rhseg="folder"') && html.includes('data-rhseg="dates"') && html.includes('data-rhtools aria-expanded="false">더 보기</button>'));
   // 타임라인: 날짜 묶음(RH.groupByDay) → 오늘/어제
   const tl = cut('function rhTimelineBody(){', 'function rhRingRow(D){');
   A.ok(tl.includes('RH.groupByDay(L,planToday())'));
@@ -148,13 +143,13 @@ test('★ 내 기록 화면: 순백 타임라인(오늘/어제 22px·24px 번호
   A.ok(html.includes('.rhDayH{margin:0 0 2px;font-size:22px;line-height:30px;'));
   A.ok(html.includes('.rhTiNo{display:grid;place-items:center;width:24px;height:24px;'));
   A.ok(html.includes('.rhTiM{display:block;margin-top:2px;font-size:12px;line-height:16px;color:#667085;'));
-  A.ok(html.includes('.rhTi .rhCol{height:140px;'));
+  A.ok(html.includes('.rhTi .rhCol{height:210px;'));
   A.ok(html.includes('.rhPGrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;'));
   A.ok(html.includes('.rhRingC{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;'));
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
-  A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:4/5;'));
+  A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:1/1;'));
   // 빈 화면·배지 줄·팝업 없음: 기록이 없으면 담백한 한 줄만
-  A.ok(html.includes("if(!all.length)out+='<p class=\"rhEmpty\">아직 기록이 없어요</p>';"));
+  A.ok(html.includes("if(!all.length&&!comp)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
   A.equal(html.includes('rhEmptyCard'), false, '인위적인 빈 안내 카드 없음');
   A.equal(html.includes('class="rhBadgeStrip"'), false, '내 기록 배지 Lv 줄은 접었다');
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');
