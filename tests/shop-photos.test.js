@@ -43,3 +43,17 @@ test('두 중계 모두 알맞은 주소로 묻고, 횟수를 다 쓰면 멈춘�
     reply = { error: 503 }; A.equal((await X.find({ ...P, name: '다른 가게' })).length, 0); await X.find({ ...P, name: '또 다른 가게' }); A.equal(asked.length, 3);
   })();
 });
+test('다음 검색이 끝나는 날부터 묻지 않고, 맞는 관광공사 사진만 남는다', async () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), src = f => fs.readFileSync(path.join(__dirname, '../app/' + f), 'utf8');
+  const run = async (now, name) => {
+    const asked = [], w = { fetch: async u => { asked.push(u); return { ok: true, json: async () => u.includes('relay') ? [D(), D({ img: I + '2' })] : u.endsWith('index.json') ? { cells: ['375_1270'] } : [[1, P.name, 37.5444, 127.0374, 'food', 3, 'https://tong.visitkorea.or.kr/a.jpg']] }; } };
+    w.window = w; w.Date = class extends Date { static now() { return now; } }; vm.createContext(w); vm.runInContext(src('date-media.js'), w); vm.runInContext(src('shop-photos.js'), w); w.ShopPhotos.RELAY = 'https://relay.test';
+    const h = w.ShopPhotos.slot({ ...P, name, lat: 37.5444, lng: 127.0374 }, 2), el = { dataset: Object.fromEntries([...h.matchAll(/data-(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]])), classList: { add: c => el.c = c } };
+    w.ShopPhotos.fill({ querySelectorAll: () => [el] }); for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    return { h, el, relay: asked.filter(u => u.includes('relay')).length };
+  };
+  const end = Date.parse('2027-04-02T00:00:00+09:00'); let r = await run(end - 1, P.name);
+  A.match(r.h, /spSlot may/); A.equal(r.relay, 1); A.match(r.el.innerHTML, /한국관광공사.*spPic/); A.equal(r.el.innerHTML.match(/<img/g).length, 2);
+  r = await run(end, P.name); A.equal(r.relay, 0); A.doesNotMatch(r.h, / may/); A.match(r.el.innerHTML, /dmPic whole/); A.doesNotMatch(r.el.innerHTML, /spPic/); A.equal(r.el.c, 'on');
+  r = await run(end, '사진 없는 가게'); A.equal(r.relay, 0); A.equal(r.el.innerHTML, ''); A.equal(r.el.c, 'none');
+});
