@@ -39,7 +39,7 @@ test('공개 범위: 기본은 비공개, vis==="public"일 때만 우리터 공
   A.equal(RH.visIcon({ vis: 'public' }), '🌐');
 });
 
-test('우리터 실후기: 공개(vis public)로 남긴 실제 기록만, 장소 번호가 같거나 이름이 같을 때', () => {
+test('우리터 실후기: 공개(vis public)로 남긴 실제 기록만, 장소 번호가 같거나, 번호가 없으면 이름이 같을 때', () => {
   const R = [
     { id: 'a', at: 100, vis: 'public', place: '27419940', text: '공개 1', uid: 'u' },
     { id: 'b', at: 300, vis: 'public', place: '27419940', text: '공개 2', uid: 'u' },
@@ -49,7 +49,7 @@ test('우리터 실후기: 공개(vis public)로 남긴 실제 기록만, 장소
     { id: 'f', at: 600, place: '27419940', text: '공개 표시 없는 옛 기록', uid: 'u' }
   ];
   const got = RH.publicReviews(R, { id: '27419940', name: '스시쿠모' });
-  A.deepEqual(got.map(x => x.id), ['d', 'b', 'a'], '공개만 · 최신순 · 장소 번호 또는 이름 일치');
+  A.deepEqual(got.map(x => x.id), ['b', 'a'], '공개만 · 최신순 · 번호가 다르면 이름이 같아도 다른 곳');
   A.ok(!got.some(x => x.id === 'c' || x.id === 'f'), '비공개·공개 표시 없는 기록은 실후기에 넣지 않는다');
   A.deepEqual(RH.publicReviews(R, { id: '27419940', name: '' }).map(x => x.id), ['b', 'a']);
   A.deepEqual(RH.publicReviews(R, { id: '', name: ' 스시 쿠모 ' }).map(x => x.id), ['d'], '띄어쓰기를 무시한 이름 일치');

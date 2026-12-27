@@ -650,7 +650,8 @@
       if (!r || savedOnly(r)) continue;
       const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
       const rn = normPlaceName(str(r.pn) || str(r.alias));
-      if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) out.push(r);
+      // 번호가 둘 다 있으면 번호로만 본다. 이름만 같은 다른 지점을 한곳으로 세지 않는다.
+      if (pid && rid ? rid === pid : pn && rn === pn) out.push(r);
     }
     return out.sort(timeOrder);
   }

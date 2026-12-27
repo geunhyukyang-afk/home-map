@@ -1,4 +1,4 @@
-const V='v105.595.ab2b591025b2';
+const V='v105.596.0041d5335f99';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','open-feed.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','record-hub.js','share-in.js','benefits.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',
@@ -20,6 +20,10 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 const same=new Set(),WAIT=3000;
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
+ // 다른 앱에서 공유받아 열 때는 그 글과 링크를 서버로 보내지 않는다. 화면은 주소에서 직접 읽는다.
+ if(r.method==='GET'&&r.mode==='navigate'&&r.url.startsWith(scope)&&['share_title','share_text','share_url'].some(k=>u.searchParams.has(k))){
+  e.respondWith(fetch(scope,{cache:'no-cache'}).catch(async()=>await (await caches.open(name)).match(scope)||Response.error()));return
+ }
  if(r.method!=='GET'||!r.url.startsWith(scope)||u.search||r.headers.has('Authorization'))return;
  const rel=r.url.slice(scope.length),page=r.mode==='navigate',own=['','index.html',...shell].includes(rel);
  if(!own&&! /^(nat|data|icons)\//.test(rel))return;
