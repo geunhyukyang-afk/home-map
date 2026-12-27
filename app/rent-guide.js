@@ -989,6 +989,25 @@ window.X_rentHome=k=>{
  const t=stored().top?.[k];if(!t?.L?.length||!t.q)return ''; // q: 임대주택일 수 있는 곳을 뺀 뒤에 담은 결과
  return '<section class="rentTop"><h2>예산 내로 계약된 '+KIND[k]+' 단지 '+t.n.toLocaleString()+'곳</h2><p>'+t.t+'</p>'+t.L.map((h,i)=>'<button type="button" '+(h.ref?'data-rentone="'+k+':'+i+'"':'data-rentgo="find" data-rentkind="'+k+'"')+'><span><b>'+esc(title(h.name))+'</b><small>'+esc((h.name?.[0]||'')+' · 전용 '+sqm(h.ar)+'\u00a0· '+day4(h.last[0])+'\u00a0계약')+'</small></span><strong>'+(k==='wol'?won(h.last[2])+'<br>월세 '+won(h.last[3]):won(h.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="find" data-rentkind="'+k+'">모두 보기</button><p>국토교통부 신고 계약 · '+day4(t.upd)+' 기준</p></section>'
 };
+// 조건을 넣기 전의 전세와 월세 첫 화면: 최근 새로 계약된 아파트 몇 곳. 갱신 계약, 임대 전용 단지, 유난히 싼 계약은 auto/renthot.py가 뺐다.
+// 자료가 없으면 아무것도 보이지 않고, 매물이나 추천이라고 하지 않는다. 고른 지역은 이번에 연 동안만 기억한다.
+const HOT={d:null,at:'',from:null,all:0,ask:0};
+const hotRows=k=>HOT.d?.d?.[HOT.at]?.[k]||[];
+const hotBody=k=>{
+ const L=hotRows(k),wol=k==='wol',day=s=>s.split('.').slice(1).map(Number).join('.');
+ return '<div class="rankTop"><h2>최근 계약된 아파트 '+KIND[k]+'</h2><label><span class="srOnly">지역</span><select data-renthot-at>'+Object.keys(HOT.d.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===HOT.at?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div><small class="hsSrc">갱신 뺀 새 계약 · 국토교통부 '+day4(HOT.d.upd)+'</small>'+
+  (L.length?'<ol>'+L.slice(0,HOT.all?12:4).map((r,i)=>'<li><button type="button" data-rentone="hot:'+k+':'+esc(HOT.at)+':'+i+'"><b>'+esc(title(r[2]))+'</b><small>'+esc(sgName(r[0])+' '+(r[2][0]||''))+'</small><em>'+(wol?won(r[4][2])+' <span class="nb">/ 월 '+won(r[4][3])+'</span>':won(r[4][2]))+'</em><small>전용 '+sqm(+r[3].toFixed(1))+' · '+day(r[4][0])+' 계약</small></button></li>').join('')+'</ol>':'<p class="nt">이 지역에는 최근 새로 신고된 '+KIND[k]+' 계약이 없어요.</p>')+
+  (L.length>4&&!HOT.all?'<button type="button" class="hsAll" data-renthot-all>'+KIND[k]+' 계약 더 보기</button>':'')
+};
+const hotDraw=()=>document.querySelectorAll('[data-renthot]').forEach(e=>{e.innerHTML=HOT.d?hotBody(e.dataset.renthot):'';e.hidden=!HOT.d});
+window.X_rentHot=(k,sd='')=>{
+ // 홈에서 고른 지역이 바뀌면 그 지역부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
+ if(HOT.d&&HOT.from!==sd){HOT.from=sd;HOT.at=HOT.d.d[sd]?sd:'전국';HOT.all=0}
+ if(!HOT.d&&Date.now()-HOT.ask>30000){HOT.ask=Date.now();file('hot').then(d=>{if(!d?.d?.['전국']||typeof d.upd!=='string')return;HOT.d=d;HOT.from=sd;HOT.at=d.d[sd]?sd:'전국';hotDraw()}).catch(()=>{})}
+ return '<section class="rankBox homeSale rentHot" data-renthot="'+k+'"'+(HOT.d?'':' hidden')+'>'+(HOT.d?hotBody(k):'')+'</section>'
+};
+document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=s.value;HOT.all=0;hotDraw();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-renthot-all]'))return;HOT.all=1;hotDraw();document.querySelector('.rentHot li:nth-child(5) button')?.focus({preventScroll:true})});
 // 아래 찜 탭. 매매 찜이 없으면(open) 전세와 월세 찜을 바로 펼친다.
 window.X_rentFavs=open=>{
  const m=list(stored().favs).filter(f=>!f.x&&Array.isArray(f.last)).sort((a,b)=>b.at-a.at),L=[...m,...peerFavs().filter(f=>!m.some(x=>x.id===f.id))];if(!L.length)return '';
@@ -997,6 +1016,6 @@ window.X_rentFavs=open=>{
  return '<section class="rentTop">'+L.slice(0,10).map(f=>'<button type="button" data-rentone="fav:'+esc(f.id)+'"><span><b>'+esc(title(f.name))+'</b><small>'+(f.who?esc(f.who)+'님 찜 · ':'')+esc(KIND[f.k]+' · 전용 '+sqm(f.ar)+'\u00a0· '+day4(f.last[0])+'\u00a0계약')+'</small></span><strong>'+(f.k==='wol'?won(f.last[2])+'<br>월세 '+won(f.last[3]):won(f.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="fav"'+(L.length>1?' data-rentcmp>찜한 집 비교하기':'>찜한 집 보기')+'</button><p>국토교통부에 신고된, 이미 끝난 계약이에요.</p></section>'
 };
 document.addEventListener('click',e=>{const o=e.target.closest?.('[data-rentone]')?.dataset.rentone;if(!o)return;
- if(!dlg)load();const [k,...x]=o.split(':'),h=k==='news'?NEWS[x[0]]?.L[+x[1]]?.h:k==='fav'?anyFav(x.join(':')):S.top?.[k]?.L?.[+x[0]];if(h)openOne(k==='fav'||k==='news'?h:{...h,k})});
+ if(!dlg)load();const [k,...x]=o.split(':'),h=k==='news'?NEWS[x[0]]?.L[+x[1]]?.h:k==='fav'?anyFav(x.join(':')):k==='hot'?(r=>r&&{k:x[0],type:'apt',c:r[0],ref:r[1],name:r[2],ar:r[3],last:r[4]})(HOT.d?.d?.[x[1]]?.[x[0]]?.[+x[2]]):S.top?.[k]?.L?.[+x[0]];if(h)openOne(k==='fav'||k==='news'||k==='hot'?h:{...h,k})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rentgo]');if(!b)return;if('rentcmp' in b.dataset)view.cmp='1';if(b.dataset.rentph&&!dlg)view.ph=b.dataset.rentph;if(b.dataset.rentat&&!dlg){load();S.at=+b.dataset.rentat;save()}window.openRent(b.dataset.rentgo,b.dataset.rentkind)})
 })();

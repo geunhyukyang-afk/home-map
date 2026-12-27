@@ -12,10 +12,12 @@ if __package__:
     from .identity import identify
     from .lease import unsold
     from .paging import ProviderError,parse
+    from .renthot import publish as hot
 else:
     from identity import identify
     from lease import unsold
     from paging import ProviderError,parse
+    from renthot import publish as hot
 
 KST=timezone(timedelta(hours=9))
 URL={'r':'RTMSDataSvcAptRent/getRTMSDataSvcAptRent','rv':'RTMSDataSvcRHRent/getRTMSDataSvcRHRent','ro':'RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent'}
@@ -149,6 +151,9 @@ if __name__=='__main__':
     now=datetime.now(KST);codes=json.load(open('auto/codes.json'))
     count,refused,left=run(now,codes,request)
     done=publish(now,codes,{})
+    # 전세와 월세 첫 화면 목록. 이것이 어긋나도 방금 받은 시군구 자료는 그대로 올린다.
+    try:hot(now.date())
+    except Exception as error:refused['hot']=f'첫 화면 목록 못 만듦 {type(error).__name__}'
     lines=[f'전월세 자료 이번 처리 {count}, 남음 {left}, 올린 시군구 {done}']+[f"{NAME.get(k,'연결')} {v}" for k,v in refused.items()]
     print('\n'.join(lines))
     if os.getenv('GITHUB_OUTPUT'):
