@@ -214,7 +214,7 @@ function view(sv,x){
   const nick=u=>e(names.get(u)||'별명 없음');
   const post=p=>'<article class="rhPost ofP" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="ofH"><button type="button" class="ofWho" data-of="who" data-u="'+e(p.uid)+'">'+face(p.uid)+'<span><b>'+nick(p.uid)+'</b>'+(p.place?'<small>'+e(p.place)+'</small>':'')+'</span></button>'+fobtn(p.uid)+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">공개 취소</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 글 숨기기</button>')+'</details></div>'+
     '<div class="fpPics"><div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg"'+(p.stops&&x.at?' data-cs="'+x.at(p,i)+'"':'')+'>'+pic(i,p.place||'사진')+(p.stops&&x.badge?x.badge(p,i):'')+'</div>').join('')+'</div>'+dots(p.pics.length)+'</div>'+
-    '<div class="ofC">'+(newsOf(p)?'<p class="ofNews">'+newsOf(p)+'</p>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+(p.stops&&x.stops?x.stops(p):'')+'<small>'+day(p.on)+'</small></div></article>';
+    '<div class="ofC">'+(newsOf(p)?'<p class="ofNews">'+newsOf(p)+'</p>':'')+(p.pid&&p.place&&x.shop&&!p.stops?'<button type="button" class="fpAt" data-of="shop" data-id="'+e(p.id)+'"><b>'+e(p.place)+'</b>'+(rateOf(p)?'<em>'+Math.round(rateOf(p)*20)+'점</em><small class="vF'+(rateOf(p)>=4?'':' no')+'">'+(rateOf(p)>=4?'호감':'비호감')+'</small>':'')+'<i class="mGo" aria-hidden="true"></i></button>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+(p.stops&&x.stops?x.stops(p):'')+'<small>'+day(p.on)+'</small></div></article>';
   const sheet=(cls,label,html)=>{
     const d=document.createElement('dialog');d.className='rhFd ofFd '+cls;d.setAttribute('aria-label',label);
     d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-ofx aria-label="닫기">×</button><b>'+label+'</b></header>'+html+'</div>';
@@ -312,6 +312,7 @@ function view(sv,x){
     if(k==='open'){open(id,WHO&&t.closest('.ofW')?whoList():null);return}
     if(k==='who'){who(t.dataset.u);return}
     if(k==='whomore'){t.disabled=true;whoLoad();return}
+    if(k==='shop'){const p=[...S.list,...S.fol,...(WHO?.L||[])].find(z=>z.id===id);if(p){t.disabled=true;await x.shop(p);t.disabled=false}return}
     if(k==='yes'||k==='off'||k==='down'){
       if(!c){if(k!=='down')return;t.disabled=true;const p=[...S.list,...S.fol,...(WHO?.L||[])].find(z=>z.id===id);try{await sv.drop(id,p?.pics);t.closest('article')?.remove();S.list=S.list.filter(z=>z.id!==id);say('공개를 취소했어요')}catch{fail();t.disabled=false}return}
       t.disabled=true;const done=k==='yes'?await agree(c):await down(c);t.disabled=false;if(!done)return;
