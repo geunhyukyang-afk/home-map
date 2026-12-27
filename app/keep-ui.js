@@ -4,7 +4,15 @@
 const K=root.HcKeep,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=x=>Number(x).toLocaleString('ko-KR');
 const css='#keepBox#keepBox#keepBox{display:grid;gap:12px;padding:4px 20px 16px;word-break:keep-all}#keepBox#keepBox#keepBox p.kpBig{margin:0;color:var(--ink,#191f28);font-size:18px;line-height:1.45;font-weight:700}#keepBox#keepBox#keepBox p{margin:0;font-size:15px;line-height:1.5;color:var(--sub,#5b6470)}#keepBox#keepBox#keepBox .kpGo{width:100%;margin:0;padding:0 16px;text-align:center;min-height:52px;border:0;border-radius:12px;background:var(--blue,#3182f6);color:#fff;font:inherit;font-size:16px;font-weight:700}#keepBox#keepBox#keepBox .kpGo:disabled{opacity:.6}#keepBox#keepBox#keepBox .kpSub{display:flex;flex-wrap:wrap;gap:4px 20px}#keepBox#keepBox#keepBox .kpSub button,#keepBox#keepBox#keepBox .kpSub label{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink,#191f28);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#keepBox#keepBox#keepBox .kpSub input{position:absolute;width:1px;height:1px;opacity:0}#keepBox#keepBox#keepBox .kpSub label:focus-within{outline:2px solid var(--blue,#3182f6)}#keepBox#keepBox#keepBox .kpBin{list-style:none;margin:0;padding:0}#keepBox#keepBox#keepBox .kpBin li{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line,#e8ebee)}#keepBox#keepBox#keepBox .kpBin span{flex:1;min-width:0;font-size:15px}#keepBox#keepBox#keepBox .kpBin b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#keepBox#keepBox#keepBox .kpBin small{color:var(--sub,#5b6470);font-size:13px}#keepBox#keepBox#keepBox .kpBin button{width:auto;margin:0;padding:0;min-height:44px;border:0;background:none;color:var(--blue,#3182f6);font:inherit;font-size:15px;font-weight:700}';
 // at(): 지금 계정과 공간. {uid,cid,members}. 바뀌면 하던 일이 멈춘다.
-function make({fdb,at,name,toast,ask,redraw=()=>{},device=true}){
+// 화면을 만지는 동안에는 쉬고, 손을 뗀 뒤 한가할 때 한 장씩 한다. 계속 만지고 있어도 8초에 한 장은 한다.
+let touched=0;for(const k of ['pointerdown','pointermove','touchmove','wheel','scroll','keydown'])root.addEventListener?.(k,()=>{touched=Date.now()},{capture:true,passive:true});
+const wait=ms=>new Promise(go=>setTimeout(go,ms));
+async function rest(){
+  const t=Date.now();
+  while(Date.now()-t<8000&&(Date.now()-touched<1500||document.visibilityState==='hidden'))await wait(300);
+  await new Promise(go=>root.requestIdleCallback?root.requestIdleCallback(go,{timeout:2000}):setTimeout(go,120))
+}
+function make({fdb,at,name,toast,ask,pull,redraw=()=>{},device=true}){
   const S={busy:'',file:null,bin:null,open:false,left:null,count:null,lost:[],err:''};let mir=null,key='',job=null,undo='';
   const same=x=>{const a=at();return !!a&&a.uid===x.uid&&a.cid===x.cid};
   const box=()=>{const a=at();if(!a||!device||!root.indexedDB)return null;const k=a.uid+'/'+a.cid;if(k!==key){key=k;mir=K.copy(k)}return mir};
@@ -31,7 +39,7 @@ function make({fdb,at,name,toast,ask,redraw=()=>{},device=true}){
     job=(async()=>{try{
       const last=+localStorage.getItem('hc-keep-at')||0;if(!now&&Date.now()-last<216e5){S.left=0;S.count=await m.count();return}
       root.navigator?.storage?.persist?.().catch?.(()=>{});
-      const r=await m.sync(fdb,{...a,alive:()=>same(a),max:root.navigator?.connection?.saveData?0:40});S.left=r.left;S.lost=r.lost;S.count=await m.count();
+      const r=await m.sync(fdb,{...a,alive:()=>same(a),rest,...(pull?{pull}:{}),max:root.navigator?.connection?.saveData?0:40});S.left=r.left;S.lost=r.lost;S.count=await m.count();
       if(!r.left&&!r.lost.length)localStorage.setItem('hc-keep-at',Date.now());else localStorage.removeItem('hc-keep-at');
       await K.sweep(fdb,a.uid)
     }catch{}finally{job=null;draw()}})();return job
