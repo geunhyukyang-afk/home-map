@@ -16,10 +16,15 @@ test('글과 사진은 한 묶음으로 저장되고, 연결 상대가 바뀌면
  A.ok(!JSON.stringify(ok[0][1]).includes('base64'),'목록에는 사진이 들어가지 않는다');
  await A.rejects(saver(['a','c'],no)('n1',note,pics),/audience/);A.equal(no.length,0);
 });
-test('카카오맵 검색 결과의 이름, 주소, 좌표는 저장하지 않는다',()=>{
- const save=cut("await scope.saveSharedNote(d.id,{item:d.home",'for(const x of pics)');
- A.ok(save.includes('{place:d.place.id,...(alias?{alias}:{})}'));A.ok(!/place\.(n|a)\b|place_name|address/.test(save));
- A.ok(html.includes("d.place=x;d.alias=''"),'검색한 이름을 이름 칸에 저절로 채우지 않는다');
+// v105.579부터 사용자가 고른 장소의 이름·주소·좌표·폴더·별점·한눈 평가를 기록과 함께 저장한다(「기록」 탭 전면개편 지시).
+test('v105.579: 고른 장소의 이름·좌표·폴더·별점·한눈 평가를 함께 저장한다',()=>{
+ const save=cut('const note={item:d.home','await scope.saveSharedNote');
+ A.ok(save.includes("...(p.n?{pn:String(p.n).slice(0,60)}:{})"));
+ A.ok(save.includes("...(p.a?{pa:String(p.a).slice(0,120)}:{})"));
+ A.ok(save.includes('...(lat!=null?{lat,lng}:{})'));
+ A.ok(save.includes('...(d.fd?{fd:d.fd}:{})')&&save.includes('...(rt?{rt}:{})')&&save.includes('...(Object.keys(rv).length?{rv}:{})'));
+ A.ok(save.includes('...(orig&&orig.like&&typeof orig.like===\'object\'?{like:orig.like}:{})'),'고칠 때 하트·좋아요는 남긴다');
+ A.ok(html.includes("d.place={...x,ps:x.ps||'kakao'};d.alias='';d.home=null"),'검색 결과를 고르면 좌표·카테고리와 함께 붙는다');
 });
 test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  let fail=true;const left=new Set(['couples/c1/comments/n1','couples/c1/pics/a','couples/c1/pics/b','couples/c1/pics/c']);
@@ -28,8 +33,11 @@ test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  await A.rejects(drop('n1',['a','b','c']));A.equal(left.size,4,'끊기면 글과 사진이 모두 남는다');fail=false;await drop('n1',['a','b','c']);A.equal(left.size,0);
  A.ok(html.includes('store.dropSharedNote(id,shots)'));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
 });
-test('아래 메뉴는 기록이고, 찜은 그 안에서 연다',()=>{
- const nav=cut('<nav class="bnav','</nav>');A.ok(nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'));A.ok(html.includes("${usSeg('fav')}")&&html.includes("usSeg('talk')+usForm()"));
+test('아래 메뉴는 기록이고, 그 안의 스토리·폴더·기념일·찜 탭에서 연다',()=>{
+ const nav=cut('<nav class="bnav','</nav>');A.ok(nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'));
+ A.ok(html.includes("${usSeg('fav')}"));
+ A.ok(html.includes("[['story','스토리'],['folder','폴더'],['dates','기념일'],['fav','찜']]"));
+ A.ok(html.includes("function tkView(){return RHSEG==='folder'?rhFolderView():RHSEG==='dates'?rhDatesView():rhStoryView()}"));
 });
 test('하트는 지금 연결된 두 사람의 것만 세고, 자기 기록에 누른 것은 세지 않는다',()=>{
  const f=new Function('me','window',cut('const usLikes=','const usHeart=')+';return usLikes')('a',{hcPairMember:u=>u==='b'});
