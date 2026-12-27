@@ -147,3 +147,20 @@ test('추천 코스에 각자 집에서 오가는 값까지 넣어 짠다. 멀�
  for(const way of ['auto','car','walk','transit']){const c=B.course({budget:100000,day:6,spots:town(),homes:H,way});assert.ok(c.plan.ok&&c.t.ok);sums(c.t);assert.equal(c.t.homes.length,2);assert.equal(c.t.over,c.t.sum.hi>100000)}
  const t=town();t.date=[P('z',18,{fee:0})];assert.ok(!go(100000,{spots:t}).stops.some(s=>s.x.id==='z'));assert.ok(go(100000,{spots:t,way:'car'}).stops.some(s=>s.x.id==='z'));
 });
+test('값을 모르는 곳이 있으면 합계를 코스 전체 값처럼 적지 않는다',()=>{
+ const F=[P('x',0,{cat:'프랑스음식'}),P('y',2,{cat:'퓨전요리'})];
+ const a=go(100000,{start:'18:30',spots:{food:F,cafe:[],date:[P('w',1,{name:'시험공원'})]}});assert.equal(a.ok,true);assert.equal(a.ask,2);assert.match(B.head(a),/^교통비만 .* · 값 모르는 곳 2곳 빼고/);
+ const b=go(200000,{start:'18:30',spots:{food:F,cafe:[],date:[P('w',1,{name:'시험공원'})]}});assert.doesNotMatch(B.head(b),/원 안/);assert.ok(b.stops.every(s=>s.cost.by!=='left'));
+ assert.match(B.lines(B.tally({stops:[S('food','a',0,{},{cat:'프랑스음식'})],homes:H,day:6})).big,/^교통비만/);assert.match(B.head(go(200000)),/20만 원 안/);
+});
+test('여는 시간을 모르는 곳은 저녁에 넣지 않는다. 공원 같은 바깥은 밤 10시까지만',()=>{
+ const at=(name,start,more={})=>go(100000,{start,spots:{food:[P('x',0,{cat:'육류,고기'})],cafe:[],date:[P('w',1,{name,...more})]}});
+ assert.ok(!at('시험박물관','18:30').ok);assert.ok(at('시험공원','18:30').ok);assert.ok(!at('시험공원','20:30').ok);assert.ok(at('시험박물관','18:30',{open:{h:[[600,1320]]}}).ok);
+});
+test('볼일이 있어야 가는 곳은 놀 곳이 아니다',()=>{
+ for(const x of [{name:'4233마음센터 연남점'},{name:'샤롯데씨어터'},{name:'시험홀',cat:'문화,예술 > 문화시설 > 공연장,연극극장'}]){const t=town();t.date=[P('z',1,{...x,fee:0,open:{always:true}})];assert.ok(!go(100000,{spots:t}).stops?.some(s=>s.x.id==='z'),x.name)}
+});
+test('저녁에 갈 바깥이 없으면 늦게까지 여는 카페로 잇고, 앞에서 돈을 더 썼어도 무료인 곳은 갈 수 있다',()=>{
+ const p=go(100000,{start:'18:30',spots:{...town(),date:[]}});assert.deepEqual(p.stops.map(s=>s.k),['dinner','late']);assert.ok(p.stops[1].end<=22*60);
+ const t=town();t.food=[P('p2',0,{cat:'육류,고기'})];assert.ok(go(100000,{spots:t}).stops.some(s=>s.c==='date'&&s.cost.by==='free'));
+});

@@ -9,7 +9,7 @@ test('시군구 이름을 값 자료의 이름으로 바꾼다',()=>{
   for(const [sd,sg] of [['서울','중구'],['경기','수원시 팔달구'],['전북','전주시 완산구'],['세종','세종시'],['부산','수영구'],['제주','제주시']])A.ok(Number.isInteger(I[world({sd,sg}).dbArea()]),sd+' '+sg);
 });
 test('예산을 고르면 금액, 두 사람 기준, 출처가 함께 나온다. 안 고르면 금액이 없다',()=>{
-  const w=world({won:100000,all}),h=w.dbHTML();A.match(h,/예상 /);A.match(h,/두 사람 기준/);A.match(w.dbFrom(),/2026년 11월/);A.equal(w.dbCourse().length,w.dbPlan().stops.length);
+  const w=world({won:100000,all}),h=w.dbHTML();A.match(h,/예상 |아는 값만 /);A.match(h,/두 사람 기준/);A.match(w.dbFrom(),/2026년 11월/);A.equal(w.dbCourse().length,w.dbPlan().stops.length);
   const n=world({won:0,all});A.ok(!/예상/.test(n.dbHTML()));A.equal(n.dbFrom(),'');A.equal(n.dbCourse(),null);A.equal(world({won:100000,all,mine:[1]}).dbHTML(),'');
   const x=world({won:50000,all:{}});A.match(x.dbHTML(),/못 찾았어요/);
 });

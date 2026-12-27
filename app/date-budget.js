@@ -32,7 +32,11 @@
   const TIERS = [50000, 100000, 200000];
   const PUB = /술집|호프|요리주점|포장마차|와인바|칵테일|이자카야|맥주|단란|유흥/;
   // 이름만 남은 자리나 볼일이 있어야 가는 곳은 놀 곳으로 넣지 않는다.
-  const NOTGO = /도서관|문화원|어학|학원|문화회관|문화센터|공연장|극장|아트홀|콘서트홀|교육|사택|전투지|의거지|자결|집결지|관광특구| 터$|센터$/;
+  const NOTGO = /도서관|문화원|어학|학원|문화회관|문화센터|공연장|극장|아트홀|콘서트홀|교육|사택|전투지|의거지|자결|집결지|관광특구|씨어터|시어터|소극장|상담|심리|연수원|복지| 터$|센터/;
+  const NOTKIND = /공연장|연극극장|도서관|문화원|교육|학원|상담|복지/;
+  // 여는 시간을 모르는 곳은 늘 드나드는 바깥 자리만 저녁(6시 넘어서까지)에 넣는다. 그것도 밤 10시까지만.
+  const OUTSIDE = /공원|거리|광장|한강|호수|해변|해수욕장|산책|둘레길|야경|전망|하천|천$|길$/, DUSK = 18 * 60, LATE = 22 * 60;
+  const dark = (p, end) => !(p.open && (p.open.always || p.open.h || p.open.m)) && end > (OUTSIDE.test(p.name || '') ? LATE : DUSK);
   const LEG = 1500, GAP = 270, DINNER = 17 * 60 + 30;
 
   const deg = Math.PI / 180;
@@ -95,12 +99,17 @@
     const b = c === 'food' && MEAL[S[k]];
     return b && b.cat.test(p.cat || '') && !(DEAR.test(p.cat || '') && !/한식뷔페/.test(p.cat || '')) ? won(b.lo * n, b.hi * n, 'avg', { say: b.say, asOf: AVG.asOf, where: AVG.where }) : null;
   }
+  // 고른 차림과 갈래가 달라도, 그 집 갈래에 맞는 평균값이 있으면 그것을 쓴다.
+  function anyMeal(p, n) {
+    for (const k of ['good', 'meal', 'snack', 'easy']) { const r = rough(p, 'x', 'food', { x: k }, n); if (r) return r; }
+    return null;
+  }
   // 시작 시각에 맞춘 차례. 밥과 밥 사이는 네 시간 반을 비우고, 밥 바로 뒤에 카페를 두지 않는다.
   function slots(start) {
     if (start < 14 * 60) return ['lunch', 'play', 'cafe', 'play', 'dinner'];
     if (start < 16 * 60) return ['play', 'cafe', 'play', 'dinner'];
-    if (start < DINNER - 60) return ['play', 'dinner', 'night'];
-    return ['dinner', 'night'];
+    if (start < DINNER - 60) return ['play', 'dinner', 'night', 'late'];
+    return ['dinner', 'night', 'late']; // late: 저녁에 갈 만한 바깥이 없으면 늦게까지 여는 카페
   }
 
   // spots: {food:[], cafe:[], date:[]}. 장소마다 {id,name,lat,lng} 와 있으면 cat, fee, free(무료인 요일), menu, open, spend(분), asOf.
@@ -109,13 +118,14 @@
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = o.moved || ways(o, n), adult = o.adult === true, turn = o.turn || 0;
-    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && NOTGO.test(p.name || '')) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && (NOTGO.test(p.name || '') || NOTKIND.test(p.cat || ''))) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const sure0 = p => Array.isArray(p.free) && p.free.includes(day) ? 0 : p.fee || 0;
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
     for (let i = 0; i < want.length; i++) {
-      const k = want[i], c = k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date';
+      const k = want[i], c = k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' || k === 'late' ? 'cafe' : 'date';
       if (k === 'cafe' && stops.length && stops[stops.length - 1].c === 'food') continue;
+      if (k === 'late' && stops.some(s => s.k === 'night')) continue;
       const list = [];
       for (const p of (o.spots && o.spots[c]) || []) {
         if (!okPlace(p, k)) continue;
@@ -126,10 +136,10 @@
         let t = five(now + h.min);
         if (k === 'dinner') t = Math.max(t, Math.min(DINNER, start >= 14 * 60 ? DINNER : 24 * 60), five(fed + GAP));
         const open = openAt(p, t, stay, day, o.holiday, o.month);
-        if (open === false) continue;
+        if (open === false || (c === 'date' && dark(p, t + stay)) || (k === 'late' && open == null && t + stay > LATE)) continue;
         // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
-        if (c === 'date' && (sure0(p) > purse || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
-        const sure = known(p, n, day), cost = sure || rough(p, k, c, S, n), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
+        if (c === 'date' && (sure0(p) > Math.max(0, purse) || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
+        const sure = known(p, n, day), cost = sure || rough(p, k, c, S, n) || (c === 'food' && S[k] !== 'left' ? anyMeal(p, n) : null), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
         // 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
@@ -144,7 +154,7 @@
       now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; // 밥과 카페에서 아낀 만큼 놀 곳에 쓸 수 있다.
       if (c === 'date') purse -= sure0(g.p); else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - g.cost.hi / n;
     }
-    const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
+    const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => k !== 'late' && (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' || k === 'late' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };
     rest(stops, o.month);
     // 놀 곳이 모자라 저녁까지 한 시간 반 넘게 비면 저녁을 빼고 반나절 코스로 둔다.
@@ -187,6 +197,7 @@
 
   // 합계. 값을 모르는 저녁(left)은 남은 예산을 그대로 적어 준다. 넘을 수 있으면 over로 알린다.
   function total(p) {
+    if (p.stops.some(s => s.cost.by === 'ask')) for (const s of p.stops) if (s.cost.by === 'left') s.cost = won(0, 0, 'ask'); // 모르는 값이 있으면 남은 돈도 알 수 없다
     const L = [...p.stops.map(s => s.cost), p.move];
     const lo = L.reduce((a, c) => a + c.lo, 0), hi = L.reduce((a, c) => a + c.hi, 0), left = p.stops.find(s => s.cost.by === 'left');
     const free = Math.floor((p.budget - hi) / 1000) * 1000;
@@ -208,7 +219,9 @@
   function say(c) {
     return c.by === 'free' ? '무료' : c.by === 'mine' ? span(c.lo, c.hi) : c.by === 'left' ? '둘이 ' + man(c.upTo) + ' 원까지' : c.by === 'ask' ? '값은 확인 필요' : (c.by === 'avg' || c.by === 'guess' ? '예상 ' : '') + span(c.lo, c.hi);
   }
-  const head = p => '예상 ' + (p.stops.some(s => s.cost.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi)) + (p.ask ? ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '') + (p.over ? ' · 예산을 넘을 수 있어요' : '');
+// 값을 모르는 곳이 있으면 코스 전체의 값처럼 보이지 않게, 무엇만 더한 값인지 앞에 적는다.
+  const only = (L, lo, hi) => (L.some(c => c.by !== 'ask' && c.by !== 'left') ? '아는 값만 ' : '교통비만 ') + span(lo, hi);
+  const head = p => { const L = p.stops.map(s => s.cost); return (p.ask ? only(L, p.sum.lo, p.sum.hi) + ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '예상 ' + (L.some(c => c.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi))) + (p.over ? ' · 예산을 넘을 수 있어요' : ''); };
 
   // 착한가격업소와 카카오에서 찾은 가게 잇기. 이름이 같고 길 이름과 번호까지 같을 때만 그 가게 값으로 본다.
   const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^0-9a-z가-힣]/g, '');
@@ -279,8 +292,7 @@
     const p = s.x || {}, sure = known(p, n, day); if (sure) return sure;
     if (s.cost && (s.cost.by === 'avg' || s.cost.by === 'guess') && s.costFor === n) return s.cost;
     if (s.c === 'cafe') return rough(p, 'cafe', 'cafe', {}, n);
-    if (s.c === 'food') for (const k of ['good', 'meal', 'snack', 'easy']) { const r = rough(p, 'x', 'food', { x: k }, n); if (r) return r; }
-    return won(0, 0, 'ask');
+    return s.c === 'food' && anyMeal(p, n) || won(0, 0, 'ask');
   }
 
   // 주차 요금 한 번. r: [이름, 위도, 경도, 기본 분, 기본 원, 추가 분, 추가 원, 하루 원, 기준일]
@@ -392,7 +404,7 @@
   // 총액 옆에 붙일 말. big은 큰 글자, sure와 guess는 나눠 적을 값, miss는 총액에서 빠진 것이다. miss가 있으면 반드시 총액 바로 옆에 둔다.
   function lines(t) {
     const m = t.miss.filter(v => v.what !== 'time').map(v => v.say), none = !t.sum.hi && m.length > 0, exact = t.guess.hi === 0 && t.sum.lo === t.sum.hi && !m.length;
-    return { big: none ? '아직 모르는 값이 많아요' : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
+    return { big: none ? '아직 모르는 값이 많아요' : t.miss.some(v => v.what === 'spot') ? only(t.stops.map(s => s.cost), t.sum.lo, t.sum.hi) : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
       miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', over: t.sure ? '예산을 넘어요' : t.over ? '예산을 넘을 수 있어요' : '' };
   }
 
