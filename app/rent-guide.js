@@ -207,6 +207,7 @@ body:has(dialog.rentPage[open]){overflow:hidden}
 .rentPage .box input::placeholder{color:#8B95A1;font-weight:500}.rentPage .box i{font-style:normal;font-weight:600;color:#4E5968}
 .rentPage small{font-size:14px;line-height:1.5;color:#4E5968;font-weight:500}.rentPage .f small{display:block;margin-top:4px;min-height:21px}
 .rentPage .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rentPage .areaTwo .box{margin-top:6px;padding:0 10px}.rentPage .areaTwo select{font-size:16px}.rentPage .areaTwo select:disabled{color:#8B95A1;opacity:1}
 .rentPage .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rentPage .chips button{min-height:44px;padding:0 14px;border:1px solid #E0DEDB;border-radius:12px;background:#fff;color:#4E5968;font-size:15px;font-weight:600}
 .rentPage .chips button[aria-pressed=true]{border-color:#243048;background:#243048;color:#fff;font-weight:800}
@@ -336,6 +337,14 @@ const regions=()=>Object.entries(E()?.NAT?.d||{});
 const near=L=>{const P=E()?.pickedSds?.()||[];return [...L.filter(([sd])=>P.includes(sd)),...L.filter(([sd])=>!P.includes(sd))]};
 const sgName=c=>{const r=regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c));return r?r[0]+' '+r[1].sg[c][0]:c};
 
+// 시도를 먼저, 그 안의 시군구를 다음에 고른다. 전국 256곳을 한 목록에 늘어놓지 않는다.
+// 처음 시도는 방금 고른 시도, 이미 고른 시군구의 시도, 첫 화면 목록에서 본 시도, 홈에서 고른 시도 순서로 이어받는다.
+const sidoOf=c=>regions().find(([,v])=>v.sg&&Object.hasOwn(v.sg,c))?.[0]||'';
+function areaPick(){
+ const L=near(regions()),has=n=>L.some(([sd])=>sd===n),sd=[view.sd,sidoOf(S.sg.at(-1)),HOT.at,...(E()?.pickedSds?.()||[])].find(n=>n&&has(n))||'',sg=L.find(([n])=>n===sd)?.[1].sg||{};
+ return '<div class="f">찾을 지역</div><div class="two areaTwo"><span class="box"><select data-sido aria-label="시도 선택"><option value="">시도 선택</option>'+L.map(([n])=>'<option value="'+esc(n)+'"'+(n===sd?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span><span class="box"><select data-add aria-label="시군구 선택"'+(sd?'':' disabled')+'><option value="">'+(S.sg.length?'시군구 추가':'시군구 선택')+'</option>'+Object.entries(sg).filter(([c])=>!S.sg.includes(c)).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>'<option value="'+esc(c)+'">'+esc(x[0]||sd)+'</option>').join('')+'</select></span></div>'
+}
+
 /* 맞는 곳 */
 // 대출은 마이에 넣은 연봉과 나이로 한도까지 계산하고, 막대로 줄일 수 있다. 은행에서 확인한 금액을 적으면 그 값을 쓴다.
 let autoKey='',autoVal=null;
@@ -391,7 +400,7 @@ function findHTML(){
  <label class="f">보증금에 쓸 돈<span class="box"><input data-in="own" inputmode="numeric" autocomplete="off" placeholder="예) 5000" value="${esc(S.own)}"><i>만원</i></span><small data-say="own"></small></label>
  ${wol?`<label class="f">한 달에 낼 수 있는 월세<span class="box"><input data-in="mon" inputmode="numeric" autocomplete="off" placeholder="예) 60" value="${esc(S.mon)}"><i>만원</i></span><small data-say="mon">관리비는 빼고 입력해요.</small></label>`:''}
  ${low?'':loan}
- <label class="f">찾을 지역<span class="box"><select data-add aria-label="시군구 선택"><option value="">${S.sg.length?'지역 추가하기':'시군구 선택'}</option>${near(regions()).map(([sd,v])=>`<optgroup label="${esc(sd)}">${Object.entries(v.sg).sort((a,b)=>a[1][0].localeCompare(b[1][0],'ko')).map(([c,x])=>`<option value="${esc(c)}">${esc(sd+' '+x[0])}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
+ ${areaPick()}
  ${S.sg.length?`<div class="chips">${S.sg.map(c=>`<button type="button" data-drop="${esc(c)}" aria-pressed="true" aria-label="${esc(sgName(c))} 제외">${esc(sgName(c))} ✕</button>`).join('')}</div>`:''}
  <div class="f">집 종류</div><div class="chips">${Object.entries(TYPE).filter(([k])=>k!=='office'||office||S.type==='office').map(([k,[t]])=>`<button type="button" data-set="type:${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
  <div class="f">전용면적</div><div class="chips">${Object.entries(SIZE).map(([k,[t]])=>`<button type="button" data-set="size:${k}" aria-pressed="${S.size===k}">${t}</button>`).join('')}</div>
@@ -900,6 +909,12 @@ function build(){
   const t=e.target,d=t.dataset;
   if('sort' in d){S.sort=t.value;save();draw(true);dlg.querySelector('[data-sort]')?.focus({preventScroll:true})}
   else if(d.vs){view[d.vs]=t.value;draw(true);dlg.querySelector('[data-vs="'+d.vs+'"]')?.focus({preventScroll:true})}
+  else if('sido' in d){
+   view.sd=t.value;
+   // 세종처럼 시군구가 하나뿐이면 한 번에 고른다.
+   const only=Object.keys(regions().find(([n])=>n===t.value)?.[1].sg||{});if(only.length===1&&!S.sg.includes(only[0])){S.sg=[...S.sg,only[0]].slice(-3);save()}
+   draw(true);dlg.querySelector(only.length>1?'[data-add]':'[data-sido]')?.focus({preventScroll:true})
+  }
   else if('add' in d&&t.value){
    if(S.sg.includes(t.value))return;
    if(S.sg.length>=3)toast('세 곳까지 찾을 수 있어서 처음 고른 곳을 뺐어요.');
