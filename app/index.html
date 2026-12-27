@@ -26,7 +26,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon-brand-v67.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-brand-v67.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-180-brand-v67.png">
-<meta name="description" content="데이트부터 집까지 다 고를 수 있는 커플들만의 공간. 국토교통부 실거래가로 매매와 전월세, 주변 맛집과 우리 기록을 함께 봐요.">
+<meta name="description" content="데이트부터 집까지 다 고를 수 있는 커플들만의 공간. 데이트할 곳과 하루 코스, 우리 기록과 기념일, 함께 살 집의 실거래가를 둘이 같이 봐요.">
 <meta property="og:title" content="우리터 - 데이트부터 집까지, 둘만의 공간">
 <meta property="og:description" content="데이트부터 집까지 다 고를 수 있는 커플들만의 공간">
 <meta property="og:image" content="https://geunhyukyang-afk.github.io/home-map/app/icons/share-v67-1200x630.png">
@@ -2030,7 +2030,7 @@ window.alert=m=>{
       share.onclick=async()=>{
         if(!live())return clear(expired);
         share.disabled=true;status.textContent='';
-        try{await navigator.share({title:'우리터',text:'우리터에서 함께 집을 찾아요. 로그인 후 초대를 수락해 주세요.',url})}
+        try{await navigator.share({title:'우리터',text:'데이트 갈 곳, 우리 기록, 함께 살 집까지 둘이 같이 봐요. 로그인 후 초대를 수락해 주세요.',url})}
         catch(e){if(e.name!=='AbortError')note('공유 창을 열지 못했어요. 아래에서 링크를 복사해 주세요.')}
         finally{share.disabled=false}
       }
@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.726.0724827f6539';
+  const installed='v105.727.06b2ad11f623';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6497,7 +6497,7 @@ function setupHTML(det='',wish=false){
  const head=(ic,title,value)=>`<i>${hubIcon(ic)}</i><span>${title}</span>${value?`<small>${esc(value)}</small>`:''}<b class="mGo" aria-hidden="true"></b>`;
  // 돈과 직장은 한 줄로 접어 두고, 누가 볼 수 있는지만 짧게 적는다.
  const see=guest?'이 휴대전화에만 저장돼요':!(linked||window.hcHeartPeer?.())?'나만 볼 수 있어요':w&&pj(shOf(w,'inc')?'상대도 항목별로 볼 수 있어요':'상대는 두 사람 합계만 볼 수 있어요');
- const box=(h,after='')=>`<section class="myInfo"><details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>집 살 때 쓰는 정보<small>${see}</small></span><i aria-hidden="true"></i></summary><div class="miRows">${h}</div></details>${after?`<div class="miRows miOut">${after}</div>`:''}</section>`;
+ const box=(h,after='')=>`<section class="myInfo">${after?`<div class="miRows miOut">${after}</div>`:''}<details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>집 살 때 쓰는 정보<small>${see}</small></span><i aria-hidden="true"></i></summary><div class="miRows">${h}</div></details></section>`;
  const row=(ic,title,value,action)=>`<button type="button" ${action}>${head(ic,title,value)}</button>`;
  const fold=(k,ic,title,value,body)=>`<details class="miFold" name="myinfo" data-k="${k}"${OPEN.has(k)?' open':''}><summary>${head(ic,title,value)}</summary><div class="miBody">${body}</div></details>`;
  if(!PRO)return box(row('home',linked?'공동 조건 입력':'집 찾기 조건 입력','','data-start-home')+(wish?row('date','관심 청약 선택','','data-my="week:"'):''));
@@ -7723,8 +7723,8 @@ window.editMyHome=n=>{
  // 위임 처리(자료 속성)가 어떤 이유로든 잡히지 않았으면 여기서 직접 열어, 단추가 안 눌리는 일을 막는다.
  if(!editPro){PFS=Number.isInteger(n)&&n>=0&&n<=3?n:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv')?.querySelector('form')?.scrollIntoView({block:'start'}))}
 };
-// 전체 기능은 오른쪽 위 메뉴에 있으니 여기서는 자주 쓰는 네 곳만 둔다. 찜은 바로 위의 수를 누르면 열려 여기에 다시 두지 않는다.
-const shortcuts=[['date','달력','calendar'],['route','방문 순서','route'],['book','계약 준비','guide'],['home','혜택','ben']];
+// 전체 기능은 오른쪽 위 메뉴에 있으니 여기서는 자주 쓰는 여섯 곳만 둔다. 윗줄은 데이트, 아랫줄은 집이다. 찜은 바로 위의 수를 누르면 열려 여기에 다시 두지 않는다.
+const shortcuts=[['heart','하루 코스','day'],['person','중간 동네','mid'],['date','달력','calendar'],['route','방문 순서','route'],['book','계약 준비','guide'],['home','혜택','ben']];
 // 내 연봉, 자산, 직장을 상대 화면에 자세히 보일지 정한다. 꺼 두면 두 사람 합계만 보인다.
 const moneyShow=()=>{
  const w=iAm();if(!w||!PRO||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
@@ -7743,7 +7743,7 @@ function hub(){
  const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null,first=s=>esc(Array.from(String(s||'').trim())[0]||'');
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>'+(window.hcGuest?.()?'나':first(window.acctMask?.())||'나')+'</span><span>'+(first(peer?.name)||'?')+'</span></span>':'<i>'+hubIcon('person')+'</i>';
- return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+myMine()+
+ return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+ourDates.mine()+myMine()+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>둘이 함께 쓰기</b><small>초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
@@ -9257,7 +9257,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.726';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.727';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13572,6 +13572,13 @@ const ourDates=(()=>{
   const t=line();if(!t)return '';
   return `<button type="button" class="dayChip" data-dates aria-label="우리 기념일 ${t.filter(Boolean).join(', ')}">${art('heart')}<b>${t[0]}</b>${t.slice(1).map(x=>'<span>'+x+'</span>').join('')}</button>`
  }
+ // 마이 맨 위에는 둘이 며칠째인지와 다음 기념일을 보인다. 사귄 날을 안 넣었으면 연결한 사람에게만 넣는 줄을 둔다.
+ function mine(){
+  const v=values(),today=planToday(),k=main(v)||(v.love?'love':v.wed?'wed':'');
+  if(!k||v.show==='none')return v.show==='none'||!pairOn()||!(local()||ready)?'':'<button type="button" class="myLove" data-dates><span><b>오늘로 며칠째일까요?</b><small>사귄 날을 넣으면 기념일도 알려 드려요</small></span><i class="mGo" aria-hidden="true"></i></button>';
+  const x=v[k]>today?null:upcoming(k,v[k],today).sort((a,b)=>a.date.localeCompare(b.date))[0],n=x?num(x.date)-num(today):0;
+  return '<button type="button" class="myLove" data-dates><span><b>'+count(k,v[k],today).replace(/D-(\d+)$/,'$1일')+'</b>'+(x?'<small>'+(n?x.title.replace(/^(결혼|사귄 지) (?=\d)/,'')+'까지 '+n.toLocaleString()+'일 남았어요':'오늘 '+x.title+'이에요')+'</small>':'')+'</span><i class="mGo" aria-hidden="true"></i></button>'
+ }
  function row(){
   const v=values(),k=v.wed?'wed':v.love?'love':'';
   const now=k?count(k,v[k],planToday()):failed?'다시 확인':local()||ready?'날짜 선택':'확인 중';
@@ -13708,7 +13715,7 @@ const ourDates=(()=>{
  }
  addEventListener('hc-calendar-scope',()=>{if(me&&db)watch()});
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-dates]'))open()});
- return {reg,watch,open,chip,used,row,notice,seen,forNotice,upcoming,married,whole,stage:()=>values().stage||'',regDay:()=>values().reg||'',can:()=>local()||own()&&ready,values,next,count,dday,toGo,line,usable}
+ return {reg,watch,open,chip,used,row,mine,notice,seen,forNotice,upcoming,married,whole,stage:()=>values().stage||'',regDay:()=>values().reg||'',can:()=>local()||own()&&ready,values,next,count,dday,toGo,line,usable}
 })();
 function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',null),N=N0||{},o=WHO.find(x=>x!==w)||'짝꿍';
   if(w&&PRO.pend&&PRO.pend[w])R.push({k:'pend'});
@@ -21295,7 +21302,8 @@ function aSheet(){
 let rqT=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
 try{applyBrand()}catch{}
 // 머리의 로고는 데이트와 기록에서는 하트, 집을 볼 때는 집으로 선다. 직접 올린 사진은 돌리지 않는다.
-function logoTurn(){$('hlogo')?.classList.toggle('turn',!brOf().img&&(tab==='feed'||onDate()||tab==='apt'&&AVW==='talk'))}
+// 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
+function logoTurn(){const date=tab==='feed'||tab==='us'||onDate()||tab==='apt'&&(AVW==='talk'||AVW==='map'&&!!MAPNEAR);$('hlogo')?.classList.toggle('turn',!brOf().img&&date)}
 function render(){browseTrail.sync();logoTurn();condPull();try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
   const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us'};for(const t of ['week','all','us','calc','plan','apt','ben'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
@@ -29898,6 +29906,11 @@ html[data-design] body #p-apt .areaFold:not(#_):not(#__):not(#___){border:0!impo
 html[data-design] body #p-apt .areaFold>summary:not(#_):not(#__):not(#___){justify-content:flex-start!important;gap:8px!important;padding:0 4px 0 0!important}html[data-design] body #p-apt .areaFold>summary:not(#_):not(#__):not(#___)::after{margin-left:auto!important}
 html[data-design] body #p-apt .areaAsk:not(#_):not(#__):not(#___){margin:14px 0 4px!important;font-size:16px!important;color:#243048!important}
 html[data-design] body #p-apt .mapRecHead>button:not(#_):not(#__):not(#___){display:inline-flex!important;align-items:center!important;gap:6px!important}
+/* 마이 바로 가기 여섯 곳과 며칠째 줄 */
+html[data-design] body #p-us .miOut:not(#_):not(#__):not(#___):first-child{border-top:0!important;border-bottom:1px solid #F1EFED!important}
+html[data-design] body #p-us #usv .myHub .myQuick:not(#_):not(#__):not(#___):not(#____){grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:14px!important}
+html[data-design] body #p-us .myLove:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:12px;width:100%;min-height:64px!important;margin:12px 0 0!important;padding:12px 16px!important;border:0;border-radius:14px;background:#F4F3F1;color:#243048;text-align:left}
+.myLove span{flex:1;min-width:0}.myLove b{display:block;font-size:17px;font-weight:700}.myLove small{display:block;margin-top:2px;font-size:14px;color:#667085}
 /* 좁은 휴대전화(폭 360 아래): 겹치거나 넘치는 글을 바로잡는다 */
 html[data-design] body .dHb small:not(#_):not(#__):not(#___){word-break:keep-all;text-wrap:balance}
 @media(max-width:359px){
