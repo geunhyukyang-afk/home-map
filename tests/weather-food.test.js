@@ -16,4 +16,5 @@ test('음식은 날마다 차례가 바뀌고, 맛집은 받은 차례대로 고
   const w = { kind: 'cold' }, a = W.foods(w, 3, now), b = W.foods(w, 3, now + 86400000); A.equal(a.length, 3); A.notDeepEqual(a, b); A.deepEqual(W.foods(w, 3, now + 60000), a); A.deepEqual(W.foods(null), []);
   const L = [{ name: '가', cat: '음식점 > 한식 > 국밥' }, { name: '나', cat: '음식점 > 카페' }, { name: '다 순대국밥', cat: '음식점 > 한식' }], P = W.pick(L, w, 3, now);
   A.deepEqual(P.map(f => f.name), ['국밥']); A.deepEqual(P[0].places.map(x => x.name), ['가', '다 순대국밥']); A.deepEqual(W.pick([], w), []);
+  const kal = { id: 'kal' }; A.ok(W.sells({ cat: '음식점 > 한식 > 국수' }, kal)); A.ok(!W.sells({ name: '하노이 쌀국수', cat: '음식점 > 베트남음식' }, kal)); A.ok(!W.sells({ cat: '음식점 > 한식 > 갈비탕' }, { id: 'gogi' }));
 });
