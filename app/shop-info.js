@@ -46,7 +46,7 @@ function html(raw){
   return'<section class="siBox" aria-label="사장님이 쓴 가게 정보"><h3>사장님이 쓴 가게 정보<small>'+day(+raw.at||0)+'</small></h3>'+
     (i.say?'<p class="siSay">'+esc(i.say)+'</p>':'')+
     (P.length?'<div class="siPh">'+P.map((p,n)=>'<img src="'+p+'" alt="사장님이 올린 사진 '+(n+1)+'">').join('')+'</div>':'')+
-    '<dl>'+row('영업',esc(hours(i)))+row('쉬는 시간',esc(i.rest))+row('주차',i.park==='yes'?'가능':i.park==='no'?'불가':'')+row('전화',i.tel?'<a href="tel:'+i.tel.replace(/[^\d+]/g,'')+'">'+esc(i.tel)+'</a>':'')+'</dl>'+
+    '<dl>'+row('영업',esc(hours(i)).replace(/ (휴무|없음)/,'\u00a0$1').replace(' · ',' ·<wbr> '))+row('쉬는 시간',esc(i.rest))+row('주차',i.park==='yes'?'가능':i.park==='no'?'불가':'')+row('전화',i.tel?'<a href="tel:'+i.tel.replace(/[^\d+]/g,'')+'">'+esc(i.tel)+'</a>':'')+'</dl>'+
     (i.menu.length?'<ul class="siMenu">'+i.menu.map(m=>'<li><span>'+esc(m.n)+'</span><b>'+won(m.p)+'</b></li>').join('')+'</ul>':'')+
     (i.link?'<a class="siGo" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer nofollow">예약하기</a>':'')+'</section>'
 }
