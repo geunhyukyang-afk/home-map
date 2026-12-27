@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.665.2befd918b944';
+  const installed='v105.666.ed1e4b8deb97';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8279,11 +8279,14 @@ function setRates(v){
 function showAll(){
  // 하고 싶은 일로 묶는다. 이름만으로 모를 수 있으니 한 줄 설명을 붙인다.
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='lease'?'data-lease':id==='tax'?'data-tax="{}"':id==='rent'?'data-rentgo="find"':id==='deed'?'data-deed="{}"':id==='words'?'data-words':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
- mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+
- part('돈',[['calc','대출 계산','calc','대출 한도와 월 상환액'],['date','집을 산 뒤 생활비와 상환 계획','plan','매달 남는 돈, 원금을 다 갚는 날'],window.openTax?['calc','세금 계산','tax','살 때와 가지고 있을 때 내는 세금']:null,['home','받을 수 있는 혜택','ben','나이와 소득에 맞는 지원과 공제']])+
- part('집',[['route','실거래 순위와 동네 리포트','deal','많이 거래된 곳, 오른 곳, 싸게 팔린 집'],['route','방문 순서','route','찜한 집을 도는 순서'],window.openRent?['home','전세와 월세 구하기','rent','예산에 맞는 곳, 방문 체크, 특약']:null])+
- part('계약',[['book','계약 체크리스트','guide','계약 전에 확인할 것'],window.openDeed?['book','등기부등본 확인','deed','빚과 압류처럼 조심할 것 찾기']:null,['date','지금 집 계약 종료일','lease','집주인에게 알릴 때 확인하기']])+
- part('도움',[window.X_terms?['book','부동산 용어 모음','words','어려운 말을 쉽게 풀었어요']:null,['help','문의와 답변','support']]);
+ // 머리의 메뉴에 있던 것(내 사진, 함께 볼 사람, 내 정보, 관리자)도 여기 한곳에 모은다. 누르면 원래 단추를 대신 누른다.
+ menuFit();const M=[...$('mnu').querySelectorAll('button')].filter(b=>b.id&&!b.hidden&&b.style.display!=='none'),ICO={brandEdit:'person',cplm:'person',accountSettings:'grid'},mineAll=M.length?'<h3>내 정보</h3>'+M.map(b=>'<button type="button" class="mineRow" data-mnu="'+b.id+'">'+hubIcon(ICO[b.id]||'grid')+'<span><b>'+esc((b.querySelector('span')||b).textContent.trim())+'</b></span></button>').join(''):'';
+ mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+mineAll+
+ part('데이트',[['route','지도에서 맛집 찾기','near'],['date','달력','calendar']])+
+ part('돈',[['calc','대출 계산','calc'],['date','집을 산 뒤 매달 남는 돈','plan'],window.openTax?['calc','세금 계산','tax']:null,['home','받을 수 있는 혜택','ben']])+
+ part('집',[['route','실거래 순위와 동네 리포트','deal'],['route','찜한 집 방문 순서','route'],window.openRent?['home','전세와 월세 구하기','rent']:null])+
+ part('계약',[['book','계약 체크리스트','guide'],window.openDeed?['book','등기부등본에서 빚 확인','deed']:null,['date','지금 집 계약 끝나는 날','lease']])+
+ part('도움',[window.X_terms?['book','부동산 용어 모음','words']:null,['help','문의와 답변','support']]);
  mine.showModal();mine.scrollTop=0;
  const viewer=me,source=tab;
  browseTrail.modal(mine,()=>{
@@ -8332,10 +8335,12 @@ function openLegal(d){
  })
 }
 document.querySelectorAll('.ftr details').forEach(d=>{d.querySelector('summary').onclick=e=>{e.preventDefault();openLegal(d)}});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mnu]');if(!b)return;const o=$(b.dataset.mnu);mine.close();setTimeout(()=>o?.click(),60)});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-hub]');if(!b)return;
  const k=b.dataset.hub;if(mine.open&&k!=='terms'&&k!=='privacy')mine.close();
  if(k==='all')showAll();
+ else if(k==='near')$('tb-map')?.click();
  else if(k==='calendar')openCalendar();
  else if(k==='setting'||k==='couple'){const a=$(k==='setting'?'accountSettings':'cplm');if(a)a.click();else toast('계정 연결을 확인하고 있어요. 잠시 후 다시 눌러 주세요.')}
  else if(['find','deal','report','vs'].includes(k)){
@@ -9202,7 +9207,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.665';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.666';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -21296,7 +21301,7 @@ document.addEventListener('click',async ev=>{
   else if(b.dataset.errclr){store.set('hc-err',[]);renderAdmin()}
   else if(b.dataset.adm){admDo(b.dataset.adm)}
   else if(PRO&&(b.dataset.sv||b.dataset.svw||b.dataset.svre||b.dataset.svap)){svAct(b)}
-  else if(b.id==='mnb'){const m=$('mnu');menuFit();if(m.hidden)browseTrail.headerMenu(b,m);else{m.hidden=true;b.setAttribute('aria-expanded','false')}}
+  else if(b.id==='mnb')showAll()
   else if(b.id==='rf'){$('mnu').hidden=true;cur='__sync';renderSync();$('sheet').showModal()}
   else if(b.id==='reload'){toast('다시 불러오는 중…');setTimeout(()=>window.hcReload(),300)}
   else if(b.id==='alarm'){

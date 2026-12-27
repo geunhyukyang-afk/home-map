@@ -1,0 +1,9 @@
+// 기능 합치기와 잇기: 머리의 메뉴와 전체 기능은 한 창이고, 전월세와 매매, 근처 맛집은 서로 이어진다.
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),rent=read('rent-guide.js'),cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
+test('메뉴 단추는 전체 기능을 열고, 계정 단추를 빠짐없이 옮겨 보인다',()=>{
+  A.ok(html.includes("else if(b.id==='mnb')showAll()"));const f=cut(html,'function showAll(){','\n}');
+  A.ok(f.includes("[...$('mnu').querySelectorAll('button')]")&&f.includes('data-mnu'));A.ok(html.includes('$(b.dataset.mnu)'));
+  for(const id of ['near','calendar','calc','plan','tax','ben','deal','route','rent','guide','deed','lease','words','support'])A.ok(f.includes("'"+id+"'"),id);
+});
+test('전월세 단지에서 매매와 근처 맛집으로 간다',()=>{const o=cut(rent,'function openOne(h){','// 보내는 글과 주소.');for(const t of ['data-sale','dataset.fdeal=a.id','data-eat','dataset.deat='])A.ok(o.includes(t),t)});
