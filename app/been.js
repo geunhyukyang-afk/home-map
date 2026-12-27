@@ -150,12 +150,13 @@ function planRows(plan,stops){
 
 // ── 남길 값 ── 이 밖의 것은 남지 않는다. 카카오의 이름, 주소, 자리와 사진 속 자리, 찍은 때는 넣지 않는다.
 // rows: [{ok:{c,id,w,ll,h,loc}|null, shots:[사진 번호]}]. loc는 사진 속 자리로 찾은 곳이라는 표시이고 저장하지 않는다.
-// 사진 속 자리로 찾은 곳을 상대에게 보이는 것은 근혁 님이 정하기 전까지 끈다(share:false). 그런 곳은 서버로 갈 stops에서 빼고 mine으로 따로 돌려주니 이 휴대전화에만 둔다.
-function toStops(rows,{share=false}={}){
+// 사진 속 자리로 찾은 곳은 본인이 저장을 따로 눌렀을 때 상대에게도 보인다(2026-12-27 근혁 님이 정함). 모두에게 보이는 글에서는 h로 이름과 자리를 뺀다.
+// 신고 대상이라는 답이 나오면 share를 끈다. 그러면 stops에서 빠지고 mine으로 따로 나오며, mine은 이 휴대전화에만 둔다.
+function toStops(rows,{share=true}={}){
  const mine=[],stops=rows.filter(r=>r.ok||r.shots?.length).map((r,i)=>{
   let o=r.ok||{};const id=/^\d{3,15}$/.test(String(o.id||''))?String(o.id):'';
   if(o.loc&&id&&!share){mine.push({i,k:o.c,p:id});return {k:'own',p:'',n:'',t:'',g:(r.shots||[]).slice()}}
-  return {k:o.c||'own',p:id,n:id?'':String(o.w||'').trim(),t:'',g:(r.shots||[]).slice(),...(!id&&inKorea(o.ll)?{ll:o.ll.slice()}:{}),...(o.h||o.c==='stay'||o.c==='pin'?{h:true}:{})}});
+  return {k:o.c||'own',p:id,n:id?'':String(o.w||'').trim(),t:'',g:(r.shots||[]).slice(),...(!id&&inKorea(o.ll)?{ll:o.ll.slice()}:{}),...(o.h||o.loc||o.c==='stay'||o.c==='pin'?{h:true}:{})}});
  return {stops,mine}
 }
 const api={readExif,nameTime,readShots,past,groupStops,groupDays,sendPoint,mayLook,guess,matchPlan,planRows,toStops,dayOf,meters,RADIUS};

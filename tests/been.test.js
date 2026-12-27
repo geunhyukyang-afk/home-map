@@ -73,11 +73,11 @@ test('코스는 모두 남고, 코스에 없던 곳은 시간 차례에 끼운�
 });
 test('남기는 값에 이름, 주소, 사진 속 자리, 때가 없다',()=>{
  const rows=[{ok:{c:'food',id:'101',name:'가게',lat:1,lng:2,addr:'주소',loc:true},shots:[0]},{ok:{c:'own',w:' 강변 '},shots:[]},{ok:null,shots:[1]},{ok:null,shots:[]}];
- const on=B.toStops(rows,{share:true});A.deepEqual(on.stops,[{k:'food',p:'101',n:'',t:'',g:[0]},{k:'own',p:'',n:'강변',t:'',g:[]},{k:'own',p:'',n:'',t:'',g:[1]}]);A.deepEqual(on.mine,[]);
+ const on=B.toStops(rows);A.deepEqual(on.stops,[{k:'food',p:'101',n:'',t:'',g:[0],h:true},{k:'own',p:'',n:'강변',t:'',g:[]},{k:'own',p:'',n:'',t:'',g:[1]}]);A.deepEqual(on.mine,[]);
  A.equal(RH.stopsOf(on).length,3);
 });
-test('사진 속 자리로 찾은 곳은 따로 켜기 전에는 상대에게 갈 값에 없다',()=>{
- const r=B.toStops([{ok:{c:'food',id:'101',loc:true},shots:[0]},{ok:{c:'cafe',id:'202'},shots:[1]}]);
+test('사진 속 자리로 찾은 곳은 share를 끄면 상대에게 갈 값에 없다',()=>{
+ const r=B.toStops([{ok:{c:'food',id:'101',loc:true},shots:[0]},{ok:{c:'cafe',id:'202'},shots:[1]}],{share:false});
  A.ok(!JSON.stringify(r.stops).includes('101'));A.deepEqual(r.mine,[{i:0,k:'food',p:'101'}]);A.equal(r.stops[1].p,'202');
 });
 test('사진 속에 때가 없으면 파일 이름의 날짜를 쓰고, 아닌 숫자는 날짜로 보지 않는다',async()=>{

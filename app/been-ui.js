@@ -23,7 +23,7 @@ const dayName=k=>{const [,m,d]=k.split('-');return +m+'월 '+ +d+'일'};
 const okOf=s=>s.id?{c:s.c,id:s.id,h:s.h}:{c:s.c,w:s.w||s.name||'',ll:s.ll,h:s.h};
 const nameOf=s=>s.name||s.w||KIND[s.c]||'들른 곳';
 
-async function open({files=[],plan=[],known=[],avoid=[],share=false,allowed=false,ask=async()=>false,search=null,done=()=>{}}={}){
+async function open({files=[],plan=[],known=[],avoid=[],share=true,allowed=false,ask=async()=>false,search=null,done=()=>{}}={}){
  const B=root.Been,F=[...files],url=F.map(f=>URL.createObjectURL(f)),d=document.createElement('dialog');let D=null,shut=false;
  if(!document.getElementById('bnCss')){const s=document.createElement('style');s.id='bnCss';s.textContent=CSS;document.head.append(s)}
  d.className='bnD';d.setAttribute('aria-label','다녀온 코스');
