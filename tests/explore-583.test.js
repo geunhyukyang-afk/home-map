@@ -102,8 +102,10 @@ test('화면 확인: 작성 폼에 작은 비공개|공개 토글(기본 비공�
 
 test('화면 확인: 내 기록 카드에 🔒 비공개 / 🌐 공개 배지, 키워드 알약 · 상세에 우리터 실후기 분리', () => {
   A.ok(html.includes('rhVisB') && html.includes('RH.visIcon') && html.includes('RH.visLabel'));
-  A.ok(html.includes('rhRealRevHTML') && html.includes('우리터 실후기') && html.includes('직접 방문 실후기'));
-  A.ok(html.includes('아직 공개된 우리터 실후기가 없어요'), '0건이면 지어내지 않는다');
+  // v105.601: 검증 전엔 '직접 방문'·'실후기' 같은 인증 주장을 쓰지 않는다. 카드 위 한 줄 신뢰 메타로 바꾼다.
+  A.ok(html.includes('rhRealRevHTML') && html.includes('우리터 공개 후기') && html.includes('RH.reviewMetaLine'));
+  A.equal(html.includes('직접 방문 실후기') || html.includes('실후기'), false, '인증 주장 문구 없음');
+  A.ok(html.includes('아직 공개된 후기가 없어요'), '0건이면 지어내지 않는다');
   A.ok(html.includes('RH.publicReviews(comments,place)'));
   // 주변 장소 상세: 실후기 → 장소 정보(카카오맵 기준) 순서
   const nearDet = html.slice(html.indexOf('function rhNearDetail(x)'), html.indexOf('function rhNearListHTML()'));

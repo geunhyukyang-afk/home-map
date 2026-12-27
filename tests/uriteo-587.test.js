@@ -25,11 +25,11 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(shown.length, 0, '보이는 글에 옛 이름이 남으면 안 된다: ' + shown.map(x => x.slice(0, 60)).join(' | '));
 });
 
-test('하단은 5탭: 데이트·지도·피드·부동산·마이 · 청약은 부동산 안', () => {
+test('하단은 5탭: 데이트·지도·기록·부동산·마이 · 청약은 부동산 안', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '지도', '피드', '부동산', '마이']);
+  A.deepEqual(names, ['데이트', '지도', '기록', '부동산', '마이'], 'v105.601: 하단 탭 이름을 기록 하나로');
   A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-map"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');
   A.ok(html.includes('html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}'), '하단 칸도 5개');
@@ -63,8 +63,9 @@ test('공개 안내는 정직하다: 공개 단추·공개 표시는 접혀 있�
   A.ok(/function rhRealRevHTML\(place\)\{\s*if\(!RHPUB\)return '';/.test(html));
   A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로") && !html.includes('const visB=(me&&c.uid===me)'));
   // 공개 안내는 RHPUB 뒤에만 있어 화면에 나오지 않는다
-  A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 실후기로 보여요'"), '공개 안내는 RHPUB 뒤에만');
-  A.equal(/\?\s*'우리터 공개로 남겨요/.test(html.replace("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 실후기로 보여요'", '')), false);
+  A.ok(html.includes("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요'"), '공개 안내는 RHPUB 뒤에만');
+  A.equal(/\?\s*'우리터 공개로 남겨요/.test(html.replace("(RHPUB&&d.vis==='public'?'우리터 공개로 남겨요 · 이 장소를 찾는 사람에게 공개 후기로 보여요'", '')), false);
+  A.equal(html.includes('실후기'), false, '검증 전에는 인증 주장 문구를 쓰지 않는다');
   A.ok(html.includes('RH.publicReviews(comments,place)'), '진짜 공개가 열릴 때 쓸 함수는 남겨 둔다');
 });
 
@@ -93,7 +94,8 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   A.ok(!home.includes('예산') && html.includes('estSeg(0)+hcHome()'));
   A.ok(home.includes('id="dToday"') && home.includes('dRows()'));
   A.ok(home.includes('class="uhCta" data-uhrec') && home.includes('기록 남기기'));
-  A.ok((home.match(/<button /g) || []).length <= 2);
+  A.ok((home.match(/<button /g) || []).length <= 3, '동네 고르기·기록 남기기·전체 메뉴 세 단추');
+  A.ok(home.includes('data-darea') && home.includes('uhWhere'), 'v105.601: 헤더에 동네 고르기');
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
   A.ok(html.includes("if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;"));
   A.ok(html.includes("if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);return}"));
@@ -101,20 +103,24 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   A.ok(html.includes("s.innerHTML=uriteoHome();return}"));
 });
 
-test('2초 기록: 사진 한 장(선택) + 시각 자동 + 한 줄 → 누르기 3번 안에 저장', () => {
-  // 홈의 '기록 남기기' → 빠른 작성 폼 곧바로
-  A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=true;RHCOMP=true;"));
-  const quick = cut("if(RHQUICK&&!RHEDIT){", "const crit=RH.criteriaFor");
-  A.ok(quick.includes('<textarea rows="2" maxlength="500" aria-label="한 줄 기록" placeholder="한 줄만 적어도 돼요"'));
-  A.ok(quick.includes('<input id="usFile" type="file" accept="image/*"'), '사진 한 장(선택)');
-  A.ok(quick.includes('class="usGo"') && quick.includes('남기기'), '남기기 단추');
-  // v105.599: 한 줄만 써도 저장되고, 폴더와 별점은 원하면 한 번에 고른다(고르지 않아도 저장).
-  A.ok(quick.includes('data-rhfd=') && quick.includes("aria-label=\"폴더\""), '기본 폴더 1탭 칩');
-  A.ok(quick.includes('data-rhrt=') && quick.includes("aria-label=\"별점\""), '별점 1탭(선택)');
-  // 시각은 저절로 (at: Date.now()), 저장 뒤 빠른 폼은 닫힌다
+test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄·유형 칩(기본 추억)·날짜 → 남기기', () => {
+  // 홈의 '+ 기록 남기기' → 같은 한 개의 작성 화면 (v105.601: 2초 폼·전체 폼 이원화를 합치고 + 올리기·피드 이름을 없앴다)
+  A.ok(html.includes("if(b.hasAttribute('data-uhrec')){\n  UHOU=false;RHQUICK=false;RHCOMP=true;"));
+  A.equal(html.includes('if(RHQUICK&&!RHEDIT){'), false, '2초 폼(따로 돌던 작성 화면)은 없앴다');
+  A.equal(html.includes('<span>올리기</span>'), false, '+ 올리기 폐지');
+  A.ok(html.includes('<span>기록 남기기</span>'), '헤더 작성 버튼 이름 하나');
+  const form = cut("function usForm(){", "const usDraw=focus=>");
+  A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
+  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'오늘 어떤 일이 있었어?'"), '한 줄 기본 예시문');
+  A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
+  A.ok(form.includes('data-rhtype="') && form.includes('aria-label="기록 유형"'));
+  A.ok(form.includes("type==='home'?'한 줄만 적어도 돼요 · 예: 채광 좋고 주차 편해요'"), '임장 예시문');
+  A.ok(form.includes("(mem?'':'<div class=\"rhStars\"") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·키워드·평가를 숨긴다');
+  A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
+  A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
+  // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
   A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at||usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;"));
-  // 저장 뒤 자연스러운 다음 걸음 한 줄
   A.ok(html.includes("toast('기록을 남겼어요',['지도에서 보기','data-rhback'])"));
   // 팝업·강요 문구 없음
   for (const bad of ['남겨 볼까요', '지금 남기세요', '오늘 한 줄', '사진 1칸']) A.equal(html.includes(bad), false, '인위적인 유도 문구: ' + bad);
