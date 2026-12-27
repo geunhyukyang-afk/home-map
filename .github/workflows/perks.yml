@@ -1,0 +1,19 @@
+name: 정부와 시군구 혜택 수집
+on:
+  push:
+    paths: [auto/perks/**, .github/workflows/perks.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  perks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/perks/perks.py
+      - uses: actions/upload-artifact@v4
+        with: {name: raw, path: /tmp/raw.json, retention-days: 1, if-no-files-found: ignore}
