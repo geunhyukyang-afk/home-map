@@ -10,14 +10,14 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 // ── 체험: 서버 대신 이 창에만 둔다. 창을 닫으면 사라진다.
 function demo(){let R=[];return{
   list:async()=>I.group(R,new Map()),pics:async r=>r._p||[],drop:async r=>{R=R.filter(x=>x!==r)},
-  send:async(s,info,pics)=>{R=R.filter(r=>r.pid!==s.id);R.push({id:'demo',pid:s.id,name:s.name,addr:s.addr,at:Date.now(),st:'wait',info:I.clean(info),_p:pics,pics:pics.length})}}}
+  send:async(s,{info,pics})=>{R=R.filter(r=>r.pid!==s.id);R.push({id:'demo',pid:s.id,name:s.name,addr:s.addr,at:Date.now(),st:'wait',info:I.clean(info),_p:pics,pics:pics.length})}}}
 
 // ── 쓰던 내용은 이 휴대전화에만 둔다. 등록번호와 등록증 사진은 두지 않는다.
 const KEY=()=>'shop-draft-'+me;
 const keep=()=>{if(TRIAL||!D||D.edit)return;try{localStorage.setItem(KEY(),JSON.stringify({shop:D.shop,info:D.info}))}catch{}};
 const kept=()=>{if(TRIAL)return null;try{const v=JSON.parse(localStorage.getItem(KEY())||'null');return v&&I.PID.test(v.shop?.id||'')?v:null}catch{return null}};
 const forget=()=>{try{localStorage.removeItem(KEY())}catch{}};
-const blank=()=>({say:'',open:'',close:'',off:[],rest:'',menu:[{n:'',p:''}],tel:'',link:'',park:''});
+const blank=()=>({type:'etc',reg:'',say:'',open:'',close:'',off:[],rest:'',menu:[{n:'',p:''}],tel:'',link:'',park:''});
 const forForm=i=>{const c={...blank(),...I.clean(i)};if(!c.menu.length)c.menu=[{n:'',p:''}];return c};
 
 // ── 화면 넘기기. 휴대전화의 뒤로 단추로도 한 단계씩 돌아간다.
@@ -58,32 +58,38 @@ const draw={
     let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(find,350)};$('ff').onsubmit=e=>{e.preventDefault();clearTimeout(t);find()};$('q').focus({preventScroll:true})
   },
   form(){
-    const v=D.info,chip=(a,k,t,on)=>'<button type="button" data-a="'+a+'" data-k="'+k+'" aria-pressed="'+on+'">'+t+'</button>';
+    const v=D.info,T=I.TYPES[v.type],home=v.type==='home',chip=(a,k,t,on)=>'<button type="button" data-a="'+a+'" data-k="'+k+'" aria-pressed="'+on+'">'+t+'</button>';
     main.innerHTML='<div class="at"><h1>'+esc(D.shop.name)+'</h1><p>'+esc(D.shop.addr)+'</p></div>'+
+      '<p class="lab">업종</p><div class="chips">'+Object.entries(I.TYPES).map(([k,t])=>chip('type',k,t.name,v.type===k)).join('')+'</div>'+
+      (home?'<label for="reg">중개사무소 등록번호</label><input id="reg" maxlength="30" autocomplete="off" value="'+esc(v.reg)+'"><p class="hint">손님에게도 보여요.</p>':'')+
       '<p class="lab">영업시간</p><div class="two"><input type="time" id="open" aria-label="여는 시각" value="'+esc(v.open)+'"><span>~</span><input type="time" id="close" aria-label="닫는 시각" value="'+esc(v.close)+'"></div>'+
       '<p class="lab">쉬는 날</p><div class="chips days">'+I.DAYS.map(d=>chip('day',d,d,v.off!=='none'&&v.off.includes(d))).join('')+chip('day','none','없음',v.off==='none')+'</div>'+
-      '<p class="lab">대표 메뉴</p><div id="menus">'+v.menu.map((m,i)=>'<div class="menu"><input id="menu'+i+'" data-m="n" data-i="'+i+'" maxlength="30" placeholder="메뉴" aria-label="메뉴 '+(i+1)+' 이름" value="'+esc(m.n)+'"><input data-m="p" data-i="'+i+'" inputmode="numeric" maxlength="11" placeholder="가격(원)" aria-label="메뉴 '+(i+1)+' 가격" value="'+(+m.p>0?(+m.p).toLocaleString('ko-KR'):'')+'"><button type="button" data-a="unmenu" data-k="'+i+'" aria-label="메뉴 '+(i+1)+' 삭제">×</button></div>').join('')+'</div>'+
-      (v.menu.length<I.MENUS?'<button type="button" class="add" data-a="menu">+ 메뉴 추가</button>':'')+
+      (home?'':'<p class="lab">대표 '+T.item+'</p><div id="menus">'+v.menu.map((m,i)=>'<div class="menu"><input id="menu'+i+'" data-m="n" data-i="'+i+'" maxlength="30" placeholder="'+T.item+'" aria-label="'+T.item+' '+(i+1)+' 이름" value="'+esc(m.n)+'"><input data-m="p" data-i="'+i+'" inputmode="numeric" maxlength="11" placeholder="가격(원)" aria-label="'+T.item+' '+(i+1)+' 가격" value="'+(+m.p>0?(+m.p).toLocaleString('ko-KR'):'')+'"><button type="button" data-a="unmenu" data-k="'+i+'" aria-label="'+T.item+' '+(i+1)+' 삭제">×</button></div>').join('')+'</div>'+
+      (v.menu.length<I.MENUS?'<button type="button" class="add" data-a="menu">+ '+T.item+' 추가</button>':''))+
       '<p class="lab">사진 <small>'+D.pics.length+'/'+I.PICS+'</small></p><div class="pics">'+D.pics.map((p,i)=>'<div><img src="'+p+'" alt="가게 사진 '+(i+1)+'"><button type="button" data-a="unpic" data-k="'+i+'" aria-label="사진 '+(i+1)+' 삭제">×</button></div>').join('')+
       (D.pics.length<I.PICS?'<label class="pick">+ 추가<input type="file" id="pic" accept="image/*" multiple></label>':'')+'</div>'+
-      '<label for="say">한 줄 소개</label><input id="say" maxlength="60" value="'+esc(v.say)+'">'+
-      '<details class="more"'+(D.more?' open':'')+'><summary>전화, 주차, 예약</summary><label for="tel">가게 전화</label><input id="tel" type="tel" maxlength="20" value="'+esc(v.tel)+'">'+
+      (D.pics.length?'<label class="agree"><input type="checkbox" id="own"'+(D.own?' checked':'')+'><span>직접 찍었거나 사용을 허락받은 사진이고, 우리터 앱에 보여도 돼요.</span></label><p class="hint">손님 얼굴이 나온 사진은 빼 주세요.</p>':'')+
+      '<label for="say">한 줄 소개</label><input id="say" maxlength="60" value="'+esc(v.say)+'">'+(home?'<p class="hint">매물은 여기에 적을 수 없어요.</p>':'')+
+      '<details class="more"'+(D.more?' open':'')+'><summary>전화, 주차, '+(home?'홈페이지':'예약')+'</summary><label for="tel">가게 전화</label><input id="tel" type="tel" maxlength="20" value="'+esc(v.tel)+'">'+
       '<label for="rest">쉬는 시간</label><input id="rest" maxlength="30" placeholder="예: 15:00~17:00" value="'+esc(v.rest)+'">'+
       '<p class="lab">주차</p><div class="chips">'+chip('park','yes','가능',v.park==='yes')+chip('park','no','불가',v.park==='no')+'</div>'+
-      '<label for="link">예약 주소</label><input id="link" type="url" inputmode="url" maxlength="300" placeholder="https://" value="'+esc(v.link)+'"></details>'+
-      '<div class="look" id="look"></div><p class="err" id="err" role="alert"></p><button type="button" class="go" data-a="next">'+(D.proved?'수정한 내용 보내기':'다음')+'</button>';
+      '<label for="link">'+(home?'홈페이지':'예약')+' 주소</label><input id="link" type="url" inputmode="url" maxlength="300" placeholder="https://" value="'+esc(v.link)+'"></details>'+
+      '<div class="look" id="look"></div><p class="err" id="err" role="alert"></p><button type="button" class="go" data-a="next">'+(proved()?'수정한 내용 보내기':'다음')+'</button>';
     look()
   },
   proof(){
+    const need=I.TYPES[D.info.type].docs;D.docs||={};
     main.innerHTML='<h1>사장님인지 확인할게요</h1><p>확인이 끝나면 등록번호와 사진은 바로 지워요.</p>'+
       '<label for="bno">사업자등록번호</label><input id="bno" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000" value="'+esc(D.bno||'')+'">'+
-      '<p class="lab">사업자등록증 사진</p><label class="pick proof" id="pbox">'+(D.proof?'<img src="'+D.proof+'" alt="고른 사업자등록증 사진">':'<span>+ 사진 선택</span>')+'<input type="file" id="cert" accept="image/*"></label><p class="hint">생년월일은 가리고 찍어 주세요.</p>'+
-      '<label class="agree"><input type="checkbox" id="agree"'+(D.agree?' checked':'')+'><span>사업자등록번호와 사업자등록증 사진을 사장님 확인에만 쓰는 데 동의해요. 확인이 끝나면 지워요. 동의하지 않으면 가게를 등록할 수 없어요.</span></label>'+
+      need.map(k=>'<p class="lab">'+I.DOCS[k]+' 사진</p><label class="pick proof">'+(D.docs[k]?'<img src="'+D.docs[k]+'" alt="고른 '+I.DOCS[k]+' 사진">':'<span>+ 사진 선택</span>')+'<input type="file" id="cert-'+k+'" data-doc="'+k+'" aria-label="'+I.DOCS[k]+' 사진 선택" accept="image/*"></label>').join('')+'<p class="hint">생년월일과 집 주소는 가리고 찍어 주세요.</p>'+
+      '<label class="agree"><input type="checkbox" id="agree"'+(D.agree?' checked':'')+'><span>사업자등록번호와 '+need.map(k=>I.DOCS[k]).join(', ')+' 사진을 사장님 확인에만 쓰는 데 동의해요. 확인이 끝나면 지워요. 동의하지 않으면 가게를 등록할 수 없어요.</span></label><a class="text" style="display:flex;align-items:center;justify-content:center" href="../privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a>'+
       '<p class="err" id="err" role="alert"></p><button type="button" class="go" data-a="send">등록 신청</button>'
   },
   sent(){main.innerHTML='<h1>'+(TRIAL?'여기까지가 등록 신청이에요':'신청했어요')+'</h1><p>'+(TRIAL?'체험이라 보내지는 않았어요.':'사장님 확인이 끝나면 앱에 보여요. 진행은 이 화면에서 볼 수 있어요.')+'</p><button type="button" class="go" data-a="home">내 가게 보기</button>'}
 };
 const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+// 이미 확인받은 가게는 업종이 그대로면 서류를 다시 받지 않는다.
+const proved=()=>!!D.live&&D.live===D.info.type;
 const say=(t,id)=>{const e=$('err');if(e)e.textContent=t;document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));const f=id&&$(id);if(f){f.closest('details')?.setAttribute('open','');f.setAttribute('aria-invalid','true');f.focus()}};
 main.addEventListener('toggle',e=>{if(D&&e.target.className==='more')D.more=e.target.open},true);
 function look(){
@@ -119,11 +125,12 @@ main.addEventListener('change',async e=>{
   const t=e.target,d=D;
   if(t.id==='pic'){
     const F=[...t.files].slice(0,I.PICS-d.pics.length);let bad=0;t.disabled=true;
-    for(const f of F)try{const p=await shrink(f,[1080,800,600],I.PICMAX);if(d.pics.length<I.PICS)d.pics.push(p)}catch{bad++}
+    for(const f of F)try{const p=await shrink(f,[1080,800,600],I.PICMAX);if(d.pics.length<I.PICS){d.pics.push(p);d.own=false}}catch{bad++}
     if(D===d&&step==='form')redraw();if(bad)toast('열지 못한 사진이 있어요. 다른 사진을 골라 주세요.')
   }
-  if(t.id==='cert'&&t.files[0]){try{const p=await shrink(t.files[0],[1600,1200,900],I.PROOFMAX);if(D!==d)return;d.proof=p;if(step==='proof')redraw()}catch{toast('사진을 열지 못했어요. 다른 사진을 골라 주세요.')}}
-  if(t.id==='agree')d.agree=t.checked
+  if(t.dataset.doc&&t.files[0]){try{const p=await shrink(t.files[0],[1600,1200,900],I.PROOFMAX);if(D!==d)return;d.docs[t.dataset.doc]=p;if(step==='proof')redraw()}catch{toast('사진을 열지 못했어요. 다른 사진을 골라 주세요.')}}
+  if(t.id==='agree')d.agree=t.checked;
+  if(t.id==='own')d.own=t.checked
 });
 const redraw=()=>{const y=scrollY;draw[step]();scrollTo(0,y)};
 main.addEventListener('input',e=>{
@@ -132,7 +139,7 @@ main.addEventListener('input',e=>{
   if(step!=='form')return;
   if(t.dataset.m){const m=D.info.menu[+t.dataset.i];if(t.dataset.m==='p'){const n=t.value.replace(/\D/g,'').slice(0,8);m.p=n?+n:'';t.value=n?(+n).toLocaleString('ko-KR'):''}else m.n=t.value}
   else if(t.id in D.info)D.info[t.id]=t.value;
-  t.removeAttribute('aria-invalid');keep();look()
+  t.removeAttribute('aria-invalid');$('err').textContent='';keep();look()
 });
 
 async function refresh(){
@@ -144,7 +151,7 @@ async function run(b,f,bad){
   try{await timed(f(),40000)}catch{if($('err'))say(bad);else toast(bad)}finally{busy=false;if(b.isConnected){b.disabled=false;b.textContent=old}}
 }
 const send=b=>run(b,async()=>{
-  const u=me;await api.send(D.shop,D.info,D.pics,D.proved?null:{bno:I.bno(D.bno),d:D.proof});if(u!==me)return;
+  const u=me;await api.send(D.shop,{info:D.info,pics:D.pics,own:D.own,proof:proved()?null:{bno:I.bno(D.bno),docs:D.docs}});if(u!==me)return;
   if(!D.edit)forget();D=null;const L=await api.list().catch(()=>null);if(L)shops=L;go('sent',false)
 },'보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
 
@@ -166,15 +173,16 @@ main.addEventListener('click',async e=>{
   else if(a==='resume'){const d=kept();if(d){D={shop:d.shop,info:forForm(d.info),pics:[]};go('form')}}
   else if(a==='take'){
     const x=hits[+b.dataset.i];if(!x)return;if(shops.some(s=>s.pid===x.id)){toast('이미 등록한 가게예요. 내 가게에서 수정해 주세요.');return}
-    D={shop:{id:x.id,name:x.place_name,addr:x.road_address_name||x.address_name},info:{...blank(),tel:x.phone||''},pics:[]};keep();go('form')
+    D={shop:{id:x.id,name:x.place_name,addr:x.road_address_name||x.address_name},info:{...blank(),type:I.typeFor(x.category_group_code),tel:x.phone||''},pics:[]};keep();go('form')
   }
   else if(a==='edit'&&s)await run(b,async()=>{
     // 고치던 신청이 있으면 그것부터, 없으면 앱에 보이는 것부터 이어서 고친다.
-    const src=s.last.st!=='done'||s.last.no?{info:s.last.info,pics:await api.pics(s.last)}:s.live;
-    D={shop:{id:s.pid,name:s.name,addr:s.addr},info:forForm(src?.info),pics:I.picsOf(src?.pics),edit:true,proved:!!s.live};busy=false;go('form')
+    const src=s.last.st!=='done'||s.last.no?{info:s.last.info,pics:await api.pics(s.last)}:s.live,pics=I.picsOf(src?.pics);
+    D={shop:{id:s.pid,name:s.name,addr:s.addr},info:forForm(src?.info),pics,own:!!pics.length&&!!s.last.own,edit:true,live:s.live?I.typeOf(s.live.info?.type):''};busy=false;go('form')
   },'가게 정보를 불러오지 못했어요. 다시 눌러 주세요.');
-  else if(a==='off'&&s){if(confirm(s.name+' 정보를 앱에서 내릴까요? 관리자가 확인하면 내려가요.'))await run(b,async()=>{await api.send({id:s.pid,name:s.name,addr:s.addr},null,[],null,true);shops=await api.list();busy=false;go('home',false)},'보내지 못했어요. 다시 눌러 주세요.')}
+  else if(a==='off'&&s){if(confirm(s.name+' 정보를 앱에서 내릴까요? 관리자가 확인하면 내려가요.'))await run(b,async()=>{await api.send({id:s.pid,name:s.name,addr:s.addr},{off:true});shops=await api.list();busy=false;go('home',false)},'보내지 못했어요. 다시 눌러 주세요.')}
   else if(a==='undo'&&s){if(s.st==='off'||confirm(s.name+' 등록을 취소할까요? 보낸 내용은 지워져요.'))await run(b,async()=>{await api.drop(s.last);shops=await api.list();busy=false;go('home',false)},'취소하지 못했어요. 다시 눌러 주세요.')}
+  else if(a==='type'){D.info.type=k;D.agree=false;keep();redraw();main.querySelector('[data-a=type][data-k='+k+']').focus({preventScroll:true})}
   else if(a==='day'){const v=D.info;v.off=k==='none'?(v.off==='none'?[]:'none'):(o=>o.includes(k)?o.filter(d=>d!==k):[...o,k])(v.off==='none'?[]:v.off);
     main.querySelectorAll('[data-a=day]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='none'?v.off==='none':v.off!=='none'&&v.off.includes(x.dataset.k)));keep();look()}
   else if(a==='park'){D.info.park=D.info.park===k?'':k;main.querySelectorAll('[data-a=park]').forEach(x=>x.setAttribute('aria-pressed',D.info.park===x.dataset.k));keep();look()}
@@ -184,11 +192,12 @@ main.addEventListener('click',async e=>{
   else if(a==='next'){
     const w=I.wrong(D.info);if(w){say(w[1],w[0]);return}
     if(I.empty(I.clean(D.info),D.pics)){say('영업시간이나 대표 메뉴를 하나라도 입력해 주세요.','open');return}
-    say('');D.proved?send(b):go('proof')
+    if(D.pics.length&&!D.own){say('사진을 써도 되는지 확인해 주세요.','own');return}
+    say('');proved()?send(b):go('proof')
   }
   else if(a==='send'){
     if(!I.bno(D.bno)){say('사업자등록번호 열 자리를 다시 확인해 주세요.','bno');return}
-    if(!D.proof){say('사업자등록증 사진을 선택해 주세요.');return}
+    const no=I.TYPES[D.info.type].docs.find(k=>!D.docs[k]);if(no){say(I.DOCS[no]+' 사진을 선택해 주세요.','cert-'+no);return}
     if(!D.agree){say('확인에 쓰는 데 동의해 주세요.','agree');return}
     send(b)
   }
