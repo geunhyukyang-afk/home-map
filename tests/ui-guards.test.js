@@ -4,14 +4,13 @@ const test = require('node:test'), A = require('node:assert/strict'), fs = requi
 const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
-test('마이정보: 기본 접힌 한 줄 요약 + 완료는 실제 값이 있을 때만', () => {
+test('마이정보: 돈과 직장은 접힌 한 줄, 빈칸을 재촉하지 않고 누가 보는지만 적는다', () => {
   A.ok(html.includes("class=\"miAll\" data-k=\"mi-all\"${OPEN.has('mi-all')?' open':''}"));
-  A.ok(html.includes('내 정보</span><b>${miss.length?\'빈칸 \'+miss.length+\'개\':\'모두 채웠어요\'}</b>'));
-  A.ok(html.includes('const ah=acctBookOf(w),acctDone=ah.bal!=null&&ah.mo!=null;'));
-  A.ok(html.includes('[acctDone,\'청약통장\''));
-  A.ok(html.includes('[myIns.length>0,\'내 보험\''));
-  A.ok(html.includes('`<p class="miGrp"><b>필수</b>') && html.includes('<b>선택</b>'));
-  A.ok(html.includes('집 준비 <b class="miCount">${n}/${total}</b>'));
+  const my = html.slice(html.indexOf("function setupHTML("), html.indexOf('// 줄 안에서 고치는 창을 열면'));
+  A.ok(!/미기입|빈칸 '|miTag|miCount|miSkip/.test(my.replace(/\/\/.*/g, '')));
+  for (const t of ['직장과 출근길', '소득과 모은 돈', '청약통장', '신용점수', '내 보험', '가계부 · 목표 · 대출', '찾는 집 조건', '내 기본 조건', '기념일과 함께 보기 설정']) A.ok(my.includes(t), t);
+  A.ok(my.includes('상대는 두 사람 합계만 볼 수 있어요') && my.includes('나만 볼 수 있어요'));
+  A.ok(html.indexOf("'</div>'+myMine()+") > 0, '내 기록과 찜이 먼저');
 });
 
 test('청약 가점 계산기: 공식 문구와 84점 만점 안내', () => {
