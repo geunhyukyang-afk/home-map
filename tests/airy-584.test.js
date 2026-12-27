@@ -71,11 +71,11 @@ test('실제 이동 시간: 도보·차량·대중교통 한 줄 칩 + 경로 �
   A.ok(html.includes("(x.dist?' · '+RH.fmtDist(x.dist):'')"));
 });
 
-test('다녀간 곳 ★: 주변 탐색 핀은 붉은 별표, 카드·상세에는 ★ 다녀옴 딱지', () => {
+test('다녀간 곳 ★: 주변 탐색 핀은 붉은 별표, 카드·상세에는 호감과 점수', () => {
   A.ok(html.includes('rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
-  A.ok(html.includes("vis?' visited':''") && html.includes("(vis?'★':'')"));
+  A.ok(html.includes("vis?' visited'+(bad?' no':''):''") && html.includes("(vis?'★':'')"));
   A.ok(html.includes('.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#C8421E'));
-  A.equal(html.split('visTag(x)').length-1, 3); A.ok(html.includes('class="rhNVisited"'));
+  A.equal(html.split('visTag(x)').length-1, 2); A.ok(html.includes('class="rhNVisited"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));
   A.ok(html.includes('<24') || html.includes('<24)'), '핀 겹침 기준을 24px로 넉넉히');
 });

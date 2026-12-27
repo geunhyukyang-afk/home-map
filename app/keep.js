@@ -108,7 +108,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const web=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}};
 const lines=n=>{const L=[],S=Array.isArray(n.stops)?n.stops:[],p=placeOf(n);
   if(p)L.push('장소: '+p);if(/^\d{3,15}$/.test(n.place||''))L.push('지도: https://place.map.kakao.com/'+n.place);else if(Number.isFinite(n.lat)&&Number.isFinite(n.lng))L.push('지도: https://map.kakao.com/link/map/'+n.lat+','+n.lng);
-  if(web(n.pu))L.push('가게: '+web(n.pu));if(web(n.lk))L.push('링크: '+web(n.lk));if(n.rt>0)L.push('별점: '+n.rt);
+  if(web(n.pu))L.push('가게: '+web(n.pu));if(web(n.lk))L.push('링크: '+web(n.lk));if(n.rt>0)L.push('점수: '+n.rt*20+'점');
   if(n.text)L.push(n.text);
   S.forEach((s,i)=>{const v=(Array.isArray(n.priv)?n.priv:[]).find(x=>x?.i===i)||{},q=s.p||v.p;L.push((i+1)+'. '+(s.n||v.n||'들른 곳')+(s.t?' - '+s.t:''));if(/^\d{3,15}$/.test(q||''))L.push('   지도: https://place.map.kakao.com/'+q);else if(Number.isFinite(v.la)&&Number.isFinite(v.ln))L.push('   지도: https://map.kakao.com/link/map/'+v.la+','+v.ln)});
   if(Array.isArray(n.kw)&&n.kw.length)L.push(n.kw.map(k=>'#'+k).join(' '));return L};

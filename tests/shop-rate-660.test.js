@@ -1,9 +1,9 @@
 // 가게 정보와 평점: 우리터 평점이 앞에 오고, 글이 적으면 점수를 내지 않고, 없는 값은 비운다.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const S = require('../app/shop-rate.js'), html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
-test('목록 줄: 점수는 하나, 별은 이용자가 준 것만', () => {
+test('목록 줄: 점수는 하나, 별은 쓰지 않는다', () => {
   const v = { n: 32, rate: 4.1, good: 10, bad: 2, ad: 1 };
-  assert.match(S.line({ n: 12, avg: 4.83 }, v), /<b class="srS b">\d\d점<\/b>.*★<\/i>4\.8.*이용자 12명.*블로그 글 32개/);
+  assert.match(S.line({ n: 12, avg: 4.83 }, v), /<b class="srS b">\d\d점<\/b>.*이용자 12명.*블로그 글 32개/);
   assert.match(S.line(null, v), /<b class="srS b">80점<\/b><span>블로그 글 32개/); assert.ok(!S.line(null, v).includes('★'));
   assert.equal(S.line(null, null, null), '');
 });

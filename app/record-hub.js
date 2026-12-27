@@ -226,7 +226,10 @@
     const n = num(v); if (n == null || n < 0.5 || n > 5) return 0;
     return Math.round(n * 2) / 2;
   }
-  function ratingLabel(v) { const n = normRating(v); if (!n) return ''; return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+  // 별점으로 정하는 한마디. 80점(별 네 개)부터 호감, 그 아래는 비호감.
+  function feelOf(v) { const n = normRating(v); return !n ? '' : n >= 4 ? '호감' : '비호감'; }
+  // 별 반 개가 10점이다. 저장된 값(0.5~5)은 그대로 두고, 보일 때만 100점 만점으로 바꾼다.
+  function ratingLabel(v) { const n = normRating(v); return n ? Math.round(n * 20) + '점' : ''; }
   function rvOf(rec) {
     const rv = rec && rec.rv && typeof rec.rv === 'object' ? rec.rv : {};
     const out = {};
@@ -893,7 +896,7 @@
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
-    picsOf, normRating, ratingLabel, rvOf, rvLabel, cycleRv, criteriaList, criteriaLine, criteriaShort, keywordCounts, hasKeyword,
+    picsOf, normRating, ratingLabel, feelOf, rvOf, rvLabel, cycleRv, criteriaList, criteriaLine, criteriaShort, keywordCounts, hasKeyword,
     kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeToStore, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
     collageLayout,
     daysSince, ddayOf, nextMilestones, nextBirthday, anniversarySummary, fmtNum,

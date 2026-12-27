@@ -98,7 +98,7 @@ test('폴더별 4항목 평가: 집은 채광·주차·소음·관리비, 맛집
 
 test('별점 1~5 (0.5 단위) 표기', () => {
   A.equal(RH.normRating(4.5), 4.5); A.equal(RH.normRating(7), 0); A.equal(RH.normRating('4'), 4); A.equal(RH.normRating(4.3), 4.5);
-  A.equal(RH.ratingLabel(4.5), '4.5'); A.equal(RH.ratingLabel(4), '4'); A.equal(RH.ratingLabel(0), '');
+  A.equal(RH.ratingLabel(4.5), '90점'); A.equal(RH.ratingLabel(4), '80점'); A.equal(RH.feelOf(4), '호감'); A.equal(RH.feelOf(3.5), '비호감'); A.equal(RH.feelOf(0), ''); A.equal(RH.ratingLabel(0), '');
 });
 
 test('타임라인 날짜 묶음: 오늘 / 어제 / YYYY년 M월 D일 · 날짜 안 번호(1,2…)', () => {

@@ -75,10 +75,11 @@
     const L = [];
     const pt = points(us, v);
     if (pt != null) L.push('<b class="srS b">' + pt + '점</b>');
-    if (us && us.n) L.push('<b class="srS u"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 ' + us.n + '명</span>');
-    if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
+    // 지금 갈 수 있는지, 얼마인지가 먼저고, 점수가 어디서 왔는지는 뒤에 적는다.
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
-    if (p) L.push('<span class="srP">' + esc(p) + '</span>'); if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>');
+    if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>'); if (p) L.push('<span class="srP">' + esc(p) + '</span>');
+    if (us && us.n) L.push('<span>이용자 ' + us.n + '명' + (us.good != null ? ' 가운데 호감 ' + us.good + '명' : '') + '</span>');
+    if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     // 이용자가 전체 공개한 한 줄 평이 있으면 목록에서 바로 읽는다.
     if (us && us.n && us.say) L.push('<q class="srQ">' + esc(us.say) + '</q>');
     return L.join('');
@@ -90,9 +91,9 @@
     const I = f && f.info || {}, M = f && f.menu || [], row = (k, t) => t ? '<div><dt>' + k + '</dt><dd>' + esc(t) + '</dd></div>' : '', o = openNow(I.o);
     const menu = M.length ? '<ul class="srM">' + M.map(m => '<li><span>' + esc(m[0]) + '</span><b>' + won(m[1]) + '</b></li>').join('') + '</ul>' : '';
     const list = menu ? '' : I.m && I.f && !I.m.includes(I.f) ? I.f + ', ' + I.m : I.m || I.f || '';
-    const pt = points(us, v), from = [us && us.n ? '이용자 별점 ' + us.avg.toFixed(1) + ' (' + us.n + '명)' : '', v && v.n ? '블로그 글 ' + count(v) : ''].filter(Boolean).join(' · ');
+    const pt = points(us, v), from = [us && us.n ? '이용자 ' + us.n + '명이 준 점수 ' + Math.round(us.avg * 20) + '점' : '', v && v.n ? '블로그 글 ' + count(v) : ''].filter(Boolean).join(' · ');
     const head = pt != null ? '<p class="srH"><b>' + pt + '점</b><span>' + from + '</span></p>' : '', blog = pt == null && v ? '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>' : '';
-    const why = [pt != null ? '점수는 100점 만점이에요. 이용자 별점과 블로그 글 반응을 모아 셈하고, 별점과 글이 많을수록 더 크게 반영해요.' : '', v && v.rate != null ? '블로그 반응은 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
+    const why = [pt != null ? '점수는 100점 만점이에요. 이용자가 준 점수와 블로그 글 반응을 모아 셈하고, 사람과 글이 많을수록 더 크게 반영해요.' : '', v && v.rate != null ? '블로그 반응은 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
     const ph = String(x && x.phone || I.c || '').trim(), tel = ph.replace(/[^0-9+]/g, ''), where = x && (x.addr || x.jb) || '';
     const dl = (where ? '<div class="srAd"><dt>주소</dt><dd>' + '<span>' + esc(where) + '</span><button type="button" class="srCp" data-rhcopy="' + esc(where) + '">복사</button></dd></div>' : '') + (tel.length > 6 ? '<div><dt>전화</dt><dd><a href="tel:' + esc(tel) + '">' + esc(ph) + '</a></dd></div>' : '') + row('영업', [o, neat(I.t)].filter(Boolean).join(' · ')) + row('쉬는 날', neat(I.r)) + row('메뉴', list.replace(/\s*\/\s*/g, ', ')) + row('주차', neat(I.p));
     const url = x && x.url, none = !M.length && !I.t && !I.m;
