@@ -1,9 +1,9 @@
 // 가게 정보와 평점: 우리터 평점이 앞에 오고, 글이 적으면 점수를 내지 않고, 없는 값은 비운다.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const S = require('../app/shop-rate.js'), html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
-test('목록 줄: 커플 평점이 있으면 블로그 점수를 쓰지 않는다', () => {
+test('목록 줄: 이용자 평점이 있으면 블로그 점수를 쓰지 않는다', () => {
   const v = { n: 32, rate: 4.1, good: 10, bad: 2, ad: 1 };
-  assert.match(S.line({ n: 12, avg: 4.83 }, v), /★<\/i>4\.8.*커플 평점 12명/);
+  assert.match(S.line({ n: 12, avg: 4.83 }, v), /★<\/i>4\.8.*이용자 평점 12명/);
   assert.doesNotMatch(S.line({ n: 12, avg: 4.83 }, v), /블로그/);
   assert.match(S.line(null, v), /참고<\/span><b class="srS b">4\.1<\/b><span>글 32개/);
   assert.equal(S.line(null, null, null), '');
@@ -45,7 +45,7 @@ test('사진 카드: 평점 줄과 영업·거리 줄을 나누고, 자료 글�
   assert.equal(S.neat('11:30~21:30- 준비시간(평일) 15:30~17:00- 마지막 주문 21:00'), '11:30~21:30 · 준비시간(평일) 15:30~17:00 · 마지막 주문 21:00');
   assert.equal(S.neat('가능요금 (무료)'), '가능 · 요금 (무료)'); assert.equal(S.neat(null), '');
 });
-test('평점순: 커플 평점, 블로그 점수, 자료 부족 차례', () => {
+test('평점순: 이용자 평점, 블로그 점수, 자료 부족 차례', () => {
   const L = [['a', null, { n: 40, rate: 4.2 }], ['b', { n: 2, avg: 3.5 }, null], ['c', null, { n: 4, rate: null }], ['d', null, { n: 20, rate: 4.6 }]].map(([id, u, v]) => ({ id, s: S.score(u, v) }));
   assert.deepEqual(L.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(x => x.id), ['b', 'd', 'a', 'c']);
 });

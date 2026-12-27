@@ -67,7 +67,7 @@
   // 목록 한 줄: 우리터 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
   function line(us, v, f) {
     const L = [];
-    if (us && us.n) L.push('<b class="srS"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 ' + us.n + '명</span>');
+    if (us && us.n) L.push('<b class="srS"><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 평점 ' + us.n + '명</span>');
     else if (v && v.rate != null) L.push('<span class="srN">참고</span><b class="srS b">' + v.rate.toFixed(1) + '</b><span>글 ' + count(v) + '</span>');
     else if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
@@ -81,7 +81,7 @@
     const I = f && f.info || {}, M = f && f.menu || [], row = (k, t) => t ? '<div><dt>' + k + '</dt><dd>' + esc(t) + '</dd></div>' : '', o = openNow(I.o);
     const menu = M.length ? '<ul class="srM">' + M.map(m => '<li><span>' + esc(m[0]) + '</span><b>' + won(m[1]) + '</b></li>').join('') + '</ul>' : '';
     const list = menu ? '' : I.m && I.f && !I.m.includes(I.f) ? I.f + ', ' + I.m : I.m || I.f || '';
-    const head = us && us.n ? '<p class="srH"><b><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>커플 평점 · ' + us.n + '명</span></p>' : '';
+    const head = us && us.n ? '<p class="srH"><b><i aria-hidden="true">★</i>' + us.avg.toFixed(1) + '</b><span>이용자 평점 · ' + us.n + '명</span></p>' : '';
     const blog = !v ? '' : v.rate != null ? '<p class="srH' + (head ? ' sub' : '') + '"><b>' + v.rate.toFixed(1) + '</b><span>블로그 참고 점수 · 글 ' + count(v) + '</span></p>' : '<p class="srH no"><span>블로그 글 ' + count(v) + ' · 점수를 내기엔 자료 부족</span></p>';
     const why = [v && v.rate != null ? '참고 점수는 다음 블로그 글 가운데 가게 이름과 동네가 맞는 ' + count(v) + '를 앱이 셈한 값이에요. 좋다는 글 ' + Math.round(v.good) + ', 아쉽다는 글 ' + Math.round(v.bad) + (v.ad ? ', 협찬 글 ' + v.ad + '개는 뺐어요' : '') + '. ' + day() + '에 셌고, 볼 때마다 새로 세요.' : '', M.length ? '가격은 행정안전부 착한가격업소, ' + String(f.menuAt || '').replace(/-/g, '.') + ' 기준이에요.' : '', I.t || I.m || I.r || I.p ? '영업시간과 메뉴는 한국관광공사, ' + String(f.infoAt || '').replace(/-/g, '.') + ' 확인이에요. 가기 전에 전화로 확인하세요.' : ''].filter(Boolean);
     const ph = String(x && x.phone || I.c || '').trim(), tel = ph.replace(/[^0-9+]/g, ''), where = x && (x.addr || x.jb) || '';
@@ -100,7 +100,7 @@
     const [id, name, addr, jb, lat, lng, url, group, phone, far] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe';
     const R = { us: null, v: null, f: null }, put = () => { if (el.isConnected) { const h = el.dataset.big === 'mini' ? line(R.us, R.v, null) : el.dataset.big === 'card' ? card(R.us, R.v, R.f, far) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f); if (el.srWas !== h) el.innerHTML = el.srWas = h; } };
     await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, shop && el.dataset.big !== 'mini' ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
-    // 커플 평점이 있는 목록 줄에는 블로그 점수를 묻지 않는다.
+    // 이용자 평점이 있는 목록 줄에는 블로그 점수를 묻지 않는다.
     if (big && !/card|mini/.test(el.dataset.big) || !(R.us && R.us.n)) R.v = await rate(x);
     put();
   }
@@ -110,7 +110,7 @@
     (boxEl || root.document).querySelectorAll('[data-sr]:not([data-on])').forEach(el => { el.dataset.on = ''; eye.observe(el); });
   }
   const CSS = '.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
-  // 평점순: 커플 평점이 있는 곳, 블로그 참고 점수가 있는 곳, 글이 적은 곳 차례. 가까운 스물만 묻고, 순서는 저장하지 않는다.
+  // 평점순: 이용자 평점이 있는 곳, 블로그 참고 점수가 있는 곳, 글이 적은 곳 차례. 가까운 스물만 묻고, 순서는 저장하지 않는다.
   const score = (us, v) => us && us.n ? [2, us.avg, us.n] : v && v.rate != null ? [1, v.rate, v.n] : [0, 0, v ? v.n : 0];
   async function rank(list, get) {
     const L = (list || []).slice(0, 20), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; return { x, s: score(us, us && us.n ? null : await rate(x)) }; }));

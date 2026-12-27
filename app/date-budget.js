@@ -227,8 +227,8 @@
     return b < 1000000 ? comma(a) + '~' + comma(b) + '원' : man(a) + '~' + man(b) + ' 원';
   }
   // 한 줄 말. 화면은 이 말만 쓴다.
-  function say(c) {
-    return c.by === 'free' ? '무료' : c.by === 'mine' ? span(c.lo, c.hi) : c.by === 'left' ? '둘이 ' + man(c.upTo) + ' 원까지' : c.by === 'ask' ? '값은 확인 필요' : (c.by === 'avg' || c.by === 'guess' ? '예상 ' : '') + span(c.lo, c.hi);
+  function say(c, who = '둘이 ') {
+    return c.by === 'free' ? '무료' : c.by === 'mine' ? span(c.lo, c.hi) : c.by === 'left' ? who + man(c.upTo) + ' 원까지' : c.by === 'ask' ? '값은 확인 필요' : (c.by === 'avg' || c.by === 'guess' ? '예상 ' : '') + span(c.lo, c.hi);
   }
 // 값을 모르는 곳이 있으면 코스 전체의 값처럼 보이지 않게, 무엇만 더한 값인지 앞에 적는다.
   const only = (L, lo, hi) => (L.some(c => c.by !== 'ask' && c.by !== 'left') ? '아는 값만 ' : '교통비만 ') + span(lo, hi);
