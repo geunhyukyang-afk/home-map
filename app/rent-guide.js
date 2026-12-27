@@ -805,6 +805,11 @@ window.X_rentOpen=async(a,k,ar=a?.ar)=>{
   if(!dlg)load();openOne(h);return true
  }catch{return false}
 };
+// 매매로 보던 넓이와 1㎡ 안에서 같은 집의 최근 전세와 월세. 넓이가 다르면 견줄 수 없어 넣지 않는다.
+window.X_rentPair=async(a,ar)=>{
+ const L=await Promise.all(['jeon','wol'].map(k=>pick(k,a.ty==='빌라'?'villa':a.ty==='오피스텔'?'office':'apt',a.sg,a.rr||String(a.identity).slice(0,16),ar)));
+ const [j,w]=L.map(h=>h&&Math.abs(h.ar-ar)<=1?h.last:null);return {jeon:j&&{at:j[0],P:j[2]},wol:w&&{at:w[0],P:w[2],m:w[3]}}
+};
 
 /* 정한 집. 전세와 월세마다 한 곳이다. 보증금은 찜할 때의 신고 금액으로 시작하고, 실제로 부른 금액을 넣으면 그 값을 쓴다. */
 const picked=k=>S.homes.find(h=>h.pk===k),kindOfHome=h=>h.pk||anyFav(h.fid)?.k||S.k;
