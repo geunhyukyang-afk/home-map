@@ -631,7 +631,7 @@ async function mail(id,box,ok){
   const title=t.value.trim(),url=u.value.trim(),n=Math.round(Number(d.value));let good=!!title&&n>=1&&n<=30;if(url)try{good=good&&new URL(url).protocol==='https:'}catch{good=false}
   if(!good){message('제목을 적고, 주소는 https로 시작하게, 기간은 1일에서 30일로 적어 주세요.',true);return}
   put('pub/msg',v,{id:Date.now().toString(36),title,body:b.value.trim(),url,at:Date.now(),end:dayStart(Date.now())+n*DAYMS-1},'수신에 동의한 회원에게 이 소식을 보일까요?\n'+title,'마케팅 소식 올림: '+title)},true]);
- box.append(c);message(ok||'"(광고) 피크니" 표시와 그만 받기 단추가 저절로 붙습니다. 밤 9시부터 아침 8시까지는 야간 수신에 따로 동의한 회원에게만 보입니다. 휴대전화 알림으로는 가지 않습니다.')
+ box.append(c);message(ok||'"(광고) 가보니" 표시와 그만 받기 단추가 저절로 붙습니다. 밤 9시부터 아침 8시까지는 야간 수신에 따로 동의한 회원에게만 보입니다. 휴대전화 알림으로는 가지 않습니다.')
 }
 async function faq(id,box,ok){
  const v=await readDoc('pub/faq');if(id!==requestNo||!owner)return;

@@ -20,7 +20,7 @@ const rateOf=c=>{const n=Number(c?.rt);return n>=.5&&n<=5?n:0};
 // 카카오 장소만 번호로 묶는다. 집 기록에는 싣지 않는다.
 const pidOf=c=>c?.item==='us'&&spotOK(c)&&!hidden(c)&&c.ps==='kakao'&&/^\d{3,15}$/.test(String(c.place||''))?String(c.place):'';
 const openable=c=>picsOf(c).length>0||rateOf(c)>0;
-// 한 가게의 피크니 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
+// 한 가게의 가보니 평점: 한 사람은 가장 최근 것 하나만 센다. 별점을 준 사람 수를 꼭 함께 보인다.
 function tally(L,walls){
   const by=new Map();for(const p of [...L].sort((a,b)=>b.on-a.on))if(p.on>0&&!walls.has(p.uid)&&!by.has(p.uid)&&rateOf(p))by.set(p.uid,p);
   const V=[...by.values()];return{n:V.length,avg:V.length?Math.round(V.reduce((n,p)=>n+rateOf(p),0)/V.length*10)/10:0,rows:V}
@@ -261,7 +261,7 @@ function view(sv,x){
     let seen=false;try{seen=!!n&&!ask&&localStorage.getItem(OKD)==='1'}catch{}
     const r=seen?n:await new Promise(done=>{
       const d=document.createElement('dialog');d.className='ofAsk';d.setAttribute('aria-label','전체 공개');
-      d.innerHTML='<form method="dialog"><h2>전체 공개할까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 점수'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 피크니에 로그인한 사람이면 누구나 볼 수 있고, 언제든 취소할 수 있어요. 이름과 집은 보이지 않아요.</p>'+
+      d.innerHTML='<form method="dialog"><h2>전체 공개할까요?</h2><p>'+(picsOf(c).length?'사진, ':'')+'글, 점수'+(c.stops?.length?', 들른 곳이':pidOf(c)||placeOf(c)?', 가게가':'이')+' 함께 보여요. 가보니에 로그인한 사람이면 누구나 볼 수 있고, 언제든 취소할 수 있어요. 이름과 집은 보이지 않아요.</p>'+
         '<p>직접 찍은 사진만 올려 주세요. 다른 사람 얼굴은 허락을 받아 주세요. 돈이나 할인을 받고 쓴 글은 맨 앞에 "광고"라고 적어 주세요.</p>'+
         (two&&!ask?'<p>상대도 동의해야 공개돼요.</p>':'')+
         (n||ask?(ask?'':'<p>별명 <b>'+e(n)+'</b>'+'</p>'):'<label>이름 대신 보일 별명<input name="nick" maxlength="12" autocomplete="off" required minlength="2" placeholder="2~12자"></label>')+
@@ -286,7 +286,7 @@ function view(sv,x){
     if(s==='open')return S.mine?.get(c.id)?.on===0?'<div class="ofLine"><span>신고로 숨겨졌어요</span>'+b('off','공개 취소')+'</div>':'<div class="ofLine"><span>전체 공개</span>'+b('off','공개 취소')+'</div>';
     return c.uid===u?'<div class="ofLine"><span>'+(x.members().length>1?'둘만 보기':'나만 보기')+'</span>'+(s==='shut'?'':b('yes','전체 공개로 변경'))+'</div>':''
   }
-  // 장소 창: 피크니 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
+  // 장소 창: 가보니 사람이 남긴 별점과 글. 없으면 자리를 만들지 않는다.
   const spots=new Map();
   // 목록에 붙일 평점만. 막은 사람과 숨긴 글은 창과 같이 뺀다.
   async function mark(id){
@@ -302,7 +302,7 @@ function view(sv,x){
       if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
       const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);if(!T.n||u!==x.me()||!el.isConnected)return;
       const top=T.rows.slice(0,3);await Promise.all(top.map(p=>names.has(p.uid)?0:sv.nick(p.uid).then(n=>names.set(p.uid,n||'별명 없음'),()=>{})));
-      el.innerHTML='<h3>피크니 이용자 점수 <b>'+Math.round(T.avg*20)+'점</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+(rateOf(p)>=4?'호감 ':'비호감 ')+rateOf(p)*20+'점</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
+      el.innerHTML='<h3>가보니 이용자 점수 <b>'+Math.round(T.avg*20)+'점</b><small>'+T.n+'명</small></h3>'+top.map(p=>'<p data-ofu="'+e(p.uid)+'"><b>'+e(names.get(p.uid)||'별명 없음')+'</b><span>'+(rateOf(p)>=4?'호감 ':'비호감 ')+rateOf(p)*20+'점</span>'+(p.text?'<q>'+e(p.text)+'</q>':'')+'</p>').join('')
     }catch{}
   }
   async function click(t){
