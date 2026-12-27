@@ -1,4 +1,4 @@
-// v105.588 방문 카운트: 00번째 방문 · 상세 창 큰 문장(첫 방문 / 두 번째 방문, 또 왔어 / N번째 방문, 이젠 우리 단골집)
+// v105.588 방문 카운트: 00번째 방문 · 상세 창 큰 문장(첫 방문 / 두 번째 방문 / N번째 방문)
 // · 첫 방문 + 그날 날씨 한 문장(날짜별 rhWeather, 가짜 날씨 0건) · 사귄 지 D일째 · 동네 N번째 기록
 // 실행: node --test tests/visit-count-588.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -63,23 +63,23 @@ test('같은 장소 판별: 카카오 번호 · 네이버 번호 · 좌표+이�
   A.equal(m.get('x1').total, 1);
 });
 
-test('상세 창 큰 문장: 1회 첫 방문 · 2회 두 번째 방문, 또 왔어 · 3회 이상 N번째 방문, 이젠 우리 단골집', () => {
+test('상세 창 큰 문장: 1회 첫 방문 · 2회 두 번째 방문 · 3회 이상 N번째 방문', () => {
   A.equal(RH.visitHero(1), '첫 방문');
-  A.equal(RH.visitHero(2), '두 번째 방문, 또 왔어');
-  A.equal(RH.visitHero(3), '세 번째 방문, 이젠 우리 단골집');
-  A.equal(RH.visitHero(4), '네 번째 방문, 이젠 우리 단골집');
-  A.equal(RH.visitHero(10), '열 번째 방문, 이젠 우리 단골집');
-  A.equal(RH.visitHero(11), '열한 번째 방문, 이젠 우리 단골집');
-  A.equal(RH.visitHero(20), '스무 번째 방문, 이젠 우리 단골집');
-  A.equal(RH.visitHero(23), '스물세 번째 방문, 이젠 우리 단골집');
+  A.equal(RH.visitHero(2), '두 번째 방문');
+  A.equal(RH.visitHero(3), '세 번째 방문');
+  A.equal(RH.visitHero(4), '네 번째 방문');
+  A.equal(RH.visitHero(10), '열 번째 방문');
+  A.equal(RH.visitHero(11), '열한 번째 방문');
+  A.equal(RH.visitHero(20), '스무 번째 방문');
+  A.equal(RH.visitHero(23), '스물세 번째 방문');
   A.equal(RH.visitHero(0), '');
   const one = [{ id: 'a', at: t('2026-01-01'), pn: '한 번 간 곳' }];
   const two = one.concat([{ id: 'b', at: t('2026-01-03'), pn: '한 번 간 곳' }]);
   const three = two.concat([{ id: 'c', at: t('2026-01-05'), pn: '한 번 간 곳' }]);
   const o = { today: '2026-12-27' };
   A.equal(RH.visitMeta(one[0], one, o).hero, '첫 방문');
-  A.equal(RH.visitMeta(two[1], two, o).hero, '두 번째 방문, 또 왔어');
-  A.equal(RH.visitMeta(three[2], three, o).hero, '세 번째 방문, 이젠 우리 단골집');
+  A.equal(RH.visitMeta(two[1], two, o).hero, '두 번째 방문');
+  A.equal(RH.visitMeta(three[2], three, o).hero, '세 번째 방문');
   A.equal(RH.visitMeta(three[2], three, o).listLabel, '3번째 방문');
   A.equal(RH.visitMeta(three[0], three, o).listLabel, '', '목록은 2번째 방문부터');
 });
@@ -87,16 +87,16 @@ test('상세 창 큰 문장: 1회 첫 방문 · 2회 두 번째 방문, 또 왔�
 test('첫 방문 문장: 날짜+날씨 / 날짜만 / 없음 — 가짜 날씨 0건', () => {
   const first = t('2026-04-12');
   const w = { '2026-04-12': { c: 'clear', t: 18 } };
-  A.equal(RH.firstVisitLine(first, w), '4월 12일 처음 왔고, 그날은 맑았어 · 18°');
-  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'cloudy', t: 9 } }), '4월 12일 처음 왔고, 그날은 흐렸어 · 9°');
-  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'rain', t: null } }), '4월 12일 처음 왔고, 그날은 비가 왔어');
-  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'snow', t: -2 } }), '4월 12일 처음 왔고, 그날은 눈이 왔어 · -2°');
-  A.equal(RH.firstVisitLine(first, {}), '4월 12일 처음 왔어', '날씨가 없으면 날짜만');
-  A.equal(RH.firstVisitLine(first, null), '4월 12일 처음 왔어');
+  A.equal(RH.firstVisitLine(first, w), '4월 12일 첫 방문 · 맑음 18°');
+  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'cloudy', t: 9 } }), '4월 12일 첫 방문 · 흐림 9°');
+  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'rain', t: null } }), '4월 12일 첫 방문 · 비');
+  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'snow', t: -2 } }), '4월 12일 첫 방문 · 눈 -2°');
+  A.equal(RH.firstVisitLine(first, {}), '4월 12일 첫 방문', '날씨가 없으면 날짜만');
+  A.equal(RH.firstVisitLine(first, null), '4월 12일 첫 방문');
   A.equal(RH.firstVisitLine(0, w), '', '날짜가 없으면 생략');
   A.equal(RH.firstVisitLine(null, w), '');
-  A.equal(RH.firstVisitLine(first, { '2026-04-11': { c: 'clear', t: 9 } }), '4월 12일 처음 왔어', '다른 날 날씨는 쓰지 않는다');
-  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'unknown', t: 18 } }), '4월 12일 처음 왔어', '모르는 값이면 날씨를 지어내지 않는다');
+  A.equal(RH.firstVisitLine(first, { '2026-04-11': { c: 'clear', t: 9 } }), '4월 12일 첫 방문', '다른 날 날씨는 쓰지 않는다');
+  A.equal(RH.firstVisitLine(first, { '2026-04-12': { c: 'unknown', t: 18 } }), '4월 12일 첫 방문', '모르는 값이면 날씨를 지어내지 않는다');
   // WMO 번호 → 맑음·흐림·비·눈, 모르는 번호는 빈 값
   A.equal(RH.weatherKind(0), 'clear'); A.equal(RH.weatherKind(1), 'clear');
   A.equal(RH.weatherKind(3), 'cloudy'); A.equal(RH.weatherKind(48), 'cloudy');
@@ -160,20 +160,20 @@ test('visitMeta: 같은 곳 3회 기록이면 hero · 첫 방문 문장 · 목�
   const weather = { '2026-04-12': { c: 'clear', t: 18 } };
   const opts = { today: '2026-12-27', love: '2024-03-01', weather };
   const m3 = RH.visitMeta(recs[2], recs, opts);
-  A.equal(m3.hero, '세 번째 방문, 이젠 우리 단골집');
-  A.equal(m3.firstLine, '4월 12일 처음 왔고, 그날은 맑았어 · 18°');
+  A.equal(m3.hero, '세 번째 방문');
+  A.equal(m3.firstLine, '4월 12일 첫 방문 · 맑음 18°');
   A.equal(m3.listLabel, '3번째 방문');
   A.equal(m3.total, 3);
   A.ok(m3.aux.includes('진접읍 3번째 기록'));
   A.ok(m3.aux.includes('사귄 지 '));
   const m1 = RH.visitMeta(recs[0], recs, opts);
-  A.equal(m1.hero, '세 번째 방문, 이젠 우리 단골집', '문장은 이 기록이 아니라 그 장소 전체 방문 수 기준');
+  A.equal(m1.hero, '세 번째 방문', '문장은 이 기록이 아니라 그 장소 전체 방문 수 기준');
   A.equal(m1.listLabel, '');
   A.equal(m1.visitLabel, '첫 방문');
   A.equal(RH.visitMeta(recs[3], recs, opts).hero, '첫 방문');
   A.ok(RH.visitMeta(recs[3], recs, opts).aux.includes('진접읍 4번째 기록'));
   const m3b = RH.visitMeta(recs[2], recs, { today: '2026-12-27', love: '', weather: {} });
-  A.equal(m3b.firstLine, '4월 12일 처음 왔어', '날씨 없으면 날짜만');
+  A.equal(m3b.firstLine, '4월 12일 첫 방문', '날씨 없으면 날짜만');
   A.equal(m3b.aux, '진접읍 3번째 기록', '사귄 날 없으면 숨김');
   // 날짜·날씨 둘 다 없음(첫 방문 시각이 없으면 생략)
   A.equal(RH.visitMeta({ id: 'z', at: 0, alias: '시간 없는 곳' }, [], opts).firstLine, '');
