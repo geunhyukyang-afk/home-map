@@ -1,0 +1,61 @@
+name: 걷기와 대중교통 시간 중계 서버 올리기
+on:
+  push:
+    branches: [main]
+    paths: ['worker/route/**','.github/workflows/route-relay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: route-relay
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: node --test worker/route/route.test.mjs
+      - name: 올리고 물어보기
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$KAKAO_REST_KEY" ]; then echo '::notice::열쇠 두 개가 아직 없어 건너뜀'; exit 0; fi
+          CF=https://api.cloudflare.com/client/v4
+          cf() { curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          # 붙일 때 딸려 온 빈칸과 줄바꿈은 뗀다. 열쇠 값은 어디에도 적지 않는다.
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); export CLOUDFLARE_API_TOKEN; echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          A=$(cf "$CF/accounts"); CLOUDFLARE_ACCOUNT_ID=$(jq -r '.result[0].id // empty' <<<"$A"); export CLOUDFLARE_ACCOUNT_ID
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "계정 목록: $(jq -c '[.success,(.result|length),[.errors[]?.code]]' <<<"$A")"
+            echo "열쇠 확인: $(cf "$CF/user/tokens/verify" | jq -c '[.success,.result.status,[.errors[]?.code]]')"
+            echo '::error::Cloudflare 열쇠로 계정을 찾지 못함'; exit 1
+          fi
+          SUB=$(cf "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            SUB=$(cf -X PUT "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -d "{\"subdomain\":\"couple-$(openssl rand -hex 4)\"}" | jq -r '.result.subdomain // empty')
+            [ -n "$SUB" ] || { echo '::error::Cloudflare 주소를 만들지 못함. 이메일 인증을 마쳤는지 확인'; exit 1; }
+          fi
+          # 카카오가 이 열쇠로 길찾기를 받아 주는지 먼저 묻는다. 안 되면 아무것도 올리지 않는다. 유료 연결은 하지 않는다.
+          KAKAO_REST_KEY=$(printf %s "$KAKAO_REST_KEY" | tr -d '[:space:]'); export KAKAO_REST_KEY; echo "::add-mask::$KAKAO_REST_KEY"
+          for way in walk publictraffic; do
+            CODE=$(curl -sS -m 20 -o /tmp/k.json -w '%{http_code}' -H "Authorization: KakaoAK $KAKAO_REST_KEY" "https://dapi.kakao.com/v2/routing/$way?start_x=127.0374&start_y=37.5444&end_x=127.0561&end_y=37.5445" || true)
+            echo "카카오 $way $CODE $(jq -r '.status // .message // .msg // empty' /tmp/k.json 2>/dev/null | head -c 200)"
+            [ "$CODE" = 200 ] || { echo "::error::카카오가 $way 길찾기를 받아 주지 않음 ($CODE)"; exit 1; }
+          done
+          umask 077; S=$(mktemp); trap 'rm -f "$S"' EXIT
+          jq -n '{KAKAO_REST_KEY:env.KAKAO_REST_KEY}' > "$S"
+          (cd worker/route && npx -y wrangler@4.176.2 deploy --secrets-file "$S")
+          URL="https://izip-route.$SUB.workers.dev"
+          for way in walk transit; do
+            for i in $(seq 12); do
+              CODE=$(curl -sS -m 20 -o /tmp/a.json -w '%{http_code}' "$URL/$way?from=127.0374,37.5444&to=127.0561,37.5445" -H 'Origin: https://geunhyukyang-afk.github.io' || true)
+              [ "$CODE" = 200 ] && break; sleep 10
+            done
+            echo "$way $CODE $(jq -c '[.status,(.routes|length?),.route.properties.totalTime?]' /tmp/a.json 2>/dev/null || true)"
+            [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
+          done
+          echo "공개돼도 되는 주소: $URL"

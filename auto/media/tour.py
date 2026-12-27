@@ -13,6 +13,11 @@ ROWS,MAX_CALLS,DAYS=1000,120,6
 # 처음 온 사람에게 날마다 하나씩 펴는 동네. 앱의 DTOWNS 앞 네 곳과 같아야 한다.
 FIRST=dict(서울숲=(37.5444,127.0374),연남동=(37.5627,126.9256),북촌=(37.5826,126.9836),석촌호수=(37.5081,127.1003))
 
+# 이름난 동네를 한눈에 알아보게 하는 사진. 앱의 DTOWNS와 같은 이름이고, 값은 그 동네를 나타내는 관광공사 장소 번호다.
+TOWNS=dict(서울숲=128611,연남동=2500201,북촌=2946075,석촌호수=754052,광안리=126078,행궁동=129437,전주한옥마을=264284,동성로=2599899)
+def towns(rows):
+    R={r[0]:r for r in rows};return {n:[R[i][1],R[i][5],R[i][6]] for n,i in TOWNS.items() if i in R}
+
 # 둘이 걷고 구경하기 좋은 곳의 이름만 오늘의 한 곳으로 권한다. date-media.js의 GOOD, SKIP과 같은 말이다.
 GOOD=re.compile('숲|공원|미술관|갤러리|거리|골목|호수|박물관|뮤지엄|궁|한옥|시장|타워|전망|해변|해수욕장|식물원|수목원|가옥|마을|섬|폭포|계곡|정원|성곽|다리$|책|길$|산$|등대')
 SKIP=re.compile(r'^\[|전적|기념|추모|전쟁|체육|고분|묘|교육|광고|회관|병원|성당|교회|사찰|순교|독립|형무소')
@@ -88,6 +93,7 @@ def save(rows,out=OUT,today=None):
     dump=lambda f,d:(tmp/f).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
     for k,L in cells.items():dump(k+'.json',L)
     dump('first.json',first(rows.values()))
+    dump('towns.json',towns(rows.values()))
     dump('index.json',dict(asOf=today or datetime.now(KST).date().isoformat(),total=len(rows),cells=sorted(cells),source='한국관광공사 국문 관광정보 서비스',license='이용허락범위 제한 없음, 사진은 공공누리 1유형과 3유형',url='https://www.data.go.kr/data/15101578/openapi.do'))
     shutil.rmtree(out,ignore_errors=True);tmp.rename(out)
 
