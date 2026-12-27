@@ -21,7 +21,7 @@ test('한 사람만 골랐거나 짝이 없으면 중간을 만들지 않는다'
   m=make('');m.set({a:{sd:'가도',sg:'1'}});A.equal(m.mwSpot('mid'),null);
 });
 test('보내는 값은 고른 동네와 물어본 때뿐이고, 위치와 직장과 사는 곳을 읽지 않는다',()=>{
-  A.deepEqual([...src.matchAll(/await put\((\{[^}]*\})\)/g)].map(x=>x[1]).sort(),['{ask:Date.now()}','{sd,sg}']);
+  A.deepEqual([...src.matchAll(/await put\((\{[^}]*\})\)/g)].map(x=>x[1]).sort(),['{ask:Date.now()}','{sd,sg}','{sd,sg}']);
   for(const w of ['geolocation','getCurrentPosition','workOf','seenPoint','seeW','pickedSpot','mapSpot','homeOf'])A.ok(!src.includes(w),w);
 });
 test('개인정보 안내에 적혀 있고, 탈퇴할 때 함께 지운다',()=>{

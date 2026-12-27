@@ -4,7 +4,7 @@ on:
     # 하루 무료 횟수(1,000번) 안에서 나들이 곳을 조금씩 채운다. 착한가격업소는 분기마다 새 파일이 있을 때만 바뀐다.
     - cron: '7 20 * * *'
   push:
-    paths: [auto/media/cost.py, .github/workflows/date-cost.yml]
+    paths: [auto/media/cost.py, auto/media/park.py, .github/workflows/date-cost.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,7 +19,11 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref_name }}', persist-credentials: false}
       - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
-      - run: python3 -m unittest auto/media/test_cost.py
+      - run: python3 -m unittest auto/media/test_cost.py auto/media/test_park.py
+      - name: 주차장 요금
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python3 auto/media/park.py
       - name: 착한가격업소와 관광공사 소개정보
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
