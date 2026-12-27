@@ -93,14 +93,14 @@
   }
 
   // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 우리터 평점 { n, avg }를 주는 함수다.
-  const slot = (x, big) => '<span class="' + (big === 'card' ? 'srCd' : big ? 'srBox' : 'srL') + '" data-sr="' + esc(JSON.stringify([x.id, x.name, x.addr || '', x.jb || '', x.lat, x.lng, big ? x.url || '' : '', x.group || '', big ? x.phone || '' : '', big === 'card' ? x.far || '' : ''])) + '"' + (big ? ' data-big="' + (big === 'info' || big === 'card' ? big : 'head') + '"' : '') + '>' + (big === 'card' ? card(null, null, null, x.far) : '') + '</span>';
+  const slot = (x, big) => '<span class="' + (big === 'card' ? 'srCd' : big === 'mini' ? 'srL1' : big ? 'srBox' : 'srL') + '" data-sr="' + esc(JSON.stringify([x.id, x.name, x.addr || '', x.jb || '', x.lat, x.lng, big ? x.url || '' : '', x.group || '', big ? x.phone || '' : '', big === 'card' ? x.far || '' : ''])) + '"' + (big ? ' data-big="' + (big === 'info' || big === 'card' || big === 'mini' ? big : 'head') + '"' : '') + '>' + (big === 'card' ? card(null, null, null, x.far) : '') + '</span>';
   let eye = null, couple = null;
   async function load(el) {
     const [id, name, addr, jb, lat, lng, url, group, phone, far] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe';
-    const R = { us: null, v: null, f: null }, put = () => { if (el.isConnected) { const h = el.dataset.big === 'card' ? card(R.us, R.v, R.f, far) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f); if (el.srWas !== h) el.innerHTML = el.srWas = h; } };
-    await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, shop ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
+    const R = { us: null, v: null, f: null }, put = () => { if (el.isConnected) { const h = el.dataset.big === 'mini' ? line(R.us, R.v, null) : el.dataset.big === 'card' ? card(R.us, R.v, R.f, far) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f); if (el.srWas !== h) el.innerHTML = el.srWas = h; } };
+    await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, shop && el.dataset.big !== 'mini' ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
     // 커플 평점이 있는 목록 줄에는 블로그 점수를 묻지 않는다.
-    if (big && el.dataset.big !== 'card' || !(R.us && R.us.n)) R.v = await rate(x);
+    if (big && !/card|mini/.test(el.dataset.big) || !(R.us && R.us.n)) R.v = await rate(x);
     put();
   }
   function fill(boxEl, get) {
