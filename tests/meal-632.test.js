@@ -40,4 +40,4 @@ test('맨 위에는 하나만 보이고 나머지는 아래 우리 기록에 남
 });
 test('기록을 쓰러 들어간 것은 상대의 새 기록을 본 것으로 치지 않는다',()=>{A.ok(cut('function rhRecShell(inner){','\nfunction ').includes('!RHCOMP&&!RHEDIT'))});
 test('켜 둔 데이트 화면에 새 소식이 바로 그려진다',()=>{A.ok(!html.includes("AVW==='home'"));A.ok(html.includes("const onDate=()=>tab==='apt'&&AVW==='list'&&!UHOU;"))});
-test('새 파일이 함께 저장되고, 탈퇴하면 고른 음식도 지운다',()=>{A.ok(sw.includes("'meal.js'")&&html.includes('<script src="meal.js">'));A.ok(html.includes("['routine','picks','datefrom','meal']"))});
+test('새 파일이 함께 저장되고, 탈퇴하면 고른 음식도 지운다',()=>{A.ok(sw.includes("'meal.js'")&&html.includes('<script src="meal.js">'));A.ok(html.includes("['routine','picks','datefrom','meal']"));A.ok(html.includes("if(!quitAccount)tx.delete(fdb.doc(b+'/meal/'+u))"),'연결만 끊어도 지운다')});

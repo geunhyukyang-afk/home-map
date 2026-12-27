@@ -3033,6 +3033,7 @@ window.alert=m=>{
       }
       if(wipe||(quitAccount&&c.members.length===1))for(const k of ['couple','ins','commute','dates'])tx.delete(fdb.doc(b+'/profile/'+k));
       tx.delete(fdb.doc(b+'/changes/current'));tx.delete(fdb.doc(b+'/marks/'+u));tx.delete(fdb.doc(b+'/presence/'+u));
+      if(!quitAccount)tx.delete(fdb.doc(b+'/meal/'+u));
       tx.delete(fdb.doc('band/'+CID));
       if(quitAccount)erase();
       else tx.set(user,{cid:FV().delete(),inv:FV().delete()},{merge:true});
@@ -3960,7 +3961,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.632.8c9ef7683ca9';
+  const installed='v105.632.d95ca9836560';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
