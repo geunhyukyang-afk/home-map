@@ -2,9 +2,8 @@
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const at=p=>fs.readFileSync(path.join(__dirname,'../app',p),'utf8'),html=at('index.html'),rent=at('rent-guide.js'),hot=JSON.parse(at('rent/hot.json'));
 test('조건을 넣기 전에는 계약이 먼저, 물음이 그 아래이고, 넣은 뒤에는 할 일이 먼저다',()=>{
-  A.ok(html.includes("cold=!!hot&&rentGuideJob(kind).i===0"));
-  A.ok(html.includes("(cold?'':way)+leaseRow(1)+search+hot+(cold?way:'')+top"));
-  A.ok(html.includes("hot=top?'':window.X_rentHot?."),'맞는 곳을 이미 찾았으면 이 목록은 나오지 않는다');
+  A.ok(html.includes("cold=!top&&!!hot&&first"));
+  A.ok(html.includes("(cold?'':way)+leaseRow(1)+search+top+hot+(cold?way:'')"));
 });
 test('출처와 새 계약임을 밝히고, 매물이나 추천이라고 하지 않는다',()=>{
   const s=rent.slice(rent.indexOf('const HOT={'),rent.indexOf('// 아래 찜 탭.'));
