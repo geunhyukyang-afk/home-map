@@ -1,0 +1,22 @@
+name: 데이트 값 자료 수집
+on:
+  push:
+    paths: [auto/media/cost_probe.py, .github/workflows/date-cost.yml]
+permissions:
+  contents: read
+jobs:
+  cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      max-parallel: 3
+      matrix: {turn: [1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
+      - env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/media/cost_probe.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'probe-${{ matrix.turn }}', path: /tmp/probe, retention-days: 2, if-no-files-found: ignore}
