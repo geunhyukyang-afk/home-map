@@ -3028,6 +3028,7 @@ window.alert=m=>{
   }
   const reasons={login:'로그인·설치 문제',accuracy:'정보가 정확하지 않음',ux:'사용하기 불편함',privacy:'개인정보가 걱정됨',done:'집을 찾았거나 더 필요하지 않음',other:'기타'};
   const icons={
+    card:'M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5zM2.5 10h19M6 14.5h4',
     person:'M7.8 7a4.2 4.2 0 1 0 8.4 0 4.2 4.2 0 1 0-8.4 0 M4 21v-1a8 6 0 0 1 16 0v1Z',
     heart:'M12 21 3.8 12.8C-2 6 6-1 12 6 18-1 26 6 20.2 12.8Z',
     date:'M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 15h3m3 0h2',
@@ -3927,7 +3928,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.617.9a1d7823dfe8';
+  const installed='v105.618.1b9d6d62bd0a';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -6284,6 +6285,17 @@ document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-bentog]');
  if(t){const k=t.dataset.bentog,cur=t.getAttribute('aria-pressed')==='true',x=benX();x[k]=!cur;try{localStorage.setItem(BENXKEY,JSON.stringify(x))}catch{};benRefresh(`[data-bentog="${k}"]`);return}
 });
+// 나에게 맞는 카드 찾기: 계산과 창은 app/card-fit.js이고, 단추를 처음 누를 때 읽는다. 내 연봉만 넘기고 상대 연봉은 넘기지 않는다.
+const cardFitRow=row=>row('card','나에게 맞는 카드 찾기','','data-card-fit');
+let cardFitFile=null;
+const cardFitLoad=()=>cardFitFile??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='card-fit.js';s.onload=ok;s.onerror=()=>{cardFitFile=null;s.remove();no()};document.head.append(s)});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest?.('[data-card-fit]'))return;
+ try{await cardFitLoad()}catch{return toast('화면을 불러오지 못했어요. 다시 눌러 주세요.')}
+ if(document.querySelector('dialog[open]')||tab!=='us')return;
+ const w=iAm(),inc=w&&!noJob(w)?PRO?.inc?.[w]:null;
+ window.CardFit.open({who:PRO&&w&&!soloOn()&&crew().length>1?['나','상대방']:['나'],inc:inc==null||inc===''?null:+inc})
+});
 // 마이정보: 흩어져 있던 것을 한 카드의 일곱 줄로 모은다. 모두 접어 두고, 누른 줄 하나만 열린다.
 // 4·6·7번째 줄은 안에 옛 내용을 그대로 담은 접는 줄이고, 나머지는 누르면 고치는 창이 열린다.
 function setupHTML(det='',wish=false){
@@ -6295,11 +6307,11 @@ function setupHTML(det='',wish=false){
  const box=(h,after='')=>`<section class="myInfo"><details class="miAll" data-k="mi-all"${OPEN.has('mi-all')?' open':''}><summary class="miAllSum"><span>집 살 때 쓰는 정보<small>${see}</small></span><i aria-hidden="true"></i></summary><div class="miRows">${h}</div></details>${after?`<div class="miRows miOut">${after}</div>`:''}</section>`;
  const row=(ic,title,value,action)=>`<button type="button" ${action}>${head(ic,title,value)}</button>`;
  const fold=(k,ic,title,value,body)=>`<details class="miFold" name="myinfo" data-k="${k}"${OPEN.has(k)?' open':''}><summary>${head(ic,title,value)}</summary><div class="miBody">${body}</div></details>`;
- if(!PRO)return box(row('home',linked?'공동 조건 입력':'집 찾기 조건 입력','','data-start-home')+(wish?row('date','관심 청약 고르기','','data-my="week:"'):''));
+ if(!PRO)return box(row('home',linked?'공동 조건 입력':'집 찾기 조건 입력','','data-start-home')+(wish?row('date','관심 청약 고르기','','data-my="week:"'):''),cardFitRow(row));
  const m=MO();
  const lifeBody=moreHTML()+meHTML()+(soloOn()?'':`<p class="sec">함께 보는 정보${p.money?.goal?` <small style="font-weight:500;color:var(--sub)">· 목적 ${(GOALS.find(g=>g[0]===p.money.goal)||[,''])[1]}${p.money.when?' · '+(WHENS.find(g=>g[0]===p.money.when)||[,''])[1]:''}</small>`:''}</p><div class="card myf"><div class="mys2">${[['모은 돈',hasMoney()?won(m.save):WHO.some(x=>m.assets?.[x]?.합계===0)?'0원':'미입력'],['예산',hasMoney()?'최대 '+won(maxBuy()):'-'],['월 저축',m.monthly?won(m.monthly):zeroSaving(m)?'0원':'저축액 입력 필요']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`)+goalHTML()+loanFitHTML()+bothHTML()+det;
  const insBody=insCard(true)+`<p class="sec insH">보험 넣기 · 고치기</p>`+insInputHTML();
- if(!w)return box(fold('my-compare','calc','가계부 · 목표 · 대출','',lifeBody)+fold('my-ins','shield','내 보험','',insCard(true)+insNoteHTML));
+ if(!w)return box(fold('my-compare','calc','가계부 · 목표 · 대출','',lifeBody)+fold('my-ins','shield','내 보험','',insCard(true)+insNoteHTML),cardFitRow(row));
  const asset=p.money?.assets?.[w];
  const work=noJob(w)?'직장 없음':p.work?.[w]?officePoint(w)?'입력 완료':'위치 확인 필요':'';
  const hasInc=p.inc?.[w]!=null,hasAsset=!!(asset&&Object.keys(asset).length);
@@ -6328,7 +6340,7 @@ function setupHTML(det='',wish=false){
   row('route','찾는 집 조건',L.join(' · '),'data-aff="1"')+
   fold('my-basic','home','내 기본 조건 · 확인할 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'))+
   benEntryHTML(),
-  fold('my-acct','heart','기념일과 함께 보기 설정',guest?'이 휴대전화에 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save))
+  cardFitRow(row)+fold('my-acct','heart','기념일과 함께 보기 설정',guest?'이 휴대전화에 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save))
 }
 // 소득과 모은 돈을 넣어 예산을 처음 알게 됐을 때만 예산 안의 집으로 잇는다. 다음 칸을 저절로 열지 않는다.
 let miWas=false;
@@ -8991,7 +9003,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.617';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.618';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
