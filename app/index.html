@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.692.04de8cae804b';
+  const installed='v105.693.49ffc4622b44';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9233,7 +9233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.692';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.693';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16082,7 +16082,7 @@ function gView(){
  const row=r=>`<li class="${r.done?'ok':r===T[0]?'on':''}"><button type="button" class="gdCk" role="checkbox" aria-checked="${r.done}" data-gdck="${r.id}"><i aria-hidden="true">${r.done?'✓':''}</i><span><b>${r.x.t}</b><small>${desc(r)}</small><u>${tag(r)}${by(r)}</u>${r.m.n?`<q>${esc(r.m.n)}</q>`:''}</span></button><button type="button" class="gdMore" data-gdit="${r.id}" aria-label="${esc(r.x.t)} 자세히">›</button></li>`;
  const kept=me&&!mk(me,'gd-'+key).c&&Object.keys(mine).length;
  return `<div class="homeModes gdKind" role="group" aria-label="계약 종류">${Object.entries(GD).map(([k,v])=>`<button type="button" data-agd="${k}" aria-pressed="${k===AGD}">${v[0]}</button>`).join('')}</div>
-  <p class="gdSum" role="status"><b>${n===R.length?'다 확인했어요':n+' / '+R.length+' 확인'}</b><span>${late?late+'가지가 늦었어요':peer?kept?'다음 체크부터 함께 볼 수 있어요':esc(nm(peer))+'님과 함께 보고 있어요':gdHere()?'이 휴대전화에 저장돼요':'내 계정에 저장돼요'}</span></p>
+  <p class="gdSum" role="status"><b>${n===R.length?'다 확인했어요':n+' / '+R.length+' 확인'}</b><span>${late?late+'가지가 늦었어요':peer?kept?'다음 체크부터 함께 볼 수 있어요':esc(nm(peer))+' 님과 함께 보고 있어요':gdHere()?'이 휴대전화에 저장돼요':'내 계정에 저장돼요'}</span></p>
   ${cashGuard(a)}<button type="button" class="gdDates" data-gddate>${GDD.map(([k,t])=>`<span><small>${t}${info.d[k]?.v&&!info.d[k].v.startsWith(now.getFullYear()+'')?' '+info.d[k].v.slice(0,4):''}</small><b>${info.d[k]?.v?gdMD(info.d[k].v).split('년 ').pop():'아직'}</b></span>`).join('')}<i aria-hidden="true">›</i></button>${info.d.sign?.v||info.d.bal?.v?'':'<p class="gdHint">날짜를 입력하면 할 일마다 기한이 나와요.</p>'}
   ${T.length?`<section class="gdNow"><h3>지금 할 일</h3>${T.map((r,i)=>i?`<button type="button" class="gdThen" data-gdit="${r.id}"><span><b>${r.x.t}</b><u>${tag(r)}</u></span><i aria-hidden="true">›</i></button>`:`<div class="gdOne"><small>${r.s.t}</small><b>${X_tail(r.x.t,window.HMTerms?.pick(r.x.t))}</b><p>${desc(r)}</p><u>${tag(r)}</u><div>${gdAct(r.x,a)}<button type="button" class="gdOk" data-gdck="${r.id}">확인했어요</button><button type="button" class="gdOk" data-gdit="${r.id}">자세히</button></div></div>`).join('')}</section>`:''}
   ${steps.some(s=>s.k==='loan')?`<button type="button" class="gdBankRow" data-gdbank><span><b>은행 상담</b><small>${banks.length?banks.length+'곳 상담'+(banks.some(b=>b.pick)?' · '+esc(banks.find(b=>b.pick).n):(banks.length>1?' · 비교해 보세요':' · 한 곳 더 물어보면 비교할 수 있어요')):'은행별 한도와 금리를 비교해요'}</small></span><i aria-hidden="true">›</i></button>`:''}
@@ -19663,7 +19663,7 @@ document.addEventListener('click',async e=>{
 const plTourOf=id=>[...Object.values(RHNEAR.tour||{}).flat(),...Object.values(DTV).flatMap(P=>[...(P.food||[]),...(P.cafe||[]),...(P.date||[])]),...Object.values(DPK.pics||{}).flat()].find(p=>p.id===id);
 // 이곳에서 찍은 우리 사진. 누르면 크게, 코스에서 찍은 것이면 그날 코스로 이어진다.
 // 다녀온 표시에 우리가 준 별점을 함께 적는다. 별점이 없으면 다녀옴만.
-const visTag=x=>{const o={};try{for(const c of plSeen(x).slice().sort((a,b)=>b.at-a.at))if(RH.normRating(c.rt)&&!(c.uid in o))o[c.uid]=c.rt}catch{}const k=Object.keys(o).sort((a,b)=>(b===me)-(a===me));return ' <span class="rhNVisited">★ '+(k.length?k.map(u=>(pairOn()?esc(nm(u))+' ':'내 별점 ')+RH.ratingLabel(o[u])).join(' · '):'다녀옴')+'</span>'};
+const visTag=x=>{const o={};try{for(const c of plSeen(x).slice().sort((a,b)=>b.at-a.at))if(RH.normRating(c.rt)&&!(c.uid in o))o[c.uid]=c.rt}catch{}const k=Object.keys(o).sort((a,b)=>(b===me)-(a===me));return ' <span class="rhNVisited">★ '+(k.length?k.map(u=>(pairOn()?(u===me?'나':esc(nm(u)))+' ':'내 별점 ')+RH.ratingLabel(o[u])).join(' · '):'다녀옴')+'</span>'};
 const plSeen=x=>x.point?rhOf().filter(c=>{const p=rhCoords(c);return p&&RH.crowMeters(p,[x.lat,x.lng])<60}):RH.placeVisits(rhOf(),{id:x.id,name:x.tour||/^pt/.test(x.id)?x.name:/^\d/.test(x.id)?x.name:''});
 function plShots(x){
  const V=plSeen(x),P=[...new Set(V.slice().reverse().flatMap(c=>{const S=cpOf(c);if(!S.length)return RH.picsOf(c);const s=S.find(s=>s.p?s.p===x.id:s.ll?RH.crowMeters(s.ll,[x.lat,x.lng])<60:s.n&&s.n===x.name);return s?s.g:[]}))],r=V.filter(c=>cpOf(c).length).at(-1);
@@ -20377,7 +20377,7 @@ function dRows(){
  const M0=RH.onThisDay(rhOf(),planToday()),k=dTopKind(),M=k==='mem'?null:M0,V=dLast(M0?.rec.id),seen=new Set(),news=dNewsRow()+(k==='reply'?'':rpNewRow());
  // 둘 가운데 한 사람이라도 별 넷 넘게 준 곳. 둘 다 준 곳이 먼저다.
  const RT=new Map();for(const c of rhOf()){if(rhIsHome(c)||!RH.normRating(c.rt))continue;const k=RH.placeKey(c)||c.id,o=RT.get(k)||{};o[c.uid]??=c.rt;RT.set(k,o)}
- const rtOf=c=>RT.get(RH.placeKey(c)||c.id)||{},rtLine=c=>{const o=rtOf(c);return Object.keys(o).sort((a,b)=>(b===me)-(a===me)).map(u=>(u===me&&!pairOn()?'내 별점':esc(nm(u)))+' '+RH.ratingLabel(o[u])).join(' · ')};
+ const rtOf=c=>RT.get(RH.placeKey(c)||c.id)||{},rtLine=c=>{const o=rtOf(c);return Object.keys(o).sort((a,b)=>(b===me)-(a===me)).map(u=>(u===me?pairOn()?'나':'내 별점':esc(nm(u)))+' '+RH.ratingLabel(o[u])).join(' · ')};
  const again=rhOf().filter(c=>!rhIsHome(c)&&RH.normRating(c.rt)>=4).filter(c=>{const k=RH.placeKey(c)||c.id;return !seen.has(k)&&seen.add(k)}).map((c,i)=>({c,i,n:Object.keys(rtOf(c)).length})).sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>x.c).slice(0,8);
  const P=again.filter(c=>RH.picsOf(c).length),T=again.filter(c=>!RH.picsOf(c).length).slice(0,3);
  return (M||V||P.length||T.length||news?'<div class="dUs"><h2 class="dH">'+(pairOn()?'우리':'내')+' 기록'+dDays()+'<button type="button" data-mygo="feed">모두 보기</button></h2>':'')+news+
@@ -29649,6 +29649,12 @@ html[data-design] body #p-apt .mapSheet .locRow:not(#_):not(#__):not(#___){borde
 html[data-design] body #p-apt .mapSheet .locRow>button:not(#_):not(#__):not(#___){position:relative;display:block;width:100%;margin:0!important;padding:14px 0 6px!important;border:0!important;background:none!important;box-shadow:none!important}html[data-design] body #p-apt .mapSheet .locRow>button>b:not(#_):not(#__):not(#___){display:block;padding-right:132px;font-size:16px!important;font-weight:600!important}html[data-design] body #p-apt .mapSheet .locRow .tyTag:not(#_):not(#__):not(#___){padding:0!important;margin-left:4px!important;background:none!important;font-size:13px!important;font-weight:400!important;color:#5B6472!important}
 html[data-design] body #p-apt .mapSheet .locRow .locP strong:not(#_):not(#__):not(#___){position:absolute;top:14px;right:0;font-size:17px!important;font-weight:700!important}html[data-design] body #p-apt .mapSheet .locRow .locP:not(#_):not(#__):not(#___){display:block;margin-top:3px!important;font-size:13px!important;color:#5B6472!important}html[data-design] body #p-apt .mapSheet .locRow>button>small:not(#_):not(#__):not(#___){display:block;margin-top:3px!important;font-size:13px!important;color:#5B6472!important}
 html[data-design] body #p-apt .mapSheet .locRow .locMore>summary:not(#_):not(#__):not(#___){min-height:44px!important;padding:0!important;font-size:14px!important;font-weight:600!important}
+/* 코스 화면의 찜한 곳: 다른 묶음과 왼쪽을 맞춘다 */
+html[data-design] body :not(.dSt0)>.plV:not(#_):not(#__):not(#___):not(#____){margin:20px 20px 4px!important}
+/* 방문 순서: 집마다 할 일 셋을 한 줄에 */
+html[data-design] body #p-apt .x-leg .x-lk:not(#_):not(#__):not(#___){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:8px!important}html[data-design] body #p-apt .x-leg .x-lk>*:not(#_):not(#__):not(#___){grid-column:auto!important;min-height:44px!important;padding:0 2px!important;font-size:13px!important;font-weight:600!important;letter-spacing:-.03em;color:#243048!important;background:#F4F3F1!important}
+/* 사진과 이름: 가장 중요한 저장만 붉게 */
+html[data-design] body #brp:not(#_):not(#__):not(#___){width:min(420px,calc(100vw - 40px))!important;padding:20px!important;border:0!important;border-radius:20px!important}html[data-design] body #brp .spup:not(#_):not(#__):not(#___){background:#F4F3F1!important;color:#243048!important;box-shadow:none!important}html[data-design] body #brp :is(button,.btn):not(#_):not(#__):not(#___){box-shadow:none!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
