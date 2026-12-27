@@ -36,3 +36,8 @@ test('약관은 약속한 30일을 두고 바꾼다: 지금 글은 그대로, �
   A.equal(html.split('<b>2027년 1월 31일부터 바뀔 게시물 약속</b>').length-1,2);
   A.ok(html.includes('<b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다.'));
 });
+test('개인정보 담당의 메일은 두 안내에 같은 값으로 하나만 있다',()=>{
+  const m=t=>[...t.matchAll(/mailto:([^"]+)"/g)].map(x=>x[1]);
+  A.equal(m(priv).length,1);A.ok(m(html).includes(m(priv)[0]));
+  A.ok(priv.includes('보호책임자</b> 우리터 개인정보 담당'));
+});
