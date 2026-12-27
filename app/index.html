@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.693.49ffc4622b44';
+  const installed='v105.694.2ea0e6e37968';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9233,7 +9233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.693';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.694';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16874,7 +16874,7 @@ function rhVisitHead(c){
  const m=rhVisitMeta(c);if(!m||!m.hero)return '';
  return '<div class="rhVHead" data-rhvhead="'+esc(c.id)+'">'+
   '<p class="rhVHero">'+esc(m.hero)+'</p>'+
-  (m.firstLine?'<p class="rhVFirst">'+esc(m.hero==='첫 방문'?m.firstLine.replace(' 첫 방문',''):m.firstLine)+'</p>':'')+
+  (l=>l?'<p class="rhVFirst">'+esc(l)+'</p>':'')(m.hero!=='첫 방문'?m.firstLine:/^(\d+년 )?\d+월 \d+일$/.test(m.firstLine.replace(' 첫 방문',''))?'':m.firstLine.replace(' 첫 방문',''))+
   (m.aux?'<p class="rhVAux">'+esc(m.aux)+'</p>':'')+'</div>';
 }
 function rhVisitHeadPaint(root,c){const h=root&&root.querySelector?root.querySelector('[data-rhvhead]'):null;if(h&&h.isConnected)h.outerHTML=rhVisitHead(c)}
@@ -17250,6 +17250,7 @@ function rhCenterSync(){
   const s=typeof dSpot==='function'?dSpot():null;
   if(s&&typeof NAT!=='undefined'&&NAT&&NAT.d?.[s.sd]?.sg?.[s.sg]){
    const g=NAT.d[s.sd].sg[s.sg],t=dTown(s);if(t)return {ll:t[3].slice(),src:'area',name:t[0]};
+   if(s.n&&Array.isArray(s.ll)&&RH.inKorea(+s.ll[0],+s.ll[1]))return {ll:s.ll.map(Number),src:'area',name:s.n};
    if(g&&RH.inKorea(+g[2],+g[3]))return {ll:[+g[2],+g[3]],src:'area',name:(typeof dSpotLabel==='function'&&dSpotLabel(s))||g[0]||''};
   }
  }catch{}
@@ -19627,16 +19628,26 @@ function plLoveRail(){
  const L=plLoves();if(!L.length)return '';
  return '<section class="dcR plV"><h2 class="uhD">찜한 곳 <small>'+L.length+'</small><button type="button" data-ploves>모두 보기</button></h2><ul>'+L.slice(0,10).map(o=>'<li><button type="button" data-plvgo="'+esc(o.id)+'"><b>'+esc(o.q)+'</b><small>'+esc([DCK[o.c]||'장소',plWho(o)].filter(Boolean).join(' · '))+'</small></button></li>').join('')+'</ul></section>'
 }
+// 찜한 곳이 가장 많이 모인 동네. 이름난 동네가 가까우면 그 이름으로, 아니면 주소의 동으로 부른다. 자리는 1km 안팎으로 뭉뚱그려 둔다.
+function plLoveSpot(){
+ const G={};for(const o of plLoves()){const x=PLSEEN.get(o.id);if(!x||!RH.inKorea(+x.lat,+x.lng))continue;
+  const [t,m]=DTOWNS.map(t=>[t,RH.crowMeters(t[3],[x.lat,x.lng])]).sort((a,b)=>a[1]-b[1])[0],w=String(x.jb||x.addr||'').trim().split(/\s+/),near=m<1800;
+  const sd=near?t[1]:w[0],sn=near?t[2]:w.slice(1,/시$/.test(w[1])&&/구$/.test(w[2])?3:2).join(' '),n=near?t[0]:w.find((v,i)=>i>1&&/[동읍면가]$/.test(v))||sn;
+  const D=typeof NAT!=='undefined'&&NAT?.d?.[sd]?.sg,sg=D&&Object.keys(D).find(k=>D[k][0]===sn);if(!sg)continue;
+  const g=G[sd+sg+n]??={n:0,s:{sd,sg,n,...(near?{}:{ll:[+(+x.lat).toFixed(2),+(+x.lng).toFixed(2)]})}};g.n++}
+ return Object.values(G).sort((a,b)=>b.n-a.n)[0]?.s||null;
+}
 function plLoveOpen(){
  const d=document.createElement('dialog');d.className='dEd plVD';d.setAttribute('aria-label','찜한 곳');
  const draw=()=>{const L=plLoves();d.innerHTML='<div class="dEdBox"><header><button type="button" data-plx aria-label="닫기">×</button><b>찜한 곳</b></header><div class="dEdB">'+
-  (L.length?'<ul>'+L.map(o=>{const x=PLSEEN.get(o.id),on=o.who.includes(me);return '<li><button type="button" class="dEdP" data-plvgo="'+esc(o.id)+'"><span><b>'+esc(o.q)+'</b><small>'+esc([x?dKind(x):DCK[o.c]||'장소',window.ShopRate?.spot(x?.addr||x?.jb||''),plWho(o)].filter(Boolean).join(' · '))+'</small></span></button><button type="button" class="plHt" data-plove="'+esc(o.id)+'" aria-pressed="'+on+'" aria-label="'+esc(o.q)+' '+(on?'찜 빼기':'나도 찜')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg></button></li>'}).join('')+'</ul>':
+  (L.length?'<ul>'+L.map(o=>{const x=PLSEEN.get(o.id),on=o.who.includes(me);return '<li><button type="button" class="dEdP" data-plvgo="'+esc(o.id)+'"><span><b>'+esc(o.q)+'</b><small>'+esc([x?dKind(x):DCK[o.c]||'장소',window.ShopRate?.spot(x?.addr||x?.jb||''),plWho(o)].filter(Boolean).join(' · '))+(x&&rhNearVisited(x)?visTag(x):'')+'</small>'+(x&&/^(food|cafe)$/.test(o.c)?srSlot({...x,group:o.c}):'')+'</span></button><button type="button" class="plHt" data-plove="'+esc(o.id)+'" aria-pressed="'+on+'" aria-label="'+esc(o.q)+' '+(on?'찜 빼기':'나도 찜')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg></button></li>'}).join('')+'</ul>':
    '<p class="plVN">아직 찜한 곳이 없어요. 가게를 열고 찜을 누르면 여기에 모여요.</p>')+'</div>'+
-  '<div class="plVF"><button type="button" class="dGo" '+(L.length?'data-plvmap>지도에서 모두 보기':'data-plvfind>갈 곳 찾기')+'</button></div></div>'};
- d.hcDraw=draw;draw();document.body.append(d);d.showModal();d.onclose=()=>d.remove();plLoveAll().then(()=>d.isConnected&&draw());
+  '<div class="plVF">'+(c=>c?'<button type="button" class="dGo" data-plvday>'+esc(c.n)+' 하루 코스</button>':'')(plLoveSpot())+'<button type="button" class="dGo" '+(L.length?'data-plvmap>지도에서 모두 보기':'data-plvfind>갈 곳 찾기')+'</button></div></div>'};
+ d.hcDraw=draw;draw();document.body.append(d);d.showModal();d.onclose=()=>d.remove();Promise.all([plLoveAll(),natInit()]).then(()=>d.isConnected&&draw());
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest?.('[data-plove],[data-plvgo],[data-ploves],[data-plvmap],[data-plvfind],.plVD [data-plx]');if(!b)return;const D=b.dataset;
+ const b=e.target.closest?.('[data-plove],[data-plvgo],[data-ploves],[data-plvmap],[data-plvfind],[data-plvday],.plVD [data-plx]');if(!b)return;const D=b.dataset;
+ if('plvday' in D){const s=plLoveSpot();if(!s)return;store.set(DATE_SPOT_KEY,s);Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false,only:false,course:'',back:null});RHNEAR.seq++;b.closest('dialog')?.close();$('tb-apt')?.click();renderApt();scrollTo(0,0);return}
  if('plx' in D){b.closest('dialog').close();return}
  if('ploves' in D){plLoveOpen();return}
  if('plvfind' in D){b.closest('dialog').close();$('tb-apt')?.click();scrollTo(0,0);return}
@@ -19892,7 +19903,7 @@ const dSpot=()=>{try{const v=store.get(DATE_SPOT_KEY,null);if(v&&typeof v.sd==='
 const DTOWNS=[['서울숲','서울','성동구',[37.5444,127.0374]],['연남동','서울','마포구',[37.5627,126.9256]],['북촌','서울','종로구',[37.5826,126.9836]],['석촌호수','서울','송파구',[37.5081,127.1003]],['광안리','부산','수영구',[35.1532,129.1187]],['행궁동','경기','수원시 팔달구',[37.2825,127.0146]],['전주한옥마을','전북','전주시 완산구',[35.815,127.153]],['동성로','대구','중구',[35.8693,128.5956]]];
 const dTown=s=>s&&s.n?DTOWNS.find(t=>t[0]===s.n&&t[1]===s.sd)||null:null;
 // 고른 동네는 고른 데까지만 적는다. 구를 골랐는데 동 이름을 붙이지 않는다.
-const dSpotLabel=s=>dTown(s)?.[0]||(s&&typeof NAT!=='undefined'&&NAT?.d?.[s.sd]?.sg?.[s.sg]?.[0])||'';
+const dSpotLabel=s=>dTown(s)?.[0]||(s?.ll&&s.n)||(s&&typeof NAT!=='undefined'&&NAT?.d?.[s.sd]?.sg?.[s.sg]?.[0])||'';
 // 고른 곳이 없는 사람에게도 볼 것부터 보인다. 사람의 자리로 짐작하지 않고, 이름난 서울 동네를 날마다 하나씩 편다.
 // 첫 화면에서 이름을 눌러 둘러본 동네가 있으면 그곳이다. 둘러본 것은 켜져 있는 동안만 기억한다.
 let DTAB=-1;const DTAT=()=>DTAB>=0?DTAB:Math.floor((Date.parse(planToday())||0)/864e5)%4,dStart=()=>DTOWNS[DTAT()];
@@ -20338,7 +20349,7 @@ const dNews=()=>{const p=pairOn()&&peerOf();if(!p)return [];const k='hc-feed-see
 const onDate=()=>tab==='apt'&&AVW==='list'&&!UHOU;
 // 맨 위에는 가장 새로운 까닭 하나만 보인다: 상대가 물은 것, 새 기록, 새 댓글, 고른 음식, 오늘의 추억 차례. 나머지는 아래 우리 기록에 있다.
 const dMemKey=M=>planToday()+M.rec.id;
-const dMemRow=()=>{const M=RH.onThisDay(rhOf(),planToday());return M&&store.get('hc-mem-seen','')!==dMemKey(M)?'<button type="button" class="dRow" data-dmem data-rhopen="'+esc(M.rec.id)+'">'+(RH.picsOf(M.rec).length?'<span class="dTh">'+dShot(M.rec)+'</span>':'')+'<span><b>'+esc(M.label)+'</b><small>'+esc(rhBare(M.rec)?RH.dayLabel(RH.kstDate(M.rec.at),planToday()):rhTitle(M.rec))+'</small></span></button>':''};
+const dMemRow=()=>{const M=RH.onThisDay(rhOf(),planToday());return M&&store.get('hc-mem-seen','')!==dMemKey(M)?'<button type="button" class="dRow" data-dmem data-rhopen="'+esc(M.rec.id)+'">'+(RH.picsOf(M.rec).length?'<span class="dTh">'+dShot(M.rec)+'</span>':'')+'<span><b>'+esc(M.label)+'</b><small>'+esc(rhBare(M.rec)?RH.dayLabel(RH.kstDate(M.rec.at),planToday()):rhTitle(M.rec))+'</small></span><em class="mGo" aria-hidden="true"></em></button>':''};
 const dMealRow=()=>{const o=mealNow();return o&&o.peer&&!o.mine?'<button type="button" class="dRow" data-dmealgo><span><b>'+esc(o.name)+' 님이 '+o.m.name+' 메뉴를 골랐어요</b><small>나도 고르면 뭔지 보여요</small></span></button>':''};
 const dTopKind=()=>mwAskRow()?'ask':dNews().length?'news':rpNew().length?'reply':dMealRow()?'meal':dMemRow()?'mem':'';
 const dTop=()=>({ask:mwAskRow,news:dNewsRow1,reply:rpNewRow,meal:dMealRow,mem:dMemRow})[dTopKind()]?.()||'';
@@ -29655,6 +29666,13 @@ html[data-design] body :not(.dSt0)>.plV:not(#_):not(#__):not(#___):not(#____){ma
 html[data-design] body #p-apt .x-leg .x-lk:not(#_):not(#__):not(#___){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:8px!important}html[data-design] body #p-apt .x-leg .x-lk>*:not(#_):not(#__):not(#___){grid-column:auto!important;min-height:44px!important;padding:0 2px!important;font-size:13px!important;font-weight:600!important;letter-spacing:-.03em;color:#243048!important;background:#F4F3F1!important}
 /* 사진과 이름: 가장 중요한 저장만 붉게 */
 html[data-design] body #brp:not(#_):not(#__):not(#___){width:min(420px,calc(100vw - 40px))!important;padding:20px!important;border:0!important;border-radius:20px!important}html[data-design] body #brp .spup:not(#_):not(#__):not(#___){background:#F4F3F1!important;color:#243048!important;box-shadow:none!important}html[data-design] body #brp :is(button,.btn):not(#_):not(#__):not(#___){box-shadow:none!important}
+/* 기록: 제목과 글을 붙이고 기록 사이에만 줄을 긋는다. 우리 별점은 바탕 없이 */
+html[data-design] body .fpC:has(>.fpAt:first-child):not(#_):not(#__):not(#___){padding-top:0!important}html[data-design] body .fpC>.fpAt:first-child:not(#_):not(#__):not(#___){align-items:center!important}html[data-design] body .fpC>.fpAt+.fpT:not(#_):not(#__):not(#___){margin-top:-4px!important}html[data-design] body .fpC .rpB:not(#_):not(#__):not(#___){margin-top:0!important}html[data-design] body .fpPost:not(#_):not(#__):not(#___){border-bottom:1px solid #ECEAE8!important}
+html[data-design] body .rhVHead .rhVHero:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:600!important;line-height:22px!important;color:#C8421E!important}html[data-design] body .rhDlgH .rhTag:not(#_):not(#__):not(#___){margin-right:16px!important;border:0!important;background:none!important;padding:0!important}
+html[data-design] body .rhNVisited:not(#_):not(#__):not(#___){height:auto!important;padding:0!important;background:none!important;color:#C8421E!important;font-size:13px!important}html[data-design] body .plVD li small:not(#_):not(#__):not(#___){font-size:14px!important;line-height:20px!important}
+html[data-design] body .plVF:not(#_):not(#__):not(#___){display:flex!important;gap:8px!important}html[data-design] body .plVF>.dGo:not(#_):not(#__):not(#___){flex:1;min-width:0;margin:0!important}html[data-design] body .plVF>[data-plvday]+.dGo:not(#_):not(#__):not(#___){background:#F4F3F1!important;color:#243048!important}html[data-design] body .plVD li b:not(#_):not(#__):not(#___){font-weight:600!important}
+/* 코스의 번호는 가게 이름과 같은 높이에 */
+html[data-design] body .dStop:not(#_):not(#__):not(#___){align-items:flex-start!important}html[data-design] body .dStop>.mGo:not(#_):not(#__):not(#___){align-self:center!important}html[data-design] body .dRow:not(#_):not(#__):not(#___){display:flex!important;align-items:center;gap:12px}html[data-design] body .dRow>.mGo:not(#_):not(#__):not(#___){margin-left:auto!important}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
