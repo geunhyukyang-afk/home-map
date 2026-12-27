@@ -788,12 +788,82 @@
     };
   }
 
+  // ── v105.601 내 키워드: 한눈 키워드에 직접 추가해 다음 기록에도 1탭으로 쓴다 ──
+  const MY_KW_MAX = 30, MY_KW_LEN = 10;
+  function kwKeyOf(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function cleanMyKw(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, MY_KW_LEN).trim(); }
+  function cleanMyKws(list) {
+    const out = [], seen = new Set();
+    for (const x of Array.isArray(list) ? list : []) {
+      const s = cleanMyKw(x), k = kwKeyOf(s);
+      if (!s || !k || seen.has(k)) continue;
+      seen.add(k); out.push(s); if (out.length >= MY_KW_MAX) break;
+    }
+    return out;
+  }
+  // 빈 값은 버린다. 이미 있는 말(기본 칩 포함)이면 새로 만들지 않고 그 칩을 쓴다. 새 말은 맨 앞에(최대 30개, 오래된 것부터 뺀다).
+  function addMyKw(list, raw, base) {
+    const cur = cleanMyKws(list), s = cleanMyKw(raw), k = kwKeyOf(s);
+    if (!s || !k) return { list: cur, kw: '', dup: false, add: false };
+    const B = Array.isArray(base) ? base : [];
+    const hit = cur.find(x => kwKeyOf(x) === k) || B.find(x => kwKeyOf(x) === k) || '';
+    if (hit) return { list: cur, kw: hit, dup: true, add: false };
+    return { list: [s].concat(cur).slice(0, MY_KW_MAX), kw: s, dup: false, add: true };
+  }
+  function removeMyKw(list, k) {
+    const key = kwKeyOf(k);
+    return cleanMyKws(list).filter(x => kwKeyOf(x) !== key);
+  }
+
+  // ── v105.601 대략 위치: 도로명·지번·번호는 빼고 시·군·구·동까지. 도 이름만 남으면 쓰지 않는다 ──
+  function approxArea(addr) {
+    const tokens = String(addr || '').replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean);
+    const DO = /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(특별시|광역시|특별자치시|특별자치도|도)?$/;
+    const out = [];
+    for (const t of tokens) {
+      if (/^\d/.test(t) || t.length > 10) break;
+      if (/(?:로|길)$/.test(t) && !/(?:구)$/.test(t)) break;
+      if (!DO.test(t) && !/(?:시|군|구|동|읍|면|가)$/.test(t)) break;
+      out.push(t);
+      if (out.length >= 4) break;
+    }
+    if (!out.length) return '';
+    if (out.length === 1 && DO.test(out[0])) return '';
+    return out.join(' ').slice(0, 30);
+  }
+
+  // 공개 후기 한 줄 메타: N번째 방문 · 최근 방문일 · 현장 체크인 여부(실제 체크인 값이 있을 때만 ✓) · 광고·협찬 유무
+  function reviewMetaLine(rec, records) {
+    const c = rec || {};
+    const vn = visitNumbers(Array.isArray(records) && records.length ? records : [c]);
+    const n = vn.get(c.id) || 1;
+    const day = kstDate(c.at);
+    const out = [n === 1 ? '첫 방문' : n + '번째 방문'];
+    if (day && day !== '1970-01-01') out.push('최근 방문 ' + day.replace(/-/g, '.'));
+    out.push(c.ck === true ? '현장 체크인 ✓' : '현장 체크인 없음');
+    out.push(c.ad === true ? '광고·협찬 받음' : '광고·협찬 없음');
+    return out.join(' · ');
+  }
+
+  // 공유문: 장소 이름 · 한 줄 코멘트 · 대략 위치 · 지도 링크만. 비공개 일기·사진·집 주소·실시간 위치·상대 이름은 넣지 않는다.
+  function shareText(o) {
+    const x = o || {};
+    const name = String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const comment = String(x.comment || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const area = String(x.area || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    const url = safeUrl(x.url);
+    const head = [name, comment ? '"' + comment + '"' : ''].filter(Boolean).join(' — ');
+    const lines = [head, area ? area + ' · 대략 위치' : ''].filter(Boolean);
+    return { head, lines, url, text: lines.join('\n') + (url ? (lines.length ? '\n' : '') + url : '') };
+  }
+
   return {
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
     KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
+    MY_KW_MAX, MY_KW_LEN, kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
     savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
