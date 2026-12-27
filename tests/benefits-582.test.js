@@ -1,4 +1,4 @@
-// v105.582 「내 절세·혜택 자동 찾기」: 프로필만으로 9가지 절세·혜택 자동 매칭 · 순위 · 최대 예상 혜택 합계(추정)
+// v105.582 「내 절세·혜택 자동 찾기」: 프로필만으로 9가지 절세·혜택 자동 매칭 · 순위
 // 실행: node --test tests/benefits-581.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const B = require('../app/benefits.js');
@@ -39,9 +39,9 @@ test('세액공제율: 총급여 5,500만 원 이하 16.5% / 초과 13.2% → �
   A.equal(B.fmt(99), '99');
 });
 
-test('A: 만 28세 · 총급여 4,800만 · 무주택 · 월세 · 중소기업 → 8건 해당, 최대 734만 원', () => {
+test('A: 만 28세 · 총급여 4,800만 · 무주택 · 월세 · 중소기업 → 8건 해당', () => {
   const r = B.match({ today: '2026-12-27', age: 28, startAge: 27, income: 4800, couple: false, firstHome: 'y', live: '월세', sme: true });
-  A.deepEqual(r.summary, { ok: 8, check: 1, need: 0, no: 0, total: 734 });
+  A.deepEqual(r.summary, { ok: 8, check: 1, need: 0, no: 0 });
   const m = byId(r);
   A.equal(m.pension.status, 'ok'); A.equal(m.pension.max, 99);
   A.equal(m.irp.status, 'ok'); A.equal(m.irp.max, 148.5);
@@ -49,7 +49,7 @@ test('A: 만 28세 · 총급여 4,800만 · 무주택 · 월세 · 중소기업 
   A.equal(m.youth_tax.status, 'ok'); A.equal(m.youth_tax.max, 200);
   A.equal(m.housing_dream.status, 'ok'); A.equal(m.housing_dream.max, 120);
   A.equal(m.youth_future.status, 'ok'); A.equal(m.youth_future.value, 36, '총급여 3,600 초과 → 일반형 6% = 연 36만 원');
-  A.equal(m.hometown.status, 'ok'); A.equal(m.hometown.value, 10, '합계에는 세액공제 10만 원만');
+  A.equal(m.hometown.status, 'ok'); A.equal(m.hometown.value, 10, '세액공제 10만 원만');
   A.equal(m.housing.status, 'ok'); A.equal(m.housing.max, 170, '월세 17% × 1,000만 원');
   A.equal(m.marriage.status, 'check');
   A.ok(m.marriage.deadlineTag.includes('12/31'), '혼인신고 마감 딱지');
@@ -59,13 +59,11 @@ test('A: 만 28세 · 총급여 4,800만 · 무주택 · 월세 · 중소기업 
   const oks = r.items.filter(it => it.status === 'ok').map(it => it.max);
   A.deepEqual(oks, oks.slice().sort((a, b) => b - a));
   A.equal(r.items[0].id, 'youth_tax');
-  // 연금저축·IRP는 합산 900만 원 한도라 두 번 더하지 않는다
-  A.equal(r.summary.total, 148.5 + 49.5 + 200 + 120 + 36 + 10 + 170);
 });
 
-test('B: 만 40세 · 총급여 9,000만 · 유주택 · 자가 · 2025년 혼인신고(부부) → 5건 해당, 268.4만 원', () => {
+test('B: 만 40세 · 총급여 9,000만 · 유주택 · 자가 · 2025년 혼인신고(부부) → 5건 해당', () => {
   const r = B.match({ today: '2026-12-27', age: 40, income: 9000, couple: true, firstHome: 'n', live: '자가', sme: false, marriageReg: '2025-05-01' });
-  A.deepEqual(r.summary, { ok: 5, check: 1, need: 0, no: 3, total: 268.4 });
+  A.deepEqual(r.summary, { ok: 5, check: 1, need: 0, no: 3 });
   const m = byId(r);
   A.equal(m.pension.max, 79.2); A.equal(m.irp.max, 118.8);
   A.equal(m.isa.value, 39.6);
@@ -88,18 +86,16 @@ test('입력이 비면 지어내지 않고 정보 입력 필요/조건 확인 �
   A.equal(m.marriage.status, 'check');
   A.equal(m.hometown.status, 'ok', '고향사랑기부는 조건 없이 누구나');
   A.equal(r.summary.ok, 1);
-  A.equal(r.summary.total, 10);
 });
 
 test('빠른 토글: 중소기업·월세/전세·혼인신고를 켜면 즉시 다시 계산된다', () => {
   const base = { today: '2026-12-27', age: 32, income: 6000, couple: false, firstHome: 'y', live: '', sme: false };
   const r0 = B.match(base);
-  A.deepEqual(r0.summary, { ok: 6, check: 1, need: 2, no: 0, total: 324.4 });
+  A.deepEqual(r0.summary, { ok: 6, check: 1, need: 2, no: 0 });
   A.deepEqual(r0.profile.toggles, { sme: false, rent: false, married: false });
 
   const rSme = B.match({ ...base, extra: { sme: true } });
   A.equal(byId(rSme).youth_tax.status, 'ok');
-  A.equal(rSme.summary.total, 324.4 + 200);
   A.equal(rSme.profile.toggles.sme, true);
   A.equal(rSme.items[0].id, 'youth_tax', '200만 원으로 1순위');
 
@@ -115,7 +111,6 @@ test('빠른 토글: 중소기업·월세/전세·혼인신고를 켜면 즉시 
   const rMar = B.match({ ...base, extra: { married: true } });
   A.equal(byId(rMar).marriage.status, 'ok');
   A.equal(byId(rMar).marriage.max, 50);
-  A.equal(rMar.summary.total, 324.4 + 50);
   A.equal(rMar.profile.toggles.married, true);
 
   // 토글을 끄면 프로필 값보다 먼저 적용된다
@@ -182,9 +177,9 @@ test('혼인세액공제: 2024~2026년 혼인신고 생애 1회 · 부부 최대
   A.ok(after.why.includes('2027년부터'));
 });
 
-test('분류 거르기와 합계: 연금저축·IRP는 한 그룹으로 한 번만 더한다', () => {
+test('분류 거르기와 건수: 합계는 내지 않는다(소득공제와 세액공제는 단위가 다름)', () => {
   const r = B.match({ today: '2026-12-27', age: 30, income: 4800, firstHome: '', live: '', sme: false });
-  A.deepEqual(r.summary, { ok: 5, check: 1, need: 3, no: 0, total: 244 });
+  A.deepEqual(r.summary, { ok: 5, check: 1, need: 3, no: 0 });
   A.deepEqual(B.filterItems(r.items, '전체').length, 9);
   A.ok(B.filterItems(r.items, '세액공제').every(it => it.cat === '세액공제'));
   A.ok(B.filterItems(r.items, '자산·청약').every(it => it.cat === '자산·청약'));
@@ -196,8 +191,7 @@ test('분류 거르기와 합계: 연금저축·IRP는 한 그룹으로 한 번�
     { status: 'ok', group: 'pension', value: 79.2 }, { status: 'ok', group: 'pension', value: 118.8 },
     { status: 'check', value: 200 }, { status: 'ok', value: 10 }
   ]);
-  A.equal(s.total, 128.8);
-  A.equal(s.ok, 3); A.equal(s.check, 1);
+  A.equal(s.ok, 3); A.equal(s.check, 1); A.equal('total' in s, false);
 });
 
 test('개인 정보를 코드에 박아 넣지 않는다(누가 쓰든 같은 규칙)', () => {
@@ -210,7 +204,7 @@ test('화면 연결: 마이정보 카드·비교하기·칩·토글·정렬 카�
   A.ok(html.includes('<script src="benefits.js"></script>'));
   A.ok(html.includes('benEntryHTML()') && html.includes('${benEntryHTML()}</section>'));
   A.ok(html.includes('내 절세·혜택 자동 찾기') && html.includes('비교하기 ›'));
-  A.ok(html.includes('해당 가능 ${s.ok}건') && html.includes('최대 예상 혜택 합계(추정)'));
+  A.ok(html.includes('해당 가능 ${s.ok}건') && !html.includes('최대 예상 혜택 합계'));
   A.ok(html.includes("tg('sme','중소기업 재직 여부')") && html.includes("tg('rent','월세/전세 거주')") && html.includes("tg('married','혼인신고(2024~2026)')"));
   A.ok(html.includes('data-bentog="${k}"') && html.includes("data-bencat=\"${esc(c)}\""));
   A.ok(html.includes('B.CATS.map') && html.includes('B.ACCOUNTS.map'));
