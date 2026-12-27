@@ -7,7 +7,7 @@ import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ['index.html', 'app/index.html', 'app/compare.html', 'app/compare.js', 'app/delete.html', 'app/privacy.html',
          'app/open-feed.js', 'app/keep-ui.js', 'app/keep.js', 'app/shop-info.js', 'app/shop-rate.js', 'app/record-hub.js',
-         'app/shop/index.html', 'app/shop/shop.js', 'app/admin/admin.js', 'app/manifest.json', 'app/manifest.webmanifest']
+         'app/shop/index.html', 'app/shop/shop.js', 'app/admin/admin.js', 'app/admin/index.html', 'app/manifest.json', 'app/manifest.webmanifest']
 PAIR = [('은', '는'), ('이', '가'), ('을', '를'), ('과', '와')]
 
 def last(w):

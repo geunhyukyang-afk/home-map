@@ -1,5 +1,5 @@
 // app/shop-rate.js — 가게의 평점, 가격, 영업시간, 메뉴를 한자리에서 보여 준다.
-// 점수는 하나다. 피크니 사람이 매긴 별점과 블로그 글의 반응을 모아 100점으로 셈한다. 글이 적고 별점도 없으면 점수를 내지 않는다.
+// 점수는 하나다. 가보니 사람이 매긴 별점과 블로그 글의 반응을 모아 100점으로 셈한다. 글이 적고 별점도 없으면 점수를 내지 않는다.
 // 블로그 반응은 볼 때마다 중계 서버(worker/photos/rate.js)가 새로 세고, 어디에도 저장하지 않는다.
 // 가격은 착한가격업소(행정안전부), 영업시간과 메뉴는 한국관광공사 소개정보. 없는 값은 짐작하지 않고 비운다.
 // 브라우저에서는 window.ShopRate, Node 시험에서는 require()로 쓴다.
@@ -70,7 +70,7 @@
     const a = us && us.n ? us.n * 5 : 0, b = v && v.rate != null ? v.n : 0;
     return a + b ? Math.round((a * (us ? us.avg : 0) * 20 + b * (v ? v.rate : 0) * 20 + 720) / (a + b + 10)) : null;
   };
-  // 목록 한 줄: 피크니 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
+  // 목록 한 줄: 가보니 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
   function line(us, v, f) {
     const L = [];
     const pt = points(us, v);
@@ -103,7 +103,7 @@
       (why.length ? '<details class="srW"><summary>' + (pt != null ? '점수 계산과 출처' : '출처') + '</summary>' + why.map(t => '<p>' + esc(t) + '</p>').join('') + '</details>' : '');
   }
 
-  // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 피크니 평점 { n, avg }를 주는 함수다.
+  // 자리만 먼저 두고, 눈에 들어오면 채운다. couple(id)는 가보니 평점 { n, avg }를 주는 함수다.
   const slot = (x, big) => '<span class="' + (big === 'card' ? 'srCd' : big === 'mini' ? 'srL1' : big ? 'srBox' : 'srL') + '" data-sr="' + esc(JSON.stringify([x.id, x.name, x.addr || '', x.jb || '', x.lat, x.lng, big ? x.url || '' : '', x.group || '', big ? x.phone || '' : '', big === 'card' ? x.far || '' : ''])) + '"' + (big ? ' data-big="' + (big === 'info' || big === 'card' || big === 'mini' ? big : 'head') + '"' : '') + '>' + (big === 'card' ? card(null, null, null, x.far) : '') + '</span>';
   let eye = null, couple = null;
   // 줄마다 따로 쓰면 그때마다 화면을 다시 셈한다. 잠깐 모아 한 번에 쓴다.
