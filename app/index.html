@@ -4059,7 +4059,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.639.95617228bc56';
+  const installed='v105.640.54dc423d6a7b';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9150,7 +9150,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.639';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.640';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19616,7 +19616,18 @@ function dbArea(){
  const f=DBSD[String(sd).slice(0,2)]||'',n=String(NAT?.d?.[sd]?.sg?.[sg]?.[0]||'').split(' ')[0];return f&&f+' '+(f===DBSD.세종?f:n)
 }
 // 지금부터 갈 수 있으면 오늘, 저녁 7시가 넘었으면 내일 낮부터.
+// 약속 시각. 고른 날이 지나면 저절로 풀린다. 이미 지난 시각을 고르면 내일 약속으로 본다.
+const dMeet=()=>{const v=store.get('hc-dmeet',null);return v&&/^\d\d:\d\d$/.test(v.t)&&v.iso>=planToday()?v:null};
+function dMeetSet(t){
+ const n=new Date(Date.now()+9*36e5),hm2=DateBudget.hm(t);if(!Number.isFinite(hm2))return;
+ store.set('hc-dmeet',{t,iso:new Date(n.getTime()+(hm2<=n.getUTCHours()*60+n.getUTCMinutes()?864e5:0)).toISOString().slice(0,10)});
+ // 직접 만든 코스는 첫 시각만 바꾸고, 뒤에 정해 둔 시각은 같은 만큼 옮긴다.
+ const L=dcMine()&&DCO.s;if(!L?.length)return;const a=DateBudget.hm(L[0].tm),by=Number.isFinite(a)?hm2-a:0,M=store.get('hc-dcourse',null)||{};
+ DCO.s=M[DCO.key]=L.map((s,i)=>!i?{...s,tm:t}:s.tm&&by?{...s,tm:DateBudget.clock((DateBudget.hm(s.tm)+by+1440)%1440)}:s);store.set('hc-dcourse',M)
+}
+const dNextSay=w=>!w?.next?'':w.meet?'내일 '+dTm(w.start)+'에 만나는 코스예요':'오늘은 늦어서 내일 낮 12시에 만나는 코스예요';
 function dbWhen(){
+ const v=dMeet();if(v){const d=new Date(v.iso+'T00:00:00Z');return {meet:true,next:v.iso>planToday(),start:v.t,day:d.getUTCDay(),month:d.getUTCMonth()+1,holiday:DBHOL.test(v.iso),iso:v.iso}}
  const n=new Date(Date.now()+9*36e5),m=n.getUTCHours()*60+n.getUTCMinutes(),next=m>19*60,d=new Date(n.getTime()+(next?864e5:0)),iso=d.toISOString().slice(0,10),at=next||m<12*60?720:Math.ceil((m+20)/30)*30;
  return {next,start:DateBudget.clock(at),day:d.getUTCDay(),month:d.getUTCMonth()+1,holiday:DBHOL.test(iso),iso}
 }
@@ -19647,7 +19658,7 @@ function dTally(C){
 const dLotKey=C=>C.map(k=>k.x.lat+','+k.x.lng).join();
 function dLots(C){const k=dLotKey(C);if(dWay()!=='car'||DBU.lotsAt===k||DBU.lotsAsk===k)return;DBU.lotsAsk=k;DateBudget.lots(C.map(o=>o.x)).then(L=>{if(DBU.lotsAsk!==k)return;DBU.lots=L;DBU.lotsAt=k;dPaint()}).catch(()=>{})}
 function dSumHTML(t,when){
- const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.over?'<b>'+esc([l.miss,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([when?.next?'오늘은 늦어서 내일 낮 12시에 만나는 코스예요':'','두 사람 기준',...t.move.items.map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
+ const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.over?'<b>'+esc([l.miss,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([dNextSay(when),'두 사람 기준',...t.move.items.map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
 }
 function dbPlan(){
  const b=dbWon();if(!b||DPK.status!=='ok'||DPK.pics===null)return null;
@@ -19668,11 +19679,11 @@ function dbCourse(){
 }
 const dbMin=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60?(m>=60?' ':'')+m%60+'분':'');
 function dbHTML(t){
- if(!window.DateBudget)return '';if(dcMine())return t?.ok&&t.sum.hi?dSumHTML(t):'';
+ if(!window.DateBudget)return '';if(dcMine())return t?.ok&&t.sum.hi?dSumHTML(t,dMeet()&&dbWhen()):'';
  const b=dbWon(),P=b?dbPlan():null,B=DateBudget,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
  return '<div class="dBud"><b>둘이 쓸 돈</b><div role="group" aria-label="둘이 쓸 돈">'+B.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===b)+'">'+t/1e4+'만원</button>').join('')+'</div></div>'+
   (!b?'':!P?'<p class="dBudS" role="status">예산에 맞추는 중</p>':!P.ok?'<p class="dBudS" role="status">이 동네에서는 예산에 맞는 코스를 못 찾았어요. 아래는 가까운 곳으로 모은 코스예요.</p>':
-   t?.ok&&(dHomes().length||dWay()==='car')?dSumHTML(t,P.when):'<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?'오늘은 늦어서 내일 낮 12시에 만나는 코스예요 · ':'')+'두 사람 기준 · '+(P.move.way==='car'?'기름값과 주차비는 빠져 있어요':'집에서 오가는 버스·지하철비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함')+'</small></div>')
+   t?.ok&&(dHomes().length||dWay()==='car')?dSumHTML(t,P.when):'<div class="dBudR"><strong>'+esc(h1)+'</strong>'+(more.length?'<b>'+esc(more.join(' · '))+'</b>':'')+'<small>'+(P.when.next?dNextSay(P.when)+' · ':'')+'두 사람 기준 · '+(P.move.way==='car'?'기름값과 주차비는 빠져 있어요':'집에서 오가는 버스·지하철비 '+esc(B.span(P.move.lo,P.move.hi))+' 포함')+'</small></div>')
 }
 // 값의 출처와 기준. 접지 않고 코스 바로 아래에 둔다.
 function dbFrom(t){
@@ -19689,9 +19700,9 @@ function dCard(){
   return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
- return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine?'':'<p class="dWhy1">'+esc(mwWhy()||(h.src==='geo'?'내 주변':h.name)+'에서 서로 가까운 곳만 이었어요')+'</p>')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
-  dbHTML(TK)+dWayHTML(C)+dhHTML(TK)+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm)?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(cost&&(b||cost.by!=='ask')?'<small class="dCost">'+esc((cost.hi>0?'둘이 ':'')+DateBudget.say(cost))+'</small>':'')+(!b&&q?.late>=5&&tm0?'<small class="dCost">'+esc('정한 시각보다 '+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+
-  '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div>'+(!mine&&dbWon()&&dbPlan()?.ok&&dbPlan().when.next?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'</div>'
+ return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+((mine?dMeet()&&dbWhen().next:dbWon()&&dbPlan()?.ok&&dbPlan().when.next)?'내일의 ':'오늘의 ')+esc(h.src==='geo'?'':h.name+' ')+'코스</h2>'+(!mine&&(P.by[C[0].c]||[]).length>1?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+(mine?'':'<p class="dWhy1">'+esc(mwWhy()||(h.src==='geo'?'내 주변':h.name)+'에서 서로 가까운 곳만 이었어요')+'</p>')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
+  dbHTML(TK)+dWayHTML(C)+dhHTML(TK,C)+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([dTm(tm),b?dbMin(b.stay):'',x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:'',!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(cost&&(b||cost.by!=='ask')?'<small class="dCost">'+esc((cost.hi>0?'둘이 ':'')+DateBudget.say(cost))+'</small>':'')+(!b&&q?.late>=5&&tm0?'<small class="dCost">'+esc('정한 시각보다 '+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><span id="dMapSlot"></span></button>'+
+  '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div>'+((mine?dMeet()&&dbWhen().next:dbWon()&&dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'</div>'
 }
 // 코스의 사진을 맨 위에 크게 늘어놓는다. 그 장소의 사진이 있는 곳만 싣고, 없으면 아래 지도가 대신한다. 사진 위에는 아무것도 얹지 않는다.
 function dPics(C){
@@ -19713,21 +19724,26 @@ function dWayHTML(C){
  return '<div class="dBud dWy"><b>가는 방법</b><div role="group" aria-label="가는 방법">'+[['ride','걷기·대중교통'],['car','차']].map(([k,t])=>'<button type="button" data-dway="'+k+'" aria-pressed="'+(k===w)+'">'+t+'</button>').join('')+'</div></div>'+(w==='car'&&C.every((k,i)=>!i||dLegOf(C[i-1].x,k.x,'car')?.way==='walk')?'<p class="dBudS">장소끼리는 가까워서 걸어가는 코스예요</p>':'')
 }
 // 출발 동네를 고르는 줄. 고르기 전에는 한 줄로만 권하고, 고른 뒤에는 바꾸는 단추만 남긴다.
-function dhHTML(t){
- const H=dHomes(),p=pairOn();
- if(!H.length)return '<button type="button" class="dHb" data-dhome><span><b>'+(p?'각자 동네에서 출발':'내 동네에서 출발')+'</b><small>나서는 시각과 오가는 교통비까지 넣어요</small></span></button>';
+function dhHTML(t,C){
+ const H=dHomes(),p=pairOn(),at=C?.length?dMeet()?.t||(t&&(C[0].b||C[0].tm)?DateBudget.clock(t.stops[0].at):''):'',
+  meet=C?.length&&window.DateBudget?'<div class="dBud dWy dMt"><b>약속 시각</b><label><span>'+(at?(dMeet()?dbWhen().next:!dcMine()&&dbPlan()?.when?.next)?'내일 '+dTm(at):dTm(at):'시각 선택')+'</span><input type="time" data-dmeet value="'+esc(at)+'" aria-label="약속 시각"></label></div>':'';
+ return meet+dhHome(H,p)
+}
+function dhHome(H,p){
+ if(!H.length)return '<button type="button" class="dHb" data-dhome><span><b>'+(p?'각자 동네에서 출발':'내 동네에서 출발')+'</b><small>약속 시각에 맞춰 나설 시각과 교통비를 알려 드려요</small></span></button>';
  const c=dCar();return '<button type="button" class="dHb on" data-dhome><span><b>'+H.map(h=>esc(h.who+' '+h.n)).join(' · ')+'에서 출발</b><small>동네 가운데 기준이라 집과 조금 달라요'+(p&&H.length<2?' · '+esc(H[0].who==='나'?nm(p)+' 님 동네는 아직 몰라요':'내 동네를 골라 주세요'):'')+'</small></span><em>변경</em></button>'+
   (dWay()==='car'&&H.length>1?'<div class="dBud dWy"><div role="group" aria-label="차로 만나는 방법">'+[['me','내가 데리러'],['peer',H[1].who+' 님이 데리러'],['apart','따로 만나기']].map(([k,l])=>'<button type="button" data-dcar="'+k+'" aria-pressed="'+(c.v===k)+'">'+esc(l)+'</button>').join('')+'</div></div>':'')
 }
 function dhRows(t,C,at){
- const H=dHomes(),clock=C[0]?.b||C[0]?.tm;if(!t?.homes.length||!H.length)return '';
+ const H=dHomes(),clock=C[0]?.b||C[0]?.tm||dMeet();if(!t?.homes.length||!H.length)return '';
  const P=C.filter(k=>k.x.lat!=null),to=at==='go'?P[0]?.x:P.at(-1)?.x;if(!to)return '';
  return t.homes.map((h,i)=>{
   const g=h[at],n=H[i],say=(g.real?'':'약 ')+hm(g.min),way={walk:'걸어서',transit:'버스·지하철로',car:'차로'}[g.way],c=dCar(),pick=dWay()==='car'&&H.length>1&&c.pickup,text=pick?(g.picked?H[1-i].who+(H[1-i].who==='나'?'와':' 님과')+' 차로 ':(H[1-i].who==='나'?'내':H[1-i].who+' 님')+' 동네에 들러 모두 ')+say:way+' '+say+(g.cost?.hi?' · '+DateBudget.span(g.cost.lo,g.cost.hi):'');
-  const v='<i aria-hidden="true"></i><span><b>'+esc(h.who+(clock?' '+dTm(DateBudget.clock((at==='go'?h.leave:h.home)%1440))+(at==='go'?' 출발':' 도착'):at==='go'?' 가는 길':' 오는 길'))+'</b><small>'+esc(n.n+' · '+text)+'</small></span>',a=[n.n,n.ll],b=[to.name,dLL(to)];
+  const v='<i aria-hidden="true"></i><span><b>'+esc(h.who+(clock?' '+(g.real?'':'약 ')+dTm(DateBudget.clock(((at==='go'?h.leave:h.home)+1440)%1440))+(at==='go'?' 출발':' 도착'):at==='go'?' 가는 길':' 오는 길'))+'</b><small>'+esc(n.n+' · '+text)+'</small></span>',a=[n.n,n.ll],b=[to.name,dLL(to)];
   return '<li>'+(pick?'<div class="dHr">'+v+'</div>':'<button type="button" class="dHr" data-dleg="'+esc(JSON.stringify(at==='go'?[...a,...b]:[...b,...a]))+'">'+v+'<em class="mGo" aria-hidden="true"></em></button>')+'</li>'
  }).join('')
 }
+document.addEventListener('change',e=>{if(e.target.dataset?.dmeet===undefined||!e.target.value)return;dMeetSet(e.target.value);dPaint()});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-dhome],[data-dcar]');if(!b)return;
  if(b.dataset.dcar){store.set('hc-dcar',b.dataset.dcar);dPaint();document.querySelector('[data-dcar="'+b.dataset.dcar+'"]')?.focus({preventScroll:true});return}
@@ -28946,6 +28962,7 @@ html[data-design] body #p-apt .dPh{display:flex;gap:10px;margin:0 -20px 0;paddin
 html[data-design] body #p-apt .dPh button:not(#_):not(#__):not(#___){display:block;width:100%;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;text-align:left;color:#243048!important}html[data-design] body #p-apt .dPh .dmPic{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;overflow:hidden}html[data-design] body #p-apt .dPh .dmPic.whole{border-radius:0}html[data-design] body #p-apt .dPh .dmPic img{display:block;width:100%;height:100%;object-fit:cover}html[data-design] body #p-apt .dPh .dmPic.whole img{object-fit:contain}html[data-design] body #p-apt .dPh b:not(#_):not(#__):not(#___){display:block;margin-top:8px;font-size:15px!important;line-height:22px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-design] body #p-apt .dLeg:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;min-height:44px!important;padding:0 0 0 42px!important;border:0!important;border-radius:0!important;background:none!important;color:#475467!important;text-align:left;font-size:14px!important;font-weight:600!important}html[data-design] body #p-apt .dLeg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .dLeg small:not(#_):not(#__):not(#___){flex:none;margin-left:8px;font-size:13px!important;font-weight:400;color:#667085;text-decoration:underline;text-underline-offset:3px}html[data-design] body #p-apt #uhome .dStops li+li{border-top:0}html[data-design] body #p-apt #uhome .dStops li{display:block}
 html[data-design] body #p-apt .dWy{margin:14px 0 6px}
+html[data-design] body #p-apt .dMt label:not(#_):not(#__):not(#___){position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#F3F3F2;color:#243048;font-size:14px;font-weight:600}html[data-design] body #p-apt .dMt label span::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid #667085;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}html[data-design] body #p-apt .dMt input:not(#_):not(#__):not(#___){position:absolute;inset:0;width:100%;height:100%;min-height:0!important;margin:0;padding:0;opacity:0;cursor:pointer}html[data-design] body #p-apt .dMt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}html[data-design] body #p-apt .dMt:focus-within label{outline:2px solid #243048;outline-offset:2px}
 html[data-design] body #p-apt .dWy>div:has([data-dcar]){flex-wrap:wrap}
 html[data-design] body :is(#p-apt,dialog.dEd) .dHb:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px!important;margin:10px 0 12px;padding:10px 16px!important;border:0!important;border-radius:14px!important;background:#F6F4F2!important;color:#243048!important;text-align:left}html[data-design] body :is(#p-apt,dialog.dEd) .dHb span{min-width:0}html[data-design] body :is(#p-apt,dialog.dEd) .dHb b:not(#_):not(#__):not(#___){display:block;font-size:15px!important;line-height:22px;font-weight:700;color:#243048;word-break:keep-all}html[data-design] body :is(#p-apt,dialog.dEd) .dHb small:not(#_):not(#__):not(#___){display:block;font-size:13px!important;line-height:18px;font-weight:400;color:#667085;word-break:keep-all}html[data-design] body :is(#p-apt,dialog.dEd) .dHb em{flex:none;font-style:normal;font-size:14px;font-weight:600;color:#475467}
 html[data-design] body #p-apt .dHr:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:14px;width:100%;min-height:60px!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:#243048!important;text-align:left}html[data-design] body #p-apt .dHr i{flex:none;width:12px;height:12px;margin:0 8px;box-sizing:border-box;border:3px solid #243048;border-radius:50%;background:#fff}html[data-design] body #p-apt .dHr span{flex:1;min-width:0}html[data-design] body #p-apt .dHr b:not(#_):not(#__):not(#___){display:block;font-size:15px!important;line-height:22px;font-weight:700}html[data-design] body #p-apt .dHr small:not(#_):not(#__):not(#___){display:block;font-size:13px!important;line-height:18px;color:#667085;word-break:keep-all}

@@ -106,6 +106,7 @@
   }
   // 시작 시각에 맞춘 차례. 밥과 밥 사이는 네 시간 반을 비우고, 밥 바로 뒤에 카페를 두지 않는다.
   function slots(start) {
+    if (start < 10 * 60 + 30) return ['cafe', 'play', 'lunch', 'play'];
     if (start < 14 * 60) return ['lunch', 'play', 'cafe', 'play', 'dinner'];
     if (start < 16 * 60) return ['play', 'cafe', 'play', 'dinner'];
     if (start < DINNER - 60) return ['play', 'dinner', 'night', 'late'];
