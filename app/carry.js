@@ -97,6 +97,6 @@ async function purge(fdb,uid,FV,now){
     await fdb.doc(a).update({members:FV.arrayRemove(uid),['names.'+uid]:FV.delete(),code:FV.delete()})
   }
 }
-const API={count,join,run,wipe,wipeReply,purge,fresh,union};
+const API={count,join,one,run,wipe,wipeReply,purge,fresh,union};
 if(typeof module==='object'&&module.exports)module.exports=API;else root.HcCarry=API;
 })(typeof window==='object'?window:globalThis);
