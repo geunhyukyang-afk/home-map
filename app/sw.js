@@ -1,4 +1,4 @@
-const V='v105.615.c8997bfb0d8c';
+const V='v105.616.8dfc844eb9ab';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','faq.js','open-feed.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','record-hub.js','share-in.js','date-media.js','benefits.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',

@@ -652,6 +652,7 @@
       if (!r || savedOnly(r)) continue;
       const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
       const rn = normPlaceName(str(r.pn) || str(r.alias));
+      if (Array.isArray(r.stops) && r.stops.some(s => s && (s.p ? pid && String(s.p) === pid : pn && normPlaceName(s.n) === pn))) { out.push(r); continue; }
       // 번호가 둘 다 있으면 번호로만 본다. 이름만 같은 다른 지점을 한곳으로 세지 않는다.
       if (pid && rid ? rid === pid : pn && rn === pn) out.push(r);
     }
