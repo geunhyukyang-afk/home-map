@@ -4076,7 +4076,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.688.9914f46763eb';
+  const installed='v105.689.fcf4037ee25f';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9230,7 +9230,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.688';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.689';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16875,14 +16875,12 @@ function rhVisitHead(c){
   (m.aux?'<p class="rhVAux">'+esc(m.aux)+'</p>':'')+'</div>';
 }
 function rhVisitHeadPaint(root,c){const h=root&&root.querySelector?root.querySelector('[data-rhvhead]'):null;if(h&&h.isConnected)h.outerHTML=rhVisitHead(c)}
+// 가게 창의 우리 기록: 누르면 그날의 기록이 열린다. 최근 셋까지만 보인다.
 function rhPlaceVisitHead(pv){
  if(!pv||!pv.length)return '';
- const first=pv[0],m=rhVisitMeta(first)||{},hero=RH.visitHero?RH.visitHero(pv.length):'';
- const firstLine=RH.firstVisitLine?RH.firstVisitLine(+first.at||0,RHWASK?rhWeatherAll():{},Date.now()):'';
- if(!hero)return '';
- return '<div class="rhVHead"><p class="rhVHero">'+esc(hero)+'</p>'+
-  (firstLine?'<p class="rhVFirst">'+esc(firstLine)+'</p>':'')+
-  (m.aux?'<p class="rhVAux">'+esc(m.aux)+'</p>':'')+'</div>';
+ const L=pv.slice().sort((a,b)=>b.at-a.at),W=RHWASK?rhWeatherAll():{},w=RH.firstVisitLine?RH.firstVisitLine(+pv[0].at||0,W,Date.now()):'',sky=w.includes(' · ')?w.split(' · ').slice(1).join(' · '):'';
+ return '<section class="plRec"><h3>'+(pairOn()?'우리':'내')+' 기록 <small>'+esc(L.length>1?L.length+'번 방문':'한 번 방문')+'</small></h3><ul>'+L.slice(0,3).map(c=>{const t=String(c.text||'').trim(),rt=RH.normRating(c.rt);
+  return '<li><button type="button" data-rhopen="'+esc(c.id)+'"><span><b>'+esc(rhMonthDay(RH.kstDate(c.at)))+(pairOn()?' · '+esc(nm(c.uid)):'')+(rt?' <i>★'+RH.ratingLabel(rt)+'</i>':'')+(c===pv[0]&&sky?' <small>'+esc(sky)+'</small>':'')+'</b>'+(t?'<small>'+escT(t.slice(0,80))+'</small>':'')+'</span><i class="mGo" aria-hidden="true"></i></button></li>'}).join('')+'</ul></section>'
 }
 function rhVisitDay(c){const m=rhVisitMeta(c);return RH.kstDate((m&&m.firstAt)||c&&c.at||0)}
 const rhIsHome=c=>RH.kindOfFolder(RH.bucketOf(c,RHCUSTOM),RHCUSTOM)==='home';
@@ -20197,7 +20195,7 @@ function dStartHTML(){
   '<div class="dsT" role="group" aria-label="둘러볼 동네">'+DTOWNS.map((x,k)=>'<button type="button" data-dtab="'+k+'" aria-pressed="'+(k===i)+'">'+x[0]+'</button>').join('')+'</div></section>'+
   (!P||P.wait?'<div class="dcR dcW" aria-hidden="true"><i></i><i></i><i></i></div>'+go:P.fail||!(P.food?.length||P.cafe?.length||P.date?.length)?'<p class="dMiss" role="status">가게 자료를 받지 못했어요. <button type="button" class="link" data-dretry="'+i+'">다시 불러오기</button></p>'+go:
    rail('맛집',P.food,'food')+go+rail('카페',P.cafe,'cafe')+rail('가 볼 곳',(P.date||[]).filter(window.DateBudget?.fun||Boolean),'date')+'<p class="dWhy dsC">'+t[0]+' 가운데에서 직선거리로 가까운 순서 · 사진 한국관광공사</p>')+
-  (dStory()?'':'<button type="button" class="dsN" data-uhrec><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')
+  (dStory()?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')
 }
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-dcal]'))return;const h=dHere(),C=dCourse().map(o=>o.x?.name||o.x?.n).filter(Boolean);openCalendar(null,null,false,{day:planToday(),title:(h.name+' 데이트').slice(0,60),place:C.slice(0,3).join(', ').slice(0,90)})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b){delete DTV[+b.dataset.dretry];dPaint()}});
@@ -20454,7 +20452,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-uhback')){UHOU=false;render();scrollTo(0,0);return}
  if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;hcIntake=false;ASEG='';store.set('hc-aseg','');tab='apt';AVW='list';store.set('hc-tab','apt');store.set('hc-avw','list');render();scrollTo(0,0);return}
  if(b.hasAttribute('data-uhrec')){
-  UHOU=false;RHQUICK=false;RHCOMP=true;RHEDIT='';RHPIN='';RHSC=0;RHMODE='mine';MAPNEAR=0;{const d=usDraft();if(!d.fd&&!d.place&&!d.home&&!d.lk)d.fd='mem'}
+  UHOU=false;RHQUICK=false;RHCOMP=true;RHEDIT='';RHPIN='';RHSC=0;RHMODE='mine';MAPNEAR=0;{const d=usDraft(),k=b.dataset.uhrec;if(!d.place&&!d.home&&!d.lk&&(!d.fd||k&&d.fd==='mem'&&!usFull(d)))d.fd=k||'mem'}
   RHSEG='story';store.set('hc-rhseg','story');RHVIEW='note';store.set('hc-rhview','note');
   tab='apt';AVW='talk';store.set('hc-tab','apt');store.set('hc-avw','talk');
   render();scrollTo(0,0);
@@ -29633,6 +29631,8 @@ html[data-design] body #firstHome .favMiniGo .who:not(#_):not(#__):not(#___){fon
 html[data-design] body .mbRow:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:12px;padding:0;border-top:1px solid #ECEAE8}html[data-design] body .mbRow:first-child:not(#_):not(#__):not(#___){border-top:0}html[data-design] body .mbRow>[data-apt]:not(#_):not(#__):not(#___){flex:1;min-width:0;display:grid;gap:2px;min-height:60px;align-content:center;margin:0;padding:8px 0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;color:#243048!important}html[data-design] body .mbRow b:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:600!important;word-break:keep-all}html[data-design] body .mbRow small:not(#_):not(#__):not(#___){font-size:13px!important;color:#5B6472!important;font-weight:400!important}html[data-design] body .mbRow .mbGo:not(#_):not(#__):not(#___){flex:none;min-height:44px;margin:0;padding:0 14px!important;border:0!important;border-radius:12px;background:#F4F3F1!important;color:#243048!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important}html[data-design] body .myBoth .myl:not(#_):not(#__):not(#___){border:0!important;padding:0!important;margin:0!important;background:none!important}
 html[data-design] body #p-us #usv details.more:is(.taste,.myBoth):not(#_):not(#__):not(#___):not(#____){border:0!important;border-top:1px solid #ECEAE8!important;border-radius:0!important;background:none!important;margin:0!important;padding:0!important;box-shadow:none!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>summary:not(#_):not(#__):not(#___):not(#____){min-height:60px!important;padding:0!important;margin:0!important;border:0!important;font-size:16px!important;font-weight:600!important;color:#243048!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>summary>small:not(#_):not(#__):not(#___):not(#____){margin-left:8px!important;font-size:13px!important;font-weight:400!important;color:#5B6472!important}html[data-design] body #p-us #usv details.more:is(.taste,.myBoth)>:is(.mb,.myl):not(#_):not(#__):not(#___):not(#____){padding:0 0 12px!important}
 html[data-design] body #p-apt .rhOpenBtn[aria-pressed=true]:not(#_):not(#__):not(#___){background:#243048!important;color:#fff!important}
+/* 가게 창의 우리 기록 */
+html[data-design] body #p-apt .plRec:not(#_):not(#__):not(#___){margin:24px 0 0!important}html[data-design] body #p-apt .plRec h3:not(#_):not(#__):not(#___){margin:0 0 4px!important;font-size:17px!important;font-weight:700!important;color:#243048!important}html[data-design] body #p-apt .plRec h3 small:not(#_):not(#__):not(#___){font-size:13px!important;font-weight:400!important;color:#5B6472!important;margin-left:4px}html[data-design] body #p-apt .plRec ul:not(#_):not(#__):not(#___){margin:0;padding:0;list-style:none}html[data-design] body #p-apt .plRec li+li:not(#_):not(#__):not(#___){border-top:1px solid #ECEAE8}html[data-design] body #p-apt .plRec li>button:not(#_):not(#__):not(#___){display:flex!important;align-items:center;gap:12px;width:100%;min-height:56px;margin:0!important;padding:10px 0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;color:#243048!important}html[data-design] body #p-apt .plRec li>button>span:not(#_):not(#__):not(#___){flex:1;min-width:0;display:grid;gap:3px}html[data-design] body #p-apt .plRec li b:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:600!important}html[data-design] body #p-apt .plRec li b i:not(#_):not(#__):not(#___){font-style:normal;color:#C8421E!important;font-size:15px!important}html[data-design] body #p-apt .plRec li small:not(#_):not(#__):not(#___){font-size:14px!important;font-weight:400!important;color:#5B6472!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
