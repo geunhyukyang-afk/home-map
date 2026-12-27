@@ -2,6 +2,8 @@ name: 데이트 사진과 영상 수집
 on:
   schedule:
     - cron: '23 18 * * *'
+    # 관광공사 서버에 닿지 않은 날을 위해 사진만 몇 번 더 본다. 이미 받았으면 바로 끝난다.
+    - cron: '23 0,6,12 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -37,6 +39,7 @@ jobs:
           done
           exit 1
   clips:
+    if: github.event_name != 'schedule' || github.event.schedule == '23 18 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

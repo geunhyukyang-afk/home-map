@@ -1,6 +1,6 @@
 """한국관광공사 국문 관광정보(data.go.kr 15101578)에서 사진이 있는 밥집, 카페, 나들이 곳만 모은다.
 사진은 그 장소의 자료에 붙은 것만 쓰고, 공공누리 1유형과 3유형이 아니면 버린다. 하나라도 어긋나면 앞의 자료를 그대로 둔다."""
-import json,math,os,re,shutil,sys,urllib.error,urllib.parse,urllib.request
+import json,math,os,re,shutil,time,urllib.error,urllib.parse,urllib.request
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 
@@ -27,15 +27,19 @@ def row(x):
     if kind=='food' and (x.get('cat3')==CAFE[0] or str(x.get('lclsSystm2') or '').startswith(CAFE[1])):kind='cafe'
     return [int(x['contentid']),name[:60],round(lat,5),round(lng,5),kind,right,pic]
 
-def ask(key,kind,page):
+def ask(key,kind,page,tries=3):
     q=dict(serviceKey=key,MobileOS='ETC',MobileApp='uriteo',_type='json',arrange='Q',contentTypeId=kind,numOfRows=ROWS,pageNo=page)
-    try:
-        with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=60) as r:doc=json.loads(r.read())
-    # 오류 글에는 열쇠가 든 주소가 섞일 수 있어 번호와 종류만 남긴다.
-    except urllib.error.HTTPError as e:
-        if e.code in(401,403):raise PermissionError('활용신청이 필요하거나 아직 열리지 않음') from None
-        raise RuntimeError(f'관광 자료 {e.code}') from None
-    except (OSError,ValueError) as e:raise RuntimeError('관광 자료 '+type(e).__name__) from None
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(API+'?'+urllib.parse.urlencode(q),timeout=30) as r:doc=json.loads(r.read());break
+        # 오류 글에는 열쇠가 든 주소가 섞일 수 있어 번호와 종류만 남긴다.
+        except urllib.error.HTTPError as e:
+            if e.code in(401,403):raise PermissionError('활용신청이 필요하거나 아직 열리지 않음') from None
+            why=str(e.code)
+        except (OSError,ValueError) as e:why=type(e).__name__+' '+type(getattr(e,'reason',None)).__name__
+        # 깃허브의 어떤 컴퓨터에서는 이 서버에 닿지 않는다. 몇 번 묻고 안 되면 다음 차례의 다른 컴퓨터에 맡긴다.
+        if i==tries-1:raise (ConnectionError if 'Timeout' in why or 'URLError' in why else RuntimeError)('관광 자료 '+why)
+        time.sleep(5*(i+1))
     try:
         head,body=doc['response']['header'],doc['response']['body']
         if head['resultCode']!='0000':raise RuntimeError('관광 자료 응답 '+str(head['resultCode'])[:8])
@@ -82,7 +86,7 @@ def main():
     if not key:return print('열쇠가 없어 건너뜀')
     if fresh():return print('받은 지 엿새가 안 되어 건너뜀')
     try:rows,seen=collect(key)
-    except PermissionError as e:return print('::notice::관광 자료:',e)
+    except (PermissionError,ConnectionError) as e:return print('::warning::이번에는 받지 못함, 앞의 자료를 그대로 둠:',e)
     save(rows);print('살펴본 곳',seen,'· 사진을 쓸 수 있는 곳',len(rows))
 
 if __name__=='__main__':main()
