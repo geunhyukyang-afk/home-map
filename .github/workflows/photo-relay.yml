@@ -5,7 +5,7 @@ on:
     paths: ['worker/photos/**','.github/workflows/photo-relay.yml']
   workflow_dispatch:
     inputs:
-      look: {description: '실제 가게로 사진이 얼마나 나오는지 세기', type: boolean, default: false}
+      look: {description: '실제 가게로 사진이 얼마나 나오는지 세기 (few는 5곳만)', type: choice, options: ['', few, all], default: ''}
 permissions:
   contents: read
 concurrency:
@@ -57,5 +57,5 @@ jobs:
           echo "공개돼도 되는 주소: $URL"
           echo "URL=$URL" >> "$GITHUB_ENV"
       - name: 실제 가게로 세어 보기
-        if: inputs.look
-        run: node worker/photos/look.mjs "$URL"
+        if: inputs.look != ''
+        run: node worker/photos/look.mjs "$URL" "${{ inputs.look }}"
