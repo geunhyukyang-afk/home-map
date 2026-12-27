@@ -36,7 +36,12 @@
   const NOTKIND = /공연장|연극극장|도서관|문화원|교육|학원|상담|복지/;
   // 여는 시간을 모르는 곳은 늘 드나드는 바깥 자리만 저녁(6시 넘어서까지)에 넣는다. 그것도 밤 10시까지만.
   const OUTSIDE = /공원|거리|광장|한강|호수|해변|해수욕장|산책|둘레길|야경|전망|하천|천$|길$/, DUSK = 18 * 60, LATE = 22 * 60;
+  // 비나 눈이 오는 날 먼저 고를 실내. 이름이나 갈래에 적힌 것만 실내로 친다.
+  const INSIDE = /박물관|미술관|뮤지엄|갤러리|전시|아쿠아|수족관|영화|시네마|CGV|메가박스|백화점|쇼핑|아울렛|몰$|서점|책방|문고|기념관|과학관|역사관|문학관|체험관|홍보관|실내|공방|방탈출|보드게임|보드카페|만화|볼링|찜질|스파$|스파,|어드벤처/;
+  const inside = p => !!p && (p.show === true || INSIDE.test(p.name || '') || INSIDE.test(p.cat || '')) && !/공원|광장|거리|터$/.test(p.name || '');
   const dark = (p, end) => !(p.open && (p.open.h || p.open.m)) && end > (OUTSIDE.test(p.name || '') || (p.open && p.open.always) ? LATE : DUSK);
+  // 하루를 통째로 쓰고 입장료가 큰 놀이공원은 한 시간짜리 자리에 넣지 않는다. 찜해 둔 곳이면 넣는다.
+  const BIG = /놀이공원|테마파크|워터파크|어드벤처|에버랜드|서울랜드|이월드|캐리비안|경주월드|^롯데월드$|^부산 ?롯데월드$/;
   const fun = p => !NOTGO.test(p.name || '') && !NOTKIND.test(p.cat || '');
   // 밤 10시를 넘겨 머무는데 여는지 모르는 가게와, 자정 가까이 버스와 지하철로 돌아가는 길은 확인하라고 적는다.
   const unsure = q => q.end > LATE && q.open !== true && !OUTSIDE.test((q.x && q.x.name) || ''), lastRide = f => f.back.way === 'transit' && f.home > 23 * 60 + 30;
@@ -122,7 +127,7 @@
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = o.moved || ways(o, n), adult = o.adult === true, turn = o.turn || 0;
-    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !((k === 'play' || k === 'night') && !fun(p)) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !(k === 'play' && !p.love && BIG.test(p.name || '')) && !((k === 'play' || k === 'night') && !fun(p)) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const sure0 = p => Array.isArray(p.free) && p.free.includes(day) ? 0 : p.fee || 0;
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
@@ -140,6 +145,8 @@
         let t = five(now + h.min);
         if (k === 'dinner') t = Math.max(t, Math.min(DINNER, start >= 14 * 60 ? DINNER : 24 * 60), five(fed + GAP));
         const open = openAt(p, t, stay, day, o.holiday, o.month);
+        const out = o.wet === true && c === 'date' && !inside(p);
+        if (out && k === 'night') continue;
         if (open === false || (c === 'date' && dark(p, t + stay)) || (k === 'late' && open == null && t + stay > LATE)) continue;
         // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
         if (c === 'date' && (sure0(p) > Math.max(0, purse) || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
@@ -148,7 +155,7 @@
         // 찜해 둔 곳, 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
         const fit = cost ? cost.hi > cap * n ? 200 : 0 : c === 'food' && S[k] === 'left' ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
@@ -217,7 +224,7 @@
     if (!hi) return '0원';
     if (lo === hi) return comma(hi) + '원';
     const a = Math.floor(lo / 1000) * 1000, b = Math.ceil(hi / 1000) * 1000;
-    return b <= 50000 ? comma(a) + '~' + comma(b) + '원' : man(a) + '~' + man(b) + ' 원';
+    return b < 1000000 ? comma(a) + '~' + comma(b) + '원' : man(a) + '~' + man(b) + ' 원';
   }
   // 한 줄 말. 화면은 이 말만 쓴다.
   function say(c) {
@@ -433,5 +440,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
+  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
 });
