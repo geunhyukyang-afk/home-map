@@ -83,17 +83,17 @@ test('직장 자리: 상대가 돈·직장 보이기를 끄면 핀·출근길·�
   A.ok(html.includes('body #p-apt .mapResults .goPin{position:relative;z-index:7}'));
 });
 
-test('공개 안내 띠: 지도와 마이정보 상단에 1탭 [상대에게 보이기] · 상대가 안 켰으면 정직하게 한 줄', () => {
+test('공개 안내 띠: 마이에 1탭 [상대에게 보이기] · 상대가 안 켰으면 정직하게 한 줄', () => {
   const f = blockFrom('function shareNote(){', '// 지도 시트 기본 카드');
   A.ok(f.includes('내 직장과 소득은 상대에게 안 보여요'));
   A.ok(f.includes('data-shk="inc" data-on="1" data-shareone="1"'));
   A.ok(f.includes('>보이기</button>'));
   A.ok(f.includes("를 켜지 않았어요"));
   A.ok(f.includes("shOf(me,'inc')") && f.includes("shOf(p,'inc')"));
-  // 지도 화면(mapResults)과 마이정보 상단에 붙었다
-  A.ok(html.includes("return '<section class=\"mapResults\">'+head+shareNote()"));
-  A.ok(html.includes('+shareNote()+(one?\'\':areaSheetBody(L,sd,areas))'));
-  A.ok(html.includes('return `${shareNote()}${hub()}${setupHTML(det,!cl.length)}${tasteHTML()}'));
+  // 마이에 붙었다
+  // 지도에서는 되풀이해 보이지 않는다. 마이에서 한 번만 알린다(105.700).
+  A.equal(html.split('shareNote()').length-1,2);
+  A.ok(html.includes('return `${hub()}${shareNote()}${setupHTML(det,!cl.length)}${tasteHTML()}'));
   // 1탭 누르면 저장 후 안내·다시 그린다
   A.ok(html.includes("b.dataset.shareone?'상대에게 보여요."));
   A.ok(html.includes('if(b.dataset.shareone)rq()'));
@@ -105,7 +105,7 @@ test('지도 시트: 중복 지역 버튼을 접고 추천 매물 카드를 기�
   A.ok(html.includes("try{r=mapChoices(L,'rec')}"));
   A.ok(html.includes('const codes=sd?Object.keys(NAT?.d[sd]?.sg||{}):null'));
   A.ok(html.includes("h+='<div class=\"mapRecHead\"><b>'+ourW()+' 조건 추천</b>"));
-  A.ok(html.includes('<details class="areaFold" data-k="map-areas"><summary><span>지역 목록 ▾</span>'));
+  A.ok(html.includes('<details class="areaFold" data-k="map-areas"><summary><span>지역 목록</span>'));
   A.ok(html.includes("if(houseMode==='all')return areaMap(L);"));
   A.ok(html.includes('function areaMap(L){'));
   // 기본 시트 문구: 실거래 있는 단지
