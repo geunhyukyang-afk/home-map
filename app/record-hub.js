@@ -13,7 +13,7 @@
     { id: 'apt', name: '임장 아파트', color: '#E8552F', kind: 'home' },
     { id: 'estate', name: '부동산', color: '#243048', kind: 'home' },
     { id: 'food', name: '데이트·맛집', color: '#E11D48', kind: 'food' },
-    { id: 'must', name: '꼭 가야돼!', color: '#D97706', kind: 'food' }
+    { id: 'must', name: '가고 싶은 곳', color: '#D97706', kind: 'food' }
   ];
   const LEGACY = { id: 'etc', name: '기타', color: '#64748B', kind: 'food' };
   const PALETTE = ['#E8552F', '#243048', '#E11D48', '#D97706', '#059669', '#2563EB', '#7C3AED', '#64748B'];
@@ -660,7 +660,7 @@
     return list.length ? list[list.length - 1] : null;
   }
 
-  // ── v105.588 상세 창: 세게 문장 1줄(첫 방문 / 두 번째 방문, 또 왔어 / N번째 방문, 이젠 우리 단골집) ──
+  // ── v105.588 상세 창: 세게 문장 1줄(첫 방문 / 두 번째 방문 / N번째 방문) ──
   const KO_ORD_ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
   const KO_ORD_TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
   function koOrdinal(n) {
@@ -677,8 +677,8 @@
     const t = Math.floor(+total || 0);
     if (t <= 0) return '';
     if (t === 1) return '첫 방문';
-    if (t === 2) return '두 번째 방문, 또 왔어';
-    return koOrdinal(t) + ' 번째 방문, 이젠 우리 단골집';
+    if (t === 2) return '두 번째 방문';
+    return koOrdinal(t) + ' 번째 방문';
   }
   // WMO 날씨 번호 → 맑음(clear)·흐림(cloudy)·비(rain)·눈(snow). 모르는 값은 지어내지 않고 빈 값.
   function weatherKind(code) {
@@ -692,7 +692,6 @@
     return '';
   }
   const WEATHER_NAME = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈' };
-  const WEATHER_PHRASE = { clear: '맑았어', cloudy: '흐렸어', rain: '비가 왔어', snow: '눈이 왔어' };
   function weatherName(kind) { return WEATHER_NAME[kind] || ''; }
   // Open-Meteo daily 응답에서 날짜 하나를 { c, t }로. 그날 값이 없거나 모르는 번호면 null(지어내지 않음).
   function weatherFromDaily(daily, day) {
@@ -709,17 +708,17 @@
     return { c, t: t != null ? Math.round(t) : null };
   }
   // 첫 방문일 + 그날 날씨 한 문장. 날짜가 없으면 빈 값. 날씨가 없으면 날짜만(가짜 날씨 0건).
-  // 예: '4월 12일 처음 왔고, 그날은 맑았어 · 18°' / '4월 12일 처음 왔어'
+  // 예: '4월 12일 첫 방문 · 맑음 18°' / '4월 12일 첫 방문'
   function firstVisitLine(firstAt, weather, now) {
     const at = +firstAt || 0;
     if (!(at > 0)) return '';
     const day = kstDate(at), p = day.split('-').map(Number);
     const head = (p[0] < +kstDate(now || at).slice(0, 4) ? p[0] + '년 ' : '') + p[1] + '월 ' + p[2] + '일';
     const w = weather && typeof weather === 'object' ? weather[day] : null;
-    const kind = w && WEATHER_PHRASE[w.c] ? w.c : '';
-    if (!kind) return head + ' 처음 왔어';
+    const kind = w && WEATHER_NAME[w.c] ? w.c : '';
+    if (!kind) return head + ' 첫 방문';
     const t = w.t != null && Number.isFinite(+w.t) ? Math.round(+w.t) : null;
-    return head + ' 처음 왔고, 그날은 ' + WEATHER_PHRASE[kind] + (t != null ? ' · ' + t + '°' : '');
+    return head + ' 첫 방문 · ' + WEATHER_NAME[kind] + (t != null ? ' ' + t + '°' : '');
   }
   // 기록의 동네 이름: 주소(area·pa)에서 읍·면·동 → 없으면 시·군·구. 없으면 빈 값(동네 순번 숨김).
   function areaNameOf(rec) {

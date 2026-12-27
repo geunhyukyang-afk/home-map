@@ -10,7 +10,7 @@ test('기본 폴더 4개: 이름·색깔·종류', () => {
     ['apt', '임장 아파트', '#E8552F', 'home'],
     ['estate', '부동산', '#243048', 'home'],
     ['food', '데이트·맛집', '#E11D48', 'food'],
-    ['must', '꼭 가야돼!', '#D97706', 'food'],
+    ['must', '가고 싶은 곳', '#D97706', 'food'],
   ]);
   A.equal(RH.folderInfo('apt').color, '#E8552F');
   A.equal(RH.folderInfo('없는폴더').id, 'etc');
