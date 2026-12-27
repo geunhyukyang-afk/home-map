@@ -4075,7 +4075,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.717.c9e787e33690';
+  const installed='v105.718.63ffa2f811d4';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -9238,7 +9238,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.717';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.718';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16545,13 +16545,22 @@ const usCan=()=>!!(me&&db&&canWrite&&window.hcNoteWriter?.(me));
 const usHomes=()=>{const own=new Set(APT.map(a=>a.id));return [...APT,...Object.values(NATL).flatMap(L=>Array.isArray(L)?L:[]).filter(e=>e.exact&&e.identity&&e.tr?.length&&!own.has(e.id))]};
 const usHome=id=>APT.find(a=>a.id===id)||usHomes().find(a=>a.id===id)||null;
 const usFile=sg=>Object.values(NAT?.d||{}).find(r=>Object.hasOwn(r.sg||{},sg))?.f??null;
+// 주제를 직접 고르지 않았는데 가게를 고르면 맛집·데이트로 바꿔 별점이 바로 보이게 한다.
+const RH_SHOP=/^음식점|^카페|> ?카페/,usShopType=(d,shop)=>{if(shop&&d.fd==='mem'&&!d.tyPick&&!d.edit)d.fd='food'};
+// 적기 전에 먼저 보이는 곳: 맛집과 추억은 내가 짠 코스와 찜한 가게, 임장은 찜한 집.
+function usQuick(){
+ const M=new Map();for(const {c,x} of dcMine()||[])if(x?.id&&x.lat!=null&&!M.has(x.id))M.set(x.id,{id:x.id,n:x.name,s:(DCK[c]||'')+' · 내 코스',x});
+ for(const o of plLoves().slice(0,12))if(!M.has(o.id))M.set(o.id,{id:o.id,n:PLSEEN.get(o.id)?.name||o.q,s:[DCK[o.c]||'',plWho(o)||'찜'].filter(Boolean).join(' · ')});
+ return [...M.values()].slice(0,8)
+}
 function usRows(){
  const d=usDraft(),q=d.q.trim(),homes=(q.length>1?usHomes().filter(a=>(a.n+' '+(a.rg||'')).includes(q)).slice(0,4):q?[]:pickedIds().map(id=>APT.find(a=>a.id===id)).filter(Boolean).slice(0,6));
  const row=(k,b,s)=>'<button type="button" '+k+'><b>'+esc(b)+'</b><small>'+esc(s)+'</small></button>';
- const L=[row('data-plpick','지도에서 직접 선택','이름 없는 곳도 괜찮아요'),...(d.here&&!q?[]:homes.map(a=>row('data-us-home="'+esc(a.id)+'"',a.n,rgT(a))))],R=d.rows;
+ const quick=!q&&!d.here&&rhTypeNow(d)!=='home'?usQuick():[],H=d.here&&!q||quick.length?[]:homes;
+ const L=[row('data-plpick','지도에서 직접 선택','이름 없는 곳도 괜찮아요'),...(quick.length?['<p class="usSec">찜한 곳과 내 코스</p>',...quick.map(o=>row('data-us-love="'+esc(o.id)+'"',o.n,o.s))]:q.length<2&&H.length?['<p class="usSec">찜한 집</p>']:[]),...H.map(a=>row('data-us-home="'+esc(a.id)+'"',a.n,rgT(a)))],R=d.rows;
  if(q.length>1&&R)L.push(...(R.A||[]).map((x,i)=>row('data-plpick="'+i+'"',x.n,(x.town?'동네':'주소')+' · 지도에서 위치 확인')));
  if((q.length>1||d.here)&&R)L.push(...(R.L||[]).map((x,i)=>row('data-us-place="'+i+'"',x.n,x.a)));
- const say=q.length<2&&!d.here?(homes.length?'찜한 집':''):!R?'찾는 중이에요':R.fail?'카카오 장소 검색에 연결하지 못했어요. 아래 링크 붙여넣기로 이어서 저장할 수 있어요.':L.length<2?'검색 결과가 없어요. 지도에서 직접 선택해 보세요.':'';
+ const say=q.length<2&&!d.here?'':!R?'찾는 중이에요':R.fail?'카카오 장소 검색에 연결하지 못했어요. 아래 링크 붙여넣기로 이어서 저장할 수 있어요.':L.length<2?'검색 결과가 없어요. 지도에서 직접 선택해 보세요.':'';
  return (say?'<p role="status">'+say+'</p>':'')+L.join('')
 }
 // 다른 커플이 읽을 자리가 서버에 아직 없다. 생기기 전에는 공개라고 보이는 것을 모두 접어 둔다.
@@ -18055,7 +18064,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-us-find')){d.find=!d.find;d.q='';d.rows=null;usDraw(d.find&&matchMedia('(pointer:fine)').matches?'usQ':'');return}
  // 기록 하나에는 장소를 한 곳만 붙인다.
  if(b.dataset.usHome){const a=usHome(b.dataset.usHome);if(!a)return;d.home={id:a.id,n:a.n,sg:String(a.sg||'')};d.place=null;d.alias=''}
- else if(b.dataset.usPlace){const x=d.rows?.L?.[+b.dataset.usPlace];if(!x)return;d.place={...x,ps:x.ps||'kakao'};d.alias=usNameAuto(d.place);d.home=null}
+ else if(b.dataset.usPlace){const x=d.rows?.L?.[+b.dataset.usPlace];if(!x)return;d.place={...x,ps:x.ps||'kakao'};d.alias=usNameAuto(d.place);d.home=null;usShopType(d,RH_SHOP.test(x.cat||''))}
  if(k==='home')d.home=null;else if(k==='lk')d.lk='';else if(k==='place'){d.place=null;d.alias=''}else if(k)d.pics.splice(+k.slice(1),1);
  d.err='';if(!k){d.find=false;d.q='';d.rows=null}
  usDraw(b.dataset.usPlace?'usAlias':'')
@@ -18163,7 +18172,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rhvis!=null){const d=usDraft();if(d.busy)return;d.vis=t.dataset.rhvis==='public'?'public':'private';usDraw();return}
   if(t.dataset.rhtype!=null){const d=usDraft();if(d.busy)return;const ty=t.dataset.rhtype;
   const fd=ty==='mem'?'mem':ty==='home'?(rhKindOf(d.fd)==='home'?d.fd:'apt'):(d.fd&&d.fd!=='mem'&&rhKindOf(d.fd)==='food'?d.fd:'food');
-  d.fd=fd;if(ty==='mem'){d.rt=0;d.rv={};d.more=false}usDraw();return}
+  d.fd=fd;d.tyPick=true;if(ty==='mem'){d.rt=0;d.rv={};d.more=false}usDraw();return}
  if(t.dataset.rhad!=null){const d=usDraft();if(d.busy)return;d.ad=t.dataset.rhad==='1';usDraw();return}
  if(t.dataset.rhqkw!=null){if(RHKWLONG){RHKWLONG=false;return}const d=usDraft();if(d.busy)return;const k=t.dataset.rhqkw,cur=d.kw||[],nx=RH.toggleKw?RH.toggleKw(cur,k):cur.slice();d.kw=nx;d.kwOpen=true;usDraw();return}
  if(t.hasAttribute('data-rhcancel')){if(USD?.edit){usUnsend(USD);usDrop(USD)}USD=null;RHEDIT='';renderApt();return}
@@ -19718,6 +19727,13 @@ document.addEventListener('click',async e=>{
  if(D.cpmap){const c=rhRec(D.cpmap)||OPENV?.S.list.concat(OPENV.S.fol).find(p=>p.id===D.cpmap);if(c){b.disabled=true;await cpMap(c);b.disabled=false}return}
  if(D.dcmap!=null){mapCourse(dCourse(),D.dcmap===''?null:+D.dcmap,(dHere().src==='geo'?'내 주변':dHere().name)+' 코스');return}
  if('plpick' in D){const d=usDraft();if(d.busy)return;const A=D.plpick&&d.rows?.A?.[+D.plpick];plOpen({title:'위치 선택',...(A?{ll:A.ll,q:''}:{}),done:x=>{if(USD!==d)return;plPut(d,x);usDraw(x.point?'usAlias':'')}})}
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-us-love]');if(!b)return;const d=usDraft(),id=b.dataset.usLove;if(d.busy||b.disabled)return;
+ let x=(dcMine()||[]).map(k=>k.x).find(x=>x?.id===id&&x.lat!=null);
+ if(!x){b.disabled=true;[x]=await plLoveAll(plLoves().filter(o=>o.id===id));b.disabled=false}
+ if(USD!==d||d.busy)return;if(!x){toast('지금은 이곳을 찾지 못했어요. 이름으로 찾아 주세요.');return}
+ plPut(d,x);d.touched=true;usShopType(d,/^(food|cafe)$/.test(x.group)||RH_SHOP.test(x.cat||''));usDraw('usAlias')
 });
 // 고른 곳을 기록의 장소로 붙인다.
 // 가게 이름은 저절로 남기지 않는다. 한 번 '가게 이름 그대로'를 누른 사람만 다음 기록부터 그 이름이 적힌 채로 열린다.
@@ -29808,6 +29824,8 @@ html[data-design] body .rhFold:not(#_):not(#__):not(#___){align-items:center;bor
 html[data-design] body .rhFoldGo:not(#_):not(#__):not(#___){border:0!important;border-radius:0!important;padding:0!important;min-height:54px}
 html[data-design] body .rhFoldMap:not(#_):not(#__):not(#___){border:0!important;background:none!important;padding:0 0 0 12px!important;color:#243048!important;font-weight:600}
 html[data-design] body .rhFoldSec~.rhCard2:not(#_):not(#__):not(#___){border:0!important;padding:0!important;margin:32px 0 0!important;border-radius:0!important}
+html[data-design] body #usf .usWhereH:not(#_):not(#__):not(#___){margin-bottom:16px!important}
+html[data-design] body .usFind .usSec:not(#_):not(#__):not(#___){margin:16px 0 4px!important;font-size:14px;font-weight:600;color:#667085}
 /* 비교표: 값은 한 줄에 */
 @media(max-width:520px){html[data-design] body #p-apt .vst tbody tr:first-child>td:not(#_):not(#__):not(#___){font-size:15px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:-.03em}}
 /* 순위와 리포트: 고르는 줄은 짧게, 값은 오른쪽 끝에 */
