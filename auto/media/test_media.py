@@ -36,6 +36,8 @@ class Clips(unittest.TestCase):
     def test_first(self):
         rows=[[1,'먼 숲',37.56,127.0374,'date',1,'u'],[2,'가까운 숲',37.545,127.0374,'date',1,'u'],[3,'자르면 안 됨',37.545,127.0374,'date',3,'u'],[4,'밥집',37.545,127.0374,'food',1,'u'],[5,'부산',35.1,129.1,'date',1,'u']]
         self.assertEqual([r[0] for r in tour.first(rows)['서울숲']],[2,1])
+    def test_towns(self):
+        self.assertEqual(tour.towns([[128611,'서울숲',37.5,127,'date',1,'u']]),{'서울숲':['서울숲',1,'u']})
     def test_daily_limit_and_order(self):
         now=10**9;out,done,_=clips.update({},self.ALL,'k',now,lambda k,n:[['a'*11,n,'']]);self.assertEqual((done,len(out)),(90,90))
         out,done,_=clips.update(out,self.ALL,'k',now+86400,lambda k,n:[]);self.assertEqual((done,len(out)),(90,180))

@@ -8,6 +8,8 @@
 // 유료 사용을 켜지 않았으므로 넘으면 답이 오지 않을 뿐 돈은 들지 않는다. 답이 없으면 화면이 직선거리로 대신하고, 실제 경로가 아니라고 밝힌다.
 (root=>{
  const KEEP=30*60000,CAP=150,CAPCAR=450,HOST='https://apis-navi.kakaomobility.com/v1/';
+ // 공개돼도 되는 주소. 우리 앱 주소에서 온 물음만 받고, 위치도 답도 남기지 않는다(worker/route).
+ if(root.ROUTE_HOST===undefined&&typeof root.document!=='undefined')root.ROUTE_HOST='https://izip-route.geunhyukyang.workers.dev';
  const seen=new Map(),line=[];let running=0;
  const kst=t=>new Date(t+32400000);
  // 다가오는 평일의 그 시각에 출발한다고 묻는다. 물을 때마다 달라지지 않게 날과 시각을 정해 둔다.
