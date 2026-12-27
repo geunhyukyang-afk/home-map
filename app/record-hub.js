@@ -592,13 +592,30 @@
     }
     return out.sort((a, b) => (+b.at || 0) - (+a.at || 0));
   }
+  // v105.584 다녀간 곳 표시: 공개 범위와 상관없이 실제 기록 중 장소 번호가 같거나 이름이 같은 기록을 찾는다(가장 최근 것).
+  function visitedPlace(records, place) {
+    const p = place || {};
+    const pid = /^\d{3,15}$/.test(String(p.id || '')) ? String(p.id) : '';
+    const pn = normPlaceName(p.name || p.n || '');
+    if (!pid && !pn) return null;
+    let hit = null;
+    for (const r of (records || [])) {
+      if (!r) continue;
+      const rid = /^\d{3,15}$/.test(String(r.place || '')) ? String(r.place) : '';
+      const rn = normPlaceName(str(r.pn) || str(r.alias));
+      if ((pid && rid && rid === pid) || (pn && rn && rn === pn)) {
+        if (!hit || (+r.at || 0) > (+hit.at || 0)) hit = r;
+      }
+    }
+    return hit;
+  }
 
   return {
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, nearFromKakao, nearSort, nearMerge, nearKakaoUrl, crowMeters,
-    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews,
+    KW_MAX, QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
