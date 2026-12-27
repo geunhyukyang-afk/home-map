@@ -24,7 +24,7 @@
   const LOW = /저소득|수급|차상위|생계|긴급복지|명절위문|취약/;
   // 본인이 고를 때만 보이는 상황. 민감할 수 있어 저장하지 않는다.
   const LIVES = [['p', '임신·출산'], ['3', '다자녀'], ['u', '대학생'], ['j', '구직 중'], ['o', '한부모'], ['m', '다문화'], ['d', '장애'], ['v', '보훈'], ['s', '질환']];
-  const NAMED = Object.fromEntries([...LIVES, ['b', '출산·입양'], ['k', '초중고 학생'], ['w', '직장인'], ['f', '농어업인'], ['h', '무주택'], ['1', '혼자 사는 집'], ['r', '새로 전입'], ['x', '3대가 사는 집'], ['n', '북한이탈주민']]);
+  const NAMED = Object.fromEntries([...LIVES, ['j', '일자리를 찾을 때'], ['w', '직장인만'], ['h', '집이 없을 때'], ['1', '혼자 살 때'], ['r', '이사 왔을 때']]);
   // 흔한 조건은 숨기지 않고 "확인할 것"으로 적는다. 나머지는 그 상황을 고른 사람에게만 보인다.
   const COMMON = 'wh1rj';
 
@@ -51,14 +51,14 @@
     if (r[6] && !(me.sgg && (r[6] === me.sgg || me.sgg.startsWith(r[6] + ' ')))) return null;
     const ask = [];
     if (r[8] || r[9]) {
-      if (me.lo == null) ask.push('나이');
+      if (me.lo == null) ask.push('나이 확인');
       else if (me.hi < (r[8] || 0) || r[9] && me.lo > r[9]) return null;
-      else if (me.lo < (r[8] || 0) || r[9] && me.hi > r[9]) ask.push('나이');
+      else if (me.lo < (r[8] || 0) || r[9] && me.hi > r[9]) ask.push('나이 확인');
     }
     const old = /(20\d\d)년/.exec(r[1]); if (old && old[1] < today.slice(0, 4)) return null;   // 지난해 공고
     if (!r[10] && !r[11]) { const said = SAID.filter(s => s[0].test(r[1])).map(s => s[1]); if (said.length && !said.some(k => k === 'E' ? me.lo == null || me.hi >= 60 : (me.lives || []).includes(k))) return null; }
     for (const need of [r[10], r[11]]) { const g = group(need, me.lives || []); if (!g.ok) return null; ask.push(...g.ask.map(k => NAMED[k])); }
-    const low = LOW.test(r[1]) || r[12] === '1'; if (r[12] || low) ask.push('소득');
+    const low = LOW.test(r[1]) || r[12] === '1'; if (r[12] || low) ask.push('소득 기준 있음');
     const end = until(r[5]);
     return { r, ask, end, over: !!end && end < today, topic: topic(r), near: !!r[6], low };
   }
@@ -85,25 +85,25 @@
   const S = { sido: '', sgg: '', age: '', lives: [], topic: '', q: '', n: FIRST, more: false, touched: false };
   const day = s => s.slice(5).replace('-', '.');
   function cardHTML(x) {
-    const r = x.r, when = x.over ? '접수 끝 · ' + x.end.slice(0, 4) + '.' + day(x.end) : x.end ? day(x.end) + '까지' : /상시|연중|수시/.test(r[5]) ? '상시' : '';
-    return `<details class="pkIt"><summary><span><b>${esc(r[1])}</b><small>${esc([x.near ? r[6] : x.local ? S.sido : '', when, x.ask.length ? [...new Set(x.ask)].join('·') + ' 확인' : ''].filter(Boolean).join(' · '))}</small></span></summary><div>
-    ${r[4] ? `<p><b>받는 것</b>${lines(r[4])}</p>` : r[2] ? `<p>${esc(r[2])}</p>` : ''}${r[3] ? `<p><b>대상</b>${lines(r[3])}</p>` : ''}${r[5] ? `<p><b>기한</b>${lines(r[5])}</p>` : ''}
+    const r = x.r, lend = /대출|융자|모기지/.test(r[1]) && !/이자|보증료/.test(r[1]), when = x.over ? '접수 끝 · ' + x.end.slice(0, 4) + '.' + day(x.end) : x.end ? day(x.end) + '까지' : /상시|연중|수시/.test(r[5]) ? '상시' : '';
+    return `<details class="pkIt"><summary><span><b>${esc(r[1])}</b>${r[2] && r[2] !== r[1] ? `<i>${esc(r[2])}</i>` : ''}<small>${esc([lend ? '빌리는 돈' : '', x.near ? r[6] : x.local ? S.sido : '', when, x.ask.length ? [...new Set(x.ask)].join(' · ') : ''].filter(Boolean).join(' · '))}</small></span></summary><div>
+    ${r[4] ? `<p><b>${lend ? '빌리는 조건' : '받는 것'}</b>${lines(r[4])}</p>` : r[2] ? `<p>${esc(r[2])}</p>` : ''}${r[3] ? `<p><b>대상</b>${lines(r[3])}</p>` : ''}${r[5] ? `<p><b>기한</b>${lines(r[5])}</p>` : ''}
     <a href="${link(r)}" target="_blank" rel="noopener">정부24에서 신청 방법 보기</a></div></details>`;
   }
   function listHTML(L, asOf) {
     const T = [...TOPICS.map(t => t[0]), '그 밖'].filter(t => L.some(x => x.topic === t));
     const V = search(S.topic ? L.filter(x => x.topic === S.topic) : L, S.q);
-    return `<p class="pkN">받을 수도 있는 혜택 <b>${L.filter(x => !x.over).length.toLocaleString('ko-KR')}개</b></p>
+    return `<p class="pkN"><b>먼저 볼 혜택</b><small>행정안전부 ${esc(String(asOf || '').replace(/-/g, '.'))} 기준 · 모두 ${L.filter(x => !x.over).length.toLocaleString('ko-KR')}개</small></p>
     <div class="pkCh" role="group" aria-label="주제">${['', ...T].map(t => `<button type="button" data-pk-t="${esc(t)}" aria-pressed="${t === S.topic}">${esc(t || '전체')}</button>`).join('')}</div>
     ${V.slice(0, S.n).map(cardHTML).join('') || '<p class="pkE">맞는 혜택이 없어요.</p>'}
     ${V.length > S.n ? `<button type="button" class="pkM" data-pk-more>더 보기</button>` : ''}
-    <p class="pkS">행정안전부 공공서비스 정보 · ${esc(String(asOf || '').replace(/-/g, '.'))} 기준. 예상이라 실제 대상은 정부24에서 확인해 주세요.</p>`;
+    <p class="pkS">예상이에요. 실제 대상과 금액은 정부24에서 확인해 주세요.</p>`;
   }
   const CSS = `.gvB{margin:20px 0 28px;white-space:normal;font-weight:400;color:#111827}.gvB h3{font-size:18px;font-weight:700;color:#111827;margin:0 0 12px}.gvB select,.gvB input{font:inherit;font-size:16px;height:46px;border:1px solid #dfe3e8;border-radius:12px;background:#fff;color:inherit;padding:0 12px;width:100%;box-sizing:border-box;min-width:0}
 .pkF{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pkF .w{grid-column:1/-1}.pkCh{display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0 4px}.pkCh button{font:inherit;font-size:15px;min-height:44px;border:0;background:none;padding:0;color:#667085}.pkCh button[aria-pressed=true]{color:#111827;font-weight:700;box-shadow:inset 0 -2px #111827}
-.pkL summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:#475467;cursor:pointer}.pkL .pkCh button[aria-pressed=true]{box-shadow:inset 0 -2px #111827}.pkN{font-size:15px;margin:14px 0 0}.pkN b{font-size:20px}
+.pkL summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:#475467;cursor:pointer}.pkL .pkCh button[aria-pressed=true]{box-shadow:inset 0 -2px #111827}.pkN{font-size:15px;margin:14px 0 0}.pkN b{display:block;font-size:17px;font-weight:700}.pkN small{display:block;font-size:13px;color:#667085;margin-top:2px}
 .gvB details{margin:0;padding:0;border:0}.pkIt{border-bottom:1px solid #eef0f3!important}.pkIt summary{list-style:none;padding:14px 0;min-height:44px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}.pkIt summary::-webkit-details-marker{display:none}.pkIt summary::after{content:"";flex:none;width:7px;height:7px;border:solid #98a2b3;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.pkIt[open] summary::after{transform:rotate(-135deg)}
-.pkIt summary b{display:block;font-size:16px;font-weight:600;color:#111827;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.pkIt small{display:block;font-size:13px;font-weight:400;color:#667085;margin-top:3px;word-break:keep-all}.pkIt div p{font-size:15px;color:#344054;line-height:1.6;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}.pkIt div p b{display:block;font-size:13px;color:#667085;font-weight:600}
+.pkIt summary b{display:block;font-size:16px;font-weight:600;color:#111827;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.pkIt summary i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:normal;font-weight:400;font-size:15px;line-height:1.45;color:#344054;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere}.pkIt small{display:block;font-size:13px;font-weight:400;color:#667085;margin-top:3px;word-break:keep-all}.pkIt div p{font-size:15px;color:#344054;line-height:1.6;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}.pkIt div p b{display:block;font-size:13px;color:#667085;font-weight:600}
 .pkIt a,.pkM{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;text-decoration:none;box-sizing:border-box;width:100%}.pkIt a{background:#111827;color:#fff;margin:4px 0 16px}.pkM{border:1px solid #dfe3e8;background:#fff;color:inherit;margin-top:14px}.pkE{font-size:15px;color:#667085;padding:18px 0}.pkS{font-size:13px;color:#667085;line-height:1.5;margin:14px 0 0;word-break:keep-all}`;
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
   function formHTML(sggs) {
@@ -130,7 +130,7 @@
       sggs = [...new Set((near || []).map(r => r[6]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
       // 앱은 "성남시 수정구"까지 알지만 자료는 시 단위다.
       if (S.sgg && !sggs.includes(S.sgg)) S.sgg = sggs.find(s => S.sgg.startsWith(s + ' ')) || '';
-      el.innerHTML = `<section class="gvB"><h3>우리 동네 혜택</h3>${formHTML(sggs)}
+      el.innerHTML = `<section class="gvB"><h3>정부·우리 동네 혜택</h3>${formHTML(sggs)}
       ${S.sido || S.age ? `<details class="pkL"${S.more ? ' open' : ''}><summary>내 상황 더하기, 찾기</summary><div class="pkCh" role="group" aria-label="내 상황">${LIVES.map(([k, t]) => `<button type="button" data-pk-l="${k}" aria-pressed="${S.lives.includes(k)}">${t}</button>`).join('')}</div><input type="search" data-pk="q" placeholder="월세, 이사, 결혼" aria-label="혜택 이름 찾기" value="${esc(S.q)}"></details>` : ''}
       ${bad ? '<p class="pkE">혜택을 불러오지 못했어요.</p>' : ''}<div data-pk-out aria-live="polite"></div></section>`;
       if (!bad) list();
