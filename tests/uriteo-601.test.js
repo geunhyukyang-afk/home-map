@@ -81,7 +81,7 @@ test('4. ＋키워드: 최대 10자·30개 · 빈값/중복 차단(기존 칩 �
   // 화면 연결
   A.ok(html.includes("store.get('hc-rh-kw'") && html.includes("store.set('hc-rh-kw',RHMYKW)") && html.includes("db?.doc('reckw/main').set"), '기기 저장 + 계정 동기화');
   A.ok(html.includes("db.doc('reckw/main').onSnapshot"));
-  A.ok(html.includes('data-rhkwopen') && html.includes('＋ 키워드') && html.includes('data-rhkwadd') && html.includes('id="usKw"'));
+  A.ok(html.includes('data-rhkwopen') && html.includes('＋ 직접 쓰기') && html.includes('data-rhkwadd') && html.includes('id="usKw"'));
   A.ok(html.includes('maxlength="10"') && html.includes('data-rhkwdel') && html.includes("[data-rhminekw]") && html.includes('RHKWTIMER'), '10자 입력 · ×·길게 눌러 빼기');
   A.ok(html.includes('if(r.dup)toast(\'이미 있어요\')'), '중복이면 기존 칩 선택 + 토스트');
   A.ok(html.includes('const mine=RHMYKW.filter') && html.includes('mine.map(myChip).join(\'\')+L.map(baseChip).join(\'\')'), '내 키워드가 먼저 1탭');
