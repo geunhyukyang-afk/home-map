@@ -20,12 +20,11 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   // 도 이름 단독 금지: 시군구가 없을 때 도 이름을 동네 이름처럼 쓰지 않는다
   A.equal(center.includes("name:mapSpot.sg?g[0]:mapSpot.sd"), false);
   A.equal(center.includes("name:p.sg?g[0]:p.sd"), false);
-  // 없으면 '어디서 만날까요? [내 위치] [동네 고르기]'
+  // 없으면 막지 않고 이름난 동네를 편다(근혁 님 2026-12-27 18:54)
   const dlg = cut('function dAreaDialog(at){', 'let DAREA_SD=');
   A.ok(html.includes('function dCard(){'));
-  A.ok(html.includes('data-dloc>내 위치</button><button type="button" class="dNo" data-darea>동네 고르기</button>'));
-  // 지도는 고르라고 막지 않는다(근혁 님 2026-12-27 18:54). 서울시청 둘레를 펴고 그 이름을 적는다
-  A.ok(html.includes("src:'start',name:'서울시청'"));
+  A.equal(cut('function dCard(){', 'function uriteoHome(){').includes('어디서 만날까요'), false);
+  A.ok(html.includes("src:'start',name:t[0]"));
   // 내 위치는 누를 때만 묻는다
   A.ok(html.includes("if(b.hasAttribute('data-dloc')){"));
   A.equal(dlg.includes('getCurrentPosition'), false, '동네 고르기는 위치를 묻지 않는다');
@@ -157,9 +156,9 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   // 데이트 홈 3덩어리: 우리 D+ · 동네 ▾ → 오늘 가 볼 곳 카드 1장 → + 기록 남기기
   const home = cut('function uriteoHome(){', 'function hcHome(){');
   const a = home.indexOf('class="uhHead"'), d = home.indexOf('data-uhrec'), c = home.indexOf('id="dToday"'), r = home.indexOf('dRows()'), e = home.indexOf('id="dRails"');
-  A.ok(a >= 0 && a < d && d < c && c < r && r < e, '동네와 남기기 → 코스 → 추억 → 이어지는 줄');
+  A.ok(a >= 0 && a < d && d < c && c < e && e < r, '동네와 남기기 → 코스 → 이어지는 줄 → 추억');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), '헤더의 동네 ▾');
-  A.ok(html.includes('<h2 class="uhD">오늘의 코스</h2>'));
+  A.ok(/오늘의 [^\n]*코스<\/h2>/.test(html));
 });
 
 test('판 번호: 두 파일이 같다', () => {

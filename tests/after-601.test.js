@@ -2,9 +2,9 @@
 const {test}=require('node:test'),A=require('node:assert/strict'),html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const RH={inKorea:(a,b)=>a>33&&a<39&&b>124&&b<132};
-const here=(near,sync)=>new Function('RHNEAR','rhCenterSync','RH','dSpot','dSpotLabel',cut('function dCenter(){','const dHere=')+'return dCenter()')(near,()=>sync,RH,()=>null,()=>'');
+const here=(near,sync)=>new Function('RHNEAR','rhCenterSync','RH','dSpot','dSpotLabel','dStart',cut('function dCenter(){','const dHere=')+'return dCenter()')(near,()=>sync,RH,()=>null,()=>'',()=>['이름난곳','','',[37.6,126.9]]);
 test('직장, 사는 곳, 지난 기록으로는 데이트 자리를 정하지 않는다',()=>{
-  for(const src of ['work','home','record','none'])A.equal(here({},{ll:[37.5,127],src,name:'가'}).ll,null,src);
+  for(const src of ['work','home','record','none']){const r=here({},{ll:[37.5,127],src,name:'가'});A.equal(r.src,'start',src);A.equal(r.name,'이름난곳');A.deepEqual(r.ll,[37.6,126.9])}
   A.equal(here({},{ll:[37.5,127],src:'area',name:'나구'}).name,'나구');
   const g=here({src:'geo',ll:[37.1,127.1]},{ll:[37.5,127],src:'area',name:'나구'});A.equal(g.src,'geo','내 위치를 누르면 앞서 고른 동네보다 먼저');A.deepEqual(g.ll,[37.1,127.1]);
 });
