@@ -24,7 +24,7 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   const dlg = cut('function dAreaDialog(){', 'let DAREA_SD=');
   A.ok(html.includes('function dCard(){'));
   // 105.637: 까닭 없는 관광지를 권하지 않고, 동네를 고르기 전에는 어디서 만날지만 묻는다(근혁 님 2026-12-27 21:32)
-  A.ok(cut('function dStartHTML(){', 'function dOneKeep(){').includes("' 순위')+'</h2>"), '고르기 전에는 이름난 동네의 순위를 편다(근혁 님 2026-12-28 07:09)');
+  A.ok(cut('function dRankHTML(){', 'function dOneKeep(){').includes("' 순위')+'</h2>"), '고르기 전에는 이름난 동네의 순위를 편다(근혁 님 2026-12-28 07:09)');
   A.ok(cut('function dLoad(){', 'const dClipKey=').includes("src==='start'"), '고르기 전에는 찾지 않는다');
   A.ok(html.includes("src:'start',name:t[0]"));
   // 내 위치는 누를 때만 묻는다
@@ -157,7 +157,7 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   // 데이트 홈 3덩어리: 우리 D+ · 동네 ▾ → 오늘 가 볼 곳 카드 1장 → + 기록 남기기
   const home = cut('function uriteoHome(){', 'function hcHome(){');
   const a = home.indexOf('class="uhHead"'), d = home.indexOf('data-uhrec'), c = home.indexOf('id="dToday"'), r = home.indexOf('dRows()'), e = home.indexOf('id="dRails"');
-  A.ok(a >= 0 && a < d && d < c && c < e && e < r, '동네와 남기기 → 코스 → 이어지는 줄 → 추억');
+  A.ok(a >= 0 && a < c && a < d && d < e && c < e && e < r, '동네 → 코스와 남기기 → 이어지는 줄 → 추억');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), '헤더의 동네 ▾');
   A.ok(/오늘의 [^\n]*코스<\/h2>/.test(html));
 });

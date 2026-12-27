@@ -60,6 +60,23 @@
     return kept.get(u);
   }
   const find = async (p, max) => pick(await ask('blog', query(p)), p, max);
+  // 한 줄 리뷰. 가게 하나를 볼 때만 쓴다. 검색 결과로 받은 글에서 느낌이 담긴 한 문장을 고치지 않고 그대로, 블로그 이름과 원래 글로 가는 길을 붙여 보인다.
+  // 협찬 글은 빼고, 아쉽다는 글이 있으면 하나는 꼭 넣는다. 저장하지 않는다.
+  const LIKE = /맛있|존맛|꿀맛|친절|분위기|또 ?(가|올|방문)|재방문|최고|만족|훌륭|푸짐|신선|깔끔|부드럽|부드러|촉촉|바삭|감동|추천/, SORRY = /별로|실망|아쉬|아쉽|불친절|비추|맛없|노맛|최악|불쾌|그저 ?그|기대 ?이하/, PAID = /협찬|제공 ?받|체험단|원고료|소정의|지원 ?받|무상 ?제공|서포터즈|초대 ?받/;
+  function lines(docs, p, max) {
+    const n = plain(p?.name), A = areas(where(p)).map(plain), seen = new Set(), all = [];
+    if (n.length < 2 || !A.length) return all;
+    for (const d of Array.isArray(docs) ? docs : []) {
+      const title = plain(d.title), body = text(d.text), url = String(d.url || '');
+      if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
+      const S = body.split(/(?<=[.!?~])\s+|\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
+      const bad = S.find(s => SORRY.test(s)), good = S.find(s => LIKE.test(s) && !SORRY.test(s)), t = bad || good; if (!t) continue;
+      seen.add(url); all.push({ t, url, by: text(d.by) || '블로그', bad: !!bad });
+    }
+    const k = max || 3, B = all.filter(x => x.bad), G = all.filter(x => !x.bad), b = G.length >= k ? B.slice(0, 1) : B;
+    return [...G.slice(0, k - b.slice(0, 1).length), ...b].slice(0, k);
+  }
+  const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
   // 재생할 수 있는 유튜브 영상만, 받은 차례 그대로. DateMedia.clipsHTML에 그대로 넣는다.
   async function clips(area) {
     const L = await ask('video', String(area || '') + ' 맛집');
@@ -93,6 +110,6 @@
     '.spPic{flex:none;width:130px;color:#667085;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#667085}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, END, areas, query, pick, find, clips, slot, photosHTML, fill, CSS };
+  const api = { RELAY, END, areas, query, pick, find, lines, says, clips, slot, photosHTML, fill, CSS };
   return api;
 });
