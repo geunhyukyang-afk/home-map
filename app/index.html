@@ -2220,11 +2220,25 @@ window.alert=m=>{
   // 글과 사진은 한 묶음으로 지운다. 도중에 끊겨도 사진만 서버에 남지 않는다.
   async function dropSharedNote(cid,pics=[]){
     const base='couples/'+CID,w=fdb.batch();
+    await dropReplies((await fdb.collection(base+'/replies').where('to','==',cid).get()).docs.map(d=>d.ref));
     // 한 번에 지울 수 있는 수가 정해져 있어, 많으면 글을 남긴 채 사진부터 나눠 지운다.
     while(pics.length>400){const p=fdb.batch();for(const x of pics.slice(0,400))p.delete(fdb.doc(base+'/pics/'+x));await p.commit();pics=pics.slice(400)}
     for(const x of pics)w.delete(fdb.doc(base+'/pics/'+x));
     w.delete(fdb.doc(base+'/comments/'+cid));await w.commit()
   }
+  // 댓글도 상대가 그대로인지 확인한 뒤 한 번에 넣는다. 쓸 수 있는 양이 차면 기다리지 않고 바로 알린다.
+  async function saveReply(rid,v){
+    const space=CID,uid=ME?.uid,valid=()=>!!space&&space===CID&&!!uid&&v.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
+    if(!valid())throw Error('session');
+    await fdb.runTransaction(async tx=>{
+      const g=await tx.get(fdb.doc('couples/'+space));if(!valid())throw Error('session');
+      if(!g.exists||!noteAudienceMatches(g.data()?.members)){freezeNotes();throw Error('audience')}
+      tx.set(fdb.doc('couples/'+space+'/replies/'+rid),window.hcRaw(v))
+    })
+  }
+  async function dropReply(rid){const w=fdb.batch();w.delete(fdb.doc('couples/'+CID+'/replies/'+rid));await w.commit()}
+  // 기록에 달린 댓글은 기록보다 먼저 지운다. 기록이 있어야 상대 댓글까지 지울 수 있다.
+  async function dropReplies(refs){for(let i=0;i<refs.length;i+=8){const w=fdb.batch();for(const r of refs.slice(i,i+8))w.delete(r);await w.commit()}}
   async function saveSharedNote(cid,note,pics=[],go={}){
     const space=CID,uid=ME?.uid;
     const valid=()=>!!space&&space===CID&&!!uid&&note.uid===uid&&ME?.uid===uid&&window.hcOwnsDevice?.()&&!notesPaused;
@@ -2960,6 +2974,8 @@ window.alert=m=>{
       // 상대 기록에 남긴 내 하트도 거둔다.
       const liked=CID?(await fdb.collection(b+'/comments').get({source:'server'})).docs.filter(d=>d.data().uid!==u&&d.data().like?.[u]!==undefined):[];
       for(let i=0;i<liked.length;i+=200){const w=fdb.batch();for(const d of liked.slice(i,i+200))w.update(d.ref,{['like.'+u]:FV().delete()});await w.commit()}
+      // 내가 쓴 댓글과, 내 기록에 달린 댓글도 지운다.
+      if(CID){const own=new Set((lists[1]?.docs||[]).map(d=>d.id));await dropReplies((await fdb.collection(b+'/replies').get({source:'server'})).docs.filter(d=>d.data().uid===u||own.has(d.data().to)).map(d=>d.ref))}
       for(const snapshot of lists.filter(Boolean))for(const d of snapshot.docs)docs.push(d.ref);
       if(docs.length>450)throw Error('large');
       // 기록에 올린 내 사진. 많을 수 있어 나눠서 먼저 지운다.
@@ -3902,7 +3918,7 @@ window.alert=m=>{
   }
   // 둘러보기: 이 계정과 이 공간이 그대로일 때만 읽고 쓴다.
   if(fdb)window.hcOpen={server:window.OpenFeed.server(fdb,()=>ME?.uid&&CID&&window.hcOwnsDevice?.()&&!notesPaused?{uid:ME.uid,cid:CID}:null,()=>FV().serverTimestamp()),members:()=>CPL?.members||[]};
-  const wrap={changeMarks,saveSharedNote,dropSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
+  const wrap={changeMarks,saveReply,dropReply,saveSharedNote,dropSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
   if(initFailed&&!(on&&guestFirst())){showLogin();window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
@@ -3911,7 +3927,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.616.8dfc844eb9ab';
+  const installed='v105.617.9a1d7823dfe8';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -8975,7 +8991,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.616';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.617';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16464,7 +16480,7 @@ function rhTimelineBody(){
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
  if(all.length&&!L.length)out+='<p class="rhEmpty">조건에 맞는 기록이 없어요.</p>';
- out+='<div class="fpList">'+L.slice(0,usMore).map(rhPostHTML).join('')+'</div>';
+ out+=rpNewRow();out+='<div class="fpList">'+L.slice(0,usMore).map(rhPostHTML).join('')+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  else if(all.length&&all.length<6&&!filtered)out+='<button type="button" class="fpOld" data-rhcomp2="old">지난 추억 담기</button>';
  if(!all.length)out+=rhFirstHTML();
@@ -16640,7 +16656,7 @@ function rhPostHTML(c){
   (bare||c.stops?.length?'':'<button type="button" class="fpAt" data-rhopen="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em><i aria-hidden="true">★</i>'+RH.ratingLabel(rt)+'</em>':'')+(area?'<small>'+esc(area)+'</small>':'')+'</button>')+
   (text?'<p class="fpT'+((bare||c.stops?.length)&&text.length<=40?' big':'')+'">'+escT(c.text)+'</p>':'')+cpList(c)+
   (RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+
-  rhOpenAsk(c)+rhActBar(c)+'</div></article>'
+  rhOpenAsk(c)+rhActBar(c)+rpHTML(c)+'</div></article>'
 }
 // 누른 사진부터 아래로 다음 기록이 이어진다. 끝이 있는 목록이고, 스무 개씩만 편다.
 function rhFeedOpen(id){
@@ -17452,7 +17468,7 @@ function rhDetailOpen(id){
   (c.text?'<p class="rhDText">'+escT(c.text)+'</p>':'')+cpList(c)+
   (crit.length?'<p class="rhDCrit">'+crit.map(x=>'<b'+((x.v!=null&&x.v!==1)?' class="v'+(x.v===2?'g':'b')+'"':'')+'>'+esc(x.key)+': '+esc(x.label)+'</b>').join('<i>|</i>')+'</p>':'')+
   rhAreaBox(c,area)+
-  '<div class="rhDAct">'+(km?'<a class="rhBtnPri" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>':nv?'<a class="rhBtnPri" href="'+esc(nv)+'" target="_blank" rel="noopener noreferrer">네이버지도 열기</a>':'')+(me&&c.uid===me?'<button type="button" class="usTool" data-rhedit="'+esc(c.id)+'">기록 편집</button>':'')+(ll?'<button type="button" class="usTool" data-rhmap="'+esc(c.id)+'">지도에서 보기</button>':'')+'</div>'+rhActBar(c)+'</div>';
+  '<div class="rhDAct">'+(km?'<a class="rhBtnPri" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>':nv?'<a class="rhBtnPri" href="'+esc(nv)+'" target="_blank" rel="noopener noreferrer">네이버지도 열기</a>':'')+(me&&c.uid===me?'<button type="button" class="usTool" data-rhedit="'+esc(c.id)+'">기록 편집</button>':'')+(ll?'<button type="button" class="usTool" data-rhmap="'+esc(c.id)+'">지도에서 보기</button>':'')+'</div>'+rhActBar(c)+rpHTML(c)+'</div>';
  document.body.append(d);d.showModal();
  rhWeatherEnsure([rhVisitDay(c)],null,()=>rhVisitHeadPaint(d,c));
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-rhdx]')){d.close();return}const s=e.target.closest('[data-rhopen][data-close]');if(s){e.stopPropagation();d.close();rhDetailOpen(s.dataset.rhopen)}});
@@ -18962,7 +18978,7 @@ const cpKakao=s=>s.p?'https://place.map.kakao.com/'+s.p:'';
 function cpList(c){
  const L=cpOf(c);if(!L.length)return '';
  return '<ol class="cpL">'+L.map((s,i)=>{const nm1=cpName(s),head='<i aria-hidden="true">'+(i+1)+'</i><b>'+esc(nm1)+'</b>'+(s.k!=='own'&&nm1!==DCK[s.k]?'<small>'+DCK[s.k]+'</small>':'');
-  return '<li data-cs="'+i+'"'+(i||!s.g.length?'':' class="on"')+'><div class="cpLh">'+(s.g.length?'<button type="button" data-cpto="'+i+'" aria-label="'+esc(nm1)+' 사진 보기">'+head+'</button>':'<span>'+head+'</span>')+(s.p?'<a href="'+cpKakao(s)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(nm1)+' 카카오맵에서 보기">카카오맵</a>':'')+'</div>'+(s.t.trim()?'<p>'+escT(s.t)+'</p>':'')+'</li>'}).join('')+'</ol>'+
+  return '<li data-cs="'+i+'"'+(i||!s.g.length?'':' class="on"')+'><div class="cpLh">'+(s.g.length?'<button type="button" data-cpto="'+i+'" aria-label="'+esc(nm1)+' 사진 보기">'+head+'</button>':'<span>'+head+'</span>')+(s.p?'<a href="'+cpKakao(s)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(nm1)+' 카카오맵에서 보기">카카오맵</a>':'')+'</div>'+(s.t.trim()?'<p>'+escT(s.t)+'</p>':'')+(rhRec(c.id)?rpStop(c,s):'')+'</li>'}).join('')+'</ol>'+
   (L.some(s=>s.p||s.n)?'<button type="button" class="cpGo" data-cpgo="'+esc(c.id)+'">데이트 코스로 담기</button>':'')
 }
 const cpBadge=(L,id)=>{const i=L.findIndex(s=>s.g.includes(id));return i<0?'':'<span class="cpOn"><i aria-hidden="true">'+(i+1)+'</i>'+esc(cpName(L[i]))+'</span>'};
@@ -19070,6 +19086,70 @@ function cpOpen(stops,edit){
  d.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;P.x=e.clientX;P.y=e.clientY;if(!P.on){if(Math.hypot(P.x-P.sx,P.y-P.sy)<8)return;if(P.mouse)lift();else{end(false);return}}P.g.style.left=P.x-48+'px';P.g.style.top=P.y-48+'px';over()});
  d.addEventListener('pointerup',e=>{if(P&&e.pointerId===P.id)end(true)});d.addEventListener('pointercancel',e=>{if(P&&e.pointerId===P.id)end(false)});
  d.addEventListener('touchmove',e=>{if(P?.on)e.preventDefault()},{passive:false});for(const n of ['contextmenu','dragstart'])d.addEventListener(n,e=>{if(e.target.closest('.cpG'))e.preventDefault()});
+}
+// ── 서로 댓글 ──
+// replies/{번호}: {uid, to 기록 번호, s 코스의 어느 곳, text, at, ed 고친 때}. 둘만 읽고, 자기 것만 고치고 지운다. 공개한 글에도 싣지 않는다.
+let REPL=[],RPD=null;const RPDR=new Map();
+const rpKey=s=>s.p?'p'+s.p:s.n?'n'+s.n:'';
+const rpOf=(id,k)=>REPL.filter(r=>r.to===id&&(k==null||(r.s||'')===k)).sort((a,b)=>a.at-b.at);
+const rpWho=r=>r.uid===me?'나':nm(r.uid);
+const rpLine=r=>'<p class="rpL">'+(pairOn()?'<b>'+esc(rpWho(r))+'</b> ':'')+escT(r.text)+'</p>';
+// 코스의 어느 곳에 단 댓글. 그곳이 코스에서 빠졌으면 기록 전체의 댓글로 보인다.
+const rpStop=(c,s)=>rpKey(s)?rpOf(c.id,rpKey(s)).map(rpLine).join(''):'';
+const rpRest=c=>{const K=new Set(cpOf(c).map(rpKey).filter(Boolean));return rpOf(c.id).filter(r=>!K.has(r.s||''))};
+function rpHTML(c){
+ if(!rhRec(c.id))return '';const L=rpRest(c),n=rpOf(c.id).length;
+ return '<div class="rpB" data-rpb="'+esc(c.id)+'">'+L.slice(-2).map(rpLine).join('')+'<button type="button" class="rpO" data-rpopen="'+esc(c.id)+'">'+(n?'댓글 '+n+'개 보기':'')+'<span>'+(n?'':pairOn()?'댓글 남기기':'덧붙여 남기기')+'</span></button></div>'
+}
+const rpPaint=()=>{document.querySelectorAll('[data-rpb]').forEach(b=>{const c=rhRec(b.dataset.rpb);if(c)b.outerHTML=rpHTML(c)});RPD?.paint()};
+// 새 댓글은 앱 안에서만 알린다. 그 기록의 댓글을 열면 본 것으로 친다.
+const rpSeen=()=>{const k='hc-rp-seen-'+me,v=store.get(k,null);if(v&&typeof v==='object'&&v.on)return v;const n={on:Date.now(),by:{}};if(me)store.set(k,n);return n};
+const rpNew=()=>{const p=pairOn()&&peerOf();if(!p)return [];const v=rpSeen();return REPL.filter(r=>r.uid===p&&r.at>Math.max(v.on,+v.by?.[r.to]||0)&&rhRec(r.to)).sort((a,b)=>b.at-a.at)};
+const rpNewRow=()=>{const N=rpNew();if(!N.length)return '';const r=N[0],c=rhRec(r.to);return '<button type="button" class="dRow rpNew" data-rpopen="'+esc(r.to)+'">'+(RH.picsOf(c).length?'<span class="dTh">'+dShot(c)+'</span>':'')+'<span><b>'+esc(nm(r.uid))+' 님의 새 댓글'+(N.length>1?' '+N.length+'개':'')+'</b><small>'+escT(r.text)+'</small></span></button>'};
+function rpOpen(id){
+ const c=rhRec(id);if(!c)return;const S=cpOf(c).map(s=>({k:rpKey(s),n:cpName(s)})).filter(s=>s.k),dr=RPDR.get(id)||{t:'',s:'',ed:''};RPDR.set(id,dr);
+ const d=document.createElement('dialog');d.className='rpD';d.setAttribute('aria-label','댓글');
+ const saw=()=>{const v=rpSeen();store.set('hc-rp-seen-'+me,{on:v.on,by:{...v.by,[id]:Date.now()}})};
+ d.innerHTML='<div class="rpBox"><header><b>'+(pairOn()?'댓글':'덧붙인 글')+'</b><button type="button" data-rpx aria-label="닫기">×</button></header><div class="rpLs"></div>'+
+  '<form>'+(S.length?'<div class="rpS" role="group" aria-label="어디에 남길까요"></div>':'')+'<div class="rpI"><textarea rows="1" aria-label="댓글 쓰기" placeholder="'+(pairOn()?'여기 참 좋았어':'나중에 볼 한마디')+'"></textarea><button data-rpgo>남기기</button></div><p class="usNote bad" role="alert" hidden></p></form></div>';
+ const ls=d.querySelector('.rpLs'),ta=d.querySelector('textarea'),go=d.querySelector('[data-rpgo]'),er=d.querySelector('.usNote');
+ const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,160)+'px';go.disabled=!ta.value.trim()||!!dr.busy;go.textContent=dr.busy?'저장 중':dr.ed?'고치기':'남기기'};
+ const chips=()=>{const b=d.querySelector('.rpS');if(b)b.innerHTML=[{k:'',n:'이날 전체'},...S].map((s,i)=>'<button type="button" data-rps="'+i+'" aria-pressed="'+(dr.s===s.k)+'">'+(i?i+' ':'')+esc(s.n)+'</button>').join('')};
+ const paint=()=>{const L=rpOf(id),open=rhOpenState(c)==='open';
+  ls.innerHTML=(open?'<p class="rpOnly">모두에게 보이는 기록이지만 댓글은 '+(pairOn()?'둘만':'나만')+' 봐요</p>':'')+(L.length?L.map(r=>{const i=S.findIndex(s=>s.k===(r.s||''));return '<div class="rpR" data-rpid="'+esc(r.id)+'"><div><b>'+esc(rpWho(r))+'</b><small>'+esc([i<0?'':(i+1)+' '+S[i].n,fpDay(RH.kstDate(r.at)),r.ed?'고침':''].filter(Boolean).join(' · '))+'</small></div><p>'+escT(r.text)+'</p>'+(r.uid===me?'<span><button type="button" data-rped>고치기</button><button type="button" data-rpdel>지우기</button></span>':'')+'</div>'}).join(''):'<p class="rpNo">'+(pairOn()?'이날 어땠는지 서로 남겨 보세요':'그날 못 적은 것을 여기에 남겨요')+'</p>')};
+ RPD={paint:()=>{const at=ls.scrollHeight-ls.scrollTop-ls.clientHeight<60;paint();if(at)ls.scrollTop=1e6;if(d.contains(document.activeElement))saw()}};
+ document.body.append(d);d.showModal();ta.value=dr.t;chips();paint();grow();ls.scrollTop=1e6;saw();
+ d.onclose=()=>{RPD=null;d.remove();rpPaint();if(tab==='apt'&&(AVW==='home'||AVW==='talk')&&!RHCOMP&&!RHEDIT){const n=document.querySelector('.rpNew');if(n)n.outerHTML=rpNewRow()}};
+ ta.addEventListener('input',()=>{dr.t=ta.value;grow()});
+ d.addEventListener('click',async e=>{
+  if(e.target===d||e.target.closest('[data-rpx]')){d.close();return}
+  const s=e.target.closest('[data-rps]'),r=REPL.find(x=>x.id===e.target.closest('[data-rpid]')?.dataset.rpid);
+  if(s){dr.s=[{k:''},...S][+s.dataset.rps].k;chips();return}
+  if(!r||r.uid!==me)return;
+  if(e.target.closest('[data-rped]')){Object.assign(dr,{ed:r.id,t:window.hcRaw(r.text),s:r.s||''});ta.value=dr.t;chips();grow();ta.focus();return}
+  if(e.target.closest('[data-rpdel]')){if(!await window.X_ask('이 댓글을 지울까요?','지우기'))return;try{await db.dropReply(r.id);REPL=REPL.filter(x=>x.id!==r.id);if(dr.ed===r.id)Object.assign(dr,{ed:'',t:''}),ta.value='';RPD?.paint();grow()}catch{toast('지우지 못했어요. 연결을 확인해 주세요.')}}
+ });
+ d.querySelector('form').addEventListener('submit',async e=>{
+  e.preventDefault();const text=ta.value.trim(),scope=db,uid=me;if(!text||dr.busy)return;
+  const old=REPL.find(x=>x.id===dr.ed),rid=dr.ed||dr.id||(dr.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  const v={uid,to:id,text,at:old?.at||Date.now(),...(dr.s?{s:window.hcRaw(dr.s)}:{}),...(old?{ed:Date.now()}:{})};
+  dr.busy=true;er.hidden=true;grow();
+  try{if(!usCan()||navigator.onLine===false)throw Error('offline');await scope.saveReply(rid,v);
+   if(uid!==me||scope!==db)return;REPL=REPL.filter(x=>x.id!==rid).concat([{id:rid,...window.hcSafe(v)}]);Object.assign(dr,{t:'',ed:'',id:'',busy:false});ta.value='';RPD?.paint();ls.scrollTop=1e6;grow()
+  }catch(x){dr.busy=false;er.hidden=false;er.textContent=x?.code==='resource-exhausted'?'오늘 쓸 수 있는 양이 다 찼어요. 쓴 글은 그대로 있으니 나중에 다시 눌러 주세요.':x?.message==='audience'?'연결 상대가 바뀌었어요. 새로고침해 주세요.':'남기지 못했어요. 연결을 확인하고 다시 눌러 주세요.';grow()}
+ })
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rpopen]');if(b)rpOpen(b.dataset.rpopen)});
+// ── 지난 기록 다시 보기 ──
+// 작년 오늘과 지난번 이 동네. 사진, 들른 순서, 나눈 댓글을 함께 보인다. 자리는 고른 동네 이름과 직접 찍은 자리로만 맞춘다.
+function dLast(skip){
+ const h=dHere(),t=planToday();if(h.src==='start')return null;
+ return rhOf().filter(c=>c.id!==skip&&!rhIsHome(c)&&!rhSaved(c)&&RH.kstDate(c.at)<t&&(h.src==='area'&&h.name&&(c.sp?.n||rhArea(c))===h.name||(()=>{const p=rhCoords(c);return p&&h.ll&&RH.crowMeters(p,h.ll)<1500})())).sort((a,b)=>b.at-a.at)[0]||null
+}
+function dMemo(c,label){
+ const P=RH.picsOf(c).slice(0,3),S=cpOf(c),r=rpOf(c.id).at(-1),t=S.length?S.map(cpName).join(' → '):rhBare(c)?'':rhTitle(c),w=String(c.text||'').trim();
+ return '<button type="button" class="dMo" data-rhopen="'+esc(c.id)+'"><span class="dMoT"><b>'+esc(label)+'</b><small>'+esc(RH.dayLabel(RH.kstDate(c.at),planToday()))+'</small></span>'+(P.length?'<span class="dMoP n'+P.length+'">'+P.map(id=>'<span>'+dShot({...c,pics:[id]})+'</span>').join('')+'</span>':'')+
+  (t?'<span class="dMoS">'+esc(t)+'</span>':'')+(w?'<span class="dMoW">'+escT(w)+'</span>':'')+(r?'<span class="dMoW">'+(pairOn()?'<b>'+esc(rpWho(r))+'</b> ':'')+escT(r.text)+'</span>':'')+'</button>'
 }
 // ── 데이트 첫 화면 ──
 // 오늘의 추천은 카카오 장소 검색 결과를 화면이 열려 있는 동안만 쓴다(저장하지 않는다). 별점과 사진은 카카오가 주지 않아 카카오맵으로 이어 준다.
@@ -19247,15 +19327,15 @@ const dShot=c=>{const id=(RH.picsOf(c)||[])[0];return id?'<img alt="" src="'+(us
 const dNews=()=>{const p=pairOn()&&peerOf();if(!p)return [];const k='hc-feed-seen-'+me,s=+store.get(k,0)||0;if(!s&&me)store.set(k,Date.now());return s?comments.filter(c=>c.uid===p&&(+c.at||0)>s):[]};
 function dNewsRow(){const N=dNews();return N.length?'<button type="button" class="dRow" data-rhntab="mine"><span class="dTh">'+dShot(N.at(-1))+'</span><span><b>'+esc(nm(N[0].uid))+' 님이 새로 올렸어요</b><small>'+esc(rhTitle(N.at(-1)))+(N.length>1?' 외 '+(N.length-1)+'곳':'')+'</small></span></button>':''}
 function dRows(){
- const M=RH.onThisDay(comments,planToday()),seen=new Set();
+ const M=RH.onThisDay(comments,planToday()),V=dLast(M?.rec.id),seen=new Set();
  const again=rhOf().filter(c=>c.uid===me&&!rhIsHome(c)&&RH.normRating(c.rt)>=4).filter(c=>{const k=RH.placeKey(c)||c.id;return !seen.has(k)&&seen.add(k)}).slice(0,8);
  const P=again.filter(c=>RH.picsOf(c).length),T=again.filter(c=>!RH.picsOf(c).length).slice(0,3);
- return (M||P.length||T.length||dNews().length?'<div class="dUs"><h2 class="dH">'+(pairOn()?'우리':'내')+' 기록'+dDays()+'</h2>':'')+dNewsRow()+
-  (M?'<button type="button" class="dRow'+(RH.picsOf(M.rec).length?' dMem':'')+'" data-rhopen="'+esc(M.rec.id)+'">'+(RH.picsOf(M.rec).length?'<span class="dTh">'+dShot(M.rec)+'</span>':'')+'<span><b>'+M.label+'</b><small>'+esc(rhTitle(M.rec))+(M.rec.text&&!rhBare(M.rec)?' · '+escT(M.rec.text):'')+'</small></span></button>':'')+
+ return (M||V||P.length||T.length||dNews().length||rpNew().length?'<div class="dUs"><h2 class="dH">'+(pairOn()?'우리':'내')+' 기록'+dDays()+'</h2>':'')+dNewsRow()+rpNewRow()+
+  (M?dMemo(M.rec,M.label):'')+(V?dMemo(V,'지난번 '+(dHere().src==='geo'?'이 근처':dHere().name)):'')+
   (P.length||T.length?'<h3 class="dH3">또 가고 싶은 곳</h3>':'')+
   (P.length?'<div class="dAgain">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'"><span class="dTh">'+dShot(c)+'</span><b>'+esc(rhTitle(c))+'</b><small>내 별점 '+RH.ratingLabel(c.rt)+'</small></button>').join('')+'</div>':'')+
   (T.length?'<ol class="dNear">'+T.map(c=>'<li><button type="button" data-rhopen="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b><small>내 별점 '+RH.ratingLabel(c.rt)+'</small><i class="mGo" aria-hidden="true"></i></button></li>').join('')+'</ol>':'')+
-  (M||P.length||T.length||dNews().length?'</div>':'')
+  (M||V||P.length||T.length||dNews().length||rpNew().length?'</div>':'')
 }
 // 집에서 맛집으로: 그 단지를 가운데에 둔 맛집 지도를 연다.
 const eatNear=a=>ridePoint(a?.ll)?'<button type="button" class="eatNear" data-deat="'+a.ll.join()+'" data-n="'+esc(a.n||'')+'">이 집 주변 맛집 ›</button>':'';
@@ -20624,6 +20704,7 @@ render();navSize();
     db.doc('meta/sync').onSnapshot(s=>{sync=s&&s.exists?{...s.data()}:null;if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{});
     db.collection('requests').onSnapshot(s=>{ADLOG=s.docs.map(d=>d.data()).filter(r=>r&&r.ad);if(cur==='__admin'&&$('sheet').open)renderAdmin();supportState='ready';reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&r.text).sort((a,b)=>a.at-b.at);threadList();if(cur==='__sync'&&$('sheet').open)renderSync()},()=>{supportState='error';threadList()});
     db.collection('comments').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;comments=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(c=>c&&c.item&&(c.text||c.place||c.pics?.length||c.kw?.length||c.rt||c.lk||c.stops?.length)&&!!c.uid&&(c.uid===me||window.hcPairMember(c.uid))).sort((a,b)=>a.at-b.at);rq();loadNames();openV()?.sync();rhWeatherBackfill();rhShareOpen()},()=>{});
+    db.collection('replies').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;const was=JSON.stringify(REPL);REPL=window.hcSafeSnap(s).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r&&typeof r.text==='string'&&r.text&&typeof r.to==='string'&&(r.uid===me||window.hcPairMember(r.uid))).map(r=>({...r,at:+r.at||0}));if(JSON.stringify(REPL)===was)return;rpPaint();if(tab==='apt'&&AVW==='home')rq()},()=>{});
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     if(me)db.doc('picks/'+me).onSnapshot(s=>{const m=s&&s.exists?s.data()?.ids:null;RHPICKS=m&&typeof m==='object'?{...m}:{}},()=>{});
     if(me)db.doc('routine/'+me).onSnapshot(s=>{const v=s&&s.exists?s.data():null;if(!v)return;const n={list:drClean(v.list),on:Number.isInteger(v.on)?v.on:-1};if(JSON.stringify(n)!==JSON.stringify(store.get('hc-droutine',null))){store.set('hc-droutine',n);if(tab==='apt'&&AVW==='home')dPaint()}},()=>{});
@@ -28269,6 +28350,32 @@ html[data-design] body :is(main,dialog) .cpL b:not(#_):not(#__):not(#___){min-wi
 html[data-design] body :is(main,dialog) .cpL p:not(#_):not(#__):not(#___){margin:0 0 6px;padding-left:34px;color:#243048;font-size:16px!important;line-height:1.55!important;white-space:pre-wrap;overflow-wrap:anywhere}
 html[data-design] body :is(main,dialog) .cpGo:not(#_):not(#__):not(#___){display:block;width:100%;min-height:48px!important;margin:10px 0 0;padding:0 16px!important;border:1px solid #D9D5D1!important;border-radius:12px;background:#fff!important;color:#243048!important;font-size:15px!important;font-weight:600!important}
 html[data-design] body #p-apt .dDone:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px!important;margin:8px 0 0;padding:0!important;border:0!important;background:none!important;color:#243048!important;font-size:15px!important;font-weight:600!important}.dDone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+</style>
+<style id="reply-617">
+/* 댓글: 기록 아래 두 줄, 누르면 아래에서 올라오는 창. 지난 기록은 사진 세 장까지 */
+.rpB{margin-top:6px}html[data-design] body :is(main,dialog) .rpL:not(#_):not(#__):not(#___){margin:0;padding:3px 0;font-size:15px!important;line-height:1.5!important;color:#243048;white-space:pre-wrap;overflow-wrap:anywhere}.rpL b{font-weight:700}
+html[data-design] body :is(main,dialog) .cpL .rpL:not(#_):not(#__):not(#___){padding:2px 0 4px 34px;margin:0;color:#475467}
+html[data-design] body :is(main,dialog) .rpO:not(#_):not(#__):not(#___){display:block;width:100%;min-height:44px!important;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none;color:#667085!important;font-size:15px!important;font-weight:400!important;text-align:left}
+.rpD{width:100%;max-width:480px;max-height:none;height:100%;margin:0 auto;padding:0;border:0;background:none;color:#243048}.rpD::backdrop{background:rgba(36,48,72,.45)}
+.rpBox{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-height:86%;min-height:46%;border-radius:18px 18px 0 0;background:#fff}
+.rpBox header{display:flex;align-items:center;justify-content:space-between;flex:none;height:56px;padding:0 8px 0 20px}.rpBox header b{font-size:17px;font-weight:700}
+html[data-design] body .rpD button:not(#_):not(#__):not(#___){width:auto;min-width:0;margin:0;border:0;box-shadow:none}
+html[data-design] body .rpD header button:not(#_):not(#__):not(#___){width:44px;height:44px;padding:0;background:none;color:#243048;font-size:28px!important;font-weight:300!important;line-height:1}
+.rpLs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 12px}.rpR{padding:12px 0;border-bottom:1px solid #F1EFED}.rpR>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.rpR b{font-size:15px;font-weight:700}.rpR small{font-size:13px;color:#667085}
+html[data-design] body .rpD .rpR p:not(#_):not(#__):not(#___){margin:4px 0 0;font-size:16px!important;line-height:1.55!important;color:#243048;white-space:pre-wrap;overflow-wrap:anywhere}
+.rpR>span{display:flex;gap:16px}html[data-design] body .rpD .rpR>span button:not(#_):not(#__):not(#___){min-height:44px!important;padding:0!important;background:none;color:#667085;font-size:13px!important;font-weight:500!important}
+html[data-design] body .rpD :is(.rpNo,.rpOnly):not(#_):not(#__):not(#___){margin:0;color:#667085;font-size:15px!important}.rpNo{padding:36px 0;text-align:center}.rpOnly{padding:0 0 10px}
+.rpD form{flex:none;padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #F1EFED}
+.rpS{display:flex;gap:6px;margin:0 -20px 10px;padding:0 20px;overflow-x:auto;scrollbar-width:none}.rpS::-webkit-scrollbar{display:none}
+html[data-design] body .rpD .rpS button:not(#_):not(#__):not(#___){flex:none;max-width:180px;height:40px;min-height:40px!important;padding:0 14px!important;border:1px solid #E3DFDB;border-radius:20px;background:#fff;color:#475467;font-size:14px!important;font-weight:500!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body .rpD .rpS button[aria-pressed=true]:not(#_):not(#__):not(#___){border-color:#243048;background:#243048;color:#fff}
+.rpI{display:flex;align-items:flex-end;gap:8px}
+html[data-design] body .rpD textarea:not(#_):not(#__):not(#___){flex:1;display:block;min-width:0;min-height:48px!important;margin:0;padding:12px 14px;border:0;border-radius:12px;background:#F6F5F4;box-shadow:none;color:#243048;font-size:16px!important;line-height:1.45!important;resize:none}html[data-design] body .rpD textarea:focus-visible:not(#_):not(#__):not(#___){outline:0!important;box-shadow:inset 0 0 0 1.5px #243048!important}
+html[data-design] body .rpD [data-rpgo]:not(#_):not(#__):not(#___){flex:none;height:48px;min-height:48px!important;padding:0 18px!important;border-radius:12px;background:#C9431F;color:#fff;font-size:16px!important;font-weight:700!important}html[data-design] body .rpD [data-rpgo]:disabled:not(#_):not(#__):not(#___){background:#E9E8E6;color:#667085}
+html[data-design] body #p-apt .dMo:not(#_):not(#__):not(#___){display:block;width:calc(100% - 40px);margin:24px 20px 0;padding:0!important;border:0!important;background:none!important;box-shadow:none;color:#243048;text-align:left}
+.dMoT{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}html[data-design] body #p-apt .dMoT b:not(#_):not(#__):not(#___){font-size:17px!important;font-weight:700}.dMoT small{font-size:13px;color:#667085}
+.dMoP{display:grid;gap:3px;border-radius:12px;overflow:hidden}.dMoP>span{display:block;aspect-ratio:1;overflow:hidden;background:#F3F3F2}.dMoP img{display:block;width:100%;height:100%;object-fit:cover}.dMoP.n1>span{aspect-ratio:16/10}.dMoP.n2{grid-template-columns:1fr 1fr}.dMoP.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}.dMoP.n3>span{aspect-ratio:auto;min-height:0}.dMoP.n3>span:first-child{grid-row:1/3;aspect-ratio:auto}
+html[data-design] body #p-apt :is(.dMoS,.dMoW):not(#_):not(#__):not(#___){display:block;margin-top:8px;font-size:16px!important;line-height:1.45!important;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-design] body #p-apt .dMoW:not(#_):not(#__):not(#___){margin-top:3px;font-size:15px!important;font-weight:400;color:#475467}
+.fpList>.rpNew,.rhFBody>.rpNew{margin:0 20px 12px;width:calc(100% - 40px)}
 </style>
 <style id="feed-604">
 /* 공통 틀: 옆 여백 20, 위쪽 줄 56, 제목 22, 본문 16, 작은 글 13, 사진은 화면 폭 */
