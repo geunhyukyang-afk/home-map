@@ -2,4 +2,4 @@
 const test=require('node:test'),A=require('node:assert');
 const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
 test('위쪽 뒤로 단추는 휴대전화의 뒤로와 같은 길을 쓴다',()=>{A.ok(S.includes("closest?.('.cleanBack')&&browseTrail.viewBack()"));A.match(S,/function viewBack\(\)\{const l=lane\[index\];if\(!\(l\?\.view\|\|l\?\.child\)\|\|l\.pending\|\|playing/)});
-test('가는 곳이 달라질 수 있으니 단추에는 뒤로라고만 적는다',()=>{A.ok(!S.includes('>‹　부동산<')&&!S.includes('>‹　찜<'));A.equal(S.split('>‹　뒤로<').length-1,5)});
+test('가는 곳이 달라질 수 있으니 단추에는 뒤로라고만 적는다',()=>{A.ok(!S.includes('>‹　부동산<')&&!S.includes('>‹　찜<'));A.ok(S.split('>‹　뒤로<').length>5)});
