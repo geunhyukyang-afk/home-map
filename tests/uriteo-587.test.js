@@ -26,11 +26,11 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(shown.length, 0, '보이는 글에 옛 이름이 남으면 안 된다: ' + shown.map(x => x.slice(0, 60)).join(' | '));
 });
 
-test('하단은 5탭: 데이트·피드·캘린더·부동산·마이 · 청약은 부동산 안', () => {
+test('하단은 5탭: 데이트·캘린더·피드·부동산·마이 · 청약은 부동산 안', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '피드', '캘린더', '부동산', '마이'], 'v105.745: 2차 개편 5탭 — 지도 탭 대신 캘린더');
+  A.deepEqual(names, ['데이트', '캘린더', '피드', '부동산', '마이'], 'v105.746: 하단 탭 순서 — 캘린더가 피드 왼쪽');
   A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-cal"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
   A.ok(!nav.includes('id="tb-map"'), '지도 탭 단추는 없다(맛집 지도는 데이트 안에서 크게 연다)');
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');
@@ -99,7 +99,7 @@ test('데이트 첫 화면: 오늘의 한 곳 · D+N은 사귄 날 있을 때만
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), 'v105.601: 헤더에 동네 고르기');
   // 옛 홈(추천 단지·계산)은 '우리 집 찾기' 안에 그대로 있다
   A.ok(html.includes("if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;"));
-  A.ok(html.includes("if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);return}"));
+  A.ok(html.includes("if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);hHomeTidy(s);queueMicrotask(hMiniMount);return}"));
   A.ok(html.includes("if(vw==='list'&&(!hcIntake||PRO&&!NATWANT.size)&&ASEG!=='fav'&&(!PRO||DIRECTION===7)){if(UHOU){"));
   A.ok(html.includes("s.innerHTML=uriteoHome();return}"));
 });
