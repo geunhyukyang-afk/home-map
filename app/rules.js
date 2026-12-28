@@ -6,7 +6,7 @@
 'use strict';
 const T={
  room:{name:'방 공제(소액임차인이 먼저 받는 돈)',v:{seoul:5500,crowd:4800,metro:2800,rest:2500},say:'서울 5,500만, 수도권 과밀억제권역과 세종·용인·화성·김포 4,800만, 광역시와 안산·광주·파주·이천·평택 2,800만, 그 밖 2,500만',
-  from:'2023-02-21',law:'주택임대차보호법 시행령 제10조',src:'https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=130113',seen:'2026-12-25',state:'ok'},
+  from:'2026-07-01',law:'주택임대차보호법 시행령 제10조',src:'https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=130113',seen:'2026-12-28',state:'ok'},
  stress:{name:'은행 심사 때 더하는 금리',v:{cap:3,local:.75,localAfter:1.5,localUntil:'2027-06-30'},say:'수도권과 규제지역 3.0%포인트, 지방 0.75%포인트(2027.6.30까지)',
   from:'2025-10-16',law:'금융위원회 2025-10-15 대책, 2026-12-10 가계부채 점검회의',src:'https://www.fsc.go.kr/no010101',seen:'2026-12-25',state:'ok',
   wait:'2027년 상반기에 쓸 기준 금리는 은행연합회가 12월 말에 고시해요. 고시 전이라 지금 값으로 계산해요.'},

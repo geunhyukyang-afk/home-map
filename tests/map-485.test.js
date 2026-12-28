@@ -311,7 +311,7 @@ test('추천 카드: 호가와 KB시세가 이럴 때 얼마가 필요한지, �
 
 test('홈의 큰 숫자: 참고용이라고 적고, 가진 돈에서 뺄 것을 빼고 대출을 더한 셈을 보인다', () => {
   const src = blockFrom(' const homeTop=()=>{', ' const slimCard=');
-  for (const t of ['살 수 있는 집값', '참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '남는 돈', "'집값에 낼 '+myM()", '+ 대출 ', 'mine=Math.round(P0)-(loan?Math.round(o.amt):0)', '-cost-mine', 'bidTop(low)', 'loanPct(o.amt,P0)']) A.ok(src.includes(t), t);
+  for (const t of ['살 수 있는 집값', '참고용', '가진 돈', '먼저 뺄 돈', '세금·복비', '남겨 둔 여유', "'집값에 낼 '+myM()", '+ 대출 ', 'mine=Math.round(P0)-(loan?Math.round(o.amt):0)', '-cost-mine', 'bidTop(low)', 'loanPct(o.amt,P0)']) A.ok(src.includes(t), t);
   // 대출 비율은 올려 적지 않고, 대출이 없으면 대출 없이로 적는다
   const pct = new Function(blockFrom('const loanPct=', 'const maxGuess=') + ';return loanPct')();
   A.equal(pct(27840, 40000), '집값 69% 대출 기준'); A.equal(pct(28000, 40000), '집값 70% 대출 기준'); A.equal(pct(0, 40000), '대출 없이');
