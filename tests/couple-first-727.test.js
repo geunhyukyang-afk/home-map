@@ -5,11 +5,10 @@ test('마이 바로 가기는 데이트 세 곳이 먼저이고 집 세 곳이 �
  const L=new Function('return '+/const shortcuts=(\[.*?\]);/.exec(html)[1])();
  A.deepEqual(L.map(x=>x[2]),['day','mid','calendar','route','guide','ben']);
 });
-test('집을 보는 화면에서만 로고가 집 모양이다',()=>{
+test('로고는 어느 화면에서나 가보니 하트핀 하나로 둔다(집 모양으로 돌리지 않는다)',()=>{
  const src=/function logoTurn\(\)\{.*\}/.exec(html)[0];
  const turn=(tab,AVW,MAPNEAR,date=false)=>{let on;new Function('$','brOf','tab','AVW','MAPNEAR','onDate',src+';logoTurn()')(()=>({classList:{toggle:(_,v)=>on=v}}),()=>({}),tab,AVW,MAPNEAR,()=>date);return on};
- A.equal(turn('us','list',0),true);A.equal(turn('feed','list',0),true);A.equal(turn('apt','map',1),true);A.equal(turn('apt','list',0,true),true);
- A.equal(turn('apt','map',0),false);A.equal(turn('week','list',0),false);A.equal(turn('apt','rank',1),false);
+ for(const x of [['us','list',0],['feed','list',0],['apt','map',1],['apt','list',0],['apt','map',0],['week','list',0],['apt','rank',1],['cal','list',0]])A.equal(turn(...x),false,JSON.stringify(x));
 });
 test('초대 글은 집만 말하지 않는다',()=>{
  A.ok(!/에서 함께 집을 찾아요/.test(html));A.ok(html.includes('데이트 갈 곳, 우리 기록, 함께 살 집까지 둘이 같이 봐요'));

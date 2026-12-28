@@ -127,9 +127,9 @@ test('추천 매물 카드의 필요한 내 돈: 집값 근거와 뺀 대출을 
   h = run(null, { amt: 20000, law: 20000 }); A.ok(h.includes('대출 금액 선택')); A.ok(!/만/.test(h));
 });
 
-test('하단 탭 일치: 지도 화면이면 하단 탭은 지도만 켜진다 · 지도로 들어가는 경로는 모두 tab=apt', () => {
+test('하단 탭 일치: 맛집 지도는 데이트, 집 지도는 부동산이 켜진다 · 지도로 들어가는 경로는 모두 tab=apt', () => {
   A.ok(html.includes("const onMap=document.body.classList.contains('mapView')||tab==='apt'&&AVW==='map';"));
-  A.ok(html.includes("const v=onMap?'map':tab!=='apt'?"));
+  A.ok(html.includes("const v=tab==='cal'?'cal':tab!=='apt'?{week:'home',all:'home'}[tab]||'us':AVW==='talk'?'feed':onMap?(MAPNEAR?'apt':'home')"));
   A.ok(html.includes("if(b.dataset.mgo!=null){if(myPlace?.name)myPlace=null;houseMode='all';mapSpot={sd:b.dataset.mgo,sg:''};housePage=20;tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}"));
   A.ok(html.includes("else if(b.dataset.avw){const was=tab;AVW=b.dataset.avw;if(AVW==='list')ASEG='';if(tab!=='apt'){tab='apt';store.set('hc-tab',tab)}store.set('hc-avw',AVW);if(was!=='apt')render();else renderApt()}"));
   A.ok(html.includes("if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();"), '숨긴 화면 클래스를 먼저 정리한 뒤 탭 표시');

@@ -26,12 +26,13 @@ test('앱 이름은 우리터: <title>·머리글·manifest · v66 로고와 저
   A.equal(shown.length, 0, '보이는 글에 옛 이름이 남으면 안 된다: ' + shown.map(x => x.slice(0, 60)).join(' | '));
 });
 
-test('하단은 5탭: 데이트·지도·피드·부동산·마이 · 청약은 부동산 안', () => {
+test('하단은 5탭: 데이트·피드·캘린더·부동산·마이 · 청약은 부동산 안', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '지도', '피드', '부동산', '마이'], 'v105.601: 하단 탭 이름은 피드');
-  A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-map"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
+  A.deepEqual(names, ['데이트', '피드', '캘린더', '부동산', '마이'], 'v105.745: 2차 개편 5탭 — 지도 탭 대신 캘린더');
+  A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-cal"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
+  A.ok(!nav.includes('id="tb-map"'), '지도 탭 단추는 없다(맛집 지도는 데이트 안에서 크게 연다)');
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');
   A.ok(html.includes('html[data-design] body .bnav{grid-template-columns:repeat(5,1fr)}'), '하단 칸도 5개');
   // 청약·마이정보는 그대로
