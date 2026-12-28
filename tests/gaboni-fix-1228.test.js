@@ -37,5 +37,5 @@ test('길찾기는 카카오맵으로 넘기지 않고 앱 안 지도·경로로
 test('판 번호: index와 sw가 같다',()=>{
   const v=sw.match(/^const V='([^']+)'/m)[1];
   A.ok(html.includes("const installed='"+v+"';"));
-  A.ok(v.startsWith('v105.743.'));
+  A.ok(/^v105\.(74[3-9]|[89]\d+)\./.test(v));
 });

@@ -38,10 +38,10 @@ test('기록을 지우거나 탈퇴하면 사진도 지운다',async()=>{
  await A.rejects(drop('n1',['a','b','c']));A.equal(left.size,5,'끊기면 글, 사진, 댓글이 모두 남는다');fail=false;await drop('n1',['a','b','c']);A.equal(left.size,0);
  A.ok(html.includes('store.dropSharedNote(id,shots)'));A.ok(cut('async function detach(','await fdb.runTransaction').includes("w.delete(fdb.doc(b+'/pics/'+x))"));
 });
-test('아래 메뉴는 5탭(데이트·지도·피드·부동산·마이)이고, 기록은 피드에서 바로 연다',()=>{
+test('아래 메뉴는 5탭(데이트·피드·캘린더·부동산·마이)이고, 기록은 피드에서 바로 연다',()=>{
  const nav=cut('<nav class="bnav','</nav>');
  A.equal((nav.match(/class="tab"/g)||[]).length,5,'아래 메뉴는 5탭');
- A.ok(nav.includes('id="tb-apt"')&&nav.includes('id="tb-map"')&&nav.includes('id="tb-feed" aria-selected="false" data-rhntab="mine"')&&nav.includes('id="tb-home"')&&nav.includes('id="tb-us"'));
+ A.ok(nav.includes('id="tb-apt"')&&nav.includes('id="tb-feed" aria-selected="false" data-rhntab="mine"')&&nav.includes('id="tb-cal"')&&nav.includes('id="tb-home"')&&nav.includes('id="tb-us"'));
  A.ok(!nav.includes('data-hub="talk"')&&!nav.includes('data-hub="fav"'),'옛 기록 탭 단추는 없다');
  A.ok(html.includes('data-rhopenrec')&&html.includes('data-rhntab="mine"'),'지도 위 ★ 내 기록 1탭 · 내 기록으로 돌아오기');
  A.ok(html.includes("${estSeg('fav')}"),'집 찜은 부동산의 매매, 전세, 월세, 청약 옆에 있다');

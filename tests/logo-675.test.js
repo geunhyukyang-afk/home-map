@@ -7,4 +7,4 @@ test('앱 그림과 바로가기 그림이 모두 있고 앞 판도 남아 있�
   A.equal(html.includes('brand-v66'),false);A.ok(fs.existsSync(R('app/icons/share-v67-1200x630.png')));
   const og=html.match(/og:image" content="[^"]*\/icons\/([^"]+)"/)[1];A.ok(fs.existsSync(R('app/icons/'+og)),og);
 });
-test('직접 올린 사진은 돌리지 않는다',()=>A.ok(html.includes("classList.toggle('turn',!brOf().img&&")));
+test('로고는 직접 올린 사진이어도 돌리지 않고, 어느 화면에서나 하트핀 하나다',()=>A.ok(html.includes("classList.toggle('turn',false)")));
