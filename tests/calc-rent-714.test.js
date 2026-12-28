@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8'),rent=fs.readFileSync(__dirname+'/../app/rent-guide.js','utf8');
+const html=require('./_full.js')(),rent=fs.readFileSync(__dirname+'/../app/rent-guide.js','utf8');
 const fee=new Function(html.match(/function rentFee\(P\)\{.*\}/)[0]+'return rentFee')();
 const body=html.match(/const rentTop=!b&&PRO&&!price\.dataset\.manual\?\(\(\)=>\{(.*)\}\)\(\):0;/)[1];
 const top=(own,loan)=>new Function('readMan','cashInput','window','rentFee',body)(()=>own,{value:''},{X_rentLoan:()=>({max:{loan}}),X_rentSeed:()=>({home:[]})},fee);

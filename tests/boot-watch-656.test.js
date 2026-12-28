@@ -1,6 +1,6 @@
 // 105.656 준비 화면에 멈추면 한 번 저절로 다시 열고, 그래도 멈추면 다시 열 단추를 준다.
 const {test}=require('node:test'),A=require('node:assert'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),src=/<script id="boot-watch">([\s\S]*?)<\/script>/.exec(html)[1];
+const html=require('./_full.js')(),src=/<script id="boot-watch">([\s\S]*?)<\/script>/.exec(html)[1];
 function run({stuck,bad,last=0,search=''}){
  const on={},T=[],kept={'hc-boot-again':String(last)},made=[];let reloads=0;const gate={hidden:!stuck,append:x=>made.push(x)};
  const document={getElementById:id=>id==='gate'?gate:id==='hcBoot'?stuck&&{}:id==='hcAgain'?made[0]||null:null,createElement:()=>({setAttribute(){},append(){}})};

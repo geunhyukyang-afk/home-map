@@ -1,15 +1,15 @@
 // v105.747 가보니 부동산: 두 직장의 가운데 동네를 기준으로 지도·추천을 잡고, 지도 이름 띠를 지도 밖에 두며, 카드마다 한 줄 이유·가까운 순서·다른 동네로 이어지는 흐름을 붙인다
 // 실행: node --test tests/gaboni-747.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.747 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.748 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.747\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.748\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.747'"));
+  A.ok(html.includes("const BUILD='v105.748'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -39,8 +39,8 @@ test('내 동네 기준: 자동 지역은 두 직장 가운데, 예전에 사는
   const an = cut('function areaName(){', 'const condCount=');
   A.ok(an.includes("same(areaNear('mid'))?'두 직장 가운데'"), '고르는 줄에 두 직장 가운데가 보인다');
   const first = cut('function areaFirst(){', 'function oneLot(rows){');
-  A.ok(first.includes('const L=mid.length?mid:home;'), '처음에는 두 직장 가운데 근처를 고른다');
-  A.ok(first.includes("same(home)&&!same(mid)&&store.get('hc-nat-mid',0)!==1"), '예전 사는 곳 근처 자동 선택은 한 번만 옮긴다');
+  A.ok(first.includes('const L=GL.length?GL:(mid.length?mid:home);'), '처음에는 내 위치 근처, 위치를 못 얻으면 두 직장 가운데 → 사는 곳');
+  A.ok(first.includes('geoArea()') && first.includes("store.set('hc-nat-geo',1)"), '내 위치 동네를 먼저 쓰고 내 위치로 옮겼다고 표시한다');
   A.ok(first.includes("store.set('hc-nat-mid',1)"), '사용자가 직접 바꾼 지역은 다시 옮기지 않는다');
   const grid = cut('function areaGrid(home,work){', 'document.addEventListener(\'click\'');
   A.ok(grid.includes('두 직장 가운데') && grid.includes("data-near=\"'+k+'\"") && grid.includes("'mid'"), '동네 창에서도 두 직장 가운데를 고를 수 있다');

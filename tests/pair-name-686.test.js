@@ -1,6 +1,6 @@
 // v105.686: 상대 이름, 둘의 별점, 기록에서 가게로 갔다가 돌아오기.
 const test=require('node:test'),assert=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 const nm=new Function('whoMap','names','me',S.match(/const guessWho=.*\n/)[0]+S.match(/const nm=u=>[^;]*;/)[0]+'return nm');
 test('따로 고른 이름이 없으면 상대의 계정 이름을 쓴다',()=>{
  assert.equal(nm({},{b:'하늘'},'a')('b'),'하늘');assert.equal(nm({},{b:'하늘'},'a')('a'),'나');

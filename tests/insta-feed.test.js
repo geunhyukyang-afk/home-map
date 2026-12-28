@@ -1,6 +1,6 @@
 // 피드: 보기 좋은 사진부터, 남의 피드, 좋은 소식, 사진 사이의 집 이야기
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const O=require('../app/open-feed.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),js=read('open-feed.js');
+const O=require('../app/open-feed.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),js=read('open-feed.js');
 const W=80,H=100,paint=f=>{const d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4,[r,g,b]=f(x,y);d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}return O.look(d,W,H)};
 test('밝고 선명하고 색이 고운 사진이 어둡거나 흐리거나 글자뿐인 사진보다 앞선다',()=>{
   const nice=paint((x,y)=>(x>>3)+(y>>3)&1?[225,120,60]:[50,130,170]),dark=paint((x,y)=>(x>>3)+(y>>3)&1?[14,10,8]:[4,6,9]),soft=paint((x,y)=>[120+x/4,118+y/5,120]),page=paint((x,y)=>y%9<2&&x%5<3?[40,40,40]:[246,246,244]);

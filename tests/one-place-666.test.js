@@ -1,6 +1,6 @@
 // 기능 합치기와 잇기: 머리의 메뉴와 전체 기능은 한 창이고, 전월세와 매매, 근처 맛집은 서로 이어진다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),rent=read('rent-guide.js'),cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
+const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),rent=read('rent-guide.js'),cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 test('메뉴 단추는 전체 기능을 열고, 계정 단추를 빠짐없이 옮겨 보인다',()=>{
   A.ok(html.includes("else if(b.id==='mnb')showAll()"));const f=cut(html,'function showAll(){','\n}');
   A.ok(f.includes("[...$('mnu').querySelectorAll('button')]")&&f.includes('data-mnu'));A.ok(html.includes('$(b.dataset.mnu)'));

@@ -1,6 +1,6 @@
 // v105.694: 찜한 곳이 모인 동네로 하루 코스를 연다. 자리는 뭉뚱그려 두고, 이름난 동네면 자리를 따로 두지 않는다.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 const src=S.slice(S.indexOf('function plLoveSpot(){'),S.indexOf('function plLoveOpen(){'));
 const T=S.match(/const DTOWNS=(\[\[.*?\]\]);/)[1];
 const run=(P,NAT)=>new Function('plLoves','PLSEEN','RH','NAT','DTOWNS',src+';return plLoveSpot()')(()=>P.map(p=>({id:p.id})),new Map(P.map(p=>[p.id,p])),{inKorea:(a,b)=>a>33&&a<39&&b>124&&b<132,crowMeters:(a,b)=>Math.hypot((a[0]-b[0])*111000,(a[1]-b[1])*88000)},NAT,eval(T));

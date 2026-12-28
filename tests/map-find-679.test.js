@@ -1,6 +1,6 @@
 // 679: 지도에서 찾기. 가까운 곳 먼저, 보고 나오면 찾던 목록으로
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a);A.ok(i>=0,a);const j=html.indexOf(b,i);A.ok(j>i,b);return html.slice(i,j)};
 function make(){
   const DB={},inp={value:'',blur(){}},sheet={innerHTML:'',scrollTop:0},H=[];

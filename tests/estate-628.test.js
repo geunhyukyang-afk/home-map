@@ -1,6 +1,6 @@
 // 부동산 첫 화면: 많이 거래된 집은 건수와 함께 가장 최근 실거래의 금액, 면적, 계약일을 보인다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),kr=v=>v+'만',esc=x=>x,arT=v=>v+'m²',rgT=r=>r.rg;
+const html=require('./_full.js')(),kr=v=>v+'만',esc=x=>x,arT=v=>v+'m²',rgT=r=>r.rg;
 const line=html.split('\n').find(l=>l.startsWith('const hotRow='));
 const hotRow=new Function('kr','esc','arT','rgT',line+';return hotRow')(kr,esc,arT,rgT);
 test('금액, 면적, 계약일을 한 묶음으로 보인다',()=>{

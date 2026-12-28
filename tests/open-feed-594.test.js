@@ -1,6 +1,6 @@
 // 둘러보기와 팔로우: 꺼져 있을 때는 흔적이 없고, 켰을 때는 둘 다 좋다고 한 사진과 글만 나간다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const O=require('../app/open-feed.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html');
+const O=require('../app/open-feed.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')();
 const P=['picaaa1'];
 test('둘이 쓰면 둘 다 좋다고 해야 공개된다',()=>{
   const c={id:'n1',uid:'a',pics:P},M=['a','b'];

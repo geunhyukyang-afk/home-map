@@ -1,6 +1,6 @@
 // 부동산에서 보던 지역과 집 종류가 매매, 전세, 월세, 검색 사이에서 끊기지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const at=p=>fs.readFileSync(path.join(__dirname,'../app',p),'utf8'),html=at('index.html'),rent=at('rent-guide.js');
+const at=p=>fs.readFileSync(path.join(__dirname,'../app',p),'utf8'),html=require('./_full.js')(),rent=at('rent-guide.js');
 const src=html.slice(html.indexOf("let estPick='',estBase='';"),html.indexOf('function homeSales(){'));
 const make=(o={})=>{const kept={...o.kept},w={};const f=new Function('pickedSd','store','dSpot','window','let sd='+JSON.stringify(o.sd||'')+';'+src.replaceAll('pickedSd()','pickedSd(sd)')+';return {area:estArea,set:window.X_estSet,home:v=>{sd=v}}');return {...f(v=>v,{get:(k,d)=>kept[k]??d,set:(k,v)=>{kept[k]=v}},()=>o.spot?{sd:o.spot}:null,w),kept}};
 test('목록에서 고른 지역이 이어지고 다시 열어도 남는다',()=>{const a=make({spot:'부산'});A.equal(a.area(),'부산');a.set('경기');A.equal(a.area(),'경기');A.equal(make({kept:a.kept,spot:'부산'}).area(),'경기')});

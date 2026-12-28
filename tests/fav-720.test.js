@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('찜이 네 곳을 넘어도 세 곳까지 바로 비교한다',()=>{
  const at=html.indexOf('const favPicked='),src=html.slice(at,html.indexOf('// 관심 단지 줄: 가격'));
  const c={VSL:[],APT:[],n:4};vm.createContext(c);vm.runInContext('const pickedIds=()=>Array(n);'+src.replace(/const /g,'var '),c);

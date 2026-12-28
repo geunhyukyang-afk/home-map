@@ -2,7 +2,7 @@
 // 실행: node --test tests/insurance-parse.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const I = require('../app/insurance.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 
 test('한 줄씩 적은 글: 보험사·상품명·월 보험료·납입 회차·갱신·보장', () => {
   const text = [

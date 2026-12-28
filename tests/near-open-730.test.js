@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),R=require('../app/shop-rate.js');
+const html=require('./_full.js')(),R=require('../app/shop-rate.js');
 test('영업 중만 보기와 순서 고르기가 목록 맨 위에 있다',()=>{
  const f=html.slice(html.indexOf('function rhNearListHTML(){'),html.indexOf('function rhNearSheet(){'));
  A.ok(f.includes('data-sropen')&&f.includes("/^(all|food|cafe)$/"));

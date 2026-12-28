@@ -1,7 +1,7 @@
 // 함께 정한 값이 사라지지 않는지, 앱의 실제 저장 함수를 지어낸 저장소에서 그대로 돌려 본다.
 // 실행: node --test tests/joint-save.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 const code = cut("  const changeRef=()=>", '  // A file alone is never an account identifier.') + cut('  function stable(v){', '  // 홈 화면에 추가: 설치 파일 없이');
 const copy = v => v == null ? v : JSON.parse(JSON.stringify(v));

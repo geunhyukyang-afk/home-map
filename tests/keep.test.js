@@ -1,6 +1,6 @@
 // 추억 지키기: 받은 파일의 모양과 숨길 것. 실제 저장 규칙으로 도는 시험은 시험용 서버에서 따로 했다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const K=require('../app/keep.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html');
+const K=require('../app/keep.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')();
 const jpg=i=>'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([0xFF,0xD8,0xFF,0xE0]),Buffer.alloc(200,i)]).toString('base64');
 const store=docs=>{const snap=p=>({id:p.split('/').at(-1),exists:p in docs,data:()=>docs[p],ref:{delete:async()=>{delete docs[p]}}});
   const list=(p,t=()=>true)=>({get:async()=>({docs:Object.keys(docs).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(snap).filter(t)}),where:(k,_,v)=>list(p,d=>t(d)&&d.data()[k]===v)});

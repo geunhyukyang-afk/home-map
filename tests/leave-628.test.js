@@ -1,6 +1,6 @@
 // 연결 끊기와 탈퇴를 실제 순서대로 돌린다. 공개 글을 내리는 단계가 멈추면 연결도 계정도 그대로 남는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>0&&j>i,a);return html.slice(i,j)};
+const html=require('./_full.js')(),cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>0&&j>i,a);return html.slice(i,j)};
 const owner=cut('window.hcOwnsDevice=()=>',';')+';',open=cut('window.hcOpen={server:',';\n')+';',body=cut('  async function detach(','  async function verifyOwner(');
 const world=mine=>{
   const log=[],ref=p=>({path:p,get:async()=>({docs:[]})}),q=p=>({where:()=>q(p),get:async()=>({docs:[]}),doc:()=>ref(p+'/new')});

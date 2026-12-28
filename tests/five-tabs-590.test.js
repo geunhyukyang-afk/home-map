@@ -1,7 +1,7 @@
 // v105.590 다섯 칸 메뉴 · 오늘의 한 곳 · 맛집, 지도, 기록, 집이 이어지는 길
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw Error('코드를 찾지 못했어요: ' + a); return html.slice(i, j); };
 const at = d => Date.parse(d + 'T12:00:00+09:00');
 

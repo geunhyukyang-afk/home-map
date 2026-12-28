@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a);A.ok(i>=0,a);return html.slice(i,html.indexOf(b,i))};
 test('추천할 집이 없으면 빈 추천 칸 대신 지역을 바로 고른다',()=>{
  const c={PRO:{},knowsCash:()=>true,guessOn:()=>false,ourW:()=>'우리',esc:String,needPick:()=>'',recCardHTML:()=>'<card>',mapRecRows:()=>({rows:[],total:0,msg:'없음'})};

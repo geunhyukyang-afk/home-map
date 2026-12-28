@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('방문 체크에 같은 확인 거리가 두 번 나오지 않는다',()=>{
  const cut=(a,b)=>{const i=html.indexOf(a);A.ok(i>=0,a);return html.slice(i,html.indexOf(b,i))};
  const c={homeAge:()=>21,stnOf:()=>null,window:{},me:'a',ckOf:()=>[],visitStatus:()=>'',markBusy:new Set(),esc:String,escT:String,comments:[],soloOn:()=>true,visitMeter:()=>'',arT:String,canWrite:false,db:null,$:()=>({open:false,querySelector:()=>null})};

@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8'),src=html.slice(html.indexOf('function usQuick(){'),html.indexOf('function usRows(){'));
+const html=require('./_full.js')(),src=html.slice(html.indexOf('function usQuick(){'),html.indexOf('function usRows(){'));
 test('새 기록에서 내 코스와 찜한 가게를 겹치지 않게 먼저 보인다',()=>{
  const run=(mine,loves)=>new Function('dcMine','plLoves','PLSEEN','plWho','DCK',src+'return usQuick()')(()=>mine,()=>loves,new Map([['2',{name:'둘째집'}]]),()=>'',{food:'맛집',cafe:'카페'});
  const L=run([{c:'food',x:{id:'1',name:'첫집',lat:37,lng:127}},{c:'cafe',x:{name:'직접 적은 곳'}}],[{id:'1',q:'첫',c:'food'},{id:'2',q:'둘째',c:'cafe'}]);

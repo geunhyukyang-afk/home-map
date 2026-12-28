@@ -1,6 +1,6 @@
 // 단지 창 첫 화면: 필요한 내 돈은 가정, 참고용, 셈에 쓴 대출과 함께만 보인다. 거래가 적으면 그림을 그리지 않는다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const s=require('./_full.js')();
 const cut=(a,b)=>{const i=s.indexOf(a);assert.ok(i>=0,a);return s.slice(i,s.indexOf(b,i)+b.length)};
 const make=(o,x,v)=>{const two=cut('const moneyTwo=','\n').trim()+cut('const pctOf=','\n').trim(),row=cut("const mnHTML=","</div></div>';");
  return new Function('bankView','needIn','needAt','maxGuess','ansOf','kr','won','myM','PM','payName',two+row+'const f='+cut('(a,c)=>{\n if(c.q?.best?.bank)return','\n}')+';return (a,c)=>mnHTML("moneyLine",f(a,c),"")')(0,()=>v,()=>x,()=>o.g,()=>o,n=>n+'만',n=>n+'만',()=>'내 돈',()=>'매달',()=>'월 상환액')({},{q:{}})};

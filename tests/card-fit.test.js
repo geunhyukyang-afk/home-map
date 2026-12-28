@@ -1,6 +1,6 @@
 // 나에게 맞는 카드 찾기: 계산은 원 단위로 맞고, 특정 카드를 권하지 않으며, 적은 값을 남기지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const C=require('../app/card-fit.js'),at=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),src=at('card-fit.js'),html=at('index.html');
+const C=require('../app/card-fit.js'),at=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),src=at('card-fit.js'),html=require('./_full.js')();
 test('1년 할인액은 한도, 실적, 연회비까지 원 단위로 맞다',()=>{
   const c={fee:20000,need:40,rate:10,cap:1,spend:15};
   A.deepEqual(C.year(c,40),{met:true,month:10000,capped:true,net:100000});

@@ -1,7 +1,7 @@
 // 화면에 새 기능이 실제로 이어져 있는지 보는 확인 (지도 분리 · 지역 필터 · 마이정보 접힘 · 가점 계산기)
 // 실행: node --test tests/ui-guards.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('마이정보: 돈과 직장은 접힌 한 줄, 빈칸을 재촉하지 않고 누가 보는지만 적는다', () => {
@@ -186,7 +186,7 @@ test('메인 맨 위 카드: 상대가 찜한 집이 먼저, 찜한 뒤에는 �
 });
 
 test('지난번 온 뒤 새로 신고된 거래만 세고, 견줄 기록이 없으면 세지 않는다', () => {
-  const fs = require('fs'), A = require('assert'), h = fs.readFileSync(require('path').join(__dirname, '../app/index.html'), 'utf8');
+  const fs = require('fs'), A = require('assert'), h = require('./_full.js')();
   const cut = h.slice(h.indexOf('const newsMark='), h.indexOf('function newsHomes('));
   const { newsMark, newsFrom } = new Function(cut + ';return {newsMark,newsFrom}')();
   const old = { tr: [['26.11.02', 3, 100], ['26.12.01', 5, 110]] }, mark = newsMark(old);

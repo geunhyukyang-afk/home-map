@@ -1,5 +1,5 @@
 // 화면끼리 잇기: 피드의 글에서 가게 창으로 한 번에, 집에서 둘레 맛집·카페·가 볼 곳으로 한 번에.
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),R=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=R('index.html'),feed=R('open-feed.js');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),R=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),feed=R('open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const eat=new Function('ridePoint','esc','window',cut('const eatNear=','window.X_eatNear')+';return eatNear')(L=>Array.isArray(L)&&L.length===2,String,{});
 test('집 창에는 맛집, 카페, 가 볼 곳이 한 번에 열리는 단추로 나온다',()=>{const h=eat({ll:[37.5,127],n:'가아파트',id:'1',ar:59});A.deepEqual([...h.matchAll(/data-cat="(\w+)"/g)].map(m=>m[1]),['food','cafe','date']);A.equal((h.match(/data-hid="1"/g)||[]).length,3,'집으로 돌아오는 길')});

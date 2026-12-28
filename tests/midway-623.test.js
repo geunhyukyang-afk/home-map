@@ -1,6 +1,6 @@
 // 둘의 중간: 각자 직접 고른 출발 동네만 쓰고, 기기의 위치나 직장, 사는 곳은 보내지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),RH=require('../app/record-hub.js');
+const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),RH=require('../app/record-hub.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const src=cut('// ── 둘의 중간 ──',"document.addEventListener('click',e=>{if(e.target.closest?.('[data-mw]'))");
 const NAT={d:{가도:{sg:{1:['서구',0,37.5,126.8],2:['가운데구',0,37.5,127.0],3:['동구',0,37.5,127.2]}},나도:{sg:{1:['먼시',0,35.2,129.0]}}}};

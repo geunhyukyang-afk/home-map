@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const at=html.indexOf('const dN='),src=html.slice(at,html.indexOf('\n',at));
 const w=(pair,n)=>new Function('pairOn','store',src+';return{n:dN(),by:dBy(),f:dFor()}')(()=>pair,{get:(k,d)=>n||d});
 test('혼자 쓰면 한 사람 값, 둘이 쓰면 두 사람 값이 먼저 나온다',()=>{

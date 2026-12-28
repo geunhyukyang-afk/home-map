@@ -1,6 +1,6 @@
 // 어디든 찾고 찍기: 숙소, 집, 찍은 자리는 둘만 보는 칸에 두고 공개 글에는 이름과 위치를 싣지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js'),OF=require('../app/open-feed.js');
+const html=require('./_full.js')(),RH=require('../app/record-hub.js'),OF=require('../app/open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const C={id:'c1',item:'us',uid:'a',fd:'food',text:'',pics:['aaaaaa1'],stops:[{k:'food',p:'101',n:'국숫집',g:[]},{k:'own',t:'푹 쉬었다',g:['aaaaaa1']},{k:'own',g:[]}],priv:[{i:1,k:'stay',p:'901',n:'바닷가 숙소'},{i:2,k:'pin',n:'우리 집',la:37.5,ln:127}]};
 test('둘은 이름과 자리를 보고, 공개 글에는 실리지 않는다',()=>{

@@ -1,6 +1,6 @@
 // 703: 다른 화면을 열면 맨 위부터 보인다. 부동산 첫 화면의 더 보기는 위와 겹치지 않는다.
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('맨 위로 가라고 한 누름은 되돌리지 않는다',()=>{
   const src=html.slice(html.indexOf('let touchEpoch=0,topEpoch=-1;'),html.indexOf("for(const name of ['pointerdown'"));
   const calls=[],w={scrollTo:(...a)=>calls.push(a)};

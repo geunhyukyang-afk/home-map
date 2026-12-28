@@ -1,6 +1,6 @@
 // 피드 다시 짜기: 사진 빈칸, 겹친 사진, 제목, 보내기
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 test('사진 번호가 그림 자체에 있어도 서버에서 받아 보여 준다',async()=>{
  const f=new Function('db','usCache','document','window',cut('async function usLoad(img){','window.X_shot=')+'return usLoad');

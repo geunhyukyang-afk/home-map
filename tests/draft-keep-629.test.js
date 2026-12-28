@@ -1,6 +1,6 @@
 // 쓰던 글과 고른 사진은 앱이 다시 열려도 남는다. 브라우저 저장소로 실제 되살아나는지는 화면 시험에서 따로 확인했다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),K=require('../app/draft-keep.js');
+const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),K=require('../app/draft-keep.js');
 test('사진은 번호로 바꿔 담고, 묶음과 차례까지 그대로 되살린다',()=>{
   const a='data:image/jpeg;base64,AA',b='data:image/jpeg;base64,BB',d={text:'바다',pics:[a,b],seq:[b,'old1',a],ids:new Map([[a,'x1'],[b,'x2']]),up:new Set(['x1']),gone:new Set(['old2']),S:[{g:[b],p:'9'}],fn(){}};
   const pics=[],p=K.pack(d,x=>{let i=pics.indexOf(x);if(i<0)i=pics.push(x)-1;return i});

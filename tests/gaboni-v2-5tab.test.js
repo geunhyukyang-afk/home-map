@@ -1,7 +1,7 @@
 // 가보니 2차 개편: 5탭(데이트·피드·캘린더·부동산·마이) · 캘린더 요약 시트 · 콤팩트 지도 · 로고 통일 · 따옴표 수정
 // 실행: node --test tests/gaboni-v2-5tab.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
 test('하단 5탭은 데이트·캘린더·피드·부동산·마이이고 지도 탭은 없다', () => {

@@ -66,6 +66,6 @@ test('가게 창은 등록된 가게만 서버에 묻는다',async()=>{
   A.equal(await r('999'),null);A.equal(await r('abc'),null);A.ok(await r('12345'));await r('12345');A.deepEqual(L,['pub/shops','pub/shop_12345'])
 });
 test('켜기 전에는 앱에 흔적이 없고, 켤 때는 개인정보 안내에도 적혀 있어야 한다',()=>{
-  const h=read('index.html');A.ok(h.includes("if(!siOn()||!me||!db||window.hcGuest?.()")&&read('sw.js').includes("'shop-info.js'"));
+  const h=require('./_full.js')();A.ok(h.includes("if(!siOn()||!me||!db||window.hcGuest?.()")&&read('sw.js').includes("'shop-info.js'"));
   A.match(read('shop/index.html'),/noindex/);if(S.ON)for(const t of [h,read('privacy.html')])for(const k of ['사업자등록번호','중개사무소 등록번호',...Object.values(S.DOCS)])A.ok(t.includes(k),'개인정보 안내에 적혀 있다: '+k)
 });

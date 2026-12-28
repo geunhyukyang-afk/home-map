@@ -1,6 +1,6 @@
 // 자료가 늦거나 오지 않을 때: 멈추지 않고, 없다고 말하지 않고, 그 자리에서 다시 받는다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 test('지역 목록이 오기 전에 지도를 눌러도 멈추지 않는다',()=>{
   const f=html.slice(html.indexOf('function areaMap('),html.indexOf('const spotName=sd?')+200);
   A.ok(f.includes("const spotName=sd?(sg?(NAT?.d[sd]?.sg?.[sg]?.[0]"));

@@ -1,6 +1,6 @@
 // 지도에서 바로 고르는 아파트, 빌라, 오피스텔과 왼쪽 위 메뉴(v105.645)
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const RH = require('../app/record-hub.js');
 const cut = (a, b) => { const i = html.indexOf(a); A.ok(i >= 0, a); return html.slice(i, html.indexOf(b, i)); };
 

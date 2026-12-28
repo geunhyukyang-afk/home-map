@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('기록 화면의 제목과 단추는 늘 쓰는 말로 적는다',()=>{
  A.ok(html.includes("back('data-rhcancel','수정')")&&html.includes("back('data-rhcomp','새 기록')"));
  A.ok(html.includes("(d.busy||'완료')")&&html.includes('<small>사진 추가</small>'));

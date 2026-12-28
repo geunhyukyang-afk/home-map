@@ -1,6 +1,6 @@
 // v105.608 지도: 고른 곳이 없어도 지도가 보이고, 종류 표시가 바뀌고, 장소와 동네를 바로 찾는다
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const cut = (a, b) => { const i = html.indexOf(a); A.ok(i > 0, a); return html.slice(i, html.indexOf(b, i)); };
 test('종류 단추가 지도 위에 있어도 고른 표시가 바뀐다', () => {
   A.ok(html.includes("document.querySelectorAll('.rhNearMap [data-rhncat]')"));

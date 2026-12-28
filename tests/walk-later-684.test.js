@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const src=html.match(/const stnSoon=\(\)=>setTimeout\(([^\n]+?),2500\);/)[1];
 const run=(tab,AVW,UHOU,MAPNEAR)=>{let n=0;new Function('tab','AVW','UHOU','MAPNEAR','stnLoad','('+src+')()')(tab,AVW,UHOU,MAPNEAR,()=>n++);return n};
 test('데이트, 피드, 맛집 지도에서는 걷는 시간 자료를 미리 받지 않는다',()=>{A.equal(run('apt','list',0,0),0);A.equal(run('apt','talk',0,0),0);A.equal(run('apt','map',0,1),0)});

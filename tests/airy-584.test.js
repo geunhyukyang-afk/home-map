@@ -2,7 +2,7 @@
 // 실행: node --test tests/airy-584.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('다녀간 곳(visitedPlace): 장소 번호가 같거나 띄어쓰기를 무시한 이름이 같으면 가장 최근 기록을 찾는다', () => {

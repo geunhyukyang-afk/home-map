@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs'),B=require('../app/date-budget.js');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('밤늦은 약속은 여는지 모르면 확인하라고 하고, 자정 가까이면 막차를 확인하라고 한다',()=>{
  A.ok(B.unsure({end:1410,open:null,x:{name:'골목 국숫집'}}));A.ok(!B.unsure({end:1200,open:null,x:{name:'골목 국숫집'}}));A.ok(!B.unsure({end:1410,open:true,x:{name:'골목 국숫집'}}));
  A.ok(B.lastRide({home:1600,back:{way:'transit'}}));A.ok(!B.lastRide({home:1600,back:{way:'car'}}));A.ok(!B.lastRide({home:1320,back:{way:'transit'}}));

@@ -1,6 +1,6 @@
 // 렉: 사본은 한 장씩 쉬어 가며 담고, 지도는 끄는 동안 핀을 다시 셈하지 않는다
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 // 브라우저 저장소를 흉내 낸다
 function fakeDB(){const S={notes:new Map(),pics:new Map()},log={tx:0};

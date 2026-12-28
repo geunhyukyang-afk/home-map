@@ -1,6 +1,6 @@
 // v105.688: 지도의 다녀온 곳, 가게에 우리가 준 별점.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 const at=(a,b)=>S.slice(S.indexOf(a),S.indexOf(b,S.indexOf(a)));
 test('다녀온 표시에 두 사람의 가장 최근 별점을 적는다',()=>{
  const f=(V,pair)=>new Function('plSeen','RH','pairOn','esc','nm','me',at('const visWho=','const plSeen=')+';return visTag({})')(()=>V,{normRating:v=>v||0,ratingLabel:v=>v*20+'점',feelOf:v=>v>=4?'호감':'비호감'},()=>pair,String,u=>u==='a'?'나':'하늘','a');

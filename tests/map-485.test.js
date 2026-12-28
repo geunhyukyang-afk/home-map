@@ -2,7 +2,7 @@
 // · 지도 시트 기본 추천 매물(잔여금 3줄) · 지역 목록 접기 · 하단 탭 일치 · 시트 하단 여백
 // 실행: node --test tests/map-485.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 
 const lineOf = (needle) => {
   const i = html.indexOf(needle);

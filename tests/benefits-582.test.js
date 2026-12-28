@@ -2,7 +2,7 @@
 // 실행: node --test tests/benefits-581.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const B = require('../app/benefits.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const src = fs.readFileSync(path.join(__dirname, '../app/benefits.js'), 'utf8');
 

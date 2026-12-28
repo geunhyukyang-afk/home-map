@@ -4,7 +4,7 @@ import A from 'node:assert/strict';
 import fs from 'node:fs';
 const NAME=JSON.parse(fs.readFileSync(new URL('../app/manifest.json',import.meta.url),'utf8')).name;
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const html=read('app/index.html'),priv=read('app/privacy.html'),feed=read('app/open-feed.js');
+const html=require('./_full.js')(),priv=read('app/privacy.html'),feed=read('app/open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a);A.ok(i>=0,a);return html.slice(i,html.indexOf(b,i))};
 
 test('다른 부동산 앱에서 온 값과 후기를 공개 파일에 두지 않는다',()=>{

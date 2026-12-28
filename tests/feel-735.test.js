@@ -1,5 +1,5 @@
 // 피드에 남긴 글이 지도와 데이트의 그 가게에 호감, 점수, 글로 붙는다.
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js'),S=require('../app/shop-rate.js');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),html=require('./_full.js')(),RH=require('../app/record-hub.js'),S=require('../app/shop-rate.js');
 const at=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const mine=(V,pair)=>new Function('plSeen','RH','pairOn','esc','nm','me',at('const visWho=','const visTag=')+at('const nearMine=','\n')+';return nearMine')(()=>V,RH,()=>pair,String,()=>'하늘','a');
 test('80점부터 호감, 그 아래는 비호감',()=>{for(const [v,w] of [[5,'호감'],[4,'호감'],[3.5,'비호감'],[.5,'비호감'],[0,'']])A.equal(RH.feelOf(v),w)});
