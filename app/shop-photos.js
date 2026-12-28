@@ -77,6 +77,11 @@
     return [...G.slice(0, k - b.slice(0, 1).length), ...b].slice(0, k);
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
+  // 목록 카드에 붙일 한 벌: 같은 블로그 검색 한 번에서 사진과 실제 한 문장을 함께 꺼낸다(저장하지 않는다).
+  async function evidence(p, max) {
+    const docs = await ask('blog', query(p));
+    return { pics: pick(docs, p, max || 3), lines: lines(docs, p, 1) };
+  }
   // 재생할 수 있는 유튜브 영상만, 받은 차례 그대로. DateMedia.clipsHTML에 그대로 넣는다.
   async function clips(area) {
     const L = await ask('video', String(area || '') + ' 맛집');
@@ -110,6 +115,6 @@
     '.spPic{flex:none;width:130px;color:#667085;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#667085}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, END, areas, query, pick, find, lines, says, clips, slot, photosHTML, fill, CSS };
+  const api = { RELAY, END, areas, query, pick, find, lines, says, evidence, clips, slot, photosHTML, fill, CSS };
   return api;
 });
