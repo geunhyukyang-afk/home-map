@@ -1,0 +1,87 @@
+// v105.747 가보니 부동산: 두 직장의 가운데 동네를 기준으로 지도·추천을 잡고, 지도 이름 띠를 지도 밖에 두며, 카드마다 한 줄 이유·가까운 순서·다른 동네로 이어지는 흐름을 붙인다
+// 실행: node --test tests/gaboni-747.test.js
+const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
+const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
+
+test('판 번호 v105.747 (index.html · sw.js 일치)', () => {
+  const v = (sw.match(/const V='([^']+)'/) || [])[1];
+  A.ok(/^v105\.747\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(html.includes("const installed='" + v + "'"));
+  A.ok(html.includes("const BUILD='v105.747'"));
+});
+
+test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
+  const mid = cut('function hMidInfo(){', 'const hKmTxt=');
+  A.ok(mid.includes('seenPoint(w)'), '직장 위치는 보여도 되는 사람 것만 쓴다');
+  A.ok(mid.includes('Math.max(crowKm(A.ll,ll),crowKm(B.ll,ll))'), '두 직장에서 가장 먼 거리가 가장 짧은 시군구를 가운데 동네로 고른다');
+  A.ok(mid.includes("kind:'mid'") && mid.includes("kind:'home'"), '둘이면 가운데, 아니면 사는 곳');
+  A.ok(mid.includes('crowKm(ll,x.ll)'), '가운데 동네에서 각 직장까지의 거리를 적는다');
+  const home = cut('function hHomeLL(){', 'function hMidInfo(){');
+  A.ok(home.includes('PLACES') && home.includes('homeTowns'), '사는 곳은 동네 중심 좌표(이동읍) → 없으면 시군구');
+  const line = cut('function hMidLine(){', 'function hMidNoteHTML(){');
+  A.ok(line.includes("'내 직장 ↔ '+esc(b.name)+' 직장 가운데 '") && line.includes('hKmTxt(a.km)'), '첫 화면에 내 직장 ↔ 상대 직장 가운데와 거리를 한 줄로');
+  A.ok(line.includes('직선 약'), '직선거리라고 밝힌다');
+});
+
+test('직장 정보가 없으면 사는 곳 기준 + 무엇을 넣으면 가운데 추천이 되는지 잇는다', () => {
+  const note = cut('function hMidNoteHTML(){', 'function hRecOrder(){');
+  A.ok(note.includes("if(M.kind==='mid')return ''"), '가운데 동네가 있으면 안내 줄은 없다');
+  A.ok(note.includes('사는 곳 기준') && note.includes('두 직장의 가운데 동네로 추천해요') && note.includes('data-myed="s1"'), '어디를 채우면 되는지와 입력으로 잇는 단추');
+  const h = cut('function hHomeTidy(s){', 'function renderApt(){');
+  A.ok(h.includes("mc.insertAdjacentHTML('afterend',hMidNoteHTML())"), '지도 바로 아래에 안내 줄을 둔다');
+});
+
+test('내 동네 기준: 자동 지역은 두 직장 가운데, 예전에 사는 곳 근처를 골라 둔 기기는 한 번 옮긴다', () => {
+  const near = cut('function areaNear(k){', 'const PRIO=');
+  A.ok(near.includes("if(k==='mid')") && near.includes('hMidInfo()'), "areaNear('mid')");
+  const an = cut('function areaName(){', 'const condCount=');
+  A.ok(an.includes("same(areaNear('mid'))?'두 직장 가운데'"), '고르는 줄에 두 직장 가운데가 보인다');
+  const first = cut('function areaFirst(){', 'function oneLot(rows){');
+  A.ok(first.includes('const L=mid.length?mid:home;'), '처음에는 두 직장 가운데 근처를 고른다');
+  A.ok(first.includes("same(home)&&!same(mid)&&store.get('hc-nat-mid',0)!==1"), '예전 사는 곳 근처 자동 선택은 한 번만 옮긴다');
+  A.ok(first.includes("store.set('hc-nat-mid',1)"), '사용자가 직접 바꾼 지역은 다시 옮기지 않는다');
+  const grid = cut('function areaGrid(home,work){', 'document.addEventListener(\'click\'');
+  A.ok(grid.includes('두 직장 가운데') && grid.includes("data-near=\"'+k+'\"") && grid.includes("'mid'"), '동네 창에서도 두 직장 가운데를 고를 수 있다');
+});
+
+test('지도: 이름 띠는 지도 밖에 따로 두고, 두 직장 가운데가 보이게 맞추며, 핀 번호가 겹치지 않는다', () => {
+  const card = cut('function hMapCardHTML(title){', 'let HMINI=null;');
+  A.ok(card.includes('class="dMapCap"') && card.includes('class="hMapSub"') && card.includes('class="hMapOut"'), '지도 아래 띠에 이름·기준·지도 밖 안내');
+  A.ok(card.includes('눌러서 크게 보기 ›'), '크게 보기 안내 유지');
+  A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapCap{position:static'), '띠는 지도 위에 겹치지 않고 아래에 둔다');
+  A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapMini{position:relative'), '지도는 띠 위 칸을 차지한다');
+  const mount = cut('function hMiniMount(){', 'window.X_hMini=');
+  A.ok(mount.includes('hMidInfo()') && mount.includes('m.setBounds(cl') === false, '기준 동네 중심을 쓴다');
+  A.ok(mount.includes('const all=new kk.LatLngBounds();all.extend(cl);pins.forEach'), '기준 동네와 핀 전체를 함께 맞춘다');
+  A.ok(mount.includes('if(lv<7)m.setLevel(7)') && mount.includes('else if(lv>9)'), '너무 좁거나 너무 넓지 않게 정도를 묶는다');
+  A.ok(mount.includes('hPinSpread(m,slot'), '핀이 서로 가리지 않게 픽셀 자리에서 민다');
+  const spread = cut('function hPinSpread(m,slot,pins){', 'window.X_hMini=');
+  A.ok(spread.includes('const GAP=28') && spread.includes('d<GAP'), '핀 사이 최소 간격을 지킨다');
+  A.ok(mount.includes('class="dMiniHere"'), '기준 동네 자리를 작은 점으로 보여 준다');
+  A.ok(mount.includes('outEl.textContent=n?'), '멀어서 지도 밖에 있는 추천은 몇 곳인지 적는다');
+});
+
+test('바로 볼 집: 가운데 동네에서 가까운 순으로 줄세우고, 카드마다 한 줄 이유를 붙인다', () => {
+  const sort = cut('function hSortTrack(fh){', 'function hMapCardHTML(title){');
+  A.ok(sort.includes('const R=hSortRef()') && sort.includes('crowKm(a.ll,R.ll)') && sort.includes('tr.append(el)'), '기준 동네에서 가까운 순으로 카드 자리를 옮긴다');
+  A.ok(sort.includes("el.setAttribute('aria-label'"), '번호 순서를 다시 맞춘다');
+  const why = cut('function hWhy(a){', '// 바로 볼 집:');
+  A.ok(why.includes('aCm(a,w)') && why.includes('hRefLabel(R)') && why.includes('stnOf(a)'), '통근 시간·기준 동네 거리·역 거리 같은 확인된 사실만 이유로 쓴다');
+  A.ok(why.includes('직선 약'), '직선거리라고 밝힌다');
+  A.ok(html.includes("(w=>w?'<span class=\"rowWhy\">'+esc(w)+'</span>':'')(hWhy(a))"), '카드 아래에 이유 한 줄');
+  const ri = html.indexOf('<h2 class="recHead">바로 볼 집</h2>');
+  A.ok(ri > 0 && html.slice(ri, ri + 120).includes('hRecOrder()'), '바로 볼 집 옆에 정렬 기준을 적는다');
+  const order = cut('function hRecOrder(){', '// 카드마다 한 줄 이유');
+  A.ok(order.includes("'에서 가까운 순 · 실거래가 · 예산 안'"), '정렬 기준을 그대로 적는다');
+  A.ok(html.includes('hSortTrack(fh);'), '그린 뒤 순서를 맞춘다');
+});
+
+test('이어지는 흐름과 탭 모양: 다음 동네 추천과 매매·전세·월세·청약·찜 밑줄', () => {
+  const h = cut('function hHomeTidy(s){', 'function renderApt(){');
+  A.ok(h.includes("el.className='hNext'") && h.includes('다른 동네에서도 추천받기') && h.includes("el.dataset.hd='area'"), '추천 목록 끝에서 다른 동네 추천으로 이어진다');
+  A.ok(h.includes("if(all)all.after(el)"), '추천 모두 보기 아래에 둔다');
+  A.ok(html.includes('html[data-design] body #p-apt .estSeg button[aria-pressed=true]::after{display:block!important'), '고른 탭에 밑줄을 그어 탭처럼 보이게 한다');
+  A.ok(html.includes('html[data-design] body #p-apt #firstHome .doorTrack .doorPanel .rowName b{display:flex'), '번호 원과 이름이 긴 이름에서도 떨어지지 않는다');
+});
