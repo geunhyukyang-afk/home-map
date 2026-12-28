@@ -21,7 +21,7 @@ test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이�
   const home = cut('function hHomeLL(){', 'function hMidInfo(){');
   A.ok(home.includes('PLACES') && home.includes('homeTowns'), '사는 곳은 동네 중심 좌표(이동읍) → 없으면 시군구');
   const line = cut('function hMidLine(){', 'function hMidNoteHTML(){');
-  A.ok(line.includes("'내 직장 ↔ '+esc(b.name)+' 직장 가운데 '") && line.includes('hKmTxt(a.km)'), '첫 화면에 내 직장 ↔ 상대 직장 가운데와 거리를 한 줄로');
+  A.ok(line.includes("'내 직장 ↔ '+esc(b.name)+' 직장 가운데 <span class=\"nb\">'") && line.includes('hKmTxt(a.km)'), '첫 화면에 내 직장 ↔ 상대 직장 가운데와 거리를 한 줄로');
   A.ok(line.includes('직선 약'), '직선거리라고 밝힌다');
 });
 
