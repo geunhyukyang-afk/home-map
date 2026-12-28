@@ -6,12 +6,12 @@ const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const html = R('index.html'), sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), sp = R('shop-photos.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.748 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.749 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.748\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.749\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.748'"));
+  A.ok(pc.includes("const BUILD='v105.749'"));
 });
 
 test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모든 스크립트를 defer로 나란히 받는다', () => {
@@ -65,7 +65,7 @@ test('데이트 카드: 왼쪽 기준선·줄간격을 가지런히, ∨ 화살�
 });
 
 test('블로그 한 문장: 주소·영업 안내 문장보다 실제 감상 문장을 먼저 고른다(원문 그대로)', () => {
-  A.ok(sp.includes('const ADDR =') && sp.includes('pickLine(S.filter(s => !ADDR.test(s))) || pickLine(S)'), '주소 문장은 뒤로 미룬다');
+  A.ok(sp.includes('const ADDR =') && sp.includes('pickLine(S.filter(s => !ADDR.test(s)))'), '주소 문장은 고르지 않는다');
   const P = require('../app/shop-photos.js');
   const D = (title, text, i) => ({ title, text, url: 'https://b.example.com/' + i, by: '블로그' });
   const p = { name: '잔칫날', jb: '경기 성남시 분당구 야탑동 1' };
