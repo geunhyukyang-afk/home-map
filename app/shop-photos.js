@@ -64,7 +64,7 @@
   // 협찬 글은 빼고, 아쉽다는 글이 있으면 하나는 꼭 넣는다. 저장하지 않는다.
   const LIKE = /맛있|존맛|꿀맛|친절|분위기|또 ?(가|올|방문)|재방문|최고|만족|훌륭|푸짐|신선|깔끔|부드럽|부드러|촉촉|바삭|감동|추천/, SORRY = /별로|실망|아쉬|아쉽|불친절|비추|맛없|노맛|최악|불쾌|그저 ?그|기대 ?이하/, PAID = /협찬|제공 ?받|체험단|원고료|소정의|지원 ?받|무상 ?제공|서포터즈|초대 ?받/;
   // 주소·영업 안내만 늘어놓은 문장(예: "경기도 성남시 … 1층 113호")은 실제 감상 문장보다 뒤로 미룬다.
-  const ADDR = /(?:특별시|광역시|특별자치시|특별자치도|도)\s+[가-힣]{1,6}(?:시|군|구)|[가-힣]{1,6}(?:시|군|구)\s+[가-힣0-9]{1,8}(?:읍|면|동|가|리)\s*\d|[가-힣]{1,8}(?:로|길)\s*\d+(?:-\d+)?|[가-힣0-9]{1,8}(?:번지|층|호)(?:\s|$|[.,·)])|(?:영업\s?시간|휴무|주차|예약|전화|문의|주소|오시는\s?길|찾아오시는\s?길|가격|메뉴|포장|배달|브레이크\s?타임)/;
+  const ADDR = /(?:특별시|광역시|특별자치시|특별자치도|[가-힣]{1,4}도)\s+[가-힣]{1,6}(?:시|군|구)|[가-힣]{1,6}(?:시|군|구)\s+[가-힣0-9]{1,8}(?:읍|면|동|가|리)(?:\s|\d)|[가-힣]{1,8}(?:로|길)\s*\d+(?:-\d+)?|[가-힣0-9]{1,8}(?:번지|층|호)(?:\s|$|[.,·)])|(?:영업\s?시간|브레이크\s?타임|휴무일|주차\s?(?:가능|불가|요망|장)|예약\s?(?:문의|필수)|전화\s?(?:문의|예약|번호)|오시는\s?길|찾아오시는\s?길)/;
   function lines(docs, p, max) {
     const n = plain(p?.name), A = areas(where(p)).map(plain), seen = new Set(), all = [];
     if (n.length < 2 || !A.length) return all;
@@ -73,7 +73,7 @@
       if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
       const S = body.split(/(?<=[.!?~])\s+|\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
-      const t = pickLine(S.filter(s => !ADDR.test(s))) || pickLine(S); if (!t) continue;
+      const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
       seen.add(url); all.push({ t, url, by: text(d.by) || '블로그', bad: SORRY.test(t) });
     }
     const k = max || 3, B = all.filter(x => x.bad), G = all.filter(x => !x.bad), b = G.length >= k ? B.slice(0, 1) : B;
