@@ -87,3 +87,47 @@ test('청약통장: 생년월일을 모르면 가입 기간만 보이고 점수�
   A.match(show({}), /가입 기간 \d+년/); A.doesNotMatch(show({}), /\/17점/); A.match(show({}), /data-myed="s0"/);
   A.match(show({ 가: '1990-01-01' }), /가점 \d+\/17점/);
 });
+
+test('무주택 기간 기산: 만 30세·30세 전 혼인신고일·처분일·유주택(별표1 1호가목3)', () => {
+  const I = S.noHouseInfo;
+  // 1994-11-04생 미혼 → 만 30세가 되는 날 2024-11-04부터 2026-12-28까지 25개월 → 2년 이상~3년 미만 → 6점
+  A.deepEqual(I({ birth: '1994-11-04', asOf: '2026-12-28' }), { months: 25, pts: 6, start: '2024-11-04', by: 'age30' });
+  // 1996-05-10생, 30세 전 혼인신고 2025-02-14 → 22개월 → 1년 이상~2년 미만 → 4점
+  A.deepEqual(I({ birth: '1996-05-10', reg: '2025-02-14', married: true, asOf: '2026-12-28' }), { months: 22, pts: 4, start: '2025-02-14', by: 'marriage' });
+  // 1994-05-10생: 만 30세가 되는 날(2024-05-10)이 지난 뒤 2025-10-01에 혼인신고 → 그래도 만 30세가 되는 날부터 → 31개월 → 6점
+  A.deepEqual(I({ birth: '1994-05-10', reg: '2025-10-01', married: true, asOf: '2026-12-28' }), { months: 31, pts: 6, start: '2024-05-10', by: 'age30' });
+  // 집을 2025-06-01에 처분 → 처분일부터 18개월 → 4점
+  A.deepEqual(I({ birth: '1994-11-04', dispose: '2025-06-01', asOf: '2026-12-28' }), { months: 18, pts: 4, start: '2025-06-01', by: 'dispose' });
+  // 지금 주택(분양권 포함) 소유 → 0점
+  A.deepEqual(I({ birth: '1994-11-04', owned: true, asOf: '2026-12-28' }), { months: -1, pts: 0, start: '', by: 'owned' });
+  // 2000-01-01생 미혼(30세 전) → 0점
+  A.equal(I({ birth: '2000-01-01', asOf: '2026-12-28' }).pts, 0);
+  A.equal(I({ birth: '2000-01-01', asOf: '2026-12-28' }).by, 'before');
+  // 혼인했는데 혼인신고일을 모르면 30세 전 결혼인지 알 수 없어 null
+  A.equal(I({ birth: '1996-05-10', married: true, asOf: '2026-12-28' }), null);
+  A.equal(I({ asOf: '2026-12-28' }), null);
+  // 2월 29일생: 30세가 되는 해에 2월 29일이 없으면 2월 28일로 본다.
+  A.equal(I({ birth: '2004-02-29', asOf: '2034-03-01' }).start, '2034-02-28');
+});
+
+test('부양가족 자동 몫: 배우자 1명(분리 세대 포함) + 함께 사는 미혼 자녀', () => {
+  A.equal(S.familyBase({ married: true, minorKids: 0 }), 1);
+  A.equal(S.familyBase({ married: false, minorKids: 2 }), 2);
+  A.equal(S.familyBase({ married: true, minorKids: 2 }), 3);
+  A.equal(S.familyBase({}), 0);
+});
+
+test('인정 납입 횟수 상한: 순차납입횟수·미성년 60회 한도로 자른다(제10조 제4항)', () => {
+  A.deepEqual(S.acctEstimate(120, 25, 35), { per: 25, total: 875, afterYear: 47 });  // 2024-01 가입(35개월)에 120회 → 35회만
+  A.deepEqual(S.acctEstimate(20, 25, 35), { per: 25, total: 500, afterYear: 32 });    // 상한보다 적으면 그대로
+  A.deepEqual(S.acctEstimate(120, 25), { per: 25, total: 3000, afterYear: 132 });     // 상한을 안 주면 전과 같다
+});
+
+test('인정 납입 횟수 상한(acctCountCap, 제10조 제4항): 성인은 가입월부터 이번 달까지, 미성년은 2023년까지 24회·합계 60회', () => {
+  A.equal(S.acctCountCap('2015-03', '1994-11-04', '2026-12'), 142); // 2015-03~2026-12 = 142개월
+  A.equal(S.acctCountCap('2024-01', '1990-01-01', '2026-12'), 36);
+  A.equal(S.acctCountCap('2016-01', '2005-01-10', '2026-12'), 60);  // 미성년 96개월→24회 + 2024년 이후 36개월
+  A.equal(S.acctCountCap('2018-01', '2010-01-10', '2026-12'), 60);  // 합계 60회에서 멈춤
+  A.equal(S.acctCountCap('2015-03', '', '2026-12'), 142);           // 생일을 모르면 줄이지 않는다
+  A.equal(S.acctCountCap('2027-01', '2000-01-01', '2026-12'), null);
+});
