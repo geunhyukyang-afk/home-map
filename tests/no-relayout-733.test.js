@@ -1,6 +1,6 @@
 // 화면 위쪽 상자에 :has()가 붙으면 줄 하나가 바뀔 때마다 화면 전체의 모양을 다시 셈한다. 그 자리는 이름표(hcMark)를 쓴다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const app=path.join(__dirname,'../app'),html=fs.readFileSync(path.join(app,'index.html'),'utf8');
+const app=path.join(__dirname,'../app'),html=require('./_full.js')();
 test('문서, 본문, 지도 상자의 모양은 :has()로 고르지 않는다',()=>{
  for(const f of ['index.html','deed-ui.js','rent-guide.js','tax-ui.js','shop-rate.js']){
   const css=fs.readFileSync(path.join(app,f),'utf8').replace(/(querySelector|matches|closest)(All)?\??\.?\('[^']*'/g,'');

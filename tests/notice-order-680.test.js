@@ -1,6 +1,6 @@
 // 680: 청약 공고는 분양가, 접수, 비교 차례로
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const f=html.slice(html.indexOf('function noticePrice(x){'),html.indexOf('function renderSheet(){'));
 const run=(x,R)=>{const c={unitRows:()=>R,kr:v=>v+'만'};vm.createContext(c);return vm.runInContext(f+';noticePrice('+JSON.stringify(x)+')',c)};
 test('차례',()=>{const r=html.slice(html.indexOf('function renderSheet(){'));A.ok(r.indexOf('${noticePrice(x)}')<r.indexOf('${applyActions(x)}')&&r.indexOf('${applyActions(x)}')<r.indexOf('${pickBox(x)}'))});

@@ -1,6 +1,6 @@
 // 코스 짜기: 순서와 가게를 바꾸고, 자주 가는 순서를 남긴다. 카카오 장소의 이름과 자리는 저장하지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js');
+const html=require('./_full.js')(),RH=require('../app/record-hub.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const by={food:[{id:'101',lat:37.5,lng:127},{id:'102',lat:37.51,lng:127}],cafe:[{id:'103',lat:37.502,lng:127}],date:[{id:'104',lat:37.505,lng:127}]};
 const run=(saved,src,out)=>new Function('RH','store','dHere','dSpot','dClipKey','DPK','DCATS','dPaint',cut('const DCK=','function dRoutinePut')+cut('const dOrder=','// 짜 둔 코스가')+cut('function dcLoad(){','const dcSearch=')+out)(RH,{get:(k,d)=>saved[k]??d},()=>({src,ll:[37.123,127.456],name:'북촌'}),()=>({sd:'서울',sg:'11110',n:'북촌'}),()=>'11110',{by,all:by,at:0},[['food'],['cafe'],['date']],()=>{});

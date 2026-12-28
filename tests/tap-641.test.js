@@ -1,6 +1,6 @@
 // 누르면 바로 바뀌는 화면(v105.641)
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 
 test('누른 뒤 일부러 기다리거나 화면을 사진처럼 떠서 넘기지 않는다', () => {
   A.equal(html.includes('startViewTransition'), false);

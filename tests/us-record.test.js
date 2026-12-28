@@ -1,7 +1,7 @@
 // 둘만의 기록: 사진과 글을 한 번에 저장하고, 지도 검색 결과는 장소 번호만 남기는지 보는 시험
 // 실행: node --test tests/us-record.test.js
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<0)throw Error('코드를 찾지 못했어요: '+a);return html.slice(i,j)};
 
 const saver=(members,sets)=>new Function('members','sets','HcKeep',`

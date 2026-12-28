@@ -2,7 +2,7 @@
 // 실행: node --test tests/record-hub-579.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('기본 폴더 5개: 이름·색깔·종류 (v105.599 우리 추억 추가)', () => {

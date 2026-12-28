@@ -1,6 +1,6 @@
 // 찜 비교: 표가 맨 앞이고, 두 곳이면 같은 차이를 두 번 적지 않는다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 test('표가 먼저, 나은 점과 물어보기는 그 아래',()=>{
   A.ok(html.includes("const board=pending||A.length<2?'':")&&html.includes('return `${board}${selected.length'));
   A.ok(html.includes('vsTell(A)+ask+`<details class="more vsSize"'));

@@ -1,6 +1,6 @@
 // 데이트 첫 화면: 관광지 사진 여덟 장 대신, 동네 이름을 누르면 그 동네 맛집, 카페, 가 볼 곳이 바로 바뀐다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
+const html=require('./_full.js')(),cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const start=cut('// ── 메인의 순위 ──','// 다음에 켤 때 바로'),mw=cut('function mwOpen(home=false){','// 고른 뒤 코스와');
 test('순위와 종류 셋, 하루 코스 단추가 있다',()=>{
   for(const t of ['맛집','카페','가 볼 곳','하루 코스 보기','data-dtown','사진 한국관광공사'])A.ok(start.includes(t),t);

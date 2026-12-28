@@ -1,5 +1,5 @@
 // 데이트 자리는 짐작하지 않는다, 마지막에 고른 것이 이긴다, 저장은 상대 기록을 고치지 않는다, 자주 쓰는 화면부터 연다.
-const {test}=require('node:test'),A=require('node:assert/strict'),html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/index.html'),'utf8');
+const {test}=require('node:test'),A=require('node:assert/strict'),html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const RH={inKorea:(a,b)=>a>33&&a<39&&b>124&&b<132};
 const here=(near,sync)=>new Function('RHNEAR','rhCenterSync','RH','dSpot','dSpotLabel','dStart',cut('function dCenter(){','const dHere=')+'return dCenter()')(near,()=>sync,RH,()=>null,()=>'',()=>['이름난곳','','',[37.6,126.9]]);

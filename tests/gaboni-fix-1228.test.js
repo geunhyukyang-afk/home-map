@@ -1,6 +1,6 @@
 // 가보니 105.743: 목록 사진·실제 한 문장, 점수 없는 이유, 거리 필터, 중복 지도 제거, 지도 뒤로가기
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),S=require('../app/shop-rate.js'),P=require('../app/shop-photos.js'),sw=fs.readFileSync(path.join(__dirname,'../app/sw.js'),'utf8');
+const html=require('./_full.js')(),S=require('../app/shop-rate.js'),P=require('../app/shop-photos.js'),sw=fs.readFileSync(path.join(__dirname,'../app/sw.js'),'utf8');
 test('점수가 없으면 이유를 나눠 적는다(글이 모자람 vs 반응이 모자람)',()=>{
   A.match(S.line(null,{n:2,rate:null,good:1,bad:0}),/점수 전 · 글 10개부터/);
   A.match(S.line(null,{n:12,rate:null,good:4,bad:0}),/점수 전 · 좋다·아쉽다 담긴 글 4\/5/);

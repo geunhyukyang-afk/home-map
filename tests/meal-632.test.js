@@ -1,6 +1,6 @@
 // 끼니 고르기와 맨 위 한 줄: 같은 끼니에는 모두 같은 셋, 상대의 답은 나도 고른 뒤에, 맨 위에는 한 번에 하나만.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),M=require('../app/meal.js');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../app/sw.js'),'utf8');
+const html=require('./_full.js')(),sw=fs.readFileSync(path.join(__dirname,'../app/sw.js'),'utf8');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const kst=t=>Date.parse(t+'+09:00');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');

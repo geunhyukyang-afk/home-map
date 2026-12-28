@@ -1,6 +1,6 @@
 // v105.699: 별점은 반 개까지 고르고 지우기는 작은 글씨다. 혜택은 이름 아래에 받는 것이 바로 나온다.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 test('같은 별을 한 번 더 누르면 반 개가 된다',()=>{A.ok(S.includes("d.rt=v===0?0:d.rt===v?v-.5:v;"));A.ok(S.includes("d.rt===n-.5?' data-half':''"))});
 test('별점 지우기는 별의 큰 글씨를 물려받지 않는다',()=>A.match(S,/#usf \.rhStars \.rhStarClr:not\(#_\):not\(#__\):not\(#___\):not\(#____\)\{width:auto!important;[^}]*font-size:14px!important/));
 test('혜택 줄에는 금액이나 비율이 든 말을 먼저 보인다',()=>{

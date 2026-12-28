@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('전체 기능에서 하루 코스, 중간 동네, 찜한 집 비교로 바로 간다',()=>{
  const at=html.indexOf('function showAll()'),m=html.slice(at,at+5000);
  for(const k of ["'하루 코스 보기','day'",":'중간 동네 찾기','mid'","'찜한 집 비교','vs'"])A.ok(m.includes(k),k);

@@ -1,6 +1,6 @@
 // 집 앱이 아니라 둘이 두루 쓰는 앱으로 보이게: 마이의 바로 가기, 며칠째 줄, 로고 모양, 초대 글
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 test('마이 바로 가기는 데이트 세 곳이 먼저이고 집 세 곳이 뒤따른다',()=>{
  const L=new Function('return '+/const shortcuts=(\[.*?\]);/.exec(html)[1])();
  A.deepEqual(L.map(x=>x[2]),['day','mid','calendar','route','guide','ben']);

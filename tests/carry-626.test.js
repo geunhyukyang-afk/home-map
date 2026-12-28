@@ -1,6 +1,6 @@
 // 혼자 쌓은 기록을 상대와 연결할 때 이어 담는다. 원본은 지우지 않는다. 실제 저장 규칙으로 도는지는 시험용 서버에서 따로 확인했다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=read('index.html'),src=read('carry.js'),C=require('../app/carry.js');
+const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),html=require('./_full.js')(),src=read('carry.js'),C=require('../app/carry.js');
 test('기록은 그대로 담고, 공개 동의와 하트는 새로 받는다',()=>{
   const c={uid:'a',text:'글',pics:['x'],priv:[{i:0,n:'집'}],ok:{a:true},like:{b:1}},n=C.fresh(c);
   A.deepEqual(n,{uid:'a',text:'글',pics:['x'],priv:[{i:0,n:'집'}],ok:{}});A.deepEqual(c.like,{b:1});

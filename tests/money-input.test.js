@@ -1,6 +1,6 @@
 // 사람이 적는 금액 읽기. index.html 안의 함수를 그대로 꺼내 시험한다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const s=require('./_full.js')();
 const cut=(head,end)=>{const i=s.indexOf(head);assert.ok(i>=0,head);return s.slice(i,s.indexOf(end,i)+end.length)};
 const read=new Function(cut('const parseEok=','\n};')+cut('const hanNum=','\n};')+cut('const readEok=','\n};')+cut('function wholeManwon','\n}')+'\nreturn wholeManwon')();
 const all=L=>{for(const [text,want] of L)assert.strictEqual(read(text),want,text)};

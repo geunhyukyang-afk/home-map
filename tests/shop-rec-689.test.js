@@ -1,6 +1,6 @@
 // v105.689: 가게 창에서 그 가게의 우리 기록을 바로 연다.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 const src=S.slice(S.indexOf('function rhPlaceVisitHead(pv){'),S.indexOf('\n}\n',S.indexOf('function rhPlaceVisitHead(pv){'))+3);
 const f=(pv,sky)=>new Function('RHWASK','RH','pairOn','esc','escT','nm','rhMonthDay','rhWeatherAll','visFeel',src+'return rhPlaceVisitHead')(false,{firstVisitLine:()=>'12월 1일 첫 방문'+(sky||''),normRating:v=>v||0,ratingLabel:String,kstDate:String},()=>true,String,String,u=>u,String,null,v=>v?'호감 '+v*20+'점':'')(pv);
 test('최근 기록이 먼저이고 누르면 그 기록이 열린다',()=>{

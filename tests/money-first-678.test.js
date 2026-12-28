@@ -1,6 +1,6 @@
 // 678: 가장 먼저 볼 금액을 맨 위에 크게, 아는 예산은 넣어 둔다
 const test=require('node:test'),assert=require('node:assert'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8'),tax=fs.readFileSync(__dirname+'/../app/tax-ui.js','utf8');
+const html=require('./_full.js')(),tax=fs.readFileSync(__dirname+'/../app/tax-ui.js','utf8');
 test('매달 남는 돈이 항목보다 먼저 나온다',()=>{
   const f=html.slice(html.indexOf('function afterHTML(){'),html.indexOf('function renderPlan(){'));
   assert.ok(f.indexOf('afTop')>0&&f.indexOf('afTop')<f.indexOf("row(soloOn()?'실수령 월급'"));

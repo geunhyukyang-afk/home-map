@@ -1,5 +1,5 @@
 // 고른 동네는 부동산으로 이어지고, 데이트에는 견줄 한 곳이 더 있다.
-const {test}=require('node:test'),A=require('node:assert/strict'),html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/index.html'),'utf8');
+const {test}=require('node:test'),A=require('node:assert/strict'),html=require('./_full.js')();
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 test('직접 고른 자리일 때만 그 둘레 실거래를 권한다',()=>{
   const f=new Function('RHNEAR','NAT','crowKm','esc','art',cut('function townRow(){','document.addEventListener')+'return townRow()');

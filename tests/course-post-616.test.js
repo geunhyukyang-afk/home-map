@@ -1,6 +1,6 @@
 // 코스 남기기: 장소마다 사진과 글. 카카오에서 받은 이름, 주소, 자리는 기록에 넣지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js'),OF=require('../app/open-feed.js');
+const html=require('./_full.js')(),RH=require('../app/record-hub.js'),OF=require('../app/open-feed.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const run=out=>new Function('RH','DCK','dcFind','esc','escT','rhRec',cut('const cpOf=','document.addEventListener(\'scroll\',e=>{const r=e.target;if(!r.matches')+out)(RH,{food:'맛집',cafe:'카페',date:'나들이',own:'직접 쓴 곳'},id=>id==='101'?{name:'검색 이름'}:null,esc,esc,()=>null);

@@ -60,7 +60,7 @@ test('받은 공유는 주소에서 지우고 한 번만 꺼낸다. 다른 주�
 
 // v105.592 화면에 잇기
 const fs = require('node:fs'), path = require('node:path'), read = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
-const RH = require('../app/record-hub.js'), html = read('index.html');
+const RH = require('../app/record-hub.js'), html = require('./_full.js')();
 test('링크만 담은 곳은 방문, 배지, 추억, 후기로 세지 않는다. 사진이나 별점이 붙으면 센다', () => {
   const at = Date.parse('2025-12-27T12:00:00+09:00'), link = { id: 'a', at, alias: '국밥집', lk: 'https://naver.me/x' };
   A.equal(RH.savedOnly(link), true); A.equal(RH.visitNumbers([link]).size, 0); A.equal(RH.badgeFor([link]).rec, 0);

@@ -1,6 +1,6 @@
 // 데이트 사진과 영상: 그 장소의 사진만, 3유형은 자르지 않고, 영상은 받은 차례와 30일을 지킨다.
 const { test } = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const D = require('../app/date-media.js'), html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const D = require('../app/date-media.js'), html = require('./_full.js')();
 const R = (o = {}) => [o.id || 1, o.name || '가게 하나', o.lat || 37.5444, o.lng || 127.0374, 'food', o.t || 1, o.pic || 'https://tong.visitkorea.or.kr/cms/a.jpg'];
 
 test('이름이 똑같고 150m 안인 가게에만 사진을 붙인다', () => {

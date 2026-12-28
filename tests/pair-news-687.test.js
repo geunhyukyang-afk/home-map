@@ -1,6 +1,6 @@
 // v105.687: 두 사람의 찜을 한 줄로, 종에서 상대 소식으로 바로.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 const src=S.slice(S.indexOf('function pairNews(){'),S.indexOf('let nbLate=0;'));
 const run=(C,M,L)=>new Function('pairOn','peerOf','nm','esc','escT','rhTitle','dNews','rpNew','plNew',src+';return pairNews()')(()=>1,()=>'b',()=>'하늘',String,String,c=>c.t,()=>C,()=>M,()=>L);
 test('새 기록, 댓글, 찜한 가게를 종에 담고 어디로 갈지 적는다',()=>{

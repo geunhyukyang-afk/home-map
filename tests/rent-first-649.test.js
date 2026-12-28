@@ -1,6 +1,6 @@
 // 전세와 월세 첫 화면: 조건을 넣기 전에는 매매처럼 최근 실제 계약을 먼저 보인다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const at=p=>fs.readFileSync(path.join(__dirname,'../app',p),'utf8'),html=at('index.html'),rent=at('rent-guide.js'),hot=JSON.parse(at('rent/hot.json'));
+const at=p=>fs.readFileSync(path.join(__dirname,'../app',p),'utf8'),html=require('./_full.js')(),rent=at('rent-guide.js'),hot=JSON.parse(at('rent/hot.json'));
 test('조건을 넣기 전에는 계약이 먼저, 물음이 그 아래이고, 넣은 뒤에는 할 일이 먼저다',()=>{
   A.ok(html.includes("cold=!top&&!!hot&&first"));
   A.ok(html.includes("(cold?'':way)+leaseRow(1)+search+top+hot+(cold?way:'')"));

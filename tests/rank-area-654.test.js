@@ -1,6 +1,6 @@
 // 105.654 순위, 싸게 팔린 집, 동네 리포트도 부동산에서 고른 지역을 이어 쓰고 빈 화면으로 끝나지 않는다.
 const {test}=require('node:test'),A=require('node:assert'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const NAT={d:{경기:{sg:{41290:['과천시'],41210:['광명시']}},서울:{sg:{11110:['종로구']}}}};
 const area=(est,reportSg,APT=[])=>new Function('NAT','estArea','reportSg','APT','hearts','NATWANT','inRg',cut('const reportSd=()=>','function reportPaint(')+';return reportArea()')(NAT,()=>est,reportSg,APT,()=>[],new Set(),()=>true);

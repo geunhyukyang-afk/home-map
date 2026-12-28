@@ -1,6 +1,6 @@
 // 단지 목록에 지번이 없는 단지를 이름으로 찾는 규칙. index.html 안의 함수를 그대로 꺼내 시험한다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const s=require('./_full.js')();
 const cut=(head,end)=>{const i=s.indexOf(head);assert.ok(i>=0,head);return s.slice(i,s.indexOf(end,i)+end.length)};
 const find=new Function('const '+cut(',factName=t=>',';').slice(1)+cut('function factByName','\n}')+'\nreturn factByName')();
 const row=(lot,name,kind,homes,built)=>({x:[lot,name,kind,1,homes,built,'','N'],name:'가동',code:'1'});

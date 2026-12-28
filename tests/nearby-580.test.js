@@ -2,7 +2,7 @@
 // 실행: node --test tests/nearby-580.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RH = require('../app/record-hub.js');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('반경 5단계(200m·500m·1km·2km·5km)와 거리 표기', () => {

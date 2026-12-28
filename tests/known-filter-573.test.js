@@ -1,6 +1,6 @@
 // 자료가 없는 집은 맞는 집으로 세지 않고, 빌라만 볼 때는 자료 없는 조건을 쓰지 않는다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const s=require('./_full.js')();
 const cut=(head,end)=>{const i=s.indexOf(head);assert.ok(i>=0,head);return s.slice(i,s.indexOf(end,i)+end.length)};
 const [knownAf,countLabel,priceIn]=new Function('const kindNow=af=>af.kind;'+cut('const sizeAsk=','\n')+cut('function countLabel(','\n}')+cut('const priceIn=','\n')+'\nreturn [knownAf,countLabel,priceIn]')();
 const R=(n,unknown,o={})=>({list:Array(n),unknown,loaded:1,...o});

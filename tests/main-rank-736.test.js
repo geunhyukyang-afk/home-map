@@ -1,5 +1,5 @@
 // 메인: 앱을 켜면 그 동네 맛집 순위가 바로 보인다.
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const src=cut('const RKS=new Map()',"document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkc]')");
 const make=(P,ids,known,over={})=>{const w={ShopRate:{rank:()=>new Promise(()=>{})},DateMedia:{match:()=>null}};const f=new Function('window','ShopRate','dHere','DTAT','DTOWNS','DTV','DPK','DateMedia','dsNear','plOfTour','openV','onDate','dSet','$','esc','RH','plLoveRail','dStory','dKind','srSlot','nearMine','dSpot','NAT','setTimeout','DCF','dTopNow','document',src+';return {RKS,rkSet,html:dRankHTML,cat:c=>RKC=c}');

@@ -1,5 +1,5 @@
 // 내 주변 맛집 순위: 목록 번호와 지도 점은 같은 묶음에서 나온다.
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),S=require('../app/shop-rate.js'),html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),S=require('../app/shop-rate.js'),html=require('./_full.js')();
 test('핀을 만들 때와 자리를 잡을 때 같은 묶음을 쓴다',()=>{
  A.equal((html.match(/rhNearPinsHTML\(nearPins\(\)\)/g)||[]).length,2);A.ok(html.includes('near=nearMode?nearPins():[],list=nearMode?near.map(x=>[x.lat,x.lng])'));A.ok(!html.includes('rhNearPinsHTML(RHNEAR.items)'));
 });

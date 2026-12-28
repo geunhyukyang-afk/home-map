@@ -1,6 +1,6 @@
 // 105.653 검색 결과와 단지 창: 같은 넓이의 최근 전세와 월세를 매매 값과 나란히 보인다.
 const {test}=require('node:test'),A=require('node:assert'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),guide=fs.readFileSync(path.join(__dirname,'../app/rent-guide.js'),'utf8');
+const html=require('./_full.js')(),guide=fs.readFileSync(path.join(__dirname,'../app/rent-guide.js'),'utf8');
 const cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 const pairFn=db=>{const w={};new Function('window','TYPE','pick',cut(guide,'window.X_rentPair=','\n};')+'\n};')(w,{},async(k,t,c,ref,ar)=>db[k]||null);return w.X_rentPair};
 const a={sg:'11680',identity:'0123456789abcdef00',ty:'아파트'};

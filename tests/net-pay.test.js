@@ -6,7 +6,7 @@
 //   2027년: 국민연금 200만(5%), 건강과 장기요양 163.788만(3.595%+0.4997%)
 //           과세표준 2,325.212만, 산출세액 222.7818만, 소득세 154.3818만 → 285.866만
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const s=require('./_full.js')();
 const a=s.indexOf('const NET_RATE='),b=s.indexOf('const netOf=');
 assert.ok(a>0&&b>a,'실수령 계산을 찾지 못함');
 let today='2026-12-24';

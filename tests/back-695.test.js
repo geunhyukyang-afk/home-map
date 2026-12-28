@@ -1,6 +1,6 @@
 // v105.695: 집, 기록, 찜 목록에서 넘어간 지도에서 휴대전화의 뒤로를 누르면 보던 창이 다시 열린다.
 const test=require('node:test'),A=require('node:assert');
-const S=require('fs').readFileSync(require('path').join(__dirname,'../app/index.html'),'utf8');
+const S=require('./_full.js')();
 test('주변 지도는 기록 한 칸이고, 뒤로 가면 보던 자리와 창을 되살린다',()=>{
  const f=S.slice(S.indexOf(' function near(on,go,off){'),S.indexOf(' function nearBack(){'));
  A.match(f,/push\(\{near:true,stop:true/);A.match(f,/if\(!this\.node\.open\)return;off\?\.\(\);show\(at,y\);if\(go\)again\(go\)/)});

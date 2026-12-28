@@ -1,6 +1,6 @@
 // 키워드는 직접 적고, 주제만 고른다
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),RH=require('../app/record-hub.js');
+const html=require('./_full.js')(),RH=require('../app/record-hub.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 test('앱이 키워드를 권하지 않고, 전에 고른 키워드는 그대로 보인다',()=>{
  const f=(my,d)=>new Function('RH','RHMYKW','esc',cut('const rhQuickKwHTML=','const RHTYPECHIPS=')+'return rhQuickKwHTML')(RH,my,x=>String(x))(d);

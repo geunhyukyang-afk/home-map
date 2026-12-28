@@ -1,6 +1,6 @@
 // 기록 남기기: 사진, 글, 키워드 제한 없음, 사진 순서 바꾸기 (근혁 님 2026-12-27 18:43)
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const saver=(txs,o)=>new Function('txs','o','HcKeep',`let CID='c1',OLDS=null,GUEST=false,ME={uid:'a'},notesPaused=false,CPL={members:['a']};const window={hcOwnsDevice:()=>true,hcRaw:v=>v};
  const act=()=>{},freezeNotes=()=>{notesPaused=true},noteAudienceMatches=l=>l.join()==='a';

@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const L=n=>html.match(new RegExp('const '+n+'=[^\\n]+'))[0];
 const mfOrder=new Function(L('mfOrder')+';return mfOrder')(),dsNear=new Function(L('dsNear')+';return dsNear')();
 test('평점순은 셈이 끝난 뒤에만 바뀌고, 모르는 곳은 뒤로 간다',()=>{const n=[{id:'a'},{id:'b'},{id:'c'}];A.deepEqual(mfOrder({n,by:'rate'}).map(x=>x.id),['a','b','c']);A.deepEqual(mfOrder({n,by:'rate',ids:['c','a']}).map(x=>x.id),['c','a','b']);A.deepEqual(mfOrder({n,by:'',ids:['c']}).map(x=>x.id),['a','b','c'])});

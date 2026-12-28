@@ -1,7 +1,7 @@
 // 연봉을 모르면 최대 대출을 어림한 예산을 말하지 않는다(운영자 결정 2026-12-26 19:23).
 // 실행: node --test tests/no-guess-budget.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const cut = (start, end) => { const i = html.indexOf(start); A.ok(i >= 0, start); return html.slice(i, html.indexOf(end, i) + end.length); };
 
 const state = src => new Function('S', `

@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 test('은행 상담은 지금 할 일에 있으면 한 번만 나온다',()=>{
  A.match(html,/&&!T\.some\(r=>r\.x\.k==='bank'\)\?`<button type="button" class="gdBankRow"/);
  A.match(html,/r\.x\.k==='bank'\?'data-gdbank'/);

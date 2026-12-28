@@ -1,6 +1,6 @@
 // 달력: 우리 일정이 먼저이고, 기록과 기념일이 함께 나오며, 데이트 코스를 바로 넣는다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 test('처음에는 우리 일정만, 청약 전체는 고를 때만',()=>{
   const f=/const calAll=([^\n]*);/.exec(html)[1],run=v=>new Function('localStorage','return ('+f+')()')({getItem:()=>v});
   A.equal(run(null),false);A.equal(run('1'),true);A.equal(run('0'),false);

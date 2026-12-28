@@ -1,7 +1,7 @@
 // 가보니 2차 개편: 청약가점 2026 정책 반영 · 대출 최대치/방 공제 폭포수
 // 실행: node --test tests/gaboni-v2-1228.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 const rules = fs.readFileSync(path.join(__dirname, '../app/rules.js'), 'utf8');
 const S = require('../app/sub-score.js');
 

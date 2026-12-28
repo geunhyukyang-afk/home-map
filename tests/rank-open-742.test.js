@@ -1,5 +1,5 @@
 // 순위 목록: 다섯 곳이 모두 같은 크기이고, 누르면 그 자리에서 펼쳐지며, 한 줄 리뷰가 보인다. 위쪽은 동네 이름 하나와 필터 한 줄이다.
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),s=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),R=require('../app/shop-rate.js'),P=require('../app/shop-photos.js');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),s=require('./_full.js')(),R=require('../app/shop-rate.js'),P=require('../app/shop-photos.js');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 test('첫 가게만 크게 두지 않는다',()=>{const f=cut('function rkRow(','function rkPanel(');A.ok(!/big/.test(f));A.match(f,/data-rko=/);A.ok(!/data-pltour|data-dmap/.test(f),'누르면 다른 화면으로 가지 않는다')});
 test('펼친 칸에는 리뷰, 사진, 할 일, 가게 정보가 있고 한 번에 한 곳만 펼친다',()=>{const f=cut('function rkPanel(','const rkFind=');for(const t of ['rkQ','길찾기','기록하기',"srSlot(x,'info')",'지도에서 보기'])A.ok(f.includes(t),t);A.match(cut("closest?.('[data-rko]')","closest?.('[data-rkrec]')"),/was\.querySelector\('\.rkX'\)\?\.remove\(\)/)});

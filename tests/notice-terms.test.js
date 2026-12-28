@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),a=html.indexOf("const pdfOf="),b=html.indexOf('// 계약금 비율을 공고에서 확인했고',a);
+const html=require('./_full.js')(),a=html.indexOf("const pdfOf="),b=html.indexOf('// 계약금 비율을 공고에서 확인했고',a);
 const {T,only}=new Function(html.slice(a,b)+';return {T:noticeTerms,only:onlySpecial}')();
 test('공고의 계약금, 중도금, 잔금을 더하면 100%이고 근거가 있다',()=>{
  for(const [id,t] of Object.entries(T)){assert.equal(t.down+t.mid+t.last,100,id);assert.match(t.src,/^https:/,id);assert.ok(t.say,id);assert.ok(t.sure,id);assert.equal(!!t.hold,!!t.live&&!!t.again,id)}

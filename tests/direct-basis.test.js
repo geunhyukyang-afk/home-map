@@ -1,6 +1,6 @@
 // 돈 계산에 쓰는 거래에서 직거래를 빼는 규칙
 const test=require('node:test'),assert=require('node:assert'),fs=require('node:fs'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+const html=require('./_full.js')();
 const from=html.indexOf('const basisOf='),to=html.indexOf('const priceSource=',from);
 const {basisOf,basisName}=new Function('HALFAGO','floorMin','floorsName',html.slice(from,to)+';return {basisOf,basisName}')('26.06.24',()=>0,r=>r.min===2?'3층 이상':'모든 층');
 const A=(d,f,p)=>[d,f,p],D=(d,f,p)=>[d,f,p,1];

@@ -1,5 +1,5 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),B=require('../app/date-budget.js'),W=require('../app/weather-food.js');
-const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
+const html=require('./_full.js')();
 const at=(id,name,far,more)=>({id,name,lat:37.5+far/111195,lng:127,cat:'',...more});
 const spots={food:[at('f1','밥집',40,{cat:'한식'}),at('f2','국수집',300,{cat:'국수'})],cafe:[at('c1','카페',200,{cat:'카페'})],date:[at('p1','솔밭공원',150),at('p2','호수공원',260),at('m1','동네 박물관',700,{cat:'문화,예술 > 박물관'})]};
 const go=wet=>B.plan({budget:100000,start:'12:00',day:3,month:7,spots,...(wet?{wet}:{})});

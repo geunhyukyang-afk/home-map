@@ -1,7 +1,7 @@
 // 공동 프로필 저장이 막혔을 때 입력을 잃지 않는지 보는 시험
 // 실행: node --test tests/shared-save.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
+const html = require('./_full.js')();
 
 // 앱 안의 칸 나누기 계산(cellsOf·cellDiff·cellPut·splitCells)을 그대로 꺼내 쓴다.
 const start = html.indexOf('  const plainObj=');
