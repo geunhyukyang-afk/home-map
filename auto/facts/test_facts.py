@@ -144,6 +144,11 @@ class Near(unittest.TestCase):
     def test_squares(self):
         out,n=near.squares([('b','정류장',37.58,127.0,0,''),('b','정류장',37.5801,127.0,0,''),('b','정류장',37.59,127.0,0,'')])
         self.assertEqual((n['b'],out['751_2540']['b'][0]),(2,['정류장',3000,0]))
+    def test_closed_chain_is_left_out(self):
+        s=lambda n,b='':near.shop(dict(상권업종소분류명='슈퍼마켓',상호명=n,지점명=b))
+        self.assertIsNone(s('홈플러스','중계점'));self.assertIsNone(s('삼성테스코홈플러스금천점'))
+        self.assertEqual(s('홈플러스익스프레스','방배점')[0],'m');self.assertEqual(s('홈플러스','익스프레스 방배점')[0],'m');self.assertEqual(s('이마트','월계점')[0],'m')
+        self.assertTrue(near.SHUT.search('홈플러스 신도림점'));self.assertFalse(near.SHUT.search('롯데마트 금천점'))
     def test_shop_names(self):
         s=lambda k,n:near.shop(dict(상권업종소분류명=k,상호명=n,지점명=''))
         self.assertEqual((s('슈퍼마켓','청구마트'),s('슈퍼마켓','롯데마트문화비'),s('편의점','씨유')),(('m','청구마트'),None,('c','씨유')))

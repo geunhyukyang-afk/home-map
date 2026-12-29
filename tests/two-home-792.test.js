@@ -24,7 +24,7 @@ test('월세는 보증금과 월세가 모두 더 들지 않을 때만 싸다고
 });
 test('시간을 모르는 집은 넣지 않고, 모두 너무 멀면 멀다고 알린다', () => {
   A.equal(T.place([H('a', NaN, 20)]).n, 0);
-  const R = T.place([H('a', 115, 112), H('b', 20, 200), H('c', 210, 15)]); A.equal(R.long, true); A.equal(R.mid[0].id, 'a'); A.equal(R.me[0].id, 'b'); A.equal(T.why('me', R.me[0], R.ref), '내 출퇴근이 3시간 짧아요');
+  const R = T.place([H('a', 115, 112), H('b', 20, 200), H('c', 210, 15)]); A.equal(R.long, true); A.equal(R.mid[0].id, 'a'); A.equal(R.me[0].id, 'b'); A.equal(T.why('me', R.me[0], R.ref), '나는 20분이면 가요');
   A.equal(T.place([H('a', 30, 30)]).long, false);
 });
 test('두 자리 가까이와 가운데 동네를 모두 담아 시간을 물어본다', () => {
@@ -39,4 +39,22 @@ test('상대 직장은 이름도 자리도 적지 않고, 받은 시간은 저�
 test('고른 집 종류의 자료를 쓰고, 1층 값은 층을 함께 적으며, 연 집에도 두 사람의 시간이 이어진다', () => {
   A.ok(block.includes("side('v','빌라',def.vn)") && block.includes("side('o','오피스텔',def.on)") && block.includes("data-rank-of=\"'+kindOf(a)+'\""));
   A.ok(block.includes("twFloor(a)<=1?' · '+(twFloor(a)<0?'지하':'1층')")); A.ok(read('app/home-facts.js').includes("(window.X_twIn?.(a)||'')+"));
+});
+
+test('매일 다니기에 먼 두 자리는 한 사람 가까이에 있는 집부터 보이고, 짧아졌다는 큰 수 대신 걸리는 시간을 적는다', () => {
+  A.deepEqual(T.order({ long: true }), ['me', 'peer', 'mid', 'deal']); A.deepEqual(T.order({ long: false }), T.KEYS);
+  A.equal(T.why('me', { me: 10, peer: 545 }, null, '하늘'), '나는 10분이면 가요'); A.equal(T.why('peer', { me: 546, peer: 10 }, null, '하늘'), '하늘은 10분이면 가요');
+  A.equal(T.why('me', { me: 13, peer: 52 }, null, '하늘'), '내 출퇴근이 39분 짧아요');
+});
+test('전세와 월세는 감당할 값 안에서, 갱신과 임대와 유난히 싼 계약을 빼고 고른다', async () => {
+  const g = read('app/rent-guide.js'), cutG = (a, b) => { const i = g.indexOf(a); return g.slice(i, g.indexOf(b, i) + b.length); };
+  const db = { m11: { d: { r1: [[59.9, [['26.10.01', 3, 30000, 50, 0, 1]]]] }, n: { r1: ['가동', '나'] } }, a11: { d: { r1: [[59.9, [['26.09.01', 3, 50000, 0], ['26.10.01', 4, 45000, 1], ['26.11.01', 5, 20000, 0]]]], r2: [[59.9, [['26.11.01', 5, 30000, 0]]]] } } };
+  const w = {}; new Function('window', 'KIND', 'TYPE', 'rentTy', 'file', 'leaseOf', 'oddRent', 'odd', cutG('window.X_rentFair=', '\n};'))(w, { jeon: 1, wol: 1 }, { apt: ['', 'a'] }, () => 'apt', async n => ({ m: null, ...({ 'ma11': db.m11, a11: db.a11 })[n] }), (m, r) => r === 'r2' ? 'g' : '', () => 0, (s, ar, d) => d < 25000 ? 1 : 0);
+  const a = { sg: '11', identity: 'r1' }; A.deepEqual(await w.X_rentFair(a, 59.9, 'jeon'), { P: 50000, m: 0, at: '26.09.01' }); A.deepEqual(await w.X_rentFair(a, 59.9, 'wol'), { P: 30000, m: 50, at: '26.10.01' });
+  A.equal(await w.X_rentFair({ sg: '11', identity: 'r2' }, 59.9, 'jeon'), null); A.equal(await w.X_rentFair(a, 84, 'jeon'), null);
+  A.ok(g.includes('finally{S=was;autoVal=null}'), '예산 셈이 고른 조건을 바꿔 두지 않는다'); A.ok(block.includes('c.dep&&q.P>c.dep') && block.includes('q.m>c.net/2'));
+});
+test('둘의 중간에서 크게 보면 추천받은 집들이 그대로 이어진다', () => {
+  A.ok(core.includes("if(twLive()){followPick();myPlace=null;mapKeep=null;houseMode='two';return}")); A.ok(core.includes("if(houseMode==='two')return twMap();"));
+  A.ok(core.includes("...(twLive()?[['two','둘의 중간']]:[])"), '추천이 있을 때만 고를 수 있다');
 });
