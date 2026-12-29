@@ -1,9 +1,9 @@
-// 추천 맛집: 꺼 둔 채로 올린다. 보이면 안 되는 것이 나가지 않는지, 수를 꾸미지 않는지 본다.
+// 추천 맛집: 보이면 안 되는 것이 나가지 않는지, 수를 꾸미지 않는지 본다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const P=require('../app/pick-share.js'),R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),core=R('app/priv/core.js');
 const AR='서울특별시 성동구',x=o=>({n:'초록 국수',ar:AR,addr:'서울 성동구 시험로 1',c:'food',t:'국수',ll:[37.5446,127.056],v:1,...o}),G={spots:[],dongs:[],names:['바다','김바다','하늘']};
-test('꺼 둔 채로 올린다: 켜기 전에는 아무것도 부르지 않고 단추도 없다',()=>{
- A.match(core,/const PICKON=false;/);A.match(core,/const pkV=\(\)=>\{if\(!PICKON\|\|!me\|\|window\.hcGuest/);
+test('켜고 끄는 자리는 하나이고, 끄거나 로그인 전이면 아무것도 부르지 않는다',()=>{
+ A.match(core,/const PICKON=true;/);A.match(core,/const pkV=\(\)=>\{if\(!PICKON\|\|!me\|\|window\.hcGuest/);
  A.ok(R('app/core.js').includes('window.hcPickOn?.()&&window.hcPicks?(await window.hcPicks.close(),quitAccount?await window.hcPicks.holds():[]):[]'));A.ok(R('app/firestore.rules').includes('match /picks/{id}'));
  A.ok(R('app/index.html').includes('src="pick-share.js"')&&R('app/sw.js').includes("'pick-share.js'"));
 });
