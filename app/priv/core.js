@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.767';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.768';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6639,10 +6639,26 @@ const kbEst=a=>priceSource(a).hi;
 const aKBs=a=>kbIn(a)?'직접 입력한 KB시세':a.kb?'전에 기록한 값(KB시세인지 확인 안 됨)':'최근 실거래(KB시세 모름)';
 const aKB=a=>kbIn(a)||a.kb||kbEst(a);
 // 여러 단지를 한꺼번에 셈할 때 쓴다.
-const aAll=L=>batch(()=>L.map(a=>({a,c:aClass(a)})));
+// 지역 자료가 더 와서 목록에 몇 곳이 늘 때는, 내용이 그대로인 단지의 셈을 다시 하지 않는다. 조건이나 다른 자료가 바뀌면 akDrop이 모두 버린다.
+let ACM=new Map(),ACMK=null;
+const sameVal=(a,b)=>a===b||!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&(Array.isArray(a)?Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>sameVal(v,b[i])):!Array.isArray(b)&&sameRow(a,b));
+const sameRow=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>sameVal(a[x],b[x]))};
+const classOf=a=>{const h=ACM.get(a.id);if(h&&sameRow(h.row,a))return h.c;const c=aClass(a);ACM.set(a.id,{row:{...a},c});return c};
+const acmDay=()=>{const day=planToday();if(!ACMK||ACMK[0]!==PRO||ACMK[1]!==me||ACMK[2]!==day){ACM.clear();ACMK=[PRO,me,day]}};
+const aAll=L=>batch(()=>{acmDay();return L.map(a=>({a,c:classOf(a)}))});
+// 새로 온 단지가 많으면 조금씩 나눠 셈해 두고, 다 되면 한 번에 그린다. 그동안 화면은 멈추지 않는다.
+// 나눠 셈하는 사이에 다른 그리기가 오면 하나로 합친다. 전체를 그릴 일이 섞여 있으면 전체를 그린다.
+let classRun=0,classAll=null;
+function classSoon(one,all){
+ if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&tab==='apt'&&AVW==='list'&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
+ let i=0;const step=()=>{if(run!==classRun)return;const end=performance.now()+9;
+  batch(()=>{acmDay();while(i<L.length&&(i%8||performance.now()<end))classOf(L[i++])});
+  if(i<L.length)setTimeout(step,window.hcMoving?.()?30:0);else hcStill().then(()=>{if(run===classRun)draw()})};
+ setTimeout(step,0)
+}
 // 아래 메뉴로만 오가는 동안에는 방금 셈한 것을 다시 쓴다. 다른 것을 하나라도 누르거나 적거나, 자료가 새로 와서 다시 그리면 버리고 새로 셈한다.
-let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null};
-document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
+let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null;ACM.clear()};
+document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab,.hMapCard .dMapCap,#p-apt [data-fdeal]:not([data-verdict]):not([data-home-heart])')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
 for(const n of ['input','change','submit'])document.addEventListener(n,akDrop,true);
 const aAllNav=(L,pick)=>{const k=planToday()+'|'+(pick?'p':'')+L.map(a=>a.id+(a.tr?.length||0)).join();if(AKEEP?.k===k&&AKEEP.pro===PRO&&AKEEP.me===me)return AKEEP.v;const v=pick?pick(aAll(L)):aAll(L);AKEEP={k,pro:PRO,me,v};return v};
 function aClass(a){
@@ -10207,8 +10223,22 @@ async function natJSON(path){
  try{
   const r=await fetch('nat/'+path+'.json',{signal:controller.signal,cache:'no-cache'});
   if(!r.ok||r.redirected)throw Error('catalog');
-  return await r.json()
+  return await readRows(await r.text())
  }finally{clearTimeout(timer)}
+}
+// 지역 자료는 몇 메가라 한꺼번에 읽으면 화면이 멈춘다. 단지와 단지 사이에서 잘라 조금씩 읽고, 사이마다 화면에 차례를 넘긴다. 잘라 읽을 수 없는 모양이면 통째로 읽는다.
+const breath=()=>new Promise(ok=>setTimeout(ok,0));
+async function readRows(t,size=90000){
+ const cut='},{"id":"';if(t.length<size*2||!t.startsWith('[{"id":"'))return JSON.parse(t);
+ const out=[],end=t.trimEnd().length-1;let i=1;if(t[end]!==']')return JSON.parse(t);
+ try{
+  while(i<end){
+   const j=t.indexOf(cut,i+size),z=j<0||j>=end?end:j+1;
+   for(const v of JSON.parse('['+t.slice(i,z)+']'))out.push(v);
+   i=z+1;await breath();if(window.hcMoving?.())await new Promise(ok=>setTimeout(ok,24))
+  }
+  return out
+ }catch{return JSON.parse(t)}
 }
 // ── 단지 정보: 공공 자료와 시군구, 동, 지번이 모두 같은 단지만 잇는다. 여럿이면 이름까지 같아야 한다. ──
 const factFiles=new Map();
@@ -10439,7 +10469,7 @@ function natEven(rows){
 
 // 부동산 화면을 다시 그렸으면 참을 돌려준다. 부른 쪽이 같은 화면을 또 그리지 않게 한다.
 function natMerge(){
-  akDrop();let drew=false;
+  AKEEP=null;let drew=false;
   if(!NAT)return drew;fitSync();
   const S=natWant(),cur0=APT.filter(a=>a.nat).map(a=>a.id).join();
   for(let i=APT.length-1;i>=0;i--)if(APT[i].nat)APT.splice(i,1);
@@ -10450,7 +10480,7 @@ function natMerge(){
   for(const e of batch(()=>natEven(add))){const o={...e};szUse(o);
    if(natFocus?.u&&natFocus.id===o.id&&natFocus.a.identity===o.identity){o.ar=natFocus.u.ar;o.tr=natFocus.u.tr}
    APT.push(o)}
-  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){renderApt();drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
+  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){classSoon(()=>{MERGED++;try{renderApt()}finally{MERGED--}});drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
   openSharedCatalog();return drew
 }
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
@@ -17301,7 +17331,8 @@ function hHomeTidy(s){
   if(an)an.insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()));
  }
 }
-function renderApt(){if(!NAVR)akDrop();if(tripSel&&AVW!=='map')closeTrip();paintApt();window.hcMark?.();navMark();coach()}
+let MERGED=0;
+function renderApt(){if(!NAVR&&!MERGED)akDrop();if(tripSel&&AVW!=='map')closeTrip();paintApt();window.hcMark?.();navMark();coach()}
 function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
   const s=$('p-apt');if(!s)return;const ae=document.activeElement,bar=ae?.id==='mixAmt';if(bar?mixHold:ae&&ae.matches('input:not([type=range]),textarea,select')&&s.contains(ae))return;if(bar)setTimeout(()=>$('mixAmt')?.focus({preventScroll:true}));if(previewSel)closePreview();document.body.classList.remove('mapView','mapListBig');
   const vw=AVW==='news'?(RK='news','rank'):['list','rank','talk','map','guide','route'].includes(AVW)||XV[AVW]?AVW:'list';
@@ -17995,14 +18026,15 @@ let mvAt=0,mvDown=false;for(const n of ['touchstart','touchmove'])addEventListen
 const hcMoving=window.hcMoving=()=>Date.now()-mvAt<220||mvDown&&Date.now()-mvAt<1500;
 // 받은 자료를 화면에 넣는 일도 손가락이 멈춘 다음에 한다.
 function hcStill(v){return new Promise(ok=>{let n=0;const t=()=>window.hcMoving?.()&&n++<27?setTimeout(t,150):ok(v);t()})}
-let rqT=0,rqAt=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{if(hcMoving()&&Date.now()-(rqAt||=Date.now())<4000){rq();return}rqAt=0;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
+let rqT=0,rqAt=0;function rq(again){if(again!==1)akDrop();clearTimeout(rqT);rqT=setTimeout(()=>{if(hcMoving()&&Date.now()-(rqAt||=Date.now())<4000){rq(1);return}rqAt=0;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}classSoon(0,rqDraw)},80)}
+function rqDraw(){const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;MERGED++;try{render()}finally{MERGED--}if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy}
 try{applyBrand()}catch{}
 // 머리의 로고는 데이트와 기록에서는 하트, 집을 볼 때는 집으로 선다. 직접 올린 사진은 돌리지 않는다.
 // 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
 // 머리 로고는 화면과 상관없이 가보니 하트핀 하나로 둔다. 직접 올린 사진도 돌리지 않는다.
 function logoTurn(){$('hlogo')?.classList.toggle('turn',false)}
 let HDW='';const hdFit=()=>{const k=innerWidth+'|'+OURS();if(HDW===k)return;const hd=document.querySelector('body>header'),h=hd?Math.round(hd.getBoundingClientRect().height):0;if(h){HDW=k;document.body.style.setProperty('--hdh',h+'px')}};
-function render(){if(!NAVR)akDrop();browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
+function render(){if(!NAVR&&!MERGED)akDrop();browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
   const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');document.body.dataset.tab=tab;if(tab==='apt'&&AVW==='talk'){hdFit()}if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
