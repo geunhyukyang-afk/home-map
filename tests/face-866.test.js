@@ -26,3 +26,7 @@ test('자료: 시도마다 있고, 동 번호는 숫자뿐이다', () => {
   for (const f of F) for (const v of Object.values(JSON.parse(read('app/facts/face/' + f)))) { n++; A.equal(v.length, 5); A.ok(v.slice(1).every(t => /^[\d? ]*$/.test(t))); }
   A.ok(n > 9000);
 });
+test('판 번호 줄은 하나이고, 합치다 남은 표시가 없다', () => {
+  A.equal(read('app/index.html').match(/name="hc-release"/g).length, 1);
+  for (const f of ['app/index.html', 'app/core.js', 'app/priv/core.js', 'app/sw.js']) A.ok(!/^(<{7}|>{7}) /m.test(read(f)), f);
+});
