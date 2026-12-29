@@ -5225,7 +5225,7 @@ const GD_LAB={date:{base:'기본점수(출발점)',wSample:'표본 가중치',wR
 const GD_RANGE={date:{base:[40,80,1],wSample:[0,30,1],wRate:[0,40,1],wInfo:[0,30,1],minSample:[1,100,1],fullSample:[5,200,5],sampleCap:[0,89,1],dNeg:[0,40,1],dRecency:[0,30,1],dInfoMissing:[0,40,1],freshDays:[0,365,5],staleDays:[7,730,5]},estate:{base:[40,80,1],wAge:[0,30,1],wWalk:[0,30,1],wScale:[0,30,1],wDeal:[0,30,1],dAge:[0,40,1],dSmall:[0,30,1],dWalk:[0,30,1],dCliff:[0,40,1],evidenceMin:[0,20,1],evidenceCap:[0,89,1]}};
 function gdEnsureData(){
  if(GDLOAD)return GDLOAD;
- GDLOAD=Promise.all([fetch('hist/grade-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/grade-live-sample.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{GDSUM=s;gdRefreshPreview();return gdLive(l)}).catch(()=>{GDSUM={fail:1};gdRefreshPreview()});
+ GDLOAD=Promise.all([fetch('hist/grade-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/grade-live-list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{GDSUM=s;gdRefreshPreview();return gdLive(l)}).catch(()=>{GDSUM={fail:1};gdRefreshPreview()});
  return GDLOAD;
 }
 function gdDecodeDate(r){

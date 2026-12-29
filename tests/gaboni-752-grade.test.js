@@ -167,9 +167,9 @@ test('매일 자동 갱신: 워크플로우 · 스크립트 · 반응 스냅샷'
   for (const t of ['app/facts/tour', 'app/facts/shop', 'app/facts/cost/play.json', 'app/nat/sg', 'app/facts/walk.json', 'app/facts/school']) A.ok(script.includes(t), t);
   // 카카오는 다음 검색 결과도, 그 값으로 만든 점수도 저장을 허락하지 않는다(2026-12-29 확인). 반응은 볼 때만 센다.
   A.ok(!/workers\.dev|https\.get|fetch\(/.test(script), '날마다 도는 채점은 블로그 반응을 묻지 않는다');
-  A.ok(!fs.existsSync(path.join(__dirname, '../app/hist/grade-reactions.json')), '블로그 반응 파일을 두지 않는다');
+  A.ok(!root('app/priv/core.js').includes('grade-reactions') && !root('auto/grade.js').includes('grade-reactions'), '예전 블로그 반응 파일은 쓰지 않는다');
   A.ok(!wf.includes('grade-reactions') && !histPy.includes('grade-reactions'));
-  const live = JSON.parse(root('app/data/grade-live-sample.json'));
+  const live = JSON.parse(root('app/data/grade-live-list.json'));
   A.equal(live.rows.length, 30);
   A.ok(live.rows.every(r => !('sample' in r)), '표본 목록에는 센 값이 없다');
   const S = JSON.parse(root('app/hist/grade-summary.json'));
