@@ -1,0 +1,14 @@
+// 네이버 목록 가져오기 창: 본인 자료에만 넣고, 통째로 지울 수 있고, 네이버에는 묻지 않는다. 가게 이름은 지어낸 것이다.
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),S=require('./_full.js')(),R=f=>fs.readFileSync(path.join(__dirname,'..','app',f),'utf8');
+const at=(a,b)=>{const i=S.indexOf(a);A.ok(i>=0,a);return S.slice(i,S.indexOf(b,i))},block=at('// ── 네이버 목록 가져오기 ──','// ── 가고 싶지 않은 곳 ──');
+const env=o=>{const w={docs:{items:{'pl-9':{i:'yes',q:'원래 찜',c:'food',at:1},...o.items}},saved:[],dropped:[]};
+ w.f=new Function('w','comments','RH','me',"const marks={a:w.docs.items},mk=(u,id)=>w.docs.items[id]||{},recItems=()=>w.rec||[],recLost=()=>[],toast=()=>{},writeMark=async(k,f)=>{w.docs=f(w.docs);marks.a=w.docs.items;return true},db={saveList:async L=>{w.saved.push(...L)},dropList:async L=>{w.dropped.push(...L)}},rhOnlyPlace=c=>!c.pics&&!c.text;"+at('const nvSets=','function nvOpen(){')+';return {nvSets,nvSave,nvDrop}')(w,o.comments||[],{crowMeters:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*1e5},'a');return w};
+const P=[{id:'123456',q:'은빛국수',c:'food',cat:'칼국수,만두',ad:'서울 마포구 연남로 12',ll:[37.5,127],at:[37.5,127]},{id:'nvabc',q:'달빛커피',c:'cafe',cat:'',ad:'서울 마포구 연남로 20',ll:[37.6,127],at:[37.6,127]}];
+test('가고 싶은 곳은 내 찜에만 더하고, 원래 찜은 그대로 둔다',async()=>{const w=env({}),r=await w.f.nvSave(P,'love');A.equal(r.n,2);const m=w.docs.items;A.equal(m['pl-9'].q,'원래 찜');A.deepEqual([m['pl-123456'].i,m['pl-123456'].im,m['pl-123456'].ll],['yes',r.im,[37.5,127]]);A.equal(w.saved.length,0);
+ A.equal((await w.f.nvSave(P,'love')).n,0,'다시 넣어도 겹치지 않는다');A.equal(w.f.nvSets()[0].love.length,2);A.equal(await w.f.nvDrop(r.im),true);A.deepEqual(Object.keys(w.docs.items),['pl-9'])});
+test('다녀온 곳은 둘만 보는 기록으로, 날짜와 점수를 지어내지 않고 넣는다',async()=>{const w=env({});w.rec=[{id:'rec-1',name:'달빛 커피',lat:37.6,lng:127}];const r=await w.f.nvSave(P,'went');A.equal(r.n,1,'이미 있는 곳은 뺀다');const n=w.saved[0].note;
+ A.deepEqual(n,{item:'us',uid:'a',text:'',at:0,vis:'private',fd:'food',alias:'은빛국수',cat:'칼국수,만두',pa:'서울 마포구 연남로 12',place:'123456',ps:'kakao',lat:37.5,lng:127,im:r.im});A.match(w.saved[0].id,/^nv[a-z0-9]+$/)});
+test('지울 때 사진이나 글을 더한 기록과 상대 기록은 남긴다',async()=>{const w=env({comments:[{id:'x1',uid:'a',im:5},{id:'x2',uid:'a',im:5,text:'또 가자'},{id:'x3',uid:'b',im:5},{id:'x4',uid:'a',im:5,kw:['단골']}]});A.equal(await w.f.nvDrop(5),true);A.deepEqual(w.dropped,['x1'])});
+test('네이버 주소를 열거나 비밀번호를 묻는 코드가 없다',()=>A.ok(!/fetch\(|naver\.(me|com)|type="password"/.test(block)));
+test('가입 직후와 마이에 하나씩만 있고, 앱이 파일을 함께 받아 둔다',()=>{A.equal(S.split('data-nvin>').length-1,1);A.ok(R('core.js').includes('id="cnv"')&&R('core.js').includes("sessionStorage.setItem('nv-go'"));A.ok(R('index.html').includes('src="list-in.js"')&&R('sw.js').includes("'list-in.js'"))});
+test('지도의 찜은 속이 빈 하트로 따로 묶고 찜한 곳이라고 읽는다',()=>{A.ok(at('const recSay=','\n').includes("g.wish?'찜한 곳':'다녀온 곳'"));A.ok(R('index.html').includes('.rcP.wish svg{fill:#fff'))});

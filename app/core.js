@@ -406,6 +406,18 @@ window.alert=m=>{
   async function dropReply(rid){if(OLDS)await HcCarry.wipeReply(fdb,OLDS,CID,rid);const w=fdb.batch();w.delete(fdb.doc('couples/'+CID+'/replies/'+rid));await w.commit()}
   // 기록에 달린 댓글은 기록보다 먼저 지운다. 기록이 있어야 상대 댓글까지 지울 수 있다.
   async function dropReplies(refs){for(let i=0;i<refs.length;i+=8){const w=fdb.batch();for(const r of refs.slice(i,i+8))w.delete(r);await w.commit()}}
+  // 옮겨 온 목록: 이름과 자리만 있는 기록 여럿을 묶음으로 넣고, 되돌릴 때도 묶음으로 지운다. 읽는 사람이 그대로인지는 한 곳을 남길 때와 똑같이 확인한다.
+  async function listWrite(L,put,step){
+    const space=CID,uid=ME?.uid,base='couples/'+space,room=fdb.doc(base);
+    const check=g=>{if(!space||space!==CID||!uid||ME?.uid!==uid||!window.hcOwnsDevice?.()||notesPaused)throw Error('session');if(g&&(!g.exists||!noteAudienceMatches(g.data()?.members))){freezeNotes();throw Error('audience')}};
+    check();
+    for(let i=0;i<L.length;i+=150){await fdb.runTransaction(async tx=>{check(await tx.get(room));for(const x of L.slice(i,i+150))put(tx,base,x,uid)});step?.(Math.min(L.length,i+150),L.length)}
+  }
+  const saveList=(L,step)=>listWrite(L,(tx,base,x,uid)=>{if(x.note.uid!==uid)throw Error('session');tx.set(fdb.doc(base+'/comments/'+x.id),window.hcRaw(x.note))},step);
+  async function dropList(ids){
+    if(OLDS&&!GUEST)for(const id of ids)await HcCarry.wipe(fdb,ME.uid,OLDS,CID,id);
+    const at=Date.now();await listWrite(ids,(tx,base,id,uid)=>{tx.delete(fdb.doc(base+'/comments/'+id));if(!GUEST)tx.set(fdb.doc(base+'/gone/'+id),{by:uid,at})})
+  }
   async function saveSharedNote(cid,note,pics=[],go={}){
     const sent=pics;
     const space=CID,uid=ME?.uid;
@@ -669,8 +681,10 @@ window.alert=m=>{
         keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){try{sessionStorage.setItem('mate-join',u.uid)}catch{}res(u);return}
         if(guestLoad().any){res(u);return}
-        gate(head('준비됐어요')+'<p>이제 하나씩 채워 봐요.</p><button id="cgo" class="pri">시작하기</button><button id="cbud">집 예산부터 입력</button><details class="callMate"><summary>함께 볼 사람 초대 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
+        gate(head('준비됐어요')+'<p>이제 하나씩 채워 봐요.</p><button id="cgo" class="pri">시작하기</button><button id="cbud">집 예산부터 입력</button><button id="cnv">네이버 맛집 목록 가져오기</button><details class="callMate"><summary>함께 볼 사람 초대 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
+        // 저장해 둔 맛집부터 옮기고 싶은 사람은 앱이 열리면 바로 가져오기 창에서 시작한다.
+        $i('cnv').onclick=()=>{try{sessionStorage.setItem('nv-go',u.uid)}catch{}res(u)};
         // 돈 이야기부터 꺼내지 않는다. 집 예산을 먼저 고른 사람만 내 정보 칸에서 시작한다.
         $i('cbud').onclick=()=>{try{localStorage.setItem('hc-first',u.uid);localStorage.setItem('hc-tab','"apt"');localStorage.setItem('hc-avw','"list"')}catch{}res(u)};
         showTicket(code)
@@ -2174,7 +2188,7 @@ window.alert=m=>{
   // hcOwnsDevice는 나가는 동안(busy) 거짓이라 여기서 쓰면 연결 끊기와 탈퇴가 멈춘다.
   if(fdb&&window.OpenFeed)window.hcOpen={server:window.OpenFeed.server(fdb,()=>ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID}:null,()=>FV().serverTimestamp()),members:()=>CPL?.members||[]};
   if(fdb&&window.PickShare)window.hcPicks=window.PickShare.server(fdb,()=>ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid}:null,()=>FV().serverTimestamp(),u=>FV().arrayUnion(u));
-  const wrap={changeMarks,saveReply,dropReply,saveSharedNote,dropSharedNote,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
+  const wrap={changeMarks,saveReply,dropReply,saveSharedNote,dropSharedNote,saveList,dropList,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
   if(initFailed&&!(on&&guestFirst())){showLogin();window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
@@ -2183,7 +2197,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.891.f021ab8a6edd';
+  const installed='v105.892.64963e9e00df';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
