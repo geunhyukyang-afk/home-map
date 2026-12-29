@@ -2370,7 +2370,7 @@ function setupHTML(det='',wish=false){
   row('route','찾는 집 조건',L.join(' · '),'data-aff="1"')+
   fold('my-basic','home','내 기본 조건 · 확인할 점',baseTxt,basicBtn+(weak||'<p class="nt miNone">지금 걸리는 점을 찾지 못했어요.</p>'))+
   benEntryHTML(),
-  fold('my-acct','heart','기념일과 함께 보기 설정',guest?'이 휴대전화에 저장':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save))
+  fold('my-acct','heart','기념일과 함께 보기 설정',guest?'':linked?'함께 보는 중 · 계정에 저장':'계정에 자동 저장',hubShare()+invite+save))
 }
 // 소득과 모은 돈을 넣어 예산을 처음 알게 됐을 때만 예산 안의 집으로 잇는다. 다음 칸을 저절로 열지 않는다.
 let miWas=false;
@@ -3004,9 +3004,12 @@ function renderCal(){
  const all=calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT),byDay=new Map();
  for(const it of all){if(!byDay.has(it.day))byDay.set(it.day,[]);byDay.get(it.day).push(it)}
  const [y,m]=CALMONTH.split('-').map(Number),days=new Date(y,m,0).getDate(),off=new Date(y,m-1,1).getDay();
+ // 사진을 남긴 날은 그 사진이 날짜 칸을 채운다.
+ const shots=new Map();for(const c of rhOf()){if(RH.undated(c)||!RH.picsOf(c).length)continue;const k=RH.kstDate(c.at);if(!shots.has(k))shots.set(k,[]);shots.get(k).push(c)}
+ const showPic=CALCAT==='all'||CALCAT==='date';
  const dots=items=>[...new Set(items.map(i=>i.type))].slice(0,3).map(t=>'<i class="cDot '+calTCls(t)+'"></i>').join('');
- const cells=Array.from({length:days},(_,i)=>{const date=CALMONTH+'-'+String(i+1).padStart(2,'0'),it=byDay.get(date)||[];
-  return '<button type="button" class="cDay'+(date===today?' today':'')+(date===CALSEL?' sel':'')+'" data-calday="'+date+'" '+(i?'':'style="grid-column:'+(off+1)+'" ')+'aria-pressed="'+(date===CALSEL)+'" aria-label="'+(m)+'월 '+(i+1)+'일'+(it.length?' 일정 '+it.length+'건':'')+'">'+(i+1)+(it.length?'<span>'+dots(it)+'</span>':'')+'</button>'}).join('');
+ const cells=Array.from({length:days},(_,i)=>{const date=CALMONTH+'-'+String(i+1).padStart(2,'0'),it=byDay.get(date)||[],ph=showPic&&shots.get(date)?.[0];
+  return '<button type="button" class="cDay'+(ph?' ph':'')+(date===today?' today':'')+(date===CALSEL?' sel':'')+'" data-calday="'+date+'" '+(i?'':'style="grid-column:'+(off+1)+'" ')+'aria-pressed="'+(date===CALSEL)+'" aria-label="'+(m)+'월 '+(i+1)+'일'+(it.length?' 일정 '+it.length+'건':'')+(ph?' 사진 있음':'')+'">'+(ph?'<i class="cPh" aria-hidden="true">'+dShot(ph)+'</i>':'')+'<em>'+(i+1)+'</em>'+(it.length?'<span>'+dots(it)+'</span>':'')+'</button>'}).join('');
  const list=(byDay.get(CALSEL)||[]).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
  CALLIST=list;
  const chip=(k,t)=>'<button type="button" class="cChip" data-calcat="'+k+'" aria-pressed="'+(CALCAT===k)+'">'+t+'</button>';
@@ -3016,11 +3019,12 @@ function renderCal(){
   '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><b>'+y+'년 '+m+'월</b><button type="button" data-calmon="1" aria-label="다음 달">›</button><button type="button" class="cToday" data-caltoday>오늘</button></div>'+
   '<div class="cGrid"><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
   '<div class="cListHead"><b>'+m+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')</b><span>'+(list.length?list.length+'건':'')+'<button type="button" class="cAdd" data-caladd>＋ 일정 추가</button></span></div>'+
-  '<div class="cList">'+(list.length?list.map((it,i)=>'<button type="button" class="cIt" data-calit="'+i+'"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><span class="cTxt"><b>'+esc(it.title)+'</b><small>'+esc([it.time||'종일',it.place].filter(Boolean).join(' · '))+'</small></span><i class="mGo" aria-hidden="true">›</i></button>').join(''):'<p class="cEmpty">이날은 일정이 없어요.</p>')+'</div>'
+  '<div class="cList">'+(list.length?list.map((it,i)=>'<button type="button" class="cIt" data-calit="'+i+'"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><span class="cTxt"><b>'+esc(it.title)+'</b>'+(t=>t?'<small>'+esc(t)+'</small>':'')([it.time||(it.kind==='rec'?'':'종일'),it.place].filter(Boolean).join(' · '))+'</span><i class="mGo" aria-hidden="true">›</i></button>').join(''):'<p class="cEmpty">이날은 일정이 없어요.</p>'+(n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'"><span class="cTxt"><small>다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 ('+WD[P(n.day).getDay()]+')</small><b>'+esc(n.title)+'</b></span><i class="mGo" aria-hidden="true">›</i></button>':'')(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)[0]))+'</div>'+
+  (showPic&&shots.has(CALSEL)?'<div class="cPics">'+shots.get(CALSEL).map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')
 }
 document.addEventListener('click',e=>{
  const ch=e.target.closest?.('[data-calcat]');if(ch){CALCAT=ch.dataset.calcat;renderCal();return}
- const day=e.target.closest?.('[data-calday]');if(day){CALSEL=day.dataset.calday;renderCal();return}
+ const day=e.target.closest?.('[data-calday]');if(day){CALSEL=day.dataset.calday;CALMONTH=CALSEL.slice(0,7);renderCal();return}
  const mn=e.target.closest?.('[data-calmon]');if(mn){const [y,m]=CALMONTH.split('-').map(Number),d=new Date(y,m-1+ +mn.dataset.calmon,1);CALMONTH=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCal();return}
  if(e.target.closest?.('[data-caltoday]')){CALSEL=planToday();CALMONTH=CALSEL.slice(0,7);renderCal();return}
  if(e.target.closest?.('[data-caladd]')){openCalendar(null,null,false,{day:CALSEL},true);return}
@@ -3660,7 +3664,7 @@ function hub(){
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null,first=s=>esc(Array.from(String(s||'').trim())[0]||'');
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>'+(window.hcGuest?.()?'나':first(window.acctMask?.())||'나')+'</span><span>'+(first(peer?.name)||'?')+'</span></span>':'<i>'+hubIcon('person')+'</i>';
  return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+ourDates.mine()+myMine()+
- '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+'<span>'+t+'</span><small>'+sub+'</small></button>').join('')+'</div>'+
+ '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>연인, 가족, 친구에게 초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
 }
@@ -5176,7 +5180,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.774';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.775';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8023,7 +8027,7 @@ function dealLine(a,tag='p',cls='topDeal'){
 // 두 줄: 왼쪽은 집과 실거래, 오른쪽은 필요한 돈. 조건은 목록 제목 옆에 한 번만 적고, 예산 내가 아닌 집만 그 까닭을 적는다.
 function rowLine(a,v=needIn(a)){
  const x=needAt(a,v.P,v.K),o=x&&!x.ask?ansOf(a,v,x):null,ask=!o||o.st==='ask';
- return '<span class="rowL"><span class="rowName"><b>'+esc(rowName(a))+'</b> <small>'+[rgT(a)&&'<span class="rowRg">'+esc(rgT(a))+'</span>',...homeSize(a).map(t=>'<span class="nb">'+t+'</span>')].filter(Boolean).join(' · ')+'</small></span>'+dealLine(a,'span','rowDeal')+(w=>w?'<span class="rowWhy">'+esc(w)+'</span>':'')(hWhy(a))+'</span><span class="rowR">'+(ask?'<b class="rowSt ask">확인 필요</b>':'<small>필요한 '+myM()+'</small><b>'+kr(o.need)+'</b>'+(o.st==='no'||o.st==='chk'||o.st==='ok'||o.st==='own'?'<span class="rowSt '+o.cls+'">'+o.t+'</span>':''))+'</span>'
+ return '<span class="rowL"><span class="rowName"><b>'+esc(rowName(a))+'</b> <small>'+[rgT(a)&&'<span class="rowRg">'+esc(rgT(a))+'</span>',...homeSize(a).map(t=>'<span class="nb">'+t+'</span>')].filter(Boolean).join(' · ')+'</small></span>'+dealLine(a,'span','rowDeal')+(w=>w?'<span class="rowWhy">'+esc(w)+'</span>':'')(hWhy(a))+'</span><span class="rowR">'+(ask?'<b class="rowSt ask">확인 필요</b>':'<small>필요한 '+myM()+'</small><b>'+kr(o.need)+'</b>'+(o.st==='no'||o.st==='chk'||o.st==='ok'||o.st==='own'?'<span class="rowSt st-'+o.st+' '+o.cls+'">'+o.t+'</span>':''))+'</span>'
 }
 let rowName=a=>lotName(a)[0];
 function needLine(a,v=needIn(a)){
@@ -17384,7 +17388,8 @@ function hSortTrack(fh){
  }catch(e){}
 }
 function hMapCardHTML(title){
- const sub=title==='찜한 집'?'':hMidLine();
+ // 사는 곳 기준이라는 말은 바로 아래 줄이 하므로 지도에는 되풀이하지 않는다.
+ const sub=title==='찜한 집'?'':(M=>M.ll&&M.kind==='home'?' ':hMidLine())(hMidInfo());
  return '<section class="dMapCard hMapCard" aria-label="'+esc((title||'우리 동네')+' 지도')+'"><span id="hMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-avw="map" aria-label="'+esc((title||'우리 동네')+' 지도 · 크게 보기')+'"><b>'+esc(title||'우리 동네')+' 지도</b><em>눌러서 크게 보기 ›</em></button>'+(sub?'<span class="hMapSub">'+sub+'<em class="hMapOut" hidden></em></span>':'')+'</section>'
 }
 let HMINI=null;
@@ -17521,7 +17526,7 @@ function hMiniMount(){
 // 추천 집이 지도 밖에 있으면 몇 곳인지 적는다.
 function hMiniOut(){
  const outEl=HMINI?.el.isConnected&&HMINI.el.closest('.hMapCard')?.querySelector('.hMapOut');if(!outEl)return;
- try{const bd=HMINI.map.getBounds(),sw=bd.getSouthWest(),ne=bd.getNorthEast(),P=HMINI.pins.filter(p=>p.ll),n=P.filter(({ll})=>!(ll[0]<=ne.getLat()&&ll[0]>=sw.getLat()&&ll[1]>=sw.getLng()&&ll[1]<=ne.getLng())).length;outEl.hidden=!n;outEl.textContent=n?' · 추천 '+P.length+'곳 중 '+n+'곳은 지도 밖':''}catch(e){}
+ try{const bd=HMINI.map.getBounds(),sw=bd.getSouthWest(),ne=bd.getNorthEast(),P=HMINI.pins.filter(p=>p.ll),n=P.filter(({ll})=>!(ll[0]<=ne.getLat()&&ll[0]>=sw.getLat()&&ll[1]>=sw.getLng()&&ll[1]<=ne.getLng())).length;outEl.hidden=!n;outEl.textContent=n?(outEl.parentElement.firstChild===outEl||!outEl.parentElement.firstChild.textContent.trim()?'':' · ')+'추천 '+P.length+'곳 중 '+n+'곳은 지도 밖':'';outEl.parentElement.hidden=!n&&!outEl.parentElement.textContent.trim()}catch(e){}
 }
 window.X_dMap=()=>{try{const m=DMAP.map,c=m.getCenter();return {level:m.getLevel(),c:[c.getLat(),c.getLng()]}}catch(e){return null}};
 window.X_hMini=()=>{try{const m=HMINI.map,b=m.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();return {level:m.getLevel(),n:HMINI.pins.length,sw:[sw.getLat(),sw.getLng()],ne:[ne.getLat(),ne.getLng()],sz:m.getSize?[m.getSize().width,m.getSize().height]:null}}catch(e){return null}};
