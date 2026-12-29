@@ -5277,7 +5277,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.887';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.888';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6764,11 +6764,12 @@ function classSoon(one,all,warm){
 let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null;ACMF++;ACM.clear()};
 // 역까지 걷는 시간처럼 늦게 온 자료로 셈이 달라질 때, 집이 없는 화면에서는 새 셈을 따로 다 해 두고 한 번에 바꾼다. 그사이 부동산을 열면 하던 셈으로 바로 보이고, 다 되면 다시 그린다.
 function acmFresh(){
- const run=++ACMF,M=new Map(),k=(acmDay(),ACMK),L=PRO?APT.filter(a=>a.nat&&inRg(a)):[];let i=0;
+ const run=++ACMF,M=new Map(),k=(acmDay(),ACMK),L=PRO?APT.filter(a=>a.nat&&inRg(a)):[],had=new Set(ACM.keys());let i=0;
  const step=()=>{if(run!==ACMF)return;const end=performance.now()+9;
   batch(()=>{while(i<L.length&&(i%8||performance.now()<end)){const a=L[i++];M.set(a.id,{row:{...a},c:aClass(a)})}});
   if(i<L.length){setTimeout(step,window.hcMoving?.()?30:0);return}
-  if(k===ACMK)ACM=M;AKEEP=null;if(tab==='apt'&&!onDate())rq()};
+  // 그사이 새로 들어온 집의 셈은 남긴다.
+  if(k===ACMK){for(const [id,v] of ACM)if(!had.has(id)&&!M.has(id))M.set(id,v);ACM=M}AKEEP=null;if(tab==='apt'&&!onDate())rq()};
  setTimeout(step,0)
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab,.hMapCard .dMapCap,#p-apt [data-fdeal]:not([data-verdict]):not([data-home-heart])')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
