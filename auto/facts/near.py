@@ -101,6 +101,10 @@ def stores(data):
             b,a=turn.transform(x,y);out.append((k,name,a,b,0,r['지번주소'] or r['도로명주소']))
     return out
 
+def shut(data):
+    """How many large stores of the licence list are left out on purpose, so the drop is not taken for a broken file."""
+    return sum(1 for r in table(data) if BIG.get(r['업태구분명']) and '영업' in r['영업상태명'] and SHUT.search(r['사업장명'] or ''))
+
 def big(items):
     """[[name, lat, lon, kind], …]: few enough for one file, and worth a longer way."""
     out=[]

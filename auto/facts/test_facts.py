@@ -148,6 +148,7 @@ class Near(unittest.TestCase):
         s=lambda n,b='':near.shop(dict(상권업종소분류명='슈퍼마켓',상호명=n,지점명=b))
         self.assertIsNone(s('홈플러스','중계점'));self.assertIsNone(s('삼성테스코홈플러스금천점'))
         self.assertEqual(s('홈플러스익스프레스','방배점')[0],'m');self.assertEqual(s('홈플러스','익스프레스 방배점')[0],'m');self.assertEqual(s('이마트','월계점')[0],'m')
+        head='업태구분명,영업상태명,사업장명\n';self.assertEqual(near.shut((head+'대형마트,영업/정상,홈플러스 가점\n대형마트,폐업,홈플러스 나점\n대형마트,영업/정상,이마트 다점\n').encode('cp949')),1)
         self.assertTrue(near.SHUT.search('홈플러스 신도림점'));self.assertFalse(near.SHUT.search('롯데마트 금천점'))
     def test_shop_names(self):
         s=lambda k,n:near.shop(dict(상권업종소분류명=k,상호명=n,지점명=''))
