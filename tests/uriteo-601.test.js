@@ -93,8 +93,8 @@ test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록
   A.ok(html.includes('.rhAct{flex:1 1 0;min-width:0;min-height:44px;'));
   A.ok(html.includes('@media(max-width:359px){.rhAct{font-size:11px;'), '320px에서도 한 줄(글자 11px·패딩 축소)');
   A.ok(html.includes("if(t.dataset.rhsave!=null){"), '저장하기 토글');
-  A.ok(html.includes("toast(on?'저장했어요':'저장을 풀었어요')"));
-  A.ok(html.includes("scope.doc('picks/'+uid).set({ids:RHPICKS})"), '저장 표시는 내 문서에(계정 따라옴)');
+  A.ok(html.includes("svSave(c.id,!rhPicked(c));return}"));
+  A.ok(html.includes("store.doc('data/users/'+u+'/saves').set({...v,at:Date.now()},{merge:true})"), '저장 표시는 나만 읽는 문서에(계정 따라옴)');
   A.ok(html.includes("...(orig&&orig.sv&&typeof orig.sv==='object'?{sv:orig.sv}:{})"), '고칠 때 저장 표시 유지');
   // 상세의 체크인은 별도 보조 행으로 내렸다
   const det = cut('function rhDetailCard(c,ctx){', 'function rhRingRow(D){');
