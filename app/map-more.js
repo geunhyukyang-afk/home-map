@@ -35,17 +35,23 @@
   land:I('<path d="M4 5h16v14H4zM4 12h9M13 5v14M13 9h7"/>'),
   dist:I('<path d="M3 15.500 15.500 3 21 8.500 8.500 21zM7 11.500l2 2M10 8.500l3 3M13 5.500l2 2"/>')};
  const BASE=[['road','일반'],['sky','위성'],['ter','지형']],MORE=[['traf','도로 상황'],['trail','등산로'],['rv','로드뷰'],['dist','거리 재기'],['land','지적도']];
- // 다른 화면이 켜고 끄는 것을 이 창에 더 놓을 때 쓴다: {k,t,svg,home,on(),tap()}. 단추를 지도 위에 따로 늘리지 않는다.
+ // 다른 화면이 켜고 끄는 것을 이 창에 더 놓을 때 쓴다. 단추를 지도 위에 따로 늘리지 않는다.
+ // MapMore.add({k:'이름표', t:'보일 글', on:()=>켜졌나, tap:()=>바꾸기, svg:'그림', home:false 데이트 지도만 | true 부동산만 | 없으면 둘 다, g:'묶음 제목', leg:()=>'지도에 적을 짧은 설명'})
+ // g가 같은 것끼리 제목 아래 한 묶음으로 모인다(여러 개를 함께 고르는 거르기에 쓴다). 켜진 개수와 '모두 끄기'에도 들어간다.
+ // 창 밖에서 값이 바뀌면 MapMore.redraw()를 부른다.
  const EXTRA=[],add=x=>{const i=EXTRA.findIndex(y=>y.k===x.k);i<0?EXTRA.push(x):EXTRA[i]=x},extra=home=>EXTRA.filter(x=>x.home==null||x.home===!!home);
- const count=()=>(S.base!=='road')+MORE.filter(([k])=>S[k]).length;
+ const count=home=>(S.base!=='road')+MORE.filter(([k])=>S[k]).length+extra(home).filter(x=>x.on()).length;
  const live=()=>{for(const [m,w] of W){if(!w.el.isConnected){wipe(w);W.delete(m)}}return [...W.values()]};
  const wipe=w=>{for(const o of [...w.tr,...w.ms])o.setMap(null);w.tr=[];w.ms=[]};
  function css(){if(D.getElementById('mmCss'))return;const c=D.createElement('style');c.id='mmCss';c.textContent=CSS;D.head.append(c)}
 
  // 지도 하나에 붙인다. home은 부동산 지도(지적도까지 보인다).
+ // 데이트 지도와 부동산 지도는 켠 것을 따로 기억한다. 한쪽에서 켠 것이 다른 쪽을 어지럽히지 않는다.
+ const KEEP={};let side=null;const mine=w=>(w.home?'home':'near')===side;
+ function turn(home){const s=home?'home':'near';if(s===side)return;if(side)KEEP[side]={...S};Object.assign(S,START,KEEP[s],{dist:false});side=s;D.body.classList.remove('mmRuling')}
  function on(map,el,home){
-  css();const k=root.kakao.maps;let w=W.get(map);
-  if(!w){w={map,el,home,tr:[],ms:[],P:[],run:0,has:new Set(),lv:0};W.set(map,w);k.event?.addListener?.(map,'idle',()=>{if(S.trail)trails(w)})}
+  css();turn(!!home);const k=root.kakao.maps;let w=W.get(map);
+  if(!w){w={map,el,home,tr:[],ms:[],P:[],run:0,has:new Set(),lv:0};W.set(map,w);k.event?.addListener?.(map,'idle',()=>{if(S.trail&&mine(w))trails(w)})}
   w.el=el;w.home=home;paint(w)
  }
  // 겹침 지도는 바뀐 것만 붙이고 뗀다.
@@ -88,25 +94,31 @@
   return false
  }
  const key=L=>'<span class="mmKey">'+L.map(([t,c])=>'<i style="--c:'+c+'">'+t+'</i>').join('')+'</span>';
+ const row=(t,h)=>'<div class="mmRow"><b>'+t+'</b>'+h+'</div>';
  function legend(w){
   let e=w.el.querySelector(':scope>.mmLeg');const L=[];
   if(S.dist)L.push('<div class="mmRule"><b role="status">'+(w.P.length<2?w.P.length?'다음 자리를 눌러 주세요':'잴 곳을 차례로 눌러 주세요':say(length(w.P)))+'</b>'+(w.P.length?'<button type="button" data-mm="undo">한 점 지우기</button>':'')+'<button type="button" data-mm="dist">끝내기</button></div>'+(w.P.length>1?'<small>찍은 점을 곧게 이은 거리예요</small>':''));
   if(S.rv&&!S.dist)L.push('<small>파란 길을 누르면 거리 사진이 열려요</small>');
-  if(S.traf)L.push(key(SPEED)+'<small>카카오 실시간 도로 상황</small>');
-  if(S.trail)L.push((w.say?'<small role="status">'+w.say+'</small>':'')+(w.g?.length&&!/확대|없어요|못했/.test(w.say||'')?key(w.g.map(g=>g?GRADE[g]:['등산로',GRADE[0][1]])):'')+'<small>© OpenStreetMap 기여자 · 통제 여부는 따로 확인</small>');
+  if(S.traf)L.push(row('도로',key(SPEED)));
+  if(S.trail)L.push((w.say?'<small role="status">'+w.say+'</small>':'')+(w.g?.length&&!/확대|없어요|못했/.test(w.say||'')?row('등산로',key(w.g.map(g=>g?GRADE[g]:['등급 없음',GRADE[0][1]]))):''));
+  for(const x of extra(w.home))if(x.leg&&x.on()){const t=x.leg();if(t)L.push('<small>'+t+'</small>')}
+  // 출처는 켠 것끼리 한 줄로 모아 지도를 덜 가린다.
+  const from=[S.traf&&'카카오 실시간',S.trail&&'© OpenStreetMap 기여자 · 통제는 따로 확인'].filter(Boolean);if(from.length)L.push('<small>'+from.join(' · ')+'</small>');
   if(!L.length){e?.remove();return}
   if(!e){e=D.createElement('div');e.className='mmLeg';w.el.append(e)}
   if(w.home)e.style.bottom=(root.X_mapLow?.()||0)+12+'px';
   const h=L.join('');if(e._h!==h){e._h=h;e.innerHTML=h}
  }
- function button(w){const b=w.el.querySelector('[data-mm=open]'),n=count();if(!b)return;b.classList.toggle('on',n>0);b.setAttribute('aria-label','지도 보기'+(n?', '+n+'가지 켜짐':''));let i=b.querySelector('em');if(!n)i?.remove();else{if(!i){i=D.createElement('em');b.append(i)}i.textContent=n}}
+ function button(w){const b=w.el.querySelector('[data-mm=open]'),n=count(w.home);if(!b)return;b.classList.toggle('on',n>0);b.setAttribute('aria-label','지도 보기'+(n?', '+n+'가지 켜짐':''));let i=b.querySelector('em');if(!n)i?.remove();else{if(!i){i=D.createElement('em');b.append(i)}i.textContent=n}}
  const openBtn=(cls='')=>'<button type="button" class="mmBtn '+cls+'" data-mm="open" aria-haspopup="dialog" aria-expanded="false" aria-label="지도 보기">'+ICON.open+'</button>';
- const body=home=>'<div class="mmBase" role="group" aria-label="지도 종류">'+BASE.map(([k,t])=>'<button type="button" data-mm="b-'+k+'" aria-pressed="'+(S.base===k)+'"><i class="mm-'+k+'" aria-hidden="true"></i>'+t+'</button>').join('')+'</div><div class="mmMore" role="group" aria-label="지도에 더 보기">'+MORE.filter(([k])=>k!=='land'||home).map(([k,t])=>'<button type="button" data-mm="'+k+'" aria-pressed="'+S[k]+'">'+ICON[k]+t+'</button>').join('')+extra(home).map(x=>'<button type="button" data-mm="x-'+x.k+'" aria-pressed="'+!!x.on()+'">'+(x.svg||'')+x.t+'</button>').join('')+'</div>'+(home?'<div class="mmZoom" role="group" aria-label="크기"><button type="button" data-mzoom="-1" aria-label="지도 확대">+ 확대</button><button type="button" data-mzoom="1" aria-label="지도 축소">− 축소</button></div>':'')+(count()?'<button type="button" class="mmOff" data-mm="off">모두 끄기</button>':'');
+ const xb=x=>'<button type="button" data-mm="x-'+x.k+'" aria-pressed="'+!!x.on()+'">'+(x.svg||'')+x.t+'</button>';
+ const groups=home=>[...new Set(extra(home).map(x=>x.g).filter(Boolean))].map(g=>'<p class="mmG">'+g+'</p><div class="mmMore mmChips" role="group" aria-label="'+g+'">'+extra(home).filter(x=>x.g===g).map(xb).join('')+'</div>').join('');
+ const body=home=>'<div class="mmBase" role="group" aria-label="지도 종류">'+BASE.map(([k,t])=>'<button type="button" data-mm="b-'+k+'" aria-pressed="'+(S.base===k)+'"><i class="mm-'+k+'" aria-hidden="true"></i>'+t+'</button>').join('')+'</div><div class="mmMore" role="group" aria-label="지도에 더 보기">'+MORE.filter(([k])=>k!=='land'||home).map(([k,t])=>'<button type="button" data-mm="'+k+'" aria-pressed="'+S[k]+'">'+ICON[k]+t+'</button>').join('')+extra(home).filter(x=>!x.g).map(xb).join('')+'</div>'+groups(home)+(home?'<div class="mmZoom" role="group" aria-label="크기"><button type="button" data-mzoom="-1" aria-label="지도 확대">+ 확대</button><button type="button" data-mzoom="1" aria-label="지도 축소">− 축소</button></div>':'')+(count(home)?'<button type="button" class="mmOff" data-mm="off">모두 끄기</button>':'');
  const shut=()=>{const p=D.querySelector('.mmPanel');if(!p)return false;p.remove();D.querySelectorAll('[data-mm=open]').forEach(b=>b.setAttribute('aria-expanded','false'));return true};
  // 단추 옆에 펴되 지도와 아래 메뉴 밖으로 나가지 않게 한다. 모자라면 창 안에서 민다.
  const spot=(p,btn)=>{const h=p.offsetParent?.getBoundingClientRect(),r=btn.getBoundingClientRect();if(!h)return;const room=Math.min(h.bottom,innerHeight-(D.querySelector('.bnav')?.offsetHeight||0),p.parentElement.matches('.mapBox')?D.querySelector('.mapSheet')?.getBoundingClientRect().top||1e4:1e4)-h.top;p.style.maxHeight=room-20+'px';p.style.top=Math.max(8,Math.min(r.top-h.top,room-p.offsetHeight-12))+'px';p.style.right=Math.max(8,h.right-r.left+8)+'px'};
  function open(btn){
-  css();const w=live().find(w=>w.el.offsetWidth);if(!w)return;
+  css();const w=live().find(w=>w.el.offsetWidth);if(!w)return;if(!mine(w)){turn(!!w.home);paint(w)}
   const p=D.createElement('section');p.className='mmPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','지도 보기');
   p.innerHTML='<header><b>지도 보기</b><button type="button" data-mm="shut" aria-label="닫기">×</button></header><div class="mmIn">'+body(w.home)+'</div>';
   btn.closest('.rhNearMap,.mapBox')?.append(p);btn.setAttribute('aria-expanded','true');
@@ -114,10 +126,10 @@
  }
  function set(k){
   if(k.startsWith('x-')){const x=EXTRA.find(x=>x.k===k.slice(2));if(!x)return;x.tap()}
-  else if(k==='off')Object.assign(S,START);
+  else if(k==='off'){Object.assign(S,START);extra(live().find(w=>w.el.offsetWidth)?.home).forEach(x=>{if(x.on())x.tap()})}
   else if(k.startsWith('b-'))S.base=k.slice(2);
   else{S[k]=!S[k];if(k==='dist'&&S.dist)S.rv=false;if(k==='rv'&&S.rv)S.dist=false}
-  D.body.classList.toggle('mmRuling',S.dist);live().forEach(paint);
+  D.body.classList.toggle('mmRuling',S.dist);live().filter(mine).forEach(paint);
   const p=D.querySelector('.mmPanel .mmIn');if(!p)return;
   // 지도를 눌러야 하는 것을 켜면 창을 접어 지도가 보이게 한다.
   if(S[k]&&(k==='dist'||k==='rv')){shut();return}
@@ -134,7 +146,7 @@
 .mmBtn::before{content:"";position:absolute;inset:-3px}
 .mmBtn svg,.mmMore svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
 .mmBtn em{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;border-radius:9px;background:#CF3419;color:#fff;font:700 12px/17px Pretendard,sans-serif;text-align:center}
-.rhNearMap .mmBtn{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 142px);z-index:6}
+.rhNearMap .mmBtn{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 150px);z-index:6}
 .rhNearMap[data-stop=full] :is(.mmBtn,.mmLeg,.mmPanel){visibility:hidden}
 .mmPanel{position:absolute;z-index:45;display:flex;flex-direction:column;width:min(264px,calc(100% - 70px));padding:6px 12px 12px;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(25,31,40,.24);color:#1D1B1A;box-sizing:border-box}
 .mmPanel header{display:flex;align-items:center;justify-content:space-between}.mmPanel header b{font-size:16px;font-weight:700}
@@ -152,7 +164,7 @@ html[data-design] body .mmPanel .mmMore button[aria-pressed=true]:not(#_):not(#_
 html[data-design] body .mmPanel .mmOff:not(#_):not(#__):not(#___){display:block;width:100%;min-height:44px!important;margin-top:4px;font-size:14px;color:#716B67!important}
 .mmZoom{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}html[data-design] body .mmPanel .mmZoom button:not(#_):not(#__):not(#___){min-height:44px!important;font-size:14px;color:#716B67!important}
 .mmLeg{position:absolute;z-index:6;left:12px;bottom:12px;max-width:calc(100% - 78px);padding:8px 11px;border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 2px 8px rgba(36,48,72,.16);font-size:13px;line-height:1.35;color:#1D1B1A;box-sizing:border-box;word-break:keep-all}
-.mmLeg small{display:block;font-size:12px;color:#716B67}.mmLeg>*+*{margin-top:4px}
+.mmLeg small{display:block;font-size:12px;color:#716B67}.mmLeg>*+*{margin-top:4px}.mmChips{display:flex;flex-wrap:wrap;margin-top:0}html[data-design] body .mmPanel .mmChips button:not(#_):not(#__):not(#___){border-radius:22px;padding:0 13px}.mmG{margin:12px 2px 6px;font-size:13px;color:#716B67}.mmRow{display:flex;gap:8px}.mmRow b{flex:none;font-weight:700}
 .rhNearMap .mmLeg{bottom:auto;top:calc(var(--rhTop,45%) - 60px);transform:translateY(-100%)}
 .mmKey{display:flex;flex-wrap:wrap;gap:2px 10px}.mmKey i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:500}.mmKey i::before{content:"";width:14px;height:4px;border-radius:2px;background:var(--c)}
 .mmRule{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}.mmRule b{font-size:14px;font-weight:700}
@@ -161,5 +173,6 @@ html[data-design] body .mmRule button:not(#_):not(#__):not(#___){min-width:0!imp
 .mmTn{padding:2px 6px;border-radius:7px;background:rgba(255,255,255,.92);font-size:12px;font-weight:700;color:#4E342E;white-space:nowrap;pointer-events:none}
 body.mmRuling :is(.rhMiniPins,.housePin,.recPin,.poiPin,.goPin){pointer-events:none!important;opacity:.45}body.mmRuling .rhMiniPins *{pointer-events:none!important}
 `;
- root.MapMore={on,add,tap,btn:openBtn,state:S,set,shut};
+ const redraw=()=>{live().filter(mine).forEach(w=>{legend(w);button(w)});const p=D.querySelector('.mmPanel .mmIn');if(p)p.innerHTML=body(live().find(w=>w.el.offsetWidth)?.home)};
+ root.MapMore={on,add,redraw,tap,btn:openBtn,state:S,set,shut};
 })(typeof window==='undefined'?globalThis:window);
