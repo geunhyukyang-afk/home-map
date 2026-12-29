@@ -62,3 +62,10 @@ test('찜 단추는 저장을 기다리지 않고 바로 바뀌고, 저장하지
   let b=mk('false','♡ 찜하기'),f=c.go(b,{i:'yes'});A.equal(b.a['aria-pressed'],'true');A.equal(b.n.data,'♥ 찜하기');f(false);A.equal(b.a['aria-pressed'],'false');A.equal(b.n.data,'♡ 찜하기');
   b=mk('true','♥');f=c.go(b,{i:''});f(true);A.equal(b.n.data,'♡');A.equal(c.go(mk('false','빼기'),{i:'no'}),null);A.equal(c.go(null,{i:'yes'}),null);
 });
+test('부동산의 새 거래 기록이 알림창에 적은 것(관심, 군 복무)을 지우지 않는다',()=>{
+  A.ok(!core.includes("store.set('hc-news',{v:2"));A.ok(core.includes("store.set('hc-area-news',{v:2"));
+  const i=core.indexOf('let NWSRAW=null'),M={},c=require('node:vm').createContext({localStorage:{getItem:k=>M[k]??null}});
+  require('node:vm').runInContext(core.slice(i,core.indexOf('const nwPut=',i))+';this.go=nwSt',c);
+  const J=v=>JSON.stringify(v);A.equal(J(c.go()),'{}');M['hc-news']=J({v:2,L:[{k:'x'}],i:{'a-1':{w:'y'}},mil:{no:1}});A.equal(J(c.go()),J({i:{'a-1':{w:'y'}},mil:{no:1}}));A.equal(c.go(),c.go());
+  M['hc-news']='[1]';A.equal(J(c.go()),'{}');M['hc-news']='{깨짐';A.equal(J(c.go()),'{}');
+});
