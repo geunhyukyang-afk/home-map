@@ -99,23 +99,83 @@ def build(raw,cond):
         for sd in r[0].split('·') if r[0] else ['']:D.setdefault(sd,{})[r[1][0]]=r[1]
     return {k:sorted(v.values(),key=lambda r:(-r[13],r[0])) for k,v in D.items()},drop
 
-def save(D,out=OUT,today=None):
+PAPER=re.compile(r'[\r\n]+|\|\||(?=[①-⑳])|(?<!\S)(?=(?:\d{1,2}[.)]|[-○●□▪ㆍ·※])\s)')
+NOPAPER=re.compile(r'(해당\s*)?(사항\s*)?없음\.?|((신청인|신청자|본인)\s*)?(공통|추가|기본)?\s*(구비|제출|준비|필요|첨부|신청)\s*서류\s*:?')
+def papers(s):
+    """구비서류 글을 한 장씩 나눈다. 없으면 빈 줄. 서류 이름만 두고 사람 정보는 원래 없다."""
+    L=[]
+    for t in PAPER.split(re.sub(r'<[^>]*>','\n',str(s or ''))):
+        t=re.sub(r'^\s*(?:\d{1,2}[.)]|[①-⑳]|[-○●□▪ㆍ·※ㅇ*])\s*','',re.sub(r'\s+',' ',t)).strip(' -,')
+        if len(t)<2 or NOPAPER.fullmatch(t):continue
+        t=t if len(t)<=80 else t[:79].rstrip()+'…'
+        if t not in L:L.append(t)
+    return L[:10]
+
+def details(raw,D):
+    """시도마다 {번호:[서류들, 신청 방법]}. 화면에 싣는 혜택 것만 둔다."""
+    M={str(x.get('서비스ID')):[papers(x.get('구비서류')),tidy(re.sub(r'\|\|',', ',str(x.get('신청방법') or '')),120)] for x in raw if isinstance(x,dict)}
+    return {k:{r[0]:M[r[0]] for r in v if any(M.get(r[0],()))} for k,v in D.items()}
+
+# 날마다 앞의 자료와 견줘 새로 생긴 것(n), 기한·대상·내용이 바뀐 것(c), 끝난 것(x)만 보름 동안 남긴다.
+KEEP,WATCH=15,((5,'기한'),(3,'대상'),(8,'나이'),(9,'나이'),(4,'내용'))
+def read(out):
+    D={}
+    for f in out.glob('*.json'):
+        if f.stem in('index','news'):continue
+        try:D['' if f.stem=='정부' else f.stem]={r[0]:r for r in json.loads(f.read_text())}
+        except (OSError,ValueError,TypeError,IndexError):pass
+    return D
+
+def news(old,D,past,today):
+    flat=sum(map(len,old.values()));L=[]
+    # 앞의 자료가 없거나 너무 다르면(자료 모양이 바뀐 날) 모두 새것처럼 보이지 않게 아무것도 알리지 않는다.
+    if flat and set(old)==set(D):
+        for sd,rows in D.items():
+            O=old[sd];now={r[0] for r in rows}
+            for r in rows:
+                b=O.get(r[0])
+                if b is None:L.append([today,'n',sd,r[0],''])
+                else:
+                    w=next((t for i,t in WATCH if re.sub(r'\s','',str(b[i]))!=re.sub(r'\s','',str(r[i]))),'')
+                    if w:L.append([today,'c',sd,r[0],w])
+            L+=[[today,'x',sd,k,''] for k in O if k not in now]
+        if len(L)>max(40,flat*.1):print('::warning::한꺼번에 너무 많이 바뀌어 소식으로 남기지 않음:',len(L));L=[]
+    cut=(datetime.fromisoformat(today)-timedelta(days=KEEP)).date().isoformat();had={(n[2],n[3]) for n in L}
+    return L+[n for n in past if isinstance(n,list) and len(n)==5 and cut<n[0]<=today and (n[2],n[3]) not in had]
+
+def load(f,none):
+    try:return json.loads(f.read_text())
+    except (OSError,ValueError):return none
+
+def save(D,out=OUT,today=None,more=None):
     total=sum(map(len,D.values()));before=0
     try:before=json.loads((out/'index.json').read_text())['total']
     except (OSError,ValueError,KeyError):pass
     if total<max(1,before*.7) or not D.get(''):raise RuntimeError(f'혜택이 너무 적음({before} → {total})')
+    today=today or datetime.now(KST).date().isoformat();fresh=news(read(out),D,load(out/'news.json',[]),today)
     tmp=out.with_name(out.name+'.tmp');shutil.rmtree(tmp,ignore_errors=True);tmp.mkdir(parents=True)
     # 한 줄에 하나씩 적어 날마다 바뀐 줄만 저장소에 쌓이게 한다.
     for k,L in D.items():(tmp/((k or '정부')+'.json')).write_text('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False,separators=(',',':')) for r in L)+'\n]\n')
-    (tmp/'index.json').write_text(json.dumps(dict(asOf=today or datetime.now(KST).date().isoformat(),total=total,files={k or '정부':len(v) for k,v in sorted(D.items())},source='행정안전부 대한민국 공공서비스(혜택) 정보',license='이용허락범위 제한 없음',url='https://www.data.go.kr/data/15113968/openapi.do'),ensure_ascii=False,separators=(',',':')))
+    (tmp/'index.json').write_text(json.dumps(dict(asOf=today,total=total,files={k or '정부':len(v) for k,v in sorted(D.items())},source='행정안전부 대한민국 공공서비스(혜택) 정보',license='이용허락범위 제한 없음',url='https://www.data.go.kr/data/15113968/openapi.do'),ensure_ascii=False,separators=(',',':')))
+    line=lambda L:'[\n'+',\n'.join(json.dumps(n,ensure_ascii=False,separators=(',',':')) for n in L)+'\n]\n'
+    (tmp/'news.json').write_text(line(fresh) if fresh else '[]\n')
+    # 서류와 신청 방법. 이번에 못 받으면 앞의 것을 그대로 둔다.
+    if more:
+        (tmp/'more').mkdir()
+        for k,M in more.items():(tmp/'more'/((k or '정부')+'.json')).write_text('{\n'+',\n'.join(json.dumps(i)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for i,v in sorted(M.items()))+'\n}\n')
+    elif (out/'more').is_dir():shutil.copytree(out/'more',tmp/'more')
     shutil.rmtree(out,ignore_errors=True);tmp.rename(out)
+    return fresh
 
 def main():
     key=urllib.parse.unquote(os.getenv('DATA_GO_KR_KEY','').strip())
     if not key:return print('열쇠가 없어 건너뜀')
     try:raw,cond=pull(key,'serviceList'),pull(key,'supportConditions')
     except (PermissionError,ConnectionError) as e:return print('::warning::이번에는 받지 못함, 앞의 자료를 그대로 둠:',e)
-    D,drop=build(raw,cond);save(D)
+    D,drop=build(raw,cond);more=None
+    try:more=details(pull(key,'serviceDetail'),D)
+    except (PermissionError,ConnectionError,RuntimeError) as e:print('::warning::서류와 신청 방법은 앞의 것을 그대로 둠:',e)
+    fresh=save(D,more=more);print('소식',Counter(n[1] for n in fresh),'· 서류',{k or '정부':len(v) for k,v in (more or {}).items()})
     print('받은 것',len(raw),'· 조건',len(cond),'· 뺀 것',drop,'·',{k or '정부':len(v) for k,v in D.items()})
     print('기관 갈래',Counter(str(x.get('소관기관유형')) for x in raw).most_common(8));print('쓰는 사람',Counter(str(x.get('사용자구분')) for x in raw).most_common(8))
     print('지역을 모른 기관',Counter(str(x.get('소관기관명')) for x in raw if place(x.get('소관기관명'),x.get('소관기관유형')) is None).most_common(20))

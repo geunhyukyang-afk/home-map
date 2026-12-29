@@ -1,0 +1,34 @@
+// 날마다 받는 정부·동네 혜택: 새로 생긴 것과 바뀐 것만, 관심 있는 것만 끝까지 챙긴다.
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
+const N=require('../app/news.js'),P=require('../app/perks.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),T='2026-12-29';
+const row=(o={})=>['305000000001','청년 이사비','이사비를 드려요','무주택 청년','최대 40만 원',o.due??'2027.1.3까지','도봉구','주거·자립',19,39,'','h',o.inc??'12',9,'20261228'],me=x=>({age:33,inc:4800,noHome:true,first:true,...x});
+const item=(o={})=>N.gov(row(o),{sd:'서울',ask:['소득 기준 있음'],end:'2027-01-03',asOf:T,link:'https://www.gov.kr/x',papers:['신분증','임대차계약서'],...o});
+test('조건 칸이 빈 자료가 있어 정부·동네 혜택은 해당돼요라고 하지 않는다',()=>{
+ const j=N.judge(item(),me());assert.equal(j.v,'check');assert.match(j.why,/소득 기준만 확인/);
+ assert.equal(N.judge(item({ask:[]}),me()).v,'check');assert.equal(N.judge(item(),me({age:41})).v,'no');assert.equal(N.judge(item(),me({noHome:false})).v,'no');
+ assert.match(N.judge(item(),me({age:41})).why,/만 19~39세만/);
+});
+test('새로 생긴 것은 앞에, 관심 없으면 다시 띄우지 않는다',()=>{
+ const x=item({isNew:true,end:''}),G=st=>N.gains(me(),st,T,[x]);
+ const on=G({}).on;assert.deepEqual(on.slice(0,3).map(r=>r.x.id),['pension','hometown',x.id]);assert.equal(N.when(x,T),'새로 생겼어요');
+ assert.equal(G({i:{[x.id]:{w:'n'}}}).on.some(r=>r.x.id===x.id),false);assert.equal(G({i:{[x.id]:{w:'n'}}}).off.length,1);
+});
+test('관심 있는 것의 바뀐 점은 본 뒤에도 다시 알린다',()=>{
+ const x=item({end:''}),s={w:'y'};s.seen=N.keyOf(x,s,T);const f=x=>N.gains(me(),{i:{[x.id]:s}},T,[x]).on.find(r=>r.x.id===x.id).fresh;
+ assert.equal(f(x),false);const c=item({end:'',chg:{at:T,what:'기한',was:'상시'}});assert.equal(f(c),true);assert.equal(N.when(c,T),'기한 바뀜');
+ assert.match(N.sheet(c,me(),s,T),/전에는 상시/);
+});
+test('마감이 가까운데 서류가 남았으면 그것부터 말하고, 신청하면 멈춘다',()=>{
+ const x=item(),h=s=>N.panel({me:me(),st:{i:{[x.id]:s}},today:T,home:[],us:[],kind:'gain',more:[x]});
+ assert.match(h({w:'y',d:['d0']}),/서류 1개 남았어요/);assert.doesNotMatch(h({w:'y',d:['d0','d1']}),/서류 \d개 남/);
+ assert.equal(N.phase(x,{w:'y',done:1},T),'');assert.equal(N.phase(x,{w:'y'},T),'due7');
+});
+test('못 받은 날이 이어지면 오래된 자료라고 말한다',()=>{
+ const h=a=>N.panel({me:me(),st:{},today:T,home:[],us:[],kind:'gain',asOf:a});assert.match(h('2026-12-24'),/5일째 새로 받지 못해/);assert.doesNotMatch(h(T),/일째/);
+});
+test('자료: 소식과 서류 파일이 있고 모양이 맞다',()=>{
+ const news=JSON.parse(read('app/facts/perks/news.json'));assert.ok(Array.isArray(news));for(const n of news)assert.match(n[0]+n[1],/^\d{4}-\d\d-\d\d[ncx]$/);
+ const more=JSON.parse(read('app/facts/perks/more/정부.json')),ids=new Set(JSON.parse(read('app/facts/perks/정부.json')).map(r=>r[0])),K=Object.keys(more);
+ assert.ok(K.length>300&&K.filter(k=>ids.has(k)).length>K.length*.95);assert.ok(K.every(k=>Array.isArray(more[k][0])&&more[k][0].length<=10));
+ assert.equal(P.until('2027.1.3까지'),'2027-01-03');
+});

@@ -51,6 +51,20 @@
       src: [['금융위원회 설명(2026.8.18)', 'https://fsc.go.kr/no010102/87550'], ['금융위원회 2027년 예산 확정(2026.12.3)', 'https://fsc.go.kr/no010101/88308']], seen: '나이, 소득, 집 크기는 금융위원회가 인스타그램에 올린 안내 그림에서 봤어요.'
     }
   ];
+  // 정부와 시군구 혜택(perks.js 자료의 한 줄)을 알림창 혜택과 같은 모양으로 만든다. 조건 칸이 빈 자료가 있어 "해당돼요"라고 하지 않는다.
+  // r: [번호, 이름, 한 줄, 대상, 내용, 기한, 시군구, 분야, 나이 시작, 나이 끝, 상황, 가구, 소득, …], o: {sd 시도, ask 확인할 것, end 마지막 날, asOf, chg, link, papers, how}
+  const LEFT = { '소득 기준 있음': '소득 기준', '직장인만': '직장인인지', '일자리를 찾을 때': '일자리를 찾는 중인지', '혼자 살 때': '혼자 사는지', '이사 왔을 때': '이사 온 때' };
+  function gov(r, o) {
+    const need = [];
+    if (r[8] || r[9]) need.push({ k: 'age', min: r[8] || 0, max: r[9] || 120 });
+    if (String(r[11] || '') === 'h') need.push({ k: 'noHome' });
+    return {
+      id: 'g-' + r[0], n: r[1], gov: true, row: r, sd: o.sd || '', due: o.end || '', openSay: r[5] || '정부24에서 기한을 확인하세요', at: o.asOf || '', chg: o.chg || null, isNew: !!o.isNew, gone: !!o.gone,
+      gain: () => r[4] || r[2] || '정부24에서 확인하세요', short: [r[6] || o.sd || '', r[2] && r[2] !== r[1] ? r[2] : ''].filter(Boolean).join(' · '), who: r[3] || '', need,
+      left: [...new Set((o.ask || []).filter(t => t !== '나이 확인' && t !== '집이 없을 때').map(t => LEFT[t] || t))],
+      todo: [], docs: o.papers || [], noDocs: !(o.papers || []).length, how: o.how || '', care: [], go: ['정부24에서 신청 방법 보기', o.link], src: [['행정안전부 공공서비스 정보', o.link]]
+    };
+  }
   const byId = id => ITEMS.find(x => x.id === id) || null;
   const dueOf = (x, today) => x.due || (x.yearly ? (t => t < today ? (+today.slice(0, 4) + 1) + '-' + x.yearly : t)(today.slice(0, 4) + '-' + x.yearly) : '');
 
@@ -58,7 +72,7 @@
   const V = { yes: '해당돼요', check: '이것만 확인하면 돼요', no: '안 돼요' };
   const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', first: '집을 산 적이 있는지' };
   function cond(c, me) {
-    if (c.k === 'age') return me.age == null ? { ok: null, t: '만 ' + c.max + '세 이하' } : { ok: me.age <= c.max && me.age >= (c.min || 19), t: '만 ' + c.max + '세 이하', mine: '만 ' + me.age + '세' };
+    if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; return me.age == null ? { ok: null, t } : { ok: me.age <= c.max && me.age >= (c.min ?? 19), t, mine: '만 ' + me.age + '세' }; }
     if (c.k === 'inc') return me.inc == null ? { ok: null, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하' } : { ok: me.inc <= c.max, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하', mine: me.inc.toLocaleString('ko-KR') + '만 원' };
     if (c.k === 'tax') return me.inc == null ? { ok: null, t: '낼 세금이 있는 사람' } : { ok: me.inc > 0, t: '낼 세금이 있는 사람', mine: me.inc > 0 ? '연봉 ' + me.inc.toLocaleString('ko-KR') + '만 원' : '소득 없음' };
     if (c.k === 'noHome') return { ok: me.noHome ?? null, t: '무주택', mine: me.noHome == null ? '' : me.noHome ? '무주택' : '집 있음' };
@@ -70,6 +84,7 @@
     if (bad) return { v: 'no', why: bad.t + '만 돼요 · 나는 ' + bad.mine, rows };
     if (un.length) return { v: 'check', why: ASK[un[0].k] + '만 알려 주시면 바로 나와요', ask: un[0].k, rows };
     if (x.draft) return { v: 'check', wait: true, why: '지금 나온 조건에는 맞아요. 확정되면 다시 알려 드려요', rows };
+    if (x.gov) return { v: 'check', why: x.left.length ? x.left.join(', ') + '만 확인하면 돼요' : '대상 글만 확인하면 돼요', rows };
     return { v: 'yes', why: x.need.length ? rows.map(r => r.mine).filter(Boolean).join(' · ') : '누구나 받을 수 있어요', rows };
   }
 
@@ -78,6 +93,7 @@
   const stOf = (st, id) => st?.i?.[id] || {};
   function phase(x, s, today) {
     if (s.w === 'n' || s.done) return '';
+    if (x.gone) return s.w === 'y' ? 'gone' : '';
     const due = dueOf(x, today), n = due ? gap(today, due) : null, o = x.open ? gap(today, x.open) : null;
     if (n != null && n < 0) return '';
     if (s.w === 'y') {
@@ -92,6 +108,9 @@
   const keyOf = (x, s, today) => { const p = phase(x, s, today); return p ? p + (dueOf(x, today) || '').slice(0, 4) + (x.chg ? ':' + x.chg.at : '') : ''; };
   const left = n => n === 0 ? '오늘까지' : n === 1 ? '내일까지' : n === 2 ? '이틀 남았어요' : n + '일 남았어요';
   function when(x, today) {
+    if (x.gone) return '끝났어요';
+    if (x.chg && x.chg.at >= plus(today, -7)) return x.chg.what + ' 바뀜';
+    if (x.isNew && !(x.due && gap(today, x.due) <= 7)) return '새로 생겼어요';
     const due = dueOf(x, today);
     if (due) { const n = gap(today, due); return n <= 30 ? left(n) : md(due) + '까지'; }
     if (x.open) { const n = gap(today, x.open); return n > 0 ? (n <= 30 ? n + '일 뒤 열려요' : md(x.open) + '에 열려요') : '신청 받는 중'; }
@@ -105,9 +124,10 @@
     return L.filter(d => d[0] > today || d[0] === due && due >= today).sort((a, b) => a[0] < b[0] ? -1 : 1);
   }
   // 혜택 갈래의 목록. 급한 것, 해당되는 것이 먼저다.
-  function gains(me, st, today) {
-    const L = ITEMS.map(x => { const s = stOf(st, x.id), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && key.indexOf('keep') !== 0 && j.v !== 'no' && s.seen !== key }; });
-    const R = { yes: 0, check: 1, no: 2 }, by = (a, b) => (a.n ?? 999) > 30 && (b.n ?? 999) > 30 ? R[a.j.v] - R[b.j.v] || (b.s.w === 'y') - (a.s.w === 'y') : (a.n ?? 999) - (b.n ?? 999) || R[a.j.v] - R[b.j.v];
+  // more: 정부·동네 혜택 가운데 챙기는 것과 새로 생긴 것(gov로 만든 것)
+  function gains(me, st, today, more) {
+    const L = [...ITEMS, ...(more || [])].map(x => { const s = stOf(st, x.id), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && (key.indexOf('keep') !== 0 || !!x.chg && s.w === 'y') && j.v !== 'no' && s.seen !== key }; });
+    const R = { yes: 0, check: 1, no: 2 }, up = r => r.fresh && (r.x.gov || r.x.chg) ? 1 : 0, by = (a, b) => (a.n ?? 999) > 30 && (b.n ?? 999) > 30 && up(b) - up(a) || ((a.n ?? 999) > 30 && (b.n ?? 999) > 30 ? R[a.j.v] - R[b.j.v] || (b.s.w === 'y') - (a.s.w === 'y') : (a.n ?? 999) - (b.n ?? 999) || R[a.j.v] - R[b.j.v]);
     return { on: L.filter(r => r.j.v !== 'no' && r.s.w !== 'n' && !r.s.done).sort(by), done: L.filter(r => r.s.done), off: L.filter(r => r.s.w === 'n' && !r.s.done), no: L.filter(r => r.j.v === 'no' && r.s.w !== 'n' && !r.s.done) };
   }
 
@@ -152,26 +172,30 @@
   const KINDS = [['gain', '혜택'], ['home', '집'], ['us', '우리 둘']];
   const FIRST = 4;
   // 목록의 한 줄: 되면 얼마인지와 무엇을 보고 판정했는지, 아직이면 무엇이 남았는지, 안 되면 까닭
-  const line = (r, me) => r.j.v === 'no' ? r.j.why : r.j.v === 'yes' ? r.x.gain(me) + (r.j.why ? ' · ' + r.j.why + ' 기준' : '') : (r.x.short || r.x.gain(me)).replace(/\.?$/, '. ') + (r.j.wait ? '조건은 맞고 확정 발표만 남았어요' : r.j.why);
+  const line = (r, me) => r.j.v === 'no' ? r.j.why : r.j.v === 'yes' ? r.x.gain(me) + (r.j.why ? ' · ' + r.j.why + ' 기준' : '') : r.x.gov ? govLine(r) : (r.x.short || r.x.gain(me)).replace(/\.?$/, '. ') + (r.j.wait ? '조건은 맞고 확정 발표만 남았어요' : r.j.why);
+  const cut = (t, n) => t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
+  const govLine = r => paperLeft(r) || cut(r.x.short, 30) + (r.x.short ? '. ' : '') + r.j.why;
+  // 마감이 이레 안인데 서류가 남았으면 그것부터 말한다.
+  const paperLeft = r => { const n = r.s.w === 'y' && r.x.gov && !r.x.noDocs && r.n != null && r.n <= 7 ? r.x.docs.filter((d, i) => !(r.s.d || []).includes('d' + i)).length : 0; return n ? '서류 ' + n + '개 남았어요' : ''; };
   function gainHTML(r, me, today) {
     const w = when(r.x, today);
     return `<button type="button" class="nwIt" data-nw="${r.x.id}"><span class="nwL1"><b class="nwV ${r.j.v}">${V[r.j.v]}</b><span class="nwW${r.n != null && r.n <= 7 ? ' hot' : ''}">${esc(r.s.w === 'y' && r.n == null ? '챙기는 중 · ' + w : w)}</span></span><strong>${esc(r.x.n)}</strong><small>${esc(line(r, me))}</small></button>`;
   }
   // rows: 집과 우리 둘의 소식. {v,vt,t,s,w,hot,go,id,fresh}. 앱 본문이 저장된 자료에서 만들어 넘긴다. t와 s는 이미 안전하게 바꾼 글이다.
   const lineHTML = r => `<button type="button" class="nwIt" data-nbgo="${esc(r.go || '')}" data-nbapt="${esc(r.apt || '')}">${r.vt || r.w ? `<span class="nwL1"><b class="nwV ${r.v || ''}">${r.vt || ''}</b><span class="nwW${r.hot ? ' hot' : ''}">${r.w || ''}</span></span>` : ''}<strong>${r.t}</strong>${r.s ? `<small>${r.s}</small>` : ''}</button>`;
-  function panel({ me, st, today, home, us, kind, all, set, asOf, gov }) {
-    const G = gains(me, st, today), off = st?.off || [], on = KINDS.filter(k => !off.includes(k[0])), N = { gain: G.on.filter(r => r.fresh).length, home: home.filter(r => r.fresh).length, us: us.filter(r => r.fresh).length };
+  function panel({ me, st, today, home, us, kind, all, set, asOf, gov: govN, more: extra }) {
+    const old = asOf ? gap(asOf, today) : 0, G = gains(me, st, today, extra), off = st?.off || [], on = KINDS.filter(k => !off.includes(k[0])), N = { gain: G.on.filter(r => r.fresh).length, home: home.filter(r => r.fresh).length, us: us.filter(r => r.fresh).length };
     if (set) return `<div class="nwTop"><b>알림 고르기</b><button type="button" data-nwset="0">닫기</button></div>${KINDS.map(([k, t]) => `<button type="button" role="switch" class="nwSet" data-nwoff="${k}" aria-checked="${!off.includes(k)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join('')}<p class="nwS">앱을 열었을 때만 알려요. 휴대전화를 울리지 않아요. 관심 있다고 한 혜택은 열리기 일주일 전과 열린 날, 마감 일주일·사흘·하루 전과 마감 날에 다시 떠요.</p>`;
     const k = on.some(x => x[0] === kind) ? kind : on[0]?.[0];
     const cut = L => all ? L : L.slice(0, FIRST), more = L => !all && L.length > FIRST ? `<button type="button" class="nwMore" data-nwall>${L.length - FIRST}개 더 보기</button>` : '';
     const fold = (t, L) => L.length ? `<details><summary>${t} ${L.length}개</summary>${L.map(r => gainHTML(r, me, today)).join('')}</details>` : '';
     let b = '';
-    if (k === 'gain') b = (cut(G.on).map(r => gainHTML(r, me, today)).join('') || '<p class="nwE">지금 챙길 혜택이 없어요.</p>') + more(G.on) + `<button type="button" class="nwMore" data-nbgo="ben">${gov ? '내 조건으로 볼 정부·동네 혜택 ' + gov.toLocaleString('ko-KR') + '개' : '다른 혜택 모두 보기'} ›</button>` + fold('신청했어요', G.done) + fold('안 돼요', G.no) + fold('관심 없어요', G.off) + `<p class="nwS">공식 글을 ${dot(ITEMS.map(x => x.at).sort().at(-1))}에 확인했어요.${asOf ? ' 정부 혜택 자료는 ' + dot(asOf) + ' 기준이에요.' : ''}</p>`;
+    if (k === 'gain') b = (cut(G.on).map(r => gainHTML(r, me, today)).join('') || '<p class="nwE">지금 챙길 혜택이 없어요.</p>') + more(G.on) + `<button type="button" class="nwMore" data-nbgo="ben">${govN ? '내 조건으로 볼 정부·동네 혜택 ' + govN.toLocaleString('ko-KR') + '개' : '다른 혜택 모두 보기'} ›</button>` + fold('신청했어요', G.done) + fold('안 돼요', G.no) + fold('관심 없어요', G.off) + `<p class="nwS">공식 글을 ${dot(ITEMS.map(x => x.at).sort().at(-1))}에 확인했어요.${asOf ? old > 2 ? ' 정부 혜택 자료는 ' + old + '일째 새로 받지 못해 ' + dot(asOf) + ' 것이에요.' : ' 정부 혜택 자료는 ' + dot(asOf) + '에 받았어요.' : ''}</p>`;
     else if (k) { const L = k === 'home' ? home : us; b = (cut(L).map(lineHTML).join('') || `<p class="nwE">${k === 'home' ? '놓친 집 소식이 없어요.' : '새로 온 소식이 없어요.'}</p>`) + more(L); }
     else b = '<p class="nwE">모든 알림을 꺼 두었어요.</p>';
     return `<div class="nwTop"><b>알림</b><button type="button" data-nwset="1">알림 고르기</button></div>${on.length > 1 ? `<div class="nwTabs" role="tablist">${on.map(([x, t]) => `<button type="button" role="tab" data-nwk="${x}" aria-selected="${x === k}">${t}${N[x] ? `<i>${N[x]}</i>` : ''}</button>`).join('')}</div>` : ''}${b}`;
   }
-  const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length); };
+  const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today, o.more).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length); };
 
   // 혜택 한 장. peer: 상대의 판정(보이게 해 둔 때만)
   function pensionHTML(me, f) {
@@ -197,15 +221,16 @@
     return `<div class="nwP nwD"><h2 class="nwBig ${j.v}">${V[j.v]}</h2><p>${esc(j.why)}${j.v === 'check' && x.limit ? '. ' + esc(x.limit) : ''}</p>
     ${f.fix || j.ask ? askHTML(f.fix || j.ask) : ''}
     <details${f.fix ? ' open' : ''}><summary>무엇으로 판정했는지 보기</summary>${j.rows.map(r => `<button type="button" class="nwRow" data-nwfix="${r.k}"><span>${esc(r.t)}</span><b class="${r.ok === false ? 'x' : ''}">${esc(r.mine || '적지 않음')}</b></button>`).join('')}${peer ? `<p class="nwRow"><span>${esc(peer.n)}</span><b>${peer.v ? V[peer.v] : '보이지 않게 해 두었어요'}</b></p>` : ''}<p class="nwS">틀린 것은 누르면 고칠 수 있어요.${x.need.some(c => c.one) ? ' 신혼부부는 둘 중 한 사람의 소득으로 봐요.' : ''}</p></details>
-    <h3>언제</h3><p>${due ? `<b>${dot(due)}까지</b> · ${left(n)}` : x.open ? `<b>${dot(x.open)}부터</b>` : esc(x.openSay || '늘 받아요')}</p>${x.dueSay ? `<p class="nwSub">${esc(x.dueSay)}</p>` : ''}
+    <h3>언제</h3><p>${due ? `<b>${dot(due)}까지</b> · ${left(n)}` : x.open ? `<b>${dot(x.open)}부터</b>` : esc(x.openSay || '늘 받아요')}</p>${x.dueSay ? `<p class="nwSub">${esc(x.dueSay)}</p>` : ''}${x.gone ? '<p>정부 자료에서 빠졌어요. 끝났을 수 있으니 정부24에서 확인하세요.</p>' : x.chg ? `<p><b>${dot(x.chg.at)}에 ${esc(x.chg.what)} 바뀜</b>${x.chg.was ? ` · 전에는 ${esc(x.chg.was)}` : ''}</p>` : ''}
     <div class="nwBt">${s.done ? '<button type="button" class="w" data-nww="undo">신청했어요 ✓ 되돌리기</button>' : s.w === 'n' ? '<button type="button" class="w" data-nww="">관심 없어요 ✓ 되돌리기</button>' : s.w === 'y' ? `<button type="button" class="on" data-nww="done">${x.tool === 'pension' ? '다 넣었어요' : '신청했어요'}</button><button type="button" data-nww="">그만 챙기기</button>` : '<button type="button" class="on" data-nww="y">관심 있어요</button><button type="button" data-nww="n">관심 없어요</button>'}</div>
-    ${s.w === 'y' && !s.done ? `<p class="nwS">${nx.length ? '다음 알림: ' + nx.slice(0, 2).map(d => md(d[0]) + '(' + d[1] + ')').join(', ') : '날짜가 나오면 바로 알려 드려요.'}</p>` : ''}
+    ${s.w === 'y' && !s.done ? `<p class="nwS">${nx.length ? '다음 알림: ' + nx.slice(0, 2).map(d => md(d[0]) + '(' + d[1] + ')').join(', ') : x.gov ? '기한이나 조건이 바뀌면 알려 드려요.' : '날짜가 나오면 바로 알려 드려요.'}</p>` : ''}
     ${x.tool === 'pension' ? `<h3>어떻게 하면 더 좋은지</h3>${num('pen', '올해 연금저축에 넣은 돈')}${num('irp', '올해 개인형 퇴직연금에 내가 넣은 돈', '회사가 넣어 준 돈은 빼요')}${num('add', '더 넣을 수 있는 돈')}${num('tax', '낼 세금', "작년 원천징수영수증의 '결정세액'. 몰라도 돼요", '몰라요')}<div data-nwout aria-live="polite">${pensionHTML(me, f)}</div>${me.sme ? '<p class="nwS">중소기업 청년 감면을 받으면 낼 세금이 적어서 돌려받을 돈도 적을 수 있어요. 낼 세금을 적으면 바로 맞춰요.</p>' : ''}` : `<h3>무엇을 받는지</h3><p>${esc(x.gain(me))}</p>`}
-    <h3>할 일</h3>${x.todo.map((t, i) => ck('t' + i, t)).join('')}
-    <h3>필요한 서류</h3>${x.noDocs ? `<p>${esc(x.docs[0])}</p>` : x.docs.map((t, i) => ck('d' + i, t)).join('')}
-    <h3>주의할 점</h3><ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${x.who ? `<h3>받을 수 있는 사람</h3><p>${esc(x.who)}</p>` : ''}${x.how ? `<h3>신청 방법</h3><p>${esc(x.how)}</p>` : ''}
+    ${x.todo.length ? `<h3>할 일</h3>${x.todo.map((t, i) => ck('t' + i, t)).join('')}` : ''}
+    <h3>필요한 서류</h3>${x.noDocs ? `<p>${esc(x.docs[0] || '정부24의 신청 방법에서 확인하세요.')}</p>` : x.docs.map((t, i) => ck('d' + i, t)).join('')}
+    ${x.care.length ? `<h3>주의할 점</h3><ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     ${x.go ? `<a class="nwGo" href="${x.go[1]}" target="_blank" rel="noopener">${esc(x.go[0])}</a>` : ''}
     <p class="nwS">${dot(x.at)} 확인 · ${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}${x.seen ? '<br>' + esc(x.seen) : ''}<br>예상이에요. 실제로 되는지는 신청하는 곳에서 정해요. 적은 것은 나만 볼 수 있어요.</p></div>`;
   }
-  return { ITEMS, V, KINDS, byId, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, style, gap, plus, pos };
+  return { ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, style, gap, plus, pos };
 });

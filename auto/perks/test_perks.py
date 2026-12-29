@@ -34,4 +34,21 @@ class Perks(unittest.TestCase):
             out=Path(d)/'perks';perks.save(D,out,'2026-12-27');self.assertEqual(len(json.loads((out/'경기.json').read_text())),4)
             with self.assertRaises(RuntimeError):perks.save({'':D[''][:1]},out)
             self.assertEqual(json.loads((out/'index.json').read_text())['total'],16)
+    def test_papers(self):
+        self.assertEqual(perks.papers('○ 신분증\n○ 통장 사본\n- 신분증'),['신분증','통장 사본']);self.assertEqual(perks.papers('해당없음||신청인 제출서류'),[]);self.assertEqual(perks.papers(None),[])
+        self.assertEqual(perks.papers('1. 신청서 2. 임대차계약서 사본'),['신청서','임대차계약서 사본'])
+        self.assertEqual(perks.papers('건강보험료 납부확인서(최근 3개월)||소득금액증명'),['건강보험료 납부확인서(최근 3개월)','소득금액증명'])
+    def test_news(self):
+        row=lambda i,due='상시',seen=1:[i,'이름','','대상','내용',due,'','',0,0,'','','',seen,'']
+        old={'':{'a':row('a'),'b':row('b'),'g':row('g')}};D={'':[row('a','2027.1.3'),row('b',seen=99),row('z')]}
+        self.assertEqual(perks.news(old,D,[['2026-12-28','n','','a',''],['2026-12-28','n','','b',''],['2026-12-01','n','','q','']],'2026-12-30'),
+            [['2026-12-30','c','','a','기한'],['2026-12-30','n','','z',''],['2026-12-30','x','','g',''],['2026-12-28','n','','b','']])
+        self.assertEqual(perks.news({},D,[],'2026-12-30'),[])
+        self.assertEqual(perks.news({'':{str(i):row(str(i)) for i in range(100)}},{'':[row('n'+str(i)) for i in range(100)]},[],'2026-12-30'),[])
+    def test_more_kept_when_missing(self):
+        D,_=perks.build([X],{});D={'':[r for v in D.values() for r in v]}
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/'perks';perks.save(D,out,'2026-12-27',perks.details([{'서비스ID':X['서비스ID'],'구비서류':'신분증','신청방법':'방문||인터넷'}],D))
+            self.assertEqual(json.loads((out/'more/정부.json').read_text()),{X['서비스ID']:[['신분증'],'방문, 인터넷']})
+            perks.save(D,out,'2026-12-28');self.assertTrue((out/'more/정부.json').exists());self.assertEqual(json.loads((out/'news.json').read_text()),[])
 if __name__=='__main__':unittest.main()
