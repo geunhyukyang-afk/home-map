@@ -5240,7 +5240,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.818';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.819';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16367,7 +16367,8 @@ function doorsHome(recent,bar,search,note){
    const same=base.rows.map(t=>t[2]),lo=Math.min(...same),hi=Math.max(...same);
    return `<span class="doorMoney">${kr(lo)}${hi===lo?'':' ~ '+kr(hi)}</span><span class="doorDay">${basisName(base)?basisName(base)+' · ':''}${day4(day)} 계약${hi===lo?'':' · 같은 날 거래 범위'} · 국토교통부 신고</span>`
  };
- const detail=a=>`data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"`;
+ // 자료 번호를 함께 둔다. 자료를 받는 사이에 눌러도 다 받은 뒤 그 집이 열린다.
+ const detail=a=>`data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"${NAT?` data-ff="${homeFile(a)}"`:''}`;
  const edit=PRO?'data-aff="1"':'data-start-home';
  const lead=(sample,tag)=>sample?`<div class="doorTags"><span class="doorStatus">${tag||'예산 내 집'}</span>
  <span data-home-heart="${esc(sample.id)}">${heartLabel(sample.id)}</span></div>

@@ -1423,15 +1423,18 @@ document.addEventListener('click',async e=>{
   else if(d.fdeal){
     const id=d.fdeal,ar=Number(d.fsize),viewer=E.me;
     if(!byId(id)&&d.ff!=null&&E.NAT&&files().some(x=>x.f===Number(d.ff))){
-      const ticket={};pendingDeal=ticket;toast(waitingText);
+      const ticket={},atHome=!!b.closest('#firstHome');pendingDeal=ticket;toast(waitingText);
       let received=await getFile(Number(d.ff));
       // 최근 본 곳이 오피스텔이면 그 자료도 받아야 찾을 수 있다.
       if(received&&!byId(id)&&!E.offiOn()){E.needOffi();received=await getFile(Number(d.ff))}
       if(ticket!==pendingDeal)return;
       cancelDeal();
-      if(viewer!==E.me||!b.isConnected||!b.getClientRects().length||document.querySelector('dialog[open]'))return;
+      // 받는 사이 추천 목록이 새로 그려지면 누른 단추가 사라진다. 같은 화면에 있으면 누른 집을 그대로 연다.
+      const redrawn=!b.isConnected&&atHome&&!!document.querySelector('#firstHome')?.getClientRects().length;
+      if(viewer!==E.me||document.querySelector('dialog[open]')||(!redrawn&&(!b.isConnected||!b.getClientRects().length)))return;
       if(!received){toast('자료를 받지 못했어요. 다시 눌러 주세요.');return}
-      if(inFinder())repaint()
+      if(inFinder())repaint();
+      if(redrawn&&byId(id)){openDeal(id,ar);return}
     }
     if(!b.isConnected)return;
     if(b.hasAttribute('data-recent')){
