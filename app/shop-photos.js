@@ -80,11 +80,19 @@
     const k = max || 3, B = all.filter(x => x.bad), G = all.filter(x => !x.bad), b = G.length >= k ? B.slice(0, 1) : B;
     return [...G.slice(0, k - b.slice(0, 1).length), ...b].slice(0, k);
   }
+  // 후기 자리에 보일 글 제목. 느낌이 담긴 글을 먼저 쓰고, 모자라면 협찬이 아닌 다른 글의 제목으로 채운다. 가게 이름뿐인 제목은 후기가 아니라 뺀다.
+  function titles(docs, p, max) {
+    const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set(), add = x => { const t = plain(x.title); if (out.length < max && t.length > n.length + 5 && !seen.has(t)) { seen.add(t); out.push({ title: x.title, url: x.url, by: x.by }); } };
+    if (n.length < 2 || !A.length) return out;
+    lines(docs, p, max).forEach(add);
+    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
+    return out;
+  }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
   // 목록 카드에 붙일 한 벌: 같은 블로그 검색 한 번에서 사진과 다녀온 글 하나를 함께 꺼낸다(저장하지 않는다).
   async function evidence(p, max) {
     const docs = await ask('blog', query(p));
-    return { pics: pick(docs, p, max || 3), lines: lines(docs, p, 1) };
+    return { pics: pick(docs, p, max || 3), lines: lines(docs, p, 1), says: titles(docs, p, 2) };
   }
   // 재생할 수 있는 유튜브 영상만, 받은 차례 그대로. DateMedia.clipsHTML에 그대로 넣는다.
   async function clips(area) {
@@ -119,6 +127,6 @@
     '.spPic{flex:none;width:130px;color:#716B67;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, END, areas, query, pick, find, lines, says, evidence, clips, slot, photosHTML, fill, CSS };
+  const api = { RELAY, END, areas, query, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, fill, CSS };
   return api;
 });
