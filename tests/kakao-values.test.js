@@ -43,3 +43,13 @@ test('옛 지도 목록에는 공공 자료의 자리만 있고 카카오 주변
  const s=fs.readFileSync(path.join(__dirname,'../tools/build.py'),'utf8');A.match(s,/public-ll\.json/);A.ok(!/KEEP = \[[^\]]*'(ll|inf)'/.test(s));
  A.match(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),/APTS=all\.filter\(a=>a\.ll\)/);
 });
+test('사는 곳은 앱이 가진 동 이름에서 고른다',()=>{
+ const r=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'../app',f),'utf8')),d=r('nat/index.json').d,D=r('facts/dong.json'),f=new Function(at('function homeRows(','function adSearch(')+';return homeRows')(),n=q=>f(q,d,D).map(x=>x.n);
+ A.deepEqual(n('성남 신흥동'),['경기 성남시 수정구 신흥동']);A.deepEqual(n('서울 도봉구 창동'),['서울 도봉구 창동']);A.ok(n('신흥동').length>1);A.equal(n('다산').at(0),'경기 남양주시 다산동');A.equal(n('세종 반곡동')[0],'세종 반곡동');A.deepEqual(n('없는이름동'),[]);A.deepEqual(f('창동',null,null),[]);
+ A.ok(!at('function adSearch(','document.addEventListener(').includes('kkReady'));
+});
+test('주차장과 예보의 시군구는 공공 자료로 안다',()=>{
+ const s=fs.readFileSync(path.join(__dirname,'../app/arrive.js'),'utf8'),P=JSON.parse(fs.readFileSync(path.join(__dirname,'../app/facts/population.json'),'utf8')),f=require('../app/arrive.js').areaOf;
+ A.ok(!s.includes('coord2RegionCode'));A.deepEqual(f('경기 용인시 처인구',P),{g:'41461',sd:'경기'});A.equal(f('전남광주 동구',P).sd,'광주');A.equal(f('전남광주 순천시',P).sd,'전남');A.deepEqual(f('세종',P),{g:'36110',sd:'세종'});A.equal(f('없는 곳',P),null);
+ const seen=new Set();for(const c of fs.readdirSync(path.join(__dirname,'../app/facts/eat')).filter(x=>/^\d+_\d+/.test(x)).filter((x,i)=>i%40===0))for(const g of Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname,'../app/facts/eat',c),'utf8'))))seen.add(g);for(const g of seen)A.ok(f(g,P),g);
+});
