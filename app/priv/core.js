@@ -5274,7 +5274,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.880';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.881';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18706,13 +18706,15 @@ function dMiniBig(x){
 function nearWant(x){let n=0;const t=setInterval(()=>{if(++n>60||!rhNearOn())return clearInterval(t);if(RHNEAR.status!=='ok')return;clearInterval(t);if(!RHNEAR.items.some(y=>y.id===x.id))RHNEAR.items=[...RHNEAR.items,x];if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},80)}
 // 새 화면이 한 번 그려진 다음에 한다. 무거운 일이 첫 장면을 붙잡지 않게 한다.
 const nextPaint=f=>requestAnimationFrame(()=>setTimeout(f,0));
+// 가려진 화면에서는 크기가 0이라 지도가 엉뚱한 곳에 맞춰진다. 칸이 보일 때 그린다.
+function sizeWait(el,f){if(!window.ResizeObserver||!el.getBoundingClientRect||el.getBoundingClientRect().width!==0)return false;if(!el._sw){el._sw=new ResizeObserver(()=>{if(el.isConnected&&!el.getBoundingClientRect().width)return;el._sw.disconnect();el._sw=null;if(el.isConnected)f()});el._sw.observe(el)}return true}
 function dMiniMount(){
  const slot=$('dMapMini');if(!slot)return;const h=dHere(),card=slot.closest('.dMapCard');
  if(!Array.isArray(h.ll)||!h.ll.length){if(card)card.hidden=true;return}
  const draw=()=>{const kk=window.kakao?.maps;if(!slot.isConnected)return;
   if(!kk?.Map){if(card)card.hidden=true;return}
   try{
-   if(card)card.hidden=false;
+   if(card)card.hidden=false;if(sizeWait(slot,dMiniMount))return;
    const base=h.ll.join(','),at=ll=>new kk.LatLng(ll[0],ll[1]);
    if(!DMINI){const el=document.createElement('span');el.className='dMapEl';slot.append(el);const map=new kk.Map(el,{center:at(h.ll),level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true});dblMap(map,el);DMINI={el,map,pins:[],base,sig:'',hand:false,fit:h.ll};
     kk.event?.addListener?.(map,'dragstart',()=>{DMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{dMiniPack();bigPins()})}
@@ -19092,7 +19094,7 @@ function hMiniMount(){
    if(!center&&!tw)center=hMiniCenter();
    const here=!!center;if(tw)center=twMid();if(!center&&pins.length)center=pins[0].ll;
    if(!center){card.hidden=true;return}
-   card.hidden=false;
+   card.hidden=false;if(sizeWait(slot,hMiniMount))return;
    const sig=[center[0],center[1],...pins.map(p=>p.id+p.pt)].join('|');
    let refit=sig!==(HMINI&&HMINI.sig);
    if(!HMINI){

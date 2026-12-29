@@ -4,7 +4,7 @@ const date=[at('d1','별빛미술관',250),at('d2','돌담길',400),at('d3','바
 const F=(id,name,m,cat)=>at(id,name,m,{group:'food',cat:'음식점 > '+cat,sit:1}),near=[F('n1','가까운국수',150,'한식 > 국수'),F('n2','가까운파스타',300,'양식 > 이탈리안'),F('n3','가까운덮밥',-250,'일식 > 덮밥')],meat=F('m1','먼고기집',3200,'한식 > 육류,고기'),mid=F('m2','조금먼고기집',950,'한식 > 육류,고기');
 const go=(way,T,food,o={})=>C.build({hub,budget:200000,people:2,start:'12:00',day:6,month:5,taste:T,spots:{food,cafe,date},...(way?{way}:{}),...o}),ids=p=>p.stops.map(s=>s.x.id);
 test('좋아하는 음식집이 멀리 있으면 차로 갈 때만 코스에 넣는다',()=>{
- const T=C.taste([],[],['고기']);A.equal(T['고기'],1);
+ const T=C.taste([],[],['고기']);A.ok(T['고기']>1);
  const c=go('car',T,[...near,meat]);A.ok(c.ok&&ids(c).includes('m1'),ids(c).join());A.deepEqual(c.liked,['고기']);A.equal(C.why(c),'달빛호수를 중심으로 차로 이어요 · 좋아하는 고기 넣음');
  A.ok(!ids(go('walk',T,[...near,meat])).includes('m1'));A.ok(!ids(go('car',{},[...near,meat])).includes('m1'),'취향이 아니면 멀리 가지 않는다');
  A.ok(ids(go('walk',T,[...near,mid])).includes('m2'),'걸을 만하면 좋아하는 집까지 걷는다');A.ok(!ids(go('walk',{},[...near,mid])).includes('m2'));
@@ -20,10 +20,19 @@ test('중심은 걷기면 가깝게, 차면 멀리까지 고른다',()=>{
 });
 test('취향은 직접 고른 음식이 먼저고, 낮은 점수를 준 갈래는 피한다',()=>{
  const cats=[...Array(8).fill(['한식 > 육류,고기',5]),...Array(4).fill(['일식 > 초밥',2])],w=C.taste(cats);A.ok(w['고기']>.9);A.ok(w['해물']<0);A.deepEqual(C.likes(w),['고기']);
- const p=C.taste(cats,[],['양식','없는것']);A.equal(p['양식'],1);A.ok(p['고기']<=.3);A.deepEqual(C.likes(p),['양식']);A.deepEqual(C.likes(C.taste([])),[]);
+ const p=C.taste(cats,[],['양식','없는것']);A.ok(p['양식']>1);A.ok(p['고기']<=.3);A.deepEqual(C.likes(p),['양식']);A.deepEqual(C.likes(C.taste([])),[]);
 });
 test('길거리 간식집은 좋아하는 갈래여도 한 끼로 넣지 않는다',()=>{
- const st=F('t1','별난타코야끼',100,'일식 > 일식집'),real=F('t2','조용한초밥',700,'일식 > 초밥,롤'),other=near.slice(0,2),T={일식:1,해물:1};
+ const st=F('t1','별난타코야끼',100,'일식 > 일식집'),real=F('t2','조용한초밥',700,'일식 > 초밥,롤'),other=near.slice(0,2),T=C.taste([],[],['일식']);
  for(const L of [[...other,st],[...other,st,real]])for(const way of ['walk','car'])A.ok(!ids(go(way,T,L)).includes('t1'),way);
  A.ok(ids(go('walk',T,[...other,{...st,love:1}])).includes('t1'),'직접 찜한 집은 그대로 둔다');
+});
+test('직접 고른 음식은 갈래 이름이 달라도 넓게 알아보고, 못 넣으면 그렇다고 적는다',()=>{
+ for(const [f,cat] of [['일식','일식 > 초밥,롤'],['일식','일식 > 일본식라면'],['닭','한식 > 육류,고기 > 닭요리'],['양식','양식 > 스테이크,립']]){
+  const T=C.taste([],[],[f]),L=[F('n1','가까운국밥',150,'한식 > 국밥'),F('n2','가까운백반',300,'한식 > 백반'),F('p1','고른집',800,cat)],c=go('walk',T,L);A.ok(ids(c).includes('p1'),f+' '+ids(c).join());A.ok(c.liked.includes(f));A.deepEqual(c.lack,[]);
+ }
+ const no=go('walk',C.taste([],[],['중식']),near);A.deepEqual(no.lack,['중식']);A.match(C.why(no),/중식 음식은 이번 코스에 못 넣었어요$/);A.deepEqual(go('walk',{},near).lack,[]);
+});
+test('가려진 화면에서는 지도를 맞추지 않고 칸이 보일 때 그린다',()=>{
+ const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8');A.match(s,/if\(sizeWait\(slot,dMiniMount\)\)return;/);
 });
