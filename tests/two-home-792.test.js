@@ -58,3 +58,18 @@ test('둘의 중간에서 크게 보면 추천받은 집들이 그대로 이어�
   A.ok(core.includes("if(twLive()){followPick();myPlace=null;mapKeep=null;houseMode='two';return}")); A.ok(core.includes("if(houseMode==='two')return twMap();"));
   A.ok(core.includes("...(twLive()?[['two','둘의 중간']]:[])"), '추천이 있을 때만 고를 수 있다');
 });
+
+test('차와 대중교통은 미리 고르지 않고, 집마다 잰 것 가운데 빠른 쪽과 그 까닭을 적는다', () => {
+  A.deepEqual(T.bestWay({ car: 45, bus: 33 }), { way: 'bus', min: 33 }); A.deepEqual(T.bestWay({ car: 20, bus: 33 }), { way: 'car', min: 20 });
+  A.deepEqual(T.bestWay({ car: null, bus: 33 }), { way: 'bus', min: 33 }); A.ok(Number.isNaN(T.bestWay({ car: null, bus: null }).min));
+  A.equal(T.waySay({ car: 45, bus: 33, asked: 1, km: 14 }), '차보다 12분 빨라요'); A.equal(T.waySay({ car: 20, bus: 90, asked: 1, km: 9 }), '대중교통보다 1시간 10분 빨라요');
+  A.equal(T.waySay({ car: 30, bus: 32, asked: 1, km: 9 }), '대중교통도 비슷해요'); A.equal(T.waySay({ car: 32, bus: 30, asked: 1, km: 9 }), '차도 비슷해요');
+  A.equal(T.waySay({ car: 40, bus: null, asked: 1, km: 14 }), '대중교통은 재지 못했어요'); A.equal(T.waySay({ car: 40, bus: null, asked: 0, km: 14 }), '대중교통은 재지 못했어요');
+  A.equal(T.waySay({ car: 9, bus: null, asked: 0, km: 3 }), '대중교통은 더 걸릴 거예요'); A.equal(T.waySay({ car: null, bus: 30, asked: 1, km: 9 }), '차 시간은 재지 못했어요');
+});
+test('대중교통은 차를 이길 수 있는 것만 묻고, 한 번에 중계 서버가 받는 횟수를 넘지 않는다', () => {
+  A.equal(T.mayBus({ car: 9, km: 3 }), false); A.equal(T.mayBus({ car: 35, km: 10 }), true); A.equal(T.mayBus({ car: 35, km: 10, asked: 1 }), false); A.equal(T.mayBus({ car: null, km: 3 }), true);
+  A.equal(T.mayBus({ car: 40, km: 28 }), true, '급행으로 이길 수 있는 먼 길은 버리지 않는다');
+  const n = +/const TWBUS=(\d+)/.exec(block)[1], max = +/const MAX=(\d+)/.exec(read('worker/route/index.js'))[1]; A.ok(n <= max - 4);
+  A.ok(!core.includes('data-twway') && !read('app/index.html').includes('twWay'), '이동 방법을 미리 고르는 단추가 없다');
+});

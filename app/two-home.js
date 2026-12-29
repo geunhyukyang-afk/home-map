@@ -84,6 +84,22 @@
   }
   // 보여 주는 차례. 둘 다 매일 다니기에 멀면 한 사람 가까이에 있는 집이 먼저다.
   const order = res => res.long ? ['me', 'peer', 'mid', 'deal'] : KEYS;
+  // 차와 대중교통. 어느 쪽을 탈지 미리 묻지 않고, 한 사람 한 집마다 둘을 재서 빠른 쪽을 쓴다.
+  // 가장 잘 달릴 때의 대중교통(급행과 고속철 기준으로 넉넉히 잡은 어림). 차가 이보다도 빠르면 물어볼 것 없이 차가 낫다. 화면에 숫자로 적지 않는다.
+  const least = km => 8 + Math.min(km, 40) * .8 + Math.max(0, km - 40) * .3;
+  // 흔한 대중교통 시간의 어림. 물어볼 차례를 정할 때만 쓴다.
+  const usual = km => 15 + Math.min(km, 40) * 1.9 + Math.max(0, km - 40) * .8;
+  // x = {car, bus: 잰 분이나 null, asked: 대중교통을 물어봤는지, km}. 차 시간을 모르면 대중교통이라도 물어야 한다.
+  const mayBus = x => !x.asked && (x.car == null || least(x.km) < x.car);
+  const bestWay = x => x.bus != null && (x.car == null || x.bus < x.car) ? { way: 'bus', min: x.bus } : { way: 'car', min: x.car == null ? NaN : x.car };
+  // 왜 그쪽인지 한마디. 재지 못한 것은 짐작이라고 읽히게 적는다.
+  function waySay(x) {
+    if (x.car != null && x.bus != null) {
+      const d = Math.abs(x.car - x.bus), bus = x.bus < x.car;
+      return d <= 3 ? (bus ? '차도' : '대중교통도') + ' 비슷해요' : (bus ? '차' : '대중교통') + '보다 ' + dur(d) + ' 빨라요';
+    }
+    return x.car == null ? '차 시간은 재지 못했어요' : x.asked || least(x.km) < x.car ? '대중교통은 재지 못했어요' : '대중교통은 더 걸릴 거예요';
+  }
   const josa = (n, a, b) => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const dur = m => m < 60 ? m + '분' : Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '');
   // 왜 골랐는지 한 줄. peer는 화면에 적는 상대 이름이다.
@@ -94,5 +110,5 @@
     if (Math.max(h.me, h.peer) > LIM.far) return (k === 'me' ? '나는' : josa(peer, '은', '는')) + ' ' + dur(k === 'me' ? h.me : h.peer) + '이면 가요';
     return (k === 'me' ? '내' : peer) + ' 출퇴근이 ' + dur(g) + ' 짧아요';
   }
-  return { LIM, KEYS, SHOW, slope, slopeFit, pool, pickTowns, place, gain, why, won, order };
+  return { LIM, KEYS, SHOW, slope, slopeFit, pool, pickTowns, place, gain, why, won, order, usual, mayBus, bestWay, waySay };
 });
