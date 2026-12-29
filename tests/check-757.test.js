@@ -18,7 +18,7 @@ test('새 실거래의 넓이는 단지 자료의 넓이로 맞춰 연다',()=>{
  const g=new Function(pc.match(/function rankSizeOf[\s\S]*?\n\}|const rankSizeOf=.*/)[0]+';return rankSizeOf')();
  A.equal(g({_m:{ar:84.9},sz:[[84.9],[101.8617],[101.9618]]},101.862),'101.8617');A.equal(g({_m:{ar:84.9},sz:[[84.9]]},0),'84.9')
 });
-test('혼자 쓰는 사람이 중간 동네를 누르면 연결하는 길을 알려 준다',()=>A.match(pc,/k==='mid'&&!pairOn\(\)\)toast\('함께 볼 사람을 연결하면/));
+test('혼자 쓰는 사람도 중간 동네 창에서 둘의 출발 동네를 골라 본다',()=>{A.doesNotMatch(pc,/k==='mid'&&!pairOn\(\)\)toast/);A.ok(pc.includes("const real=pairOn(),p=real||(home?'':'-')"))});
 test('부동산 갈래는 청약에서도 같은 자리에 있다',()=>{A.match(html,/body main \.estSeg>button[^{]*\{min-width:44px!important;padding:0 2px!important\}/)});
 test('관리자 표 이름에도 옛 이름을 쓰지 않는다',()=>A.ok(!R('admin/admin.js').includes("'이집볼까")));
 test('캘린더 탭의 일정 추가는 고른 날의 적는 칸을 바로 연다',()=>{A.ok(pc.includes("openCalendar(null,null,false,{day:CALSEL},true)"));A.ok(pc.includes('if(once&&!pendingPreset){box.close();return}'))});
