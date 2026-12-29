@@ -3,6 +3,10 @@
 - walk.json, school/ : 역과 학교까지 걷는 시간. OpenStreetMap 길 자료(Geofabrik)로 셈했다.
   © OpenStreetMap contributors. 이 두 자료는 Open Database License(ODbL) 1.0으로 내놓는다.
   https://www.openstreetmap.org/copyright , https://opendatacommons.org/licenses/odbl/1-0/
+- climb/ : 역(없으면 정류장)에서 집까지 걷는 길의 오르내림. 길은 위와 같은 OpenStreetMap, 땅 높이는 유럽연합 Copernicus DEM GLO-30(2011~2015년 관측)에서
+  좁게 솟은 건물을 깎아 낸 어림값이다(auto/facts/ground.py). 이 자료도 ODbL 1.0으로 내놓는다.
+  Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+  The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 - tour/, shop/, course.json : 한국관광공사 TourAPI. 사진은 주소만 두고, 화면에 "사진 한국관광공사"라고 적는다.
   공공누리 3유형 사진은 자르거나 고치지 않는다.
 - 나머지는 공공데이터포털과 각 기관의 자료다. 자료마다의 출처와 기준일은 index.json과 files.json, 화면의 "자료 출처와 기준일"에 있다.

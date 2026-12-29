@@ -4,7 +4,7 @@ on:
     - cron: '20 19 * * *'
   push:
     branches: [main]
-    paths: [auto/facts/walk.py, .github/workflows/walk.yml]
+    paths: [auto/facts/walk.py, auto/facts/climb.py, auto/facts/ground.zip, .github/workflows/walk.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/facts/walk.json app/facts/school
+          git add app/facts/walk.json app/facts/school app/facts/climb
           if ! git diff --cached --quiet; then
             git commit -qm '역과 학교까지 걷는 시간 갱신'
             gh auth setup-git
