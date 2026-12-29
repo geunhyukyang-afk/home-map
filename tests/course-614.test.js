@@ -3,7 +3,7 @@ const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('no
 const html=require('./_full.js')(),RH=require('../app/record-hub.js');
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 const by={food:[{id:'101',lat:37.5,lng:127},{id:'102',lat:37.51,lng:127}],cafe:[{id:'103',lat:37.502,lng:127}],date:[{id:'104',lat:37.505,lng:127}]};
-const run=(saved,src,out)=>new Function('RH','store','dHere','dSpot','dClipKey','DPK','DCATS','dPaint',cut('const DCK=','function dRoutinePut')+cut('const dOrder=','// 짜 둔 코스가')+cut('function dcLoad(){','const dcSearch=')+out)(RH,{get:(k,d)=>saved[k]??d},()=>({src,ll:[37.123,127.456],name:'북촌'}),()=>({sd:'서울',sg:'11110',n:'북촌'}),()=>'11110',{by,all:by,at:0},[['food'],['cafe'],['date']],()=>{});
+const run=(saved,src,out)=>new Function('RH','store','dHere','dSpot','dClipKey','DPK','DCATS','dPaint','const plNope=()=>false;'+cut('const DCK=','function dRoutinePut')+cut('const dOrder=','// 짜 둔 코스가')+cut('function dcLoad(){','const dcSearch=')+out)(RH,{get:(k,d)=>saved[k]??d},()=>({src,ll:[37.123,127.456],name:'북촌'}),()=>({sd:'서울',sg:'11110',n:'북촌'}),()=>'11110',{by,all:by,at:0},[['food'],['cafe'],['date']],()=>{});
 test('저장하는 것은 번호와 직접 쓴 말뿐이다',()=>{
   const c=run({},'area',"return dcClean([{c:'food',id:'101',name:'가게',lat:1,lng:2,addr:'주소',tm:'18:30'},{c:'own',w:'강변 산책'},{c:'food',id:'x'}])");
   A.deepEqual(c,[{c:'food',id:'101',tm:'18:30'},{c:'own',w:'강변 산책'}]);
