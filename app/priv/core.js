@@ -4978,7 +4978,7 @@ async function drawUnitMap(details){
   if(!details.open||!box.isConnected||!box.hidden)return;
   const k=window.kakao.maps;
   box.hidden=false;
-  const map=new k.Map(box,{center:new k.LatLng(...pts[0][1]),level:4,scrollwheel:PINCH()});map.addControl(new k.ZoomControl(),k.ControlPosition.RIGHT);
+  const map=new k.Map(box,{center:new k.LatLng(...pts[0][1]),level:4,scrollwheel:PINCH(),disableDoubleClickZoom:true});dblMap(map,box);map.addControl(new k.ZoomControl(),k.ControlPosition.RIGHT);
   const bounds=new k.LatLngBounds();
   const groups=new Map();
   for(const [n,ll] of pts){
@@ -5193,7 +5193,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.786';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.787';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7134,6 +7134,30 @@ function withinPurchaseBudget(c){
 const dealAt=a=>{const [y,m,d]=String(a.tr?.at(-1)?.[0]||'').split('.').map(Number);return (y||0)*10000+(m||0)*100+(d||0)};
 // 카카오 지도의 scrollwheel은 마우스 휠과 두 손가락 확대를 함께 켜고 끈다. 손가락으로 쓰는 기기에서만 켜서, 컴퓨터에서는 화면을 내리다 지도가 커지지 않게 한다.
 const PINCH=()=>matchMedia('(any-pointer:coarse)').matches;window.X_pinch=PINCH;
+// 지도를 두 번 누르면 누른 자리가 손가락 아래에 머문 채 한 단계 커진다. 모든 지도가 이 길 하나를 쓰고, 카카오의 두 번 누르기는 끈다.
+// 핀과 단추는 한 번 누르기 그대로 두고, 두 손가락으로 넓히는 동안에는 끼어들지 않는다.
+const DBL={maps:new WeakMap(),s:null,last:null,at:0,touch:0,wait:0};
+const dblMap=(map,el)=>{if(map&&el){DBL.maps.set(el,map);el.dataset.dbl='1'}return map};
+window.X_dblMap=dblMap;
+const dblHit=t=>t.closest?.('button,a,input,select,textarea,label,[role="button"],.rhSheet,.mapSheet')?null:t.closest?.('[data-dbl]')||null;
+function dblZoom(el,x,y){
+ const map=DBL.maps.get(el),k=window.kakao?.maps;if(!map||!k)return;clearTimeout(DBL.wait);DBL.at=Date.now();
+ const lv=map.getLevel(),to=lv-1;if(to<1)return;
+ let o={animate:{duration:220}};try{const r=map.getNode?.().getBoundingClientRect()||el.getBoundingClientRect();o.anchor=map.getProjection().coordsFromContainerPoint(new k.Point(x-r.left,y-r.top))}catch{}
+ for(const m of [DMINI,HMINI])if(m?.map===map)m.hand=true;
+ const at=DBL.at;map.setLevel(to,o);
+ // 지도가 스스로도 한 단계 더 키웠으면 한 단계로 되돌린다.
+ setTimeout(()=>{if(DBL.at===at&&map.getLevel()<to)map.setLevel(to,{anchor:o.anchor})},420)
+}
+// 빈 자리를 한 번 누른 동작은 두 번째 누름이 없을 때만 한다.
+const tapOnce=f=>e=>{clearTimeout(DBL.wait);if(Date.now()-DBL.at<450)return;DBL.wait=setTimeout(()=>f(e),300)};
+document.addEventListener('touchstart',e=>{const t=e.touches;if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{
+ DBL.touch=Date.now();const s=DBL.s,c=e.changedTouches[0];if(e.touches.length||DBL.many||!s||!c)return;DBL.s=null;
+ const now=Date.now(),L=DBL.last;if(now-s.t>280||Math.hypot(c.clientX-s.x,c.clientY-s.y)>12){DBL.last=null;return}
+ if(L&&L.el===s.el&&now-L.t<340&&Math.hypot(c.clientX-L.x,c.clientY-L.y)<36){DBL.last=null;if(e.cancelable)e.preventDefault();dblZoom(s.el,c.clientX,c.clientY)}else DBL.last={el:s.el,x:c.clientX,y:c.clientY,t:now}
+},{capture:true,passive:false});
+document.addEventListener('dblclick',e=>{if(Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el)dblZoom(el,e.clientX,e.clientY)},true);
 const crowKm=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
 // 역까지 걷는 시간은 하루 한 번 미리 계산해 둔다(auto/facts/walk.py). 역 출입구에서 걷는 길을 따라 1분에 67m(시속 4km)로 센 값이고,
 // 집마다 30분 안의 가까운 역을 네 곳까지 적는다. 길 자료 © OpenStreetMap 기여자(ODbL), 역 자료 국가철도공단과 OpenStreetMap.
@@ -8366,9 +8390,10 @@ async function displayAreas(data){
   let map;const fixed=[];
   if(kv&&mapNow?.map&&mapNow.el!==el&&!mapNow.el.isConnected){mapNow.kill?.();const o=mapNow.el;o.className=el.className;el.replaceWith(o);el=o;map=mapNow.map;map.relayout();if(map.getLevel()!==kv.lv)map.setLevel(kv.lv);map.setCenter(at(kv.c))}
   else{
-   map=new k.Map(el,{center:at(kv?kv.c:data.list[0].ll),level:kv?kv.lv:data.one?6:12,scrollwheel:PINCH()||innerWidth>=1100});
-   k.event.addListener(map,'click',e=>{if(mapRv)openRoadview([e.latLng.getLat(),e.latLng.getLng()]);else if(previewSel)closePreview()})
+   map=new k.Map(el,{center:at(kv?kv.c:data.list[0].ll),level:kv?kv.lv:data.one?6:12,scrollwheel:PINCH()||innerWidth>=1100,disableDoubleClickZoom:true});
+   k.event.addListener(map,'click',tapOnce(e=>{if(mapRv)openRoadview([e.latLng.getLat(),e.latLng.getLng()]);else if(previewSel)closePreview()}))
   }
+  dblMap(map,el);
   mapNow={el,map,kept:!!kv};mapStyle();
   data.list.forEach(x=>bounds.extend(at(x.ll)));
   if(data.one&&myPlace){const dot=document.createElement('div');dot.className=myPlace.name?'stnDot':'meDot';if(myPlace.name)dot.textContent=myPlace.name;dot.setAttribute('role','img');dot.setAttribute('aria-label',myPlace.name||(typeof myPlace.at==='string'&&myPlace.at)||'내 위치');bounds.extend(at(myPlace));fixed.push(new k.CustomOverlay({position:at(myPlace),map,content:dot,xAnchor:.5,yAnchor:.5,zIndex:3}));if(!myPlace.name&&k.Circle)fixed.push(new k.Circle({map,center:at(myPlace),radius:500,strokeWeight:1.5,strokeColor:'#2563EB',strokeOpacity:.7,fillColor:'#2563EB',fillOpacity:.06}))}
@@ -8689,7 +8714,7 @@ function goPaint(only){
 function goDraw(R){
  const el=$('tripDlg').querySelector('.goMap'),k=window.kakao?.maps,g=tripGoes;el.hidden=!k||!R.length;if(el.hidden)return;
  const at=p=>new k.LatLng(...p),box=new k.LatLngBounds();
- if(!g.map){g.map=new k.Map(el,{center:at(g.ll),level:7,draggable:true,scrollwheel:PINCH()});
+ if(!g.map){g.map=dblMap(new k.Map(el,{center:at(g.ll),level:7,draggable:true,scrollwheel:PINCH(),disableDoubleClickZoom:true}),el);
   for(const [p,t] of [[g.ll,g.j.now?'출발':'집'],[g.j.ll,'도착']]){const o=document.createElement('span');o.className='goPin';o.textContent=t;new k.CustomOverlay({map:g.map,position:at(p),content:o,yAnchor:.5,zIndex:3})}}
  for(const l of g.lines||[])l.setMap(null);
  g.lines=R.map((x,i)=>[x,i===g.at]).sort((a,b)=>a[1]-b[1]).filter(([x])=>x.path.length).map(([x,on])=>{const path=[g.ll,...x.path,g.j.ll].map(at);if(on)for(const p of path)box.extend(p);return new k.Polyline({map:g.map,path,strokeColor:on?'#FF6B3D':'#716B67',strokeWeight:on?7:3,strokeOpacity:on?.95:.45,strokeStyle:'solid'})});
@@ -13612,8 +13637,8 @@ function rhMiniKakao(area,cv){
   const centerLL=mode==='near'?RHNEAR.ll:(recLL[0]||fallback.ll);
   if(!centerLL)return 'nocenter';
   cv.innerHTML='';
-  const map=new kk.Map(cv,{center:new kk.LatLng(centerLL[0],centerLL[1]),level:5,draggable:true,zoomable:true});
-  RHMINIK={map,area,cv,mode};
+  const map=new kk.Map(cv,{center:new kk.LatLng(centerLL[0],centerLL[1]),level:5,draggable:true,zoomable:true,disableDoubleClickZoom:true});
+  RHMINIK={map,area,cv,mode};dblMap(map,area);
   area.dataset.map='kakao';
   if(mode==='near'){
    const cll=new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]);
@@ -13622,7 +13647,7 @@ function rhMiniKakao(area,cv){
    if(kk.CustomOverlay&&!plCourseOn())me=new kk.CustomOverlay({map,position:cll,content:'<div class="rhMeDot" aria-hidden="true"></div>',xAnchor:.5,yAnchor:.5,zIndex:2});
    RHMINIK.circle=circle;RHMINIK.me=me;
    if(plCourseOn()&&kk.Polyline&&RHNEAR.items.filter(x=>x.no).length>1)new kk.Polyline({map,path:RHNEAR.items.filter(x=>x.no).map(x=>new kk.LatLng(x.lat,x.lng)),strokeWeight:3,strokeColor:'#1D1B1A',strokeOpacity:.8,strokeStyle:'shortdot'});
-   kk.event?.addListener?.(map,'click',e=>plTap([e.latLng.getLat(),e.latLng.getLng()]));
+   kk.event?.addListener?.(map,'click',tapOnce(e=>{if(RHMINIK?.map===map)plTap([e.latLng.getLat(),e.latLng.getLng()])}));
    RHMINIK.fitNear=()=>{try{
     if(circle)circle.setRadius(RHNEAR.radius);
     if(kk.LatLngBounds){
@@ -16073,8 +16098,8 @@ function plOpen({title='장소 선택',own=false,q='',ll=null,done}){
  document.body.append(d);d.showModal();draw();if(q)seek(true);
  if(plLoves().length)plLoveAll().then(L=>{if(alive&&L.length){loved=L;if(inp.value.trim().length<2)draw()}});
  window.DateMedia?.places(near).then(t=>{if(alive){tour=t;draw()}}).catch(()=>{});
- kkReady().then(()=>{const kk=window.kakao?.maps;if(!alive||!kk?.Map)throw 0;map=new kk.Map(box.firstChild,{center:new kk.LatLng(near[0],near[1]),level:ll?3:5});
-  kk.event?.addListener?.(map,'dragend',()=>{moved=true;spot()});kk.event?.addListener?.(map,'click',e=>{moved=true;map.setCenter(e.latLng);spot()});if(moved)spot()}).catch(()=>{box.hidden=true});
+ kkReady().then(()=>{const kk=window.kakao?.maps;if(!alive||!kk?.Map)throw 0;map=new kk.Map(box.firstChild,{center:new kk.LatLng(near[0],near[1]),level:ll?3:5,disableDoubleClickZoom:true});dblMap(map,box);
+  kk.event?.addListener?.(map,'dragend',()=>{moved=true;spot()});kk.event?.addListener?.(map,'click',tapOnce(e=>{moved=true;map.setCenter(e.latLng);spot()}));if(moved)spot()}).catch(()=>{box.hidden=true});
  d.addEventListener('cancel',e=>{e.preventDefault();alive=false;d.close()});d.onclose=()=>{alive=false;clearTimeout(late);d.remove()};
  inp.addEventListener('input',()=>seek());
  d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();seek(true);inp.blur()});
@@ -16974,7 +16999,7 @@ function dMapDraw(at='dMapSlot',all=dCourse()){
  slot.parentNode.hidden=false;
  try{
   const P=C.map(({x})=>new kk.LatLng(x.lat,x.lng));
-  if(!DMAP){const el=document.createElement('span');el.className='dMapEl';slot.append(el);DMAP={el,map:new kk.Map(el,{center:P[0],level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:false}),on:[],key:''}}
+  if(!DMAP){const el=document.createElement('span');el.className='dMapEl';slot.append(el);DMAP={el,map:dblMap(new kk.Map(el,{center:P[0],level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true}),el),on:[],key:''}}
   else if(DMAP.el.parentNode!==slot){slot.append(DMAP.el);DMAP.map.relayout()}
   if(DMAP.key!==key){
    DMAP.on.forEach(o=>o.setMap(null));
@@ -17278,7 +17303,7 @@ function dMiniMount(){
   try{
    if(card)card.hidden=false;
    const base=h.ll.join(','),at=ll=>new kk.LatLng(ll[0],ll[1]);
-   if(!DMINI){const el=document.createElement('span');el.className='dMapEl';slot.append(el);const map=new kk.Map(el,{center:at(h.ll),level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});DMINI={el,map,pins:[],base,sig:'',hand:false,fit:h.ll};
+   if(!DMINI){const el=document.createElement('span');el.className='dMapEl';slot.append(el);const map=new kk.Map(el,{center:at(h.ll),level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true});dblMap(map,el);DMINI={el,map,pins:[],base,sig:'',hand:false,fit:h.ll};
     kk.event?.addListener?.(map,'dragstart',()=>{DMINI.hand=true});kk.event?.addListener?.(map,'idle',dMiniPack)}
    else if(DMINI.el.parentNode!==slot){slot.append(DMINI.el);nextPaint(()=>{if(slot.isConnected){DMINI.map.relayout();draw()}});return}
    const M=DMINI,S=dMiniShow(),sig=[base,RKC,...S.T.map(t=>t.x.id+t.no+(t.pt||'')),'|',...S.R.map(t=>t.x.id)].join();
@@ -17619,8 +17644,8 @@ function hMiniMount(){
    let refit=sig!==(HMINI&&HMINI.sig);
    if(!HMINI){
     const el=document.createElement('span');el.className='dMapEl';slot.append(el);
-    const map=new kk.Map(el,{center:new kk.LatLng(center[0],center[1]),level:5,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});
-    HMINI={el,map,pins:[],sig:''};
+    const map=new kk.Map(el,{center:new kk.LatLng(center[0],center[1]),level:5,draggable:true,scrollwheel:true,disableDoubleClickZoom:true});
+    dblMap(map,el);HMINI={el,map,pins:[],sig:''};
     // 손으로 옮기거나 키운 뒤에는 이름표 자리만 다시 잡는다. 화면 자리를 다시 맞추지는 않는다.
     kk.event?.addListener?.(map,'dragstart',()=>{HMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{hMiniPack();hMiniOut()});
    }else if(HMINI.el.parentNode!==slot){slot.append(HMINI.el);nextPaint(()=>{if(slot.isConnected){HMINI.map.relayout();draw()}});return}

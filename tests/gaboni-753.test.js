@@ -13,12 +13,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.786 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.787 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.786\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.787\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.786'"));
+  A.ok(pc.includes("const BUILD='v105.787'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {
@@ -125,7 +125,7 @@ test('캘린더: 우리 캘린더 제목이 머리에 붙지 않게 위 여백',
 
 test('회귀 금지: S~E 등급·작은 지도 드래그·시트 자유 높이 손대지 않는다', () => {
   A.ok(R('grade.js').includes('DEFAULT'), 'grade.js 그대로');
-  A.ok(pc.includes('level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:false'), '작은 지도 드래그');
+  A.ok(pc.includes('level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true'), '작은 지도 드래그');
   A.ok(pc.includes("pointerdown"), '시트 자유 높이 핸들러');
   A.ok(hidx.includes('<script defer src="grade.js"></script>'));
 });
