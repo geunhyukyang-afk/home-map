@@ -8,3 +8,7 @@ test('확인하지 못한 점은 지우지 않고 펼친 창의 주의에 남는
   const x={id:'1',name:'가게',group:'food'},v={n:50,rate:4.2,good:20,bad:3,say:{sorry:3}};
   A.match(SR.box(null,v,{info:{},menu:[]},x),/<b>주의<\/b>[^<]*확인 안 됨/);
 });
+test('점수 셈하는 법은 접힌 점수 계산과 출처에 있다',()=>{
+  const x={id:'1',name:'가게',group:'food'},v={n:50,rate:4.2,good:20,bad:3,say:{sorry:3}},b=SR.box(null,v,{info:{},menu:[]},x);
+  A.ok(b.indexOf('기본 60점대에서')>b.indexOf('<details class="srW">'));A.equal(b.split('기본 60점대에서').length,2);
+});
