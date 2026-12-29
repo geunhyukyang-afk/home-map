@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.845';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.846';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17385,7 +17385,7 @@ function dqNear(h,wide,pick){
  }).then(()=>{
   for(const c of ['food','cafe','date'])n[c]=RH.nearMerge([n[c]]);if(over)return;if(!n.food.length){end('no');return}
   const S=window.ShopRate,L=S?pick(n):[],wait=setTimeout(()=>end('ok'),3000);
-  return Promise.all(L.map(async x=>{const [v,f,us]=await Promise.all([S.rate(x),S.facts(x).catch(()=>null),openV()?Promise.resolve(openV().mark(x.id)).catch(()=>null):null]),q=S.score(us,v,x,f);if(!over){const e=DateCourse.seat(v,planToday());if(e!=null)n.seat[x.id]=e;if(q?.[0])n.pts[x.id]=q[1];const o=f?.info?.o;if(Array.isArray(o)&&o[1]>o[0])n.hrs[x.id]={h:[[o[0],o[1]]],off:o[2]||[]}}})).then(()=>{clearTimeout(wait);end('ok')})
+  return Promise.all(L.map(async x=>{const [v,f,us]=await Promise.all([S.rate(x),S.facts(x).catch(()=>null),openV()?Promise.resolve(openV().mark(x.id)).catch(()=>null):null]),q=S.score(us,v,x,f);if(!over){const e=DateCourse.seat(v,planToday(),x.name);if(e!=null)n.seat[x.id]=e;if(q?.[0])n.pts[x.id]=q[1];const o=f?.info?.o;if(Array.isArray(o)&&o[1]>o[0])n.hrs[x.id]={h:[[o[0],o[1]]],off:o[2]||[]}}})).then(()=>{clearTimeout(wait);end('ok')})
  }).catch(()=>end(n.food.length?'ok':'no'));
  return n
 }
