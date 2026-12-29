@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.768';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.769';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12684,20 +12684,95 @@ async function usDraftBack(){
  else if(go&&CPD)cpOpen();
  else if($('usf')&&!USD?.edit)usDraw()
 }
+// ── 사진 다듬기: 자르기, 돌리기, 밝기, 색감 ──
+// 줄이거나 다듬은 그림마다 처음 고른 원본과 고친 값을 기억해, 다시 열어도 원본에서 다시 만든다. 앱을 닫으면 사라지고 그때는 줄인 그림에서 이어 고친다.
+const USED=new Map();
+const usCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const usJpeg=(c,q)=>new Promise((ok,no)=>c.toBlob?c.toBlob(b=>b?ok(b):no(Error('jpeg')),'image/jpeg',q):ok({url:c.toDataURL('image/jpeg',q)}));
+const usUrl=b=>b.url?b.url:new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('read'));r.readAsDataURL(b)});
+const usLen=b=>b.url?b.url.length:23+4*Math.ceil(b.size/3);
+// 서버가 받는 크기 안에서 가장 크고 선명한 그림을 찾는다. 화질이 너무 낮아질 크기면 조금 줄여서 화질을 지킨다.
+async function usPack(paint,w,h){
+ const long=Math.max(w,h);let last=0;
+ for(const [edge,min] of [[1350,.68],[1200,.68],[1080,.64],[960,.6],[800,.55],[640,.4]]){
+  const k=Math.min(1,edge/long),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(W===last)continue;last=W;
+  const c=usCanvas(W,H),g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,W,H);paint(g,W,H);
+  let best=await usJpeg(c,min);if(usLen(best)>USPIC)continue;
+  let lo=min,hi=.92;for(let i=0;i<4&&hi-lo>.03;i++){const q=i?(lo+hi)/2:hi,b=await usJpeg(c,q);if(usLen(b)<=USPIC){best=b;lo=q;if(!i)break}else hi=q}
+  return usUrl(best)
+ }
+ throw Error('big')
+}
+const usImg=async src=>{const url=typeof src==='string'?src:URL.createObjectURL(src),im=new Image();im.src=url;try{await im.decode();return im}finally{if(url!==src)setTimeout(()=>URL.revokeObjectURL(url),0)}};
 // 줄여서 다시 그리면 사진 속 촬영 위치 정보도 함께 빠진다.
 async function usShrink(file){
- const url=URL.createObjectURL(file);
- try{
-  const im=new Image();im.src=url;await im.decode();
-  for(const edge of [1080,800,600]){
-   const k=Math.min(1,edge/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
-   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-   for(const q of [.78,.65,.5]){const d=c.toDataURL('image/jpeg',q);if(d.length<=USPIC)return d}
-  }
-  throw Error('big')
- }finally{URL.revokeObjectURL(url)}
+ const im=await usImg(file),out=await usPack((g,W,H)=>g.drawImage(im,0,0,W,H),im.naturalWidth,im.naturalHeight);
+ USED.set(out,{src:file,st:null});return out
 }
+const US0={r:'org',z:1,x:.5,y:.5,q:0,b:0,c:0,w:0,f:''};
+// 색감은 가보니가 따로 만든 값이다. b 밝기, c 대비, w 따뜻함, s 진하기, d 바랜 느낌.
+const USTONE=[['','그대로',{}],['sun','햇살',{b:8,w:12,s:8,c:4}],['dusk','노을',{w:26,s:10,c:6,d:12}],['dawn','새벽',{w:-18,b:5,s:-12,d:10}],['film','필름',{w:7,s:-16,c:-6,d:26}],['crisp','또렷',{c:20,s:16}],['mono','흑백',{s:-100,c:10}]];
+const usToneOf=st=>{const t={b:0,c:0,w:0,s:0,d:0,...(USTONE.find(x=>x[0]===st.f)?.[2]||{})};return {b:t.b+st.b,c:t.c+st.c,w:t.w+st.w,s:t.s,d:t.d}};
+function usTone(D,t){
+ if(!t.b&&!t.c&&!t.w&&!t.s&&!t.d)return D;
+ const L=[1,0,-1].map(k=>{const A=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let v=Math.pow(i/255,1-t.b*.007);v=(v-.5)*(1+t.c*.011)+.5;v=v*(1-t.d*.0045)+t.d*.0024;v*=1+k*t.w*.0032;A[i]=v*255}return A}),s=1+t.s/100;
+ for(let i=0;i<D.length;i+=4){const r=L[0][D[i]],g=L[1][D[i+1]],b=L[2][D[i+2]];if(s===1){D[i]=r;D[i+1]=g;D[i+2]=b;continue}const y=.299*r+.587*g+.114*b;D[i]=y+(r-y)*s;D[i+1]=y+(g-y)*s;D[i+2]=y+(b-y)*s}
+ return D
+}
+// 자른 모양의 가로세로 비율과, 그 틀에 사진을 어디에 얼마나 크게 놓을지 구한다. 틀 밖으로 빈 곳이 생기지 않게 붙잡는다.
+const usTurned=(im,st)=>st.q%2?[im.naturalHeight,im.naturalWidth]:[im.naturalWidth,im.naturalHeight];
+const usRatio=(im,st)=>{const [w,h]=usTurned(im,st);return st.r==='45'?.8:st.r==='11'?1:w/h};
+function usHold(im,st){const [w,h]=usTurned(im,st),r=usRatio(im,st),k=Math.max(r/w,1/h)*st.z,hx=r/k/w/2,hy=1/k/h/2;st.x=Math.min(1-hx,Math.max(hx,st.x));st.y=Math.min(1-hy,Math.max(hy,st.y));return {k,w,h}}
+function usPaint(g,W,H,im,st){const {k,w,h}=usHold(im,st),s=k*H;g.save();g.translate(W/2-(st.x-.5)*w*s,H/2-(st.y-.5)*h*s);g.rotate(st.q*Math.PI/2);g.drawImage(im,-im.naturalWidth*s/2,-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);g.restore();
+ const t=usToneOf(st);if(t.b||t.c||t.w||t.s||t.d){const D=g.getImageData(0,0,W,H);usTone(D.data,t);g.putImageData(D,0,0)}}
+async function usMake(src,st){const im=await usImg(src),{k,w,h}=usHold(im,st),r=usRatio(im,st),cw=r/k,ch=1/k,out=await usPack((g,W,H)=>usPaint(g,W,H,im,st),cw,ch);USED.set(out,{src,st:{...st}});return out}
+const usSwap=(d,a,b)=>{const i=d.pics.indexOf(a);if(i<0||a===b)return;if(d.pics.includes(b)){d.pics.splice(i,1)}else d.pics[i]=b;d.seq=(d.seq||[]).map(x=>x===a?b:x)};
+async function usEdit(pic,back){
+ const d=usDraft(),had=USED.get(pic)||{src:pic,st:null},st={...US0,...(had.st||{})};let im;
+ try{im=await usImg(had.src)}catch{try{had.src=pic;im=await usImg(pic)}catch{toast('사진을 열지 못했어요.');return}}
+ document.querySelector('dialog.usEd')?.remove();const g=document.createElement('dialog');g.className='usEd';g.setAttribute('aria-label','사진 다듬기');
+ const many=d.pics.length>1,bar=(k,t,min,max,step)=>'<label class="usEdR"><span>'+t+'</span><input type="range" data-ed="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+st[k]+'" aria-label="'+t+'"></label>';
+ g.innerHTML='<header><button type="button" data-edx>취소</button><h2>사진 다듬기</h2><button type="button" class="on" data-edok>완료</button></header><div class="usEdS"><canvas aria-label="사진. 끌어서 옮기고 두 손가락으로 키워요" role="img" tabindex="0"></canvas></div>'+
+  '<div class="usEdP" data-edp="cut"><div class="usEdC" role="group" aria-label="모양">'+[['org','원본'],['45','세로'],['11','네모']].map(([k,t])=>'<button type="button" data-edr="'+k+'" aria-pressed="'+(st.r===k)+'">'+t+'</button>').join('')+'<button type="button" data-edq aria-label="오른쪽으로 돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v4.500h-4.500"/></svg>돌리기</button></div>'+bar('z','확대',1,4,.01)+'</div>'+
+  '<div class="usEdP" data-edp="tone" hidden><div class="usEdF" role="group" aria-label="색감">'+USTONE.map(([k,t])=>'<button type="button" data-edf="'+k+'" aria-pressed="'+(st.f===k)+'"><canvas width="112" height="112"></canvas><span>'+t+'</span></button>').join('')+'</div>'+(many?'<label class="usEdA"><input type="checkbox" data-edall>올릴 사진 모두 같은 색감으로</label>':'')+'</div>'+
+  '<div class="usEdP" data-edp="fix" hidden>'+bar('b','밝기',-50,50,1)+bar('c','대비',-50,50,1)+bar('w','따뜻함',-50,50,1)+'</div>'+
+  '<nav role="tablist">'+[['cut','자르기'],['tone','색감'],['fix','조절']].map(([k,t],i)=>'<button type="button" role="tab" data-edt="'+k+'" aria-selected="'+!i+'">'+t+'</button>').join('')+'</nav>';
+ document.body.append(g);g.showModal();
+ const cv=g.querySelector('.usEdS canvas'),box=g.querySelector('.usEdS');let raf=0,busy=false;
+ const draw=()=>{raf=0;const r=usRatio(im,st),bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;const w=Math.min(bw,bh*r),h=w/r,px=Math.min(2,640/Math.max(w,h));cv.style.width=w+'px';cv.style.height=h+'px';const W=Math.round(w*px),H=Math.round(h*px);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}usPaint(cv.getContext('2d',{willReadFrequently:true}),W,H,im,st)},go=()=>{raf||=requestAnimationFrame(draw)};
+ const thumbs=()=>{const t=usCanvas(112,112);usPaint(t.getContext('2d'),112,112,im,{...st,r:'11',z:1,f:'',b:0,c:0,w:0});g.querySelectorAll('[data-edf]').forEach(b=>{const x=b.firstElementChild.getContext('2d');x.drawImage(t,0,0);const D=x.getImageData(0,0,112,112);usTone(D.data,usToneOf({...US0,f:b.dataset.edf}));x.putImageData(D,0,0)})};
+ const zoom=(z,cx=.5,cy=.5)=>{const a=usHold(im,st),r=usRatio(im,st),ox=(cx-.5)*r,oy=cy-.5,n=Math.min(4,Math.max(1,z)),k2=a.k*n/st.z;st.x+=ox/a.k/a.w-ox/k2/a.w;st.y+=oy/a.k/a.h-oy/k2/a.h;st.z=n;g.querySelector('[data-ed="z"]').value=n;go()};
+ // 한 손가락으로 끌면 옮기고, 두 손가락으로 키우고, 두 번 두드리면 두 배로 키우거나 되돌린다.
+ const P=new Map();let gap=0,tap=0;
+ cv.onpointerdown=e=>{cv.setPointerCapture?.(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);gap=0;if(P.size===1){if(e.timeStamp-tap<300){const b=cv.getBoundingClientRect();zoom(st.z>1.05?1:2,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);tap=0}else tap=e.timeStamp}};
+ cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const b=cv.getBoundingClientRect(),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(Math.hypot(dx,dy)>3)tap=0;const a=usHold(im,st),n=P.size;
+  st.x-=dx/n/b.height/a.k/a.w;st.y-=dy/n/b.height/a.k/a.h;
+  if(n===2){const [m,o]=[...P.values()],q=Math.hypot(m[0]-o[0],m[1]-o[1]);if(gap)zoom(st.z*q/gap,((m[0]+o[0])/2-b.left)/b.width,((m[1]+o[1])/2-b.top)/b.height);gap=q}go()};
+ cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);gap=0};
+ cv.onwheel=e=>{e.preventDefault();const b=cv.getBoundingClientRect();zoom(st.z*Math.exp(-e.deltaY/400),(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)};
+ cv.onkeydown=e=>{const k={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(k){e.preventDefault();st.x+=k[0];st.y+=k[1];go()}};
+ g.oninput=e=>{const k=e.target.dataset?.ed;if(!k)return;if(k==='z')zoom(+e.target.value);else{st[k]=+e.target.value;go()}};
+ // 가운데 가까이에 놓으면 0에 맞춘다.
+ g.onchange=e=>{const k=e.target.dataset?.ed;if(k&&k!=='z'&&Math.abs(st[k])<3){st[k]=0;e.target.value=0;go()}};
+ const size=window.ResizeObserver?new ResizeObserver(go):null;size?.observe(box);
+ g.onclose=()=>{size?.disconnect();cancelAnimationFrame(raf);g.remove();back?.focus?.({preventScroll:true})};
+ g.oncancel=e=>{if(busy)e.preventDefault()};
+ g.onclick=async e=>{const b=e.target.closest?.('button');if(!b||busy)return;const D=b.dataset,press=(q,on)=>g.querySelectorAll(q).forEach(x=>x.setAttribute('aria-pressed',String(x===on)));
+  if(D.edt){g.querySelectorAll('[data-edt]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));g.querySelectorAll('[data-edp]').forEach(x=>{x.hidden=x.dataset.edp!==D.edt});if(D.edt==='tone'){thumbs();g.querySelector('[data-edf][aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})}go();return}
+  if(D.edr){st.r=D.edr;press('[data-edr]',b);go();return}
+  if('edq' in D){st.q=(st.q+1)%4;[st.x,st.y]=[1-st.y,st.x];go();return}
+  if('edf' in D){st.f=D.edf;press('[data-edf]',b);go();return}
+  if('edx' in D){g.close();return}
+  if('edok' in D){
+   const all=!!g.querySelector('[data-edall]')?.checked,same=JSON.stringify(st)===JSON.stringify({...US0,...(had.st||{})});if(same&&!all){g.close();return}
+   busy=true;b.textContent='만드는 중';g.setAttribute('aria-busy','true');
+   try{const L=[[pic,same?pic:await usMake(had.src,st)]];
+    if(all)for(const x of d.pics)if(x!==pic){const o=USED.get(x)||{src:x,st:null};L.push([x,await usMake(o.src,{...US0,...(o.st||{}),f:st.f,b:st.b,c:st.c,w:st.w})])}
+    if(USD===d){for(const [a,z] of L)usSwap(d,a,z);d.touched=true;usKeep(d);usDraw()}busy=false;g.close()
+   }catch{busy=false;b.textContent='완료';g.removeAttribute('aria-busy');toast('사진을 다듬지 못했어요. 다시 눌러 주세요.')}}};
+ draw()
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-tnew]');if(!b||e.defaultPrevented)return;const d=usDraft(),v=usSeq(d)[+b.closest('.usT')?.dataset.ti];if(d.busy||!v)return;usEdit(v,b)});
 const usCan=()=>!!(me&&db&&canWrite&&window.hcNoteWriter?.(me));
 // 단지는 내 후보뿐 아니라 이미 받아 둔 지역 전체에서 찾는다.
 const usHomes=()=>{const own=new Set(APT.map(a=>a.id));return [...APT,...Object.values(NATL).flatMap(L=>Array.isArray(L)?L:[]).filter(e=>e.exact&&e.identity&&e.tr?.length&&!own.has(e.id))]};
@@ -12770,7 +12845,7 @@ function usForm(){
  const crit=RH.criteriaFor?RH.criteriaFor(d.fd||'food',RHCUSTOM):[];
  const seq=usSeq(d),cut=d.allPics||seq.length<=10?seq.length:9;
  const tile=(v,i)=>{const at=d.pics.indexOf(v),n='사진 '+(i+1)+(i?'':', 대표 사진');return '<span class="usT'+(i?'':' one')+'" data-ti="'+i+'" style="order:'+i+'">'+
-  (at<0?'<button type="button" data-shot="'+v+'" aria-label="'+n+'"><img alt="" draggable="false" src="'+(usCache.get(v)||RHLOCK)+'"'+(usCache.has(v)?'':' onload="window.X_shot?.(this)"')+'></button>'+x('k'+v):'<button type="button" data-tnew aria-label="'+n+'"><img alt="" draggable="false" src="'+v+'"></button>'+x('p'+at))+'</span>'};
+  (at<0?'<button type="button" data-shot="'+v+'" aria-label="'+n+'"><img alt="" draggable="false" src="'+(usCache.get(v)||RHLOCK)+'"'+(usCache.has(v)?'':' onload="window.X_shot?.(this)"')+'></button>'+x('k'+v):'<button type="button" data-tnew aria-label="'+n+' 다듬기"><img alt="" draggable="false" src="'+v+'"><i class="usPen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i></button>'+x('p'+at))+'</span>'};
  const hasPics=!!(d.pics.length||(d.keepPics||[]).length);
  const placeName=d.place?(d.place.n||d.alias||(d.place.ps==='ll'?d.ck?'현재 위치':'찍은 자리':'이름 없는 장소')):'';
  const near=(RHCHECK.near&&RHCHECK.near.length)?'<div class="rhNear"><small>가까운 저장 장소</small>'+RHCHECK.near.slice(0,3).map((n,i)=>'<button type="button" data-rhchecknear="'+i+'"><b>'+esc(n.title)+'</b><span>'+esc(n.dist)+'</span></button>').join('')+'</div>':'';
@@ -12786,7 +12861,7 @@ function usForm(){
  // 사진, 글, 그 아래 한 줄에 하나씩, 맨 아래 남기기 하나.
  const pick='<input id="usFile" type="file" accept="image/*" multiple aria-label="사진 고르기"'+dis+'>';
  const photo=hasPics?'<div class="usG'+(seq.length<2?' solo':'')+'" id="usG">'+seq.slice(0,cut).map(tile).join('')+
-   (cut<seq.length?'<button type="button" class="usMoreP" data-us-all style="order:9998">'+(seq.length-cut)+'장 더 보기</button>':'')+'<label class="usAdd" style="order:9999">'+pick+'<b aria-hidden="true">+</b><small>사진 추가</small></label></div>'+(seq.length>1&&usHint1()?'<p class="usHint">길게 눌러 끌면 순서를 바꿔요</p>':'')
+   (cut<seq.length?'<button type="button" class="usMoreP" data-us-all style="order:9998">'+(seq.length-cut)+'장 더 보기</button>':'')+'<label class="usAdd" style="order:9999">'+pick+'<b aria-hidden="true">+</b><small>사진 추가</small></label></div>'+(usHint1()?'<p class="usHint">누르면 다듬고'+(seq.length>1?', 길게 끌면 순서를 바꿔요':' 자를 수 있어요')+'</p>':'')
   :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진</b></label>';
  const exOn=d.ex==null?false:d.ex;
  const tagLk=d.lk?'<div class="usTag"><b>'+esc(rhLinkName(rhLink(d)))+'</b>'+x('lk')+'</div>':'';
