@@ -1271,6 +1271,15 @@ window.alert=m=>{
     const name=Array.from(String(auth.currentUser?.displayName||'').trim());
     if(cfg.apiKey==='demo-local')return '체험 계정';return name.length?name[0]+'*'+(name.length===3?name[2]:''):'내 계정'
   };
+  // 로그아웃은 마이와 계정 설정 두 곳에서 같은 일을 한다.
+  async function signOutAsk(btn){
+    if(btn)btn.disabled=true;
+    if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){if(btn)btn.disabled=false;return}
+    actLeft=true;act('out');
+    try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await window.hcKeep()?.forget().catch(()=>{});await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
+    catch{if(btn)btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-signout]');if(b&&!b.disabled&&!ended&&ME&&!GUEST)signOutAsk(b)});
   function settings(back=()=>gate('')){
     if(ended)return;
     const u=ME.uid,acc=auth.currentUser;
@@ -1279,7 +1288,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3>'+row('guestWipe','out','입력한 내용 모두 삭제')+'<div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details><div class="farEnd"><button type="button" id="guestWipe">입력한 내용 모두 삭제</button></div></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 다른 폰에서도<br>찜과 기록이 그대로');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 삭제'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -1289,8 +1298,8 @@ window.alert=m=>{
     gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header>'+
     '<div class="mineID"><i>'+ico('person')+'</i><b id="maskName"></b></div><dl><dt>이메일</dt><dd id="maskEmail"></dd><dt>연락처</dt><dd id="maskPhone"></dd></dl>'+
     (CID&&!stopped?'<h3>나의 맞춤 정보</h3>'+r('editInfo','person','소득·자산 정보 관리')+r('editCommute','case','직장·거주 정보 관리')+r('linkInfo','heart','함께 볼 사람 연결'):'')+
-    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+r('accountDelete','person','회원 탈퇴')+''+(k=>k?'<h3>추억 지키기</h3>'+k.html():'')(window.hcKeep?.())+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
-    '<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details></section>');
+    socialSection()+'<h3>계정 설정</h3>'+r('marketing','bell','')+r('marketNight','bell','')+r('gout','out','로그아웃')+(k=>k?'<h3>추억 지키기</h3>'+k.html():'')(window.hcKeep?.())+'<h3>이 휴대전화의 자료</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+
+    '<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details><div class="farEnd"><button type="button" id="accountDelete">회원 탈퇴</button></div></section>');
     $i('maskName').textContent=acctMask();
     const email=String(acc.email||''),tel=String(acc.phoneNumber||'').replace(/\D/g,'');
     $i('maskEmail').textContent=email.includes('@')?email.slice(0,1)+'***'+email.slice(email.lastIndexOf('@')):'연결 정보 없음';
@@ -1316,15 +1325,9 @@ window.alert=m=>{
       catch{window.X_toast?.('바꾸지 못했어요. 연결을 확인하고 다시 눌러 주세요')}
       btn.disabled=false
     });
-    wire('gout',async e=>{
-      const btn=$i('gout')||e?.currentTarget;btn.disabled=true;
-      if(!await window.X_ask('이 기기에서 로그아웃할까요?\n이 기기에만 저장한 임시 자료는 지워질 수 있어요.','로그아웃')){btn.disabled=false;return}
-      actLeft=true;act('out');
-      try{await Promise.race([Promise.all([window.hcAway?.(),flushAct()]),new Promise(done=>setTimeout(done,1500))]);await window.hcKeep()?.forget().catch(()=>{});await timed(auth.signOut());if(!auth.currentUser&&ownsSession)retireSession(true)}
-      catch{btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
-    });
+    wire('gout',e=>signOutAsk($i('gout')||e?.currentTarget));
     wire('accountDelete',()=>{
-      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글, 기록에 올린 글과 사진, 모두에게 보인 글과 별명, 보낸 문의, 이 휴대전화에 남은 아직 보내지 않은 값을 삭제합니다.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
+      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>지워지는 것</b><ul><li>계정과 동의 기록</li><li>내 기록과 사진, 댓글</li><li>찜, 일정, 개인 지출</li><li>상대와의 연결</li><li>모두에게 보인 글과 별명, 보낸 문의</li><li>이 휴대전화에 남은 아직 보내지 않은 값</li></ul><p>지우면 되돌릴 수 없어요.</p><b>남을 수 있는 것</b><p>상대와 함께 적은 정보, 예전에 연결했던 곳에 남긴 글</p></div>'+
         '<label for="leaveReason">떠나는 이유 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
       window.hcGateBack=$i('keepAccount').onclick=()=>{if(!busy)settings(back)};
@@ -1338,7 +1341,7 @@ window.alert=m=>{
   });
 
   async function quit(reason){
-    if(busy||!await window.X_ask('구글 본인 확인 후 계정과 개인 지출, 내 관심 기록·일정·현재 공간의 내 댓글, 기록, 사진과 통계를 삭제합니다. 보낸 문의와 모두에게 보인 글, 별명도 함께 지웁니다. 상대가 남으면 공동 프로필에 내 정보가 남을 수 있습니다. 이전에 연결을 끊은 공간의 글은 자동 삭제되지 않습니다. 진행할까요?'))return;
+    if(busy||!await window.X_ask('구글 본인 확인 후 계정과 개인 지출, 내 관심 기록·일정·현재 공간의 내 댓글, 기록, 사진과 통계를 삭제합니다. 보낸 문의와 모두에게 보인 글, 별명도 함께 지웁니다. 상대가 남으면 공동 프로필에 내 정보가 남을 수 있습니다. 이전에 연결을 끊은 공간의 글은 자동 삭제되지 않습니다. 진행할까요?','탈퇴하기'))return;
     busy=true;
     let stage=0;
     const disable=v=>['cquit','keepAccount','leaveReason'].forEach(k=>{if($i(k))$i(k).disabled=v});
@@ -1367,7 +1370,7 @@ window.alert=m=>{
       c=snap.data();if(!c?.members.includes(u))throw Error()}catch{window.X_tell('현재 연결을 확인하지 못했어요. 네트워크를 확인하세요.');return}
     const solo=c.members.length===1;
     gate(head('함께 볼 사람 연결')+(solo?'<p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div><button id="issue" class="pri">새 초대 링크 만들기</button><label for="gotCode">초대 번호를 받았다면</label><input id="gotCode" placeholder="8자리 번호" maxlength="8" autocapitalize="characters" autocomplete="one-time-code" aria-label="받은 초대 번호 8자리"><button id="haveCode">받은 번호로 연결</button>':'<p><b id="peerWho"></b></p><p>내 돈과 직장은 바로 저장되고 상대에게는 합계만 보여요. 함께 정한 값을 바꿀 때만 상대에게 물어요.</p>')+
-    '<button id="ccl"'+(solo?'':' class="pri"')+'>닫기</button><button id="cx1">'+(solo?'이 공간에서 나가기':'연결 끊기')+'</button>'+(solo?'<button id="cx2" class="red">내 자료 지우고 나가기</button>':''));
+    '<button id="ccl"'+(solo?'':' class="pri"')+'>닫기</button><button id="cx1">'+(solo?'이 공간에서 나가기':'연결 끊기')+'</button>'+(solo?'<div class="farEnd"><button id="cx2" class="red">내 자료 지우고 나가기</button></div>':''));
     if($i('peerWho')){const n=String(c.names?.[c.members.find(x=>x!==u)]||'').trim();$i('peerWho').textContent=n?n+' 님과 연결돼 있어요.':'상대와 연결돼 있어요. 상대 계정에 이름이 없어요.'}
     if(solo&&codeOK(INV||c.code))showTicket(INV||c.code);
     if(solo)$i('haveCode').onclick=()=>{const v=$i('gotCode').value.replace(/\s/g,'').toUpperCase();if(!codeOK(v)){$i('gotCode').setAttribute('aria-invalid','true');$i('gotCode').focus();return}keepInvite(v);window.hcReload()};
@@ -2174,7 +2177,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.794.30d087bfd676';
+  const installed='v105.795.8f57ef1c4ac6';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

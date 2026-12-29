@@ -11,7 +11,7 @@ test('보험 사진 읽기는 앱 안의 도구만 쓴다', () => {
 test('탈퇴 안내는 실제로 지우는 것과 같다', () => {
   const s = R('app/core.js');
   A.ok(!s.includes('문의 삭제는 운영자에게 별도로'));
-  A.ok(s.includes("fdb.collection('reports').where('uid','==',u)") && s.includes('보낸 문의, 이 휴대전화에 남은'));
+  A.ok(s.includes("fdb.collection('reports').where('uid','==',u)") && s.includes('보낸 문의</li><li>이 휴대전화에 남은 아직 보내지 않은 값'));
 });
 test('점수 기준과 자료 허락 안내가 화면 아래에 있다', () => {
   const s = R('app/index.html');
