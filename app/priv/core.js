@@ -3002,7 +3002,7 @@ let CALYEAR=0;
 const calYears=L=>{const now=+planToday().slice(0,4),Y=L.map(d=>+d.slice(0,4)).filter(y=>y>1900&&y<now+30),a=Math.min(now-5,...Y),b=Math.max(now+5,...Y,CALYEAR||now);return Array.from({length:b-a+1},(_,i)=>a+i)};
 const calPickHTML=(days,cur)=>{const has=new Set(days.map(d=>d.slice(0,7))),yr=new Set(days.map(d=>d.slice(0,4)));
  return '<div class="cPick"><div class="cYears" role="group" aria-label="연도">'+calYears(days).map(y=>'<button type="button" data-calyear="'+y+'" aria-pressed="'+(y===CALYEAR)+'"'+(yr.has(String(y))?' class="has"':'')+'>'+y+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+CALYEAR+'년의 달">'+Array.from({length:12},(_,i)=>{const k=CALYEAR+'-'+String(i+1).padStart(2,'0');return '<button type="button" data-calto="'+k+'" aria-pressed="'+(k===cur)+'"'+(has.has(k)?' class="has" aria-label="'+(i+1)+'월, 기록이나 일정 있음"':'')+'>'+(i+1)+'월</button>'}).join('')+'</div></div>'};
-const calDays=()=>[...calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT).map(it=>it.day),...(CALCAT==='all'||CALCAT==='date'?rhOf().filter(c=>!RH.undated(c)&&RH.picsOf(c).length).map(c=>RH.kstDate(c.at)):[])];
+const calDays=()=>[...calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT).map(it=>it.day),...(CALCAT==='all'||CALCAT==='date'?rhOf().filter(c=>!RH.undated(c)&&RH.picsOf(c).length).map(c=>RH.kstDate(c.at)):[])].filter(d=>d>='2000');
 const calYearSee=()=>{const b=document.querySelector('#p-cal .cYears [aria-pressed=true]'),r=b?.parentElement;if(r)r.scrollLeft=b.offsetLeft-r.clientWidth/2+b.offsetWidth/2};
 function renderCal(){
  const el=$('p-cal');if(!el)return;
@@ -5191,7 +5191,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.783';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.784';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13175,7 +13175,7 @@ function rhVisitHeadPaint(root,c){const h=root&&root.querySelector?root.querySel
 function rhPlaceVisitHead(pv){
  if(!pv||!pv.length)return '';
  const L=pv.slice().sort((a,b)=>b.at-a.at),W=RHWASK?rhWeatherAll():{},w=RH.firstVisitLine?RH.firstVisitLine(+pv[0].at||0,W,Date.now()):'',sky=w.includes(' · ')?w.split(' · ').slice(1).join(' · '):'';
- return '<section class="plRec"><h3>기록 <small>'+esc(L.length>1?L.length+'번 방문':'한 번 방문')+'</small></h3><ul>'+L.slice(0,3).map(c=>{const t=String(c.text||'').trim(),rt=RH.normRating(c.rt);
+ return '<section class="plRec"><h3>기록 <small>'+esc((n=>n>1?n+'번 방문':'한 번 방문')(RH.visitDays(L)))+'</small></h3><ul>'+L.slice(0,3).map(c=>{const t=String(c.text||'').trim(),rt=RH.normRating(c.rt);
   return '<li><button type="button" data-rhopen="'+esc(c.id)+'"><span><b>'+esc(rhMonthDay(RH.kstDate(c.at)))+(pairOn()?' · '+esc(nm(c.uid)):'')+(rt?' '+visFeel(rt):'')+(c===pv[0]&&sky?' <small>'+esc(sky)+'</small>':'')+'</b>'+(t?'<small>'+escT(t.slice(0,80))+'</small>':'')+'</span><i class="mGo" aria-hidden="true"></i></button></li>'}).join('')+'</ul></section>'
 }
 function rhVisitDay(c){const m=rhVisitMeta(c);return RH.kstDate((m&&m.firstAt)||c&&c.at||0)}

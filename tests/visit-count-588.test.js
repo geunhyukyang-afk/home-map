@@ -33,7 +33,7 @@ test('같은 장소를 시간순으로 세어 순번(no)과 총 방문 수(total
   // 같은 시각이면 id 순으로 안정 정렬
   const tie = [{ id: 'b2', at: t('2026-05-01'), pn: '같은 곳' }, { id: 'a1', at: t('2026-05-01'), pn: '같은곳' }];
   const tm = RH.visitOrdMap(tie);
-  A.equal(tm.get('a1').no, 1); A.equal(tm.get('b2').no, 2); A.equal(tm.get('a1').gap, 0, '같은 날 재방문은 날짜 차이 0');
+  A.equal(tm.get('a1').no, 1); A.equal(tm.get('b2').no, 1, '105.784: 같은 날 같은 곳은 한 번 다녀온 것'); A.equal(tm.get('b2').total, 1);
   // 기존 visitNumbers 계약은 그대로 숫자
   A.deepEqual(['a', 'b', 'c', 'd'].map(id => RH.visitNumbers(recs).get(id)), [1, 1, 2, 3]);
   A.equal(RH.visitNumbers(recs) instanceof Map, true);
@@ -52,7 +52,7 @@ test('같은 장소 판별: 카카오 번호 · 네이버 번호 · 좌표+이�
     { id: 't1', at: 9, alias: '진접 순대국' },
     { id: 't2', at: 10, alias: '진접순대국 ' },
     { id: 'x1', at: 11, alias: '다른 집' },
-  ];
+  ].map(r => ({ ...r, at: t('2026-01-01') + r.at * 864e5 }));
   const m = RH.visitOrdMap(recs);
   A.equal(m.get('k2').no, 2); A.equal(m.get('k2').total, 2);
   A.equal(m.get('k3').total, 1, '다른 카카오 번호는 다른 곳');

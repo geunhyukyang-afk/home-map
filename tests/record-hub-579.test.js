@@ -119,9 +119,9 @@ test('타임라인 날짜 묶음: 오늘 / 어제 / YYYY년 M월 D일 · 날짜 
 
 test('N번째 방문: 같은 장소만 센다', () => {
   const recs = [
-    { id: 'a', at: 1, pn: '진접 순대국' }, { id: 'b', at: 2, pn: '진접 카페' },
-    { id: 'c', at: 3, pn: '진접 순대국' }, { id: 'd', at: 4, pn: '진접 순대국' },
-    { id: 'e', at: 5, place: '123456789' }, { id: 'f', at: 6, place: '123456789' },
+    { id: 'a', at: 1e12 + 1 * 864e5, pn: '진접 순대국' }, { id: 'b', at: 1e12 + 2 * 864e5, pn: '진접 카페' },
+    { id: 'c', at: 1e12 + 3 * 864e5, pn: '진접 순대국' }, { id: 'd', at: 1e12 + 4 * 864e5, pn: '진접 순대국' },
+    { id: 'e', at: 1e12 + 5 * 864e5, place: '123456789' }, { id: 'f', at: 1e12 + 6 * 864e5, place: '123456789' },
   ];
   const v = RH.visitNumbers(recs);
   A.deepEqual(['a', 'b', 'c', 'd', 'e', 'f'].map(id => v.get(id)), [1, 1, 2, 3, 1, 2]);

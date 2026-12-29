@@ -324,20 +324,26 @@
   function visitOrdMap(records) {
     const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object' && !savedOnly(r));
     const sorted = list.slice().sort(timeOrder);
-    const totals = new Map(), firstAt = new Map();
+    // 같은 날 같은 곳에 남긴 기록은 몇 개든 한 번 다녀온 것이다. 날짜 모르는 기록은 횟수를 늘리지 않는다.
+    const byKey = new Map(), out = new Map();
     for (const r of sorted) {
-      const k = visitKey(r);
-      totals.set(k, (totals.get(k) || 0) + 1);
-      if (!firstAt.has(k)) firstAt.set(k, +r.at || 0);
+      const k = visitKey(r); let v = byKey.get(k);
+      if (!v) byKey.set(k, v = { days: [], at: [] });
+      if (undated(r)) continue;
+      const d = kstDate(r.at);
+      if (v.days[v.days.length - 1] !== d) { v.days.push(d); v.at.push(+r.at); }
     }
-    const seen = new Map(), lastAt = new Map(), out = new Map();
     for (const r of sorted) {
-      const k = visitKey(r), at = +r.at || 0, n = (seen.get(k) || 0) + 1;
-      const prev = n > 1 ? lastAt.get(k) : null;
-      seen.set(k, n); lastAt.set(k, at);
-      if (r.id != null) out.set(r.id, { no: n, total: totals.get(k), gap: n > 1 ? revisitGap(prev, at) : 0, firstAt: firstAt.get(k), prevAt: prev });
+      if (r.id == null) continue;
+      const v = byKey.get(visitKey(r)), i = undated(r) ? 0 : v.days.indexOf(kstDate(r.at)), prev = i > 0 ? v.at[i - 1] : null;
+      out.set(r.id, { no: i + 1, total: v.days.length || 1, gap: prev == null ? 0 : revisitGap(prev, +r.at || 0), firstAt: v.at[0] || 0, prevAt: prev });
     }
     return out;
+  }
+  // 한 곳의 기록 묶음에서 다녀온 날이 며칠인지. 날짜 모르는 기록뿐이면 한 번으로 본다.
+  function visitDays(list) {
+    const L = (list || []).filter(r => r && !savedOnly(r));
+    return L.length ? new Set(L.filter(r => !undated(r)).map(r => kstDate(r.at))).size || 1 : 0;
   }
   function visitNumbers(records) {
     const out = new Map();
@@ -893,7 +899,7 @@
     NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearMix, stopsOf, nearKakaoUrl, crowMeters,
-    QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits,
+    QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits, visitDays,
     kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
     savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
