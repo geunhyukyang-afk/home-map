@@ -2,7 +2,7 @@
 const {test}=require('node:test'),A=require('node:assert/strict'),S=require('./_full.js')();
 const src=(()=>{const i=S.indexOf('const DBL={maps');return S.slice(i,S.indexOf("},true);",i)+8)})();
 const mk=()=>{const on={},timers=[];let now=1e6;const Z=[],map={l:5,getLevel(){return this.l},setLevel(l,o){this.l=l;Z.push([l,!!o?.anchor])},getNode:()=>({getBoundingClientRect:()=>({left:0,top:0})}),getProjection:()=>({coordsFromContainerPoint:p=>p})};
- const el={dataset:{},classList:{add(){},remove(){}},contains:()=>true,closest:q=>q==='[data-dbl]'?el:null},btn={closest:q=>q.startsWith('button')?btn:el};
+ const el={dataset:{},classList:{add(){},remove(){}},contains:()=>true,matches:()=>false,closest:q=>q==='[data-dbl]'?el:null},btn={closest:q=>q.startsWith('button')?btn:el};
  const f=new Function('document','window','setTimeout','clearTimeout','Date','DMINI','HMINI',src+';return {dblMap,tapOnce}')({addEventListener:(t,g)=>{on[t]=g},elementFromPoint:()=>null},{kakao:{maps:{Point:class{constructor(x,y){this.x=x;this.y=y}}}}},(g,ms)=>{timers.push([g,now+ms]);return timers.length},i=>{if(timers[i-1])timers[i-1]=null},{now:()=>now},null,null);
  f.dblMap(map,el);const go=ms=>{now+=ms;for(let i=0;i<timers.length;i++)if(timers[i]&&timers[i][1]<=now){const g=timers[i][0];timers[i]=null;g()}};
  const tap=(x,y,t=el)=>{let no=0;on.touchstart({touches:[{clientX:x,clientY:y}],target:t});go(40);on.touchend({touches:[],changedTouches:[{clientX:x,clientY:y}],cancelable:true,preventDefault(){no=1}});return no};return {on,map,Z,go,tap,btn,el,f}};

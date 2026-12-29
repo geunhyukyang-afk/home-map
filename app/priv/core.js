@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.846';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.847';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7194,7 +7194,7 @@ function withinPurchaseBudget(c){
 const dealAt=a=>{const [y,m,d]=String(a.tr?.at(-1)?.[0]||'').split('.').map(Number);return (y||0)*10000+(m||0)*100+(d||0)};
 // 카카오 지도의 scrollwheel은 마우스 휠과 두 손가락 확대를 함께 켜고 끈다. 손가락으로 쓰는 기기에서만 켜서, 컴퓨터에서는 화면을 내리다 지도가 커지지 않게 한다.
 const PINCH=()=>matchMedia('(any-pointer:coarse)').matches;window.X_pinch=PINCH;
-// 지도를 두 번 누르면 누른 자리가 손가락 아래에 머문 채 한 단계 커진다. 모든 지도가 이 길 하나를 쓰고, 카카오의 두 번 누르기는 끈다.
+// 큰 지도를 두 번 누르면 누른 자리가 손가락 아래에 머문 채 한 단계 커진다. 모든 지도가 이 길 하나를 쓰고, 카카오의 두 번 누르기는 끈다.
 // 핀과 단추는 한 번 누르기 그대로 두고, 두 손가락으로 넓히는 동안에는 끼어들지 않는다.
 const DBL={maps:new WeakMap(),s:null,last:null,at:0,touch:0,wait:0,fix:0};
 const dblMap=(map,el)=>{if(map&&el){DBL.maps.set(el,map);el.dataset.dbl='1'}return map};
@@ -7225,6 +7225,21 @@ function dblZoom(el,x,y){
  // 지도가 스스로도 한 단계 더 키웠으면 한 단계로 되돌린다. 그사이 다시 손을 대면 그 손길을 따른다.
  DBL.fix=setTimeout(()=>{if(map.getLevel()<to)map.setLevel(to,{anchor:o.anchor})},420)
 }
+// 화면 안에 작게 들어 있는 지도는 두 번 누르면 화면 전체로 열리고, 크게 열린 지도에서는 한 단계 커진다.
+// '크게 보기'가 있는 지도는 그 단추와 같은 화면으로 가고, 없는 지도는 보던 지도를 그대로 큰 창에 옮겼다가 닫을 때 제자리에 돌려놓는다.
+const dblTwice=(el,x,y)=>{
+ const cap=el.closest('.dMapCard')?.querySelector('.dMapCap');
+ if(cap){clearTimeout(DBL.wait);DBL.at=Date.now();cap.click();return}
+ if(el.matches('#unitMap,.goMap,.plM,.dEdMap .dMapEl')&&!el.closest('.mapWide'))mapWide(el);else dblZoom(el,x,y)
+};
+function mapWide(el){
+ const map=DBL.maps.get(el);if(!map)return;clearTimeout(DBL.wait);DBL.at=Date.now();
+ const d=document.createElement('dialog'),gap=document.createComment(''),fit=()=>{const c=map.getCenter();map.relayout();map.setCenter(c)};
+ d.className='mapWide';d.setAttribute('aria-label','크게 본 지도');d.innerHTML='<button type="button" aria-label="닫기">×</button>';
+ el.before(gap);d.prepend(el);document.body.append(d);d.showModal();fit();
+ d.onclick=e=>{if(e.target.closest('.mapWide>button'))d.close()};
+ d.onclose=()=>{if(gap.isConnected){gap.replaceWith(el);fit()}d.remove()}
+}
 // 빈 자리를 한 번 누른 동작은 두 번째 누름이 없을 때만 한다.
 const tapOnce=f=>e=>{clearTimeout(DBL.wait);if(Date.now()-DBL.at<450)return;DBL.wait=setTimeout(()=>f(e),300)};
 document.addEventListener('touchstart',e=>{const t=e.touches;clearTimeout(DBL.fix);if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
@@ -7233,12 +7248,12 @@ document.addEventListener('touchend',e=>{
  const now=Date.now(),L=DBL.last,still=Math.hypot(c.clientX-s.x,c.clientY-s.y)<=10;
  if(still&&now-s.t<600&&pinPress(s.el,c.clientX,c.clientY)){if(e.cancelable)e.preventDefault();return}
  if(now-s.t>280||Math.hypot(c.clientX-s.x,c.clientY-s.y)>12){DBL.last=null;return}
- if(L&&L.el===s.el&&now-L.t<340&&Math.hypot(c.clientX-L.x,c.clientY-L.y)<36){DBL.last=null;if(e.cancelable)e.preventDefault();dblZoom(s.el,c.clientX,c.clientY)}else DBL.last={el:s.el,x:c.clientX,y:c.clientY,t:now}
+ if(L&&L.el===s.el&&now-L.t<340&&Math.hypot(c.clientX-L.x,c.clientY-L.y)<36){DBL.last=null;if(e.cancelable)e.preventDefault();dblTwice(s.el,c.clientX,c.clientY)}else DBL.last={el:s.el,x:c.clientX,y:c.clientY,t:now}
 },{capture:true,passive:false});
 // 마우스도 같다. 끌다가 놓은 것은 누른 것으로 치지 않는다.
 let MDN=null;document.addEventListener('mousedown',e=>{MDN=[e.clientX,e.clientY]},true);
 document.addEventListener('click',e=>{if(!e.isTrusted||Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el&&MDN&&Math.hypot(e.clientX-MDN[0],e.clientY-MDN[1])<6&&pinPress(el,e.clientX,e.clientY)){e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('dblclick',e=>{if(Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el)dblZoom(el,e.clientX,e.clientY)},true);
+document.addEventListener('dblclick',e=>{if(Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el)dblTwice(el,e.clientX,e.clientY)},true);
 const crowKm=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
 // 역까지 걷는 시간은 하루 한 번 미리 계산해 둔다(auto/facts/walk.py). 역 출입구에서 걷는 길을 따라 1분에 67m(시속 4km)로 센 값이고,
 // 집마다 30분 안의 가까운 역을 네 곳까지 적는다. 길 자료 © OpenStreetMap 기여자(ODbL), 역 자료 국가철도공단과 OpenStreetMap.
@@ -8529,6 +8544,23 @@ function wkClose(){
  WKON=false;const m=mapNow?.map,b=wkBack;wkBack=null;wkPaint();if(m&&b&&mapNow.el.isConnected){m.setLevel(b.lv);m.setCenter(new window.kakao.maps.LatLng(...b.c))}mapNow?.draw?.()
 }
 document.addEventListener('click',e=>{if(WKON&&e.target.closest?.('.bnav .tab,[data-myed]')){WKON=false;wkBack=null;wkPaint()}},true);
+// 첫 화면 작은 지도에서 크게 열면 번호를 단 추천 집을 같은 모양으로 큰 지도에도 얹는다. 종류나 보기를 바꾸면 거둔다.
+let TOPS=null;
+const topsOff=()=>{TOPS?.pins.forEach(p=>p.o?.setMap(null));if(TOPS)TOPS.map=null};
+function topKeep(L){
+ topsOff();TOPS=L.length?{map:null,el:null,kind:kindNow(),pins:L.map(p=>{
+  const b=document.createElement('button'),d={...document.querySelector('#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]')?.dataset};b.type='button';b.className='rhNPin mini num';b.innerHTML=p.b.innerHTML;b.setAttribute('aria-label',p.b.getAttribute('aria-label'));
+  b.addEventListener('click',e=>{e.stopPropagation();const x=document.createElement('button');x.hidden=true;Object.assign(x.dataset,d,{fdeal:p.id});document.body.append(x);x.click();x.remove()});
+  return {id:p.id,ll:p.ll,no:p.no,b}})}:null
+}
+// 큰 지도에 얹고, 다른 이름표가 비켜 갈 자리를 돌려준다.
+function topDraw(map,el){
+ if(!TOPS)return [];if(houseMode!=='all'||TOPS.kind!==kindNow()){topsOff();return []}
+ const k=window.kakao.maps,pr=map.getProjection();TOPS.el=el;
+ if(TOPS.map!==map){topsOff();TOPS.map=map;for(const p of TOPS.pins){p.at=new k.LatLng(...p.ll);p.o=new k.CustomOverlay({map,position:p.at,content:p.b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}}
+ miniPack(TOPS,TOPS.pins,(p,i)=>({first:!i}));
+ return TOPS.pins.flatMap(p=>{const q=pr.containerPointFromCoords(p.at);return [{x:q.x,y:q.y,w:30,h:30},...(p.b.classList.contains('tg')?[{x:q.x,y:q.y+(p.b.classList.contains('low')?32:-32),w:pinW(p.b),h:32}]:[])]})
+}
 async function displayAreas(data){
  let el=$('houseCanvas');if(!el||el.dataset.started||!el.offsetWidth)return;
  el.dataset.started='1';const kv=data.key!=null?mapKeep:null;mapKeep=null;
@@ -8627,14 +8659,14 @@ async function displayAreas(data){
   const draw=()=>{
    if(dead||!el.isConnected)return;
    pins.forEach(p=>p.setMap(null));pins=[];
-   if(WKON){drawWork();return}
-   const spots=drawPlaces();drawRecs();
+   if(WKON){topsOff();drawWork();return}
+   const spots=drawPlaces(),tops=mapSee.home&&!tripSel?topDraw(map,el):(topsOff(),[]);spots.push(...tops);drawRecs();
    // 풀스크린 지도에서는 접힌 하단 시트가 가리는 아래쪽을 빼고 핀을 놓는다.
    const pr=map.getProjection(),w=el.clientWidth,h=el.clientHeight-sheetCover();
    // 위쪽 띠에 가려진 단지는 핀을 끌어내리지 않는다. 끌어내리면 띠 밑에서 서로 포개진다.
    const top=data.one&&!tripSel?mapTopSafe():0;
    // 길을 보는 동안에는 고른 집과 갈 곳만 남겨 길이 가려지지 않게 한다.
-   const L=(tripSel&&tripOn()&&data.one?[tripSel.one]:data.list).map(x=>{const p=pr.containerPointFromCoords(at(x.ll));return {item:x,x:p.x,y:p.y}}).filter(p=>p.x>0&&p.y>top&&p.x<w&&p.y<h&&!(data.one&&p.x>w-TOOLW+8&&p.y<TOOLH-12));
+   const L=(tripSel&&tripOn()&&data.one?[tripSel.one]:data.list).map(x=>{const p=pr.containerPointFromCoords(at(x.ll));return {item:x,x:p.x,y:p.y}}).filter(p=>p.x>0&&p.y>top&&p.x<w&&p.y<h&&!(data.one&&p.x>w-TOOLW+8&&p.y<TOOLH-12)&&!(data.one&&tops.length&&TOPS.pins.some(t=>t.id===p.item.id)));
    mapNow.seen=data.one?L.length:0;
    if(!data.one){
     if(mapSee.home)names(L.map(p=>({x:p.x,y:p.y,n:p.item.n,name:p.item.name,say:p.item.name+' 실거래 있는 단지 '+p.item.n+'곳 보기',go:()=>openArea(p.item.key)})),w,h,spots);
@@ -8655,10 +8687,12 @@ async function displayAreas(data){
    // 한 시군구의 집을 보는 동안 화면에 걸친 옆 시군구는 묶음 알약으로 보여 주고, 누르거나 그쪽으로 옮기면 그곳 집이 펼쳐진다.
    if(data.key!=null&&!myPlace?.name&&!tripSel&&NAT){const S=[];for(const o of sgAll()){if(o.sd===mapSpot.sd&&o.sg===mapSpot.sg)continue;const q=pr.containerPointFromCoords(at(o.ll));if(q.x<30||q.y<70||q.x>w-30||q.y>h-30||q.x>w-TOOLW-30&&q.y<TOOLH+20)continue;S.push({x:q.x,y:q.y,w:pillW(o.n,o.name),area:o,list:[],far:Math.hypot(q.x-w/2,q.y-h/2)})}
     G.push(...S.sort((a,b)=>a.far-b.far).slice(0,6))}
-   for(const p of L){p.w=wide(p.item);const g=G.find(g=>!g.area&&Math.abs(g.x-p.x)<(g.w+p.w)/2*near&&Math.abs(g.y-p.y)<46*near);if(g)g.list.push(p);else G.push({x:p.x,y:p.y,w:p.w,list:[p]})}
+   for(const t of tops)G.push({...t,top:1,list:[]});
+   for(const p of L){p.w=wide(p.item);const g=G.find(g=>!g.area&&!g.top&&Math.abs(g.x-p.x)<(g.w+p.w)/2*near&&Math.abs(g.y-p.y)<46*near);if(g)g.list.push(p);else G.push({x:p.x,y:p.y,w:p.w,list:[p]})}
    for(const g of G)if(g.list.length>1){g.min=Math.min(...g.list.map(p=>p.item.P||Infinity));const m=Math.min(...g.list.map(p=>p.item.m||Infinity));g.t=[data.two?g.list.map(p=>p.item.no).sort((a,b)=>a-b).join('·')+'번':g.list.length+'곳',Number.isFinite(g.min)?pinKr(g.min)+'부터':Number.isFinite(m)?'월 '+m.toLocaleString()+'만부터':''];g.w=Math.max(56,hangul(g.t[1])+18)}
    for(const g of spreadPins(G.map(g=>({...g,ox:g.x,oy:g.y})),w,h,TOOLW,44,TOOLH)){
     // 어디에 놓아도 다른 핀과 포개지면 놓지 않는다. 지도를 옮기거나 키우면 나온다.
+    if(g.top)continue;
     if(g.cost>=400&&G.length>1)continue;
     const one=g.list.length===1?g.list[0].item:null;
     if(g.area){const o=g.area;put(g.x,g.y,{n:o.n.toLocaleString(),name:o.name},o.name+' 실거래 있는 단지 '+o.n+'곳 펼쳐 보기','areaPin pill side',()=>map.panTo(at(o.ll)));continue}
@@ -8920,7 +8954,7 @@ function goPaint(only){
  goDraw(R)
 }
 function goDraw(R){
- const el=$('tripDlg').querySelector('.goMap'),k=window.kakao?.maps,g=tripGoes;el.hidden=!k||!R.length;if(el.hidden)return;
+ const el=$('tripDlg').querySelector('.goMap')||document.querySelector('.mapWide>.goMap'),k=window.kakao?.maps,g=tripGoes;el.hidden=!k||!R.length;if(el.hidden)return;
  const at=p=>new k.LatLng(...p),box=new k.LatLngBounds();
  if(!g.map){g.map=dblMap(new k.Map(el,{center:at(g.ll),level:7,draggable:true,scrollwheel:PINCH(),disableDoubleClickZoom:true}),el);
   for(const [p,t] of [[g.ll,g.j.now||g.j.from?'출발':'집'],[g.j.ll,'도착']]){const o=document.createElement('span');o.className='goPin';o.textContent=t;new k.CustomOverlay({map:g.map,position:at(p),content:o,yAnchor:.5,zIndex:3})}}
@@ -17884,7 +17918,7 @@ function dMapDraw(at='dMapSlot',all=dCourse()){
  try{
   const P=C.map(({x})=>new kk.LatLng(x.lat,x.lng));
   if(!DMAP){const el=document.createElement('span');el.className='dMapEl';slot.append(el);DMAP={el,map:dblMap(new kk.Map(el,{center:P[0],level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true}),el),on:[],key:''}}
-  else if(DMAP.el.parentNode!==slot){slot.append(DMAP.el);DMAP.map.relayout()}
+  else if(DMAP.el.parentNode!==slot&&!DMAP.el.closest('.mapWide')){slot.append(DMAP.el);DMAP.map.relayout()}
   if(DMAP.key!==key){
    DMAP.on.forEach(o=>o.setMap(null));
    DMAP.on=P.map((position,i)=>new kk.CustomOverlay({map:DMAP.map,position,content:'<span class="dNo1">'+C[i].n+'</span>',xAnchor:.5,yAnchor:.5,zIndex:9-i}));
@@ -18564,12 +18598,12 @@ document.addEventListener('click',e=>{
  try{const c=HMINI.map.getCenter(),ll=[c.getLat(),c.getLng()],lv=HMINI.map.getLevel(),open=(spot,keep)=>{followPick();myPlace=null;houseMode='all';housePage=20;areaFail='';mapSpot=spot;mapKeep=keep};if(!RH.inKorea(...ll))return;
   // 둘의 중간을 보고 있었으면 추천받은 집들을 그대로 크게 본다.
   if(twLive()){followPick();myPlace=null;mapKeep=null;houseMode='two';return}
-  // 손대지 않았거나 멀리 보고 있으면 목록의 지역 전체를, 옮겨 두었으면 그 자리를 연다.
+  // 번호를 단 추천 집은 큰 지도에도 같은 표시로 얹고, 보던 자리와 배율을 그대로 연다.
+  topKeep(HMINI.pins.filter(p=>p.no&&p.ll));
   const NS=HMINI.spot;if(NS&&!HMINI.hand){open({sd:NS.sd,sg:NS.sg},null);myPlace=Object.assign(NS.ll.slice(),{at:NS.name});return}
-  const R=HMINI.pins[0]?.rent&&!HMINI.hand&&rentSd();if(R&&NAT.d[R]){const h=dCenter()?.ll||ll,S=Object.entries(NAT.d[R].sg).map(([sg,x])=>({sg,km:crowKm(h,[+x[2],+x[3]])})).sort((a,b)=>a.km-b.km)[0];open({sd:R,sg:S?.sg||''},null);return}
-  if(HMINI.pins.some(p=>p.sale)&&!HMINI.hand||lv>10){const at=HSALE?.at&&HSALE.at!=='전국'&&lv<=11?HSALE.at:'';open({sd:at,sg:''},null);return}
+  const R=HMINI.pins[0]?.rent&&!HMINI.hand&&rentSd(),S=lv<=11&&HMINI.pins.some(p=>p.sale)&&!HMINI.hand&&HSALE?.at!=='전국'&&HSALE?.at,sd0=[R,S].find(x=>x&&NAT.d[x]);
   const near=Object.entries(NAT.d).flatMap(([sd,v])=>Object.entries(v.sg||{}).map(([sg,x])=>({sd,sg,km:crowKm(ll,[+x[2],+x[3]])}))).sort((a,b)=>a.km-b.km)[0];if(!near)return;
-  open({sd:near.sd,sg:lv<=8?near.sg:''},{c:ll,lv})}catch(e){}
+  open({sd:sd0||(lv<=10?near.sd:''),sg:lv<=8&&(!sd0||sd0===near.sd)?near.sg:''},{c:ll,lv})}catch(e){}
 },true);
 // 부동산 맨 위 콤팩트 지도: 지금 목록의 집을 값과 함께 찍고, 핀을 누르면 그 집이 열린다. 띠를 누르면 전체 지도(data-avw="map")로 간다. 지도는 하나만 만들어 옮겨 쓴다.
 function hMiniMount(){
