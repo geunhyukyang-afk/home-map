@@ -13,12 +13,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.765 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.766 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.765\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.766\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.765'"));
+  A.ok(pc.includes("const BUILD='v105.766'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {
@@ -82,7 +82,7 @@ test('내 기록: 가보니 공통 머리를 되살리고, 머리 높이만큼 �
   const css = cut(html, '<style id="gaboni-753">', '</style>');
   A.ok(css.includes('html[data-design] body.rhTalk>header{display:block}'));
   A.ok(css.includes('html[data-design] body.rhTalk #p-apt{inset:var(--hdh,69px) 0 var(--navh,64px) 0}'));
-  A.ok(pc.includes("document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');document.body.dataset.tab=tab;if(tab==='apt'&&AVW==='talk'){const hd=document.querySelector('body>header');if(hd)document.body.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px')}"), '그릴 때 머리 높이를 잰다');
+  A.ok(pc.includes("if(tab==='apt'&&AVW==='talk')hdFit()")||/AVW==='talk'\)\{hdFit\(\)\}/.test(pc), '기록을 그릴 때 머리 높이를 쓴다');A.ok(pc.includes("document.body.style.setProperty('--hdh',h+'px')"), '너비가 바뀔 때만 잰다');
 });
 
 test("내 기록: 빈 화면에서는 큰 기록하기 하나만 — 머리의 + 와 겹치지 않는다 · 머리 메뉴는 ⋯", () => {

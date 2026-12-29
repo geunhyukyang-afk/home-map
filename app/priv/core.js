@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.765';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.766';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6396,13 +6396,16 @@ function heartStatus(){
  if(heartSource!=='server')return '찜을 불러오고 있어요.';
  return ''
 }
+// 목록 하나를 그리는 동안 단지마다 이 기기의 주인을 다시 읽지 않는다. 그 순간이 끝나면 바로 버린다.
+let HOWN=null;const heartOwn=()=>{if(!HOWN||HOWN.me!==me){HOWN={me,ok:!!window.hcOwnsDevice?.(),p:new Map()};queueMicrotask(()=>{HOWN=null})}return HOWN};
+const heartMember=u=>{const o=heartOwn();if(!o.p.has(u))o.p.set(u,!!window.hcPairMember(u));return o.p.get(u)};
 const hearts=id=>{
- if(!me||!window.hcOwnsDevice?.())return [];
+ if(!me||!heartOwn().ok)return [];
  const result=[],key='apt-'+id;
  if(mk(me,key).i==='yes')result.push(me);
- if(heartSource!=='server'||window.hcHeartsChanged?.()||!window.hcPairMember(me))return result;
+ if(heartSource!=='server'||window.hcHeartsChanged?.()||!heartMember(me))return result;
  const peer=window.hcHeartPeer?.();
- if(peer&&peer!==me&&window.hcPairMember(peer)&&mk(peer,key).i==='yes')result.push(peer);
+ if(peer&&peer!==me&&heartMember(peer)&&mk(peer,key).i==='yes')result.push(peer);
  return result
 };
 // 같은 이름의 단지를 가르려고 이름 끝에 붙은 지번은 세대수처럼 보여서, 이름에서 떼어 동 이름 뒤에 번지로 적는다.
@@ -6637,6 +6640,11 @@ const aKBs=a=>kbIn(a)?'직접 입력한 KB시세':a.kb?'전에 기록한 값(KB�
 const aKB=a=>kbIn(a)||a.kb||kbEst(a);
 // 여러 단지를 한꺼번에 셈할 때 쓴다.
 const aAll=L=>batch(()=>L.map(a=>({a,c:aClass(a)})));
+// 아래 메뉴로만 오가는 동안에는 방금 셈한 것을 다시 쓴다. 다른 것을 하나라도 누르거나 적거나, 자료가 새로 와서 다시 그리면 버리고 새로 셈한다.
+let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null};
+document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
+for(const n of ['input','change','submit'])document.addEventListener(n,akDrop,true);
+const aAllNav=(L,pick)=>{const k=planToday()+'|'+(pick?'p':'')+L.map(a=>a.id+(a.tr?.length||0)).join();if(AKEEP?.k===k&&AKEEP.pro===PRO&&AKEEP.me===me)return AKEEP.v;const v=pick?pick(aAll(L)):aAll(L);AKEEP={k,pro:PRO,me,v};return v};
 function aClass(a){
   const bad=[],unk=[],[lo,hi]=aRange(a),{hh,pk,heat}=knownAf(AF);
   if(mixOff(a))bad.push(a.mx?'오피스텔과 함께 있는 건물':'오피스텔이 없는 건물');
@@ -9775,8 +9783,7 @@ const ourDates=(()=>{
 })();
 function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',null),N=N0||{},o=WHO.find(x=>x!==w)||'짝꿍';
   if(w&&PRO.pend&&PRO.pend[w])R.push({k:'pend'});
-  let L=[];try{L=aAll(APT.filter(inRg))}catch(e){}
-  const cur={at:PROM.at||0,rec:L.filter(({c})=>aGroup(c)===0).map(x=>x.a.id),oh:[],tr:{}},H=[];
+  const cur={at:PROM.at||0,oh:[],tr:{}},H=[];
   for(const a of APT){const hs=hearts(a.id);if(!hs.length)continue;H.push(a);if(hs.some(u=>u!==me))cur.oh.push(a.id);const T=trS(a).filter(t=>t[2]),l=T[T.length-1];if(l)cur.tr[a.id]=[String(l[0]),l[2]]}
   NBCUR=cur;if(!NAT||Object.values(NATL).some(v=>v==='wait'))return R;if(!N0){store.set('hc-nb',cur);return R}
   const nmOf=L2=>esc(L2[0].n)+(L2.length>1?` 외 ${L2.length-1}곳`:'');
@@ -9784,7 +9791,7 @@ function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',nul
   {const nh=cur.oh.filter(id=>!(N.oh||[]).includes(id)).map(id=>APT.find(a=>a.id===id)).filter(Boolean);if(nh.length)R.push({t:peerIs()+' 찜한 집',s:nmOf(nh),apt:nh.length===1?nh[0].id:'',go:'apt'})}
   {const nt=H.filter(a=>cur.tr[a.id]&&N.tr&&N.tr[a.id]&&(N.tr[a.id][0]!==cur.tr[a.id][0]||N.tr[a.id][1]!==cur.tr[a.id][1]));if(nt.length){const a=nt[0],d=cur.tr[a.id][1]-N.tr[a.id][1];R.push({t:'찜한 집에 새 실거래',s:nmOf(nt)+(nt.length===1?` · ${kr(cur.tr[a.id][1])}${d?` (직전보다 ${d<0?'▼':'▲'}${kr(Math.abs(d))})`:''}`:''),apt:nt.length===1?a.id:'',go:'apt'})}}
   return R.slice(0,5)}
-// 알림 수는 집 목록을 모두 다시 셈하므로, 한 번 누를 때 여러 번 불려도 화면이 바뀐 뒤 한 번만 구한다.
+// 한 번 누를 때 여러 번 불려도 화면이 바뀐 뒤 한 번만 구한다.
 // 상대가 남긴 새 기록, 새 댓글, 새로 찜한 가게. 어느 화면에 있든 종에서 바로 간다.
 const plNewKey=()=>'hc-pl-seen-'+me;
 function plNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];const s=+store.get(plNewKey(),0)||0;if(!s){store.set(plNewKey(),Date.now());return []}return plLoves().filter(o=>o.who.includes(p)&&(+mk(p,'pl-'+o.id).at||0)>s)}
@@ -10432,7 +10439,7 @@ function natEven(rows){
 
 // 부동산 화면을 다시 그렸으면 참을 돌려준다. 부른 쪽이 같은 화면을 또 그리지 않게 한다.
 function natMerge(){
-  let drew=false;
+  akDrop();let drew=false;
   if(!NAT)return drew;fitSync();
   const S=natWant(),cur0=APT.filter(a=>a.nat).map(a=>a.id).join();
   for(let i=APT.length-1;i>=0;i--)if(APT[i].nat)APT.splice(i,1);
@@ -15508,7 +15515,7 @@ function doorsHome(recent,bar,search,note){
  const stock=APT.filter(priced);
  areaFirst();const filtered=stock.filter(inRg),chosen=NATWANT.size>0,ask=!!PRO&&aCash()>0&&guessOn(),personal=!!PRO&&knowsCash()&&chosen&&!ask;
  // 지도와 같은 후보 목록을 읽는다. 조건을 풀거나 임의 순위를 붙이지 않는다.
- const choice=personal?mapChoices(aAll(filtered),'rec'):{rows:[]},ranked=choice.rows.filter(r=>mk(me,'apt-'+r.a.id).i!=='yes');
+ const choice=personal?aAllNav(filtered,L=>mapChoices(L,'rec')):{rows:[]},ranked=choice.rows.filter(r=>mk(me,'apt-'+r.a.id).i!=='yes');
  const chosenRows=[...doorRows(choice.rows,ranked)];
  if(personal&&homeMine())for(const [id,at] of needKeep){const row=needRows.get(id)||{why:[],tag:''},a=filtered.find(x=>x.id===id);if(row&&a&&kindOf(a)===kindNow()&&mk(me,'apt-'+id).i!=='no'&&!chosenRows.some(r=>r.a.id===id))chosenRows.splice(Math.max(0,at),0,{...row,a})}
  const picks=chosenRows.map(r=>r.a),pick=picks[0];
@@ -16888,6 +16895,8 @@ function dMiniBig(x){
 }
 // 목록이 다 오면 그 가게를 편다. 결과에 없으면 넣고 편다.
 function nearWant(x){let n=0;const t=setInterval(()=>{if(++n>60||!rhNearOn())return clearInterval(t);if(RHNEAR.status!=='ok')return;clearInterval(t);if(!RHNEAR.items.some(y=>y.id===x.id))RHNEAR.items=[...RHNEAR.items,x];if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},80)}
+// 새 화면이 한 번 그려진 다음에 한다. 무거운 일이 첫 장면을 붙잡지 않게 한다.
+const nextPaint=f=>requestAnimationFrame(()=>setTimeout(f,0));
 function dMiniMount(){
  const slot=$('dMapMini');if(!slot)return;const h=dHere(),card=slot.closest('.dMapCard');
  if(!Array.isArray(h.ll)||!h.ll.length){if(card)card.hidden=true;return}
@@ -16898,7 +16907,7 @@ function dMiniMount(){
    const base=h.ll.join(','),at=ll=>new kk.LatLng(ll[0],ll[1]);
    if(!DMINI){const el=document.createElement('span');el.className='dMapEl';slot.append(el);const map=new kk.Map(el,{center:at(h.ll),level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});DMINI={el,map,pins:[],base,sig:'',hand:false,fit:h.ll};
     kk.event?.addListener?.(map,'dragstart',()=>{DMINI.hand=true});kk.event?.addListener?.(map,'idle',dMiniPack)}
-   else if(DMINI.el.parentNode!==slot){slot.append(DMINI.el);DMINI.map.relayout()}
+   else if(DMINI.el.parentNode!==slot){slot.append(DMINI.el);nextPaint(()=>{if(slot.isConnected){DMINI.map.relayout();draw()}});return}
    const M=DMINI,S=dMiniShow(),sig=[base,RKC,...S.T.map(t=>t.x.id+t.no+(t.pt||'')),'|',...S.R.map(t=>t.x.id)].join();
    if(M.base!==base){M.base=base;M.hand=false}
    if(M.sig===sig){dMiniSel();return}
@@ -17222,7 +17231,7 @@ function hMiniMount(){
     HMINI={el,map,pins:[],sig:''};
     // 손으로 옮기거나 키운 뒤에는 이름표 자리만 다시 잡는다. 화면 자리를 다시 맞추지는 않는다.
     kk.event?.addListener?.(map,'dragstart',()=>{HMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{hMiniPack();hMiniOut()});
-   }else if(HMINI.el.parentNode!==slot){slot.append(HMINI.el);HMINI.map.relayout()}
+   }else if(HMINI.el.parentNode!==slot){slot.append(HMINI.el);nextPaint(()=>{if(slot.isConnected){HMINI.map.relayout();draw()}});return}
    const m=HMINI.map,cl=new kk.LatLng(center[0],center[1]);
    if(refit){
     HMINI.sig=sig;HMINI.hand=false;HMINI.spot=near;HMINI.pins.forEach(p=>p.o.setMap(null));
@@ -17292,7 +17301,7 @@ function hHomeTidy(s){
   if(an)an.insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()));
  }
 }
-function renderApt(){if(tripSel&&AVW!=='map')closeTrip();paintApt();window.hcMark?.();navMark();coach()}
+function renderApt(){if(!NAVR)akDrop();if(tripSel&&AVW!=='map')closeTrip();paintApt();window.hcMark?.();navMark();coach()}
 function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);
   const s=$('p-apt');if(!s)return;const ae=document.activeElement,bar=ae?.id==='mixAmt';if(bar?mixHold:ae&&ae.matches('input:not([type=range]),textarea,select')&&s.contains(ae))return;if(bar)setTimeout(()=>$('mixAmt')?.focus({preventScroll:true}));if(previewSel)closePreview();document.body.classList.remove('mapView','mapListBig');
   const vw=AVW==='news'?(RK='news','rank'):['list','rank','talk','map','guide','route'].includes(AVW)||XV[AVW]?AVW:'list';
@@ -17304,7 +17313,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(vw==='list'&&(!hcIntake||PRO&&!NATWANT.size)&&ASEG!=='fav'&&(!PRO||DIRECTION===7)){if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);hHomeTidy(s);queueMicrotask(hMiniMount);return}s.innerHTML=uriteoHome();return}
   if(vw==='list'&&hcIntake&&!PRO&&!OURS()&&ASEG!=='fav'&&!startHTML()){s.innerHTML=navHtml+'<div class="stc" id="inWait"><div class="inHead"><h3>'+(first?'내 정보를 알려 주세요':'내 조건 입력하기')+'</h3><p role="status">저장한 조건을 확인하고 있어요.</p></div><div class="intake" aria-hidden="true"><i></i><i></i><i></i></div></div>';return}
   if(vw==='find'&&XV.find?.refresh?.())return;
-  const cash=aCash(),mine=aMine(),mx=maxBuy()||aMax(cash,false),L=aAll(APT.filter(inRg));
+  const cash=aCash(),mine=aMine(),talk=vw==='talk'||vw==='map'&&MAPNEAR,mx=talk?0:maxBuy()||aMax(cash,false),L=talk?[]:aAll(APT.filter(inRg));
   const fav=L.filter(({a})=>hearts(a.id).length),G=[0,1,2,3].map(g=>L.filter(({c})=>aGroup(c)===g));
   const tabs=[['fav','찜',fav],['0','예산 내',G[0]],['1','2년 내',G[1]],['2',cash?'자금 부족':'자금 미입력',G[2]],['3','제외',G[3]]];
   let sg=ASEG&&tabs.some(t=>t[0]===ASEG)?ASEG:fav.length?'fav':G[0].length?'0':G[1].length?'1':G[2].length?'2':'3';
@@ -17987,8 +17996,9 @@ try{applyBrand()}catch{}
 // 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
 // 머리 로고는 화면과 상관없이 가보니 하트핀 하나로 둔다. 직접 올린 사진도 돌리지 않는다.
 function logoTurn(){$('hlogo')?.classList.toggle('turn',false)}
-function render(){browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
-  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');document.body.dataset.tab=tab;if(tab==='apt'&&AVW==='talk'){const hd=document.querySelector('body>header');if(hd)document.body.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px')}if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
+let HDW='';const hdFit=()=>{const k=innerWidth+'|'+OURS();if(HDW===k)return;const hd=document.querySelector('body>header'),h=hd?Math.round(hd.getBoundingClientRect().height):0;if(h){HDW=k;document.body.style.setProperty('--hdh',h+'px')}};
+function render(){if(!NAVR)akDrop();browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
+  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');document.body.dataset.tab=tab;if(tab==='apt'&&AVW==='talk'){hdFit()}if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
   for(const f of ({week:[renderWeek,renderRec],all:[renderAll],us:[renderUs],calc:[renderCalc],plan:[renderPlan],apt:[renderApt],ben:[renderBen],cal:[renderCal]}[tab]||[renderWeek,renderRec,renderAll,renderUs,renderCalc,renderPlan,renderApt,renderBen,renderCal])){try{f()}catch(e){console.error(e)}}

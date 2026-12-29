@@ -7,12 +7,12 @@ const G = require('../app/grade.js');
 const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'), sr = R('shop-rate.js');
 
-test('판 번호 v105.765 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
+test('판 번호 v105.766 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.765\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.766\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.765'"));
+  A.ok(pc.includes("const BUILD='v105.766'"));
   A.ok(hidx.includes('<script defer src="grade.js"></script>'), 'grade.js를 화면이 읽는다');
   A.ok(hidx.indexOf('src="grade.js"') < hidx.indexOf('src="shop-photos.js"'), 'shop-rate보다 먼저');
   A.ok(/shop-photos\.js"><\/script><script defer src="shop-rate\.js"><\/script>/.test(hidx));
