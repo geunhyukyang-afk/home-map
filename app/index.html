@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.765.8d8229698c48">
+<meta name="hc-release" content="v105.766.214d383c60ac">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=fetch(s).then(r=>r.ok?r.text():null).catch(()=>null);</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -3147,7 +3147,7 @@ dialog::backdrop{background:rgba(31,43,56,.42)}
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const pop=el=>{if(!el||calm())return;el.classList.remove('np-pop');void el.offsetWidth;el.classList.add('np-pop');clearTimeout(el.__npPop);el.__npPop=setTimeout(()=>el.classList.remove('np-pop'),480)};
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.hrt,[data-heart],.x-fd-sv');if(t)pop(t)},true);
-const hold=(name,ms)=>{if(calm())return;const c=document.body.classList;clearTimeout(hold[name]);if(c.contains(name)){c.remove(name);void document.body.offsetWidth}c.add(name);hold[name]=setTimeout(()=>c.remove(name),ms)};
+const hold=(name,ms)=>{if(calm())return;const c=document.body.classList;clearTimeout(hold[name]);if(name!=='arrive'&&c.contains(name)){c.remove(name);void document.body.offsetWidth}c.add(name);hold[name]=setTimeout(()=>c.remove(name),ms)};
 // 누름은 하나뿐이다. 톡 눌러도 눌린 모습이 보이게 잠깐 붙잡았다가 살짝 넘치며 돌아온다.
 const PRESS='button,.btn,a.goRide,summary,[role=tab],.roadLinks a',HOLD=150;
 const depth=b=>b.offsetWidth>260?.97:.93;
@@ -3172,7 +3172,7 @@ for(const n of ['pointerup','pointercancel','scroll'])document.addEventListener(
 // 화면이 넘어가는 움직임. 새 화면이 처음 그려지기 바로 앞에 걸어서, 다 보인 화면이 다시 흐려지지 않게 한다.
 const hcGo=window.hcGo=()=>{if(calm())return;requestAnimationFrame(()=>{
  const p=[...document.querySelectorAll('main>section[role=tabpanel]')].find(x=>!x.hidden);if(!p?.animate)return;
- p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:.3},{opacity:1}],{duration:170,easing:'ease-out'});
+ hcGo.a?.cancel();hcGo.a=p.animate([{opacity:.3},{opacity:1}],{duration:170,easing:'ease-out'});
  const s=document.body.classList.contains('mapView')&&p.querySelector('.mapResults>.mapSheet,.mapResults>.rhSheet');
  if(s)s.animate([{translate:'0 24px'},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'})
 })};
