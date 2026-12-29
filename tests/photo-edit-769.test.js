@@ -15,4 +15,4 @@ test('서버가 받는 크기 안에서 고르고, 못 맞추면 알린다',asyn
   const [v,L]=await go(.12);A.ok(v.length<=170000&&v.length>120000);A.ok(L.length<=12);A.equal((await go(.01))[1].length,2);await A.rejects(go(9))});
 test('다듬은 사진은 순서와 자리를 지킨다',()=>{const x=env(),d={pics:['a','b','c'],seq:['c','a','b']};x.usSwap(d,'a','z');A.deepEqual(d.pics,['z','b','c']);A.deepEqual([...d.seq],['c','z','b'])});
 test('원본에서 다시 만들어 거듭 고쳐도 흐려지지 않는다',()=>{A.ok(s.includes('USED.set(out,{src,st:{...st}})'));A.ok(s.includes('usMake(had.src,st)'))});
-test('사진 크게 보기 창 규칙이 짝 없는 괄호에 막히지 않는다',()=>A.ok(!h.includes('.usTag small{font-size:13px;color:#667085}}')));
+test('사진 크게 보기 창 규칙이 짝 없는 괄호에 막히지 않는다',()=>A.ok(!h.includes('.usTag small{font-size:13px;color:#716B67}}')));

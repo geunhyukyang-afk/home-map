@@ -890,7 +890,7 @@ const histSay=t=>`<b>${kr(t[2])}원</b> ${day4(t[0])} · ${histFloor(t[1])}`;
 // 시세 그래프 틀은 하나다. 거래가 두 건 이상이면 신고된 거래를 날짜순으로 이은 선과 점, 한 건이면 같은 틀에 그 거래, 없으면 같은 틀에 한 줄.
 // 선은 신고된 거래 점을 잇기만 한다. 평균선은 만들지 않는다.
 function seriesPlot(L,start,end,label){
- const W=320,B=112,tk=[];for(let y=new Date(start).getUTCFullYear();y<=new Date(end).getUTCFullYear();y++){const x=8+304*(Date.UTC(y,0,1)-start)/(end-start||1);if(x>=8&&x<=296)tk.push(`<path d="M${x.toFixed(1)} 8V${B}" stroke="#ECEAE8"/><text x="${x.toFixed(1)}" y="126">${y}</text>`)}
+ const W=320,B=112,tk=[];for(let y=new Date(start).getUTCFullYear();y<=new Date(end).getUTCFullYear();y++){const x=8+304*(Date.UTC(y,0,1)-start)/(end-start||1);if(x>=8&&x<=296)tk.push(`<path d="M${x.toFixed(1)} 8V${B}" stroke="#EFEBE8"/><text x="${x.toFixed(1)}" y="126">${y}</text>`)}
  const base=`<path d="M8 ${B}H312" stroke="#ddd3cc"/>`;
  if(!L.length)return `<svg viewBox="0 0 ${W} 132" role="img" aria-label="최근 거래 없음">${tk.join('')}${base}<text class="none" x="160" y="64" text-anchor="middle">최근 거래 없음</text></svg>`;
  const lo=Math.min(...L.map(t=>t[2])),hi=Math.max(...L.map(t=>t[2])),X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
@@ -912,7 +912,7 @@ function longSeries(u,a,all,from,pick){
  const top=L.reduce((m,t)=>t[2]>=m[2]?t:m),day=L.at(-1)[0],last=L.filter(t=>t[0]===day).reduce((m,t)=>t[2]>m[2]?t:m),lo=Math.min(...L.map(t=>t[2])),hi=top[2],gap=hi-last[2];
  const X=t=>8+304*(histDay(t[0])-start)/(end-start||1),Y=t=>hi===lo?62:16+92*(hi-t[2])/(hi-lo);
  const years=[];for(let y=new Date(start).getUTCFullYear()+(pick==='all'?0:1);y<=today.getUTCFullYear();y++)years.push(y);
- const ticks=years.map(y=>{const x=8+304*(Date.UTC(y,0,1)-start)/(end-start);return x>296?'':`<path d="M${x.toFixed(1)} 8V112" stroke="#ECEAE8"/><text x="${x.toFixed(1)}" y="126">${y}</text>`}).join('');
+ const ticks=years.map(y=>{const x=8+304*(Date.UTC(y,0,1)-start)/(end-start);return x>296?'':`<path d="M${x.toFixed(1)} 8V112" stroke="#EFEBE8"/><text x="${x.toFixed(1)}" y="126">${y}</text>`}).join('');
  const ring=t=>`<circle class="on" cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="5"/>`;
  const by=new Map();for(const t of L){const y='20'+t[0].slice(0,2),b=by.get(y)||[0,Infinity,0];by.set(y,[b[0]+1,Math.min(b[1],t[2]),Math.max(b[2],t[2])])}
  return `<figure class="dealSeries long">${head}
@@ -971,7 +971,7 @@ function overHTML(O){
  if(!L.length)return tabs+key;
  const V=L.map(t=>t[2]),hi0=Math.max(...V),lo0=Math.min(...V),step=[2500,5000,10000,20000,50000,100000,200000].find(x=>(hi0-lo0)/x<=4)||500000,lo=Math.floor(lo0/step)*step,hi=Math.max(lo+step,Math.ceil(hi0/step)*step);
  const X=t=>+(56+256*(histDay(t[0])-start)/(end-start||1)).toFixed(1),Y=v=>+(10+140*(hi-v)/(hi-lo)).toFixed(1),grid=[];
- for(let v=lo;v<=hi;v+=step)grid.push(`<path d="M52 ${Y(v)}H316" stroke="#ECEAE8"/><text x="46" y="${Y(v)+4}" text-anchor="end">${v>=10000?+(v/10000).toFixed(2)+'억':v?v.toLocaleString()+'만':0}</text>`);
+ for(let v=lo;v<=hi;v+=step)grid.push(`<path d="M52 ${Y(v)}H316" stroke="#EFEBE8"/><text x="46" y="${Y(v)+4}" text-anchor="end">${v>=10000?+(v/10000).toFixed(2)+'억':v?v.toLocaleString()+'만':0}</text>`);
  const years=[];for(let y=new Date(start).getUTCFullYear()+(pick==='all'?0:1);y<=today.getUTCFullYear();y++)years.push(y);
  const ticks=years.map(y=>{const x=56+256*(Date.UTC(y,0,1)-start)/(end-start);return x>296?'':`<text x="${x.toFixed(1)}" y="168">${y}</text>`}).join('');
  const r=L.length>150?2.2:3,by=new Map();Q.forEach((T,k)=>{for(const t of T){const y='20'+t[0].slice(0,2),b=by.get(y)||O.A.map(()=>null),c=b[k];b[k]=c?[Math.min(c[0],t[2]),Math.max(c[1],t[2]),c[2]+1]:[t[2],t[2],1];by.set(y,b)}});

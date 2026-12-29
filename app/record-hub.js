@@ -10,15 +10,15 @@
 
   // ── 기본 폴더 4개 (네이버지도 저장 리스트처럼 색깔 별표 핀) ──
   const FOLDERS = [
-    { id: 'apt', name: '임장 아파트', color: '#E8552F', kind: 'home' },
-    { id: 'estate', name: '부동산', color: '#243048', kind: 'home' },
+    { id: 'apt', name: '임장 아파트', color: '#CF3419', kind: 'home' },
+    { id: 'estate', name: '부동산', color: '#1D1B1A', kind: 'home' },
     { id: 'food', name: '맛집·데이트', color: '#E11D48', kind: 'food' },
     { id: 'must', name: '가고 싶은 곳', color: '#D97706', kind: 'food' },
     // v105.599: 맛집·집이 아닌 일상의 순간도 남기는 기본 폴더. 별점·키워드 없이 사진과 한 줄이면 된다.
     { id: 'mem', name: '우리 추억', color: '#7C3AED', kind: 'food' }
   ];
-  const LEGACY = { id: 'etc', name: '기타', color: '#64748B', kind: 'food' };
-  const PALETTE = ['#E8552F', '#243048', '#E11D48', '#D97706', '#059669', '#2563EB', '#7C3AED', '#64748B'];
+  const LEGACY = { id: 'etc', name: '기타', color: '#716B67', kind: 'food' };
+  const PALETTE = ['#CF3419', '#1D1B1A', '#E11D48', '#D97706', '#059669', '#2563EB', '#7C3AED', '#716B67'];
   const DEFAULT_IDS = new Set(FOLDERS.map(f => f.id));
   const FOLDER_ID = /^[a-z0-9_-]{2,16}$/;
   const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -32,13 +32,13 @@
   // ── 기록 배지 Lv.1~7 (기록 수 + 사진 있는 기록 수만. 돈·포인트·조회수 없음) ──
   const BADGES = [
     { lv: 0, name: '아직 배지가 없어요', color: '#94A3B8', rec: 0, pic: 0 },
-    { lv: 1, name: '첫 기록', color: '#64748B', rec: 1, pic: 0 },
+    { lv: 1, name: '첫 기록', color: '#716B67', rec: 1, pic: 0 },
     { lv: 2, name: '동네 산책자', color: '#D97706', rec: 5, pic: 2 },
     { lv: 3, name: '임장 기록가', color: '#059669', rec: 15, pic: 6 },
     { lv: 4, name: '취향 확실한 사람', color: '#E11D48', rec: 30, pic: 12 },
     { lv: 5, name: '믿고 묻는 사람', color: '#2563EB', rec: 60, pic: 25 },
     { lv: 6, name: '동네 단골', color: '#7C3AED', rec: 120, pic: 50 },
-    { lv: 7, name: '안목 있는 사람', color: '#E8552F', rec: 250, pic: 100 }
+    { lv: 7, name: '안목 있는 사람', color: '#CF3419', rec: 250, pic: 100 }
   ];
 
   const str = v => typeof v === 'string' ? v.trim() : '';
@@ -523,7 +523,7 @@
   ];
   const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', stay: 'AD5', estate: 'AG2' };
   const DATE_CODES = ['CT1', 'AT4']; // 문화시설, 관광명소
-  const NEAR_COLOR = { food: '#E8552F', cafe: '#B45309', date: '#2F7D6B', stay: '#5B5F97', estate: '#243048', pin: '#243048', etc: '#667085' };
+  const NEAR_COLOR = { food: '#CF3419', cafe: '#B45309', date: '#2F7D6B', stay: '#5B5F97', estate: '#1D1B1A', pin: '#1D1B1A', etc: '#716B67' };
   const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', date: '데이트', stay: '숙소', estate: '중개사', pin: '찍은 자리', etc: '장소' };
   function fmtDist(m) {
     const n = +m;
@@ -545,7 +545,7 @@
   function catCodeOf(id) { return NEAR_CODE[id] || ''; }
   function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : code === 'AD5' ? 'stay' : ''; }
   function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : '장소'; }
-  function catColor(group) { return NEAR_COLOR[group] || '#C9431F'; }
+  function catColor(group) { return NEAR_COLOR[group] || '#CF3419'; }
   function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
   function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
   function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AD5'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }

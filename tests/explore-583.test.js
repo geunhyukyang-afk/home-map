@@ -12,7 +12,7 @@ test('한눈 키워드 칩: 맛집·카페 6개 / 임장·부동산 6개, 카테
   A.deepEqual(RH.quickKwFor('apt'), ['채광 좋아요', '주차 편해요', '조용해요', '관리비 적당해요', '역 가까워요', '학군·주변 좋아요']);
   A.deepEqual(RH.quickKwFor('estate'), RH.QUICK_KW.home);
   A.deepEqual(RH.quickKwFor(), RH.QUICK_KW.food, '폴더를 안 골랐으면 맛집 칩');
-  const custom = [{ id: 'cafetour', name: '카페 투어', color: '#059669', kind: 'food' }, { id: 'homechk', name: '임장 체크', color: '#243048', kind: 'home' }];
+  const custom = [{ id: 'cafetour', name: '카페 투어', color: '#059669', kind: 'food' }, { id: 'homechk', name: '임장 체크', color: '#1D1B1A', kind: 'home' }];
   A.deepEqual(RH.quickKwFor('cafetour', custom), RH.QUICK_KW.food);
   A.deepEqual(RH.quickKwFor('homechk', custom), RH.QUICK_KW.home);
   // 고르기·빼기. 수와 길이에는 제한이 없다(근혁 님 2026-12-27 18:43)

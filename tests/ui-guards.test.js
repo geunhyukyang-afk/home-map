@@ -99,7 +99,7 @@ test('청약통장 카드: 가입한 달(연·월)을 같은 카드에 두고, �
 test('청약 화면: 이달의 주요 일정 < > 단추가 같은 34×34 상자이고, 칸 사이 여백은 16px로 같다', () => {
   A.ok(html.includes(':is(#mustw,#mcPage) button.nav{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px!important;min-height:34px!important'));
   A.ok(html.includes('font-size:18px!important;line-height:1!important'));
-  A.ok(html.includes(':is(#mustw,#mcPage) button.nav:disabled{opacity:1;background:#fff!important;border-color:#EEF0F3!important'));
+  A.ok(html.includes(':is(#mustw,#mcPage) button.nav:disabled{opacity:1;background:#fff!important;border-color:#EFEBE8!important'));
   A.ok(html.includes('html[data-design] body #mustw .mcBox{margin:16px 0}'));
   A.ok(html.includes('#p-week .days{margin-block:8px 16px}'));
   A.ok(html.includes('html[data-design] body #p-week #agenda>.empty{padding:0;margin:0}'));
@@ -110,7 +110,7 @@ test('청약 화면: 이달의 주요 일정 < > 단추가 같은 34×34 상자�
 
 test('전면개편 색: 옛 살구색은 남지 않고, 흰 글자 단추는 --btn을 쓴다', () => {
   A.ok(!/#(FF8F6B|A33A17|F04452|E03131)\b/i.test(html));
-  A.ok(html.includes('--btn:#C9431F;--brand:#E8552F;--brand-ink:#A83A16;'));
+  A.ok(html.includes('--btn:#CF3419;--brand:#CF3419;--brand-ink:#CF3419;'));
 });
 
 test('홈 순서: 매매·전세·월세와 검색, 예산 한 줄, 지금 볼 집 한 장, 추천 집 · 찜 하트는 늘 단추로 있다', () => {

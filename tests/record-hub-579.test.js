@@ -7,13 +7,13 @@ const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 
 test('기본 폴더 5개: 이름·색깔·종류 (v105.599 우리 추억 추가)', () => {
   A.deepEqual(RH.FOLDERS.map(f => [f.id, f.name, f.color, f.kind]), [
-    ['apt', '임장 아파트', '#E8552F', 'home'],
-    ['estate', '부동산', '#243048', 'home'],
+    ['apt', '임장 아파트', '#CF3419', 'home'],
+    ['estate', '부동산', '#1D1B1A', 'home'],
     ['food', '맛집·데이트', '#E11D48', 'food'],
     ['must', '가고 싶은 곳', '#D97706', 'food'],
     ['mem', '우리 추억', '#7C3AED', 'food'],
   ]);
-  A.equal(RH.folderInfo('apt').color, '#E8552F');
+  A.equal(RH.folderInfo('apt').color, '#CF3419');
   A.equal(RH.folderInfo('없는폴더').id, 'etc');
   A.equal(RH.bucketOf({ fd: 'food' }), 'food');
   A.equal(RH.bucketOf({}), 'etc');
@@ -218,9 +218,9 @@ test('기념일: 처음 만난 날 N일째 · N00일 · N년 · 생일 · 계약
 test('기록 배지 Lv.1~7: 기록 수 + 사진 있는 기록 수만, 경계값·최고 단계', () => {
   A.equal(RH.BADGES.length, 8);
   A.deepEqual(RH.BADGES.slice(1).map(b => [b.lv, b.name, b.color, b.rec, b.pic]), [
-    [1, '첫 기록', '#64748B', 1, 0], [2, '동네 산책자', '#D97706', 5, 2], [3, '임장 기록가', '#059669', 15, 6],
+    [1, '첫 기록', '#716B67', 1, 0], [2, '동네 산책자', '#D97706', 5, 2], [3, '임장 기록가', '#059669', 15, 6],
     [4, '취향 확실한 사람', '#E11D48', 30, 12], [5, '믿고 묻는 사람', '#2563EB', 60, 25], [6, '동네 단골', '#7C3AED', 120, 50],
-    [7, '안목 있는 사람', '#E8552F', 250, 100],
+    [7, '안목 있는 사람', '#CF3419', 250, 100],
   ]);
   A.equal(RH.badgeAt(0, 0).lv, 0);
   A.equal(RH.badgeAt(1, 0).lv, 1);

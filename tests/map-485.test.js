@@ -261,7 +261,7 @@ test('살 수 있는지 모르는 집은 살 수 있는 집과 다른 핀으로 
   const pin = (can, tell) => new Function('one', 'pinTell', 'return ' + cls)({ can }, () => tell);
   A.deepEqual([1, 2, 0, -1].map(c => pin(c, true)), ['homePin', 'homePin near', 'homePin no', 'homePin ask']);
   A.equal(pin(-1, false), 'homePin');
-  A.match(html, /\.homePin\.ask\{background:#D1D6DB/);
+  A.match(html, /\.homePin\.ask\{background:#EFEBE8/);
 });
 
 test('구 지도의 핀은 단지 화면과 같은 계산으로 색을 정한다', () => {
