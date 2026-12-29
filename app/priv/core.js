@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.853';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.854';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17994,7 +17994,9 @@ const fkPlace=h=>h.src==='geo'?'내 주변':h.name;
 const fkOf=h=>Array.isArray(h.ll)?FKM.get(h.ll.map(v=>v.toFixed(3)).join()):null;
 const fkMain=()=>fkOn()&&!RKK&&Array.isArray(dHere().ll)&&fkOf(dHere())?.st!=='fail';
 // 한 종류를 한 번 묻는다. 갈래가 다른 가게(이름만 비슷한 곳)는 뺀다.
-const fkAsk=(sv,k,ll,r,page)=>new Promise(ok=>new sv.Places().keywordSearch(k[2],(d,st,pg)=>ok(st===sv.Status.OK?{n:+pg?.totalCount||d.length,more:!!pg?.hasNextPage,L:d.map(x=>RH.nearFromKakao(x,ll,'FD6')).filter(x=>x&&k[3].test(x.cat)&&!plNope(x))}:st===sv.Status.ZERO_RESULT?{n:0,L:[]}:null),{location:new window.kakao.maps.LatLng(ll[0],ll[1]),radius:r,size:15,page,category_group_code:'FD6'}));
+const fkAsk=(sv,k,ll,r,page,near)=>new Promise(ok=>new sv.Places().keywordSearch(k[2],(d,st,pg)=>ok(st===sv.Status.OK?{n:+pg?.totalCount||d.length,more:!!pg?.hasNextPage,L:d.map(x=>RH.nearFromKakao(x,ll,'FD6')).filter(x=>x&&k[3].test(x.cat)&&!plNope(x))}:st===sv.Status.ZERO_RESULT?{n:0,L:[]}:null),{location:new window.kakao.maps.LatLng(ll[0],ll[1]),radius:r,size:15,page,category_group_code:'FD6',...(near?{sort:'distance'}:{})}));
+// 카카오는 한 번에 마흔다섯 곳까지만 알려 줘, 많은 동네에서는 수가 모두 같다. 그때는 마흔다섯째로 가까운 가게까지의 거리가 짧을수록 많은 것으로 본다.
+const FKMAX=45,fkMany=(a,b)=>(b.n>=FKMAX)-(a.n>=FKMAX)||(a.n>=FKMAX?(a.far||1e9)-(b.far||1e9):b.n-a.n);
 function fkLoad(){
  if(!onDate()||!fkOn())return;const h=dHere(),ll=h.ll;if(!Array.isArray(ll))return;const key=ll.map(v=>v.toFixed(3)).join();if(FKM.has(key))return;
  const v={st:'wait',K:[],r:2000};FKM.set(key,v);const end=st=>{if(v.st!=='wait')return;v.st=st;if(st==='fail')setTimeout(()=>FKM.delete(key),6e4);if(onDate())rkDraw()};
@@ -18003,7 +18005,9 @@ function fkLoad(){
   let R=await Promise.all(FKN.map(k=>fkAsk(sv,k,ll,2000,1)));
   // 가게가 드문 동네는 5km까지 넓힌다.
   if(R.some(Boolean)&&R.reduce((n,r)=>n+(r?.L.length||0),0)<20){v.r=5000;R=await Promise.all(FKN.map(k=>fkAsk(sv,k,ll,5000,1)))}
-  v.K=R.map((r,i)=>r&&{id:FKN[i][0],...r}).filter(r=>r&&r.L.length>2).sort((a,b)=>b.n-a.n);end(v.K.length>1?'ok':'fail')
+  v.K=R.map((r,i)=>r&&{id:FKN[i][0],...r}).filter(r=>r&&r.L.length>2);
+  await Promise.all(v.K.filter(k=>k.n>=FKMAX).map(async k=>{const r=await fkAsk(sv,FKN.find(n=>n[0]===k.id),ll,v.r,3,true);k.far=Math.max(0,...(r?.L||[]).map(x=>x.dist||0))}));
+  v.K.sort(fkMany);end(v.K.length>1?'ok':'fail')
  }).catch(()=>end('fail'))
 }
 // 종류 안으로 들어가면 마흔다섯 곳까지 마저 찾는다. 다 온 다음에 순위를 매긴다.
@@ -18024,7 +18028,7 @@ const fkCard=(x,k)=>'<li class="fkC" data-fkc="'+esc(x.id)+'"><button type="butt
 // 맛집 첫 화면. 음식 종류와 가게 사진만 둔다. 나머지 기능은 오늘 데이트, 카페, 전체 순위 안에 그대로 있다.
 function fkMainHTML(){
  const h=dHere(),v=fkOf(h),P=fkPics(h),nm=fkPlace(h),K=v?.K||[],top=K.slice(0,6),rest=K.slice(6);
- return '<section class="fkM" aria-label="'+esc(nm)+' 대표 음식"><div class="fkH"><h2><em>'+esc(nm)+'</em> 대표 음식</h2><button type="button" data-darea>지역 바꾸기</button></div><p class="fkWhy">'+(v?.r||2000)/1000+'km 안에 가게가 많은 음식부터예요</p>'+
+ return '<section class="fkM" aria-label="'+esc(nm)+' 대표 음식"><div class="fkH"><h2><em>'+esc(nm)+'</em> 대표 음식</h2><button type="button" data-darea>지역 바꾸기</button></div><p class="fkWhy">'+(v?.r||2000)/1000+'km 안에서 가까이에 가게가 많은 음식부터예요</p>'+
   (v?.st!=='ok'?'<div class="fkW" role="status" aria-label="음식 종류를 모으는 중">'+'<i></i><i></i><i></i>'.repeat(2)+'</div>':
    top.map((k,i)=>'<section class="fkS"><h3><button type="button" data-fk="'+k.id+'"><i>'+(i+1)+'위</i> '+esc(fkName(k.id))+FKNEXT+'</button></h3><ul>'+fkSort(k.L,P).slice(0,8).map(x=>fkCard(x,k.id)).join('')+'</ul></section>').join('')+
    '<div class="fkO" role="group" aria-label="다른 음식">'+rest.map(k=>'<button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+'</button>').join('')+'<button type="button" data-fk="all">맛집 전체 순위</button></div>'+
@@ -18034,7 +18038,7 @@ function fkMainHTML(){
 function fkTopHTML(){
  if(!fkOn()||!RKK)return '';
  const h=dHere(),o=rkSet(),K=fkOf(h)?.K||[],op=RKOP?.key===o.key,all=RKK==='all';
- return '<div class="fkB"><button type="button" data-fk="" aria-label="음식 종류로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><h2>'+esc(fkPlace(h))+' '+esc(all?'맛집 전체':fkName(RKK))+(!all&&o.n?' <em>'+o.n.toLocaleString('ko-KR')+'</em>곳':'')+'</h2></div>'+
+ return '<div class="fkB"><button type="button" data-fk="" aria-label="음식 종류로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><h2>'+esc(fkPlace(h))+' '+esc(all?'맛집 전체':fkName(RKK))+(!all&&o.n?' <em>'+o.n+'</em>곳'+(o.n>=FKMAX?' 이상':''):'')+'</h2></div>'+
   '<div class="fkF" role="group" aria-label="걸러 보기"><button type="button" class="op" data-rkop aria-pressed="'+op+'">영업 중</button>'+[['all','전체'],...K.map(k=>[k.id,fkName(k.id)])].map(([id,n])=>'<button type="button" data-fk="'+id+'" aria-pressed="'+(id===RKK)+'">'+esc(n)+'</button>').join('')+'</div>'
 }
 const fkRow=(x,no,pt)=>'<li class="rkI fkI" data-rk="'+esc(x.id)+'"><button type="button" data-rko="'+esc(x.id)+'" aria-expanded="false"><span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small class="fkPt">'+(pt?'<b>'+pt+'점</b>':'')+'</small></span></button><div class="fkE"><i></i></div></li>';
@@ -18059,7 +18063,7 @@ const fkShot=(p,n)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener nore
 function fkInfo(x,r,ev){
  const S=window.ShopRate,I=r.f?.info||{},st=S.openNow(I.o)||S.openText(I.t,I.r),W=S.words(r.v),pr=S.priceSay(r.f?.menu),N=r.us?.n?'이용자 '+r.us.n+'명':r.v?.n?'블로그 '+r.v.n+(r.v.full&&r.v.n>=45?'개 이상':'개'):'';
  const T=[dKind(x),...W.map(([t,n])=>t+' '+n),/가능/.test(I.p||'')&&!/불가/.test(I.p)?'주차 가능':'',pr].filter(Boolean),pics=(ev?.pics||[]).slice(0,x.pic?2:3),q=r.us?.say?{title:r.us.say,by:'가보니 이용자'}:ev?.says?.[0],dist=x.dist&&ev!==undefined?'<span class="fkD">'+esc(RH.fmtDist(x.dist))+'</span>':'';
- return {n:N,pt:r.pt,html:'<div class="fkT"><span class="fkG">'+T.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span><em class="'+(st==='영업 중'?'on':'')+'">'+esc(st||'시간 정보 없음')+'</em></div>'+
+ return {n:N,pt:r.pt,html:'<div class="fkT"><span class="fkG">'+T.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+(st?'<em class="'+(st==='영업 중'?'on':'')+'">'+esc(st)+'</em>':x.tour?'<em>시간 정보 없음</em>':'<a href="'+esc(RH.nearKakaoUrl(x))+'" target="_blank" rel="noopener noreferrer" aria-label="시간 정보 없음, 카카오맵에서 '+esc(x.name)+' 영업 시간 보기">시간 정보 없음 ↗</a>')+'</div>'+
   (ev!==undefined&&(x.pic||pics.length)?'<div class="fkX n'+(pics.length+(x.pic?1:0))+'">'+(x.pic?'<span class="'+(x.pic.whole?'w':'')+'">'+DateMedia.photo(x.pic)+'<small>한국관광공사</small></span>':'')+pics.map(p=>fkShot(p,x.name)).join('')+dist+'</div>':'')+
   (q?q.url?'<a class="fkQ" href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></a>':'<p class="fkQ"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></p>':'')+(ev===undefined?'<i class="fkZ"></i>':'')}
 }
