@@ -335,11 +335,12 @@ class Run:
         if FREE not in get(f'{PORTAL}/data/15045013/fileData.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
         with tempfile.TemporaryDirectory() as d:
             path=download('15083033',shop,d+'/s.zip');tastes,kinds=life.taste(path);items=near.shops(path)+near.clinics(download('15051059',care,d+'/h.zip'))
-        items+=near.buses(download('15067528',bus))+near.parks(standard('15012890'))+near.stores(stores())
+        items+=near.buses(download('15067528',bus))+near.parks(standard('15012890'))+near.stores(raw:=stores())
         lots=[(f.stem,p[0],p[1]) for f in (OUT/'spots').glob('*.json') for t in json.loads(f.read_text()).values() for p in t.values()]
         good,left=near.placed(items,lots,self.places);large=[i for i in good if len(i[0])>1];tiles,count=near.squares([i for i in good if len(i[0])==1]);far=near.big(large)
         for k in 'hdtopcmbkas':shrunk(old.get('count',{}).get(k),count[k])
-        shrunk(old.get('large'),len(far))
+        # Only on the run that first applies a new rule are the stores it leaves out counted back in.
+        shrunk(old.get('large'),len(far)+(near.shut(raw) if old.get('rule')!=near.RULE else 0))
         replace('near',dict(tiles,big=far))
         if any(len(kinds[k])<1 for k in 'fcnb'):raise ValueError(f'shop classes changed {kinds}')
         lived=life.rows(tastes,good,walk.regions(Path('app'),walk.EVERY));homes=sum(map(len,lived.values()));shrunk(old.get('homes'),homes);replace('life',lived)
