@@ -1,0 +1,21 @@
+// 큰 사진 모습(마이): 맨 위 이름, 톱니, 숫자와 사진이 그대로 있는지 본다.
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),css=R('big.css'),h=R('index.html');
+const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
+const run=(o={})=>{const T=[],g={hidden:true},x={$:()=>g,tab:o.tab||'us',myNm:()=>o.me||'',bigTitle:(...a)=>T.push(a),document:{body:{dataset:{big:''}}},window:{hcLinked:()=>!!o.peer,hcPeer:()=>({name:o.peer}),hcGuest:()=>!!o.guest,acctMask:()=>o.mask||''}};
+  vm.runInNewContext(cut('const bigWith=','document.addEventListener')+'bigMy()',x);return {t:T[0],g,big:x.document.body.dataset.big}};
+test('두 사람 이름은 받침에 맞춰 과와 와를 고른다',()=>{
+  A.equal(run({me:'근혁',peer:'하늘'}).t[0],'근혁과 하늘');A.equal(run({me:'지우',peer:'하늘'}).t[0],'지우와 하늘');A.equal(run({peer:'하늘'}).t[0],'나와 하늘');A.equal(run({me:'Kim',peer:'하늘'}).t[0],'Kim와 하늘');
+});
+test('혼자이거나 로그인 전이면 내 이름이나 내 기록이 나온다',()=>{
+  A.equal(run({me:'근혁'}).t[0],'근혁');A.equal(run({guest:1}).t[0],'내 기록');A.equal(run({mask:'ge**'}).t[0],'ge**');A.equal(run().t[0],'내 계정');A.equal(run().t[1],'data-bigno');
+});
+test('마이, 계획, 계산기에서만 켜지고 톱니는 로그인한 사람에게만 보인다',()=>{
+  for(const tab of ['us','plan','calc']){const r=run({tab});A.equal(r.big,'us');A.equal(r.g.hidden,false)}
+  A.equal(run({guest:1}).g.hidden,true);const a=run({tab:'apt'});A.equal(a.big,'');A.equal(a.g.hidden,true);A.equal(a.t,undefined);
+  A.match(h,/id="bigG"[^>]*data-hub="setting"/);
+});
+test('사진 옆에서 감춘 톱니와 로그인은 맨 위 줄에 있고, 원래 단추도 지우지 않는다',()=>{
+  const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');for(const k of ['myGear','guestGo','myStat()','myFaces(pn)','myMine()','ourDates.mine()','myQuick'])A.ok(hub.includes(k),k);
+  A.ok(css.includes('body[data-big="us"] #mnlogin:not([hidden]){display:block!important}'));
+});
