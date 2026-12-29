@@ -5240,7 +5240,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.821';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.822';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14615,7 +14615,7 @@ function rhNearSheet(){
  if(rhFO())return out+mapFindHome();
  if(!N.ll)return out;
  if(plCourseOn())return out+'<div class="plCH rhNearHead"><b id="rhNearWhere">'+esc(N.course)+'</b>'+(recBar()?'<span id="recN">'+recNum()+'</span>':'')+'<button type="button" data-plend>'+(N.find?'검색 결과':'닫기')+'</button></div>'+recTools()+'<div id="rhNearList">'+rhNearListHTML()+'</div>';
- out+=eatBack()+'<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
+ out+=dVwHTML('near')+eatBack()+'<div class="rhNearHead"><b id="rhNearWhere">'+esc(rhCenterLabel())+'</b><span id="rhNearCount">'+esc(rhNearCountText())+'</span><span id="rhRadBox">'+rhRadPillHTML()+'</span></div>';
  out+='<div id="rhRadWrap">'+rhRadDrawerHTML()+'</div>';
  out+='<div id="rhNearList">'+rhNearListHTML()+'</div>';
  return out;
@@ -17418,6 +17418,8 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('[data-ddry]'))retu
 const dAt=(t,C)=>dMeet()?.t||(t&&(C[0].b||C[0].tm)?DateBudget.clock(t.stops[0].at):''),dAtSay=at=>{const w=dMeet()||dcMine()?dbWhen():dbPlan()?.when||dbWhen();return (w.next?DatePromise.word(w.iso,planToday())+' ':'')+dTm(at)},dDayOf=mine=>{const w=mine?dMeet()?dbWhen():null:dbPlan()?.ok?dbPlan().when:null,d=w?.next?DatePromise.word(w.iso,planToday()):'오늘';return d+(d.length<3?'의 ':' ')};
 // ── 약속: 언제, 어디서 ── 맨 위 한 줄에 때와 만날 곳을 적고, 누르면 한 창에서 바꾼다. 셈은 date-promise.js.
 // 보는 것은 둘: 내 주변(near)과 오늘 데이트(date). 고른 적이 없으면 동네를 골라 둔 사람에게는 데이트를 먼저 편다.
+// 데이트 화면의 고르기 둘. 큰 지도에서도 같은 단추로 오늘 데이트로 건너간다.
+const dVwHTML=(V,loc)=>'<div class="dVw" role="group" aria-label="무엇을 볼까요"><button type="button" data-dview="near"'+(loc==null?'':' data-dloc="'+loc+'"')+' aria-pressed="'+(V==='near')+'">내 주변</button><button type="button" data-dview="date" aria-pressed="'+(V==='date')+'">오늘 데이트</button></div>';
 const dView=()=>{const v=store.get('hc-dview','');return v==='near'||v==='date'?v:dMeet()||dHere().src==='area'?'date':'near'};
 // 만날 곳을 콕 집어 골랐을 때만 그 자리에서 출발한다. 동네만 고르면 어디서 만날지는 모르는 것이다.
 const dSpotAt=()=>{const h=dHere(),s=h.src==='area'?dSpot():null;return s?.m&&Array.isArray(s.ll)?{name:s.n,lat:+s.ll[0],lng:+s.ll[1]}:null};
@@ -17509,7 +17511,9 @@ document.addEventListener('click',e=>{
  if('dset' in s){dSetOpen();return}
  if('calpm' in s){const r=CALOPEN?.row;$('calDetDlg')?.close();if(!r)return;$('tb-apt')?.click();scrollTo(0,0);pmUse(r);return}
  if('pmuse' in s){const r=pmRow();if(r)pmUse(r);return}
+ const big=!b.closest('#uhome');if(big&&s.dview==='near')return;
  store.set('hc-dview',s.dview);if(s.dview==='date'){
+  if(big){UHOU=false;AVW='list';store.set('hc-avw','list');scrollTo(0,0)}
   // 내 위치를 보다가 돌아오면 정해 둔 만날 곳으로 간다. 오늘 약속이 달력에 있으면 그대로 편다.
   if(RHNEAR.src==='geo'&&dSpot())Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false});
   const r=pmRow();if(r&&r.item.day===planToday()&&dMeet()?.iso!==planToday()){pmUse(r);return}
@@ -18010,7 +18014,7 @@ function uriteoHome(){
  pmSync();const h=dHere(),st=dStory(),V=dView();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
-  '<div class="dVw" role="group" aria-label="무엇을 볼까요"><button type="button" data-dview="near"'+(h.src==='geo'?'':' data-dloc="'+(h.src==='start'?'card':'')+'"')+' aria-pressed="'+(V==='near')+'">내 주변</button><button type="button" data-dview="date" aria-pressed="'+(V==='date')+'">오늘 데이트</button></div>'+
+  dVwHTML(V,h.src==='geo'?null:h.src==='start'?'card':'')+
   '<div class="uhHead"'+(V==='date'?' hidden':'')+'><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button></div><div id="dPm">'+dPmHTML()+'</div>'+
   // 맨 위 콤팩트 지도 한 장. 작은 지도에서도 끌어 옮기고 키울 수 있고, 오른쪽 띠를 누르면 주변 지도를 크게 연다.
   '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><em>크게 보기</em></button></section>'+

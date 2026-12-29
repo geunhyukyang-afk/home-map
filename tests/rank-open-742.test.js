@@ -9,5 +9,5 @@ const D=(title,text,i,by='블로그')=>({title,text,url:'https://b.example.com/'
 test('블로그 한 문장은 고치지 않고, 협찬 글은 빼고, 아쉽다는 글을 하나 넣는다',()=>{
  const p={name:'온도',jb:'서울 성동구 성수동1가 1'},L=P.lines([D('성수 온도','성수에서 점심. 고기가 부드럽고 맛있었어요. 끝',1),D('성수 온도','성수. 사장님이 정말 친절해요. 끝',2),D('성수 온도','성수. 분위기 좋은 집이에요. 끝',3),D('성수 온도','성수. 줄이 길어서 아쉬웠어요. 끝',4),D('성수 온도','성수. 협찬을 받아 맛있게 먹었어요.',5),D('다른 집','성수. 정말 맛있었어요.',6)],p,3);
  A.equal(L.length,3);A.equal(L[0].t,'고기가 부드럽고 맛있었어요.');A.equal(L.filter(x=>x.bad).length,1);A.ok(L.every(x=>/^https:/.test(x.url)&&!/협찬/.test(x.t)))});
-test('동네를 옆으로 늘어놓지 않는다',()=>{const h=cut("'<div class=\"dVw\"","'<div id=\"dRank\">'");A.ok(h.includes('data-darea')&&h.includes('data-dloc'));A.ok(!/data-dtab|DTOWNS/.test(h));A.match(cut('function dAreaDialog(){','const LOCI='),/data-mw[ ]/)});
+test('동네를 옆으로 늘어놓지 않는다',()=>{const h=cut("dVwHTML(V,","'<div id=\"dRank\">'");A.ok(h.includes('data-darea')&&s.includes("data-dloc=\"'+loc"));A.ok(!/data-dtab|DTOWNS/.test(h));A.match(cut('function dAreaDialog(){','const LOCI='),/data-mw[ ]/)});
 test('영업 중만 보기는 확인된 가게만 남기고 순위 번호를 바꾸지 않는다',()=>{const f=cut('function dRankHTML(){','function rkRow(');A.match(f,/op\.ids\.has\(x\.id\)/);A.match(f,/i=at\.get\(x\.id\)/)});
