@@ -1,9 +1,9 @@
 // 추천 맛집: 다녀온 가게를 본인이 고른 것만 다른 사람에게 보인다.
 // 밖으로 나가는 것은 가게 이름, 시군구, 음식 종류, 한마디와 별명뿐이다. 사진, 간 날, 점수, 함께 간 사람, 좌표, 장소 번호는 싣지 않는다.
-// 서버 규칙(picks, pickflags, pickhold, pickvis, pickrank)이 게시되기 전에는 core.js의 PICKON이 꺼져 있어 아무것도 부르지 않고 아무것도 보이지 않는다.
+// 서버 규칙(picks, pickflags, pickhold, pickads, pickday)은 app/firestore.rules에 있다. core.js의 PICKON을 끄면 아무것도 부르지 않고 아무것도 보이지 않는다.
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.PickShare=m})(typeof self!=='undefined'?self:this,()=>{
 'use strict';
-// DAY: 하루에 새로 추천할 수 있는 수. 광고 신고는 서로 다른 세 사람이 되면 모두에게 가린다. 둘 다 서버 규칙(picks.rules)이 같은 수로 다시 막는다.
+// DAY: 하루에 새로 추천할 수 있는 수. 광고 신고는 서로 다른 세 사람이 되면 모두에게 가린다. 둘 다 서버 규칙(firestore.rules)이 같은 수로 다시 막는다.
 const TOP=10,SPOTS=20,AREAMAX=500,MINE=1000,SAY=40,FEW=5,DAY=10;
 const HOME_M=1000,WORK_M=500;
 const neat=s=>String(s??'').normalize('NFC').replace(/\s+/g,' ').trim();
@@ -46,11 +46,11 @@ function tally(L,walls=new Set(),hid=new Set()){
     const o=M.get(p.k)||{k:p.k,n:p.n,ar:p.ar,c:p.c,t:String(p.t||''),who:[]};if(!o.who.some(w=>w.u===p.uid))o.who.push({u:p.uid,s:String(p.s||'')});M.set(p.k,o)}
   return [...M.values()].map(o=>({...o,num:o.who.length,s:o.who.find(w=>w.s)?.s||''})).sort((a,b)=>b.num-a.num||!a.s-!b.s||a.n.localeCompare(b.n,'ko'))
 }
-// 몇 번 갔는지: 서로 다른 날로 세고 세 번까지만. 날을 모르면 한 번이다. 한 사람이 많이 가도 순위를 끌어올리지 못한다.
-const times=days=>Math.min(3,Math.max(1,new Set((days||[]).filter(Boolean)).size));
-// 자주 가는 곳의 순위는 서버가 하루 한 번 셈해 둔 것만 읽는다(worker/picks). 다섯 사람이 안 되는 가게는 서버가 싣지 않지만 여기서도 거른다.
-function rankOf(d,ar){
-  try{const L=JSON.parse(d.j);return {day:/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:'',of:+d.of||0,L:L.filter(x=>typeof x.n==='string'&&['food','cafe'].includes(x.c)&&+x.p>=FEW).slice(0,TOP*2).map(x=>({k:keyOf(x.n,ar),n:neat(x.n),ar,c:x.c,t:String(x.t||''),num:+x.p,freq:1}))}}catch{return {day:'',of:0,L:[]}}
+// 자주 가는 곳: 그 가게를 열거나 추천한, 그러니까 다녀온 사람 수로만 센다. 다섯 사람이 안 되면 싣지 않는다. 몇 번, 언제 갔는지는 받지 않아서 알 수 없다.
+function often(L,walls=new Set(),hid=new Set()){
+  const M=new Map(),all=new Set();
+  for(const p of L){if(!okRow(p)||walls.has(p.uid)||hid.has(p.uid+'_'+p.k))continue;all.add(p.uid);const o=M.get(p.k)||{k:p.k,n:p.n,ar:p.ar,c:p.c,t:String(p.t||''),who:new Set()};o.who.add(p.uid);M.set(p.k,o)}
+  return {of:all.size,L:[...M.values()].filter(o=>o.who.size>=FEW).map(({who,...o})=>({...o,num:who.size,freq:1})).sort((a,b)=>b.num-a.num||a.n.localeCompare(b.n,'ko')).slice(0,TOP*2)}
 }
 
 // 오늘 새로 추천한 수. 한국 날짜로 바뀌면 0부터 센다.
@@ -72,19 +72,20 @@ function server(fdb,now,stamp,plus=u=>[u]){
     async add(x){const u=at().uid,R=fdb.doc('pickday/'+u),s=await R.get({source:'server'}),d=s.exists?s.data():null,n=usedOf(d&&{n:d.n,t:d.at?.toMillis?.()||0},Date.now());
       if(n>=DAY)throw Error('full');at();const w=fdb.batch();w.set(R,{n:n+1,k:x.k,at:stamp()});w.set(fdb.doc('picks/'+u+'_'+x.k),{...x,uid:u,on:1});await w.commit();return DAY-n-1},
     drop:async K=>{const u=at().uid;await send(K,200,(w,k)=>w.delete(fdb.doc('picks/'+u+'_'+k)))},
-    // 몇 번 갔는지는 본인만 읽는 문서에 따로 둔다. 서버만 이것을 모아 사람 수로 바꾼다.
-    times:async v=>{const r=fdb.doc('pickvis/'+at().uid);await(Object.keys(v).length?r.set({v}):r.delete())},
-    rank:async ar=>{const s=await fdb.doc('pickrank/'+ar).get();return s.exists?s.data():null},
+    // 날이 지난 하루 추천 수는 앱을 열 때 지운다.
+    tidy:async()=>{const r=fdb.doc('pickday/'+at().uid),s=await r.get(),t=s.exists&&s.data().at?.toMillis?.();if(t&&dayOf(t)!==dayOf(Date.now())){at();await r.delete()}},
+    // 신고로 가려진 내 가게의 표시. 계정을 지울 때만 함께 지울 수 있다.
+    holds:async()=>(await fdb.collection('pickhold').where('uid','==',at().uid).get({source:'server'})).docs.map(d=>d.ref),
     // k가 now(집이나 개인 정보가 드러남)면 모두에게 바로 가리고 다시 올리지 못하게 한다. ad(광고)는 서로 다른 세 사람째일 때 가린다. 나머지는 신고한 사람에게만 안 보인다.
     // 몇 번째인지는 신고한 사람에게 알려 주지 않으므로, 가리기까지 한 묶음으로 먼저 보내 보고 규칙이 막으면 신고만 보낸다.
     async flag(p,k,say){const u=at().uid,id=p.uid+'_'+p.k;
-      const go=async hide=>{at();const w=fdb.batch();w.set(fdb.doc('pickflags/'+id+'_'+u),{by:u,pick:id,k,why:String(say||'').slice(0,200),at:stamp()});if(k==='ad')w.set(fdb.doc('pickads/'+id),{by:plus(u)},{merge:true});if(hide){w.set(fdb.doc('pickhold/'+id),{});w.update(fdb.doc('picks/'+id),{on:0})}await w.commit()};
+      const go=async hide=>{at();const w=fdb.batch();w.set(fdb.doc('pickflags/'+id+'_'+u),{by:u,pick:id,k,why:String(say||'').slice(0,200),at:stamp()});if(k==='ad')w.set(fdb.doc('pickads/'+id),{by:plus(u)},{merge:true});if(hide){w.set(fdb.doc('pickhold/'+id),{uid:p.uid});w.update(fdb.doc('picks/'+id),{on:0})}await w.commit()};
       if(k!=='ad')return go(k==='now');
       try{await go(true)}catch(e){if(e?.code!=='permission-denied')throw e;await go(false)}},
     hid:async()=>new Set(rows(await fdb.collection('pickflags').where('by','==',at().uid).get()).map(x=>x.pick)),
     // 연결을 끊거나 탈퇴할 때 모두 내린다.
     // 오늘 센 수는 별명까지 지운 뒤(탈퇴)에만 바로 지워진다. 연결만 끊으면 남고, 다음 날부터 지울 수 있다.
-    async close(){const u=at().uid;await this.drop((await this.mine()).map(p=>p.k));await this.times({});await fdb.doc('pickday/'+u).delete().catch(()=>{})}
+    async close(){const u=at().uid;await this.drop((await this.mine()).map(p=>p.k));await fdb.doc('pickday/'+u).delete().catch(()=>{})}
   }
 }
 
@@ -96,16 +97,16 @@ const guOf=ar=>String(ar||'').split(' ').at(-1);
 // 화면. x는 앱이 빌려주는 것: esc, me, toast, ask, items(내가 간 가게), guard(집과 직장), find, show, add, areas, feed(별명, 팔로우, 막기), draw
 function view(sv,x){
   const S={},e=s=>x.esc(String(s??'')),say=t=>x.toast(t),fail=()=>say('잠시 뒤 다시 눌러 주세요.');
-  const wipe=u=>Object.assign(S,{uid:u,on:{mine:true,pick:false,freq:false},area:new Map(),rank:new Map(),tie:null,nick:new Map(),mine:null,spot:new Map(),busy:false,Q:[],n:0,guard:null,synced:false,ties:null,wait:null});
+  const wipe=u=>Object.assign(S,{uid:u,on:{mine:true,pick:false,freq:false},area:new Map(),tie:null,nick:new Map(),mine:null,spot:new Map(),busy:false,Q:[],n:0,guard:null,synced:false,ties:null,wait:null});
   const fresh=()=>{const u=x.me();if(S.uid!==u)wipe(u);return u};wipe(x.me());
   const keep=(M,k,f)=>{if(!M.has(k)){const o={v:null,p:null};M.set(k,o);o.p=f().then(v=>{o.v=v;return v},z=>{M.delete(k);throw z})}return M.get(k)};
   const ties=()=>S.tie||=Promise.all([x.feed.ties(),sv.hid()]).then(([t,h])=>S.ties={fo:t.fo,walls:t.walls,hid:h}).catch(z=>{S.tie=null;throw z});
   const nick=u=>keep(S.nick,u,()=>x.feed.nick(u).then(n=>n||'별명 없음'));
-  const areaNow=ar=>keep(S.area,ar,()=>sv.area(ar)),rankNow=ar=>keep(S.rank,ar,()=>sv.rank(ar).then(d=>rankOf(d||{},ar)));
+  const areaNow=ar=>keep(S.area,ar,()=>sv.area(ar));
   // 센 것은 받은 자료, 막은 사람, 신고가 그대로인 동안 다시 세지 않는다.
-  const picks=ar=>{const o=S.area.get(ar),t=S.ties;if(!o?.v||!t)return null;const k=t.walls.size+'|'+t.hid.size;if(o.k!==k){o.k=k;o.T=tally(o.v,t.walls,t.hid)}return o.T};
-  const freq=ar=>S.rank.get(ar)?.v||null;
-  const got=ar=>Promise.all([areaNow(ar).p,rankNow(ar).p.catch(()=>null),ties()]);
+  const picks=ar=>{const o=S.area.get(ar),t=S.ties;if(!o?.v||!t)return null;const k=t.walls.size+'|'+t.hid.size;if(o.k!==k){o.k=k;o.T=tally(o.v,t.walls,t.hid);o.F=often(o.v,t.walls,t.hid)}return o.T};
+  const freq=ar=>picks(ar)?S.area.get(ar).F:null;
+  const got=ar=>Promise.all([areaNow(ar).p,ties()]);
   const mineNow=()=>S.mine?Promise.resolve(S.mine):sv.mine().then(L=>S.mine=new Map(L.map(p=>[p.k,p])));
   // 내가 올린 것이 바뀌면 그 동네만 다시 받는다.
   const stale=K=>{for(const ar of new Set(K.map(k=>[...S.area.keys()].find(a=>k.startsWith(flat(a)+'|'))).filter(Boolean)))S.area.delete(ar)};
@@ -164,7 +165,7 @@ function view(sv,x){
     const draw=()=>{const P=picks(ar)||[],F=freq(ar)||{L:[]};L=(tab==='pick'?P:F.L).slice(0,TOP);const has=new Set(L.map(o=>flat(o.n)));A=L.length<TOP?x.scored(ar).filter(o=>!has.has(flat(o.n))).slice(0,5):[];
       const people=tab==='pick'?new Set(P.flatMap(o=>o.who.map(w=>w.u))).size:F.of;
       shell(d,T,'<div class="pkTab" role="tablist">'+[['pick','많이 추천받은'],['freq','자주 가는']].map(([k,t])=>'<button type="button" role="tab" data-pktab="'+k+'" aria-selected="'+(k===tab)+'">'+t+'</button>').join('')+'</div>'+
-       (bad?lost:!ok?wait:(L.length?'<ol>'+L.map((o,i)=>line(o,i+1)).join('')+'</ol><p class="pkF">'+(tab==='pick'?'추천한 '+people+'명':'맛집을 열어 준 '+people+'명')+' · '+e((tab==='freq'&&F.day||x.today()).replace(/-/g,'.'))+' 기준</p>':'<p class="plVN">'+(tab==='pick'?'아직 추천한 사람이 없어요.':'맛집을 열어 준 사람이 더 모이면 순위가 나와요.')+'</p>')+
+       (bad?lost:!ok?wait:(L.length?'<ol>'+L.map((o,i)=>line(o,i+1)).join('')+'</ol><p class="pkF">'+(tab==='pick'?'추천한 '+people+'명':'맛집을 열어 준 '+people+'명')+' · '+e(x.today().replace(/-/g,'.'))+' 기준</p>':'<p class="plVN">'+(tab==='pick'?'아직 추천한 사람이 없어요.':'맛집을 열어 준 사람이 더 모이면 순위가 나와요.')+'</p>')+
         (A.length?'<h3>앱 점수로 고른 곳</h3><ul>'+A.map(o=>'<li><button type="button" class="dEdP" data-pkapp="'+e(o.id)+'"><span><b>'+e(o.n)+'</b><small>'+e(o.t)+'</small></span></button></li>').join('')+'</ul>':'')))};
     bind(d,()=>L);d.addEventListener('click',ev=>{const t=ev.target.closest('[data-pktab]'),a=ev.target.closest('[data-pkapp]');if(t){tab=t.dataset.pktab;draw()}if(a){const o=A.find(o=>o.id===a.dataset.pkapp);if(o){document.querySelectorAll('dialog[open]').forEach(z=>z.close());x.show([o.place],o.n,o.id)}}});
     draw();got(ar).then(()=>{ok=true},()=>{bad=true}).then(()=>d.isConnected&&draw())
@@ -204,7 +205,7 @@ function view(sv,x){
       const w=why(i,g,false),k=keyOf(i.n,i.ar);
       if(w){say({near:'집이나 직장과 가까운 곳은 추천에서 빼요',name:'가게 이름에 사람 이름이 들어 있어요',addr:'주소를 모르는 곳은 추천할 수 없어요'}[w]||'음식점과 카페만 추천할 수 있어요');return}
       const r=await form('이 가게를 추천할까요?','<p class="pkSee"><b>'+e(i.n)+'</b><small>'+e([guOf(i.ar),i.t].filter(Boolean).join(' · '))+'</small></p><label>한마디<input name="say" maxlength="'+SAY+'" autocomplete="off" placeholder="비워도 돼요" value="'+e(m.get(k)?.s||'')+'"></label>'+(n?'':NICK)+
-        '<p>가게 이름, 동네, 별명'+(n?' <b>'+e(n)+'</b>':'')+', 한마디만 가보니에 로그인한 사람에게 보여요. 사진, 간 날, 함께 간 사람은 안 보여요.</p><p>돈이나 할인을 받은 가게는 추천할 수 없어요.</p>','추천',d=>{const s=said(d.querySelector('[name=say]').value,g.names);return s.bad?{bad:s.bad}:{s:s.t,...nickIn(d)}});
+        '<p>가게 이름, 동네, 별명'+(n?' <b>'+e(n)+'</b>':'')+', 한마디만 가보니에 로그인한 사람에게 보여요. 사진, 간 날, 함께 간 사람은 안 보여요. 취소하면 바로 지워져요.</p><p>돈이나 할인을 받은 가게는 추천할 수 없어요.</p>','추천',d=>{const s=said(d.querySelector('[name=say]').value,g.names);return s.bad?{bad:s.bad}:{s:s.t,...nickIn(d)}});
       if(!r||u!==x.me())return;await nicked(r.nk);const row=rowOf(i,1,r.s);if(m.get(k)?.r===1)await sv.put([row]);else await sv.add(row);m.set(k,{...row,uid:u,on:1});stale([k]);say('추천했어요')
     }catch(z){z?.message==='full'?say('하루에 '+DAY+'곳까지 추천할 수 있어요. 내일 다시 해 주세요.'):fail()}finally{S.busy=false;if(btn)btn.disabled=false;x.draw(true)}
   }
@@ -243,13 +244,13 @@ function view(sv,x){
     const draw=()=>{const now=[...M.values()].filter(p=>p.on===1).length;
       if(step==='pick'){shell(d,'고른 곳만 열기','<input type="search" class="pkQ" placeholder="이름, 동네, 종류" aria-label="맛집 찾기" value="'+e(q)+'"><ul class="pkL">'+list().map(row).join('')+'</ul>','<button type="button" class="dGo" data-pkdo="sel"'+(busy?' disabled':'')+'>'+(busy||sel.size.toLocaleString()+'곳 열기')+'</button>');return}
       if(step==='all'){shell(d,'모두 열기','<p class="pkBig">'+num(Z.ok)+'이 보여요</p>'+(out()?'<h3>빼는 곳</h3><ul class="pkCut">'+out()+'</ul>':'')+(g.unsure?'<p class="pkF">'+e(g.unsure)+'</p>':'')+'<p class="pkF">앞으로 가는 곳은 저절로 열리지 않아요.</p><button type="button" class="dEdS" data-pkgate="pick">하나씩 보고 빼기</button>','<button type="button" class="dGo" data-pkdo="all"'+(busy||!Z.ok.length?' disabled':'')+'>'+(busy||Z.ok.length.toLocaleString()+'곳 열기')+'</button>');return}
-      shell(d,'내 맛집 열어 주기','<p class="pkBig">'+(now?now.toLocaleString()+'곳이 보여요':'지금은 아무에게도 안 보여요')+'</p><ul class="pkSay"><li><b>보여요</b>가게 이름, 동네, 음식 종류, 별명</li><li><b>안 보여요</b>사진, 간 날, 점수, 함께 간 사람</li></ul><p class="pkF">가보니에 로그인한 사람에게 보여요. 몇 번 갔는지는 순위를 셀 때만 써요.</p><ul class="pkGo">'+
+      shell(d,'내 맛집 열어 주기','<p class="pkBig">'+(now?now.toLocaleString()+'곳이 보여요':'지금은 아무에게도 안 보여요')+'</p><ul class="pkSay"><li><b>보여요</b>가게 이름, 동네, 음식 종류, 별명</li><li><b>안 보여요</b>사진, 간 날, 점수, 함께 간 사람</li></ul><p class="pkF">가보니에 로그인한 사람에게 보여요. 다녀온 사람 수로 순위에도 들어가요. 닫으면 바로 지워지고, 열지 않아도 앱은 그대로 쓸 수 있어요.</p><ul class="pkGo">'+
         '<li><button type="button" class="dEdP" data-pkgate="pick"><span><b>고른 곳만 열기</b><small>하나씩 골라요</small></span></button></li><li><button type="button" class="dEdP" data-pkgate="all"><span><b>모두 열기</b><small>몇 곳인지 먼저 보여 드려요</small></span></button></li>'+
         (now?'<li><button type="button" class="dEdP" data-pkwho="'+e(u)+'"><span><b>남에게 보이는 모습</b></span></button></li><li><button type="button" class="dEdP" data-pkdo="shut"'+(busy?' disabled':'')+'><span><b>'+(busy||'모두 닫기')+'</b><small>추천도 함께 내려가요</small></span></button></li>':'')+'</ul>')};
     // 고른 것과 서버에 있는 것을 견줘 바뀐 것만 보낸다. 방문 횟수는 연 가게 것만 남긴다.
     const save=async want=>{const W=new Set(want.map(i=>i.k)),add=want.filter(i=>!M.has(i.k)).map(i=>rowOf(i)),del=[...M.keys()].filter(k=>!W.has(k));
       await sv.drop(del);del.forEach(k=>M.delete(k));for(let i=0;i<add.length;i+=60){busy=(i+Math.min(60,add.length-i))+'/'+add.length;if(d.isConnected)draw();const G=add.slice(i,i+60);await sv.put(G);G.forEach(r=>M.set(r.k,{...r,uid:u,on:1}))}
-      await sv.times(Object.fromEntries([...M.keys()].filter(k=>by.has(k)).map(k=>[k,by.get(k).v||1])));stale([...del,...add.map(r=>r.k)])};
+      stale([...del,...add.map(r=>r.k)])};
     d.addEventListener('input',ev=>{if(!ev.target.matches('.pkQ'))return;q=ev.target.value.trim();d.querySelector('.pkL').innerHTML=list().map(row).join('')});
     d.addEventListener('change',ev=>{const k=ev.target.dataset?.pkc;if(!k)return;ev.target.checked?sel.add(k):sel.delete(k);const b=d.querySelector('[data-pkdo=sel]');if(b)b.textContent=sel.size.toLocaleString()+'곳 열기'});
     d.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
@@ -264,7 +265,7 @@ function view(sv,x){
   // 기록을 서버에서 다 받은 뒤에만 견준다. 덜 받은 채로 견주면 멀쩡한 것을 내린다.
   // 지운 기록이나 새로 막아야 하는 곳(이사, 이직)이 남에게 남아 있으면 내린다. 앱을 연 뒤 한 번만 본다.
   async function sync(){
-    const u=fresh();if(S.synced||!u||!x.ready())return;S.synced=true;
+    const u=fresh();if(S.synced||!u||!x.ready())return;S.synced=true;sv.tidy?.().catch(()=>{});
     try{const M=await mineNow();if(!M.size||u!==x.me())return;const g=await guard(),ok=new Set(x.items().filter(i=>!why(i,g,false)).map(i=>keyOf(i.n,i.ar))),del=[...M.keys()].filter(k=>!ok.has(k));if(u!==x.me()||!del.length)return;await sv.drop(del);del.forEach(k=>M.delete(k));stale(del)}catch{}
   }
   const click=t=>{const v=V[+t.dataset.pkp];if(!v)return;v.g.n>1?x.near(v.g):x.open(v.g.L[0])};
@@ -304,5 +305,5 @@ html[data-design] body #p-apt .pkRec:not(#_):not(#__):not(#___){display:flex;ali
 html[data-design] body #p-apt .pkTo:not(#_):not(#__):not(#___){display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:52px!important;padding:8px 0!important;border:0!important;background:none!important;color:#1D1B1A!important;font-size:15px!important;font-weight:700!important;text-align:left;box-shadow:none!important}.pkTo small{margin-left:auto;font-weight:500;color:#716B67;font-size:13px}
 html[data-design] body #p-apt .rkS+.pkTo:not(#_):not(#__):not(#___){width:calc(100% - 40px);margin:0 20px}
 `;
-return {TOP,SAY,FEW,DAY,dayOf,usedOf,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,rowOf,okRow,tally,times,rankOf,server,view,CSS,THUMB}
+return {TOP,SAY,FEW,DAY,dayOf,usedOf,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,rowOf,okRow,tally,often,server,view,CSS,THUMB}
 });

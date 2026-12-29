@@ -5244,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.838';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.839';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13317,13 +13317,13 @@ const pkV=()=>{if(!PICKON||!me||window.hcGuest?.()||!window.hcPicks||!window.hcO
  for(const [k,t] of [['mine','내가 간 곳'],['pick','많이 추천받은 곳'],['freq','자주 가는 곳']])window.MapMore?.add({k:'pk-'+k,t,g:'맛집',home:false,std:k==='mine',on:()=>!!pkV()?.on(k),tap:()=>PKV.set(k)});
  return PKV};
 // 내가 직접 다녀와 남긴 가게만. 상대의 기록, 집, 직접 찍은 자리, 숨긴 곳은 넣지 않는다. 카카오 장소는 주소를 저장하지 않으므로 볼 때 찾은 것을 쓴다.
-const pkRow=(L,x)=>({n:x.name,ar:ShopRate.area(x.addr||x.jb),addr:[x.addr,x.jb].filter(Boolean).join(' '),c:x.group,t:x.catShort||recCat(L[0]),ll:x.lat!=null?[+x.lat,+x.lng]:null,v:PickShare.times(L.map(c=>RH.undated(c)?'':RH.kstDate(c.at))),bad:(r=>r.length>0&&r.every(n=>n<4))(L.map(c=>RH.normRating(c.rt)).filter(Boolean)),place:x.lat!=null?x:null});
+const pkRow=(L,x)=>({n:x.name,ar:ShopRate.area(x.addr||x.jb),addr:[x.addr,x.jb].filter(Boolean).join(' '),c:x.group,t:x.catShort||recCat(L[0]),ll:x.lat!=null?[+x.lat,+x.lng]:null,bad:(r=>r.length>0&&r.every(n=>n<4))(L.map(c=>RH.normRating(c.rt)).filter(Boolean)),place:x.lat!=null?x:null});
 const pkOwn=c=>c.uid===me&&!rhIsHome(c)&&!rhSaved(c)&&c.hid!==true&&!c.stops?.length;
 function pkItems(){
  const M=new Map();for(const c of rhOf()){if(!pkOwn(c))continue;const kk=recShopOn(c),ll=kk?null:rhCoords(c);if(!kk&&!(ll&&c.cat&&c.alias))continue;
   const k=kk?String(c.place):rhTitle(c).replace(/\s/g,'')+'|'+ll.map(v=>(+v).toFixed(3));M.has(k)?M.get(k).push(c):M.set(k,[c])}
  return [...M].map(([k,L])=>{const c=L[0],p=recShopOn(c)?PLSEEN.get(k):{id:'rec-'+c.id,rec:c.id,recs:L.map(c=>c.id),name:rhTitle(c),cat:'',catShort:recCat(c),addr:c.pa||'',jb:'',phone:'',url:'',lat:+rhCoords(c)[0],lng:+rhCoords(c)[1],dist:0},g=DCK[RH.bucketOf(c,RHCUSTOM)]?RH.bucketOf(c,RHCUSTOM):'etc';
-  return p?pkRow(L,{...p,group:recKind(p.cat||c.cat,p.group||g)}):{n:rhTitle(c),ar:'',addr:'',c:recKind(c.cat,g),t:'',ll:null,v:1,place:null}})
+  return p?pkRow(L,{...p,group:recKind(p.cat||c.cat,p.group||g)}):{n:rhTitle(c),ar:'',addr:'',c:recKind(c.cat,g),t:'',ll:null,place:null}})
 }
 // 이 가게를 내가 다녀왔으면 추천할 수 있는 한 곳으로 바꾼다.
 const pkOf=x=>{const L=x.point||x.tour?[]:plSeen(x).filter(pkOwn);return L.length?pkRow(L,{...x,group:recKind(x.cat||L[0].cat,x.group)}):null};

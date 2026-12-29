@@ -261,8 +261,8 @@ async function main() {
 
   check('남이 내 팔로워 빼기 차단', await delDoc('follows/carol_alice', 'bob') === 403);
   check('내 팔로워 빼기 허용', await delDoc('follows/carol_alice', 'alice') === 200);
-  // ── 추천 맛집(picks) ── 아직 게시 전이라 with-picks.js로 만든 규칙을 올렸을 때만 본다: PICKS=1 node tools/rules-sim/run.js
-  if (process.env.PICKS) {
+  // ── 추천 맛집(picks) ──
+  {
   const P1 = { uid: 'alice', k: '서울특별시성동구|초록국수', n: '초록 국수', ar: '서울특별시 성동구', c: 'food', t: '국수', s: '면이 쫄깃해요', r: 1, on: 1 }, pid = 'picks/alice_' + encodeURIComponent(P1.k);
   const pc = 'picks/alice_' + P1.k, nope = async o => { const v = { ...P1, ...o }; return await setDoc('picks/' + v.uid + '_' + encodeURIComponent(v.k), v, 'alice') === 403; };
   const eq = (c, f, v) => ({ from: [{ collectionId: c }], where: { fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } } });
@@ -291,13 +291,13 @@ async function main() {
   check('내 추천 모두 보기 허용', await query('', eq('picks', 'uid', 'alice'), 'alice') === 200);
   check('남의 추천 지우기·고치기 차단', await delDoc(pid, 'carol') === 403 && await commit([{ update: { path: pc, fields: { s: 'x' }, mask: ['s'] } }], 'carol') === 403);
   const flag = (k, extra) => commit([{ update: { path: 'pickflags/alice_' + P1.k + '_carol', fields: { by: 'carol', pick: 'alice_' + P1.k, k, why: 'x', at: { __ts: now } } } }, ...extra], 'carol');
-  const hide = [{ update: { path: 'pickhold/alice_' + P1.k, fields: {} } }, { update: { path: pc, fields: { on: 0 }, mask: ['on'] } }];
+  const hide = [{ update: { path: 'pickhold/alice_' + P1.k, fields: { uid: 'alice' } } }, { update: { path: pc, fields: { on: 0 }, mask: ['on'] } }];
   check('신고 없이 가리기 차단', await commit(hide, 'carol') === 403);
   check('광고 신고로 모두에게 가리기 차단', await flag('etc', hide) === 403);
   {
     const n = '곳2', k = '서울특별시성동구|' + n, id = 'alice_' + k, by = [];
     const ad = (u, over, hid) => commit([{ update: { path: 'pickflags/' + id + '_' + u, fields: { by: u, pick: id, k: 'ad', why: '광고', at: { __ts: now } } } }, { update: { path: 'pickads/' + id, fields: { by: over || [...by, u] } } },
-      ...(hid ? [{ update: { path: 'pickhold/' + id, fields: {} } }, { update: { path: 'picks/' + id, fields: { on: 0 }, mask: ['on'] } }] : [])], u);
+      ...(hid ? [{ update: { path: 'pickhold/' + id, fields: { uid: over === 0 ? u : 'alice' } } }, { update: { path: 'picks/' + id, fields: { on: 0 }, mask: ['on'] } }] : [])], u);
     check('광고 첫 신고로 가리기 차단, 신고만은 허용', await ad('bob', null, 1) === 403 && await ad('bob') === 200); by.push('bob');
     check('광고 신고에 남의 번호 끼워 넣기 차단', await ad('carol', ['bob', 'carol', 'dave'], 1) === 403 && await ad('carol', ['bob', 'dave'], 0) === 403);
     check('신고 없이 신고한 사람 수만 늘리기 차단', await commit([{ update: { path: 'pickads/' + id, fields: { by: ['bob', 'carol'] } } }], 'carol') === 403);
@@ -312,8 +312,14 @@ async function main() {
   check('본인이 내리기 허용, 지웠다 다시 올리기 차단', await delDoc(pid, 'alice') === 200 && await setDoc(pid, { ...P1, r: 0, s: '' }, 'alice') === 403);
   check('없는 추천 신고 차단', await setDoc('pickflags/' + encodeURIComponent('alice_없음_carol'), { by: 'carol', pick: 'alice_없음', k: 'etc', why: '', at: { __ts: now } }, 'carol') === 403);
   check('추천 열다섯 곳 한 묶음 허용', await commit(Array.from({ length: 15 }, (_, i) => { const n = '가게' + i, k = '서울특별시성동구|' + n; return { update: { path: 'picks/alice_' + k, fields: { ...P1, n, k, s: '', r: 0 } } }; }), 'alice') === 200);
-  check('간 횟수 본인만 읽고 쓰기', await setDoc('pickvis/alice', { v: { a: 2 } }, 'alice') === 200 && await getDoc('pickvis/alice', 'alice') === 200 && await getDoc('pickvis/alice', 'bob') === 403 && await setDoc('pickvis/alice', { v: {} }, 'bob') === 403);
-  check('순위 쓰기 차단, 로그인한 사람 읽기 허용', await setDoc('pickrank/x', { j: '[]' }, 'alice') === 403 && await setDoc('pickrank/x', { j: '[]' }, admin) === 200 && await getDoc('pickrank/x', 'carol') === 200 && await getDoc('pickrank/x', null) === 403);
+  {
+    const h = 'pickhold/alice_' + P1.k, H = 'pickhold/' + encodeURIComponent('alice_' + P1.k), mineH = { from: [{ collectionId: 'pickhold' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: enc('alice') } } };
+    check('가려진 표시: 본인은 보기만, 남은 못 봄', await query('', mineH, 'alice') === 200 && await query('', mineH, 'carol') === 403);
+    check('가려진 표시를 본인이 그냥 지우기 차단', await delDoc(H, 'alice') === 403);
+    await setDoc('users/alice2', { a: 1 }, admin);
+    await setDoc('picks/alice2_x', { ...P1, uid: 'alice2' }, admin); await setDoc('pickhold/alice2_x', { uid: 'alice2' }, admin);
+    check('계정을 지울 때는 가려진 표시도 함께 지움', await commit([{ delete: 'pickhold/alice2_x' }, { delete: 'users/alice2' }], 'alice2') === 200);
+  }
   }
 
   // ── 7. 운영진 정지 권한(blocked) ──
