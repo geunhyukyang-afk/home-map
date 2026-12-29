@@ -5277,7 +5277,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.888';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.889';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7306,6 +7306,10 @@ function stnLoad(){
 // 데이트만 보는 동안에는 받지 않는다. 부동산을 열면 쓰는 자리에서 바로 받는다.
 const stnSoon=()=>setTimeout(()=>{if(!(tab==='apt'&&(AVW==='list'&&!UHOU||AVW==='talk'||AVW==='map'&&MAPNEAR)))stnLoad()},2500);document.readyState==='complete'?stnSoon():addEventListener('load',stnSoon,{once:true});addEventListener('online',stnLoad);
 const stnName=n=>n.endsWith('역')?n:n+'역';
+// 이름으로 역 찾기. 중간 동네 찾기와 둘의 중간에서 집 찾기가 함께 쓴다.
+const stnFind=q=>{const n=q.trim().replace(/\s/g,'').replace(/역$/,'');return n&&STN?STN.filter(x=>x[0].startsWith(n)).sort((x,y)=>x[0].length-y[0].length).slice(0,6):[]};
+const stnSd=x=>sgAll('apt').reduce((b,o)=>{const km=crowKm([x[2],x[3]],o.ll);return !b||km<b.km?{km,n:o.sd}:b},null)?.n||'';
+const stnHits=(L,k)=>L.map((x,i)=>'<button type="button" data-'+k+'="'+i+'"><b>'+esc(stnName(x[0]))+'</b><small>'+esc([stnSd(x),x[1].join(', ').replace(/수도권 /g,'')].filter(Boolean).join(' · '))+'</small></button>').join('');
 // 걸어서 30분 안의 역을 가까운 순으로. 없으면 빈 줄, 아직 계산하지 않은 집이면 null.
 function walkOf(a){
  if(!STN){stnLoad();return null}if(!ridePoint(a?.ll))return null;
@@ -17694,7 +17698,7 @@ const dSun=()=>{if(!window.DateCourse)return null;const w=dbWhen(),sun=DateCours
 const dSunSay=TK=>{const s=!dcMine()&&TK?.ok&&dSun()?.sun;if(!s||TK.stops[0].at>s||TK.stops.at(-1).end<s-20)return '';const x=DateCourse.dusk(TK.stops,s);const t=dTm(DateBudget.clock(s));return x?'해 지는 '+t.slice(3)+'엔 '+x.x.name:'해 지는 시각 '+t};
 const dRain=()=>[0,2,4,6].map(h=>dSky(h)).find(v=>v?.wet)||null;
 // ── 각자 출발 ── 고른 시군구 가운데에서 잰다. 이어진 두 사람은 datefrom의 동네를, 이어진 사람이 없으면 이 기기에 고른 동네를 쓴다. 공유하는 글과 공개 글에는 넣지 않는다.
-const dhRes=v=>{const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?{sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]}:null};
+const dhRes=v=>{const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?RH.finer({sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]},v):null};
 const dhMine=()=>pairOn()&&mwOf(me)||dhRes(store.get('hc-dfrom',null));
 function dHomes(){if(store.get('hc-dhome',0)!==1)return [];const a=dhMine(),p=pairOn(),b=p&&mwOf(p);return [a&&{...a,who:'나'},b&&{...b,who:nm(p)}].filter(Boolean).slice(0,dN())}
 // 몇 명이 가는지와 그 말. 두 명이면 "둘이", 한 명이면 아무 말도 붙이지 않는다.
@@ -18463,8 +18467,9 @@ let DAREA_SD='';
 // ── 둘의 중간 ──
 // 각자 직접 고른 출발 동네(시군구)만 쓴다. 기기의 위치, 직장, 사는 곳은 넣지도 보내지도 않는다. 이어진 두 사람에게만 보인다.
 // 상대가 아직 안 골랐으면 내가 대신 골라 볼 수 있다. 그 값은 이 휴대전화에만 두고, 상대가 직접 고르면 그것을 쓴다.
-let DFROM={},DPEER=null;
-const mwOf=u=>{const v=u&&(DFROM[u]?.sg?DFROM[u]:DPEER?.u===u?DPEER:null);const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?{sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]}:null};
+// 역으로 고르면 역의 자리는 이 휴대전화(DFINE)에만 두고, 이어진 상대에게는 지금처럼 그 역이 있는 시군구만 보낸다.
+let DFROM={},DPEER=null,DFINE=null;
+const mwOf=u=>{const v=u&&(DFROM[u]?.sg?DFROM[u]:DPEER?.u===u?DPEER:null);const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?RH.finer({sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]},v===DPEER?v:DFINE?.u===u?DFINE:null):null};
 // 더 먼 사람의 직선거리가 가장 짧은 동네. 비슷하면 이름난 동네를 먼저 고른다.
 function mwMid(a,b){
  if(a.sd===b.sd&&a.sg===b.sg)return {sd:a.sd,sg:a.sg};
@@ -18484,7 +18489,14 @@ function mwKinds(){
  const of=(by,t,x)=>{const sd=x&&mwIn(x.sg);return sd?{by,t,n:x.n,s:{sd,sg:x.sg,n:x.n,ll:x.ll},ta:x.ta,tb:x.tb,more:x.more}:null},c=M.mid;
  return [of('mid','가운데',c.at)||{by:'mid',t:'가운데',n:m.n||g[0],s:m,ta:c.ta,tb:c.tb},of('deal','서로 타협',M.deal),of('me','내 쪽',a.sd===b.sd&&a.sg===b.sg?null:M.me),of('peer',you+' 쪽',M.peer)].filter(Boolean)
 }
-const mwTime=k=>'나 약 '+hm(k.ta)+' · '+mwNm()+' 약 '+hm(k.tb);
+// 실제 이동 시간을 켜 둔 사람에게는 두 출발지에서 그 동네까지 카카오에 물은 시간을 보인다. 받은 값은 저장하지 않는다(trip.js가 잠시 들고 있다).
+const mwWay=()=>dWay()==='car'?'road':'transit',mwCan=()=>!!(mwWay()==='road'?window.Trip?.ready:window.Trip?.wide);
+const mwLL=k=>{const g=NAT.d[k.s.sd].sg[k.s.sg];return k.s.ll||DTOWNS.find(t=>t[0]===k.s.n)?.[3]||[+g[2],+g[3]]};
+const mwGo=k=>[[mwA(),k.ta],[mwB(),k.tb]].map(([x,t])=>{const v=x&&tripOn()&&mwCan()?Trip.look(mwWay(),x.ll,mwLL(k)):null;return v?.min>0?{t:v.min,real:1}:{t,wait:v===undefined}});
+const mwTime=k=>mwGo(k).map((g,i)=>(i?mwNm():'나')+(g.real?' ':' 약 ')+hm(g.t)).join(' · ');
+const mwAskGo=K=>Promise.all(K.flatMap(k=>[mwA(),mwB()].map(x=>Trip.get(mwWay(),x.ll,mwLL(k)))));
+// 역이 있는 시군구. 카카오가 답하지 않으면 한가운데가 가장 가까운 시군구로 본다.
+const mwSgOf=ll=>Promise.race([kkReady().then(svc=>new Promise((ok,no)=>svc?.Geocoder?new svc.Geocoder().coord2RegionCode(ll[1],ll[0],(R,st)=>ok(st===svc.Status.OK&&(R.find(x=>x.region_type==='B')||R[0])?.code?.slice(0,5))):no())),new Promise(ok=>setTimeout(ok,2500))]).catch(()=>'').then(c=>c&&mwIn(c)?{sd:mwIn(c),sg:c}:sgAll('apt').reduce((b,o)=>{const d=RH.crowMeters(ll,o.ll);return !b||d<b.d?{d,sd:o.sd,sg:o.sg}:b},null));
 function mwSet(by){
  const s=mwKinds().find(k=>k.by===by)?.s||mwSpot(by);if(!s)return false;store.set(DATE_SPOT_KEY,{...s,by});
  Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false,only:false,course:'',back:null});RHNEAR.seq++;Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});return true
@@ -18505,31 +18517,35 @@ const mwAskRow=()=>{const p=pairOn(),t=p&&DFROM[p]?.ask;return t&&Date.now()-t<8
 // home이면 코스의 출발 동네를 고르는 창이다. 이어진 사람이 없으면 이 기기에만 둔다.
 function mwOpen(home=false){
  const real=pairOn(),p=real||(home?'':'-');if(!NAT?.d){natInit().then(()=>NAT?.d?mwOpen(home):toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'));return}
- const d=document.createElement('dialog');const own=()=>home?dhMine():mwA(),ttl=home?'어디서 출발하나요?':'중간 동네 찾기';let sd=own()?.sd||'서울',sg=own()?.sg||'',busy=false,err='';d.className='mwD';d.setAttribute('aria-label',ttl);
+ const d=document.createElement('dialog');const own=()=>home?dhMine():mwA(),ttl=home?'어디서 출발하나요?':'중간 동네 찾기';let sd=own()?.sd||'서울',sg=own()?.sg||'',busy=false,err='',asking=false;d.className='mwD twD';d.setAttribute('aria-label',ttl);stnLoad();let L=[];const hits=q=>{L=stnFind(q);return stnHits(L,'mwstn')};
  const put=async v=>{if(!me||!db||!canWrite||navigator.onLine===false)throw 0;const n={...(DFROM[me]||{}),...v,at:Date.now()};await db.doc('datefrom/'+me).set(n);DFROM={...DFROM,[me]:n}};
  let pick=home?'me':'';d.classList.add('tsD');
  const draw=()=>{const a=mwA(),b=mwOf(p),asked=DFROM[me]?.ask&&Date.now()-DFROM[me].ask<864e5,you=p?esc(mwNm()):'',sir=real?you+' 님':'상대',x=d.querySelector('.tsSd')?.scrollLeft,cur=pick==='peer'?b:own();
   const row=(who,v,k)=>'<button type="button" class="mwR" data-mwpick="'+k+'"><span>'+who+'</span><b'+(v?'':' class="no"')+'>'+(v?esc(v.sd+' '+v.n):'출발 동네 선택')+'</b><i class="mGo" aria-hidden="true"></i></button>';
   let end='';
-  const K=!pick&&a&&b?mwKinds():[];
-  if(K.length)end='<div class="mwK" role="group" aria-label="만날 동네">'+K.map(k=>'<button type="button" class="mwR" data-mwby="'+k.by+'"><span>'+esc(k.t)+'</span><b>'+esc(k.n)+'<small>'+esc(mwTime(k))+'</small></b><i class="mGo" aria-hidden="true"></i></button>').join('')+'</div><p class="tsN">시간은 직선거리로 어림했어요</p>'+'<footer><button type="button" data-twopen>둘의 중간에서 집 찾기</button></footer>';
+  const K=!pick&&a&&b?mwKinds():[],G=K.flatMap(mwGo),note=K.length&&G.every(g=>g.real)?'방금 카카오에서 받은 '+(mwWay()==='road'?'차':'대중교통')+' 시간이에요':G.some(g=>g.wait)?'실제 시간을 재고 있어요':'시간은 직선거리로 어림했어요'+(mwCan()&&!tripOn()?' <button type="button" class="link" data-mwreal>실제 시간으로 보기</button><br>두 출발지와 동네 위치만 카카오에 보내요':'');
+  if(G.some(g=>g.wait)&&!asking){asking=true;mwAskGo(K).then(()=>{asking=false;if(d.isConnected&&!pick)draw()})}
+  if(K.length)end='<div class="mwK" role="group" aria-label="만날 동네">'+K.map(k=>'<button type="button" class="mwR" data-mwby="'+k.by+'"><span>'+esc(k.t)+'</span><b>'+esc(k.n)+'<small>'+esc(mwTime(k))+'</small></b><i class="mGo" aria-hidden="true"></i></button>').join('')+'</div><p class="tsN">'+note+'</p>'+'<footer><button type="button" data-twopen>둘의 중간에서 집 찾기</button></footer>';
   else if(a&&b){const m=mwMid(a,b),n=m&&(m.n||NAT.d[m.sd]?.sg?.[m.sg]?.[0]),g=m&&NAT.d[m.sd]?.sg?.[m.sg],ll=m&&(DTOWNS.find(t=>t[0]===m.n)?.[3]||g&&[+g[2],+g[3]]);
    end=n?'<div class="mwM"><small>가운데 동네</small><b>'+esc(n)+'</b><span>직선거리 나 '+mwKm(a,ll)+' · '+you+' '+mwKm(b,ll)+'</span></div><footer><button type="button" class="mwG" data-mwby="mid">'+esc(n)+'에서 만나기</button><div><button type="button" data-mwby="me">'+esc(a.n)+'(나)</button><button type="button" data-mwby="peer">'+esc(b.n)+'('+you+')</button></div></footer>':''}
   else end='<footer>'+(real&&a&&!b?'<button type="button" data-mwask'+(asked?' disabled':'')+'>'+(asked?you+' 님에게 물어봤어요':you+' 님에게 물어보기')+'</button>':'')+'</footer>';
   d.innerHTML='<header><h2>'+(pick==='peer'?sir+' 출발 동네':pick&&!home?'내 출발 동네':ttl)+'</h2><button type="button" data-mwx aria-label="닫기">×</button></header>'+
-   (pick?(err?'<p class="usNote bad" role="alert">'+esc(err)+'</p>':'')+'<div class="tsAll">'+tsHTML(sd,cur?cur.sd+cur.sg:'')+'</div><p class="tsN">'+(pick==='peer'||!real?'이 휴대전화에만 저장돼요':you+' 님에게는 고른 동네만 보여요')+'</p>'+(home&&dHomes().length?'<footer><button type="button" data-mwoff>출발 동네 없이 보기</button></footer>':'')
+   (pick?(err?'<p class="usNote bad" role="alert">'+esc(err)+'</p>':'')+'<input class="twQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="가까운 역 (예: 판교역)" aria-label="가까운 역 이름"><div class="twHits"></div><div class="tsAll">'+tsHTML(sd,cur?cur.sd+cur.sg:'')+'</div><p class="tsN">'+(pick==='peer'||!real?'이 휴대전화에만 저장돼요':you+' 님에게는 시, 군, 구까지만 보여요')+'</p>'+(home&&dHomes().length?'<footer><button type="button" data-mwoff>출발 동네 없이 보기</button></footer>':'')
     :'<p class="tsN">'+'둘의 출발 동네를 고르면 만나기 좋은 곳을 알려 드려요'+'</p>'+row('나',a,'me')+row(you,b,'peer')+(err?'<p class="usNote bad" role="alert">'+esc(err)+'</p>':'')+end);
   if(x!=null&&d.querySelector('.tsSd'))d.querySelector('.tsSd').scrollLeft=x;else tsShow(d)};
  document.body.append(d);d.showModal();draw();d.onclose=()=>d.remove();if(window.DateCourse&&!DCQ.kit){dqKit();DCQ.ask&&DateCourse.load().then(()=>setTimeout(()=>{if(d.isConnected&&!pick)draw()}))}
+ d.addEventListener('input',e=>{const q=e.target;if(!q.matches('.twQ'))return;const put=()=>{const h=q.isConnected&&d.querySelector('.twHits');if(h)h.innerHTML=hits(q.value)};put();if(!STN){stnLoad();twSoon(()=>STN,8000).then(put)}});
  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top)d.close()}return}if('mwx' in b.dataset){if(pick&&!home){pick='';draw()}else d.close();return}if(busy)return;
   if(b.dataset.mwpick){pick=b.dataset.mwpick;sd=(pick==='peer'?mwOf(p):null)?.sd||mwA()?.sd||'서울';draw();return}
   if(b.dataset.tssd){sd=b.dataset.tssd;draw();d.querySelector('.tsSd [aria-pressed=true]')?.focus({preventScroll:true});return}
   if('mwoff' in b.dataset){store.set('hc-dhome',0);d.close();dhShow();return}
-  if(b.dataset.dasg&&pick==='peer'){DPEER={u:p,sd,sg:b.dataset.dasg};store.set('hc-dpeer',DPEER);if(!real&&!store.get('hc-dppl',0))store.set('hc-dppl',2);pick='';draw();return}
+  if('mwreal' in b.dataset){store.set('hc-trip',1);draw();return}
+  let at=null;if(b.dataset.mwstn){const x=L[+b.dataset.mwstn];if(!x)return;busy=true;const g=await mwSgOf([x[2],x[3]]);busy=false;if(!g||!d.isConnected)return;sd=g.sd;at={sg:g.sg,n:stnName(x[0]),ll:[x[2],x[3]]}}else if(b.dataset.dasg)at={sg:b.dataset.dasg};
+  if(at&&pick==='peer'){DPEER={u:p,sd,...at};store.set('hc-dpeer',DPEER);if(!real&&!store.get('hc-dppl',0))store.set('hc-dppl',2);pick='';draw();return}
   busy=true;err='';
   try{
    if('mwask' in b.dataset){await put({ask:Date.now()});toast(nm(p)+' 님이 가보니를 열면 보여요')}
-   else if(b.dataset.dasg){sg=b.dataset.dasg;const a=own();if(real&&(!mwOf(me)||a.sd!==sd||a.sg!==sg))await put({sd,sg});else if(!real)store.set('hc-dfrom',{sd,sg});if(!home){pick='';busy=false;draw();return}store.set('hc-dhome',1);d.close();dhShow();return}
+   else if(at){sg=at.sg;const a=own();if(real&&(!mwOf(me)||a.sd!==sd||a.sg!==sg))await put({sd,sg});if(real){DFINE=at.ll?{u:me,sd,...at}:null;store.set('hc-dfine',DFINE)}else store.set('hc-dfrom',{sd,...at});if(!home){pick='';busy=false;draw();return}store.set('hc-dhome',1);d.close();dhShow();return}
    else{busy=false;if(mwSet(b.dataset.mwby)){d.close();render();scrollTo(0,0);return}}
   }catch{err='저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
   busy=false;if(d.isConnected)draw()
@@ -18539,7 +18555,7 @@ function mwOpen(home=false){
 function dhShow(){dPaint();const x=document.querySelector('dialog.dEd [data-dhome]');if(x)x.outerHTML=dhHTML().replace(/<div class="dBud[\s\S]*$/,'')}
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-mw]'))mwOpen()});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mwgo]');if(!b)return;const by=b.dataset.mwgo;if(mwSet(by)){render();document.querySelector('[data-mwgo="'+by+'"]')?.focus({preventScroll:true})}});
-DPEER=(v=>v&&typeof v==='object'?v:null)(store.get('hc-dpeer',null));
+[DPEER,DFINE]=['hc-dpeer','hc-dfine'].map(k=>{const v=store.get(k,null);return v&&typeof v==='object'?v:null});
 const dShot=c=>{const id=(RH.picsOf(c)||[])[0];return id?'<img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+id+'">':'<i aria-hidden="true">★</i>'};
 // 상대가 새로 올린 기록. 피드를 연 때까지 본 것으로 친다.
 const dNews=()=>{const p=pairOn()&&peerOf();if(!p)return [];const k='hc-feed-seen-'+me,s=+store.get(k,0)||0;if(!s&&me)store.set(k,Date.now());return s?comments.filter(c=>c.uid===p&&(+c.at||0)>s):[]};
@@ -19369,9 +19385,7 @@ function twSheet(){
  const was=[...document.querySelectorAll('#homeDlg,.mwD')];if(was.length){was.forEach(x=>x.close());setTimeout(twSheet,80);return}stnLoad();
  const d=document.createElement('dialog');d.className='mwD tsD twD';d.setAttribute('aria-label','둘의 중간에서 집 찾기');let pick='',sd='서울',q='';
  const hid=()=>{const w=twW('peer');return !!(PRO&&w&&!seeW(w)&&!noJob(w)&&PRO.work?.[w])};
- const stops=()=>{const n=q.trim().replace(/\s/g,'').replace(/역$/,'');return n&&STN?STN.filter(x=>x[0].startsWith(n)).sort((x,y)=>x[0].length-y[0].length).slice(0,6):[]};
- const hits=()=>stops().map((x,i)=>'<button type="button" data-twstn="'+i+'"><b>'+esc(stnName(x[0]))+'</b><small>'+esc([sdOf(x),x[1].join(', ').replace(/수도권 /g,'')].filter(Boolean).join(' · '))+'</small></button>').join('');
- const sdOf=x=>{const g=sgAll('apt').reduce((b,o)=>{const km=crowKm([x[2],x[3]],o.ll);return !b||km<b.km?{km,n:o.sd}:b},null);return g?.n||''};
+ const stops=()=>stnFind(q),hits=()=>stnHits(stops(),'twstn');
  const row=k=>{const p=twPlace(k);return '<div class="twWho"><button type="button" class="mwR" data-twpick="'+k+'"><span>'+esc(twName(k))+'</span><b'+(p?'':' class="no"')+'>'+(p?esc(p.n):'직장이나 동네 선택')+'</b><i class="mGo" aria-hidden="true"></i></button>'+
   '</div>'};
  const draw=()=>{

@@ -98,6 +98,8 @@
 
   // ── 장소 링크 파서 (카카오맵 · 네이버지도) ──
   const inKorea = (la, ln) => Number.isFinite(la) && Number.isFinite(ln) && la >= 33 && la <= 39.6 && ln >= 124 && ln <= 132;
+  // 고른 시군구(t) 안에서 더 가깝게 고른 자리(v: 역)가 있으면 그 이름과 자리를 쓴다. 다른 시군구의 것이면 쓰지 않는다.
+  const finer = (t, v) => v && v.n && Array.isArray(v.ll) && v.sd === t.sd && v.sg === t.sg && inKorea(+v.ll[0], +v.ll[1]) ? { ...t, n: String(v.n), ll: [+v.ll[0], +v.ll[1]] } : t;
   function safeUrl(u) {
     const s = String(u || '').trim();
     if (!s || s.length > 500 || !/^https?:\/\//i.test(s)) return '';
@@ -951,7 +953,7 @@
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
     sanitizeFolder, cleanFolders, allFolders, folderOf, folderInfo, bucketOf, kindOfFolder, criteriaFor, newFolder,
     countByFolder, filterFolder, summarizeFolders,
-    parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
+    parseLink, safeUrl, inKorea, finer, kakaoMapUrl, naverMapUrl, recordCoords,
     picsOf, normRating, ratingLabel, feelOf, rvOf, rvLabel, cycleRv, criteriaList, criteriaLine, criteriaShort, keywordCounts, hasKeyword,
     undated, kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeToStore, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
     collageLayout,
