@@ -2974,6 +2974,7 @@ function calTabItems(){
  const out=[];const add=(day,o)=>{if(!day)return;out.push({...o,day,g:(o.kind==='ben')?'ben':((o.kind==='notice'||['임장','계약','청약'].includes(o.type))?'house':'date')})};
  try{for(const x of dealDays())add(x.day,{kind:'deal',type:'계약',title:x.title,time:'',place:x.home||'',dkind:x.kind})}catch(e){}
  try{for(const [day,row] of calMemory()){if(row.ann)add(day,{kind:'ann',type:'기념일',title:row.item.title,time:'',place:row.item.place||''});else if(row.rec)add(day,{kind:'rec',type:'기록',title:row.item.title,time:'',place:row.item.place||'',id:row.rec})}}catch(e){}
+ try{const I=nwSt().i||{};for(const x of nwEvents())if(I[x.id]?.w==='y'&&!I[x.id].done){const {a,b}=x.steps[0],o={kind:'ev',type:'기타',title:x.n,time:'',id:x.id,nw:1};add(a,{...o,place:a===b?x.vt:x.vt+' 시작'});if(b!==a)add(b,{...o,place:x.vt+' 마지막 날'})}}catch(e){}
  try{if(planReady)for(const row of planRows){if(!window.hcCalendarMember?.(row.owner))continue;add(row.item.day,{kind:'plan',type:row.item.type,title:row.item.title,time:row.item.time||'',place:row.item.place||'',mine:!!row.mine,row})}}catch(e){}
  try{for(const x of D){if(!calPicked(x.id))continue;for(const [k,a,b] of x.s||[]){if(k==='공고')continue;const span=b&&a!==b;add(a,{kind:'notice',type:'청약',title:x.t,time:x.eventTimes?.[span?k+' 시작':k]||'',place:span?k+' 시작':k,id:x.id});if(span)add(b,{kind:'notice',type:'청약',title:x.t,time:x.eventTimes?.[k+' 마감']||'',place:k+' 마감',id:x.id})}}}catch(e){}
  for(const it of calBenefits())add(it.day,it);
@@ -2988,6 +2989,7 @@ function calDetOpen(it){
   it.kind==='deal'?'계약 준비에 적은 날짜예요. 원본 보기에서 할 일을 확인해요.':
   it.kind==='ann'?'우리 기념일이에요. 원본 보기에서 날짜를 고쳐요.':
   it.kind==='rec'?'남긴 기록이에요. 원본 보기에서 기록을 열어요.':
+  it.kind==='ev'?'관심 있다고 한 데이트 행사예요. 원본 보기에서 시간과 요금을 확인해요.':
   it.kind==='ben'?'마감이 있는 혜택이에요. 원본 보기에서 내 혜택을 확인해요.':'';
  d.innerHTML='<div class="cdTop"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><small>'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')'+(it.time?' · '+esc(it.time):'')+'</small></div>'+
   '<h3>'+esc(it.title)+'</h3>'+(it.place?'<p class="cdPlace">'+esc(it.place)+'</p>':'')+'<p class="cdNote">'+esc(what)+'</p>'+
@@ -5242,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.830';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.831';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10075,7 +10077,7 @@ const lkNewKey=()=>'hc-like-seen-'+me;
 function lkNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];let s=+store.get(lkNewKey(),0)||0;if(!s){s=Date.now()-7*864e5;store.set(lkNewKey(),s)}
  return comments.filter(c=>c.uid===me).map(c=>[c,+(usLikes(c).find(x=>x[0]===p)||[])[1]||0]).filter(x=>x[1]>s).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function likeNews(){try{const L=lkNew();return L.length?[{t:esc(nm(peerOf()))+' 님이 좋아해요',s:esc(rhTitle(L[0]))+(L.length>1?' 외 '+(L.length-1)+'개':''),go:'rec',apt:L[0].id}]:[]}catch{return []}}
-// ── 알림창(news.js): 혜택, 청약과 집, 상대의 좋아요와 기념일. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
+// ── 알림창(news.js): 혜택, 청약과 집, 상대의 좋아요와 기념일과 데이트 행사. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
 const nwSt=()=>{const v=store.get('hc-news',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
 const nwPut=(id,x)=>{const v=nwSt();store.set('hc-news',{...v,i:{...v.i,[id]:{...v.i?.[id],...x}}})};
 // 입사한 날과 그때 나이, 월세로 사는지. 생년월일이나 입사한 날이 없으면 나이는 모르는 것으로 둔다.
@@ -10145,13 +10147,35 @@ function nwApts(){
  }
  return R
 }
+// 데이트 행사: 한국관광공사 자료(facts/events.json, 하루 한 번)에서 두 사람 동네와 그 가운데에서 가까운 것만. 사는 곳은 보내지 않고 파일을 통째로 받아 기기 안에서 고른다.
+// 넉 달 넘게 늘 하는 공연과 의식은 소식이 아니라서 뺀다. 관심 있어요와 없어요로 고른 갈래를 다음 차례에 반영한다.
+let NWEV=null;
+const nwEvLoad=()=>factJSON('events').then(j=>{if(!Array.isArray(j?.list))return;NWEV=j;if(!$('npn').hidden)nwDraw();nbUpd()}).catch(()=>{});
+function nwEvents(){
+ if(!NWEV||!NAT)return [];const today=planToday(),I=nwSt().i||{},w=nwW(),L=[],ll=t=>[+t.ll[0],+t.ll[1]],ok=q=>q&&RH.inKorea(q[0],q[1]);
+ const mine=PRO?.home?.[w]?townSg(PRO.home[w]):[],you=homeTowns().find(([x])=>x!==w)?.[1]||[],P=[];
+ if(mine.length)P.push(['사는 곳',ll(mine[0])]);if(you.length)P.push([nm(peerOf())||'상대',ll(you[0])]);
+ if(mine.length&&you.length){const a=ll(mine[0]),b=ll(you[0]);P.push(['둘의 가운데',[(a[0]+b[0])/2,(a[1]+b[1])/2]])}else if(!mine.length&&typeof dHere==='function'){try{const h=dHere(),q=h?.ll||h;if(Array.isArray(q))P.push(['고른 동네',q])}catch{}}
+ const at=P.filter(x=>ok(x[1]));if(!at.length)return [];
+ const like={},no={};for(const [k,v] of Object.entries(I))if(k.startsWith('e-')&&v?.k){if(v.w==='y')like[v.k]=1;if(v.w==='n')no[v.k]=(no[v.k]||0)+1}
+ for(const x of NWEV.list){
+  const [n,t,la,ln,a,b,addr,kind]=x.r,id='e-'+n,s=I[id]||{},on=s.w==='y'||s.w==='n'||!!s.done;if(b<today)continue;
+  const long=News.gap(a,b)>120;if(!on&&(long||News.gap(today,a)>14||(no[kind]||0)>=2))continue;
+  const D=at.map(q=>[q[0],crowKm(q[1],[la,ln])]).sort((p,q)=>p[1]-q[1])[0];if(!on&&D[1]>20)continue;
+  const m=x.more||{},km=Math.max(1,Math.round(D[1])),chg=x.chg&&x.chg[0]>=News.plus(today,-7)&&s.w==='y'?'날짜가 바뀌었어요. 전에는 '+x.chg.slice(1).map(v=>+v.slice(5,7)+'월 '+ +v.slice(8)+'일').join('부터 ')+'까지였어요':'';
+  L.push({id,n:t,vt:kind||'행사',kind,place:addr.split(' ').slice(0,2).join(' ').replace(/특별자치도|특별자치시|특별시|광역시|통합특별시/,''),near:D[0]+(D[0]==='둘의 가운데'?'에서 ':'에서 ')+km+'km',why:chg||[(m.fee||'').split(' · ')[0].slice(0,24),(m.time||'').split(' · ')[0].slice(0,20)].filter(Boolean).join(' · '),
+   steps:[{k:'날짜',a,b,t:'ev'}],rank:D[1]/20-(like[kind]?.6:0)+(no[kind]?.6:0)-(News.gap(today,b)<=7?.3:0),info:[['장소',m.place||addr],['시간',m.time],['요금',m.fee]].filter(r=>r[1]),todo:[],docs:[],care:[],note:'',
+   go:m.home?['공식 누리집 보기',m.home]:['지도에서 보기','https://map.kakao.com/link/map/'+encodeURIComponent(t.replace(/[,/]/g,' '))+','+la+','+ln],src:'한국관광공사 '+(+NWEV.asOf.slice(5,7))+'월 '+(+NWEV.asOf.slice(8))+'일 자료. 가기 전에 한 번 더 확인하세요'})
+ }
+ return L
+}
 function nwFeed(){
  let A=[];try{A=nbItems().filter(x=>x.k!=='pend')}catch{}
  const on=x=>({...x,fresh:true}),home=A.filter(x=>!x.u).map(on),us=[...likeNews(),...pairNews(),...A.filter(x=>x.u)].map(on);
  const due=gdNotice();if(due)home.unshift({...on(due),top:true});const soon=ourDates.notice();if(soon)us.unshift(on(soon));
- let apts=[];try{apts=nwApts()}catch{}
+ let apts=[],evs=[];try{apts=nwApts()}catch{}try{evs=nwEvents()}catch{}
  if(myBasics.needs())home.push(on({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'}));
- return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us,apts,more:nwMore()}
+ return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us,apts,evs,more:nwMore()}
 }
 let NWK='gain',NWALL=false,NWSET=false,NWPICK='',NWUNDO=null,NWSEEN=new Set(),NWGOV={n:0,at:'',fresh:[]};
 // 정부·동네 혜택 한 줄을 알림창 혜택으로. 챙기는 것은 그때의 내용을 함께 적어 두어(g) 파일을 받기 전에도 보이고, 바뀐 것을 알 수 있다.
@@ -10160,12 +10184,12 @@ function nwMore(){
  const I=nwSt().i||{},mine=Object.entries(I).filter(([k,v])=>k.startsWith('g-')&&v?.g&&(v.w||v.done)).map(([,v])=>nwRowOf(v.g.r,v.g.sd,{ask:v.g.ask,end:v.g.end,asOf:v.g.at,chg:v.chg||null,gone:!!v.gone,papers:v.g.papers,how:v.g.how})),has=new Set(mine.map(x=>x.id));
  return [...mine,...NWGOV.fresh.filter(x=>!has.has(x.id))]
 }
-const nwItem=id=>id.startsWith('a-')?nwApts().find(x=>x.id===id)||null:News.byId(id)||nwMore().find(x=>x.id===id)||NWOPEN.get(id)||null;
+const nwItem=id=>id.startsWith('e-')?nwEvents().find(x=>x.id===id)||null:id.startsWith('a-')?nwApts().find(x=>x.id===id)||null:News.byId(id)||nwMore().find(x=>x.id===id)||NWOPEN.get(id)||null;
 const NWOPEN=new Map();
 // 고른 것을 적는다. y 관심 있어요, n 관심 없어요, done 완료했어요, undo 완료 되돌리기, 빈 값 고르기 전
 function nwMark(id,x,v){
  const s=nwSt().i?.[id]||{},at=Date.now();
- if(x.steps){nwPut(id,v==='ap'?{ap:1}:v==='ap0'?{ap:0}:v==='done'?{done:at}:v==='undo'?{done:0}:{w:v||'-',at,seen:News.trKey(x,{...s,w:v},planToday())});return}
+ if(x.steps){nwPut(id,{...(x.kind?{k:x.kind}:{}),...(v==='ap'?{ap:1}:v==='ap0'?{ap:0}:v==='done'?{done:at}:v==='undo'?{done:0}:{w:v||'-',at,seen:News.trKey(x,{...s,w:v},planToday())})});return}
  nwPut(id,{...(x.gov&&!s.g?{g:{r:x.row.slice(0,13),sd:x.sd,ask:x.left,end:x.due,at:x.at,papers:x.docs,how:x.how}}:{}),...(v==='done'?{done:at}:v==='undo'?{done:0}:{w:v,at,seen:News.keyOf(News.own(x,nwPerson(nwW()),planToday()),{...s,w:v},planToday())})})
 }
 let nbLate=0;
@@ -10184,7 +10208,7 @@ function nwSeen(){
  if(NWSEEN.has('home')){const L=nwApts(),i={...(x.i||v.i)},live=new Set(L.map(r=>r.id));for(const k of Object.keys(i))if(k.startsWith('a-')&&!live.has(k)&&APPLYAT&&!D.some(q=>'a-'+q.id===k))delete i[k];for(const r of News.tracks({i},L,today).on)if(r.fresh)i[r.x.id]={...i[r.x.id],seen:r.key};x.i=i;ch=true}
  if(ch)store.set('hc-news',{...v,...x});
  if(NBCUR){const o=store.get('hc-nb',null)||{},h=NWSEEN.has('home'),u=NWSEEN.has('us');if(h||u)store.set('hc-nb',{...NBCUR,at:u?NBCUR.at:o.at||0,oh:u?NBCUR.oh:o.oh||[],tr:h?NBCUR.tr:o.tr||{}})}
- if(NWSEEN.has('us')){if(me&&pairOn()){store.set(plNewKey(),Date.now());store.set(lkNewKey(),Date.now())}ourDates.seen()}
+ if(NWSEEN.has('us')){const v=nwSt(),i={...v.i},L=nwEvents();for(const k of Object.keys(i))if(k.startsWith('e-')&&NWEV&&!NWEV.list.some(q=>'e-'+q.r[0]===k&&q.r[5]>=today)&&!i[k].k)delete i[k];for(const r of News.tracks({i},L,today,3).on)if(r.fresh)i[r.x.id]={...i[r.x.id],seen:r.key};if(L.length)store.set('hc-news',{...v,i});if(me&&pairOn()){store.set(plNewKey(),Date.now());store.set(lkNewKey(),Date.now())}ourDates.seen()}
  NWSEEN.clear()
 }
 // 정부와 동네 혜택: 몇 개인지 세고, 새로 생긴 것과 챙기는 것의 바뀐 점을 찾는다. 나이와 사는 곳은 보내지 않고, 파일을 통째로 받아 기기 안에서 고른다.
@@ -10215,7 +10239,7 @@ async function nwGov(){
 }
 // 앱을 열고 잠시 뒤, 작은 소식 파일만 먼저 본다. 내 지역에 새것이 있거나 챙기는 것이 있을 때만 큰 파일을 받는다.
 setTimeout(async()=>{try{
- if(!PRO||!News)return;const I=nwSt().i||{},keep=Object.entries(I).some(([k,v])=>k.startsWith('g-')&&v?.w==='y'&&!v.done);
+ if(!PRO||!News)return;nwEvLoad();const I=nwSt().i||{},keep=Object.entries(I).some(([k,v])=>k.startsWith('g-')&&v?.w==='y'&&!v.done);
  if(!keep){const P=await nwLoad(),n=await P.load('news'),sd=nwTown()?.sd;if(!Array.isArray(n)||!n.some(x=>x?.[1]==='n'&&(!x[2]||x[2]===sd)&&!I['g-'+x[3]]))return}
  await nwGov()
 }catch{}},7000);
@@ -10230,11 +10254,11 @@ function nwAptOpen(id){
   host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset;
    if(c.nwgo){close();setTimeout(()=>openListedNotice(c.nwgo),60)}
    else if(c.nwck){const L=nwSt().i?.[id]?.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
-   else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:'접수일과 발표일에 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',ap:'당첨 발표일에 알려 드릴게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
+   else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:x.info?'시작하는 날과 끝나기 전에 알려 드릴게요.':'접수일과 발표일에 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',ap:'당첨 발표일에 알려 드릴게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
   })})
 }
 function nwOpen(id){
- if(id.startsWith('a-')){nwAptOpen(id);return}
+ if(/^[ae]-/.test(id)){nwAptOpen(id);return}
  let x=nwItem(id);if(!x)return;News.style(document);
  let f=store.get('hc-pen',{})||{};const year=planToday().slice(0,4);if(f.y!==year)f={y:year};f={...f,fix:'',where:false};
  const other=()=>{const o=soloOn()?null:crew().find(w=>w!==nwW());return o&&(pairOn()||PRO?.inc?.[o]!=null)?{n:o,v:seeW(o)?News.judge(x,nwPerson(o)).v:''}:null};
@@ -10259,7 +10283,7 @@ function nwOpen(id){
  })
 }
 function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn');News.style(document);NWSEEN.clear();
-  {const F=nwFeed(),off=F.st.off||[],c={gain:News.gains(F.me,F.st,F.today,F.more).on.some(r=>r.fresh),home:F.home.some(r=>r.fresh)||News.tracks(F.st,F.apts,F.today).on.some(r=>r.fresh),us:F.us.some(r=>r.fresh)};NWK=['gain','home','us'].find(k=>c[k]&&!off.includes(k))||'gain'}
+  {const F=nwFeed(),off=F.st.off||[],c={gain:News.gains(F.me,F.st,F.today,F.more).on.some(r=>r.fresh),home:F.home.some(r=>r.fresh)||News.tracks(F.st,F.apts,F.today).on.some(r=>r.fresh),us:F.us.some(r=>r.fresh)||News.tracks(F.st,F.evs,F.today,3).on.some(r=>r.fresh)};NWK=['gain','home','us'].find(k=>c[k]&&!off.includes(k))||'gain'}
   n._reviewed=JSON.stringify([surveyOwner(),q||null]);
   n.innerHTML=(q?`<b style="font-size:15px">${esc(q.by||'짝꿍')} 님이 내 정보를 대신 입력했어요</b><p style="margin:6px 0 10px;color:var(--sub);font-size:13px">승인해야 적용돼요</p>${PQF.filter(([k])=>q.v[k]!=null&&q.v[k]!=='').map(([k,l,u])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px"><span style="color:var(--sub);flex:none">${l}</span><b style="text-align:right;word-break:keep-all">${esc(typeof q.v[k]==='number'?kr(q.v[k])+'원':k==='join'?String(q.v[k]).replace(/-/g,'.'):String(q.v[k])+u)}</b></div>`).join('')}<div style="display:flex;gap:8px;margin:12px 0 14px"><button class="sbtn" data-pqa="0" style="flex:1;background:var(--soft);color:var(--ink)">거절</button><button class="sbtn" data-pqa="1" style="flex:2">승인</button></div>`:'')
    +'<div class="nwP"></div>';nwDraw();nwGov();
