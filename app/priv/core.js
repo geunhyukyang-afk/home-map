@@ -1591,10 +1591,11 @@ document.addEventListener('input',e=>{
   insPersist()
 });
 document.addEventListener('change',e=>{if(e.target.id==='insFile'){insAddFiles(e.target.files);e.target.value=''}});
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const del=e.target.closest?.('#insList [data-insdel]');
-  if(del&&INSD.draft){const i=+del.closest('.insP').dataset.i;INSD.draft.splice(i,1);insPaint();insPersist();return}
-  if(e.target.closest?.('[data-insclear]')){const w=iAm();INSD.draft=JSON.parse(JSON.stringify(w?insPols(w):[]));INSD.text='';INSD.status='';INSD.fresh=false;const ta=document.getElementById('insText');if(ta)ta.value='';try{store.set(INS_DRAFT_KEY,null)}catch(err){}insPaint();return}
+  if(del&&INSD.draft){const i=+del.closest('.insP').dataset.i,L=INSD.draft,[gone]=L.splice(i,1);INSD.gone={L,i,gone};insPaint();insPersist();toast('목록에서 뺐어요',['되돌리기','data-insback']);return}
+  if(e.target.closest?.('[data-insback]')){const g=INSD.gone;INSD.gone=null;$('toast').classList.remove('on');if(g&&INSD.draft===g.L){g.L.splice(g.i,0,g.gone);insPaint();insPersist()}return}
+  if(e.target.closest?.('[data-insclear]')){if(!await window.X_ask('정리한 목록을 비울까요?\n붙여 넣은 글과 고친 내용이 지워져요. 이미 저장한 보험은 그대로예요.','비우기'))return;const w=iAm();INSD.draft=JSON.parse(JSON.stringify(w?insPols(w):[]));INSD.text='';INSD.status='';INSD.fresh=false;const ta=document.getElementById('insText');if(ta)ta.value='';try{store.set(INS_DRAFT_KEY,null)}catch(err){}insPaint();return}
   if(e.target.closest?.('[data-inssave]'))insSave()
 });
 async function insSave(){
@@ -5241,7 +5242,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.828';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.829';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
