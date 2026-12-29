@@ -6,12 +6,12 @@ const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const html = R('index.html'), sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), sp = R('shop-photos.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.764 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.765 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.764\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.765\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.764'"));
+  A.ok(pc.includes("const BUILD='v105.765'"));
 });
 
 test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모든 스크립트를 defer로 나란히 받는다', () => {
@@ -59,8 +59,8 @@ test('데이트 카드: 왼쪽 기준선·줄간격을 가지런히, ∨ 화살�
   const css = cut(html, '<style id="gaboni-748">', '</style>');
   A.ok(css.includes('#dRank .rkI>button{align-items:center!important}'), '화살표를 글 블록 가운데에');
   A.ok(css.includes('#dRank .rkI .rkT strong{') && css.includes('#dRank .rkI .rkT small{') && css.includes('#dRank .rkI .rkT .srL{'), '제목·종류·점수 줄을 같은 기준선·줄간격으로');
-  A.ok(css.includes('body.arrive :is(#p-apt,#p-week,#p-us,#p-cal,#p-all,#p-ben){animation:hcViewIn'), '탭 전환은 짧게 이어지게');
-  A.ok(css.includes('body.mapView #p-apt .mapResults{animation:hcMapIn') && css.includes('hcSheetUp'), '전체 지도 펼침도 끊기지 않고 부드럽게');
+  A.ok(html.includes('const hcGo=window.hcGo=') && !/animation:hcViewIn/.test(html), '탭 전환은 새 화면이 처음 그려질 때 한 번만');
+  A.ok(!/animation:(hcMapIn|hcSheetUp)/.test(html) && html.includes("s.animate([{translate:'0 24px'},{translate:'0 0'}]"), '전체 지도는 다시 그려도 등장 움직임을 되풀이하지 않는다');
   A.ok(css.includes('#houseCanvas,#hMapMini,#dMapMini,.rhMapArea{transition:none!important}'), '지도 크기를 늘리는 애니메이션은 두지 않는다');
 });
 
