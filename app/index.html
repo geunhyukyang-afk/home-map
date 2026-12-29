@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.757.7a41c0e95d2b">
+<meta name="hc-release" content="v105.758.8b2f4628539e">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=fetch(s).then(r=>r.ok?r.text():null).catch(()=>null);</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -880,6 +880,22 @@ details.myd{margin:0;padding:0;border:0}.myl>details.myd+*,.myl>*+details.myd{bo
 #p-apt .dActs{margin:2px 0 8px}
 #p-apt .dMore{margin-top:16px;border-top:1px solid var(--line,#ECE9E6);padding-top:10px}
 #p-apt .dMore>summary{font-size:14px;font-weight:700;color:#667085;padding:8px 0;cursor:pointer}
+/* 지도 핀: 이름표, 번호, 점. 이름표는 자리의 바로 위에 꼬리를 대고 선다 */
+.rhNPin{--dx:0px}
+.rhNPin.rhNPin.dot i{width:12px;height:12px;margin:8px;font-size:0;color:transparent;overflow:hidden;border-width:2px}
+.rhNPin.rhNPin .rhNPinLab{display:flex;align-items:center;gap:5px;width:max-content;max-width:176px;height:30px;padding:0 9px;box-sizing:border-box;border-radius:15px;background:#fff;color:#243048;box-shadow:0 1px 2px rgba(36,48,72,.18),0 3px 10px rgba(36,48,72,.2);visibility:hidden;overflow:visible;left:50%;bottom:auto;top:-19px;transform:translateX(calc(-50% + var(--dx)));transition:none}
+.rhNPin .rhNPinLab::after{content:"";position:absolute;left:calc(50% - var(--dx));bottom:-4px;width:9px;height:9px;margin-left:-4.5px;background:inherit;transform:rotate(45deg);border-radius:0 0 2px 0}
+.rhNPin.rhNPin.low .rhNPinLab{top:17px;bottom:auto}.rhNPin.low .rhNPinLab::after{bottom:auto;top:-4px}
+.rhNPinLab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rhNPinLab u{flex:none;display:grid;place-items:center;min-width:17px;height:17px;margin-left:-3px;border-radius:9px;background:#243048;color:#fff;font-size:11px;font-weight:800;text-decoration:none}
+.rhNPinLab u.st{background:#C8421E}
+.rhNPinLab em{flex:none;font-style:normal;font-weight:800;color:#B93C1B}
+.rhNPin.tg .rhNPinLab{visibility:visible}
+.rhNPin.rhNPin.tg i{width:8px;height:8px;margin:10px;font-size:0;color:transparent;overflow:hidden;border-width:1.5px;background:var(--fc,#C9431F);box-shadow:none}
+.rhNPin.rhNPin.sel,.rhNPin.rhNPin:active{transform:translate(-50%,-50%)}
+.rhNPin.rhNPin.sel .rhNPinLab{background:#243048;color:#fff}.rhNPin.sel .rhNPinLab em{color:#FFC9B8}.rhNPin.sel .rhNPinLab u{background:#fff;color:#243048}
+.rhNPin.rhNPin.mini{position:relative;display:block;transform:none!important}
+#p-apt .dMiniHere{width:14px;height:14px;background:#2563EB;border-width:3px;box-sizing:content-box}
 </style>
 <style>
 #gate{--green:#006457;font-size:15px;color:#183236;gap:14px;line-height:1.6;padding-inline:20px}
@@ -5837,7 +5853,6 @@ html[data-design] body.rhTalk #p-apt[hidden]{display:none}
 .rhNPin.sel i{box-shadow:0 0 0 3px rgba(201,67,31,.24),0 3px 8px rgba(36,48,72,.4)}
 .rhNPin.visited.sel i{box-shadow:0 0 0 3px rgba(18,161,80,.26),0 3px 8px rgba(11,122,75,.4)}
 .rhNPinLab{display:none;position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;padding:5px 9px;border-radius:9px;background:#fff;box-shadow:0 4px 12px rgba(36,48,72,.24);font-size:12px;font-weight:800;color:#243048;letter-spacing:-.02em;pointer-events:none}
-.rhNPin.sel .rhNPinLab{display:block}
 .rhNPin.low .rhNPinLab{bottom:auto;top:calc(100% + 5px)}
 .rhNearHead{display:flex;align-items:baseline;gap:4px;padding:2px 0 8px;font-size:12.5px;font-weight:400;color:#64748B;white-space:nowrap;overflow:hidden}
 .rhNearHead b{flex:1;min-width:0;font-size:14px;font-weight:800;color:#243048;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
