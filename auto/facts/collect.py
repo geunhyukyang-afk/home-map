@@ -342,7 +342,7 @@ class Run:
         shrunk(old.get('large'),len(far))
         replace('near',dict(tiles,big=far))
         if any(len(kinds[k])<1 for k in 'fcnb'):raise ValueError(f'shop classes changed {kinds}')
-        lived=life.rows(tastes,good,walk.regions(Path('app')));homes=sum(map(len,lived.values()));shrunk(old.get('homes'),homes);replace('life',lived)
+        lived=life.rows(tastes,good,walk.regions(Path('app'),walk.EVERY));homes=sum(map(len,lived.values()));shrunk(old.get('homes'),homes);replace('life',lived)
         print('생활',homes,{k:dict(v.most_common(12)) for k,v in kinds.items()},life.spread(lived))
         self.done('near',edition=edition,life=life.RULE,homes=homes,areas=self.areas(),rule=near.RULE,asOf=self.day,count=dict(count),large=len(far),left=dict(left),
             source='건강보험심사평가원 병의원 및 약국 현황, 소상공인시장진흥공단 상가(상권)정보, 국토교통부 버스정류장 위치정보, 전국도시공원정보표준데이터, 행정안전부 대규모점포',

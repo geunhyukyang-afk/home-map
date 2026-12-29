@@ -6,7 +6,7 @@ from collections import Counter,defaultdict
 if __package__:from .spots import metres
 else:from spots import metres
 
-RULE=1
+RULE=2
 CELL=.005        # degrees, about 500 m
 EAT,NIGHT=300,150  # metres: a few minutes on foot, and near enough to be heard
 FAR=1500         # nothing further is written down

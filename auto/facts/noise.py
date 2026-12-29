@@ -5,8 +5,8 @@ usage: noise.py extract.osm.pbf [app folder]"""
 import json,math,re,sys
 from collections import defaultdict
 from pathlib import Path
-if __package__:from .walk import metres,regions
-else:from walk import metres,regions
+if __package__:from .walk import EVERY,metres,regions
+else:from walk import EVERY,metres,regions
 
 CELL=.005
 LANE=3.3                 # metres, to get from the middle of a road to its edge
@@ -87,7 +87,7 @@ def around(p,L,air):
     return [f(fast),f(road[0]) if road else 0,road[1] if road else 0,f(rail),under(p,air)]
 
 def main(pbf,app=Path('app')):
-    parts=regions(app);cells={(math.floor(p[0]/.02),math.floor(p[1]/.02)) for v in parts.values() for p in v}
+    parts=regions(app,EVERY);cells={(math.floor(p[0]/.02),math.floor(p[1]/.02)) for v in parts.values() for p in v}
     wide={(a+i,b+j) for a,b in cells for i in(-1,0,1) for j in(-1,0,1)}
     L,air=read(pbf,lambda p:(math.floor(p[0]/.02),math.floor(p[1]/.02)) in wide)
     out={n:{f'{p[0]},{p[1]}':around(p,L,air) for p in sorted(at)} for n,at in parts.items()}
