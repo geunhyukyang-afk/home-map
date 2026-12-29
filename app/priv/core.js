@@ -2365,6 +2365,7 @@ function setupHTML(det='',wish=false){
   row('calc','소득과 모은 돈',money,'data-myed="s0"')+
   fold('my-book','box','청약통장',acctTxt,bookBody(w))+
   row('book','신용점수',credit==='선택'?'':credit,'data-credit')+
+  row('shield','군 복무',milLabel(),'data-mil')+
   fold('my-ins','shield','내 보험',insTxt,insBody)+
   fold('my-compare','calc','가계부 · 목표 · 대출',life.length?life.join(' · ')+' 입력':'',lifeBody)+
   row('route','찾는 집 조건',L.join(' · '),'data-aff="1"')+
@@ -5239,7 +5240,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.817';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.818';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10075,10 +10076,29 @@ const nwSt=()=>{const v=store.get('hc-news',{});return v&&typeof v==='object'&&!
 const nwPut=(id,x)=>{const v=nwSt();store.set('hc-news',{...v,i:{...v.i,[id]:{...v.i?.[id],...x}}})};
 // 입사한 날과 그때 나이, 월세로 사는지. 생년월일이나 입사한 날이 없으면 나이는 모르는 것으로 둔다.
 function nwWork(w){const p=PRO||{},b=p.birth?.[w]||'',j=p.join?.[w]||'',d=/^\d{4}-\d{2}-\d{2}$/,l=p.live?.[w]||'';return {join:d.test(j)?j:'',hire:d.test(b)&&d.test(j)?+j.slice(0,4)-+b.slice(0,4)-(j.slice(5)<b.slice(5)?1:0):null,rent:l?l==='월세':null}}
+// 군 복무: 나만 보는 자리(hc-news)에 둔다. {a 입대, b 전역, r 계급} 또는 {no:1}. 상대에게 보내지 않는다.
+const MILR=[['병',['이병','일병','상병','병장']],['부사관',['하사','중사','상사','원사']],['준사관',['준위']],['장교',['소위','중위','대위','소령','중령','대령','장군']],['그 밖',['사회복무요원','의무경찰, 의무소방원']]];
+const milGet=()=>{const m=nwSt().mil;return m&&typeof m==='object'&&(m.no||/^\d{4}-\d\d-\d\d$/.test(m.a||'')&&m.b>=m.a)?m:null};
+const milDur=m=>{const d=new Date(m.a+'T00:00Z'),e=new Date(Date.parse(m.b+'T00:00Z')+864e5);let n=(e.getUTCFullYear()-d.getUTCFullYear())*12+e.getUTCMonth()-d.getUTCMonth()-(e.getUTCDate()<d.getUTCDate()?1:0);return [Math.floor(n/12),n%12]};
+const milSay=m=>{const [y,n]=milDur(m);return [y?y+'년':'',n?n+'개월':''].filter(Boolean).join(' ')||'한 달 안'};
+// 장교, 준사관, 부사관으로 복무한 햇수. 병사이거나 계급을 안 적었으면 0
+const milVet=()=>{const m=milGet();return m&&!m.no&&MILR.slice(1,4).some(g=>g[1].includes(m.r))?milDur(m)[0]:0};
+const milLabel=()=>{const m=milGet();return !m?'':m.no?'안 했어요':milSay(m)+(m.r?' · '+m.r:'')};
+function milOpen(done){
+ document.querySelector('dialog.milDlg')?.remove();
+ const m=milGet()||{},d=document.createElement('dialog'),today=planToday();d.className='creditDlg milDlg';d.setAttribute('aria-labelledby','milHead');
+ d.innerHTML='<form autocomplete="off"><h2 id="milHead">군 복무</h2><p class="nt">청년 혜택의 나이에서 복무 기간을 빼 드려요. 나만 볼 수 있어요.</p><fieldset><label>입대한 날<input type="date" name="a" max="'+today+'" value="'+esc(m.a||'')+'"></label><label>전역한 날<input type="date" name="b" max="'+today+'" value="'+esc(m.b||'')+'"></label></fieldset><label>전역한 계급 (선택)<select name="r"><option value="">고르기</option>'+MILR.map(([g,L])=>'<optgroup label="'+g+'">'+L.map(x=>'<option'+(m.r===x?' selected':'')+'>'+x+'</option>').join('')+'</optgroup>').join('')+'</select></label><p class="nt" data-milout role="status"></p><p class="creditErr" role="alert" hidden></p><div class="creditEnd"><button type="button" class="sbtn creditNo" data-milx>취소</button><button class="sbtn">저장</button></div>'+(milGet()?'<button type="button" class="link" data-mildel>적은 것 지우기</button>':'')+'</form>';
+ const f=d.querySelector('form'),err=d.querySelector('.creditErr'),put=(v,say)=>{const o={...nwSt()};if(v)o.mil=v;else delete o.mil;store.set('hc-news',o);d.close();toast(say);nbUpd();if(done)done();else if(tab==='us'&&!editPro)renderUs()};
+ const show=()=>{const a=f.a.value,b=f.b.value,r=f.r.value;err.hidden=true;d.querySelector('[data-milout]').textContent=a&&b&&b>=a?milSay({a,b})+' 복무했어요.'+(milDur({a,b})[0]>=5&&!r?' 계급도 고르면 받을 수 있는 지원을 찾아 드려요.':''):''};
+ f.addEventListener('input',show);show();
+ f.addEventListener('submit',e=>{e.preventDefault();const a=f.a.value,b=f.b.value;if(!a||!b||b<a||b>today){err.textContent=!a||!b?'입대한 날과 전역한 날을 모두 골라 주세요.':'전역한 날을 다시 확인해 주세요.';err.hidden=false;return}put({a,b,...(f.r.value?{r:f.r.value}:{})},'저장했어요')});
+ d.addEventListener('click',e=>{if(e.target.closest('[data-milx]'))d.close();else if(e.target.closest('[data-mildel]'))put(null,'지웠어요')});
+ d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()
+}
 // 적어 둔 것만 쓴다. 비어 있으면 null이라 "해당돼요"라고 하지 않는다.
 function nwPerson(w){
  const p=PRO||{},inc=p.inc?.[w],f=firstSt(),h=holdSt(),own=!!p.own;
- return {age:PRO?age(w):null,inc:noJob(w)?0:inc==null||inc===''||!Number.isFinite(+inc)?null:+inc,first:own?false:f==='y'?true:f==='n'?false:null,noHome:own||h==='keep'||h==='sell'?false:h==='none'||f==='y'?true:null,sme:!!p.money?.sme?.[w],...nwWork(w)}
+ return {age:PRO?age(w):null,inc:noJob(w)?0:inc==null||inc===''||!Number.isFinite(+inc)?null:+inc,first:own?false:f==='y'?true:f==='n'?false:null,noHome:own||h==='keep'||h==='sell'?false:h==='none'||f==='y'?true:null,sme:!!p.money?.sme?.[w],...nwWork(w),birth:p.birth?.[w]||'',today:planToday(),...(w===nwW()?{mil:milGet(),prev:nwSt().sme||'',vet:milVet()}:{})}
 }
 const nwW=()=>iAm()||soloPerson()||WHO[0];
 // 내 조건에 맞고 이레 안에 열리거나 끝나는 청약. 자격은 공고 자료(elig)로만 보고, 공고에서 더 볼 것이 있으면 "해당돼요"라고 하지 않는다.
@@ -10178,14 +10198,17 @@ function nwOpen(id){
   // 정부 혜택은 서류와 신청 방법을 열 때 받는다.
   if(x.gov&&!x.docs.length)nwLoad().then(P=>P.load('more/'+(x.sd||'정부'))).then(M=>{const m=M?.[id.slice(2)];if(!m)return;const o={papers:m[0],how:m[1]};x.docs=m[0];x.noDocs=!m[0].length;x.how=m[1];NWOPEN.set(id,x);const g=nwSt().i?.[id]?.g;if(g)nwPut(id,{g:{...g,...o}});if(d.isConnected)draw()}).catch(()=>{});
   const host=d.querySelector('.nwHost'),draw=()=>{const y=d.scrollTop,open=[...host.querySelectorAll('details[open][data-k]')].map(e=>e.dataset.k);host.innerHTML=html();for(const k of open){const e=host.querySelector('details[data-k="'+k+'"]');if(e)e.open=true}d.scrollTop=y},save=async p=>{f.fix='';if(!PRO){close();const b=document.createElement('button');b.hidden=true;b.setAttribute('data-start-home','');document.body.append(b);b.click();b.remove();return}await saveLife(p);if(d.isConnected){draw();nbUpd()}};
+  const nwPrev=v=>{store.set('hc-news',{...nwSt(),sme:v});f.fix='';draw();nbUpd()};
   host.addEventListener('input',e=>{e.stopPropagation();const k=e.target.dataset.nwf;if(!k)return;f[k]=e.target.value;store.set('hc-pen',{...f,fix:undefined,where:undefined});const p=News.pensionParts(nwPerson(nwW()),f),g=host.querySelector('.nwRange');for(const e of host.querySelectorAll('[data-nwo]')){const w=e.dataset.nwo,a=w==='where'&&e.querySelector('.nwLink'),o=w==='where'&&!!e.querySelector('details[open]');e.innerHTML=p[w];if(a)e.append(a);if(o)e.querySelector('details').open=true}if(g){g.max=p.room||10;if(k!=='add')g.value=p.add;g.setAttribute('aria-valuetext',p.add+'만 원');host.querySelector('.nwEnds span+span').textContent=p.room+'만 원'}});
-  host.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.nwask,v=e.target.elements.v.value.trim(),w=nwW();if(k==='birth'||k==='join'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>planToday())return toast(k==='birth'?'생년월일을 골라 주세요.':'입사한 날을 골라 주세요.');save({[k]:{[w]:v}})}else{const n=wholeManwon(v);if(!(n>=0))return toast('금액을 숫자로 입력해 주세요. 예: 4800');if(n>0&&n<1000)return toast('연봉은 1년 동안 받는 돈이에요. 예: 4800');save({inc:{[w]:n}})}});
+  host.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.nwask,v=e.target.elements.v.value.trim(),w=nwW();if(k==='prev'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>planToday())return toast('들어간 날을 골라 주세요.');nwPrev(v);return}if(k==='birth'||k==='join'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>planToday())return toast(k==='birth'?'생년월일을 골라 주세요.':'입사한 날을 골라 주세요.');save({[k]:{[w]:v}})}else{const n=wholeManwon(v);if(!(n>=0))return toast('금액을 숫자로 입력해 주세요. 예: 4800');if(n>0&&n<1000)return toast('연봉은 1년 동안 받는 돈이에요. 예: 4800');save({inc:{[w]:n}})}});
   host.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;const s=nwSt().i?.[id]||{},c=b.dataset;
    if(c.nwck){const L=s.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
    else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:'때맞춰 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
    else if('nwwhere' in c){f.where=!f.where;draw();if(f.where)host.querySelector('[data-nwo=where]').scrollIntoView({block:'nearest'});host.querySelector('[data-nwwhere]')?.focus({preventScroll:true})}
-   else if(c.nwfix){f.fix=f.fix===c.nwfix?'':c.nwfix;draw();host.querySelector('.nwAsk')?.scrollIntoView({block:'center'})}
+   else if(c.nwmil){if(c.nwmil==='no'){store.set('hc-news',{...nwSt(),mil:{no:1}});f.fix='';draw();nbUpd()}else milOpen(()=>{f.fix='';if(d.isConnected)draw()})}
+   else if(c.nwprev){if(c.nwprev==='n')nwPrev('n');else{f.fix='prevday';draw()}}
+   else if(c.nwfix){if(c.nwfix==='hire'&&milGet()==null&&nwPerson(nwW()).hire!=null){milOpen(()=>{if(d.isConnected)draw()});return}f.fix=f.fix===c.nwfix?'':c.nwfix;draw();host.querySelector('.nwAsk')?.scrollIntoView({block:'center'})}
    else if(c.nwans){const [k,v]=c.nwans.split(':');b.disabled=true;if(k==='live'){save({live:{[nwW()]:v||'월세 아님'}});return}save({money:k==='first'?{first:v==='y',firstSt:v}:v==='keep'?{hold:v,first:false,firstSt:'n'}:{hold:v}})}
   });
  })
@@ -12349,6 +12372,7 @@ function creditOpen(){
  document.body.append(d);d.showModal()
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-credit]'))creditOpen()});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-mil]'))milOpen()});
 // 내가 들은 말: 공식 자료가 없는 취향 항목을 집마다 내가 직접 표시한다. 이 기기에만 두고, 확인된 사실로 적지 않는다.
 // 켜 둔 취향 항목에 표시한 집은 내 추천에서만 뺀다(예산 안의 집과 지도에는 그대로 나온다).
 const heardGet=()=>{const v=store.get('hc-heard',{});return v&&typeof v==='object'?v:{}};
