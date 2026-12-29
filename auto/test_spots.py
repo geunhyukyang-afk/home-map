@@ -23,4 +23,13 @@ class Spots(unittest.TestCase):
         self.assertIn('ll',spots.settle(dict(sg='11680',jb='5',rg='서울 강남구 반송동',ll=[37.5,127.0],spot=1)))
         self.assertIn('ll',spots.settle(dict(sg='41590',jb='99',rg='화성 반송동',ll=[37.1,127.0])))
 
+    def test_a_match_a_little_far_off_and_neighbouring_lots_are_used_as_estimates(self):
+        e=spots.settle(dict(sg='41590',jb='5',rg='화성 반송동',ll=[37.1036,127.0]))
+        self.assertEqual((e['ll'],e['spot']),([37.1,127.0],2))
+        self.assertEqual(spots.settle(dict(e))['spot'],2)
+        e=spots.settle(dict(sg='41590',jb='5-7',rg='화성 반송동',ll=[37.1005,127.0]))
+        self.assertEqual((e['ll'],e['spot']),([37.1,127.0],2))
+        self.assertEqual(spots.settle(dict(e)),e)
+        self.assertNotIn('spot',spots.settle(dict(sg='41590',jb='5-7',rg='화성 반송동',ll=[37.2,127.0])))
+
 if __name__=='__main__':unittest.main()
