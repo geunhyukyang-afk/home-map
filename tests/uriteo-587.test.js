@@ -144,8 +144,8 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.ok(html.includes('function rhFeedTile(c){') && html.includes('data-rhfeedopen="'));
   A.ok(html.includes('function rhFeedOpen(id){') && html.includes('L.slice(at,n).map(rhPostHTML)'));
   // 순백 · 박스 테두리 없음 · 12px 미만 없음
-  A.ok(html.includes('.rhRec{background:#fff!important;color:#243048}'));
-  A.ok(html.includes('html[data-design] body.rhTalk #p-apt{background:#fff;color:#243048}'));
+  A.ok(html.includes('.rhRec{background:#fff!important;color:#1D1B1A}'));
+  A.ok(html.includes('html[data-design] body.rhTalk #p-apt{background:#fff;color:#1D1B1A}'));
   A.ok(html.includes('.rhPGrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;'));
   A.ok(html.includes('.rhRingC{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;'));
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
@@ -157,7 +157,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');
 });
 
-test('탈(脫)AI 디자인: 새 화면에 이모지·AI식 권유 문구·그라데이션 없음 · 회색 #667085', () => {
+test('탈(脫)AI 디자인: 새 화면에 이모지·AI식 권유 문구·그라데이션 없음 · 회색 #716B67', () => {
   const cssRaw = html.slice(html.indexOf('<style id="uriteo585">'), html.indexOf('</style>', html.indexOf('<style id="uriteo585">')));
   const css = cssRaw.replace(/\/\*[\s\S]*?\*\//g, '');
   A.ok(css.length > 500);
@@ -169,7 +169,7 @@ test('탈(脫)AI 디자인: 새 화면에 이모지·AI식 권유 문구·그라
     A.equal(home.includes(bad), false, 'AI식 문구: ' + bad);
     A.equal(cut('function rhRecTop(){', 'function rhNoteView()').includes(bad), false, '기록 머리 AI식 문구: ' + bad);
   }
-  for (const c of ['#243048', '#667085', '#C9431F', '#E8552F']) A.ok(css.includes(c), c);
+  for (const c of ['#1D1B1A', '#716B67', '#CF3419', '#CF3419']) A.ok(css.includes(c), c);
   A.ok(css.includes('font-size:32px') && css.includes('font-size:18px') && css.includes('font-size:15px') && css.includes('font-size:13px'), '글자 32/18/15/13');
 });
 

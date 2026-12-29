@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.779 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.780 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.779\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.780\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.779'"));
+  A.ok(html.includes("const BUILD='v105.780'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -49,7 +49,7 @@ test('내 동네 기준: 자동 지역은 두 직장 가운데, 예전에 사는
 test('지도: 이름 띠는 지도 밖에 따로 두고, 두 직장 가운데가 보이게 맞추며, 핀 번호가 겹치지 않는다', () => {
   const card = cut('function hMapCardHTML(title){', 'let HMINI=null;');
   A.ok(card.includes('class="dMapCap"') && card.includes('class="hMapSub"') && card.includes('class="hMapOut"'), '지도 아래 띠에 이름·기준·지도 밖 안내');
-  A.ok(card.includes('눌러서 크게 보기 ›'), '크게 보기 안내 유지');
+  A.ok(card.includes('크게 보기'), '크게 보기 안내 유지');
   A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapCap{position:static'), '띠는 지도 위에 겹치지 않고 아래에 둔다');
   A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapMini{position:relative'), '지도는 띠 위 칸을 차지한다');
   const mount = cut('function hMiniMount(){', 'window.X_hMini=');

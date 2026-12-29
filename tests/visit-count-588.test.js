@@ -219,8 +219,8 @@ test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피�
   // 가짜 날씨 0건: index.html은 날씨 문장을 RH에서만 받고 기본 날씨를 적어 두지 않는다
   for (const fake of ['맑았어', '흐렸어', '비가 왔어', '눈이 왔어']) A.equal(html.includes(fake), false, '지어낸 날씨 문구: ' + fake);
   // 스타일: 큰 문장 + 회색 보조 줄, 이모지·그라데이션 없음
-  A.ok(html.includes('.rhVHero{margin:0;font-size:18px;font-weight:800;line-height:1.45;color:#243048;word-break:keep-all}'));
-  A.ok(html.includes('.rhVFirst,.rhVAux{margin:4px 0 0;font-size:12px;line-height:17px;color:#667085;word-break:keep-all}'));
+  A.ok(html.includes('.rhVHero{margin:0;font-size:18px;font-weight:700;line-height:1.45;color:#1D1B1A;word-break:keep-all}'));
+  A.ok(html.includes('.rhVFirst,.rhVAux{margin:4px 0 0;font-size:12px;line-height:17px;color:#716B67;word-break:keep-all}'));
   A.ok(html.includes('html[data-design] body :is(main,dialog) .rhVHead .rhVHero:not(#_):not(#__):not(#___){font-size:18px!important;'), '상세 창 안에서도 큰 문장이 묻히지 않는다');
 });
 

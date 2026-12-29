@@ -74,7 +74,7 @@ test('실제 이동 시간: 도보·차량·대중교통 한 줄 칩 + 경로 �
 test('다녀간 곳: 주변 탐색 핀은 하트, 카드·상세에는 호감과 점수', () => {
   A.ok(html.includes('rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}'));
   A.ok(html.includes("(vis?' visited'+(bad?' no':''):'')") && html.includes("(vis?HEARTPIN:num||'')"));
-  A.ok(html.includes('.rhNPin.visited i svg,.recPin span svg{display:block;width:28px;height:28px;fill:#E5391F'));
+  A.ok(html.includes('.rhNPin.visited i svg,.recPin span svg{display:block;width:28px;height:28px;fill:#FF4F38'));
   A.equal(html.split('visTag(x)').length-1, 2); A.ok(html.includes('class="rhNVisited"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));
   A.ok(html.includes('function pinPack(') && !html.includes('hide.has(i)'), '겹치면 숨기지 않고 번호나 점으로 남긴다');
@@ -90,10 +90,10 @@ test('지도·카드 시원하게: 반경 원·핀·상단 알약을 가볍게, 
   );
   A.ok(html.includes('.rhNearList{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}'));
   A.ok(html.includes('.rhNName{display:block;margin-top:5px;font-size:16.5px;font-weight:700') && html.includes('line-height:1.45'));
-  A.ok(html.includes('.rhNAddr{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:#64748B;line-height:1.5'));
+  A.ok(html.includes('.rhNAddr{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:#716B67;line-height:1.5'));
   A.ok(html.includes('.rhRRText{margin:6px 0 0;font-size:14px;font-weight:400;color:#334155;line-height:1.55'));
-  A.ok(html.includes('.rhDMeta{margin:4px 0 0;font-size:13px;font-weight:400;color:#64748B;line-height:1.55}'));
-  A.ok(html.includes('.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #ECEAE8;font-size:13.5px;line-height:1.5}'));
+  A.ok(html.includes('.rhDMeta{margin:4px 0 0;font-size:13px;font-weight:400;color:#716B67;line-height:1.55}'));
+  A.ok(html.includes('.rhInfoR{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #EFEBE8;font-size:13.5px;line-height:1.5}'));
 });
 
 test('내 절세·혜택 슬림화: 접힌 내 조건 ▾ · 얇은 글자 탭(전체·절세·청약·주거) · 한 줄 요약 카드(눌러서 펼침)', () => {
@@ -109,7 +109,7 @@ test('내 절세·혜택 슬림화: 접힌 내 조건 ▾ · 얇은 글자 탭(�
   A.ok(html.includes('<div class=\"benMore\">') && html.includes('class=\"benWhy\"') && html.includes('<b>장점</b>') && html.includes('<b>주의</b>'), '장점·주의·계산 설명은 펼친 안에');
   A.ok(html.includes('const BENOPEN=new Set();') && html.includes('window.BENTOGLE'), '펼침 상태는 화면을 다시 그려도 유지');
   A.ok(html.includes('.benCond>summary{') && html.includes('.benIt>summary{display:grid') && html.includes('.benMore{') && html.includes('.benItName{font-size:16px;font-weight:700'));
-  A.ok(html.includes('.benItMax{font-size:13px;font-weight:400;color:#64748B;line-height:1.5'));
+  A.ok(html.includes('.benItMax{font-size:13px;font-weight:400;color:#716B67;line-height:1.5'));
   A.ok(html.includes('.benList{display:flex;flex-direction:column;gap:12px}') && html.includes('.benBody{display:flex;flex-direction:column;gap:12px'));
   A.ok(html.includes('해당 안 됨 ${no.length}건 보기') && html.includes('<p class=\"benDisc\">${esc(B.DISCLAIMER)}</p>'));
   A.ok(html.includes('연금저축 · IRP · ISA 나란히 비교'));

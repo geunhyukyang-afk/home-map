@@ -40,9 +40,9 @@ test('카테고리 칩: 전체가 먼저이고 맛집은 거르기 하나 · 데
   A.deepEqual(RH.nearSearchCodes('cafe'), ['CE7']);
   A.deepEqual(RH.nearSearchCodes('estate'), ['AG2']);
   A.deepEqual(RH.nearSearchCodes('nope'), []);
-  A.equal(RH.catColor('food'), '#E8552F');
+  A.equal(RH.catColor('food'), '#CF3419');
   A.equal(RH.catColor('cafe'), '#B45309');
-  A.equal(RH.catColor('estate'), '#243048');
+  A.equal(RH.catColor('estate'), '#1D1B1A');
   A.equal(RH.groupName('estate'), '중개사');
 });
 

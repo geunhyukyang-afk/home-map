@@ -53,16 +53,16 @@
 
   // ── 화면 ──
   const CSS = `
-html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-height:90dvh;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#243048;overflow:auto}
+html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-height:90dvh;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#1D1B1A;overflow:auto}
 .cfDlg .cfTop{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:56px;padding:0 6px;background:#fff}
 .cfDlg .cfBody{padding:4px 20px 20px;display:grid;gap:24px}
 .cfDlg fieldset{margin:0;padding:0;border:0;min-width:0}
 .cfDlg .cfTwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cfDlg .cfTwo>label{display:grid;gap:6px;min-width:0;align-content:start}
 .cfDlg .cfIn{display:flex;align-items:center;border-bottom:1px solid #CFC8C0}
-.cfDlg .cfIn:focus-within{border-bottom:2px solid #243048;margin-bottom:-1px}
+.cfDlg .cfIn:focus-within{border-bottom:2px solid #1D1B1A;margin-bottom:-1px}
 .cfDlg .cfPick{display:flex;flex-wrap:wrap;gap:8px}
-.cfDlg .cfRow{display:grid;gap:4px;padding:14px 0;border-top:1px solid #F5F4F2}
+.cfDlg .cfRow{display:grid;gap:4px;padding:14px 0;border-top:1px solid #F7F4F2}
 .cfDlg .cfNote{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .cfDlg .cfOut{padding:16px;border-radius:14px;background:#F7F5F2;display:grid;gap:12px}
 .cfDlg .cfOut>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
@@ -72,20 +72,20 @@ html[data-design] body dialog.cfDlg{width:min(430px,calc(100vw - 24px));max-heig
   // 앱 전체의 글자 크기 규칙보다 앞서도록 이름표를 겹친다.
   const Q = ':not(#_):not(#__):not(#___)', R = (sel, css) => sel.split(',').map(s => 'html body .cfDlg ' + s.trim() + Q).join(',') + '{' + css + '}\n';
   const STRONG =
-    R('h2', 'margin:0;font-size:17px!important;font-weight:700;text-align:center;color:#243048') +
-    R('h3, legend', 'margin:0 0 10px;padding:0;font-size:16px!important;line-height:1.4;font-weight:700;color:#243048') +
-    R('.cfBig', 'margin:0;font-size:24px!important;line-height:1.35;font-weight:800;color:#243048') +
+    R('h2', 'margin:0;font-size:17px!important;font-weight:700;text-align:center;color:#1D1B1A') +
+    R('h3, legend', 'margin:0 0 10px;padding:0;font-size:16px!important;line-height:1.4;font-weight:700;color:#1D1B1A') +
+    R('.cfBig', 'margin:0;font-size:24px!important;line-height:1.35;font-weight:700;color:#1D1B1A') +
     R('.cfRow span, .cfSub, .cfNote li, .cfOut small, label > span', 'margin:0;font-size:14px!important;line-height:1.5;font-weight:400;color:#5B6474') +
-    R('.cfRow b, .cfOut span, .cfOut b', 'font-size:16px!important;line-height:1.45;font-weight:700;color:#243048') +
-    R('.cfSrc', 'margin:0;font-size:13px!important;line-height:1.5;color:#667085') +
-    R('.cfErr', 'margin:0;font-size:14px!important;line-height:1.5;color:#B42318') +
-    R('.cfIn input', 'flex:1;width:100%;min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0!important;font-size:18px!important;font-weight:600;color:#243048!important') +
+    R('.cfRow b, .cfOut span, .cfOut b', 'font-size:16px!important;line-height:1.45;font-weight:700;color:#1D1B1A') +
+    R('.cfSrc', 'margin:0;font-size:13px!important;line-height:1.5;color:#716B67') +
+    R('.cfErr', 'margin:0;font-size:14px!important;line-height:1.5;color:#CF3419') +
+    R('.cfIn input', 'flex:1;width:100%;min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0!important;font-size:18px!important;font-weight:500;color:#1D1B1A!important') +
     R('.cfIn i', 'flex:none;font-style:normal;font-size:14px!important;color:#5B6474') +
-    R('.cfIc', 'width:44px;height:44px;min-height:44px;padding:0;border:0;background:none!important;box-shadow:none;color:#243048!important;font-size:22px!important;line-height:1') +
-    R('.cfPick button', 'min-height:44px;margin:0;padding:0 14px;border:1px solid #DDD7D0!important;border-radius:12px;background:#fff!important;box-shadow:none;color:#243048!important;font-size:15px!important;font-weight:500') +
-    R('.cfPick button[aria-pressed=true]', 'border-color:#243048!important;background:#243048!important;color:#fff!important;font-weight:600') +
-    R('.cfGo', 'width:100%;min-height:52px;margin:0;border:0;border-radius:14px;background:var(--primary,#E8552F)!important;color:#fff!important;font-size:17px!important;font-weight:700') +
-    R('.cfLink', 'justify-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none!important;box-shadow:none;color:#243048!important;font-size:15px!important;font-weight:600;text-decoration:underline;text-underline-offset:4px');
+    R('.cfIc', 'width:44px;height:44px;min-height:44px;padding:0;border:0;background:none!important;box-shadow:none;color:#1D1B1A!important;font-size:22px!important;line-height:1') +
+    R('.cfPick button', 'min-height:44px;margin:0;padding:0 14px;border:1px solid #DDD7D0!important;border-radius:12px;background:#fff!important;box-shadow:none;color:#1D1B1A!important;font-size:15px!important;font-weight:500') +
+    R('.cfPick button[aria-pressed=true]', 'border-color:#1D1B1A!important;background:#1D1B1A!important;color:#fff!important;font-weight:500') +
+    R('.cfGo', 'width:100%;min-height:52px;margin:0;border:0;border-radius:14px;background:var(--primary,#CF3419)!important;color:#fff!important;font-size:17px!important;font-weight:700') +
+    R('.cfLink', 'justify-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none!important;box-shadow:none;color:#1D1B1A!important;font-size:15px!important;font-weight:500;text-decoration:underline;text-underline-offset:4px');
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const field = (name, label, unit, val, hold) => `<label><span>${label}</span><div class="cfIn"><input name="${name}" inputmode="${unit === '%' ? 'decimal' : 'numeric'}" maxlength="9" autocomplete="off" value="${esc(val)}" placeholder="${hold || ''}" aria-label="${esc(label)} (${unit})"><i>${unit}</i></div></label>`;

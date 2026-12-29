@@ -105,12 +105,12 @@
       '<p class="dmBy"><a href="' + esc(searchUrl(name, word)) + '" target="_blank" rel="noopener noreferrer">유튜브에서 ' + (list?.length ? '더 ' : '') + '보기 ↗</a></p></section>';
   }
 
-  const CSS = '.dmRow{margin:32px 0 0}.dmH{margin:0 20px 8px;font-size:20px;font-weight:800;color:#243048}' +
+  const CSS = '.dmRow{margin:32px 0 0}.dmH{margin:0 20px 8px;font-size:20px;font-weight:700;color:#1D1B1A}' +
     '.dmRail{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none}.dmRail::-webkit-scrollbar{display:none}' +
-    '.dmCard{flex:none;width:240px;color:#243048;text-decoration:none}.dmCard[hidden]{display:none}.dmPic{display:block;height:180px;border-radius:14px;overflow:hidden;background:#EFEAE2}.dmPic img{display:block;width:100%;height:100%;object-fit:cover}.dmPic.whole{border-radius:0}.dmPic.whole img{object-fit:contain}' +
-    '.dmCard b,.dmClip b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:16px;font-weight:700;line-height:1.4;color:#243048;overflow-wrap:anywhere}' +
-    '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#667085}' +
-    '.dmBy{margin:8px 20px 0;font-size:13px;color:#667085}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
+    '.dmCard{flex:none;width:240px;color:#1D1B1A;text-decoration:none}.dmCard[hidden]{display:none}.dmPic{display:block;height:180px;border-radius:14px;overflow:hidden;background:#EFEAE2}.dmPic img{display:block;width:100%;height:100%;object-fit:cover}.dmPic.whole{border-radius:0}.dmPic.whole img{object-fit:contain}' +
+    '.dmCard b,.dmClip b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:16px;font-weight:700;line-height:1.4;color:#1D1B1A;overflow-wrap:anywhere}' +
+    '.dmClip{flex:none;width:280px}.dmClip>.siPlay,.dmClip>.siFrame{display:block;width:280px;height:200px;margin:0;padding:0;border:0;background:#000}.dmClip>.siPlay img{display:block;width:100%;height:100%;object-fit:contain}.dmClip small{display:block;margin-top:4px;font-size:13px;color:#716B67}' +
+    '.dmBy{margin:8px 20px 0;font-size:13px;color:#716B67}.dmBy a{display:inline-block;padding:12px 0;color:inherit}';
 
   return { places, match, mix, dayList, placesHTML, photo, gone, clips, readClips, clipsHTML, cellsNear, toPlace, mapUrl, CSS };
 });
