@@ -47,3 +47,11 @@ test('앱은 받아 둔 한 판으로 바로 열리고, 새 판은 다 받은 �
   // 하나라도 없으면 새 판을 받지 못하므로 목록의 파일은 모두 있어야 한다.
   for (const p of sw.match(/const shell=\[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1))) if (p !== './') A.ok(fs.existsSync(at(p)), p);
 });
+test('늦게 온 자료의 셈은 다 된 뒤 한 번에 바뀌고, 그사이 조건이 바뀌면 버린다', () => {
+  const vm = require('node:vm'), cut = (a, b) => core.slice(core.indexOf(a), core.indexOf(b, core.indexOf(a)));
+  const Q = [], c = vm.createContext({ window: {}, document: { addEventListener() {} }, PRO: {}, me: 'a', tab: 'us', AVW: 'list', v: 1, t: 0, n: 0, onDate: () => false, rq: () => c.n++, planToday: () => 'd', batch: f => f(), inRg: () => true, APT: Array.from({ length: 300 }, (_, i) => ({ id: 'n' + i, nat: 1 })), aClass: () => { c.t++; return c.v; }, performance: { now: () => c.t }, setTimeout: f => Q.push(f), hcStill: async () => {} });
+  vm.runInContext(cut('let ACM=new Map(),', "for(const n of ['input','change','submit'])") + ';this.go=acmFresh;this.get=()=>{acmDay();return classOf(APT[5])};this.drop=akDrop', c);
+  A.equal(c.get(), 1); c.v = 2; c.go(); Q.shift()(); A.ok(Q.length === 1); A.equal(c.get(), 1, '다 되기 전에는 하던 셈');
+  while (Q.length) Q.shift()(); A.equal(c.get(), 2); A.equal(c.n, 0, '집이 없는 화면은 그리지 않는다');
+  c.v = 3; c.go(); Q.shift()(); c.drop(); c.v = 4; while (Q.length) Q.shift()(); A.equal(c.get(), 4);
+});

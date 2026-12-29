@@ -2465,11 +2465,14 @@ const favDiff=f=>'<span class="nb">이번 '+kr(f.t[2])+' ('+floorOf(f.t)+', '+da
 // 소수 한 자리로 적으면 같아 보이는 면적(53.16㎡와 53.22㎡)은 둘째 자리까지 적어 구분한다.
 const ownAreaOptions=a=>{if(!a)return '<option value="">단지를 먼저 고르세요</option>';const L=ownSizes(a).filter(([ar],i,S)=>S.findIndex(x=>ar2(x[0])===ar2(ar))===i),T=L.map(([ar])=>arT(ar)),on=ar2(pickAr(a.id)||a.ar);return L.map(([ar],i)=>'<option value="'+ar+'"'+(ar2(ar)===on?' selected':'')+'>전용 '+(T.indexOf(T[i])!==T.lastIndexOf(T[i])?ar2(ar)+'㎡':T[i])+'</option>').join('')};
 document.addEventListener('change',e=>{if(e.target.id==='ownid'){const a=APT.find(x=>x.id===e.target.value);$('ownar').innerHTML=ownAreaOptions(a);$('ownp').value=a?AAP[priceSlot(a)]||'':''}});
+// 단지 이름이 이천 개 가까이 된다. 접혀 있을 때는 정한 집만 넣고, 펴면 모두 채운다.
+const ownOptions=(pick,few)=>'<option value="">단지 선택</option>'+APT.filter(x=>x.id===pick||!few&&(!x.seed||hearts(x.id).length)).map(x=>({x,h:hearts(x.id).length})).sort((p,q)=>(q.x.id===pick)-(p.x.id===pick)||q.h-p.h||p.x.n.localeCompare(q.x.n)).map(({x,h})=>'<option value="'+x.id+'"'+(x.id===pick?' selected':'')+'>'+(h?'♥ ':'')+esc(x.n)+'</option>').join('');
+document.addEventListener('toggle',e=>{if(e.target.id!=='ownHome'||!e.target.open)return;const s=$('ownid');if(s&&s.options.length<3){const v=s.value;s.innerHTML=ownOptions(chosenId());s.value=v}},true);
 function ownHTML(){if(!PRO)return '';const o=PRO.own,a=o&&APT.find(x=>x.id===o.id);
   if(o&&!a)return `<p class="sec" id="ownHome">우리 집</p><div class="card myf"><b style="font-size:15px">${esc(o.n||'등록한 우리 집')}</b><p class="nt" style="margin:8px 0 0">산 값 ${kr(o.p)} · 이 단지의 거래 자료를 아직 받지 못했어요.</p><button class="link" data-ownrm="1" style="font-size:13px;margin-top:6px">등록 해제</button></div>`;
   const pick=chosenId(),bought=pick&&APT.find(x=>x.id===pick);
   if(!a)return `<details class="more" id="ownHome" data-k="own"${OPEN.has('own')?' open':''}><summary>집을 샀다면 · 우리 집 등록</summary><div class="mb"><p class="nt" style="margin:0 0 8px">등록하면 새로 신고된 거래와 보유세를 알려 드려요</p>
-   <select id="ownid" class="owi" aria-label="산 단지"><option value="">단지 선택</option>${APT.filter(x=>x.id===pick||hearts(x.id).length||!x.seed).sort((p,q)=>(q.id===pick)-(p.id===pick)||(hearts(q.id).length-hearts(p.id).length)||p.n.localeCompare(q.n)).map(x=>`<option value="${x.id}"${x.id===pick?' selected':''}>${hearts(x.id).length?'♥ ':''}${esc(x.n)}</option>`).join('')}</select>
+   <select id="ownid" class="owi" aria-label="산 단지">${ownOptions(pick,!OPEN.has('own'))}</select>
    <select id="ownar" class="owi" aria-label="산 면적" style="margin-top:6px">${ownAreaOptions(bought)}</select>
    <div style="display:flex;gap:6px;margin-top:6px"><input id="ownp" class="owi" inputmode="decimal" aria-label="실제로 산 값" placeholder="예: 3억 6,500만" value="${bought?esc(AAP[priceSlot(bought)]||''):''}"><input id="ownd" class="owi" type="month" aria-label="산 달" value="${bought?(v=>HMDeal.real(v)?v.slice(0,7):'')(gdLoc('buy:'+pick).d.bal?.v):''}"></div><button class="btn" data-ownsv="1" style="width:100%;border:0;margin-top:8px">등록</button>${bought?'<p class="nt" style="margin:8px 0 0">정한 집을 넣어 두었어요. 산 값과 산 달이 맞는지 확인하고 등록하세요.</p>':''}<p class="nt" style="margin:8px 0 0"><span class="nb">찜한 집과 고른 지역의 단지가 나와요.</span> <span class="nb">목록에 없으면 찾아서 찜해 주세요.</span> <button type="button" class="link" data-hub="find">단지 찾기</button></p></div></details>`;
   const ar=ownArea(o,a),x=plainSale({tr:ownRows(o,a)}),gap=x?x.v-o.p:0;
@@ -5274,7 +5277,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.886';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.887';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6740,7 +6743,7 @@ const aKBs=a=>kbIn(a)?'직접 입력한 KB시세':a.kb?'전에 기록한 값(KB�
 const aKB=a=>kbIn(a)||a.kb||kbEst(a);
 // 여러 단지를 한꺼번에 셈할 때 쓴다.
 // 지역 자료가 더 와서 목록에 몇 곳이 늘 때는, 내용이 그대로인 단지의 셈을 다시 하지 않는다. 조건이나 다른 자료가 바뀌면 akDrop이 모두 버린다.
-let ACM=new Map(),ACMK=null;
+let ACM=new Map(),ACMK=null,ACMF=0;
 const sameVal=(a,b)=>a===b||!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&(Array.isArray(a)?Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>sameVal(v,b[i])):!Array.isArray(b)&&sameRow(a,b));
 const sameRow=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>sameVal(a[x],b[x]))};
 const classOf=a=>{const h=ACM.get(a.id);if(h&&sameRow(h.row,a))return h.c;const c=aClass(a);ACM.set(a.id,{row:{...a},c});return c};
@@ -6750,14 +6753,24 @@ const aAll=L=>batch(()=>{acmDay();return L.map(a=>({a,c:classOf(a)}))});
 // 나눠 셈하는 사이에 다른 그리기가 오면 하나로 합친다. 전체를 그릴 일이 섞여 있으면 전체를 그린다.
 let classRun=0,classAll=null;
 function classSoon(one,all,warm){
- if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&(warm||tab==='apt'&&/^(list|map)$/.test(AVW))&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
+ // 셈하는 사이에 다른 화면으로 갔으면 그 화면은 이미 새 자료로 그려져 있다. 또 그리지 않는다.
+ if(all)classAll=all;const run=++classRun,at=tab,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&(warm||tab==='apt'&&/^(list|map)$/.test(AVW))&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
  let i=0;const step=()=>{if(run!==classRun)return;const end=performance.now()+9;
   batch(()=>{acmDay();while(i<L.length&&(i%8||performance.now()<end))classOf(L[i++])});
-  if(i<L.length)setTimeout(step,window.hcMoving?.()?30:0);else hcStill().then(()=>{if(run===classRun)draw()})};
+  if(i<L.length)setTimeout(step,window.hcMoving?.()?30:0);else hcStill().then(()=>{if(run!==classRun)return;if(tab===at)draw();else classAll=null})};
  setTimeout(step,0)
 }
 // 아래 메뉴로만 오가는 동안에는 방금 셈한 것을 다시 쓴다. 다른 것을 하나라도 누르거나 적거나, 자료가 새로 와서 다시 그리면 버리고 새로 셈한다.
-let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null;ACM.clear()};
+let AKEEP=null,NAVR=0;const akDrop=()=>{AKEEP=null;ACMF++;ACM.clear()};
+// 역까지 걷는 시간처럼 늦게 온 자료로 셈이 달라질 때, 집이 없는 화면에서는 새 셈을 따로 다 해 두고 한 번에 바꾼다. 그사이 부동산을 열면 하던 셈으로 바로 보이고, 다 되면 다시 그린다.
+function acmFresh(){
+ const run=++ACMF,M=new Map(),k=(acmDay(),ACMK),L=PRO?APT.filter(a=>a.nat&&inRg(a)):[];let i=0;
+ const step=()=>{if(run!==ACMF)return;const end=performance.now()+9;
+  batch(()=>{while(i<L.length&&(i%8||performance.now()<end)){const a=L[i++];M.set(a.id,{row:{...a},c:aClass(a)})}});
+  if(i<L.length){setTimeout(step,window.hcMoving?.()?30:0);return}
+  if(k===ACMK)ACM=M;AKEEP=null;if(tab==='apt'&&!onDate())rq()};
+ setTimeout(step,0)
+}
 document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab,.hMapCard .dMapCap,#p-apt [data-fdeal]:not([data-verdict]):not([data-home-heart])')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
 for(const n of ['input','change','submit'])document.addEventListener(n,akDrop,true);
 const aAllNav=(L,pick)=>{const k=planToday()+'|'+(pick?'p':'')+L.map(a=>a.id+(a.tr?.length||0)).join();if(AKEEP?.k===k&&AKEEP.pro===PRO&&AKEEP.me===me)return AKEEP.v;const v=pick?pick(aAll(L)):aAll(L);AKEEP={k,pro:PRO,me,v};return v};
@@ -20077,7 +20090,7 @@ function aSheet(){
 // 깜빡임 방지: 같은 내용이면 다시 그리지 않음 · 자료 수신은 모아서 한 번만 그림 · 입력 중엔 미룸 · 보던 위치 유지
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this.id&&this.__lh===v&&this.firstChild&&!this.closest('dialog'))return;this.__lh=this.id?v:undefined;d.set.call(this,v)}})})();
 // 걸어서 몇 분, 학교, 동네 자료처럼 늦게 오는 것은 집 목록이 다 올 때까지 조금 기다렸다가 한 번에 그린다. 길어도 1.6초만 기다린다. 집이 없는 화면(데이트, 피드, 마이)은 다시 그리지 않고 셈만 해 둔다.
-let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else if($('sheet')?.open||document.querySelector('dialog[open]')||tab==='apt'&&!onDate())rq();else{akDrop();classSoon(()=>{},null,true)}},n||natBusy()?200:0)}
+let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else if($('sheet')?.open||document.querySelector('dialog[open]')||tab==='apt'&&!onDate())rq();else acmFresh()},n||natBusy()?200:0)}
 // 손가락으로 밀고 있거나 막 멈춘 동안에는 화면을 다시 그리지 않는다. 멈춘 다음에 그린다. 길어도 4초 안에는 그린다.
 let mvAt=0,mvDown=false;for(const n of ['touchstart','touchmove'])addEventListener(n,()=>{mvDown=true;if(n==='touchmove')mvAt=Date.now()},{passive:true,capture:true});for(const n of ['touchend','touchcancel'])addEventListener(n,()=>{mvDown=false},{passive:true,capture:true});addEventListener('scroll',()=>{mvAt=Date.now()},{passive:true,capture:true});
 const hcMoving=window.hcMoving=()=>Date.now()-mvAt<220||mvDown&&Date.now()-mvAt<1500;
