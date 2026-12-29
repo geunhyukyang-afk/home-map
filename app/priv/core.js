@@ -5228,7 +5228,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.805';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.806';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13843,16 +13843,31 @@ function rhNearPinsHTML(items){
 }
 // 핀 모양 고르기: 중요한 곳부터 이름표를 얻고, 자리가 없으면 번호, 그것도 겹치면 점으로 남긴다. 가게를 숨기지 않는다.
 // P는 [{x,y,w,big,must,only}] 중요한 순서다. first는 1위라 늘 이름을 보이고, only는 점으로만 둘 곳이다. W는 지도 너비, top은 위쪽 도구에 가리는 높이다.
-function pinPack(P,W,top){
-const R=[],over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],ring=(q,r)=>[q.x-r,q.y-r,q.x+r,q.y+r];
+function pinPack(P,W,top,keep){
+// keep는 '크게 보기'처럼 지도 위에 떠 있어 이름표가 들어가면 안 되는 자리다.
+const R=[...(keep||[])],over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],ring=(q,r)=>[q.x-r,q.y-r,q.x+r,q.y+r];
  // 번호가 붙은 곳의 번호는 다른 이름표가 가리지 않게 자리를 먼저 맡아 둔다.
  const hold=P.map(q=>q&&q.big?ring(q,11):null),hit=(a,i)=>R.some(b=>over(a,b))||hold.some((b,k)=>b&&k!==i&&over(a,b));
  return P.map((q,i)=>{
   if(!q)return null;const up=q.y-40>=top,dx=Math.max(8-(q.x-q.w/2),Math.min(0,W-8-(q.x+q.w/2)));
   // 위에 자리가 없으면 아래에 단다.
-  if(!q.only&&Math.abs(dx)<=q.w/2-12){const l=q.x-q.w/2+dx;for(const low of up?[false,true]:[true]){const t=[l,low?q.y-7:q.y-40,l+q.w,low?q.y+40:q.y+7];if(q.must||(q.first?!R.some(b=>over(t,b)):!hit(t,i))){R.push(t);hold[i]=null;return {m:'tg',low,dx}}}}
+  // 가운데가 막히면 옆으로 비켜 단다. 첫째 곳의 이름표도 다른 번호를 덮지 않는다.
+  const far=q.w/2-14;if(!q.only)for(const sx of q.must?[dx]:[dx,far,-far])for(const low of up?[false,true]:[true]){const l=q.x-q.w/2+sx,t=[l,low?q.y-7:q.y-40,l+q.w,low?q.y+40:q.y+7];if(Math.abs(sx)>q.w/2-12||sx!==dx&&(l<8||l+q.w>W-8))continue;if(q.must||!hit(t,i)){R.push(t);hold[i]=null;return {m:'tg',low,dx:sx}}}
+  // 첫째 곳은 비킬 자리가 없어도 이름을 단다.
+  if(q.first&&!q.only){R.push([q.x-q.w/2+dx,up?q.y-40:q.y-7,q.x+q.w/2+dx,up?q.y+7:q.y+40]);hold[i]=null;return {m:'tg',low:!up,dx}}
   return {m:q.big?'':'dot',low:false,dx:0}
  })
+}
+// 붙어 있는 번호끼리는 서로 읽히게 조금씩 벌린다. 14픽셀을 넘겨 옮기지는 않는다.
+function pinSpread(P){
+ const o=P.map(q=>[q.x,q.y]);
+ for(let n=0;n<6;n++){let hit=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(!a.big||!b.big)continue;let x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y);if(d>=25)continue;if(d<1){x=1;y=.4*(j-i);d=Math.hypot(x,y)}const m=(25.5-Math.min(d,25))/2;a.x-=x/d*m;a.y-=y/d*m;b.x+=x/d*m;b.y+=y/d*m;hit=1}if(!hit)break}
+ P.forEach((q,i)=>{const x=q.x-o[i][0],y=q.y-o[i][1],d=Math.hypot(x,y);if(d>14){q.x=o[i][0]+x/d*14;q.y=o[i][1]+y/d*14}q.mv=d>.5});return P
+}
+// 작은 지도 두 장이 함께 쓰는 핀 놓기: 벌리고, 이름표 자리를 잡고, 쌓는 순서를 정한다.
+function miniPack(M,L,ask){
+ const k=window.kakao.maps,pr=M.map.getProjection(),W=M.el.clientWidth,Q=pinSpread(L.map((p,i)=>{const q=pr.containerPointFromCoords(p.at);return {x:q.x,y:q.y,w:pinW(p.b),big:!!p.no,...ask(p,i)}})),K=pinPack(Q,W,0,(c=>{const a=c?.getBoundingClientRect(),b=M.el.getBoundingClientRect();return a?.width?[[a.left-b.left-4,a.top-b.top-4,a.right-b.left+4,a.bottom-b.top+4]]:[]})(M.el.closest('.dMapCard')?.querySelector('.dMapCap')));
+ L.forEach((p,i)=>{pinShape(p.b,K[i]);if(Q[i].mv||p.mv){p.o.setPosition(Q[i].mv?pr.coordsFromContainerPoint(new k.Point(Q[i].x,Q[i].y)):p.at);p.mv=Q[i].mv}p.o.setZIndex(Q[i].must?60:K[i].m==='tg'?40-i:p.no?20:6)})
 }
 const pinShape=(b,v)=>{b.classList.toggle('tg',v.m==='tg');b.classList.toggle('dot',v.m==='dot');b.classList.toggle('low',v.low);b.style.setProperty('--dx',v.dx+'px')};
 // 이름표 너비는 한 번만 잰다. 점수가 붙어 글이 바뀌면 다시 잰다.
@@ -16267,7 +16282,7 @@ function doorsHome(recent,bar,search,note){
  const top=slim&&pick&&!askTop&&!settled&&me?topHome(picks):null;
  const saleFirst=explore&&!near&&!PRO&&wayTop&&!low;// 처음 온 사람에게는 돈을 묻기 전에 실제 거래부터 보인다.
  return homeOut(`<section id="firstHome" class="twoDoors${slim?' slimHome':''}">
-  ${!PRO?kindBar()+'<div class="findIn">'+search+'<button type="button" class="findWish" data-hd="wish">글로 찾기</button></div>':top?'<div class="topBar">'+kindBar()+search.replace('class="topFind"','class="topFind" aria-label="단지 실거래 검색"').replace(/<span>.*<\/span>/,'<span>검색</span>')+'</div>':'<div class="findRow'+(slim?' one':'')+'">'+search+(slim?'':'<button type="button" class="topFind" data-hd="wish">글로 찾기</button>')+'</div>'+kindBar()}
+  ${!PRO?kindBar()+'<div class="findIn">'+search.replace('단지 실거래 검색','단지 검색')+'<button type="button" class="findWish" data-hd="wish">글로 찾기</button></div>':top?'<div class="topBar">'+kindBar()+search.replace('class="topFind"','class="topFind" aria-label="단지 실거래 검색"').replace(/<span>.*<\/span>/,'<span>검색</span>')+'</div>':'<div class="findRow'+(slim?' one':'')+'">'+search+(slim?'':'<button type="button" class="topFind" data-hd="wish">글로 찾기</button>')+'</div>'+kindBar()}
   ${slim?homeTop():''}
   ${mate}
   ${top?topCard(top):''}
@@ -17417,6 +17432,8 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('[data-dcal]'))retu
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b){delete DTV[+b.dataset.dretry];dPaint()}});
 // 동네를 고르기 전에는 지금 둘러보는 동네의 이름을 적는다. 이름을 누르면 다른 동네를 고른다.
 const dHeadAt=h=>h.src==='start'?dStart()[0]:h.src==='geo'?'내 주변':h.name;
+// 데이트와 부동산이 함께 쓰는 지도 위 한 줄: 동네 이름을 누르면 동네를 바꾼다.
+const mapHead=h=>'<div class="uhHead mapHd"><button type="button" class="uhWhere" '+h.go+' aria-haspopup="dialog" aria-label="'+esc(h.t)+', 동네 바꾸기"><b>'+esc(h.t)+'</b><i aria-hidden="true"></i></button></div>';
 const dHeadName=h=>'<b>'+esc(dHeadAt(h))+'</b><i aria-hidden="true"></i>';
 // 사진이 있는 우리 기록을 동그랗게 늘어놓는다. 누르면 그 기록이 열린다.
 function dStory(){const L=rhOf().filter(c=>RH.picsOf(c).length).slice(0,12);return L.length?'<ul class="dSt" aria-label="'+(pairOn()?'우리':'내')+' 기록"><li><button type="button" class="dAdd" data-uhrec aria-label="기록하기"><span>'+FPI.plus+'</span><small>기록하기</small></button></li>'+L.map(c=>'<li><button type="button" data-rhopen="'+esc(c.id)+'"><span>'+dShot(c)+'</span><small>'+esc(rhTitle(c))+'</small></button></li>').join('')+'</ul>':''}
@@ -17705,7 +17722,7 @@ function uriteoHome(){
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
   '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button>'+(h.src==='geo'?'':'<button type="button" class="uhNear" data-dloc="'+(h.src==='start'?'card':'')+'">'+LOCI+'내 주변</button>')+'</div>'+
   // 맨 위 콤팩트 지도 한 장. 작은 지도에서도 끌어 옮기고 키울 수 있고, 오른쪽 띠를 누르면 주변 지도를 크게 연다.
-  '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><b>'+esc(h.name||'내 주변')+' 지도</b><em>크게 보기</em></button></section>'+
+  '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><em>크게 보기</em></button></section>'+
   (dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
   '<div class="dActs">'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+'</div>'+st+
   '<details class="dMore" data-k="date-more"'+(OPEN.has('date-more')?' open':'')+'><summary>더 보기 · 지금 뜨는 검색어 · 끼니 · 기록</summary>'+
@@ -17730,11 +17747,7 @@ function dMiniSel(){
 }
 function dMiniPack(){
  const M=DMINI;if(!M?.el.isConnected)return;
- try{
-  const pr=M.map.getProjection(),W=M.el.clientWidth,P=M.pins.filter(p=>p.b).sort((a,b)=>(b.id===RKO)-(a.id===RKO)||a.k-b.k);
-  const K=pinPack(P.map(p=>{const q=pr.containerPointFromCoords(p.at);return {x:q.x,y:q.y,w:pinW(p.b),big:!!p.no,must:p.id===RKO,first:p.no===1,only:!p.top}}),W,0);
-  P.forEach((p,i)=>{pinShape(p.b,K[i]);p.o.setZIndex(p.id===RKO?60:K[i].m==='tg'?40-i:p.no?20:6)})
- }catch{}
+ try{miniPack(M,M.pins.filter(p=>p.b).sort((a,b)=>(b.id===RKO)-(a.id===RKO)||a.k-b.k),p=>({must:p.id===RKO,first:p.no===1,only:!p.top}))}catch{}
 }
 function dMiniTap(x,top){
  if(top){const b=document.querySelector('#dRank [data-rko="'+CSS.escape(x.id)+'"]');if(!b)return;if(RKO!==x.id)b.click();const r=b.getBoundingClientRect();if(r.top<70||r.top>innerHeight-220)scrollTo({top:Math.max(0,scrollY+r.top-84),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
@@ -17851,7 +17864,7 @@ function hcHome(){
  const v=DIRECTION===7?1:DIRECTION;
  const links=[['map-pin-house','지도','data-avw="map"'],['calculator','예산 계산','data-hub="calc"'],['calendar-days','청약','data-tab="week"'],['route','임장 코스','data-avw="route"'],['heart','관심 단지','data-hub="fav"'],['notebook-pen','계약 체크','data-avw="guide"'],['chart-no-axes-combined','시장 동향','data-avw="rank"'],['layout-grid','전체 메뉴','data-hub="all"'],['calendar-days','우리 달력','data-hub="calendar"']];
  const bar=(ids=[0,1,2,7])=>`<div class="tiles">${ids.map(i=>{const [icon,t,d]=links[i];return `<button ${d}><i class="tone${i}">${art(icon)}</i>${t}</button>`}).join('')}</div>`;
- const search=`<button class="topFind" data-avw="find">${art('search')}<span><span class="wideOnly">지역, 역, </span>단지 실거래 검색</span></button>`;
+ const search=`<button class="topFind" data-avw="find">${art('search')}<span><span class="wideOnly">지역, 역, </span>단지 검색</span></button>`;
  const topics=['','우리 동네','집 찾기 도구','두 사람의 예산','아파트와 빌라','집 찾기 노트','출근길 비교'];
  const t=['','둘이 살 집,|같이 찾아요','우리의 첫 집 찾기','우리 둘, 얼마까지|가능할까요?','우리 동네|실거래가 찾기','한 집씩 차근차근|함께 골라요','두 사람 모두|출근하기 편한 집'];
  const call=['','우리 조건 입력','맞춤 조건 설정','예산 입력하기','지역·단지 검색','조건 입력하기','단지 골라 비교'];
@@ -17924,10 +17937,28 @@ function hMidInfo(){
  const home=hHomeLL();
  return {kind:'home',ll:home?.ll||null,name:home?.name||'',home,works:works.map(x=>({...x,name:nameOf(x.w)}))};
 }
+// 동네 고르기에서 고른 묶음이 무엇인지. 고른 동네가 지도 자리, 줄 세우기, 글의 기준이 된다.
+function hAreaKind(){try{const S=NATSEL,same=L=>L.length&&L.length===S.length&&!AF.rg.length&&L.every(x=>S.includes(x));return S.length?['mid','home','work'].find(k=>same(areaNear(k)))||'':''}catch(e){return ''}}
+function hPickedRef(){
+ const k=hAreaKind(),M=hMidInfo();
+ if(k==='mid')return M.kind==='mid'?M:null;
+ if(k==='home'){const h=hHomeLL();return h?.ll?{kind:'home',ll:h.ll,name:h.name||'',home:h,works:[]}:null}
+ if(k==='work'){
+  const W=commuters().map(w=>[w,seenPoint(w)]).filter(x=>ridePoint(x[1])),my=W.find(x=>tripMine(x[0]))||W[0];if(!my)return null;
+  return {kind:'work',ll:my[1].slice(),lls:W.map(x=>x[1].slice()),name:areaName(),label:W.length>1?'직장':'내 직장',works:[]}
+ }
+ // 여러 곳을 직접 골랐으면 내 위치가 그 안에 있을 때만 내 위치를 쓰고, 아니면 고른 곳들의 가운데를 쓴다.
+ const G=[...NATSEL,...AF.rg.flatMap(sd=>Object.keys(NAT.d[sd]?.sg||{}))];if(!G.length||M.kind==='geo'&&G.includes(M.sg))return null;
+ const P=G.map(sg=>{for(const v of Object.values(NAT.d)){const g=v.sg?.[sg];if(g)return [+g[2],+g[3]]}return null}).filter(ridePoint);
+ return P.length?{kind:'area',ll:[0,1].map(i=>P.reduce((n,x)=>n+x[i],0)/P.length),name:areaName(),label:'고른 동네 가운데',works:[]}:null
+}
+// 기준이 두 곳(두 사람 직장)이면 더 가까운 쪽까지의 거리로 잰다.
+const refKm=(ll,R)=>Math.min(...(R.lls||[R.ll]).map(x=>crowKm(ll,x)));
 const hKmTxt=k=>k<1?Math.max(100,Math.round(k*10)*100)+'m':k<10?k.toFixed(1)+'km':Math.round(k).toLocaleString()+'km';
 // 지도·목록의 기준. 지역을 직접 한 곳으로 골랐으면 그 시군구 중심, 아니면 가운데 동네(또는 사는 곳).
 function hSortRef(){
  try{const p=pickedSpot();if(p&&p.sd&&p.sg&&typeof NAT!=='undefined'&&NAT?.d?.[p.sd]?.sg?.[p.sg]){const g=NAT.d[p.sd].sg[p.sg];if(ridePoint([+g[2],+g[3]]))return {kind:'area',ll:[+g[2],+g[3]],name:String(g[0]||''),label:String(g[0]||'').split(' ').at(-1)}}}catch(e){}
+ try{if(typeof NAT!=='undefined'&&NAT?.d){const r=hPickedRef();if(r)return r}}catch(e){}
  return hMidInfo()
 }
 const hRefLabel=r=>r?(r.kind==='geo'?'내 위치':r.kind==='mid'?'가운데 동네':r.kind==='home'?'사는 곳':(r.label||r.name||'고른 동네')):'';
@@ -17943,7 +17974,7 @@ function hMidLine(){
 }
 // 직장이 둘 다 있지 않으면 사는 곳 기준으로 보여 주고, 무엇을 넣으면 가운데 추천이 되는지 한 줄로 잇는다.
 function hMidNoteHTML(){
- try{const M=hMidInfo();if(M.kind==='mid')return '';if(M.kind==='geo')return '';
+ try{const M=hSortRef();if(M.kind!=='home')return '';
   const P=(typeof pairOn==='function')?pairOn():null;
   // 혼자 쓰는 사람은 직장이 한 곳뿐이라 늘 사는 곳 기준이다. 동네만 바꿀 수 있게 둔다.
   if(!P)return '<button type="button" class="hMidNote" data-hd="area"><span><b>사는 곳 기준 · '+esc(M.name||'우리 동네')+'</b><small>추천은 이 동네를 기준으로 해요 · 다른 동네는 눌러서 바꿔요</small></span><i>동네 바꾸기 '+art('chevron-right')+'</i></button>';
@@ -17960,7 +17991,7 @@ function hWhy(a){
  try{
   const R=hSortRef(),out=[],W=(typeof commuters==='function'?commuters():[]).filter(w=>seenPoint(w)),T=W.map(w=>[w,aCm(a,w)]).filter(([,r])=>r?.real&&Number.isFinite(r.car));
   if(T.length&&T.length===W.length)out.push(T.map(([w,r])=>tripName(w)+' 직장 '+r.car+'분').join(' · '));
-  else if(R&&R.ll&&ridePoint(a.ll))out.push(hRefLabel(R)+'에서 직선 약 '+hKmTxt(crowKm(a.ll,R.ll)));
+  else if(R&&R.ll&&ridePoint(a.ll))out.push(hRefLabel(R)+'에서 직선 약 '+hKmTxt(refKm(a.ll,R)));
   const st=stnOf(a);if(st?.sure&&st.min<=15)out.push('역까지 걸어서 '+st.min+'분'+(t=>t?' '+t:'')(climbSay(a)));
   else if(a.yr>1900&&now.getFullYear()-a.yr<=10)out.push((now.getFullYear()-a.yr<1?'올해':String(a.yr).slice(2)+'년')+' 지은 집');
   else{const n=trustRows(a).use?.length;if(n>=3)out.push('최근 3개월 거래 '+n+'건')}
@@ -17975,14 +18006,28 @@ function hSortTrack(fh){
   const cards=[...tr.children].filter(x=>x.matches&&x.matches('.doorPanel'));
   const key=el=>{const id=el.querySelector('[data-fdeal]')?.dataset.fdeal,a=id&&hHomeById(id);if(!a||!ridePoint(a.ll))return [1e9,1e9,9,1e9];
    const c=aClass(a),T=(typeof commuters==='function'?commuters():[]).map(w=>aCm(a,w)).filter(r=>r?.real&&Number.isFinite(r.car)).map(r=>r.car);
-   return [crowKm(a.ll,R.ll),T.length?Math.max(...T):9999,c.P>0?budgetFar({a,c}):0,c.P||1e9]};
+   return [refKm(a.ll,R),T.length?Math.max(...T):9999,c.P>0?budgetFar({a,c}):0,c.P||1e9]};
   cards.map(el=>[key(el),el]).sort((x,y)=>x[0][0]-y[0][0]||x[0][1]-y[0][1]||x[0][2]-y[0][2]||x[0][3]-y[0][3]).forEach(([,el],i)=>{tr.append(el);el.setAttribute('aria-label',(i+1)+' / '+cards.length)})
  }catch(e){}
 }
+// 지도 위 이름과 그것을 누르면 열리는 것. 조건이 있으면 고른 동네, 아직 없으면 아래 목록이 보여 주는 지역을 적는다.
+function hHead(pins){
+ if(twOn())return {t:'둘의 중간',go:'data-hd="area"'};
+ const area={go:'data-hd="area"'},list={go:'data-mfpick'},k=homeKind(),R=k!=='buy'&&window.X_rentTop?.(k);
+ if(R)return {t:R.at,go:'data-rentgo="find" data-rentkind="'+k+'"'};
+ if(k==='buy'&&document.querySelector('#p-apt .hFindRow'))return {t:areaName()||'동네 선택',...area};
+ const near=pins?.spot;if(near)return {t:near.name,go:'data-darea'};
+ if(k!=='buy'){const Q=window.X_rentPins?.();return Q?{t:rankAreaName(Q.at),...list}:{t:hMapTitle(),...area}}
+ if(document.querySelector('#p-apt [data-rank-box="home"]')&&HSALE)return {t:rankAreaName(HSALE.at),...list};
+ return {t:PRO?areaName()||hMapTitle():hMapTitle(),...area}
+}
+function hHeadPut(pins){const e=document.querySelector('#p-apt .hMapWrap>.mapHd');if(!e)return;const h=mapHead(hHead(pins));if(e.outerHTML!==h&&e._h!==h){e.outerHTML=h;const n=document.querySelector('#p-apt .hMapWrap>.mapHd');if(n)n._h=h}}
+// 목록의 지역 칸을 그대로 연다.
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-mfpick]'))return;const s=document.querySelector('#p-apt :is([data-renthot-at],[data-rank-at])');if(!s)return;s.scrollIntoView({block:'nearest'});s.focus({preventScroll:true});try{s.showPicker()}catch{}});
 function hMapCardHTML(title){
- // 사는 곳 기준이라는 말은 바로 아래 줄이 하므로 지도에는 되풀이하지 않는다.
- const sub=title==='찜한 집'||twOn()?'':(M=>M.ll&&M.kind==='home'?' ':hMidLine())(hMidInfo());
- return '<section class="dMapCard hMapCard" aria-label="'+esc((title||'우리 동네')+' 지도')+'"><span id="hMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-avw="map" aria-label="'+esc((title||'우리 동네')+' 지도 · 크게 보기')+'"><b>'+esc(title||'우리 동네')+' 지도</b><em>크게 보기</em></button>'+(sub?'<span class="hMapSub">'+sub+'<em class="hMapOut" hidden></em></span>':'')+'</section>'
+ // 무엇을 기준으로 세웠는지는 목록 제목 옆이 말하므로, 지도 아래에는 두 직장 가운데처럼 풀어 적을 것이 있을 때만 적는다.
+ const fav=title==='찜한 집',R=fav||twOn()?null:hSortRef(),sub=!fav&&R?.kind==='mid'?hMidLine():'';
+ return '<div class="hMapWrap">'+(fav?'':mapHead(hHead()))+'<section class="dMapCard hMapCard" aria-label="'+esc((title||'우리 동네')+' 지도')+'"><span id="hMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-avw="map" aria-label="지도를 크게 열기"><em>크게 보기</em></button></section><span class="hMapSub"'+(sub?'':' hidden')+'>'+sub+'<em class="hMapOut" hidden></em></span></div>'
 }
 let HMINI=null;
 function hHomeById(id){
@@ -18026,8 +18071,8 @@ function hMiniHomes(){
 function hSgAt(ll){try{let best=null,m=1e12;if(typeof NAT==='undefined'||!NAT||!NAT.d)return null;for(const v of Object.values(NAT.d))for(const g of Object.values(v.sg||{})){const x=[+g[2],+g[3]];if(!ridePoint(x))continue;const d=crowKm(ll,x);if(d<m){m=d;best=String(g[0]||'')}}return best}catch(e){return null}}
 // 추천 집이 아직 없으면 바로 아래 목록의 실거래를 찍는다. 신고 자료에는 단지 자리가 없어 시군구 가운데에 두고, 이름도 시군구로 적는다.
 function hMiniSales(){
- const Q=homeKind()!=='buy'&&window.X_rentPins?.();
- if(Q&&NAT?.d)return Q.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.name,pt:r.pt,sale:1,rent:1,cap:(Q.at==='전국'?'전국':rankAreaName(Q.at))+' '+Q.kind}:null}).filter(Boolean);
+ const k=homeKind(),Q=k!=='buy'&&(window.X_rentTop?.(k)||window.X_rentPins?.());
+ if(Q&&NAT?.d)return Q.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.name,pt:r.pt,sale:1,rent:1,cap:Q.at+' '+Q.kind}:null}).filter(Boolean);
  const S=HSALE;if(!S?.L.length||!document.querySelector('#p-apt [data-rank-box="home"]')||!NAT?.d)return [];
  return S.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)&&r.p?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.n,pt:kr(r.p),sale:1}:null}).filter(Boolean)
 }
@@ -18072,7 +18117,7 @@ window.X_hMiniRe=()=>{if($('hMapMini'))hMiniMount()};
 function hMiniTap(p){if(p.rent){document.querySelector('#p-apt [data-rentone="'+CSS.escape(p.id)+'"]')?.click();return}if(p.near){p.b?.classList.add('busy');rankOpen({dataset:{rankOpen:p.id,rankSg:p.sg,rankSize:String(p.ar||''),rankOf:'apt'}}).finally(()=>p.b?.classList.remove('busy'));return}const b=document.querySelector(p.sale?'#p-apt [data-rank-box="home"] [data-rank-open="'+CSS.escape(p.id)+'"]':'#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]');if(b)b.click()}
 function hMiniPack(){
  const M=HMINI;if(!M?.el.isConnected)return;
- try{const pr=M.map.getProjection(),W=M.el.clientWidth,P=M.pins.filter(p=>p.b),K=pinPack(P.map((p,i)=>{const q=pr.containerPointFromCoords(p.at);return {x:q.x,y:q.y,w:pinW(p.b),big:!!p.no,first:!i}}),W,0);P.forEach((p,i)=>{pinShape(p.b,K[i]);p.o.setZIndex(K[i].m==='tg'?40-i:p.no?20:6)})}catch(e){}
+ try{miniPack(M,M.pins.filter(p=>p.b),(p,i)=>({first:!i}))}catch(e){}
 }
 // 크게 볼 때 작은 지도에서 보던 자리와 크기를 그대로 들고 간다.
 document.addEventListener('click',e=>{
@@ -18092,7 +18137,7 @@ function hMiniMount(){
   const kk=window.kakao&&window.kakao.maps;if(!slot.isConnected)return;
   if(!kk||!kk.Map){card.hidden=true;return}
   try{
-   const M=hMidInfo(),pins=hMiniPins(),sale=!!pins[0]?.sale,near=pins.spot||null;
+   const M=hSortRef(),pins=hMiniPins(),sale=!!pins[0]?.sale,near=pins.spot||null;
    const tw=twOn();let center=tw?null:near?near.ll:M&&M.ll?M.ll:null;
    if(!center&&!tw)center=hMiniCenter();
    const here=!!center;if(tw)center=twMid();if(!center&&pins.length)center=pins[0].ll;
@@ -18125,9 +18170,8 @@ function hMiniMount(){
      else if(lv>9){const b=new kk.LatLngBounds();pins.forEach(p=>b.extend(new kk.LatLng(p.ll[0],p.ll[1])));m.setBounds(b,46,56,22,56);if(m.getLevel()<7)m.setLevel(7)}
     }else{m.setCenter(cl);m.setLevel(near?5:7)}
    }
-   const capb=card.querySelector('.dMapCap b'),sub=card.querySelector('.hMapSub');
-   if(capb){const txt=tw?'둘의 중간 지도':near?near.name+' 실거래 지도':(pins[0]?.cap?pins[0].cap:sale&&HSALE.at!=='전국'?rankAreaName(HSALE.at):sale?'전국 실거래':hMapTitle())+' 지도';if(capb.textContent!==txt)capb.textContent=txt}
-   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML=near?'단지마다 가장 최근 실거래 · 국토교통부'+(NAT.upd?' '+day4(NAT.upd):''):'핀은 시군구 자리예요. 누르면 그 집이 열려요.'}
+   const sub=card.parentElement.querySelector('.hMapSub');if(!pins[0]||!ASEG||ASEG!=='fav')hHeadPut(pins);
+   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML=near?'단지마다 가장 최근 실거래 · 국토교통부'+(NAT.upd?' '+day4(NAT.upd):''):'핀은 시군구 자리예요. 누르면 그 집이 열려요.';sub.hidden=false}
    hMiniPack();hMiniOut()
   }catch(e){card.hidden=true}
  };
@@ -18135,7 +18179,7 @@ function hMiniMount(){
 }
 // 추천 집이 지도 밖에 있으면 몇 곳인지 적는다.
 function hMiniOut(){
- const outEl=HMINI?.el.isConnected&&HMINI.el.closest('.hMapCard')?.querySelector('.hMapOut');if(!outEl)return;
+ const outEl=HMINI?.el.isConnected&&HMINI.el.closest('.hMapWrap')?.querySelector('.hMapOut');if(!outEl)return;
  try{const bd=HMINI.map.getBounds(),sw=bd.getSouthWest(),ne=bd.getNorthEast(),P=HMINI.pins.filter(p=>p.ll),n=P.filter(({ll})=>!(ll[0]<=ne.getLat()&&ll[0]>=sw.getLat()&&ll[1]>=sw.getLng()&&ll[1]<=ne.getLng())).length;outEl.hidden=!n;outEl.textContent=n?(outEl.parentElement.firstChild===outEl||!outEl.parentElement.firstChild.textContent.trim()?'':' · ')+'추천 '+P.length+'곳 중 '+n+'곳은 지도 밖':'';outEl.parentElement.hidden=!n&&!outEl.parentElement.textContent.trim()}catch(e){}
 }
 window.X_dMap=()=>{try{const m=DMAP.map,c=m.getCenter();return {level:m.getLevel(),c:[c.getLat(),c.getLng()]}}catch(e){return null}};
@@ -18147,14 +18191,12 @@ function hHomeTidy(s){
   if(!fh.querySelector(':scope > .hFindRow')){
    const bar=fh.querySelector(':scope > .topBar, :scope > .findRow');
    const row=document.createElement('div');row.className='hFindRow';
-   row.innerHTML='<button type="button" class="hArea" data-hd="area" aria-haspopup="dialog" aria-label="'+esc((twOn()?'둘의 중간':areaName()||'동네')+' · 동네 바꾸기')+'"><span>'+esc(twOn()?'둘의 중간':areaName()||'동네 선택')+'</span><i aria-hidden="true">▾</i></button>'+
-    '<button type="button" class="hFind" data-avw="find" aria-label="동네·단지 검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>동네·단지 검색</span></button>';
+   row.innerHTML='<button type="button" class="dFind hFind" data-avw="find" aria-label="지역, 역, 단지 검색"><span>지역, 역, 단지 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>';
    fh.insertBefore(row,fh.firstChild);
    if(bar)bar.remove();
   }
-  {const n=fh.querySelector('.hArea>span'),t=twOn()?'둘의 중간':areaName()||'동네 선택';if(n&&n.textContent!==t){n.textContent=t;n.parentNode.setAttribute('aria-label',t+' · 동네 바꾸기')}}
-  if(!fh.querySelector(':scope > .hMapCard'))fh.querySelector(':scope > .hFindRow').insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()));
-  const mc=fh.querySelector(':scope > .hMapCard');
+  if(!fh.querySelector(':scope > .hMapWrap'))fh.querySelector(':scope > .hFindRow').insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()));
+  const mc=fh.querySelector(':scope > .hMapWrap');
   if(twOn())twMount(fh,mc);
   else if(mc&&!fh.querySelector(':scope > .hMidNote'))mc.insertAdjacentHTML('afterend',hMidNoteHTML());
   hSortTrack(fh);
@@ -18173,7 +18215,7 @@ function hHomeTidy(s){
    const el=document.createElement('button');el.type='button';el.className='hNext';el.dataset.hd='area';el.innerHTML='<span>다른 동네에서도 추천받기</span><i aria-hidden="true">'+art('chevron-right')+'</i>';
    if(all)all.after(el);else if(more)fh.insertBefore(el,more);
   }
- }else if(!fh.querySelector(':scope > .hMapCard')){
+ }else if(!fh.querySelector(':scope > .hMapWrap')){
   const an=fh.querySelector(':scope > .findRow, :scope > .findIn, :scope > .topBar, :scope > .topFind');
   if(an)an.insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()));
   if(twOn())twMount(fh,fh.querySelector(':scope > .hMapCard')||an)
