@@ -77,7 +77,7 @@
     const ref = out.mid[0] || null;
     // 더 가는 만큼 얻는 것이 있어야 타협이다. 1분 더 가는 값을 집값의 0.6%로 어림한다.
     const worth = x => x.gain.w - (far(x) - far(ref)) * .6;
-    if (ref) fill('deal', L.map(x => ({ ...x, gain: gain(x, ref) })).filter(x => x.gain && !(x.small > 9) && gapOf(x) > 5 && gapOf(x) <= LIM.gap && far(x) > far(ref) && far(x) <= Math.min(end, Math.max(LIM.wide, far(ref) + 20)) && !used.has(x.id) && worth(x) > 0).sort((x, y) => worth(y) - worth(x)));
+    if (ref) fill('deal', L.map(x => ({ ...x, gain: gain(x, ref) })).filter(x => x.gain && !(x.small > 19) && gapOf(x) > 5 && gapOf(x) <= LIM.gap && far(x) > far(ref) && far(x) <= Math.min(end, Math.max(LIM.wide, far(ref) + 20)) && !used.has(x.id) && worth(x) > 0).sort((x, y) => worth(y) - worth(x)));
     const side = (w, o) => { const m = Math.min(...L.map(x => x[w])); fill(w, top(L.filter(x => x[w] <= Math.max(LIM.side, m + 10) && x[o] - x[w] >= 5 && x[o] <= end), x => x[w] + x[o] * .25 + worse(x), 99)); };
     side('me', 'peer'); side('peer', 'me');
     return { ...out, ref, n: used.size, long: end > LIM.far };

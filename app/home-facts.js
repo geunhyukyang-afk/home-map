@@ -291,7 +291,7 @@ window.X_renewOf=a=>{
  const z=townCodes(a,v.homes).map(c=>v.r[c]?.[a.jb]).filter(Boolean),built=Number(String(a.yr||'').slice(0,4));
  return z.length===1&&built&&built<=2005?z[0]:null
 };
-window.X_live=a=>window.LiveFit&&window.X_ridePoint(a?.ll)?box(a,'live','살기 어때요'):'';
+window.X_live=a=>(window.X_twIn?.(a)||'')+(window.LiveFit&&window.X_ridePoint(a?.ll)?box(a,'live','살기 어때요'):'');
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
 // 방문 코스가 역이 없는 집에서 출발점으로 쓸 가장 가까운 버스정류장(500m 안). 주변 자료를 아직 못 받았으면 받을 때까지 기다린다.

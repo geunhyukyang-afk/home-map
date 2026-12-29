@@ -36,3 +36,7 @@ test('상대 직장은 이름도 자리도 적지 않고, 받은 시간은 저�
   A.ok(block.includes('상대 직장은 가려져 있어 쓰지 않아요'));
   A.equal(/store\.set\([^)]*TW\.res/.test(block), false); A.ok(block.includes('지금 나온 매물이 아니라 실거래 값이에요'));
 });
+test('고른 집 종류의 자료를 쓰고, 1층 값은 층을 함께 적으며, 연 집에도 두 사람의 시간이 이어진다', () => {
+  A.ok(block.includes("side('v','빌라',def.vn)") && block.includes("side('o','오피스텔',def.on)") && block.includes("data-rank-of=\"'+kindOf(a)+'\""));
+  A.ok(block.includes("twFloor(a)<=1?' · '+(twFloor(a)<0?'지하':'1층')")); A.ok(read('app/home-facts.js').includes("(window.X_twIn?.(a)||'')+"));
+});
