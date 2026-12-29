@@ -16,6 +16,6 @@ test('초대 글은 집만 말하지 않는다',()=>{
 test('며칠째 줄은 다음 기념일까지 남은 날을 말로 적는다',()=>{
  const src=html.slice(html.indexOf(' function mine(){'),html.indexOf(' function row(){\n  const v=values(),k=v.wed'));
  const run=(v,pair=true)=>new Function('v','pair',`const DAY=864e5,num=s=>Date.parse(s+'T00:00:00Z')/DAY,values=()=>v,planToday=()=>'2026-12-28',pairOn=()=>pair,local=()=>true,ready=true,main=v=>v.show==='none'?null:v.love?'love':null,count=(k,s,t)=>'사귄 지 '+(num(t)-num(s)+1)+'일째',upcoming=()=>[{date:'2027-03-27',title:'사귄 지 900일'},{date:'2027-10-09',title:'사귄 지 3년'}];${src};return mine()`)(v,pair);
- A.match(run({love:'2024-10-09'}),/사귄 지 811일째<\/b><small>900일까지 89일 남았어요/);
- A.match(run({}),/오늘로 며칠째일까요/);A.equal(run({},false),'');A.equal(run({love:'2024-10-09',show:'none'}),'');
+ A.match(run({love:'2024-10-09'}),/사귄 지 811일째 · 900일까지 89일</);
+ A.match(run({}),/사귄 날 넣기/);A.equal(run({},false),'');A.equal(run({love:'2024-10-09',show:'none'}),'');
 });

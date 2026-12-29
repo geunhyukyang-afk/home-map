@@ -88,7 +88,7 @@ test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록
   const more = cut('function rhPostMenu(', 'function rhWhoMenu(');
   A.ok(more.includes("row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')"), '저장은 점 세 개 안으로 옮겼다');
   A.ok(bar.includes("if(mine){") && bar.includes("도 좋아해요"), '내 기록에는 상대가 누른 것만 ○○도 좋아해요');
-  A.ok((html.match(/rhActBar\(c\)/g) || []).length >= 3 && html.includes('fpBar(c)+'), '상세카드·상세창은 글 단추, 피드는 그림 단추(105.773)');
+  A.ok((html.match(/rhActBar\(c\)/g) || []).length >= 2 && (html.match(/fpBar\(c\)\+/g) || []).length >= 2, '상세카드는 글 단추, 피드와 상세창은 그림 단추(105.802)');
   A.ok(html.includes('.rhActBar{display:flex;align-items:stretch;gap:6px;'));
   A.ok(html.includes('.rhAct{flex:1 1 0;min-width:0;min-height:44px;'));
   A.ok(html.includes('@media(max-width:359px){.rhAct{font-size:11px;'), '320px에서도 한 줄(글자 11px·패딩 축소)');
@@ -122,7 +122,7 @@ test('6. 공유 확인·내용: 비공개는 1단계 확인, 장소명 · 한 �
   A.ok(dlg.includes('data-shgo>보내기') && dlg.includes('data-shcancel>취소'));
   // 내 기록은 고른 것만 보낸다. 사진과 적은 글은 처음에 꺼져 있다.
   const send = cut('function rhShareRecord(c){', 'function rhCopyText(');
-  A.ok(send.includes('on=new Set()') && send.includes('text:false') && send.includes('선택한 것만 공유돼요'));
+  A.ok(send.includes('on=new Set()') && send.includes('text:false') && send.includes('보내면 앱 밖으로 나가요. 선택한 것만 나가고'));
   A.ok(send.includes("(any?'':' disabled')"), '고른 것이 없으면 보내지 못한다');
   A.equal(send.includes('nm(c.uid)'), false); A.equal(send.includes('rhCoords'), false);
   // 보안 경계: 일기 본문·사진·집 주소·실시간 GPS·상대 실명·집 좌표 링크 금지

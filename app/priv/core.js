@@ -442,7 +442,7 @@ let wk=mon(now),sel=null,cur=null,SHT='price',SHI=null;
 const dated=x=>x.s.length>1;
 
 let db=null,user=null,me=null,ready=false,canWrite=true;
-let marks={},comments=[],names={};
+let marks={},comments=[],names={},faces={};
 const mk=(u,id)=>(marks[u]&&marks[u][id])||{};
 // 체크·댓글엔 '나' 대신 사용자A/사용자B으로 표시. 각자 한 번 고르면 marks/{uid}.who에 저장
 let whoMap={};
@@ -3668,26 +3668,56 @@ const moneyShow=()=>{
 // 마이의 맨 앞은 내가 남긴 것이다: 기록, 저장한 곳, 찜한 집의 수와 최근 사진.
 // 집 자료를 아직 받는 중이어도 찜한 집 수가 적게 보이지 않게, 표시에서 바로 센다.
 const favCount=()=>{const p=window.hcHeartPeer?.();return [...new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])].filter(id=>hearts(id).length).length};
+// 사진은 세로로 빈틈없이 아홉 장까지. 숫자는 위쪽 사진 옆 한 줄(myStat)에 둔다.
 function myMine(){
- const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,6),fav=favCount(),love=plLoves().length,saved=L.filter(rhPicked).length,n=(t,v,a)=>'<button type="button" '+a+'><b>'+v+'</b>'+t+'</button>';
- return (L.length||fav||love?'<div class="myNums">'+n('기록',L.length,'data-mygo="feed"')+n('찜한 곳',love,'data-ploves')+n('찜한 집',fav,'data-my="apt:fav"')+(saved?n('저장',saved,'data-mygo="saved"'):'')+'</div>':'')+
-  (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
+ const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,9);
+ return (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
   L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
+// 비어 있는 숫자는 크게 보이지 않는다. 하나도 없으면 첫 기록으로 잇는다.
+function myStat(){
+ const L=rhOf(),N=[['기록',L.length,'data-mygo="feed"'],['찜한 곳',plLoves().length,'data-ploves'],['찜한 집',favCount(),'data-my="apt:fav"'],['저장',L.filter(rhPicked).length,'data-mygo="saved"']].filter(x=>x[1]>0).slice(0,3);
+ return N.length?'<div class="myStat">'+N.map(([t,v,a])=>'<button type="button" '+a+'><b>'+v.toLocaleString()+'</b>'+t+'</button>').join('')+'</div>':'<div class="myStat"><button type="button" class="one" data-uhrec>첫 기록 남기기</button></div>'
+}
+// ── 프로필 사진 ── 내 것만 내가 정한다. 둘이 읽는 내 표시 문서(marks)에 작은 사진 한 장으로 둔다.
+const faceOf=u=>{const f=u&&faces[u];return typeof f==='string'&&f.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:''};
+const FACE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.800 19.500c.8-3.600 3.700-5.300 7.200-5.300s6.400 1.700 7.200 5.300"/></svg>',FACE_ADD='<em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></em>';
+const faceIn=(u,t='')=>{const f=faceOf(u);return f?'<img alt="" src="'+f+'">':t?'<span>'+esc([...String(t).trim()][0]||'')+'</span>':FACE_ICON};
+function myFaces(peerName){
+ const p=pairOn()?peerOf():'',can=!!(db&&me&&ready&&canWrite),has=!!faceOf(me);
+ return '<div class="myFaces">'+(can?'<button type="button" class="myFace" data-face aria-label="'+(has?'내 프로필 사진 바꾸기':'내 프로필 사진 넣기')+'">'+faceIn(me)+(has?'':FACE_ADD)+'</button>':'<span class="myFace">'+faceIn(me)+'</span>')+
+  (window.hcLinked?.()||p?'<span class="myFace peer" role="img" aria-label="'+esc(peerName||'상대')+'">'+faceIn(p,peerName||'')+'</span>':'')+'</div>'
+}
+async function faceSave(v){
+ try{await saving.catch(()=>{});await db.changeMarks(me,m=>{const x={...m};if(v)x.face=v;else delete x.face;return x});faces={...faces,[me]:v};toast(v?'프로필 사진을 넣었어요.':'프로필 사진을 뺐어요.');if(tab==='us'&&!editPro)renderUs()}
+ catch{toast('저장하지 못했어요. 연결을 확인하고 다시 해 주세요.')}
+}
+function facePick(){
+ const i=document.createElement('input');i.type='file';i.accept='image/*';
+ i.onchange=()=>{const f=i.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const z=224,s=Math.min(im.width,im.height),c=usCanvas(z,z);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2.6,s,s,0,0,z,z);URL.revokeObjectURL(u);faceSave(c.toDataURL('image/jpeg',.82))};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요.')};im.src=u};
+ i.click()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-face],[data-facenew],[data-facedel]');if(!b)return;
+ if(b.hasAttribute('data-face')&&faceOf(me)){fpSheet('프로필 사진','<button type="button" class="fpRowB" data-facenew>다른 사진으로 바꾸기</button><button type="button" class="fpRowB bad" data-facedel>사진 빼기</button>');return}
+ b.closest('dialog')?.close();if(b.hasAttribute('data-facedel'))faceSave('');else facePick()
+});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD=b.dataset.mygo==='saved'?'saved_':'';$('tb-feed').click()});
 function hub(){
- const name=esc(window.acctMask?.()||'내 계정'),session=window.mySession?.();
- const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null,first=s=>esc(Array.from(String(s||'').trim())[0]||'');
- const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>'+(window.hcGuest?.()?'나':first(window.acctMask?.())||'나')+'</span><span>'+(first(peer?.name)||'?')+'</span></span>':'<i>'+hubIcon('person')+'</i>';
- return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+ourDates.mine()+myMine()+
+ // 맨 위는 두 사람의 사진과 숫자 한 줄, 이름, 함께한 날만. 접속과 메일은 아래 '기념일과 함께 보기 설정'과 '내 정보 관리'에 있다.
+ const name=String(window.acctMask?.()||'내 계정'),linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim();
+ return '<div class="myHub"><div class="myTop">'+myFaces(pn)+myStat()+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" class="myGear" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
+ '<div class="myName"><b>'+(linked&&pn?'나와 '+esc(pn):window.hcGuest?.()?'내 기록':esc(name))+'</b>'+ourDates.mine()+'</div>'+myMine()+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
 }
 // 접속·돈 보이기와 기념일은 마이정보의 "우리 기념일 · 공개 · 계정 저장" 줄 안에 둔다.
 function hubShare(){
- const showing=window.hcLinked?.()?window.hcMyPresence?.():null;
- return (showing==null?'':'<button type="button" class="myr" id="peerShow" role="switch" aria-checked="'+showing+'">'+hubIcon('person')+'<span>'+pj('내 접속을 상대에게 보이기')+'</span><b>'+(showing?'켜짐':'꺼짐')+'</b></button>')+moneyShow()+
+ const showing=window.hcLinked?.()?window.hcMyPresence?.():null,peer=window.hcLinked?.()?window.hcPeer?.():null;
+ return (peer?'<div class="myLink"><b>'+(peer.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</b><span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span></div>':'')+(showing==null?'':'<button type="button" class="myr" id="peerShow" role="switch" aria-checked="'+showing+'">'+hubIcon('person')+'<span>'+pj('내 접속을 상대에게 보이기')+'</span><b>'+(showing?'켜짐':'꺼짐')+'</b></button>')+moneyShow()+
  (soloOn()&&!ourDates.used()?'':ourDates.row())
 }
 // 접속 표시 단추는 내 문서를 확인한 뒤에 나타난다. 상태 글자는 화면을 다시 그리지 않고 바꾼다.
@@ -5195,7 +5225,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.801';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.802';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9857,9 +9887,9 @@ const ourDates=(()=>{
  // 마이 맨 위에는 둘이 며칠째인지와 다음 기념일을 보인다. 사귄 날을 안 넣었으면 연결한 사람에게만 넣는 줄을 둔다.
  function mine(){
   const v=values(),today=planToday(),k=main(v)||(v.love?'love':v.wed?'wed':'');
-  if(!k||v.show==='none')return v.show==='none'||!pairOn()||!(local()||ready)?'':'<button type="button" class="myLove" data-dates><span><b>오늘로 며칠째일까요?</b><small>사귄 날을 넣으면 기념일도 알려 드려요</small></span><i class="mGo" aria-hidden="true"></i></button>';
+  if(!k||v.show==='none')return v.show==='none'||!pairOn()||!(local()||ready)?'':'<button type="button" class="myDay" data-dates>사귄 날 넣기</button>';
   const x=v[k]>today?null:upcoming(k,v[k],today).sort((a,b)=>a.date.localeCompare(b.date))[0],n=x?num(x.date)-num(today):0;
-  return '<button type="button" class="myLove" data-dates><span><b>'+count(k,v[k],today).replace(/D-(\d+)$/,'$1일')+'</b>'+(x?'<small>'+(n?x.title.replace(/^(결혼|사귄 지) (?=\d)/,'')+'까지 '+n.toLocaleString()+'일 남았어요':'오늘 '+x.title+'이에요')+'</small>':'')+'</span><i class="mGo" aria-hidden="true"></i></button>'
+  return '<button type="button" class="myDay" data-dates>'+count(k,v[k],today).replace(/D-(\d+)$/,'$1일')+(x?' · '+(n?x.title.replace(/^(결혼|사귄 지) (?=\d)/,'')+'까지 '+n.toLocaleString()+'일':'오늘 '+x.title):'')+'</button>'
  }
  function row(){
   const v=values(),k=v.wed?'wed':v.love?'love':'';
@@ -13540,9 +13570,11 @@ function fpPics(c){const L=RH.picsOf(c),C=cpOf(c),cs=id=>{const i=C.findIndex(s=
 // 사진 아래 한 줄: 하트, 댓글, 보내기는 그림으로만 두고, 누가 보는지는 오른쪽 끝에 둔다.
 const FPA={like:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.200S3.800 15.200 3.800 9.300A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.200 2.800c0 5.900-8.200 10.900-8.200 10.900Z"/></svg>',talk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 5 5.500Z"/></svg>'};
 const rpCount=id=>{const n=rpOf(id).length;return n?String(n):''};
+const likeN=c=>Object.entries(c.like&&typeof c.like==='object'?c.like:{}).filter(([u,t])=>t>0&&(u===me||window.hcPairMember?.(u))).length;
 function fpBar(c){
- const likes=usLikes(c),on=likes.length>0,mine=!!(me&&c.uid===me),st=rhOpenState(c),own=pairOn()?'둘만 보기':'나만 보기';
- const like=mine?on?'<span class="fpA on" role="img" aria-label="'+esc(nm(likes[0][0]))+'도 좋아해요">'+FPA.like+'<b>'+esc(nm(likes[0][0]))+'</b></span>':'':usCan()?'<button type="button" class="fpA fpLike" data-us-like="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="좋아요">'+FPA.like+'</button>':'';
+ // 좋아요는 둘 다 누를 수 있다. 저장은 전과 같은 자리(기록의 like)라 알림창도 그대로 쓴다.
+ const mine=!!(me&&c.uid===me),st=rhOpenState(c),own=pairOn()?'둘만 보기':'나만 보기',on=me&&c.like?.[me]>0,n=likeN(c),peerOn=mine&&usLikes(c).length>0;
+ const like=usCan()?'<button type="button" class="fpA fpLike" data-us-like="'+esc(c.id)+'" aria-pressed="'+!!on+'" aria-label="좋아요'+(peerOn?', '+esc(nm(usLikes(c)[0][0]))+'도 좋아해요':'')+'">'+FPA.like+'<b data-liken="'+esc(c.id)+'">'+(n||'')+'</b></button>':n?'<span class="fpA on" role="img" aria-label="좋아요 '+n+'">'+FPA.like+'<b>'+n+'</b></span>':'';
  return '<div class="fpBar" role="group" aria-label="기록 동작">'+like+
   (rhRec(c.id)?'<button type="button" class="fpA" data-rpopen="'+esc(c.id)+'" aria-label="'+(pairOn()?'댓글':'메모')+'">'+FPA.talk+'<b data-rpn="'+esc(c.id)+'">'+rpCount(c.id)+'</b></button>':'')+
   '<button type="button" class="fpA" data-rhshare="'+esc(c.id)+'" aria-label="보내기">'+rhActIcons.share+'</button>'+
@@ -13552,7 +13584,7 @@ function fpBar(c){
 function rhPostHTML(c){
  const bare=rhBare(c),rt=RH.normRating(c.rt),text=String(c.text||'').trim(),hero=bare?'':String(rhVisitMeta(c)?.hero||''),area=[rhArea(c),/첫/.test(hero)?'':hero].filter(Boolean).join(' · '),k=RH.kstDate(c.at),noon=(+c.at+9*36e5)%864e5===432e5,when=[fpDay(k),noon||k!==planToday()?'':RH.timeLabel(c.at)].filter(Boolean).join(' '),who=pairOn()?nm(c.uid):'',
   say=!!text&&!RH.picsOf(c).length&&!rhLink(c)&&!c.stops?.length,long=text.length>70||text.split('\n').length>2,f=rhFolder(RH.bucketOf(c,RHCUSTOM));
- return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="fpH">'+(who?'<i class="fpAv'+(c.uid===me?' me':'')+'" aria-hidden="true">'+esc([...who][0]||'')+'</i>':'')+'<span class="fpWh"><b>'+esc(who||when)+'</b>'+(who?'<small>'+esc(when)+'</small>':'')+'</span><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
+ return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="fpH">'+(who?'<i class="fpAv'+(c.uid===me?' me':'')+'" aria-hidden="true">'+(faceOf(c.uid)?'<img alt="" src="'+faceOf(c.uid)+'">':esc([...who][0]||''))+'</i>':'')+'<span class="fpWh"><b>'+esc(who||when)+'</b>'+(who?'<small>'+esc(when)+'</small>':'')+'</span><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
   fpPics(c)+rhLinkHTML(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+fpBar(c)+
   '<div class="fpC">'+(window.OpenFeed.newsOf({nw:c.nw})?'<p class="ofNews">'+window.OpenFeed.newsOf({nw:c.nw})+'</p>':'')+
   (bare||c.stops?.length?'':'<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em>'+RH.ratingLabel(rt)+'</em>'+(rhIsHome(c)?'':'<small class="vF'+(rt>=4?'':' no')+'">'+RH.feelOf(rt)+'</small>'):'')+(area?'<small>'+esc(area)+'</small>':'')+(recShopOn(c)?'<i class="mGo" aria-hidden="true"></i>':'')+'</button>')+
@@ -13562,7 +13594,7 @@ function rhPostHTML(c){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('.fpMt');if(!b)return;b.previousElementSibling?.classList.remove('cut');b.remove()});
 // 피드의 사진을 두 번 두드리면 하트를 누른다. 한 번 누르면 전처럼 크게 본다. 하트를 누를 수 있는 글에서만 잠깐 기다린다.
-document.addEventListener('click',e=>{const b=e.target.closest?.('.fpPost [data-shot]'),like=b?.closest('.fpPost').querySelector('.fpLike');if(!like||b._go)return;e.preventDefault();e.stopImmediatePropagation();
+document.addEventListener('click',e=>{const b=e.target.closest?.('.fpPost [data-shot],.rhDetail [data-shot]'),like=b?.closest('.fpPost,.rhDetail').querySelector('.fpLike');if(!like||b._go)return;e.preventDefault();e.stopImmediatePropagation();
  if(b._t){clearTimeout(b._t);b._t=0;const h=document.createElement('i');h.className='fpPop';h.innerHTML=HEARTPIN;b.closest('.fpPics').append(h);setTimeout(()=>h.remove(),800);navigator.vibrate?.(10);if(like.getAttribute('aria-pressed')!=='true')like.click();return}
  b._t=setTimeout(()=>{b._t=0;b._go=1;try{b.click()}finally{b._go=0}},230)},true);
 // 누른 사진부터 아래로 다음 기록이 이어진다. 끝이 있는 목록이고, 스무 개씩만 편다.
@@ -14622,7 +14654,7 @@ function rhShareRecord(c){
   d.innerHTML='<div class="rhShareBox"><h2>공유할 내용</h2>'+
   (pics.length&&canPic?'<div class="fpPick" role="group" aria-label="보낼 사진">'+pics.map((id,i)=>'<button type="button" data-sdp="'+id+'" aria-pressed="'+on.has(id)+'" aria-label="사진 '+(i+1)+'"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+id+'"><i aria-hidden="true">✓</i></button>').join('')+'</div>':'')+
   (text?tog('text','적은 글',text):'')+(name||url?tog('spot','장소',[name,area].filter(Boolean).join(' · ')||'링크'):'')+
-  '<p class="rhShareLead">'+(any?'':'<b>보낼 것을 켜 주세요.</b> ')+'선택한 것만 공유돼요. 기록은 그대로 '+(openV()&&window.OpenFeed.state(c,me,window.hcOpen.members(),OPENDAY)==='open'?'전체 공개예요.':(pairOn()?'둘만':'나만')+' 볼 수 있어요.')+'</p>'+
+  '<p class="rhShareLead">'+(any?'':'<b>보낼 것을 켜 주세요.</b> ')+'보내면 앱 밖으로 나가요. 선택한 것만 나가고, 기록은 그대로 '+(openV()&&window.OpenFeed.state(c,me,window.hcOpen.members(),OPENDAY)==='open'?'전체 공개예요.':(pairOn()?'둘만':'나만')+' 볼 수 있어요.')+'</p>'+
   '<div class="rhShareActs"><button type="button" data-shcancel>취소</button><button type="button" class="pri" data-shgo'+(any?'':' disabled')+'>보내기</button></div></div>';
   const p=d.querySelector('.fpPick');if(p)p.scrollLeft=y};
  draw();document.body.append(d);d.showModal();
@@ -14690,7 +14722,7 @@ function rhDetailOpen(id){
  const km=RH.kakaoMapUrl(c),nv=RH.naverMapUrl?RH.naverMapUrl(c):'',ll=!!rhCoords(c);
  const d=document.createElement('dialog');d.className='rhDetail';d.setAttribute('aria-label',rhRecName(c));
  d.innerHTML='<div class="rhDlg"><header class="rhDlgH"><button type="button" data-rhdx aria-label="닫기">×</button><b>'+rhRecName(c)+'</b>'+(f.name===rhRecName(c)?'':'<span class="rhTag" style="--fc:'+f.color+'">'+esc(rhTagName(c,f))+'</span>')+'</header>'+
-  fpPics(c)+
+  fpPics(c)+fpBar(c)+
   (rhBare(c)||c.stops?.length?'':'<h2 class="rhDTitle">'+esc(title)+'</h2>')+
   rhLinkHTML(c)+
   '<div class="rhDStar">'+(rhSaved(c)||!rt?'':rhStarsHTML(rt))+'<small>'+esc([area,rhMonthDay(RH.kstDate(c.at))].filter(Boolean).join(' | '))+'</small></div>'+
@@ -14698,7 +14730,7 @@ function rhDetailOpen(id){
   (c.text?'<p class="rhDText">'+escT(c.text)+'</p>':'')+cpList(c)+
   (crit.length?'<p class="rhDCrit">'+crit.map(x=>'<b'+((x.v!=null&&x.v!==1)?' class="v'+(x.v===2?'g':'b')+'"':'')+'>'+esc(x.key)+': '+esc(x.label)+'</b>').join('<i>|</i>')+'</p>':'')+
   rhAreaBox(c,area)+
-  '<div class="rhDAct">'+(recShopOn(c)?'<button type="button" class="usTool pri" data-recshop="'+esc(c.id)+'">가게 정보</button>':'')+(km?'<a class="'+(recShopOn(c)?'usTool':'rhBtnPri')+'" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>':nv?'<a class="rhBtnPri" href="'+esc(nv)+'" target="_blank" rel="noopener noreferrer">네이버지도 열기</a>':'')+(me&&c.uid===me?'<button type="button" class="usTool" data-rhedit="'+esc(c.id)+'">기록 편집</button>':'')+(ll?wayBtn(title,rhCoords(c),'가는 길','usTool')+'<button type="button" class="usTool" data-rhmap="'+esc(c.id)+'">지도에서 보기</button>':'')+'</div>'+rhActBar(c)+rpHTML(c)+'</div>';
+  '<div class="rhDAct">'+(recShopOn(c)?'<button type="button" class="usTool pri" data-recshop="'+esc(c.id)+'">가게 정보</button>':'')+(km?'<a class="'+(recShopOn(c)?'usTool':'rhBtnPri')+'" href="'+esc(km)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>':nv?'<a class="rhBtnPri" href="'+esc(nv)+'" target="_blank" rel="noopener noreferrer">네이버지도 열기</a>':'')+(me&&c.uid===me?'<button type="button" class="usTool" data-rhedit="'+esc(c.id)+'">기록 편집</button>':'')+(ll?wayBtn(title,rhCoords(c),'가는 길','usTool')+'<button type="button" class="usTool" data-rhmap="'+esc(c.id)+'">지도에서 보기</button>':'')+'</div>'+rpHTML(c)+'</div>';
  document.body.append(d);d.showModal();
  rhWeatherEnsure([rhVisitDay(c)],null,()=>rhVisitHeadPaint(d,c));
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-rhdx]')){d.close();return}const s=e.target.closest('[data-rhopen][data-close]');if(s){e.stopPropagation();d.close();rhDetailOpen(s.dataset.rhopen)}});
@@ -14853,7 +14885,7 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-usship]'
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-us-find],[data-us-lk],[data-us-home],[data-us-place],[data-us-drop],[data-us-more],[data-us-open],[data-us-like],[data-shot]');if(!b)return;
  if(b.dataset.usLike){const c=comments.find(x=>x.id===b.dataset.usLike),store=db,uid=me;if(!c||b.disabled||!usCan())return;
-  const on=!(c.like?.[uid]>0),put=v=>{c.like={...(c.like||{}),[uid]:v?Date.now():0};const sp=b.querySelector('span');if(sp)sp.textContent=v?'♥':'♡';document.querySelectorAll('[data-us-like="'+c.id+'"]').forEach(x=>{x.setAttribute('aria-pressed',String(v));const y=x.querySelector('span');if(y)y.textContent=v?'♥':'♡'})};
+  const on=!(c.like?.[uid]>0),put=v=>{c.like={...(c.like||{}),[uid]:v?Date.now():0};const sp=b.querySelector('span');if(sp)sp.textContent=v?'♥':'♡';document.querySelectorAll('[data-us-like="'+c.id+'"]').forEach(x=>{x.setAttribute('aria-pressed',String(v));const y=x.querySelector('span');if(y)y.textContent=v?'♥':'♡'});document.querySelectorAll('[data-liken="'+c.id+'"]').forEach(x=>x.textContent=likeN(c)||'')};
   if(navigator.onLine===false){toast('인터넷 연결을 확인해 주세요.');return}
   b.disabled=true;put(on);
   store.doc('comments/'+c.id).update({['like.'+uid]:on?Date.now():0}).catch(()=>{put(!on);toast('좋아요를 누르지 못했어요. 잠시 뒤 다시 눌러 주세요.')}).finally(()=>{b.disabled=false});return}
@@ -19508,7 +19540,7 @@ render();navSize();
  const lastVisitSource=window.hcVisitSource;
  window.hcVisitSource=s.metadata?.fromCache===false?'live':'cached';
  if(!s.metadata?.fromCache)whoMap={};
- const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const same=ready&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!same){repick();fairMarks()}
+ const m={},fc={};s.docs.forEach(d=>{const v=d.data();if(typeof v?.face==='string')fc[d.id]=v.face;m[d.id]=v&&v.items?{...v.items}:{};if(v&&v.who)whoMap[d.id]=v.who});if(me&&!m[me]&&marks[me]&&!ready)m[me]=marks[me];const newFace=JSON.stringify(fc)!==JSON.stringify(faces);faces=fc;const same=ready&&!newFace&&JSON.stringify(m)===JSON.stringify(marks)&&(!PRO||filterOwner===filterScope());marks=m;if(!same){repick();fairMarks()}
  // 검색을 중단하지 않고 관심 필터와 해당 공고의 표시를 함께 갱신한다.
  if(!same&&tab==='all'&&document.activeElement===$('x-nqi'))renderAll();
  if(!same)syncNoticeMarks();if(!s.metadata||!s.metadata.fromCache)ready=true;if(ready&&PRO&&filterOwner!==null&&filterOwner!==filterScope())render();
