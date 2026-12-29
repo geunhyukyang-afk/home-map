@@ -3679,12 +3679,17 @@ function myMine(){
   L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
 // 위에는 늘 세 자리를 둔다. 0이어도 자리를 비우지 않고, 누르면 찜하는 법이 나온다.
-// 팔로워와 팔로잉은 window.hcFollow={in:수,out:수,open(종류)}이 준비된 뒤에만 보인다. 그때는 기록, 팔로워, 팔로잉이 위에 서고 찜 두 가지는 이름 아래 한 줄로 내려간다.
+// 팔로워와 팔로잉 수를 읽었으면 기록, 팔로워, 팔로잉이 위에 서고 찜 두 가지는 이름 아래 한 줄로 내려간다. 못 읽었으면 자리를 만들지 않는다.
 const myLoves=()=>[['찜한 곳',plLoves().length,'data-ploves'],['찜한 집',favCount(),'data-my="apt:fav"']];
-const myFollow=()=>{const f=window.hcFollow;return f&&Number.isInteger(f.in)&&Number.isInteger(f.out)?f:null};
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-myfol]');if(b)myFollow()?.open?.(b.dataset.myfol)});
+// 지난번 수를 먼저 보여 화면이 흔들리지 않게 하고, 새 수가 다르면 그때만 다시 그린다.
+const myFollow=()=>{const f=me&&store.get('hc-fol-'+me,null);return f&&Number.isInteger(f.by)&&Number.isInteger(f.fo)?f:null};
+async function myFollowGet(){
+ const u=me;if(!u||window.hcGuest?.())return;const v=await window.hcFollow?.count().catch(()=>null),o=myFollow();
+ if(!v||u!==me||o&&o.by===v.by&&o.fo===v.fo)return;store.set('hc-fol-'+u,{by:v.by,fo:v.fo});if(tab==='us'&&!editPro)renderUs()
+}
+document.addEventListener('hc-follow',myFollowGet);
 function myStat(){
- const L=rhOf(),f=myFollow(),N=[['기록',L.length,L.length?'data-mygo="feed"':'data-uhrec'],...(f?[['팔로워',f.in,'data-myfol="in"'],['팔로잉',f.out,'data-myfol="out"']]:myLoves())];
+ const L=rhOf(),f=myFollow(),N=[['기록',L.length,L.length?'data-mygo="feed"':'data-uhrec'],...(f?[['팔로워',f.by,'data-follow="by"'],['팔로잉',f.fo,'data-follow="fo"']]:myLoves())];
  return L.length||N.some(x=>x[1]>0)?'<div class="myStat">'+N.map(([t,v,a])=>'<button type="button" '+a+'><b>'+v.toLocaleString()+'</b>'+t+'</button>').join('')+'</div>':'<div class="myStat"><button type="button" class="one" data-uhrec>첫 기록 남기기</button></div>'
 }
 // ── 프로필 사진 ── 내 것만 내가 정한다. 둘이 읽는 내 표시 문서(marks)에 작은 사진 한 장으로 둔다.
@@ -3714,6 +3719,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD=b.dataset.mygo==='saved'?'saved_':'';$('tb-feed').click()});
 function hub(){
+ queueMicrotask(myFollowGet);
  // 맨 위는 두 사람의 사진과 숫자 한 줄, 이름, 함께한 날만. 접속과 메일은 아래 '기념일과 함께 보기 설정'과 '내 정보 관리'에 있다.
  const name=String(window.acctMask?.()||'내 계정'),linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim();
  return '<div class="myHub"><div class="myTop">'+myFaces(pn)+myStat()+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" class="myGear" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
@@ -5233,7 +5239,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.814';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.815';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.

@@ -3,10 +3,10 @@ const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('no
 const s=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>0&&j>i,a);return s.slice(i,j)};
 test('숫자는 늘 세 자리이고 0도 보인다. 아무것도 없으면 첫 기록으로 잇는다',()=>{
-  const run=(L,l,f,F)=>new Function('rhOf','plLoves','favCount','window','document',cut('const myLoves=','// ── 프로필 사진')+'return myStat()')(()=>Array(L).fill({}),()=>Array(l).fill(1),()=>f,{hcFollow:F},{addEventListener(){}});
+  const run=(L,l,f,F)=>new Function('rhOf','plLoves','favCount','store','document','me',cut('const myLoves=','// ── 프로필 사진')+'return myStat()')(()=>Array(L).fill({}),()=>Array(l).fill(1),()=>f,{get:()=>F||null},{addEventListener(){}},'a');
   const h=run(799,0,0);A.ok(h.includes('<b>799</b>기록')&&h.includes('<b>0</b>찜한 곳')&&h.includes('<b>0</b>찜한 집'));A.equal((h.match(/<button/g)||[]).length,3);
   A.ok(run(0,0,0).includes('첫 기록 남기기'));
-  const w=run(799,0,0,{in:12,out:0});A.ok(w.includes('<b>12</b>팔로워')&&w.includes('<b>0</b>팔로잉')&&!w.includes('찜한'));A.ok(!run(5,0,0,{in:3}).includes('팔로'),'수를 모르면 자리를 만들지 않는다');
+  const w=run(799,0,0,{by:12,fo:0});A.ok(w.includes('<b>12</b>팔로워')&&w.includes('<b>0</b>팔로잉')&&!w.includes('찜한'));A.ok(!run(5,0,0,{by:3}).includes('팔로'),'수를 모르면 자리를 만들지 않는다');
 });
 test('내가 보내고 기다리는 알림은 마이에서만 작게, 상대에게 알리기는 그대로',()=>{
   const c=fs.readFileSync(path.join(__dirname,'../app/core.js'),'utf8');A.ok(c.includes("n.classList.toggle('mine',!!window.reviewPending)")&&c.includes('id="tellChange"')&&c.includes('상대가 앱에서 확인해야 반영돼요'));
