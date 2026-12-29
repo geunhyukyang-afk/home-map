@@ -1,4 +1,4 @@
-// v105.752 가보니 정식 등록 사전점검: 서버 규칙 보강 · 44조의2 안내 연결 · App Check 코드 준비 · 매니페스트
+// v105.753 가보니 정식 등록 사전점검: 서버 규칙 보강 · 44조의2 안내 연결 · App Check 코드 준비 · 매니페스트
 // 실행: node --test tests/gaboni-751.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
@@ -7,12 +7,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'),
   rules = R('firestore.rules'), feed = R('open-feed.js'), pv = R('privacy.html'), cfg = R('firebase-config.js');
 
-test('판 번호 v105.752 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.753 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.752\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.753\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.752'"));
+  A.ok(pc.includes("const BUILD='v105.753'"));
 });
 
 test('서버 규칙: 문의는 본인 계정·접수 상태로만, 신고는 있는 글에만 남긴다', () => {
