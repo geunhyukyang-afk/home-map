@@ -127,6 +127,6 @@
     '.spPic{flex:none;width:130px;color:#716B67;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, END, areas, query, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, fill, CSS };
+  const api = { RELAY, END, rest: () => Math.max(0, off - Date.now()), areas, query, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, fill, CSS };
   return api;
 });

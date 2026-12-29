@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.851';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.852';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18067,18 +18067,21 @@ let fkEye=null;
 // 눈에 들어온 가게만 묻는다. 중계 서버 한도를 넘기지 않게 1분에 묻는 수를 함께 센다.
 function fkFill(){
  const box=$('dRank');if(!box||!fkOn()||!window.ShopRate)return;
- fkEye=fkEye||new IntersectionObserver(E=>E.forEach(e=>{if(!e.isIntersecting)return;fkEye.unobserve(e.target);fkPut(e.target)}),{rootMargin:'120px 0px'});
+ fkEye=fkEye||new IntersectionObserver(E=>E.forEach(e=>{if(!e.isIntersecting)return;fkEye.unobserve(e.target);fkPut(e.target)}),{rootMargin:'0px'});
  box.querySelectorAll('.fkI:not([data-on]),.fkC:not([data-on])').forEach(el=>{el.dataset.on='1';fkEye.observe(el)})
 }
 function fkPut(el){
  const card=el.classList.contains('fkC'),id=el.dataset.rk||el.dataset.fkc,L=card?fkOf(dHere())?.K.flatMap(k=>k.L):rkSet().L,y=L?.find(x=>x.id===id);if(!y)return;
- const x=y.pic!==undefined?y:{...y,group:'food',pic:window.DateMedia?.match(y,fkPics(dHere()))||null};
+ const x=y.pic!==undefined?y:{...y,group:'food',pic:window.DateMedia?.match(y,fkPics(dHere()))||null},P=window.ShopPhotos;
+ const again=ms=>setTimeout(()=>{if(el.isConnected)fkEye.observe(el)},Math.max(1000,ms)+Math.random()*3000);
  const row=(r,ev)=>{const v=fkInfo(x,r,ev),s=el.querySelector('.fkPt');el.querySelector('.fkE').innerHTML=v.html;s.innerHTML=(v.n?'<i>'+v.n+'</i>':'')+(v.pt?'<b>'+v.pt+'점</b>':'')};
  fkBase(x).then(r=>{if(!el.isConnected)return;if(card)el.querySelector('.fkPt').textContent=r.pt?r.pt+'점':'';else row(r);
-  if(card&&x.pic)return;
-  if(!FKV.has(id)&&!evAllow(28)){if(!card&&x.pic)row(r,null);setTimeout(()=>{if(el.isConnected)fkEye.observe(el)},Math.max(1000,60500-Date.now()+EVTS[0]));return}
-  return fkMore(x).then(ev=>{if(!el.isConnected)return;if(!card){row(r,ev);return}
-   const p=ev?.pics?.[0];if(!p){el.classList.add('no');return}
+  // 묻는 횟수가 잠깐 막히면 비워 둔 채 끝내지 않고, 풀린 뒤에 다시 채운다.
+  const rest=!r.v&&ShopRate.rest()||0;if(rest)again(rest);if(card&&x.pic)return;
+  if(!FKV.has(id)&&(P?.rest?.()||!evAllow(28))){if(!rest)again(P?.rest?.()||60500-Date.now()+(EVTS[0]||0));return}
+  return fkMore(x).then(ev=>{if(!el.isConnected)return;if(!ev?.pics?.length&&P?.rest?.()){FKV.delete(id);if(!rest)again(P.rest());return}
+   if(!card){row(r,ev);return}
+   const p=ev?.pics?.[0];if(!p){el.classList.add('no');return}if(el.querySelector('.fkBy'))return;
    el.querySelector('.fkPh').insertAdjacentHTML('beforeend','<img src="'+esc(p.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">');
    el.insertAdjacentHTML('beforeend','<a class="fkBy" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="사진 '+esc(p.by)+', '+esc(p.title)+' 글 보기">'+esc(p.by)+'</a>')})
  }).catch(()=>{})
