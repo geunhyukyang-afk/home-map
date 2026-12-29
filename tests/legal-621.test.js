@@ -2,6 +2,8 @@
 import test from 'node:test';
 import A from 'node:assert/strict';
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
 const NAME=JSON.parse(fs.readFileSync(new URL('../app/manifest.json',import.meta.url),'utf8')).name;
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=require('./_full.js')(),priv=read('app/privacy.html'),feed=read('app/open-feed.js');

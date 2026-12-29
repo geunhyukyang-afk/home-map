@@ -13775,6 +13775,8 @@ function rhNearListHTML(){
  if(N.status==='loading'&&!list.length)out+='<div class="rhNearLoad" role="status"><i></i><i></i><i></i><span>주변 '+esc(RH.catName(N.cat))+eul(RH.catName(N.cat))+' 찾는 중이에요</span></div>';
  else if(N.status==='error')out+='<div class="rhNearErr" role="status"><b>주변 장소를 불러오지 못했어요</b><span>인터넷 연결을 확인하거나 카카오맵에서 이어서 보세요.</span><div><button type="button" class="rhBtnPri" data-rhnre>다시 찾기</button><a class="rhNearMapLink" href="'+esc(rhNearCenterUrl())+'" target="_blank" rel="noopener noreferrer">카카오맵으로 열기 ↗</a></div></div>';
  else if(N.status==='ok'&&!list.length)out+='<div class="rhNearZero" role="status"><b>반경 '+esc(RH.radiusLabel(N.radius))+' 안에 '+esc(RH.catName(N.cat))+(endsHard(RH.catName(N.cat))?'이':'가')+' 없어요</b><span>반경을 넓히거나 다른 종류를 선택해 보세요.</span>'+(N.radius<RH.NEAR_RADII[RH.NEAR_RADII.length-1]?'<button type="button" class="rhBtnPri" data-rhnmore>반경 '+esc(RH.radiusLabel(RH.radiusStep(N.radius,1)))+'로 넓히기</button>':'')+'</div>';
+ // 어느 길로 그려도 블로그 사진이 채워지게 그린 다음에 한 번 살핀다.
+ if(rest.length)requestAnimationFrame(()=>{const l=$('rhNearList');if(l)evFill(l)});
  if(rest.length)out+='<ol class="rhNearList">'+rest.slice(0,rhNearFirst(rest)).map(rhNearCard).join('')+'</ol>';
  if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">'+(by?.ids?'가까운 20곳의 순위 · ':'')+'점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값 · 장소 카카오맵'+(by?.ids&&list.some(x=>x.more)?', 사진 한국관광공사':'')+'</p>';
  return out;
@@ -16473,7 +16475,7 @@ function dRankHTML(){
    '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return rkRow(x,i<S.n?i+1:0,c)}).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+o.L.length+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+tail
 }
 // 다섯 곳을 모두 같은 크기로 둔다. 누르면 다른 화면으로 가지 않고 그 자리에서 펼쳐진다.
-// 목록 카드의 실제 근거 한 벌: 같은 블로그 검색 한 번으로 사진 세 장과 한 문장을 가져와 붙인다. 없으면 아무것도 그리지 않는다.
+// 목록 카드의 실제 근거 한 벌: 같은 블로그 검색 한 번으로 블로그 이름을 단 사진 세 장을, 사진이 없으면 글 제목을 붙인다. 없으면 아무것도 그리지 않는다.
 const rkEvHTML=(x,hp)=>{const S=window.ShopPhotos;if(!S||x.no||x.lat==null||x.lng==null||!/^(food|cafe)$/.test(x.group))return '';return '<div class="rkEv" data-ev="'+esc(JSON.stringify([x.name||'',x.addr||'',x.jb||'',x.lat,x.lng,Math.round(x.dist||0),hp?1:0]))+'"></div>'};
 const EVQ=[];let evBusy=0,evEye=null;const EVTS=[];
 // 중계 서버 한도(1분 60번)를 아끼려고 근거 요청은 1분에 15곳까지만 보낸다. 한도를 넘기면 점수까지 함께 막힌다.
@@ -16481,10 +16483,10 @@ function evAllow(){const t=Date.now();while(EVTS.length&&t-EVTS[0]>60000)EVTS.sh
 function evNext(){while(evBusy<2&&EVQ.length){const f=EVQ.shift();evBusy++;f().then(()=>{evBusy--;evNext()},()=>{evBusy--;evNext()})}}
 function evDraw(el,ev){
   const a=JSON.parse(el.dataset.ev),name=a[0],dist=a[5],hp=a[6];
-  const pics=hp?[]:(ev&&ev.pics||[]).slice(0,3),ln=ev&&ev.lines&&ev.lines[0];
+  const pics=hp?[]:(ev&&ev.pics||[]).slice(0,3),ln=!pics.length&&ev&&ev.lines&&ev.lines[0];
   if(!pics.length&&!ln){el.remove();return}
-  el.innerHTML=(pics.length?'<div class="rkEPh">'+pics.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||name)+' 글 보기"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>').join('')+(dist?'<span class="rkEDst">'+esc(RH.fmtDist(dist))+'</span>':'')+'</div>':'')+
-    (ln?'<a class="rkEQt" href="'+esc(ln.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(ln.t)+'</q><small>'+esc(ln.by)+' · 블로그 글에서</small></a>':'');
+  el.innerHTML=(pics.length?'<div class="rkEPh">'+pics.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||name)+' 글 보기"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small>'+esc(p.by)+'</small></a>').join('')+(dist?'<span class="rkEDst">'+esc(RH.fmtDist(dist))+'</span>':'')+'</div>':'')+
+    (ln?'<a class="rkEQt" href="'+esc(ln.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(ln.title)+'</q><small>'+esc(ln.by)+' · 블로그 글</small></a>':'');
 }
 function evLoad(el){
   const a=JSON.parse(el.dataset.ev),S=window.ShopPhotos;
@@ -16493,13 +16495,13 @@ function evLoad(el){
 }
 function evFill(box){
   const S=window.ShopPhotos;if(!S||!S.evidence)return;
-  evEye=evEye||new IntersectionObserver(E=>E.forEach(e=>{if(!e.isIntersecting)return;evEye.unobserve(e.target);const el=e.target;if(el.dataset.evgo)return;el.dataset.evgo='1';if(!evAllow()){el.remove();return}EVQ.push(()=>evLoad(el));evNext()}),{rootMargin:'80px'});
+  evEye=evEye||new IntersectionObserver(E=>E.forEach(e=>{if(!e.isIntersecting)return;evEye.unobserve(e.target);const el=e.target;if(el.dataset.evgo)return;if(!evAllow()){setTimeout(()=>{if(el.isConnected)evEye.observe(el)},Math.max(1000,60500-Date.now()+EVTS[0]));return}el.dataset.evgo='1';EVQ.push(()=>evLoad(el));evNext()}),{rootMargin:'80px'});
   (box||document).querySelectorAll('.rkEv:not([data-on])').forEach(el=>{el.dataset.on='1';evEye.observe(el)});
 }
 function rkRow(x,no,c){
  return '<li class="rkI" data-rk="'+esc(x.id)+'"><button type="button" data-rko="'+esc(x.id)+'" aria-expanded="false"><span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RKN[c],RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</small>'+srSlot(x)+nearMine(x)+'</span><span class="rkR">'+(x.pic?'<span class="rkP'+(x.pic.whole?' w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'')+'<i class="rkV" aria-hidden="true"></i></span></button>'+rkEvHTML(x,!!x.pic)+'</li>'
 }
-// 펼친 칸: 한 줄 리뷰, 사진, 할 일, 가게 정보 순서. 블로그의 글과 사진은 가게 하나를 볼 때만 쓰므로 한 번에 한 곳만 펼친다.
+// 펼친 칸: 다녀온 글, 사진, 할 일, 가게 정보 순서. 한 번에 한 곳만 펼친다.
 function rkPanel(x){
  const P=window.ShopPhotos,go=x.lat!=null,tel=String(x.phone||'').replace(/[^0-9+]/g,'');
  if(P&&!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+P.CSS;document.head.append(c)}
@@ -16515,7 +16517,7 @@ function rkPut(){
  const li=RKO&&document.querySelector('#dRank [data-rk="'+CSS.escape(RKO)+'"]');if(!li||li.querySelector('.rkX'))return;const x=rkFind(RKO);if(!x)return;
  li.classList.add('on');li.firstElementChild.setAttribute('aria-expanded','true');li.insertAdjacentHTML('beforeend',rkPanel(x));
  const q=li.querySelector('.rkQ'),P=window.ShopPhotos;if(!P)return;P.fill(li);
- P.says(x,3).then(L=>{if(q.isConnected)q.innerHTML=L.length?'<h3>블로그 한 줄 리뷰</h3>'+L.map(v=>'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(v.t)+'</q><small>'+esc(v.by)+' ↗</small></a>').join(''):''}).catch(()=>{})
+ P.says(x,3).then(L=>{if(q.isConnected)q.innerHTML=L.length?'<h3>다녀온 블로그 글</h3>'+L.map(v=>'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(v.title)+'</q><small>'+esc(v.by)+' ↗</small></a>').join(''):''}).catch(()=>{})
 }
 const rkDraw=()=>{dSet($('dRank'),dRankHTML());rkPut();evFill($('dRank'))};
 // 길찾기: 카카오맵으로 넘기지 않고 우리 지도·중계 서버(도보·차·대중교통 시간과 경로선)로 그 자리에서 보여 준다.

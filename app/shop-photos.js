@@ -1,6 +1,7 @@
 // app/shop-photos.js — 가게 이름으로 다음 블로그 글의 작은 사진과 동네 맛집 영상을 그때그때 찾아 보인다.
 // 사진의 권리는 글쓴이에게 있다. 작은 사진만 블로그 이름과 함께 보이고, 누르면 원래 글로 간다. 저장하지 않는다.
-// 카카오가 된다고 답한 것은 가게 하나를 보는 화면이다. 가게 여럿을 늘어놓는 목록에는 답을 받기 전까지 쓰지 않는다.
+// 가게 하나를 보는 화면은 물론, 가까운 가게 목록과 첫 화면 추천에도 가게마다 한 장에서 세 장까지 쓸 수 있다고 카카오가 답했다(2026-12-28, https://devtalk.kakao.com/t/thumbnail/153899).
+// 묻고 허락받은 조건이라 꼭 지킨다: 사진마다 블로그 이름과 원래 글 링크, 저장하지 않기. 글의 문장은 묻지 않았으므로 옮기지 않고 제목과 링크만 보인다(https://devtalk.kakao.com/t/daum-api/151770).
 // 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있을 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
 // 브라우저에서는 window.ShopPhotos, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
@@ -60,7 +61,7 @@
     return kept.get(u);
   }
   const find = async (p, max) => pick(await ask('blog', query(p)), p, max);
-  // 한 줄 리뷰. 가게 하나를 볼 때만 쓴다. 검색 결과로 받은 글에서 느낌이 담긴 한 문장을 고치지 않고 그대로, 블로그 이름과 원래 글로 가는 길을 붙여 보인다.
+  // 다녀온 글. 느낌이 담긴 글을 골라 제목과 블로그 이름, 원래 글로 가는 길만 보인다. 문장(t)은 고르는 데만 쓰고 화면에 옮기지 않는다.
   // 협찬 글은 빼고, 아쉽다는 글이 있으면 하나는 꼭 넣는다. 저장하지 않는다.
   const LIKE = /맛있|존맛|꿀맛|친절|분위기|또 ?(가|올|방문)|재방문|최고|만족|훌륭|푸짐|신선|깔끔|부드럽|부드러|촉촉|바삭|감동|추천/, SORRY = /별로|실망|아쉬|아쉽|불친절|비추|맛없|노맛|최악|불쾌|그저 ?그|기대 ?이하/, PAID = /협찬|제공 ?받|체험단|원고료|소정의|지원 ?받|무상 ?제공|서포터즈|초대 ?받/;
   // 주소·영업 안내만 늘어놓은 문장(예: "경기도 성남시 … 1층 113호")은 실제 감상 문장보다 뒤로 미룬다.
@@ -74,13 +75,13 @@
       const S = body.split(/(?<=[.!?~])\s+|\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
       const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
-      seen.add(url); all.push({ t, url, by: text(d.by) || '블로그', bad: SORRY.test(t) });
+      seen.add(url); all.push({ t, title: text(d.title), url, by: text(d.by) || '블로그', bad: SORRY.test(t) });
     }
     const k = max || 3, B = all.filter(x => x.bad), G = all.filter(x => !x.bad), b = G.length >= k ? B.slice(0, 1) : B;
     return [...G.slice(0, k - b.slice(0, 1).length), ...b].slice(0, k);
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
-  // 목록 카드에 붙일 한 벌: 같은 블로그 검색 한 번에서 사진과 실제 한 문장을 함께 꺼낸다(저장하지 않는다).
+  // 목록 카드에 붙일 한 벌: 같은 블로그 검색 한 번에서 사진과 다녀온 글 하나를 함께 꺼낸다(저장하지 않는다).
   async function evidence(p, max) {
     const docs = await ask('blog', query(p));
     return { pics: pick(docs, p, max || 3), lines: lines(docs, p, 1) };

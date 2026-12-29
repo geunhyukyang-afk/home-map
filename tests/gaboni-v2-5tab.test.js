@@ -39,7 +39,7 @@ test('데이트: 맨 위 콤팩트 지도 한 장(누르면 확대) + 단일 목
 
 test('인용문 이중 따옴표를 없앤다(q가 스스로 따옴표를 붙인다)', () => {
   A.ok(!html.includes('&ldquo;') && !html.includes('&rdquo;'));
-  A.ok(html.includes("<q>'+esc(ln.t)+'</q><small>"));
+  A.ok(html.includes("<q>'+esc(ln.title)+'</q><small>"));
 });
 
 test('캘린더 탭: 4개 토글 칩 · 칸 안엔 점만(최대 3개) · 분류별 필터', () => {
