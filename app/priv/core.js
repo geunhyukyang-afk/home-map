@@ -5228,7 +5228,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.807';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.808';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12939,7 +12939,7 @@ function tkChips(){const q=TKQ.trim(),L=q?APT.filter(a=>(a.n+' '+(a.rg||'')+' '+
 const RH=window.RecordHub||{};
 const RHLOCK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 let RHSEG=(v=>['story','folder','dates'].includes(v)?v:'story')(store.get('hc-rhseg','story'));
-let RHTY='',RHQ='',RHPIC=false,RHDATE='',RHFOLD='',RHAREA='',RHKW='',RHSEARCH=false,RHCAL=false;
+let RHTY='',RHQ='',RHPIC=false,RHDATE='',RHFOLD='',RHAREA='',RHKW='',RHSEARCH=false,RHCAL=false,RHYM='';
 let RHCOMP=false,RHEDIT='',RHNEWF=false,RHFOCUS='';
 let RHMAP=store.get('hc-mapsee',null)?.rec===1,RHMF='',RHFIT=false;
 let RHVIEW=(v=>v==='feed'?'feed':'note')(store.get('hc-rhview','feed'));
@@ -13350,6 +13350,23 @@ const rhFilterChip=(t,k)=>'<button type="button" class="rhChipOn" data-rhclear="
 const rhOnlyPlace=c=>RH.undated(c)&&!RH.picsOf(c).length&&!String(c.text||'').trim()&&!c.stops?.length&&!RH.normRating(c.rt)&&!rhIsHome(c)&&!!(c.alias||rhCoords(c));
 const recAll=()=>recItems().length+recLost().length+recPlaces().length;
 const rhOnlyRow=D=>D.only.length?'<button type="button" class="recRow" data-recmap><i aria-hidden="true">'+HEARTPIN+'</i><b>다녀온 곳 '+recAll().toLocaleString()+'곳</b><span>모두 보기</span></button>':'';
+// 피드는 해마다 제목 한 줄로 묶는다. 글마다 연도를 되풀이해 적지 않고, 날짜를 모르는 기록은 맨 끝에 따로 모은다.
+const inYm=(c,k)=>!RH.undated(c)&&RH.kstDate(c.at).startsWith(k),ymName=k=>k.slice(0,4)+'년'+(k.length>4?' '+ +k.slice(5,7)+'월':'');
+const yHead=(y,plain)=>'<h2 class="fpYr">'+(!y?'<span>날짜 모름</span>':plain?'<span>'+y+'년</span>':'<button type="button" data-fyr="'+y+'" aria-haspopup="dialog" aria-label="'+ymName(RHYM||y)+', 연도 고르기"><b>'+ymName(RHYM||y)+'</b><i aria-hidden="true"></i></button>'+(RHYM?'<button type="button" class="fpYrAll" data-rhclear="ym">전체 보기</button>':''))+'</h2>';
+const yOf=c=>RH.undated(c)?'':RH.kstDate(c.at).slice(0,4);
+function yGroups(L,wrap,plain,prev){
+ const G=[];for(const c of L){const y=yOf(c);if(G.at(-1)?.y!==y)G.push({y,L:[]});G.at(-1).L.push(c)}
+ return (!L.length&&RHYM&&!plain?yHead(RHYM.slice(0,4)):'')+G.map((g,i)=>'<section class="fpY">'+(i||g.y!==prev?yHead(g.y,plain):'')+wrap(g.L)+'</section>').join('')
+}
+// 연도와 월을 고르는 창. 캘린더의 고르기와 같은 모양이고, 기록이 없는 달은 누를 수 없다.
+function ySheet(y){
+ const D=rhOf().filter(c=>!RH.undated(c)).map(c=>RH.kstDate(c.at));if(!D.length)return;
+ const Y=D.map(d=>+d.slice(0,4)),a=Math.min(...Y),b=Math.max(...Y),N=k=>D.filter(d=>d.startsWith(k)).length;y=String(Math.min(b,Math.max(a,+y||b)));
+ const body=()=>'<h2>연도와 월</h2><div class="cPick"><div class="cYears" role="group" aria-label="연도">'+Array.from({length:b-a+1},(_,i)=>String(b-i)).map(k=>'<button type="button" data-stay data-fys="'+k+'" aria-pressed="'+(k===y)+'"'+(N(k)?' class="has"':'')+'>'+k+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+y+'년의 달">'+Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),n=N(k);return '<button type="button" data-fym="'+k+'" aria-pressed="'+(k===RHYM)+'"'+(n?' class="has" aria-label="'+(i+1)+'월, 기록 '+n+'개"':' disabled')+'>'+(i+1)+'월</button>'}).join('')+'</div></div><button type="button" class="yAll" '+(N(y)?'data-fym="'+y+'">'+y+'년 기록 '+N(y).toLocaleString()+'개 보기':'disabled>'+y+'년 기록이 없어요')+'</button>';
+ const d=fpSheet('연도와 월 고르기',body());d.classList.add('ySheet');
+ d.addEventListener('click',e=>{const k=e.target.closest('[data-fys]');if(!k)return;const x=d.querySelector('.cYears').scrollLeft;y=k.dataset.fys;d.querySelector('.fpSh').innerHTML=body();d.querySelector('.cYears').scrollLeft=x;d.querySelector('.cYears [aria-pressed=true]').focus({preventScroll:true})})
+}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-fyr],[data-fym]');if(!t)return;if(t.dataset.fyr!=null){ySheet((RHYM||t.dataset.fyr).slice(0,4));return}RHYM=t.dataset.fym;RHDATE='';RHPIN='';RHSC=0;usMore=20;renderApt();scrollTo(0,0)});
 function rhStoryData(){
  const today=planToday(),all=rhOf();
  let L=all;
@@ -13357,15 +13374,16 @@ function rhStoryData(){
  if(RHTY)L=L.filter(c=>rhTypeOf(c)===RHTY);
  if(RHPIC)L=L.filter(c=>RH.picsOf(c).length>0);
  if(RHDATE)L=L.filter(c=>RH.kstDate(c.at)===RHDATE);
+ if(RHYM)L=L.filter(c=>inYm(c,RHYM));
  if(RHKW)L=L.filter(c=>RH.hasKeyword(c,RHKW));
  const q=RHQ.trim().toLowerCase();
  if(q)L=L.filter(c=>[c.text,c.pn,c.alias,c.hn,c.pa,c.cat,rhArea(c),RH.criteriaShort(c,RHCUSTOM),rhFolder(RH.bucketOf(c,RHCUSTOM)).name].filter(Boolean).join(' ').toLowerCase().includes(q));
  if(RHAREA)L=L.filter(c=>rhArea(c)===RHAREA);
  // 장소만 적혀 있고 날짜도 모르는 기록은 피드를 덮지 않게 한 줄로 모은다. 찾거나 고를 때는 하나씩 보인다.
- const only=RHFOLD||RHAREA||RHPIC||RHDATE||RHKW||q?[]:L.filter(rhOnlyPlace);if(only.length>2){const S=new Set(only);L=L.filter(c=>!S.has(c))}else only.length=0;
+ const only=RHFOLD||RHAREA||RHPIC||RHDATE||RHYM||RHKW||q?[]:L.filter(rhOnlyPlace);if(only.length>2){const S=new Set(only);L=L.filter(c=>!S.has(c))}else only.length=0;
  const vn=RH.visitNumbers(all),sums=RH.summarizeFolders(all,RHCUSTOM),kws=RH.keywordCounts(all).slice(0,8);
- const days=[...new Set(all.filter(c=>!RH.undated(c)).map(c=>RH.kstDate(c.at)))].slice(0,14);
- const pins=rhPinnable().length,filtered=!!(RHFOLD||RHAREA||RHPIC||RHDATE||RHKW||q),bd=RH.badgeFor(all);
+ const days=[...new Set(all.filter(c=>RHYM?inYm(c,RHYM):!RH.undated(c)).map(c=>RH.kstDate(c.at)))].slice(0,14);
+ const pins=rhPinnable().length,filtered=!!(RHFOLD||RHAREA||RHPIC||RHDATE||RHYM||RHKW||q),bd=RH.badgeFor(all);
  return {today,all,L,only,vn,sums,kws,days,pins,filtered,q,bd};
 }
 const rhChipsHTML=D=>(D.all.length?'<div class="rhChips" role="tablist" aria-label="폴더">'+
@@ -13376,7 +13394,7 @@ const rhDaysHTML=D=>'<div class="rhDays" role="group" aria-label="날짜 선택"
 const rhKwsHTML=D=>'<div class="rhKws" role="group" aria-label="키워드"><span>키워드</span>'+D.kws.map(k=>'<button type="button" data-rhkw="'+esc(k.name)+'" aria-pressed="'+(RHKW===k.name)+'">'+esc(k.name)+' <b>'+k.count+'</b></button>').join('')+'</div>';
 // 저장한 기록이 하나도 없을 때는 어디서 저장하는지 적는다.
 const rhNone=()=>'<p class="rhEmpty">'+(RHFOLD==='saved_'?'저장한 기록이 아직 없어요.<br>기록 오른쪽의 점 세 개를 눌러 저장하세요.':'조건에 맞는 기록이 없어요.')+'</p>';
-const rhFilterBarHTML=D=>D.filtered?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
+const rhFilterBarHTML=D=>RHFOLD||RHAREA||RHPIC||RHDATE||RHKW||D.q?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
 // 피드 위에는 제목, 보기 바꾸기, 남기기만 둔다. 달력, 검색, 저장, 폴더, 기념일은 한 창에 모은다.
 const FPI={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>'};
 let RHAUTO='';
@@ -13389,7 +13407,7 @@ function fpSheet(label,html){
 function rhMenu(){
  const v=rhShow()||'note',seg=(k,t)=>'<button type="button" data-rhview="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>',row=(a,t)=>'<button type="button" class="fpRowB" '+a+'>'+t+'</button>';
  fpSheet('찾기와 보기','<div class="fpSeg" role="group" aria-label="보기">'+seg('note','크게 보기')+seg('feed','모아 보기')+'</div>'+
-  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
+  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
 }
 function rhPostMenu(id){
  const c=rhRec(id);if(!c)return;const own=me&&c.uid===me,row=(a,t,k='')=>'<button type="button" class="fpRowB'+k+'" '+a+'="'+esc(c.id)+'">'+t+'</button>';
@@ -13436,8 +13454,8 @@ function rhTimelineBody(){
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
- if(all.length&&!L.length&&!D.only.length)out+=rhNone();
- out+=rhOnlyRow(D)+rpNewRow();out+='<div class="fpList">'+L.slice(0,usMore).map(rhPostHTML).join('')+'</div>';
+ if(all.length&&!L.length&&!D.only.length)out+=(RHYM?yGroups([]):'')+rhNone();
+ out+=rhOnlyRow(D)+rpNewRow();out+='<div class="fpList">'+yGroups(L.slice(0,usMore),G=>G.map(rhPostHTML).join(''))+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  else if(all.length&&all.length<6&&!filtered)out+='<button type="button" class="fpOld" data-rhcomp2="old">지난 사진 올리기</button>';
  if(!all.length)out+=rhFirstHTML();
@@ -13602,7 +13620,7 @@ function rhFeedTile(c){
   (pics.length>1?window.OpenFeed.MULTI:'')+(window.OpenFeed.newsOf({nw:c.nw})?'<small>'+window.OpenFeed.newsOf({nw:c.nw})+'</small>':'')+'</button>';
  return '<button type="button" class="rhPT rhPTx" '+(rhLink(c)?'data-rhfeedopen':'data-rhopen')+'="'+esc(c.id)+'" aria-label="'+esc(title)+' 기록 열기" style="--fc:'+f.color+'"><b>'+(rhLink(c)?.kind==='video'?'<i aria-hidden="true">▶</i> ':'')+esc(title)+'</b><small>'+(c.text&&!rhBare(c)?escT(c.text):esc(fpDay(RH.kstDate(c.at))))+'</small></button>';
 }
-const fpDay=k=>{if(k<'2000')return '날짜 모름';const t=planToday();return RH.dayLabel(k,t).replace(t.slice(0,4)+'년 ','')};
+const fpDay=k=>{if(k<'2000')return '날짜 모름';const t=planToday();return RH.dayLabel(k,t).replace(/^\d{4}년 /,'')};
 // 사진은 화면 폭을 채워 크게, 여러 장이면 옆으로 넘긴다.
 function fpPics(c){const L=RH.picsOf(c),C=cpOf(c),cs=id=>{const i=C.findIndex(s=>s.g.includes(id));return i<0?'':' data-cs="'+i+'"'};return L.length?'<div class="fpPics"><div class="fpRow">'+L.map((id,i)=>'<button type="button" data-shot="'+id+'"'+cs(id)+' aria-label="사진 '+(i+1)+' 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+'>'+cpBadge(C,id)+'</button>').join('')+'</div>'+window.OpenFeed.dots(L.length)+'</div>':''}
 // 사진 아래 한 줄: 하트, 댓글, 보내기는 그림으로만 두고, 누가 보는지는 오른쪽 끝에 둔다.
@@ -13641,11 +13659,11 @@ function rhFeedOpen(id){
  let n=at+20;
  const more=()=>L.length>n?'<button type="button" class="rhPoMore">더 보기</button>':'';
  const d=document.createElement('dialog');d.className='rhFd';d.setAttribute('aria-label','기록');
- d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-rhfdx aria-label="닫기">×</button><b>기록</b></header><div class="rhPosts">'+L.slice(at,n).map(rhPostHTML).join('')+more()+'</div></div>';
+ d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-rhfdx aria-label="닫기">×</button><b>기록</b></header><div class="rhPosts">'+yGroups(L.slice(at,n),G=>G.map(rhPostHTML).join(''),1)+more()+'</div></div>';
  document.body.append(d);d.showModal();
  d.addEventListener('click',e=>{
   if(e.target===d||e.target.closest('[data-rhfdx]')){d.close();return}
-  const b=e.target.closest('.rhPoMore');if(b){const s=n;n+=20;b.outerHTML=L.slice(s,n).map(rhPostHTML).join('')+more()}
+  const b=e.target.closest('.rhPoMore');if(b){const s=n;n+=20;b.outerHTML=yGroups(L.slice(s,n),G=>G.map(rhPostHTML).join(''),1,yOf(L[s-1]))+more()}
  });
  d.onclose=()=>d.remove();
 }
@@ -13657,10 +13675,10 @@ function rhFeedStory(){
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
- if(all.length&&!L.length&&!D.only.length)out+=rhNone();
+ if(all.length&&!L.length&&!D.only.length)out+=(RHYM?yGroups([]):'')+rhNone();
  out+=rhOnlyRow(D);
  const shown=L.slice(0,usMore);
- out+='<div class="rhPGrid3">'+shown.map(rhFeedTile).join('')+'</div>';
+ out+=yGroups(shown,G=>'<div class="rhPGrid3">'+G.map(rhFeedTile).join('')+'</div>');
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  if(!all.length)out+=rhFirstHTML();
  return out;
@@ -15045,7 +15063,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rhkw!=null){RHKW=RHKW===t.dataset.rhkw?'':t.dataset.rhkw;keepY();return}
  if(t.dataset.rhfold!=null){RHFOLD=t.dataset.rhfold;RHPIN='';RHSC=0;if(RHSEG!=='story'){RHSEG='story';store.set('hc-rhseg','story')}renderApt();scrollTo(0,0);return}
  if(t.dataset.rharea!=null){RHAREA=RHAREA===t.dataset.rharea?'':t.dataset.rharea;RHPIN='';RHSC=0;RHSEG='story';store.set('hc-rhseg','story');renderApt();scrollTo(0,0);return}
- if(t.hasAttribute('data-rhclear')){const k=t.dataset.rhclear;if(!k||k==='fold')RHFOLD='';if(!k||k==='area')RHAREA='';if(!k||k==='day')RHDATE='';if(!k||k==='pic')RHPIC=false;if(!k||k==='kw')RHKW='';if(!k||k==='q'){RHQ='';RHSEARCH=false}keepY();return}
+ if(t.hasAttribute('data-rhclear')){const k=t.dataset.rhclear;if(!k||k==='fold')RHFOLD='';if(!k||k==='area')RHAREA='';if(!k||k==='day')RHDATE='';if(!k||k==='ym')RHYM='';if(!k||k==='pic')RHPIC=false;if(!k||k==='kw')RHKW='';if(!k||k==='q'){RHQ='';RHSEARCH=false}keepY();return}
  if(t.hasAttribute('data-rhguide')){rhCheckinHelp();return}
  if(t.hasAttribute('data-rhcheckin')){rhCheckin();return}
  if(t.hasAttribute('data-rhshare')){const c=rhRec(t.dataset.rhshare);if(c)rhShareRecord(c);return}
