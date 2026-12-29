@@ -293,9 +293,9 @@
   // 두 곳을 한 수단으로 옮기는 길. leg(a, b, way)가 실제 길 {min, m, fare, toll}을 주면 그것을 쓰고, 없으면 직선거리에 3할을 더해 어림한다(real:false).
   function path(a, b, way, leg) {
     const v = leg && leg(a, b, way);
-    if (v && v.min > 0) return { way, min: Math.ceil(v.min), m: Math.round(v.m || 0), real: true, fare: v.fare == null ? null : v.fare, fareMax: v.fareMax == null ? null : v.fareMax, toll: v.toll == null ? null : v.toll };
+    if (v && v.min > 0) return { way, min: Math.ceil(v.min), m: Math.round(v.m || 0), real: true, fare: v.fare == null ? null : v.fare, fareMax: v.fareMax == null ? null : v.fareMax, toll: v.toll == null ? null : v.toll, taxi: v.taxi > 0 ? v.taxi : null, mix: !!v.mix };
     const m = Math.round(metres(a, b) * 1.3), long = Math.max(0, m - 20000);
-    const min = way === 'walk' ? Math.max(1, m / 67) : way === 'car' ? 5 + (m - long) / 400 + long / 1000 : 12 + (m - long) / 300 + long / 700;
+    const min = way === 'walk' ? Math.max(1, m / 67) : way === 'car' || way === 'taxi' ? 5 + (m - long) / 400 + long / 1000 : 12 + (m - long) / 300 + long / 700;
     return { way, min: Math.ceil(min), m, real: false, fare: null, fareMax: null, toll: null };
   }
 
@@ -318,6 +318,7 @@
   }
 
   // o.stops: [{c, x, k?, stay?, tm?('14:00'처럼 본인이 정한 시각), way?(이 칸으로 올 때의 수단), cost?}] 차례대로.
+  // o.pick(m, 시각): 섞어 고른 수단으로 한 구간의 수단을 정한다('walk'|'transit'|'taxi'|'car'). 있으면 o.way의 거리 셈 대신 쓴다. 택시 값은 받은 길에 적힌 예상 요금만 쓰고, 없으면 빠진 값으로 적는다.
   // o.way: 'auto'(가까우면 걷고 멀면 대중교통) | 'transit' | 'car' | 'walk'
   // o.homes: [{who, ll:[위도, 경도]}] 출발 동네. 혼자면 하나. 비우면 오가는 값은 빠진 것으로 적는다.
   // o.car: {driver: 0 또는 1, pickup: 데리러 가면 true}. 수단이 차일 때만 본다. 안 태우러 가면 다른 사람은 대중교통으로 오간다.
@@ -326,14 +327,15 @@
     const n = o.people || (o.homes && o.homes.length) || 2, way = ['transit', 'car', 'walk'].includes(o.way) ? o.way : 'auto', drive = way === 'car';
     const homes = (o.homes || []).filter(h => h && Array.isArray(h.ll) && h.ll.every(Number.isFinite)).map(h => ({ who: h.who, lat: h.ll[0], lng: h.ll[1] }));
     const D = Math.min(Math.max(0, (o.car && o.car.driver) || 0), Math.max(0, homes.length - 1)), pickup = !!(drive && o.car && o.car.pickup && homes.length > 1);
-    const miss = [], asks = [], ride = { lo: 0, hi: 0, sure: 0, some: false }, seen = {};
+    const miss = [], asks = [], ride = { lo: 0, hi: 0, sure: 0, some: false }, cab = { won: 0, some: false }, seen = {};
     const lack = (what, say, more) => { if (!miss.some(v => v.say === say && v.key === (more && more.key))) miss.push({ what, say, ...more }); };
     let carM = 0, toll = 0, tollLost = false, carUsed = false;
 
     // 길 하나를 셈에 넣는다. heads는 함께 옮기는 사람 수(대중교통 값에만 쓴다).
     const go = (a, b, w, heads) => {
       const r = path(a, b, w, o.leg);
-      if (!r.real) asks.push({ a: [a.lat, a.lng], b: [b.lat, b.lng], way: w });
+      if (!r.real) asks.push({ a: [a.lat, a.lng], b: [b.lat, b.lng], way: w === 'taxi' ? 'car' : w });
+      if (w === 'taxi') { if (r.taxi) { const t = r.taxi * Math.ceil(heads / 4); r.cost = won(t, t, 'guess'); cab.won += t; cab.some = true; } else { r.cost = won(0, 0, 'ask'); lack('move', '택시비'); } }
       if (w === 'car') { carUsed = true; carM += r.m; if (r.toll == null) tollLost = true; else toll += r.toll; }
       if (w === 'transit') {
         if (r.fare != null) { r.cost = won(r.fare * heads, (r.fareMax == null ? r.fare : r.fareMax) * heads, 'fare'); if (r.cost.lo === r.cost.hi) ride.sure += r.cost.lo; }
@@ -342,14 +344,15 @@
       }
       return r;
     };
-    const pickWay = (a, b, own) => own === 'walk' || own === 'transit' || (own === 'car' && drive) ? own : way === 'walk' ? 'walk' : metres(a, b) * 1.3 <= (drive ? 1000 : LEG) ? 'walk' : drive ? 'car' : 'transit';
+    const by = (a, b, at) => o.pick(metres(a, b) * 1.3, at);
+    const pickWay = (a, b, own, at) => !own && o.pick ? by(a, b, at) : own === 'walk' || own === 'transit' || (own === 'car' && drive) ? own : way === 'walk' ? 'walk' : metres(a, b) * 1.3 <= (drive ? 1000 : LEG) ? 'walk' : drive ? 'car' : 'transit';
 
     const stops = []; let now = NaN, last = null, carAt = null; const parks = [];
     (o.stops || []).forEach((s, i) => {
       const x = s.x || {}, base = String(x.id || x.name || 'n' + i), key = seen[base] ? base + '#' + (seen[base] + 1) : base; seen[base] = (seen[base] || 0) + 1;
       const q = { ...s, key, x }, own = hm(s.tm); let h = null;
       if (i && last && placed(x)) {
-        const w = pickWay(last, x, s.way); h = go(last, x, w, n);
+        const w = pickWay(last, x, s.way, now); h = go(last, x, w, n);
         // 차를 세워 두고 걸어온 뒤 다시 차로 갈 때는 차까지 돌아가는 길을 더한다.
         if (w === 'car') { if (carAt && carAt.x !== last) { const b = go(last, carAt.x, 'walk', n); h.back = b.min; h.min += b.min; } if (carAt) carAt.to = now + (h.back || 0); }
       } else if (i) { h = { way: null, min: 0, m: 0, real: false, lost: true }; lack('time', '옮기는 시간', { key }); }
@@ -369,7 +372,7 @@
     // 각자 집에서 첫 장소까지, 마지막 장소에서 각자 집까지.
     const first = stops.find(s => placed(s.x)), end = [...stops].reverse().find(s => placed(s.x)), far = [];
     if (first && homes.length) {
-      const solo = (a, b) => metres(a, b) * 1.3 <= LEG || way === 'walk' ? 'walk' : 'transit', other = homes[1 - D];
+      const solo = (a, b, at) => o.pick ? (w => w === 'car' || w === 'walk' && metres(a, b) * 1.3 > 4000 ? 'transit' : w)(by(a, b, at)) : metres(a, b) * 1.3 <= LEG || way === 'walk' ? 'walk' : 'transit', other = homes[1 - D];
       let backWalk = 0; if (drive && carAt && carAt.x !== end.x) { backWalk = go(end.x, carAt.x, 'walk', n).min; }
       if (drive && carAt) carAt.to = stops[stops.length - 1].end + backWalk;
       const from = drive && carAt ? carAt.x : end.x, start = stops[0].at, fin = stops[stops.length - 1].end;
@@ -378,7 +381,7 @@
         far[D] = { go: { way: 'car', min: a.min + b.min, real: a.real && b.real }, back: { way: 'car', min: backWalk + c.min + d.min, real: c.real && d.real } };
         far[1 - D] = { go: { way: 'car', min: b.min, real: b.real, picked: true }, back: { way: 'car', min: backWalk + c.min, real: c.real, picked: true } };
       } else homes.forEach((h, i) => {
-        const car = drive && i === D, A = go(h, first.x, car ? 'car' : solo(h, first.x), 1), B = go(car ? from : end.x, h, car ? 'car' : solo(end.x, h), 1);
+        const car = drive && i === D, A = go(h, first.x, car ? 'car' : solo(h, first.x, start), 1), B = go(car ? from : end.x, h, car ? 'car' : solo(end.x, h, fin), 1);
         far[i] = { go: A, back: car ? { ...B, min: B.min + backWalk } : B };
       });
       far.forEach((f, i) => { f.who = homes[i].who; f.leave = Math.floor((start - f.go.min) / 5) * 5; f.home = five(fin + f.back.min); f.cost = !drive || (!pickup && i !== D) ? sumOf([f.go.cost, f.back.cost]) : null; });
@@ -388,6 +391,7 @@
     // 교통비. 버스와 지하철, 기름값, 통행료, 주차비를 따로 셈해 둔다.
     const E = o.edits || {}, mine = k => E[k] != null && E[k] !== '' && Number.isFinite(+E[k]) && +E[k] >= 0 ? won(Math.round(+E[k]), Math.round(+E[k]), 'mine') : null, move = [];
     if (ride.some) move.push({ k: 'ride', say: '버스·지하철', cost: mine('ride') || won(ride.lo, ride.hi, ride.sure === ride.hi && ride.lo === ride.hi ? 'fare' : 'guess', { asOf: FARE.asOf, where: FARE.where }) });
+    if (cab.some) move.push({ k: 'taxi', say: '택시비', cost: mine('taxi') || won(cab.won, cab.won, 'guess') });
     if (mine('ride')) for (let i = miss.length - 1; i >= 0; i--) if (miss[i].what === 'move') miss.splice(i, 1);
     if (carUsed) {
       const km = carM / 1000, p = +o.perL > 0 ? { lo: +o.perL, hi: +o.perL } : PERL;

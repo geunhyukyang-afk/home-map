@@ -29,10 +29,10 @@
   if(r?.result_code!==0||!(s?.duration>0)||!(s?.distance>=0))return null;
   const path=[];
   for(const x of r.sections||[])for(const d of x.roads||[])for(let i=0;i+1<d.vertexes.length;i+=2)path.push([d.vertexes[i+1],d.vertexes[i]]);
-  return {min:Math.max(1,Math.ceil(s.duration/60)),m:s.distance,toll:s.fare?.toll||0,path,got:s.priority||''}
+  return {min:Math.max(1,Math.ceil(s.duration/60)),m:s.distance,toll:s.fare?.toll||0,taxi:s.fare?.taxi||0,path,got:s.priority||''}
  }
  function read(j){
-  const r=j?.routes?.[0];const v=readRoute(r);return v?{min:v.min,m:v.m,toll:v.toll,path:v.path}:null
+  const r=j?.routes?.[0];const v=readRoute(r);return v?{min:v.min,m:v.m,toll:v.toll,...(v.taxi?{taxi:v.taxi}:{}),path:v.path}:null
  }
  // 자동차 후보: 보낸 우선순위와 카카오가 밝힌 우선순위가 다르면 그 이름을 붙이지 않고 카카오가 밝힌 이름을 쓴다.
  const PRIO={RECOMMEND:'실시간 추천',MAIN_ROAD:'큰길 우선',DISTANCE:'거리 우선',TIME:'최단 시간'};

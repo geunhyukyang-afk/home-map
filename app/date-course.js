@@ -95,16 +95,17 @@
     return ['dinner', 'main', 'late'];
   }
 
+  // pick: 다른 자료에서 사람들이 추천한 집이라고 표시한 가게(앞으로 이어 붙일 자리). meet: {lat,lng} 만날 곳
   // o: DateBudget.plan이 받는 것 + hub(중심), town(동네 이름), cold, taste, lean, pts:{id: 100점 점수}, skip(앞에서 보여 준 가게), wide
   function build(o) {
     const H = o.hub, budget = +o.budget, n = o.people || 2, start = B.hm(o.start); if (!H || !(budget > 0) || !Number.isFinite(start)) return { ok: false, why: 'hub' };
-    const S = B.shape(budget, n), move = o.moved || B.ways(o, n), want = order(start), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : 5000;
+    const S = B.shape(budget, n), move = o.moved || B.ways(o, n), want = order(start), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
     const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget, n, move);
     const fee = p => Array.isArray(p.free) && p.free.includes(o.day) ? 0 : p.fee || 0, L = o.lean || {}, gone = o.skip || new Set(), seats = p => (pts[p.id] > 0 ? (pts[p.id] - 62) * (L.eat ? .7 : .5) : -1) - (gone.has(p.id) ? 22 : 0);
     const okShop = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !p.no && p.group !== 'stay' && (p.love || !B.noCourse(p.name, p.cat)) && (o.adult === true || !B.PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const small = budget / n < 40000;
     const eat = (p, k) => { const c = String(p.cat || ''), t = c + ' ' + p.name, last = c.split('>').pop();
-      return 12 + seats(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 5 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) - (p.seen ? 10 : 0); };
+      return 12 + seats(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 5 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
     const sip = p => { const t = String(p.cat || '') + ' ' + p.name; return 11 + seats(p) - (CUPS.test(p.name) ? small ? 2 : 10 : 0) + (SWEET.test(t) ? 4 : 0) + (p.photo ? 3 : 0) - (/호텔/.test(p.name) ? 12 : 0) + (p.love ? 45 : 0) - (p.seen ? 8 : 0); };
     const best = (L, f, m) => L.map(p => ({ p, v: f(p), d: B.hop(H, p).m })).filter(x => x.v > -25 || x.p.love).sort((a, b) => (b.v - b.d / 130) - (a.v - a.d / 130) || String(a.p.id).localeCompare(String(b.p.id))).slice(0, m);
     const sp = o.spots || {}, F = (sp.food || []).filter(okShop), D = (sp.date || []).filter(p => okDate(p, o) && p.id !== H.id && !near(p, H)), kept = D.filter((p, i) => !D.slice(0, i).some(q => q.name === p.name || near(q, p) && (q.co || 0) >= (p.co || 0)));
@@ -122,7 +123,7 @@
       for (const { p, v } of POOL[k]) {
         if (s.used.includes(p.id)) continue;
         const h = s.at ? B.hop(s.at, p, o.leg) : { min: 0, m: 0, way: 'walk', real: true, fare: 0 };
-        if (last && h.way !== 'walk' && h.m > far) continue;
+        if ((last || meet) && h.way !== 'walk' && h.m > far) continue;
         const K = c === 'date' ? kindOf(p) : null; let stay = (o.stay && o.stay[s.L.length]) || p.spend || (k === 'dinner' ? 80 : c === 'food' ? 60 : c === 'cafe' ? k === 'late' ? 50 : 70 : k === 'night' ? Math.min(K.stay[1], K.k === 'play' || K.k === 'movie' ? K.stay[1] : 50) : o.cold && K.out ? K.stay[0] : K.stay[1]);
         if (K && !p.spend) stay = Math.min(stay, K.stay[2]);
         const come = five(s.now + h.min); let t = come;
@@ -146,7 +147,8 @@
       }
       return out;
     }
-    let beam = [{ L: [], used: [], now: start, at: null, fed: -1e9, purse: purse0, v: 0 }];
+    // 만날 곳이 정해지면 그 자리에서 출발해 첫 장소까지 가는 시간부터 센다.
+    let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, v: 0 }];
     for (const k of want) {
       const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' || k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
       beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return { ok: false, why: 'few' };
