@@ -7,12 +7,12 @@ const G = require('../app/grade.js');
 const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'), sr = R('shop-rate.js');
 
-test('판 번호 v105.776 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
+test('판 번호 v105.777 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.776\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.777\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.776'"));
+  A.ok(pc.includes("const BUILD='v105.777'"));
   A.ok(hidx.includes('<script defer src="grade.js"></script>'), 'grade.js를 화면이 읽는다');
   A.ok(hidx.indexOf('src="grade.js"') < hidx.indexOf('src="shop-photos.js"'), 'shop-rate보다 먼저');
   A.ok(/shop-photos\.js"><\/script><script defer src="shop-rate\.js"><\/script>/.test(hidx));
@@ -131,7 +131,7 @@ test('화면 연결: 데이트 점수·등급·한줄 평 (ShopRate) + 부동산
   const x = { id: '12345', name: '테스트집', group: 'food' };
   const strong = S.line(null, { n: 50, rate: 4.8, good: 35, bad: 1, say: { sorry: 0 } }, full, null, x);
   A.match(strong, /<b class="srS b">\d+점<\/b><em class="gdB gS"/);
-  A.match(strong, /<span class="gdOne">/);
+  A.match(strong, /<span class="gdOne( fine)?">/);
   const low = S.line(null, { n: 4, rate: null, good: 1, bad: 0 }, full, null, x);
   A.match(low, /<em class="gdB gD"/);
   // 대표값이 없으면(옛 호출) 그대로 — 기존 시험과 호환
