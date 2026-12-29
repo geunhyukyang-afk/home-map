@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,kapt,ledger,near,office,prices,renew,spots,stations,zones;from .places import Places
-else:import build,kapt,ledger,near,office,prices,renew,spots,stations,zones;from places import Places
+if __package__:from . import build,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from .places import Places
+else:import build,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -331,17 +331,20 @@ class Run:
         return f'{day} {told}곳, 세대수를 바로잡은 곳 {fixed}, 요금을 낸 집이 세대수보다 많은 곳 {mixed}, 세대수가 맞지 않아 셈하지 않은 곳 {len(found)-told}'
     def around(self):
         shop,bus,care=newest('15083033'),newest('15067528'),newest('15051059','kogl.or.kr');edition='/'.join(u[-12:] for u in (shop,bus,care));old=self.index.get('near',{})
-        if self.same('near',edition) and old.get('count',{}).get('a') and old.get('rule')==near.RULE and not self.due('near',30):return
+        if self.same('near',edition) and old.get('count',{}).get('a') and old.get('rule')==near.RULE and old.get('life')==life.RULE and not self.due('near',30):return
         if FREE not in get(f'{PORTAL}/data/15045013/fileData.do').decode('utf-8','replace'):raise RuntimeError('license text changed, review before use')
         with tempfile.TemporaryDirectory() as d:
-            items=near.shops(download('15083033',shop,d+'/s.zip'))+near.clinics(download('15051059',care,d+'/h.zip'))
+            path=download('15083033',shop,d+'/s.zip');tastes,kinds=life.taste(path);items=near.shops(path)+near.clinics(download('15051059',care,d+'/h.zip'))
         items+=near.buses(download('15067528',bus))+near.parks(standard('15012890'))+near.stores(stores())
         lots=[(f.stem,p[0],p[1]) for f in (OUT/'spots').glob('*.json') for t in json.loads(f.read_text()).values() for p in t.values()]
         good,left=near.placed(items,lots,self.places);large=[i for i in good if len(i[0])>1];tiles,count=near.squares([i for i in good if len(i[0])==1]);far=near.big(large)
         for k in 'hdtopcmbkas':shrunk(old.get('count',{}).get(k),count[k])
         shrunk(old.get('large'),len(far))
         replace('near',dict(tiles,big=far))
-        self.done('near',edition=edition,areas=self.areas(),rule=near.RULE,asOf=self.day,count=dict(count),large=len(far),left=dict(left),
+        if any(len(kinds[k])<1 for k in 'fcnb'):raise ValueError(f'shop classes changed {kinds}')
+        lived=life.rows(tastes,good,walk.regions(Path('app')));homes=sum(map(len,lived.values()));shrunk(old.get('homes'),homes);replace('life',lived)
+        print('생활',homes,{k:dict(v.most_common(12)) for k,v in kinds.items()},life.spread(lived))
+        self.done('near',edition=edition,life=life.RULE,homes=homes,areas=self.areas(),rule=near.RULE,asOf=self.day,count=dict(count),large=len(far),left=dict(left),
             source='건강보험심사평가원 병의원 및 약국 현황, 소상공인시장진흥공단 상가(상권)정보, 국토교통부 버스정류장 위치정보, 전국도시공원정보표준데이터, 행정안전부 대규모점포',
             license='이용허락범위 제한 없음, 병의원과 공원은 공공누리 제1유형(출처 표시)',url=f'{PORTAL}/data/15051059/fileData.do')
         return f'{dict(count)} 큰 곳 {len(far)} 뺀 곳 {dict(left)}'
