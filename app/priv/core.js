@@ -5229,7 +5229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.810';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.811';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13191,7 +13191,11 @@ const OPENDAY=1798367480178;
 let RHOPEN=false,OPENV=null;
 window.hcOpenOn=()=>OPENON;
 const openV=()=>{if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null;
- return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,shop:ofShop,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
+ return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,shop:ofShop,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),mates:()=>document.dispatchEvent(new Event('hc-follow')),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
+// 팔로우 수를 다른 화면에서 읽는 곳. 쓰는 법은 docs/follow.md에 있다.
+// count()는 {by:팔로워 수, fo:팔로잉 수}, 로그인 전이면 null. open('by'|'fo')는 목록을 연다. 바뀌면 document에 'hc-follow'가 온다.
+window.hcFollow={count:()=>Promise.resolve(openV()?.count()??null),open:k=>openV()?.matesOpen(k==='fo'?'fo':'by')};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-follow]');if(b)window.hcFollow.open(b.dataset.follow)});
 document.addEventListener('click',e=>{
  const s=e.target.closest?.('[data-ofside]');if(s){RHOPEN=s.dataset.ofside==='open';RHCOMP=false;RHEDIT='';renderApt();if(RHOPEN)openV()?.load();return}
  const v=e.target.closest?.('[data-ofvis]');if(v){const d=usDraft();if(!d.busy){d.open=v.dataset.ofvis==='all';document.querySelectorAll('[data-ofvis]').forEach(b=>b.setAttribute('aria-pressed',b===v))}return}

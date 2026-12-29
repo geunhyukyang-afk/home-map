@@ -207,6 +207,7 @@ async function main() {
   check('팔로우 만들기 허용', await setDoc('follows/carol_alice', { by: 'carol', to: 'alice', at: { __ts: now } }, 'carol') === 200);
   check('팔로우 목록(by) 쿼리 허용', await query('', { from: [{ collectionId: 'follows' }], where: { fieldFilter: { field: { fieldPath: 'by' }, op: 'EQUAL', value: enc('carol') } } }, 'carol') === 200);
   check('팔로우 목록(to) 쿼리 허용', await query('', { from: [{ collectionId: 'follows' }], where: { fieldFilter: { field: { fieldPath: 'to' }, op: 'EQUAL', value: enc('alice') } } }, 'alice') === 200);
+  check('남을 팔로우한 사람들 세어 보기 차단', await query('', { from: [{ collectionId: 'follows' }], where: { fieldFilter: { field: { fieldPath: 'to' }, op: 'EQUAL', value: enc('alice') } } }, 'bob') === 403);
   check('남의 팔로우 엿보기(남의 것 문서 id) 차단', await getDoc('follows/carol_alice', 'bob') === 403);
   check('막기 만들기 허용', await setDoc('walls/carol_bob', { by: 'carol', to: 'bob', at: { __ts: now } }, 'carol') === 200);
   check('별명 읽기 허용(로그인)', await getDoc('people/alice', 'carol') === 200);
@@ -258,6 +259,8 @@ async function main() {
     check('취향: 내 답 지우기 허용, 상대 답 지우기 차단', await delDoc(B, 'ann') === 403 && await delDoc(A, 'ann') === 200);
   }
 
+  check('남이 내 팔로워 빼기 차단', await delDoc('follows/carol_alice', 'bob') === 403);
+  check('내 팔로워 빼기 허용', await delDoc('follows/carol_alice', 'alice') === 200);
   // ── 7. 운영진 정지 권한(blocked) ──
   await setDoc('config/roles', { who: { staff1: { g: '운영', p: ['reports'] }, stoper: { g: '운영', p: ['stop'] } } }, admin);
   check('정지 권한자 일반 회원 멈춤 허용', await setDoc('blocked/carol', { at: { __ts: now }, by: 'stoper' }, 'stoper') === 200);
