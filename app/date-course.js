@@ -47,6 +47,8 @@
   // ── 앉아서 먹는 집인지 ── 배달이나 포장만 하는 집은 데이트에 갈 수 없다. 업종이나 이름에 그렇게 적힌 집은 넣지 않는다.
   // 같은 상표도 매장마다 달라 상표 이름만으로는 빼지 않고, 가게마다 다녀온 글로 가린다.
   const TOGO = /배달|포장(?!마차)|테이크 ?아웃|딜리버리|투고(?=$|[\s점])|to ?go\b|도시락|밀키트|반찬|정육점|떡집|떡,한과|닭강정|호두과자|붕어빵|푸드트럭|공유주방/i;
+  // 서서 먹는 길거리 간식집. 한 끼로 넣지 않는다.
+  const STREET = /타코야[끼키]|핫도그|꽈배기|호떡|탕후루|계란빵|츄러스|와플/;
   const away = p => TOGO.test(p.name || '') || TOGO.test(String(p.cat || '').split('>').slice(1).join(' '));
   // 블로그 글을 센 수로 본다. 1: 앉아서 먹은 글이 있다, 0: 모른다(글이 적거나 한 해 반 넘게 새 글이 없다), -1: 포장이나 배달만 된다. 못 물었으면 undefined.
   // 케이크, 요거트, 아이스크림 가게는 들고 가거나 배달로 먹는 곳이 많아, 앉아서 먹었다는 글이 더 많을 때만 앉는 집으로 본다.
@@ -185,7 +187,7 @@
       return 12 + seats(p) + sure(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 14 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
     const sip = p => { const t = String(p.cat || '') + ' ' + p.name; return 11 + seats(p) + sure(p) - (CUPS.test(p.name) ? small ? 2 : 10 : 0) + (SWEET.test(t) ? 4 : 0) + (p.photo ? 3 : 0) - (/호텔/.test(p.name) ? 12 : 0) + (p.love ? 45 : 0) - (p.seen ? 8 : 0); };
     const best = (L, f, m) => L.map(p => ({ p, v: f(p), d: B.hop(H, p).m })).filter(x => x.v > -25 || x.p.love).sort((a, b) => (b.v - b.d / R0.at * ease(b.p)) - (a.v - a.d / R0.at * ease(a.p)) || String(a.p.id).localeCompare(String(b.p.id))).slice(0, m);
-    const sp = o.spots || {}, F = (sp.food || []).filter(okShop), D = (sp.date || []).filter(p => okDate(p, o) && p.id !== H.id && !near(p, H)), kept = D.filter((p, i) => !D.slice(0, i).some(q => q.name === p.name || near(q, p) && (q.co || 0) >= (p.co || 0)));
+    const sp = o.spots || {}, F = (sp.food || []).filter(p => okShop(p) && (p.love || !STREET.test(p.name))), D = (sp.date || []).filter(p => okDate(p, o) && p.id !== H.id && !near(p, H)), kept = D.filter((p, i) => !D.slice(0, i).some(q => q.name === p.name || near(q, p) && (q.co || 0) >= (p.co || 0)));
     const see = p => worth(p, { ...o, town: '' }) * .5 + 2, POOL = {
       lunch: best(F, p => eat(p, 'lunch'), 16), dinner: best(F, p => eat(p, 'dinner'), 16), cafe: best((sp.cafe || []).filter(p => okShop(p) && !NOCAFE.test(p.name + ' ' + (p.cat || ''))), sip, 12),
       side: best(kept, see, 18), night: best(kept.filter(p => kindOf(p).eve), p => see(p) + (/view|water|street/.test(kindOf(p).k) ? 4 : 0), 14), main: [{ p: H, v: 20, d: 0 }] };

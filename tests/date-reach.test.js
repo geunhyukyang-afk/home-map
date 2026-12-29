@@ -22,3 +22,8 @@ test('취향은 직접 고른 음식이 먼저고, 낮은 점수를 준 갈래�
  const cats=[...Array(8).fill(['한식 > 육류,고기',5]),...Array(4).fill(['일식 > 초밥',2])],w=C.taste(cats);A.ok(w['고기']>.9);A.ok(w['해물']<0);A.deepEqual(C.likes(w),['고기']);
  const p=C.taste(cats,[],['양식','없는것']);A.equal(p['양식'],1);A.ok(p['고기']<=.3);A.deepEqual(C.likes(p),['양식']);A.deepEqual(C.likes(C.taste([])),[]);
 });
+test('길거리 간식집은 좋아하는 갈래여도 한 끼로 넣지 않는다',()=>{
+ const st=F('t1','별난타코야끼',100,'일식 > 일식집'),real=F('t2','조용한초밥',700,'일식 > 초밥,롤'),other=near.slice(0,2),T={일식:1,해물:1};
+ for(const L of [[...other,st],[...other,st,real]])for(const way of ['walk','car'])A.ok(!ids(go(way,T,L)).includes('t1'),way);
+ A.ok(ids(go('walk',T,[...other,{...st,love:1}])).includes('t1'),'직접 찜한 집은 그대로 둔다');
+});
