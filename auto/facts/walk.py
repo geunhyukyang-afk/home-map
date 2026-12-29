@@ -172,14 +172,15 @@ def minutes(P,stations,doors,homes,limit=LIMIT,top=4,near=150,snap=None,ways=Non
                     break
     return {p:[[i,max(1,math.ceil(d/PACE))] for d,i in sorted(v)[:top]] for p,v in out.items()},mine
 
-def regions(app):
+def regions(app,kinds='o?'):
     """{number of the nationwide file: positions in it}, so that a phone only loads the area it is looking at."""
     out=defaultdict(set)
     for f in sorted((app/'nat').glob('*.json')):
-        n=re.fullmatch(r'o?(\d+)',f.stem)
+        n=re.fullmatch(kinds+r'(\d+)',f.stem)
         if n:out[n[1]]|={tuple(e['ll']) for e in json.loads(f.read_text()) if e.get('ll')}
     return out
 
+EVERY='[ov]?'   # villas too, for what is written per position and stays small
 STOP=10*PACE     # a bus stop is looked for within ten minutes, only for homes without a station
 def climbs(P,ways,homes,parts,ground,snap=None):
     """{number: {home: [rise, all the way up, all the way down, steepest per cent, minutes from the bus stop]}}. The last one
@@ -236,7 +237,7 @@ def main(pbf,app=Path('app')):
     parts=regions(app);schools=school_files(P,json.loads((app/'facts/schools.json').read_text()),parts,snap)
     info['schools']=sum(len(v['s']) for v in schools.values());info['near_school']=sum(1 for v in schools.values() for x in v['at'].values() if x)
     import climb
-    slopes=climbs(P,ways,homes,parts,climb.Ground(),snap)
+    slopes=climbs(P,ways,homes,regions(app,EVERY),climb.Ground(),snap)
     info['slopes']=sum(map(len,slopes.values()));info['by_stop']=sum(1 for v in slopes.values() for x in v.values() if len(x)>4)
     return {'st':stations,'at':at},schools,slopes,info
 

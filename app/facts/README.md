@@ -7,6 +7,8 @@
   좁게 솟은 건물을 깎아 낸 어림값이다(auto/facts/ground.py). 이 자료도 ODbL 1.0으로 내놓는다.
   Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
   The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+- noise/ : 집에서 자동차 전용 도로, 네 차로 넘는 큰길(과 차로 수), 땅 위 철길까지의 거리(m)와 활주로 방향(km). OpenStreetMap으로 셈했고 ODbL 1.0으로 내놓는다. 소리를 잰 값이 아니다(auto/facts/noise.py).
+- life/ : 집 둘레의 밥집, 카페, 유흥주점과 노래방, 다른 술집의 수와 마트, 의원, 약국, 공원, 큰 매장까지의 거리(50m 눈금). 소상공인시장진흥공단 상가(상권)정보와 near/의 자료로 셈했다(auto/facts/life.py).
 - tour/, shop/, course.json : 한국관광공사 TourAPI. 사진은 주소만 두고, 화면에 "사진 한국관광공사"라고 적는다.
 - date-towns.json : 데이트하기 좋은 동네 420곳(이름, 시군구 번호, 자리, 우리가 정한 점수, 둘레의 밥집과 카페 수, 볼 곳 수, 여행 코스에 나온 수). 위의 tour/와 course.json으로만 만든다. 만드는 법: python3 auto/media/date_towns.py
   공공누리 3유형 사진은 자르거나 고치지 않는다.

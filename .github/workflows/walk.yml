@@ -4,7 +4,7 @@ on:
     - cron: '20 19 * * *'
   push:
     branches: [main]
-    paths: [auto/facts/walk.py, auto/facts/climb.py, auto/facts/ground.zip, auto/facts/trail.py, .github/workflows/walk.yml]
+    paths: [auto/facts/walk.py, auto/facts/climb.py, auto/facts/ground.zip, auto/facts/trail.py, auto/facts/noise.py, .github/workflows/walk.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -35,6 +35,8 @@ jobs:
           done
           exit 1
       - run: python3 auto/facts/walk.py /tmp/korea.osm.pbf app
+      # 집 둘레의 큰길, 땅 위 철길, 활주로 방향. 못 만들어도 걷는 시간은 올린다.
+      - run: python3 auto/facts/noise.py /tmp/korea.osm.pbf app || echo '::warning::소리 날 만한 곳 자료를 만들지 못함'
       # 등산로. 날마다 조금씩 달라지는 자료라 달마다 첫날에만 새로 만들고, 손으로 돌리거나 만드는 법이 바뀌면 바로 만든다. 못 만들어도 걷는 시간은 올린다.
       - run: |
           (cd auto/facts && python3 -m unittest test_trail)
@@ -47,6 +49,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/facts/walk.json app/facts/school app/facts/climb
           [ -d app/facts/trail ] && git add app/facts/trail
+          [ -d app/facts/noise ] && git add app/facts/noise
           if ! git diff --cached --quiet; then
             git commit -qm '역과 학교까지 걷는 시간 갱신'
             gh auth setup-git
