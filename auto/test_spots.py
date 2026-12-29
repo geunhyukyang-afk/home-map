@@ -7,7 +7,7 @@ class Spots(unittest.TestCase):
         self.home=os.getcwd();self.tmp=tempfile.TemporaryDirectory();os.chdir(self.tmp.name)
         for name,data in {'homes/41590':{'4159025321':['봉담읍 와우리',[]],'4159012400':['반송동',[]]},'spots/41590':{'4159025321':{'12-3':[37.2,126.9,2]},'4159012400':{'5':[37.1,127.0,1]}}}.items():
             p=Path('app/facts')/(name+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data))
-        spots.towns.cache_clear();spots.district.cache_clear()
+        spots.towns.cache_clear();spots.district.cache_clear();spots.official.cache_clear()
     def tearDown(self):os.chdir(self.home);self.tmp.cleanup()
     def test_kind_is_kept_so_estimates_can_be_labelled(self):
         e=spots.settle(dict(sg='41590',jb='12-3',rg='화성 와우리',um='봉담읍 와우리'))
@@ -31,5 +31,11 @@ class Spots(unittest.TestCase):
         self.assertEqual((e['ll'],e['spot']),([37.1,127.0],2))
         self.assertEqual(spots.settle(dict(e)),e)
         self.assertNotIn('spot',spots.settle(dict(sg='41590',jb='5-7',rg='화성 반송동',ll=[37.2,127.0])))
+    def test_the_address_service_replaces_an_old_position_and_stays(self):
+        Path('app/facts/juso.json').write_text(json.dumps({'41590':{'반송동':{'99':[37.3,127.1],'5':[37.3,127.1],'98':0}}}))
+        e=spots.settle(dict(sg='41590',jb='99',rg='화성 반송동',ll=[37.1,127.0]))
+        self.assertEqual((e['ll'],e['spot'],e['um']),([37.3,127.1],1,'반송동'));self.assertEqual(spots.settle(dict(e)),e)
+        self.assertEqual(spots.settle(dict(sg='41590',jb='5',rg='화성 반송동'))['ll'],[37.1,127.0])
+        self.assertNotIn('spot',spots.settle(dict(sg='41590',jb='98',rg='화성 반송동',ll=[37.1,127.0])))
 
 if __name__=='__main__':unittest.main()
