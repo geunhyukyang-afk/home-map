@@ -110,8 +110,8 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록하기"') && html.includes("back('data-rhcomp','새 기록')"), '머리 단추와 쓰는 화면 이름');
   const form = cut("function usForm(){", "const usDraw=focus=>");
   A.ok(form.includes('class="usPhotoBig"') && form.includes('id="usFile" type="file" accept="image/*" multiple'), '사진 큰 자리(누르면 카메라·사진첩)');
-  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'문구 입력'"), '한 줄 기본 예시문');
-  A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','임장·부동산']];"), '유형 칩 3개');
+  A.ok(form.includes("placeholder=\"'+ph+'\"") && form.includes("mem?'어떤 하루였나요?'"), '한 줄 기본 예시문');
+  A.ok(html.includes("const RHTYPECHIPS=[['mem','추억'],['food','맛집·데이트'],['home','집 구경']];"), '유형 칩 3개');
   A.ok(form.includes('data-rhtype="') && form.includes('aria-label="주제"'));
   A.ok(form.includes("type==='home'?'한 줄 후기 · 예: 채광 좋고 주차 편함'"), '임장 예시문');
   A.ok(form.includes("(mem?'':'<div class=\"usRow usStarR\">'+usIc('star')") && form.includes('rhQuickKwHTML(d)'), '추억이면 별점·평가를 숨긴다');
@@ -149,7 +149,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
   A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:1/1;'));
   // 빈 화면·배지 줄·팝업 없음: 기록이 없으면 담백한 한 줄만
-  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>첫 기록을 기다리는 중</b>'));
+  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
   A.equal(html.includes('rhEmptyCard'), false, '인위적인 빈 안내 카드 없음');
   A.equal(html.includes('class="rhBadgeStrip"'), false, '내 기록 배지 Lv 줄은 접었다');
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');

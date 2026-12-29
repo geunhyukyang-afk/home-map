@@ -212,7 +212,7 @@ function aroundHTML(a,n,b,I){
   into(k).push(row(label,esc(w?.length?w[0].n:x.name),[ring?'반경 '+(ring<1000?ring+'m':'1km')+' 안 '+(cnt?num(cnt)+'곳'+(open?' (국공립 '+num(open)+'곳)':''):'없음'):k==='gs'?esc(x.more):'',kids?(kids===x?'소아청소년과 전문의가 있는 곳이에요':'소아청소년과 전문의 있음: '+esc(kids.name)+' '+far(kids.m,rough)):'',say,w?.length||!w?'':'걸어서 20분이 넘어 직선거리로 적었어요.'].filter(Boolean).join('<br>'),w?.length?onFoot(w[0].min,rough):way(a,x,ring?'walk':'car',far(x.m,rough))||far(x.m,rough)));
   if(all.length>1)more.push('<li><b>'+label+'</b> '+all.slice(1,5).map(y=>esc(y.name)+' <span class="nb">'+far(y.m,rough)+'</span>').join(', ')+'</li>')
  }
- if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 받지 못했어요. 잠시 뒤 다시 열어 보세요.'));
+ if(left.length)first.push(row('확인 필요','<em>'+left.join(', ')+'</em>','자료를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'));
  return '<p class="hfNote">'+(window.X_more?'거리를 누르면 길찾기'+window.X_more('거리와 시간 보는 법','"직선 약"은 실제 길이 아닌 직선거리예요.',[L.walk?'학교는 실제 길로 걷는 시간이에요.':'','걷는 길은 직선거리보다 더 길 수 있어요.','거리를 누르면 길찾기로 확인할 수 있어요.'],L.walk?'길 자료 © OpenStreetMap 기여자':''):(L.walk?'학교는 실제 길로 걷는 시간이에요(길 자료 © OpenStreetMap 기여자). 그 밖의 ':'')+'"직선 약"은 실제 길이 아닌 직선거리예요. 걷는 길은 더 길 수 있어요. 거리를 누르면 길찾기로 확인할 수 있어요.')+'</p><dl>'+first.join('')+'</dl>'+
   (rest.length?fold(a,'rest','주변 시설 '+rest.length+'가지 더 보기','<dl>'+rest.join('')+'</dl>'):'')+
   (more.length?fold(a,'more','가까운 곳 더 보기','<ul>'+more.join('')+'</ul>'):'')
@@ -275,7 +275,7 @@ function fill(key){
  if(DONE.has(key)||BUSY.has(key))return;
  const a=HOME.get(key);
  BUSY.set(key,Promise.all([building(a),around(a),window.X_factJSON('index'),window.X_livedOf?.(a),stations()]).then(([b,n,I,v])=>{DONE.set(key,{a,b,n,I,v});paint(key)})
-  .catch(()=>{document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML='<p role="status">자료를 받지 못했어요.</p><button type="button" data-hf-again>다시 받기</button>'})})
+  .catch(()=>{document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML='<p role="status">자료를 불러오지 못했어요.</p><button type="button" data-hf-again>다시 받기</button>'})})
   .finally(()=>BUSY.delete(key)))
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hf-again]');if(b){const h=b.closest('[data-hf]');h.innerHTML=wait;fill(h.dataset.hfKey)}});

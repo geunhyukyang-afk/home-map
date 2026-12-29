@@ -10,5 +10,5 @@ test('맨 위로 가라고 한 누름은 되돌리지 않는다',()=>{
 });
 test('더 보기에는 찜 목록과 추천 수가 되풀이되지 않는다',()=>{
   A.ok(html.includes("${firstRun()||top?'':S(slim?homeFavs()"));A.ok(html.includes("(top?'':allRow("));
-  for(const t of ['예산 내 집 모두 보기','둘 다 찜한 집 비교','추천 순위 정하기','원하는 집을 글로 찾기','자료 안내'])A.ok(html.includes("'"+t+"'"),t);
+  for(const t of ['예산에 맞는 집 모두 보기','둘 다 찜한 집 비교','추천 순위 정하기','원하는 집을 글로 찾기','자료 안내'])A.ok(html.includes("'"+t+"'"),t);
 });

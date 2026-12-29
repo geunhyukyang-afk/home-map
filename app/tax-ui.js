@@ -97,7 +97,7 @@ function drawPub(){
   box.hidden=false;box.classList.toggle('wait',PUB==='wait');
   if(PUB==='wait'||PUB==='none'||PUB==='fail'){
     box.innerHTML='<p></p>'+(PUB==='fail'?'<button type="button" data-again>다시 받기</button>':'');
-    box.firstChild.textContent=PUB==='wait'?'이 단지의 공시가격을 찾고 있어요':PUB==='fail'?'공시가격을 받지 못했어요':'이 단지의 공시가격은 확인하지 못했어요. 아래에 직접 입력해 주세요';
+    box.firstChild.textContent=PUB==='wait'?'이 단지의 공시가격을 찾고 있어요':PUB==='fail'?'공시가격을 불러오지 못했어요':'이 단지의 공시가격은 확인하지 못했어요. 아래에 직접 입력해 주세요';
     return;
   }
   const r=PUB.rows[V.pubAt];

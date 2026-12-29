@@ -37,7 +37,7 @@ const picsOf=v=>(Array.isArray(v)?v:[]).filter(p=>typeof p==='string'&&p.length<
 const empty=(i,pics)=>!(i.say||i.open||i.off==='none'||i.off.length||i.menu.length||i.link||i.park||i.reg||pics?.length);
 // 적은 것이 거르는 동안 말없이 사라지지 않게, 고칠 칸을 알려 준다.
 function wrong(v){
-  if(!!v.open!==!!v.close)return['open','여는 시각과 닫는 시각을 모두 골라 주세요.'];
+  if(!!v.open!==!!v.close)return['open','여는 시간과 닫는 시간을 모두 골라 주세요.'];
   const T=TYPES[typeOf(v.type)];
   if(v.type==='home'&&!regNo(v.reg))return['reg','중개사무소 등록번호를 확인해 주세요.'];
   const i=(T.item?v.menu||[]:[]).findIndex(m=>!!line(m.n,30)!==(+m.p>0)||+m.p>=1e8);if(i>=0)return['menu'+i,T.item+' 이름과 가격을 모두 입력해 주세요.'];

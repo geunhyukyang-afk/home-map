@@ -101,7 +101,7 @@ async function load(no){
  if(!sound(d,no))throw new Error('모양');
  return d
 }
-const WAIT='<p class="off" role="status">청약홈 자료를 확인하고 있어요.</p>',FAIL='<p class="off" role="status">자료를 받지 못했어요.</p><button type="button" class="cmpetAgain" data-cf-again>다시 받기</button>';
+const WAIT='<p class="off" role="status">청약홈 자료를 확인하고 있어요.</p>',FAIL='<p class="off" role="status">자료를 불러오지 못했어요.</p><button type="button" class="cmpetAgain" data-cf-again>다시 받기</button>';
 // 값이 없을 때: 접수 전이면 원래 문구, 접수가 시작됐는데도 없으면 청약홈 자료에 없다고만 적는다(LH가 접수하는 공고는 청약홈에 값이 오지 않는다).
 const started=x=>{const d=(x?.s||[]).slice(1).flatMap(e=>e.slice(1)).filter(Boolean).sort()[0];return !!d&&d<=today()};
 const none=x=>'<p class="off">'+(started(x)?'청약홈 자료에 아직 없어요. 공고를 낸 곳에서 확인하세요.':'접수 후 청약홈 공개')+'</p>';
