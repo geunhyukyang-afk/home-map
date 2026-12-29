@@ -3639,7 +3639,7 @@ window.editMyHome=n=>{
  if(!editPro){PFS=Number.isInteger(n)&&n>=0&&n<=3?n:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv')?.querySelector('form')?.scrollIntoView({block:'start'}))}
 };
 // 전체 기능은 오른쪽 위 메뉴에 있으니 여기서는 자주 쓰는 여섯 곳만 둔다. 윗줄은 데이트, 아랫줄은 집이다. 찜은 바로 위의 수를 누르면 열려 여기에 다시 두지 않는다.
-const shortcuts=[['heart','하루 코스','day'],['person','중간 동네','mid'],['date','달력','calendar'],['route','방문 순서','route'],['book','계약 준비','guide'],['home','혜택','ben']];
+const shortcuts=[['heart','하루 코스','day','데이트 코스'],['person','중간 동네','mid','둘의 중간 지점'],['date','달력','calendar','약속·기념일'],['route','방문 순서','route','찜한 집 순서'],['book','계약 준비','guide','계약 체크리스트'],['home','혜택','ben','받을 혜택 찾기']];
 // 내 연봉, 자산, 직장을 상대 화면에 자세히 보일지 정한다. 꺼 두면 두 사람 합계만 보인다.
 const moneyShow=()=>{
  const w=iAm();if(!w||!PRO||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
@@ -3651,7 +3651,7 @@ function myMine(){
  const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,6),fav=APT.filter(a=>hearts(a.id).length).length,love=plLoves().length,saved=L.filter(rhPicked).length,n=(t,v,a)=>'<button type="button" '+a+'><b>'+v+'</b>'+t+'</button>';
  return (L.length||fav||love?'<div class="myNums">'+n(pairOn()?'우리 기록':'기록',L.length,'data-mygo="feed"')+n('찜한 곳',love,'data-ploves')+n('찜한 집',fav,'data-my="apt:fav"')+(saved?n('저장',saved,'data-mygo="saved"'):'')+'</div>':'')+
   (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
-  '<button type="button" class="myAll'+(L.length?'':' first')+'" data-uhrec>'+FPI.plus+(L.length?'사진과 함께 기록':'기록하기')+'</button>')
+  L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD=b.dataset.mygo==='saved'?'saved_':'';$('tb-feed').click()});
 function hub(){
@@ -3659,7 +3659,7 @@ function hub(){
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,showing=linked?window.hcMyPresence?.():null,first=s=>esc(Array.from(String(s||'').trim())[0]||'');
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>'+(window.hcGuest?.()?'나':first(window.acctMask?.())||'나')+'</span><span>'+(first(peer?.name)||'?')+'</span></span>':'<i>'+hubIcon('person')+'</i>';
  return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+ourDates.mine()+myMine()+
- '<div class="myQuick">'+shortcuts.map(([ic,t,id])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+t+'</button>').join('')+'</div>'+
+ '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'">'+hubIcon(ic)+'<span>'+t+'</span><small>'+sub+'</small></button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>연인, 가족, 친구에게 초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
 }
@@ -5172,7 +5172,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.752';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.753';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12914,9 +12914,9 @@ function rhRecTop(){
  if(RHEDIT)return back('data-rhcancel','수정');if(RHCOMP)return back('data-rhcomp','새 기록');
  if(RHSEG!=='story')return back('data-rhseg="story"',RHSEG==='folder'?'폴더':'기념일');
  return '<header class="rhHead fpHead fpMid">'+
-  '<button type="button" class="fpIc" data-rhcomp2 aria-label="기록하기">'+FPI.plus+'</button>'+
-  (openV()?'<div class="ofSide" role="tablist" aria-label="피드">'+side('mine',(pairOn()?'우리':'내')+' 기록')+side('open','둘러보기')+'</div>':'<h1 class="rhH1">'+(pairOn()?'우리':'내')+' 기록'+(()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<small>'+n.toLocaleString()+'일째</small>':''})()+'</h1>')+
-  (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.list+'</button>')+
+  (rhOf().length?'<button type="button" class="fpIc" data-rhcomp2 aria-label="기록하기">'+FPI.plus+'</button>':'<span class="fpIc" aria-hidden="true"></span>')+
+  (openV()?'<div class="ofSide" role="tablist" aria-label="기록">'+side('mine',(pairOn()?'우리':'내')+' 기록')+side('open','둘러보기')+'</div>':'<h1 class="rhH1">'+(pairOn()?'우리':'내')+' 기록'+(()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<small>'+n.toLocaleString()+'일째</small>':''})()+'</h1>')+
+  (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.more+'</button>')+
  '</header>'
 }
 function rhRecShell(inner){
@@ -14416,6 +14416,9 @@ function fitRows(key){
  const seen=new Set(),all=by.flat().sort((a,b)=>key==='vol'?b[5]-a[5]||b[7]-a[7]:Math.abs(b[5])-Math.abs(a[5])).filter(r=>!seen.has(r[0])&&seen.add(r[0]));
  return {L:all.slice(0,10)}
 }
+// 지역 칸은 시·도 단위 자료라 '경기'처럼 시·도 이름만 고른다. 지도 기준(시군구)과 헷갈리지 않게 '경기 전체'로 적는다.
+const rankAreaName=n=>n==='전국'?'전국':n+' 전체';
+const rankAreaOpts=()=>Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option value="'+esc(n)+'"'+(n===rankAt?' selected':'')+'>'+esc(rankAreaName(n))+'</option>').join('');
 const rankKeys=[['new','새로 들어온'],['vol','거래 많은'],['up','오른'],['dn','내린'],['pk','최고가보다 내린']],rankName=(k,n)=>k==='pk'?(rankKind==='villa'?6:14)+'개월 '+n:n;
 const byCount=L=>[...L].sort((a,b)=>b[5]-a[5]||b[7]-a[7]);
 function rankLoad(){
@@ -14449,7 +14452,7 @@ function homeSales(){
  // 예산을 넣은 사람에게는 그 안에서 거래된 집부터 보인다. 금액은 그 단지에서 가장 싼 넓이의 최근 실거래다.
  if(cap&&!natFit)queueMicrotask(fitLoad);
  const N=freshOf(),mine=cap&&natFit?fitRows('vol').L.slice(0,4).map(r=>[...r.slice(0,8),[...r[8],r[4]]]):null;rankKind=was;const wait=cap&&!natFit,fresh=!cap&&N[1].length>2,L=wait?[]:mine||(fresh?N[1].slice(0,4):byCount(natRank.d[rankAt]?.[kind]?.vol||[]).slice(0,4));
- return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div><small class="hsSrc">'+(fresh?'':'금액은 최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+'</small>'+
+ return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+esc(rankAreaName(rankAt))+' · '+(fresh?'':'금액은 최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+'</small>'+
   (wait?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':L.length?'<ol>'+L.map((r,i)=>fresh?freshRow(r,kind,i+1):hotRow(r,kind)).join('')+'</ol>':'<p class="nt">'+(cap?'최근 '+natRank.days+'일 동안 예산 안에서 거래된 집이 없어요.':'이 지역에는 새로 신고된 거래가 없어요.')+'</p>')+
   '<button type="button" class="hsAll" data-rank-all'+(cap?'="fit"':'')+'>'+(cap?'예산 안 실거래 더 보기':'실거래 더 보기')+'</button>')
 }
@@ -14474,7 +14477,7 @@ function rankHTML(size){
  if(fit&&!natFit)queueMicrotask(fitLoad);
  const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:key==='vol'?byCount(set[key]||[]):set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
  const chip=(attr,k,name,on)=>'<button type="button" '+attr+'="'+esc(k)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
- return box('<div class="rankTop"><h3>실거래 순위'+(key==='new'?'':' <small class="nb">매매 · 최근 '+natRank.days+'일</small>')+'</h3><label><span class="srOnly">지역</span><select data-rank-at>'+Object.keys(natRank.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===rankAt?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+ return box('<div class="rankTop"><h3>실거래 순위'+(key==='new'?'':' <small class="nb">매매 · 최근 '+natRank.days+'일</small>')+'</h3><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div>'+
   '<div class="rankSeg rankKeys" role="group" aria-label="순위 종류">'+keys.map(([k,n])=>chip('data-rank-key',k,rankName(k,n),k===key)).join('')+'</div><div class="rankSeg rankKind" role="group" aria-label="주택 종류">'+chip('data-rank-kind','apt','아파트',rankKind==='apt')+chip('data-rank-kind','villa','빌라',rankKind==='villa')+'</div>'+
   (can?'<label class="rankFit"><input type="checkbox" data-rank-fit'+(rankFit?' checked':'')+'><span>예산 내 <small class="nb">'+kr(budgetCap(rankKind))+'까지</small></span></label>':'')+(wait?'<p class="nt rankWait">불러오는 중이에요.</p>':'')+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
@@ -15612,7 +15615,8 @@ function dcPick(order,have=[],by=null){
  const pool=have.slice(),used=new Set([...have.map(s=>s.id),...(by?[by.id]:[])]),out=[];let at=null;
  for(const o of order){
   const i=pool.findIndex(s=>s.c===o.c);let s=i<0?null:pool.splice(i,1)[0];
-  if(!s){const T=dcTours(o.c).filter(x=>!used.has(x.id)),L=T.length?T:(DPK.by[o.c]||[]).filter(x=>!used.has(x.id));let x=null;
+  if(!s){const dcNope=x=>(typeof window!=='undefined'&&window.DateBudget?.noCourse?.(x.name,x.cat))===true;
+  const T=dcTours(o.c).filter(x=>!used.has(x.id)&&!dcNope(x)),L=T.length?T:(DPK.by[o.c]||[]).filter(x=>!used.has(x.id)&&!dcNope(x));let x=null;
    if(L.length){if(!at&&by){const M=(DPK.by[o.c]||[]).map(x=>({x,d:RH.crowMeters([by.lat,by.lng],[x.lat,x.lng])})).filter(m=>m.d>=60&&m.d<=1500).sort((a,b)=>a.d-b.d).slice(0,8);x=M.length?M[DPK.at%M.length].x:L[DPK.at%L.length]}else if(!at)x=L[DPK.at%L.length];else{const M=L.map(x=>({x,d:RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d);x=(M.find(m=>m.d>=120)||M.at(-1)).x}}
    if(!x)continue;s=x.tour?{c:o.c,w:x.name,ll:[x.lat,x.lng]}:{c:o.c,id:x.id};if(x.tour){used.add(x.id);at=x}}
   if(s.id){used.add(s.id);const x=dcFind(s.id);if(x)at=x}out.push({...s,...(o.tm?{tm:o.tm}:{})})}
@@ -16757,12 +16761,11 @@ function uriteoHome(){
  const h=dHere(),st=dStory();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
-  '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button><button type="button" class="uhNear" data-dloc="'+(h.src==='start'?'card':'')+'">'+LOCI+'내 주변</button></div>'+
+  '<div class="uhHead"><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button>'+(h.src==='geo'?'':'<button type="button" class="uhNear" data-dloc="'+(h.src==='start'?'card':'')+'">'+LOCI+'내 주변</button>')+'</div>'+
   // 맨 위 콤팩트 지도 한 장. 작은 지도에서도 끌어 옮기고 키울 수 있고, 오른쪽 띠를 누르면 주변 지도를 크게 연다.
   '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><b>'+esc(h.name||'내 주변')+' 지도</b><em>눌러서 크게 보기 ›</em></button></section>'+
-  (dTopNow()?dTop():'')+(DCF?'<div id="dToday">'+dTodayHTML()+'</div>':'')+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
-  '<div class="dActs">'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+'</div>'+
-  (DCF?'':'<div id="dToday">'+dTodayHTML()+'</div>')+st+
+  (dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
+  '<div class="dActs">'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+'</div>'+st+
   '<details class="dMore" data-k="date-more"'+(OPEN.has('date-more')?' open':'')+'><summary>더 보기 · 지금 뜨는 검색어 · 끼니 · 기록</summary>'+
    '<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+
    '<section id="dMeal" aria-label="끼니 고르기">'+mealHTML()+'</section>'+
@@ -17842,7 +17845,7 @@ try{applyBrand()}catch{}
 // 머리 로고는 화면과 상관없이 가보니 하트핀 하나로 둔다. 직접 올린 사진도 돌리지 않는다.
 function logoTurn(){$('hlogo')?.classList.toggle('turn',false)}
 function render(){browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
-  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
+  const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');document.body.dataset.tab=tab;if(tab==='apt'&&AVW==='talk'){const hd=document.querySelector('body>header');if(hd)document.body.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px')}if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
   for(const f of ({week:[renderWeek,renderRec],all:[renderAll],us:[renderUs],calc:[renderCalc],plan:[renderPlan],apt:[renderApt],ben:[renderBen],cal:[renderCal]}[tab]||[renderWeek,renderRec,renderAll,renderUs,renderCalc,renderPlan,renderApt,renderBen,renderCal])){try{f()}catch(e){console.error(e)}}

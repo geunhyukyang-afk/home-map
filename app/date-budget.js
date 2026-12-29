@@ -43,6 +43,9 @@
   // 하루를 통째로 쓰고 입장료가 큰 놀이공원은 한 시간짜리 자리에 넣지 않는다. 찜해 둔 곳이면 넣는다.
   const BIG = /놀이공원|테마파크|워터파크|어드벤처|에버랜드|서울랜드|이월드|캐리비안|경주월드|^롯데월드$|^부산 ?롯데월드$/;
   const fun = p => !NOTGO.test(p.name || '') && !NOTKIND.test(p.cat || '');
+  // 골프장 클럽하우스·장례식장처럼 데이트 코스에 넣기 어색한 시설은 후보에서 뺀다. 찜해 둔 곳은 그대로 넣는다.
+  const NOCOURSE = /골프|컨트리클럽|클럽하우스|스크린골프|장례식장|추모공원|납골|화장장|봉안당|(?:^|[\s(·\[-])[가-힣A-Za-z]{0,8}CC(?=$|[\s)·\]-])/;
+  const noCourse = (name, cat) => NOCOURSE.test(String(name || '') + ' ' + String(cat || ''));
   // 밤 10시를 넘겨 머무는데 여는지 모르는 가게와, 자정 가까이 버스와 지하철로 돌아가는 길은 확인하라고 적는다.
   const unsure = q => q.end > LATE && q.open !== true && !OUTSIDE.test((q.x && q.x.name) || ''), lastRide = f => f.back.way === 'transit' && f.home > 23 * 60 + 30;
   const LEG = 1500, GAP = 270, DINNER = 17 * 60 + 30;
@@ -127,7 +130,7 @@
     const budget = +o.budget, n = o.people || 2, day = o.day, start = Number.isFinite(hm(o.start)) ? hm(o.start) : 12 * 60;
     if (!(budget > 0) || !(n > 0)) return { ok: false, why: 'budget' };
     const S = shape(budget, n), used = new Set(o.skip || []), move = o.moved || ways(o, n), adult = o.adult === true, turn = o.turn || 0;
-    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !(k === 'play' && !p.love && BIG.test(p.name || '')) && !((k === 'play' || k === 'night') && !fun(p)) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okPlace = (p, k) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !used.has(p.id) && p.group !== 'stay' && !(k === 'play' && !p.love && BIG.test(p.name || '')) && !((k === 'play' || k === 'night') && !fun(p)) && (p.love || !noCourse(p.name, p.cat)) && (adult || !PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const sure0 = p => Array.isArray(p.free) && p.free.includes(day) ? 0 : p.fee || 0;
     const stops = []; let now = start, at = o.from || null, fed = -1e9;
     const want = slots(start); let purse = feeCap(S, want, budget, n, move);
@@ -440,5 +443,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
+  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
 });

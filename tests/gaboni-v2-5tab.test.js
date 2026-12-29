@@ -8,7 +8,7 @@ test('하단 5탭은 데이트·캘린더·피드·부동산·마이이고 지�
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5);
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '캘린더', '피드', '부동산', '마이']);
+  A.deepEqual(names, ['데이트', '캘린더', '내 기록', '부동산', '마이']);
   A.ok(nav.includes('id="tb-cal" aria-selected="false" data-tab="cal"'));
   A.ok(!nav.includes('id="tb-map"'));
   A.ok(html.includes('<section id="p-cal" role="tabpanel" aria-labelledby="tb-cal" hidden></section>'));
