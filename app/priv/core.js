@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.862';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.863';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17645,11 +17645,21 @@ function dbData(){
  return DBU.data
 }
 // ── 다녀온 곳 모으기(date-track.js) ── 데이트하는 날 켜면, 앱이 보이는 동안 오래 머문 곳을 이 기기에만 모아 다음 코스에 쓴다.
-// 공개하려면 TRKON을 true로 바꾼다. 꺼져 있으면 위치를 읽지 않고 단추도 나오지 않는다. 켜기 전에 개인정보 안내부터 고친다.
-const TRKON=false;
-let TRKV=null;
+// TRKON을 false로 바꾸면 모두에게서 꺼진다. 켜져 있어도 대표 관리자와 지금 연결된 짝에게만 보인다. 다른 회원에게 여는 것은 따로 정한다.
+// 짝은 관리자 명단을 읽을 수 없어, 대표의 앱이 둘만의 자리(profile/flags)에 자기 번호를 적어 두면 그것을 보고 연다. 짝이 바뀌면 저절로 닫힌다.
+const TRKON=true;
+let TRKV=null,TRKTOP=false,TRKBY='';
+const trkFor=()=>TRKTOP||!!TRKBY&&TRKBY===pairOn();
+function trkWho(top){
+ if(!TRKON||!db||!me)return;TRKTOP=top;let n=0;const uid=me,F=db.doc('profile/flags');
+ const go=async()=>{
+  if(uid!==me)return;const p=pairOn();if(!p){if(++n<20)setTimeout(go,1500);return}
+  try{const s=await F.get(),v=s.exists&&s.data()?.trk||'';if(uid!==me||p!==pairOn())return;if(!top)TRKBY=v===p?v:'';else if(v!==uid)await F.set({trk:uid})}catch{}
+  if(trkFor()&&trk()&&onDate())rq()
+ };go();if(top)trk()
+}
 const trkOf=x=>{const c=x.tour||x.town?'date':x.group==='food'||x.group==='cafe'||x.group==='stay'?x.group:'date';return {id:String(x.id||''),name:x.name,c,k:c==='food'?DateCourse.fam(x.cat):c==='date'?DateCourse.kindOf(x).k:''}};
-const trk=()=>{if(!TRKON||!me||!window.DateTrack||!window.DateCourse)return null;if(TRKV)return TRKV;
+const trk=()=>{if(!TRKON||!me||!trkFor()||!window.DateTrack||!window.DateCourse)return null;if(TRKV)return TRKV;
  const mine=()=>iAm(),peer=()=>WHO.find(w=>w!==mine());
  return TRKV=DateTrack.view({esc:escT,toast,ask:(...a)=>window.X_ask(...a),get:store.get,set:store.set,work:()=>officePoint(mine()),pair:()=>{const p=pairOn();return p?nm(p):''},share:()=>({me:shOf(mine(),'trk'),peer:shOf(peer(),'trk')}),setShare:b=>saveMyAction(b),paint:()=>{if(onDate())dPaint()},rec:(L,day)=>cpOpen(L,null,day),
   // 이미 이 기기에 있는 곳만 본다: 화면의 코스, 찾아 둔 가게, 다녀온 기록. 아무것도 묻지 않는다.
@@ -17659,8 +17669,6 @@ const trk=()=>{if(!TRKON||!me||!window.DateTrack||!window.DateCourse)return null
   // 누른 때만 카카오에 그 자리를 보내 둘레의 가게를 받는다. 받은 것은 고르는 동안만 둔다.
   near:ll=>kkReady().then(sv=>Promise.all(['FD6','CE7','CT1','AT4'].map(k=>new Promise((ok,no)=>new sv.Places().categorySearch(k,(L,st)=>st===sv.Status.ERROR?no(Error('kakao')):ok((L||[]).map(x=>RH.nearFromKakao(x,ll,k)).filter(Boolean)),{location:new window.kakao.maps.LatLng(...ll),radius:120,size:8,sort:sv.SortBy?.DISTANCE||'distance'}))))).then(A=>A.flat().sort((a,b)=>a.dist-b.dist).slice(0,8).map(trkOf)),
   find:(ll,done)=>plOpen({title:'어디였나요?',own:true,ll,done:x=>{if(x.point&&!x.typed){toast('이름을 적어 주세요');return}done(x.own||x.point?{id:'',name:x.own?x.name:x.typed,c:'date',k:''}:trkOf(x))}})})};
-// 모으는 중에 앱을 다시 열면 어느 화면에서든 표시가 다시 뜬다.
-if(TRKON){const t=setInterval(()=>{if(trk())clearInterval(t)},1500)}
 // ── 하루의 중심과 그 둘레 ── 볼 만한 곳 하나를 먼저 정하고, 그 둘레의 가게를 다시 찾아 점수를 본 뒤 잇는다(date-course.js).
 // 찾은 가게, 점수, 다녀온 기록에서 읽은 취향은 켜져 있는 동안만 쓴다. 저장하거나 보내지 않는다.
 const DCQ={kit:null,ask:false,by:new Map(),log:new Map(),cats:null,n:-1,lean:''};
@@ -17772,7 +17780,7 @@ function dbFrom(t){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dppl]');if(!b)return;const n=+b.dataset.dppl;store.set('hc-dppl',n);dPaint();document.querySelector('[data-dppl="'+n+'"]')?.focus({preventScroll:true})});
-const trkRow=()=>dView()==='date'?trk()?.line(!dMeet()||dbWhen().iso===planToday())||'':'';
+const trkRow=()=>dView()==='date'?trk()?.line()||'':'',trkAsk=()=>{const on=()=>onDate()&&dView()==='date';trk()?.ask(on()&&dbWhen().iso===planToday()&&dCourse().length>1,on)};
 // 갈래 끝이 가게 이름과 같으면(체인점) 한 칸 위의 음식 종류를 적는다.
 const dKind=x=>{if(x.off)return '';if(nearPlain(x))return x.group==='hos'&&x.catShort||RH.groupName(x.group);const P=String(x.cat||'').split('>').map(t=>t.trim().split(',')[0]).filter(Boolean),n=plEq(x.name),s=String(x.catShort||'').split(',')[0];return (s&&P.length>1&&n.includes(plEq(s))?P.at(-2):s)||DCK[x.group]||RH.groupName(x.group)};
 function dCard(){
@@ -18010,7 +18018,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
  rkDraw();mealPaint();
- dSet($('dPm'),dPmHTML());dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniMount();dLegFill();dSetDraw();
+ dSet($('dPm'),dPmHTML());dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniMount();dLegFill();dSetDraw();trkAsk();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
 }
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
@@ -20535,7 +20543,7 @@ render();navSize();
     user=await window.claude?.use?.('user');
     if(!db){DBI=true;render();return}
     setTimeout(()=>{DBI=true;stGo()},1800);
-    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}stGo();setTimeout(()=>{try{gdPull()}catch{}},0)}
+    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}try{trkWho(!window.hcGuest?.()&&await user.can('top')===true)}catch{}stGo();setTimeout(()=>{try{gdPull()}catch{}},0)}
     myBasics.watch();ourDates.watch();
     db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;s=window.hcSafeSnap(s);
  const lastSource=heartSource;
