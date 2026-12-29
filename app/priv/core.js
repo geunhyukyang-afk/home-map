@@ -5239,7 +5239,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.816';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.817';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8174,11 +8174,13 @@ function dealLine(a,tag='p',cls='topDeal'){
  const src=priceSource(a),m=/^(\d\d)\.(\d\d)/.exec(src.day||''),f=(src.rows||[]).find(t=>+t[2]===src.hi)?.[1],old=(n=>n<6?'':(n<12?n+'개월':Math.floor(n/12)+'년')+' 전')(dayMonths(src.rows?.[0]?.[0]));if(!(src.hi>0))return '';
  return '<'+tag+' class="'+cls+'">'+[(m?'실거래':'추정')+' <b>'+kr(src.hi)+'</b>',f==null||f===''?'':(f<0?'지하 '+-f:f)+'층',old||(m?(+m[1]===new Date().getFullYear()%100?'':'20'+m[1]+'년 ')+(+m[2])+'월 계약':''),src.direct?'직거래':''].filter(Boolean).map((t,i,L)=>i?(i===1?'<span class="nb tail"><i>· </i>':'· ')+t+(i===L.length-1?'</span>':''):'<span class="nb">'+t+'</span>').join(' ')+'</'+tag+'>'
 }
-// 추천 목록의 한 집: 어떤 집인지 한 줄, 필요한 돈 한 줄. 예산 내가 아니면 그 까닭을 옆에 적는다.
-// 두 줄: 왼쪽은 집과 실거래, 오른쪽은 필요한 돈. 조건은 목록 제목 옆에 한 번만 적고, 예산 내가 아닌 집만 그 까닭을 적는다.
-function rowLine(a,v=needIn(a),mid=null){
- const x=needAt(a,v.P,v.K),o=x&&!x.ask?ansOf(a,v,x):null,ask=!o||o.st==='ask';
- return '<span class="rowL"><span class="rowName"><b>'+esc(rowName(a))+'</b> <small>'+[rgT(a)&&'<span class="rowRg">'+esc(rgT(a))+'</span>',...homeSize(a).map(t=>'<span class="nb">'+t+'</span>')].filter(Boolean).join(' · ')+'</small></span>'+dealLine(a,'span','rowDeal')+(mid??(w=>w?'<span class="rowWhy">'+esc(w)+'</span>':'')(hWhy(a)))+'</span><span class="rowR">'+(ask?'<b class="rowSt ask">확인 필요</b>':'<small>필요한 '+myM()+'</small><b>'+kr(o.need)+'</b>'+(o.st==='no'||o.st==='chk'||o.st==='ok'||o.st==='own'?'<span class="rowSt st-'+o.st+' '+o.cls+'">'+o.t+'</span>':''))+'</span>'
+// 추천 목록의 한 집은 두 줄이다. 이름과 값, 그 아래 동네와 필요한 돈. 층, 계약한 날, 역까지 거리, 지은 해는 누르면 열리는 창에 있다.
+// 여섯 달 넘은 거래, 직거래, 추정처럼 값을 달리 봐야 하는 때만 그 까닭을 한마디 적는다.
+function rowLine(a,v=needIn(a)){
+ const x=needAt(a,v.P,v.K),o=x&&!x.ask?ansOf(a,v,x):null,ask=!o||o.st==='ask',src=priceSource(a),n=dayMonths(src.rows?.[0]?.[0]),nb=t=>'<span class="nb">'+t+'</span>',
+  odd=!(src.hi>0)?'':!/^\d\d\.\d\d/.test(src.day||'')?'추정':n>=6?(n<12?n+'개월':Math.floor(n/12)+'년')+' 전 거래':src.direct?'직거래':'';
+ return '<span class="rowL"><span class="rowName"><b>'+esc(rowName(a))+'</b></span><span class="rowAt">'+[esc(rgT(a).split(' ').slice(-2).join(' ')),a.ar>0?'전용 '+pyN(a.ar)+'평':'',hRide(a),odd].filter(Boolean).map(nb).join(' · ')+'</span></span>'+
+  '<span class="rowR"><b>'+(src.hi>0?kr(src.hi):kr(v.P))+'</b><small>'+(ask?'<b class="rowSt ask">확인 필요</b>':myM()+' '+nb(kr(o.need)+' 필요'))+'</small>'+(o&&(o.st==='no'||o.st==='chk'||o.st==='ok'||o.st==='own')?'<span class="rowSt st-'+o.st+' '+o.cls+'">'+o.t+'</span>':'')+'</span>'
 }
 let rowName=a=>lotName(a)[0];
 function needLine(a,v=needIn(a)){
@@ -15310,7 +15312,9 @@ function saleRow(r,no,key,kind,was='직전',tag='',fit=false,near=false){
  return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(near?rgDong({rg:r[2]}):rgT({rg:r[2],sg:r[3]}))+(r[4]&&key!=='vol'?' · <span class="keep">전용 '+arT(r[4])+'</span>':'')+'</small>'+
   '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?(fit&&r[8]?'<small><span class="nb">전용 '+arT(r[4])+'</span> '+kr(r[8][2])+' · '+day4(r[8][0])+' · <span class="nb">'+saleFloor(r[8][1])+'</span></small>':r[8]?'<small class="volAt">'+kr(r[8][2])+' · 전용 '+arT(r[8][3])+' · '+day4(r[8][0])+' 계약</small>':''):'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
 }
-const freshRow=(r,kind,no,fit)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+(fit?'':inCap(r[5],r,r[8]))+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+day4(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
+// 목록 위에서 고른 시도는 줄마다 되풀이하지 않는다.
+const rgIn=r=>{const t=rgT({rg:r[2],sg:r[3]});return rankAt!=='전국'&&t.startsWith(rankAt+' ')?t.slice(rankAt.length+1):t},dShort=s=>String(s).split('.').slice(-2).map(Number).join('.');
+const freshRow=(r,kind,no,fit)=>'<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+r[4]+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+(fit?'':inCap(r[5],r,r[8]))+'</b><small>'+esc(rgIn(r))+' · <span class="keep">전용 '+arT(r[4])+'</span></small><em class="vol">'+kr(r[5])+'</em><small>'+dShort(r[6])+' 계약 · '+saleFloor(r[7])+(r[8]?' · 직거래':'')+'</small></button></li>';
 // 부동산 첫 화면: 새로 신고된 실거래 몇 건. 자료가 없으면 거래 많은 단지로 대신한다. 값은 신고된 그대로이고 매물이 아니다.
 const hotRow=(r,kind)=>{const t=r[8],d=s=>s.split('.').slice(1).map(Number).join('.');return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(t?.[3]||'')+'" data-rank-of="'+kind+'"><b>'+esc(r[1])+'</b><small>'+esc(rgT({rg:r[2],sg:r[3]}))+'<span class="nb hsN">'+r[5].toLocaleString()+'건 거래</span></small>'+(t?'<em>'+kr(t[2])+'</em><small>전용 '+arT(t[3])+' · '+d(t[0])+' 계약</small>':'<em>'+r[5].toLocaleString()+'건</em>')+'</button></li>'};
 // 부동산에서 보던 지역 하나. 매매, 전세, 월세 목록과 순위가 같은 지역을 이어서 보이고, 앱을 다시 열어도 남는다.
@@ -15329,7 +15333,7 @@ function homeSales(){
  if(cap&&!natFit)queueMicrotask(fitLoad);
  const N=freshOf(),mine=cap&&natFit?fitRows('vol').L.slice(0,4).map(r=>[...r.slice(0,8),[...r[8],r[4]]]):null;rankKind=was;const wait=cap&&!natFit,fresh=!cap&&N[1].length>2,L=wait?[]:mine||(fresh?N[1].slice(0,4):byCount(natRank.d[rankAt]?.[kind]?.vol||[]).slice(0,4));
  HSALE={at:rankAt,L:L.map(r=>({id:r[0],n:r[1],rg:r[2],sg:r[3],p:fresh?r[5]:r[8]?.[2]||0}))};queueMicrotask(()=>{if($('hMapMini'))hMiniMount()});
- return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+esc(rankAreaName(rankAt))+' · '+(fresh?'':'금액은 최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+'</small>'+
+ return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+(fresh?'':'최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+'</small>'+
   (wait?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':L.length?'<ol>'+L.map((r,i)=>fresh?freshRow(r,kind,i+1):hotRow(r,kind)).join('')+'</ol>':'<p class="nt">'+(cap?'최근 '+natRank.days+'일 동안 예산 안에서 거래된 집이 없어요.':'이 지역에는 새로 신고된 거래가 없어요.')+'</p>')+
   '<button type="button" class="hsAll" data-rank-all'+(cap?'="fit"':'')+'>'+(cap?'예산 안 실거래 더 보기':'실거래 더 보기')+'</button>')
 }
@@ -16396,7 +16400,7 @@ function doorsHome(recent,bar,search,note){
  const sameName=a=>{const n=lotName(a)[0],L=picks.filter(b=>b!==a&&lotName(b)[0]===n&&(b.rg!==a.rg||b.jb!==a.jb)),dong=String(a.rg||'').split(' ').at(-1);return L.length?dong+(L.some(b=>b.rg===a.rg)&&a.jb?' '+a.jb:'')+' '+n:n};
  rowName=sameName;
  const slimCard=(a,i)=>{const row=chosenRows[i];needRows.set(a.id,row);
-   return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}"><button type="button" class="needOut slimGo" ${detail(a)}>${rowLine(a)}${oddSay(a,row)}</button>${heartBtn(a.id)}</article>`};
+   return `<article class="doorPanel slim" aria-label="${i+1} / ${picks.length}"><button type="button" class="needOut slimGo" aria-description="${esc(hWhy(a))}" ${detail(a)}>${rowLine(a)}${oddSay(a,row)}</button>${heartBtn(a.id)}</article>`};
  const homeOut=h=>{if(!slim)return h;const R=[];h=h.replace(/<!--hm0-->([\s\S]*?)<!--hm1-->/g,(m,x)=>{R.push(x);return ''});
    return h.replace(/<\/section>\s*$/,'<details class="homeMore" data-k="home-more"'+(OPEN.has('home-more')?' open':'')+'><summary>더 보기</summary>'+(top?moreRows():'')+R.join('')+'</details></section>')};
  // 위에 이미 있는 찜 목록과 추천 집은 되풀이하지 않고, 남은 할 일만 한 줄씩 둔다.
@@ -18182,7 +18186,7 @@ function hMidLine(){
  try{
   const M=hMidInfo();
   if(M.kind==='geo')return '<span class="nb">내 위치</span> 기준 · '+esc(M.name||'내 주변');
-  if(M.kind==='mid'&&M.works.length>=2){const a=M.works[0],b=M.works[1];return '내 직장 ↔ '+esc(b.name)+' 직장 가운데 <span class="nb">'+esc(M.name||'동네')+'</span> · 직선 약 <span class="nb">'+esc(a.name)+' '+hKmTxt(a.km)+'</span> · <span class="nb">'+esc(b.name)+' '+hKmTxt(b.km)+'</span>'}
+  if(M.kind==='mid'&&M.works.length>=2){const a=M.works[0],b=M.works[1];return '<span class="nb">'+esc(M.name||'동네')+'</span> · 직장까지 직선 약 <span class="nb">'+esc(a.name)+' '+hKmTxt(a.km)+'</span> · <span class="nb">'+esc(b.name)+' '+hKmTxt(b.km)+'</span>'}
   if(!M.ll)return '사는 곳을 넣으면 이 동네를 기준으로 추천해요';
   const pp=(typeof pairOn==='function')?pairOn():null;
   return '사는 곳 기준 · '+esc(M.name||'우리 동네')+(pp?' · 두 사람 직장을 넣으면 두 직장 가운데로 추천해요':' · 이 동네를 기준으로 추천해요');
@@ -18193,15 +18197,23 @@ function hMidNoteHTML(){
  try{const M=hSortRef();if(M.kind!=='home')return '';
   const P=(typeof pairOn==='function')?pairOn():null;
   // 혼자 쓰는 사람은 직장이 한 곳뿐이라 늘 사는 곳 기준이다. 동네만 바꿀 수 있게 둔다.
-  if(!P)return '<button type="button" class="hMidNote" data-hd="area"><span><b>사는 곳 기준 · '+esc(M.name||'우리 동네')+'</b><small>추천은 이 동네를 기준으로 해요 · 다른 동네는 눌러서 바꿔요</small></span><i>동네 바꾸기 '+art('chevron-right')+'</i></button>';
+  if(!P)return '<button type="button" class="hMidNote" data-hd="area"><span>'+esc(M.name||'우리 동네')+' 기준으로 찾아요</span><i>동네 바꾸기 '+art('chevron-right')+'</i></button>';
   const my=(typeof commuters==='function'?commuters().some(w=>w!==P&&seenPoint(w)):false),their=!!seenPoint(P);
   const lack=!my&&!their?'두 사람 직장':!my?'내 직장':!their?(nm(P)!=='상대'?esc(nm(P))+' 직장':'상대 직장'):'';
-  return '<button type="button" class="hMidNote" data-myed="s1"><span><b>사는 곳 기준 · '+esc(M.name||'우리 동네')+'</b><small>'+lack+'을 넣으면 두 직장의 가운데 동네로 추천해요</small></span><i>직장 넣기 '+art('chevron-right')+'</i></button>'
+  return '<button type="button" class="hMidNote" data-myed="s1"><span>'+lack+'을 넣으면 가운데 동네로 찾아요</span><i>직장 넣기 '+art('chevron-right')+'</i></button>'
  }catch(e){return ''}
 }
 function hRecOrder(){
- try{const R=hSortRef();if(!R||!R.ll)return '조건에 맞는 순';return hRefLabel(R)+'에서 가까운 순 · 실거래가 · 예산 안'}catch(e){return '조건에 맞는 순'}
+ let near=0;try{near=!!hSortRef()?.ll}catch(e){}return '<button type="button" class="hHow" data-hhow aria-label="'+(near?'가까운 순':'조건에 맞는 순')+', 기준 보기">'+(near?'가까운 순':'조건에 맞는 순')+'<i aria-hidden="true">?</i></button>'
 }
+// 순서와 값의 기준은 목록 옆 물음표를 누르면 보인다.
+function hHow(){
+ let R=null;try{R=hSortRef()}catch(e){}const row=(b,t)=>'<li><b>'+b+'</b><span>'+t+'</span></li>';
+ fpSheet('목록 기준','<h2>목록 기준</h2><ul class="hHowL">'+row('순서',R?.ll?esc(hRefLabel(R))+'에서 직선으로 가까운 순':'예산과 조건에 맞는 순')+row('집값','가장 최근에 신고된 실거래<br>국토교통부'+(NAT?.upd?' '+day4(NAT.upd):''))+row('필요한 돈','집값과 세금, 복비에서 대출을 뺀 돈')+row('고른 집','예산 안에서 살 수 있는 집부터')+'</ul><button type="button" class="yAll">확인</button>').classList.add('ySheet')
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-hhow]'))hHow()});
+// 두 직장을 알면 카드에 걸리는 시간만 짧게 적는다.
+function hRide(a){try{const W=commuters().filter(w=>seenPoint(w)),T=W.map(w=>aCm(a,w)).filter(r=>r?.real&&Number.isFinite(r.car));return T.length&&T.length===W.length?'직장 '+T.map(r=>r.car+'분').join(', '):''}catch(e){return ''}}
 // 카드마다 한 줄 이유: 확인된 사실만 적는다(통근 시간·기준 동네까지 거리·역·지은 해·거래 수).
 function hWhy(a){
  try{
@@ -18387,7 +18399,7 @@ function hMiniMount(){
     }else{m.setCenter(cl);m.setLevel(near?5:7)}
    }
    const sub=card.parentElement.querySelector('.hMapSub');if(!pins[0]||!ASEG||ASEG!=='fav')hHeadPut(pins);
-   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML=near?'단지마다 가장 최근 실거래 · 국토교통부'+(NAT.upd?' '+day4(NAT.upd):''):'핀은 시군구 자리예요. 누르면 그 집이 열려요.';sub.hidden=false}
+   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML='<em class="hMapOut" hidden></em>';sub.hidden=true;card.setAttribute('aria-label',near?near.name+' 지도, 단지마다 가장 최근 실거래':'지도, 핀은 시군구 가운데 자리')}
    hMiniPack();hMiniOut()
   }catch(e){card.hidden=true}
  };

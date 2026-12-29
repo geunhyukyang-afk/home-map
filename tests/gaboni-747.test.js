@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.816 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.817 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.816\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.817\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.816'"));
+  A.ok(html.includes("const BUILD='v105.817'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -21,14 +21,14 @@ test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이�
   const home = cut('function hHomeLL(){', 'function hMidInfo(){');
   A.ok(home.includes('PLACES') && home.includes('homeTowns'), '사는 곳은 동네 중심 좌표(이동읍) → 없으면 시군구');
   const line = cut('function hMidLine(){', 'function hMidNoteHTML(){');
-  A.ok(line.includes("'내 직장 ↔ '+esc(b.name)+' 직장 가운데 <span class=\"nb\">'") && line.includes('hKmTxt(a.km)'), '첫 화면에 내 직장 ↔ 상대 직장 가운데와 거리를 한 줄로');
+  A.ok(line.includes("esc(M.name||'동네')+'</span> · 직장까지 직선 약 ") && line.includes('hKmTxt(a.km)'), '첫 화면에 내 직장 ↔ 상대 직장 가운데와 거리를 한 줄로');
   A.ok(line.includes('직선 약'), '직선거리라고 밝힌다');
 });
 
 test('직장 정보가 없으면 사는 곳 기준 + 무엇을 넣으면 가운데 추천이 되는지 잇는다', () => {
   const note = cut('function hMidNoteHTML(){', 'function hRecOrder(){');
   A.ok(note.includes("if(M.kind!=='home')return ''"), '사는 곳을 기준으로 할 때만 안내 줄이 있다');
-  A.ok(note.includes('사는 곳 기준') && note.includes('두 직장의 가운데 동네로 추천해요') && note.includes('data-myed="s1"'), '어디를 채우면 되는지와 입력으로 잇는 단추');
+  A.ok(note.includes('기준으로 찾아요') && note.includes('넣으면 가운데 동네로 찾아요') && note.includes('data-myed="s1"'), '어디를 채우면 되는지와 입력으로 잇는 단추');
   const h = cut('function hHomeTidy(s){', 'function renderApt(){');
   A.ok(h.includes("mc.insertAdjacentHTML('afterend',hMidNoteHTML())"), '지도 바로 아래에 안내 줄을 둔다');
 });
@@ -69,11 +69,11 @@ test('바로 볼 집: 가운데 동네에서 가까운 순으로 줄세우고, �
   const why = cut('function hWhy(a){', '// 바로 볼 집:');
   A.ok(why.includes('aCm(a,w)') && why.includes('hRefLabel(R)') && why.includes('stnOf(a)'), '통근 시간·기준 동네 거리·역 거리 같은 확인된 사실만 이유로 쓴다');
   A.ok(why.includes('직선 약'), '직선거리라고 밝힌다');
-  A.ok(html.includes("(w=>w?'<span class=\"rowWhy\">'+esc(w)+'</span>':'')(hWhy(a))"), '카드 아래에 이유 한 줄');
+  A.ok(cut('function rowLine(a,v=needIn(a)){','let rowName=').includes('hRide(a)'), '두 직장까지 걸리는 시간은 카드에 짧게 남긴다');
   const ri = html.indexOf('<h2 class="recHead">바로 볼 집</h2>');
   A.ok(ri > 0 && html.slice(ri, ri + 120).includes('hRecOrder()'), '바로 볼 집 옆에 정렬 기준을 적는다');
   const order = cut('function hRecOrder(){', '// 카드마다 한 줄 이유');
-  A.ok(order.includes("'에서 가까운 순 · 실거래가 · 예산 안'"), '정렬 기준을 그대로 적는다');
+  A.ok(order.includes('data-hhow') && order.includes('에서 직선으로 가까운 순') && order.includes('국토교통부') && order.includes('세금, 복비'), '정렬과 값의 기준은 물음표를 누르면 보인다');
   A.ok(html.includes('hSortTrack(fh);'), '그린 뒤 순서를 맞춘다');
 });
 
