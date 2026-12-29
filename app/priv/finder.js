@@ -472,6 +472,26 @@ function homes(){
   return ordered;
 }
 const byId=id=>{if(!BY||!BY.has(id))homes();return BY.get(id)||null};
+// 받은 단지 자료를 쉬는 틈에 조금씩 미리 정리한다. 집을 눌렀을 때 몇천 곳을 한꺼번에 정리하느라 멈추지 않게 한다.
+let warmT=0,warmJob=null;
+const rest=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(()=>f({timeRemaining:()=>6,didTimeout:false}),90);
+function warm(){
+ warmT=0;if(document.hidden||window.hcMoving?.()){warmSoon();return}
+ rest(d=>{
+  const own=APT.filter(a=>!a.nat),end=performance.now()+Math.max(4,Math.min(12,d.timeRemaining()));
+  if(!warmJob||NATL[warmJob.f]!==warmJob.L||warmJob.n!==warmJob.L.length){
+   const x=files().find(x=>Array.isArray(NATL[x.f])&&(I=>!I||I.L!==NATL[x.f]||I.size!==NATL[x.f].length||I.sd!==x.sd)(IDX.get(x.f)));
+   if(!x){if(!ordered||priorFiles.some(o=>o.rows!==NATL[o.f]||o.size!==NATL[o.f]?.length))homes();return}
+   const ok=JSON.stringify(own);if(ok!==OWNK||priorNat!==E.NAT){OWNK=ok;priorNat=E.NAT;IDX.clear()}
+   warmJob={f:x.f,sd:x.sd,L:NATL[x.f],n:NATL[x.f].length,i:0,v:[]}
+  }
+  const J=warmJob;while(J.i<J.n&&performance.now()<end){const e=J.L[J.i++];if(!sameAs(own,e)){const h=item(e,J.f,J.sd);if(h){h.month=ym(h.ld);h.dateText=String(h.ld);J.v.push(h)}}}
+  if(J.i>=J.n){IDX.set(J.f,{L:J.L,size:J.n,sd:J.sd,v:J.v});warmJob=null}
+  warmSoon(0)
+ })
+}
+const warmSoon=(ms=900)=>{if(!warmT)warmT=setTimeout(warm,ms)};
+XAFTER.push(t=>{if(t==='apt'&&!document.body.classList.contains('rhTalk'))warmSoon()});
 const inFinder=()=>!!document.querySelector('#p-apt:not([hidden]) #x-fd-stock');
 const selectedFiles=()=>files().filter(r=>!fsd||fsd===r.sd);
 function finderState(){
@@ -1300,14 +1320,15 @@ function openDeal(id,ar,source){
   dlg.innerHTML=html;window.X_favSaw?.(id);
   if(!dlg.open){
     align();dlg.showModal();
-    const viewer=E.me,stage=document.querySelector('#p-apt .mapResults,#firstHome,#x-fd-list');let size=DCUR.ar;
+    const viewer=E.me,stage=document.querySelector('#p-apt .mapResults,#firstHome,#x-fd-list');let size=DCUR.ar,used=false;const use=e=>{if(e.type!=='click'||e.target.closest?.('button:not([data-x]):not([aria-label="닫기"]),summary,a'))used=true};for(const n of ['click','input','change'])dlg.addEventListener(n,use,true);
     E.browseTrail.modal(dlg,()=>{
       if(document.querySelector('dialog[open]')||E.me!==viewer)return;
       const origin=source?.isConnected?source:[...document.querySelectorAll('#p-apt [data-fdeal]')].find(el=>el.dataset.fdeal===id&&el.getClientRects().length);
       if(origin?.getClientRects().length&&origin.dataset.fdeal===id)openDeal(id,size,origin)
     },()=>{
-      size=DCUR.ar;
-      if(!document.querySelector('dialog[open]')&&(!stage||stage.isConnected)){renderApt();align()}
+      size=DCUR.ar;for(const n of ['click','input','change'])dlg.removeEventListener(n,use,true);
+      // 보기만 하고 닫았으면 뒤 화면은 그대로다. 무엇을 눌렀으면 창이 사라진 다음에 다시 그린다.
+      if(used&&!document.querySelector('dialog[open]')&&(!stage||stage.isConnected))requestAnimationFrame(()=>setTimeout(()=>{if(!document.querySelector('dialog[open]')&&(!stage||stage.isConnected)){renderApt();align()}},0))
     })
   }else if(sc)dlg.firstElementChild.scrollTop=sc;
   for(const strip of dlg.querySelectorAll('.x-fd-chips')){
