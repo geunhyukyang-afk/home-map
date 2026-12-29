@@ -24,11 +24,20 @@ test('연금 셈: 한도, 비율, 낼 세금까지만',()=>{
  eq(p({pen:600,irp:0,add:300,tax:50}).now.got,55);eq(w(p({pen:600,add:300,tax:50}),'irp').more,0);
  eq(p({pen:1000}).now.base,600);eq(p({pen:1000}).room,300);
 });
-test('한도 안이면 두 줄로 견주고, 넘으면 나눠 넣기를 보여 준다',()=>{
- const a=N.pensionHTML(me(),{add:'300'}),b=N.pensionHTML(me(),{add:'900'});
- assert.equal((a.match(/nwWay/g)||[]).length,2);assert.match(a,/중간에 꺼내기 쉬운 쪽은 연금저축/);
- assert.equal((b.match(/class="nwWay/g)||[]).length,3);assert.match(b,/나눠 넣으면 가장 많이/);
- assert.match(N.pensionHTML(me({inc:null}),{add:'300'}),/연봉을 알려 주시면/);
+test('연금은 예가 채워진 채 한 가지를 권하고, 나머지는 접는다',()=>{
+ const p=(m,f)=>N.pensionParts(me(m),f),ways=h=>h.split('class="nwWay"').length-1,top=h=>h.split('<details')[0];
+ const a=p({},{});assert.match(a.hero,/100만 원 넣으면[\s\S]*16만 5천 원 돌려받아요/);assert.equal(ways(top(a.where)),1);assert.match(top(a.where),/연금저축에 100만 원[\s\S]*돌려받는 돈은 같고 중간에 꺼내기 쉬워요/);assert.equal(ways(a.where),2);
+ assert.match(p({inc:6000},{}).hero,/13만 2천 원/);assert.match(p({},{add:'50'}).hero,/8만 2,500원/);
+ const b=p({},{add:'900'});assert.match(b.hero,/148만 5천 원/);assert.match(top(b.where),/연금저축 600만 원, 퇴직연금 300만 원/);assert.equal(ways(b.where),3);
+ assert.equal(p({},{add:'900',pen:'600',irp:'200'}).add,100);assert.match(p({},{pen:'600',irp:'300'}).hero,/한도를 다 채웠어요/);
+ assert.match(p({},{tax:'0'}).hero,/더 돌려받을 세금이 없어요/);assert.match(N.pensionHTML(me({inc:null}),{}),/연봉을 알려 주시면/);
+});
+test('혜택 한 장은 짧다: 접힌 것 밖은 큰 단추 하나와 170자 안',()=>{
+ for(const x of N.ITEMS)for(const m of [me(),me({inc:null,age:null,first:null,noHome:null})]){
+  const h=N.sheet(x,m,{w:'y'},T,{});let d=0;const out=h.replace(/<div data-nwo="where" hidden[\s\S]*?<\/details><\/div>|<div data-nwo="where" hidden[\s\S]*?<\/a><\/div>/,'').split(/(<\/?details[^>]*>)/).map(t=>/^<details/.test(t)?(d++,''):/^<\/details/.test(t)?(d--,''):d?'':t).join('').replace(/<[^>]+>/g,'').replace(/\s/g,'');
+  assert.ok(out.length<=170,x.id+' '+out.length);assert.ok(x.one,x.id);assert.ok(h.split('class="nwGo').length<=2,x.id);
+  assert.match(h,/data-k="why"[\s\S]*예상이에요/);assert.match(h,/data-nww="done"/)}
+ assert.match(N.sheet(id('pension'),me({sme:true}),{},T),/낸 세금까지만 돌려받고[\s\S]*소득세 감면을 받으면 돌려받는 돈이 줄 수 있어요/);
 });
 test('다시 알리는 때: 고르기 전에는 적게, 관심 있으면 날짜마다, 신청하면 멈춘다',()=>{
  const x=id('pension'),P=(s,d)=>N.phase(x,s,d);

@@ -5233,7 +5233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.813';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.814';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10163,19 +10163,20 @@ function nwDraw(){const el=$('npn').querySelector('.nwP');if(!el)return;const y=
 // 혜택 한 장: 해당되는지, 언제, 어떻게, 서류. 넣은 돈은 이 휴대전화에만 두고, 신청은 공식 신청하는 곳에서 한다.
 function nwOpen(id){
  let x=nwItem(id);if(!x)return;News.style(document);
- let f=store.get('hc-pen',{})||{};const year=planToday().slice(0,4);if(f.y!==year)f={y:year};f={...f,fix:''};
+ let f=store.get('hc-pen',{})||{};const year=planToday().slice(0,4);if(f.y!==year)f={y:year};f={...f,fix:'',where:false};
  const other=()=>{const o=soloOn()?null:crew().find(w=>w!==nwW());return o&&(pairOn()||PRO?.inc?.[o]!=null)?{n:o,v:seeW(o)?News.judge(x,nwPerson(o)).v:''}:null};
  const html=()=>News.sheet(x=nwItem(id)||x,nwPerson(nwW()),News.stOf(nwSt(),id,x,planToday()),planToday(),f,other());
  gdPage(x.n,'<div class="nwHost">'+html()+'</div>',(d,close)=>{
   // 정부 혜택은 서류와 신청 방법을 열 때 받는다.
   if(x.gov&&!x.docs.length)nwLoad().then(P=>P.load('more/'+(x.sd||'정부'))).then(M=>{const m=M?.[id.slice(2)];if(!m)return;const o={papers:m[0],how:m[1]};x.docs=m[0];x.noDocs=!m[0].length;x.how=m[1];NWOPEN.set(id,x);const g=nwSt().i?.[id]?.g;if(g)nwPut(id,{g:{...g,...o}});if(d.isConnected)draw()}).catch(()=>{});
-  const host=d.querySelector('.nwHost'),draw=()=>{const y=d.scrollTop,open=!!host.querySelector('details[open]');host.innerHTML=html();if(open)host.querySelector('details').open=true;d.scrollTop=y},save=async p=>{f.fix='';if(!PRO){close();const b=document.createElement('button');b.hidden=true;b.setAttribute('data-start-home','');document.body.append(b);b.click();b.remove();return}await saveLife(p);if(d.isConnected){draw();nbUpd()}};
-  host.addEventListener('input',e=>{e.stopPropagation();const k=e.target.dataset.nwf;if(!k)return;f[k]=e.target.value;store.set('hc-pen',{...f,fix:undefined});host.querySelector('[data-nwout]').innerHTML=News.pensionHTML(nwPerson(nwW()),f)});
+  const host=d.querySelector('.nwHost'),draw=()=>{const y=d.scrollTop,open=[...host.querySelectorAll('details[open][data-k]')].map(e=>e.dataset.k);host.innerHTML=html();for(const k of open){const e=host.querySelector('details[data-k="'+k+'"]');if(e)e.open=true}d.scrollTop=y},save=async p=>{f.fix='';if(!PRO){close();const b=document.createElement('button');b.hidden=true;b.setAttribute('data-start-home','');document.body.append(b);b.click();b.remove();return}await saveLife(p);if(d.isConnected){draw();nbUpd()}};
+  host.addEventListener('input',e=>{e.stopPropagation();const k=e.target.dataset.nwf;if(!k)return;f[k]=e.target.value;store.set('hc-pen',{...f,fix:undefined,where:undefined});const p=News.pensionParts(nwPerson(nwW()),f),g=host.querySelector('.nwRange');for(const e of host.querySelectorAll('[data-nwo]')){const w=e.dataset.nwo,a=w==='where'&&e.querySelector('.nwLink'),o=w==='where'&&!!e.querySelector('details[open]');e.innerHTML=p[w];if(a)e.append(a);if(o)e.querySelector('details').open=true}if(g){g.max=p.room||10;if(k!=='add')g.value=p.add;g.setAttribute('aria-valuetext',p.add+'만 원');host.querySelector('.nwEnds span+span').textContent=p.room+'만 원'}});
   host.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.nwask,v=e.target.elements.v.value.trim(),w=nwW();if(k==='birth'||k==='join'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>planToday())return toast(k==='birth'?'생년월일을 골라 주세요.':'입사한 날을 골라 주세요.');save({[k]:{[w]:v}})}else{const n=wholeManwon(v);if(!(n>=0))return toast('금액을 숫자로 입력해 주세요. 예: 4800');if(n>0&&n<1000)return toast('연봉은 1년 동안 받는 돈이에요. 예: 4800');save({inc:{[w]:n}})}});
   host.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;const s=nwSt().i?.[id]||{},c=b.dataset;
    if(c.nwck){const L=s.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
    else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:'때맞춰 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
+   else if('nwwhere' in c){f.where=!f.where;draw();if(f.where)host.querySelector('[data-nwo=where]').scrollIntoView({block:'nearest'});host.querySelector('[data-nwwhere]')?.focus({preventScroll:true})}
    else if(c.nwfix){f.fix=f.fix===c.nwfix?'':c.nwfix;draw();host.querySelector('.nwAsk')?.scrollIntoView({block:'center'})}
    else if(c.nwans){const [k,v]=c.nwans.split(':');b.disabled=true;if(k==='live'){save({live:{[nwW()]:v||'월세 아님'}});return}save({money:k==='first'?{first:v==='y',firstSt:v}:v==='keep'?{hold:v,first:false,firstSt:'n'}:{hold:v}})}
   });
