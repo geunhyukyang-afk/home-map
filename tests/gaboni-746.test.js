@@ -8,7 +8,7 @@ const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(
 test('하단 탭 순서: 데이트 · 캘린더 · 피드 · 부동산 · 마이', () => {
   const nav = cut('<nav class="bnav', '</nav>');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '캘린더', '내 기록', '부동산', '마이']);
+  A.deepEqual(names, ['데이트', '캘린더', '피드', '부동산', '마이']);
   A.ok(nav.indexOf('id="tb-cal"') < nav.indexOf('id="tb-feed"'), '캘린더가 피드 왼쪽');
   A.ok(nav.indexOf('id="tb-apt"') < nav.indexOf('id="tb-cal"') && nav.indexOf('id="tb-feed"') < nav.indexOf('id="tb-home"') && nav.indexOf('id="tb-home"') < nav.indexOf('id="tb-us"'));
   A.equal((nav.match(/class="tab"/g) || []).length, 5);
@@ -43,9 +43,9 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.782 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.783 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.782\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.783\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.782'"));
+  A.ok(html.includes("const BUILD='v105.783'"));
 });
