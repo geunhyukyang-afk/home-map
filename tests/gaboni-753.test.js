@@ -15,7 +15,7 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok
 
 test('판 번호 v105.756 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.755\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
   A.ok(pc.includes("const BUILD='v105.756'"));

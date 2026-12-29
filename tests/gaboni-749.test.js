@@ -8,7 +8,7 @@ const D = (title, text, i) => ({ title, text, url: 'https://b.example.com/' + i,
 
 test('판 번호 v105.756', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.755\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
 });
 
 test('주소가 앞에 붙은 문장은 리뷰 근거로 고르지 않는다', () => {

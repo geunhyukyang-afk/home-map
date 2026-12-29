@@ -45,7 +45,7 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
 
 test('판 번호 v105.756 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.755\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
   A.ok(html.includes("const BUILD='v105.756'"));
 });

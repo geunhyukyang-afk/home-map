@@ -9,7 +9,7 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 
 test('판 번호 v105.756 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.755\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
   A.ok(pc.includes("const BUILD='v105.756'"));
