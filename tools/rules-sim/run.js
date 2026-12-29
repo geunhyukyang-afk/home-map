@@ -261,6 +261,39 @@ async function main() {
 
   check('남이 내 팔로워 빼기 차단', await delDoc('follows/carol_alice', 'bob') === 403);
   check('내 팔로워 빼기 허용', await delDoc('follows/carol_alice', 'alice') === 200);
+  // ── 추천 맛집(picks) ── 아직 게시 전이라 with-picks.js로 만든 규칙을 올렸을 때만 본다: PICKS=1 node tools/rules-sim/run.js
+  if (process.env.PICKS) {
+  const P1 = { uid: 'alice', k: '서울특별시성동구|초록국수', n: '초록 국수', ar: '서울특별시 성동구', c: 'food', t: '국수', s: '면이 쫄깃해요', r: 1, on: 1 }, pid = 'picks/alice_' + encodeURIComponent(P1.k);
+  const pc = 'picks/alice_' + P1.k, nope = async o => { const v = { ...P1, ...o }; return await setDoc('picks/' + v.uid + '_' + encodeURIComponent(v.k), v, 'alice') === 403; };
+  const eq = (c, f, v) => ({ from: [{ collectionId: c }], where: { fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } } });
+  const both = (f, v) => ({ from: [{ collectionId: 'picks' }], where: { compositeFilter: { op: 'AND', filters: [[f, v], ['on', 1]].map(([k, x]) => ({ fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: enc(x) } })) } } });
+  check('추천 올리기 허용', await setDoc(pid, P1, 'alice') === 200);
+  check('별명 없는 사람 추천 차단', await setDoc('picks/bob_' + encodeURIComponent(P1.k), { ...P1, uid: 'bob' }, 'bob') === 403);
+  check('남의 이름으로 추천 차단', await nope({ uid: 'carol' }));
+  check('간 날·좌표·사진 같은 다른 칸 차단', await nope({ at: 1 }) && await nope({ lat: 37.5 }) && await nope({ pics: ['a'] }));
+  check('가게 이름과 다른 번호로 두 번 올리기 차단', await nope({ k: P1.k + '2' }));
+  check('한마디에 링크·전화 차단', await nope({ s: 'https://x.kr' }) && await nope({ s: '010-1234-5678 전화' }) && await nope({ s: '가'.repeat(41) }));
+  check('추천이 아닌 곳에 한마디 차단', await nope({ r: 0 }));
+  check('음식점·카페 아닌 종류와 이상한 동네 차단', await nope({ c: 'home' }) && await nope({ ar: '서울' , k: '서울|초록국수' }));
+  check('비로그인 추천 읽기 차단', await getDoc(pid, null) === 403);
+  check('동네별·사람별 추천 쿼리 허용', await query('', both('ar', P1.ar), 'carol') === 200 && await query('', both('uid', 'alice'), 'carol') === 200);
+  check('가려진 것까지 달라는 쿼리 차단', await query('', eq('picks', 'ar', P1.ar), 'carol') === 403);
+  check('내 추천 모두 보기 허용', await query('', eq('picks', 'uid', 'alice'), 'alice') === 200);
+  check('남의 추천 지우기·고치기 차단', await delDoc(pid, 'carol') === 403 && await commit([{ update: { path: pc, fields: { s: 'x' }, mask: ['s'] } }], 'carol') === 403);
+  const flag = (k, extra) => commit([{ update: { path: 'pickflags/alice_' + P1.k + '_carol', fields: { by: 'carol', pick: 'alice_' + P1.k, k, why: 'x', at: { __ts: now } } } }, ...extra], 'carol');
+  const hide = [{ update: { path: 'pickhold/alice_' + P1.k, fields: { by: 'carol' } } }, { update: { path: pc, fields: { on: 0 }, mask: ['on'] } }];
+  check('신고 없이 가리기 차단', await commit(hide, 'carol') === 403);
+  check('광고 신고로 모두에게 가리기 차단', await flag('etc', hide) === 403);
+  check('개인 정보 신고와 가리기 한 묶음 허용', await flag('now', hide) === 200);
+  check('가려진 추천 남이 읽기 차단, 본인 허용', await getDoc(pid, 'bob') === 403 && await getDoc(pid, 'alice') === 200);
+  check('가려진 추천 본인이 되살리기 차단', await setDoc(pid, P1, 'alice') === 403);
+  check('본인이 내리기 허용, 지웠다 다시 올리기 차단', await delDoc(pid, 'alice') === 200 && await setDoc(pid, P1, 'alice') === 403);
+  check('없는 추천 신고 차단', await setDoc('pickflags/' + encodeURIComponent('alice_없음_carol'), { by: 'carol', pick: 'alice_없음', k: 'etc', why: '', at: { __ts: now } }, 'carol') === 403);
+  check('추천 열다섯 곳 한 묶음 허용', await commit(Array.from({ length: 15 }, (_, i) => { const n = '가게' + i, k = '서울특별시성동구|' + n; return { update: { path: 'picks/alice_' + k, fields: { ...P1, n, k, s: '', r: 0 } } }; }), 'alice') === 200);
+  check('간 횟수 본인만 읽고 쓰기', await setDoc('pickvis/alice', { v: { a: 2 } }, 'alice') === 200 && await getDoc('pickvis/alice', 'alice') === 200 && await getDoc('pickvis/alice', 'bob') === 403 && await setDoc('pickvis/alice', { v: {} }, 'bob') === 403);
+  check('순위 쓰기 차단, 로그인한 사람 읽기 허용', await setDoc('pickrank/x', { j: '[]' }, 'alice') === 403 && await setDoc('pickrank/x', { j: '[]' }, admin) === 200 && await getDoc('pickrank/x', 'carol') === 200 && await getDoc('pickrank/x', null) === 403);
+  }
+
   // ── 7. 운영진 정지 권한(blocked) ──
   await setDoc('config/roles', { who: { staff1: { g: '운영', p: ['reports'] }, stoper: { g: '운영', p: ['stop'] } } }, admin);
   check('정지 권한자 일반 회원 멈춤 허용', await setDoc('blocked/carol', { at: { __ts: now }, by: 'stoper' }, 'stoper') === 200);
