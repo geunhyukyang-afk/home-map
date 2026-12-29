@@ -5324,7 +5324,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.899';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.900';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10614,7 +10614,6 @@ sc.onload=()=>{
   if(svc?.Geocoder&&svc?.Places){clearTimeout(deadline);complete=true;res(svc)}else failed()
  })}catch{failed()}
 };sc.onerror=failed;document.head.appendChild(sc)}));
-const adDong=a=>String(a||'').split(' ').filter(t=>!/^(산|\d[\d-]*)$/.test(t)).slice(0,4).join(' ');
 function recordFields(w=''){
  return '<details class="recordBox" data-owner="'+esc(w)+'"><summary>글이나 파일로 한 번에 입력하기</summary><p>계좌번호와 주민번호는 빼 주세요. 원본은 이 기기에서만 읽어요.</p><textarea autocomplete="off" rows="5" maxlength="3000" aria-label="근무와 자산 요약" placeholder="입사일 2024-03-01&#10;근무 형태 평일&#10;출근 08:00&#10;퇴근 17:00&#10;세전 연봉 4500만원&#10;모은 돈 8000만원"></textarea><label class="txtfile">글·표 파일 선택<input type="file" aria-label="요약 파일" accept=".txt,.csv,text/plain,text/csv"></label><button type="button" data-readrow>내용 확인하기</button><div class="report" role="status"></div><button type="button" data-applyrow hidden>확인한 값 입력하기</button></details>'
 }
@@ -10728,21 +10727,16 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-office-s
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[name^=work-],input[name^=wkq]')){e.preventDefault();clearTimeout(adT);officeSearch(e.target)}});
 
 document.addEventListener('input',e=>{if(e.target.closest?.('#pf,#sf0'))window.homeChanged=true});
+// 사는 곳은 앱이 가진 법정동 이름(공공 자료)에서 고른다. 앞에 적은 말은 시도나 시군구로 보고 거른다.
+function homeRows(q,d,D){
+ const W=q.replace(/[(),]/g,' ').trim().split(/\s+/),i=W.findIndex(w=>/[가-힣](동|읍|면|리|가)$/.test(w)),w=W[i<0?W.length-1:i],pre=W.slice(0,i<0?-1:i),out=[];if(!d||!D||w.length<2)return out;
+ const at={};for(const sd in d)for(const cd in d[sd].sg)at[cd]=[sd,d[sd].sg[cd][0]].filter((x,k,L)=>x&&L.indexOf(x)===k).join(' ');
+ for(const n of [...(D[w]?[w]:[]),...Object.keys(D).filter(n=>n!==w&&n.startsWith(w))])for(const cd of D[n].split(' ')){const a=at[cd];if(a&&pre.every(x=>a.split(' ').some(t=>t.startsWith(x)||x.startsWith(t))))out.push({n:a+' '+n,a:''});if(out.length>7)return out}
+ return out
+}
 function adSearch(inp){if(/^(work-|wkq)/.test(inp.name))return officeSearch(inp);const q=inp.value.trim(),home=/^home-/.test(inp.name);let box=inp.parentNode.querySelector('.adl');if(!box){box=document.createElement('div');box.className='adl';inp.parentNode.appendChild(box)}
   if(q.length<2){box.innerHTML='';return}
-  kkReady().then(sv=>{const out=[];let n=2;const fin=()=>{if(--n)return;if(inp.value.trim()!==q)return;const seen=new Set(),L=out.filter(r=>{const k=r.n+'|'+r.a;if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);box._r=L;box.innerHTML=L.map((r,i)=>`<button type="button" data-adp="${i}"><b>${esc(r.n)}</b>${r.a?`<small>${esc(r.a)}</small>`:''}</button>`).join('')||'<small class="adn">검색 결과가 없어요 · 회사 이름이나 도로명 주소로 찾아보세요</small>'};
-    new sv.Geocoder().addressSearch(q,(d,st)=>{if(st===sv.Status.OK)d.slice(0,3).forEach(x=>out.push(home?{n:adDong(x.address_name),a:''}:{n:x.address_name,a:x.road_address?x.road_address.address_name:'',ll:[+x.y,+x.x]}));fin()},{size:3});
-    new sv.Places().keywordSearch(q,(d,st)=>{if(st===sv.Status.OK)d.slice(0,5).forEach(x=>out.push(home?{n:adDong(x.address_name),a:''}:{n:x.place_name,a:x.road_address_name||x.address_name,ll:[+x.y,+x.x]}));fin()},{size:5})}).catch(()=>{
- if(!inp.isConnected||inp.value.trim()!==q)return;
- box._r=[];box.innerHTML='<small class="adn">위치 검색에 연결하지 못했어요. 다시 입력해 주세요.</small>';
- const hint=inp.closest('label')?.nextElementSibling;
- if(!home&&hint?.matches('.officeHint')){
-  const w=inp.name.slice(5);
-  if(!officeSet(w)||q!==PRO.work[w].trim()){
-   hint.hidden=true;box.innerHTML='<small class="adn" role="status" style="font-size:15px;line-height:1.5;color:var(--ink2)">지도에 연결하지 못했어요. 지금 저장하면 직장 이름만 남아요.</small>'
-  }
- }
-})}
+  factJSON('dong').then(D=>{if(!inp.isConnected||inp.value.trim()!==q)return;const L=box._r=homeRows(q,NAT?.d,D);box.innerHTML=L.map((r,i)=>`<button type="button" data-adp="${i}"><b>${esc(r.n)}</b></button>`).join('')||'<small class="adn">'+(D&&NAT?'동 이름으로 찾아보세요 · 예: 수정구 신흥동':'동네 목록을 불러오지 못했어요. 다시 입력해 주세요.')+'</small>'})}
 document.addEventListener('input',e=>{const t=e.target;if(t.name?.startsWith('work-')||t.name?.startsWith('wkq')){
  delete PFLL[t.name];PFChoice.delete(t.name);placeHint(t)
 }

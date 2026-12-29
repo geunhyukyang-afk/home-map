@@ -26,11 +26,14 @@
  // 예보는 경기와 강원을 둘로 나눈다. 두 곳이 같으면 한 번만 적고, 다르면 둘 다 적는다. 어느 쪽인지 짐작하지 않는다.
  const HALF={경기:['경기북부','경기남부'],강원:['영서','영동']};
  function dust(v,sd){const G=(HALF[sd]||[sd]).map(k=>[k,v.pm10?.[k],v.pm25?.[k]]).filter(x=>x[1]||x[2]);if(!G.length)return '';const t=x=>[x[1]&&'미세 '+x[1],x[2]&&'초미세 '+x[2]].filter(Boolean).join(', ');return G.length>1&&t(G[0])===t(G[1])?sd+' '+t(G[0]):G.map(x=>x[0]+' '+t(x)).join(' / ')}
+ // 인허가 자료의 '경기 용인시 처인구'를 인구 자료의 '경기도 용인시 처인구'와 맞춰 시군구 번호를 얻는다. 전남과 광주는 예보가 나뉘어 있어 구 이름으로 가른다.
+ const SD={충청북도:'충북',충청남도:'충남',경상북도:'경북',경상남도:'경남',전남광주통합특별시:'전남광주'};
+ function areaOf(gu,P){const [a,...b]=String(gu||'').split(' '),g=Object.keys(P).find(c=>{const [x,...y]=P[c][0].split(' ');return (SD[x]||x.slice(0,2))===a&&y.join(' ')===b.join(' ')});return g?{g,sd:a==='전남광주'?/구$/.test(b[0]||'')?'광주':'전남':a}:null}
  // 관광지 붐빔 예보 한 줄. 100은 앞으로 30일 가운데 가장 붐비는 날이다. 자료에 있는 이름과 같을 때만 쓴다.
  const plain=n=>String(n||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\s+/g,'');
  const same=(a,b)=>{a=plain(a);b=plain(b);return a.length>2&&a===b};
  function busy(d,day){const t=d.find(x=>x[0]===day),m=d.filter(x=>x[0]>=day).sort((a,b)=>b[1]-a[1])[0];if(!t||!m)return '';const on=x=>+x.slice(4,6)+'월 '+ +x.slice(6)+'일';return m[0]===day?'오늘이 앞으로 한 달 가운데 가장 붐빌 것 같아요':'오늘은 가장 붐비는 날('+on(m[0])+')의 '+Math.round(t[1]/m[1]*100)+'% 정도예요'}
- if(typeof module!=='undefined'){module.exports={busRow,subRow,subGroups,isOpen,fee,lots,dust,busy,same};return}
+ if(typeof module!=='undefined'){module.exports={busRow,subRow,subGroups,isOpen,fee,lots,dust,areaOf,busy,same};return}
 
  const D=root.document,ON={stop:false,med:false,pk:false,air:false},say={stop:'',med:'',pk:'',air:''},run={stop:0,med:0,pk:0,air:0};let PIN=[],can=null,asking=null;
  const host=()=>root.ROUTE_HOST;
@@ -95,12 +98,11 @@
   LIST.med=[...(E?.list||[]).map(x=>({...x,kind:'er',first:true})),...(P?.list||[]).filter(x=>isOpen(x,now)).map(x=>({...x,kind:'ph'}))].filter(x=>inb(x.ll));const v=layout(w),n=(v.er||0)+(v.ph||0);
   note('med',bad?'응급실과 약국 자료를 불러오지 못했어요':(n?'약국은 지금 문 연 곳만 보여요':'이 화면에는 문 연 곳이 없어요'))
  }
- // 화면 가운데의 시도와 시군구 번호. 이름만 쓰고 자리는 밖으로 내보내지 않는다.
+ // 화면 가운데의 시도와 시군구 번호. 카카오 결과를 다른 곳에 묻는 데 쓸 수 없어, 가장 가까운 식당의 시군구(행정안전부 인허가 자료)로 안다.
  const SPOT=new Map();
  function spot(ll){
-  const k=ll[0].toFixed(2)+','+ll[1].toFixed(2);if(!SPOT.has(k))SPOT.set(k,Promise.resolve(root.X_kk?.()).then(S=>new Promise((ok,no)=>S?.Geocoder?new S.Geocoder().coord2RegionCode(ll[1],ll[0],(R,st)=>{const r=st===S.Status.OK&&(R.find(x=>x.region_type==='B')||R[0]);/^\d{5}/.test(r?.code)?ok({g:String(r.code).slice(0,5),sd:SIDO(r.region_1depth_name)}):no(Error('spot'))}):no(Error('spot')))).catch(e=>{SPOT.delete(k);throw e}));return SPOT.get(k)
+  const k=ll[0].toFixed(2)+','+ll[1].toFixed(2);if(!SPOT.has(k))SPOT.set(k,(async()=>{const x=(await root.ShopBase?.near(ll,3000,null,1))?.[0],P=x&&await file('population'),r=P&&areaOf(x.jb,P);if(!r)throw Error('spot');return r})().catch(e=>{SPOT.delete(k);throw e}));return SPOT.get(k)
  }
- const SIDO=n=>({충청북도:'충북',충청남도:'충남',전라북도:'전북',전라남도:'전남',경상북도:'경북',경상남도:'경남'})[n]||String(n||'').slice(0,2);
  const mid=w=>{const c=w.map.getCenter();return [c.getLat(),c.getLng()]};
  // 공영주차장 자리와 요금은 받아 둔 자료로 바로 그리고, 지금 빈자리는 들어오는 대로 얹는다.
  const FREE=new Map();
