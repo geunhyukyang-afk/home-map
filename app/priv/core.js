@@ -5280,7 +5280,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.893';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.894';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17218,7 +17218,7 @@ const nvGeo=q=>kkReady().then(sv=>new Promise(ok=>{const T=setTimeout(()=>ok(nul
 async function nvFind(it){
  let g=it.a?await nvGeo(ListIn.spot(it.a)):{},bad=!g,x=null;
  if(it.a&&g&&!g.ll){g=await nvGeo(it.a.split(' ').slice(0,3).join(' '));if(g)g.exact=false;else bad=true}
- g=g||{};for(const n of [it.n,...(it.alt||[])]){const r=await plFind(n,g.ll||null,g.ll?g.exact?300:5000:0,true);if(r.fail){bad=true;continue}x=ListIn.match({n},r.p,!!g.ll);if(x)break}
+ g=g||{};for(const n of new Set([it.n,...(g.exact?[ListIn.stem(it.n)]:[]),...(it.alt||[])])){const r=await plFind(n,g.ll||null,g.ll?g.exact?300:5000:0,true);if(r.fail){bad=true;continue}x=ListIn.match({n},r.p,g.ll?g.exact?2:1:0);if(x)break}
  const ll=g.exact?g.ll:null;if(!x&&!ll)return {it,bad};
  return {it,on:true,id:x?x.id:ListIn.key(it),q:(x?x.name:it.n).slice(0,60),c:ListIn.group(it.c,x?dcCat(x):'etc'),cat:(it.c||x?.catShort||'').slice(0,40),ad:(it.a||'').slice(0,120),ll,at:ll||[x.lat,x.lng]}
 }

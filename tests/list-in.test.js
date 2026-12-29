@@ -31,8 +31,8 @@ test('지도에 물을 주소는 번지까지만',()=>{
 });
 test('같은 가게만 고른다: 가까이서는 지점 이름까지, 주소를 모르면 똑같은 이름이 하나일 때만',()=>{
   const P=[{id:'1',name:'달빛커피 연남점'},{id:'2',name:'은빛국수'}];
-  A.equal(L.match({n:'달빛커피'},P,true).id,'1');A.equal(L.match({n:'달빛커피'},P,false),null);A.equal(L.match({n:'은빛 국수'},P,false).id,'2');
-  A.equal(L.match({n:'은빛국수'},[...P,{id:'3',name:'은빛국수'}],false),null);A.equal(L.match({n:'없는집'},P,true),null);A.equal(L.match({n:'메모',alt:['은빛국수']},P,true).id,'2');
+  A.equal(L.match({n:'달빛커피'},P,2).id,'1');A.equal(L.match({n:'달빛커피'},P,1),null,'동네만 알면 다른 지점일 수 있다');A.equal(L.match({n:'달빛커피'},P,0),null);A.equal(L.match({n:'달빛커피'},[{id:'8',name:'달빛커피 역앞점',dist:90},{id:'9',name:'달빛커피 연남점',dist:5}],2).id,'9');A.equal(L.match({n:'은빛 국수'},P,0).id,'2');
+  A.equal(L.match({n:'은빛국수'},[...P,{id:'3',name:'은빛국수'}],0),null);A.equal(L.match({n:'없는집'},P,2),null);A.equal(L.stem('명동교자 본점'),'명동교자');A.equal(L.stem('백화점'),'백화점');A.equal(L.match({n:'메모',alt:['은빛국수']},P,2).id,'2');
 });
 test('번호는 같은 곳이면 늘 같다',()=>{const k=L.key({n:'은빛국수',a:'서울 마포구 연남로 12 1층'});A.equal(k,L.key({n:'은빛 국수',a:'서울 마포구 연남로 12'}));A.notEqual(k,L.key({n:'은빛국수',a:'서울 마포구 연남로 13'}));A.match(k,/^nv[a-z0-9]+$/)});
 test('업종 글을 다섯 갈래로 나눈다',()=>{A.deepEqual(['칼국수,만두','카페,디저트','도시공원','글램핑장','만화방','방탈출카페',''].map(c=>L.group(c)),['food','cafe','date','stay','date','date','etc'])});

@@ -82,13 +82,16 @@
   }
   const exact = a => /(?:로|길)\s*(?:지하\s*)?\d|(?:동|리|가|읍|면)\s+(?:산\s*)?\d/.test(addr(a));
 
-  // 찾은 곳들 가운데 같은 가게를 고른다. 이름이 같거나 한쪽이 다른 쪽을 품어야 하고, 주소를 모르면 똑같은 이름이 하나뿐일 때만 맞다고 본다.
+  // 지점 이름을 뗀 이름. 지도에는 지점 없이 적힌 가게가 있다.
+  const stem = s => tidy(s).replace(/\s+\S*점$/, '');
+
+  // 찾은 곳들 가운데 같은 가게를 고른다. 번지까지 아는 곳(near 2)은 한쪽 이름이 다른 쪽을 품으면 가장 가까운 곳, 동네만 아는 곳(1)은 이름이 똑같은 곳, 주소를 모르면 똑같은 이름이 하나뿐일 때만 맞다고 본다.
   function match(it, L, near) {
     const N = [it.n, ...(it.alt || [])].map(same).filter(Boolean), P = (L || []).filter(p => p && p.id);
     for (const n of N) {
       const E = P.filter(p => same(p.name) === n);
       if (near ? E.length : E.length === 1) return E[0];
-      if (near && n.length > 1) { const H = P.filter(p => { const m = same(p.name); return m.length > 1 && (m.startsWith(n) || n.startsWith(m)); }); if (H.length) return H[0]; }
+      if (near > 1 && n.length > 1) { const H = P.filter(p => { const m = same(p.name); return m.length > 1 && (m.startsWith(n) || n.startsWith(m)); }); if (H.length) return H.sort((a, b) => (a.dist || 0) - (b.dist || 0))[0]; }
     }
     return null;
   }
@@ -110,5 +113,5 @@
     return fallback || 'etc';
   }
 
-  return { MAX, read, spot, exact, match, key, group, same };
+  return { MAX, read, stem, spot, exact, match, key, group, same };
 });
