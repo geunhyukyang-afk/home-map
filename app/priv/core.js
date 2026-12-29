@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.870';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.871';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10891,7 +10891,7 @@ const factJSON=path=>{
 };
 // 지역마다 파일이 있는 곳과 없는 곳이 섞인 자료(건축물대장, 정비사업, 관리사무소 등)는 목록(facts/files.json)에 있는 지역만 받는다. 없는 파일을 찾지 않는다. 목록이 아직 없으면 전처럼 받는다.
 const factPart=async(folder,sg)=>{const L=(await factJSON('files').catch(()=>null))?.[folder];return Array.isArray(L)&&!L.includes(String(sg))?null:factJSON(folder+'/'+sg)};
-window.X_factJSON=factJSON;window.X_factPart=factPart;window.X_factName=t=>factName(t);
+window.X_factJSON=factJSON;window.X_kk=()=>kkReady();window.X_factPart=factPart;window.X_factName=t=>factName(t);
 const factDone=new Map(),factName=t=>String(t||'').replace(/[\s()\[\]·,.\-]|아파트|단지/g,'').toLowerCase();
 // 단지 목록에 지번이 없는 단지(지번을 아직 받지 못한 새 단지)는 거래 신고의 지번으로 찾을 수 없다. 그때는 같은 동에 이름이 꼭 같은 단지가
 // 하나뿐이고 지은 해가 같을 때만 잇는다. 목록에 지번이 있으면 아파트이고 본번이 같을 때만 잇는다(산51-18과 산51-19).
@@ -14931,7 +14931,7 @@ function rhNearDetail(x){
   '<header class="rhDetH"><button type="button" class="rhDetBack" '+(recBack()?'data-eatback aria-label="보던 기록으로"':'data-rhnclose aria-label="목록으로"')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>'+(recBack()?'보던 기록':'목록')+'</b>'+plHeart(x)+'</header>'+
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
-   '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?visTag(x):'')+plNoTag(x)+'</p>'+
+   '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?visTag(x):'')+plNoTag(x)+'</p>'+(window.Arrive?.crowd?.(x)||'')+
    srSlot(x,'head')+plActs(x,ph)+pkSlot(x)+rhPlaceVisitHead(pv)+plShots(x)+plSlot(x)+srSlot(x,'info')+siSlot(x)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
