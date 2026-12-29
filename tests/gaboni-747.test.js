@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.759 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.760 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.759\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.760\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.759'"));
+  A.ok(html.includes("const BUILD='v105.760'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -56,11 +56,10 @@ test('지도: 이름 띠는 지도 밖에 따로 두고, 두 직장 가운데가
   A.ok(mount.includes('hMidInfo()') && mount.includes('m.setBounds(cl') === false, '기준 동네 중심을 쓴다');
   A.ok(mount.includes('const all=new kk.LatLngBounds();all.extend(cl);pins.forEach'), '기준 동네와 핀 전체를 함께 맞춘다');
   A.ok(mount.includes('if(lv<7)m.setLevel(7)') && mount.includes('else if(lv>9)'), '너무 좁거나 너무 넓지 않게 정도를 묶는다');
-  A.ok(mount.includes('hPinSpread(m,slot'), '핀이 서로 가리지 않게 픽셀 자리에서 민다');
-  const spread = cut('function hPinSpread(m,slot,pins){', 'window.X_hMini=');
-  A.ok(spread.includes('const GAP=28') && spread.includes('d<GAP'), '핀 사이 최소 간격을 지킨다');
+  A.ok(mount.includes('hMiniPack()'), '이름표가 서로 가리지 않게 자리를 잡는다');
+  A.ok(cut('function hMiniPack(){', 'function hMiniMount(){').includes('pinPack('), '두 지도가 같은 방법으로 핀을 놓는다');
   A.ok(mount.includes('class="dMiniHere"'), '기준 동네 자리를 작은 점으로 보여 준다');
-  A.ok(mount.includes('outEl.textContent=n?'), '멀어서 지도 밖에 있는 추천은 몇 곳인지 적는다');
+  A.ok(cut('function hMiniOut(){','window.X_hMini=').includes('outEl.textContent=n?'), '멀어서 지도 밖에 있는 추천은 몇 곳인지 적는다');
 });
 
 test('바로 볼 집: 가운데 동네에서 가까운 순으로 줄세우고, 카드마다 한 줄 이유를 붙인다', () => {

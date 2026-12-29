@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.759';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.760';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13330,8 +13330,9 @@ function rhMiniMount(){
   // 지역을 새로 고르고 돌아오면 그 지역부터 다시 찾는다. 내 위치나 지도에서 옮긴 자리는 그대로 둔다.
   if(RHNEAR.ll&&!['geo','map','pick'].includes(RHNEAR.src)){const c=rhCenterSync();if(c.src==='area'&&(c.ll[0]!==RHNEAR.ll[0]||c.ll[1]!==RHNEAR.ll[1])){Object.assign(RHNEAR,{ll:c.ll,src:c.src,name:c.name||'',centerName:'',items:[],sel:'',status:'idle',key:''});RHNEAR.seq++;rhAfterCenter();return}}
   pinsBox.innerHTML=rhNearPinsHTML(nearPins());
-  const go=()=>{
-   if(!area.isConnected||$('rhMapArea')!==area)return;
+  // 켜질 때 두 번 불려도 지도는 마지막 부름에 한 번만 만든다.
+  const turn=area.hcTurn=(area.hcTurn||0)+1,go=()=>{
+   if(!area.isConnected||$('rhMapArea')!==area||area.hcTurn!==turn)return;
    if(!rhMiniKakao(area,cv))rhMapFail(area);
   };
   area.dataset.map='pending';
@@ -14490,6 +14491,8 @@ const hotRow=(r,kind)=>{const t=r[8],d=s=>s.split('.').slice(1).map(Number).join
 let estPick='',estBase='';
 function estArea(){const p=pickedSd();if(p!==estBase){estBase=p;estPick=''}return estPick||p||store.get('hc-est-at','')||(typeof dSpot==='function'?dSpot()?.sd:'')||(typeof hMidInfo==='function'?(hMidInfo()?.sd||''):'')||''}
 window.X_estArea=estArea;window.X_estSet=v=>{estBase=pickedSd();estPick=String(v||'');store.set('hc-est-at',estPick);window.X_apFollow?.()};
+// 부동산 작은 지도가 함께 쓰는, 지금 목록에 보이는 실거래.
+let HSALE=null;
 function homeSales(){
  const box=h=>'<section class="rankBox homeSale" data-rank-box="home">'+h+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h2>새로 신고된 실거래</h2><p class="nt rankWait">불러오는 중이에요.</p>')}
@@ -14498,6 +14501,7 @@ function homeSales(){
  // 예산을 넣은 사람에게는 그 안에서 거래된 집부터 보인다. 금액은 그 단지에서 가장 싼 넓이의 최근 실거래다.
  if(cap&&!natFit)queueMicrotask(fitLoad);
  const N=freshOf(),mine=cap&&natFit?fitRows('vol').L.slice(0,4).map(r=>[...r.slice(0,8),[...r[8],r[4]]]):null;rankKind=was;const wait=cap&&!natFit,fresh=!cap&&N[1].length>2,L=wait?[]:mine||(fresh?N[1].slice(0,4):byCount(natRank.d[rankAt]?.[kind]?.vol||[]).slice(0,4));
+ HSALE={at:rankAt,L:L.map(r=>({id:r[0],n:r[1],rg:r[2],sg:r[3],p:fresh?r[5]:r[8]?.[2]||0}))};queueMicrotask(()=>{if($('hMapMini'))hMiniMount()});
  return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+esc(rankAreaName(rankAt))+' · '+(fresh?'':'금액은 최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+'</small>'+
   (wait?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':L.length?'<ol>'+L.map((r,i)=>fresh?freshRow(r,kind,i+1):hotRow(r,kind)).join('')+'</ol>':'<p class="nt">'+(cap?'최근 '+natRank.days+'일 동안 예산 안에서 거래된 집이 없어요.':'이 지역에는 새로 신고된 거래가 없어요.')+'</p>')+
   '<button type="button" class="hsAll" data-rank-all'+(cap?'="fit"':'')+'>'+(cap?'예산 안 실거래 더 보기':'실거래 더 보기')+'</button>')
@@ -17138,81 +17142,78 @@ function hMiniHomes(){
  return out
 }
 function hSgAt(ll){try{let best=null,m=1e12;if(typeof NAT==='undefined'||!NAT||!NAT.d)return null;for(const v of Object.values(NAT.d))for(const g of Object.values(v.sg||{})){const x=[+g[2],+g[3]];if(!ridePoint(x))continue;const d=crowKm(ll,x);if(d<m){m=d;best=String(g[0]||'')}}return best}catch(e){return null}}
-// 핀 번호가 서로 가리지 않게 화면 픽셀 자리에서 조금씩 밀어 놓는다.
-function hPinSpread(m,slot,pins){
- const w=slot.clientWidth||340,h=slot.clientHeight||190,bd=m.getBounds();if(!bd||!bd.getSouthWest)return null;
- const sw=bd.getSouthWest(),ne=bd.getNorthEast(),dLng=ne.getLng()-sw.getLng(),dLat=ne.getLat()-sw.getLat();if(!(dLng>0&&dLat>0))return null;
- const toPx=ll=>[(ll[1]-sw.getLng())/dLng*w,(ne.getLat()-ll[0])/dLat*h],toLL=(x,y)=>[ne.getLat()-y/h*dLat,sw.getLng()+x/w*dLng];
- const GAP=28,pts=pins.map(p=>{const q=toPx(p.ll);return {x:q[0],y:q[1]-13,p}}),here={x:w/2,y:h/2};
- for(let it=0;it<60;it++){
-  let moved=false;
-  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){let dx=pts[j].x-pts[i].x,dy=pts[j].y-pts[i].y,d=Math.hypot(dx,dy);if(d<GAP){if(d<1){dx=1;dy=0;d=1}const push=(GAP-d)/2+1;pts[i].x-=dx/d*push;pts[i].y-=dy/d*push;pts[j].x+=dx/d*push;pts[j].y+=dy/d*push;moved=true}}
-  for(const q of pts){let dx=q.x-here.x,dy=q.y-here.y,d=Math.hypot(dx,dy);if(d<20){if(d<1){dx=1;dy=0;d=1}q.x+=dx/d*(20-d);q.y+=dy/d*(20-d);moved=true}}
-  for(const q of pts){q.x=Math.max(14,Math.min(w-14,q.x));q.y=Math.max(22,Math.min(h-12,q.y))}
-  if(!moved)break
- }
- return {pts,toLL}
+// 추천 집이 아직 없으면 바로 아래 목록의 실거래를 찍는다. 신고 자료에는 단지 자리가 없어 시군구 가운데에 두고, 이름도 시군구로 적는다.
+function hMiniSales(){
+ const S=HSALE;if(!S?.L.length||!document.querySelector('#p-apt [data-rank-box="home"]')||!NAT?.d)return [];
+ return S.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)&&r.p?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.n,pt:kr(r.p),sale:1}:null}).filter(Boolean)
 }
-// 부동산 맨 위 콤팩트 지도: 지금 목록의 집 핀(번호)과 기준 동네를 같은 카카오 지도로 보여 준다. 누르면 전체 지도(data-avw="map")로 간다.
+// 작은 지도에 찍을 곳: 추천 집은 목록과 같은 번호와 값으로, 없으면 목록의 실거래로.
+const hMiniPins=()=>{const H=hMiniHomes().slice(0,6);if(!H.length)return hMiniSales();return H.map((a,i)=>{let P=0;try{P=aClass(a).P}catch(e){}return {id:a.id,ll:a.ll,no:i+1,name:a.n,say:a.n,pt:P>0?kr(P):''}})};
+function hMiniTap(p){const b=document.querySelector(p.sale?'#p-apt [data-rank-box="home"] [data-rank-open="'+CSS.escape(p.id)+'"]':'#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]');if(b)b.click()}
+function hMiniPack(){
+ const M=HMINI;if(!M?.el.isConnected)return;
+ try{const pr=M.map.getProjection(),W=M.el.clientWidth,P=M.pins.filter(p=>p.b),K=pinPack(P.map((p,i)=>{const q=pr.containerPointFromCoords(p.at);return {x:q.x,y:q.y,w:pinW(p.b),big:!!p.no,first:!i}}),W,0);P.forEach((p,i)=>{pinShape(p.b,K[i]);p.o.setZIndex(K[i].m==='tg'?40-i:p.no?20:6)})}catch(e){}
+}
+// 크게 볼 때 작은 지도에서 보던 자리와 크기를 그대로 들고 간다.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('.hMapCard [data-avw="map"]')||!HMINI?.map||!NAT?.d)return;
+ try{const c=HMINI.map.getCenter(),ll=[c.getLat(),c.getLng()],lv=HMINI.map.getLevel(),open=(spot,keep)=>{followPick();myPlace=null;houseMode='all';housePage=20;areaFail='';mapSpot=spot;mapKeep=keep};if(!RH.inKorea(...ll))return;
+  // 손대지 않았거나 멀리 보고 있으면 목록의 지역 전체를, 옮겨 두었으면 그 자리를 연다.
+  if(HMINI.pins.some(p=>p.sale)&&!HMINI.hand||lv>10){const at=HSALE?.at&&HSALE.at!=='전국'&&lv<=11?HSALE.at:'';open({sd:at,sg:''},null);return}
+  const near=Object.entries(NAT.d).flatMap(([sd,v])=>Object.entries(v.sg||{}).map(([sg,x])=>({sd,sg,km:crowKm(ll,[+x[2],+x[3]])}))).sort((a,b)=>a.km-b.km)[0];if(!near)return;
+  open({sd:near.sd,sg:lv<=8?near.sg:''},{c:ll,lv})}catch(e){}
+},true);
+// 부동산 맨 위 콤팩트 지도: 지금 목록의 집을 값과 함께 찍고, 핀을 누르면 그 집이 열린다. 띠를 누르면 전체 지도(data-avw="map")로 간다. 지도는 하나만 만들어 옮겨 쓴다.
 function hMiniMount(){
  const slot=$('hMapMini');if(!slot)return;const card=slot.closest('.hMapCard');if(!card)return;
  const draw=()=>{
   const kk=window.kakao&&window.kakao.maps;if(!slot.isConnected)return;
   if(!kk||!kk.Map){card.hidden=true;return}
   try{
-   const M=hMidInfo(),homes=hMiniHomes(),pins=homes.slice(0,6);
+   const M=hMidInfo(),pins=hMiniPins(),sale=!!pins[0]?.sale;
    let center=M&&M.ll?M.ll:null;
    if(!center)center=hMiniCenter();
+   if(!center&&pins.length)center=pins[0].ll;
    if(!center){card.hidden=true;return}
-   const sig=[center[0],center[1],...pins.map(p=>p.id)].join('|');
+   card.hidden=false;
+   const sig=[center[0],center[1],...pins.map(p=>p.id+p.pt)].join('|');
    let refit=sig!==(HMINI&&HMINI.sig);
-   if(!HMINI||!HMINI.el.isConnected||HMINI.el.parentNode!==slot){
-    const prev=HMINI&&HMINI.map&&HMINI.sig===sig?HMINI.map:null;
+   if(!HMINI){
     const el=document.createElement('span');el.className='dMapEl';slot.append(el);
     const map=new kk.Map(el,{center:new kk.LatLng(center[0],center[1]),level:5,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});
-    HMINI={el,map,pins:[],sig,viewKey:''};refit=!prev;
-    if(prev){try{map.setLevel(prev.getLevel());map.setCenter(prev.getCenter());refit=false}catch(e){refit=true}}
-    // 손으로 옮기거나 키운 뒤에는 지금 보이는 핀만 다시 그린다. 화면 자리를 다시 맞추지는 않는다.
-    kk.event?.addListener?.(map,'idle',()=>{try{if(HMINI&&HMINI.map===map&&slot.isConnected){const c0=map.getCenter(),k0=c0.getLat()+','+c0.getLng()+','+map.getLevel();if(k0!==HMINI.viewKey)draw()}}catch(e){}});
-   }
+    HMINI={el,map,pins:[],sig:''};
+    // 손으로 옮기거나 키운 뒤에는 이름표 자리만 다시 잡는다. 화면 자리를 다시 맞추지는 않는다.
+    kk.event?.addListener?.(map,'dragstart',()=>{HMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{hMiniPack();hMiniOut()});
+   }else if(HMINI.el.parentNode!==slot){slot.append(HMINI.el);HMINI.map.relayout()}
    const m=HMINI.map,cl=new kk.LatLng(center[0],center[1]);
-   HMINI.sig=sig;
-   HMINI.pins.forEach(o=>o.setMap(null));HMINI.pins=[];
-   // 작은 지도에서도 손으로 옮기고 키울 수 있다. 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다.
    if(refit){
-   // 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞춘다. 너무 좁으면 동네 정도(7)에서 멈추고,
-   // 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 추천 집 권역만 맞춘다. 핀이 없으면 기준 동네 중심(7)이다.
-   if(pins.length){
-    const all=new kk.LatLngBounds();all.extend(cl);pins.forEach(p=>all.extend(new kk.LatLng(p.ll[0],p.ll[1])));
-    m.setBounds(all,26,20,30,20);
-    const lv=m.getLevel();
-    if(lv<7)m.setLevel(7);
-    else if(lv>9){const b=new kk.LatLngBounds();pins.forEach(p=>b.extend(new kk.LatLng(p.ll[0],p.ll[1])));m.setBounds(b,26,20,30,20);if(m.getLevel()<7)m.setLevel(7)}
-   }else{m.setCenter(cl);m.setLevel(7)}
+    HMINI.sig=sig;HMINI.hand=false;HMINI.pins.forEach(p=>p.o.setMap(null));
+    HMINI.pins=[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})},...pins.map(p=>{
+     const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
+     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?'<em>'+esc(p.pt)+'</em></b>':'</b>');b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
+     const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
+    // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
+    // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
+    if(pins.length){
+     const all=new kk.LatLngBounds();all.extend(cl);pins.forEach(p=>all.extend(new kk.LatLng(p.ll[0],p.ll[1])));
+     m.setBounds(all,46,56,22,56);
+     const lv=m.getLevel();
+     if(lv<7)m.setLevel(7);
+     else if(lv>9){const b=new kk.LatLngBounds();pins.forEach(p=>b.extend(new kk.LatLng(p.ll[0],p.ll[1])));m.setBounds(b,46,56,22,56);if(m.getLevel()<7)m.setLevel(7)}
+    }else{m.setCenter(cl);m.setLevel(7)}
    }
-   m.relayout();
-   // 화면 안에 드는 핀만 그린다. 핀 번호는 목록 번호 그대로다.
-   let vis=pins.map((p,i)=>({p,i})),inView=null;
-   try{const bd=m.getBounds(),sw=bd.getSouthWest(),ne=bd.getNorthEast();inView=ll=>ll[0]<=ne.getLat()&&ll[0]>=sw.getLat()&&ll[1]>=sw.getLng()&&ll[1]<=ne.getLng();vis=vis.filter(x=>inView(x.p.ll))}catch(e){}
-   const outEl=card.querySelector('.hMapOut');
-   if(outEl){
-    const n=pins.length-vis.length;outEl.hidden=!n;outEl.textContent=n?' · 추천 '+pins.length+'곳 중 '+n+'곳은 지도 밖':'';
-    // 기준 동네가 지도에 안 보이면(추천 집이 멀리 있으면) 지금 보이는 동네 이름을 캡션에 적는다.
-    const capb=card.querySelector('.dMapCap b');
-    if(capb){let name=hMapTitle();if(pins.length&&inView&&vis.length&&!inView([center[0],center[1]])){let cx=0,cy=0;vis.forEach(x=>{cx+=x.p.ll[0];cy+=x.p.ll[1]});const g=hSgAt([cx/vis.length,cy/vis.length]);if(g)name=g}
-     const txt=name+' 지도';if(capb.textContent!==txt)capb.textContent=txt}
-   }
-   // 기준 동네 표시(작은 점). 핀과 겹치면 핀을 조금 밀어 번호를 읽을 수 있게 한다.
-   HMINI.pins.push(new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5}));
-   if(vis.length){
-    const sp=hPinSpread(m,slot,vis.map(v=>v.p));
-    HMINI.pins=HMINI.pins.concat(vis.map(({p,i},k)=>{const ll=sp?sp.toLL(sp.pts[k].x,sp.pts[k].y+13):p.ll;return new kk.CustomOverlay({map:m,position:new kk.LatLng(ll[0],ll[1]),content:'<span class="dMiniPin">'+(i+1)+'</span>',zIndex:9-i,yAnchor:1})}));
-   }
-   try{const c0=m.getCenter();HMINI.viewKey=c0.getLat()+','+c0.getLng()+','+m.getLevel()}catch(e){}
-   card.hidden=false;
+   const capb=card.querySelector('.dMapCap b'),sub=card.querySelector('.hMapSub');
+   if(capb){const txt=(sale&&HSALE.at!=='전국'?rankAreaName(HSALE.at):sale?'전국 실거래':hMapTitle())+' 지도';if(capb.textContent!==txt)capb.textContent=txt}
+   if(sub&&sale&&!sub.dataset.sale){sub.dataset.sale='1';sub.innerHTML='핀은 시군구 자리예요. 누르면 그 집이 열려요.'}
+   hMiniPack();hMiniOut()
   }catch(e){card.hidden=true}
  };
  if(window.kakao&&window.kakao.maps&&window.kakao.maps.Map)draw();else kkReady().then(draw,()=>{if(card)card.hidden=true})
+}
+// 추천 집이 지도 밖에 있으면 몇 곳인지 적는다.
+function hMiniOut(){
+ const outEl=HMINI?.el.isConnected&&HMINI.el.closest('.hMapCard')?.querySelector('.hMapOut');if(!outEl)return;
+ try{const bd=HMINI.map.getBounds(),sw=bd.getSouthWest(),ne=bd.getNorthEast(),P=HMINI.pins.filter(p=>p.ll),n=P.filter(({ll})=>!(ll[0]<=ne.getLat()&&ll[0]>=sw.getLat()&&ll[1]>=sw.getLng()&&ll[1]<=ne.getLng())).length;outEl.hidden=!n;outEl.textContent=n?' · 추천 '+P.length+'곳 중 '+n+'곳은 지도 밖':''}catch(e){}
 }
 window.X_dMap=()=>{try{const m=DMAP.map,c=m.getCenter();return {level:m.getLevel(),c:[c.getLat(),c.getLng()]}}catch(e){return null}};
 window.X_hMini=()=>{try{const m=HMINI.map,b=m.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();return {level:m.getLevel(),n:HMINI.pins.length,sw:[sw.getLat(),sw.getLng()],ne:[ne.getLat(),ne.getLng()],sz:m.getSize?[m.getSize().width,m.getSize().height]:null}}catch(e){return null}};
