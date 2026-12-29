@@ -7,7 +7,7 @@ const cut = (a, b) => { const i = html.indexOf(a); A.ok(i >= 0, a); return html.
 test('집 종류 셋은 집 지도에서 창을 열지 않고 보이고, 데이트 지도에는 집도 중개사도 없다', () => {
   const c = { KIND: { apt: '아파트', villa: '빌라', offi: '오피스텔' }, RHNEAR: { cat: 'all' }, RH, esc: String, $: () => null, kindNow: () => 'villa' };
   vm.createContext(c);
-  vm.runInContext("const RHCATI=()=>'';" + cut('function rhNearCatsHTML(){', 'function rhRadPillHTML(') + cut('const kindSeg=', 'const mapPick=') + ';this.seg=kindSeg', c);
+  vm.runInContext("const RHCATI=()=>'',HEARTPIN='',RECMAP='다녀온 곳',plCourseOn=()=>false;" + cut('function rhNearCatsHTML(){', 'function rhRadPillHTML(') + cut('const kindSeg=', 'const mapPick=') + ';this.seg=kindSeg', c);
   const near = c.rhNearCatsHTML(), seg = c.seg();
   for (const [k, t] of Object.entries(c.KIND)) {
     A.ok(!near.includes(t), '데이트 지도에는 ' + t + '이 없다');
