@@ -269,13 +269,17 @@
     return s;
   }
   function dateNum(s) { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / DAY; }
+  // 다녀온 날을 모르는 기록: 날짜 칸이 비었거나 0이다. 1970년으로 적지 않는다.
+  function undated(r) { return !(+(r && r.at) >= 946684800000); }
   function dayLabel(key, today) {
+    if (!(String(key || '') >= '2000')) return '날짜 모름';
     if (key === today) return '오늘';
     if (parseDate(key) && parseDate(today) && dateNum(today) - dateNum(key) === 1) return '어제';
     const [y, m, d] = String(key).split('-').map(Number);
     return y + '년 ' + m + '월 ' + d + '일';
   }
   function timeLabel(ts) {
+    if (!(+ts >= 946684800000)) return '';
     const d = new Date((+ts || 0) + KST); let h = d.getUTCHours(), mi = d.getUTCMinutes();
     const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12;
     return ap + ' ' + h + ':' + String(mi).padStart(2, '0');
@@ -558,7 +562,7 @@
   }
   // 오늘 꺼내 볼 추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 한 달 전 오늘. 없으면 아무것도 보이지 않는다.
   function onThisDay(records, today) {
-    const L = (Array.isArray(records) ? records : []).filter(r => r && r.at && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
+    const L = (Array.isArray(records) ? records : []).filter(r => r && !undated(r) && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
     const pick = (f, t) => { const m = L.filter(f).sort((a, b) => picsOf(b.r).length - picsOf(a.r).length)[0]; return m ? { rec: m.r, label: t(m) } : null; };
     const y = pick(x => x.d.slice(5) === today.slice(5), x => { const n = +today.slice(0, 4) - +x.d.slice(0, 4); return n === 1 ? '작년 오늘' : n + '년 전 오늘'; });
     const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전');
@@ -897,7 +901,7 @@
     countByFolder, filterFolder, summarizeFolders,
     parseLink, safeUrl, inKorea, kakaoMapUrl, naverMapUrl, recordCoords,
     picsOf, normRating, ratingLabel, feelOf, rvOf, rvLabel, cycleRv, criteriaList, criteriaLine, criteriaShort, keywordCounts, hasKeyword,
-    kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeToStore, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
+    undated, kstDate, parseDate, dateNum, dayLabel, timeLabel, groupByDay, placeKey, visitNumbers, placeToStore, placeTitle, categoryOf, deriveArea, areaOf, topTaste, topAreas,
     collageLayout,
     daysSince, ddayOf, nextMilestones, nextBirthday, anniversarySummary, fmtNum,
     badgeStats, badgeAt, badgeFor, badgeLevel

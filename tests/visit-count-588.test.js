@@ -213,7 +213,7 @@ test('화면 연결: 타임라인 메타 한 조각 · 상세 카드/모달/피�
   A.equal(/open-meteo[^\s'"]*key=/i.test(html), false, 'API 키 없이 쓰는 무료 주소');
   A.ok(html.includes("rhWeatherEnsure([RH.kstDate(note.at)]"), '기록 저장 때 그날 날씨를 받는다');
   A.ok(html.includes('rhWeatherBackfill()'), '앱을 열면 예전 기록 날씨를 채운다');
-  A.ok(html.includes("const days=[...new Set(comments.map(c=>RH.kstDate(c.at)))].sort().reverse().filter(d=>!have[d]).slice(0,4);"), '한 번에 날짜 3~5건 이내(4건)');
+  A.ok(html.includes("const days=[...new Set(comments.filter(c=>!RH.undated(c)).map(c=>RH.kstDate(c.at)))].sort().reverse().filter(d=>!have[d]).slice(0,4);"), '한 번에 날짜 3~5건 이내(4건)');
   A.ok(html.includes('.slice(0,4)') && html.includes('!have[d]'), '성공한 날은 다시 받지 않는다');
   A.ok(html.includes("if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(0);"), '오프라인은 조용히 생략');
   // 가짜 날씨 0건: index.html은 날씨 문장을 RH에서만 받고 기본 날씨를 적어 두지 않는다
