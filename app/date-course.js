@@ -65,8 +65,9 @@
   const FAMS = [['고기', /육류|고기|갈비|삼겹|곱창|막창|양꼬치|족발|보쌈|스테이크|오리/], ['해물', /회|해물|생선|조개|초밥|롤|장어|아구|주꾸미|낙지|게장|굴/], ['면', /국수|칼국수|냉면|막국수|우동|소바|라멘|라면|만두/], ['일식', /일식|돈까스|돈가스|덮밥|이자카야/], ['중식', /중식|중국|마라|딤섬/], ['양식', /양식|이탈|파스타|스파게티|피자|햄버거|프랑스|스페인|멕시|브런치/], ['아시아', /아시아|베트남|태국|인도/], ['국물', /찌개|전골|탕|국밥|샤브|해장국/], ['분식', /분식|떡볶이|김밥/], ['닭', /닭|치킨/], ['한식', /한식|한정식|백반|비빔밥|쌈밥|두부/]];
   const fam = cat => (FAMS.find(([, re]) => re.test(String(cat || ''))) || [''])[0];
   // 다녀온 기록에서 자주 고른 갈래. 열 곳보다 적으면 취향이라고 하지 않는다. 기록은 부른 자리에서만 읽고 어디에도 보내지 않는다.
-  function taste(cats) {
-    const n = {}; let all = 0; for (const c of cats || []) { const f = fam(c); if (f) { n[f] = (n[f] || 0) + 1; all++; } }
+  // more: 모아 둔 곳의 갈래 이름(date-track.js).
+  function taste(cats, more) {
+    const n = {}; let all = 0; for (const f of [...(cats || []).map(fam), ...(more || [])]) { if (f) { n[f] = (n[f] || 0) + 1; all++; } }
     const w = {}; if (all >= 10) for (const f in n) w[f] = Math.min(1, n[f] / all * 2.5); return w;
   }
 
@@ -116,11 +117,15 @@
     return ['dinner', 'main', 'late'];
   }
 
-  // pick: 다른 자료에서 사람들이 추천한 집이라고 표시한 가게(앞으로 이어 붙일 자리). meet: {lat,lng} 만날 곳
+  // 모아 둔 데이트에서 배운 버릇(date-track.js의 learn). 점심 뒤에 카페부터 가고, 저녁 뒤에 바로 헤어지는 사람에게는 그 차례로 짠다.
+  const usual = (L, h) => { if (!h) return L; let R = L; const i = L.indexOf('main'); if (h.cafeFirst && L[i - 1] === 'lunch' && L[i + 1] === 'cafe') R = [...L.slice(0, i), 'cafe', 'main', ...L.slice(i + 2)]; return h.early ? R.filter(k => k !== 'night') : R; };
+  const stays = (h, c, K) => { const v = h && h.stay && h.stay[c === 'date' ? K.k : c], [a, b] = c === 'food' ? [45, 100] : c === 'cafe' ? [40, 110] : [K && K.stay[0], K && K.stay[2]]; return v > 0 ? Math.max(a, Math.min(b, v)) : 0; };
+
+  // habit: usual과 stays가 쓰는 버릇. pick: 다른 자료에서 사람들이 추천한 집이라고 표시한 가게(앞으로 이어 붙일 자리). meet: {lat,lng} 만날 곳
   // o: DateBudget.plan이 받는 것 + hub(중심), town(동네 이름), cold, taste, lean, pts:{id: 100점 점수}, skip(앞에서 보여 준 가게), wide
   function build(o) {
     const H = o.hub, budget = +o.budget, n = o.people || 2, start = B.hm(o.start); if (!H || !(budget > 0) || !Number.isFinite(start)) return { ok: false, why: 'hub' };
-    const S = B.shape(budget, n), move = o.moved || B.ways(o, n), want = order(start), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
+    const S = B.shape(budget, n), move = o.moved || B.ways(o, n), hb = o.habit || null, want = usual(order(start), hb), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
     const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget, n, move);
     const fee = p => Array.isArray(p.free) && p.free.includes(o.day) ? 0 : p.fee || 0, L = o.lean || {}, gone = o.skip || new Set(), seats = p => (pts[p.id] > 0 ? (pts[p.id] - 62) * (L.eat ? .7 : .5) : -1) - (gone.has(p.id) ? 22 : 0);
     const okShop = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !p.no && p.group !== 'stay' && (p.love || !B.noCourse(p.name, p.cat) && !away(p) && !(p.sit < 0)) && (o.adult === true || !B.PUB.test((p.cat || '') + ' ' + (p.name || '')));
@@ -142,12 +147,12 @@
 
     function step(s, k) {
       const out = [], c = cOf(k), last = s.L[s.L.length - 1];
-      if (k === 'cafe' && last && last.c === 'food' && last.k !== 'dinner') return out;
+      if (k === 'cafe' && last && last.c === 'food' && last.k !== 'dinner' && !(hb && hb.cafeFirst)) return out;
       for (const { p, v } of POOL[k]) {
         if (s.used.includes(p.id)) continue;
         const h = s.at ? B.hop(s.at, p, o.leg) : { min: 0, m: 0, way: 'walk', real: true, fare: 0 };
         if ((last || meet) && h.way !== 'walk' && h.m > far) continue;
-        const K = c === 'date' ? kindOf(p) : null; let stay = (o.stay && o.stay[s.L.length]) || p.spend || (k === 'dinner' ? 80 : c === 'food' ? 60 : c === 'cafe' ? k === 'late' ? 50 : 70 : k === 'night' ? Math.min(K.stay[1], K.k === 'play' || K.k === 'movie' ? K.stay[1] : 50) : o.cold && K.out ? K.stay[0] : K.stay[1]);
+        const K = c === 'date' ? kindOf(p) : null; let stay = (o.stay && o.stay[s.L.length]) || p.spend || stays(hb, c, K) || (k === 'dinner' ? 80 : c === 'food' ? 60 : c === 'cafe' ? k === 'late' ? 50 : 70 : k === 'night' ? Math.min(K.stay[1], K.k === 'play' || K.k === 'movie' ? K.stay[1] : 50) : o.cold && K.out ? K.stay[0] : K.stay[1]);
         if (K && !p.spend) stay = Math.min(stay, K.stay[2]);
         const come = five(s.now + h.min); let t = come;
         if (k === 'dinner') t = Math.max(t, start >= EVE ? 0 : DIN, five(s.fed + GAP));
@@ -183,7 +188,7 @@
     const i = stops.findIndex(s => s.k === 'dinner'); if (i > 0 && stops[i].gap > 90) stops.length = i;
     for (const s of stops) { delete s.slack; if (!s.cost) s.cost = { lo: 0, hi: 0, by: S[s.k] === 'left' ? 'left' : 'ask' }; }
     const walk = stops.reduce((a, s) => a + (s.hop.way === 'walk' ? s.hop.min : 0), 0);
-    return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, walk, ride: stops.some(s => s.hop.way !== 'walk') });
+    return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk') });
   }
   // 이어 온 길을 거의 그대로 되돌아가면 깎는다.
   function back(L, p) {
@@ -206,7 +211,7 @@
 
   // 왜 이 코스인지 한 줄. 셈한 값과 받아 둔 사실만 적는다.
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
-  const why = P => P && P.hub ? P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요') : '';
+  const why = P => P && P.hub ? P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
 
   // ── 둘에게 맞는 동네 ── 시간은 직선거리로 어림한 값이다. 화면에는 "약"을 붙인다.
   const mins = (a, b, way) => Math.max(5, Math.round(B.path({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, way === 'car' ? 'car' : 'transit').min / 5) * 5);
