@@ -3665,7 +3665,7 @@ function hub(){
  const avatar=linked?'<span class="pairAvatar" aria-hidden="true"><span>'+(window.hcGuest?.()?'나':first(window.acctMask?.())||'나')+'</span><span>'+(first(peer?.name)||'?')+'</span></span>':'<i>'+hubIcon('person')+'</i>';
  return '<div class="myHub"><div class="mineID">'+avatar+'<div class="sessionID">'+(linked?'<strong>'+(peer?.name?esc(peer.name)+' 님과 연결됨':'상대와 연결됨 · 이름 없음')+'</strong>'+(peer?'<span class="peerLive" data-peer-live data-on="'+(peer.on?1:0)+'">'+esc(peer.text)+'</span>':''):'')+'<span class="idLine"><b>'+name+'</b><small>'+(window.hcGuest?.()?'이 휴대전화에 저장':esc([session?.kind,session?.email].filter(Boolean).join(' · ')))+'</small></span></div>'+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+ourDates.mine()+myMine()+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
- (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>연인, 가족, 친구에게 초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
+ (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
 }
 // 접속·돈 보이기와 기념일은 마이정보의 "우리 기념일 · 공개 · 계정 저장" 줄 안에 둔다.
@@ -5180,7 +5180,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.777';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.778';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14760,7 +14760,7 @@ let HSALE=null;
 function homeSales(){
  const box=h=>'<section class="rankBox homeSale" data-rank-box="home">'+h+'</section>';
  if(!natRank){queueMicrotask(rankLoad);return box('<h2>새로 신고된 실거래</h2><p class="nt rankWait">불러오는 중이에요.</p>')}
- const home=estArea();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
+ const home=rentSd();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
  const kind=kindNow()==='villa'?'villa':'apt',cap=natRank.fit&&!fitBad?budgetCap(kind):0,was=rankKind;rankKind=kind;
  // 예산을 넣은 사람에게는 그 안에서 거래된 집부터 보인다. 금액은 그 단지에서 가장 싼 넓이의 최근 실거래다.
  if(cap&&!natFit)queueMicrotask(fitLoad);
@@ -14786,7 +14786,7 @@ function rankHTML(size){
  // 고른 지역이 바뀌면 그 지역 순위부터 보인다. 목록에서 직접 바꾼 지역은 그대로 둔다.
  // 옆으로 미는 줄에서 고른 단추가 다시 그린 뒤에도 보이게 한다.
  queueMicrotask(()=>document.querySelectorAll('.rankKeys [aria-pressed=true]').forEach(b=>{const p=b.parentElement;p.scrollLeft=Math.max(0,b.offsetLeft-p.offsetLeft-p.clientWidth/2+b.offsetWidth/2)}));
- const home=estArea();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
+ const home=rentSd();if(home!==rankFor){rankFor=home;rankAt=natRank.d[home]?home:'전국'}
  const set=natRank.d[rankAt]?.[rankKind]||{},keys=rankKeys.filter(([k])=>k==='new'?!!natNew:k==='vol'?natRank.direct:k==='pk'?Object.values(natRank.d).some(x=>x[rankKind]?.pk):true),key=keys.some(([k])=>k===rankKey)?rankKey:(keys.find(([k])=>k!=='new'||freshOf()[1].length>4)||keys[0])[0],can=size!=='mini'&&!!budgetCap()&&!!natRank.fit,fit=can&&fitOn();
  if(fit&&!natFit)queueMicrotask(fitLoad);
  const wait=fit&&!natFit,mine=fit&&natFit?fitRows(key):null,L=wait?[]:mine?mine.L:(key==='new'?freshOf()[1]:key==='vol'?byCount(set[key]||[]):set[key]||[]).slice(0,size==='mini'?3:key==='new'?20:10);
@@ -18239,7 +18239,7 @@ function aSheet(){
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
   <p class="akv dots">${kindOf(a)==='apt'?'':'<span><b>'+kindName(a)+'</b></span>'}${a.ar>0&&!S3?'<span>전용 '+pyN(a.ar)+'평'+pyQ(a.ar)+'</span>':''}${age2?'<span>'+age2.slice(3)+'</span>':''}<span data-hh="${esc(factKey(a))}">${hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(stnText(a))}${a.far?`<span>용적률 ${esc(a.far)}</span>${a.bcr?'<span>건폐율 '+esc(a.bcr)+'</span>':''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names><b data-apt-who style="color:var(--red)">♥\u00a0${hs.length===1&&hs[0]===me?'찜했어요':hs.map(u=>u===me?'나':esc(nm(u))).join('·')+'\u00a0찜'}</b></span>`:''}</p>
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a),topCut(a))+sizeNote(a)):''}
-  ${(()=>{const eg=estateG(a);return eg?`<div class="gdBox"><div class="gdH"><b>${eg.score}점</b><em class="gdB g${eg.grade}">${eg.grade}</em><span>${esc(gdWord(eg.grade))}</span></div><p class="g"><b>강점</b> ${esc(eg.good)}</p><p class="w"><b>주의</b> ${esc(eg.warn)}</p><small>가보니 엄격 등급 · 기본 60점대에서 실제 단지 자료(연식·세대수·역/학교 도보·최근 거래)로만 감점·가점 · 매일 자동 갱신</small></div>`:''})()}
+  ${(()=>{const eg=estateG(a);return eg?`<div class="gdBox"><div class="gdH"><b>${eg.score}점</b><em class="gdB g${eg.grade}">${eg.grade}</em><span>${esc(gdWord(eg.grade))}</span></div><p class="g"><b>강점</b> ${esc(eg.good)}</p>${eg.warn==='뚜렷한 결점 없음'?'':`<p class="w"><b>주의</b> ${esc(eg.warn)}</p>`}<small>가보니 엄격 등급 · 기본 60점대에서 실제 단지 자료(연식·세대수·역/학교 도보·최근 거래)로만 감점·가점 · 매일 자동 갱신</small></div>`:''})()}
   ${knowsCash()?'<div class="moneyBox">'+fitLine(a)+putPrice(a)+'</div>':''}
   ${justLiked===a.id?'':decideHTML(a,c)}
   ${liveRule(a)}
