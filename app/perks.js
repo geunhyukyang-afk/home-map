@@ -75,7 +75,7 @@
 
   // ── 자료 받기: 없거나 끊기면 null ──
   const got = {};
-  const load = name => got[name] ??= fetch(AT + encodeURIComponent(name) + '.json').then(r => r.ok ? r.json() : null).then(d => d || (delete got[name], null)).catch(() => (delete got[name], null));
+  const load = name => got[name] ??= fetch(AT + name.split('/').map(encodeURIComponent).join('/') + '.json').then(r => r.ok ? r.json() : null).then(d => d || (delete got[name], null)).catch(() => (delete got[name], null));
 
   // ── 화면 ──
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -88,7 +88,7 @@
     const r = x.r, lend = /대출|융자|모기지/.test(r[1]) && !/이자|보증료/.test(r[1]), when = x.over ? '접수 끝 · ' + x.end.slice(0, 4) + '.' + day(x.end) : x.end ? day(x.end) + '까지' : /상시|연중|수시/.test(r[5]) ? '상시' : '';
     return `<details class="pkIt"><summary><span><b>${esc(r[1])}</b>${r[2] && r[2] !== r[1] ? `<i>${esc(r[2])}</i>` : ''}<small>${esc([lend ? '빌리는 돈' : '', x.near ? r[6] : x.local ? S.sido : '', when, x.ask.length ? [...new Set(x.ask)].join(' · ') : ''].filter(Boolean).join(' · '))}</small></span></summary><div>
     ${r[4] ? `<p><b>${lend ? '빌리는 조건' : '받는 것'}</b>${lines(r[4])}</p>` : r[2] ? `<p>${esc(r[2])}</p>` : ''}${r[3] ? `<p><b>대상</b>${lines(r[3])}</p>` : ''}${r[5] ? `<p><b>기한</b>${lines(r[5])}</p>` : ''}
-    <a href="${link(r)}" target="_blank" rel="noopener">정부24에서 신청 방법 보기</a></div></details>`;
+    <a href="${link(r)}" target="_blank" rel="noopener">정부24에서 신청 방법 보기</a>${root && root.X_keepPerk && !x.over ? `<button type="button" class="pkM" data-pk-keep="${esc(r[0])}">챙기기</button>` : ''}</div></details>`;
   }
   function listHTML(L, asOf) {
     const T = [...TOPICS.map(t => t[0]), '그 밖'].filter(t => L.some(x => x.topic === t));
@@ -141,6 +141,7 @@
       const b = e.target.closest?.('button'); if (!b) return; const d = b.dataset;
       if ('pkT' in d) { S.topic = d.pkT; S.n = FIRST; list(); el.querySelector(`[data-pk-t="${d.pkT}"]`)?.focus({ preventScroll: true }); }
       else if (d.pkL) { const i = S.lives.indexOf(d.pkL); if (i < 0) S.lives.push(d.pkL); else S.lives.splice(i, 1); b.setAttribute('aria-pressed', i < 0); S.n = FIRST; list(); }
+      else if (d.pkKeep) { const r = rows.find(r => r[0] === d.pkKeep); if (r) root.X_keepPerk(r, rows.near.has(r[0]) ? S.sido : ''); }
       else if ('pkMore' in d) { S.n += STEP; list(); }
     };
     el.addEventListener('toggle', e => { if (e.target.classList?.contains('pkL')) S.more = e.target.open; }, true);
