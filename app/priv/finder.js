@@ -1043,7 +1043,7 @@ async function drawDealLocation(id,ar){
   if(!box.isConnected||!dlg.open||DCUR?.id!==id||Number(DCUR.ar)!==Number(ar)||String(a.ll)!==String(point))return;
   const k=window.kakao.maps,canvas=document.createElement('div'),center=new k.LatLng(...point);
   canvas.className='dealThumb';canvas.setAttribute('aria-hidden','true');box.prepend(canvas);
-  const map=new k.Map(canvas,{center,level:4,draggable:PINCH(),scrollwheel:PINCH(),disableDoubleClickZoom:true});map.addControl(new k.ZoomControl(),k.ControlPosition.RIGHT);
+  const map=new k.Map(canvas,{center,level:4,draggable:PINCH(),scrollwheel:PINCH(),disableDoubleClickZoom:true});window.X_dblMap?.(map,canvas);map.addControl(new k.ZoomControl(),k.ControlPosition.RIGHT);
   const dot=document.createElement('i');dot.className='dealDot';
   new k.CustomOverlay({map,position:center,content:dot,xAnchor:.5,yAnchor:.5});
   box.querySelector('span').textContent='카카오맵 ↗'
