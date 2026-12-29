@@ -140,9 +140,9 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.ok(html.includes('scroll-snap-type:x mandatory') && html.includes('aspect-ratio:4/5'));
   // 피드: 동그라미 폴더 링 + 3열 사진 타일 + 큰 사진 4:5 창
   A.ok(html.includes("function rhRingRow(D){") && html.includes('class="rhRings"') && html.includes('class="rhRing'));
-  A.ok(html.includes('class="rhPGrid3"') && html.includes("shown.map(rhFeedTile).join('')"));
+  A.ok(html.includes('class="rhPGrid3"') && html.includes("yGroups(shown,G=>'<div class=\"rhPGrid3\">'+G.map(rhFeedTile).join('')"));
   A.ok(html.includes('function rhFeedTile(c){') && html.includes('data-rhfeedopen="'));
-  A.ok(html.includes('function rhFeedOpen(id){') && html.includes('L.slice(at,n).map(rhPostHTML)'));
+  A.ok(html.includes('function rhFeedOpen(id){') && html.includes('yGroups(L.slice(at,n),G=>G.map(rhPostHTML)'));
   // 순백 · 박스 테두리 없음 · 12px 미만 없음
   A.ok(html.includes('.rhRec{background:#fff!important;color:#1D1B1A}'));
   A.ok(html.includes('html[data-design] body.rhTalk #p-apt{background:#fff;color:#1D1B1A}'));
