@@ -1,4 +1,4 @@
-// v105.751 가보니: 작은 지도에서도 끌어 옮기고 키운다(데이트·부동산 콤팩트 지도, 코스 수정 지도)
+// v105.752 가보니: 작은 지도에서도 끌어 옮기고 키운다(데이트·부동산 콤팩트 지도, 코스 수정 지도)
 // · 부동산 지도 아래 시트는 손가락을 따라 자유 높이(끝 근처만 자석처럼 붙는다) · 아래로 끌면 내려간다
 // · 'function at() { [native code] }' 코드 문구 노출 수정 · '새로 신고된 실거래' 기본 지역을 지도 기준과 맞춘다
 // · 데이트 '더 보기' 띠 좌우 여백
@@ -9,12 +9,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.751 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.752 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.751\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.752\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.751'"));
+  A.ok(pc.includes("const BUILD='v105.752'"));
 });
 
 test('작은 지도: 데이트·부동산 콤팩트 지도와 코스 수정 지도가 끌기·휠·핀치·두 번 눌러 확대를 켠다', () => {

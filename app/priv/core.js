@@ -4354,13 +4354,13 @@ function renderUs(){
   try{admBtn()}catch{}
   if(editPro){$('usv').innerHTML=proForm();$('usv').querySelectorAll('[data-nojob]').forEach(jobFields);coach();return}
   const fd=h=>`<details class="more" data-k="my-det"${OPEN.has('my-det')||editPro?' open':''}><summary>소득 비교, 혜택</summary><div class="mb">${h}</div></details>`;
-  if(!db){$('usv').innerHTML=myTop(fd(incCard()+benCard()+loanCard()))+setHTML()+(OURS()?'<p class="empty">로그인하면 관심과 신청 체크가 여기에 모여요</p>':'')+mySet();return}
+  if(!db){$('usv').innerHTML=myTop(fd(incCard()+benCard()+loanCard()))+setHTML()+(OURS()?'<p class="empty">로그인하면 관심과 신청 체크가 여기에 모여요</p>':'')+mySet()+gdEntryHTML();return}
   const ps=people();
   const both=D.filter(x=>ps.length>1&&ps.every(u=>mk(u,x.id).i==='yes'));
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a));
   const one=D.filter(x=>!both.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes'));
   const grp=(t,xs)=>xs.length?`<p class="sec">${t} ${xs.length}</p>`+xs.map(x=>row(x,labOf(next(x)))).join(''):'';
-  $('usv').innerHTML=whoPick()+myTop(fd(incCard()+benCard()+loanCard()))+setHTML();
+  $('usv').innerHTML=whoPick()+myTop(fd(incCard()+benCard()+loanCard()))+setHTML()+gdEntryHTML();
 }
 // ── 청약 일정: 앱 표시와 개인 캘린더 내보내기 ──
 let alarmOpen=null;
@@ -5172,7 +5172,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.751';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.752';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -5215,6 +5215,72 @@ function recheckHTML(){
  const due=RECHECK.filter(x=>x[0]<=soon),rest=RECHECK.filter(x=>x[0]>soon);
  return (due.length?due.map(one).join(''):'<p class="off">30일 안에 다시 볼 것이 없어요</p>')+(rest.length?`<details class="more"><summary>그 뒤 ${rest.length}개</summary><div class="mb">${rest.map(one).join('')}</div></details>`:'')
 }
+// ── 관리자 전용: 점수 기준 · S~E 등급 관리 (비관리자·비로그인에게는 그리지 않는다) ──
+let GDRAFT=null, GDSUM=null, GDLIVE=null, GDLOAD=null;
+const GD_LAB={date:{base:'기본점수(출발점)',wSample:'표본 가중치',wRate:'반응 가중치',wInfo:'영업·정보 가중치',minSample:'표본 최소 기준',fullSample:'표본 만점 기준',sampleCap:'표본 부족 상한',dNeg:'부정·불만 감점',dRecency:'오래된 자료 감점',dInfoMissing:'영업·정보 누락 감점',freshDays:'최근 기준(일)',staleDays:'오래됨 기준(일)'},estate:{base:'기본점수(출발점)',wAge:'연식 가중치',wWalk:'역·학교 도보 가중치',wScale:'세대수 가중치',wDeal:'최근 거래 가중치',dAge:'연식 감점',dSmall:'소규모 세대수 감점',dWalk:'역·학교 도보 감점',dCliff:'거래절벽·변동성 감점',evidenceMin:'거래 근거 최소(건)',evidenceCap:'근거 부족 상한'}};
+const GD_RANGE={date:{base:[40,80,1],wSample:[0,30,1],wRate:[0,40,1],wInfo:[0,30,1],minSample:[1,100,1],fullSample:[5,200,5],sampleCap:[0,89,1],dNeg:[0,40,1],dRecency:[0,30,1],dInfoMissing:[0,40,1],freshDays:[0,365,5],staleDays:[7,730,5]},estate:{base:[40,80,1],wAge:[0,30,1],wWalk:[0,30,1],wScale:[0,30,1],wDeal:[0,30,1],dAge:[0,40,1],dSmall:[0,30,1],dWalk:[0,30,1],dCliff:[0,40,1],evidenceMin:[0,20,1],evidenceCap:[0,89,1]}};
+function gdEnsureData(){
+ if(GDLOAD)return GDLOAD;
+ GDLOAD=Promise.all([fetch('hist/grade-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/grade-live-sample.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{GDSUM=s;GDLIVE=l;gdRefreshPreview()}).catch(()=>{GDSUM={fail:1};gdRefreshPreview()});
+ return GDLOAD;
+}
+function gdDecodeDate(r){
+ const [kc,mask,age,posts,rate10,good10,bad10,sorry,meas]=r,kind=kc?'date':'food',F={};
+ for(const [k,b] of (kind==='date'?[['open',1],['fee',2],['show',4],['spend',8]]:[['hours',1],['menu',2],['phone',4],['rest',8],['parking',16]]))if(mask&b)F[k]=true;
+ const sample=meas?{posts:posts||0,rate:rate10>=0?rate10/10:null,good:(good10||0)/10,bad:(bad10||0)/10,sorry:sorry||0,userN:0,userAvg:null}:null;
+ return {kind,facts:F,infoAgeDays:age>=0?age:null,sample};
+}
+function gdPreviewCounts(cfg){
+ const G=GGrade();if(!G||!GDSUM||GDSUM.fail)return null;const out={};
+ try{
+  if(Array.isArray(GDSUM.date?.sample))out.date=G.distribution(GDSUM.date.sample.map(r=>G.dateScore(gdDecodeDate(r),cfg)));
+  if(Array.isArray(GDLIVE?.rows))out.live=G.distribution(GDLIVE.rows.map(x=>G.dateScore({kind:x.kind,facts:x.facts,infoDate:x.infoDate,today:GDSUM.day,sample:x.sample,photo:true},cfg)));
+  if(Array.isArray(GDSUM.estate?.sample))out.estate=G.distribution(GDSUM.estate.sample.map(r=>G.estateScore({yr:r[0]>0?r[0]:null,hh:r[1]>0?r[1]:null,stationMin:r[2]>=0?r[2]:null,schoolMin:r[3]>=0?r[3]:null,deals12:r[4],lastDealDays:r[5]>=0?r[5]:null,vol:(r[6]||0)/100,today:GDSUM.day},cfg)));
+ }catch{}
+ return out;
+}
+const gdPrevLine=(t,c)=>`<div>${t} <b class="gdB gS" style="margin:0 2px 0 4px">S:${c.S}</b> A:${c.A} · B:${c.B} · C:${c.C} · D:${c.D} · E:${c.E} <small>(${c.total}곳)</small></div>`;
+function gdPreviewHTML(cfg){
+ const P=gdPreviewCounts(cfg);if(!P)return '<div>분포 미리보기를 불러오는 중…</div>';
+ const L=[];if(P.date)L.push(gdPrevLine('데이트 · 저장 자료 표본',P.date));if(P.live)L.push(gdPrevLine('데이트 · 실시간 반응 표본(성수 30곳)',P.live));if(P.estate)L.push(gdPrevLine('부동산 · 표본',P.estate));
+ if(!L.length)return '<div>분포 표본이 없어요</div>';
+ const n=GDSUM&&!GDSUM.fail?`<small style="display:block;margin-top:6px;color:#667085">표본: 데이트 ${GDSUM.date.sample.length.toLocaleString()}곳(전체 ${GDSUM.date.total.toLocaleString()}곳) · 부동산 ${GDSUM.estate.sample.length.toLocaleString()}곳(전체 ${GDSUM.estate.total.toLocaleString()}곳) · ${esc(GDSUM.day||'')} 갱신</small>`:'';
+ return L.join('')+n;
+}
+function gdRefreshPreview(){const e=$('gdPrev');if(!e||!isAdmin||!GDRAFT)return;try{e.innerHTML=gdPreviewHTML(GGrade().read(GDRAFT))}catch{}}
+function gdAdminHTML(){
+ const G=GGrade();if(!isAdmin||!G)return '';
+ if(!GDRAFT)GDRAFT=G.loadConfig();
+ gdEnsureData();
+ const part=(name,title)=>{const C=G.read(GDRAFT)[name];return `<fieldset><legend>${title}</legend>${Object.keys(GD_LAB[name]).map(k=>{const [lo,hi,st]=GD_RANGE[name][k],v=C[k];return `<label><span>${GD_LAB[name][k]}</span><b data-gdv="${name}.${k}">${v}</b><input type="range" min="${lo}" max="${hi}" step="${st}" value="${v}" data-gd="${name}.${k}" aria-label="${GD_LAB[name][k]}"></label>`}).join('')}</fieldset>`};
+ const cuts=G.read(GDRAFT).cuts;
+ return `<div class="gdAdm" id="gdAdm">
+  <p class="nt" style="margin:0">가보니 엄격 채점의 기준을 관리자만 조정합니다. 기본 60점대에서 시작해 실제 데이터의 결점만 감점하고, 확인된 근거가 많을수록 가중치를 줍니다. 바꾸면 아래 분포가 바로 다시 계산돼요.</p>
+  ${part('date','데이트 장소 (맛집·카페·가볼 곳)')}
+  ${part('estate','부동산 단지')}
+  <fieldset><legend>S · A · B · C · D · E 등급 컷라인 (이 점수 이상이면 해당 등급)</legend><div class="gdCuts">${[['S','S (90+)'],['A','A (80+)'],['B','B (70+)'],['C','C (60+)'],['D','D (45+)']].map(([k,t])=>`<label>${k}<input type="number" min="0" max="100" step="1" value="${cuts[k]}" data-gdcut="${k}" aria-label="${t} 컷라인"></label>`).join('')}<div style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#667085">E는 D 미만</div></div></fieldset>
+  <div class="gdPrev" id="gdPrev" aria-live="polite">${gdPreviewHTML(G.read(GDRAFT))}</div>
+  <div class="gdBtn"><button type="button" data-gdreset>기본값 복원</button><button type="button" class="save" data-gdsave>저장 · 화면에 바로 적용</button></div>
+  <p class="nt" style="margin:0">저장하면 이 기기에 즉시 반영되고, 관리자 계정이면 서버(pub/grade)에도 함께 저장돼 다른 기기·화면에도 적용됩니다. 권한이 없으면 이 기기에만 적용돼요.</p>
+ </div>`;
+}
+function gdEntryHTML(){ if(!isAdmin)return ''; return `<section class="myInfo" id="gdEntry" style="margin-top:16px"><div style="padding:12px 14px"><b style="font-size:15px">관리자 · 점수 기준 · S~E 등급 관리</b><p class="nt" style="margin:4px 0 8px">데이트·부동산 엄격 채점의 가중치·감점·표본 상한·S~E 컷라인을 조정해요. 관리자에게만 보여요.</p><button type="button" class="btn" data-gdopen style="width:100%">점수 기준 · S~E 등급 관리 열기</button></div></section>`; }
+async function gdAdminSave(){
+ const G=GGrade();if(!isAdmin||!G||!GDRAFT)return;
+ const cfg=G.storeConfig(GDRAFT);GDRAFT=cfg;
+ try{if(db&&me)await db.doc('meta/grade').set({...cfg,at:Date.now(),by:me});store.set('hc-grade-cfg-at',Date.now())}catch{}
+ toast('저장했어요 · 화면 점수와 등급을 다시 계산했어요');
+ try{render();if(cur==='__admin')renderAdmin();if($('sheet')?.open&&String(cur).startsWith('apt:'))aSheet()}catch{}
+}
+async function gdPull(){
+ if(!isAdmin||!db||!me||!GGrade())return;
+ try{const d=await db.doc('meta/grade').get(),v=d&&d.exists?d.data():null;if(!v||!v.cuts)return;const at=+v.at||0;if(at>+(store.get('hc-grade-cfg-at',0)||0)){GGrade().storeConfig(v);store.set('hc-grade-cfg-at',at);try{render()}catch{}}}catch{}
+}
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t||!t.matches||!t.closest('#gdAdm'))return;if(!isAdmin||!GDRAFT||!GGrade())return;
+ if(t.matches('[data-gd]')){const [part,k]=t.dataset.gd.split('.');GDRAFT[part][k]=+t.value;const b=document.querySelector('[data-gdv="'+t.dataset.gd+'"]');if(b)b.textContent=t.value;gdRefreshPreview()}
+ else if(t.matches('[data-gdcut]')){GDRAFT.cuts[t.dataset.gdcut]=Math.round(+t.value||0);gdRefreshPreview()}
+});
 function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.parse(SYNC0),hrs=Math.floor((Date.now()-at)/36e5),live=D.filter(x=>dated(x)&&next(x).t!=='종료').length,er=store.get('hc-err',[]),fb=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey),lc=window.LOGIN_CONFIG||{};
   const hasT=a=>WHO.every(w=>aCm(a,w)),chk=[['위치 없는 단지',APT.filter(a=>!a.ll).length,'곳'],['출퇴근 시간 없는 단지',APT.filter(a=>!hasT(a)).length,'곳'],['일정 없는 공고',D.filter(x=>!dated(x)).length,'건'],['이 기기 오류',er.length,'건']];
   const row=(k,v,c)=>`<div class="sr"><span>${k}</span><b style="${c?'color:'+c:''}">${v}</b></div>`,ok=b=>b?['완료','#03a94d']:['아직','#b62638'];
@@ -5225,6 +5291,7 @@ function renderAdmin(){if(!isAdmin)return;const at=sync&&sync.at?sync.at:Date.pa
   <h3>다시 볼 규정</h3><p class="nt" style="margin:0 0 6px">날짜가 되면 바뀌거나 끝나는 기준이에요. 30일 안의 것부터 보여요.</p>${recheckHTML()}
   <h3>자료 상태</h3>${row('마지막 자동 확인',esc(dt(at))+(hrs>30?' · 점검 필요':''),hrs>30?'#b62638':'')}${row('실거래 기준',esc(AUPD||'-'))}${row('아파트 단지',APT.length+'곳')}${row('청약·임대 공고',D.length+'건 · 진행 중 '+live)}${row('혜택 항목',(PRO?benList().length:'-')+'개')}${row('화면 버전',BUILD)}
   <h3>이 기기 오류 기록</h3>${er.length?er.slice(-8).reverse().map(([t,m,w])=>`<div class="sr"><span>${esc(m)}<small style="display:block;color:var(--sub)">${esc(dt(t))} · ${esc(w)}</small></span></div>`).join('')+'<button class="link" data-errclr="1">기록 삭제</button>':'<p class="off">없음</p>'}
+  <h3 id="gdHead">점수 기준 · S~E 등급 관리</h3>${gdAdminHTML()}
   ${adAdmin()}<h3>도구</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="seg" data-adm="reload">최신 화면으로 다시 열기</button><button class="seg" data-bk="out">자료 내려받기</button><button class="seg" data-adm="wipe">이 기기 임시 저장 삭제</button></div>`}
 
 // ── 광고: 중개소 매물·배너. 반드시 '광고' 표시, 중개소는 이름·등록번호·연락처 표시(공인중개사법 표시 의무) ──
@@ -6878,8 +6945,29 @@ const szRows=a=>{
 };
 const szHTML=a=>`${(a.sz||[]).length?`<div class="szl"><div class="sizeBar"><span>계산할 평형</span><button type="button" data-size-auto="${esc(a.id)}" aria-pressed="${!SZP[a.id]}">${SZP[a.id]?'자동 선택 복원':'자동 선택 중'}</button></div><div class="szc" role="group" aria-label="계산할 전용면적">${szRows(a)}</div></div>`:''}`,atnHTML=a=>`<div class="atn"><span>직접 확인한 매물은 어땠나요?</span><button data-atn="${a.id}:in" aria-pressed="${ATN[a.id]==='in'}">입주 가능</button><button data-atn="${a.id}:tn" aria-pressed="${ATN[a.id]==='tn'}">전세 낀 것뿐</button></div>`;
 const ltT=a=>priceSource(a).rows[0]||null,ltL=a=>{const t=ltT(a);return t?`${day4(String(t[0]))} 실거래${t[1]?' · '+(t[1]<0?'지하 '+(-t[1]):t[1])+'층':''}`:''};
+// ── 가보니 엄격 S~E 등급(부동산) ── app/grade.js 엔진 한 벌을 그대로 쓴다. 실제 단지 자료(연식·세대수·역/학교 도보·최근 거래)로만 채점.
+const GGrade=()=>window.GaboniGrade;
+function gdCss(){try{if(!$('gdCss')&&window.GaboniGrade){const c=document.createElement('style');c.id='gdCss';c.textContent=GaboniGrade.CSS;document.head.append(c)}}catch{}}
+const gdWord=g=>(window.GaboniGrade?.GRADE_WORD?.[g])||'';
+function estateInp(a){
+  const today=planToday(); let st=null;
+  if(a.w!=null&&Number.isFinite(+a.w))st=+a.w;
+  else{const w=walkOf(a);if(w&&w[0])st=+w[0].min}
+  let sc=null;
+  if(kindOf(a)==='apt'){const S=schoolOf(a,'초');if(S&&S[0])sc=+S[0].min}
+  const dnum=s=>{const m=/^(\d\d)\.(\d\d)(?:\.(\d+))?/.exec(String(s||''));return m?Date.UTC(2000+(+m[1]),+m[2]-1,+m[3]||15):null};
+  const tp=today.split('-'),tn=Date.UTC(+tp[0],+tp[1]-1,+tp[2]);
+  const tr=trS(a).filter(t=>Number.isFinite(+t[2])&&+t[2]>0&&!t[3]);
+  let c12=0,last=null;const V=[];
+  for(const t of tr){const d=dnum(t[0]);if(d==null)continue;const days=Math.round((tn-d)/864e5);if(days<0)continue;if(days<=365){c12++;V.push(+t[2])}if(last==null||days<last)last=days}
+  let vol=0;if(V.length>=2){const mean=V.reduce((x,y)=>x+y,0)/V.length;vol=(Math.max(...V)-Math.min(...V))/mean}
+  return {yr:a.yr||null,hh:a.hh||null,stationMin:st,schoolMin:sc,deals12:c12,lastDealDays:last,vol,today};
+}
+function estateG(a){const G=GGrade();if(!G||!a)return null;try{return G.estateScore(estateInp(a),G.loadConfig())}catch{return null}}
+const gdPill=g=>g?`<em class="gdB g${g.grade}" title="가보니 엄격 등급 · ${esc(gdWord(g.grade))}">${g.grade} ${g.score}</em>`:'';
 function aCard(a,c){
-  const g=aGroup(c),hs=hearts(a.id),mine=mk(me,'apt-'+a.id).i==='yes',K=parseEok(AKB[priceSlot(a)])||a.kb||0;
+  gdCss();
+  const g=aGroup(c),hs=hearts(a.id),mine=mk(me,'apt-'+a.id).i==='yes',K=parseEok(AKB[priceSlot(a)])||a.kb||0,eg=estateG(a);
   const st=g===3?[c.bad[0],'k']:!knowsCash()?['자금 미입력','b']:g===2?[kr(-c.q.best.gap)+' 부족','r']:g===1?[c.soon+'개월 후 예상','b']:['예산 내','g'];
   const bd=[[stnText(a)?'🚇 '+esc(stnText(a)):'🚇 역 거리 확인',(a.w!=null&&a.w<=15||(o=>o?.sure&&o.min<=15)(stnOf(a)))?'g':'b'],[a.heat?a.heat.split(' ·')[0]:'난방 확인',!a.heat?'b':a.heat.startsWith('지역')?'r':'g'],K?['KB '+kr(K),'b']:null,ATN[a.id]?[ATN[a.id]==='in'?'입주 가능':'전세 낀 매물뿐',ATN[a.id]==='in'?'g':'r']:null,a.reg?['규제지역','r']:null,weakL(a)?['배차 긴 노선','r']:null,a.ask&&fakeHTML(a,a.ask[0],'').includes('🚩')?['🚩 저가 매물 확인','r']:null].filter(Boolean);
   return `<div class="ac"><button class="acb" data-apt="${a.id}">
@@ -6888,7 +6976,8 @@ function aCard(a,c){
     <span class="pr">${typedP(a)?'입력한 가격 ':''}${kr(c.P)}<small class="prd">${typedP(a)?'':ltL(a)}</small></span>
     <span class="mt">${a.ar?`전용 ${pyN(a.ar)}평`:'전용 면적 확인 안 됨'}${a.top?' · '+a.top+'층':''}${a.yr?' · '+a.yr+'년':''}${a.hh?' · '+a.hh.toLocaleString()+'세대':''}</span>
     ${WHO.some(w=>aCm(a,w))?`<span class="mt">🚗 ${WHO.filter(w=>aCm(a,w)).map(w=>`${w} ${hm(aCm(a,w).car)}`).join(' · ')}</span>`:''}
-    <span class="bd">${gradeBadge(aGr(a,c))}${bd.map(([t,k])=>`<em class="${k}">${esc(t)}</em>`).join('')}${hs.length?`<em class="r">♥ ${hs.map(u=>esc(nm(u))).join('·')}</em>`:''}${talkOf(a.id).length?`<em>💬 ${talkOf(a.id).length}</em>`:''}</span>
+    <span class="bd">${eg?`<em class="gdB g${eg.grade}" title="가보니 엄격 등급 · ${esc(gdWord(eg.grade))}">${eg.grade} ${eg.score}점</em>`:''}${gradeBadge(aGr(a,c))}${bd.map(([t,k])=>`<em class="${k}">${esc(t)}</em>`).join('')}${hs.length?`<em class="r">♥ ${hs.map(u=>esc(nm(u))).join('·')}</em>`:''}${talkOf(a.id).length?`<em>💬 ${talkOf(a.id).length}</em>`:''}</span>
+    ${eg?`<span class="gdOne"><b>${eg.grade}등급 ${eg.score}점</b> · ${esc(eg.good)} · ${esc(eg.warn)}</span>`:''}
    </button><button class="hrt" data-heart="${a.id}" aria-pressed="${mine}" aria-label="${esc(a.n)} 찜">${mine?'♥':'♡'}</button></div>`;
 }
 
@@ -13533,7 +13622,7 @@ let srWait=0;
 // 관광공사 자료에는 구 이름이 없다. 함께 찾은 가게의 주소에서 얻는다.
 const nearGu=()=>String((RHNEAR.items||[]).find(x=>x.jb||x.addr)?.jb||'').split(/\s+/).slice(0,2).join(' ');
 const srSlot=(x,big)=>{const S=window.ShopRate;if(!S||x.point||x.no&&!big)return '';
- if(!$('srCss')){const c=document.createElement('style');c.id='srCss';c.textContent=S.CSS;document.head.append(c)}
+ if(!$('srCss')){const c=document.createElement('style');c.id='srCss';c.textContent=S.CSS+(window.GaboniGrade?.CSS||'');document.head.append(c)}
  if(!srWait)srWait=setTimeout(()=>{srWait=0;S.fill(document,openV()?id=>openV()?.mark(id):null)},0);
  return S.slot({...x,jb:x.jb||(x.tour&&big!=='info'?x.gu||nearGu():''),url:!big?'':x.url||!x.tour?RH.nearKakaoUrl(x):'https://map.kakao.com/link/search/'+encodeURIComponent([String(x.addr||x.jb||'').split(' ')[1],x.name].filter(Boolean).join(' ').replace(/[,/]/g,' ').slice(0,60))},big)};
 // 다녀온 곳에는 내가 남긴 한 줄이 목록에서 바로 보인다.
@@ -16404,7 +16493,7 @@ function evFill(box){
   (box||document).querySelectorAll('.rkEv:not([data-on])').forEach(el=>{el.dataset.on='1';evEye.observe(el)});
 }
 function rkRow(x,no,c){
- return '<li class="rkI" data-rk="'+esc(x.id)+'"><button type="button" data-rko="'+esc(x.id)+'" aria-expanded="false"><span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RKN[c],RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</small>'+(c==='date'?'':srSlot(x))+nearMine(x)+'</span><span class="rkR">'+(x.pic?'<span class="rkP'+(x.pic.whole?' w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'')+'<i class="rkV" aria-hidden="true"></i></span></button>'+rkEvHTML(x,!!x.pic)+'</li>'
+ return '<li class="rkI" data-rk="'+esc(x.id)+'"><button type="button" data-rko="'+esc(x.id)+'" aria-expanded="false"><span class="rkT"><strong>'+(no?'<i class="srNo">'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RKN[c],RH.fmtDist(x.dist)].filter(Boolean).join(' · '))+'</small>'+srSlot(x)+nearMine(x)+'</span><span class="rkR">'+(x.pic?'<span class="rkP'+(x.pic.whole?' w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'')+'<i class="rkV" aria-hidden="true"></i></span></button>'+rkEvHTML(x,!!x.pic)+'</li>'
 }
 // 펼친 칸: 한 줄 리뷰, 사진, 할 일, 가게 정보 순서. 블로그의 글과 사진은 가게 하나를 볼 때만 쓰므로 한 번에 한 곳만 펼친다.
 function rkPanel(x){
@@ -17725,6 +17814,7 @@ function aSheet(){
   <h2 id="s-title" style="margin:0">${esc(complexFor(a)?.alias[0]||a.n)}</h2>${complexFor(a)?.alias.length?`<p class="nt">신고 명칭 · ${esc(a.n)}</p>`:''}
   <p class="akv dots">${kindOf(a)==='apt'?'':'<span><b>'+kindName(a)+'</b></span>'}${a.ar>0&&!S3?'<span>전용 '+pyN(a.ar)+'평'+pyQ(a.ar)+'</span>':''}${age2?'<span>'+age2.slice(3)+'</span>':''}<span data-hh="${esc(factKey(a))}">${hhText(a).replace(/^ · /,'')}</span>${(t=>t?'<span>'+esc(t)+'</span>':'')(stnText(a))}${a.far?`<span>용적률 ${esc(a.far)}</span>${a.bcr?'<span>건폐율 '+esc(a.bcr)+'</span>':''}`:''}${hs.length&&justLiked!==a.id?`<span data-heart-names><b data-apt-who style="color:var(--red)">♥\u00a0${hs.length===1&&hs[0]===me?'찜했어요':hs.map(u=>u===me?'나':esc(nm(u))).join('·')+'\u00a0찜'}</b></span>`:''}</p>
   ${S3?priceHead(a,a.ar,S3.same,lowNote(trS(a),topCut(a))+sizeNote(a)):''}
+  ${(()=>{const eg=estateG(a);return eg?`<div class="gdBox"><div class="gdH"><b>${eg.score}점</b><em class="gdB g${eg.grade}">${eg.grade}</em><span>${esc(gdWord(eg.grade))}</span></div><p class="g"><b>강점</b> ${esc(eg.good)}</p><p class="w"><b>주의</b> ${esc(eg.warn)}</p><small>가보니 엄격 등급 · 기본 60점대에서 실제 단지 자료(연식·세대수·역/학교 도보·최근 거래)로만 감점·가점 · 매일 자동 갱신</small></div>`:''})()}
   ${knowsCash()?'<div class="moneyBox">'+fitLine(a)+putPrice(a)+'</div>':''}
   ${justLiked===a.id?'':decideHTML(a,c)}
   ${liveRule(a)}
@@ -17751,7 +17841,7 @@ try{applyBrand()}catch{}
 // 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
 // 머리 로고는 화면과 상관없이 가보니 하트핀 하나로 둔다. 직접 올린 사진도 돌리지 않는다.
 function logoTurn(){$('hlogo')?.classList.toggle('turn',false)}
-function render(){browseTrail.sync();logoTurn();condPull();try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
+function render(){browseTrail.sync();logoTurn();condPull();try{gdCss()}catch(e){}try{curApply()}catch(e){}{const c=document.getElementById('calg');if(c)c.hidden=!OURS();document.body.classList.toggle('pub',!OURS())}
   const GRP={week:'week',all:'week',us:'us',calc:'us',plan:'us',apt:'apt',ben:'us',cal:'cal'};for(const t of ['week','all','us','calc','plan','apt','ben','cal'])$('p-'+t).hidden=tab!==t;document.body.classList.toggle('rhTalk',tab==='apt'&&AVW==='talk');if(!(tab==='apt'&&AVW==='map'))document.body.classList.remove('mapView','mapListBig');navMark();
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','마이'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
@@ -18043,6 +18133,9 @@ document.addEventListener('click',async ev=>{
     window.openOwnerPage().catch(()=>{b.disabled=false;b.textContent='운영 관리';toast('저장을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')})
   }
   else if(b.id==='admb'&&isAdmin){$('mnu').hidden=true;cur='__admin';renderAdmin();$('sheet').showModal()}
+  else if(b.dataset.gdopen&&isAdmin){$('mnu').hidden=true;cur='__admin';renderAdmin();$('sheet').showModal();setTimeout(()=>$('gdHead')?.scrollIntoView({block:'start'}),60)}
+  else if(b.dataset.gdsave&&isAdmin){gdAdminSave()}
+  else if(b.dataset.gdreset&&isAdmin){GDRAFT=GGrade().read(null);renderAdmin();toast('기본값으로 돌렸어요 · 저장을 눌러 적용해요')}
   else if(b.dataset.errclr){store.set('hc-err',[]);renderAdmin()}
   else if(b.dataset.adm){admDo(b.dataset.adm)}
   else if(PRO&&(b.dataset.sv||b.dataset.svw||b.dataset.svre||b.dataset.svap)){svAct(b)}
@@ -18275,7 +18368,7 @@ render();navSize();
     user=await window.claude?.use?.('user');
     if(!db){DBI=true;render();return}
     setTimeout(()=>{DBI=true;stGo()},1800);
-    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}stGo()}
+    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}stGo();setTimeout(()=>{try{gdPull()}catch{}},0)}
     myBasics.watch();ourDates.watch();
     db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;s=window.hcSafeSnap(s);
  const lastSource=heartSource;

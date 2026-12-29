@@ -112,4 +112,18 @@ def main():
     if made:write(OUT/'index.json',index)
     print('남은 달',len(todo)-counts['ok'],'이번',dict(counts),*why[:1],'게시한 파일',made,{y:len(v) for y,v in done.items()},flush=True)
 
-if __name__=='__main__':main()
+def refresh_grade():
+    """한국 시각 하루에 한 번(새벽 첫 실행) 가보니 S~E 엄격 등급·한줄 평 요약을 다시 계산한다.
+    결과는 app/hist/grade-summary.json · grade-reactions.json — 이 일이 끝나면 워크플로우가 app/hist 폴더를 그대로 올린다."""
+    import subprocess
+    from datetime import datetime,timedelta,timezone
+    day=datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+    try:same=json.loads(Path('app/hist/grade-summary.json').read_text()).get('day')==day
+    except (OSError,ValueError,AttributeError):same=False
+    if same:return
+    try:subprocess.run(['node','auto/grade.js'],check=False,timeout=900,env={**os.environ,'GRADE_FETCH_MAX':os.getenv('GRADE_FETCH_MAX','150')})
+    except (OSError,subprocess.SubprocessError) as e:print('::warning::등급 갱신을 건너뜀:',type(e).__name__,e)
+
+if __name__=='__main__':
+    main()
+    refresh_grade()
