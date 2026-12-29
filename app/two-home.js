@@ -82,6 +82,8 @@
     side('me', 'peer'); side('peer', 'me');
     return { ...out, ref, n: used.size, long: end > LIM.far };
   }
+  // 보여 주는 차례. 둘 다 매일 다니기에 멀면 한 사람 가까이에 있는 집이 먼저다.
+  const order = res => res.long ? ['me', 'peer', 'mid', 'deal'] : KEYS;
   const josa = (n, a, b) => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   const dur = m => m < 60 ? m + '분' : Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '');
   // 왜 골랐는지 한 줄. peer는 화면에 적는 상대 이름이다.
@@ -89,7 +91,8 @@
     const g = gapOf(h), mine = h.me > h.peer;
     if (k === 'mid') return g < 3 ? '둘이 거의 같아요' : '차이가 ' + dur(g) + '뿐이에요';
     if (k === 'deal') return (mine ? '나는 ' + dur(h.me - ref.me) : josa(peer, '은', '는') + ' ' + dur(h.peer - ref.peer)) + ' 더 가고 ' + h.gain.t;
+    if (Math.max(h.me, h.peer) > LIM.far) return (k === 'me' ? '나는' : josa(peer, '은', '는')) + ' ' + dur(k === 'me' ? h.me : h.peer) + '이면 가요';
     return (k === 'me' ? '내' : peer) + ' 출퇴근이 ' + dur(g) + ' 짧아요';
   }
-  return { LIM, KEYS, SHOW, slope, slopeFit, pool, pickTowns, place, gain, why, won };
+  return { LIM, KEYS, SHOW, slope, slopeFit, pool, pickTowns, place, gain, why, won, order };
 });

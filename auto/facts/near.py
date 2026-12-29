@@ -9,6 +9,10 @@ CLINIC={'상급종합':'h','종합병원':'h','병원':'h','의원':'d','보건�
 MART=re.compile('마트|슈퍼|수퍼|마켓|익스프레스|프레시|에브리데이|노브랜드|하나로|홈플러스|코스트코|트레이더스')
 NOT=re.compile('도서|문화비|복지점?$|정육|코너|TOPTEN|탑텐|키즈|아이스|편의점|이마트24|GS25|지에스25|씨유|세븐일레븐|미니스톱|약국|안경|휴게|카페|폐|상품권|수산|의류|주차|임대|태양광|건강|완구|문구|펫|애견|자판기|무인|스마트|온라인|뷰티|화장품|주류|와인|타워|배송|물류')
 
+# The licence list still calls these open, but every 홈플러스 store stopped trading on 27 November 2026 (비즈워치 2026-12-22,
+# 스트레이트뉴스 2026-12). 홈플러스 익스프레스 was sold apart and stays. Take this out, and raise RULE, when the stores open again.
+SHUT=re.compile(r'홈플러스(?!.*(?:익스프레스|익프스레스|express))',re.I)
+
 def number(v):
     try:return float(v)
     except (TypeError,ValueError):return 0
@@ -34,7 +38,7 @@ def clinics(path):
     out+=[('p',tidy(r['요양기관명']),number(r['좌표(Y)']),number(r['좌표(X)']),0,r['주소']) for r in table(part['약국정보서비스'])]
     return out
 
-RULE=1  # raise when what is kept changes, so the same editions are sorted again
+RULE=2  # raise when what is kept changes, so the same editions are sorted again
 # Stops no bus halts at, names made up for tests and places that are only planned. The app leaves the same names out
 # (GHOST in app/home-facts.js), so the two must be changed together.
 GHOST={'b':re.compile(r'미정차|\((?:미)?경유\)$|\(가상[^)]*\)|^가상정류장|^임시노선$|test|테스트|\(예정\)|^명칭예정지$|\(가칭\)',re.I),
@@ -71,7 +75,7 @@ def shop(r):
     small=r['상권업종소분류명'];name=tidy(r['상호명']);full=tidy(name+(' '+r['지점명'] if r['지점명'] and r['지점명'] not in name else ''))
     if small=='편의점':return 'c',full
     if small in STUDY and name and '업소명없음' not in name:return STUDY[small],full
-    if small in ('슈퍼마켓','그 외 기타 종합 소매업') and MART.search(name) and not NOT.search(full):return 'm',full
+    if small in ('슈퍼마켓','그 외 기타 종합 소매업') and MART.search(name) and not NOT.search(full) and not SHUT.search(full):return 'm',full
 
 def shops(path):
     out=[]
@@ -91,7 +95,7 @@ def stores(data):
     out=[]
     for r in table(data):
         name=tidy(re.sub(r'\(주\)|㈜|주식회사','',r['사업장명']));k=BIG.get(r['업태구분명'])
-        if not k or '영업' not in r['영업상태명'] or r['점포구분명']=='준대규모점포' or re.search('에브리데이|익스프레스|익프스레스|슈퍼',name):continue
+        if not k or '영업' not in r['영업상태명'] or r['점포구분명']=='준대규모점포' or re.search('에브리데이|익스프레스|익프스레스|슈퍼',name) or SHUT.search(name):continue
         x,y=number(r['좌표정보(X)']),number(r['좌표정보(Y)'])
         if x and y:
             b,a=turn.transform(x,y);out.append((k,name,a,b,0,r['지번주소'] or r['도로명주소']))

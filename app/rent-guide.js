@@ -818,6 +818,7 @@ async function pick(k,type,c,ref,ar,name){
  const z=Z.slice().sort((p,q)=>Math.abs(p[0]-ar)-Math.abs(q[0]-ar))[0],w=k==='wol'?4:3;
  return {k,type,c,ref,ar:z[0],name:m?.n?.[ref]||name,last:z[1].filter(r=>!r[w]).at(-1)||z[1].at(-1)}
 }
+const rentTy=a=>a.ty==='빌라'?'villa':a.ty==='오피스텔'?'office':'apt';
 // 앱의 다른 화면에서 전세나 월세로 단지를 열 때 쓴다. a는 앱의 단지 자료, k는 'jeon'이나 'wol'. 열 자료가 없으면 거짓을 돌려준다.
 window.X_rentOpen=async(a,k,ar=a?.ar)=>{
  if(!a?.sg||!a.identity||!KIND[k])return false;
@@ -830,6 +831,19 @@ window.X_rentOpen=async(a,k,ar=a?.ar)=>{
 window.X_rentPair=async(a,ar)=>{
  const L=await Promise.all(['jeon','wol'].map(k=>pick(k,a.ty==='빌라'?'villa':a.ty==='오피스텔'?'office':'apt',a.sg,a.rr||String(a.identity).slice(0,16),ar)));
  const [j,w]=L.map(h=>h&&Math.abs(h.ar-ar)<=1?h.last:null);return {jeon:j&&{at:j[0],P:j[2]},wol:w&&{at:w[0],P:w[2],m:w[3]}}
+};
+
+// 둘의 중간 추천이 쓰는 한 집의 전세나 월세. 갱신과 임대 단지는 빼고, 유난히 싼 계약은 같은 넓이의 다른 계약으로 바꾼다. 믿을 값이 없으면 null.
+window.X_rentFair=async(a,ar,k)=>{
+ if(!KIND[k]||!a?.sg||!a.identity)return null;
+ const wol=k==='wol',w=wol?4:3,head=TYPE[rentTy(a)][1],ref=a.rr||String(a.identity).slice(0,16),[x,m]=await Promise.all([file((wol?'m':'')+head+a.sg),file('m'+head+a.sg)]);
+ if(leaseOf(m,ref,m?.n?.[ref]))return null;
+ const Z=x?.d?.[ref]||[],z=Z.filter(z=>Math.abs(z[0]-ar)<=1&&z[1].length).sort((p,q)=>Math.abs(p[0]-ar)-Math.abs(q[0]-ar))[0];
+ const r=z?.[1].filter(r=>!r[w]&&!(wol?oddRent(z[1],r):odd(Z,z[0],r[2]))).at(-1);return r?{P:r[2],m:wol?r[3]:0,at:r[0]}:null
+};
+// 이 시군구에서 감당할 보증금과 월세(만원). 맞는 곳 화면과 같은 셈이다. 적은 돈이 없으면 null. 아무것도 저장하지 않는다.
+window.X_rentCap=(k,a)=>{
+ const was=S;try{load();S.k=k;S.sg=[a.sg];S.type=rentTy(a);const b=budget();return b.bad||!(b.dep>0)?null:{dep:b.dep,mon:k==='wol'&&b.mon>0?b.left:0,net:b.A?.net||0}}finally{S=was;autoVal=null}
 };
 
 /* 정한 집. 전세와 월세마다 한 곳이다. 보증금은 찜할 때의 신고 금액으로 시작하고, 실제로 부른 금액을 넣으면 그 값을 쓴다. */
