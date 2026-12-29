@@ -6,9 +6,9 @@ const sp = fs.readFileSync(path.join(__dirname, '../app/shop-photos.js'), 'utf8'
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const D = (title, text, i) => ({ title, text, url: 'https://b.example.com/' + i, by: '블로그' });
 
-test('판 번호 v105.835', () => {
+test('판 번호 v105.836', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.835\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.836\.[0-9a-f]{12}$/.test(v), v);
 });
 
 test('주소가 앞에 붙은 문장은 리뷰 근거로 고르지 않는다', () => {
