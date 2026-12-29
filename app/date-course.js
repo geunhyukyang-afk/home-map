@@ -29,10 +29,13 @@
   const ETC = { k: 'etc', w: 2, stay: [30, 40, 60], tag: '둘러보기' }, ROOM = /타워|스카이|아쿠아|곤충식물원|온실/;
   const bare = s => String(s || '').replace(/\s*[\[(][^\])]*[\])]?/g, '').trim(), plain = s => bare(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
   const memo = new Map();
+  // 공연(auto/media/shows.py)은 시작 시각과 걸리는 시간이 정해져 있다. stage: {t: [그날의 시작 시각(분)], len: 분, hall: 공연장}
+  const STAGE = { k: 'stage', w: 18, stay: [60, 120, 240], eve: 1 };
   function kindOf(p) {
+    if (p.stage) return { ...STAGE, tag: [p.catShort, p.stage.hall].filter(Boolean).join(' · ') };
     const n = bare(p.name), key = n + '|' + (p.cat || ''); if (memo.has(key)) return memo.get(key);
     // 노는 곳은 이름보다 갈래를 먼저 본다. 이름에 '숲'이 든 만화카페가 산책으로 읽히지 않게.
-    const hit = (KINDS[0][1].test(String(p.cat || '')) ? KINDS[0] : null) || KINDS.find(([, re]) => re.test(n)) || KINDS.find(([k, re]) => k !== 'stone' && k !== 'pray' && re.test(String(p.cat || '').split('>').pop())), v = hit ? { k: hit[0], ...hit[2], ...(ROOM.test(n) ? { out: 0 } : {}), ...(hit[0] === 'street' && /마을|벽화/.test(n) ? { eve: 0 } : {}) } : ETC;
+    const hit = (KINDS[0][1].test(String(p.cat || '')) ? KINDS[0] : /수변공원$/.test(p.cat || '') ? KINDS.find(k => k[0] === 'water') : null) || KINDS.find(([, re]) => re.test(n)) || KINDS.find(([k, re]) => k !== 'stone' && k !== 'pray' && re.test(String(p.cat || '').split('>').pop())), v = hit ? { k: hit[0], ...hit[2], ...(ROOM.test(n) ? { out: 0 } : {}), ...(hit[0] === 'street' && /마을|벽화/.test(n) ? { eve: 0 } : {}) } : ETC;
     if (memo.size > 3000) memo.clear(); memo.set(key, v); return v;
   }
 
@@ -78,10 +81,35 @@
   const five = m => Math.ceil(m / 5) * 5;
   const has = o => !!(o && (o.h || o.m || o.always));
 
+  // 도시공원 자료에만 있는 곳은 사진과 이름난 정도를 모르므로 이름난 곳 뒤에 둔다. 아주 넓은 곳만 조금 앞으로.
+  const green = p => (/수변|역사/.test(p.cat) ? -4 : -9) + (p.area >= 300000 ? 5 : p.area >= 100000 ? 2 : 0);
+  // ── 해 지는 시각 ── 날짜와 자리로 셈한 한국 시각(분). 해의 윗부분이 지평선 아래로 내려가는 때이고, 한국천문연구원이 낸 2026년 12월 31일 일곱 곳의 값과 분까지 같다(tests/date-dusk.test.js).
+  function sunset(lat, lng, iso) {
+    const R = Math.PI / 180, day = Date.parse(iso + 'T00:00:00Z') / 864e5 - 10957.5; let m = 540; if (![lat, lng, day].every(Number.isFinite)) return null;
+    for (let i = 0; i < 3; i++) {
+      const n = day + m / 1440, g = (357.52911 + .98560028 * n) * R, L = 280.46646 + .98564736 * n, l = (L + 1.914602 * Math.sin(g) + .019993 * Math.sin(2 * g)) * R, e = 23.43929 * R;
+      const d = Math.asin(Math.sin(e) * Math.sin(l)), q = ((L - .0057183 - Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / R) % 360 + 540) % 360 - 180;
+      m = 720 - 4 * (lng + q) + 4 * Math.acos((Math.sin(-.8333 * R) - Math.sin(lat * R) * Math.sin(d)) / Math.cos(lat * R) / Math.cos(d)) / R;
+    }
+    return Math.round(m + 540);
+  }
+  const wide = K => K.k === 'view' || K.k === 'water';
+  // 해 질 무렵에 있게 되는 물가나 전망 좋은 곳. stops: {c, x, at, end}
+  const dusk = (stops, sun) => sun > 0 && (stops || []).find(s => s.c === 'date' && s.x && wide(kindOf(s.x)) && s.at <= sun - 5 && s.end >= sun - 5) || null;
+  // 하루의 중심이 물가나 전망이면 해 질 무렵에 오는 차례도 함께 짜 본다.
+  function late(L, start, sun) {
+    const i = L.indexOf('main'); if (i < 0) return null;
+    if (start >= EVE) return sun - start > 15 && sun - start < 90 ? ['main', ...L.filter(k => k !== 'main')] : sun - start >= 90 ? L : null;
+    const R = L.slice(), d = R.indexOf('dinner'); if (d < 0) return null;
+    if (sun <= DIN + 60) { const s = R.lastIndexOf('side'); if (s > i) { R[i] = 'side'; R[s] = 'main'; } else { R.splice(i, 1); R.splice(R.indexOf('dinner'), 0, 'main'); } return R; }
+    const n = R.indexOf('night'); if (n < 0) { R.splice(i, 1); R.push('main'); return R; }
+    R[i] = 'side'; R[n] = 'main'; return R;
+  }
+
   // 하루의 중심으로 삼을 만한 정도. co는 그곳이 들어간 한국관광공사 여행 코스 수다.
   function worth(p, o) {
     const K = kindOf(p), n = plain(p.name), t = plain(o.town);
-    return K.w + Math.min(p.co || 0, 5) * 6 + (p.tour ? 3 : 0) + (p.love ? 40 : 0) + (t.length > 1 && (n.startsWith(t) || n.endsWith(t)) ? 20 : 0) - (p.seen ? 12 : 0) - (o.wet && K.out ? 34 : 0) - (o.cold && K.out ? 5 : 0) + (o.lean && o.lean.photo && /view|water|street|house/.test(K.k) ? 4 : 0);
+    return K.w + Math.min(p.co || 0, 5) * 6 + (p.tour ? 3 : 0) + (p.park ? green(p) : 0) + (p.love ? 40 : 0) + (t.length > 1 && (n.startsWith(t) || n.endsWith(t)) ? 20 : 0) - (p.seen ? 12 : 0) - (o.wet && K.out ? 34 : 0) - (o.cold && K.out ? 5 : 0) + (o.lean && o.lean.photo && /view|water|street|house/.test(K.k) ? 4 : 0);
   }
   const okDate = (p, o) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && B.fun(p) && !p.no && (p.love || !B.noCourse(p.name, p.cat)) && (p.love || !/놀이공원|테마파크|워터파크|어드벤처|에버랜드|서울랜드|키자니아|뽀로로|키즈|어린이|유아|캐리비안|^롯데월드$/.test(p.name + ' ' + (p.cat || ''))) && !/맛골목|먹자|먹거리|[찜국탕] ?거리|음식|딸기|농장|캠핑|휴게소|리조트|게스트하우스/.test(p.name);
   const opens = (p, o, from, to) => { for (let t = from; t <= to; t += 30) if (B.openAt(p, t, 40, o.day, o.holiday, o.month) !== false) return true; return false; };
@@ -121,12 +149,16 @@
   const usual = (L, h) => { if (!h) return L; let R = L; const i = L.indexOf('main'); if (h.cafeFirst && L[i - 1] === 'lunch' && L[i + 1] === 'cafe') R = [...L.slice(0, i), 'cafe', 'main', ...L.slice(i + 2)]; return h.early ? R.filter(k => k !== 'night') : R; };
   const stays = (h, c, K) => { const v = h && h.stay && h.stay[c === 'date' ? K.k : c], [a, b] = c === 'food' ? [45, 100] : c === 'cafe' ? [40, 110] : [K && K.stay[0], K && K.stay[2]]; return v > 0 ? Math.max(a, Math.min(b, v)) : 0; };
 
+  // 공연이 중심이면 시작 시각이 차례를 정한다. 공연이 들어갈 자리를 모두 짜 보고 나은 쪽을 고른다.
+  const around = start => { const L = order(start).filter(k => k !== 'main'), i = L.indexOf('cafe'); if (L[0] === 'lunch' && i === 1) L.splice(0, 2, 'lunch', 'side', 'cafe'); return [...L, ''].map((_, i) => [...L.slice(0, i), 'main', ...L.slice(i)]); };
+
   // habit: usual과 stays가 쓰는 버릇. pick: 다른 자료에서 사람들이 추천한 집이라고 표시한 가게(앞으로 이어 붙일 자리). meet: {lat,lng} 만날 곳
+  // sun: 해 지는 시각(분). 흐리거나 비가 오면 주지 않는다.
   // o: DateBudget.plan이 받는 것 + hub(중심), town(동네 이름), cold, taste, lean, pts:{id: 100점 점수}, skip(앞에서 보여 준 가게), wide
   function build(o) {
     const H = o.hub, budget = +o.budget, n = o.people || 2, start = B.hm(o.start); if (!H || !(budget > 0) || !Number.isFinite(start)) return { ok: false, why: 'hub' };
-    const S = B.shape(budget, n), move = o.moved || B.ways(o, n), hb = o.habit || null, want = usual(order(start), hb), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
-    const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget, n, move);
+    const paid = H.stage ? (H.fee || 0) * n : 0, S = B.shape(Math.max(n, budget - paid), n), move = o.moved || B.ways(o, n), hb = o.habit || null, want = usual(order(start), hb), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
+    const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget - paid, n, move);
     const fee = p => Array.isArray(p.free) && p.free.includes(o.day) ? 0 : p.fee || 0, L = o.lean || {}, gone = o.skip || new Set(), seats = p => (pts[p.id] > 0 ? (pts[p.id] - 62) * (L.eat ? .7 : .5) : -1) - (gone.has(p.id) ? 22 : 0);
     const okShop = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !p.no && p.group !== 'stay' && (p.love || !B.noCourse(p.name, p.cat) && !away(p) && !(p.sit < 0)) && (o.adult === true || !B.PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const small = budget / n < 40000;
@@ -152,13 +184,28 @@
         if (s.used.includes(p.id)) continue;
         const h = s.at ? B.hop(s.at, p, o.leg) : { min: 0, m: 0, way: 'walk', real: true, fare: 0 };
         if ((last || meet) && h.way !== 'walk' && h.m > far) continue;
-        const K = c === 'date' ? kindOf(p) : null; let stay = (o.stay && o.stay[s.L.length]) || p.spend || stays(hb, c, K) || (k === 'dinner' ? 80 : c === 'food' ? 60 : c === 'cafe' ? k === 'late' ? 50 : 70 : k === 'night' ? Math.min(K.stay[1], K.k === 'play' || K.k === 'movie' ? K.stay[1] : 50) : o.cold && K.out ? K.stay[0] : K.stay[1]);
+        if (p.stage) {
+          const come = five(s.now + h.min);
+          for (const T of p.stage.t) {
+            // 시작 10분 전에는 닿게 한다. 앞의 곳에서 더 머물러도 45분 넘게 비면 그 차례는 쓰지 않는다.
+            const slack = T - 10 - come, idle = slack - Math.max(0, room(s.L, o) - s.L.reduce((a, q) => a + (q.k === 'dinner' ? q.slack : 0), 0)); if (slack < 0 || idle > 45) continue;
+            out.push({ L: [...s.L, { k, c, x: p, at: T, end: T + p.stage.len, stay: p.stage.len, hop: h, cost: B.known(p, n, o.day), open: true, ask: false, slack }], used: [...s.used, p.id], now: T + p.stage.len, at: p, fed: s.fed, purse: s.purse,
+              v: s.v + v + 30 - (h.way === 'walk' ? h.min * .7 : 14 + h.min * .7) - Math.max(0, idle) * .4 });
+          }
+          continue;
+        }
+        for (const lag of k === 'dinner' && H.stage && !s.L.some(q => q.x.stage) ? [0, 30] : [0]) {
+        const K = c === 'date' ? kindOf(p) : null; let stay = (o.stay && o.stay[s.L.length]) || p.spend || stays(hb, c, K) || (k === 'dinner' ? H.stage ? 60 : 80 : c === 'food' ? 60 : c === 'cafe' ? k === 'late' ? 50 : 70 : k === 'night' ? Math.min(K.stay[1], K.k === 'play' || K.k === 'movie' ? K.stay[1] : 50) : o.cold && K.out ? K.stay[0] : K.stay[1]);
         if (K && !p.spend) stay = Math.min(stay, K.stay[2]);
-        const come = five(s.now + h.min); let t = come;
-        if (k === 'dinner') t = Math.max(t, start >= EVE ? 0 : DIN, five(s.fed + GAP));
+        const come = five(s.now + h.min), sea = K && o.sun > 0 && wide(K); let t = come;
+        // 해 지기 전에 닿으면 해가 질 때까지 머문다. 갈래마다 정한 가장 긴 시간은 넘기지 않는다.
+        if (sea && !p.spend && t <= o.sun - 5 && t + stay < o.sun + 5 && t + K.stay[2] >= o.sun + 5) stay = five(o.sun + 5) - t;
+        if (k === 'dinner') t = Math.max(t, start >= EVE ? 0 : DIN, five(s.fed + GAP)) + lag;
         if (k === 'side' && t + stay > DINL - 10 || k === 'dinner' && t > 20 * 60 + 30 && start < EVE) continue;
         const open = B.openAt(p, t, stay, o.day, o.holiday, o.month); if (open === false) continue;
         // 여는 시간을 모르는 곳은 늘 드나드는 바깥이나 저녁 장사를 하는 놀 곳만 해가 진 뒤에 넣고, 화면에서 확인하라고 적는다.
+        // 이곳에 들르면 공연 시작에 늦는 차례는 일찍 버린다.
+        if (H.stage && !s.L.some(q => q.x.stage) && five(t + stay + B.hop(p, H, o.leg).min) > Math.max(...H.stage.t) - 10) continue;
         const end = t + stay, dark = c === 'date' && !has(p.open) && end > DUSK; let ask = false;
         if (dark && !(K.eve && end <= NIGHT + 30)) continue; if (dark && !K.out) ask = true;
         if (k === 'late' && open == null && end > NIGHT) continue;
@@ -171,16 +218,20 @@
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - cost.hi / n : s.purse,
-          v: s.v + v - (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - 12) * 1.3 : 14 + h.min * .7) - (same ? 13 : 0) - (cost ? cost.hi > cap * n ? 8 : 0 : c === 'food' && S[k] === 'left' ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - back(s.L, p) + (k === 'main' ? 30 : 0) });
+          v: s.v + v - (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - 12) * 1.3 : 14 + h.min * .7) - (same ? 13 : 0) - (cost ? cost.hi > cap * n ? 8 : 0 : c === 'food' && S[k] === 'left' ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+        }
       }
       return out;
     }
     // 만날 곳이 정해지면 그 자리에서 출발해 첫 장소까지 가는 시간부터 센다.
-    let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, v: 0 }];
+    const run = want => { let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, v: 0 }];
     for (const k of want) {
       const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' || k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
-      beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return { ok: false, why: 'few' };
+      beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return [];
     }
+    return beam; };
+    const plans = H.stage ? around(start) : [want], alt = !H.stage && o.sun > 0 && wide(kindOf(H)) ? late(want, start, o.sun) : null, beam = [...plans.flatMap(run), ...(alt && String(alt) !== String(want) ? run(alt) : [])].sort((a, b) => b.v - a.v);
+    if (!beam.length) return { ok: false, why: 'few' };
     const top = beam.find(s => s.L.length > 2 && s.L.some(q => q.c === 'food')) || beam.find(s => s.L.length > 1 && s.L.some(q => q.c === 'food'));
     if (!top) return { ok: false, why: 'few', miss: ['food'] };
     const stops = top.L.map(q => ({ ...q, ...(q.x === H ? { hub: true } : {}), ...(q.c === 'date' ? { tag: kindOf(q.x).tag } : {}), k: q.k === 'main' || q.k === 'side' ? 'play' : q.k }));
@@ -196,12 +247,17 @@
     return x > .0018 && y > .0018 && (v[0] * w[0] + v[1] * w[1]) / x / y < -.6 ? 5 : 0;
   }
   // 저녁까지 남는 시간을 카페와 둘러볼 곳에 나눈다. 갈래마다 정한 가장 긴 시간과 닫는 시각을 넘기지 않는다.
-  const most = (s, o) => { const top = s.x.spend ? s.stay : s.c === 'cafe' ? 100 : s.c === 'date' ? o.cold && kindOf(s.x).out ? kindOf(s.x).stay[1] : kindOf(s.x).stay[2] : 75, z = s.x.open, H = z && !z.always ? z.m ? z.m[(o.month || 0) - 1] && [z.m[o.month - 1]] : z.h : null; let more = Math.max(0, top - s.stay); if (H) more = Math.min(more, Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end))); return more; };
-  const room = (L, o) => L.reduce((a, s) => a + most(s, o), 0);
+  const most = (s, o) => { if (s.x.stage) return 0; const top = s.x.spend ? s.stay : s.c === 'cafe' ? 100 : s.c === 'date' ? o.cold && kindOf(s.x).out ? kindOf(s.x).stay[1] : kindOf(s.x).stay[2] : 75, z = s.x.open, H = z && !z.always ? z.m ? z.m[(o.month || 0) - 1] && [z.m[o.month - 1]] : z.h : null; let more = Math.max(0, top - s.stay); if (H) more = Math.min(more, Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end))); return more; };
+  // 공연은 시각이 정해져 있어 그 앞의 곳은 뒤의 빈 시간을 메우지 못한다.
+  const room = (L, o) => L.slice(L.findIndex(s => s.x.stage) + 1).reduce((a, s) => a + most(s, o), 0);
   function spread(stops, o) {
-    const i = stops.findIndex(s => s.k === 'dinner'); if (i < 1) return; let gap = stops[i].slack;
+    let lo = stops[0] && stops[0].x.stage ? 1 : 0;
+    for (const i of stops.map((s, i) => s.x.stage || s.k === 'dinner' ? i : 0).filter(Boolean)) { fill(stops, o, lo, i); if (stops[i].x.stage) lo = i + 1; }
+  }
+  function fill(stops, o, lo, i) {
+    let gap = stops[i].slack;
     const okAll = add => (_, q) => { const s = stops[q], z = s.x.open, H = z && !z.always ? z.m ? z.m[(o.month || 0) - 1] && [z.m[o.month - 1]] : z.h : null; return !H || H.some(([a, b]) => s.at + add >= a && s.end + add <= b); };
-    for (let j = i - 1; j >= 0 && gap >= 5; j--) {
+    for (let j = i - 1; j >= lo && gap >= 5; j--) {
       const s = stops[j], later = stops.map((_, q) => q).filter(q => q > j && q < i); let add = Math.floor(Math.min(gap, most(s, o)) / 5) * 5;
       while (add >= 5 && !later.every(q => okAll(add)(0, q))) add -= 5; if (add < 5) continue;
       s.stay += add; s.end += add; gap -= add; for (const q of later) { stops[q].at += add; stops[q].end += add; }
@@ -211,7 +267,7 @@
 
   // 왜 이 코스인지 한 줄. 셈한 값과 받아 둔 사실만 적는다.
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
-  const why = P => P && P.hub ? P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
+  const why = P => P && P.hub ? P.stops.some(s => s.x.stage) ? '공연 시작에 맞춘 코스 · 표가 남았는지는 확인 필요' : P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
 
   // ── 둘에게 맞는 동네 ── 시간은 직선거리로 어림한 값이다. 화면에는 "약"을 붙인다.
   const mins = (a, b, way) => Math.max(5, Math.round(B.path({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, way === 'car' ? 'car' : 'transit').min / 5) * 5);
@@ -228,6 +284,32 @@
     return { mid: { ...m, at }, deal: deal && deal.pt > (at ? at.pt * .8 : 0) ? { ...deal, more: deal.pt > (at ? at.pt : 0) + 3 } : null, me, peer: peer && me && !apart(peer, me) ? null : peer };
   }
 
+  // 걸을 만한 도시공원(auto/media/green.py). 이미 아는 곳과 같은 공원은 부른 쪽에서 뺀다.
+  const tile = new Map(), jsonOf = u => { if (!tile.has(u)) tile.set(u, get(u).then(v => { if (!v) tile.delete(u); return v; })); return tile.get(u); };
+  const toPark = r => Array.isArray(r) && r[0] && Number.isFinite(r[1]) && Number.isFinite(r[2]) ? { id: 'g' + r[1] + ',' + r[2], name: r[0], lat: r[1], lng: r[2], group: 'date', cat: '공원 > ' + r[3], catShort: r[3], area: r[4], park: 1 } : null;
+  async function near0(dir, ll, m, to) {
+    const I = await jsonOf('facts/' + dir + '/index.json'), has = new Set((I && I.cells) || []), dy = m / 111195, dx = dy / Math.cos(ll[0] * Math.PI / 180), C = new Set();
+    for (const a of [-dy, 0, dy]) for (const b of [-dx, 0, dx]) C.add(Math.floor((ll[0] + a) * 10 + 1e-6) + '_' + Math.floor((ll[1] + b) * 10 + 1e-6));
+    const T = await Promise.all([...C].filter(c => has.has(c)).map(c => jsonOf('facts/' + dir + '/' + c + '.json')));
+    return T.flat().map(to).filter(Boolean).map(p => ({ ...p, dist: Math.round(B.hop({ lat: ll[0], lng: ll[1] }, p).m / 1.3) })).filter(p => p.dist <= m).sort((a, b) => a.dist - b.dist);
+  }
+  const parks = (ll, m) => near0('park', ll, m, toPark), shows = (ll, m) => near0('show', ll, m, r => Array.isArray(r) && Number.isFinite(r[11]) && Number.isFinite(r[12]) && Array.isArray(r[6]) ? { r, lat: r[11], lng: r[12] } : null);
+  // 고른 날에 실제로 하고, 밥을 먹고 갈 틈이 있고, 표 값이 예산의 60% 안인 공연만. 값을 모르는 공연은 예산에 맞는지 알 수 없어 넣지 않는다.
+  // L: shows가 준 줄, o: {iso, day, holiday, start, budget, people}. 공휴일에는 공휴일 시각이 적힌 것만 쓴다. 예매 순위가 높고 가까운 차례다.
+  function stage(L, o) {
+    const from = B.hm(o.start) + 70, n = o.people || 2, out = [];
+    for (const { r, lat, lng, dist } of L || []) {
+      if (!(r[4] <= o.iso && o.iso <= r[5]) || r[8] == null || r[8] * n > o.budget * .6) continue;
+      const t = (r[6][o.holiday ? 7 : o.day] || []).filter(v => v >= from && v + r[7] <= 23 * 60); if (!t.length) continue;
+      out.push({ s: (r[10] > 0 ? Math.max(0, 50 - r[10]) : 0) - dist / 250, p: { id: 's' + r[0], name: r[1], lat, lng, group: 'date', cat: '공연 > ' + r[2], catShort: r[2], fee: r[8], feeMax: r[9], show: true, stage: { t, len: r[7], hall: r[3] } } });
+    }
+    return out.sort((a, b) => b.s - a.s || (a.p.id < b.p.id ? -1 : 1)).map(x => x.p);
+  }
+  // 이름난 곳의 코스 사이에 공연 코스를 둘까지 끼운다. 첫 코스는 그대로 둔다.
+  const mix = (H, S) => { const L = H.slice(), a = S[0], b = S.find(p => p !== a && p.catShort !== (a && a.catShort)) || S[1]; if (a) L.splice(1, 0, a); if (b) L.splice(4, 0, b); return L; };
+  // 이름이 같거나 한쪽 이름으로 끝나고 1.2km 안이면 같은 공원으로 본다(분당 중앙공원 = 중앙공원).
+  const fresh = (G, L) => G.filter(g => { const n = plain(g.name); return !L.some(x => { const y = plain(x.name); const m = B.hop(x, g).m; return m < 2600 && near(x, g) || (y.endsWith(n) || n.endsWith(y)) && m < 1560; }); });
+
   // 받아 둔 자료 두 가지: 여행 코스에 몇 번 나왔는지, 밥집과 볼 곳이 모인 동네.
   let kept = null;
   const get = u => root.fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -235,5 +317,5 @@
   const count = c => { const m = new Map(); for (const v of (c && c.list) || []) for (const s of v[2]) { const k = 't' + s[0], x = m.get(k) || { n: 0, name: plain(s[1]), lat: s[2], lng: s[3] }; x.n++; m.set(k, x); } return m; };
   const coOf = (co, p) => { const x = co.get(p.id); if (x) return x.n; if (/^t/.test(p.id || '')) return 0; const n = plain(p.name); for (const v of co.values()) if (v.name === n && B.hop(v, p).m < 520) return v.n; return 0; };
 
-  return { kindOf, away, seat, twins, worth, hubs, build, order, taste, lean, fam, why, meet, mins, load, count, coOf, near };
+  return { sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, lean, fam, why, meet, mins, load, count, coOf, near };
 });
