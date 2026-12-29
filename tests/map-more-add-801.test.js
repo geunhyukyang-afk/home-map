@@ -10,3 +10,6 @@ test('데이트 지도에서 켠 것은 부동산 지도에 따라오지 않는�
   const r=new Function('START','S','D',src+';return {turn,S}')({base:'road',traf:false,dist:false},{base:'road',traf:false,dist:false},{body:{classList:{remove(){}}}});
   r.turn(false);r.S.traf=true;r.S.dist=true;r.turn(true);A.equal(r.S.traf,false);r.S.base='sky';r.turn(false);A.deepEqual(r.S,{base:'road',traf:true,dist:false});r.turn(true);A.equal(r.S.base,'sky');
 });
+test('주변 시설 안내 글은 아래 목록 판에 가리지 않는다',()=>{
+  const c=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8');A.match(c,/el\.hidden=!t;el\.style\.bottom=\(window\.X_mapLow/);
+});
