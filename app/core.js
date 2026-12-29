@@ -1698,7 +1698,7 @@ window.alert=m=>{
       if(proposed){
         window.reviewPending=true;
         const b=$i('reviewChanges');if(b)b.textContent='상대 확인을 기다리고 있어요';window.hcPending?.();
-        setTimeout(()=>{const note=$i('pendingNote');if(note)note.hidden=false},0)
+        setTimeout(()=>{const note=$i('pendingNote');if(note){pendSay(note);note.hidden=false}},0)
       }
       return {proposed,saved,held}
     }
@@ -1905,6 +1905,8 @@ window.alert=m=>{
     const answers=ownSurvey.values[w];
     return !!answers&&complete(answers)&&stable(answers)!==stable(prior||{})
   };
+  // 내가 보내고 기다리는 것은 마이 맨 위에 작은 한 줄로만, 내가 확인할 것은 어느 화면에서나 크게 알린다.
+  const pendSay=n=>{n.classList.toggle('mine',!!window.reviewPending);n.textContent=window.reviewPending?'보낸 정보를 상대가 확인하는 중':'상대가 정보를 보냈어요'};
   function watchChanges(){
     const b=$i('reviewChanges'),note=document.createElement('button');
     note.id='pendingNote';note.type='button';note.hidden=true;note.className='pendingChip';
@@ -1917,7 +1919,7 @@ window.alert=m=>{
       const req=s.exists?s.data():null;
       ownSurvey=req?.author===ME?.uid&&req?.next?.survey?{space:CID,uid:req.author,values:window.hcSafe(req.next.survey)}:null;
       window.reviewPending=!!s.exists&&s.data().author===ME.uid;
-      note.hidden=!s.exists;note.textContent=window.reviewPending?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요';
+      note.hidden=!s.exists;pendSay(note);
       b.textContent=s.exists?note.textContent:'함께 쓰는 정보 변경';
       if(window.reviewPending){window.refreshSurveyStatus?.();if(s.data().base===revision)unsentSettle(s.data().next);releaseOwn()}
       unsentNote();
@@ -2055,9 +2057,9 @@ window.alert=m=>{
       const cards=changeCards(rows);
       const line=r=>`<li><b>${clean(r.name)}</b><span>${r.fresh?'':`<s>${clean(r.from)}</s><i aria-hidden="true">→</i><span class="srOnly">에서</span>`}<strong>${clean(r.to)}</strong></span></li>`;
       const lists=cards.groups.map(([who,l])=>`<section><h3>${who?clean(who):'함께 쓰는 정보'}</h3><ul>${l.map(line).join('')}</ul></section>`).join('')||'<p>눈에 보이는 값은 그대로예요.</p>';
-      gate(head(mine?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요')+'<p>'+(mine?'상대가 앱에서 확인하면 바로 반영돼요.':'맞는지 보고 반영해 주세요.')+'</p>'+
-        (mine?'<details id="diffs"><summary>보낸 내용 '+cards.n+'개</summary>'+lists+'</details>':'<div id="diffs">'+lists+(skipped?'<p class="diffNote">빈칸이거나 0인 항목은 표시하지 않았어요.</p>':'')+'</div>')+
-        (mine?'<button id="tellChange" class="pri">상대에게 확인 요청하기</button><button id="backChange">닫기</button><button id="removeChange" class="diffQuit">보내기 취소</button>':
+      gate(head(mine?'상대 확인을 기다리고 있어요':'상대가 정보를 보냈어요')+'<p>'+(mine?'두 사람이 함께 쓰는 정보라, 상대가 앱에서 확인해야 반영돼요.':'맞는지 보고 반영해 주세요.')+'</p>'+
+        (mine?'<details id="diffs"'+(cards.n<=6?' open':'')+'><summary>기다리는 내용 '+cards.n+'개</summary>'+lists+'</details>':'<div id="diffs">'+lists+(skipped?'<p class="diffNote">빈칸이거나 0인 항목은 표시하지 않았어요.</p>':'')+'</div>')+
+        (mine?'<button id="tellChange" class="pri">상대에게 알리기</button><button id="backChange">닫기</button><button id="removeChange" class="diffQuit">보내기 취소</button>':
           '<button id="acceptChange" class="pri">반영하기</button><button id="backChange">나중에 하기</button><button id="removeChange" class="diffQuit">반영하지 않기</button>'));
       $i('backChange').onclick=()=>gate('');
       if(mine)$i('tellChange').onclick=async()=>{
@@ -2177,7 +2179,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.811.061f006a4711';
+  const installed='v105.812.fc2462722154';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

@@ -3678,18 +3678,22 @@ function myMine(){
  return (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
   L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
-// 비어 있는 숫자는 크게 보이지 않는다. 하나도 없으면 첫 기록으로 잇는다.
+// 위에는 늘 세 자리를 둔다. 0이어도 자리를 비우지 않고, 누르면 찜하는 법이 나온다.
+// 팔로워와 팔로잉은 window.hcFollow={in:수,out:수,open(종류)}이 준비된 뒤에만 보인다. 그때는 기록, 팔로워, 팔로잉이 위에 서고 찜 두 가지는 이름 아래 한 줄로 내려간다.
+const myLoves=()=>[['찜한 곳',plLoves().length,'data-ploves'],['찜한 집',favCount(),'data-my="apt:fav"']];
+const myFollow=()=>{const f=window.hcFollow;return f&&Number.isInteger(f.in)&&Number.isInteger(f.out)?f:null};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-myfol]');if(b)myFollow()?.open?.(b.dataset.myfol)});
 function myStat(){
- const L=rhOf(),N=[['기록',L.length,'data-mygo="feed"'],['찜한 곳',plLoves().length,'data-ploves'],['찜한 집',favCount(),'data-my="apt:fav"'],['저장',L.filter(rhPicked).length,'data-mygo="saved"']].filter(x=>x[1]>0).slice(0,3);
- return N.length?'<div class="myStat">'+N.map(([t,v,a])=>'<button type="button" '+a+'><b>'+v.toLocaleString()+'</b>'+t+'</button>').join('')+'</div>':'<div class="myStat"><button type="button" class="one" data-uhrec>첫 기록 남기기</button></div>'
+ const L=rhOf(),f=myFollow(),N=[['기록',L.length,L.length?'data-mygo="feed"':'data-uhrec'],...(f?[['팔로워',f.in,'data-myfol="in"'],['팔로잉',f.out,'data-myfol="out"']]:myLoves())];
+ return L.length||N.some(x=>x[1]>0)?'<div class="myStat">'+N.map(([t,v,a])=>'<button type="button" '+a+'><b>'+v.toLocaleString()+'</b>'+t+'</button>').join('')+'</div>':'<div class="myStat"><button type="button" class="one" data-uhrec>첫 기록 남기기</button></div>'
 }
 // ── 프로필 사진 ── 내 것만 내가 정한다. 둘이 읽는 내 표시 문서(marks)에 작은 사진 한 장으로 둔다.
 const faceOf=u=>{const f=u&&faces[u];return typeof f==='string'&&f.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:''};
 const FACE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.800 19.500c.8-3.600 3.700-5.300 7.200-5.300s6.400 1.700 7.200 5.300"/></svg>',FACE_ADD='<em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></em>';
 const faceIn=(u,t='')=>{const f=faceOf(u);return f?'<img alt="" src="'+f+'">':t?'<span>'+esc([...String(t).trim()][0]||'')+'</span>':FACE_ICON};
 function myFaces(peerName){
- const p=pairOn()?peerOf():'',can=!!(db&&me&&ready&&canWrite),has=!!faceOf(me);
- return '<div class="myFaces">'+(can?'<button type="button" class="myFace" data-face aria-label="'+(has?'내 프로필 사진 바꾸기':'내 프로필 사진 넣기')+'">'+faceIn(me)+(has?'':FACE_ADD)+'</button>':'<span class="myFace">'+faceIn(me)+'</span>')+
+ const p=pairOn()?peerOf():'',can=!!(db&&me&&ready&&canWrite),has=!!faceOf(me),mine=[iAm(),window.hcMyName?.()].map(x=>String(x||'').trim()).find(x=>x&&!/^(나|짝꿍|상대)$/.test(x))||'';
+ return '<div class="myFaces">'+(can?'<button type="button" class="myFace" data-face aria-label="'+(has?'내 프로필 사진 바꾸기':'내 프로필 사진 넣기')+'">'+faceIn(me,mine)+(has?'':FACE_ADD)+'</button>':'<span class="myFace">'+faceIn(me,mine)+'</span>')+
   (window.hcLinked?.()||p?'<span class="myFace peer" role="img" aria-label="'+esc(peerName||'상대')+'">'+faceIn(p,peerName||'')+'</span>':'')+'</div>'
 }
 async function faceSave(v){
@@ -3713,7 +3717,7 @@ function hub(){
  // 맨 위는 두 사람의 사진과 숫자 한 줄, 이름, 함께한 날만. 접속과 메일은 아래 '기념일과 함께 보기 설정'과 '내 정보 관리'에 있다.
  const name=String(window.acctMask?.()||'내 계정'),linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim();
  return '<div class="myHub"><div class="myTop">'+myFaces(pn)+myStat()+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" class="myGear" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
- '<div class="myName"><b>'+(linked&&pn?'나와 '+esc(pn):window.hcGuest?.()?'내 기록':esc(name))+'</b>'+ourDates.mine()+'</div>'+myMine()+
+ '<div class="myName"><b>'+(linked&&pn?'나와 '+esc(pn):window.hcGuest?.()?'내 기록':esc(name))+'</b>'+ourDates.mine()+'</div>'+(myFollow()?'<div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>':'')+myMine()+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
@@ -5229,7 +5233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.811';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.812';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18528,7 +18532,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(ASEG==='fav'&&vw==='list'){
    const saved=favOrder(APT.filter(a=>hearts(a.id).length)),rentOnly=saved.length||heartStatus()?'':window.X_rentFavs?.(1)||'';
    s.__lh=null;s.replaceChildren(s.querySelector('.aseg'));
-   s.insertAdjacentHTML('beforeend',`${estSeg('fav')}${saved.length?hMapCardHTML('찜한 집'):''}${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜${saved.length?` <small>${saved.length}곳</small>`:''}</h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${/아파트/.test(tyTag(a))?'':tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:mk(me,'apt-'+a.id).i==='no'?'':`<button type="button" class="favHeart off" data-heart="${esc(a.id)}" aria-pressed="false" aria-label="${esc(a.n)} 찜하기">♡</button>`}<div class="savedAct">${mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:''}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);queueMicrotask(hMiniMount);return
+   s.insertAdjacentHTML('beforeend',`${estSeg('fav')}${saved.length?hMapCardHTML('찜한 집'):''}${rentOnly?'<h3 class="h3b">전세와 월세 찜</h3>'+rentOnly:`<div class="favHead"><h3 class="h3b">${ourW()} 찜${saved.length?` <small>${saved.length}곳</small>`:''}</h3>${saved.length?favNav(saved.length):''}</div>${window.X_rentFavs?.()||''}`}${heartNotice()}${saved.length?favCompare():''}${saved.length&&!rentOnly?favSort(saved):favNav(saved.length,rentOnly?window.X_rentFavs(2):0)}${saved.length?favShown(saved).map(a=>`<div class="favCard"><button class="x-fd-it heartHome" data-fdeal="${esc(a.id)}" data-fsize="${a.ar}"><b>${esc(complexFor(a)?.alias[0]||a.n)}${/아파트/.test(tyTag(a))?'':tyTag(a)}</b><small>${hearts(a.id).some(u=>u!==me)||mk(me,'apt-'+a.id).go||peerChosenId()===a.id?heartLabel(a.id):''}<span>${esc(rgT(a))}${favAns(a)?'':` · <span class="nb">전용 ${arT(a.ar)}</span>`}</span></small>${favAns(a)||savedPrice(a)}${(f=>f?'<span class="favNew"><b>새 실거래 '+f.n+'건</b> '+favDiff(f)+'</span>':'')(favFresh(a))}${favAns(a)?'':favFit(a)}${mk(me,'apt-'+a.id).i==='no'?'<span class="peerSays" data-v="no">추천에서 뺐어요'+(WHY[mk(me,'apt-'+a.id).why]?' · '+WHY[mk(me,'apt-'+a.id).why]:'')+'</span>':peerOf()&&mk(me,'apt-'+a.id).i==='yes'?peerMore(a.id):''}</button>${mk(me,'apt-'+a.id).i==='yes'?`<button type="button" class="favHeart" data-heart="${esc(a.id)}" aria-pressed="true" aria-label="${esc(a.n)} 찜 해제">♥</button>`:mk(me,'apt-'+a.id).i==='no'?'':`<button type="button" class="favHeart off" data-heart="${esc(a.id)}" aria-pressed="false" aria-label="${esc(a.n)} 찜하기">♡</button>`}<div class="savedAct">${mk(me,'apt-'+a.id).i==='no'?`<span class="answer one"><button type="button" data-verdict="yes" data-home="${esc(a.id)}">다시 찜하기</button></span>`:''}</div></div>`).join(''):rentOnly||heartStatus()?'':'<p class="empty">아직 찜한 집이 없어요.<br>집 옆의 하트를 누르면 여기에 모여요.</p><button type="button" class="goRide mainGo" data-path="next">추천 집 보기</button>'}${saved.length&&!rentOnly?favMore():''}${passedHTML()}`);queueMicrotask(hMiniMount);return
   }
   const nextStart=s.querySelector('#sf0');
   if(prevStart&&nextStart&&hcIntake&&!PRO&&vw==='list')nextStart.replaceWith(prevStart)

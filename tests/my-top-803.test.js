@@ -2,9 +2,15 @@
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>0&&j>i,a);return s.slice(i,j)};
-test('비어 있는 숫자는 보이지 않고, 하나도 없으면 첫 기록으로 잇는다',()=>{
-  const run=(L,l,f)=>new Function('rhOf','plLoves','favCount','rhPicked',cut('function myStat(){','// ── 프로필 사진')+'return myStat()')(()=>Array(L).fill({}),()=>Array(l).fill(1),()=>f,()=>false);
-  const h=run(799,0,0);A.ok(h.includes('<b>799</b>기록')&&!h.includes('찜한'));A.ok(run(0,0,0).includes('첫 기록 남기기'));A.ok(run(3,2,1).includes('찜한 집'));
+test('숫자는 늘 세 자리이고 0도 보인다. 아무것도 없으면 첫 기록으로 잇는다',()=>{
+  const run=(L,l,f,F)=>new Function('rhOf','plLoves','favCount','window','document',cut('const myLoves=','// ── 프로필 사진')+'return myStat()')(()=>Array(L).fill({}),()=>Array(l).fill(1),()=>f,{hcFollow:F},{addEventListener(){}});
+  const h=run(799,0,0);A.ok(h.includes('<b>799</b>기록')&&h.includes('<b>0</b>찜한 곳')&&h.includes('<b>0</b>찜한 집'));A.equal((h.match(/<button/g)||[]).length,3);
+  A.ok(run(0,0,0).includes('첫 기록 남기기'));
+  const w=run(799,0,0,{in:12,out:0});A.ok(w.includes('<b>12</b>팔로워')&&w.includes('<b>0</b>팔로잉')&&!w.includes('찜한'));A.ok(!run(5,0,0,{in:3}).includes('팔로'),'수를 모르면 자리를 만들지 않는다');
+});
+test('내가 보내고 기다리는 알림은 마이에서만 작게, 상대에게 알리기는 그대로',()=>{
+  const c=fs.readFileSync(path.join(__dirname,'../app/core.js'),'utf8');A.ok(c.includes("n.classList.toggle('mine',!!window.reviewPending)")&&c.includes('id="tellChange"')&&c.includes('상대가 앱에서 확인해야 반영돼요'));
+  A.match(css,/body:not\(:has\(#tb-us\[aria-selected=true\]\)\) main\.wrap>#pendingNote\.pendingChip\.mine/);A.ok(c.includes("if(!window.hcOwnsDevice?.()||draft.author===ME.uid)throw Error('session')"),'보낸 사람이 대신 확인할 수 없다');
 });
 test('연결과 접속은 맨 위에서 빠지고 설정 안에 그대로 있다',()=>{
   const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');A.ok(!hub.includes('연결됨')&&!hub.includes('peerLive'));
