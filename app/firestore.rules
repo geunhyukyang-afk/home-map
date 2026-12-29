@@ -1,4 +1,7 @@
-// 우리터 서버 규칙 · 2026-12-27 21시 20분 판
+// 가보니 서버 규칙 · 2026-12-27 판 → 2026-12-29 보강
+//   · 문의(reports)는 접수 상태(st=wait)와 본인 계정(uid)으로만 만든다 — 남의 문의함에 끼어들거나 처리된 척하지 못한다
+//   · 신고(flags)는 실제로 있는 공개 글(posts)에만 남긴다 — 없는 글로 신고 문서를 만들지 못한다
+//   · 정보통신망법 제44조의2 임시조치: 신고(k=now)와 글 가림(on=0)은 한 묶음에서만 되고, 되돌리기·삭제는 관리자 권한만
 rules_version = '2';
 // 로그인한 사람은 자기 커플의 자료만 읽고 쓸 수 있습니다.
 service cloud.firestore {
@@ -25,7 +28,11 @@ service cloud.firestore {
     }
     // 오류 신고·문의: 보내기만, 관리자만 읽고 처리. 탈퇴 기록은 멈춘 회원도 남긴다.
     match /reports/{r} {
-      allow create: if free() || (me() && request.resource.data.get('ev', '') == 'quit');
+      allow create: if (free() || (me() && request.resource.data.get('ev', '') == 'quit'))
+        // 문의는 내 계정으로만. uid가 없는 기록(이용 신고·광고 노출 등)은 넣은 사람 계정으로 본다.
+        && request.resource.data.get('uid', request.auth.uid) == request.auth.uid
+        // 접수 상태로만 만든다. 답을 달거나 처리한 척하지 못한다.
+        && request.resource.data.get('st', 'wait') == 'wait';
       allow read: if adm() || (has('reports') && resource.data.get('st', '') in ['wait', 'working', 'done']) || (has('numbers') && resource.data.get('ev', '') in ['use', 'quit']);
       allow update: if adm() || (has('reports') && resource.data.get('st', '') in ['wait', 'working', 'done']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'st', 'updatedAt']));
@@ -146,9 +153,11 @@ service cloud.firestore {
       allow delete: if me() && (resource == null || resource.data.uid == request.auth.uid || adm() || !exists(post()));
     }
     // 신고: 보낸 사람이 한 번 남긴다. 관리자와 보낸 본인만 읽는다(본인 화면에서 가리려고).
+    // 지금 있는 공개 글에만 남긴다. k=now는 개인 정보·몸이 드러난 글로, 같은 묶음에서 글을 바로 가린다(44조의2 임시조치).
     match /flags/{id} {
       allow create: if free() && request.resource.data.keys().hasOnly(['by', 'post', 'k', 'why', 'at']) && request.resource.data.k in ['now', 'etc'] && request.resource.data.by == request.auth.uid
-        && id == request.resource.data.post + '_' + request.auth.uid && request.resource.data.why is string && request.resource.data.why.size() <= 200;
+        && id == request.resource.data.post + '_' + request.auth.uid && request.resource.data.why is string && request.resource.data.why.size() <= 200
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.post));
       allow read, delete: if adm() || has('reports');
       allow read: if me() && resource != null && resource.data.by == request.auth.uid;
     }

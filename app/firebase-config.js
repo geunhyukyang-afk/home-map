@@ -9,6 +9,16 @@ window.FIREBASE_CONFIG = {
   appId: "1:460093580833:web:fa0670c91ca0e82d692560"
 };
 
+// 앱 체크(App Check): 자동 스크립트·도배를 막기 위해 접속이 사람에 의한 것인지 확인합니다.
+// 파이어바스 콘솔 → 앱 체크 → 웹 앱을 등록하고 받은 reCAPTCHA 사이트 키(공개 값)를 siteKey에 붙여 넣으면 바로 켜집니다.
+// 비어 있으면 아무것도 하지 않습니다(지금처럼 꺼 둔 상태).
+// 앱 체크를 실제로 강제(enforcement)하기 전에 콘솔 → 앱 체크 → 요청 수(수락·거부)에서 이 앱의 요청이 통과하는지 먼저 확인하세요.
+window.APP_CHECK_CONFIG = {
+  siteKey: "",          // 예: "6Lc..." (reCAPTCHA Enterprise 사이트 키)
+  enterprise: true,     // false이면 reCAPTCHA v3 키를 씁니다
+  debug: false          // true이면 localhost·127.0.0.1에서만 디버그 토큰을 씁니다
+};
+
 // 카카오·네이버 로그인 설정 (셋 다 공개돼도 되는 값입니다. 비밀값은 로그인 서버 설정에만 넣습니다.)
 // 값이 비어 있으면 해당 로그인 단추는 보이지 않습니다.
 window.LOGIN_CONFIG = {
