@@ -120,7 +120,7 @@ test('기록 남기기: 한 개의 작성 화면 — 사진 큰 자리·한 줄�
   A.ok(form.includes('usDateRow') && form.includes('data-us-date'), '다른 날짜에 올리기');
   A.ok(form.includes('rhFoldChoices().filter(f=>f.id!==\'mem\'&&f.id!==\'food\'&&rhKindOf(f.id)===type)'), '유형에 맞는 폴더만');
   // 저장: 시각은 저절로 (at: usWhen), 저장 뒤 폼은 닫힌다
-  A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig?.at&&(!d.date0||(d.date||planToday())===d.date0)?orig.at:usWhen(d),'));
+  A.ok(html.includes('const note={item:d.home?\'apt:\'+d.home.id:\'us\',uid,text,at:orig&&orig.at!=null&&(!d.date0||(d.date||planToday())===d.date0)?orig.at:usWhen(d),'));
   A.ok(html.includes("if(USD===d)USD=null;if(!away){RHEDIT='';RHCOMP=false;RHQUICK=false;"));
   A.ok(html.includes("note.lat!=null?toast('저장했어요',['지도에서 보기','data-rhback']):toast('저장했어요')"), '자리가 없는 기록에는 지도 단추를 띄우지 않는다');
   // 팝업·강요 문구 없음
