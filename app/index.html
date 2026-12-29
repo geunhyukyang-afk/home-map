@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.768.213bf71ed9ea">
+<meta name="hc-release" content="v105.769.6c27a7978c69">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=fetch(s).then(r=>r.ok?r.text():null).catch(()=>null);</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -5298,7 +5298,7 @@ html[data-design] body .usShots button:not(#_){position:relative;display:block;w
 html[data-design] body .usAt:not(#_){display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:8px 0 0;padding:8px 12px;border:0;border-radius:12px;background:#F8F7F6;box-shadow:none;color:#243048;font-size:15px;text-align:left;text-decoration:none}.usAt b{min-width:0;word-break:keep-all}.usAt span{flex:none;max-width:50%;font-size:13px;color:#667085}
 html[data-design] body #p-apt .usLike:not(#_){display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:6px 0 -8px;padding:0 8px 0 0;border:0;background:none;box-shadow:none;color:#667085;font-size:15px;font-weight:600}.usLike span{font-size:18px;line-height:1}
 html[data-design] body #p-apt .usLike[aria-pressed=true]:not(#_){color:#C9431F}.usRow .usGot{margin-top:8px;font-size:15px;color:#667085}.usGot span{color:#C9431F;font-size:15px}
-.usTag span :is(b,small){display:block}}.usTag span{padding:8px 0}}.usTag small{font-size:13px;color:#667085}}
+.usTag span :is(b,small){display:block}.usTag span{padding:8px 0}.usTag small{font-size:13px;color:#667085}
 .usBig{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000}.usBig img{width:100%;height:100%;object-fit:contain}.usBig button{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border:0;border-radius:50%;background:#0008;color:#fff;font-size:18px;line-height:1}
 .bnav .tab.hasNew::before{content:none}
 /* v105.578: 정한 디자인. 글자 32(답)·18(제목)·15(본문)·13(보조), 둥글기 카드 20·단추와 띠 12, 간격 4·8·12·16·24, 채운 단추는 화면에 하나 */
@@ -7125,6 +7125,37 @@ html[data-design] body #p-us #usv .myQuick button small:not(#_):not(#__):not(#__
 /* 캘린더: 제목이 머리에 붙지 않게 위 여백 */
 html[data-design] body #p-cal .cHead:not(#_):not(#__){padding-top:14px}
 </style>
-
+<style>
+/* 사진 칸은 피드와 같은 세로 비율이다. 사진을 누르면 다듬기 창이 열린다. */
+html[data-design] body #p-apt .usG:not(#_):not(#__):not(#___){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 12px}
+html[data-design] body #p-apt .usG .usT:not(#_):not(#__):not(#___){grid-column:auto;aspect-ratio:4/5;border-radius:10px;overflow:hidden}
+html[data-design] body #p-apt .usG.solo:not(#_):not(#__):not(#___){grid-template-columns:3fr 1fr}
+html[data-design] body #p-apt .usG .usAdd:not(#_):not(#__):not(#___){grid-column:auto;aspect-ratio:4/5;height:auto;border-radius:10px;grid-auto-flow:row;gap:2px}
+html[data-design] body #p-apt .usG.solo .usAdd:not(#_):not(#__):not(#___){aspect-ratio:auto}
+html[data-design] body #p-apt .usG .usMoreP:not(#_):not(#__):not(#___){aspect-ratio:4/5;border-radius:10px}
+html[data-design] body .usT.one::after{left:8px;bottom:8px;padding:3px 8px;font-size:12px}
+.usPen{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(20,20,20,.55);pointer-events:none}.usPen svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+/* 사진 다듬기 창 */
+html[data-design] body dialog.usEd:not(#_):not(#__):not(#___){position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#14161B;color:#fff;overflow:hidden;animation:none}
+dialog.usEd[open]{display:flex;flex-direction:column}
+html[data-design] body .usEd header:not(#_):not(#__):not(#___){position:static;flex:none;height:auto;min-height:0;border:0;background:none;box-shadow:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 8px 6px}
+html[data-design] body .usEd h2:not(#_):not(#__):not(#___){margin:0;color:#fff;font-size:16px!important;font-weight:700}
+html[data-design] body .usEd button:not(#_):not(#__):not(#___){min-width:48px;min-height:44px;margin:0;padding:0 12px!important;border:0!important;border-radius:10px;background:none!important;box-shadow:none;color:#D5D8DF!important;font-size:15px!important;font-weight:600}
+html[data-design] body .usEd header button:first-child:not(#_):not(#__):not(#___){justify-self:start}
+html[data-design] body .usEd header button.on:not(#_):not(#__):not(#___){justify-self:end;color:#FF8A70!important;font-weight:700}
+.usEdS{flex:1;min-height:0;display:grid;place-items:center;margin:0 12px;overflow:hidden}.usEdS canvas{display:block;border-radius:4px;touch-action:none;cursor:grab;outline-offset:3px}
+.usEdP{flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;height:148px;padding:8px 16px;box-sizing:border-box}.usEdP[hidden]{display:none}
+.usEdC{display:flex;justify-content:center;gap:4px}
+html[data-design] body .usEd [aria-pressed=true]:not(#_):not(#__):not(#___){background:#2B2F38!important;color:#fff!important}
+html[data-design] body .usEd [data-edq]:not(#_):not(#__):not(#___){display:inline-flex;align-items:center;gap:6px}.usEd [data-edq] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.usEdR{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;min-height:40px;font-size:14px;color:#D5D8DF}
+html[data-design] body .usEdR input[type=range]:not(#_):not(#__):not(#___){width:100%;height:40px;margin:0;padding:0;border:0;background:none;accent-color:#FF6B52}
+.usEdF{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+html[data-design] body .usEdF button:not(#_):not(#__):not(#___){flex:none;display:grid;justify-items:center;gap:4px;width:72px;height:92px;padding:4px!important;font-size:13px!important}.usEdF canvas{display:block;width:64px;height:64px;border-radius:8px}
+.usEdA{flex:none;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;color:#D5D8DF}.usEdA input{width:20px;height:20px;margin:0;accent-color:#FF6B52}
+.usEd nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:0 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #262A33}
+html[data-design] body .usEd nav [aria-selected=true]:not(#_):not(#__):not(#___){color:#fff!important;box-shadow:inset 0 2px 0 #FF6B52;border-radius:0}
+.usEd[aria-busy=true] :is(.usEdS,.usEdP,nav){opacity:.5;pointer-events:none}
+</style>
 </body>
 </html>
