@@ -58,13 +58,13 @@ jobs:
               CODE=$(curl -sS -m 20 -o /tmp/a.json -w '%{http_code}' "$URL/$way?from=127.0374,37.5444&to=127.0561,37.5445" -H 'Origin: https://geunhyukyang-afk.github.io' || true)
               [ "$CODE" = 200 ] && break; sleep 10
             done
-            case "$way" in er*) jq -r '.list[:6][]|[.id,.n,(.a|split(" ")[:3]|join(" ")|@uri)]|@tsv' /tmp/l.json | while IFS=$'\t' read -r ID NM AD; do echo "bed $NM $(curl -sS -m 25 "$URL/bed?id=$ID&a=$AD" -H 'Origin: https://geunhyukyang-afk.github.io' || true)"; done;; esac
             echo "$way $CODE $(jq -c '[.status,(.routes|length?),.route.properties.totalTime?]' /tmp/a.json 2>/dev/null || true)"
             [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
           done
           # 새 자료가 열려 있는지만 적는다. 신청 전이어도 멈추지 않는다.
           for way in on 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.62420,127.15085' 'bus?at=37.60242,127.14422' 'er?at=37.65,127.24' 'ph?at=37.65,127.24' 'pk?g=41360' 'pk?g=11680' 'pk?g=41310' air 'cr?g=41360'; do
             CODE=$(curl -sS -m 40 -D /tmp/l.h -o /tmp/l.json -w '%{http_code} %{time_total}' "$URL/$way" -H 'Origin: https://geunhyukyang-afk.github.io' || true); N=260; case "$way" in pk*) N=700;; cr*) jq -r '[.list[].n]|join(", ")' /tmp/l.json | head -c 2500;; esac
+            case "$way" in er*) jq -r '.list[:6][]|[.id,.n,(.a|split(" ")[:3]|map(select(test("^[가-힣]+$")))|join(" ")|@uri)]|@tsv' /tmp/l.json | while IFS=$'\t' read -r ID NM AD; do echo "bed $NM $(curl -sS -m 25 "$URL/bed?id=$ID&a=$AD" -H 'Origin: https://geunhyukyang-afk.github.io' || true)"; done;; esac
             echo "$way $CODE $(grep -i '^x-why' /tmp/l.h | tr -d '\r\n') $(head -c $N /tmp/l.json 2>/dev/null)"; : > /tmp/l.json; : > /tmp/l.h
           done
           echo "공개돼도 되는 주소: $URL"
