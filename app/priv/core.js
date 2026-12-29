@@ -4240,7 +4240,7 @@ function showAll(){
  // 하고 싶은 일로 묶는다. 이름만으로 모를 수 있으니 한 줄 설명을 붙인다.
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='lease'?'data-lease':id==='tax'?'data-tax="{}"':id==='rent'?'data-rentgo="find"':id==='deed'?'data-deed="{}"':id==='words'?'data-words':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  // 머리의 메뉴에 있던 것(내 사진, 함께 볼 사람, 내 정보, 관리자)도 여기 한곳에 모은다. 누르면 원래 단추를 대신 누른다.
- menuFit();const M=[...$('mnu').querySelectorAll('button')].filter(b=>b.id&&!b.hidden&&b.style.display!=='none'),ICO={brandEdit:'person',cplm:'person',accountSettings:'grid'},mineAll=M.length?'<h3>내 정보</h3>'+M.map(b=>'<button type="button" class="mineRow" data-mnu="'+b.id+'">'+hubIcon(ICO[b.id]||'grid')+'<span><b>'+esc((b.querySelector('span')||b).textContent.trim())+'</b></span></button>').join(''):'';
+ menuFit();const M=[...$('mnu').querySelectorAll('button')].filter(b=>b.id&&!b.hidden&&b.style.display!=='none'),ICO={brandEdit:'person',cplm:'person',accountSettings:'grid'},mnuName=b=>{const t=(b.querySelector('span')||b).textContent.trim();return /[가-힣]/.test(t)?t:b.getAttribute('aria-label')||b.textContent.replace(/^[^가-힣]+/,'').trim()},mineAll=M.length?'<h3>내 정보</h3>'+M.filter(b=>/[가-힣]/.test(mnuName(b))).map(b=>'<button type="button" class="mineRow" data-mnu="'+b.id+'">'+hubIcon(ICO[b.id]||'grid')+'<span><b>'+esc(mnuName(b))+'</b></span></button>').join(''):'';
  mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+mineAll+
  part('데이트',[['heart','하루 코스 보기','day'],['person',pairOn()?'둘의 중간 동네':'중간 동네 찾기','mid'],['route','지도에서 맛집 찾기','near'],['heart','찜한 가게','loves'],['date','달력','calendar']])+
  part('돈',[['calc','대출 계산','calc'],['date','집을 산 뒤 매달 남는 돈','plan'],window.openTax?['calc','세금 계산','tax']:null,['home','받을 수 있는 혜택','ben']])+
@@ -5180,7 +5180,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.775';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.776';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14270,7 +14270,7 @@ function rhShareRecord(c){
   d.innerHTML='<div class="rhShareBox"><h2>공유할 내용</h2>'+
   (pics.length&&canPic?'<div class="fpPick" role="group" aria-label="보낼 사진">'+pics.map((id,i)=>'<button type="button" data-sdp="'+id+'" aria-pressed="'+on.has(id)+'" aria-label="사진 '+(i+1)+'"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+id+'"><i aria-hidden="true">✓</i></button>').join('')+'</div>':'')+
   (text?tog('text','적은 글',text):'')+(name||url?tog('spot','장소',[name,area].filter(Boolean).join(' · ')||'링크'):'')+
-  '<p class="rhShareLead">선택한 것만 공유돼요. 기록은 그대로 '+(openV()&&window.OpenFeed.state(c,me,window.hcOpen.members(),OPENDAY)==='open'?'전체 공개예요.':(pairOn()?'둘만':'나만')+' 볼 수 있어요.')+'</p>'+
+  '<p class="rhShareLead">'+(any?'':'<b>보낼 것을 켜 주세요.</b> ')+'선택한 것만 공유돼요. 기록은 그대로 '+(openV()&&window.OpenFeed.state(c,me,window.hcOpen.members(),OPENDAY)==='open'?'전체 공개예요.':(pairOn()?'둘만':'나만')+' 볼 수 있어요.')+'</p>'+
   '<div class="rhShareActs"><button type="button" data-shcancel>취소</button><button type="button" class="pri" data-shgo'+(any?'':' disabled')+'>보내기</button></div></div>';
   const p=d.querySelector('.fpPick');if(p)p.scrollLeft=y};
  draw();document.body.append(d);d.showModal();
@@ -15797,7 +15797,7 @@ function doorsHome(recent,bar,search,note){
  const kind=firstRun()?'buy':homeKind(),mate=firstRun()?'':mateHTML();
  if(kind!=='buy'){
   // 조건을 넣기 전에는 매매처럼 실제 계약을 먼저 보이고 그 아래에서 조건을 묻는다. 조건을 넣은 뒤에는 할 일과 맞는 곳이 먼저다.
-  const top=window.X_rentHome?.(kind)||'',hot=window.X_rentHot?.(kind,estArea())||'',first=rentGuideJob(kind).i===0,cold=!top&&!!hot&&first,way=top&&first?'':rentGuideHTML(kind);
+  const top=window.X_rentHome?.(kind)||'',hot=window.X_rentHot?.(kind,rentSd())||'',first=rentGuideJob(kind).i===0,cold=!top&&!!hot&&first,way=top&&first?'':rentGuideHTML(kind);
   return '<section id="firstHome" class="twoDoors">'+kindBar()+mate+(window.X_rentNews?.(kind)||'')+(window.X_rentPicked?.(kind)||'')+(cold?'':way)+leaseRow(1)+search+top+hot+(cold?way:'')+leaseRow()+window.hcPlacement('main')+(top||hot?'':'<p class="hcnote">국토교통부에 신고된 계약에서 찾아요.</p>')+'</section>'
  }
  // 예산과 지역을 고르기 전에는 할 일을 맨 위에, 고른 뒤에는 추천 아래 한 줄로 둔다.
@@ -17434,6 +17434,8 @@ function hMiniHomes(){
 function hSgAt(ll){try{let best=null,m=1e12;if(typeof NAT==='undefined'||!NAT||!NAT.d)return null;for(const v of Object.values(NAT.d))for(const g of Object.values(v.sg||{})){const x=[+g[2],+g[3]];if(!ridePoint(x))continue;const d=crowKm(ll,x);if(d<m){m=d;best=String(g[0]||'')}}return best}catch(e){return null}}
 // 추천 집이 아직 없으면 바로 아래 목록의 실거래를 찍는다. 신고 자료에는 단지 자리가 없어 시군구 가운데에 두고, 이름도 시군구로 적는다.
 function hMiniSales(){
+ const Q=homeKind()!=='buy'&&window.X_rentPins?.();
+ if(Q&&NAT?.d)return Q.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.name,pt:r.pt,sale:1,rent:1,cap:(Q.at==='전국'?'전국':rankAreaName(Q.at))+' '+Q.kind}:null}).filter(Boolean);
  const S=HSALE;if(!S?.L.length||!document.querySelector('#p-apt [data-rank-box="home"]')||!NAT?.d)return [];
  return S.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)&&r.p?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.n,pt:kr(r.p),sale:1}:null}).filter(Boolean)
 }
@@ -17460,7 +17462,10 @@ function hMiniNear(S){
 }
 // 작은 지도에 찍을 곳: 추천 집은 목록과 같은 번호와 값으로, 없으면 보던 동네의 단지로, 그것도 없으면 목록의 실거래로.
 const hMiniPins=()=>{const H=hMiniHomes().slice(0,6);if(!H.length){const S=hNearSpot(),P=S&&hMiniNear(S);return S?P?.length?Object.assign(P,{spot:S}):P?hMiniSales():Object.assign([],{spot:S,wait:1}):hMiniSales()}return H.map((a,i)=>{let P=0;try{P=aClass(a).P}catch(e){}return {id:a.id,ll:a.ll,no:i+1,name:a.n,say:a.n,pt:P>0?kr(P):''}})};
-function hMiniTap(p){if(p.near){p.b?.classList.add('busy');rankOpen({dataset:{rankOpen:p.id,rankSg:p.sg,rankSize:String(p.ar||''),rankOf:'apt'}}).finally(()=>p.b?.classList.remove('busy'));return}const b=document.querySelector(p.sale?'#p-apt [data-rank-box="home"] [data-rank-open="'+CSS.escape(p.id)+'"]':'#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]');if(b)b.click()}
+// 지역을 고르지 않았으면 전국 대신 데이트에서 보던 동네의 시도부터 보인다.
+const rentSd=()=>{const s=estArea();if(s)return s;try{const h=dCenter(),g=h?.ll&&NAT?.d&&Object.entries(NAT.d).flatMap(([sd,v])=>Object.values(v.sg||{}).map(x=>({sd,km:crowKm(h.ll,[+x[2],+x[3]])}))).filter(x=>x.km>=0).sort((a,b)=>a.km-b.km)[0];return g?.km<30?g.sd:''}catch{return ''}};
+window.X_hMiniRe=()=>{if($('hMapMini'))hMiniMount()};
+function hMiniTap(p){if(p.rent){document.querySelector('#p-apt [data-rentone="'+CSS.escape(p.id)+'"]')?.click();return}if(p.near){p.b?.classList.add('busy');rankOpen({dataset:{rankOpen:p.id,rankSg:p.sg,rankSize:String(p.ar||''),rankOf:'apt'}}).finally(()=>p.b?.classList.remove('busy'));return}const b=document.querySelector(p.sale?'#p-apt [data-rank-box="home"] [data-rank-open="'+CSS.escape(p.id)+'"]':'#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]');if(b)b.click()}
 function hMiniPack(){
  const M=HMINI;if(!M?.el.isConnected)return;
  try{const pr=M.map.getProjection(),W=M.el.clientWidth,P=M.pins.filter(p=>p.b),K=pinPack(P.map((p,i)=>{const q=pr.containerPointFromCoords(p.at);return {x:q.x,y:q.y,w:pinW(p.b),big:!!p.no,first:!i}}),W,0);P.forEach((p,i)=>{pinShape(p.b,K[i]);p.o.setZIndex(K[i].m==='tg'?40-i:p.no?20:6)})}catch(e){}
@@ -17503,7 +17508,7 @@ function hMiniMount(){
     HMINI.pins=[...(here?[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})}]:[]),...pins.map(p=>{
      const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
      b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
-     const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
+     const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
     // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
     // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
     if(pins.length){
@@ -17516,7 +17521,7 @@ function hMiniMount(){
     }else{m.setCenter(cl);m.setLevel(near?5:7)}
    }
    const capb=card.querySelector('.dMapCap b'),sub=card.querySelector('.hMapSub');
-   if(capb){const txt=near?near.name+' 실거래 지도':(sale&&HSALE.at!=='전국'?rankAreaName(HSALE.at):sale?'전국 실거래':hMapTitle())+' 지도';if(capb.textContent!==txt)capb.textContent=txt}
+   if(capb){const txt=near?near.name+' 실거래 지도':(pins[0]?.cap?pins[0].cap:sale&&HSALE.at!=='전국'?rankAreaName(HSALE.at):sale?'전국 실거래':hMapTitle())+' 지도';if(capb.textContent!==txt)capb.textContent=txt}
    const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML=near?'단지마다 가장 최근 실거래 · 국토교통부'+(NAT.upd?' '+day4(NAT.upd):''):'핀은 시군구 자리예요. 누르면 그 집이 열려요.'}
    hMiniPack();hMiniOut()
   }catch(e){card.hidden=true}
