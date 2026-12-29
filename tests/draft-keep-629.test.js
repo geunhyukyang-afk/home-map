@@ -11,7 +11,7 @@ test('사진 한 장을 못 읽어도 나머지 글과 사진은 살린다',()=>
   A.deepEqual(K.unpack(p,n=>n===2?'그림':undefined),{text:'글',pics:['그림'],ids:new Map([['그림','b']])});
 });
 test('저장하면 지우고, 연결이 바뀌면 먼저 담고, 공간이 달라지면 옛 사진 번호를 버린다',()=>{
-  for(const x of ["usDrop(d);if(USD===d)USD=null;","usStow();usCache.clear();USD=USN=null","if(r.space!==usSpace()){delete o.ids;delete o.up;"])A.ok(html.includes(x),x);
+  for(const x of ["usDrop(d);if(USSHIP===d)usShipDraw();if(USD===d)USD=null;","usStow();usCache.clear();USD=USN=null","if(r.space!==usSpace()){delete o.ids;delete o.up;"])A.ok(html.includes(x),x);
   A.ok(html.includes('<script src="draft-keep.js"></script>')&&read('sw.js').includes("'draft-keep.js'"));
 });
 test('이 휴대전화에 못 담으면 그대로 있다고 하지 않고, 다시 담으면 된다',async()=>{

@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.769';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.770';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12931,7 +12931,7 @@ document.addEventListener('toggle',e=>{const c=e.target.classList;if(!e.target.i
 })();
 // 사진첩은 쓰는 화면의 사진 칸을 누른 때만 연다. 로그인 전이면 안내한다.
 document.addEventListener('click',e=>{if(!window.hcGuest?.()||!e.target.matches?.('#usFile,[data-cpf]'))return;e.preventDefault();toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login'])},true);
-const usBusy=(d,t)=>{d.busy=t;usKeep(d);const b=document.querySelector('#usf .usGo');if(b&&USD===d)b.textContent=t};
+const usBusy=(d,t)=>{d.busy=t;usKeep(d);const b=document.querySelector('#usf .usGo');if(b&&USD===d)b.textContent=t;if(USSHIP===d)usShipDraw()};
 const usDraw=focus=>{if(USD){USD.touched=true;usKeep(USD)}const f=$('usf');if(!f)return;f.outerHTML=usForm();if(focus)$(focus)?.focus({preventScroll:true})};
 // 하트는 기록에 like:{사람:누른 때}로 붙는다. 0이면 거둔 것이다. 지금 연결된 두 사람의 것만 센다.
 const usLikes=c=>Object.entries(c.like&&typeof c.like==='object'?c.like:{}).filter(([u,t])=>t>0&&u!==c.uid&&(u===me||window.hcPairMember?.(u)));
@@ -14363,6 +14363,46 @@ document.addEventListener('change',async e=>{
  if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');
  if(USD===d)usDraw()
 });
+// 사진 크게 보기: 옆으로 넘기고, 두 번 두드리거나 두 손가락으로 키우고, 아래로 쓸어내리면 닫는다.
+function usBig(L,at){
+ const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');
+ g.innerHTML='<div class="usBigRow">'+L.map((k,i)=>'<div><img alt="기록 사진 '+(i+1)+'" draggable="false" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>'+(L.length>1?'<span class="usBigN" aria-live="polite">'+(at+1)+'/'+L.length+'</span>':'')+'<button type="button" aria-label="닫기">×</button>';
+ g.onclose=()=>g.remove();document.body.append(g);g.showModal();
+ const w=g.querySelector('.usBigRow'),n=g.querySelector('.usBigN'),cur=()=>w.children[Math.round(w.scrollLeft/(w.clientWidth||1))]?.firstElementChild;w.scrollLeft=w.clientWidth*at;
+ let Z={s:1,x:0,y:0},T=null,last=null;
+ const put=(im,ease)=>{im.style.transition=ease?'transform .2s ease-out':'none';im.style.transform=Z.s===1&&!Z.x&&!Z.y?'':'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';g.classList.toggle('zoom',Z.s>1.01)};
+ const hold=im=>{const mx=Math.max(0,(im.clientWidth*Z.s-w.clientWidth)/2),my=Math.max(0,(im.clientHeight*Z.s-w.clientHeight)/2);Z.x=Math.min(mx,Math.max(-mx,Z.x));Z.y=Math.min(my,Math.max(-my,Z.y))};
+ const to=(im,s,cx,cy,ease)=>{const q=Math.min(5,Math.max(1,s)),k=q/Z.s,ox=cx-w.clientWidth/2,oy=cy-w.clientHeight/2;Z={s:q,x:ox-(ox-Z.x)*k,y:oy-(oy-Z.y)*k};if(q===1)Z.x=Z.y=0;hold(im);put(im,ease)};
+ const twice=(x,y)=>{const im=cur();if(im)to(im,Z.s>1.01?1:2.5,x,y,true)};
+ w.addEventListener('scroll',()=>{if(n)n.textContent=Math.min(L.length,Math.round(w.scrollLeft/(w.clientWidth||1))+1)+'/'+L.length},{passive:true});
+ g.addEventListener('touchstart',e=>{const t=e.touches,im=cur();if(!im||e.target.closest('button'))return;if(t.length===2)T={im,two:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)};else if(t.length===1)T={im,x:t[0].clientX,y:t[0].clientY,sx:t[0].clientX,sy:t[0].clientY,way:''}},{passive:true});
+ g.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches;
+  if(t.length===2){e.preventDefault();const q=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);if(T.two)to(T.im,Z.s*q/T.two,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);T.two=q;return}
+  if(T.two)return;const x=t[0].clientX,y=t[0].clientY;
+  if(Z.s>1.01){e.preventDefault();Z.x+=x-T.x;Z.y+=y-T.y;hold(T.im);put(T.im);T.x=x;T.y=y;T.way='move';return}
+  const dx=x-T.sx,dy=y-T.sy;if(!T.way&&Math.hypot(dx,dy)>8)T.way=dy>Math.abs(dx)*1.3?'down':'side';
+  if(T.way==='down'){e.preventDefault();w.style.transform='translateY('+Math.max(0,dy)+'px) scale('+Math.max(.86,1-dy/1600)+')';g.style.background='rgba(0,0,0,'+Math.max(.25,1-dy/420)+')';T.dy=dy}},{passive:false});
+ const up=e=>{if(!T)return;const t=T;if(e.touches.length){T=e.touches.length===1&&Z.s>1.01?{im:t.im,x:e.touches[0].clientX,y:e.touches[0].clientY,way:'move'}:t;return}T=null;
+  if(t.way==='down'){if(t.dy>110){g.close();return}w.style.transition='transform .2s ease-out';w.style.transform='';g.style.background='';setTimeout(()=>{w.style.transition=''},220);return}
+  if(t.two||t.way){last=null;return}
+  const now=e.timeStamp;if(last&&now-last.t<300&&Math.hypot(t.x-last.x,t.y-last.y)<40){last=null;e.preventDefault();twice(t.x,t.y)}else last={t:now,x:t.x,y:t.y}};
+ g.addEventListener('touchend',up,{passive:false});g.addEventListener('touchcancel',up);
+ g.ondblclick=e=>{if(!e.target.closest('button'))twice(e.clientX,e.clientY)};
+ g.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();w.scrollBy({left:k*w.clientWidth,behavior:'smooth'})}};
+ g.onclick=e=>{if(e.target.closest('button'))g.close()}
+}
+// ── 올리는 동안: 새 기록은 바로 기록 화면으로 돌아가고, 아래에 작은 줄로 알린다. 못 올리면 그 줄에서 다시 올린다. ──
+let USSHIP=null;
+function usShipDraw(){
+ let n=$('usShip');const d=USSHIP;if(!d||d.done||d.uid!==me||!d.busy&&!d.err){n?.remove();USSHIP=null;return}
+ if(!n){n=document.createElement('div');n.id='usShip';n.setAttribute('role','status');document.body.append(n)}
+ const nav=document.querySelector('.bnav')?.getBoundingClientRect(),pic=usSeq(d).find(x=>x.startsWith('data:'));n.style.bottom=(nav&&nav.height&&nav.top<innerHeight?innerHeight-nav.top:0)+10+'px';
+ n.className=d.busy?'':'bad';n.innerHTML=(pic?'<img alt="" src="'+pic+'">':'')+'<span><b>'+(d.busy?'올리는 중':'올리지 못했어요')+'</b>'+(d.busy?d.pics.length>1?'<small>사진 '+d.pics.length+'장</small>':'':'<small>사진과 글은 그대로 있어요</small>')+'</span>'+(d.busy?'<i aria-hidden="true"></i>':'<button type="button" data-usship="open">열기</button><button type="button" class="on" data-usship="again">다시 올리기</button>')
+}
+document.addEventListener('click',e=>{const k=e.target.closest?.('[data-usship]')?.dataset.usship,d=USSHIP;if(!k||!d||d.busy)return;
+ if(RHEDIT||USD!==d&&usFull(USD)){toast('쓰던 기록을 먼저 마쳐 주세요.');return}
+ USD=d;if(k==='again'){usSend(null);return}
+ USSHIP=null;usShipDraw();RHOPEN=false;openRhRec();RHCOMP=true;renderApt()});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-us-find],[data-us-lk],[data-us-home],[data-us-place],[data-us-drop],[data-us-more],[data-us-open],[data-us-like],[data-shot]');if(!b)return;
  if(b.dataset.usLike){const c=comments.find(x=>x.id===b.dataset.usLike),store=db,uid=me;if(!c||b.disabled||!usCan())return;
@@ -14373,9 +14413,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.shot){const id=b.dataset.shot;
   {const im=b.querySelector('img');if(!usCache.has(id)&&/^data:image\/jpeg/.test(im?.src||''))usCache.set(id,im.src)}
   if(!usCache.has(id)){b.classList.remove('miss');usLoad(b.querySelector('img'));return}
-  const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');const own=comments.find(c=>usPics(c).includes(id)),L=b.closest('#usG')?usSeq(usDraft()).filter(x=>!x.startsWith('data:')):own?usPics(own):[id];
-  g.innerHTML='<button type="button" aria-label="닫기">×</button><div class="usBigRow">'+L.map(k=>'<div><img alt="기록 사진" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>';
-  g.onclick=()=>g.close();g.onclose=()=>g.remove();document.body.append(g);g.showModal();const w=g.querySelector('.usBigRow');w.scrollLeft=w.clientWidth*L.indexOf(id);return}
+  const own=comments.find(c=>usPics(c).includes(id)),L=b.closest('#usG')?usSeq(usDraft()).filter(x=>!x.startsWith('data:')):own?usPics(own):[id];usBig(L,L.indexOf(id));return}
  if(b.hasAttribute('data-us-more')){const y=scrollY;usMore+=20;renderApt();scrollTo(0,y);return}
  // 아직 받지 않은 지역의 집이면 그 지역을 받은 뒤 연다.
  if(b.dataset.usOpen){const c=comments.find(x=>x.id===b.dataset.usOpen),f=c&&usFile(c.hs);if(f==null)return;b.disabled=true;
@@ -14400,15 +14438,18 @@ document.addEventListener('submit',async e=>{
   const f=RH.newFolder?RH.newFolder(name,color,kind,RHCUSTOM):null;
   if(!f){toast(name?'같은 이름의 폴더가 있어요.':'폴더 이름을 적어 주세요.');F.name.focus();return}
   RHCUSTOM=RHCUSTOM.concat([f]);rhSaveFolders();RHNEWF=false;renderApt();toast('폴더를 만들었어요');return}
- if(e.target.id!=='usf')return;e.preventDefault();
+ if(e.target.id!=='usf')return;e.preventDefault();usSend(e.target)
+});
+async function usSend(form){
  const d=usDraft(),scope=db,uid=me,text=d.text.trim(),alias=d.alias.trim(),kwNew=RH.cleanMyKw(String(d.kwText||'').replace(/^[#\s]+/,'')),kw=RH.kwList({kw:[...(d.kw||[]),kwNew].filter(Boolean)});if(d.busy)return;if(kwNew&&!RHMYKW.includes(kwNew)){RHMYKW=RH.addMyKw(RHMYKW,kwNew,[]).list;rhSaveKw()}
  const orig=RHEDIT?rhRec(RHEDIT):null;
  // 별점·한눈 키워드 칩만으로도 저장할 수 있다. 정말 아무것도 없을 때만 한 줄 칸으로 데려간다.
- if(!text&&!d.pics.length&&!d.place&&!d.home&&!d.lk&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)&&!d.nw){e.target.querySelector('textarea').focus();return}
+ if(!text&&!d.pics.length&&!d.place&&!d.home&&!d.lk&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)&&!d.nw){form?.querySelector('textarea')?.focus();return}
  // 번호 없는 카카오 링크는 저장할 수 있는 값이 없어, 직접 적은 이름이 있어야 다시 알아볼 수 있다.
  if(d.place&&d.place.ps==='kakao'&&!d.place.kept&&!/^\d{3,15}$/.test(String(d.place.id||''))&&!alias){d.err='장소 이름을 적어 주세요.';usDraw('usAlias');document.getElementById('usAlias')?.scrollIntoView({block:'start'});return}
  // 다시 눌러도 같은 기록이 두 번 생기지 않게 번호를 그대로 쓴다.
- d.id=RHEDIT||d.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);d.err='';d.busy='저장 중';document.activeElement?.blur();usDraw();
+ d.id=RHEDIT||d.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);d.err='';d.busy='저장 중';document.activeElement?.blur();
+ if(!orig&&navigator.onLine!==false&&(!form||form.classList.contains('usFull'))){USSHIP=d;if(form){RHCOMP=false;RHEDIT='';renderApt();scrollTo(0,0)}usShipDraw()}else usDraw();
  try{
   if(!usCan()||navigator.onLine===false)throw Error('offline');
   const stamp=Date.now().toString(36);
@@ -14441,12 +14482,12 @@ document.addEventListener('submit',async e=>{
   if(orig)for(const x of RH.picsOf(orig))if(!order.includes(x))scope.doc('pics/'+x).delete().catch(()=>{});
   try{rhWeatherEnsure([RH.kstDate(note.at)],p&&Array.isArray(p.ll)?p.ll:null)}catch{}
   if(d.open&&openV()&&uid===me&&scope===db){if(window.OpenFeed.openable(note))setTimeout(()=>openV()?.agree({...note,id:d.id}),0);else setTimeout(()=>toast('사진이나 점수가 있어야 전체 공개할 수 있어요'),0)}
-  usDrop(d);if(USD===d)USD=null;RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine';
-  if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('저장했어요'):rhNearOn()?toast('저장했어요',['기록 보기','data-mygo="feed"']):note.lat!=null?toast('저장했어요',['지도에서 보기','data-rhback']):toast('저장했어요');if(tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
+  const away=USSHIP===d&&(RHEDIT||RHCOMP&&USD!==d);usDrop(d);if(USSHIP===d)usShipDraw();if(USD===d)USD=null;if(!away){RHEDIT='';RHCOMP=false;RHQUICK=false;RHTY='';RHSH='mid';RHMODE='mine'}
+  if(uid===me&&scope===db){rhSaved(note)&&!note.place&&note.lat==null?toast('저장했어요'):rhNearOn()?toast('저장했어요',['기록 보기','data-mygo="feed"']):note.lat!=null?toast('저장했어요',['지도에서 보기','data-rhback']):toast('저장했어요');if(!away&&tab==='apt'&&(AVW==='talk'||rhNearOn()))renderApt()}
  }catch(x){
-  d.busy='';d.err=x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열면 쓰던 그대로 이어져요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USD===d)usDraw()
+  d.busy='';d.err=x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열면 쓰던 그대로 이어져요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 쓴 글과 사진은 여기 그대로 있으니 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';if(USSHIP===d)usShipDraw();if(USD===d)usDraw()
  }
-});
+}
 // ── v105.579 기록 허브 조작 ──
 document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-rhseg],[data-rhcomp],[data-rhcomp2],[data-rhview],[data-rhsheet],[data-rhpin],[data-rhpinclose],[data-rhcard],[data-rhshare],[data-rhcopy],[data-rhsavepin],[data-rhpic],[data-rhcal],[data-rhday],[data-rhsearch],[data-rhkw],[data-rhfold],[data-rhclear],[data-rharea],[data-rhguide],[data-rhcheckin],[data-rhchecknear],[data-rhlink],[data-rhrt],[data-rhrv],[data-rhfd],[data-rhopen],[data-rhedit],[data-rhmap],[data-rhmappins],[data-rhmapfold],[data-rhnewf],[data-rhbadge],[data-rhdx],[data-rhcardx],[data-rhcancel],[data-rhvis],[data-rhqkw],[data-rhopenrec],[data-rhback],[data-rhfeedopen],[data-mapnear],[data-rhtype],[data-rhkwopen],[data-rhkwadd],[data-rhkwdel],[data-rhad],[data-rhsave],[data-rhsavepin2]');if(!t)return;
