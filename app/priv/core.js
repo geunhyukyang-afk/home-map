@@ -5229,7 +5229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.809';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.810';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13036,11 +13036,14 @@ const usShots=c=>{const L=usPics(c);return L.length?'<div class="usShots" data-n
 const usPlace=c=>/^\d{3,15}$/.test(c.place||'')?'<a class="usAt" href="https://place.map.kakao.com/'+c.place+'" target="_blank" rel="noopener noreferrer"><b>'+escT(c.alias||'지도에서 고른 곳')+'</b><span>카카오맵 ↗</span></a>':'';
 // 사진은 화면에 들어올 때 한 장씩만 받는다.
 const usSee=window.IntersectionObserver?new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){usSee.unobserve(e.target);usLoad(e.target)}},{rootMargin:'300px'}):null;
+async function usFetch(id,store=db){
+ const d=await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
+ if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;return d
+}
 async function usLoad(img){
  const box=img.closest('[data-shot]')||img,id=box.dataset.shot||img.dataset.shotid,store=db;if(!id||!store)return;
  try{
-  const d=await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
-  if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
+  const d=await usFetch(id,store);
   if(store!==db)return;
   usCache.set(id,d);for(const x of document.querySelectorAll('[data-shot="'+id+'"] img,img[data-shotid="'+id+'"]')){x.onload=null;x.src=d}
  }catch{if(box.isConnected){box.classList.add('miss');box.setAttribute('aria-label','사진을 불러오지 못했어요. 눌러서 다시 받기')}}
@@ -13422,11 +13425,11 @@ function fpSheet(label,html){
 function rhMenu(){
  const v=rhShow()||'note',seg=(k,t)=>'<button type="button" data-rhview="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>',row=(a,t)=>'<button type="button" class="fpRowB" '+a+'>'+t+'</button>';
  fpSheet('찾기와 보기','<div class="fpSeg" role="group" aria-label="보기">'+seg('note','크게 보기')+seg('feed','모아 보기')+'</div>'+
-  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
+  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+(rhOf().some(c=>phOf(c).length)?row('data-phall','사진 여러 장 내려받기'):'')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
 }
 function rhPostMenu(id){
  const c=rhRec(id);if(!c)return;const own=me&&c.uid===me,row=(a,t,k='')=>'<button type="button" class="fpRowB'+k+'" '+a+'="'+esc(c.id)+'">'+t+'</button>';
- fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
+ fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+(phOf(c).length?row('data-phrec','사진 내려받기'):'')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
 }
 function rhWhoMenu(id){
  const c=rhRec(id);if(!c)return;const on=rhOpenState(c)==='open',row=(k,t,x,cur)=>'<button type="button" class="fpRowB fpWhoB" '+(cur?'':'data-of="'+k+'" data-id="'+esc(id)+'"')+' aria-pressed="'+cur+'"><b>'+t+'</b><small>'+x+'</small></button>';
@@ -14928,10 +14931,81 @@ document.addEventListener('change',async e=>{
  if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');
  if(USD===d)usDraw()
 });
+// ── 사진 저장: 내가 올린 사진과 이어진 상대가 올린 사진만 휴대전화에 받는다. 다른 사람이 공개한 사진에는 단추를 두지 않는다. ──
+// 아이폰은 나누기 창의 "이미지 저장"이 사진첩으로 가는 길이고, 안드로이드와 컴퓨터는 바로 내려받는다.
+const phIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const phOwn=id=>{const c=comments.find(c=>usPics(c).includes(id));return c&&(c.uid===me||window.hcPairMember?.(c.uid))?c:null};
+// 올릴 때 다시 그려 위치 정보가 빠지지만, 받을 때도 사진 속 촬영 정보 칸을 한 번 더 덜어 낸다.
+function phClean(u){
+ if(u[0]!==255||u[1]!==216)return u;const keep=[u.subarray(0,2)];let i=2;
+ while(i+4<=u.length&&u[i]===255&&u[i+1]!==218){const n=2+(u[i+2]<<8|u[i+3]),m=u[i+1];if(n<4||i+n>u.length)return u;if(m!==225&&m!==237)keep.push(u.subarray(i,i+n));i+=n}
+ keep.push(u.subarray(i));const out=new Uint8Array(keep.reduce((a,k)=>a+k.length,0));let o=0;for(const k of keep){out.set(k,o);o+=k.length}return out
+}
+function phFiles(ids){
+ const seen=new Map();return ids.map(id=>{const c=phOwn(id),day=c&&!RH.undated(c)?RH.kstDate(c.at):'',n=(seen.get(day)||0)+1;seen.set(day,n);
+  const b=atob(usCache.get(id).split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+  return new File([phClean(u)],'가보니_'+(day?day+'_':'사진_')+n+'.jpg',{type:'image/jpeg',lastModified:day?+c.at:Date.now()})})
+}
+// 저장 창을 여는 일은 손을 댄 바로 그때 해야 해서, 사진은 미리 받아 둔 것만 넘긴다. 결과: ok, cancel, hold(길게 눌러 저장), fail
+async function phPut(F){
+ if(phIOS()){
+  if(!navigator.canShare?.({files:F}))return 'hold';
+  try{await navigator.share({files:F});return 'ok'}catch(e){return e?.name==='AbortError'?'cancel':'fail'}
+ }
+ for(let i=0;i<F.length;i++){const l=document.createElement('a'),u=URL.createObjectURL(F[i]);l.href=u;l.download=F[i].name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);if(i<F.length-1)await new Promise(r=>setTimeout(r,180))}
+ return 'ok'
+}
+function phHold(ids){
+ const d=document.createElement('dialog');d.className='rhShareDlg phDlg';d.setAttribute('aria-label','사진 내려받기');
+ d.innerHTML='<div class="rhShareBox"><h2>길게 눌러 저장하세요</h2><p class="phSay">이 기기에서는 바로 저장되지 않아요. 사진을 길게 누른 뒤 저장을 고르세요.</p><div class="phHold">'+ids.map(id=>'<img alt="저장할 사진" src="'+usCache.get(id)+'">').join('')+'</div><div class="rhShareActs"><button type="button" class="pri" data-phx>닫기</button></div></div>';
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-phx]'))d.close()});d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+}
+const PHIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg>';
+const PHSAY='앱에 올릴 때 줄인 사진이에요. 원본 크기는 아니에요.';
+async function phOne(id){
+ if(!phOwn(id))return;if(!usCache.has(id)){toast('사진을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
+ const r=await phPut(phFiles([id]));if(r==='hold')phHold([id]);else if(r==='ok')toast(phIOS()?'사진첩에서 확인해 주세요':'사진을 내려받았어요');else if(r==='fail')toast('내려받지 못했어요. 다시 눌러 주세요.')
+}
+// 여러 장 고르기. 고르는 즉시 뒤에서 받아 두고, 다 받으면 한 번에 저장한다. 아이폰은 한 번에 스무 장씩 넘긴다.
+function phPick(G,all){
+ const ids=G.flatMap(g=>g.L),on=new Set(all?ids.slice(0,100):[]),bad=new Set(),done=new Set(),wait=new Set(),store=db;let step=20,busy=false;
+ const d=document.createElement('dialog');d.className='rhShareDlg phDlg';d.setAttribute('aria-label','사진 내려받기');
+ const tile=id=>'<button type="button" data-php="'+id+'" aria-pressed="'+on.has(id)+'" aria-label="사진 고르기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+id+'"><i aria-hidden="true">✓</i></button>';
+ d.innerHTML='<div class="rhShareBox"><h2>사진 내려받기</h2><p class="phSay">'+PHSAY+'</p><div class="phList">'+G.map((g,i)=>'<div class="phHead"><b>'+g.t+'</b><button type="button" data-phg="'+i+'"></button></div><div class="phGrid">'+g.L.map(tile).join('')+'</div>').join('')+'</div>'+(phIOS()?'<p class="phSay phTip">다음 창에서 "이미지 저장"을 누르면 사진첩에 들어가요.</p>':'')+'<div class="rhShareActs"><button type="button" data-phx>닫기</button><button type="button" class="pri" data-phgo></button></div></div>';
+ const left=()=>[...on].filter(x=>!done.has(x)),go=d.querySelector('[data-phgo]');
+ const say=()=>{
+  d.querySelectorAll('[data-php]').forEach(b=>{b.setAttribute('aria-pressed',String(on.has(b.dataset.php)));b.classList.toggle('done',done.has(b.dataset.php))});
+  d.querySelectorAll('[data-phg]').forEach(b=>{b.textContent=G[b.dataset.phg].L.every(x=>on.has(x))?'모두 빼기':'모두 고르기'});
+  const L=left(),n=L.filter(x=>usCache.has(x)).length,miss=L.filter(x=>bad.has(x)).length,k=phIOS()?Math.min(step,L.length):L.length;
+  go.disabled=busy||!L.length||n+miss<L.length;go.textContent=busy?'내려받는 중':!on.size?'사진을 골라 주세요':!L.length?'다 받았어요':miss?'못 받은 '+miss+'장 다시 받기':n<L.length?'받는 중 '+n+'/'+L.length:(done.size&&k?'다음 ':'')+k+'장 내려받기'};
+ const pull=()=>{while(wait.size<4){const id=left().find(x=>!usCache.has(x)&&!wait.has(x)&&!bad.has(x));if(!id)break;wait.add(id);usFetch(id,store).then(v=>{if(store===db){usCache.set(id,v);const im=d.querySelector('[data-shotid="'+id+'"]');if(im){im.onload=null;im.src=v}}},()=>bad.add(id)).finally(()=>{wait.delete(id);if(d.open){say();pull()}})}};
+ const flip=(L,v)=>{for(const x of L){if(!v){on.delete(x);continue}if(on.size>=100){toast('한 번에 100장까지 고를 수 있어요');break}on.add(x);done.delete(x)}say();pull()};
+ d.addEventListener('click',async e=>{
+  if(e.target===d||e.target.closest('[data-phx]')){d.close();return}if(busy)return;
+  const p=e.target.closest('[data-php]')?.dataset.php,g=e.target.closest('[data-phg]')?.dataset.phg;
+  if(p){flip([p],!on.has(p)||done.has(p));return}if(g!=null){flip(G[g].L,!G[g].L.every(x=>on.has(x)));return}
+  if(!e.target.closest('[data-phgo]')||store!==db)return;
+  if(left().some(x=>bad.has(x))){bad.clear();say();pull();return}
+  const L=left().slice(0,phIOS()?step:100);if(!L.length)return;busy=true;let F;try{F=phFiles(L)}catch{busy=false;say();return}
+  const w=phPut(F);say();const r=await w;busy=false;
+  if(r==='ok'){L.forEach(x=>done.add(x));toast(phIOS()?'사진첩에서 확인해 주세요':L.length+'장을 내려받았어요')}
+  else if(r==='hold'){d.close();phHold(L);return}
+  else if(r==='fail'){step=Math.max(1,Math.floor(step/2));toast('내려받지 못했어요. 다시 눌러 주세요.')}
+  if(d.open)say()
+ });
+ d.onclose=()=>d.remove();document.body.append(d);d.showModal();d.querySelector('.phList').scrollTop=0;say();pull()
+}
+const phOf=c=>RH.picsOf(c).filter(phOwn);
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-phrec],[data-phall]');if(!b)return;
+ if(b.dataset.phrec){const c=rhRec(b.dataset.phrec),L=c?phOf(c):[];if(L.length)phPick([{t:L.length+'장',L}],true);return}
+ const M=new Map();for(const c of rhStoryData().L)for(const id of phOf(c)){const y=yOf(c)?ymName(RHYM||yOf(c)):'날짜 모름';if(!M.has(y))M.set(y,new Set());M.get(y).add(id)}
+ if(!M.size){toast('내려받을 사진이 없어요');return}phPick([...M].map(([t,L])=>({t,L:[...L]})),false)
+});
 // 사진 크게 보기: 옆으로 넘기고, 두 번 두드리거나 두 손가락으로 키우고, 아래로 쓸어내리면 닫는다.
 function usBig(L,at){
  const g=document.createElement('dialog');g.className='usBig';g.setAttribute('aria-label','사진');
- g.innerHTML='<div class="usBigRow">'+L.map((k,i)=>'<div><img alt="기록 사진 '+(i+1)+'" draggable="false" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>'+(L.length>1?'<span class="usBigN" aria-live="polite">'+(at+1)+'/'+L.length+'</span>':'')+'<button type="button" aria-label="닫기">×</button>';
+ g.innerHTML='<div class="usBigRow">'+L.map((k,i)=>'<div><img alt="기록 사진 '+(i+1)+'" draggable="false" src="'+(usCache.get(k)||RHLOCK)+'"'+(usCache.has(k)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+k+'"></div>').join('')+'</div>'+(L.length>1?'<span class="usBigN" aria-live="polite">'+(at+1)+'/'+L.length+'</span>':'')+(L.every(phOwn)?'<div class="usBigS"><button type="button" data-phone>'+PHIC+'내려받기</button></div>':'')+'<button type="button" aria-label="닫기">×</button>';
  g.onclose=()=>g.remove();document.body.append(g);g.showModal();
  const w=g.querySelector('.usBigRow'),n=g.querySelector('.usBigN'),cur=()=>w.children[Math.round(w.scrollLeft/(w.clientWidth||1))]?.firstElementChild;w.scrollLeft=w.clientWidth*at;
  let Z={s:1,x:0,y:0},T=null,last=null;
@@ -14954,7 +15028,7 @@ function usBig(L,at){
  g.addEventListener('touchend',up,{passive:false});g.addEventListener('touchcancel',up);
  g.ondblclick=e=>{if(!e.target.closest('button'))twice(e.clientX,e.clientY)};
  g.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();w.scrollBy({left:k*w.clientWidth,behavior:'smooth'})}};
- g.onclick=e=>{if(e.target.closest('button'))g.close()}
+ g.onclick=e=>{if(e.target.closest('[data-phone]')){const id=cur()?.dataset.shotid;if(id)phOne(id);return}if(e.target.closest('button'))g.close()}
 }
 // ── 올리는 동안: 새 기록은 바로 기록 화면으로 돌아가고, 아래에 작은 줄로 알린다. 못 올리면 그 줄에서 다시 올린다. ──
 let USSHIP=null;
