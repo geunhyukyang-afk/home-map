@@ -1,4 +1,4 @@
-const V='v105.827.d5c1720eb2af';
+const V='v105.828.edb8e3e00ec3';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','core.js','priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js','faq.js','open-feed.js','pick-share.js','shop-info.js','carry.js','perks.js','keep.js','keep-ui.js','draft-keep.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','map-more.js','arrive.js','record-hub.js','share-in.js','date-media.js','date-budget.js','date-course.js','date-promise.js','grade.js','shop-photos.js','shop-rate.js','weather-food.js','trend.js','meal.js','taste.js','two-home.js','live.js','benefits.js','news.js','card-fit.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',
