@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.856';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.857';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9971,15 +9971,18 @@ const ourDates=(()=>{
   return `<button type="button" class="myr" data-dates>${hubIcon('heart')}<span>우리 기념일</span><b>${now} ›</b></button>`
  }
  function notice(){
-  const today=planToday(),old=[].concat(store.get('hc-dates-seen',[])||[]);
+  const today=planToday(),old=[].concat(store.get('hc-dates-seen',[])||[]),v=values();
   for(const x of next(today)){
    const left=num(x.date)-num(today);if(left>7)break;
    const key=x.date+x.title+(left===0?'0':left===1?'1':'7');
-   if(!old.includes(key))return {go:'dates',key,t:toGo(x,today),s:say(x.date)}
+   if(old.includes(key))continue;
+   // 기념일 당일에는 이 한 줄이 카드 소식을 겸한다. 알림이 둘로 늘지 않는다.
+   const c=left===0&&anCards().find(c=>c.date===today&&c.from===v[c.kind]);
+   return c?{go:'ancard',apt:c.id,key,t:toGo(x,today),s:'다녀온 '+c.n+'곳으로 카드를 만들었어요'}:{go:'dates',key,t:toGo(x,today),s:say(x.date)}
   }
   return null
  }
- const seen=()=>{const x=($('nbell')?._r||[]).find(r=>r.go==='dates');if(x)store.set('hc-dates-seen',[...[].concat(store.get('hc-dates-seen',[])||[]),x.key].slice(-20))};
+ const seen=()=>{const x=($('nbell')?._r||[]).find(r=>r.go==='dates'||r.go==='ancard');if(x)store.set('hc-dates-seen',[...[].concat(store.get('hc-dates-seen',[])||[]),x.key].slice(-20))};
  const LAW='https://www.law.go.kr/법령/주택공급에관한규칙/제41조';
  function married(s,day){
   if(!s||!good(s)||s>day)return null;
@@ -10103,6 +10106,107 @@ const ourDates=(()=>{
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-dates]'))open()});
  return {reg,watch,open,chip,used,row,mine,notice,seen,forNotice,upcoming,married,whole,stage:()=>values().stage||'',regDay:()=>values().reg||'',can:()=>local()||own()&&ready,values,next,count,dday,toGo,line,usable}
 })();
+// ── 기념일 카드(anniv-card.js): 100일이나 1년이 되면 둘이 다닌 곳을 하트 지도와 데이트 영수증으로 모은다. 저장하지 않고 볼 때마다 기록에서 다시 만든다. ──
+// 우리 둘의 기록만. 집 기록, 담아만 둔 곳, 숙소, 직접 찍은 자리, 숨긴 곳은 세지 않는다. 종류를 모르면 "그 밖"으로 둔다.
+const anKind=(cat,g)=>{const t=String(cat||'');if(!t||RECNO.test(t))return 'etc';if(/전시|미술관|박물관|갤러리|영화|공연|극장/.test(t))return 'show';if(/음식점|한식|중식|일식|양식|분식|요리|고기|술집|주점|뷔페|레스토랑/.test(t)&&!/카페|디저트|베이커리|제과/.test(t))return 'food';const k=recKind(t,'etc');return k!=='etc'?k:g==='food'&&!/마트|편의점|쇼핑|백화점|주차|병원|미용|의류/.test(t)?'food':'etc'};
+let ANR=null;
+function anRows(){
+ if(ANR&&ANR.c===comments&&ANR.n===comments.length)return ANR.v;const R=[];
+ for(const c of rhOf()){
+  if(!(c.uid===me||window.hcPairMember?.(c.uid))||rhIsHome(c)||rhSaved(c))continue;
+  const day=RH.undated(c)?'':RH.kstDate(c.at),b=RH.bucketOf(c,RHCUSTOM);
+  if(c.hid===true||c.ps==='ll'){R.push({k:'',day,pics:[]});continue}
+  if(c.stops?.length){let any=0;for(const s of cpOf(c)){if(s.h||!DCR.includes(s.k)||!s.p&&!s.n)continue;any=1;R.push({k:s.p?'p:'+s.p:'t:'+plEq(s.n),day,g:s.k,pics:s.g,id:s.p,q:s.n,ll:s.ll||null,ad:''})}if(!any)R.push({k:'',day,pics:[]});continue}
+  const ll=rhCoords(c),kk=recShopOn(c),k=RH.placeKey(c),g=anKind(c.cat,b);if(g==='stay'){R.push({k:'',day,pics:[]});continue}
+  R.push({k:/^[ui]:/.test(k)?'':k,day,g,b,pics:RH.picsOf(c),id:kk?String(c.place):'',q:rhTitle(c),ll,ad:c.pa||''})
+ }
+ ANR={c:comments,n:comments.length,v:R};return R
+}
+// 지나온 기념일 가운데 세 곳 넘게 남긴 것. 새로운 것이 앞에 온다.
+function anCards(){
+ const A=window.AnnivCard,v=ourDates.values(),today=planToday();if(!A||!me)return [];const R=anRows();
+ return [...A.past(v.love,'love',today),...A.past(v.wed,'wed',today)].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>({...x,n:A.count(R,x.from,x.date)})).filter(x=>x.n>=A.FEW)
+}
+const anStyle=()=>{if(!$('anCss')&&window.AnnivCard){const c=document.createElement('style');c.id='anCss';c.textContent=AnnivCard.CSS;document.head.append(c)}};
+function anList(){
+ const A=window.AnnivCard,v=ourDates.values(),s=v.love||v.wed,today=planToday();if(!A||!s||s>today)return '';anStyle();
+ const L=anCards(),x=L.length?null:RH.nextMilestones(s,v.love?'love':'wed',today,1).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ return A.list(L,x?rhMonthDay(x.date)+'에 '+esc(x.title.replace(/^사귄 지 /,''))+' 카드가 나와요. 그날까지 다녀온 곳을 '+A.FEW+'곳 넘게 남기면 돼요.':'')
+}
+// 주소에서 시도와 시군구와 동만 읽는다. 도로 이름 주소에는 동이 없어 자리로 한 번 더 묻는다. 물은 답은 앱을 닫으면 사라진다.
+const anSd=t=>({충청북도:'충북',충청남도:'충남',전라북도:'전북',전라남도:'전남',경상북도:'경북',경상남도:'경남'})[t]||String(t||'').replace(/특별자치도|특별자치시|특별시|광역시|도$/,'');
+function anTown(ad){
+ const w=String(ad||'').replace(/[(),]/g,' ').trim().split(/\s+/),i=w.findIndex((t,i)=>i>0&&/^[가-힣]+\d*(동|읍|면|가)(\d+가)?$/.test(t)&&!/^\d/.test(t));if(!w[1])return null;
+ const gu=w.slice(1,i>0?i:3).filter(t=>/[시군구]$/.test(t)).join(' ');return {sd:anSd(w[0]),gu,town:i>0?w[i].replace(/동\d+가$/,'동'):'',only:gu.split(' ').at(-1)||''}
+}
+const ANAD=new Map(),anAsk=ll=>{const k=ll.map(v=>(+v).toFixed(3)).join();if(!ANAD.has(k))ANAD.set(k,new Promise(ok=>{const x={lat:ll[0],lng:ll[1]};setTimeout(ok,4000,'');plAddr(x,()=>ok(x.jb||x.addr||'')).then(()=>{},()=>ok(''))}).then(v=>{if(!v)ANAD.delete(k);return v}));return ANAD.get(k)};
+const anImg=async id=>{const v=usCache.get(id)||await usFetch(id),im=new Image();usCache.set(id,v);im.src=v;await im.decode();return im};
+const anOpt=()=>{const v=store.get('hc-ancard',{});return {off:Array.isArray(v?.off)?v.off:[],all:v?.all?1:0}};
+// 카드 한 벌에 들어갈 것을 모은다. 집과 직장 둘레를 가려내지 못하면 지도와 동네 이름을 아예 싣지 않는다.
+async function anMake(x,last){
+ const A=AnnivCard,o=anOpt(),mine=()=>x.me===me&&x.db===db,all=anRows(),R=A.within(all,x.from,x.date,last&&o.all),note={undated:last?new Set(all.filter(r=>!r.day&&r.k).map(r=>r.k)).size:0,near:0,lost:0,guard:true,unsure:''};
+ const ask=new Map();for(const r of R)if(r.id&&!r.ll&&!PLSEEN.has(r.id))ask.set(r.id,{id:r.id,q:r.q,c:r.g||'etc',ll:null});
+ let G=null;try{await plLoveAll([...ask.values()].slice(0,30));G=await pkGuard();note.unsure=G.unsure}catch{note.guard=false}
+ const rows=R.map(r=>{const p=r.id&&PLSEEN.get(r.id);return p?{...r,g:!r.g||r.g==='etc'?anKind(p.cat,r.b):r.g,ll:r.ll||[+p.lat,+p.lng],ad:r.ad||p.jb||p.addr||'',ad2:p.addr}:r}).map(r=>r.g==='stay'?{k:'',day:r.day,pics:[]}:r),T=A.tally(rows);
+ let towns=[],shots=[];
+ if(G){
+  const near=(ll,...ad)=>G.spots.some(([a,b,m])=>RH.crowMeters([a,b],ll)<m)||G.dongs.some(d=>ad.some(t=>(' '+t+' ').includes(' '+d+' ')));
+  const L=T.places.map(p=>{const r=p.rows.find(r=>r.ll);return {k:p.k,ll:r?.ll,ad:p.rows.map(r=>r.ad).find(Boolean)||'',ad2:r?.ad2||'',rows:p.rows}}),in1=[];
+  for(const p of L){if(!p.ll){note.lost++;continue}if(near(p.ll,p.ad,p.ad2)){note.near++;continue}in1.push(p)}
+  const need=in1.filter(p=>!anTown(p.ad)?.town),keys=[...new Map(need.map(p=>[p.ll.map(v=>(+v).toFixed(3)).join(),p.ll])).values()].slice(0,40);
+  for(let i=0;i<keys.length;i+=8)await Promise.all(keys.slice(i,i+8).map(anAsk));
+  const P=[];for(const p of in1){let t=anTown(p.ad);if(!t?.town){const a=await (ANAD.get(p.ll.map(v=>(+v).toFixed(3)).join())||'');if(a&&near(p.ll,a)){note.near++;continue}t=anTown(a)||t}
+   const town=t&&(t.town||t.only);if(!town){note.lost++;continue}P.push({...p,town,gu:t.gu,sd:t.sd})}
+  towns=A.towns(P).map(t=>({...t,rows:t.ks.flatMap(k=>P.find(p=>p.k===k).rows)}))
+ }
+ const show=towns.filter(t=>!o.off.includes(t.id)),F=A.frame(show),own=r=>(r.pics||[]).filter(phOwn),D={t:x.t,date:x.date,T,top:show[0]||null,...F,img:{},G:null};
+ // 사진은 동네마다 가장 새것 하나. 집과 직장 둘레, 뺀 동네, 장소를 숨긴 기록의 사진은 권하지 않는다.
+ const cut=new Set(G?T.places.filter(p=>!show.some(t=>t.ks.includes(p.k))).map(p=>p.k):[]);
+ shots=[...new Set(rows.filter(r=>r.pics?.length&&!(r.k&&cut.has(r.k))).flatMap(own))];
+ if(F.on.length){const [g]=await Promise.all([fetch('data/card-ground.json').then(r=>r.ok?r.json():null).catch(()=>null),...F.on.map(async t=>{const id=t.rows.flatMap(own)[0];if(id)try{D.img[t.id]=await anImg(id)}catch{}})]);D.G=g}
+ if(!mine())return null;return {D,towns,shots,note,o,last}
+}
+let ANO=null;
+function anOpen(id){
+ const A=window.AnnivCard,L=anCards(),x=L.find(c=>c.id===id);if(!A||ANO?.open)return;if(!x){toast('이 카드를 만들 기록이 줄었어요. 다녀온 곳을 더 남기면 다시 나와요.');return}
+ anStyle();const last=L[0].id===x.id,ctx={...x,me,db},d=ANO=document.createElement('dialog');d.className='anD';d.setAttribute('aria-label',x.t+' 카드');
+ let M=null,at=0,files=[],shot=0,run=0,sel=false;const kinds=()=>[...(M.D.on.length?['map']:[]),'bill',...(M.photo?['photo']:[])];
+ const put=h=>{d.innerHTML=A.shell(x.t,h)};
+ const paint=async(k,cv)=>{const c=cv.getContext('2d'),D=k==='photo'?{...M.D,img:M.photo}:M.D;A.draw[k](c,D);cv.setAttribute('aria-label',A.alt(k,D));const jpg=k==='photo',b=await new Promise(ok=>cv.toBlob(ok,jpg?'image/jpeg':'image/png',.92));files[k]=b?new File([b],'가보니_'+x.t.replace(/[\s,]/g,'')+'_'+{map:'하트지도',bill:'데이트영수증',photo:'사진'}[k]+(jpg?'.jpg':'.png'),{type:b.type}):null;if(d.open)say()};
+ const say=()=>{
+  const K=kinds(),k=K[at]||K[0],n=M.note,P=[];
+  if(k==='map'&&n.near)P.push('집과 직장 가까운 '+n.near+'곳은 지도에서 뺐어요.');if(k==='map'&&n.unsure)P.push(esc(n.unsure));if(!n.guard)P.push('집 둘레를 가리지 못해 지도는 빼 두었어요. 인터넷을 확인하고 다시 만들어 주세요.');else if(k==='bill'&&!M.towns.length)P.push('자리를 아는 곳이 아직 없어 지도는 빠졌어요.');if(k!=='photo'&&n.undated&&!M.o.all)P.push('날짜를 모르는 '+n.undated.toLocaleString()+'곳은 세지 않았어요.');
+  d.querySelector('.anN').innerHTML=P.map(t=>'<p>'+t+'</p>').join('')+(n.guard?'':'<button type="button" class="anLk" data-anagain>다시 만들기</button>')+(k==='photo'&&M.shots.length>1?'<button type="button" class="anLk" data-anshot>다른 사진으로</button>':'')+(k!=='photo'&&(M.towns.length||n.undated)?'<button type="button" class="anLk" data-ansel aria-expanded="'+sel+'">카드에 넣을 것 고르기</button>':'');
+  d.querySelectorAll('.anP i').forEach((e,i)=>e.classList.toggle('on',i===at));d.querySelectorAll('.anF button').forEach(b=>b.disabled=!files[k])
+ };
+ const pick=()=>{const b=d.querySelector('.anO');b.hidden=!sel;b.innerHTML=!sel?'':(M.note.undated?'<button type="button" role="switch" data-anall aria-checked="'+!!M.o.all+'"><span>날짜를 모르는 '+M.note.undated.toLocaleString()+'곳도 세기</span><i>'+(M.o.all?'넣음':'뺌')+'</i></button>':'')+M.towns.map(t=>{const on=!M.o.off.includes(t.id);return '<button type="button" role="switch" data-anoff="'+esc(t.id)+'" aria-checked="'+on+'"><span>'+esc(t.town)+' '+t.n+'곳</span><i>'+(on?'보임':'뺌')+'</i></button>'}).join('')};
+ const make=async()=>{
+  const n=++run;files=[];if(!M)put(A.wait('카드를 만들고 있어요','둘이 남긴 기록에서 다녀온 곳을 세고 있어요.'));
+  let r=null;try{r=await anMake(ctx,last);if(r?.shots.length)for(let i=0;i<Math.min(3,r.shots.length)&&!r.photo;i++)try{shot=i;r.photo=await anImg(r.shots[i])}catch{}
+   if(r){const K=JSON.stringify([A.alt('map',r.D),A.alt('bill',r.D)])+'하트개가지도에생겼어요제일많이간동네는마다하나씩남겼어요그밖의멀리등데이트영수증모두곳을함께가보니0123456789';await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 48px Pretendard',K))),new Promise(ok=>setTimeout(ok,4000))]).catch(()=>{})}}catch{}
+  if(n!==run||!d.open)return;if(!r){if(ctx.me!==me||ctx.db!==db){d.close();return}put(A.wait('지금은 카드를 만들지 못했어요','인터넷 연결을 확인해 주세요.',true));return}
+  M=r;at=Math.min(at,kinds().length-1);const K=kinds();
+  put('<ul class="anS" tabindex="0" aria-label="옆으로 넘겨 보는 카드">'+K.map(k=>'<li><canvas width="'+A.W+'" height="'+A.H+'" role="img" data-k="'+k+'"></canvas></li>').join('')+'</ul><div class="anP" aria-hidden="true">'+K.map(()=>'<i></i>').join('')+'</div><div class="anN" role="status"></div><div class="anO" hidden></div><div class="anF"><button type="button" data-ansave>저장하기</button><button type="button" class="on" data-anshare>공유하기</button></div>');
+  const s=d.querySelector('.anS');if(at)s.scrollLeft=s.children[at].offsetLeft-s.children[0].offsetLeft;
+  s.addEventListener('scroll',()=>{const w=s.children[1]?s.children[1].offsetLeft-s.children[0].offsetLeft:1,i=Math.max(0,Math.min(K.length-1,Math.round(s.scrollLeft/w)));if(i!==at){at=i;say()}},{passive:true});
+  pick();say();for(const cv of d.querySelectorAll('.anS canvas'))await paint(cv.dataset.k,cv)
+ };
+ // 저장과 공유는 누른 바로 그때 창을 열어야 해서 그림 파일을 미리 만들어 둔다. 누르지 않으면 아무 데도 나가지 않는다.
+ const hold=f=>{const i=d.querySelectorAll('.anS li')[at],u=URL.createObjectURL(f);i.innerHTML='<img alt="'+esc(x.t)+' 카드" src="'+u+'">';d.addEventListener('close',()=>URL.revokeObjectURL(u),{once:true});toast('그림을 길게 눌러 저장하세요')};
+ const save=async f=>{const r=await phPut([f]);if(r==='hold')hold(f);else if(r==='ok')toast(phIOS()?'사진첩에서 확인해 주세요':'카드를 저장했어요');else if(r==='fail')toast('저장하지 못했어요. 다시 눌러 주세요.')};
+ d.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset,o=anOpt(),keep=v=>{store.set('hc-ancard',v);make()};
+  if('anx' in s)d.close();else if('anagain' in s){M=null;make()}else if('ansel' in s){sel=!sel;pick();say();if(sel)d.querySelector('.anN').scrollIntoView({block:'start'})}
+  else if('anall' in s)keep({...o,all:o.all?0:1});else if('anoff' in s)keep({...o,off:o.off.includes(s.anoff)?o.off.filter(v=>v!==s.anoff):[...o.off,s.anoff]});
+  else if('anshot' in s){b.disabled=true;const n=run;for(let i=0;i<M.shots.length;i++){shot=(shot+1)%M.shots.length;try{const im=await anImg(M.shots[shot]);if(n!==run||!d.open)return;M.photo=im;files.photo=null;await paint('photo',d.querySelector('[data-k=photo]'));break}catch{}}b.disabled=false}
+  else if('ansave' in s||'anshare' in s){const f=files[kinds()[at]];if(!f)return;if('ansave' in s){save(f);return}
+   if(!navigator.canShare?.({files:[f]})){toast('이 기기에서는 바로 공유할 수 없어 저장할게요');save(f);return}
+   navigator.share({files:[f]}).catch(z=>{if(z?.name!=='AbortError')toast('공유하지 못했어요. 저장해서 올려 주세요.')})}
+ });
+ d.onclose=()=>{run++;d.remove();if(ANO===d)ANO=null};
+ document.body.append(d);d.showModal();browseTrail.modal(d,()=>{if(!document.querySelector('dialog[open]'))anOpen(id)});make()
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ancard]');if(b)anOpen(b.dataset.ancard)});
 function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',null),N=N0||{},o=WHO.find(x=>x!==w)||'짝꿍';
   if(w&&PRO.pend&&PRO.pend[w])R.push({k:'pend'});
   const cur={at:PROM.at||0,oh:[],tr:{}},H=[];
@@ -10382,7 +10486,7 @@ document.addEventListener('click',e=>{
  else if(c.nwoff){const v=nwSt(),L=v.off||[];store.set('hc-news',{...v,off:L.includes(c.nwoff)?L.filter(k=>k!==c.nwoff):[...L,c.nwoff]});nwDraw();nbNow()}
 },true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pqo],[data-pqx],[data-pqa],[data-nbgo],#nbell');if(!t){const n=$('npn');if(n&&!n.hidden&&!e.target.closest('#npn'))nbClose();return}
-  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'||g==='apply'){const a=document.createElement('button');a.dataset.tab=g==='ben'?'ben':'week';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
+  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='ancard'){anOpen(id);return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'||g==='apply'){const a=document.createElement('button');a.dataset.tab=g==='ben'?'ben':'week';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
  if(g==='us'){$('tb-us')?.click();return}
  // 찜한 집 소식은 부동산에서 연다. 한 곳이면 그 단지 창, 여러 곳이면 찜 목록.
  $('tb-home')?.click();if(id)setTimeout(()=>{const a=APT.find(x=>x.id===id);if(a)window.X_dealShow?.(id,favArea(a))},60);else{const a=document.createElement('button');a.dataset.hub='fav';a.hidden=true;document.body.append(a);a.click();a.remove()}}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
@@ -15138,6 +15242,7 @@ function rhDatesBody(){
  const any=!!(v.love||v.wed||v.reg||births.length||deals.length);
  if(!any){out+='<section class="rhDatesEmpty"><b>오늘로 며칠째일까요?</b><p>처음 만난 날이나 생일을 입력하면<br>며칠째인지, 며칠 남았는지 알려 드려요.</p><button type="button" class="rhBtnPri" data-dates>날짜 입력</button></section>';return out}
  if(s.started)out+='<section class="rhSince"><small>처음 만난 날</small><b>'+esc(s.started.headline)+'</b><span>'+esc(rhMonthDay(s.started.date))+'부터</span></section>';
+ out+=anList();
  const cards=s.cards.slice(0,8);
  out+='<section class="rhDList">'+(cards.length?cards.map(x=>'<div class="rhD" data-k="'+esc(x.kind)+'"><span class="rhDBadge'+(x.n<0?' past':'')+'">'+esc(x.dday)+'</span><div class="rhDT"><b>'+esc(x.title)+'</b><small>'+esc(rhMonthDay(x.date))+'</small></div></div>').join(''):'<p class="rhEmpty">다가오는 기념일이 없어요.</p>')+'</section>';
  out+='<div class="rhDatesAct">'+(v.love?'':'<button type="button" class="rhNewBtn" data-dates>처음 만난 날 입력</button>')+'<button type="button" class="rhTool" data-dates>기념일 편집</button></div>';
