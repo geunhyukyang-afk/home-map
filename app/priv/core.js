@@ -3730,7 +3730,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD='';$('tb-feed').click()});
 function hub(){
- queueMicrotask(myFollowGet);queueMicrotask(bigMy);
+  queueMicrotask(myFollowGet);queueMicrotask(bigMy);queueMicrotask(()=>svFill(document.querySelector('.mySv')));
  // 맨 위는 두 사람의 사진과 숫자 한 줄, 이름, 함께한 날만. 접속과 메일은 아래 '기념일과 함께 보기 설정'과 '내 정보 관리'에 있다.
  const name=String(window.acctMask?.()||'내 계정'),linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim();
  return '<div class="myHub"><div class="myTop">'+myFaces(pn)+myStat()+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" class="myGear" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.861';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.862';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13459,7 +13459,7 @@ const OPENDAY=1798367480178;
 let RHOPEN=false,OPENV=null;
 window.hcOpenOn=()=>OPENON;
 const openV=()=>{if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null;
- return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,shop:ofShop,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),mates:()=>document.dispatchEvent(new Event('hc-follow')),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
+ return OPENV||=window.OpenFeed.view(window.hcOpen.server,{esc:escT,home:()=>rankHTML('feed'),stops:cpList,shop:ofShop,badge:(p,id)=>cpBadge(cpOf(p),id),at:(p,id)=>cpOf(p).findIndex(s=>s.g.includes(id)),since:OPENDAY,me:()=>me,save:svPost,kept:()=>[...SVP.values()].map(c=>c.of),members:window.hcOpen.members,comments:()=>comments,toast,ask:(a,b)=>window.X_ask(a,b),mates:()=>document.dispatchEvent(new Event('hc-follow')),draw:()=>{if(tab==='apt'&&AVW==='talk'&&!RHCOMP&&!RHEDIT)renderApt()},on:()=>tab==='apt'&&AVW==='talk'&&RHOPEN})};
 // 팔로우 수를 다른 화면에서 읽는 곳. 쓰는 법은 docs/follow.md에 있다.
 // count()는 {by:팔로워 수, fo:팔로잉 수}, 로그인 전이면 null. open('by'|'fo')는 목록을 연다. 바뀌면 document에 'hc-follow'가 온다.
 window.hcFollow={count:()=>Promise.resolve(openV()?.count()??null),open:k=>openV()?.matesOpen(k==='fo'?'fo':'by')};
@@ -13750,14 +13750,23 @@ function rhPostMenu(id){
 }
 // ── 저장과 폴더 ── 저장한 기록을 폴더에 나눠 담는다. 본인만 읽는 자리(private/{uid}/d/saves)에 두어 상대 화면에는 가지 않는다.
 // s: 저장한 때(0이면 뺌), f: 폴더 {n:이름, at, x:지운 때}, in: 폴더마다 담은 기록. 보여 줄 때는 지금 읽을 수 있는 기록(rhOf)에서만 고르므로, 지운 글이나 연결이 끝난 글은 폴더에도 나오지 않는다.
-const svTake=v=>{const b=x=>x&&typeof x==='object'&&!Array.isArray(x)?{...x}:{};SV={s:b(v?.s),f:b(v?.f),in:b(v?.in)};svPaint()};
-const svAt=c=>+(SV?.s[c.id]||RHPICKS?.[c.id]||c.sv?.[me]||0),svAll=()=>rhOf().filter(rhPicked).sort((a,b)=>svAt(b)-svAt(a));
+// 둘러보기에서 저장한 남의 공개 글은 번호만 'p_글번호'로 적고 글과 사진은 옮겨 두지 않는다. 볼 때마다 공개 글에서 다시 읽으므로, 올린 사람이 내리면 폴더에서도 사라진다. 내려받기는 없다.
+const SVP=new Map(),svOut=id=>String(id).startsWith('p_'),svRec=id=>svOut(id)?SVP.get(id)||{id}:rhRec(id);
+const svPost=p=>{if(rhRec(p.id))return svBtn(p,'fpIc');const id='p_'+p.id;SVP.set(id,{id,of:p});return svBtn({id},'fpIc')};
+let svAsked='',svAskAt=0;
+function svPull(now){
+ const I=Object.keys(SV?.s||{}).filter(k=>svOut(k)&&SV.s[k]>0).sort((a,b)=>SV.s[b]-SV.s[a]).slice(0,300),k=I.join(),v=I.length&&openV();if(!v||!now&&k===svAsked&&Date.now()-svAskAt<3e5)return;
+ svAsked=k;svAskAt=Date.now();v.saved(I.map(i=>i.slice(2))).then(L=>{if(!L)return;const on=new Map(L.map(p=>['p_'+p.id,{id:'p_'+p.id,of:p}]));for(const i of I)on.has(i)?SVP.set(i,on.get(i)):SVP.delete(i);svPaint()}).catch(()=>{svAsked=''})
+}
+const svPics=c=>c.of?c.of.pics||[]:RH.picsOf(c),svShot=c=>c.of?'<img alt="" data-ofpic="'+esc(svPics(c)[0])+'">':dShot(c),svFill=b=>{if(b?.querySelector('img[data-ofpic]:not([src])'))openV()?.fill(b)};
+const svTake=v=>{const b=x=>x&&typeof x==='object'&&!Array.isArray(x)?{...x}:{};SV={s:b(v?.s),f:b(v?.f),in:b(v?.in)};svPaint();svPull()};
+const svAt=c=>+(SV?.s[c.id]||RHPICKS?.[c.id]||c.sv?.[me]||0),svAll=()=>[...rhOf(),...[...SVP.values()].filter(c=>!rhRec(c.of.id))].filter(rhPicked).sort((a,b)=>svAt(b)-svAt(a));
 const svDirs=(A=svAll())=>Object.entries(SV?.f||{}).filter(([,f])=>f?.n&&!f.x).sort((a,b)=>a[1].at-b[1].at).map(([id,f])=>({id,n:String(f.n),L:A.filter(c=>SV.in[id]?.[c.id]>0)}));
-const svBtn=(c,k)=>usCan()&&rhRec(c.id)?'<button type="button" class="'+k+' svB" data-svb="'+esc(c.id)+'" aria-pressed="'+rhPicked(c)+'" aria-label="저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500h10a1 1 0 0 1 1 1V20l-6-4.200L6 20V5.500a1 1 0 0 1 1-1Z"/></svg></button>':'';
+const svBtn=(c,k)=>usCan()&&(svOut(c.id)||rhRec(c.id))?'<button type="button" class="'+k+' svB" data-svb="'+esc(c.id)+'" aria-pressed="'+rhPicked(c)+'" aria-label="저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500h10a1 1 0 0 1 1 1V20l-6-4.200L6 20V5.500a1 1 0 0 1 1-1Z"/></svg></button>':'';
 // 표시만 제자리에서 고친다. 열어 둔 저장 창과 마이의 줄도 함께 맞춘다.
 function svPaint(){
- document.querySelectorAll('[data-svb]').forEach(b=>b.setAttribute('aria-pressed',String(rhPicked(rhRec(b.dataset.svb)))));
- document.querySelectorAll('dialog.svD').forEach(d=>d._draw?.());const m=document.querySelector('.mySv');if(m)m.outerHTML=mySv()
+ document.querySelectorAll('[data-svb]').forEach(b=>b.setAttribute('aria-pressed',String(rhPicked(svRec(b.dataset.svb)))));
+ document.querySelectorAll('dialog.svD').forEach(d=>d._draw?.());const m=document.querySelector('.mySv');if(m){m.outerHTML=mySv();svFill(document.querySelector('.mySv'))}
 }
 async function svPut(v){
  const store=db,u=me;if(!u||!store||!canWrite){toast('저장하려면 로그인이 필요해요.');return false}
@@ -13779,9 +13788,9 @@ async function svMake(name,ids=[]){
  const n=svName(name);if(!n){toast('폴더 이름을 적어 주세요');return ''}
  const D=svDirs(),same=D.find(d=>d.n===n);if(!same&&D.length>=100){toast('폴더는 100개까지 만들 수 있어요');return ''}
  const t=Date.now(),id=same?.id||'f'+t.toString(36)+Math.random().toString(36).slice(2,6);
- return await svPut({...(same?{}:{f:{[id]:{n,at:t}}}),s:Object.fromEntries(ids.map(i=>[i,rhPicked(rhRec(i))?svAt(rhRec(i)):t])),in:{[id]:Object.fromEntries(ids.map(i=>[i,t]))}})?id:''
+ return await svPut({...(same?{}:{f:{[id]:{n,at:t}}}),s:Object.fromEntries(ids.map(i=>[i,rhPicked(svRec(i))?svAt(svRec(i)):t])),in:{[id]:Object.fromEntries(ids.map(i=>[i,t]))}})?id:''
 }
-const svCover=L=>{const P=L.filter(c=>RH.picsOf(c).length).slice(0,4);return '<span class="svC'+(P.length>3?' four':'')+'">'+(P.length>3?P:P.slice(0,1)).map(dShot).join('')+'</span>'};
+const svCover=L=>{const P=L.filter(c=>svPics(c).length).slice(0,4);return '<span class="svC'+(P.length>3?' four':'')+'">'+(P.length>3?P:P.slice(0,1)).map(svShot).join('')+'</span>'};
 const svTile=(a,n,L)=>'<button type="button" class="svT" '+a+'>'+svCover(L)+'<b>'+esc(n)+'</b><small>'+L.length+'</small></button>';
 const SVADD='<button type="button" class="svT" data-svmk><span class="svC add">'+FPI.plus+'</span><b>새 폴더</b></button>';
 const svTiles=()=>{const A=svAll();return (A.length?svTile('data-svd=""','모두',A):'')+svDirs(A).map(d=>svTile('data-svd="'+esc(d.id)+'"',d.n,d.L)).join('')+SVADD};
@@ -13789,19 +13798,21 @@ const mySv=()=>'<div class="mySv">'+(SV&&(svAll().length||svDirs().length)?'<h2>
 function svWin(title,draw,top=''){
  const d=document.createElement('dialog');d.className='rhFd svD';d.setAttribute('aria-label','저장');
  d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-svx aria-label="닫기">×</button><b></b>'+top+'</header><div class="svBody"></div></div>';
- d._draw=()=>{d.querySelector('.rhFdH b').textContent=title();const b=d.querySelector('.svBody'),h=draw();if(b._h!==h){b._h=h;b.innerHTML=h}};
+ d._draw=()=>{d.querySelector('.rhFdH b').textContent=title();const b=d.querySelector('.svBody'),h=draw();if(b._h!==h){b._h=h;b.innerHTML=h;svFill(b)}};
  d._draw();document.body.append(d);d.showModal();d.onclose=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-svx]'))d.close()});return d
 }
-const svOpen=()=>svWin(()=>'저장',()=>(svAll().length?'':'<p class="rhEmpty">사진 위의 책갈피를 누르면 여기에 모여요.</p>')+'<div class="svGrid">'+svTiles()+'</div>');
+const svOpen=()=>{svPull();return svWin(()=>'저장',()=>(svAll().length?'':'<p class="rhEmpty">사진 위의 책갈피를 누르면 여기에 모여요.</p>')+'<div class="svGrid">'+svTiles()+'</div>')};
 function svDir(id){
+ svPull();
  const at=()=>id?svDirs().find(x=>x.id===id):{n:'모두',L:svAll()};let n=60;
- const d=svWin(()=>at()?.n||'',()=>{const L=at()?.L||[];return L.length?'<div class="rhPGrid3">'+L.slice(0,n).map(c=>rhFeedTile(c).replace('data-rhfeedopen=','data-svo=')).join('')+'</div>'+(L.length>n?'<button type="button" class="btn" data-svmore>더 보기</button>':''):'<p class="rhEmpty">아직 담은 사진이 없어요.</p>'+(id?'<button type="button" class="btn" data-svadd>사진 고르기</button>':'')},
+ const d=svWin(()=>at()?.n||'',()=>{const L=at()?.L||[];return L.length?'<div class="rhPGrid3">'+L.slice(0,n).map(c=>c.of?'<button type="button" class="rhPT" data-svo="'+esc(c.id)+'" aria-label="둘러보기 사진 보기">'+svShot(c)+(svPics(c).length>1?window.OpenFeed.MULTI:'')+'</button>':rhFeedTile(c).replace('data-rhfeedopen=','data-svo=')).join('')+'</div>'+(L.length>n?'<button type="button" class="btn" data-svmore>더 보기</button>':''):'<p class="rhEmpty">아직 담은 사진이 없어요.</p>'+(id?'<button type="button" class="btn" data-svadd>사진 고르기</button>':'')},
   id?'<button type="button" class="fpIc" data-svadd aria-label="사진 추가">'+FPI.plus+'</button><button type="button" class="fpIc" data-svm aria-label="폴더 메뉴">'+FPI.more+'</button>':'');
  d.addEventListener('click',e=>{const q=k=>e.target.closest('[data-'+k+']'),o=q('svo');
-  if(o)rhFeedList(o.dataset.svo,at()?.L||[]);else if(q('svmore')){n+=60;d._draw()}else if(q('svadd'))svAdd(id);
-  else if(q('svm')){const s=fpSheet('폴더 메뉴','<button type="button" class="fpRowB" data-k="name">이름 바꾸기</button>'+(at()?.L.some(c=>phOf(c).length)?'<button type="button" class="fpRowB" data-k="down">사진 내려받기</button>':'')+'<button type="button" class="fpRowB bad" data-k="del">폴더 지우기</button>');
+  if(o&&svOut(o.dataset.svo)){openV()?.open(o.dataset.svo.slice(2),(at()?.L||[]).filter(c=>c.of).map(c=>c.of));[...document.querySelectorAll('dialog.ofFd')].at(-1)?.addEventListener('close',()=>svPull(1))}
+  else if(o)rhFeedList(o.dataset.svo,(at()?.L||[]).filter(c=>!c.of));else if(q('svmore')){n+=60;d._draw()}else if(q('svadd'))svAdd(id);
+  else if(q('svm')){const s=fpSheet('폴더 메뉴','<button type="button" class="fpRowB" data-k="name">이름 바꾸기</button>'+(at()?.L.some(c=>!c.of&&phOf(c).length)?'<button type="button" class="fpRowB" data-k="down">사진 내려받기</button>':'')+'<button type="button" class="fpRowB bad" data-k="del">폴더 지우기</button>');
    s.addEventListener('click',async e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='name')svAsk('이름 바꾸기','바꾸기',at()?.n,v=>svDirs().some(x=>x.id!==id&&x.n===v)?(toast('같은 이름의 폴더가 있어요'),false):svPut({f:{[id]:{n:v}}}));
-    if(k==='down')phPick([{t:esc(at().n),L:at().L.flatMap(phOf)}],true);
+    if(k==='down')phPick([{t:esc(at().n),L:at().L.filter(c=>!c.of).flatMap(phOf)}],true);
     if(k==='del'&&await window.X_ask('폴더를 지울까요?\n담아 둔 사진과 기록은 그대로 있어요.','폴더 지우기')&&await svPut({f:{[id]:{x:Date.now()}}}))d.close()})}})
 }
 // 이름 한 칸을 받는 작은 창. 저장되면 닫는다.
@@ -13821,17 +13832,17 @@ function svAdd(id){
 }
 // 기록 하나를 어느 폴더에 담을지 고른다. 누르는 대로 바로 담기고 빠진다.
 function svSheet(id){
- const c=rhRec(id);if(!c)return;if(!SV){toast('기록을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
+ if(!svRec(id))return;if(!SV){toast('기록을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
  const d=fpSheet('폴더에 담기','<h2>폴더에 담기</h2><div class="svRows"></div><button type="button" class="fpRowB svMk" data-k="new">'+FPI.plus+'새 폴더</button><button type="button" class="fpRowB bad" data-k="off">저장에서 빼기</button>');d.classList.add('svD');
- d._draw=()=>{d.querySelector('.svRows').innerHTML=svDirs().map(x=>{const on=x.L.some(y=>y.id===id);return '<button type="button" class="svR" data-stay data-svin="'+esc(x.id)+'" aria-pressed="'+on+'">'+svCover(x.L)+'<b>'+esc(x.n)+'</b><small>'+x.L.length+'</small><i aria-hidden="true">✓</i></button>'}).join('');d.querySelector('[data-k="off"]').hidden=!rhPicked(rhRec(id))};d._draw();
+ d._draw=()=>{d.querySelector('.svRows').innerHTML=svDirs().map(x=>{const on=x.L.some(y=>y.id===id);return '<button type="button" class="svR" data-stay data-svin="'+esc(x.id)+'" aria-pressed="'+on+'">'+svCover(x.L)+'<b>'+esc(x.n)+'</b><small>'+x.L.length+'</small><i aria-hidden="true">✓</i></button>'}).join('');d.querySelector('[data-k="off"]').hidden=!rhPicked(svRec(id));svFill(d)};d._draw();
  d.addEventListener('click',e=>{const b=e.target.closest('[data-svin]'),k=e.target.closest('[data-k]')?.dataset.k,t=Date.now();
-  if(b){const f=b.dataset.svin,on=b.getAttribute('aria-pressed')!=='true';svPut({s:on&&!rhPicked(rhRec(id))?{[id]:t}:{},in:{[f]:{[id]:on?t:0}}});return}
+  if(b){const f=b.dataset.svin,on=b.getAttribute('aria-pressed')!=='true';svPut({s:on&&!rhPicked(svRec(id))?{[id]:t}:{},in:{[f]:{[id]:on?t:0}}});return}
   if(k==='off')svSave(id,false);
   if(k==='new')svAsk('새 폴더','만들기','',async n=>{const f=await svMake(n,[id]);if(f)toast("'"+n+"' 폴더에 담았어요",['열기','data-svd="'+esc(f)+'"']);return !!f})})
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-svb],[data-svf],[data-svs],[data-svd],[data-svmk]');if(!b)return;const D=b.dataset;
- if(D.svb!=null){const c=rhRec(D.svb);if(c)rhPicked(c)?svSheet(c.id):svSave(c.id,true)}
+ if(D.svb!=null){const c=svRec(D.svb);if(c)rhPicked(c)?svSheet(c.id):svSave(c.id,true)}
  else if(D.svf!=null)svSheet(D.svf);else if(D.svs!=null)svOpen();else if(D.svd!=null)svDir(D.svd);
  else svAsk('새 폴더','만들기','',async n=>{const f=await svMake(n);if(f)setTimeout(()=>svDir(f),60);return !!f})
 });

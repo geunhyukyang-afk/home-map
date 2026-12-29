@@ -93,6 +93,8 @@ function server(fdb,now,stamp){
     page:async before=>rows(await P.where('on','>',0).orderBy('on','desc').startAfter(before||Number.MAX_SAFE_INTEGER).limit(PAGE).get()),
     of:async(u,n=10,before='')=>rows(await P.where('uo','>=',u+'_').where('uo','<',before||u+'_~').orderBy('uo','desc').limit(n).get()),
     at:async id=>rows(await P.where('pk','>=',id+'_').where('pk','<',id+'_~').orderBy('pk','desc').limit(30).get()),
+    // 글 하나. 올린 사람이 내렸거나 가려진 글은 읽을 수 없으므로 없는 것으로 본다.
+    post:id=>fdb.doc('posts/'+id).get().then(s=>s.exists&&s.data().on>0?{id,...s.data()}:null,e=>{if(e?.code==='permission-denied')return null;throw e}),
     mine:async()=>rows(await P.where('uid','==',at().uid).get()),
     pic:id=>{if(!pics.has(id))pics.set(id,fdb.doc('postpics/'+id).get().then(s=>{if(!s.exists)throw Error('gone');return s.data().d}).catch(e=>{pics.delete(id);throw e}));return pics.get(id)},
     nick:u=>{if(!nicks.has(u))nicks.set(u,fdb.doc('people/'+u).get().then(s=>s.exists?String(s.data().nick):'').catch(e=>{nicks.delete(u);throw e}));return nicks.get(u)},
@@ -216,7 +218,7 @@ function view(sv,x){
   }
   const fobtn=u=>u===S.uid?'':'<button type="button" class="ofFo" data-of="fo" data-u="'+e(u)+'" aria-pressed="'+S.fo.has(u)+'">'+(S.fo.has(u)?'팔로잉':'팔로우')+'</button>';
   const nick=u=>e(names.get(u)||'별명 없음');
-  const post=p=>'<article class="rhPost ofP" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="ofH"><button type="button" class="ofWho" data-of="who" data-u="'+e(p.uid)+'">'+face(p.uid)+'<span><b>'+nick(p.uid)+'</b>'+(p.place?'<small>'+e(p.place)+'</small>':'')+'</span></button>'+fobtn(p.uid)+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">공개 취소</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 글 숨기기</button>')+'</details></div>'+
+  const post=p=>'<article class="rhPost ofP" data-ofpost="'+e(p.id)+'" data-ofu="'+e(p.uid)+'"><div class="ofH"><button type="button" class="ofWho" data-of="who" data-u="'+e(p.uid)+'">'+face(p.uid)+'<span><b>'+nick(p.uid)+'</b>'+(p.place?'<small>'+e(p.place)+'</small>':'')+'</span></button>'+fobtn(p.uid)+(x.save?.(p)||'')+'<details class="rhPoAct ofAct"><summary aria-label="메뉴">···</summary>'+(p.uid===S.uid?'<button type="button" data-of="down" data-id="'+e(p.id)+'">공개 취소</button>':'<button type="button" data-of="flag" data-id="'+e(p.id)+'">신고</button><button type="button" data-of="wall" data-u="'+e(p.uid)+'">이 사람 글 숨기기</button>')+'</details></div>'+
     '<div class="fpPics"><div class="rhPoPics'+(p.pics.length>1?' many':'')+'">'+p.pics.map(i=>'<div class="rhFdImg"'+(p.stops&&x.at?' data-cs="'+x.at(p,i)+'"':'')+'>'+pic(i,p.place||'사진')+(p.stops&&x.badge?x.badge(p,i):'')+'</div>').join('')+'</div>'+dots(p.pics.length)+'</div>'+
     '<div class="ofC">'+(newsOf(p)?'<p class="ofNews">'+newsOf(p)+'</p>':'')+(p.pid&&p.place&&x.shop&&!p.stops?'<button type="button" class="fpAt" data-of="shop" data-id="'+e(p.id)+'"><b>'+e(p.place)+'</b>'+(rateOf(p)?'<em>'+Math.round(rateOf(p)*20)+'점</em><small class="vF'+(rateOf(p)>=4?'':' no')+'">'+(rateOf(p)>=4?'호감':'비호감')+'</small>':'')+'<i class="mGo" aria-hidden="true"></i></button>':'')+(p.text?'<p class="rhFdTx">'+e(p.text)+'</p>':'')+(p.stops&&x.stops?x.stops(p):'')+'<small>'+day(p.on)+'</small></div></article>';
   const sheet=(cls,label,html)=>{
@@ -229,6 +231,14 @@ function view(sv,x){
     const d=sheet('','둘러보기','<div class="rhPosts">'+P.slice(i).map(post).join('')+'</div>');
     d.onclose=()=>{d.remove();if(x.on())x.draw()};
     document.body.append(d);d.showModal();fill(d)
+  }
+  // 저장해 둔 공개 글을 지금 볼 수 있는 것만 돌려준다. 내린 글, 가려진 글, 내가 막거나 신고한 글은 빠진다.
+  async function saved(ids){
+    fresh();const u=S.uid;if(!u)return null;
+    if(!S.ready){const t=await sv.ties();if(u!==x.me())return null;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
+    const L=shown((await Promise.all(ids.map(sv.post))).filter(Boolean),S.walls,S.fo,false,S.hid);
+    await Promise.all([...new Set(L.map(p=>p.uid))].filter(i=>!names.has(i)).map(i=>sv.nick(i).then(n=>names.set(i,n||'별명 없음'),()=>{})));
+    return u===x.me()?L:null
   }
   // 한 사람의 피드: 그 사람이 공개한 사진만, 보기 좋은 것부터.
   let WHO=null;
@@ -339,7 +349,7 @@ function view(sv,x){
     if(k==='open'){open(id,WHO&&t.closest('.ofW')?whoList():null);return}
     if(k==='who'){who(t.dataset.u);return}
     if(k==='whomore'){t.disabled=true;whoLoad();return}
-    if(k==='shop'){const p=[...S.list,...S.fol,...(WHO?.L||[])].find(z=>z.id===id);if(p){t.disabled=true;await x.shop(p);t.disabled=false}return}
+    if(k==='shop'){const p=[...S.list,...S.fol,...(WHO?.L||[]),...(x.kept?.()||[])].find(z=>z.id===id);if(p){t.disabled=true;await x.shop(p);t.disabled=false}return}
     if(k==='yes'||k==='off'||k==='down'){
       if(!c){if(k!=='down')return;t.disabled=true;const p=[...S.list,...S.fol,...(WHO?.L||[])].find(z=>z.id===id);try{await sv.drop(id,p?.pics);t.closest('article')?.remove();S.list=S.list.filter(z=>z.id!==id);say('공개를 취소했어요')}catch{fail();t.disabled=false}return}
       t.disabled=true;const done=k==='yes'?await agree(c):await down(c);t.disabled=false;if(!done)return;
@@ -352,7 +362,7 @@ function view(sv,x){
     if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 숨길까요? 서로 팔로우도 끊겨요.','숨기기'))return;
       try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);S.by?.delete(u);moved();if(WHO?.u===u)WHO.d.close();document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('숨겼어요')}catch{fail()}}
   }
-  return{who,count,matesOpen,spot,mark,html,load,sync,fill,line,click,agree,down,S}
+  return{who,open,saved,count,matesOpen,spot,mark,html,load,sync,fill,line,click,agree,down,S}
 }
 return{NEWS,newsKey,newsOf,look,rank,line2,MULTI,dots,tally,pidOf,openable,state,postOf,placeOf,nickOK,shown,merge,picsOf,server,view}
 });
