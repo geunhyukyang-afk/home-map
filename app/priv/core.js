@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.873';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.874';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14223,7 +14223,7 @@ function rhProject(items,W,H){
 const rhSeenAt=new WeakMap(),rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{}rhSeenAt.set(x,{c:comments,n:comments.length,v});return v};
 // 지도에 찍는 곳은 아래 목록과 같다. 핀을 만들 때와 자리를 잡을 때 같은 묶음을 써야 엉뚱한 곳에 찍히지 않는다. 순위가 있으면 높은 곳부터 자리를 얻는다.
 function nearPins(){
- const N=RHNEAR,kf=nearKf(),by=N.byRate?.key===N.key&&N.byRate.ids&&N.open?.key!==N.key?N.byRate.ids:null,L=(N.items||[]).filter(x=>(!x.more||by||x.id===N.sel)&&(N.only||x.id===N.sel||!plNope(x))&&(!kf||nearKind(x)===kf||x.id===N.sel)).filter((n=>x=>!x.base||N.only||x.id===N.sel||n++<60)(0));
+ const N=RHNEAR,kf=nearKf(),by=N.byRate?.key===N.key&&N.byRate.ids&&N.open?.key!==N.key?N.byRate.ids:null,L=(N.items||[]).filter(x=>(!x.more||by||x.id===N.sel)&&(N.only||x.id===N.sel||!plNope(x))&&(!kf||nearKind(x)===kf||x.id===N.sel)).filter((n=>x=>!x.base||N.only||x.id===N.sel||n++<40)(0));
  if(by){const at=new Map(by.map((id,i)=>[id,i]));L.sort((a,b)=>(at.get(a.id)??99)-(at.get(b.id)??99))}
  return recOn()?L.filter(x=>x.id===N.sel):L
 }
@@ -14321,7 +14321,7 @@ const pinPt=id=>RHNEAR.byRate?.key===RHNEAR.key?RHNEAR.byRate.ids?.pt?.[id]:null
 const pinTag=(no,name,pt)=>'<b class="rhNPinLab">'+(no?'<u>'+no+'</u>':'')+'<span>'+esc(name)+'</span>'+(pt?'<em>'+pt+'점</em>':'')+'</b>';
 function rhNearPinsHTML(items){
  return items.map(x=>{const on=RHNEAR.sel===x.id,col=RH.catColor(x.group),vis=!!x.rec||!!rhNearVisited(x),top=nearNo.get(x.id)||0,num=x.no||(top&&top<=5?top:0),pt=pinPt(x.id),bad=vis&&(r=>r.length&&r.every(p=>p.rt<4))(visWho(x).filter(p=>p.rt));
-  return '<button type="button" class="rhNPin'+(on?' sel':'')+(num?' num':'')+(vis?' visited'+(bad?' no':''):'')+'" data-rhnp="'+esc(x.id)+'"'+' aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+(top?' · '+top+'위':'')+(pt?' · '+pt+'점':'')+(vis?' · 다녀온 곳'+(bad?' 비호감':''):'')+' 핀" style="--fc:'+col+'"><i aria-hidden="true">'+(vis?HEARTPIN:num||'')+'</i>'+pinTag(num,x.name,pt)+'</button>'}).join('');
+  return '<button type="button" class="rhNPin'+(on?' sel':'')+(num?' num':'')+(vis?' visited'+(bad?' no':''):'')+(x.base&&!vis&&!on&&!num?' base':'')+'" data-rhnp="'+esc(x.id)+'"'+' aria-pressed="'+on+'" aria-label="'+esc(x.name)+' · '+esc(RH.fmtDist(x.dist))+(top?' · '+top+'위':'')+(pt?' · '+pt+'점':'')+(vis?' · 다녀온 곳'+(bad?' 비호감':''):'')+' 핀" style="--fc:'+col+'"><i aria-hidden="true">'+(vis?HEARTPIN:num||'')+'</i>'+pinTag(num,x.name,pt)+'</button>'}).join('');
 }
 // 핀 모양 고르기: 중요한 곳부터 이름표를 얻고, 자리가 없으면 번호, 그것도 겹치면 점으로 남긴다. 가게를 숨기지 않는다.
 // P는 [{x,y,w,big,must,only}] 중요한 순서다. first는 1위라 늘 이름을 보이고, only는 점으로만 둘 곳이다. W는 지도 너비, top은 위쪽 도구에 가리는 높이다.
