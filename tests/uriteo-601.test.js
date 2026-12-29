@@ -143,7 +143,7 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   A.equal(m, '첫 방문 · 최근 방문 2026.12.27 · 현장 체크인 ✓ · 광고·협찬 없음');
   A.equal(RH.reviewMetaLine({ id: 'b', at: Date.parse('2026-12-27T03:00:00Z') }, [{ id: 'b' }]).includes('현장 체크인 ✓'), false, '체크인 값이 없으면 ✓ 금지');
   A.ok(RH.reviewMetaLine({ id: 'b', at: 1, ck: false, ad: true }, []).includes('광고·협찬 받음'));
-  const recs = [{ id: 'a', at: 1, place: '111', uid: 'u' }, { id: 'b', at: 2, place: '111', uid: 'u' }, { id: 'c', at: 3, place: '111', uid: 'u' }];
+  const recs = [{ id: 'a', at: 1e12, place: '111', uid: 'u' }, { id: 'b', at: 1.1e12, place: '111', uid: 'u' }, { id: 'c', at: 1.2e12, place: '111', uid: 'u' }];
   A.ok(RH.reviewMetaLine(recs[0], recs).startsWith('첫 방문'));
   A.ok(RH.reviewMetaLine(recs[2], recs).startsWith('3번째 방문'));
   // 공개가 꺼진 동안(rhpUB=false) 공개 후기·인증 문구는 화면에 나오지 않는다
