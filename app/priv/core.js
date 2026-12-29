@@ -5192,7 +5192,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.790';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.791';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7135,27 +7135,47 @@ const dealAt=a=>{const [y,m,d]=String(a.tr?.at(-1)?.[0]||'').split('.').map(Numb
 const PINCH=()=>matchMedia('(any-pointer:coarse)').matches;window.X_pinch=PINCH;
 // 지도를 두 번 누르면 누른 자리가 손가락 아래에 머문 채 한 단계 커진다. 모든 지도가 이 길 하나를 쓰고, 카카오의 두 번 누르기는 끈다.
 // 핀과 단추는 한 번 누르기 그대로 두고, 두 손가락으로 넓히는 동안에는 끼어들지 않는다.
-const DBL={maps:new WeakMap(),s:null,last:null,at:0,touch:0,wait:0};
+const DBL={maps:new WeakMap(),s:null,last:null,at:0,touch:0,wait:0,fix:0};
 const dblMap=(map,el)=>{if(map&&el){DBL.maps.set(el,map);el.dataset.dbl='1'}return map};
 window.X_dblMap=dblMap;
+// 핀은 손길을 받지 않는다. 핀 위에서 시작한 끌기와 벌리기도 지도가 그대로 받고, 가만히 누른 때만 그 자리의 핀을 찾아 눌러 준다.
+const MAPPIN='.rcP,.rhNPin,.rhPin,.housePin,.goPin,.poiPin';
+// 누른 자리를 물을 때만 핀을 잠깐 깨워, 화면에 보이는 순서대로 맨 위의 핀을 찾는다.
+const pinAt=(el,x,y)=>{el.classList.add('pinHit');const e=document.elementFromPoint(x,y);el.classList.remove('pinHit');const b=e?.closest?.(MAPPIN);return b&&el.contains(b)?b:null};
+const pinPress=(el,x,y)=>{const b=pinAt(el,x,y);if(!b)return false;clearTimeout(DBL.wait);DBL.at=Date.now();DBL.last=null;b.click();return true};
+// 핀 묶음을 카카오 지도의 표시 칸 안에 넣는다. 끌거나 키우는 동안 지도와 한 몸으로 움직이고, 배율이 바뀔 때만 자리를 다시 잡는다.
+function pinHost(map,kk,L,redo){
+ if(!kk.AbstractOverlay)return null;
+ try{
+  function Host(){}Host.prototype=new kk.AbstractOverlay();
+  Host.prototype.onAdd=function(){const p=this.getPanels().overlayLayer;for(const b of L){b.classList.add('inMap');p.appendChild(b)}};
+  Host.prototype.onRemove=function(){};Host.prototype.draw=function(){redo()};
+  const h=new Host();h.setMap(map);return h
+ }catch(e){return null}
+}
 const dblHit=t=>t.closest?.('button,a,input,select,textarea,label,[role="button"],.rhSheet,.mapSheet')?null:t.closest?.('[data-dbl]')||null;
 function dblZoom(el,x,y){
- const map=DBL.maps.get(el),k=window.kakao?.maps;if(!map||!k)return;clearTimeout(DBL.wait);DBL.at=Date.now();
+ const map=DBL.maps.get(el),k=window.kakao?.maps;if(!map||!k)return;clearTimeout(DBL.wait);clearTimeout(DBL.fix);DBL.at=Date.now();
  const lv=map.getLevel(),to=lv-1;if(to<1)return;
  let o={animate:{duration:220}};try{const r=map.getNode?.().getBoundingClientRect()||el.getBoundingClientRect();o.anchor=map.getProjection().coordsFromContainerPoint(new k.Point(x-r.left,y-r.top))}catch{}
  for(const m of [DMINI,HMINI])if(m?.map===map)m.hand=true;
- const at=DBL.at;map.setLevel(to,o);
- // 지도가 스스로도 한 단계 더 키웠으면 한 단계로 되돌린다.
- setTimeout(()=>{if(DBL.at===at&&map.getLevel()<to)map.setLevel(to,{anchor:o.anchor})},420)
+ map.setLevel(to,o);
+ // 지도가 스스로도 한 단계 더 키웠으면 한 단계로 되돌린다. 그사이 다시 손을 대면 그 손길을 따른다.
+ DBL.fix=setTimeout(()=>{if(map.getLevel()<to)map.setLevel(to,{anchor:o.anchor})},420)
 }
 // 빈 자리를 한 번 누른 동작은 두 번째 누름이 없을 때만 한다.
 const tapOnce=f=>e=>{clearTimeout(DBL.wait);if(Date.now()-DBL.at<450)return;DBL.wait=setTimeout(()=>f(e),300)};
-document.addEventListener('touchstart',e=>{const t=e.touches;if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches;clearTimeout(DBL.fix);if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{
  DBL.touch=Date.now();const s=DBL.s,c=e.changedTouches[0];if(e.touches.length||DBL.many||!s||!c)return;DBL.s=null;
- const now=Date.now(),L=DBL.last;if(now-s.t>280||Math.hypot(c.clientX-s.x,c.clientY-s.y)>12){DBL.last=null;return}
+ const now=Date.now(),L=DBL.last,still=Math.hypot(c.clientX-s.x,c.clientY-s.y)<=10;
+ if(still&&now-s.t<600&&pinPress(s.el,c.clientX,c.clientY)){if(e.cancelable)e.preventDefault();return}
+ if(now-s.t>280||Math.hypot(c.clientX-s.x,c.clientY-s.y)>12){DBL.last=null;return}
  if(L&&L.el===s.el&&now-L.t<340&&Math.hypot(c.clientX-L.x,c.clientY-L.y)<36){DBL.last=null;if(e.cancelable)e.preventDefault();dblZoom(s.el,c.clientX,c.clientY)}else DBL.last={el:s.el,x:c.clientX,y:c.clientY,t:now}
 },{capture:true,passive:false});
+// 마우스도 같다. 끌다가 놓은 것은 누른 것으로 치지 않는다.
+let MDN=null;document.addEventListener('mousedown',e=>{MDN=[e.clientX,e.clientY]},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el&&MDN&&Math.hypot(e.clientX-MDN[0],e.clientY-MDN[1])<6&&pinPress(el,e.clientX,e.clientY)){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('dblclick',e=>{if(Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el)dblZoom(el,e.clientX,e.clientY)},true);
 const crowKm=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
 // 역까지 걷는 시간은 하루 한 번 미리 계산해 둔다(auto/facts/walk.py). 역 출입구에서 걷는 길을 따라 1분에 67m(시속 4km)로 센 값이고,
@@ -8280,7 +8300,7 @@ async function poiDraw(){
    const e=document.createElement('button');e.type='button';e.className='poiPin poi-'+x;e.innerHTML='<i aria-hidden="true"><svg viewBox="0 0 24 24">'+POIART[x]+'</svg></i><span'+(open?'':' hidden')+'>'+esc(o.n)+'</span>';e.setAttribute('aria-label',POI[x][0]+' '+o.n+(o.sub?' · '+o.sub:''));
    // 누르면 그 자리에 이름과 분류를 펴 보인다. 화면 아래 알림 글로 띄우지 않아 다른 것을 가리지 않는다.
    let more=false;e.onclick=()=>{more=!more;const t=e.querySelector('span');t.hidden=!open&&!more;t.textContent=o.n+(more?' · '+(o.sub||POI[x][0]):'');e.parentElement.style.zIndex=more?6:1};
-   poiPins.push(new k.CustomOverlay({position:new k.LatLng(...o.ll),map:m,content:e,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:1}))
+   poiPins.push(new k.CustomOverlay({position:new k.LatLng(...o.ll),map:m,content:e,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:1}))
   }
  }
  poiSay([far.length?'지도를 더 당기면 보여요: '+far.map(x=>POI[x][0]).join(', '):'',none.length?'이 화면에 없어요: '+none.map(t=>t==='개발'?'개발(정비사업 구역으로 확인된 단지만 보여요)':t).join(', '):''].filter(Boolean).join(' · '))
@@ -8420,12 +8440,12 @@ async function displayAreas(data){
     if(out){const i=document.createElement('i');i.textContent='➤';i.setAttribute('aria-hidden','true');i.style.transform='rotate('+Math.atan2(p.y-y,p.x-x).toFixed(2)+'rad)';b.append(i)}
     b.setAttribute('aria-label',g.t+(out?' · 누르면 그 자리로 옮겨요':''));
     b.onclick=()=>{if(out)map.panTo(at(g.ll))};
-    pins.push(new k.CustomOverlay({position:out?pr.coordsFromContainerPoint(new k.Point(x,y)):at(g.ll),map,content:b,clickable:true,xAnchor:.5,yAnchor:out?.5:1,zIndex:4}))
+    pins.push(new k.CustomOverlay({position:out?pr.coordsFromContainerPoint(new k.Point(x,y)):at(g.ll),map,content:b,clickable:false,xAnchor:.5,yAnchor:out?.5:1,zIndex:4}))
    }
   };
   const put=(x,y,text,label,cls,act)=>{
    const b=document.createElement('button');b.type='button';b.className='housePin '+cls;if(text.name){const n=document.createElement('b'),t=document.createElement('span');n.textContent=text.n;t.textContent=text.name;b.append(n,t)}else if(Array.isArray(text)){const [a,c]=text.map((t,i)=>{const e=document.createElement(i?'b':'small');e.textContent=t;return e});b.append(a,c)}else b.textContent=text;b.setAttribute('aria-label',label);b.onclick=act;
-   pins.push(new k.CustomOverlay({position:map.getProjection().coordsFromContainerPoint(new k.Point(x,y)),map,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:2}))
+   pins.push(new k.CustomOverlay({position:map.getProjection().coordsFromContainerPoint(new k.Point(x,y)),map,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:2}))
   };
   const tie=(p,pr)=>{
    const dx=p.x-p.ox,dy=p.y-p.oy,far=Math.hypot(dx,dy);if(far<=24)return;
@@ -8446,7 +8466,7 @@ async function displayAreas(data){
     const c=g.L[0].c,n=g.n,e=document.createElement('button');e.type='button';e.className='recPin rcP'+(n>1?' many':'')+(g.bad?' no':'')+(RHPIN===c.id?' sel':'');e.dataset.rhrp=c.id;e.style.setProperty('--s',recSize(n)+'px');
     e.innerHTML='<i aria-hidden="true">'+recPinIn(g)+'</i><b class="recPinLab">'+esc(rhTitle(c))+'</b>';e.setAttribute('aria-label',n>1?recSay(g):rhTitle(c)+' · '+rhFolder(RH.bucketOf(c,RHCUSTOM)).name+' 기록 핀');e.setAttribute('aria-pressed',String(RHPIN===c.id));
     e.onclick=ev=>{ev.stopPropagation();const l=n>1&&recSplit(g,map.getLevel());if(l)map.setLevel(l,{anchor:at(ll),animate:true});else openRecCard(c)};
-    pins.push(new kk.CustomOverlay({position:at(ll),map,content:e,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:RHPIN===c.id?3:0}));
+    pins.push(new kk.CustomOverlay({position:at(ll),map,content:e,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:RHPIN===c.id?3:0}));
    }
   };
   const draw=()=>{
@@ -13638,6 +13658,8 @@ function rhMiniKakao(area,cv){
   const recLL=rhPinnable().map(c=>rhCoords(c)).filter(Boolean);
   const centerLL=mode==='near'?RHNEAR.ll:(recLL[0]||fallback.ll);
   if(!centerLL)return 'nocenter';
+  // 앞서 지도 안에 넣어 둔 핀 묶음을 꺼내 두고 지도를 새로 만든다.
+  for(const b of [$('rcLay'),pinsBox])if(b){b.classList.remove('inMap');b.style.transform='';area.insertBefore(b,area.querySelector('.rhNearTop'))}
   cv.innerHTML='';
   const map=new kk.Map(cv,{center:new kk.LatLng(centerLL[0],centerLL[1]),level:5,draggable:true,zoomable:true,disableDoubleClickZoom:true});
   RHMINIK={map,area,cv,mode};dblMap(map,area);
@@ -13673,9 +13695,10 @@ function rhMiniKakao(area,cv){
    else{map.setCenter(new kk.LatLng(centerLL[0],centerLL[1]));map.setLevel(5)}
   }
   // 지도를 끄는 동안에는 핀 묶음을 통째로 함께 밀고, 멈춘 뒤에 한 번만 자리를 다시 잡는다.
-  let spot=null;const RL=$('rcLay');
+  let spot=null,host=null;const RL=$('rcLay'),boxes=[RL,pinsBox].filter(Boolean),inMap=()=>pinsBox.classList.contains('inMap')&&cv.contains(pinsBox);
   const slide=()=>{try{
    if(!area.isConnected||RHMINIK?.map!==map)return;
+   if(inMap())return;
    if(!spot||map.getLevel()!==spot.lv){place();return}
    const q=map.getProjection().containerPointFromCoords(spot.ll);
    for(const b of [pinsBox,RL])if(b)b.style.transform='translate3d('+(q.x-spot.x)+'px,'+(q.y-spot.y)+'px,0)';
@@ -13689,7 +13712,10 @@ function rhMiniKakao(area,cv){
    const els=[...pinsBox.querySelectorAll(sel)];
    const pts=list.map(ll=>{if(!ll)return null;const q=pr.containerPointFromCoords(new kk.LatLng(ll[0],ll[1]));q.ok=q.x>-160&&q.x<W+160&&q.y>-160&&q.y<H+160;return q});
    const c0=map.getCenter(),p0=pr.containerPointFromCoords(c0),tall=els[0]?.offsetHeight||34;
-   spot={ll:c0,x:p0.x,y:p0.y,lv:map.getLevel()};for(const b of [pinsBox,RL])if(b){b.style.transform='';b.style.opacity=''}
+   spot={ll:c0,x:p0.x,y:p0.y,lv:map.getLevel()};
+   // 지도 안의 묶음은 묶음의 처음 자리를 지도 왼쪽 위에 맞춘다. 실제로 놓인 자리를 재서 맞추므로 카카오가 칸을 어디에 두든 어긋나지 않는다.
+   if(inMap()){const a=cv.getBoundingClientRect(),r=pinsBox.getBoundingClientRect(),t=pinsBox._t||[0,0],x=t[0]+a.left-r.left,y=t[1]+a.top-r.top;for(const b of boxes){b._t=[x,y];b.style.transform='translate('+x+'px,'+y+'px)';b.style.opacity=''}}
+   else for(const b of boxes){b._t=null;b.style.transform='';b.style.opacity=''}
    let V=null;
    if(nearMode){
     // 고른 곳 → 순위가 높은 곳 → 다녀온 곳 → 나머지 순으로 이름표를 얻는다.
@@ -13709,7 +13735,8 @@ function rhMiniKakao(area,cv){
    if(nearMode)rhMapSearchCheck();
   }catch{}};
   RHMINIK.place=place;
-  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',slide);kk.event.addListener(map,'zoom_start',()=>{for(const b of [pinsBox,RL])if(b)b.style.opacity='0';setTimeout(place,900)})}
+  if(kk.event?.addListener){kk.event.addListener(map, 'idle', place);kk.event.addListener(map,'bounds_changed',slide);kk.event.addListener(map,'zoom_start',()=>{if(inMap())return;for(const b of boxes)b.style.opacity='0';setTimeout(place,900)})}
+  host=pinHost(map,kk,boxes,()=>{if(spot&&map.getLevel()!==spot.lv)place()});RHMINIK.host=host;
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
   if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
@@ -17416,7 +17443,7 @@ function dMiniMount(){
    M.pins=[{o:new kk.CustomOverlay({map:M.map,position:at(h.ll),content:'<span class="dMiniHere"></span>',zIndex:5,xAnchor:.5,yAnchor:.5})},...[...S.T,...S.R].map((t,k)=>{
     const {x,no,pt}=t,top=k<S.T.length,b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(no?' num':'');b.style.setProperty('--fc',RH.catColor(x.group));b.setAttribute('aria-label',(no?no+'위 ':'')+x.name+(pt?' '+pt+'점':'')+(top?', 목록에서 펼치기':', 지도에서 보기'));
     b.innerHTML='<i aria-hidden="true">'+(no||'')+'</i>'+pinTag(no,x.name,pt);b.addEventListener('click',e=>{e.stopPropagation();dMiniTap(x,top)});
-    const pos=at([x.lat,x.lng]);return {id:x.id,b,no,k,top,at:pos,o:new kk.CustomOverlay({map:M.map,position:pos,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
+    const pos=at([x.lat,x.lng]);return {id:x.id,b,no,k,top,at:pos,o:new kk.CustomOverlay({map:M.map,position:pos,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
    // 다섯 곳이 모두 들어오게 맞춘다. 손으로 옮긴 뒤에는 그 자리를 지킨다.
    if(!M.hand){
     if(S.T.length&&kk.LatLngBounds){const B=new kk.LatLngBounds();B.extend(at(h.ll));S.T.forEach(t=>B.extend(at([t.x.lat,t.x.lng])));M.map.setBounds(B,46,52,56,52);if(M.map.getLevel()<3)M.map.setLevel(3)}
@@ -17758,7 +17785,7 @@ function hMiniMount(){
     HMINI.pins=[...(here?[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})}]:[]),...pins.map(p=>{
      const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
      b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
-     const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
+     const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
     // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
     // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
     if(pins.length){
