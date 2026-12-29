@@ -3726,13 +3726,13 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-face')&&faceOf(me)){fpSheet('프로필 사진','<button type="button" class="fpRowB" data-facenew>다른 사진으로 바꾸기</button><button type="button" class="fpRowB bad" data-facedel>사진 빼기</button>');return}
  b.closest('dialog')?.close();if(b.hasAttribute('data-facedel'))faceSave('');else facePick()
 });
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD=b.dataset.mygo==='saved'?'saved_':'';$('tb-feed').click()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD='';$('tb-feed').click()});
 function hub(){
  queueMicrotask(myFollowGet);
  // 맨 위는 두 사람의 사진과 숫자 한 줄, 이름, 함께한 날만. 접속과 메일은 아래 '기념일과 함께 보기 설정'과 '내 정보 관리'에 있다.
  const name=String(window.acctMask?.()||'내 계정'),linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim();
  return '<div class="myHub"><div class="myTop">'+myFaces(pn)+myStat()+(window.hcGuest?.()?'<button type="button" class="guestGo" data-guest-login>로그인</button>':'<button type="button" class="myGear" aria-label="내 정보 관리"  data-hub="setting">'+hubIcon('gear')+'</button>')+'</div>'+
- '<div class="myName"><b>'+(linked&&pn?'나와 '+esc(pn):window.hcGuest?.()?'내 기록':esc(name))+'</b>'+ourDates.mine()+'</div>'+(myFollow()?'<div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>':'')+myMine()+
+ '<div class="myName"><b>'+(linked&&pn?'나와 '+esc(pn):window.hcGuest?.()?'내 기록':esc(name))+'</b>'+ourDates.mine()+'</div>'+(myFollow()?'<div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>':'')+myMine()+mySv()+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  (linked||pairOn()?'':'<button type="button" class="myPair" data-mnu="cplm"><span><b>함께 쓰기</b><small>초대 링크를 보내면 찜과 기록을 같이 봐요</small></span><i class="mGo" aria-hidden="true"></i></button>')+
  '</div>'
@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.848';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.849';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13146,7 +13146,8 @@ const rhSaved=c=>!!(RH.savedOnly&&RH.savedOnly(c));
 // v105.601 '저장하기': 기록 문서의 sv{사람:누른 때}에 내 표시를 남긴다(하트 like와 같은 방식 · 계정에 따라온다).
 // 저장 표시는 내 문서(picks)에 모은다. 상대 기록을 고치지 않으므로 기록 보호 규칙과 부딪히지 않는다. 앞서 기록에 남긴 표시(sv)도 읽는다.
 let RHPICKS=null;
-const rhPicked=c=>!!c&&(RHPICKS&&RHPICKS[c.id]!=null?RHPICKS[c.id]>0:!!(c.sv&&typeof c.sv==='object'&&c.sv[me]>0));
+let SV=null;
+const rhPicked=c=>!!c&&(SV?.s[c.id]!=null?SV.s[c.id]>0:RHPICKS&&RHPICKS[c.id]!=null?RHPICKS[c.id]>0:!!(c.sv&&typeof c.sv==='object'&&c.sv[me]>0));
 const rhLinkHTML=c=>{const l=rhLink(c);return l?'<div class="rhLk">'+ShareIn.html(l)+'</div>':''};
 const rhCoords=c=>{const a=rhHomeOf(c);return RH.recordCoords?RH.recordCoords(c,a&&a.ll?a.ll:null):null};
 let RHOF=null;const rhOf=()=>{if(RHOF?.c!==comments||RHOF.n!==comments.length)RHOF={c:comments,n:comments.length,v:comments.slice().sort((a,b)=>(+b.at||0)-(+a.at||0))};return RHOF.v};
@@ -13621,12 +13622,99 @@ function fpSheet(label,html){
 function rhMenu(){
  const v=rhShow()||'note',seg=(k,t)=>'<button type="button" data-rhview="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>',row=(a,t)=>'<button type="button" class="fpRowB" '+a+'>'+t+'</button>';
  fpSheet('찾기와 보기',(rhOf().length?'<div class="fpTy bigTy" role="group" aria-label="주제로 보기">'+[['','모두'],...RHTYPECHIPS].map(([k,t])=>'<button type="button" data-rhty="'+k+'" aria-pressed="'+(RHTY===k)+'">'+t+'</button>').join('')+'</div>':'')+(openV()?row('data-ofside="open"','둘러보기'):'')+'<div class="fpSeg" role="group" aria-label="보기">'+seg('note','크게 보기')+seg('feed','모아 보기')+'</div>'+
-  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+(rhOf().some(c=>phOf(c).length)?row('data-phall','사진 여러 장 내려받기'):'')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
+  row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-svs','저장한 기록')+(rhOf().some(c=>phOf(c).length)?row('data-phall','사진 여러 장 내려받기'):'')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
 }
 function rhPostMenu(id){
  const c=rhRec(id);if(!c)return;const own=me&&c.uid===me,row=(a,t,k='')=>'<button type="button" class="fpRowB'+k+'" '+a+'="'+esc(c.id)+'">'+t+'</button>';
- fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+(phOf(c).length?row('data-phrec','사진 내려받기'):'')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
+ fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+row('data-svf','폴더에 담기')+(phOf(c).length?row('data-phrec','사진 내려받기'):'')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
 }
+// ── 저장과 폴더 ── 저장한 기록을 폴더에 나눠 담는다. 본인만 읽는 자리(private/{uid}/d/saves)에 두어 상대 화면에는 가지 않는다.
+// s: 저장한 때(0이면 뺌), f: 폴더 {n:이름, at, x:지운 때}, in: 폴더마다 담은 기록. 보여 줄 때는 지금 읽을 수 있는 기록(rhOf)에서만 고르므로, 지운 글이나 연결이 끝난 글은 폴더에도 나오지 않는다.
+const svTake=v=>{const b=x=>x&&typeof x==='object'&&!Array.isArray(x)?{...x}:{};SV={s:b(v?.s),f:b(v?.f),in:b(v?.in)};svPaint()};
+const svAt=c=>+(SV?.s[c.id]||RHPICKS?.[c.id]||c.sv?.[me]||0),svAll=()=>rhOf().filter(rhPicked).sort((a,b)=>svAt(b)-svAt(a));
+const svDirs=(A=svAll())=>Object.entries(SV?.f||{}).filter(([,f])=>f?.n&&!f.x).sort((a,b)=>a[1].at-b[1].at).map(([id,f])=>({id,n:String(f.n),L:A.filter(c=>SV.in[id]?.[c.id]>0)}));
+const svBtn=(c,k)=>usCan()&&rhRec(c.id)?'<button type="button" class="'+k+' svB" data-svb="'+esc(c.id)+'" aria-pressed="'+rhPicked(c)+'" aria-label="저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500h10a1 1 0 0 1 1 1V20l-6-4.200L6 20V5.500a1 1 0 0 1 1-1Z"/></svg></button>':'';
+// 표시만 제자리에서 고친다. 열어 둔 저장 창과 마이의 줄도 함께 맞춘다.
+function svPaint(){
+ document.querySelectorAll('[data-svb]').forEach(b=>b.setAttribute('aria-pressed',String(rhPicked(rhRec(b.dataset.svb)))));
+ document.querySelectorAll('dialog.svD').forEach(d=>d._draw?.());const m=document.querySelector('.mySv');if(m)m.outerHTML=mySv()
+}
+async function svPut(v){
+ const store=db,u=me;if(!u||!store||!canWrite){toast('저장하려면 로그인이 필요해요.');return false}
+ if(!SV){toast('기록을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return false}
+ if(navigator.onLine===false){toast('인터넷 연결을 확인해 주세요.');return false}
+ const old=JSON.parse(JSON.stringify(SV));Object.assign(SV.s,v.s);
+ for(const k of ['f','in'])for(const [i,x] of Object.entries(v[k]||{}))SV[k][i]={...SV[k][i],...x};svPaint();
+ try{await store.doc('data/users/'+u+'/saves').set({...v,at:Date.now()},{merge:true});return true}
+ catch{if(store===db&&u===me){SV=old;svPaint()}toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');return false}
+}
+// 저장에서 빼면 폴더에서도 빠진다. 원래 기록과 사진은 그대로다.
+async function svSave(id,on){
+ const v={s:{[id]:on?Date.now():0}};if(!on)v.in=Object.fromEntries(Object.entries(SV?.in||{}).filter(([,x])=>x?.[id]>0).map(([k])=>[k,{[id]:0}]));
+ if(await svPut(v))on?toast('저장했어요',['폴더에 담기','data-svf="'+esc(id)+'"']):toast('저장에서 뺐어요. 사진은 그대로 있어요')
+}
+const svName=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,20);
+// 같은 이름이 있으면 새로 만들지 않고 그 폴더를 쓴다.
+async function svMake(name,ids=[]){
+ const n=svName(name);if(!n){toast('폴더 이름을 적어 주세요');return ''}
+ const D=svDirs(),same=D.find(d=>d.n===n);if(!same&&D.length>=100){toast('폴더는 100개까지 만들 수 있어요');return ''}
+ const t=Date.now(),id=same?.id||'f'+t.toString(36)+Math.random().toString(36).slice(2,6);
+ return await svPut({...(same?{}:{f:{[id]:{n,at:t}}}),s:Object.fromEntries(ids.map(i=>[i,rhPicked(rhRec(i))?svAt(rhRec(i)):t])),in:{[id]:Object.fromEntries(ids.map(i=>[i,t]))}})?id:''
+}
+const svCover=L=>{const P=L.filter(c=>RH.picsOf(c).length).slice(0,4);return '<span class="svC'+(P.length>3?' four':'')+'">'+(P.length>3?P:P.slice(0,1)).map(dShot).join('')+'</span>'};
+const svTile=(a,n,L)=>'<button type="button" class="svT" '+a+'>'+svCover(L)+'<b>'+esc(n)+'</b><small>'+L.length+'</small></button>';
+const SVADD='<button type="button" class="svT" data-svmk><span class="svC add">'+FPI.plus+'</span><b>새 폴더</b></button>';
+const svTiles=()=>{const A=svAll();return (A.length?svTile('data-svd=""','모두',A):'')+svDirs(A).map(d=>svTile('data-svd="'+esc(d.id)+'"',d.n,d.L)).join('')+SVADD};
+const mySv=()=>'<div class="mySv">'+(SV&&(svAll().length||svDirs().length)?'<h2>저장<button type="button" data-svs>모두 보기</button></h2><div class="svLine">'+svTiles()+'</div>':'')+'</div>';
+function svWin(title,draw,top=''){
+ const d=document.createElement('dialog');d.className='rhFd svD';d.setAttribute('aria-label','저장');
+ d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-svx aria-label="닫기">×</button><b></b>'+top+'</header><div class="svBody"></div></div>';
+ d._draw=()=>{d.querySelector('.rhFdH b').textContent=title();const b=d.querySelector('.svBody'),h=draw();if(b._h!==h){b._h=h;b.innerHTML=h}};
+ d._draw();document.body.append(d);d.showModal();d.onclose=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-svx]'))d.close()});return d
+}
+const svOpen=()=>svWin(()=>'저장',()=>(svAll().length?'':'<p class="rhEmpty">사진 위의 책갈피를 누르면 여기에 모여요.</p>')+'<div class="svGrid">'+svTiles()+'</div>');
+function svDir(id){
+ const at=()=>id?svDirs().find(x=>x.id===id):{n:'모두',L:svAll()};let n=60;
+ const d=svWin(()=>at()?.n||'',()=>{const L=at()?.L||[];return L.length?'<div class="rhPGrid3">'+L.slice(0,n).map(c=>rhFeedTile(c).replace('data-rhfeedopen=','data-svo=')).join('')+'</div>'+(L.length>n?'<button type="button" class="btn" data-svmore>더 보기</button>':''):'<p class="rhEmpty">아직 담은 사진이 없어요.</p>'+(id?'<button type="button" class="btn" data-svadd>사진 고르기</button>':'')},
+  id?'<button type="button" class="fpIc" data-svadd aria-label="사진 추가">'+FPI.plus+'</button><button type="button" class="fpIc" data-svm aria-label="폴더 메뉴">'+FPI.more+'</button>':'');
+ d.addEventListener('click',e=>{const q=k=>e.target.closest('[data-'+k+']'),o=q('svo');
+  if(o)rhFeedList(o.dataset.svo,at()?.L||[]);else if(q('svmore')){n+=60;d._draw()}else if(q('svadd'))svAdd(id);
+  else if(q('svm')){const s=fpSheet('폴더 메뉴','<button type="button" class="fpRowB" data-k="name">이름 바꾸기</button>'+(at()?.L.some(c=>phOf(c).length)?'<button type="button" class="fpRowB" data-k="down">사진 내려받기</button>':'')+'<button type="button" class="fpRowB bad" data-k="del">폴더 지우기</button>');
+   s.addEventListener('click',async e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='name')svAsk('이름 바꾸기','바꾸기',at()?.n,v=>svDirs().some(x=>x.id!==id&&x.n===v)?(toast('같은 이름의 폴더가 있어요'),false):svPut({f:{[id]:{n:v}}}));
+    if(k==='down')phPick([{t:esc(at().n),L:at().L.flatMap(phOf)}],true);
+    if(k==='del'&&await window.X_ask('폴더를 지울까요?\n담아 둔 사진과 기록은 그대로 있어요.','폴더 지우기')&&await svPut({f:{[id]:{x:Date.now()}}}))d.close()})}})
+}
+// 이름 한 칸을 받는 작은 창. 저장되면 닫는다.
+function svAsk(t,go,v,done){
+ const d=fpSheet(t,'<h2>'+t+'</h2><form class="svNew"><input maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="폴더 이름" placeholder="여행, 다시 갈 곳" value="'+esc(v||'')+'"><button data-stay>'+go+'</button></form>');
+ d.querySelector('input').focus();d.querySelector('form').onsubmit=async e=>{e.preventDefault();const n=svName(d.querySelector('input').value);if(!n){toast('폴더 이름을 적어 주세요');return}if(await done(n))d.close()}
+}
+// 여러 장을 골라 한 번에 담는다.
+function svAdd(id){
+ const has=new Set(svDirs().find(x=>x.id===id)?.L.map(c=>c.id)),L=rhOf().filter(c=>RH.picsOf(c).length&&!has.has(c.id)),on=new Set();let n=60;
+ const d=svWin(()=>'사진 고르기',()=>L.length?'<div class="rhPGrid3 svPick">'+L.slice(0,n).map(c=>'<button type="button" class="rhPT" data-svt="'+esc(c.id)+'" aria-pressed="'+on.has(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'<i aria-hidden="true">✓</i></button>').join('')+'</div>'+(L.length>n?'<button type="button" class="btn" data-svmore>더 보기</button>':''):'<p class="rhEmpty">더 담을 사진이 없어요.</p>');
+ d.querySelector('.rhFdBox').insertAdjacentHTML('beforeend',L.length?'<footer class="svFt"><button type="button" data-svgo disabled>사진을 골라 주세요</button></footer>':'');const go=d.querySelector('[data-svgo]');
+ d.addEventListener('click',async e=>{const b=e.target.closest('[data-svt]');
+  if(b){const k=b.dataset.svt,v=!on.has(k);v?on.add(k):on.delete(k);b.setAttribute('aria-pressed',String(v));go.disabled=!on.size;go.textContent=on.size?on.size+'개 담기':'사진을 골라 주세요';return}
+  if(e.target.closest('[data-svmore]')){n+=60;d._draw();return}
+  if(e.target.closest('[data-svgo]')){go.disabled=true;const t=Date.now(),I=[...on];if(await svPut({s:Object.fromEntries(I.map(i=>[i,rhPicked(rhRec(i))?svAt(rhRec(i)):t])),in:{[id]:Object.fromEntries(I.map(i=>[i,t]))}})){d.close();toast(I.length+'개를 담았어요')}else go.disabled=false}})
+}
+// 기록 하나를 어느 폴더에 담을지 고른다. 누르는 대로 바로 담기고 빠진다.
+function svSheet(id){
+ const c=rhRec(id);if(!c)return;if(!SV){toast('기록을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
+ const d=fpSheet('폴더에 담기','<h2>폴더에 담기</h2><div class="svRows"></div><button type="button" class="fpRowB svMk" data-k="new">'+FPI.plus+'새 폴더</button><button type="button" class="fpRowB bad" data-k="off">저장에서 빼기</button>');d.classList.add('svD');
+ d._draw=()=>{d.querySelector('.svRows').innerHTML=svDirs().map(x=>{const on=x.L.some(y=>y.id===id);return '<button type="button" class="svR" data-stay data-svin="'+esc(x.id)+'" aria-pressed="'+on+'">'+svCover(x.L)+'<b>'+esc(x.n)+'</b><small>'+x.L.length+'</small><i aria-hidden="true">✓</i></button>'}).join('');d.querySelector('[data-k="off"]').hidden=!rhPicked(rhRec(id))};d._draw();
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-svin]'),k=e.target.closest('[data-k]')?.dataset.k,t=Date.now();
+  if(b){const f=b.dataset.svin,on=b.getAttribute('aria-pressed')!=='true';svPut({s:on&&!rhPicked(rhRec(id))?{[id]:t}:{},in:{[f]:{[id]:on?t:0}}});return}
+  if(k==='off')svSave(id,false);
+  if(k==='new')svAsk('새 폴더','만들기','',async n=>{const f=await svMake(n,[id]);if(f)toast("'"+n+"' 폴더에 담았어요",['열기','data-svd="'+esc(f)+'"']);return !!f})})
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-svb],[data-svf],[data-svs],[data-svd],[data-svmk]');if(!b)return;const D=b.dataset;
+ if(D.svb!=null){const c=rhRec(D.svb);if(c)rhPicked(c)?svSheet(c.id):svSave(c.id,true)}
+ else if(D.svf!=null)svSheet(D.svf);else if(D.svs!=null)svOpen();else if(D.svd!=null)svDir(D.svd);
+ else svAsk('새 폴더','만들기','',async n=>{const f=await svMake(n);if(f)setTimeout(()=>svDir(f),60);return !!f})
+});
 function rhWhoMenu(id){
  const c=rhRec(id);if(!c)return;const on=rhOpenState(c)==='open',row=(k,t,x,cur)=>'<button type="button" class="fpRowB fpWhoB" '+(cur?'':'data-of="'+k+'" data-id="'+esc(id)+'"')+' aria-pressed="'+cur+'"><b>'+t+'</b><small>'+x+'</small></button>';
  fpSheet('공개 범위','<h2>공개 범위</h2>'+row('off',pairOn()?'둘만 보기':'나만 보기',pairOn()?'우리 둘에게만 보여요':'나에게만 보여요',!on)+row('yes','전체 공개','누구나 볼 수 있어요 · 이름 대신 별명으로 보여요',on))
@@ -13869,7 +13957,7 @@ function rhPostHTML(c){
   say=!!text&&!RH.picsOf(c).length&&!rhLink(c)&&!c.stops?.length,long=text.length>70||text.split('\n').length>2,f=rhFolder(RH.bucketOf(c,RHCUSTOM));
  // 사진(없으면 살구색 칸)이 화면 폭을 채우고, 그 위에 이름 한 줄과 날짜 한 줄, 오른쪽 아래에 하트를 둔다.
  const place=!(bare||c.stops?.length),line=[place?when:'',who,rt?RH.ratingLabel(rt)+(rhIsHome(c)?'':' '+RH.feelOf(rt)):'',place?area:''].filter(Boolean).join(' · ');
- return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="bigPh'+(RH.picsOf(c).length?' ph':say?'':' no')+'"><div class="fpH"><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
+ return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="bigPh'+(RH.picsOf(c).length?' ph':say?'':' no')+'"><div class="fpH">'+svBtn(c,'fpIc')+'<button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
   fpPics(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+fpBar(c)+
   '<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(place?rhTitle(c):when)+'</b><small>'+esc(line)+'</small></button></div>'+rhLinkHTML(c)+
   '<div class="fpC">'+(window.OpenFeed.newsOf({nw:c.nw})?'<p class="ofNews">'+window.OpenFeed.newsOf({nw:c.nw})+'</p>':'')+
@@ -13883,8 +13971,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('.fpPost [data-
  if(b._t){clearTimeout(b._t);b._t=0;const h=document.createElement('i');h.className='fpPop';h.innerHTML=HEARTPIN;b.closest('.fpPics').append(h);setTimeout(()=>h.remove(),800);navigator.vibrate?.(10);if(like.getAttribute('aria-pressed')!=='true')like.click();return}
  b._t=setTimeout(()=>{b._t=0;b._go=1;try{b.click()}finally{b._go=0}},230)},true);
 // 누른 사진부터 아래로 다음 기록이 이어진다. 끝이 있는 목록이고, 스무 개씩만 편다.
-function rhFeedOpen(id){
- const L=rhStoryData().L,at=L.findIndex(c=>c.id===id);if(at<0)return;
+function rhFeedOpen(id){rhFeedList(id,rhStoryData().L)}
+function rhFeedList(id,L){
+ const at=L.findIndex(c=>c.id===id);if(at<0)return;
  let n=at+20;
  const more=()=>L.length>n?'<button type="button" class="rhPoMore">더 보기</button>':'';
  const d=document.createElement('dialog');d.className='rhFd';d.setAttribute('aria-label','기록');
@@ -15026,7 +15115,7 @@ function rhDetailOpen(id){
  const crit=RH.criteriaList(c,RHCUSTOM);
  const km=RH.kakaoMapUrl(c),nv=RH.naverMapUrl?RH.naverMapUrl(c):'',ll=!!rhCoords(c);
  const d=document.createElement('dialog');d.className='rhDetail';d.setAttribute('aria-label',rhRecName(c));
- d.innerHTML='<div class="rhDlg"><header class="rhDlgH"><button type="button" data-rhdx aria-label="닫기">×</button><b>'+rhRecName(c)+'</b>'+(f.name===rhRecName(c)?'':'<span class="rhTag" style="--fc:'+f.color+'">'+esc(rhTagName(c,f))+'</span>')+'</header>'+
+ d.innerHTML='<div class="rhDlg"><header class="rhDlgH"><button type="button" data-rhdx aria-label="닫기">×</button><b>'+rhRecName(c)+'</b>'+(f.name===rhRecName(c)?'':'<span class="rhTag" style="--fc:'+f.color+'">'+esc(rhTagName(c,f))+'</span>')+svBtn(c,'fpIc')+'</header>'+
   fpPics(c)+fpBar(c)+
   (rhBare(c)||c.stops?.length?'':'<h2 class="rhDTitle">'+esc(title)+'</h2>')+
   rhLinkHTML(c)+
@@ -15373,12 +15462,8 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-rhcheckin')){rhCheckin();return}
  if(t.hasAttribute('data-rhshare')){const c=rhRec(t.dataset.rhshare);if(c)rhShareRecord(c);return}
  if(t.hasAttribute('data-rhcopy')){rhCopyText(t.dataset.rhcopy,'주소를 복사했어요');return}
- if(t.dataset.rhsave!=null){const c=rhRec(t.dataset.rhsave),scope=db,uid=me;if(!c||!usCan()){toast('저장하려면 로그인이 필요해요.');return}
-  if(!RHPICKS){toast('기록을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
-  const on=!rhPicked(c);if(navigator.onLine===false){toast('인터넷 연결을 확인해 주세요.');return}
-  const paint=v=>{RHPICKS={...RHPICKS,[c.id]:v?Date.now():0};document.querySelectorAll('[data-rhsave="'+c.id+'"]').forEach(b=>{b.setAttribute('aria-pressed',String(v));b.classList.toggle('on',v);const y=b.querySelector('b');if(y)y.textContent=v?'저장됨':'저장'})};
-  if(t.disabled)return;t.disabled=true;paint(on);
-  scope.doc('picks/'+uid).set({ids:RHPICKS}).then(()=>toast(on?'저장했어요':'저장을 풀었어요')).catch(()=>{paint(!on);toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}).finally(()=>{t.disabled=false});return}
+ if(t.dataset.rhsave!=null){const c=rhRec(t.dataset.rhsave);if(!c||!usCan()){toast('저장하려면 로그인이 필요해요.');return}
+  svSave(c.id,!rhPicked(c));return}
  if(t.hasAttribute('data-rhsavepin')){RHMAP=!RHMAP;document.querySelectorAll('[data-rhsavepin]').forEach(b=>b.setAttribute('aria-pressed',String(RHMAP)));toast(RHMAP?'지도에 내 기록 핀으로 저장했어요':'지도 핀 저장을 껐어요');return}
  if(t.dataset.rhchecknear!=null){const n=RHCHECK.near[+t.dataset.rhchecknear];const d=usDraft();if(!n||d.busy)return;const c=n.c;
   d.place={id:/^\d{3,15}$/.test(String(c.place||''))?c.place:'',n:c.pn||c.alias||'',a:c.pa||'',ll:rhCoords(c),cat:c.cat||'',url:c.pu||'',ps:c.ps||''};d.alias=c.alias||'';d.home=null;d.fd=d.fd||c.fd||'';d.err='';usDraw();return}
@@ -20169,6 +20254,7 @@ render();navSize();
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     if(me)db.doc('picks/'+me).onSnapshot(s=>{const m=s&&s.exists?s.data()?.ids:null;RHPICKS=m&&typeof m==='object'?{...m}:{}},()=>{});
     if(me)db.doc('routine/'+me).onSnapshot(s=>{const v=s&&s.exists?s.data():null;if(!v)return;const n={list:drClean(v.list),on:Number.isInteger(v.on)?v.on:-1};if(JSON.stringify(n)!==JSON.stringify(store.get('hc-droutine',null))){store.set('hc-droutine',n);if(onDate())dPaint()}},()=>{});
+    if(me)db.doc('data/users/'+me+'/saves').onSnapshot(s=>svTake(s&&s.exists?s.data():null),()=>{});
     if(me)db.doc('data/users/'+me+'/taste').onSnapshot(s=>{const v=tsBag(s&&s.exists?s.data():null);TSM={a:{...tsBag(v.a)},w:{...tsBag(v.w)},seen:{...tsBag(v.seen)}};tsTake()},()=>{});
     db.collection('tasteon').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());TSON=v;tsTake()},()=>{});
     db.collection('meal').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());MEALS=v;const a=v[me],b=store.get('hc-meal',null);if(a&&(+a.at||0)>(+b?.at||0))store.set('hc-meal',{k:a.k,f:a.f,at:+a.at});if(onDate())rq()},()=>{});
