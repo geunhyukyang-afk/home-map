@@ -27,7 +27,7 @@ test('부동산 첫 화면: 동네·검색 한 줄 → 콤팩트 지도 → 바�
   const card = cut('function hMapCardHTML(title){', 'let HMINI=null;');
   A.ok(card.includes('class="dMapCard hMapCard"') && card.includes('data-avw="map"') && card.includes('id="hMapMini"') && card.includes('눌러서 크게 보기 ›'), '데이트 탭과 같은 콤팩트 지도 카드');
   const mini = cut('function hMiniMount(){', 'function hHomeTidy(s){');
-  A.ok(mini.includes('window.kakao&&window.kakao.maps') && mini.includes('new kk.Map(el,{center:new kk.LatLng') && mini.includes("class=\"dMiniPin\"") && mini.includes('setBounds'), '같은 카카오 지도와 번호 핀');
+  A.ok(mini.includes('window.kakao&&window.kakao.maps') && mini.includes('new kk.Map(el,{center:new kk.LatLng') && mini.includes("'rhNPin mini'+(p.no?' num':'')") && mini.includes('setBounds'), '같은 카카오 지도와 번호 핀');
   A.ok(cut('function hMiniHomes(){', 'function hMiniMount(){').includes("#p-apt #firstHome .doorTrack [data-fdeal], #p-apt .favCard [data-fdeal]"), '핀은 목록의 집 순서와 같다');
   A.ok(html.includes('if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);hHomeTidy(s);queueMicrotask(hMiniMount);return}'), '부동산 홈을 그린 뒤 정리하고 지도를 붙인다');
   A.ok(html.includes("${saved.length?hMapCardHTML('찜한 집'):''}"), '찜 목록에도 같은 콤팩트 지도');
@@ -43,9 +43,9 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.758 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.759 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.758\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.759\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.758'"));
+  A.ok(html.includes("const BUILD='v105.759'"));
 });
