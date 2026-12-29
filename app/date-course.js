@@ -71,7 +71,7 @@
       const K = kindOf(p); if (!okDate(p, o) || !(K.w >= 13 || p.co > 1 || p.love) || K.k === 'stone' && !(p.co > 2) || eve && !K.eve) continue;
       if (!opens(p, o, from, Math.max(from, eve ? 21 * 60 : DUSK - 60))) continue;
       const d = at ? B.hop(at, p).m / 1.3 : 0; if (d > (wide ? 14000 : 2200)) continue;
-      L.push({ p, k: K.k, s: worth(p, o) + (p.town ? Math.min(20, p.town / 2) : 0) - d / (wide ? p.town ? 700 : 260 : 90) });
+      L.push({ p, k: K.k, s: worth(p, o) + (p.town ? Math.min(20, p.town / 2) : 0) + (wide && !p.town ? -8 : 0) - d / (wide ? p.town ? 700 : 260 : 90) });
     }
     // 비가 오면 실내부터 본다. 실내가 하나도 없을 때만 낮의 바깥을 남긴다.
     if (o.wet) { const I = L.filter(x => !kindOf(x.p).out || x.p.love); if (I.length || eve) L.splice(0, L.length, ...I); }
@@ -181,7 +181,7 @@
 
   // 왜 이 코스인지 한 줄. 셈한 값과 받아 둔 사실만 적는다.
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
-  const why = P => P && P.hub ? P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요 · 걷는 시간 약 ' + P.walk + '분') : '';
+  const why = P => P && P.hub ? P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? '이어요' : '걸어서 이어요') : '';
 
   // ── 둘에게 맞는 동네 ── 시간은 직선거리로 어림한 값이다. 화면에는 "약"을 붙인다.
   const mins = (a, b, way) => Math.max(5, Math.round(B.path({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, way === 'car' ? 'car' : 'transit').min / 5) * 5);

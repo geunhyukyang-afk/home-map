@@ -1,4 +1,4 @@
-// 105.789 다녀온 곳 목록: 자리를 모르는 곳까지 모두, 저장한 분류로, 이름과 동네로 찾는다. 이름은 모두 지어낸 것이다.
+// 105.790 다녀온 곳 목록: 자리를 모르는 곳까지 모두, 저장한 분류로, 이름과 동네로 찾는다. 이름은 모두 지어낸 것이다.
 const {test}=require('node:test'),A=require('node:assert/strict'),S=require('./_full.js')(),RH=require('../app/record-hub.js');
 const at=(a,b)=>{const i=S.indexOf(a);A.ok(i>=0,a);return S.slice(i,S.indexOf(b,i))};
 const env=rows=>{const RHNEAR={only:true,course:'다녀온 곳',items:[]};return new Function('rhOf','rhIsHome','rhSaved','rhCoords','recShopOn','RH','RHCUSTOM','DCK','rhTitle','comments','RHNEAR','recOn',at('const RECK=','const RECMAP=')+at("const RECMAP='다녀온 곳'",'\n')+at('// 자리를 모르는 다녀온 곳. 지도에는','function recCard(')+';return {recItems,recLost,recList,recHit,recView,recWhere,recKind,recCat,RHNEAR}')(()=>rows,()=>false,()=>false,c=>c.ll||null,()=>false,RH,null,{food:'맛집',cafe:'카페',date:'나들이'},c=>c.alias,rows,RHNEAR,()=>true)};

@@ -58,3 +58,9 @@ test('앱에 이어져 있다: 갈래 단추, 상대 동네 바로 고르기, �
   for(const t of ["of('mid','가운데'","of('deal','서로 타협'","of('me','내 쪽'","you+' 쪽'"])A.ok(c.includes(t),t);
   const q=c.slice(c.indexOf('const DCQ='),c.indexOf('// 화면의 코스를 같은 셈으로'));A.ok(q.length>2000);A.doesNotMatch(q,/store\.set|localStorage|\.set\(\{|console\./);
 });
+test('가고 싶지 않은 곳은 찜과 다녀온 기록보다 먼저 빠지고, 자리를 모르면 이름으로 본다',()=>{
+  const c=read('priv/core.js'),i=c.indexOf('const dqNo='),f=c.slice(i,c.indexOf('\n',i)),nm=v=>v.replace(/\s/g,''),by=new Map([['닫은집',[{id:'a',ll:null}]],['싫은집',[{id:'b',ll:[37.5,127]}]]]);
+  const no=new Function('plNope','me','plNos',f+';return dqNo')(x=>x.id==='b','u',()=>({by,nm}));
+  A.ok(no({id:'1',name:'닫은 집'}));A.ok(no({id:'b',name:'싫은집'}));A.ok(!no({id:'2',name:'싫은집'}),'이름만 같고 자리가 다르면 둔다');A.ok(!no({id:'3',name:'새집'}));
+  A.ok(c.includes("plLoved(x.id,peerOf())).filter(x=>!dqNo(x))"));A.ok((c.match(/dqNo\((x|p)\)/g)||[]).length>=7);
+});
