@@ -8,13 +8,13 @@ const untag=s=>s.replace(/^<!\[CDATA\[|\]\]>$/g,'').replace(/&lt;/g,'<').replace
 export const rows=xml=>[...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m=>Object.fromEntries([...m[1].matchAll(/<(\w+)>([\s\S]*?)<\/\1>/g)].map(x=>[x[1],untag(x[2])])))
 // 신청 전인 자료와 잠깐 막힌 자료를 구분한다. 까닭만 던지고 주소는 담지 않는다.
 class Off extends Error{}
-async function get(url){
-  const r=await fetch(url,{signal:AbortSignal.timeout(8000)}),t=await r.text()
+async function get(url,ms=8000){
+  const r=await fetch(url,{signal:AbortSignal.timeout(ms)}),t=await r.text()
   if(/NOT_REGISTERED|등록되지 않은|NO_OPENAPI_SERVICE|ACCESS_DENIED|INFO-100|유효하지 않은/.test(t)||r.status===401||r.status===403)throw new Off('off')
   if(!r.ok)throw Error('busy'+r.status);if(/LIMITED_NUMBER|ERROR-337/.test(t))throw Error('limit')
   return t
 }
-const json=async u=>{const t=await get(u);try{return JSON.parse(t)}catch{throw Error('shape')}}
+const json=async(u,ms)=>{const t=await get(u,ms);try{return JSON.parse(t)}catch{throw Error('shape')}}
 const enc=k=>{k=(k||'').replace(/\s/g,'');try{k=decodeURIComponent(k)}catch{}return encodeURIComponent(k)}
 // 같은 물음은 잠깐 외워 하루 횟수를 아낀다. 사람의 위치가 아니라 정류장과 역, 넓게 뭉친 자리만 외운다.
 const kept=new Map()
@@ -85,17 +85,22 @@ const deep=v=>{if(Array.isArray(v))return v;if(v&&typeof v==='object')for(const 
 const low=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k.toLowerCase(),v]))
 const pick=(r,re)=>{for(const k in r)if(re.test(k)&&r[k]!==''&&r[k]!=null)return r[k];return null}
 const PARK='B553881/Parking_v1/'
-async function parkRows(op,g,k,max=4){
-  const L=[];for(let n=1;n<=max;n++){const J=await json(DATA+PARK+`${op}?pageNo=${n}&numOfRows=1000&format=2&sidoCd=${g.slice(0,2)}&sigunguCd=${g}&serviceKey=${k}`),a=(deep(J)||[]).map(low);L.push(...a);if(a.length<1000)break}return L
+// 주차장이 많은 시군구는 첫 장에서 모두 몇 줄인지 보고 나머지 장을 한꺼번에 묻는다. 차례로 물으면 너무 늦다.
+const find=(v,re)=>{if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(re.test(k)&&num(x)!=null)return num(x);if(!Array.isArray(x)){const n=find(x,re);if(n!=null)return n}}return null}
+async function parkRows(op,g,k,max=5){
+  const page=async n=>{const J=await json(DATA+PARK+`${op}?pageNo=${n}&numOfRows=1000&format=2&sidoCd=${g.slice(0,2)}&sigunguCd=${g}&serviceKey=${k}`,15000);return {L:(deep(J)||[]).map(low),t:find(J,/^totalcount$/i)}}
+  const one=await page(1),more=one.L.length<1000?0:Math.min(max,Math.ceil((one.t||1000)/1000))-1
+  return [one.L,...await Promise.all(Array.from({length:Math.max(0,more)},(_,i)=>page(i+2).then(p=>p.L).catch(()=>[])))].flat()
 }
 async function park(g,env){
   const k=enc(env.DATA_GO_KR_KEY),soft=p=>p.catch(()=>[])
-  const base=await keep('pk'+g,21600,async()=>{const [S,O]=await Promise.all([parkRows('PrkSttusInfo_v1',g,k),soft(parkRows('PrkOprInfo_v1',g,k))]),fee=new Map(O.map(o=>[o.prk_center_id,o]));
+  // 자리, 요금, 빈자리를 함께 묻는다. 요금이나 빈자리가 늦으면 그것만 빼고 보여 준다.
+  const [base,now]=await Promise.all([keep('pk'+g,21600,async()=>{const [S,O]=await Promise.all([parkRows('PrkSttusInfo_v1',g,k),soft(parkRows('PrkOprInfo_v1',g,k))]),fee=new Map(O.map(o=>[o.prk_center_id,o]));
     const L=S.map(s=>{const o=fee.get(s.prk_center_id)||{},w=(a,b)=>{const m=num(pick(o,a)),c=num(pick(o,b));return m&&c!=null?[m,c]:null};
       return {id:s.prk_center_id,n:s.prk_plce_nm||'',a:s.prk_plce_adres||s.prk_plce_adres_sido||'',ll:[num(pick(s,/entrc_la$/)),num(pick(s,/entrc_lo$/))],c:num(pick(s,/cmprt_co/)),f:w(/bs_time$/,/bs_chrge?$/),x:w(/adit_unit_time$/,/adit_unit_chrge?$/),day:num(pick(o,/one_day_chrge?$/)),free:num(pick(o,/free_time$/))}}).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124);
-    return {L,k:L.length||!S.length?null:Object.keys(S[0])}});
-  const now=await keep('pr'+g,60,async()=>({at:Date.now(),m:new Map((await soft(parkRows('PrkRealtimeInfo_v1',g,k))).map(r=>[r.prk_center_id,num(pick(r,/available/))]))}))
-  return {by:'한국교통안전공단',at:now.at,live:now.m.size,list:base.L.map(({id,...p})=>{const v=now.m.get(id);return v==null||v<0?p:{...p,v}}),...(base.k?{k:base.k}:{})}
+    return {L,fee:O.length,k:L.length||!S.length?null:Object.keys(S[0])}}),
+   keep('pr'+g,60,async()=>({at:Date.now(),m:new Map((await soft(parkRows('PrkRealtimeInfo_v1',g,k))).map(r=>[r.prk_center_id,num(pick(r,/available/))]))}))])
+  return {by:'한국교통안전공단',at:now.at,live:now.m.size,all:base.L.length,fee:base.fee,list:base.L.map(({id,...p})=>{const v=now.m.get(id);return v==null||v<0?p:{...p,v}}),...(base.k?{k:base.k}:{})}
 }
 // 예보 글은 '서울 : 좋음,제주 : 보통'처럼 온다. 등급은 받은 글자 그대로 넘긴다(출처 표시, 바꾸지 않는 조건).
 const grade=t=>Object.fromEntries((t||'').split(',').map(s=>s.split(':').map(x=>x.trim())).filter(x=>x.length===2&&x[1]))
