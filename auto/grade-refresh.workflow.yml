@@ -1,0 +1,51 @@
+# [올리는 법] 이 파일을 .github/workflows/grade-refresh.yml 로 올리면 매일 03:40 KST 에 따로 돈다.
+# 지금은 GitHub 연결(Pickle)에 workflows 권한이 없어 .github/workflows 에 바로 올리지 못해, 같은 일을 hist.yml → auto/hist.py(refresh_grade) 가
+# 매일 새벽 첫 실행에 대신하고 있다(하루 한 번만 — 이미 오늘 갱신했으면 건너뜀). 둘 다 켜져 있어도 하루 한 번만 돈다.
+# 가보니 S~E 엄격 등급 · 한줄 핵심 평을 매일 새벽에 다시 계산해 자동 커밋한다.
+# 저장소 자료(관광공사 장소·가게 정보·나들이 정보·전국 실거래 단지·도보 시간)를 읽고,
+# 가게 블로그 반응은 중계 서버에서 오래된 것부터 하루 260곳씩 새로 센다(7일이 지나면 다시 셈).
+name: 가보니 S~E 엄격 등급·한줄 평 갱신
+on:
+  schedule:
+    - cron: '40 18 * * *'   # 매일 03:40 KST (UTC 18:40)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: grade-refresh
+  cancel-in-progress: false
+jobs:
+  grade:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 채점 시험
+        run: node --test tests/gaboni-752-grade.test.js
+      - name: 엄격 채점 · 한줄 평 요약 갱신
+        env:
+          GRADE_FETCH_MAX: '260'
+          GRADE_OUT_DIR: app/hist
+        run: node auto/grade.js
+      - name: 결과 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/hist/grade-summary.json app/hist/grade-reactions.json
+          if git diff --cached --quiet; then echo '바뀐 내용 없음'; exit 0; fi
+          git commit -qm '가보니 S~E 엄격 등급·한줄 평 갱신'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && break
+            [[ $i == 3 ]] && exit 1
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; echo '::error::먼저 올라간 자료와 겹쳐 올리지 않았습니다.'; exit 1; }
+          done
