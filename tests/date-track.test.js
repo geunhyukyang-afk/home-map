@@ -48,8 +48,26 @@ test('배운 버릇이 다음 코스의 차례와 머무는 시간을 바꾸고,
  A.ok(!C.why(a).includes('지난 데이트')&&C.why(b).includes('지난 데이트처럼'));
  A.deepEqual(C.taste(['한식 > 국수'],Array(9).fill('면')),{'면':1});A.deepEqual(C.taste(['한식 > 국수'],[]),{});
 });
-test('꺼 둔 채로 실려 있고, 꺼져 있으면 위치를 읽지 않는다',()=>{
- A.ok(html.includes('const TRKON=false;')&&html.includes("const trk=()=>{if(!TRKON||!me"));A.ok(html.includes('src="date-track.js"')&&fs.readFileSync(__dirname+'/../app/sw.js','utf8').includes("'date-track.js'"));
+test('대표 관리자와 지금 연결된 짝에게만 보이고, 스위치 하나로 모두 꺼진다',()=>{
+ A.ok(html.includes('src="date-track.js"')&&fs.readFileSync(__dirname+'/../app/sw.js','utf8').includes("'date-track.js'"));
+ A.ok(html.includes("const trk=()=>{if(!TRKON||!me||!trkFor()||")&&html.includes("trkWho(!window.hcGuest?.()&&await user.can('top')===true)"));
+ const code=html.slice(html.indexOf('let TRKV=null,TRKTOP'),html.indexOf('const trkOf=')),wait=()=>new Promise(r=>setTimeout(r,5));
+ const mk=(o)=>new Function('TRKON','db','me','pairOn','setTimeout','onDate','rq','trk',code+';return {trkWho,trkFor}')(o.on??true,{doc:p=>{A.equal(p,'profile/flags');return {get:async()=>({exists:!!o.flag,data:()=>({trk:o.flag})}),set:async v=>{o.put=v}}}},o.me,()=>o.pair,()=>0,()=>false,()=>{},()=>null);
+ return (async()=>{let o,v;
+  o={me:'top',pair:'mate'};v=mk(o);v.trkWho(true);await wait();A.ok(v.trkFor());A.deepEqual(o.put,{trk:'top'});
+  o={me:'mate',pair:'top',flag:'top'};v=mk(o);v.trkWho(false);await wait();A.ok(v.trkFor(),'대표의 짝');A.equal(o.put,undefined);o.pair='new';A.ok(!v.trkFor(),'짝이 바뀌면 닫힌다');o.pair=null;A.ok(!v.trkFor());
+  for(const x of [{me:'a',pair:'b'},{me:'a',pair:null},{me:'mate',pair:'new',flag:'top'}]){v=mk(x);v.trkWho(false);await wait();A.ok(!v.trkFor(),JSON.stringify(x));A.equal(x.put,undefined)}
+ })()
+});
+test('묻는 한 곳은 가까운 차례와 때로 고르고, 정하는 것은 본인이다',()=>{
+ const k=s=>Date.parse('2027-01-09T'+s+':00+09:00'),L=[{name:'가',c:'cafe'},{name:'나',c:'food'},{name:'다',c:'date'}];
+ A.equal(T.guess(L,{a:k('12:00'),b:k('13:00')}).name,'나');A.equal(T.guess(L,{a:k('14:30'),b:k('15:30')}).name,'가');A.equal(T.guess(L,{a:k('09:00'),b:k('10:00')}).name,'가');A.equal(T.guess([],{a:0,b:1}),null);
+ A.ok(src.includes("PK.set(v.a,guess(G.L,v))")&&src.split('PK.set(').length===4,'누르기 전에는 고른 것이 없다');
+});
+test('물음에 위치를 쓴다는 말과 거절하는 단추가 있고, 하루 한 번 세 번까지만 묻는다. 안내 글은 실제와 같다',()=>{
+ A.ok(src.includes('앱을 보는 동안만 내 위치를 써요')&&src.includes('data-trk="more">자세히')&&src.includes('data-trk="not">다음에'));A.ok(src.includes("c.mode==='no'||Q.d===day||Q.n>2"));
+ const P=fs.readFileSync(__dirname+'/../app/privacy.html','utf8');for(const w of ['20분 넘게 머문 자리','고르지 않은 자리는 7일','가장 최근 200곳','가까운 가게 보기를 누를 때 그 자리를 카카오에'])A.ok(P.includes(w),w);
+ A.ok(src.includes('slice(-200)')&&/WEEK=7\*/.test(src));
 });
 test('위치는 서버로 가지 않고, 보이는 동안에만 읽고, 로그아웃하면 지워지는 자리에 둔다',()=>{
  A.ok(!/fetch\(|firestore|\.doc\('|writeMark|sendBeacon|XMLHttp|watchPosition/.test(src));A.match(src,/if\(doc\.hidden\)return/);
