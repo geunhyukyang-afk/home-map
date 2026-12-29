@@ -165,7 +165,8 @@
       const how = '<p>100점 만점 · 기본 60점대에서 실제 자료로만 감점·가점 · ' + esc(g.grade) + '등급(' + esc(GRADE_WORD[g.grade] || '') + ')</p>';
       const old = boxOld(us, v, f, x, part);
       const rest = old.replace(/^<p class="srH[^"]*">[\s\S]*?<\/p>/, '');
-      return head + rev + (rest.includes('<details class="srW">') ? rest.replace(/(<details class="srW"><summary>[^<]*<\/summary>)/, m => m + how) : rest + '<details class="srW"><summary>점수 계산</summary>' + how + '</details>');
+      // 점수를 이미 위에 보인 자리(info)에서는 되풀이하지 않는다.
+      return (part ? '' : head) + rev + (rest.includes('<details class="srW">') ? rest.replace(/(<details class="srW"><summary>[^<]*<\/summary>)/, m => m + how) : rest + '<details class="srW"><summary>점수 계산</summary>' + how + '</details>');
     }
     return boxOld(us, v, f, x, part);
   }
