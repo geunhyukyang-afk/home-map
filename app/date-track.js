@@ -58,8 +58,7 @@ function learn(K){
 const guess=(L,v)=>{const h=new Date((v.a+v.b)/2+9*36e5).getUTCHours(),k=h>=11&&h<14||h>=17&&h<21?'food':h>=14&&h<17?'cafe':'';return (L||[]).map((x,i)=>[i-(x.c===k?2.5:0),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(v=>L[v[1]])[0]||null};
 
 const X=':not(#_):not(#__):not(#___)',B='html[data-design] body ';
-const CSS='#trkBar{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:49;display:flex;align-items:center;gap:2px;height:44px;padding:0 6px 0 14px;border-radius:22px;background:#1D1B1A;white-space:nowrap}#trkBar[hidden]{display:none}#trkBar::before{content:"";width:8px;height:8px;margin-right:4px;border-radius:50%;background:#FF4F38}'+
- B+'#trkBar button'+X+'{width:auto;height:44px;min-height:44px!important;margin:0;padding:0 8px!important;border:0;background:none!important;color:#fff!important;font-size:14px!important;font-weight:500!important}'+B+'#trkBar button+button'+X+'{color:#FFC09C!important;font-weight:700!important}'+
+const CSS=B+'#trkBar'+X+'{position:absolute;left:0;top:0;display:flex;align-items:flex-start;justify-content:center;width:26px;min-width:0!important;height:56px;min-height:44px!important;margin:0;padding:12px 0 0!important;border:0;background:none!important;color:#CF3419}'+B+'#trkBar[hidden]'+X+'{display:none}#trkBar svg{width:15px;height:15px;fill:currentColor}'+B+'#trkBar.off'+X+'{color:#716B67}.trkD .trkH{margin:0 0 20px;font-size:16px;color:#1D1B1A}'+
  B+'.trkGo'+X+'{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0 0 8px;padding:0!important;border:0;background:none;color:#1D1B1A;text-align:left;font-size:16px!important;font-weight:700}'+B+'.trkGo em'+X+'{flex:none;font-style:normal;font-size:14px!important;font-weight:700;color:#CF3419}'+
  '#trkAsk{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:49;box-sizing:border-box;width:min(calc(100% - 24px),420px);padding:20px;border-radius:24px;background:#fff;box-shadow:0 8px 32px rgba(29,27,26,.18);color:#1D1B1A;animation:trkUp .28s cubic-bezier(.2,.8,.2,1)}@keyframes trkUp{from{opacity:0;transform:translate(-50%,16px)}}@media(prefers-reduced-motion:reduce){#trkAsk{animation:none}}#trkAsk b{display:block;font-size:18px;line-height:1.35;font-weight:700;letter-spacing:-.02em}#trkAsk p{display:flex;align-items:center;margin:2px 0 12px;font-size:14px;color:#716B67}#trkAsk>div{display:flex;gap:8px}'+
  B+'#trkAsk button'+X+'{flex:1;width:auto;height:52px;min-height:44px!important;margin:0;padding:0 12px!important;border:0;border-radius:16px;background:#F7F4F2!important;color:#1D1B1A!important;font-size:16px!important;font-weight:500!important}'+B+'#trkAsk [data-trk=yes]'+X+'{flex:1.6;background:#CF3419!important;color:#fff!important;font-weight:700!important}'+B+'#trkAsk p button'+X+'{flex:none;height:44px;padding:0 8px!important;background:none!important;color:#716B67!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}'+
@@ -80,8 +79,9 @@ function view(o){
  const zones=()=>{const w=o.work();return [...conf().no,...(w?[{la:w[0],ln:w[1],r:250}]:[])]};
  const read=()=>new Promise((ok,no)=>geo.getCurrentPosition(p=>ok({la:p.coords.latitude,ln:p.coords.longitude,acc:p.coords.accuracy,at:Date.now()}),no,{enableHighAccuracy:true,timeout:20000,maximumAge:30000}));
  function paint(){
-  if(live()&&!bar){bar=doc.createElement('div');bar.id='trkBar';bar.setAttribute('role','status');doc.body.append(bar)}
-  if(bar){bar.hidden=!live();const h='<button type="button" data-trk="now">'+(deny?'위치 권한이 꺼져 있어요':'다녀온 곳 모으는 중')+'</button><button type="button" data-trk="stop">끄기</button>';if(live()&&bar._h!==h)bar.innerHTML=bar._h=h}
+  // 아래 메뉴 왼쪽 빈자리의 작은 그림 하나. 아무것도 가리지 않고, 누르면 무엇을 하는지와 끄기가 나온다.
+  if(live()&&!bar){bar=doc.createElement('button');bar.type='button';bar.id='trkBar';bar.dataset.trk='now';bar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 6 8.5 12.5 8.5 12.5S20.5 16 20.5 10A8.5 8.5 0 0 0 12 1.5Zm0 11.7a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z"/></svg>';(doc.querySelector('nav.bnav')||doc.body).append(bar)}
+  if(bar){bar.hidden=!live();bar.classList.toggle('off',deny);bar.setAttribute('aria-label',deny?'위치 권한이 꺼져 있어요':'다녀온 곳 모으는 중, 끄기')}
   o.paint()
  }
  async function tick(){
@@ -101,6 +101,11 @@ function view(o){
  }
  const wipe=()=>{S=null;save();clearInterval(T);T=0;PK=new Map()};
  const box=(label,cls)=>{doc.querySelector('.trkD')?.close();const d=doc.createElement('dialog');d.className='mwD trkD '+(cls||'');d.setAttribute('aria-label',label);doc.body.append(d);d.onclose=()=>{d.remove();paint()};d.addEventListener('click',e=>{if(e.target===d?e.clientY<d.getBoundingClientRect().top:e.target.closest('[data-trkx]'))d.close()});return d};
+ // 작은 그림을 누르면 뜨는 창.
+ function now(){
+  if(!live()){open();return}
+  const d=box('다녀온 곳 모으는 중');d.innerHTML='<header><h2>다녀온 곳 모으는 중</h2><button type="button" data-trkx aria-label="닫기">×</button></header><p class="trkH">'+(deny?'위치 권한이 꺼져 있어 모으지 못하고 있어요':'앱을 보는 동안만 내 위치를 써요')+'</p><footer><button type="button" class="mwG" data-trk="stop">끄기</button><button type="button" class="trkW" data-trk="set">설정</button></footer>';d.showModal()
+ }
  const dayT=d=>+d.slice(5,7)+'월 '+ +d.slice(8)+'일';
  function open(more){
   const d=box('다녀온 곳 모으기'),O=new Set(more?['how']:[]);
@@ -182,7 +187,7 @@ function view(o){
  const line=()=>S?.done?'<button type="button" class="trkGo" data-trk="pick"><span>머문 '+S.L.length+'곳, 어디였나요?</span><em>고르기</em></button>':'';
  const my=ic=>'<button type="button" class="myr" data-trk="set">'+ic+'<span>다녀온 곳 모으기<small>'+(live()?'오늘 모으는 중':conf().mode==='app'?'앱을 켠 동안만':'쓰지 않아요')+'</small></span><b class="mGo" aria-hidden="true"></b></button>';
  doc.addEventListener('click',async e=>{const k=e.target.closest?.('[data-trk]')?.dataset.trk;if(!k)return;
-  if(k==='set'||k==='now')open();else if(k==='more'){hush();open(true)}else if(k==='not')hush();else if(k==='yes'){e.target.closest('button').disabled=true;const ok=await go();hush();if(ok)put({ask:{}})}else if(k==='stop')end(true);else if(k==='pick')pick();else if(k==='rec')write(days(keep())[0]?.[0])});
+  if(k==='now')now();else if(k==='set')open();else if(k==='more'){hush();open(true)}else if(k==='not')hush();else if(k==='yes'){e.target.closest('button').disabled=true;const ok=await go();hush();if(ok){put({ask:{}});o.toast('기억할게요. 왼쪽 아래 작은 그림에서 끌 수 있어요')}}else if(k==='stop'){doc.querySelector('.trkD')?.close();end(true)}else if(k==='pick')pick();else if(k==='rec')write(days(keep())[0]?.[0])});
  // 보이지 않는 동안 멈췄던 자리는 다시 보일 때 바로 한 번 읽어 잇는다.
  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)tick()});
  let hab=null,habK='';

@@ -74,3 +74,7 @@ test('위치는 서버로 가지 않고, 보이는 동안에만 읽고, 로그�
  for(const k of src.match(/o\.(?:set|get)\('([^']+)'/g))A.match(k,/'hc-trk/);A.ok(!/DEVKEYS=\[[^\]]*hc-trk/.test(html));A.ok(!/FILEKEEP=[^\n]{0,900}hc-trk/.test(html));A.ok(html.includes("filter(k=>k.startsWith('hc-')).forEach(k=>localStorage.removeItem(k))"));
  A.ok(src.includes("if(p&&!(s.me&&s.peer))"),'둘의 기록은 둘 다 허용했을 때만');A.ok(!src.includes('항상 허용'),'아직 안 되는 선택지는 화면에 넣지 않는다');
 });
+test('모으는 동안의 표시는 아래 메뉴 안의 작은 그림 하나이고, 누르면 끄기가 나온다',()=>{
+ A.ok(src.includes("querySelector('nav.bnav')||doc.body).append(bar)")&&!/#trkBar\{position:fixed/.test(src));
+ const f=src.slice(src.indexOf(' function now(){'),src.indexOf(' const dayT='));A.ok(f.includes('다녀온 곳 모으는 중')&&f.includes('data-trk="stop">끄기')&&f.includes('앱을 보는 동안만 내 위치를 써요'));A.ok(src.includes("다녀온 곳 모으는 중, 끄기"),'읽어 주는 이름');
+});
