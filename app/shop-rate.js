@@ -26,6 +26,28 @@
     return (o[2] || []).includes(d.getUTCDay()) ? '오늘 휴무' : m < o[0] ? hm(o[0]) + ' 영업 시작' : m < o[1] ? '영업 중' : '영업 종료';
   }
 
+  // 요일마다 다르거나 준비시간이 있는 가게는 적힌 글에서 오늘 것을 읽는다. 하나로 읽히지 않으면 짐작하지 않고 비운다.
+  function openText(t, rest, at) {
+    const s = String(t || '').replace(/익일|다음 ?날/g, ''), d = new Date((at || Date.now()) + 9 * 36e5), w0 = d.getUTCDay(), now0 = d.getUTCHours() * 60 + d.getUTCMinutes(), R = String(rest || '');
+    if (!/\d{1,2}:\d\d\s*~\s*\d{1,2}:\d\d/.test(s) || /…|시즌|계절|동절기|하절기|여름|겨울|\d월|재료|격주|첫째|둘째|셋째|넷째|다섯째|마지막 주 |짝수|홀수/.test(s + R)) return '';
+    const D = '[일월화수목금토]요일', days = k => { if (k === '매일') return [0, 1, 2, 3, 4, 5, 6]; if (k === '평일') return [1, 2, 3, 4, 5]; if (k === '주말') return [0, 6]; const L = []; for (const p of k.split(/[,·]/)) { const m = p.match(/[일월화수목금토](?=요일)/g); if (!m) return null; let i = WEEK.indexOf(m[0]); const e = WEEK.indexOf(m[m.length - 1]); L.push(i); while (i !== e) L.push(i = (i + 1) % 7); } return L; };
+    if (/요일/.test(R) && !/^\s*(매주\s*)?[일월화수목금토]요일(\s*[,·~]\s*[일월화수목금토]요일)*\s*$/.test(R)) return '';
+    // 자정을 넘겨 여는 가게는 새벽에 어제 시간으로도 본다.
+    if (now0 < 360 && !(/요일/.test(R) && (days(R.replace(/매주|\s/g, '')) || []).includes((w0 + 6) % 7)) && one((w0 + 6) % 7, now0 + 1440) === '영업 중') return '영업 중';
+    return one(w0, now0);
+    function one(w, now) {
+    if (/요일/.test(R) && (days(R.replace(/매주|\s/g, '')) || []).includes(w)) return '오늘 휴무';
+    const parts = s.split(new RegExp('(?<![~,·]\\s*)(?=\\[?(?:매일|평일|주말|' + D + ')(?:\\s*[~,·]\\s*' + D + ')*\\]?[\\s-]*\\d{1,2}:)')).filter(p => /\d:\d\d\s*~/.test(p)), head = new RegExp('^\\[?(매일|평일|주말|' + D + '(?:\\s*[~,·]\\s*' + D + ')*)');
+    const L = parts.filter(p => { const m = p.match(head); return m ? (days(m[1].replace(/\s/g, '')) || []).includes(w) : parts.length === 1; });
+    if (L.length !== 1) return '';
+    const min = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; }, T = [...L[0].matchAll(/([가-힣()\s]*)(\d{1,2}:\d\d)\s*~\s*(\d{1,2}:\d\d)/g)].map(m => ({ rest: /준비|휴게|브레이크/.test(m[1]), a: min(m[2]), b: min(m[3]) }));
+    const O = T.filter(x => !x.rest); if (O.length !== 1) return '';
+    let { a, b } = O[0]; if (b <= a) b += 1440;
+    if (now < a) return hm(a) + ' 영업 시작'; if (now >= b) return '영업 종료';
+    const p = T.find(x => x.rest && now >= x.a && now < x.b); return p ? hm(p.b) + '까지 준비시간' : '영업 중';
+    }
+  }
+
   // 자료의 글을 읽기 좋게: 붙어 있는 '- 준비시간', '가능요금 (무료)'을 띄우고 줄표는 점으로.
   const neat = t => String(t || '').replace(/^\s*-\s*/, '').replace(/\s*\/?\s*-\s*(?=[가-힣\[])/g, ' · ').replace(/(가능|불가능|불가)(?=요금)/, '$1 · ').replace(/\](?=\S)/g, '] ').replace(/\]\s*-\s*/g, '] ').replace(/( · )+/g, ' · ').trim();
 
@@ -78,6 +100,8 @@
     const s = v && v.say || {}, L = Object.keys(SAID).filter(k => s[k] > 1).sort((a, b) => s[b] - s[a]).slice(0, 2).map(k => SAID[k] + ' <b>' + s[k] + '</b>');
     if (s.sorry > 0) L.push('아쉬워요 <b>' + s.sorry + '</b>'); return L.map(t => '<i>' + t + '</i>').join('');
   }
+  // 가게의 특징 낱말: [말, 그 말이 나온 글의 수]. 많이 나온 셋과, 있으면 아쉽다는 글.
+  function words(v) { const s = v && v.say || {}; return [...Object.keys(SAID).filter(k => s[k] > 1).sort((a, b) => s[b] - s[a]).slice(0, 3).map(k => [SAID[k], s[k]]), ...(s.sorry > 0 ? [['아쉬워요', s.sorry]] : [])]; }
   // 목록 한 줄: 가보니 평점이나 블로그 참고 점수, 그리고 가장 싼 값. 글을 늘어놓지 않는다.
   // 점수가 없을 때는 왜 없는지 정직하게 적는다. 글이 모자란 것과 반응(좋다·아쉽다)이 모자란 것을 나눠 적는다.
   function whyNoScore(v) {
@@ -211,13 +235,13 @@
     if (x && x.group && gradeModule()) { const g = heard(us, v) && strictGrade(x, us, v, f || null); return [g ? 1 : 0, g ? g.score : 0, v ? v.n : 0]; }
     const p = points(us, v); return [p != null ? 1 : 0, p || 0, v ? v.n : 0];
   };
-  async function rank(list, get) {
-    const L = (list || []).slice(0, 10), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; const [v, f] = await Promise.all([rate(x), x.group ? facts(x).catch(() => null) : null]); return { x, s: score(us, v, x, f) }; }));
+  async function rank(list, get, max) {
+    const L = (list || []).slice(0, max || 10), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; const [v, f] = await Promise.all([rate(x), x.group ? facts(x).catch(() => null) : null]); return { x, s: score(us, v, x, f) }; }));
     if (!P.some(p => p.s[0])) return null;
     const R = P.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(p => p.x.id);
     R.known = P.filter(p => p.s[0]).length; R.of = L.length; R.pt = Object.fromEntries(P.filter(p => p.s[0]).map(p => [p.x.id, Math.round(p.s[1])])); return R;
   }
   // 어디쯤인지 짧게: 길 이름과 번호만.
   const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
-  return { said, rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, strictGrade, area, priceSay, openNow, CSS };
+  return { said, words, openText, rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, strictGrade, area, priceSay, openNow, CSS };
 });
