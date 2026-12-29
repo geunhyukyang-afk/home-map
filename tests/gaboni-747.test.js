@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.805 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.806 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.805\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.806\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.805'"));
+  A.ok(html.includes("const BUILD='v105.806'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -27,7 +27,7 @@ test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이�
 
 test('직장 정보가 없으면 사는 곳 기준 + 무엇을 넣으면 가운데 추천이 되는지 잇는다', () => {
   const note = cut('function hMidNoteHTML(){', 'function hRecOrder(){');
-  A.ok(note.includes("if(M.kind==='mid')return ''"), '가운데 동네가 있으면 안내 줄은 없다');
+  A.ok(note.includes("if(M.kind!=='home')return ''"), '사는 곳을 기준으로 할 때만 안내 줄이 있다');
   A.ok(note.includes('사는 곳 기준') && note.includes('두 직장의 가운데 동네로 추천해요') && note.includes('data-myed="s1"'), '어디를 채우면 되는지와 입력으로 잇는 단추');
   const h = cut('function hHomeTidy(s){', 'function renderApt(){');
   A.ok(h.includes("mc.insertAdjacentHTML('afterend',hMidNoteHTML())"), '지도 바로 아래에 안내 줄을 둔다');
@@ -50,21 +50,21 @@ test('지도: 이름 띠는 지도 밖에 따로 두고, 두 직장 가운데가
   const card = cut('function hMapCardHTML(title){', 'let HMINI=null;');
   A.ok(card.includes('class="dMapCap"') && card.includes('class="hMapSub"') && card.includes('class="hMapOut"'), '지도 아래 띠에 이름·기준·지도 밖 안내');
   A.ok(card.includes('크게 보기'), '크게 보기 안내 유지');
-  A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapCap{position:static'), '띠는 지도 위에 겹치지 않고 아래에 둔다');
+  A.ok(html.includes('</button></section><span class="hMapSub"'), '설명은 지도 위에 겹치지 않고 지도 밖 아래에 둔다');
   A.ok(html.includes('html[data-design] body #p-apt .hMapCard .dMapMini{position:relative'), '지도는 띠 위 칸을 차지한다');
   const mount = cut('function hMiniMount(){', 'window.X_hMini=');
-  A.ok(mount.includes('hMidInfo()') && mount.includes('m.setBounds(cl') === false, '기준 동네 중심을 쓴다');
+  A.ok(mount.includes('M=hSortRef()') && mount.includes('m.setBounds(cl') === false, '기준 동네 중심을 쓴다');
   A.ok(mount.includes('const all=new kk.LatLngBounds();all.extend(cl);pins.forEach'), '기준 동네와 핀 전체를 함께 맞춘다');
   A.ok(mount.includes('if(lv<7)m.setLevel(7)') && mount.includes('else if(lv>9)'), '너무 좁거나 너무 넓지 않게 정도를 묶는다');
   A.ok(mount.includes('hMiniPack()'), '이름표가 서로 가리지 않게 자리를 잡는다');
-  A.ok(cut('function hMiniPack(){', 'function hMiniMount(){').includes('pinPack('), '두 지도가 같은 방법으로 핀을 놓는다');
+  A.ok(cut('function hMiniPack(){', 'function hMiniMount(){').includes('miniPack(') && html.split("miniPack(M,M.pins").length===3, '두 지도가 같은 방법으로 핀을 놓는다');
   A.ok(mount.includes('class="dMiniHere"'), '기준 동네 자리를 작은 점으로 보여 준다');
   A.ok(cut('function hMiniOut(){','window.X_hMini=').includes('outEl.textContent=n?'), '멀어서 지도 밖에 있는 추천은 몇 곳인지 적는다');
 });
 
 test('바로 볼 집: 가운데 동네에서 가까운 순으로 줄세우고, 카드마다 한 줄 이유를 붙인다', () => {
   const sort = cut('function hSortTrack(fh){', 'function hMapCardHTML(title){');
-  A.ok(sort.includes('const R=hSortRef()') && sort.includes('crowKm(a.ll,R.ll)') && sort.includes('tr.append(el)'), '기준 동네에서 가까운 순으로 카드 자리를 옮긴다');
+  A.ok(sort.includes('const R=hSortRef()') && sort.includes('refKm(a.ll,R)') && sort.includes('tr.append(el)'), '기준 동네에서 가까운 순으로 카드 자리를 옮긴다');
   A.ok(sort.includes("el.setAttribute('aria-label'"), '번호 순서를 다시 맞춘다');
   const why = cut('function hWhy(a){', '// 바로 볼 집:');
   A.ok(why.includes('aCm(a,w)') && why.includes('hRefLabel(R)') && why.includes('stnOf(a)'), '통근 시간·기준 동네 거리·역 거리 같은 확인된 사실만 이유로 쓴다');

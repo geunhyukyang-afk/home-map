@@ -1,7 +1,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),rate=R('shop-rate.js');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
-const pack=vm.runInNewContext('('+cut('function pinPack(','const pinShape=')+')');
+const pack=vm.runInNewContext('('+cut('function pinPack(','// 붙어 있는 번호끼리는')+')');
 const P=(x,y,o={})=>({x,y,w:120,big:false,...o});
 test('이름표끼리 겹치지 않고, 자리가 없으면 번호나 점으로 남는다',()=>{
   const V=pack([P(195,200,{big:true,first:true}),P(200,203,{big:true}),P(205,206,{big:true}),P(198,201)],390,0);

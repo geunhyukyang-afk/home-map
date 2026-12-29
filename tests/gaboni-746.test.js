@@ -20,7 +20,7 @@ test('대출 시트 ② − 방 공제 줄: 금액이 줄어들지 않고 다른
 
 test('부동산 첫 화면: 동네·검색 한 줄 → 콤팩트 지도 → 바로 볼 집 목록, 예산·대출·조건은 조건 · 계산으로 접는다', () => {
   const tidy = cut('function hHomeTidy(s){', 'function renderApt(){');
-  A.ok(tidy.includes("row.className='hFindRow'") && tidy.includes('class="hArea" data-hd="area"') && tidy.includes('class="hFind" data-avw="find"'), '동네와 검색이 한 줄');
+  A.ok(tidy.includes("row.className='hFindRow'") && tidy.includes('data-avw="find"') && cut('const mapHead=','const dHeadName').includes('class="uhWhere"'), '검색은 한 줄, 동네 이름은 지도 바로 위');
   A.ok(tidy.includes("insertAdjacentHTML('afterend',hMapCardHTML(hMapTitle()))"), '지도는 그 다음');
   A.ok(tidy.includes("fd.className='hCalcFold'") && tidy.includes('조건 · 계산') && tidy.includes('body.append(ht)') && tidy.includes('body.append(tc)'), '예산·대출·조건과 지금 볼 집 자세히를 접는다');
   A.ok(tidy.includes("all.after(fd)"), '목록 아래 접는 줄');
@@ -43,9 +43,9 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.805 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.806 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.805\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.806\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.805'"));
+  A.ok(html.includes("const BUILD='v105.806'"));
 });

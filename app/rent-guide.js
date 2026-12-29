@@ -1049,6 +1049,11 @@ window.X_rentHome=k=>{
  const t=stored().top?.[k];if(k==='jeon'&&!t)setTimeout(()=>autoTop().catch(()=>{}),50);if(!t?.L?.length||!t.q)return ''; // q: 임대주택일 수 있는 곳을 뺀 뒤에 담은 결과
  return '<section class="rentTop"><h2>예산 내로 계약된 '+KIND[k]+'</h2><p>'+t.t+'</p>'+t.L.map((h,i)=>'<button type="button" '+(h.ref?'data-rentone="'+k+':'+i+'"':'data-rentgo="find" data-rentkind="'+k+'"')+'><span><b>'+esc(title(h.name))+'</b><small>'+esc((h.name?.[0]||'')+' · 전용 '+sqm(h.ar)+'\u00a0· '+day4(h.last[0])+'\u00a0계약')+'</small></span><strong>'+(k==='wol'?won(h.last[2])+'<br>월세 '+won(h.last[3]):won(h.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="find" data-rentkind="'+k+'">'+(t.n>3?t.n.toLocaleString()+'곳 모두 보기':'자세히 보기')+'</button><p>국토교통부 신고 계약 · '+day4(t.upd)+' 기준</p></section>'
 };
+// 위 목록이 보일 때 작은 지도에 찍을 곳과 지도 위 동네 이름. 목록과 같은 단지, 같은 값이다.
+window.X_rentTop=k=>{
+ const t=stored().top?.[k];if(!t?.L?.length||!t.q)return null;const G=[...new Set((t.ask?.sg||t.L.map(h=>h.c)).map(String))],one=sgNames(G.slice(0,1));
+ return {at:one+(G.length>1?' 외 '+(G.length-1)+'곳':''),kind:KIND[k],L:t.L.map((h,i)=>({id:k+':'+i,sg:String(h.c),name:title(h.name),pt:k==='wol'?won(h.last[2])+' / 월 '+won(h.last[3]):won(h.last[2])}))}
+};
 // 조건을 넣기 전의 전세와 월세 첫 화면: 최근 새로 계약된 아파트 몇 곳. 갱신 계약, 임대 전용 단지, 유난히 싼 계약은 auto/renthot.py가 뺐다.
 // 자료가 없으면 아무것도 보이지 않고, 매물이나 추천이라고 하지 않는다. 고른 지역은 이번에 연 동안만 기억한다.
 const HOT={by:{},t:'apt',at:'',from:null,all:0,ask:{}};
