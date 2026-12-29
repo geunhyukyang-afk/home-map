@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.822 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.823 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.822\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.823\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.822'"));
+  A.ok(html.includes("const BUILD='v105.823'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -25,10 +25,12 @@ test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이�
   A.ok(line.includes('직선 약'), '직선거리라고 밝힌다');
 });
 
-test('직장 정보가 없으면 사는 곳 기준 + 무엇을 넣으면 가운데 추천이 되는지 잇는다', () => {
+test('첫 화면에서 둘의 중간으로 바로 가고, 혼자 쓰면 사는 곳 기준을 밝힌다', () => {
   const note = cut('function hMidNoteHTML(){', 'function hRecOrder(){');
-  A.ok(note.includes("if(M.kind!=='home')return ''"), '사는 곳을 기준으로 할 때만 안내 줄이 있다');
-  A.ok(note.includes('기준으로 찾아요') && note.includes('넣으면 가운데 동네로 찾아요') && note.includes('data-myed="s1"'), '어디를 채우면 되는지와 입력으로 잇는 단추');
+  A.ok(note.includes('if(!soloOn())') && note.includes('data-twopen') && note.includes('둘의 중간에서 집 찾기'), '둘의 중간으로 가는 한 줄');
+  A.ok(note.includes("if(M.kind!=='home')return ''") && note.includes('기준으로 찾아요'), '혼자면 사는 곳 기준일 때만 안내 줄이 있다');
+  A.ok(html.includes("else if(at&&!soloOn())at.insertAdjacentHTML('afterend',hMidNoteHTML())"), '전세와 월세 첫 화면에도 같은 줄');
+  A.ok(html.includes('data-myed="s1">직장 주소로 넣기'), '직장을 넣는 길은 고르는 창에 있다');
   const h = cut('function hHomeTidy(s){', 'function renderApt(){');
   A.ok(h.includes("mc.insertAdjacentHTML('afterend',hMidNoteHTML())"), '지도 바로 아래에 안내 줄을 둔다');
 });

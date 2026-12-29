@@ -18,7 +18,7 @@
     if (!ok(noise, 5)) return null;
     const [fast, road, lanes, rail, air] = noise, out = [], add = (lv, k, t) => out.push({ lv, k, t });
     if (within(fast, LIM.fast2)) add(fast <= LIM.fast ? 2 : 1, '자동차 전용 도로', fast);
-    if (road > 0 && road <= lanes * 20) add(road <= lanes * 10 ? 2 : 1, '왕복 ' + lanes + '차로 큰길', road);
+    if (road > 0 && road <= lanes * 20) add(road <= lanes * 10 ? 2 : 1, lanes > 12 ? '아주 넓은 큰길' : '왕복 ' + lanes + '차로 큰길', road);
     if (within(rail, LIM.rail2)) add(rail <= LIM.rail ? 2 : 1, '땅 위 철길', rail);
     if (air > 0) add(1, '비행기', air);
     if (ok(life, 9)) { const [, , n, b] = life; if (n >= LIM.night) add(2, '술집과 노래방', n); else if (n >= LIM.night2 || b >= LIM.bar2) add(1, '술집', n + b); }
@@ -26,8 +26,8 @@
     return { lv: out[0]?.lv || 0, why: out };
   }
   const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
-  const soundSay = s => !s ? '' : !s.lv ? '큰길과 철길이 멀어 조용한 편일 거예요' : s.lv === 2 ? (s.why[0].k === '술집과 노래방' ? '술집과 노래방이 많아 밤에 시끄러울 수 있어요' : jo(s.why[0].k, '이', '가') + ' 가까워 시끄러울 수 있어요')
-    : (s.why[0].k === '비행기' ? '비행기' : s.why[0].k.replace(/^왕복 \d+차로 /, '').replace('땅 위 ', '')) + ' 소리가 조금 들릴 수 있어요';
+  const soundSay = s => !s ? '' : !s.lv ? '큰길과 철길에서 떨어져 조용한 편일 거예요' : s.lv === 2 ? (s.why[0].k === '술집과 노래방' ? '술집과 노래방이 많아 밤에 시끄러울 수 있어요' : jo(s.why[0].k, '이', '가') + ' 가까워 시끄러울 수 있어요')
+    : (s.why[0].k === '비행기' ? '비행기' : s.why[0].k.replace(/^(왕복 \d+차로|아주 넓은) /, '').replace('땅 위 ', '')) + ' 소리가 조금 들릴 수 있어요';
   // 고른 조건에 맞는지. 모르면 null.
   const quietFit = (noise, life) => { const s = sound(noise, life); return s ? s.lv < 2 : null; };
   // 상권 가까운 곳: 장보기, 병원, 약국이 모두 가깝고 밥집과 카페도 많은 곳. 전국 단지의 열에 넷쯤이다(2026-12-29 셈).
@@ -51,20 +51,22 @@
     const g = (k, t, w) => good.push({ k, t, w }), b = (k, t, w) => bad.push({ k, t, w });
     if (v) {
       const [eat, cafe, , , mart, doc, drug, park, large] = v;
-      if (x.big && within(large, LIM.large)) g('장보기', name(shop(x.big), '대형마트') + ' 가까워 장보기 편해요', 9);
-      else if (within(mart, LIM.mart)) g('장보기', name(shop(x.mart), '마트') + ' 가까워 장보기 편해요', 8);
+      // 마트와 병원은 도시의 집 열에 여덟이 가깝다. 이름 있는 곳만 앞에 두고, 나머지는 한 줄로 묶어 이 집만의 점에 자리를 준다.
+      const care = within(doc, LIM.care) && within(drug, LIM.care), brand = x.big && within(large, LIM.large) ? shop(x.big) || '대형마트' : within(mart, LIM.mart) ? shop(x.mart) : '';
+      if (brand) g('장보기', jo(brand, '이', '가') + ' 가까워 장보기 편해요', 9);
+      else if (within(mart, LIM.mart)) care ? g('장보기', '마트, 병원, 약국이 모두 가까워요', 5.8) : g('장보기', '마트가 가까워 장보기 편해요', 5.2);
       else if (!within(mart, LIM.martFar)) b('장보기', '마트가 멀어 장보기 불편할 수 있어요', 7);
-      if (within(doc, LIM.care) && within(drug, LIM.care)) g('병원', '병원과 약국이 가까워 아플 때 편해요', 5);
+      if (care) (brand || !within(mart, LIM.mart)) && g('병원', '병원과 약국이 가까워 아플 때 편해요', 5);
       else if (!within(doc, LIM.martFar) || !within(drug, LIM.martFar)) b('병원', '병원이나 약국이 멀어요', 6);
       if (eat + cafe >= LIM.eat && cafe >= 5) g('먹거리', '밥집과 카페가 많아 나가 먹기 좋아요', 6);
       else if (eat + cafe < LIM.eatFew) b('먹거리', '걸어갈 만한 밥집이 적어요', 3);
-      if (within(park, LIM.park)) g('공원', name(x.park, '공원') + ' 가까워 산책하기 좋아요', 4);
+      if (within(park, LIM.park)) g('공원', name(/\d|어린이|소공원/.test(x.park || '') ? '' : x.park, '공원') + ' 가까워 산책하기 좋아요', 4);
     }
-    if (x.stn > 0 && x.stn <= LIM.stn) g('역', '역이 걸어서 ' + x.stn + '분이라 다니기 편해요', 8.5);
+    if (x.stn > 0 && x.stn <= LIM.stn) g('역', '역이 걸어서 ' + x.stn + '분' + (x.slope?.steep ? '이에요' : '이라 다니기 편해요'), 8.5);
     else if (x.stnFar || x.stn > LIM.stnFar) b('역', '역이 멀어 차나 버스를 타야 해요', 6.5);
     if (x.slope?.steep) b('오르막', (x.stn > 0 ? '역에서' : '정류장에서') + ' 오는 길이 가팔라요', 8);
     if (x.school > 0 && x.school <= LIM.school) g('학교', '초등학교가 걸어서 ' + x.school + '분이에요', 3);
-    if (F.length) g('단지', '단지에 ' + jo(and(F.slice(0, 2)), '이', '가') + ' 있어요', 5.5);
+    if (F.length) g('단지', '단지에 ' + jo(and(F.slice(0, 2)), '이', '가') + ' 있어요', 6.2);
     if (s) (s.lv ? b : g)('소리', !s.lv && x.dong >= 8 && within(x.noise[1], 250) ? '큰길 쪽 동만 아니면 조용한 편일 거예요' : soundSay(s), s.lv ? s.lv * 4.5 : 8.2);
     good.sort((p, q) => q.w - p.w); bad.sort((p, q) => q.w - p.w);
     // 소리는 좋든 나쁘든 늘 보인다. 아쉬운 점은 하나만, 소리가 아니면 소리까지 둘.
