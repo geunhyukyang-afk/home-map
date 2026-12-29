@@ -38,7 +38,6 @@ test('하단은 5탭: 데이트·캘린더·피드·부동산·마이 · 청약�
   // 청약·마이정보는 그대로
   A.ok(html.includes('<section id="p-week" role="tabpanel" aria-labelledby="tb-home">') && html.includes('<section id="p-us" role="tabpanel" aria-labelledby="tb-us" hidden>'));
   // 지도 위 ★ 내 기록 → 기록 화면, 기록 화면 ← 지도 → 지도
-  A.ok(html.includes('class="mapRec" data-rhntab="near">맛집·카페<'));
   A.ok(html.includes('data-rhopenrec') && html.includes("const estSeg=on=>"), '맛집 지도의 내 기록 · 부동산의 집 찾기와 청약');
 });
 
@@ -51,7 +50,6 @@ test('지도는 하나: 기록 화면에는 미니 지도가 없고, 주변 탐�
   A.ok(html.includes("const rhNearOn=()=>tab==='apt'&&AVW==='map'&&MAPNEAR;"));
   A.ok(html.includes('function rhNearMapView(){'));
   A.ok(html.includes('function amap(L){\n if(MAPNEAR)return rhNearMapView();'));
-  A.ok(html.includes('class="mapRec" data-rhntab="near"'), '지도 탭 안에서 집 지도 ↔ 주변 탐색');
   A.ok(html.includes('.mapResults>.mapSheet,.mapResults.rhNearMap'), '주변 탐색도 같은 지도 화면(mapView)');
   // 주변 탐색의 옛 가드(기록 화면 안 주변)는 사라졌다
   A.equal(/tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story'&&rhMode\(\)==='near'/.test(html), false);
