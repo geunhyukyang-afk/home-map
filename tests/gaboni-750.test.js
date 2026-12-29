@@ -9,12 +9,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.764 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.765 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.764\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.765\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.764'"));
+  A.ok(pc.includes("const BUILD='v105.765'"));
 });
 
 test('작은 지도: 데이트·부동산 콤팩트 지도와 코스 수정 지도가 끌기·휠·핀치·두 번 눌러 확대를 켠다', () => {
@@ -50,7 +50,7 @@ test('부동산 지도 아래 시트: 손가락·마우스를 따라 자유 높�
   A.ok(sheet.includes('if(off<=SNAP)to=0;else if(off>=max-SNAP)to=max;'), '끝 가까이에서만 붙이고 중간 높이는 그대로 둔다');
   A.ok(sheet.includes("document.addEventListener('pointerup'") && sheet.includes("document.addEventListener('pointercancel'"), '손을 떼면 그 자리에 둔다');
   A.ok(pc.includes("if(sh){sh.style.transition='';sh.style.transform=''}"), '목록 ^/⌄ 단추는 접힘·펼침으로 깔끔하게 토글');
-  A.ok(html.includes('@keyframes hcSheetUp{from{translate:0 28px;opacity:.55}to{translate:0 0;opacity:1}}'), '시트 등장 애니메이션이 접힘 위치(transform)를 덮지 않는다');
+  A.ok(!html.includes('@keyframes hcSheetUp') && html.includes("translate:'0 24px'"), '시트 등장 움직임이 접힘 위치(transform)를 덮지 않는다');
   A.ok(!html.includes('@keyframes hcSheetUp{from{transform:translateY(28px)}'), '예전 transform 덮어쓰기 없음(안 내려가던 원인)');
   A.ok(html.includes('h=el.clientHeight-sheetCover()'), '핀 자리도 실제로 가린 시트 높이를 뺀다');
   A.ok(!html.includes('!mapListBig?sheetPeek():0'), '62px 접힘 높이만 빼던 계산이 남아 있지 않다');
