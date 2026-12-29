@@ -3810,7 +3810,7 @@ function hub(){
  '<div class="myBtns"><button type="button" data-hub="setting">내 정보 관리</button>'+two+'</div>'+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+[['date','계획','plan'],['calc','계산기','calc']].map(([ic,t,k])=>'<button type="button" data-tab="'+k+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  myTabs()+'<div class="myPane" data-p="pic">'+myMine()+'</div>'+
- '<div class="myPane" data-p="save"><div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>'+mySv()+'<button type="button" class="myAll" data-svs>저장 폴더 열기</button><button type="button" class="myAll" data-nvin>네이버 목록 가져오기</button></div></div>'
+ '<div class="myPane" data-p="save"><div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>'+mySv()+'<button type="button" class="myAll" data-svs>저장 폴더 열기</button>'+(ListIn.ON||nvSets().length?'<button type="button" class="myAll" data-nvin>'+(ListIn.ON?'네이버 목록 가져오기':'가져온 목록 지우기')+'</button>':'')+'</div></div>'
 }
 // 접속·돈 보이기와 기념일은 마이정보의 "우리 기념일 · 공개 · 계정 저장" 줄 안에 둔다.
 function hubShare(){
@@ -5324,7 +5324,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.898';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.899';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17301,7 +17301,8 @@ async function nvSave(L,kind,step){
 }
 function nvOpen(){
  if(!usCan()){toast('저장 연결을 확인한 뒤 다시 눌러 주세요');return}
- const d=document.createElement('dialog');d.className='dEd nvD';d.setAttribute('aria-label','네이버 목록 가져오기');let step='in',text='',err='',F=[],kind='love',at=[0,0],run=0;
+ const on=ListIn.ON,name=on?'네이버 목록 가져오기':'가져온 목록';if(!on&&!nvSets().length)return;
+ const d=document.createElement('dialog');d.className='dEd nvD';d.setAttribute('aria-label',name);let step='in',text='',err='',F=[],kind='love',at=[0,0],run=0;
  const picked=()=>F.filter(x=>x.id&&x.on);
  const body=()=>{
   if(step==='find'||step==='save')return '<div class="nvW" role="status"><b>'+(step==='find'?'지도에서 찾는 중':'넣는 중')+'</b><progress max="'+at[1]+'" value="'+at[0]+'"></progress><small>'+at[0].toLocaleString()+' / '+at[1].toLocaleString()+'</small></div>';
@@ -17309,11 +17310,11 @@ function nvOpen(){
    return '<h3 class="nvH">'+G.length.toLocaleString()+'곳을 찾았어요</h3>'+(window.hcLinked?.()?'<p class="nvN">연결된 상대에게도 보여요</p>':'')+'<div class="nvK" role="group" aria-label="어떤 곳인가요">'+[['love','가고 싶은 곳'],['went','다녀온 곳']].map(([k,t])=>'<button type="button" data-nvk="'+k+'" aria-pressed="'+(kind===k)+'">'+t+'</button>').join('')+'</div>'+
     '<ul>'+F.map((x,i)=>x.id?'<li><label><span><b>'+esc(x.q)+'</b><small>'+esc([DCK[x.c],recWhere(x.ad)].filter(Boolean).join(' · '))+'</small></span><input type="checkbox" data-nvi="'+i+'"'+(x.on?' checked':'')+'></label></li>':'').join('')+'</ul>'+
     (X.length?'<details class="nvX"><summary>위치를 못 찾은 '+X.length.toLocaleString()+'곳</summary><p>'+X.map(x=>esc(x.it.n)).join(', ')+'</p></details>':'')}
-  return '<textarea aria-label="가게 이름과 주소" placeholder="저장해 둔 가게의 이름과 주소를&#10;붙여 넣어 주세요" spellcheck="false">'+esc(text)+'</textarea>'+(err?'<p class="nvE" role="alert">'+esc(err)+'</p>':'')+
-   '<details class="nvX"><summary>어디서 복사하나요?</summary><ol><li><b>한 곳씩</b> 가게의 공유에서 복사한 글을 이어 붙여요.</li><li><b>휴대전화</b> 목록을 화면 사진으로 찍고, 사진에서 글자를 복사해요.</li><li><b>컴퓨터</b> 저장한 목록을 마우스로 끌어 복사해요.</li></ol></details>'+
+  return (on?'<textarea aria-label="가게 이름과 주소" placeholder="저장해 둔 가게의 이름과 주소를&#10;붙여 넣어 주세요" spellcheck="false">'+esc(text)+'</textarea>'+(err?'<p class="nvE" role="alert">'+esc(err)+'</p>':'')+
+   '<details class="nvX"><summary>어디서 복사하나요?</summary><ol><li><b>한 곳씩</b> 가게의 공유에서 복사한 글을 이어 붙여요.</li><li><b>휴대전화</b> 목록을 화면 사진으로 찍고, 사진에서 글자를 복사해요.</li><li><b>컴퓨터</b> 저장한 목록을 마우스로 끌어 복사해요.</li></ol></details>':'')+
    nvSets().map(s=>'<div class="nvS"><span>'+esc(rhMonthDay(RH.kstDate(s.im)).replace(/^\d+년 /,''))+'에 가져온 '+(s.love.length+s.note.length).toLocaleString()+'곳</span><button type="button" data-nvdrop="'+s.im+'">지우기</button></div>').join('')};
- const foot=()=>step==='in'?'<footer><button type="button" data-nvgo>가게 찾기</button></footer>':step==='pick'?'<footer><button type="button" data-nvput'+(picked().length?'':' disabled')+'>'+picked().length.toLocaleString()+'곳 넣기</button></footer>':'';
- const draw=()=>{d.innerHTML='<div class="dEdBox"><header><button type="button" data-nvx aria-label="닫기">×</button><b>네이버 목록 가져오기</b></header><div class="dEdB">'+body()+'</div>'+foot()+'</div>'};
+ const foot=()=>!on?'':step==='in'?'<footer><button type="button" data-nvgo>가게 찾기</button></footer>':step==='pick'?'<footer><button type="button" data-nvput'+(picked().length?'':' disabled')+'>'+picked().length.toLocaleString()+'곳 넣기</button></footer>':'';
+ const draw=()=>{d.innerHTML='<div class="dEdBox"><header><button type="button" data-nvx aria-label="닫기">×</button><b>'+name+'</b></header><div class="dEdB">'+body()+'</div>'+foot()+'</div>'};
  const tick=()=>{const p=d.querySelector('progress'),s=d.querySelector('.nvW small');if(p){p.value=at[0];s.textContent=at[0].toLocaleString()+' / '+at[1].toLocaleString()}};
  async function find(){
   const r=ListIn.read(text),k=++run;err=r.link?'링크만으로는 가게를 읽을 수 없어요. 목록에 보이는 가게 이름과 주소를 복사해 주세요.':r.items.length?'':'가게 이름을 찾지 못했어요. 한 줄에 하나씩 붙여 넣어 주세요.';
@@ -17340,7 +17341,7 @@ function nvOpen(){
   if('nvgo' in D){text=d.querySelector('textarea').value;find();return}
   if(D.nvk){kind=D.nvk;d.querySelectorAll('[data-nvk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
   if('nvput' in D){put();return}
-  if(D.nvdrop){e.stopPropagation();text=d.querySelector('textarea').value;if(!await window.X_ask('가져온 이 목록을 지울까요? 사진이나 글을 더한 기록은 남아요.','지우기'))return;b.disabled=true;if(await nvDrop(+D.nvdrop,null)){for(let i=0;i<20&&nvSets().some(s=>s.im===+D.nvdrop);i++)await new Promise(z=>setTimeout(z,100));if(tab==='us'&&!editPro)renderUs()}if(d.isConnected&&step==='in'){draw()}}
+  if(D.nvdrop){e.stopPropagation();text=d.querySelector('textarea')?.value||'';if(!await window.X_ask('가져온 이 목록을 지울까요? 사진이나 글을 더한 기록은 남아요.','지우기'))return;b.disabled=true;if(await nvDrop(+D.nvdrop,null)){for(let i=0;i<20&&nvSets().some(s=>s.im===+D.nvdrop);i++)await new Promise(z=>setTimeout(z,100));if(tab==='us'&&!editPro)renderUs()}if(d.isConnected&&step==='in'){if(!on&&!nvSets().length)d.close();else draw()}}
  });
  d.addEventListener('cancel',e=>{if(step==='save')e.preventDefault()});d.onclose=()=>{run++;d.remove()};
  draw();document.body.append(d);d.showModal()
@@ -17350,7 +17351,7 @@ function nvWent(){
  const L=[...recItems().map(x=>({...x})),...recPlaces().map(o=>PLSEEN.get(o.id)).filter(Boolean).map(recWith)];if(!L.length)return;
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());plOnly(L,{course:RECMAP,name:RECMAP,rf:null});setMapNear(true)
 }
-function nvBoot(){try{if(sessionStorage.getItem('nv-go')!==me||!usCan())return;sessionStorage.removeItem('nv-go');setTimeout(nvOpen,0)}catch{}}
+function nvBoot(){try{if(!ListIn.ON||sessionStorage.getItem('nv-go')!==me||!usCan())return;sessionStorage.removeItem('nv-go');setTimeout(nvOpen,0)}catch{}}
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-nvin],#toast [data-nvdrop]');if(!b)return;if('nvin' in b.dataset){nvOpen();return}if(await nvDrop(+b.dataset.nvdrop,null)){if(rhNearOn()&&RHNEAR.only)plCourseOff();if(tab==='us'&&!editPro)renderUs()}});
 // ── 가고 싶지 않은 곳 ── 찜과 같은 자리에 i:'no'로 둔다. 추천과 순위에서 빼고, 지도에는 하트가 아닌 회색 금지 표시로 남긴다.
 let PLNOC=null;const NOMAP='가고 싶지 않은 곳';

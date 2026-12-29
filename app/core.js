@@ -681,10 +681,10 @@ window.alert=m=>{
         keepInvite('');act(result==='joined'?'joined':'space');
         if(result==='joined'){try{sessionStorage.setItem('mate-join',u.uid)}catch{}res(u);return}
         if(guestLoad().any){res(u);return}
-        gate(head('준비됐어요')+'<p>이제 하나씩 채워 봐요.</p><button id="cgo" class="pri">시작하기</button><button id="cbud">집 예산부터 입력</button><button id="cnv">네이버 맛집 목록 가져오기</button><details class="callMate"><summary>함께 볼 사람 초대 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
+        gate(head('준비됐어요')+'<p>이제 하나씩 채워 봐요.</p><button id="cgo" class="pri">시작하기</button><button id="cbud">집 예산부터 입력</button>'+(window.ListIn?.ON?'<button id="cnv">네이버 맛집 목록 가져오기</button>':'')+'<details class="callMate"><summary>함께 볼 사람 초대 (선택)</summary><p>연결하면 소득과 모은 돈의 합계, 찜, 기록, 사진을 서로 봐요.</p><div id="ticket"></div></details>');
         $i('cgo').onclick=()=>res(u);
         // 저장해 둔 맛집부터 옮기고 싶은 사람은 앱이 열리면 바로 가져오기 창에서 시작한다.
-        $i('cnv').onclick=()=>{try{sessionStorage.setItem('nv-go',u.uid)}catch{}res(u)};
+        if($i('cnv'))$i('cnv').onclick=()=>{try{sessionStorage.setItem('nv-go',u.uid)}catch{}res(u)};
         // 돈 이야기부터 꺼내지 않는다. 집 예산을 먼저 고른 사람만 내 정보 칸에서 시작한다.
         $i('cbud').onclick=()=>{try{localStorage.setItem('hc-first',u.uid);localStorage.setItem('hc-tab','"apt"');localStorage.setItem('hc-avw','"list"')}catch{}res(u)};
         showTicket(code)
@@ -2197,7 +2197,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.898.fcc959dd367e';
+  const installed='v105.899.adfddd3c3fe9';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

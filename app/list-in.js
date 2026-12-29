@@ -8,6 +8,8 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
 
+  // 네이버 약관을 확인할 때까지 가져오기를 꺼 둔다(2026-12-30). 켤 때는 true로 바꾼다. 이미 가져온 곳을 보고 지우는 것은 꺼 두어도 된다.
+  const ON = false;
   const MAX = 1000, LONG = 200000;
   const SD = '서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|충청북|충청남|전라북|전라남|경상북|경상남';
   // 시도로 시작하고 바로 뒤에 시군구가 오거나, 동이나 길 이름에 번호가 붙은 곳부터 줄 끝까지를 주소로 본다.
@@ -113,5 +115,5 @@
     return fallback || 'etc';
   }
 
-  return { MAX, read, stem, spot, exact, match, key, group, same };
+  return { ON, MAX, read, stem, spot, exact, match, key, group, same };
 });
