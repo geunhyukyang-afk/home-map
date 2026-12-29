@@ -36,7 +36,7 @@ test('입사한 날로 감면 신청 마감을 셈하고, 회사 확인 전에�
  const g=(m,t=T)=>N.gains(me(m),{},t).on.find(r=>r.x.id==='sme'),a=g({join:'2026-12-02',hire:33});
  assert.equal(a.due,'2027-01-31');assert.equal(a.j.v,'check');assert.equal(a.fresh,true);
  assert.equal(g({join:'2026-12-02',hire:33},'2027-02-01').due,'');assert.equal(g({}).j.ask,'hire');
- assert.match(g({join:'2026-12-02',hire:36}).j.why,/군 복무/);assert.equal(N.judge(N.byId('sme'),me({hire:41})).v,'no');
+ assert.equal(g({join:'2026-12-02',hire:36}).j.ask,'mil');assert.equal(N.judge(N.byId('sme'),me({hire:41})).v,'no');
 });
 test('급하지 않은 것은 날짜가 다가올 때만 새 소식이고, 철이 지나면 빠진다',()=>{
  const g=(id,t)=>N.gains(me({rent:true}),{},t).on.find(r=>r.x.id===id);

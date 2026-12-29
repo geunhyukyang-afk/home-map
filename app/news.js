@@ -13,6 +13,11 @@
   const dot = s => s.replace(/-/g, '.');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const monthEnd = (s, n) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) + n, 0)).toISOString().slice(0, 10);   // n달 뒤의 말일
+  // 군 복무로 뺄 만큼 생일을 늦춘다. 혜택마다 한도(해)가 달라 cap을 따로 받는다. 끝난 날까지 센다.
+  const milDays = m => m?.a && m?.b && m.b >= m.a ? gap(m.a, m.b) + 1 : 0;
+  const yearsOn = (d, n) => { const t = (+d.slice(0, 4) + n) + d.slice(4); return t.slice(5) === '02-29' && new Date(t).getUTCDate() !== 29 ? t.slice(0, 5) + '02-28' : t; };
+  const shift = (birth, m, cap) => { const a = plus(birth, milDays(m)), b = yearsOn(birth, cap); return a < b ? a : b; };
+  const ageAt = (birth, d) => +d.slice(0, 4) - +birth.slice(0, 4) - (d.slice(5) < birth.slice(5) ? 1 : 0);
   const man = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '만 원';
 
   // ── 혜택 자료. 공식 글에서 확인한 것만 싣고, 확인한 날(at)과 출처를 함께 둔다. ──
@@ -54,10 +59,10 @@
     // quiet: 급하지 않은 것. 목록에는 있지만 날짜가 다가오기 전에는 새 소식으로 세지 않는다.
     {
       id: 'sme', one: '임원이나 대표의 가족이면 안 돼요.', n: '중소기업 청년 소득세 감면', quiet: true, always: '회사에 신청', at: '2026-12-29', dueOf: me => me.join ? monthEnd(me.join, 1) : '', openSay: '취업한 달의 다음 달 말일까지 회사에 내요',
-      dueSay: '취업한 달의 다음 달 말일이에요', gain: () => '소득세 90%를 5년 동안 덜 내요(한 해 200만 원까지)', short: '소득세 90%를 덜 내요', need: [{ k: 'hire' }], left: ['회사가 감면 업종인 중소기업인지, 전에 받은 5년이 끝났는지'],
-      todo: ['회사에 감면 업종인 중소기업인지 묻기', '전에 감면받은 적이 있는지 확인하기', '감면신청서를 회사에 내기'], docs: ['중소기업 취업자 소득세 감면신청서', '군 복무를 했다면 복무 기간이 나온 서류'],
-      care: ['취업할 때 만 34세까지예요. 군 복무 기간은 6년까지 빼 줘요.', '2026년 12월 31일까지 취업한 사람까지예요.', '임원이나 대표의 가족이면 안 돼요.'],
-      src: [['국세청 중소기업 취업자 소득세 감면', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239023'], ['생활법령 중소기업 취업 청년 감면', 'https://m.easylaw.go.kr/MOB/OnhunqnaInfoRetrieve.laf?onhunqnaAstSeq=82&onhunqueSeq=5875']]
+      dueSay: '취업한 달의 다음 달 말일이에요', gain: () => '소득세 90%를 5년 동안 덜 내요(한 해 200만 원까지)', short: '소득세 90%를 덜 내요', need: [{ k: 'hire' }, { k: 'prev' }], left: ['회사가 감면 업종인 중소기업인지'],
+      todo: ['회사에 감면 업종인 중소기업인지 묻기', '전에 감면받은 적이 있는지 확인하기', '감면신청서를 회사에 내기'], docs: ['중소기업 취업자 소득세 감면신청서', '군 복무를 했다면 병적증명서(간부였다면 군경력증명서)'],
+      care: ['취업할 때 만 34세까지예요. 군 복무 기간은 6년까지 빼 줘요. 병사, 부사관, 장교 모두 돼요.', '5년은 처음 감면받은 회사에 들어간 날부터 세요. 회사를 옮겨도 다시 시작하지 않아요.', '통관업, 가상자산, 수의업, 부동산 임대업 회사는 안 돼요(2025년 2월 28일부터 취업한 사람).', '2026년 12월 31일까지 취업한 사람까지예요.', '임원이나 대표의 가족이면 안 돼요.'],
+      src: [['국세청 중소기업 취업자 소득세 감면', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239023'], ['생활법령 중소기업 취업 청년 감면', 'https://m.easylaw.go.kr/MOB/OnhunqnaInfoRetrieve.laf?onhunqnaAstSeq=82&onhunqueSeq=5875']], seen: '5년을 세는 법은 국세청 답변(서면-2024-법규소득-2150, 2024.12.23)에서 봤어요.'
     },
     {
       id: 'settle', one: '회사가 정한 날까지 내면 돼요.', n: '연말정산 간소화 자료 확인', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '1월 15일에 열려요', at: '2026-12-29',
@@ -74,16 +79,24 @@
       src: [['국세청 월세 세액공제 안내', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40613&cntntsId=239025']]
     },
     {
-      id: 'dream', one: '이미 당첨된 통장은 바꿀 수 없어요.', n: '청년주택드림 청약통장', quiet: true, always: '늘 받아요', at: '2026-12-29', openSay: '은행에서 늘 받아요', gain: () => '금리 최고 연 4.5%, 소득공제 한 해 120만 원까지', short: '금리 최고 연 4.5%, 소득공제도 돼요', need: [{ k: 'age', max: 34 }, { k: 'noHome' }, { k: 'inc', max: 7000, min: 1 }], left: ['지금 있는 청약통장을 바꿀 수 있는지'],
-      todo: ['지금 쓰는 청약통장 종류 보기', '은행에서 가입하거나 바꾸기', '연말정산 때 소득공제 신청하기'], docs: ['신분증', '지난해 소득을 보여 주는 서류(소득확인증명서 등)', '무주택확약서(은행에서 써요)'],
+      id: 'dream', one: '이미 당첨된 통장은 바꿀 수 없어요.', n: '청년주택드림 청약통장', quiet: true, always: '늘 받아요', at: '2026-12-29', openSay: '은행에서 늘 받아요', gain: () => '금리 최고 연 4.5%, 소득공제 한 해 120만 원까지', short: '금리 최고 연 4.5%, 소득공제도 돼요', need: [{ k: 'age', max: 34, mil: 6 }, { k: 'noHome' }, { k: 'inc', max: 7000, min: 1 }], left: ['지금 있는 청약통장을 바꿀 수 있는지'],
+      todo: ['지금 쓰는 청약통장 종류 보기', '은행에서 가입하거나 바꾸기', '연말정산 때 소득공제 신청하기'], docs: ['신분증', '지난해 소득을 보여 주는 서류(소득확인증명서 등)', '무주택확약서(은행에서 써요)', '군 복무로 나이를 뺄 때: 병적증명서(간부였다면 군경력증명서)'],
       care: ['이미 당첨된 통장은 바꿀 수 없어요.', '금리는 2년 넘게 둘 때 가장 높아요.', '소득 기준은 2026년 10월에 5,000만 원에서 7,000만 원으로 넓힌다고 발표했어요. 은행에서 한 번 더 확인하세요.'],
-      src: [['국토교통부 청년주택드림 청약통장', 'https://www.molit.go.kr/2024dreamaccount/main.jsp']]
+      src: [['국토교통부 청년주택드림 청약통장', 'https://www.molit.go.kr/2024dreamaccount/main.jsp']], seen: '군 복무를 6년까지 빼 준다는 것은 하나은행 상품 안내(2026.1.1)에서 봤어요.'
     },
     {
-      id: 'future', one: '가구 소득도 함께 봐요. 3차 조건은 바뀔 수 있어요.', n: '청년미래적금 3차 모집', quiet: true, draft: true, at: '2026-12-29', openSay: '2027년에 모집할 예정이고, 날짜는 아직 발표 전이에요', gain: () => '3년 적금에 정부가 돈을 보태고 이자에 세금이 없어요', short: '정부가 돈을 보태는 3년 적금이에요', need: [{ k: 'age', max: 34 }, { k: 'inc', max: 7500, min: 1 }],
+      id: 'future', one: '가구 소득도 함께 봐요. 3차 조건은 바뀔 수 있어요.', n: '청년미래적금 3차 모집', quiet: true, draft: true, at: '2026-12-29', openSay: '2027년에 모집할 예정이고, 날짜는 아직 발표 전이에요', gain: () => '3년 적금에 정부가 돈을 보태고 이자에 세금이 없어요', short: '정부가 돈을 보태는 3년 적금이에요', need: [{ k: 'age', max: 34, mil: 6 }, { k: 'inc', max: 7500, min: 1 }],
       todo: ['모집 날짜 발표 기다리기', '은행 앱에서 신청하기'], docs: ['전산으로 확인해서 따로 낼 서류는 없어요. 요청받으면 가족관계증명서나 중소기업확인서를 내요'], noDocs: true,
       care: ['가구 소득도 함께 봐요(중위소득 200% 이하).', '총급여가 6,000만 원을 넘으면 정부가 보태는 돈은 없고 세금만 없어요.', '3차 조건은 바뀔 수 있어요.'],
       src: [['금융위원회 2차 모집 안내(2026.9.30)', 'https://fsc.go.kr/no010101/87820']]
+    },
+    // only: 해당될 수 있는 사람에게만 목록에 둔다. 기한이 지난 것(전직지원금 6개월, 직업능력개발 교육비 3년)은 된다고 하지 않는다.
+    {
+      id: 'vet', one: '교육을 신청하기 전에 센터에 먼저 등록해야 해요.', n: '제대군인 교육비 지원', quiet: true, always: '늘 받아요', at: '2026-12-29', only: me => me.vet >= 5, openSay: '제대군인지원센터에서 늘 받아요', gain: () => '전문 교육비를 한 과정에 120만 원까지, 평생 세 과정', short: '전문 교육비를 한 과정에 120만 원까지 줘요',
+      need: [{ k: 'vet' }], left: ['지금 직장에 다녀도 되는지'], who: '장교, 준사관, 부사관으로 5년 넘게 복무하고 전역한 사람',
+      todo: ['제대군인지원센터에 전화하기(1666-9279)', '센터 누리집에 가입하고 보훈청에 등록하기', '듣고 싶은 교육 고르기'], docs: ['필요한 서류는 센터에서 알려 줘요'], noDocs: true,
+      care: ['교육비의 10%는 내가 내요. 새 기술 분야는 180만 원까지예요.', '취업과 창업 상담도 함께 받을 수 있어요.', '전직지원금은 전역하고 6개월 안, 직업능력개발 교육비는 3년 안에만 받아요.', '나라 대출과 주택 우선 공급은 10년 넘게 복무한 사람만 돼요.'],
+      go: ['제대군인지원센터 열기', 'https://www.vnet.go.kr'], src: [['국가보훈부 교육훈련지원', 'https://mpva.go.kr/mpva/contents.do?key=138'], ['국가보훈부 대상요건', 'https://www.mpva.go.kr/mpva/contents.do?key=136']]
     }
   ];
   // 정부와 시군구 혜택(perks.js 자료의 한 줄)을 알림창 혜택과 같은 모양으로 만든다. 조건 칸이 빈 자료가 있어 "해당돼요"라고 하지 않는다.
@@ -105,12 +118,26 @@
 
   // ── 나에게 해당되는지. me: {age, inc, noHome, first, reg}. 모르는 값은 null ──
   const V = { yes: '해당돼요', check: '이것만 확인하면 돼요', no: '안 돼요' };
-  const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', rent: '월세로 사는지', hire: '입사한 날', first: '집을 산 적이 있는지' };
+  const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', rent: '월세로 사는지', hire: '입사한 날', mil: '군 복무 기간', prev: '전에 이 감면을 받았는지', first: '집을 산 적이 있는지' };
   function cond(c, me) {
-    if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; return me.age == null ? { ok: null, t } : { ok: me.age <= c.max && me.age >= (c.min ?? 19), t, mine: '만 ' + me.age + '세' }; }
+    if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; if (me.age == null) return { ok: null, t }; const a = c.mil && me.birth && me.today && milDays(me.mil) ? ageAt(shift(me.birth, me.mil, c.mil), me.today) : me.age, over = me.age > c.max;
+      // 군 복무를 빼면 될 수도 있는 나이는 복무 기간부터 묻는다.
+      if (c.mil && over && !me.mil && me.age <= c.max + c.mil) return { ok: null, ask: 'mil', t, mine: '만 ' + me.age + '세' };
+      return { ok: a <= c.max && me.age >= (c.min ?? 19), t, mine: '만 ' + me.age + '세' + (over && a !== me.age ? ', 군 복무 빼면 만 ' + a + '세' : '') }; }
     if (c.k === 'rent') return { ok: me.rent ?? null, t: '월세로 사는 사람', mine: me.rent == null ? '' : me.rent ? '월세' : '월세 아님' };
-    // 취업한 날의 나이. 군 복무로 6년까지 빼 주므로 35~40세는 안 된다고 하지 않는다.
-    if (c.k === 'hire') return me.hire == null ? { ok: null, t: '취업할 때 만 34세 이하' } : { ok: me.hire <= 40, soft: me.hire > 34, t: '취업할 때 만 34세 이하', mine: '만 ' + me.hire + '세' };
+    // 취업한 날의 나이. 군 복무는 6년까지 빼 준다(조세특례제한법 시행령 제27조).
+    if (c.k === 'hire') {
+      const t = '취업할 때 만 34세 이하'; if (me.hire == null) return { ok: null, t, ask: me.join && !me.birth ? 'age' : 'hire' };
+      if (me.hire > 34 && me.hire <= 40 && !me.mil) return { ok: null, ask: 'mil', t, mine: '만 ' + me.hire + '세' };
+      const a = me.hire > 34 && me.birth && me.join && milDays(me.mil) ? ageAt(shift(me.birth, me.mil, 6), me.join) : me.hire;
+      return { ok: a <= 34, t, mine: '만 ' + me.hire + '세' + (a !== me.hire ? ', 군 복무 빼면 만 ' + a + '세' : '') };
+    }
+    // 전에 받은 적이 있으면 처음 감면받은 날부터 5년이 되는 달까지만 남는다. 회사를 옮겨도 다시 시작하지 않는다.
+    if (c.k === 'prev') {
+      const t = '감면 기간 5년', p = me.prev, from = p === 'n' ? me.join : p; if (!from) return { ok: null, t };
+      const end = monthEnd(yearsOn(from, 5), 0), say = +end.slice(0, 4) + '년 ' + +end.slice(5, 7) + '월까지'; return { ok: end >= (me.today || from), t, mine: say, end: say, no: '처음 감면받은 때부터 5년이 ' + say.replace('까지', '') + '에 끝났어요' };
+    }
+    if (c.k === 'vet') return { ok: me.vet >= 5, t: '장교, 준사관, 부사관으로 5년 넘게 복무', mine: me.vet ? Math.floor(me.vet) + '년 복무' : '' };
     if (c.k === 'inc') return me.inc == null ? { ok: null, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하' } : { ok: me.inc <= c.max && me.inc >= (c.min || 0), t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하', mine: me.inc.toLocaleString('ko-KR') + '만 원' };
     if (c.k === 'tax') return me.inc == null ? { ok: null, t: '낼 세금이 있는 사람' } : { ok: me.inc > 0, t: '낼 세금이 있는 사람', mine: me.inc > 0 ? '연봉 ' + me.inc.toLocaleString('ko-KR') + '만 원' : '소득 없음' };
     if (c.k === 'noHome') return { ok: me.noHome ?? null, t: '무주택', mine: me.noHome == null ? '' : me.noHome ? '무주택' : '집 있음' };
@@ -119,10 +146,10 @@
   }
   function judge(x, me) {
     const rows = x.need.map(c => ({ k: c.k, ...cond(c, me) })), bad = rows.find(r => r.ok === false), un = rows.filter(r => r.ok === null);
-    if (bad) return { v: 'no', why: bad.t + '만 돼요 · 나는 ' + bad.mine, rows };
-    if (un.length) return { v: 'check', why: ASK[un[0].k] + '만 알려 주시면 바로 나와요', ask: un[0].k, rows };
+    if (bad) return { v: 'no', why: bad.no || bad.t + '만 돼요 · 나는 ' + bad.mine, rows };
+    if (un.length) return { v: 'check', why: ASK[un[0].ask || un[0].k] + '만 알려 주시면 바로 나와요', ask: un[0].ask || un[0].k, rows };
     if (x.draft) return { v: 'check', wait: true, why: '지금 나온 조건에는 맞아요. 확정되면 다시 알려 드려요', rows };
-    if (!x.gov && x.left) return { v: 'check', why: (rows.some(r => r.soft) ? '군 복무 기간을 뺀 나이, ' : '') + x.left.join(', ') + '만 확인하면 돼요', rows };
+    if (!x.gov && x.left) return { v: 'check', why: (x.id === 'sme' ? '나이는 맞고(' + rows[0].mine + '), ' + rows[1].end + ' 받아요. ' : '') + x.left.join(', ') + '만 확인하면 돼요', rows };
     if (x.gov) return { v: 'check', why: x.left.length ? x.left.join(', ') + '만 확인하면 돼요' : '대상 글만 확인하면 돼요', rows };
     return { v: 'yes', why: x.need.length ? rows.map(r => r.mine).filter(Boolean).join(' · ') : '누구나 받을 수 있어요', rows };
   }
@@ -170,7 +197,7 @@
   // 혜택 갈래의 목록. 급한 것, 해당되는 것이 먼저다.
   // more: 정부·동네 혜택 가운데 챙기는 것과 새로 생긴 것(gov로 만든 것)
   function gains(me, st, today, more) {
-    const L = [...ITEMS.filter(x => !(x.until && today > x.until)).map(x => own(x, me, today)), ...(more || [])].map(x => { const s = stOf(st, x.id, x, today), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && (key.indexOf('keep') !== 0 || !!x.chg && s.w === 'y') && j.v !== 'no' && s.seen !== key }; });
+    const L = [...ITEMS.filter(x => !(x.until && today > x.until) && (!x.only || x.only(me))).map(x => own(x, me, today)), ...(more || [])].map(x => { const s = stOf(st, x.id, x, today), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && (key.indexOf('keep') !== 0 || !!x.chg && s.w === 'y') && j.v !== 'no' && s.seen !== key }; });
     const R = { yes: 0, check: 1, no: 2 }, up = r => r.fresh && (r.x.gov || r.x.chg) ? 1 : 0, by = (a, b) => (a.n ?? 999) > 35 && (b.n ?? 999) > 35 && up(b) - up(a) || ((a.n ?? 999) > 35 && (b.n ?? 999) > 35 ? R[a.j.v] - R[b.j.v] || (b.s.w === 'y') - (a.s.w === 'y') : (a.n ?? 999) - (b.n ?? 999) || R[a.j.v] - R[b.j.v]);
     return { on: L.filter(r => r.j.v !== 'no' && r.s.w !== 'n' && !r.s.done).sort(by), done: L.filter(r => r.s.done), off: L.filter(r => r.s.w === 'n' && !r.s.done), no: L.filter(r => r.j.v === 'no' && r.s.w !== 'n' && !r.s.done) };
   }
@@ -202,7 +229,7 @@
 .nwP .nwSet{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:16px;width:100%}.nwP .nwSet i{flex:none;width:44px;height:26px;border-radius:13px;background:#D9D4D0;position:relative}.nwP .nwSet i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}.nwP [aria-checked=true] i{background:#CF3419}.nwP [aria-checked=true] i::after{left:21px}
 .nwD{padding:4px 20px 28px}.nwD .nwBig{padding:0;border:0;background:none;font-size:22px;font-weight:700;line-height:1.35;margin:4px 0 4px}.nwD .nwBig.yes{color:#CF3419}.nwD p{font-size:15px;line-height:1.55;margin:0}.nwD .nwSub{color:#716B67}.nwD h3{color:#1D1B1A;font-size:18px;font-weight:700;margin:28px 0 6px;padding:0;border:0;background:none}
 .nwD .nwAsk{margin-top:14px;padding:14px;border-radius:12px;background:#F7F4F2}.nwD .nwAsk>b{font-size:16px;font-weight:700}.nwD .nwAsk .nwBt{margin-top:10px}.nwD .nwAsk .nwBt button{background:#fff}.nwD .nwAsk .nwBt .on{background:#CF3419}.nwD .nwAsk input{padding:0 12px;height:50px;text-align:left}
-.nwD .nwRow{width:100%;display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:36px;align-items:center;margin:0}.nwD .nwRow b{font-weight:700;text-align:right}.nwD .nwRow b.x{color:#CF3419}
+.nwD .nwRow{width:100%;display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:36px;align-items:center;margin:0}.nwD .nwRow b{font-weight:700;text-align:right}.nwD .nwRow b.nwNo{color:#CF3419}
 .nwD .nwCk{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;font-size:15px;line-height:1.45}.nwD .nwCk i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #BDB6B1;box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}.nwD .nwCk[aria-checked=true] i{background:#CF3419;border-color:#CF3419}.nwD .nwCk[aria-checked=true] span{color:#716B67}
 .nwD ul{margin:0;padding:0;list-style:none}.nwD li{font-size:15px;line-height:1.55;padding:5px 0 5px 14px;position:relative}.nwD li::before{content:"";position:absolute;left:2px;top:14px;width:4px;height:4px;border-radius:50%;background:#716B67}
 .nwD .nwBt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.nwD .nwBt button,.nwD .nwGo{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;border-radius:12px;font-size:16px;font-weight:700;background:#F7F4F2;color:#1D1B1A;text-decoration:none;box-sizing:border-box;padding:0 10px}.nwD .nwBt .on{background:#CF3419;color:#fff}.nwD .nwBt .w{grid-column:1/-1}.nwD .nwGo{margin-top:14px;width:100%}
@@ -281,6 +308,9 @@
     if (k === 'first') return two('집을 산 적이 있나요?', [['first:y', '없어요'], ['first:n', '있어요']]);
     if (k === 'rent') return two('지금 월세로 사나요?', [['live:월세', '월세예요'], ['live:', '아니에요']]);
     if (k === 'noHome') return two('지금 집이 있나요?', [['hold:none', '없어요'], ['hold:keep', '있어요']]);
+    if (k === 'mil') return `<div class="nwAsk"><b>군 복무를 하셨나요?</b><div class="nwBt"><button type="button" data-nwmil="open">기간 적기</button><button type="button" data-nwmil="no">안 했어요</button></div></div>`;
+    if (k === 'prev') return `<div class="nwAsk"><b>전에 이 감면을 받은 적이 있나요?</b><div class="nwBt"><button type="button" data-nwprev="n">없어요</button><button type="button" data-nwprev="y">있어요</button></div></div>`;
+    if (k === 'prevday') return `<form class="nwAsk" data-nwask="prev" novalidate><b>처음 감면받은 회사에 언제 들어갔어요?</b><div class="nwBt"><input type="date" name="v" min="2012-01-01" aria-label="처음 감면받은 회사에 들어간 날"><button class="on">저장하기</button></div></form>`;
     return `<form class="nwAsk" data-nwask="${k === 'age' ? 'birth' : k === 'hire' ? 'join' : 'inc'}" novalidate><b>${k === 'age' ? '생년월일이 언제예요?' : k === 'hire' ? '지금 회사에 언제 들어갔어요?' : '세전 연봉이 얼마예요?'}</b><div class="nwBt">${k === 'age' || k === 'hire' ? `<input type="date" name="v" min="1920-01-01" aria-label="${k === 'age' ? '생년월일' : '입사한 날'}">` : '<input name="v" inputmode="numeric" autocomplete="off" placeholder="예: 4800" aria-label="세전 연봉 만원">'}<button class="on">저장하기</button></div></form>`;
   }
   // 혜택 한 장: 해당되는지와 남은 날, 얻는 것, 놓치면 안 되는 한 줄, 큰 단추 하나. 나머지는 모두 접는다. 휴대전화 한 화면에 들어오게 짧게 쓴다.
@@ -305,11 +335,11 @@
     <div class="nwFolds">${pen && me.inc != null ? fold('mine', '이미 넣은 돈과 낼 세금', `${num('pen', '올해 연금저축에 넣은 돈')}${num('irp', '올해 개인형 퇴직연금에 넣은 돈', '회사가 넣어 준 돈은 빼요')}${num('tax', '낼 세금', "작년 원천징수영수증의 '결정세액'", '몰라요')}<div data-nwo="now">${pen.now}</div>`) : ''}
     ${fold('todo', list.length ? `준비할 것 ${got ? got + '/' : ''}${list.length}개` : '준비할 것', list.map(([i, t]) => ck(i, t)).join('') + (x.noDocs ? `<p class="nwSub">${esc(x.docs[0] || '서류는 정부24의 신청 방법에서 확인하세요.')}</p>` : '') + (x.how ? `<p class="nwSub">신청 방법: ${esc(x.how)}</p>` : ''))}
     ${fold('care', '주의할 점', x.care.length ? `<ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')}
-    ${fold('why', '더 알아보기', `${more ? `<p>${esc(gain)}</p>` : ''}${x.who ? `<p>받을 수 있는 사람: ${esc(x.who)}</p>` : ''}${j.rows.map(r => `<button type="button" class="nwRow" data-nwfix="${r.k}"><span>${esc(r.t)}</span><b class="${r.ok === false ? 'x' : ''}">${esc(r.mine || '적지 않음')}</b></button>`).join('')}${peer ? `<p class="nwRow"><span>${esc(peer.n)}</span><b>${peer.v ? V[peer.v] : '보이지 않게 해 두었어요'}</b></p>` : ''}${j.rows.length ? `<p class="nwS">틀린 것은 누르면 고칠 수 있어요.${x.need.some(c => c.one) ? ' 신혼부부는 둘 중 한 사람의 소득으로 봐요.' : ''}</p>` : ''}
+    ${fold('why', '더 알아보기', `${more ? `<p>${esc(gain)}</p>` : ''}${x.who ? `<p>받을 수 있는 사람: ${esc(x.who)}</p>` : ''}${j.rows.map(r => `<button type="button" class="nwRow" data-nwfix="${r.k}"><span>${esc(r.t)}</span><b class="${r.ok === false ? 'nwNo' : ''}">${esc(r.mine || '적지 않음')}</b></button>`).join('')}${peer ? `<p class="nwRow"><span>${esc(peer.n)}</span><b>${peer.v ? V[peer.v] : '보이지 않게 해 두었어요'}</b></p>` : ''}${j.rows.length ? `<p class="nwS">틀린 것은 누르면 고칠 수 있어요.${x.need.some(c => c.one) ? ' 신혼부부는 둘 중 한 사람의 소득으로 봐요.' : ''}</p>` : ''}
     <p class="nwSub">${[x.dueSay || (x.openSay && !due ? x.openSay : ''), s.w === 'y' && !s.done ? nx.length ? '다음 알림은 ' + nx.slice(0, 2).map(d => md(d[0]) + '(' + d[1] + ')').join(', ') : x.gov ? '기한이나 조건이 바뀌면 알려 드려요' : '날짜가 나오면 알려 드려요' : ''].filter(Boolean).map(t => esc(t.replace(/\.$/, '')) + '.').join('<br>')}</p>
     <p class="nwS">${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}${x.seen ? '<br>' + esc(x.seen) : ''}<br>예상이에요. 실제로 되는지는 신청하는 곳에서 정해요. 적은 것은 나만 볼 수 있어요.</p>`, !!f.fix)}</div>
     <div class="nwActs">${s.done ? act('undo', '완료함 ✓ 되돌리기') : s.w === 'n' ? act('', '관심 없어요 ✓ 되돌리기') : (s.w === 'y' ? '' : act('y', '관심 있어요')) + act('done', '완료했어요') + (s.w === 'y' ? act('', '그만 챙기기') : act('n', '관심 없어요'))}</div>
     <p class="nwS nwAt">${dot(x.at)} 공식 자료 기준</p></div>`;
   }
-  return { own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, pensionParts, style, gap, plus, pos };
+  return { milDays, ageAt, shift, own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, pensionParts, style, gap, plus, pos };
 });
