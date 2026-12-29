@@ -13,12 +13,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.756 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.757 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.757\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.756'"));
+  A.ok(pc.includes("const BUILD='v105.757'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {
@@ -68,8 +68,8 @@ test("부동산: 실거래 지역 칸은 '경기 전체'처럼 시·도 전체�
 
 test('부동산: 찜 단추도 손가락으로 누르기 좋게 44px 이상', () => {
   const css = cut(html, '<style id="gaboni-753">', '</style>');
-  A.ok(css.includes('html[data-design] body #p-apt .estSeg>button:not(#_):not(#__):not(#___):not(#____){min-width:44px!important'));
-  A.ok(css.includes('html[data-design] body #p-apt .estSeg>button:not(#_):not(#__):not(#___):not(#____)::before{inset:0}'), '넓어진 단추끼리 눌림 자리가 겹치지 않는다');
+  A.ok(css.includes('html[data-design] body main .estSeg>button:not(#_):not(#__):not(#___):not(#____){min-width:44px!important'));
+  A.ok(css.includes('html[data-design] body main .estSeg>button:not(#_):not(#__):not(#___):not(#____)::before{inset:0}'), '넓어진 단추끼리 눌림 자리가 겹치지 않는다');
 });
 
 test("내 기록: 탭 이름과 화면 제목이 '내 기록' 하나로 통일", () => {
@@ -120,7 +120,7 @@ test('마이: 바로 가기 여섯 곳에 이름 아래 한 줄 풀이', () => {
 test('캘린더: 우리 캘린더 제목이 머리에 붙지 않게 위 여백', () => {
   const css = cut(html, '<style id="gaboni-753">', '</style>');
   A.ok(css.includes('html[data-design] body #p-cal .cHead:not(#_):not(#__){padding-top:14px}'));
-  A.ok(pc.includes("el.innerHTML='<div class=\"cHead\"><h2>우리 캘린더</h2></div>'"), '제목 그대로');
+  A.ok(pc.includes("el.innerHTML='<div class=\"cHead\"><h2>'+ourW()+' 캘린더</h2></div>'"), '둘이면 우리, 혼자면 내 캘린더');
 });
 
 test('회귀 금지: S~E 등급·작은 지도 드래그·시트 자유 높이 손대지 않는다', () => {

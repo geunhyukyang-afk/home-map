@@ -89,6 +89,8 @@
   }
   // ── 엄격 S~E 등급(가보니 채점 엔진 app/grade.js) ── 장소 화면에서는 이 점수·등급을 쓴다.
   // 대표값·문구가 없을 때(옛 시험 호출)는 예전 line/box 그대로 돌려준다.
+  // 이용자 별점도 블로그 글도 없으면 점수와 등급을 내지 않는다. 기본 점수만 보이면 평가가 있는 가게보다 높아 보인다.
+  const heard = (us, v) => !!(us && us.n || v && v.n);
   const todayStr = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);
   const GRADE_WORD = { S: '압도적 근거', A: '근거 충분', B: '무난', C: '보통', D: '감점 요인', E: '근거 매우 취약' };
   const gradeModule = () => root && root.GaboniGrade;
@@ -114,7 +116,7 @@
     return G.dateScore({ kind, facts: F, infoDate, today: todayStr(), sample, photo: !!(x.tour || x.pic || x.id) }, G.loadConfig());
   }
   function strictLine(us, v, f, q, x) {
-    const g = strictGrade(x, us, v, f); if (!g) return lineOld(us, v, f, q);
+    const g = heard(us, v) && strictGrade(x, us, v, f); if (!g) return lineOld(us, v, f, q);
     const L = [];
     L.push('<b class="srS b">' + g.score + '점</b><em class="gdB g' + g.grade + '" title="가보니 엄격 등급 · ' + esc(GRADE_WORD[g.grade] || '') + '">' + g.grade + '</em>');
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
@@ -123,7 +125,7 @@
     if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     if (us && us.n && us.say) L.push('<q class="srQ">' + esc(us.say) + '</q>');
     else if (f && said(v)) L.push('<span class="srY">' + said(v) + '</span>');
-    L.push('<span class="gdOne"><b>' + esc(g.good) + '</b> · ' + esc(g.warn) + '</span>');
+    L.push('<span class="gdOne"><b>' + esc(g.good) + '</b> ' + esc(g.warn) + '</span>');
     return L.join('');
   }
   function line(us, v, f, q, x) { if (x && x.group && gradeModule()) return strictLine(us, v, f, q, x); return lineOld(us, v, f, q); }
@@ -148,7 +150,7 @@
   const card = (us, v, f, far, x) => '<span class="srL1">' + line(us, v, f, null, x) + '</span><span class="srL2">' + esc([openNow(f && f.info && f.info.o), far].filter(Boolean).join(' · ')) + '</span>';
   // 가게 창: 평점 하나를 크게, 그 아래 메뉴와 시간. 셈한 법과 출처는 접어 둔다.
   function box(us, v, f, x, part) {
-    if (x && x.group && gradeModule() && strictGrade(x, us, v, f)) {
+    if (x && x.group && heard(us, v) && gradeModule() && strictGrade(x, us, v, f)) {
       const g = strictGrade(x, us, v, f);
       const from = [us && us.n ? '이용자 ' + us.n + '명' : '', v && v.n ? '블로그 글 ' + count(v) : ''].filter(Boolean).join(' · ');
       const head = '<p class="srH"><b>' + g.score + '점</b><em class="gdB g' + g.grade + '">' + g.grade + '</em><span>' + esc(from || (GRADE_WORD[g.grade] || '')) + '</span></p>';
@@ -197,12 +199,12 @@
   }
   const CSS = '.srQ{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srL1 .srQ{display:none}.srL .srY{flex:1 0 100%;margin:2px 0 0!important;color:#5C6577;display:flex;flex-wrap:wrap;gap:2px 10px}.srL .srY::before{content:none!important}.srY i{flex:none;font-style:normal;white-space:nowrap}.srY i{margin-right:0}.srY b{font-weight:700;color:#243048}.srWhy{color:#8A6A5C;font-size:12.5px}.srQt{flex:1 0 100%;display:block;margin:4px 0 0!important;padding:7px 10px;border-radius:9px;background:#F8F6F4;color:#344054;text-decoration:none;font-size:13.5px;line-height:19px}.srQt::before{content:none!important}.srQt q{font-style:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.srQt small{display:block;margin-top:2px;color:#667085;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkI .srQt,.rhNItem .srQt{margin-top:8px!important}.srL{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin-top:3px;font-size:14px;line-height:20px;color:#475467}.srCd,.srL1,.srL2{display:block;font-size:14px;line-height:20px;color:#475467}.srL1{min-height:20px;white-space:nowrap;overflow:hidden}.srL2{color:#667085}:is(.srL,.srL1)>*+*{margin-left:5px}:is(.srL,.srL1)>span+span::before{content:"·";margin-right:5px;color:#98A2B3}.srS{font-weight:800;color:#243048}.srS.b{color:#B93C1B}.srS i,.srH i{font-style:normal;color:#C9431F;margin-right:1px}.srO{color:#1A6249;font-weight:700}.srBox{display:block;margin:12px 0 4px}.srH{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;color:#667085;font-size:14px}.srH b{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.5px;color:#243048}.srH.sub b{font-size:18px;line-height:24px}.srM{list-style:none;margin:8px 0;padding:0}.srM li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F1EFED;font-size:15px}.srM b{flex:none;font-weight:700}.srD{margin:8px 0}.srD div{display:flex;gap:12px;padding:5px 0;font-size:15px;line-height:1.5}.srD dt{flex:none;width:52px;color:#667085}.srD a{color:#243048;font-weight:700;text-underline-offset:3px}.srD .srCp:not(#_):not(#__):not(#___){display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:1px 0 6px 12px!important;flex:none;line-height:1.5!important;border:0!important;background:none!important;color:#5B6472!important;font-size:14px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}.srD .srAd dd{flex:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.srD dd{margin:0;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.srK{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0 0;border-radius:12px;background:#F6F4F2;color:#243048;font-weight:700;text-decoration:none}.srW{margin:4px 0 0;color:#667085;font-size:13px}.srW summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}.srW p{margin:0 0 6px;line-height:1.5}';
   // 점수순: 점수가 높은 곳부터. 점수가 없는 곳은 뒤로 간다. 가까운 스물만 묻고, 순서는 저장하지 않는다.
-  const score = (us, v, x) => {
-    if (x && x.group && gradeModule()) { const g = strictGrade(x, us, v, null); return [g ? 1 : 0, g ? g.score : 0, v ? v.n : 0]; }
+  const score = (us, v, x, f) => {
+    if (x && x.group && gradeModule()) { const g = heard(us, v) && strictGrade(x, us, v, f || null); return [g ? 1 : 0, g ? g.score : 0, v ? v.n : 0]; }
     const p = points(us, v); return [p != null ? 1 : 0, p || 0, v ? v.n : 0];
   };
   async function rank(list, get) {
-    const L = (list || []).slice(0, 10), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; return { x, s: score(us, await rate(x), x) }; }));
+    const L = (list || []).slice(0, 10), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; const [v, f] = await Promise.all([rate(x), x.group ? facts(x).catch(() => null) : null]); return { x, s: score(us, v, x, f) }; }));
     if (!P.some(p => p.s[0])) return null;
     const R = P.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(p => p.x.id);
     R.known = P.filter(p => p.s[0]).length; return R;

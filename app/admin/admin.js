@@ -297,7 +297,7 @@ async function saveMembers(list,b){
  if(seq!==epoch||!owner)return;b.disabled=false;
  if(!ok){message('받은 기록을 남기지 못해 파일을 만들지 않았습니다. 연결을 확인하고 다시 눌러 주세요.',true);return}
  const day=t=>t?kst(t).toISOString().slice(0,10):'';
- saveSheet('이집볼까-회원-'+dayKey(Date.now()),[['이름(가림)','이메일','광고 수신','가입일','마지막 이용일','최근 100일 접속','함께 볼 사람 연결','운영체제','기종'],
+ saveSheet('가보니-회원-'+dayKey(Date.now()),[['이름(가림)','이메일','광고 수신','가입일','마지막 이용일','최근 100일 접속','함께 볼 사람 연결','운영체제','기종'],
   ...list.map(m=>[m.name,m.mail||'아직 없음',m.mkt?'동의':'거부',day(m.since),day(m.seen),Object.values(m.days).reduce((s,d)=>s+num(d?.n),0),m.pair?'연결':'혼자',[m.os,m.ver].filter(Boolean).join(' '),m.model])]);
  members=null;message('회원 정보를 받았습니다. 개인정보라 다 쓴 파일은 지워 주세요.')
 }
@@ -514,13 +514,13 @@ async function numbers(id,box){
  draw();
  if(jump){$(jump)?.scrollIntoView({block:'start'});jump=''}
  get.onclick=()=>{
-  const T=[['이집볼까 이용 통계',rangeText,'받은 때 '+when(Date.now())],[]],more=(t,rows,h='수')=>T.push([],[t,h],...rows);
+  const T=[['가보니 이용 통계',rangeText,'받은 때 '+when(Date.now())],[]],more=(t,rows,h='수')=>T.push([],[t,h],...rows);
   if(whole)T.push([monthly?'달':'날짜','이용한 회원','접속','이용 시간(분)','새 가입','탈퇴','문의','초대 링크','연결'],...G.map(([n,K],i)=>[monthly?n:K[0].replace(/(....)(..)(..)/,'$1-$2-$3'),S.users[i][1],S.opens[i][1],S.mins[i][1],S.join[i][1],S.quit[i][1],grade==='all'?S.ask[i][1]:'',S.invite[i][1],S.pair[i][1]]),[],['시각','접속'],...H.map((n,h)=>[h+'시',n]),[],['요일','접속'],...[1,2,3,4,5,6,0].map(i=>['일월화수목금토'[i],WD[i]]));
   more('기능',rank(M),'횟수');T.push([],['기능별 '+(monthly?'달':'날짜'),...G.map(([n,K])=>monthly?n:K[0].slice(4,6)+'-'+K[0].slice(6))],...rank(M).map(([name])=>[name,...G.map(([,K])=>K.reduce((a,k)=>a+(MD.get(name+'|'+k)||0),0))]));
   more('시도',rank(SD),'횟수');more('지역',rank(R),'횟수');T.push([],['많이 보는 집','본 횟수','위치'],...homes(V));T.push([],['많이 찜한 집','찜한 횟수','위치'],...homes(HT));
   if(whole){more('지금 단계',ways.flatMap(([t,L])=>L.map(([n,c])=>[t+' '+n,c])),'회원');more('들어온 길',count(list.filter(m=>m.from).map(m=>m.from)),'회원');more('운영체제',count(list.filter(m=>m.os).map(m=>m.os+(m.ver?' '+m.ver:''))),'회원');more('기종',count(list.filter(m=>m.model).map(m=>m.model)),'회원')}
   more('앱 판',[...AV],'기기와 날');more('탈퇴 이유',why,'명');more('앱 오류',rank(E),'건');
-  saveSheet('이집볼까-통계-'+keys[0]+'-'+keys.at(-1),T);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
+  saveSheet('가보니-통계-'+keys[0]+'-'+keys.at(-1),T);note('이용 통계 내려받기 ('+keys.length+'일)');message('표 파일로 내려받았습니다. 엑셀에서 열립니다.')
  };
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(all.length>=6000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':'')+(whole&&len>100?' 회원의 날짜별 기록은 최근 100일까지만 남아 있습니다.':''))
 }
@@ -869,7 +869,7 @@ async function log(id,box){
  let term='',kind='',shown=50;const c=el('div','','box'),out=el('div',''),tools=el('div','','tools two');
  const find=el('input','');find.type='search';find.id='l-find';find.placeholder='사람이나 바꾼 일';find.setAttribute('aria-label','사람이나 바꾼 일로 찾기');find.oninput=()=>{term=find.value.trim().toLowerCase();shown=50;draw()};
  tools.append(find,pick('l-kind','기록 종류',[['','모든 기록'],['role','권한 변경만'],['adm','그 밖의 작업']],kind,v=>{kind=v;shown=50;draw()}));
- const get=btn('엑셀로 받기',()=>{saveSheet('이집볼까-관리자-작업기록-'+dayKey(Date.now()),[['때','사람','계정 끝 번호','종류','한 일'],...view().map(x=>[when(x.t),x.who,String(x.by||'').slice(-4),x.kind==='role'?'권한 변경':'작업',x.f.join(', ')])]);note('관리자 작업 기록 내려받기')});
+ const get=btn('엑셀로 받기',()=>{saveSheet('가보니-관리자-작업기록-'+dayKey(Date.now()),[['때','사람','계정 끝 번호','종류','한 일'],...view().map(x=>[when(x.t),x.who,String(x.by||'').slice(-4),x.kind==='role'?'권한 변경':'작업',x.f.join(', ')])]);note('관리자 작업 기록 내려받기')});
  const view=()=>all.filter(x=>(!kind||(x.kind==='role')===(kind==='role'))&&(!term||(x.who+' '+String(x.by||'').slice(-4)+' '+x.f.join(' ')).toLowerCase().includes(term)));
  function draw(){
   out.replaceChildren();const V=view();let day='';
