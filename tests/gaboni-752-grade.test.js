@@ -7,12 +7,12 @@ const G = require('../app/grade.js');
 const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'), sr = R('shop-rate.js');
 
-test('판 번호 v105.759 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
+test('판 번호 v105.760 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.759\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.760\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.759'"));
+  A.ok(pc.includes("const BUILD='v105.760'"));
   A.ok(hidx.includes('<script defer src="grade.js"></script>'), 'grade.js를 화면이 읽는다');
   A.ok(hidx.indexOf('src="grade.js"') < hidx.indexOf('src="shop-photos.js"'), 'shop-rate보다 먼저');
   A.ok(/shop-photos\.js"><\/script><script defer src="shop-rate\.js"><\/script>/.test(hidx));
@@ -94,9 +94,9 @@ test('실데이터 분포(자동갱신 요약): 너무 후하지 않다 — 부�
   A.ok(e.E > 0, '근거 매우 취약(E)이 실제로 있다');
   // 저장 자료 표본으로 관리자 미리보기를 다시 세면 같은 엔진으로 분포가 나온다
   const rows = S.date.sample.map(r => {
-    const [kc, mask, age, posts, rate10, good10, bad10, sorry, meas] = r, kind = kc ? 'date' : 'food', F = {};
+    const [kc, mask, age] = r, kind = kc ? 'date' : 'food', F = {};
     for (const [k, b] of (kind === 'date' ? [['open', 1], ['fee', 2], ['show', 4], ['spend', 8]] : [['hours', 1], ['menu', 2], ['phone', 4], ['rest', 8], ['parking', 16]])) if (mask & b) F[k] = true;
-    const sample = meas ? { posts, rate: rate10 >= 0 ? rate10 / 10 : null, good: good10 / 10, bad: bad10 / 10, sorry, userN: 0, userAvg: null } : null;
+    const sample = null;
     return G.dateScore({ kind, facts: F, infoAgeDays: age >= 0 ? age : null, sample }, G.DEFAULT);
   });
   const d = G.distribution(rows);
@@ -165,14 +165,14 @@ test('매일 자동 갱신: 워크플로우 · 스크립트 · 반응 스냅샷'
   A.ok(script.includes("OUT_DIR = process.env.GRADE_OUT_DIR || 'app/hist'"), '결과는 app/hist');
   A.ok(script.includes("require(path.join(ROOT, 'app/grade.js'))"), '앱과 같은 엔진');
   for (const t of ['app/facts/tour', 'app/facts/shop', 'app/facts/cost/play.json', 'app/nat/sg', 'app/facts/walk.json', 'app/facts/school']) A.ok(script.includes(t), t);
-  A.ok(script.includes('grade-reactions.json') && script.includes('GRADE_NO_FETCH') && script.includes('GRADE_FETCH_MAX'));
-  A.ok(script.includes('uriteo-photos.geunhyukyang.workers.dev') && script.includes('Origin: ORIGIN'), '중계 서버 블로그 반응');
-  A.ok(fs.existsSync(path.join(__dirname, '../app/hist/grade-reactions.json')));
-  const cache = JSON.parse(root('app/hist/grade-reactions.json'));
-  A.ok(Object.keys(cache.items).length >= 100, '실제로 받은 반응 ' + Object.keys(cache.items).length + '곳');
-  const live = JSON.parse(root('app/data/grade-live-sample.json'));
+  // 카카오는 다음 검색 결과도, 그 값으로 만든 점수도 저장을 허락하지 않는다(2026-12-29 확인). 반응은 볼 때만 센다.
+  A.ok(!/workers\.dev|https\.get|fetch\(/.test(script), '날마다 도는 채점은 블로그 반응을 묻지 않는다');
+  A.ok(!root('app/priv/core.js').includes('grade-reactions') && !root('auto/grade.js').includes('grade-reactions'), '예전 블로그 반응 파일은 쓰지 않는다');
+  A.ok(!wf.includes('grade-reactions') && !histPy.includes('grade-reactions'));
+  const live = JSON.parse(root('app/data/grade-live-list.json'));
   A.equal(live.rows.length, 30);
-  // 저장 요약의 live 표본은 실제 반응으로 채점된 것
+  A.ok(live.rows.every(r => !('sample' in r)), '표본 목록에는 센 값이 없다');
   const S = JSON.parse(root('app/hist/grade-summary.json'));
-  A.ok(S.date.live && S.date.live.total === 30);
+  A.ok(S.date.sample.every(r => r.length === 3) && S.date.live === undefined && S.date.withReaction === undefined, '요약에도 센 값이 없다');
+  A.ok(pc.includes('async function gdLive(l){') && pc.includes("S.rate({name:x.name,jb})"), '관리자 미리보기는 열 때 새로 센다');
 });

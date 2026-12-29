@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.759';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.760';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -5225,7 +5225,7 @@ const GD_LAB={date:{base:'기본점수(출발점)',wSample:'표본 가중치',wR
 const GD_RANGE={date:{base:[40,80,1],wSample:[0,30,1],wRate:[0,40,1],wInfo:[0,30,1],minSample:[1,100,1],fullSample:[5,200,5],sampleCap:[0,89,1],dNeg:[0,40,1],dRecency:[0,30,1],dInfoMissing:[0,40,1],freshDays:[0,365,5],staleDays:[7,730,5]},estate:{base:[40,80,1],wAge:[0,30,1],wWalk:[0,30,1],wScale:[0,30,1],wDeal:[0,30,1],dAge:[0,40,1],dSmall:[0,30,1],dWalk:[0,30,1],dCliff:[0,40,1],evidenceMin:[0,20,1],evidenceCap:[0,89,1]}};
 function gdEnsureData(){
  if(GDLOAD)return GDLOAD;
- GDLOAD=Promise.all([fetch('hist/grade-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/grade-live-sample.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{GDSUM=s;GDLIVE=l;gdRefreshPreview()}).catch(()=>{GDSUM={fail:1};gdRefreshPreview()});
+ GDLOAD=Promise.all([fetch('hist/grade-summary.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/grade-live-list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{GDSUM=s;gdRefreshPreview();return gdLive(l)}).catch(()=>{GDSUM={fail:1};gdRefreshPreview()});
  return GDLOAD;
 }
 function gdDecodeDate(r){
@@ -5243,10 +5243,17 @@ function gdPreviewCounts(cfg){
  }catch{}
  return out;
 }
+// 블로그 반응은 저장하지 않으므로(카카오 이용 조건) 관리자가 이 화면을 열 때만 표본 가게를 새로 센다. 못 센 가게는 뺀다.
+async function gdLive(l){
+ const S=window.ShopRate;if(!isAdmin||!Array.isArray(l?.rows)||!S?.rate)return;
+ const jb=(l.areas||[]).slice().reverse().join(' '),rows=[];
+ await Promise.all(l.rows.map(async x=>{const v=await S.rate({name:x.name,jb}).catch(()=>null);if(v)rows.push({...x,sample:{posts:Math.max(0,(v.n||0)-(v.ad||0)),rate:v.rate??null,good:v.good||0,bad:v.bad||0,sorry:v.say?.sorry||0,userN:0,userAvg:null}})}));
+ if(rows.length){GDLIVE={rows};gdRefreshPreview()}
+}
 const gdPrevLine=(t,c)=>`<div>${t} <b class="gdB gS" style="margin:0 2px 0 4px">S:${c.S}</b> A:${c.A} · B:${c.B} · C:${c.C} · D:${c.D} · E:${c.E} <small>(${c.total}곳)</small></div>`;
 function gdPreviewHTML(cfg){
  const P=gdPreviewCounts(cfg);if(!P)return '<div>분포 미리보기를 불러오는 중…</div>';
- const L=[];if(P.date)L.push(gdPrevLine('데이트 · 저장 자료 표본',P.date));if(P.live)L.push(gdPrevLine('데이트 · 실시간 반응 표본(성수 30곳)',P.live));if(P.estate)L.push(gdPrevLine('부동산 · 표본',P.estate));
+ const L=[];if(P.date)L.push(gdPrevLine('데이트 · 저장 자료 표본',P.date));if(P.live)L.push(gdPrevLine('데이트 · 지금 센 반응 표본(성수동)',P.live));if(P.estate)L.push(gdPrevLine('부동산 · 표본',P.estate));
  if(!L.length)return '<div>분포 표본이 없어요</div>';
  const n=GDSUM&&!GDSUM.fail?`<small style="display:block;margin-top:6px;color:#667085">표본: 데이트 ${GDSUM.date.sample.length.toLocaleString()}곳(전체 ${GDSUM.date.total.toLocaleString()}곳) · 부동산 ${GDSUM.estate.sample.length.toLocaleString()}곳(전체 ${GDSUM.estate.total.toLocaleString()}곳) · ${esc(GDSUM.day||'')} 갱신</small>`:'';
  return L.join('')+n;

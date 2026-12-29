@@ -1321,7 +1321,7 @@ window.alert=m=>{
       catch{btn.disabled=false;window.X_tell('로그아웃을 확인하지 못했어요. 연결을 확인하고 다시 시도하세요.')}
     });
     wire('accountDelete',()=>{
-      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글, 이 휴대전화에 남은 아직 보내지 않은 값을 삭제합니다. 문의 삭제는 운영자에게 별도로 요청해 주세요.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
+      gate(head('회원 탈퇴')+'<div class="quitInfo"><b>삭제할 내용</b><p>계정, 동의 기록, 개인 지출, 현재 공간의 내 관심 기록·일정·댓글, 기록에 올린 글과 사진, 모두에게 보인 글과 별명, 보낸 문의, 이 휴대전화에 남은 아직 보내지 않은 값을 삭제합니다.</p><b>남을 수 있는 내용</b><p>상대가 남은 공동 프로필과 이전 공간에 남긴 글은 자동으로 지워지지 않습니다.</p></div>'+
         '<label for="leaveReason">떠나는 이유 (선택, 누구인지는 남기지 않아요)</label><select id="leaveReason"><option value="">고르지 않음</option>'+Object.entries(reasons).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'+
         '<button id="keepAccount" class="pri">계정 유지하기</button><button id="cquit" class="red">본인 확인 후 탈퇴</button><p id="quitStatus" role="status"></p>');
       window.hcGateBack=$i('keepAccount').onclick=()=>{if(!busy)settings(back)};
@@ -2171,7 +2171,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.759.a50a851df6a7';
+  const installed='v105.760.edcfd9223459';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

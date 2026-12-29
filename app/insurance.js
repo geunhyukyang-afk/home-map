@@ -430,6 +430,8 @@
   // 사진에서 글자를 읽는다. ① 기기 안의 글자 인식(TextDetector) → ② 브라우저 안에서 도는 Tesseract(처음 한 번만 내려받음).
   // 사진은 어디에도 올리지 않는다. 못 읽으면 {ok:false, reason:'unsupported'}로 솔직하게 알린다.
   let tessP = null, workerP = null, ocrProg = null;
+  const DOC = typeof document !== 'undefined' ? new URL('doc/', (document.currentScript && document.currentScript.src) || location.href).href : '';
+  const ocrSimd = () => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } };
   function loadScript(src) {
     return new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
@@ -456,11 +458,13 @@
     if (g.navigator && g.navigator.onLine === false) return { ok: false, text: '', reason: 'offline' };
     try {
       onProgress && onProgress('글자 읽기 준비 중…');
-      if (!tessP) tessP = loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(() => g.Tesseract).catch(() => { tessP = null; throw new Error('load'); });
+      // 읽는 도구와 한글 자료는 앱 안의 것(app/doc)만 쓴다. 바깥 서버의 파일을 실행하지 않는다.
+      if (!ocrSimd()) return { ok: false, text: '', reason: 'unsupported' };
+      if (!tessP) tessP = (g.Tesseract ? Promise.resolve() : loadScript(DOC + 'tesseract.min.js')).then(() => g.Tesseract).catch(() => { tessP = null; throw new Error('load'); });
       const T = await tessP;
       if (!T) throw new Error('load');
       ocrProg = onProgress;
-      if (!workerP) workerP = T.createWorker('kor+eng', 1, { logger: m => { if (m && m.status === 'recognizing text' && ocrProg) ocrProg('글자 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%'); } }).catch(e => { workerP = null; throw e; });
+      if (!workerP) workerP = T.createWorker('kor', 1, { workerPath: DOC + 'worker.min.js', corePath: DOC + 'tesseract-core-simd-lstm.wasm.js', langPath: DOC.replace(/\/$/, ''), workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: m => { if (m && m.status === 'recognizing text' && ocrProg) ocrProg('글자 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%'); } }).catch(e => { workerP = null; throw e; });
       const w = await workerP;
       const r = await w.recognize(input);
       return { ok: true, engine: 'browser', text: (r && r.data && r.data.text) || '' };
