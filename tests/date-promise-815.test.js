@@ -38,6 +38,6 @@ test('택시는 받은 길의 예상 요금만 쓰고, 없으면 빠졌다고 �
  A.equal(B.tally({...o,people:6,leg:(a,b,w)=>w==='taxi'?{min:11,m:4300,taxi:7000}:null}).move.items.find(v=>v.k==='taxi').cost.hi,14000,'다섯 명부터는 두 대');
 });
 test('날짜와 시각은 아무 때나 고르고, 상대에게 보이는 저장은 눌렀을 때만 한다',()=>{
- A.ok(html.includes('<input type="date" data-pmdate min=')&&html.includes('<input type="time" data-dmeet value='));A.equal(html.split('pmSave(').length,3,'저장은 단추 하나에서만');A.ok(/data-dview="near"[\s\S]{0,200}data-dview="date"/.test(html));
+ A.ok(html.includes('<input type="date" data-pmdate min=')&&html.includes('<input type="time" data-dmeet value='));A.equal(html.split('pmSave(').length,3,'저장은 단추 하나에서만');A.ok(/data-dview="near"[\s\S]{0,200}data-dview="date"/.test(html));A.match(html.slice(html.indexOf('function rhNearSheet(){'),html.indexOf('function rhNearPaintList(')),/dVwHTML\('near'\)/,'큰 지도에서도 오늘 데이트로 건너간다');
  const f=html.slice(html.indexOf('async function pmSave('),html.indexOf('const pmWays='));A.ok(!/dHomes|hc-dfrom|dbWon/.test(f),'출발 동네와 쓸 돈은 달력에 적지 않는다');A.match(f,/hcCalendarMatches/);
 });
