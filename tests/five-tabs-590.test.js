@@ -23,7 +23,7 @@ test('추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 30일 전, �
 test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌렀을 때만 묻는다', () => {
   const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
   // v105.601: 저장은 ① 피드를 본 시각 ② 대표가 직접 고른 데이트 동네(uriteo-date-spot) 둘뿐. 추천 결과·내 위치는 저장하지 않는다.
-  A.equal((d.match(/store\.set\(/g) || []).length, 16, '저장은 본 시각, 직접 고른 동네, 본 추억, 고른 음식 이름, 오늘의 한 곳, 위치를 권한 날, 고른 예산, 인원, 약속 시각과 그에 맞춘 내 코스, 출발 동네(시군구, 상대 대신 골라 본 것은 이 기기에만)와 만나는 방법뿐');
+  A.equal((d.match(/store\.set\(/g) || []).length, 17, '저장은 본 시각, 직접 고른 동네, 본 추억, 고른 음식 이름, 오늘의 한 곳, 위치를 권한 날, 고른 예산, 인원(상대의 동네를 골라 보면 두 명), 약속 시각과 그에 맞춘 내 코스, 출발 동네(시군구, 상대 대신 골라 본 것은 이 기기에만)와 만나는 방법뿐');
   A.ok(d.includes("store.set('hc-mem-seen',dMemKey(M))") && d.includes("store.set('hc-meal',v)"));
   A.ok(d.includes("const k='hc-feed-seen-'+me") && d.includes("store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg})"));
   // v105.624: 둘이 직접 고른 출발 동네에서 정한 동네(시군구)도 같은 자리에 둔다. 좌표는 넣지 않는다.

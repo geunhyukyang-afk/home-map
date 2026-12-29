@@ -443,5 +443,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS };
+  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS, ways, feeCap, rough, anyMeal, path, PUB };
 });
