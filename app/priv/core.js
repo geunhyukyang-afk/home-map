@@ -5192,7 +5192,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.797';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.798';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9979,8 +9979,8 @@ function nbItems(){if(!PRO)return [];const R=[],w=iAm(),N0=store.get('hc-nb',nul
   for(const a of APT){const hs=hearts(a.id);if(!hs.length)continue;H.push(a);if(hs.some(u=>u!==me))cur.oh.push(a.id);const T=trS(a).filter(t=>t[2]),l=T[T.length-1];if(l)cur.tr[a.id]=[String(l[0]),l[2]]}
   NBCUR=cur;if(!NAT||Object.values(NATL).some(v=>v==='wait'))return R;if(!N0){store.set('hc-nb',cur);return R}
   const nmOf=L2=>esc(L2[0].n)+(L2.length>1?` 외 ${L2.length-1}곳`:'');
-  if(db&&me&&PROM.by&&PROM.by!==me&&cur.at>(N.at||0))R.push({t:peerIs()+' 집 살 때 쓰는 정보를 바꿨어요',s:'마이에서 확인하세요',go:'us'});
-  {const nh=cur.oh.filter(id=>!(N.oh||[]).includes(id)).map(id=>APT.find(a=>a.id===id)).filter(Boolean);if(nh.length)R.push({t:peerIs()+' 찜한 집',s:nmOf(nh),apt:nh.length===1?nh[0].id:'',go:'apt'})}
+  if(db&&me&&PROM.by&&PROM.by!==me&&cur.at>(N.at||0))R.push({u:1,t:peerIs()+' 집 살 때 쓰는 정보를 바꿨어요',s:'마이에서 확인하세요',go:'us'});
+  {const nh=cur.oh.filter(id=>!(N.oh||[]).includes(id)).map(id=>APT.find(a=>a.id===id)).filter(Boolean);if(nh.length)R.push({u:1,t:peerIs()+' 찜한 집',s:nmOf(nh),apt:nh.length===1?nh[0].id:'',go:'apt'})}
   {const nt=H.filter(a=>cur.tr[a.id]&&N.tr&&N.tr[a.id]&&(N.tr[a.id][0]!==cur.tr[a.id][0]||N.tr[a.id][1]!==cur.tr[a.id][1]));if(nt.length){const a=nt[0],d=cur.tr[a.id][1]-N.tr[a.id][1];R.push({t:'찜한 집에 새 실거래',s:nmOf(nt)+(nt.length===1?` · ${kr(cur.tr[a.id][1])}${d?` (직전보다 ${d<0?'▼':'▲'}${kr(Math.abs(d))})`:''}`:''),apt:nt.length===1?a.id:'',go:'apt'})}}
   return R.slice(0,5)}
 // 한 번 누를 때 여러 번 불려도 화면이 바뀐 뒤 한 번만 구한다.
@@ -9993,14 +9993,95 @@ function pairNews(){try{
  const M=rpNew();if(M.length)R.push({t:n+' 님의 새 댓글',s:escT(String(M[0].text||'').slice(0,60))+of(M),go:'talk',apt:M[0].to});
  const L=plNew();if(L.length)R.push({t:n+' 님이 찜한 곳',s:esc(L[0].q)+of(L),go:'love',apt:L.length===1?L[0].id:''});
  return R}catch{return []}}
+// 상대가 내 기록에 누른 좋아요. 둘이 연결돼 있고, 상대가 볼 수 있는 내 기록에서만 센다.
+const lkNewKey=()=>'hc-like-seen-'+me;
+function lkNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];let s=+store.get(lkNewKey(),0)||0;if(!s){s=Date.now()-7*864e5;store.set(lkNewKey(),s)}
+ return comments.filter(c=>c.uid===me).map(c=>[c,+(usLikes(c).find(x=>x[0]===p)||[])[1]||0]).filter(x=>x[1]>s).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function likeNews(){try{const L=lkNew();return L.length?[{t:esc(nm(peerOf()))+' 님이 좋아해요',s:esc(rhTitle(L[0]))+(L.length>1?' 외 '+(L.length-1)+'개':''),go:'rec',apt:L[0].id}]:[]}catch{return []}}
+// ── 알림창(news.js): 혜택, 집, 우리 둘. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
+const nwSt=()=>{const v=store.get('hc-news',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+const nwPut=(id,x)=>{const v=nwSt();store.set('hc-news',{...v,i:{...v.i,[id]:{...v.i?.[id],...x}}})};
+// 적어 둔 것만 쓴다. 비어 있으면 null이라 "해당돼요"라고 하지 않는다.
+function nwPerson(w){
+ const p=PRO||{},inc=p.inc?.[w],f=firstSt(),h=holdSt(),own=!!p.own;
+ return {age:PRO?age(w):null,inc:noJob(w)?0:inc==null||inc===''||!Number.isFinite(+inc)?null:+inc,first:own?false:f==='y'?true:f==='n'?false:null,noHome:own||h==='keep'||h==='sell'?false:h==='none'||f==='y'?true:null,sme:!!p.money?.sme?.[w]}
+}
+const nwW=()=>iAm()||soloPerson()||WHO[0];
+// 내 조건에 맞고 이레 안에 열리거나 끝나는 청약. 자격은 공고 자료(elig)로만 보고, 공고에서 더 볼 것이 있으면 "해당돼요"라고 하지 않는다.
+function nwNotices(){
+ if(!PRO)return [];const w=nwW(),today=planToday(),seen=nwSt().h||[],own0=nwPerson(w).noHome===true,R=[];
+ for(const x of D){
+  if(!actionable(x)||x.id.startsWith('hm-')&&!x.reg)continue;const m=mk(me,x.id);if(m.a||m.i==='no')continue;
+  const st=x.s.filter(e=>entryEvent(e[0])).find(e=>(e[2]||e[1])>=today);if(!st)continue;
+  const on=st[1]<=today,day=on?st[2]||st[1]:st[1],n=News.gap(today,day);if(n>7||n<0)continue;
+  const e=elig(x).r.find(r=>r.w===w);if(!e||e.st==='no')continue;
+  let g=null;try{g=cgr(x)}catch{}
+  if(m.i!=='yes'&&!(g&&g[2]>=3||homeHit(x,w)))continue;
+  const sure=e.st==='yes'&&!/확인|판단/.test(e.why);
+  R.push({v:sure?'yes':'check',vt:News.V[sure?'yes':'check'],w:(on?n?n===1?'내일 마감':n+'일 남았어요':'오늘 마감':n===1?'내일 접수':n+'일 뒤 접수'),hot:n<=3,t:esc(x.t),s:esc(x.reg+' · '+(own0?e.why.replace('무주택·거주지역 요건만 공고 확인','무주택은 맞아요. 거주지역만 공고에서 확인하세요'):e.why)),go:'notice',apt:x.id,n,fresh:!seen.includes(x.id)})
+ }
+ return R.sort((a,b)=>a.n-b.n).slice(0,8)
+}
+function nwFeed(){
+ let A=[];try{A=nbItems().filter(x=>x.k!=='pend')}catch{}
+ const on=x=>({...x,fresh:true}),home=A.filter(x=>!x.u).map(on),us=[...likeNews(),...pairNews(),...A.filter(x=>x.u)].map(on);
+ const due=gdNotice();if(due)home.unshift(on(due));const soon=ourDates.notice();if(soon)us.unshift(on(soon));
+ let N=[];try{N=nwNotices()}catch{}
+ home.push(...N);if(myBasics.needs())home.push(on({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'}));
+ return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us}
+}
+let NWK='gain',NWALL=false,NWSET=false,NWSEEN=new Set(),NWGOV={n:0,at:''},NWBOX=null;
 let nbLate=0;
 function nbUpd(){clearTimeout(nbLate);nbLate=setTimeout(()=>{try{nbNow()}catch{}},300)}
-function nbNow(){const b=$('nbell');if(!b)return;let R=[];try{R=nbItems()}catch(e){}if(myBasics.needs())R.unshift({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'});R.unshift(...pairNews());{const soon=ourDates.notice();if(soon)R.unshift(soon)}{const due=gdNotice();if(due)R.unshift(due)}b._r=R;b.hidden=!R.length;$('nbn').textContent=R.length||'';if(!R.length){$('npn').hidden=true;b.setAttribute('aria-expanded','false')}}
-function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');if(NBCUR)store.set('hc-nb',NBCUR);if(me&&pairOn())store.set(plNewKey(),Date.now());ourDates.seen();nbNow()}
-function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn'),R=($('nbell')._r||[]).filter(x=>x.k!=='pend');if(!q&&!R.length){n.hidden=true;return}
+// 종은 늘 보인다. 새 소식이 있을 때만 수를 얹는다.
+function nbNow(){const b=$('nbell');if(!b)return;const F=nwFeed(),w=iAm(),q=w&&PRO?.pend?.[w],n=News.count(F)+(q?1:0);b._r=[...F.home,...F.us];b.hidden=!$('gate').hidden;$('nbn').textContent=n?n>9?'9+':n:'';$('nbn').hidden=!n;b.setAttribute('aria-label',n?'알림 '+n+'개':'알림')}
+function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');nwSeen();NWSET=NWALL=false;nbNow()}
+// 본 갈래만 본 것으로 적는다. 열지 않은 갈래의 소식은 그대로 남긴다.
+function nwSeen(){
+ const v=nwSt(),today=planToday(),x={};let ch=false;
+ if(NWSEEN.has('gain')){const i={...v.i};for(const r of News.gains(nwPerson(nwW()),v,today).on)if(r.fresh){i[r.x.id]={...i[r.x.id],seen:r.key};ch=true}x.i=i}
+ if(NWSEEN.has('home')){const L=nwNotices().filter(r=>r.fresh).map(r=>r.apt);if(L.length){x.h=[...(v.h||[]),...L].slice(-60);ch=true}}
+ if(ch)store.set('hc-news',{...v,...x});
+ if(NBCUR){const o=store.get('hc-nb',null)||{},h=NWSEEN.has('home'),u=NWSEEN.has('us');if(h||u)store.set('hc-nb',{...NBCUR,at:u?NBCUR.at:o.at||0,oh:u?NBCUR.oh:o.oh||[],tr:h?NBCUR.tr:o.tr||{}})}
+ if(NWSEEN.has('us')){if(me&&pairOn()){store.set(plNewKey(),Date.now());store.set(lkNewKey(),Date.now())}ourDates.seen()}
+ NWSEEN.clear()
+}
+// 정부와 동네 혜택은 몇 개인지만 센다. 나이와 사는 곳은 보내지 않고, 파일을 통째로 받아 기기 안에서 고른다.
+async function nwGov(){
+ const w=nwW(),at=PRO?.home?.[w]?townOf(PRO.home[w]).L[0]:null,a=PRO?age(w):null;if(!at&&a==null)return;
+ const key=at?.name+'|'+a;if(NWGOV.k===key)return;NWGOV.k=key;
+ try{
+  if(!window.Perks)await new Promise((ok,no)=>{const f=document.createElement('script');f.src='perks.js';f.onload=ok;f.onerror=no;document.head.append(f)});
+  const P=window.Perks,sd=P.SIDO.includes(at?.sd)?at.sd:'',[ix,all,near]=await Promise.all([P.load('index'),P.load('정부'),sd?P.load(sd):[]]);if(!ix||!all||!near)throw Error();
+  const rows=[...near,...all];rows.near=new Set(near.map(r=>r[0]));
+  NWGOV={k:key,at:ix.asOf,n:P.find(rows,{sido:sd,sgg:at&&at.name!==at.sd?at.name:'',lo:a,hi:a,lives:[]},planToday()).filter(x=>!x.over).length};if(!$('npn').hidden)nwDraw()
+ }catch{NWGOV.k=''}
+}
+function nwDraw(){const el=$('npn').querySelector('.nwP');if(!el)return;const y=$('npn').scrollTop,F=nwFeed();if(!NWSET){const off=F.st.off||[],k=off.includes(NWK)?News.KINDS.find(x=>!off.includes(x[0]))?.[0]:NWK;if(k)NWSEEN.add(k)}el.innerHTML=News.panel({...F,kind:NWK,all:NWALL,set:NWSET,gov:NWGOV.n,asOf:NWGOV.at});$('npn').scrollTop=y}
+// 혜택 한 장: 해당되는지, 언제, 어떻게, 서류. 넣은 돈은 이 휴대전화에만 두고, 신청은 공식 신청하는 곳에서 한다.
+function nwOpen(id){
+ const x=News.byId(id);if(!x)return;News.style(document);
+ let f=store.get('hc-pen',{})||{};const year=planToday().slice(0,4);if(f.y!==year)f={y:year};f={...f,fix:''};
+ const other=()=>{const o=soloOn()?null:crew().find(w=>w!==nwW());return o&&(pairOn()||PRO?.inc?.[o]!=null)?{n:o,v:seeW(o)?News.judge(x,nwPerson(o)).v:''}:null};
+ const html=()=>News.sheet(x,nwPerson(nwW()),nwSt().i?.[id]||{},planToday(),f,other());
+ gdPage(x.n,'<div class="nwHost">'+html()+'</div>',(d,close)=>{
+  const host=d.querySelector('.nwHost'),draw=()=>{const y=d.scrollTop,open=!!host.querySelector('details[open]');host.innerHTML=html();if(open)host.querySelector('details').open=true;d.scrollTop=y},save=async p=>{f.fix='';if(!PRO){close();const b=document.createElement('button');b.hidden=true;b.setAttribute('data-start-home','');document.body.append(b);b.click();b.remove();return}await saveLife(p);if(d.isConnected){draw();nbUpd()}};
+  host.addEventListener('input',e=>{e.stopPropagation();const k=e.target.dataset.nwf;if(!k)return;f[k]=e.target.value;store.set('hc-pen',{...f,fix:undefined});host.querySelector('[data-nwout]').innerHTML=News.pensionHTML(nwPerson(nwW()),f)});
+  host.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.nwask,v=e.target.elements.v.value.trim(),w=nwW();if(k==='birth'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>=planToday())return toast('생년월일을 골라 주세요.');save({birth:{[w]:v}})}else{const n=wholeManwon(v);if(!(n>=0))return toast('금액을 숫자로 입력해 주세요. 예: 4800');if(n>0&&n<1000)return toast('연봉은 1년 동안 받는 돈이에요. 예: 4800');save({inc:{[w]:n}})}});
+  host.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;const s=nwSt().i?.[id]||{},c=b.dataset;
+   if(c.nwck){const L=s.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
+   else if(c.nww!=null){const at=Date.now();nwPut(id,c.nww==='done'?{done:at}:c.nww==='undo'?{done:0}:{w:c.nww,at,seen:News.keyOf(x,{...s,w:c.nww},planToday())});draw();nbUpd();toast({y:'때맞춰 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',done:'신청한 것으로 적었어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
+   else if(c.nwfix){f.fix=f.fix===c.nwfix?'':c.nwfix;draw();host.querySelector('.nwAsk')?.scrollIntoView({block:'center'})}
+   else if(c.nwans){const [k,v]=c.nwans.split(':');b.disabled=true;save({money:k==='first'?{first:v==='y',firstSt:v}:v==='keep'?{hold:v,first:false,firstSt:'n'}:{hold:v}})}
+  });
+ })
+}
+function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn');News.style(document);NWSEEN.clear();
+  {const F=nwFeed(),off=F.st.off||[],c={gain:News.gains(F.me,F.st,F.today).on.some(r=>r.fresh),home:F.home.some(r=>r.fresh),us:F.us.some(r=>r.fresh)};NWK=['gain','home','us'].find(k=>c[k]&&!off.includes(k))||'gain'}
   n._reviewed=JSON.stringify([surveyOwner(),q||null]);
-  n.innerHTML=(q?`<b style="font-size:15px">${esc(q.by||'짝꿍')} 님이 내 정보를 대신 입력했어요</b><p style="margin:6px 0 10px;color:var(--sub);font-size:13px">승인해야 적용돼요</p>${PQF.filter(([k])=>q.v[k]!=null&&q.v[k]!=='').map(([k,l,u])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px"><span style="color:var(--sub);flex:none">${l}</span><b style="text-align:right;word-break:keep-all">${esc(typeof q.v[k]==='number'?kr(q.v[k])+'원':k==='join'?String(q.v[k]).replace(/-/g,'.'):String(q.v[k])+u)}</b></div>`).join('')}<div style="display:flex;gap:8px;margin:12px 0 ${R.length?'14px':'0'}"><button class="sbtn" data-pqa="0" style="flex:1;background:var(--soft);color:var(--ink)">거절</button><button class="sbtn" data-pqa="1" style="flex:2">승인</button></div>`:'')
-   +(R.length?`${q?'':'<b style="font-size:15px">알림</b>'}${R.map(x=>`<button type="button" data-nbgo="${x.go||''}" data-nbapt="${x.apt||''}" style="all:unset;box-sizing:border-box;display:grid;gap:2px;width:100%;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;margin-top:${q?0:8}px"><b style="font-size:15px;word-break:keep-all">${x.t}</b><small style="color:var(--sub);font-size:13px;word-break:keep-all">${x.s||''}</small></button>`).join('')}`:'');
+  n.innerHTML=(q?`<b style="font-size:15px">${esc(q.by||'짝꿍')} 님이 내 정보를 대신 입력했어요</b><p style="margin:6px 0 10px;color:var(--sub);font-size:13px">승인해야 적용돼요</p>${PQF.filter(([k])=>q.v[k]!=null&&q.v[k]!=='').map(([k,l,u])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px"><span style="color:var(--sub);flex:none">${l}</span><b style="text-align:right;word-break:keep-all">${esc(typeof q.v[k]==='number'?kr(q.v[k])+'원':k==='join'?String(q.v[k]).replace(/-/g,'.'):String(q.v[k])+u)}</b></div>`).join('')}<div style="display:flex;gap:8px;margin:12px 0 14px"><button class="sbtn" data-pqa="0" style="flex:1;background:var(--soft);color:var(--ink)">거절</button><button class="sbtn" data-pqa="1" style="flex:2">승인</button></div>`:'')
+   +'<div class="nwP"></div>';nwDraw();nwGov();
   n.hidden=false;$('nbell').setAttribute('aria-expanded','true')}
 function pqSave(p,msg,button,done){
   return opinionSave(p,button,msg,done)
@@ -10027,8 +10108,16 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pq')return;e.preventDef
   const wk=String(f.get('work-pq')||'').trim().slice(0,40),hm=String(f.get('home-pq')||'').trim().slice(0,40);if(wk){v.work=wk;if(PFLL['work-pq'])v.wll=PFLL['work-pq']}if(hm)v.home=hm;delete PFLL['work-pq'];
   if(!Object.keys(v).length){toast('입력한 내용이 없어요');return}
   const p=JSON.parse(JSON.stringify(PRO));p.pend={...(p.pend||{}),[o]:{by:iAm(),at:Date.now(),v}};pqSave(p,o+' 님에게 승인 요청을 보냈어요',e.target.querySelector('button.sbtn'),()=>{$('pqo')?.remove()})});
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('#npn .nwP button');if(!b||b.dataset.nbgo!=null)return;e.stopPropagation();const c=b.dataset;
+ if(c.nw){nbClose();nwOpen(c.nw);return}
+ if(c.nwk){NWK=c.nwk;NWALL=false;nwDraw();$('npn').querySelector('[data-nwk="'+NWK+'"]')?.focus({preventScroll:true})}
+ else if('nwall' in c){NWALL=true;nwDraw()}
+ else if(c.nwset){NWSET=c.nwset==='1';nwDraw()}
+ else if(c.nwoff){const v=nwSt(),L=v.off||[];store.set('hc-news',{...v,off:L.includes(c.nwoff)?L.filter(k=>k!==c.nwoff):[...L,c.nwoff]});nwDraw();nbNow()}
+},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pqo],[data-pqx],[data-pqa],[data-nbgo],#nbell');if(!t){const n=$('npn');if(n&&!n.hidden&&!e.target.closest('#npn'))nbClose();return}
-  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
+  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'){const a=document.createElement('button');a.dataset.tab='ben';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
  if(g==='us'){$('tb-us')?.click();return}
  // 찜한 집 소식은 부동산에서 연다. 한 곳이면 그 단지 창, 여러 곳이면 찜 목록.
  $('tb-home')?.click();if(id)setTimeout(()=>{const a=APT.find(x=>x.id===id);if(a)window.X_dealShow?.(id,favArea(a))},60);else{const a=document.createElement('button');a.dataset.hub='fav';a.hidden=true;document.body.append(a);a.click();a.remove()}}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
@@ -11344,7 +11433,7 @@ const store0set=store.set.bind(store);store.set=(k,v)=>{store0set(k,v);if(k==='h
 // 기기에만 두던 내 입력(신용점수, 우선순위, 자녀 답, 들은 말, 취향)을 내 계정의 비공개 문서에도 둔다.
 // 본인만 읽고 쓰는 자리(private/{uid}/d/dev)라 상대 화면에는 가지 않는다. 로그인 전에는 기기의 임시 저장소에 두고, 로그인하면 계정으로 옮겨진다.
 // 키마다 고친 때를 적어 더 늦게 고친 쪽이 이긴다. 지운 것은 값 없이 때만 남긴다.
-const DEVKEYS=['hc-credit','hc-prio','hc-kids','hc-heard','hc-pref','hc-taste','hc-acct'];
+const DEVKEYS=['hc-credit','hc-prio','hc-kids','hc-heard','hc-pref','hc-taste','hc-acct','hc-news'];
 let devTimer=0;
 const devAt=()=>{const v=store.get('hc-dev-at',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
 function devPush(k){if(!DEVKEYS.includes(k))return;const at=devAt();at[k]=Date.now();store0set('hc-dev-at',at);clearTimeout(devTimer);devTimer=setTimeout(devSend,1500)}
