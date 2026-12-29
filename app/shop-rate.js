@@ -125,7 +125,7 @@
     if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     if (us && us.n && us.say) L.push('<q class="srQ">' + esc(us.say) + '</q>');
     else if (f && said(v)) L.push('<span class="srY">' + said(v) + '</span>');
-    L.push('<span class="gdOne"><b>' + esc(g.good) + '</b> ' + esc(g.warn) + '</span>');
+    L.push('<span class="gdOne' + (g.warn === '뚜렷한 결점 없음' || g.warn === '아쉽다는 글도 있어요' && f && /아쉬워요/.test(said(v)) ? ' fine' : '') + '"><b>' + esc(g.good) + '</b> ' + esc(g.warn) + '</span>');
     return L.join('');
   }
   function line(us, v, f, q, x) { if (x && x.group && gradeModule()) return strictLine(us, v, f, q, x); return lineOld(us, v, f, q); }

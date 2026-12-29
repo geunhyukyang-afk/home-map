@@ -5180,7 +5180,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.776';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.777';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9556,19 +9556,18 @@ const myBasics=(()=>{
   },failed)
  }
  // 적은 값이 계산에 쓰이도록 '소득과 모은 돈'으로 보낸다. 예전에 나만 보게 적어 둔 값이 있으면 그 창을 먼저 연다.
- const toCalc=()=>{const b=document.createElement('button');b.hidden=true;b.dataset.myed='s0';document.body.append(b);b.click();b.remove()};
+ const toCalc=()=>{const b=document.createElement('button');b.hidden=true;if(PRO)b.dataset.myed='s0';else b.setAttribute('data-start-home','');document.body.append(b);b.click();b.remove()};
  function open(){
   if(!active()||openBox?.open)return;
-  if(PRO&&!Object.values(record?.values||{}).some(number)){toCalc();return}
+  if(!Object.values(record?.values||{}).some(number)){toCalc();return}
   if(!server){if(error)watch();toast('내 조건을 확인하고 있어요. 잠시 후 다시 열어 주세요.');return}
   const d=openBox=document.createElement('dialog'),have=known(),start=record?.rev||0,uid=owner;
   d.id='personalBasics';d.setAttribute('aria-labelledby','myBasicsTitle');
   d.innerHTML='<form autocomplete="off"><h2 id="myBasicsTitle">내 기본 조건</h2>'+
-   '<p>나에게 필요한 조건만 체크하세요. 체크한 항목을 모두 입력하면 알림이 사라져요.</p>'+
+   '<p>나만 보는 값이에요. 계산에는 소득과 모은 돈에 적은 값을 써요.</p>'+
    fields.map(([k,label,unit])=>'<div class="basicLine"><label><input type="checkbox" data-need="'+k+'">'+label+'</label>'+
     '<div><input inputmode="numeric" type="text" data-amount="'+k+'" aria-label="'+label+' '+unit+'" placeholder="'+(have[k]?'기존 입력 있음':'미입력')+'"><span>'+unit+'</span></div></div>').join('')+
-   '<p>0도 입력한 값이에요. 통근하지 않으면 0분으로 적으세요.</p>'+
-   '<p class="onlyMe">이 창의 값은 나만 봐요. 예산과 추천에 쓰려면 소득과 모은 돈에 입력해 주세요. 상대에게는 합계만 보여요.</p><button type="button" class="toCalc">소득과 모은 돈 입력하기</button>'+
+   '<details class="more"><summary>입력 도움말</summary><p>필요한 조건만 체크하세요. 체크한 항목을 모두 입력하면 알림이 사라져요. 0도 입력한 값이에요. 통근하지 않으면 0분으로 적으세요. 상대에게는 소득과 모은 돈의 합계만 보여요.</p></details><button type="button" class="toCalc">소득과 모은 돈 입력하기</button>'+
    '<p role="status"></p><div class="basicActions"><button type="button">닫기</button><button type="submit">내 조건 저장</button></div></form>';
   const form=d.querySelector('form'),note=d.querySelector('[role=status]'),buttons=form.querySelectorAll('button');
   const required=k=>form.querySelector('[data-need="'+k+'"]'),input=k=>form.querySelector('[data-amount="'+k+'"]');
