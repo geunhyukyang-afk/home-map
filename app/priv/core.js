@@ -3051,7 +3051,7 @@ function navMark(){
  store.set('hc-mapnear',MAPNEAR?1:0);store.set('hc-uhou',UHOU?1:0);
  for(const t of ['apt','feed','cal','home','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t));
  $('tb-feed')?.classList.toggle('fNew',v!=='feed'&&(dNews().length>0||tsNew()));
- {const n=$('tb-feed')?.querySelector('span'),t=pairOn()?'우리 기록':'내 기록';if(n&&n.textContent!==t)n.textContent=t}
+ {const n=$('tb-feed')?.querySelector('span'),t='피드';if(n&&n.textContent!==t)n.textContent=t}
  usDot()
 }
 function fillVs(){
@@ -3665,7 +3665,7 @@ const moneyShow=()=>{
 // 마이의 맨 앞은 내가 남긴 것이다: 기록, 저장한 곳, 찜한 집의 수와 최근 사진.
 function myMine(){
  const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,6),fav=APT.filter(a=>hearts(a.id).length).length,love=plLoves().length,saved=L.filter(rhPicked).length,n=(t,v,a)=>'<button type="button" '+a+'><b>'+v+'</b>'+t+'</button>';
- return (L.length||fav||love?'<div class="myNums">'+n(pairOn()?'우리 기록':'기록',L.length,'data-mygo="feed"')+n('찜한 곳',love,'data-ploves')+n('찜한 집',fav,'data-my="apt:fav"')+(saved?n('저장',saved,'data-mygo="saved"'):'')+'</div>':'')+
+ return (L.length||fav||love?'<div class="myNums">'+n('기록',L.length,'data-mygo="feed"')+n('찜한 곳',love,'data-ploves')+n('찜한 집',fav,'data-my="apt:fav"')+(saved?n('저장',saved,'data-mygo="saved"'):'')+'</div>':'')+
   (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
   L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
@@ -5191,7 +5191,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.782';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.783';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13069,7 +13069,7 @@ function rhRecTop(){
  if(RHSEG!=='story')return back('data-rhseg="story"',RHSEG==='folder'?'폴더':'기념일');
  return '<header class="rhHead fpHead fpMid">'+
   (rhOf().length?'<button type="button" class="fpIc" data-rhcomp2 aria-label="기록하기">'+FPI.plus+'</button>':'<span class="fpIc" aria-hidden="true"></span>')+
-  (openV()?'<div class="ofSide" role="tablist" aria-label="기록">'+side('mine',(pairOn()?'우리':'내')+' 기록')+side('open','둘러보기')+'</div>':'<h1 class="rhH1">'+(pairOn()?'우리':'내')+' 기록'+(()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<small>'+n.toLocaleString()+'일째</small>':''})()+'</h1>')+
+  (openV()?'<div class="ofSide" role="tablist" aria-label="기록">'+side('mine','피드')+side('open','둘러보기')+'</div>':'<h1 class="rhH1">피드'+(()=>{const l=rhLoveDate(),n=l&&RH.parseDate(l)?RH.daysSince(l,planToday()):0;return n>0?'<small>'+n.toLocaleString()+'일째</small>':''})()+'</h1>')+
   (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.more+'</button>')+
  '</header>'
 }
@@ -13175,7 +13175,7 @@ function rhVisitHeadPaint(root,c){const h=root&&root.querySelector?root.querySel
 function rhPlaceVisitHead(pv){
  if(!pv||!pv.length)return '';
  const L=pv.slice().sort((a,b)=>b.at-a.at),W=RHWASK?rhWeatherAll():{},w=RH.firstVisitLine?RH.firstVisitLine(+pv[0].at||0,W,Date.now()):'',sky=w.includes(' · ')?w.split(' · ').slice(1).join(' · '):'';
- return '<section class="plRec"><h3>'+(pairOn()?'우리':'내')+' 기록 <small>'+esc(L.length>1?L.length+'번 방문':'한 번 방문')+'</small></h3><ul>'+L.slice(0,3).map(c=>{const t=String(c.text||'').trim(),rt=RH.normRating(c.rt);
+ return '<section class="plRec"><h3>기록 <small>'+esc(L.length>1?L.length+'번 방문':'한 번 방문')+'</small></h3><ul>'+L.slice(0,3).map(c=>{const t=String(c.text||'').trim(),rt=RH.normRating(c.rt);
   return '<li><button type="button" data-rhopen="'+esc(c.id)+'"><span><b>'+esc(rhMonthDay(RH.kstDate(c.at)))+(pairOn()?' · '+esc(nm(c.uid)):'')+(rt?' '+visFeel(rt):'')+(c===pv[0]&&sky?' <small>'+esc(sky)+'</small>':'')+'</b>'+(t?'<small>'+escT(t.slice(0,80))+'</small>':'')+'</span><i class="mGo" aria-hidden="true"></i></button></li>'}).join('')+'</ul></section>'
 }
 function rhVisitDay(c){const m=rhVisitMeta(c);return RH.kstDate((m&&m.firstAt)||c&&c.at||0)}
@@ -13287,7 +13287,7 @@ function rhFeedOpen(id){
  let n=at+20;
  const more=()=>L.length>n?'<button type="button" class="rhPoMore">더 보기</button>':'';
  const d=document.createElement('dialog');d.className='rhFd';d.setAttribute('aria-label','기록');
- d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-rhfdx aria-label="닫기">×</button><b>'+(pairOn()?'우리':'내')+' 기록</b></header><div class="rhPosts">'+L.slice(at,n).map(rhPostHTML).join('')+more()+'</div></div>';
+ d.innerHTML='<div class="rhFdBox"><header class="rhFdH"><button type="button" class="rhFdX" data-rhfdx aria-label="닫기">×</button><b>기록</b></header><div class="rhPosts">'+L.slice(at,n).map(rhPostHTML).join('')+more()+'</div></div>';
  document.body.append(d);d.showModal();
  d.addEventListener('click',e=>{
   if(e.target===d||e.target.closest('[data-rhfdx]')){d.close();return}
@@ -17163,7 +17163,7 @@ function dRows(){
  const rtOf=c=>RT.get(RH.placeKey(c)||c.id)||{},rtLine=c=>{const o=rtOf(c);return Object.keys(o).sort((a,b)=>(b===me)-(a===me)).map(u=>(u===me?pairOn()?'나':'내 점수':esc(nm(u)))+' '+RH.ratingLabel(o[u])).join(' · ')};
  const again=rhOf().filter(c=>!rhIsHome(c)&&RH.normRating(c.rt)>=4).filter(c=>{const k=RH.placeKey(c)||c.id;return !seen.has(k)&&seen.add(k)}).map((c,i)=>({c,i,n:Object.keys(rtOf(c)).length})).sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>x.c).slice(0,8);
  const P=again.filter(c=>RH.picsOf(c).length),T=again.filter(c=>!RH.picsOf(c).length).slice(0,3);
- return (M||V||P.length||T.length||news?'<div class="dUs"><h2 class="dH">'+(pairOn()?'우리':'내')+' 기록'+dDays()+'<button type="button" data-mygo="feed">모두 보기</button></h2>':'')+news+
+ return (M||V||P.length||T.length||news?'<div class="dUs"><h2 class="dH">기록'+dDays()+'<button type="button" data-mygo="feed">모두 보기</button></h2>':'')+news+
   (M?dMemo(M.rec,M.label):'')+(V?dMemo(V,'지난번 '+(dHere().src==='geo'?'이 근처':dHere().name)):'')+
   (P.length||T.length?'<h3 class="dH3">또 가고 싶은 곳</h3>':'')+
   (P.length?'<div class="dAgain">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'"><span class="dTh">'+dShot(c)+'</span><b>'+esc(rhTitle(c))+'</b><small>'+rtLine(c)+'</small></button>').join('')+'</div>':'')+

@@ -13,12 +13,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.782 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.783 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.782\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.783\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.782'"));
+  A.ok(pc.includes("const BUILD='v105.783'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {
@@ -72,10 +72,10 @@ test('부동산: 찜 단추도 손가락으로 누르기 좋게 44px 이상', ()
   A.ok(css.includes('html[data-design] body main .estSeg>button:not(#_):not(#__):not(#___):not(#____)::before{inset:0}'), '넓어진 단추끼리 눌림 자리가 겹치지 않는다');
 });
 
-test("내 기록: 탭 이름과 화면 제목이 '내 기록' 하나로 통일", () => {
+test("피드: 탭 이름과 화면 제목이 '피드' 하나로 통일(105.782)", () => {
   A.ok(hidx.includes('<button class="tab" role="tab" id="tb-feed" aria-selected="false" data-rhntab="mine">'), '탭 단추 그대로');
-  A.ok(hidx.includes('<span>내 기록</span></button><button class="tab" role="tab" id="tb-home"'), '탭 이름');
-  A.ok(pc.includes("'<h1 class=\"rhH1\">'+(pairOn()?'우리':'내')+' 기록'"), '화면 제목과 같은 말');
+  A.ok(hidx.includes('<span>피드</span></button><button class="tab" role="tab" id="tb-home"'), '탭 이름');
+  A.ok(pc.includes("'<h1 class=\"rhH1\">피드'"), '화면 제목과 같은 말');
 });
 
 test('내 기록: 가보니 공통 머리를 되살리고, 머리 높이만큼 아래에서 시작한다', () => {

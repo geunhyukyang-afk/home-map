@@ -30,7 +30,7 @@ test('하단은 5탭: 데이트·캘린더·피드·부동산·마이 · 청약�
   const nav = cut('<nav class="bnav', '</nav>');
   A.equal((nav.match(/class="tab"/g) || []).length, 5, '5탭');
   const names = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
-  A.deepEqual(names, ['데이트', '캘린더', '내 기록', '부동산', '마이'], 'v105.753: 하단 탭 이름을 화면 제목과 같은 내 기록으로');
+  A.deepEqual(names, ['데이트', '캘린더', '피드', '부동산', '마이'], 'v105.753: 하단 탭 이름을 화면 제목과 같은 내 기록으로');
   A.ok(nav.includes('id="tb-apt"') && nav.includes('id="tb-feed"') && nav.includes('id="tb-cal"') && nav.includes('id="tb-home"') && nav.includes('id="tb-us"'));
   A.ok(!nav.includes('id="tb-map"'), '지도 탭 단추는 없다(맛집 지도는 데이트 안에서 크게 연다)');
   A.ok(!nav.includes('data-hub="talk"') && !nav.includes('id="tb-fav"'), '기록 탭은 없다');

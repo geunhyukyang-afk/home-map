@@ -43,7 +43,7 @@ test('2. 데이트 지도: 코스 번호만 얹고 카카오 로고를 지우지
 
 test('3. 이름·진입 하나로: 하단 탭 기록 · + 기록 남기기 하나 · 올리기/2초 폼 폐지', () => {
   const nav = cut('<nav class="bnav', '</nav>');
-  A.ok(nav.includes('<span>내 기록</span>'), 'v105.753: 아래 메뉴 이름을 화면 제목과 같은 내 기록으로');
+  A.ok(nav.includes('<span>피드</span>'), 'v105.782: 아래 메뉴 이름을 화면 제목과 같은 피드로');
   A.ok(html.includes('class="fpIc" data-rhcomp2 aria-label="기록하기"'));
   A.equal(html.includes('<span>올리기</span>'), false);
   A.equal(html.includes('첫 기록 올리기'), false);
