@@ -9,18 +9,18 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.757 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.758 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.757\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.758\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.757'"));
+  A.ok(pc.includes("const BUILD='v105.758'"));
 });
 
 test('작은 지도: 데이트·부동산 콤팩트 지도와 코스 수정 지도가 끌기·휠·핀치·두 번 눌러 확대를 켠다', () => {
   const dm = cut(pc, 'function dMiniMount(){', 'window.X_dMini=');
   A.ok(dm.includes('level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:false'), '데이트 콤팩트 지도');
-  A.ok(dm.includes('if(DMINI.base!==base){DMINI.base=base;DMINI.map.setLevel(4);DMINI.map.setCenter('), '동네가 바뀔 때만 다시 맞춘다(손으로 옮긴 자리는 그대로)');
+  A.ok(dm.includes('if(M.base!==base){M.base=base;M.hand=false}') && dm.includes('if(!M.hand){') && dm.includes("'dragstart',()=>{DMINI.hand=true}"), '동네가 바뀔 때만 다시 맞춘다(손으로 옮긴 자리는 그대로)');
   const hm = cut(pc, 'function hMiniMount(){', 'window.X_dMap=');
   A.ok(hm.includes('const map=new kk.Map(el,{center:new kk.LatLng(center[0],center[1]),level:5,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});'), '부동산 콤팩트 지도');
   A.ok(hm.includes('let refit=sig!==(HMINI&&HMINI.sig);') && hm.includes('if(refit){') && hm.includes("kk.event?.addListener?.(map,'idle'"), '기준·핀이 바뀔 때만 자리를 맞추고, 손으로 옮기면 보이는 핀만 다시 그린다');
@@ -29,7 +29,7 @@ test('작은 지도: 데이트·부동산 콤팩트 지도와 코스 수정 지�
   A.ok(dmp.indexOf('DMAP.key=key;') < dmp.indexOf('DMAP.map.setBounds(b,84,44,44,44)'), '코스가 바뀔 때만 자리를 맞춘다');
   A.ok(!pc.includes('draggable:false,scrollwheel:false,disableDoubleClickZoom:true'), '잠가 둔 작은 지도가 남아 있지 않다');
   A.ok(pc.includes("const dZoomHTML=()=>'<span class=\"dZoom\"") && pc.includes("data-dzoom=\"1\"") && pc.includes("data-dzoom=\"-1\""), '확대·축소 단추');
-  A.ok(pc.includes("const m=card.querySelector('#dMapMini')?DMINI:card.querySelector('#hMapMini')?HMINI:null;") && pc.includes('m.map.setLevel(Math.max(1,Math.min(14,m.map.getLevel()-(+b.dataset.dzoom))),{animate:true})'), '단추를 누르면 그 카드의 작은 지도를 키우고 줄인다');
+  A.ok(pc.includes("const m=card.querySelector('#dMapMini')?DMINI:card.querySelector('#hMapMini')?HMINI:null;") && pc.includes('m.hand=true;m.map.setLevel(Math.max(1,Math.min(14,m.map.getLevel()-(+b.dataset.dzoom))),{animate:true})'), '단추를 누르면 그 카드의 작은 지도를 키우고 줄인다');
 });
 
 test('콤팩트 지도는 버튼이 아니라 칸(섹션) 안에 지도·확대 단추·크게 보기 단추를 둔다', () => {

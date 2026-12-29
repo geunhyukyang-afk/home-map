@@ -16,15 +16,16 @@ test('장소 지도와 집 지도 모두에서 집 종류 셋이 창을 열지 �
   A.ok(cut('const mapPick=', '};').includes('kindSeg()'));
 });
 
-test('집 종류를 누르면 고른 종류 하나로, 직접 고른 자리에서는 그 둘레부터 연다', () => {
+test('집 종류를 누르면 고른 종류 하나로, 보던 자리의 둘레부터 연다', () => {
   const run = (src, NAT) => {
     const log = [], c = { NAT, RHNEAR: { ll: [37.5, 127], src }, MAPNEAR: 1, RHMODE: 'near', houseMode: 'rec', kindNow: () => 'apt',
-      setHomeKind: k => log.push(k), homesAround: ll => log.push(ll), rhCenterLabel: () => '', setMapNear: on => log.push(on) };
-    vm.createContext(c); vm.runInContext(cut('function openKindMap(k){', 'function setMapNear(') + 'openKindMap("villa")', c);
+      setHomeKind: k => log.push(k), homesAround: ll => log.push(ll), rhCenterLabel: () => '', setMapNear: on => log.push(on), rhMapMoved: () => src === 'moved', RHMINIK: { map: { getCenter: () => ({ getLat: () => 37.6, getLng: () => 127.1 }) } } };
+    vm.createContext(c); vm.runInContext(cut('function openKindMap(k){', '// 집 지도에서 동네를 가까이') + 'openKindMap("villa")', c);
     A.equal(c.houseMode, 'all'); return log;
   };
   A.deepEqual(run('pick', {}), ['villa', [37.5, 127]]);
-  A.deepEqual(run('start', {}), ['villa', false], '처음 자리는 고른 자리로 치지 않는다');
+  A.deepEqual(run('start', {}), ['villa', [37.5, 127]], '둘러보던 동네를 잃지 않는다');
+  A.equal(JSON.stringify(run('moved', {})), JSON.stringify(['villa', [37.6, 127.1]]), '지도를 옮겼으면 옮긴 자리로 간다');
   A.deepEqual(run('pick', null), ['villa', false]);
 });
 

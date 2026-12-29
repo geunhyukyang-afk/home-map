@@ -31,7 +31,7 @@ test('데이트: 맨 위 콤팩트 지도 한 장(누르면 확대) + 단일 목
   A.ok(mi > 0 && mi < rk && rk < more && more < tr, '지도 → 목록 → 접힌 더 보기 순서');
   A.ok(home.includes('<details class="dMore"') && home.includes('id="dRails"') && home.includes('dRows()'), '기존 구좌는 지우지 않고 접는다');
   A.ok(html.includes('function dMiniMount(){') && html.includes('kkReady().then(draw'));
-  A.ok(html.includes("const c=e.target.closest?.('[data-dmapmini]');if(!c)return;") && html.includes('setMapNear(true);'));
+  A.ok(html.includes("if(e.target.closest?.('[data-dmapmini]'))dMiniBig()") && html.includes('setMapNear(true);'));
   A.ok(html.includes('dPaint(){') && html.includes('dMapDraw();dMiniMount();'));
   // 가게당 1회 노출
   A.ok(html.includes('(S.L||[]).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i)'));

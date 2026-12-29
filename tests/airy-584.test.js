@@ -77,7 +77,7 @@ test('다녀간 곳 ★: 주변 탐색 핀은 붉은 별표, 카드·상세에�
   A.ok(html.includes('.rhNPin.visited i{width:20px;height:20px;margin:4px;background:#C8421E'));
   A.equal(html.split('visTag(x)').length-1, 2); A.ok(html.includes('class="rhNVisited"'));
   A.ok(html.includes('.rhNVisited{') && html.includes('.rhNTopL{'));
-  A.ok(html.includes('<24') || html.includes('<24)'), '핀 겹침 기준을 24px로 넉넉히');
+  A.ok(html.includes('function pinPack(') && !html.includes('hide.has(i)'), '겹치면 숨기지 않고 번호나 점으로 남긴다');
 });
 
 test('지도·카드 시원하게: 반경 원·핀·상단 알약을 가볍게, 글자 위계와 행간·여백 확대', () => {
