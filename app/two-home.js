@@ -46,26 +46,23 @@
   }
 
   // 집 하나의 아쉬운 점을 분으로 바꾼 값. 시간이 비슷할 때만 차례를 가른다.
-  const worse = h => (h.stn == null ? 8 : Math.max(0, h.stn - 5) * .4) + (h.slope?.steep ? 5 : 0) + (h.low || 0) * 3 + (h.small || 0);
+  const worse = h => (h.stn == null ? 8 : Math.max(0, h.stn - 5) * .4) + (h.slope?.steep ? 5 : 0) + (h.low || 0) * 3 + (h.small || 0) + (h.loud ? 3 : 0);
   const won = v => { const n = Math.round(v / 100) * 100, e = Math.floor(n / 10000), m = n % 10000; return (e ? e + '억' : '') + (e && m ? ' ' : '') + (m || !e ? m.toLocaleString() + '만' : ''); };
   const py = m2 => Math.round(m2 / 3.3058);
-  // 기준이 되는 집보다 확실히 나은 점 하나. 값은 신고된 실거래끼리 견준다.
+  // 기준이 되는 집보다 확실히 나은 점. 여럿이면 무게는 더하고 말은 가장 큰 것 하나만 한다. 값은 신고된 실거래끼리 견준다.
   function gain(h, r) {
-    if (!r || h.id === r.id) return null;
-    const d = r.P - h.P, same = Math.abs(h.ar - r.ar) <= 8;
+    if (!r || h.id === r.id || h.P > r.P * 1.03) return null;
+    const d = r.P - h.P, m = (r.mon || 0) - (h.mon || 0), same = Math.abs(h.ar - r.ar) <= 8, G = [];
     // 월세는 보증금과 월세가 함께 움직인다. 둘 다 더 들지 않을 때만 싸다고 한다.
-    if (r.mon || h.mon) {
-      const m = (r.mon || 0) - (h.mon || 0);
-      if (d < 0 || m < 0) return null;
-      if ((same || h.ar > r.ar) && m >= 10) return { w: m / r.mon * 100, t: '월세가 ' + m + '만 싸요' };
+    if (r.mon || h.mon) { if (d < 0 || m < 0) return null; if ((same || h.ar > r.ar) && m >= 10) G.push([m / r.mon * 100, '월세가 ' + m + '만 싸요']); }
+    else if ((same || h.ar > r.ar) && d >= Math.max(3000, r.P * .07)) G.push([d / r.P * 100, won(d) + ' 싸요']);
+    if (h.ar - r.ar >= 12) G.push([h.ar - r.ar, '전용 ' + (py(h.ar) - py(r.ar)) + '평 넓어요']);
+    if (h.ar >= r.ar - 8) {
+      if (h.stn != null && r.stn != null && r.stn - h.stn >= 6) G.push([r.stn - h.stn, '역이 ' + (r.stn - h.stn) + '분 더 가까워요']);
+      if (h.yr > 1900 && r.yr > 1900 && h.yr - r.yr >= 10) G.push([(h.yr - r.yr) / 2, (h.yr - r.yr) + '년 새 집이에요']);
     }
-    if ((same || h.ar > r.ar) && d >= Math.max(3000, r.P * .07)) return { w: d / r.P * 100, t: won(d) + ' 싸요' };
-    if (h.P > r.P * 1.03) return null;
-    if (h.ar - r.ar >= 12) return { w: h.ar - r.ar, t: '전용 ' + (py(h.ar) - py(r.ar)) + '평 넓어요' };
-    if (!same) return null;
-    if (h.stn != null && r.stn != null && r.stn - h.stn >= 6) return { w: r.stn - h.stn, t: '역이 ' + (r.stn - h.stn) + '분 더 가까워요' };
-    if (h.yr > 1900 && r.yr > 1900 && h.yr - r.yr >= 10) return { w: (h.yr - r.yr) / 2, t: (h.yr - r.yr) + '년 새 집이에요' };
-    return null;
+    G.sort((a, b) => b[0] - a[0]);
+    return G.length ? { w: G.reduce((n, x) => n + x[0], 0), t: G[0][1] } : null;
   }
 
   // 집마다 두 사람의 시간(분)이 있어야 한다. 한 집은 한 갈래에만 넣고, 갈래 안에서는 다른 시군구, 그다음 다른 동부터 채운다.
@@ -80,7 +77,7 @@
     const ref = out.mid[0] || null;
     // 더 가는 만큼 얻는 것이 있어야 타협이다. 1분 더 가는 값을 집값의 0.6%로 어림한다.
     const worth = x => x.gain.w - (far(x) - far(ref)) * .6;
-    if (ref) fill('deal', L.map(x => ({ ...x, gain: gain(x, ref) })).filter(x => x.gain && gapOf(x) > 5 && gapOf(x) <= LIM.gap && far(x) > far(ref) && far(x) <= Math.min(end, Math.max(LIM.wide, far(ref) + 20)) && !used.has(x.id) && worth(x) > 0).sort((x, y) => worth(y) - worth(x)));
+    if (ref) fill('deal', L.map(x => ({ ...x, gain: gain(x, ref) })).filter(x => x.gain && !(x.small > 9) && gapOf(x) > 5 && gapOf(x) <= LIM.gap && far(x) > far(ref) && far(x) <= Math.min(end, Math.max(LIM.wide, far(ref) + 20)) && !used.has(x.id) && worth(x) > 0).sort((x, y) => worth(y) - worth(x)));
     const side = (w, o) => { const m = Math.min(...L.map(x => x[w])); fill(w, top(L.filter(x => x[w] <= Math.max(LIM.side, m + 10) && x[o] - x[w] >= 5 && x[o] <= end), x => x[w] + x[o] * .25 + worse(x), 99)); };
     side('me', 'peer'); side('peer', 'me');
     return { ...out, ref, n: used.size, long: end > LIM.far };

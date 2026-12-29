@@ -1294,7 +1294,7 @@ function dealHTML(id,ar){
   ${window.X_liveRule(a)}
   ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
   ${pick?'':window.X_eatNear({...a,ar:u.ar})}
-  </div><div class="shMain">${pick?'':nav}
+  </div>${pick?'':window.X_live?.({...a,ar:u.ar})||''}<div class="shMain">${pick?'':nav}
 ${pick?cold+SF('pickmore','단지 정보 더 보기',money+nav+rest):rest}</div>${window.X_verdict(a)}</div>`;
 }
 window.X_dealAt=()=>dlg.open?DCUR:null;

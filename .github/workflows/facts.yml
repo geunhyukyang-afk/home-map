@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '41 2,6,10,14,18,22 * * *'
   workflow_dispatch:
+    inputs:
+      only:
+        description: "이 자료만 받기 (예: 둘레 시설)"
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -23,6 +27,7 @@ jobs:
       - name: 받을 수 있는 자료만 새로 받고 나머지는 유지
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          FACTS_ONLY: ${{ inputs.only }}
         run: python3 auto/facts/collect.py
       - name: 검증된 자료 반영
         env:
