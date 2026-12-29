@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.842';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.843';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18660,8 +18660,7 @@ function twPlace(k){
  const w=twW(k),job=w&&PRO&&!noJob(w)?seenPoint(w):null;if(job)return {ll:job.slice(),n:'직장',src:'job',w};
  const t=k==='me'?mwA()||dhMine():mwB();return t?.ll&&ridePoint(t.ll)?{ll:t.ll,n:t.n,src:'town'}:null
 }
-const twWay=k=>twGet().way?.[k]==='transit'&&window.Trip?.wide?'transit':'car';
-const twKey=()=>JSON.stringify([twPlace('me')?.ll,twPlace('peer')?.ll,twWay('me'),twWay('peer'),homeKind(),AF,ACAP,knowsCash(),aCash(),NAT?.upd]);
+const twKey=()=>JSON.stringify([twPlace('me')?.ll,twPlace('peer')?.ll,homeKind(),AF,ACAP,knowsCash(),aCash(),NAT?.upd]);
 const twMid=()=>{const a=twPlace('me'),b=twPlace('peer');return a&&b?[(a.ll[0]+b.ll[0])/2,(a.ll[1]+b.ll[1])/2]:null};
 const twRows=()=>TW.res&&TW.key===twKey()?TwoHome.order(TW.res).flatMap(k=>TW.res[k].map(h=>({k,h}))):[];
 const twPins=()=>twOn()?twRows().map(({h},i)=>({id:h.a.id,ll:h.a.ll,no:i+1,name:h.a.n,say:h.a.n,pt:kr(h.P),near:1,sg:h.a.sg,ar:h.a.ar,of:kindOf(h.a)})):null;
@@ -18675,9 +18674,18 @@ function twMap(){
  return '<section class="mapResults">'+mapPick()+mapBox('','둘에게 맞는 집 지도')+sheetTop(L.length,'국토교통부 실거래 · 지금 나온 매물이 아니에요')+'<div id="twBox">'+twHTML()+'</div></div></section>'
 }
 const twClock=k=>{const p=twPlace(k);return p?.w?tripClock(p.w):'08:00'};
-// 집에서 그 사람의 자리까지 걸리는 분. 차는 평일 아침 출발, 대중교통은 지금 출발 기준이다.
-const twTime=async(ll,k)=>{const p=twPlace(k),v=await(twWay(k)==='car'?Trip.car(ll,p.ll,twClock(k)):Trip.get('transit',ll,p.ll));return v?.min>0?v.min:null};
-const twBoth=async ll=>{const [a,b]=await Promise.all(['me','peer'].map(k=>twTime(ll,k)));return {me:a,peer:b}};
+// 집에서 그 사람의 자리까지 걸리는 분. 차는 평일 아침 출발 예측, 대중교통은 카카오에 물은 때의 값이다(출발 시각을 정해 물을 수 없다).
+// 차는 모두 재고, 대중교통은 차를 이길 수 있는 것만 이길 만한 차례로 잰다. 한 번 찾을 때 TWBUS번까지만 묻는다(중계 서버가 1분에 40번까지 받는다).
+const TWBUS=36;
+const twCars=async ll=>{const [me,peer]=await Promise.all(['me','peer'].map(async k=>{const p=twPlace(k),v=await Trip.car(ll,p.ll,twClock(k));return {car:v?.min>0?v.min:null,bus:null,asked:0,km:crowKm(ll,p.ll)}}));return {go:{me,peer}}};
+const twBest=x=>Object.assign(x,{me:TwoHome.bestWay(x.go.me).min,peer:TwoHome.bestWay(x.go.peer).min});
+// 아직 묻지 않은 대중교통 가운데 이길 만한 것부터 n개까지 묻는다. 물은 수를 돌려준다.
+async function twBuses(L,n){
+ if(!window.Trip?.wide||n<=0)return 0;
+ const Q=L.flatMap(h=>['me','peer'].map(k=>({h,k,x:h.go[k]}))).filter(q=>TwoHome.mayBus(q.x)).sort((p,q)=>(q.x.car??999)-TwoHome.usual(q.x.km)-(p.x.car??999)+TwoHome.usual(p.x.km)).slice(0,n);
+ await Promise.all(Q.map(async({h,k,x})=>{x.asked=1;const v=await Trip.get('transit',h.ll,twPlace(k).ll);x.bus=v?.min>0?v.min:null}));
+ L.forEach(twBest);return Q.length
+}
 const twSoon=(ok,ms)=>new Promise(done=>{const end=Date.now()+ms,go=()=>ok()||Date.now()>end?done(ok()):setTimeout(go,150);go()});
 // 한 동네의 집 가운데 살 수 있고 고른 조건에 맞는 것. 예산을 모르면 예산으로는 거르지 않는다.
 // 고른 집 종류의 자료. 빌라와 오피스텔은 시도 한 파일이라 한 번만 받아 시군구로 나눈다.
@@ -18729,8 +18737,9 @@ async function twRun(){
  store.set('hc-trip',1);
  try{
   say('둘 다 다니기 좋은 동네를 찾고 있어요');
-  const slow=['me','peer'].some(k=>twWay(k)==='transit'),all=sgAll(kindNow()),T=TwoHome.pool(all.length?all:sgAll('apt'),A.ll,B.ll,crowKm,slow?8:14);
-  const timed=await Promise.all(T.map(async t=>({...t,...await twBoth(t.ll)})));if(!live())return;
+  const all=sgAll(kindNow()),T=TwoHome.pool(all.length?all:sgAll('apt'),A.ll,B.ll,crowKm,16);let left=TWBUS;
+  const timed=await Promise.all(T.map(async t=>twBest({...t,...await twCars(t.ll)})));if(!live())return;
+  left-=await twBuses(timed,10);if(!live())return;
   if(!timed.some(t=>t.me&&t.peer))throw 'time';
   const G=TwoHome.pickTowns(timed),S=[...new Map(TwoHome.KEYS.flatMap(k=>G[k]).map(t=>[t.sg,t])).values()];if(!S.length)throw 'far';
   say((PRO&&knowsCash()?'예산에 맞는 ':'그 동네에서 ')+'집을 고르고 있어요');
@@ -18739,22 +18748,27 @@ async function twRun(){
   // 시간을 묻기 전에는 동네에서 잰 시간에 직선거리 차이를 보태 어림한다. 이 값은 화면에 적지 않는다.
   const rough=(h,t)=>{const f=(k,p,km)=>Math.max(1,t[k]+(crowKm(h.ll,p.ll)-km)*1.6);return {...h,x:f('me',A,t.a),y:f('peer',B,t.b)}};
   const bad=h=>(h.stn==null?8:Math.max(0,h.stn-5)*.4)+(h.slope?.steep?5:0)+h.low*3+(h.small||0)+(h.loud?3:0),ORDER={mid:h=>Math.max(h.x,h.y)+Math.abs(h.x-h.y)*.5+bad(h),me:h=>h.x+h.y*.25+bad(h),peer:h=>h.y+h.x*.25+bad(h),deal:h=>h.P/2000+Math.max(h.x,h.y)*.3-h.ar*.15+bad(h)*.5};
-  const Q=new Map(),each=slow?1:2;
-  for(const k of TwoHome.KEYS)for(const t of slow?G[k].slice(0,2):G[k]){
+  const Q=new Map(),each=2;
+  for(const k of TwoHome.KEYS)for(const t of G[k]){
    const L=(H.get(t.sg)||[]).map(h=>rough(h,t)).sort((p,q)=>ORDER[k](p)-ORDER[k](q)),seen=new Set(),one=[];
-   for(const h of L)if(!seen.has(h.dong)&&!Q.has(h.id)){seen.add(h.dong);one.push(h);if(one.length>=(homeKind()==='buy'?each+(k==='deal'&&!slow):each*12))break}
-   for(const h of await twRent(one,each+(k==='deal'&&!slow))){Q.set(h.id,h)}if(!live())return
+   for(const h of L)if(!seen.has(h.dong)&&!Q.has(h.id)){seen.add(h.dong);one.push(h);if(one.length>=(homeKind()==='buy'?each+(k==='deal'):each*12))break}
+   for(const h of await twRent(one,each+(k==='deal'))){Q.set(h.id,h)}if(!live())return
   }
   if(!Q.size)throw 'none';
   say('집마다 두 사람의 시간을 재고 있어요');
-  const got=await Promise.all([...Q.values()].map(async h=>({...h,...await twBoth(h.ll)})));if(!live())return;
-  if(!got.some(h=>h.me&&h.peer))throw 'time';
-  const res=TwoHome.place(got.map(h=>({...h,me:h.me??NaN,peer:h.peer??NaN})));if(!res.n)throw 'far';
+  const got=await Promise.all([...Q.values()].map(async h=>twBest({...h,...await twCars(h.ll)})));if(!live())return;
+  // 먼저 이길 만한 것을 재고, 뽑힌 집에 아직 재지 않은 것이 있으면 마저 재서 다시 뽑는다. 보여 주는 집은 되도록 둘 다 잰 집이다.
+  left-=await twBuses(got,8);if(!live())return;
+  let res=TwoHome.place(got);
+  for(let i=0;i<4&&left>0;i++){const n=await twBuses(got.filter(h=>TwoHome.KEYS.some(k=>res[k].some(x=>x.id===h.id))),left);if(!live())return;if(!n)break;left-=n;res=TwoHome.place(got)}
+  if(!res.n)throw 'far';res.bus=[...timed,...got].some(x=>x.go.me.bus!=null||x.go.peer.bus!=null);
   Object.assign(TW,{res,busy:''})
  }catch(e){if(!live())return;if(typeof e!=='string')console.error(e);Object.assign(TW,{err:typeof e==='string'?e:'time',busy:''})}
  twPaint();if($('hMapMini'))hMiniMount()
 }
 const TWERR={time:['이동 시간을 받지 못했어요','<button type="button" data-twagain>다시 찾기</button>'],far:['두 자리 사이에서 집을 찾지 못했어요','<button type="button" data-twopen>자리 바꾸기</button>'],none:['조건에 맞는 집이 없어요','<button type="button" data-aff="1">조건 바꾸기</button>']};
+// 한 사람에 한 줄: 무엇으로 몇 분, 왜 그쪽인지. 대중교통을 하나도 재지 못했으면 위에 한 번만 알리고 줄마다 적지 않는다.
+const twGo=h=>['me','peer'].map(k=>{const x=h.go[k],w=TwoHome.bestWay(x);return '<span>'+esc(twName(k))+' <b>'+(w.way==='bus'?'대중교통':'차')+' '+hm(w.min)+'</b>'+(TW.res?.bus?' <small>'+TwoHome.waySay(x)+'</small>':'')+'</span>'}).join('');
 function twRow(h,k,no){
  const a=h.a,buy=homeKind()==='buy',s=stnOf(a),sl=h.slope,nb=t=>'<span class="nb">'+t+'</span>',v=buy?needIn(a):null,x=buy?needAt(a,v.P,v.K):null,o=x&&!x.ask?ansOf(a,v,x):null,d=!buy&&/^(\d\d)\.(\d\d)/.exec(h.day||'');
  const day=/^(\d\d)\.(\d\d)/.exec((buy?priceSource(a).day:h.day)||''),when=day?(+day[1]===now.getFullYear()%100?'':'20'+day[1]+'년 ')+(+day[2])+'월 ':'';
@@ -18762,11 +18776,11 @@ function twRow(h,k,no){
  // 한 집에 네 줄만 적는다: 이름, 어디의 몇 평, 값, 두 사람의 시간. 고른 까닭 한 줄이 끝에 붙는다. 층과 연식은 누르면 나온다.
  const foot=[s?.sure?'역 '+s.min+'분':sl?.stop?'정류장 '+sl.stop+'분':'',sl&&(s?.sure||sl.stop)?sl.t:''].filter(Boolean).join(' ');
  return '<li><button type="button" class="twRow" data-rank-open="'+esc(a.id)+'" data-rank-sg="'+esc(a.sg)+'" data-rank-size="'+Number(a.ar)+'" data-rank-of="'+kindOf(a)+'"><i aria-hidden="true">'+no+'</i><span class="rowL"><span class="rowName"><b>'+esc(lotName(a)[0])+'</b></span><span class="rowDeal">'+[esc(rgT(a).split(' ').slice(-2).join(' ')),'전용 '+pyN(a.ar)+'평',foot].filter(Boolean).map(nb).join(' · ')+'</span><span class="rowDeal">'+deal+'</span>'+
-  '<span class="twT">'+nb('나 <b>'+hm(h.me)+'</b>')+nb(esc(twName('peer'))+' <b>'+hm(h.peer)+'</b>')+'</span><span class="twWhy">'+esc(TwoHome.why(k,h,TW.res.ref,twName('peer')))+(T=>T.length?'<em>'+T.map(t=>' · '+nb(t)).join('')+'</em>':'')((v=>v&&window.LiveFit?.tags(v.life,v.noise).slice(0,1)||[])(livedRaw(a)))+'</span></span>'+
+  '<span class="twT">'+twGo(h)+'</span><span class="twWhy">'+esc(TwoHome.why(k,h,TW.res.ref,twName('peer')))+(T=>T.length?'<em>'+T.map(t=>' · '+nb(t)).join('')+'</em>':'')((v=>v&&window.LiveFit?.tags(v.life,v.noise).slice(0,1)||[])(livedRaw(a)))+'</span></span>'+
   (o&&o.st!=='ask'?'<span class="rowR"><small>필요한 '+myM()+'</small><b>'+kr(o.need)+'</b></span>':'')+'</button></li>'
 }
 // 추천에서 연 집의 창에도 두 사람의 시간을 이어 적는다.
-window.X_twIn=a=>{const x=twOn()&&a&&twRows().find(({h})=>String(h.a.id)===String(a.id));return x?'<p class="twIn">'+['me','peer'].map(k=>'<span class="nb">'+esc(twName(k))+' <b>'+hm(x.h[k])+'</b></span>').join('')+'<small>'+esc(TwoHome.why(x.k,x.h,TW.res.ref,twName('peer')))+'</small></p>':''};
+window.X_twIn=a=>{const x=twOn()&&a&&twRows().find(({h})=>String(h.a.id)===String(a.id));return x?'<p class="twIn">'+twGo(x.h)+'<small class="twInWhy">'+esc(TwoHome.why(x.k,x.h,TW.res.ref,twName('peer')))+'</small></p>':''};
 const twAt=k=>{const p=twPlace(k);return p?p.n:''};
 function twHTML(){
  const a=twPlace('me'),b=twPlace('peer'),head='<div class="twTop"><h2 class="recHead">둘에게 맞는 집</h2><button type="button" class="link" data-twopen>'+(a&&b?'자리 바꾸기':'자리 넣기')+'</button></div>';
@@ -18775,10 +18789,10 @@ function twHTML(){
  if(TW.busy)return head+who+'<p class="twP twWait" role="status">'+TW.busy+'</p>';
  if(TW.err){const [t,g]=TWERR[TW.err]||TWERR.time;return head+who+'<div class="twErr" role="status"><p>'+t+'</p>'+g+'</div>'}
  if(!TW.res||TW.key!==twKey())return head+who+'<button type="button" class="goRide mainGo" data-twagain>둘에게 맞는 집 찾기</button><p class="twP">두 자리와 집의 위치만 카카오에 보내 시간을 재요</p>';
- let no=0;const W=['me','peer'].map(twWay),way=W[0]===W[1]?(W[0]==='car'?'차로 평일 아침 출발 예측':'대중교통으로 지금 출발'):'차는 평일 아침, 대중교통은 지금 출발';
- return head+who+(TW.res.long?'<p class="twP">둘 다 매일 다니기에는 멀어요. 한 사람 가까이에 있는 집부터 보여 드려요</p>':TW.res.mid.length?'':'<p class="twP">가운데에는 맞는 집이 없어요</p>')+
+ let no=0;
+ return head+who+(TW.res.bus?'':'<p class="twP">대중교통은 재지 못해 차 시간으로 골랐어요</p>')+(TW.res.long?'<p class="twP">둘 다 매일 다니기에는 멀어요. 한 사람 가까이에 있는 집부터 보여 드려요</p>':TW.res.mid.length?'':'<p class="twP">가운데에는 맞는 집이 없어요</p>')+
   TwoHome.order(TW.res).filter(k=>TW.res[k].length).map(k=>'<section class="twS"><h3>'+(k==='peer'?esc(twName('peer'))+' 쪽':TWT[k])+'</h3><ol>'+TW.res[k].map(h=>twRow(h,k,++no)).join('')+'</ol></section>').join('')+
-  '<p class="twP twSrc">지금 나온 매물이 아니라 실거래 값이에요.'+(window.X_more?.('이렇게 나눴어요','두 사람이 실제로 걸리는 시간으로 나눠요.',['<b>가운데</b><br>두 사람의 차이가 '+TwoHome.LIM.even+'분 안인 집이에요.','<b>서로 타협</b><br>한 사람이 더 가는 대신, 가운데의 첫 집보다 값이 싸거나 넓거나 역이 가깝거나 새 집이에요.','<b>내 쪽, 상대 쪽</b><br>한 사람은 30분쯤 안에 닿고, 다른 사람도 1시간 30분을 넘지 않아요.','<b>시간</b><br>'+way+'이에요. 저장하지 않고, 화면이 열려 있는 동안만 써요.','<b>오르막</b><br>역에서 집까지 걷는 길 기준이에요. 집을 누르면 어떻게 쟀는지 볼 수 있어요.','<b>값</b><br>'+(homeKind()==='buy'?'국토교통부 실거래가예요. ':'국토교통부에 새로 신고된 계약이에요. 적어 둔 돈으로 감당할 보증금 안에서 고르고, 실수령의 절반을 넘는 월세는 빼요. ')+'지금 나온 집은 중개사무소에 물어보세요.'],'시간 카카오 · 길 © OpenStreetMap 기여자 · 땅 높이 Copernicus DEM')||'')+'</p>'
+  '<p class="twP twSrc">지금 나온 매물이 아니라 실거래 값이에요.'+(window.X_more?.('이렇게 나눴어요','두 사람이 실제로 걸리는 시간으로 나눠요.',['<b>가운데</b><br>두 사람의 차이가 '+TwoHome.LIM.even+'분 안인 집이에요.','<b>서로 타협</b><br>한 사람이 더 가는 대신, 가운데의 첫 집보다 값이 싸거나 넓거나 역이 가깝거나 새 집이에요.','<b>내 쪽, 상대 쪽</b><br>한 사람은 30분쯤 안에 닿고, 다른 사람도 1시간 30분을 넘지 않아요.','<b>차와 대중교통</b><br>집마다 두 사람이 차로 갈 때와 대중교통으로 갈 때를 견줘 빠른 쪽을 적어요. 주차와 드는 돈은 넣지 않았어요.','<b>시간</b><br>차는 평일 아침 출발 예측이에요. 대중교통은 찾을 때 카카오가 알려 준 값이라 밤늦게는 다를 수 있어요. 저장하지 않고, 화면이 열려 있는 동안만 써요.','<b>오르막</b><br>역에서 집까지 걷는 길 기준이에요. 집을 누르면 어떻게 쟀는지 볼 수 있어요.','<b>값</b><br>'+(homeKind()==='buy'?'국토교통부 실거래가예요. ':'국토교통부에 새로 신고된 계약이에요. 적어 둔 돈으로 감당할 보증금 안에서 고르고, 실수령의 절반을 넘는 월세는 빼요. ')+'지금 나온 집은 중개사무소에 물어보세요.'],'시간 카카오 · 길 © OpenStreetMap 기여자 · 땅 높이 Copernicus DEM')||'')+'</p>'
 }
 function twPaint(){const b=$('twBox');if(b)b.innerHTML=twHTML()}
 // 부동산 첫 화면의 추천 자리를 둘에게 맞는 집으로 바꿔 놓는다. 원래 목록은 지우지 않고 가려 둔다.
@@ -18798,13 +18812,13 @@ function twSheet(){
  const stops=()=>{const n=q.trim().replace(/\s/g,'').replace(/역$/,'');return n&&STN?STN.filter(x=>x[0].startsWith(n)).sort((x,y)=>x[0].length-y[0].length).slice(0,6):[]};
  const hits=()=>stops().map((x,i)=>'<button type="button" data-twstn="'+i+'"><b>'+esc(stnName(x[0]))+'</b><small>'+esc([sdOf(x),x[1].join(', ').replace(/수도권 /g,'')].filter(Boolean).join(' · '))+'</small></button>').join('');
  const sdOf=x=>{const g=sgAll('apt').reduce((b,o)=>{const km=crowKm([x[2],x[3]],o.ll);return !b||km<b.km?{km,n:o.sd}:b},null);return g?.n||''};
- const row=k=>{const p=twPlace(k),w=twWay(k);return '<div class="twWho"><button type="button" class="mwR" data-twpick="'+k+'"><span>'+esc(twName(k))+'</span><b'+(p?'':' class="no"')+'>'+(p?esc(p.n):'직장이나 동네 선택')+'</b><i class="mGo" aria-hidden="true"></i></button>'+
-  (window.Trip?.wide?'<div class="twWay" role="group" aria-label="'+esc(twName(k))+' 이동 방법">'+[['car','차'],['transit','대중교통']].map(([v,t])=>'<button type="button" data-twway="'+k+':'+v+'" aria-pressed="'+(w===v)+'">'+t+'</button>').join('')+'</div>':'')+'</div>'};
+ const row=k=>{const p=twPlace(k);return '<div class="twWho"><button type="button" class="mwR" data-twpick="'+k+'"><span>'+esc(twName(k))+'</span><b'+(p?'':' class="no"')+'>'+(p?esc(p.n):'직장이나 동네 선택')+'</b><i class="mGo" aria-hidden="true"></i></button>'+
+  '</div>'};
  const draw=()=>{
   const v=pick&&twGet()[pick],w=pick&&twW(pick),job=w&&PRO&&!noJob(w)&&seenPoint(w);
   d.innerHTML='<header><h2>'+(pick?esc(pick==='me'?'내':twName('peer'))+' 직장이나 동네':'둘의 중간에서 집 찾기')+'</h2><button type="button" data-mwx aria-label="닫기">×</button></header>'+
    (pick?(job?'<div class="tsHot"><button type="button" data-twjob aria-pressed="'+!v+'">입력해 둔 직장</button></div>':pick==='me'&&PRO?'<div class="tsHot"><button type="button" data-myed="s1">직장 주소로 넣기</button></div>':'')+'<input class="twQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="역 이름 (예: 판교역)" aria-label="역 이름" value="'+esc(q)+'"><div class="twHits">'+hits()+'</div><h3>동네로 고르기</h3><div class="tsAll">'+tsHTML(sd,v?.sd?v.sd+v.sg:'')+'</div><p class="tsN">이 휴대전화에만 저장돼요</p>'
-    :row('me')+row('peer')+(hid()?'<p class="tsN">상대 직장은 가려져 있어 쓰지 않아요. 가까운 동네로 골라 주세요.</p>':'')+'<footer><button type="button" class="mwG" data-twgo'+(twPlace('me')&&twPlace('peer')?'':' disabled')+'>집 찾기</button></footer><p class="tsN">두 자리와 집의 위치만 카카오에 보내 시간을 재요</p>');
+    :row('me')+row('peer')+(hid()?'<p class="tsN">상대 직장은 가려져 있어 쓰지 않아요. 가까운 동네로 골라 주세요.</p>':'')+'<p class="tsN">집마다 차와 대중교통 중 빠른 쪽으로 골라요</p><footer><button type="button" class="mwG" data-twgo'+(twPlace('me')&&twPlace('peer')?'':' disabled')+'>집 찾기</button></footer><p class="tsN">두 자리와 집의 위치만 카카오에 보내 시간을 재요</p>');
   tsShow(d)};
  document.body.append(d);d.showModal();draw();d.onclose=()=>d.remove();
  d.addEventListener('input',e=>{if(e.target.matches('.twQ')){q=e.target.value;d.querySelector('.twHits').innerHTML=hits()}});
@@ -18818,7 +18832,6 @@ function twSheet(){
   else if(D.dasg){const g=NAT.d[sd].sg[D.dasg];set({sd,sg:D.dasg,n:g[0],ll:[+g[2],+g[3]]})}
   else if(D.twstn){const x=stops()[+D.twstn];if(x)set({n:stnName(x[0]),ll:[x[2],x[3]]})}
   else if('twjob' in D)set(null);
-  else if(D.twway){const [k,v]=D.twway.split(':');twPut({way:{...twGet().way,[k]:v}});draw()}
   else if('twgo' in D){twPut({on:1});d.close();if(TW.key!==twKey()||TW.err)TW.key='';store.set('hc-trip',1);$('tb-home')?.click();AVW='list';store.set('hc-avw',AVW);renderApt();homeHeadTop()}
  })
 }

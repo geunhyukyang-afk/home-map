@@ -73,7 +73,8 @@
   // 집과 집 사이처럼 떠나는 시각이 없는 길. 지금 기준으로 묻는다.
   road:{cap:60,url:(a,b)=>HOST+'directions?origin='+xy(a)+'&destination='+xy(b)+'&priority=TIME',read},
   walk:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/walk?from='+xy(a)+'&to='+xy(b),read:readWalk},
-  transit:{cap:40,url:(a,b)=>root.ROUTE_HOST+'/transit?from='+xy(a)+'&to='+xy(b),read:readTransit}
+  // 두 사람에게 맞는 집은 한 번 찾을 때 서른 번 남짓 묻는다. 중계 서버는 한 곳에서 1분에 40번까지 받는다.
+  transit:{cap:120,url:(a,b)=>root.ROUTE_HOST+'/transit?from='+xy(a)+'&to='+xy(b),read:readTransit}
  };
  const own=way=>way==='car'||way==='road',free={car:5000,road:10000,walk:1000,transit:1000};
  const used={},ready=way=>own(way)?!!root.KAKAO_NAVI_KEY:!!root.ROUTE_HOST,tag=(way,a,b,clock)=>way+' '+keyOf(a,b,way==='car'?clock:'');
