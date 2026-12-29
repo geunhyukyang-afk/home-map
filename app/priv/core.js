@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.766';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.767';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10391,7 +10391,7 @@ function natAuto(){
  if(!NAT)return;
  const wanted=natWant();
  for(const r of regions())if(!natHas(r.f)&&!natRequests.has(r.f)&&!natFailures.has(r.f)&&!natPeeking.has(r.f)&&Object.keys(r.sg).some(c=>wanted.has(c))){
-  const full=peeked=>readRegion(r.f).then(ok=>{if(ok){if(!natMerge()&&peeked||peeked&&tab!=='apt')rq()}else if(tab==='apt'&&AVW==='list'&&!$('x-fd-stock'))renderApt()});
+  const full=peeked=>readRegion(r.f).then(hcStill).then(ok=>{if(ok){if(!natMerge()&&peeked||peeked&&tab!=='apt')rq()}else if(tab==='apt'&&AVW==='list'&&!$('x-fd-stock'))renderApt()});
   const few=Object.keys(r.sg).filter(c=>wanted.has(c));
   if(NAT.sgf&&!natPeeked.has(r.f)&&!Array.isArray(NATL[r.f])&&few.length<=NATPEEK)natPeek(r,few).then(()=>full(true));else full(false)
  }
@@ -10402,7 +10402,7 @@ function natAuto(){
 const NATSG={},natPeeking=new Set(),natPeeked=new Set(),NATPEEK=8;
 function natPeek(r,codes){
  natPeeking.add(r.f);natPeeked.add(r.f);if(!Array.isArray(NATL[r.f]))NATL[r.f]='wait';
- return Promise.all(codes.map(c=>natJSON('sg/'+c).then(rows=>{NATSG[c]=natRows(rows,rows.length,r)}).catch(()=>{}))).then(()=>{if(!Array.isArray(NATL[r.f]))natMerge()}).finally(()=>natPeeking.delete(r.f))
+ return Promise.all(codes.map(c=>natJSON('sg/'+c).then(rows=>{NATSG[c]=natRows(rows,rows.length,r)}).catch(()=>{}))).then(hcStill).then(()=>{if(!Array.isArray(NATL[r.f]))natMerge()}).finally(()=>natPeeking.delete(r.f))
 }
 // 고른 지역 가운데 자료를 받지 못한 곳. 집이 없는 것과 섞어 말하지 않는다.
 const natMissed=()=>NAT?regions().filter(r=>natFailures.has(r.f)&&!natHas(r.f)&&Object.keys(r.sg).some(c=>NATWANT.has(c))):[];
@@ -17990,7 +17990,12 @@ function aSheet(){
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this.id&&this.__lh===v&&this.firstChild&&!this.closest('dialog'))return;this.__lh=this.id?v:undefined;d.set.call(this,v)}})})();
 // 걸어서 몇 분, 학교, 동네 자료처럼 늦게 오는 것은 집 목록이 다 올 때까지 조금 기다렸다가 한 번에 그린다. 길어도 1.6초만 기다린다.
 let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else rq()},n||natBusy()?200:0)}
-let rqT=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
+// 손가락으로 밀고 있거나 막 멈춘 동안에는 화면을 다시 그리지 않는다. 멈춘 다음에 그린다. 길어도 4초 안에는 그린다.
+let mvAt=0,mvDown=false;for(const n of ['touchstart','touchmove'])addEventListener(n,()=>{mvDown=true;if(n==='touchmove')mvAt=Date.now()},{passive:true,capture:true});for(const n of ['touchend','touchcancel'])addEventListener(n,()=>{mvDown=false},{passive:true,capture:true});addEventListener('scroll',()=>{mvAt=Date.now()},{passive:true,capture:true});
+const hcMoving=window.hcMoving=()=>Date.now()-mvAt<220||mvDown&&Date.now()-mvAt<1500;
+// 받은 자료를 화면에 넣는 일도 손가락이 멈춘 다음에 한다.
+function hcStill(v){return new Promise(ok=>{let n=0;const t=()=>window.hcMoving?.()&&n++<27?setTimeout(t,150):ok(v);t()})}
+let rqT=0,rqAt=0;function rq(){clearTimeout(rqT);rqT=setTimeout(()=>{if(hcMoving()&&Date.now()-(rqAt||=Date.now())<4000){rq();return}rqAt=0;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;render();if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy},80)}
 try{applyBrand()}catch{}
 // 머리의 로고는 데이트와 기록에서는 하트, 집을 볼 때는 집으로 선다. 직접 올린 사진은 돌리지 않는다.
 // 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
