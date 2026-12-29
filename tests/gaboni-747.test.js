@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.793 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.794 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.793\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.794\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.793'"));
+  A.ok(html.includes("const BUILD='v105.794'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -43,7 +43,7 @@ test('내 동네 기준: 자동 지역은 두 직장 가운데, 예전에 사는
   A.ok(first.includes('geoArea()') && first.includes("store.set('hc-nat-geo',1)"), '내 위치 동네를 먼저 쓰고 내 위치로 옮겼다고 표시한다');
   A.ok(first.includes("store.set('hc-nat-mid',1)"), '사용자가 직접 바꾼 지역은 다시 옮기지 않는다');
   const grid = cut('function areaGrid(home,work){', 'document.addEventListener(\'click\'');
-  A.ok(grid.includes('두 직장 가운데') && grid.includes("data-near=\"'+k+'\"") && grid.includes("'mid'"), '동네 창에서도 두 직장 가운데를 고를 수 있다');
+  A.ok(grid.includes('data-twopen') && grid.includes('둘의 중간'), '동네 창 맨 위에서 둘의 중간을 고를 수 있다');
 });
 
 test('지도: 이름 띠는 지도 밖에 따로 두고, 두 직장 가운데가 보이게 맞추며, 핀 번호가 겹치지 않는다', () => {

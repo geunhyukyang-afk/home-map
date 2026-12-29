@@ -1,4 +1,4 @@
-// v105.793 지도 위 핀은 손길을 지도에 넘기고, 핀 묶음은 카카오 지도 안에서 함께 움직인다
+// v105.794 지도 위 핀은 손길을 지도에 넘기고, 핀 묶음은 카카오 지도 안에서 함께 움직인다
 const test=require('node:test'),A=require('node:assert/strict'),html=require('./_full.js')();
 const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);A.ok(i>=0&&j>i,a);return html.slice(i,j)};
 test('핀은 끌기와 벌리기를 가로막지 않는다',()=>{
