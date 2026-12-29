@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.860';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.861';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17611,6 +17611,9 @@ function dbWhen(){
 }
 // 만나는 시각(에서 after시간 뒤)의 기상청 예보. 자료가 없으면 null. 만나서 여섯 시간 안에 비나 눈이 있으면 그 예보를 준다.
 const dSky=(after=0)=>{const d=DPK.wd;if(!d||!window.WeatherFood)return null;const w=dbWhen();return WeatherFood.at(d,dHere().ll,Date.parse(w.iso+'T'+w.start+':00+09:00')+after*36e5)};
+// 데이트하는 날 그 자리의 해 지는 시각. 그 무렵 예보가 흐리거나 비, 눈이면 null이라 차례도 맞추지 않고 아무 말도 하지 않는다. 예보가 아직 없는 날은 시각만 쓴다.
+const dSun=()=>{if(!window.DateCourse)return null;const w=dbWhen(),sun=DateCourse.sunset(...dHere().ll,w.iso),[a,b]=w.start.split(':'),v=dSky((sun-a*60-b)/60);return !sun||v&&(v.wet||v.sky==='흐림')?null:{sun}};
+const dSunSay=TK=>{const s=!dcMine()&&TK?.ok&&dSun()?.sun;if(!s||TK.stops[0].at>s||TK.stops.at(-1).end<s-20)return '';const x=DateCourse.dusk(TK.stops,s);const t=dTm(DateBudget.clock(s));return x?'해 지는 '+t.slice(3)+'엔 '+x.x.name:'해 지는 시각 '+t};
 const dRain=()=>[0,2,4,6].map(h=>dSky(h)).find(v=>v?.wet)||null;
 // ── 각자 출발 ── 고른 시군구 가운데에서 잰다. 이어진 두 사람은 datefrom의 동네를, 이어진 사람이 없으면 이 기기에 고른 동네를 쓴다. 공유하는 글과 공개 글에는 넣지 않는다.
 const dhRes=v=>{const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?{sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]}:null};
@@ -17662,14 +17665,14 @@ const dqOld=x=>rhNearVisited(x)||dqBeen().has(dqName(x.name))||trk()?.names().so
 // 중심 둘레의 밥집, 카페, 둘러볼 곳. 점수는 3초까지만 기다리고, 늦게 온 점수로 이미 보인 코스를 바꾸지 않는다.
 function dqNear(h,wide,pick){
  const id=DPK.key+'|'+h.id,had=DCQ.by.get(id);if(had)return had;
- const n={st:'ask',food:[],cafe:[],date:[],T:null,pts:{},hrs:{},seat:{}},ll=[h.lat,h.lng],r=wide?2000:900,key=DPK.key;DCQ.by.set(id,n);let over=false;
+ const n={st:'ask',food:[],cafe:[],date:[],T:null,G:[],pts:{},hrs:{},seat:{}},ll=[h.lat,h.lng],r=wide?2000:900,key=DPK.key;DCQ.by.set(id,n);let over=false;
  const end=st=>{if(over)return;over=true;clearTimeout(T);n.st=st;if(DPK.key===key)dPaint()},T=setTimeout(()=>end(n.food.length?'ok':'no'),8000);
  kkReady().then(sv=>{
   const loc=new window.kakao.maps.LatLng(...ll),o={location:loc,radius:r,sort:sv.SortBy?.ACCURACY||'accuracy'},run=(c,max,call)=>new Promise(ok=>{let k=0;call((L,st,pg)=>{
    if(st===sv.Status.OK){n[c].push(...(L||[]).map(x=>RH.nearFromKakao(x,ll,c==='food'?'FD6':c==='cafe'?'CE7':'CT1')).filter(x=>x&&!dqNo(x)));if(++k<max&&pg?.hasNextPage){pg.nextPage();return}}ok()})});
   const shops=w=>Promise.all([run('food',3,f=>new sv.Places().categorySearch('FD6',f,{...w,size:15})),run('cafe',2,f=>new sv.Places().categorySearch('CE7',f,{...w,size:15}))]);
   // 가게가 드문 곳은 2km까지 넓혀 찾는다.
-  return Promise.all([DateMedia.places(ll).then(v=>{n.T=v}).catch(()=>{}),shops(o).then(()=>r<2000&&(n.food.length<15||n.cafe.length<5)?shops({...o,radius:2000}):0),
+  return Promise.all([DateMedia.places(ll).then(v=>{n.T=v}).catch(()=>{}),DateCourse.parks(ll,wide?3000:1600).then(v=>{n.G=v}).catch(()=>{}),shops(o).then(()=>r<2000&&(n.food.length<15||n.cafe.length<5)?shops({...o,radius:2000}):0),
    ...['소품샵','방탈출','만화카페'].map(q=>run('date',1,f=>new sv.Places().keywordSearch(q,f,{...o,size:5})))])
  }).then(()=>{
   for(const c of ['food','cafe','date'])n[c]=RH.nearMerge([n[c]]);if(over)return;if(!n.food.length){end('no');return}
@@ -17683,19 +17686,21 @@ function dqPlan(c){
  const kit=dqKit();if(!kit)return null;const h=dHere(),s=h.src==='area'?dSpot():null,wide=!!s&&!dTown(s)&&!s.ll,from={lat:h.ll[0],lng:h.ll[1]},love=x=>c.love.has(x.id)?{...x,love:1}:x,co=x=>({...dqOld(x),co:DateCourse.coOf(kit.co,x)});
  const tour=L=>(L||[]).filter(p=>!DKID.test(p.name)&&!dqNo(p)).map(p=>({...love(co(plOfTour(p))),photo:1})),dress=(k,L,T)=>DateBudget.dress({[k]:L},{...DBU.data,tours:T||[]})[k];
  const town=kit.towns.filter(t=>wide?t[1]===s.sg:RH.crowMeters(h.ll,[t[2],t[3]])<2200).map(t=>({id:'w'+t[2]+','+t[3],name:t[0],group:'date',cat:'',catShort:'',lat:t[2],lng:t[3],dist:0,town:t[4],ride:t[8],co:t[7]})).filter(x=>!dqNo(x));
- const D=[...tour(DPK.pics?.date),...c.liked.filter(x=>x.group==='date'&&!x.tour).map(love),...(DPK.all?.date||[]).filter(x=>!dqNo(x)).map(co)],have=new Set();
+ if(DCQ.gk!==DPK.key){const k=DCQ.gk=DPK.key;DCQ.G=null;const put=v=>{if(DCQ.gk===k&&!DCQ.G){DCQ.G=v;dPaint()}};DateCourse.parks(h.ll,wide?6000:2200).then(put).catch(()=>put([]));setTimeout(()=>put([]),2500)}if(!DCQ.G)return null;
+ const D=[...tour(DPK.pics?.date),...c.liked.filter(x=>x.group==='date'&&!x.tour).map(love),...(DPK.all?.date||[]).filter(x=>!dqNo(x)).map(co)],have=new Set();D.push(...DateCourse.fresh(DCQ.G,D).filter(x=>!dqNo(x)).map(x=>love(co(x))));
  // 동네 이름과 이어지는 실제 장소가 있으면 그곳을 쓴다(북촌이면 북촌한옥마을).
  for(const t of town){const L=D.filter(x=>dqName(x.name).includes(dqName(t.name))&&DateCourse.kindOf(x).w>=13&&RH.crowMeters([x.lat,x.lng],[t.lat,t.lng])<700).sort((a,b)=>(b.co||0)-(a.co||0)||a.name.length-b.name.length),x=L.find(x=>x.name===t.name)||L[0];if(x){x.town=t.town;x.ride=t.ride;have.add(t.name)}}
- const base={...c.o,from,town:h.src==='area'?h.name:'',wide,cold:(dSky()?.t??9)<=2,taste:dqTaste(),lean:dqLean(),habit:trk()?.habit()},H=DateCourse.hubs({...base,date:dress('date',[...D,...town.filter(t=>!have.has(t.name))],DPK.pics?.date)});if(!H.length)return {ok:false};
+ const base={...c.o,from,town:h.src==='area'?h.name:'',wide,cold:(dSky()?.t??9)<=2,taste:dqTaste(),lean:dqLean(),habit:trk()?.habit(),sun:dSun()?.sun||0},H=DateCourse.hubs({...base,date:dress('date',[...D,...town.filter(t=>!have.has(t.name))],DPK.pics?.date)});if(!H.length)return {ok:false};
  let again=false;const at=DPK.at%H.length,hub=H[at],far=!!hub.ride,put=n=>{const T=n.T||{},ok=RH.crowMeters([hub.lat,hub.lng],h.ll)<1600?c.liked:[],own=new Set((T.date||[]).map(x=>x.name)),tw=DateCourse.twins([...n.food,...n.cafe]),pic=k=>x=>({...(n.seat?.[x.id]!=null?{sit:n.seat[x.id]}:tw.has(x.id)?{sit:0}:{}),...love(dqOld(x)),road:x.addr,...(n.hrs?.[x.id]&&!x.open?{open:n.hrs[x.id]}:{}),...(window.DateMedia?.match(x,T[k])?{photo:1}:{})}),fresh=L=>again?L:L.filter(x=>!x.seen||x.love);
-  return {food:dress('food',fresh([...ok.filter(x=>x.group==='food'),...n.food].map(pic('food')))),cafe:dress('cafe',fresh([...ok.filter(x=>x.group==='cafe'),...n.cafe].map(pic('cafe')))),date:dress('date',[...tour((T.date||[]).filter(p=>p.dist<=(far?3000:1600))),...n.date.filter(x=>!own.has(x.name)).map(x=>love(co(x)))],T.date)}};
+  const seen=[...tour((T.date||[]).filter(p=>p.dist<=(far?3000:1600))),...n.date.filter(x=>!own.has(x.name)).map(x=>love(co(x)))];
+  return {food:dress('food',fresh([...ok.filter(x=>x.group==='food'),...n.food].map(pic('food')))),cafe:dress('cafe',fresh([...ok.filter(x=>x.group==='cafe'),...n.cafe].map(pic('cafe')))),date:dress('date',[...seen,...DateCourse.fresh(n.G,seen).filter(x=>!dqNo(x)).map(x=>love(co(x)))],T.date)}};
  const n=dqNear(hub,far,m=>DateCourse.build({...base,hub,spots:put(m),peek:1})||[]);if(n.st==='ask')return null;if(n.st==='no')return {ok:false};
  const L=DCQ.log.get(DPK.key)||[],skip=new Set();for(let i=at;i<DPK.at;i+=H.length)(L[i]||[]).forEach(x=>skip.add(x));
  // 다녀온 가게는 되풀이하지 않는다. 새로운 곳만으로 하루가 차지 않을 때만 다시 넣는다.
  const go=()=>DateCourse.build({...base,hub,spots:put(n),pts:n.pts,skip});let P=go();if(!P.ok||P.stops.length<4){again=true;const Q=go();if(Q.ok&&(!P.ok||Q.stops.length>P.stops.length))P=Q}
  if(!P.ok||P.stops.length<3)return {ok:false};
  L[DPK.at]=P.stops.filter(x=>x.c!=='date').map(x=>x.x.id);DCQ.log.set(DPK.key,L);
- for(const {x} of P.stops)if(!x.tour&&!x.town&&!dcFind(x.id))(DPK.found=DPK.found||[]).push(x);
+ for(const {x} of P.stops)if(!x.tour&&!x.town&&!x.park&&!dcFind(x.id))(DPK.found=DPK.found||[]).push(x);
  return P
 }
 // 화면의 코스를 같은 셈으로: 도착 시각, 나서는 시각, 집에 오는 시각, 드는 돈. 실제 길을 받은 만큼 정확해지고, 못 받은 길은 t.asks에 남는다.
@@ -17732,7 +17737,7 @@ function dbPlan(){
 }
 function dbCourse(){
  const P=dbPlan();if(!P?.ok)return null;
- const L=dcLink(P.stops.map(s=>s.x.tour||s.x.town?{c:'date',w:s.x.name,ll:[s.x.lat,s.x.lng],tm:DateBudget.clock(s.at)}:{c:s.c,id:s.x.id,tm:DateBudget.clock(s.at)}));
+ const L=dcLink(P.stops.map(s=>s.x.tour||s.x.town||s.x.park?{c:'date',w:s.x.name,ll:[s.x.lat,s.x.lng],tm:DateBudget.clock(s.at)}:{c:s.c,id:s.x.id,tm:DateBudget.clock(s.at)}));
  if(L.length!==P.stops.length)return null;
  return L.map((k,i)=>({...k,b:P.stops[i]}))
 }
@@ -17752,7 +17757,7 @@ function dbHTML(t){
 // 값의 출처와 기준. 코스 바로 아래에 접어 둔다.
 function dbFrom(t){
  const P=dbWon()&&!dcMine()?dbPlan():null,B=window.DateBudget;if(!P?.ok&&!(dcMine()&&t?.ok&&t.sum.hi))return '';const by=new Set((dcMine()?t.stops:P.stops).map(s=>s.cost.by)),M=new Set((t?.move.items||[]).map(v=>v.k)),plain=P&&!dHomes().length&&dWay()!=='car';
- return '<details class="dBudF"><summary>값 계산 기준</summary><p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'',plain||M.has('ride')?'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)'+(plain?' '+B.span(P.move.lo,P.move.hi)+'로 어림':''):'',M.has('gas')?'기름값은 전국 평균 휘발유 1리터 '+Math.round(B.GAS.won).toLocaleString()+'원(한국석유공사, 2026년 12월 셋째 주)과 1리터에 '+B.PERL.lo+'~'+B.PERL.hi+'km로 어림':'',M.has('park')?'주차비는 근처 주차장 요금표로 어림(전국주차장정보표준데이터, 2026년 12월 27일)':'',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':'',dcMine()?'':'서로 가까운 곳만 이은 코스'].filter(Boolean).map(esc).join(' · ')+'</p></details>'
+ return '<details class="dBudF"><summary>값 계산 기준</summary><p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'',plain||M.has('ride')?'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)'+(plain?' '+B.span(P.move.lo,P.move.hi)+'로 어림':''):'',M.has('gas')?'기름값은 전국 평균 휘발유 1리터 '+Math.round(B.GAS.won).toLocaleString()+'원(한국석유공사, 2026년 12월 셋째 주)과 1리터에 '+B.PERL.lo+'~'+B.PERL.hi+'km로 어림':'',M.has('park')?'주차비는 근처 주차장 요금표로 어림(전국주차장정보표준데이터, 2026년 12월 27일)':'',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',by.has('fee')||by.has('free')?'입장료는 한국관광공사':'',P?.stops.some(k=>k.x.park)?'공원 자리와 종류는 전국도시공원정보표준데이터':'',dcMine()?'':'서로 가까운 곳만 이은 코스'].filter(Boolean).map(esc).join(' · ')+'</p></details>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dppl]');if(!b)return;const n=+b.dataset.dppl;store.set('hc-dppl',n);dPaint();document.querySelector('[data-dppl="'+n+'"]')?.focus({preventScroll:true})});
@@ -17767,7 +17772,7 @@ function dCard(){
   return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
  }
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
- return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(dMeet()?'하루 ':dDayOf(mine)+esc(h.src==='geo'?'':h.name+' '))+'코스</h2>'+(!mine&&((P.by[C[0].c]||[]).length>1||dqWhy())?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+mwChips()+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+(!mine&&dqWhy()?'<p class="dWhy1">'+esc(dqWhy())+'</p>':'')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
+ return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(dMeet()?'하루 ':dDayOf(mine)+esc(h.src==='geo'?'':h.name+' '))+'코스</h2>'+(!mine&&((P.by[C[0].c]||[]).length>1||dqWhy())?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+mwChips()+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+(!mine&&dqWhy()?'<p class="dWhy1">'+esc(dqWhy())+(dSunSay(TK)?'<br>'+esc(dSunSay(TK)):'')+'</p>':'')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
   dbHTML(TK)+(dcMine()?'':dWetHTML())+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([plLovedAt(x)?'찜한 곳':'',q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(b.stay):'',b?.tag||(x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:''),!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini')+nearMine({...x,no:0},1):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?dBy():'')+DateBudget.say(cost,dBy()))+'</small>':'')+(tm&&q&&x.lat!=null&&DateBudget.unsure(q)?'<small class="dCost">늦은 시각이라 영업 확인 필요</small>':'')+(!b&&q?.late>=5&&tm0?'<small class="dCost">'+esc('정한 시각보다 '+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x,TK?.stops[f-1]?.end):!i&&!mine&&x.lat!=null&&dSpotAt()?dLegHTML(dSpotAt(),x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><b>코스를 지도에서 보기</b></button>'+
   '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div><div class="dBtns2">'+((mine?dMeet()&&dbWhen().next:dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'<button type="button" class="dDone" data-dcal>'+usIc('date')+'달력에 넣기</button></div></div>'
 }
