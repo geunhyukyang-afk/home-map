@@ -5172,7 +5172,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.753';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.756';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13764,8 +13764,9 @@ function rhNearListHTML(){
  // 맨 위 한 줄에서 고른다: 지금 영업 중인 곳만, 그리고 순서. 영업시간을 아는 곳은 사진 줄에도 있어서 함께 거른다.
  const canRate=!sel&&window.ShopRate&&/^(all|food|cafe)$/.test(N.cat)&&!plCourseOn()&&list.length>3,by=canRate&&N.byRate?.key===N.key?N.byRate:null,op=canRate&&N.open?.key===N.key?N.open:null,opOk=x=>!op?.ids||op.ids.has(x.id),KN=!sel&&N.cat==='food'&&!plCourseOn()?nearKinds():[],kf=KN.length?nearKf():'';
  nearNo.clear();if(canRate&&!by&&N.cat!=='all'&&N.status==='ok'&&!N.byNear&&N.rankNo!==N.key){N.rankNo=N.key;queueMicrotask(()=>nearRank(1))}
- if(canRate)out+='<div class="srSort"><button type="button" class="srOp" data-sropen aria-pressed="'+!!op+'">영업 중</button><div role="group" aria-label="순서"><button type="button" data-srsort="rate" aria-pressed="'+!!by+'">점수순</button><button type="button" data-srsort="" aria-pressed="'+!by+'">가까운 순</button></div>'+(by&&!by.ids?'<span role="status">순위 매기는 중</span>':op&&!op.ids?'<span role="status">확인 중</span>':'')+'</div>';
- if(KN.length>1&&!op)out+='<div class="srKn" role="group" aria-label="음식 종류">'+KN.map(([k,n])=>'<button type="button" data-srkind="'+esc(k)+'" aria-pressed="'+(kf===k)+'">'+esc(k)+' '+n+'</button>').join('')+'</div>';
+ // 필터는 한 줄에 모은다: 영업 중, 순서(누르면 바뀐다), 음식 종류. 넘치면 옆으로 민다.
+ const kn=KN.length>1&&!op;
+ if(canRate||kn)out+='<div class="srSort" role="group" aria-label="골라 보기">'+(canRate?'<button type="button" class="srOp" data-sropen aria-pressed="'+!!op+'">영업 중</button><button type="button" class="srBy" data-srsort="'+(by?'':'rate')+'" aria-label="지금 '+(by?'점수순':'가까운 순')+', 누르면 '+(by?'가까운 순':'점수순')+'">'+(by?'점수순':'가까운 순')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3"/></svg></button>':'')+(by&&!by.ids?'<span role="status">순위 매기는 중</span>':op&&!op.ids?'<span role="status">확인 중</span>':'')+(kn?KN.map(([k,n])=>'<button type="button" class="srK1" data-srkind="'+esc(k)+'" aria-pressed="'+(kf===k)+'">'+esc(k)+'<small>'+n+'</small></button>').join(''):'')+'</div>';
  if(op?.ids)out+='<p class="srOpN" role="status">'+(op.ids.size?'영업시간을 아는 '+op.known+'곳 가운데 '+op.ids.size+'곳':op.known?'영업시간을 아는 '+op.known+'곳이 지금은 모두 닫혀 있어요':'이 근처는 영업시간을 아는 곳이 아직 없어요')+'</p>';
  if(sel)out+=rhNearDetail(sel);
  else if(N.tour&&!plCourseOn()&&!N.only&&!kf&&!(by?.ids&&N.cat!=='all'&&!op)){const c=N.cat,inR=p=>!(p.dist>N.radius),Tc=c==='all'?[...(N.tour.food||[]),...(N.tour.cafe||[])]:(N.tour[c]||[]);out+=op?.ids?'<div class="srOpG">'+plRail('지금 영업 중',Tc.filter(p=>inR(p)&&opOk(p)),c==='all')+'</div>':c==='all'?plRail('사진 있는 곳',DateMedia.mix({food:(N.tour.food||[]).filter(inR),cafe:(N.tour.cafe||[]).filter(inR),date:(N.tour.date||[]).filter(p=>inR(p)&&(window.DateBudget?.fun||Boolean))},15),true):plRail(c==='date'?'가까운 관광지':'사진 있는 '+RH.catName(c),Tc.filter(inR).slice(0,12))}
@@ -15881,7 +15882,7 @@ document.addEventListener('click',e=>{
  if(!b.dataset.srsort){N.byRate=null;N.byNear=true;renderApt();return}
  N.byNear=false;nearRank()
 });
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-srkind]');if(!b)return;const N=RHNEAR,k=b.dataset.srkind,x=b.parentNode.scrollLeft;N.kf=nearKf()===k?null:{key:N.key,k};rhNearPaintList();rhPinsRefresh();const n=document.querySelector('.srKn');if(n)n.scrollLeft=x});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-srkind]');if(!b)return;const N=RHNEAR,k=b.dataset.srkind,x=b.parentNode.scrollLeft;N.kf=nearKf()===k?null:{key:N.key,k};rhNearPaintList();rhPinsRefresh();const n=document.querySelector('.srSort');if(n)n.scrollLeft=x});
 // 지금 영업 중인 곳만 보기. 여는 시각이 하나로 정해진 가게만 안다고 말하고, 모르는 가게를 닫았다고 하지 않는다.
 document.addEventListener('click',async e=>{
  if(!e.target.closest?.('[data-sropen]'))return;const N=RHNEAR;if(N.open?.key===N.key){N.open=null;renderApt();return}
@@ -16609,7 +16610,7 @@ function dAreaDialog(){
  const cur=dSpot(),on=cur&&!cur.n?cur.sd+cur.sg:'';let sd=DAREA_SD||cur?.sd||'서울';if(!NAT.d[sd])sd=Object.keys(NAT.d)[0];
  const d=document.createElement('dialog');d.className='mwD tsD';d.setAttribute('aria-label','만날 동네 선택');
  d.innerHTML='<header><h2>'+(pairOn()?'어느 동네에서 만날까요?':'어느 동네로 갈까요?')+'</h2><button type="button" data-mwx aria-label="닫기">×</button></header>'+
-  '<div class="tsHot" role="group" aria-label="바로 선택"><button type="button" data-dloc>'+LOCI+'내 위치</button>'+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!cur?.by+'">중간 동네</button>':'')+DTOWNS.map((t,k)=>'<button type="button" data-dtown="'+k+'" aria-pressed="'+(cur?.n===t[0])+'">'+t[0]+'</button>').join('')+'</div><h3>다른 동네</h3><div class="tsAll">'+tsHTML(sd,on)+'</div><p class="tsN">내 위치는 누를 때만 확인하고 저장하지 않아요</p>';
+  '<div class="tsHot" role="group" aria-label="바로 선택"><button type="button" data-dloc>'+LOCI+'내 위치</button>'+(pairOn()?'<button type="button" data-mw aria-pressed="'+!!cur?.by+'">중간 동네</button>':'')+DTOWNS.map((t,k)=>'<button type="button" data-dtown="'+k+'" aria-pressed="'+(cur?.n===t[0])+'">'+t[0]+'</button>').join('')+'</div><h3>다른 동네</h3><div class="tsAll">'+tsHTML(sd,on)+'</div><p class="tsN">마지막 위치는 이 기기에만 남아요</p>';
  document.body.append(d);d.showModal();tsShow(d);
  d.addEventListener('click',e=>{
   if(e.target===d){if(e.clientY<d.getBoundingClientRect().top)d.close();return}
