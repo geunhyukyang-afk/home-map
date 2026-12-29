@@ -62,7 +62,7 @@ jobs:
             [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
           done
           # 새 자료가 열려 있는지만 적는다. 신청 전이어도 멈추지 않는다.
-          for way in on 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.64933,127.23573' 'er?at=37.65,127.24' 'ph?at=37.65,127.24'; do
+          for way in on 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.64933,127.23573' 'er?at=37.65,127.24' 'ph?at=37.65,127.24' 'pk?g=41360' 'pk?g=11680' air 'cr?g=41360'; do
             CODE=$(curl -sS -m 25 -o /tmp/l.json -w '%{http_code}' "$URL/$way" -H 'Origin: https://geunhyukyang-afk.github.io' || true); echo "$way $CODE $(head -c 260 /tmp/l.json 2>/dev/null)"; : > /tmp/l.json
           done
           echo "공개돼도 되는 주소: $URL"

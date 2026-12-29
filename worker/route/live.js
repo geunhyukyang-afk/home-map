@@ -39,10 +39,10 @@ async function seoulBus(at,k){
   return {d:S.d,at:S.n,no:S.id,by:'서울특별시',list:A.map(b=>({r:b.rtNm,to:b.adirection||'',w:[wait(b.arrmsg1),wait(b.arrmsg2)].filter(Boolean),...(/운행종료/.test(b.arrmsg1||'')?{end:1}:{})}))}
 }
 async function townBus(at,k){
-  const J=await json(DATA+`1613000/BusSttnInfoInqireService/getCrdntPrxmtSttnList?_type=json&numOfRows=60&gpsLati=${at[0]}&gpsLong=${at[1]}&serviceKey=${k}`)
+  const J=await json(DATA+`1613000/BusSttnInfo/GetCrdntPrxmtSttnList?_type=json&numOfRows=60&gpsLati=${at[0]}&gpsLong=${at[1]}&serviceKey=${k}`)
   const S=list(J?.response?.body?.items?.item).map(s=>({id:s.nodeid,c:s.citycode,n:s.nodenm,no:s.nodeno,d:near(at,[+s.gpslati,+s.gpslong])})).sort((a,b)=>a.d-b.d)[0]
   if(!S||S.d>60)return null
-  const A=list((await json(DATA+`1613000/ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList?_type=json&numOfRows=100&cityCode=${encodeURIComponent(S.c)}&nodeId=${encodeURIComponent(S.id)}&serviceKey=${k}`))?.response?.body?.items?.item)
+  const A=list((await json(DATA+`1613000/ArvlInfo/GetSttnAcctoArvlPrearngeInfoList?_type=json&numOfRows=100&cityCode=${encodeURIComponent(S.c)}&nodeId=${encodeURIComponent(S.id)}&serviceKey=${k}`))?.response?.body?.items?.item)
   const by=new Map();for(const b of A){const r=String(b.routeno);if(!by.has(r))by.set(r,{r,to:'',w:[]});by.get(r).w.push({m:Math.max(0,Math.floor(+b.arrtime/60)),s:+b.arrprevstationcnt})}
   for(const b of by.values()){b.w.sort((p,q)=>p.m-q.m);b.w.length=Math.min(2,b.w.length)}
   return {d:S.d,at:S.n,no:S.no?String(S.no):'',by:'국토교통부',list:[...by.values()]}
@@ -79,14 +79,53 @@ async function bed(id,addr,env){
   let r=(await ask(w[1]||'')).find(v=>v.hpid===id);if(!r&&/구$/.test(w[2]||''))r=(await ask(w[1]+' '+w[2])).find(v=>v.hpid===id)
   const n=num(r?.hvec);return r?{n:n==null?null:Math.max(0,n),t:r.dutyTel3||'',at:/^\d{14}$/.test(r.hvidate||'')?r.hvidate:''}:{n:null}
 }
+// 주차장(한국교통안전공단), 미세먼지 예보(에어코리아), 관광지 붐빔 예보(한국관광공사). 사람의 위치는 묻지 않고 시군구 번호나 날짜로만 묻는다.
+// 답 안의 첫 목록을 찾고, 이름의 크고 작은 글자는 가리지 않는다. 자리를 알아볼 수 없으면 k에 항목 이름만 적어 돌려준다.
+const deep=v=>{if(Array.isArray(v))return v;if(v&&typeof v==='object')for(const x of Object.values(v)){const a=deep(x);if(a)return a}return null}
+const low=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k.toLowerCase(),v]))
+const pick=(r,re)=>{for(const k in r)if(re.test(k)&&r[k]!==''&&r[k]!=null)return r[k];return null}
+const PARK='B553881/Parking_v1/'
+async function parkRows(op,g,k,max=4){
+  const L=[];for(let n=1;n<=max;n++){const J=await json(DATA+PARK+`${op}?pageNo=${n}&numOfRows=1000&format=2&sidoCd=${g.slice(0,2)}&sigunguCd=${g}&serviceKey=${k}`),a=(deep(J)||[]).map(low);L.push(...a);if(a.length<1000)break}return L
+}
+async function park(g,env){
+  const k=enc(env.DATA_GO_KR_KEY),soft=p=>p.catch(()=>[])
+  const base=await keep('pk'+g,21600,async()=>{const [S,O]=await Promise.all([parkRows('PrkSttusInfo_v1',g,k),soft(parkRows('PrkOprInfo_v1',g,k))]),fee=new Map(O.map(o=>[o.prk_center_id,o]));
+    const L=S.map(s=>{const o=fee.get(s.prk_center_id)||{},w=(a,b)=>{const m=num(pick(o,a)),c=num(pick(o,b));return m&&c!=null?[m,c]:null};
+      return {id:s.prk_center_id,n:s.prk_plce_nm||'',a:s.prk_plce_adres||s.prk_plce_adres_sido||'',ll:[num(pick(s,/entrc_la$/)),num(pick(s,/entrc_lo$/))],c:num(pick(s,/cmprt_co/)),f:w(/bs_time$/,/bs_chrge?$/),x:w(/adit_unit_time$/,/adit_unit_chrge?$/),day:num(pick(o,/one_day_chrge?$/)),free:num(pick(o,/free_time$/))}}).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124);
+    return {L,k:L.length||!S.length?null:Object.keys(S[0])}});
+  const now=await keep('pr'+g,60,async()=>({at:Date.now(),m:new Map((await soft(parkRows('PrkRealtimeInfo_v1',g,k))).map(r=>[r.prk_center_id,num(pick(r,/available/))]))}))
+  return {by:'한국교통안전공단',at:now.at,live:now.m.size,list:base.L.map(({id,...p})=>{const v=now.m.get(id);return v==null||v<0?p:{...p,v}}),...(base.k?{k:base.k}:{})}
+}
+// 예보 글은 '서울 : 좋음,제주 : 보통'처럼 온다. 등급은 받은 글자 그대로 넘긴다(출처 표시, 바꾸지 않는 조건).
+const grade=t=>Object.fromEntries((t||'').split(',').map(s=>s.split(':').map(x=>x.trim())).filter(x=>x.length===2&&x[1]))
+async function air(env){
+  return keep('air',1800,async()=>{
+    const day=new Date(Date.now()+324e5).toISOString().slice(0,10),k=enc(env.DATA_GO_KR_KEY),yes=new Date(Date.now()+324e5-864e5).toISOString().slice(0,10)
+    const ask=async(c,d)=>(deep((await json(DATA+`B552584/ArpltnInforInqireSvc/getMinuDustFrcstDspth?returnType=json&numOfRows=100&pageNo=1&searchDate=${d}&InformCode=${c}&serviceKey=${k}`))?.response?.body)||[]).filter(r=>r.informData===day&&r.informCode===c)
+    // 새벽에는 오늘 발표가 아직 없어 어제 저녁에 낸 오늘 예보를 쓴다.
+    const last=async c=>{const L=await ask(c,day),A=L.length?L:await ask(c,yes);return A.sort((a,b)=>String(b.dataTime).localeCompare(String(a.dataTime)))[0]}
+    const [a,b]=await Promise.all([last('PM10'),last('PM25')]);return {by:'한국환경공단 에어코리아',day,at:(b||a)?.dataTime||'',pm10:grade(a?.informGrade),pm25:grade(b?.informGrade)}
+  })
+}
+// 그 시군구 관광지의 30일 붐빔 예보. 100은 그곳이 그 30일 가운데 가장 붐비는 날이다. 이름마다 날짜 차례로 한 줄로 묶는다.
+async function crowd(g,env){
+  return keep('cr'+g,21600,async()=>{
+    const k=enc(env.DATA_GO_KR_KEY),L=[];
+    for(let n=1;n<=6;n++){const J=await json(DATA+`B551011/TatsCnctrRateService/tatsCnctrRatedList?MobileOS=WEB&MobileApp=gaboni&_type=json&pageNo=${n}&numOfRows=1000&areaCd=${g.slice(0,2)}&signguCd=${g}&serviceKey=${k}`),a=deep(J?.response?.body||J)||list(J?.response?.body?.items?.item);L.push(...a);if(a.length<1000)break}
+    const by=new Map();for(const r of L){const n=r.tAtsNm,v=num(r.cnctrRate),d=String(r.baseYmd||'').replace(/\D/g,'');if(!n||v==null||d.length!==8)continue;if(!by.has(n))by.set(n,[]);by.get(n).push([d,Math.round(v)])}
+    return {by:'한국관광공사',list:[...by].map(([n,D])=>({n,d:D.sort((a,b)=>a[0].localeCompare(b[0]))})),...(L.length&&!by.size?{k:Object.keys(L[0])}:{})}
+  })
+}
 // 어떤 자료가 열려 있는지. 이용 신청을 마치면 다시 올리지 않아도 저절로 켜진다.
 async function on(env){
   const yes=(k,f)=>keep('on'+k,1800,async()=>{try{await f();return true}catch(e){if(e instanceof Off)return false;throw e}}).catch(()=>false),K=!!env.DATA_GO_KR_KEY,k=enc(env.DATA_GO_KR_KEY)
   const one=(n,f)=>K?yes(n,f):false
-  const [town,stop,seoul,e,p]=await Promise.all([one('t',()=>get(DATA+`1613000/ArvlInfoInqireService/getCtyCodeList?_type=json&serviceKey=${k}`)),one('n',()=>get(DATA+`1613000/BusSttnInfoInqireService/getCtyCodeList?_type=json&serviceKey=${k}`)),one('s',()=>get(SEOUL+`getStationByPos?resultType=json&tmX=127.0561&tmY=37.5444&radius=50&ServiceKey=${k}`)),one('e',()=>get(DATA+MED+`ErmctInfoInqireService/getEmrrmRltmUsefulSckbdInfoInqire?numOfRows=1&STAGE1=${encodeURIComponent('서울특별시')}&STAGE2=${encodeURIComponent('강남구')}&serviceKey=${k}`)),one('p',()=>get(DATA+MED+`ErmctInsttInfoInqireService/getParmacyListInfoInqire?numOfRows=1&Q0=${encodeURIComponent('서울특별시')}&serviceKey=${k}`))])
-  return {bus:!!(town&&stop||seoul),town:!!(town&&stop),seoul:!!seoul,sub:!!env.SEOUL_SUBWAY_KEY,er:!!e,ph:!!p}
+  const [town,stop,seoul,e,p,pk,ar,cr]=await Promise.all([one('t',()=>get(DATA+`1613000/ArvlInfo/GetCtyCodeList?_type=json&serviceKey=${k}`)),one('n',()=>get(DATA+`1613000/BusSttnInfo/GetCtyCodeList?_type=json&serviceKey=${k}`)),one('s',()=>get(SEOUL+`getStationByPos?resultType=json&tmX=127.0561&tmY=37.5444&radius=50&ServiceKey=${k}`)),one('e',()=>get(DATA+MED+`ErmctInfoInqireService/getEmrrmRltmUsefulSckbdInfoInqire?numOfRows=1&STAGE1=${encodeURIComponent('서울특별시')}&STAGE2=${encodeURIComponent('강남구')}&serviceKey=${k}`)),one('p',()=>get(DATA+MED+`ErmctInsttInfoInqireService/getParmacyListInfoInqire?numOfRows=1&Q0=${encodeURIComponent('서울특별시')}&serviceKey=${k}`)),one('k',()=>get(DATA+PARK+`PrkSttusInfo_v1?pageNo=1&numOfRows=1&format=2&sidoCd=41&sigunguCd=41360&serviceKey=${k}`)),one('a',()=>air(env)),one('c',()=>get(DATA+`B551011/TatsCnctrRateService/tatsCnctrRatedList?MobileOS=WEB&MobileApp=gaboni&_type=json&pageNo=1&numOfRows=1&areaCd=41&signguCd=41360&serviceKey=${k}`))])
+  return {bus:!!(town&&stop||seoul),town:!!(town&&stop),seoul:!!seoul,sub:!!env.SEOUL_SUBWAY_KEY,er:!!e,ph:!!p,pk:!!pk,air:!!ar,cr:!!cr}
 }
 const spot=u=>{const m=/^(\d{2}\.\d{1,8}),(\d{3}\.\d{1,8})$/.exec(u.searchParams.get('at')||'');return m&&+m[1]>32&&+m[1]<39.5&&+m[2]>124&&+m[2]<132?[+m[1],+m[2]]:null}
+const code=u=>/^\d{5}$/.test(u.searchParams.get('g')||'')?u.searchParams.get('g'):null
 export const LIVE={
   on:(u,env)=>on(env),
   bus:(u,env)=>{const at=spot(u);return at&&env.DATA_GO_KR_KEY?bus(at,env):null},
@@ -94,5 +133,8 @@ export const LIVE={
   er:(u,env)=>{const at=spot(u);return at&&env.DATA_GO_KR_KEY?er(at,env):null},
   ph:(u,env)=>{const at=spot(u);return at&&env.DATA_GO_KR_KEY?pharm(at,env):null},
   bed:(u,env)=>{const id=u.searchParams.get('id')||'',a=u.searchParams.get('a')||'';return /^[A-Z]\d{7}$/.test(id)&&/^[가-힣 ]{4,30}$/.test(a)&&env.DATA_GO_KR_KEY?bed(id,a,env):null},
+  pk:(u,env)=>{const g=code(u);return g&&env.DATA_GO_KR_KEY?park(g,env):null},
+  cr:(u,env)=>{const g=code(u);return g&&env.DATA_GO_KR_KEY?crowd(g,env):null},
+  air:(u,env)=>env.DATA_GO_KR_KEY?air(env):null,
 }
 export const isOff=e=>e instanceof Off

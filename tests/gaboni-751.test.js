@@ -7,12 +7,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'),
   rules = R('firestore.rules'), feed = R('open-feed.js'), pv = R('privacy.html'), cfg = R('firebase-config.js');
 
-test('판 번호 v105.852 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.853 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.852\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.853\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.852'"));
+  A.ok(pc.includes("const BUILD='v105.853'"));
 });
 
 test('서버 규칙: 문의는 본인 계정·접수 상태로만, 신고는 있는 글에만 남긴다', () => {
