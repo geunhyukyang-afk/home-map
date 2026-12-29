@@ -46,5 +46,6 @@ test('배달이나 포장만 하는 집은 코스에 넣지 않고, 모르는 �
  for(const [name,cat] of [['한솥도시락 다산점','음식점 > 도시락 > 한솥도시락'],['국물떡볶이 배달전문점','음식점 > 분식'],['맛있는피자 포장전문','음식점 > 양식 > 피자'],['반찬가게','음식점 > 한식 > 반찬']])A.ok(C.away({name,cat}),name);
  for(const [name,cat] of [['화로정육식당','음식점 > 한식 > 육류,고기'],['포장마차거리','음식점 > 술집 > 실내포장마차'],['교촌치킨 다산점','음식점 > 치킨 > 교촌치킨'],['굿피자','음식점 > 양식 > 피자']])A.ok(!C.away({name,cat}),name);
  A.equal(C.seat({n:12,sit:0,go:4,only:0}),-1);A.equal(C.seat({n:5,sit:0,go:1,only:1}),-1);A.equal(C.seat({n:45,sit:20,go:6,only:1}),1);A.equal(C.seat({n:2,sit:1,go:0,only:0}),0);A.equal(C.seat(null),undefined);A.equal(C.seat({n:20}),1);A.equal(C.seat({n:20,sit:5,last:'2024-11'},'2026-12-29'),0);
+ A.equal(C.seat({n:12,sit:0,go:2,only:0},'','미유케이크'),0,'케이크 가게는 앉은 글이 있어야 한다');A.equal(C.seat({n:12,sit:4,go:1,only:0},'','달빛케이크'),1);
  const at={lat:37.6,lng:127.1};A.deepEqual([...C.twins([{id:'a',name:'한끼찜닭',phone:'031-111-2222',...at},{id:'b',name:'오늘족발',phone:'031-111-2222',...at},{id:'c',name:'동네국수',phone:'031-333-4444',...at}])].sort(),['a','b']);
 });
