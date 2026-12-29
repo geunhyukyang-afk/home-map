@@ -5274,7 +5274,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.884';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.885';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6749,8 +6749,8 @@ const aAll=L=>batch(()=>{acmDay();return L.map(a=>({a,c:classOf(a)}))});
 // 새로 온 단지가 많으면 조금씩 나눠 셈해 두고, 다 되면 한 번에 그린다. 그동안 화면은 멈추지 않는다.
 // 나눠 셈하는 사이에 다른 그리기가 오면 하나로 합친다. 전체를 그릴 일이 섞여 있으면 전체를 그린다.
 let classRun=0,classAll=null;
-function classSoon(one,all){
- if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&tab==='apt'&&AVW==='list'&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
+function classSoon(one,all,warm){
+ if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&(warm||tab==='apt'&&AVW==='list')&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
  let i=0;const step=()=>{if(run!==classRun)return;const end=performance.now()+9;
   batch(()=>{acmDay();while(i<L.length&&(i%8||performance.now()<end))classOf(L[i++])});
   if(i<L.length)setTimeout(step,window.hcMoving?.()?30:0);else hcStill().then(()=>{if(run===classRun)draw()})};
@@ -11146,8 +11146,8 @@ function natMerge(){
   for(const e of batch(()=>natEven(add))){const o={...e};szUse(o);
    if(natFocus?.u&&natFocus.id===o.id&&natFocus.a.identity===o.identity){o.ar=natFocus.u.ar;o.tr=natFocus.u.tr}
    APT.push(o)}
-  // 데이트 화면에는 집 목록이 없다. 자료만 넣어 두고, 부동산을 열 때 그린다.
-  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){if(onDate()){TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500)}else classSoon(()=>{MERGED++;try{renderApt()}finally{MERGED--}});drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
+  // 데이트, 피드, 마이에는 집 목록이 없다. 자료만 넣고 셈만 조금씩 해 두면, 부동산을 열 때 바로 그린다.
+  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){if(tab!=='apt'||onDate()){TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500);classSoon(()=>{},null,true)}else classSoon(()=>{MERGED++;try{renderApt()}finally{MERGED--}});drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
   openSharedCatalog();return drew
 }
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
@@ -18079,7 +18079,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 // 바뀐 것이 없으면 다시 그리지 않는다. 사진이 깜박이지 않고 덜 버벅인다.
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
- rkDraw();mealPaint();
+ // 다른 화면을 보는 동안에는 그리지 않는다. 데이트로 돌아오면 그때 모은 것으로 처음부터 그린다.
+ if(!onDate())return;rkDraw();mealPaint();
  dSet($('dPm'),dPmHTML());dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniSoon();dLegFill();dSetDraw();trkAsk();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
 }
@@ -20075,8 +20076,8 @@ function aSheet(){
 }
 // 깜빡임 방지: 같은 내용이면 다시 그리지 않음 · 자료 수신은 모아서 한 번만 그림 · 입력 중엔 미룸 · 보던 위치 유지
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this.id&&this.__lh===v&&this.firstChild&&!this.closest('dialog'))return;this.__lh=this.id?v:undefined;d.set.call(this,v)}})})();
-// 걸어서 몇 분, 학교, 동네 자료처럼 늦게 오는 것은 집 목록이 다 올 때까지 조금 기다렸다가 한 번에 그린다. 길어도 1.6초만 기다린다.
-let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else rq()},n||natBusy()?200:0)}
+// 걸어서 몇 분, 학교, 동네 자료처럼 늦게 오는 것은 집 목록이 다 올 때까지 조금 기다렸다가 한 번에 그린다. 길어도 1.6초만 기다린다. 집이 없는 화면(데이트, 피드, 마이)은 다시 그리지 않고 셈만 해 둔다.
+let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else if($('sheet')?.open||document.querySelector('dialog[open]')||tab==='apt'&&!onDate())rq();else{akDrop();classSoon(()=>{},null,true)}},n||natBusy()?200:0)}
 // 손가락으로 밀고 있거나 막 멈춘 동안에는 화면을 다시 그리지 않는다. 멈춘 다음에 그린다. 길어도 4초 안에는 그린다.
 let mvAt=0,mvDown=false;for(const n of ['touchstart','touchmove'])addEventListener(n,()=>{mvDown=true;if(n==='touchmove')mvAt=Date.now()},{passive:true,capture:true});for(const n of ['touchend','touchcancel'])addEventListener(n,()=>{mvDown=false},{passive:true,capture:true});addEventListener('scroll',()=>{mvAt=Date.now()},{passive:true,capture:true});
 const hcMoving=window.hcMoving=()=>Date.now()-mvAt<220||mvDown&&Date.now()-mvAt<1500;
