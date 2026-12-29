@@ -13,12 +13,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.774 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.775 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.774\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.775\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.774'"));
+  A.ok(pc.includes("const BUILD='v105.775'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {
@@ -106,12 +106,12 @@ test('마이: 기록하기는 기록 탭 빈 화면에 하나만 — 마이의 �
   A.ok(mine.includes("L.length?'<button type=\"button\" class=\"myAll\" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':''"), '기록이 있을 때만 사진과 함께 기록');
 });
 
-test('마이: 바로 가기 여섯 곳에 이름 아래 한 줄 풀이', () => {
+test('마이: 바로 가기 여섯 곳에 그림과 이름만, 풀이는 읽어 주는 이름으로', () => {
   const L = new Function('return ' + /const shortcuts=(\[.*?\]);/.exec(html)[1])();
   A.deepEqual(L.map(x => x[2]), ['day', 'mid', 'calendar', 'route', 'guide', 'ben'], '차례 그대로');
   A.deepEqual(L.map(x => x[1]), ['하루 코스', '중간 동네', '달력', '방문 순서', '계약 준비', '혜택'], '이름 그대로');
   A.ok(L.every(x => typeof x[3] === 'string' && x[3].length >= 4 && x[3].length <= 9), '짧은 한 줄: ' + L.map(x => x[3]).join(' / '));
-  A.ok(pc.includes("shortcuts.map(([ic,t,id,sub])=>'<button type=\"button\" data-hub=\"'+id+'\">'+hubIcon(ic)+'<span>'+t+'</span><small>'+sub+'</small></button>')"));
+  A.ok(pc.includes('aria-label="\'+t+\', \'+sub+\'">\'+hubIcon(ic)+\'<span>\'+t+\'</span></button>'), '풀이는 읽어 주는 이름으로(105.775 글 줄이기)');
   const css = cut(html, '<style id="gaboni-753">', '</style>');
   A.ok(css.includes('html[data-design] body #p-us #usv .myQuick button small:not(#_):not(#__):not(#___):not(#____){display:block;font-size:13px!important'), '풀이 글자 13px');
   A.ok(css.includes('height:auto!important;min-height:76px!important'), '한 줄이 늘어도 잘리지 않게');
