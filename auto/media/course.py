@@ -57,7 +57,8 @@ def fresh(d,now):return bool(d.get('asOf')) and not d.get('left') and (now.date(
 
 def merge(d,L,got,at,now):
     """끊겨서 못 물은 코스는 left에 적고, 다음 번에 그것만 이어서 묻는다. 그동안은 앞의 코스를 그대로 둔다."""
-    R={x['contentid']:course(x,p,at) for x,p in got if p is not None};left=sorted(int(x['contentid']) for x in L if x['contentid'] not in R)
+    R={x['contentid']:course(x,p,at) for x,p in got if p is not None};ask_=set(d['left']) if d.get('left') else None
+    left=sorted(int(x['contentid']) for x in L if x['contentid'] not in R and (ask_ is None or int(x['contentid']) in ask_))
     now_={int(x['contentid']) for x in L};keep=[c for c in d.get('list',[]) if c[0] in now_ and str(c[0]) not in R]
     rows=sorted(keep+[r for r in R.values() if isinstance(r,list)])
     return dict(asOf=now.date().isoformat(),source='한국관광공사 국문 관광정보 서비스 여행코스',license='이용허락범위 제한 없음',url='https://www.data.go.kr/data/15101578/openapi.do',left=left,list=rows),Counter(r for r in R.values() if isinstance(r,str))
