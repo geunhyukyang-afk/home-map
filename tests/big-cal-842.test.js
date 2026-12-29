@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
-const draw=(o={})=>{const el={innerHTML:''},T=[],pic={id:'r1',pics:['a']},x={$:i=>i==='p-cal'?el:null,tab:o.tab||'cal',planToday:()=>'2026-12-29',CALMONTH:o.month||'2026-12',CALSEL:o.sel||'2026-12-29',CALCAT:'all',CALYEAR:o.year||0,CALLIST:[],
+const draw=(o={})=>{const el={innerHTML:''},T=[],pic={id:'r1',pics:['a']},x={$:i=>i==='p-cal'?el:null,tab:o.tab||'cal',NAT:{},planToday:()=>'2026-12-29',CALMONTH:o.month||'2026-12',CALSEL:o.sel||'2026-12-29',CALCAT:'all',CALYEAR:o.year||0,CALLIST:[],
   calTabItems:()=>[{day:'2026-12-29',kind:'rec',type:'기록',title:'같이 걸은 날',id:'r1',place:'서울숲',g:'date'},{day:'2026-12-29',kind:'plan',type:'약속',title:'저녁',time:'19:00',place:'성수',g:'date'},{day:'2027-01-02',kind:'plan',type:'약속',title:'해돋이',g:'date'}],
   RH:{undated:()=>false,picsOf:c=>c.pics,kstDate:()=>'2026-12-29'},rhOf:()=>[pic,{id:'r2',pics:['b']}],rhRec:id=>id==='r1'?pic:null,likeN:()=>1,BIGHEART:'[하트]',dShot:()=>'[사진]',rhTitle:()=>'다른 기록',WD:'일월화수목금토',P:d=>new Date(d+'T00:00:00'),ourW:()=>'우리',esc:t=>String(t),calTCls:()=>'cT0',calTLab:t=>t,calPickHTML:()=>'[고르는 판]',bigTitle:(...a)=>T.push(a)};
   vm.runInNewContext(cut('function renderCal(){',"document.addEventListener('click'")+';renderCal()',x);return [el.innerHTML,T]};

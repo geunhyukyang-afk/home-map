@@ -155,7 +155,7 @@ async function applyMore(){
  }
  if(!add)return;
  const d=new Date(at+9*36e5);APPLYAT=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+d.getUTCHours()+'시';
- const all=$('all');if(all)all.__lh=null;if(tab==='week'||tab==='all'){const y=scrollY;render();scrollTo(0,y)}
+ const all=$('all');if(all)all.__lh=null;if(tab==='week'||tab==='all'){const y=scrollY;render();scrollTo(0,y)}else if(tab==='cal')renderCal()
 }
 setTimeout(applyMore,1200);
 // ── 소득 자격 (2026 적용 도시근로자 월평균소득, 마이홈포털: 1인 100% 381.3만, 2인 100% 586.6만) ──
@@ -662,7 +662,7 @@ const monthNear=(L,mine)=>{
 // 주택형 가운데 가장 싼 것 하나의 값과 넓이. 값은 그 주택형의 가장 비싼 층 분양가다. 임대와 분양가 미정은 없다.
 const apLow=x=>x.cat==='임대'?null:(x.price||[]).map(p=>({P:eok(p[1]),ar:p[2]?.[0]||area(p[0])})).filter(p=>p.P).sort((a,b)=>a.P-b.P).map((p,i,L)=>({...p,more:L.length>1}))[0]||null;
 const monthRow=e=>{
- const low=apLow(e.x),ok=noticeFits(e.x),fit=ok&&downSure(e.x),tag=fit?fitOwn(e.x)?null:['예산 내',e.open?'on':'']:ok&&(APW.fit||monthScope()==='fit')?['확인 필요','']:e.open&&!low?['오늘 접수','on']:null;
+ const low=apLow(e.x),ok=noticeFits(e.x),fit=ok&&downSure(e.x),tag=fit?fitOwn(e.x)?null:['예산 내',e.open?'on':'']:ok&&(APW.fit||monthScope()==='fit')?['확인 필요','']:ok===false?['예산 넘음','']:e.open&&!low?['오늘 접수','on']:null;
  return `<button type="button" class="mcRow" data-open="${esc(e.x.id)}"><span class="mcBody"><b>${esc(e.x.t)}</b><small>${esc(e.lab)}${e.till?' · '+P(e.till).getDate()+'일까지':''} · ${esc(e.x.reg)}</small></span>${low?`<span class="mcPay"><b>${kr(low.P)}${low.more?'부터':''}</b><small>${tag?`<i>${tag[0]}</i>`:''}${low.ar?(tag?' · ':'')+'전용 '+arT(low.ar):''}</small></span>`:tag?`<em class="${tag[1]}">${tag[0]}</em>`:''}</button>`
 };
 // 날짜는 같은 모양으로 적고, '오늘'은 그날 묶음 머리에 한 번만 붙인다.
@@ -676,10 +676,12 @@ const rentNone=()=>{
  const L=D.filter(x=>x.cat==='임대'&&apWhere(x)),n=L.filter(x=>!dated(x)).length;
  return L.some(actionable)?'이달에 새로 신청할 임대 공고는 없어요':'지금 새로 신청할 임대 공고는 없어요'+(n?'<br>접수일 확인이 필요한 공고는 '+n+'건이에요':'')
 };
+// 다가오는 일정은 이달과 다음 달을 이어 본다. 월말에 이달 것만 보면 며칠 뒤 접수가 보이지 않는다.
+const monthAll=()=>MONTHAT?monthEvents(monthKey(MONTHAT)):[...monthEvents(monthKey(0)),...monthEvents(monthKey(1))];
 function monthHTML(){
  return batch(()=>{
-  const all=monthEvents(monthKey(MONTHAT)).filter(e=>apIs(e.x)),L=monthNear(all,monthMine()),n=3,near=all.filter(e=>apNear(e.x)!==false),out=!L.length&&!rentPick()&&apPlace()&&!near.some(e=>e.enter)?monthNear(all,x=>!outC(x)&&!(APW.fit&&noticeFits(x)===false)).slice(0,n):[];
-  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}${APW.fit&&PRO&&knowsCash()&&!guessOn()&&ownAsk()&&L.length?' <small>집이 없을 때 계산</small>':''}</h3></div>${L.some(e=>apLow(e.x))||out.some(e=>apLow(e.x))?'<small class="mcSrc">주택형별 최고 분양가 · 청약홈'+(APPLYAT?' '+APPLYAT:'')+'</small>':''}${L.length?mcDays(L.slice(0,n)):`<p>${rentPick()?rentNone():out.length?esc(apPlace())+'에는 접수할 청약이 없어요':all.length?'조건에 맞는 일정 없음':'아직 나온 일정이 없어요'}</p>`+(out.length?'<h4 class="mcOut">다른 지역</h4>'+mcDays(out):'')}${all.length?`<button type="button" class="mcAll" data-month-all>${near.length&&apPlace()?esc(apPlace())+' ':''}${near.length&&!near.some(e=>e.enter)?'발표와 계약 일정':'일정'} ${(near.length||all.length)}건 모두 보기</button>`:''}</section>`
+  const all=monthAll().filter(e=>apIs(e.x)),L=monthNear(all,monthMine()),n=3,near=all.filter(e=>apNear(e.x)!==false),over=L.length||rentPick()?[]:monthNear(all,x=>!outC(x)&&apNear(x)!==false).slice(0,n),out=!L.length&&!rentPick()&&apPlace()&&!near.some(e=>e.enter)?monthNear(all,x=>!outC(x)&&!(APW.fit&&noticeFits(x)===false)).slice(0,n):[];
+  return `<section class="mcBox" aria-labelledby="mcTitle"><div class="mcHead"><h3 id="mcTitle">${monthTitle(MONTHAT)}${APW.fit&&PRO&&knowsCash()&&!guessOn()&&ownAsk()&&L.length?' <small>집이 없을 때 계산</small>':''}</h3></div>${L.some(e=>apLow(e.x))||[...over,...out].some(e=>apLow(e.x))?'<small class="mcSrc">주택형별 최고 분양가 · 청약홈'+(APPLYAT?' '+APPLYAT:'')+'</small>':''}${L.length?mcDays(L.slice(0,n)):over.length?'<p>예산에 맞는 일정은 아직 없어요</p>'+mcDays(over):`<p>${rentPick()?rentNone():out.length?esc(apPlace())+'에는 접수할 청약이 없어요':all.length?'조건에 맞는 일정 없음':'아직 나온 일정이 없어요'}</p>`+(out.length?'<h4 class="mcOut">다른 지역</h4>'+mcDays(out):'')}${all.length?`<button type="button" class="mcAll" data-month-all>${near.length&&apPlace()?esc(apPlace())+' ':''}${near.length&&!near.some(e=>e.enter)?'발표와 계약 일정':'일정'} ${(near.length||all.length)}건 모두 보기</button>`:''}</section>`
  })
 }
 // 모두 보기의 갈래. 지역이나 돈을 모르면 그 갈래는 내지 않는다.
@@ -687,7 +689,7 @@ const monthScopes=()=>[...(NAT&&apPlace()?[['area',apPlace()]]:[]),...(PRO&&know
 const monthScope=()=>{const S=monthScopes();return S.some(([k])=>k===MONTHSC)?MONTHSC:S[0][0]==='area'?'area':'all'};
 function monthPage(){
  return batch(()=>{
-  const all=monthEvents(monthKey(MONTHAT)).filter(e=>apIs(e.x)),S=monthScopes(),sc=monthScope(),L=sc==='area'?all.filter(e=>noticeNear(e.x)!==false||monthMark(e.x)):sc==='fit'?all.filter(e=>noticeFits(e.x)&&apNear(e.x)!==false):all;let day='';
+  const all=monthAll().filter(e=>apIs(e.x)),S=monthScopes(),sc=monthScope(),L=sc==='area'?all.filter(e=>noticeNear(e.x)!==false||monthMark(e.x)):sc==='fit'?all.filter(e=>noticeFits(e.x)&&apNear(e.x)!==false):all;let day='';
   return `<header><button type="button" aria-label="뒤로" data-month-close>${hubIcon('back')}</button><h2 id="mcPageTitle">${monthTitle(MONTHAT)}</h2></header><main class="mcPage"><div class="mcMonths">${monthNav()}</div>${S.length>1?`<div class="calSeg" role="group" aria-label="보여 줄 일정">${S.map(([v,t])=>`<button type="button" data-month-scope="${v}" aria-pressed="${sc===v}">${t}</button>`).join('')}</div>`:''}${mcDays(L)||'<p>이달에 남은 일정이 없어요</p>'}<details class="srcMore"><summary>자료 안내</summary><p class="nt">접수 시작과 마감, 당첨 발표, 계약 날짜예요. ${APPLYAT?'분양은 청약홈 '+APPLYAT+' 기준이고, ':''}공공임대는 서울, 경기, 인천 공고예요. 예산 내는 분양가가 나온 공고만 세요. 정정될 수 있으니 신청 전에 공고문에서 날짜와 시간을 확인하세요.</p></details></main>`
  })
 }
@@ -2976,6 +2978,26 @@ function calBenefits(){
  // 알림창에서 관심 있다고 한 혜택의 여는 날과 마감 날
  try{const I=nwSt().i||{};for(const x0 of [...News.ITEMS,...nwMore()]){const x=News.own(x0,nwPerson(nwW()),planToday());if(I[x.id]?.w!=='y'||I[x.id].done||x.gone||x.id==='pension'||x.id==='hometown')continue;for(const [day,t] of [[x.open,'신청 시작'],[News.dueOf(x,planToday()),'신청 마감']])if(day&&day>=planToday())out.push({day,kind:'ben',type:'혜택',title:x.n,time:'',place:t,id:x.id,nw:1})}}catch(e){}
  return out}
+// 표시하지 않은 청약도 나에게 맞으면 접수 날을 캘린더에 넣는다. 사는 곳(또는 고른 지역) 근처는 모두, 같은 시도는 예산을 넘지 않는 것만이다.
+// 사는 곳을 모르면 전국 접수를 지역 이름과 함께 넣는다. 관심 없다고 했거나 자격과 출근 조건에서 벗어난 공고는 뺀다.
+function calNear(){
+ if(!NAT)return null;const W=[...natWant()],L=W.length?W:areaNear('home').length?areaNear('home'):areaNear('work');
+ return L.length?{near:new Set(L),sd:new Set(L.map(c=>String(c).slice(0,2)))}:null
+}
+function calApply(){
+ const N=calNear(),out=[],ok=new Map(),I=nwSt().i||{};
+ const see=x=>{
+  if(calPicked(x.id)||I['a-'+x.id]?.w==='n'||I['a-'+x.id]?.done||me&&mk(me,x.id).i==='no'||outC(x))return null;
+  const fit=noticeFits(x);if(!N)return {fit};
+  const C=pickCodes(x);if(C.some(c=>N.near.has(c)))return {fit};
+  return fit!==false&&C.some(c=>N.sd.has(String(c).slice(0,2)))?{fit}:null
+ };
+ batch(()=>{for(let n=0,m=monthLast();n<=m;n++)for(const e of monthEvents(monthKey(n))){
+  if(!e.enter)continue;if(!ok.has(e.x.id))ok.set(e.x.id,see(e.x));const v=ok.get(e.x.id);if(!v)continue;
+  out.push({day:e.day,kind:'notice',type:'청약',title:e.x.t,time:'',place:e.lab+' · '+e.x.reg+(v.fit===false?' · 예산 넘음':''),id:e.x.id,auto:1})
+ }});
+ return out
+}
 function calTabItems(){
  const out=[];const add=(day,o)=>{if(!day)return;out.push({...o,day,g:(o.kind==='ben')?'ben':((o.kind==='notice'||['임장','계약','청약'].includes(o.type))?'house':'date')})};
  try{for(const x of dealDays())add(x.day,{kind:'deal',type:'계약',title:x.title,time:'',place:x.home||'',dkind:x.kind})}catch(e){}
@@ -2983,6 +3005,7 @@ function calTabItems(){
  try{const I=nwSt().i||{};for(const x of nwEvents())if(I[x.id]?.w==='y'&&!I[x.id].done){const {a,b}=x.steps[0],o={kind:'ev',type:'기타',title:x.n,time:'',id:x.id,nw:1};add(a,{...o,place:a===b?x.vt:x.vt+' 시작'});if(b!==a)add(b,{...o,place:x.vt+' 마지막 날'})}}catch(e){}
  try{if(planReady)for(const row of planRows){if(!window.hcCalendarMember?.(row.owner))continue;add(row.item.day,{kind:'plan',type:row.item.type,title:row.item.title,time:row.item.time||'',place:row.item.place||'',mine:!!row.mine,row})}}catch(e){}
  try{for(const x of D){if(!calPicked(x.id))continue;for(const [k,a,b] of x.s||[]){if(k==='공고')continue;const span=b&&a!==b;add(a,{kind:'notice',type:'청약',title:x.t,time:x.eventTimes?.[span?k+' 시작':k]||'',place:span?k+' 시작':k,id:x.id});if(span)add(b,{kind:'notice',type:'청약',title:x.t,time:x.eventTimes?.[k+' 마감']||'',place:k+' 마감',id:x.id})}}}catch(e){}
+ try{for(const it of calApply())add(it.day,it)}catch(e){}
  for(const it of calBenefits())add(it.day,it);
  return out
 }
@@ -3012,7 +3035,7 @@ function calGo(it){
  if(it.kind==='ben'){MYT='info';tab='us';store.set('hc-tab','us');OPEN.add('mi-all');OPEN.add('my-ben');render();requestAnimationFrame(()=>{const h=$('benEntry');if(h){h.open=true;h.scrollIntoView({block:'start'})}});return}
 }
 // 연도와 월을 바로 고르는 판. 기록이나 일정이 있는 달에는 점을 찍는다. 고르면 그달의 첫 기록 날을 연다.
-let CALYEAR=0;
+let CALYEAR=0,CALNAT=false;
 const calYears=L=>{const now=+planToday().slice(0,4),Y=L.map(d=>+d.slice(0,4)).filter(y=>y>1900&&y<now+30),a=Math.min(now-5,...Y),b=Math.max(now+5,...Y,CALYEAR||now);return Array.from({length:b-a+1},(_,i)=>a+i)};
 const calPickHTML=(days,cur)=>{const has=new Set(days.map(d=>d.slice(0,7))),yr=new Set(days.map(d=>d.slice(0,4)));
  return '<div class="cPick"><div class="cYears" role="group" aria-label="연도">'+calYears(days).map(y=>'<button type="button" data-calyear="'+y+'" aria-pressed="'+(y===CALYEAR)+'"'+(yr.has(String(y))?' class="has"':'')+'>'+y+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+CALYEAR+'년의 달">'+Array.from({length:12},(_,i)=>{const k=CALYEAR+'-'+String(i+1).padStart(2,'0');return '<button type="button" data-calto="'+k+'" aria-pressed="'+(k===cur)+'"'+(has.has(k)?' class="has" aria-label="'+(i+1)+'월, 기록이나 일정 있음"':'')+'>'+(i+1)+'월</button>'}).join('')+'</div></div>'};
@@ -3020,6 +3043,8 @@ const calDays=()=>[...calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT).ma
 const calYearSee=()=>{const b=document.querySelector('#p-cal .cYears [aria-pressed=true]'),r=b?.parentElement;if(r)r.scrollLeft=b.offsetLeft-r.clientWidth/2+b.offsetWidth/2};
 function renderCal(){
  const el=$('p-cal');if(!el)return;
+ // 가까운 청약을 고르려면 지역 자료가 있어야 한다. 한 번만 받아 다시 그린다.
+ if(!NAT&&tab==='cal'&&!CALNAT){CALNAT=true;natInit().then(ok=>ok&&tab==='cal'&&renderCal()).catch(()=>{})}
  const today=planToday();if(!CALMONTH||!/^\d{4}-\d{2}$/.test(CALMONTH))CALMONTH=today.slice(0,7);
  if(!CALSEL||CALSEL.slice(0,7)!==CALMONTH){const nd=new Date(+CALMONTH.slice(0,4),+CALMONTH.slice(5,7),0).getDate();CALSEL=CALMONTH+'-'+String(CALMONTH===today.slice(0,7)?today.slice(8):Math.min(1,nd)).padStart(2,'0')}
  const all=calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT),byDay=new Map();
@@ -3037,7 +3062,7 @@ function renderCal(){
  const dt=P(CALSEL),sub=(...L)=>(t=>t?'<small>'+esc(t)+'</small>':'')(L.filter(Boolean).join(' · ')),recs=new Set(list.filter(it=>it.kind==='rec').map(it=>it.id)),more=showPic?(shots.get(CALSEL)||[]).filter(c=>!recs.has(c.id)):[],now=y===+today.slice(0,4);
  if(tab==='cal'){bigTitle((now?'':y+'년 ')+m+'월','data-calpick','연도와 월 고르기','data-caladd','일정 추가');$('bigT')?.setAttribute('aria-expanded',!!CALYEAR)}
  // 사진을 남긴 기록은 사진과 함께 보이고, 누르면 바로 그 기록이 열린다.
- const row=(it,i)=>{const c=it.kind==='rec'&&rhRec(it.id),ph=c&&RH.picsOf(c).length;return '<button type="button" class="cIt'+(ph?' pic':'')+'" '+(ph?'data-rhopen="'+esc(it.id)+'"':'data-calit="'+i+'"')+'>'+(ph?dShot(c):'')+'<span class="cTxt"><b>'+esc(it.title)+'</b>'+sub(it.kind==='rec'?'':calTLab(it.type),it.time||(it.kind==='rec'?'':'종일'),it.place)+'</span>'+(ph&&likeN(c)?BIGHEART:'')+'</button>'};
+ const row=(it,i)=>{const c=it.kind==='rec'&&rhRec(it.id),ph=c&&RH.picsOf(c).length;return '<button type="button" class="cIt'+(ph?' pic':'')+'" '+(ph?'data-rhopen="'+esc(it.id)+'"':'data-calit="'+i+'"')+'>'+(ph?dShot(c):'')+'<span class="cTxt"><b>'+esc(it.title)+'</b>'+sub(it.kind==='rec'?'':calTLab(it.type),it.time||(it.kind==='notice'||it.kind==='rec'?'':'종일'),it.place)+'</span>'+(ph&&likeN(c)?BIGHEART:'')+'</button>'};
  el.innerHTML='<div class="cHead"><h2>'+ourW()+' 캘린더</h2></div>'+
   '<div class="cChips" role="group" aria-label="분류">'+[['all','전체'],['date','데이트'],['house','부동산'],['ben','혜택']].map(([k,t])=>chip(k,t)).join('')+'</div>'+
   '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><button type="button" class="cYm" data-calpick aria-expanded="'+!!CALYEAR+'" aria-label="'+y+'년 '+m+'월, 연도와 월 고르기"><b>'+y+'년 '+m+'월</b><i aria-hidden="true"></i></button><button type="button" data-calmon="1" aria-label="다음 달">›</button></div>'+
@@ -5280,7 +5305,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.896';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.897';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
