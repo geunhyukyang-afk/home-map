@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.867';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.868';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17879,7 +17879,7 @@ const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+(dbWon()/1e4).toLocale
 function dPmHTML(){
  if(dView()!=='date'||!window.DateBudget)return '';const m=dMeet(),w=dbWhen(),h=dHere(),s=dSpot(),sky=dSky(),r=pmRow(),L=pmLinked(),at=h.src==='area'?(s?.m?s.n:h.name):h.src==='geo'?'내 위치 근처':'';
  const next=r&&!pmSame(r)&&r.id!==m?.p?'<button type="button" class="pmN" data-pmuse><span><small>'+(r.item.day===planToday()?'오늘':'다음')+' 약속</small><b>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</b></span><em>이 약속으로 보기</em></button>':'';
- return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 만날까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start)+'로 짜 뒀어요',sky?.line,pmWays()].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
+ return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 만날까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start),dN()+'명',sky?.line].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
 }
 // 창 안: 날짜, 시각, 만날 곳은 바로 보이고 나머지는 접어 둔다. 적는 동안에는 칸을 다시 그리지 않는다.
 // 날짜 칸을 누르면 그 자리에서 펴지는 한 달 달력. 지난날은 고를 수 없다. PMYM: 펴 둔 달, 접으면 ''.
@@ -18136,6 +18136,12 @@ function bigMy(){
  const n=myNm(),p=window.hcLinked?.()?String(window.hcPeer?.()?.name||'').trim():'';
  bigTitle(p?bigWith(n||'나',p):window.hcGuest?.()?'내 기록':n||String(window.acctMask?.()||'내 계정'),'data-bigno','마이')
 }
+// 작은 설명은 접어 두고, 설명 단추를 누르면 그 화면의 것이 모두 보인다. 바닥의 안내도 두 가지만 두고 나머지는 더 보기로 편다.
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-say],[data-ftmore]');if(!b)return;
+ const on='say' in b.dataset?document.body.classList.toggle('say'):b.closest('.ftr').classList.toggle('all');
+ b.setAttribute('aria-expanded',on);if('ftmore' in b.dataset)b.textContent=on?'접기':'더 보기'
+});
 document.addEventListener('click',e=>{
  const k=e.target.closest?.('[data-bigto]')?.dataset.bigto;if(!k)return;
  // 이 누름이 다 끝난 뒤에 원래 단추를 누른다. 화면이 바뀌면서 이 단추의 이름표가 데이트 것으로 돌아오면, 같은 누름이 데이트 찾기까지 열기 때문이다.
@@ -20030,7 +20036,8 @@ function render(){if(!NAVR&&!MERGED)akDrop();browseTrail.sync();logoTurn();condP
   const SWS={week:[['week','이번 주'],['all','전체 공고']],us:[['us','사진'],['plan','계획'],['calc','계산기']]}[tab==='ben'?'':GRP[tab]];
   for(const t of ['week','all','us','calc','plan']){const o=$('p-'+t).querySelector(':scope>.sw2');if(o)o.remove()}
   for(const f of ({week:[renderWeek,renderRec],all:[renderAll],us:[renderUs],calc:[renderCalc],plan:[renderPlan],apt:[renderApt],ben:[renderBen],cal:[renderCal]}[tab]||[renderWeek,renderRec,renderAll,renderUs,renderCalc,renderPlan,renderApt,renderBen,renderCal])){try{f()}catch(e){console.error(e)}}
-  if(SWS)$('p-'+tab).insertAdjacentHTML('afterbegin',`<div class="sw2" role="group">${SWS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>`);if($('sheet').open&&cur!=='__support')(cur==='__sync'?renderSync():String(cur).startsWith('apt:')?aSheet():renderSheet());
+  document.body.classList.remove('say');
+  if(SWS)$('p-'+tab).insertAdjacentHTML('afterbegin',`<div class="sw2" role="group">${SWS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}${tab==='plan'||tab==='calc'?'<button type="button" class="bigSay" data-say aria-expanded="false">설명</button>':''}</div>`);if($('sheet').open&&cur!=='__support')(cur==='__sync'?renderSync():String(cur).startsWith('apt:')?aSheet():renderSheet());
   document.querySelector('main>.estSeg')?.remove();if(tab==='week'||tab==='all')$('coach').insertAdjacentHTML('beforebegin',estSeg(1));
   window.hcMark?.();for(const f of XAFTER){try{f(tab)}catch(e){console.error(e)}}
   navMark();
