@@ -5244,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.836';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.837';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15802,6 +15802,8 @@ document.addEventListener('click',e=>{
  b.outerHTML=vsButton(a);refreshLoanCandidates()
 });
 
+// 한 곳도 걸리는 시간을 모르면 집마다 "확인 안 됨"을 되풀이하지 않고 한 줄만 적는다.
+const commutesKnown=A=>A.some(a=>goers().some(w=>aCm(a,w)?.car!=null));
 function compareCommutes(a,col){
  const times=goers().map(w=>{
   const minutes=aCm(a,w)?.car;
@@ -15891,7 +15893,7 @@ function vsView(L){
      if(!choice)return `<button class="vsi" data-vs="${esc(a.id)}" aria-pressed="true"><span class="ck">✓</span><b>${esc(a.n)}</b><small>면적 확인 필요</small></button>`;
      a=choice;c=aClass(a)
     }return `<button class="vsi" data-vs="${a.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span><span><b>${esc(a.n)}${tyTag(a)}<span class="heartSlot">${heartLabel(a.id)}</span>${rk.get(a.id)<=10?` <u class="vr">추천 ${rk.get(a.id)}위</u>`:''}</b><small>${esc((a.rg||'').split(' ').slice(0,3).join(' '))} · ${size(a).replace(/(전용|약) /g,'$1\u00a0')}${a.yr?' · '+a.yr+'년':''}</small></span><em>${c.P>0?kr(c.P):'확인 안 됨'}<small>${parseEok(AAP[priceSlot(a)])?'직접 입력':c.P>0?'실거래 기준':''}</small></em></button>`}).join('')||'<p class="empty">찾는 단지가 없어요</p>'}</div></details>`}
-  ${pending?'':A.length<2?(A.length?'<p class="off" style="margin:10px 2px">한 곳 더 고르면 비교가 나와요</p>':''):`<h3 class="h3b">${goers().length>1?'두 사람 출근길':'출근길'}</h3>${goers().some(seenPoint)?`<p class="nt" style="margin:-4px 0 8px">각자 설정한 도착 시각 기준 · 카카오 미래 예측</p>
+  ${pending?'':A.length<2?(A.length?'<p class="off" style="margin:10px 2px">한 곳 더 고르면 비교가 나와요</p>':''):`<h3 class="h3b">${goers().length>1?'두 사람 출근길':'출근길'}</h3>${goers().some(seenPoint)?!commutesKnown(A)?'<p class="nt">아직 걸리는 시간을 확인한 집이 없어요. 집을 열고 "이동 시간 보기"를 누르면 여기서도 비교돼요.</p>':`<p class="nt" style="margin:-4px 0 8px">각자 설정한 도착 시각 기준 · 카카오 미래 예측</p>
   <div class="vwy">${A.map((a,k)=>compareCommutes(a,C[k])).join('')}</div>`:'<button type="button" class="goRide" data-myed="s1">직장 입력하고 출근 시간 비교하기</button>'}
   ${window.X_overlay?window.X_overlay(A,C):''}
   ${A.some(a=>hist.get(a).previous)?`<h3 class="h3b">전년 같은 달과 비교</h3><p class="nt" style="margin:-4px 0 8px">단지마다 적힌 면적 기준 · 지난 실거래가예요 · 현재 호가는 확인하지 못했어요</p>
