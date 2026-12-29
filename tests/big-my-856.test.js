@@ -10,12 +10,16 @@ test('두 사람 이름은 받침에 맞춰 과와 와를 고른다',()=>{
 test('혼자이거나 로그인 전이면 내 이름이나 내 기록이 나온다',()=>{
   A.equal(run({me:'근혁'}).t[0],'근혁');A.equal(run({guest:1}).t[0],'내 기록');A.equal(run({mask:'ge**'}).t[0],'ge**');A.equal(run().t[0],'내 계정');A.equal(run().t[1],'data-bigno');
 });
-test('마이, 계획, 계산기에서만 켜지고 톱니는 로그인한 사람에게만 보인다',()=>{
-  for(const tab of ['us','plan','calc']){const r=run({tab});A.equal(r.big,'us');A.equal(r.g.hidden,false)}
-  A.equal(run({guest:1}).g.hidden,true);const a=run({tab:'apt'});A.equal(a.big,'');A.equal(a.g.hidden,true);A.equal(a.t,undefined);
-  A.match(h,/id="bigG"[^>]*data-hub="setting"/);
+test('마이, 계획, 계산기에서만 켜진다',()=>{
+  for(const tab of ['us','plan','calc'])A.equal(run({tab}).big,'us');const a=run({tab:'apt'});A.equal(a.big,'');A.equal(a.t,undefined);
 });
-test('사진 옆에서 감춘 톱니와 로그인은 맨 위 줄에 있고, 원래 단추도 지우지 않는다',()=>{
-  const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');for(const k of ['myGear','guestGo','myStat()','myFaces(pn)','myMine()','ourDates.mine()','myQuick'])A.ok(hub.includes(k),k);
+test('있던 단추는 모두 그대로 있다: 내 정보, 함께 쓰기, 기념일, 찜, 저장 폴더, 바로 가기, 계획, 계산기',()=>{
+  const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');for(const k of ['myStat()','myFaces(pn)','myMine()','ourDates.mine()','myQuick','data-hub="setting"','data-mnu="cplm"','data-ancard','data-dates','myLoves()','mySv()','data-svs',"['date','계획','plan']","['calc','계산기','calc']"])A.ok(hub.includes(k),k);
   A.ok(css.includes('body[data-big="us"] #mnlogin:not([hidden]){display:block!important}'));
 });
+test('사진은 열여덟 장씩 이어 붙이고, 끝나면 더 보기가 사라진다',()=>{
+  const C=Array.from({length:40},(_,i)=>({id:'r'+i,p:i%2?['a','b']:['a']})),mk=(L,n)=>new Function('rhOf','RH','esc','rhTitle','dShot','FPI','MYN',cut('const myPicRows=','// 위에는 늘 세 자리를')+'return {h:myMine(),rest:myTiles(myPicRows().slice(18,36)),end:myEnd(myPicRows())}')(()=>L,{picsOf:c=>c.p},x=>x,c=>c.id,()=>'',{plus:''},n);
+  const a=mk(C,18);A.equal((a.h.match(/data-rhopen/g)||[]).length,18);A.ok(a.h.includes('data-mymore'));A.ok(a.rest.startsWith('<button type="button" data-rhopen="r18"'));A.equal(mk(C,54).end,'');
+  A.ok(mk([...C,{id:'x',p:[]}],54).end.includes('기록 모두 보기'));A.ok(mk([],18).h.includes('아직 사진이 없어요')&&!mk([],18).h.includes('<button'));A.ok(mk([{id:'x',p:[]}],18).h.includes('사진과 함께 기록'));
+});
+test('다른 화면에서 내 정보로 뛰어오면 그 탭이 열린다',()=>{for(const k of ["MYT='info';for(const k of ['mi-all'","MYT='info';OPEN.add('my-rb')","if(it.kind==='ben'){MYT='info';","MYT='info';OPEN.add('own')"])A.ok(s.includes(k),k)});
