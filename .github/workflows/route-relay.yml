@@ -15,11 +15,14 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+      # 버스, 응급실, 약국(공공데이터포털)과 지하철(서울 열린데이터광장). 없으면 그 자료만 빠진다.
+      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      SEOUL_SUBWAY_KEY: ${{ secrets.SEOUL_SUBWAY_KEY }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: node --test worker/route/route.test.mjs
+      - run: node --test worker/route/route.test.mjs worker/route/live.test.mjs
       - name: 올리고 물어보기
         run: |
           set -euo pipefail
@@ -47,7 +50,7 @@ jobs:
             [ "$CODE" = 200 ] || { echo "::error::카카오가 $way 길찾기를 받아 주지 않음 ($CODE)"; exit 1; }
           done
           umask 077; S=$(mktemp); trap 'rm -f "$S"' EXIT
-          jq -n '{KAKAO_REST_KEY:env.KAKAO_REST_KEY}' > "$S"
+          jq -n '{KAKAO_REST_KEY:env.KAKAO_REST_KEY,DATA_GO_KR_KEY:env.DATA_GO_KR_KEY,SEOUL_SUBWAY_KEY:env.SEOUL_SUBWAY_KEY}|with_entries(select((.value//"")!=""))' > "$S"
           (cd worker/route && npx -y wrangler@4.176.2 deploy --secrets-file "$S")
           URL="https://izip-route.$SUB.workers.dev"
           for way in walk transit; do
@@ -57,5 +60,9 @@ jobs:
             done
             echo "$way $CODE $(jq -c '[.status,(.routes|length?),.route.properties.totalTime?]' /tmp/a.json 2>/dev/null || true)"
             [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
+          done
+          # 새 자료가 열려 있는지만 적는다. 신청 전이어도 멈추지 않는다.
+          for way in on cam 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.64933,127.23573' 'er?at=37.65,127.24' 'ph?at=37.65,127.24'; do
+            CODE=$(curl -sS -m 25 -o /tmp/l.json -w '%{http_code}' "$URL/$way" -H 'Origin: https://geunhyukyang-afk.github.io' || true); echo "$way $CODE $(head -c 260 /tmp/l.json 2>/dev/null)"; : > /tmp/l.json
           done
           echo "공개돼도 되는 주소: $URL"
