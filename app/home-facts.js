@@ -230,6 +230,24 @@ function storyHTML(a,b,n){
  return out.length?'<dl>'+out.map(([k,t])=>row(k,t)).join('')+'</dl>':'<p>확인 필요. '+(b.soon?'건축물대장을 아직 받는 중이에요.':'공공 자료에 이 건물의 기록이 없어요.')+'</p>'
 }
 
+// ── 살기 어때요 ──
+// 무엇이 가까워 무엇이 편한지 세 줄까지, 아쉬운 점은 한두 줄. 거리와 까닭은 접어 둔다. 뜻은 live.js가 정하고 여기서는 적기만 한다.
+function liveHTML(d){
+ const {a,b,n,v}=d,F=window.LiveFit;if(!F)return '';
+ const L=lines(n),st=window.X_stnReady?.()?window.X_walkOf?.(a):null,near=L.of('gs')[0],hill=window.X_climb?.(a),rough=a.spot===2,fac=b?.m?.fac||null,
+  s=F.sum({life:v?.life,noise:v?.noise,fac,stn:st?.[0]?.min||0,stnFar:!!st&&!st.length,slope:hill&&{steep:hill.t.startsWith('가파른')},school:L.walk?.es?.[0]?.min||0,big:near&&near.m<=F.LIM.large*50?near.name:''});
+ if(!s.known)return '<p>이 집 둘레의 자료가 아직 없어요.</p>';
+ const li=(x,c)=>'<li class="'+c+'"><i aria-hidden="true"></i><span>'+(c==='bad'?'<span class="srOnly">아쉬운 점: </span>':'')+esc(x.t)+'</span></li>';
+ const at=(k,t)=>{const x=L.of(k)[0];return x&&x.m<=FAR?esc(x.name)+' <span class="nb">'+far(x.m,rough)+'</span>':t+' 1.5km 안에 없음'},E=[],q=s.sound;
+ if(n?.ok)E.push(row('장보기',near&&near.m<=FAR?at('gs',''):at('m','마트')),row('병원, 약국',at('d','의원')+'<br>'+at('p','약국')),row('공원',at('k','공원')));
+ if(v?.life)E.push(row('먹거리','밥집 '+num(v.life[0])+'곳, 카페 '+num(v.life[1])+'곳','직선거리 300m 안이에요.'));
+ E.push(row('단지 시설',fac?esc([...new Set(fac)].filter(t=>t!=='기타').join(', ')):'<em>확인 안 됨</em>',fac?'관리사무소가 적은 목록이에요.':'공공 자료에 없어요. 집을 볼 때 물어보세요.'));
+ E.push(row('소리',!q?'<em>확인 안 됨</em>':q.why.length?q.why.map(w=>w.k==='비행기'?'활주로에서 '+w.t+'km, 비행기가 오르내리는 방향':/술집/.test(w.k)?w.k+' '+num(w.t)+'곳 (직선거리 150m 안)':w.k+' <span class="nb">'+far(w.t,rough)+'</span>').join('<br>'):'400m 안에 고속도로와 땅 위 철길이 없고, 큰길도 떨어져 있어요','소리를 잰 값이 아니라 거리로 한 짐작이에요. 같은 단지라도 길 쪽 동은 더 시끄러울 수 있으니 밤에 한 번 가 보세요.'),
+  row('층간소음','<em>확인 안 됨</em>','단지마다 잰 공식 자료가 없어요.'));
+ return '<ul class="lvL">'+s.good.map(x=>li(x,'good')).join('')+s.bad.map(x=>li(x,'bad')).join('')+'</ul>'+
+  fold(a,'live','왜 그런가요?','<dl>'+E.join('')+'</dl><p class="hfNote">가게 소상공인시장진흥공단 '+esc(String(d.I?.spots?.asOf||'').replace(/^(\d{4})0?(\d+)$/,'$1.$2'))+' · 병원과 약국 건강보험심사평가원 · 길과 철길 © OpenStreetMap 기여자</p>')
+}
+
 const OPEN=new Set();
 const fold=(a,k,t,html)=>'<details data-hf-fold="'+k+'"'+(OPEN.has(k)?' open':'')+'><summary>'+t+'</summary>'+html+'</details>';
 document.addEventListener('toggle',e=>{const k=e.target?.dataset?.hfFold;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
@@ -246,12 +264,12 @@ function sources(a,b,n,I){
 const DONE=new Map(),BUSY=new Map(),HOME=new Map(),keyOf=a=>window.X_factKey(a)+'/'+(a.ar||'')+'/'+(a.ll||'');
 // 역 자료는 앱이 켜질 때 따로 받는다. 5초까지만 기다린다.
 const stations=async()=>{for(let i=0;i<25&&!window.X_stnReady();i++)await new Promise(z=>setTimeout(z,200))};
-const wait='<p role="status">공공 자료에서 확인하고 있어요.</p>',PART={story:d=>storyHTML(d.a,d.b,d.n),building:d=>buildingHTML(d.a,d.b),around:d=>aroundHTML(d.a,d.n,d.b,d.I)+sources(d.a,d.b,d.n,d.I)};
+const wait='<p role="status">공공 자료에서 확인하고 있어요.</p>',PART={live:liveHTML,story:d=>storyHTML(d.a,d.b,d.n),building:d=>buildingHTML(d.a,d.b),around:d=>aroundHTML(d.a,d.n,d.b,d.I)+sources(d.a,d.b,d.n,d.I)};
 const paint=key=>document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML=PART[e.dataset.hf](DONE.get(key))});
 function fill(key){
  if(DONE.has(key)||BUSY.has(key))return;
  const a=HOME.get(key);
- BUSY.set(key,Promise.all([building(a),around(a),window.X_factJSON('index'),stations()]).then(([b,n,I])=>{DONE.set(key,{a,b,n,I});paint(key)})
+ BUSY.set(key,Promise.all([building(a),around(a),window.X_factJSON('index'),window.X_livedOf?.(a),stations()]).then(([b,n,I,v])=>{DONE.set(key,{a,b,n,I,v});paint(key)})
   .catch(()=>{document.querySelectorAll('[data-hf]').forEach(e=>{if(e.dataset.hfKey===key)e.innerHTML='<p role="status">자료를 받지 못했어요.</p><button type="button" data-hf-again>다시 받기</button>'})})
   .finally(()=>BUSY.delete(key)))
 }
@@ -273,6 +291,7 @@ window.X_renewOf=a=>{
  const z=townCodes(a,v.homes).map(c=>v.r[c]?.[a.jb]).filter(Boolean),built=Number(String(a.yr||'').slice(0,4));
  return z.length===1&&built&&built<=2005?z[0]:null
 };
+window.X_live=a=>window.LiveFit&&window.X_ridePoint(a?.ll)?box(a,'live','살기 어때요'):'';
 window.X_story=a=>box(a,'story',word(a)+' 이야기');
 window.X_houseBox=a=>box(a,'building','건물')+box(a,'around','주변');
 // 방문 코스가 역이 없는 집에서 출발점으로 쓸 가장 가까운 버스정류장(500m 안). 주변 자료를 아직 못 받았으면 받을 때까지 기다린다.
@@ -280,5 +299,5 @@ window.X_busNear=async a=>{
  const key=keyOf(a);if(!DONE.has(key)){HOME.set(key,a);fill(key);await BUSY.get(key)}
  const x=DONE.get(key)?.n?.got?.b?.[0];return x&&x.m<=NEAR?{name:x.name,ll:x.ll,m:x.m}:null
 };
-window.X_houseTest={counted,tilesOf,managedOf,namedOffice,townCodes,otherHome,facts,buildingHTML,aroundHTML,storyHTML,onFoot,far,webRow};
+window.X_houseTest={liveHTML,counted,tilesOf,managedOf,namedOffice,townCodes,otherHome,facts,buildingHTML,aroundHTML,storyHTML,onFoot,far,webRow};
 })();
