@@ -1247,6 +1247,8 @@ document.addEventListener('click',e=>{
 dlg.addEventListener('close',()=>{NBACK=null});
 window.X_dealHome=id=>{const a=DCUR?.id===id&&byId(id)?.a,u=a&&sizes(a).find(z=>z.ar===DCUR.ar);return u?{...a,ar:u.ar,tr:u.tr}:null};
 const SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data-k="sf-'+k+'"'+(window.X_OPEN?.has('sf-'+k)?' open':'')+'><summary>'+t+'</summary>'+h+'</details>':'';
+// 접힌 줄이 여럿이면 한 줄로 묶는다. 묶음을 펼치면 그 안의 줄이 하나씩 보인다.
+const SM=(k,t,h)=>h.trim()?SF(k,t,h).replace('class="shFold"','class="shMore"'):'';
 function dealHTML(id,ar){
   const h=byId(id);if(!h)return '';const a=h.a,S=sizes(a),u=S.find(z=>z.ar===+ar);
   if(!u)return '';
@@ -1261,25 +1263,24 @@ function dealHTML(id,ar){
   </div>`:'<p class="nt">찜하면 월 상환액과 출근길도 볼 수 있어요.</p>'}`,chips=sizeChips(id,S,u),cold=window.X_cold({...a,ar:u.ar,tr:u.tr});
   const rest=`  ${office?'<p class="nt">'+window.X_ofNote+'</p>':''}
   ${pick?'':cold}
-  ${SF('recwhy','추천한 까닭',window.X_recWhy({...a,ar:u.ar,tr:u.tr}))}
-  <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map((t,i)=>`<tr${i>=3&&rows.length>3?' class="trx"':''}><td>${day4(t[0])}${window.X_regTag(t)}</td><td>${fl(t[1])}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${rows.length>3?`<button type="button" class="amore" data-trall>${window.X_moreSay(a,u.ar,rows.length)}</button>`:''}${SF('floor','층별 실거래와 월별 거래 건수',`<section class="floorList" data-floors="${esc(id+'|'+u.ar)}">${window.X_floorsOf(id,u.ar)||window.X_floorList(a,u.ar,u.tr)}</section>
+  <table class="trt"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${rows.map((t,i)=>`<tr${i>=3&&rows.length>3?' class="trx"':''}><td>${day4(t[0])}${window.X_regTag(t)}</td><td>${fl(t[1])}${window.X_directTag(t)}</td><td>${t[2]===ends[0]?'<i class="mx">'+edge+'최고</i>':t[2]===ends[1]?'<i class="mn">'+edge+'최저</i>':''}<span class="nb">${kr(t[2])}원</span></td></tr>`).join('')}</tbody></table>${rows.length>3?`<button type="button" class="amore" data-trall>${window.X_moreSay(a,u.ar,rows.length)}</button>`:''}${SM('dealmore','실거래 더 보기',`${SF('recwhy','추천한 까닭',window.X_recWhy({...a,ar:u.ar,tr:u.tr}))}${SF('floor','층별 실거래와 월별 거래 건수',`<section class="floorList" data-floors="${esc(id+'|'+u.ar)}">${window.X_floorsOf(id,u.ar)||window.X_floorList(a,u.ar,u.tr)}</section>
   ${(v=>v?'<section class="volIn"><h3 class="h3b">월별 거래 건수</h3>'+v+'</section>':'')(window.X_volBox({...a,ar:u.ar,tr:u.tr}))}
 `)}
   ${SF('series','실거래 흐름',dealSeries(u,a))}
-  ${SF('kb','KB시세와 호가',window.X_fairFold({...a,ar:u.ar,tr:u.tr}))+SF('near','비슷한 집 실거래가',window.X_near(a,u.ar,u.tr))+SF('rent','전세 실거래가',window.X_rent({...a,ar:u.ar,tr:u.tr}))}
+  ${SF('kb','KB시세와 호가',window.X_fairFold({...a,ar:u.ar,tr:u.tr}))+SF('near','비슷한 집 실거래가',window.X_near(a,u.ar,u.tr))+SF('rent','전세 실거래가',window.X_rent({...a,ar:u.ar,tr:u.tr}))}`)}
   ${inApt?`<div class="dealPay"><button type="button" class="btn" data-direct-loan data-fdopen="${esc(id)}">이 넓이로 대출 계산하기</button></div>`:''}
   ${!inApt&&document.documentElement.dataset.design==='7'&&!E.PRO?'<button type="button" class="budgetInside" data-start-home>내 조건 입력하기</button>':''}
   <h3 class="shPart">위치와 단지</h3>
-  <a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵에서 위치 확인 ↗</span></a>${a.spot?`<p class="nt spotFrom">${a.spot===2?'<b>대략 위치예요.</b> 이웃 건물 번호로 추정했어요. ':''}위치 자료 · 소상공인시장진흥공단 상가(상권)정보, 2026년 9월</p>`:''}
-  <div class="listLinks">${nvU(a)?window.hcNaver(a):`<a href="https://map.naver.com/p/search/${encodeURIComponent([a.rg,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>`}${E.mapPoint(a.ll)?`<a href="https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17" target="_blank" rel="noopener noreferrer">KB부동산 지도 ↗</a>`:''}</div>
+  <div class="mapRow"><a class="dealMap" href="https://map.kakao.com/link/search/${encodeURIComponent([a.rg,a.jb,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener"><span>카카오맵 ↗</span></a>
+  <div class="listLinks">${nvU(a)?window.hcNaver(a):`<a href="https://map.naver.com/p/search/${encodeURIComponent([a.rg,a.n].filter(Boolean).join(' '))}" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>`}${E.mapPoint(a.ll)?`<a href="https://kbland.kr/map?xy=${a.ll[0]},${a.ll[1]},17" target="_blank" rel="noopener noreferrer">KB부동산 ↗</a>`:''}</div></div>${a.spot===2?'<p class="nt spotFrom"><b>대략 위치예요.</b> 이웃 건물 번호로 추정했어요.</p>':''}
   ${window.commuteButton(a)}
   ${/* 위의 "단지"를 누르면 같은 내용이 나오는 집은 여기서 되풀이하지 않는다. */inApt&&!pick?'':SF('fact','건물과 주변 시설',window.X_houseBox({...a,ar:u.ar}))}${window.X_prefCheck?.(a)||''}
-  ${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
+  ${SM('placemore','단지와 동네 더 보기',`${SF('story',window.X_storyName(a),window.X_story({...a,ar:u.ar}))}
   ${window.X_area(a)}
   ${E.mapPoint(a.ll)?SF('course','이 집 방문 코스','<section class="homeCourse"><h3 class="h3b">이 집 방문 코스</h3><div><p class="nt">가까운 역, 상권, 마트, 초등학교, 공원을 돌아 집까지 걷는 순서를 짜 드려요.</p><button type="button" class="goRide" data-course="'+esc(id)+'">추천 코스 만들기</button></div></section>'):''}
-  ${E.mapPoint(a.ll)?SF('broker','인근 부동산','<section class="nearBrokers"><h3 class="h3b">인근 부동산</h3><div><p class="nt" role="status">가까운 부동산을 찾고 있어요.</p></div></section>'):''}
+  ${E.mapPoint(a.ll)?SF('broker','인근 부동산','<section class="nearBrokers"><h3 class="h3b">인근 부동산</h3><div><p class="nt" role="status">가까운 부동산을 찾고 있어요.</p></div></section>'):''}`)}
   ${document.documentElement.dataset.design==='7'?'':recordNote(a,u,null)}
-  ${SF('src','자료 안내',window.X_regNote(rows)+`<p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p><p class="nt">자료 기준 · ${day4((office?E.NAT?.offi?.at.slice(0,8):E.NAT?.upd)||'기준일 확인 안 됨')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p><div class="x-fd-lk"><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div>`)}
+  ${SF('src','자료 안내',window.X_regNote(rows)+(a.spot?'<p class="nt">위치 자료 · 소상공인시장진흥공단 상가(상권)정보, 2026년 9월</p>':'')+`<p class="nt">국토교통부 신고 거래 · 계약 전 <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">원문과 해제 여부 확인 ↗</a></p><p class="nt">자료 기준 · ${day4((office?E.NAT?.offi?.at.slice(0,8):E.NAT?.upd)||'기준일 확인 안 됨')} ${esc(a.period||'')} · 매물은 공인중개사에게 문의하세요.</p><div class="x-fd-lk"><a href="${MOLIT}" target="_blank" rel="noopener">국토교통부 실거래가 확인 ↗</a></div>`)}
   ${window.hcPlacement('deal')}`;
   return `<div class="sh"><div class="grab"></div>
   <div class="shSide"><div class="shh">${NBACK?`<button type="button" class="matchBack" data-near-back>‹ ${esc(NBACK.n)}</button>`:`<span class="ss" style="margin:0">${esc(rgT(a))} ${esc(a.jb||'')}</span>`}<b class="shhName" aria-hidden="true">${esc(window.hcComplex(a)?.alias[0]||a.n)}</b><span style="display:flex">${window.X_sendBtn(id)}<button class="x" id="x-fd-x" aria-label="닫기">×</button></span></div>
@@ -1295,11 +1296,11 @@ function dealHTML(id,ar){
   ${window.X_vsNotice({...a,ar:u.ar,tr:u.tr})}
   ${pick?'':window.X_eatNear({...a,ar:u.ar})}
   </div>${pick?'':window.X_live?.({...a,ar:u.ar})||''}<div class="shMain">${pick?'':nav}
-${pick?cold+SF('pickmore','단지 정보 더 보기',money+nav+rest):rest}</div>${window.X_verdict(a)}</div>`;
+${pick?cold+SM('pickmore','단지 정보 더 보기',money+nav+rest):rest}</div>${window.X_verdict(a)}</div>`;
 }
 window.X_dealAt=()=>dlg.open?DCUR:null;
 // 단지 창의 긴 구역은 제목 한 줄로 접어 둔다. 안의 것을 바로 보여야 할 때는 X_unfold로 바깥부터 펼친다.
-window.X_unfold=el=>{for(let x=el?.closest?.('details.shFold');x;x=x.parentElement?.closest('details.shFold')){x.open=true;window.X_OPEN?.add(x.dataset.k)}};
+window.X_unfold=el=>{for(let x=el?.closest?.('details:is(.shFold,.shMore)');x;x=x.parentElement?.closest('details:is(.shFold,.shMore)')){x.open=true;window.X_OPEN?.add(x.dataset.k)}};
 window.X_dealShow=(id,ar,top)=>{const ok=openDeal(id,ar);if(ok&&top&&dlg.firstElementChild)dlg.firstElementChild.scrollTop=0;return ok};
 window.X_dealShut=()=>{if(dlg.open)dlg.close()};
 // 단지 창을 잠시 내려 두고, 되돌리는 함수를 준다. 이동 기록의 칸은 그대로 둔다.
