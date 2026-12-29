@@ -12,11 +12,11 @@
   // 1월 3일 (일). 해가 다르면 해도 적는다.
   const date = (d, today) => (today && d.slice(0, 4) !== today.slice(0, 4) && gap(today, d) > 60 ? d.slice(0, 4) + '년 ' : '') + +d.slice(5, 7) + '월 ' + +d.slice(8) + '일 (' + WD[dow(d)] + ')';
   const word = (d, today) => ({ 0: '오늘', 1: '내일' })[gap(today, d)] || date(d, today);
-  // 바로 고르는 날: 오늘, 내일, 이번 주 토요일과 일요일. 이미 있는 날과 겹치면 뺀다.
-  function quick(today) {
-    const L = [[today, '오늘'], [add(today, 1), '내일']], w = dow(today);
-    if (w) for (const [k, t] of [[6, '토요일'], [7, '일요일']]) { const d = add(today, k - w); if (d > L[1][0]) L.push([d, '이번 ' + t]); }
-    return L;
+  // 한 달 달력. ym은 '2027-01'. 첫 날이 놓일 요일 칸(0이 일요일)과 날들, 지난 달로 갈 수 있는지를 준다.
+  const step = (ym, n) => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  function month(ym, today) {
+    const first = ym + '-01', n = gap(first, step(ym, 1) + '-01');
+    return { title: +ym.slice(0, 4) + '년 ' + +ym.slice(5, 7) + '월', off: dow(first), back: ym > today.slice(0, 7), days: Array.from({ length: n }, (_, i) => add(first, i)).map(d => ({ d, n: +d.slice(8), past: d < today, today: d === today })) };
   }
 
   // ── 가는 방법 ── 여러 개를 섞어 고른다. 걷기를 빼면 7백 미터까지만 걷고, 걷기만 고르면 탈것을 쓰지 않는다.
@@ -52,5 +52,5 @@
   const match = (L, p) => (L || []).find(x => p.addr && x.addr === p.addr) || (L || []).find(x => x.name === p.n) || (L || [])[0] || null;
   // 화면에 적은 돈: 1만원 단위 숫자만. 빈칸은 정하지 않은 것이다.
   const won = s => { const n = Math.round(parseFloat(String(s).replace(/[^\d.]/g, '')) * 1e4); return n >= 1e4 && n <= 1e7 ? n : 0; };
-  return { isDay, dow, add, gap, date, word, quick, WAYS, ways, waySay, toggle, walkMax, pick, route, late, isDate, next, place, parse, match, won };
+  return { isDay, dow, add, gap, date, word, step, month, WAYS, ways, waySay, toggle, walkMax, pick, route, late, isDate, next, place, parse, match, won };
 });
