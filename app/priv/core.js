@@ -2997,6 +2997,13 @@ function calGo(it){
  if(it.kind==='deal'){AGD=it.dkind||'buy';store.set('hc-agd',AGD);tab='apt';AVW='guide';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(it.kind==='ben'){tab='us';store.set('hc-tab','us');OPEN.add('mi-all');OPEN.add('my-ben');render();requestAnimationFrame(()=>{const h=$('benEntry');if(h){h.open=true;h.scrollIntoView({block:'start'})}});return}
 }
+// 연도와 월을 바로 고르는 판. 기록이나 일정이 있는 달에는 점을 찍는다. 고르면 그달의 첫 기록 날을 연다.
+let CALYEAR=0;
+const calYears=L=>{const now=+planToday().slice(0,4),Y=L.map(d=>+d.slice(0,4)).filter(y=>y>1900&&y<now+30),a=Math.min(now-5,...Y),b=Math.max(now+5,...Y,CALYEAR||now);return Array.from({length:b-a+1},(_,i)=>a+i)};
+const calPickHTML=(days,cur)=>{const has=new Set(days.map(d=>d.slice(0,7))),yr=new Set(days.map(d=>d.slice(0,4)));
+ return '<div class="cPick"><div class="cYears" role="group" aria-label="연도">'+calYears(days).map(y=>'<button type="button" data-calyear="'+y+'" aria-pressed="'+(y===CALYEAR)+'"'+(yr.has(String(y))?' class="has"':'')+'>'+y+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+CALYEAR+'년의 달">'+Array.from({length:12},(_,i)=>{const k=CALYEAR+'-'+String(i+1).padStart(2,'0');return '<button type="button" data-calto="'+k+'" aria-pressed="'+(k===cur)+'"'+(has.has(k)?' class="has" aria-label="'+(i+1)+'월, 기록이나 일정 있음"':'')+'>'+(i+1)+'월</button>'}).join('')+'</div></div>'};
+const calDays=()=>[...calTabItems().filter(it=>CALCAT==='all'||it.g===CALCAT).map(it=>it.day),...(CALCAT==='all'||CALCAT==='date'?rhOf().filter(c=>!RH.undated(c)&&RH.picsOf(c).length).map(c=>RH.kstDate(c.at)):[])];
+const calYearSee=()=>{const b=document.querySelector('#p-cal .cYears [aria-pressed=true]'),r=b?.parentElement;if(r)r.scrollLeft=b.offsetLeft-r.clientWidth/2+b.offsetWidth/2};
 function renderCal(){
  const el=$('p-cal');if(!el)return;
  const today=planToday();if(!CALMONTH||!/^\d{4}-\d{2}$/.test(CALMONTH))CALMONTH=today.slice(0,7);
@@ -3016,8 +3023,9 @@ function renderCal(){
  const dt=P(CALSEL);
  el.innerHTML='<div class="cHead"><h2>'+ourW()+' 캘린더</h2></div>'+
   '<div class="cChips" role="group" aria-label="분류">'+[['all','전체'],['date','데이트'],['house','부동산'],['ben','혜택']].map(([k,t])=>chip(k,t)).join('')+'</div>'+
-  '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><b>'+y+'년 '+m+'월</b><button type="button" data-calmon="1" aria-label="다음 달">›</button><button type="button" class="cToday" data-caltoday>오늘</button></div>'+
-  '<div class="cGrid"><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
+  '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><button type="button" class="cYm" data-calpick aria-expanded="'+!!CALYEAR+'" aria-label="'+y+'년 '+m+'월, 연도와 월 고르기"><b>'+y+'년 '+m+'월</b><i aria-hidden="true"></i></button><button type="button" data-calmon="1" aria-label="다음 달">›</button><button type="button" class="cToday" data-caltoday>오늘</button></div>'+
+  (CALYEAR?calPickHTML([...byDay.keys(),...(showPic?shots.keys():[])],CALMONTH):'')+
+  '<div class="cGrid"'+(CALYEAR?' hidden':'')+'><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
   '<div class="cListHead"><b>'+m+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')</b><span>'+(list.length?list.length+'건':'')+'<button type="button" class="cAdd" data-caladd>＋ 일정 추가</button></span></div>'+
   '<div class="cList">'+(list.length?list.map((it,i)=>'<button type="button" class="cIt" data-calit="'+i+'"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><span class="cTxt"><b>'+esc(it.title)+'</b>'+(t=>t?'<small>'+esc(t)+'</small>':'')([it.time||(it.kind==='rec'?'':'종일'),it.place].filter(Boolean).join(' · '))+'</span><i class="mGo" aria-hidden="true">›</i></button>').join(''):'<p class="cEmpty">이날은 일정이 없어요.</p>'+(n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'"><span class="cTxt"><small>다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 ('+WD[P(n.day).getDay()]+')</small><b>'+esc(n.title)+'</b></span><i class="mGo" aria-hidden="true">›</i></button>':'')(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)[0]))+'</div>'+
   (showPic&&shots.has(CALSEL)?'<div class="cPics">'+shots.get(CALSEL).map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')
@@ -3025,8 +3033,11 @@ function renderCal(){
 document.addEventListener('click',e=>{
  const ch=e.target.closest?.('[data-calcat]');if(ch){CALCAT=ch.dataset.calcat;renderCal();return}
  const day=e.target.closest?.('[data-calday]');if(day){CALSEL=day.dataset.calday;CALMONTH=CALSEL.slice(0,7);renderCal();return}
- const mn=e.target.closest?.('[data-calmon]');if(mn){const [y,m]=CALMONTH.split('-').map(Number),d=new Date(y,m-1+ +mn.dataset.calmon,1);CALMONTH=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCal();return}
- if(e.target.closest?.('[data-caltoday]')){CALSEL=planToday();CALMONTH=CALSEL.slice(0,7);renderCal();return}
+ if(e.target.closest?.('[data-calpick]')){CALYEAR=CALYEAR?0:+CALMONTH.slice(0,4);renderCal();calYearSee();return}
+ const yb=e.target.closest?.('[data-calyear]');if(yb){CALYEAR=+yb.dataset.calyear;renderCal();calYearSee();return}
+ const to=e.target.closest?.('[data-calto]');if(to){CALMONTH=to.dataset.calto;CALYEAR=0;CALSEL='';const D=calDays().filter(d=>d.slice(0,7)===CALMONTH).sort();if(D[0]&&CALMONTH!==planToday().slice(0,7))CALSEL=D[0];renderCal();document.querySelector('#p-cal [data-calpick]')?.focus({preventScroll:true});return}
+ const mn=e.target.closest?.('[data-calmon]');if(mn){CALYEAR=0;const [y,m]=CALMONTH.split('-').map(Number),d=new Date(y,m-1+ +mn.dataset.calmon,1);CALMONTH=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCal();return}
+ if(e.target.closest?.('[data-caltoday]')){CALYEAR=0;CALSEL=planToday();CALMONTH=CALSEL.slice(0,7);renderCal();return}
  if(e.target.closest?.('[data-caladd]')){openCalendar(null,null,false,{day:CALSEL},true);return}
  const it=e.target.closest?.('[data-calit]');if(it&&it.closest('#p-cal')){const x=CALLIST[+it.dataset.calit];if(x)calDetOpen(x);return}
  if(e.target.closest?.('[data-calclose]')){$('calDetDlg')?.close();return}
@@ -5180,7 +5191,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.780';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.781';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
