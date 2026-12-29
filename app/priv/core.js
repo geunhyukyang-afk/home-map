@@ -5244,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.839';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.840';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13304,8 +13304,8 @@ const openV=()=>{if(!OPENON||!me||window.hcGuest?.()||!window.hcOpen)return null
 // count()는 {by:팔로워 수, fo:팔로잉 수}, 로그인 전이면 null. open('by'|'fo')는 목록을 연다. 바뀌면 document에 'hc-follow'가 온다.
 window.hcFollow={count:()=>Promise.resolve(openV()?.count()??null),open:k=>openV()?.matesOpen(k==='fo'?'fo':'by')};
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-follow]');if(b)window.hcFollow.open(b.dataset.follow)});
-// 추천 맛집(pick-share.js). 서버 규칙(picks 묶음)과 개인정보 안내를 근혁 님 허락을 받아 게시하기 전까지 꺼 둔다. 꺼져 있으면 아무것도 부르지 않고 단추도 나오지 않는다.
-const PICKON=false;
+// 추천 맛집(pick-share.js). 끄려면 PICKON을 false로 바꾼다. 꺼져 있으면 아무것도 부르지 않고 단추도 나오지 않는다.
+const PICKON=true;
 window.hcPickOn=()=>PICKON;
 let PKV=null,pkLive=false;
 const pkV=()=>{if(!PICKON||!me||window.hcGuest?.()||!window.hcPicks||!window.hcOpen||!window.PickShare||!window.ShopRate)return null;
