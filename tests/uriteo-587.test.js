@@ -135,7 +135,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   // 글 하나: 언제, 큰 사진(옆으로 넘기기), 직접 쓴 글. 뜻 없는 번호와 '오늘의 한 줄' 제목은 없다.
   const post = cut('function rhPostHTML(c){', '// 누른 사진부터');
   A.ok(cut('function rhTimelineBody(){', '// v105.583').includes('.map(rhPostHTML)'));
-  A.ok(post.includes('fpPics(c)') && post.includes('class="fpT') && post.includes('rhActBar(c)'));
+  A.ok(post.includes('fpPics(c)') && post.includes('class="fpT') && post.includes('fpBar(c)'));
   A.equal(html.includes('오늘의 한 줄'), false);
   A.ok(html.includes('scroll-snap-type:x mandatory') && html.includes('aspect-ratio:4/5'));
   // 피드: 동그라미 폴더 링 + 3열 사진 타일 + 큰 사진 4:5 창

@@ -88,7 +88,7 @@ test('5. 카드 하단 1줄 좋아요 · 공유하기 · 저장하기 — 목록
   const more = cut('function rhPostMenu(', 'function rhWhoMenu(');
   A.ok(more.includes("row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')"), '저장은 점 세 개 안으로 옮겼다');
   A.ok(bar.includes("if(mine){") && bar.includes("도 좋아해요"), '내 기록에는 상대가 누른 것만 ○○도 좋아해요');
-  A.ok(html.includes('rhActBar(c)') && (html.match(/rhActBar\(c\)/g) || []).length >= 4, '타임라인·피드·상세카드·상세창');
+  A.ok((html.match(/rhActBar\(c\)/g) || []).length >= 3 && html.includes('fpBar(c)+'), '상세카드·상세창은 글 단추, 피드는 그림 단추(105.773)');
   A.ok(html.includes('.rhActBar{display:flex;align-items:stretch;gap:6px;'));
   A.ok(html.includes('.rhAct{flex:1 1 0;min-width:0;min-height:44px;'));
   A.ok(html.includes('@media(max-width:359px){.rhAct{font-size:11px;'), '320px에서도 한 줄(글자 11px·패딩 축소)');
