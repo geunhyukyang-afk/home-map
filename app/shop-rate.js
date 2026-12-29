@@ -120,7 +120,7 @@
     const L = [];
     L.push('<b class="srS b">' + g.score + '점</b><em class="gdB g' + g.grade + '" title="가보니 엄격 등급 · ' + esc(GRADE_WORD[g.grade] || '') + '">' + g.grade + '</em>');
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
-    if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>'); if (p) L.push('<span class="srP">' + esc(p) + '</span>');
+    if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : ' class="srC"') + '>' + esc(o) + '</span>'); if (p) L.push('<span class="srP">' + esc(p) + '</span>');
     if (us && us.n) L.push('<span>이용자 ' + us.n + '명' + (us.good != null ? ' 가운데 호감 ' + us.good + '명' : '') + '</span>');
     if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     if (us && us.n && us.say) L.push('<q class="srQ">' + esc(us.say) + '</q>');
@@ -135,7 +135,7 @@
     if (pt != null) L.push('<b class="srS b">' + pt + '점</b>');
     // 지금 갈 수 있는지, 얼마인지가 먼저고, 점수가 어디서 왔는지는 뒤에 적는다.
     const p = priceSay(f && f.menu), o = openNow(f && f.info && f.info.o);
-    if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : '') + '>' + esc(o) + '</span>'); if (p) L.push('<span class="srP">' + esc(p) + '</span>');
+    if (o) L.push('<span' + (o === '영업 중' ? ' class="srO"' : ' class="srC"') + '>' + esc(o) + '</span>'); if (p) L.push('<span class="srP">' + esc(p) + '</span>');
     if (us && us.n) L.push('<span>이용자 ' + us.n + '명' + (us.good != null ? ' 가운데 호감 ' + us.good + '명' : '') + '</span>');
     if (v && v.n) L.push('<span>블로그 글 ' + count(v) + '</span>');
     if (v && v.n && pt == null) { const w = whyNoScore(v); if (w) L.push('<span class="srWhy">' + esc(w) + '</span>'); }

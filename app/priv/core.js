@@ -5244,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.837';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.838';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17536,7 +17536,7 @@ const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+(dbWon()/1e4).toLocale
 function dPmHTML(){
  if(dView()!=='date'||!window.DateBudget)return '';const m=dMeet(),w=dbWhen(),h=dHere(),s=dSpot(),sky=dSky(),r=pmRow(),L=pmLinked(),at=h.src==='area'?(s?.m?s.n:h.name):h.src==='geo'?'내 위치 근처':'';
  const next=r&&!pmSame(r)&&r.id!==m?.p?'<button type="button" class="pmN" data-pmuse><span><small>'+(r.item.day===planToday()?'오늘':'다음')+' 약속</small><b>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</b></span><em>이 약속으로 보기</em></button>':'';
- return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 만날까요?')+'</b><strong'+(at?'':' class="no"')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start)+'로 짜 뒀어요',sky?.line,pmWays()].filter(Boolean).join(' · '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
+ return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 만날까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start)+'로 짜 뒀어요',sky?.line,pmWays()].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
 }
 // 창 안: 날짜, 시각, 만날 곳은 바로 보이고 나머지는 접어 둔다. 적는 동안에는 칸을 다시 그리지 않는다.
 let PMOPEN=false,PMQ={q:'',st:'',L:[]},PMT=0;
@@ -17769,7 +17769,26 @@ function rkPut(){
  const q=li.querySelector('.rkQ'),P=window.ShopPhotos;if(!P)return;P.fill(li);
  P.says(x,3).then(L=>{if(q.isConnected)q.innerHTML=L.length?'<h3>다녀온 블로그 글</h3>'+L.map(v=>'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(v.title)+'</q><small>'+esc(v.by)+' ↗</small></a>').join(''):''}).catch(()=>{})
 }
-const rkDraw=()=>{dSet($('dRank'),dRankHTML());rkPut();evFill($('dRank'));dMiniMount()};
+// ── 큰 사진 모습 ── 모양은 big.css에 모여 있다. 있던 단추는 그대로 두고, 맨 위 한 줄과 탭 한 줄에서 같은 일을 부른다.
+const bigTitle=t=>{const b=$('bigT');if(!b)return;b.firstElementChild.textContent=t;b.setAttribute('aria-label',t+', 동네 바꾸기')};
+// 오늘 데이트와 종류를 한 줄에 둔다. 종류를 누르면 고른 동네의 순위가 바로 열린다.
+const bigKHTML=()=>{const d=dView()==='date',c=RKC;return '<button type="button" data-dview="date" aria-pressed="'+d+'">오늘 데이트</button>'+Object.keys(RKN).map(k=>'<button type="button"'+(d?' data-dview="near"':'')+' data-bigk="'+k+'" aria-pressed="'+(!d&&k===c)+'">'+RKN[k]+'</button>').join('')+(d||c==='date'?'':'<button type="button" class="bigOp" data-rkop aria-pressed="'+!!RKOP+'">영업 중</button>')};
+const bigLoc=h=>'<button type="button" class="bigLoc" data-dview="near" data-dloc="'+(h.src==='start'?'card':'')+'" aria-label="내 주변 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.400"/><path d="M12 2.600v3.400M12 18v3.400M2.600 12H6M18 12h3.400"/></svg></button>';
+document.addEventListener('click',e=>{const b=e.target.closest?.('#bigK button');if(!b)return;const i=[...b.parentNode.children].indexOf(b);if(b.dataset.bigk){RKC=b.dataset.bigk;RKO='';if(dView()==='near')rkDraw()}setTimeout(()=>$('bigK')?.children[i]?.focus({preventScroll:true}))},true);
+// 다녀온 곳을 작은 지도에도 사진으로 꽂는다. 큰 지도와 같은 묶음과 같은 작은 사진을 쓴다.
+const BIGHEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="h1" d="M12 21S3.500 15.600 3.500 9.400A4.900 4.900 0 0 1 12 6.200Z"/><path class="h2" d="M12 21V6.200a4.900 4.900 0 0 1 8.500 3.200C20.500 15.600 12 21 12 21Z"/></svg>';
+function bigPins(){
+ const M=DMINI,kk=window.kakao?.maps;if(!M?.el.isConnected||!kk?.CustomOverlay)return;
+ try{
+  const lv=M.map.getLevel(),B=M.map.getBounds?.(),in_=g=>!B?.contain||B.contain(new kk.LatLng(g.lat,g.lng)),G=recShow(recItems(),lv).filter(in_).slice(0,60),sig=lv+'|'+G.map(g=>g.L[0].id+g.n+(g.pic||'')).join();
+  if(M.bigSig===sig)return;M.bigSig=sig;(M.big||[]).forEach(o=>o.setMap(null));
+  M.big=G.map(g=>{const pic=g.pic&&pinShot(g.pic)!=='x'?g.pic:'',b=document.createElement('button');b.type='button';b.className='recPin rcP bigP'+(pic?' ph':'')+(g.bad?' no':'');b.style.setProperty('--s',(pic?52:28)+'px');b.setAttribute('aria-label',recSay(g));
+   b.innerHTML=(pic?'<img alt="" data-pin="'+esc(pic)+'" src="'+(PINS.get(pic)||RHLOCK)+'">':'')+'<i aria-hidden="true">'+BIGHEART+'</i>'+(g.n>1?'<b>'+g.n.toLocaleString()+'</b>':'');
+   b.addEventListener('click',e=>{e.stopPropagation();if(g.n<2){rhDetailOpen(pic?g.L[0].prec||g.L[0].rec:g.L[0].rec);return}const l=recSplit(g,lv);if(l){M.hand=true;M.map.setLevel(l);M.map.setCenter(new kk.LatLng(g.lat,g.lng));return}plOnly(g.L.map(x=>({...x})),{course:'이 자리의 다녀온 곳',name:'이 자리의 다녀온 곳'});setMapNear(true)});
+   return new kk.CustomOverlay({map:M.map,position:new kk.LatLng(g.lat,g.lng),content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:pic?8:7})})
+ }catch{}
+}
+const rkDraw=()=>{dSet($('bigK'),bigKHTML());dSet($('dRank'),dRankHTML());rkPut();evFill($('dRank'));dMiniMount()};
 // 길찾기: 카카오맵으로 넘기지 않고 우리 지도·중계 서버(도보·차·대중교통 시간과 경로선)로 그 자리에서 보여 준다.
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-droute],[data-rhroute]');if(!b)return;
@@ -18084,14 +18103,14 @@ const dTodayHTML=()=>dView()==='near'?'':DPK.status!=='loading'?dCard():DCF?'<p 
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt'))DCF=false;else{const b=e.target.closest?.('[data-dtown]');if(b){DCF=b.hasAttribute('data-dcf');if(DCF)store.set('hc-dview','date')}}},true);
 function uriteoHome(){
  queueMicrotask(()=>{dLoad();rkPut();dMapDraw();dMiniMount();dLegFill();trLoad()});
- pmSync();const h=dHere(),st=dStory(),V=dView();
+ pmSync();const h=dHere(),st=dStory(),V=dView();bigTitle(dHeadAt(h));
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
   dVwHTML(V,h.src==='geo'?null:h.src==='start'?'card':'')+
   '<div class="uhHead"'+(V==='date'?' hidden':'')+'><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button></div><div id="dPm">'+dPmHTML()+'</div>'+
   // 맨 위 콤팩트 지도 한 장. 작은 지도에서도 끌어 옮기고 키울 수 있고, 오른쪽 띠를 누르면 주변 지도를 크게 연다.
-  '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><em>크게 보기</em></button></section>'+
-  (dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
+  '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><em>크게 보기</em></button>'+bigLoc(h)+'</section>'+
+  '<div id="bigK" class="bigK" role="group" aria-label="무엇을 볼까요">'+bigKHTML()+'</div>'+(dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="dRank">'+dRankHTML()+'</div>'+(dTopNow()?'':dTop())+
   '<div class="dActs">'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+'</div>'+st+
   '<details class="dMore" data-k="date-more"'+(OPEN.has('date-more')?' open':'')+'><summary>더 보기 · 지금 뜨는 검색어 · 끼니 · 기록</summary>'+
    '<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+
@@ -18146,11 +18165,11 @@ function dMiniMount(){
    if(card)card.hidden=false;
    const base=h.ll.join(','),at=ll=>new kk.LatLng(ll[0],ll[1]);
    if(!DMINI){const el=document.createElement('span');el.className='dMapEl';slot.append(el);const map=new kk.Map(el,{center:at(h.ll),level:4,draggable:true,scrollwheel:true,disableDoubleClickZoom:true});dblMap(map,el);DMINI={el,map,pins:[],base,sig:'',hand:false,fit:h.ll};
-    kk.event?.addListener?.(map,'dragstart',()=>{DMINI.hand=true});kk.event?.addListener?.(map,'idle',dMiniPack)}
+    kk.event?.addListener?.(map,'dragstart',()=>{DMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{dMiniPack();bigPins()})}
    else if(DMINI.el.parentNode!==slot){slot.append(DMINI.el);nextPaint(()=>{if(slot.isConnected){DMINI.map.relayout();draw()}});return}
    const M=DMINI,S=dMiniShow(),sig=[base,S.cs||'',RKC,...S.T.map(t=>t.x.id+t.no+(t.pt||'')),'|',...S.R.map(t=>t.x.id)].join();
    if(M.base!==base){M.base=base;M.hand=false}
-   if(M.sig===sig){dMiniSel();return}
+   if(M.sig===sig){dMiniSel();bigPins();return}
    M.sig=sig;M.pins.forEach(p=>p.o.setMap(null));
    M.pins=[{o:new kk.CustomOverlay({map:M.map,position:at(h.ll),content:'<span class="dMiniHere"></span>',zIndex:5,xAnchor:.5,yAnchor:.5})},...[...S.T,...S.R].map((t,k)=>{
     const {x,no,pt}=t,top=k<S.T.length,b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(no?' num':'');b.style.setProperty('--fc',RH.catColor(x.group));b.setAttribute('aria-label',(no?no+'위 ':'')+x.name+(pt?' '+pt+'점':'')+(top?', 목록에서 펼치기':', 지도에서 보기'));if(S.cs)b.setAttribute('aria-label',no+'번째 '+x.name+', 코스에서 보기');
@@ -18163,7 +18182,7 @@ function dMiniMount(){
     else{M.map.setLevel(4);M.map.setCenter(at(h.ll))}
     const c=M.map.getCenter();M.fit=[c.getLat(),c.getLng()]
    }
-   dMiniSel()
+   dMiniSel();bigPins()
   }catch(e){if(card)card.hidden=true}
  };
  if(window.kakao?.maps?.Map)draw();else kkReady().then(draw,()=>{if(card)card.hidden=true})
