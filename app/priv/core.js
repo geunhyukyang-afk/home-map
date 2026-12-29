@@ -3011,7 +3011,7 @@ function renderCal(){
  CALLIST=list;
  const chip=(k,t)=>'<button type="button" class="cChip" data-calcat="'+k+'" aria-pressed="'+(CALCAT===k)+'">'+t+'</button>';
  const dt=P(CALSEL);
- el.innerHTML='<div class="cHead"><h2>우리 캘린더</h2></div>'+
+ el.innerHTML='<div class="cHead"><h2>'+ourW()+' 캘린더</h2></div>'+
   '<div class="cChips" role="group" aria-label="분류">'+[['all','전체'],['date','데이트'],['house','부동산'],['ben','혜택']].map(([k,t])=>chip(k,t)).join('')+'</div>'+
   '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><b>'+y+'년 '+m+'월</b><button type="button" data-calmon="1" aria-label="다음 달">›</button><button type="button" class="cToday" data-caltoday>오늘</button></div>'+
   '<div class="cGrid"><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
@@ -3023,7 +3023,7 @@ document.addEventListener('click',e=>{
  const day=e.target.closest?.('[data-calday]');if(day){CALSEL=day.dataset.calday;renderCal();return}
  const mn=e.target.closest?.('[data-calmon]');if(mn){const [y,m]=CALMONTH.split('-').map(Number),d=new Date(y,m-1+ +mn.dataset.calmon,1);CALMONTH=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCal();return}
  if(e.target.closest?.('[data-caltoday]')){CALSEL=planToday();CALMONTH=CALSEL.slice(0,7);renderCal();return}
- if(e.target.closest?.('[data-caladd]')){openCalendar();return}
+ if(e.target.closest?.('[data-caladd]')){openCalendar(null,null,false,{day:CALSEL},true);return}
  const it=e.target.closest?.('[data-calit]');if(it&&it.closest('#p-cal')){const x=CALLIST[+it.dataset.calit];if(x)calDetOpen(x);return}
  if(e.target.closest?.('[data-calclose]')){$('calDetDlg')?.close();return}
  if(e.target.closest?.('[data-calgo]')){const d=$('calDetDlg'),x=CALOPEN;if(d)d.close();calGo(x);return}
@@ -3036,6 +3036,7 @@ function navMark(){
  store.set('hc-mapnear',MAPNEAR?1:0);store.set('hc-uhou',UHOU?1:0);
  for(const t of ['apt','feed','cal','home','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t));
  $('tb-feed')?.classList.toggle('fNew',v!=='feed'&&dNews().length>0);
+ {const n=$('tb-feed')?.querySelector('span'),t=pairOn()?'우리 기록':'내 기록';if(n&&n.textContent!==t)n.textContent=t}
  usDot()
 }
 function fillVs(){
@@ -3826,7 +3827,7 @@ function readPlans(s,marksChanged){
   }
  }
  const changed=marksChanged||!planReady||JSON.stringify(rows)!==JSON.stringify(planRows);
- planRows=rows;planReady=true;planFailed=false;if(changed){refreshVisitActions();refreshVisitDay();repaintPlans?.();if(tab==='apt')rq()}
+ planRows=rows;planReady=true;planFailed=false;if(changed){refreshVisitActions();refreshVisitDay();repaintPlans?.();if(tab==='apt'||tab==='cal')rq()}
 }
 function calendarNoticeLabel(id){
  const v=mk(me,id);
@@ -3888,7 +3889,8 @@ document.addEventListener('click',e=>{
  if(!me||!db||!planReady||!canWrite){toast('연결을 확인한 뒤 다시 눌러 주세요.');return}
  const r=visitOf(a);if(r)openCalendar(null,r,r.mine);else openCalendar(a)
 });
-function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
+// once: 캘린더 탭에서 고른 날에 바로 적고, 저장하거나 나오면 탭으로 돌아간다. 같은 달력을 한 번 더 보이지 않는다.
+function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null,once=false){
  if($('ourCalendar'))return;
  const box=document.createElement('dialog');
  box.className='minePage';box.id='ourCalendar';box.setAttribute('aria-labelledby','calendarTitle');
@@ -3911,6 +3913,7 @@ function openCalendar(visit=null,focusPlan=null,editNow=false,preset=null){
   if(pendingVisit&&planReady&&ready&&canWrite){const a=pendingVisit;pendingVisit=null;edit(null,a);return}
   // 데이트 코스에서 오면 코스 이름과 만나는 곳을 채운 새 약속을 연다.
   if(pendingPreset&&planReady&&ready&&canWrite){const x=pendingPreset;pendingPreset=null;edit(null,null,x);return}
+  if(once&&!pendingPreset){box.close();return}
   const d=P(selected),y=d.getFullYear(),m=d.getMonth(),today=planToday(),prefix=selected.slice(0,7);
   const grid=new Map();
   // 다가오는 것과 지난 것은 우리 일정, 기념일, 기록, 표시한 청약만 센다.
@@ -4295,6 +4298,7 @@ document.addEventListener('click',e=>{
  if(k==='all')showAll();
  else if(k==='near')$('tb-map')?.click();
  // 데이트로 가서 보던 동네의 하루 코스를 편다. 동네를 고르기 전이면 첫 화면의 코스 단추를 대신 누른다.
+ else if(k==='mid'&&!pairOn())toast('함께 볼 사람을 연결하면 둘의 가운데 동네를 찾아요',['연결하기','data-mnu="cplm"']);
  else if(k==='day'||k==='mid'){$('tb-apt')?.click();scrollTo(0,0);setTimeout(()=>{if(k==='mid'){mwOpen();return}const b=document.querySelector('#p-apt .dsGo [data-dtown]');if(b)b.click();else{DCF=true;renderApt();scrollTo(0,0)}},120)}
  else if(k==='calendar')openCalendar();
  else if(k==='loves')plLoveOpen();
@@ -5172,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.756';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.757';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14496,6 +14500,8 @@ window.X_hotHTML=(sd,villa)=>{
  return '<section class="rankBox findHot"><h3>'+esc(at)+'에서 최근 '+natRank.days+'일 거래 많은 '+(villa?'빌라':'아파트')+'</h3><ol>'+L.map((r,i)=>saleRow(r,i+1,'vol',kind)).join('')+'</ol><p class="nt">'+day4(natRank.upd)+' 기준 · 국토교통부 신고</p></section>'
 };
 const hotPaint=()=>{const e=$('x-fd-hot');if(e&&!e.innerHTML&&!e.hidden)window.X_finderHot?.()};
+// 순위와 새 실거래 자료의 면적은 소수 셋째 자리에서 맞춘 값이라 단지 자료(넷째 자리)와 다를 수 있다. 0.01㎡ 안이면 같은 면적이고, 없으면 대표 면적을 연다.
+function rankSizeOf(a,want){const m=a._m||a,L=[m.ar,...(m.sz||[]),...(a.sz||[])].map(z=>Array.isArray(z)?z[0]:z).filter(v=>+v>0),near=want>0?L.reduce((p,v)=>Math.abs(v-want)<Math.abs(p-want)?v:p,L[0]):0;return String(want>0&&Math.abs(near-want)<=.01?near:want>0&&!L.length?want:m.ar)}
 async function rankOpen(b){
  const id=b.dataset.rankOpen,sg=b.dataset.rankSg,source=NAT&&Object.values(NAT.d).find(v=>Object.hasOwn(v.sg,sg));
  if(!source){toast('단지 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');return}
@@ -14506,7 +14512,7 @@ async function rankOpen(b){
  linkedCatalogId=id;natMerge();
  const a=APT.find(x=>String(x.id)===id);
  if(!a){toast('이 단지를 찾지 못했어요.');return}
- const go=document.createElement('button');go.hidden=true;go.dataset.fdeal=id;go.dataset.fsize=b.dataset.rankSize||String((a._m||a).ar);document.body.append(go);go.click();go.remove()
+ const go=document.createElement('button');go.hidden=true;go.dataset.fdeal=id;go.dataset.fsize=rankSizeOf(a,+b.dataset.rankSize);document.body.append(go);go.click();go.remove()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-rank-key],[data-rank-kind],[data-rank-go],[data-rank-open],[data-rank-all]');if(!b)return;
@@ -16274,7 +16280,9 @@ const dNum=()=>!window.DateBudget?'':'<div class="dBud dWy"><b>인원</b><div ro
 const dbBud=()=>!window.DateBudget||dcMine()?'':'<div class="dBud"><b>쓸 돈</b><div role="group" aria-label="쓸 돈">'+DateBudget.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===dbWon())+'">'+t/1e4+'만원</button>').join('')+'</div></div>';
 function dbHTML(t){
  if(!window.DateBudget)return '';if(dcMine())return t?.ok&&t.sum.hi?dSumHTML(t):'';
- const b=dbWon(),P=b?dbPlan():null,B=DateBudget,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
+ const b=dbWon(),P0=b?dbPlan():null,B=DateBudget;
+ // 아래 줄에 값이 적힌 곳은 머리 숫자에도 넣는다. 위아래가 다르면 어느 쪽이 맞는지 알 수 없다.
+ const P=P0?.ok&&t?B.total({...P0,stops:P0.stops.map((s,i)=>{const q=t.stops[i]?.cost;return {...s,cost:{...(s.cost.by==='ask'&&q&&q.by!=='ask'?q:s.cost)}}})}):P0,[h1,...more]=P?.ok?B.head(P).split(' · '):[''];
  // 예산을 넘는 것만 눈에 띄게 두고, 값 모르는 곳은 기준과 함께 작게 적는다.
  const over=more.filter(t=>/넘을/.test(t)),rest=more.filter(t=>!/넘을/.test(t));
  return ''+

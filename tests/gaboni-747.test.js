@@ -5,11 +5,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.756 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.757 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.756\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.757\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.756'"));
+  A.ok(html.includes("const BUILD='v105.757'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -82,6 +82,6 @@ test('이어지는 흐름과 탭 모양: 다음 동네 추천과 매매·전세�
   const h = cut('function hHomeTidy(s){', 'function renderApt(){');
   A.ok(h.includes("el.className='hNext'") && h.includes('다른 동네에서도 추천받기') && h.includes("el.dataset.hd='area'"), '추천 목록 끝에서 다른 동네 추천으로 이어진다');
   A.ok(h.includes("if(all)all.after(el)"), '추천 모두 보기 아래에 둔다');
-  A.ok(html.includes('html[data-design] body #p-apt .estSeg button[aria-pressed=true]::after{display:block!important'), '고른 탭에 밑줄을 그어 탭처럼 보이게 한다');
+  A.ok(html.includes('html[data-design] body main .estSeg button[aria-pressed=true]::after{display:block!important'), '고른 탭에 밑줄을 그어 탭처럼 보이게 한다');
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .doorTrack .doorPanel .rowName b{display:flex'), '번호 원과 이름이 긴 이름에서도 떨어지지 않는다');
 });
