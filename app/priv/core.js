@@ -5195,7 +5195,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.801';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.802';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14204,7 +14204,7 @@ function rhRadiusHTML(){
 function rhRadDrawerHTML(){ return RHNEAR.radOpen?rhRadiusHTML():''; }
 // 갈래 더 보기: 고르는 대로 지도에 바로 찍힌다. 문 여는지 틀리면 위험한 응급실은 우리가 찍지 않고 공식 안내로 보낸다.
 const rhCatMoreIn=()=>{const on=RH.catList(RHNEAR.cat),G=[...new Set(RH.NEAR_MORE.map(x=>x.g))],B=x=>'<button type="button" data-rhncat="'+x.id+'" aria-pressed="'+on.includes(x.id)+'">'+esc(x.name)+'</button>';
- return '<header><b>지도에서 볼 곳</b><button type="button" data-rhcatshut aria-label="닫기">×</button></header><div class="rhCatIn"><p>자주 찾는 곳</p><div>'+RH.NEAR_CATS.slice(1).map(B).join('')+'</div>'+G.map(g=>'<p>'+g+'</p><div>'+RH.NEAR_MORE.filter(x=>x.g===g).map(B).join('')+'</div>').join('')+'<p>급할 때</p><div class="rhCatSos"><a href="https://www.e-gen.or.kr/" target="_blank" rel="noopener noreferrer">응급실, 문 연 약국 찾기 ↗<small>중앙응급의료센터</small></a><a href="tel:119">119 전화</a></div></div>'};
+ return '<header><b>지도에서 볼 곳</b><button type="button" data-rhcatshut aria-label="닫기">×</button></header><div class="rhCatIn"><p>자주 찾는 곳</p><div>'+RH.NEAR_CATS.slice(1).map(B).join('')+'</div>'+G.map(g=>'<p>'+g+'</p><div>'+RH.NEAR_MORE.filter(x=>x.g===g).map(B).join('')+'</div>').join('')+'<p>급할 때</p><div class="rhCatSos"><a href="https://www.e-gen.or.kr/" target="_blank" rel="noopener noreferrer">응급실, 병원, 약국 찾기 ↗<small>중앙응급의료센터</small></a><a href="tel:119">119 전화</a></div></div>'};
 function rhCatMore(show){
  let d=$('rhCatMore');if(!show){d?.remove()}else if(!d){d=document.createElement('section');d.id='rhCatMore';d.className='rhCatMore';d.setAttribute('role','dialog');d.setAttribute('aria-label','지도에서 볼 곳 고르기');d.innerHTML=rhCatMoreIn();document.querySelector('.rhNearMap')?.append(d)}
  document.querySelectorAll('[data-rhcatmore]').forEach(b=>b.setAttribute('aria-expanded',String(!!show)))
