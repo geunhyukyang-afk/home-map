@@ -2,17 +2,18 @@
    글씨는 22·16·13 세 크기와 굵기 700·500, 색은 검정·회색과 로고의 빨강·살구색만 쓴다.
    @layer 안의 !important는 바깥의 !important보다 세다. */
 @layer big{
+:root{--bigx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 4H20v5.500M20 4l-6.500 6.500M9.500 20H4v-5.500M4 20l6.500-6.500'/%3E%3C/svg%3E")}
 /* 맨 위 한 줄: 큰 글씨, 찾기, 알림, 빨간 더하기 */
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) header .hd{gap:2px!important}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #hbr{display:none!important}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) .bigT{display:flex!important;flex:1 1 0;align-items:center;gap:2px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) header .hd{gap:2px!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) #hbr{display:none!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) .bigT{display:flex!important;flex:1 1 0;align-items:center;gap:2px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
 .bigT b{overflow:hidden;font-size:22px!important;font-weight:700!important;line-height:30px!important;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
 .bigT svg,.bigI svg{display:block;flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bigT svg{width:20px;height:20px;stroke-width:2.2}
-body.hHome[data-tab="apt"] #bigS,:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #bigP{display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #bigP{margin-right:-5px;color:#fff!important}
+body[data-big="home"] #bigS,body.hHome[data-tab="apt"] #bigS,:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) #bigP{display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) #bigP{margin-right:-5px;color:#fff!important}
 #bigP svg{width:34px;height:34px;padding:6px;border-radius:50%;background:#FF4F38;stroke-width:2.6}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #mnb{display:none!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"],body[data-big="home"]) #mnb{display:none!important}
 /* 아래 메뉴: 고른 곳만 빨간 그림과 검은 글씨 */
 nav.bnav .tab[aria-selected="true"]{color:#1D1B1A!important}
 nav.bnav .tab[aria-selected="true"] svg{color:#FF4F38!important;stroke:#FF4F38!important}
@@ -31,7 +32,7 @@ nav.bnav .tab[aria-selected="true"] span{color:#1D1B1A!important;font-weight:700
 .bigK .bigOp[aria-pressed="true"]{color:#CF3419!important}
 #uhome>#dPm{order:3}
 #dRank .rkC{display:none!important}
-@media(max-width:350px){#uhome>.bigK{gap:9px}}
+@media(max-width:350px){#uhome>.bigK{gap:9px}.bigT b{font-size:18px!important}}
 /* 지도 위 단추 둘 */
 #uhome .dMapCap,.bigLoc{position:absolute!important;right:16px!important;bottom:16px!important;left:auto!important;z-index:4;display:grid!important;place-items:center;width:44px!important;min-width:0!important;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#1D1B1A!important;box-shadow:0 1px 6px rgba(29,27,26,.16)!important;cursor:pointer}
 #uhome .dMapCap{bottom:70px!important}
@@ -165,4 +166,44 @@ body.rhTalk.bigFd.bigOver>header :is(#bigT,#bigY,#bigV,#nbell,#mnlogin):is([id],
 #p-cal .cNext{margin-top:12px}
 #p-cal .cNext strong{margin-bottom:4px}
 #p-cal .cEmpty{margin:4px 0 12px!important;font-size:16px!important;color:#6B6561!important}
+/* 부동산: 데이트와 같은 자리에 지도, 그 아래 탭 한 줄 */
+.bigT[data-bigno]{cursor:default!important}
+.bigT[data-bigno] svg{display:none!important}
+body[data-big="home"] #ownPrompt{display:none!important}
+body[data-big="home"] #p-apt.hEst:not([hidden]){display:flex!important;flex-direction:column!important}
+body[data-big="home"] #p-apt.hEst>#firstHome{display:contents!important}
+body[data-big="home"] #p-apt.hEst>*,body[data-big="home"] #p-apt.hEst>#firstHome>*{order:5}
+body[data-big="home"] #p-apt.hEst .hMapWrap{order:1!important;margin:0 -20px!important}
+body[data-big="home"] .hMapWrap>.mapHd,body[data-big="home"] .hFindRow,body[data-big="home"] .topFind{display:none!important}
+body[data-big="home"] #p-apt.hEst .findIn{order:4!important;display:flex!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+body[data-big="home"] #p-apt.hEst .findIn .findWish{min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:13px!important}
+body[data-big="home"] #p-apt .hMapWrap .hMapCard{height:min(350px,46vh)!important;border-radius:0!important}
+body[data-big="home"] #p-apt .hMapWrap .hMapCard .dMapMini{border-radius:0!important}
+body[data-big="home"] #p-apt .hMapWrap .hMapCard .dMapCap{inset:auto 16px 16px auto!important;display:grid!important;place-items:center!important;place-content:center!important;width:44px!important;min-width:0!important;height:44px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 8px rgba(29,27,26,.16)!important}
+body[data-big="home"] .hMapCard .dMapCap em{display:none!important}
+body[data-big="home"] .hMapCard .dMapCap::before{content:""!important;position:static!important;display:block!important;width:22px!important;height:22px!important;background:#1D1B1A!important;-webkit-mask:var(--bigx) center/contain no-repeat!important;mask:var(--bigx) center/contain no-repeat!important}
+body[data-big="home"] .hMapCard .dMapCap::after{content:none!important}
+body[data-big="home"] .estSeg{order:2!important;display:flex!important;align-items:center;gap:18px!important;height:52px!important;min-height:52px!important;margin:0!important;padding:4px 0 0!important;border:0!important;box-shadow:none!important;overflow-x:auto;scrollbar-width:none}
+body[data-big="home"] .estSeg>button{flex:none!important;min-width:0!important;min-height:44px!important;padding:0!important;color:#6B6561!important;font-size:16px!important;font-weight:500!important}
+body[data-big="home"] .estSeg>button[aria-pressed="true"]{color:#1D1B1A!important;font-weight:700!important}
+body[data-big="home"] .estSeg>button::after{display:none!important}
+.estSeg .bigBud{display:none!important}
+body[data-big="home"] .estSeg .bigBud{display:block!important;margin-left:auto!important}
+body[data-big="home"] #p-apt .hMidNote{order:3!important;margin:0!important;padding:0!important;border-radius:0!important;background:none!important}
+body[data-big="home"] #p-apt .hMidNote span{color:#6B6561!important;font-size:13px!important}
+body[data-big="home"] #p-apt .hMidNote i{color:#CF3419!important;font-size:13px!important}
+body[data-big="home"] #p-apt :is(.doorPanel,.favCard){border:0!important}
+body[data-big="home"] #p-apt .doorTrack .doorPanel.slim{padding:10px 0!important}
+body[data-big="home"] #p-apt .doorTrack .rowName b::before,body[data-big="home"] #p-apt .favCard .x-fd-it>b:first-child::before{content:none!important}
+body[data-big="home"] #p-apt #firstHome :is(.rowName,.rowName b,.rowR>b){font-size:16px!important}
+body[data-big="home"] .slimHeart[aria-pressed="true"],body[data-big="home"] .favHeart{color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF4F38' d='M12 21S3.5 15.6 3.5 9.4A4.9 4.9 0 0 1 12 6.2Z'/%3E%3Cpath fill='%23FFC09C' d='M12 21V6.2a4.9 4.9 0 0 1 8.5 3.2C20.5 15.6 12 21 12 21Z'/%3E%3C/svg%3E") center/24px no-repeat!important}
+/* 지도 핀은 값만. 구 이름처럼 아래 목록에 없는 이름은 남긴다 */
+body[data-big="home"] .hMapCard .rhNPinLab{padding:7px 12px!important;border-radius:17px!important;box-shadow:0 2px 8px rgba(29,27,26,.18)!important}
+body[data-big="home"] .hMapCard .rhNPinLab em{color:#1D1B1A!important;font-size:16px!important;line-height:20px!important}
+body[data-big="home"] .hMapCard .only .rhNPinLab :is(u,span){display:none!important}
+body[data-big="home"] .hMapCard .rhNPinLab svg{width:18px;height:18px;margin-right:4px;vertical-align:-3px}
+.rhNPinLab .h1{fill:#FF4F38}.rhNPinLab .h2{fill:#FFC09C}
+body[data-big="home"] .hMapCard .rhNPin.mini.num:not(.tg)>i{width:14px!important;min-width:0!important;height:14px!important;border:2px solid #fff!important;border-radius:50%!important;background:#FF4F38!important;font-size:0!important}
+body[data-big="home"] .favHead h3{font-size:0!important}
+body[data-big="home"] .favHead h3 small{margin:0!important;font-size:16px!important;font-weight:700!important;color:#1D1B1A!important}
 }

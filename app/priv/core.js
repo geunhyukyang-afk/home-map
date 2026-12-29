@@ -3065,7 +3065,7 @@ function navMark(){
  for(const t of ['apt','feed','cal','home','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t));
  $('tb-feed')?.classList.toggle('fNew',v!=='feed'&&(dNews().length>0||tsNew()));
  {const n=$('tb-feed')?.querySelector('span'),t='피드';if(n&&n.textContent!==t)n.textContent=t}
- usDot()
+ usDot();bigEst(v)
 }
 function fillVs(){
  const have=VSL.filter(id=>APT.some(a=>a.id===id));
@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.844';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.845';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16632,7 +16632,7 @@ function doorsHome(recent,bar,search,note){
 
 // 부동산 탭의 두 갈래. 집 찾기에는 매매, 전세, 월세가 있고 청약에는 이번 주와 전체 공고가 있다.
 // 부동산 맨 위 한 줄: 매매, 전세, 월세, 청약
-const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>';
+const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>'.replace('</div>',on?'</div>':'<button type="button" class="bigBud" data-bigto="budget">예산</button></div>');
 // ── 코스 짜기 ──
 // 둘이 다니는 순서대로 짠다. 카카오 장소는 번호만 두고, 이름과 자리는 화면을 열 때 찾은 결과에서 다시 잇는다. 직접 쓴 이름과 찾은 말은 그대로 둔다.
 // hc-dcourse: {동네 열쇠:[{c,id,q,w,tm}]}, hc-droutine: {list:[[{c,tm}]],on}
@@ -17795,7 +17795,23 @@ function rkPut(){
 // ── 큰 사진 모습 ── 모양은 big.css에 모여 있다. 있던 단추는 그대로 두고, 맨 위 한 줄과 탭 한 줄에서 같은 일을 부른다.
 // 큰 글씨는 화면마다 다른 창을 연다. 데이트는 동네, 피드는 찾기와 보기.
 // 빨간 더하기도 화면마다 하는 일이 다르다. 캘린더는 일정, 나머지는 기록이다.
-const bigTitle=(t,a='data-darea',what='동네 바꾸기',add='data-uhrec',addN='기록하기')=>{const b=$('bigT'),p=$('bigP');if(!b)return;const on=(e,k)=>{for(const n of e.getAttributeNames())if(n.startsWith('data-'))e.removeAttribute(n);e.setAttribute(k,'')};b.firstElementChild.textContent=t;on(b,a);b.setAttribute('aria-label',t+', '+what);b.removeAttribute('aria-expanded');if(p){on(p,add);p.setAttribute('aria-label',addN)}};
+const bigTitle=(t,a='data-darea',what='동네 바꾸기',add='data-uhrec',addN='기록하기')=>{const b=$('bigT'),p=$('bigP');if(!b)return;const on=(e,k)=>{for(const n of e.getAttributeNames())if(n.startsWith('data-'))e.removeAttribute(n);const [n,v='']=k.split('=');e.setAttribute(n,v)};b.firstElementChild.textContent=t;on(b,a);b.setAttribute('aria-label',t+', '+what);b.removeAttribute('aria-expanded');if(p){on(p,add);p.setAttribute('aria-label',addN)}};
+// 부동산: 화면에 있던 동네, 찾기, 예산 단추를 맨 위 줄과 탭 줄에서 대신 누른다. 하는 일은 원래 단추가 그대로 한다.
+function bigEst(v){
+ const p=$('p-apt'),seg=[...document.querySelectorAll('.estSeg')].find(e=>!e.closest('[hidden]')),on=v==='home'&&!!seg&&(tab==='week'||tab==='all'||tab==='apt'&&AVW==='list')&&!document.body.classList.contains('mapView'),b=$('bigS');
+ document.body.dataset.big=on?'home':'';if(!on){if(b?.hasAttribute('data-bigto')){b.removeAttribute('data-bigto');b.setAttribute('data-dfind','');b.setAttribute('aria-label','장소, 동네, 음식 검색')}return}
+ const w=tab==='apt'&&p?.querySelector('.mapHd .uhWhere'),name=w?w.querySelector('b')?.textContent||'부동산':tab==='apt'&&ASEG==='fav'?ourW()+' 찜':tab==='apt'?'부동산':'청약';
+ bigTitle(name,w?'data-bigto=where':'data-bigno',w?'동네 바꾸기':'부동산','data-uhrec=apt','집 본 기록하기');
+ if(b){b.removeAttribute('data-dfind');b.setAttribute('data-bigto','find');b.setAttribute('aria-label','지역, 역, 단지 검색')}
+}
+document.addEventListener('click',e=>{
+ const k=e.target.closest?.('[data-bigto]')?.dataset.bigto;if(!k)return;
+ // 이 누름이 다 끝난 뒤에 원래 단추를 누른다. 화면이 바뀌면서 이 단추의 이름표가 데이트 것으로 돌아오면, 같은 누름이 데이트 찾기까지 열기 때문이다.
+ setTimeout(()=>{const see=q=>[...document.querySelectorAll(q)].find(x=>!x.closest('[hidden]'));
+ if(k==='where'){see('#p-apt .mapHd .uhWhere')?.click();return}
+ if(k==='find'){const b=see('#p-apt [data-avw="find"]');if(b)b.click();else{const n=document.createElement('button');n.dataset.avw='find';n.hidden=true;document.body.append(n);n.click();n.remove()}return}
+ const a=see('#ownPrompt [data-setup-basic]'),f=see('#p-apt .hCalcFold');if(a)a.click();else if(f){f.open=true;f.scrollIntoView({block:'start',behavior:'smooth'})}else openFilter()})
+});
 // 오늘 데이트와 종류를 한 줄에 둔다. 종류를 누르면 고른 동네의 순위가 바로 열린다.
 const bigKHTML=()=>{const d=dView()==='date',c=RKC;return '<button type="button" data-dview="date" aria-pressed="'+d+'">오늘 데이트</button>'+Object.keys(RKN).map(k=>'<button type="button"'+(d?' data-dview="near"':'')+' data-bigk="'+k+'" aria-pressed="'+(!d&&k===c)+'">'+RKN[k]+'</button>').join('')+(d||c==='date'?'':'<button type="button" class="bigOp" data-rkop aria-pressed="'+!!RKOP+'">영업 중</button>')};
 const bigLoc=h=>'<button type="button" class="bigLoc" data-dview="near" data-dloc="'+(h.src==='start'?'card':'')+'" aria-label="내 주변 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.400"/><path d="M12 2.600v3.400M12 18v3.400M2.600 12H6M18 12h3.400"/></svg></button>';
@@ -18581,8 +18597,8 @@ function hMiniMount(){
    if(refit){
     HMINI.sig=sig;HMINI.hand=false;HMINI.spot=near;HMINI.pins.forEach(p=>p.o.setMap(null));
     HMINI.pins=[...(here?[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})}]:[]),...pins.map(p=>{
-     const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
-     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
+     const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'')+(p.no||near?' only':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
+     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?(p.id&&hearts(p.id).length?BIGHEART:'')+'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
      const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
     // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
     // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
