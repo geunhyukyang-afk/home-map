@@ -234,10 +234,21 @@ service cloud.firestore {
         allow update: if free() && pair() && mine() && request.resource.data.uid == request.auth.uid;
         allow delete: if pair() && (resource == null || mine() || (resource.data.get('note', '') is string && resource.data.get('note', '') != '' && hostOf(resource.data.note)));
       }
+      // 취향 게임의 답: 자기 답만 쓰고, 상대 답은 나도 그 판을 끝낸 뒤에만 읽는다. 둘 다 끝낸 답은 바꾸지 못한다.
+      match /taste/{set}/a/{uid} {
+        function mineDone() { return exists(/databases/$(database)/documents/couples/$(cid)/taste/$(set)/a/$(request.auth.uid)); }
+        function other() { return get(/databases/$(database)/documents/couples/$(cid)).data.members.removeAll([request.auth.uid]); }
+        function peerDone() { return other().size() > 0 && exists(/databases/$(database)/documents/couples/$(cid)/taste/$(set)/a/$(other()[0])); }
+        allow get: if pair() && (uid == request.auth.uid || mineDone());
+        allow create: if free() && pair() && uid == request.auth.uid && request.resource.data.keys().hasOnly(['p', 'at']) && request.resource.data.p is list && request.resource.data.p.size() == 5;
+        allow update: if free() && pair() && uid == request.auth.uid && request.resource.data.keys().hasOnly(['p', 'at']) && request.resource.data.p is list && request.resource.data.p.size() == 5
+          && (request.resource.data.p == resource.data.p || !peerDone());
+        allow delete: if pair() && uid == request.auth.uid;
+      }
       // 그 밖의 커플 자료: 연결된 두 사람만
       match /{kind}/{sub=**} {
-        allow read, delete: if !(kind in ['comments', 'pics', 'replies']) && pair();
-        allow create, update: if !(kind in ['comments', 'pics', 'replies']) && free() && pair();
+        allow read, delete: if !(kind in ['comments', 'pics', 'replies', 'taste']) && pair();
+        allow create, update: if !(kind in ['comments', 'pics', 'replies', 'taste']) && free() && pair();
       }
     }
   }

@@ -239,6 +239,25 @@ async function main() {
   check('한 번 쓴 초대번호 다시 쓰기 차단', await commit([{ update: { path: 'couples/c4', fields: { members: ['erin', 'carol'], via: 'inv3' }, mask: ['members', 'via'] } }, { delete: 'codes/inv3' }], 'carol') === 403);
   check('구성원이 스스로 나가기 허용', await commit([{ update: { path: 'couples/c1', fields: { members: ['bob'], names: { bob: '밥' } }, mask: ['members', 'names'] } }], 'alice') === 200);
 
+  // ── 취향 게임(taste): 둘 다 끝낸 판만 서로 읽는다 ──
+  await setDoc('couples/t1', { members: ['ann', 'ben'], names: {} }, admin);
+  {
+    const A = 'couples/t1/taste/home/a/ann', B = 'couples/t1/taste/home/a/ben', v = p => ({ p, at: now });
+    check('취향: 내 답 쓰기 허용', await setDoc(A, v([0, 0, 1, 1, 0]), 'ann') === 200);
+    check('취향: 안 고른 상대는 내 답 읽기 차단', await getDoc(A, 'ben') === 403);
+    check('취향: 답 목록 한꺼번에 읽기 차단', await query('couples/t1/taste/home', { from: [{ collectionId: 'a' }] }, 'ben') === 403);
+    check('취향: 기다리는 동안 내 답 고치기 허용', await setDoc(A, v([1, 0, 1, 1, 0]), 'ann') === 200);
+    check('취향: 상대 답 대신 쓰기 차단', await setDoc(B, v([0, 0, 0, 0, 0]), 'ann') === 403);
+    check('취향: 다섯 개가 아닌 답 차단', await setDoc(B, v([0]), 'ben') === 403);
+    check('취향: 상대도 답 쓰기 허용', await setDoc(B, v([0, 1, 1, 1, 0]), 'ben') === 200);
+    check('취향: 둘 다 끝나면 서로 읽기 허용', await getDoc(A, 'ben') === 200 && await getDoc(B, 'ann') === 200);
+    check('취향: 열린 뒤 답 바꾸기 차단', await setDoc(A, v([0, 1, 1, 1, 0]), 'ann') === 403);
+    check('취향: 다른 판은 아직 안 보임', await setDoc('couples/t1/taste/date/a/ann', v([0, 0, 0, 0, 0]), 'ann') === 200 && await getDoc('couples/t1/taste/date/a/ann', 'ben') === 403);
+    check('취향: 남의 커플 읽기 차단', await getDoc(A, 'carol') === 403);
+    check('취향: 끝냈다는 표시는 둘이 읽기 허용', await setDoc('couples/t1/tasteon/ann', { on: { home: now }, to: { home: 'ben' } }, 'ann') === 200 && await getDoc('couples/t1/tasteon/ann', 'ben') === 200);
+    check('취향: 내 답 지우기 허용, 상대 답 지우기 차단', await delDoc(B, 'ann') === 403 && await delDoc(A, 'ann') === 200);
+  }
+
   // ── 7. 운영진 정지 권한(blocked) ──
   await setDoc('config/roles', { who: { staff1: { g: '운영', p: ['reports'] }, stoper: { g: '운영', p: ['stop'] } } }, admin);
   check('정지 권한자 일반 회원 멈춤 허용', await setDoc('blocked/carol', { at: { __ts: now }, by: 'stoper' }, 'stoper') === 200);

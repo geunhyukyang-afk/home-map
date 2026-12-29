@@ -3050,7 +3050,7 @@ function navMark(){
  const v=tab==='cal'?'cal':tab!=='apt'?{week:'home',all:'home'}[tab]||'us':AVW==='talk'?'feed':onMap?(MAPNEAR?'apt':'home'):AVW==='list'&&ASEG!=='fav'&&!UHOU?'apt':'home';
  store.set('hc-mapnear',MAPNEAR?1:0);store.set('hc-uhou',UHOU?1:0);
  for(const t of ['apt','feed','cal','home','us'])$('tb-'+t)?.setAttribute('aria-selected',String(v===t));
- $('tb-feed')?.classList.toggle('fNew',v!=='feed'&&dNews().length>0);
+ $('tb-feed')?.classList.toggle('fNew',v!=='feed'&&(dNews().length>0||tsNew()));
  {const n=$('tb-feed')?.querySelector('span'),t=pairOn()?'우리 기록':'내 기록';if(n&&n.textContent!==t)n.textContent=t}
  usDot()
 }
@@ -5191,7 +5191,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.781';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.782';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13083,7 +13083,7 @@ function rhNoteView(){return rhTimelineBody()}
 function rhNoteSheet(){return rhTimelineBody()}
 function rhTimelineBody(){
  if(RHCOMP||RHEDIT)return usForm();
- const D=rhStoryData(),{all,L,filtered}=D;let out=rhTyBar();
+ const D=rhStoryData(),{all,L,filtered}=D;let out=(filtered||RHSEARCH||RHCAL?'':tsRow())+rhTyBar();
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
@@ -13298,7 +13298,7 @@ function rhFeedOpen(id){
 function rhFeedStory(){
  const D=rhStoryData(),{all,L,kws,days,filtered}=D;
  if(RHCOMP||RHEDIT)return usForm();
- let out=rhTyBar();
+ let out=(filtered||RHSEARCH||RHCAL?'':tsRow())+rhTyBar();
  if(RHFOLD)out+=rhRingRow(D);
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
@@ -17089,6 +17089,71 @@ document.addEventListener('click',e=>{
  Object.assign(RHNEAR,{ll:h.ll,src:h.src,name:h.name,centerName:h.src==='geo'?RHNEAR.centerName:'',asked:true,status:'idle',key:''});
  setMapNear(true);const q=$('rhFind');if(q)q.value=f;rhFindGo(f,true,h.ll)
 });
+// ── 취향 게임: 둘이 따로 반쪽을 누르고, 둘 다 끝낸 판만 함께 열린다 ──
+// private/{uid}/d/taste: 내 답의 원본 {a:{판:[0,1,..]}, w:{판:함께 연 상대}, seen:{판:본 상대}}. 로그인하지 않으면 이 휴대전화에만 둔다.
+// couples/{cid}/tasteon/{uid}: 끝낸 판의 때 on과 그때의 상대 to만. couples/{cid}/taste/{판}/a/{uid}: 답. 나도 그 판을 끝낸 뒤에만 상대 답을 받아 온다.
+let TSM={a:{},w:{},seen:{}},TSON={},TSP={},TSD=null;
+const tsBag=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+// 예전 상대와 연 답은 새 상대에게 쓰지 않는다.
+const tsMine=()=>{const p=pairOn();return Object.fromEntries(Object.entries(TSM.a).filter(([k])=>!p||!TSM.w[k]||TSM.w[k]===p))};
+const tsOn=(u,p)=>{const v=TSON[u],to=tsBag(v?.to);return Object.fromEntries(Object.entries(tsBag(v?.on)).filter(([k])=>to[k]===p))};
+const tsNow=()=>{const p=pairOn();return {mine:tsMine(),pair:!!p,peerOn:p?tsOn(p,me):{},seen:Object.fromEntries(Object.entries(TSM.seen).filter(([,v])=>v===p))}};
+const tsName=()=>{const p=pairOn();return p?esc(nm(p)):''};
+const tsRow=()=>window.Taste&&me?Taste.row(tsNow(),tsName()):'';
+const tsNew=()=>!!window.Taste&&!!pairOn()&&/^(open|turn)$/.test(Taste.next(tsNow()).v);
+const tsKeep=v=>{TSM={a:{...TSM.a,...v.a},w:{...TSM.w,...v.w},seen:{...TSM.seen,...v.seen}};return me&&db&&canWrite?db.doc('data/users/'+me+'/taste').set({...v,at:Date.now()},{merge:true}):Promise.reject(Error())};
+const tsBad=()=>toast('아직 저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
+// 내가 끝낸 판을 상대에게 알린다. 답을 먼저 적고, 끝냈다는 표시는 그다음에 남긴다.
+let tsBusy=false;
+async function tsSync(){
+ const p=pairOn();if(!p||!me||!db||!canWrite||tsBusy||!window.Taste)return;
+ const mine=tsMine(),on=tsOn(me,p),L=Object.keys(mine).filter(k=>Taste.setOf(k)&&Taste.full(mine[k])&&!on[k]);if(!L.length)return;
+ tsBusy=true;
+ try{for(const k of L){await db.doc('taste/'+k+'/a/'+me).set({p:mine[k],at:Date.now()});if(pairOn()!==p)return;await db.doc('tasteon/'+me).set({on:{[k]:Date.now()},to:{[k]:p}},{merge:true});await tsKeep({w:{[k]:p}})}}catch{}finally{tsBusy=false}
+}
+// 둘 다 끝낸 판의 상대 답만 받는다. 받은 답은 이 화면에서만 쓰고 휴대전화에 저장하지 않는다.
+async function tsPeer(k){
+ const p=pairOn(),o=tsNow();if(!p||Taste.stateOf(k,o)!=='open')return null;const key=p+k;if(TSP[key])return TSP[key];
+ await tsSync();
+ try{const s=await db.doc('taste/'+k+'/a/'+p).get(),v=s.exists?s.data().p:null;if(pairOn()===p&&Taste.full(v))return TSP[key]=v}catch{}return null
+}
+const tsPaint=()=>{const b=document.querySelector('.rhRec .tgRow'),t=$('tb-feed');if(b)b.outerHTML=tsRow();t?.classList.toggle('fNew',t.getAttribute('aria-selected')!=='true'&&(dNews().length>0||tsNew()))};
+function tsTake(){tsPaint();tsSync();if(TSD?.open)TSD._look?.()}
+function tsOpen(){
+ if(!window.Taste||!me||TSD?.open)return;
+ const d=TSD=document.createElement('dialog');d.className='tgD';d.setAttribute('aria-label','취향 게임');let view='',k='',at=0,P=[],lock=false;
+ const put=(h,f)=>{d.innerHTML=h;d.scrollTop=0;d.querySelector(f||'h2,[data-tgp]')?.focus?.({preventScroll:true})};
+ const begin=x=>{view='play';k=x;at=0;P=[];lock=false;put(Taste.play(k,0),'.tgX')};
+ const all=async()=>{view='list';put(Taste.list(tsNow(),peers(),tsName()),'.tgX');for(const s of Taste.SETS)await tsPeer(s.k);if(view==='list'&&d.open)put(Taste.list(tsNow(),peers(),tsName()),'.tgX')};
+ const peers=()=>{const p=pairOn();return Object.fromEntries(Taste.SETS.map(s=>[s.k,TSP[p+s.k]]))};
+ // 끝낸 판: 상대를 기다리는 화면이나 결과. 기다리는 동안 상대가 끝내면 그 자리에서 열린다.
+ const show=async x=>{
+  k=x;const s=Taste.stateOf(k,tsNow());if(s==='new'||s==='turn'){begin(k);return}
+  view='end';if(s!=='open'){put(Taste.wait(k,tsNow(),tsName()),'.tgX');return}
+  const mine=k,have=TSP[pairOn()+k];if(!have)put(Taste.wait(k,tsNow(),tsName(),true),'.tgX');
+  const v=have||await tsPeer(k);if(!d.open||view!=='end'||k!==mine||!v)return;
+  put(Taste.result(k,tsNow(),v,tsName()),'.tgX');if(TSM.seen[k]!==pairOn()){tsKeep({seen:{[k]:pairOn()}}).catch(()=>{});tsPaint()}
+ };
+ d._look=()=>{if(view==='end'&&d.querySelector('.tgWait')&&Taste.stateOf(k,tsNow())==='open')show(k)};
+ const press=(b,i)=>{
+  if(lock)return;lock=true;P[at]=i;b.classList.add('on');navigator.vibrate?.(8);
+  setTimeout(()=>{if(!d.open)return;lock=false;if(at<4){at++;put(Taste.play(k,at),'.tgX');return}
+   // 고치는 사이 상대가 끝냈으면 이미 열린 판이라 바꾸지 않는다.
+   if(Taste.stateOf(k,tsNow())==='open'){show(k);return}
+   const p=P.slice(),x=k,again=pairOn()&&tsOn(me,pairOn())[x]?pairOn():'';
+   tsKeep({a:{[x]:p},w:{[x]:again}}).then(()=>again?db.doc('taste/'+x+'/a/'+me).set({p,at:Date.now()}):tsSync()).catch(tsBad);tsPaint();show(x)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:240)
+ };
+ d.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+  if('tgx' in s)d.close();else if('tgp' in s)press(b,+s.tgp);else if('tgn' in s)begin(s.tgn);else if('tgo' in s)show(s.tgo);else if('tgl' in s)all();else if('tgretry' in s)show(k);
+  else if('tginv' in s){d.close();const a=$('cplm');a?a.click():toast('계정 연결을 확인하고 있어요. 잠시 후 다시 눌러 주세요.')}
+  else if('tgask' in s){const text=Taste.askText(k,location.origin+location.pathname);if(navigator.share)navigator.share({text}).catch(x=>{if(x?.name!=='AbortError')toast('보내지 못했어요')});else rhCopyText(text,'복사했어요. 대화창에 붙여 넣어 주세요.')}
+ });
+ d.onclose=()=>{d.remove();if(TSD===d)TSD=null;tsPaint()};
+ document.body.append(d);const n=Taste.next(tsNow());d.showModal();browseTrail.modal(d,()=>{if(!document.querySelector('dialog[open]'))tsOpen()});
+ if(n.v==='list')all();else if(n.v==='open')show(n.k);else begin(n.k)
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-tggo]'))tsOpen()});
 function dNewsRow(){const k=dTopKind();return (k==='ask'?'':mwAskRow())+(k==='news'?'':dNewsRow1())}
 function dNewsRow1(){const N=dNews();return N.length?'<button type="button" class="dRow" data-rhntab="mine"><span class="dTh">'+dShot(N.at(-1))+'</span><span><b>'+esc(nm(N[0].uid))+' 님의 새 기록</b><small>'+esc(rhTitle(N.at(-1)))+(N.length>1?' 외 '+(N.length-1)+'곳':'')+'</small></span></button>':''}
 function dRows(){
@@ -18870,6 +18935,8 @@ render();navSize();
     db.doc('recfolders/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanFolders?RH.cleanFolders(L):[];if(JSON.stringify(C)!==JSON.stringify(RHCUSTOM)){RHCUSTOM=C;store.set('hc-rh-folders',C);if(tab==='apt'&&(AVW==='talk'||AVW==='map'))rq()}},()=>{});
     if(me)db.doc('picks/'+me).onSnapshot(s=>{const m=s&&s.exists?s.data()?.ids:null;RHPICKS=m&&typeof m==='object'?{...m}:{}},()=>{});
     if(me)db.doc('routine/'+me).onSnapshot(s=>{const v=s&&s.exists?s.data():null;if(!v)return;const n={list:drClean(v.list),on:Number.isInteger(v.on)?v.on:-1};if(JSON.stringify(n)!==JSON.stringify(store.get('hc-droutine',null))){store.set('hc-droutine',n);if(onDate())dPaint()}},()=>{});
+    if(me)db.doc('data/users/'+me+'/taste').onSnapshot(s=>{const v=tsBag(s&&s.exists?s.data():null);TSM={a:{...tsBag(v.a)},w:{...tsBag(v.w)},seen:{...tsBag(v.seen)}};tsTake()},()=>{});
+    db.collection('tasteon').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());TSON=v;tsTake()},()=>{});
     db.collection('meal').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());MEALS=v;const a=v[me],b=store.get('hc-meal',null);if(a&&(+a.at||0)>(+b?.at||0))store.set('hc-meal',{k:a.k,f:a.f,at:+a.at});if(onDate())rq()},()=>{});
     db.collection('datefrom').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=d.data();if(JSON.stringify(v)===JSON.stringify(DFROM))return;DFROM=v;if(onDate())rq();natInit().then(()=>{mwFollow();if(onDate())rq()}).catch(()=>{})},()=>{});
     db.doc('reckw/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanMyKws?RH.cleanMyKws(L):L;if(JSON.stringify(C)!==JSON.stringify(RHMYKW)){RHMYKW=C;store.set('hc-rh-kw',C)}},()=>{});
