@@ -27,7 +27,7 @@ test('오후에 끝난 접수는 오늘이라고 하지 않고, 예산을 넘는
 });
 test('목록과 한 장: 같은 단추를 쓰고, 갈래 이름과 빈 화면이 무엇이 뜨는지 말한다',()=>{
  const P=(k,o={})=>N.panel({me:{},st:{},today:'2026-12-29',home:[],us:[],apts:[],kind:k,...o}),a=P('home',{apts:[X()],open:'a-1'});
- assert.match(a,/이것만 확인하면 돼요[\s\S]*1월 4일 특별공급 접수[\s\S]*data-nwp="y"[\s\S]*data-nwp="done"/);assert.match(a,/>청약·집</);assert.match(a,/>좋아요·기념일</);
+ assert.match(a,/이것만 확인하면 돼요[\s\S]*1월 4일 특별공급 접수[\s\S]*data-nwp="y"[\s\S]*data-nwp="done"/);assert.match(a,/>청약·집</);assert.match(a,/>좋아요·데이트</);
  assert.match(P('us'),/상대가 좋아요를 누르거나 새 기록을 남기면/);assert.match(P('home'),/청약 공고/);
  const h=N.trSheet(X(),{i:{'a-1':{w:'y'}}},'2027-01-04');assert.match(h,/data-nww="ap"/);assert.match(h,/공고와 신청하는 곳 보기/);assert.doesNotMatch(N.trSheet(X(),{i:{'a-1':{w:'y'}}},'2026-12-29'),/data-nww="ap"/);
  assert.doesNotMatch(N.trSheet(X({why:'<script>',place:'<img onerror=1>'}),{},'2026-12-29'),/<script|<img/);

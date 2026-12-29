@@ -1,0 +1,46 @@
+name: 행사 수집
+on:
+  schedule:
+    # 하루 한 번. 그날 이미 받았으면 바로 끝난다.
+    - cron: '53 19 * * *'
+  push:
+    paths: [auto/media/events.py, .github/workflows/events.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: events-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 깃허브의 어떤 컴퓨터에서는 관광공사 서버에 닿지 않는다. 한 대씩 차례로 맡기고, 한 대가 받으면 나머지는 바로 끝난다.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: {turn: [1, 2, 3, 4, 5, 6]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}', persist-credentials: false}
+      - run: python3 -m unittest auto/media/test_events.py auto/media/test_media.py
+      - name: 관광공사 행사
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 auto/media/events.py
+      - name: 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f app/facts/events.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts/events.json
+          git diff --cached --quiet && exit 0
+          git commit -qm '관광공사 행사 자료 갱신'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+          done
+          exit 1
