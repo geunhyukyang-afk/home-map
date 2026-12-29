@@ -1,0 +1,78 @@
+/* 큰 사진 모습. 이 파일을 잇는 줄(index.html 끝)을 빼면 앞 모습으로 돌아간다.
+   글씨는 22·16·13 세 크기와 굵기 700·500, 색은 검정·회색과 로고의 빨강·살구색만 쓴다.
+   @layer 안의 !important는 바깥의 !important보다 세다. */
+@layer big{
+/* 맨 위 한 줄: 큰 글씨, 찾기, 알림, 빨간 더하기 */
+body.hHome[data-tab="apt"] header .hd{gap:2px!important}
+body.hHome[data-tab="apt"] #hbr{display:none!important}
+body.hHome[data-tab="apt"] .bigT{display:flex!important;flex:1 1 0;align-items:center;gap:2px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+.bigT b{overflow:hidden;font-size:22px!important;font-weight:700!important;line-height:30px!important;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
+.bigT svg,.bigI svg{display:block;flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bigT svg{width:20px;height:20px;stroke-width:2.2}
+body.hHome[data-tab="apt"] .bigI{display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+body.hHome[data-tab="apt"] #bigP{margin-right:-5px;color:#fff!important}
+#bigP svg{width:34px;height:34px;padding:6px;border-radius:50%;background:#FF4F38;stroke-width:2.6}
+body.hHome[data-tab="apt"] #mnb{display:none!important}
+/* 아래 메뉴: 고른 곳만 빨간 그림과 검은 글씨 */
+nav.bnav .tab[aria-selected="true"]{color:#1D1B1A!important}
+nav.bnav .tab[aria-selected="true"] svg{color:#FF4F38!important;stroke:#FF4F38!important}
+nav.bnav .tab[aria-selected="true"] span{color:#1D1B1A!important;font-weight:700!important}
+/* 데이트: 지도가 먼저, 그다음 탭 한 줄 */
+#uhome{display:flex!important;flex-direction:column!important}
+#uhome>*{order:5}
+#uhome>:is(.dFind,.dVw,.uhHead){display:none!important}
+#uhome>.dMapCard{order:1;width:100%!important;height:min(350px,46vh)!important;margin:0!important;border:0!important;border-radius:0!important}
+#uhome>.dMapCard[hidden]{display:none!important}
+#uhome>.dMapCard :is(.dMapMini,.dMapEl){border-radius:0!important}
+#uhome>.bigK{order:2;display:flex!important;align-items:center;gap:18px;min-height:52px;padding:4px 20px 0;overflow-x:auto;scrollbar-width:none}
+.bigK button{flex:none;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:16px!important;font-weight:500!important;line-height:24px!important;white-space:nowrap;cursor:pointer}
+.bigK [aria-pressed="true"]{color:#1D1B1A!important;font-weight:700!important}
+.bigK .bigOp{margin-left:auto}
+.bigK .bigOp[aria-pressed="true"]{color:#CF3419!important}
+#uhome>#dPm{order:3}
+#dRank .rkC{display:none!important}
+@media(max-width:350px){#uhome>.bigK{gap:9px}}
+/* 지도 위 단추 둘 */
+#uhome .dMapCap,.bigLoc{position:absolute!important;right:16px!important;bottom:16px!important;left:auto!important;z-index:4;display:grid!important;place-items:center;width:44px!important;min-width:0!important;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#1D1B1A!important;box-shadow:0 1px 6px rgba(29,27,26,.16)!important;cursor:pointer}
+#uhome .dMapCap{bottom:70px!important}
+#uhome .dMapCap em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#uhome .dMapCap::before{content:""!important;position:static!important;display:block!important;width:22px!important;height:22px!important;background:#1D1B1A!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 4H20v5.500M20 4l-6.500 6.500M9.500 20H4v-5.500M4 20l6.500-6.500'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 4H20v5.500M20 4l-6.500 6.500M9.500 20H4v-5.500M4 20l6.500-6.500'/%3E%3C/svg%3E") center/contain no-repeat}
+#uhome .dMapCap::after{content:none!important}
+.bigLoc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* 다녀온 곳: 흰 테의 사진과 두 색 하트 */
+.bigP .h1{fill:#FF4F38}.bigP .h2{fill:#FFC09C}
+.bigP.no .h1{fill:#716B67}.bigP.no .h2{fill:#A8A29E}
+.bigP i svg{stroke:none!important;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px rgba(29,27,26,.25))!important}
+.bigP.ph{border:3px solid #fff!important;border-radius:16px!important;background:#fff!important;box-shadow:0 2px 8px rgba(29,27,26,.2)!important}
+.bigP.ph img{display:block;width:100%;height:100%;border-radius:11px;object-fit:cover}
+.bigP.ph i{inset:-12px -12px auto auto!important;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff!important}
+.bigP.ph i svg{width:17px;height:17px;filter:none!important}
+.bigP>b{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);min-width:20px;padding:0 5px;border-radius:10px;background:rgba(29,27,26,.72);color:#fff;font-size:13px;font-weight:700;line-height:20px;text-align:center}
+.bigP:not(.ph)>b{bottom:-14px}
+/* 오늘 데이트 */
+#dPm .pmH{padding:12px 0!important}
+#dPm .pmH :is(b,strong){font-size:16px!important;line-height:24px!important}
+#dPm .pmH .at{display:none!important}
+#dPm .pmH em{font-size:16px!important;line-height:24px!important;align-self:flex-start!important;padding:0!important;margin:0!important}
+#uhome .dWho.mwC button{border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important;color:#CF3419!important;font-size:13px!important}
+#dToday .uhD{font-size:16px!important;line-height:24px!important}
+/* 순위 한 줄: 사진, 이름, 거리, 점수 */
+#dRank .rkL{margin:0!important;padding:0!important}
+#dRank .rkI{border:0!important;padding:0!important}
+#dRank .rkI>button{display:grid!important;grid-template-columns:72px minmax(0,1fr) auto!important;align-items:center!important;column-gap:14px!important;min-height:88px!important;padding:8px 0!important}
+#dRank .rkI>button:not(:has(.rkP)){grid-template-columns:minmax(0,1fr) auto!important}
+#dRank .rkR{display:contents!important}
+#dRank .rkP{grid-column:1;grid-row:1;width:72px!important;height:72px!important;margin:0!important;border-radius:12px!important;overflow:hidden}
+#dRank .rkV{display:none!important}
+#dRank .rkT{grid-row:1;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;column-gap:12px;grid-column:2/-1;min-width:0}
+#dRank .rkI>button:not(:has(.rkP)) .rkT{grid-column:1/-1}
+#dRank .rkT strong{grid-column:1;font-size:16px!important;font-weight:700!important;line-height:24px!important}
+#dRank .rkI>[aria-expanded="false"] .srL{grid-column:2;grid-row:1/3;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center;gap:0!important;margin:0!important;white-space:nowrap}
+#dRank .rkI>[aria-expanded="false"] .srL>:not(.srS,.srO,.srC){display:none!important}
+#dRank .rkI>[aria-expanded="false"] .srL>:is(.srO,.srC){font-size:13px!important;font-weight:500!important;line-height:20px!important;color:#6B6561!important}
+#dRank .rkI>[aria-expanded="false"] .srL>*::before{content:none!important}
+#dRank .rkI>[aria-expanded="true"] .srL{grid-column:1/-1}
+#dRank .srL>*{position:static!important;margin:0!important}
+#dRank .srL .srS{font-size:16px!important;font-weight:700!important;line-height:24px!important;color:#1D1B1A!important}
+#dRank .rkT>small{grid-column:1;font-size:13px!important;font-weight:500!important;line-height:20px!important}
+}
