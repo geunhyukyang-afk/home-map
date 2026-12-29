@@ -14,13 +14,17 @@ export function rank(picks,vis,day){
   }
   return Object.fromEntries([...A].map(([ar,a])=>[ar,{day,of:a.who.size,L:[...a.S.values()].filter(s=>s.who.size>=FEW).sort((x,y)=>y.v-x.v||y.who.size-x.who.size||x.n.localeCompare(y.n,'ko')).slice(0,TOP).map(s=>({n:s.n,c:s.c,t:s.t,p:s.who.size}))}]))
 }
-const plain=v=>v==null?null:'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'mapValue'in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,plain(x)])):null
+// 지울 것: 날이 지난 하루 추천 수, 탈퇴한 사람(별명이 없는 사람)의 가려진 가게 표시.
+export const stale=(days,holds,people,day)=>[...days.filter(([,d])=>!d.at||d.at.slice(0,10)<day).map(([u])=>'pickday/'+u),...holds.filter(([id])=>!people.has(id.split('_')[0])).map(([id])=>'pickhold/'+id)]
+const plain=v=>v==null?null:'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'timestampValue'in v?new Date(Date.parse(v.timestampValue)+9*36e5).toISOString():'mapValue'in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,plain(x)])):null
 export async function run(g,day){
   const all=async c=>{const L=[];let t='';do{const r=await g.api(g.store+'/'+c+'?pageSize=300'+(t?'&pageToken='+encodeURIComponent(t):''));if(!r.ok)throw Error('firestore/'+r.status);const j=await r.json();for(const d of j.documents||[])L.push([decodeURIComponent(d.name.split('/').pop()),plain({mapValue:{fields:d.fields}})]);t=j.nextPageToken||''}while(t);return L}
-  const [P,V,old]=await Promise.all([all('picks'),all('pickvis'),all('pickrank')]),R=rank(P.map(x=>x[1]),Object.fromEntries(V.map(([u,d])=>[u,d.v||{}])),day)
+  const [P,V,old,days,holds]=await Promise.all(['picks','pickvis','pickrank','pickday','pickhold'].map(all)),R=rank(P.map(x=>x[1]),Object.fromEntries(V.map(([u,d])=>[u,d.v||{}])),day)
   for(const [ar,r] of Object.entries(R)){const x=await g.api(g.store+'/pickrank/'+encodeURIComponent(ar),{fields:{day:{stringValue:r.day},of:{integerValue:String(r.of)},j:{stringValue:JSON.stringify(r.L)}}},'PATCH');if(!x.ok)throw Error('firestore/'+x.status)}
   // 모두 닫은 동네의 옛 순위는 지운다.
   for(const [ar] of old)if(!R[ar]){const x=await g.api(g.store+'/pickrank/'+encodeURIComponent(ar),null,'DELETE');if(!x.ok)throw Error('firestore/'+x.status)}
+  const people=new Set();for(const u of new Set(holds.map(([id])=>id.split('_')[0]))){const x=await g.api(g.store+'/people/'+encodeURIComponent(u));if(x.ok)people.add(u);else if(x.status!==404)throw Error('firestore/'+x.status)}
+  for(const p of stale(days,holds,people,day)){const [c,...id]=p.split('/'),x=await g.api(g.store+'/'+c+'/'+encodeURIComponent(id.join('/')),null,'DELETE');if(!x.ok)throw Error('firestore/'+x.status)}
   return Object.keys(R).length
 }
 export default {

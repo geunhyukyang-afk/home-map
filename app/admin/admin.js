@@ -126,7 +126,7 @@ async function overview(id){
   can('members')?loadMembers():null,
   sales(),
   grade==='all'?faults():null,
-  Promise.all([hanging(),can('reports')?flagged().catch(()=>null):[]]).then(([h,f])=>({...h,asks:f})),
+  Promise.all([hanging(),can('reports')?Promise.all([flagged(),pickFlagged()]).then(L=>L.flat()).catch(()=>null):[]]).then(([h,f])=>({...h,asks:f})),
   timed(fetch('../sw.js',{cache:'no-store'}).then(r=>r.text())).then(t=>t.match(/const V='(v[\d.]+?)\.[0-9a-f]{12}'/)?.[1]||'')
  ]);
  if(id!==requestNo||!owner)return;
@@ -892,8 +892,32 @@ async function flagged(){
  // 가렸다가 다시 보이게 한 글은 그 뒤에 온 신고만 남긴다.
  return L.map(x=>({...x,list:x.list.filter(f=>!(x.post?.on>f.t&&f.k==='now'))})).filter(x=>x.list.length).sort((a,b)=>Math.max(...b.list.map(f=>f.t))-Math.max(...a.list.map(f=>f.t)))
 }
+// 추천 맛집 신고(pickflags). 규칙을 게시하기 전에는 읽을 수 없으므로 없는 것으로 본다.
+async function pickFlagged(){
+ let s;try{s=await timed(db.collection('pickflags').limit(300).get(server))}catch(e){if(denied(e))return [];throw e}
+ const M=new Map();for(const d of s.docs){const v=d.data();if(typeof v.pick!=='string')continue;const x=M.get(v.pick)||{id:v.pick,list:[]};x.list.push({ref:d.ref,k:v.k,why:String(v.why||''),t:v.at?.toMillis?.()||0});M.set(v.pick,x)}
+ const last=x=>Math.max(...x.list.map(f=>f.t));
+ return (await Promise.all([...M.values()].map(async x=>{const p=await timed(db.doc('picks/'+x.id).get(server));return{...x,pick:p.exists?p.data():null}}))).sort((a,b)=>last(b)-last(a))
+}
+function pickBoxes(L,box){
+ const end=async(x,on,ask,done)=>{
+  if(saving||!confirm(ask))return;const seq=epoch;busy(true);
+  try{const w=db.batch();if(on!=null&&x.pick)w.update(db.doc('picks/'+x.id),{on});if(on===0)w.set(db.doc('pickhold/'+x.id),{});if(on===1)w.delete(db.doc('pickhold/'+x.id));for(const f of x.list)w.delete(f.ref);w.delete(db.doc('pickads/'+x.id));if(audited)w.set(db.collection('audit').doc(),entry(done));await timed(w.commit());if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
+  catch{if(seq===epoch)message('저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
+ };
+ for(const x of L){
+  const c=el('div','','box'),p=x.pick,N=new Map();for(const f of x.list)N.set(f.why||'까닭 없음',(N.get(f.why||'까닭 없음')||0)+1);
+  c.append(el('h2',!p?'이미 내린 추천':p.on===1?'지금 보이는 추천':'가려진 추천'),el('p',[...N].map(([w,n])=>w+' '+n+'명').join(', ')+' · '+when(Math.max(...x.list.map(f=>f.t)))));
+  if(p){
+   c.append(el('b',p.n),el('p',[p.ar,p.t].filter(Boolean).join(' · ')));if(p.s)c.append(el('p',p.s));
+   if(p.on===1)acts(c,['문제없음',()=>end(x,null,'이 추천을 그대로 둘까요?','추천 신고 확인: 그대로 둠')],['모두에게 가리기',()=>end(x,0,'이 추천을 모두에게 가릴까요? 올린 사람은 이 가게를 다시 올릴 수 없습니다.','추천을 가림'),true]);
+   else acts(c,['다시 보이기',()=>end(x,1,'이 추천을 다시 보이게 할까요?','가린 추천을 다시 보임')],['가린 채로 두기',()=>end(x,null,'가린 채로 두고 신고를 마칠까요?','추천 신고 확인: 가린 채로 둠'),true])
+  }else acts(c,['신고 마치기',()=>end(x,null,'올린 사람이 이미 내린 추천입니다. 신고를 마칠까요?','추천 신고 확인: 이미 내려감'),true]);
+  box.append(c)
+ }
+}
 async function posts(id,box,ok){
- const L=await flagged();if(id!==requestNo||!owner)return;
+ const [L,K]=await Promise.all([flagged(),pickFlagged()]);if(id!==requestNo||!owner)return;
  const end=async(x,next,ask,done)=>{
   if(saving||!confirm(ask))return;const seq=epoch;busy(true);
   try{const w=db.batch();if(next&&x.post)w.update(db.doc('posts/'+x.id),next);if(!(next?.on>0))for(const f of x.list)w.delete(f.ref);if(audited)w.set(db.collection('audit').doc(),entry(done));await timed(w.commit());if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
@@ -910,7 +934,8 @@ async function posts(id,box,ok){
   }else acts(c,['신고 마치기',()=>end(x,null,'쓴 사람이 이미 내린 글입니다. 신고를 마칠까요?','공개 글 신고 확인: 이미 내려감'),true]);
   box.append(c)
  }
- if(!L.length)box.append(el('p','확인할 신고가 없습니다.'));
+ if(K.length){box.append(el('h2','추천 맛집 신고 '+K.length+'곳'));pickBoxes(K,box)}
+ if(!L.length&&!K.length)box.append(el('p','확인할 신고가 없습니다.'));
  message(ok||'개인 정보나 몸이 드러났다는 신고는 모두에게 바로 가려집니다. 나머지는 신고한 사람에게만 안 보입니다.')
 }
 // 가게 등록: 사장님인지 확인하고 올린다. 올리거나 돌려보내면 등록번호와 등록증 사진은 바로 지워진다.

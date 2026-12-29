@@ -3,7 +3,8 @@
 // 서버 규칙(picks, pickflags, pickhold, pickvis, pickrank)이 게시되기 전에는 core.js의 PICKON이 꺼져 있어 아무것도 부르지 않고 아무것도 보이지 않는다.
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.PickShare=m})(typeof self!=='undefined'?self:this,()=>{
 'use strict';
-const TOP=10,SPOTS=20,AREAMAX=500,MINE=1000,SAY=40,FEW=5;
+// DAY: 하루에 새로 추천할 수 있는 수. 광고 신고는 서로 다른 세 사람이 되면 모두에게 가린다. 둘 다 서버 규칙(picks.rules)이 같은 수로 다시 막는다.
+const TOP=10,SPOTS=20,AREAMAX=500,MINE=1000,SAY=40,FEW=5,DAY=10;
 const HOME_M=1000,WORK_M=500;
 const neat=s=>String(s??'').normalize('NFC').replace(/\s+/g,' ').trim();
 // 가게 하나를 가리키는 이름표. 시군구와 가게 이름으로만 만들고, 서버 규칙이 같은 셈으로 다시 확인한다. 그래서 한 사람은 한 가게를 한 번만 올릴 수 있다.
@@ -52,8 +53,12 @@ function rankOf(d,ar){
   try{const L=JSON.parse(d.j);return {day:/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:'',of:+d.of||0,L:L.filter(x=>typeof x.n==='string'&&['food','cafe'].includes(x.c)&&+x.p>=FEW).slice(0,TOP*2).map(x=>({k:keyOf(x.n,ar),n:neat(x.n),ar,c:x.c,t:String(x.t||''),num:+x.p,freq:1}))}}catch{return {day:'',of:0,L:[]}}
 }
 
+// 오늘 새로 추천한 수. 한국 날짜로 바뀌면 0부터 센다.
+const dayOf=t=>new Date(t+324e5).toISOString().slice(0,10);
+const usedOf=(d,t)=>d&&d.t&&dayOf(d.t)===dayOf(t)?+d.n||0:0;
+
 // 서버와 주고받는 일. now()는 이 계정이 그대로일 때만 값을 준다.
-function server(fdb,now,stamp){
+function server(fdb,now,stamp,plus=u=>[u]){
   const at=()=>{const x=now();if(!x?.uid)throw Error('session');return x},rows=q=>q.docs.map(d=>d.data()),P=fdb.collection('picks');
   const send=async(L,n,put)=>{const G=[];for(let i=0;i<L.length;i+=n)G.push(L.slice(i,i+n));
     for(let i=0;i<G.length;i+=4){at();await Promise.all(G.slice(i,i+4).map(g=>{const w=fdb.batch();for(const x of g)put(w,x);return w.commit()}))}};
@@ -63,15 +68,23 @@ function server(fdb,now,stamp){
     mine:async()=>rows(await P.where('uid','==',at().uid).get()),
     // 규칙이 가게마다 문서를 하나씩 더 읽으므로(한 묶음에 스무 번까지) 열다섯 곳씩 나눠 보낸다.
     put:async L=>{const u=at().uid;await send(L,15,(w,x)=>w.set(fdb.doc('picks/'+u+'_'+x.k),{...x,uid:u,on:1}))},
+    // 새로 추천할 때는 오늘 센 수를 같은 묶음에서 하나 올린다. 열 곳을 넘으면 'full'을 던진다. 이미 추천한 곳의 한마디를 고칠 때는 put을 쓴다.
+    async add(x){const u=at().uid,R=fdb.doc('pickday/'+u),s=await R.get({source:'server'}),d=s.exists?s.data():null,n=usedOf(d&&{n:d.n,t:d.at?.toMillis?.()||0},Date.now());
+      if(n>=DAY)throw Error('full');at();const w=fdb.batch();w.set(R,{n:n+1,k:x.k,at:stamp()});w.set(fdb.doc('picks/'+u+'_'+x.k),{...x,uid:u,on:1});await w.commit();return DAY-n-1},
     drop:async K=>{const u=at().uid;await send(K,200,(w,k)=>w.delete(fdb.doc('picks/'+u+'_'+k)))},
     // 몇 번 갔는지는 본인만 읽는 문서에 따로 둔다. 서버만 이것을 모아 사람 수로 바꾼다.
     times:async v=>{const r=fdb.doc('pickvis/'+at().uid);await(Object.keys(v).length?r.set({v}):r.delete())},
     rank:async ar=>{const s=await fdb.doc('pickrank/'+ar).get();return s.exists?s.data():null},
-    // k가 now(집이나 개인 정보가 드러남)면 모두에게 바로 가리고 다시 올리지 못하게 하고, etc면 신고한 사람에게만 안 보인다.
-    async flag(p,k,say){const u=at().uid,id=p.uid+'_'+p.k,w=fdb.batch();w.set(fdb.doc('pickflags/'+id+'_'+u),{by:u,pick:id,k,why:String(say||'').slice(0,200),at:stamp()});if(k==='now'){w.set(fdb.doc('pickhold/'+id),{by:u});w.update(fdb.doc('picks/'+id),{on:0})}await w.commit()},
+    // k가 now(집이나 개인 정보가 드러남)면 모두에게 바로 가리고 다시 올리지 못하게 한다. ad(광고)는 서로 다른 세 사람째일 때 가린다. 나머지는 신고한 사람에게만 안 보인다.
+    // 몇 번째인지는 신고한 사람에게 알려 주지 않으므로, 가리기까지 한 묶음으로 먼저 보내 보고 규칙이 막으면 신고만 보낸다.
+    async flag(p,k,say){const u=at().uid,id=p.uid+'_'+p.k;
+      const go=async hide=>{at();const w=fdb.batch();w.set(fdb.doc('pickflags/'+id+'_'+u),{by:u,pick:id,k,why:String(say||'').slice(0,200),at:stamp()});if(k==='ad')w.set(fdb.doc('pickads/'+id),{by:plus(u)},{merge:true});if(hide){w.set(fdb.doc('pickhold/'+id),{});w.update(fdb.doc('picks/'+id),{on:0})}await w.commit()};
+      if(k!=='ad')return go(k==='now');
+      try{await go(true)}catch(e){if(e?.code!=='permission-denied')throw e;await go(false)}},
     hid:async()=>new Set(rows(await fdb.collection('pickflags').where('by','==',at().uid).get()).map(x=>x.pick)),
     // 연결을 끊거나 탈퇴할 때 모두 내린다.
-    async close(){await this.drop((await this.mine()).map(p=>p.k));await this.times({})}
+    // 오늘 센 수는 별명까지 지운 뒤(탈퇴)에만 바로 지워진다. 연결만 끊으면 남고, 다음 날부터 지울 수 있다.
+    async close(){const u=at().uid;await this.drop((await this.mine()).map(p=>p.k));await this.times({});await fdb.doc('pickday/'+u).delete().catch(()=>{})}
   }
 }
 
@@ -192,8 +205,8 @@ function view(sv,x){
       if(w){say({near:'집이나 직장과 가까운 곳은 추천에서 빼요',name:'가게 이름에 사람 이름이 들어 있어요',addr:'주소를 모르는 곳은 추천할 수 없어요'}[w]||'음식점과 카페만 추천할 수 있어요');return}
       const r=await form('이 가게를 추천할까요?','<p class="pkSee"><b>'+e(i.n)+'</b><small>'+e([guOf(i.ar),i.t].filter(Boolean).join(' · '))+'</small></p><label>한마디<input name="say" maxlength="'+SAY+'" autocomplete="off" placeholder="비워도 돼요" value="'+e(m.get(k)?.s||'')+'"></label>'+(n?'':NICK)+
         '<p>가게 이름, 동네, 별명'+(n?' <b>'+e(n)+'</b>':'')+', 한마디만 가보니에 로그인한 사람에게 보여요. 사진, 간 날, 함께 간 사람은 안 보여요.</p><p>돈이나 할인을 받은 가게는 추천할 수 없어요.</p>','추천',d=>{const s=said(d.querySelector('[name=say]').value,g.names);return s.bad?{bad:s.bad}:{s:s.t,...nickIn(d)}});
-      if(!r||u!==x.me())return;await nicked(r.nk);const row=rowOf(i,1,r.s);await sv.put([row]);m.set(k,{...row,uid:u,on:1});stale([k]);say('추천했어요')
-    }catch{fail()}finally{S.busy=false;if(btn)btn.disabled=false;x.draw(true)}
+      if(!r||u!==x.me())return;await nicked(r.nk);const row=rowOf(i,1,r.s);if(m.get(k)?.r===1)await sv.put([row]);else await sv.add(row);m.set(k,{...row,uid:u,on:1});stale([k]);say('추천했어요')
+    }catch(z){z?.message==='full'?say('하루에 '+DAY+'곳까지 추천할 수 있어요. 내일 다시 해 주세요.'):fail()}finally{S.busy=false;if(btn)btn.disabled=false;x.draw(true)}
   }
   async function undo(i,btn){
     const u=fresh(),k=keyOf(i.n,i.ar),all=[...(S.mine?.values()||[])].some(p=>p.r!==1);btn.disabled=true;
@@ -212,9 +225,9 @@ function view(sv,x){
     el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
       if(D.pkwho)person(D.pkwho);else if(D.pkflag)report({uid:D.pkflag,k});else if('pkrec' in D)(mine?.r===1?undo:recommend)(i,b)}
   }
-  const WHY=[['now','집이나 개인 정보가 드러남'],['etc','광고·협찬'],['etc','가게가 아니거나 거짓'],['etc','욕설·괴롭힘']];
+  const WHY=[['now','집이나 개인 정보가 드러남'],['ad','광고·협찬'],['etc','가게가 아니거나 거짓'],['etc','욕설·괴롭힘']];
   const report=p=>{const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
-    d.innerHTML='<h2>신고 이유</h2><p>개인 정보가 드러난 추천은 모두에게 바로 가려지고, 나머지는 확인할 때까지 나에게만 안 보여요.</p>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">취소</button>';
+    d.innerHTML='<h2>신고 이유</h2><p>개인 정보가 드러난 추천은 모두에게 바로 가려져요. 광고는 세 사람이 신고하면 모두에게 가려지고, 나머지는 확인할 때까지 나에게만 안 보여요.</p>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">취소</button>';
     d.onclick=async ev=>{const b=ev.target.closest('button');if(!b){if(ev.target===d)d.close();return}const w=WHY[b.dataset.w];d.close();if(!w)return;try{await sv.flag(p,w[0],w[1]);S.ties?.hid.add(p.uid+'_'+p.k);say('신고했어요');x.draw(true)}catch{fail()}};d.onclose=()=>d.remove();document.body.append(d);d.showModal()};
 
   // 내 맛집 열어 주기: 처음에는 닫혀 있다. 몇 곳이 보이고 몇 곳을 뺐는지 먼저 보여 주고, 한 번 더 물은 뒤에만 연다. 나중에 간 곳은 저절로 열리지 않는다.
@@ -291,5 +304,5 @@ html[data-design] body #p-apt .pkRec:not(#_):not(#__):not(#___){display:flex;ali
 html[data-design] body #p-apt .pkTo:not(#_):not(#__):not(#___){display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:52px!important;padding:8px 0!important;border:0!important;background:none!important;color:#1D1B1A!important;font-size:15px!important;font-weight:700!important;text-align:left;box-shadow:none!important}.pkTo small{margin-left:auto;font-weight:500;color:#716B67;font-size:13px}
 html[data-design] body #p-apt .rkS+.pkTo:not(#_):not(#__):not(#___){width:calc(100% - 40px);margin:0 20px}
 `;
-return {TOP,SAY,FEW,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,rowOf,okRow,tally,times,rankOf,server,view,CSS,THUMB}
+return {TOP,SAY,FEW,DAY,dayOf,usedOf,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,rowOf,okRow,tally,times,rankOf,server,view,CSS,THUMB}
 });

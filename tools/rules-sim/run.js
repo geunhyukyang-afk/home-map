@@ -267,27 +267,49 @@ async function main() {
   const pc = 'picks/alice_' + P1.k, nope = async o => { const v = { ...P1, ...o }; return await setDoc('picks/' + v.uid + '_' + encodeURIComponent(v.k), v, 'alice') === 403; };
   const eq = (c, f, v) => ({ from: [{ collectionId: c }], where: { fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } } });
   const both = (f, v) => ({ from: [{ collectionId: 'picks' }], where: { compositeFilter: { op: 'AND', filters: [[f, v], ['on', 1]].map(([k, x]) => ({ fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: enc(x) } })) } } });
-  check('추천 올리기 허용', await setDoc(pid, P1, 'alice') === 200);
-  check('별명 없는 사람 추천 차단', await setDoc('picks/bob_' + encodeURIComponent(P1.k), { ...P1, uid: 'bob' }, 'bob') === 403);
+  const stampDay = (u, n, k, ago) => ago ? [{ update: { path: 'pickday/' + u, fields: { n, k, at: { __ts: new Date(Date.now() - ago).toISOString() } } } }] : [{ update: { path: 'pickday/' + u, fields: { n, k } }, transforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }];
+  const rec = (n, name) => { const k = '서울특별시성동구|' + name; return commit([...stampDay('alice', n, k), { update: { path: 'picks/alice_' + k, fields: { ...P1, n: name, k } } }], 'alice'); };
+  check('센 수 없이 새 추천 올리기 차단', await setDoc(pid, P1, 'alice') === 403);
+  check('추천 올리기 허용', await commit([...stampDay('alice', 1, P1.k), { update: { path: pc, fields: P1 } }], 'alice') === 200);
+  check('이미 추천한 곳 한마디 고치기는 세지 않음', await setDoc(pid, { ...P1, s: '국물도 좋아요' }, 'alice') === 200 && await setDoc(pid, P1, 'alice') === 200);
+  check('센 수를 건너뛰거나 되돌리기 차단', await rec(1, '둘') === 403 && await rec(3, '둘') === 403);
+  check('한 번 세고 두 곳 올리기 차단', await commit([...stampDay('alice', 2, '서울특별시성동구|둘'), ...['둘', '셋'].map(n => ({ update: { path: 'picks/alice_서울특별시성동구|' + n, fields: { ...P1, n, k: '서울특별시성동구|' + n } } }))], 'alice') === 403);
+  { let good = 0; for (let i = 2; i <= 10; i++) good += await rec(i, '곳' + i) === 200; check('하루 열 곳까지 허용, 열한 곳째 차단', good === 9 && await rec(11, '곳11') === 403); }
+  check('같은 날 센 수 지우기 차단, 남이 읽기 차단', await delDoc('pickday/alice', 'alice') === 403 && await getDoc('pickday/alice', 'bob') === 403 && await getDoc('pickday/alice', 'alice') === 200);
+  await commit(stampDay('alice', 10, 'x', 26 * 36e5), admin);
+  check('날이 바뀌면 다시 한 곳부터', await rec(11, '곳11') === 403 && await rec(1, '곳11') === 200);
+  check('별명 없는 사람 추천 차단', await commit([...stampDay('bob', 1, P1.k), { update: { path: 'picks/bob_' + P1.k, fields: { ...P1, uid: 'bob' } } }], 'bob') === 403 && await setDoc('picks/bob_' + encodeURIComponent(P1.k), { ...P1, uid: 'bob', r: 0, s: '' }, 'bob') === 403);
   check('남의 이름으로 추천 차단', await nope({ uid: 'carol' }));
   check('간 날·좌표·사진 같은 다른 칸 차단', await nope({ at: 1 }) && await nope({ lat: 37.5 }) && await nope({ pics: ['a'] }));
-  check('가게 이름과 다른 번호로 두 번 올리기 차단', await nope({ k: P1.k + '2' }));
+  check('가게 이름과 다른 번호로 두 번 올리기 차단', await nope({ k: P1.k + '2', r: 0, s: '' }));
   check('한마디에 링크·전화 차단', await nope({ s: 'https://x.kr' }) && await nope({ s: '010-1234-5678 전화' }) && await nope({ s: '가'.repeat(41) }));
   check('추천이 아닌 곳에 한마디 차단', await nope({ r: 0 }));
-  check('음식점·카페 아닌 종류와 이상한 동네 차단', await nope({ c: 'home' }) && await nope({ ar: '서울' , k: '서울|초록국수' }));
+  check('음식점·카페 아닌 종류와 이상한 동네 차단', await nope({ c: 'home' }) && await nope({ ar: '서울' , k: '서울|초록국수', r: 0, s: '' }));
   check('비로그인 추천 읽기 차단', await getDoc(pid, null) === 403);
   check('동네별·사람별 추천 쿼리 허용', await query('', both('ar', P1.ar), 'carol') === 200 && await query('', both('uid', 'alice'), 'carol') === 200);
   check('가려진 것까지 달라는 쿼리 차단', await query('', eq('picks', 'ar', P1.ar), 'carol') === 403);
   check('내 추천 모두 보기 허용', await query('', eq('picks', 'uid', 'alice'), 'alice') === 200);
   check('남의 추천 지우기·고치기 차단', await delDoc(pid, 'carol') === 403 && await commit([{ update: { path: pc, fields: { s: 'x' }, mask: ['s'] } }], 'carol') === 403);
   const flag = (k, extra) => commit([{ update: { path: 'pickflags/alice_' + P1.k + '_carol', fields: { by: 'carol', pick: 'alice_' + P1.k, k, why: 'x', at: { __ts: now } } } }, ...extra], 'carol');
-  const hide = [{ update: { path: 'pickhold/alice_' + P1.k, fields: { by: 'carol' } } }, { update: { path: pc, fields: { on: 0 }, mask: ['on'] } }];
+  const hide = [{ update: { path: 'pickhold/alice_' + P1.k, fields: {} } }, { update: { path: pc, fields: { on: 0 }, mask: ['on'] } }];
   check('신고 없이 가리기 차단', await commit(hide, 'carol') === 403);
   check('광고 신고로 모두에게 가리기 차단', await flag('etc', hide) === 403);
+  {
+    const n = '곳2', k = '서울특별시성동구|' + n, id = 'alice_' + k, by = [];
+    const ad = (u, over, hid) => commit([{ update: { path: 'pickflags/' + id + '_' + u, fields: { by: u, pick: id, k: 'ad', why: '광고', at: { __ts: now } } } }, { update: { path: 'pickads/' + id, fields: { by: over || [...by, u] } } },
+      ...(hid ? [{ update: { path: 'pickhold/' + id, fields: {} } }, { update: { path: 'picks/' + id, fields: { on: 0 }, mask: ['on'] } }] : [])], u);
+    check('광고 첫 신고로 가리기 차단, 신고만은 허용', await ad('bob', null, 1) === 403 && await ad('bob') === 200); by.push('bob');
+    check('광고 신고에 남의 번호 끼워 넣기 차단', await ad('carol', ['bob', 'carol', 'dave'], 1) === 403 && await ad('carol', ['bob', 'dave'], 0) === 403);
+    check('신고 없이 신고한 사람 수만 늘리기 차단', await commit([{ update: { path: 'pickads/' + id, fields: { by: ['bob', 'carol'] } } }], 'carol') === 403);
+    check('같은 사람이 광고로 두 번 신고 차단', await ad('bob', ['bob', 'bob']) === 403);
+    check('광고 두 번째 신고', await ad('carol', null, 1) === 403 && await ad('carol') === 200); by.push('carol');
+    check('광고 세 번째 신고로 모두에게 가리기 허용', await ad('dave', null, 1) === 200 && await getDoc('picks/' + encodeURIComponent(id), 'bob') === 403);
+    check('광고 신고한 사람 목록은 관리자만', await getDoc('pickads/' + encodeURIComponent(id), 'dave') === 403 && await getDoc('pickads/' + encodeURIComponent(id), admin) === 200);
+  }
   check('개인 정보 신고와 가리기 한 묶음 허용', await flag('now', hide) === 200);
   check('가려진 추천 남이 읽기 차단, 본인 허용', await getDoc(pid, 'bob') === 403 && await getDoc(pid, 'alice') === 200);
   check('가려진 추천 본인이 되살리기 차단', await setDoc(pid, P1, 'alice') === 403);
-  check('본인이 내리기 허용, 지웠다 다시 올리기 차단', await delDoc(pid, 'alice') === 200 && await setDoc(pid, P1, 'alice') === 403);
+  check('본인이 내리기 허용, 지웠다 다시 올리기 차단', await delDoc(pid, 'alice') === 200 && await setDoc(pid, { ...P1, r: 0, s: '' }, 'alice') === 403);
   check('없는 추천 신고 차단', await setDoc('pickflags/' + encodeURIComponent('alice_없음_carol'), { by: 'carol', pick: 'alice_없음', k: 'etc', why: '', at: { __ts: now } }, 'carol') === 403);
   check('추천 열다섯 곳 한 묶음 허용', await commit(Array.from({ length: 15 }, (_, i) => { const n = '가게' + i, k = '서울특별시성동구|' + n; return { update: { path: 'picks/alice_' + k, fields: { ...P1, n, k, s: '', r: 0 } } }; }), 'alice') === 200);
   check('간 횟수 본인만 읽고 쓰기', await setDoc('pickvis/alice', { v: { a: 2 } }, 'alice') === 200 && await getDoc('pickvis/alice', 'alice') === 200 && await getDoc('pickvis/alice', 'bob') === 403 && await setDoc('pickvis/alice', { v: {} }, 'bob') === 403);
