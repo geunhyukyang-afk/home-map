@@ -1060,7 +1060,7 @@ const HOT={by:{},t:'apt',at:'',from:null,all:0,ask:{}};
 const hotData=t=>HOT.by[t]||null,hotRows=(k,t,at)=>hotData(t)?.d?.[at]?.[k]||[];
 // 자료를 한 번만 청하고, 받으면 알린다. 못 받으면 30초 뒤에 다시 청할 수 있다.
 const hotLoad=(t,done)=>{if(HOT.by[t]||Date.now()-(HOT.ask[t]||0)<30000)return;HOT.ask[t]=Date.now();file('hot'+TYPE[t][1]).then(d=>{if(!d?.d?.['전국']||typeof d.upd!=='string')return;HOT.by[t]=d;done()}).catch(()=>{})};
-const hotList=(k,t,at,n)=>{const wol=k==='wol',day=s=>s.split('.').slice(1).map(Number).join('.');return '<ol>'+hotRows(k,t,at).slice(0,n).map((r,i)=>'<li><button type="button" data-rentone="hot:'+k+':'+esc(at)+':'+i+':'+t+'"><b>'+esc(title(r[2]))+'</b><small>'+esc(sgName(r[0])+' '+(r[2][0]||''))+'</small><em>'+(wol?won(r[4][2])+' <span class="nb">/ 월 '+won(r[4][3])+'</span>':won(r[4][2]))+'</em><small>전용 '+sqm(+r[3].toFixed(1))+' · '+day(r[4][0])+' 계약</small></button></li>').join('')+'</ol>'};
+const hotList=(k,t,at,n)=>{const wol=k==='wol',day=s=>s.split('.').slice(1).map(Number).join('.');return '<ol>'+hotRows(k,t,at).slice(0,n).map((r,i)=>'<li><button type="button" data-rentone="hot:'+k+':'+esc(at)+':'+i+':'+t+'"><b>'+esc(title(r[2]))+'</b><small>'+esc((n=>n.startsWith(at+' ')?n.slice(at.length+1):n)(sgName(r[0]))+' '+(r[2][0]||''))+'</small><em>'+(wol?won(r[4][2])+' <span class="nb">/ 월 '+won(r[4][3])+'</span>':won(r[4][2]))+'</em><small>전용 '+sqm(+r[3].toFixed(1))+' · '+day(r[4][0])+' 계약</small></button></li>').join('')+'</ol>'};
 const hotNone='이 지역에는 최근 새로 신고된 계약이 없어요.',hotSrc=d=>'<small class="hsSrc">갱신 뺀 새 계약 · 국토교통부 '+day4(d.upd)+'</small>';
 const hotBody=k=>{
  const d=hotData(HOT.t),base=hotData('apt')||d,at=base?.d[HOT.at]?HOT.at:'전국',L=hotRows(k,HOT.t,at);

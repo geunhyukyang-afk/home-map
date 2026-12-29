@@ -2,7 +2,7 @@ const test=require('node:test'),A=require('node:assert/strict'),fs=require('node
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),rate=R('shop-rate.js');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 test('추천 집이 없으면 목록의 실거래를 시군구 자리에 찍고, 자리가 시군구라고 밝힌다',()=>{
-  A.match(cut('function hMiniSales(){','const hMiniPins='),/HSALE/);A.ok(s.includes('핀은 시군구 자리예요.'));
+  A.match(cut('function hMiniSales(){','const hMiniPins='),/HSALE/);A.ok(s.includes('핀은 시군구 가운데 자리'));
   A.match(cut('const hMiniPins=','function hMiniTap('),/:hMiniSales\(\)\}return H\.map/);
 });
 test('부동산 작은 지도도 하나만 만들어 옮겨 쓴다',()=>{const m=cut('function hMiniMount(){','function hMiniOut(){');A.equal(m.split('new kk.Map(').length,2);A.match(m,/slot\.append\(HMINI\.el\)/)});

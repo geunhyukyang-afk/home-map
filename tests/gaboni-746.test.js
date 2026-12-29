@@ -37,15 +37,15 @@ test('부동산 첫 화면: 동네·검색 한 줄 → 콤팩트 지도 → 바�
 });
 
 test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 여부를 한눈에', () => {
-  const row = cut('function rowLine(a,v=needIn(a),mid=null){', 'let rowName=');
+  const row = cut('function rowLine(a,v=needIn(a)){', 'let rowName=');
   A.ok(row.includes("o.st==='no'||o.st==='chk'||o.st==='ok'||o.st==='own'"), '예산 내도 표시');
   A.ok(html.includes('.rowSt.ok'), '예산 내 표시 색');
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.816 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.817 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.816\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.817\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.816'"));
+  A.ok(html.includes("const BUILD='v105.817'"));
 });
