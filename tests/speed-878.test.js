@@ -29,3 +29,21 @@ test('데이트 화면에서는 집 자료가 와도 다시 그리지 않고, �
   A.ok(core.includes('if(onDate()){TOPIDS=[]') && core.includes("const A=dCourse(),C=A.filter(k=>k.x.lat!=null)") && core.includes('cs:A.indexOf(k)'));
   A.ok(core.includes("document.body?.dataset.fk==='main')return;"), '지도가 가려진 화면에서는 지도를 그리지 않는다');
 });
+test('앱은 받아 둔 한 판으로 바로 열리고, 새 판은 다 받은 다음에 바꾼다', async () => {
+  const sw = fs.readFileSync(at('sw.js'), 'utf8'), V = sw.match(/const V='([^']+)'/)[1], on = {}, store = new Map(), asked = [];
+  const cache = { match: async r => store.get(r.url || String(r))?.clone(), put: async (r, a) => { store.set(r.url || String(r), a); }, addAll: async L => { for (const r of L) store.set(r.url, await get(r)); } };
+  let old = false; const get = async r => { const u = r.url || String(r); asked.push(u); return new Response(old && u.endsWith('/core.js') ? '앞 판' : V + ' ' + u); };
+  const self = { registration: { scope: 'https://t.test/app/' }, skipWaiting: async () => {}, addEventListener: (k, f) => { on[k] = f; } };
+  let gone = 0;
+  new Function('self', 'caches', 'fetch', 'Request', sw)(self, { open: async () => cache, delete: async () => { gone++; store.clear(); } }, get, class { constructor(u) { this.url = String(u); } });
+  const put = () => { let p; on.install({ waitUntil: v => { p = v; } }); return p; };
+  old = true; await A.rejects(put(), /mixed/); A.equal(gone, 1, '앞 판 파일이 섞이면 쓰지 않는다');
+  old = false; await put(); asked.length = 0;
+  const ask = async (url, o = {}) => { let a = null; on.fetch({ request: { url, method: 'GET', mode: 'cors', cache: 'default', headers: new Headers(), ...o }, respondWith: p => { a = p; } }); return a && (await a).text(); };
+  A.ok((await ask('https://t.test/app/', { mode: 'navigate' })).startsWith(V)); await ask('https://t.test/app/priv/core.js'); await ask('https://t.test/app/?share_text=abc', { mode: 'navigate' });
+  A.equal(asked.length, 0, '받아 둔 앱 파일은 통신을 기다리지 않는다');
+  await ask('https://t.test/app/nat/index.json'); A.equal(asked.length, 1, '자료는 늘 새로 묻는다');
+  A.equal(await ask('https://t.test/app/sw.js'), null);
+  // 하나라도 없으면 새 판을 받지 못하므로 목록의 파일은 모두 있어야 한다.
+  for (const p of sw.match(/const shell=\[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1))) if (p !== './') A.ok(fs.existsSync(at(p)), p);
+});
