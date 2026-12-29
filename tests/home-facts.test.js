@@ -155,3 +155,6 @@ for(const n of ['신양소공원(가칭)','임시소공원1','예정'])assert.st
 // 가장 가까운 의원이 바로 그 의원이면 이름과 거리를 되풀이하지 않는다
 {const h=T.aroundHTML(at,{got:{d:[{name:'나이비인후과의원',m:300,more:1,ll:[37.502,127]},{name:'가내과의원',m:600,ll:[37.504,127]}]},ok:true,schools:true,big:true},none);assert(/소아청소년과 전문의가 있는 곳이에요/.test(h)&&!/전문의 있음: 나이비인후과의원/.test(h))}
 console.log('집 정보 시험 통과');
+// 건물 정보는 바로 닿는 것만 먼저 보이고, 나머지는 접힌 곳에 한 번씩 그대로 있다
+{const h=T.buildingHTML({n:'가',ar:59,yr:2021},{...none,soon:false,m:{hh:100,d:2,top:20,park:150,heat:'지역난방',lift:4,tel:'02-555-0101',run:'위탁관리',by:'가건설',n:'가',k:'A',u:'202106'}}),i=h.indexOf('data-hf-fold="bmore"');
+ assert(i>0);for(const k of ['건설사','관리사무소','관리 방식'])assert(h.indexOf('<dt>'+k)>i&&h.split('<dt>'+k).length===2,k);assert(/<dt>(세대수|주차|난방)/.test(h.slice(0,i)))}

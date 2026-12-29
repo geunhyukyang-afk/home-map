@@ -178,7 +178,10 @@ function buildingHTML(a,b){
  else if(window.X_kindOf(a)!=='offi')left.push('공시가격');
  // 공시가격은 누구나 볼 수 있는 공식 사이트가 있다. 우리 자료에 없는 집에는 물어보라고 하지 않고 그곳을 알려 준다.
  const priced=left.includes('공시가격'),ask=(b.soon?'건축물대장은 아직 받는 중이에요. ':'공공 자료에 없어요. ')+'집을 볼 때 물어보세요.';
- return '<dl>'+out.join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',left.length===1&&priced?PRICED:ask+(priced?'<br>'+PRICED:'')):'')+'</dl>'
+ // 살면서 바로 닿는 것(세대수, 주차, 난방, 승강기, 관리비, 정비사업 단계)만 먼저 보이고 나머지는 접어 둔다. 줄은 하나도 없애지 않는다.
+ const late=h=>/^<div><dt>(사용승인|층수|구조|건설사|관리사무소|홈페이지|소독|전기차 충전|관리 방식|부대시설|공시가격)/.test(h),rest=out.filter(late);
+ return '<dl>'+out.filter(h=>!late(h)).join('')+(left.length?row('확인 필요','<em>'+left.join(', ')+'</em>',left.length===1&&priced?PRICED:ask+(priced?'<br>'+PRICED:'')):'')+'</dl>'+
+  (rest.length?fold(a,'bmore','건물 정보 '+rest.length+'가지 더 보기','<dl>'+rest.join('')+'</dl>'):'')
 }
 const KINDS=[
  ['b','버스정류장',NEAR],['y','유치원',WIDE],['es','초등학교',WIDE],['ms','중학교',WIDE],['hs','고등학교',WIDE],['gh','종합병원'],['h','병원',WIDE],['d','의원',WIDE],['t','치과',WIDE],['o','한의원',WIDE],['p','약국',WIDE],
