@@ -7,6 +7,7 @@
   좁게 솟은 건물을 깎아 낸 어림값이다(auto/facts/ground.py). 이 자료도 ODbL 1.0으로 내놓는다.
   Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
   The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+- face/ : 아파트 단지의 동마다 어느 쪽을 보는지. [동 수, 남향 동, 남동향 동, 남서향 동, 동향이나 서향 동]. OpenStreetMap의 건물 모양으로 어림했고 ODbL 1.0으로 내놓는다. 길쭉한 동만 적고 나머지는 모름이다(auto/facts/face.py).
 - noise/ : 집에서 자동차 전용 도로, 네 차로 넘는 큰길(과 차로 수), 땅 위 철길까지의 거리(m)와 활주로 방향(km). OpenStreetMap으로 셈했고 ODbL 1.0으로 내놓는다. 소리를 잰 값이 아니다(auto/facts/noise.py).
 - life/ : 집 둘레의 밥집, 카페, 유흥주점과 노래방, 다른 술집의 수와 마트, 의원, 약국, 공원, 큰 매장까지의 거리(50m 눈금). 소상공인시장진흥공단 상가(상권)정보와 near/의 자료로 셈했다(auto/facts/life.py).
 - tour/, shop/, course.json : 한국관광공사 TourAPI. 사진은 주소만 두고, 화면에 "사진 한국관광공사"라고 적는다.

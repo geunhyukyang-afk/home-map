@@ -1,5 +1,5 @@
 // app/live.js — 이 집에서 살면 무엇이 편하고 무엇이 아쉬운지를 자료로만 정한다. 셈만 하고, 자료를 받거나 화면을 그리지 않는다.
-// 쓰는 자료: 집 둘레의 가게 수와 가까운 곳(auto/facts/life.py), 큰길과 땅 위 철길, 활주로 방향(auto/facts/noise.py), 관리사무소가 적은 부대시설, 역과 학교까지 걷는 시간.
+// 쓰는 자료: 집 둘레의 가게 수와 가까운 곳(auto/facts/life.py), 큰길과 땅 위 철길, 활주로 방향(auto/facts/noise.py), 동마다 향(auto/facts/face.py), 관리사무소가 적은 부대시설, 역과 학교까지 걷는 시간.
 // 집 위치는 60m쯤 어긋날 수 있고 소리를 잰 값이 아니라, 소리는 늘 "짐작"이라고 적고 조용하다고 못 박지 않는다.
 (function (root, factory) {
   const api = factory();
@@ -80,5 +80,22 @@
     if (v && (within(v[4], LIM.mart) || within(v[8], LIM.large)) && within(v[5], LIM.care) && within(v[6], LIM.care)) T.push(v[0] + v[1] >= LIM.busy ? '상권 가까움' : '장보기 편함');
     return T.slice(0, 2);
   }
-  return { LIM, tags, sound, soundSay, quietFit, shopFit, sum, nice };
+  // 향: 동의 모양으로 어림한다. v = [동 수, 남향 동, 남동향 동, 남서향 동, 동향이나 서향 동]. 뒤의 넷은 동 번호를 띄어 적은 글이다.
+  // 길쭉한 판 모양의 동만 정한다. 중개사무소가 적은 향과 견준 20개 단지 35동이 모두 맞았다(2026-12-29). 나머지 동은 모름이다.
+  const WAYS = ['남향', '남동향', '남서향', '동향이나 서향'];
+  function face(v) {
+    if (!Array.isArray(v) || !(v[0] > 0)) return null;
+    const D = WAYS.map((k, i) => ({ k, L: String(v[i + 1] || '').split(' ').filter(Boolean) })).filter(x => x.L.length);
+    const side = D.filter(x => x.k === WAYS[3]).reduce((n, x) => n + x.L.length, 0), known = D.reduce((n, x) => n + x.L.length, 0), south = known - side;
+    if (!known) return null;
+    const S = D.filter(x => x.k !== WAYS[3]), one = S.length === 1 ? S[0].k : '남향 쪽';
+const thin = known * 2 < v[0], few = (k, n) => k + ' ' + n + '개 동';
+    // 반도 모르면 아는 동만 말하고 나머지는 모른다고 적는다.
+    const say = !side || !south ? (k => thin ? few(k, known) + ' 추정, 나머지 모름' : k + ' 추정' + (v[0] > 1 ? ' · ' + v[0] + '개 동 ' + (known < v[0] ? '중 ' + known + '개' : '모두') : ''))(side ? WAYS[3] : one)
+      : few(one, south) + ', ' + few(WAYS[3], side) + ' 추정' + (thin ? ', 나머지 모름' : '');
+    return { n: v[0], known, south, side, D, say };
+  }
+  // 남향 쪽 동이 대부분인지. 동의 반도 모르면 정하지 않는다(null).
+  const southFit = v => { const f = face(v); return !f || f.known * 2 < f.n ? null : f.south >= f.known * .8; };
+  return { LIM, face, southFit, tags, sound, soundSay, quietFit, shopFit, sum, nice };
 });
