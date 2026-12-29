@@ -304,7 +304,7 @@ async function init(){
   // 검색
   $('#sf').onsubmit=e=>{e.preventDefault();search($('#q').value.trim());$('#q').blur()};
   $('#q').oninput=()=>{const v=$('#q').value.trim();if(!v){$('#res').style.display='none';return}localList(v)};
-  try{const r=await fetch('apts.json?'+Date.now());const j=await r.json();APTS=j.apts||[];window.UPD=j.upd}catch(e){toast('단지 목록을 불러오지 못했습니다')}
+  try{const r=await fetch('apts.json?'+Date.now());const j=await r.json();const all=j.apts||[];APTS=all.filter(a=>a.ll);window.UPD=j.upd;locateRest(all.filter(a=>!a.ll))}catch(e){toast('단지 목록을 불러오지 못했습니다')}
 
   drawApts(false);natInit();
   const h=readHash();drawWork();
@@ -353,6 +353,13 @@ function readHash(){
  history.replaceState(null,'',location.pathname+(id?'#a='+encodeURIComponent(id):''));return id;
 }
 function drawWork(){}
+// 공공 자료에 자리가 없는 단지는 볼 때마다 이름으로 찾는다. 찾은 자리는 저장하지 않는다.
+async function locateRest(L){
+  const find=a=>new Promise(ok=>{const T=setTimeout(ok,6000);ps.keywordSearch((a.rg||'')+' '+a.n,(d,st)=>{clearTimeout(T);const x=st===kakao.maps.services.Status.OK&&(d.find(y=>/아파트|주거/.test(y.category_name))||d[0]);if(x){a.ll=[+x.y,+x.x];APTS.push(a)}ok()},{size:5})});
+  const h=readHash();
+  for(let i=0;i<L.length;i+=8){await Promise.all(L.slice(i,i+8).map(find));const hit=L.slice(i,i+8).find(a=>a.id===h&&a.ll);if(hit){map.setLevel(4);map.setCenter(new kakao.maps.LatLng(...hit.ll));openApt(hit)}}
+  if(L.length)drawApts(false)
+}
 
 function fitAll(){const K=kakao.maps,b=new K.LatLngBounds();vis().forEach(a=>b.extend(new K.LatLng(...a.ll)));if(vis().length===1){map.setLevel(5);map.setCenter(new K.LatLng(...vis()[0].ll))}else if(!b.isEmpty())map.setBounds(b,140,46,124,46)}
 const vis=()=>APTS.filter(a=>{if(REC&&RM&&!MODES[RM][1](a))return false;const b=BANDS[band];return band===0||(a.p&&a.p>b[1]&&a.p<=b[2])||(band===1&&a.p&&a.p<=50000)});

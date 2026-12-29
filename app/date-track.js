@@ -77,6 +77,8 @@ function view(o){
  const save=()=>o.set('hc-trk-now',S),live=()=>!!S&&!S.done;
  const css=doc.createElement('style');css.id='trkCss';css.textContent=CSS;doc.head.append(css);
  const zones=()=>{const w=o.work();return [...conf().no,...(w?[{la:w[0],ln:w[1],r:250}]:[])]};
+ // 직장 자리를 아직 찾는 중이면 기록하지 않는다(직장에 머문 것이 남지 않게).
+ const hold=()=>!!o.hold?.();
  const read=()=>new Promise((ok,no)=>geo.getCurrentPosition(p=>ok({la:p.coords.latitude,ln:p.coords.longitude,acc:p.coords.accuracy,at:Date.now()}),no,{enableHighAccuracy:true,timeout:20000,maximumAge:30000}));
  function paint(){
   // 아래 메뉴 왼쪽 빈자리의 작은 그림 하나. 아무것도 가리지 않고, 누르면 무엇을 하는지와 끄기가 나온다.
@@ -86,13 +88,13 @@ function view(o){
  }
  async function tick(){
   if(!live()||busy)return;if(over(S,Date.now())){end();return}if(doc.hidden)return;
-  busy=true;try{const f=await read();deny=false;if(live()){S=step(S,f,zones());save()}}catch(e){if(e?.code===1)deny=true}busy=false;paint()
+  busy=true;try{const f=await read();deny=false;if(live()&&!hold()){S=step(S,f,zones());save()}}catch(e){if(e?.code===1)deny=true}busy=false;paint()
  }
  const run=()=>{clearInterval(T);T=live()?setInterval(tick,EVERY):0;if(live())tick();else paint()};
  async function go(){
   if(!geo){o.toast('이 기기에서는 위치를 쓸 수 없어요');return false}
   if(live())return true;if(S?.done){pick();return false}
-  try{const f=await read(),at=Date.now();put({mode:'app'});S=step(start(at),f,zones());save();deny=false;clearInterval(T);T=setInterval(tick,EVERY);paint();return true}
+  try{const f=await read(),at=Date.now();put({mode:'app'});S=hold()?start(at):step(start(at),f,zones());save();deny=false;clearInterval(T);T=setInterval(tick,EVERY);paint();return true}
   catch(e){o.toast(e?.code===1?'위치 권한이 꺼져 있어요. 휴대폰 설정에서 허용한 뒤 다시 눌러 주세요.':'위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return false}
  }
  function end(show){
