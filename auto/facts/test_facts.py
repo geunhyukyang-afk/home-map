@@ -1,8 +1,8 @@
 """python3 -m unittest auto/facts/test_facts.py"""
-import sys,unittest
+import math,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,climb,kapt,ledger,life,near,noise,office,prices,renew,spots,stations,walk,zones
+import build,climb,face,kapt,ledger,life,near,noise,office,prices,renew,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -416,4 +416,23 @@ class Sounds(unittest.TestCase):
         self.assertEqual(noise.around(p,L,[]),[0,45,6,0,0])
         run=[((37.5,126.80),(37.5,126.82),'')]
         self.assertEqual(noise.under((37.5,126.85),run),3);self.assertEqual(noise.under((37.5,126.81),run),0);self.assertEqual(noise.under((37.52,126.85),run),0)
+class Face(unittest.TestCase):
+    def slab(self,w,h,turn=0,at=(37.4,127.1)):
+        """A box w metres along and h deep, its long side turned clockwise from east."""
+        k=math.cos(at[0]*math.pi/180);r=math.radians(turn);out=[]
+        for x,y in((-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)):
+            X,Y=x*math.cos(r)+y*math.sin(r),-x*math.sin(r)+y*math.cos(r);out.append((at[0]+Y/111195,at[1]+X/111195/k))
+        return out
+    def test_way(self):
+        f=lambda *a:face.look(face.box(self.slab(*a)))
+        self.assertEqual([f(50,12,t) for t in(0,20,45,-45,90,70,160)],[0,0,2,1,3,3,0])
+        self.assertIsNone(f(30,28));L=[(37.4,127.1),(37.4,127.1006),(37.40012,127.1006),(37.40012,127.10013),(37.4005,127.10013),(37.4005,127.1)]
+        self.assertIsNone(face.look(face.box(L)))   # bent
+    def test_complex(self):
+        a=lambda n,**k:{'building':'apartments','name':n,**k};area=({'landuse':'residential','name':'본보기'},self.slab(400,300))
+        S=[area,(a('101동'),self.slab(50,12)),(a('102동'),self.slab(50,12,45,(37.4005,127.1))),(a('103동'),self.slab(28,27,0,(37.4005,127.101))),(a(''),self.slab(50,12,90,(37.4,127.101))),(a('201동'),self.slab(50,12,0,(37.41,127.1)))]
+        got=face.faces(S,[(37.4002,127.1001),(37.41,127.1)])
+        self.assertEqual(got,{(37.4002,127.1001):[4,'101','','102','?']})
+        self.assertFalse(face.homes_in(a('상가',**{'building:levels':'2'})));self.assertTrue(face.homes_in({'building':'yes','name':'101동'}));self.assertFalse(face.homes_in({'building':'yes'}))
+
 if __name__=='__main__':unittest.main()

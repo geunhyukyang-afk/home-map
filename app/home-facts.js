@@ -239,7 +239,8 @@ function liveHTML(d){
  const {a,b,n,v}=d,F=window.LiveFit;if(!F)return '';
  const L=lines(n),st=window.X_stnReady?.()?window.X_walkOf?.(a):null,near=L.of('gs').find(y=>y.more==='대형마트'),hill=window.X_climb?.(a),rough=a.spot===2,fac=b?.m?.fac||null,
   s=F.sum({life:v?.life,noise:v?.noise,fac,stn:st?.[0]?.min||0,stnFar:!!st&&!st.length,slope:hill&&{steep:hill.t.startsWith('가파른')},school:L.walk?.es?.[0]?.min||0,big:near&&near.m<=F.LIM.large*50?near.name:'',mart:L.of('m')[0]?.name,dong:b?.base?.dong||b?.m?.d||0,park:L.of('k')[0]?.name});
- if(!s.known)return '<p>이 집 둘레의 자료가 아직 없어요.</p>';
+ const f=F.face(v?.face),seen=window.X_faceSeen?.(a)||[],way=f||seen.length||window.X_kindOf(a)==='apt'?'<p class="lvF"><b>향</b> '+(seen.length?esc(seen.join(', '))+' <small>직접 본 집</small>':f?esc(f.say):'확인 안 됨')+'</p>':'';
+ if(!s.known)return way+'<p>이 집 둘레의 자료가 아직 없어요.</p>';
  const li=(x,c)=>'<li class="'+c+'"><i aria-hidden="true"></i><span>'+(c==='bad'?'<span class="srOnly">아쉬운 점: </span>':'')+esc(x.t)+'</span></li>';
  const at=(k,t)=>{const x=L.of(k)[0];return x&&x.m<=FAR?esc(x.name)+' <span class="nb">'+far(x.m,rough)+'</span>':t+' 1.5km 안에 없음'},E=[],q=s.sound;
  if(n?.ok)E.push(row('장보기',at('m','마트')+(near&&near.m<=FAR?'<br>'+esc(near.name)+' <span class="nb">'+far(near.m,rough)+'</span>':'')),row('병원, 약국',at('d','의원')+'<br>'+at('p','약국')),row('공원',at('k','공원')));
@@ -247,8 +248,9 @@ function liveHTML(d){
  E.push(row('단지 시설',fac?esc([...new Set(fac)].filter(t=>t!=='기타').join(', ')):'<em>확인 안 됨</em>',fac?'관리사무소가 적은 목록이에요.':'공공 자료에 없어요. 집을 볼 때 물어보세요.'));
  E.push(row('소리',!q?'<em>확인 안 됨</em>':q.why.length?q.why.map(w=>w.k==='비행기'?'활주로에서 '+w.t+'km, 비행기가 오르내리는 방향':/술집/.test(w.k)?w.k+' '+num(w.t)+'곳 (직선거리 150m 안)':w.k+' <span class="nb">'+far(w.t,rough)+'</span>').join('<br>'):'가까이에 고속도로와 땅 위 철길이 없고, 큰길도 떨어져 있어요',!q?'큰길과 철길 자료가 아직 없어요.':'소리를 잰 값이 아니라 거리로 한 짐작이에요. 같은 단지라도 길 쪽 동은 더 시끄러울 수 있으니 밤에 한 번 가 보세요.'),
   row('층간소음','<em>확인 안 됨</em>','단지마다 잰 공식 자료가 없어요.'));
- return '<ul class="lvL">'+s.good.map(x=>li(x,'good')).join('')+s.bad.map(x=>li(x,'bad')).join('')+'</ul>'+
-  fold(a,'live','왜 그런가요?','<dl>'+E.join('')+'</dl><p class="hfNote">가게 소상공인시장진흥공단 '+esc(String(d.I?.spots?.asOf||'').replace(/^(\d{4})0?(\d+)$/,'$1.$2'))+' · 병원과 약국 건강보험심사평가원 · 길과 철길 © OpenStreetMap 기여자</p>')
+ if(way)E.unshift(row('향',f?f.D.map(x=>x.k+' '+(x.L.includes('?')?x.L.length+'개 동':x.L.join(', ')+'동')).join('<br>')+(f.n>f.known?'<br>나머지 '+(f.n-f.known)+'개 동은 모름':''):'<em>확인 안 됨</em>',f?'동의 모양으로 한 짐작이에요. 동과 호수를 확인하고 직접 보세요.':'길쭉한 동만 어림할 수 있어요. 집을 볼 때 확인하고 방문 체크리스트에 적어 두세요.'));
+ return way+'<ul class="lvL">'+s.good.map(x=>li(x,'good')).join('')+s.bad.map(x=>li(x,'bad')).join('')+'</ul>'+
+  fold(a,'live','왜 그런가요?','<dl>'+E.join('')+'</dl><p class="hfNote">가게 소상공인시장진흥공단 '+esc(String(d.I?.spots?.asOf||'').replace(/^(\d{4})0?(\d+)$/,'$1.$2'))+' · 병원과 약국 건강보험심사평가원 · 길과 철길, 동의 모양 © OpenStreetMap 기여자</p>')
 }
 
 const OPEN=new Set();

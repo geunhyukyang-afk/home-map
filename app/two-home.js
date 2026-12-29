@@ -46,7 +46,7 @@
   }
 
   // 집 하나의 아쉬운 점을 분으로 바꾼 값. 시간이 비슷할 때만 차례를 가른다.
-  const worse = h => (h.stn == null ? 8 : Math.max(0, h.stn - 5) * .4) + (h.slope?.steep ? 5 : 0) + (h.low || 0) * 3 + (h.small || 0) + (h.loud ? 3 : 0);
+  const worse = h => (h.stn == null ? 8 : Math.max(0, h.stn - 5) * .4) + (h.slope?.steep ? 5 : 0) + (h.low || 0) * 3 + (h.small || 0) + (h.loud ? 3 : 0) + (h.side ? 1 : 0);
   const won = v => { const n = Math.round(v / 100) * 100, e = Math.floor(n / 10000), m = n % 10000; return (e ? e + '억' : '') + (e && m ? ' ' : '') + (m || !e ? m.toLocaleString() + '만' : ''); };
   const py = m2 => Math.round(m2 / 3.3058);
   // 기준이 되는 집보다 확실히 나은 점. 여럿이면 무게는 더하고 말은 가장 큰 것 하나만 한다. 값은 신고된 실거래끼리 견준다.
