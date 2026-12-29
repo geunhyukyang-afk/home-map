@@ -142,7 +142,7 @@
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - cost.hi / n : s.purse,
-          v: s.v + v - (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - 12) * 1.3 : 6 + h.min * .7) - (same ? 13 : 0) - (cost ? cost.hi > cap * n ? 8 : 0 : c === 'food' && S[k] === 'left' ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - back(s.L, p) + (k === 'main' ? 30 : 0) });
+          v: s.v + v - (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - 12) * 1.3 : 14 + h.min * .7) - (same ? 13 : 0) - (cost ? cost.hi > cap * n ? 8 : 0 : c === 'food' && S[k] === 'left' ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - back(s.L, p) + (k === 'main' ? 30 : 0) });
       }
       return out;
     }
