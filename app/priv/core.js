@@ -5233,7 +5233,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.812';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.813';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8388,7 +8388,7 @@ async function poiDraw(){
    const open=x==='sub'||x==='dev'||lv<=3&&named++<8;
    const e=document.createElement('button');e.type='button';e.className='poiPin poi-'+x;e.innerHTML='<i aria-hidden="true"><svg viewBox="0 0 24 24">'+POIART[x]+'</svg></i><span'+(open?'':' hidden')+'>'+esc(o.n)+'</span>';e.setAttribute('aria-label',POI[x][0]+' '+o.n+(o.sub?' · '+o.sub:''));
    // 누르면 그 자리에 이름과 분류를 펴 보인다. 화면 아래 알림 글로 띄우지 않아 다른 것을 가리지 않는다.
-   let more=false;e.onclick=()=>{more=!more;const t=e.querySelector('span');t.hidden=!open&&!more;t.textContent=o.n+(more?' · '+(o.sub||POI[x][0]):'');e.parentElement.style.zIndex=more?6:1};
+   let more=false;e.onclick=()=>{more=!more;const t=e.querySelector('span');t.hidden=!open&&!more;t.textContent=o.n+(more?' · '+(o.sub||POI[x][0]):'');e.parentElement.style.zIndex=more?6:1;if(more&&(x==='bus'||x==='sub'))window.Arrive?.tap(x,o)};
    poiPins.push(new k.CustomOverlay({position:new k.LatLng(...o.ll),map:m,content:e,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:1}))
   }
  }

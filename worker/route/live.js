@@ -94,7 +94,5 @@ export const LIVE={
   er:(u,env)=>{const at=spot(u);return at&&env.DATA_GO_KR_KEY?er(at,env):null},
   ph:(u,env)=>{const at=spot(u);return at&&env.DATA_GO_KR_KEY?pharm(at,env):null},
   bed:(u,env)=>{const id=u.searchParams.get('id')||'',a=u.searchParams.get('a')||'';return /^[A-Z]\d{7}$/.test(id)&&/^[가-힣 ]{4,30}$/.test(a)&&env.DATA_GO_KR_KEY?bed(id,a,env):null},
-  // 도로 영상: 국가교통정보센터가 이 서버의 물음을 받아 주는지만 본다(보기 열쇠 test). 받아 주면 자료를 잇고, 아니면 지운다.
-  cam:async()=>{try{const r=await fetch('https://openapi.its.go.kr:9443/cctvInfo?apiKey=test&type=its&cctvType=4&minX=127.1&maxX=127.2&minY=37.5&maxY=37.6&getType=json',{signal:AbortSignal.timeout(9000)});return {status:r.status,len:(await r.text()).length}}catch(e){return {status:0,why:e.name}}}
 }
 export const isOff=e=>e instanceof Off
