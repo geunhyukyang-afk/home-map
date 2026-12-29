@@ -1074,6 +1074,18 @@ window.X_rentHot=(k,sd='')=>{
  hotLoad('apt',hotDrawAll);if(HOT.t!=='apt')hotLoad(HOT.t,hotDrawAll);
  return '<section class="rankBox homeSale rentHot" data-renthot="'+k+'"'+(hotReady()?'':' hidden')+'>'+(hotReady()?hotBody(k):'')+'</section>'
 };
+// 큰 지도에 찍을 전세와 월세: 단지 번호마다 면적별 가장 최근 새 계약. 임대 전용 단지와 유난히 싼 계약은 뺀다. 받는 중이면 null, 받지 못했으면 false.
+const RMAP=new Map();
+window.X_rentMap=(k,t,sgs)=>{
+ if(!KIND[k]||!TYPE[t]||!sgs?.length)return false;const L=[...new Set(sgs.map(String))].sort().slice(0,6),key=[k,t,...L].join();
+ if(RMAP.has(key))return RMAP.get(key);RMAP.set(key,null);
+ gather(L,TYPE[t][1],k==='wol').then(got=>{
+  const M=new Map(),{hits}=collect(got.filter(x=>x.d),{lo:0,hi:1e9,dep:Infinity,left:Infinity},k==='wol');
+  for(const h of hits)if(!h.set)M.has(h.ref)?M.get(h.ref).push(h):M.set(h.ref,[h]);
+  M.upd=got.map(x=>x.d?.upd).filter(Boolean).sort()[0]||'';RMAP.set(key,M)
+ }).catch(()=>{RMAP.set(key,false);setTimeout(()=>RMAP.delete(key),2e4)}).finally(()=>window.X_rentMapOn?.());
+ return null
+};
 window.X_rentType=()=>TYPE[HOT.t][0];
 // 전세나 월세를 보던 사람이 검색을 열면 아무 말도 적기 전에는 매매 대신 이 계약을 보인다.
 window.X_rentFind=(k,sd,t)=>{
