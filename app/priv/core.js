@@ -3028,22 +3028,27 @@ function renderCal(){
  const list=(byDay.get(CALSEL)||[]).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
  CALLIST=list;
  const chip=(k,t)=>'<button type="button" class="cChip" data-calcat="'+k+'" aria-pressed="'+(CALCAT===k)+'">'+t+'</button>';
- const dt=P(CALSEL);
+ const dt=P(CALSEL),sub=(...L)=>(t=>t?'<small>'+esc(t)+'</small>':'')(L.filter(Boolean).join(' · ')),recs=new Set(list.filter(it=>it.kind==='rec').map(it=>it.id)),more=showPic?(shots.get(CALSEL)||[]).filter(c=>!recs.has(c.id)):[],now=y===+today.slice(0,4);
+ if(tab==='cal'){bigTitle((now?'':y+'년 ')+m+'월','data-calpick','연도와 월 고르기','data-caladd','일정 추가');$('bigT')?.setAttribute('aria-expanded',!!CALYEAR)}
+ // 사진을 남긴 기록은 사진과 함께 보이고, 누르면 바로 그 기록이 열린다.
+ const row=(it,i)=>{const c=it.kind==='rec'&&rhRec(it.id),ph=c&&RH.picsOf(c).length;return '<button type="button" class="cIt'+(ph?' pic':'')+'" '+(ph?'data-rhopen="'+esc(it.id)+'"':'data-calit="'+i+'"')+'>'+(ph?dShot(c):'')+'<span class="cTxt"><b>'+esc(it.title)+'</b>'+sub(it.kind==='rec'?'':calTLab(it.type),it.time||(it.kind==='rec'?'':'종일'),it.place)+'</span>'+(ph&&likeN(c)?BIGHEART:'')+'</button>'};
  el.innerHTML='<div class="cHead"><h2>'+ourW()+' 캘린더</h2></div>'+
   '<div class="cChips" role="group" aria-label="분류">'+[['all','전체'],['date','데이트'],['house','부동산'],['ben','혜택']].map(([k,t])=>chip(k,t)).join('')+'</div>'+
-  '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><button type="button" class="cYm" data-calpick aria-expanded="'+!!CALYEAR+'" aria-label="'+y+'년 '+m+'월, 연도와 월 고르기"><b>'+y+'년 '+m+'월</b><i aria-hidden="true"></i></button><button type="button" data-calmon="1" aria-label="다음 달">›</button><button type="button" class="cToday" data-caltoday>오늘</button></div>'+
+  '<div class="cNav"><button type="button" data-calmon="-1" aria-label="이전 달">‹</button><button type="button" class="cYm" data-calpick aria-expanded="'+!!CALYEAR+'" aria-label="'+y+'년 '+m+'월, 연도와 월 고르기"><b>'+y+'년 '+m+'월</b><i aria-hidden="true"></i></button><button type="button" data-calmon="1" aria-label="다음 달">›</button></div>'+
   (CALYEAR?calPickHTML([...byDay.keys(),...(showPic?shots.keys():[])],CALMONTH):'')+
   '<div class="cGrid"'+(CALYEAR?' hidden':'')+'><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
-  '<div class="cListHead"><b>'+m+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')</b><span>'+(list.length?list.length+'건':'')+'<button type="button" class="cAdd" data-caladd>＋ 일정 추가</button></span></div>'+
-  '<div class="cList">'+(list.length?list.map((it,i)=>'<button type="button" class="cIt" data-calit="'+i+'"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><span class="cTxt"><b>'+esc(it.title)+'</b>'+(t=>t?'<small>'+esc(t)+'</small>':'')([it.time||(it.kind==='rec'?'':'종일'),it.place].filter(Boolean).join(' · '))+'</span><i class="mGo" aria-hidden="true">›</i></button>').join(''):'<p class="cEmpty">이날은 일정이 없어요.</p>'+(n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'"><span class="cTxt"><small>다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 ('+WD[P(n.day).getDay()]+')</small><b>'+esc(n.title)+'</b></span><i class="mGo" aria-hidden="true">›</i></button>':'')(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)[0]))+'</div>'+
-  (showPic&&shots.has(CALSEL)?'<div class="cPics">'+shots.get(CALSEL).map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')
+  '<div class="cListHead"><b>'+dt.getDate()+'일 '+WD[dt.getDay()]+'요일</b><span>'+(CALSEL===today?'':'<button type="button" class="cToday" data-caltoday>오늘로</button>')+'<button type="button" class="cAdd" data-caladd>＋ 일정 추가</button></span></div>'+
+  '<div class="cList">'+(list.length?list.map(row).join(''):more.length?'':'<p class="cEmpty">이날은 일정이 없어요.</p>')+'</div>'+
+  (more.length?'<div class="cPics">'+more.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')+
+  // 고른 날 다음에 오는 일정 하나를 미리 보인다.
+  (n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'" aria-label="다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 '+esc(n.title)+'"><span class="cTxt"><strong>'+(n.day.slice(0,7)===CALMONTH?'':(n.day.slice(0,4)===CALMONTH.slice(0,4)?'':n.day.slice(0,4)+'년 ')+(+n.day.slice(5,7))+'월 ')+(+n.day.slice(8))+'일 '+WD[P(n.day).getDay()]+'요일</strong><b>'+esc(n.title)+'</b></span></button>':'')(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)[0])
 }
 document.addEventListener('click',e=>{
  const ch=e.target.closest?.('[data-calcat]');if(ch){CALCAT=ch.dataset.calcat;renderCal();return}
  const day=e.target.closest?.('[data-calday]');if(day){CALSEL=day.dataset.calday;CALMONTH=CALSEL.slice(0,7);renderCal();return}
  if(e.target.closest?.('[data-calpick]')){CALYEAR=CALYEAR?0:+CALMONTH.slice(0,4);renderCal();calYearSee();return}
  const yb=e.target.closest?.('[data-calyear]');if(yb){CALYEAR=+yb.dataset.calyear;renderCal();calYearSee();return}
- const to=e.target.closest?.('[data-calto]');if(to){CALMONTH=to.dataset.calto;CALYEAR=0;CALSEL='';const D=calDays().filter(d=>d.slice(0,7)===CALMONTH).sort();if(D[0]&&CALMONTH!==planToday().slice(0,7))CALSEL=D[0];renderCal();document.querySelector('#p-cal [data-calpick]')?.focus({preventScroll:true});return}
+ const to=e.target.closest?.('[data-calto]');if(to){CALMONTH=to.dataset.calto;CALYEAR=0;CALSEL='';const D=calDays().filter(d=>d.slice(0,7)===CALMONTH).sort();if(D[0]&&CALMONTH!==planToday().slice(0,7))CALSEL=D[0];renderCal();$('bigT')?.focus({preventScroll:true});return}
  const mn=e.target.closest?.('[data-calmon]');if(mn){CALYEAR=0;const [y,m]=CALMONTH.split('-').map(Number),d=new Date(y,m-1+ +mn.dataset.calmon,1);CALMONTH=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCal();return}
  if(e.target.closest?.('[data-caltoday]')){CALYEAR=0;CALSEL=planToday();CALMONTH=CALSEL.slice(0,7);renderCal();return}
  if(e.target.closest?.('[data-caladd]')){openCalendar(null,null,false,{day:CALSEL},true);return}
@@ -5244,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.841';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.842';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13618,7 +13623,7 @@ function rhRecTop(){
 // 피드 맨 위 한 줄. 첫 글이 사진이면 그 위에 겹쳐 두고, 사진을 지나 내려가면 흰 바탕으로 바꾼다.
 let BIGOV=false;
 function bigFeed(){
- const on=!RHCOMP&&!RHEDIT&&RHSEG==='story'&&!(RHOPEN&&openV()),b=document.body.classList;b.toggle('bigFd',on);b.toggle('bigOver',on&&BIGOV);if(!on)return '';
+ const on=!RHCOMP&&!RHEDIT&&RHSEG==='story'&&!(RHOPEN&&openV()),b=document.body.classList;b.toggle('bigFd',on);b.toggle('bigOver',on&&BIGOV);if(!on||tab!=='apt')return '';
  bigTitle(RHTYPECHIPS.find(([k])=>k===RHTY)?.[1]||'모두','data-fpmenu','찾기와 보기');
  const y=$('bigY'),v=$('bigV'),D=rhOf(),d=D.find(c=>!RH.undated(c)),grid=(rhShow()||'note')==='feed';
  if(y){y.hidden=!d||!!RHYM;if(d)y.textContent=ymName(RH.kstDate(d.at).slice(0,4))}
@@ -17786,7 +17791,8 @@ function rkPut(){
 }
 // ── 큰 사진 모습 ── 모양은 big.css에 모여 있다. 있던 단추는 그대로 두고, 맨 위 한 줄과 탭 한 줄에서 같은 일을 부른다.
 // 큰 글씨는 화면마다 다른 창을 연다. 데이트는 동네, 피드는 찾기와 보기.
-const bigTitle=(t,a='data-darea',what='동네 바꾸기')=>{const b=$('bigT');if(!b)return;b.firstElementChild.textContent=t;for(const n of b.getAttributeNames())if(n.startsWith('data-'))b.removeAttribute(n);b.setAttribute(a,'');b.setAttribute('aria-label',t+', '+what)};
+// 빨간 더하기도 화면마다 하는 일이 다르다. 캘린더는 일정, 나머지는 기록이다.
+const bigTitle=(t,a='data-darea',what='동네 바꾸기',add='data-uhrec',addN='기록하기')=>{const b=$('bigT'),p=$('bigP');if(!b)return;const on=(e,k)=>{for(const n of e.getAttributeNames())if(n.startsWith('data-'))e.removeAttribute(n);e.setAttribute(k,'')};b.firstElementChild.textContent=t;on(b,a);b.setAttribute('aria-label',t+', '+what);b.removeAttribute('aria-expanded');if(p){on(p,add);p.setAttribute('aria-label',addN)}};
 // 오늘 데이트와 종류를 한 줄에 둔다. 종류를 누르면 고른 동네의 순위가 바로 열린다.
 const bigKHTML=()=>{const d=dView()==='date',c=RKC;return '<button type="button" data-dview="date" aria-pressed="'+d+'">오늘 데이트</button>'+Object.keys(RKN).map(k=>'<button type="button"'+(d?' data-dview="near"':'')+' data-bigk="'+k+'" aria-pressed="'+(!d&&k===c)+'">'+RKN[k]+'</button>').join('')+(d||c==='date'?'':'<button type="button" class="bigOp" data-rkop aria-pressed="'+!!RKOP+'">영업 중</button>')};
 const bigLoc=h=>'<button type="button" class="bigLoc" data-dview="near" data-dloc="'+(h.src==='start'?'card':'')+'" aria-label="내 주변 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.400"/><path d="M12 2.600v3.400M12 18v3.400M2.600 12H6M18 12h3.400"/></svg></button>';
@@ -18119,7 +18125,7 @@ const dTodayHTML=()=>dView()==='near'?'':DPK.status!=='loading'?dCard():DCF?'<p 
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt'))DCF=false;else{const b=e.target.closest?.('[data-dtown]');if(b){DCF=b.hasAttribute('data-dcf');if(DCF)store.set('hc-dview','date')}}},true);
 function uriteoHome(){
  queueMicrotask(()=>{dLoad();rkPut();dMapDraw();dMiniMount();dLegFill();trLoad()});
- pmSync();const h=dHere(),st=dStory(),V=dView();bigTitle(dHeadAt(h));
+ pmSync();const h=dHere(),st=dStory(),V=dView();if(tab==='apt')bigTitle(dHeadAt(h));
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
   dVwHTML(V,h.src==='geo'?null:h.src==='start'?'card':'')+

@@ -3,16 +3,16 @@
    @layer 안의 !important는 바깥의 !important보다 세다. */
 @layer big{
 /* 맨 위 한 줄: 큰 글씨, 찾기, 알림, 빨간 더하기 */
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) header .hd{gap:2px!important}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) #hbr{display:none!important}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) .bigT{display:flex!important;flex:1 1 0;align-items:center;gap:2px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) header .hd{gap:2px!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #hbr{display:none!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) .bigT{display:flex!important;flex:1 1 0;align-items:center;gap:2px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
 .bigT b{overflow:hidden;font-size:22px!important;font-weight:700!important;line-height:30px!important;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
 .bigT svg,.bigI svg{display:block;flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bigT svg{width:20px;height:20px;stroke-width:2.2}
-body.hHome[data-tab="apt"] #bigS,:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) #bigP{display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) #bigP{margin-right:-5px;color:#fff!important}
+body.hHome[data-tab="apt"] #bigS,:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #bigP{display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #bigP{margin-right:-5px;color:#fff!important}
 #bigP svg{width:34px;height:34px;padding:6px;border-radius:50%;background:#FF4F38;stroke-width:2.6}
-:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd) #mnb{display:none!important}
+:is(body.hHome[data-tab="apt"],body.rhTalk.bigFd,body[data-tab="cal"]) #mnb{display:none!important}
 /* 아래 메뉴: 고른 곳만 빨간 그림과 검은 글씨 */
 nav.bnav .tab[aria-selected="true"]{color:#1D1B1A!important}
 nav.bnav .tab[aria-selected="true"] svg{color:#FF4F38!important;stroke:#FF4F38!important}
@@ -127,4 +127,42 @@ body.rhTalk.bigFd.bigOver>header :is(#bigT,#bigY,#bigV,#nbell,#mnlogin):is([id],
 .rhFeed .fpPost .fpC:not(:has(>:not(.rpB))):has(.rpO:only-child>span:not(:empty)){display:none!important}
 .bigLow{padding:4px 20px 8px}
 .bigTy{margin-bottom:8px}
+/* 캘린더: 상자 없이 숫자와 사진만 */
+#bigT[aria-expanded="true"] svg{transform:rotate(180deg)}
+#p-cal{position:relative}
+#p-cal .cChips{gap:18px!important;margin:0 88px 0 0!important;overflow-x:auto;scrollbar-width:none}
+#p-cal .cChip{min-height:44px!important;min-width:0!important;font-size:16px!important;font-weight:500!important;color:#6B6561!important;box-shadow:none!important}
+#p-cal .cChip::after{content:none!important}
+#p-cal .cChip[aria-pressed="true"]{font-weight:700!important;color:#1D1B1A!important;box-shadow:none!important}
+#p-cal .cNav{position:absolute!important;top:var(--cnt,0);right:10px;z-index:2;margin:0!important}
+#p-cal .cNav .cYm{display:none!important}
+#p-cal .cNav button{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;color:#6B6561!important;font-size:22px!important}
+@media(max-width:350px){#p-cal .cChips{gap:12px!important;margin-right:64px!important}#p-cal .cNav button{width:34px!important;min-width:34px!important}}
+#p-cal .cGrid{margin:4px -6px 0!important;row-gap:6px!important}
+#p-cal .cGrid>span{padding:6px 0 8px!important;font-size:13px!important;color:#6B6561!important}
+#p-cal .cDay{width:46px!important;max-width:calc(100% - 4px)!important;height:56px!important;min-height:0!important;padding:0!important;display:grid!important;place-content:center!important;border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important;font-size:16px!important;font-weight:500!important;line-height:24px!important;color:#1D1B1A!important}
+#p-cal .cDay.today{color:#CF3419!important;font-weight:700!important}
+#p-cal .cDay .cPh{inset:0!important;border-radius:14px!important}
+#p-cal .cDay.ph{color:#fff!important;font-weight:700!important}
+#p-cal .cDay em{z-index:1}
+#p-cal .cDay.sel:not(.ph){color:#fff!important}
+#p-cal .cDay.sel:not(.ph)::before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#1D1B1A}
+#p-cal .cDay.ph.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1D1B1A!important}
+#p-cal .cDay span{bottom:4px!important}
+#p-cal .cDay.sel:not(.ph) span{bottom:0!important}
+#p-cal .cDay .cDot,#p-cal .cDay.sel .cDot{width:6px;height:6px;outline:0!important;background:#FF4F38!important}
+#p-cal .cListHead{align-items:center!important;min-height:44px;margin:16px 0 0!important;padding:0!important}
+#p-cal .cListHead b{font-size:16px!important;font-weight:700!important}
+#p-cal .cListHead .cAdd{display:none!important}
+#p-cal .cListHead .cToday{min-height:44px;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:13px!important;font-weight:500!important}
+#p-cal .cIt{min-height:56px;padding:6px 0!important;gap:14px!important}
+#p-cal .cIt>img{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover}
+#p-cal .cIt>svg{flex:none;width:22px;height:22px}
+#p-cal .cIt>svg .h1{fill:#FF4F38}#p-cal .cIt>svg .h2{fill:#FFC09C}
+#p-cal .cIt :is(b,strong){display:block;font-size:16px!important;line-height:24px!important;color:#1D1B1A!important}
+#p-cal .cIt.pic b,#p-cal .cIt strong{font-weight:700!important}
+#p-cal .cIt small{font-size:13px!important;line-height:20px!important;color:#6B6561!important}
+#p-cal .cNext{margin-top:12px}
+#p-cal .cNext strong{margin-bottom:4px}
+#p-cal .cEmpty{margin:4px 0 12px!important;font-size:16px!important;color:#6B6561!important}
 }
