@@ -5251,7 +5251,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.859';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.860';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10179,13 +10179,15 @@ function anOpen(id){
  const paint=async(k,cv)=>{const c=cv.getContext('2d'),D=k==='photo'?{...M.D,img:M.photo}:M.D;A.draw[k](c,D);cv.setAttribute('aria-label',A.alt(k,D));const jpg=k==='photo',b=await new Promise(ok=>cv.toBlob(ok,jpg?'image/jpeg':'image/png',.92));files[k]=b?new File([b],'가보니_'+x.t.replace(/[\s,]/g,'')+'_'+{map:'하트지도',bill:'데이트영수증',photo:'사진'}[k]+(jpg?'.jpg':'.png'),{type:b.type}):null;if(d.open)say()};
  const say=()=>{
   const K=kinds(),k=K[at]||K[0],n=M.note,P=[];
-  if(k==='map'&&n.near)P.push('집과 직장 가까운 '+n.near+'곳은 지도에서 뺐어요.');if(k==='map'&&n.unsure)P.push(esc(n.unsure));if(!n.guard)P.push('집 둘레를 가리지 못해 지도는 빼 두었어요. 인터넷을 확인하고 다시 만들어 주세요.');else if(k==='bill'&&!M.towns.length)P.push('자리를 아는 곳이 아직 없어 지도는 빠졌어요.');if(k!=='photo'&&n.undated&&!M.o.all)P.push('날짜를 모르는 '+n.undated.toLocaleString()+'곳은 세지 않았어요.');
-  d.querySelector('.anN').innerHTML=P.map(t=>'<p>'+t+'</p>').join('')+(n.guard?'':'<button type="button" class="anLk" data-anagain>다시 만들기</button>')+(k==='photo'&&M.shots.length>1?'<button type="button" class="anLk" data-anshot>다른 사진으로</button>':'')+(k!=='photo'&&(M.towns.length||n.undated)?'<button type="button" class="anLk" data-ansel aria-expanded="'+sel+'">카드에 넣을 것 고르기</button>':'');
+  // 글은 한 줄만. 급한 것(지도를 못 실은 까닭)이 먼저다.
+  const cut=[k==='map'&&n.near?'집·직장 가까운 '+n.near+'곳':'',k!=='photo'&&n.undated&&!M.o.all?'날짜 모르는 '+n.undated.toLocaleString()+'곳':''].filter(Boolean);
+  if(!n.guard)P.push('집 둘레를 가리지 못해 지도를 뺐어요.');else if(k==='map'&&n.unsure)P.push(esc(n.unsure));else if(k==='bill'&&!M.towns.length)P.push('자리를 아는 곳이 없어 지도를 뺐어요.');else if(cut.length)P.push(cut.join(', ')+'은 뺐어요.');
+  d.querySelector('.anN').innerHTML=P.map(t=>'<p>'+t+'</p>').join('')+(n.guard?'':'<button type="button" class="anLk" data-anagain>다시 만들기</button>')+(k==='photo'&&M.shots.length>1?'<button type="button" class="anLk" data-anshot>다른 사진으로</button>':'')+(k!=='photo'&&(M.towns.length||n.undated)?'<button type="button" class="anLk" data-ansel aria-expanded="'+sel+'">넣을 것 고르기</button>':'');
   d.querySelectorAll('.anP i').forEach((e,i)=>e.classList.toggle('on',i===at));d.querySelectorAll('.anF button').forEach(b=>b.disabled=!files[k])
  };
  const pick=()=>{const b=d.querySelector('.anO');b.hidden=!sel;b.innerHTML=!sel?'':(M.note.undated?'<button type="button" role="switch" data-anall aria-checked="'+!!M.o.all+'"><span>날짜를 모르는 '+M.note.undated.toLocaleString()+'곳도 세기</span><i>'+(M.o.all?'넣음':'뺌')+'</i></button>':'')+M.towns.map(t=>{const on=!M.o.off.includes(t.id);return '<button type="button" role="switch" data-anoff="'+esc(t.id)+'" aria-checked="'+on+'"><span>'+esc(t.town)+' '+t.n+'곳</span><i>'+(on?'보임':'뺌')+'</i></button>'}).join('')};
  const make=async()=>{
-  const n=++run;files=[];if(!M)put(A.wait('카드를 만들고 있어요','둘이 남긴 기록에서 다녀온 곳을 세고 있어요.'));
+  const n=++run;files=[];if(!M)put(A.wait('카드를 만들고 있어요',''));
   let r=null;try{r=await anMake(ctx,last);if(r?.shots.length)for(let i=0;i<Math.min(3,r.shots.length)&&!r.photo;i++)try{shot=i;r.photo=await anImg(r.shots[i])}catch{}
    if(r){const K=JSON.stringify([A.alt('map',r.D),A.alt('bill',r.D)])+'하트개가지도에생겼어요제일많이간동네는마다하나씩남겼어요그밖의멀리등데이트영수증모두곳을함께가보니0123456789';await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 48px Pretendard',K))),new Promise(ok=>setTimeout(ok,4000))]).catch(()=>{})}}catch{}
   if(n!==run||!d.open)return;if(!r){if(ctx.me!==me||ctx.db!==db){d.close();return}put(A.wait('지금은 카드를 만들지 못했어요','인터넷 연결을 확인해 주세요.',true));return}
