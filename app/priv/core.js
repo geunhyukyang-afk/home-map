@@ -5274,7 +5274,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.882';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.883';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -11146,7 +11146,8 @@ function natMerge(){
   for(const e of batch(()=>natEven(add))){const o={...e};szUse(o);
    if(natFocus?.u&&natFocus.id===o.id&&natFocus.a.identity===o.identity){o.ar=natFocus.u.ar;o.tr=natFocus.u.tr}
    APT.push(o)}
-  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){classSoon(()=>{MERGED++;try{renderApt()}finally{MERGED--}});drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
+  // 데이트 화면에는 집 목록이 없다. 자료만 넣어 두고, 부동산을 열 때 그린다.
+  if(APT.filter(a=>a.nat).map(a=>a.id).join()!==cur0&&!$('x-fd-stock')){if(onDate()){TOPIDS=[];clearTimeout(nbT);nbT=setTimeout(()=>{try{nbUpd()}catch(e){}},1500)}else classSoon(()=>{MERGED++;try{renderApt()}finally{MERGED--}});drew=true;if(tab==='apt'){clearTimeout(lateT);lateT=0}}
   openSharedCatalog();return drew
 }
 (()=>{const i=document.createElement('input');i.type='file';i.id='bkfile';i.accept='.json,application/json';i.hidden=true;document.body.appendChild(i)})();
@@ -14243,7 +14244,7 @@ function rhProject(items,W,H){
  return items.map(x=>({x:Math.round(W/2+(x.ll[1]-cx)*cos*s),y:Math.round(padTop+ih/2-(x.ll[0]-cy)*s)}));
 }
 // 다녀온 곳인지는 기록이 바뀔 때만 다시 찾는다.
-const rhSeenAt=new WeakMap(),rhNearVisited=x=>{const h=rhSeenAt.get(x);if(h&&h.c===comments&&h.n===comments.length)return h.v;let v=null;try{v=RH.visitedPlace?RH.visitedPlace(comments,x):null}catch{}rhSeenAt.set(x,{c:comments,n:comments.length,v});return v};
+let RHV=null;const rhNearVisited=x=>{try{if(RHV?.c!==comments||RHV.n!==comments.length)RHV={c:comments,n:comments.length,f:RH.visitSeek(comments)};const L=RHV.f(x);return L.length?RH.visitedPlace(L,x):null}catch{return null}};
 // 지도에 찍는 곳은 아래 목록과 같다. 핀을 만들 때와 자리를 잡을 때 같은 묶음을 써야 엉뚱한 곳에 찍히지 않는다. 순위가 있으면 높은 곳부터 자리를 얻는다.
 function nearPins(){
  const N=RHNEAR,kf=nearKf(),by=N.byRate?.key===N.key&&N.byRate.ids&&N.open?.key!==N.key?N.byRate.ids:null,L=(N.items||[]).filter(x=>(!x.more||by||x.id===N.sel)&&(N.only||x.id===N.sel||!plNope(x))&&(!kf||nearKind(x)===kf||x.id===N.sel)).filter((n=>x=>!x.base||N.only||x.id===N.sel||n++<40)(0));
@@ -14280,8 +14281,11 @@ const PINS=new Map(),PINQ=[];let PINDB=null,PINN=0;
 async function pinCut(id){
  const store=db,d=usCache.get(id)||await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
  if(store!==db||typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
- const i=new Image();i.src=d;await i.decode();const n=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=112;
- c.getContext('2d').drawImage(i,(i.naturalWidth-n)/2,(i.naturalHeight-n)/2,n,n,0,0,112,112);return c.toDataURL('image/jpeg',.78)
+ // 큰 사진을 푸는 일은 화면과 따로 돌게 한다. 그렇게 못 하는 휴대전화에서는 예전처럼 한다.
+ let i=null,w=0,h=0;try{const b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);i=await createImageBitmap(new Blob([u],{type:'image/jpeg'}),{resizeHeight:224,resizeQuality:'medium'});w=i.width;h=i.height}catch{i=null}
+ if(!i){i=new Image();i.src=d;await i.decode();w=i.naturalWidth;h=i.naturalHeight}
+ const n=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=112;
+ c.getContext('2d').drawImage(i,(w-n)/2,(h-n)/2,n,n,0,0,112,112);i.close?.();return c.toDataURL('image/jpeg',.78)
 }
 function pinShot(id){
  if(PINDB!==db){PINDB=db;PINS.clear();PINQ.length=0}
@@ -17792,15 +17796,17 @@ function dLots(C){const k=dLotKey(C);if(dWay()!=='car'||DBU.lotsAt===k||DBU.lots
 function dSumHTML(t){
  const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.apart||l.over?'<b>'+esc([l.miss,l.apart,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([dFor(),...t.move.items.filter(v=>!v.apart).map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
 }
+// 아직 짜는 중이면 한 번 그리는 동안 같은 셈을 되풀이하지 않는다.
+let DBN='';
 function dbPlan(){
  const b=dbCap();if(!b||DPK.status!=='ok'||DPK.pics===null||DPK.wd===null)return null;
- const wet=!DPK.dry&&!!dRain(),w=dbWhen(),car=dWay()==='car',mv=dMoved(car),key=[DPK.key,b,dN(),DPK.at,w.iso,w.start,!!DPK.pics,car,dWays().join(),dFoods().join(),mv?.hi,wet,plLoves().map(o=>o.id).join(),trk()?.key()].join('|');if(DBU.at===key)return DBU.plan;
+ const wet=!DPK.dry&&!!dRain(),w=dbWhen(),car=dWay()==='car',mv=dMoved(car),key=[DPK.key,b,dN(),DPK.at,w.iso,w.start,!!DPK.pics,car,dWays().join(),dFoods().join(),mv?.hi,wet,plLoves().map(o=>o.id).join(),trk()?.key()].join('|');if(DBU.at===key)return DBU.plan;if(DBN===key)return null;
  dbData();
  if(!DBU.data||!plLoveReady())return null;
  // 걸어갈 만한 데 찜해 둔 곳이 있으면 그곳부터 코스에 넣는다.
  const LV=[...PLSEEN.values()].filter(x=>plLoved(x.id)||peerOf()&&plLoved(x.id,peerOf())).filter(x=>!dqNo(x)).filter(x=>RH.crowMeters(dHere().ll,[x.lat,x.lng])<=(car?6000:1500)),LI=new Set(LV.map(x=>x.id));
  const T=DPK.pics?.date||[],K=c=>[...LV.filter(x=>!x.tour&&(c==='date'?!/^(food|cafe|stay|estate)$/.test(x.group):x.group===c)),...(DPK.all?.[c]||[]).filter(x=>!LI.has(x.id)&&!dqNo(x)&&(c==='date'||!window.DateCourse?.away(x)))].map(x=>({...x,road:x.addr,...(LI.has(x.id)?{love:1}:{})})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)&&!dqNo(p)).map(p=>({...plOfTour(p),...(LI.has(p.id)?{love:1}:{})})),had=new Set(near.map(x=>x.name));
- if(window.DateCourse){const P=dqPlan({o:{budget:b,people:dN(),...w,...(wet?{wet}:{}),...(mv?{moved:mv}:car?{car:{}}:dCabOnly()?{moved:{lo:0,hi:0,by:'ask',way:'taxi'}}:{}),...(car?{way:'car'}:dWays().join()==='walk'?{way:'walk'}:{}),...(dSpotAt()?{meet:dSpotAt()}:{})},liked:LV,love:LI});if(!P)return null;if(P.ok){DBU.at=key;return DBU.plan={...P,when:w}}}
+ if(window.DateCourse){const P=dqPlan({o:{budget:b,people:dN(),...w,...(wet?{wet}:{}),...(mv?{moved:mv}:car?{car:{}}:dCabOnly()?{moved:{lo:0,hi:0,by:'ask',way:'taxi'}}:{}),...(car?{way:'car'}:dWays().join()==='walk'?{way:'walk'}:{}),...(dSpotAt()?{meet:dSpotAt()}:{})},liked:LV,love:LI});if(!P){DBN=key;queueMicrotask(()=>{DBN=''});return null}if(P.ok){DBU.at=key;return DBU.plan={...P,when:w}}}
  if(!dbWon()){DBU.at=key;return DBU.plan={ok:false,when:w}}
  const go=date=>{const P=DateBudget.plan({budget:b,people:dN(),...w,...(wet?{wet}:{}),...(mv?{moved:mv}:car?{car:{}}:{}),turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
  // 사진이 있는 곳부터 짜 보고, 하루가 덜 차면 카카오에서 찾은 나들이 곳까지 넣는다.
@@ -18074,7 +18080,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
  rkDraw();mealPaint();
- dSet($('dPm'),dPmHTML());dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniMount();dLegFill();dSetDraw();trkAsk();
+ dSet($('dPm'),dPmHTML());dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniSoon();dLegFill();dSetDraw();trkAsk();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
 }
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
@@ -18324,10 +18330,10 @@ function fkPut(el){
 function fkMark(){
  const at=onDate()&&fkOn()?RKK?'list':fkMain()?'main':'':'',b=$('bigS'),h=dHere();if(document.body.dataset.fk!==at)document.body.dataset.fk=at;
  let s=b?.querySelector('span');if(b&&!s){s=document.createElement('span');b.append(s)}if(s)s.textContent=at==='list'?fkPlace(h)+' '+(RKK==='all'?'맛집':fkName(RKK)):'가게 이름 찾기';
- const now=at+RKK;if(fkWas===now)return;fkWas=now;if(at==='list'||at==='')nextPaint(()=>{const M=DMINI;if(!M?.el.isConnected)return;try{M.map.relayout();M.sig='';M.hand=false;dMiniMount()}catch{}})
+ const now=at+RKK;if(fkWas===now)return;fkWas=now;if(at==='list'||at==='')nextPaint(()=>{const M=DMINI;if(!M?.el.isConnected){dMiniMount();return}try{M.map.relayout();M.sig='';M.hand=false;dMiniMount()}catch{}})
 }
 function fkGo(k,id){
- const was=RKK;if(!was)FKY=scrollY;RKK=k;RKO=id||'';FKGO=id||'';FKP=1;RKOP=null;rkDraw();dMiniMount();
+ const was=RKK;if(!was)FKY=scrollY;RKK=k;RKO=id||'';FKGO=id||'';FKP=1;RKOP=null;rkDraw();
  if(k){scrollTo(0,0);if(!was)browseTrail.inner(()=>onDate()&&fkOn()&&!!RKK,()=>{RKK='';RKO='';RKOP=null;rkDraw();scrollTo(0,FKY)})}
 }
 document.addEventListener('click',async e=>{
@@ -18340,7 +18346,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt')&&onDate()&&RKK){RKK='';RKO=''}},true);
 // 이 종류의 가게만 큰 지도에서 편다.
 function fkBig(){const o=rkSet(),S=o.wait||o.fail?null:rkSort(o),L=(S?.L||o.L).map(x=>({...x}));if(!L.length)return;const n=o.name+' '+fkName(RKK);plOnly(L,{course:n,name:n});setMapNear(true)}
-const rkDraw=()=>{dSet($('bigK'),bigKHTML());dSet($('fkTop'),fkTopHTML());dSet($('dRank'),fkBody());fkMark();fkLoad();fkFill();rkPut();evFill($('dRank'));dMiniMount();
+const rkDraw=()=>{dSet($('bigK'),bigKHTML());dSet($('fkTop'),fkTopHTML());dSet($('dRank'),fkBody());fkMark();fkLoad();fkFill();rkPut();evFill($('dRank'));dMiniSoon();
  if(FKGO){const li=document.querySelector('#dRank [data-rk="'+CSS.escape(FKGO)+'"]');if(li){FKGO='';nextPaint(()=>scrollTo(0,Math.max(0,scrollY+li.getBoundingClientRect().top-76)))}}
 };
 // 길찾기: 카카오맵으로 넘기지 않고 우리 지도·중계 서버(도보·차·대중교통 시간과 경로선)로 그 자리에서 보여 준다.
@@ -18523,7 +18529,7 @@ const dShot=c=>{const id=(RH.picsOf(c)||[])[0];return id?'<img alt="" src="'+(us
 // 상대가 새로 올린 기록. 피드를 연 때까지 본 것으로 친다.
 const dNews=()=>{const p=pairOn()&&peerOf();if(!p)return [];const k='hc-feed-seen-'+me,s=+store.get(k,0)||0;if(!s&&me)store.set(k,Date.now());return s?comments.filter(c=>c.uid===p&&(+c.at||0)>s):[]};
 // 지금 데이트 첫 화면을 보고 있는지. 켜 둔 사이 온 소식을 바로 그린다.
-const onDate=()=>tab==='apt'&&AVW==='list'&&!UHOU;
+const onDate=()=>tab==='apt'&&AVW==='list'&&!UHOU;window.X_onDate=onDate;
 // 맨 위에는 가장 새로운 까닭 하나만 보인다: 상대가 물은 것, 새 기록, 새 댓글, 고른 음식, 오늘의 추억 차례. 나머지는 아래 우리 기록에 있다.
 const dMemKey=M=>planToday()+M.rec.id;
 const dMemRow=()=>{const M=RH.onThisDay(rhOf(),planToday());return M&&store.get('hc-mem-seen','')!==dMemKey(M)?'<button type="button" class="dRow" data-dmem data-rhopen="'+esc(M.rec.id)+'">'+(RH.picsOf(M.rec).length?'<span class="dTh">'+dShot(M.rec)+'</span>':'')+'<span><b>'+esc(M.label)+'</b><small>'+esc(rhBare(M.rec)?RH.dayLabel(RH.kstDate(M.rec.at),planToday()):rhTitle(M.rec))+'</small></span><em class="mGo" aria-hidden="true"></em></button>':''};
@@ -18679,7 +18685,7 @@ function uriteoHome(){
 let DMINI=null;
 function dMiniShow(){
  // 오늘 데이트에서는 코스를 차례대로 찍는다.
- if(dView()==='date'){const C=dCourse().filter(k=>k.x.lat!=null);if(C.length)return {o:{},cs:1,T:C.map((k,i)=>({x:{...k.x,id:k.x.id||'c'+i},no:i+1,pt:0,cs:dCourse().indexOf(k)})),R:[]}}
+ if(dView()==='date'){const A=dCourse(),C=A.filter(k=>k.x.lat!=null);if(C.length)return {o:{},cs:1,T:C.map((k,i)=>({x:{...k.x,id:k.x.id||'c'+i},no:i+1,pt:0,cs:A.indexOf(k)})),R:[]}}
  const o=rkSet();if(o.wait||o.fail)return {o,T:[],R:[]};
  const no=new Map([...document.querySelectorAll('#dRank [data-rk]')].map((li,i)=>[li.dataset.rk,+(li.querySelector('.srNo')?.textContent||0)||0])),pt=RKS.get(o.key)?.ids?.pt||{},L=o.L.filter((x,i,a)=>x.lat!=null&&x.lng!=null&&a.findIndex(y=>y.id===x.id)===i);
  return {o,T:[...no.keys()].map(id=>L.find(x=>x.id===id)).filter(Boolean).map(x=>({x,no:no.get(x.id),pt:pt[x.id]})),R:L.filter(x=>!no.has(x.id)).map(x=>({x,no:0,pt:pt[x.id]}))}
@@ -18713,8 +18719,10 @@ function nearWant(x){let n=0;const t=setInterval(()=>{if(++n>60||!rhNearOn())ret
 const nextPaint=f=>requestAnimationFrame(()=>setTimeout(f,0));
 // 가려진 화면에서는 크기가 0이라 지도가 엉뚱한 곳에 맞춰진다. 칸이 보일 때 그린다.
 function sizeWait(el,f){if(!window.ResizeObserver||!el.getBoundingClientRect||el.getBoundingClientRect().width!==0)return false;if(!el._sw){el._sw=new ResizeObserver(()=>{if(el.isConnected&&!el.getBoundingClientRect().width)return;el._sw.disconnect();el._sw=null;if(el.isConnected)f()});el._sw.observe(el)}return true}
+// 한 번에 여러 곳에서 불러도 지도는 한 번만 맞춘다.
+let DMS=false;const dMiniSoon=()=>{if(DMS)return;DMS=true;queueMicrotask(()=>{DMS=false;dMiniMount()})};
 function dMiniMount(){
- const slot=$('dMapMini');if(!slot)return;const h=dHere(),card=slot.closest('.dMapCard');
+ const slot=$('dMapMini');if(!slot||document.body?.dataset.fk==='main')return;const h=dHere(),card=slot.closest('.dMapCard');
  if(!Array.isArray(h.ll)||!h.ll.length){if(card)card.hidden=true;return}
  const draw=()=>{const kk=window.kakao?.maps;if(!slot.isConnected)return;
   if(!kk?.Map){if(card)card.hidden=true;return}
@@ -18863,6 +18871,7 @@ function hHomeLL(){
  }catch(e){}
  return null
 }
+let HMID=null;// 두 직장 가운데 동네는 직장이나 지역 자료가 바뀔 때만 다시 찾는다.
 function hMidInfo(){
  // 내 위치를 알면 그것이 기본 기준이다(사용자가 직접 고른 동네가 있으면 hSortRef가 그곳을 먼저 쓴다).
  try{if(typeof GEOL!=='undefined'&&GEOL.ll&&RH.inKorea(GEOL.ll[0],GEOL.ll[1])){const G=geoArea(),nm0=G&&NAT?.d?.[G.sd]?.sg?.[G.sg]?.[0];return {kind:'geo',ll:GEOL.ll.slice(),name:nm0||'내 위치',sd:G?G.sd:'',sg:G?G.sg:'',works:[]}}}catch(e){}
@@ -18874,8 +18883,9 @@ function hMidInfo(){
  }}catch(e){}
  const nameOf=w=>{try{if(typeof tripMine==='function'&&tripMine(w))return '나';const p=(typeof pairOn==='function')?pairOn():null,n=(p&&typeof nm==='function')?nm(p):'';return n&&n!=='상대'?String(n).slice(0,6):(w==='나'?'나':'상대')}catch(e){return '나'}};
  if(works.length>=2){
-  const [A,B]=works;let best=null,m=1e12;
-  if(typeof NAT!=='undefined'&&NAT&&NAT.d)for(const [sd,v] of Object.entries(NAT.d))for(const [sg,g] of Object.entries(v.sg||{})){const ll=[+g[2],+g[3]];if(!ridePoint(ll))continue;const d=Math.max(crowKm(A.ll,ll),crowKm(B.ll,ll));if(d<m){m=d;best={sd,sg,name:g[0],ll}}}
+  const [A,B]=works,D=typeof NAT!=='undefined'&&NAT?NAT.d:null,key=A.ll+'|'+B.ll;let best=null,m=1e12;
+  if(HMID?.key===key&&HMID.d===D)best=HMID.best;
+  else{if(D)for(const [sd,v] of Object.entries(D))for(const [sg,g] of Object.entries(v.sg||{})){const ll=[+g[2],+g[3]];if(!ridePoint(ll))continue;const d=Math.max(crowKm(A.ll,ll),crowKm(B.ll,ll));if(d<m){m=d;best={sd,sg,name:g[0],ll}}}HMID={key,d:D,best}}
   const ll=best?best.ll:[(A.ll[0]+B.ll[0])/2,(A.ll[1]+B.ll[1])/2],name=best?best.name:'두 직장 가운데';
   const W=works.slice(0,2).map(x=>({...x,name:nameOf(x.w),km:crowKm(ll,x.ll)}));
   // 문장이 "나 ↔ 상대"로 읽히게 나를 앞에 둔다.

@@ -597,7 +597,10 @@
   }
   // 오늘 꺼내 볼 추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 한 달 전 오늘. 없으면 아무것도 보이지 않는다.
   function onThisDay(records, today) {
-    const L = (Array.isArray(records) ? records : []).filter(r => r && !undated(r) && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) })).filter(x => x.d < today);
+    // 기록마다 날짜 글을 만들지 않고 날 번호로 견준다. 맞는 날의 기록만 골라 글로 바꾼다.
+    const t = dateNum(today), want = new Set([t - 100, t - 30]);
+    for (let y = +today.slice(0, 4) - 1; y > 1999; y--) { const d = y + today.slice(4); if (parseDate(d)) want.add(dateNum(d)); }
+    const L = (Array.isArray(records) ? records : []).filter(r => r && want.has(Math.floor(((+r.at || 0) + KST) / DAY)) && !undated(r) && !savedOnly(r)).map(r => ({ r, d: kstDate(r.at) }));
     const pick = (f, t) => { const m = L.filter(f).sort((a, b) => picsOf(b.r).length - picsOf(a.r).length)[0]; return m ? { rec: m.r, label: t(m) } : null; };
     const y = pick(x => x.d.slice(5) === today.slice(5), x => { const n = +today.slice(0, 4) - +x.d.slice(0, 4); return n === 1 ? '작년 오늘' : n + '년 전 오늘'; });
     const ago = n => pick(x => dateNum(today) - dateNum(x.d) === n, () => n + '일 전');
@@ -723,6 +726,20 @@
       if (pid && rid ? rid === pid : pn && rn === pn) out.push(r);
     }
     return out.sort(timeOrder);
+  }
+  // 기록이 많아도 가게마다 처음부터 다 훑지 않게, 번호와 이름으로 한 번 나눠 둔다. 고르는 기준은 placeVisits 그대로다.
+  function visitSeek(records) {
+    const L = records || [], ids = new Map(), names = new Map();
+    const put = (m, k, i) => { if (!k) return; const a = m.get(k); if (!a) m.set(k, [i]); else if (a[a.length - 1] !== i) a.push(i); };
+    L.forEach((r, i) => {
+      if (!r || savedOnly(r)) return;
+      put(ids, String(r.place || ''), i); put(names, normPlaceName(str(r.pn) || str(r.alias)), i);
+      if (Array.isArray(r.stops)) for (const s of stopsOf(r)) { if (s.p) put(ids, String(s.p), i); else put(names, normPlaceName(s.n), i); }
+    });
+    return place => {
+      const p = place || {}, a = ids.get(String(p.id || '')) || [], b = names.get(normPlaceName(p.name || p.n || '')) || [];
+      return a.length || b.length ? [...new Set([...a, ...b])].sort((x, y) => x - y).map(i => L[i]) : [];
+    };
   }
   // v105.584 다녀간 곳 표시: 공개 범위와 상관없이 실제 기록 중 장소 번호가 같거나 이름이 같은 기록을 찾는다(가장 최근 것).
   function visitedPlace(records, place) {
@@ -928,7 +945,7 @@
     NEAR_RADII, NEAR_CATS, NEAR_MORE, catList, catToggle, nearSearchWords, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearMix, stopsOf, nearKakaoUrl, crowMeters,
-    QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits, visitDays,
+    QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitSeek, visitedPlace, placeVisits, visitDays,
     kwKeyOf, cleanMyKw, cleanMyKws, addMyKw, removeMyKw, approxArea, reviewMetaLine, shareText,
     savedOnly, visitKey, revisitGap, visitOrdMap, rhVisitOrdMap: visitOrdMap, koOrdinal, visitHero,
     weatherKind, weatherName, weatherFromDaily, firstVisitLine, areaNameOf, areaOrdMap, loveDayLabel, visitMeta,
