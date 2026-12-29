@@ -430,7 +430,7 @@
   const compare = o => ['transit', 'car', 'walk'].map(way => ({ way, t: tally({ ...o, way, stops: (o.stops || []).map(s => ({ ...s, way: undefined })) }) }));
 
   // 추천 코스를 직접 짠 코스와 같은 셈으로 넘긴다. 저녁처럼 값을 정하지 않은 칸은 빠진 값으로 남는다.
-  const fromPlan = p => (p && p.stops || []).map((s, i) => ({ k: s.k, c: s.c, x: s.x, stay: s.stay, tm: !i || s.k === 'dinner' ? clock(s.at) : '', cost: s.cost, costFor: p.people }));
+  const fromPlan = p => (p && p.stops || []).map((s, i) => ({ k: s.k, c: s.c, x: s.x, stay: s.stay, tm: !i || s.k === 'dinner' || s.x.stage ? clock(s.at) : '', cost: s.cost, costFor: p.people }));
 
   // 추천 코스를 짜고 각자 집에서 오가는 값까지 셈한다. 교통비 때문에 예산을 넘을 수 있으면 그만큼 아껴 한 번 더 짜 본다.
   function course(o) {
