@@ -527,7 +527,7 @@ async function search(){
  if(go)need('찾고 있어요');else if(!view.keep)say('신고된 계약을 찾고 있어요');
  let got;
  try{got=await gather(S.sg,head,wol)}
- catch{if(id===seq){say('자료를 받지 못했어요','인터넷 연결을 확인해 주세요.');out.insertAdjacentHTML('beforeend','<button type="button" class="sub" data-again>다시 찾기</button>')}return}
+ catch{if(id===seq){say('자료를 불러오지 못했어요','인터넷 연결을 확인해 주세요.');out.insertAdjacentHTML('beforeend','<button type="button" class="sub" data-again>다시 찾기</button>')}return}
  if(id!==seq||!dlg)return;
  const have=got.filter(x=>x.d);
  if(!have.length){say(tn+' '+KIND[S.k]+' 자료를 준비하고 있어요',S.type==='office'?'아파트나 빌라는 지금 찾을 수 있어요.':'다른 지역이나 집 종류로 먼저 찾아 보세요.');return}
@@ -666,7 +666,7 @@ function cmpSay(a,b){
   +f.name?.[2]>+o.name?.[2]&&['y',f.name[2]-o.name[2]+'년\u00a0늦게\u00a0지었어요']].filter(Boolean);
  const L=[[a,good(a,b)],[b,good(b,a)]],only=same&&S.k===a.k&&!B.bad&&B.dep>0&&(!wol||B.mon>0)&&fits(a)!==fits(b)?fits(a)?a:b:null;
  const top=only?null:['m','d','a','y'].map(k=>L.map(([f,g])=>[f,g.find(x=>x[0]===k)]).find(x=>x[1])).find(Boolean);
- const head=only?nm(only)+'만 예산 내예요':top?nm(top[0])+(/^[md]$/.test(top[1][0])?'의 ':' 쪽이 ')+top[1][1]:'금액과 면적이 비슷해요';
+ const head=only?nm(only)+'만 예산에 맞아요':top?nm(top[0])+(/^[md]$/.test(top[1][0])?'의 ':' 쪽이 ')+top[1][1]:'금액과 면적이 비슷해요';
  return '<div class="say"><b>'+head+'</b>'+L.map(([f,g])=>{const t=g.filter(x=>x!==top?.[1]).map(x=>x[1]);return t.length?'<p>'+nm(f)+': '+t.join(', ')+'</p>':''}).join('')+'</div>'
   +[a,b].filter(f=>ratio(f)>90).map(f=>'<p class="saleLine bad">'+nm(f)+': 전세금이 매매가의 '+ratio(f)+'%라 돌려받기 어렵거나 보증보험이 안 될 수 있어요.</p>').join('')
 }
@@ -753,7 +753,7 @@ function openOne(h){
   d.querySelector('.body').innerHTML='<p class="oneMeta">'+meta.map(x=>nbw(esc(x))).join(' · ')+'</p>'+(sizes?.length>1?'<div class="oneTabs" role="group" aria-label="전용면적">'+sizes.map(([x])=>'<button type="button" data-ar="'+x+'" aria-pressed="'+(x===ar)+'">'+sqm(x)+'</button>').join('')+'</div>':'')
    +'<div class="oneTop"><small>최근 '+name+' 계약 · '+floor(at.last[1])+' · '+day4(at.last[0])+(sizes?.length>1?'':' · 전용 '+sqm(ar))+'</small><b>'+(h.k==='wol'?nbw(won(at.last[2])+' / 월 '+won(at.last[3]||0)):won(at.last[2]))+'</b></div>'+(lease?'<p class="saleLine">'+leaseSay(lease)+(lease==='p'?' <a href="https://www.myhome.go.kr" target="_blank" rel="noopener noreferrer">마이홈에서 공고 찾기</a>':'')+'</p>':'')+(oddSay(at.odd,mix)+(say?'<p'+(bad?' class="bad"':'')+'>'+esc(say)+'</p>':'')).replace(/<p( class="bad")?>/g,(_,b)=>'<p class="saleLine'+(b?' bad':'')+'">')
    +(guard===undefined?'':guardSay(guard,at))+(own?'<button type="button" class="oneGo" data-own><span>내 돈으로 들어갈 수 있는지 보기</span><i class="mGo" aria-hidden="true"></i></button>':oneMoney(at))
-   +'<h3>'+name+' 실거래</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 받지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
+   +'<h3>'+name+' 실거래</h3>'+(sizes?L.length?'<table class="cmp deals"><tbody>'+L.slice().reverse().map(r=>'<tr><td>'+day4(r[0])+'</td><td>'+floor(r[1])+(r[w]?'<small>갱신</small>':'')+'</td><td><b>'+wonCell(r[2])+(h.k==='wol'?'<br>월세 '+won(r[3]):'')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">이 면적의 최근 계약을 찾지 못했어요.</p>':fail?'<p class="note">자료를 불러오지 못했어요.</p><button type="button" class="sub" data-again>다시 불러오기</button>':'<p class="note" role="status">신고된 계약을 불러오고 있어요.</p>')
    +(s&&a?.id?'<button type="button" class="oneRow" data-sale><span>이 단지 매매 보기</span><i class="mGo" aria-hidden="true"></i></button>':'')
    +(a&&window.X_houseBox?(window.X_live?.({...a,ar})||'')+window.X_story({...a,ar})+'<details class="g houseAll"'+(d.querySelector('.houseAll')?.open?' open':'')+'><summary>건물과 주변 자세히</summary>'+window.X_houseBox({...a,ar})+'</details>':'<h3>단지 정보</h3><table class="cmp facts"><tbody>'+facts.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>')
    +(Array.isArray(a?.ll)?'<button type="button" class="oneRow" data-eat><span>이 근처 맛집과 카페</span><i class="mGo" aria-hidden="true"></i></button>':'')

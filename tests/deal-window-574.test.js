@@ -13,7 +13,7 @@ test('돈이 모자라면 얼마가 모자란지 접지 않고 적는다',()=>{
 });
 test('대출이 없으면 오른쪽 상환액 칸을 만들지 않는다',()=>{
  const h=make({st:'ok',t:'대출 없이 예산 내',need:42000,pay:0},{loan:0},{P:41000,K:41000});
- assert.ok(!h.includes('상환액'));assert.ok(h.includes('대출 없이'));
+ assert.ok(!h.includes('갚을 돈'));assert.ok(h.includes('대출 없이'));
 });
 test('대출 조건을 모르면 금액을 적지 않고 확인 필요를 적는다',()=>{
  const h=make({st:'ask',t:'대출 조건 확인 필요',g:true,need:13156},{loan:28700,pay:161},{P:41000,K:41000});

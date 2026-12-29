@@ -9,7 +9,7 @@ test('영업시간을 모르는 가게를 닫았다고 하지 않는다',()=>{
  A.equal(R.openNow(undefined),'');
  A.ok(html.includes('이 근처는 영업시간을 아는 곳이 아직 없어요')&&html.includes("const K=O.filter(o=>o[1])"));
 });
-test('혼자 쓰면 만난다는 말이 없다',()=>A.ok(html.includes("pairOn()?'어느 동네에서 만날까요?':'어느 동네로 갈까요?'")));
+test('혼자 쓰면 만난다는 말이 없다',()=>A.ok(html.includes("pairOn()?'어디서 만날까요?':'어디로 갈까요?'")));
 test('음식 종류는 둘레에 있는 것만, 많은 차례로',()=>{
  const a=html.indexOf('const nearKind='),b=html.indexOf('function rhNearListHTML(){',a);
  const f=new Function('RHNEAR','plCourseOn',html.slice(a,b)+';return{k:nearKinds(),f:nearKf()}');

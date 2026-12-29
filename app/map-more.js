@@ -81,7 +81,7 @@
   GRADE.forEach(([,color],g)=>{const L=rows.filter(r=>r.g===g);if(L.length)w.tr.push(new k.Polyline({map:w.map,path:L.map(r=>r.p.map(at)),strokeWeight:lv<=4?4:3,strokeColor:color,strokeOpacity:.85,strokeStyle:g?'solid':'shortdash'}))});
   if(lv<=5){const seen=new Set();for(const r of rows.filter(r=>r.n&&!/^\d/.test(r.n)).sort((a,z)=>z.p.length-a.p.length)){if(seen.size>=5)break;if(seen.has(r.n))continue;const m=r.p[r.p.length>>1];if(m[0]<b[0]||m[0]>b[2]||m[1]<b[1]||m[1]>b[3])continue;seen.add(r.n);const e=D.createElement('span');e.className='mmTn';e.textContent=r.n;w.tr.push(new k.CustomOverlay({map:w.map,position:at(m),content:e,xAnchor:.5,yAnchor:.5,zIndex:1}))}}
   w.g=[...new Set(rows.map(r=>r.g))].sort();
-  w.say=got.includes(null)?'등산로 자료를 받지 못했어요. 지도를 조금 움직이면 다시 받아요':!rows.length?'이 화면에는 등산로가 없어요':cut?'길이 많아 가운데만 보여요':'';legend(w)
+  w.say=got.includes(null)?'등산로 자료를 불러오지 못했어요. 지도를 조금 움직이면 다시 받아요':!rows.length?'이 화면에는 등산로가 없어요':cut?'길이 많아 가운데만 보여요':'';legend(w)
  }
  // 거리 재기: 누른 자리마다 점을 찍고 이은 길이를 적는다.
  function ruler(w){

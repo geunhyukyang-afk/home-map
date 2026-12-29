@@ -93,7 +93,7 @@
   const [E,P]=await Promise.all([can.er?ask('er'+at).catch(()=>{bad++}):null,can.ph?ask('ph'+at).catch(()=>{bad++}):null]);
   if(my!==run.med||!ON.med||!w.el.isConnected)return;const now=kst();
   LIST.med=[...(E?.list||[]).map(x=>({...x,kind:'er',first:true})),...(P?.list||[]).filter(x=>isOpen(x,now)).map(x=>({...x,kind:'ph'}))].filter(x=>inb(x.ll));const v=layout(w),n=(v.er||0)+(v.ph||0);
-  note('med',bad?'응급실과 약국 자료를 받지 못했어요':(n?'약국은 지금 문 연 곳만 보여요':'이 화면에는 문 연 곳이 없어요'))
+  note('med',bad?'응급실과 약국 자료를 불러오지 못했어요':(n?'약국은 지금 문 연 곳만 보여요':'이 화면에는 문 연 곳이 없어요'))
  }
  // 화면 가운데의 시도와 시군구 번호. 이름만 쓰고 자리는 밖으로 내보내지 않는다.
  const SPOT=new Map();
@@ -115,7 +115,7 @@
  }
  async function airs(w){
   const my=++run.air,put=t=>{if(say.air!==t){say.air=t;root.MapMore.redraw()}};if(!ON.air)return void(say.air='');
-  try{const [v,s]=await Promise.all([DAY&&Date.now()-DAY.t<18e5?DAY.v:ask('air').then(v=>(DAY={t:Date.now(),v},v)),spot(mid(w))]),t=dust(v,s.sd);if(my===run.air&&ON.air)put(t?'오늘 '+t+'<br>'+esc(v.by.replace(/^\S+ /,''))+' 예보, '+esc(v.at.replace(/^\d+-(\d+)-(\d+) (\d+)시.*/,(_,m,d,h)=>+d+'일 '+ +h+'시 발표')):'이 지역 예보가 없어요')}catch(e){if(my===run.air&&ON.air)put('미세먼지 예보를 받지 못했어요')}
+  try{const [v,s]=await Promise.all([DAY&&Date.now()-DAY.t<18e5?DAY.v:ask('air').then(v=>(DAY={t:Date.now(),v},v)),spot(mid(w))]),t=dust(v,s.sd);if(my===run.air&&ON.air)put(t?'오늘 '+t+'<br>'+esc(v.by.replace(/^\S+ /,''))+' 예보, '+esc(v.at.replace(/^\d+-(\d+)-(\d+) (\d+)시.*/,(_,m,d,h)=>+d+'일 '+ +h+'시 발표')):'이 지역 예보가 없어요')}catch(e){if(my===run.air&&ON.air)put('미세먼지 예보를 불러오지 못했어요')}
  }
  let DAY=null;
  // 관광지 창에 넣는 붐빔 예보 한 줄. 자료에 그 이름이 없으면 아무것도 보이지 않는다.
@@ -133,7 +133,7 @@
   const live=x.kind==='bus'||x.kind==='sub';
   c.innerHTML='<header><i class="ar-'+x.kind+'">'+I(ART[x.kind])+'</i><b>'+esc(x.kind==='sub'&&!/역$/.test(x.n)?x.n+'역':x.n)+'</b>'+(live?'<button type="button" data-ar="again" aria-label="새로 고침"'+(busy?' disabled':'')+'>↻</button>':'')+'<button type="button" data-ar="shut" aria-label="닫기">×</button></header><div class="arIn" role="status">'+body+'</div>'+(foot?'<small class="arFoot">'+foot+'</small>':'')
  }
- const WHY={many:'오늘 물을 수 있는 횟수를 다 썼어요. 내일 다시 나와요.',off:'아직 볼 수 없는 자료예요.'},why=e=>'<p>'+(WHY[e.message]||'지금은 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')+'</p>';
+ const WHY={many:'오늘 물을 수 있는 횟수를 다 썼어요. 내일 다시 나와요.',off:'아직 볼 수 없는 자료예요.'},why=e=>'<p>'+(WHY[e.message]||'지금은 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')+'</p>';
  const go=x=>'<div class="arGo">'+(x.t?'<a href="tel:'+esc(x.t.replace(/[^\d]/g,''))+'">전화</a>':'')+'<button type="button" data-openway="'+esc(JSON.stringify([String(x.n).slice(0,60),x.ll,'']))+'">길찾기</button>'+(x.kind==='er'?'<a href="tel:119" class="arSos">119</a>':'')+'</div>';
  async function open(x){
   root.MapMore?.shut?.();now=x;const same=()=>now===x&&D.querySelector('.arCard');

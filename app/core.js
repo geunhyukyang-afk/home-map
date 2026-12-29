@@ -295,7 +295,7 @@ window.alert=m=>{
     cp.id='copyURL';cp.textContent='앱 주소 복사';
     cp.onclick=async()=>{
       try{await navigator.clipboard.writeText(f.value);cp.textContent='주소를 복사했어요'}
-      catch{f.focus();f.select();f.setSelectionRange(0,f.value.length);cp.textContent='선택한 주소를 길게 눌러 복사하세요'}
+      catch{f.focus();f.select();f.setSelectionRange(0,f.value.length);cp.textContent='선택한 주소를 길게 눌러 복사해 주세요'}
     };
     $i('lgmsg').after(f);f.after(cp)
   }
@@ -1960,7 +1960,7 @@ window.alert=m=>{
     // Per-person fields: [name, group, words]
     const each={inc:['연봉','우리 돈',man],net:['월 실수령','우리 돈',man],work:['직장'],home:['지금 사는 곳'],live:['거주 시작'],birth:['생년월일'],join:['입사일'],
       acct:['청약통장 가입'],acctPaid:['청약통장 마지막 납입'],lim:['최대 출퇴근 시간',,min],noJob:['지금 직장 없음',,yes],wll:['직장 위치',,()=>'직장 위치 등록']};
-    const money={save:'모은 돈 합계',joint:'공동 자금',extra:'추가 자금',monthly:'월 저축',pay:'월 상환액',cap:'목표 집값',live:'월 생활비'};
+    const money={save:'모은 돈 합계',joint:'공동 자금',extra:'추가 자금',monthly:'월 저축',pay:'매달 갚을 돈',cap:'목표 집값',live:'월 생활비'};
     const bud={food:'식비·외식',util:'관리비·공과금',tel:'통신·구독',car:'교통·차량',ins:'보험',p0:'첫 번째 용돈',p1:'두 번째 용돈',evt:'경조사',fun:'여가·여행',etc:'기타'};
     const rsv={wed:'결혼식',furn:'혼수·가전·가구',inte:'인테리어·이사',emg:'비상금'};
     const who=n=>myName&&n===myName?'나':n;
@@ -2125,7 +2125,7 @@ window.alert=m=>{
     if(b)return;
     b=document.createElement('button');b.id='addHome';b.textContent=ios?'홈 화면에 추가하는 방법':'홈 화면에 추가';
     b.onclick=async()=>{
-      if(ios){window.X_tell('사파리에서 공유 버튼을 누른 뒤 홈 화면에 추가를 선택하세요. 홈 화면에서 처음 열면 다시 로그인해야 할 수 있습니다.');return}
+      if(ios){window.X_tell('사파리에서 공유 버튼을 누른 뒤 홈 화면에 추가를 골라 주세요. 홈 화면에서 처음 열면 다시 로그인해야 할 수 있습니다.');return}
       const ask=installAsk;
       if(!ask){window.X_tell('브라우저 메뉴를 열고 홈 화면에 추가 또는 앱 설치를 눌러 주세요.');return}
       installAsk=null;m.hidden=true;$i('mnb')?.setAttribute('aria-expanded','false');
@@ -2136,7 +2136,7 @@ window.alert=m=>{
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();installAsk=e;if($i('cplm'))homeButton()});
   addEventListener('appinstalled',()=>{installAsk=null;$i('addHome')?.remove()});
   function addMenu(){const m=$i('mnu');if(!m||$i('cplm'))return;
-    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 변경</button><button id="cplm">함께 볼 사람 연결</button><button id="accountSettings">내 정보 관리</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()});homeButton()}
+    m.insertAdjacentHTML('beforeend','<button id="reviewChanges">함께 쓰는 정보 변경</button><button id="cplm">함께 쓰기</button><button id="accountSettings">내 정보 관리</button>');watchChanges();$i('accountSettings').onclick=()=>{m.hidden=true;settings()};$i('cplm').addEventListener('click',()=>{m.hidden=true;panel()});homeButton()}
   // 모두에게 같은 자료(공지·광고)는 pub, 오류 신고는 reports(관리자만 읽음), 나머지는 커플 공간
   async function changeMarks(uid,mutate,checkAudience){
     const space=CID;
@@ -2197,7 +2197,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.894.08c161472dc7';
+  const installed='v105.895.b3531be9d3cf';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

@@ -11,7 +11,7 @@ test('같은 넓이의 계약만 짝으로 준다',async()=>{
 test('자료를 못 받으면 없다고 하지 않고 오류로 알린다',async()=>{const w={};new Function('window','pick',cut(guide,'window.X_rentPair=','\n};')+'\n};')(w,async()=>{throw 0});await A.rejects(w.X_rentPair(a,84))});
 const view=new Function('kr','day4','esc',cut(html,'const pairWol=v=>','function pairOf(')+';return {pairRow,pairBox}')(n=>n+'만',d=>d,s=>s);
 test('없는 것과 못 받은 것을 다르게 적는다',()=>{
- A.equal(view.pairRow({st:'ok'}),'최근 전월세 신고 없음');A.equal(view.pairRow({st:'fail'}),'전월세 자료를 받지 못했어요');
+ A.equal(view.pairRow({st:'ok'}),'최근 전월세 신고 없음');A.equal(view.pairRow({st:'fail'}),'전월세 자료를 불러오지 못했어요');
  A.match(view.pairBox({st:'ok',jeon:{at:'26.12.01',P:60000}},'k'),/전세<\/span><b>60000만<\/b><small>26\.12\.01 계약.*신고 없음/);
 });
 test('단지 값은 화면에서 가장 큰 글자다',()=>A.match(html,/\.dealWon>b[^{]*\{font-size:28px!important/));
