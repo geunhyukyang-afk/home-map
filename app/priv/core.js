@@ -3896,7 +3896,7 @@ function readPlans(s,marksChanged){
 }
 function calendarNoticeLabel(id){
  const v=mk(me,id);
- const kinds=[v.a?'신청 기록':'',v.i==='yes'?'관심':'',v.n===true?'달력 표시':''].filter(Boolean);
+ const kinds=[v.a?'신청 기록':'',v.i==='yes'||nwSt().i?.['a-'+id]?.w==='y'?'관심':'',v.n===true?'달력 표시':''].filter(Boolean);
  return kinds.length?'내 '+kinds.join(' · '):calPicked(id)?'공유된 일정':'청약 공고'
 }
 function openNoticeSheet(id){
@@ -3927,7 +3927,8 @@ function calMemory(){
  try{for(const c of rhOf()){if(window.RecordHub.undated(c))continue;const day=window.RecordHub.kstDate(c.at);out.push([day,{rec:c.id,item:{day,title:rhTitle(c),type:'기록',time:'',place:rhArea(c)||''}}])}}catch{}
  return out
 }
-const calPicked=id=>Object.keys(marks).some(u=>{if(!window.hcCalendarMember(u))return false;const v=mk(u,id);return v.i==='yes'||!!v.a||v.n===true});
+// 알림창에서 관심 있다고 한 청약도 넣고, 완료했다고 한 것은 내 표시에서 뺀다. 상대가 표시한 것은 그대로 보인다.
+const calPicked=id=>{const s=nwSt().i?.['a-'+id];return s?.w==='y'&&!s.done||Object.keys(marks).some(u=>{if(!window.hcCalendarMember(u)||u===me&&(s?.done||s?.w==='n'))return false;const v=mk(u,id);return v.i==='yes'||!!v.a||v.n===true})};
 // 방문 날짜: 단지마다 다가오는 방문 하나. 있으면 새로 만들지 않고 그 일정의 날짜를 고친다. 일정은 원래 쓰던 달력에만 저장한다.
 const visitsAhead=()=>planReady?planRows.filter(r=>r.item.type==='임장'&&r.item.day>=planToday()&&window.hcCalendarMember?.(r.owner)&&r.item.home).sort((p,q)=>p.item.day.localeCompare(q.item.day)||p.item.time.localeCompare(q.item.time)||q.mine-p.mine):[];
 const visitOf=a=>visitsAhead().find(r=>r.item.home===catalogId(a)&&r.item.area===a.sg);
@@ -5240,7 +5241,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.823';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.824';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10071,7 +10072,7 @@ const lkNewKey=()=>'hc-like-seen-'+me;
 function lkNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];let s=+store.get(lkNewKey(),0)||0;if(!s){s=Date.now()-7*864e5;store.set(lkNewKey(),s)}
  return comments.filter(c=>c.uid===me).map(c=>[c,+(usLikes(c).find(x=>x[0]===p)||[])[1]||0]).filter(x=>x[1]>s).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function likeNews(){try{const L=lkNew();return L.length?[{t:esc(nm(peerOf()))+' 님이 좋아해요',s:esc(rhTitle(L[0]))+(L.length>1?' 외 '+(L.length-1)+'개':''),go:'rec',apt:L[0].id}]:[]}catch{return []}}
-// ── 알림창(news.js): 혜택, 집, 우리 둘. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
+// ── 알림창(news.js): 혜택, 청약과 집, 상대의 좋아요와 기념일. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
 const nwSt=()=>{const v=store.get('hc-news',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
 const nwPut=(id,x)=>{const v=nwSt();store.set('hc-news',{...v,i:{...v.i,[id]:{...v.i?.[id],...x}}})};
 // 입사한 날과 그때 나이, 월세로 사는지. 생년월일이나 입사한 날이 없으면 나이는 모르는 것으로 둔다.
@@ -10101,28 +10102,52 @@ function nwPerson(w){
  return {age:PRO?age(w):null,inc:noJob(w)?0:inc==null||inc===''||!Number.isFinite(+inc)?null:+inc,first:own?false:f==='y'?true:f==='n'?false:null,noHome:own||h==='keep'||h==='sell'?false:h==='none'||f==='y'?true:null,sme:!!p.money?.sme?.[w],...nwWork(w),birth:p.birth?.[w]||'',today:planToday(),...(w===nwW()?{mil:milGet(),prev:nwSt().sme||'',vet:milVet()}:{})}
 }
 const nwW=()=>iAm()||soloPerson()||WHO[0];
-// 내 조건에 맞고 이레 안에 열리거나 끝나는 청약. 자격은 공고 자료(elig)로만 보고, 공고에서 더 볼 것이 있으면 "해당돼요"라고 하지 않는다.
-function nwNotices(){
- if(!PRO)return [];const w=nwW(),today=planToday(),seen=nwSt().h||[],own0=nwPerson(w).noHome===true,R=[];
+// 찜한 집이 있는 시군구. 그 지역 자료를 아직 안 받은 때에도 알 수 있게 번호만 이 휴대전화에 적어 둔다.
+function dPickSg(){
+ const p=peerOf(),was=store.get('hc-pick-sg',null)||{},now={};
+ for(const id of new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])){const sg=was[id]||APT.find(a=>a.id===id)?.sg;if(/^\d{5}$/.test(sg||''))now[id]=sg}
+ if(JSON.stringify(now)!==JSON.stringify(was))store.set('hc-pick-sg',now);return new Set(Object.values(now))
+}
+// 청약: 내 조건에 맞는 공고 하나를 새 공고, 접수, 당첨 발표, 계약까지 한 줄로 잇는다. 자격은 공고 자료(elig)로만 보고, 공고에서 더 볼 것이 있으면 "해당돼요"라고 하지 않는다.
+// 가까운 까닭이 있는 공고만 넣는다: 관심 표시, 찜한 집과 같은 시군구, 사는 곳이나 직장에서 20km 안(시군구 가운데로 잰 직선거리). 예산을 알고 모든 주택형이 넘으면 12km 안만 두고 종에 세지 않는다(|).
+let NWFIT={k:'',m:new Map()};
+function nwFit(x,w){
+ let n=0;
+ const k=[PRO?.home?.[w],PRO?.work?.[w],!!NAT,PRO?.at||0,PRO?.money?.save||0].join('|');if(NWFIT.k!==k)NWFIT={k,m:new Map()};
+ if(NWFIT.m.has(x.id))return NWFIT.m.get(x.id);let r='';
+ try{
+  const T=NAT?townSg(x.reg):[],sg=x.sg||(T.length===1?T[0].cd:''),sd=sg&&NAT&&mwIn(sg),g=sd&&NAT.d[sd].sg[sg],ll=g&&RH.inKorea(+g[2],+g[3])?[+g[2],+g[3]]:null,H=PRO?.home?.[w]?townSg(PRO.home[w]):[],o=officePoint(w)||PLACES[PRO?.work?.[w]];
+  if(homeHit(x,w)||sg&&H.some(t=>t.cd===sg))r='사는 동네';
+  else if(ll){const h=H.length?kmTo(ll,H):99,j=o?crowKm(ll,o):99;n=Math.min(h,j);if(n<=20)r=(j<h?'직장':'사는 곳')+'에서 '+Math.max(1,Math.round(n))+'km'}
+  if(r&&knowsCash()){const m=money(x);if(m&&!m.unknown&&!m.good.length)r=n<=12?r+'|':''}
+ }catch{}
+ NWFIT.m.set(x.id,r);return r
+}
+function nwApts(){
+ if(!PRO)return [];const w=nwW(),today=planToday(),I=nwSt().i||{},old=nwSt().h||[],me0=nwPerson(w),sgs=dPickSg(),p=peerOf(),R=[];
  for(const x of D){
-  if(!actionable(x)||x.id.startsWith('hm-')&&!x.reg)continue;const m=mk(me,x.id);if(m.a||m.i==='no')continue;
-  const st=x.s.filter(e=>entryEvent(e[0])).find(e=>(e[2]||e[1])>=today);if(!st)continue;
-  const on=st[1]<=today,day=on?st[2]||st[1]:st[1],n=News.gap(today,day);if(n>7||n<0)continue;
-  const e=elig(x).r.find(r=>r.w===w);if(!e||e.st==='no')continue;
-  let g=null;try{g=cgr(x)}catch{}
-  if(m.i!=='yes'&&!(g&&g[2]>=3||homeHit(x,w)))continue;
-  const sure=e.st==='yes'&&!/확인|판단/.test(e.why);
-  R.push({v:sure?'yes':'check',vt:News.V[sure?'yes':'check'],w:(on?n?n===1?'내일 마감':n+'일 남았어요':'오늘 마감':n===1?'내일 접수':n+'일 뒤 접수'),hot:n<=3,t:esc(x.t),s:esc(x.reg+' · '+(own0?e.why.replace('무주택·거주지역 요건만 공고 확인','무주택은 맞아요. 거주지역만 공고에서 확인하세요'):e.why)),go:'notice',apt:x.id,n,fresh:!seen.includes(x.id)})
+  if(x.id.startsWith('hm-')&&!x.reg)continue;const id='a-'+x.id,m=mk(me,x.id),mine=I[id]||{},on=m.i==='yes'||!!m.a||!!mine.w||!!mine.done;
+  if(m.i==='no'&&!mine.w||!on&&!actionable(x))continue;
+  const e=elig(x).r.find(r=>r.w===w);if(!on&&(!e||e.st==='no'||x.cat==='무순위'&&me0.noHome===false))continue;
+  const near=p&&mk(p,x.id).i==='yes'?nm(p)+' 님도 관심 있어요':sgs.has(x.sg)?'찜한 집과 같은 동네':nwFit(x,w).replace('|',''),far=!on&&nwFit(x,w).endsWith('|');if(!on&&!near)continue;
+  const {ended}=noticeClock(x),steps=x.s.filter(q=>q[0]!=='공고'&&/^\d{4}-/.test(q[1]||'')).map(q=>({k:q[0],a:q[1],b:q[2]||q[1],t:entryEvent(q[0])?'entry':/계약/.test(q[0])?'sign':'win',over:entryEvent(q[0])&&ended(q)}));if(!steps.length)continue;
+  const home=me0.noHome===true?'무주택은 맞고, ':'',why=!e?'자격은 공고에서 확인하세요':e.st==='no'?e.why:x.cat==='무순위'?home?home+'사는 곳 조건만 보면 돼요':'무주택인지와 사는 곳 조건을 보세요':x.ty==='민영 분양'?home?home+'청약통장 순위만 보면 돼요':'무주택인지와 청약통장 순위를 보세요':x.ty==='공공분양'?home+'소득과 자산 기준만 보면 돼요':e.why;
+  const won=(x.price||[]).map(q=>parseFloat(q[1])).filter(n=>n>0),say=n=>(Math.round(n*10)/10)+'억',lo=Math.min(...won),hi=Math.max(...won),size=/^([\d,]+세대)/.exec(x.n||'')?.[1],move=/입주 예정 (\d{4})\.(\d\d)/.exec(x.n||'');
+  R.push({id,apt:x.id,n:x.t,place:x.reg,near:far?near+' · 예산은 넘어요':near,far,v:e?.st==='no'?'no':e?.st==='yes'&&!/확인|판단/.test(e.why)?'yes':'check',why,ann:x.s.find(q=>q[0]==='공고')?.[1]||'',w:m.i==='yes'||m.a?'y':'',ap:!!m.a,old:old.includes(x.id),steps,
+   note:[size,won.length?say(lo)===say(hi)?say(lo):say(lo)+'~'+say(hi):'',move?move[1]+'년 '+ +move[2]+'월 입주 예정':''].filter(Boolean).join(' · '),
+   todo:['본인 인증서 준비하기',...(x.ty==='민영 분양'||x.ty==='공공분양'?['청약통장 순위와 넣은 돈 확인하기']:[]),'공고에서 사는 곳과 세대주 조건 보기'],docs:['당첨되면 낼 서류: 등본, 초본, 가족관계증명서(공고에서 한 번 더 확인)'],
+   care:[...(me0.first===true&&x.cat==='분양'&&x.s.some(q=>/특별공급/.test(q[0]))?['생애최초 특별공급도 볼 수 있어요. 소득세를 낸 해가 5년 이상이어야 하고, 혼자 살면 전용 60㎡ 이하만 돼요.']:[]),...(x.rule?.length?['이 지역은 '+x.rule.join(', ')+'이에요. 다시 당첨되는 데 제한이 있을 수 있어요.']:[])],
+   src:x.id.startsWith('hm-')&&APPLYAT?'청약홈 '+APPLYAT+' 기준':(x.ag||'공고')+' 자료 기준'})
  }
- return R.sort((a,b)=>a.n-b.n).slice(0,8)
+ return R
 }
 function nwFeed(){
  let A=[];try{A=nbItems().filter(x=>x.k!=='pend')}catch{}
  const on=x=>({...x,fresh:true}),home=A.filter(x=>!x.u).map(on),us=[...likeNews(),...pairNews(),...A.filter(x=>x.u)].map(on);
- const due=gdNotice();if(due)home.unshift(on(due));const soon=ourDates.notice();if(soon)us.unshift(on(soon));
- let N=[];try{N=nwNotices()}catch{}
- home.push(...N);if(myBasics.needs())home.push(on({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'}));
- return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us,more:nwMore()}
+ const due=gdNotice();if(due)home.unshift({...on(due),top:true});const soon=ourDates.notice();if(soon)us.unshift(on(soon));
+ let apts=[];try{apts=nwApts()}catch{}
+ if(myBasics.needs())home.push(on({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'}));
+ return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us,apts,more:nwMore()}
 }
 let NWK='gain',NWALL=false,NWSET=false,NWPICK='',NWUNDO=null,NWSEEN=new Set(),NWGOV={n:0,at:'',fresh:[]};
 // 정부·동네 혜택 한 줄을 알림창 혜택으로. 챙기는 것은 그때의 내용을 함께 적어 두어(g) 파일을 받기 전에도 보이고, 바뀐 것을 알 수 있다.
@@ -10131,11 +10156,12 @@ function nwMore(){
  const I=nwSt().i||{},mine=Object.entries(I).filter(([k,v])=>k.startsWith('g-')&&v?.g&&(v.w||v.done)).map(([,v])=>nwRowOf(v.g.r,v.g.sd,{ask:v.g.ask,end:v.g.end,asOf:v.g.at,chg:v.chg||null,gone:!!v.gone,papers:v.g.papers,how:v.g.how})),has=new Set(mine.map(x=>x.id));
  return [...mine,...NWGOV.fresh.filter(x=>!has.has(x.id))]
 }
-const nwItem=id=>News.byId(id)||nwMore().find(x=>x.id===id)||NWOPEN.get(id)||null;
+const nwItem=id=>id.startsWith('a-')?nwApts().find(x=>x.id===id)||null:News.byId(id)||nwMore().find(x=>x.id===id)||NWOPEN.get(id)||null;
 const NWOPEN=new Map();
 // 고른 것을 적는다. y 관심 있어요, n 관심 없어요, done 완료했어요, undo 완료 되돌리기, 빈 값 고르기 전
 function nwMark(id,x,v){
  const s=nwSt().i?.[id]||{},at=Date.now();
+ if(x.steps){nwPut(id,v==='ap'?{ap:1}:v==='ap0'?{ap:0}:v==='done'?{done:at}:v==='undo'?{done:0}:{w:v||'-',at,seen:News.trKey(x,{...s,w:v},planToday())});return}
  nwPut(id,{...(x.gov&&!s.g?{g:{r:x.row.slice(0,13),sd:x.sd,ask:x.left,end:x.due,at:x.at,papers:x.docs,how:x.how}}:{}),...(v==='done'?{done:at}:v==='undo'?{done:0}:{w:v,at,seen:News.keyOf(News.own(x,nwPerson(nwW()),planToday()),{...s,w:v},planToday())})})
 }
 let nbLate=0;
@@ -10147,7 +10173,7 @@ function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').
 function nwSeen(){
  const v=nwSt(),today=planToday(),x={};let ch=false;
  if(NWSEEN.has('gain')){const i={...v.i};for(const k of Object.keys(i))if(k.startsWith('g-')&&!i[k].w&&!i[k].done&&!NWGOV.fresh.some(x=>x.id===k)&&NWGOV.at)delete i[k];for(const r of News.gains(nwPerson(nwW()),v,today,nwMore()).on)if(r.fresh){i[r.x.id]={...i[r.x.id],seen:r.key};ch=true}x.i=i}
- if(NWSEEN.has('home')){const L=nwNotices().filter(r=>r.fresh).map(r=>r.apt);if(L.length){x.h=[...(v.h||[]),...L].slice(-60);ch=true}}
+ if(NWSEEN.has('home')){const L=nwApts(),i={...(x.i||v.i)},live=new Set(L.map(r=>r.id));for(const k of Object.keys(i))if(k.startsWith('a-')&&!live.has(k)&&APPLYAT&&!D.some(q=>'a-'+q.id===k))delete i[k];for(const r of News.tracks({i},L,today).on)if(r.fresh)i[r.x.id]={...i[r.x.id],seen:r.key};x.i=i;ch=true}
  if(ch)store.set('hc-news',{...v,...x});
  if(NBCUR){const o=store.get('hc-nb',null)||{},h=NWSEEN.has('home'),u=NWSEEN.has('us');if(h||u)store.set('hc-nb',{...NBCUR,at:u?NBCUR.at:o.at||0,oh:u?NBCUR.oh:o.oh||[],tr:h?NBCUR.tr:o.tr||{}})}
  if(NWSEEN.has('us')){if(me&&pairOn()){store.set(plNewKey(),Date.now());store.set(lkNewKey(),Date.now())}ourDates.seen()}
@@ -10189,7 +10215,18 @@ setTimeout(async()=>{try{
 window.X_keepPerk=(r,sd)=>{const x=nwRowOf(r,sd,{});NWOPEN.set(x.id,x);nwOpen(x.id)};
 function nwDraw(){const el=$('npn').querySelector('.nwP');if(!el)return;const y=$('npn').scrollTop,F=nwFeed();if(!NWSET){const off=F.st.off||[],k=off.includes(NWK)?News.KINDS.find(x=>!off.includes(x[0]))?.[0]:NWK;if(k)NWSEEN.add(k)}el.innerHTML=News.panel({...F,kind:NWK,all:NWALL,set:NWSET,gov:NWGOV.n,asOf:NWGOV.at,open:NWPICK,undo:NWUNDO});$('npn').scrollTop=y}
 // 혜택 한 장: 해당되는지, 언제, 어떻게, 서류. 넣은 돈은 이 휴대전화에만 두고, 신청은 공식 신청하는 곳에서 한다.
+// 청약 한 장: 다음 날짜, 확인할 것 하나, 공고로 가는 단추. 신청은 공고의 신청하는 곳에서 한다.
+function nwAptOpen(id){
+ let x=nwItem(id);if(!x)return;News.style(document);const html=()=>News.trSheet(x=nwItem(id)||x,nwSt(),planToday());
+ gdPage(esc(x.n),'<div class="nwHost">'+html()+'</div>',(d,close)=>{const host=d.querySelector('.nwHost'),draw=()=>{const y=d.scrollTop,open=[...host.querySelectorAll('details')].map(e=>[e.dataset.k,e.open]);host.innerHTML=html();for(const [k,o] of open){const e=host.querySelector('details[data-k="'+k+'"]');if(e)e.open=o}d.scrollTop=y};
+  host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset;
+   if(c.nwgo){close();setTimeout(()=>openListedNotice(c.nwgo),60)}
+   else if(c.nwck){const L=nwSt().i?.[id]?.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
+   else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:'접수일과 발표일에 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',ap:'당첨 발표일에 알려 드릴게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
+  })})
+}
 function nwOpen(id){
+ if(id.startsWith('a-')){nwAptOpen(id);return}
  let x=nwItem(id);if(!x)return;News.style(document);
  let f=store.get('hc-pen',{})||{};const year=planToday().slice(0,4);if(f.y!==year)f={y:year};f={...f,fix:'',where:false};
  const other=()=>{const o=soloOn()?null:crew().find(w=>w!==nwW());return o&&(pairOn()||PRO?.inc?.[o]!=null)?{n:o,v:seeW(o)?News.judge(x,nwPerson(o)).v:''}:null};
@@ -10214,7 +10251,7 @@ function nwOpen(id){
  })
 }
 function nbOpen(){const w=iAm(),q=w&&PRO&&PRO.pend&&PRO.pend[w],n=$('npn');News.style(document);NWSEEN.clear();
-  {const F=nwFeed(),off=F.st.off||[],c={gain:News.gains(F.me,F.st,F.today,F.more).on.some(r=>r.fresh),home:F.home.some(r=>r.fresh),us:F.us.some(r=>r.fresh)};NWK=['gain','home','us'].find(k=>c[k]&&!off.includes(k))||'gain'}
+  {const F=nwFeed(),off=F.st.off||[],c={gain:News.gains(F.me,F.st,F.today,F.more).on.some(r=>r.fresh),home:F.home.some(r=>r.fresh)||News.tracks(F.st,F.apts,F.today).on.some(r=>r.fresh),us:F.us.some(r=>r.fresh)};NWK=['gain','home','us'].find(k=>c[k]&&!off.includes(k))||'gain'}
   n._reviewed=JSON.stringify([surveyOwner(),q||null]);
   n.innerHTML=(q?`<b style="font-size:15px">${esc(q.by||'짝꿍')} 님이 내 정보를 대신 입력했어요</b><p style="margin:6px 0 10px;color:var(--sub);font-size:13px">승인해야 적용돼요</p>${PQF.filter(([k])=>q.v[k]!=null&&q.v[k]!=='').map(([k,l,u])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px"><span style="color:var(--sub);flex:none">${l}</span><b style="text-align:right;word-break:keep-all">${esc(typeof q.v[k]==='number'?kr(q.v[k])+'원':k==='join'?String(q.v[k]).replace(/-/g,'.'):String(q.v[k])+u)}</b></div>`).join('')}<div style="display:flex;gap:8px;margin:12px 0 14px"><button class="sbtn" data-pqa="0" style="flex:1;background:var(--soft);color:var(--ink)">거절</button><button class="sbtn" data-pqa="1" style="flex:2">승인</button></div>`:'')
    +'<div class="nwP"></div>';nwDraw();nwGov();
@@ -10262,7 +10299,7 @@ document.addEventListener('click',e=>{
  else if(c.nwoff){const v=nwSt(),L=v.off||[];store.set('hc-news',{...v,off:L.includes(c.nwoff)?L.filter(k=>k!==c.nwoff):[...L,c.nwoff]});nwDraw();nbNow()}
 },true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pqo],[data-pqx],[data-pqa],[data-nbgo],#nbell');if(!t){const n=$('npn');if(n&&!n.hidden&&!e.target.closest('#npn'))nbClose();return}
-  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'){const a=document.createElement('button');a.dataset.tab='ben';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
+  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'||g==='apply'){const a=document.createElement('button');a.dataset.tab=g==='ben'?'ben':'week';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
  if(g==='us'){$('tb-us')?.click();return}
  // 찜한 집 소식은 부동산에서 연다. 한 곳이면 그 단지 창, 여러 곳이면 찜 목록.
  $('tb-home')?.click();if(id)setTimeout(()=>{const a=APT.find(x=>x.id===id);if(a)window.X_dealShow?.(id,favArea(a))},60);else{const a=document.createElement('button');a.dataset.hub='fav';a.hidden=true;document.body.append(a);a.click();a.remove()}}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
@@ -17902,7 +17939,7 @@ function mealPick(f){
  const v={k:m.k,f,at:Date.now()};store.set('hc-meal',v);MEALSET='';mealPaint();mealSend(v)
 }
 function mealSend(v){if(me&&db&&canWrite&&pairOn())db.doc('meal/'+me).set(v).catch(()=>toast('상대에게는 아직 안 보여요. 인터넷 연결을 확인해 주세요.'))}
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-dmealgo]')){const x=$('dMeal');x?.scrollIntoView({block:'center'});x?.querySelector('[data-meal]')?.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-dmealgo]')){const x=$('dMeal'),m=x?.closest('details');if(m)m.open=true;x?.scrollIntoView({block:'center'});x?.querySelector('[data-meal]')?.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('#dMeal button');if(!b)return;
  if(b.dataset.meal){mealPick(b.dataset.meal);document.querySelector('[data-dmealgo]')?.remove();[...document.querySelectorAll('#dMeal [data-meal]')].find(x=>x.dataset.meal===b.dataset.meal)?.focus({preventScroll:true});return}

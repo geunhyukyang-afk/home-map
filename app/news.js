@@ -238,7 +238,7 @@
 .nwD .nwRange{display:block;height:44px;margin:8px 0 0;padding:0;border:0;background:none;accent-color:#CF3419;touch-action:pan-y}.nwD .nwEnds{display:flex;justify-content:space-between;font-size:13px;color:#716B67;margin-top:-6px}
 .nwD .nwGo{width:100%;margin-top:16px}.nwD .nwGo.on{background:#CF3419;color:#fff}.nwD .nwLink{display:flex;align-items:center;min-height:44px;font-size:15px;color:#1D1B1A;text-decoration:underline}.nwD [hidden]{display:none}
 .nwD .nwFolds{margin-top:16px}.nwP details{margin:0!important;padding:0!important;border:0!important;background:none!important}.nwD .nwFolds>details{border-top:1px solid #EFEBE8!important}.nwD .nwFolds>details>summary{justify-content:space-between;color:#1D1B1A}.nwD .nwFolds>details[open]{padding-bottom:12px!important}
-.nwD .nwActs{display:flex;justify-content:center;gap:8px;border-top:1px solid #EFEBE8;padding-top:4px}.nwD .nwActs button{min-height:44px;padding:0 10px;font-size:14px;color:#716B67;text-align:center}.nwD .nwAt{text-align:center;margin-top:0}.nwD .nwWay{padding:12px 0;border-bottom:1px solid #EFEBE8}.nwD .nwWay div{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}.nwD .nwWay div b{font-weight:700;flex:none;white-space:nowrap}.nwD .nwWay.top div b{color:#CF3419}.nwD .nwWay p{font-size:14px;color:#716B67;margin-top:2px}
+.nwD .nwActs{display:flex;justify-content:center;gap:8px;border-top:1px solid #EFEBE8;padding-top:4px}.nwD .nwActs button{min-height:44px;padding:0 10px;font-size:14px;color:#716B67;text-align:center}.nwD .nwAt{text-align:center;margin-top:0}.nwD .nwPast{opacity:.45}.nwD .nwWay{padding:12px 0;border-bottom:1px solid #EFEBE8}.nwD .nwWay div{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}.nwD .nwWay div b{font-weight:700;flex:none;white-space:nowrap}.nwD .nwWay.top div b{color:#CF3419}.nwD .nwWay p{font-size:14px;color:#716B67;margin-top:2px}
 @media(max-width:359px){.nwD label{grid-template-columns:1fr 104px}}`;
   function style(doc) {
     if (doc.getElementById('nwCss')) return;
@@ -246,7 +246,7 @@
     // 앱의 겹친 모양 규칙보다 앞서도록 무게만 더한다. perks.js와 같은 방법이다.
     s.textContent = CSS.replace(/([^{},]+)(?=[,{])/g, m => m.trim().replace(/(::[\w-]+)?$/, ':not(#_):not(#__):not(#___)$1')); doc.head.append(s);
   }
-  const KINDS = [['gain', '혜택'], ['home', '집'], ['us', '우리 둘']];
+  const KINDS = [['gain', '혜택'], ['home', '청약·집'], ['us', '좋아요·기념일']];
   const FIRST = 4;
   // 목록의 한 줄: 되면 얼마인지와 무엇을 보고 판정했는지, 아직이면 무엇이 남았는지, 안 되면 까닭
   const line = (r, me) => r.j.v === 'no' ? r.j.why : r.j.v === 'yes' ? r.x.gain(me) + (r.j.why ? ' · ' + r.j.why + ' 기준' : '') : r.x.gov ? govLine(r) : (r.x.short || r.x.gain(me)).replace(/\.?$/, '. ') + (r.j.wait ? '조건은 맞고 확정 발표만 남았어요' : r.j.why);
@@ -268,21 +268,62 @@
     const w = when(r.x, today);
     return `<button type="button" class="nwIt" data-nw="${r.x.id}"${r.j.v === 'no' ? '' : ` aria-expanded="${open === r.x.id}"`}><span class="nwL1"><b class="nwV ${r.j.v}">${V[r.j.v]}</b><span class="nwW${r.n != null && r.n <= 7 ? ' hot' : ''}">${esc(r.s.w === 'y' && r.n == null ? '챙기는 중 · ' + w : w)}</span></span><strong>${esc(r.x.n)}</strong><small>${esc(line(r, me))}</small></button>${r.j.v === 'no' ? '' : pickHTML(r.x.id, r.s, open)}`;
   }
-  // rows: 집과 우리 둘의 소식. {v,vt,t,s,w,hot,go,id,fresh}. 앱 본문이 저장된 자료에서 만들어 넘긴다. t와 s는 이미 안전하게 바꾼 글이다.
+  // ── 날짜를 따라가는 소식(청약) ── 새 공고, 접수, 당첨 발표, 계약을 한 줄로 이어 알린다.
+  // x: {id, n, v, why, ann 나온 날, near 가까운 까닭, w·ap 공고 화면에서 표시한 관심과 신청, steps:[{k 이름, a 시작, b 끝, t: entry|win|sign}]}. 이미 끝난 단계는 앱 본문이 뺀다.
+  const trS = (st, x) => { const s = { ...st?.i?.[x.id] }; if (s.w == null && x.w) s.w = x.w; if (s.w === '-') s.w = ''; if (x.ap) s.ap = 1; if (s.seen == null && x.old) s.seen = 'new'; return s; };
+  const trNext = (x, s, today) => x.steps.find(p => !p.over && (p.b || p.a) >= today && !(s.ap && p.t === 'entry')) || null;
+  const trName = p => p.t === 'entry' && !/접수/.test(p.k) ? p.k + ' 접수' : p.k;
+  function trWhen(p, today) {
+    if (!p) return ''; const b = p.b || p.a, k = trName(p), n = gap(today, p.a), m = gap(today, b);
+    if (n > 0) return (n === 1 ? '내일 ' : md(p.a) + ' ') + k + (n === 1 && b !== p.a ? ' 시작' : '');
+    return m === 0 ? '오늘 ' + k + (b !== p.a ? ' 마감' : '') : m === 1 ? '내일 ' + k + ' 마감' : k + ' ' + md(b) + '까지';
+  }
+  // 고르기 전에는 처음 한 번과 접수가 끝나기 전 한 번. 관심 있으면 접수 이레 전, 단계마다 하루 전과 그날, 발표일, 계약 하루 전과 그날.
+  function trKey(x, s, today) {
+    if (s.w === 'n' || s.done) return ''; const p = trNext(x, s, today); if (!p) return '';
+    const n = gap(today, p.a), m = gap(today, p.b || p.a);
+    if (s.w !== 'y') { const last = x.steps.filter(q => q.t === 'entry').at(-1); return p.t !== 'entry' ? '' : gap(today, last.b || last.a) <= 1 ? 'last' : gap(x.ann || '2000-01-01', today) <= 14 || n <= 7 ? 'new' : ''; }
+    if (n > 1) return p.t === 'entry' && n <= 7 ? 'soon:' + p.k : '';
+    return p.k + ':' + (n === 1 ? 'in' : n === 0 ? 'on' : m <= 1 ? 'end' + m : 'on');
+  }
+  function tracks(st, list, today) {
+    const L = (list || []).map(x => { const s = trS(st, x), p = trNext(x, s, today), key = trKey(x, s, today); return { x, s, p, n: p ? Math.max(0, gap(today, p.a > today ? p.a : p.b || p.a)) : 999, key, fresh: !!key && !(x.far && s.w !== 'y') && s.seen !== key && !(key === 'new' && s.seen === 'last') }; });
+    const by = (a, b) => (b.s.w === 'y') - (a.s.w === 'y') || a.n - b.n, live = L.filter(r => !r.s.done && r.s.w !== 'n' && r.p && (r.s.w === 'y' || r.p.t === 'entry')).sort(by);
+    return { on: [...live.filter(r => r.s.w === 'y'), ...live.filter(r => r.s.w !== 'y' && !r.x.far).slice(0, 6), ...live.filter(r => r.s.w !== 'y' && r.x.far).slice(0, 3)], done: L.filter(r => r.s.done), off: L.filter(r => r.s.w === 'n' && !r.s.done) };
+  }
+  const trHTML = (r, today, open) => `<button type="button" class="nwIt" data-nw="${esc(r.x.id)}" aria-expanded="${open === r.x.id}"><span class="nwL1"><b class="nwV ${r.x.v}">${V[r.x.v]}</b><span class="nwW${r.p && r.n <= 3 ? ' hot' : ''}">${esc(trWhen(r.p, today))}</span></span><strong>${esc(r.x.n)}</strong><small>${esc([r.x.place, r.x.near].filter(Boolean).join(' · '))}<br>${esc(r.x.why)}</small></button>${pickHTML(r.x.id, r.s, open)}`;
+  function trSheet(x, st, today) {
+    const s = trS(st, x), p = trNext(x, s, today), ck = (i, t) => `<button type="button" class="nwCk" role="checkbox" data-nwck="${i}" aria-checked="${!!s.d?.includes(i)}"><i aria-hidden="true">${s.d?.includes(i) ? '✓' : ''}</i><span>${esc(t)}</span></button>`, act = (v, t) => `<button type="button" data-nww="${v}">${t}</button>`;
+    const list = [...x.todo.map((t, i) => ['t' + i, t]), ...x.docs.map((t, i) => ['d' + i, t])], got = list.filter(([i]) => s.d?.includes(i)).length, began = x.steps.some(q => q.t === 'entry' && q.a <= today) || !x.steps.some(q => q.t === 'entry' && (q.b || q.a) >= today);
+    return `<div class="nwP nwD"><p class="nwLead"><b class="nwV ${x.v}">${V[x.v]}</b><span class="nwW">${esc(x.place)}</span></p><h2 class="nwHero"><b>${esc(trWhen(p, today) || '일정이 끝났어요')}</b></h2>
+    <p class="nwOne">${esc(x.why)}</p>${x.note ? `<p class="nwOne">${esc(x.note)}</p>` : ''}
+    <button type="button" class="nwGo on" data-nwgo="${esc(x.apt)}">공고와 신청하는 곳 보기</button>
+    <div class="nwFolds"><details data-k="days" open><summary>날짜</summary>${x.steps.map(q => `<p class="nwRow${q.over || (q.b || q.a) < today ? ' nwPast' : ''}"><span>${esc(trName(q))}</span><b>${md(q.a)}${q.b && q.b !== q.a ? ' ~ ' + md(q.b) : ''}</b></p>`).join('')}</details>
+    <details data-k="todo"><summary>준비할 것 ${got ? got + '/' : ''}${list.length}개</summary>${list.map(([i, t]) => ck(i, t)).join('')}</details>
+    ${x.care?.length ? `<details data-k="care"><summary>주의할 점</summary><ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}</div>
+    <div class="nwActs">${s.done ? act('undo', '완료함 ✓ 되돌리기') : s.w === 'n' ? act('', '관심 없어요 ✓ 되돌리기') : (s.w === 'y' ? began ? s.ap ? act('ap0', '신청했어요 ✓') : act('ap', '신청했어요') : '' : act('y', '관심 있어요')) + act('done', '완료했어요') + (s.w === 'y' ? act('', '그만 챙기기') : act('n', '관심 없어요'))}</div>
+    <p class="nwS nwAt">${s.ap && !s.done ? '당첨 발표일과 계약일에 알려 드려요. ' : ''}${esc(x.src)}</p></div>`;
+  }
+  // rows: 집과 상대의 소식. {v,vt,t,s,w,hot,go,id,fresh}. 앱 본문이 저장된 자료에서 만들어 넘긴다. t와 s는 이미 안전하게 바꾼 글이다.
   const lineHTML = r => `<button type="button" class="nwIt" data-nbgo="${esc(r.go || '')}" data-nbapt="${esc(r.apt || '')}">${r.vt || r.w ? `<span class="nwL1"><b class="nwV ${r.v || ''}">${r.vt || ''}</b><span class="nwW${r.hot ? ' hot' : ''}">${r.w || ''}</span></span>` : ''}<strong>${r.t}</strong>${r.s ? `<small>${r.s}</small>` : ''}</button>`;
-  function panel({ me, st, today, home, us, kind, all, set, asOf, gov: govN, more: extra, open, undo }) {
-    const old = asOf ? gap(asOf, today) : 0, G = gains(me, st, today, extra), off = st?.off || [], on = KINDS.filter(k => !off.includes(k[0])), N = { gain: G.on.filter(r => r.fresh).length, home: home.filter(r => r.fresh).length, us: us.filter(r => r.fresh).length };
-    if (set) return `<div class="nwTop"><b>알림 고르기</b><button type="button" data-nwset="0">닫기</button></div>${KINDS.map(([k, t]) => `<button type="button" role="switch" class="nwSet" data-nwoff="${k}" aria-checked="${!off.includes(k)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join('')}<p class="nwS">앱을 열었을 때만 알려요. 휴대전화를 울리지 않아요. 관심 있다고 한 혜택은 열리기 일주일 전과 열린 날, 마감 일주일·사흘·하루 전과 마감 날에 다시 떠요.</p>`;
+  function panel({ me, st, today, home, us, apts, kind, all, set, asOf, gov: govN, more: extra, open, undo }) {
+    const old = asOf ? gap(asOf, today) : 0, G = gains(me, st, today, extra), A = tracks(st, apts, today), off = st?.off || [], on = KINDS.filter(k => !off.includes(k[0])), N = { gain: G.on.filter(r => r.fresh).length, home: home.filter(r => r.fresh).length + A.on.filter(r => r.fresh).length, us: us.filter(r => r.fresh).length };
+    if (set) return `<div class="nwTop"><b>알림 고르기</b><button type="button" data-nwset="0">닫기</button></div>${KINDS.map(([k, t]) => `<button type="button" role="switch" class="nwSet" data-nwoff="${k}" aria-checked="${!off.includes(k)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join('')}<p class="nwS">앱을 열었을 때만 알려요. 휴대전화를 울리지 않아요. 관심 있다고 한 혜택은 열리기 일주일 전과 열린 날, 마감 일주일·사흘·하루 전과 마감 날에 다시 떠요. 관심 있는 청약은 접수, 당첨 발표, 계약 때마다 떠요.</p>`;
     const k = on.some(x => x[0] === kind) ? kind : on[0]?.[0];
     const cut = L => all ? L : L.slice(0, FIRST), more = L => !all && L.length > FIRST ? `<button type="button" class="nwMore" data-nwall>${L.length - FIRST}개 더 보기</button>` : '';
     const fold = (t, L) => L.length ? `<details${L.some(r => r.x.id === open) ? ' open' : ''}><summary>${t} ${L.length}개</summary>${L.map(r => gainHTML(r, me, today, open)).join('')}</details>` : '';
     let b = '';
     if (k === 'gain') b = (withUndo(cut(G.on).map(r => gainHTML(r, me, today, open)), undo) || '<p class="nwE">지금 챙길 혜택이 없어요.</p>') + more(G.on) + `<button type="button" class="nwMore" data-nbgo="ben">${govN ? '내 조건으로 볼 정부·동네 혜택 ' + govN.toLocaleString('ko-KR') + '개' : '다른 혜택 모두 보기'} ›</button>` + fold('안 돼요', G.no) + fold('관심 없어요', G.off) + fold('완료함', G.done) + `<p class="nwS">공식 글을 ${dot(ITEMS.map(x => x.at).sort().at(-1))}에 확인했어요.${asOf ? old > 2 ? ' 정부 혜택 자료는 ' + old + '일째 새로 받지 못해 ' + dot(asOf) + ' 것이에요.' : ' 정부 혜택 자료는 ' + dot(asOf) + '에 받았어요.' : ''}</p>`;
-    else if (k) { const L = k === 'home' ? home : us; b = (cut(L).map(lineHTML).join('') || `<p class="nwE">${k === 'home' ? '놓친 집 소식이 없어요.' : '새로 온 소식이 없어요.'}</p>`) + more(L); }
+    else if (k === 'home') {
+      // 계약과 잔금처럼 날짜가 정해진 것(top), 청약, 나머지 집 소식 차례
+      const L = [...home.filter(r => r.top).map(lineHTML), ...A.on.map(r => trHTML(r, today, open)), ...home.filter(r => !r.top).map(lineHTML)], F = (t, R) => R.length ? `<details${R.some(r => r.x.id === open) ? ' open' : ''}><summary>${t} ${R.length}개</summary>${R.map(r => trHTML(r, today, open)).join('')}</details>` : '';
+      b = (withUndo(cut(L), undo) || '<p class="nwE">내 예산과 동네에 맞는 청약 공고나 찜한 집의 새 소식이 생기면 여기에 떠요.</p>') + more(L) + '<button type="button" class="nwMore" data-nbgo="apply">청약 공고 모두 보기 ›</button>' + F('관심 없어요', A.off) + F('완료함', A.done);
+    }
+    else if (k) b = (cut(us).map(lineHTML).join('') || '<p class="nwE">상대가 좋아요를 누르거나 새 기록을 남기면, 또 기념일이 다가오면 여기에 떠요.</p>') + more(us);
     else b = '<p class="nwE">모든 알림을 꺼 두었어요.</p>';
     return `<div class="nwTop"><b>알림</b><button type="button" data-nwset="1">알림 고르기</button></div>${on.length > 1 ? `<div class="nwTabs" role="tablist">${on.map(([x, t]) => `<button type="button" role="tab" data-nwk="${x}" aria-selected="${x === k}">${t}${N[x] ? `<i>${N[x]}</i>` : ''}</button>`).join('')}</div>` : ''}${b}`;
   }
-  const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today, o.more).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length); };
+  const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today, o.more).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length + tracks(o.st, o.apts, o.today).on.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length); };
 
   // 연금: 처음부터 예(100만 원)를 채워 두고, 밀어서 바꾼다. 낸 세금을 모르면 연봉에 맞는 비율로만 셈한다.
   const won = n => { const v = Math.round(n * 1e4), m = Math.floor(v / 1e4), r = v % 1e4; return (m || !r ? m.toLocaleString('ko-KR') + '만' : '') + (r ? (m ? ' ' : '') + (r % 1000 ? r.toLocaleString('ko-KR') + '원' : r / 1000 + '천 원') : ' 원'); };
@@ -341,5 +382,5 @@
     <div class="nwActs">${s.done ? act('undo', '완료함 ✓ 되돌리기') : s.w === 'n' ? act('', '관심 없어요 ✓ 되돌리기') : (s.w === 'y' ? '' : act('y', '관심 있어요')) + act('done', '완료했어요') + (s.w === 'y' ? act('', '그만 챙기기') : act('n', '관심 없어요'))}</div>
     <p class="nwS nwAt">${dot(x.at)} 공식 자료 기준</p></div>`;
   }
-  return { milDays, ageAt, shift, own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, pensionParts, style, gap, plus, pos };
+  return { tracks, trKey, trWhen, trSheet, milDays, ageAt, shift, own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, pensionParts, style, gap, plus, pos };
 });
