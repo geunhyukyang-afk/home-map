@@ -1,8 +1,8 @@
 // 법 점검(2026-12-27)에서 고친 것이 되돌아가지 않게 막는다.
-import {createRequire} from 'node:module';
 import test from 'node:test';
 import A from 'node:assert/strict';
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
 const NAME=JSON.parse(fs.readFileSync(new URL('../app/manifest.json',import.meta.url),'utf8')).name;
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=createRequire(import.meta.url)('./_full.js')(),priv=read('app/privacy.html'),feed=read('app/open-feed.js');
@@ -25,6 +25,15 @@ test('개인정보 안내는 두 곳이 같고, 확인 중이라는 말이 없�
   A.ok(body&&html.includes(body));
   A.ok(!body.includes('확인 중')&&!body.includes('실제 정보를 입력하지 마세요'));
   A.ok(body.includes('미국')&&body.includes('좌표도 이름 없이 카카오'));
+});
+test('위치 안내는 앱이 실제로 위치를 읽는 때와 같다',()=>{
+  // 앱을 열 때 읽거나 기기에 남기면 안내에도 그렇게 적는다. 읽는 방법을 바꾸면 안내도 함께 바꾼다.
+  const opens=/setTimeout\(\(\)=>\{geoAsk\(\)/.test(html),keeps=html.includes('localStorage.setItem(GEO_KEY');
+  for(const t of [priv,html]){
+    A.equal(t.includes('앱을 열 때와 내 위치를 누를 때 좌표를 읽어'),opens);
+    A.equal(t.includes('마지막 위치는 이 기기에만 남'),keeps);
+  }
+  if(opens)A.ok(!/단추를 누른 때만 가까운 곳|누를 때만 확인하고 저장하지/.test(html)&&!priv.includes('내 위치 단추를 누르면'));
 });
 test('중개소 매물 광고는 꼭 적을 것이 비면 올리지 못한다',()=>{
   for(const k of ['price','spec','off','rep','reg','addr','tel'])A.ok(cut('const ADNEED=','function adAdmin').includes("'"+k+"'"),k);

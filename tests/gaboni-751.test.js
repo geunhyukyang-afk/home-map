@@ -7,12 +7,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'),
   rules = R('firestore.rules'), feed = R('open-feed.js'), pv = R('privacy.html'), cfg = R('firebase-config.js');
 
-test('판 번호 v105.754 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.755 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.754\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.755\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.754'"));
+  A.ok(pc.includes("const BUILD='v105.755'"));
 });
 
 test('서버 규칙: 문의는 본인 계정·접수 상태로만, 신고는 있는 글에만 남긴다', () => {
@@ -79,6 +79,6 @@ test('스토어 필수: 매니페스트 · 규칙 배포 설정 · 개인정보 
   A.equal(JSON.parse(root('.firebaserc')).projects.default, 'geunhyuk-4271a');
   const body = pv.match(/<section><p>(<b>수집 항목<\/b>[\s\S]*?)<\/p><\/section>/)[1];
   A.ok(html.includes(body), '개인정보 수집 항목 안내는 두 곳이 같다');
-  A.ok(pv.includes('내 위치 단추를 누르면 그때의 좌표도 이름 없이 카카오에 전달') && pv.includes('가보니 서버에는 저장하지 않습니다'), '위치 수집 안내');
+  A.ok(pv.includes('이때 좌표도 이름 없이 카카오에 전달') && pv.includes('가보니 서버에는 저장하지 않습니다'), '위치 수집 안내');
   A.ok(pv.includes('<a href="delete.html">'), '탈퇴·데이터 삭제 안내 연결');
 });
