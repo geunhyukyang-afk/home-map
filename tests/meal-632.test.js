@@ -32,7 +32,7 @@ test('지난 끼니나 목록에 없는 값은 치지 않는다',()=>{
 });
 test('맨 위에는 하나만 보이고 나머지는 아래 우리 기록에 남는다',()=>{
   const run=(ask,news,rep,mem,meal)=>new Function('mwAskRow','dNews','dNewsRow1','rpNew','rpNewRow','M','store','document','mealNow',
-    "const planToday=()=>'d',rhOf=()=>[],RH={onThisDay:()=>M,picsOf:()=>[],dayLabel:()=>'',kstDate:()=>''},esc=String,rhBare=()=>false,rhTitle=()=>'',dShot=()=>'';"+cut('const dMemKey=','// ── 점심과 저녁에')+cut('function dNewsRow(){','function dNewsRow1(){')+'return [dTopKind(),dTop(),dNewsRow()]')(
+    "const me=null,planToday=()=>'d',rhOf=()=>[],RH={onThisDay:()=>M,picsOf:()=>[],dayLabel:()=>'',kstDate:()=>''},esc=String,rhBare=()=>false,rhTitle=()=>'',dShot=()=>'';"+cut('const dMemKey=','// ── 점심과 저녁에')+cut('function dNewsRow(){','function dNewsRow1(){')+'return [dTopKind(),dTop(),dNewsRow()]')(
     ()=>ask?'ASK':'',()=>news?[1]:[],()=>news?'NEWS':'',()=>rep?[1]:[],()=>rep?'REP':'',mem?{rec:{id:'x'},label:'작년 오늘'}:null,{get:()=>''},{addEventListener(){}},()=>meal?{peer:'피자',mine:'',name:'별이',m:{name:'저녁'}}:null);
   {const x=run(0,0,0,1,1);A.equal(x[0],'meal');A.ok(!x[1].includes('피자'),'무엇을 골랐는지는 미리 알리지 않는다')}
   A.deepEqual(run(1,1,1,1),['ask','ASK','NEWS']);A.deepEqual(run(0,1,1,1),['news','NEWS','']);A.deepEqual(run(0,0,1,1).slice(0,2),['reply','REP']);

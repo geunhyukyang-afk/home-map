@@ -156,6 +156,7 @@ async function applyMore(){
  if(!add)return;
  const d=new Date(at+9*36e5);APPLYAT=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+d.getUTCHours()+'시';
  const all=$('all');if(all)all.__lh=null;if(tab==='week'||tab==='all'){const y=scrollY;render();scrollTo(0,y)}
+ else if(onDate()&&dAnnNow())rq()
 }
 setTimeout(applyMore,1200);
 // ── 소득 자격 (2026 적용 도시근로자 월평균소득, 마이홈포털: 1인 100% 381.3만, 2인 100% 586.6만) ──
@@ -16691,14 +16692,45 @@ const dShot=c=>{const id=(RH.picsOf(c)||[])[0];return id?'<img alt="" src="'+(us
 const dNews=()=>{const p=pairOn()&&peerOf();if(!p)return [];const k='hc-feed-seen-'+me,s=+store.get(k,0)||0;if(!s&&me)store.set(k,Date.now());return s?comments.filter(c=>c.uid===p&&(+c.at||0)>s):[]};
 // 지금 데이트 첫 화면을 보고 있는지. 켜 둔 사이 온 소식을 바로 그린다.
 const onDate=()=>tab==='apt'&&AVW==='list'&&!UHOU;
-// 맨 위에는 가장 새로운 까닭 하나만 보인다: 상대가 물은 것, 새 기록, 새 댓글, 고른 음식, 오늘의 추억 차례. 나머지는 아래 우리 기록에 있다.
+// 맨 위에는 가장 새로운 까닭 하나만 보인다: 상대가 물은 것, 관심 공고의 접수일, 새 기록, 새 댓글, 찜한 지역의 새 공고, 고른 음식, 오늘의 추억 차례. 나머지는 아래 우리 기록에 있다.
 const dMemKey=M=>planToday()+M.rec.id;
 const dMemRow=()=>{const M=RH.onThisDay(rhOf(),planToday());return M&&store.get('hc-mem-seen','')!==dMemKey(M)?'<button type="button" class="dRow" data-dmem data-rhopen="'+esc(M.rec.id)+'">'+(RH.picsOf(M.rec).length?'<span class="dTh">'+dShot(M.rec)+'</span>':'')+'<span><b>'+esc(M.label)+'</b><small>'+esc(rhBare(M.rec)?RH.dayLabel(RH.kstDate(M.rec.at),planToday()):rhTitle(M.rec))+'</small></span><em class="mGo" aria-hidden="true"></em></button>':''};
 const dMealRow=()=>{const o=mealNow();return o&&o.peer&&!o.mine?'<button type="button" class="dRow" data-dmealgo><span><b>'+esc(o.name)+' 님이 '+o.m.name+' 메뉴를 골랐어요</b><small>나도 고르면 뭔지 보여요</small></span></button>':''};
-const dTopKind=()=>mwAskRow()?'ask':dNews().length?'news':rpNew().length?'reply':dMealRow()?'meal':dMemRow()?'mem':'';
-// 상대가 묻거나 새로 남긴 것만 순위 위에 둔다. 지난 추억과 끼니는 순위 아래다.
-const dTopNow=()=>/^(ask|news|reply)$/.test(dTopKind()||'');
-const dTop=()=>({ask:mwAskRow,news:dNewsRow1,reply:rpNewRow,meal:dMealRow,mem:dMemRow})[dTopKind()]?.()||'';
+// 찜한 집이 있는 시군구. 그 지역 자료를 아직 안 받은 때에도 알 수 있게 번호만 이 휴대전화에 적어 둔다.
+function dPickSg(){
+ const p=peerOf(),was=store.get('hc-pick-sg',null)||{},now={};
+ for(const id of new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])){const sg=was[id]||APT.find(a=>a.id===id)?.sg;if(/^\d{5}$/.test(sg||''))now[id]=sg}
+ if(JSON.stringify(now)!==JSON.stringify(was))store.set('hc-pick-sg',now);return new Set(Object.values(now))
+}
+// 청약 소식 하나. 관심 공고의 접수가 오늘이나 내일이면 그것이 먼저(due)이고, 다음은 찜한 집과 같은 시군구에 두 주 안에 나온 공고(ann)다.
+// 접수일은 공고에 적힌 단계 이름 그대로 말한다. 한 번 연 것은 다시 띄우지 않는다.
+function dAnnNow(){
+ if(!me)return null;
+ const at=new Date(Date.now()+324e5).toISOString(),day=at.slice(0,10),plus=n=>new Date(Date.parse(day)+n*864e5).toISOString().slice(0,10),tom=plus(1),seen=new Set(store.get('hc-ann-seen',null)||[]),p=peerOf(),md=v=>+v.slice(5,7)+'월 '+ +v.slice(8)+'일';
+ const live=D.filter(actionable),steps=x=>{const {ended}=noticeClock(x);return x.s.filter(e=>entryEvent(e[0])&&!ended(e))};
+ for(const x of live){
+  if(mk(me,x.id).a||mk(me,x.id).i!=='yes'&&!(p&&mk(p,x.id).i==='yes'))continue;
+  for(const [k,a,b=a] of steps(x)){
+   const nm1=/접수/.test(k)?k:k+' 접수',late=at.slice(11,13)>='17',w=d=>d===day?(late?'':'오늘'):d===tom?'내일':'';
+   const t=a===b?w(a)&&w(a)+' '+nm1:w(b)?w(b)+' '+nm1+' 마지막 날':w(a)?w(a)+' '+nm1+' 시작':'',key=x.id+'|'+k+'|'+(w(b)?b:a);
+   if(t&&!seen.has(key))return {kind:'due',key,id:x.id,b:t,s:'관심 공고 · '+x.t}
+  }
+ }
+ const sgs=dPickSg();if(!sgs.size)return null;const open=x=>x.s.find(e=>e[0]==='공고')?.[1]||'',from=plus(-14);
+ const x=live.filter(x=>sgs.has(x.sg)&&open(x)>=from&&open(x)<=day&&!seen.has(x.id)&&!mk(me,x.id).i&&!mk(me,x.id).a&&!outC(x)).sort((a,b)=>open(a)<open(b)?1:open(a)>open(b)?-1:0)[0];
+ if(!x)return null;const [,a]=steps(x)[0];
+ return {kind:'ann',key:x.id,id:x.id,b:x.reg+' 새 '+x.kind+' 공고',s:(a>day?md(a)+'부터 접수':'지금 접수 기간')+' · '+x.t}
+}
+const dAnnRow=()=>{const o=dAnnNow();return o?'<button type="button" class="dRow" data-dann="'+esc(o.id)+'" data-k="'+esc(o.key)+'"><span><b>'+esc(o.b)+'</b><small>'+esc(o.s)+'</small></span><em class="mGo" aria-hidden="true"></em></button>':''};
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-dann]');if(!b)return;
+ store.set('hc-ann-seen',[...(store.get('hc-ann-seen',[])||[]).filter(k=>k!==b.dataset.k),b.dataset.k].slice(-80));
+ openListedNotice(b.dataset.dann);if(onDate())rq()
+});
+const dTopKind=()=>{if(mwAskRow())return 'ask';const n=dAnnNow()?.kind;return n==='due'?n:dNews().length?'news':rpNew().length?'reply':n||(dMealRow()?'meal':dMemRow()?'mem':'')};
+// 상대가 묻거나 새로 남긴 것과 관심 공고의 접수일만 순위 위에 둔다. 새 공고, 지난 추억, 끼니는 순위 아래다.
+const dTopNow=()=>/^(ask|due|news|reply)$/.test(dTopKind()||'');
+const dTop=()=>({ask:mwAskRow,due:dAnnRow,ann:dAnnRow,news:dNewsRow1,reply:rpNewRow,meal:dMealRow,mem:dMemRow})[dTopKind()]?.()||'';
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-dmem]'))return;const M=RH.onThisDay(rhOf(),planToday());if(M)store.set('hc-mem-seen',dMemKey(M));queueMicrotask(()=>{if(onDate())rq()})},true);
 // ── 점심과 저녁에 음식 하나 고르기 ──
 // couples/{cid}/meal/{uid}: {k:끼니, f:음식, at}. 사람마다 한 칸을 덮어써서 쌓이지 않는다. 연결 전에는 이 휴대전화에만 둔다.
@@ -16715,7 +16747,7 @@ function mealPick(f){
  const v={k:m.k,f,at:Date.now()};store.set('hc-meal',v);MEALSET='';mealPaint();mealSend(v)
 }
 function mealSend(v){if(me&&db&&canWrite&&pairOn())db.doc('meal/'+me).set(v).catch(()=>toast('상대에게는 아직 안 보여요. 인터넷 연결을 확인해 주세요.'))}
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-dmealgo]')){const x=$('dMeal');x?.scrollIntoView({block:'center'});x?.querySelector('[data-meal]')?.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-dmealgo]')){const x=$('dMeal'),m=x?.closest('details');if(m)m.open=true;x?.scrollIntoView({block:'center'});x?.querySelector('[data-meal]')?.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('#dMeal button');if(!b)return;
  if(b.dataset.meal){mealPick(b.dataset.meal);document.querySelector('[data-dmealgo]')?.remove();[...document.querySelectorAll('#dMeal [data-meal]')].find(x=>x.dataset.meal===b.dataset.meal)?.focus({preventScroll:true});return}
