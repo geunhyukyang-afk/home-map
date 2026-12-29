@@ -23,11 +23,13 @@ test('추억: 몇 해 전 오늘이 먼저, 없으면 100일이나 30일 전, �
 test('추천은 카카오 결과를 저장하지 않고, 위치는 단추를 눌렀을 때만 묻는다', () => {
   const d = cut('const DPK=', "closest?.('[data-uhou],[data-uhrec]");
   // v105.601: 저장은 ① 피드를 본 시각 ② 대표가 직접 고른 데이트 동네(uriteo-date-spot) 둘뿐. 추천 결과·내 위치는 저장하지 않는다.
-  A.equal((d.match(/store\.set\(/g) || []).length, 26, '큰 지도에서 오늘 데이트로 건너간 것, 저장은 본 시각, 직접 고른 동네, 본 추억, 고른 음식 이름, 오늘의 한 곳, 위치를 권한 날, 고른 예산, 인원(상대의 동네를 골라 보면 두 명), 약속 시각과 그에 맞춘 내 코스, 만날 곳(직접 찾아 고른 장소), 약속 날짜, 가는 방법, 좋아하는 음식(고른 갈래 이름만), 내 주변과 오늘 데이트 가운데 고른 것, 출발 동네(시군구, 상대 대신 골라 본 것은 이 기기에만)와 만나는 방법뿐');
+  A.equal((d.match(/store\.set\(/g) || []).length, 28, '중간 동네 찾기에서 이름으로 고른 역과 실제 시간 켜기, 큰 지도에서 오늘 데이트로 건너간 것, 저장은 본 시각, 직접 고른 동네, 본 추억, 고른 음식 이름, 오늘의 한 곳, 위치를 권한 날, 고른 예산, 인원(상대의 동네를 골라 보면 두 명), 약속 시각과 그에 맞춘 내 코스, 만날 곳(직접 찾아 고른 장소), 약속 날짜, 가는 방법, 좋아하는 음식(고른 갈래 이름만), 내 주변과 오늘 데이트 가운데 고른 것, 출발 동네(시군구, 상대 대신 골라 본 것은 이 기기에만)와 만나는 방법뿐');
   A.ok(d.includes("store.set('hc-mem-seen',dMemKey(M))") && d.includes("store.set('hc-meal',v)"));
   A.ok(d.includes("const k='hc-feed-seen-'+me") && d.includes("store.set(DATE_SPOT_KEY,{sd,sg:g.dataset.dasg})"));
   // v105.624: 둘이 직접 고른 출발 동네에서 정한 동네(시군구)도 같은 자리에 둔다. 좌표는 넣지 않는다.
-  A.ok(d.includes('store.set(DATE_SPOT_KEY,{...s,by})') && d.includes("store.set('hc-dfrom',{sd,sg})"));
+  A.ok(d.includes('store.set(DATE_SPOT_KEY,{...s,by})') && d.includes("store.set('hc-dfrom',{sd,...at})"));
+  // v105.889: 역은 이름을 쳐서 고른 것만 이 휴대전화에 둔다. 그 자리는 앱에 든 역 목록의 것이고, 내 위치나 카카오에서 받은 시간이 아니다.
+  A.ok(d.includes("const x=L[+b.dataset.mwstn]") && d.includes("ll:[x[2],x[3]]}"));
   A.equal(d.includes('geolocation.getCurrentPosition(p=>') && !/store\.set\([^)]*(ll|lat|lng)/.test(d), true, '내 위치 좌표는 저장하지 않는다');
   A.ok(d.indexOf('getCurrentPosition') > d.indexOf("b.hasAttribute('data-dloc')"));
   A.equal(cut('function dLoad(){', 'function dCourse(){').includes('geolocation'), false);

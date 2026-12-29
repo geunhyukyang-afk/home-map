@@ -29,10 +29,21 @@ test('상대가 직접 고르면 내가 대신 고른 동네보다 앞선다',()
 test('보내는 값은 고른 동네와 물어본 때뿐이고, 위치와 직장과 사는 곳을 읽지 않는다',()=>{
   A.deepEqual([...src.matchAll(/await put\((\{[^}]*\})\)/g)].map(x=>x[1]).sort(),['{ask:Date.now()}','{sd,sg}']);
   // 상대 대신 골라 본 동네는 이 휴대전화에만 둔다.
-  A.ok(src.includes("DPEER={u:p,sd,sg:b.dataset.dasg};store.set('hc-dpeer',DPEER)"));
+  A.ok(src.includes("DPEER={u:p,sd,...at};store.set('hc-dpeer',DPEER)"));A.ok(src.includes("DFINE=at.ll?{u:me,sd,...at}:null;store.set('hc-dfine',DFINE)"));
   for(const w of ['geolocation','getCurrentPosition','workOf','seenPoint','seeW','pickedSpot','mapSpot','homeOf'])A.ok(!src.includes(w),w);
 });
 test('개인정보 안내에 적혀 있고, 탈퇴할 때 함께 지운다',()=>{
   for(const t of [html,read('privacy.html')])A.ok(t.includes('데이트 출발 동네(고르면 연결한 상대에게도 보여요)'));
   A.match(html,/for\(const k of \['routine','picks','datefrom','meal'\]\)tx\.delete/);
+});
+test('역으로 고르면 그 역에서 재고, 상대에게는 시군구만 간다',()=>{
+  const T={sd:'가도',sg:'1',n:'서구',ll:[37.5,126.8]},V={sd:'가도',sg:'1',n:'서쪽역',ll:[37.52,126.83]};
+  A.deepEqual(RH.finer(T,V),{...T,n:'서쪽역',ll:[37.52,126.83]});
+  A.equal(RH.finer(T,{...V,sg:'2'}),T);A.equal(RH.finer(T,null),T);A.equal(RH.finer(T,{...V,ll:[0,0]}),T);
+  const f=new Function('NAT','RH','DTOWNS','me','pairOn',src+';return {mwOf,set:(v,p,m)=>{DFROM=v;DPEER=p;DFINE=m}}')(NAT,RH,[],'a',()=>'b');
+  f.set({a:{sd:'가도',sg:'1'}},{u:'b',sd:'가도',sg:'3',n:'동쪽역',ll:[37.51,127.21]},{u:'a',...V});
+  A.equal(f.mwOf('a').n,'서쪽역');A.equal(f.mwOf('b').n,'동쪽역');
+  // 다른 계정의 역은 쓰지 않고, 상대가 직접 고르면 내가 대신 고른 역은 물러난다.
+  f.set({a:{sd:'가도',sg:'1'},b:{sd:'가도',sg:'3'}},{u:'b',sd:'가도',sg:'3',n:'동쪽역',ll:[37.51,127.21]},{u:'c',...V});
+  A.equal(f.mwOf('a').n,'서구');A.equal(f.mwOf('b').n,'동구');
 });
