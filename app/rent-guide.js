@@ -1065,10 +1065,13 @@ const hotBody=k=>{
   (L.length>4&&!HOT.all?'<button type="button" class="hsAll" data-renthot-all>'+KIND[k]+' 계약 더 보기</button>':''))
 };
 const hotReady=()=>!!(hotData('apt')||hotData(HOT.t)),hotDraw=()=>document.querySelectorAll('[data-renthot]').forEach(e=>{e.innerHTML=hotReady()?hotBody(e.dataset.renthot):'';e.hidden=!hotReady()});
+const hotDrawAll=()=>{hotDraw();window.X_hMiniRe?.()};
+// 전세와 월세의 작은 지도에 찍을 계약: 아래 목록에 보이는 것과 같은 곳, 같은 값.
+window.X_rentPins=()=>{const e=document.querySelector('#p-apt [data-renthot]'),k=e?.dataset.renthot;if(!k||!hotReady())return null;const at=(hotData('apt')||hotData(HOT.t))?.d[HOT.at]?HOT.at:'전국';return {at,kind:KIND[k],L:hotRows(k,HOT.t,at).slice(0,HOT.all?12:4).map((r,i)=>({id:'hot:'+k+':'+at+':'+i+':'+HOT.t,sg:r[0],name:title(r[2]),pt:k==='wol'?won(r[4][2])+' / 월 '+won(r[4][3]):won(r[4][2])}))}};
 window.X_rentHot=(k,sd='')=>{
  // 매매 목록이나 홈에서 고른 지역이 바뀌면 그 지역부터 보인다.
  if(HOT.from!==sd){HOT.from=sd;HOT.at=sd||'전국';HOT.all=0}
- hotLoad('apt',hotDraw);if(HOT.t!=='apt')hotLoad(HOT.t,hotDraw);
+ hotLoad('apt',hotDrawAll);if(HOT.t!=='apt')hotLoad(HOT.t,hotDrawAll);
  return '<section class="rankBox homeSale rentHot" data-renthot="'+k+'"'+(hotReady()?'':' hidden')+'>'+(hotReady()?hotBody(k):'')+'</section>'
 };
 window.X_rentType=()=>TYPE[HOT.t][0];
@@ -1078,11 +1081,11 @@ window.X_rentFind=(k,sd,t)=>{
  const at=d.d[sd]?sd:'전국',L=hotRows(k,t,at);
  return '<section class="rankBox homeSale rentFindHot"><h3>'+(at==='전국'?'':esc(at)+'에서 ')+'최근 계약된 '+TYPE[t][0]+' '+KIND[k]+'</h3>'+hotSrc(d)+(L.length?hotList(k,t,at,12):'<p class="nt">'+hotNone+'</p>')+'</section>'
 };
-document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=HOT.from=s.value;HOT.all=0;window.X_estSet?.(s.value);hotDraw();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=HOT.from=s.value;HOT.all=0;window.X_estSet?.(s.value);hotDrawAll();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-renthot-all],[data-renthot-t]');if(!b)return;
- if(!b.dataset.renthotT){HOT.all=1;hotDraw();document.querySelector('.rentHot li:nth-child(5) button')?.focus({preventScroll:true});return}
- HOT.t=b.dataset.renthotT;HOT.all=0;hotLoad(HOT.t,hotDraw);hotDraw();
+ if(!b.dataset.renthotT){HOT.all=1;hotDrawAll();document.querySelector('.rentHot li:nth-child(5) button')?.focus({preventScroll:true});return}
+ HOT.t=b.dataset.renthotT;HOT.all=0;hotLoad(HOT.t,hotDrawAll);hotDrawAll();
  // 아직 찾은 적이 없으면 고른 집 종류를 찾기 화면에도 그대로 둔다.
  if(!dlg&&!one){load();if(!S.sg.length&&S.type!==HOT.t){S.type=HOT.t;save()}}
  document.querySelector('[data-renthot-t="'+HOT.t+'"]')?.focus({preventScroll:true})
