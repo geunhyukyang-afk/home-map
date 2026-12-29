@@ -94,7 +94,7 @@ async function parkRows(op,g,k,max=5){
 }
 // 지금 빈자리가 들어오는 주차장만 돌려준다. 요금은 앱이 받아 둔 공영주차장 자료(facts/cost/park)를 쓴다. 요금 자료(PrkOprInfo)는 시군구로 걸러지지 않아 묻지 않는다.
 async function park(g,env){
-  return keep('pk'+g,60,async()=>({by:'한국교통안전공단',at:Date.now(),list:(await parkRows('PrkRealtimeInfo_v1',g,enc(env.DATA_GO_KR_KEY))).map(r=>({n:r.prk_plce_nm||'',a:r.prk_plce_adres||r.prk_plce_adres_sido||'',ll:[num(pick(r,/entrc_la$/)),num(pick(r,/entrc_lo$/))],c:num(pick(r,/^pkfc_parkinglots_total$/)),v:num(pick(r,/available/))})).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124&&p.v!=null&&p.v>=0&&!(p.c&&p.v>p.c))}))
+  return keep('pk'+g,60,async()=>({by:'한국교통안전공단',at:Date.now(),list:(await parkRows('PrkRealtimeInfo_v1',g,enc(env.DATA_GO_KR_KEY))).map(r=>({n:(r.prk_plce_nm||'').replace(/^\([^)]*\)\s*/,''),a:r.prk_plce_adres||r.prk_plce_adres_sido||'',ll:[num(pick(r,/entrc_la$/)),num(pick(r,/entrc_lo$/))],c:num(pick(r,/^pkfc_parkinglots_total$/)),v:num(pick(r,/available/))})).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124&&p.v!=null&&p.v>=0&&!(p.c&&p.v>p.c))}))
 }
 // 예보 글은 '서울 : 좋음,제주 : 보통'처럼 온다. 등급은 받은 글자 그대로 넘긴다(출처 표시, 바꾸지 않는 조건).
 const grade=t=>Object.fromEntries((t||'').split(',').map(s=>s.split(':').map(x=>x.trim())).filter(x=>x.length===2&&x[1]))
