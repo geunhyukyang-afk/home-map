@@ -5277,7 +5277,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.889';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.890';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -20108,11 +20108,14 @@ function aSheet(){
 let lateT=0;function rqLate(n=0){clearTimeout(lateT);lateT=setTimeout(()=>{lateT=0;if(natBusy()&&n<8)rqLate(n+1);else if($('sheet')?.open||document.querySelector('dialog[open]')||tab==='apt'&&!onDate())rq();else acmFresh()},n||natBusy()?200:0)}
 // 손가락으로 밀고 있거나 막 멈춘 동안에는 화면을 다시 그리지 않는다. 멈춘 다음에 그린다. 길어도 4초 안에는 그린다.
 let mvAt=0,mvDown=false;for(const n of ['touchstart','touchmove'])addEventListener(n,()=>{mvDown=true;if(n==='touchmove')mvAt=Date.now()},{passive:true,capture:true});for(const n of ['touchend','touchcancel'])addEventListener(n,()=>{mvDown=false},{passive:true,capture:true});addEventListener('scroll',()=>{mvAt=Date.now()},{passive:true,capture:true});
-const hcMoving=window.hcMoving=()=>Date.now()-mvAt<220||mvDown&&Date.now()-mvAt<1500;
+// 한 번 밀고 잠깐 쉬었다 또 미는 사이에도 그리지 않도록 0.6초를 본다. 무엇을 누르거나 적으면 미는 것이 끝난 것이라 바로 그린다.
+let tapAt=0;for(const n of ['click','input','change','submit'])addEventListener(n,()=>{tapAt=Date.now();mvAt=0},true);
+const hcMoving=window.hcMoving=()=>Date.now()-mvAt<600||mvDown&&Date.now()-mvAt<1500;
 // 받은 자료를 화면에 넣는 일도 손가락이 멈춘 다음에 한다.
 function hcStill(v){return new Promise(ok=>{let n=0;const t=()=>window.hcMoving?.()&&n++<27?setTimeout(t,150):ok(v);t()})}
-let rqT=0,rqAt=0;function rq(again){if(again!==1)akDrop();clearTimeout(rqT);rqT=setTimeout(()=>{if(hcMoving()&&Date.now()-(rqAt||=Date.now())<4000){rq(1);return}rqAt=0;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}classSoon(0,rqDraw)},80)}
-function rqDraw(){const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;MERGED++;try{render()}finally{MERGED--}if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy}
+// 자료가 잇따라 올 때는 1.5초에 한 번만 그린다. 그사이 무엇을 누르거나 적었으면 기다리지 않는다.
+let rqT=0,rqAt=0,rqEnd=0;function rq(again){if(again!==1)akDrop();clearTimeout(rqT);rqT=setTimeout(()=>{if((hcMoving()||tapAt<rqEnd&&Date.now()-rqEnd<1500)&&Date.now()-(rqAt||=Date.now())<4000){rq(1);return}rqAt=0;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'&&(a.id!=='mixAmt'||mixHold)){rqT=setTimeout(rq,1200);return}classSoon(0,rqDraw)},80)}
+function rqDraw(){const y=scrollY,dl=document.querySelector('dialog[open]'),dy=dl?dl.scrollTop:0;MERGED++;try{render()}finally{MERGED--}if(scrollY!==y)scrollTo(0,y);if(dl&&dl.scrollTop!==dy)dl.scrollTop=dy;rqEnd=Date.now()}
 try{applyBrand()}catch{}
 // 머리의 로고는 데이트와 기록에서는 하트, 집을 볼 때는 집으로 선다. 직접 올린 사진은 돌리지 않는다.
 // 집을 보는 화면에서만 집 모양이고 데이트, 맛집 지도, 피드, 마이에서는 하트다.
@@ -20206,6 +20209,8 @@ async function writeMark(key,mutate,button,silent=false,checkAudience=null){
     const input=button.closest('.x-fd-tgf')?.querySelector('input');if(input)input.readOnly=false
    }
  }
+ // 바뀐 단추를 먼저 보여 주고 나머지를 그린다.
+ if(button?.dataset?.flip)await new Promise(ok=>setTimeout(ok,30));
  if(scope!==db||uid!==me)return false;
  {const what=key.startsWith('plans/')?'plan':key.startsWith('gd/')?'guide':key==='who'||key==='loan/share'||key.endsWith('/seen')?'':key.includes('/goal/')?'goal':key.includes('/check/')?'check':key.startsWith('apt-')?'pick':'mark',id=key.startsWith('apt-')?key.slice(4).split('/')[0]:'';
  if(what)window.hcAct?.(what);
@@ -20226,13 +20231,21 @@ function pickSpot(id,button){
 const pickAr=id=>{if(!me)return 0;const u=[me,...hearts(id).filter(u=>u!==me)].find(u=>mk(u,'apt-'+id).i==='yes'&&mk(u,'apt-'+id).ar>0);return u?Number(mk(u,'apt-'+id).ar):0};
 // 찜한 면적이 바뀐 단지만 다시 맞춘다.
 const repick=()=>{for(const x of APT){const ar=pickAr(x.id);if(ar&&ar!==x.ar)szUse(x)}};
+// 찜 단추는 저장을 기다리지 않고 누르는 바로 그때 바뀐다. 저장하지 못하면 되돌린다.
+function heartFlip(b,patch){
+ if(!b?.hasAttribute?.('aria-pressed')||!(patch.i===''||patch.i==='yes'))return null;
+ const on=patch.i==='yes',set=v=>{b.setAttribute('aria-pressed',String(v));for(const n of [...b.childNodes].flatMap(n=>n.nodeType===3?[n]:[...n.childNodes].filter(m=>m.nodeType===3)))if(/^[♥♡]/.test(n.data))n.data=(v?'♥':'♡')+n.data.slice(1)};
+ if((b.getAttribute('aria-pressed')==='true')===on)return null;
+ set(on);b.dataset.flip='1';return ok=>{delete b.dataset.flip;if(!ok)set(!on)}
+}
 function saveMine(id,patch,button,check=null,goalBefore=undefined){
  const spot=patch.i==='yes'&&id.startsWith('apt-')?pickSpot(id.slice(4),button):null;
  const key=id+'/'+(check?'check/'+check.i:patch.tg?'goal/'+Object.keys(patch.tg)[0]:Object.hasOwn(patch,'seen')?'seen':Object.hasOwn(patch,'n')?'note':'interest');
  const group=button?.closest?.('[data-mark-id]');
  const expectedMark=group?.dataset.markId===id?displayedNotice(group):null;
  const bookmarkBefore=button?.dataset?.xnbm===id?button.dataset.interest:null;
- return writeMark(key,doc=>{
+ const flip=heartFlip(button,patch);
+ const job=writeMark(key,doc=>{
   const mine={...(doc.items||{})},old=mine[id]||{},c={...old,...(spot&&(old.i!=='yes'||!old.ar)?spot:{}),...patch,at:Date.now()};
   if(bookmarkBefore!=null&&(old.i||'')!==bookmarkBefore)
     throw Object.assign(Error('bookmark changed'),{code:'bookmark-changed'});
@@ -20252,7 +20265,8 @@ function saveMine(id,patch,button,check=null,goalBefore=undefined){
   }
   if(!c.i&&!c.a&&!c.n&&!c.tp&&!c.seen&&!c.think&&!(c.tg&&Object.values(c.tg).some(v=>v>0)))delete mine[id];else mine[id]=c;
   return {...doc,items:mine,at:Date.now()}
- },button,Object.hasOwn(patch,'seen'),check?visitAudience:null)
+ },button,Object.hasOwn(patch,'seen'),check?visitAudience:null);
+ return flip?job.then(ok=>{flip(ok);return ok}):job
 }
 async function loadNames(){
   if(!user)return;

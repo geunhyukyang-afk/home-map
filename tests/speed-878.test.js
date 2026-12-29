@@ -55,3 +55,10 @@ test('늦게 온 자료의 셈은 다 된 뒤 한 번에 바뀌고, 그사이 �
   while (Q.length) Q.shift()(); A.equal(c.get(), 2); A.equal(c.n, 0, '집이 없는 화면은 그리지 않는다');
   c.v = 3; c.go(); Q.shift()(); c.drop(); c.v = 4; while (Q.length) Q.shift()(); A.equal(c.get(), 4);
 });
+test('찜 단추는 저장을 기다리지 않고 바로 바뀌고, 저장하지 못하면 되돌아온다',()=>{
+  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8'),i=s.indexOf('function heartFlip('),c=require('node:vm').createContext({});
+  require('node:vm').runInContext(s.slice(i,s.indexOf('function saveMine(',i))+';this.go=heartFlip',c);
+  const mk=(v,t)=>{const a={'aria-pressed':v},n={nodeType:3,data:t,childNodes:[]};return {n,a,dataset:{},childNodes:[n],hasAttribute:k=>k in a,getAttribute:k=>a[k],setAttribute:(k,x)=>{a[k]=x}}};
+  let b=mk('false','♡ 찜하기'),f=c.go(b,{i:'yes'});A.equal(b.a['aria-pressed'],'true');A.equal(b.n.data,'♥ 찜하기');f(false);A.equal(b.a['aria-pressed'],'false');A.equal(b.n.data,'♡ 찜하기');
+  b=mk('true','♥');f=c.go(b,{i:''});f(true);A.equal(b.n.data,'♡');A.equal(c.go(mk('false','빼기'),{i:'no'}),null);A.equal(c.go(null,{i:'yes'}),null);
+});

@@ -5,7 +5,9 @@ test('손가락으로 미는 동안에는 다시 그리지 않고, 멈추면 그
   let now=1000;const H={},Q=[],c=vm.createContext({window:{},addEventListener:(n,g)=>{(H[n]??=[]).push(g)},Date:{now:()=>now},setTimeout:g=>{Q.push(g);return Q.length},clearTimeout(){},document:{activeElement:null,querySelector:()=>null},scrollY:0,MERGED:0,classSoon:(a,b)=>b(),akDrop(){},render(){c.n++},scrollTo(){},n:0,Promise});
   vm.runInContext(cut(s,'let mvAt=0,mvDown=false;','try{applyBrand()}')+';this.go=rq;this.mv=hcMoving;this.still=hcStill',c);
   c.go();Q.pop()();A.equal(c.n,1);
-  H.scroll[0]();c.go();Q.pop()();A.equal(c.n,1);now+=300;Q.pop()();A.equal(c.n,2);
+  H.scroll[0]();c.go();Q.pop()();A.equal(c.n,1);now+=300;Q.pop()();A.equal(c.n,1);now+=1300;Q.pop()();A.equal(c.n,2);
+  // 자료가 잇따라 오면 1.5초에 한 번만 그리고, 무엇을 누르면 바로 그린다.
+  c.go();now+=100;Q.pop()();A.equal(c.n,2);H.click[0]();now+=50;Q.pop()();A.equal(c.n,3);now+=1600;c.n=2;
   c.go();for(let i=0;i<40;i++){H.scroll[0]();now+=150;Q.pop()?.();if(c.n===3)break}A.equal(c.n,3);
 });
 test('받은 단지 자료도 멈춘 다음에 화면에 넣는다',()=>{A.ok(s.includes('readRegion(r.f).then(hcStill)'));A.match(cut(s,'function natPeek(','const natMissed='),/then\(hcStill\)/)});
