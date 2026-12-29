@@ -35,3 +35,9 @@ test('목록과 한 장: 같은 단추를 쓰고, 갈래 이름과 빈 화면이
 test('관심은 내 비공개 자리에만 적고, 완료한 청약은 캘린더의 내 표시에서도 빠진다',()=>{
  assert.match(core,/const calPicked=id=>\{const s=nwSt\(\)\.i\?\.\['a-'\+id\];return s\?\.w==='y'&&!s\.done/);assert.match(core,/if\(x\.steps\)\{nwPut\(id,/);assert.doesNotMatch(core,/function nwNotices/);
 });
+test('지도를 크게 볼 때는 단추를 더하지 않고 메뉴 단추의 점과 메뉴 맨 위에서 알림을 연다',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');
+ assert.match(html,/body\.nbOn #p-apt \.mapMenu::after/);assert.match(html,/hNear>header :is\(#mnu,#brp,#npn\)/);
+ assert.match(core,/data-mnbell>'\+NBICON/);assert.match(core,/classList\.toggle\('nbOn',!!n\)/);
+ assert.match(core,/\(q\[2\]\|\|q\[1\]\)===today&&hour>='17:30'/);
+});

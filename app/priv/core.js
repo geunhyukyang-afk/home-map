@@ -4303,7 +4303,7 @@ function showAll(){
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='lease'?'data-lease':id==='tax'?'data-tax="{}"':id==='rent'?'data-rentgo="find"':id==='deed'?'data-deed="{}"':id==='words'?'data-words':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  // 머리의 메뉴에 있던 것(내 사진, 함께 볼 사람, 내 정보, 관리자)도 여기 한곳에 모은다. 누르면 원래 단추를 대신 누른다.
  menuFit();const M=[...$('mnu').querySelectorAll('button')].filter(b=>b.id&&!b.hidden&&b.style.display!=='none'),ICO={brandEdit:'person',cplm:'person',accountSettings:'grid'},mnuName=b=>{const t=(b.querySelector('span')||b).textContent.trim();return /[가-힣]/.test(t)?t:b.getAttribute('aria-label')||b.textContent.replace(/^[^가-힣]+/,'').trim()},mineAll=M.length?'<h3>내 정보</h3>'+M.filter(b=>/[가-힣]/.test(mnuName(b))).map(b=>'<button type="button" class="mineRow" data-mnu="'+b.id+'">'+hubIcon(ICO[b.id]||'grid')+'<span><b>'+esc(mnuName(b))+'</b></span></button>').join(''):'';
- mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+mineAll+
+ mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">전체 기능</h2></header>'+($('nbell').hidden?'':'<button type="button" class="mineRow" data-mnbell>'+NBICON+'<span><b>알림</b>'+(NBN?'<small>새 소식 '+NBN+'개</small>':'')+'</span></button>')+mineAll+
  part('데이트',[['heart','하루 코스 보기','day'],['person',pairOn()?'둘의 중간 동네':'중간 동네 찾기','mid'],['route','지도에서 맛집 찾기','near'],['heart','찜한 가게','loves'],['date','달력','calendar']])+
  part('돈',[['calc','대출 계산','calc'],['date','집을 산 뒤 매달 남는 돈','plan'],window.openTax?['calc','세금 계산','tax']:null,['home','받을 수 있는 혜택','ben']])+
  part('집',[pickedIds().length>1?['grid','찜한 집 비교','vs']:null,['route','실거래 순위와 동네 리포트','deal'],['route','찜한 집 방문 순서','route'],window.openRent?['home','전세와 월세 구하기','rent']:null])+
@@ -5241,7 +5241,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.827';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.828';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10108,6 +10108,7 @@ function dPickSg(){
  for(const id of new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])){const sg=was[id]||APT.find(a=>a.id===id)?.sg;if(/^\d{5}$/.test(sg||''))now[id]=sg}
  if(JSON.stringify(now)!==JSON.stringify(was))store.set('hc-pick-sg',now);return new Set(Object.values(now))
 }
+// 청약홈 접수는 오후 5시 30분에 끝난다. 그 뒤로는 그날 끝나는 접수를 지난 것으로 본다.
 // 청약: 내 조건에 맞는 공고 하나를 새 공고, 접수, 당첨 발표, 계약까지 한 줄로 잇는다. 자격은 공고 자료(elig)로만 보고, 공고에서 더 볼 것이 있으면 "해당돼요"라고 하지 않는다.
 // 가까운 까닭이 있는 공고만 넣는다: 관심 표시, 찜한 집과 같은 시군구, 사는 곳이나 직장에서 20km 안(시군구 가운데로 잰 직선거리). 예산을 알고 모든 주택형이 넘으면 12km 안만 두고 종에 세지 않는다(|).
 let NWFIT={k:'',m:new Map()};
@@ -10130,7 +10131,7 @@ function nwApts(){
   if(m.i==='no'&&!mine.w||!on&&!actionable(x))continue;
   const e=elig(x).r.find(r=>r.w===w);if(!on&&(!e||e.st==='no'||x.cat==='무순위'&&me0.noHome===false))continue;
   const near=p&&mk(p,x.id).i==='yes'?nm(p)+' 님도 관심 있어요':sgs.has(x.sg)?'찜한 집과 같은 동네':nwFit(x,w).replace('|',''),far=!on&&nwFit(x,w).endsWith('|');if(!on&&!near)continue;
-  const {ended}=noticeClock(x),steps=x.s.filter(q=>q[0]!=='공고'&&/^\d{4}-/.test(q[1]||'')).map(q=>({k:q[0],a:q[1],b:q[2]||q[1],t:entryEvent(q[0])?'entry':/계약/.test(q[0])?'sign':'win',over:entryEvent(q[0])&&ended(q)}));if(!steps.length)continue;
+  const {ended,hour}=noticeClock(x),steps=x.s.filter(q=>q[0]!=='공고'&&/^\d{4}-/.test(q[1]||'')).map(q=>({k:q[0],a:q[1],b:q[2]||q[1],t:entryEvent(q[0])?'entry':/계약/.test(q[0])?'sign':'win',over:entryEvent(q[0])&&(ended(q)||(q[2]||q[1])===today&&hour>='17:30')}));if(!steps.length)continue;
   const home=me0.noHome===true?'무주택은 맞고, ':'',why=!e?'자격은 공고에서 확인하세요':e.st==='no'?e.why:x.cat==='무순위'?home?home+'사는 곳 조건만 보면 돼요':'무주택인지와 사는 곳 조건을 보세요':x.ty==='민영 분양'?home?home+'청약통장 순위만 보면 돼요':'무주택인지와 청약통장 순위를 보세요':x.ty==='공공분양'?home+'소득과 자산 기준만 보면 돼요':e.why;
   const won=(x.price||[]).map(q=>parseFloat(q[1])).filter(n=>n>0),say=n=>(Math.round(n*10)/10)+'억',lo=Math.min(...won),hi=Math.max(...won),size=/^([\d,]+세대)/.exec(x.n||'')?.[1],move=/입주 예정 (\d{4})\.(\d\d)/.exec(x.n||'');
   R.push({id,apt:x.id,n:x.t,place:x.reg,near:far?near+' · 예산은 넘어요':near,far,v:e?.st==='no'?'no':e?.st==='yes'&&!/확인|판단/.test(e.why)?'yes':'check',why,ann:x.s.find(q=>q[0]==='공고')?.[1]||'',w:m.i==='yes'||m.a?'y':'',ap:!!m.a,old:old.includes(x.id),steps,
@@ -10167,7 +10168,11 @@ function nwMark(id,x,v){
 let nbLate=0;
 function nbUpd(){clearTimeout(nbLate);nbLate=setTimeout(()=>{try{nbNow()}catch{}},300)}
 // 종은 늘 보인다. 새 소식이 있을 때만 수를 얹는다.
-function nbNow(){const b=$('nbell');if(!b)return;const F=nwFeed(),w=iAm(),q=w&&PRO?.pend?.[w],n=News.count(F)+(q?1:0);b._r=[...F.home,...F.us];b.hidden=!$('gate').hidden;$('nbn').textContent=n?n>9?'9+':n:'';$('nbn').hidden=!n;b.setAttribute('aria-label',n?'알림 '+n+'개':'알림')}
+// 지도를 크게 볼 때는 머리의 종이 숨는다. 단추를 더하지 않고 지도의 메뉴 단추에 점을 얹고, 메뉴 맨 위에서 알림을 연다.
+let NBN=0;const NBICON='<svg viewBox="0 0 24 24" width="22" height="22" style="flex:none;width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>';
+const nbMenuSay=()=>NBN?'메뉴 열기, 새 알림 '+NBN+'개':'메뉴 열기';
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-mnbell]'))return;mine.addEventListener('close',()=>setTimeout(()=>{if($('npn').hidden)nbOpen()},120),{once:true});mine.close()});
+function nbNow(){const b=$('nbell');if(!b)return;const F=nwFeed(),w=iAm(),q=w&&PRO?.pend?.[w],n=News.count(F)+(q?1:0);NBN=n;document.body.classList.toggle('nbOn',!!n);document.querySelector('[data-mapmenu]')?.setAttribute('aria-label',nbMenuSay());b._r=[...F.home,...F.us];b.hidden=!$('gate').hidden;$('nbn').textContent=n?n>9?'9+':n:'';$('nbn').hidden=!n;b.setAttribute('aria-label',n?'알림 '+n+'개':'알림')}
 function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');nwSeen();NWSET=NWALL=false;NWPICK='';NWUNDO=null;nbNow()}
 // 본 갈래만 본 것으로 적는다. 열지 않은 갈래의 소식은 그대로 남긴다.
 function nwSeen(){
@@ -14048,7 +14053,7 @@ function rhNearMapView(){
   '<div class="rhMapArea" id="rhMapArea">'+
    '<div class="rhMiniCanvas" id="rhMiniCanvas"></div>'+
    '<div class="rhMiniPins rcLay" id="rcLay"></div>'+(pkV()?'<div class="rhMiniPins" id="pkLay"></div>':'')+'<div class="rhMiniPins" id="rhMiniPins"></div>'+
-   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네, 음식" aria-label="장소, 동네, 음식 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 선택"><b>'+esc(RHNEAR.src==='start'?'동네 선택':rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
+   '<div class="rhNearTop"><form class="mapFind" id="rhFindF" role="search"><button type="button" class="mapMenu" data-mapmenu aria-label="'+nbMenuSay()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id="rhFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소, 동네, 음식" aria-label="장소, 동네, 음식 검색" value="'+esc(RHFQ)+'"><button type="button" class="mapArea" id="mapArea" data-darea aria-label="동네 선택"><b>'+esc(RHNEAR.src==='start'?'동네 선택':rhCenterLabel())+'</b><i aria-hidden="true"></i></button></form><div id="rhNearCatsRow">'+rhNearCatsHTML()+'</div></div>'+
    '<button type="button" class="rhOpenBtn" data-recmap aria-pressed="'+(plCourseOn()&&RHNEAR.course===RECMAP)+'"><b aria-hidden="true">'+HEARTPIN+'</b> '+RECMAP+'</button>'+
    '<button type="button" class="rhMyLoc" id="rhMyLoc" data-rhmyll aria-label="내 위치로 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
    (window.MapMore?.btn()||'')+'<button type="button" class="rhMapSearch" id="rhMapSearch" data-rhmapsearch hidden>현 지도에서 검색</button>'+

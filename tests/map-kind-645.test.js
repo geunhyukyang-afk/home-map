@@ -32,7 +32,7 @@ test('집 종류를 누르면 고른 종류 하나로, 보던 자리의 둘레�
 
 test('지도 메뉴는 다시 누르면 닫히고, 사진과 이름 창도 지도 위에 보인다', () => {
   A.ok(html.includes("closest('#mnu,#mnb,[data-mapmenu]')"));
-  A.ok(html.includes('>header .hd>*:not(#mnu,#brp),'));
+  A.ok(html.includes('>header .hd>*:not(#mnu,#brp,#npn),'));
 });
 
 test('넓은 화면에서도 장소 지도의 높이가 있다', () => {
