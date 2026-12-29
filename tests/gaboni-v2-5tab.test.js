@@ -25,7 +25,7 @@ test('로고는 화면과 상관없이 가보니 하트핀 하나로 통일한�
 
 test('데이트: 맨 위 콤팩트 지도 한 장(누르면 확대) + 단일 목록, 나머지는 접는다', () => {
   const home = cut('function uriteoHome(){', "document.addEventListener('click',e=>{\n if(!e.target.closest?.('[data-dfind]'))return;");
-  A.ok(home.includes('class="dMapCard" data-dmapmini'));
+  A.ok(home.includes('class="dMapCard"') && home.includes('class="dMapCap" data-dmapmini'));
   A.ok(home.includes('id="dMapMini"'));
   const mi = home.indexOf('data-dmapmini'), rk = home.indexOf('id="dRank"'), more = home.indexOf('class="dMore"'), tr = home.indexOf('id="dTrend"');
   A.ok(mi > 0 && mi < rk && rk < more && more < tr, '지도 → 목록 → 접힌 더 보기 순서');
