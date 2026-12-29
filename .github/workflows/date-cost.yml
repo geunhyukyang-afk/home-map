@@ -5,8 +5,13 @@ on:
     - cron: '7 20 * * *'
   push:
     branches: [main]
-    paths: [auto/media/cost.py, auto/media/park.py, auto/media/shop.py, auto/media/green.py, .github/workflows/date-cost.yml]
+    paths: [auto/media/cost.py, auto/media/park.py, auto/media/shop.py, auto/media/green.py, auto/media/eat.py, .github/workflows/date-cost.yml]
   workflow_dispatch:
+    inputs:
+      eat:
+        description: '식당 바탕을 기다리지 않고 지금 새로 만들기'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -48,6 +53,36 @@ jobs:
           mkdir -p app/facts/park; git add app/facts/cost app/facts/shop app/facts/park
           git diff --cached --quiet && exit 0
           git commit -qm '데이트 값과 시간 자료 갱신'
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+          done
+          exit 1
+  # 바탕에 까는 식당과 카페(행정안전부 인허가 자료). 파일이 커서 따로 돌고, 한 주에 한 번만 새로 받는다. 못 받으면 앞의 자료가 그대로 남는다.
+  eat:
+    needs: cost
+    if: ${{ !cancelled() && github.event_name != 'push' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}', persist-credentials: false}
+      - run: pip install --quiet pyproj==3.8.0 openpyxl==3.1.5
+      - run: python3 -m unittest auto/media/test_eat.py
+      - name: 새로 받을 때가 됐으면 만들기
+        env: {EAT_NOW: '${{ inputs.eat }}'}
+        run: python3 auto/media/eat.py
+      - name: 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d app/facts/eat ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/facts/eat
+          git diff --cached --quiet && exit 0
+          git commit -qm '식당 바탕 자료 갱신'
           gh auth setup-git
           for i in 1 2 3; do
             git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
