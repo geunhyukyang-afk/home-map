@@ -902,7 +902,7 @@ async function pickFlagged(){
 function pickBoxes(L,box){
  const end=async(x,on,ask,done)=>{
   if(saving||!confirm(ask))return;const seq=epoch;busy(true);
-  try{const w=db.batch();if(on!=null&&x.pick)w.update(db.doc('picks/'+x.id),{on});if(on===0)w.set(db.doc('pickhold/'+x.id),{});if(on===1)w.delete(db.doc('pickhold/'+x.id));for(const f of x.list)w.delete(f.ref);w.delete(db.doc('pickads/'+x.id));if(audited)w.set(db.collection('audit').doc(),entry(done));await timed(w.commit());if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
+  try{const w=db.batch();if(on!=null&&x.pick)w.update(db.doc('picks/'+x.id),{on});if(on===0)w.set(db.doc('pickhold/'+x.id),{uid:x.pick.uid});if(on===1)w.delete(db.doc('pickhold/'+x.id));for(const f of x.list)w.delete(f.ref);w.delete(db.doc('pickads/'+x.id));if(audited)w.set(db.collection('audit').doc(),entry(done));await timed(w.commit());if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
   catch{if(seq===epoch)message('저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
  };
  for(const x of L){
