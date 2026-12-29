@@ -40,7 +40,7 @@ test('찜한 곳은 넣고, 다녀온 곳은 새로운 곳 뒤로 보낸다',()=
 });
 test('취향은 기록이 열 곳은 넘어야 쓰고, 취향 게임은 둘이 똑같이 고른 답만 쓴다',()=>{
   A.deepEqual(C.taste(['육류,고기','고기요리']),{});const w=C.taste([...Array(8).fill('육류,고기'),...Array(4).fill('초밥,롤')]);A.ok(w.고기>w.해물);
-  A.equal(C.lean([0,0,1,0,0],null),null);A.deepEqual(C.lean([0,0,1,0,0],[1,0,1,0,0]),{eat:false,walk:true,photo:true});
+  A.equal(C.lean([0,0,1,0,0],null),null);A.deepEqual(C.lean([0,0,1,0,0],[1,0,1,0,0]),{eat:false,walk:true,far:false,photo:true});
 });
 test('동네 자료: 시군구 번호와 자리가 맞고 개인 기록이 섞이지 않는다',()=>{
   const N=JSON.parse(read('nat/index.json')).d,K=new Set(Object.values(N).flatMap(v=>Object.keys(v.sg)));A.ok(T.list.length>300);

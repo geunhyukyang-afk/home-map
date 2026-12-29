@@ -1,0 +1,24 @@
+const test=require('node:test'),A=require('node:assert/strict'),C=require('../app/date-course.js');
+const at=(id,name,m,more={})=>({id,name,lat:37.5,lng:127+m/88200,group:'date',...more}),hub=at('h','달빛호수',0);
+const date=[at('d1','별빛미술관',250),at('d2','돌담길',400),at('d3','바람소품샵',500),at('d4','동네책방',-300)],cafe=[at('c1','찻집1',200,{group:'cafe',cat:'카페'}),at('c2','찻집2',-200,{group:'cafe',cat:'카페'}),at('c3','찻집3',450,{group:'cafe',cat:'카페'})];
+const F=(id,name,m,cat)=>at(id,name,m,{group:'food',cat:'음식점 > '+cat,sit:1}),near=[F('n1','가까운국수',150,'한식 > 국수'),F('n2','가까운파스타',300,'양식 > 이탈리안'),F('n3','가까운덮밥',-250,'일식 > 덮밥')],meat=F('m1','먼고기집',3200,'한식 > 육류,고기'),mid=F('m2','조금먼고기집',950,'한식 > 육류,고기');
+const go=(way,T,food,o={})=>C.build({hub,budget:200000,people:2,start:'12:00',day:6,month:5,taste:T,spots:{food,cafe,date},...(way?{way}:{}),...o}),ids=p=>p.stops.map(s=>s.x.id);
+test('좋아하는 음식집이 멀리 있으면 차로 갈 때만 코스에 넣는다',()=>{
+ const T=C.taste([],[],['고기']);A.equal(T['고기'],1);
+ const c=go('car',T,[...near,meat]);A.ok(c.ok&&ids(c).includes('m1'),ids(c).join());A.deepEqual(c.liked,['고기']);A.equal(C.why(c),'달빛호수를 중심으로 차로 이어요 · 좋아하는 고기 넣음');
+ A.ok(!ids(go('walk',T,[...near,meat])).includes('m1'));A.ok(!ids(go('car',{},[...near,meat])).includes('m1'),'취향이 아니면 멀리 가지 않는다');
+ A.ok(ids(go('walk',T,[...near,mid])).includes('m2'),'걸을 만하면 좋아하는 집까지 걷는다');A.ok(!ids(go('walk',{},[...near,mid])).includes('m2'));
+});
+test('걷기만 고르면 밥집과 카페 사이는 길 따라 1km, 좋아하는 음식이면 1.4km를 넘지 않는다',()=>{
+ for(const T of [{},{고기:1}]){const p=go('walk',T,[...near,mid,meat]);A.ok(p.ok);for(const s of p.stops)if(s.c!=='date')A.ok(s.hop.m<=(T['고기']?1400:1000),s.x.name+' '+s.hop.m)}
+});
+test('중심은 걷기면 가깝게, 차면 멀리까지 고른다',()=>{
+ const D=[at('a','가까운호수',1000,{co:1}),at('b','한옥마을',6000,{co:5}),at('c','둘째호수',2000,{co:1})],h=way=>C.hubs({start:'12:00',from:hub,date:D,...(way?{way}:{})}).map(p=>p.id);
+ A.deepEqual(h('walk'),['a']);A.deepEqual(h(''),['a','c']);A.ok(h('car').includes('b'));
+ A.deepEqual(C.hubs({start:'12:00',from:hub,way:'walk',date:[D[2]]}).map(p=>p.id),['c'],'걸어갈 만한 데에 없으면 조금 더 본다');
+ A.ok(C.reach({way:'car',lean:{far:true}}).hubAt>C.reach({way:'car'}).hubAt);
+});
+test('취향은 직접 고른 음식이 먼저고, 낮은 점수를 준 갈래는 피한다',()=>{
+ const cats=[...Array(8).fill(['한식 > 육류,고기',5]),...Array(4).fill(['일식 > 초밥',2])],w=C.taste(cats);A.ok(w['고기']>.9);A.ok(w['해물']<0);A.deepEqual(C.likes(w),['고기']);
+ const p=C.taste(cats,[],['양식','없는것']);A.equal(p['양식'],1);A.ok(p['고기']<=.3);A.deepEqual(C.likes(p),['양식']);A.deepEqual(C.likes(C.taste([])),[]);
+});
