@@ -70,6 +70,10 @@
   const FAMS = [['고기', /육류|고기|갈비|삼겹|곱창|막창|양꼬치|족발|보쌈|스테이크|오리/], ['해물', /회|해물|생선|조개|초밥|롤|장어|아구|주꾸미|낙지|게장|굴/], ['면', /국수|칼국수|냉면|막국수|우동|소바|라멘|라면|만두/], ['일식', /일식|돈까스|돈가스|덮밥|이자카야/], ['중식', /중식|중국|마라|딤섬|짬뽕|짜장/], ['양식', /양식|이탈|파스타|스파게티|피자|햄버거|프랑스|스페인|멕시|브런치/], ['아시아', /아시아|베트남|태국|인도/], ['국물', /찌개|전골|탕|국밥|샤브|해장국/], ['분식', /분식|떡볶이|김밥/], ['닭', /닭|치킨/], ['한식', /한식|한정식|백반|비빔밥|쌈밥|두부/]];
   const FOODS = FAMS.map(f => f[0]);
   const fam = cat => (FAMS.find(([, re]) => re.test(String(cat || ''))) || [''])[0];
+  // 직접 고른 음식(무게가 1보다 크다)은 넓게 본다. 일식을 고르면 초밥집, 라멘집, 돈까스집도 일식이다.
+  const WIDE = [['일식', /일식|초밥|라멘|일본/], ['중식', /중식|중국/], ['양식', /양식|이탈|스테이크/], ['한식', /한식/], ['닭', /닭|치킨/], ['아시아', /아시아|베트남|태국|인도/]];
+  const suits = (T, t) => { const f = fam(t), L = WIDE.filter(([k, re]) => T[k] > 1 && k !== f && re.test(t)).map(x => x[0]); return f ? [f, ...L] : L; };
+  const taste1 = (T, t) => { const L = suits(T, t); return L.length ? Math.max(...L.map(f => T[f] || 0)) : 0; };
   // 다녀온 기록에서 자주 고른 갈래. 열 곳보다 적으면 취향이라고 하지 않는다. 기록은 부른 자리에서만 읽고 어디에도 보내지 않는다.
   // more: 모아 둔 곳의 갈래 이름(date-track.js).
   // cats: 갈래 이름, 또는 [갈래 이름, 5점 만점 점수]. 4점보다 낮게 준 갈래는 덜 좋아하는 것으로 센다. picks: 약속 조건에서 직접 고른 음식. 이것이 기록보다 먼저다.
@@ -77,7 +81,7 @@
     const n = {}, w = {}; let all = 0; const add = (f, v) => { if (f) { n[f] = (n[f] || 0) + v; all++; } };
     for (const c of cats || []) { const [t, r] = Array.isArray(c) ? c : [c, 0]; add(fam(t), r > 0 && r < 4 ? -1 : r >= 4.5 ? 1.5 : 1); } for (const f of more || []) add(f, 1);
     if (all >= 10) for (const f in n) w[f] = Math.max(-.6, Math.min(1, n[f] / all * 2.5));
-    const P = (picks || []).filter(f => FOODS.includes(f)); if (P.length) { for (const f in w) w[f] = Math.min(.3, w[f] * .4); for (const f of P) w[f] = 1; } return w;
+    const P = (picks || []).filter(f => FOODS.includes(f)); if (P.length) { for (const f in w) w[f] = Math.min(.3, w[f] * .4); for (const f of P) w[f] = 1.8; } return w;
   }
   // 취향이라고 말할 만한 갈래. 센 차례다.
   const likes = T => Object.keys(T || {}).filter(f => T[f] >= .4).sort((a, b) => T[b] - T[a]);
@@ -179,12 +183,12 @@
     // 차로 갈 때는 버스와 지하철이 아니라 차로 걸리는 시간에 세우는 5분을 더해 셈한다. 1km 안은 걷는다.
     const hop = (a, b) => { const h = B.hop(a, b, o.leg); return !car || h.m <= 1000 || h.real ? h : { min: Math.ceil(10 + Math.min(h.m, 20000) / 400 + Math.max(0, h.m - 20000) / 1000), m: h.m, way: 'ride', real: false, fare: null }; };
     // 좋아하는 음식이나 찜한 곳이면 멀어도 덜 깎는다.
-    const like = p => p.group === 'date' ? 0 : Math.max(0, T[fam(String(p.cat || '') + ' ' + p.name)] || 0), ease = p => p.love ? .5 : 1 - .45 * like(p);
+    const like = p => p.group === 'date' ? 0 : Math.min(1, Math.max(0, taste1(T, String(p.cat || '') + ' ' + p.name))), ease = p => p.love ? .5 : 1 - .45 * like(p);
     const cost1 = (h, p, c, L0) => (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - (c === 'date' ? 12 : 10)) * (c === 'date' ? 1.3 : 2) : car ? 6 + h.min * .5 + L0.filter(q => q.hop.way !== 'walk').length * 4 : 14 + h.min * .7) * ease(p);
     // 앉아서 먹는 것이 확인된 집부터. 모르는 집은 뒤로 미룬다. 글 세는 곳이 쉬어 하나도 모를 때는 깎지 않는다.
     const all = [...((o.spots || {}).food || []), ...((o.spots || {}).cafe || [])], heard = all.some(p => p.sit != null), sure = p => p.love || p.photo || p.seen ? 0 : p.sit === 1 ? 3 : p.sit === 0 ? -16 : heard ? -10 : 0;
     const eat = (p, k) => { const c = String(p.cat || ''), t = c + ' ' + p.name, last = c.split('>').pop();
-      return 12 + seats(p) + sure(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 14 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
+      return 12 + seats(p) + sure(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + taste1(T, t) * 14 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
     const sip = p => { const t = String(p.cat || '') + ' ' + p.name; return 11 + seats(p) + sure(p) - (CUPS.test(p.name) ? small ? 2 : 10 : 0) + (SWEET.test(t) ? 4 : 0) + (p.photo ? 3 : 0) - (/호텔/.test(p.name) ? 12 : 0) + (p.love ? 45 : 0) - (p.seen ? 8 : 0); };
     const best = (L, f, m) => L.map(p => ({ p, v: f(p), d: B.hop(H, p).m })).filter(x => x.v > -25 || x.p.love).sort((a, b) => (b.v - b.d / R0.at * ease(b.p)) - (a.v - a.d / R0.at * ease(a.p)) || String(a.p.id).localeCompare(String(b.p.id))).slice(0, m);
     const sp = o.spots || {}, F = (sp.food || []).filter(p => okShop(p) && (p.love || !STREET.test(p.name))), D = (sp.date || []).filter(p => okDate(p, o) && p.id !== H.id && !near(p, H)), kept = D.filter((p, i) => !D.slice(0, i).some(q => q.name === p.name || near(q, p) && (q.co || 0) >= (p.co || 0)));
@@ -260,7 +264,8 @@
     const i = stops.findIndex(s => s.k === 'dinner'); if (i > 0 && stops[i].gap > 90) stops.length = i;
     for (const s of stops) { delete s.slack; if (!s.cost) s.cost = { lo: 0, hi: 0, by: S[s.k] === 'left' ? 'left' : 'ask' }; }
     const walk = stops.reduce((a, s) => a + (s.hop.way === 'walk' ? s.hop.min : 0), 0);
-    return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk'), way: o.way || '', liked: [...new Set(stops.filter(s => s.c === 'food').map(s => fam(String(s.x.cat || '') + ' ' + s.x.name)))].filter(f => T[f] >= .4) });
+    const liked = [...new Set(stops.filter(s => s.c === 'food').flatMap(s => suits(T, String(s.x.cat || '') + ' ' + s.x.name)))].filter(f => T[f] >= .4);
+    return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk'), way: o.way || '', liked, lack: likes(T).filter(f => T[f] > 1 && !liked.includes(f)) });
   }
   // 이어 온 길을 거의 그대로 되돌아가면 깎는다.
   function back(L, p) {
@@ -288,7 +293,7 @@
 
   // 왜 이 코스인지 한 줄. 셈한 값과 받아 둔 사실만 적는다.
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
-  const why = P => P && P.hub ? P.stops.some(s => s.x.stage) ? '공연 시작에 맞춘 코스 · 표가 남았는지는 확인 필요' : P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? P.way === 'car' ? '차로 이어요' : '이어요' : '걸어서 이어요') + (P.liked && P.liked.length ? ' · 좋아하는 ' + P.liked.join(', ') + ' 넣음' : '') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
+  const why = P => P && P.hub ? P.stops.some(s => s.x.stage) ? '공연 시작에 맞춘 코스 · 표가 남았는지는 확인 필요' : P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? P.way === 'car' ? '차로 이어요' : '이어요' : '걸어서 이어요') + (P.liked && P.liked.length ? ' · 좋아하는 ' + P.liked.join(', ') + ' 넣음' : '') + (P.lack && P.lack.length ? ' · ' + P.lack.join(', ') + ' 음식은 이번 코스에 못 넣었어요' : '') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
 
   // ── 둘에게 맞는 동네 ── 시간은 직선거리로 어림한 값이다. 화면에는 "약"을 붙인다.
   const mins = (a, b, way) => Math.max(5, Math.round(B.path({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, way === 'car' ? 'car' : 'transit').min / 5) * 5);
