@@ -55,8 +55,8 @@ test('지도 ↔ 목록 스크롤 분리 + 풀스크린 지도·바텀시트', (
 });
 
 test('지도: 풀스크린 지도 · 두 개뿐인 도구(내 위치·더보기) · 핀 누르면 미리보기 · 작은 핀', () => {
-  A.ok(html.includes('data-mtool') && html.includes('class="mapToolMenu"') && html.includes('id="mapToolMenu"'));
-  A.ok(html.includes('class="mtMain" data-myplace') && html.includes('data-mtool aria-haspopup="true"'));
+  A.ok(html.includes("(window.MapMore?.btn('mtMain')||'')") && !html.includes('data-mtool'), '지도 종류와 겹쳐 보기는 지도 보기 단추 하나에 모은다');
+  A.ok(html.includes('class="mtMain" data-myplace'));
   A.ok(!html.includes('<button type="button" data-mzoom="-1" aria-label="지도 확대"><svg'), '확대·축소는 더보기 메뉴 안에만 있다');
   A.ok(html.includes("el.className='mapPreview'") && html.includes('data-mpmore') && html.includes('자세히 보기 ›'));
   A.ok(html.includes('function openPreview(one,btn)') && html.includes('function closePreview()'));

@@ -33,13 +33,14 @@ test('주변 탐색 기본 모드: 내 기록이 0곳이면 주변 탐색을 먼
   A.equal(RH.nearDefaultMode(null), 'near');
 });
 
-test('카테고리 칩: 전체가 먼저이고 맛집은 거르기 하나 · 데이트는 문화시설(CT1)과 명소(AT4) · 집은 집 지도로', () => {
-  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['전체', '맛집', '카페', '집', '나들이', '숙소', '중개사']);
+test('카테고리 칩: 전체가 먼저이고 맛집은 거르기 하나 · 데이트는 문화시설(CT1)과 명소(AT4) · 집과 중개사는 부동산 지도에만', () => {
+  A.deepEqual(RH.NEAR_CATS.map(c => c.name), ['전체', '맛집', '카페', '가볼 곳', '숙소']);
   A.deepEqual(RH.nearSearchCodes('all'), ['FD6', 'CE7', 'CT1', 'AT4', 'AD5']);
   A.deepEqual(RH.nearSearchCodes('food'), ['FD6']);
   A.deepEqual(RH.nearSearchCodes('cafe'), ['CE7']);
   A.deepEqual(RH.nearSearchCodes('estate'), ['AG2']);
   A.deepEqual(RH.nearSearchCodes('nope'), []);
+  A.ok(!RH.nearSearchCodes('all').includes('AG2'), '전체에도 중개사는 없다');
   A.equal(RH.catColor('food'), '#CF3419');
   A.equal(RH.catColor('cafe'), '#B45309');
   A.equal(RH.catColor('estate'), '#1D1B1A');

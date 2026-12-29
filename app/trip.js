@@ -13,7 +13,9 @@
  const seen=new Map(),line=[];let running=0;
  const kst=t=>new Date(t+32400000);
  // 다가오는 평일의 그 시각에 출발한다고 묻는다. 물을 때마다 달라지지 않게 날과 시각을 정해 둔다.
+ // 날짜까지 고른 때(202612300800)는 그대로 묻는다.
  function depart(clock='08:00',t=Date.now()){
+  if(/^\d{12}$/.test(clock))return clock;
   const [h,m]=clock.split(':').map(Number),d=kst(t);d.setUTCHours(h,m,0,0);
   while(d.getTime()<=t+32400000+600000||[0,6].includes(d.getUTCDay()))d.setUTCDate(d.getUTCDate()+1);
   return d.toISOString().slice(0,16).replace(/[-T:]/g,'')

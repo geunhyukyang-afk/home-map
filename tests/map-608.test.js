@@ -3,7 +3,7 @@ const test = require('node:test'), A = require('node:assert/strict'), fs = requi
 const html = require('./_full.js')();
 const cut = (a, b) => { const i = html.indexOf(a); A.ok(i > 0, a); return html.slice(i, html.indexOf(b, i)); };
 test('종류 단추가 지도 위에 있어도 고른 표시가 바뀐다', () => {
-  A.ok(html.includes("document.querySelectorAll('.rhNearMap [data-rhncat]')"));
+  A.ok(html.includes("row.innerHTML=rhNearCatsHTML();const n=row.querySelector('.rhNCats');n.scrollLeft=x"));
   A.ok(!html.includes("document.querySelectorAll('#rhSheetIn [data-rhncat]')"));
 });
 test('고른 곳이 없어도 지도부터 보이고, 처음 펴는 자리는 사람에게서 짐작하지 않는다', () => {

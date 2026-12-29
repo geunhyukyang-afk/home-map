@@ -524,14 +524,38 @@
     { id: 'all', name: '전체', code: '' },
     { id: 'food', name: '맛집', code: 'FD6' },
     { id: 'cafe', name: '카페', code: 'CE7' },
-    { id: 'home', name: '집', code: '' },
-    { id: 'date', name: '나들이', code: 'CT1' },
-    { id: 'stay', name: '숙소', code: 'AD5' },
-    { id: 'estate', name: '중개사', code: 'AG2' }
+    { id: 'date', name: '가볼 곳', code: 'CT1' },
+    { id: 'stay', name: '숙소', code: 'AD5' }
   ];
+  // '더 보기'에 접어 두는 갈래. 집과 중개사는 부동산 지도에만 둔다(데이트 지도에는 '전체'에도 넣지 않는다).
+  // code는 카카오가 나눠 둔 분류, q는 분류가 없어 이름으로 찾는 갈래다. 이름으로 찾으면 다른 가게가 섞이므로 is로 분류를 한 번 더 본다.
+  const NEAR_MORE = [
+    { id: 'park', name: '테마파크', g: '놀 곳', q: '테마파크', is: /테마파크|놀이공원|동물원|식물원|아쿠아리움|워터파크|눈썰매|관광농원|민속촌/ },
+    { id: 'klass', name: '원데이 클래스', g: '놀 곳', q: '원데이클래스', is: /공방|공예|클래스|체험|도예|요리|미술|화실|꽃|향수|캔들|베이킹|취미/ },
+    { id: 'photo', name: '사진 스튜디오', g: '놀 곳', q: '사진스튜디오', is: /사진|스튜디오/ },
+    { id: 'hair', name: '헤어샵', g: '놀 곳', q: '미용실', is: /미용실|헤어|미용/ },
+    { id: 'pension', name: '펜션', g: '묵을 곳', q: '펜션', is: /펜션/ },
+    { id: 'pool', name: '풀빌라', g: '묵을 곳', q: '풀빌라', is: /숙박|펜션|리조트|호텔/ },
+    { id: 'lot', name: '주차장', g: '생활', code: 'PK6' },
+    { id: 'oil', name: '주유소', g: '생활', code: 'OL7' },
+    { id: 'mart', name: '마트', g: '생활', code: 'MT1' },
+    { id: 'cvs', name: '편의점', g: '생활', code: 'CS2' },
+    { id: 'bank', name: '은행', g: '생활', code: 'BK9' },
+    { id: 'hos', name: '병원', g: '생활', code: 'HP8' },
+    { id: 'phar', name: '약국', g: '생활', code: 'PM9' }
+  ];
+  const moreOf = id => NEAR_MORE.find(x => x.id === id);
+  // 고른 갈래는 'food+hair'처럼 이어 적는다. 하나만 고르면 예전처럼 그 이름 하나다.
+  function catList(cat) { const L = [...new Set(String(cat || 'all').split('+'))].filter(id => id !== 'all' && (NEAR_CATS.some(c => c.id === id) || moreOf(id))); return L.length ? L : ['all']; }
+  function catToggle(cat, id) {
+    if (id === 'all') return 'all';
+    const L = catList(cat).filter(x => x !== 'all'), at = L.indexOf(id);
+    if (at < 0) L.push(id); else L.splice(at, 1);
+    return L.length ? L.slice(-6).join('+') : 'all';
+  }
   const NEAR_CODE = { food: 'FD6', cafe: 'CE7', date: 'CT1', stay: 'AD5', estate: 'AG2' };
   const DATE_CODES = ['CT1', 'AT4']; // 문화시설, 관광명소
-  const NEAR_COLOR = { food: '#CF3419', cafe: '#B45309', date: '#2F7D6B', stay: '#5B5F97', estate: '#1D1B1A', pin: '#1D1B1A', etc: '#716B67' };
+  const NEAR_COLOR = { park: '#2F7D6B', klass: '#2F7D6B', photo: '#8A4F7D', hair: '#8A4F7D', pension: '#5B5F97', pool: '#5B5F97', lot: '#3D6B8E', oil: '#3D6B8E', mart: '#716B67', cvs: '#716B67', bank: '#716B67', hos: '#1F7A5C', phar: '#1F7A5C', food: '#CF3419', cafe: '#B45309', date: '#2F7D6B', stay: '#5B5F97', estate: '#1D1B1A', pin: '#1D1B1A', etc: '#716B67' };
   const NEAR_GROUP_NAME = { food: '맛집', cafe: '카페', date: '데이트', stay: '숙소', estate: '중개사', pin: '찍은 자리', etc: '장소' };
   function fmtDist(m) {
     const n = +m;
@@ -551,12 +575,15 @@
     return NEAR_RADII[i];
   }
   function catCodeOf(id) { return NEAR_CODE[id] || ''; }
-  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : code === 'AD5' ? 'stay' : ''; }
-  function catName(id) { const x = NEAR_CATS.find(c => c.id === id); return x ? x.name : '장소'; }
+  function catOfCode(code) { code = String(code || ''); return code === 'FD6' ? 'food' : code === 'CE7' ? 'cafe' : DATE_CODES.includes(code) ? 'date' : code === 'AG2' ? 'estate' : code === 'AD5' ? 'stay' : (code && NEAR_MORE.find(x => x.code === code)?.id) || ''; }
+  function catName(cat) { const L = catList(cat).map(id => (NEAR_CATS.find(c => c.id === id) || moreOf(id)).name); return cat && cat !== 'all' && L[0] === '전체' ? '장소' : L.length > 2 ? L[0] + ' 외 ' + (L.length - 1) + '가지' : L.join('·'); }
   function catColor(group) { return NEAR_COLOR[group] || '#CF3419'; }
-  function groupName(group) { return NEAR_GROUP_NAME[group] || '장소'; }
+  function groupName(group) { return NEAR_GROUP_NAME[group] || moreOf(group)?.name || '장소'; }
   function nearDefaultMode(count) { return (+count || 0) === 0 ? 'near' : 'mine'; }
-  function nearSearchCodes(catId) { return catId === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AD5'] : catId === 'date' ? DATE_CODES.slice() : (NEAR_CODE[catId] ? [NEAR_CODE[catId]] : []); }
+  const codesOf = id => id === 'all' ? ['FD6', 'CE7', ...DATE_CODES, 'AD5'] : id === 'date' ? DATE_CODES.slice() : NEAR_CODE[id] ? [NEAR_CODE[id]] : moreOf(id)?.code ? [moreOf(id).code] : [];
+  function nearSearchCodes(cat) { return cat === 'estate' ? ['AG2'] : cat !== 'all' && catList(cat)[0] === 'all' ? [] : [...new Set(catList(cat).flatMap(codesOf))]; }
+  // 분류가 없어 이름으로 찾는 갈래
+  function nearSearchWords(cat) { return catList(cat).map(moreOf).filter(x => x && x.q); }
   // 오늘의 추천 순서: 날짜와 장소 번호로만 정한다. 같은 날에는 둘이 같은 곳을 보고, 가 본 곳은 뺀다.
   // 장소마다 정해진 순서로 한 줄을 세우고, 날마다 시작 자리만 일곱 칸쯤 옮긴다. 모두 한 번씩 나온 뒤에야 같은 곳이 다시 첫 번째로 온다.
   function dayPicks(list, day, visited) {
@@ -898,7 +925,7 @@
 
   return {
     FOLDERS, LEGACY, PALETTE, HOME_CRIT, FOOD_CRIT, RV_LABEL, BADGES,
-    NEAR_RADII, NEAR_CATS, NEAR_CODE, NEAR_COLOR,
+    NEAR_RADII, NEAR_CATS, NEAR_MORE, catList, catToggle, nearSearchWords, NEAR_CODE, NEAR_COLOR,
     fmtDist, radiusIndex, radiusLabel, radiusStep, catCodeOf, catOfCode, catName, catColor, groupName,
     nearDefaultMode, nearSearchCodes, dayPicks, onThisDay, nearFromKakao, nearSort, nearMerge, nearMix, stopsOf, nearKakaoUrl, crowMeters,
     QUICK_KW, visOf, visLabel, visIcon, quickKwFor, kwList, toggleKw, publicReviews, visitedPlace, placeVisits, visitDays,
