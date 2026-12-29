@@ -5244,7 +5244,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.840';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.841';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13581,7 +13581,7 @@ function fpSheet(label,html){
 }
 function rhMenu(){
  const v=rhShow()||'note',seg=(k,t)=>'<button type="button" data-rhview="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>',row=(a,t)=>'<button type="button" class="fpRowB" '+a+'>'+t+'</button>';
- fpSheet('찾기와 보기','<div class="fpSeg" role="group" aria-label="보기">'+seg('note','크게 보기')+seg('feed','모아 보기')+'</div>'+
+ fpSheet('찾기와 보기',(rhOf().length?'<div class="fpTy bigTy" role="group" aria-label="주제로 보기">'+[['','모두'],...RHTYPECHIPS].map(([k,t])=>'<button type="button" data-rhty="'+k+'" aria-pressed="'+(RHTY===k)+'">'+t+'</button>').join('')+'</div>':'')+(openV()?row('data-ofside="open"','둘러보기'):'')+'<div class="fpSeg" role="group" aria-label="보기">'+seg('note','크게 보기')+seg('feed','모아 보기')+'</div>'+
   row('data-rhsearch aria-expanded="'+RHSEARCH+'"','검색')+row('data-fyr=""','연도와 월로 찾기')+row('data-rhcal aria-expanded="'+RHCAL+'"','날짜로 찾기')+row('data-rhfold="saved_"','저장한 기록')+(rhOf().some(c=>phOf(c).length)?row('data-phall','사진 여러 장 내려받기'):'')+row('data-rhseg="folder"','폴더')+row('data-rhseg="dates"','기념일'))
 }
 function rhPostMenu(id){
@@ -13615,22 +13615,35 @@ function rhRecTop(){
   (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.more+'</button>')+
  '</header>'
 }
+// 피드 맨 위 한 줄. 첫 글이 사진이면 그 위에 겹쳐 두고, 사진을 지나 내려가면 흰 바탕으로 바꾼다.
+let BIGOV=false;
+function bigFeed(){
+ const on=!RHCOMP&&!RHEDIT&&RHSEG==='story'&&!(RHOPEN&&openV()),b=document.body.classList;b.toggle('bigFd',on);b.toggle('bigOver',on&&BIGOV);if(!on)return '';
+ bigTitle(RHTYPECHIPS.find(([k])=>k===RHTY)?.[1]||'모두','data-fpmenu','찾기와 보기');
+ const y=$('bigY'),v=$('bigV'),D=rhOf(),d=D.find(c=>!RH.undated(c)),grid=(rhShow()||'note')==='feed';
+ if(y){y.hidden=!d||!!RHYM;if(d)y.textContent=ymName(RH.kstDate(d.at).slice(0,4))}
+ if(v){v.hidden=!D.length;v.dataset.rhview=grid?'note':'feed';v.setAttribute('aria-label',grid?'크게 보기':'모아 보기');v.classList.toggle('on',grid)}
+ return BIGOV?' bigOv':''
+}
+document.addEventListener('scroll',e=>{const r=e.target;if(BIGOV&&r.classList?.contains('rhFBody')){const h=r.querySelector('.bigPh')?.offsetHeight||0;document.body.classList.toggle('bigOver',document.body.classList.contains('bigFd')&&r.scrollTop<h-60)}},{capture:true,passive:true});
 function rhRecShell(inner){
  if(me&&!RHCOMP&&!RHEDIT&&!(RHOPEN&&openV()))store.set('hc-feed-seen-'+me,Date.now());
- if(RHOPEN&&openV()&&!RHCOMP&&!RHEDIT){queueMicrotask(()=>{const b=document.querySelector('.ofBody');if(b)openV()?.fill(b)});return '<section class="rhFeed rhRec" aria-label="둘러보기">'+rhRecTop()+'<div class="rhFBody ofBody">'+openV().html()+'</div></section>'}
- return '<section class="rhFeed rhRec" aria-label="기록">'+rhRecTop()+
+ if(RHOPEN&&openV()&&!RHCOMP&&!RHEDIT){queueMicrotask(()=>{const b=document.querySelector('.ofBody');if(b)openV()?.fill(b)});bigFeed();return '<section class="rhFeed rhRec" aria-label="둘러보기">'+rhRecTop()+'<div class="rhFBody ofBody">'+openV().html()+'</div></section>'}
+ return '<section class="rhFeed rhRec'+bigFeed()+'" aria-label="기록">'+rhRecTop()+
   '<div class="rhFBody">'+inner+'</div></section>'
 }
 function rhNoteView(){return rhTimelineBody()}
 function rhNoteSheet(){return rhTimelineBody()}
 function rhTimelineBody(){
- if(RHCOMP||RHEDIT)return usForm();
- const D=rhStoryData(),{all,L,filtered}=D;let out=(filtered||RHSEARCH||RHCAL?'':tsRow())+rhTyBar();
+ BIGOV=false;if(RHCOMP||RHEDIT)return usForm();
+ // 취향 게임과 '다녀온 곳' 줄은 첫 글 바로 아래에 둔다. 글이 없거나 찾는 중이면 맨 위다.
+ const D=rhStoryData(),{all,L,filtered}=D,calm=!filtered&&!RHSEARCH&&!RHCAL,low=calm&&L.length>0,game=calm?tsRow():'',news=rpNewRow();let out=(low?'':game)+rhTyBar();
+ BIGOV=low&&!news&&RH.picsOf(L[0]).length>0;
  if(filtered)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
  if(all.length&&!L.length&&!D.only.length)out+=(RHYM?yGroups([]):'')+rhNone();
- out+=rhOnlyRow(D)+rpNewRow();out+='<div class="fpList">'+yGroups(L.slice(0,usMore),G=>G.map(rhPostHTML).join(''))+'</div>';
+ out+=(low?'':rhOnlyRow(D))+news;out+='<div class="fpList">'+yGroups(L.slice(0,usMore),G=>G.map(rhPostHTML).join('')).replace('</article>',a=>low&&(game||D.only.length)?a+'<div class="bigLow">'+game+rhOnlyRow(D)+'</div>':a)+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  else if(all.length&&all.length<6&&!filtered)out+='<button type="button" class="fpOld" data-rhcomp2="old">지난 사진 올리기</button>';
  if(!all.length)out+=rhFirstHTML();
@@ -13799,7 +13812,7 @@ const fpDay=k=>{if(k<'2000')return '날짜 모름';const t=planToday();return RH
 // 사진은 화면 폭을 채워 크게, 여러 장이면 옆으로 넘긴다.
 function fpPics(c){const L=RH.picsOf(c),C=cpOf(c),cs=id=>{const i=C.findIndex(s=>s.g.includes(id));return i<0?'':' data-cs="'+i+'"'};return L.length?'<div class="fpPics"><div class="fpRow">'+L.map((id,i)=>'<button type="button" data-shot="'+id+'"'+cs(id)+' aria-label="사진 '+(i+1)+' 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+'>'+cpBadge(C,id)+'</button>').join('')+'</div>'+window.OpenFeed.dots(L.length)+'</div>':''}
 // 사진 아래 한 줄: 하트, 댓글, 보내기는 그림으로만 두고, 누가 보는지는 오른쪽 끝에 둔다.
-const FPA={like:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.200S3.800 15.200 3.800 9.300A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.200 2.800c0 5.900-8.200 10.900-8.200 10.900Z"/></svg>',talk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 5 5.500Z"/></svg>'};
+const FPA={like:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.200S3.800 15.200 3.800 9.300A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.200 2.800c0 5.900-8.200 10.900-8.200 10.900Z"/><path class="h2" d="M12 6.500a4.600 4.600 0 0 1 8.200 2.800c0 5.900-8.200 10.900-8.200 10.900Z"/></svg>',talk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 5 5.500Z"/></svg>'};
 const rpCount=id=>{const n=rpOf(id).length;return n?String(n):''};
 const likeN=c=>Object.entries(c.like&&typeof c.like==='object'?c.like:{}).filter(([u,t])=>t>0&&(u===me||window.hcPairMember?.(u))).length;
 function fpBar(c){
@@ -13815,10 +13828,12 @@ function fpBar(c){
 function rhPostHTML(c){
  const bare=rhBare(c),rt=RH.normRating(c.rt),text=String(c.text||'').trim(),hero=bare?'':String(rhVisitMeta(c)?.hero||''),area=[rhArea(c),/첫/.test(hero)?'':hero].filter(Boolean).join(' · '),k=RH.kstDate(c.at),noon=(+c.at+9*36e5)%864e5===432e5,when=[fpDay(k),noon||k!==planToday()?'':RH.timeLabel(c.at)].filter(Boolean).join(' '),who=pairOn()?nm(c.uid):'',
   say=!!text&&!RH.picsOf(c).length&&!rhLink(c)&&!c.stops?.length,long=text.length>70||text.split('\n').length>2,f=rhFolder(RH.bucketOf(c,RHCUSTOM));
- return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="fpH">'+(who?'<i class="fpAv'+(c.uid===me?' me':'')+'" aria-hidden="true">'+(faceOf(c.uid)?'<img alt="" src="'+faceOf(c.uid)+'">':esc([...who][0]||''))+'</i>':'')+'<span class="fpWh"><b>'+esc(who||when)+'</b>'+(who?'<small>'+esc(when)+'</small>':'')+'</span><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
-  fpPics(c)+rhLinkHTML(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+fpBar(c)+
+ // 사진(없으면 살구색 칸)이 화면 폭을 채우고, 그 위에 이름 한 줄과 날짜 한 줄, 오른쪽 아래에 하트를 둔다.
+ const place=!(bare||c.stops?.length),line=[place?when:'',who,rt?RH.ratingLabel(rt)+(rhIsHome(c)?'':' '+RH.feelOf(rt)):'',place?area:''].filter(Boolean).join(' · ');
+ return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="bigPh'+(RH.picsOf(c).length?' ph':say?'':' no')+'"><div class="fpH"><button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
+  fpPics(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+fpBar(c)+
+  '<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(place?rhTitle(c):when)+'</b><small>'+esc(line)+'</small></button></div>'+rhLinkHTML(c)+
   '<div class="fpC">'+(window.OpenFeed.newsOf({nw:c.nw})?'<p class="ofNews">'+window.OpenFeed.newsOf({nw:c.nw})+'</p>':'')+
-  (bare||c.stops?.length?'':'<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b>'+(rt?'<em>'+RH.ratingLabel(rt)+'</em>'+(rhIsHome(c)?'':'<small class="vF'+(rt>=4?'':' no')+'">'+RH.feelOf(rt)+'</small>'):'')+(area?'<small>'+esc(area)+'</small>':'')+(recShopOn(c)?'<i class="mGo" aria-hidden="true"></i>':'')+'</button>')+
   (text&&!say?'<p class="fpT'+((bare||c.stops?.length)&&text.length<=40?' big':'')+(long?' cut':'')+'">'+escT(c.text)+'</p>'+(long?'<button type="button" class="fpMt">더 보기</button>':''):'')+cpList(c)+
   (RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+
   rhOpenAsk(c)+rpHTML(c)+'</div></article>'
@@ -17770,7 +17785,8 @@ function rkPut(){
  P.says(x,3).then(L=>{if(q.isConnected)q.innerHTML=L.length?'<h3>다녀온 블로그 글</h3>'+L.map(v=>'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(v.title)+'</q><small>'+esc(v.by)+' ↗</small></a>').join(''):''}).catch(()=>{})
 }
 // ── 큰 사진 모습 ── 모양은 big.css에 모여 있다. 있던 단추는 그대로 두고, 맨 위 한 줄과 탭 한 줄에서 같은 일을 부른다.
-const bigTitle=t=>{const b=$('bigT');if(!b)return;b.firstElementChild.textContent=t;b.setAttribute('aria-label',t+', 동네 바꾸기')};
+// 큰 글씨는 화면마다 다른 창을 연다. 데이트는 동네, 피드는 찾기와 보기.
+const bigTitle=(t,a='data-darea',what='동네 바꾸기')=>{const b=$('bigT');if(!b)return;b.firstElementChild.textContent=t;for(const n of b.getAttributeNames())if(n.startsWith('data-'))b.removeAttribute(n);b.setAttribute(a,'');b.setAttribute('aria-label',t+', '+what)};
 // 오늘 데이트와 종류를 한 줄에 둔다. 종류를 누르면 고른 동네의 순위가 바로 열린다.
 const bigKHTML=()=>{const d=dView()==='date',c=RKC;return '<button type="button" data-dview="date" aria-pressed="'+d+'">오늘 데이트</button>'+Object.keys(RKN).map(k=>'<button type="button"'+(d?' data-dview="near"':'')+' data-bigk="'+k+'" aria-pressed="'+(!d&&k===c)+'">'+RKN[k]+'</button>').join('')+(d||c==='date'?'':'<button type="button" class="bigOp" data-rkop aria-pressed="'+!!RKOP+'">영업 중</button>')};
 const bigLoc=h=>'<button type="button" class="bigLoc" data-dview="near" data-dloc="'+(h.src==='start'?'card':'')+'" aria-label="내 주변 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.400"/><path d="M12 2.600v3.400M12 18v3.400M2.600 12H6M18 12h3.400"/></svg></button>';
