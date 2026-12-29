@@ -1,4 +1,4 @@
-import osmium,json,gzip,sys
+import re,osmium,json,gzip,sys
 from collections import Counter
 KEEP=('building','name','name:ko','addr:housenumber','addr:street','building:levels','height','landuse','residential','ref','addr:housename','building:name','building:unit','barrier')
 out=[];C=Counter();fp=osmium.FileProcessor(sys.argv[1]).with_areas(osmium.filter.KeyFilter('building','landuse')).with_filter(osmium.filter.KeyFilter('building','landuse'))
@@ -8,6 +8,6 @@ for o in fp:
     if not b and t.get('landuse')!='residential':continue
     for r in o.outer_rings():
         P=[(round(n.lat,6),round(n.lon,6)) for n in r]
-        if 37.33<P[0][0]<37.48 and 127.02<P[0][1]<127.2:out.append([{k:v for k,v in t.items() if k in KEEP},P])
+        if b=='apartments' or t.get('landuse')=='residential' and t.get('name') or b and re.search(r'\d동$',t.get('name','')):out.append([{k:v for k,v in t.items() if k in KEEP},P])
 print(C.most_common(25),len(out))
 with gzip.open('face-probe.json.gz','wt') as f:json.dump(out,f,ensure_ascii=False,separators=(',',':'))
