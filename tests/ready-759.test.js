@@ -19,3 +19,7 @@ test('점수 기준과 자료 허락 안내가 화면 아래에 있다', () => {
   A.ok(s.includes('https://www.openstreetmap.org/copyright') && s.includes('https://www.youtube.com/t/terms'));
   A.ok(R('app/facts/README.md').includes('ODbL'));
 });
+test('화면 아래에 운영자와 문의 메일만 작게 보인다', () => {
+  const s = R('app/index.html'), op = s.match(/<p class="ftOp">([\s\S]*?)<\/p>/);
+  A.ok(op && op[1].replace(/<[^>]*>/g, '') === '운영자 근혁 · 문의 geunhyukyang@gmail.com');
+});
