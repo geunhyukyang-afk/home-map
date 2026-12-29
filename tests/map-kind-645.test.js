@@ -4,15 +4,16 @@ const html = require('./_full.js')();
 const RH = require('../app/record-hub.js');
 const cut = (a, b) => { const i = html.indexOf(a); A.ok(i >= 0, a); return html.slice(i, html.indexOf(b, i)); };
 
-test('장소 지도와 집 지도 모두에서 집 종류 셋이 창을 열지 않고 보인다', () => {
-  const c = { KIND: { apt: '아파트', villa: '빌라', offi: '오피스텔' }, RHNEAR: { cat: 'all' }, RH, esc: String, kindNow: () => 'villa' };
+test('집 종류 셋은 집 지도에서 창을 열지 않고 보이고, 데이트 지도에는 집도 중개사도 없다', () => {
+  const c = { KIND: { apt: '아파트', villa: '빌라', offi: '오피스텔' }, RHNEAR: { cat: 'all' }, RH, esc: String, $: () => null, kindNow: () => 'villa' };
   vm.createContext(c);
   vm.runInContext(cut('function rhNearCatsHTML(){', 'function rhRadPillHTML(') + cut('const kindSeg=', 'const mapPick=') + ';this.seg=kindSeg', c);
   const near = c.rhNearCatsHTML(), seg = c.seg();
   for (const [k, t] of Object.entries(c.KIND)) {
-    A.ok(near.includes('data-mapkind="' + k + '">' + t + '</button>'));
+    A.ok(!near.includes(t), '데이트 지도에는 ' + t + '이 없다');
     A.ok(seg.includes('data-rec-kind="' + k + '" aria-pressed="' + (k === 'villa') + '">' + t));
   }
+  A.ok(!near.includes('중개사') && near.includes('data-rhcatmore'));
   A.ok(cut('const mapPick=', '};').includes('kindSeg()'));
 });
 
