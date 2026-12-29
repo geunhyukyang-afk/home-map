@@ -95,7 +95,7 @@ test('주변 결과 합치기·정렬: 전체는 세 종류를 합치고 같은 
 });
 
 test('화면 확인: 실제 카카오 지도 중심·주변 탐색 탭·반경 슬라이더·주변 카드·핀 상세·지도 실패 안내', () => {
-  A.ok(html.includes('data-rhntab="near"') && html.includes('data-rhntab="mine"'));
+  A.ok(html.includes('data-rhntab="mine"'));
   A.ok(html.includes('주변 탐색') && html.includes('내 기록'));
   A.ok(html.includes('id="rhRad"') && html.includes('type="range"') && html.includes('rhRadLab'));
   A.ok(html.includes('rhRadiusHTML') && html.includes('RH.NEAR_RADII'));

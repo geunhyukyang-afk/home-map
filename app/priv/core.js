@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.857';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.858';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7888,7 +7888,7 @@ const MAPMODES=()=>[['rec','추천 집'],...(NATWANT.size?[['mine','내 지역']
 const kindSeg=()=>'<span class="kindSeg" role="group" aria-label="집 종류">'+Object.entries(KIND).map(([k,t])=>'<button type="button" data-rec-kind="'+k+'" aria-pressed="'+(kindNow()===k)+'">'+t+'</button>').join('')+'</span>';
 const mapPick=(noRegion)=>{
  const s=houseMode==='all'&&NAT?.d[mapSpot.sd],where=houseMode==='all'?myPlace?.name||(s?s.sg[mapSpot.sg]?.[0].split(' ').at(-1)||mapSpot.sd:'전국'):houseMode!=='two'&&areaName()||'지역',n=condCount(),B=(k,t,l)=>'<button type="button" data-hd="'+k+'" aria-haspopup="dialog" aria-label="'+esc(l)+' 변경"><span>'+esc(t)+'</span></button>';
- return '<div class="mapTop"><button type="button" class="mapFind" data-avw="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span>단지·역 찾기</span></button><button type="button" class="mapRec" data-rhntab="near">맛집·카페</button><button type="button" class="mapCond" '+(PRO?'data-hd="cond" aria-haspopup="dialog"':'data-aff="1"')+'>조건'+(n?' '+n:'')+'</button></div><div class="pickBar" role="group" aria-label="지도에서 볼 집 선택">'+(noRegion?'':B('area',where,'지역'))+(window.openRent?B('deal',HKIND[homeKind()],'매매, 전세, 월세'):'')+kindSeg()+(mapRent()&&!twLive()?'':B('mode',mapModes().find(x=>x[0]===houseMode)[1],'볼 집 범위'))+'</div>'
+ return '<div class="mapTop"><button type="button" class="mapFind" data-avw="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span>단지·역 찾기</span></button><button type="button" class="mapCond" '+(PRO?'data-hd="cond" aria-haspopup="dialog"':'data-aff="1"')+'>조건'+(n?' '+n:'')+'</button></div><div class="pickBar" role="group" aria-label="지도에서 볼 집 선택">'+(noRegion?'':B('area',where,'지역'))+(window.openRent?B('deal',HKIND[homeKind()],'매매, 전세, 월세'):'')+kindSeg()+(mapRent()&&!twLive()?'':B('mode',mapModes().find(x=>x[0]===houseMode)[1],'볼 집 범위'))+'</div>'
 };
 // 전체: 전국 시도 → 시군구 → 단지. 저장한 조건으로 거르지 않고 신고된 실거래가 있는 단지를 모두 센다.
 let mapFree=false,mapSpot=(v=>v&&typeof v.sd==='string'&&typeof v.sg==='string'?v:{sd:'',sg:''})(store.get('hc-spot',null)),areaCache={},areaFail='';
@@ -8366,12 +8366,14 @@ let mapNow=null,mapKeep=null;
 const mapSee={home:store.get('hc-mapsee',null)?.home!==0};let WKON=false,wkBack=null;
 const seeSave=()=>store.set('hc-mapsee',{home:mapSee.home?1:0,rec:RHMAP?1:0});
 const rhMapNoteHTML=()=>{if(!RHMF||!RHMAPPINS_ON())return '';const n=RHMAPPINS_ON();return '<p class="rhMapNote" role="status">'+(RHMF?'<i aria-hidden="true">★</i> '+esc(rhFolder(RHMF).name)+'만 지도에 표시 중':'<i aria-hidden="true">★</i> 내 기록 '+n+'곳을 지도에 표시 중')+'</p>'};
-function RHMAPPINS_ON(){if(!RHMAP)return 0;const all=comments.filter(c=>!!rhCoords(c));return RHMF?all.filter(c=>RH.bucketOf(c,RHCUSTOM)===RHMF).length:all.length}
+// 부동산 지도에는 집을 본 기록만 꽂는다. 맛집, 카페, 놀 곳의 하트는 데이트 지도에만 둔다(recItems는 거꾸로 집 기록을 뺀다).
+const homeRecs=()=>rhOf().filter(c=>rhIsHome(c)&&!!rhCoords(c));
+function RHMAPPINS_ON(){if(!RHMAP)return 0;const all=homeRecs();return RHMF?all.filter(c=>RH.bucketOf(c,RHCUSTOM)===RHMF).length:all.length}
 const mapBox=(cls,label,ranks=[],path='',top='')=>'<div class="mapBox">'+(ranks.length?'<div class="mapRank" role="group" aria-label="순위별 길 보기">'+ranks.map(n=>'<button type="button" data-maprank="'+n+'" aria-pressed="'+(tripSel?.one.no===n)+'">'+n+'위</button>').join('')+'</div>':'')+path+'<div id="houseCanvas" class="'+cls+'" aria-label="'+label+'">지도 불러오는 중…</div><div class="mapTools" role="group" aria-label="지도 도구">'+
  '<button type="button" class="mtMain" data-myplace'+(placeBusy?' disabled aria-busy="true"':'')+' aria-pressed="'+!!(myPlace&&!myPlace.name&&!(typeof myPlace.at==='string'&&myPlace.at))+'" aria-label="'+(placeBusy?'내 위치 찾는 중':'내 위치')+'">'+art('map-pin-house')+'<span>'+(placeBusy?'찾는 중':'내 위치')+'</span></button>'+
  '<div class="mtSee" role="group" aria-label="지도에 보일 것">'+
  '<button type="button" class="mtMain" data-mhomes aria-pressed="'+mapSee.home+'" aria-label="집 보기">'+PIN_HOME+'<span>집</span></button>'+
- '<button type="button" class="mtMain rhMt" data-mrecs aria-pressed="'+RHMAP+'" aria-label="다녀온 곳 하트 보기"><b aria-hidden="true">♥</b><span>기록</span></button>'+
+ '<button type="button" class="mtMain rhMt" data-mrecs aria-pressed="'+RHMAP+'" aria-label="임장한 집 하트 보기"><b aria-hidden="true">♥</b><span>임장</span></button>'+
  '<button type="button" class="mtMain" data-mwork aria-pressed="false" aria-label="두 사람 직장 거리 보기">'+PIN_WORK+'<span>직장</span></button></div>'+
  (window.MapMore?.btn('mtMain')||'')+
  '</div><div class="mapTopBar">'+top+poiBar()+'</div>'+poiNoteHTML()+rhMapNoteHTML()+'</div>';
@@ -8628,7 +8630,7 @@ async function displayAreas(data){
    const kk=window.kakao?.maps;if(!kk)return;
    // 데이트 지도와 같은 묶음을 쓰고, 화면에 보이는 것만 그린다. 고른 기록은 묶지 않는다.
    const pr=map.getProjection(),w=el.clientWidth,h=el.clientHeight,L=[];
-   for(const c of rhOf()){if(RHMF&&RH.bucketOf(c,RHCUSTOM)!==RHMF)continue;const ll=rhCoords(c);if(ll)L.push({c,lat:+ll[0],lng:+ll[1],name:rhTitle(c),bad:(r=>r>0&&r<4)(RH.normRating(c.rt)||0)})}
+   for(const c of homeRecs()){if(RHMF&&RH.bucketOf(c,RHCUSTOM)!==RHMF)continue;const ll=rhCoords(c);L.push({c,lat:+ll[0],lng:+ll[1],name:rhTitle(c),bad:(r=>r>0&&r<4)(RH.normRating(c.rt)||0)})}
    const on=L.filter(x=>x.c.id===RHPIN);
    for(const g of [...recGroups(on.length?L.filter(x=>x.c.id!==RHPIN):L,map.getLevel()),...recGroups(on,1)]){
     const ll=[g.lat,g.lng],p=pr.containerPointFromCoords(at(ll));if(p.x<-20||p.y<-20||p.x>w+20||p.y>h+20)continue;
@@ -8715,7 +8717,7 @@ async function displayAreas(data){
   };fitFirst();
   // 내 기록 핀만 켠 전국 지도라면 기록이 있는 자리로 맞춰 준다. 이때 지도 이동을 따라 지역을 바꾸지 않는다(rhFit).
   let rhFit=false;
-  const goRec=RHFIT;RHFIT=false;if(goRec&&RHMAP&&!data.one&&!mapSpot.sd){const rc=comments.filter(c=>!!rhCoords(c));if(rc.length){const rb=new k.LatLngBounds();for(const c of rc){const co=rhCoords(c);rb.extend(at(co))}rhFit=true;map.setBounds(rb,48,56,48,96)}}
+  const goRec=RHFIT;RHFIT=false;if(goRec&&RHMAP&&!data.one&&!mapSpot.sd){const rc=homeRecs();if(rc.length){const rb=new k.LatLngBounds();for(const c of rc){const co=rhCoords(c);rb.extend(at(co))}rhFit=true;map.setBounds(rb,48,56,48,96)}}
   if(!kv&&data.list.length>1){const c0=map.getCenter(),l0=map.getLevel(),w0=el.clientWidth,h0=el.clientHeight;setTimeout(()=>{try{if(dead||WKON||!el.isConnected)return;const c=map.getCenter();if(map.getLevel()!==l0||Math.abs(c.getLat()-c0.getLat())>1e-7||Math.abs(c.getLng()-c0.getLng())>1e-7)return;if(el.clientWidth!==w0||el.clientHeight!==h0||l0>=12&&mapSpot.sd){map.relayout();fitFirst()}}catch{}},450)}
   // 확대하면 시도 → 시군구 → 집으로 저절로 펼쳐지고, 축소하면 다시 묶인다. 옮기면 화면 가운데에 가장 가까운 지역으로 바뀐다.
   let lv0=map.getLevel();
@@ -9139,7 +9141,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-hmode],[data-hmore],[data-marea],[data-mretry],[data-mgo],[data-mfree],[data-myplace],[data-mfit],[data-noplace],[data-mzoom],[data-mrecs],[data-mhomes],[data-mwork],[data-wkx],[data-wkask]');if(!b)return;
  // 켜고 끌 때 지도를 새로 만들지 않는다. 보던 자리와 배율이 그대로 남는다.
- if(b.hasAttribute('data-mrecs')){RHMAP=!RHMAP;RHMF='';seeSave();document.querySelector('.rhMapNote')?.remove();if(RHMAP&&!rhPinnable().length)toast('지도에 표시할 기록이 없어요. 아파트를 고르거나 현장 체크인으로 남기면 지도에 보여요.');b.setAttribute('aria-pressed',String(RHMAP));mapNow?.draw?.();return}
+ if(b.hasAttribute('data-mrecs')){RHMAP=!RHMAP;RHMF='';seeSave();document.querySelector('.rhMapNote')?.remove();if(RHMAP&&!homeRecs().length)toast('집을 본 기록이 아직 없어요. 임장 기록을 남기면 여기에 보여요.');b.setAttribute('aria-pressed',String(RHMAP));mapNow?.draw?.();return}
  if(b.hasAttribute('data-mhomes')){mapSee.home=!mapSee.home;seeSave();b.setAttribute('aria-pressed',String(mapSee.home));mapNow?.draw?.();return}
  if(b.hasAttribute('data-mwork')){wkOpen();return}
  if(b.hasAttribute('data-wkx')){wkClose();return}
@@ -15626,8 +15628,11 @@ document.addEventListener('click',e=>{
  if(t.dataset.rhopen!=null){rhDetailOpen(t.dataset.rhopen);return}
  if(t.dataset.rhedit!=null){rhEdit(t.dataset.rhedit);return}
  if(t.hasAttribute('data-rhmappins')){RHMAP=RHFIT=true;RHMF='';tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
+ if(t.dataset.rhmapfold!=null&&RH.kindOfFolder(t.dataset.rhmapfold,RHCUSTOM)!=='home'){const f=t.dataset.rhmapfold,L=recItems().filter(x=>x.recs.some(id=>RH.bucketOf(rhRec(id),RHCUSTOM)===f)),n=rhFolder(f).name;if(!L.length){toast('지도에 자리가 있는 기록이 없어요');return}document.querySelectorAll('dialog[open]').forEach(x=>x.close());plOnly(L.map(x=>({...x})),{course:n,name:n});setMapNear(true);return}
  if(t.dataset.rhmapfold!=null){RHMAP=RHFIT=true;RHMF=t.dataset.rhmapfold;tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(t.dataset.rhmap!=null){const c=rhRec(t.dataset.rhmap),ll=c&&rhCoords(c);if(!ll){toast('이 기록에는 지도 위치가 없어요. 카카오맵에서 볼 수 있어요.');return}
+  // 집 기록이 아니면 데이트 지도에서 그 자리를 연다.
+  if(!rhIsHome(c)){recSee(c);return}
   RHMAP=true;RHMF='';RHFOCUS=c.id;document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.querySelector('.recCard')?.remove();tab='apt';AVW='map';houseMode='all';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0);return}
  if(t.hasAttribute('data-rhnewf')){RHNEWF=!RHNEWF;keepY();return}
  if(t.dataset.rhbadge!=null){rhBadgeSheet(+t.dataset.rhbadge);return}
@@ -17146,6 +17151,10 @@ async function recShop(id){
 function plGo(x,n,from,back){
  plOnly([x],{course:n,name:n,home:{n,t:'기록',rec:1,go:()=>{plCourseOff();$(from)?.click();if(back)setTimeout(back,60)}}});
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());browseTrail.near(recBack,back||null,plCourseOff);setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)
+}
+function recSee(c){
+ const n=rhTitle(c),x=recItems().find(x=>x.recs.includes(c.id))||{id:'rec-'+c.id,rec:c.id,recs:[c.id],ph:RH.picsOf(c),name:n,group:'etc',cat:'',catShort:'',addr:c.pa||'',jb:'',phone:'',url:'',lat:+rhCoords(c)[0],lng:+rhCoords(c)[1],dist:0,rs:[]};
+ plGo({...x},n,document.querySelector('.bnav .tab[aria-selected="true"]')?.id||'tb-feed',()=>rhDetailOpen(c.id))
 }
 // 다른 사람이 전체 공개한 글의 가게도 같은 창으로 연다.
 async function ofShop(p){
