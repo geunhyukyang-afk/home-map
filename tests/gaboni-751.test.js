@@ -7,12 +7,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'),
   rules = R('firestore.rules'), feed = R('open-feed.js'), pv = R('privacy.html'), cfg = R('firebase-config.js');
 
-test('판 번호 v105.763 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.764 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.763\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.764\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.763'"));
+  A.ok(pc.includes("const BUILD='v105.764'"));
 });
 
 test('서버 규칙: 문의는 본인 계정·접수 상태로만, 신고는 있는 글에만 남긴다', () => {
@@ -43,9 +43,11 @@ test('44조의2: 푸터·약관·신고 창·개인정보 안내에 삭제·임�
   A.ok(ftr.includes('30일 이내'));
   A.ok(ftr.includes('다시 보이게 해 달라고'));
   A.ok(ftr.includes('href="privacy.html"') && ftr.includes('href="delete.html"'), '개인정보 안내·계정 삭제 페이지로 가는 길');
-  // 약관 두 곳(동의 문서 · 푸터)에 절차 조항
+  // 약관에 절차 조항
   A.ok(core.includes('<b>제13조 게시글 삭제·임시조치 요청</b>'));
-  A.ok(hidx.includes('<b>게시글 삭제·임시조치 요청</b> 정보통신망법 제44조의2'));
+  // 약관은 한 벌이고(core.js), 새 약관의 제7조에도 절차가 있다. 푸터의 이용약관은 같은 글을 보인다.
+  A.ok(core.includes('<b>제7조 삭제와 임시조치</b> 권리를 침해당한 사람은 신고, 문의 또는 메일로 삭제를 요청할 수 있습니다.'));
+  A.ok(ftr.includes('<div id="terms-text"></div>'));
   A.ok(core.includes('개인정보 보호책임자 메일로 침해 사실을 소명해'));
   // 신고 창: 바로 가려짐·30일·올린 사람의 이의 안내
   A.ok(feed.includes('개인정보나 몸이 드러난 사진·글은 바로 가려져요'));
