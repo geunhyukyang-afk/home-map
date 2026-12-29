@@ -265,8 +265,8 @@ test('살 수 있는지 모르는 집은 살 수 있는 집과 다른 핀으로 
 });
 
 test('구 지도의 핀은 단지 화면과 같은 계산으로 색을 정한다', () => {
-  // 지도 목록의 c에는 값(P)만 있어 mapCan(c)는 늘 "모름"이 된다. aClass로 셈한 답을 써야 한다.
-  A.match(html, /canOf=one&&(?:!RK&&)?pinTell\(\)\?batch\(\(\)=>new Map\(rows\.filter\([^\n]*c=aClass\(a\);return \[a,\{can:mapCan\(c\),pay:mapPay\(c\)\}\]/);
+  // 지도 목록의 c에는 값(P)만 있어 mapCan(c)는 늘 "모름"이 된다. aClass로 셈한 답(classOf가 적어 둔 것)을 써야 한다.
+  A.match(html, /canOf=one&&(?:!RK&&)?pinTell\(\)\?batch\(\(\)=>\{acmDay\(\);return new Map\(rows\.filter\([^\n]*c=classOf\(a\);return \[a,\{can:mapCan\(c\),pay:mapPay\(c\)\}\]/);
   A.match(html, /can:-1,pay:'',\.\.\.canOf\?\.get\(a\)/);
 });
 

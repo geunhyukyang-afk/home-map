@@ -5274,7 +5274,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.885';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.886';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6750,7 +6750,7 @@ const aAll=L=>batch(()=>{acmDay();return L.map(a=>({a,c:classOf(a)}))});
 // 나눠 셈하는 사이에 다른 그리기가 오면 하나로 합친다. 전체를 그릴 일이 섞여 있으면 전체를 그린다.
 let classRun=0,classAll=null;
 function classSoon(one,all,warm){
- if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&(warm||tab==='apt'&&AVW==='list')&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
+ if(all)classAll=all;const run=++classRun,draw=()=>{const f=classAll||one;classAll=null;f()},L=PRO&&(warm||tab==='apt'&&/^(list|map)$/.test(AVW))&&APT.length>150?APT.filter(a=>a.nat&&inRg(a)):[];if(L.length<150){draw();return}
  let i=0;const step=()=>{if(run!==classRun)return;const end=performance.now()+9;
   batch(()=>{acmDay();while(i<L.length&&(i%8||performance.now()<end))classOf(L[i++])});
   if(i<L.length)setTimeout(step,window.hcMoving?.()?30:0);else hcStill().then(()=>{if(run===classRun)draw()})};
@@ -8318,12 +8318,12 @@ function areaMap(L){
   const got=areaHomes();
   if(got){const R=RK?rentRows(got,RK):0;if(R===null)msg=one[0]+' '+HKIND[RK]+' 계약을 불러오는 중이에요.';else if(R===false&&got.length)msg=HKIND[RK]+' 계약을 받지 못했어요. 잠시 후 다시 열어 주세요.';every=got.length;rows=RK?R||[]:terms&&!mapFree?got.filter(areaFits):got;if(RK&&R&&!R.length&&got.length)msg='이 지역에는 최근 새로 신고된 '+HKIND[RK]+' 계약이 없어요.';if(myPlace)rows=rows.map(x=>({...x,km:myPlace.name?walkTo(x.a,myPlace.S):ridePoint(x.a.ll)?crowKm(myPlace,x.a.ll):null})).sort((x,y)=>(x.km??1e6)-(y.km??1e6))}
   else if(areaFail===sd)msg='이 지역 자료를 받지 못했어요.';
-  else{msg=one[0]+' 자료를 불러오는 중이에요.';const f=NAT.d[sd].f;queueMicrotask(()=>window.X_fdFile?.(f).then(ok=>{areaFail=ok?'':sd;if(tab==='apt'&&AVW==='map'&&mapSpot.sd===sd){if(mapNow?.kept&&mapNow.el.isConnected){const c=mapNow.map.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:mapNow.map.getLevel()}}renderApt()}}))}
+  else{msg=one[0]+' 자료를 불러오는 중이에요.';const f=NAT.d[sd].f;queueMicrotask(()=>window.X_fdFile?.(f).then(ok=>{areaFail=ok?'':sd;if(tab==='apt'&&AVW==='map'&&mapSpot.sd===sd){if(mapNow?.kept&&mapNow.el.isConnected){const c=mapNow.map.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:mapNow.map.getLevel()}}MERGED++;try{renderApt()}finally{MERGED--}}}))}
  }else areas=areaList(sd);
  const picks=one?areaList(sd):areas,filter=areaFilterHTML(picks,sd,sg);
  const total=one?rows.length:areas.reduce((s,x)=>s+x.n,0),shown=rows.slice(0,housePage);
  // 지도 목록에는 값만 있다. 살 수 있는지와 월 부담은 단지 화면과 같은 계산(aClass)으로 붙인다.
- const canOf=one&&!RK&&pinTell()?batch(()=>new Map(rows.filter(x=>ridePoint(x.a.ll)).map(({a})=>{const c=aClass(a);return [a,{can:mapCan(c),pay:mapPay(c)}]}))):null;
+ const canOf=one&&!RK&&pinTell()?batch(()=>{acmDay();return new Map(rows.filter(x=>ridePoint(x.a.ll)).map(({a})=>{const c=classOf(a);return [a,{can:mapCan(c),pay:mapPay(c)}]}))}):null;
  const data={one:!!one,key:[sd,sg,kind,myPlace?.name||'',myPlace?.m||'',...(RK?[RK]:[])].join(),list:one&&RK?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,h,km})=>({id:a.id,name:a.n,sg:a.sg,ar:h.ar,ll:a.ll,price:rentPay(h,RK),label:rentSay(h,RK),rent:RK,...(RK==='wol'?{m:h.last[3]}:{P:c.P}),pay:'',rg:rgT(a),dg:rgDong(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):one?rows.filter(x=>ridePoint(x.a.ll)).map(({a,c,km})=>({id:a.id,name:a.n,sg:a.sg,ar:a.ar,ll:a.ll,price:kr(c.P),label:mapPriceLabel(a),typed:!!typedP(a),P:c.P,can:-1,pay:'',...canOf?.get(a),rg:rgT(a),dg:rgDong(a),dist:km!=null?(myPlace?.name?walkSay(km,a.spot===2):crowSay(0,0,km)):''})):areas};
  const panel=$('p-apt'),points=JSON.stringify([data.key,data.list.length,one?rows.map(x=>x.c.P).join():0,one?data.list.map(x=>x.can+x.pay+(RK?x.price:'')).join()+pinTell():0]);
  if(panel._pins!==points||panel.querySelector('#houseCanvas.offlineMap')){panel._pins=points;panel.__lh=null}
