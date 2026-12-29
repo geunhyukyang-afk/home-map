@@ -13,3 +13,4 @@ test('지울 때 사진이나 글을 더한 기록과 상대 기록은 남긴다
 test('네이버 주소를 열거나 비밀번호를 묻는 코드가 없다',()=>A.ok(!/fetch\(|naver\.(me|com)|type="password"/.test(block)));
 test('가입 직후와 마이에 하나씩만 있고, 앱이 파일을 함께 받아 둔다',()=>{A.equal(S.split('data-nvin>').length-1,1);A.ok(R('core.js').includes('id="cnv"')&&R('core.js').includes("sessionStorage.setItem('nv-go'"));A.ok(R('index.html').includes('src="list-in.js"')&&R('sw.js').includes("'list-in.js'"))});
 test('지도의 찜은 속이 빈 하트로 따로 묶고 찜한 곳이라고 읽는다',()=>{A.ok(at('const recSay=','\n').includes("g.wish?'찜한 곳':'다녀온 곳'"));A.ok(R('index.html').includes('.rcP.wish svg{fill:#fff'))});
+test('약관을 확인할 때까지 꺼 두면 두 단추가 없고, 이미 가져온 곳은 지울 수 있다',()=>{A.equal(require('../app/list-in.js').ON,false);A.ok(R('core.js').includes("(window.ListIn?.ON?'<button id=\"cnv\">")&&R('core.js').includes("if($i('cnv'))"));A.ok(S.includes("ListIn.ON||nvSets().length?'<button")&&S.includes('가져온 목록 지우기'));A.ok(block.includes('if(!ListIn.ON||'))});
