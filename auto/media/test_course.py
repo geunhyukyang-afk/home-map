@@ -16,5 +16,5 @@ class T(unittest.TestCase):
         from datetime import datetime
         now=datetime(2026,12,27);L=[dict(contentid=str(i),title='c') for i in(1,2,3)];P=[part(0,'1','a'),part(1,'2','b')]
         doc,_=C.merge(dict(list=[[2,'옛것',[]],[9,'없어진 것',[]]]),L,[(L[0],P),(L[1],None)],AT,now)
-        self.assertEqual([c[0] for c in doc['list']],[1,2]);self.assertEqual(doc['left'],[2,3]);self.assertFalse(C.fresh(doc,now));self.assertTrue(C.fresh(dict(doc,left=[]),now));self.assertFalse(C.fresh({},now))
+        self.assertEqual([c[0] for c in doc['list']],[1,2]);self.assertEqual(doc['left'],[2,3]);again,_=C.merge(doc,L,[(L[1],P)],AT,now);self.assertEqual(again['left'],[3]);self.assertFalse(C.fresh(doc,now));self.assertTrue(C.fresh(dict(doc,left=[]),now));self.assertFalse(C.fresh({},now))
 if __name__=='__main__':unittest.main()
