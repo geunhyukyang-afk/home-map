@@ -121,6 +121,10 @@ function server(fdb,now,stamp){
     follow:(to,on)=>{const u=at().uid,r=fdb.doc('follows/'+u+'_'+to);return on?r.set({by:u,to,at:stamp()}):r.delete()},
     wall:async(to)=>{const u=at().uid,w=fdb.batch();w.set(fdb.doc('walls/'+u+'_'+to),{by:u,to,at:stamp()});w.delete(fdb.doc('follows/'+u+'_'+to));w.delete(fdb.doc('follows/'+to+'_'+u));await w.commit()},
     ties:async()=>{const u=at().uid,[f,b,g]=await Promise.all([fdb.collection('follows').where('by','==',u).get(),fdb.collection('walls').where('by','==',u).get(),fdb.collection('flags').where('by','==',u).get()]);return{hid:new Set(rows(g).map(x=>x.post)),fo:new Set(rows(f).map(x=>x.to)),walls:new Set(rows(b).map(x=>x.to))}},
+    // 내가 팔로우한 사람과 나를 팔로우한 사람. 새로 맺은 차례로 준다. 규칙이 나와 이어진 것만 읽게 한다.
+    mates:async()=>{const u=at().uid,F=fdb.collection('follows'),L=(q,k)=>[...new Set(rows(q).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0)).map(x=>x[k]))].filter(v=>typeof v==='string'&&v&&v!==u),[f,b]=await Promise.all([F.where('by','==',u).get(),F.where('to','==',u).get()]);return{fo:L(f,'to'),by:L(b,'by')}},
+    // 나를 팔로우한 사람을 뺀다. 상대가 다시 누르면 다시 이어진다. 못 오게 하려면 숨기기(wall)를 쓴다.
+    shed:who=>fdb.doc('follows/'+who+'_'+at().uid).delete(),
     // 연결을 끊거나 탈퇴할 때: 내 글과, 내가 좋다고 한 상대 글을 먼저 내린다.
     async close(comments,quit){
       const u=at().uid,mine=await this.mine();
@@ -244,6 +248,29 @@ function view(sv,x){
     w.d.onclose=()=>{w.d.remove();if(WHO===w)WHO=null;if(x.on())x.draw()};
     document.body.append(w.d);w.d.showModal();fill(w.d);whoLoad()
   }
+  // 팔로워와 팔로잉: 실제로 이어진 사람만 센다. 숨긴 사람은 양쪽에서 뺀다. 연결된 상대는 따로 팔로우했을 때만 든다.
+  let MT=null,ML=null;const moved=()=>{MT=null;ML?.();x.mates?.()};
+  async function mates(again){
+    fresh();const u=S.uid;if(!u)return null;
+    if(again||MT?.u!==u||Date.now()-MT.t>6e4){const m={u,t:Date.now()};m.p=Promise.all([sv.mates(),S.ready?null:sv.ties()]).then(([v,t])=>{if(u!==x.me())return null;if(t){S.walls=t.walls;S.hid=t.hid;S.ready=true}S.fo=new Set(v.fo);S.by=new Set(v.by);return true}).catch(z=>{if(MT===m)MT=null;throw z});MT=m}
+    if(!await MT.p||u!==x.me())return null;const ok=L=>[...L].filter(i=>!S.walls.has(i));return{fo:ok(S.fo),by:ok(S.by)}
+  }
+  const count=()=>mates().then(m=>m&&{fo:m.fo.length,by:m.by.length});
+  function matesOpen(k){
+    const d=sheet('ofM','팔로우','<div class="rhPosts"><div class="ofSeg" role="tablist" aria-label="팔로우"></div><div class="ofMB"></div></div>');let M=null,bad=false,n=50,run=0;
+    const row=i=>'<div class="ofMe ofMR" data-ofu="'+e(i)+'"><button type="button" class="ofWho" data-of="who" data-u="'+e(i)+'">'+face(i)+'<b>'+nick(i)+'</b></button>'+fobtn(i)+(k==='by'?'<button type="button" class="ofShed" data-ofshed="'+e(i)+'" aria-label="'+nick(i)+' 팔로워에서 빼기">빼기</button>':'')+'</div>';
+    const draw=()=>{const L=M?.[k]||[];
+      d.querySelector('.ofSeg').innerHTML=[['by','팔로워'],['fo','팔로잉']].map(([v,t])=>'<button type="button" role="tab" data-ofmt="'+v+'" aria-selected="'+(k===v)+'">'+t+(M?' '+[...S[v]].filter(i=>!S.walls.has(i)).length.toLocaleString():'')+'</button>').join('');
+      d.querySelector('.ofMB').innerHTML=bad?'<div class="ofNone"><b>불러오지 못했어요</b><button type="button" data-ofmt="'+k+'">다시 시도</button></div>':!M?'<div class="ofNone" role="status"><b>불러오는 중</b></div>':L.length?L.slice(0,n).map(row).join('')+(L.length>n?'<button type="button" class="btn" data-ofmmore>더 보기</button>':''):
+        '<div class="ofNone"><b>'+(k==='by'?'아직 팔로워가 없어요':'아직 팔로우한 사람이 없어요')+'</b></div>';fill(d)};
+    const get=async force=>{const at=++run;bad=false;try{const v=await mates(force);if(!v)return d.close();const L=v[k].slice(0,n).filter(i=>!names.has(i));await Promise.all(L.map(i=>sv.nick(i).then(t=>names.set(i,t||'별명 없음'),()=>{})));if(at===run)M=v}catch{if(at===run)bad=true}if(at===run&&d.isConnected)draw()};
+    d.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ofmt],[data-ofmmore],[data-ofshed]');if(!b)return;
+      if('ofmmore' in b.dataset)n+=50;else if(b.dataset.ofmt){k=b.dataset.ofmt;n=50;if(M)draw()}
+      else{const u=b.dataset.ofshed;if(!await x.ask('이 사람을 팔로워에서 뺄까요? 상대에게는 알리지 않아요.','빼기'))return;b.disabled=true;try{await sv.shed(u);S.by.delete(u);if(M)M.by=M.by.filter(i=>i!==u);say('팔로워에서 뺐어요')}catch{b.disabled=false;return fail()}draw();moved();return}
+      get()});
+    ML=()=>{if(M)d.querySelectorAll('[role=tab]').forEach(b=>{const v=b.dataset.ofmt;b.textContent=(v==='by'?'팔로워 ':'팔로잉 ')+[...S[v]].filter(i=>!S.walls.has(i)).length.toLocaleString()})};
+    d.onclose=()=>{d.remove();ML=null;if(x.on())x.draw()};document.body.append(d);d.showModal();draw();get(true)
+  }
   // 신고하는 까닭. 앞의 셋은 모두에게 바로 가린다.
   const WHY=[['now','개인정보 노출'],['now','노출이 심한 사진'],['now','내 사진이나 얼굴을 허락 없이 사용'],['etc','광고·도배'],['etc','욕설·괴롭힘'],['etc','기타']];
   const whyAsk=()=>new Promise(done=>{
@@ -319,13 +346,13 @@ function view(sv,x){
       if(k==='down')t.closest('article')?.remove();else{const l=t.closest('.ofLine'),now={...c,ok:{...c.ok,[S.uid]:k==='yes'}};if(l)l.outerHTML=line(now)}
       return}
     if(k==='fo'){const u=t.dataset.u,on=!S.fo.has(u);t.disabled=true;
-      try{await sv.follow(u,on);on?S.fo.add(u):S.fo.delete(u);document.querySelectorAll('.ofFo').forEach(b=>{if(b.dataset.u===u){b.setAttribute('aria-pressed',on);b.textContent=on?'팔로잉':'팔로우'}})}catch{fail()}t.disabled=false;return}
+      try{await sv.follow(u,on);on?S.fo.add(u):S.fo.delete(u);document.querySelectorAll('.ofFo').forEach(b=>{if(b.dataset.u===u){b.setAttribute('aria-pressed',on);b.textContent=on?'팔로잉':'팔로우'}});moved()}catch{fail()}t.disabled=false;return}
     if(k==='flag'){const w=await whyAsk();if(!w)return;
       try{await sv.flag(id,w[0],w[1]);S.hid.add(id);t.closest('article')?.remove();say('신고했어요')}catch{fail()}return}
     if(k==='wall'){const u=t.dataset.u;if(!await x.ask('이 사람의 글을 숨길까요? 서로 팔로우도 끊겨요.','숨기기'))return;
-      try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);if(WHO?.u===u)WHO.d.close();document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('숨겼어요')}catch{fail()}}
+      try{await sv.wall(u);S.walls.add(u);S.fo.delete(u);S.by?.delete(u);moved();if(WHO?.u===u)WHO.d.close();document.querySelectorAll('.ofFd [data-ofu]').forEach(a=>{if(a.dataset.ofu===u)a.remove()});say('숨겼어요')}catch{fail()}}
   }
-  return{who,spot,mark,html,load,sync,fill,line,click,agree,down,S}
+  return{who,count,matesOpen,spot,mark,html,load,sync,fill,line,click,agree,down,S}
 }
 return{NEWS,newsKey,newsOf,look,rank,line2,MULTI,dots,tally,pidOf,openable,state,postOf,placeOf,nickOK,shown,merge,picsOf,server,view}
 });
