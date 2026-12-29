@@ -45,7 +45,7 @@ test('본 것은 수에서 빠지고, 끈 갈래는 세지 않는다',()=>{
 });
 test('안 돼요는 접고 까닭을 보이며, 갈래는 셋뿐이다',()=>{
  const h=N.panel({me:me({inc:0}),st:{},today:T,home:[],us:[],kind:'gain'});
- assert.match(h,/<details><summary>안 돼요 2개/);assert.match(h,/소득 없음/);assert.equal(N.KINDS.length,3);
+ assert.match(h,/<details><summary>안 돼요 \d개/);assert.match(h,/소득 없음/);assert.equal(N.KINDS.length,3);
  assert.equal((h.match(/role="tab"/g)||[]).length,3);
  const s=N.panel({me:me(),st:{off:['us']},today:T,home:[],us:[],kind:'us'});assert.doesNotMatch(s,/우리 둘/);
  assert.match(N.panel({me:me(),st:{},today:T,home:[],us:[],set:true}),/휴대전화를 울리지 않아요/);

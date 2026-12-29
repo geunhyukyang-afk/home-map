@@ -12,6 +12,7 @@
   const md = s => +s.slice(5, 7) + '월 ' + +s.slice(8, 10) + '일';
   const dot = s => s.replace(/-/g, '.');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const monthEnd = (s, n) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) + n, 0)).toISOString().slice(0, 10);   // n달 뒤의 말일
   const man = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '만 원';
 
   // ── 혜택 자료. 공식 글에서 확인한 것만 싣고, 확인한 날(at)과 출처를 함께 둔다. ──
@@ -49,6 +50,40 @@
       todo: ['1월 출시 발표 확인하기', '사려는 집이 아파트가 아니고 4억 원 이하인지 보기', '보금자리론, 디딤돌대출과 금리 견주기'], docs: ['필요한 서류는 아직 발표 전이에요. 나오면 여기에 바로 채울게요'], noDocs: true,
       care: ['아파트를 사려면 지금 있는 보금자리론과 디딤돌대출을 쓰면 돼요.', '전용 85㎡ 이하 집만 돼요.', '금리는 아직 정해지지 않았어요.'],
       src: [['금융위원회 설명(2026.8.18)', 'https://fsc.go.kr/no010102/87550'], ['금융위원회 2027년 예산 확정(2026.12.3)', 'https://fsc.go.kr/no010101/88308']], seen: '나이, 소득, 집 크기는 금융위원회가 인스타그램에 올린 안내 그림에서 봤어요.'
+    },
+    // quiet: 급하지 않은 것. 목록에는 있지만 날짜가 다가오기 전에는 새 소식으로 세지 않는다.
+    {
+      id: 'sme', n: '중소기업 청년 소득세 감면', quiet: true, always: '회사에 신청', at: '2026-12-29', dueOf: me => me.join ? monthEnd(me.join, 1) : '', openSay: '취업한 달의 다음 달 말일까지 회사에 내요',
+      dueSay: '취업한 달의 다음 달 말일이에요', gain: () => '소득세의 90%를 한 해 200만 원까지, 5년 동안 덜 내요', short: '소득세 90%를 덜 내요', need: [{ k: 'hire' }], left: ['회사가 감면 업종인 중소기업인지, 전에 받은 5년이 끝났는지'],
+      todo: ['회사에 감면 업종인 중소기업인지 묻기', '전에 감면받은 적이 있는지 확인하기', '감면신청서를 회사에 내기'], docs: ['중소기업 취업자 소득세 감면신청서', '군 복무를 했다면 복무 기간이 나온 서류'],
+      care: ['취업할 때 만 34세까지예요. 군 복무 기간은 6년까지 빼 줘요.', '2026년 12월 31일까지 취업한 사람까지예요.', '임원이나 대표의 가족이면 안 돼요.'],
+      src: [['국세청 중소기업 취업자 소득세 감면', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239023'], ['생활법령 중소기업 취업 청년 감면', 'https://m.easylaw.go.kr/MOB/OnhunqnaInfoRetrieve.laf?onhunqnaAstSeq=82&onhunqueSeq=5875']]
+    },
+    {
+      id: 'settle', n: '연말정산 간소화 자료 확인', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '1월 15일에 열려요', at: '2026-12-29',
+      gain: () => '빠진 공제를 챙기면 낸 세금을 더 돌려받아요', need: [{ k: 'tax' }],
+      todo: ['홈택스에서 간소화 자료 받기', '연금과 기부한 돈이 빠지지 않았는지 보기', '회사가 정한 날까지 내기'], docs: ['간소화 자료', '간소화에 안 뜬 것의 영수증(월세 계약서와 이체 내역 등)'],
+      care: ['내는 날은 회사마다 달라요.', '회사가 자료를 한꺼번에 받는 곳이면 1월 19일까지 홈택스에서 동의해야 해요.'],
+      go: ['홈택스 열기', 'https://www.hometax.go.kr'], src: [['국세청 연말정산 안내(2026.12.16)', 'https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780']]
+    },
+    {
+      id: 'rent', n: '월세 세액공제', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '연말정산 때 내요', at: '2026-12-29',
+      gain: me => me.inc != null ? '낸 월세의 ' + (me.inc <= 5500 ? 17 : 15) + '%, 최대 ' + man(1000 * (me.inc <= 5500 ? .17 : .15)) : '낸 월세의 15~17%를 돌려받아요', need: [{ k: 'rent' }, { k: 'noHome' }, { k: 'inc', max: 8000 }], left: ['집이 85㎡ 이하나 기준시가 4억 원 이하인지, 전입신고를 했는지'],
+      todo: ['전입신고한 주소와 계약서 주소가 같은지 보기', '한 해 낸 월세 이체 내역 받기', '연말정산 때 회사에 내기'], docs: ['주민등록등본', '임대차계약서 사본', '월세를 보낸 이체 내역'],
+      care: ['한 해 낸 월세 1,000만 원까지만 쳐 줘요.', '낸 세금까지만 돌려받아요.'],
+      src: [['국세청 월세 세액공제 안내', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40613&cntntsId=239025']]
+    },
+    {
+      id: 'dream', n: '청년주택드림 청약통장', quiet: true, always: '늘 받아요', at: '2026-12-29', openSay: '은행에서 늘 받아요', gain: () => '금리 최고 연 4.5%, 넣은 돈의 40%를 한 해 120만 원까지 소득공제', short: '금리 최고 연 4.5%, 소득공제도 돼요', need: [{ k: 'age', max: 34 }, { k: 'noHome' }, { k: 'inc', max: 7000, min: 1 }], left: ['지금 있는 청약통장을 바꿀 수 있는지'],
+      todo: ['지금 쓰는 청약통장 종류 보기', '은행에서 가입하거나 바꾸기', '연말정산 때 소득공제 신청하기'], docs: ['신분증', '지난해 소득을 보여 주는 서류(소득확인증명서 등)', '무주택확약서(은행에서 써요)'],
+      care: ['이미 당첨된 통장은 바꿀 수 없어요.', '금리는 2년 넘게 둘 때 가장 높아요.', '소득 기준은 2026년 10월에 5,000만 원에서 7,000만 원으로 넓힌다고 발표했어요. 은행에서 한 번 더 확인하세요.'],
+      src: [['국토교통부 청년주택드림 청약통장', 'https://www.molit.go.kr/2024dreamaccount/main.jsp']]
+    },
+    {
+      id: 'future', n: '청년미래적금 3차 모집', quiet: true, draft: true, at: '2026-12-29', openSay: '2027년에 모집할 예정이고, 날짜는 아직 발표 전이에요', gain: () => '달마다 50만 원까지 3년 넣으면 정부가 돈을 보태고 이자에 세금이 없어요', short: '정부가 돈을 보태는 3년 적금이에요', need: [{ k: 'age', max: 34 }, { k: 'inc', max: 7500, min: 1 }],
+      todo: ['모집 날짜 발표 기다리기', '은행 앱에서 신청하기'], docs: ['전산으로 확인해서 따로 낼 서류는 없어요. 요청받으면 가족관계증명서나 중소기업확인서를 내요'], noDocs: true,
+      care: ['가구 소득도 함께 봐요(중위소득 200% 이하).', '총급여가 6,000만 원을 넘으면 정부가 보태는 돈은 없고 세금만 없어요.', '3차 조건은 바뀔 수 있어요.'],
+      src: [['금융위원회 2차 모집 안내(2026.9.30)', 'https://fsc.go.kr/no010101/87820']]
     }
   ];
   // 정부와 시군구 혜택(perks.js 자료의 한 줄)을 알림창 혜택과 같은 모양으로 만든다. 조건 칸이 빈 자료가 있어 "해당돼요"라고 하지 않는다.
@@ -66,14 +101,17 @@
     };
   }
   const byId = id => ITEMS.find(x => x.id === id) || null;
-  const dueOf = (x, today) => x.due || (x.yearly ? (t => t < today ? (+today.slice(0, 4) + 1) + '-' + x.yearly : t)(today.slice(0, 4) + '-' + x.yearly) : '');
+  const dueOf = (x, today) => x.due || (x.mine || '') || (x.yearly ? (t => t < today ? (+today.slice(0, 4) + 1) + '-' + x.yearly : t)(today.slice(0, 4) + '-' + x.yearly) : '');
 
   // ── 나에게 해당되는지. me: {age, inc, noHome, first, reg}. 모르는 값은 null ──
   const V = { yes: '해당돼요', check: '이것만 확인하면 돼요', no: '안 돼요' };
-  const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', first: '집을 산 적이 있는지' };
+  const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', rent: '월세로 사는지', hire: '입사한 날', first: '집을 산 적이 있는지' };
   function cond(c, me) {
     if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; return me.age == null ? { ok: null, t } : { ok: me.age <= c.max && me.age >= (c.min ?? 19), t, mine: '만 ' + me.age + '세' }; }
-    if (c.k === 'inc') return me.inc == null ? { ok: null, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하' } : { ok: me.inc <= c.max, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하', mine: me.inc.toLocaleString('ko-KR') + '만 원' };
+    if (c.k === 'rent') return { ok: me.rent ?? null, t: '월세로 사는 사람', mine: me.rent == null ? '' : me.rent ? '월세' : '월세 아님' };
+    // 취업한 날의 나이. 군 복무로 6년까지 빼 주므로 35~40세는 안 된다고 하지 않는다.
+    if (c.k === 'hire') return me.hire == null ? { ok: null, t: '취업할 때 만 34세 이하' } : { ok: me.hire <= 40, soft: me.hire > 34, t: '취업할 때 만 34세 이하', mine: '만 ' + me.hire + '세' };
+    if (c.k === 'inc') return me.inc == null ? { ok: null, t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하' } : { ok: me.inc <= c.max && me.inc >= (c.min || 0), t: '한 해 소득 ' + c.max.toLocaleString('ko-KR') + '만 원 이하', mine: me.inc.toLocaleString('ko-KR') + '만 원' };
     if (c.k === 'tax') return me.inc == null ? { ok: null, t: '낼 세금이 있는 사람' } : { ok: me.inc > 0, t: '낼 세금이 있는 사람', mine: me.inc > 0 ? '연봉 ' + me.inc.toLocaleString('ko-KR') + '만 원' : '소득 없음' };
     if (c.k === 'noHome') return { ok: me.noHome ?? null, t: '무주택', mine: me.noHome == null ? '' : me.noHome ? '무주택' : '집 있음' };
     if (c.k === 'first') return { ok: me.first ?? null, t: '처음 집을 사는 사람', mine: me.first == null ? '' : me.first ? '산 적 없음' : '산 적 있음' };
@@ -84,13 +122,15 @@
     if (bad) return { v: 'no', why: bad.t + '만 돼요 · 나는 ' + bad.mine, rows };
     if (un.length) return { v: 'check', why: ASK[un[0].k] + '만 알려 주시면 바로 나와요', ask: un[0].k, rows };
     if (x.draft) return { v: 'check', wait: true, why: '지금 나온 조건에는 맞아요. 확정되면 다시 알려 드려요', rows };
+    if (!x.gov && x.left) return { v: 'check', why: (rows.some(r => r.soft) ? '군 복무 기간을 뺀 나이, ' : '') + x.left.join(', ') + '만 확인하면 돼요', rows };
     if (x.gov) return { v: 'check', why: x.left.length ? x.left.join(', ') + '만 확인하면 돼요' : '대상 글만 확인하면 돼요', rows };
     return { v: 'yes', why: x.need.length ? rows.map(r => r.mine).filter(Boolean).join(' · ') : '누구나 받을 수 있어요', rows };
   }
 
   // ── 언제 다시 알릴지 ──
   // 고르기 전: 처음 한 번, 마감 3일 전부터 한 번 더. 관심 있어요: 열리기 7일 전, 열린 날, 마감 7일·3일·하루 전과 마감 날. 신청했거나 관심 없으면 멈춘다.
-  const stOf = (st, id) => st?.i?.[id] || {};
+  // 해마다 오는 혜택은 지난해에 신청했다고 한 것을 새해에는 다시 챙긴다.
+  const stOf = (st, id, x, today) => { const s = st?.i?.[id] || {}; return x?.yearly && s.done && new Date(s.done + 324e5).getUTCFullYear() < +dueOf(x, today).slice(0, 4) ? { ...s, done: 0, d: [] } : s; };
   function phase(x, s, today) {
     if (s.w === 'n' || s.done) return '';
     if (x.gone) return s.w === 'y' ? 'gone' : '';
@@ -102,7 +142,9 @@
       if (o != null && o > 0 && o <= 7) return 'soon';
       return 'keep';
     }
-    return n != null && n <= 3 ? 'last' : 'new';
+    if (o != null && o <= 7 && o > -14) return o > 0 ? 'soon' : 'open';
+    if (n != null && n <= 3) return 'last';
+    return (x.quiet && !(n != null && n <= 35)) || (x.yearly && n > 60) ? '' : 'new';
   }
   // 바뀐 것(chg)이 있으면 관심 있는 사람에게 바뀐 점만 알린다.
   const keyOf = (x, s, today) => { const p = phase(x, s, today); return p ? p + (dueOf(x, today) || '').slice(0, 4) + (x.chg ? ':' + x.chg.at : '') : ''; };
@@ -114,7 +156,7 @@
     const due = dueOf(x, today);
     if (due) { const n = gap(today, due); return n <= 30 ? left(n) : md(due) + '까지'; }
     if (x.open) { const n = gap(today, x.open); return n > 0 ? (n <= 30 ? n + '일 뒤 열려요' : md(x.open) + '에 열려요') : '신청 받는 중'; }
-    return x.openMonth ? +x.openMonth.slice(5) + '월 예정' : x.openSay ? '시작 전' : '늘 받아요';
+    return x.openMonth ? +x.openMonth.slice(5) + '월 예정' : x.always || (x.openSay ? '시작 전' : '늘 받아요');
   }
   // 다음에 알릴 날들. 화면에 그대로 적어, 언제 다시 울릴지 알게 한다.
   function next(x, today) {
@@ -123,11 +165,13 @@
     if (due) L.push([plus(due, -7), '마감 일주일 전'], [plus(due, -3), '마감 사흘 전'], [plus(due, -1), '마감 하루 전'], [due, '마감 날']);
     return L.filter(d => d[0] > today || d[0] === due && due >= today).sort((a, b) => a[0] < b[0] ? -1 : 1);
   }
+  // 입사한 날처럼 내 정보로 정해지는 마감을 채운다. 이미 지난 마감은 쓰지 않는다.
+  const own = (x, me, today) => { if (!x.dueOf) return x; const d = x.dueOf(me); return { ...x, mine: d && d >= today ? d : '' }; };
   // 혜택 갈래의 목록. 급한 것, 해당되는 것이 먼저다.
   // more: 정부·동네 혜택 가운데 챙기는 것과 새로 생긴 것(gov로 만든 것)
   function gains(me, st, today, more) {
-    const L = [...ITEMS, ...(more || [])].map(x => { const s = stOf(st, x.id), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && (key.indexOf('keep') !== 0 || !!x.chg && s.w === 'y') && j.v !== 'no' && s.seen !== key }; });
-    const R = { yes: 0, check: 1, no: 2 }, up = r => r.fresh && (r.x.gov || r.x.chg) ? 1 : 0, by = (a, b) => (a.n ?? 999) > 30 && (b.n ?? 999) > 30 && up(b) - up(a) || ((a.n ?? 999) > 30 && (b.n ?? 999) > 30 ? R[a.j.v] - R[b.j.v] || (b.s.w === 'y') - (a.s.w === 'y') : (a.n ?? 999) - (b.n ?? 999) || R[a.j.v] - R[b.j.v]);
+    const L = [...ITEMS.filter(x => !(x.until && today > x.until)).map(x => own(x, me, today)), ...(more || [])].map(x => { const s = stOf(st, x.id, x, today), j = judge(x, me), due = dueOf(x, today), key = keyOf(x, s, today); return { x, s, j, due, n: due ? gap(today, due) : null, key, fresh: !!key && (key.indexOf('keep') !== 0 || !!x.chg && s.w === 'y') && j.v !== 'no' && s.seen !== key }; });
+    const R = { yes: 0, check: 1, no: 2 }, up = r => r.fresh && (r.x.gov || r.x.chg) ? 1 : 0, by = (a, b) => (a.n ?? 999) > 35 && (b.n ?? 999) > 35 && up(b) - up(a) || ((a.n ?? 999) > 35 && (b.n ?? 999) > 35 ? R[a.j.v] - R[b.j.v] || (b.s.w === 'y') - (a.s.w === 'y') : (a.n ?? 999) - (b.n ?? 999) || R[a.j.v] - R[b.j.v]);
     return { on: L.filter(r => r.j.v !== 'no' && r.s.w !== 'n' && !r.s.done).sort(by), done: L.filter(r => r.s.done), off: L.filter(r => r.s.w === 'n' && !r.s.done), no: L.filter(r => r.j.v === 'no' && r.s.w !== 'n' && !r.s.done) };
   }
 
@@ -212,10 +256,12 @@
   function askHTML(k) {
     const two = (q, a) => `<div class="nwAsk"><b>${q}</b><div class="nwBt">${a.map(([v, t]) => `<button type="button" data-nwans="${v}">${t}</button>`).join('')}</div></div>`;
     if (k === 'first') return two('집을 산 적이 있나요?', [['first:y', '없어요'], ['first:n', '있어요']]);
+    if (k === 'rent') return two('지금 월세로 사나요?', [['live:월세', '월세예요'], ['live:', '아니에요']]);
     if (k === 'noHome') return two('지금 집이 있나요?', [['hold:none', '없어요'], ['hold:keep', '있어요']]);
-    return `<form class="nwAsk" data-nwask="${k === 'age' ? 'birth' : 'inc'}" novalidate><b>${k === 'age' ? '생년월일이 언제예요?' : '세전 연봉이 얼마예요?'}</b><div class="nwBt">${k === 'age' ? '<input type="date" name="v" min="1920-01-01" aria-label="생년월일">' : '<input name="v" inputmode="numeric" autocomplete="off" placeholder="예: 4800" aria-label="세전 연봉 만원">'}<button class="on">저장하기</button></div></form>`;
+    return `<form class="nwAsk" data-nwask="${k === 'age' ? 'birth' : k === 'hire' ? 'join' : 'inc'}" novalidate><b>${k === 'age' ? '생년월일이 언제예요?' : k === 'hire' ? '지금 회사에 언제 들어갔어요?' : '세전 연봉이 얼마예요?'}</b><div class="nwBt">${k === 'age' || k === 'hire' ? `<input type="date" name="v" min="1920-01-01" aria-label="${k === 'age' ? '생년월일' : '입사한 날'}">` : '<input name="v" inputmode="numeric" autocomplete="off" placeholder="예: 4800" aria-label="세전 연봉 만원">'}<button class="on">저장하기</button></div></form>`;
   }
   function sheet(x, me, s, today, f = {}, peer = null) {
+    x = own(x, me, today);
     const j = judge(x, me), due = dueOf(x, today), n = due ? gap(today, due) : null, nx = next(x, today), ck = (i, t) => `<button type="button" class="nwCk" role="checkbox" data-nwck="${i}" aria-checked="${!!s.d?.includes(i)}"><i aria-hidden="true">${s.d?.includes(i) ? '✓' : ''}</i><span>${esc(t)}</span></button>`;
     const num = (k, t, sub, ph) => `<label><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><span><input inputmode="numeric" autocomplete="off" data-nwf="${k}" value="${esc(f[k] ?? '')}" placeholder="${ph || 0}"><em>만</em></span></label>`;
     return `<div class="nwP nwD"><h2 class="nwBig ${j.v}">${V[j.v]}</h2><p>${esc(j.why)}${j.v === 'check' && x.limit ? '. ' + esc(x.limit) : ''}</p>
@@ -232,5 +278,5 @@
     ${x.go ? `<a class="nwGo" href="${x.go[1]}" target="_blank" rel="noopener">${esc(x.go[0])}</a>` : ''}
     <p class="nwS">${dot(x.at)} 확인 · ${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}${x.seen ? '<br>' + esc(x.seen) : ''}<br>예상이에요. 실제로 되는지는 신청하는 곳에서 정해요. 적은 것은 나만 볼 수 있어요.</p></div>`;
   }
-  return { ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, style, gap, plus, pos };
+  return { own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, style, gap, plus, pos };
 });

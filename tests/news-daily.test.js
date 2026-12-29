@@ -32,3 +32,19 @@ test('자료: 소식과 서류 파일이 있고 모양이 맞다',()=>{
  assert.ok(K.length>300&&K.filter(k=>ids.has(k)).length>K.length*.95);assert.ok(K.every(k=>Array.isArray(more[k][0])&&more[k][0].length<=10));
  assert.equal(P.until('2027.1.3까지'),'2027-01-03');
 });
+test('입사한 날로 감면 신청 마감을 셈하고, 회사 확인 전에는 해당돼요라고 하지 않는다',()=>{
+ const g=(m,t=T)=>N.gains(me(m),{},t).on.find(r=>r.x.id==='sme'),a=g({join:'2026-12-02',hire:33});
+ assert.equal(a.due,'2027-01-31');assert.equal(a.j.v,'check');assert.equal(a.fresh,true);
+ assert.equal(g({join:'2026-12-02',hire:33},'2027-02-01').due,'');assert.equal(g({}).j.ask,'hire');
+ assert.match(g({join:'2026-12-02',hire:36}).j.why,/군 복무/);assert.equal(N.judge(N.byId('sme'),me({hire:41})).v,'no');
+});
+test('급하지 않은 것은 날짜가 다가올 때만 새 소식이고, 철이 지나면 빠진다',()=>{
+ const g=(id,t)=>N.gains(me({rent:true}),{},t).on.find(r=>r.x.id===id);
+ assert.equal(g('settle',T).fresh,false);assert.equal(g('settle','2027-01-10').fresh,true);assert.equal(g('settle','2027-03-11'),undefined);
+ assert.equal(N.judge(N.byId('rent'),me({rent:false})).v,'no');assert.equal(g('rent',T).j.v,'check');
+});
+test('해마다 오는 혜택은 새해에 다시 챙긴다',()=>{
+ const st={i:{pension:{w:'y',done:Date.parse('2026-12-30T03:00:00Z')}}};
+ assert.equal(N.gains(me(),st,'2026-12-31').done.length,1);assert.equal(N.gains(me(),st,'2027-12-25').done.length,0);
+ assert.equal(N.gains(me(),{},'2027-01-10').on.find(r=>r.x.id==='pension').fresh,false);
+});
