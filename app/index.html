@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.796.01c4773f8d70">
+<meta name="hc-release" content="v105.797.febbcd0173fa">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=fetch(s).then(r=>r.ok?r.text():null).catch(()=>null);</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -4904,7 +4904,8 @@ html[data-design] body.mapView #p-apt .mapRank{top:88px}
 /* 좁은 화면에서 고르기 줄이 두 줄이 되면 '추천만' 칩이 순위 단추를 덮는다: 순위 단추를 한 줄만큼 내린다 */
 @media (max-width:520px){html[data-design] body.mapView #p-apt.hPick .mapRank{top:134px}}
 /* 바텀시트: 접히면 한 줄만 보이고, 누르거나 끌어 올리면 목록이 올라온다. */
-html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet{position:absolute;left:8px;right:8px;bottom:0;z-index:6;height:min(76%,560px);margin:0;padding:0 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -4px 26px rgba(25,31,40,.2);overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - var(--mapPeek,62px)));transition:transform 280ms cubic-bezier(0.22,1,0.36,1);will-change:transform}
+html[data-design] body.mapView #p-apt .mapResults.mSheet>.mapSheet{position:absolute;left:8px;right:8px;bottom:0;z-index:6;height:min(76%,560px);margin:0;padding:0 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -4px 26px rgba(25,31,40,.2);overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - var(--mapPeek,62px)));will-change:transform}
+/* 새로 그릴 때마다 목록이 펼쳤다 접히지 않게, 손으로 여닫을 때만 움직인다 */html[data-design] body.mapView.sheetGo #p-apt .mapResults.mSheet>.mapSheet{transition:transform 280ms cubic-bezier(0.22,1,0.36,1)}
 html[data-design] body.mapView.mapListBig #p-apt .mapResults.mSheet>.mapSheet{transform:none;overflow-y:auto}
 html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop{position:sticky;top:0;z-index:4;background:#fff;border-radius:20px 20px 0 0;min-height:var(--mapPeek,62px);touch-action:none}
 html[data-design] body.mapView #p-apt .mapResults.mSheet .sheetTop::before{content:"";position:absolute;left:calc(50% - 18px);top:7px;width:36px;height:4px;border-radius:2px;background:#EFEBE8}
@@ -7410,6 +7411,34 @@ html[data-design] body #gate .farEnd:not(#_){margin-top:56px;padding:20px 20px c
 html[data-design] body #gate .farEnd:not(#_) button:not(#_):not(#__){display:inline-flex;width:auto;min-height:44px;margin:0;padding:0 4px;border:0!important;background:none!important;color:#716B67!important;font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 #gate .quitInfo ul{margin:6px 0 10px;padding-left:18px}#gate .quitInfo li{margin:3px 0}#gate .quitInfo p{margin:4px 0 0}
 html[data-design] body .myOut:not(#_){display:block;width:100%;min-height:52px;margin:8px 0 0;padding:0;border:0;background:none!important;color:#1D1B1A!important;font-size:15px;font-weight:500;text-align:left}
+/* 797 부동산 지도: 멀리서는 이름만, 겹치면 점으로. 집·기록·직장을 단추로 켜고 끈다 */
+html[data-design] body #p-apt .mapResults .housePin.areaPin.pill:not(#_){height:28px;min-height:28px;gap:4px;padding:0 9px;border:0!important;border-radius:14px;background:#fff!important;box-shadow:0 1px 5px rgba(29,27,26,.2)}
+html[data-design] body #p-apt .mapResults .housePin.areaPin.pill:not(#_) span{order:0;padding:0;font-size:13px;font-weight:700;color:#1D1B1A}
+html[data-design] body #p-apt .mapResults .housePin.areaPin.pill:not(#_) b{order:1;min-width:0;padding:0;background:none!important;color:#716B67!important;font-size:12px;font-weight:500}
+html[data-design] body #p-apt .mapResults .housePin.areaPin.pill.side:not(#_){border:0!important;opacity:1;background:#F7F4F2!important}
+html[data-design] body #p-apt .mapResults .housePin.areaPin.dot:not(#_){position:relative;width:9px;height:9px;min-width:9px!important;min-height:9px!important;padding:0;border:2px solid #fff!important;border-radius:50%;background:#A39C98!important;box-shadow:0 1px 3px rgba(29,27,26,.25)}
+html[data-design] body #p-apt .mapResults .housePin.areaPin.dot:not(#_)::before{content:"";position:absolute;inset:-9px}
+html[data-design] body #p-apt .mapTools>.mtMain:not(#_):not(#__):not(#___){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;border-radius:14px!important}
+html[data-design] body .mapTools .mtSee{display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.97);box-shadow:0 2px 8px rgba(29,27,26,.16)}
+html[data-design] body .mapTools .mtSee .mtMain:not(#_):not(#__):not(#___){width:44px!important;min-width:44px!important;height:46px!important;min-height:46px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0!important;background:none!important;box-shadow:none!important;color:#8A837F!important}
+html[data-design] body .mapTools .mtSee .mtMain+.mtMain:not(#_){box-shadow:inset 0 1px #EFEBE8!important}
+html[data-design] body .mapTools .mtSee .mtMain:not(#_) span{position:static;width:auto;height:auto;clip:auto;overflow:visible;font-size:11px;font-weight:500;line-height:1}
+html[data-design] body .mapTools .mtSee .mtMain:not(#_) :is(svg,b){width:18px;height:18px;font-size:17px;line-height:18px;color:inherit}
+html[data-design] body .mapTools .mtSee .mtMain[aria-pressed=true]:not(#_):not(#__):not(#___){color:#CF3419!important}
+html[data-design] body .mapTools .mtSee .mtMain[aria-pressed=true]:not(#_) span{font-weight:700}
+html[data-design] body #p-apt .mapResults .goPin.big:not(#_){min-height:36px;height:36px;padding:0 13px;font-size:14px;transform:translateY(-6px)}
+html[data-design] body #p-apt .mapResults .goPin.big:not(#_)::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}
+html[data-design] body #p-apt .mapResults .goPin.big.low:not(#_){transform:translateY(6px)}html[data-design] body #p-apt .mapResults .goPin.big.low:not(#_)::after{bottom:auto;top:-6px}
+html[data-design] body #p-apt .mapResults .goPin.tiny:not(#_){width:24px;min-width:24px;height:24px;padding:0;justify-content:center}
+body.wkOn #p-apt :is(.mapTop,.pickBar,.mapTopBar,.mapSheet,.mapTools,.poiNote,.rhMapNote){visibility:hidden!important;pointer-events:none!important}
+html[data-design] body .wkBar{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;align-items:center;gap:0 8px;padding:16px 8px 16px 20px;border-radius:18px;background:#fff;box-shadow:0 4px 18px rgba(29,27,26,.18)}
+html[data-design] body .wkBar .wkSay{min-width:0;display:flex;flex-direction:column;gap:3px;word-break:keep-all}
+html[data-design] body .wkBar .wkSay :is(small,span){font-size:13px;line-height:1.35;color:#716B67;font-weight:500}
+html[data-design] body .wkBar .wkSay strong{font-size:20px;line-height:1.25;font-weight:700;color:#1D1B1A;letter-spacing:-.02em}
+html[data-design] body .wkBar .wkSay strong.wkNo{font-size:15px}
+html[data-design] body .wkBar .wkGo:not(#_){min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#CF3419!important;color:#fff!important;font-size:13px;font-weight:700}
+html[data-design] body .wkBar.no .wkSay{grid-column:1/3}html[data-design] body .wkBar.no .wkX{grid-column:3;grid-row:1}html[data-design] body .wkBar.no .wkGo:not(#_){grid-column:1/4;grid-row:2;margin:14px 12px 0 0;font-size:15px}
+html[data-design] body .wkBar .wkX:not(#_){width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border:0;background:none!important;color:#716B67!important;font-size:22px;line-height:1}
 </style>
 </body>
 </html>

@@ -39,7 +39,7 @@ test('지도 렉 2: idle 리스너는 하나(합쳐진 핸들러)만 달고, 잠
   A.ok(!html.includes("addListener(map,'idle',draw)") && !html.includes("addListener(map,'idle',auto)") && !html.includes("addListener(map,'idle',poiDraw)"));
   A.ok(html.includes('const idleRun=()=>{idleT=0;'));
   A.ok(html.includes('if(s===idleSig)return;idleSig=s;auto();'));
-  A.ok(html.includes('const idleOn=()=>{clearTimeout(idleT);idleT=setTimeout(idleRun,90)}'));
+  A.ok(html.includes('const idleOn=()=>{clearTimeout(idleT);idleT=setTimeout(idleRun,40)}'));
   A.ok(html.includes("k.event.removeListener(map,'idle',idleOn)"));
 });
 
@@ -79,7 +79,7 @@ test('직장 자리: 상대가 돈·직장 보이기를 끄면 핀·출근길·�
   // 가린 직장이 지도에 보인다고 말하지 않는다
   A.ok(!html.includes('직장 위치는 지도에 보이고'));
   // 핀 겹침 순서는 그대로
-  A.ok(html.includes('xAnchor:.5,yAnchor:out?.5:1,zIndex:4}'));
+  A.ok(html.includes('xAnchor:.5,yAnchor:out?.5:low?0:1,zIndex:9}'));
   A.ok(html.includes('body #p-apt .mapResults .goPin{position:relative;z-index:7}'));
 });
 
