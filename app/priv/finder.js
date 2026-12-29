@@ -1352,7 +1352,7 @@ async function keepFind(f){
   const miss=()=>Object.values(E.marks).some(m=>Object.entries(m||{}).some(([k,v])=>k.startsWith('apt-')&&v&&v.i==='yes'&&+v.nf===f&&v.nf!=null&&!APT.some(a=>a.id===k.slice(4))));
   let got=0;const n0=APT.length;
   try{for(const more of [null,E.needOffi,E.needVilla]){if(more){if(!miss())break;more()}if(!await getFile(f))break;got=1}}catch(e){console.error(e)}
-  if(got&&APT.length!==n0&&['apt','home'].includes(E.tab)&&!document.querySelector('dialog[open]'))renderApt()
+  if(got&&APT.length!==n0&&['apt','home'].includes(E.tab)&&!document.querySelector('dialog[open]')&&!window.X_onDate?.())renderApt()
 }
 function keepLoad(){
   if(!E.NAT)return;const need=new Set();

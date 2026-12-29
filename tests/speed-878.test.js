@@ -1,0 +1,31 @@
+// 여는 동안 겹쳐 하던 일을 줄인 뒤에도 답은 전과 같은지 본다.
+const test = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const at = f => path.join(__dirname, '../app', f), core = fs.readFileSync(at('priv/core.js'), 'utf8');
+const RH = (() => { const w = {}; new Function('window', 'globalThis', 'module', fs.readFileSync(at('record-hub.js'), 'utf8'))(w, w, undefined); return w.RecordHub || w.RH || Object.values(w)[0]; })();
+let sd = 5; const R = n => (sd = sd * 16807 % 2147483647) % n;
+const recs = Array.from({ length: 500 }, (_, i) => ({ id: 'r' + i, uid: 'a', at: R(9) ? Date.UTC(2022 + R(5), R(12), 1 + R(28), 3) : 0, alias: '가게 ' + R(120), ...(R(3) ? { ps: 'kakao', place: String(1000 + R(120)) } : {}), ...(R(12) ? {} : { stops: [{ n: '가게' + R(120), ...(R(2) ? { p: String(1000 + R(120)) } : {}) }] }), ...(R(7) ? {} : { pics: ['abcdef' + i] }) }));
+
+test('다녀온 곳을 번호와 이름으로 나눠 찾아도 처음부터 훑은 것과 같다', () => {
+  const f = RH.visitSeek(recs);let hit = 0;
+  for (let i = 0; i < 130; i++) for (const p of [{ id: String(1000 + i), name: '가게 ' + i }, { id: 'c1', name: '가게' + i }, { id: String(1000 + i), name: '' }, { name: '' }]) {
+    const old = RH.visitedPlace(recs, p); if (old) hit++;
+    A.equal(RH.visitedPlace(f(p), p)?.id, old?.id);
+  }
+  A.ok(hit > 50);
+});
+test('오늘 꺼내 볼 추억은 날 번호로 견줘도 같다', () => {
+  const day = r => new Date(r.at + 9 * 36e5).toISOString().slice(0, 10), ago = (a, b) => (Date.parse(a) - Date.parse(b)) / 864e5;
+  let hit = 0;
+  for (let i = 0; i < 400; i++) {
+    const today = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), L = recs.filter(r => r.at > 0 && day(r) < today);
+    const want = L.some(r => day(r).slice(5) === today.slice(5)) ? 'y' : L.some(r => ago(today, day(r)) === 100) ? 100 : L.some(r => ago(today, day(r)) === 30) ? 30 : '';
+    const M = RH.onThisDay(recs, today); if (M) hit++;
+    A.equal(M ? (/년/.test(M.label) ? 'y' : parseInt(M.label)) : '', want, today);
+    if (want === 'y') A.equal(day(M.rec).slice(5), today.slice(5));
+  }
+  A.ok(hit > 50);
+});
+test('데이트 화면에서는 집 자료가 와도 다시 그리지 않고, 코스 핀은 그 차례를 찾아간다', () => {
+  A.ok(core.includes('if(onDate()){TOPIDS=[]') && core.includes("const A=dCourse(),C=A.filter(k=>k.x.lat!=null)") && core.includes('cs:A.indexOf(k)'));
+  A.ok(core.includes("document.body?.dataset.fk==='main')return;"), '지도가 가려진 화면에서는 지도를 그리지 않는다');
+});
