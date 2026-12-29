@@ -16,6 +16,12 @@ def district(sg):
     try:return json.loads((ROOT/'spots'/f'{sg}.json').read_text())
     except OSError:return {}
 
+@lru_cache(None)
+def official():
+    """Positions from the government address service (auto/facts/juso.py), once its keys are in the repository."""
+    try:return json.loads((ROOT/'juso.json').read_text())
+    except OSError:return {}
+
 def spot(sg,town,jibun):
     """(lat, lon, kind) or None; kind 1 is the same lot or building, 2 an estimate between neighbours."""
     code=towns().get((sg,town)) or towns().get((sg,town.split()[-1]))
@@ -36,6 +42,10 @@ def settle(e,town=None):
     A match 300 to 500 m away, or one made from lots with the same main number, is marked as an estimate."""
     town=town or e.get('um') or e['rg'].split()[-1]
     p=spot(e['sg'],town,e.get('jb') or '')
+    # The address service names the very lot, so it wins over an estimate or an old position however far apart they are.
+    lot=official().get(e['sg'],{}).get(town,{}).get(e.get('jb') or '')
+    if lot and not (p and p[2]==1):
+        e.update(ll=lot[:],spot=1,um=town);return e
     old='ll' in e and not e.get('spot')
     # A position taken from here earlier goes too once the source no longer vouches for that lot.
     if not p and e.get('spot') and district(e['sg']):

@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import tempfile
-if __package__:from . import build,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from .places import Places
-else:import build,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from places import Places
+if __package__:from . import build,juso,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from .places import Places
+else:import build,juso,kapt,ledger,life,near,office,prices,renew,spots,stations,walk,zones;from places import Places
 
 KST=timezone(timedelta(hours=9));OUT=Path('app/facts');PORTAL='https://www.data.go.kr'
 FREE='이용허락범위 제한 없음'
@@ -218,6 +218,18 @@ class Run:
             note='같은 지번이나 건물에 있는 상가의 위치, 없으면 이웃 번호로 어림한 위치. error는 이미 알던 위치와의 거리(m) 중간, 90%, 99%')
         self.step('역 위치',lambda:self.stations(lots,streets))
         return f'{len(found)}/{len(want)}곳, 같은 지번 {same}, 오차 {error}, 상가 {rows}'
+    def official(self):
+        """나라 주소 자료로 남은 단지의 자리를 찾는다. 열쇠 두 개가 저장소에 있어야 켜진다."""
+        a,b=os.getenv('JUSO_KEY'),os.getenv('JUSO_XY_KEY')
+        if not a or not b:return
+        path=OUT/'juso.json';have=json.loads(path.read_text()) if path.exists() else {}
+        entries=[e for f in Path('app/nat').glob('*.json') if re.fullmatch(r'(u|uv|v|o)?\d+',f.stem) for e in json.loads(f.read_text())]
+        if not juso.left(entries):return
+        try:n=juso.gather(entries,have,a,b)
+        finally:write(path,have)
+        found=sum(bool(p) for t in have.values() for ls in t.values() for p in ls.values());total=sum(len(ls) for t in have.values() for ls in t.values())
+        self.done('juso',asOf=self.day,total=found,asked=total,source='행정안전부 실시간 주소정보와 좌표정보 조회(검색API)',license=FREE,url=f'{PORTAL}/data/15056663/openapi.do')
+        return f'이번 {n}, 찾은 곳 {found}/{total}'
     def stations(self,lots,streets):
         lines={}
         for pk,line in stations.LINES.items():lines[line]=[(r['역명'],float(r['위도']),float(r['경도'])) for r in build.table(download(pk,newest(pk)))]
@@ -457,7 +469,7 @@ def main():
         raise SystemExit('지역 코드 기준 자료를 받지 못해 이번 차례를 건너뜁니다.')
     # FACTS_ONLY=공시가격,층수 does only those steps, to try one source without spending the day's calls on the others.
     only=set(filter(None,os.getenv('FACTS_ONLY','').split(',')))
-    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder),
+    for n,j in (('단지',r.homes),('입주 예정',r.supply),('학교',r.schools),('미분양',r.unsold),('공시가격',r.prices),('층수',r.floors),('단지 위치',r.spots),('나라 주소 좌표',r.official),('초등 통학구역',r.zones),('정비사업',r.renewal),('단지 관리 정보',r.managed),('관리비',r.fees),('둘레 시설',r.around),('유치원',r.kinder),
         ('건축물대장',lambda:r.ledger(int(os.getenv('LEDGER_BUDGET','1600')),int(os.getenv('LEDGER_SECONDS','1500')))),
         ('관리사무소 홈페이지와 걷는 시간',lambda:r.office(int(os.getenv('OFFICE_BUDGET','700')),int(os.getenv('OFFICE_SECONDS','1200'))))):
         if not only or n in only:r.step(n,j)
