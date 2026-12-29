@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.843';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.844';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16666,8 +16666,8 @@ function dcPick(order,have=[],by=null){
  const pool=have.slice(),used=new Set([...have.map(s=>s.id),...(by?[by.id]:[])]),out=[];let at=null;
  for(const o of order){
   const i=pool.findIndex(s=>s.c===o.c);let s=i<0?null:pool.splice(i,1)[0];
-  if(!s){const dcNope=x=>plNope(x)||(typeof window!=='undefined'&&window.DateBudget?.noCourse?.(x.name,x.cat))===true;
-  const T=dcTours(o.c).filter(x=>!used.has(x.id)&&!dcNope(x)),L=T.length?T:(DPK.by[o.c]||[]).filter(x=>!used.has(x.id)&&!dcNope(x));let x=null;
+  if(!s){const dcNope=x=>plNope(x)||(typeof window!=='undefined'&&window.DateBudget?.noCourse?.(x.name,x.cat))===true;const togo=x=>typeof window!=='undefined'&&window.DateCourse?.away?.(x)===true;
+  const T=dcTours(o.c).filter(x=>!used.has(x.id)&&!dcNope(x)&&!togo(x)),L=T.length?T:(DPK.by[o.c]||[]).filter(x=>!used.has(x.id)&&!dcNope(x)&&!togo(x));let x=null;
    if(L.length){if(!at&&by){const M=(DPK.by[o.c]||[]).map(x=>({x,d:RH.crowMeters([by.lat,by.lng],[x.lat,x.lng])})).filter(m=>m.d>=60&&m.d<=1500).sort((a,b)=>a.d-b.d).slice(0,8);x=M.length?M[DPK.at%M.length].x:L[DPK.at%L.length]}else if(!at)x=L[DPK.at%L.length];else{const M=L.map(x=>({x,d:RH.crowMeters([at.lat,at.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d);x=(M.find(m=>m.d>=120)||M.at(-1)).x}}
    if(!x)continue;s=x.tour?{c:o.c,w:x.name,ll:[x.lat,x.lng]}:{c:o.c,id:x.id};if(x.tour){used.add(x.id);at=x}}
   if(s.id){used.add(s.id);const x=dcFind(s.id);if(x)at=x}out.push({...s,...(o.tm?{tm:o.tm}:{})})}
@@ -17373,7 +17373,7 @@ const dqOld=x=>rhNearVisited(x)||dqBeen().has(dqName(x.name))?{...x,seen:1}:x;
 // 중심 둘레의 밥집, 카페, 둘러볼 곳. 점수는 3초까지만 기다리고, 늦게 온 점수로 이미 보인 코스를 바꾸지 않는다.
 function dqNear(h,wide,pick){
  const id=DPK.key+'|'+h.id,had=DCQ.by.get(id);if(had)return had;
- const n={st:'ask',food:[],cafe:[],date:[],T:null,pts:{},hrs:{}},ll=[h.lat,h.lng],r=wide?2000:900,key=DPK.key;DCQ.by.set(id,n);let over=false;
+ const n={st:'ask',food:[],cafe:[],date:[],T:null,pts:{},hrs:{},seat:{}},ll=[h.lat,h.lng],r=wide?2000:900,key=DPK.key;DCQ.by.set(id,n);let over=false;
  const end=st=>{if(over)return;over=true;clearTimeout(T);n.st=st;if(DPK.key===key)dPaint()},T=setTimeout(()=>end(n.food.length?'ok':'no'),8000);
  kkReady().then(sv=>{
   const loc=new window.kakao.maps.LatLng(...ll),o={location:loc,radius:r,sort:sv.SortBy?.ACCURACY||'accuracy'},run=(c,max,call)=>new Promise(ok=>{let k=0;call((L,st,pg)=>{
@@ -17385,7 +17385,7 @@ function dqNear(h,wide,pick){
  }).then(()=>{
   for(const c of ['food','cafe','date'])n[c]=RH.nearMerge([n[c]]);if(over)return;if(!n.food.length){end('no');return}
   const S=window.ShopRate,L=S?pick(n):[],wait=setTimeout(()=>end('ok'),3000);
-  return Promise.all(L.map(async x=>{const [v,f,us]=await Promise.all([S.rate(x),S.facts(x).catch(()=>null),openV()?Promise.resolve(openV().mark(x.id)).catch(()=>null):null]),q=S.score(us,v,x,f);if(!over){if(q?.[0])n.pts[x.id]=q[1];const o=f?.info?.o;if(Array.isArray(o)&&o[1]>o[0])n.hrs[x.id]={h:[[o[0],o[1]]],off:o[2]||[]}}})).then(()=>{clearTimeout(wait);end('ok')})
+  return Promise.all(L.map(async x=>{const [v,f,us]=await Promise.all([S.rate(x),S.facts(x).catch(()=>null),openV()?Promise.resolve(openV().mark(x.id)).catch(()=>null):null]),q=S.score(us,v,x,f);if(!over){const e=DateCourse.seat(v,planToday());if(e!=null)n.seat[x.id]=e;if(q?.[0])n.pts[x.id]=q[1];const o=f?.info?.o;if(Array.isArray(o)&&o[1]>o[0])n.hrs[x.id]={h:[[o[0],o[1]]],off:o[2]||[]}}})).then(()=>{clearTimeout(wait);end('ok')})
  }).catch(()=>end(n.food.length?'ok':'no'));
  return n
 }
@@ -17398,7 +17398,7 @@ function dqPlan(c){
  // 동네 이름과 이어지는 실제 장소가 있으면 그곳을 쓴다(북촌이면 북촌한옥마을).
  for(const t of town){const L=D.filter(x=>dqName(x.name).includes(dqName(t.name))&&DateCourse.kindOf(x).w>=13&&RH.crowMeters([x.lat,x.lng],[t.lat,t.lng])<700).sort((a,b)=>(b.co||0)-(a.co||0)||a.name.length-b.name.length),x=L.find(x=>x.name===t.name)||L[0];if(x){x.town=t.town;x.ride=t.ride;have.add(t.name)}}
  const base={...c.o,from,town:h.src==='area'?h.name:'',wide,cold:(dSky()?.t??9)<=2,taste:dqTaste(),lean:dqLean()},H=DateCourse.hubs({...base,date:dress('date',[...D,...town.filter(t=>!have.has(t.name))],DPK.pics?.date)});if(!H.length)return {ok:false};
- let again=false;const at=DPK.at%H.length,hub=H[at],far=!!hub.ride,put=n=>{const T=n.T||{},ok=RH.crowMeters([hub.lat,hub.lng],h.ll)<1600?c.liked:[],own=new Set((T.date||[]).map(x=>x.name)),pic=k=>x=>({...love(dqOld(x)),road:x.addr,...(n.hrs?.[x.id]&&!x.open?{open:n.hrs[x.id]}:{}),...(window.DateMedia?.match(x,T[k])?{photo:1}:{})}),fresh=L=>again?L:L.filter(x=>!x.seen||x.love);
+ let again=false;const at=DPK.at%H.length,hub=H[at],far=!!hub.ride,put=n=>{const T=n.T||{},ok=RH.crowMeters([hub.lat,hub.lng],h.ll)<1600?c.liked:[],own=new Set((T.date||[]).map(x=>x.name)),tw=DateCourse.twins([...n.food,...n.cafe]),pic=k=>x=>({...(n.seat?.[x.id]!=null?{sit:n.seat[x.id]}:tw.has(x.id)?{sit:0}:{}),...love(dqOld(x)),road:x.addr,...(n.hrs?.[x.id]&&!x.open?{open:n.hrs[x.id]}:{}),...(window.DateMedia?.match(x,T[k])?{photo:1}:{})}),fresh=L=>again?L:L.filter(x=>!x.seen||x.love);
   return {food:dress('food',fresh([...ok.filter(x=>x.group==='food'),...n.food].map(pic('food')))),cafe:dress('cafe',fresh([...ok.filter(x=>x.group==='cafe'),...n.cafe].map(pic('cafe')))),date:dress('date',[...tour((T.date||[]).filter(p=>p.dist<=(far?3000:1600))),...n.date.filter(x=>!own.has(x.name)).map(x=>love(co(x)))],T.date)}};
  const n=dqNear(hub,far,m=>DateCourse.build({...base,hub,spots:put(m),peek:1})||[]);if(n.st==='ask')return null;if(n.st==='no')return {ok:false};
  const L=DCQ.log.get(DPK.key)||[],skip=new Set();for(let i=at;i<DPK.at;i+=H.length)(L[i]||[]).forEach(x=>skip.add(x));
@@ -17432,7 +17432,7 @@ function dbPlan(){
  if(!DBU.data||!plLoveReady())return null;
  // 걸어갈 만한 데 찜해 둔 곳이 있으면 그곳부터 코스에 넣는다.
  const LV=[...PLSEEN.values()].filter(x=>plLoved(x.id)||peerOf()&&plLoved(x.id,peerOf())).filter(x=>!dqNo(x)).filter(x=>RH.crowMeters(dHere().ll,[x.lat,x.lng])<=1500),LI=new Set(LV.map(x=>x.id));
- const T=DPK.pics?.date||[],K=c=>[...LV.filter(x=>!x.tour&&(c==='date'?!/^(food|cafe|stay|estate)$/.test(x.group):x.group===c)),...(DPK.all?.[c]||[]).filter(x=>!LI.has(x.id)&&!dqNo(x))].map(x=>({...x,road:x.addr,...(LI.has(x.id)?{love:1}:{})})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)&&!dqNo(p)).map(p=>({...plOfTour(p),...(LI.has(p.id)?{love:1}:{})})),had=new Set(near.map(x=>x.name));
+ const T=DPK.pics?.date||[],K=c=>[...LV.filter(x=>!x.tour&&(c==='date'?!/^(food|cafe|stay|estate)$/.test(x.group):x.group===c)),...(DPK.all?.[c]||[]).filter(x=>!LI.has(x.id)&&!dqNo(x)&&(c==='date'||!window.DateCourse?.away(x)))].map(x=>({...x,road:x.addr,...(LI.has(x.id)?{love:1}:{})})),near=T.filter(p=>p.dist<=1500&&!DKID.test(p.name)&&!dqNo(p)).map(p=>({...plOfTour(p),...(LI.has(p.id)?{love:1}:{})})),had=new Set(near.map(x=>x.name));
  if(window.DateCourse){const P=dqPlan({o:{budget:b,people:dN(),...w,...(wet?{wet}:{}),...(mv?{moved:mv}:car?{car:{}}:dCabOnly()?{moved:{lo:0,hi:0,by:'ask',way:'taxi'}}:{}),...(car?{way:'car'}:dWays().join()==='walk'?{way:'walk'}:{}),...(dSpotAt()?{meet:dSpotAt()}:{})},liked:LV,love:LI});if(!P)return null;if(P.ok){DBU.at=key;return DBU.plan={...P,when:w}}}
  if(!dbWon()){DBU.at=key;return DBU.plan={ok:false,when:w}}
  const go=date=>{const P=DateBudget.plan({budget:b,people:dN(),...w,...(wet?{wet}:{}),...(mv?{moved:mv}:car?{car:{}}:{}),turn:DPK.at,spots:DateBudget.dress({food:K('food'),cafe:K('cafe'),date},{...DBU.data,tours:T})});return P.ok&&P.stops.length<2?{ok:false}:P},n=P=>P?.ok?P.stops.length:0;
@@ -17559,17 +17559,18 @@ function dPmHTML(){
  return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 만날까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start)+'로 짜 뒀어요',sky?.line,pmWays()].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
 }
 // 창 안: 날짜, 시각, 만날 곳은 바로 보이고 나머지는 접어 둔다. 적는 동안에는 칸을 다시 그리지 않는다.
-let PMOPEN=false,PMQ={q:'',st:'',L:[]},PMT=0;
+// 날짜 칸을 누르면 그 자리에서 펴지는 한 달 달력. 지난날은 고를 수 없다. PMYM: 펴 둔 달, 접으면 ''.
+const pmMonth=(iso,today)=>{if(!PMYM)return '';const M=DatePromise.month(PMYM,today);return '<div class="pmG"><div><button type="button" data-pmym="-1" aria-label="이전 달"'+(M.back?'':' disabled')+'>‹</button><b aria-live="polite">'+M.title+'</b><button type="button" data-pmym="1" aria-label="다음 달">›</button></div><p aria-hidden="true">'+[...'일월화수목금토'].map(d=>'<span>'+d+'</span>').join('')+'</p><div role="group" aria-label="'+M.title+'">'+M.days.map((x,i)=>'<button type="button" data-pmday="'+x.d+'"'+(i?'':' style="grid-column:'+(M.off+1)+'"')+(x.past?' disabled':'')+(x.today?' class="now"':'')+' aria-pressed="'+(x.d===iso)+'" aria-label="'+esc(DatePromise.date(x.d,today))+(x.today?', 오늘':'')+'">'+x.n+'</button>').join('')+'</div></div>'};
+let PMYM='',PMOPEN=false,PMQ={q:'',st:'',L:[]},PMT=0;
 const pmFound=()=>PMQ.st==='wait'?'<p class="dBudS" role="status">찾는 중</p>':PMQ.st==='no'?'<p class="dBudS" role="status">찾지 못했어요. 역이나 가게 이름으로 적어 주세요.</p>':PMQ.L.length?'<ul class="pmL">'+PMQ.L.map((x,i)=>'<li><button type="button" data-pmpick="'+i+'"><b>'+esc(x.name)+'</b><small>'+esc(x.addr||'')+'</small></button></li>').join('')+'</ul>':'';
 const dSetBody=()=>{
- const w=dbWhen(),m=dMeet(),h=dHere(),s=dSpot(),today=planToday(),Q=DatePromise.quick(today),one=h.src==='area'&&s?.m,won=dbWon(),C=dCourse(),past=m&&m.iso===today&&DateBudget.hm(m.t)<(n=>n.getUTCHours()*60+n.getUTCMinutes())(new Date(Date.now()+9*36e5));
- return '<section class="pmS"><h3>언제</h3><div class="pmQ" role="group" aria-label="날짜">'+Q.map(([d,t])=>'<button type="button" data-pmday="'+d+'" aria-pressed="'+(d===w.iso)+'">'+t+'</button>').join('')+'</div>'+
-  '<div class="pmW"><label><small>날짜</small><b data-pmsay="day">'+esc(DatePromise.date(w.iso,today))+'</b><input type="date" data-pmdate min="'+today+'" value="'+w.iso+'" aria-label="날짜"></label><label><small>시각</small><b data-pmsay="time">'+esc(dTm(w.start))+'</b><input type="time" data-dmeet value="'+w.start+'" aria-label="약속 시각"></label></div>'+(past?'<p class="dBudS">이미 지난 시각이에요</p>':'')+'</section>'+
+ const w=dbWhen(),m=dMeet(),h=dHere(),s=dSpot(),today=planToday(),one=h.src==='area'&&s?.m,won=dbWon(),C=dCourse(),past=m&&m.iso===today&&DateBudget.hm(m.t)<(n=>n.getUTCHours()*60+n.getUTCMinutes())(new Date(Date.now()+9*36e5));
+ return '<section class="pmS"><h3>언제</h3><div class="pmW"><button type="button" data-pmcal aria-expanded="'+!!PMYM+'"><small>날짜</small><b>'+esc(DatePromise.date(w.iso,today))+'</b></button><label><small>시각</small><b data-pmsay="time">'+esc(dTm(w.start))+'</b><input type="time" data-dmeet value="'+w.start+'" aria-label="약속 시각"></label></div>'+pmMonth(w.iso,today)+(past?'<p class="dBudS">이미 지난 시각이에요</p>':'')+'</section>'+
   '<section class="pmS"><h3>어디에서</h3>'+(h.src==='area'?'<p class="pmP"><b>'+esc(one?s.n:h.name)+'</b>'+(one&&s.addr?'<small>'+esc(s.addr)+'</small>':'')+'</p>':'')+'<form class="pmF" data-pmform><input type="search" data-pmq enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="역이나 가게 이름으로 찾기" aria-label="만날 곳 찾기" value="'+esc(PMQ.q)+'"></form><div class="pmR">'+pmFound()+'</div>'+
   '<div class="pmQ" role="group" aria-label="만날 곳 바로 고르기"><button type="button" data-darea>동네로 고르기</button><button type="button" data-mw>둘의 중간</button></div></section>'+
   '<details class="pmD"'+(PMOPEN?' open':'')+'><summary><span><b>인원, 쓸 돈, 가는 방법</b><small>'+esc(pmWays())+'</small></span></summary>'+
    '<div class="dBud dWy pmN1"><b>인원</b><div role="group" aria-label="인원"><button type="button" data-dppl="'+Math.max(1,dN()-1)+'"'+(dN()<2?' disabled':'')+' aria-label="한 명 줄이기">−</button><output>'+dN()+'명</output><button type="button" data-dppl="'+Math.min(20,dN()+1)+'"'+(dN()>19?' disabled':'')+' aria-label="한 명 늘리기">＋</button></div></div>'+
-   '<div class="dBud dWy pmWy"><b>쓸 돈</b><div role="group" aria-label="쓸 돈"><label class="pmM"><input type="text" inputmode="decimal" data-pmwon maxlength="5" value="'+(won?won/1e4:'')+'" placeholder="자유" aria-label="쓸 돈, 만원"><span>만원</span></label>'+DateBudget.TIERS.map(t=>'<button type="button" data-dbud="'+t+'" aria-pressed="'+(t===won)+'">'+t/1e4+'만</button>').join('')+'</div></div>'+
+   '<div class="dBud dWy pmWy"><b>쓸 돈</b><div role="group" aria-label="쓸 돈"><label class="pmM"><input type="text" inputmode="decimal" data-pmwon maxlength="5" value="'+(won?won/1e4:'')+'" placeholder="자유" aria-label="쓸 돈, 만원"><span>만원</span></label></div></div>'+
    dWayHTML(C)+dhHome(dHomes(),pairOn())+
   '</details>'
 };
@@ -17584,18 +17585,20 @@ function pmCal(){
  return '<button type="button" data-pmsave>'+(L?.mine?'달력의 약속도 바꾸기':'달력에 저장')+'</button>'+(pairOn()?'<p class="tsN">'+esc(nm(pairOn()))+' 님 달력에도 보여요</p>':'')
 }
 function dSetOpen(){
- if($('dSetD'))return;if(!NAT?.d)natInit();PMQ={q:'',st:'',L:[]};const d=document.createElement('dialog');d.id='dSetD';d.className='mwD';d.setAttribute('aria-label','약속 조건');
+ if($('dSetD'))return;if(!NAT?.d)natInit();PMQ={q:'',st:'',L:[]};PMYM='';const d=document.createElement('dialog');d.id='dSetD';d.className='mwD';d.setAttribute('aria-label','약속 조건');
  d.innerHTML='<header><h2>약속 조건</h2><button type="button" data-mwx aria-label="닫기">×</button></header><div class="dSetB"></div><footer><button type="button" class="mwG" data-mwx>코스 보기</button><div class="pmC"></div></footer>';
  document.body.append(d);dSetDraw();d.showModal();d.onclose=()=>d.remove();
  d.addEventListener('click',e=>{if(e.target===d?e.clientY<d.getBoundingClientRect().top:e.target.closest('[data-mwx],[data-darea],[data-mw]'))d.close()});
  d.addEventListener('toggle',e=>{if(e.target.matches?.('.pmD'))PMOPEN=e.target.open},true);
  d.addEventListener('focusout',()=>setTimeout(dSetDraw));
- const say=()=>{const w=dbWhen(),f=k=>d.querySelector('[data-pmsay="'+k+'"]');if(f('day'))f('day').textContent=DatePromise.date(w.iso,planToday());if(f('time'))f('time').textContent=dTm(w.start);const e=d.querySelector('.dSetB');if(e)e.hcWas=''};
- d.addEventListener('change',e=>{const x=e.target,s=x.dataset;if(s.pmdate!==undefined){if(!DatePromise.isDay(x.value)||x.value<planToday())return;dMeetSet(dbWhen().start,x.value)}else if(s.dmeet!==undefined){if(!x.value)return;dMeetSet(x.value)}else if(s.pmwon!==undefined)store.set('hc-dbud',DatePromise.won(x.value));else return;say();dPaint()});
+ const say=()=>{const w=dbWhen(),f=k=>d.querySelector('[data-pmsay="'+k+'"]');if(f('time'))f('time').textContent=dTm(w.start);const e=d.querySelector('.dSetB');if(e)e.hcWas=''};
+ d.addEventListener('change',e=>{const x=e.target,s=x.dataset;if(s.dmeet!==undefined){if(!x.value)return;dMeetSet(x.value)}else if(s.pmwon!==undefined)store.set('hc-dbud',DatePromise.won(x.value));else return;say();dPaint()});
  const find=async()=>{const q=PMQ.q.trim();clearTimeout(PMT);if(q.length<2){PMQ={q:PMQ.q,st:'',L:[]};dSetDraw();return}PMQ.st='wait';dSetDraw();try{const L=await dcSearch(q);if(PMQ.q.trim()!==q)return;PMQ.L=L.slice(0,6);PMQ.st=L.length?'':'no'}catch{if(PMQ.q.trim()!==q)return;PMQ.L=[];PMQ.st='no'}dSetDraw()};
  d.addEventListener('input',e=>{if(e.target.dataset.pmq===undefined)return;PMQ.q=e.target.value;clearTimeout(PMT);PMT=setTimeout(find,450)});
  d.addEventListener('submit',e=>{e.preventDefault();find()});
- d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pmday){dMeetSet(dbWhen().start,b.dataset.pmday);dPaint();d.querySelector('[data-pmday="'+b.dataset.pmday+'"]')?.focus({preventScroll:true})}
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('pmcal' in b.dataset){PMYM=PMYM?'':dbWhen().iso.slice(0,7);dSetDraw();d.querySelector('[data-pmcal]')?.focus({preventScroll:true})}
+  else if(b.dataset.pmym){PMYM=DatePromise.step(PMYM,+b.dataset.pmym);dSetDraw();d.querySelector('[data-pmym="'+b.dataset.pmym+'"]')?.focus({preventScroll:true})}
+  else if(b.dataset.pmday){PMYM='';dMeetSet(dbWhen().start,b.dataset.pmday);dPaint();d.querySelector('[data-pmcal]')?.focus({preventScroll:true})}
   else if(b.dataset.pmpick){const x=PMQ.L[+b.dataset.pmpick];if(!x)return;PMQ={q:'',st:'',L:[]};b.blur();if(!dMeet())dMeetSet(dbWhen().start,dbWhen().iso);store.set('hc-dview','date');pmPut(x)}
   else if('pmsave' in b.dataset)pmSave(b)})
 }

@@ -41,6 +41,23 @@
   const QUICK = /분식|김밥|순대|해장국|감자탕|설렁탕|국밥|죽$/, LUNCH = /파스타|이탈|양식|브런치|샤브|돈까스|덮밥|국수|칼국수|일식|초밥|한정식|퓨전|태국|베트남|멕시|중국요리|만두|쌈밥|냉면|아시아|비빔밥/;
   const DINNER = /육류|고기|갈비|스테이크|이탈|양식|일식|초밥|회$|횟집|해물|생선|샤브|퓨전|중국요리|중식|양꼬치|한정식|전골|태국|프랑스|스페인|닭요리|곱창|오리|아시아/;
   const CUPS = /스타벅스|이디야|투썸|메가MGC|메가커피|컴포즈|빽다방|할리스|커피빈|파스쿠찌|엔제리너스|탐앤탐스|더벤티|매머드|바나프레소|공차|던킨|배스킨|파리바게|파리크라상|뚜레쥬르|하삼동|카페베네|요거프레소|커피베이|쥬씨|텐퍼센트|만월경|커피에반하다|셀렉토/, NOCAFE = /스터디|키즈|룸카페|무인|애견|독서실|만화|보드|방탈출|PC방/i, SWEET = /디저트|베이커리|제과|전통찻집|한옥|티하우스|빙수|케이크|로스터/;
+  // ── 앉아서 먹는 집인지 ── 배달이나 포장만 하는 집은 데이트에 갈 수 없다. 업종이나 이름에 그렇게 적힌 집은 넣지 않는다.
+  // 같은 상표도 매장마다 달라 상표 이름만으로는 빼지 않고, 가게마다 다녀온 글로 가린다.
+  const TOGO = /배달|포장(?!마차)|테이크 ?아웃|딜리버리|투고(?=$|[\s점])|to ?go\b|도시락|밀키트|반찬|정육점|떡집|떡,한과|닭강정|호두과자|붕어빵|푸드트럭|공유주방/i;
+  const away = p => TOGO.test(p.name || '') || TOGO.test(String(p.cat || '').split('>').slice(1).join(' '));
+  // 블로그 글을 센 수로 본다. 1: 앉아서 먹은 글이 있다, 0: 모른다(글이 적거나 한 해 반 넘게 새 글이 없다), -1: 포장이나 배달만 된다. 못 물었으면 undefined.
+  function seat(v, today) {
+    if (!v || !Number.isFinite(v.n)) return undefined; const sit = v.sit || 0, go = v.go || 0, only = v.only || 0;
+    if (only > 1 && only * 2 >= sit || only === 1 && !sit || go >= 3 && go >= sit * 3) return -1;
+    if (v.last && today) { const m = d => +d.slice(0, 4) * 12 + +d.slice(5, 7); if (m(today) - m(v.last) > 18) return 0; }
+    return v.n >= 3 && (sit > 0 || v.sit == null || v.n >= 10) ? 1 : 0;
+  }
+  // 이름은 다른데 자리와 전화번호가 같은 집. 한 주방에서 여러 이름으로 배달하는 때가 많아 확실하지 않은 집으로 본다.
+  function twins(L) {
+    const by = new Map(), out = new Set();
+    for (const p of L || []) { const t = String(p.phone || '').replace(/\D/g, ''); if (t.length < 9 || /호텔/.test(p.name)) continue; const q = by.get(t) || []; for (const x of q) if (plain(x.name) !== plain(p.name) && B.hop(x, p).m < 60) { out.add(x.id); out.add(p.id); } q.push(p); by.set(t, q); }
+    return out;
+  }
   // 음식의 큰 갈래. 다녀온 기록의 갈래 이름과 가게 찾기의 갈래 이름이 달라 큰 갈래로 맞춘다.
   const FAMS = [['고기', /육류|고기|갈비|삼겹|곱창|막창|양꼬치|족발|보쌈|스테이크|오리/], ['해물', /회|해물|생선|조개|초밥|롤|장어|아구|주꾸미|낙지|게장|굴/], ['면', /국수|칼국수|냉면|막국수|우동|소바|라멘|라면|만두/], ['일식', /일식|돈까스|돈가스|덮밥|이자카야/], ['중식', /중식|중국|마라|딤섬/], ['양식', /양식|이탈|파스타|스파게티|피자|햄버거|프랑스|스페인|멕시|브런치/], ['아시아', /아시아|베트남|태국|인도/], ['국물', /찌개|전골|탕|국밥|샤브|해장국/], ['분식', /분식|떡볶이|김밥/], ['닭', /닭|치킨/], ['한식', /한식|한정식|백반|비빔밥|쌈밥|두부/]];
   const fam = cat => (FAMS.find(([, re]) => re.test(String(cat || ''))) || [''])[0];
@@ -103,11 +120,13 @@
     const S = B.shape(budget, n), move = o.moved || B.ways(o, n), want = order(start), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 8000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
     const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget, n, move);
     const fee = p => Array.isArray(p.free) && p.free.includes(o.day) ? 0 : p.fee || 0, L = o.lean || {}, gone = o.skip || new Set(), seats = p => (pts[p.id] > 0 ? (pts[p.id] - 62) * (L.eat ? .7 : .5) : -1) - (gone.has(p.id) ? 22 : 0);
-    const okShop = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !p.no && p.group !== 'stay' && (p.love || !B.noCourse(p.name, p.cat)) && (o.adult === true || !B.PUB.test((p.cat || '') + ' ' + (p.name || '')));
+    const okShop = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !p.no && p.group !== 'stay' && (p.love || !B.noCourse(p.name, p.cat) && !away(p) && !(p.sit < 0)) && (o.adult === true || !B.PUB.test((p.cat || '') + ' ' + (p.name || '')));
     const small = budget / n < 40000;
+    // 앉아서 먹는 것이 확인된 집부터. 모르는 집은 뒤로 미룬다. 글 세는 곳이 쉬어 하나도 모를 때는 깎지 않는다.
+    const all = [...((o.spots || {}).food || []), ...((o.spots || {}).cafe || [])], heard = all.some(p => p.sit != null), sure = p => p.love || p.photo || p.seen ? 0 : p.sit === 1 ? 3 : p.sit === 0 ? -16 : heard ? -10 : 0;
     const eat = (p, k) => { const c = String(p.cat || ''), t = c + ' ' + p.name, last = c.split('>').pop();
-      return 12 + seats(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 5 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
-    const sip = p => { const t = String(p.cat || '') + ' ' + p.name; return 11 + seats(p) - (CUPS.test(p.name) ? small ? 2 : 10 : 0) + (SWEET.test(t) ? 4 : 0) + (p.photo ? 3 : 0) - (/호텔/.test(p.name) ? 12 : 0) + (p.love ? 45 : 0) - (p.seen ? 8 : 0); };
+      return 12 + seats(p) + sure(p) + (SNACK.test(last) || CHAIN.test(p.name) ? k === 'dinner' ? -34 : -16 : 0) + (QUICK.test(t) ? k === 'dinner' ? -9 : -3 : 0) + ((k === 'dinner' ? DINNER : LUNCH).test(t) ? 5 : 0) + (T[fam(t)] || 0) * 5 + (p.photo ? 3 : 0) + (/호텔/.test(p.name) ? -14 : 0) + (p.love ? 45 : 0) + (p.pick ? 14 : 0) - (p.seen ? 10 : 0); };
+    const sip = p => { const t = String(p.cat || '') + ' ' + p.name; return 11 + seats(p) + sure(p) - (CUPS.test(p.name) ? small ? 2 : 10 : 0) + (SWEET.test(t) ? 4 : 0) + (p.photo ? 3 : 0) - (/호텔/.test(p.name) ? 12 : 0) + (p.love ? 45 : 0) - (p.seen ? 8 : 0); };
     const best = (L, f, m) => L.map(p => ({ p, v: f(p), d: B.hop(H, p).m })).filter(x => x.v > -25 || x.p.love).sort((a, b) => (b.v - b.d / 130) - (a.v - a.d / 130) || String(a.p.id).localeCompare(String(b.p.id))).slice(0, m);
     const sp = o.spots || {}, F = (sp.food || []).filter(okShop), D = (sp.date || []).filter(p => okDate(p, o) && p.id !== H.id && !near(p, H)), kept = D.filter((p, i) => !D.slice(0, i).some(q => q.name === p.name || near(q, p) && (q.co || 0) >= (p.co || 0)));
     const see = p => worth(p, { ...o, town: '' }) * .5 + 2, POOL = {
@@ -208,5 +227,5 @@
   const count = c => { const m = new Map(); for (const v of (c && c.list) || []) for (const s of v[2]) { const k = 't' + s[0], x = m.get(k) || { n: 0, name: plain(s[1]), lat: s[2], lng: s[3] }; x.n++; m.set(k, x); } return m; };
   const coOf = (co, p) => { const x = co.get(p.id); if (x) return x.n; if (/^t/.test(p.id || '')) return 0; const n = plain(p.name); for (const v of co.values()) if (v.name === n && B.hop(v, p).m < 520) return v.n; return 0; };
 
-  return { kindOf, worth, hubs, build, order, taste, lean, fam, why, meet, mins, load, count, coOf, near };
+  return { kindOf, away, seat, twins, worth, hubs, build, order, taste, lean, fam, why, meet, mins, load, count, coOf, near };
 });

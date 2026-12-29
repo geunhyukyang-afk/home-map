@@ -1,9 +1,9 @@
 // 약속: 어떤 날과 시각이든 고르고, 만날 곳에서 시작하고, 가는 방법을 섞어 고른다. 달력에 적은 약속을 이어 쓴다.
 const {test}=require('node:test'),A=require('node:assert/strict');
 const P=require('../app/date-promise.js'),B=require('../app/date-budget.js'),C=require('../app/date-course.js'),html=require('./_full.js')();
-test('날짜는 오늘, 내일, 이번 주말을 바로 고르고 다른 날은 날짜와 요일로 적는다',()=>{
- A.deepEqual(P.quick('2026-12-29'),[['2026-12-29','오늘'],['2026-12-30','내일'],['2027-01-02','이번 토요일'],['2027-01-03','이번 일요일']]);
- A.deepEqual(P.quick('2027-01-01').map(x=>x[1]),['오늘','내일','이번 일요일'],'금요일에는 내일이 토요일이다');A.deepEqual(P.quick('2027-01-03').map(x=>x[1]),['오늘','내일']);
+test('날짜는 한 달 달력에서 고르고 지난날은 고를 수 없다',()=>{
+ const M=P.month('2027-01','2026-12-29');A.deepEqual([M.title,M.off,M.days.length,M.back],['2027년 1월',5,31,true]);A.equal(P.month('2028-02','2026-12-29').days.length,29);
+ const D=P.month('2026-12','2026-12-29');A.equal(D.back,false);A.deepEqual(D.days.filter(x=>!x.past).map(x=>x.n),[29,30,31]);A.equal(D.days[28].today,true);A.equal(P.step('2026-12',1),'2027-01');A.equal(P.step('2027-01',-1),'2026-12');
  A.equal(P.word('2026-12-29','2026-12-29'),'오늘');A.equal(P.word('2026-12-30','2026-12-29'),'내일');A.equal(P.word('2027-01-03','2026-12-29'),'1월 3일 (일)');A.equal(P.word('2027-05-05','2026-12-29'),'2027년 5월 5일 (수)');A.ok(!P.isDay('2027-02-30'));
 });
 test('가는 방법은 섞어 고르고 하나는 늘 남는다',()=>{
@@ -38,7 +38,13 @@ test('택시는 받은 길의 예상 요금만 쓰고, 없으면 빠졌다고 �
  A.equal(B.tally({...o,people:6,leg:(a,b,w)=>w==='taxi'?{min:11,m:4300,taxi:7000}:null}).move.items.find(v=>v.k==='taxi').cost.hi,14000,'다섯 명부터는 두 대');
 });
 test('날짜와 시각은 아무 때나 고르고, 상대에게 보이는 저장은 눌렀을 때만 한다',()=>{
- A.ok(html.includes('<input type="date" data-pmdate min=')&&html.includes('<input type="time" data-dmeet value='));A.equal(html.split('pmSave(').length,3,'저장은 단추 하나에서만');A.ok(/data-dview="near"[\s\S]{0,200}data-dview="date"/.test(html));A.match(html.slice(html.indexOf('function rhNearSheet(){'),html.indexOf('function rhNearPaintList(')),/dVwHTML\('near'\)/,'큰 지도에서도 오늘 데이트로 건너간다');
+ A.ok(html.includes('data-pmcal aria-expanded=')&&!html.includes('data-pmdate')&&html.includes('<input type="time" data-dmeet value='));A.equal(html.split('pmSave(').length,3,'저장은 단추 하나에서만');A.ok(/data-dview="near"[\s\S]{0,200}data-dview="date"/.test(html));A.match(html.slice(html.indexOf('function rhNearSheet(){'),html.indexOf('function rhNearPaintList(')),/dVwHTML\('near'\)/,'큰 지도에서도 오늘 데이트로 건너간다');
  const f=html.slice(html.indexOf('async function pmSave('),html.indexOf('const pmWays='));A.ok(!/dHomes|hc-dfrom|dbWon/.test(f),'출발 동네와 쓸 돈은 달력에 적지 않는다');A.match(f,/hcCalendarMatches/);
 });
 test('이름에 숲이 든 만화카페는 산책이 아니라 노는 곳이다',()=>{const K=require('../app/date-course.js').kindOf;A.equal(K({name:'놀숲 프리미엄홍대점',cat:'문화,예술 > 놀숲'}).tag,'함께 놀기');A.equal(K({name:'초록숲',cat:'여가시설 > 만화방 > 만화카페'}).tag,'함께 놀기');A.equal(K({name:'서울숲',cat:'여행 > 공원'}).tag,'초록 산책');A.equal(K({name:'서울식물원',cat:'여행 > 식물원'}).k,'green')});
+test('배달이나 포장만 하는 집은 코스에 넣지 않고, 모르는 집은 뒤로 미룬다',()=>{
+ for(const [name,cat] of [['한솥도시락 다산점','음식점 > 도시락 > 한솥도시락'],['국물떡볶이 배달전문점','음식점 > 분식'],['맛있는피자 포장전문','음식점 > 양식 > 피자'],['반찬가게','음식점 > 한식 > 반찬']])A.ok(C.away({name,cat}),name);
+ for(const [name,cat] of [['화로정육식당','음식점 > 한식 > 육류,고기'],['포장마차거리','음식점 > 술집 > 실내포장마차'],['교촌치킨 다산점','음식점 > 치킨 > 교촌치킨'],['굿피자','음식점 > 양식 > 피자']])A.ok(!C.away({name,cat}),name);
+ A.equal(C.seat({n:12,sit:0,go:4,only:0}),-1);A.equal(C.seat({n:5,sit:0,go:1,only:1}),-1);A.equal(C.seat({n:45,sit:20,go:6,only:1}),1);A.equal(C.seat({n:2,sit:1,go:0,only:0}),0);A.equal(C.seat(null),undefined);A.equal(C.seat({n:20}),1);A.equal(C.seat({n:20,sit:5,last:'2024-11'},'2026-12-29'),0);
+ const at={lat:37.6,lng:127.1};A.deepEqual([...C.twins([{id:'a',name:'한끼찜닭',phone:'031-111-2222',...at},{id:'b',name:'오늘족발',phone:'031-111-2222',...at},{id:'c',name:'동네국수',phone:'031-333-4444',...at}])].sort(),['a','b']);
+});

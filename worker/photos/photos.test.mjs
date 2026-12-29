@@ -44,5 +44,9 @@ test('많이 나온 말은 글 수로만 센다',()=>{
 })
 test('점수 길은 글을 돌려주지 않는다',async t=>{
   let u;t.mock.method(globalThis,'fetch',async x=>{u=x;return Response.json({documents:D(12,'성수 온도','성수 맛있어요')})})
-  const r=await(await ask('/rate?q='+encodeURIComponent('성수 온도')+'&n='+encodeURIComponent('온도')+'&a='+encodeURIComponent('성수,성동구'))).json();assert.match(u,/blog\?size=50&/);assert.deepEqual(Object.keys(r).sort(),['ad','bad','full','good','n','rate','say'])
+  const r=await(await ask('/rate?q='+encodeURIComponent('성수 온도')+'&n='+encodeURIComponent('온도')+'&a='+encodeURIComponent('성수,성동구'))).json();assert.match(u,/blog\?size=50&/);assert.deepEqual(Object.keys(r).sort(),['ad','bad','full','go','good','last','n','only','rate','say','sit'])
+})
+test('앉아서 먹은 글과 배달·포장 글을 따로 센다',()=>{
+  const r=score([...D(3,'성수 온도','성수 웨이팅 하고 테이블에 앉음'),...D(2,'성수 온도','성수 배달 시켜 먹음'),...D(1,'성수 온도','성수 포장 전문이라 가져옴'),...D(1,'성수 온도','성수 먹고 갈 수 있는 곳'),{title:'성수 온도',contents:'성수',url:'x',datetime:'2026-11-03T10:00:00.000+09:00'}],'온도',['성수'])
+  assert.deepEqual([r.sit,r.go,r.only,r.last],[3,2,1,'2026-11'])
 })
