@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,kapt,ledger,near,office,prices,renew,spots,stations,walk,zones
+import build,climb,kapt,ledger,near,office,prices,renew,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -314,6 +314,25 @@ class Walk(unittest.TestCase):
     def test_unreachable_path_is_passed_over(self):
         home=(37.5078,127.0004);out,_=walk.minutes(self.road(),[['갑',[],37.5,127.0]],[],[home])
         self.assertEqual(out[home][0][0],0)
+    def test_climb_follows_the_path(self):
+        class Hill:
+            """Rises 1 m every 10 m to the north from 37.5, and falls after 37.504."""
+            def at(self,p):n=(p[0]-37.5)*111195/10;return n if p[0]<=37.504 else 2*44.478-n
+        near=(37.504,127.0002);over=(37.507,127.0002);ways={}
+        walk.minutes(self.road(),[['갑',[],37.5,127.0]],[],[near,over],ways=ways)
+        a=climb.profile(ways[near][1],Hill(),walk.metres);self.assertEqual((a[0],a[2],a[3]),(44,0,10))
+        b=climb.profile(ways[over][1],Hill(),walk.metres)
+        # The straight line says 11 m; the hill in between is on the way too.
+        self.assertTrue(b[0]==11 and 42<=b[1]<=45 and 30<=b[2]<=34)
+        flat=type('Flat',(),{'at':lambda s,p:10+(int(p[0]*1e4)%2)})()
+        self.assertEqual(climb.profile(ways[over][1],flat,walk.metres)[1:3],[0,0])
+        none=type('None_',(),{'at':lambda s,p:None})();self.assertIsNone(climb.profile(ways[over][1],none,walk.metres))
+        P=self.road();P.stops=[(37.506,127.0)]
+        self.assertEqual(walk.climbs(P,{},[over],{'1':{over}},Hill()),{'1':{'37.507,127.0002':[-11,0,11,10,2]}})
+        self.assertEqual(walk.climbs(P,{near:ways[near]},[near],{'1':{near}},Hill())['1']['37.504,127.0002'],a)
+    def test_ground_heights(self):
+        g=climb.Ground();low,high=g.at((37.4409,127.1476)),g.at((37.4535,127.1640))
+        self.assertTrue(35<low<55 and 90<high<120);self.assertIsNone(g.at((36.0,131.5)))
     def test_what_can_be_walked(self):
         self.assertTrue(walk.walkable({'highway':'residential','access':'private'}))
         for t in({'highway':'motorway'},{'highway':'service','access':'no'},{'highway':'path','foot':'no'},{'railway':'rail'}):self.assertFalse(walk.walkable(t))
