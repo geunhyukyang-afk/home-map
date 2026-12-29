@@ -17,7 +17,7 @@ test('이름표는 겹치지 않고, 자리가 없으면 점으로 남는다',()
 });
 test('직장 거리 보기는 보여도 되는 직장만 쓰고, 상대가 안 켰으면 그 말만 한다',()=>{
   const src=cut('const wkName=','function wkFit()');A.ok(!src.includes('officePoint'));
-  const run=(see,pt)=>new Function('see','pt',`const window={hcLinked:()=>true},PRO={},WHO=['나','하늘'],iAm=()=>'나',soloPerson=()=>'',crew=()=>WHO,noJob=()=>false,seeW=w=>w==='나'||see,seenPoint=w=>seeW(w)?pt[w]:null,tripOn=()=>false,crowSay=()=>'직선 약 22km',esc=x=>x,roadLost=new Set(),location={origin:'',pathname:''};${src};return {s:wkState(),h:wkBarHTML()}`)(see,pt);
+  const run=(see,pt)=>new Function('see','pt',`const window={hcLinked:()=>true},PRO={},WHO=['나','하늘'],iAm=()=>'나',soloPerson=()=>'',crew=()=>WHO,noJob=()=>false,shOf=()=>false,seeW=w=>w==='나'||see,seenPoint=w=>seeW(w)?pt[w]:null,tripOn=()=>false,crowSay=()=>'직선 약 22km',esc=x=>x,roadLost=new Set(),location={origin:'',pathname:''};${src};return {s:wkState(),h:wkBarHTML()}`)(see,pt);
   const off=run(false,{나:[37.5,127],하늘:[37.4,127.1]});A.equal(off.s.L.length,1);A.ok(off.h.includes('직장 보이기를 아직 안 켰어요')&&off.h.includes('켜 달라고 하기')&&!off.h.includes('22km'));
   const on=run(true,{나:[37.5,127],하늘:[37.4,127.1]});A.equal(on.s.L.length,2);A.ok(on.h.includes('직선 약 22km'));
   const none=run(true,{나:[37.5,127]});A.ok(none.h.includes('직장 위치가 아직 없어요')&&none.h.includes('골라 달라고 하기'));

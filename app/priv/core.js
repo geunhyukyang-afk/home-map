@@ -3439,7 +3439,7 @@ async function saveMyAction(b){
   if(!person){issue('마이에서 본인을 먼저 선택해 주세요.');return}
   const spend={...(base.spend||{})};
   if(b.dataset.shk){
-   const flags={inc:shOf(person,'inc'),sp:shOf(person,'sp')};
+   const flags={inc:shOf(person,'inc'),sp:shOf(person,'sp'),wk:shOf(person,'wk')};
    flags[b.dataset.shk]=b.dataset.on==='1';flags.all=flags.inc;
    next.share={...base.share,[person]:flags};
    if(b.dataset.shk==='sp'){
@@ -3606,11 +3606,12 @@ function applyBrand(){const B=brOf(),img=B.img||'',nm0=B.name||'';if(PRO&&PRO.br
   if(img){const im=new Image();im.onload=()=>go(im);im.src=img}else go(null)}
 function brPick(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=384,c=document.createElement('canvas');c.width=c.height=z;const s0=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,z,z);BRT=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);const p=document.getElementById('brprev');if(p){p.src=BRT;p.hidden=false;p.style.display='block'}toast('저장을 누르면 적용돼요')};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=u}
 // 자세한 돈과 직장은 본인이 켰을 때(all)만 상대에게 보인다. 예전에 저절로 보이던 것(inc)은 켠 것으로 치지 않는다.
-const shOf=(w,k)=>{const v=(PRO?.share||{})[w];return !!v&&typeof v==="object"&&(k==="sp"?v.sp:v.all)===true};
+const shOf=(w,k)=>{const v=(PRO?.share||{})[w];return !!v&&typeof v==="object"&&(k==="sp"?v.sp:k==="wk"?v.wk:v.all)===true};
 // 연결한 적이 있는 다른 사람의 칸은 본인이 켜야 보인다. 혼자 두 사람 것을 적은 경우에는 모두 보인다.
 const seeW=w=>w===iAm()||!(window.hcLinked?.()||window.hcHeartPeer?.()||whoTaken(w))||shOf(w,'inc');
 // 화면·지도·길찾기에 내보일 직장 자리. 상대가 '내 돈과 직장 보이기'를 끄면 없다. 직장을 보여 주는 곳은 officePoint 대신 이것을 쓴다.
-const seenPoint=w=>seeW(w)?officePoint(w):null;
+// 직장 위치만 따로 켠 사람은 자리만 보인다. 회사 이름, 출근 시각, 돈은 그대로 가린다.
+const seenPoint=w=>seeW(w)||shOf(w,'wk')?officePoint(w):null;
 function flowHTML(living){
   if(!PRO||db&&!iAm())return '';
   const net=netAll(),m=MO(),sv=+m.monthly||0,rate=(sv||zeroSaving(m))&&net?Math.round(sv/net*100):null,lv=living.v,em=Math.round(net*.1),fx=0,goal=Math.max(0,net-lv-em);
@@ -3660,7 +3661,9 @@ const shortcuts=[['heart','하루 코스','day','데이트 코스'],['person','�
 const moneyShow=()=>{
  const w=iAm();if(!w||!PRO||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
  const on=shOf(w,'inc');
- return '<button type="button" class="myr" data-shk="inc" data-on="'+(on?0:1)+'" role="switch" aria-checked="'+on+'">'+hubIcon('calc')+'<span>내 돈과 직장 보이기<small>'+pj(on?'상대가 항목별로 봐요':'상대는 두 사람 합계만 봐요')+'</small></span><b>'+(on?'켜짐':'꺼짐')+'</b></button>'
+ return '<button type="button" class="myr" data-shk="inc" data-on="'+(on?0:1)+'" role="switch" aria-checked="'+on+'">'+hubIcon('calc')+'<span>내 돈과 직장 보이기<small>'+pj(on?'상대가 항목별로 봐요':'상대는 두 사람 합계만 봐요')+'</small></span><b>'+(on?'켜짐':'꺼짐')+'</b></button>'+
+  // 돈은 빼고 지도에 직장 위치만 보인다. 처음에는 꺼져 있고 본인만 켠다. 위에서 둘 다 켰으면 따로 고를 것이 없다.
+  (on||noJob(w)?'':(wk=>'<button type="button" class="myr" data-shk="wk" data-on="'+(wk?0:1)+'" role="switch" aria-checked="'+wk+'">'+hubIcon('route')+'<span>직장 위치만 보이기<small>'+(wk&&!officePoint(w)?'직장을 검색해 골라야 지도에 보여요':pj(wk?'상대 지도에 내 직장이 보여요. 돈은 안 보여요':'상대 지도에 내 직장이 안 보여요'))+'</small></span><b>'+(wk?'켜짐':'꺼짐')+'</b></button>')(shOf(w,'wk')))
 };
 // 마이의 맨 앞은 내가 남긴 것이다: 기록, 저장한 곳, 찜한 집의 수와 최근 사진.
 // 집 자료를 아직 받는 중이어도 찜한 집 수가 적게 보이지 않게, 표시에서 바로 센다.
@@ -5192,7 +5195,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.798';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.799';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7951,9 +7954,10 @@ function shareNote(){
  if(!PRO)return '';
  const me=iAm();if(!me||soloOn()||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
  const p=WHO.find(w=>w!==me),mine=shOf(me,'inc'),peer=p?shOf(p,'inc'):true;
- if(mine&&peer)return '';
- if(!mine)return '<div class="shareNote" role="note"><p><b>'+pj('내 직장과 소득은 상대에게 안 보여요')+'</b><small>'+pj('두 사람 합계만 상대 화면에 나와요')+'</small></p><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">보이기</button></div>';
- if(p)return '<div class="shareNote peer" role="note"><p><b>'+pj('상대가 아직',p)+' ‘내 돈과 직장 보이기’를 켜지 않았어요</b><small>'+'켜면 '+esc(p)+' 직장 위치와 소득·자산이 보여요.</small></p></div>';
+ const some=shOf(me,'wk'),peerSome=p&&shOf(p,'wk');
+ if((mine||some)&&(peer||peerSome))return '';
+ if(!mine&&!some)return '<div class="shareNote" role="note"><p><b>'+pj('내 직장과 소득은 상대에게 안 보여요')+'</b><small>'+pj('두 사람 합계만 상대 화면에 나와요')+'</small></p><span class="shareTwo"><button type="button" class="shareOne sub" data-shk="wk" data-on="1">직장 위치만</button><button type="button" class="shareOne" data-shk="inc" data-on="1" data-shareone="1">모두 보이기</button></span></div>';
+ if(p)return '<div class="shareNote peer" role="note"><p><b>'+pj('상대가 아직',p)+' ‘내 돈과 직장 보이기’를 켜지 않았어요</b><small>'+'직장 위치만 켜도 돼요</small></p><button type="button" class="shareOne" data-wkask="off">부탁하기</button></div>';
  return ''
 }
 // 지도 시트 기본 카드: 지금 보는 지역(전국·시도) 안의 '우리 조건 추천 매물'. 지역 목록은 [지역 목록 ▾] 안으로 접는다.
@@ -8404,10 +8408,10 @@ function wkState(){
  if(!PRO)return {L:[],no:[{w:'',mine:true,why:'none'}]};
  const mine=iAm()||soloPerson()||WHO[0],L=[],no=[];
  // 상대가 가린 직장은 적었는지도 알 수 없게 '아직 안 켰다'고만 한다.
- for(const w of crew().filter(w=>!noJob(w))){const ll=seenPoint(w);if(ll)L.push({w,ll,peer:w!==mine});else no.push({w,mine:w===mine,why:seeW(w)?'none':'off'})}
+ for(const w of crew().filter(w=>!noJob(w))){const ll=seenPoint(w);if(ll)L.push({w,ll,peer:w!==mine});else no.push({w,mine:w===mine,why:seeW(w)||shOf(w,'wk')?'none':'off'})}
  return {L,no}
 }
-const wkAskText=k=>(k==='off'?'가보니 지도에서 우리 직장 거리를 보려고 해. 마이에서 ‘내 돈과 직장 보이기’를 켜 줄래? ':'가보니 지도에서 우리 직장 거리를 보려고 해. 마이의 내 정보에서 직장을 검색해 골라 줄래? ')+location.origin+location.pathname;
+const wkAskText=k=>(k==='off'?'가보니 지도에서 우리 직장 거리를 보려고 해. 마이에서 ‘직장 위치만 보이기’를 켜 줄래? 돈은 안 보여. ':'가보니 지도에서 우리 직장 거리를 보려고 해. 마이의 내 정보에서 직장을 검색해 골라 줄래? ')+location.origin+location.pathname;
 function wkBarHTML(){
  const {L,no}=wkState(),linked=!!(window.hcLinked?.()||window.hcHeartPeer?.()),x='<button type="button" class="wkX" data-wkx aria-label="직장 거리 닫기">×</button>';
  if(L.length>1){
@@ -8417,7 +8421,7 @@ function wkBarHTML(){
  const m=no.find(n=>n.mine),p=no.find(n=>!n.mine);
  const [t,sub,btn]=m?['내 직장 위치가 없어요','직장을 검색해 고르면 지도에 보여요','<button type="button" class="wkGo" data-myed="1">직장 넣기</button>']:
   !p?['내 직장만 있어요','함께 쓰는 사람을 연결하면 두 직장 거리가 보여요','']:
-  p.why==='off'?[wkName(p.w)+(p.w==='상대'?'가':'이')+' 직장 보이기를 아직 안 켰어요','상대 휴대전화의 마이에서 켤 수 있어요','<button type="button" class="wkGo" data-wkask="off">켜 달라고 하기</button>']:
+  p.why==='off'?[wkName(p.w)+(p.w==='상대'?'가':'이')+' 직장 보이기를 아직 안 켰어요','돈은 빼고 직장 위치만 켤 수도 있어요','<button type="button" class="wkGo" data-wkask="off">켜 달라고 하기</button>']:
   [wkName(p.w)+' 직장 위치가 아직 없어요',linked?'직장 이름만 적었다면 검색해서 한 번 더 골라야 해요':'직장을 검색해 고르면 지도에 보여요',linked?'<button type="button" class="wkGo" data-wkask="none">골라 달라고 하기</button>':'<button type="button" class="wkGo" data-myed="1">직장 넣기</button>'];
  return '<div class="wkSay"><strong class="wkNo">'+esc(t)+'</strong><span>'+esc(sub)+'</span></div>'+btn+x
 }
@@ -8631,12 +8635,12 @@ async function displayAreas(data){
 // ── 실제 이동 시간 ── 차 시간은 카카오 길찾기(trip.js)에 묻고, 받은 값은 화면이 열려 있는 동안에만 쓴다.
 // 처음 한 번은 위치를 카카오에 보낸다고 알리고 켜게 한다. 가려 둔 상대 직장은 묻지도 그리지도 않는다.
 const tripOn=()=>store.get('hc-trip',0)===1,tripMine=w=>w===(iAm()||soloPerson()||WHO[0]),tripName=w=>tripMine(w)?'내':w;
-const tripClock=w=>{const t=PRO?.wt?.[w]?.in;if(!rideTime(t))return '08:00';const m=(+t.slice(0,2)*60+ +t.slice(3)+1380)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const tripClock=w=>{const t=seeW(w)?PRO?.wt?.[w]?.in:'';if(!rideTime(t))return '08:00';const m=(+t.slice(0,2)*60+ +t.slice(3)+1380)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const clockSay=c=>{const h=+c.slice(0,2),m=+c.slice(3);return '평일 '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':'')+' 출발'};
 const tripJobs=()=>PRO?crew().filter(w=>!noJob(w)&&seenPoint(w)).map(w=>({w,ll:seenPoint(w),to:tripName(w)+' 직장',clock:tripClock(w)})):[];
 const tripTowns=()=>PRO?homeTowns().filter(([,T])=>T.length===1&&ridePoint(T[0].ll)).map(([w,T])=>({w,ll:T[0].ll,to:tripName(w)+' 사는 동네',clock:tripClock(w)})):[];
 const tripReady=()=>!!window.Trip?.ready&&!!(tripJobs().length||tripTowns().length);
-const tripHid=()=>PRO?crew().filter(w=>!noJob(w)&&!seeW(w)):[];
+const tripHid=()=>PRO?crew().filter(w=>!noJob(w)&&!seeW(w)&&!shOf(w,'wk')):[];
 function tripCm(a,w){
  if(!tripOn()||!window.Trip||noJob(w))return null;
  const o=seenPoint(w),v=o&&ridePoint(a.ll)?Trip.peek(a.ll,o,tripClock(w)):null;
