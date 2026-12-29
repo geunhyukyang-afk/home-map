@@ -114,5 +114,5 @@ export function google(env){
       }
     }
   }
-  return {auth,db}
+  return {auth,db,api,store}
 }

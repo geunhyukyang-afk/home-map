@@ -2,7 +2,7 @@
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../app/map-more.js'),'utf8');
 test('항목을 더하고 묶는 자리가 있고 켜진 개수와 모두 끄기에 함께 들어간다',()=>{
-  A.match(s,/root\.MapMore=\{on,add,redraw,/);A.match(s,/count=home=>.*extra\(home\)\.filter\(x=>x\.on\(\)\)\.length/);
+  A.match(s,/root\.MapMore=\{on,add,redraw,/);A.match(s,/count=home=>.*extra\(home\)\.filter\(moved\)\.length/);A.match(s,/moved=x=>!!x\.on\(\)!==!!x\.std/);
   A.match(s,/k==='off'\)\{Object\.assign\(S,START\);extra\(/);A.match(s,/class="mmMore mmChips"/);
 });
 test('데이트 지도에서 켠 것은 부동산 지도에 따라오지 않는다',()=>{

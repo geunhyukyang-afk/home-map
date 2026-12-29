@@ -1,0 +1,46 @@
+// 추천 맛집 규칙. 아직 게시하지 않았다. 근혁 님 허락을 받은 뒤 with-picks.js로 app/firestore.rules에 넣고 게시한다.
+    // ── 추천 맛집 ── 본인이 연 가게 이름, 시군구, 음식 종류, 한마디만. 사진, 날짜, 자리, 장소 번호, 간 횟수, 함께 간 사람은 칸이 없어 실을 수 없다.
+    // 번호는 '내 계정_시군구|가게 이름'이라 한 사람이 한 가게를 두 번 올리지 못한다. on: 보이면 1, 신고로 가리면 0. r: 추천을 눌렀으면 1, 열기만 했으면 0.
+    match /picks/{id} {
+      function d() { return request.resource.data; }
+      function flat(t) { return t.replace('[ /.]', '').lower(); }
+      allow read: if me() && (resource == null || resource.data.on == 1 || resource.data.uid == request.auth.uid || adm() || has('reports'));
+      allow create, update: if free() && d().keys().hasOnly(['uid', 'k', 'n', 'ar', 'c', 't', 's', 'r', 'on']) && d().keys().hasAll(['uid', 'k', 'n', 'ar', 'c', 't', 's', 'r', 'on'])
+        && d().uid == request.auth.uid && id == request.auth.uid + '_' + d().k && d().on == 1 && d().r in [0, 1] && d().c in ['food', 'cafe']
+        && d().n is string && d().n.size() >= 1 && d().n.size() <= 40 && d().ar is string && d().ar.matches('[가-힣]{2,12} [가-힣]{2,8}')
+        && d().k == flat(d().ar) + '|' + flat(d().n) && flat(d().n) != '' && d().t is string && d().t.size() <= 14
+        // 한마디는 추천할 때만. 링크와 연락처는 받지 않는다.
+        && d().s is string && d().s.size() <= 40 && (d().r == 1 || d().s == '') && !d().s.lower().matches('.*(https?:|www[.]|@|[0-9]{2,4}[-. ]?[0-9]{3,4}[-. ]?[0-9]{4}).*')
+        && exists(/databases/$(database)/documents/people/$(request.auth.uid))
+        // 신고로 가려진 가게는 지웠다가 다시 올려도 막는다.
+        && (resource == null || resource.data.on == 1) && !exists(/databases/$(database)/documents/pickhold/$(id));
+      // 집이나 개인 정보가 드러났다는 신고(now)와 가리기는 한 묶음에서만 된다. 다시 보이게 하는 것은 관리자만.
+      allow update: if (me() && d().diff(resource.data).affectedKeys().hasOnly(['on']) && d().on == 0
+          && !exists(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid)) && existsAfter(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid))
+          && getAfter(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid)).data.k == 'now')
+        || ((adm() || has('reports')) && d().diff(resource.data).affectedKeys().hasOnly(['on']));
+      allow delete: if adm() || (me() && (resource == null || resource.data.uid == request.auth.uid));
+    }
+    // 추천 신고: 있는 추천에만, 한 사람이 한 번. 관리자와 보낸 본인만 읽는다.
+    match /pickflags/{id} {
+      allow create: if free() && request.resource.data.keys().hasOnly(['by', 'pick', 'k', 'why', 'at']) && request.resource.data.k in ['now', 'etc'] && request.resource.data.by == request.auth.uid
+        && request.resource.data.pick is string && id == request.resource.data.pick + '_' + request.auth.uid && request.resource.data.why is string && request.resource.data.why.size() <= 200
+        && exists(/databases/$(database)/documents/picks/$(request.resource.data.pick));
+      allow read, delete: if adm() || has('reports');
+      allow read: if me() && resource != null && resource.data.by == request.auth.uid;
+    }
+    match /pickhold/{id} {
+      allow create: if free() && request.resource.data.keys().hasOnly(['by']) && request.resource.data.by == request.auth.uid
+        && exists(/databases/$(database)/documents/picks/$(id)) && !exists(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid)) && getAfter(/databases/$(database)/documents/pickflags/$(id + '_' + request.auth.uid)).data.k == 'now';
+      allow read, delete: if adm() || has('reports');
+    }
+    // 연 가게에 몇 번 갔는지(세 번까지). 본인만 읽는다. 서버가 사람 수로 바꿔 pickrank에 적는다.
+    match /pickvis/{uid} {
+      allow read, delete: if me() && request.auth.uid == uid;
+      allow create, update: if free() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v is map && request.resource.data.v.size() <= 1000;
+    }
+    // 자주 가는 순위: 서버만 쓴다. 다섯 사람이 안 되는 가게는 싣지 않는다.
+    match /pickrank/{ar} {
+      allow get: if me();
+    }

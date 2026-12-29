@@ -38,10 +38,12 @@
  // 다른 화면이 켜고 끄는 것을 이 창에 더 놓을 때 쓴다. 단추를 지도 위에 따로 늘리지 않는다.
  // MapMore.add({k:'이름표', t:'보일 글', on:()=>켜졌나, tap:()=>바꾸기, svg:'그림', home:false 데이트 지도만 | true 부동산만 | 없으면 둘 다, g:'묶음 제목', leg:()=>'지도에 적을 짧은 설명'})
  // draw(w)를 주면 켜고 끌 때와 지도가 멈출 때마다 불린다(w.map 카카오 지도, w.el 지도 상자). 꺼졌을 때 지우는 일도 draw가 한다.
- // g가 같은 것끼리 제목 아래 한 묶음으로 모인다(여러 개를 함께 고르는 거르기에 쓴다). 켜진 개수와 '모두 끄기'에도 들어간다.
+ // g가 같은 것끼리 제목 아래 한 묶음으로 모인다(여러 개를 함께 고르는 거르기에 쓴다). 켜진 개수와 '모두 끄기'에도 들어간다. std:true면 처음부터 켜진 것이라, 끈 때에 세고 '모두 끄기'가 다시 켠다.
  // 창 밖에서 값이 바뀌면 MapMore.redraw()를 부른다.
  const EXTRA=[],add=x=>{const i=EXTRA.findIndex(y=>y.k===x.k);i<0?EXTRA.push(x):EXTRA[i]=x},extra=home=>EXTRA.filter(x=>x.home==null||x.home===!!home);
- const count=home=>(S.base!=='road')+MORE.filter(([k])=>S[k]).length+extra(home).filter(x=>x.on()).length;
+ // std:true는 처음부터 켜져 있는 것. 처음과 달라진 것만 센다.
+ const moved=x=>!!x.on()!==!!x.std;
+ const count=home=>(S.base!=='road')+MORE.filter(([k])=>S[k]).length+extra(home).filter(moved).length;
  const live=()=>{for(const [m,w] of W){if(!w.el.isConnected){wipe(w);W.delete(m)}}return [...W.values()]};
  const wipe=w=>{for(const o of [...w.tr,...w.ms])o.setMap(null);w.tr=[];w.ms=[]};
  function css(){if(D.getElementById('mmCss'))return;const c=D.createElement('style');c.id='mmCss';c.textContent=CSS;D.head.append(c)}
@@ -128,7 +130,7 @@
  }
  function set(k){
   if(k.startsWith('x-')){const x=EXTRA.find(x=>x.k===k.slice(2));if(!x)return;x.tap()}
-  else if(k==='off'){Object.assign(S,START);extra(live().find(w=>w.el.offsetWidth)?.home).forEach(x=>{if(x.on())x.tap()})}
+  else if(k==='off'){Object.assign(S,START);extra(live().find(w=>w.el.offsetWidth)?.home).forEach(x=>{if(moved(x))x.tap()})}
   else if(k.startsWith('b-'))S.base=k.slice(2);
   else{S[k]=!S[k];if(k==='dist'&&S.dist)S.rv=false;if(k==='rv'&&S.rv)S.dist=false}
   D.body.classList.toggle('mmRuling',S.dist);live().filter(mine).forEach(paint);
