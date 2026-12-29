@@ -12,3 +12,7 @@ test('점수 셈하는 법은 접힌 점수 계산과 출처에 있다',()=>{
   const x={id:'1',name:'가게',group:'food'},v={n:50,rate:4.2,good:20,bad:3,say:{sorry:3}},b=SR.box(null,v,{info:{},menu:[]},x);
   A.ok(b.indexOf('기본 60점대에서')>b.indexOf('<details class="srW">'));A.equal(b.split('기본 60점대에서').length,2);
 });
+test('점수를 위에 보인 자리에서는 가게 정보 안에 점수를 되풀이하지 않는다',()=>{
+  const x={id:'1',name:'가게',group:'food'},v={n:50,rate:4.2,good:20,bad:3,say:{sorry:3}},f={info:{},menu:[]};
+  A.ok(!SR.box(null,v,f,x,'info').includes('class="srH"'));A.ok(SR.box(null,v,f,x).includes('class="srH"'));A.ok(SR.box(null,v,f,x,'head').includes('class="srH"'));
+});
