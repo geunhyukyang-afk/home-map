@@ -2851,7 +2851,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.rentDeal){window.X_rentGuide?.(b.dataset.rentDeal);return}
  store.set('hc-home-kind',b.dataset.homeKind);if(tab==='apt'&&AVW==='map')mapHold();
  // 계산기도 고른 것으로 연다.
- CK=b.dataset.homeKind==='buy'?'buy':'jeonse';store.set('hc-ck',CK);if(b.closest('dialog')){mine.close();scrollTo(0,0)}renderApt();document.querySelector('.estSeg [aria-pressed=true]')?.focus({preventScroll:true})
+ CK=b.dataset.homeKind==='buy'?'buy':'jeonse';store.set('hc-ck',CK);if(b.closest('dialog')){mine.close();scrollTo(0,0)}
+ // 누른 단추를 먼저 바꿔 보이고, 목록은 그다음에 그린다.
+ for(const x of b.parentElement?.querySelectorAll('[data-home-kind][aria-pressed]')||[])x.setAttribute('aria-pressed',String(x===b));
+ requestAnimationFrame(()=>setTimeout(()=>{b.hasAttribute('data-uhou')?render():renderApt();document.querySelector('.estSeg [aria-pressed=true]')?.focus({preventScroll:true})}))
 });
 // 아직 열리지 않은 단계는 옅게 두고, 무엇을 하면 열리는지 적는다. 누르면 같은 말로 알려 준다.
 const LOCKED={money:'예산을 넣으면 열려요',area:'지역을 고르면 열려요',like:'두 곳을 찜하면 열려요',compare:'찜한 집을 비교하면 열려요',visit:'방문해서 체크하면 열려요',decide:'집을 결정하면 열려요'};
@@ -5277,7 +5280,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.892';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.893';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6550,8 +6553,8 @@ function newsHomes(rows,all){
  const who=homeOwner();if(!who||!all.length||natBusy()||natMissed().length)return AREANEW.L=[];
  const k=JSON.stringify([who,[...NATSEL].sort(),kindNow()]);
  if(AREANEW.k!==k){
-  const kept=store.get('hc-news',null),books=kept?.v===2?kept.L:[],book=books.find(b=>b.k===k),at=Date.now(),cur=Object.fromEntries(all.map(a=>[a.id,newsMark(a)])),old=!!book&&at-book.at>216e5;
-  AREANEW={k,base:book?old?book.cur:book.base:null,L:[]};store.set('hc-news',{v:2,L:[{k,at:book&&!old?book.at:at,base:AREANEW.base,cur:book&&!old?book.cur:cur},...books.filter(b=>b.k!==k)].slice(0,4)})
+  const kept=store.get('hc-area-news',null)||store.get('hc-news',null),books=kept?.v===2&&Array.isArray(kept.L)?kept.L:[],book=books.find(b=>b.k===k),at=Date.now(),cur=Object.fromEntries(all.map(a=>[a.id,newsMark(a)])),old=!!book&&at-book.at>216e5;
+  AREANEW={k,base:book?old?book.cur:book.base:null,L:[]};store.set('hc-area-news',{v:2,L:[{k,at:book&&!old?book.at:at,base:AREANEW.base,cur:book&&!old?book.cur:cur},...books.filter(b=>b.k!==k)].slice(0,4)})
  }
  const base=AREANEW.base;if(!base)return AREANEW.L=[];
  return AREANEW.L=rows.map(r=>({a:r.a,n:newsFrom(r.a,base[r.a.id])})).filter(x=>{if(!x.n)return false;const v=needIn(x.a),q=needAt(x.a,v.P,v.K);return !!q&&!q.ask&&['ok','own'].includes(ansOf(x.a,v,q).st)})
@@ -6772,7 +6775,7 @@ function acmFresh(){
   if(k===ACMK){for(const [id,v] of ACM)if(!had.has(id)&&!M.has(id))M.set(id,v);ACM=M}AKEEP=null;if(tab==='apt'&&!onDate())rq()};
  setTimeout(step,0)
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab,.hMapCard .dMapCap,#p-apt [data-fdeal]:not([data-verdict]):not([data-home-heart])')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('.bnav .tab,.hMapCard .dMapCap,[data-mrec],[data-hub="fav"],#p-apt [data-fdeal]:not([data-verdict]):not([data-home-heart])')){NAVR++;setTimeout(()=>{NAVR--},0)}else akDrop()},true);
 for(const n of ['input','change','submit'])document.addEventListener(n,akDrop,true);
 const aAllNav=(L,pick)=>{const k=planToday()+'|'+(pick?'p':'')+L.map(a=>a.id+(a.tr?.length||0)).join();if(AKEEP?.k===k&&AKEEP.pro===PRO&&AKEEP.me===me)return AKEEP.v;const v=pick?pick(aAll(L)):aAll(L);AKEEP={k,pro:PRO,me,v};return v};
 function aClass(a){
@@ -10283,7 +10286,9 @@ function lkNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];let s=+store.ge
  return comments.filter(c=>c.uid===me).map(c=>[c,+(usLikes(c).find(x=>x[0]===p)||[])[1]||0]).filter(x=>x[1]>s).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function likeNews(){try{const L=lkNew();return L.length?[{t:esc(nm(peerOf()))+' 님이 좋아해요',s:esc(rhTitle(L[0]))+(L.length>1?' 외 '+(L.length-1)+'개':''),go:'rec',apt:L[0].id}]:[]}catch{return []}}
 // ── 알림창(news.js): 혜택, 청약과 집, 상대의 좋아요와 기념일과 데이트 행사. 관심 표시와 진행은 내 비공개 자리(hc-news)에만 둔다. ──
-const nwSt=()=>{const v=store.get('hc-news',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+// 같은 글이면 다시 풀지 않는다(달력은 공고마다 묻는다). 예전에 같은 자리에 섞여 적힌 거래 목록(v, L)은 빼고 읽는다.
+let NWSRAW=null,NWSVAL={};
+const nwSt=()=>{let t=null;try{t=localStorage.getItem('hc-news')}catch{}if(t!==NWSRAW){NWSRAW=t;let o=null;try{o=JSON.parse(t)}catch{}const {v,L,...x}=o&&typeof o==='object'&&!Array.isArray(o)?o:{};NWSVAL=x}return NWSVAL};
 const nwPut=(id,x)=>{const v=nwSt();store.set('hc-news',{...v,i:{...v.i,[id]:{...v.i?.[id],...x}}})};
 // 입사한 날과 그때 나이, 월세로 사는지. 생년월일이나 입사한 날이 없으면 나이는 모르는 것으로 둔다.
 function nwWork(w){const p=PRO||{},b=p.birth?.[w]||'',j=p.join?.[w]||'',d=/^\d{4}-\d{2}-\d{2}$/,l=p.live?.[w]||'';return {join:d.test(j)?j:'',hire:d.test(b)&&d.test(j)?+j.slice(0,4)-+b.slice(0,4)-(j.slice(5)<b.slice(5)?1:0):null,rent:l?l==='월세':null}}
@@ -18926,7 +18931,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-uhou],[data-uhrec],[data-uhback]');if(!b)return;
  if(b.hasAttribute('data-uhback')){UHOU=false;render();scrollTo(0,0);return}
- if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;hcIntake=false;ASEG='';store.set('hc-aseg','');tab='apt';AVW='list';store.set('hc-tab','apt');store.set('hc-avw','list');render();scrollTo(0,0);return}
+ if(b.hasAttribute('data-uhou')){if(mine.open)mine.close();UHOU=true;hcIntake=false;ASEG='';store.set('hc-aseg','');tab='apt';AVW='list';store.set('hc-tab','apt');store.set('hc-avw','list');if(!b.dataset.homeKind)render();scrollTo(0,0);return}
  if(b.hasAttribute('data-uhrec')){
   UHOU=false;RHQUICK=false;RHCOMP=true;RHEDIT='';RHPIN='';RHSC=0;RHMODE='mine';MAPNEAR=0;{const d=usDraft(),k=b.dataset.uhrec;if(!d.place&&!d.home&&!d.lk&&(!d.fd||k&&d.fd==='mem'&&!usFull(d)))d.fd=k||'mem'}
   RHSEG='story';store.set('hc-rhseg','story');RHVIEW='note';store.set('hc-rhview','note');
