@@ -248,7 +248,7 @@ function view(sv,x){
   const WHY=[['now','개인정보 노출'],['now','노출이 심한 사진'],['now','내 사진이나 얼굴을 허락 없이 사용'],['etc','광고·도배'],['etc','욕설·괴롭힘'],['etc','기타']];
   const whyAsk=()=>new Promise(done=>{
     const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
-    d.innerHTML='<h2>신고 이유</h2>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">취소</button>';
+    d.innerHTML='<h2>신고 이유</h2><p>개인정보나 몸이 드러난 사진·글은 바로 가려져요. 가린 글은 30일까지 가려 둔 뒤 확인해서 지우거나 다시 보이게 해요. 올린 사람은 문의로 다시 보이게 해 달라고 할 수 있어요.</p>'+WHY.map((w,i)=>'<button type="button" data-w="'+i+'">'+w[1]+'</button>').join('')+'<button type="button" class="no">취소</button>';
     let v=null;d.onclick=e=>{const b=e.target.closest('button');if(b){v=WHY[b.dataset.w]||null;d.close()}else if(e.target===d)d.close()};
     d.onclose=()=>{d.remove();done(v)};document.body.append(d);d.showModal()
   });
