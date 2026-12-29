@@ -2,7 +2,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-import build,climb,kapt,ledger,near,office,prices,renew,spots,stations,walk,zones
+import build,climb,kapt,ledger,life,near,noise,office,prices,renew,spots,stations,walk,zones
 from places import Places
 
 def person(code,s,g,t,ri='',n=10):
@@ -390,4 +390,24 @@ class Office(unittest.TestCase):
         # 소독을 읽기 전에 물은 단지가 맨 앞
         self.assertEqual(office.queue(sizes,dict(have,A9=['2601','http://a.kr']),'2512')[:2],['A9','A2'])
         self.assertEqual(office.queue({'A1':None},{},'2512'),['A1'])
+class Living(unittest.TestCase):
+    def shop(self,big,mid,small):return life.sort({'상권업종대분류명':big,'상권업종중분류명':mid,'상권업종소분류명':small})
+    def test_shops_are_sorted_by_what_they_mean_for_a_home(self):
+        self.assertEqual([self.shop('음식','한식','백반/한정식'),self.shop('음식','비알코올 ','카페'),self.shop('음식','주점','일반 유흥 주점'),self.shop('음식','주점','생맥주 전문'),
+            self.shop('예술·스포츠','유원지·오락','노래방'),self.shop('음식','구내식당·뷔페','구내식당'),self.shop('소매','종합 소매','편의점')],['f','c','n','b','n',None,None])
+    def test_counts_and_steps(self):
+        p=(37.5,127.0);out=life.rows([('f',37.5010,127.0),('f',37.51,127.0),('n',37.5005,127.0)],[('m','가',37.503,127.0,0,''),('대형마트','나',37.506,127.0,0,'')],{'0':{p}})
+        self.assertEqual(out['0']['37.5,127.0'],[1,0,1,0,7,0,0,0,13])
+class Sounds(unittest.TestCase):
+    def test_only_what_can_be_heard_is_kept(self):
+        k=noise.kind
+        self.assertEqual(k({'highway':'motorway','lanes':'4','oneway':'yes'}),('fast',8));self.assertEqual(k({'highway':'primary','lanes':'6'}),('road',6))
+        self.assertIsNone(k({'highway':'motorway','tunnel':'yes'}));self.assertIsNone(k({'highway':'secondary','lanes':'2'}));self.assertIsNone(k({'highway':'residential','lanes':'4'}))
+        self.assertEqual(k({'railway':'subway'}),('rail',0));self.assertIsNone(k({'railway':'subway','layer':'-2'}));self.assertIsNone(k({'railway':'rail','service':'yard'}))
+        self.assertEqual(noise.whole({'highway':'primary'}),4);self.assertEqual(noise.whole({'highway':'primary','oneway':'yes','lanes':'3'}),6)
+    def test_distance_is_from_the_edge_and_a_runway_counts_only_past_its_end(self):
+        L=noise.Lines();L.add((37.5,127.0),(37.5,127.01),('road',6));p=(37.50045,127.005)
+        self.assertEqual(noise.around(p,L,[]),[0,45,6,0,0])
+        run=[((37.5,126.80),(37.5,126.82),'')]
+        self.assertEqual(noise.under((37.5,126.85),run),3);self.assertEqual(noise.under((37.5,126.81),run),0);self.assertEqual(noise.under((37.52,126.85),run),0)
 if __name__=='__main__':unittest.main()
