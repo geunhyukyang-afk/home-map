@@ -40,9 +40,10 @@ test('응급실과 약국은 넓게 뭉친 자리로 묻고, 빈자리 음수는
 test('하루 횟수를 넘기면 429, 이상한 자리는 묻지 않는다',async t=>{
   net(t,[['',()=>new Response('LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR')]]);assert.equal((await ask('/ph?at=37.65,127.24')).status,429);assert.equal((await ask('/ph?at=1,2')).status,404)
 })
-test('주차장은 요금과 빈자리를 묶고, 빈자리를 안 주는 곳에는 적지 않는다',async t=>{
-  net(t,[['PrkSttusInfo',{PrkSttusInfo:[{prk_center_id:'1',prk_plce_nm:'가 주차장',prk_plce_adres:'경기도 남양주시 1',prk_plce_entrc_la:'37.6',prk_plce_entrc_lo:'127.2',prk_cmprt_co:'50'},{prk_center_id:'2',prk_plce_nm:'자리 모름',prk_plce_entrc_la:'0',prk_plce_entrc_lo:'0'},{prk_center_id:'3',prk_plce_nm:'나',prk_plce_entrc_la:'37.61',prk_plce_entrc_lo:'127.21',prk_cmprt_co:'9'}]}],['PrkOprInfo',{PrkOprInfo:[{prk_center_id:'1',parking_chrge_bs_time:'30',parking_chrge_bs_chrg:'1000',parking_chrge_adit_unit_time:'10',parking_chrge_adit_unit_chrge:'300',parking_chrge_one_day_chrge:'9000'}]}],['PrkRealtime',{PrkRealtimeInfo:[{prk_center_id:'1',pkfc_ParkingLots_total:'50',pkfc_Available_ParkingLots_total:'7'}]}]])
-  const v=await (await ask('/pk?g=41360')).json();assert.equal(v.list.length,2);assert.deepEqual(v.list[0],{n:'가 주차장',a:'경기도 남양주시 1',ll:[37.6,127.2],c:50,f:[30,1000],x:[10,300],day:9000,free:null,v:7});assert.ok(!('v' in v.list[1]));assert.equal((await ask('/pk?g=4136')).status,404)
+test('주차장은 지금 빈자리가 들어오는 곳만 돌려주고, 하나도 없으면 자리 자료를 묻지 않는다',async t=>{
+  net(t,[['PrkSttusInfo',{PrkSttusInfo:[{prk_center_id:'1',prk_plce_nm:'가 주차장',prk_plce_adres:'경기도 남양주시 1',prk_plce_entrc_la:'37.6',prk_plce_entrc_lo:'127.2',prk_cmprt_co:'50'},{prk_center_id:'2',prk_plce_nm:'자리 모름',prk_plce_entrc_la:'0',prk_plce_entrc_lo:'0'},{prk_center_id:'3',prk_plce_nm:'나',prk_plce_entrc_la:'37.61',prk_plce_entrc_lo:'127.21',prk_cmprt_co:'9'}]}],['PrkRealtime',{PrkRealtimeInfo:[{prk_center_id:'1',pkfc_ParkingLots_total:'50',pkfc_Available_ParkingLots_total:'7'}]}]])
+  const v=await (await ask('/pk?g=41360')).json();assert.deepEqual(v.list,[{n:'가 주차장',a:'경기도 남양주시 1',ll:[37.6,127.2],c:50,v:7}]);assert.equal((await ask('/pk?g=4136')).status,404)
+  const seen=net(t,[['PrkRealtime',{PrkRealtimeInfo:[]}]]);assert.deepEqual((await (await ask('/pk?g=41310')).json()).list,[]);assert.ok(!seen.some(u=>u.includes('PrkSttus')))
 })
 test('미세먼지 등급은 받은 글자 그대로, 붐빔은 곳마다 날짜 차례로 묶는다',async t=>{
   const day=new Date(Date.now()+324e5).toISOString().slice(0,10),row=(c,at,g)=>({informCode:c,informData:day,dataTime:at,informGrade:g})
