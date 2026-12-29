@@ -321,7 +321,9 @@
   // 기록을 지우거나 더하거나 날짜를 고치면 부를 때마다 새로 계산된다(따로 저장하지 않는다).
   // 링크만 담고 사진도 별점도 없으면 아직 가 보지 않은 곳이다. 방문 횟수, 배지, 추억에 넣지 않는다.
   function savedOnly(r) { return !!(r && r.lk && !picsOf(r).length && !normRating(r.rt)); }
-  function visitOrdMap(records) {
+  // 같은 기록 묶음은 한 번만 센다. 기록이 몇백 개일 때 글마다 처음부터 세면 화면이 멈춘다.
+  const onceFor = f => { const W = new WeakMap(); return (L, ...a) => { if (!Array.isArray(L) || a.length) return f(L, ...a); const h = W.get(L); if (h && h.n === L.length && h.z === L[L.length - 1]) return h.v; const v = f(L); W.set(L, { n: L.length, z: L[L.length - 1], v }); return v; }; };
+  const visitOrdMap = onceFor(records => {
     const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object' && !savedOnly(r));
     const sorted = list.slice().sort(timeOrder);
     // 같은 날 같은 곳에 남긴 기록은 몇 개든 한 번 다녀온 것이다. 날짜 모르는 기록은 횟수를 늘리지 않는다.
@@ -339,7 +341,7 @@
       out.set(r.id, { no: i + 1, total: v.days.length || 1, gap: prev == null ? 0 : revisitGap(prev, +r.at || 0), firstAt: v.at[0] || 0, prevAt: prev });
     }
     return out;
-  }
+  });
   // 한 곳의 기록 묶음에서 다녀온 날이 며칠인지. 날짜 모르는 기록뿐이면 한 번으로 본다.
   function visitDays(list) {
     const L = (list || []).filter(r => r && !savedOnly(r));
@@ -780,7 +782,7 @@
     return gu ? gu.slice(0, 16) : '';
   }
   // 기록 id → { no: 이 동네 몇 번째 기록, total: 이 동네 총 기록 수, area: 동네 이름 } (동네 이름이 있는 기록만)
-  function areaOrdMap(records) {
+  const areaOrdMap = onceFor(records => {
     const list = (Array.isArray(records) ? records : []).filter(r => r && typeof r === 'object');
     const sorted = list.slice().sort(timeOrder);
     const totals = new Map();
@@ -792,7 +794,7 @@
       if (r.id != null) out.set(r.id, { no: n, total: totals.get(a), area: a });
     }
     return out;
-  }
+  });
   // 사귄 날이 실제로 입력돼 있을 때만: 그 기록을 남긴 날이 사귄 지 며칠째인지. 이전이면 빈 값.
   function loveDayLabel(at, love) {
     const l = typeof love === 'string' ? love.trim() : '';

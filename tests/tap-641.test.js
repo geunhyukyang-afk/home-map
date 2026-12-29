@@ -12,7 +12,7 @@ test('누른 뒤 일부러 기다리거나 화면을 사진처럼 떠서 넘기�
 test('주변 목록은 앞쪽부터 그리고 나머지를 빠짐없이 한 번만 잇는다', () => {
   const src = html.slice(html.indexOf('const NEARFIRST='), html.indexOf('function rhNearListHTML(){'));
   const later = [], ol = { children: [], insertAdjacentHTML(_, h) { this.children.push(...h.split(',')); } };
-  const c = { RHSC: 0, rhNearCard: x => x + ',', document: { querySelector: () => ol }, requestAnimationFrame: f => later.push(f), setTimeout: f => f() };
+  const c = { RHSC: 0, rhNearCard: x => x + ',', document: { querySelector: () => ol, addEventListener() {} }, $: () => null, requestAnimationFrame: f => later.push(f), setTimeout: f => f() };
   ol.insertAdjacentHTML = (_, h) => ol.children.push(...h.split(',').filter(Boolean));
   vm.createContext(c); vm.runInContext(src, c);
   const L = Array.from({ length: 40 }, (_, i) => 'p' + i);
