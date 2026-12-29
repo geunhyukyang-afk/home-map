@@ -13,10 +13,11 @@ test('사진 카드에는 점수, 등급, 글 수만 둔다. 점수는 가게 �
 test('지역을 고르지 않았으면 데이트에서 보던 동네의 단지를 최근 실거래로 찍는다',()=>{
   const vm=require('node:vm'),row=(id,la,hh,P,x={})=>({id,n:id,sg:'11200',ll:[la,127.04],hh,ar:84.9,tr:[['26.01.01',3,1000],['26.05.01',5,P]],...x});
   const L=[row('a',37.545,900,150000),row('b',37.5451,800,120000),row('c',37.551,700,90000),row('d',37.54,600,80000,{spot:2}),row('e',37.539,500,70000),row('f',37.549,10,60000),row('g',37.536,400,0)];
-  const c=vm.createContext({console,HNEAR:{sg:'11200',L,bad:{}},ridePoint:l=>Array.isArray(l),kindOf:()=>'apt',arT:v=>v,kr:v=>v,crowKm:(x,y)=>Math.hypot((x[0]-y[0])*111,(x[1]-y[1])*88)});
+  const c=vm.createContext({console,HNEAR:{sg:'11200',L,bad:{}},ridePoint:l=>Array.isArray(l),kindOf:()=>'apt',arT:v=>v,pyT:v=>Math.round(v/3.3058)+'평',kr:v=>v,crowKm:(x,y)=>Math.hypot((x[0]-y[0])*111,(x[1]-y[1])*88)});
   vm.runInContext(cut('function hMiniNear(S){','// 작은 지도에 찍을 곳')+';this.f=hMiniNear',c);
   const P=c.f({sg:'11200',ll:[37.5444,127.04]}),ids=[...P].map(p=>p.id);
-  A.equal(ids[0],'a');A.ok(!ids.includes('b')||ids.indexOf('b')>ids.indexOf('c'));A.ok(!ids.includes('d')&&!ids.includes('g'));A.equal(P[0].pt,150000);
+  A.equal(ids[0],'a');A.ok(!ids.includes('b')||ids.indexOf('b')>ids.indexOf('c'));A.ok(!ids.includes('d')&&!ids.includes('g'));A.equal(P[0].pt,'26평 150000');
   const n=cut('function hNearSpot(){','function hMiniNear(S){');A.match(n,/estPick\|\|store\.get\('hc-est-at'/);
 });
 test('지역이 정해지지 않은 전국 지도에는 내 자리 점을 찍지 않는다',()=>A.match(cut('function hMiniMount(){','function hMiniOut(){'),/const here=!!center;[\s\S]*\(here\?\[\{o:new kk\.CustomOverlay/));
+test('위쪽 띠에 가린 단지는 끌어내리지 않고, 놓을 자리가 없으면 포개지 않는다',()=>{A.ok(s.includes('p.y>top&&'));A.ok(s.includes('if(g.cost>=400&&G.length>1)continue;'))});

@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.761';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.762';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8111,15 +8111,16 @@ function areaMap(L){
  (one&&rows.length?workNote():'')+(msg||map?'':natLive())+(box?'</div>':'')+'</section>'
 }
 // 겹치는 단추를 밀어 떼어 놓는다. 시도와 시군구는 서로 가려지면 고를 수 없다.
+function mapTopSafe(){
+ if(!(document.body.classList.contains('mapView')&&innerWidth<1100))return 0;
+ const bar=document.querySelector('#p-apt .mapTopBar'),cv=document.getElementById('houseCanvas');
+ return bar&&cv&&bar.getBoundingClientRect().height&&cv.getBoundingClientRect().height?Math.max(0,Math.round(bar.getBoundingClientRect().bottom-cv.getBoundingClientRect().top)):0
+}
 function spreadPins(points,w,h,wide,high,tall=0){
  // 놓는 순서를 여러 번 바꿔 보고, 가장 적게 밀리면서 동서와 남북이 뒤바뀌지 않는 배치를 고른다.
  const mobileMap=document.body.classList.contains('mapView')&&innerWidth<1100; // 풀스크린 지도에서는 검색·고르기·유리 알약 아래에 핀을 놓는다
  // 풀스크린 지도에서는 위쪽 띠(검색·고르기·지역 알약)가 실제로 끝나는 높이를 재서 핀이 그 밑에만 놓이게 한다.
- let topSafe=0;
- if(mobileMap){
-  const bar=document.querySelector('#p-apt .mapTopBar'),cv=document.getElementById('houseCanvas');
-  if(bar&&cv&&bar.getBoundingClientRect().height&&cv.getBoundingClientRect().height)topSafe=Math.max(0,Math.round(bar.getBoundingClientRect().bottom-cv.getBoundingClientRect().top))
- }
+ const topSafe=mapTopSafe();
  const mobMin=Math.max(128,topSafe+30);
  const base=points.map(p=>({...p})),N=base.length,hit=(a,x,y,b)=>Math.abs(x-b.x)<(a.w+b.w)/2+3&&Math.abs(y-b.y)<high+3;
  const near=base.map(a=>base.reduce((s,b)=>s+(b!==a&&hit(a,a.x,a.y,b)?1/(1+Math.hypot(a.x-b.x,a.y-b.y)):0),0));
@@ -8383,8 +8384,10 @@ async function displayAreas(data){
    pins.forEach(p=>p.setMap(null));pins=[];drawPlaces();drawRecs();
    // 풀스크린 지도에서는 접힌 하단 시트가 가리는 아래쪽을 빼고 핀을 놓는다.
    const pr=map.getProjection(),w=el.clientWidth,h=el.clientHeight-sheetCover();
+   // 위쪽 띠에 가려진 단지는 핀을 끌어내리지 않는다. 끌어내리면 띠 밑에서 서로 포개진다.
+   const top=data.one&&!tripSel?mapTopSafe():0;
    // 길을 보는 동안에는 고른 집과 갈 곳만 남겨 길이 가려지지 않게 한다.
-   const L=(tripSel&&tripOn()&&data.one?[tripSel.one]:data.list).map(x=>{const p=pr.containerPointFromCoords(at(x.ll));return {item:x,x:p.x,y:p.y}}).filter(p=>p.x>0&&p.y>0&&p.x<w&&p.y<h&&!(data.one&&p.x>w-TOOLW+8&&p.y<TOOLH-12));
+   const L=(tripSel&&tripOn()&&data.one?[tripSel.one]:data.list).map(x=>{const p=pr.containerPointFromCoords(at(x.ll));return {item:x,x:p.x,y:p.y}}).filter(p=>p.x>0&&p.y>top&&p.x<w&&p.y<h&&!(data.one&&p.x>w-TOOLW+8&&p.y<TOOLH-12));
    mapNow.seen=data.one?L.length:0;
    if(!data.one){
     // 개수와 지역 이름을 알약 하나에 담는다. 개수는 실거래가 있는 단지 수다.
@@ -8417,6 +8420,8 @@ async function displayAreas(data){
    for(const p of L){p.w=wide(p.item);const g=G.find(g=>!g.area&&Math.abs(g.x-p.x)<(g.w+p.w)/2*near&&Math.abs(g.y-p.y)<46*near);if(g)g.list.push(p);else G.push({x:p.x,y:p.y,w:p.w,list:[p]})}
    for(const g of G)if(g.list.length>1){g.min=Math.min(...g.list.map(p=>p.item.P||Infinity));g.t=[g.list.length+'곳',Number.isFinite(g.min)?pinKr(g.min)+'부터':''];g.w=Math.max(56,hangul(g.t[1])+18)}
    for(const g of spreadPins(G.map(g=>({...g,ox:g.x,oy:g.y})),w,h,TOOLW,44,TOOLH)){
+    // 어디에 놓아도 다른 핀과 포개지면 놓지 않는다. 지도를 옮기거나 키우면 나온다.
+    if(g.cost>=400&&G.length>1)continue;
     const one=g.list.length===1?g.list[0].item:null;
     if(g.area){const o=g.area;put(g.x,g.y,{n:o.n.toLocaleString(),name:o.name},o.name+' 실거래 있는 단지 '+o.n+'곳 펼쳐 보기','areaPin pill side',()=>map.panTo(at(o.ll)));continue}
     tie(g,pr);
@@ -17177,7 +17182,7 @@ function hMiniNear(S){
  const top=near.sort((x,y)=>(y.a.hh||0)-(x.a.hh||0)||x.km-y.km),far=Math.max(.1,...top.map(x=>x.km)),out=[];
  // 이름표가 겹치지 않게, 서로 떨어진 단지부터 고른다.
  for(const gap of [far*.32,far*.16])for(const x of top)if(out.length<8&&!out.includes(x)&&out.every(y=>crowKm(x.a.ll,y.a.ll)>=gap))out.push(x);
- return out.map(({a,t})=>({id:a.id,ll:a.ll,name:a.n,say:a.n+' 전용 '+arT(a.ar),pt:kr(t[2]),near:1,sg:a.sg,ar:a.ar}))
+ return out.map(({a,t})=>({id:a.id,ll:a.ll,name:a.n,say:a.n+' 전용 '+arT(a.ar),pt:(pyT(a.ar)?pyT(a.ar)+' ':'')+kr(t[2]),near:1,sg:a.sg,ar:a.ar}))
 }
 // 작은 지도에 찍을 곳: 추천 집은 목록과 같은 번호와 값으로, 없으면 보던 동네의 단지로, 그것도 없으면 목록의 실거래로.
 const hMiniPins=()=>{const H=hMiniHomes().slice(0,6);if(!H.length){const S=hNearSpot(),P=S&&hMiniNear(S);return S?P?.length?Object.assign(P,{spot:S}):P?hMiniSales():Object.assign([],{spot:S,wait:1}):hMiniSales()}return H.map((a,i)=>{let P=0;try{P=aClass(a).P}catch(e){}return {id:a.id,ll:a.ll,no:i+1,name:a.n,say:a.n,pt:P>0?kr(P):''}})};
