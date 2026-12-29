@@ -2960,7 +2960,8 @@ const calTCls=t=>t==='혜택'?'cBen':'cT'+calTIdx(t);
 const calTLab=t=>t==='혜택'?'혜택':planSay(t);
 function calBenefits(){
  const out=[];try{const B=window.Benefits;if(!B||!PRO||!iAm())return out;const res=B.match(benInput()),y=planToday().slice(0,4);
-  for(const it of res.items){if(it.status==='no')continue;const m=/^(\d{1,2})\/(\d{1,2}) 마감$/.exec(it.deadlineTag||'');if(!m)continue;
+  const I=nwSt().i||{},over=id=>{const k=id==='irp'?'pension':id,s=I[k]&&News.stOf(nwSt(),k,News.byId(k),planToday());return !!s&&(!!s.done||s.w==='n')};
+  for(const it of res.items){if(it.status==='no'||over(it.id))continue;const m=/^(\d{1,2})\/(\d{1,2}) 마감$/.exec(it.deadlineTag||'');if(!m)continue;
    const day=y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');if(day<planToday())continue;
    out.push({day,kind:'ben',type:'혜택',title:it.name,time:'',place:it.deadlineTag,id:it.id})}
  }catch(e){}
@@ -5228,7 +5229,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.808';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.809';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10091,7 +10092,7 @@ function nwFeed(){
  home.push(...N);if(myBasics.needs())home.push(on({go:'basics',t:'내 조건 입력하기',s:'연봉과 모은 돈을 입력하면 예산에 맞는 집을 골라 드려요.'}));
  return {me:nwPerson(nwW()),st:nwSt(),today:planToday(),home,us,more:nwMore()}
 }
-let NWK='gain',NWALL=false,NWSET=false,NWSEEN=new Set(),NWGOV={n:0,at:'',fresh:[]};
+let NWK='gain',NWALL=false,NWSET=false,NWPICK='',NWUNDO=null,NWSEEN=new Set(),NWGOV={n:0,at:'',fresh:[]};
 // 정부·동네 혜택 한 줄을 알림창 혜택으로. 챙기는 것은 그때의 내용을 함께 적어 두어(g) 파일을 받기 전에도 보이고, 바뀐 것을 알 수 있다.
 const nwRowOf=(r,sd,o={})=>{const P=window.Perks,me=nwPerson(nwW()),lives=[...(me.noHome?['h']:[]),...(me.inc>0?['w']:[])],j=P?.judge(r,{sido:sd,sgg:r[6]||'',lo:me.age,hi:me.age,lives},planToday());return News.gov(r,{sd,ask:o.ask||j?.ask||[],end:o.end??j?.end??'',asOf:o.asOf||NWGOV.at,link:'https://www.gov.kr/portal/rcvfvrSvc/dtlEx/'+encodeURIComponent(r[0]),...o})};
 function nwMore(){
@@ -10100,11 +10101,16 @@ function nwMore(){
 }
 const nwItem=id=>News.byId(id)||nwMore().find(x=>x.id===id)||NWOPEN.get(id)||null;
 const NWOPEN=new Map();
+// 고른 것을 적는다. y 관심 있어요, n 관심 없어요, done 완료했어요, undo 완료 되돌리기, 빈 값 고르기 전
+function nwMark(id,x,v){
+ const s=nwSt().i?.[id]||{},at=Date.now();
+ nwPut(id,{...(x.gov&&!s.g?{g:{r:x.row.slice(0,13),sd:x.sd,ask:x.left,end:x.due,at:x.at,papers:x.docs,how:x.how}}:{}),...(v==='done'?{done:at}:v==='undo'?{done:0}:{w:v,at,seen:News.keyOf(News.own(x,nwPerson(nwW()),planToday()),{...s,w:v},planToday())})})
+}
 let nbLate=0;
 function nbUpd(){clearTimeout(nbLate);nbLate=setTimeout(()=>{try{nbNow()}catch{}},300)}
 // 종은 늘 보인다. 새 소식이 있을 때만 수를 얹는다.
 function nbNow(){const b=$('nbell');if(!b)return;const F=nwFeed(),w=iAm(),q=w&&PRO?.pend?.[w],n=News.count(F)+(q?1:0);b._r=[...F.home,...F.us];b.hidden=!$('gate').hidden;$('nbn').textContent=n?n>9?'9+':n:'';$('nbn').hidden=!n;b.setAttribute('aria-label',n?'알림 '+n+'개':'알림')}
-function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');nwSeen();NWSET=NWALL=false;nbNow()}
+function nbClose(){const n=$('npn');if(n.hidden)return;n.hidden=true;$('nbell').setAttribute('aria-expanded','false');nwSeen();NWSET=NWALL=false;NWPICK='';NWUNDO=null;nbNow()}
 // 본 갈래만 본 것으로 적는다. 열지 않은 갈래의 소식은 그대로 남긴다.
 function nwSeen(){
  const v=nwSt(),today=planToday(),x={};let ch=false;
@@ -10149,7 +10155,7 @@ setTimeout(async()=>{try{
 }catch{}},7000);
 // 혜택 찾기(perks.js)의 "때맞춰 알림 받기"에서도 같은 한 장을 연다.
 window.X_keepPerk=(r,sd)=>{const x=nwRowOf(r,sd,{});NWOPEN.set(x.id,x);nwOpen(x.id)};
-function nwDraw(){const el=$('npn').querySelector('.nwP');if(!el)return;const y=$('npn').scrollTop,F=nwFeed();if(!NWSET){const off=F.st.off||[],k=off.includes(NWK)?News.KINDS.find(x=>!off.includes(x[0]))?.[0]:NWK;if(k)NWSEEN.add(k)}el.innerHTML=News.panel({...F,kind:NWK,all:NWALL,set:NWSET,gov:NWGOV.n,asOf:NWGOV.at});$('npn').scrollTop=y}
+function nwDraw(){const el=$('npn').querySelector('.nwP');if(!el)return;const y=$('npn').scrollTop,F=nwFeed();if(!NWSET){const off=F.st.off||[],k=off.includes(NWK)?News.KINDS.find(x=>!off.includes(x[0]))?.[0]:NWK;if(k)NWSEEN.add(k)}el.innerHTML=News.panel({...F,kind:NWK,all:NWALL,set:NWSET,gov:NWGOV.n,asOf:NWGOV.at,open:NWPICK,undo:NWUNDO});$('npn').scrollTop=y}
 // 혜택 한 장: 해당되는지, 언제, 어떻게, 서류. 넣은 돈은 이 휴대전화에만 두고, 신청은 공식 신청하는 곳에서 한다.
 function nwOpen(id){
  let x=nwItem(id);if(!x)return;News.style(document);
@@ -10165,7 +10171,7 @@ function nwOpen(id){
   host.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;const s=nwSt().i?.[id]||{},c=b.dataset;
    if(c.nwck){const L=s.d||[];nwPut(id,{d:L.includes(c.nwck)?L.filter(v=>v!==c.nwck):[...L,c.nwck]});draw()}
-   else if(c.nww!=null){const at=Date.now();nwPut(id,{...(x.gov&&!s.g?{g:{r:x.row.slice(0,13),sd:x.sd,ask:x.left,end:x.due,at:x.at,papers:x.docs,how:x.how}}:{}),...(c.nww==='done'?{done:at}:c.nww==='undo'?{done:0}:{w:c.nww,at,seen:News.keyOf(News.own(x,nwPerson(nwW()),planToday()),{...s,w:c.nww},planToday())})});draw();nbUpd();toast({y:'때맞춰 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',done:'신청한 것으로 적었어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
+   else if(c.nww!=null){nwMark(id,x,c.nww);draw();nbUpd();toast({y:'때맞춰 다시 알려 드릴게요.',n:'다시 띄우지 않을게요.',done:'완료함으로 옮겼어요. 더 알리지 않아요.',undo:'다시 챙길게요.'}[c.nww]||'되돌렸어요.')}
    else if(c.nwfix){f.fix=f.fix===c.nwfix?'':c.nwfix;draw();host.querySelector('.nwAsk')?.scrollIntoView({block:'center'})}
    else if(c.nwans){const [k,v]=c.nwans.split(':');b.disabled=true;if(k==='live'){save({live:{[nwW()]:v||'월세 아님'}});return}save({money:k==='first'?{first:v==='y',firstSt:v}:v==='keep'?{hold:v,first:false,firstSt:'n'}:{hold:v}})}
   });
@@ -10204,8 +10210,17 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pq')return;e.preventDef
   const p=JSON.parse(JSON.stringify(PRO));p.pend={...(p.pend||{}),[o]:{by:iAm(),at:Date.now(),v}};pqSave(p,o+' 님에게 승인 요청을 보냈어요',e.target.querySelector('button.sbtn'),()=>{$('pqo')?.remove()})});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('#npn .nwP button');if(!b||b.dataset.nbgo!=null)return;e.stopPropagation();const c=b.dataset;
- if(c.nw){nbClose();nwOpen(c.nw);return}
- if(c.nwk){NWK=c.nwk;NWALL=false;nwDraw();$('npn').querySelector('[data-nwk="'+NWK+'"]')?.focus({preventScroll:true})}
+ const at=q=>$('npn').querySelector(q)?.focus({preventScroll:true});
+ if(c.nw){if(!b.hasAttribute('aria-expanded')){nbClose();nwOpen(c.nw);return}NWPICK=NWPICK===c.nw?'':c.nw;NWUNDO=null;nwDraw();at('[data-nw="'+c.nw+'"]');$('npn').querySelector('.nwPick')?.scrollIntoView({block:'nearest'});return}
+ if(c.nwp!=null){
+  const id=c.nwid,v=c.nwp,x=nwItem(id);if(!x)return;
+  if(v==='see'||v==='y'){if(v==='y')nwMark(id,x,'y');nbClose();nwOpen(id);return}
+  NWPICK='';
+  if(v==='back'){const u=NWUNDO;NWUNDO=null;if(u){const s=nwSt();store.set('hc-news',{...s,i:{...s.i,[id]:u.was}})}}
+  else{const L=[...$('npn').querySelectorAll('.nwP>.nwIt')].map(e=>e.dataset.nw),i=L.indexOf(id);NWUNDO=v==='n'||v==='done'?{id,v,at:Math.max(0,i),was:nwSt().i?.[id]||{}}:null;NWOPEN.set(id,x);nwMark(id,x,v)}
+  nwDraw();nbNow();at(NWUNDO?'.nwUndo button':'[data-nw="'+id+'"]');return
+ }
+ if(c.nwk){NWK=c.nwk;NWALL=false;NWPICK='';NWUNDO=null;nwDraw();$('npn').querySelector('[data-nwk="'+NWK+'"]')?.focus({preventScroll:true})}
  else if('nwall' in c){NWALL=true;nwDraw()}
  else if(c.nwset){NWSET=c.nwset==='1';nwDraw()}
  else if(c.nwoff){const v=nwSt(),L=v.off||[];store.set('hc-news',{...v,off:L.includes(c.nwoff)?L.filter(k=>k!==c.nwoff):[...L,c.nwoff]});nwDraw();nbNow()}

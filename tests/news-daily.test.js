@@ -48,3 +48,18 @@ test('해마다 오는 혜택은 새해에 다시 챙긴다',()=>{
  assert.equal(N.gains(me(),st,'2026-12-31').done.length,1);assert.equal(N.gains(me(),st,'2027-12-25').done.length,0);
  assert.equal(N.gains(me(),{},'2027-01-10').on.find(r=>r.x.id==='pension').fresh,false);
 });
+test('줄을 누르면 그 밑에서 고르고, 관심 없어요와 완료했어요는 목록에서 빠진다',()=>{
+ const h=(i,o)=>N.panel({me:me(),st:{i},today:T,home:[],us:[],kind:'gain',...o}),main=s=>s.split('<details')[0];
+ const a=h({},{open:'hometown'});assert.equal(a.split('class="nwPick"').length,2);assert.match(a,/aria-expanded="true"[\s\S]*data-nwp="y"[^>]*>관심 있어요[\s\S]*data-nwp="n"[^>]*>관심 없어요[\s\S]*data-nwp="done"[^>]*>완료했어요/);
+ assert.match(h({hometown:{w:'y'}},{open:'hometown'}),/data-nwp="see"[^>]*>내용 보기/);
+ for(const [s,t] of [[{w:'n'},'관심 없어요 1개'],[{w:'y',done:Date.parse('2026-12-29')},'완료함 1개']]){const x=h({hometown:s});assert.doesNotMatch(main(x),/data-nw="hometown"/);assert.match(x,new RegExp(t))}
+ const u=main(h({hometown:{done:1767000000000+31536e6}},{undo:{id:'hometown',v:'done',at:1}}));assert.match(u,/완료함으로 옮겼어요[\s\S]*data-nwp="back"/);assert.ok(u.indexOf('data-nw="pension"')<u.indexOf('nwUndo'));
+});
+test('완료한 해마다 혜택은 그 해에 다시 뜨지 않고, 다음 해에 새로 나온다',()=>{
+ const s={i:{hometown:{w:'y',done:Date.parse('2026-12-29T05:00:00Z'),seen:'x'}}},r=d=>N.gains(me(),s,d);
+ for(const d of ['2026-12-29','2026-12-31'])assert.ok(r(d).done.some(x=>x.x.id==='hometown'),d);
+ assert.ok(r('2027-12-26').on.find(x=>x.x.id==='hometown').fresh);
+ const g=N.gov(['1','동네 혜택','','','','2026.12.31','','',0,0,'','',''],{chg:{at:T,what:'기한'}});g.due='2026-12-31';
+ assert.equal(N.count({me:me(),st:{off:['home','us'],i:{'g-1':{w:'y',done:1}}},today:T,home:[],us:[],more:[g]}),N.count({me:me(),st:{off:['home','us']},today:T,home:[],us:[]}));
+ assert.match(fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8'),/if\(it\.status==='no'\|\|over\(it\.id\)\)continue/);
+});
