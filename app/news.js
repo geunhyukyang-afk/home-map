@@ -21,7 +21,7 @@
   // open·due: 날짜(YYYY-MM-DD). 모르면 비우고 openSay에 공식 글이 말한 만큼만 적는다. yearly면 해마다 그 날.
   const ITEMS = [
     {
-      id: 'pension', n: '연금저축·퇴직연금 세액공제', yearly: '12-31', dueSay: '넣으면 올해 연말정산에 들어가요', tool: 'pension', at: '2026-12-29',
+      id: 'pension', one: '낸 세금까지만 돌려받고, 중간에 깨면 세금 16.5%를 내요.', n: '연금저축·퇴직연금 세액공제', yearly: '12-31', dueSay: '넣으면 올해 연말정산에 들어가요', tool: 'pension', at: '2026-12-29',
       gain: me => me.inc > 0 ? '최대 ' + man(900 * rate(me.inc)) + ' 돌려받아요' : '최대 148.5만 원 돌려받아요',
       need: [{ k: 'tax' }],
       todo: ['올해 이미 넣은 돈 확인하기', '금융회사에 마감 날 몇 시까지 받는지 묻기', '올해 안에 넣기', '1월 연말정산 자료에 넣은 돈이 떴는지 보기'],
@@ -31,56 +31,56 @@
       src: [['국세청 연금계좌 세액공제', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875'], ['금융감독원 퇴직연금 계좌 해지 안내', 'https://www.fss.or.kr/fss/lifeplan/bnacCncltn/list.do?menuNo=200956']]
     },
     {
-      id: 'hometown', n: '고향사랑기부 10만 원', yearly: '12-31', dueSay: '결제하면 올해 연말정산에 들어가요', at: '2026-12-29',
+      id: 'hometown', one: '사는 곳이 아닌 지역에 해야 해요. 낸 세금까지만 돌려받아요.', n: '고향사랑기부 10만 원', yearly: '12-31', dueSay: '결제하면 올해 연말정산에 들어가요', at: '2026-12-29',
       gain: () => '10만 원을 세금에서 돌려받고 답례품도 받아요', need: [{ k: 'tax' }],
       todo: ['사는 곳이 아닌 지역 고르기', '올해 안에 결제하기', '답례품 고르기(기부금의 30%까지)'], docs: ['따로 준비할 서류는 없어요'], noDocs: true,
       care: ['주민등록이 된 지역에는 기부할 수 없어요.', '낸 세금이 10만 원보다 적으면 그만큼만 돌려받아요.'],
       go: ['고향사랑e음에서 기부하기', 'https://ilovegohyang.go.kr'], src: [['행정안전부 고향사랑기부제', 'https://www.mois.go.kr/frt/sub/a06/b06/hometownLovedonation/screen.do']]
     },
     {
-      id: 'youth-rent', n: '청년 전월세결합보증', draft: true, openSay: '시작하는 날은 아직 발표 전이에요', at: '2026-12-29',
+      id: 'youth-rent', one: '빌리는 돈에 붙는 보증이에요. 조건은 바뀔 수 있어요.', n: '청년 전월세결합보증', draft: true, openSay: '시작하는 날은 아직 발표 전이에요', at: '2026-12-29',
       gain: () => '전세와 월세 대출을 최대 2억 원까지 보증(신혼 3억 원)', short: '전세·월세 대출 보증이에요', need: [{ k: 'age', max: 39 }, { k: 'noHome' }, { k: 'inc', max: 7000, one: true }],
       todo: ['시작 발표 기다리기', '계약할 집의 보증금과 월세 적어 두기', '은행에서 한도 물어보기'], docs: ['필요한 서류는 아직 발표 전이에요. 나오면 여기에 바로 채울게요'], noDocs: true,
       care: ['세부 조건은 바뀔 수 있어요.', '보증은 빌리는 돈이에요. 받는 돈이 아니에요.', '이자를 덜어 주는 것은 지방이나 소득이 낮은 청년이 먼저예요.'],
       src: [['금융위원회 2027년 예산 확정(2026.12.3)', 'https://fsc.go.kr/no010101/88308'], ['금융위원회 다섯 가지 물음과 답(2026.11.3)', 'https://fsc.go.kr/no000000?cnId=3524']], seen: '나이, 소득, 한도는 금융위원회가 인스타그램에 올린 안내 그림에서 봤어요.'
     },
     {
-      id: 'youth-buy', n: '청년미래보금자리론', draft: true, openMonth: '2027-01', openSay: '2027년 1월에 나올 예정이에요', at: '2026-12-29',
-      gain: () => '4억 원 이하 빌라·오피스텔을 살 때 낮은 금리로 대출', limit: '아파트는 안 돼요', short: '빌라·오피스텔 살 때 대출이에요. 아파트는 안 돼요', need: [{ k: 'age', max: 39 }, { k: 'first' }, { k: 'inc', max: 7000, one: true }],
+      id: 'youth-buy', one: '아파트는 안 돼요. 금리는 아직 정해지지 않았어요.', n: '청년미래보금자리론', draft: true, openMonth: '2027-01', openSay: '2027년 1월에 나올 예정이에요', at: '2026-12-29',
+      gain: () => '4억 원 이하 빌라·오피스텔 살 때 낮은 금리 대출', limit: '아파트는 안 돼요', short: '빌라·오피스텔 살 때 대출이에요. 아파트는 안 돼요', need: [{ k: 'age', max: 39 }, { k: 'first' }, { k: 'inc', max: 7000, one: true }],
       todo: ['1월 출시 발표 확인하기', '사려는 집이 아파트가 아니고 4억 원 이하인지 보기', '보금자리론, 디딤돌대출과 금리 견주기'], docs: ['필요한 서류는 아직 발표 전이에요. 나오면 여기에 바로 채울게요'], noDocs: true,
       care: ['아파트를 사려면 지금 있는 보금자리론과 디딤돌대출을 쓰면 돼요.', '전용 85㎡ 이하 집만 돼요.', '금리는 아직 정해지지 않았어요.'],
       src: [['금융위원회 설명(2026.8.18)', 'https://fsc.go.kr/no010102/87550'], ['금융위원회 2027년 예산 확정(2026.12.3)', 'https://fsc.go.kr/no010101/88308']], seen: '나이, 소득, 집 크기는 금융위원회가 인스타그램에 올린 안내 그림에서 봤어요.'
     },
     // quiet: 급하지 않은 것. 목록에는 있지만 날짜가 다가오기 전에는 새 소식으로 세지 않는다.
     {
-      id: 'sme', n: '중소기업 청년 소득세 감면', quiet: true, always: '회사에 신청', at: '2026-12-29', dueOf: me => me.join ? monthEnd(me.join, 1) : '', openSay: '취업한 달의 다음 달 말일까지 회사에 내요',
-      dueSay: '취업한 달의 다음 달 말일이에요', gain: () => '소득세의 90%를 한 해 200만 원까지, 5년 동안 덜 내요', short: '소득세 90%를 덜 내요', need: [{ k: 'hire' }], left: ['회사가 감면 업종인 중소기업인지, 전에 받은 5년이 끝났는지'],
+      id: 'sme', one: '임원이나 대표의 가족이면 안 돼요.', n: '중소기업 청년 소득세 감면', quiet: true, always: '회사에 신청', at: '2026-12-29', dueOf: me => me.join ? monthEnd(me.join, 1) : '', openSay: '취업한 달의 다음 달 말일까지 회사에 내요',
+      dueSay: '취업한 달의 다음 달 말일이에요', gain: () => '소득세 90%를 5년 동안 덜 내요(한 해 200만 원까지)', short: '소득세 90%를 덜 내요', need: [{ k: 'hire' }], left: ['회사가 감면 업종인 중소기업인지, 전에 받은 5년이 끝났는지'],
       todo: ['회사에 감면 업종인 중소기업인지 묻기', '전에 감면받은 적이 있는지 확인하기', '감면신청서를 회사에 내기'], docs: ['중소기업 취업자 소득세 감면신청서', '군 복무를 했다면 복무 기간이 나온 서류'],
       care: ['취업할 때 만 34세까지예요. 군 복무 기간은 6년까지 빼 줘요.', '2026년 12월 31일까지 취업한 사람까지예요.', '임원이나 대표의 가족이면 안 돼요.'],
       src: [['국세청 중소기업 취업자 소득세 감면', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239023'], ['생활법령 중소기업 취업 청년 감면', 'https://m.easylaw.go.kr/MOB/OnhunqnaInfoRetrieve.laf?onhunqnaAstSeq=82&onhunqueSeq=5875']]
     },
     {
-      id: 'settle', n: '연말정산 간소화 자료 확인', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '1월 15일에 열려요', at: '2026-12-29',
+      id: 'settle', one: '회사가 정한 날까지 내면 돼요.', n: '연말정산 간소화 자료 확인', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '1월 15일에 열려요', at: '2026-12-29',
       gain: () => '빠진 공제를 챙기면 낸 세금을 더 돌려받아요', need: [{ k: 'tax' }],
       todo: ['홈택스에서 간소화 자료 받기', '연금과 기부한 돈이 빠지지 않았는지 보기', '회사가 정한 날까지 내기'], docs: ['간소화 자료', '간소화에 안 뜬 것의 영수증(월세 계약서와 이체 내역 등)'],
       care: ['내는 날은 회사마다 달라요.', '회사가 자료를 한꺼번에 받는 곳이면 1월 19일까지 홈택스에서 동의해야 해요.'],
       go: ['홈택스 열기', 'https://www.hometax.go.kr'], src: [['국세청 연말정산 안내(2026.12.16)', 'https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780']]
     },
     {
-      id: 'rent', n: '월세 세액공제', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '연말정산 때 내요', at: '2026-12-29',
+      id: 'rent', one: '한 해 낸 월세 1,000만 원까지만 쳐 줘요.', n: '월세 세액공제', quiet: true, open: '2027-01-15', until: '2027-03-10', openSay: '연말정산 때 내요', at: '2026-12-29',
       gain: me => me.inc != null ? '낸 월세의 ' + (me.inc <= 5500 ? 17 : 15) + '%, 최대 ' + man(1000 * (me.inc <= 5500 ? .17 : .15)) : '낸 월세의 15~17%를 돌려받아요', need: [{ k: 'rent' }, { k: 'noHome' }, { k: 'inc', max: 8000 }], left: ['집이 85㎡ 이하나 기준시가 4억 원 이하인지, 전입신고를 했는지'],
       todo: ['전입신고한 주소와 계약서 주소가 같은지 보기', '한 해 낸 월세 이체 내역 받기', '연말정산 때 회사에 내기'], docs: ['주민등록등본', '임대차계약서 사본', '월세를 보낸 이체 내역'],
       care: ['한 해 낸 월세 1,000만 원까지만 쳐 줘요.', '낸 세금까지만 돌려받아요.'],
       src: [['국세청 월세 세액공제 안내', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40613&cntntsId=239025']]
     },
     {
-      id: 'dream', n: '청년주택드림 청약통장', quiet: true, always: '늘 받아요', at: '2026-12-29', openSay: '은행에서 늘 받아요', gain: () => '금리 최고 연 4.5%, 넣은 돈의 40%를 한 해 120만 원까지 소득공제', short: '금리 최고 연 4.5%, 소득공제도 돼요', need: [{ k: 'age', max: 34 }, { k: 'noHome' }, { k: 'inc', max: 7000, min: 1 }], left: ['지금 있는 청약통장을 바꿀 수 있는지'],
+      id: 'dream', one: '이미 당첨된 통장은 바꿀 수 없어요.', n: '청년주택드림 청약통장', quiet: true, always: '늘 받아요', at: '2026-12-29', openSay: '은행에서 늘 받아요', gain: () => '금리 최고 연 4.5%, 소득공제 한 해 120만 원까지', short: '금리 최고 연 4.5%, 소득공제도 돼요', need: [{ k: 'age', max: 34 }, { k: 'noHome' }, { k: 'inc', max: 7000, min: 1 }], left: ['지금 있는 청약통장을 바꿀 수 있는지'],
       todo: ['지금 쓰는 청약통장 종류 보기', '은행에서 가입하거나 바꾸기', '연말정산 때 소득공제 신청하기'], docs: ['신분증', '지난해 소득을 보여 주는 서류(소득확인증명서 등)', '무주택확약서(은행에서 써요)'],
       care: ['이미 당첨된 통장은 바꿀 수 없어요.', '금리는 2년 넘게 둘 때 가장 높아요.', '소득 기준은 2026년 10월에 5,000만 원에서 7,000만 원으로 넓힌다고 발표했어요. 은행에서 한 번 더 확인하세요.'],
       src: [['국토교통부 청년주택드림 청약통장', 'https://www.molit.go.kr/2024dreamaccount/main.jsp']]
     },
     {
-      id: 'future', n: '청년미래적금 3차 모집', quiet: true, draft: true, at: '2026-12-29', openSay: '2027년에 모집할 예정이고, 날짜는 아직 발표 전이에요', gain: () => '달마다 50만 원까지 3년 넣으면 정부가 돈을 보태고 이자에 세금이 없어요', short: '정부가 돈을 보태는 3년 적금이에요', need: [{ k: 'age', max: 34 }, { k: 'inc', max: 7500, min: 1 }],
+      id: 'future', one: '가구 소득도 함께 봐요. 3차 조건은 바뀔 수 있어요.', n: '청년미래적금 3차 모집', quiet: true, draft: true, at: '2026-12-29', openSay: '2027년에 모집할 예정이고, 날짜는 아직 발표 전이에요', gain: () => '3년 적금에 정부가 돈을 보태고 이자에 세금이 없어요', short: '정부가 돈을 보태는 3년 적금이에요', need: [{ k: 'age', max: 34 }, { k: 'inc', max: 7500, min: 1 }],
       todo: ['모집 날짜 발표 기다리기', '은행 앱에서 신청하기'], docs: ['전산으로 확인해서 따로 낼 서류는 없어요. 요청받으면 가족관계증명서나 중소기업확인서를 내요'], noDocs: true,
       care: ['가구 소득도 함께 봐요(중위소득 200% 이하).', '총급여가 6,000만 원을 넘으면 정부가 보태는 돈은 없고 세금만 없어요.', '3차 조건은 바뀔 수 있어요.'],
       src: [['금융위원회 2차 모집 안내(2026.9.30)', 'https://fsc.go.kr/no010101/87820']]
@@ -207,7 +207,11 @@
 .nwD ul{margin:0;padding:0;list-style:none}.nwD li{font-size:15px;line-height:1.55;padding:5px 0 5px 14px;position:relative}.nwD li::before{content:"";position:absolute;left:2px;top:14px;width:4px;height:4px;border-radius:50%;background:#716B67}
 .nwD .nwBt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.nwD .nwBt button,.nwD .nwGo{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;border-radius:12px;font-size:16px;font-weight:700;background:#F7F4F2;color:#1D1B1A;text-decoration:none;box-sizing:border-box;padding:0 10px}.nwD .nwBt .on{background:#CF3419;color:#fff}.nwD .nwBt .w{grid-column:1/-1}.nwD .nwGo{margin-top:14px;width:100%}
 .nwD label{display:grid;grid-template-columns:1fr 128px;align-items:center;gap:12px;min-height:54px;font-size:15px}.nwD label small{display:block;font-size:13px;color:#716B67;line-height:1.4}.nwD label span+span{position:relative;display:block}.nwD input{font:inherit;font-size:16px;width:100%;height:46px;border:1px solid #DFD9D5;border-radius:12px;background:#fff;color:#1D1B1A;padding:0 40px 0 12px;text-align:right;box-sizing:border-box}.nwD label em{position:absolute;right:12px;top:0;line-height:46px;font-style:normal;font-size:14px;color:#716B67}
-.nwD .nwTip{font-weight:700;margin:10px 0 2px}.nwD .nwWay{padding:12px 0;border-bottom:1px solid #EFEBE8}.nwD .nwWay div{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}.nwD .nwWay div b{font-weight:700}.nwD .nwWay.top div b{color:#CF3419}.nwD .nwWay p{font-size:14px;color:#716B67;margin-top:2px}
+.nwD .nwTip{font-weight:700;margin:16px 0 0}.nwD .nwLead{display:flex;justify-content:space-between;gap:12px;font-size:15px}.nwD .nwHero{font-size:24px!important;font-weight:700!important;line-height:1.35!important;margin:10px 0 0!important;padding:0!important;border:0!important}.nwD .nwHero span{display:block;font-weight:700}.nwD .nwHero b{font-weight:700}.nwD .nwHero span+b{color:#CF3419}.nwD .nwOne{color:#716B67;margin-top:10px}
+.nwD .nwRange{display:block;height:44px;margin:8px 0 0;padding:0;border:0;background:none;accent-color:#CF3419;touch-action:pan-y}.nwD .nwEnds{display:flex;justify-content:space-between;font-size:13px;color:#716B67;margin-top:-6px}
+.nwD .nwGo{width:100%;margin-top:16px}.nwD .nwGo.on{background:#CF3419;color:#fff}.nwD .nwLink{display:flex;align-items:center;min-height:44px;font-size:15px;color:#1D1B1A;text-decoration:underline}.nwD [hidden]{display:none}
+.nwD .nwFolds{margin-top:16px}.nwP details{margin:0!important;padding:0!important;border:0!important;background:none!important}.nwD .nwFolds>details{border-top:1px solid #EFEBE8!important}.nwD .nwFolds>details>summary{justify-content:space-between;color:#1D1B1A}.nwD .nwFolds>details[open]{padding-bottom:12px!important}
+.nwD .nwActs{display:flex;justify-content:center;gap:8px;border-top:1px solid #EFEBE8;padding-top:4px}.nwD .nwActs button{min-height:44px;padding:0 10px;font-size:14px;color:#716B67;text-align:center}.nwD .nwAt{text-align:center;margin-top:0}.nwD .nwWay{padding:12px 0;border-bottom:1px solid #EFEBE8}.nwD .nwWay div{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}.nwD .nwWay div b{font-weight:700;flex:none;white-space:nowrap}.nwD .nwWay.top div b{color:#CF3419}.nwD .nwWay p{font-size:14px;color:#716B67;margin-top:2px}
 @media(max-width:359px){.nwD label{grid-template-columns:1fr 104px}}`;
   function style(doc) {
     if (doc.getElementById('nwCss')) return;
@@ -253,17 +257,24 @@
   }
   const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today, o.more).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length); };
 
-  // 혜택 한 장. peer: 상대의 판정(보이게 해 둔 때만)
-  function pensionHTML(me, f) {
-    if (me.inc == null) return '<p class="nwSub">위에서 연봉을 알려 주시면 바로 계산해 드려요.</p>';
-    const o = { inc: me.inc, pen: pos(f.pen), irp: pos(f.irp), add: pos(f.add), tax: f.tax === '' || f.tax == null ? null : pos(f.tax) }, r = pension(o);
-    const why = { pen: '중간에 꺼낼 수 있어요. 공제받은 돈은 꺼낼 때 세금 16.5%를 내요.', irp: '정해진 사유에만 꺼낼 수 있어요. 무주택자가 집을 살 때는 돼요. 주식 같은 위험한 상품은 70%까지만 담아요.', mix: '연금저축을 600만 원까지 채우고 나머지만 개인형 퇴직연금에 넣어요.' };
-    // 한도 안이면 나눠 넣기는 연금저축에만 넣는 것과 같아 줄을 하나 줄인다.
-    const W = r.ways.filter(w => w.id !== 'mix' || w.i > 0), best = Math.max(...W.map(w => w.more)), same = W.filter(w => Math.abs(w.more - best) < .05), pick = W.find(w => w.id === 'mix') || W[0];
-    const tip = !o.add || best <= 0 ? '' : W.length === 2 && same.length === 2 ? '돌려받는 돈은 같아요. 중간에 꺼내기 쉬운 쪽은 연금저축이에요.' : pick.id === 'mix' && same.includes(pick) ? '나눠 넣으면 가장 많이 돌려받고, 퇴직연금에만 넣는 것보다 꺼내기도 쉬워요.' : '';
-    return `<p class="nwRow"><span>지금까지 돌려받을 돈</span><b>${man(r.now.got)}</b></p><p class="nwRow"><span>올해 더 공제받을 수 있는 한도</span><b>${man(r.room)}</b></p>${r.now.capped ? '<p class="nwSub">낼 세금이 적어 여기까지예요. 더 넣어도 늘지 않아요.</p>' : ''}
-    ${o.add ? (tip ? `<p class="nwTip">${tip}</p>` : '') + W.map(w => `<div class="nwWay${W.length > 2 && w === pick && same.includes(w) ? ' top' : ''}"><div><span>${w.n}</span><b>+${man(w.more)}</b></div><p>${w.id === 'mix' ? `연금저축 ${man(w.p)}, 퇴직연금 ${man(w.i)}. ` : ''}${why[w.id]}${w.waste ? ` ${man(w.waste)}은 한도를 넘어 공제받지 못해요.` : w.capped ? ' 낼 세금이 적어 여기까지예요.' : ''}</p></div>`).join('') : `<p class="nwSub">더 넣을 돈을 적으면 세 가지 방법을 견줘 드려요.</p>`}`;
+  // 연금: 처음부터 예(100만 원)를 채워 두고, 밀어서 바꾼다. 낸 세금을 모르면 연봉에 맞는 비율로만 셈한다.
+  const won = n => { const v = Math.round(n * 1e4), m = Math.floor(v / 1e4), r = v % 1e4; return (m || !r ? m.toLocaleString('ko-KR') + '만' : '') + (r ? (m ? ' ' : '') + (r % 1000 ? r.toLocaleString('ko-KR') + '원' : r / 1000 + '천 원') : ' 원'); };
+  function pensionParts(me, f) {
+    if (me.inc == null) return { hero: '', where: '', now: '<p class="nwSub">위에서 연봉을 알려 주시면 바로 계산해 드려요.</p>', room: 900, add: 0 };
+    const used = { inc: me.inc, pen: pos(f.pen), irp: pos(f.irp), tax: f.tax === '' || f.tax == null ? null : pos(f.tax) }, room = Math.floor(pension(used).room / 10) * 10, add = Math.min(room, f.add === '' || f.add == null ? 100 : pos(f.add)), r = pension({ ...used, add });
+    const now = `<p class="nwRow"><span>지금까지 돌려받을 돈</span><b>${won(r.now.got)}</b></p><p class="nwRow"><span>올해 더 공제받을 수 있는 한도</span><b>${man(r.room)}</b></p>`;
+    if (!room) return { hero: '<h2 class="nwHero">올해 한도를 다 채웠어요</h2>', where: '', now, room, add: 0 };
+    const why = { pen: '중간에 꺼내기 쉬워요.', irp: '집을 살 때처럼 정해진 때만 꺼낼 수 있고, 위험한 상품은 70%까지만 담아요.', mix: '연금저축은 600만 원까지만 쳐 줘서 나머지를 퇴직연금에 넣어요.' };
+    // 한도 안이면 나눠 넣기는 연금저축에만 넣는 것과 같아 뺀다.
+    const W = r.ways.filter(w => w.id !== 'mix' || w.i > 0), best = Math.max(...W.map(w => w.more)), pick = W.find(w => w.id === 'mix') || W[0], tie = W.filter(w => Math.abs(w.more - best) < .05).length === W.length;
+    const row = w => `<div class="nwWay"><div><span>${w.id === 'mix' ? '연금저축 ' + man(w.p) + ', 퇴직연금 ' + man(w.i) : (w.id === 'pen' ? '연금저축에 ' : '개인형 퇴직연금에 ') + man(add)}</span><b>${won(w.more)}</b></div><p>${w === pick && tie && W.length === 2 ? '돌려받는 돈은 같고 ' : ''}${why[w.id]}${w.waste ? ` ${man(w.waste)}은 한도를 넘어 못 돌려받아요.` : ''}</p></div>`;
+    return {
+      hero: `<h2 class="nwHero"><span>${man(add)} 넣으면</span> <b>${best > 0 ? won(best) + ' 돌려받아요' : '더 돌려받을 세금이 없어요'}</b></h2>`,
+      where: `<p class="nwTip">이렇게 넣는 걸 권해요</p>${row(pick)}<details data-k="ways"><summary>다른 방법 보기</summary>${W.filter(w => w !== pick).map(row).join('')}</details>`,
+      now, room, add
+    };
   }
+  const pensionHTML = (me, f) => { const p = pensionParts(me, f); return p.hero + p.where + p.now; };
   // 비어 있거나 틀린 값 하나를 그 자리에서 묻는다. 저장은 앱 본문이 늘 쓰던 자리(내 조건)에 한다.
   function askHTML(k) {
     const two = (q, a) => `<div class="nwAsk"><b>${q}</b><div class="nwBt">${a.map(([v, t]) => `<button type="button" data-nwans="${v}">${t}</button>`).join('')}</div></div>`;
@@ -272,23 +283,33 @@
     if (k === 'noHome') return two('지금 집이 있나요?', [['hold:none', '없어요'], ['hold:keep', '있어요']]);
     return `<form class="nwAsk" data-nwask="${k === 'age' ? 'birth' : k === 'hire' ? 'join' : 'inc'}" novalidate><b>${k === 'age' ? '생년월일이 언제예요?' : k === 'hire' ? '지금 회사에 언제 들어갔어요?' : '세전 연봉이 얼마예요?'}</b><div class="nwBt">${k === 'age' || k === 'hire' ? `<input type="date" name="v" min="1920-01-01" aria-label="${k === 'age' ? '생년월일' : '입사한 날'}">` : '<input name="v" inputmode="numeric" autocomplete="off" placeholder="예: 4800" aria-label="세전 연봉 만원">'}<button class="on">저장하기</button></div></form>`;
   }
+  // 혜택 한 장: 해당되는지와 남은 날, 얻는 것, 놓치면 안 되는 한 줄, 큰 단추 하나. 나머지는 모두 접는다. 휴대전화 한 화면에 들어오게 짧게 쓴다.
+  // peer: 상대의 판정(보이게 해 둔 때만)
   function sheet(x, me, s, today, f = {}, peer = null) {
     x = own(x, me, today);
     const j = judge(x, me), due = dueOf(x, today), n = due ? gap(today, due) : null, nx = next(x, today), ck = (i, t) => `<button type="button" class="nwCk" role="checkbox" data-nwck="${i}" aria-checked="${!!s.d?.includes(i)}"><i aria-hidden="true">${s.d?.includes(i) ? '✓' : ''}</i><span>${esc(t)}</span></button>`;
     const num = (k, t, sub, ph) => `<label><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><span><input inputmode="numeric" autocomplete="off" data-nwf="${k}" value="${esc(f[k] ?? '')}" placeholder="${ph || 0}"><em>만</em></span></label>`;
-    return `<div class="nwP nwD"><h2 class="nwBig ${j.v}">${V[j.v]}</h2><p>${esc(j.why)}${j.v === 'check' && x.limit ? '. ' + esc(x.limit) : ''}</p>
-    ${f.fix || j.ask ? askHTML(f.fix || j.ask) : ''}
-    <details${f.fix ? ' open' : ''}><summary>무엇으로 판정했는지 보기</summary>${j.rows.map(r => `<button type="button" class="nwRow" data-nwfix="${r.k}"><span>${esc(r.t)}</span><b class="${r.ok === false ? 'x' : ''}">${esc(r.mine || '적지 않음')}</b></button>`).join('')}${peer ? `<p class="nwRow"><span>${esc(peer.n)}</span><b>${peer.v ? V[peer.v] : '보이지 않게 해 두었어요'}</b></p>` : ''}<p class="nwS">틀린 것은 누르면 고칠 수 있어요.${x.need.some(c => c.one) ? ' 신혼부부는 둘 중 한 사람의 소득으로 봐요.' : ''}</p></details>
-    <h3>언제</h3><p>${due ? `<b>${dot(due)}까지</b> · ${left(n)}` : x.open ? `<b>${dot(x.open)}부터</b>` : esc(x.openSay || '늘 받아요')}</p>${x.dueSay ? `<p class="nwSub">${esc(x.dueSay)}</p>` : ''}${x.gone ? '<p>정부 자료에서 빠졌어요. 끝났을 수 있으니 정부24에서 확인하세요.</p>' : x.chg ? `<p><b>${dot(x.chg.at)}에 ${esc(x.chg.what)} 바뀜</b>${x.chg.was ? ` · 전에는 ${esc(x.chg.was)}` : ''}</p>` : ''}
-    <div class="nwBt">${s.done ? '<button type="button" class="w" data-nww="undo">완료함 ✓ 되돌리기</button>' : s.w === 'n' ? '<button type="button" class="w" data-nww="">관심 없어요 ✓ 되돌리기</button>' : s.w === 'y' ? `<button type="button" class="on" data-nww="done">완료했어요</button><button type="button" data-nww="">그만 챙기기</button>` : '<button type="button" class="on" data-nww="y">관심 있어요</button><button type="button" data-nww="n">관심 없어요</button><button type="button" class="w" data-nww="done">이미 완료했어요</button>'}</div>
-    ${s.w === 'y' && !s.done ? `<p class="nwS">${nx.length ? '다음 알림: ' + nx.slice(0, 2).map(d => md(d[0]) + '(' + d[1] + ')').join(', ') : x.gov ? '기한이나 조건이 바뀌면 알려 드려요.' : '날짜가 나오면 바로 알려 드려요.'}</p>` : ''}
-    ${x.tool === 'pension' ? `<h3>어떻게 하면 더 좋은지</h3>${num('pen', '올해 연금저축에 넣은 돈')}${num('irp', '올해 개인형 퇴직연금에 내가 넣은 돈', '회사가 넣어 준 돈은 빼요')}${num('add', '더 넣을 수 있는 돈')}${num('tax', '낼 세금', "작년 원천징수영수증의 '결정세액'. 몰라도 돼요", '몰라요')}<div data-nwout aria-live="polite">${pensionHTML(me, f)}</div>${me.sme ? '<p class="nwS">중소기업 청년 감면을 받으면 낼 세금이 적어서 돌려받을 돈도 적을 수 있어요. 낼 세금을 적으면 바로 맞춰요.</p>' : ''}` : `<h3>무엇을 받는지</h3><p>${esc(x.gain(me))}</p>`}
-    ${x.who ? `<h3>받을 수 있는 사람</h3><p>${esc(x.who)}</p>` : ''}${x.how ? `<h3>신청 방법</h3><p>${esc(x.how)}</p>` : ''}
-    ${x.todo.length ? `<h3>할 일</h3>${x.todo.map((t, i) => ck('t' + i, t)).join('')}` : ''}
-    <h3>필요한 서류</h3>${x.noDocs ? `<p>${esc(x.docs[0] || '정부24의 신청 방법에서 확인하세요.')}</p>` : x.docs.map((t, i) => ck('d' + i, t)).join('')}
-    ${x.care.length ? `<h3>주의할 점</h3><ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-    ${x.go ? `<a class="nwGo" href="${x.go[1]}" target="_blank" rel="noopener">${esc(x.go[0])}</a>` : ''}
-    <p class="nwS">${dot(x.at)} 확인 · ${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}${x.seen ? '<br>' + esc(x.seen) : ''}<br>예상이에요. 실제로 되는지는 신청하는 곳에서 정해요. 적은 것은 나만 볼 수 있어요.</p></div>`;
+    const pen = x.tool === 'pension' ? pensionParts(me, f) : null, ask = f.fix || j.ask, gain = x.gain(me), more = !!x.gov && gain.length > 44;
+    const time = x.gone ? '끝났어요' : due ? n <= 30 ? md(due) + '까지, ' + left(n) : dot(due) + '까지' : when(x, today);
+    const list = [...x.todo.map((t, i) => ['t' + i, t]), ...(x.noDocs ? [] : x.docs.map((t, i) => ['d' + i, t]))], got = list.filter(([i]) => s.d?.includes(i)).length;
+    const fold = (k, t, h, open) => h ? `<details data-k="${k}"${open ? ' open' : ''}><summary>${t}</summary>${h}</details>` : '';
+    const say = t => esc(t).replace(/만 원/g, '만\u00a0원').replace(/%(?=[가-힣])/g, '%\u2060');
+    const act = (v, t) => `<button type="button" data-nww="${v}">${t}</button>`;
+    return `<div class="nwP nwD"><p class="nwLead"><b class="nwV ${j.v}">${V[j.v]}</b><span class="nwW${n != null && n <= 7 ? ' hot' : ''}">${esc(time)}</span></p>
+    ${pen && !j.ask ? `<div data-nwo="hero">${pen.hero}</div>` : `<h2 class="nwHero"><b>${say(cut(gain, 44))}</b></h2>`}
+    ${pen && !j.ask && pen.room ? `<input type="range" class="nwRange" data-nwf="add" min="10" max="${pen.room}" step="10" value="${pen.add}" aria-label="더 넣을 돈" aria-valuetext="${man(pen.add)}"><p class="nwEnds"><span>10만 원</span><span>${man(pen.room)}</span></p>` : ''}
+    ${x.gone ? '<p class="nwOne">정부 자료에서 빠졌어요. 끝났을 수 있으니 정부24에서 확인하세요.</p>' : x.chg ? `<p class="nwOne"><b>${dot(x.chg.at)}에 ${esc(x.chg.what)} 바뀜</b>${x.chg.was ? ` · 전에는 ${esc(x.chg.was)}` : ''}</p>` : ''}
+    ${ask ? askHTML(ask) : j.v === 'yes' ? '' : `<p class="nwOne">${esc(j.why)}</p>`}
+    ${x.one ? `<p class="nwOne">${say(x.one)}${pen && me.sme && !pos(f.tax) ? ' 중소기업 소득세 감면을 받으면 돌려받는 돈이 줄 수 있어요.' : ''}</p>` : ''}
+    ${pen ? !j.ask && pen.room ? `<button type="button" class="nwGo${f.where ? '' : ' on'}" data-nwwhere aria-expanded="${!!f.where}">${f.where ? '접기' : '어디에 넣을지 보기'}</button><div data-nwo="where"${f.where ? '' : ' hidden'} aria-live="polite">${pen.where}${x.go ? `<a class="nwLink" href="${x.go[1]}" target="_blank" rel="noopener">${esc(x.go[0])} ›</a>` : ''}</div>` : '' : `<a class="nwGo${ask ? '' : ' on'}" href="${x.go ? x.go[1] : x.src[0][1]}" target="_blank" rel="noopener">${esc(x.go ? x.go[0] : '공식 안내 보기')}</a>`}
+    <div class="nwFolds">${pen && me.inc != null ? fold('mine', '이미 넣은 돈과 낼 세금', `${num('pen', '올해 연금저축에 넣은 돈')}${num('irp', '올해 개인형 퇴직연금에 넣은 돈', '회사가 넣어 준 돈은 빼요')}${num('tax', '낼 세금', "작년 원천징수영수증의 '결정세액'", '몰라요')}<div data-nwo="now">${pen.now}</div>`) : ''}
+    ${fold('todo', list.length ? `준비할 것 ${got ? got + '/' : ''}${list.length}개` : '준비할 것', list.map(([i, t]) => ck(i, t)).join('') + (x.noDocs ? `<p class="nwSub">${esc(x.docs[0] || '서류는 정부24의 신청 방법에서 확인하세요.')}</p>` : '') + (x.how ? `<p class="nwSub">신청 방법: ${esc(x.how)}</p>` : ''))}
+    ${fold('care', '주의할 점', x.care.length ? `<ul>${x.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')}
+    ${fold('why', '더 알아보기', `${more ? `<p>${esc(gain)}</p>` : ''}${x.who ? `<p>받을 수 있는 사람: ${esc(x.who)}</p>` : ''}${j.rows.map(r => `<button type="button" class="nwRow" data-nwfix="${r.k}"><span>${esc(r.t)}</span><b class="${r.ok === false ? 'x' : ''}">${esc(r.mine || '적지 않음')}</b></button>`).join('')}${peer ? `<p class="nwRow"><span>${esc(peer.n)}</span><b>${peer.v ? V[peer.v] : '보이지 않게 해 두었어요'}</b></p>` : ''}${j.rows.length ? `<p class="nwS">틀린 것은 누르면 고칠 수 있어요.${x.need.some(c => c.one) ? ' 신혼부부는 둘 중 한 사람의 소득으로 봐요.' : ''}</p>` : ''}
+    <p class="nwSub">${[x.dueSay || (x.openSay && !due ? x.openSay : ''), s.w === 'y' && !s.done ? nx.length ? '다음 알림은 ' + nx.slice(0, 2).map(d => md(d[0]) + '(' + d[1] + ')').join(', ') : x.gov ? '기한이나 조건이 바뀌면 알려 드려요' : '날짜가 나오면 알려 드려요' : ''].filter(Boolean).map(t => esc(t.replace(/\.$/, '')) + '.').join('<br>')}</p>
+    <p class="nwS">${x.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}${x.seen ? '<br>' + esc(x.seen) : ''}<br>예상이에요. 실제로 되는지는 신청하는 곳에서 정해요. 적은 것은 나만 볼 수 있어요.</p>`, !!f.fix)}</div>
+    <div class="nwActs">${s.done ? act('undo', '완료함 ✓ 되돌리기') : s.w === 'n' ? act('', '관심 없어요 ✓ 되돌리기') : (s.w === 'y' ? '' : act('y', '관심 있어요')) + act('done', '완료했어요') + (s.w === 'y' ? act('', '그만 챙기기') : act('n', '관심 없어요'))}</div>
+    <p class="nwS nwAt">${dot(x.at)} 공식 자료 기준</p></div>`;
   }
-  return { own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, style, gap, plus, pos };
+  return { own, stOf, ITEMS, V, KINDS, byId, gov, dueOf, judge, phase, keyOf, when, next, gains, pension, back, panel, count, sheet, pensionHTML, pensionParts, style, gap, plus, pos };
 });
