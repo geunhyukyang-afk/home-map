@@ -1,7 +1,7 @@
 // 도보와 대중교통 시간 중계 서버 (Cloudflare Workers 무료 요금제).
 // 카카오는 이 두 길찾기를 화면에서 바로 부르지 못하게 해서, 두 곳의 위치만 받아 대신 묻고 답을 그대로 돌려준다.
 // 위치도 답도 저장하거나 기록하지 않는다(카카오 이용 조건이기도 하다). 하루 1,000번씩 무료이고 넘으면 답이 오지 않는다.
-import {LIVE,isOff} from './live.js'
+import {LIVE,isOff,why} from './live.js'
 const WAY={walk:'walk',transit:'publictraffic'}
 const spot=v=>{
   const m=/^(\d{3}\.\d{1,8}),(\d{2}\.\d{1,8})$/.exec(v||'')
@@ -21,7 +21,7 @@ export default {
     // 버스, 지하철, 응급실, 약국(live.js). 신청 전이거나 열쇠가 없으면 404, 잠깐 막히면 502로만 알린다.
     if(live){
       if(await many())return new Response(null,{status:429,headers})
-      try{const got=await live(url,env);return got?Response.json(got,{headers}):new Response(null,{status:404,headers})}catch(e){return new Response(null,{status:isOff(e)?404:e.message==='limit'?429:502,headers})}
+      try{const got=await live(url,env);return got?Response.json(got,{headers}):new Response(null,{status:404,headers})}catch(e){return new Response(null,{status:isOff(e)?404:e.message==='limit'?429:502,headers:{...headers,'x-why':why(e)}})}
     }
     const a=spot(url.searchParams.get('from')),b=spot(url.searchParams.get('to'))
     if(!a||!b)return new Response(null,{status:400,headers})

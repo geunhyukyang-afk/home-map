@@ -11,7 +11,7 @@ class Off extends Error{}
 async function get(url){
   const r=await fetch(url,{signal:AbortSignal.timeout(8000)}),t=await r.text()
   if(/NOT_REGISTERED|등록되지 않은|NO_OPENAPI_SERVICE|ACCESS_DENIED|INFO-100|유효하지 않은/.test(t)||r.status===401||r.status===403)throw new Off('off')
-  if(!r.ok)throw Error('busy');if(/LIMITED_NUMBER|ERROR-337/.test(t))throw Error('limit')
+  if(!r.ok)throw Error('busy'+r.status);if(/LIMITED_NUMBER|ERROR-337/.test(t))throw Error('limit')
   return t
 }
 const json=async u=>{const t=await get(u);try{return JSON.parse(t)}catch{throw Error('shape')}}
@@ -137,4 +137,6 @@ export const LIVE={
   cr:(u,env)=>{const g=code(u);return g&&env.DATA_GO_KR_KEY?crowd(g,env):null},
   air:(u,env)=>env.DATA_GO_KR_KEY?air(env):null,
 }
+// 왜 못 받았는지 짧은 말로만 알린다. 주소와 열쇠는 담지 않는다.
+export const why=e=>e?.name==='TimeoutError'?'late':/^(busy\d*|shape|limit)$/.test(e?.message)?e.message:'x'
 export const isOff=e=>e instanceof Off
