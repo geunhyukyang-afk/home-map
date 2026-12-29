@@ -24,7 +24,7 @@ test('1. 위치 분리: 부동산 지도 저장값(hc-spot/mapSpot)을 쓰지 �
   const dlg = cut('function dAreaDialog(){', 'let DAREA_SD=');
   A.ok(html.includes('function dCard(){'));
   // 105.637: 까닭 없는 관광지를 권하지 않고, 동네를 고르기 전에는 어디서 만날지만 묻는다(근혁 님 2026-12-27 21:32)
-  A.ok(cut('function dRankHTML(){', 'function dOneKeep(){').includes("' 순위')+'</h2>"), '고르기 전에는 이름난 동네의 순위를 편다(근혁 님 2026-12-28 07:09)');
+  A.ok(cut('function dRankHTML(){', '// 동네를 고르기 전에는').includes("' 순위')+'</h2>"), '고르기 전에는 이름난 동네의 순위를 편다(근혁 님 2026-12-28 07:09)');
   A.ok(cut('function dLoad(){', 'const dClipKey=').includes("src==='start'"), '고르기 전에는 찾지 않는다');
   A.ok(html.includes("src:'start',name:t[0]"));
   // 내 위치는 누를 때만 묻는다

@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.771';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.772';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16689,7 +16689,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dkind]')
 const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
  rkDraw();mealPaint();
- dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniMount();dOneKeep();dBootTap();dLegFill();dSetDraw();
+ dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dMapDraw();dMiniMount();dLegFill();dSetDraw();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
 }
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
@@ -16805,17 +16805,6 @@ document.addEventListener('click',async e=>{
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkc]');if(!b)return;RKC=b.dataset.rkc;RKO='';rkDraw();document.querySelector('.rkC [aria-pressed=true]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-dcal]'))return;const h=dHere(),C=dCourse().map(o=>o.x?.name||o.x?.n).filter(Boolean);openCalendar(null,null,false,{day:planToday(),title:(h.name+' 데이트').slice(0,60),place:C.slice(0,3).join(', ').slice(0,90)})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b){delete DTV[+b.dataset.dretry];dPaint()}});
-// 다음에 켤 때 바로 보이게 직접 고른 동네의 오늘 코스만 이 기기에 둔다. 내 위치로 찾은 것은 두지 않는다.
-function dOneKeep(){
- const s=dSpot(),h=dHere();if(!s||h.src!=='area'||DPK.status!=='ok')return;
- const C=dCourse(),o=C.map(({c,x})=>x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])).find(Boolean),t=document.querySelector('#dToday .uhD')?.textContent||'';if(!o||!t)return;
- const v={v:2,k:s.sd+s.sg+(s.n||''),day:planToday(),town:h.name,t,pic:o.pic,name:o.name};if(JSON.stringify(v)!==JSON.stringify(store.get('hc-dayone',null)))store.set('hc-dayone',v)
-}
-// 켜지는 동안 누른 것은 화면이 준비되면 이어서 한다.
-function dBootTap(){
- const v=window.hcBootTap;if(v==null||$('gate')?.hidden===false||!$('uhome'))return;
- const b=document.querySelector(v==='loc'?'#uhome [data-dloc]':v==='area'?'#uhome [data-darea]':'#dToday .dPh button');if(b){window.hcBootTap=null;b.click()}else if(v!=='loc'&&v!=='area'&&dHere().src==='start')window.hcBootTap=null
-}
 // 동네를 고르기 전에는 지금 둘러보는 동네의 이름을 적는다. 이름을 누르면 다른 동네를 고른다.
 const dHeadAt=h=>h.src==='start'?dStart()[0]:h.src==='geo'?'내 주변':h.name;
 const dHeadName=h=>'<b>'+esc(dHeadAt(h))+'</b><i aria-hidden="true"></i>';
@@ -17017,7 +17006,7 @@ let DCF=false;
 const dTodayHTML=()=>DPK.status!=='loading'?dCard():DCF?'<p class="dMiss" role="status">'+esc(dHere().name)+' 하루 코스를 짜고 있어요</p>':'';
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt'))DCF=false;else{const b=e.target.closest?.('[data-dtown]');if(b)DCF=b.hasAttribute('data-dcf')}},true);
 function uriteoHome(){
- queueMicrotask(()=>{dLoad();rkPut();dMapDraw();dMiniMount();dBootTap();dLegFill();trLoad()});
+ queueMicrotask(()=>{dLoad();rkPut();dMapDraw();dMiniMount();dLegFill();trLoad()});
  const h=dHere(),st=dStory();
  return '<section id="uhome" class="uh" aria-label="데이트">'+
   '<button type="button" class="dFind" data-dfind><span>장소, 동네, 음식 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>'+
