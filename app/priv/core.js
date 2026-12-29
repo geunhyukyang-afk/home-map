@@ -5191,7 +5191,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.784';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.785';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13399,8 +13399,8 @@ function nearPins(){
 // 전국을 볼 때는 숫자를 넣은 큰 하트로 모이고, 가까이 갈수록 하나씩 나뉘며, 동네 안에서는 자리가 나는 곳부터 이름이 붙는다.
 const recOn=()=>RHNEAR.only&&(RHNEAR.course===RECMAP||RHNEAR.course===NOMAP);
 const recR=lv=>lv>=11?58:lv>=8?46:lv>=5?36:lv>=3?28:lv>=2?20:14;
-function recGroups(L,lv){
- const R=recR(lv),k=2**(lv-3),kx=111320*Math.cos(36.5*Math.PI/180)/k,ky=111320/k,cell=new Map(),G=[];
+function recGroups(L,lv,R=recR(lv)){
+ const k=2**(lv-3),kx=111320*Math.cos(36.5*Math.PI/180)/k,ky=111320/k,cell=new Map(),G=[];
  for(const x of L){
   const px=x.lng*kx,py=x.lat*ky,cx=Math.floor(px/R),cy=Math.floor(py/R);let g=null,best=R*R;
   for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of cell.get((cx+i)+'|'+(cy+j))||[]){const d=(o.px-px)**2+(o.py-py)**2;if(d<best){best=d;g=o}}
@@ -13409,36 +13409,61 @@ function recGroups(L,lv){
  return G.map(g=>({L:g.L,n:g.L.length,lat:g.la/g.L.length,lng:g.ln/g.L.length,bad:g.L.every(x=>x.bad),nope:!!g.L[0].nope}))
 }
 const RECG=new WeakMap(),recAt=(L,lv)=>{let m=RECG.get(L);if(!m)RECG.set(L,m=new Map());if(!m.has(lv))m.set(lv,recGroups(L,lv));return m.get(lv)};
+// 동네가 보일 만큼 다가가면 사진이 있는 곳은 작은 사진으로 꽂는다. 가까운 사진끼리 한 장으로 모으고, 사진에 가릴 하트도 함께 센다.
+const PHLV=6,PHR=58,PHA=new WeakMap();
+const recShow=(L,lv)=>{if(lv>PHLV)return recAt(L,lv);let m=PHA.get(L);if(!m)PHA.set(L,m=new Map());if(m.has(lv))return m.get(lv);
+ const P=L.filter(x=>x.ph?.length),k=2**(lv-3),G=P.length?recGroups(P,lv,PHR):[],rest=[];
+ if(!G.length)return recAt(L,lv);
+ for(const x of L){if(x.ph?.length)continue;const g=G.find(g=>Math.abs(g.lat-x.lat)*111320/k<34&&Math.abs(g.lng-x.lng)*89486/k<34);if(g)g.L.push(x);else rest.push(x)}
+ for(const g of G){g.n=g.L.length;g.bad=g.L.every(x=>x.bad);recPic(g)}
+ const o=[...recGroups(rest,lv),...G];m.set(lv,o);return o};
+const recPic=g=>{const P=g.L.filter(x=>x.ph?.length);g.pic=P.length?P[0].ph[0]:'';g.pn=P.reduce((n,x)=>n+x.ph.length,0);return g};
 // 묶음을 누르면 처음으로 나뉘는 배율까지 다가간다. 끝까지 안 나뉘면 0.
-const recSplit=(g,lv)=>{for(let l=lv-1;l>0;l--)if(recGroups(g.L,l).length>1)return l;return 0};
+const recSplit=(g,lv)=>{for(let l=lv-1;l>0;l--)if(recGroups(g.L,l,g.pic?PHR:recR(l)).length>1)return l;return 0};
+// 핀에 넣을 작은 사진. 큰 사진을 지도에 그대로 얹으면 느려지므로 한 번만 줄여 두고, 한 번에 세 장씩만 받는다.
+const PINS=new Map(),PINQ=[];let PINDB=null,PINN=0;
+async function pinCut(id){
+ const store=db,d=usCache.get(id)||await window.hcKeep?.()?.pic(id)||await window.hcPic?.(id)||(await store.doc('pics/'+id).get()).data()?.d;
+ if(store!==db||typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))throw 0;
+ const i=new Image();i.src=d;await i.decode();const n=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=112;
+ c.getContext('2d').drawImage(i,(i.naturalWidth-n)/2,(i.naturalHeight-n)/2,n,n,0,0,112,112);return c.toDataURL('image/jpeg',.78)
+}
+function pinShot(id){
+ if(PINDB!==db){PINDB=db;PINS.clear();PINQ.length=0}
+ if(PINS.has(id))return PINS.get(id);PINS.set(id,'');PINQ.push(id);
+ const go=()=>{while(PINN<3&&PINQ.length){const k=PINQ.pop(),store=db;PINN++;pinCut(k).catch(()=>'x').then(v=>{PINN--;if(store===db){PINS.set(k,v);if(v==='x')RHMINIK?.place?.();else document.querySelectorAll('.rcP img[data-pin="'+k+'"]').forEach(i=>{i.src=v})}go()})}};go();return ''
+}
 const recSize=n=>n<2?30:n<10?38:n<100?46:54;
 // 가고 싶지 않은 곳: 동그라미에 빗금. 하트와 섞어 묶지 않는다.
 const NOPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="m6.200 17.800 11.600-11.600"/></svg>';
-const recPinIn=g=>(g.nope?NOPIN:HEARTPIN)+(g.n>1?'<b>'+g.n.toLocaleString()+'</b>':'');
-const recSay=g=>(t=>g.n>1?t+' '+g.n+'곳, 누르면 가까이 봐요':g.L[0].name+' · '+t+(g.bad?' 비호감':''))(g.nope?'가고 싶지 않은 곳':'다녀온 곳');
+const recPinIn=g=>g.pic?'<img alt="" data-pin="'+esc(g.pic)+'" src="'+(PINS.get(g.pic)||RHLOCK)+'"><em>'+HEARTPIN+(g.n>1?g.pn.toLocaleString()+'장':'')+'</em>':(g.nope?NOPIN:HEARTPIN)+(g.n>1?'<b>'+g.n.toLocaleString()+'</b>':'');
+const recSay=g=>(t=>g.n>1?t+' '+g.n+'곳'+(g.pic?', 사진 '+g.pn+'장':'')+', 누르면 가까이 봐요':g.L[0].name+' · '+t+(g.pic?', 사진 '+g.pn+'장':'')+(g.bad?' 비호감':''))(g.nope?'가고 싶지 않은 곳':'다녀온 곳');
 const recName=x=>{const t=[...String(x.name)];return t.length>13?t.slice(0,12).join('')+'…':t.join('')};
 let RECV=[];
 function recLay(box,map,kk,pr,W,H,occ,skip){
  const all=recOn()?RHNEAR.items||[]:RHNEAR.only||!RHNEAR.ll?[]:recItems(),nos=RHNEAR.only||!RHNEAR.ll?[]:plNos().items,lv=map.getLevel();RECV=[];if(nos!==all)plNoReady();
  if(!all.length&&!nos.length){if(box.firstChild)box.textContent='';box._k='';return}
- for(const g of [...recAt(all,lv),...recAt(nos,lv)]){
+ for(const g of [...recShow(all,lv),...recAt(nos,lv)]){
   const L=lv<9&&skip.size?g.L.filter(x=>!skip.has(x.id)):g.L;if(!L.length)continue;
   const o=L===g.L||L.length===g.n?g:{...g,L,n:L.length,...(L.length<2?{lat:L[0].lat,lng:L[0].lng}:{}),bad:L.every(x=>x.bad)},q=pr.containerPointFromCoords(new kk.LatLng(o.lat,o.lng));
-  if(q.x<-90||q.y<-90||q.x>W+90||q.y>H+90)continue;RECV.push({g:o,q,s:recSize(o.n)})
+  if(q.x<-90||q.y<-90||q.x>W+90||q.y>H+90)continue;
+  if(o!==g&&g.pic)recPic(o);
+  // 순위와 이름표 자리에 걸리거나 사진을 받지 못한 곳은 하트로 둔다.
+  const f=o.pic&&(pinShot(o.pic)==='x'||occ.some(b=>!b[4]&&b[0]<q.x+24&&b[2]>q.x-24&&b[1]<q.y+24&&b[3]>q.y-24))?{...o,pic:''}:o;RECV.push({g:f,q,s:f.pic?48:recSize(f.n)})
  }
  // 넓게 볼 때 가고 싶지 않은 곳이 하트를 가리면 바로 옆으로 비킨다.
  if(lv>4)for(const v of RECV)if(v.g.nope){const h=RECV.find(h=>!h.g.nope&&Math.abs(h.q.x-v.q.x)<(h.s+v.s)/2-6&&Math.abs(h.q.y-v.q.y)<(h.s+v.s)/2-8);if(h)v.q={x:h.q.x+(v.q.x<h.q.x&&lv<9?-1:1)*((h.s+v.s)/2-5),y:h.q.y+4}}
  // 이름: 다른 하트와 핀, 먼저 붙은 이름을 가리지 않는 자리에만 붙인다.
  const no=[...occ,...RECV.map(v=>[v.q.x-v.s/2,v.q.y-v.s/2,v.q.x+v.s/2,v.q.y+v.s/2])];
- if(lv<=7)for(const v of RECV){if(v.g.n>1||v.q.x<0||v.q.x>W||v.q.y<0||v.q.y>H)continue;const t=recName(v.g.L[0]),w=[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?12.5:7.5),6)/2,b=[v.q.x-w,v.q.y+14,v.q.x+w,v.q.y+32];
+ if(lv<=7)for(const v of RECV){if(v.g.n>1||v.q.x<0||v.q.x>W||v.q.y<0||v.q.y>H)continue;const t=recName(v.g.L[0]),w=[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?12.5:7.5),6)/2,b=[v.q.x-w,v.q.y+v.s/2-1,v.q.x+w,v.q.y+v.s/2+17];
   if(b[0]<4||b[2]>W-4||no.some(o=>o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1]&&!(o[0]===v.q.x-v.s/2&&o[1]===v.q.y-v.s/2)))continue;no.push(b);v.t=1;v.lab=t}
- const key=lv+'|'+RECV.map(v=>v.g.L[0].id+':'+v.g.n+(v.t?'t':'')+(v.g.bad?'b':'')+(v.g.nope?'x':'')).join();
+ const key=lv+'|'+RECV.map(v=>v.g.L[0].id+':'+v.g.n+(v.t?'t':'')+(v.g.bad?'b':'')+(v.g.nope?'x':'')+(v.g.pic||'')).join();
  if(box._k!==key){const z=box._lv!==lv;box._k=key;box._lv=lv;
-  box.innerHTML=RECV.map((v,i)=>'<button type="button" class="rcP'+(v.g.n>1?' many':'')+(v.g.bad?' no':'')+(v.g.nope?' nope':'')+(z?' in':'')+'" data-rcp="'+i+'" style="--s:'+v.s+'px" aria-label="'+esc(recSay(v.g))+'"><i aria-hidden="true">'+recPinIn(v.g)+'</i>'+(v.t?'<span>'+esc(v.lab)+'</span>':'')+'</button>').join('')}
+  box.innerHTML=RECV.map((v,i)=>'<button type="button" class="rcP'+(v.g.n>1?' many':'')+(v.g.bad?' no':'')+(v.g.nope?' nope':'')+(v.g.pic?' ph':'')+(z?' in':'')+'" data-rcp="'+i+'" style="--s:'+v.s+'px" aria-label="'+esc(recSay(v.g))+'"><i aria-hidden="true">'+recPinIn(v.g)+'</i>'+(v.t?'<span>'+esc(v.lab)+'</span>':'')+'</button>').join('')}
  RECV.forEach((v,i)=>{const b=box.children[i];b.style.left=v.q.x+'px';b.style.top=v.q.y+'px'})
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rcp]');if(!b)return;const v=RECV[+b.dataset.rcp],m=RHMINIK?.map;if(!v||!m)return;const g=v.g;
- if(g.n<2){const x=g.L[0];if(recOn())rhNearSelect(x.id);else if(x.nope){if(!(RHNEAR.items||[]).some(y=>y.id===x.id))RHNEAR.items=[...(RHNEAR.items||[]),{...x}];rhNearSelect(x.id)}else rhDetailOpen(x.rec);return}
+ if(g.n<2){const x=g.L[0];if(recOn())rhNearSelect(x.id);else if(x.nope){if(!(RHNEAR.items||[]).some(y=>y.id===x.id))RHNEAR.items=[...(RHNEAR.items||[]),{...x}];rhNearSelect(x.id)}else rhDetailOpen(g.pic?x.prec:x.rec);return}
  // 묶음에 든 곳이 모두 보이게 맞추고, 그래도 그대로면 나뉘는 배율까지 다가간다.
  const kk=window.kakao.maps,lv=m.getLevel(),l=recSplit(g,lv);if(l){const B=new kk.LatLngBounds();g.L.forEach(x=>B.extend(new kk.LatLng(x.lat,x.lng)));m.setBounds(B,rhToolsH()+30,40,nearPadB()+20,40);if(m.getLevel()>l){m.setLevel(l);m.setCenter(new kk.LatLng(g.lat,g.lng))}return}
  // 같은 건물처럼 끝까지 겹치는 곳은 목록으로 편다.
@@ -13643,14 +13668,14 @@ function rhMiniKakao(area,cv){
      ws=wt.map(i=>pinW(els[i])),K=pinPack(wt.map((i,k)=>({x:pts[i].x,y:pts[i].y,w:ws[k],big:els[i].matches('.num,.visited'),must:near[i].id===RHNEAR.sel,first:nearNo.get(near[i].id)===1})),W,rhToolsH());
     V=new Map(wt.map((i,k)=>[i,[K[k],k]]));
     // 다녀온 곳: 찾은 곳에 든 가게는 위의 핀이 하트를 달고 있으므로 뺀다. 넓게 볼 때는 모두 묶어 세고, 찾은 곳의 핀은 쉰다.
-    const far=map.getLevel()>=9,occ=[];if(!far)wt.forEach((i,k)=>{const q=pts[i],m=K[k].m;occ.push(m==='tg'?[q.x-ws[k]/2,q.y-36,q.x+ws[k]/2,q.y+8]:[q.x-14,q.y-14,q.x+14,q.y+14])});
+    const far=map.getLevel()>=9,occ=[];if(!far)wt.forEach((i,k)=>{const q=pts[i],m=K[k].m;occ.push(m==='tg'?[q.x-ws[k]/2,q.y-36,q.x+ws[k]/2,q.y+8]:[q.x-14,q.y-14,q.x+14,q.y+14,els[i].matches('.num,.sel')?0:1])});
     if(RL){const nm=v=>String(v||'').replace(/\s/g,''),skip=new Set(near.map(x=>x.id)),by=new Map(near.map(x=>[nm(x.name),x]));if(!far&&!recOn()&&by.size)for(const x of recItems()){const y=by.get(nm(x.name));if(y&&RH.crowMeters([+y.lat,+y.lng],[x.lat,x.lng])<120)skip.add(x.id)}recLay(RL,map,kk,pr,W,H,occ,skip)}
     pinsBox.classList.toggle('far',far&&!!RECV.length)
    }
    els.forEach((b,i)=>{
     const q=pts[i];if(!q){b.hidden=true;return}
     b.hidden=false;b.style.left=q.x+'px';b.style.top=q.y+'px';b.style.visibility=q.ok?'visible':'hidden';
-    if(V){const v=V.get(i);if(v){pinShape(b,v[0]);b.style.zIndex=v[1]?String(v[0].m==='tg'?Math.max(4,40-v[1]):3):'60'}}else b.classList.toggle('low',q.y-tall<64);
+    if(V){const v=V.get(i);if(v){pinShape(b,v[0]);if(v[0].m!=='tg'&&!b.matches('.num,.sel')&&RECV.some(r=>r.g.pic&&Math.abs(r.q.x-q.x)<26&&Math.abs(r.q.y-q.y)<26))b.style.visibility='hidden';b.style.zIndex=v[1]?String(v[0].m==='tg'?Math.max(4,40-v[1]):3):'60'}}else b.classList.toggle('low',q.y-tall<64);
    });
    if(nearMode)rhMapSearchCheck();
   }catch{}};
@@ -16175,8 +16200,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-re
 // 지도의 다녀온 곳: 기록에 남긴 가게를 지도에 모두 꽂는다. 다시 누르면 보던 주변으로 돌아간다.
 // 좌표가 적힌 기록은 가게를 다시 찾지 않고 바로 꽂는다. 같은 가게는 한 번만, 가장 최근 기록으로 연다. 집 기록과 담아 두기만 한 곳은 뺀다.
 let RECC=null;const recItems=()=>{if(RECC&&RECC.c===comments&&RECC.n===comments.length)return RECC.v;const M=new Map();
- for(const c of rhOf()){if(rhIsHome(c)||rhSaved(c))continue;const ll=rhCoords(c);if(!ll)continue;const kk=recShopOn(c),name=rhTitle(c),k=kk?String(c.place):name.replace(/\s/g,'')+'|'+ll.map(v=>(+v).toFixed(3));const rt=RH.normRating(c.rt),was=M.get(k);if(was){if(rt)was.rs.push(rt);continue}const g=RH.bucketOf(c,RHCUSTOM);
-  M.set(k,{id:kk?k:'rec-'+c.id,rec:c.id,name,group:DCK[g]?g:'etc',cat:'',catShort:'',addr:'',jb:'',phone:'',url:kk?'https://place.map.kakao.com/'+k:'',lat:+ll[0],lng:+ll[1],dist:0,rs:rt?[rt]:[]})}
+ for(const c of rhOf()){if(rhIsHome(c)||rhSaved(c))continue;const ll=rhCoords(c);if(!ll)continue;const kk=recShopOn(c),name=rhTitle(c),k=kk?String(c.place):name.replace(/\s/g,'')+'|'+ll.map(v=>(+v).toFixed(3));const rt=RH.normRating(c.rt),was=M.get(k);const pc=RH.picsOf(c);if(was){was.recs.push(c.id);if(!was.ph.length&&pc.length)was.prec=c.id;was.ph.push(...pc);if(rt)was.rs.push(rt);continue}const g=RH.bucketOf(c,RHCUSTOM);
+  M.set(k,{id:kk?k:'rec-'+c.id,rec:c.id,recs:[c.id],prec:c.id,ph:[...pc],name,group:DCK[g]?g:'etc',cat:'',catShort:'',addr:'',jb:'',phone:'',url:kk?'https://place.map.kakao.com/'+k:'',lat:+ll[0],lng:+ll[1],dist:0,rs:rt?[rt]:[]})}
  for(const x of M.values())x.bad=x.rs.length>0&&x.rs.every(r=>r<4);
  RECC={c:comments,n:comments.length,v:[...M.values()]};return RECC.v};
 const RECMAP='다녀온 곳',recPlaces=()=>{const M=new Map();for(const c of rhOf()){if(rhIsHome(c)||rhSaved(c))continue;if(rhCoords(c)||!recShopOn(c))continue;const id=String(c.place),g=RH.bucketOf(c,RHCUSTOM);if(!M.has(id))M.set(id,{id,q:rhTitle(c),c:DCK[g]?g:'etc',ll:null})}return [...M.values()].slice(0,30)};
@@ -16265,7 +16290,11 @@ const plTourOf=id=>[...Object.values(RHNEAR.tour||{}).flat(),...Object.values(DT
 const visWho=x=>{const o=new Map();try{for(const c of plSeen(x).slice().sort((a,b)=>b.at-a.at)){const p=o.get(c.uid)||{u:c.uid};if(!p.rt&&RH.normRating(c.rt))p.rt=RH.normRating(c.rt);if(!p.t)p.t=String(c.text||'').trim().split('\n')[0].slice(0,60);o.set(c.uid,p)}}catch{}return [...o.values()].sort((a,b)=>(b.u===me)-(a.u===me))};
 const visFeel=r=>r?'<b class="vF'+(r>=4?'':' no')+'">'+RH.feelOf(r)+' '+RH.ratingLabel(r)+'</b>':'';
 const visTag=x=>{const L=visWho(x).filter(p=>p.rt);return ' <span class="rhNVisited">'+(L.length?L.map(p=>(pairOn()?(p.u===me?'나':esc(nm(p.u)))+' ':'다녀온 곳 ')+visFeel(p.rt)).join(' · '):'다녀온 곳')+'</span>'};
-const plSeen=x=>x.point?rhOf().filter(c=>{const p=rhCoords(c);return p&&RH.crowMeters(p,[x.lat,x.lng])<60}):RH.placeVisits(rhOf(),{id:x.id,name:x.tour||/^pt/.test(x.id)?x.name:/^\d/.test(x.id)?x.name:''});
+// 지도에 꽂은 기록 자리는 자기 기록만 본다. 가까운 다른 곳의 사진과 글을 빌려 오지 않는다.
+const recOwn=x=>{const S=new Set(x.recs);return rhOf().filter(c=>S.has(c.id))};
+// 이름이 뚜렷이 다르면 60m 안이라도 다른 곳이다. 이름 없이 찍은 자리와 사진만 남긴 기록은 거리로만 본다.
+const recKin=(n,x)=>{const f=v=>String(v||'').replace(/[\s·.,()-]/g,'').toLowerCase(),a=f(n),b=f(x.name==='찍은 자리'?'':x.name);return !a||!b||a.includes(b)||b.includes(a)};
+const plSeen=x=>x.recs?recOwn(x):x.point?rhOf().filter(c=>{const p=rhCoords(c);return p&&RH.crowMeters(p,[x.lat,x.lng])<60&&(c.stops?.length||recKin(c.pn||c.alias,x))}):RH.placeVisits(rhOf(),{id:x.id,name:x.tour||/^pt/.test(x.id)?x.name:/^\d/.test(x.id)?x.name:''});
 function plShots(x){
  const V=plSeen(x),P=[...new Set(V.slice().reverse().flatMap(c=>{const S=cpOf(c);if(!S.length)return RH.picsOf(c);const s=S.find(s=>s.p?s.p===x.id:s.ll?RH.crowMeters(s.ll,[x.lat,x.lng])<60:s.n&&s.n===x.name);return s?s.g:[]}))],r=V.filter(c=>cpOf(c).length).at(-1);
  return (P.length?'<div class="plPh" role="group" aria-label="'+(pairOn()?'우리':'내')+' 사진">'+P.slice(0,12).map(id=>'<button type="button" data-shot="'+esc(id)+'" aria-label="사진 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+esc(id)+'"></button>').join('')+'</div>':'')+(r?'<button type="button" class="plLk" data-plrec="'+esc(r.id)+'">'+esc(rhMonthDay(RH.kstDate(r.at)))+' 코스 보기 ›</button>':'')
@@ -16765,7 +16794,7 @@ function dFoodRows(L){
  return [...big,...(rest.length?[[big.length?'그 밖의 맛집':'맛집',rest]]:[])];
 }
 // 사진이 있는 곳은 사진 칸으로, 없는 곳은 이름, 종류, 거리를 적은 줄로 보인다. 다른 가게 사진이나 색 네모로 메우지 않는다.
-const dMine=x=>{if(!x.id||!/^\d/.test(x.id))return x.lat==null?undefined:dMineAt(x);for(const c of rhOf()){if(String(c.place||'')===String(x.id)&&RH.picsOf(c).length)return c;const s=cpOf(c).find(s=>s.p===String(x.id)&&s.g.length);if(s)return {...c,pics:s.g}}};
+const dMine=x=>{if(x.recs)return recOwn(x).find(c=>RH.picsOf(c).length);if(!x.id||!/^\d/.test(x.id))return x.lat==null?undefined:dMineAt(x);for(const c of rhOf()){if(String(c.place||'')===String(x.id)&&RH.picsOf(c).length)return c;const s=cpOf(c).find(s=>s.p===String(x.id)&&s.g.length);if(s)return {...c,pics:s.g}}};
 function dTile(x,c){
  return '<li class="dc"><button type="button" data-dmap="'+esc(x.id)+'" data-c="'+c+'" aria-label="'+esc(x.name)+'"><span class="dcP">'+DateMedia.photo(DateMedia.match(x,DPK.pics?.[c]))+'</span><b>'+esc(x.name)+'</b>'+(c==='date'||!window.ShopRate?'<small>'+esc(dKind(x)+' · '+RH.fmtDist(x.dist))+'</small>':srSlot({...x,group:c,far:RH.fmtDist(x.dist)},'card'))+nearMine(x,1)+'</button></li>'
 }
@@ -16773,7 +16802,8 @@ function dLine(x,c){
  const m=dMine(x);
  return '<li><button type="button" class="dl" data-dmap="'+esc(x.id)+'" data-c="'+c+'">'+(m?'<span class="dlP">'+dShot(m)+'</span>':'')+'<span class="dlT"><b>'+esc(x.name)+'</b><small>'+esc(dKind(x))+(m?' · 가 본 곳':'')+'</small>'+(c==='date'?'':srSlot({...x,group:c}))+nearMine(x)+'</span><em>'+esc(RH.fmtDist(x.dist))+'</em></button></li>'
 }
-const dMineAt=x=>{for(const c of rhOf()){const S=cpOf(c),s=S.find(s=>s.g.length&&s.ll&&RH.crowMeters(s.ll,[x.lat,x.lng])<60);if(s)return {...c,pics:s.g};if(!S.length&&c.lat!=null&&RH.picsOf(c).length&&RH.crowMeters([+c.lat,+c.lng],[x.lat,x.lng])<60)return c}};
+const dMineAt=x=>{let b=60,o;for(const c of rhOf()){const S=cpOf(c),hit=(ll,n,v)=>{if(!v.pics?.length||!recKin(n,x))return;const d=RH.crowMeters(ll,[x.lat,x.lng]);if(d<b){b=d;o=v}};
+ if(S.length){for(const s of S)if(s.g.length&&s.ll)hit(s.ll,s.n,{...c,pics:s.g})}else if(c.lat!=null&&RH.picsOf(c).length)hit([+c.lat,+c.lng],c.pn||c.alias,c)}return o};
 // 음식 종류, 카페, 나들이를 한 줄 단추로 두고 고른 것 하나만 편다. 같은 목록을 여러 번 되풀이하지 않는다.
 let DKIND='';
 function dKinds(){return [...dFoodRows(DPK.by.food||[]).map(([t,L])=>[t,'food',L]),['카페','cafe',DPK.by.cafe||[]],['나들이','date',DPK.by.date||[]]].filter(x=>x[2].length)}
