@@ -3663,8 +3663,10 @@ const moneyShow=()=>{
  return '<button type="button" class="myr" data-shk="inc" data-on="'+(on?0:1)+'" role="switch" aria-checked="'+on+'">'+hubIcon('calc')+'<span>내 돈과 직장 보이기<small>'+pj(on?'상대가 항목별로 봐요':'상대는 두 사람 합계만 봐요')+'</small></span><b>'+(on?'켜짐':'꺼짐')+'</b></button>'
 };
 // 마이의 맨 앞은 내가 남긴 것이다: 기록, 저장한 곳, 찜한 집의 수와 최근 사진.
+// 집 자료를 아직 받는 중이어도 찜한 집 수가 적게 보이지 않게, 표시에서 바로 센다.
+const favCount=()=>{const p=window.hcHeartPeer?.();return [...new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])].filter(id=>hearts(id).length).length};
 function myMine(){
- const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,6),fav=APT.filter(a=>hearts(a.id).length).length,love=plLoves().length,saved=L.filter(rhPicked).length,n=(t,v,a)=>'<button type="button" '+a+'><b>'+v+'</b>'+t+'</button>';
+ const L=rhOf(),P=L.filter(c=>RH.picsOf(c).length).slice(0,6),fav=favCount(),love=plLoves().length,saved=L.filter(rhPicked).length,n=(t,v,a)=>'<button type="button" '+a+'><b>'+v+'</b>'+t+'</button>';
  return (L.length||fav||love?'<div class="myNums">'+n('기록',L.length,'data-mygo="feed"')+n('찜한 곳',love,'data-ploves')+n('찜한 집',fav,'data-my="apt:fav"')+(saved?n('저장',saved,'data-mygo="saved"'):'')+'</div>':'')+
   (P.length?'<div class="myPics">'+P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+'</button>').join('')+'</div>'+(L.length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':''):
   L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
@@ -5191,7 +5193,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.785';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.786';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8420,7 +8422,7 @@ async function displayAreas(data){
     const c=g.L[0].c,n=g.n,e=document.createElement('button');e.type='button';e.className='recPin rcP'+(n>1?' many':'')+(g.bad?' no':'')+(RHPIN===c.id?' sel':'');e.dataset.rhrp=c.id;e.style.setProperty('--s',recSize(n)+'px');
     e.innerHTML='<i aria-hidden="true">'+recPinIn(g)+'</i><b class="recPinLab">'+esc(rhTitle(c))+'</b>';e.setAttribute('aria-label',n>1?recSay(g):rhTitle(c)+' · '+rhFolder(RH.bucketOf(c,RHCUSTOM)).name+' 기록 핀');e.setAttribute('aria-pressed',String(RHPIN===c.id));
     e.onclick=ev=>{ev.stopPropagation();const l=n>1&&recSplit(g,map.getLevel());if(l)map.setLevel(l,{anchor:at(ll),animate:true});else openRecCard(c)};
-    pins.push(new kk.CustomOverlay({position:at(ll),map,content:e,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:3}));
+    pins.push(new kk.CustomOverlay({position:at(ll),map,content:e,clickable:true,xAnchor:.5,yAnchor:.5,zIndex:RHPIN===c.id?3:0}));
    }
   };
   const draw=()=>{
