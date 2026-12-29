@@ -160,7 +160,7 @@
       const from = [us && us.n ? '이용자 ' + us.n + '명' : '', v && v.n ? '블로그 글 ' + count(v) : ''].filter(Boolean).join(' · ');
       const head = '<p class="srH"><b>' + g.score + '점</b><em class="gdB g' + g.grade + '">' + g.grade + '</em><span>' + esc(from || (GRADE_WORD[g.grade] || '')) + '</span></p>';
       if (part === 'head') return head;
-      const rev = '<div class="gdBox"><p class="g"><b>강점</b> ' + esc(g.good) + '</p><p class="w"><b>주의</b> ' + esc(g.warn) + '</p><small>100점 만점 · 기본 60점대에서 실제 자료로만 감점·가점 · ' + esc(g.grade) + '등급(' + esc(GRADE_WORD[g.grade] || '') + ')</small></div>';
+      const rev = '<div class="gdBox"><p class="g"><b>강점</b> ' + esc(g.good) + '</p>' + (g.warn === '뚜렷한 결점 없음' ? '' : '<p class="w"><b>주의</b> ' + esc(g.warn) + '</p>') + '<small>100점 만점 · 기본 60점대에서 실제 자료로만 감점·가점 · ' + esc(g.grade) + '등급(' + esc(GRADE_WORD[g.grade] || '') + ')</small></div>';
       const old = boxOld(us, v, f, x, part);
       const rest = old.replace(/^<p class="srH[^"]*">[\s\S]*?<\/p>/, '');
       return head + rev + rest;
