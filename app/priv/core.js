@@ -5249,7 +5249,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.850';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.851';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9074,6 +9074,8 @@ function sheetGripSay(big){
  if(b){b.setAttribute('aria-expanded',String(big));b.setAttribute('aria-label',big?'목록 접기':'목록 올리기');const t=b.querySelector('.mapGripTxt');if(t)t.textContent=big?'지도 ⌄':'목록 ⌃'}
 }
 let sheetGoT=0;const sheetGo=()=>{document.body.classList.add('sheetGo');clearTimeout(sheetGoT);sheetGoT=setTimeout(()=>document.body.classList.remove('sheetGo'),340)};
+window.X_backSync=()=>browseTrail.sync();
+window.X_listLower=()=>setListBig(false);
 function setListBig(open){
  sheetGo();
  mapListBig=!!open;document.body.classList.toggle('mapListBig',mapListBig);
@@ -9335,6 +9337,11 @@ const browseTrail=(()=>{
  function editFrom(open){editWay={open,at:{tab,AVW,ASEG,RK}}}
  function sync(){
    if(window.hcLeaving||playing)return;
+   // 창(dialog)이 아닌 뜨는 카드와 거르기 창, 끝까지 올린 목록도 한 칸이다(sheet.js). 뒤로 가면 앱을 나가지 않고 그것만 닫힌다.
+   {const l=lane[index],f=document.querySelector('dialog[open]')?null:window.Sheets?.top();
+    if(l.float&&!l.node.open){if(!plans())dismiss();return}
+    if(f&&!l.pending&&navigator.userActivation?.hasBeenActive!==false&&!lane.slice(1,index+1).some(x=>x.float===f.key)){push({float:f.key,node:f.node,leave:f.shut,resume(){}});return}
+    if(l.float)return}
    const top=lane[index],way=editWay;editWay=null;
    const editing=()=>tab==='us'&&editPro;
    if(way&&editing()){
@@ -14043,11 +14050,13 @@ function rhSheetSet(stop){
  if(h){h.setAttribute('aria-expanded',String(st==='full'));h.setAttribute('aria-label',rhHandleLabel())}
  const box=$('rhSheetIn');
  if(box&&was==='min'&&st!=='min')box.scrollTop=RHSC||0;
- rhSheetPeekPaint();
+ rhSheetPeekPaint();if((st==='full')!==(was==='full'))setTimeout(()=>browseTrail.sync());
  // 시트 높이가 바뀌면 보이는 지도 안에 반경 원을 다시 맞춘다(중심이 한쪽으로 치우치지 않게).
  // 옮기거나 넓히고 좁혀 보던 지도는 그대로 두고, 고른 곳이 시트에 가릴 때만 보이는 자리로 민다.
  if(rhMode()==='near')setTimeout(()=>{const M=RHMINIK;if(!rhNearOn()||!M?.fitNear)return;if(RHNEAR.sel||rhMapMoved()||M.lv0!=null&&M.lv0!==M.map?.getLevel?.())nearSee();else M.fitNear()},380);
 }
+// 아래로 밀거나 뒤로 갈 때 한 단계만 접는다(sheet.js). 찾던 중이면 찾기를 접고 보던 지도로 온다.
+window.X_sheetLower=()=>{if(RHSH==='full'&&(rhFO()||RHFQ)){RHFQ='';RHFR=null;RHFN++;const q=$('rhFind');if(q){q.value='';q.blur()}rhSheetSet('mid');rhAfterCenter()}else rhSheetSet(RHSH==='full'?'mid':'min')};
 function rhSheetNext(){rhSheetSet(RHSH==='min'?'mid':RHSH==='mid'?'full':'mid')}
 function rhSheetDragBind(){
  const s=$('rhSheet'),h=s&&s.querySelector('.rhHandle');if(!s||!h)return;
@@ -14632,20 +14641,43 @@ function rhRadiusHTML(){
 // v105.583 거리 필터는 기본으로 접어 둔 한 알약(거리 1km ▾). 누르면 바로 아래에 슬라이더가 열린다.
 function rhRadDrawerHTML(){ return RHNEAR.radOpen?rhRadiusHTML():''; }
 // 갈래 더 보기: 고르는 대로 지도에 바로 찍힌다. 문 여는지 틀리면 위험한 응급실은 우리가 찍지 않고 공식 안내로 보낸다.
-const rhCatMoreIn=()=>{const on=RH.catList(RHNEAR.cat),G=[...new Set(RH.NEAR_MORE.map(x=>x.g))],B=x=>'<button type="button" data-rhncat="'+x.id+'" aria-pressed="'+on.includes(x.id)+'">'+esc(x.name)+'</button>';
- return '<header><b>지도에서 볼 곳</b><button type="button" data-rhcatshut aria-label="닫기">×</button></header><div class="rhCatIn"><p>자주 찾는 곳</p><div>'+RH.NEAR_CATS.slice(1).map(B).join('')+'</div>'+G.map(g=>'<p>'+g+'</p><div>'+RH.NEAR_MORE.filter(x=>x.g===g).map(B).join('')+'</div>').join('')+'<p>급할 때</p><div class="rhCatSos"><a href="https://www.e-gen.or.kr/" target="_blank" rel="noopener noreferrer">응급실, 병원, 약국 찾기 ↗<small>중앙응급의료센터</small></a><a href="tel:119">119 전화</a></div></div>'};
+const RHCATI=(P=>id=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[id]||'')+'</svg>')({
+ all:'<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>',
+ more:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',
+ food:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.500S15.500 3 17 3z"/>',
+ cafe:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M8.500 3v2.500M12.500 3v2.500"/>',
+ date:'<path d="M4 20V9l8-5 8 5v11M3 20h18M8.500 20v-7M12 20v-7M15.500 20v-7"/>',
+ stay:'<path d="M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.800"/>',
+ park:'<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="1.500"/><path d="M12 3v14M5 10h14M8.500 21l3.500-9.500 3.500 9.500"/>',
+ klass:'<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3.500C20.500 7 16.700 3 12 3z"/><circle cx="8" cy="10" r=".8"/><circle cx="12" cy="7.500" r=".8"/><circle cx="16" cy="10" r=".8"/>',
+ photo:'<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
+ hair:'<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="6.500" cy="17.500" r="2.500"/><path d="M8.700 8 20 17M8.700 16 20 7"/>',
+ pension:'<path d="M3 20 12 5l9 15zM12 5l2-2M9.500 20l2.500-5 2.500 5"/>',
+ pool:'<path d="M3 16c1.500 1.300 3 1.300 4.500 0s3-1.300 4.500 0 3 1.300 4.500 0 3-1.300 4.500 0M3 20c1.500 1.300 3 1.300 4.500 0s3-1.300 4.500 0 3 1.300 4.500 0 3-1.300 4.500 0M8 13V6a2 2 0 0 1 4 0M15 13V6a2 2 0 0 1 4 0M8 9.500h7"/>',
+ lot:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.500v-9h3a2.700 2.700 0 0 1 0 5.400h-3"/>',
+ oil:'<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M7.500 10h4M14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3"/>',
+ mart:'<path d="M3 4h2.500l2.300 10.500h9.700L20 7.500H6.300"/><circle cx="9" cy="18.500" r="1.500"/><circle cx="16.500" cy="18.500" r="1.500"/>',
+ cvs:'<path d="M4 10v10h16V10M3 10l1.500-6h15L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>',
+ bank:'<circle cx="12" cy="12" r="8.500"/><path d="M7.500 9.500 9.700 15.500 12 9.500l2.300 6 2.200-6M6.500 12.300h11"/>',
+ hos:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',
+ phar:'<path d="M10.500 20a4.600 4.600 0 0 1-6.500-6.500L13.500 4A4.600 4.600 0 0 1 20 10.500zM8.700 8.800l6.500 6.500"/>',
+ er:'<path d="M6 19v-6a6 6 0 0 1 12 0v6M4 19h16M12 3v1.500M4.500 6l1 1M19.500 6l-1 1M12 11v4M10 13h4"/>',
+ tel:'<path d="M6.500 3.500 9.500 4l1 4-2 1.700a12 12 0 0 0 5.800 5.800l1.700-2 4 1 .5 3a2 2 0 0 1-2 2.500C10.500 20 4 13.500 4 5.500a2 2 0 0 1 2.500-2z"/>'});
+const RHCATN={klass:'클래스',photo:'스튜디오'};
+const rhCatMoreIn=()=>{const on=RH.catList(RHNEAR.cat),B=x=>'<button type="button" data-rhncat="'+x.id+'" aria-pressed="'+on.includes(x.id)+'" aria-label="'+esc(x.name)+'" style="--c:'+(x.id==='all'?'#1D1B1A':RH.catColor(x.id))+'"><i>'+RHCATI(x.id)+'</i>'+esc(RHCATN[x.id]||x.name)+'</button>';
+ return '<header><b>지도에서 볼 곳</b><button type="button" data-rhcatshut aria-label="닫기">×</button></header><div class="rhCatIn">'+[...RH.NEAR_CATS,...RH.NEAR_MORE].map(B).join('')+'<a href="https://www.e-gen.or.kr/" target="_blank" rel="noopener noreferrer" aria-label="응급실, 병원, 약국 찾기, 중앙응급의료센터에서 열기"><i>'+RHCATI('er')+'</i>응급실 ↗</a><a href="tel:119" aria-label="119 전화"><i>'+RHCATI('tel')+'</i>119 전화</a></div>'};
 function rhCatMore(show){
  let d=$('rhCatMore');if(!show){d?.remove()}else if(!d){d=document.createElement('section');d.id='rhCatMore';d.className='rhCatMore';d.setAttribute('role','dialog');d.setAttribute('aria-label','지도에서 볼 곳 고르기');d.innerHTML=rhCatMoreIn();document.querySelector('.rhNearMap')?.append(d)}
  document.querySelectorAll('[data-rhcatmore]').forEach(b=>b.setAttribute('aria-expanded',String(!!show)))
 }
-document.addEventListener('click',e=>{const t=e.target.closest?.('[data-rhcatmore],[data-rhcatshut]');if(t)return rhCatMore(t.hasAttribute('data-rhcatmore')&&!$('rhCatMore'));if($('rhCatMore')&&!e.target.closest?.('.rhCatMore,.rhNCats'))rhCatMore(false)});
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-rhcatmore],[data-rhcatshut]');if(t)return rhCatMore(t.hasAttribute('data-rhcatmore')&&!$('rhCatMore'));if($('rhCatMore')&&!e.target.closest?.('.rhCatMore'))rhCatMore(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')rhCatMore(false)});
 let rhCatWait=0;
 function rhNearCatsHTML(){
  const c=RHNEAR.cat;
- // 줄에는 자주 쓰는 갈래와 지금 켠 갈래만 두고, 나머지는 '더 보기'에 접어 둔다. 여러 개를 함께 켤 수 있다.
- const on=RH.catList(c),B=x=>'<button type="button" class="rhNCat'+(on.includes(x.id)?' on':'')+'" data-rhncat="'+x.id+'" aria-pressed="'+on.includes(x.id)+'">'+esc(x.name)+'</button>',ex=RH.NEAR_MORE.filter(x=>on.includes(x.id)),go='<button type="button" class="rhNCat rhCatGo" data-rhcatmore aria-haspopup="dialog" aria-expanded="'+!!$('rhCatMore')+'">더 보기</button>';
- return '<div class="rhNCats" role="group" aria-label="주변 장소 종류">'+B(RH.NEAR_CATS[0])+ex.map(B).join('')+(ex.length?go:'')+RH.NEAR_CATS.slice(1).map(B).join('')+(ex.length?'':go)+'</div>';
+ // 줄에는 자주 쓰는 갈래와 지금 켠 갈래만 둔다. 나머지와 '전체'는 맨 앞 거르기 단추를 누르면 나온다. 켠 것을 다시 누르면 꺼지고, 모두 끄면 전체가 보인다.
+ const on=RH.catList(c),B=x=>'<button type="button" class="rhNCat'+(on.includes(x.id)?' on':'')+'" data-rhncat="'+x.id+'" aria-pressed="'+on.includes(x.id)+'" style="--c:'+RH.catColor(x.id)+'">'+RHCATI(x.id)+esc(x.name)+'</button>';
+ return '<div class="rhNCats" role="group" aria-label="주변 장소 종류"><button type="button" class="rhNCat rhCatGo" data-rhcatmore aria-haspopup="dialog" aria-expanded="'+!!$('rhCatMore')+'" aria-label="지도에서 볼 곳 고르기">'+RHCATI('more')+'</button>'+RH.NEAR_MORE.filter(x=>on.includes(x.id)).map(B).join('')+RH.NEAR_CATS.slice(1).map(B).join('')+'</div>';
 }
 function rhRadPillHTML(){const open=!!RHNEAR.radOpen;return '<button type="button" class="rhRadPill'+(open?' open':'')+'" data-rhradopen aria-expanded="'+open+'" aria-controls="rhRadWrap" aria-label="거리 필터 '+(open?'접기':'열기')+'"><span>거리</span> <b id="rhRadPillLab">'+esc(RH.radiusLabel(RHNEAR.radius))+'</b> <i aria-hidden="true">'+(open?'▴':'▾')+'</i></button>'}
 // 평점, 가격, 영업시간 자리(shop-rate.js). 화면에 그린 다음 보이는 것만 채운다.

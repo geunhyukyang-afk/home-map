@@ -154,6 +154,7 @@
 .rhNearMap[data-stop=full] :is(.mmBtn,.mmLeg,.mmPanel){visibility:hidden}
 .mmPanel{position:absolute;z-index:45;display:flex;flex-direction:column;width:min(264px,calc(100% - 70px));padding:6px 12px 12px;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(25,31,40,.24);color:#1D1B1A;box-sizing:border-box}
 .mmPanel header{display:flex;align-items:center;justify-content:space-between}.mmPanel header b{font-size:16px;font-weight:700}
+.rhNearMap .mmPanel{left:0;right:0!important;top:auto!important;bottom:0;width:auto;max-height:calc(100% - 60px)!important;padding:14px 18px 16px;border-radius:22px 22px 0 0;animation:rhCatUp .24s cubic-bezier(.2,.8,.2,1)}.rhNearMap .mmPanel header b{font-size:17px}
 html[data-design] body .mmPanel button:not(#_):not(#__):not(#___){min-width:0!important;margin:0;border:0!important;background:none!important;font-family:inherit;color:#1D1B1A!important;box-shadow:none!important}
 html[data-design] body .mmPanel header button:not(#_):not(#__):not(#___){width:44px;height:44px;margin-right:-12px;font-size:20px;color:#716B67!important}
 .mmPanel header{flex:none}.mmIn{overflow-y:auto;overscroll-behavior:contain;min-height:0}
