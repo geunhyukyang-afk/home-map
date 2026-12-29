@@ -92,11 +92,9 @@ async function parkRows(op,g,k,max=5){
   const one=await page(1),more=one.L.length<1000?0:Math.min(max,Math.ceil((one.t||1000)/1000))-1
   return [one.L,...await Promise.all(Array.from({length:Math.max(0,more)},(_,i)=>page(i+2).then(p=>p.L).catch(()=>[])))].flat()
 }
-// 지금 빈자리가 들어오는 주차장만 돌려준다. 자리와 요금은 앱이 받아 둔 공영주차장 자료(facts/cost/park)를 쓴다. 요금 자료(PrkOprInfo)는 시군구로 걸러지지 않아 묻지 않는다.
+// 지금 빈자리가 들어오는 주차장만 돌려준다. 요금은 앱이 받아 둔 공영주차장 자료(facts/cost/park)를 쓴다. 요금 자료(PrkOprInfo)는 시군구로 걸러지지 않아 묻지 않는다.
 async function park(g,env){
-  const k=enc(env.DATA_GO_KR_KEY),now=await keep('pr'+g,60,async()=>{const R=await parkRows('PrkRealtimeInfo_v1',g,k,2);return {at:Date.now(),k:Object.keys(R[0]||{}).join(),m:new Map(R.map(r=>[r.prk_center_id,num(pick(r,/available/))]))}})
-  const base=now.m.size?await keep('pk'+g,21600,async()=>(await parkRows('PrkSttusInfo_v1',g,k)).map(s=>({id:s.prk_center_id,n:s.prk_plce_nm||'',a:s.prk_plce_adres||s.prk_plce_adres_sido||'',ll:[num(pick(s,/entrc_la$/)),num(pick(s,/entrc_lo$/))],c:num(pick(s,/cmprt_co/))})).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124)):[]
-  return {by:'한국교통안전공단',at:now.at,all:base.length,k:now.k,list:base.flatMap(({id,...p})=>{const v=now.m.get(id);return v==null||v<0||p.c&&v>p.c?[]:[{...p,v}]})}
+  return keep('pk'+g,60,async()=>({by:'한국교통안전공단',at:Date.now(),list:(await parkRows('PrkRealtimeInfo_v1',g,enc(env.DATA_GO_KR_KEY))).map(r=>({n:r.prk_plce_nm||'',a:r.prk_plce_adres||r.prk_plce_adres_sido||'',ll:[num(pick(r,/entrc_la$/)),num(pick(r,/entrc_lo$/))],c:num(pick(r,/^pkfc_parkinglots_total$/)),v:num(pick(r,/available/))})).filter(p=>p.n&&p.ll[0]>32&&p.ll[1]>124&&p.v!=null&&p.v>=0&&!(p.c&&p.v>p.c))}))
 }
 // 예보 글은 '서울 : 좋음,제주 : 보통'처럼 온다. 등급은 받은 글자 그대로 넘긴다(출처 표시, 바꾸지 않는 조건).
 const grade=t=>Object.fromEntries((t||'').split(',').map(s=>s.split(':').map(x=>x.trim())).filter(x=>x.length===2&&x[1]))

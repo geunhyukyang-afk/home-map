@@ -62,8 +62,8 @@ jobs:
             [ "$CODE" = 200 ] || { echo "::error::$way 응답 $CODE"; exit 1; }
           done
           # 새 자료가 열려 있는지만 적는다. 신청 전이어도 멈추지 않는다.
-          for way in on 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.62420,127.15085' 'bus?at=37.60242,127.14422' 'er?at=37.65,127.24' 'ph?at=37.65,127.24' 'pk?g=41360' 'pk?g=11680' 'pk?g=41310' 'pk?g=41135' 'pk?g=11710' 'pk?g=11200' air 'cr?g=41360'; do
-            CODE=$(curl -sS -m 40 -D /tmp/l.h -o /tmp/l.json -w '%{http_code} %{time_total}' "$URL/$way" -H 'Origin: https://geunhyukyang-afk.github.io' || true); N=260; case "$way" in pk*) N=1500;; esac
+          for way in on 'sub?n=%EC%84%9C%EC%9A%B8' 'bus?at=37.62420,127.15085' 'bus?at=37.60242,127.14422' 'er?at=37.65,127.24' 'ph?at=37.65,127.24' 'pk?g=41360' 'pk?g=11680' 'pk?g=41310' air 'cr?g=41360'; do
+            CODE=$(curl -sS -m 40 -D /tmp/l.h -o /tmp/l.json -w '%{http_code} %{time_total}' "$URL/$way" -H 'Origin: https://geunhyukyang-afk.github.io' || true); N=260; case "$way" in pk*) N=700;; cr*) jq -r '[.list[].n]|join(", ")' /tmp/l.json | head -c 2500;; esac
             echo "$way $CODE $(grep -i '^x-why' /tmp/l.h | tr -d '\r\n') $(head -c $N /tmp/l.json 2>/dev/null)"; : > /tmp/l.json; : > /tmp/l.h
           done
           echo "공개돼도 되는 주소: $URL"
