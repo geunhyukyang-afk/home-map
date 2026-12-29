@@ -2183,7 +2183,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.883.670a1fe83c55';
+  const installed='v105.884.8cd8a052970d';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
@@ -2221,7 +2221,12 @@ window.alert=m=>{
       deferred=!!v&&v!==installed;
       if(!deferred)return;
       if(!safe()){retryWhenIdle();return}
-      const fresh=await fetch(location.pathname,{cache:'reload',redirect:'error'});
+      // 새 판을 뒤에서 다 받아 둔 다음에 바꾼다. 그래야 새로 여는 데 통신을 기다리지 않는다.
+      const on=!!navigator.serviceWorker?.controller,began=Date.now(),look=()=>caches.match(new URL('index.html',location.href).href,{cacheName:'couple-home-map-'+v}).catch(()=>null);
+      let kept=on?await look():null;
+      for(let i=0;on&&!kept&&i<16;i++){await new Promise(z=>setTimeout(z,500));kept=await look()}
+      if(on&&(!kept||lastUse>began)){retryWhenIdle();return}
+      const fresh=kept||await fetch(location.pathname,{cache:'reload',redirect:'error'});
       if(!fresh.ok||!fresh.headers.get('Content-Type')?.includes('text/html'))return;
       const html=await fresh.text();
       if(!html.includes('<meta name="hc-release" content="'+v+'">'))return;
