@@ -46,14 +46,14 @@
   const TOGO = /배달|포장(?!마차)|테이크 ?아웃|딜리버리|투고(?=$|[\s점])|to ?go\b|도시락|밀키트|반찬|정육점|떡집|떡,한과|닭강정|호두과자|붕어빵|푸드트럭|공유주방/i;
   const away = p => TOGO.test(p.name || '') || TOGO.test(String(p.cat || '').split('>').slice(1).join(' '));
   // 블로그 글을 센 수로 본다. 1: 앉아서 먹은 글이 있다, 0: 모른다(글이 적거나 한 해 반 넘게 새 글이 없다), -1: 포장이나 배달만 된다. 못 물었으면 undefined.
-  // 케이크 가게는 주문을 받아 만들어 들려 보내는 곳이 많아, 앉아서 먹었다는 글이 더 많을 때만 앉는 집으로 본다.
-  const CAKE = /케이크|케익|cake/i;
+  // 케이크, 요거트, 아이스크림 가게는 들고 가거나 배달로 먹는 곳이 많아, 앉아서 먹었다는 글이 더 많을 때만 앉는 집으로 본다.
+  const CAKE = /케이크|케익|cake|요거트|요거프|요아정|아이스크림|젤라또|찹쌀떡|마카롱|쿠키|도넛/i;
   function seat(v, today, name) {
     if (!v || !Number.isFinite(v.n)) return undefined; const sit = v.sit || 0, go = v.go || 0, only = v.only || 0;
     if (only > 1 && only * 2 >= sit || only === 1 && !sit || go >= 3 && go >= sit * 3) return -1;
     if (v.last && today) { const m = d => +d.slice(0, 4) * 12 + +d.slice(5, 7); if (m(today) - m(v.last) > 18) return 0; }
     if (CAKE.test(name || '') && !(sit > go)) return 0;
-    return v.n >= 3 && (sit > 0 || v.sit == null || v.n >= 10) ? 1 : 0;
+    return v.n >= 3 && (v.sit == null || sit > 0 && sit >= go) ? 1 : 0;
   }
   // 이름은 다른데 자리와 전화번호가 같은 집. 한 주방에서 여러 이름으로 배달하는 때가 많아 확실하지 않은 집으로 본다.
   function twins(L) {
