@@ -38,5 +38,5 @@ test('실제 자료: 전화번호가 없고, 칸 이름과 목록이 맞는다',
 });
 test('화면: 바탕 가게는 목록에서 점수를 묻지 않고, 지도에는 점으로만, 순위에서는 뒤에', () => {
   const c = fs.readFileSync(path.join(__dirname, '../app/priv/core.js'), 'utf8');
-  A.match(c, /\(x\.no\|\|x\.base\)&&!big\)return ''/); A.match(c, /n\+\+<60/); A.match(c, /shop=x=>!x\.more&&!x\.base/); A.match(c, /baseIn\(\)/); A.match(c, /filter\(x=>!x\.base&&\(x\.group==='food'/); A.match(fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8'), /shop-base\.js/); A.match(fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8'), /'shop-base\.js'/);
+  A.match(c, /\(x\.no\|\|x\.base\)&&!big\)return ''/); A.match(c, /n\+\+<40/); A.match(c, /shop=x=>!x\.more&&!x\.base/); A.match(c, /baseIn\(\)/); A.match(c, /filter\(x=>!x\.base&&\(x\.group==='food'/); A.match(fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8'), /shop-base\.js/); A.match(fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8'), /'shop-base\.js'/);
 });
