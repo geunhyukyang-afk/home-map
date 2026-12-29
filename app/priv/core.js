@@ -4290,7 +4290,7 @@ function openLegal(d){
     (parent?mine.open:!document.querySelector('dialog[open]')))openLegal(d)
  })
 }
-document.querySelectorAll('.ftr details').forEach(d=>{d.querySelector('summary').onclick=e=>{e.preventDefault();openLegal(d)}});
+document.querySelectorAll('.ftr>details').forEach(d=>{d.querySelector('summary').onclick=e=>{e.preventDefault();openLegal(d)}});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mnu]');if(!b)return;const o=$(b.dataset.mnu);mine.close();setTimeout(()=>o?.click(),60)});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-hub]');if(!b)return;
@@ -4322,7 +4322,7 @@ document.addEventListener('click',e=>{
   if($('sheet').open)$('sheet').close();editPro=false;OPEN.add('own');ownSaw();tab='us';store.set('hc-tab',tab);render();
   requestAnimationFrame(()=>{const h=$('ownHome');if(!h){toast('내 정보를 먼저 넣으면 우리 집을 등록할 수 있어요.');return}scrollTo(0,h.getBoundingClientRect().top+scrollY-84)})
  }
- else if(k==='terms'||k==='privacy')openLegal(document.querySelectorAll('.ftr details')[k==='terms'?2:1]);
+ else if(k==='terms'||k==='privacy'){const w=k==='terms'?'이용약관':'개인정보 처리 안내',d=[...document.querySelectorAll('.ftr>details')].find(x=>x.querySelector('summary').textContent===w);if(d)openLegal(d)}
 
  else if(k==='fav'){const link=document.createElement('button');link.hidden=true;link.dataset.my='apt:fav';document.body.append(link);link.click();link.remove()}
  else if(['week','ben','calc','route','apt','plan'].includes(k)){
@@ -5176,7 +5176,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.763';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.764';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.

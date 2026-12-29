@@ -43,12 +43,24 @@ test('공개하기 전에 남의 사진과 대가 표시를 알리고, 내 사�
   A.ok(feed.includes("['now','내 사진이나 얼굴이에요']")&&feed.includes('맨 앞에 \\"광고\\"')||feed.includes('맨 앞에 "광고"'));
   A.ok(html.includes("' · 사진 한국관광공사'"));
 });
-test('약관은 약속한 30일을 두고 바꾼다: 지금 글은 그대로, 바뀔 글은 날짜와 함께 두 곳에 알린다',()=>{
-  A.equal(html.split('<b>2027년 1월 31일부터 바뀔 게시물 약속</b>').length-1,2);
-  A.ok(html.includes('<b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다.'));
+test('약관은 한 벌이고, 약속한 30일을 두고 바꾼다: 지금 약관은 접어 두고 새 약관은 시행일과 함께 보인다',()=>{
+  const js=read('app/core.js'),tos=js.match(/const AG=\[\['tos','이용약관',1,`([\s\S]*?)`\],/)[1],[now,old]=tos.split('<details class="lawOld">');
+  A.ok(now.startsWith('<b>시행일</b> 2027년 1월 31일.'));
+  for(let i=1;i<=14;i++)A.ok(now.includes('<b>제'+i+'조 '),i);
+  A.ok(old.includes('지금 약관 (2027년 1월 30일까지)')&&old.includes('<b>제13조 게시글 삭제'));
+  A.ok(old.includes('<b>제7조 게시물</b> 후기·댓글의 책임은 작성자에게 있습니다.'));
+  A.equal(html.split('<b>2027년 1월 31일부터 바뀔 게시물 약속</b>').length-1,1);
+  A.ok(html.includes('<summary>이용약관</summary><div id="terms-text"></div>')&&js.includes("t.innerHTML=AG[0][3]"));
+  A.ok(!/\[상호|\[변호사|\[보관|초안/.test(tos+priv));
+  A.ok(Date.parse('2027-01-31T00:00:00+09:00')-Date.parse('2026-12-29T23:59:00+09:00')>30*864e5);
+});
+test('새 약관은 시행일 전까지 미룰 수 있고, 메뉴는 이름으로 약관과 개인정보 안내를 연다',()=>{
+  const js=read('app/core.js');
+  A.ok(js.includes("AGFROM=Date.parse('2027-01-31T00:00:00+09:00')")&&js.includes('Date.now()<AGFROM')&&js.includes('id="aglater"'));
+  A.ok(html.includes("k==='terms'?'이용약관':'개인정보 처리 안내'"));
 });
 test('개인정보 담당의 메일은 두 안내에 같은 값으로 하나만 있다',()=>{
   const m=t=>[...t.matchAll(/mailto:([^"]+)"/g)].map(x=>x[1]);
   A.equal(m(priv).length,1);A.ok(m(html).includes(m(priv)[0]));
-  A.ok(priv.includes('보호책임자</b> '+NAME+' 개인정보 담당'));
+  A.ok(priv.includes('개인정보 보호책임자는 운영자 근혁이고'));
 });
