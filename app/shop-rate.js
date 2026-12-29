@@ -147,7 +147,12 @@
     return L.join('');
   }
   // 사진 카드: 평점 한 줄, 그 아래 영업과 거리 한 줄.
-  const card = (us, v, f, far, x) => '<span class="srL1">' + line(us, v, f, null, x) + '</span><span class="srL2">' + esc([openNow(f && f.info && f.info.o), far].filter(Boolean).join(' · ')) + '</span>';
+  // 좁은 카드에는 점수, 등급, 근거 글 수만 둔다. 반응 수와 확인 항목은 목록과 가게 화면에 있다.
+  const brief = (us, v, f, x) => {
+    const g = x && x.group && gradeModule() && heard(us, v) ? strictGrade(x, us, v, f) : null, pt = g ? g.score : gradeModule() && x && x.group ? null : points(us, v);
+    return (pt != null ? '<b class="srS b">' + pt + '점</b>' : '') + (g ? '<em class="gdB g' + g.grade + '">' + g.grade + '</em>' : '') + (us && us.n ? '<span>이용자 ' + us.n + '명</span>' : v && v.n ? '<span>블로그 글 ' + count(v) + '</span>' : '');
+  };
+  const card = (us, v, f, far, x) => '<span class="srL1">' + brief(us, v, f, x) + '</span><span class="srL2">' + esc([openNow(f && f.info && f.info.o), far].filter(Boolean).join(' · ')) + '</span>';
   // 가게 창: 평점 하나를 크게, 그 아래 메뉴와 시간. 셈한 법과 출처는 접어 둔다.
   function box(us, v, f, x, part) {
     if (x && x.group && heard(us, v) && gradeModule() && strictGrade(x, us, v, f)) {
@@ -185,8 +190,8 @@
   const puts = new Map(); let due = 0;
   const later = (el, f) => { puts.set(el, f); if (!due) due = setTimeout(() => { due = 0; const L = [...puts.values()]; puts.clear(); L.forEach(f => f()); }, 60); };
   async function load(el) {
-    const [id, name, addr, jb, lat, lng, url, group, phone, far] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone, group }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe', fact = el.dataset.big !== 'mini' && (shop || group === 'date');
-    const R = { us: null, v: null, f: null }, draw = () => { if (el.isConnected) { const h = el.dataset.big === 'mini' ? line(R.us, R.v, null, null, x) : el.dataset.big === 'card' ? card(R.us, R.v, R.f, far, x) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f, null, x); if (el.srWas !== h) el.innerHTML = el.srWas = h; } }, put = () => later(el, draw);
+    const [id, name, addr, jb, lat, lng, url, group, phone, far] = JSON.parse(el.dataset.sr), x = { id, name, addr, jb, lat, lng, url, phone, group }, big = 'big' in el.dataset, shop = !group || group === 'food' || group === 'cafe', fact = shop || group === 'date';
+    const R = { us: null, v: null, f: null }, draw = () => { if (el.isConnected) { const h = el.dataset.big === 'mini' ? brief(R.us, R.v, R.f, x) : el.dataset.big === 'card' ? card(R.us, R.v, R.f, far, x) : big ? box(R.us, R.v, R.f, x, el.dataset.big) : line(R.us, R.v, R.f, null, x); if (el.srWas !== h) el.innerHTML = el.srWas = h; } }, put = () => later(el, draw);
     await Promise.all([couple ? couple(id).then(u => { R.us = u; put(); }).catch(() => {}) : 0, fact ? facts(x).then(f => { R.f = f; put(); }).catch(() => {}) : 0]);
     // 목록에서는 가게만 블로그 반응을 묻는다. 호수나 공원에 점수가 붙으면 무슨 뜻인지 알 수 없다.
     R.v = shop || (big && group !== 'date') ? await rate(x) : null;
