@@ -263,7 +263,7 @@ test('화면 확인: 작성 시트(사진·장소·한 줄·별점·폴더·한�
   A.ok(html.includes('항목별 평가'));
   A.ok(html.includes('카카오맵·네이버지도 링크 붙여넣기') && html.includes('id="usLink"') && html.includes('data-rhlink'));
   A.ok(html.includes("d.err=x?.message==='audience'") || html.includes("연결 상대가 바뀌었어요"));
-  A.ok(html.includes('data-mrecs') && html.includes("className='recPin'") && html.includes('.recPin{'));
+  A.ok(html.includes('data-mrecs') && html.includes("className='recPin rcP'") && html.includes('.recPin{'));
   A.ok(html.includes('RH.kakaoMapUrl') && html.includes('RH.naverMapUrl'));
   A.ok(html.includes('data-rhmap') && html.includes('data-rhmappins') && html.includes('data-rhmapfold'));
   A.ok(html.includes('function rhDetailOpen(') && html.includes('에서 남긴 다른 곳'));
