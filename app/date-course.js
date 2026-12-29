@@ -13,7 +13,7 @@
   // ── 어떤 곳인지 ── w: 하루를 걸 만한 정도, stay: [짧게, 보통, 길게] 머무는 분, out: 바깥, eve: 저녁에도 갈 만한 곳
   // 머무는 시간은 우리가 정한 어림값이다. 비석 하나를 한 시간 넘게 보지 않게 갈래마다 다르게 둔다.
   const KINDS = [
-    ['play', /방탈출|보드게임|보드카페|만화카페|만화방|볼링|오락실|VR|아쿠아리움|아쿠아플라넷|찜질|스파/, { w: 17, stay: [60, 80, 100], eve: 1, tag: '함께 놀기' }],
+    ['play', /방탈출|보드게임|보드카페|만화카페|만화방|놀숲|벌툰|볼링|오락실|VR|아쿠아리움|아쿠아플라넷|찜질|스파/, { w: 17, stay: [60, 80, 100], eve: 1, tag: '함께 놀기' }],
     ['make', /공방|원데이|클래스/, { w: 14, stay: [60, 80, 100], tag: '만들기' }],
     ['movie', /영화관|시네마|CGV|메가박스/i, { w: 13, stay: [120, 130, 130], eve: 1, tag: '영화' }],
     ['stone', /(비|비석|신도비|동상|터|묘|고분군?|묘역|탑|탑지|우물|관천대|번사창|향나무|다래나무|은행나무|지주|장승|표지석|비각|고인돌|건물|별관|문|정|루)$|비&|동상|자결|촬영지|홍보|안내소|사업소|정수센터|체육|문화재단|문화원|총국|칠궁/, { w: -14, stay: [15, 20, 30], out: 1, tag: '잠깐 들르기' }],
@@ -31,7 +31,8 @@
   const memo = new Map();
   function kindOf(p) {
     const n = bare(p.name), key = n + '|' + (p.cat || ''); if (memo.has(key)) return memo.get(key);
-    const hit = KINDS.find(([, re]) => re.test(n)) || KINDS.find(([k, re]) => k !== 'stone' && k !== 'pray' && re.test(String(p.cat || '').split('>').pop())), v = hit ? { k: hit[0], ...hit[2], ...(ROOM.test(n) ? { out: 0 } : {}), ...(hit[0] === 'street' && /마을|벽화/.test(n) ? { eve: 0 } : {}) } : ETC;
+    // 노는 곳은 이름보다 갈래를 먼저 본다. 이름에 '숲'이 든 만화카페가 산책으로 읽히지 않게.
+    const hit = (KINDS[0][1].test(String(p.cat || '')) ? KINDS[0] : null) || KINDS.find(([, re]) => re.test(n)) || KINDS.find(([k, re]) => k !== 'stone' && k !== 'pray' && re.test(String(p.cat || '').split('>').pop())), v = hit ? { k: hit[0], ...hit[2], ...(ROOM.test(n) ? { out: 0 } : {}), ...(hit[0] === 'street' && /마을|벽화/.test(n) ? { eve: 0 } : {}) } : ETC;
     if (memo.size > 3000) memo.clear(); memo.set(key, v); return v;
   }
 
