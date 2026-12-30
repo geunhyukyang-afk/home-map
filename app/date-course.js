@@ -176,6 +176,8 @@
   // 중심에서 직선 1.2km 안에 볼 곳이 여덟 곳 넘게 있는 동네는 그 안에서 짠다. 북촌에서 동대문까지 나갔다 오던 것을 막는다(2026-12-30).
   // 저장해 둔 곳은 멀어도 남긴다. 가까운 곳만으로 하루가 덜 차면 넓혀서 다시 짠다.
   const TOWN = 1200;
+  // 코스 고르는 방식의 번호. 방식을 바꾸면 올린다. 그래야 오늘 이미 고른 코스도 새 방식으로 다시 짠다.
+  const RULE = '2026-12-30.2|';
   function build(o) {
     const H = o.hub, D = (o.spots && o.spots.date) || [], in1 = H ? D.filter(p => p === H || p.love || B.hop(H, p).m / 1.3 <= TOWN) : [];
     if (in1.length < 9 || in1.length === D.length) return build0(o);
@@ -370,5 +372,5 @@
   // 실제 길로 다시 재어 공연에 늦을 때 줄일 수 있는 가장 짧은 머무는 분
   const low = s => s.x && s.x.stage ? s.stay : s.c === 'food' ? 45 : s.c === 'cafe' ? 40 : s.c === 'date' ? Math.min(s.stay, kindOf(s.x || {}).stay[0]) : s.stay;
 
-  return { low, open1, tally, sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
+  return { RULE, low, open1, tally, sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
 });

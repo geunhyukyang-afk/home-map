@@ -15,3 +15,8 @@ test('기다림에는 끝이 있다',()=>{A.ok(s.includes("'area'?3500:0"));A.ok
 test('집 자료는 데이트 코스 뒤에, 집 화면이면 바로 읽는다',()=>{A.ok(cut('function natLater(){','\n}').includes('!onDate())return false'));A.ok(read('priv/finder.js').includes('window.X_natLater?.()'))});
 test('여는 틀은 때가 지난 글을 보이지 않고, 받은 글을 코드로 넣지 않는다',()=>{const f=h.slice(h.indexOf('const face=()=>{'),h.indexOf('화면이 뜨기 전에 누른 단추'));A.ok(f.includes('v.u>Date.now()')&&f.includes('textContent')&&!f.includes('innerHTML'))});
 test('맛집으로 열리던 사람에게는 맛집 모양의 틀이 먼저 뜬다',()=>{const f=cut('function dFace(){','\n}');A.ok(f.includes("m:'near'")&&f.indexOf("m:'near'")<f.indexOf("dView()!=='date'"));A.ok(h.includes("if(v.m==='near'){")&&h.includes("K.className='shK near'"))});
+
+test('고르는 방식이 바뀌면 오늘 고른 코스를 그대로 쓰지 않는다',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8'),i=src.indexOf('const dqSum='),line=src.slice(i,src.indexOf('\n',i)),f=r=>new Function('window',line+';return dqSum')({DateCourse:{RULE:r}});
+ const as=require('node:assert/strict');as.notEqual(f('a|')('같은 조건'),f('b|')('같은 조건'));as.equal(f('a|')('같은 조건'),f('a|')('같은 조건'));as.ok(require('../app/date-course.js').RULE);
+});

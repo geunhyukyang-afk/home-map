@@ -5352,7 +5352,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.946';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.947';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18083,7 +18083,8 @@ const trk=()=>{if(!TRKON||!me||!trkFor()||!window.DateTrack||!window.DateCourse)
   near:ll=>kkReady().then(sv=>Promise.all(['FD6','CE7','CT1','AT4'].map(k=>new Promise((ok,no)=>new sv.Places().categorySearch(k,(L,st)=>st===sv.Status.ERROR?no(Error('kakao')):ok((L||[]).map(x=>RH.nearFromKakao(x,ll,k)).filter(Boolean)),{location:new window.kakao.maps.LatLng(...ll),radius:120,size:8,sort:sv.SortBy?.DISTANCE||'distance'}))))).then(A=>A.flat().sort((a,b)=>a.dist-b.dist).slice(0,8).map(trkOf)),
   find:(ll,done)=>plOpen({title:'어디였나요?',own:true,ll,done:x=>{if(x.point&&!x.typed){toast('이름을 적어 주세요');return}done(x.own||x.point?{id:'',name:x.own?x.name:x.typed,c:'date',k:''}:trkOf(x))}})})};
 // 오늘 같은 조건으로 이미 고른 코스는 다시 열어도 그대로다. 가게의 번호만 이 휴대전화에 하루 두고, 이름과 자리는 두지 않고 다시 찾는다.
-const dqSum=k=>{let h=5381;for(let i=0;i<k.length;i++)h=(h*33^k.charCodeAt(i))>>>0;return h.toString(36)+k.length};
+// 고르는 방식이 바뀌면(DateCourse.RULE) 오늘 고른 코스도 새로 짠다. 고친 뒤에도 그날은 예전 코스가 남아 있던 것을 막는다.
+const dqSum=k0=>{const k=(window.DateCourse?.RULE||'')+k0;let h=5381;for(let i=0;i<k.length;i++)h=(h*33^k.charCodeAt(i))>>>0;return h.toString(36)+k.length};
 const dqMem=()=>{const v=store.get('hc-dmem',0);return v&&v.d===planToday()&&v.k&&(v.none||Array.isArray(v.ids)&&v.hub)?v:null};
 function dqKeep(k,hub,way,n,P){
  const own=hub&&/^[twg]/.test(String(hub.id)),v=!hub?{d:planToday(),k:dqSum(k),none:1}:{d:planToday(),k:dqSum(k),way,hub:own?{id:hub.id,lat:hub.lat,lng:hub.lng,far:hub.ride?1:0}:{id:hub.id},ask:(n.ask||[]).map(x=>String(x.id)),ids:P.stops.map(x=>/^\d+$/.test(String(x.x.id))?String(x.x.id):x.x.name)};
