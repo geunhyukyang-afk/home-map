@@ -50,3 +50,16 @@ test('앉아서 먹은 글과 배달·포장 글을 따로 센다',()=>{
   const r=score([...D(3,'성수 온도','성수 웨이팅 하고 테이블에 앉음'),...D(2,'성수 온도','성수 배달 시켜 먹음'),...D(1,'성수 온도','성수 포장 전문이라 가져옴'),...D(1,'성수 온도','성수 먹고 갈 수 있는 곳'),{title:'성수 온도',contents:'성수',url:'x',datetime:'2026-11-03T10:00:00.000+09:00'}],'온도',['성수'])
   assert.deepEqual([r.sit,r.go,r.only,r.last],[3,2,1,'2026-11'])
 })
+const many=L=>'/rates?'+L.map(([q,n,a])=>'q='+encodeURIComponent(q)+'&n='+encodeURIComponent(n)+'&a='+encodeURIComponent(a)).join('&'),SH=(n,k)=>[k+' 온도'+n,'온도'+n,k]
+test('여러 가게를 한 번에 물으면 하나씩 물은 것과 같은 수를 차례대로 준다',async t=>{
+  t.mock.method(globalThis,'fetch',async u=>{const q=decodeURIComponent(String(u).split('query=')[1]);if(q.includes('온도2'))return new Response(null,{status:500});return Response.json({documents:Array.from({length:q.includes('온도1')?12:3},(_,i)=>({title:q+' 후기',contents:'맛있어요',url:q+i}))})})
+  const R=await(await ask(many([SH(1,'성수'),SH(2,'성수'),SH(3,'성수')]))).json(),one=await(await ask('/rate?q='+encodeURIComponent('성수 온도1')+'&n='+encodeURIComponent('온도1')+'&a='+encodeURIComponent('성수'))).json()
+  assert.equal(R.length,3);assert.deepEqual(R[0],one);assert.equal(R[0].n,12);assert.equal(R[1],null);assert.equal(R[2].n,3)
+})
+test('한 번에 다섯 곳까지, 한 곳에서 1분에 백스무 곳까지만 받는다',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()+360000});let asked=0;t.mock.method(globalThis,'fetch',async()=>{asked++;return Response.json({documents:[]})})
+  const L=n=>Array.from({length:n},(_,i)=>SH(i,'성수')),go=p=>photos.fetch(new Request('https://r.test'+p,{headers:{origin:'https://a.test','cf-connecting-ip':'7.7.7.7'}}),env)
+  assert.equal((await go(many(L(6)))).status,400);assert.equal((await go('/rates')).status,400);assert.equal((await go('/rates?q=가게가게&q=가게가게&n=a&a=b')).status,400);assert.equal((await go(many([['<b>가게','가게','성수']]))).status,400);assert.equal(asked,0)
+  for(let i=0;i<24;i++)assert.equal((await go(many(L(5)))).status,200);assert.equal((await go(many(L(5)))).status,429);assert.equal(asked,120);assert.equal((await go('/blog?q=가게')).status,200)
+})
+test('하루 횟수가 끝나면 여러 가게를 물어도 503으로 알린다',async t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:429}));assert.equal((await ask(many([SH(1,'성수')]))).status,503)})
