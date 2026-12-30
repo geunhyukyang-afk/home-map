@@ -71,6 +71,8 @@ test('밥값은 가장 싼 메뉴 하나씩이 아니라 둘이 흔히 시키는
  const g=c('음식점 > 한식 > 육류,고기');assert.ok(g.lo>=M['삼겹살 200g']*2+8000,'고기 2인분에 식사');assert.equal(B.say(g,'둘이 '),'예상 51,000~90,000원');assert.equal(g.say,'고기 2~3인분+식사');
  assert.ok(c('카페',2,'cafe').lo>=4700*2+5900,'음료 둘에 디저트 하나');assert.equal(c('카페',4,'cafe').lo,c('카페',2,'cafe').lo*2);assert.equal(c('음식점 > 한식 > 육류,고기 > 한우'),null);assert.equal(c('음식점 > 간식 > 제과,베이커리'),null);
  assert.equal(c('문화,예술 > 영화,영상 > 영화관',2,'date').lo,30000);assert.equal(c('여행 > 공원',2,'date'),null);
+ for(const [n,free] of [['석촌호수',1],['송리단길',1],['양재천',1],['망원시장',1],['여의도한강공원',1],['메타세쿼이아 가로수길',0],['한국민속촌 거리',0],['시립미술관',0]])assert.equal(B.known({name:n},2,3)?.by==='free',!!free,n);
+ assert.equal(B.known({name:'가로수길',cat:'음식점 > 카페'},2,3),null);assert.equal(B.rough({name:'롯데월드타워 서울스카이'},'date',2).lo,58000);
 });
 test('받아 둔 입장료, 여는 시간, 차림 값을 맞는 장소에만 붙인다',()=>{
  const spots={food:[{id:'1',name:'바다식당',road:'서울 중구 세종대로 11',...at(0)},{id:'2',name:'산식당',road:'서울 중구 세종대로 11',...at(0)}],cafe:[],date:[{id:'t7',name:'미술관',...at(1)},{id:'99',name:'박물관',...at(2)},{id:'98',name:'박물관',...at(9)}]};

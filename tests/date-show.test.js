@@ -18,7 +18,7 @@ test('공연은 적힌 시각에 시작하고, 밥과 이동이 그 앞뒤로 �
   for(let j=1;j<p.stops.length;j++)A.ok(p.stops[j].at>=p.stops[j-1].end,say);
   const t=B.tally({...O,start,homes:[],stops:B.fromPlan(p)}),z=t.stops[i];A.equal(z.at,T,say);A.ok(!(z.late>0),say);A.deepEqual([z.cost.lo,z.cost.hi,z.cost.by],[60000,80000,'fee']);
  }
- A.equal(C.why(C.build({...O,hub:C.stage([row(1,[1140])],O)[0],spots})),'공연 시작에 맞춘 코스 · 표가 남았는지는 확인 필요');
+ A.equal(C.why(C.build({...O,hub:C.stage([row(1,[1140])],O)[0],spots})),'공연 시작에 맞춘 코스 · 날마다 다를 수 있어 시작 시각과 남은 표는 예매처에서 확인');
 });
 test('화면: 공연 자료의 출처를 적고 포스터는 쓰지 않는다',()=>{
  const s=fs.readFileSync(__dirname+'/../app/priv/core.js','utf8'),i=JSON.parse(fs.readFileSync(__dirname+'/../app/facts/show/index.json','utf8'));A.ok(s.includes('(재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'));A.match(i.source,/kopis/);A.ok(!/poster/.test(fs.readFileSync(__dirname+'/../auto/media/shows.py','utf8')));

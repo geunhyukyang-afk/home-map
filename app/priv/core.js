@@ -5346,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.937';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.938';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18150,7 +18150,7 @@ function dqPlan(c){
  const D=[...tour(DPK.pics?.date),...c.liked.filter(x=>x.group==='date'&&!x.tour).map(love),...(DPK.all?.date||[]).filter(x=>!dqNo(x)).map(co)],have=new Set();D.push(...DateCourse.fresh(DCQ.G,D).filter(x=>!dqNo(x)).map(x=>love(co(x))));
  // 동네 이름과 이어지는 실제 장소가 있으면 그곳을 쓴다(북촌이면 북촌한옥마을).
  for(const t of town){const L=D.filter(x=>dqName(x.name).includes(dqName(t.name))&&DateCourse.kindOf(x).w>=13&&RH.crowMeters([x.lat,x.lng],[t.lat,t.lng])<700).sort((a,b)=>(b.co||0)-(a.co||0)||a.name.length-b.name.length),x=L.find(x=>x.name===t.name)||L[0];if(x){x.town=t.town;x.ride=t.ride;have.add(t.name)}}
- const base={...c.o,from,town:h.src==='area'?h.name:'',wide,cold:(dSky()?.t??9)<=2,taste:dqTaste(),lean:dqLean(),habit:trk()?.habit(),sun:dSun()?.sun||0},H=DateCourse.mix(DateCourse.hubs({...base,date:dress('date',[...D,...town.filter(t=>!have.has(t.name))],DPK.pics?.date)}),DateCourse.stage(DCQ.S,base));if(!H.length)return {ok:false};
+ const base={...c.o,from,town:h.src==='area'?h.name:'',wide,cold:(dSky()?.t??(/-(12|01|02)-/.test(dbWhen().iso)?2:9))<=2,taste:dqTaste(),lean:dqLean(),habit:trk()?.habit(),sun:dSun()?.sun||0},H=DateCourse.mix(DateCourse.hubs({...base,date:dress('date',[...D,...town.filter(t=>!have.has(t.name))],DPK.pics?.date)}),DateCourse.stage(DCQ.S,base));if(!H.length)return {ok:false};
  let again=false;const at=DPK.at%H.length,hub=H[at],far=!!hub.ride,put=n=>{const T=n.T||{},ok=RH.crowMeters([hub.lat,hub.lng],h.ll)<(car?8000:1600)?c.liked:[],own=new Set((T.date||[]).map(x=>x.name)),tw=DateCourse.twins([...n.food,...n.cafe]),pic=k=>x=>({...(n.seat?.[x.id]!=null?{sit:n.seat[x.id]}:tw.has(x.id)?{sit:0}:{}),...love(dqOld(x)),road:x.addr,...(n.hrs?.[x.id]&&!x.open?{open:n.hrs[x.id]}:{}),...(window.DateMedia?.match(x,T[k])?{photo:1}:{})}),fresh=L=>again?L:L.filter(x=>!x.seen||x.love);
   const seen=[...tour((T.date||[]).filter(p=>p.dist<=(car?5000:far?3000:1600))),...n.date.filter(x=>!own.has(x.name)).map(x=>love(co(x)))];
   return {food:dress('food',fresh([...ok.filter(x=>x.group==='food'),...n.food].map(pic('food')))),cafe:dress('cafe',fresh([...ok.filter(x=>x.group==='cafe'),...n.cafe].map(pic('cafe')))),date:dress('date',[...seen,...DateCourse.fresh(n.G,seen).filter(x=>!dqNo(x)).map(x=>love(co(x)))],T.date)}};

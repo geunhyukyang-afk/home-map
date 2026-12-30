@@ -36,3 +36,10 @@ test('직접 고른 음식은 갈래 이름이 달라도 넓게 알아보고, �
 test('가려진 화면에서는 지도를 맞추지 않고 칸이 보일 때 그린다',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8');A.match(s,/if\(sizeWait\(slot,dMiniMount\)\)return;/);
 });
+// 2026-12-30: 한겨울 코스가 구간마다 14분씩 걷게 나오던 것.
+require('node:test').test('추운 날에는 비슷한 가게 가운데 덜 걷는 쪽을 고른다',()=>{
+ const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),hub={id:'h',name:'은빛호수',group:'date',...at(0,0),co:3};
+ const S=(id,cat,e,n,x)=>({id,name:'집'+id,cat:'음식점 > '+cat,group:'food',...at(e,n),...x}),spots={food:[S('near','일식 > 초밥,롤',150,0,{sit:1}),S('far','일식 > 초밥,롤',620,0,{sit:1})],cafe:[],date:[hub]};
+ const go=cold=>C.build({hub,spots,budget:200000,people:2,start:'18:30',day:6,month:1,cold,pts:{near:70,far:90}}).stops[0].x.id;
+ A.equal(go(false),'far');A.equal(go(true),'near');
+});
