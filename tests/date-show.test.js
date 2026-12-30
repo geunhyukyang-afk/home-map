@@ -23,3 +23,8 @@ test('공연은 적힌 시각에 시작하고, 밥과 이동이 그 앞뒤로 �
 test('화면: 공연 자료의 출처를 적고 포스터는 쓰지 않는다',()=>{
  const s=fs.readFileSync(__dirname+'/../app/priv/core.js','utf8'),i=JSON.parse(fs.readFileSync(__dirname+'/../app/facts/show/index.json','utf8'));A.ok(s.includes('(재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'));A.match(i.source,/kopis/);A.ok(!/poster/.test(fs.readFileSync(__dirname+'/../auto/media/shows.py','utf8')));
 });
+test('공연 자료를 쓰는 조건대로 집계기간, 집계대상, 전체 관객 수와 다를 수 있다는 말을 적는다',()=>{
+ const t=C.tally();for(const w of ['집계기간','집계대상 모든 공연 데이터 전송기관','발권된 분량','전체 관객 수와 차이가 있을 수 있음'])A.ok(t.includes(w),w);
+ const h=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8');
+ A.ok(h.includes("k.x.stage)?DateCourse.tally():''"));A.ok(h.includes('(재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'));
+});
