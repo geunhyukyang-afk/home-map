@@ -5,7 +5,7 @@ import {score} from './rate.js'
 const WAY={blog:'blog?size=15&query=',video:'vclip?size=15&query=',rate:'blog?size=50&query='}
 const KEEP={blog:x=>({title:x.title,text:x.contents,url:x.url,by:x.blogname,img:x.thumbnail}),video:x=>({title:x.title,url:x.url,by:x.author})}
 // Cloudflare의 막는 장치는 실제 서버에서 1분에 60번을 넘겨도 막지 않은 적이 있어(2026-12-27), 서버가 켜져 있는 동안 스스로도 센다. 1분마다 비운다.
-// 여러 가게를 한 번에 묻는 /rates는 가게 수로 따로 센다. 한 곳에서 1분에 240곳까지다. 맛집 화면을 한 번 여는 데 60곳쯤이라, 1분 안에 네 번 열어도 순위가 나온다.
+// 여러 가게를 한 번에 묻는 /rates는 가게 수로만 따로 센다. 사진을 묻는 수와 섞으면 사진이 많은 화면에서 순위가 막힌다(2026-12-30에 겪음). 한 곳에서 1분에 240곳까지다. 맛집 화면을 한 번 여는 데 60곳쯤이라, 1분 안에 네 번 열어도 순위가 나온다.
 const MAX=60,SHOPS=240,MANY=5;let seen=new Map(),since=0
 const over=(ip,n=1,max=MAX)=>{const now=Date.now();if(now-since>=60000){seen=new Map();since=now}const v=(seen.get(ip)||0)+n;seen.set(ip,v);return v>max}
 const bad=q=>q.length<2||q.length>80||!/[가-힣A-Za-z0-9]/.test(q)||/[\u0000-\u001f<>]|https?:/i.test(q)
@@ -23,7 +23,8 @@ export default {
     // 부른 곳 이름은 꾸밀 수 있어, 한 곳에서 하루 횟수를 다 써 버리지 못하게 1분 횟수를 막는다. 주소는 세는 데만 쓰고 남기지 않는다.
     // 한 곳이 막히면 429, 하루 횟수가 끝나면 503으로 나눠 앱이 쉬는 시간을 다르게 한다.
     const ip=request.headers.get('cf-connecting-ip')||'?'
-    if(over(ip)||way==='rates'&&over(ip+' 가게',Q.length,SHOPS)||(env.LIMIT&&!(await env.LIMIT.limit({key:ip})).success))return new Response(null,{status:429,headers})
+    const key=way==='rates'?ip+' 가게':ip
+    if((way==='rates'?over(key,Q.length,SHOPS):over(key))||(env.LIMIT&&!(await env.LIMIT.limit({key})).success))return new Response(null,{status:429,headers})
     try{
       // 가게 다섯 곳까지 한꺼번에 센다. 한 곳이 안 되면 그 자리만 null이다. 하루 횟수가 끝났으면 모두 503이다.
       if(way==='rates'){
