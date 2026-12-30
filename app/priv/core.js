@@ -3153,7 +3153,7 @@ document.addEventListener('click',e=>{
   const have=fillVs();
   if(have.length<2){toast('비교할 집을 불러오지 못했어요. 찜 화면에서 두 곳을 골라 주세요.');return}
   store.set('hc-path',{...pathSaw(),cmp:Date.now()});
-  toApt();AVW='rank';RK='vs';store.set('hc-avw',AVW);store.set('hc-rk',RK);render();scrollTo(0,0)
+  toApt();AVW='rank';RK='vs';store.set('hc-avw',AVW);store.set('hc-rk',RK);NAVR++;try{render()}finally{NAVR--}scrollTo(0,0)
  }else if(k==='visit'||k==='course'){
   // 고른 집을 맨 앞에 두고, 비교하던 집을 이어서 임장 순서에 넣는다.
   window.X_rtPre?.();
@@ -5328,7 +5328,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.907';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.908';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -16280,6 +16280,8 @@ document.addEventListener('click',e=>{
  shareText('이 두 집 어때? 볼까, 뺄까 골라 줘.\n'+A.map(a=>'· '+a.n+' (전용 '+a.ar+'㎡)').join('\n')+'\n'+url)
 });
 let VSALL=false;document.addEventListener('click',e=>{if(!e.target.closest?.('[data-vsall]'))return;VSALL=!VSALL;renderApt();document.querySelector('[data-vsall]')?.focus({preventScroll:true})});
+// 늦게 온 전세와 단지 정보를 채워 다시 그린다. 내 조건은 그대로라 집 셈은 하던 것을 쓴다.
+const vsAgain=()=>{if(tab!=='apt'||AVW!=='rank'||RK!=='vs')return;MERGED++;try{renderApt()}finally{MERGED--}};
 function vsView(L){
   const ids=VSL.filter(id=>APT.some(a=>a.id===id));
   const selected=ids.map(id=>APT.find(a=>a.id===id)),picked=selected.map(vsPick);
@@ -16298,9 +16300,9 @@ function vsView(L){
   const rentWait=A.filter(a=>!vsRent.has(a.id));
   if(rentWait.length)Promise.all(rentWait.map(a=>rentFile(rentHead(a)+a.sg).then(d=>{
    const x=d?.d[rentRef(a)]?.find(x=>Math.abs(x[0]-a.ar)<.02)?.[1].filter(x=>!x[3]).at(-1);
-   vsRent.set(a.id,x?kr(x[2])+' · '+x[0]:d?'최근 6개월 신고 없음':'확인 안 됨')}).catch(()=>vsRent.set(a.id,'확인 안 됨')))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='vs')renderApt()});
+   vsRent.set(a.id,x?kr(x[2])+' · '+x[0]:d?'최근 6개월 신고 없음':'확인 안 됨')}).catch(()=>vsRent.set(a.id,'확인 안 됨')))).then(vsAgain);
   const lack=A.filter(a=>!factDone.has(factKey(a)));
-  if(lack.length)Promise.all(lack.map(a=>loadFacts(a).then(f=>{factDone.set(factKey(a),f)}))).then(()=>{if(tab==='apt'&&AVW==='rank'&&RK==='vs')renderApt()}).catch(()=>{});
+  if(lack.length)Promise.all(lack.map(a=>loadFacts(a).then(f=>{factDone.set(factKey(a),f)}))).then(vsAgain).catch(()=>{});
   if(A.length>1&&!pathSaw().cmp)store.set('hc-path',{...pathSaw(),cmp:Date.now()});
   // 계산에 쓴 값이 모두 최근 실거래와 같으면 같은 줄을 두 번 보이지 않는다.
   const same=A.every(a=>{const h=hist.get(a);return !typedP(a)&&h.high&&calc(a).startsWith(kr(h.high)+' ')&&String(h.label).startsWith(kr(h.high))});
@@ -16394,7 +16396,8 @@ function supView(){const M=NW.mk||{},U=M.uns;
 const backBar=(go,t)=>'<button type="button" class="cleanBack'+(t?' ttl':'')+'" '+go+(t?' aria-label="뒤로, 지금 화면은 '+t+'"':'')+'>‹　'+(t?'<b>'+t+'</b>':'뒤로')+'</button>';
 const backName=v=>v==='route'?'찜한 집 방문 순서':v==='guide'?'계약 체크리스트':v==='rank'?RK==='vs'?'찜한 집 비교':RK==='low'?'싸게 팔린 집':RK==='report'?'동네 리포트':['deal','up','dn'].includes(RK)?'실거래 순위':'':'';
 function rkView(L){
-  const ds=t=>String(t[0]),R0=L.map(({a,c})=>{const T=trS(a),l=T[T.length-1],pv=T[T.length-2],d=l&&pv&&l[0]!==pv[0]&&T.at(-3)?.[0]!==pv[0]?l[2]-pv[2]:null,pk=a.hi3?a.hi3[0]:T.length?Math.max(...T.map(t=>t[2])):null;return{a,c,l,pv,d,pc:d!=null?Math.round(d/pv[2]*100):null,n:trIn(a).length,h:hearts(a.id).length*3+talkOf(a.id).length,pk,pg:pk&&l?Math.round((l[2]-pk)/pk*100):null}});
+  // 단지마다 거래를 훑는 셈은 그것을 쓰는 순위에서만 한다.
+  const ds=t=>String(t[0]),R0=(!['peak','vol','new','hot'].includes(RK)?[]:L).map(({a,c})=>{const T=trS(a),l=T[T.length-1],pv=T[T.length-2],d=l&&pv&&l[0]!==pv[0]&&T.at(-3)?.[0]!==pv[0]?l[2]-pv[2]:null,pk=a.hi3?a.hi3[0]:T.length?Math.max(...T.map(t=>t[2])):null;return{a,c,l,pv,d,pc:d!=null?Math.round(d/pv[2]*100):null,n:trIn(a).length,h:hearts(a.id).length*3+talkOf(a.id).length,pk,pg:pk&&l?Math.round((l[2]-pk)/pk*100):null}});
   const M={up:[x=>x.d>0,(p,q)=>q.d-p.d],dn:[x=>x.d<0,(p,q)=>p.d-q.d],peak:[x=>x.pk&&x.l,(p,q)=>p.pg-q.pg],vol:[x=>x.n>0,(p,q)=>q.n-p.n],new:[x=>x.l,(p,q)=>ym(q.l[0])-ym(p.l[0])],hot:[x=>x.h>0,(p,q)=>q.h-p.h]};
   const k=RKT.some(t=>t[0]===RK)?RK:'vs',up=R0.filter(x=>x.d>0).length,dn=R0.filter(x=>x.d<0).length,tt=RKT.find(t=>t[0]===k);
   const grid=`<div class="ig">${RKT.map(([kk,ic,t])=>kk==='reg'?`<a class="igi" href="https://www.iros.go.kr/" target="_blank" rel="noopener"><span>${ic}</span>${t}</a>`:`<button class="igi" data-rk="${kk}" aria-pressed="${kk===k}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
