@@ -1293,6 +1293,17 @@ window.alert=m=>{
     back:'M15 4 7 12l8 8',out:'M11 4H4v16h7M10 12h11m-5-5 5 5-5 5',
     bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0',
     help:'M3 4h18v13H10l-6 4V4M8 10h.1m4 0h.1m4 0h.1',
+    flag:'M5 21V4M5 5h13l-3 4 3 4H5',
+    mid:'M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 12h2m4 0h2M12 9.500v5',
+    gift:'M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6C9 6 7 5 7 3.500 9 2 11 3 12 6c1-3 3-4 5-2.500C17 5 15 6 12 6',
+    walk:'M6 20a2 2 0 1 0 .1 0M18 4a2 2 0 1 0 .1 0M8 21h8a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7',
+    check:'M5 4h14v17H5zM9 2.500h6v3H9zM8.500 13l2.500 2.500 4.500-5',
+    won:'M12 3a9 9 0 1 0 .1 0M7.500 9l2 6 2.500-6 2.500 6 2-6M7 12h10',
+    tax:'M5 3h14v18l-2.500-2-2.250 2L12 19l-2.250 2-2.250-2L5 21zM9 14l6-6M9.500 8.500h.1M14.500 13.500h.1',
+    rank:'M4 21v-6h4v6zM10 21V9h4v12zM16 21V4h4v17z',
+    key:'M8 11a4 4 0 1 0 .1 0M11 12l9-9M16 7l3 3',
+    clock:'M12 3a9 9 0 1 0 .1 0M12 7v5l3 2',
+    link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
     book:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
     box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M8 5l9 4',
     shield:'M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6ZM9 12l2 2 4-4'
@@ -1320,7 +1331,7 @@ window.alert=m=>{
     const edit=n=>{back();window.X_fdEnv.browseTrail.editFrom(()=>settings());window.editMyHome(n)};
     if(GUEST){
       const row=(id,key,t)=>'<button type="button" class="mineRow" id="'+id+'">'+ico(key)+t+'</button>';
-      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>입력한 내용은 이 휴대전화에만 저장돼요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details><div class="farEnd"><button type="button" id="guestWipe">입력한 내용 모두 삭제</button></div></section>');
+      gate('<section id="myAccount" class="minePage"><header><button aria-label="돌아가기" id="accountBack">'+ico('back')+'</button><h2>내 정보 관리</h2></header><div class="guestLine"><p>지금은 이 휴대전화에만 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.</p><button type="button" id="guestIn">로그인하기</button></div><h3>나의 맞춤 정보</h3>'+row('editInfo','person','소득·자산 정보 관리')+row('editCommute','case','직장·거주 정보 관리')+'<h3>이 휴대전화</h3><div id="myData">'+(window.X_bkHTML?.()||'')+'<div id="x-my"></div></div>'+'<details class="version"><summary>앱 정보</summary><p>가보니(옛 이름 우리터) · '+(window.hcBuild||'')+'</p></details><div class="farEnd"><button type="button" id="guestWipe">입력한 내용 모두 삭제</button></div></section>');
       window.X_myDraw?.();window.hcGateBack=$i('accountBack').onclick=back;$i('guestIn').onclick=()=>{askLogin('로그인하면 다른 폰에서도<br>찜과 기록이 그대로');window.hcGateBack=()=>settings(back)};
       $i('editInfo').onclick=()=>edit(0);$i('editCommute').onclick=()=>edit(1);
       $i('guestWipe').onclick=async()=>{if(!await window.X_ask('입력한 내용을 모두 지울까요?\n찜, 소득과 모은 돈, 방문 기록이 이 휴대전화에서 지워지고 되돌릴 수 없어요.','모두 삭제'))return;localStorage.removeItem(GKEY);retireSession(true)};
@@ -2212,7 +2223,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.912.c30e4e02f8f7';
+  const installed='v105.913.0f3868c1c808';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

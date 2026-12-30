@@ -6,11 +6,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.912 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.913 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.912\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.913\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.912'"));
+  A.ok(html.includes("const BUILD='v105.913'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {
@@ -73,7 +73,7 @@ test('바로 볼 집: 가운데 동네에서 가까운 순으로 줄세우고, �
   A.ok(why.includes('aCm(a,w)') && why.includes('hRefLabel(R)') && why.includes('stnOf(a)'), '통근 시간·기준 동네 거리·역 거리 같은 확인된 사실만 이유로 쓴다');
   A.ok(why.includes('직선 약'), '직선거리라고 밝힌다');
   A.ok(cut('function rowLine(a,v=needIn(a)){','let rowName=').includes('hRide(a)'), '두 직장까지 걸리는 시간은 카드에 짧게 남긴다');
-  const ri = html.indexOf('<h2 class="recHead">바로 볼 집</h2>');
+  const ri = html.indexOf('<h2 class="recHead">예산에 맞는 집</h2>');
   A.ok(ri > 0 && html.slice(ri, ri + 120).includes('hRecOrder()'), '바로 볼 집 옆에 정렬 기준을 적는다');
   const order = cut('function hRecOrder(){', '// 카드마다 한 줄 이유');
   A.ok(order.includes('data-hhow') && order.includes('에서 직선으로 가까운 순') && order.includes('국토교통부') && order.includes('세금, 복비'), '정렬과 값의 기준은 물음표를 누르면 보인다');

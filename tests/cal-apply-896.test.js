@@ -15,5 +15,5 @@ test('사는 곳을 모르면 지역 이름과 함께 모두 넣고, 관심 없�
 test('지역 자료는 한 번만 받아 다시 그리고, 공고가 새로 오면 캘린더도 다시 그린다',()=>{A.ok(s.includes("if(!NAT&&tab==='cal'&&!CALNAT){CALNAT=true;natInit()"));A.ok(s.includes("else if(tab==='cal')renderCal()\n}\nsetTimeout(applyMore"))});
 test('다가오는 청약은 월말에도 다음 달까지 보고, 예산에 맞는 것이 없으면 근처 일정을 바로 보인다',()=>{
  const f=vm.runInNewContext(cut('const monthAll=','function monthHTML(){')+';n=>{MONTHAT=n;return [...monthAll()]}',{MONTHAT:0,monthKey:n=>n,monthEvents:n=>['달'+n]});
- A.deepEqual([...f(0)],['달0','달1']);A.deepEqual([...f(2)],['달2']);A.ok(s.includes("'<p>예산에 맞는 일정은 아직 없어요</p>'+mcDays(over)")&&s.includes("ok===false?['예산 넘음','']"));
+ A.deepEqual([...f(0)],['달0','달1']);A.deepEqual([...f(2)],['달2']);A.ok(s.includes("'<p>예산에 맞는 일정은 아직 없어서, 예산을 넘는 일정을 보여 드려요</p>'+mcDays(over)")&&s.includes("ok===false?['예산 넘음','']"));
 });

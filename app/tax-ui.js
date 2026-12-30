@@ -141,8 +141,8 @@ const soon=k=>`<details class="soon"><summary>이사하느라 잠시 두 채인�
 const FORM={
   acquire:()=>money('price','집값')+(V.mine?`<button type="button" class="taxMine" data-mine hidden>내 예산 ${words(V.mine)}으로 계산하기</button>`:'')+count('area','전용면적','㎡','예 84')+pick('homes','이 집을 사면 몇 채가 되나요?',[[1,'한 채'],[2,'두 채'],[3,'세 채'],[4,'네 채 이상']])+soon('buy')+`<div data-if="one">${tick('first','집을 산 적이 없어요 (생애최초, 부부는 둘 다)')}<div data-if="first">${tick('wide','인구감소지역 집이거나, 전용 60㎡ 이하 빌라예요 (6억, 수도권 밖은 3억 이하)')}</div></div><div data-if="many">${tick('adj','조정대상지역이에요')}</div>`,
   holding:()=>'<div class="pubs" hidden></div>'+money('pub','공시가격','예 3.5')+'<a class="find" href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 찾아보기 ›</a>'+(window.X_q?.('pub')||'')+name()+`<div data-if="old" class="two">${count('age','집주인 나이','세')}${count('years','가진 햇수','년')}</div>`,
-  transfer:()=>money('buy','산 가격')+money('sell','팔 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
-  net:()=>money('sell','팔 가격')+money('loan','남은 대출','없으면 비움','세입자가 있으면 돌려줄 보증금도 더해 주세요')+money('buy','산 가격')+`<div class="two mon">${month('from','산 때')}${month('to','팔 때')}</div><div class="two">${count('live','직접 산 햇수','년')}<div>${money('cost','든 비용','선택')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
+  transfer:()=>money('buy','산 가격')+money('sell','팔 가격')+`<div class="two mon">${month('from','산 달')}${month('to','파는 달')}</div><div class="two">${count('live','그 집에 살았던 햇수','년')}<div>${money('cost','세금, 복비, 수리비','없으면 비움')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
+  net:()=>money('sell','팔 가격')+money('loan','남은 대출','없으면 비움','세입자가 있으면 돌려줄 보증금도 더해 주세요')+money('buy','산 가격')+`<div class="two mon">${month('from','산 달')}${month('to','파는 달')}</div><div class="two">${count('live','그 집에 살았던 햇수','년')}<div>${money('cost','세금, 복비, 수리비','없으면 비움')}</div></div>`+name()+tick('adjBuy','살 때 조정대상지역이었어요')+soon('sell'),
   gift:()=>money('amount','받을 돈','예 1.5')+pick('giver','누가 주나요?',[['parent','부모'],['grand','조부모'],['spouse','배우자'],['kin','다른 친척']])+`<div data-if="line">${tick('wed','혼인 전후 2년 또는 출산 후 2년 안이에요')}</div>`+money('prior','10년 안에 같은 분께 받은 돈','없으면 비움')+`<div data-if="prior">${money('priorTax','그때 산출세액','예 0.05','신고서에 나온 산출세액이에요')}</div>`,
   inherit:()=>money('estate','빚을 뺀 전체 재산','예 12')+money('finance','그 가운데 예금과 주식','없으면 비움')+tick('spouse','돌아가신 분의 배우자가 있어요')+count('kids','자녀 수','명')
 };
@@ -177,7 +177,7 @@ const CALC={
     if(!V.from||!V.to)return {why:'산 때와 팔 때를 골라 주세요'};
     const r=T.transfer({buy:V.buy,sell:V.sell,cost:V.cost,from:V.from,to:V.to,live:V.live||0,adjBuy:V.adjBuy,owners:V.owners});
     if(!r.ok)return r;
-    const base=(V.to>='2027'?'2027년부터는 새로 공포된 법으로 계산했고 홈택스와는 아직 비교하지 못했어요. ':'')+(V.live?'':'직접 산 햇수를 입력하면 더 정확해요. ')+'집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 계산이 달라요.';
+    const base=(V.to>='2027'?'2027년부터는 새로 공포된 법으로 계산했고 홈택스와는 아직 비교하지 못했어요. ':'')+(V.live?'':'그 집에 살았던 햇수를 입력하면 더 정확해요. ')+'집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 계산이 달라요.';
     if(r.free==='loss')return show('팔 때 내는 세금','0원','남은 이익이 없어 세금이 없어요','',base);
     if(r.free==='one')return show('팔 때 내는 세금','0원',`${r.hold}년 갖고 12억 이하에 팔아 세금이 없어요`,line('남은 이익',r.gain),base);
     return show('팔 때 내는 세금',won(r.sum),r.exempt?'12억을 넘는 몫에만 매겨요':r.hold<2?'2년을 못 채워 높은 세율이에요':'비과세 조건을 못 채웠어요',
@@ -194,7 +194,7 @@ const CALC={
     V.left=left>=0?Math.floor(left/T.MAN):null;
     return show('집을 팔면 남는 돈',left<0?`${words(-left)} 부족해요`:words(V.left*T.MAN),left<0?'팔 가격으로 대출과 비용을 다 갚지 못해요':r.sum?'':'양도세는 없어요',
       line('팔 가격',V.sell)+line('남은 대출',V.loan,1)+line('복비 (부가세 포함)',fee,1)+line('양도세',r.sum,1),
-      '대출받은 지 3년 안이면 중도상환수수료를 낼 수 있어요. '+(V.live?'':'직접 산 햇수를 입력하면 더 정확해요. ')+'복비는 법으로 정한 가장 큰 금액이에요. 집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 세금이 달라요.');
+      '대출받은 지 3년 안이면 중도상환수수료를 낼 수 있어요. '+(V.live?'':'그 집에 살았던 햇수를 입력하면 더 정확해요. ')+'복비는 법으로 정한 가장 큰 금액이에요. 집 한 채 기준이에요. 두 채 이상이거나 물려받은 집은 세금이 달라요.');
   },
   gift(){
     const r=T.gift({amount:V.amount,from:V.giver,extra:V.wed?T.EOK:0,prior:V.prior,priorTax:V.priorTax});

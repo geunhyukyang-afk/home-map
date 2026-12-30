@@ -15,7 +15,7 @@ test('마이, 계획, 계산기에서만 켜진다',()=>{
   for(const tab of ['us','plan','calc'])A.equal(run({tab}).big,'us');const a=run({tab:'apt'});A.equal(a.big,'');A.equal(a.t,undefined);
 });
 test('있던 단추는 모두 그대로 있다: 내 정보, 함께 쓰기, 기념일, 찜, 저장 폴더, 바로 가기, 계획, 계산기',()=>{
-  const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');for(const k of ['myStat()','myFaces(pn)','myMine()','ourDates.mine()','myQuick','data-hub="setting"','data-mnu="cplm"','data-ancard','data-dates','myLoves()','mySv()','data-svs',"['date','계획','plan']","['calc','계산기','calc']"])A.ok(hub.includes(k),k);
+  const hub=cut('function hub(){','// 접속·돈 보이기와 기념일은');for(const k of ['myStat()','myFaces(pn)','myMine()','ourDates.mine()','myQuick','data-hub="setting"','data-mnu="cplm"','data-ancard','data-dates','myLoves()','mySv()','data-svs',"['won','매달 남는 돈','plan']","['calc','대출 계산','calc']"])A.ok(hub.includes(k),k);
   A.ok(css.includes('body[data-big="us"] #mnlogin:not([hidden]){display:block!important}'));
 });
 test('사진은 열여덟 장씩 이어 붙이고, 끝나면 더 보기가 사라진다',()=>{

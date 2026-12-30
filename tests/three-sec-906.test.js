@@ -15,7 +15,7 @@ test('직거래는 다른 거래가 넉넉하면 뺀다',()=>{
 });
 test('안쪽 화면의 뒤로 줄에는 그 화면의 이름이 있다',()=>{
  const f=(v,rk)=>new Function('RK',line('const backName=')+'return backName')(rk)(v);
- A.equal(f('route'),'찜한 집 방문 순서');A.equal(f('guide'),'계약 체크리스트');A.equal(f('rank','vs'),'찜한 집 비교');A.equal(f('rank','deal'),'실거래 순위');A.equal(f('rank','report'),'동네 리포트');A.equal(f('rank','mood'),'');
+ A.equal(f('route'),'찜한 집 방문 순서');A.equal(f('guide'),'계약 체크리스트');A.equal(f('rank','vs'),'찜한 집 비교');A.equal(f('rank','deal'),'실거래 보기');A.equal(f('rank','report'),'실거래 보기');A.equal(f('rank','mood'),'');
 });
 test('메뉴의 지도와 캘린더는 있는 단추로 이어진다',()=>{
  const html=fs.readFileSync(__dirname+'/../app/index.html','utf8');
