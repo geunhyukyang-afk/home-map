@@ -1,4 +1,4 @@
-const V='v105.929.5a8171e2fa41';
+const V='v105.930.57d672509d88';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','core.js','priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js','faq.js','open-feed.js','big.css','style.css','pick-share.js','my-spot.js','shop-info.js','shop-base.js','carry.js','perks.js','keep.js','keep-ui.js','draft-keep.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','map-more.js','arrive.js','sheet.js','record-hub.js','share-in.js','list-in.js','date-media.js','date-budget.js','date-course.js','date-promise.js','date-track.js','grade.js','shop-photos.js','shop-rate.js','weather-food.js','trend.js','meal.js','taste.js','anniv-card.js','two-home.js','live.js','benefits.js','news.js','card-fit.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',
@@ -40,3 +40,8 @@ self.addEventListener('fetch',e=>{
  }catch{ return await c.match(q)||Response.error() }
  })())
 })
+// 휴대전화 알림: 앱이 닫혀 있어도 뜬다. 누르면 열려 있던 앱으로 가고, 없으면 새로 연다.
+self.addEventListener('push',e=>{let n={};try{n=e.data.json()}catch{}
+ e.waitUntil((async()=>{await self.registration.showNotification(String(n.t||'가보니'),{body:String(n.b||''),icon:'icons/icon-192-brand-v67.png',badge:'icons/icon-192-brand-v67.png',lang:'ko',tag:String(n.k||'gaboni')});
+  for(const c of await self.clients.matchAll({type:'window'}))c.postMessage({push:Date.now()})})())});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const w=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>c.url.startsWith(scope));return w?w.focus():self.clients.openWindow(scope)})())});

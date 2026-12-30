@@ -4398,7 +4398,7 @@ function showAll(){
  const part=(title,items)=>'<h3>'+title+'</h3>'+items.filter(x=>x&&!menuOff(x[2])).map(([ic,t,id,d])=>'<button type="button" class="mineRow" '+(id==='lease'?'data-lease':id==='tax'?'data-tax="{}"':id==='rent'?'data-rentgo="find"':id==='deed'?'data-deed="{}"':id==='words'?'data-words':'data-hub="'+id+'"')+'>'+hubIcon(ic)+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></button>').join('');
  // 머리의 메뉴에 있던 것(내 사진, 함께 볼 사람, 내 정보, 관리자)도 여기 한곳에 모은다. 누르면 원래 단추를 대신 누른다.
  menuFit();const M=[...$('mnu').querySelectorAll('button')].filter(b=>b.id&&!b.hidden&&b.style.display!=='none'),ICO={brandEdit:'person',cplm:'link',accountSettings:'gear'},MNM={brandEdit:'우리 이름과 사진 바꾸기',cplm:'둘이 함께 쓰기',accountSettings:'내 정보 관리'},MND={accountSettings:'소득, 직장, 계정'},mnuName=b=>{const t=(b.querySelector('span')||b).textContent.trim();return /[가-힣]/.test(t)?t:b.getAttribute('aria-label')||b.textContent.replace(/^[^가-힣]+/,'').trim()},mineAll=M.length?'<h3>내 정보</h3>'+M.filter(b=>/[가-힣]/.test(mnuName(b))).map(b=>'<button type="button" class="mineRow" data-mnu="'+b.id+'">'+hubIcon(ICO[b.id]||'grid')+'<span><b>'+esc(MNM[b.id]||mnuName(b))+'</b>'+(MND[b.id]?'<small>'+MND[b.id]+'</small>':'')+'</span></button>').join(''):'';
- mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">메뉴</h2></header>'+($('nbell').hidden?'':'<button type="button" class="mineRow" data-mnbell>'+NBICON+'<span><b>알림</b>'+(NBN?'<small>새 소식 '+NBN+'개</small>':'')+'</span></button>')+mineAll+
+ mine.innerHTML='<header><button aria-label="뒤로" data-hub="back">'+hubIcon('back')+'</button><h2 id="menuTitle">메뉴</h2></header>'+($('nbell').hidden?'':'<button type="button" class="mineRow" data-mnbell>'+NBICON+'<span><b>알림</b>'+(NBN?'<small>새 소식 '+NBN+'개</small>':'')+'</span></button>')+(PSTOP&&db&&me?'<button type="button" class="mineRow" data-pushtry>'+NBICON+'<span><b>휴대전화 알림 시험</b><small>이 휴대전화로 한 번 보내요</small></span></button>':'')+mineAll+
  part('데이트',[['flag','하루 코스 보기','day'],['mid',pairOn()?'둘이 만날 중간 동네':'중간 동네 찾기','mid'],['route','지도에서 맛집 찾기','near'],['heart','찜한 곳','loves'],['date','캘린더','calendar']])+
  part('돈',[['calc','대출 계산','calc'],['won','집을 산 뒤 매달 남는 돈','plan'],window.openTax?['tax','부동산 세금 계산','tax']:null,['gift','받을 수 있는 혜택','ben']])+
  part('집',[pickedIds().length>1?['grid','찜한 집 비교','vs']:null,['rank','실거래 순위와 동네 리포트','deal'],['walk','찜한 집 방문 순서','route'],window.openRent?['key','전세와 월세 구하기','rent']:null])+
@@ -4512,6 +4512,16 @@ const wordsRow=()=>window.X_terms?'<div class="myl"><button type="button" class=
 const setOpen=()=>OPEN.has('my-set')||SETIN.some(k=>OPEN.has(k));
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-setmore]');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';on?OPEN.add('my-set'):(OPEN.delete('my-set'),SETIN.forEach(k=>OPEN.delete(k)));b.setAttribute('aria-expanded',String(on));b.closest('.setList').classList.toggle('shut',!on)});
 const setHTML=()=>'<section class="setList'+(setOpen()?'':' shut')+'"><button type="button" class="setMore" data-setmore aria-expanded="'+setOpen()+'"><span><b>계정과 도움말</b><small>계정, 용어 모음, 자주 묻는 질문과 문의</small></span><i aria-hidden="true"></i></button>'+wordsRow()+'<div class="myl"><button type="button" class="myr" data-hub="setting">'+hubIcon('gear')+'<span>'+(window.hcGuest?.()?'내 정보 관리':'계정과 동의 내역')+'</span><b class="mGo" aria-hidden="true"></b></button>'+(trk()?.my(hubIcon('route'))||'')+'</div>'+helpHTML()+(PRO?.own?'':ownHTML())+'</section>'+(db&&me&&!window.hcGuest?.()?'<button type="button" class="myOut" data-signout>로그아웃</button>':'')+newsHTML();
+// 휴대전화 알림 시험(push.js). 대표 관리자의 메뉴에만 보이고, 누른 휴대전화로 한 번만 보낸다. 다른 회원에게 여는 것은 따로 정한다.
+let PSTOP=false,pushFile=null;
+document.addEventListener('click',async e=>{
+ if(!e.target.closest?.('[data-pushtry]')||document.querySelector('.pushD'))return;const uid=me,d=fpSheet('휴대전화 알림 시험','');d.classList.add('pushD');
+ const show=(t,s,end)=>{if(d.isConnected)d.querySelector('.fpSh').innerHTML='<h2>'+esc(t)+'</h2>'+(s?'<p role="status">'+esc(s)+'</p>':'')+(end?'<button type="button" class="btn" style="width:100%">닫기</button>':'')};
+ try{
+  await (pushFile??=new Promise((ok,no)=>{const f=document.createElement('script');f.src='push.js';f.onload=ok;f.onerror=()=>{pushFile=null;f.remove();no()};document.head.append(f)}));
+  await PushTry.run(()=>{const u=firebase.auth().currentUser;if(!u||u.uid!==uid||me!==uid)throw Error('stale');return u.getIdToken()},show)
+ }catch{show('알림을 준비하지 못했어요','인터넷 연결을 확인하고 다시 눌러 주세요.',true)}
+});
 window.X_bkHTML=()=>bkHTML();
 const mySet=()=>'';
 function renderUs(){
@@ -5336,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.929';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.930';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -21081,7 +21091,7 @@ render();navSize();
     user=await window.claude?.use?.('user');
     if(!db){DBI=true;render();return}
     setTimeout(()=>{DBI=true;stGo()},1800);
-    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}try{trkWho(!window.hcGuest?.()&&await user.can('top')===true)}catch{}stGo();setTimeout(()=>{try{gdPull()}catch{}},0)}
+    if(user){try{isAdmin=(user.isOwner?await user.isOwner():await user.can('admin'))===true;admBtn()}catch{}try{me=await user.id()}catch{}try{if(await user.can('data.write')===false)canWrite=false}catch{}try{trkWho(!window.hcGuest?.()&&await user.can('top')===true)}catch{}try{PSTOP=!window.hcGuest?.()&&await user.can('top')===true}catch{}stGo();setTimeout(()=>{try{gdPull()}catch{}},0)}
     myBasics.watch();ourDates.watch();
     db.collection('marks').onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata?.hasPendingWrites)return;s=window.hcSafeSnap(s);
  const lastSource=heartSource;

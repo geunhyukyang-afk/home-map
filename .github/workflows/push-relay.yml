@@ -1,0 +1,57 @@
+name: 휴대전화 알림 서버 올리기
+on:
+  push:
+    branches: [main]
+    paths: ['worker/push/**','.github/workflows/push-relay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: push-relay
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: node --test worker/push/push.test.mjs
+      - name: 올리고 물어보기
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo '::notice::열쇠가 아직 없어 건너뜀'; exit 0; fi
+          CF=https://api.cloudflare.com/client/v4
+          cf() { curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          # 붙일 때 딸려 온 빈칸과 줄바꿈은 뗀다. 열쇠 값은 어디에도 적지 않는다.
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); export CLOUDFLARE_API_TOKEN; echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          A=$(cf "$CF/accounts"); CLOUDFLARE_ACCOUNT_ID=$(jq -r '.result[0].id // empty' <<<"$A"); export CLOUDFLARE_ACCOUNT_ID
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "계정 목록: $(jq -c '[.success,(.result|length),[.errors[]?.code]]' <<<"$A")"
+            echo "열쇠 확인: $(cf "$CF/user/tokens/verify" | jq -c '[.success,.result.status,[.errors[]?.code]]')"
+            echo '::error::Cloudflare 열쇠로 계정을 찾지 못함'; exit 1
+          fi
+          SUB=$(cf "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            SUB=$(cf -X PUT "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -d "{\"subdomain\":\"couple-$(openssl rand -hex 4)\"}" | jq -r '.result.subdomain // empty')
+            [ -n "$SUB" ] || { echo '::error::Cloudflare 주소를 만들지 못함. 이메일 인증을 마쳤는지 확인'; exit 1; }
+          fi
+          # 보내는 사람 표시 열쇠는 처음 한 번만 만든다. 바뀌면 받던 휴대전화가 모두 끊긴다. 있는지 확실하지 않으면 멈춘다.
+          S=$(cf -w '\n%{http_code}' "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/gaboni-push/secrets"); CODE=$(tail -n1 <<<"$S"); HAS=$(sed '$d' <<<"$S" | jq -r '[.result[]?.name]|index("VAPID_KEY")!=null' 2>/dev/null || echo false)
+          umask 077; F=$(mktemp); trap 'rm -f "$F"' EXIT; ARGS=()
+          if [ "$HAS" = true ]; then echo '열쇠: 있던 것을 그대로 씀'
+          elif [ "$CODE" = 404 ] || [ "$CODE" = 200 ]; then
+            node -e 'crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]).then(k=>crypto.subtle.exportKey("jwk",k.privateKey)).then(({x,y,d})=>process.stdout.write(JSON.stringify({VAPID_KEY:JSON.stringify({x,y,d})})))' > "$F"
+            ARGS=(--secrets-file "$F"); echo '열쇠: 처음 만듦'
+          else echo "::error::열쇠가 있는지 알 수 없음 ($CODE)"; exit 1; fi
+          (cd worker/push && npx -y wrangler@4.176.2 deploy "${ARGS[@]}")
+          URL="https://gaboni-push.$SUB.workers.dev"; O='Origin: https://geunhyukyang-afk.github.io'
+          for i in $(seq 12); do
+            CODE=$(curl -sS -m 20 -o /tmp/a.json -w '%{http_code}' "$URL/key" -H "$O" || true); [ "$CODE" = 200 ] && break; sleep 10
+          done
+          echo "공개 열쇠 $CODE 길이 $(jq -r '.key|length' /tmp/a.json)"; [ "$CODE" = 200 ] || { echo '::error::알림 서버가 답하지 않음'; exit 1; }
+          # 로그인하지 않은 사람은 보낼 수 없는지 확인한다.
+          CODE=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X POST "$URL/test" -H "$O" -H 'Content-Type: application/json' -d '{}'); echo "로그인 없이 $CODE"; [ "$CODE" = 401 ] || { echo '::error::문이 열려 있음'; exit 1; }
+          echo "공개돼도 되는 주소: $URL"
