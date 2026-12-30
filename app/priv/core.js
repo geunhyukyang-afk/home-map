@@ -5354,7 +5354,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.956';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.957';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13760,7 +13760,7 @@ function usForm(){
  const pick='<input id="usFile" type="file" accept="image/*" multiple aria-label="사진 고르기"'+dis+'>';
  const photo=hasPics?'<div class="usG'+(seq.length<2?' solo':'')+'" id="usG">'+seq.slice(0,cut).map(tile).join('')+
    (cut<seq.length?'<button type="button" class="usMoreP" data-us-all style="order:9998">'+(seq.length-cut)+'장 더 보기</button>':'')+'<label class="usAdd" style="order:9999">'+pick+'<b aria-hidden="true">+</b><small>사진 추가</small></label></div>'+(usHint1()?'<p class="usHint">누르면 다듬고'+(seq.length>1?', 길게 끌면 순서를 바꿔요':' 자를 수 있어요')+'</p>':'')
-  :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진</b></label>';
+  :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진 올리기</b></label>';
  const exOn=d.ex==null?false:d.ex;
  const tagLk=d.lk?'<div class="usTag"><b>'+esc(rhLinkName(rhLink(d)))+'</b>'+x('lk')+'</div>':'';
  const tags=(d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
@@ -14547,12 +14547,12 @@ const R=[...(keep||[])],over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],r
  // 번호가 붙은 곳의 번호는 다른 이름표가 가리지 않게 자리를 먼저 맡아 둔다.
  const hold=P.map(q=>q&&q.big?ring(q,11):null),hit=(a,i)=>R.some(b=>over(a,b))||hold.some((b,k)=>b&&k!==i&&over(a,b));
  return P.map((q,i)=>{
-  if(!q)return null;const up=q.y-40>=top,dx=Math.max(8-(q.x-q.w/2),Math.min(0,W-8-(q.x+q.w/2)));
+  if(!q)return null;const hh=40+(q.h||0),up=q.y-hh>=top,dx=Math.max(8-(q.x-q.w/2),Math.min(0,W-8-(q.x+q.w/2)));
   // 위에 자리가 없으면 아래에 단다.
   // 가운데가 막히면 옆으로 비켜 단다. 첫째 곳의 이름표도 다른 번호를 덮지 않는다.
-  const far=q.w/2-14;if(!q.only)for(const sx of q.must?[dx]:[dx,far,-far])for(const low of up?[false,true]:[true]){const l=q.x-q.w/2+sx,t=[l,low?q.y-7:q.y-40,l+q.w,low?q.y+40:q.y+7];if(Math.abs(sx)>q.w/2-12||sx!==dx&&(l<8||l+q.w>W-8))continue;if(q.must||!hit(t,i)){R.push(t);hold[i]=null;return {m:'tg',low,dx:sx}}}
+  const far=q.w/2-14;if(!q.only)for(const sx of q.must?[dx]:[dx,far,-far])for(const low of up?[false,true]:[true]){const l=q.x-q.w/2+sx,t=[l,low?q.y-7:q.y-hh,l+q.w,low?q.y+hh:q.y+7];if(Math.abs(sx)>q.w/2-12||sx!==dx&&(l<8||l+q.w>W-8))continue;if(q.must||!hit(t,i)){R.push(t);hold[i]=null;return {m:'tg',low,dx:sx}}}
   // 첫째 곳은 비킬 자리가 없어도 이름을 단다.
-  if(q.first&&!q.only){R.push([q.x-q.w/2+dx,up?q.y-40:q.y-7,q.x+q.w/2+dx,up?q.y+7:q.y+40]);hold[i]=null;return {m:'tg',low:!up,dx}}
+  if(q.first&&!q.only){R.push([q.x-q.w/2+dx,up?q.y-hh:q.y-7,q.x+q.w/2+dx,up?q.y+7:q.y+hh]);hold[i]=null;return {m:'tg',low:!up,dx}}
   return {m:q.big?'':'dot',low:false,dx:0}
  })
 }
@@ -19627,7 +19627,7 @@ window.X_hMiniRe=()=>{if($('hMapMini'))hMiniMount()};
 function hMiniTap(p){if(p.rent){document.querySelector('#p-apt [data-rentone="'+CSS.escape(p.id)+'"]')?.click();return}if(p.near){p.b?.classList.add('busy');rankOpen({dataset:{rankOpen:p.id,rankSg:p.sg,rankSize:String(p.ar||''),rankOf:p.of||'apt'}}).finally(()=>p.b?.classList.remove('busy'));return}const b=document.querySelector(p.sale?'#p-apt [data-rank-box="home"] [data-rank-open="'+CSS.escape(p.id)+'"]':'#p-apt [data-fdeal="'+CSS.escape(p.id)+'"]');if(b)b.click()}
 function hMiniPack(){
  const M=HMINI;if(!M?.el.isConnected)return;
- try{miniPack(M,M.pins.filter(p=>p.b),(p,i)=>({first:!i}))}catch(e){}
+ try{miniPack(M,M.pins.filter(p=>p.b),(p,i)=>({first:!i,h:p.b.querySelector('.rhNPinLab>small')?14:0}))}catch(e){}
 }
 // 크게 볼 때 작은 지도에서 보던 자리와 크기를 그대로 들고 간다.
 document.addEventListener('click',e=>{
@@ -19669,7 +19669,7 @@ function hMiniMount(){
     HMINI.sig=sig;HMINI.hand=false;HMINI.spot=near;HMINI.pins.forEach(p=>p.o.setMap(null));
     HMINI.pins=[...(here?[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})}]:[]),...pins.map(p=>{
      const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'')+(p.no||near?' only':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
-     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('</b>',p.pt?(p.id&&hearts(p.id).length?BIGHEART:'')+'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
+     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('<b class="rhNPinLab">',p.no||near?'<b class="rhNPinLab"><small>'+esc(p.name)+'</small>':'<b class="rhNPinLab">').replace('</b>',p.pt?(p.id&&hearts(p.id).length?BIGHEART:'')+'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
      const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
     // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
     // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
