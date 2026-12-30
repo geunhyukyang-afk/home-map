@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.922';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.923';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18495,7 +18495,7 @@ function fkLoad(early){
  const v={st:'wait',K:[],r:2000};FKM.set(key,v);const end=st=>{if(v.st!=='wait')return;v.st=st;if(st==='fail')setTimeout(()=>FKM.delete(key),6e4);if(onDate()&&fkOn())rkDraw();if(early&&st==='ok')v.K.slice(0,3).forEach(k=>fkRank(k.id,h))};
  setTimeout(()=>end('fail'),9000);
  kkReady().then(async sv=>{
-  const far=(k,r)=>fkAsk(sv,k,ll,r,3,true).then(x=>Math.max(0,...(x?.L||[]).map(y=>y.dist||0))),one=r=>Promise.all(FKN.map(k=>fkAsk(sv,k,ll,r,1).then(async x=>{if(x&&x.n>=FKMAX&&x.L.length>2)x.far=await far(k,r);return x})));
+  const far=(k,r)=>fkAsk(sv,k,ll,r,3,true).then(x=>Math.max(0,...(x?.L||[]).map(y=>y.dist||0))),one=r=>Promise.all(FKN.map(k=>Promise.all([fkAsk(sv,k,ll,r,1),far(k,r)]).then(([x,d])=>{if(x&&x.n>=FKMAX)x.far=d;return x})));
   let R=await one(2000);
   // 가게가 드문 동네는 5km까지 넓힌다.
   if(R.some(Boolean)&&R.reduce((n,r)=>n+(r?.L.length||0),0)<20){v.r=5000;R=await one(5000)}
