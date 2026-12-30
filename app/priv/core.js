@@ -3757,7 +3757,7 @@ async function myFollowGet(){
  if(!v||u!==me||o&&o.by===v.by&&o.fo===v.fo)return;store.set('hc-fol-'+u,{by:v.by,fo:v.fo});if(tab==='us'&&!editPro)renderUs()
 }
 document.addEventListener('hc-follow',myFollowGet);
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-mygo]'))$('tb-apt').click()});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-lovego]')){$('tb-apt').click();setTimeout(()=>document.querySelector('#bigK [data-bigk="food"]')?.click(),60)}});
 function myStat(){
  const L=rhOf(),f=myFollow(),N=[['기록',L.length,L.length?'data-mygo="feed"':'data-uhrec'],...(f?[['팔로워',f.by,'data-follow="by"'],['팔로잉',f.fo,'data-follow="fo"']]:myLoves())];
  return L.length||N.some(x=>x[1]>0)?'<div class="myStat">'+N.map(([t,v,a])=>'<button type="button" '+a+'><b>'+v.toLocaleString()+'</b>'+t+'</button>').join('')+'</div>':'<div class="myStat"><button type="button" class="one" data-uhrec>첫 사진 올리기</button></div>'
@@ -3820,7 +3820,7 @@ function hub(){
  '<div class="myBtns"><button type="button" data-hub="setting">내 정보 관리</button>'+two+'</div>'+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+[['won','매달 남는 돈','plan'],['calc','대출 계산','calc']].map(([ic,t,k])=>'<button type="button" data-tab="'+k+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  myTabs()+'<div class="myPane" data-p="pic">'+myMine()+'</div>'+
- '<div class="myPane" data-p="save">'+(myLoves().some(x=>x[1]>0)?'':'<div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div><p class="myHint">마음에 드는 곳의 하트를 누르면 여기에 모여요.</p><button type="button" class="myGo" data-mygo>맛집 보러 가기</button>')+myLoveList()+mySv()+'<button type="button" class="myAll" data-svs>피드에서 저장한 사진 ›</button>'+(ListIn.ON||nvSets().length?'<button type="button" class="myAll" data-nvin>'+(ListIn.ON?'네이버 목록 가져오기':'가져온 목록 지우기')+'</button>':'')+'</div></div>'
+ '<div class="myPane" data-p="save">'+(myLoves().some(x=>x[1]>0)?'':'<div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div><p class="myHint">마음에 드는 곳의 하트를 누르면 여기에 모여요.</p><button type="button" class="myGo" data-lovego>맛집 보러 가기</button>')+myLoveList()+mySv()+'<button type="button" class="myAll" data-svs>피드에서 저장한 사진 ›</button>'+(ListIn.ON||nvSets().length?'<button type="button" class="myAll" data-nvin>'+(ListIn.ON?'네이버 목록 가져오기':'가져온 목록 지우기')+'</button>':'')+'</div></div>'
 }
 // 접속·돈 보이기와 기념일은 마이정보의 "우리 기념일 · 공개 · 계정 저장" 줄 안에 둔다.
 function hubShare(){
@@ -5334,7 +5334,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.916';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.917';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
