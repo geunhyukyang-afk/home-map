@@ -5346,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.930';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.931';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -11202,7 +11202,7 @@ function natWant(){
 let NATLATE=0;
 function natLater(){
  if(NATLATE<0||!onDate())return false;
- if(!NATLATE){NATLATE=1;const t0=Date.now(),run=()=>{NATLATE=-1;natAuto();window.X_keepLoad?.()},go=()=>{const t=Date.now()-t0;if(!onDate()){run();return}if(t<6000&&(t<1500||DPK.status==='loading'||DPK.status==='ok'&&dbWait())){setTimeout(go,120);return}setTimeout(run,400)};setTimeout(go,120)}
+ if(!NATLATE){NATLATE=1;const t0=Date.now(),run=()=>{NATLATE=-1;areaFirst();natAuto();window.X_keepLoad?.()},go=()=>{const t=Date.now()-t0;if(!onDate()){run();return}if(t<6000&&(t<1500||DPK.status==='loading'||DPK.status==='ok'&&dbWait())){setTimeout(go,120);return}setTimeout(run,400)};setTimeout(go,120)}
  return true
 }
 window.X_natLater=natLater;
@@ -11235,7 +11235,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-nat-again]'))
 addEventListener('online',()=>natRetry());
 // 한 번에 비교하는 수가 정해져 있어 시군구마다 번갈아 담는다. 거래가 많은 도시로 쏠리지 않는다.
 let natLeft=0,natFull=false;
-const natBusy=()=>!!NAT&&NATLATE===1||!!NAT&&Object.values(NAT.d).some(v=>natRequests.has(v.f)&&Object.keys(v.sg).some(c=>NATWANT.has(c)));
+const natBusy=()=>!!NAT&&NATLATE===1||!!NAT&&Object.values(NAT.d).some(v=>(natRequests.has(v.f)||natPeeking.has(v.f))&&Object.keys(v.sg).some(c=>NATWANT.has(c)));
 function natEven(rows){
   natLeft=Math.max(0,rows.length-NATMAX);
   const first=[],areas=new Map(),kind=kindNow(),ty={villa:'빌라',offi:'오피스텔'}[kind];
