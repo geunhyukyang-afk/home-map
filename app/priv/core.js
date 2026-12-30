@@ -3723,7 +3723,7 @@ window.editMyHome=n=>{
  if(!editPro){PFS=Number.isInteger(n)&&n>=0&&n<=3?n:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv')?.querySelector('form')?.scrollIntoView({block:'start'}))}
 };
 // 전체 기능은 오른쪽 위 메뉴에 있으니 여기서는 자주 쓰는 여섯 곳만 둔다. 윗줄은 데이트, 아랫줄은 집이다. 찜은 바로 위의 수를 누르면 열려 여기에 다시 두지 않는다.
-const shortcuts=[['flag','하루 코스','day','데이트 코스'],['mid','만날 동네','mid','둘의 중간 동네'],['date','캘린더','calendar','약속·기념일'],['walk','집 보러 가기','route','찜한 집 순서'],['check','계약 준비','guide','계약 체크리스트'],['gift','혜택','ben','받을 혜택 찾기']];
+const shortcuts=[['flag','하루 코스','day','데이트 코스'],['mid','중간 지점','mid','둘의 중간 동네'],['date','캘린더','calendar','약속·기념일'],['walk','집 보러 가기','route','찜한 집 순서'],['check','계약 준비','guide','계약 체크리스트'],['gift','혜택','ben','받을 혜택 찾기']];
 // 내 연봉, 자산, 직장을 상대 화면에 자세히 보일지 정한다. 꺼 두면 두 사람 합계만 보인다.
 const moneyShow=()=>{
  const w=iAm();if(!w||!PRO||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
@@ -3819,7 +3819,7 @@ function hub(){
  '<div class="myBtns"><button type="button" data-hub="setting">내 정보 관리</button>'+two+'</div>'+
  '<div class="myQuick">'+shortcuts.map(([ic,t,id,sub])=>'<button type="button" data-hub="'+id+'" aria-label="'+t+', '+sub+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+[['won','매달 남는 돈','plan'],['calc','대출 계산','calc']].map(([ic,t,k])=>'<button type="button" data-tab="'+k+'">'+hubIcon(ic)+'<span>'+t+'</span></button>').join('')+'</div>'+
  myTabs()+'<div class="myPane" data-p="pic">'+myMine()+'</div>'+
- '<div class="myPane" data-p="save"><div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>'+myLoveList()+mySv()+'<button type="button" class="myAll" data-svs>저장 폴더 열기</button>'+(ListIn.ON||nvSets().length?'<button type="button" class="myAll" data-nvin>'+(ListIn.ON?'네이버 목록 가져오기':'가져온 목록 지우기')+'</button>':'')+'</div></div>'
+ '<div class="myPane" data-p="save"><div class="myLoveRow">'+myLoves().map(([t,v,a])=>'<button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button>').join('')+'</div>'+(myLoves().some(x=>x[1]>0)?'':'<p class="myHint">마음에 드는 곳의 하트를 누르면 여기에 모여요.</p>')+myLoveList()+mySv()+'<button type="button" class="myAll" data-svs>저장 폴더 열기</button>'+(ListIn.ON||nvSets().length?'<button type="button" class="myAll" data-nvin>'+(ListIn.ON?'네이버 목록 가져오기':'가져온 목록 지우기')+'</button>':'')+'</div></div>'
 }
 // 접속·돈 보이기와 기념일은 마이정보의 "우리 기념일 · 공개 · 계정 저장" 줄 안에 둔다.
 function hubShare(){
@@ -5333,7 +5333,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.914';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.915';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -12088,7 +12088,7 @@ function updateCounts(){
  if(cur==='apt:__matches'&&$('matchEdit')){const y=$('sh').scrollTop;showMatches();$('sh').scrollTop=y;return}
  if(!afLive(afDraft)||!$('afok'))return;
  const r=filterResult(afDraft);
- if(!$('afok').disabled)$('afok').textContent=countLabel(r,true);
+ if(!$('afok').disabled){$('afok').textContent=countLabel(r,true);$('afok').toggleAttribute('data-wait',!!r.waiting)}
  $('afStatus').innerHTML=statusHTML(r)
 }
 function searchCatalog(d,retry=false){
@@ -12595,7 +12595,7 @@ function afChange(t){
   const x=e.dataset.afv;
   e.setAttribute('aria-pressed',String(group==='rg'?x?a.rg.includes(x):!a.rg.length&&!d.areas.length:group==='ar'?a.ar.join()===x:group==='w'?stnMin(a.w)===+x:d.cap===+x))
  }
- $('afok').textContent='맞는 집 찾는 중';$('afStatus').textContent='조건을 확인하고 있어요.';
+ $('afok').textContent='맞는 집 찾는 중';$('afok').setAttribute('data-wait','');$('afStatus').textContent='조건을 확인하고 있어요.';
  searchCatalog(d)
 }
 // 시도와 그 안의 시군구를 함께 고르면 시도 전체가 되어 버린다. 좁게 고른 쪽만 남긴다.
@@ -12789,7 +12789,7 @@ function afSheet(){
   </details>
   <p class="nt afBasis">계산 기준${window.X_more?.('검색 조건의 계산 기준','예산은 고른 층의 최근 거래로 계산해요.',['<b>거래가 없을 때</b><br>그런 거래가 여섯 달 안에 없으면 마지막 거래로 계산하고 알려 드려요.','<b>자료가 없을 때</b><br>건물 정보나 교통 자료가 없으면 추가 확인으로 표시해요.','<b>초기화</b><br>초기화하면 검색 지역은 전국으로 돌아가고 저장한 차량 수는 유지돼요.'])||''}</p>
   </div>
-  <div class="afActions"><div id="afStatus" role="status" style="grid-column:1/-1;font-size:.89rem;line-height:1.45;word-break:keep-all">${statusHTML(summary)}</div><div role="alert" id="afError"></div><button class="btn" id="afrs">초기화</button><button class="btn" id="afok">${countLabel(summary,true)}</button></div></div>`;
+  <div class="afActions"><div id="afStatus" role="status" style="grid-column:1/-1;font-size:.89rem;line-height:1.45;word-break:keep-all">${statusHTML(summary)}</div><div role="alert" id="afError"></div><button class="btn" id="afrs">초기화</button><button class="btn" id="afok"${summary.waiting?' data-wait':''}>${countLabel(summary,true)}</button></div></div>`;
   for(const el of $('afScroll').querySelectorAll('details'))el.open=d.groups.includes(el.id);
   for(const el of $('afScroll').querySelectorAll('[data-afi]')){
     const k=el.dataset.afi;
