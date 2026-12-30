@@ -112,8 +112,8 @@
   const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
 
   // 누구나 지나다니는 길과 거리, 나라의 도시공원 자료에 있는 공원은 입장료가 없다. 받는 곳이 있는 숲길과 가로수길 명소는 뺀다.
-  const OPENWAY = /(호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
-  const openWay = p => p.park === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
+  const OPENWAY = /(한옥마을|호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
+  const openWay = p => p.park === 1 || p.pub === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n, day) {
     if (Array.isArray(p.free) && p.free.includes(day)) return won(0, 0, 'free', { asOf: p.asOf });
@@ -450,6 +450,14 @@
     return { ok: true, people: n, way, stops, homes: far, eat, play, move: { ...trip, items: move }, sum, known: known0, guess, miss, asks, time,
       real: !asks.length, budget: B, over: B != null && sum.hi + move.filter(v => v.apart).reduce((w, v) => w + v.cost.hi, 0) > B, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
   }
+  // 실제 길로 다시 재니 공연 시작에 늦으면, 앞의 곳에서 머무는 시간을 뒤에서부터 줄여 5분 앞서 닿게 한다. low(s): 그곳에서 가장 짧게 머무는 분
+  // 돌려주는 값: {자리: 새로 머무는 분}. 늦지 않으면 null.
+  function trim(stops, low) {
+    const i = (stops || []).findIndex(s => s.x && s.x.stage && s.late > 0); if (i < 1) return null;
+    const out = {}; let need = stops[i].late + 5;
+    for (let j = i - 1; j >= 0 && need > 0; j--) { const cut = Math.min(Math.ceil(need / 5) * 5, Math.floor((stops[j].stay - low(stops[j])) / 5) * 5); if (cut >= 5) { out[j] = stops[j].stay - cut; need -= cut; } }
+    return Object.keys(out).length ? out : null;
+  }
   function sumOf(L) { return L.filter(Boolean).reduce((a, c) => ({ lo: a.lo + c.lo, hi: a.hi + c.hi }), { lo: 0, hi: 0 }); }
 
   // 총액 옆에 붙일 말. big은 큰 글자, sure와 guess는 나눠 적을 값, miss는 총액에서 빠진 것이다. miss가 있으면 반드시 총액 바로 옆에 둔다.
@@ -480,5 +488,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, path, PUB };
+  return { plan, course, tally, lines, compare, trim, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, path, PUB };
 });

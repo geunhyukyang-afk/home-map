@@ -239,7 +239,7 @@
         const end = t + stay, dark = c === 'date' && !has(p.open) && end > DUSK; let ask = false;
         if (dark && !(K.eve && end <= NIGHT + 30)) continue; if (dark && !K.out) ask = true;
         if (k === 'late' && open == null && end > NIGHT) continue;
-        if (k === 'night' && o.wet && K.out) continue;
+        if (k === 'night' && (o.wet && K.out || t > (o.cold ? 21 : 21.5) * 60)) continue; // 늦은 밤에 한 곳을 더 돌리지 않는다
         if (c === 'date' && (fee(p) > Math.max(0, s.purse) || s.L.some(q => q.c === 'date' && near(q.x, p)))) continue;
         const cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
         const cost = sure || (hotel ? null : B.rough(p, c, n));
@@ -276,7 +276,8 @@
   // 이어 온 길을 거의 그대로 되돌아가면 깎는다.
   function back(L, p) {
     if (L.length < 2) return 0; const a = L[L.length - 2].x, b = L[L.length - 1].x, k = Math.cos(b.lat * Math.PI / 180), v = [b.lat - a.lat, (b.lng - a.lng) * k], w = [p.lat - b.lat, (p.lng - b.lng) * k], x = Math.hypot(...v), y = Math.hypot(...w);
-    return x > .0018 && y > .0018 && (v[0] * w[0] + v[1] * w[1]) / x / y < -.6 ? 5 : 0;
+    // 멀리 갔다가 되돌아올수록 더 깎는다. 600m가 넘으면 1km마다 8점, 많아야 16점.
+    return x > .0018 && y > .0018 && (v[0] * w[0] + v[1] * w[1]) / x / y < -.6 ? 5 + Math.min(16, Math.max(0, Math.min(x, y) * 111 - .6) * 8) : 0;
   }
   // 저녁까지 남는 시간을 카페와 둘러볼 곳에 나눈다. 갈래마다 정한 가장 긴 시간과 닫는 시각을 넘기지 않는다.
   const most = (s, o) => { if (s.x.stage) return 0; const top = s.x.spend ? s.stay : s.c === 'cafe' ? 100 : s.c === 'date' ? o.cold && kindOf(s.x).out ? kindOf(s.x).stay[1] : kindOf(s.x).stay[2] : 75, z = s.x.open, H = z && !z.always ? z.m ? z.m[(o.month || 0) - 1] && [z.m[o.month - 1]] : z.h : null; let more = Math.max(0, top - s.stay); if (H) more = Math.min(more, Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end))); return more; };
@@ -346,6 +347,9 @@
   // 이름이 같거나 한쪽 이름으로 끝나고 1.2km 안이면 같은 공원으로 본다(분당 중앙공원 = 중앙공원).
   const fresh = (G, L) => G.filter(g => { const n = plain(g.name); return !L.some(x => { const y = plain(x.name); const m = B.hop(x, g).m; return m < 2600 && near(x, g) || (y.endsWith(n) || n.endsWith(y)) && m < 1560; }); });
 
+  // 나라의 도시공원 자료에 있는 공원에는 입장료가 없다. 관광공사가 준 같은 공원에도 표시해 둔다(pub).
+  const open1 = (L, G) => L.map(x => !x.park && /공원/.test(x.name) && (G || []).some(g => !fresh([g], [x]).length) ? { ...x, pub: 1 } : x);
+
   // 받아 둔 자료 두 가지: 여행 코스에 몇 번 나왔는지, 밥집과 볼 곳이 모인 동네.
   let kept = null;
   const get = u => root.fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -353,5 +357,8 @@
   const count = c => { const m = new Map(); for (const v of (c && c.list) || []) for (const s of v[2]) { const k = 't' + s[0], x = m.get(k) || { n: 0, name: plain(s[1]), lat: s[2], lng: s[3] }; x.n++; m.set(k, x); } return m; };
   const coOf = (co, p) => { const x = co.get(p.id); if (x) return x.n; if (/^t/.test(p.id || '')) return 0; const n = plain(p.name); for (const v of co.values()) if (v.name === n && B.hop(v, p).m < 520) return v.n; return 0; };
 
-  return { tally, sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
+  // 실제 길로 다시 재어 공연에 늦을 때 줄일 수 있는 가장 짧은 머무는 분
+  const low = s => s.x && s.x.stage ? s.stay : s.c === 'food' ? 45 : s.c === 'cafe' ? 40 : s.c === 'date' ? Math.min(s.stay, kindOf(s.x || {}).stay[0]) : s.stay;
+
+  return { low, open1, tally, sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
 });
