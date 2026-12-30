@@ -75,16 +75,41 @@
   const day = () => { const d = new Date(Date.now() + 324e5); return d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; };
   // ── 블로그 참고 점수 ── 한 번에 둘씩, 화면에 보이는 가게만 묻는다. 막히면 한동안 쉰다.
   let off = 0, busy = 0; const wait = [], seen = new Map();
-  function next() { while (busy < 3 && wait.length) { const f = wait.shift(); busy++; f().finally(() => { busy--; next(); }); } }
-  function rate(x) {
+  function next() { while (busy < 6 && wait.length) { const f = wait.shift(); busy++; f().finally(() => { busy--; next(); }); } }
+  // 한 가게를 묻는 말: [찾을 말, 가게 이름, 동네들]. 물을 수 없으면 null.
+  function asking(x) {
     const S = root.ShopPhotos, base = S && Date.now() < S.END ? String(S.RELAY || '').replace(/\/$/, '') : '', A = S && S.areas ? S.areas([x.jb, x.addr].filter(Boolean).join(' ')) : [], n = String(x.name || '').trim();
-    if (!base || /\/exec$/.test(base) || n.length < 2 || !A.length || Date.now() < off) return Promise.resolve(null);
-    const u = base + '/rate?q=' + encodeURIComponent((A[0] + ' ' + n).slice(0, 80)) + '&n=' + encodeURIComponent(n.slice(0, 40)) + '&a=' + encodeURIComponent(A.join(',').slice(0, 60));
-    if (!seen.has(u)) seen.set(u, new Promise(done => { wait.push(() => root.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(r => {
+    if (!base || /\/exec$/.test(base) || n.length < 2 || !A.length || Date.now() < off) return null;
+    return { base, q: 'q=' + encodeURIComponent((A[0] + ' ' + n).slice(0, 80)) + '&n=' + encodeURIComponent(n.slice(0, 40)) + '&a=' + encodeURIComponent(A.join(',').slice(0, 60)) };
+  }
+  function get(u) {
+    return root.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(r => {
       if (r.status === 429 || r.status === 503) off = Date.now() + (r.status === 503 ? 30 : 1) * 60000;
       if (!r.ok) throw Error(r.status); return r.json();
-    }).then(v => done(Number.isFinite(v && v.n) ? v : null)).catch(() => { seen.delete(u); done(null); })); next(); }));
-    return seen.get(u);
+    });
+  }
+  const good = v => Number.isFinite(v && v.n) ? v : null;
+  function rate(x) {
+    const a = asking(x); if (!a) return Promise.resolve(null);
+    if (!seen.has(a.q)) seen.set(a.q, new Promise(done => { wait.push(() => get(a.base + '/rate?' + a.q).then(v => done(good(v))).catch(() => { seen.delete(a.q); done(null); })); next(); }));
+    return seen.get(a.q);
+  }
+  // 여러 가게는 다섯 곳씩 묶어 한 번에 묻는다. 답은 rate(x)가 그대로 이어 쓴다. 묶어 묻는 길이 안 되면 한 곳씩 묻는다.
+  let many = true;
+  function prime(L) {
+    if (!many) return;
+    const T = [], had = new Set(); for (const x of L || []) { const a = asking(x); if (a && !seen.has(a.q) && !had.has(a.q)) { had.add(a.q); T.push(a); } }
+    while (T.length) {
+      const G = T.splice(0, 5), done = []; if (G.length < 2) return;
+      G.forEach((a, i) => seen.set(a.q, new Promise(ok => { done[i] = ok; })));
+      const none = a => { seen.delete(a.q); return null; };
+      wait.push(() => get(G[0].base + '/rates?' + G.map(a => a.q).join('&')).then(R => G.forEach((a, i) => done[i](good(R[i]) || none(a)))).catch(e => {
+        // 옛 서버에는 이 길이 없다. 그때는 이번 것부터 한 곳씩 묻는다.
+        if (/^(404|400)$/.test(e.message)) { many = false; G.forEach((a, i) => { wait.push(() => get(a.base + '/rate?' + a.q).then(v => done[i](good(v) || none(a))).catch(() => done[i](none(a)))); }); return; }
+        G.forEach((a, i) => done[i](none(a)));
+      }));
+      next();
+    }
   }
   const count = v => v.full && v.n >= 45 ? v.n + '개 이상' : v.n + '개';
 
@@ -236,7 +261,7 @@
     const p = points(us, v); return [p != null ? 1 : 0, p || 0, v ? v.n : 0];
   };
   async function rank(list, get, max) {
-    const L = (list || []).slice(0, max || 10), P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; const [v, f] = await Promise.all([rate(x), x.group ? facts(x).catch(() => null) : null]); return { x, s: score(us, v, x, f) }; }));
+    const L = (list || []).slice(0, max || 10); prime(L); const P = await Promise.all(L.map(async x => { const us = get ? await Promise.resolve(get(x.id)).catch(() => null) : null; const [v, f] = await Promise.all([rate(x), x.group ? facts(x).catch(() => null) : null]); return { x, s: score(us, v, x, f) }; }));
     if (!P.some(p => p.s[0])) return null;
     const R = P.sort((a, b) => b.s[0] - a.s[0] || b.s[1] - a.s[1] || b.s[2] - a.s[2]).map(p => p.x.id);
     R.known = P.filter(p => p.s[0]).length; R.of = L.length; R.pt = Object.fromEntries(P.filter(p => p.s[0]).map(p => [p.x.id, Math.round(p.s[1])])); return R;
