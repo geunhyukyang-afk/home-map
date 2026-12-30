@@ -149,7 +149,11 @@
       out.push(top); R = R.filter(x => x !== top && B.hop(x.p, top.p).m > 390 && !near(x.p, top.p));
     }
     // 걸어서 갈 만한 데에 중심이 될 곳이 없을 때만 조금 더 멀리 본다.
-    return !out.length && !o.loose && !wide && R0.hub < 2200 ? hubs({ ...o, loose: true }) : out.map(x => x.p);
+    if (!out.length && !o.loose && !wide && R0.hub < 2200) return hubs({ ...o, loose: true });
+    // 차로 가도 첫 코스는 고른 동네에서 짠다. 북촌을 골랐는데 남산에서 만나던 것을 막는다. 멀리 있는 곳은 "다른 코스 보기"에 남는다.
+    // 저장해 둔 곳이 앞섰거나, 멀리 가는 것을 둘 다 좋아하면 그대로 둔다.
+    const P = out.map(x => x.p), N = o.way === 'car' && at && !wide && P.length && !P[0].love && !(o.lean && o.lean.far) ? hubs({ ...o, way: '' })[0] : null;
+    return N ? [N, ...P.filter(p => p !== N && B.hop(p, N).m > 390 && !near(p, N))].slice(0, 6) : P;
   }
   // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎이면 같은 곳으로 친다.
   function near(a, b) { const x = plain(a.name), y = plain(b.name); return x.startsWith(y) || y.startsWith(x) || x.slice(0, 3) === y.slice(0, 3) && x.length > 3 && y.length > 3 && B.hop(a, b).m < 400 || B.hop(a, b).m <= 78; }
@@ -177,12 +181,12 @@
   // 저장해 둔 곳은 멀어도 남긴다. 가까운 곳만으로 하루가 덜 차면 넓혀서 다시 짠다.
   const TOWN = 1200;
   // 코스 고르는 방식의 번호. 방식을 바꾸면 올린다. 그래야 오늘 이미 고른 코스도 새 방식으로 다시 짠다.
-  const RULE = '2026-12-30.2|';
+  const RULE = '2026-12-30.3|';
   function build(o) {
     const H = o.hub, D = (o.spots && o.spots.date) || [], in1 = H ? D.filter(p => p === H || p.love || B.hop(H, p).m / 1.3 <= TOWN) : [];
     if (in1.length < 9 || in1.length === D.length) return build0(o);
     const P = build0({ ...o, spots: { ...o.spots, date: in1 } }); if (Array.isArray(P)) return P;
-    if (P.ok && P.stops.length > 4) return P;
+    if (P.ok && P.stops.length > (B.hm(o.start) >= EVE ? 2 : 4)) return P;
     const Q = build0(o); return Q.ok && (!P.ok || Q.stops.length > P.stops.length) ? Q : P;
   }
   function build0(o) {

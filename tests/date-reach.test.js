@@ -73,3 +73,10 @@ require('node:test').test('볼 곳이 많은 동네는 그 안에서 짜고, 적
  const go=n=>C.build({hub,spots:{food,cafe,date:[hub,...names.slice(0,n).map((v,i)=>D('n'+i,'은빛'+v,-600+i*170,i%2?300:-300,{co:0})),...far]},budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,sun:1051}).stops.map(s=>s.x.id);
  const many=go(8);A.ok(!many.some(id=>/^w/.test(id)),many.join());A.ok(many.length>=6,many.join());A.ok(go(1).some(id=>/^w/.test(id)),go(1).join());
 });
+test('차로 가도 첫 코스는 고른 동네에서 짜고, 먼 곳은 다른 코스로 남는다',()=>{
+ const D=[at('a','가까운호수',800,{co:1}),at('b','남쪽전망대',3500,{co:5})],h=o=>C.hubs({start:'17:00',from:hub,way:'car',date:D,...o}).map(p=>p.id);
+ A.deepEqual(h({}),['a','b']);
+ A.deepEqual(h({lean:{far:true}}),['b','a'],'멀리 가는 것을 둘 다 좋아하면 먼 곳부터');
+ A.equal(h({date:[D[0],{...D[1],love:1}]})[0],'b','저장해 둔 곳은 멀어도 먼저');
+ A.deepEqual(h({date:[D[1]]}),['b'],'동네에 갈 곳이 없으면 먼 곳으로');
+});
