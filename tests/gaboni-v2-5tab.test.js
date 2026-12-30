@@ -55,7 +55,7 @@ test('캘린더 탭: 4개 토글 칩 · 칸 안엔 점만(최대 3개) · 분류
 test('캘린더: 항목을 누르면 먼저 제자리 요약 시트, 원본 보기 › 를 눌렀을 때만 이동한다', () => {
   const det = cut('function calDetOpen(it){', 'function calGo(it){');
   A.equal(/tab=|openCalendar\(|openNoticeSheet\(|location/.test(det), false, '요약 시트는 화면을 옮기지 않는다');
-  A.ok(det.includes('원본 보기 ›') && det.includes('data-calgo') && det.includes('data-calclose'));
+  A.ok(det.includes('공고 보기') && det.includes('data-calgo') && det.includes('data-calclose'));
   A.ok(det.includes("d.showModal()"));
   const go = cut('function calGo(it){', 'function renderCal(){');
   A.ok(go.includes("if(it.kind==='plan'&&it.row){openCalendar(null,it.row,!!it.mine);return}"));

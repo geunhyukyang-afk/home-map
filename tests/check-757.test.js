@@ -6,7 +6,7 @@ globalThis.GaboniGrade=require('../app/grade.js');const S=require('../app/shop-r
 const x={id:'1',name:'가',group:'food'},f={info:{t:'11시',c:'02',r:'월',p:'가능',m:'국수'},menu:[],infoAt:'2026-12-28'};
 test('별점도 블로그 글도 없는 가게에는 점수와 등급을 내지 않고, 평가가 있는 가게보다 뒤에 둔다',()=>{
  for(const v of [null,{n:0}]){A.ok(!/점<\/b>|gdB/.test(S.line(null,v,f,null,x)));A.ok(!/gdB/.test(S.box(null,v,f,x,'head')));A.equal(S.score(null,v,x,f)[0],0)}
- const few={n:4,rate:4.5,good:3,bad:0};A.match(S.line(null,few,f,null,x),/점<\/b>.*gdB.*평가가 적어 58점까지만/);A.equal(S.score(null,few,x,f)[0],1);
+ const few={n:4,rate:4.5,good:3,bad:0};A.match(S.line(null,few,f,null,x),/점<\/b>.*gdB.*평가가 적어 점수를 낮게/);A.equal(S.score(null,few,x,f)[0],1);
  A.equal(S.score(null,few,x,f)[1],S.strictGrade(x,null,few,f).score,'순서와 화면의 점수가 같다')
 });
 test('아쉽다는 글이 있으면 결점이 없다고 적지 않는다',()=>A.doesNotMatch(S.line(null,{n:40,rate:4.4,good:30,bad:2,say:{sorry:2}},f,null,x),/결점 없음/));
