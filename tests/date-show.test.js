@@ -28,3 +28,13 @@ test('공연 자료를 쓰는 조건대로 집계기간, 집계대상, 전체 �
  const h=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/priv/core.js'),'utf8');
  A.ok(h.includes("k.x.stage)?DateCourse.tally():''"));A.ok(h.includes('(재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'));
 });
+// 2026-12-30: 실제 길로 재니 공연 시작보다 14분 늦게 닿는 코스가 그대로 나오던 것.
+require('node:test').test('실제 길이 더 걸려 공연에 늦으면 앞의 곳에서 일찍 나서 제시간에 닿는다',()=>{
+ const A=require('node:assert/strict'),B=require('../app/date-budget.js'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.58+n/111195,lng:127+e/88000});
+ const mk=cut=>B.tally({people:2,day:6,start:'14:00',leg:(a,b,w)=>({min:25,m:900}),stops:[{c:'cafe',x:{id:'c',name:'찻집',cat:'카페',...at(0,0)},stay:70},{c:'date',x:{id:'d',name:'은빛미술관',...at(300,0)},stay:75},{c:'date',x:{id:'s1',name:'달빛 다리',fee:50000,stage:{t:[1020],len:100,hall:'별빛극장'},...at(500,0)},stay:100,tm:'17:00'}].map((s,i)=>({...s,stay:cut&&cut[i]!=null?cut[i]:s.stay}))});
+ const a=mk();A.ok(a.stops[2].late>0);const cut=B.trim(a.stops,C.low);A.ok(cut);const b=mk(cut);A.ok(!b.stops[2].late,'제시간');A.equal(b.stops[2].at,1020);A.ok(b.stops[1].stay>=50&&b.stops[0].stay>=40);A.equal(B.trim(b.stops,C.low),null);
+});
+require('node:test').test('도시공원 자료에 있는 공원은 입장료를 모르는 곳으로 세지 않는다',()=>{
+ const A=require('node:assert/strict'),B=require('../app/date-budget.js'),C=require('../app/date-course.js'),p={id:'t1',name:'달빛공원',lat:37.58,lng:127},[a,b]=C.open1([p,{...p,id:'t2',name:'달빛박물관'}],[C.toPark(['달빛근린공원',37.5801,127.0001,'근린공원',50000]),C.toPark(['달빛공원',37.5801,127.0001,'근린공원',50000])]);
+ A.equal(B.known(a,2,3).by,'free');A.equal(B.known(b,2,3),null);A.equal(B.known(p,2,3),null);A.equal(B.known({name:'북촌한옥마을'},2,3).by,'free');
+});
