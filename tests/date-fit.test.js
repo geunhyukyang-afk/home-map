@@ -37,3 +37,12 @@ test('곳마다 왜 골랐는지는 셈에 쓴 것만 적는다',()=>{
  for(const s of P.stops){if(/좋아하는 일식/.test(s.why||''))A.match(s.x.cat,/일식/);if(/여행 코스/.test(s.why||''))A.ok(s.x.co>0);if(/점수/.test(s.why||''))A.equal(s.x.id,'pork')}
  A.match(w('h'),/여행 코스 3개/);A.ok(P.stops.some(s=>/좋아하는 일식/.test(s.why||'')));A.doesNotMatch(go(120000).stops.map(s=>s.why).join(),/좋아하는|점수/);
 });
+test('예산이 남으면 먼저 채우고, 12만 원이면 가장 많이 나올 때가 10만 8천 원은 된다',()=>{
+ for(const T of [undefined,C.taste([],[],['일식'])])for(const start of ['12:00','15:00','18:00'])for(const day of [3,6]){const P=go(120000,{start,day,taste:T}),say=[start,day,!!T,P.sum.hi].join();A.ok(P.sum.hi>=120000*B.NEAR*.95&&P.sum.hi<=B.lim(120000),say)}
+});
+test('채울 가게가 없으면 비싼 척하지 않고 남는 돈을 적는다',()=>{
+ const P=C.build({hub:date[0],spots:{food:[food[2],food[4],food[8]],cafe:[cafe[2]],date},budget:200000,fit:1,people:2,start:'12:00',day:3,month:5});
+ A.ok(P.ok&&P.spare>0);A.equal(P.spare,200000-P.sum.hi);A.match(B.head(P),/예산에서 [\d,]+원쯤 남아요/);A.doesNotMatch(B.head(P),/더 들어요/);
+ const t=B.tally({stops:B.fromPlan(P),day:3,month:5,budget:200000,people:2});A.match(B.lines(t).spare,/남아요/);A.equal(B.lines(t).over,'');
+ A.doesNotMatch(B.head(go(120000)),/남아요/);A.equal(B.tally({stops:B.fromPlan(P),day:3,month:5,people:2}).spare,0);
+});
