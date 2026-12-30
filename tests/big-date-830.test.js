@@ -8,9 +8,9 @@ test('숨긴 찾기, 동네, 기록 단추와 같은 일을 하는 단추가 맨
   for(const t of ['id="bigT" class="bigT" data-darea hidden','id="bigS" class="bigI" data-dfind hidden','class="bigI bigP0" data-uhrec hidden'])A.ok(h.includes(t),t);
   A.ok(/#uhome>:is\(\.dFind,\.dVw,\.uhHead\)\{display:none!important\}/.test(css));A.ok(s.includes("data-dview=\"near\" data-dloc=\"'+(h.src==='start'?'card':'')"),'내 주변은 지도 위 단추로');
 });
-test('탭 한 줄에 오늘 데이트, 종류 셋, 영업 중이 모두 있다',()=>{
+test('탭 한 줄에 종류 셋, 하루 코스, 영업 중이 모두 있다',()=>{
   const f=(view,cat,op)=>vm.runInNewContext(cut(s,'const bigKHTML=','const bigLoc=')+';bigKHTML()',{dView:()=>view,RKC:cat,RKN:{food:'맛집',cafe:'카페',date:'가 볼 곳'},RKOP:op});
   const a=f('near','food',null);for(const t of ['data-dview="date"','data-bigk="food" aria-pressed="true"','data-bigk="cafe"','data-bigk="date"','data-rkop'])A.ok(a.includes(t),t);
-  A.equal((f('date','food',null).match(/aria-pressed="true"/g)||[]).length,1);A.ok(f('date','food',null).includes('data-dview="near" data-bigk="cafe"'),'오늘 데이트에서 누르면 있던 길로 내 주변이 열린다');A.ok(!f('near','date',null).includes('data-rkop'));A.ok(f('near','cafe',{}).includes('data-rkop aria-pressed="true"'));
+  A.equal((f('date','food',null).match(/aria-pressed="true"/g)||[]).length,1);A.ok(f('date','food',null).includes('data-dview="near" data-bigk="cafe"'),'하루 코스에서 누르면 있던 길로 내 주변이 열린다');A.ok(!f('near','date',null).includes('data-rkop'));A.ok(f('near','cafe',{}).includes('data-rkop aria-pressed="true"'));
 });
 test('작은 지도의 다녀온 곳은 큰 지도와 같은 묶음과 사진을 쓴다',()=>{const f=cut(s,'function bigPins(){',"const rkDraw=");A.ok(f.includes('recShow(recItems(),lv)')&&f.includes('pinShot(g.pic)')&&f.includes('rhDetailOpen('))});

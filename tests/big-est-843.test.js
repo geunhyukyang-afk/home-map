@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),css=R('big.css');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
-const code=cut('function bigEst(v){','// 오늘 데이트와 종류를 한 줄에');
+const code=cut('function bigEst(v){','// 종류와 하루 코스를 한 줄에');
 const mk=(o={})=>{let click;const later=[],log=[],T=[],at={'data-dfind':''},S={hasAttribute:k=>k in at,removeAttribute:k=>{delete at[k]},setAttribute:(k,v)=>{at[k]=v}};
   const el=(n,x={})=>({closest:()=>null,click:()=>log.push(n),...x}),fold=el('접기',{scrollIntoView:()=>log.push('조건으로 내려감')}),
   Q={'.estSeg':o.noSeg?[]:[el('탭')],'#p-apt .mapHd .uhWhere':[el('동네 고르기')],'#p-apt [data-avw="find"]':[el('찾기 열기')],'#ownPrompt [data-setup-basic]':o.guest?[el('조건 적기')]:[],'#p-apt .hCalcFold':o.noFold?[]:[fold]};
