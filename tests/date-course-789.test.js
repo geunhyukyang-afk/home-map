@@ -7,7 +7,8 @@ let no=0;const S=(name,cat,e,n,x={})=>({id:x.id||'k'+(++no),name,cat,...at(e,n),
 const food=()=>[S('고깃집','음식점 > 한식 > 육류,고기',150,100),S('파스타집','음식점 > 양식 > 이탈리안',-120,150),S('국수집','음식점 > 한식 > 국수',80,-140),S('초밥집','음식점 > 일식 > 초밥,롤',-200,-60),S('빵집','음식점 > 간식 > 제과,베이커리',20,20),S('맥도날드','음식점 > 패스트푸드',10,10),S('전골집','음식점 > 한식 > 찌개,전골',260,40)];
 const cafe=()=>[S('스타벅스','음식점 > 카페',30,30),S('동네 디저트','음식점 > 카페 > 디저트카페',180,60),S('찻집','음식점 > 카페 > 전통찻집',-90,-90)];
 const lake=S('은빛호수','',0,0,{id:'t1',co:3}),art=S('시립미술관','',330,140,{id:'t2',co:1}),gal=S('작은갤러리','',-220,140,{id:'t3'}),stone=S('충신 아무개 신도비','',60,60,{id:'t4',co:1}),street=S('은빛길 거리','',120,-250,{id:'t5'}),kids=S('어린이과학관','',90,90,{id:'t6',co:5});
-const all=()=>[lake,art,gal,stone,street,kids],O=(x={})=>({budget:100000,people:2,start:'12:00',day:3,month:5,from:at(0,0),town:'은빛호수',date:all(),...x});
+// 고깃집과 파스타집을 둘이 흔히 시키는 값으로 세면(2026-12-30) 10만 원에는 두 끼가 다 들지 않아, 가게 고르는 차례를 볼 때는 20만 원으로 둔다.
+const all=()=>[lake,art,gal,stone,street,kids],O=(x={})=>({budget:200000,people:2,start:'12:00',day:3,month:5,from:at(0,0),town:'은빛호수',date:all(),...x});
 const go=(x={})=>{const o=O(x),h=x.hub||C.hubs(o)[0];return C.build({...o,hub:h,spots:x.spots||{food:food(),cafe:cafe(),date:all()}})};
 
 test('중심은 이름난 물가나 전시이고, 비석과 어린이 시설은 중심이 되지 않는다',()=>{

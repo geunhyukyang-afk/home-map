@@ -13,17 +13,45 @@
   // https://www.fnnews.com/news/202612211330403942 , http://www.mediadale.com/news/articleView.html?idxno=300518
   const AVG = { asOf: '2026-11', where: '서울', source: '행정안전부 지방물가정보',
     menu: { 김밥: 3923, 자장면: 7808, 김치찌개: 8923, 칼국수: 10115, 비빔밥: 12077, 냉면: 12692, 삼계탕: 18192, '삼겹살 200g': 21509 } };
-  // 한 끼 값의 폭(한 사람). 위 평균 가운데 두 차림을 골라 천 원 단위로 벌린 것이다.
-  // of는 근거로 삼은 차림, cat은 그 차림을 파는 집의 갈래다. 갈래가 맞지 않는 집에는 이 값을 붙이지 않는다.
-  const NOODLE = /중식|중국|칼국수|국수|분식|김밥|찌개|백반|기사식당|한식뷔페|우동|돈까스|덮밥/;
-  const MEAL = {
-    snack: { lo: 3000, hi: 8000, say: '김밥~자장면', of: ['김밥', '자장면'], cat: /분식|김밥|떡볶이|국수|중식|중국|우동/ },
-    easy: { lo: 7000, hi: 9000, say: '자장면~김치찌개', of: ['자장면', '김치찌개'], cat: NOODLE },
-    meal: { lo: 10000, hi: 13000, say: '칼국수~냉면', of: ['칼국수', '냉면'], cat: /칼국수|국수|냉면|비빔밥|한식|찌개|백반|국밥|탕/ },
-    good: { lo: 18000, hi: 25000, say: '삼계탕~삼겹살', of: ['삼계탕', '삼겹살 200g'], cat: /육류|고기|삼겹|갈비|삼계탕|닭|곱창|족발|보쌈/ }
-  };
-  // 카페 한 잔은 공식 평균을 찾지 못했다. 우리가 정한 어림값이다. 싸게 파는 가맹점은 2026년 1월 포장 2,000원 보도(https://www.sedaily.com/article/14166963)를 바탕으로 했다.
-  const CUP = { lo: 3000, hi: 6000 }, TOGO = { lo: 2000, hi: 3500 };
+  // ── 둘이 흔히 시키는 대로 ── 한 사람에 메뉴 하나씩이 아니라 상에 오르는 것을 모두 더한다. lo와 hi는 두 사람 값이고, 사람 수가 다르면 그만큼 곱한다. 술값은 넣지 않는다.
+  // 값은 2026-12-30에 확인했다. A: 위의 행정안전부 서울 평균(2026년 11월), G: 착한가격업소(2026-09-30)의 서울·경기 가운데값, 나머지는 줄마다 주소를 적었다.
+  // 여기 없는 음식은 한 끼 평균(ETC)으로 어림하고, 훨씬 비싼 갈래(DEAR)는 어림하지 않는다.
+  const M = AVG.menu, SETS = [
+    // A: 삼겹살 200g 둘 + 찌개 하나 ~ 셋 + 냉면 둘. 둘이 4인분에 소주 3병이면 10만 원이었다는 계산서(https://v.daum.net/v/20260801050313565 제목)와도 어긋나지 않는다.
+    { k: 'grill', re: /육류|고기|삼겹|갈비(?!탕|찜)|곱창|막창|양꼬치|오리/, not: /국수|냉면|칼국수|국밥|닭갈비/, lo: M['삼겹살 200g'] * 2 + M.김치찌개, hi: M['삼겹살 200g'] * 3 + M.냉면 * 2, say: '고기 2~3인분+식사' },
+    // 무한리필 샤브샤브 평일 점심 24,900원 ~ 저녁과 주말 29,900원. https://23expo.com/shabuallday-price/
+    { k: 'shabu', re: /샤브/, lo: 49800, hi: 59800, say: '샤브샤브 2인' },
+    // 뷔페 초밥 평일 점심 25,900원 ~ 주말 33,900원(쿠우쿠우). https://23expo.com/sushi-buffet-price/
+    { k: 'sushi', re: /초밥|스시|롤$/, lo: 51800, hi: 67800, say: '초밥 2인' },
+    // 모둠회 소 60,000원 ~ 중 80,000원(부산 자갈치). https://jagalchisujeong.com/best/busan-hoe-price-guide
+    { k: 'raw', re: /회$|횟집|해물|생선|조개|굴,|주꾸미|낙지/, lo: 60000, hi: 80000, say: '모둠회 소~중' },
+    // A와 G: 자장면 둘 + 탕수육 16,500 ~ 27,000원
+    { k: 'china', re: /중식|중국/, lo: M.자장면 * 2 + 16500, hi: M.자장면 * 2 + 27000, say: '식사 둘+탕수육' },
+    // 파스타 한 접시 2만 원대(https://news.nate.com/view/20261227n12736) 둘 ~ 파스타 26,900원과 스테이크 49,900원(https://23expo.com/outback-menu/)
+    { k: 'west', re: /양식|이탈|파스타|스파게티|스테이크|프랑스|스페인|피자|브런치/, not: /피자나라|배달/, lo: 40000, hi: 76800, say: '파스타 둘 또는 파스타+스테이크' },
+    // 돈까스 11,000원(https://23expo.com/misoya-menu/)과 라멘 11,000원 둘 ~ 전문점 18,000원 둘(https://baby.tali.kr/seoul-restaurants)
+    { k: 'japan', re: /일식|돈까스|돈가스|돈카츠|라멘|일본|우동|소바|덮밥/, lo: 22000, hi: 36000, say: '식사 둘' },
+    // 쌀국수 11,000원 둘 ~ 팟타이 13,000원과 커리 23,000원(https://www.diningcode.com/profile.php?rid=FLbo9Sd8PVoo)
+    { k: 'asia', re: /베트남|태국|아시아|쌀국수|인도/, lo: 22000, hi: 36000, say: '식사 둘' },
+    // 한 마리 18,000 ~ 24,000원(https://23expo.com/chicken-price-compare/)
+    { k: 'fry', re: /치킨|통닭/, lo: 18000, hi: 24000, say: '치킨 한 마리' },
+    // 닭갈비 13,000원(https://www.diningcode.com/profile.php?rid=YgFP1o6U5iMR) 둘 ~ 삼계탕 둘
+    { k: 'hen', re: /닭|삼계탕/, lo: 26000, hi: M.삼계탕 * 2, say: '닭갈비나 삼계탕 2인분' },
+    // 버거 세트 7,400원 둘(https://biz.newdaily.co.kr/site/data/html/2026/01/21/2026012100076.html)
+    { k: 'burger', re: /패스트푸드|햄버거/, lo: 14800, hi: 14800, say: '세트 둘' },
+    // A와 G: 김밥 둘 + 떡볶이 4,000 ~ 16,000원
+    { k: 'snack', re: /분식|김밥|떡볶이/, lo: M.김밥 * 2 + 4000, hi: M.김밥 * 2 + 16000, say: '김밥 둘+떡볶이' },
+    // A와 G: 칼국수 둘 ~ 냉면 둘 + 전 12,000원
+    { k: 'bowl', re: /국수|냉면|찌개|전골|백반|기사식당|한식뷔페|비빔밥|국밥|해장국|설렁탕|감자탕|곰탕|갈비탕|순대|만두|쌈밥|죽$|한식|수제비|보리밥/, lo: M.칼국수 * 2, hi: M.냉면 * 2 + 12000, say: '한 그릇씩+곁들임' }
+  ];
+  // 갈래를 못 가린 밥집: 어른이 밖에서 먹는 한 끼 23,297원(한국농촌경제연구원 2026 식품소비행태조사, https://biz.heraldcorp.com/article/10982034) 둘 ~ 둘이 맛집 65,000원(https://thorkit.kr/tables/date-course-cost-2026/)
+  const ETC = { k: 'etc', lo: 23297 * 2, hi: 65000, say: '한 끼 평균' };
+  // 카페: 음료 둘과 디저트 하나. 아메리카노 4,700원 둘 + 조각케이크 5,900원(https://23expo.com/twosome-menu/) ~ 디저트 카페 27,500원(위 thorkit). 싸게 파는 가맹점은 2,000원 둘 + 3,300원 ~ 3,600원 둘 + 4,900원(https://23expo.com/megacoffee-menu/)
+  const CUP = { k: 'cup', lo: 15300, hi: 27500, say: '음료 둘+디저트' }, TOGO = { k: 'togo', lo: 7300, hi: 12100, say: '음료 둘+디저트' };
+  // 놀 곳: 둘이 드는 값(위 thorkit, 2026년 5월)
+  const PLAY = [{ k: 'movie', re: /영화관|시네마|CGV|메가박스|롯데시네마/i, lo: 30000, hi: 30000, say: '영화표 2장' }, { k: 'room', re: /방탈출/, lo: 44000, hi: 60000, say: '한 번' }, { k: 'board', re: /보드게임|보드카페/, lo: 20000, hi: 30000, say: '2인' }, { k: 'make', re: /공방|원데이/, lo: 60000, hi: 120000, say: '2인 체험' }];
+  const BITE = /간식|제과|베이커리|떡,한과|도시락|샌드위치|토스트|아이스크림|도넛|푸드코트/; // 끼니로 치지 않아 한 끼 값을 붙이지 않는다
+  const setOf = p => { const c = String(p.cat || ''), n = String(p.name || ''), last = c.split('>').pop(), hit = t => SETS.find(s => s.re.test(t) && !(s.not && s.not.test(t))); return hit(last) || hit(c) || hit(n) || null; };
   const CHEAP = /메가MGC|메가커피|컴포즈|빽다방|더벤티|바나프레소|매머드|테이크아웃/i;
   // 교통카드 어른 한 사람. 버스 https://news.seoul.go.kr/traffic/archives/1706 , 지하철 http://www.sillimlrt.com/kr/html/sub01/010201.html (2026-12-27 확인)
   const FARE = { asOf: '2026-12', where: '수도권', bus: 1500, rail: 1550, teenBus: 900, teenRail: 900, step: 100, far: 30000 };
@@ -82,39 +110,43 @@
   // 닫는 시각. 일찍 닫는 곳은 낮에 먼저 간다.
   const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
 
+  // 누구나 지나다니는 길과 거리, 나라의 도시공원 자료에 있는 공원은 입장료가 없다. 받는 곳이 있는 숲길과 가로수길 명소는 뺀다.
+  const OPENWAY = /(거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
+  const openWay = p => p.park === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n, day) {
     if (Array.isArray(p.free) && p.free.includes(day)) return won(0, 0, 'free', { asOf: p.asOf });
-    if (p.fee === 0) return won(0, 0, 'free', { asOf: p.asOf });
+    if (p.fee === 0 || p.fee == null && !(p.menu || []).length && !p.stage && openWay(p)) return won(0, 0, 'free', { asOf: p.asOf });
     if (p.fee > 0) return won(p.fee * n, (p.feeMax || p.fee) * n, 'fee', { asOf: p.asOf });
-    const M = (p.menu || []).filter(m => m && m[1] > 0);
-    if (M.length) { const v = M.map(m => m[1]); return won(Math.min(...v) * n, Math.max(...v) * n, 'shop', { asOf: p.asOf, menu: M }); }
+    // 그 집 메뉴를 알면 사람 수만큼에 하나를 더 시키는 데까지로 본다. 가장 싼 것 하나씩만 더하지 않게 공깃밥 같은 곁들임은 뺀다.
+    const M = (p.menu || []).filter(m => m && m[1] > 0), L = M.filter(m => !/공기 ?밥|공깃밥|사리|추가|음료|소주|맥주|콜라|사이다/.test(m[0]));
+    if (M.length) { const v = (L.length ? L : M).map(m => m[1]), more = n + Math.max(1, Math.round(n / 2)); return won(Math.min(...v) * n, Math.max(...v) * more, 'shop', { asOf: p.asOf, menu: M, say: '이 집 메뉴 ' + n + '~' + more + '개' }); }
     return null;
   }
 
-  // 예산에 맞춘 차림. 작은 예산은 무료로 놀 곳을 두 곳 넣어 하루를 채운다. 가운데 예산보다 크면 저녁 값은 정하지 않고 남은 돈을 알려 준다.
+  // 예산에 맞춘 차림: 한 사람이 점심, 저녁, 카페에 쓸 만한 돈. 저녁에 가장 많이 쓰고, 예산이 커도 끝없이 늘리지 않는다. 나누는 비율은 우리가 정했다.
+  // left: 넉넉한 예산에서 값을 어림할 수 없는 저녁(한우, 오마카세)은 남은 돈을 알려 준다.
   function shape(budget, people) {
     const each = budget / people;
-    return each < 40000 ? { lunch: 'easy', dinner: 'snack', cup: TOGO } : each < 80000 ? { lunch: 'meal', dinner: 'good', cup: CUP } : { lunch: 'meal', dinner: 'left', cup: CUP };
+    return { lunch: Math.min(each * .3, 26000), dinner: Math.min(each * .42, 45000), cup: Math.min(each * .22, 14000), left: each >= 80000 };
   }
-  // 놀 곳 한 곳에 한 사람이 쓸 수 있는 돈. 밥, 카페, 교통비의 높은 값을 먼저 빼고, 저녁을 비워 둔 예산은 저녁 몫으로 한 사람 4만 원을 남긴다.
+  const mid = c => (c.lo + c.hi) / 2;
+  // 쓸 돈에 견줘 너무 싼 끼니. 모두 가장 싼 집으로만 채우지 않게 조금 뒤로 미룬다.
+  const thin = (c, w) => Number.isFinite(w) && mid(c) < w * .6;
+  // 놀 곳 한 곳에 한 사람이 쓸 수 있는 돈. 밥, 카페에 쓸 몫과 교통비를 먼저 뺀다.
   function feeCap(S, want, budget, n, move) {
-    const eat = want.reduce((a, k) => a + (k === 'cafe' ? S.cup.hi : k === 'lunch' || k === 'dinner' ? S[k] === 'left' ? 40000 : MEAL[S[k]].hi : 0), 0);
+    const eat = want.reduce((a, k) => a + (k === 'cafe' ? S.cup : k === 'lunch' || k === 'dinner' ? S[k] : 0), 0);
     return Math.max(0, (budget - move.hi) / n - eat);
   }
   // 같은 한식이라도 평균보다 훨씬 비싼 갈래에는 평균값을 붙이지 않는다.
-  const DEAR = /한정식|한우|소고기|해물|생선|회$|횟집|초밥|게,|대게|장어|아구|뷔페|오마카세|스테이크/;
-  // 갈래가 맞는 집에만 평균값을 붙인다. 맞지 않으면 값을 지어내지 않고 null.
-  function rough(p, k, c, S, n) {
-    if (c === 'cafe') { const b = CHEAP.test(p.name + ' ' + (p.cat || '')) ? TOGO : CUP; return won(b.lo * n, b.hi * n, 'guess'); }
-    const b = c === 'food' && MEAL[S[k]];
-    return b && b.cat.test(p.cat || '') && !(DEAR.test(p.cat || '') && !/한식뷔페/.test(p.cat || '')) ? won(b.lo * n, b.hi * n, 'avg', { say: b.say, asOf: AVG.asOf, where: AVG.where }) : null;
+  const DEAR = /한정식|한우|소고기|게,|대게|장어|아구|뷔페|오마카세|코스/;
+  // 둘이 흔히 시키는 값을 사람 수에 맞춘다. 어림할 근거가 없으면 null.
+  function rough(p, c, n) {
+    const cat = String(p.cat || ''), of = c === 'cafe' ? CHEAP.test(p.name + ' ' + cat) ? TOGO : CUP : c === 'food' ? DEAR.test(cat) && !/한식뷔페/.test(cat) ? null : setOf(p) || (BITE.test(cat) ? null : ETC) : PLAY.find(v => v.re.test(cat + ' ' + p.name));
+    return of ? won(Math.round(of.lo * n / 2), Math.round(of.hi * n / 2), c === 'food' ? 'avg' : 'guess', { set: of.k, say: n === 2 ? of.say : '' }) : null;
   }
-  // 고른 차림과 갈래가 달라도, 그 집 갈래에 맞는 평균값이 있으면 그것을 쓴다.
-  function anyMeal(p, n) {
-    for (const k of ['good', 'meal', 'snack', 'easy']) { const r = rough(p, 'x', 'food', { x: k }, n); if (r) return r; }
-    return null;
-  }
+  // 쓸 돈에 맞는지 견줄 때만 쓰는 값. 화면에는 적지 않는다. 한우와 오마카세처럼 값을 모르는 비싼 갈래는 한 사람 6만 원으로 본다.
+  const weigh = (p, c, cost, cap, n) => cost ? mid(cost) : c !== 'food' ? 0 : DEAR.test(p.cat || '') ? 60000 * n : Number.isFinite(cap) ? cap * n : 0;
   // 시작 시각에 맞춘 차례. 밥과 밥 사이는 네 시간 반을 비우고, 밥 바로 뒤에 카페를 두지 않는다.
   function slots(start) {
     if (start < 10 * 60 + 30) return ['cafe', 'play', 'lunch', 'play'];
@@ -153,12 +185,12 @@
         if (open === false || (c === 'date' && dark(p, t + stay)) || (k === 'late' && open == null && t + stay > LATE)) continue;
         // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
         if (c === 'date' && (sure0(p) > Math.max(0, purse) || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
-        const sure = known(p, n, day), cost = sure || rough(p, k, c, S, n) || (c === 'food' && S[k] !== 'left' ? anyMeal(p, n) : null), cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? MEAL[S[k]].hi : Infinity;
+        const sure = known(p, n, day), cost = sure || rough(p, c, n), cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity;
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
         // 찜해 둔 곳, 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
-        const fit = cost ? cost.hi > cap * n ? 200 : 0 : c === 'food' && S[k] === 'left' ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        const fit = cost ? mid(cost) > cap * n ? 200 + (mid(cost) / n - cap) / 50 : c === 'food' && thin(cost, cap * n) ? 150 : 0 : k === 'dinner' && S.left ? 0 : 900;
+        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure && c === 'date' ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
@@ -166,14 +198,14 @@
       used.add(g.p.id);
       stops.push({ k, c, x: g.p, at: g.t, end: g.t + g.stay, stay: g.stay, hop: g.h, cost: g.cost, open: g.open });
       now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; // 밥과 카페에서 아낀 만큼 놀 곳에 쓸 수 있다.
-      if (c === 'date') purse -= sure0(g.p); else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - g.cost.hi / n;
+      if (c === 'date') purse -= sure0(g.p); else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - mid(g.cost) / n;
     }
     const miss = ['food', 'cafe', 'date'].filter(c => want.some(k => k !== 'late' && (k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' || k === 'late' ? 'cafe' : 'date') === c) && !stops.some(s => s.c === c));
     if (stops.length < 2 || !stops.some(s => s.c === 'food')) return { ok: false, why: 'few', miss };
     rest(stops, o.month);
     // 놀 곳이 모자라 저녁까지 한 시간 반 넘게 비면 저녁을 빼고 반나절 코스로 둔다.
     if (stops[stops.length - 1].gap > 90) stops.pop();
-    for (const s of stops) if (!s.cost) s.cost = won(0, 0, S[s.k] === 'left' ? 'left' : 'ask');
+    for (const s of stops) if (!s.cost) s.cost = won(0, 0, s.k === 'dinner' && S.left ? 'left' : 'ask');
     return total({ ok: true, budget, people: n, start, stops, move, miss });
   }
 
@@ -305,8 +337,7 @@
     if (e != null && e !== '' && Number.isFinite(+e) && +e >= 0) return won(Math.round(+e), Math.round(+e), 'mine');
     const p = s.x || {}, sure = known(p, n, day); if (sure) return sure;
     if (s.cost && (s.cost.by === 'avg' || s.cost.by === 'guess') && s.costFor === n) return s.cost;
-    if (s.c === 'cafe') return rough(p, 'cafe', 'cafe', {}, n);
-    return s.c === 'food' && anyMeal(p, n) || won(0, 0, 'ask');
+    return rough(p, s.c, n) || won(0, 0, 'ask');
   }
 
   // 주차 요금 한 번. r: [이름, 위도, 경도, 기본 분, 기본 원, 추가 분, 추가 원, 하루 원, 기준일]
@@ -447,5 +478,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, MEAL, CUP, TOGO, FARE, STAY, TIERS, ways, feeCap, rough, anyMeal, path, PUB };
+  return { plan, course, tally, lines, compare, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, path, PUB };
 });
