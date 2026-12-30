@@ -3735,12 +3735,14 @@ const moneyShow=()=>{
 // 마이의 맨 앞은 내가 남긴 것이다: 기록, 저장한 곳, 찜한 집의 수와 최근 사진.
 // 집 자료를 아직 받는 중이어도 찜한 집 수가 적게 보이지 않게, 표시에서 바로 센다.
 const favCount=()=>{const p=window.hcHeartPeer?.();return [...new Set([...pickedIds(),...(p?pickedIds('yes',p):[])])].filter(id=>hearts(id).length).length};
-// 사진은 세로로 빈틈없이 아홉 장까지. 숫자는 위쪽 사진 옆 한 줄(myStat)에 둔다.
+// 마이에는 최근 사진 두 줄만 둔다(아홉 장까지는 모두). 나머지는 단추를 누르면 따로 열린다. 숫자는 위쪽 사진 옆 한 줄(myStat)에 둔다.
 const myPicRows=()=>rhOf().filter(c=>RH.picsOf(c).length);
-const myTiles=P=>P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+(RH.picsOf(c).length>1?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11.500v11.500H8z"/><path d="M4.500 15.500v-11h11"/></svg>':'')+'</button>').join('');
-const myEnd=P=>P.length>MYN?'<button type="button" class="myAll" data-mymore>더 보기</button>':rhOf().length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':'';
+const MYMULTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11.500v11.500H8z"/><path d="M4.500 15.500v-11h11"/></svg>';
+const myTiles=P=>P.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'">'+dShot(c)+(RH.picsOf(c).length>1?MYMULTI:'')+'</button>').join('');
+const MYN=6,myFew=P=>P.length>9?MYN:9,myPicN=P=>P.reduce((n,c)=>n+RH.picsOf(c).length,0).toLocaleString();
+const myEnd=P=>P.length>9?'<button type="button" class="myAll pics" data-mypics aria-haspopup="dialog">사진 '+myPicN(P)+'장 모두 보기</button>':rhOf().length>P.length?'<button type="button" class="myAll" data-mygo="feed">기록 모두 보기</button>':'';
 function myMine(){
- const P=myPicRows(),L=rhOf();return P.length?'<div class="myPics">'+myTiles(P.slice(0,MYN))+'</div>'+myEnd(P):'<p class="myNone">아직 사진이 없어요</p>'+(L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
+ const P=myPicRows(),L=rhOf();return P.length?'<div class="myPics">'+myTiles(P.slice(0,myFew(P)))+'</div>'+myEnd(P):'<p class="myNone">아직 사진이 없어요</p>'+(L.length?'<button type="button" class="myAll" data-uhrec>'+FPI.plus+'사진과 함께 기록</button>':'')
 }
 // 위에는 늘 세 자리를 둔다. 0이어도 자리를 비우지 않고, 누르면 찜하는 법이 나온다.
 // 팔로워와 팔로잉 수를 읽었으면 기록, 팔로워, 팔로잉이 위에 서고 찜 두 가지는 이름 아래 한 줄로 내려간다. 못 읽었으면 자리를 만들지 않는다.
@@ -3791,28 +3793,32 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');if(!b)return;RHFOLD='';$('tb-feed').click()});
 // 마이는 프로필 한 장이다: 얼굴과 숫자, 함께한 날, 단추 하나, 바로 가기 동그라미 넷, 그림 탭 셋(사진, 저장, 내 정보). 탭 안의 것은 늘 그려 두고 보이는 것만 바꾼다.
-let MYT='pic',MYN=18;
+let MYT='pic';
 const MYTABS=[['pic','사진','<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'],['save','저장한 곳','<path d="M6.500 4h11v16L12 15.800 6.500 20z"/>'],['info','내 정보와 설정','<circle cx="12" cy="8.300" r="3.800"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>']];
 const myTabs=()=>'<div class="myTabs" role="tablist" aria-label="마이">'+MYTABS.map(([k,t,d])=>'<button type="button" role="tab" data-myt="'+k+'" aria-selected="'+(MYT===k)+'" aria-label="'+t+'">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg><small>'+({pic:'사진',save:'저장',info:'설정'})[k]+'</small></button>').join('')+'</div>';
 function myTo(k){
  MYT=k;const u=$('usv');if(!u||editPro)return;u.dataset.mt=k;
- for(const b of u.querySelectorAll('[data-myt]'))b.setAttribute('aria-selected',String(b.dataset.myt===k));if(k==='pic')myWatch()
+ for(const b of u.querySelectorAll('[data-myt]'))b.setAttribute('aria-selected',String(b.dataset.myt===k))
 }
-// 사진은 열여덟 장씩, 아래로 내려가면 이어서 붙인다.
-let mySee=null;
-function myWatch(){
- mySee?.disconnect();const b=document.querySelector('#usv [data-mymore]');if(!b||!window.IntersectionObserver)return;
- mySee=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)&&MYT==='pic')myMore()},{rootMargin:'500px 0px'});mySee.observe(b)
+// 사진 모두 보기: 달마다 묶고, 위의 연월 단추로 그달로 바로 간다. 그림은 보이는 곳 가까이만 받아서 수백 장이어도 바로 열린다.
+function myPhotos(){
+ const html=()=>{const m=new Map();for(const c of myPicRows()){const k=RH.undated(c)?'':RH.kstDate(c.at).slice(0,7);m.has(k)?m.get(k).push(c):m.set(k,[c])}
+  return [...m].sort((a,b)=>a[0]<b[0]?1:-1).map(([k,L])=>'<h3 class="mpH" data-ym="'+k+'">'+(k?ymName(k):'날짜 모름')+'</h3><div class="rhPGrid3">'+L.map(c=>'<button type="button" class="rhPT" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+'"><img alt="" src="'+RHLOCK+'" data-shotid="'+esc(RH.picsOf(c)[0])+'">'+(RH.picsOf(c).length>1?MYMULTI:'')+'</button>').join('')+'</div>').join('')||'<p class="rhEmpty">아직 사진이 없어요.</p>'};
+ const d=svWin(()=>'사진 '+myPicN(myPicRows())+'장',html,'<button type="button" class="mpYm" data-mpym aria-haspopup="dialog"><span></span><i aria-hidden="true"></i></button>'),box=d.querySelector('.svBody'),ym=d.querySelector('.mpYm'),up=document.createElement('button');d.classList.add('myPh');
+ up.type='button';up.className='mpUp';up.hidden=true;up.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>맨 위로';up.onclick=()=>{box.scrollTop=0};d.querySelector('.rhFdBox').append(up);
+ const show=im=>{const v=usCache.get(im.dataset.shotid);v?im.src=v:usLoad(im)},see=window.IntersectionObserver?new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){see.unobserve(e.target);show(e.target)}},{root:box,rootMargin:'100% 0px'}):null;
+ let at='';const now=()=>{const t=box.scrollTop+60;let h=null;for(const x of box.querySelectorAll('.mpH')){if(h&&x.offsetTop-box.offsetTop>t)break;h=x}at=h?.dataset.ym||'';ym.hidden=!box.querySelector('.mpH[data-ym^="2"]');ym.firstChild.textContent=h?.textContent||'';ym.setAttribute('aria-label',(h?.textContent||'')+', 연도와 월 고르기');up.hidden=box.scrollTop<box.clientHeight};
+ const raw=d._draw,fill=()=>{for(const im of box.querySelectorAll('img[data-shotid]'))see?see.observe(im):show(im);now()};d._draw=()=>{const h=box._h;raw();if(box._h!==h)fill()};fill();
+ box.addEventListener('scroll',()=>{if(!box._r)box._r=requestAnimationFrame(()=>{box._r=0;now()})},{passive:true});
+ const go=k=>{const h=box.querySelector('.mpH[data-ym^="'+k+'"]');if(h)box.scrollTop=h.offsetTop-box.offsetTop};
+ d.addEventListener('click',e=>{if(e.target.closest('[data-mpym]'))ySheet(at.slice(0,4),{L:myPicRows(),at,go});else if(e.target.closest('[data-rhopen]'))setTimeout(()=>[...document.querySelectorAll('dialog.rhDetail')].at(-1)?.addEventListener('close',()=>d._draw()))});
+ d.addEventListener('close',()=>see?.disconnect())
 }
-function myMore(){
- const box=document.querySelector('#usv .myPane[data-p="pic"]');if(!box)return;const from=MYN,grid=box.querySelector('.myPics');MYN+=18;
- const P=myPicRows();grid?.insertAdjacentHTML('beforeend',myTiles(P.slice(from,MYN)));box.querySelector('.myAll')?.remove();box.insertAdjacentHTML('beforeend',myEnd(P));myWatch()
-}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-myt],[data-mymore]');if(!b)return;if(b.dataset.myt)myTo(b.dataset.myt);else myMore()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-myt],[data-mypics]');if(!b)return;if(b.dataset.myt)myTo(b.dataset.myt);else myPhotos()});
 // 첫 화면의 동그라미는 넷만 둔다. 집 보러 가기, 계약 준비, 대출 계산, 매달 남는 돈은 메뉴에, 내 정보 관리는 메뉴와 설정 탭에 있다.
 const MYQ=['day','mid','calendar','ben'];
 function hub(){
- queueMicrotask(myFollowGet);queueMicrotask(bigMy);queueMicrotask(()=>svFill(document.querySelector('.mySv')));queueMicrotask(myWatch);
+ queueMicrotask(myFollowGet);queueMicrotask(bigMy);queueMicrotask(()=>{svFill(document.querySelector('.mySv'));document.querySelector('dialog.myPh')?._draw()});
  // 두 사람 이름은 맨 위 줄(bigMy)에 있다. 접속과 메일은 '내 정보 관리'에 있다.
  const linked=!!window.hcLinked?.(),peer=linked?window.hcPeer?.():null,pn=String(peer?.name||'').trim(),day=ourDates.mine();
  let card=null;try{card=linked||pairOn()?anCards()[0]:null}catch(e){console.error(e)}
@@ -5346,7 +5352,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.943';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.944';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13870,12 +13876,13 @@ function yGroups(L,wrap,plain,prev){
  return (!L.length&&RHYM&&!plain?yHead(RHYM.slice(0,4)):'')+G.map((g,i)=>'<section class="fpY">'+(i||g.y!==prev?yHead(g.y,plain):'')+wrap(g.L)+'</section>').join('')
 }
 // 연도와 월을 고르는 창. 캘린더의 고르기와 같은 모양이고, 기록이 없는 달은 누를 수 없다.
-function ySheet(y){
- const D=rhOf().filter(c=>!RH.undated(c)).map(c=>RH.kstDate(c.at));if(!D.length)return;
+// o가 있으면 거르지 않고, 고른 달을 o.go에 넘긴다(사진 모두 보기).
+function ySheet(y,o){
+ const D=(o?.L||rhOf()).filter(c=>!RH.undated(c)).map(c=>RH.kstDate(c.at));if(!D.length)return;
  const Y=D.map(d=>+d.slice(0,4)),a=Math.min(...Y),b=Math.max(...Y),N=k=>D.filter(d=>d.startsWith(k)).length;y=String(Math.min(b,Math.max(a,+y||b)));
- const body=()=>'<h2>연도와 월</h2><div class="cPick"><div class="cYears" role="group" aria-label="연도">'+Array.from({length:b-a+1},(_,i)=>String(b-i)).map(k=>'<button type="button" data-stay data-fys="'+k+'" aria-pressed="'+(k===y)+'"'+(N(k)?' class="has"':'')+'>'+k+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+y+'년의 달">'+Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),n=N(k);return '<button type="button" data-fym="'+k+'" aria-pressed="'+(k===RHYM)+'"'+(n?' class="has" aria-label="'+(i+1)+'월, 기록 '+n+'개"':' disabled')+'>'+(i+1)+'월</button>'}).join('')+'</div></div><button type="button" class="yAll" '+(N(y)?'data-fym="'+y+'">'+y+'년 기록 '+N(y).toLocaleString()+'개 보기':'disabled>'+y+'년 기록이 없어요')+'</button>';
+ const body=()=>'<h2>연도와 월</h2><div class="cPick"><div class="cYears" role="group" aria-label="연도">'+Array.from({length:b-a+1},(_,i)=>String(b-i)).map(k=>'<button type="button" data-stay data-fys="'+k+'" aria-pressed="'+(k===y)+'"'+(N(k)?' class="has"':'')+'>'+k+'</button>').join('')+'</div><div class="cMonths" role="group" aria-label="'+y+'년의 달">'+Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),n=N(k);return '<button type="button" data-fym="'+k+'" aria-pressed="'+(k===(o?o.at:RHYM))+'"'+(n?' class="has" aria-label="'+(i+1)+'월, 기록 '+n+'개"':' disabled')+'>'+(i+1)+'월</button>'}).join('')+'</div></div><button type="button" class="yAll" '+(N(y)?'data-fym="'+y+'">'+y+(o?'년으로 가기':'년 기록 '+N(y).toLocaleString()+'개 보기'):'disabled>'+y+'년 기록이 없어요')+'</button>';
  const d=fpSheet('연도와 월 고르기',body());d.classList.add('ySheet');
- d.addEventListener('click',e=>{const k=e.target.closest('[data-fys]');if(!k)return;const x=d.querySelector('.cYears').scrollLeft;y=k.dataset.fys;d.querySelector('.fpSh').innerHTML=body();d.querySelector('.cYears').scrollLeft=x;d.querySelector('.cYears [aria-pressed=true]').focus({preventScroll:true})})
+ d.addEventListener('click',e=>{const g=o&&e.target.closest('[data-fym]');if(g){e.stopPropagation();o.go(g.dataset.fym);return}const k=e.target.closest('[data-fys]');if(!k)return;const x=d.querySelector('.cYears').scrollLeft;y=k.dataset.fys;d.querySelector('.fpSh').innerHTML=body();d.querySelector('.cYears').scrollLeft=x;d.querySelector('.cYears [aria-pressed=true]').focus({preventScroll:true})})
 }
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-fyr],[data-fym]');if(!t)return;if(t.dataset.fyr!=null){ySheet((RHYM||t.dataset.fyr).slice(0,4));return}RHYM=t.dataset.fym;RHDATE='';RHPIN='';RHSC=0;usMore=20;renderApt();scrollTo(0,0)});
 function rhStoryData(){

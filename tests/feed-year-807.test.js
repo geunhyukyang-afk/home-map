@@ -15,4 +15,4 @@ test('고른 해와 달의 기록만 남고, 날짜 모르는 기록은 어느 �
 });
 test('고른 뒤에도 제목에서 바꾸거나 전체로 돌아온다',()=>{const h=mk('2024-02').yGroups([at(2024,2,3)],wrap);A.match(h,/2024년 2월<\/b>/);A.match(h,/data-rhclear="ym"/);A.match(mk('2024-02').yGroups([],wrap),/2024년 2월/)});
 test('이어 붙일 때 같은 해 제목을 되풀이하지 않는다',()=>{const g=mk('').yGroups;A.ok(!g([at(2024,1,2)],wrap,1,'2024').includes('fpYr'));A.ok(g([at(2023,1,2)],wrap,1,'2024').includes('2023년'))});
-test('고르는 창은 캘린더와 같은 틀이고 기록 없는 달은 막는다',()=>{const f=cut('function ySheet(y){','function rhStoryData(){');A.ok(f.includes('class="cPick"')&&f.includes('class="cYears"')&&f.includes('class="cMonths"')&&f.includes("' disabled'"));A.match(css,/\.fpYr\{position:sticky;top:0/)});
+test('고르는 창은 캘린더와 같은 틀이고 기록 없는 달은 막는다',()=>{const f=cut('function ySheet(y,o){','function rhStoryData(){');A.ok(f.includes('class="cPick"')&&f.includes('class="cYears"')&&f.includes('class="cMonths"')&&f.includes("' disabled'"));A.match(css,/\.fpYr\{position:sticky;top:0/)});
