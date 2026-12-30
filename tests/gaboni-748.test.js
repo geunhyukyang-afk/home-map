@@ -7,12 +7,12 @@ const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const html = R('index.html'), sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), sp = R('shop-photos.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.954 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.955 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.954\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.955\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.954'"));
+  A.ok(pc.includes("const BUILD='v105.955'"));
 });
 
 test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모든 스크립트를 defer로 나란히 받는다', () => {
@@ -38,7 +38,7 @@ test('지도 기본 자리 = 내 위치(최근 좌표 먼저, 비동기 갱신),
   A.ok(g.includes("localStorage.getItem(GEO_KEY)") && g.includes('navigator.geolocation.getCurrentPosition') && g.includes('maximumAge:300000'), '최근 좌표를 먼저 쓰고 뒤에 갱신');
   const rc = cut(pc, 'function rhCenterSync(){', 'function rhCenterLabel(){');
   A.ok(rc.includes('GEOL.ll') && rc.includes("name:'내 위치'"), '기본 자리는 내 위치');
-  A.ok(rc.indexOf('GEOL.ll') < rc.indexOf('hMidInfo'), '내 위치 → 두 직장 가운데 → 사는 곳 순');
+  A.ok(!rc.includes('hMidInfo'), '데이트는 직장이나 사는 곳으로 짐작해 옮기지 않는다');
   const af = cut(pc, 'function areaFirst(){', 'function oneLot(rows){');
   A.ok(af.includes('geoArea()') && af.includes('GL.length?GL:(mid.length?mid:home)'), '부동산 자동 지역도 내 위치 먼저, 못 얻으면 두 직장 가운데 → 사는 곳');
   A.ok(af.includes("store.set('hc-nat-geo',1)") && af.includes('same(home)||same(mid)'), '자동으로 골라 둔 기기만 내 위치로 한 번 옮긴다');

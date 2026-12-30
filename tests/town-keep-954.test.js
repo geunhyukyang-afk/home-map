@@ -23,3 +23,7 @@ test('상대가 출발 동네를 바꿔도 고른 동네를 저절로 옮기지 
  A.ok(!html.includes('mwFollow'));A.ok(cut("db.collection('datefrom').onSnapshot(",'},()=>{});').indexOf('mwSet')<0);
  A.ok(cut('function geoArrived(){','renderApt').includes('!dSpot()&&!dWait()'));
 });
+test('동네도 위치도 없으면 직장 가운데로 옮기지 않고 동네를 고르게 한다. 날이 바뀌어도 같다',()=>{
+ const o={mid:{kind:'mid',ll:JAM,name:'송파구'}},c=here(null,o).c();A.equal(c.src,'start');A.notEqual(c.name,'송파구');A.notEqual(c.name,'석촌호수');
+ A.equal(here(null,{geo:JAM,...o}).c().src,'geo');A.ok(html.includes("h.src==='start'?'동네 고르기'"));A.ok(!/DTAT=\(\)=>[^;,]*planToday/.test(html));
+});

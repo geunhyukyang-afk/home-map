@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),s=read('priv/core.js'),h=read('index.html'),cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 test('기기에 두는 것은 시군구 이름, 가게 번호, 화면 제목뿐이다',()=>{
- const place=cut('function dPlace(){','\n');A.ok(!/\bll:|lat:|lng:/.test(place));A.ok(place.includes("M?.kind==='mid'"));
+ const place=cut('function dPlace(){','\n');A.ok(!/\bll:|lat:|lng:/.test(place));A.ok(!place.includes('hMidInfo'));
  const keep=cut('function dqKeep(','\n}');A.ok(keep.includes('ids:P.stops.map')&&!/x\.x\.(addr|cat)/.test(keep));A.ok(keep.includes("/^[twg]/.test"));
  const face=cut('function dFace(){','\n}');A.ok(face.includes('visitkorea')&&face.includes('dMine(x)?0:')&&!face.includes('x.name'))
 });
