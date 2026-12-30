@@ -183,7 +183,7 @@
   // 저장해 둔 곳은 멀어도 남긴다. 가까운 곳만으로 하루가 덜 차면 넓혀서 다시 짠다.
   const TOWN = 1200;
   // 코스 고르는 방식의 번호. 방식을 바꾸면 올린다. 그래야 오늘 이미 고른 코스도 새 방식으로 다시 짠다.
-  const RULE = '2026-12-30.4|';
+  const RULE = '2026-12-30.5|';
   // 예산을 정했는데(fit) 이 동네에서 못 맞추면, 맞춘 척하지 않고 가장 적게 드는 코스를 준다. 모자란 돈은 total의 short에 남는다.
   function build(o) {
     const P = town(o); if (!o.fit || o.peek || P.ok && P.stops.length > 2) return P;
@@ -232,8 +232,8 @@
 
     // 지금까지 고른 곳의 값(가운데값)이 쓸 돈을 넘으면 넘는 만큼 깎는다. 쓸 돈이 적으면 한 끼를 덜 넣은 코스가 앞선다.
     const room0 = budget - paid - move.hi, pen = m => fit ? 0 : Math.max(0, m - room0) / 1000 * 1.5;
-    // 예산을 거의 채우는 코스가 앞서게 한다. 반만 쓰는 코스는 20점 뒤진다.
-    const fill1 = hi => 40 * Math.min(1, hi / budget);
+    // 예산을 거의 채우는 코스가 앞서게 한다. 반만 쓰는 코스는 20점 뒤지고, 마지막에 견줄 때 예산의 90%(B.NEAR)에 못 미치면 모자란 만큼 더 뒤진다.
+    const fill1 = hi => 40 * Math.min(1, hi / budget), full = hi => fill1(hi) - 160 * Math.max(0, B.NEAR - hi / budget);
     // 큰 갈래가 같거나, 고른 음식 하나(일식의 돈까스와 초밥)에 함께 드는 두 집
     const kin = p => suits(T, String(p.cat || '') + ' ' + p.name), twin1 = (a, b) => fam(a.cat) && fam(a.cat) === fam(b.cat) || kin(a).some(f => T[f] >= .4 && kin(b).includes(f));
     // 저녁이 남았으면 가장 싼 저녁값은 떼어 둔다. 앞에서 다 써 버린 차례만 남는 것을 막는다.
@@ -277,6 +277,7 @@
         const cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
         const od = fit ? hotel && !sure ? [] : menu(p, c, t) : null, cost = od ? od[0] || null : sure || (hotel ? null : B.rough(p, c, n));
         if (fit && !cost && !p.love && p !== H && (c === 'food' || K && /^(play|movie)$/.test(K.k))) continue; // 예산을 정했으면 돈이 드는데 값을 어림할 수 없는 집과 놀 곳은 넣지 않는다
+        if (fit && c === 'date' && cost && !p.love && p !== H && cost.hi - cost.lo > budget * .2) continue; // 값의 폭이 예산의 2할을 넘는 체험은 모두 더한 값을 흐리므로 넣지 않는다
         const h1 = s.h + (cost ? cost.hi : 0) + (h.way === 'walk' ? 0 : ride); if (h1 > top || eatLast && eatLast < Infinity && k !== 'dinner' && k !== 'late' && !s.L.some(q => q.k === 'dinner') && h1 + eatLast > top) continue;
         const gain = od && od.length ? fill1(od[od.length - 1].hi) : 0, vague = !fit ? 0 : !cost ? 6 : Math.max(0, cost.hi - cost.lo - 5000) / 1200; // 값을 모르거나 폭이 넓은 곳은 조금 미룬다
         if (!fit && sure && sure.by === 'shop' && sure.lo > cap * n) continue;
@@ -285,7 +286,7 @@
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come, ...(od ? { od } : {}) }], used: [...s.used, p.id], now: end, at: p, m, h: h1, f: s.f + gain, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - B.mid(cost) / n : s.purse,
-          v: s.v + gain + v - cost0 - vague - (same ? (c === 'food' ? 40 : 13) + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && !fit && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+          v: s.v + gain + v - cost0 - vague - (same ? (c === 'food' ? 40 : 13) + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && !fit && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - (fit && c === 'cafe' && s.L.some(q => q.c === 'cafe') ? 16 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
         }
       }
       return out;
@@ -294,12 +295,21 @@
     const run = want => { let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, m: 0, h: 0, f: 0, v: 0 }];
     for (const k of want) {
       const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' ? 120 : k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
-      beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return [];
+      const A = [...next, ...skip].sort((a, b) => b.v - a.v); beam = A.slice(0, 60);
+      // 점수만으로 자르면 예산을 채울 수 있는 차례가 중간에 사라진다. 채울 수 있는 만큼까지 쳐서 앞선 차례를 더 남긴다.
+      if (fit) beam.push(...A.slice(60).map(s => [s, s.v + 160 * Math.min(B.NEAR, s.f / 40)]).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]));
+      if (!beam.length) return [];
     }
     return beam; };
-    const plans = H.stage ? around(start) : [want], alt = !H.stage && o.sun > 0 && wide(kindOf(H)) ? late(want, start, o.sun) : null, beam = [...plans.flatMap(run), ...(alt && String(alt) !== String(want) ? run(alt) : [])].sort((a, b) => b.v - a.v);
+    const plans = H.stage ? around(start) : [want], alt = !H.stage && o.sun > 0 && wide(kindOf(H)) ? late(want, start, o.sun) : null, beam = [...plans.flatMap(run), ...(alt && String(alt) !== String(want) ? run(alt) : [])];
     // 차림까지 정해 예산에 가장 가까운 값으로 맞춘 다음 다시 줄 세운다.
-    if (fit) { for (const s of beam) { const r = s.L.filter(q => q.hop.way !== 'walk').length * ride; s.S = B.serve(s.L.map(q => q.od || (q.cost ? [q.cost] : [])), budget - move.hi - r, top - r); s.v += fill1(s.S.hi) - s.f; } beam.sort((a, b) => b.v - a.v); }
+    const rate = L => { for (const s of L) { const r = s.L.filter(q => q.hop.way !== 'walk').length * ride; s.S = B.serve(s.L.map(q => q.od || (q.cost ? [q.cost] : [])), budget - move.hi - r, top - r); s.all = s.S.hi + r + move.hi; s.v += full(s.all) - s.f; } return L; };
+    if (fit) rate(beam); beam.sort((a, b) => b.v - a.v);
+    // 그래도 예산이 많이 남으면 비싼 집으로 바꾸기보다 한 곳을 더 넣어 본다. 저녁 전에 한 곳, 아니면 저녁 뒤에 놀 곳이나 카페다.
+    if (fit && !H.stage && beam.length && beam[0].all < budget * B.NEAR) {
+      const i = want.indexOf('dinner'), more = [[...want.filter(k => k !== 'late' && k !== 'night'), 'night', 'late'], ...(i > 0 ? [[...want.slice(0, i), 'side', ...want.slice(i)]] : [])].filter(L => i >= 0 && String(L) !== String(want));
+      beam.push(...rate(more.flatMap(run))); beam.sort((a, b) => b.v - a.v);
+    }
     if (!beam.length) return { ok: false, why: 'few' };
     const won1 = beam.find(s => s.L.length > 2 && s.L.some(q => q.c === 'food')) || beam.find(s => s.L.length > 1 && s.L.some(q => q.c === 'food'));
     if (!won1) return { ok: false, why: 'few', miss: ['food'] };
@@ -315,7 +325,7 @@
       if (W.length) s.why = W.slice(0, 2).join(' · '); });
     const walk = stops.reduce((a, s) => a + (s.hop.way === 'walk' ? s.hop.min : 0), 0);
     const liked = [...new Set(stops.filter(s => s.c === 'food').flatMap(s => suits(T, String(s.x.cat || '') + ' ' + s.x.name)))].filter(f => T[f] >= .4);
-    return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk'), way: o.way || '', liked, lack: likes(T).filter(f => T[f] > 1 && !liked.includes(f)) });
+    return B.total({ ok: true, fit, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk'), way: o.way || '', liked, lack: likes(T).filter(f => T[f] > 1 && !liked.includes(f)) });
   }
   // 이어 온 길을 거의 그대로 되돌아가면 깎는다.
   function back(L, p) {

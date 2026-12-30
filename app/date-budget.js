@@ -153,6 +153,8 @@
   }
   // ── 예산에 맞춘 차림 ── 정한 예산은 가장 많이 나올 때의 값이 닿을 위쪽이다. 딱 떨어지지 않으므로 8%까지만 넘긴다(12만 원이면 12만 9천 원).
   const lim = b => Math.floor(b * 1.08);
+  // 가장 많이 나올 때의 값이 예산의 90%는 되게 고른다. 그보다 적으면 얼마가 남는지 적는다.
+  const NEAR = .9;
   // 한 집에서 둘이 시키는 차림을 싼 것부터 [값, 높은 값, 말]. 무엇을 시키는지 정해 두면 값의 폭이 좁아진다. 값의 근거는 SETS, ETC, CUP에 적은 것과 같다.
   const SIZE = {
     grill: () => [[M['삼겹살 200g'] * 2 + M.김치찌개, 0, '고기 2인분+찌개'], [M['삼겹살 200g'] * 3 + M.김치찌개, M['삼겹살 200g'] * 3 + M.냉면, '고기 3인분+식사 하나'], [M['삼겹살 200g'] * 3 + M.냉면 * 2, 0, '고기 3인분+냉면 둘']],
@@ -251,7 +253,7 @@
     if (stops[stops.length - 1].gap > 90) stops.pop();
     if (o.fit) settle(stops, budget, move.hi);
     for (const s of stops) if (!s.cost) s.cost = won(0, 0, s.k === 'dinner' && S.left && !o.fit ? 'left' : 'ask');
-    return total({ ok: true, budget, people: n, start, stops, move, miss });
+    return total({ ok: true, fit: !!o.fit, budget, people: n, start, stops, move, miss });
   }
 
   // 고른 곳들의 차림을 예산에 맞춘다. 가장 싼 차림으로도 넘으면 카페, 점심, 돈 드는 놀 곳의 차례로 한 곳씩 뺀다. 밥 한 끼는 남긴다.
@@ -303,7 +305,7 @@
     const lo = L.reduce((a, c) => a + c.lo, 0), hi = L.reduce((a, c) => a + c.hi, 0), left = p.stops.find(s => s.cost.by === 'left');
     const free = Math.floor((p.budget - hi) / 1000) * 1000;
     if (left) left.cost.upTo = Math.max(0, free);
-    return { ...p, sum: { lo, hi }, over: hi > p.budget, sure: lo > p.budget, short: hi > lim(p.budget) ? hi - p.budget : 0, left: Math.max(0, free),
+    return { ...p, sum: { lo, hi }, over: hi > p.budget, sure: lo > p.budget, short: hi > lim(p.budget) ? hi - p.budget : 0, spare: p.fit && hi < p.budget * NEAR ? p.budget - hi : 0, left: Math.max(0, free),
       ask: L.filter(c => c.by === 'ask' && c.way !== 'car').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') };
   }
 
@@ -317,14 +319,14 @@
     return b < 1000000 ? comma(a) + '~' + comma(b) + '원' : man(a) + '~' + man(b) + ' 원';
   }
   // 예산으로 모자란 돈. 천 원까지만, 올려서 적는다.
-  const lack = v => '예산보다 ' + comma(Math.ceil(v / 1000) * 1000) + '원쯤 더 들어요';
+  const lack = v => '예산보다 ' + comma(Math.ceil(v / 1000) * 1000) + '원쯤 더 들어요', rest1 = v => '예산에서 ' + comma(Math.floor(v / 1000) * 1000) + '원쯤 남아요';
   // 한 줄 말. 화면은 이 말만 쓴다.
   function say(c, who = '둘이 ') {
     return c.by === 'free' ? '무료' : c.by === 'mine' ? span(c.lo, c.hi) : c.by === 'left' ? who + man(c.upTo) + ' 원까지' : c.by === 'ask' ? '값은 확인 필요' : (c.by === 'avg' || c.by === 'guess' ? '예상 ' : '') + span(c.lo, c.hi);
   }
 // 값을 모르는 곳이 있으면 코스 전체의 값처럼 보이지 않게, 무엇만 더한 값인지 앞에 적는다.
   const only = (L, lo, hi) => (L.some(c => c.by !== 'ask' && c.by !== 'left') ? '아는 값만 ' : '교통비만 ') + span(lo, hi);
-  const head = p => { const L = p.stops.map(s => s.cost); return (p.ask ? only(L, p.sum.lo, p.sum.hi) + ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '예상 ' + (L.some(c => c.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi))) + (p.short ? ' · ' + lack(p.short) : ''); };
+  const head = p => { const L = p.stops.map(s => s.cost); return (p.ask ? only(L, p.sum.lo, p.sum.hi) + ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '예상 ' + (L.some(c => c.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi))) + (p.short ? ' · ' + lack(p.short) : p.spare ? ' · ' + rest1(p.spare) : ''); };
 
   // 착한가격업소와 카카오에서 찾은 가게 잇기. 이름이 같고 길 이름과 번호까지 같을 때만 그 가게 값으로 본다.
   const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^0-9a-z가-힣]/g, '');
@@ -504,7 +506,7 @@
     const time = { start: s0, end: s1, stay: stops.reduce((a, s) => a + s.stay, 0), move: stops.reduce((a, s) => a + (s.hop ? s.hop.min : 0), 0), leave: F.length ? Math.min(...F.map(f => f.leave)) : null, home: F.length ? Math.max(...F.map(f => f.home)) : null };
     time.wait = s1 - s0 - time.stay - time.move; time.total = (time.home == null ? s1 : time.home) - (time.leave == null ? s0 : time.leave);
     return { ok: true, people: n, way, stops, homes: far, eat, play, move: { ...trip, items: move }, sum, known: known0, guess, miss, asks, time,
-      real: !asks.length, budget: B, over: B != null && all > B, short: B != null && all > lim(B) ? all - B : 0, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
+      real: !asks.length, budget: B, over: B != null && all > B, short: B != null && all > lim(B) ? all - B : 0, sure: B != null && sum.lo > B, spare: B != null && all < B * NEAR ? B - all : 0, left: B == null ? null : Math.max(0, B - sum.hi) };
   }
   // 실제 길로 다시 재니 공연 시작에 늦으면, 앞의 곳에서 머무는 시간을 뒤에서부터 줄여 5분 앞서 닿게 한다. low(s): 그곳에서 가장 짧게 머무는 분
   // 돌려주는 값: {자리: 새로 머무는 분}. 늦지 않으면 null.
@@ -520,7 +522,7 @@
   function lines(t) {
     const m = t.miss.filter(v => v.what !== 'time').map(v => v.say), none = !t.sum.hi && m.length > 0, exact = t.guess.hi === 0 && t.sum.lo === t.sum.hi && !m.length;
     return { big: none ? '아직 모르는 값이 많아요' : t.miss.some(v => v.what === 'spot') ? only(t.stops.map(s => s.cost), t.sum.lo, t.sum.hi) : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
-      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.short ? lack(t.short) : '' };
+      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.short ? lack(t.short) : '', spare: t.spare ? rest1(t.spare) : '' };
   }
 
   // 세 수단을 나란히. 같은 코스를 수단만 바꿔 셈한다.
@@ -544,5 +546,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, trim, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, orders, serve, lim, path, PUB };
+  return { plan, course, tally, lines, compare, trim, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, orders, serve, lim, NEAR, path, PUB };
 });
