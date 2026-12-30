@@ -67,3 +67,9 @@ require('node:test').test('다른 음식점이 조금 멀어도 두 끼를 돈�
  const P=C.build({hub,spots:{food:[S('j1','일식 > 돈까스,우동',100,0,{photo:1}),S('j2','일식',-120,0,{photo:1}),S('w1','양식 > 이탈리안',-900,300)],cafe:[{...S('c1','카페',60,60),group:'cafe'}],date:[hub,D('d1','은빛미술관',200,0),D('d2','은빛길',-200,60)]},pts:{j1:80,j2:78,w1:60},budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,taste:C.taste([],[],['일식'])}),F=P.stops.filter(s=>s.c==='food');
  A.deepEqual(F.map(s=>s.x.id).sort().slice(-1),['w1'],F.map(s=>s.x.id).join());
 });
+require('node:test').test('볼 곳이 많은 동네는 그 안에서 짜고, 적은 동네는 넓게 짠다',()=>{
+ const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),D=(id,name,e,n,x)=>({id,name,group:'date',...at(e,n),co:1,fee:0,...x}),S=(id,cat,e,n,g='food')=>({id,name:'집'+id,cat:'음식점 > '+cat,group:g,...at(e,n),sit:1});
+ const hub=D('h','은빛한옥마을',0,0,{co:4,tour:1}),food=[S('f1','한식 > 국수',90,0),S('f2','한식 > 육류,고기',-450,60),S('f3','양식',-440,-90)],cafe=[S('c1','카페',60,80,'cafe')],far=[D('w1','은빛역사공원',2300,0,{co:5,tour:1}),D('w2','은빛천',2000,300,{co:5,tour:1})],names=['미술관','박물관','광장','전시관','기념관','골목','거리','갤러리'];
+ const go=n=>C.build({hub,spots:{food,cafe,date:[hub,...names.slice(0,n).map((v,i)=>D('n'+i,'은빛'+v,-600+i*170,i%2?300:-300,{co:0})),...far]},budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,sun:1051}).stops.map(s=>s.x.id);
+ const many=go(8);A.ok(!many.some(id=>/^w/.test(id)),many.join());A.ok(many.length>=6,many.join());A.ok(go(1).some(id=>/^w/.test(id)),go(1).join());
+});

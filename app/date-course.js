@@ -173,7 +173,17 @@
   // habit: usual과 stays가 쓰는 버릇. pick: 다른 자료에서 사람들이 추천한 집이라고 표시한 가게(앞으로 이어 붙일 자리). meet: {lat,lng} 만날 곳
   // sun: 해 지는 시각(분). 흐리거나 비가 오면 주지 않는다.
   // o: DateBudget.plan이 받는 것 + hub(중심), town(동네 이름), cold, taste, lean, pts:{id: 100점 점수}, skip(앞에서 보여 준 가게), wide
+  // 중심에서 직선 1.2km 안에 볼 곳이 여덟 곳 넘게 있는 동네는 그 안에서 짠다. 북촌에서 동대문까지 나갔다 오던 것을 막는다(2026-12-30).
+  // 저장해 둔 곳은 멀어도 남긴다. 가까운 곳만으로 하루가 덜 차면 넓혀서 다시 짠다.
+  const TOWN = 1200;
   function build(o) {
+    const H = o.hub, D = (o.spots && o.spots.date) || [], in1 = H ? D.filter(p => p === H || p.love || B.hop(H, p).m / 1.3 <= TOWN) : [];
+    if (in1.length < 9 || in1.length === D.length) return build0(o);
+    const P = build0({ ...o, spots: { ...o.spots, date: in1 } }); if (Array.isArray(P)) return P;
+    if (P.ok && P.stops.length > 4) return P;
+    const Q = build0(o); return Q.ok && (!P.ok || Q.stops.length > P.stops.length) ? Q : P;
+  }
+  function build0(o) {
     const H = o.hub, budget = +o.budget, n = o.people || 2, start = B.hm(o.start); if (!H || !(budget > 0) || !Number.isFinite(start)) return { ok: false, why: 'hub' };
     const paid = H.stage ? (H.fee || 0) * n : 0, S = B.shape(Math.max(n, budget - paid), n), move = o.moved || B.ways(o, n), hb = o.habit || null, want = usual(order(start), hb), pts = o.pts || {}, T = o.taste || {}, far = o.way === 'car' ? 15000 : o.way === 'walk' ? 0 : 5000, meet = o.meet && Number.isFinite(o.meet.lat) ? o.meet : null;
     const purse0 = B.feeCap(S, want.filter((k, i) => want.indexOf(k) === i).map(k => k === 'main' || k === 'side' || k === 'night' ? 'play' : k), budget - paid, n, move);
