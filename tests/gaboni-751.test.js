@@ -7,12 +7,12 @@ const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'),
   rules = R('firestore.rules'), feed = R('open-feed.js'), pv = R('privacy.html'), cfg = R('firebase-config.js');
 
-test('판 번호 v105.909 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.910 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.909\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.910\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.909'"));
+  A.ok(pc.includes("const BUILD='v105.910'"));
 });
 
 test('서버 규칙: 문의는 본인 계정·접수 상태로만, 신고는 있는 글에만 남긴다', () => {
@@ -61,7 +61,7 @@ test('44조의2: 푸터·약관·신고 창·개인정보 안내에 삭제·임�
 
 test('App Check: 키를 넣었을 때만 켜지고, 없으면 아무것도 하지 않는다', () => {
   A.ok(hidx.includes('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js'));
-  A.ok(hidx.indexOf('firebase-app-check-compat.js') < hidx.indexOf('src="firebase-config.js"'), '설정·본 코드보다 먼저');
+  A.ok(hidx.includes("['app','auth','firestore','app-check'].map(k=>'https://www.gstatic.com/firebasejs/10.12.2/firebase-'+k+'-compat.js').concat('firebase-config.js')"), '설정·본 코드보다 먼저');
   A.ok(core.includes("if(ac.siteKey&&typeof firebase.appCheck==='function')"), '키가 있을 때만');
   A.ok(core.includes('firebase.appCheck().activate(new AC(ac.siteKey),true)'));
   A.ok(core.indexOf('firebase.appCheck().activate') < core.indexOf('auth=firebase.auth();fdb=firebase.firestore()'), '인증·저장소를 만들기 전에');

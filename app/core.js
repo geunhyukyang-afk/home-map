@@ -132,7 +132,10 @@ window.alert=m=>{
       if(typeof AC==='function'){firebase.appCheck().activate(new AC(ac.siteKey),true);appCheckOn=true}
     }
   }catch(e){appCheckOn=false}
+  if(!initFailed)window.hcAuthSoon?.();
   try{if(on&&!initFailed){auth=firebase.auth();fdb=firebase.firestore()}}catch(e){initFailed=true}
+  // 구글 로그인 창은 화면이 뜬 뒤에 준비해 둔다. 로그인 화면을 열면 그때 바로 한다.
+  if(on&&!initFailed)addEventListener('couple-ready',()=>setTimeout(()=>window.hcLoginWarm?.(),4000),{once:true});
   // 로그인 도구를 받지 못해도(인터넷 끊김, 회사 차단) 로그인 없이 쓰던 사람은 그대로 쓴다.
   if(initFailed&&on){auth={currentUser:null,onAuthStateChanged:f=>{setTimeout(()=>f(null),0);return()=>{}},signOut:async()=>{}};fdb=null}
   window.hcAppCheck=()=>appCheckOn;
@@ -552,7 +555,7 @@ window.alert=m=>{
   const showLogin=(why='')=>initFailed?ready(()=>{
     gate(head('로그인을 준비하지 못했어요')+'<p>인터넷 연결을 확인하고 다시 눌러 주세요.</p><button id="reloadSDK">다시 불러오기</button>'+(GUEST?'<button type="button" id="browse" class="sub">로그인 없이 계속 보기</button>':''));
     $i('reloadSDK').onclick=()=>window.hcReload();if(GUEST)$i('browse').onclick=()=>gate('')
-  }):ready(()=>{gate(head(incoming?'같이 쓰자는<br>초대가 왔어요':'가보니')+`<p class="gateLede">${why||'오늘 간 곳부터<br>언젠가 살 집까지'}</p>`+`<div class="loginMethods"><p class="methodText">${incoming&&!providers.length?'':providers.length?'처음이라면 구글로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자여도, 둘이어도 좋아요.'}</p>${INAPP?'<p style="color:#CF3419">카카오톡·네이버 안에서 연 화면에서는 구글 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}구글로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#CF3419;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='연결하면 서로 찜한 집과 메모를 함께 봐요.';{const go=document.createElement('button');go.type='button';go.id='browse';go.className='sub';go.textContent=GUEST?'로그인 없이 계속 보기':'로그인 없이 둘러보기';$i('lgmsg').after(go);go.onclick=async()=>{parkInvite();if(GUEST){gate('');return}go.disabled=true;try{localStorage.removeItem('izip-member')}catch{}if(!await startGuest()){go.disabled=false;$i('lgmsg').textContent='이 브라우저에서는 저장할 수 없어 로그인이 필요해요.'}}}$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
+  }):ready(()=>{window.hcLoginWarm?.();gate(head(incoming?'같이 쓰자는<br>초대가 왔어요':'가보니')+`<p class="gateLede">${why||'오늘 간 곳부터<br>언젠가 살 집까지'}</p>`+`<div class="loginMethods"><p class="methodText">${incoming&&!providers.length?'':providers.length?'처음이라면 구글로 시작하세요. 연결한 계정은 아래에서 바로 로그인할 수 있어요.':'혼자여도, 둘이어도 좋아요.'}</p>${INAPP?'<p style="color:#CF3419">카카오톡·네이버 안에서 연 화면에서는 구글 로그인이 막혀 있어요.<br>아래 단추로 기본 브라우저에서 열어 주세요.</p><button id="glogin" class="pri">기본 브라우저로 열기</button>':`<button id="glogin">${G}구글로 로그인</button>`}${providers.includes('kakao')?'<button id="klogin" class="kko">카카오로 로그인</button>':''}${providers.includes('naver')?'<button id="nlogin" class="nvr">네이버로 로그인</button>':''}</div><p id="lgmsg" role="status" style="color:#CF3419;min-height:20px"></p>`);if(incoming)$i('gate').querySelector('.gateLede').textContent='연결하면 서로 찜한 집과 메모를 함께 봐요.';{const go=document.createElement('button');go.type='button';go.id='browse';go.className='sub';go.textContent=GUEST?'로그인 없이 계속 보기':'로그인 없이 둘러보기';$i('lgmsg').after(go);go.onclick=async()=>{parkInvite();if(GUEST){gate('');return}go.disabled=true;try{localStorage.removeItem('izip-member')}catch{}if(!await startGuest()){go.disabled=false;$i('lgmsg').textContent='이 브라우저에서는 저장할 수 없어 로그인이 필요해요.'}}}$i('glogin').onclick=signIn;installLoginHelp();loginControls()});
 
   addEventListener('hashchange',()=>{
     if(!isInvite()||ended)return;
@@ -572,7 +575,9 @@ window.alert=m=>{
     }
   });
   // 이 기기에서 쓰던 방을 계정 확인과 나란히 미리 읽는다. 계정에 적힌 방과 같을 때만 쓰고, 확인하는 것은 그대로다.
-  const roomAhead=u=>{try{const cid=localStorage.getItem('hc-account')===u.uid&&localStorage.getItem('hc-space');return cid?{cid,got:timed(fdb.doc('couples/'+cid).get({source:'server'})).catch(()=>null)}:null}catch{return null}};
+  // 첫 장(boot-ahead)이 미리 물어 둔 답. 같은 계정이고 방금 물은 것일 때 한 번만 쓴다. 못 받았으면 null이라 다시 읽는다.
+  const early=(k,u)=>{const a=window.hcAhead;if(!a||GUEST||a.uid!==u.uid||Date.now()-a.at>10000||!a[k])return null;const p=a[k];a[k]=null;return timed(p).catch(()=>null)};
+  const roomAhead=u=>{try{const cid=localStorage.getItem('hc-account')===u.uid&&localStorage.getItem('hc-space');if(!cid)return null;return {cid,got:window.hcAhead?.cid===cid&&early('room',u)||timed(fdb.doc('couples/'+cid).get({source:'server'})).catch(()=>null)}}catch{return null}};
   async function loadCouple(u,seen,ahead){
     const us=seen||await timed(fdb.doc('users/'+u.uid).get({source:'server'})),cid=us.exists&&us.data().cid;
     if(!confirmed(us))throw Error('not-ready');
@@ -585,7 +590,7 @@ window.alert=m=>{
 
   // 관리자가 이용을 멈춘 계정. 확인하지 못하면 평소처럼 연다. 쓰는 것은 저장 규칙이 막는다.
   const STOPS={spam:'광고나 도배로 확인됐어요.',abuse:'다른 사람에게 피해를 준 것으로 확인됐어요.',fake:'거짓 신고나 문의로 확인됐어요.'};let stopped=false;
-  const stopOf=u=>GUEST?null:timed(fdb.doc('blocked/'+u.uid).get({source:'server'})).then(s=>s.exists?s.data():null,()=>null);
+  const stopOf=u=>GUEST?null:(async()=>await early('stop',u)||timed(fdb.doc('blocked/'+u.uid).get({source:'server'})))().then(s=>s.exists?s.data():null,()=>null);
   function showStop(x){
     stopped=true;
     gate(head('이용이 멈춰 있어요')+'<p>'+(STOPS[x.why]||'이용 약관을 지키지 않은 것으로 확인됐어요.')+' 적어 둔 내용은 그대로 있어요.</p><button id="stopAgain" class="pri">다시 확인하기</button><button id="stopOut">다른 계정으로 로그인</button><button id="stopSet" class="sub">계정 설정과 탈퇴</button>');
@@ -715,7 +720,7 @@ window.alert=m=>{
   async function needAgree(u){
     userSeen=null;
     if(GUEST){answers={uid:u.uid,a:{}};return false}
-    const d=await timed(fdb.doc('users/'+u.uid).get({source:'server'}));
+    const d=await early('user',u)||await timed(fdb.doc('users/'+u.uid).get({source:'server'}));
     if(auth.currentUser?.uid!==u.uid)throw Error('session');
     const a=d.data()?.agree||{};
     answers={uid:u.uid,a};userSeen={uid:u.uid,s:d};
@@ -2200,7 +2205,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.909.a9f8651827bd';
+  const installed='v105.910.6dbd4394ce56';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
