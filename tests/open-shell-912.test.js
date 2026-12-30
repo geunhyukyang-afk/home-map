@@ -9,7 +9,7 @@ const run=(store,{search='',hash='',on=null,ms=0}={})=>{
  later.filter(x=>x[1]<=ms).forEach(x=>x[0]());return {S,window,pressed,shown:()=>S.className==='hsS',tap:id=>click({target:{closest:q=>q==='[data-go]'?{dataset:{go:id},closest:()=>null,classList:{add(){}}}:null}}),pend:v=>pend=v,ev}
 };
 const M={'izip-member':'1','hc-account':'u','hc-space':'c'};
-test('로그인해 쓰던 사람이 데이트로 열 때 틀을 바로 보인다',()=>{const r=run(M);A.ok(r.shown());for(const t of ['오늘 데이트','맛집','카페','가 볼 곳','언제 갈까요?','데이트','캘린더','피드','부동산','마이'])A.ok(r.S.innerHTML.includes(t),t);A.ok(run({...M,'hc-tab':'"apt"','hc-avw':'"list"','hc-uhou':'0'}).shown())});
+test('로그인해 쓰던 사람이 데이트로 열 때 틀을 바로 보인다',()=>{const r=run(M);A.ok(r.shown());for(const t of ['맛집','카페','가 볼 곳','하루 코스','데이트','캘린더','피드','부동산','마이'])A.ok(r.S.innerHTML.includes(t),t);A.ok(run({...M,'hc-tab':'"apt"','hc-avw':'"list"','hc-uhou':'0'}).shown())});
 test('다른 화면으로 열리거나 로그인, 초대, 첫 입력이 필요하면 여는 그림 그대로다',()=>{
  for(const [s,o] of [[{...M,'hc-tab':'"us"'}],[{...M,'hc-avw':'"map"'}],[{...M,'hc-uhou':'1'}],[{...M,'hc-first':'u'}],[M,{search:'?invite=1'}],[M,{hash:'#a'}],[{'izip-member':'1'}],[{'izip-member':'1','hc-account':'u'}],[{...M,'hc-tab':'"us"','izip-left':String(Date.now()-60000)}],[{...M,'izip-left':String(Date.now()-36e5),'hc-tabs':JSON.stringify(Array(6).fill('map'))}]])A.ok(!run(s,o).shown(),JSON.stringify(s));
  A.ok(run({...M,'hc-tab':'"us"','izip-left':String(Date.now()-36e5)}).shown(),'오래 나갔다 오면 데이트부터')});
