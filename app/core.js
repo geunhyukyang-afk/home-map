@@ -2219,11 +2219,11 @@ window.alert=m=>{
   if(initFailed&&!(on&&guestFirst())){showLogin();window.claude={use:()=>new Promise(()=>{})};return}
   window.claude={use:async k=>{
     if(k==='db'){if(!on)return stub;await waitUser();return wrap}
-    if(k==='user'){if(!on)return null;const u=await waitUser();let adm=false,top=false;try{const a=await timed(fdb.doc('config/admins').get({source:'server'}),4500),L=a.exists?a.data().uids:null;adm=Array.isArray(L)&&L.includes(u.uid);top=adm&&L[0]===u.uid}catch(e){}return{id:async()=>u.uid,can:async k=>k==='admin'?adm:k==='top'?top:true,profiles:async()=>{const o={};Object.entries(window.hcSafe((CPL&&CPL.names)||{})).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:window.hcSafe(u.displayName||'')};return o}}}
+    if(k==='user'){if(!on)return null;const u=await waitUser();let adm=false,top=false;try{const w=window.hcAhead,p=!GUEST&&w?.uid===u.uid&&Date.now()-w.at<10000&&w.admin,a=p?(await timed(p,4500)).s:await timed(fdb.doc('config/admins').get({source:'server'}),4500),L=a?.exists?a.data().uids:null;adm=Array.isArray(L)&&L.includes(u.uid);top=adm&&L[0]===u.uid}catch(e){}return{id:async()=>u.uid,can:async k=>k==='admin'?adm:k==='top'?top:true,profiles:async()=>{const o={};Object.entries(window.hcSafe((CPL&&CPL.names)||{})).forEach(([k,v])=>o[k]={name:v});if(!o[u.uid])o[u.uid]={name:window.hcSafe(u.displayName||'')};return o}}}
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.925.e6d3f952cb17';
+  const installed='v105.926.02b8668f9861';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;

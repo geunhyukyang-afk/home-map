@@ -268,5 +268,5 @@
   }
   // 어디쯤인지 짧게: 길 이름과 번호만.
   const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
-  return { said, words, openText, rest: () => Math.max(0, off - Date.now()), rank, score, points, neat, spot, slot, fill, facts, rate, line, card, box, strictGrade, area, priceSay, openNow, CSS };
+  return { said, words, openText, rest: () => Math.max(0, off - Date.now()), rank, score, points, neat, spot, slot, fill, facts, rate, prime, line, card, box, strictGrade, area, priceSay, openNow, CSS };
 });

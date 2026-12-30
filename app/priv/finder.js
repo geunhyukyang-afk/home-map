@@ -1375,10 +1375,11 @@ async function keepFind(f){
   if(got&&APT.length!==n0&&['apt','home'].includes(E.tab)&&!document.querySelector('dialog[open]')&&!window.X_onDate?.())renderApt()
 }
 function keepLoad(){
-  if(!E.NAT)return;const need=new Set();
+  if(!E.NAT||window.X_natLater?.())return;const need=new Set();
   for(const u of Object.keys(E.marks))for(const[k,v]of Object.entries(E.marks[u]||{}))if(k.startsWith('apt-')&&v&&v.i==='yes'&&v.nf!=null&&!APT.some(a=>a.id===k.slice(4)))need.add(+v.nf);
   for(const f of need){if(TRIED.has(f)||!files().some(x=>x.f===f))continue;TRIED.add(f);keepFind(f)}
 }
+window.X_keepLoad=keepLoad;
 XAFTER.push(()=>{try{keepLoad()}catch(e){console.error(e)}});
 {let n=0;const t=setInterval(()=>{if(E.NAT||++n>30){clearInterval(t);try{keepLoad()}catch(e){}}},1000)}
 
