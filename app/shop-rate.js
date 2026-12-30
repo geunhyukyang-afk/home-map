@@ -48,6 +48,12 @@
     }
   }
 
+  // 준비시간이 있거나 요일마다 다른 가게가 그 요일 그 시각부터 stay분 동안 여는지: true, false, null(모름). 2026년 1월 4일이 일요일이다.
+  const openFor = (t, rest) => openText(t, rest, Date.UTC(2026, 0, 5) + 3 * 36e5) || openText(t, rest, Date.UTC(2026, 0, 10) + 3 * 36e5) ? (at, stay, day) => {
+    const say = m => openText(t, rest, Date.UTC(2026, 0, 4 + day) - 9 * 36e5 + m * 6e4), a = say(at), z = say(at + Math.max(1, stay) - 1);
+    return !a || !z ? null : a === '영업 중' && z === '영업 중';
+  } : null;
+
   // 자료의 글을 읽기 좋게: 붙어 있는 '- 준비시간', '가능요금 (무료)'을 띄우고 줄표는 점으로.
   const neat = t => String(t || '').replace(/^\s*-\s*/, '').replace(/\s*\/?\s*-\s*(?=[가-힣\[])/g, ' · ').replace(/(가능|불가능|불가)(?=요금)/, '$1 · ').replace(/\](?=\S)/g, '] ').replace(/\]\s*-\s*/g, '] ').replace(/( · )+/g, ' · ').trim();
 
@@ -268,5 +274,5 @@
   }
   // 어디쯤인지 짧게: 길 이름과 번호만.
   const spot = addr => String(addr || '').trim().split(/\s+/).slice(2).filter(w => !/^\(/.test(w)).slice(0, 2).join(' ');
-  return { said, words, openText, rest: () => Math.max(0, off - Date.now()), rank, score, points, neat, spot, slot, fill, facts, rate, prime, line, card, box, strictGrade, area, priceSay, openNow, CSS };
+  return { said, words, openText, openFor, rest: () => Math.max(0, off - Date.now()), rank, score, points, neat, spot, slot, fill, facts, rate, prime, line, card, box, strictGrade, area, priceSay, openNow, CSS };
 });
