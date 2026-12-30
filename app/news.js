@@ -333,7 +333,7 @@
       b = (withUndo(cut(L), undo) || '<p class="nwE">상대가 좋아요를 누르거나 새 기록을 남기면, 또 기념일이나 가까운 데이트 행사가 다가오면 여기에 떠요.</p>') + more(L) + F('관심 없어요', E.off) + F('완료함', E.done);
     }
     else b = '<p class="nwE">모든 알림을 꺼 두었어요.</p>';
-    return `<div class="nwTop"><b>알림</b><button type="button" data-nwset="1">알림 고르기</button></div>${on.length > 1 ? `<div class="nwTabs" role="tablist">${on.map(([x, t]) => `<button type="button" role="tab" data-nwk="${x}" aria-selected="${x === k}">${t}${N[x] ? `<i>${N[x]}</i>` : ''}</button>`).join('')}</div>` : ''}${b}`;
+    return `<div class="nwTop"><b>알림</b><button type="button" data-nwset="1">알림 고르기</button><button type="button" class="nwX" data-nwx aria-label="알림 닫기">×</button></div>${on.length > 1 ? `<div class="nwTabs" role="tablist">${on.map(([x, t]) => `<button type="button" role="tab" data-nwk="${x}" aria-selected="${x === k}">${t}${N[x] ? `<i>${N[x]}</i>` : ''}</button>`).join('')}</div>` : ''}${b}`;
   }
   const count = o => { const off = o.st?.off || []; return (off.includes('gain') ? 0 : gains(o.me, o.st, o.today, o.more).on.filter(r => r.fresh).length) + (off.includes('home') ? 0 : o.home.filter(r => r.fresh).length + tracks(o.st, o.apts, o.today).on.filter(r => r.fresh).length) + (off.includes('us') ? 0 : o.us.filter(r => r.fresh).length + tracks(o.st, o.evs, o.today, 3).on.filter(r => r.fresh).length); };
 

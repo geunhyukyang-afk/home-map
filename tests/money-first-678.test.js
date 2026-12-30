@@ -8,7 +8,7 @@ test('매달 남는 돈이 항목보다 먼저 나온다',()=>{
 });
 test('언제 얼마까지 제목은 한 번만',()=>{
   const f=html.slice(html.indexOf('function renderPlan(){'),html.indexOf('let moneySaving=false;'));
-  assert.equal(f.split('언제 얼마까지 살 수 있을까요?').length-1,1);assert.ok(!f.includes('집을 사기까지'));
+  assert.equal(f.split('우리는 얼마짜리 집을 살 수 있을까요?').length-1,1);assert.ok(!f.includes('집을 사기까지'));
 });
 test('세금 계산은 아는 예산을 넣어 두고, 바꾸면 되돌리는 단추를 보인다',()=>{
   assert.match(tax,/if\(V\.mine\)\{V\.price=V\.mine/);assert.match(tax,/mb\.hidden=V\.price===V\.mine/);assert.match(html,/window\.X_taxFirst=/);

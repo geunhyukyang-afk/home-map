@@ -130,7 +130,7 @@
       sggs = [...new Set((near || []).map(r => r[6]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
       // 앱은 "성남시 수정구"까지 알지만 자료는 시 단위다.
       if (S.sgg && !sggs.includes(S.sgg)) S.sgg = sggs.find(s => S.sgg.startsWith(s + ' ')) || '';
-      el.innerHTML = `<section class="gvB"><h3>정부·우리 동네 혜택</h3>${formHTML(sggs)}
+      el.innerHTML = `<section class="gvB"><h3>사는 곳과 나이만 골라 찾기</h3>${formHTML(sggs)}
       ${S.sido || S.age ? `<details class="pkL"${S.more ? ' open' : ''}><summary>내 상황 더하기, 찾기</summary><div class="pkCh" role="group" aria-label="내 상황">${LIVES.map(([k, t]) => `<button type="button" data-pk-l="${k}" aria-pressed="${S.lives.includes(k)}">${t}</button>`).join('')}</div><input type="search" data-pk="q" placeholder="월세, 이사, 결혼" aria-label="혜택 이름 찾기" value="${esc(S.q)}"></details>` : ''}
       ${bad ? '<p class="pkE">혜택을 불러오지 못했어요.</p>' : ''}<div data-pk-out aria-live="polite"></div></section>`;
       if (!bad) list();
