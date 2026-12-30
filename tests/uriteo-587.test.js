@@ -130,7 +130,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   // 머리에는 제목, 찾기와 보기, 남기기만. 나머지는 한 창에 모은다.
   const top = cut('function rhRecTop(){', 'function rhRecShell(inner){'), menu = cut('function rhMenu(){', 'function rhPostMenu(id){');
   A.equal(['달력', '검색', '더 보기'].some(w => top.includes(w)), false);
-  for (const w of ['검색', '날짜로 찾기', '저장한 기록', '폴더', '기념일', '크게 보기', '모아 보기']) A.ok(menu.includes(w), w);
+  for (const w of ['글자', '연도와 월', '날짜', '저장한 기록', '폴더', '기념일', '크게 보기', '모아 보기']) A.ok(menu.includes(w), w);
   // 글 하나: 언제, 큰 사진(옆으로 넘기기), 직접 쓴 글. 뜻 없는 번호와 '오늘의 한 줄' 제목은 없다.
   const post = cut('function rhPostHTML(c){', '// 누른 사진부터');
   A.ok(cut('function rhTimelineBody(){', '// v105.583').includes('.map(rhPostHTML)'));

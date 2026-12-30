@@ -522,7 +522,7 @@
   function lines(t) {
     const m = t.miss.filter(v => v.what !== 'time').map(v => v.say), none = !t.sum.hi && m.length > 0, exact = t.guess.hi === 0 && t.sum.lo === t.sum.hi && !m.length;
     return { big: none ? '아직 모르는 값이 많아요' : t.miss.some(v => v.what === 'spot') ? only(t.stops.map(s => s.cost), t.sum.lo, t.sum.hi) : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
-      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.short ? lack(t.short) : '', spare: t.spare ? rest1(t.spare) : '' };
+      miss: m.length ? m.length > 2 ? '아직 값을 모르는 ' + m.length + '가지는 뺐어요' : m.join(', ') + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.short ? lack(t.short) : '', spare: t.spare ? rest1(t.spare) : '' };
   }
 
   // 세 수단을 나란히. 같은 코스를 수단만 바꿔 셈한다.

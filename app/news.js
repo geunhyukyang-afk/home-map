@@ -120,7 +120,7 @@
   const V = { yes: '해당돼요', check: '이것만 확인하면 돼요', no: '안 돼요' };
   const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', rent: '월세로 사는지', hire: '입사한 날', mil: '군 복무 기간', prev: '전에 이 감면을 받았는지', first: '집을 산 적이 있는지' };
   // 무엇을 알려 주면 되는지까지 적는다.
-  const sayV = j => j.v === 'check' && ASK[j.ask] ? ASK[j.ask] + '만 알려 주세요' : V[j.v];
+  const sayV = j => j.v === 'check' && ASK[j.ask] ? ASK[j.ask] + '만 적으면 해당되는지 나와요' : V[j.v];
   function cond(c, me) {
     if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; if (me.age == null) return { ok: null, t }; const a = c.mil && me.birth && me.today && milDays(me.mil) ? ageAt(shift(me.birth, me.mil, c.mil), me.today) : me.age, over = me.age > c.max;
       // 군 복무를 빼면 될 수도 있는 나이는 복무 기간부터 묻는다.
@@ -314,7 +314,7 @@
   const lineHTML = r => `<button type="button" class="nwIt" data-nbgo="${esc(r.go || '')}" data-nbapt="${esc(r.apt || '')}">${r.vt || r.w ? `<span class="nwL1"><b class="nwV ${r.v || ''}">${r.vt || ''}</b><span class="nwW${r.hot ? ' hot' : ''}">${r.w || ''}</span></span>` : ''}<strong>${r.t}</strong>${r.s ? `<small>${r.s}</small>` : ''}</button>`;
   function panel({ me, st, today, home, us, apts, evs, kind, all, set, asOf, gov: govN, more: extra, open, undo }) {
     const old = asOf ? gap(asOf, today) : 0, G = gains(me, st, today, extra), A = tracks(st, apts, today), E = tracks(st, evs, today, 3), off = st?.off || [], on = KINDS.filter(k => !off.includes(k[0])), N = { gain: G.on.filter(r => r.fresh).length, home: home.filter(r => r.fresh).length + A.on.filter(r => r.fresh).length, us: us.filter(r => r.fresh).length + E.on.filter(r => r.fresh).length };
-    if (set) return `<div class="nwTop"><b>알림 고르기</b><button type="button" data-nwset="0">닫기</button></div>${KINDS.map(([k, t]) => `<button type="button" role="switch" class="nwSet" data-nwoff="${k}" aria-checked="${!off.includes(k)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join('')}<p class="nwS">앱을 열었을 때만 알려요. 휴대전화를 울리지 않아요. 관심 있다고 한 혜택은 열리기 일주일 전과 열린 날, 마감 일주일·사흘·하루 전과 마감 날에 다시 떠요. 관심 있는 청약은 접수, 당첨 발표, 계약 때마다 떠요.</p>`;
+    if (set) return `<div class="nwTop"><b>알림 고르기</b><button type="button" data-nwset="0">닫기</button></div>${KINDS.map(([k, t]) => `<button type="button" role="switch" class="nwSet" data-nwoff="${k}" aria-checked="${!off.includes(k)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join('')}<p class="nwS">앱을 열었을 때만 떠요. 휴대전화는 울리지 않아요.</p><details class="nwWhen"><summary>언제 알려 주나요?</summary><p class="nwS">관심 있다고 한 혜택은 열리기 일주일 전과 열린 날, 마감 일주일·사흘·하루 전과 마감 날에 다시 떠요. 관심 있는 청약은 접수, 당첨 발표, 계약 때마다 떠요.</p></details>`;
     const k = on.some(x => x[0] === kind) ? kind : on[0]?.[0];
     const cut = L => all ? L : L.slice(0, FIRST), more = L => !all && L.length > FIRST ? `<button type="button" class="nwMore" data-nwall>${L.length - FIRST}개 더 보기</button>` : '';
     const fold = (t, L) => L.length ? `<details${L.some(r => r.x.id === open) ? ' open' : ''}><summary>${t} ${L.length}개</summary>${L.map(r => gainHTML(r, me, today, open)).join('')}</details>` : '';

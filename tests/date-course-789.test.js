@@ -57,7 +57,7 @@ test('네 갈래: 내 쪽은 나에게, 상대 쪽은 상대에게 가깝고, �
 });
 test('앱에 이어져 있다: 갈래 단추, 상대 동네 바로 고르기, 취향은 그 자리에서만',()=>{
   const c=read('priv/core.js'),sw=read('sw.js'),h=read('index.html');A.ok(sw.includes("'date-course.js'")&&h.includes('src="date-course.js"'));
-  for(const t of ["of('mid','가운데'","of('deal','서로 타협'","of('me','내 쪽'","you+' 쪽'"])A.ok(c.includes(t),t);
+  for(const t of ["of('mid','둘의 가운데'","of('deal','볼 곳 많은 쪽'","of('me','나와 가깝게'","bigWith(you,'가깝게')"])A.ok(c.includes(t),t);
   const q=c.slice(c.indexOf('const DCQ='),c.indexOf('// 화면의 코스를 같은 셈으로'));A.ok(q.length>2000);A.doesNotMatch(q,/store\.set|localStorage|\.set\(\{|console\./);
 });
 test('가고 싶지 않은 곳은 찜과 다녀온 기록보다 먼저 빠지고, 자리를 모르면 이름으로 본다',()=>{
