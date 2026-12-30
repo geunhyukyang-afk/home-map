@@ -5,7 +5,7 @@
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.MySpot=m})(typeof self!=='undefined'?self:this,()=>{
 'use strict';
 // 끄면 앱에 단추도 나오지 않고 서버에도 묻지 않는다. 관리자 화면은 그대로 열린다.
-const ON=false;
+const ON=true;
 // WAIT: 한 사람이 한꺼번에 기다리게 할 수 있는 수. MAX: 한 장에 담는 수(문서 하나는 1MB까지라 넉넉히 둔다).
 const WAIT=5,MAX=3000,NAME=40,SAY=40;
 // 갈래 이름은 공공 자료(shop-base.js)와 같은 말로 적어, 있던 '음식 종류로 거르기'에 그대로 걸린다.
@@ -133,7 +133,10 @@ function view(sv,x){
     d.addEventListener('click',async ev=>{
       if(ev.target===d&&step==='find'){d.close();return}const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
       if('msx' in D){if(step==='form'){find();seek(true)}else d.close()}
-      else if('msnew' in D)form();
+      else if('msnew' in D){
+        // 바뀐 개인정보 안내에 동의하기를 미룬 사람은 동의한 뒤에 올린다. 앱을 다시 열면 동의 화면이 나온다.
+        if(sv.agreed?.()===false){if(await x.ask('등록하려면 바뀐 개인정보 안내에 동의해야 해요.','동의 화면 열기'))location.reload();return}
+        form()}
       else if(D.msk){V.k=D.msk;d.querySelectorAll('[data-msk]').forEach(c=>c.setAttribute('aria-pressed',c===b));if(bad)warn()}
       else if('mssend' in D)send(b);
       else if(D.mshit){const p=R?.L[+D.mshit];if(p){d.close();x.show(p)}}

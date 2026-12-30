@@ -29,3 +29,9 @@ test('올릴 때는 늘 기다리는 상태이고, 상태 말이 맞다',async()
 test('화면은 회원 등록이라고 밝히고, 공공 자료 출처와 섞지 않는다',()=>{
  A.ok(core.includes("x.spot?'회원 등록'")&&core.includes("x.spot?msV()?.note(x)")&&core.includes('x.base&&!x.spot'));A.ok(core.includes('ShopBase.fresh(B0,M)'));
 });
+test('켜져 있으면 개인정보 안내 두 곳에 적혀 있고, 바뀐 안내에 동의한 사람만 새로 올린다',()=>{
+ const js=R('app/core.js'),L='나만의 맛집을 등록하는 경우: 가게 이름, 핀으로 맞춘 가게 위치, 음식 종류, 한마디. 승인 전에는 본인과 관리자만 보고';
+ if(M.ON)for(const s of [js,R('app/privacy.html')])A.equal(s.split(L).length,2);
+ const [,now,old]=js.match(/const AGV='([^']+)',AGOLD=(\[[^\]]+\])/),O=JSON.parse(old.replace(/'/g,'"'));A.ok(now>='2026-12-30-1'&&!O.includes(now)&&O.includes('2026-12-29-2'));
+ A.ok(js.includes('agreed:()=>!!ME&&answers?.uid===ME.uid&&answers.a.ver===AGV'));A.match(R('app/my-spot.js'),/'msnew' in D\)\{[\s\S]{0,120}if\(sv\.agreed\?\.\(\)===false\)/);
+});
