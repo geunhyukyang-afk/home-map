@@ -11,6 +11,7 @@ OUT=Path('app/facts/show');SEEN=Path('auto/media/show_seen.json')
 GENRE={'AAAA':'연극','GGGA':'뮤지컬','CCCD':'콘서트'}
 DAYS='일월화수목금토'
 ASK=700        # 하루에 자세히 묻는 수. 공식 안내에 하루 한도가 숫자로 적혀 있지 않아 스스로 줄여 둔다
+LONG=15*60     # 묻는 데 쓰는 시간(초). 넘으면 거기까지 받은 것을 쓰고 나머지는 다음 날 잇는다
 AGAIN=5        # 며칠마다 다시 물어 바뀐 시각을 받는지
 SRC='(재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'
 
@@ -102,10 +103,10 @@ def main():
             for x in call(key,'boxoffice',dict(stdate=(now-timedelta(days=7)).strftime('%Y%m%d'),eddate=(now-timedelta(days=1)).strftime('%Y%m%d'),catecode=g)).findall('boxof'):
                 if txt(x,'rnum').isdigit():rank[txt(x,'mt20id')]=int(txt(x,'rnum'))
         except (ConnectionError,PermissionError) as e:print('예매 순위는 이번에 못 받음',e)
-    old=(now-timedelta(days=AGAIN)).date().isoformat();why=Counter();asked=0;seen={i:v for i,v in S['show'].items() if i in ids}
+    old=(now-timedelta(days=AGAIN)).date().isoformat();why=Counter();asked=0;until=time.monotonic()+LONG;seen={i:v for i,v in S['show'].items() if i in ids}
     # 처음 보는 공연부터, 그다음은 물은 지 오래된 차례로.
     for i in sorted(ids,key=lambda i:(i in seen,seen.get(i,{}).get('day',''),rank.get(i,999))):
-        if i in seen and seen[i]['day']>old or asked>=ASK:continue
+        if i in seen and seen[i]['day']>old or asked>=ASK or time.monotonic()>until:continue
         asked+=1
         try:x=call(key,'pblprfr/'+i).find('db')
         except ConnectionError:why['답 없음']+=1;continue
