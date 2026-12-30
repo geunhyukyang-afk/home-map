@@ -558,7 +558,7 @@ async function search(){
  const jump=(n,at,t)=>n&&at?'<button type="button" class="toLease" data-tolease="'+at+'">이 밖에 '+t+' '+cnt(n)+' ›</button>':'';
  if(!open.length&&cheapN)say('값이 너무 낮아 확인할 단지 '+cnt(cheapN),'예산에 드는 다른 계약은 없었어요.');
  else if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
- else say('이 예산으로 최근 계약된 곳 '+open.length.toLocaleString(),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
+ else say('이 예산으로 최근 계약된 집 '+open.length.toLocaleString(),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
  out.querySelector('.say').insertAdjacentHTML('beforeend',jump(cheapN,open.length,'값이 너무 낮아 확인할')+jump(lease,open.length+cheapN,'입주 자격을 확인할'));
  if(L.length>1)out.querySelector('.say').insertAdjacentHTML('beforeend','<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>');
  // 목록이 먼저 보이게, 덧붙는 말과 뒤쪽으로 가는 단추는 목록 아래에 둔다. 조심할 집의 붉은 글은 그 집 줄에 그대로 있다.
@@ -880,7 +880,7 @@ function newHome(n){const h={id:Date.now(),n:n||'',ck:{},memo:'',day:new Date(Da
 const fixes=h=>ITEMS.filter(i=>i.fix&&h?.ck[i.k]===2).map(i=>i.t);
 function lookSum(h){
  const n=ITEMS.filter(i=>h.ck[i.k]).length,f=fixes(h),q=ITEMS.filter(i=>!i.fix&&h.ck[i.k]===2).map(i=>i.t);
- return `<b>${n} / ${ITEMS.length} 확인${f.length?' · 고칠 곳 '+f.length+'곳':''}</b><p>${f.length?esc(f.join(', ')):'고쳐야 할 곳은 특약에 자동으로 들어가요.'}${q.length?'<br>더 물어볼 것: '+esc(q.join(', ')):''}</p>`
+ return `<b>${n} / ${ITEMS.length} 확인${f.length?' · 고칠 곳 '+f.length+'곳':''}</b><p>${f.length?esc(f.join(', ')):'고쳐야 할 곳은 계약서 문구에 저절로 들어가요.'}${q.length?'<br>더 물어볼 것: '+esc(q.join(', ')):''}</p>`
 }
 function lookHTML(){
  const P=peerHomes(),ph=P.find(x=>x.id===view.ph);
@@ -929,6 +929,7 @@ async function copy(text){
 }
 
 function draw(keep){
+ dlg.querySelector('#rentTitle').textContent={look:'집 상태 확인',terms:'계약서 문구'}[tab]||'전세와 월세 구하기';
  for(const b of dlg.querySelectorAll('header [data-rtab]'))b.setAttribute('aria-pressed',String(b.dataset.rtab===tab));
  const top=dlg.scrollTop;
  dlg.querySelector('.body').innerHTML=({find:findHTML,fav:favHTML,look:lookHTML,terms:termsHTML})[tab]();

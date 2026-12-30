@@ -1157,7 +1157,7 @@ function lowHTML(){
    if(best)L.push(best)
   }
   const fit=me?L.filter(pickFits):L;fit.sort((p,q)=>q.low.pct-p.low.pct||(p.t[0]<q.t[0]?1:-1));
-  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 층·집 상태 확인 필요</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgDong(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span> · <span class="nb">${day4(y.t[0])}</span> · ${y.t[1]}층</small><em class="vol">${kr(y.t[2])}</em><small>같은 면적 ${y.low.n}건 중 최저 ${kr(y.low.low)}보다 <span class="nb lowBy">${kr(y.low.gap)}(${y.low.pct}%) 낮아요</span></small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 내에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+LATE30+' <span class="nb">국토교통부 '+day4(NAT.upd||'')+'</span></p>')
+  return box('<p class="nt"><b>이미 팔린 값이에요.</b> 층·집 상태 확인 필요</p>'+(fit.length?'<ol>'+fit.slice(0,20).map((y,i)=>`<li><button type="button" data-fdeal="${esc(y.a.id)}" data-fsize="${y.ar}"><i>${i+1}</i><b>${esc(complexFor(y.a)?.alias[0]||y.a.n)}</b><small>${esc(rgDong(y.a))} · <span class="keep">전용 ${arT(y.ar)}</span> · <span class="nb">${day4(y.t[0])}</span> · ${y.t[1]}층</small><em class="vol">${kr(y.t[2])}</em><small><span class="nb lowBy">${kr(y.low.gap)}(${y.low.pct}%) 싸게 팔렸어요</span> · 같은 면적 ${y.low.n}건 최저가 ${kr(y.low.low)}</small></button></li>`).join('')+'</ol>':'<p class="nt">'+(me&&L.length?'예산 내에서는 찾지 못했어요. 예산 밖에는 '+L.length+'곳이 있어요.':'최근 두 달 사이 싸게 신고된 집이 없어요.')+'</p>')+'<p class="nt">'+(me?'내 예산과 조건 안의 집이에요. ':'')+LATE30+' <span class="nb">국토교통부 '+day4(NAT.upd||'')+'</span></p>')
  })
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-low-again]')){for(const r of pickFiles([...natWant(),reportArea(),...Object.keys(NAT?.d[reportSd()]?.sg||{})]))natFailures.delete(r.f);renderApt()}});
@@ -2917,7 +2917,7 @@ function coachNow(){
  }
  if(v==='fav')return !n&&window.X_rentFavs?.()?{t:'방문할 때 하나씩 확인해 보세요.'}:n&&(chosenId()||i>3)?go:null;
  if(v==='rank')return RK==='vs'||!RKT.some(t=>t[0]===RK)?(VSL.length<2?{t:VSL.length?'한 곳 더 고르면 비교해 드려요.':'비교할 집을 두 곳 골라 보세요.'}:i===5?{t:'어느 집으로 할지 골라 보세요.'}:{t:'먼저 방문할 집을 골라 보세요.'}):{t:'집을 누르면 실거래 내역이 나와요.'};
- if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?(window.X_rtAuto?.()?{t:'방문 순서를 짜 봤어요. 이대로 할까요?',b:'이 순서로 정하기',act:'data-path="course"'}:visitNext()):{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
+ if(v==='route')return i===5?{t:'다녀온 뒤 결정해 보세요.',b:'결정하기',act:'data-path="decide"'}:i===4&&job.also?{t:'이 순서로 방문하고 체크해 보세요.'}:n&&RT.length?(window.X_rtAuto?.()?{t:window.X_rtFar?.()?'방문 순서를 짜 봤어요. 먼 집은 다른 날 가도 돼요.':'방문 순서를 짜 봤어요. 이대로 할까요?',b:'이 순서로 정하기',act:'data-path="course"'}:visitNext()):{t:'볼 집을 고르면 방문 순서를 짜 드려요.'};
  if(v==='guide')return {t:'끝난 일은 체크하고, 기한과 메모는 화살표를 눌러 입력해 주세요.'};
  if(v==='talk')return null;
  if(v==='find')return {t:'동네, 역, 단지 이름에 "3억 이하"처럼 조건을 붙여도 돼요.'};
@@ -3095,7 +3095,7 @@ function renderCal(){
   '<div class="cList">'+(list.length?list.map((it,i)=>pack.includes(it)?'':row(it,i)).join('')+(pack.length?'<button type="button" class="cIt" data-calcat="house"><span class="cTxt"><b>청약 접수 '+pack.length+'곳</b><small>'+esc(pack[0].title)+' 외 '+(pack.length-1)+'곳</small></span></button>':''):more.length?'':'<p class="cEmpty">아직 일정이 없어요</p>')+'</div>'+
   (more.length?'<div class="cPics">'+more.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')+
   // 고른 날 다음에 오는 일정 하나를 미리 보인다.
-  (n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'" aria-label="다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 '+esc(n.title)+'"><span class="cTxt"><strong>'+(n.day.slice(0,7)===CALMONTH?'':(n.day.slice(0,4)===CALMONTH.slice(0,4)?'':n.day.slice(0,4)+'년 ')+(+n.day.slice(5,7))+'월 ')+(+n.day.slice(8))+'일 '+WD[P(n.day).getDay()]+'요일</strong><b>'+esc(n.title)+'</b>'+(n.kind==='rec'?'':sub(calTLab(n.type),n.place))+'</span></button>':'')((L=>L.find(x=>!x.auto)||L[0])(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)))
+  (n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'" aria-label="다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 '+esc(n.title)+'"><span class="cTxt"><strong>'+(n.day.slice(0,7)===CALMONTH?'':(n.day.slice(0,4)===CALMONTH.slice(0,4)?'':n.day.slice(0,4)+'년 ')+(+n.day.slice(5,7))+'월 ')+(+n.day.slice(8))+'일 '+WD[P(n.day).getDay()]+'요일</strong><b>'+esc(n.title)+(k=>k>1?' 외 '+(k-1)+'개':'')(all.filter(x=>x.day===n.day).length)+'</b>'+(n.kind==='rec'?'':sub(calTLab(n.type),n.place))+'</span></button>':'')((L=>L.find(x=>!x.auto)||L[0])(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)))
 }
 document.addEventListener('click',e=>{
  const ch=e.target.closest?.('[data-calcat]');if(ch){CALCAT=ch.dataset.calcat;renderCal();return}
@@ -5333,7 +5333,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.913';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.914';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -6085,7 +6085,7 @@ document.addEventListener('click',e=>{
 let calcSeeded='';
 function calcFavPick(){
  const ids=[...new Set([chosenId(),...pickedIds(),...(me?APT.filter(a=>mk(me,'apt-'+a.id).i==='yes').map(a=>a.id):[])].filter(Boolean))],L=ids.map(id=>APT.find(a=>a.id===id)).filter(a=>a&&priceSource(a).hi>0).slice(0,30);
- return L.length?'<section class="calcRail"><h3>찜한 집으로 계산</h3><div>'+L.map(a=>'<button type="button" data-calcpick="'+esc(a.id)+'" aria-pressed="'+(calcAt?.id===a.id)+'"><b>'+esc(a.n)+'</b><small>'+kr(priceSource(a).hi)+' · 전용 '+arT(a.ar)+'</small></button>').join('')+'</div></section>':''
+ return L.length?'<section class="calcRail"><h3>찜한 집을 누르면 그 값으로 계산해요</h3><div>'+L.map(a=>'<button type="button" data-calcpick="'+esc(a.id)+'" aria-pressed="'+(calcAt?.id===a.id)+'"><b>'+esc(a.n)+'</b><small>'+kr(priceSource(a).hi)+' · 전용 '+arT(a.ar)+'</small></button>').join('')+'</div></section>':''
 }
 // 전세 계산도 찜한 전셋집에서 바로 시작한다.
 function calcRentPick(){
@@ -15952,7 +15952,7 @@ function rankHTML(size){
   (can?'<label class="rankFit"><input type="checkbox" data-rank-fit'+(rankFit?' checked':'')+'><span aria-label="예산 내 '+kr(budgetCap(rankKind))+'까지">'+kr(budgetCap(rankKind))+' 이하</span></label>':'')+(wait?'<p class="nt rankWait">불러오는 중이에요.</p>':'')+
   (L.length&&key!=='vol'&&key!=='pk'&&key!=='new'?'<p class="nt">직전 거래 한 건과 비교한 값이에요. 그 한 건이 유난히 낮거나 높으면 차이가 크게 나와요.</p>':'')+
   (key!=='vol'&&key!=='new'&&!natRank.direct?'<p class="nt rankWarn">직거래가 섞여 있을 수 있어요.</p>':'')+
-  (L.length?'<ol>'+L.map((r,i)=>key==='new'?freshRow(r,rankKind,i+1,!!mine):saleRow(r,i+1,key,rankKind,key==='pk'?'최고':'직전',mine?'':key==='vol'?'':inCap(r[6][2],r),!!mine)).join('')+'</ol>':wait?'':mine?'<p class="nt">예산 내에서는 찾지 못했어요. 다른 지역이나 순위도 골라 보세요.</p>':key==='new'?'<p class="nt">이 지역에는 새로 들어온 신고가 없어요.</p>':'<p class="nt">최근 '+natRank.days+'일 안에 비교할 거래가 없어요.</p>')+
+  (L.length?'<ol>'+L.map((r,i)=>key==='new'?freshRow(r,rankKind,'',!!mine):saleRow(r,i+1,key,rankKind,key==='pk'?'최고':'직전',mine?'':key==='vol'?'':inCap(r[6][2],r),!!mine)).join('')+'</ol>':wait?'':mine?'<p class="nt">예산 내에서는 찾지 못했어요. 다른 지역이나 순위도 골라 보세요.</p>':key==='new'?'<p class="nt">이 지역에는 새로 들어온 신고가 없어요.</p>':'<p class="nt">최근 '+natRank.days+'일 안에 비교할 거래가 없어요.</p>')+
   (size==='mini'?'<button type="button" class="rankMore" data-rank-all>'+(key==='new'?'더 보기':'10위까지 보기')+'</button>':'')+
   (key==='new'?'<p class="nt">'+day4(natNew.day)+'에 새로 받은 신고 '+(mine?'중 직거래를 빼고 예산 내는 '+mine.n.toLocaleString()+'건이에요. '+(mine.n>L.length?'그중 '+L.length+'건을 ':''):freshOf()[0].toLocaleString()+'건'+(freshOf()[0]>L.length?' 가운데 '+L.length+'건':'')+'이에요. ')+(rankAt==='전국'?'시도를 번갈아 ':'')+'최근 계약부터 보여요. 신고는 계약 뒤 30일 안에 하므로 계약일은 더 앞이에요. 국토교통부 신고</p>':'<p class="nt">'+day4(natRank.upd)+' 기준 · 최근 '+natRank.days+'일 계약, 국토교통부 신고'+(key==='vol'?'. '+'하루에 한꺼번에 팔린 단지, 전용 30㎡보다 작은 집만 있는 단지, 취소된 거래는 뺐어요.'+(mine?' 가격은 그 단지에서 가장 싼 면적의 최근 거래예요.':'')+' '+LATE30+' 건수는 더 늘 수 있어요.':key==='pk'?'. 같은 단지, 같은 전용면적의 최근 '+(rankKind==='villa'?6:14)+'개월 최고 거래와 비교했어요. 1·2층과 직거래는 뺐어요. '+LATE30:'. 같은 단지, 같은 전용면적의 직전 거래와 비교했어요. '+(natRank.direct?'1·2층과 직거래는 뺐어요.':'1·2층은 뺐고, 직거래는 다음 자료 갱신부터 빼요.')+' '+LATE30)+'</p>'))
 }
@@ -16411,7 +16411,7 @@ function rkView(L){
   const grid=`<div class="ig">${RKT.map(([kk,ic,t])=>kk==='reg'?`<a class="igi" href="https://www.iros.go.kr/" target="_blank" rel="noopener"><span>${ic}</span>${t}</a>`:`<button class="igi" data-rk="${kk}" aria-pressed="${kk===k}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
   let body;
   // 순위와 리포트만 위에서 오가고, 비교하기는 고른 집만 바로 보인다.
-  const two='<div class="homeModes rkTwo" role="group" aria-label="볼 자료">'+[['deal','실거래 순위'],['low','싸게 팔린 집'],['report','1년 전과 비교']].map(([v,t])=>'<button type="button" data-rk="'+v+'" aria-pressed="'+(v===k)+'">'+t+'</button>').join('')+'</div>';
+  const two='<div class="homeModes rkTwo" role="group" aria-label="볼 자료">'+[['deal','실거래 목록'],['low','싸게 팔린 집'],['report','1년 전과 비교']].map(([v,t])=>'<button type="button" data-rk="'+v+'" aria-pressed="'+(v===k)+'">'+t+'</button>').join('')+'</div>';
   if(k==='deal'||k==='up'||k==='dn')return two.replace('data-rk="deal" aria-pressed="false"','data-rk="deal" aria-pressed="true"')+rankHTML('full');
   if(k==='report')return two+reportHTML('full');
   if(k==='low')return two+lowHTML();

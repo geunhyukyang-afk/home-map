@@ -19,3 +19,7 @@ test('전월세 화면의 탭은 처음 봐도 아는 말이고 월세에서는 
 });
 test('알림과 앱 이름 창에는 닫는 단추가 있다',()=>{A.ok(r('news.js').includes('data-nwx')&&r('index.html').includes('data-brx')&&S.includes("closest?.('[data-nwx]'))nbClose()"))});
 test('알림의 × 단추는 창 안쪽 누름 처리에 막히지 않는다',()=>{const s=require('node:fs').readFileSync('app/priv/core.js','utf8');require('node:assert/strict').ok(s.includes("b.dataset.nbgo!=null||b.hasAttribute('data-nwx'))return;e.stopPropagation()"))});
+test('멀리 떨어진 집이 섞인 추천 순서는 다른 날 가도 된다고 위에서 먼저 말한다',()=>{
+ const N=require('node:fs').readFileSync('app/priv/notice.js','utf8'),at=N.indexOf('window.X_rtFar='),W={X_fdEnv:{kmLL:(a,b)=>Math.abs(a-b)}},NX={RT:['a','b'],APT:[{id:'a',ll:1},{id:'b',ll:60}]};
+ require('node:vm').runInNewContext(N.slice(at,N.indexOf('\n',at)),{window:W,NX});A.equal(W.X_rtFar(),true);NX.APT[1].ll=20;A.equal(W.X_rtFar(),false);NX.RT=[];A.equal(W.X_rtFar(),false)
+});
