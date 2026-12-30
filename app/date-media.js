@@ -43,6 +43,8 @@
       if (p.dist <= NEAR) out[p.kind].push(p);
     }
     for (const L of Object.values(out)) L.sort((a, b) => a.dist - b.dist);
+    // 자료가 없는 것과 받지 못한 것을 나눈다. 줄 이름만 도는 곳이 많아 숨은 값으로 둔다.
+    if (!index || all.includes(null)) Object.defineProperty(out, 'lost', { value: true });
     return out;
   }
 

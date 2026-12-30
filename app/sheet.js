@@ -2,7 +2,7 @@
 // 창의 내용과 모양은 건드리지 않는다. 닫을 때는 언제나 그 창의 닫기 단추나 닫기 물음(cancel)을 거치므로, 적던 것이 있으면 그 창이 먼저 묻는다.
 (root=>{
  // [창, 닫는 단추, 종류] m: 열린 동안 바깥을 막는다 · s: 지도와 함께 쓰는 작은 카드 · b: 뒤로 가기만
- const FLOAT=[['.rhCatMore','[data-rhcatshut]','m'],['.mmPanel','[data-mm=shut]','m'],['.arCard','[data-ar=shut]','s'],['.recCard','[data-rhcardx]','s'],['.mapPreview:not([hidden])','[data-mpx]','s'],['body.wkOn .wkBar','[data-wkx]','b'],['.rhNearMap:not(.noLL) #rhSheet[data-stop=full]','','b','X_sheetLower'],['body.mapView.mapListBig .mapResults.mSheet>.mapSheet','','b','X_listLower']];
+ const FLOAT=[['#npn:not([hidden])','','b','X_nbClose'],['.rhCatMore','[data-rhcatshut]','m'],['.mmPanel','[data-mm=shut]','m'],['.arCard','[data-ar=shut]','s'],['.recCard','[data-rhcardx]','s'],['.mapPreview:not([hidden])','[data-mpx]','s'],['body.wkOn .wkBar','[data-wkx]','b'],['.rhNearMap:not(.noLL) #rhSheet[data-stop=full]','','b','X_sheetLower'],['body.mapView.mapListBig .mapResults.mSheet>.mapSheet','','b','X_listLower']];
  // 손을 뗀 자리에서 닫을지: 충분히 내렸거나, 조금이라도 빠르게 밀어 내렸을 때.
  const gone=(y,v,h)=>y>Math.min(120,h*.3)||v>.5&&y>24;
  // 아래에 붙은 창만 밀어 닫는다. 화면을 다 덮는 창과 가운데 뜨는 창은 실수로 닫히지 않게 뒤로 가기와 닫기 단추만 쓴다.
