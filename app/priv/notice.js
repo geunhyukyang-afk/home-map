@@ -247,6 +247,8 @@ window.X_rtPre=()=>{
 };
 window.X_rtPending=()=>pendingVisits;
 window.X_rtAuto=()=>autoTrip;
+// 추천 순서에 하루에 돌기 어려운 먼 집이 있는지. 화면 위 안내가 아래 표시와 다른 말을 하지 않게 한다.
+window.X_rtFar=()=>{const L=NX.RT.map(id=>NX.APT.find(a=>a.id===id)).filter(a=>a?.ll),k=window.X_fdEnv?.kmLL;return !!k&&L.some((a,i)=>i&&k(L[i-1].ll,a.ll)>=50)};
 window.X_rtOrder=A=>[...A.filter(a=>a.id===startAt),...A.filter(a=>a.id!==startAt)];
 add('route-bottom',()=>{const APT=NX.APT,get=id=>APT.find(a=>a.id===id),RT=NX.RT||[];
   const all=RT.map(get).filter(Boolean),O=window.X_rtOrder(all.filter(a=>a.ll)),W=all.filter(a=>!a.ll);
