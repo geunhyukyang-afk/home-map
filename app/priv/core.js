@@ -5346,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.934';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.935';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18700,7 +18700,7 @@ function fkMainHTML(){
  return '<section class="fkM" aria-label="'+esc(nm)+' 맛집">'+(soloOn()||window.hcGuest?.()?'<button type="button" class="fkTwo" data-mnu="cplm"><span>둘이 함께 쓰는 데이트 앱</span><b>같이 쓰기</b></button>':'')+'<div class="fkH"><h2><em>'+esc(nm)+'</em> 맛집</h2><button type="button" data-darea>지역 바꾸기</button></div>'+(v?.st==='ok'?'<p class="fkSay">'+fkSay(h,top)+'</p>':'')+
   (v?.st!=='ok'?'<div class="fkW" role="status" aria-label="음식 종류를 모으는 중">'+'<i></i><i></i><i></i>'.repeat(2)+'</div>':
    top.map(k=>'<section class="fkS" data-fks="'+k.id+'"><h3><button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+FKNEXT+'</button></h3><ul>'+fkCards(h,k,P)+'</ul></section>').join('')+
-   '<div class="fkO" role="group" aria-label="다른 음식">'+rest.map(k=>'<button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+'</button>').join('')+'<button type="button" data-fk="all">맛집 전체 순위</button></div>'+
+   '<div class="fkO" role="group" aria-label="다른 음식">'+rest.map(k=>'<button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+'</button>').join('')+'<button type="button" data-fk="all">맛집 전체 순위</button></div>'+msRow()+
    '<p class="dWhy">'+(v?.r||2000)/1000+'km 안에서 가까이에 가게가 많은 음식부터예요 · 순위는 음식마다 앞에 나온 열 곳을 점수순으로 매긴 거예요 · 가게와 수는 카카오 장소 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값'+(top.some(k=>k.L.some(x=>window.DateMedia?.match(x,P)))?' · 사진 한국관광공사와 블로그':' · 사진 블로그')+'</p>')+'</section>'
 }
 // 목록 위쪽: 뒤로, 제목과 곳 수, 한 줄로 넘기는 필터. 그 아래에 작은 지도가 온다.
