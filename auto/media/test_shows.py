@@ -31,6 +31,10 @@ class T(unittest.TestCase):
                 if path.startswith('prfplc/'):return ET.fromstring('<dbs><db><la>37.58</la><lo>127.0</lo></db></dbs>')
                 return ET.fromstring('<dbs>'+db(mt20id='PF'+str(abs(hash(path))),prfpdfrom='2020.01.01',prfpdto='2099.01.01')+'</dbs>')
             with mock.patch.dict(os.environ,{'KOPIS_KEY':'k'}),mock.patch.object(shows,'call',call):shows.main()
+            # 시간이 다 되면 새로 묻지 않고, 받아 둔 것으로 그날 자료를 낸다.
+            asks=[]
+            with mock.patch.dict(os.environ,{'KOPIS_KEY':'k'}),mock.patch.object(shows,'LONG',-1),mock.patch.object(shows,'AGAIN',-9),mock.patch.object(shows,'call',lambda k,p,q=None:(asks.append(p),call(k,p,q))[1]):shows.main()
+            self.assertFalse([p for p in asks if p.startswith('pblprfr/')])
             I=json.loads((shows.OUT/'index.json').read_text());self.assertEqual((I['total'],I['cells']),(120,['375_1270']));self.assertIn('www.kopis.or.kr',I['source'])
             r=json.loads((shows.OUT/'375_1270.json').read_text())[0];self.assertEqual(len(r),13);self.assertEqual(r[-3:],[0,37.58,127.0])
 if __name__=='__main__':unittest.main()
