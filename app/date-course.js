@@ -239,7 +239,7 @@
         const end = t + stay, dark = c === 'date' && !has(p.open) && end > DUSK; let ask = false;
         if (dark && !(K.eve && end <= NIGHT + 30)) continue; if (dark && !K.out) ask = true;
         if (k === 'late' && open == null && end > NIGHT) continue;
-        if (k === 'night' && (o.wet && K.out || t > (o.cold ? 21 : 21.5) * 60)) continue; // 늦은 밤에 한 곳을 더 돌리지 않는다
+        if (k === 'night' && (o.wet && K.out || o.cold && K.out && h.way !== 'walk' || t > (o.cold ? 21 : 21.5) * 60)) continue; // 늦은 밤에 한 곳을 더 돌리지 않고, 추운 밤에 바깥을 걸으러 멀리 가지 않는다
         if (c === 'date' && (fee(p) > Math.max(0, s.purse) || s.L.some(q => q.c === 'date' && near(q.x, p)))) continue;
         const cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
         const cost = sure || (hotel ? null : B.rough(p, c, n));
@@ -257,7 +257,7 @@
     // 만날 곳이 정해지면 그 자리에서 출발해 첫 장소까지 가는 시간부터 센다.
     const run = want => { let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, m: 0, v: 0 }];
     for (const k of want) {
-      const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' || k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
+      const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' ? 80 : k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
       beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return [];
     }
     return beam; };
@@ -276,8 +276,8 @@
   // 이어 온 길을 거의 그대로 되돌아가면 깎는다.
   function back(L, p) {
     if (L.length < 2) return 0; const a = L[L.length - 2].x, b = L[L.length - 1].x, k = Math.cos(b.lat * Math.PI / 180), v = [b.lat - a.lat, (b.lng - a.lng) * k], w = [p.lat - b.lat, (p.lng - b.lng) * k], x = Math.hypot(...v), y = Math.hypot(...w);
-    // 멀리 갔다가 되돌아올수록 더 깎는다. 600m가 넘으면 1km마다 8점, 많아야 16점.
-    return x > .0018 && y > .0018 && (v[0] * w[0] + v[1] * w[1]) / x / y < -.6 ? 5 + Math.min(16, Math.max(0, Math.min(x, y) * 111 - .6) * 8) : 0;
+    // 멀리 갔다가 되돌아올수록 더 깎는다. 600m가 넘으면 1km마다 45점, 많아야 70점. 이름난 물가(30점), 해 지는 때(16점), 저녁 뒤 한 곳 더의 점수를 넘겨야 되돌아가지 않는다.
+    return x > .0018 && y > .0018 && (v[0] * w[0] + v[1] * w[1]) / x / y < -.6 ? 5 + Math.min(70, Math.max(0, Math.min(x, y) * 111 - .6) * 45) : 0;
   }
   // 저녁까지 남는 시간을 카페와 둘러볼 곳에 나눈다. 갈래마다 정한 가장 긴 시간과 닫는 시각을 넘기지 않는다.
   const most = (s, o) => { if (s.x.stage) return 0; const top = s.x.spend ? s.stay : s.c === 'cafe' ? 100 : s.c === 'date' ? o.cold && kindOf(s.x).out ? kindOf(s.x).stay[1] : kindOf(s.x).stay[2] : 75, z = s.x.open, H = z && !z.always ? z.m ? z.m[(o.month || 0) - 1] && [z.m[o.month - 1]] : z.h : null; let more = Math.max(0, top - s.stay); if (H) more = Math.min(more, Math.max(0, ...H.filter(([a, b]) => s.at >= a && s.end <= b).map(h => h[1] - s.end))); return more; };

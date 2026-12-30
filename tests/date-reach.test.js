@@ -53,7 +53,12 @@ require('node:test').test('좋아하는 음식을 골라도 두 끼를 같은 �
 // 2026-12-30: 북촌에서 2km 떨어진 청계천에 갔다가 인사동으로 되돌아오고, 밤 10시에 산책을 하나 더 넣던 것.
 require('node:test').test('멀리 갔다 되돌아오는 곳과 밤늦은 산책은 넣지 않는다',()=>{
  const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),D=(id,name,e,n,x)=>({id,name,group:'date',...at(e,n),co:1,fee:0,...x}),hub=D('h','은빛한옥마을',0,0,{co:4});
- const S=(id,cat,e,n,g='food')=>({id,name:'집'+id,cat:'음식점 > '+cat,group:g,...at(e,n),sit:1}),spots={food:[S('f1','한식 > 국수',90,0),S('f2','한식 > 육류,고기',-150,60),S('f3','양식',140,-90)],cafe:[S('c1','카페',60,80,'cafe')],date:[hub,D('near','은빛미술관',260,60),D('far','은빛천',2100,0),D('sq','은빛광장',-120,-160)]};
- for(const start of ['12:00','14:00']){const P=C.build({hub,spots,budget:200000,people:2,start,day:6,month:1,way:'car',sun:0});A.ok(!P.stops.some(s=>s.x.id==='far'),P.stops.map(s=>s.x.name).join());}
+ const S=(id,cat,e,n,g='food')=>({id,name:'집'+id,cat:'음식점 > '+cat,group:g,...at(e,n),sit:1}),spots={food:[S('f1','한식 > 국수',90,0),S('f2','한식 > 육류,고기',-150,60),S('f3','양식',140,-90)],cafe:[S('c1','카페',60,80,'cafe')],date:[hub,D('near','은빛미술관',260,60),D('far','은빛천',2000,0,{co:5,tour:1}),D('sq','은빛광장',-120,-160)]};
+ const L=C.build({hub,spots,budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',sun:1051}).stops.map(s=>s.x.id),i=L.indexOf('far');A.ok(i<0||i===L.length-1,L.join());
  for(const start of ['12:00','15:00','18:30','19:30'])for(const cold of [false,true])for(const s of C.build({hub,spots,budget:200000,people:2,start,day:6,month:1,cold}).stops||[])if(s.k==='night')A.ok(s.at<=(cold?1260:1290),start+' '+s.at);
+});
+require('node:test').test('이름난 물가라도 2km를 갔다가 되돌아오거나 추운 밤에 차로 가지 않는다',()=>{
+ const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),D=(id,name,e,n,x)=>({id,name,group:'date',...at(e,n),co:1,fee:0,...x}),S=(id,cat,e,n,g='food')=>({id,name:'집'+id,cat:'음식점 > '+cat,group:g,...at(e,n),sit:1});
+ {const hub=D('h','은빛한옥마을',0,0,{co:4,tour:1}),spots={food:[S('f1','한식 > 국수',90,0),S('f2','한식 > 육류,고기',-450,60),S('f3','양식',-440,-90)],cafe:[S('c1','카페',60,80,'cafe')],date:[hub,D('near','은빛미술관',260,60,{co:0}),D('far','은빛천',2000,0,{co:5,tour:1}),D('sq','은빛광장',-520,-160,{co:0})]};
+  const L=C.build({hub,spots,budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,sun:1051}).stops.map(s=>s.x.id);A.ok(!L.includes('far'),L.join());A.ok(L.includes('f1')&&L.includes('f3')&&L.includes('sq'),L.join());}
 });
