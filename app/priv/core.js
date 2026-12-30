@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.928';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.929';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -11472,7 +11472,7 @@ const WORKS={y1:['회사원, 재직 1년 이상',1],n1:['회사원, 재직 1년 
 const workMe=()=>iAm()||crew()[0],workSt=()=>{const w=workMe();if(!(PRO?.inc?.[w]>0))return '';const v=store.get('hc-workst',null);return WORKS[v]?v:tenure(w)!=null?tenure(w)<12?'n1':'y1':''};
 const WORKSAY={n1:'보금자리론과 디딤돌은 받은 급여를 1년 치로 환산하고, 계약이 1년보다 짧으면 10%를 빼고 봐요.',free:'3.3% 떼고 받는 돈은 60%만 소득으로 볼 수 있어요. 소득금액증명의 금액을 연봉에 입력하면 정확해져요. <button type="button" class="link" data-workst="freeok">그 금액을 입력했어요</button>',biz:'매출이 아니라 소득금액증명의 금액을 봐요. 연봉 칸에 그 금액이 있는지 확인해 주세요.',rest:'퇴직하면 소득이 없는 것으로 봐요. 건강보험료나 국민연금을 내고 있으면 그 금액으로 인정받을 수 있어요.'};
 const workAsk=()=>!(PRO?.inc?.[workMe()]>0)||workSt()||store.get('hc-worklater',0)?'':'<div class="qualAsk" role="group" aria-label="일하는 형태"><b>'+(soloOn()?'':'나는 ')+'지금 어떻게 일하나요?</b><div>'+Object.entries(WORKS).filter(([k])=>k!=='freeok').map(([k,[t]])=>'<button type="button" data-workst="'+k+'">'+t+'</button>').join('')+'</div><small>답은 이 휴대전화에만 저장해요. <button type="button" class="link" data-worklater>나중에</button></small></div>';
-const workLine=()=>{const v=workSt(),own=store.get('hc-workst',null);return !v||v==='y1'&&!own?'':'<p class="mixNote"><b>'+WORKS[v][0]+'</b>'+(own?' <button type="button" class="link" data-workst="">변경</button>':'')+(v==='n1'?' <button type="button" class="link" data-hdto="newjob">대출받는 방법</button>':'')+(WORKSAY[v]?window.X_more?window.X_more(WORKS[v][0],WORKSAY[v].split(/(?<=요\.)\s+/)[0],WORKSAY[v].split(/(?<=요\.)\s+/).slice(1)):'<br>'+WORKSAY[v]:'')+'</p>'};
+const workLine=()=>{const v=workSt(),own=store.get('hc-workst',null);return !v||v==='y1'&&!own?'':'<p class="mixNote"><b>'+WORKS[v][0]+'</b>'+(own?' <button type="button" class="link" data-workst="">변경</button>':'')+(v==='n1'?' <button type="button" class="link" data-hdto="newjob">대출받는 방법</button>':'')+(WORKSAY[v]?window.X_more?window.X_more(WORKS[v][0],WORKSAY[v].replace(/요\.\s+/g,'요.\n').split('\n')[0],WORKSAY[v].replace(/요\.\s+/g,'요.\n').split('\n').slice(1)):'<br>'+WORKSAY[v]:'')+'</p>'};
 // 대략 고른 답이 있을 때 예산이 어디부터 어디까지인지. 작은 쪽은 소득을 적게 인정받고 빚이 구간의 끝일 때, 큰 쪽은 반대일 때다.
 function roughRange(){
  if(noBorrowing()||noIncome())return null;const v=workSt(),cut=v?WORKS[v][1]:1,debt=(window.XB_DEBTS?.()||[]).some(d=>d.lo!=null),w=workMe();if(cut===1&&!debt)return null;
@@ -14360,7 +14360,8 @@ function rhSheetSet(stop){
  rhSheetPeekPaint();if((st==='full')!==(was==='full'))setTimeout(()=>browseTrail.sync());
  // 시트 높이가 바뀌면 보이는 지도 안에 반경 원을 다시 맞춘다(중심이 한쪽으로 치우치지 않게).
  // 옮기거나 넓히고 좁혀 보던 지도는 그대로 두고, 고른 곳이 시트에 가릴 때만 보이는 자리로 민다.
- if(rhMode()==='near')setTimeout(()=>{const M=RHMINIK;if(!rhNearOn()||!M?.fitNear)return;if(RHNEAR.sel||rhMapMoved()||M.lv0!=null&&M.lv0!==M.map?.getLevel?.())nearSee();else M.fitNear()},380);
+ // 목록이 지도를 다 덮은 동안에는 맞추지 않는다. 좁은 틈에 맞추면 전국까지 멀어졌다가 다시 당겨져 버벅인다.
+ if(rhMode()==='near'&&st!=='full')setTimeout(()=>{const M=RHMINIK;if(!rhNearOn()||!M?.fitNear||RHSH==='full')return;if(RHNEAR.sel||nearHand())nearSee();else M.fitNear()},380);
 }
 // 아래로 밀거나 뒤로 갈 때 한 단계만 접는다(sheet.js). 찾던 중이면 찾기를 접고 보던 지도로 온다.
 window.X_sheetLower=()=>{if(RHSH==='full'&&(rhFO()||RHFQ)){RHFQ='';RHFR=null;RHFN++;const q=$('rhFind');if(q){q.value='';q.blur()}rhSheetSet('mid');rhAfterCenter()}else rhSheetSet(RHSH==='full'?'mid':'min')};
@@ -15240,7 +15241,7 @@ function rhPinsRefresh(){
 // 손으로 옮기거나 키운 지도, 손가락이 닿아 있는 지도는 뒤늦게 온 자료가 다시 맞추지 않는다. 새로 찾을 때만 다시 맞춘다.
 let nearFitT=0;
 const nearHand=()=>{const M=RHMINIK;return !!M?.map&&M.lv0!=null&&(DBL.n>0||M.map.getLevel()!==M.lv0||rhMapMoved())};
-const nearFitSoon=()=>{if(!nearFitT)nearFitT=requestAnimationFrame(()=>{nearFitT=0;if(rhNearOn()&&!nearHand())RHMINIK?.fitNear?.()})};
+const nearFitSoon=()=>{if(!nearFitT)nearFitT=requestAnimationFrame(()=>{nearFitT=0;if(rhNearOn()&&RHSH!=='full'&&!nearHand())RHMINIK?.fitNear?.()})};
 const nearFitNew=()=>{if(RHMINIK)RHMINIK.lv0=null;nearFitSoon()};
 function rhNearPaintAll(){
  if(!rhNearOn())return;

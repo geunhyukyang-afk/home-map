@@ -72,7 +72,7 @@
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), body = text(d.text), url = String(d.url || '');
       if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
-      const S = body.split(/(?<=[.!?~])\s+|\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
+      const S = body.replace(/([.!?~])\s+/g, '$1\n').split(/\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
       const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
       seen.add(url); all.push({ t, title: text(d.title), url, by: text(d.by) || '블로그', bad: SORRY.test(t) });
