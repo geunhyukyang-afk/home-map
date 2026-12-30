@@ -27,6 +27,7 @@ test('올릴 때는 늘 기다리는 상태이고, 상태 말이 맞다',async()
  await A.rejects(M.member(fdb,()=>null).send(v),/session/);
 });
 test('화면은 회원 등록이라고 밝히고, 공공 자료 출처와 섞지 않는다',()=>{
+ A.ok(core.includes('맛집 전체 순위</button></div>\'+msRow()+'),'맛집 첫 화면에서 바로 보인다');
  A.ok(core.includes("x.spot?'회원 등록'")&&core.includes("x.spot?msV()?.note(x)")&&core.includes('x.base&&!x.spot'));A.ok(core.includes('ShopBase.fresh(B0,M)'));
 });
 test('켜져 있으면 개인정보 안내 두 곳에 적혀 있고, 바뀐 안내에 동의한 사람만 새로 올린다',()=>{
