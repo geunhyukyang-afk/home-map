@@ -14,5 +14,5 @@ test('가까운 다른 곳의 사진을 빌려 오지 않는다',()=>{const o=ow
  A.equal(o.dMine({id:'rec-park',recs:['park'],name:'뚝섬한강공원',lat:37.5295,lng:127.0702}).id,'park');A.deepEqual(o.plSeen({id:'rec-boat',recs:['boat']}).map(c=>c.id),['boat']);
  A.equal(o.dMine({id:'pt1',name:'뚝섬한강공원',lat:37.5294,lng:127.0701}).id,'park');A.equal(o.dMine({id:'pt2',name:'다른 식당',lat:37.5294,lng:127.0701}),undefined);
  A.equal(o.dMine({id:'pt3',name:'찍은 자리',lat:37.5293,lng:127.0700}).id,'boat','이름 없이 찍은 자리는 가장 가까운 것')});
-test('사진 핀은 줄인 사진만 쓴다',()=>{const p=at('async function pinCut(','function pinShot(');A.ok(p.includes('c.width=c.height=112'));A.ok(at('const recPinIn=','\n').includes("PINS.get(g.pic)||RHLOCK"))});
+test('사진 핀은 줄인 사진만 쓴다',()=>{const p=at('async function pinCut(','function pinShot(');A.ok(p.includes('c.width=c.height=112'));A.ok(p.includes('c.toBlob('),'화면을 멈추지 않게 따로 적는다');A.ok(!p.includes('toDataURL'));A.ok(at('const recPinIn=','\n').includes("PINS.get(g.pic)||RHLOCK"))});
 test('부동산 지도에서는 값을 가리지 않게 하트로 두고, 값 아래에 깐다(105.786)',()=>{const d=at('const drawRecs=()=>{','const draw=()=>{');A.ok(!d.includes('recShow(')&&d.includes('zIndex:RHPIN===c.id?3:0'))});

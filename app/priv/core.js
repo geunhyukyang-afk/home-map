@@ -5328,7 +5328,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.908';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.909';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14367,7 +14367,9 @@ async function pinCut(id){
  let i=null,w=0,h=0;try{const b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);i=await createImageBitmap(new Blob([u],{type:'image/jpeg'}),{resizeHeight:224,resizeQuality:'medium'});w=i.width;h=i.height}catch{i=null}
  if(!i){i=new Image();i.src=d;await i.decode();w=i.naturalWidth;h=i.naturalHeight}
  const n=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=112;
- c.getContext('2d').drawImage(i,(w-n)/2,(h-n)/2,n,n,0,0,112,112);i.close?.();return c.toDataURL('image/jpeg',.78)
+ c.getContext('2d',{willReadFrequently:true}).drawImage(i,(w-n)/2,(h-n)/2,n,n,0,0,112,112);i.close?.();
+ // 사진을 줄여 적는 일도 화면과 따로 돌게 한다. 바로 적으면 지도를 여는 동안 화면이 멈춘다.
+ return new Promise((ok,no)=>c.toBlob(b=>{if(!b)return no(0);const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)},'image/jpeg',.78))
 }
 function pinShot(id){
  if(PINDB!==db){PINDB=db;PINS.clear();PINQ.length=0}
