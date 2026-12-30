@@ -28,7 +28,7 @@ test('개인정보 안내는 두 곳이 같고, 확인 중이라는 말이 없�
 });
 test('위치 안내는 앱이 실제로 위치를 읽는 때와 같다',()=>{
   // 앱을 열 때 읽거나 기기에 남기면 안내에도 그렇게 적는다. 읽는 방법을 바꾸면 안내도 함께 바꾼다.
-  const opens=/setTimeout\(\(\)=>\{geoAsk\(\)/.test(html),keeps=html.includes('localStorage.setItem(GEO_KEY');
+  const opens=/setTimeout\(geoOpen,60\)/.test(html)&&/geoOpen=\(\)=>geoMay\(\)\.then\(ok=>ok\?geoAsk\(\)/.test(html),keeps=html.includes('localStorage.setItem(GEO_KEY');
   for(const t of [priv,html]){
     A.equal(t.includes('앱을 열 때와 내 위치를 누를 때 좌표를 읽어'),opens);
     A.equal(t.includes('마지막 위치는 이 기기에만 남'),keeps);
