@@ -33,7 +33,7 @@
   const pad = n => String(n).padStart(2, '0');
   // 기한 글의 마지막 날짜. 연도가 없거나 날짜가 아니면 null(모름).
   function until(text) {
-    const L = [...String(text || '').replace(/(?<!\d)(20\d\d)(\d\d)(\d\d)(?!\d)/g, '$1.$2.$3').matchAll(/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/g)].filter(m => +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31);
+    const L = [...String(text || '').replace(/(^|\D)(20\d\d)(\d\d)(\d\d)(?!\d)/g, '$1$2.$3.$4').matchAll(/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/g)].filter(m => +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31);
     if (!L.length) return null;
     const m = L[L.length - 1];
     return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);

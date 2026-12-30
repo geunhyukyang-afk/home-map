@@ -338,7 +338,7 @@ root.X_more=(title,lead,items,src)=>{
   return '\u2060<button type="button" class="tq" style="min-width:26px!important;min-height:26px!important" data-tqn="'+k+'" aria-label="'+esc(String(title).replace(/<[^>]+>/g,''))+' 자세히 보기"><i aria-hidden="true">?</i></button>'
 };
 root.X_cut=(html,title,src)=>{
-  const P=String(html).split(/(?<=[요다]\.)(?:\s+|<br>)(?![^<]*>)/).map(x=>x.trim()).filter(Boolean);
+  const P=String(html).replace(/([요다]\.)(?:\s+|<br>)(?![^<]*>)/g,'$1\u0001').split('\u0001').map(x=>x.trim()).filter(Boolean);
   if(P.length<2)return html;const q=root.X_more(title,P[0],P.slice(1),src);
   return /[>]$|<[^>]*$/.test(P[0].match(/(\S+)$/)?.[1]||'>')?P[0]+q:P[0].replace(/(\S+)$/,m=>'<span class="tqN">'+m+q+'</span>')
 };

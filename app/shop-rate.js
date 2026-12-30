@@ -37,7 +37,7 @@
     return one(w0, now0);
     function one(w, now) {
     if (/요일/.test(R) && (days(R.replace(/매주|\s/g, '')) || []).includes(w)) return '오늘 휴무';
-    const parts = s.split(new RegExp('(?<![~,·]\\s*)(?=\\[?(?:매일|평일|주말|' + D + ')(?:\\s*[~,·]\\s*' + D + ')*\\]?[\\s-]*\\d{1,2}:)')).filter(p => /\d:\d\d\s*~/.test(p)), head = new RegExp('^\\[?(매일|평일|주말|' + D + '(?:\\s*[~,·]\\s*' + D + ')*)');
+    const parts = s.split(new RegExp('(?=\\[?(?:매일|평일|주말|' + D + ')(?:\\s*[~,·]\\s*' + D + ')*\\]?[\\s-]*\\d{1,2}:)')).reduce((L, p) => { if (L.length && /[~,·]\s*$/.test(L[L.length - 1])) L[L.length - 1] += p; else L.push(p); return L; }, []).filter(p => /\d:\d\d\s*~/.test(p)), head = new RegExp('^\\[?(매일|평일|주말|' + D + '(?:\\s*[~,·]\\s*' + D + ')*)');
     const L = parts.filter(p => { const m = p.match(head); return m ? (days(m[1].replace(/\s/g, '')) || []).includes(w) : parts.length === 1; });
     if (L.length !== 1) return '';
     const min = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; }, T = [...L[0].matchAll(/([가-힣()\s]*)(\d{1,2}:\d\d)\s*~\s*(\d{1,2}:\d\d)/g)].map(m => ({ rest: /준비|휴게|브레이크/.test(m[1]), a: min(m[2]), b: min(m[3]) }));

@@ -223,7 +223,7 @@ function result(){
   else{
     box.innerHTML=`<p>${r.cap}</p><strong>${r.sum}</strong><small>${r.sub}</small>`;
     // 꼭 알아야 할 한 문장만 보이고 나머지는 접어 둔다
-    const [first,...rest]=r.note.split(/(?<=요\.) /);
+    const [first,...rest]=r.note.replace(/요\. /g,'요.\n').split('\n');
     rows.innerHTML=r.rows;note.textContent=first+' 실제 세금은 다를 수 있어요.';
     more.querySelector('p').textContent=[...rest,`근거는 ${BASIS[kind]}이고 2026년 12월 22일에 확인했어요.`].join(' ');
   }

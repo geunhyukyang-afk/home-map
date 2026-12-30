@@ -7,7 +7,7 @@ test('맛집 지도는 다시 그릴 때 새로 만들지 않고 보던 것을 �
 });
 test('손으로 키우거나 옮긴 지도는 뒤늦게 온 자료가 다시 맞추지 않는다',()=>{
  let lv=5,fit=0,moved=false;const M={map:{getLevel:()=>lv},lv0:5,fitNear:()=>fit++},DBL={n:0};
- const f=new Function('RHMINIK','DBL','rhMapMoved','rhNearOn','requestAnimationFrame',cut('let nearFitT=0;','function rhNearPaintAll')+';return {nearFitSoon,nearFitNew}')(M,DBL,()=>moved,()=>true,g=>{g();return 0});
+ const f=new Function('RHSH','RHMINIK','DBL','rhMapMoved','rhNearOn','requestAnimationFrame',cut('let nearFitT=0;','function rhNearPaintAll')+';return {nearFitSoon,nearFitNew}')('mid',M,DBL,()=>moved,()=>true,g=>{g();return 0});
  f.nearFitSoon();A.equal(fit,1);lv=3;f.nearFitSoon();A.equal(fit,1);lv=5;moved=true;f.nearFitSoon();A.equal(fit,1);moved=false;DBL.n=2;f.nearFitSoon();A.equal(fit,1);
  DBL.n=0;lv=3;f.nearFitNew();A.equal(fit,2);
 });
