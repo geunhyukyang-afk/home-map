@@ -181,9 +181,9 @@
   // o: DateBudget.plan이 받는 것 + hub(중심), town(동네 이름), cold, taste, lean, pts:{id: 100점 점수}, skip(앞에서 보여 준 가게), wide
   // 중심에서 직선 1.2km 안에 볼 곳이 여덟 곳 넘게 있는 동네는 그 안에서 짠다. 북촌에서 동대문까지 나갔다 오던 것을 막는다(2026-12-30).
   // 저장해 둔 곳은 멀어도 남긴다. 가까운 곳만으로 하루가 덜 차면 넓혀서 다시 짠다.
-  const TOWN = 1200;
+  const TOWN = 1200, KEEN = 30;
   // 코스 고르는 방식의 번호. 방식을 바꾸면 올린다. 그래야 오늘 이미 고른 코스도 새 방식으로 다시 짠다.
-  const RULE = '2026-12-30.5|';
+  const RULE = '2026-12-30.6|';
   // 예산을 정했는데(fit) 이 동네에서 못 맞추면, 맞춘 척하지 않고 가장 적게 드는 코스를 준다. 모자란 돈은 total의 short에 남는다.
   function build(o) {
     const P = town(o); if (!o.fit || o.peek || P.ok && P.stops.length > 2) return P;
@@ -232,10 +232,12 @@
 
     // 지금까지 고른 곳의 값(가운데값)이 쓸 돈을 넘으면 넘는 만큼 깎는다. 쓸 돈이 적으면 한 끼를 덜 넣은 코스가 앞선다.
     const room0 = budget - paid - move.hi, pen = m => fit ? 0 : Math.max(0, m - room0) / 1000 * 1.5;
-    // 예산을 거의 채우는 코스가 앞서게 한다. 반만 쓰는 코스는 20점 뒤지고, 마지막에 견줄 때 예산의 90%(B.NEAR)에 못 미치면 모자란 만큼 더 뒤진다.
-    const fill1 = hi => 40 * Math.min(1, hi / budget), full = hi => fill1(hi) - 160 * Math.max(0, B.NEAR - hi / budget);
+    // 예산을 거의 채우는 코스가 앞서게 한다. 반만 쓰는 코스는 20점 뒤진다. 마지막에 견줄 때는 예산에 못 미치는 만큼, 90%(B.NEAR)도 안 되면 더 많이 뒤지고, 낮은 값과 높은 값의 폭이 예산의 15%를 넘어도 뒤진다.
+    const fill1 = hi => 40 * Math.min(1, hi / budget), full = (hi, lo) => fill1(hi) - 160 * Math.max(0, B.NEAR - hi / budget) - 90 * Math.max(0, 1 - hi / budget) - 90 * Math.max(0, (hi - lo) / budget - .15);
     // 큰 갈래가 같거나, 고른 음식 하나(일식의 돈까스와 초밥)에 함께 드는 두 집
     const kin = p => suits(T, String(p.cat || '') + ' ' + p.name), twin1 = (a, b) => fam(a.cat) && fam(a.cat) === fam(b.cat) || kin(a).some(f => T[f] >= .4 && kin(b).includes(f));
+    // 예산을 채우느라 좋아하는 음식이 빠지지 않게, 직접 고른 음식(무게가 1보다 큼)이 처음 들어갈 때 더 쳐준다. 기록에서 배운 취향은 조금만.
+    const keen = (L, p) => { const v = taste1(T, String(p.cat || '') + ' ' + p.name); return v < .4 || L.some(q => q.c === 'food' && taste1(T, String(q.x.cat || '') + ' ' + q.x.name) >= .4) ? 0 : v > 1 ? KEEN : 12; };
     // 저녁이 남았으면 가장 싼 저녁값은 떼어 둔다. 앞에서 다 써 버린 차례만 남는 것을 막는다.
     const eatLast = fit && want.includes('dinner') ? Math.min(...POOL.dinner.map(x => menu(x.p, 'food', 1080)[0]).filter(Boolean).map(c => c.hi), Infinity) : 0;
     function step(s, k) {
@@ -286,7 +288,7 @@
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come, ...(od ? { od } : {}) }], used: [...s.used, p.id], now: end, at: p, m, h: h1, f: s.f + gain, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - B.mid(cost) / n : s.purse,
-          v: s.v + gain + v - cost0 - vague - (same ? (c === 'food' ? 40 : 13) + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && !fit && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - (fit && c === 'cafe' && s.L.some(q => q.c === 'cafe') ? 16 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+          v: s.v + gain + v - cost0 - vague - (same ? (c === 'food' ? 40 : 13) + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && !fit && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) + (fit && c === 'food' ? keen(s.L, p) : 0) - (fit && c === 'cafe' && s.L.some(q => q.c === 'cafe') ? 16 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
         }
       }
       return out;
@@ -303,7 +305,7 @@
     return beam; };
     const plans = H.stage ? around(start) : [want], alt = !H.stage && o.sun > 0 && wide(kindOf(H)) ? late(want, start, o.sun) : null, beam = [...plans.flatMap(run), ...(alt && String(alt) !== String(want) ? run(alt) : [])];
     // 차림까지 정해 예산에 가장 가까운 값으로 맞춘 다음 다시 줄 세운다.
-    const rate = L => { for (const s of L) { const r = s.L.filter(q => q.hop.way !== 'walk').length * ride; s.S = B.serve(s.L.map(q => q.od || (q.cost ? [q.cost] : [])), budget - move.hi - r, top - r); s.all = s.S.hi + r + move.hi; s.v += full(s.all) - s.f; } return L; };
+    const rate = L => { for (const s of L) { const r = s.L.filter(q => q.hop.way !== 'walk').length * ride; s.S = B.serve(s.L.map(q => q.od || (q.cost ? [q.cost] : [])), budget - move.hi - r, top - r); s.all = s.S.hi + r + move.hi; s.v += full(s.all, s.all - s.S.costs.reduce((a, c) => a + (c ? c.hi - c.lo : 0), 0)) - s.f; } return L; };
     if (fit) rate(beam); beam.sort((a, b) => b.v - a.v);
     // 그래도 예산이 많이 남으면 비싼 집으로 바꾸기보다 한 곳을 더 넣어 본다. 저녁 전에 한 곳, 아니면 저녁 뒤에 놀 곳이나 카페다.
     if (fit && !H.stage && beam.length && beam[0].all < budget * B.NEAR) {
