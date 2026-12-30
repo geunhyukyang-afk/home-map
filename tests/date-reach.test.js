@@ -62,3 +62,8 @@ require('node:test').test('이름난 물가라도 2km를 갔다가 되돌아오�
  {const hub=D('h','은빛한옥마을',0,0,{co:4,tour:1}),spots={food:[S('f1','한식 > 국수',90,0),S('f2','한식 > 육류,고기',-450,60),S('f3','양식',-440,-90)],cafe:[S('c1','카페',60,80,'cafe')],date:[hub,D('near','은빛미술관',260,60,{co:0}),D('far','은빛천',2000,0,{co:5,tour:1}),D('sq','은빛광장',-520,-160,{co:0})]};
   const L=C.build({hub,spots,budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,sun:1051}).stops.map(s=>s.x.id);A.ok(!L.includes('far'),L.join());A.ok(L.includes('f1')&&L.includes('f3')&&L.includes('sq'),L.join());}
 });
+require('node:test').test('다른 음식점이 조금 멀어도 두 끼를 돈까스와 일식으로 채우지 않는다',()=>{
+ const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),D=(id,name,e,n)=>({id,name,group:'date',...at(e,n),co:2}),hub=D('h','은빛호수',0,0),S=(id,cat,e,n,x)=>({id,name:'집'+id,cat:'음식점 > '+cat,group:'food',...at(e,n),sit:1,...x});
+ const P=C.build({hub,spots:{food:[S('j1','일식 > 돈까스,우동',100,0,{photo:1}),S('j2','일식',-120,0,{photo:1}),S('w1','양식 > 이탈리안',-900,300)],cafe:[{...S('c1','카페',60,60),group:'cafe'}],date:[hub,D('d1','은빛미술관',200,0),D('d2','은빛길',-200,60)]},pts:{j1:80,j2:78,w1:60},budget:200000,people:2,start:'12:00',day:6,month:1,way:'car',cold:true,taste:C.taste([],[],['일식'])}),F=P.stops.filter(s=>s.c==='food');
+ A.deepEqual(F.map(s=>s.x.id).sort().slice(-1),['w1'],F.map(s=>s.x.id).join());
+});

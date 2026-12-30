@@ -174,3 +174,7 @@ test('저녁에 갈 바깥이 없으면 늦게까지 여는 카페로 잇고, �
  const p=go(100000,{start:'18:30',spots:{...town(),date:[]}});assert.deepEqual(p.stops.map(s=>s.k),['dinner','late']);assert.ok(p.stops[1].end<=22*60);
  const t=town();t.food=[P('p2',0,{cat:'육류,고기'})];assert.ok(go(100000,{spots:t}).stops.some(s=>s.c==='date'&&s.cost.by==='free'));
 });
+
+test('낙산공원은 무료, 남산케이블카는 둘이 왕복 30,000원으로 센다',()=>{
+ const B=require('../app/date-budget.js'),A=require('node:assert/strict');A.equal(B.known({name:'낙산공원'},2,3).by,'free');const r=B.rough({name:'남산케이블카',cat:''},'date',2);A.equal(r.lo,30000);A.equal(r.hi,30000);A.equal(B.known({name:'낙산공원 카페',cat:'음식점 > 카페'},2,3),null);
+});
