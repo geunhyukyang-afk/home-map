@@ -963,6 +963,16 @@ window.alert=m=>{
       if(!go.isConnected||ME?.uid!==u.uid)return;
       uncertain=e?.code==='timeout';for(const b of [all,...bs])b.disabled=false;go.disabled=false;go.textContent='동의하고 시작하기';$i('agmsg').textContent='저장 완료를 확인하지 못했어요. 연결을 확인한 뒤 다시 눌러 주세요. ('+((e&&e.code)||'알 수 없음')+')'}}}))}
 
+  // 묶음 코드는 파일로 나누어 두었다. 먼저 받아 둔 것을 차례대로 실행한다. 파일로 부르면 브라우저가 전에 풀어 둔 것을 다시 쓴다.
+  let privP=null;
+  const privRun=()=>privP||=Promise.all([...document.querySelectorAll('script[type="application/x-hc-private"]')].map(node=>new Promise(ok=>{
+    const live=document.createElement('script');live.async=false;
+    if(node.dataset.src){live.onload=()=>ok(true);live.onerror=()=>ok(false);live.src=node.dataset.src}else{live.textContent=node.textContent;ok(true)}
+    node.replaceWith(live)
+  })));
+  const mediaName=(uid,space)=>n=>n+'/'+encodeURIComponent(uid)+'/'+encodeURIComponent(space);
+  // 로그인이 확인된 사람이 이 휴대전화에서 쓰던 그 사람이면, 방과 이용 상태를 서버에 묻는 동안 화면 코드를 먼저 돌려 둔다. 확인이 끝나기 전에는 여는 그림이 덮고 있고 자료도 받지 않는다.
+  const privSoon=u=>{try{const space=localStorage.getItem('hc-space');if(GUEST||incoming||badLink||!space||localStorage.getItem('hc-account')!==u.uid||location.search||location.hash)return;window.hcMediaName=mediaName(u.uid,space);privRun()}catch{}};
   function waitUser(){
     if(userP)return userP;
     userP=new Promise(res=>{
@@ -1031,7 +1041,7 @@ window.alert=m=>{
           if(!u){if(guestFirst()&&await startGuest())return;if(seq!==generation)return;if(cold)holdPrices();purgeDevice();showLogin();return}
           ME=u;
           showPreparing();
-          const ahead=roomAhead(u),stop=stopOf(u),must=await needAgree(u);if(seq!==generation)return;
+          const ahead=roomAhead(u),stop=stopOf(u);privSoon(u);const must=await needAgree(u);if(seq!==generation)return;
           // 방금 받은 계정 문서는 다시 받지 않는다. 동의를 새로 적었으면 바뀌었으니 다시 받는다.
           const seen=!must&&userSeen?.uid===u.uid?userSeen.s:null;userSeen=null;
           if(must)await showAgree(u);
@@ -1042,7 +1052,9 @@ window.alert=m=>{
           const finish=v=>{if(seq!==generation)return;if(entered||!CID||ME?.uid!==u.uid||auth.currentUser?.uid!==u.uid)return;
             const space=CID,uid=u.uid;
             const owns=()=>localStorage.getItem('hc-account')===uid&&localStorage.getItem('hc-space')===space;
+            let same=true;
             try{
+              same=owns();
               if(heldPrices&&(localStorage.getItem('hc-account')||localStorage.getItem('hc-space')))discardPrices();
               if(!owns()){
                 if(localStorage.getItem('hc-account')===uid&&!localStorage.getItem('hc-space')){
@@ -1064,13 +1076,15 @@ window.alert=m=>{
               try{resumePrices(uid,space,owns)}
               catch{discardPrices();ready(()=>window.X_tell('이 기기의 이전 매수가와 KB시세를 불러오지 못했어요. 계산 전에 직접 입력값을 확인해 주세요.'))}
             }
+            // 먼저 돌린 화면이 다른 계정이나 다른 방의 것이면 쓰지 않고 새로 연다.
+            if(privP&&!same){window.hcReload();return}
             ownsSession=owns;
             addEventListener('storage',e=>{
               if(ended||e.storageArea!==localStorage)return;
               if(e.key==='hc-erase-event'&&e.newValue==='1'&&owns())retireSession(false);
               else if([null,'hc-account','hc-space'].includes(e.key)&&!owns())retireSession(false)
             });
-            window.hcMediaName=n=>n+'/'+encodeURIComponent(uid)+'/'+encodeURIComponent(space);
+            window.hcMediaName=mediaName(uid,space);
             window.hcOwnsDevice=()=>!busy&&!ended&&owns()&&auth.currentUser?.uid===uid&&ME?.uid===uid&&CID===space;
             function closeSpace(){if(!busy)retireSession(true)}
             function guard(ref,valid){
@@ -1149,14 +1163,7 @@ window.alert=m=>{
               HcCarry.run(fdb,{uid,to:space,alive:()=>!!window.hcOwnsDevice?.()&&CID===space}).then(n=>{for(const v of Object.values(OLDS||{}))v.done=true;if(n)window.X_toast?.('쌓아 둔 기록 '+n+'개를 가져왔어요')},()=>{if(window.hcOwnsDevice?.())window.X_toast?.('기록을 다 옮기지 못했어요. 앱을 다시 열면 이어서 옮겨요. 원본은 그대로예요.')})
             },800),{once:true});
             if(!GUEST){try{localStorage.setItem('izip-member','1')}catch{}addEventListener('couple-ready',()=>setTimeout(()=>moveGuest(uid,space).catch(()=>{}),1200),{once:true})}
-            // 묶음 코드는 파일로 나누어 두었다. 먼저 받아 둔 것을 차례대로 실행한다. 파일로 부르면 브라우저가 전에 풀어 둔 것을 다시 쓴다.
-            const privNodes=[...document.querySelectorAll('script[type="application/x-hc-private"]')];
-            const privLoad=node=>new Promise(ok=>{
-              const live=document.createElement('script');live.async=false;
-              if(node.dataset.src){live.onload=()=>ok(true);live.onerror=()=>ok(false);live.src=node.dataset.src}else{live.textContent=node.textContent;ok(true)}
-              node.replaceWith(live)
-            });
-            Promise.all(privNodes.map(privLoad)).then(done=>{
+            privRun().then(done=>{
               // 하나라도 못 받았으면 빈 화면으로 두지 않고 한 번만 다시 연다(boot-watch와 같은 표시를 쓴다).
               if(done.includes(false)&&!location.search&&!location.hash)try{const K='hc-boot-again';if(Date.now()-(+sessionStorage.getItem(K)||0)>300000){sessionStorage.setItem(K,String(Date.now()));location.reload();return}}catch{}
               document.documentElement.removeAttribute('data-hc-pending');
@@ -2205,7 +2212,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.911.34c2189dcdfd';
+  const installed='v105.912.c30e4e02f8f7';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
