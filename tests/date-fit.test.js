@@ -46,3 +46,6 @@ test('채울 가게가 없으면 비싼 척하지 않고 남는 돈을 적는다
  const t=B.tally({stops:B.fromPlan(P),day:3,month:5,budget:200000,people:2});A.match(B.lines(t).spare,/남아요/);A.equal(B.lines(t).over,'');
  A.doesNotMatch(B.head(go(120000)),/남아요/);A.equal(B.tally({stops:B.fromPlan(P),day:3,month:5,people:2}).spare,0);
 });
+test('예산을 채우느라 직접 고른 음식이 빠지지 않고, 값의 폭이 예산의 3할을 넘지 않는다',()=>{
+ for(const b of [80000,120000,200000])for(const day of [3,6]){const P=go(b,{day,taste:C.taste([],[],['일식'])}),say=[b,day,P.sum.lo,P.sum.hi].join();A.ok(P.liked.includes('일식'),say);A.ok(P.sum.hi-P.sum.lo<=b*.3,say)}
+});
