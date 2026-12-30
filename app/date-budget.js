@@ -102,6 +102,7 @@
     if (!o) return null;
     if (o.always) return true;
     if (holiday && o.hol) return null;
+    if (o.f) return holiday ? null : o.f(at, stay, day);
     if (Array.isArray(o.off) && o.off.includes(day)) return holiday ? null : false;
     const M = o.m && o.m[(month || 0) - 1], H = o.m ? M && [[M[0], M[1]]] : o.h, last = o.m ? M && M[2] : o.last;
     if (!Array.isArray(H) || !H.length) return null;
