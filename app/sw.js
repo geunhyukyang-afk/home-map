@@ -1,4 +1,4 @@
-const V='v105.904.0ed01974c92f';
+const V='v105.905.090b60d58c7d';
 const name='couple-home-map-'+V;
 const scope=self.registration.scope;
 const shell=['./','index.html','core.js','priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js','faq.js','open-feed.js','big.css','pick-share.js','shop-info.js','shop-base.js','carry.js','perks.js','keep.js','keep-ui.js','draft-keep.js','terms.js','rules.js','loan.js','buy-fee.js','wish.js','deal.js','home-facts.js','apply-facts.js','pick.js','compare.js','town.js','trip.js','map-more.js','arrive.js','sheet.js','record-hub.js','share-in.js','list-in.js','date-media.js','date-budget.js','date-course.js','date-promise.js','date-track.js','grade.js','shop-photos.js','shop-rate.js','weather-food.js','trend.js','meal.js','taste.js','anniv-card.js','two-home.js','live.js','benefits.js','news.js','card-fit.js','sub-score.js','insurance.js','tax.js','tax-ui.js','deed.js','deed-ui.js','rent-guide.js','firebase-config.js','fonts/pretendard.css','manifest.webmanifest','manifest.json','icons/icon-192.png','icon.jpg',
@@ -23,8 +23,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||!r.url.startsWith(scope)||r.headers.has('Authorization'))return;
- // 다른 앱에서 공유받아 열 때는 그 글과 링크를 서버로 보내지 않는다. 화면은 주소에서 직접 읽는다.
- const share=r.mode==='navigate'&&['share_title','share_text','share_url'].some(k=>u.searchParams.has(k));
+ // 주소 뒤에 말이 붙어 열려도(공유, 로그인하고 돌아올 때, 전월세 링크) 받아 둔 판을 쓴다. 새 첫 장과 예전 파일이 섞이면 '접속 확인' 화면에서 멈춘다. 붙은 말은 서버로 보내지 않고 화면이 주소에서 직접 읽는다.
+ const share=r.mode==='navigate'&&!!u.search&&['','index.html'].includes((u.origin+u.pathname).slice(scope.length));
  if(u.search&&!share)return;
  const rel=share?'':r.url.slice(scope.length),own=['','index.html',...shell].includes(rel);
  if(!own&&! /^(nat|data|icons)\//.test(rel))return;
