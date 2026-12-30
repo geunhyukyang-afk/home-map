@@ -5334,7 +5334,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.917';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.918';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8305,11 +8305,22 @@ const basisSay=a=>'호가·KB시세 '+(v=>v.p||v.k?'수정':'입력')(needIn(a))
 const moneyTwo=(need,pay,sub,loan=0)=>'<span class="won2'+(pay?'':' solo')+'"><span class="wl">필요한 '+myM()+' <small>참고용</small></span>'+(pay?'<span class="wl r">'+(PM()==='매달'?'갚을 돈':payName())+'</span>':'')+'<b class="wn">'+kr(need)+'</b>'+(pay?'<b class="wp">'+(PM()==='매달'?'월 ':'')+won(pay)+'</b>':'')+'<small>세금·복비 포함'+(pay?'':loan>0?' · <span class="nb">대출 '+kr(loan)+' 받을 때</span>':' · 대출 없이')+'</small>'+(pay?'<small class="r">'+sub+'</small>':'')+'</span>';
 const pctOf=(n,P)=>Math.floor(n/P*100+1e-9)+'%';
 function topLine(a,v=needIn(a)){
- const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>',say='<p class="ansWhat">'+dots(topPlace(a))+'</p>',deal=dealLine(a);if(!x)return say+needLine(a,v);
+ const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>',say='<p class="ansWhat">'+dots(topPlace(a))+'</p>',deal=topThree(a,v,null,null);if(!x)return say+needLine(a,v);
  if(x.ask)return say+deal+'<p class="topAns ask"><b>대출 조건 확인 필요</b></p><button type="button" class="topFill" data-myed="s0">대출 조건 입력하기</button>';
  const o=ansOf(a,v,x),quiet=o.st==='own'||o.st==='ok';
- return say+deal+(o.st==='ask'?'':moneyTwo(o.need,o.pay,[nb(pctOf(x.loan,v.P)+' 대출'),x.r?nb(x.r+'%'):'',nb('30년')].filter(Boolean).join(' · '),x.loan))+
+ return say+(o.st==='ask'?deal:topThree(a,v,o,x))+
   (quiet?'':'<p class="topAns '+o.st+'"><b>'+o.t+'</b>'+(o.sub?'<span>'+o.sub+'</span>':'')+'</p>')+(o.miss?'<button type="button" class="topFill" data-myed="s0">'+esc(o.miss)+' 입력하기</button>':'')
+}
+// 카드에 먼저 보이는 세 줄: 집값, 내가 낼 돈, 다달이 갚을 돈. 집값 옆에는 어느 달 실거래인지, 직접 적은 값인지 작게 남긴다.
+function topThree(a,v,o,x){
+ const src=priceSource(a),m=/^(\d\d)\.(\d\d)/.exec(src.day||''),row=(t,s,b)=>'<div><dt>'+t+(s?' <small>'+esc(s)+'</small>':'')+'</dt><dd>'+b+'</dd></div>',
+  tag=v.p?v.name:m?(+m[1]===new Date().getFullYear()%100?'':'20'+m[1]+'년 ')+(+m[2])+'월 실거래'+(src.direct?' · 직거래':''):'추정';
+ return '<dl class="top3">'+(v.P>0?row('집값',tag,kr(v.P)):'')+(o?row('대출 말고 필요한 돈','',kr(o.need))+(o.pay?row(PM()==='매달'?'매달 갚을 돈':payName(),'',won(o.pay)):row('대출','',x.loan>0?kr(x.loan):'없음')):'')+'</dl>'
+}
+// "계산 자세히 보기" 안에 두는 셈: 근거가 된 거래 한 줄과 세금·대출 비율·금리·기간까지.
+function topFull(a,v=needIn(a)){
+ const x=needAt(a,v.P,v.K),nb=t=>'<span class="nb">'+t+'</span>',deal=dealLine(a);if(!x||x.ask)return deal;const o=ansOf(a,v,x);
+ return deal+(o.st==='ask'?'':moneyTwo(o.need,o.pay,[nb(pctOf(x.loan,v.P)+' 대출'),x.r?nb(x.r+'%'):'',nb('30년')].filter(Boolean).join(' · '),x.loan))
 }
 // 카드 아래쪽 두 줄: 셈의 근거, 그리고 집이 있는지 묻는 줄. 호가와 KB시세를 적는 동안에도 함께 바뀐다.
 const topBasis=(a,v=needIn(a))=>{const x=needAt(a,v.P,v.K),o=x&&!x.ask?ansOf(a,v,x):null;return (o?.st==='ok'?'<b>예산 내</b>':'')+basisHTML(a,v,x)};
@@ -8376,7 +8387,7 @@ function needRead(i){
  if(bad)needBad.set(priceSlot(a),d);else needBad.delete(priceSlot(a));
  box.classList.toggle('bad',bad);box.querySelector('.needErr').textContent=bad?NEEDERR:'';
  const w=needIn(a),P=p||priceSource(a).hi||0,v=bad?w:{...w,p,k,P,K:needKB(a,k,P)},line=box.closest('.slim')?.querySelector('.needOut');
- if(line){line.innerHTML=(line.dataset.top!=null?topLine:rowLine)(a,v)+(line.dataset.odd||'');const B=box.closest('.topBox');if(B){B.querySelector('.basis').innerHTML=topBasis(a,v);B.querySelector('.topAsk').innerHTML=topAsk(a,v)}}box.querySelector('.needSum').innerHTML=needMore(a,v,[0]);box.querySelector('.needMore').innerHTML=needMore(a,v,[1]);return {a,p,k}
+ if(line){line.innerHTML=(line.dataset.top!=null?topLine:rowLine)(a,v)+(line.dataset.odd||'');const B=box.closest('.topHome');if(B){B.querySelector('.topFull').innerHTML=topFull(a,v);B.querySelector('.basis').innerHTML=topBasis(a,v);B.querySelector('.topAsk').innerHTML=topAsk(a,v)}}box.querySelector('.needSum').innerHTML=needMore(a,v,[0]);box.querySelector('.needMore').innerHTML=needMore(a,v,[1]);return {a,p,k}
 }
 document.addEventListener('input',e=>{const i=e.target.closest?.('[data-need]');if(i)needRead(i)});
 document.addEventListener('change',e=>{
@@ -16991,12 +17002,12 @@ function doorsHome(recent,bar,search,note){
    needRows.set(a.id,row);
    const fit=!both&&!mine&&(v=>(x=>x&&!x.ask&&ansOf(a,v,x).st==='no')(needAt(a,v.P,v.K)))(needIn(a))&&picks.find(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i&&topOk(b));
    const face=(t,on,c)=>'<i class="topFace'+c+(on?' on':'')+'">'+esc(t)+'</i>',k='sm-'+a.id;
-   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead'+(both||his||p?'':mine?' bare face1':' bare')+'"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?peerIs()+' 찜한 집이에요. <span class="nb">나도 찜할까요?</span>':'지금 볼 집')+'</h2></div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+pj(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
-    '<div class="topBox"><button type="button" class="topName" '+detail(a)+'><span>'+esc(lotName(a)[0])+'</span><i class="mGo" aria-hidden="true"></i></button><div class="needOut" data-top data-odd="'+esc(oddSay(a,row))+'">'+topLine(a)+oddSay(a,row)+'</div>'+
-    '<details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><span class="basis">'+topBasis(a)+'</span><i class="foldSay" aria-hidden="true">'+basisSay(a)+'</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div>'+(mine?'':'<div class="slimAct"><button type="button" class="link slimNo" data-verdict="no" data-home="'+esc(a.id)+'">추천에서 제외</button></div>')+'</details><div class="topAsk">'+topAsk(a)+'</div></div>'+
-    '<div class="topBtns">'+(fit?'<button type="button" class="topNo" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button><button type="button" class="topYes" data-topnext="'+esc(fit.id)+'">예산에 맞는 집 보기</button>':(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'<button type="button" class="topNo" data-topnext>'+(his&&!mine?'나중에':'다음 집')+'</button>':'<button type="button" class="topNo" data-hub="map">지도 보기</button>')+
+   const btns='<div class="topBtns">'+(fit?'<button type="button" class="topNo" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button><button type="button" class="topYes" data-topnext="'+esc(fit.id)+'">예산에 맞는 집 보기</button>':(picks.some(b=>b.id!==a.id&&!topSkip.has(b.id)&&!mk(me,'apt-'+b.id).i)||peerWaits().some(id=>id!==a.id&&!topSkip.has(id))?'<button type="button" class="topNo" data-topnext>'+(his&&!mine?'나중에':'다음 집')+'</button>':'<button type="button" class="topNo" data-hub="map">지도 보기</button>')+
      (both?n2>1?'<button type="button" class="topYes" data-path="compare">'+Math.min(n2,3)+'곳 비교하기</button>':'<button type="button" class="topYes" data-path="check" data-from="'+esc(a.id)+'">방문 체크</button>':mine?'<button type="button" class="topYes" data-share-home="'+esc(a.id)+'">가까운 사람에게 보내기</button>':
-      '<button type="button" class="topYes" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button>'))+'</div></section>'};
+      '<button type="button" class="topYes" data-verdict="yes" data-home="'+esc(a.id)+'">♡ '+(his?'나도 찜':'찜하기')+'</button>'))+'</div>';
+   return '<section class="topHome slim" aria-label="지금 볼 집"><div class="topHead'+(both||his||p?'':mine?' bare face1':' bare')+'"><div><h2>'+(both?'둘 다 찜했어요':mine?'찜했어요':his?peerIs()+' 찜한 집이에요. <span class="nb">나도 찜할까요?</span>':'지금 볼 집')+'</h2></div>'+(p||mine?'<span class="topFaces">'+(p?'<span role="img" aria-label="'+pj(his?'상대는 찜했어요':'상대는 아직 안 골랐어요')+'">'+face([...(pn||'상대')].slice(0,2).join(''),his,his?'':' off')+'</span>':'')+(mine?'<button type="button" class="topMe" data-verdict="yes" data-home="'+esc(a.id)+'" aria-pressed="true" aria-label="내 찜 해제">'+face('나',1,'')+'</button>':'<span role="img" aria-label="나는 아직 안 골랐어요">'+face('나',0,' off')+'</span>')+'</span>':'')+'</div>'+
+    '<div class="topBox"><button type="button" class="topName" '+detail(a)+'><span>'+esc(lotName(a)[0])+'</span><i class="mGo" aria-hidden="true"></i></button><div class="needOut" data-top data-odd="'+esc(oddSay(a,row))+'">'+topLine(a)+oddSay(a,row)+'</div><div class="topAsk">'+topAsk(a)+'</div></div>'+btns+
+    '<details class="calcAll" data-k="ca-'+esc(a.id)+'"'+(OPEN.has('ca-'+a.id)||OPEN.has(k)?' open':'')+'><summary>계산 자세히 보기</summary><div class="topBox"><div class="topFull">'+topFull(a)+'</div><details class="slimFold" data-k="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary aria-label="'+esc(a.n)+' 호가와 KB시세 입력"><span class="basis">'+topBasis(a)+'</span><i class="foldSay" aria-hidden="true">'+basisSay(a)+'</i></summary>'+needEdit(a)+'<div class="trustBox">'+trustNote(a,row,true)+'</div>'+(mine?'':'<div class="slimAct"><button type="button" class="link slimNo" data-verdict="no" data-home="'+esc(a.id)+'">추천에서 제외</button></div>')+'</details></div></details></section>'};
  // 한 목록에 같은 이름이 있으면 동을, 동까지 같으면 지번을 앞에 붙인다.
  const sameName=a=>{const n=lotName(a)[0],L=picks.filter(b=>b!==a&&lotName(b)[0]===n&&(b.rg!==a.rg||b.jb!==a.jb)),dong=String(a.rg||'').split(' ').at(-1);return L.length?dong+(L.some(b=>b.rg===a.rg)&&a.jb?' '+a.jb:'')+' '+n:n};
  rowName=sameName;
@@ -19407,9 +19418,10 @@ function hHomeTidy(s){
   if((ht||tc)&&!fh.querySelector(':scope > .hCalcFold')){
    const bud=ht&&ht.querySelector('.topBud b')?ht.querySelector('.topBud b').textContent:'';
    const fd=document.createElement('details');fd.className='hCalcFold';fd.dataset.k='home-calc';if(OPEN.has('home-calc'))fd.open=true;
-   fd.innerHTML='<summary><span>조건 · 계산 <small>'+(bud?'예산 '+esc(bud)+' · 대출 · 조건':'대출 · 조건 · 세금')+'</small></span></summary><div class="hCalcBody"></div>';
+   fd.innerHTML='<summary><span>'+(bud?ourW()+' 예산 <b>'+esc(bud)+'</b>':'조건 · 계산 <small>대출 · 조건 · 세금</small>')+'</span></summary><div class="hCalcBody"></div>';
    const body=fd.querySelector('.hCalcBody');
-   if(ht)body.append(ht);if(tc)body.append(tc);
+   const ca=tc?.querySelector('.calcAll');
+   if(ht&&!ca)body.append(ht);if(tc)body.append(tc);if(ht&&ca)ca.append(ht);
    const all=fh.querySelector(':scope > .slimAll'),more=fh.querySelector(':scope > details.homeMore');
    if(all)all.after(fd);else if(more)fh.insertBefore(fd,more);else fh.append(fd);
   }
