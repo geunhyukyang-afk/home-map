@@ -58,7 +58,7 @@ test('안 돼요는 접고 까닭을 보이며, 갈래는 셋뿐이다',()=>{
  assert.match(h,/<details><summary>안 돼요 \d개/);assert.match(h,/소득 없음/);assert.equal(N.KINDS.length,3);
  assert.equal((h.match(/role="tab"/g)||[]).length,3);
  const s=N.panel({me:me(),st:{off:['us']},today:T,home:[],us:[],kind:'us'});assert.doesNotMatch(s,/우리 둘/);
- assert.match(N.panel({me:me(),st:{},today:T,home:[],us:[],set:true}),/휴대전화를 울리지 않아요/);
+ assert.match(N.panel({me:me(),st:{},today:T,home:[],us:[],set:true}),/휴대전화는 울리지 않아요/);
 });
 test('상대가 숨긴 정보로는 판정을 보이지 않는다',()=>{
  const x=id('pension');assert.match(N.sheet(x,me(),{},T,{},{n:'하늘',v:''}),/보이지 않게 해 두었어요/);

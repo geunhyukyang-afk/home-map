@@ -98,7 +98,7 @@ const S=(c,id,i,more={},x={})=>({c,x:P(id,i,x),...more}),H=[{who:'나',ll:[37.5,
 const own=()=>[S('food','a',0,{},{cat:'칼국수'}),S('cafe','b',2,{},{cat:'커피전문점'}),S('date','c',4,{},{fee:3000}),S('food','d',30,{},{cat:'한식 > 한정식'})];
 const sums=t=>{const L=[...t.stops.map(s=>s.cost),...t.move.items.map(v=>v.cost)];assert.equal(t.sum.lo,L.reduce((a,c)=>a+c.lo,0));assert.equal(t.sum.hi,L.reduce((a,c)=>a+c.hi,0));assert.equal(t.sum.hi,t.known.hi+t.guess.hi);assert.equal(t.sum.hi,t.eat.hi+t.play.hi+t.move.hi)};
 test('직접 짠 코스: 총액은 칸마다의 합이고 모르는 값은 0원이 아니라 빠졌다고 적는다',()=>{
- for(const way of ['auto','transit','car','walk']){const t=B.tally({stops:own(),homes:H,way,day:6});sums(t);assert.ok(t.miss.some(m=>m.key==='d'&&/밥값/.test(m.say)),way);assert.match(B.lines(t).miss,/빼고$/)}
+ for(const way of ['auto','transit','car','walk']){const t=B.tally({stops:own(),homes:H,way,day:6});sums(t);assert.ok(t.miss.some(m=>m.key==='d'&&/밥값/.test(m.say)),way);assert.match(B.lines(t).miss,/(빼고|뺐어요)$/)}
 });
 test('본인이 고친 값은 확인한 값이 되고 빠진 목록에서 사라진다',()=>{
  const t=B.tally({stops:own(),homes:H,day:6,edits:{d:64000}});sums(t);assert.equal(t.stops[3].cost.by,'mine');assert.ok(!t.miss.length);assert.equal(B.say(t.stops[3].cost),'64,000원');
