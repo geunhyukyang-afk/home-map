@@ -50,6 +50,10 @@ def won(s):
 def day(s):
     m=re.fullmatch(r'(20\d\d)[.-]?(\d\d)[.-]?(\d\d)',(s or '').strip());return '-'.join(m.groups()) if m else ''
 
+def hall(s):
+    # '블루스퀘어 (구. 블루스퀘어(신한카드홀))'처럼 괄호 안에 괄호가 있는 이름은 맨 앞 이름만 남긴다.
+    return re.sub(r'\s+',' ',(s or '').split('(')[0].rstrip(' )')).strip()
+
 def show(x,kind):
     """자세한 줄 하나를 [번호, 이름, 갈래, 공연장, 시작일, 끝일, 여덟 칸 시각, 분, 싼 값, 비싼 값]으로. 못 쓰면 까닭."""
     n=re.sub(r'\s*\[[^\]]*\]\s*$','',txt(x,'prfnm'));age=txt(x,'prfage')
@@ -62,8 +66,7 @@ def show(x,kind):
     if not T:return '시각을 읽지 못함'
     if not L:return '걸리는 시간 없음'
     w=won(txt(x,'pcseguidance'))
-    hall=re.sub(r'\s+',' ',re.sub(r'\([^)]*\)','',txt(x,'fcltynm'))).strip()
-    return [txt(x,'mt20id'),n,kind,hall,a,b,T,L,*(w or [None,None])]
+    return [txt(x,'mt20id'),n,kind,hall(txt(x,'fcltynm')),a,b,T,L,*(w or [None,None])]
 
 def call(key,path,q=None):
     u=f'www.kopis.or.kr/openApi/restful/{path}?'+urllib.parse.urlencode(dict(service=key,**(q or {})));err=None
@@ -122,6 +125,7 @@ def main():
     for i,v in seen.items():
         r=v['r']
         if isinstance(r,str):why[r]+=1;continue
+        r[3]=hall(r[3])     # 이름을 다듬기 전에 받아 둔 줄
         at=S['hall'].get(v['h'])
         if not at or not(32<at[0]<39.5 and 124<at[1]<132):why['자리 없음']+=1;continue
         if r[5]>=today:L.append([*r,rank.get(i,0),*at])
