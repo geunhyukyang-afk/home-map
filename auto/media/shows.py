@@ -130,7 +130,7 @@ def main():
     for k,v in T.items():(OUT/f'{k}.json').write_text(json.dumps(v,ensure_ascii=False,separators=(',',':')))
     for f in OUT.glob('*_*.json'):
         if f.stem not in T:f.unlink()
-    (OUT/'index.json').write_text(json.dumps(dict(asOf=today,total=len(L),cells=sorted(T),source=SRC),ensure_ascii=False)+'\n')
+    (OUT/'index.json').write_text(json.dumps(dict(asOf=today,total=len(L),till=(now-timedelta(days=1)).date().isoformat() if rank else '',cells=sorted(T),source=SRC),ensure_ascii=False)+'\n')
     SEEN.write_text(json.dumps(dict(hall=S['hall'],show=seen),ensure_ascii=False,separators=(',',':'))+'\n')
 
 if __name__=='__main__':

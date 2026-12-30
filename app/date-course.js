@@ -313,8 +313,12 @@
   // 걸을 만한 도시공원(auto/media/green.py). 이미 아는 곳과 같은 공원은 부른 쪽에서 뺀다.
   const tile = new Map(), jsonOf = u => { if (!tile.has(u)) tile.set(u, get(u).then(v => { if (!v) tile.delete(u); return v; })); return tile.get(u); };
   const toPark = r => Array.isArray(r) && r[0] && Number.isFinite(r[1]) && Number.isFinite(r[2]) ? { id: 'g' + r[1] + ',' + r[2], name: r[0], lat: r[1], lng: r[2], group: 'date', cat: '공원 > ' + r[3], catShort: r[3], area: r[4], park: 1 } : null;
+  // 공연예술통합전산망 자료를 쓰는 조건: 집계기간과 집계대상, 전체 관객 수와 다를 수 있다는 말을 함께 적는다.
+  let till = '';
+  const tally = () => '공연 차례에 쓴 예매 순위는 집계기간 ' + (till ? '최종집계 ' + till.replace(/-/g, '.') : '자료를 받은 전날까지') + ', 집계대상 모든 공연 데이터 전송기관. 연계기관의 티켓판매시스템에서 발권된 분량 기준이라 공연의 전체 관객 수와 차이가 있을 수 있음';
   async function near0(dir, ll, m, to) {
-    const I = await jsonOf('facts/' + dir + '/index.json'), has = new Set((I && I.cells) || []), dy = m / 111195, dx = dy / Math.cos(ll[0] * Math.PI / 180), C = new Set();
+    const I = await jsonOf('facts/' + dir + '/index.json'); if (dir === 'show' && I) till = I.till || '';
+    const has = new Set((I && I.cells) || []), dy = m / 111195, dx = dy / Math.cos(ll[0] * Math.PI / 180), C = new Set();
     for (const a of [-dy, 0, dy]) for (const b of [-dx, 0, dx]) C.add(Math.floor((ll[0] + a) * 10 + 1e-6) + '_' + Math.floor((ll[1] + b) * 10 + 1e-6));
     const T = await Promise.all([...C].filter(c => has.has(c)).map(c => jsonOf('facts/' + dir + '/' + c + '.json')));
     return T.flat().map(to).filter(Boolean).map(p => ({ ...p, dist: Math.round(B.hop({ lat: ll[0], lng: ll[1] }, p).m / 1.3) })).filter(p => p.dist <= m).sort((a, b) => a.dist - b.dist);
@@ -343,5 +347,5 @@
   const count = c => { const m = new Map(); for (const v of (c && c.list) || []) for (const s of v[2]) { const k = 't' + s[0], x = m.get(k) || { n: 0, name: plain(s[1]), lat: s[2], lng: s[3] }; x.n++; m.set(k, x); } return m; };
   const coOf = (co, p) => { const x = co.get(p.id); if (x) return x.n; if (/^t/.test(p.id || '')) return 0; const n = plain(p.name); for (const v of co.values()) if (v.name === n && B.hop(v, p).m < 520) return v.n; return 0; };
 
-  return { sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
+  return { tally, sunset, dusk, shows, stage, mix, parks, toPark, fresh, kindOf, away, seat, twins, worth, hubs, build, order, taste, likes, FOODS, reach, lean, fam, why, meet, mins, load, count, coOf, near };
 });
