@@ -5354,7 +5354,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.953';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.954';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14805,11 +14805,13 @@ function geoArea(){try{if(!GEOL.ll||typeof NAT==='undefined'||!NAT||!NAT.d)retur
 // 기준 위치: ① 데이트에서 직접 고른 동네 ② 내 위치(기본) ③ 위치를 못 얻었을 때만 두 직장 가운데 → 사는 곳.
 function rhCenterSync(){
  try{
-  const s=typeof dSpot==='function'?dSpot():null;
+  const s=typeof dSpot==='function'?dSpot():null,w=s?null:typeof dWait==='function'?dWait():null;
+  // 고른 동네는 직접 바꾸기 전까지 남는다. 동네 목록이 늦게 와도 그동안 내 위치나 직장 쪽으로 옮기지 않는다.
+  if(w){const ll=dTown(w)?.[3]||w.ll||w.g;return Array.isArray(ll)&&RH.inKorea(+ll[0],+ll[1])?{ll:ll.map(Number),src:'area',name:w.n||w.t||'',pick:1}:{ll:null,src:'none',name:'',pick:1}}
   if(s&&typeof NAT!=='undefined'&&NAT&&NAT.d?.[s.sd]?.sg?.[s.sg]){
-   const g=NAT.d[s.sd].sg[s.sg],t=dTown(s);if(t)return {ll:t[3].slice(),src:'area',name:t[0]};
-   if(s.n&&Array.isArray(s.ll)&&RH.inKorea(+s.ll[0],+s.ll[1]))return {ll:s.ll.map(Number),src:'area',name:s.n};
-   if(g&&RH.inKorea(+g[2],+g[3]))return {ll:[+g[2],+g[3]],src:'area',name:(typeof dSpotLabel==='function'&&dSpotLabel(s))||g[0]||''};
+   const g=NAT.d[s.sd].sg[s.sg],t=dTown(s);if(t)return {ll:t[3].slice(),src:'area',name:t[0],pick:1};
+   if(s.n&&Array.isArray(s.ll)&&RH.inKorea(+s.ll[0],+s.ll[1]))return {ll:s.ll.map(Number),src:'area',name:s.n,pick:1};
+   if(g&&RH.inKorea(+g[2],+g[3]))return {ll:[+g[2],+g[3]],src:'area',name:(typeof dSpotLabel==='function'&&dSpotLabel(s))||g[0]||'',pick:1};
   }
  }catch{}
  try{
@@ -14877,7 +14879,7 @@ function rhMapSearchNow(){
  }catch{}
 }
 // v105.584 ◎ 내 위치: 지금 GPS 위치를 중심으로 다시 찾는다(반경 원·내 점도 옴긴다).
-function rhNearMyLocation(){
+function rhNearMyLocation(ok){
  const N=RHNEAR,btn=$('rhMyLoc');
  if(!navigator.geolocation){toast('이 기기에서는 내 위치를 확인할 수 없어요');return}
  if(btn)btn.classList.add('busy');
@@ -14885,6 +14887,7 @@ function rhNearMyLocation(){
   if(btn)btn.classList.remove('busy');
   const ll=[pos.coords.latitude,pos.coords.longitude];
   if(!RH.inKorea(ll[0],ll[1])){toast('현재 위치를 국내에서 찾지 못했어요');return}
+  if(typeof ok==='function')ok();
   N.ll=ll;N.src='geo';N.name='';N.centerName='';N.geo=true;N.sel='';N.status='idle';N.key='';N.radOpen=false;
   N.only=false;RHFQ='';RHFR=null;RHFN++;{const q=$('rhFind');if(q)q.value=''}
   rhTripLineClear();
@@ -17940,13 +17943,17 @@ const DATE_SPOT_KEY='uriteo-date-spot';
 const dSpot=()=>{try{const v=store.get(DATE_SPOT_KEY,null);if(v&&typeof v.sd==='string'&&typeof v.sg==='string'&&v.sd&&v.sg&&typeof NAT!=='undefined'&&NAT&&NAT.d?.[v.sd]?.sg?.[v.sg])return v}catch{}return null};
 // 이름만으로 어디인지 아는 곳. 처음 온 사람도 한 번 눌러 바로 코스를 본다. 자리는 그곳 한가운데쯤이다.
 const DTOWNS=[['서울숲','서울','성동구',[37.5444,127.0374]],['연남동','서울','마포구',[37.5627,126.9256]],['북촌','서울','종로구',[37.5826,126.9836]],['석촌호수','서울','송파구',[37.5081,127.1003]],['광안리','부산','수영구',[35.1532,129.1187]],['행궁동','경기','수원시 팔달구',[37.2825,127.0146]],['전주한옥마을','전북','전주시 완산구',[35.815,127.153]],['동성로','대구','중구',[35.8693,128.5956]]];
+// 고른 동네가 저장돼 있는데 동네 목록이 아직 안 온 동안만 저장된 값을 그대로 준다.
+const dWait=()=>{try{const v=store.get(DATE_SPOT_KEY,null);return v&&v.sd&&v.sg&&!(typeof NAT!=='undefined'&&NAT?.d)?v:null}catch{return null}};
+// 내 위치를 직접 골랐으면 예전에 고른 동네는 잊는다. 다시 열어도 예전 동네로 돌아가지 않는다.
+const dSpotOff=()=>store.set(DATE_SPOT_KEY,0);
 const dTown=s=>s&&s.n?DTOWNS.find(t=>t[0]===s.n&&t[1]===s.sd)||null:null;
 // 고른 동네는 고른 데까지만 적는다. 구를 골랐는데 동 이름을 붙이지 않는다.
 const dSpotLabel=s=>dTown(s)?.[0]||(s?.ll&&s.n)||(s&&typeof NAT!=='undefined'&&NAT?.d?.[s.sd]?.sg?.[s.sg]?.[0])||'';
 // 고른 곳이 없는 사람에게도 볼 것부터 보인다. 사람의 자리로 짐작하지 않고, 이름난 서울 동네를 날마다 하나씩 편다.
 // 첫 화면에서 이름을 눌러 둘러본 동네가 있으면 그곳이다. 둘러본 것은 켜져 있는 동안만 기억한다.
 let DTAB=-1;const DTAT=()=>DTAB>=0?DTAB:Math.floor((Date.parse(planToday())||0)/864e5)%4,dStart=()=>DTOWNS[DTAT()];
-function dCenter(){const N=RHNEAR.only&&RHNEAR.back||RHNEAR,g=N.src==='geo'&&Array.isArray(N.ll)?{ll:N.ll,src:'geo',name:N.centerName||'내 위치'}:null,c=g||rhCenterSync(),start=()=>{const t=dStart();return {ll:t[3].slice(),src:'start',name:t[0]}};if(!c||!Array.isArray(c.ll)||!RH.inKorea(+c.ll[0],+c.ll[1]))return start();
+function dCenter(){const N=RHNEAR.only&&RHNEAR.back||RHNEAR,g=N.src==='geo'&&Array.isArray(N.ll)?{ll:N.ll,src:'geo',name:N.centerName||'내 위치'}:null,S=rhCenterSync(),c=S?.pick?S:g||S,start=()=>{const t=dStart();return {ll:t[3].slice(),src:'start',name:t[0]}};if(!c||!Array.isArray(c.ll)||!RH.inKorea(+c.ll[0],+c.ll[1]))return start();
  if(c.src==='area'){const s=dSpot();return {ll:c.ll,src:'area',name:(s&&dSpotLabel(s))||c.name||''}}
  if(c.src==='geo')return {ll:c.ll,src:'geo',name:c.name||'내 위치'};
  return start();
@@ -17976,6 +17983,7 @@ function dLoad(){
  if(!ll||src==='start'){Object.assign(DPK,{key:'',status:'none',by:{},all:{},list:[],at:0,pics:null,clips:null});return}
  const key=ll.map(x=>(+x).toFixed(3))+'|'+planToday();
  if(DPK.key===key){if(DPK.guess){DPK.guess=0;dClips(key,ll);if(DPK.status==='ok')dSort()}return}
+ {const s=dSpot(),g=s&&!s.n&&!s.g&&NAT.d[s.sd].sg[s.sg];if(g)store.set(DATE_SPOT_KEY,{...s,g:[+g[2],+g[3]],t:g[0]})}
  if(me){if(store.get('hc-dsrc','')!==src)store.set('hc-dsrc',src);const v=src==='area'?dPlace():0;if(JSON.stringify(store.get('hc-dlast',0))!==JSON.stringify(v))store.set('hc-dlast',v)}
  dGo(key,ll)
 }
@@ -19006,8 +19014,8 @@ function mwSet(by){
  const s=mwKinds().find(k=>k.by===by)?.s||mwSpot(by);if(!s)return false;store.set(DATE_SPOT_KEY,{...s,by});
  Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false,only:false,course:'',back:null});RHNEAR.seq++;Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});return true
 }
-// 상대가 동네를 바꾸면 고른 갈래도 따라간다. 직접 고른 동네는 건드리지 않는다.
-function mwFollow(){const v=dSpot();if(!v?.by)return;const s=mwKinds().find(k=>k.by===v.by)?.s;if(s&&(s.sd!==v.sd||s.sg!==v.sg||(s.n||'')!==(v.n||'')))mwSet(v.by)}
+// 고른 동네는 상대가 출발 동네를 바꾸거나 자료가 늦게 와도 저절로 옮기지 않는다. 갈래의 자리가 달라졌으면 단추의 눌림만 풀어 다시 고를 수 있게 한다.
+const mwNow=k=>{const v=dSpot(),s=k.s;return !!v&&v.by===k.by&&s.sd===v.sd&&s.sg===v.sg&&(s.n||'')===(v.n||'')};
 const mwKm=(a,ll)=>RH.fmtDist(Math.max(100,Math.round(RH.crowMeters(a.ll,ll)/100)*100));
 function mwWhy(){
  const v=dSpot(),h=dHere();if(!v?.by||h.src!=='area')return '';const k=mwKinds().find(k=>k.by===v.by);if(!k||k.n!==(v.n||k.n))return '';
@@ -19015,8 +19023,8 @@ function mwWhy(){
 }
 // 코스 위의 갈래 단추. 두 동네를 아직 모르면 고르러 가는 단추 하나만 둔다.
 function mwChips(){
- if(!window.DateCourse||dcMine())return '';const K=mwKinds(),by=dSpot()?.by;
- return K.length>1?'<div class="dWho mwC" role="group" aria-label="어느 쪽에서 만날까요">'+K.map(k=>'<button type="button" data-mwgo="'+k.by+'" aria-pressed="'+(k.by===by)+'">'+esc(k.t)+'</button>').join('')+'</div>':'<div class="dWho mwC"><button type="button" data-mw>둘에게 맞는 동네 찾기 ›</button></div>'
+ if(!window.DateCourse||dcMine())return '';const K=mwKinds();
+ return K.length>1?'<div class="dWho mwC" role="group" aria-label="어느 쪽에서 만날까요">'+K.map(k=>'<button type="button" data-mwgo="'+k.by+'" aria-pressed="'+mwNow(k)+'">'+esc(k.t)+'</button>').join('')+'</div>':'<div class="dWho mwC"><button type="button" data-mw>둘에게 맞는 동네 찾기 ›</button></div>'
 }
 const mwAskRow=()=>{const p=pairOn(),t=p&&DFROM[p]?.ask;return t&&Date.now()-t<864e5*2&&!mwOf(me)?'<button type="button" class="dRow" data-mw><span><b>'+esc(nm(p))+' 님이 출발 동네를 궁금해해요</b><small>고르면 가운데 동네를 알려 드려요</small></span></button>':''};
 // home이면 코스의 출발 동네를 고르는 창이다. 이어진 사람이 없으면 이 기기에만 둔다.
@@ -19317,11 +19325,11 @@ document.addEventListener('click',e=>{
   store.set(DATE_SPOT_KEY,{sd:t[1],sg,n:t[0]});Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false});RHNEAR.seq++;renderApt();scrollTo(0,0)});return}
  if(b.hasAttribute('data-dnext')){DPK.at++;dPaint();return}
  if(b.hasAttribute('data-dloc')){
-  if(rhNearOn()){rhNearMyLocation();return}
+  if(rhNearOn()){rhNearMyLocation(dSpotOff);return}
   if(!navigator.geolocation){toast('이 기기에서는 내 위치를 확인할 수 없어요');return}
   b.disabled=true;navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
    if(!RH.inKorea(ll[0],ll[1])){toast('국내 위치만 찾을 수 있어요');dPaint();return}
-   Object.assign(RHNEAR,{ll,src:'geo',name:'',centerName:'',items:[],sel:'',status:'idle',key:''});dLoad();dPaint();
+   dSpotOff();geoSet(ll);Object.assign(RHNEAR,{ll,src:'geo',name:'',centerName:'',items:[],sel:'',status:'idle',key:''});dLoad();dPaint();
    rhNearGeocode(()=>dPaint());
   },()=>{if(b.dataset.dloc==='card'){toast('위치 대신 동네로 보여 드릴게요');dPaint();dAreaDialog(document.querySelector('#uhome .uhWhere'));return}toast('위치를 확인하지 못했어요. 동네를 골라 주세요.');dPaint()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});return}
  if(b.hasAttribute('data-darea')){dAreaDialog(b);return}
@@ -21219,7 +21227,7 @@ render();navSize();
     if(me)db.doc('data/users/'+me+'/taste').onSnapshot(s=>{const v=tsBag(s&&s.exists?s.data():null);TSM={a:{...tsBag(v.a)},w:{...tsBag(v.w)},seen:{...tsBag(v.seen)}};tsTake()},()=>{});
     db.collection('tasteon').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());TSON=v;tsTake()},()=>{});
     db.collection('meal').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());MEALS=v;const a=v[me],b=store.get('hc-meal',null);if(a&&(+a.at||0)>(+b?.at||0))store.set('hc-meal',{k:a.k,f:a.f,at:+a.at});if(onDate())rq()},()=>{});
-    db.collection('datefrom').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=d.data();if(JSON.stringify(v)===JSON.stringify(DFROM))return;DFROM=v;if(onDate())rq();natInit().then(()=>{mwFollow();if(onDate())rq()}).catch(()=>{})},()=>{});
+    db.collection('datefrom').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=d.data();if(JSON.stringify(v)===JSON.stringify(DFROM))return;DFROM=v;if(onDate())rq();natInit().then(()=>{if(onDate())rq()}).catch(()=>{})},()=>{});
     db.doc('reckw/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanMyKws?RH.cleanMyKws(L):L;if(JSON.stringify(C)!==JSON.stringify(RHMYKW)){RHMYKW=C;store.set('hc-rh-kw',C)}},()=>{});
     render();natInit();
   }catch{render();natInit()}
@@ -21326,7 +21334,7 @@ function geoArrived(){
   if(typeof NAT==='undefined'||!GEOL.ll||!RH.inKorea(GEOL.ll[0],GEOL.ll[1]))return;
   if(tab==='apt'&&!UHOU){
    // 데이트: 동네를 직접 고르지 않았으면 내 위치가 기본 자리다.
-   if(!dSpot()&&!['pick','map'].includes(RHNEAR.src)){
+   if(!dSpot()&&!dWait()&&!['pick','map'].includes(RHNEAR.src)){
     const same=Array.isArray(RHNEAR.ll)&&RHNEAR.src==='geo'&&Math.abs(RHNEAR.ll[0]-GEOL.ll[0])<1e-4&&Math.abs(RHNEAR.ll[1]-GEOL.ll[1])<1e-4;
     if(!same){Object.assign(RHNEAR,{ll:GEOL.ll.slice(),src:'geo',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:true});dLoad();dPaint();if(typeof rhNearGeocode==='function')rhNearGeocode(()=>dPaint())}
    }
