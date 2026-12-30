@@ -1,3 +1,4 @@
+require('./_page');
 // 화면 위쪽 상자에 :has()가 붙으면 줄 하나가 바뀔 때마다 화면 전체의 모양을 다시 셈한다. 그 자리는 이름표(hcMark)를 쓴다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const app=path.join(__dirname,'../app'),html=require('./_full.js')();

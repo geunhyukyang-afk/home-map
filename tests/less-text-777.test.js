@@ -1,3 +1,4 @@
+require('./_page');
 // 105.777 예산을 넣으려다 막히던 창, 목록 줄의 되풀이되는 글.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),S=require('./_full.js')(),R=f=>fs.readFileSync(path.join(__dirname,'../app/'+f),'utf8');
 global.GaboniGrade=global.GaboniGrade||require('../app/grade.js');const SR=require('../app/shop-rate.js');

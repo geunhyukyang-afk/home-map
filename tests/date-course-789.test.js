@@ -1,3 +1,4 @@
+require('./_page');
 // 하루 코스: 중심이 되는 곳 하나를 먼저 정하고, 그 둘레로 밥과 카페와 산책을 잇는다. 둘에게 맞는 동네는 네 갈래로 낸다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const C=require('../app/date-course.js'),B=require('../app/date-budget.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8');

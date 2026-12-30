@@ -1,3 +1,4 @@
+require('./_page');
 // 네이버 목록 가져오기 창: 본인 자료에만 넣고, 통째로 지울 수 있고, 네이버에는 묻지 않는다. 가게 이름은 지어낸 것이다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),S=require('./_full.js')(),R=f=>fs.readFileSync(path.join(__dirname,'..','app',f),'utf8');
 const at=(a,b)=>{const i=S.indexOf(a);A.ok(i>=0,a);return S.slice(i,S.indexOf(b,i))},block=at('// ── 네이버 목록 가져오기 ──','// ── 가고 싶지 않은 곳 ──');

@@ -1,3 +1,4 @@
+require('./_page');
 // 둘의 중간에서 집 찾기: 갈래 나누는 셈과, 상대 직장을 드러내지 않는 약속.
 const test = require('node:test'), A = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const T = require('../app/two-home.js'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');

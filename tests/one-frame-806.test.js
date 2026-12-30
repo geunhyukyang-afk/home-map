@@ -1,3 +1,4 @@
+require('./_page');
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),css=R('index.html'),rent=R('rent-guide.js');
 const cut=(t,a,b)=>{const i=t.indexOf(a),j=t.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return t.slice(i,j)};

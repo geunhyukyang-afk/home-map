@@ -1,3 +1,4 @@
+require('./_page');
 const test=require('node:test'),assert=require('node:assert');
 const T=require('../app/trip.js'),at=s=>Date.parse(s+':00+09:00');
 test('다가오는 평일 아침 8시에 출발한다고 묻는다',()=>{

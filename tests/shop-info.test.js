@@ -1,3 +1,4 @@
+require('./_page');
 // 사장님 가게 등록: 정한 칸만 나가고, 확인이 끝나면 등록번호와 등록증이 지워진다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const S=require('../app/shop-info.js'),read=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8');

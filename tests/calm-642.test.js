@@ -1,3 +1,4 @@
+require('./_page');
 // 살구색 상자와 주황 테두리가 다시 들어오지 않는지, 주 단추의 글자가 보이는지 보는 시험
 // 실행: node --test tests/calm-642.test.js
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');

@@ -1,3 +1,4 @@
+require('./_page');
 // 청약 소식: 공고 하나를 접수부터 계약까지 한 줄로 잇고, 관심 있는 것만 날짜마다 다시 알린다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const N=require('../app/news.js'),core=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8');

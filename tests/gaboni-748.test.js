@@ -1,3 +1,4 @@
+require('./_page');
 // v105.748 가보니: 첫 로딩 속도(묶음 코드 분리·defer), 지도 기본 자리=내 위치, 부동산 지도 '내 위치' 튕김 수정,
 // 데이트 카드 글자 정렬·블로그 한 문장(주소 문장 거르기), 화면 전환 부드럽게.
 // 실행: node --test tests/gaboni-748.test.js
@@ -6,12 +7,12 @@ const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const html = R('index.html'), sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), sp = R('shop-photos.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.910 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.911 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.910\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.911\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.910'"));
+  A.ok(pc.includes("const BUILD='v105.911'"));
 });
 
 test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모든 스크립트를 defer로 나란히 받는다', () => {

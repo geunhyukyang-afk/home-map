@@ -1,3 +1,4 @@
+require('./_page');
 // 단지 목록에 지번이 없는 단지를 이름으로 찾는 규칙. index.html 안의 함수를 그대로 꺼내 시험한다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const s=require('./_full.js')();

@@ -1,3 +1,4 @@
+require('./_page');
 // 바탕에 까는 식당(행정안전부 인허가 자료): 보고 있는 둘레만 읽고, 이미 찾은 가게와 겹치지 않게, 다른 지점은 합치지 않는다.
 const test = require('node:test'), A = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const load = () => { delete require.cache[require.resolve('../app/shop-base.js')]; return require('../app/shop-base.js'); };

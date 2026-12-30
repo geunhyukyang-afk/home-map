@@ -1,3 +1,4 @@
+require('./_page');
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
 const C=require('../app/anniv-card.js'),RH=require('../app/record-hub.js'),R=f=>fs.readFileSync(__dirname+'/../app/'+f,'utf8');
 test('지나온 기념일은 앱의 기념일 셈과 같은 날이다',()=>{

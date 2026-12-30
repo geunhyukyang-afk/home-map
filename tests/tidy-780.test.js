@@ -1,3 +1,4 @@
+require('./_page');
 // 105.780 정리 기준: 색은 하나로 모으고, 글씨 굵기는 둘만 쓴다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path'),R=f=>fs.readFileSync(path.join(__dirname,'../app/'+f),'utf8'),H=R('index.html');
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},con=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};

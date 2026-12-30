@@ -1,3 +1,4 @@
+require('./_page');
 // 마이 맨 위와 기록 한 줄
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');

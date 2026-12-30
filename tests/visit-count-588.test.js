@@ -1,3 +1,4 @@
+require('./_page');
 // v105.588 방문 카운트: 00번째 방문 · 상세 창 큰 문장(첫 방문 / 두 번째 방문 / N번째 방문)
 // · 첫 방문 + 그날 날씨 한 문장(날짜별 rhWeather, 가짜 날씨 0건) · 사귄 지 D일째 · 동네 N번째 기록
 // 실행: node --test tests/visit-count-588.test.js

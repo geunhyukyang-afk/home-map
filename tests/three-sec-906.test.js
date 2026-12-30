@@ -1,3 +1,4 @@
+require('./_page');
 // 처음 온 사람의 부동산 첫 목록은 가운데 값에 가까운 집부터, 안쪽 화면은 이름부터 보인다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs');
 const S=fs.readFileSync(__dirname+'/../app/priv/core.js','utf8');

@@ -1,3 +1,4 @@
+require('./_page');
 // 단추 모양 세 가지와 접은 글: 지운 것이 없고, 누르면 다시 보이는지 본다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),css=R('big.css'),h=R('index.html');

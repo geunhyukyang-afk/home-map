@@ -1,3 +1,4 @@
+require('./_page');
 // 추천 맛집: 보이면 안 되는 것이 나가지 않는지, 수를 꾸미지 않는지 본다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const P=require('../app/pick-share.js'),R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),core=R('app/priv/core.js');

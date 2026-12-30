@@ -1,3 +1,4 @@
+require('./_page');
 // 카카오에서 찾은 이름, 주소, 자리를 저장하지 않는다. 남기는 것은 장소 번호와 본인이 적은 말, 공공 자료의 이름과 자리뿐이다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const S=require('./_full.js')(),L=require('../app/list-in.js');
