@@ -126,7 +126,7 @@ async function overview(id){
   can('members')?loadMembers():null,
   sales(),
   grade==='all'?faults():null,
-  Promise.all([hanging(),can('reports')?Promise.all([flagged(),pickFlagged()]).then(L=>L.flat()).catch(()=>null):[]]).then(([h,f])=>({...h,asks:f})),
+  Promise.all([hanging(),can('reports')?Promise.all([flagged(),pickFlagged()]).then(L=>L.flat()).catch(()=>null):[],grade==='all'?timed(MySpot.keeper(db).waiting()).catch(()=>null):[]]).then(([h,f,s])=>({...h,asks:f,spots:s})),
   timed(fetch('../sw.js',{cache:'no-store'}).then(r=>r.text())).then(t=>t.match(/const V='(v[\d.]+?)\.[0-9a-f]{12}'/)?.[1]||'')
  ]);
  if(id!==requestNo||!owner)return;
@@ -177,6 +177,7 @@ function todo(asks,list,deals,broken,now){
  if(wait.length)L.push(['답을 기다리는 문의 '+wait.length+'건','가장 오래된 것은 '+ago(Math.min(...wait)),'reports']);
  if(work)L.push(['처리 중인 문의 '+work+'건','마무리하고 답변 완료로 바꿔 주세요','reports',null,'working']);
  if(now?.asks?.length)L.push(['확인할 공개 글 신고 '+now.asks.length+'건','글을 보고 가릴지 정해 주세요','posts']);
+ if(now?.spots?.length)L.push(['승인할 나만의 맛집 '+now.spots.length+'곳','가게를 보고 승인할지 정해 주세요','spots']);
  if(broken?.n)L.push(['오늘 앱 오류 '+broken.n+(broken.more?'건 이상':'건'),'어제 '+broken.before+'건 · 가장 많은 것 '+broken.top,'numbers',null,'fault']);
  const odd=oddUse(list||[]);if(odd.length)L.push(['평소와 다른 접속 '+odd.length+'건',odd.length>1?'누르면 가장 최근 회원의 이력을 봅니다':'누르면 그 회원의 이력을 봅니다','history',odd[0].m]);
  if(now?.flags?.rest)L.push(['쉬게 한 기능이 있습니다',now.flags.t.replace('쉬는 중: ','')+' · 끝났으면 다시 켜 주세요','flags']);
@@ -525,7 +526,7 @@ async function numbers(id,box){
  message('메뉴, 지역, 집, 오류는 누구인지 남기지 않고 횟수만 셉니다.'+(all.length>=6000||list.length>=LIMIT?' 기록이 많아 일부만 셌습니다.':'')+(whole&&len>100?' 회원의 날짜별 기록은 최근 100일까지만 남아 있습니다.':''))
 }
 // ── 앱 바꾸기 ──
-const changes={shops:['가게 등록','사장님인지 확인하고 앱에 올리거나 내립니다'],posts:['공개 글 신고','신고가 들어온 글을 보고 가리거나 다시 보입니다'],notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
+const changes={spots:['나만의 맛집','회원이 올린 가게를 보고 승인하거나 거절합니다'],shops:['가게 등록','사장님인지 확인하고 앱에 올리거나 내립니다'],posts:['공개 글 신고','신고가 들어온 글을 보고 가리거나 다시 보입니다'],notice:['홈 공지','첫 화면 위에 한 줄로 알립니다'],promo:['배너 관리','광고 자리 네 곳에 올리고 내립니다'],mail:['마케팅 소식','수신에 동의한 회원에게만 앱 안에서 보입니다'],picks:['고른 집 소개','추천 순위와 따로 세 곳까지 보입니다'],flags:['기능 켜고 끄기','잠시 쉬게 할 기능을 고릅니다'],rates:['계산 기준값','대출 계산에 쓰는 은행 금리를 고칩니다'],ab:['두 화면 비교','반씩 나눠 보여 주고 어느 쪽을 더 누르는지 봅니다'],faq:['자주 묻는 질문','마이에 보이는 질문과 답을 고칩니다'],fresh:['자료 갱신 확인','실거래와 공공 자료가 제때 들어왔는지 봅니다']};
 // 지금 회원 화면에 걸려 있는 것. 읽지 못한 것은 null로 두고 그대로 알린다.
 async function hanging(){
  const names=['notice','banners','msg','picks','flags','rates','ab','faq'],got=await Promise.all(names.map(k=>readDoc('pub/'+k).catch(e=>{if(denied(e))throw e;return null}))),v=Object.fromEntries(names.map((k,i)=>[k,got[i]])),o={},days=t=>Math.max(0,Math.floor((Date.now()-t)/DAYMS));
@@ -938,6 +939,38 @@ async function posts(id,box,ok){
  if(!L.length&&!K.length)box.append(el('p','확인할 신고가 없습니다.'));
  message(ok||'개인 정보나 몸이 드러났다는 신고는 모두에게 바로 가려집니다. 나머지는 신고한 사람에게만 안 보입니다.')
 }
+// 나만의 맛집: 회원이 올린 가게를 보고 승인하거나 거절한다. 승인한 것만 회원에게 보인다.
+async function spots(id,box,ok){
+ const K=MySpot.keeper(db,firebase.firestore.FieldValue),[L,live]=await Promise.all([timed(K.waiting()),timed(K.live())]),left=live.length?await timed(K.left(live)):new Set();if(id!==requestNo||!owner)return;
+ const byId=new Map(live.map(x=>[x.id,x]));
+ const run=async(f,ask,done)=>{
+  if(saving||!confirm(ask))return;const seq=epoch;busy(true);
+  try{await timed(f(tx=>{if(audited)tx.set(db.collection('audit').doc(),entry(done))}),30000);if(seq!==epoch)return;if(!audited)note(done);await load('저장했습니다. '+done)}
+  catch(e){if(seq===epoch)message(e.message==='changed'?'그 사이 신청이 바뀌었습니다. 새로고침 후 확인하세요.':e.message==='owner'?'올린 사람과 내려 달라는 사람이 다릅니다. 그대로 두기를 눌러 주세요.':e.message==='max'?'올릴 수 있는 수를 다 채웠습니다. 오래된 곳을 먼저 내려 주세요.':'저장 결과를 확인하지 못했습니다. 새로고침 후 확인하세요.',true)}finally{if(seq===epoch)busy(false)}
+ };
+ const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:inline-flex;align-items:center;min-height:44px;margin-right:16px';return a};
+ const facts=(c,s)=>{c.append(el('p',s.k));if(s.s)c.append(el('p','“'+s.s+'”'));const n=s.n.replace(/[,/]/g,' ');c.append(link('https://map.kakao.com/link/map/'+encodeURIComponent(n)+','+s.ll.join(),'지도에서 자리 보기'),link('https://map.kakao.com/link/search/'+encodeURIComponent(n),'카카오맵에서 이름 찾기'))};
+ const whyBox=()=>{const i=el('input','');i.maxLength=200;i.placeholder='거절하는 까닭 (올린 회원에게 보입니다)';i.setAttribute('aria-label','거절하는 까닭');i.style.cssText='width:100%;margin-top:12px';return i};
+ box.append(el('h2','승인할 곳 '+L.length+'곳'));
+ for(const r of L){
+  const c=el('div','','box');
+  if(r.off){const x=byId.get(r.off),n=x?.spot.n||'이미 내린 가게';c.append(el('h2',n),el('p','올린 회원이 내려 달라고 했습니다 · '+when(r.at)));acts(c,['그대로 두기',()=>run(log=>K.ignore(r,log),n+' 신청을 지우고 그대로 둘까요?','나만의 맛집 그대로 둠')],['내리기',()=>run(log=>K.remove(r.off,r,'',log),n+' 가게를 내릴까요?','나만의 맛집 내림'),true]);box.append(c);continue}
+  const s=MySpot.clean(r.spot);c.append(el('h2',s.n),el('p',[label(r.uid),when(r.at)].join(' · ')));facts(c,s);
+  // 나라 허가 자료에 같은 이름이 있으면 진짜 가게일 가능성이 높다. 없다고 가짜라는 뜻은 아니다.
+  const st=el('p','허가 자료를 찾는 중입니다.');c.append(st);const at=[...s.ll],me={name:s.n,lat:at[0],lng:at[1]};
+  ShopBase.near(at,150).then(B=>{const y=B.find(b=>ShopBase.same(me,b));st.textContent=y?'허가 자료에 있음: '+y.name+' · '+y.addr+' · 핀에서 '+y.dist+'m':B.length?'허가 자료에 같은 이름 없음 · 가까운 가게 '+B.slice(0,3).map(b=>b.name+' '+b.dist+'m').join(', '):'150m 안에 허가 자료가 없습니다.'}).catch(()=>{st.textContent='허가 자료를 읽지 못했습니다.'});
+  const twin=live.find(x=>x.spot.n===s.n&&Math.hypot(x.spot.ll[0]-at[0],x.spot.ll[1]-at[1])<.002);if(twin)c.append(el('p','이미 승인한 같은 이름의 가게가 바로 옆에 있습니다.','warn'));
+  const why=whyBox();c.append(why);
+  acts(c,['거절',()=>{if(!why.value.trim()){message('거절하는 까닭을 적어 주세요.',true);why.focus();return}run(log=>K.refuse(r,why.value,log),s.n+' 등록을 거절할까요?','나만의 맛집 거절')}],['승인',()=>run(log=>K.approve(r,log),s.n+' 가게를 모든 회원에게 보일까요?','나만의 맛집 승인'),true]);box.append(c)
+ }
+ if(!L.length)box.append(el('p','기다리는 곳이 없습니다.'));
+ if(live.length)box.append(el('h2','회원에게 보이는 곳 '+live.length+'곳'));
+ for(const x of [...live].sort((a,b)=>left.has(b.id)-left.has(a.id))){
+  const c=el('div','','box');c.append(el('b',x.spot.n),el('p',x.at?when(x.at)+' 승인':''));if(left.has(x.id))c.append(el('p','올린 회원이 탈퇴했거나 기록을 지웠습니다. 내려 주세요.','warn'));facts(c,x.spot);
+  acts(c,['내리기',()=>{const why=prompt('내리는 까닭 (올린 회원에게 보입니다)','');if(why!==null)run(log=>K.remove(x.id,null,why,log),x.spot.n+' 가게를 내릴까요?','나만의 맛집 내림')}]);box.append(c)
+ }
+ message(ok||(MySpot.ON?'승인하면 모든 회원의 맛집 목록과 지도에 나옵니다.':'앱의 등록 단추가 아직 꺼져 있습니다.'))
+}
 // 가게 등록: 사장님인지 확인하고 올린다. 올리거나 돌려보내면 등록번호와 등록증 사진은 바로 지워진다.
 async function shops(id,box,ok){
  const K=ShopInfo.keeper(db,firebase.firestore.FieldValue),[L,ids]=await Promise.all([timed(K.waiting()),timed(K.ids())]);if(id!==requestNo||!owner)return;
@@ -980,7 +1013,7 @@ async function shops(id,box,ok){
  }
  message(ok||'올리거나 돌려보내면 사업자등록번호와 서류 사진은 바로 지워집니다. 사진 도용 신고는 고객 문의로 옵니다.')
 }
-const panels={shops,posts,members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
+const panels={spots,shops,posts,members:memberList,people,staff,log,ab,history,numbers,change,flags,rates,picks,mail,faq,fresh};
 
 function canLeave(){
   if(!owner||saving)return false;

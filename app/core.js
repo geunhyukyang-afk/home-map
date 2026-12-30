@@ -2213,6 +2213,7 @@ window.alert=m=>{
   // 둘러보기: 이 계정과 이 공간이 그대로일 때만 읽고 쓴다.
   // hcOwnsDevice는 나가는 동안(busy) 거짓이라 여기서 쓰면 연결 끊기와 탈퇴가 멈춘다.
   if(fdb&&window.OpenFeed)window.hcOpen={server:window.OpenFeed.server(fdb,()=>ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid,cid:CID}:null,()=>FV().serverTimestamp()),members:()=>CPL?.members||[]};
+  if(fdb&&window.MySpot)window.hcSpots=window.MySpot.member(fdb,()=>ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid}:null);
   if(fdb&&window.PickShare)window.hcPicks=window.PickShare.server(fdb,()=>ME?.uid&&CID&&ownsSession?.()&&!notesPaused?{uid:ME.uid}:null,()=>FV().serverTimestamp(),u=>FV().arrayUnion(u));
   const wrap={changeMarks,saveReply,dropReply,saveSharedNote,dropSharedNote,saveList,dropList,saveOwnBasics,saveDates,doc:p=>p==='profile/couple'?sharedDoc:STATIC[p]?sdoc(p):p.startsWith('data/users/')?fdb.doc('private/'+p.split('/')[2]+'/d/'+p.split('/').slice(3).join('_')):p.startsWith('meta/')?fdb.doc('pub/'+p.slice(5)):p.startsWith('requests/')?fdb.doc('reports/'+p.slice(9)):fdb.doc('couples/'+CID+'/'+p),collection:n=>n==='requests'?fdb.collection('reports').where('uid','==',ME.uid):fdb.collection('couples/'+CID+'/'+n)};
 
@@ -2223,7 +2224,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.926.02b8668f9861';
+  const installed='v105.927.76c7d7714ecc';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
