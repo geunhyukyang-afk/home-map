@@ -12,6 +12,7 @@ test('순위가 나오면 점수순으로 놓고 가게에 순위와 점수를 �
 test('점수를 매기기 전에는 순위도 점수순이라는 말도 적지 않는다',()=>{
   const k={id:'kor',L:[1,2,3].map(shop)},m=make(new Map());A.ok(!/위 ·|점<|가게/.test(m.fkCards(h,k,[])),'빈 칸만');A.match(m.fkSay(h,[k]),/확인하고 있어요/);A.match(m.fkSay(h,[{...k,late:1}]),/확인하지 못했어요/);
   A.match(make(new Map([[K,{ids}]])).fkSay(h,[k]),/점수가 높은 집부터/);
+  A.match(make(new Map([[K,{ids}]])).fkSay(h,[k,{id:'meat',L:[],late:1}]),/^순위가 붙은 음식은/);
 });
 test('첫 화면에서 매긴 열 곳은 목록에서도 앞에 오고, 음식 이름에는 순위를 붙이지 않는다',()=>{
   A.deepEqual(make(new Map()).fkFront([4,1,2].map(shop),['s1','s2']).map(x=>x.id),['s1','s2','s4']);A.ok(cut('function fkSet(','const FKFORK=').includes('fkFront('));

@@ -60,6 +60,6 @@ test('한 번에 다섯 곳까지, 한 곳에서 1분에 백스무 곳까지만 
   t.mock.timers.enable({apis:['Date'],now:Date.now()+360000});let asked=0;t.mock.method(globalThis,'fetch',async()=>{asked++;return Response.json({documents:[]})})
   const L=n=>Array.from({length:n},(_,i)=>SH(i,'성수')),go=p=>photos.fetch(new Request('https://r.test'+p,{headers:{origin:'https://a.test','cf-connecting-ip':'7.7.7.7'}}),env)
   assert.equal((await go(many(L(6)))).status,400);assert.equal((await go('/rates')).status,400);assert.equal((await go('/rates?q=가게가게&q=가게가게&n=a&a=b')).status,400);assert.equal((await go(many([['<b>가게','가게','성수']]))).status,400);assert.equal(asked,0)
-  for(let i=0;i<24;i++)assert.equal((await go(many(L(5)))).status,200);assert.equal((await go(many(L(5)))).status,429);assert.equal(asked,120);assert.equal((await go('/blog?q=가게')).status,200)
+  for(let i=0;i<48;i++)assert.equal((await go(many(L(5)))).status,200);assert.equal((await go(many(L(5)))).status,429);assert.equal(asked,240);assert.equal((await go('/blog?q=가게')).status,200)
 })
 test('하루 횟수가 끝나면 여러 가게를 물어도 503으로 알린다',async t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:429}));assert.equal((await ask(many([SH(1,'성수')]))).status,503)})

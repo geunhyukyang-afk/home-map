@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.923';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.924';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18528,7 +18528,7 @@ const fkCard=(x,k,no,pt)=>'<li class="fkC" data-fkc="'+esc(x.id)+'"><button type
 // 순위가 나오기 전에는 빈 칸을 두고, 나오면 한 번에 채운다. 늦으면(late) 순위 없이 보이고, 보는 동안 차례를 바꾸지 않는다.
 const fkCards=(h,k,P)=>{const {r,L}=fkRow10(h,k,P);if(!r&&!k.late)return '<li class="fkC"><span class="fkPh fkWt"></span></li>'.repeat(4);return L.map((x,i)=>fkCard(x,k.id,r&&i<r.known&&r.pt[x.id]!=null?i+1:0,r?.pt[x.id])).join('')};
 // 점수를 다 매기기 전에는 점수순이라고 적지 않는다.
-const fkSay=(h,K)=>{const S=K.map(k=>k.late?0:RKS.get(fkKey(h,k.id))?.ids?2:1);return S.includes(2)?'점수가 높은 집부터 보여요 · 100점 만점':S.includes(1)?'점수를 확인하고 있어요 · 100점 만점':'지금은 점수를 확인하지 못했어요'};
+const fkSay=(h,K)=>{const S=K.map(k=>k.late?0:RKS.get(fkKey(h,k.id))?.ids?2:1);return S.includes(2)&&S.includes(0)?'순위가 붙은 음식은 점수가 높은 집부터예요 · 100점 만점':S.includes(2)?'점수가 높은 집부터 보여요 · 100점 만점':S.includes(1)?'점수를 확인하고 있어요 · 100점 만점':'지금은 점수를 확인하지 못했어요'};
 // 맛집 첫 화면. 음식 종류와 가게 사진만 둔다. 나머지 기능은 오늘 데이트, 카페, 전체 순위 안에 그대로 있다.
 function fkMainHTML(){
  const h=dHere(),v=fkOf(h),P=fkPics(h),nm=fkPlace(h),K=v?.K||[],top=K.slice(0,6),rest=K.slice(6);

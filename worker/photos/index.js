@@ -5,8 +5,8 @@ import {score} from './rate.js'
 const WAY={blog:'blog?size=15&query=',video:'vclip?size=15&query=',rate:'blog?size=50&query='}
 const KEEP={blog:x=>({title:x.title,text:x.contents,url:x.url,by:x.blogname,img:x.thumbnail}),video:x=>({title:x.title,url:x.url,by:x.author})}
 // Cloudflare의 막는 장치는 실제 서버에서 1분에 60번을 넘겨도 막지 않은 적이 있어(2026-12-27), 서버가 켜져 있는 동안 스스로도 센다. 1분마다 비운다.
-// 여러 가게를 한 번에 묻는 /rates는 가게 수로 따로 센다. 한 곳에서 1분에 120곳까지다.
-const MAX=60,SHOPS=120,MANY=5;let seen=new Map(),since=0
+// 여러 가게를 한 번에 묻는 /rates는 가게 수로 따로 센다. 한 곳에서 1분에 240곳까지다. 맛집 화면을 한 번 여는 데 60곳쯤이라, 1분 안에 네 번 열어도 순위가 나온다.
+const MAX=60,SHOPS=240,MANY=5;let seen=new Map(),since=0
 const over=(ip,n=1,max=MAX)=>{const now=Date.now();if(now-since>=60000){seen=new Map();since=now}const v=(seen.get(ip)||0)+n;seen.set(ip,v);return v>max}
 const bad=q=>q.length<2||q.length>80||!/[가-힣A-Za-z0-9]/.test(q)||/[\u0000-\u001f<>]|https?:/i.test(q)
 const ask=(way,q,env)=>fetch('https://dapi.kakao.com/v2/search/'+WAY[way]+encodeURIComponent(q),{headers:{authorization:'KakaoAK '+env.KAKAO_REST_KEY},signal:AbortSignal.timeout(7000)})
