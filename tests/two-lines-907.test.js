@@ -1,3 +1,4 @@
+require('./_page');
 // 순위와 리포트는 한 집에 두 줄: 이름과 자리, 값과 까닭. 링크로 열어도 판이 섞이지 않는다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const at=p=>path.join(__dirname,'../app',p),S=fs.readFileSync(at('priv/core.js'),'utf8'),R=fs.readFileSync(at('rent-guide.js'),'utf8');

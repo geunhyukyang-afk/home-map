@@ -1,3 +1,4 @@
+require('./_page');
 // 앱 열기: 계정 문서를 두 번 받지 않고, 쓰던 방은 나란히 미리 읽되 확인하는 것은 그대로인지 본다.
 const test=require('node:test'),A=require('node:assert'),fs=require('fs'),path=require('path');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('core.js'),h=R('index.html');

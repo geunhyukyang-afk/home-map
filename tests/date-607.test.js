@@ -1,3 +1,4 @@
+require('./_page');
 // 데이트: 사진과 영상은 자료가 있을 때만, 맞는 가게에만
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const html=require('./_full.js')();

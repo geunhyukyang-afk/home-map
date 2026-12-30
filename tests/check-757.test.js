@@ -1,3 +1,4 @@
+require('./_page');
 // 105.757: 근거 없는 점수를 내지 않고, 위아래 값이 어긋나지 않고, 눌러도 아무 일이 없는 단추가 없다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const R=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),pc=R('priv/core.js'),html=R('index.html'),B=require('../app/date-budget.js');

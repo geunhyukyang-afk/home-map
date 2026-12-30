@@ -1,3 +1,4 @@
+require('./_page');
 // v105.746 가보니: 하단 탭 순서(데이트·캘린더·피드·부동산·마이) · 대출 방 공제 줄 정렬 · 부동산 첫 화면 3덩어리(동네·검색 / 콤팩트 지도 / 바로 볼 집)와 '조건 · 계산' 접기
 // 실행: node --test tests/gaboni-746.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -43,9 +44,9 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.910 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.911 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.910\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.911\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.910'"));
+  A.ok(html.includes("const BUILD='v105.911'"));
 });

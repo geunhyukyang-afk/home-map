@@ -1,3 +1,4 @@
+require('./_page');
 // 부동산 큰 지도: 집·기록을 따로 켜고 끄고, 직장 거리만 볼 수 있고, 멀리서는 겹치지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8');

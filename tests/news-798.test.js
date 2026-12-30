@@ -1,3 +1,4 @@
+require('./_page');
 // 알림창: 나에게 해당되는지부터 말하고, 관심 있는 것만 때맞춰 다시 알리는지 본다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const N=require('../app/news.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');

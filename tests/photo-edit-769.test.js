@@ -1,3 +1,4 @@
+require('./_page');
 // 사진 다듬기: 자르기, 돌리기, 색감, 크기 맞추기
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const s=fs.readFileSync(path.join(__dirname,'..','app/priv/core.js'),'utf8'),h=fs.readFileSync(path.join(__dirname,'..','app/index.html'),'utf8');

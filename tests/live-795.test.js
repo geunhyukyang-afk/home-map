@@ -1,3 +1,4 @@
+require('./_page');
 // 살기 어때요: 가까운 것과 아쉬운 점을 자료로만 말하고, 소리는 짐작이라고 적는다.
 const test = require('node:test'), A = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 const L = require('../app/live.js'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');

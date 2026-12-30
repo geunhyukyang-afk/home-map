@@ -1,3 +1,4 @@
+require('./_page');
 // v105.747 가보니 부동산: 두 직장의 가운데 동네를 기준으로 지도·추천을 잡고, 지도 이름 띠를 지도 밖에 두며, 카드마다 한 줄 이유·가까운 순서·다른 동네로 이어지는 흐름을 붙인다
 // 실행: node --test tests/gaboni-747.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -5,11 +6,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.910 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.911 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.910\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.911\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.910'"));
+  A.ok(html.includes("const BUILD='v105.911'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {

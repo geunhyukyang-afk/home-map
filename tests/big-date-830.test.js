@@ -1,3 +1,4 @@
+require('./_page');
 // 큰 사진 모습(데이트): 있던 단추가 자리를 옮겨도 하나도 빠지지 않는지 본다.
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),h=R('index.html'),css=R('big.css'),sw=R('sw.js');

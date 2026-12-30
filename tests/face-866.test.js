@@ -1,3 +1,4 @@
+require('./_page');
 // 집의 향: 동 모양으로 한 어림을 어떻게 말하고 거르는지
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const L = require('../app/live.js'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');

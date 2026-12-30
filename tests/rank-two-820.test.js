@@ -1,3 +1,4 @@
+require('./_page');
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const h=fs.readFileSync(path.join(__dirname,'..','app','index.html'),'utf8'),SR=require('../app/shop-rate.js');global.GaboniGrade=global.GaboniGrade||require('../app/grade.js');
 test('순위 한 곳은 접혀 있을 때 두 줄이고, 나머지 반응은 펼치면 보인다',()=>{

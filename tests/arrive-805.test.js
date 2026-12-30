@@ -1,3 +1,4 @@
+require('./_page');
 // 정류장·역 도착, 응급실·약국 창: 글로 옮기는 셈과, 열리지 않은 자료는 보이지 않는 약속.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),R=require('../app/arrive.js');
 const s=fs.readFileSync(path.join(__dirname,'../app/arrive.js'),'utf8'),at=(h,m=0)=>new Date(Date.UTC(2026,11,29,h,m)),text=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();

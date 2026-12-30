@@ -1,3 +1,4 @@
+require('./_page');
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs');
 const T=require('../app/taste.js'),R=f=>fs.readFileSync(__dirname+'/../app/'+f,'utf8');
 test('질문은 네 판 스무 개이고 무거운 것은 묻지 않는다',()=>{

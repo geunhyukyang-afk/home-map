@@ -1,3 +1,4 @@
+require('./_page');
 // v105.584 「기록」·「내 절세·혜택」 시원하게: 3단 시트(접힘·반반·펼침) · 내 위치 버튼 · 실제 이동 시간 칩 · 다녀온 곳 ★ · 혜택 슬림화
 // 실행: node --test tests/airy-584.test.js
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');

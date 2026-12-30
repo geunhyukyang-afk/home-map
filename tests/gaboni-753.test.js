@@ -1,3 +1,4 @@
+require('./_page');
 // v105.753 가보니: 실화면 점검 Top 5 — 첫 화면 기준·중복·여백 정리
 // · 데이트: '내 주변' 두 번 → 한 번, 오늘의 코스를 지도 바로 아래(순위보다 앞)로
 // · 오늘의 코스: 골프장 클럽하우스·장례식장처럼 어색한 시설은 뺀다(찜한 곳은 그대로)
@@ -13,12 +14,12 @@ const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('in
 const B = require('../app/date-budget.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.910 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
+test('판 번호 v105.911 (index.html · sw.js · core.js · priv/core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.910\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.911\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.910'"));
+  A.ok(pc.includes("const BUILD='v105.911'"));
 });
 
 test('데이트: 머리가 이미 내 주변을 말하면 옆의 내 주변 단추는 두지 않는다', () => {

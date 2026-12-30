@@ -1,3 +1,4 @@
+require('./_page');
 // 상용화 점검(2026-12-29)에서 고친 것이 되돌아가지 않게 막는다.
 const test = require('node:test'), A = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');

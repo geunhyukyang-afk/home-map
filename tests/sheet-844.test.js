@@ -1,3 +1,4 @@
+require('./_page');
 // 뜨는 창의 움직임(sheet.js): 뒤로 가기는 창만 닫고, 아래로 밀면 닫히거나 접히고, 뒤 화면은 움직이지 않는다.
 const {test}=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),S=require('../app/sheet.js');
 const R=f=>fs.readFileSync(path.join(__dirname,'../app',f),'utf8'),core=R('priv/core.js'),html=R('index.html'),sheet=R('sheet.js');

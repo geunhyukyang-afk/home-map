@@ -1,3 +1,4 @@
+require('./_page');
 // v105.587 우리터: 4탭 통합 · 새 홈 · ★ 내 기록(타임라인|피드) · 지도 하나 · 2초 기록 · 탈(脫)AI 디자인
 // 실행: node --test tests/uriteo-587.test.js
 const NAME=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/manifest.json'),'utf8')).name;
