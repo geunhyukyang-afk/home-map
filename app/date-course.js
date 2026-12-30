@@ -184,7 +184,8 @@
     const hop = (a, b) => { const h = B.hop(a, b, o.leg); return !car || h.m <= 1000 || h.real ? h : { min: Math.ceil(10 + Math.min(h.m, 20000) / 400 + Math.max(0, h.m - 20000) / 1000), m: h.m, way: 'ride', real: false, fare: null }; };
     // 좋아하는 음식이나 찜한 곳이면 멀어도 덜 깎는다.
     const like = p => p.group === 'date' ? 0 : Math.min(1, Math.max(0, taste1(T, String(p.cat || '') + ' ' + p.name))), ease = p => p.love ? .5 : 1 - .45 * like(p);
-    const cost1 = (h, p, c, L0) => (h.way === 'walk' ? h.min * (L.walk ? 1 : .7) + Math.max(0, h.min - (c === 'date' ? 12 : 10)) * (c === 'date' ? 1.3 : 2) : car ? 6 + h.min * .5 + L0.filter(q => q.hop.way !== 'walk').length * 4 : 14 + h.min * .7) * ease(p);
+    // 추운 날(예보가 없으면 12월~2월)에는 오래 걷는 길을 더 깎는다.
+    const cost1 = (h, p, c, L0) => (h.way === 'walk' ? h.min * (L.walk || o.cold ? 1 : .7) + Math.max(0, h.min - (c === 'date' ? 12 : 10) + (o.cold ? 3 : 0)) * (c === 'date' ? 1.3 : 2) : car ? 6 + h.min * .5 + L0.filter(q => q.hop.way !== 'walk').length * 4 : 14 + h.min * .7) * ease(p);
     // 앉아서 먹는 것이 확인된 집부터. 모르는 집은 뒤로 미룬다. 글 세는 곳이 쉬어 하나도 모를 때는 깎지 않는다.
     const all = [...((o.spots || {}).food || []), ...((o.spots || {}).cafe || [])], heard = all.some(p => p.sit != null), sure = p => p.love || p.photo || p.seen ? 0 : p.sit === 1 ? 3 : p.sit === 0 ? -16 : heard ? -10 : 0;
     const eat = (p, k) => { const c = String(p.cat || ''), t = c + ' ' + p.name, last = c.split('>').pop();
@@ -295,7 +296,7 @@
 
   // 왜 이 코스인지 한 줄. 셈한 값과 받아 둔 사실만 적는다.
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
-  const why = P => P && P.hub ? P.stops.some(s => s.x.stage) ? '공연 시작에 맞춘 코스 · 표가 남았는지는 확인 필요' : P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? P.way === 'car' ? '차로 이어요' : '이어요' : '걸어서 이어요') + (P.liked && P.liked.length ? ' · 좋아하는 ' + P.liked.join(', ') + ' 넣음' : '') + (P.lack && P.lack.length ? ' · ' + P.lack.join(', ') + ' 음식은 이번 코스에 못 넣었어요' : '') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
+  const why = P => P && P.hub ? P.stops.some(s => s.x.stage) ? '공연 시작에 맞춘 코스 · 날마다 다를 수 있어 시작 시각과 남은 표는 예매처에서 확인' : P.hub.name + ro(P.hub.name) + ' 중심으로 ' + (P.ride ? P.way === 'car' ? '차로 이어요' : '이어요' : '걸어서 이어요') + (P.liked && P.liked.length ? ' · 좋아하는 ' + P.liked.join(', ') + ' 넣음' : '') + (P.lack && P.lack.length ? ' · ' + P.lack.join(', ') + ' 음식은 이번 코스에 못 넣었어요' : '') + (P.habit ? ' · 지난 데이트처럼 머무는 시간과 차례를 맞췄어요' : '') : '';
 
   // ── 둘에게 맞는 동네 ── 시간은 직선거리로 어림한 값이다. 화면에는 "약"을 붙인다.
   const mins = (a, b, way) => Math.max(5, Math.round(B.path({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }, way === 'car' ? 'car' : 'transit').min / 5) * 5);

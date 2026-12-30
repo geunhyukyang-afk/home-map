@@ -49,7 +49,8 @@
   // 카페: 음료 둘과 디저트 하나. 아메리카노 4,700원 둘 + 조각케이크 5,900원(https://23expo.com/twosome-menu/) ~ 디저트 카페 27,500원(위 thorkit). 싸게 파는 가맹점은 2,000원 둘 + 3,300원 ~ 3,600원 둘 + 4,900원(https://23expo.com/megacoffee-menu/)
   const CUP = { k: 'cup', lo: 15300, hi: 27500, say: '음료 둘+디저트' }, TOGO = { k: 'togo', lo: 7300, hi: 12100, say: '음료 둘+디저트' };
   // 놀 곳: 둘이 드는 값(위 thorkit, 2026년 5월)
-  const PLAY = [{ k: 'movie', re: /영화관|시네마|CGV|메가박스|롯데시네마/i, lo: 30000, hi: 30000, say: '영화표 2장' }, { k: 'room', re: /방탈출/, lo: 44000, hi: 60000, say: '한 번' }, { k: 'board', re: /보드게임|보드카페/, lo: 20000, hi: 30000, say: '2인' }, { k: 'make', re: /공방|원데이/, lo: 60000, hi: 120000, say: '2인 체험' }];
+  // 서울스카이 어른 29,000~31,000원(https://www.ktriptips.com/kor/tourspot/2492348, 2026-12-18), 아쿠아리움 온라인 27,000원 ~ 정가 35,000원(코엑스, https://kr.trip.com/blog/coex-aquarium-guide/)
+  const PLAY = [{ k: 'sky', re: /서울스카이/, lo: 58000, hi: 62000, say: '입장권 2장' }, { k: 'aqua', re: /아쿠아리움|아쿠아플라넷/, lo: 54000, hi: 70000, say: '입장권 2장' }, { k: 'movie', re: /영화관|시네마|CGV|메가박스|롯데시네마/i, lo: 30000, hi: 30000, say: '영화표 2장' }, { k: 'room', re: /방탈출/, lo: 44000, hi: 60000, say: '한 번' }, { k: 'board', re: /보드게임|보드카페/, lo: 20000, hi: 30000, say: '2인' }, { k: 'make', re: /공방|원데이/, lo: 60000, hi: 120000, say: '2인 체험' }];
   const BITE = /간식|제과|베이커리|떡,한과|도시락|샌드위치|토스트|아이스크림|도넛|푸드코트/; // 끼니로 치지 않아 한 끼 값을 붙이지 않는다
   const setOf = p => { const c = String(p.cat || ''), n = String(p.name || ''), last = c.split('>').pop(), hit = t => SETS.find(s => s.re.test(t) && !(s.not && s.not.test(t))); return hit(last) || hit(c) || hit(n) || null; };
   const CHEAP = /메가MGC|메가커피|컴포즈|빽다방|더벤티|바나프레소|매머드|테이크아웃/i;
@@ -111,12 +112,13 @@
   const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
 
   // 누구나 지나다니는 길과 거리, 나라의 도시공원 자료에 있는 공원은 입장료가 없다. 받는 곳이 있는 숲길과 가로수길 명소는 뺀다.
-  const OPENWAY = /(거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
+  const OPENWAY = /(호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
   const openWay = p => p.park === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n, day) {
     if (Array.isArray(p.free) && p.free.includes(day)) return won(0, 0, 'free', { asOf: p.asOf });
-    if (p.fee === 0 || p.fee == null && !(p.menu || []).length && !p.stage && openWay(p)) return won(0, 0, 'free', { asOf: p.asOf });
+    if (p.fee === 0) return won(0, 0, 'free', { asOf: p.asOf });
+    if (p.fee == null && !(p.menu || []).length && !p.stage && openWay(p)) return won(0, 0, 'free', { open: 1 }); // 자료로 확인한 곳보다 앞세우지는 않는다
     if (p.fee > 0) return won(p.fee * n, (p.feeMax || p.fee) * n, 'fee', { asOf: p.asOf });
     // 그 집 메뉴를 알면 사람 수만큼에 하나를 더 시키는 데까지로 본다. 가장 싼 것 하나씩만 더하지 않게 공깃밥 같은 곁들임은 뺀다.
     const M = (p.menu || []).filter(m => m && m[1] > 0), L = M.filter(m => !/공기 ?밥|공깃밥|사리|추가|음료|소주|맥주|콜라|사이다/.test(m[0]));
@@ -189,8 +191,8 @@
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
         // 찜해 둔 곳, 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
-        const fit = cost ? mid(cost) > cap * n ? 200 + (mid(cost) / n - cap) / 50 : c === 'food' && thin(cost, cap * n) ? 150 : 0 : k === 'dinner' && S.left ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure && c === 'date' ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        const fit = cost && !cost.open ? mid(cost) > cap * n ? 200 + (mid(cost) / n - cap) / 50 : c === 'food' && thin(cost, cap * n) ? 150 : 0 : k === 'dinner' && S.left ? 0 : 900;
+        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure && c === 'date' && !sure.open ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
