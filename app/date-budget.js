@@ -115,7 +115,9 @@
   // 누구나 지나다니는 길과 거리, 나라의 도시공원 자료에 있는 공원은 입장료가 없다. 받는 곳이 있는 숲길과 가로수길 명소는 뺀다.
   // 낙산공원 입장료 없음: https://www.ktriptips.com/kor/tourspot/129501 (한국관광공사 자료, 2026-03-12)
   const OPENWAY = /(한옥마을|낙산공원|호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
-  const openWay = p => p.park === 1 || p.pub === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
+  const openWay = p => p.park === 1 || p.pub === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(String(p.name).replace(/테마 ?거리/, '거리')) && !/음식점|카페/.test(p.cat || '');
+  // 끼니로 세지 않는 곁들임과 마실 것
+  const SIDE = /공기 ?밥|공깃밥|사리|추가|음료|소주|맥주|콜라|사이다/;
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n, day) {
     if (Array.isArray(p.free) && p.free.includes(day)) return won(0, 0, 'free', { asOf: p.asOf });
@@ -123,7 +125,7 @@
     if (p.fee == null && !(p.menu || []).length && !p.stage && openWay(p)) return won(0, 0, 'free', { open: 1 }); // 자료로 확인한 곳보다 앞세우지는 않는다
     if (p.fee > 0) return won(p.fee * n, (p.feeMax || p.fee) * n, 'fee', { asOf: p.asOf });
     // 그 집 메뉴를 알면 사람 수만큼에 하나를 더 시키는 데까지로 본다. 가장 싼 것 하나씩만 더하지 않게 공깃밥 같은 곁들임은 뺀다.
-    const M = (p.menu || []).filter(m => m && m[1] > 0), L = M.filter(m => !/공기 ?밥|공깃밥|사리|추가|음료|소주|맥주|콜라|사이다/.test(m[0]));
+    const M = (p.menu || []).filter(m => m && m[1] > 0), L = M.filter(m => !SIDE.test(m[0]));
     if (M.length) { const v = (L.length ? L : M).map(m => m[1]), more = n + Math.max(1, Math.round(n / 2)); return won(Math.min(...v) * n, Math.max(...v) * more, 'shop', { asOf: p.asOf, menu: M, say: '이 집 메뉴 ' + n + '~' + more + '개' }); }
     return null;
   }
@@ -148,6 +150,43 @@
   function rough(p, c, n) {
     const cat = String(p.cat || ''), of = c === 'cafe' ? CHEAP.test(p.name + ' ' + cat) ? TOGO : CUP : c === 'food' ? DEAR.test(cat) && !/한식뷔페/.test(cat) ? null : setOf(p) || (BITE.test(cat) ? null : ETC) : PLAY.find(v => v.re.test(cat + ' ' + p.name));
     return of ? won(Math.round(of.lo * n / 2), Math.round(of.hi * n / 2), c === 'food' ? 'avg' : 'guess', { set: of.k, say: n === 2 ? of.say : '' }) : null;
+  }
+  // ── 예산에 맞춘 차림 ── 정한 예산은 가장 많이 나올 때의 값이 닿을 위쪽이다. 딱 떨어지지 않으므로 8%까지만 넘긴다(12만 원이면 12만 9천 원).
+  const lim = b => Math.floor(b * 1.08);
+  // 한 집에서 둘이 시키는 차림을 싼 것부터 [값, 높은 값, 말]. 무엇을 시키는지 정해 두면 값의 폭이 좁아진다. 값의 근거는 SETS, ETC, CUP에 적은 것과 같다.
+  const SIZE = {
+    grill: () => [[M['삼겹살 200g'] * 2 + M.김치찌개, 0, '고기 2인분+찌개'], [M['삼겹살 200g'] * 3 + M.김치찌개, M['삼겹살 200g'] * 3 + M.냉면, '고기 3인분+식사 하나'], [M['삼겹살 200g'] * 3 + M.냉면 * 2, 0, '고기 3인분+냉면 둘']],
+    shabu: w => [[w.rest || w.eve ? 59800 : 49800, 0, '샤브샤브 2인']],
+    sushi: w => [w.rest ? [67800, 0, '초밥 2인'] : w.eve ? [51800, 67800, '초밥 2인'] : [51800, 0, '초밥 2인']],
+    raw: () => [[60000, 0, '모둠회 소'], [80000, 0, '모둠회 중']],
+    west: () => [[40000, 53800, '파스타 둘'], [76800, 0, '파스타+스테이크']],
+    asia: () => [[22000, 0, '쌀국수 둘'], [36000, 0, '팟타이+커리']],
+    hen: (w, t) => /삼계탕/.test(t) ? [[M.삼계탕 * 2, 0, '삼계탕 둘']] : /닭갈비/.test(t) ? [[26000, 0, '닭갈비 2인분']] : null,
+    bowl: () => [[M.칼국수 * 2, M.냉면 * 2, '한 그릇씩'], [M.칼국수 * 2 + 12000, M.냉면 * 2 + 12000, '한 그릇씩+전']],
+    etc: () => [[ETC.lo, 0, '한 끼 평균'], [ETC.hi, 0, '맛집 평균']],
+    cup: (w, t) => /스타벅스|투썸|이디야|파스쿠찌|할리스|엔제리너스|커피빈|폴 ?바셋/.test(t) ? [[CUP.lo, 0, CUP.say]] : /디저트|베이커리|제과/.test(t) ? [[CUP.hi, 0, CUP.say]] : null
+  };
+  // o: 요일과 휴일, at: 그 집에 닿는 시각(분). 돌려주는 값은 cost와 같은 모양이고 tier(차림 번호)가 붙는다. 값을 모르면 빈 목록.
+  function orders(p, c, n, o, at) {
+    const sure = known(p, n, o && o.day), L = [], put = (lo, hi, by, more) => L.push(won(Math.round(lo), Math.round(hi || lo), by, { ...more, tier: L.length }));
+    if (sure && sure.by !== 'shop') return [sure];
+    if (sure) {
+      // 그 집 메뉴를 알면 무엇을 시킬지까지 정해 값을 하나로 만든다. 고깃집은 한 사람 몫을 더 시키고, 둘이면 서로 다른 것 하나씩.
+      const V = sure.menu.filter(m => !SIDE.test(m[0])), W = V.length ? V : sure.menu, more = { asOf: sure.asOf, menu: sure.menu }, set = setOf(p), k = n + Math.max(1, Math.round(n / 2)), nm = m => String(m[0]).replace(/\s*[(\[].*$/, '').trim() || String(m[0]);
+      const T = c === 'food' && set && set.k === 'grill' ? W.map(m => [m[1] * k, nm(m) + ' ' + k + '인분']) : n === 2 && W.length > 1 ? W.flatMap((a, i) => W.slice(i + 1).map(b => [a[1] + b[1], nm(a) + '+' + nm(b)])) : W.map(m => [m[1] * n, nm(m) + (n > 1 ? ' ' + n + '개' : '')]);
+      T.sort((a, b) => a[0] - b[0]).filter((v, i, A) => !i || v[0] !== A[i - 1][0]).slice(-4).forEach(v => put(v[0], 0, 'shop', { ...more, say: v[1] })); return L;
+    }
+    const g = rough(p, c, n); if (!g) return [];
+    const w = { rest: !!o && (o.day === 0 || o.day === 6 || o.holiday === true), eve: at >= 17 * 60 }, S = SIZE[g.set] && SIZE[g.set](w, String(p.cat || '') + ' ' + p.name);
+    if (!S) return [{ ...g, tier: 0 }];
+    for (const [lo, hi, say] of S) put(lo * n / 2, (hi || lo) * n / 2, g.by, { set: g.set, say: n === 2 ? say : '' }); return L;
+  }
+  // 칸마다의 차림(lists)에서 하나씩 골라, 가장 많이 나올 때의 값이 room을 넘지 않으면서 aim에 가장 가깝게 한다. 못 맞추면 가장 싼 차림이고 fit이 false다.
+  function serve(lists, aim, room) {
+    let P = [{ hi: 0, at: [] }];
+    for (const L of lists) { const N = new Map(); for (const a of P) (L.length ? L : [null]).forEach((c, i) => { const hi = a.hi + (c ? c.hi : 0); if (!N.has(hi)) N.set(hi, { hi, at: [...a.at, i] }); }); P = [...N.values()]; }
+    const ok = P.filter(a => a.hi <= room), b = ok.length ? ok.reduce((a, b) => Math.abs(b.hi - aim) < Math.abs(a.hi - aim) ? b : a) : P.reduce((a, b) => b.hi < a.hi ? b : a);
+    return { hi: b.hi, fit: ok.length > 0, costs: lists.map((L, i) => L[b.at[i]] || null) };
   }
   // 쓸 돈에 맞는지 견줄 때만 쓰는 값. 화면에는 적지 않는다. 한우와 오마카세처럼 값을 모르는 비싼 갈래는 한 사람 6만 원으로 본다.
   const weigh = (p, c, cost, cap, n) => cost ? mid(cost) : c !== 'food' ? 0 : DEAR.test(p.cat || '') ? 60000 * n : Number.isFinite(cap) ? cap * n : 0;
@@ -189,18 +228,19 @@
         if (open === false || (c === 'date' && dark(p, t + stay)) || (k === 'late' && open == null && t + stay > LATE)) continue;
         // 경복궁과 경복궁 건청궁처럼 한 곳의 안팎은 두 곳으로 치지 않는다.
         if (c === 'date' && (sure0(p) > Math.max(0, purse) || stops.some(s => s.c === 'date' && (metres(s.x, p) <= 60 || p.name.startsWith(s.x.name) || s.x.name.startsWith(p.name))))) continue;
-        const sure = known(p, n, day), cost = sure || rough(p, c, n), cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity;
-        if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
+        const od = o.fit ? orders(p, c, n, o, t) : null, sure = known(p, n, day), cost = od ? od[0] || null : sure || rough(p, c, n), cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity;
+        if (o.fit && c === 'food' && !cost && !p.love) continue; // 예산을 정했으면 값을 어림할 수 없는 집은 넣지 않는다
+        if (sure && sure.by === 'shop' && (od ? od[0].hi : sure.lo) > cap * n) continue;
         // 찜해 둔 곳, 값과 여는 시간을 아는 곳, 가까운 곳, 앞에서 고른 놀 곳과 갈래가 다른 곳부터.
         const same = stops.some(s => s.c === c && (c === 'date' ? !!s.x.show === show : (s.x.cat || '') === (p.cat || '')));
         const fit = cost && !cost.open ? mid(cost) > cap * n ? 200 + (mid(cost) / n - cap) / 50 : c === 'food' && thin(cost, cap * n) ? 150 : 0 : k === 'dinner' && S.left ? 0 : 900;
-        list.push({ p, h, t, stay, open, cost, cap, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure && c === 'date' && !sure.open ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
+        list.push({ p, h, t, stay, open, cost, cap, od, rank: fit - (k === 'play' && open && !stops.some(s => s.c === 'date') && endOf(p.open, o.month) <= 19 * 60 ? 350 : 0) - (sure && c === 'date' && !sure.open ? 200 : 0) + (open ? 0 : 300) + (same ? 400 : 0) - (p.love ? 1500 : 0) + (out ? 1200 : 0) + (stops.length ? h.m + (h.m < 120 ? 300 : 0) : 0) });
       }
       if (!list.length) continue;
       list.sort((a, b) => a.rank - b.rank || String(a.p.id).localeCompare(String(b.p.id)));
       const g = list[stops.length ? 0 : turn % list.length];
       used.add(g.p.id);
-      stops.push({ k, c, x: g.p, at: g.t, end: g.t + g.stay, stay: g.stay, hop: g.h, cost: g.cost, open: g.open });
+      stops.push({ k, c, x: g.p, at: g.t, end: g.t + g.stay, stay: g.stay, hop: g.h, cost: g.cost, open: g.open, ...(g.od ? { od: g.od } : {}) });
       now = g.t + g.stay; at = g.p; if (c === 'food') fed = g.t; // 밥과 카페에서 아낀 만큼 놀 곳에 쓸 수 있다.
       if (c === 'date') purse -= sure0(g.p); else if (g.cost && Number.isFinite(g.cap)) purse += g.cap - mid(g.cost) / n;
     }
@@ -209,8 +249,19 @@
     rest(stops, o.month);
     // 놀 곳이 모자라 저녁까지 한 시간 반 넘게 비면 저녁을 빼고 반나절 코스로 둔다.
     if (stops[stops.length - 1].gap > 90) stops.pop();
-    for (const s of stops) if (!s.cost) s.cost = won(0, 0, s.k === 'dinner' && S.left ? 'left' : 'ask');
+    if (o.fit) settle(stops, budget, move.hi);
+    for (const s of stops) if (!s.cost) s.cost = won(0, 0, s.k === 'dinner' && S.left && !o.fit ? 'left' : 'ask');
     return total({ ok: true, budget, people: n, start, stops, move, miss });
+  }
+
+  // 고른 곳들의 차림을 예산에 맞춘다. 가장 싼 차림으로도 넘으면 카페, 점심, 돈 드는 놀 곳의 차례로 한 곳씩 뺀다. 밥 한 끼는 남긴다.
+  function settle(stops, budget, move) {
+    const run = () => serve(stops.map(s => s.od || (s.cost ? [s.cost] : [])), budget - move, lim(budget) - move); let R = run();
+    while (!R.fit && stops.length > 2) {
+      const i = [s => s.c === 'cafe', s => s.k === 'lunch' && stops.some(q => q.k === 'dinner'), s => s.c === 'date' && s.cost && s.cost.hi > 0].map(f => stops.findIndex(s => f(s) && !s.x.love)).find(i => i >= 0); if (i == null) break;
+      stops.splice(i, 1); R = run();
+    }
+    stops.forEach((s, i) => { s.cost = R.costs[i]; delete s.od; });
   }
 
   // 저녁까지 시간이 남으면 바로 앞의 놀 곳과 카페에 나누어 더 머문다. 한 곳에 40분 넘게 더하지 않고, 닫는 시각은 넘기지 않는다.
@@ -252,7 +303,7 @@
     const lo = L.reduce((a, c) => a + c.lo, 0), hi = L.reduce((a, c) => a + c.hi, 0), left = p.stops.find(s => s.cost.by === 'left');
     const free = Math.floor((p.budget - hi) / 1000) * 1000;
     if (left) left.cost.upTo = Math.max(0, free);
-    return { ...p, sum: { lo, hi }, over: hi > p.budget, sure: lo > p.budget, left: Math.max(0, free),
+    return { ...p, sum: { lo, hi }, over: hi > p.budget, sure: lo > p.budget, short: hi > lim(p.budget) ? hi - p.budget : 0, left: Math.max(0, free),
       ask: L.filter(c => c.by === 'ask' && c.way !== 'car').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') };
   }
 
@@ -265,13 +316,15 @@
     const a = Math.floor(lo / 1000) * 1000, b = Math.ceil(hi / 1000) * 1000;
     return b < 1000000 ? comma(a) + '~' + comma(b) + '원' : man(a) + '~' + man(b) + ' 원';
   }
+  // 예산으로 모자란 돈. 천 원까지만, 올려서 적는다.
+  const lack = v => '예산보다 ' + comma(Math.ceil(v / 1000) * 1000) + '원쯤 더 들어요';
   // 한 줄 말. 화면은 이 말만 쓴다.
   function say(c, who = '둘이 ') {
     return c.by === 'free' ? '무료' : c.by === 'mine' ? span(c.lo, c.hi) : c.by === 'left' ? who + man(c.upTo) + ' 원까지' : c.by === 'ask' ? '값은 확인 필요' : (c.by === 'avg' || c.by === 'guess' ? '예상 ' : '') + span(c.lo, c.hi);
   }
 // 값을 모르는 곳이 있으면 코스 전체의 값처럼 보이지 않게, 무엇만 더한 값인지 앞에 적는다.
   const only = (L, lo, hi) => (L.some(c => c.by !== 'ask' && c.by !== 'left') ? '아는 값만 ' : '교통비만 ') + span(lo, hi);
-  const head = p => { const L = p.stops.map(s => s.cost); return (p.ask ? only(L, p.sum.lo, p.sum.hi) + ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '예상 ' + (L.some(c => c.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi))) + (p.over ? ' · 예산을 넘을 수 있어요' : ''); };
+  const head = p => { const L = p.stops.map(s => s.cost); return (p.ask ? only(L, p.sum.lo, p.sum.hi) + ' · 값 모르는 곳 ' + p.ask + '곳 빼고' : '예상 ' + (L.some(c => c.by === 'left') ? man(p.budget) + ' 원 안' : span(p.sum.lo, p.sum.hi))) + (p.short ? ' · ' + lack(p.short) : ''); };
 
   // 착한가격업소와 카카오에서 찾은 가게 잇기. 이름이 같고 길 이름과 번호까지 같을 때만 그 가게 값으로 본다.
   const plain = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^0-9a-z가-힣]/g, '');
@@ -339,7 +392,8 @@
   function price(s, n, day, edits) {
     const e = edits && edits[s.key];
     if (e != null && e !== '' && Number.isFinite(+e) && +e >= 0) return won(Math.round(+e), Math.round(+e), 'mine');
-    const p = s.x || {}, sure = known(p, n, day); if (sure) return sure;
+    const p = s.x || {}; if (s.cost && s.cost.tier != null && s.costFor === n) return s.cost; // 예산에 맞춰 고른 차림
+    const sure = known(p, n, day); if (sure) return sure;
     if (s.cost && (s.cost.by === 'avg' || s.cost.by === 'guess') && s.costFor === n) return s.cost;
     return rough(p, s.c, n) || won(0, 0, 'ask');
   }
@@ -445,12 +499,12 @@
     const costs = [...stops.map(s => s.cost), ...move.filter(v => !v.apart).map(v => v.cost)], isSure = c => ['mine', 'free', 'fee', 'shop', 'fare'].includes(c.by);
     const part = L => ({ ...sumOf(L), ask: L.filter(c => c.by === 'ask').length, guess: L.some(c => c.by === 'avg' || c.by === 'guess') });
     const eat = part(stops.filter(s => s.c === 'food' || s.c === 'cafe').map(s => s.cost)), play = part(stops.filter(s => s.c !== 'food' && s.c !== 'cafe').map(s => s.cost)), trip = part(move.filter(v => !v.apart).map(v => v.cost));
-    const known0 = sumOf(costs.filter(isSure)), guess = sumOf(costs.filter(c => c.by === 'avg' || c.by === 'guess')), sum = sumOf(costs), B = +o.budget > 0 ? +o.budget : null;
+    const known0 = sumOf(costs.filter(isSure)), guess = sumOf(costs.filter(c => c.by === 'avg' || c.by === 'guess')), sum = sumOf(costs), B = +o.budget > 0 ? +o.budget : null, all = sum.hi + move.filter(v => v.apart).reduce((w, v) => w + v.cost.hi, 0);
     const s0 = stops[0].at, s1 = stops[stops.length - 1].end, F = far.filter(Boolean);
     const time = { start: s0, end: s1, stay: stops.reduce((a, s) => a + s.stay, 0), move: stops.reduce((a, s) => a + (s.hop ? s.hop.min : 0), 0), leave: F.length ? Math.min(...F.map(f => f.leave)) : null, home: F.length ? Math.max(...F.map(f => f.home)) : null };
     time.wait = s1 - s0 - time.stay - time.move; time.total = (time.home == null ? s1 : time.home) - (time.leave == null ? s0 : time.leave);
     return { ok: true, people: n, way, stops, homes: far, eat, play, move: { ...trip, items: move }, sum, known: known0, guess, miss, asks, time,
-      real: !asks.length, budget: B, over: B != null && sum.hi + move.filter(v => v.apart).reduce((w, v) => w + v.cost.hi, 0) > B, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
+      real: !asks.length, budget: B, over: B != null && all > B, short: B != null && all > lim(B) ? all - B : 0, sure: B != null && sum.lo > B, left: B == null ? null : Math.max(0, B - sum.hi) };
   }
   // 실제 길로 다시 재니 공연 시작에 늦으면, 앞의 곳에서 머무는 시간을 뒤에서부터 줄여 5분 앞서 닿게 한다. low(s): 그곳에서 가장 짧게 머무는 분
   // 돌려주는 값: {자리: 새로 머무는 분}. 늦지 않으면 null.
@@ -466,7 +520,7 @@
   function lines(t) {
     const m = t.miss.filter(v => v.what !== 'time').map(v => v.say), none = !t.sum.hi && m.length > 0, exact = t.guess.hi === 0 && t.sum.lo === t.sum.hi && !m.length;
     return { big: none ? '아직 모르는 값이 많아요' : t.miss.some(v => v.what === 'spot') ? only(t.stops.map(s => s.cost), t.sum.lo, t.sum.hi) : (exact ? '' : '예상 ') + span(t.sum.lo, t.sum.hi), sure: t.known.hi ? '확인한 값 ' + span(t.known.lo, t.known.hi) : '', guess: t.guess.hi ? '예상한 값 ' + span(t.guess.lo, t.guess.hi) : '',
-      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.sure ? '예산을 넘어요' : t.over ? '예산을 넘을 수 있어요' : '' };
+      miss: m.length ? (m.length > 2 ? m[0] + ' 외 ' + (m.length - 1) + '가지' : m.join(', ')) + ' 빼고' : '', apart: t.move.items.filter(v => v.apart && v.cost.hi).map(v => v.say + ' ' + span(v.cost.lo, v.cost.hi) + ' 별도').join(', '), over: t.short ? lack(t.short) : '' };
   }
 
   // 세 수단을 나란히. 같은 코스를 수단만 바꿔 셈한다.
@@ -490,5 +544,5 @@
     return (await Promise.all([...want].filter(k => has.has(k)).map(k => json('facts/cost/park/' + k + '.json')))).flatMap(v => v || []);
   }
 
-  return { plan, course, tally, lines, compare, trim, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, path, PUB };
+  return { plan, course, tally, lines, compare, trim, fromPlan, lots, rideFare, GAS, PERL, dress, load, total, shape, slots, hop, openAt, known, good, road, say, head, span, fun, noCourse, inside, unsure, lastRide, man, clock, hm, AVG, SETS, ETC, CUP, TOGO, PLAY, mid, thin, weigh, FARE, STAY, TIERS, ways, feeCap, rough, orders, serve, lim, path, PUB };
 });
