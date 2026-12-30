@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.964.ef55c968f2cd">
+<meta name="hc-release" content="v105.965.6b08175a9c60">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=document.head.appendChild(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:s}));</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -1984,7 +1984,9 @@ new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:tru
  };
  // 지난번 화면의 제목과 사진 칸의 자리를 먼저 보인다(priv/core.js의 dFace). 화면 너비가 다르면 옅은 칸 그대로 둔다.
  const face=()=>{
-  const v=J('hc-dface',0),q=s=>S.querySelector(s),put=(e,t)=>{if(e&&t){const n=document.createElement(e.parentNode.className==='shH'?'strong':'small');n.textContent=t;e.replaceWith(n)}};
+  // 떠난 지 30분이 넘었으면 내 위치부터 열리므로, 여는 그림에도 지난 동네 이름을 쓰지 않는다.
+  const v=J('hc-dface',0);if(v?.h&&J('hc-geoll',0)&&Date.now()-(+J('hc-live',0)||0)>=18e5){v.t=String(v.t||'').replace(v.h,'내 주변');v.h='내 주변'}
+  const q=s=>S.querySelector(s),put=(e,t)=>{if(e&&t){const n=document.createElement(e.parentNode.className==='shH'?'strong':'small');n.textContent=t;e.replaceWith(n)}};
   if(!v||v.w!==screen.width)return;
   // 맛집 순위의 제목과 사진 칸의 자리만 미리 보인다. 가게 이름은 두지 않는다.
   if(v.m!=='rank')return;const C=q('.shC'),n=document.createElement('strong');put(q('.shH u'),v.h);
