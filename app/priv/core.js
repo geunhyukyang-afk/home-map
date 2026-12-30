@@ -5346,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.935';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.936';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -9045,7 +9045,7 @@ let goFromLast='';
 function goFroms(){
  const L=[],add=(t,ll)=>{if(ridePoint(ll)&&!L.some(x=>x.t===t))L.push({t,ll:ll.slice()})};
  if(rhNearOn()&&RHNEAR.ll&&RHNEAR.src!=='geo')add(rhCenterLabel()||'지도에서 보던 곳',RHNEAR.ll);
- if(GEOL.ll)add('내 위치',GEOL.ll);else L.push({t:'내 위치',ll:null});
+ if(GEOL.ll)add('내 위치',roughLL(GEOL.ll));else L.push({t:'내 위치',ll:null});
  for(const g of placesToShow())add(g.t,g.ll);
  return L
 }
@@ -9067,7 +9067,7 @@ function openWay(name,ll){
 }
 async function goFromSet(i){
  const g=tripGoes,x=g?.j.from?.[i];if(!x)return;
- if(!x.ll){const v=await geoAsk();if(tripGoes!==g)return;if(!v){toast(GEOL.st==='deny'?'위치 허용이 꺼져 있어요. 출발할 곳을 직접 골라 주세요.':'위치를 찾지 못했어요. 출발할 곳을 직접 골라 주세요.');const s=$('tripDlg')?.querySelector('[data-gofrom]'),k=g.j.from.findIndex(y=>y.t===g.n);if(s&&k>=0)s.value=String(k);g.lost=!g.ll;goPaint();return}x.ll=v.slice()}
+ if(!x.ll){const v=await geoAsk();if(tripGoes!==g)return;if(!v){toast(GEOL.st==='deny'?'위치 허용이 꺼져 있어요. 출발할 곳을 직접 골라 주세요.':'위치를 찾지 못했어요. 출발할 곳을 직접 골라 주세요.');const s=$('tripDlg')?.querySelector('[data-gofrom]'),k=g.j.from.findIndex(y=>y.t===g.n);if(s&&k>=0)s.value=String(k);g.lost=!g.ll;goPaint();return}x.ll=roughLL(v)}
  goFromLast=x.t;g.n=x.t;g.ll=x.ll;g.lost=false;goAgain()
 }
 // 출발지나 때가 바뀌면 그 짝으로 다시 묻는다. 이미 물은 짝은 다시 묻지 않는다.
@@ -15061,8 +15061,10 @@ function rhNearCard(x){
 }
 // ── v105.584 실제 이동 시간: 도보·차량·대중교통을 한 줄 칩으로. 카카오 약관에 따라 받은 값은 메모리에만 둔다(저장 금지, PR #661). ──
 function rhTripMin(m){m=Math.max(1,Math.round(+m||0));return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')}
+// 내 위치에서 가는 시간은 100m쯤으로 뭉뚱그린 자리로 묻는다. 휴대전화가 읽은 정확한 좌표는 카카오에도, 도보와 대중교통을 대신 묻는 중계 서버(worker/route)에도 보내지 않는다. 시간은 1분 안팎만 달라진다.
+const roughLL=ll=>ll.map(v=>+(+v).toFixed(3));
 function rhTripLook(x){
- const o=RHNEAR.ll;if(!o||!x||!Number.isFinite(+x.lat)||!Number.isFinite(+x.lng))return null;
+ const o=RHNEAR.ll&&RHNEAR.src==='geo'?roughLL(RHNEAR.ll):RHNEAR.ll;if(!o||!x||!Number.isFinite(+x.lat)||!Number.isFinite(+x.lng))return null;
  const ok=x.id+'@'+o[0].toFixed(4)+','+o[1].toFixed(4);
  let rec=RHTP.get(x.id);if(rec&&rec.ok===ok)return rec;
  rec={ok,o:o.slice(),d:[+x.lat,+x.lng],dist:RH.crowMeters?RH.crowMeters(o,[+x.lat,+x.lng]):(+x.dist||0),walk:null,car:null,transit:null,path:null,pending:false,sup:{walk:false,car:false,transit:false}};
@@ -18234,7 +18236,7 @@ function dCard(){
  const C=dCourse();
  if(!C.length){
   const wait=(P.status!=='ok'&&P.status!=='error')||dbWait();
-  return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'
+  return '<div class="dBody" role="status"><h2 class="uhD">'+(wait?'코스 고르는 중':P.status==='ok'?'이 근처엔 새로운 곳이 없어요':'코스를 불러오지 못했어요')+'</h2>'+(wait?'':'<div class="dBtns"><button type="button" class="dNo" data-darea>다른 동네</button><button type="button" class="dGo" data-dmap="">지도에서 찾기</button></div>')+'</div>'+(wait?DCWT:'')
  }
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
  return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(dMeet()?'하루 ':dDayOf(mine)+esc(h.src==='geo'?'':h.name+' '))+'코스</h2>'+(!mine&&((P.by[C[0].c]||[]).length>1||dqWhy())?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+mwChips()+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+(!mine&&dqWhy()?'<p class="dWhy1">'+esc(dqWhy())+(dSunSay(TK)?'<br>'+esc(dSunSay(TK)):'')+'</p>':'')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
@@ -19130,8 +19132,10 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))r
 function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>아직 기록이 없어요</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button><button type="button" class="sub" data-rhseg="dates">기념일</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gotab]');if(b)$('tb-'+b.dataset.gotab)?.click()});
 // 하루 코스를 누르고 온 사람에게는 코스를 순위보다 먼저 보인다. 아래쪽 데이트 단추를 다시 누르면 처음 순서로 돌아간다.
+// 코스가 오기 전에도 그 자리를 비워 두어, 코스가 뜰 때 아래 맛집 목록이 밀려 내려가지 않게 한다.
+const DCWT='<div class="dcWt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
 let DCF=false;
-const dTodayHTML=()=>dView()==='near'?'':DPK.status!=='loading'?dCard():DCF?'<p class="dMiss" role="status">'+esc(dHere().name)+' 하루 코스를 짜고 있어요</p>':'';
+const dTodayHTML=()=>dView()==='near'?'':DPK.status!=='loading'?dCard():DCF?'<p class="dMiss" role="status">'+esc(dHere().name)+' 하루 코스를 짜고 있어요</p>'+DCWT:dCard();
 document.addEventListener('click',e=>{if(e.target.closest?.('#tb-apt'))DCF=false;else{const b=e.target.closest?.('[data-dtown]');if(b){DCF=b.hasAttribute('data-dcf');if(DCF)store.set('hc-dview','date')}}},true);
 function uriteoHome(){
  queueMicrotask(()=>{dLoad();fkMark();fkLoad();fkFill();rkPut();dMapDraw();dMiniMount();dLegFill();trLoad()});
