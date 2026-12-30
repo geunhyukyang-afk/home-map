@@ -571,11 +571,13 @@ window.alert=m=>{
       $i('cjoin').textContent=incoming?'초대 수락하고 연결':'초대 번호로 연결'
     }
   });
-  async function loadCouple(u){
-    const us=await timed(fdb.doc('users/'+u.uid).get({source:'server'})),cid=us.exists&&us.data().cid;
+  // 이 기기에서 쓰던 방을 계정 확인과 나란히 미리 읽는다. 계정에 적힌 방과 같을 때만 쓰고, 확인하는 것은 그대로다.
+  const roomAhead=u=>{try{const cid=localStorage.getItem('hc-account')===u.uid&&localStorage.getItem('hc-space');return cid?{cid,got:timed(fdb.doc('couples/'+cid).get({source:'server'})).catch(()=>null)}:null}catch{return null}};
+  async function loadCouple(u,seen,ahead){
+    const us=seen||await timed(fdb.doc('users/'+u.uid).get({source:'server'})),cid=us.exists&&us.data().cid;
     if(!confirmed(us))throw Error('not-ready');
     if(!cid)return null;
-    const c=await timed(fdb.doc('couples/'+cid).get({source:'server'}));
+    const c=ahead?.cid===cid&&await ahead.got||await timed(fdb.doc('couples/'+cid).get({source:'server'}));
     if(!confirmed(c)||!c.exists||!(c.data().members||[]).includes(u.uid))throw Error('connection');
     if(ME?.uid!==u.uid)throw Error('account');
     CID=cid;CPL=c.data();INV=us.data().inv||'';OLDS=us.data().olds||null;return cid
@@ -709,13 +711,14 @@ window.alert=m=>{
    ['mkt','광고성 정보(마케팅) 수신 동의',0,`새 기능, 조건에 맞는 단지·청약 소식, 이벤트·제휴 혜택을 앱 알림, 이메일 등으로 보내 드립니다. 동의하지 않아도 서비스를 이용할 수 있고, 언제든 메뉴에서 끌 수 있습니다. 수신 동의 여부와 일시를 기록합니다.`],
    ['night','야간 광고성 정보 수신 동의',0,`위 수신 동의와 따로 받는 동의입니다. 밤 9시부터 다음 날 아침 8시 사이에도 앱에서 광고 소식을 보여 드립니다. 동의하지 않으면 그 시간에는 보이지 않습니다.`]];
   ready(()=>{const el=document.getElementById('policy-text');if(el)el.innerHTML=AG.find(x=>x[0]==='pri')[3];const t=document.getElementById('terms-text');if(t)t.innerHTML=AG[0][3]});
-  let answers=null;
+  let answers=null,userSeen=null;
   async function needAgree(u){
+    userSeen=null;
     if(GUEST){answers={uid:u.uid,a:{}};return false}
     const d=await timed(fdb.doc('users/'+u.uid).get({source:'server'}));
     if(auth.currentUser?.uid!==u.uid)throw Error('session');
     const a=d.data()?.agree||{};
-    answers={uid:u.uid,a};
+    answers={uid:u.uid,a};userSeen={uid:u.uid,s:d};
     return !(a.ver===AGV&&a.age===true&&a.tos===true&&a.pri===true)
   }
   // 연결 상대의 이름과 접속 표시. 자료는 couples/{방}/presence/{계정}에 두고 시각은 서버 시각만 쓴다.
@@ -1023,10 +1026,12 @@ window.alert=m=>{
           if(!u){if(guestFirst()&&await startGuest())return;if(seq!==generation)return;if(cold)holdPrices();purgeDevice();showLogin();return}
           ME=u;
           showPreparing();
-          const stop=stopOf(u),must=await needAgree(u);if(seq!==generation)return;
+          const ahead=roomAhead(u),stop=stopOf(u),must=await needAgree(u);if(seq!==generation)return;
+          // 방금 받은 계정 문서는 다시 받지 않는다. 동의를 새로 적었으면 바뀌었으니 다시 받는다.
+          const seen=!must&&userSeen?.uid===u.uid?userSeen.s:null;userSeen=null;
           if(must)await showAgree(u);
           if(seq!==generation)return;
-          const linked=await loadCouple(u);if(seq!==generation)return;
+          const linked=await loadCouple(u,seen,ahead);if(seq!==generation)return;
           const held=await stop;if(seq!==generation)return;
           if(held){showStop(held);return}
           const finish=v=>{if(seq!==generation)return;if(entered||!CID||ME?.uid!==u.uid||auth.currentUser?.uid!==u.uid)return;
@@ -1139,18 +1144,16 @@ window.alert=m=>{
               HcCarry.run(fdb,{uid,to:space,alive:()=>!!window.hcOwnsDevice?.()&&CID===space}).then(n=>{for(const v of Object.values(OLDS||{}))v.done=true;if(n)window.X_toast?.('쌓아 둔 기록 '+n+'개를 가져왔어요')},()=>{if(window.hcOwnsDevice?.())window.X_toast?.('기록을 다 옮기지 못했어요. 앱을 다시 열면 이어서 옮겨요. 원본은 그대로예요.')})
             },800),{once:true});
             if(!GUEST){try{localStorage.setItem('izip-member','1')}catch{}addEventListener('couple-ready',()=>setTimeout(()=>moveGuest(uid,space).catch(()=>{}),1200),{once:true})}
-            // 묶음 코드는 파일로 나누어 두었다. 먼저 받아 둔 것을 이어 붙여 차례대로 실행한다.
+            // 묶음 코드는 파일로 나누어 두었다. 먼저 받아 둔 것을 차례대로 실행한다. 파일로 부르면 브라우저가 전에 풀어 둔 것을 다시 쓴다.
             const privNodes=[...document.querySelectorAll('script[type="application/x-hc-private"]')];
-            const privLoad=node=>{
-              if(!node.dataset.src)return Promise.resolve(node.textContent);
-              const src=node.dataset.src,got=window.__HCPRIV?.[src];
-              const take=p=>p.then(t=>typeof t==='string'?t:'').catch(()=>fetch(src).then(r=>r.text()).catch(()=>''));
-              return got?take(got):fetch(src).then(r=>r.text()).catch(()=>'');
-            };
-            Promise.all(privNodes.map(privLoad)).then(codes=>{
-              privNodes.forEach((node,i)=>{
-                const live=document.createElement('script');live.textContent=codes[i]||'';node.replaceWith(live)
-              });
+            const privLoad=node=>new Promise(ok=>{
+              const live=document.createElement('script');live.async=false;
+              if(node.dataset.src){live.onload=()=>ok(true);live.onerror=()=>ok(false);live.src=node.dataset.src}else{live.textContent=node.textContent;ok(true)}
+              node.replaceWith(live)
+            });
+            Promise.all(privNodes.map(privLoad)).then(done=>{
+              // 하나라도 못 받았으면 빈 화면으로 두지 않고 한 번만 다시 연다(boot-watch와 같은 표시를 쓴다).
+              if(done.includes(false)&&!location.search&&!location.hash)try{const K='hc-boot-again';if(Date.now()-(+sessionStorage.getItem(K)||0)>300000){sessionStorage.setItem(K,String(Date.now()));location.reload();return}}catch{}
               document.documentElement.removeAttribute('data-hc-pending');
               ready(addMenu);ready(startPairRestore);startActs();
               if(socialNote){const message=socialNote;socialNote='';ready(()=>window.X_tell(message))}
@@ -2197,7 +2200,7 @@ window.alert=m=>{
     throw new Error('지원 안 함')}};
   ready(()=>waitUser());
   // Check the published shell on launch and resume. Never interrupt editing or a login redirect.
-  const installed='v105.902.9bb5636aed8d';
+  const installed='v105.903.9b276afd6a4e';
   let checking=false,dirty=false,lastUse=Date.now(),reg,latest=0;
   // Only retry on idle after seeing a different release. Never poll on every tap.
   let deferred=false,idleTimer;
