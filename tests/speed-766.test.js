@@ -1,7 +1,7 @@
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const s=fs.readFileSync(path.join(__dirname,'..','app','priv/core.js'),'utf8');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
-const env=()=>{const H={},T=[];const c=vm.createContext({document:{addEventListener:(n,f)=>{(H[n]??=[]).push(f)}},setTimeout:f=>T.push(f),planToday:()=>'2026-12-29',me:'u',PRO:{},batch:f=>f(),aClass:a=>({n:++c.runs}),runs:0});
+const env=()=>{const H={},T=[];const c=vm.createContext({document:{addEventListener:(n,f)=>{(H[n]??=[]).push(f)}},setTimeout:f=>T.push(f),planToday:()=>'2026-12-29',me:'u',PRO:{},batch:f=>f(),aClass:a=>({n:++c.runs}),runs:0,MERGED:0,performance,APT:[]});
   vm.runInContext(cut('let ACM=new Map(),','function aClass(a){')+';this.go=aAllNav;this.drop=akDrop',c);return {c,H,T,tab:()=>H.click.forEach(f=>f({target:{closest:q=>q.startsWith('.bnav .tab')}})),any:()=>H.click.forEach(f=>f({target:{closest:()=>null}}))}};
 const L=[{id:'a',tr:[1]},{id:'b',tr:[1,2]}];
 test('아래 메뉴로만 오가면 방금 셈한 목록을 다시 쓴다',()=>{const e=env();e.c.go(L);e.tab();e.c.go(L);A.equal(e.c.runs,2)});
