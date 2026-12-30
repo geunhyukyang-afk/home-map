@@ -8,6 +8,6 @@ test('아래 메뉴로만 오가면 방금 셈한 목록을 다시 쓴다',()=>{
 test('다른 것을 누르거나 적으면 버리고 새로 셈한다',()=>{const e=env();e.c.go(L);e.any();e.c.go(L);A.equal(e.c.runs,4);e.H.input[0]();e.c.go(L);A.equal(e.c.runs,6)});
 test('단지나 실거래, 내 정보, 계정이 달라지면 새로 셈한다',()=>{const e=env();e.c.go(L);e.c.go([L[0],{id:'b',tr:[1,2,3]}]);A.equal(e.c.runs,3);e.c.PRO={};e.c.go([L[0],{id:'b',tr:[1,2,3]}]);A.equal(e.c.runs,5);e.c.me='v';e.c.go([L[0],{id:'b',tr:[1,2,3]}]);A.equal(e.c.runs,7)});
 test('메뉴가 아닌 길로 다시 그릴 때와 자료가 새로 올 때 버린다',()=>{A.ok(s.includes('function render(){if(!NAVR&&!MERGED)akDrop();'));A.ok(s.includes('function renderApt(){if(!NAVR&&!MERGED)akDrop();'));A.match(cut('function natMerge(){','const S=natWant()'),/AKEEP=null/)});
-test('기록과 맛집 지도, 집 찾기를 그릴 때는 집을 셈하지 않는다',()=>A.ok(s.includes("L=talk||vw==='find'?[]:aAll(APT.filter(inRg));")));
+test('기록과 맛집 지도, 집 찾기를 그릴 때는 집을 셈하지 않는다',()=>A.ok(s.includes("L=talk||favOn||vw==='find'?[]:aAll(APT.filter(inRg));")));
 test('찜 확인은 한 순간에 기기 주인을 한 번만 읽는다',()=>{let n=0;const q=[],c=vm.createContext({me:'u',window:{hcOwnsDevice:()=>{n++;return true},hcPairMember:()=>true,hcHeartPeer:()=>'v'},queueMicrotask:f=>q.push(f),mk:()=>({i:'yes'}),heartSource:'server',Map});
   vm.runInContext(cut('let HOWN=null;','// 같은 이름의 단지를')+';this.h=hearts',c);for(let i=0;i<50;i++)A.equal(c.h('x').length,2);A.equal(n,1);q[0]();c.h('x');A.equal(n,2)});
