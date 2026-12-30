@@ -19,6 +19,8 @@ class T(unittest.TestCase):
     def test_mins_won(self):
         self.assertEqual([shows.mins(v) for v in('1시간 40분','90분','2시간','','10시간')],[100,90,120,0,0])
         self.assertEqual([shows.won(v) for v in('R석 60,000원, S석 40,000원','전석무료','전석 30000원','')],[[40000,60000],[0,0],[30000,30000],None])
+    def test_hall(self):
+        self.assertEqual([shows.hall(v) for v in('블루스퀘어 (구. 블루스퀘어(신한카드홀))','블루스퀘어 )','별빛극장','')],['블루스퀘어','블루스퀘어','별빛극장',''])
     def test_show(self):
         r=shows.show(x(),'연극');self.assertEqual(r[:6],['PF1','달빛 다리','연극','별빛극장','2026-12-01','2027-02-28']);self.assertEqual(r[7:],[100,40000,60000])
         for k,w in ((dict(child='Y'),'어린이 공연'),(dict(prfage='만 19세 이상'),'어른만 보는 공연'),(dict(dtguidance='미정'),'시각을 읽지 못함'),(dict(prfruntime=''),'걸리는 시간 없음'),(dict(prfstate='공연완료'),'끝남')):self.assertEqual(shows.show(x(**k),'연극'),w)
