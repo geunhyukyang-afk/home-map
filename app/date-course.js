@@ -203,6 +203,8 @@
 
     // 지금까지 고른 곳의 값(가운데값)이 쓸 돈을 넘으면 넘는 만큼 깎는다. 쓸 돈이 적으면 한 끼를 덜 넣은 코스가 앞선다.
     const room0 = budget - paid - move.hi, pen = m => Math.max(0, m - room0) / 1000 * 1.5;
+    // 큰 갈래가 같거나, 고른 음식 하나(일식의 돈까스와 초밥)에 함께 드는 두 집
+    const kin = p => suits(T, String(p.cat || '') + ' ' + p.name), twin1 = (a, b) => fam(a.cat) && fam(a.cat) === fam(b.cat) || kin(a).some(f => T[f] >= .4 && kin(b).includes(f));
     function step(s, k) {
       const out = [], c = cOf(k), last = s.L[s.L.length - 1];
       if (k === 'cafe' && last && last.c === 'food' && last.k !== 'dinner' && !(hb && hb.cafeFirst)) return out;
@@ -242,11 +244,12 @@
         const cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
         const cost = sure || (hotel ? null : B.rough(p, c, n));
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
-        const cost0 = cost1(h, p, c, s.L), m = s.m + B.weigh(p, c, cost, cap, n), same = s.L.some(q => q.c === c && (c === 'date' ? kindOf(q.x).k === K.k || kindOf(q.x).tag === K.tag : fam(q.x.cat) && fam(q.x.cat) === fam(p.cat)));
+        // 좋아하는 음식도 하루에 한 끼면 된다. 같은 갈래를 두 번 먹지 않게 두 번째에는 취향 몫을 빼고 깎는다.
+        const cost0 = cost1(h, p, c, s.L), m = s.m + B.weigh(p, c, cost, cap, n), same = s.L.some(q => q.c === c && (c === 'date' ? kindOf(q.x).k === K.k || kindOf(q.x).tag === K.tag : c === 'food' ? twin1(q.x, p) : fam(q.x.cat) && fam(q.x.cat) === fam(p.cat)));
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, m, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - B.mid(cost) / n : s.purse,
-          v: s.v + v - cost0 - (same ? 13 : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+          v: s.v + v - cost0 - (same ? 13 + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
         }
       }
       return out;

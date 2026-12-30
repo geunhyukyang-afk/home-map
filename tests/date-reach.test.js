@@ -43,3 +43,10 @@ require('node:test').test('추운 날에는 비슷한 가게 가운데 덜 걷�
  const go=cold=>C.build({hub,spots,budget:200000,people:2,start:'18:30',day:6,month:1,cold,pts:{near:70,far:90}}).stops[0].x.id;
  A.equal(go(false),'far');A.equal(go(true),'near');
 });
+// 2026-12-30: 일식을 고르면 점심도 저녁도 일식으로 나오던 것.
+require('node:test').test('좋아하는 음식을 골라도 두 끼를 같은 음식으로 채우지 않는다',()=>{
+ const A=require('node:assert/strict'),C=require('../app/date-course.js'),at=(e,n)=>({lat:37.5+n/111195,lng:127+e/88000}),D=(id,name,e,n)=>({id,name,group:'date',...at(e,n),co:2}),hub=D('h','은빛호수',0,0);
+ const S=(id,cat,e,n)=>({id,name:'집'+id,cat:'음식점 > '+cat,group:'food',...at(e,n),sit:1}),food=[S('j1','일식 > 돈까스,우동',100,0),S('j2','일식',-120,0),S('j3','일식 > 덮밥',0,150),S('k1','한식 > 육류,고기',150,90),S('w1','양식 > 이탈리안',-100,120)];
+ const P=C.build({hub,spots:{food,cafe:[{...S('c1','카페',60,60),group:'cafe'}],date:[hub,D('d1','은빛미술관',200,0),D('d2','은빛길',-200,60)]},budget:200000,people:2,start:'12:00',day:6,month:5,taste:C.taste([],[],['일식'])}),F=P.stops.filter(s=>s.c==='food');
+ A.equal(F.length,2);A.equal(F.filter(s=>/일식/.test(s.x.cat)).length,1,F.map(s=>s.x.cat).join());A.deepEqual(P.liked,['일식']);
+});
