@@ -5326,7 +5326,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.903';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.904';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19596,7 +19596,7 @@ function paintApt(){browseTrail.sync();fitSync();TOPIDS=[];clearTimeout(nbT);nbT
   if(vw==='list'&&(!hcIntake||PRO&&!NATWANT.size)&&ASEG!=='fav'&&(!PRO||DIRECTION===7)){if(UHOU){s.innerHTML=navHtml+estSeg(0)+hcHome();bindDoors(s);hHomeTidy(s);queueMicrotask(hMiniMount);return}s.innerHTML=uriteoHome();return}
   if(vw==='list'&&hcIntake&&!PRO&&!OURS()&&ASEG!=='fav'&&!startHTML()){s.innerHTML=navHtml+'<div class="stc" id="inWait"><div class="inHead"><h3>'+(first?'내 정보를 알려 주세요':'내 조건 입력하기')+'</h3><p role="status">저장한 조건을 확인하고 있어요.</p></div><div class="intake" aria-hidden="true"><i></i><i></i><i></i></div></div>';return}
   if(vw==='find'&&XV.find?.refresh?.())return;
-  const cash=aCash(),mine=aMine(),talk=vw==='talk'||vw==='map'&&MAPNEAR,mx=talk?0:maxBuy()||aMax(cash,false),L=talk?[]:aAll(APT.filter(inRg));
+  const cash=aCash(),mine=aMine(),talk=vw==='talk'||vw==='map'&&MAPNEAR,mx=talk?0:maxBuy()||aMax(cash,false),L=talk||vw==='find'?[]:aAll(APT.filter(inRg)); // 찾기 화면은 이 셈을 쓰지 않는다
   const fav=L.filter(({a})=>hearts(a.id).length),G=[0,1,2,3].map(g=>L.filter(({c})=>aGroup(c)===g));
   const tabs=[['fav','찜',fav],['0','예산 내',G[0]],['1','2년 내',G[1]],['2',cash?'자금 부족':'자금 미입력',G[2]],['3','제외',G[3]]];
   let sg=ASEG&&tabs.some(t=>t[0]===ASEG)?ASEG:fav.length?'fav':G[0].length?'0':G[1].length?'1':G[2].length?'2':'3';

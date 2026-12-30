@@ -471,6 +471,8 @@ function homes(){
   ordered=out.sort((p,q)=>q.month-p.month||(q.dateText<p.dateText?-1:q.dateText>p.dateText?1:0));
   return ordered;
 }
+// 이미 정리해 둔 것이 있는지. 없으면 찾기 화면을 먼저 보이고 목록은 바로 뒤에 채운다.
+const homesReady=()=>{const L=files();return !!ordered&&priorNat===E.NAT&&JSON.stringify(APT.filter(a=>!a.nat))===OWNK&&L.length===priorFiles.length&&L.every(({f,sd},i)=>{const o=priorFiles[i];return o.f===f&&o.sd===sd&&o.rows===NATL[f]&&o.size===NATL[f]?.length})};
 const byId=id=>{if(!BY||!BY.has(id))homes();return BY.get(id)||null};
 // 받은 단지 자료를 쉬는 틈에 조금씩 미리 정리한다. 집을 눌렀을 때 몇천 곳을 한꺼번에 정리하느라 멈추지 않게 한다.
 let warmT=0,warmJob=null;
@@ -492,6 +494,10 @@ function warm(){
 }
 const warmSoon=(ms=900)=>{if(!warmT)warmT=setTimeout(warm,ms)};
 XAFTER.push(t=>{if(t==='apt'&&!document.body.classList.contains('rhTalk'))warmSoon()});
+async function fillList(){
+ for(const {f} of files()){const L=NATL[f],I=IDX.get(f);if(Array.isArray(L)&&!(I&&I.L===L&&I.size===L.length))await prep(f,inFinder);if(!inFinder())return}
+ repaint()
+}
 const inFinder=()=>!!document.querySelector('#p-apt:not([hidden]) #x-fd-stock');
 const selectedFiles=()=>files().filter(r=>!fsd||fsd===r.sd);
 function finderState(){
@@ -501,6 +507,17 @@ function finderState(){
  return {total:scope.length,done,error,loading:!E.NAT?!error:done+missed<scope.length}
 }
 let finderSeq=0;
+// 새로 받은 지역 자료를 조금씩 나눠 정리해 둔다. 다 되어 있으면 homes()가 그대로 쓴다.
+async function prep(f,active){
+ const x=files().find(x=>x.f===f),L=NATL[f];if(!x||!Array.isArray(L))return;
+ const own=APT.filter(a=>!a.nat),ok=JSON.stringify(own),n=L.length,v=[];if(ok!==OWNK||priorNat!==E.NAT){OWNK=ok;priorNat=E.NAT;IDX.clear()}
+ let end=performance.now()+9;
+ for(let i=0;i<n;i++){
+  if(performance.now()>end){await new Promise(z=>setTimeout(z,0));if(!active()||NATL[f]!==L||L.length!==n)return;end=performance.now()+9}
+  if(!sameAs(own,L[i])){const h=item(L[i],f,x.sd);if(h){h.month=ym(h.ld);h.dateText=String(h.ld);v.push(h)}}
+ }
+ if(OWNK===ok&&priorNat===E.NAT)IDX.set(f,{L,size:n,sd:x.sd,v})
+}
 async function getFile(f){
  const ok=await E.readRegion(f);
  if(ok)natMerge();
@@ -518,8 +535,9 @@ async function loadAll(){
   async function worker(){
    while(active()&&queue.length){
     const {f}=queue.shift();
-    await E.readRegion(f);
-    if(active()&&(fsd||!queue.length||queue.length%4===0))repaint()
+    if(await E.readRegion(f)&&active())await prep(f,active);
+    // 찾는 말이 없으면 보기만 보여 주는 때라 받는 동안 목록을 자꾸 다시 그리지 않는다.
+    if(active()&&(fsd||term.trim()&&(!queue.length||queue.length%4===0)))repaint();else if(active()){const g=$('x-fd-prog');if(g)g.innerHTML=progHTML()}
    }
   }
   await Promise.all([worker(),worker()])
@@ -635,7 +653,8 @@ function listHTML(H){
   const status=finderState(),n=M.length.toLocaleString();
   const cnt=(status.loading?'검색 중':status.error?(status.done?'일부 결과 '+n+'곳':'결과 확인 보류'):M.length?(stop?stop+'까지 걸어서 '+stnR+'분 안 '+M.filter(h=>away.has(h)).length.toLocaleString():(fit&&every>M.length?'예산 내 ':'매매 실거래 ')+n)+(stop?'곳 · 가까운 순'+(M.some(h=>!away.has(h))?' · 이름에 역이 든 곳 '+M.filter(h=>!away.has(h)).length+'곳':''):inFirst?'곳 · '+areaName+' 먼저':byName?'곳':first?'곳 · 고른 지역 먼저':'곳'):fit&&every?'예산 내 집이 없어요 · 검색 결과 '+every.toLocaleString()+'곳':'검색 결과 0곳 · 조건에 맞는 단지가 없어요');
   // 번지는 같은 동에 이름이 같은 곳이 있을 때만 적는다.
-  const sameOf=h=>h.a.rg+'|'+norm(h.a.n),sames=new Map();for(const h of M)sames.set(sameOf(h),(sames.get(sameOf(h))||0)+1);
+  // 화면에 나올 몇 곳과 같은 동만 견준다. 수천 곳의 이름을 모두 다듬지 않는다.
+  const sameOf=h=>h.a.rg+'|'+norm(h.a.n),sames=new Map(),seen=new Set(M.slice(0,limit).map(h=>h.a.rg));for(const h of M)if(seen.has(h.a.rg))sames.set(sameOf(h),(sames.get(sameOf(h))||0)+1);
   // 이름이 똑같은 곳이 있으면 그 뒤에 이어지는 곳이 같은 단지로 읽히지 않게 나눈다.
   const cut=byName&&!inFirst&&words.length===1&&M.length&&!nameRank(M[0],W)?M.findIndex(h=>nameRank(h,W)>1):-1;
   const rows=M.slice(0,limit).map((h,i)=>{const r=dayRange(h.u.tr);return `${i===cut?'<h3 class="alikeHead">이름이 비슷한 단지</h3>':''}<button class="x-fd-it" data-fdeal="${esc(h.a.id)}" data-fsize="${h.u.ar}"><b>${esc(window.hcComplex(h.a)?.alias[0]||h.a.n)}</b><strong>${r.label}</strong><small>${esc(h.a.rg||'')}${sames.get(sameOf(h))>1?' '+esc(h.a.jb||''):''}${window.hcComplex(h.a)?.alias.length?' · '+esc(h.a.n):''}${window.X_mixTag(h.a)} · <span class="nb">전용 ${arT(h.u.ar)}</span></small><small class="fdDay">${dayShort(dayLine(r)).replace(' ·',' 계약 ·')}</small>${window.X_pairOf(h.a,h.u.ar)}${(t=>t?'<small>'+t+'</small>':'')(window.X_lackRow(h.a,h.u))}${away.has(h)?'<small>'+esc(stop)+' '+window.X_stnSay(away.get(h),h.a.spot===2)+'</small>':''}${ask.L.some(c=>c.k==='yr'||c.k==='hh')?'<small>'+[h.a.yr>1900?h.a.yr+'년 준공':'',h.a.hh>0?h.a.hh.toLocaleString()+'세대':'',h.unk?h.unk+' 확인 안 됨':''].filter(Boolean).join(' · ')+'</small>':h.unk?'<small>'+h.unk+' 확인 안 됨</small>':''}</button>`}).join('');
@@ -772,8 +791,9 @@ function takeArea(){
 }
 function findHTML(){
   takeArea();
-  searchWords();const H=homes(),l=listHTML(H);
-  if(!BUSY&&finderState().loading)setTimeout(loadAll,0);
+  searchWords();const later=E.NAT&&!homesReady(),H=later?[]:homes(),l=later?{num:{},cnt:'검색 중',html:''}:listHTML(H);
+  if(later)setTimeout(fillList,30);
+  if(!BUSY&&finderState().loading)setTimeout(loadAll,later?60:0);
   return `<button class="cleanBack" data-avw="list">‹　뒤로</button>
   <div class="x-fd${rentIdle()?' rentIdle':''}"><h3>실거래 검색</h3>${window.X_picking?.()?'<p class="pickSay">보낼 집을 골라 주세요</p>':''}
   <div class="x-fd-q"><select id="x-fd-sd" aria-label="시도"><option value="">전국</option>${files().map(x=>`<option value="${esc(x.sd)}"${x.sd===fsd?' selected':''}>${esc(x.sd)}</option>`).join('')}</select><input type="search" id="x-fd-q" placeholder="예) 마포 신축" aria-label="지역, 역 또는 단지명" value="${esc(term)}" autocomplete="off"></div>
