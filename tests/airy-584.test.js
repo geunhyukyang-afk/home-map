@@ -37,7 +37,7 @@ test('3단 시트: 기본은 반반(mid) · 핀을 누르면 mid · 접힘(min)�
 
 test('지도 위 버튼: ◎ 내 위치로 다시 찾기 · + 기록 · 현 지도에서 검색은 시트 위에 떠 있다', () => {
   A.ok(html.includes('id=\"rhMyLoc\"') && html.includes('data-rhmyll') && html.includes('aria-label=\"내 위치로 찾기\"'));
-  A.ok(html.includes('function rhNearMyLocation()') && html.includes('navigator.geolocation.getCurrentPosition'));
+  A.ok(html.includes('function rhNearMyLocation(ok)') && html.includes('navigator.geolocation.getCurrentPosition'));
   A.ok(html.includes("N.ll=ll;N.src='geo'") && html.includes('rhNearSearchNow(true)') && html.includes("toast('내 위치로 다시 찾았어요')"));
   A.ok(html.includes('.rhMyLoc{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 96px)') && html.includes('.rhNote[data-stop=min]{--rhTop:calc(100% - 92px)}'));
   A.ok(html.includes('.rhAddBtn{position:absolute;right:12px;top:calc(var(--rhTop,45%) - 52px)'));

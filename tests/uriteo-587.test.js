@@ -179,7 +179,7 @@ test('기존 흐름 유지: 청약·마이정보 그대로 · 586의 3단 시트
   // 586(3단 시트 · 내 위치 · 다녀온 곳 ★ · 이동 시간 칩)
   A.ok(html.includes("let RHPIN='',RHSH='mid'"));
   A.ok(html.includes('function rhSheetSet(stop)') && html.includes('function rhSheetDragBind()') && html.includes('class="rhPeek" id="rhSheetPeek"'));
-  A.ok(html.includes('id="rhMyLoc"') && html.includes('data-rhmyll') && html.includes('function rhNearMyLocation()'));
+  A.ok(html.includes('id="rhMyLoc"') && html.includes('data-rhmyll') && html.includes('function rhNearMyLocation(ok)'));
   A.ok(html.includes('const L=RHV.f(x);return L.length?RH.visitedPlace(L,x):null'));
   A.ok(html.includes('function rhTripHTML(x)') && html.includes('function rhTripLineDraw(id)'));
   A.ok(html.includes("if(t.hasAttribute('data-rhcomp2')){RHCOMP=true;RHPIN='';RHSC=0;") && html.includes("renderApt();rhSheetSet('full');"));
