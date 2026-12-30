@@ -2,7 +2,7 @@
 // 사진의 권리는 글쓴이에게 있다. 작은 사진만 블로그 이름과 함께 보이고, 누르면 원래 글로 간다. 저장하지 않는다.
 // 가게 하나를 보는 화면은 물론, 가까운 가게 목록과 첫 화면 추천에도 가게마다 한 장에서 세 장까지 쓸 수 있다고 카카오가 답했다(2026-12-28, https://devtalk.kakao.com/t/thumbnail/153899).
 // 묻고 허락받은 조건이라 꼭 지킨다: 사진마다 블로그 이름과 원래 글 링크, 저장하지 않기. 글의 문장은 묻지 않았으므로 옮기지 않고 제목과 링크만 보인다(https://devtalk.kakao.com/t/daum-api/151770).
-// 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있을 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
+// 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있으며, 그 가게가 주인공인 글일 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
 // 브라우저에서는 window.ShopPhotos, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
   const api = factory(root);
@@ -31,12 +31,21 @@
   // 길 주소에는 동 이름이 없어 지번 주소(jb)를 함께 본다.
   const where = p => [p?.jb, p?.addr].filter(Boolean).join(' ');
   const query = p => [areas(where(p))[0], text(p.name)].filter(Boolean).join(' ').slice(0, 80);
+  // 그 가게가 주인공인 글만 쓴다. 제목에 이름이 있어도 옆집을 찾아가는 길잡이거나("삼청동수제비 옆 …"), 여러 곳을 묶은 글이면 사진이 다른 가게의 것일 수 있어 뺀다.
+  const MANY = /투어|코스|모음|총정리|베스트|리스트|나들이|산책|당일치기|브이로그|vlog|하루|쉬는 방법|에서.{1,14}까지|(?:top|best)\s*\d|\d+\s*(?:곳|군데|선)(?![가-힣])/i;
+  function own(title, name) {
+    const N = [...plain(name)], t = text(title), m = N.length > 1 && t.match(new RegExp(N.map(c => c.replace(/[a-z]/, z => '[' + z + z.toUpperCase() + ']')).join('[^0-9a-zA-Z가-힣]*')));
+    if (!m) return true;
+    const a = t.slice(m.index + m[0].length), b = t.slice(0, m.index), rest = plain(b + ' ' + a);
+    return !(/^["'”’)\]\s]*(?:바로\s*)?(?:옆|뒤|앞|맞은편|건너편|근처|인근|주변|지나)/.test(a) || /^\s*(?:에서\s*)?(?:먹고|갔다가|들렀다|들러|찍고)/.test(a) || /^(?:이랑|랑|하고)\s/.test(a) ||
+      /^\s*(?:[&+→>]|,[^,]{1,20},)\s*\S/.test(a) || /[&+→>]\s*$/.test(b) || MANY.test(rest) || MANY.test(b + a));
+  }
   function pick(docs, p, max) {
     const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set();
     if (n.length < 2 || !A.length) return out;
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), img = String(d.img || '').replace(/^http:/, 'https:'), url = String(d.url || '');
-      if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
+      if (!title.includes(n) || !own(d.title, p.name) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
       if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(img)) continue;
       seen.add(img); out.push({ img, url, by: text(d.by) || '블로그', title: text(d.title) });
       if (out.length >= (max || 8)) break;
@@ -71,7 +80,7 @@
     if (n.length < 2 || !A.length) return all;
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), body = text(d.text), url = String(d.url || '');
-      if (!title.includes(n) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
+      if (!title.includes(n) || !own(d.title, p.name) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
       const S = body.replace(/([.!?~])\s+/g, '$1\n').split(/\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
       const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
@@ -85,7 +94,7 @@
     const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set(), add = x => { const t = plain(x.title); if (out.length < max && t.length > n.length + 5 && !seen.has(t)) { seen.add(t); out.push({ title: x.title, url: x.url, by: x.by }); } };
     if (n.length < 2 || !A.length) return out;
     lines(docs, p, max).forEach(add);
-    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
+    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && own(d.title, p.name) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
     return out;
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
@@ -127,6 +136,6 @@
     '.spPic{flex:none;width:130px;color:#716B67;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}.spTour small{display:block;margin-top:4px;font-size:13px}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}.spPic small{display:block;margin-top:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  const api = { RELAY, END, rest: () => Math.max(0, off - Date.now()), areas, query, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, fill, CSS };
+  const api = { RELAY, END, rest: () => Math.max(0, off - Date.now()), areas, query, own, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, fill, CSS };
   return api;
 });
