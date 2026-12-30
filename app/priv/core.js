@@ -5346,7 +5346,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.936';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.937';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18001,7 +18001,8 @@ const DBU={key:'',data:null,plan:null,at:''};
 const DBSD={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'전남광주통합특별시',전남:'전남광주통합특별시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
 // 날짜가 정해진 공휴일과 2027년 음력 명절. 이날은 쉬는 요일만으로 문을 연다고 말하지 않는다.
 const DBHOL=/-(01-01|03-01|05-05|06-06|08-15|10-03|10-09|12-25)$|^2027-(02-0[6-9]|05-13|09-1[4-6])$/;
-const dbWon=()=>{const b=+store.get('hc-dbud',100000);return window.DateBudget&&Number.isInteger(b)&&b>=1e4&&b<=1e7?b:0};
+// 처음 값은 둘이 합쳐 20만 원. 미혼남녀 506명이 답한 데이트 한 번 평균이 남자 14만 5,800원, 여자 8만 4,000원이었다(가연, 2026년 9월, https://www.hankyung.com/article/2026091203927).
+const dbWon=()=>{const b=+store.get('hc-dbud',200000);return window.DateBudget&&Number.isInteger(b)&&b>=1e4&&b<=1e7?b:0};
 // 쓸 돈을 정하지 않아도 코스는 같은 방식으로 짠다. 그때는 넉넉한 값으로 셈하고 모두 더한 돈은 적지 않는다.
 const dbCap=()=>dbWon()||(window.DateCourse?5e5:0);
 function dbArea(){
@@ -18035,8 +18036,8 @@ const dRain=()=>[0,2,4,6].map(h=>dSky(h)).find(v=>v?.wet)||null;
 const dhRes=v=>{const g=v&&NAT?.d?.[v.sd]?.sg?.[v.sg];return g&&RH.inKorea(+g[2],+g[3])?RH.finer({sd:v.sd,sg:v.sg,n:g[0],ll:[+g[2],+g[3]]},v):null};
 const dhMine=()=>pairOn()&&mwOf(me)||dhRes(store.get('hc-dfrom',null));
 function dHomes(){if(store.get('hc-dhome',0)!==1)return [];const a=dhMine(),p=pairOn(),b=p&&mwOf(p);return [a&&{...a,who:'나'},b&&{...b,who:nm(p)}].filter(Boolean).slice(0,dN())}
-// 몇 명이 가는지와 그 말. 두 명이면 "둘이", 한 명이면 아무 말도 붙이지 않는다.
-const dN=()=>{const n=+store.get('hc-dppl',0);return n>=1&&n<=20?n:pairOn()?2:1},dBy=()=>['','둘이 ','셋이 ','넷이 '][dN()-1]??dN()+'명이 ',dFor=()=>dN()>4?dN()+'명 기준':['한','두','세','네'][dN()-1]+' 사람 기준';
+// 몇 명이 가는지와 그 말. 데이트라 처음부터 두 명으로 본다. 두 명이면 "둘이", 한 명이면 아무 말도 붙이지 않는다.
+const dN=()=>{const n=+store.get('hc-dppl',0);return n>=1&&n<=20?n:2},dBy=()=>['','둘이 ','셋이 ','넷이 '][dN()-1]??dN()+'명이 ',dFor=()=>dN()>4?dN()+'명 기준':['한','두','세','네'][dN()-1]+' 사람 기준';
 // 차로 갈 때: 내가 데리러(me), 상대가 데리러(peer), 따로 만나기(apart). 두 사람의 동네를 다 알 때만 고른다.
 const dCar=()=>{const v=store.get('hc-dcar','me');return {driver:v==='peer'?1:0,pickup:v!=='apart',v}};
 // 예산에서 먼저 떼어 둘 오가는 값. 화면이 받은 실제 길로 바뀌어도 코스가 따라 바뀌지 않게 직선거리 어림만 쓴다.
@@ -18182,7 +18183,7 @@ function dTally(C){
 const dLotKey=C=>C.map(k=>k.x.lat+','+k.x.lng).join();
 function dLots(C){const k=dLotKey(C);if(dWay()!=='car'||DBU.lotsAt===k||DBU.lotsAsk===k)return;DBU.lotsAsk=k;DateBudget.lots(C.map(o=>o.x)).then(L=>{if(DBU.lotsAsk!==k)return;DBU.lots=L;DBU.lotsAt=k;dPaint()}).catch(()=>{})}
 function dSumHTML(t){
- const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big)+'</strong>'+(l.miss||l.apart||l.over?'<b>'+esc([l.miss,l.apart,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([dFor(),...t.move.items.filter(v=>!v.apart).map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
+ const l=DateBudget.lines(t),B=DateBudget;return '<div class="dBudR"><strong>'+esc(l.big.replace(/^(예상 |아는 값만 |(?=\d))/,dBy()+'$1'))+'</strong>'+(l.miss||l.apart||l.over?'<b>'+esc([l.miss,l.apart,l.over].filter(Boolean).join(' · '))+'</b>':'')+'<small>'+esc([dFor(),...t.move.items.filter(v=>!v.apart).map(v=>v.say+' '+B.span(v.cost.lo,v.cost.hi))].filter(Boolean).join(' · '))+'</small></div>'
 }
 // 아직 짜는 중이면 한 번 그리는 동안 같은 셈을 되풀이하지 않는다.
 let DBN='';
@@ -18224,7 +18225,7 @@ function dbHTML(t){
 // 값의 출처와 기준. 코스 바로 아래에 접어 둔다.
 function dbFrom(t){
  const P=dbWon()&&!dcMine()?dbPlan():null,B=window.DateBudget;if(!P?.ok&&!(dcMine()&&t?.ok&&t.sum.hi))return '';const by=new Set((dcMine()?t.stops:P.stops).map(s=>s.cost.by)),M=new Set((t?.move.items||[]).map(v=>v.k)),plain=P&&!dHomes().length&&dWay()!=='car';
- return '<details class="dBudF"><summary>값 계산 기준</summary><p class="dBudS">'+[by.has('avg')?'예상 밥값은 '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)':'',by.has('guess')?'카페값은 어림값':'',plain||M.has('ride')?'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)'+(plain?' '+B.span(P.move.lo,P.move.hi)+'로 어림':''):'',M.has('gas')?'기름값은 전국 평균 휘발유 1리터 '+Math.round(B.GAS.won).toLocaleString()+'원(한국석유공사, 2026년 12월 셋째 주)과 1리터에 '+B.PERL.lo+'~'+B.PERL.hi+'km로 어림':'',M.has('park')?'주차비는 근처 주차장 요금표로 어림(전국주차장정보표준데이터, 2026년 12월 27일)':'',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',(P||{stops:t.stops}).stops.some(s=>!s.x?.stage&&/^(fee|free)$/.test(s.cost.by))?'입장료는 한국관광공사':'',P?.stops.some(k=>k.x.park)?'공원 자리와 종류는 전국도시공원정보표준데이터':'',P?.stops.some(k=>k.x.stage)?DateCourse.tally():'',dcMine()?'':'서로 가까운 곳만 이은 코스'].filter(Boolean).map(esc).join(' · ')+'</p></details>'
+ return '<details class="dBudF"><summary>값 계산 기준</summary><p class="dBudS">'+[by.has('avg')?'예상 밥값은 둘이 흔히 시키는 대로 어림(고깃집은 고기 2~3인분에 식사), 술값 빼고. '+B.AVG.where+' 평균('+B.AVG.source+', 2026년 11월)과 가게들이 적어 둔 값(2026년 12월 30일 확인)':'',by.has('guess')?'카페는 음료 둘에 디저트 하나, 영화와 체험은 2026년 5월 값으로 어림':'',plain||M.has('ride')?'교통비는 '+B.FARE.where+' 버스와 지하철(2026년 12월)'+(plain?' '+B.span(P.move.lo,P.move.hi)+'로 어림':''):'',M.has('gas')?'기름값은 전국 평균 휘발유 1리터 '+Math.round(B.GAS.won).toLocaleString()+'원(한국석유공사, 2026년 12월 셋째 주)과 1리터에 '+B.PERL.lo+'~'+B.PERL.hi+'km로 어림':'',M.has('park')?'주차비는 근처 주차장 요금표로 어림(전국주차장정보표준데이터, 2026년 12월 27일)':'',by.has('shop')?'가게 값은 착한가격업소(행정안전부)':'',(P||{stops:t.stops}).stops.some(s=>!s.x?.stage&&/^(fee|free)$/.test(s.cost.by))?'입장료는 한국관광공사':'',P?.stops.some(k=>k.x.park)?'공원 자리와 종류는 전국도시공원정보표준데이터':'',P?.stops.some(k=>k.x.stage)?DateCourse.tally():'',dcMine()?'':'서로 가까운 곳만 이은 코스'].filter(Boolean).map(esc).join(' · ')+'</p></details>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dbud]');if(!b)return;const v=+b.dataset.dbud;store.set('hc-dbud',dbWon()===v?0:v);dPaint();document.querySelector('[data-dbud="'+v+'"]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dppl]');if(!b)return;const n=+b.dataset.dppl;store.set('hc-dppl',n);dPaint();document.querySelector('[data-dppl="'+n+'"]')?.focus({preventScroll:true})});
@@ -18240,7 +18241,7 @@ function dCard(){
  }
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
  return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(dMeet()?'하루 ':dDayOf(mine)+esc(h.src==='geo'?'':h.name+' '))+'코스</h2>'+(!mine&&((P.by[C[0].c]||[]).length>1||dqWhy())?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+mwChips()+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+(!mine&&dqWhy()?'<p class="dWhy1">'+esc(dqWhy())+(dSunSay(TK)?'<br>'+esc(dSunSay(TK)):'')+'</p>':'')+dPics(C)+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
-  dbHTML(TK)+(dcMine()?'':dWetHTML())+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([plLovedAt(x)?'찜한 곳':'',q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(b.stay):'',b?.tag||(x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:''),!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini')+nearMine({...x,no:0},1):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?dBy():'')+DateBudget.say(cost,dBy()))+'</small>':'')+(tm&&q&&x.lat!=null&&!b?.x.stage&&DateBudget.unsure(q)?'<small class="dCost">늦은 시간이라 영업 확인 필요</small>':'')+((!b||b.x.stage)&&q?.late>=5&&tm0?'<small class="dCost">'+esc((b?'공연 시작보다 ':'정한 시간보다 ')+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x,TK?.stops[f-1]?.end):!i&&!mine&&x.lat!=null&&dSpotAt()?dLegHTML(dSpotAt(),x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+(C.some(k=>k.b?.x.stage)?'<p class="dWhy">공연 정보 (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>':'')+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><b>코스를 지도에서 보기</b></button>'+
+  dbHTML(TK)+(dcMine()?'':dWetHTML())+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([plLovedAt(x)?'찜한 곳':'',q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(b.stay):'',b?.tag||(x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:''),!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini')+nearMine({...x,no:0},1):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?dBy():'')+DateBudget.say(cost,dBy())+(cost.say?' · '+cost.say:''))+'</small>':'')+(tm&&q&&x.lat!=null&&!b?.x.stage&&DateBudget.unsure(q)?'<small class="dCost">늦은 시간이라 영업 확인 필요</small>':'')+((!b||b.x.stage)&&q?.late>=5&&tm0?'<small class="dCost">'+esc((b?'공연 시작보다 ':'정한 시간보다 ')+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x,TK?.stops[f-1]?.end):!i&&!mine&&x.lat!=null&&dSpotAt()?dLegHTML(dSpotAt(),x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+(C.some(k=>k.b?.x.stage)?'<p class="dWhy">공연 정보 (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>':'')+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><b>코스를 지도에서 보기</b></button>'+
   '<div class="dBtns"><button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dGo" data-dsend>코스 공유</button></div><div class="dBtns2">'+((mine?dMeet()&&dbWhen().next:dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dDone" data-cpnew="plan">'+usIc('course')+'다녀왔어요</button>')+'<button type="button" class="dDone" data-dcal>'+usIc('date')+'캘린더에 넣기</button></div></div>'
 }
 // 코스의 사진을 맨 위에 크게 늘어놓는다. 그 장소의 사진이 있는 곳만 싣고, 없으면 아래 지도가 대신한다. 사진 위에는 아무것도 얹지 않는다.
@@ -18314,7 +18315,7 @@ async function pmSave(b){
  b.disabled=false;if(!ok){toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');return}
  dMeetSet(item.time,item.day,{p:id,k:pmSig(item)});toast(old?'캘린더의 약속을 바꿨어요':'캘린더에 저장했어요');dPaint()
 }
-const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+(dbWon()/1e4).toLocaleString()+'만원':'',DatePromise.waySay(dWays()),dFoods().join('·')].filter(Boolean).join(' · ');
+const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+dBy()+(dbWon()/1e4).toLocaleString()+'만원':'',DatePromise.waySay(dWays()),dFoods().join('·')].filter(Boolean).join(' · ');
 // 맨 위의 한 줄. 약속이 없으면 정하게 하고, 달력에 다음 약속이 있으면 그것을 권한다.
 function dPmHTML(){
  if(dView()!=='date'||!window.DateBudget)return '';const m=dMeet(),w=dbWhen(),h=dHere(),s=dSpot(),sky=dSky(),r=pmRow(),L=pmLinked(),at=h.src==='area'?(s?.m?s.n:h.name):h.src==='geo'?'내 위치 근처':'';
@@ -18333,7 +18334,7 @@ const dSetBody=()=>{
   '<div class="pmQ" role="group" aria-label="만날 곳 바로 고르기"><button type="button" data-darea>동네로 고르기</button><button type="button" data-mw>둘의 중간</button></div></section>'+
   '<details class="pmD"'+(PMOPEN?' open':'')+'><summary><span><b>인원, 쓸 돈, 가는 방법, 음식</b><small>'+esc(pmWays())+'</small></span></summary>'+
    '<div class="dBud dWy pmN1"><b>인원</b><div role="group" aria-label="인원"><button type="button" data-dppl="'+Math.max(1,dN()-1)+'"'+(dN()<2?' disabled':'')+' aria-label="한 명 줄이기">−</button><output>'+dN()+'명</output><button type="button" data-dppl="'+Math.min(20,dN()+1)+'"'+(dN()>19?' disabled':'')+' aria-label="한 명 늘리기">＋</button></div></div>'+
-   '<div class="dBud dWy pmWy"><b>쓸 돈</b><div role="group" aria-label="쓸 돈"><label class="pmM"><input type="text" inputmode="decimal" data-pmwon maxlength="5" value="'+(won?won/1e4:'')+'" placeholder="자유" aria-label="쓸 돈, 만원"><span>만원</span></label></div></div>'+
+   '<div class="dBud dWy pmWy"><b>쓸 돈'+(dN()>1?' ('+dBy()+'합쳐)':'')+'</b><div role="group" aria-label="쓸 돈"><label class="pmM"><input type="text" inputmode="decimal" data-pmwon maxlength="5" value="'+(won?won/1e4:'')+'" placeholder="자유" aria-label="쓸 돈, 만원"><span>만원</span></label></div></div>'+
    dWayHTML(C)+dFoodHTML()+dhHome(dHomes(),pairOn())+
   '</details>'
 };

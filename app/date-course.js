@@ -200,6 +200,8 @@
     if (o.peek) return [...new Set([...POOL.dinner.slice(0, 6), ...POOL.lunch.slice(0, 6), ...POOL.cafe.slice(0, 6)].map(x => x.p))];
     const cOf = k => k === 'lunch' || k === 'dinner' ? 'food' : k === 'cafe' || k === 'late' ? 'cafe' : 'date';
 
+    // 지금까지 고른 곳의 값(가운데값)이 쓸 돈을 넘으면 넘는 만큼 깎는다. 쓸 돈이 적으면 한 끼를 덜 넣은 코스가 앞선다.
+    const room0 = budget - paid - move.hi, pen = m => Math.max(0, m - room0) / 1000 * 1.5;
     function step(s, k) {
       const out = [], c = cOf(k), last = s.L[s.L.length - 1];
       if (k === 'cafe' && last && last.c === 'food' && last.k !== 'dinner' && !(hb && hb.cafeFirst)) return out;
@@ -214,7 +216,7 @@
           for (const T of p.stage.t) {
             // 시작 10분 전에는 닿게 한다. 앞의 곳에서 더 머물러도 45분 넘게 비면 그 차례는 쓰지 않는다.
             const slack = T - 10 - come, idle = slack - Math.max(0, room(s.L, o) - s.L.reduce((a, q) => a + (q.k === 'dinner' ? q.slack : 0), 0)); if (slack < 0 || idle > 45) continue;
-            out.push({ L: [...s.L, { k, c, x: p, at: T, end: T + p.stage.len, stay: p.stage.len, hop: h, cost: B.known(p, n, o.day), open: true, ask: false, slack }], used: [...s.used, p.id], now: T + p.stage.len, at: p, fed: s.fed, purse: s.purse,
+            out.push({ L: [...s.L, { k, c, x: p, at: T, end: T + p.stage.len, stay: p.stage.len, hop: h, cost: B.known(p, n, o.day), open: true, ask: false, slack }], used: [...s.used, p.id], now: T + p.stage.len, at: p, fed: s.fed, purse: s.purse, m: s.m,
               v: s.v + v + 30 - (h.way === 'walk' ? h.min * .7 : 14 + h.min * .7) - Math.max(0, idle) * .4 });
           }
           continue;
@@ -236,20 +238,20 @@
         if (k === 'late' && open == null && end > NIGHT) continue;
         if (k === 'night' && o.wet && K.out) continue;
         if (c === 'date' && (fee(p) > Math.max(0, s.purse) || s.L.some(q => q.c === 'date' && near(q.x, p)))) continue;
-        const cap = c === 'cafe' ? S.cup.hi : c === 'food' && S[k] !== 'left' ? B.MEAL[S[k]].hi : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
-        const cost = sure || (hotel ? null : B.rough(p, k, c, S, n) || (c === 'food' && S[k] !== 'left' ? B.anyMeal(p, n) : null));
+        const cap = c === 'cafe' ? S.cup : c === 'food' ? S[k] : Infinity, sure = B.known(p, n, o.day), hotel = /호텔/.test(p.name);
+        const cost = sure || (hotel ? null : B.rough(p, c, n));
         if (sure && sure.by === 'shop' && sure.lo > cap * n) continue;
-        const cost0 = cost1(h, p, c, s.L), same = s.L.some(q => q.c === c && (c === 'date' ? kindOf(q.x).k === K.k || kindOf(q.x).tag === K.tag : fam(q.x.cat) && fam(q.x.cat) === fam(p.cat)));
+        const cost0 = cost1(h, p, c, s.L), m = s.m + B.weigh(p, c, cost, cap, n), same = s.L.some(q => q.c === c && (c === 'date' ? kindOf(q.x).k === K.k || kindOf(q.x).tag === K.tag : fam(q.x.cat) && fam(q.x.cat) === fam(p.cat)));
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
-        out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, fed: c === 'food' ? t : s.fed,
-          purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - cost.hi / n : s.purse,
-          v: s.v + v - cost0 - (same ? 13 : 0) - (cost ? cost.hi > cap * n ? 8 : 0 : c === 'food' && S[k] === 'left' ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+        out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, m, fed: c === 'food' ? t : s.fed,
+          purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - B.mid(cost) / n : s.purse,
+          v: s.v + v - cost0 - (same ? 13 : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
         }
       }
       return out;
     }
     // 만날 곳이 정해지면 그 자리에서 출발해 첫 장소까지 가는 시간부터 센다.
-    const run = want => { let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, v: 0 }];
+    const run = want => { let beam = [{ L: [], used: [], now: start, at: meet, fed: -1e9, purse: purse0, m: 0, v: 0 }];
     for (const k of want) {
       const next = beam.flatMap(s => step(s, k)), skip = k === 'main' ? [] : beam.map(s => ({ ...s, v: s.v - (k === 'dinner' || k === 'lunch' ? 25 : k === 'cafe' ? 10 : 0) }));
       beam = [...next, ...skip].sort((a, b) => b.v - a.v).slice(0, 60); if (!beam.length) return [];
@@ -262,7 +264,7 @@
     const stops = top.L.map(q => ({ ...q, ...(q.x === H ? { hub: true } : {}), ...(q.c === 'date' ? { tag: kindOf(q.x).tag } : {}), k: q.k === 'main' || q.k === 'side' ? 'play' : q.k }));
     spread(stops, o);
     const i = stops.findIndex(s => s.k === 'dinner'); if (i > 0 && stops[i].gap > 90) stops.length = i;
-    for (const s of stops) { delete s.slack; if (!s.cost) s.cost = { lo: 0, hi: 0, by: S[s.k] === 'left' ? 'left' : 'ask' }; }
+    for (const s of stops) { delete s.slack; if (!s.cost) s.cost = { lo: 0, hi: 0, by: s.k === 'dinner' && S.left ? 'left' : 'ask' }; }
     const walk = stops.reduce((a, s) => a + (s.hop.way === 'walk' ? s.hop.min : 0), 0);
     const liked = [...new Set(stops.filter(s => s.c === 'food').flatMap(s => suits(T, String(s.x.cat || '') + ' ' + s.x.name)))].filter(f => T[f] >= .4);
     return B.total({ ok: true, budget, people: n, start, stops, move, miss: [], hub: { id: H.id, name: bare(H.name), co: H.co || 0 }, habit: !!hb && (stops.some(s => !s.x.spend && stays(hb, s.c, s.c === 'date' ? kindOf(s.x) : null)) || String(want) !== String(order(start))), walk, ride: stops.some(s => s.hop.way !== 'walk'), way: o.way || '', liked, lack: likes(T).filter(f => T[f] > 1 && !liked.includes(f)) });

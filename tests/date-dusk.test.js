@@ -7,7 +7,7 @@ test('해 지는 시각은 한국천문연구원이 낸 2026년 12월 31일 값�
 });
 const O=[37.5,127.0],P=(id,n,m,more={})=>({id,name:n,lat:O[0]+n0(id)*.0006,lng:O[1]+m/88000,group:'date',...more}),n0=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%5;
 const water=P('w1','달빛 수변공원',500,{cat:'공원 > 수변공원',park:1,area:200000}),spots={food:Array.from({length:8},(_,i)=>P('f'+i,'밥집'+i,100+i*90,{group:'food',cat:'음식점 > '+(i%2?'양식':'한식 > 육류,고기')})),cafe:Array.from({length:4},(_,i)=>P('c'+i,'찻집'+i,200+i*120,{group:'cafe',cat:'카페'})),date:[P('s1','별빛미술관',300),P('s2','돌담길',650),P('s3','바람소품샵',800),P('s4','동네책방',420)]};
-const go=(sun,start='12:00')=>C.build({hub:water,budget:100000,people:2,start,day:6,month:1,spots,sun});
+const go=(sun,start='12:00')=>C.build({hub:water,budget:200000,people:2,start,day:6,month:1,spots,sun});
 test('맑은 날에는 물가 산책이 해 질 무렵에 오고, 흐린 날에는 원래 차례대로 짠다',()=>{
  for(const [sun,start] of [[17*60+30,'12:00'],[17*60+30,'16:40'],[19*60+50,'12:00'],[19*60+50,'17:30']]){const p=go(sun,start);A.ok(p.ok,start);const d=C.dusk(p.stops,sun);A.equal(d?.x.id,'w1',hm(sun)+' '+start+' '+p.stops.map(s=>s.x.name+hm(s.at)).join());A.ok(p.stops.filter(s=>s.c==='food').length>0)}
  const p=go(0);A.ok(p.ok);A.equal(C.dusk(p.stops,0),null);A.ok(p.stops.find(s=>s.x.id==='w1').at<15*60);
