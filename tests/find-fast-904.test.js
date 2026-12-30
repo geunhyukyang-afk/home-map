@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert'),fs=require('fs'),path=require('path');
 const s=fs.readFileSync(path.join(__dirname,'../app/priv/finder.js'),'utf8'),c=fs.readFileSync(path.join(__dirname,'../app/priv/core.js'),'utf8');
 test('정리해 둔 것이 없으면 찾기 화면을 먼저 그리고 목록은 뒤에 채운다',()=>{
- A.match(s,/const later=E\.NAT&&!homesReady\(\),H=later\?\[\]:homes\(\)/);A.match(s,/if\(later\)setTimeout\(fillList,30\)/);A.match(c,/L=talk\|\|vw==='find'\?\[\]:aAll/)});
+ A.match(s,/const later=E\.NAT&&!homesReady\(\),H=later\?\[\]:homes\(\)/);A.match(s,/if\(later\)setTimeout\(fillList,30\)/);A.match(c,/L=talk\|\|favOn\|\|vw==='find'\?\[\]:aAll/)});
 test('나눠 정리한 결과가 한꺼번에 정리한 것과 같은 꼴이다',async()=>{
  const body=s.slice(s.indexOf('async function prep('),s.indexOf('async function loadAll('));
  const rows=Array.from({length:500},(_,i)=>({id:'n'+i,identity:'i'+i,ld:20260000+i})),IDX=new Map(),NATL={7:rows},E={NAT:{}};
