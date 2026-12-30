@@ -23,5 +23,5 @@ test('멀리 떨어진 집이 섞인 추천 순서는 다른 날 가도 된다�
  const N=require('node:fs').readFileSync('app/priv/notice.js','utf8'),at=N.indexOf('window.X_rtFar='),W={X_fdEnv:{kmLL:(a,b)=>Math.abs(a-b)}},NX={RT:['a','b'],APT:[{id:'a',ll:1},{id:'b',ll:60}]};
  require('node:vm').runInNewContext(N.slice(at,N.indexOf('\n',at)),{window:W,NX});A.equal(W.X_rtFar(),true);NX.APT[1].ll=20;A.equal(W.X_rtFar(),false);NX.RT=[];A.equal(W.X_rtFar(),false)
 });
-test('빈 저장 탭에는 찜하러 가는 단추가 있고, 찜이 있으면 묶음마다 이름과 수가 먼저 온다',()=>{A.ok(S.includes('data-mygo>맛집 보러 가기'));A.ok(S.includes("if(e.target.closest?.('[data-mygo]'))$('tb-apt').click()"));A.ok(S.includes('<h3 class="myLoveH"><button type="button" '))});
+test('빈 저장 탭에는 찜하러 가는 단추가 있고, 찜이 있으면 묶음마다 이름과 수가 먼저 온다',()=>{A.ok(S.includes('data-lovego>맛집 보러 가기'));A.ok(S.includes("closest?.('[data-lovego]')){$('tb-apt').click()")&&!S.includes('data-mygo>'));A.ok(S.includes('<h3 class="myLoveH"><button type="button" '))});
 test('자료를 받는 동안에도 집 찾기 단추는 하는 일을 말한다',()=>{A.ok(S.includes("if(r.waiting)return '이 조건으로 찾기';"));A.ok(!S.includes('맞는 집 찾는 중'))});
