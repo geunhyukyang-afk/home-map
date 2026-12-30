@@ -7,12 +7,12 @@ const R = f => fs.readFileSync(path.join(__dirname, '../app', f), 'utf8');
 const html = R('index.html'), sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), sp = R('shop-photos.js');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); A.ok(i >= 0 && j > i, a); return s.slice(i, j); };
 
-test('판 번호 v105.911 (index.html · sw.js · core.js 일치)', () => {
+test('판 번호 v105.912 (index.html · sw.js · core.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.911\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.912\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.911'"));
+  A.ok(pc.includes("const BUILD='v105.912'"));
 });
 
 test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모든 스크립트를 defer로 나란히 받는다', () => {
@@ -28,7 +28,7 @@ test('첫 로딩: 큰 묶음 코드를 index.html 밖 파일로 나누고, 모�
   A.ok(srcs.length >= 40 && srcs.every(m => /defer/.test(m[1])), '모든 외부 스크립트가 defer');
   A.ok(/index\.html'[^\n]*\n/.test(sw) && sw.includes("'core.js'") && sw.includes("'priv/core.js'"), '일꾼(서비스워커) 저장 목록에 새 파일');
   A.ok(html.includes('window.__HCPRIV={}') && html.includes("'priv/core.js','priv/budget.js'"), '묶음 파일을 일찍 나란히 받기 시작한다');
-  A.ok(core.includes('privNodes.map(privLoad)') && core.includes("node.dataset.src"), '나눈 묶음 파일을 차례로 실행한다');
+  A.ok(core.includes('privRun().then(') && core.includes('live.async=false') && core.includes("node.dataset.src"), '나눈 묶음 파일을 차례로 실행한다');
   A.ok(core.includes(`html.includes('<meta name="hc-release" content="'+v+'">')`), '새 판 확인은 index.html의 판 표시를 본다');
   A.ok(html.trimEnd().endsWith('</html>'), 'index.html 닫는 태그');
 });

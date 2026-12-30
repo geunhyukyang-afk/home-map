@@ -5,7 +5,7 @@ function run({rank=true}={}){
  let now=0,ob;const T=[],cls=new Set(),meta={content:'#F7F4F2'},S={isConnected:true,classList:{add:x=>cls.add(x),remove:x=>cls.delete(x),contains:x=>cls.has(x)},remove(){S.isConnected=false}},gate={hidden:false},st={boot:true,rank};
  const document={body:{prepend(){S.isConnected=true}},querySelector:q=>q.startsWith('meta')?meta:st.rank?null:{offsetParent:{}},getElementById:id=>id==='hcSplash'?S:id==='gate'?gate:id==='hcBoot'?st.boot&&{}:null};
  class MO{constructor(f){ob=f}observe(){}}
- new Function('document','MutationObserver','addEventListener','performance','setTimeout','clearTimeout',src)(document,MO,()=>{},{now:()=>now},(f,ms)=>T.push({f,at:now+ms}),i=>{if(T[i-1])T[i-1].f=null});
+ new Function('window','document','MutationObserver','addEventListener','performance','setTimeout','clearTimeout',src)({},document,MO,()=>{},{now:()=>now},(f,ms)=>T.push({f,at:now+ms}),i=>{if(T[i-1])T[i-1].f=null});
  const go=ms=>{const end=now+ms;for(;;){const t=T.filter(x=>x.f&&x.at<=end).sort((a,b)=>a.at-b.at)[0];if(!t)break;now=Math.max(now,t.at);const f=t.f;t.f=null;f()}now=end};
  return {S,cls,meta,st,gate,go,look:()=>ob()}
 }
