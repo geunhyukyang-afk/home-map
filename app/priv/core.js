@@ -4497,11 +4497,9 @@ document.addEventListener('click',e=>{
 });
 
 function myTop(det=''){
-  const ps=db?people():[],m=MO();
+  const ps=db?people():[];
   const rowD=(k,ic,t,v,body)=>`<details class="myd" data-k="my-${k}"${OPEN.has('my-'+k)?' open':''}><summary class="myr">${ic?`<span class="mi" aria-hidden="true">${ic}</span>`:''}<span>${t}</span><b>${v}</b><span class="chv" aria-hidden="true">›</span></summary><div class="mydb">${body}</div></details>`;
   const ap=D.filter(x=>ps.some(u=>mk(u,x.id).a)),ci=D.filter(x=>!ap.includes(x)&&ps.some(u=>mk(u,x.id).i==='yes')),cl=[...ap,...ci];
-  window.X_rtPre?.();const rt=window.X_rtPending?.()?[]:RT.map(id=>APT.find(a=>a.id===id)).filter(Boolean);
-  const bn=PRO?benList().filter(b=>!b.go&&b.el.some(([,[k]])=>k==='o')):[],bst=(w,id)=>{const u=ps.find(u=>nm(u)===w);return u?+(mk(u,'bf-'+id).n||0):0},bms=bn.filter(b=>!BEVT[b.id]&&b.el.some(([w,[k]])=>k==='o'&&bst(w,b.id)===0)).length;
   return `${hub()}${shareNote()}${setupHTML(det,!cl.length)}${tasteHTML()}
   ${PRO?'':moreHTML()+goalHTML()+loanFitHTML()+bothHTML()}
   ${PRO&&!cl.length&&!soloOn()?`<p class="nt myWishHint"><button type="button" class="link" data-my="week:"><span>관심 청약 선택</span><i class="mGo" aria-hidden="true"></i></button></p>`:''}
@@ -4616,7 +4614,7 @@ const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data
  const clear=L=>L.forEach(c=>{c.style.transition='';c.style.transform='';c.style.willChange=''});
  document.addEventListener('touchstart',e=>{
   if(s&&s.busy)return;
-  s=e.touches.length===1&&!hard(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY,el:e.target,mode:0,px:e.touches[0].clientX,pt:e.timeStamp,v:0}:null},{passive:true});
+  s=e.touches.length===1&&!PZ.on()&&!hard(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY,el:e.target,mode:0,px:e.touches[0].clientX,pt:e.timeStamp,v:0}:null},{passive:true});
  document.addEventListener('touchmove',e=>{
   const a=s;if(!a||a.busy||a.mode===2)return;
   if(e.touches.length!==1){if(a.mode===1)clear(a.L);s=null;return}
@@ -4647,8 +4645,17 @@ const SFm=window.X_SF=(k,t,h)=>h&&String(h).trim()?'<details class="shFold" data
   },145)
  };
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})})();
-// 두 손가락 확대는 지도에서만 받는다(사파리).
-document.addEventListener('gesturestart',e=>{if(!e.target.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap'))e.preventDefault()},{passive:false});
+// 두 손가락으로 글씨를 키울 수 있다. 화면을 채운 지도와 사진이 떠 있는 동안만 막고, 키워 둔 화면도 그때 제 크기로 되돌린다. 안 그러면 지도에 갇혀 되돌릴 수 없다.
+const PZ={own:false,on:()=>(window.visualViewport?.scale||1)>1.02};
+{const vp=document.querySelector('meta[name=viewport]'),V=vp?.content||'',html=document.documentElement;
+ const see=()=>{const own=document.body.classList.contains('mapView')||!!document.querySelector('body>.mapWide,body>.usBig,body>.usEd');if(own===PZ.own)return;PZ.own=own;html.classList.toggle('own2',own);if(vp)vp.content=own?V+', maximum-scale=1':V};
+ const ob=new MutationObserver(see);ob.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});see();
+ window.visualViewport?.addEventListener('resize',()=>html.classList.toggle('big1',PZ.on()));
+ document.addEventListener('gesturestart',e=>{if(PZ.own&&!e.target.closest?.('.amv,#amgl,.mapBox,#unitMap,#matchMap'))e.preventDefault()},{passive:false});
+ // 아이폰은 16px보다 작은 입력칸을 누르면 화면을 저절로 키운다. 누르는 순간 그 칸만 16px로 둔다.
+ if(window.CSS?.supports?.('-webkit-touch-callout','none')){const fit=e=>{const t=e.target;if(t?.matches?.('input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea')&&parseFloat(getComputedStyle(t).fontSize)<16)t.style.setProperty('font-size','16px','important')};
+  document.addEventListener('touchstart',fit,{capture:true,passive:true});document.addEventListener('focusin',fit,true)}
+}
 // 다만 "몇 곳 더 보기"와 보낼 글처럼 긴 것(shut)은 접은 채로 둔다.
 const foldFlat=d=>d.querySelectorAll('details:not(.flr,.shut):not([open])').forEach(x=>{x.open=true});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.shFold[open],details.slimFold[open]'))foldFlat(e.target)},true);
@@ -5352,7 +5359,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.949';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.950';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.

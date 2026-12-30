@@ -34,7 +34,7 @@
  const clean=e=>{e.style.transition='';e.style.transform=''};
  addEventListener('touchstart',e=>{
   if(g?.busy)return;const p=e.touches[0];if(e.touches.length!==1){if(g?.mode===1)back();g=null;return}
-  const b=find(e.target);if(!b){g=null;return}
+  const b=(window.visualViewport?.scale||1)>1.02?null:find(e.target);if(!b){g=null;return}
   const r=b.el.getBoundingClientRect(),x=p.clientX,y=p.clientY;
   g={...b,t:e.target,x,y,r,mode:0,py:y,pt:e.timeStamp,v:0,inn:x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
  },{capture:true,passive:true});

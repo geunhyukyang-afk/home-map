@@ -159,7 +159,7 @@ add('map-bottom',L=>{const APT=NX.APT;let T=recApts();if(!T.length)return '';
 let pendingVisits=store.get('hc-autoTrip',null)==null&&NX.RT.length>0;
 let autoTrip=store.get('hc-autoTrip',!pendingVisits)===true,startAt=store.get('hc-startAt',''),tripEdit=false;
 const favApts=()=>NX.APT.filter(a=>hearts(a.id).length&&(okLL(a)||!a.ll)).sort((a,b)=>hearts(b.id).length-hearts(a.id).length);
-const recApts=()=>{try{return NX.PRO?NX.recTop(NX.APT.filter(inRg).map(a=>({a,c:aClass(a)}))).map(x=>x.a).filter(a=>okLL(a)||!a.ll):[]}catch(e){return []}};
+const recApts=()=>{try{return NX.PRO?NX.recTop(XBG.aAll(NX.APT.filter(inRg))).map(x=>x.a).filter(a=>okLL(a)||!a.ll):[]}catch(e){return []}};
 let autoSrc='';
 const automaticVisits=()=>{
  const saved=favApts(),choices=saved.length?saved:recApts().slice(0,3);
