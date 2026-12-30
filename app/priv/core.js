@@ -3718,7 +3718,7 @@ window.editMyHome=n=>{
  if(!editPro){PFS=Number.isInteger(n)&&n>=0&&n<=3?n:0;editPro=true;OPEN.add('my-det');if(tab!=='us'){tab='us';store.set('hc-tab',tab);render()}else renderUs();requestAnimationFrame(()=>$('usv')?.querySelector('form')?.scrollIntoView({block:'start'}))}
 };
 // 전체 기능은 오른쪽 위 메뉴에 있으니 여기서는 자주 쓰는 여섯 곳만 둔다. 윗줄은 데이트, 아랫줄은 집이다. 찜은 바로 위의 수를 누르면 열려 여기에 다시 두지 않는다.
-const shortcuts=[['flag','하루 코스','day','데이트 코스'],['mid','중간 지점','mid','둘의 중간 동네'],['date','캘린더','calendar','약속·기념일'],['walk','집 보러 가기','route','찜한 집 순서'],['check','계약 준비','guide','계약 체크리스트'],['gift','혜택','ben','받을 혜택 찾기']];
+const shortcuts=[['flag','하루 코스','day','데이트 코스'],['mid','중간 동네','mid','둘의 중간 동네'],['date','캘린더','calendar','약속·기념일'],['walk','집 보러 가기','route','찜한 집 순서'],['check','계약 준비','guide','계약 체크리스트'],['gift','혜택','ben','받을 혜택 찾기']];
 // 내 연봉, 자산, 직장을 상대 화면에 자세히 보일지 정한다. 꺼 두면 두 사람 합계만 보인다.
 const moneyShow=()=>{
  const w=iAm();if(!w||!PRO||!(window.hcLinked?.()||window.hcHeartPeer?.()))return '';
@@ -5354,7 +5354,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.958';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.959';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15817,7 +15817,7 @@ async function usSend(form){
  const d=usDraft(),scope=db,uid=me,text=d.text.trim(),alias=d.alias.trim(),kwNew=RH.cleanMyKw(String(d.kwText||'').replace(/^[#\s]+/,'')),kw=RH.kwList({kw:[...(d.kw||[]),kwNew].filter(Boolean)});if(d.busy)return;if(kwNew&&!RHMYKW.includes(kwNew)){RHMYKW=RH.addMyKw(RHMYKW,kwNew,[]).list;rhSaveKw()}
  const orig=RHEDIT?rhRec(RHEDIT):null;
  // 별점·한눈 키워드 칩만으로도 저장할 수 있다. 정말 아무것도 없을 때만 한 줄 칸으로 데려간다.
- if(!text&&!d.pics.length&&!d.place&&!d.home&&!d.lk&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)&&!d.nw){form?.querySelector('textarea')?.focus();return}
+ if(!text&&!d.pics.length&&!d.place&&!d.home&&!d.lk&&!(d.keepPics||[]).length&&!kw.length&&!RH.normRating(d.rt)&&!d.nw){toast('사진이나 글, 장소 중 하나를 넣어 주세요');form?.querySelector('textarea')?.focus();return}
  // 번호 없는 카카오 링크는 저장할 수 있는 값이 없어, 직접 적은 이름이 있어야 다시 알아볼 수 있다.
  if(d.place&&d.place.ps==='kakao'&&!d.place.kept&&!/^\d{3,15}$/.test(String(d.place.id||''))&&!alias){d.err='장소 이름을 적어 주세요.';usDraw('usAlias');document.getElementById('usAlias')?.scrollIntoView({block:'start'});return}
  // 다시 눌러도 같은 기록이 두 번 생기지 않게 번호를 그대로 쓴다.
@@ -16053,7 +16053,7 @@ function homeSales(){
  if(cap&&!natFit)queueMicrotask(fitLoad);
  const N=freshOf(),mine=cap&&natFit?fitRows('vol').L.slice(0,4).map(r=>[...r.slice(0,8),[...r[8],r[4]]]):null;rankKind=was;const wait=cap&&!natFit,fresh=!cap&&N[1].length>2,L=wait?[]:mine||(fresh?midFirst(N[1]):byCount(natRank.d[rankAt]?.[kind]?.vol||[]).slice(0,4));
  HSALE={at:rankAt,L:L.map(r=>({id:r[0],n:r[1],rg:r[2],sg:r[3],p:fresh?r[5]:r[8]?.[2]||0}))};queueMicrotask(()=>{if($('hMapMini'))hMiniMount()});
- return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+(fresh?'':'최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+(fresh?' · 중간 가격대 집':'')+'</small>'+
+ return box('<div class="rankTop"><h2>'+(cap?'예산 안에서 거래된 '+(kind==='villa'?'빌라':'아파트'):fresh?'새로 신고된 실거래':natRank.days+'일 동안 많이 거래된 '+(kind==='villa'?'빌라':'아파트'))+'</h2><label><span class="srOnly">지역</span><select data-rank-at>'+rankAreaOpts()+'</select></label></div><small class="hsSrc">'+(fresh?'':'최근 ')+'실거래 · 국토교통부 '+day4(fresh?natNew.day:(cap&&natFit||natRank).upd)+(fresh?' · 보통 값의 집부터':'')+'</small>'+
   (wait?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':L.length?'<ol>'+L.map((r,i)=>fresh?freshRow(r,kind,i+1):hotRow(r,kind)).join('')+'</ol>':'<p class="nt">'+(cap?'최근 '+natRank.days+'일 동안 예산 안에서 거래된 집이 없어요.':'이 지역에는 새로 신고된 거래가 없어요.')+'</p>')+
   '<button type="button" class="hsAll" data-rank-all'+(cap?'="fit"':'')+'>'+(cap?'예산 안 실거래 더 보기':'실거래 더 보기')+'</button>')
 }
@@ -17195,7 +17195,7 @@ function doorsHome(recent,bar,search,note){
 
 // 부동산 탭의 두 갈래. 집 찾기에는 매매, 전세, 월세가 있고 청약에는 이번 주와 전체 공고가 있다.
 // 부동산 맨 위 한 줄: 매매, 전세, 월세, 청약
-const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>'.replace('</div>',on?'</div>':'<button type="button" class="bigBud" data-bigto="budget">'+(typeof knowsCash==='function'&&!knowsCash()?'예산 넣기':'예산')+'</button></div>');
+const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>'.replace('</div>',on?'</div>':'<button type="button" class="bigBud" data-bigto="budget">'+(typeof knowsCash==='function'&&!knowsCash()?'예산 넣기':'예산 고치기')+'</button></div>');
 // ── 코스 짜기 ──
 // 둘이 다니는 순서대로 짠다. 카카오 장소는 번호만 두고, 이름과 자리는 화면을 열 때 찾은 결과에서 다시 잇는다. 직접 쓴 이름과 찾은 말은 그대로 둔다.
 // hc-dcourse: {동네 열쇠:[{c,id,q,w,tm}]}, hc-droutine: {list:[[{c,tm}]],on}
@@ -18797,7 +18797,7 @@ const fkShot=(p,n)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener nore
 function fkInfo(x,r,ev){
  const S=window.ShopRate,I=r.f?.info||{},st=S.openNow(I.o)||S.openText(I.t,I.r),W=S.words(r.v),pr=S.priceSay(r.f?.menu),N=r.us?.n?'이용자 '+r.us.n+'명':r.v?.n?'블로그 '+r.v.n+(r.v.full&&r.v.n>=45?'개 이상':'개'):'';
  const T=[dKind(x),...W.map(([t,n])=>t+' '+n),/가능/.test(I.p||'')&&!/불가/.test(I.p)?'주차 가능':'',pr].filter(Boolean),pics=(ev?.pics||[]).slice(0,x.pic?2:3),q=r.us?.say?{title:r.us.say,by:'가보니 이용자'}:ev?.says?.[0],dist=x.dist&&ev!==undefined?'<span class="fkD">'+esc(RH.fmtDist(x.dist))+'</span>':'';
- return {n:N,pt:r.pt,html:'<div class="fkT"><span class="fkG">'+T.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+(st?'<em class="'+(st==='영업 중'?'on':'')+'">'+esc(st)+'</em>':x.tour?'<em>시간 정보 없음</em>':'<a href="'+esc(RH.nearKakaoUrl(x))+'" target="_blank" rel="noopener noreferrer" aria-label="시간 정보 없음, 카카오맵에서 '+esc(x.name)+' 영업 시간 보기">시간 정보 없음 ↗</a>')+'</div>'+
+ return {n:N,pt:r.pt,html:'<div class="fkT"><span class="fkG">'+T.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+(st?'<em class="'+(st==='영업 중'?'on':'')+'">'+esc(st)+'</em>':x.tour?'<em>시간 정보 없음</em>':'<a href="'+esc(RH.nearKakaoUrl(x))+'" target="_blank" rel="noopener noreferrer" aria-label="카카오맵에서 '+esc(x.name)+' 영업 시간 보기">영업 시간 보기 ↗</a>')+'</div>'+
   (ev!==undefined&&(x.pic||pics.length)?'<div class="fkX n'+(pics.length+(x.pic?1:0))+'">'+(x.pic?'<span class="'+(x.pic.whole?'w':'')+'">'+DateMedia.photo(x.pic)+'<small>한국관광공사</small></span>':'')+pics.map(p=>fkShot(p,x.name)).join('')+dist+'</div>':'')+
   (q?q.url?'<a class="fkQ" href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></a>':'<p class="fkQ"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></p>':'')+(ev===undefined?'<i class="fkZ"></i>':'')}
 }
