@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.927.76c7d7714ecc">
+<meta name="hc-release" content="v105.928.fc85a0dec4a3">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=document.head.appendChild(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:s}));</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -1969,7 +1969,7 @@ new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:tru
 .shC{padding:22px 20px 0}.shC>u{width:150px;height:22px}.shC div{display:flex;gap:10px;margin-top:22px;overflow:hidden}.shC div u{flex:none;width:273px;height:204px;border-radius:12px}
 .shN{position:absolute;left:0;right:0;bottom:0;display:flex;padding:8px 10px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #F0ECE9;background:#fff;color:#716B67}#hcSplash.hsS .shN button{flex:1;align-content:center;gap:2px;font-size:13px;line-height:16px}#hcSplash.hsS .shN svg{width:20px;height:20px;stroke-width:1.8}#hcSplash.hsS .shN .me{color:#1D1B1A;font-weight:700}#hcSplash.hsS .shN .me svg{color:#FF4F38}
 #hcSplash.hsS.go{transition-duration:.12s}
-.shH strong{margin-right:auto;font-size:22px;line-height:28px;font-weight:700}.shP small{display:block;color:#716B67;font-size:13px;line-height:20px;margin-top:4px}.shC.at{padding:0}.shC.at>*{position:absolute;left:20px;margin:0!important}.shC.at>strong{font-size:18px;line-height:26px;font-weight:700}.shC.at div{right:0}.shC img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
+.shH strong{margin-right:auto;font-size:22px;line-height:28px;font-weight:700}.shP small{display:block;color:#716B67;font-size:13px;line-height:20px;margin-top:4px}.shC.at{padding:0}.shC.at>*{position:absolute;left:20px;margin:0!important}.shC.at>strong{font-size:18px;line-height:26px;font-weight:700}.shC.at div{right:0}.shH .shS{flex:1;box-sizing:border-box;height:44px;margin:0 8px 0 0;padding:0 16px;border-radius:12px;background:#F5F1EE;color:#6B6561;font-size:16px;line-height:44px;font-weight:500}.shS+button{margin:0 8px 0 -60px}.shC.near>strong{font-size:22px;line-height:30px;letter-spacing:-.03em}.shC.near i{color:#CF3419;font-style:normal}.shK.near b{min-width:44px;text-align:center}.shC img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
 @media(prefers-reduced-motion:reduce){#hcSplash svg{animation:none;transform:rotate(180deg)}#hcSplash :is(b,span){animation:none}#hcSplash.go{transition:none}}
 </style>
 <div id="hcSplash" aria-hidden="true"><svg viewBox="170 170 684 684"><path d="M512 202 C498 202 486 208 476 218 L250 432 A88 88 0 0 0 222 496 V692 a113 113 0 0 0 226 0 V636 a64 64 0 0 1 64 -64 Z" fill="#FFF4E4"/><path d="M512 202 C526 202 538 208 548 218 L774 432 A88 88 0 0 1 802 496 V692 a113 113 0 0 1 -226 0 V636 a64 64 0 0 0 -64 -64 Z" fill="#FFC09C"/></svg><b>가보니</b><span>가봤니? 가보니.</span></div>
@@ -1985,7 +1985,15 @@ new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:tru
  // 지난번 화면의 제목과 관광공사 사진을 그 자리에 먼저 보인다(priv/core.js의 dFace). 때가 지났거나 화면 너비가 다르면 옅은 칸 그대로 둔다.
  const face=()=>{
   const v=J('hc-dface',0),q=s=>S.querySelector(s),put=(e,t)=>{if(e&&t){const n=document.createElement(e.parentNode.className==='shH'?'strong':'small');n.textContent=t;e.replaceWith(n)}};
-  if(!v||v.w!==screen.width)return;put(q('.shH u'),v.h);if(!(v.u>Date.now()))return;
+  if(!v||v.w!==screen.width)return;
+  if(v.m==='near'){
+   const K=q('.shK'),C=q('.shC'),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e},n=el('strong','');
+   q('.shH u').replaceWith(el('strong','가게 이름 찾기','shS'));K.className='shK near';K.children[0].replaceWith(el('span','오늘 데이트'));K.children[1].replaceWith(el('b','맛집'));q('.shP').remove();
+   n.append(el('i',v.t),' 맛집');n.style.top=v.y+'px';C.className='shC at near';C.replaceChildren(n);
+   for(const y of v.r||[]){const d=document.createElement('div');d.style.cssText='top:'+y+'px;gap:'+v.z[2]+'px';for(let i=0;i<4;i++){const u=document.createElement('u');u.style.cssText='width:'+v.z[0]+'px;height:'+v.z[1]+'px';d.append(u)}C.append(d)}
+   return
+  }
+  put(q('.shH u'),v.h);if(!(v.u>Date.now()))return;
   put(q('.shP u'),v.s);if(v.b)q('.shP b').textContent=v.b;
   if(v.t&&v.y>100){const C=q('.shC'),n=document.createElement('strong');n.textContent=v.t;n.style.top=v.y+'px';C.className='shC at';C.replaceChildren(n);if(v.py>v.y&&v.p?.length){const d=document.createElement('div');d.style.top=v.py+'px';for(const u of v.p){const b=document.createElement('u');if(u){const i=new Image;i.referrerPolicy='no-referrer';i.src=u;i.alt='';b.append(i)}d.append(b)}C.append(d)}}
  };
@@ -1998,7 +2006,7 @@ new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:tru
   const T=J('hc-tabs',[]),back=!sessionStorage.getItem('izip-on')&&Date.now()-(+L.getItem('izip-left')||Date.now())>1800000;
   if(back?Array.isArray(T)&&['map','feed','home'].some(k=>T.filter(x=>x===k).length>5):J('hc-tab','apt')!=='apt'||J('hc-avw','list')!=='list'||J('hc-uhou',0))return;
   // 다시 여는 사람이면 데이트 화면이 쓸 우리 자료를 앱 코드가 준비되는 동안 함께 받는다. 처음 여는 사람은 앱 파일부터 받는다.
-  if(navigator.serviceWorker?.controller){const G=(u,o)=>fetch(u,o).then(r=>r.ok&&!r.redirected?r:null).catch(()=>null);window.hcPre={'nat/index.json':G('nat/index.json',{cache:'no-cache'}),'nat/offi.json':G('nat/offi.json',{cache:'no-cache'})};for(const u of ['course','date-towns','cost/play','cost/good/index','park/index','show/index','tour/index'])G('facts/'+u+'.json')}
+  if(navigator.serviceWorker?.controller){const G=(u,o)=>fetch(u,o).then(r=>r.ok&&!r.redirected?r:null).catch(()=>null);window.hcPre={'nat/index.json':G('nat/index.json',{cache:'no-cache'}),'nat/offi.json':G('nat/offi.json',{cache:'no-cache'})};for(const u of ['course','date-towns','cost/play','cost/good/index','park/index','show/index','tour/index'])G('facts/'+u+'.json');window.hcPreMap=1}
   if(acc){shell();face()}else setTimeout(()=>{if(!S.isConnected||S.classList.contains('go'))return;shell();const M=document.querySelector('meta[name=theme-color]');if(M)M.content='#FFFFFF'},700)
  }catch{}
 })();
@@ -2034,6 +2042,7 @@ try{if(localStorage.getItem('izip-member')&&localStorage.getItem('hc-account')&&
  try{
   const S=localStorage,acc=S.getItem('hc-account'),cid=S.getItem('hc-space'),C=window.FIREBASE_CONFIG;
   if(!S.getItem('izip-member')||!acc||acc==='guest'||!cid||!C?.apiKey||window.APP_CHECK_CONFIG?.siteKey||location.search||location.hash)return;
+  if(window.hcPreMap&&window.KAKAO_JS_KEY){const l=document.createElement('link');l.rel='preload';l.as='script';l.href='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+encodeURIComponent(KAKAO_JS_KEY);document.head.append(l)}
   firebase.initializeApp(C);window.hcAuthSoon();const auth=firebase.auth(),db=firebase.firestore();
   const off=auth.onAuthStateChanged(u=>{
    off();if(!u||u.uid!==acc)return;

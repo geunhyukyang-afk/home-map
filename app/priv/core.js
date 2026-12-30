@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.927';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.928';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -7355,14 +7355,15 @@ function mapWide(el){
 }
 // 빈 자리를 한 번 누른 동작은 두 번째 누름이 없을 때만 한다.
 const tapOnce=f=>e=>{clearTimeout(DBL.wait);if(Date.now()-DBL.at<450)return;DBL.wait=setTimeout(()=>f(e),300)};
-document.addEventListener('touchstart',e=>{const t=e.touches;clearTimeout(DBL.fix);if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches;clearTimeout(DBL.fix);DBL.n=t.length;if(t.length>1){DBL.s=DBL.last=null;DBL.many=true;clearTimeout(DBL.wait);return}DBL.many=false;const el=dblHit(e.target);DBL.s=el&&{el,x:t[0].clientX,y:t[0].clientY,t:Date.now()}},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{
- DBL.touch=Date.now();const s=DBL.s,c=e.changedTouches[0];if(e.touches.length||DBL.many||!s||!c)return;DBL.s=null;
+ DBL.touch=Date.now();const s=DBL.s,c=e.changedTouches[0];DBL.n=e.touches.length;if(e.touches.length||DBL.many||!s||!c)return;DBL.s=null;
  const now=Date.now(),L=DBL.last,still=Math.hypot(c.clientX-s.x,c.clientY-s.y)<=10;
  if(still&&now-s.t<600&&pinPress(s.el,c.clientX,c.clientY)){if(e.cancelable)e.preventDefault();return}
  if(now-s.t>280||Math.hypot(c.clientX-s.x,c.clientY-s.y)>12){DBL.last=null;return}
  if(L&&L.el===s.el&&now-L.t<340&&Math.hypot(c.clientX-L.x,c.clientY-L.y)<36){DBL.last=null;if(e.cancelable)e.preventDefault();dblTwice(s.el,c.clientX,c.clientY)}else DBL.last={el:s.el,x:c.clientX,y:c.clientY,t:now}
 },{capture:true,passive:false});
+document.addEventListener('touchcancel',e=>{DBL.n=e.touches.length},{capture:true,passive:true});
 // 마우스도 같다. 끌다가 놓은 것은 누른 것으로 치지 않는다.
 let MDN=null;document.addEventListener('mousedown',e=>{MDN=[e.clientX,e.clientY]},true);
 document.addEventListener('click',e=>{if(!e.isTrusted||Date.now()-DBL.touch<900)return;const el=dblHit(e.target);if(el&&MDN&&Math.hypot(e.clientX-MDN[0],e.clientY-MDN[1])<6&&pinPress(el,e.clientX,e.clientY)){e.stopPropagation();e.preventDefault()}},true);
@@ -8118,12 +8119,12 @@ document.addEventListener('click',e=>{
 function stationMap(ll,name,m,kind,fit){
  const spot=Object.entries(NAT?.d||{}).flatMap(([sd,v])=>Object.entries(v.sg).map(([sg,x])=>({sd,sg,km:crowKm(ll,[x[2],x[3]])}))).sort((a,b)=>a.km-b.km)[0];if(!spot)return;
  if(kindNow()!==kind){AF.kind=kind;TOPIDS=[];store.set('hc-af',AF);natMerge()}
- followPick();browseTrail.around(()=>{myPlace=Object.assign(ll.slice(),{name,m,fit,S:X_stnAt(name)});houseMode='all';mapSpot={sd:spot.sd,sg:spot.sg};housePage=20;areaFail='';tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)})
+ followPick();browseTrail.around(()=>{myPlace=Object.assign(ll.slice(),{name,m,fit,S:X_stnAt(name)});if(mapNow)mapNow.key=null;houseMode='all';mapSpot={sd:spot.sd,sg:spot.sg};housePage=20;areaFail='';tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)})
 }
 // 맛집 둘레의 집: 그 자리에서 가까운 단지부터. 역이 아니므로 걷는 분이 아니라 직선거리로 견준다.
 function homesAround(ll,name){
  const spot=Object.entries(NAT?.d||{}).flatMap(([sd,v])=>Object.entries(v.sg).map(([sg,x])=>({sd,sg,km:crowKm(ll,[x[2],x[3]])}))).sort((a,b)=>a.km-b.km)[0];if(!spot)return;
- followPick();browseTrail.around(()=>{myPlace=Object.assign(ll.slice(),{at:name});houseMode='all';mapSpot={sd:spot.sd,sg:spot.sg};housePage=20;areaFail='';mapKeep=null;tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)})
+ followPick();browseTrail.around(()=>{myPlace=Object.assign(ll.slice(),{at:name});houseMode='all';mapSpot={sd:spot.sd,sg:spot.sg};housePage=20;areaFail='';mapNew();tab='apt';AVW='map';store.set('hc-tab',tab);store.set('hc-avw',AVW);render();scrollTo(0,0)})
 }
 // 데이트나 지도에서 직접 고른 자리가 있으면 부동산에서도 그 둘레부터 본다. 저절로 바꾸지 않고 한 줄로 권한다.
 function townRow(){
@@ -8491,6 +8492,8 @@ function spreadPins(points,w,h,wide,high,tall=0){
 }
 // 지도 도구는 어느 지도에서나 오른쪽 같은 자리에 둔다. 실제로 되는 것만 놓는다.
 let mapNow=null,mapKeep=null;
+// 새 자리를 고른 때: 보던 자리를 잇지 않고 그 자리에 맞춘다.
+const mapNew=()=>{mapKeep=null;if(mapNow)mapNow.key=null};
 // 지도 종류, 도로 상황, 등산로, 로드뷰, 거리 재기, 확대와 축소는 '지도 보기' 단추 하나에 모여 있다(map-more.js).
 // 지도에 무엇을 보일지: 집 표와 하트를 따로 켜고 끄고, 고른 것은 다음에 열 때도 그대로 둔다. 하트는 처음에는 끈다.
 const mapSee={home:store.get('hc-mapsee',null)?.home!==0};let WKON=false,wkBack=null;
@@ -8695,7 +8698,8 @@ function topDraw(map,el){
 }
 async function displayAreas(data){
  let el=$('houseCanvas');if(!el||el.dataset.started||!el.offsetWidth)return;
- el.dataset.started='1';const kv=data.key!=null?mapKeep:null;mapKeep=null;
+ el.dataset.started='1';if(data.key!=null&&!mapKeep&&mapNow?.key===data.key&&!mapNow.el.isConnected)mapHold(true); // 같은 곳을 다시 그릴 때는 키우고 옮겨 둔 지도를 그대로 쓴다
+ const kv=data.key!=null?mapKeep:null;mapKeep=null;
  if(!data.list.length&&!kv){el.className='offlineMap';el.textContent='아직 지도 위치가 확인된 집이 없어요. 아래 목록에서 고를 수 있어요.';return}
  try{
   await Promise.race([kkReady(),new Promise((_,no)=>setTimeout(no,8000))]);
@@ -8712,7 +8716,7 @@ async function displayAreas(data){
    k.event.addListener(map,'click',tapOnce(e=>{if(!window.MapMore?.tap(map,[e.latLng.getLat(),e.latLng.getLng()])&&previewSel)closePreview()}))
   }
   dblMap(map,el);
-  mapNow={el,map,kept:!!kv,kill:()=>{dead=true;pins.forEach(p=>p.setMap(null));fixed.forEach(p=>p.setMap(null))}};mapStyle();
+  mapNow={el,map,key:data.key,kept:!!kv,kill:()=>{dead=true;pins.forEach(p=>p.setMap(null));fixed.forEach(p=>p.setMap(null))}};mapStyle();
   data.list.forEach(x=>bounds.extend(at(x.ll)));
   if(data.one&&myPlace){const dot=document.createElement('div');dot.className=myPlace.name?'stnDot':'meDot';if(myPlace.name)dot.textContent=myPlace.name;dot.setAttribute('role','img');dot.setAttribute('aria-label',myPlace.name||(typeof myPlace.at==='string'&&myPlace.at)||'내 위치');bounds.extend(at(myPlace));fixed.push(new k.CustomOverlay({position:at(myPlace),map,content:dot,xAnchor:.5,yAnchor:.5,zIndex:3}));if(!myPlace.name&&k.Circle)fixed.push(new k.Circle({map,center:at(myPlace),radius:500,strokeWeight:1.5,strokeColor:'#2563EB',strokeOpacity:.7,fillColor:'#2563EB',fillOpacity:.06}))}
   const goes=placesToShow().filter(g=>data.one||!g.home);
@@ -8837,7 +8841,7 @@ async function displayAreas(data){
   // 처음 범위 맞추기. 지도 칸 크기가 뒤늦게 정해지면 범위가 어긋나 한반도 전체로 잡히므로, 잠시 뒤 한 번 더 맞춘다(사용자가 움직였으면 건드리지 않는다).
   const fitFirst=()=>{
   if(kv);
-  else if(data.one&&myPlace&&!myPlace.name){map.setLevel(6);map.setCenter(at(myPlace));setTimeout(()=>{if(mapNow?.map===map&&el.isConnected)map.setLevel(5,{animate:{duration:400}})},350)}
+  else if(data.one&&myPlace&&!myPlace.name){map.setLevel(6);map.setCenter(at(myPlace));setTimeout(()=>{if(mapNow?.map===map&&el.isConnected&&!DBL.n&&map.getLevel()===6)map.setLevel(5,{animate:{duration:400}})},350)}
   else if(data.list.length>1&&data.one&&data.key&&!myPlace){
    // 외딴 몇 곳 때문에 지도가 멀어지지 않게 가운데 90%에 맞추고, 화면에 들어오는 만큼 더 당긴다.
    const mid=k=>{const v=data.list.map(x=>x.ll[k]).sort((a,b)=>a-b),c=v.length>=20?Math.floor(v.length*.05):0;return [v[c],v.at(-1-c)]},[y0,y1]=mid(0),[x0,x1]=mid(1),core=new k.LatLngBounds();core.extend(at([y0,x0]));core.extend(at([y1,x1]));
@@ -9139,7 +9143,7 @@ async function useMyPlace(){
   let near=null;
   for(const [f,sd] of files)for(const a of Array.isArray(NATL[f])?NATL[f]:[])if(ridePoint(a.ll)&&kindOf(a)===kindNow()){const km=crowKm(ll,a.ll);if(!near||km<near.km)near={km,sd,sg:a.sg}}
   if(!near){toast('가까운 단지를 찾지 못했어요. 지역을 직접 골라 주세요.');return}
-  myPlace=Object.assign(ll.slice(),{at:''});houseMode='all';mapSpot={sd:near.sd,sg:near.sg};housePage=20;areaFail='';mapKeep=null;
+  myPlace=Object.assign(ll.slice(),{at:''});houseMode='all';mapSpot={sd:near.sd,sg:near.sg};housePage=20;areaFail='';mapNew();
   // 내 위치는 언제나 부동산 지도 안에서 연다. 데이트 지도나 다른 화면으로 넘어가지 않는다.
   MAPNEAR=0;RHMODE='';tab='apt';AVW='map';UHOU=true;
   store.set('hc-tab','apt');store.set('hc-avw','map');store.set('hc-uhou',1);store.set('hc-mapnear',0);
@@ -14604,6 +14608,7 @@ function rhMiniMount(){
   if(!RHNEAR.ll){const t=dStart();Object.assign(RHNEAR,{ll:t[3].slice(),src:'start',name:t[0],status:'idle',key:''});rhAfterCenter();return}
   // 지역을 새로 고르고 돌아오면 그 지역부터 다시 찾는다. 내 위치나 지도에서 옮긴 자리는 그대로 둔다.
   if(RHNEAR.ll&&!['geo','map','pick'].includes(RHNEAR.src)){const c=rhCenterSync();if(c.src==='area'&&(c.ll[0]!==RHNEAR.ll[0]||c.ll[1]!==RHNEAR.ll[1])){Object.assign(RHNEAR,{ll:c.ll,src:c.src,name:c.name||'',centerName:'',items:[],sel:'',status:'idle',key:''});RHNEAR.seq++;rhAfterCenter();return}}
+  if(rhMiniKeep(area))return;
   pinsBox.innerHTML=rhNearPinsHTML(nearPins());
   // 켜질 때 두 번 불려도 지도는 마지막 부름에 한 번만 만든다.
   const turn=area.hcTurn=(area.hcTurn||0)+1,go=()=>{
@@ -14628,6 +14633,25 @@ function rhMiniMount(){
  else if(window.KAKAO_JS_KEY)kkReady().then(go).catch(()=>rhMapFail(area));
  else rhMapFail(area);
 }
+// 지도에 그린 바탕(기준 자리, 코스)이 달라졌는지 가른다.
+const nearKey=()=>{const N=RHNEAR;return [N.ll,N.only?1:0,N.course||'',plCourseOn()?N.items.filter(x=>x.no).map(x=>x.id):''].join('|')};
+// 자료가 뒤늦게 와서 화면을 다시 그려도, 찾은 곳을 골라도 지도는 새로 만들지 않고 보던 것을 그대로 쓴다. 새로 만들면 키우던 지도가 멈추고 처음 배율로 돌아간다.
+function rhMiniKeep(area){
+ const M=RHMINIK,old=M?.area;if(!M?.ok||M.mode!=='near'||!M.cv.firstChild)return false;
+ if(old!==area){
+  if(old.isConnected||!old.querySelector('#pkLay')!==!area.querySelector('#pkLay'))return false;
+  const map='#rhMiniCanvas,.rhMiniPins';
+  for(const x of [...old.children])if(!x.matches(map+',.mmPanel,.mmLeg,.mmRule'))x.remove();
+  for(const x of [...area.children])if(!x.matches(map))old.append(x);
+  area.replaceWith(old);
+  try{const w=M.cv.clientWidth+'x'+M.cv.clientHeight;if(M.size!==w){const c=M.map.getCenter();M.map.relayout();M.map.setCenter(c);M.size=w}}catch{}
+  window.MapMore?.on(M.map,old)
+ }
+ old.hcTurn=(old.hcTurn||0)+1;old.dataset.map='kakao';M.dress();
+ rhPinsRefresh();
+ const t=RHNEAR.sel&&RHTP.get(RHNEAR.sel);if(!t?.path)rhTripLineClear();else if(!M.line)rhTripLineDraw(RHNEAR.sel);
+ return true
+}
 function rhMiniKakao(area,cv){
  try{
   const kk=window.kakao.maps;if(!kk||!kk.Map)return false;
@@ -14644,12 +14668,15 @@ function rhMiniKakao(area,cv){
   RHMINIK={map,area,cv,mode};dblMap(map,area);if(mode==='near')window.MapMore?.on(map,area);
   area.dataset.map='kakao';
   if(mode==='near'){
-   const cll=new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]);
-   let circle=null,me=null;
+   let circle=null,me=null,road=null;
+   RHMINIK.dress=()=>{
+   const key=nearKey(),cll=new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]);if(RHMINIK.key===key)return;
+   for(const o of [circle,me,road])o?.setMap(null);circle=me=road=null;
    if(kk.Circle&&!plCourseOn())circle=new kk.Circle({map,center:cll,radius:RHNEAR.radius,strokeWeight:1.2,strokeColor:'#CF3419',strokeOpacity:.35,fillColor:'#CF3419',fillOpacity:.04});
    if(kk.CustomOverlay&&!plCourseOn())me=new kk.CustomOverlay({map,position:cll,content:'<div class="rhMeDot" aria-hidden="true"></div>',xAnchor:.5,yAnchor:.5,zIndex:2});
-   RHMINIK.circle=circle;RHMINIK.me=me;
-   if(plCourseOn()&&kk.Polyline&&RHNEAR.items.filter(x=>x.no).length>1)new kk.Polyline({map,path:RHNEAR.items.filter(x=>x.no).map(x=>new kk.LatLng(x.lat,x.lng)),strokeWeight:3,strokeColor:'#1D1B1A',strokeOpacity:.8,strokeStyle:'shortdot'});
+   Object.assign(RHMINIK,{key,circle,me,lv0:null,baseCenter:null});
+   if(plCourseOn()&&kk.Polyline&&RHNEAR.items.filter(x=>x.no).length>1)road=new kk.Polyline({map,path:RHNEAR.items.filter(x=>x.no).map(x=>new kk.LatLng(x.lat,x.lng)),strokeWeight:3,strokeColor:'#1D1B1A',strokeOpacity:.8,strokeStyle:'shortdot'});
+   nearFitSoon()};
    kk.event?.addListener?.(map,'click',tapOnce(e=>{const ll=[e.latLng.getLat(),e.latLng.getLng()];if(RHMINIK?.map===map&&!window.MapMore?.tap(map,ll))plTap(ll)}));
    RHMINIK.fitNear=()=>{try{
     if(circle)circle.setRadius(RHNEAR.radius);
@@ -14665,9 +14692,9 @@ function rhMiniKakao(area,cv){
      const pb=nearPadB();
      map.setBounds(b,rhToolsH()+(recOn()||nearFitPts().length&&!plCourseOn()?34:0),24,pb,24);
      RHMINIK.baseCenter=(()=>{const c=map.getCenter();return [c.getLat(),c.getLng()]})();RHMINIK.lv0=map.getLevel();
-    }else map.setCenter(cll);
+    }else map.setCenter(new kk.LatLng(RHNEAR.ll[0],RHNEAR.ll[1]));
    }catch{}};
-   nearFitSoon();
+   RHMINIK.dress();
   }else{
    if(recLL.length>1&&kk.LatLngBounds){const b=new kk.LatLngBounds();recLL.forEach(x=>b.extend(new kk.LatLng(x[0],x[1])));map.setBounds(b,84,40,52,44)}
    else if(recLL.length===1){map.setCenter(new kk.LatLng(recLL[0][0],recLL[0][1]));map.setLevel(4)}
@@ -14722,6 +14749,7 @@ function rhMiniKakao(area,cv){
   if(mode==='near'&&kk.event?.addListener){kk.event.addListener(map,'dragend',rhMapSearchCheck)}
   setTimeout(place,100);setTimeout(place,450);setTimeout(place,1000);
   if(mode==='near'&&RHNEAR.sel&&RHTP.get(RHNEAR.sel)&&RHTP.get(RHNEAR.sel).path)rhTripLineDraw(RHNEAR.sel);
+  RHMINIK.size=cv.clientWidth+'x'+cv.clientHeight;RHMINIK.ok=true;
   return true;
  }catch(e){return false}
 }
@@ -14806,6 +14834,7 @@ function rhMapSearchNow(){
   if(!m.circle||!$('rhNearWhere')){rhAfterCenter();rhNearGeocode();return}
   if(m.circle){if(m.circle.setCenter)m.circle.setCenter(c);else if(m.circle.setPosition)m.circle.setPosition(c)}
   if(m.me&&m.me.setPosition)m.me.setPosition(c);
+  m.key=nearKey();
   if(box)box.hidden=true;
   const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
   if(row)row.innerHTML=rhNearCatsHTML();{const q=$('rhRadBox');if(q)q.innerHTML=rhRadPillHTML()}
@@ -14831,7 +14860,8 @@ function rhNearMyLocation(){
   const m=RHMINIK;
   if(m&&m.map){try{m.map.setCenter(new window.kakao.maps.LatLng(ll[0],ll[1]))}catch{}
    try{if(m.circle&&m.circle.setPosition)m.circle.setPosition(m.map.getCenter());else if(m.circle&&m.circle.setCenter)m.circle.setCenter(m.map.getCenter())}catch{}
-   try{if(m.me&&m.me.setPosition)m.me.setPosition(m.map.getCenter())}catch{}}
+   try{if(m.me&&m.me.setPosition)m.me.setPosition(m.map.getCenter())}catch{}
+   m.key=nearKey()}
   const row=$('rhNearCatsRow'),wrap=$('rhRadWrap');
   if(row)row.innerHTML=rhNearCatsHTML();{const q=$('rhRadBox');if(q)q.innerHTML=rhRadPillHTML()}
   if(wrap)wrap.innerHTML=rhRadDrawerHTML();
@@ -15207,8 +15237,11 @@ function rhPinsRefresh(){
  if(RHMINIK?.place)RHMINIK.place();
 }
 // 지도 맞추기는 한 번 그릴 때 한 번만 한다.
+// 손으로 옮기거나 키운 지도, 손가락이 닿아 있는 지도는 뒤늦게 온 자료가 다시 맞추지 않는다. 새로 찾을 때만 다시 맞춘다.
 let nearFitT=0;
-const nearFitSoon=()=>{if(!nearFitT)nearFitT=requestAnimationFrame(()=>{nearFitT=0;if(rhNearOn())RHMINIK?.fitNear?.()})};
+const nearHand=()=>{const M=RHMINIK;return !!M?.map&&M.lv0!=null&&(DBL.n>0||M.map.getLevel()!==M.lv0||rhMapMoved())};
+const nearFitSoon=()=>{if(!nearFitT)nearFitT=requestAnimationFrame(()=>{nearFitT=0;if(rhNearOn()&&!nearHand())RHMINIK?.fitNear?.()})};
+const nearFitNew=()=>{if(RHMINIK)RHMINIK.lv0=null;nearFitSoon()};
 function rhNearPaintAll(){
  if(!rhNearOn())return;
  rhNearPaintList(true);
@@ -15224,7 +15257,7 @@ function rhNearSearchNow(force){
  rhTripLineClear();
  rhNearPaintList(true);
  rhPinsRefresh();
- nearFitSoon();
+ nearFitNew();
  kkReady().then(svc=>{
   if(seq!==N.seq)return;
   const codes=RH.nearSearchCodes(N.cat);
@@ -15572,6 +15605,7 @@ function usHere(ll){
    put({L:got.filter(x=>/^\d{3,15}$/.test(x.id)).sort((a,b)=>a.distance-b.distance).slice(0,8).map(x=>({id:x.id,n:x.place_name,a:x.road_address_name||x.address_name||'',ll:[+x.y,+x.x],cat:x.category_name||'',ps:'kakao',hid:plHide({cat:x.category_name})})),fail:bad===K.length})},{location:loc,radius:300,size:8,sort:sv.SortBy?.DISTANCE||'distance'})
  }).catch(()=>put({L:[],fail:true}))
 }
+const picAsk=()=>window.X_ask('사진을 서버에 저장할까요?\n직접 지우기 전에는 계속 남아요. '+(pairOn()?'연결한 상대와 나만 볼 수 있어요.':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+'\n내가 지운 사진은 30일 동안 되돌릴 수 있고, 그 뒤에 완전히 지워져요.','저장하기');
 function usSearch(){
  const d=usDraft(),q=d.q.trim(),n=++usAsk,put=r=>{if(n!==usAsk||USD!==d)return;d.rows=r;const l=$('usL');if(l)l.innerHTML=usRows()};
  d.rows=null;d.here=false;clearTimeout(usFindT);const l=$('usL');if(l)l.innerHTML=usRows();if(q.length<2)return;
@@ -15586,7 +15620,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rhq')return;RH
 document.addEventListener('change',async e=>{
  if(e.target.id!=='usFile')return;const d=usDraft(),F=[...e.target.files];e.target.value='';if(!F.length||d.busy)return;
  if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
- if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 30일 뒤 완전히 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+ if(!store.get('hc-us-pic',0)){if(!await picAsk())return;store.set('hc-us-pic',1)}
  let bad=0,same=0,n=0;d.err='';d.busy='사진 준비 중';usDraw();
  const have=new Set([...d.pics,...(d.keepPics||[]).map(k=>usCache.get(k)).filter(Boolean)]);
  // 똑같은 사진은 한 번만 담는다.
@@ -17530,7 +17564,7 @@ const recChips=()=>{const L=recList(RHNEAR.items||[],recLost()),f=recF(),n={};fo
  return '<div class="srSort recK" role="group" aria-label="종류">'+[['','전체',L.length],...Object.entries(RECK).map(([k,t])=>[k,t,n[k]]),['lost','지도에 없는 곳',n.lost]].filter(x=>x[2]).map(([k,t,c])=>'<button type="button" data-reck="'+k+'" aria-pressed="'+(f.k===k)+'">'+t+'<small>'+c.toLocaleString()+'</small></button>').join('')+'</div>'};
 const recTools=()=>recBar()?'<div id="recTools"><label class="recQ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="recQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="이름, 동네, 종류" aria-label="다녀온 곳에서 찾기" value="'+esc(recF().q)+'"></label><div id="recKs">'+recChips()+'</div>'+(pkV()?'<button type="button" class="pkTo" data-pkopen><span>내 맛집 열어 주기</span><i class="mGo" aria-hidden="true"></i></button>':'')+'</div>':'';
 const recNum=()=>{const n=recList(RHNEAR.items||[],recLost()).filter(recHit).length;return n.toLocaleString()+'곳'};
-let RECQT=0;const recPick=()=>{const c=$('recN');if(c)c.textContent=recNum();const b=$('rhSheetIn');if(b&&b.scrollTop>140)b.scrollTop=0;RHSC=0;rhNearPaintList();RHMINIK?.place?.();if(recView().length)nearFitSoon()};
+let RECQT=0;const recPick=()=>{const c=$('recN');if(c)c.textContent=recNum();const b=$('rhSheetIn');if(b&&b.scrollTop>140)b.scrollTop=0;RHSC=0;rhNearPaintList();RHMINIK?.place?.();if(recView().length)nearFitNew()};
 document.addEventListener('input',e=>{if(e.target.id!=='recQ')return;recF().q=e.target.value.trim();clearTimeout(RECQT);RECQT=setTimeout(recPick,160)});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-reck]');if(!b)return;const f=recF();f.k=f.k===b.dataset.reck?'':b.dataset.reck;const x=b.parentNode.scrollLeft,k=$('recKs');if(k){k.innerHTML=recChips();k.firstElementChild.scrollLeft=x}recPick()});
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-recmap]');if(!b||b.disabled)return;
@@ -17737,7 +17771,7 @@ function cpOpen(stops,edit,day=''){
   if('cpd' in t.dataset){D.date=t.value;D.touched=true;cpKeep(D);return}if(!('cpf' in t.dataset))return;
   const s=D.S[t.closest('[data-i]').dataset.i],F=[...t.files];t.value='';if(!F.length||D.busy)return;
   if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
-  if(!store.get('hc-us-pic',0)){if(!await window.X_ask('사진을 서버에 저장할까요?\n'+(pairOn()?'연결한 상대와 나만 볼 수 있고':'지금은 나만 보고, 나중에 상대와 연결하면 같이 봐요.')+(pairOn()?', ':' ')+'기록을 지우면 사진도 30일 뒤 완전히 지워져요.','저장하기'))return;store.set('hc-us-pic',1)}
+  if(!store.get('hc-us-pic',0)){if(!await picAsk())return;store.set('hc-us-pic',1)}
   let bad=0,same=0,n=0;D.err='';const have=new Set(D.S.flatMap(x=>x.g).map(x=>x.startsWith('data:')?x:usCache.get(x)));
   for(const f of F){busy('사진 준비 중 '+(++n)+'/'+F.length);try{const p=await usShrink(f);if(have.has(p))same++;else{have.add(p);s.g.push(p)}}catch{bad++}}
   D.busy='';if(bad)D.err='읽지 못한 사진이 있어요. 다른 사진을 골라 주세요.';if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');draw()});
@@ -18432,12 +18466,17 @@ let DFACE=0;
 const dShown=()=>{if(window.hcShellGo&&document.querySelector('#dToday .dStops')){window.hcShellGo()}};
 function dFaceSoon(){clearTimeout(DFACE);if(me)DFACE=setTimeout(dFace,1500)}
 function dFace(){
- if(!me||!onDate()||dView()!=='date'||dHere().src!=='area'||scrollY>4||document.querySelector('dialog[open]'))return;
+ if(!me||!onDate()||!/^(area|geo)$/.test(dHere().src)||scrollY>4||document.querySelector('dialog[open]'))return;
+ const keep=v=>{const o=store.get('hc-dface',{});if(JSON.stringify({...o,u:0})!==JSON.stringify({...v,u:0})||o.u<Date.now()+6e4)store.set('hc-dface',v)};
+ // 맛집으로 열린 화면은 동네 이름과 사진 칸의 자리만 둔다.
+ const M=!RKK&&document.querySelector('#uhome .fkM'),B=M&&[...M.querySelectorAll('.fkS ul')].slice(0,2).map(u=>[...u.querySelectorAll('.fkPh')].slice(0,2).map(e=>e.getBoundingClientRect()));
+ if(B?.[0]?.length>1){const a=B[0][0];keep({m:'near',u:Date.now()+30*864e5,w:screen.width,t:M.querySelector('em').textContent.slice(0,20),y:Math.round(M.querySelector('h2').getBoundingClientRect().top),r:B.filter(x=>x.length).map(x=>Math.round(x[0].top)),z:[Math.round(a.width),Math.round(a.height),Math.round(B[0][1].left-a.right)]});return}
+ if(dView()!=='date'||dHere().src!=='area')return;
  const t=document.querySelector('#dToday .uhD'),L=document.querySelector('#dToday .dStops')&&dCourse();if(!t||!L?.length)return;
  const n=new Date(Date.now()+9*36e5),m=n.getUTCHours()*60+n.getUTCMinutes(),left=dMeet()||m>1140?1440-m:m<720?720-m:Math.max(1,Math.ceil((m+20)/30)*30-19-m),y=e=>e?Math.round(e.getBoundingClientRect().top):0,ul=document.querySelector('#dToday .dPh');
  const P=L.map(({c,x})=>dMine(x)?0:x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])).filter(p=>p!==null&&p!==undefined&&p!==false).slice(0,2).map(p=>p&&/^https:\/\/[a-z0-9.-]+\.visitkorea\.or\.kr\//i.test(p.pic||'')?p.pic:0);
  const v={u:Date.now()+left*6e4,w:screen.width,h:$('bigT')?.textContent.trim().slice(0,30)||'',b:document.querySelector('#dPm b')?.textContent.slice(0,30)||'',s:(document.querySelector('#dPm small')?.textContent||'').slice(0,60),t:t.textContent.slice(0,40),y:y(t),p:P,py:y(ul)};
- if(JSON.stringify({...store.get('hc-dface',{}),u:0})!==JSON.stringify({...v,u:0})||store.get('hc-dface',{}).u<Date.now()+6e4)store.set('hc-dface',v)
+ keep(v)
 }
 // 동네를 고르기 전의 맨 위. 어디서 만날지 묻고, 바로 아래에 이름난 동네의 맛집, 카페, 가 볼 곳을 사진으로 펴 둔다.
 // 권하는 순서가 아니라 그 동네 가운데에서 가까운 순서다. 사진은 자를 수 있는 것(1유형)만 써서 크기가 고르다. 위치는 누른 때만 휴대전화가 묻는다.
@@ -19474,7 +19513,7 @@ function hMiniNear(S){
 const hMiniPins=()=>{const W=twPins();if(W)return W;const H=hMiniHomes().slice(0,6);if(!H.length){const S=hNearSpot(),P=S&&hMiniNear(S);return S?P?.length?Object.assign(P,{spot:S}):P?hMiniSales():Object.assign([],{spot:S,wait:1}):hMiniSales()}return H.map((a,i)=>{let P=0;try{P=aClass(a).P}catch(e){}return {id:a.id,ll:a.ll,no:i+1,name:a.n,say:a.n,pt:P>0?kr(P):''}})};
 // 부동산 큰 지도의 값: 위에서 고른 매매, 전세, 월세를 그대로 따른다.
 const mapRent=()=>window.X_rentMap&&homeKind()!=='buy'?homeKind():'',rentAt=new Map();
-const mapHold=()=>{const m=mapNow?.map;if(m&&mapNow.el.isConnected){const c=m.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:m.getLevel()}}};
+const mapHold=off=>{const m=mapNow?.map;if(m&&(off||mapNow.el.isConnected)){const c=m.getCenter();mapKeep={c:[c.getLat(),c.getLng()],lv:m.getLevel()}}};
 window.X_rentMapOn=()=>{if(tab==='apt'&&AVW==='map'&&mapRent()){mapHold();renderApt()}};
 // 같은 넓이의 계약이 있으면 그것을, 없으면 그 단지의 가장 최근 계약을 쓴다.
 function rentRows(got,k){
