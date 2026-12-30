@@ -178,12 +178,11 @@
       if (q >= .8) L.push('블로그 반응 좋아요 · 글 ' + Math.round(N) + '개');
       else if (rg) L.push('블로그 반응 괜찮아요 · 글 ' + Math.round(N) + '개');
     } else if (sample && num(sample.userN, 0) > 0 && sample.userAvg != null) L.push('이용자 ' + sample.userN + '명 평균 ' + (+sample.userAvg).toFixed(1) + '점');
-    if (!L.length && x.inp && x.inp.photo) L.push('관광공사 사진 있음');
     if (!L.length) L.push('확인된 자료 있음');
     return L[0];
   }
   function dateWarn(x, sample, N, neg, days, capped, score, c) {
-    if (sample && capped) return '평가가 적어 ' + c.sampleCap + '점까지만 줘요';
+    if (sample && capped) return '아직 평가가 적어 점수를 낮게 줬어요';
     if (!sample) {
       if (x.missing.length) return x.missing.slice(0, 2).join('·') + ' 확인 안 됨';
       if (days != null && days > c.freshDays) return '자료가 ' + days + '일 지남';

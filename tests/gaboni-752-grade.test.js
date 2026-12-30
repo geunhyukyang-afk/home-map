@@ -8,12 +8,12 @@ const G = require('../app/grade.js');
 const html = require('./_full.js')();
 const sw = R('sw.js'), core = R('core.js'), pc = R('priv/core.js'), hidx = R('index.html'), sr = R('shop-rate.js');
 
-test('판 번호 v105.950 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
+test('판 번호 v105.951 (index.html · sw.js · core.js · priv/core.js 일치) · grade.js를 먼저 읽는다', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.950\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.951\.[0-9a-f]{12}$/.test(v), v);
   A.ok(hidx.includes('<meta name="hc-release" content="' + v + '">'));
   A.ok(core.includes("const installed='" + v + "'"));
-  A.ok(pc.includes("const BUILD='v105.950'"));
+  A.ok(pc.includes("const BUILD='v105.951'"));
   A.ok(hidx.includes('<script defer src="grade.js"></script>'), 'grade.js를 화면이 읽는다');
   A.ok(hidx.indexOf('src="grade.js"') < hidx.indexOf('src="shop-photos.js"'), 'shop-rate보다 먼저');
   A.ok(/shop-photos\.js"><\/script><script defer src="shop-rate\.js"><\/script>/.test(hidx));
@@ -39,7 +39,7 @@ test('데이트 채점: 표본 부족 상한 · 최근성 · 부정 감점 · �
   const full = { hours: 1, menu: 1, phone: 1, rest: 1, parking: 1 };
   const low = G.dateScore({ kind: 'food', facts: full, infoDate: '2026-12-29', today: '2026-12-29', sample: { posts: 5, rate: 4.8, good: 4, bad: 0, sorry: 0 } }, G.DEFAULT);
   A.ok(low.score <= 58 && low.grade === 'D', '표본 10개 미만은 상한 58·D');
-  A.match(low.warn, /평가가 적어 58점까지만/);
+  A.match(low.warn, /평가가 적어 점수를 낮게/);
   const strong = G.dateScore({ kind: 'food', facts: full, infoDate: '2026-12-29', today: '2026-12-29', sample: { posts: 50, rate: 4.8, good: 35, bad: 1, sorry: 0 } }, G.DEFAULT);
   A.ok(strong.score >= 90 && strong.grade === 'S', strong.score + ' ' + strong.grade);
   A.match(strong.good, /영업시간·메뉴·전화까지 확인/);

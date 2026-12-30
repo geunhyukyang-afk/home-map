@@ -3034,16 +3034,11 @@ function calDetOpen(it){
  let d=$('calDetDlg');
  if(!d){d=document.createElement('dialog');d.id='calDetDlg';d.className='calDetDlg';d.setAttribute('aria-label','일정 요약');document.body.append(d);d.addEventListener('close',()=>{CALOPEN=null})}
  CALOPEN=it;
- const dt=P(it.day),what=it.kind==='plan'?(it.mine?'내가 넣은 일정이에요. 원본 보기에서 고치거나 지울 수 있어요.':'상대가 넣은 함께 보는 일정이에요.'):
-  it.kind==='notice'?'청약 공고 날짜예요. 원본 보기에서 공고를 열어요.':
-  it.kind==='deal'?'계약 준비에 적은 날짜예요. 원본 보기에서 할 일을 확인해요.':
-  it.kind==='ann'?'우리 기념일이에요. 원본 보기에서 날짜를 고쳐요.':
-  it.kind==='rec'?'남긴 기록이에요. 원본 보기에서 기록을 열어요.':
-  it.kind==='ev'?'관심 있다고 한 데이트 행사예요. 원본 보기에서 시간과 요금을 확인해요.':
-  it.kind==='ben'?'마감이 있는 혜택이에요. 원본 보기에서 내 혜택을 확인해요.':'';
+ const dt=P(it.day),date=it.kind==='plan'&&it.row&&DatePromise.isDate(it.row.item),act=!date?'':it.day>=planToday()?'<button type="button" class="cdGo" data-calpm>데이트 코스 보기</button>':'<button type="button" class="cdGo" data-went="'+esc(it.row.id)+'">기록하기</button>',
+  go=it.nw?'자세히 보기':it.kind==='plan'?(it.mine?'고치기':'자세히 보기'):({notice:'공고 보기',deal:'할 일 보기',ann:'기념일 보기',rec:'기록 보기',ben:'혜택 보기'})[it.kind]||'자세히 보기';
  d.innerHTML='<div class="cdTop"><span class="cTag '+calTCls(it.type)+'">'+esc(calTLab(it.type))+'</span><small>'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')'+(it.time?' · '+esc(it.time):'')+'</small></div>'+
-  '<h3>'+esc(it.title)+'</h3>'+(it.place?'<p class="cdPlace">'+esc(it.place)+'</p>':'')+'<p class="cdNote">'+esc(what)+'</p>'+
-  (it.kind==='plan'&&it.row&&DatePromise.isDate(it.row.item)&&it.day>=planToday()?'<div class="cdBtns"><button type="button" class="cdGo" data-calpm>데이트 코스 보기</button></div>':'')+'<div class="cdBtns"><button type="button" class="cdGo" data-calgo>원본 보기 ›</button><button type="button" class="cdX" data-calclose>닫기</button></div>';
+  '<h3>'+esc(it.title)+'</h3>'+(it.place?'<p class="cdPlace">'+esc(it.place)+'</p>':'')+(it.kind==='plan'&&!it.mine?'<p class="cdNote">상대가 넣은 일정이에요.</p>':'')+
+  act+'<div class="cdBtns">'+'<button type="button" class="'+(act?'cdX':'cdGo')+'" data-calgo>'+go+'</button><button type="button" class="cdX" data-calclose>닫기</button></div>';
  d.showModal()
 }
 function calGo(it){
@@ -3749,7 +3744,7 @@ function myMine(){
 const myLoves=()=>[['찜한 곳',plLoves().length,'data-ploves'],['찜한 집',favCount(),'data-my="apt:fav"']];
 // 저장 탭에서 찜한 것을 바로 보인다. 가게 셋, 집 셋까지이고 누르면 그 목록이나 집이 열린다.
 function myLoveList(){
- const P=plLoves().slice(0,3).map(x=>'<button type="button" data-ploves><b>'+esc(x.q)+'</b><small>'+esc(DCK[x.c])+'</small></button>'),H=pickedIds().map(id=>APT.find(a=>a.id===id)).filter(Boolean).slice(0,3).map(a=>'<button type="button" data-fdeal="'+esc(a.id)+'" data-fsize="'+Number(a.ar)+'"><b>'+esc(a.n)+'</b><small>'+esc(rgT(a))+'</small></button>');
+ const P=plLoves().slice(0,3).map(x=>'<button type="button" data-plvgo="'+esc(x.id)+'"><b>'+esc(x.q)+'</b><small>'+esc(DCK[x.c])+'</small></button>'),H=pickedIds().map(id=>APT.find(a=>a.id===id)).filter(Boolean).slice(0,3).map(a=>'<button type="button" data-fdeal="'+esc(a.id)+'" data-fsize="'+Number(a.ar)+'"><b>'+esc(a.n)+'</b><small>'+esc(rgT(a))+'</small></button>');
  return myLoves().map(([t,v,a],i)=>v?'<h3 class="myLoveH"><button type="button" '+a+'>'+t+' <b>'+v.toLocaleString()+'</b></button></h3><div class="myLoveL">'+(i?H:P).join('')+'</div>':'').join('')
 }
 // 지난번 수를 먼저 보여 화면이 흔들리지 않게 하고, 새 수가 다르면 그때만 다시 그린다.
@@ -5359,7 +5354,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.950';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.951';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15172,7 +15167,7 @@ function plActs(x,ph){
  const go=x.lat!=null?'https://map.kakao.com/link/to/'+encodeURIComponent(String(x.name||'장소').replace(/[,/]/g,' ').slice(0,60))+','+x.lat+','+x.lng:'';
  return ((x.addr||x.phone)&&(!window.ShopRate||x.point||nearPlain(x))?'<p class="plAd">'+esc([x.name==='찍은 자리'?'':x.addr,x.phone].filter(Boolean).join(' · '))+'</p>':'')+
   // 한눈에 다 보이게 그림 단추로 나란히 둔다. 옆으로 밀어야 보이는 단추는 없다.
-  '<div class="plAc">'+(go?'<button type="button" data-rhroute="'+esc(x.id)+'" data-openway="'+esc(JSON.stringify([String(x.name||'').slice(0,60),[+x.lat,+x.lng]]))+'">'+PLI('way')+'길찾기</button>':'')+(ph?'<a href="tel:'+esc(ph)+'">'+PLI('tel')+'전화</a>':'')+(x.no?'':'<button type="button" data-pladd="'+esc(x.id)+'">'+PLI('add')+'코스 담기</button>')+'<button type="button" data-rhnrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button><button type="button" data-dshare="'+esc(x.id)+'">'+PLI('send')+'보내기</button></div>'
+  '<div class="plAc">'+(go?'<button type="button" data-rhroute="'+esc(x.id)+'" data-openway="'+esc(JSON.stringify([String(x.name||'').slice(0,60),[+x.lat,+x.lng]]))+'">'+PLI('way')+'길찾기</button>':'')+(ph?'<a href="tel:'+esc(ph)+'">'+PLI('tel')+'전화</a>':'')+(x.no?'':'<button type="button" data-pladd="'+esc(x.id)+'">'+PLI('add')+'코스에 넣기</button>')+'<button type="button" data-rhnrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button><button type="button" data-dshare="'+esc(x.id)+'">'+PLI('send')+'보내기</button></div>'
 }
 const PLI=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+{way:'M20 4 4 10.5l6.5 3L13.5 20 20 4Z',tel:'M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 5 5.5 1.5 1.5 0 0 1 6.5 4Z',add:'M5 6h9M5 12h6M5 18h6M17 12v7M13.5 15.5h7',pen:'M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4',send:'M12 15V4M8 7.5 12 4l4 3.5M5 13v6h14v-6'}[k]+'"/></svg>';
 function rhNearDetail(x){
@@ -17245,9 +17240,11 @@ const dcCat=x=>['food','cafe','stay','etc'].includes(x.group)?x.group:'date';
 const dcOrdName=r=>r.map(s=>(s.tm?dTm(s.tm)+' ':'')+DCK[s.c]).join(' · ');
 // 코스 수정 목록의 작은 사진. 우리 사진이 먼저이고, 없으면 관광공사 사진, 그것도 없으면 갈래 그림.
 const dEdPic=k=>{const m=dMine(k.x),p=!m&&k.x.lat!=null&&window.DateMedia?.match(k.x,DPK.pics?.[k.c]);return '<span class="dEdI'+(m||p?'':' no')+'" aria-hidden="true">'+(m?dShot(m):p?DateMedia.photo(p):esc((DCK[k.c]||'장소').slice(0,3)))+'</span>'};
+// 화면에 보이는 코스를 고칠 수 있는 차례로 옮긴다. 추천 코스도 보이던 시각까지 그대로다.
+const dcStops=C=>{const t=C[0]?.b&&dTally(C);return C.map(({c,x,tm,s},i)=>{const v=t?.ok?DateBudget.clock(t.stops[i].at):tm;return {...(s||{c,id:x.id}),...(v?{tm:v}:{})}})};
 function dcEdit(){
  // 예산 코스는 화면에 보이던(실제 길로 다시 센) 시각을 그대로 옮긴다.
- const C0=dCourse(),t0=C0[0]?.b&&dTally(C0),first=C0.map(({c,x,tm,s},i)=>{const v=t0?.ok?DateBudget.clock(t0.stops[i].at):tm;return {...(s||{c,id:x.id}),...(v?{tm:v}:{})}});
+ const C0=dCourse(),first=dcStops(C0);
  const lost=dcMine()?DCO.s.filter(s=>s.id&&!s.n&&!dcFind(s.id)):[];
  let S=first.map(s=>({...s})),open=-1,more=false;
  const was=JSON.stringify(S),d=document.createElement('dialog');d.className='dEd';d.setAttribute('aria-label','코스 수정');
@@ -17383,8 +17380,11 @@ async function cpMap(c){
 function plAdd(x){
  const key=dcAreaKey(),all=store.get('hc-dcourse',null)||{},S=dcClean(all[key]),s=plStop(x);
  if(S.some(y=>plSame(y,s))){toast('이미 코스에 있어요');return}
- S.push(s);all[key]=S;store.set('hc-dcourse',all);if(s.id)(DPK.found=DPK.found||[]).push(x);DCO.key='';DCO.auto=false;if(DPK.status==='ok')dcLoad();
- toast('코스에 담았어요 · '+S.length+'곳',['코스 보기','data-plgo'])
+// 아직 내 코스가 없으면 추천 코스에서 이어 간다. 같은 종류 한 곳(찜했거나 다녀온 곳은 빼고)과 바꾸고, 없으면 끝에 더한다. 안 그러면 여섯 곳짜리 코스가 한 곳으로 줄어든다.
+ let was='';if(!S.length){const C=dCourse();if(C.some(k=>k.x.id&&k.x.id===x.id)){toast('이미 코스에 있어요',['코스 보기','data-plgo']);return}
+  S.push(...dcStops(C).map(({tm,...k})=>k));const i=C.findIndex(k=>k.c===s.c&&k.x.id&&!plLovedAt(k.x)&&!rhNearVisited(k.x));if(i>=0){was=C[i].x.name;S[i]=s}else S.push(s)}else S.push(s);
+ all[key]=S;store.set('hc-dcourse',all);if(s.id)(DPK.found=DPK.found||[]).push(x);DCO.key='';DCO.auto=false;if(DPK.status==='ok')dcLoad();
+ toast(was?was+' 대신 코스에 넣었어요':'코스에 넣었어요 · '+S.length+'곳',['코스 보기','data-plgo'])
 }
 // ── 가게 찜 ── 집 찜과 같은 자리(marks)에 'pl-' 번호로 둔다. 연결하면 두 사람 것이 함께 보인다.
 // 코스와 똑같이 번호와 찾은 말만 남기고, 주소와 전화는 볼 때 다시 찾아 이 화면에만 쓴다.
@@ -17709,7 +17709,7 @@ document.addEventListener('click',async e=>{
  if(D.pladd){const x=(RHNEAR.items||[]).find(y=>y.id===D.pladd);if(x)plAdd(x);return}
  if(D.pltour){const p=plTourOf(D.pltour);if(!p)return;const x=plOfTour(p);if(rhNearOn()&&!plCourseOn())plShow(x);else{plOnly([x],{name:p.name});setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)}return}
  if(D.plrec){rhDetailOpen(D.plrec);return}
- if('plgo' in D){document.querySelector('.toast')?.classList.remove('on');UHOU=false;document.querySelector('.bnav [data-tab="apt"]')?.click();scrollTo(0,0);return}
+ if('plgo' in D){document.querySelector('.toast')?.classList.remove('on');UHOU=false;store.set('hc-dview','date');RKK='';RKO='';document.querySelector('.bnav [data-tab="apt"]')?.click();scrollTo(0,0);return}
  if('plend' in D){plCourseOff();return}
  if(D.cpmap){const c=rhRec(D.cpmap)||OPENV?.S.list.concat(OPENV.S.fol).find(p=>p.id===D.cpmap);if(c){b.disabled=true;await cpMap(c);b.disabled=false}return}
  if(D.dcmap!=null){mapCourse(dCourse(),D.dcmap===''?null:+D.dcmap,(dHere().src==='geo'?'내 주변':dHere().name)+' 코스');return}
@@ -18344,11 +18344,34 @@ async function pmSave(b){
  b.disabled=false;if(!ok){toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');return}
  dMeetSet(item.time,item.day,{p:id,k:pmSig(item)});toast(old?'캘린더의 약속을 바꿨어요':'캘린더에 저장했어요');dPaint()
 }
+// 약속과 기록을 잇는 한 줄. 다가온 약속이 있으면 그것을, 다녀왔는데 아직 남긴 것이 없으면 기록을 권한다. 지난 이레만 보고, 그날 남긴 기록이 있거나 닫았으면 다시 묻지 않는다.
+const wentRow=()=>{
+ if(!planReady||!me||!usCan())return null;const t=planToday(),n=new Date(Date.now()+9*36e5),now=n.getUTCHours()*60+n.getUTCMinutes(),no=store.get('hc-went',[]),lo=DatePromise.add(t,-7);
+ return planRows.filter(r=>window.hcCalendarMember?.(r.owner)&&DatePromise.isDate(r.item)&&r.item.day>=lo&&(r.item.day<t||r.item.day===t&&r.item.time&&DateBudget.hm(r.item.time)+120<now)&&!no.includes(r.id)&&!rhOf().some(c=>RH.kstDate(c.at)===r.item.day)).sort((a,b)=>b.item.day.localeCompare(a.item.day))[0]||null
+};
+const wentName=v=>DatePromise.parse(v.place).n.split(', ')[0]||v.title.replace(/\s*데이트$/,'')||'데이트';
+function goLine(cls){
+ const r=pmRow(),w=wentRow();
+ if(r&&DatePromise.gap(planToday(),r.item.day)<8)return '<button type="button" class="'+cls+'" data-pmuse><span>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</span><b>코스 보기</b></button>';
+ return w?'<div class="goW"><button type="button" class="'+cls+'" data-went="'+esc(w.id)+'"><span><i>'+esc((w.item.day===DatePromise.add(planToday(),-1)?'어제 ':'')+wentName(w.item))+'</i>&nbsp;어땠어요?</span><b>기록하기</b></button><button type="button" class="goX" data-wentx="'+esc(w.id)+'" aria-label="다시 묻지 않기">×</button></div>':''
+}
+// 약속에서 기록을 연다. 날짜와 장소를 채워 두고, 장소를 찾지 못하면 날짜만 채운다. 쓰던 기록이 있으면 건드리지 않는다.
+async function wentGo(id){
+ const r=planRows.find(r=>r.id===id);if(!r)return;if(!usCan()){toast('기록을 남기려면 로그인이 필요해요.');return}
+ const v=r.item,n=wentName(v),keep=usFull(usDraft()),b=document.createElement('button');let x=null;
+ if(!keep&&v.place)try{x=DatePromise.match(await dcSearch(n),{...DatePromise.parse(v.place),n})}catch{}
+ b.dataset.uhrec='food';b.hidden=true;document.body.append(b);b.click();b.remove();
+ if(keep){toast('쓰던 기록이 있어요. 저장한 뒤 다시 눌러 주세요.');return}
+ const d=usDraft();if(d.busy)return;if(x)plPut(d,x);d.date=v.day<planToday()?v.day:'';d.showDate=false;d.fd='food';d.touched=true;usDraw()
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-went],[data-wentx]');if(!b)return;
+ if(b.dataset.wentx){store.set('hc-went',[...store.get('hc-went',[]),b.dataset.wentx].slice(-60));dPaint();return}
+ if(CALOPEN)$('calDetDlg')?.close();wentGo(b.dataset.went)});
 const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+dBy()+(dbWon()/1e4).toLocaleString()+'만원':'',DatePromise.waySay(dWays()),dFoods().join('·')].filter(Boolean).join(' · ');
 // 맨 위의 한 줄. 약속이 없으면 정하게 하고, 달력에 다음 약속이 있으면 그것을 권한다.
 function dPmHTML(){
  if(dView()!=='date'||!window.DateBudget)return '';const m=dMeet(),w=dbWhen(),h=dHere(),s=dSpot(),sky=dSky(),r=pmRow(),L=pmLinked(),at=h.src==='area'?(s?.m?s.n:h.name):h.src==='geo'?'내 위치 근처':'';
- const next=r&&!pmSame(r)&&r.id!==m?.p?'<button type="button" class="pmN" data-pmuse><span><small>'+(r.item.day===planToday()?'오늘':'다음')+' 약속</small><b>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</b></span><em>이 약속으로 보기</em></button>':'';
+ const next=r&&!pmSame(r)&&r.id!==m?.p?'<button type="button" class="pmN" data-pmuse><span><small>'+(r.item.day===planToday()?'오늘':'다음')+' 약속</small><b>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</b></span><em>이 약속으로 보기</em></button>':r?'':goLine('pmN');
  return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):at?'언제 갈까요?':'언제, 어디서 만날까요?')+'</b>'+(at||m?'<strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong>':'')+'<small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start)+' 기준',at||dN()>1?dN()+'명':'',sky?.line].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':at?'정하기':'')+'</em></button>'+(at?'':'<button type="button" class="mwG pmGo" data-dset>코스 짜기</button>')+next
 }
 // 창 안: 날짜, 시각, 만날 곳은 바로 보이고 나머지는 접어 둔다. 적는 동안에는 칸을 다시 그리지 않는다.
@@ -18597,12 +18620,13 @@ function rkPanel(x){
  if(P&&!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+P.CSS;document.head.append(c)}
  PLSEEN.set(x.id,{...x,dist:0});plInfo(x);
  return '<div class="rkX" role="region" aria-label="'+esc(x.name)+' 정보"><div class="rkQ"></div>'+plShots(x)+(P?P.slot(x,8):'')+
-  '<button type="button" class="mwG" data-rkpm="'+esc(x.id)+'">약속 정하기</button>'+'<div class="plAc">'+(go?'<button type="button" data-droute="'+esc(x.id)+'">'+PLI('way')+'길찾기</button>':'')+(tel?'<a href="tel:'+esc(tel)+'">'+PLI('tel')+'전화</a>':'')+plHeart(x)+'<button type="button" data-rkrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button></div>'+
+  '<div class="rkGo"><button type="button" data-rkadd="'+esc(x.id)+'">코스에 넣기</button><button type="button" class="mwG" data-rkpm="'+esc(x.id)+'">약속 정하기</button></div>'+'<div class="plAc">'+(go?'<button type="button" data-droute="'+esc(x.id)+'">'+PLI('way')+'길찾기</button>':'')+(tel?'<a href="tel:'+esc(tel)+'">'+PLI('tel')+'전화</a>':'')+plHeart(x)+'<button type="button" data-rkrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button></div>'+
   srSlot(x,'info')+siSlot(x)+(/^\d/.test(x.id)?ofPlaceHTML(x.id):'')+
   '<button type="button" class="dAll" '+(x.tour?'data-pltour="'+esc(x.id)+'"':'data-dmap="'+esc(x.id)+'" data-c="'+esc(RKC)+'"')+'>지도에서 보기</button></div>'
 }
 const rkFind=id=>(rkSet().L||[]).find(x=>x.id===id);
 // 펼친 가게에서 날짜만 고르면 되는 약속을 연다. 가게 이름은 제목과 장소에 채워 둔다.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkadd]'),x=b&&rkFind(b.dataset.rkadd);if(x)plAdd(x)});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkpm]'),x=b&&rkFind(b.dataset.rkpm);if(x)openCalendar(null,null,false,{day:dbWhen().iso,time:dMeet()?.t||'',title:(x.name+' 데이트').slice(0,60),place:x.name.slice(0,90)},true)});
 // 순위를 다시 그린 뒤에도 펼쳐 둔 곳을 그대로 둔다.
 function rkPut(){
@@ -18731,7 +18755,7 @@ const fkSay=(h,K)=>{const S=K.map(k=>k.late?0:RKS.get(fkKey(h,k.id))?.ids?2:1);r
 // 맛집 첫 화면. 음식 종류와 가게 사진만 둔다. 나머지 기능은 오늘 데이트, 카페, 전체 순위 안에 그대로 있다.
 function fkMainHTML(){
  const h=dHere(),v=fkOf(h),P=fkPics(h),nm=fkPlace(h),K=v?.K||[],top=v?fkTop(v):[],rest=K.filter(k=>!top.includes(k));
- return '<section class="fkM" aria-label="'+esc(nm)+' 맛집">'+(soloOn()||window.hcGuest?.()?'<button type="button" class="fkTwo" data-mnu="cplm"><span>둘이 함께 쓰는 데이트 앱</span><b>같이 쓰기</b></button>':'')+'<div class="fkH"><h2><em>'+esc(nm)+'</em> 맛집</h2><button type="button" data-darea>지역 바꾸기</button></div>'+(v?.st==='ok'?'<p class="fkSay">'+fkSay(h,top)+'</p>':'')+
+ return '<section class="fkM" aria-label="'+esc(nm)+' 맛집">'+(goLine('fkTwo')||(soloOn()||window.hcGuest?.()?'<button type="button" class="fkTwo" data-mnu="cplm"><span>둘이 함께 쓰는 데이트 앱</span><b>같이 쓰기</b></button>':''))+'<div class="fkH"><h2><em>'+esc(nm)+'</em> 맛집</h2><button type="button" data-darea>지역 바꾸기</button></div>'+(v?.st==='ok'?'<p class="fkSay">'+fkSay(h,top)+'</p>':'')+
   (v?.st!=='ok'?'<div class="fkW" role="status" aria-label="음식 종류를 모으는 중">'+'<i></i><i></i><i></i>'.repeat(2)+'</div>':
    top.map(k=>'<section class="fkS" data-fks="'+k.id+'"><h3><button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+FKNEXT+'</button></h3><ul>'+fkCards(h,k,P)+'</ul></section>').join('')+
    '<div class="fkO" role="group" aria-label="다른 음식">'+rest.map(k=>'<button type="button" data-fk="'+k.id+'">'+esc(fkName(k.id))+'</button>').join('')+'<button type="button" data-fk="all">맛집 전체 순위</button></div>'+msRow()+
