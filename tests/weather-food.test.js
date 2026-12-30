@@ -3,8 +3,8 @@ const ms = s => Date.parse(s + ':00+09:00'), now = ms('2026-12-27T20:30'), LL = 
 const doc = v => ({ at: '2026-12-27T20:00:00+09:00', hours: ['2026122721', '2026122800', '2026122812'], cells: { '150_508': v } });
 test('가까운 때와 칸의 예보를 고르고, 없으면 비운다', () => {
   const D = doc([[-2, 4, 3, 70], null, [9, 1, 0, 0]]), w = W.at(D, LL, 0, now);
-  A.equal(w.line, '눈 -2도'); A.equal(w.day, '눈 오는 날'); A.equal(w.hour, 21);
-  A.equal(W.at(D, LL, ms('2026-12-28T13:00'), now).line, '맑음 9도'); A.equal(W.at(D, LL, ms('2026-12-28T00:00'), now), null); A.equal(W.at(D, LL, ms('2026-12-28T18:00'), now), null);
+  A.equal(w.line, '눈 오고 -2도'); A.equal(w.day, '눈 오는 날'); A.equal(w.hour, 21);
+  A.equal(W.at(D, LL, ms('2026-12-28T13:00'), now).line, '맑고 9도'); A.equal(W.at(D, LL, ms('2026-12-28T00:00'), now), null); A.equal(W.at(D, LL, ms('2026-12-28T18:00'), now), null);
   A.equal(W.at(D, [37.76, 127.0374], 0, now).t, -2); A.equal(W.at(D, [35.1, 129], 0, now), null);
   A.equal(W.at(D, LL, 0, now + 30 * 3600000), null); for (const x of [null, {}, { hours: [] }]) A.equal(W.at(x, LL, 0, now), null); A.equal(W.at(D, null, 0, now), null);
 });

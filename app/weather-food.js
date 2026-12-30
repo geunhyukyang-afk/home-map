@@ -48,7 +48,7 @@
     }
     if (!hit) return null;
     const kind = kindOf(hit), D = kst(hourMs(doc.hours[i]));
-    return { t: hit[0], sky: skyOf(hit), pop: hit[3], wet: !!hit[2], kind, day: DAY[kind], hour: D.getUTCHours(), line: skyOf(hit) + ' ' + hit[0] + '도', credit: CREDIT };
+    return { t: hit[0], sky: skyOf(hit), pop: hit[3], wet: !!hit[2], kind, day: DAY[kind], hour: D.getUTCHours(), line: (s => ({ '맑음': '맑고', '구름 많음': '구름 많고', '흐림': '흐리고' })[s] || s + ' 오고')(skyOf(hit)) + ' ' + hit[0] + '도', credit: CREDIT };
   }
 
   // 그날의 음식 n가지. 같은 날씨가 이어져도 날마다 차례가 바뀐다.

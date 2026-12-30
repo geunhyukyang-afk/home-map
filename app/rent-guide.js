@@ -558,7 +558,7 @@ async function search(){
  const jump=(n,at,t)=>n&&at?'<button type="button" class="toLease" data-tolease="'+at+'">이 밖에 '+t+' '+cnt(n)+' ›</button>':'';
  if(!open.length&&cheapN)say('값이 너무 낮아 확인할 단지 '+cnt(cheapN),'예산에 드는 다른 계약은 없었어요.');
  else if(!open.length)say('입주 자격을 확인해야 하는 단지 '+cnt(lease),'예산 내로 계약됐지만 누구나 들어갈 수 있는 곳은 아닐 수 있어요.');
- else say('이 예산으로 최근 계약된 집 '+open.length.toLocaleString(),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
+ else say('이 예산으로 계약된 곳 '+open.length.toLocaleString(),(risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':''));
  out.querySelector('.say').insertAdjacentHTML('beforeend',jump(cheapN,open.length,'값이 너무 낮아 확인할')+jump(lease,open.length+cheapN,'입주 자격을 확인할'));
  if(L.length>1)out.querySelector('.say').insertAdjacentHTML('beforeend','<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>');
  // 목록이 먼저 보이게, 덧붙는 말과 뒤쪽으로 가는 단추는 목록 아래에 둔다. 조심할 집의 붉은 글은 그 집 줄에 그대로 있다.
@@ -939,7 +939,7 @@ function draw(keep){
 let wait;
 function build(){
  dlg=document.createElement('dialog');dlg.className='rentPage';dlg.setAttribute('aria-labelledby','rentTitle');
- dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','집 찾기'],['fav','찜'],['look','집 상태 확인'],['terms','계약서 문구']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
+ dlg.innerHTML=`<header><div class="top"><button type="button" data-shut aria-label="뒤로">${window.homeIcon?.('back')||'‹'}</button><h2 id="rentTitle">전세와 월세 구하기</h2></div><div class="seg" role="group" aria-label="할 일">${[['find','시세 찾기'],['fav','찜'],['look','집 상태 확인'],['terms','계약서 문구']].map(([k,t])=>`<button type="button" data-rtab="${k}">${t}</button>`).join('')}</div></header><div class="in body"></div><p class="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>`;
  dlg.addEventListener('click',click);
  dlg.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
@@ -1065,7 +1065,7 @@ async function autoTop(){
 }
 window.X_rentHome=k=>{
  const t=stored().top?.[k];if(k==='jeon'&&!t)setTimeout(()=>autoTop().catch(()=>{}),50);if(!t?.L?.length||!t.q)return ''; // q: 임대주택일 수 있는 곳을 뺀 뒤에 담은 결과
- return '<section class="rentTop"><h2>예산 내로 계약된 '+KIND[k]+'</h2><p>'+t.t+'</p>'+t.L.map((h,i)=>'<button type="button" '+(h.ref?'data-rentone="'+k+':'+i+'"':'data-rentgo="find" data-rentkind="'+k+'"')+'><span><b>'+esc(title(h.name))+'</b><small>'+esc((h.name?.[0]||'')+' · 전용 '+sqm(h.ar)+'\u00a0· '+day4(h.last[0])+'\u00a0계약')+'</small></span><strong>'+(k==='wol'?won(h.last[2])+'<br>월세 '+won(h.last[3]):won(h.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="find" data-rentkind="'+k+'">'+(t.n>3?t.n.toLocaleString()+'곳 모두 보기':'자세히 보기')+'</button><p>국토교통부 신고 계약 · '+day4(t.upd)+' 기준</p></section>'
+ return '<section class="rentTop"><h2>예산에 맞는 '+KIND[k]+' 시세</h2><p>'+t.t+'</p>'+t.L.map((h,i)=>'<button type="button" '+(h.ref?'data-rentone="'+k+':'+i+'"':'data-rentgo="find" data-rentkind="'+k+'"')+'><span><b>'+esc(title(h.name))+'</b><small>'+esc((h.name?.[0]||'')+' · 전용 '+sqm(h.ar)+'\u00a0· '+day4(h.last[0])+'\u00a0계약')+'</small></span><strong>'+(k==='wol'?won(h.last[2])+'<br>월세 '+won(h.last[3]):won(h.last[2]))+'</strong></button>').join('')+'<button type="button" class="all" data-rentgo="find" data-rentkind="'+k+'">'+(t.n>3?t.n.toLocaleString()+'곳 모두 보기':'자세히 보기')+'</button><p>국토교통부 신고 계약 · '+day4(t.upd)+' 기준</p></section>'
 };
 // 위 목록이 보일 때 작은 지도에 찍을 곳과 지도 위 동네 이름. 목록과 같은 단지, 같은 값이다.
 window.X_rentTop=k=>{
@@ -1082,7 +1082,7 @@ const hotList=(k,t,at,n)=>{const wol=k==='wol',day=s=>s.split('.').slice(1).map(
 const hotNone='이 지역에는 최근 새로 신고된 계약이 없어요.',hotSrc=d=>'<small class="hsSrc">이미 계약된 값 · 갱신 뺀 새 계약 · 국토교통부 '+day4(d.upd)+'</small>';
 const hotBody=k=>{
  const d=hotData(HOT.t),base=hotData('apt')||d,at=base?.d[HOT.at]?HOT.at:'전국',L=hotRows(k,HOT.t,at);
- return '<div class="rankTop"><h2>최근 계약된 '+KIND[k]+'</h2><label><span class="srOnly">지역</span><select data-renthot-at>'+Object.keys(base.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===at?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+ return '<div class="rankTop"><h2>최근 '+KIND[k]+' 시세</h2><label><span class="srOnly">지역</span><select data-renthot-at>'+Object.keys(base.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===at?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
   '<div class="hotSeg" role="group" aria-label="집 종류">'+Object.entries(TYPE).map(([t,[n]])=>'<button type="button" data-renthot-t="'+t+'" aria-pressed="'+(t===HOT.t)+'">'+n+'</button>').join('')+'</div>'+
   (!d?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':hotSrc(d)+(L.length?hotList(k,HOT.t,at,HOT.all?12:4):'<p class="nt">'+hotNone+'</p>')+
   (L.length>4&&!HOT.all?'<button type="button" class="hsAll" data-renthot-all>'+KIND[k]+' 계약 더 보기</button>':''))
@@ -1114,7 +1114,7 @@ window.X_rentType=()=>TYPE[HOT.t][0];
 window.X_rentFind=(k,sd,t)=>{
  if(!KIND[k]||!TYPE[t])return '';hotLoad(t,()=>window.X_finderHot?.());const d=hotData(t);if(!d)return '';
  const at=d.d[sd]?sd:'전국',L=hotRows(k,t,at);
- return '<section class="rankBox homeSale rentFindHot"><h3>'+(at==='전국'?'':esc(at)+'에서 ')+'최근 계약된 '+TYPE[t][0]+' '+KIND[k]+'</h3>'+hotSrc(d)+(L.length?hotList(k,t,at,12):'<p class="nt">'+hotNone+'</p>')+'</section>'
+ return '<section class="rankBox homeSale rentFindHot"><h3>'+(at==='전국'?'':esc(at)+'에서 ')+'최근 '+TYPE[t][0]+' '+KIND[k]+' 시세</h3>'+hotSrc(d)+(L.length?hotList(k,t,at,12):'<p class="nt">'+hotNone+'</p>')+'</section>'
 };
 document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=HOT.from=s.value;HOT.all=0;window.X_estSet?.(s.value);hotDrawAll();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{
