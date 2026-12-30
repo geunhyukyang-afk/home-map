@@ -249,7 +249,7 @@
         const wait = k === 'dinner' ? Math.max(0, t - come - room(s.L, o)) : 0;
         out.push({ L: [...s.L, { k, c, x: p, at: t, end, stay, hop: h, cost, open, ask, slack: t - come }], used: [...s.used, p.id], now: end, at: p, m, fed: c === 'food' ? t : s.fed,
           purse: c === 'date' ? s.purse - fee(p) : cost && Number.isFinite(cap) ? s.purse + cap - B.mid(cost) / n : s.purse,
-          v: s.v + v - cost0 - (same ? 13 + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
+          v: s.v + v - cost0 - (same ? (c === 'food' ? 40 : 13) + (c === 'food' && !p.love ? taste1(T, String(p.cat || '') + ' ' + p.name) * 14 : 0) : 0) - (cost ? B.mid(cost) > cap * n ? 8 : c === 'food' && B.thin(cost, cap * n) ? 5 : 0 : k === 'dinner' && S.left ? 0 : c === 'date' ? 0 : small ? 9 : 4) + (open ? 4 : 0) - wait * .35 - (pen(m) - pen(s.m)) - back(s.L, p) + (k === 'main' ? 30 : 0) + (sea && t <= o.sun - 5 && end >= o.sun ? 16 : 0) });
         }
       }
       return out;

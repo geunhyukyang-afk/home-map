@@ -50,7 +50,8 @@
   const CUP = { k: 'cup', lo: 15300, hi: 27500, say: '음료 둘+디저트' }, TOGO = { k: 'togo', lo: 7300, hi: 12100, say: '음료 둘+디저트' };
   // 놀 곳: 둘이 드는 값(위 thorkit, 2026년 5월)
   // 서울스카이 어른 29,000~31,000원(https://www.ktriptips.com/kor/tourspot/2492348, 2026-12-18), 아쿠아리움 온라인 27,000원 ~ 정가 35,000원(코엑스, https://kr.trip.com/blog/coex-aquarium-guide/)
-  const PLAY = [{ k: 'sky', re: /서울스카이/, lo: 58000, hi: 62000, say: '입장권 2장' }, { k: 'aqua', re: /아쿠아리움|아쿠아플라넷/, lo: 54000, hi: 70000, say: '입장권 2장' }, { k: 'movie', re: /영화관|시네마|CGV|메가박스|롯데시네마/i, lo: 30000, hi: 30000, say: '영화표 2장' }, { k: 'room', re: /방탈출/, lo: 44000, hi: 60000, say: '한 번' }, { k: 'board', re: /보드게임|보드카페/, lo: 20000, hi: 30000, say: '2인' }, { k: 'make', re: /공방|원데이/, lo: 60000, hi: 120000, say: '2인 체험' }];
+  // 남산케이블카 어른 왕복 15,000원(2026-08-26 기준, https://www.kgosu.com/2026/07/blog-post_276.html 와 stronghealthboy.com 두 곳이 같음)
+  const PLAY = [{ k: 'cable', re: /남산\s?케이블카/, lo: 30000, hi: 30000, say: '왕복 2장' }, { k: 'sky', re: /서울스카이/, lo: 58000, hi: 62000, say: '입장권 2장' }, { k: 'aqua', re: /아쿠아리움|아쿠아플라넷/, lo: 54000, hi: 70000, say: '입장권 2장' }, { k: 'movie', re: /영화관|시네마|CGV|메가박스|롯데시네마/i, lo: 30000, hi: 30000, say: '영화표 2장' }, { k: 'room', re: /방탈출/, lo: 44000, hi: 60000, say: '한 번' }, { k: 'board', re: /보드게임|보드카페/, lo: 20000, hi: 30000, say: '2인' }, { k: 'make', re: /공방|원데이/, lo: 60000, hi: 120000, say: '2인 체험' }];
   const BITE = /간식|제과|베이커리|떡,한과|도시락|샌드위치|토스트|아이스크림|도넛|푸드코트/; // 끼니로 치지 않아 한 끼 값을 붙이지 않는다
   const setOf = p => { const c = String(p.cat || ''), n = String(p.name || ''), last = c.split('>').pop(), hit = t => SETS.find(s => s.re.test(t) && !(s.not && s.not.test(t))); return hit(last) || hit(c) || hit(n) || null; };
   const CHEAP = /메가MGC|메가커피|컴포즈|빽다방|더벤티|바나프레소|매머드|테이크아웃/i;
@@ -112,7 +113,8 @@
   const endOf = (o, month) => o.always ? 1440 : o.m ? (o.m[(month || 0) - 1] || [0, 1440])[1] : o.h ? Math.max(...o.h.map(h => h[1])) : 1440;
 
   // 누구나 지나다니는 길과 거리, 나라의 도시공원 자료에 있는 공원은 입장료가 없다. 받는 곳이 있는 숲길과 가로수길 명소는 뺀다.
-  const OPENWAY = /(한옥마을|호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
+  // 낙산공원 입장료 없음: https://www.ktriptips.com/kor/tourspot/129501 (한국관광공사 자료, 2026-03-12)
+  const OPENWAY = /(한옥마을|낙산공원|호수|호수공원|한강공원|거리|골목|골목길|로데오|광장|시장|둘레길|산책로|가로수길|[가-힣]{2}천|[가-힣]길)$/, PAYWAY = /메타|숲길|수목|스카이|모노레일|민속|테마/;
   const openWay = p => p.park === 1 || p.pub === 1 || OPENWAY.test(String(p.name || '').replace(/\s*[\[(].*$/, '').trim()) && !PAYWAY.test(p.name) && !/음식점|카페/.test(p.cat || '');
   // 장소 하나의 값(사람 수만큼). 확인한 값이 없으면 null.
   function known(p, n, day) {
