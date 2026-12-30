@@ -150,7 +150,7 @@ test('★ 내 기록 화면: 큰 사진으로 보기와 모아 보기', () => {
   A.ok(html.includes('.rhRings{display:flex;gap:12px;'));
   A.ok(html.includes('.rhFdImg{width:100%;aspect-ratio:1/1;'));
   // 빈 화면·배지 줄·팝업 없음: 기록이 없으면 담백한 한 줄만
-  A.ok(html.includes("if(!all.length)out+=rhFirstHTML();") && html.includes('<b>아직 기록이 없어요</b>'));
+  A.ok(html.includes("if(!all.length)out+=rhFirstHTML()+game;") && html.includes('<b>첫 데이트를 남겨 보세요</b>') && html.includes('data-rhseg="dates">기념일'));
   A.equal(html.includes('rhEmptyCard'), false, '인위적인 빈 안내 카드 없음');
   A.equal(html.includes('class="rhBadgeStrip"'), false, '내 기록 배지 Lv 줄은 접었다');
   A.equal(html.includes('rhEmptyGuide'), false, '빈 안내 카드 없음');

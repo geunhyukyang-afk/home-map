@@ -26,7 +26,7 @@ test('마이에는 최근 사진 두 줄만 두고, 나머지는 단추로 모�
   const C=Array.from({length:40},(_,i)=>({id:'r'+i,p:i%2?['a','b']:['a']})),mk=L=>new Function('rhOf','RH','esc','rhTitle','dShot','FPI',cut('const myPicRows=','// 위에는 늘 세 자리를')+'return myMine()')(()=>L,{picsOf:c=>c.p},x=>x,c=>c.id,()=>'',{plus:''});
   const n=h=>(h.match(/data-rhopen/g)||[]).length,a=mk(C);A.equal(n(a),6);A.ok(a.includes('data-mypics')&&a.includes('사진 60장 모두 보기'));
   const few=mk(C.slice(0,9));A.equal(n(few),9);A.ok(!few.includes('data-mypics'));A.ok(mk([...C.slice(0,9),{id:'x',p:[]}]).includes('기록 모두 보기'));
-  A.ok(mk([]).includes('아직 사진이 없어요')&&!mk([]).includes('<button'));A.ok(mk([{id:'x',p:[]}]).includes('사진과 함께 기록'));
+  A.equal((mk([]).match(/data-uhrec aria-label="사진 올리기"/g)||[]).length,6,'처음 온 사람에게는 사진이 들어갈 자리를 보인다');A.ok(mk([{id:'x',p:[]}]).includes('사진과 함께 기록'));
   A.ok(!s.includes('data-mymore'),'내려갈수록 끝없이 이어 붙이지 않는다');
 });
 test('사진 모두 보기는 달마다 묶고, 연월과 맨 위로 바로 간다',()=>{

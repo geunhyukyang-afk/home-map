@@ -11,7 +11,7 @@ test('게임 줄과 다녀온 곳 줄은 두 번째 글 아래에 한 번만 두
     return vm.runInNewContext(cut('function rhTimelineBody(){','// v105.583')+';rhTimelineBody()',x)};
   const a={id:'가',p:['1']},b={id:'나'},c={id:'다'};
   A.match(go([a,b,c]),/^\[달\]<div class="fpList"><article>가<\/article><article>나<\/article><div class="bigLow">\[게임\]<\/div><article>다/);A.match(go([a]),/가<\/article><div class="bigLow">\[게임\]/);
-  A.equal(go([a,b,c],{only:[1,2,3]}).split('[곳]').length,2);A.ok(go([a],{ty:'eat'}).includes('[거르기]'));A.ok(go([])  .startsWith('[달][게임]'));
+  A.equal(go([a,b,c],{only:[1,2,3]}).split('[곳]').length,2);A.ok(go([a],{ty:'eat'}).includes('[거르기]'));A.equal(go([]),'[달]<div class="fpList"></div>[처음][게임]');
 });
 test('달마다 가장 최근 사진 한 장이 표지다. 고른 달은 다시 누르면 풀리고, 날짜를 모르거나 사진이 없는 기록은 표지가 되지 않는다',()=>{
   const row=(D,ym='')=>vm.runInNewContext(cut('let MOC=null;','// 하트를 누르거나 다른 화면에')+';rhMonthRow(D[0])',{D,RHYM:ym,rhOf:()=>D,RH:{undated:c=>!c.at,picsOf:c=>c.p||[],kstDate:x=>x},planToday:()=>'2026-12-30',dShot:c=>c.id,ymName:k=>k,FPI:{more:''},document:{querySelector:()=>null},queueMicrotask:()=>{}});
