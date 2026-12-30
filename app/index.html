@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
-<meta name="hc-release" content="v105.962.a7531f62e102">
+<meta name="hc-release" content="v105.963.2a47313d8c6e">
 <script>window.__HCPRIV={};for(const s of ['priv/core.js','priv/budget.js','priv/finder.js','priv/watch.js','priv/home.js','priv/notice.js','priv/kmap.js','priv/boot.js'])window.__HCPRIV[s]=document.head.appendChild(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:s}));</script>
 <script>
 // 다른 사이트가 이 화면을 자기 화면 안에 넣고 누름을 가로채지 못하게 한다(운영 주소에서만).
@@ -1998,7 +1998,7 @@ new MutationObserver(mark).observe(D.documentElement,{childList:true,subtree:tru
   if(location.search||location.hash||L.getItem('hc-first'))return;
   const acc=L.getItem('hc-account'),mem=!!L.getItem('izip-member');if(mem?!acc||!L.getItem('hc-space'):acc&&acc!=='guest')return;
   const T=J('hc-tabs',[]),back=!sessionStorage.getItem('izip-on')&&Date.now()-(+L.getItem('izip-left')||Date.now())>1800000;
-  if(back?Array.isArray(T)&&['map','feed','home'].some(k=>T.filter(x=>x===k).length>5):J('hc-tab','apt')!=='apt'||J('hc-avw','list')!=='list'||J('hc-uhou',0))return;
+  if(back?Array.isArray(T)&&['map','feed','home'].some(k=>T.filter(x=>x===k).length>5):!(J('hc-tab','apt')==='us'&&!sessionStorage.getItem('izip-on'))&&(J('hc-tab','apt')!=='apt'||J('hc-avw','list')!=='list'||J('hc-uhou',0)))return;
   // 다시 여는 사람이면 데이트 화면이 쓸 우리 자료를 앱 코드가 준비되는 동안 함께 받는다. 처음 여는 사람은 앱 파일부터 받는다.
   if(navigator.serviceWorker?.controller){const G=(u,o)=>fetch(u,o).then(r=>r.ok&&!r.redirected?r:null).catch(()=>null);window.hcPre={'nat/index.json':G('nat/index.json',{cache:'no-cache'}),'nat/offi.json':G('nat/offi.json',{cache:'no-cache'})};for(const u of ['course','date-towns','cost/play','cost/good/index','park/index','show/index','tour/index'])G('facts/'+u+'.json');window.hcPreMap=1}
   if(acc){shell();face()}else setTimeout(()=>{if(!S.isConnected||S.classList.contains('go'))return;shell();const M=document.querySelector('meta[name=theme-color]');if(M)M.content='#FFFFFF'},700)

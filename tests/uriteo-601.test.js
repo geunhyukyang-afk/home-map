@@ -159,7 +159,7 @@ test('7. 공개 후기 한 줄 메타 + 데이트 홈 3덩어리 · 거짓 인�
   const a = home.indexOf('class="uhHead"'), d = home.indexOf('data-uhrec'), c = home.indexOf('id="dToday"'), r = home.indexOf('dRows()'), e = home.indexOf('id="dRails"');
   A.ok(a >= 0 && a < c && a < d && d < e && c < e && e < r, '동네 → 코스와 남기기 → 이어지는 줄 → 추억');
   A.ok(home.includes('data-darea') && home.includes('uhWhere'), '헤더의 동네 ▾');
-  A.ok(html.includes("dDayOf(mine)+esc(h.src==='geo'?'':h.name+' '))+'코스</h2>'"));
+  A.ok(html.includes("(dMeet()||h.src==='geo'?'':esc(h.name)+' ')+'하루 코스</h2>'"));
 });
 
 test('판 번호: 두 파일이 같다', () => {
