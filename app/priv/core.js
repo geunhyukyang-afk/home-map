@@ -5354,7 +5354,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.954';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.955';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -14787,7 +14787,7 @@ function rhMiniKakao(area,cv){
 }
 // ── v105.580 주변 탐색: 지도 중심 찾기 · 실제 카카오 로컬 카테고리 검색 ──
 // ── 기본 자리: 앱을 열면 내 위치를 비동기로 확인한다. 최근 좌표가 있으면 먼저 쓰고 뒤에 갱신한다. ──
-// 위치 권한이 거부·실패·미지원일 때만 두 직장 가운데 → 사는 곳 순으로 부드럽게 내려간다.
+// 위치 권한이 거부·실패·미지원일 때, 부동산 지도만 두 직장 가운데 → 사는 곳 순으로 내려간다.
 const GEO_KEY='hc-geoll';
 const GEOL={ll:null,at:0,st:'idle',ask:null};
 try{const v=JSON.parse(localStorage.getItem(GEO_KEY)||'null');if(v&&Array.isArray(v.ll)&&RH.inKorea(+v.ll[0],+v.ll[1])){GEOL.ll=[+v.ll[0],+v.ll[1]];GEOL.at=+v.at||0;GEOL.st='cached'}}catch{}
@@ -14802,7 +14802,7 @@ function geoAsk(){
  return GEOL.ask;
 }
 function geoArea(){try{if(!GEOL.ll||typeof NAT==='undefined'||!NAT||!NAT.d)return null;let best=null,m=1e12;for(const [sd,v] of Object.entries(NAT.d))for(const [sg,g] of Object.entries(v.sg||{})){const ll=[+g[2],+g[3]];if(!ridePoint(ll))continue;const d=crowKm(GEOL.ll,ll);if(d<m){m=d;best={sd,sg}}}return best&&m<=60?{...best,code:best.sg}:null}catch(e){return null}}
-// 기준 위치: ① 데이트에서 직접 고른 동네 ② 내 위치(기본) ③ 위치를 못 얻었을 때만 두 직장 가운데 → 사는 곳.
+// 기준 위치: ① 데이트에서 직접 고른 동네 ② 내 위치(마지막에 받은 것 포함). 둘 다 없으면 고르게 한다.
 function rhCenterSync(){
  try{
   const s=typeof dSpot==='function'?dSpot():null,w=s?null:typeof dWait==='function'?dWait():null;
@@ -14817,9 +14817,8 @@ function rhCenterSync(){
  try{
   if(typeof RHNEAR!=='undefined'&&RHNEAR&&RHNEAR.src==='geo'&&Array.isArray(RHNEAR.ll)&&RH.inKorea(+RHNEAR.ll[0],+RHNEAR.ll[1]))return {ll:RHNEAR.ll.slice(),src:'geo',name:RHNEAR.centerName||'내 위치'};
  }catch{}
- // 기본은 내 위치. 위치를 못 얻었을 때만 두 직장 가운데 → 사는 곳.
+ // 기본은 마지막에 받은 내 위치. 그것도 없으면 직장이나 사는 곳으로 짐작해 옮기지 않고, 동네를 고르게 한다.
  try{if(GEOL.ll&&RH.inKorea(GEOL.ll[0],GEOL.ll[1]))return {ll:GEOL.ll.slice(),src:'geo',name:'내 위치'}}catch{}
- try{const M=(typeof hMidInfo==='function')?hMidInfo():null;if(M&&M.ll&&ridePoint(M.ll))return {ll:M.ll.slice(),src:'area',name:M.kind==='mid'?'두 직장 가운데':(M.name||'사는 곳')}}catch{}
  return {ll:null,src:'none',name:''};
 }
 function rhCenterLabel(){
@@ -17950,9 +17949,9 @@ const dSpotOff=()=>store.set(DATE_SPOT_KEY,0);
 const dTown=s=>s&&s.n?DTOWNS.find(t=>t[0]===s.n&&t[1]===s.sd)||null:null;
 // 고른 동네는 고른 데까지만 적는다. 구를 골랐는데 동 이름을 붙이지 않는다.
 const dSpotLabel=s=>dTown(s)?.[0]||(s?.ll&&s.n)||(s&&typeof NAT!=='undefined'&&NAT?.d?.[s.sd]?.sg?.[s.sg]?.[0])||'';
-// 고른 곳이 없는 사람에게도 볼 것부터 보인다. 사람의 자리로 짐작하지 않고, 이름난 서울 동네를 날마다 하나씩 편다.
+// 고른 곳이 없는 사람에게도 볼 것부터 보인다. 사람의 자리로 짐작하지 않고, 이름난 서울 동네 하나를 편다. 날마다 바꾸면 동네가 저절로 바뀐 것으로 보여 하나로 둔다.
 // 첫 화면에서 이름을 눌러 둘러본 동네가 있으면 그곳이다. 둘러본 것은 켜져 있는 동안만 기억한다.
-let DTAB=-1;const DTAT=()=>DTAB>=0?DTAB:Math.floor((Date.parse(planToday())||0)/864e5)%4,dStart=()=>DTOWNS[DTAT()];
+let DTAB=-1;const DTAT=()=>DTAB>=0?DTAB:1,dStart=()=>DTOWNS[DTAT()];
 function dCenter(){const N=RHNEAR.only&&RHNEAR.back||RHNEAR,g=N.src==='geo'&&Array.isArray(N.ll)?{ll:N.ll,src:'geo',name:N.centerName||'내 위치'}:null,S=rhCenterSync(),c=S?.pick?S:g||S,start=()=>{const t=dStart();return {ll:t[3].slice(),src:'start',name:t[0]}};if(!c||!Array.isArray(c.ll)||!RH.inKorea(+c.ll[0],+c.ll[1]))return start();
  if(c.src==='area'){const s=dSpot();return {ll:c.ll,src:'area',name:(s&&dSpotLabel(s))||c.name||''}}
  if(c.src==='geo')return {ll:c.ll,src:'geo',name:c.name||'내 위치'};
@@ -17995,7 +17994,7 @@ async function dGuess(){
   dGo(ll.map(x=>(+x).toFixed(3))+'|'+planToday(),ll,v.a||'');dqAhead()}catch{if(!DPK.key)DPK.guess=0}
 }
 // 지난번 자리는 시군구와 동네 이름만 적는다. 좌표, 사는 곳, 직접 찍은 자리는 적지 않고 그때는 미리 찾지 않는다.
-function dPlace(){try{const s=dSpot();if(s)return s.ll&&!dTown(s)?0:{sd:s.sd,sg:s.sg,n:dTown(s)?s.n:'',a:dbArea()};const M=hMidInfo();return M?.kind==='mid'&&M.sg?{sd:M.sd,sg:M.sg,n:'',a:dbArea()}:0}catch{return 0}}
+function dPlace(){try{const s=dSpot();if(s)return s.ll&&!dTown(s)?0:{sd:s.sd,sg:s.sg,n:dTown(s)?s.n:'',a:dbArea()};return 0}catch{return 0}}
 // 찾은 가게를 오늘의 차례로. 다녀온 곳과 가고 싶지 않은 곳을 안 다음에 다시 부르면 그것까지 맞춘다.
 function dSort(by=DPK.all){for(const [k] of DCATS)DPK.by[k]=RH.dayPicks((by[k]||[]).filter(x=>!plNope(x)),planToday(),rhNearVisited);DPK.list=DCATS.flatMap(([k])=>DPK.by[k]);DCO.key='';dcLoad()}
 function dGo(key,ll,area){
@@ -18909,7 +18908,7 @@ function dAgain(){
 addEventListener('online',()=>{if(DPK.status==='error'||DPK.lost||Object.values(DTV).some(v=>v?.fail||v?.lost)||[...FKM.values()].some(v=>v.st==='fail'))dAgain()});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dretry]');if(b)dAgain()});
 // 동네를 고르기 전에는 지금 둘러보는 동네의 이름을 적는다. 이름을 누르면 다른 동네를 고른다.
-const dHeadAt=h=>h.src==='start'?dStart()[0]:h.src==='geo'?'내 주변':h.name;
+const dHeadAt=h=>h.src==='start'?'동네 고르기':h.src==='geo'?'내 주변':h.name;
 // 데이트와 부동산이 함께 쓰는 지도 위 한 줄: 동네 이름을 누르면 동네를 바꾼다.
 const mapHead=h=>'<div class="uhHead mapHd"><button type="button" class="uhWhere" '+h.go+' aria-haspopup="dialog" aria-label="'+esc(h.t)+', 동네 바꾸기"><b>'+esc(h.t)+'</b><i aria-hidden="true"></i></button></div>';
 const dHeadName=h=>'<b>'+esc(dHeadAt(h))+'</b><i aria-hidden="true"></i>';
