@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.920';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.921';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13864,11 +13864,11 @@ const rhDaysHTML=D=>'<div class="rhDays" role="group" aria-label="날짜 선택"
 const rhKwsHTML=D=>'<div class="rhKws" role="group" aria-label="키워드"><span>키워드</span>'+D.kws.map(k=>'<button type="button" data-rhkw="'+esc(k.name)+'" aria-pressed="'+(RHKW===k.name)+'">'+esc(k.name)+' <b>'+k.count+'</b></button>').join('')+'</div>';
 // 저장한 기록이 하나도 없을 때는 어디서 저장하는지 적는다.
 const rhNone=()=>'<p class="rhEmpty">'+(RHFOLD==='saved_'?'저장한 기록이 아직 없어요.<br>기록 오른쪽의 점 세 개를 눌러 저장해 주세요.':'조건에 맞는 기록이 없어요.')+'</p>';
-const rhFilterBarHTML=D=>RHFOLD||RHAREA||RHPIC||RHDATE||RHKW||D.q?'<div class="rhFilterBar">'+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
+const rhFilterBarHTML=D=>RHTY||RHFOLD||RHAREA||RHPIC||RHDATE||RHKW||D.q?'<div class="rhFilterBar">'+(RHTY?rhFilterChip(RHTYPECHIPS.find(([k])=>k===RHTY)?.[1]||'주제','ty'):'')+(RHFOLD?rhFilterChip((RHFOLD==='saved_'?'저장한 기록':'폴더 · '+esc(rhFolder(RHFOLD).name)),'fold'):'')+(RHAREA?rhFilterChip('동네 · '+esc(RHAREA),'area'):'')+(RHDATE?rhFilterChip(esc(rhMonthDay(RHDATE)),'day'):'')+(RHPIC?rhFilterChip('사진 있는 기록','pic'):'')+(RHKW?rhFilterChip('#'+esc(RHKW),'kw'):'')+(D.q?rhFilterChip('검색 · '+esc(RHQ.trim()),'q'):'')+'<button type="button" class="rhClear" data-rhclear>모두 해제</button></div>':'';
 // 피드 위에는 제목, 보기 바꾸기, 남기기만 둔다. 달력, 검색, 저장, 폴더, 기념일은 한 창에 모은다.
 const FPI={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>'};
-let RHAUTO='';
-const rhShow=()=>{const v=store.get('hc-rhshow','');if(v)return v;return RHAUTO||=comments.length?(comments.filter(c=>RH.picsOf(c).length).length>=9?'feed':'note'):''};
+// 처음에는 누구에게나 큰 사진으로 보인다. 모아 보기를 고르면 그 사람 휴대전화에만 적어 둔다.
+const rhShow=()=>store.get('hc-rhshow2','')||(comments.length?'note':'');
 function fpSheet(label,html){
  const d=document.createElement('dialog');d.className='fpSheet';d.setAttribute('aria-label',label);d.innerHTML='<div class="fpSh">'+html+'</div>';
  document.body.append(d);d.showModal();d.onclose=()=>d.remove();
@@ -13881,7 +13881,7 @@ function rhMenu(){
 }
 function rhPostMenu(id){
  const c=rhRec(id);if(!c)return;const own=me&&c.uid===me,row=(a,t,k='')=>'<button type="button" class="fpRowB'+k+'" '+a+'="'+esc(c.id)+'">'+t+'</button>';
- fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+row('data-svf','폴더에 담기')+(phOf(c).length?row('data-phrec','사진 내려받기'):'')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
+ fpSheet('기록 메뉴',row('data-rhopen','자세히')+row('data-rhsave',rhPicked(c)?'저장한 기록에서 제외':'저장한 기록에 추가')+row('data-svf','폴더에 담기')+(phOf(c).length?row('data-phrec','사진 내려받기'):'')+(rhCoords(c)?row('data-rhmap','지도에서 보기'):'')+(own&&rhOpenState(c)!=='open'&&window.OpenFeed.openable(c)&&openV()?row('data-fpvis','보는 사람'):'')+(own?row('data-rhedit','수정')+row('data-cdel','삭제',' bad'):''))
 }
 // ── 저장과 폴더 ── 저장한 기록을 폴더에 나눠 담는다. 본인만 읽는 자리(private/{uid}/d/saves)에 두어 상대 화면에는 가지 않는다.
 // s: 저장한 때(0이면 뺌), f: 폴더 {n:이름, at, x:지운 때}, in: 폴더마다 담은 기록. 보여 줄 때는 지금 읽을 수 있는 기록(rhOf)에서만 고르므로, 지운 글이나 연결이 끝난 글은 폴더에도 나오지 않는다.
@@ -14008,35 +14008,53 @@ function rhRecTop(){
   (RHOPEN&&openV()?'<span class="fpIc"></span>':'<button type="button" class="fpIc" data-fpmenu aria-label="찾기와 보기">'+FPI.more+'</button>')+
  '</header>'
 }
-// 피드 맨 위 한 줄. 첫 글이 사진이면 그 위에 겹쳐 두고, 사진을 지나 내려가면 흰 바탕으로 바꾼다.
-let BIGOV=false;
+// 피드 맨 위 한 줄: 우리 기록과 둘러보기를 큰 글씨로 오가고, 오른쪽에 모아 보기, 알림, 더하기를 둔다.
 function bigFeed(){
- const on=!RHCOMP&&!RHEDIT&&RHSEG==='story'&&!(RHOPEN&&openV()),b=document.body.classList;b.toggle('bigFd',on);b.toggle('bigOver',on&&BIGOV);if(!on||tab!=='apt')return '';
- bigTitle(RHTYPECHIPS.find(([k])=>k===RHTY)?.[1]||'모두','data-fpmenu','찾기와 보기');
- const y=$('bigY'),v=$('bigV'),D=rhOf(),d=D.find(c=>!RH.undated(c)),grid=(rhShow()||'note')==='feed';
- if(y){y.hidden=!d||!!RHYM;if(d)y.textContent=ymName(RH.kstDate(d.at).slice(0,4))}
- if(v){v.hidden=!D.length;v.dataset.rhview=grid?'note':'feed';v.setAttribute('aria-label',grid?'크게 보기':'모아 보기');v.classList.toggle('on',grid)}
- return BIGOV?' bigOv':''
+ const on=!RHCOMP&&!RHEDIT&&RHSEG==='story';document.body.classList.toggle('bigFd',on);if(!on||tab!=='apt')return;
+ const open=!!(RHOPEN&&openV()),f=$('bigF'),v=$('bigV'),grid=(rhShow()||'note')==='feed';bigTitle('피드','data-fpmenu','찾기와 보기');
+ if(f)f.innerHTML=[['mine','우리 기록'],...(openV()?[['open','둘러보기']]:[])].map(([k,n])=>'<button type="button" role="tab" data-ofside="'+k+'" aria-selected="'+((k==='open')===open)+'">'+n+'</button>').join('');
+ if(v){v.hidden=open||!rhOf().length;v.dataset.rhview=grid?'note':'feed';v.setAttribute('aria-label',grid?'크게 보기':'모아 보기');v.classList.toggle('on',grid)}
 }
-document.addEventListener('scroll',e=>{const r=e.target;if(BIGOV&&r.classList?.contains('rhFBody')){const h=r.querySelector('.bigPh')?.offsetHeight||0;document.body.classList.toggle('bigOver',document.body.classList.contains('bigFd')&&r.scrollTop<h-60)}},{capture:true,passive:true});
+// 달마다 가장 최근 사진 한 장을 표지로 둔다. 누르면 그 달만 보이고, 한 번 더 누르면 모두 보인다. 맨 오른쪽은 찾기와 보기다.
+let MOC=null;
+const rhMonths=()=>{const D=rhOf();if(MOC?.D!==D){const m=new Map();for(const c of D){if(RH.undated(c)||!RH.picsOf(c).length)continue;const k=RH.kstDate(c.at).slice(0,7);if(!m.has(k))m.set(k,c)}MOC={D,L:[...m].sort((a,b)=>a[0]<b[0]?1:-1)}}return MOC.L};
+function rhMonthRow(first){
+ if(!rhOf().length)return '';
+ // 화면을 다시 그려도 밀어 둔 자리를 지키고, 고른 달이 가려져 있으면 보이게 민다.
+ const x=document.querySelector('.moL')?.scrollLeft||0;if(x||RHYM)queueMicrotask(()=>{const l=document.querySelector('.moL');if(!l)return;l.scrollLeft=x;const b=RHYM&&l.querySelector('[aria-pressed="true"]');if(b){const p=b.getBoundingClientRect(),q=l.getBoundingClientRect();if(p.left<q.left)l.scrollLeft+=p.left-q.left-14;else if(p.right>q.right)l.scrollLeft+=p.right-q.right+14}});
+ const A=rhMonths(),far=RHYM.length>4&&A.findIndex(([k])=>k===RHYM)>=12?A.filter(([k])=>k===RHYM):[],L=[...far,...A.slice(0,12)],now=planToday().slice(0,4),on=RHYM||(first&&!RH.undated(first)?RH.kstDate(first.at).slice(0,7):'');
+ return '<div class="moR"><div class="moL" role="group" aria-label="달로 찾기">'+L.map(([k,c])=>'<button type="button" class="moB" '+(k===RHYM?'data-rhclear="ym"':'data-fym="'+k+'"')+' aria-pressed="'+(k===on)+'" aria-label="'+ymName(k)+(k===RHYM?', 모두 보기':'')+'"><span>'+dShot(c)+'</span>'+(k.slice(0,4)===now?'':k.slice(2,4)+'년 ')+ +k.slice(5)+'월</button>').join('')+(A.length>12?'<button type="button" class="moB moM" data-fyr="" aria-haspopup="dialog"><span>'+FPI.more+'</span>다른 달</button>':'')+'</div>'+
+  '<button type="button" class="moB moS" data-fpmenu aria-label="찾기와 보기"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></span>찾기</button></div>'
+}
+// 하트를 누르거나 다른 화면에 다녀와도 보던 자리에 그대로 둔다. 보는 것이 바뀌거나 피드를 다시 누르면 맨 위부터다.
+let FDY=null;
+const fdKey=()=>[RHOPEN,RHSEG,RHTY,RHYM,RHPIC,RHDATE,RHFOLD,RHAREA,RHKW,RHQ,RHSEARCH,RHCAL,RHCOMP,RHEDIT,rhShow(),me].join('|');
+const fdMark=r=>{if(!r?.isConnected||!r.clientHeight)return;const t=r.getBoundingClientRect().top+80,a=r.scrollTop>0&&[...r.querySelectorAll('.fpPost')].find(a=>a.getBoundingClientRect().bottom>t);FDY={k:r._k,y:r.scrollTop,id:a?a.dataset.rhid:'',at:a?a.getBoundingClientRect().top:0}};
+function fdStay(){
+ const o=document.querySelector('.rhFBody'),k=fdKey();if(o?._t){clearTimeout(o._t);fdMark(o)}
+ const m=FDY?.k===k&&FDY.y>0?FDY:null;
+ queueMicrotask(()=>{const r=document.querySelector('.rhFBody');if(!r)return;r._k=k;r.addEventListener('scroll',()=>{clearTimeout(r._t);r._t=setTimeout(()=>{r._t=0;fdMark(r)},150)},{passive:true});
+  if(!m||!r.clientHeight)return;r.scrollTop=m.y;const a=m.id&&r.querySelector('[data-rhid="'+CSS.escape(m.id)+'"]');if(a)r.scrollTop+=a.getBoundingClientRect().top-m.at})
+}
+document.addEventListener('click',e=>{const t=e.target.closest?.('#tb-feed');if(t?.getAttribute('aria-selected')==='true'){clearTimeout(document.querySelector('.rhFBody')?._t);FDY=null;const r=document.querySelector('.rhFBody');if(r)r._t=0}},true);
 function rhRecShell(inner){
+ fdStay();
  if(me&&!RHCOMP&&!RHEDIT&&!(RHOPEN&&openV()))store.set('hc-feed-seen-'+me,Date.now());
  if(RHOPEN&&openV()&&!RHCOMP&&!RHEDIT){queueMicrotask(()=>{const b=document.querySelector('.ofBody');if(b)openV()?.fill(b)});bigFeed();return '<section class="rhFeed rhRec" aria-label="둘러보기">'+rhRecTop()+'<div class="rhFBody ofBody">'+openV().html()+'</div></section>'}
- return '<section class="rhFeed rhRec'+bigFeed()+'" aria-label="기록">'+rhRecTop()+
+ return (bigFeed(),'<section class="rhFeed rhRec" aria-label="기록">')+rhRecTop()+
   '<div class="rhFBody">'+inner+'</div></section>'
 }
 function rhNoteView(){return rhTimelineBody()}
 function rhNoteSheet(){return rhTimelineBody()}
 function rhTimelineBody(){
- BIGOV=false;if(RHCOMP||RHEDIT)return usForm();
- // 취향 게임과 '다녀온 곳' 줄은 첫 글 바로 아래에 둔다. 글이 없거나 찾는 중이면 맨 위다.
- const D=rhStoryData(),{all,L,filtered}=D,calm=!filtered&&!RHSEARCH&&!RHCAL,low=calm&&L.length>0,game=calm?tsRow():'',news=rpNewRow();let out=(low?'':game)+rhTyBar();
- BIGOV=low&&!news&&RH.picsOf(L[0]).length>0;
- if(filtered)out+=rhFilterBarHTML(D);
+ if(RHCOMP||RHEDIT)return usForm();
+ // 취향 게임과 '다녀온 곳' 줄은 두 번째 글 아래에 둔다. 글이 없거나 찾는 중이면 맨 위다.
+ const D=rhStoryData(),{all,L,filtered}=D,calm=!filtered&&!RHSEARCH&&!RHCAL,low=calm&&L.length>0,game=calm?tsRow():'',news=rpNewRow();let out=rhMonthRow(L[0])+(low?'':game),n=0;const at=Math.min(2,L.length,usMore);
+ if(filtered||RHTY)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
  if(all.length&&!L.length&&!D.only.length)out+=(RHYM?yGroups([]):'')+rhNone();
- out+=(low?'':rhOnlyRow(D))+news;out+='<div class="fpList">'+yGroups(L.slice(0,usMore),G=>G.map(rhPostHTML).join('')).replace('</article>',a=>low&&(game||D.only.length)?a+'<div class="bigLow">'+game+rhOnlyRow(D)+'</div>':a)+'</div>';
+ out+=(low?'':rhOnlyRow(D))+news;out+='<div class="fpList">'+yGroups(L.slice(0,usMore),G=>G.map(rhPostHTML).join('')).replace(/<\/article>/g,a=>++n===at&&low&&(game||D.only.length)?a+'<div class="bigLow">'+game+rhOnlyRow(D)+'</div>':a)+'</div>';
  if(L.length>usMore)out+='<button type="button" class="btn" data-us-more>더 보기</button>';
  else if(all.length&&all.length<6&&!filtered)out+='<button type="button" class="fpOld" data-rhcomp2="old">지난 사진 올리기</button>';
  if(!all.length)out+=rhFirstHTML();
@@ -14220,18 +14238,20 @@ function fpBar(c){
 // 글 하나: 누가 언제, 큰 사진, 그림 단추 한 줄, 장소와 점수, 직접 쓴 글 두 줄. 날짜만 고른 기록(낮 12시)에는 시각을 적지 않는다.
 function rhPostHTML(c){
  const bare=rhBare(c),rt=RH.normRating(c.rt),text=String(c.text||'').trim(),hero=bare?'':String(rhVisitMeta(c)?.hero||''),area=[rhArea(c),/첫/.test(hero)?'':hero].filter(Boolean).join(' · '),k=RH.kstDate(c.at),noon=(+c.at+9*36e5)%864e5===432e5,when=[fpDay(k),noon||k!==planToday()?'':RH.timeLabel(c.at)].filter(Boolean).join(' '),who=pairOn()?nm(c.uid):'',
-  say=!!text&&!RH.picsOf(c).length&&!rhLink(c)&&!c.stops?.length,long=text.length>70||text.split('\n').length>2,f=rhFolder(RH.bucketOf(c,RHCUSTOM));
- // 사진(없으면 살구색 칸)이 화면 폭을 채우고, 그 위에 이름 한 줄과 날짜 한 줄, 오른쪽 아래에 하트를 둔다.
- const place=!(bare||c.stops?.length),line=[place?when:'',who,rt?RH.ratingLabel(rt)+(rhIsHome(c)?'':' '+RH.feelOf(rt)):'',place?area:''].filter(Boolean).join(' · ');
- return '<article class="rhPost fpPost" data-rhid="'+esc(c.id)+'"><div class="bigPh'+(RH.picsOf(c).length?' ph':say?'':' no')+'"><div class="fpH">'+svBtn(c,'fpIc')+'<button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
-  fpPics(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+fpBar(c)+
-  '<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(place?rhTitle(c):when)+'</b><small>'+esc(line)+'</small></button></div>'+rhLinkHTML(c)+
+  say=!!text&&!RH.picsOf(c).length&&!rhLink(c)&&!c.stops?.length,f=rhFolder(RH.bucketOf(c,RHCUSTOM));
+ // 사진 위에는 몇 장인지만 두고, 아래 흰 바탕에 그림 단추 한 줄과 이름·글·날짜 한 줄을 둔다. 그 줄의 글이나 날짜를 누르면 긴 글과 점수, 누가, 동네가 펼쳐진다.
+ const place=!(bare||c.stops?.length),line=[when,who,rt?RH.ratingLabel(rt)+(rhIsHome(c)?'':' '+RH.feelOf(rt)):'',place?area:''].filter(Boolean).join(' · ');
+ const pics=RH.picsOf(c).length,tail=k<'2000'?'날짜 모름':(k.slice(0,7)===planToday().slice(0,7)?'':+k.slice(5,7)+'월 ')+ +k.slice(8)+'일';
+ return '<article class="rhPost fpPost'+(pics?' fpPh':'')+'" data-rhid="'+esc(c.id)+'"><div class="bigPh'+(pics?' ph':say?'':' no')+'">'+
+  fpPics(c)+(say?'<button type="button" class="fpSay'+(text.length>90?' sm':'')+'" data-rhopen="'+esc(c.id)+'" style="--fc:'+f.color+'"><span>'+escT(c.text)+'</span></button>':'')+'</div>'+
+  '<div class="fpLn">'+fpBar(c)+svBtn(c,'fpIc')+'<button type="button" class="fpIc" data-fpost="'+esc(c.id)+'" aria-label="기록 메뉴">'+FPI.more+'</button></div>'+
+  '<div class="fpCap">'+(place?'<button type="button" class="fpAt" '+(recShopOn(c)?'data-recshop':'data-rhopen')+'="'+esc(c.id)+'"><b>'+esc(rhTitle(c))+'</b></button>':'')+
+  '<button type="button" class="fpTx" aria-expanded="false" aria-label="'+esc([say?'':text.slice(0,60),tail].filter(Boolean).join(', '))+', 자세히 펼치기"><span'+(text&&!say?'':' class="no"')+'>'+(text&&!say?escT(text.replace(/\s+/g,' ')):esc(place?area:who))+'</span><small>'+tail+'</small></button></div>'+rhLinkHTML(c)+
   '<div class="fpC">'+(window.OpenFeed.newsOf({nw:c.nw})?'<p class="ofNews">'+window.OpenFeed.newsOf({nw:c.nw})+'</p>':'')+
-  (text&&!say?'<p class="fpT'+((bare||c.stops?.length)&&text.length<=40?' big':'')+(long?' cut':'')+'">'+escT(c.text)+'</p>'+(long?'<button type="button" class="fpMt">더 보기</button>':''):'')+cpList(c)+
-  (RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+
+  '<div class="fpMo" hidden>'+(text&&!say?'<p class="fpT">'+escT(c.text)+'</p>':'')+'<button type="button" class="fpInf" data-rhopen="'+esc(c.id)+'">'+esc(line||when)+'</button>'+(RH.kwList(c).length?'<p class="fpTags">'+RH.kwList(c).map(k=>'<button type="button" data-rhkw="'+esc(k)+'">#'+esc(k)+'</button>').join('')+'</p>':'')+'</div>'+cpList(c)+
   rhOpenAsk(c)+rpHTML(c)+'</div></article>'
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('.fpMt');if(!b)return;b.previousElementSibling?.classList.remove('cut');b.remove()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('.fpTx');if(!b)return;const m=b.closest('.fpPost').querySelector('.fpMo');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
 // 피드의 사진을 두 번 두드리면 하트를 누른다. 한 번 누르면 전처럼 크게 본다. 하트를 누를 수 있는 글에서만 잠깐 기다린다.
 document.addEventListener('click',e=>{const b=e.target.closest?.('.fpPost [data-shot],.rhDetail [data-shot]'),like=b?.closest('.fpPost,.rhDetail').querySelector('.fpLike');if(!like||b._go)return;e.preventDefault();e.stopImmediatePropagation();
  if(b._t){clearTimeout(b._t);b._t=0;const h=document.createElement('i');h.className='fpPop';h.innerHTML=HEARTPIN;b.closest('.fpPics').append(h);setTimeout(()=>h.remove(),800);navigator.vibrate?.(10);if(like.getAttribute('aria-pressed')!=='true')like.click();return}
@@ -14254,9 +14274,9 @@ function rhFeedList(id,L){
 function rhFeedStory(){
  const D=rhStoryData(),{all,L,kws,days,filtered}=D;
  if(RHCOMP||RHEDIT)return usForm();
- let out=(filtered||RHSEARCH||RHCAL?'':tsRow())+rhTyBar();
+ let out=rhMonthRow(L[0])+(filtered||RHSEARCH||RHCAL?'':tsRow());
  if(RHFOLD)out+=rhRingRow(D);
- if(filtered)out+=rhFilterBarHTML(D);
+ if(filtered||RHTY)out+=rhFilterBarHTML(D);
  if(RHSEARCH)out+=rhFindHTML();
  if(RHCAL)out+=rhDaysHTML(D);
  if(all.length&&!L.length&&!D.only.length)out+=(RHYM?yGroups([]):'')+rhNone();
@@ -15754,7 +15774,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.mapnear!=null){setMapNear(t.dataset.mapnear!=='0');return}
  const inNote=()=>tab==='apt'&&AVW==='talk'&&RHVIEW==='note'&&RHSEG==='story';
  const keepY=()=>{if(tab==='apt'&&AVW==='talk'){const b=$('rhSheetIn');if(b)RHSC=b.scrollTop;renderApt()}else{const y=scrollY;renderApt();scrollTo(0,y)}};
- if(t.dataset.rhview!=null){const v=t.dataset.rhview==='feed'?'feed':'note';if(v!==RHVIEW||RHSEG!=='story'){RHVIEW=v;store.set('hc-rhshow',v);RHSEG='story';store.set('hc-rhseg','story');RHPIN='';RHSC=0;renderApt()}return}
+ if(t.dataset.rhview!=null){const v=t.dataset.rhview==='feed'?'feed':'note';if(v!==RHVIEW||RHSEG!=='story'){RHVIEW=v;store.set('hc-rhshow2',v);RHSEG='story';store.set('hc-rhseg','story');RHPIN='';RHSC=0;renderApt()}return}
  if(t.hasAttribute('data-rhsheet')){if(RHSKIP){RHSKIP=false;return}rhSheetNext();return}
  if(t.dataset.rhpin!=null){rhPinPick(t.dataset.rhpin);return}
  if(t.hasAttribute('data-rhpinclose')){rhPinPick('');return}
@@ -15769,7 +15789,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rhkw!=null){RHKW=RHKW===t.dataset.rhkw?'':t.dataset.rhkw;keepY();return}
  if(t.dataset.rhfold!=null){RHFOLD=t.dataset.rhfold;RHPIN='';RHSC=0;if(RHSEG!=='story'){RHSEG='story';store.set('hc-rhseg','story')}renderApt();scrollTo(0,0);return}
  if(t.dataset.rharea!=null){RHAREA=RHAREA===t.dataset.rharea?'':t.dataset.rharea;RHPIN='';RHSC=0;RHSEG='story';store.set('hc-rhseg','story');renderApt();scrollTo(0,0);return}
- if(t.hasAttribute('data-rhclear')){const k=t.dataset.rhclear;if(!k||k==='fold')RHFOLD='';if(!k||k==='area')RHAREA='';if(!k||k==='day')RHDATE='';if(!k||k==='ym')RHYM='';if(!k||k==='pic')RHPIC=false;if(!k||k==='kw')RHKW='';if(!k||k==='q'){RHQ='';RHSEARCH=false}keepY();return}
+ if(t.hasAttribute('data-rhclear')){const k=t.dataset.rhclear;if(!k||k==='ty')RHTY='';if(!k||k==='fold')RHFOLD='';if(!k||k==='area')RHAREA='';if(!k||k==='day')RHDATE='';if(!k||k==='ym')RHYM='';if(!k||k==='pic')RHPIC=false;if(!k||k==='kw')RHKW='';if(!k||k==='q'){RHQ='';RHSEARCH=false}keepY();return}
  if(t.hasAttribute('data-rhguide')){rhCheckinHelp();return}
  if(t.hasAttribute('data-rhcheckin')){rhCheckin();return}
  if(t.hasAttribute('data-rhshare')){const c=rhRec(t.dataset.rhshare);if(c)rhShareRecord(c);return}
@@ -18938,7 +18958,7 @@ window.X_eatNear=eatNear;
 const eatBack=()=>{const N=RHNEAR,h=N.home;return h&&(!N.only||h.rec)&&N.src==='pick'&&N.name===h.n?'<button type="button" class="eatBack" data-eatback>‹ '+esc(h.n)+' '+esc(h.t||'실거래')+'로</button>':''};
 addEventListener('click',e=>{if(e.target.closest?.('.cleanBack')&&browseTrail.viewBack()){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-eatback]'))return;if(browseTrail.nearBack())return;const h=RHNEAR.home;if(h?.go)h.go();else if(h&&!window.X_dealShow?.(h.id,h.ar))toast('단지 정보를 열지 못했어요')});
-function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>아직 기록이 없어요</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button></div>'}
+function rhFirstHTML(){return '<div class="rhFirst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m4 16 4.5-4.5L13 16l3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><b>아직 기록이 없어요</b><small>'+(pairOn()?'우리 둘만':'나만')+' 볼 수 있어요.</small><button type="button" data-rhcomp2>기록하기</button><button type="button" class="sub" data-gotab="apt">갈 곳 찾기</button><button type="button" class="sub" data-rhseg="dates">기념일</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gotab]');if(b)$('tb-'+b.dataset.gotab)?.click()});
 // 하루 코스를 누르고 온 사람에게는 코스를 순위보다 먼저 보인다. 아래쪽 데이트 단추를 다시 누르면 처음 순서로 돌아간다.
 let DCF=false;

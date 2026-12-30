@@ -78,57 +78,69 @@ nav.bnav .tab[aria-selected="true"] span{color:#1D1B1A!important;font-weight:700
 #dRank .srL>*{position:static!important;margin:0!important}
 #dRank .srL .srS{font-size:16px!important;font-weight:700!important;line-height:24px!important;color:#1D1B1A!important}
 #dRank .rkT>small{grid-column:1;font-size:13px!important;font-weight:500!important;line-height:20px!important}
-/* 피드: 맨 위 줄은 첫 사진 위에 겹친다 */
-#bigY,#bigV{display:none!important}
-body.rhTalk.bigFd .bigT{flex:0 1 auto}
-body.rhTalk.bigFd #bigY:not([hidden]){display:block!important;flex:none;min-height:44px;margin:0 auto 0 8px!important;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:16px!important;font-weight:500!important;cursor:pointer}
-body.rhTalk.bigFd #bigY[hidden]{display:none!important}
-body.rhTalk.bigFd .bigT:has(+[hidden]){margin-right:auto}
-body.rhTalk.bigFd #bigV:not([hidden]){display:grid!important;place-items:center;flex:none;width:44px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
+/* 피드: 흰 바탕에 사진. 윗줄은 큰 글씨 두 개, 그 아래 달마다 표지 한 장, 글은 사진 아래 한 줄 */
+#bigF,#bigV{display:none!important}
+body.rhTalk.bigFd .bigT{display:none!important}
+body.rhTalk.bigFd #bigF{display:flex!important;flex:1 1 0;gap:14px;min-width:0}
+#bigF button{flex:none;min-height:44px;padding:0!important;border:0!important;background:none!important;color:#767D8A!important;font-size:22px!important;font-weight:700!important;line-height:30px!important;letter-spacing:-.035em;white-space:nowrap;cursor:pointer}
+#bigF button[aria-selected="true"]{color:#1D1B1A!important}
+body.rhTalk.bigFd #bigV:not([hidden]){display:grid!important;place-items:center;flex:none;width:40px;height:44px;padding:0!important;border:0!important;background:none!important;color:#1D1B1A!important;cursor:pointer}
 #bigV rect,#bigV.on path{display:none}#bigV.on rect{display:block}
-@media(max-width:350px){body.rhTalk.bigFd #bigY:not([hidden]){display:none!important}body.rhTalk.bigFd .bigT{margin-right:auto}}
+@media(max-width:365px){#bigF button{font-size:19px!important}body.rhTalk.bigFd #bigF{gap:10px}body.rhTalk.bigFd #bigV:not([hidden]){width:34px}}
+@media(max-width:335px){#bigF button{font-size:17px!important}}
 body.rhTalk.bigFd #p-apt{inset:0 0 var(--navh,64px) 0!important}
-body.rhTalk.bigFd .fpHead,.rhRec .rhFBody>.fpTy[aria-label="주제로 보기"]{display:none!important}
+body.rhTalk.bigFd .fpHead{display:none!important}
 body.rhTalk.bigFd .rhFBody{padding-top:var(--hdh,64px)!important}
-body.rhTalk.bigFd .bigOv .rhFBody{padding-top:0!important}
 body.rhTalk.bigFd .fpYr{top:0!important}
 body.rhTalk.bigFd .rhFBody>.fpY:first-of-type>.fpYr:not(:has(.fpYrAll)),body.rhTalk.bigFd .fpList>.fpY:first-child>.fpYr:not(:has(.fpYrAll)){display:none!important}
-body.bigFd.bigOver>header{background:linear-gradient(rgba(29,27,26,.5),rgba(29,27,26,0))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
-body.rhTalk.bigFd.bigOver>header :is(#bigT,#bigY,#bigV,#nbell,#mnlogin):is([id],#_){color:#fff!important}
-/* 글 하나: 사진 위에 이름, 날짜, 하트 */
-.rhFeed .fpPost{margin:0!important;padding:0 0 4px!important;border:0!important}
-.bigPh{position:relative;overflow:hidden;background:#FFF0EA}
-.bigPh .fpPics{background:#FFF0EA}
-.bigPh .fpRow>button{aspect-ratio:3/4!important;max-height:calc(100dvh - var(--navh,64px) - 96px)!important}
-.bigPh.ph::after{content:"";position:absolute;inset:auto 0 0;height:180px;background:linear-gradient(rgba(29,27,26,0),rgba(29,27,26,.66));pointer-events:none}
-.bigPh .fpH{position:absolute!important;top:0;right:0;z-index:3;min-height:0!important;padding:4px 8px 0 0!important}
-.bigOv .fpList>.fpY:first-child>.fpPost:first-of-type .fpH{top:var(--hdh,64px)}
-.bigPh.ph .fpH .fpIc{color:#fff!important}
-.bigPh.ph .fpH .fpIc svg,.bigPh.ph .fpH .fpIc svg *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
-.bigPh.ph .fpH .fpIc svg{filter:drop-shadow(0 1px 2px rgba(29,27,26,.5))}
-.bigPh .fpH .fpIc.svB svg,.bigPh .fpH .fpIc.svB svg path{fill:none!important}
-.bigPh .fpH .fpIc.svB[aria-pressed="true"] svg path{fill:currentColor!important}
-.bigPh .fpBar{position:absolute!important;right:8px;bottom:10px;z-index:3;height:44px!important;margin:0!important;padding:0!important;gap:0!important;flex-direction:row-reverse}
-.bigPh .fpBar .fpA{color:#1D1B1A!important}
-.bigPh.ph .fpBar .fpA{color:#fff!important}
-.bigPh .fpBar span.fpV{display:none!important}
-.bigPh .fpLike{flex-direction:row-reverse!important}
-.bigPh .fpLike svg{width:30px!important;height:30px!important}
-.fpA .h2{fill:none!important;stroke:none!important}
-:is(.fpLike[aria-pressed="true"],.fpA.on) .h2{fill:#FFC09C!important}
-.bigPh .fpAt{position:absolute!important;left:20px;right:auto;bottom:10px;z-index:3;display:block!important;width:auto!important;max-width:calc(100% - 172px)!important;min-height:52px!important;padding:0!important;text-align:left}
-.bigPh .fpAt :is(b,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.bigPh .fpAt b{font-size:22px!important;font-weight:700!important;line-height:30px!important;letter-spacing:-.03em;color:#1D1B1A!important}
-.bigPh .fpAt small{font-size:13px!important;font-weight:500!important;line-height:20px!important;color:#6B6561!important}
-.bigPh.ph .fpAt :is(b,small){color:#fff!important;text-shadow:0 1px 3px rgba(29,27,26,.4)}
-.bigPh .fpSay{min-height:300px!important;padding:52px 32px 92px!important;background:none!important}
+/* 달마다 표지 */
+.moR{display:flex;margin:0 -20px}
+.moL{display:flex;flex:1;min-width:0;gap:4px;padding:4px 0 12px 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.moL::-webkit-scrollbar{display:none}
+.moB{flex:none;width:70px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#5B6370!important;font-size:13px!important;font-weight:500!important;line-height:18px!important;text-align:center;white-space:nowrap;cursor:pointer}
+.moB span{display:grid;place-items:center;width:62px;height:62px;margin:4px auto 8px;border-radius:21px;overflow:hidden;background:#F2F3F5}
+.moB img{display:block;width:100%;height:100%;object-fit:cover}
+.moB svg{width:24px;height:24px;fill:none;stroke:#1D1B1A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.moB[aria-pressed="true"]{color:#1D1B1A!important;font-weight:700!important}
+.moB[aria-pressed="true"] span{outline:2.5px solid #1D1B1A;outline-offset:2px}
+.moS{margin:4px 12px 12px 0!important;padding-left:4px!important;box-sizing:content-box}
+/* 글 하나 */
+.fpPost{margin:0!important;padding:0 0 10px!important;border:0!important}
+/* 화면 밖의 글은 다가갈 때 그린다. 높이는 미리 같게 잡아 자리가 튀지 않는다 */
+.fpPh:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-height:auto calc(min(min(100vw,640px)*10/9,100dvh - var(--navh,64px) - 200px) + 90px)}
+.bigPh{position:relative;overflow:hidden}
+.bigPh .fpPics{background:#F2F3F5}
+.bigPh .fpRow>button{aspect-ratio:9/10!important;max-height:calc(100dvh - var(--navh,64px) - 200px)!important}
+.bigPh .ofDots{display:none!important}
+.bigPh.no{display:none}
+/* 사진도 글도 없는 기록은 이름 줄이 먼저다 */
+.fpPost:has(>.bigPh.no){display:flex;flex-direction:column;padding-top:12px!important;border-top:1px solid #EEECEA!important}
+.fpPost:has(>.bigPh.no)>:is(.fpLn,.fpC){order:1}
+.bigPh .fpSay{min-height:260px!important;padding:44px 32px!important;background:#FFF0EA!important}
 .bigPh .fpSay span{font-size:22px!important}
 .bigPh .fpSay.sm span{font-size:16px!important}
-.bigPh.no{min-height:148px}
-.bigPh .ofDots{bottom:auto!important;top:auto!important;bottom:74px!important;z-index:3}
-.rhFeed .fpPost .fpC{padding:12px 20px 16px!important}
-.rhFeed .fpPost .fpC:not(:has(>:not(.rpB))):has(.rpO:only-child>span:not(:empty)){display:none!important}
-.bigLow{padding:4px 20px 8px}
+.fpLn{display:flex;align-items:center;height:48px;padding:4px 10px 0 12px}
+.fpLn .fpBar{flex:1;min-width:0;height:44px!important;margin:0!important;padding:0!important;gap:4px!important}
+.fpLn .fpV:not(:has(b)){display:none!important}
+.fpLn .fpLike svg{width:29px!important;height:29px!important}
+.fpLn .fpIc{flex:none;width:42px;height:44px;margin:0!important;color:#1D1B1A!important}
+.fpLn .svB[aria-pressed="true"] svg path{fill:currentColor!important}
+.fpA .h2{fill:none!important;stroke:none!important}
+:is(.fpLike[aria-pressed="true"],.fpA.on) .h2{fill:#FFC09C!important}
+.fpCap{display:flex;align-items:center;gap:8px;min-width:0;padding:0 20px}
+.fpCap .fpAt{flex:0 1 auto;display:block!important;width:auto!important;min-width:0;max-width:62%;min-height:44px!important;margin:-6px 0!important;padding:0!important;overflow:hidden}
+.fpCap .fpAt b{display:block;overflow:hidden;font-size:16px!important;font-weight:700!important;line-height:24px!important;letter-spacing:-.02em;color:#1D1B1A!important;white-space:nowrap;text-overflow:ellipsis}
+.fpTx{display:flex;flex:1 1 0;align-items:center;gap:10px;min-width:0;min-height:44px!important;margin:-6px 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#1D1B1A!important;text-align:left;cursor:pointer}
+.fpTx span{flex:1;min-width:0;overflow:hidden;font-size:16px!important;font-weight:500!important;line-height:24px!important;white-space:nowrap;text-overflow:ellipsis}
+.fpTx :is(small,.no){color:#6B6561!important}
+.fpTx small{flex:none;font-size:16px!important;font-weight:500!important}
+.fpTx[aria-expanded="true"] span:not(.no){visibility:hidden}
+.fpPost .fpC{padding:0 20px!important}
+.fpPost .fpC>:not(.fpMo){margin-top:4px}
+.fpMo{padding:2px 0 6px}
+.fpMo .fpT{font-size:16px!important}
+.fpInf{display:block;width:100%;min-height:44px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#6B6561!important;font-size:13px!important;font-weight:500!important;text-align:left;cursor:pointer}
+.rhFeed .fpPost .fpC>.rpB:has(.rpO:only-child>span:not(:empty)){display:none!important}
+.bigLow{padding:4px 20px 18px}
 .bigTy{margin-bottom:8px}
 /* 캘린더: 상자 없이 숫자와 사진만 */
 #bigT[aria-expanded="true"] svg{transform:rotate(180deg)}
