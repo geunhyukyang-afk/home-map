@@ -72,7 +72,7 @@
     const n = next(o), S = SETS.map(s => stateOf(s.k, o)), c = v => S.filter(x => x === v).length, t = setOf(n.k)?.t;
     const [l, r, b, s] = n.v === 'open' ? [1, 1, t + ' 하트가 열렸어요', '둘이 고른 답을 볼 수 있어요'] :
       n.v === 'turn' ? [0, 1, name + ' 님이 ' + t + ' 다섯 개를 골랐어요', '나도 고르면 열려요'] :
-      n.v === 'first' ? [0, 0, '어느 쪽이 좋아요?', '다섯 개만 고르면 돼요'] :
+      n.v === 'first' ? [0, 0, '우리 취향 맞춰 보기', '좋은 쪽을 다섯 번 고르면 돼요'] :
       c('open') ? [1, 1, '취향 하트 ' + c('open') + '개', c('wait') ? name + ' 님을 기다리는 판 ' + c('wait') + '개' : c('new') ? '아직 안 고른 판 ' + c('new') + '개' : '네 판을 모두 맞춰 봤어요'] :
       [1, 0, '취향 하트 반쪽 ' + (c('wait') + c('half')) + '개', o.pair ? name + ' 님이 고르면 열려요' : '같이 할 사람이 고르면 열려요'];
     return '<button type="button" class="tgRow" data-tggo>' + heart(l, r, 34) + '<span><b>' + b + '</b><small>' + s + '</small></span></button>';

@@ -6,7 +6,7 @@ const at=t=>Date.parse(t+'+09:00');
 test('카카오 갈래로 종류를 가린다',()=>{const K=new Function(cut('const FKN=','let FKP=')+';return FKN')(),of=c=>K.filter(k=>k[3].test(c)).map(k=>k[0]);
   A.deepEqual(of('음식점 > 중식 > 중국요리'),['cn']);A.deepEqual(of('음식점 > 한식 > 육류,고기'),['kor','meat']);A.deepEqual(of('음식점 > 한식 > 국밥'),['kor','soup']);A.deepEqual(of('음식점 > 일식 > 초밥,롤'),['jp']);A.deepEqual(of('음식점 > 술집 > 와인바'),['pub']);A.deepEqual(of('음식점 > 카페'),[])});
 const info=(r,ev,x={})=>new Function('window','esc','dKind','DateMedia','RH','fkShot',cut('function fkInfo(','let fkEye=')+';return fkInfo')({ShopRate:R},String,()=>'중국요리',{photo:p=>'<img '+p.id+'>'},{fmtDist:d=>d+'m',nearKakaoUrl:x=>'https://place.map.kakao.com/'+x.id},p=>'<a href="'+p.url+'"><small>'+p.by+'</small></a>')({id:'1',name:'가게',dist:300,...x},r,ev);
-test('영업 시간을 모르면 영업 중이라고 하지 않고, 후기가 없으면 비운다',()=>{const h=info({f:{info:{},menu:[]},v:null,us:null,pt:0},null);A.match(h.html,/시간 정보 없음/);A.ok(!/영업 중|fkQ|fkX/.test(h.html));A.equal(h.n,'')});
+test('영업 시간을 모르면 영업 중이라고 하지 않고, 후기가 없으면 비운다',()=>{const h=info({f:{info:{},menu:[]},v:null,us:null,pt:0},null);A.match(h.html,/영업 시간 보기/);A.ok(!/영업 중|fkQ|fkX/.test(h.html));A.equal(h.n,'')});
 test('후기, 영업, 낱말이 모두 있으면 모두 보이고 사진과 후기에는 블로그 이름과 원래 글 링크가 붙는다',()=>{
   const h=info({f:{info:{o:[0,1440,[]],p:'가능'},menu:[]},v:{n:30,say:{taste:9,kind:4,sorry:2}},us:null,pt:80},{pics:[{img:'i',url:'https://b.example/1',by:'하루'}],says:[{title:'가게 점심 후기',url:'https://b.example/1',by:'하루'}]}).html;
   for(const t of ['중국요리','맛있어요 9','친절해요 4','아쉬워요 2','주차 가능','영업 중','가게 점심 후기','https://b.example/1','하루'])A.ok(h.includes(t),t)});
