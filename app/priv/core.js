@@ -5336,7 +5336,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.926';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.927';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13653,6 +13653,23 @@ const pkFill=again=>document.querySelectorAll('[data-pks]').forEach(el=>{if(el.h
 const pkSlot=x=>pkV()&&!x.point&&/^(food|cafe)$/.test(recKind(x.cat,x.group))?(setTimeout(pkFill,0),PKV.slot(x)):'';
 const pkDraw=again=>{RHMINIK?.place?.();window.MapMore?.redraw();if(again)pkFill(true)};
 const pkTop=ll=>{const ar=pkV()&&pkAreas(ll)[0];return ar?'<button type="button" class="pkTo" data-pktop="'+esc(ar)+'"><span>'+esc(ar.split(' ').at(-1))+' 추천 맛집 열 곳</span><i class="mGo" aria-hidden="true"></i></button>':''};
+// 나만의 맛집(my-spot.js): 가보니에 없는 가게를 올리고, 관리자가 승인한 것만 모두에게 보인다. MySpot.ON이 꺼져 있으면 아무것도 부르지 않고 단추도 나오지 않는다.
+let MSV=null,MSR=null;
+const msOn=()=>!!window.MySpot?.ON&&!!me&&!window.hcGuest?.()&&!!window.hcSpots;
+const msRead=()=>msOn()?MSR||=MySpot.reader(p=>window.hcSpots.get(p)):null;
+const msNear=(ll,r,G)=>msRead()?.near(ll,r,G)||Promise.resolve([]),msFind=(q,ll)=>msRead()?.find(q,ll)||Promise.resolve([]);
+const msV=()=>{if(!msOn()||!pkV())return null;if(MSV)return MSV;const c=document.createElement('style');c.id='msCss';c.textContent=MySpot.CSS;document.head.append(c);
+ return MSV=MySpot.view(window.hcSpots,{esc:escT,me:()=>me,toast,ask:(a,b)=>window.X_ask(a,b),store,at:()=>RHNEAR.ll||dHere().ll,
+  find:q=>plFind(q,dHere().ll).then(r=>({L:r.p.filter(x=>x.group==='food'||x.group==='cafe'),fail:r.fail})),
+  go:q=>plFind(q,dHere().ll).then(r=>r.a[0]?.ll||(r.p[0]?[r.p[0].lat,r.p[0].lng]:null)),
+  // 바로 옆에 같은 가게가 이미 있는지: 카카오, 공공 자료, 승인된 것에서 본다. 찾은 것은 저장하지 않는다.
+  twin:async x=>{const at=[x.lat,x.lng],[k,b,m]=await Promise.all([plFind(x.name,at,150,true),window.ShopBase?ShopBase.near(at,150):[],msNear(at,150)]);return [...k.p,...b,...m].find(y=>ShopBase.same(x,y))||null},
+  map:async(box,at,moved)=>{await kkReady();const kk=window.kakao?.maps;if(!kk?.Map||!box.isConnected)throw Error('map');const map=new kk.Map(box.firstChild,{center:new kk.LatLng(at[0],at[1]),level:3,disableDoubleClickZoom:true}),say=()=>{const c=map.getCenter();moved([c.getLat(),c.getLng()])};dblMap(map,box);
+   kk.event.addListener(map,'dragend',say);kk.event.addListener(map,'click',tapOnce(e=>{map.setCenter(e.latLng);say()}));return ll=>{map.setLevel(3);map.setCenter(new kk.LatLng(ll[0],ll[1]))}},
+  show:x=>{plOnly([{...x,dist:0}],{course:x.name,name:x.name});setMapNear(true);setTimeout(()=>{if(RHNEAR.sel!==x.id)rhNearSelect(x.id)},60)},
+  report:text=>db.doc('requests/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({text,uid:me,at:Date.now(),st:'wait'})})};
+const msRow=()=>msV()?.row()||'',msAdd=()=>msOn()?'<button type="button" class="dAll mfMs" data-msopen="find">찾는 가게가 없나요? 직접 등록하기</button>':'';
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-msopen],[data-msflag]');if(!b||!msV())return;if(b.dataset.msflag){const x=(RHNEAR.items||[]).find(y=>y.id===b.dataset.msflag);if(x)MSV.flag(x)}else MSV.start(b.dataset.msopen==='find'?RHFQ:'')});
 document.addEventListener('click',e=>{const b=PICKON&&e.target.closest?.('[data-pktop],[data-pkopen],[data-pkp]');if(!b||!pkV())return;const D=b.dataset;if(D.pktop)PKV.top(D.pktop);else if('pkopen' in D)PKV.gate();else PKV.click(b)});
 document.addEventListener('click',e=>{
  const s=e.target.closest?.('[data-ofside]');if(s){RHOPEN=s.dataset.ofside==='open';RHCOMP=false;RHEDIT='';renderApt();if(RHOPEN)openV()?.load();return}
@@ -14849,7 +14866,7 @@ function rhFindGo(q,now,at){
  const near=at||(RHNEAR.only?RHNEAR.back?.ll:RHNEAR.ll);
  RHFQ=q.trim();RHFR=null;const n=++RHFN;RHFO=n;clearTimeout(RHFT);RHNEAR.sel='';
  rhAfterFind();if(RHFQ.length<2)return;
- RHFT=setTimeout(()=>Promise.all([near?plFind(RHFQ,near,3000,true):{a:[],p:[]},plFind(RHFQ,at||null,at?20000:0)]).then(([k,r])=>{if(n!==RHFN)return;
+ RHFT=setTimeout(()=>Promise.all([near?plFind(RHFQ,near,3000,true):{a:[],p:[]},plFind(RHFQ,at||null,at?20000:0),msFind(RHFQ,near)]).then(([k,r,m])=>{if(n!==RHFN)return;for(const x of m)(near&&x.dist<=3000?k:r).p.push(x);
   const L=k.p.slice().sort((a,b)=>a.dist-b.dist),I=new Set(L.map(x=>x.id));
   RHFR={t:r.a.filter(x=>x.town),a:r.a.filter(x=>!x.town),n:L,p:r.p.filter(x=>!I.has(x.id)),fail:r.fail};rhAfterFind()}),now?0:350);
 }
@@ -14880,13 +14897,13 @@ function mapFindHTML(){
  const r=RHFR;
  if(!r)return '<p class="mfMsg" role="status">찾는 중</p>';
  const near=r.n||[],row=(k,b,s,x)=>'<li><button type="button" data-mf="'+k+'"><b>'+esc(b)+'</b><small>'+esc(s)+'</small>'+(x||'')+'</button></li>';
- if(!r.t.length&&!r.a?.length&&!r.p.length&&!near.length)return '<p class="mfMsg" role="status">'+(r.fail?'지금은 찾지 못했어요. 인터넷 연결을 확인해 주세요.':'“'+esc(RHFQ)+'” 검색 결과가 없어요.')+'</p>'+(r.fail?mfWord([RHFQ]).replace('>'+esc(RHFQ)+'<','>다시 찾기<'):'<h3 class="mfH">이렇게 찾아보세요</h3>'+mfWord(MFFOOD));
+ if(!r.t.length&&!r.a?.length&&!r.p.length&&!near.length)return '<p class="mfMsg" role="status">'+(r.fail?'지금은 찾지 못했어요. 인터넷 연결을 확인해 주세요.':'“'+esc(RHFQ)+'” 검색 결과가 없어요.')+'</p>'+(r.fail?mfWord([RHFQ]).replace('>'+esc(RHFQ)+'<','>다시 찾기<'):msAdd()+'<h3 class="mfH">이렇게 찾아보세요</h3>'+mfWord(MFFOOD));
  const far=r.p.slice(0,near.length>2?5:15);
  return (r.t.length||r.a?.length?'<ul class="mfList">'+r.t.map((x,i)=>row('t'+i,x.n,'동네')).join('')+(r.a||[]).map((x,i)=>row('a'+i,x.n,'주소')).join('')+'</ul>':'')+
   (near.length?'<h3 class="mfH">'+esc(mfHere())+(near.length>14?' 가까운 ':' 근처 ')+near.length+'곳'+(near.length>1?'<button type="button" data-mfmap>지도에서 모두 보기</button>':'')+'</h3>'+
    (near.length>3&&window.ShopRate?'<div class="srSort" role="group" aria-label="순서"><button type="button" data-mfsort="" aria-pressed="'+!r.by+'">가까운 순</button><button type="button" data-mfsort="rate" aria-pressed="'+!!r.by+'">점수순</button>'+(r.by&&!r.ids?'<span role="status">순위 매기는 중</span>':'')+'</div>':'')+
    '<ul class="mfList">'+mfOrder(r).map(x=>row('n'+near.indexOf(x),x.name,[x.catShort,RH.fmtDist(x.dist),window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '),srSlot(x))).join('')+'</ul>':'')+
-  (far.length?(near.length?'<h3 class="mfH">다른 지역</h3>':'')+'<ul class="mfList">'+far.map((x,i)=>row('p'+i,x.name,[x.catShort,x.addr].filter(Boolean).join(' · '))).join('')+'</ul>':'');
+  (far.length?(near.length?'<h3 class="mfH">다른 지역</h3>':'')+'<ul class="mfList">'+far.map((x,i)=>row('p'+i,x.name,[x.catShort,x.addr].filter(Boolean).join(' · '))).join('')+'</ul>':'')+msAdd();
 }
 function rhFindPick(k){
  let x=RHFR?.[k[0]]?.[+k.slice(1)];if(!x)return;const N=RHNEAR,shop=k[0]!=='t',back=N.only&&N.back||{ll:N.ll,src:N.src,name:N.name,centerName:N.centerName},find={q:RHFQ,r:RHFR};mfKeep(RHFQ);if(k[0]==='a')x={...plPoint(x.ll,RHFQ),name:x.n,addr:x.n};
@@ -14997,7 +15014,7 @@ function rhNearCard(x){
  const on=RHNEAR.sel===x.id,vis=!!rhNearVisited(x),tel=String(x.phone||'').replace(/[^0-9+]/g,'');
  const whole=!m&&(x.tour||window.DateMedia?.match(x,T))?.whole,pics=rw&&ph?rwPics(x,ph):'',strip=(pics.match(/<img/g)||[]).length>1;
  return '<li class="rhNItem'+(on?' on':'')+(rw?' rw':'')+'" data-rhnitem="'+esc(x.id)+'">'+
-  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+(no?'<i class="srNo"><span class="srOnly">순위 </span>'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.no||x.more||rw&&!x.base?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+'</small>'+srSlot(x)+nearMine(x)+'</button>'+
+  (x.no?'<i class="plNo" aria-hidden="true">'+x.no+'</i>':'')+'<button type="button" class="rhNMain" data-rhnp="'+esc(x.id)+'"><strong class="rhNName">'+(no?'<i class="srNo"><span class="srOnly">순위 </span>'+no+'</i>':'')+esc(x.name)+'</strong><small>'+esc([dKind(x)||RH.groupName(x.group),x.no||plCourseOn()?'':RH.fmtDist(x.dist),x.spot?'회원 등록':x.no||x.more||rw&&!x.base?'':window.ShopRate?.spot(x.addr||x.jb)].filter(Boolean).join(' · '))+'</small>'+srSlot(x)+nearMine(x)+'</button>'+
   (strip?'<button type="button" class="rwP" data-rhnp="'+esc(x.id)+'" tabindex="-1" aria-hidden="true">'+pics+'</button>':'')+(ph&&!strip?'<span class="plTh'+(whole?' w':'')+'">'+ph+'</span>':tel?'<a class="srTel" href="tel:'+esc(tel)+'" aria-label="'+esc(x.name)+' 전화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15 15 0 0 1 5 5.5 1.5 1.5 0 0 1 6.5 4Z"/></svg></a>':'<i class="mGo" aria-hidden="true"></i>')+
  rkEvHTML(x,!!ph)+'</li>';
 }
@@ -15099,7 +15116,7 @@ function rhNearDetail(x){
   '<div class="rhDBody">'+
    '<h2 class="rhDTitle">'+esc(x.name)+'</h2>'+
    '<p class="rhDMeta">'+esc(x.point?x.name==='찍은 자리'?x.addr:'찍은 자리':(dKind(x)||RH.groupName(x.group))+(x.dist?' · '+RH.fmtDist(x.dist):''))+(vis?visTag(x):'')+plNoTag(x)+'</p>'+(window.Arrive?.crowd?.(x)||'')+
-   srSlot(x,'head')+plActs(x,ph)+pkSlot(x)+rhPlaceVisitHead(pv)+plShots(x)+plSlot(x)+srSlot(x,'info')+(x.base?'<p class="rhNearSrc">이름과 주소는 '+esc(ShopBase.from())+'예요. 지금 여는지는 가기 전에 확인하세요.</p>':'')+siSlot(x)+
+   srSlot(x,'head')+plActs(x,ph)+pkSlot(x)+rhPlaceVisitHead(pv)+plShots(x)+plSlot(x)+srSlot(x,'info')+(x.spot?msV()?.note(x)||'':x.base?'<p class="rhNearSrc">이름과 주소는 '+esc(ShopBase.from())+'예요. 지금 여는지는 가기 전에 확인하세요.</p>':'')+siSlot(x)+
    rhTripBox(x)+
    (/^\d/.test(x.id)?ofPlaceHTML(x.id)+rhRealRevHTML({id:x.id,name:x.name}):'')+
    '<div class="mMore">'+(url&&!window.ShopRate?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">카카오맵에서 보기 ↗</a>':'')+'<button type="button" data-dhomes="'+esc(x.id)+'">이 주변 집값 보기</button>'+plNoBtn(x)+(siOn()&&/^\d/.test(x.id)&&!x.tour?'<a class="plBoss" href="shop/">사장님이세요?</a>':'')+'</div>'+
@@ -15152,7 +15169,7 @@ function rhNearListHTML(){
  if(rest.length)out+='<ol class="rhNearList">'+rest.slice(0,rhNearFirst(rest,rec?recCard:rhNearCard)).map(rec?recCard:rhNearCard).join('')+'</ol>';
  if(rec&&!rest.length)out+='<p class="rhEmpty">찾는 곳이 없어요.</p>';
  if(!sel&&RH.catList(N.cat).some(c=>c==='hos'||c==='phar')&&rest.length)out+='<p class="rhNearSrc">문을 열었는지는 전화로 먼저 확인하세요.</p>';
- if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">'+(by?.ids?(N.radius>1000?'반경 '+esc(RH.radiusLabel(N.radius))+' 안 ':'가까운 ')+(by.ids.of||10)+'곳의 순위 · ':'')+(rest.every(nearPlain)?'':'점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값 · ')+'장소 카카오맵'+(list.some(x=>x.base)?', '+esc(ShopBase.from()):'')+(by?.ids&&list.some(x=>x.more)?', 사진 한국관광공사':'')+'</p>';
+ if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">'+(by?.ids?(N.radius>1000?'반경 '+esc(RH.radiusLabel(N.radius))+' 안 ':'가까운 ')+(by.ids.of||10)+'곳의 순위 · ':'')+(rest.every(nearPlain)?'':'점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값 · ')+'장소 카카오맵'+(list.some(x=>x.base&&!x.spot)?', '+esc(ShopBase.from()):'')+(by?.ids&&list.some(x=>x.more)?', 사진 한국관광공사':'')+'</p>';
  return out;
 }
 function rhNearSheet(){
@@ -15215,7 +15232,7 @@ function rhNearSearchNow(force){
   window.DateMedia?.places(N.ll).then(T=>{if(seq===N.seq){N.tour=T;if(!N.sel)rhNearPaintList()}}).catch(()=>{});
   // 카카오는 찾을 때마다 일부만 주므로, 맛집과 카페는 공공 자료의 가게를 뒤에 잇는다(shop-base.js). 찾은 가게와 같은 곳은 뺀다.
   const baseIn=()=>{const G=RH.catList(N.cat);if(!window.ShopBase||!G.length||!G.every(c=>c==='food'||c==='cafe'))return;
-   ShopBase.near(N.ll,N.radius,G).then(L=>{
+   Promise.all([ShopBase.near(N.ll,N.radius,G),msNear(N.ll,N.radius,G)]).then(([B0,M])=>{const L=M.length?[...M,...ShopBase.fresh(B0,M)]:B0;
     if(seq!==N.seq)return;const B=ShopBase.fresh(L,[...parts.flat(),...N.items]).filter(x=>!plNope(x));if(!B.length)return;
     N.items=[...N.items,...B];N.full=L.length>=ShopBase.MAX;N.status='ok';
     if(rhNearOn()&&!N.sel)rhNearPaintList();rhPinsRefresh()
@@ -18461,7 +18478,7 @@ function dRankHTML(){
  return '<section class="rkS" aria-label="'+esc(o.name)+' '+RKN[c]+'"><h2'+(DCF||dTopNow()||dView()==='date'?'':' class="srOnly"')+'>'+esc(o.name)+(o.far&&o.name!=='내 주변'?' 근처':'')+' '+RKN[c]+(date?'':' 순위')+'</h2><div class="rkC" role="group" aria-label="종류">'+Object.keys(RKN).map(k=>'<button type="button" data-rkc="'+k+'" aria-pressed="'+(k===c)+'">'+RKN[k]+'</button>').join('')+(date?'':'<button type="button" class="rkOp" data-rkop aria-pressed="'+!!op+'">영업 중</button>')+'</div>'+
   (S.wait||op&&!op.ids?'<div class="rkW" role="status" aria-label="순위 매기는 중"><i></i><i></i><i></i></div>':o.fail?'<p class="dMiss" role="status">가게 자료를 불러오지 못했어요. '+(start?'<button type="button" class="link" data-dretry="'+o.at+'">다시 불러오기</button>':'')+'</p>':
    !L.length?'<p class="dMiss" role="status">'+(op?'지금 문을 연 것으로 확인된 곳이 없어요. 여는 시간을 모르는 가게가 많아요.':'가까운 '+RKN[c]+' 자료가 아직 없어요')+'</p>':
-   '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return rkRow(x,i<S.n?i+1:0,c)}).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+(RKS.get(o.key)?.ids?.of||o.L.length)+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+(date?'':pkTop(o.ll))+tail
+   '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return rkRow(x,i<S.n?i+1:0,c)}).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+(RKS.get(o.key)?.ids?.of||o.L.length)+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+(date?'':pkTop(o.ll)+msRow())+tail
 }
 // 다섯 곳을 모두 같은 크기로 둔다. 누르면 다른 화면으로 가지 않고 그 자리에서 펼쳐진다.
 // 목록 카드의 실제 근거 한 벌: 같은 블로그 검색 한 번으로 블로그 이름을 단 사진 세 장을, 사진이 없으면 글 제목을 붙인다. 없으면 아무것도 그리지 않는다.
@@ -18639,7 +18656,7 @@ function fkListHTML(){
   !L.length?'<p class="dMiss" role="status">'+(op?'지금 문을 연 것으로 확인된 곳이 없어요. 영업 시간을 모르는 가게가 많아요.':'가까운 가게 자료가 아직 없어요')+'</p>':
   '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return fkRow(x,i<S.n?i+1:0,pt[x.id])}).join('')+'</ol>'+(F.length>10*FKP?'<button type="button" class="dAll" data-fkmore>10곳 더 보기</button>':'')+
   '<button type="button" class="dAll" '+(all?'data-deat="'+o.ll.join()+'" data-cat="food" data-n="'+esc(o.name)+'"':'data-fkmap')+'>지도에서 크게 보기</button>'+
-  '<p class="dWhy">'+(S.n?'번호는 '+(all?'가까운':'앞에 나온')+' '+n+'곳을 점수순으로 매긴 거예요. 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값':'가까운 순서')+' · 낱말 옆 숫자는 그 말이 나온 블로그 글 수 · 후기는 블로그 글 제목 · 영업 시간은 한국관광공사 자료라 모르는 곳이 많아요</p>')+'</section>'+(all?pkTop(o.ll)+plLoveRail():'')
+  '<p class="dWhy">'+(S.n?'번호는 '+(all?'가까운':'앞에 나온')+' '+n+'곳을 점수순으로 매긴 거예요. 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값':'가까운 순서')+' · 낱말 옆 숫자는 그 말이 나온 블로그 글 수 · 후기는 블로그 글 제목 · 영업 시간은 한국관광공사 자료라 모르는 곳이 많아요</p>')+'</section>'+(all?pkTop(o.ll)+msRow()+plLoveRail():'')
 }
 const fkBody=()=>!fkOn()||!RKK&&!fkMain()?dRankHTML():RKK?fkListHTML():fkMainHTML();
 // 한 가게의 점수, 영업, 낱말이 먼저 오고 사진과 후기가 뒤따른다. 켜져 있는 동안만 기억해 다시 그려도 또 묻지 않는다.

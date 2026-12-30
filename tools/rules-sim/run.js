@@ -322,6 +322,20 @@ async function main() {
   }
   }
 
+  // ── 6-1. 나만의 맛집(app/my-spot.js): 문의함에 넣고, 관리자가 pub/myspots에 올린 것만 모두에게 보인다 ──
+  {
+    const S = { kind: 'spot', uid: 'alice', at: now, st: 'wait', spot: { n: '시험 식당', k: '한식', s: '', ll: [37.5, 127.1] } }, mineQ = u => ({ from: [{ collectionId: 'reports' }], where: { compositeFilter: { op: 'AND', filters: [['uid', u], ['kind', 'spot']].map(([k, v]) => ({ fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: enc(v) } })) } } }), allQ = { from: [{ collectionId: 'reports' }], where: { fieldFilter: { field: { fieldPath: 'kind' }, op: 'EQUAL', value: enc('spot') } } };
+    check('나만의 맛집 올리기 허용(기다림)', await setDoc('reports/spot1', S, 'alice') === 200);
+    check('올릴 때 스스로 승인 상태로 넣기 차단', await setDoc('reports/spot2', { ...S, st: 'done' }, 'alice') === 403);
+    check('올린 뒤 스스로 승인 상태로 바꾸기 차단', await commit([{ update: { path: 'reports/spot1', fields: { st: 'done' }, mask: ['st'] } }], 'alice') === 403);
+    check('승인 전: 본인과 관리자는 보고, 남과 연결한 상대와 비로그인은 못 봄', await getDoc('reports/spot1', 'alice') === 200 && await getDoc('reports/spot1', 'admin1') === 200 && await getDoc('reports/spot1', 'carol') === 403 && await getDoc('reports/spot1', 'bob') === 403 && await getDoc('reports/spot1', null) === 403);
+    check('승인 전 목록: 내 것만 묻기 허용, 남의 것과 모두 묻기 차단', await query('', mineQ('alice'), 'alice') === 200 && await query('', mineQ('alice'), 'carol') === 403 && await query('', allQ, 'carol') === 403 && await query('', allQ, 'admin1') === 200);
+    check('회원과 운영진이 모두에게 보이는 자리에 직접 쓰기 차단', await setDoc('pub/myspots', { L: {} }, 'alice') === 403 && await setDoc('pub/myspots', { L: {} }, 'staff1') === 403 && await setDoc('pub/myspots', { L: {} }, null) === 403);
+    check('관리자 승인 허용', await commit([{ update: { path: 'pub/myspots', fields: { L: { spot1: S.spot } } } }, { update: { path: 'reports/spot1', fields: { st: 'done' }, mask: ['st'] } }], 'admin1') === 200);
+    check('승인 뒤: 로그인한 사람은 보고, 비로그인은 못 봄. 고치거나 지우기 차단', await getDoc('pub/myspots', 'carol') === 200 && await getDoc('pub/myspots', null) === 403 && await setDoc('pub/myspots', { L: {} }, 'alice') === 403 && await delDoc('pub/myspots', 'alice') === 403);
+    check('남이 올린 것 지우기 차단, 본인 허용', await delDoc('reports/spot1', 'carol') === 403 && await delDoc('reports/spot1', 'alice') === 200);
+  }
+
   // ── 7. 운영진 정지 권한(blocked) ──
   await setDoc('config/roles', { who: { staff1: { g: '운영', p: ['reports'] }, stoper: { g: '운영', p: ['stop'] } } }, admin);
   check('정지 권한자 일반 회원 멈춤 허용', await setDoc('blocked/carol', { at: { __ts: now }, by: 'stoper' }, 'stoper') === 200);

@@ -8,7 +8,7 @@
   else if (root) root.ShopBase = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
-  const DIR = 'facts/eat/', STEP = 2000, MAX = 300, deg = Math.PI / 180;
+  const DIR = (root && root.location && /\/admin\//.test(root.location.pathname) ? '../' : '') + 'facts/eat/', STEP = 2000, MAX = 300, deg = Math.PI / 180;
   // 갈래 이름은 카카오의 음식 종류와 같은 말로 적어, 있던 '음식 종류로 거르기'에 그대로 걸린다. 업종이 '기타'면 종류를 적지 않는다.
   const KIND = { h: '한식', c: '중식', j: '일식', b: '분식', w: '양식', s: '술집', k: '치킨', f: '패스트푸드', n: '뷔페', g: '외국음식', d: '간식', e: '', a: '카페', t: '전통찻집' };
   const cafe = k => k === 'a' || k === 't';

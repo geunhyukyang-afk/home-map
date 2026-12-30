@@ -10,7 +10,7 @@ function make(){
     RHNEAR:{ll:[37.5,127.1],src:'pick',name:'석촌호수',centerName:'',only:false,seq:0,items:[]},CALLS:[],plPoint:ll=>({id:'pt',lat:ll[0],lng:ll[1]})};
   c.plOnly=(items,o)=>Object.assign(c.RHNEAR,{items,only:true,course:'',back:{ll:c.RHNEAR.ll,name:'석촌호수'},...o});
   c.plFind=(q,ll,rad,only)=>{c.CALLS.push([q,ll,rad,only]);return Promise.resolve(only?{a:[],p:[{id:'2',name:'나',dist:300,lat:1,lng:2},{id:'1',name:'가',dist:100,lat:1,lng:2}]}:{a:[],p:[{id:'1',name:'가',addr:'서울'},{id:'9',name:'먼곳',addr:'부산'}]})};
-  vm.createContext(c);vm.runInContext(cut('const MFFOOD=','// 화면을 열 때는 위치를 묻지 않는다.')+';this.G={rhFindGo,mapFindHTML,mapFindHome,rhFindPick,rhFindBack,rhFindMap,mfKeep,mfWords,st:()=>({q:RHFQ,r:RHFR}),open:rhFO}',c);
+  c.msFind=async()=>[];c.msAdd=()=>'';vm.createContext(c);vm.runInContext(cut('const MFFOOD=','// 화면을 열 때는 위치를 묻지 않는다.')+';this.G={rhFindGo,mapFindHTML,mapFindHome,rhFindPick,rhFindBack,rhFindMap,mfKeep,mfWords,st:()=>({q:RHFQ,r:RHFR}),open:rhFO}',c);
   return {c,DB,inp};
 }
 test('가까운 곳을 거리순으로 먼저 두고 전국 결과와 겹치지 않는다',async()=>{
