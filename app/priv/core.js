@@ -1853,7 +1853,7 @@ function missed(){
 let WOUT=[];
 function renderRec(){
   const el=$('rec');if(!el)return;monthDraw();
-  if(!PRO){el.innerHTML=db&&canWrite?`<p class="off" style="margin-top:12px"><button class="chip" data-start-home>내 조건으로 청약 찾기 ›</button></p>`:'';return}
+  if(!PRO){el.innerHTML=db&&canWrite&&guideFold()?`<p class="off" style="margin-top:12px"><button class="chip" data-start-home>내 조건으로 청약 찾기 ›</button></p>`:'';return}
   const r=recs().filter(p=>apWhere(p.x));
   const tag=p=>{const b=how(p.x).best;return p.w==='둘이 함께'?(b==='예비신혼부부'?'둘이 예비신혼으로':b==='각자 단독'?'둘이 각자 신청':'둘이 함께'):`${p.w} 단독 신청`};
   const must=p=>{if(p.ov)return false;{const g=cgr(p.x);if(g&&(g[0]==='제외'||g[2]<3))return false}const t=next(p.x).t,m=t.match(/D-(\d+)/);return /오늘/.test(t)||(m&&+m[1]<=7)};
@@ -2922,7 +2922,7 @@ function coachNow(){
  if(v==='talk')return null;
  if(v==='find')return {t:'동네, 역, 단지 이름에 "3억 이하"처럼 조건을 붙여도 돼요.'};
  if(v==='all')return null;
- if(v==='week')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'내 소득과 비교하기',b:'입력하기',act:PRO?'data-myed="s0"':'data-start-home'};
+ if(v==='week')return PRO&&incSum()?{t:'공고를 누르면 '+ourW()+' 소득과 비교해요.'}:{t:'소득을 넣으면 신청할 수 있는 공고인지 견줘 드려요.',b:'내 조건 넣기',act:PRO?'data-myed="s0"':'data-start-home'};
  if(v==='ben')return PRO?{t:'집 살 때 쓰는 혜택부터 확인해 보세요.'}:{t:'조건을 입력하면 받을 수 있는 혜택이 나와요.'};
  if(v==='plan'&&!knowsCash())return {t:'모은 돈을 입력하면 언제 얼마까지 살 수 있는지 나와요.'};
  if(v==='plan')return {t:Number.isFinite(afterSet().live)?'집값이나 더 갚을 돈을 바꿔 비교해 보세요.':'생활비를 실제 금액으로 바꾸면 남는 돈이 정확해져요.'};
@@ -3078,6 +3078,8 @@ function renderCal(){
  const cells=Array.from({length:days},(_,i)=>{const date=CALMONTH+'-'+String(i+1).padStart(2,'0'),it=byDay.get(date)||[],ph=showPic&&shots.get(date)?.[0];
   return '<button type="button" class="cDay'+(ph?' ph':'')+(date===today?' today':'')+(date===CALSEL?' sel':'')+'" data-calday="'+date+'" '+(i?'':'style="grid-column:'+(off+1)+'" ')+'aria-pressed="'+(date===CALSEL)+'" aria-label="'+(m)+'월 '+(i+1)+'일'+(it.length?' 일정 '+it.length+'건':'')+(ph?' 사진 있음':'')+'">'+(ph?'<i class="cPh" aria-hidden="true">'+dShot(ph)+'</i>':'')+'<em>'+(i+1)+'</em>'+(it.length?'<span>'+dots(it)+'</span>':'')+'</button>'}).join('');
  const list=(byDay.get(CALSEL)||[]).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+ // 전체에서는 우리 일정을 앞에 두고, 저절로 뜬 청약이 셋 이상이면 한 줄로 묶는다. 누르면 부동산에서 모두 보인다.
+ const auto=list.filter(it=>it.auto),pack=CALCAT==='all'&&auto.length>2?auto:[];if(CALCAT==='all')list.sort((a,b)=>!!a.auto-!!b.auto);
  CALLIST=list;
  const chip=(k,t)=>'<button type="button" class="cChip" data-calcat="'+k+'" aria-pressed="'+(CALCAT===k)+'">'+t+'</button>';
  const dt=P(CALSEL),sub=(...L)=>(t=>t?'<small>'+esc(t)+'</small>':'')(L.filter(Boolean).join(' · ')),recs=new Set(list.filter(it=>it.kind==='rec').map(it=>it.id)),more=showPic?(shots.get(CALSEL)||[]).filter(c=>!recs.has(c.id)):[],now=y===+today.slice(0,4);
@@ -3090,10 +3092,10 @@ function renderCal(){
   (CALYEAR?calPickHTML([...byDay.keys(),...(showPic?shots.keys():[])],CALMONTH):'')+
   '<div class="cGrid"'+(CALYEAR?' hidden':'')+'><span>'+[...WD].join('</span><span>')+'</span>'+cells+'</div>'+
   '<div class="cListHead"><b>'+dt.getDate()+'일 '+WD[dt.getDay()]+'요일</b><span>'+(CALSEL===today?'':'<button type="button" class="cToday" data-caltoday>오늘로</button>')+'<button type="button" class="cAdd" data-caladd>＋ 일정 추가</button></span></div>'+
-  '<div class="cList">'+(list.length?list.map(row).join(''):more.length?'':'<p class="cEmpty">아직 일정이 없어요</p>')+'</div>'+
+  '<div class="cList">'+(list.length?list.map((it,i)=>pack.includes(it)?'':row(it,i)).join('')+(pack.length?'<button type="button" class="cIt" data-calcat="house"><span class="cTxt"><b>청약 접수 '+pack.length+'곳</b><small>'+esc(pack[0].title)+' 외 '+(pack.length-1)+'곳</small></span></button>':''):more.length?'':'<p class="cEmpty">아직 일정이 없어요</p>')+'</div>'+
   (more.length?'<div class="cPics">'+more.map(c=>'<button type="button" data-rhopen="'+esc(c.id)+'" aria-label="'+esc(rhTitle(c))+' 기록 열기">'+dShot(c)+'</button>').join('')+'</div>':'')+
   // 고른 날 다음에 오는 일정 하나를 미리 보인다.
-  (n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'" aria-label="다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 '+esc(n.title)+'"><span class="cTxt"><strong>'+(n.day.slice(0,7)===CALMONTH?'':(n.day.slice(0,4)===CALMONTH.slice(0,4)?'':n.day.slice(0,4)+'년 ')+(+n.day.slice(5,7))+'월 ')+(+n.day.slice(8))+'일 '+WD[P(n.day).getDay()]+'요일</strong><b>'+esc(n.title)+'</b></span></button>':'')(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)[0])
+  (n=>n?'<button type="button" class="cIt cNext" data-calday="'+n.day+'" aria-label="다음 일정 · '+(+n.day.slice(5,7))+'월 '+(+n.day.slice(8))+'일 '+esc(n.title)+'"><span class="cTxt"><strong>'+(n.day.slice(0,7)===CALMONTH?'':(n.day.slice(0,4)===CALMONTH.slice(0,4)?'':n.day.slice(0,4)+'년 ')+(+n.day.slice(5,7))+'월 ')+(+n.day.slice(8))+'일 '+WD[P(n.day).getDay()]+'요일</strong><b>'+esc(n.title)+'</b></span></button>':'')((L=>L.find(x=>!x.auto)||L[0])(all.filter(x=>x.day>CALSEL&&x.day>=today).sort((a,b)=>a.day<b.day?-1:1)))
 }
 document.addEventListener('click',e=>{
  const ch=e.target.closest?.('[data-calcat]');if(ch){CALCAT=ch.dataset.calcat;renderCal();return}
@@ -3785,7 +3787,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mygo]');
 // 마이는 프로필 한 장이다: 얼굴과 숫자, 함께한 날, 단추 둘, 바로 가기 동그라미, 그림 탭 셋(사진, 저장, 내 정보). 탭 안의 것은 늘 그려 두고 보이는 것만 바꾼다.
 let MYT='pic',MYN=18;
 const MYTABS=[['pic','사진','<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'],['save','저장한 곳','<path d="M6.500 4h11v16L12 15.800 6.500 20z"/>'],['info','내 정보와 설정','<circle cx="12" cy="8.300" r="3.800"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>']];
-const myTabs=()=>'<div class="myTabs" role="tablist" aria-label="마이">'+MYTABS.map(([k,t,d])=>'<button type="button" role="tab" data-myt="'+k+'" aria-selected="'+(MYT===k)+'" aria-label="'+t+'">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg></button>').join('')+'</div>';
+const myTabs=()=>'<div class="myTabs" role="tablist" aria-label="마이">'+MYTABS.map(([k,t,d])=>'<button type="button" role="tab" data-myt="'+k+'" aria-selected="'+(MYT===k)+'" aria-label="'+t+'">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg><small>'+({pic:'사진',save:'저장',info:'내 정보'})[k]+'</small></button>').join('')+'</div>';
 function myTo(k){
  MYT=k;const u=$('usv');if(!u||editPro)return;u.dataset.mt=k;
  for(const b of u.querySelectorAll('[data-myt]'))b.setAttribute('aria-selected',String(b.dataset.myt===k));if(k==='pic')myWatch()
@@ -5326,7 +5328,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.904';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.905';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15868,8 +15870,10 @@ const inCap=(p,r,odd)=>{const c=budgetCap(rankKind),t=r?.[4]>0?lackAt(p,{sg:r[3]
 function saleRow(r,no,key,kind,was='직전',tag='',fit=false,near=false){
  const pct=key==='vol'?'':r[5]?Math.round(Math.abs(r[5])/r[7][2]*1000)/10+'%':'';
  const move=key==='vol'?r[5].toLocaleString()+'건':r[5]?(r[5]>0?'▲ ':'▼ ')+kr(Math.abs(r[5])):'같은 값';
- return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(near?rgDong({rg:r[2]}):rgT({rg:r[2],sg:r[3]}))+(r[4]&&key!=='vol'?' · <span class="keep">전용 '+arT(r[4])+'</span>':'')+'</small>'+
-  '<em class="'+(key==='vol'?'vol':r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em>'+(key==='vol'?(fit&&r[8]?'<small><span class="nb">전용 '+arT(r[4])+'</span> '+kr(r[8][2])+' · '+day4(r[8][0])+' · <span class="nb">'+saleFloor(r[8][1])+'</span></small>':r[8]?'<small class="volAt">'+kr(r[8][2])+' · 전용 '+arT(r[8][3])+' · '+day4(r[8][0])+' 계약</small>':''):'<small>이번 '+saleText(r[6])+'</small><small>'+was+' '+saleText(r[7])+'</small>')+'</button></li>'
+ return '<li><button type="button" data-rank-open="'+esc(r[0])+'" data-rank-sg="'+esc(r[3])+'" data-rank-size="'+(r[4]||'')+'" data-rank-of="'+kind+'"><i>'+no+'</i><b>'+esc(r[1])+tag+'</b><small>'+esc(near?rgDong({rg:r[2]}):rgT({rg:r[2],sg:r[3]}))+((ar=>ar?' · <span class="keep">전용 '+arT(ar)+'</span>':'')(key==='vol'?!fit&&r[8]?.[3]||r[4]:r[4]))+'</small>'+
+  // 값 하나와 까닭 하나만 적는다. 날짜와 층은 누르면 나온다.
+  (key==='vol'?(p=>p?'<em class="vol">'+kr(p[2])+'</em><small>'+move+' 거래</small>':'<em class="vol">'+move+'</em>')(r[8]):
+   '<em class="'+(r[5]>0?'up':r[5]<0?'dn':'eq')+'">'+move+(pct?' <small>'+pct+'</small>':'')+'</em><small><span class="nb">'+kr(r[7][2])+'</span> → <span class="nb">'+kr(r[6][2])+'</span></small>')+'</button></li>'
 }
 // 목록 위에서 고른 시도는 줄마다 되풀이하지 않는다.
 const rgIn=r=>{const t=rgT({rg:r[2],sg:r[3]});return rankAt!=='전국'&&t.startsWith(rankAt+' ')?t.slice(rankAt.length+1):t},dShort=s=>String(s).split('.').slice(-2).map(Number).join('.');
@@ -17033,7 +17037,7 @@ function doorsHome(recent,bar,search,note){
 
 // 부동산 탭의 두 갈래. 집 찾기에는 매매, 전세, 월세가 있고 청약에는 이번 주와 전체 공고가 있다.
 // 부동산 맨 위 한 줄: 매매, 전세, 월세, 청약
-const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>'.replace('</div>',on?'</div>':'<button type="button" class="bigBud" data-bigto="budget">예산</button></div>');
+const estSeg=on=>'<div class="estSeg" role="group" aria-label="부동산">'+Object.entries(window.openRent?HKIND:{buy:'매매'}).map(([k,t])=>'<button type="button" data-uhou data-home-kind="'+k+'" aria-pressed="'+(!on&&(window.openRent?homeKind():'buy')===k)+'">'+t+'</button>').join('')+'<button type="button" data-tab="week" aria-pressed="'+(on===1)+'">청약</button><button type="button" data-hub="fav" aria-pressed="'+(on==='fav')+'">찜</button></div>'.replace('</div>',on?'</div>':'<button type="button" class="bigBud" data-bigto="budget">'+(typeof knowsCash==='function'&&!knowsCash()?'예산 넣기':'예산')+'</button></div>');
 // ── 코스 짜기 ──
 // 둘이 다니는 순서대로 짠다. 카카오 장소는 번호만 두고, 이름과 자리는 화면을 열 때 찾은 결과에서 다시 잇는다. 직접 쓴 이름과 찾은 말은 그대로 둔다.
 // hc-dcourse: {동네 열쇠:[{c,id,q,w,tm}]}, hc-droutine: {list:[[{c,tm}]],on}
@@ -18118,7 +18122,7 @@ const pmWays=()=>[dN()+'명',!dcMine()&&dbWon()?'예산 '+(dbWon()/1e4).toLocale
 function dPmHTML(){
  if(dView()!=='date'||!window.DateBudget)return '';const m=dMeet(),w=dbWhen(),h=dHere(),s=dSpot(),sky=dSky(),r=pmRow(),L=pmLinked(),at=h.src==='area'?(s?.m?s.n:h.name):h.src==='geo'?'내 위치 근처':'';
  const next=r&&!pmSame(r)&&r.id!==m?.p?'<button type="button" class="pmN" data-pmuse><span><small>'+(r.item.day===planToday()?'오늘':'다음')+' 약속</small><b>'+esc([DatePromise.word(r.item.day,planToday())+(r.item.time?' '+dTm(r.item.time):''),r.item.title].join(' · '))+'</b></span><em>이 약속으로 보기</em></button>':'';
- return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 갈까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start),dN()+'명',sky?.line].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':'정하기')+'</em></button>'+next
+ return '<button type="button" class="pmH" data-dset><span><b>'+esc(m?DatePromise.word(w.iso,planToday())+' '+dTm(w.start):'언제 갈까요?')+'</b><strong'+(!at?' class="no"':h.src==='area'&&!s?.m?' class="at"':'')+'>'+esc(at?at+(s?.m&&h.src==='area'?'에서 만나요':''):'만날 곳을 골라 주세요')+'</strong><small>'+esc([m?'':DatePromise.word(w.iso,planToday())+' '+dTm(w.start),dN()+'명',sky?.line].filter(Boolean).join(' · ').replace(/ · /g,'\u00a0· '))+'</small></span><em>'+(m?'변경':at?'정하기':'')+'</em></button>'+(at?'':'<button type="button" class="mwG pmGo" data-dset>코스 짜기</button>')+next
 }
 // 창 안: 날짜, 시각, 만날 곳은 바로 보이고 나머지는 접어 둔다. 적는 동안에는 칸을 다시 그리지 않는다.
 // 날짜 칸을 누르면 그 자리에서 펴지는 한 달 달력. 지난날은 고를 수 없다. PMYM: 펴 둔 달, 접으면 ''.
@@ -18307,7 +18311,7 @@ function dRankHTML(){
  const tail=start?'<div class="dsGo"><button type="button" data-dcf data-dtown="'+o.at+'">'+o.name+' 하루 코스 보기</button></div>'+plLoveRail():'';
  if(!start&&!o.ll)return '';
  if(!start&&!o.wait&&!L.length&&!S.wait&&!['food','cafe','date'].some(k=>(DPK.by[k]||[]).length||DPK.pics?.[k]?.length))return '';
- return '<section class="rkS" aria-label="'+esc(o.name)+' '+RKN[c]+'"><h2'+(DCF||dTopNow()?'':' class="srOnly"')+'>'+esc(o.name)+(o.far&&o.name!=='내 주변'?' 근처':'')+' '+RKN[c]+(date?'':' 순위')+'</h2><div class="rkC" role="group" aria-label="종류">'+Object.keys(RKN).map(k=>'<button type="button" data-rkc="'+k+'" aria-pressed="'+(k===c)+'">'+RKN[k]+'</button>').join('')+(date?'':'<button type="button" class="rkOp" data-rkop aria-pressed="'+!!op+'">영업 중</button>')+'</div>'+
+ return '<section class="rkS" aria-label="'+esc(o.name)+' '+RKN[c]+'"><h2'+(DCF||dTopNow()||dView()==='date'?'':' class="srOnly"')+'>'+esc(o.name)+(o.far&&o.name!=='내 주변'?' 근처':'')+' '+RKN[c]+(date?'':' 순위')+'</h2><div class="rkC" role="group" aria-label="종류">'+Object.keys(RKN).map(k=>'<button type="button" data-rkc="'+k+'" aria-pressed="'+(k===c)+'">'+RKN[k]+'</button>').join('')+(date?'':'<button type="button" class="rkOp" data-rkop aria-pressed="'+!!op+'">영업 중</button>')+'</div>'+
   (S.wait||op&&!op.ids?'<div class="rkW" role="status" aria-label="순위 매기는 중"><i></i><i></i><i></i></div>':o.fail?'<p class="dMiss" role="status">가게 자료를 불러오지 못했어요. '+(start?'<button type="button" class="link" data-dretry="'+o.at+'">다시 불러오기</button>':'')+'</p>':
    !L.length?'<p class="dMiss" role="status">'+(op?'지금 문을 연 것으로 확인된 곳이 없어요. 여는 시간을 모르는 가게가 많아요.':'가까운 '+RKN[c]+' 자료가 아직 없어요')+'</p>':
    '<ol class="rkL">'+L.map(x=>{const i=at.get(x.id);return rkRow(x,i<S.n?i+1:0,c)}).join('')+'</ol><button type="button" class="dAll" data-deat="'+o.ll.join()+'" data-cat="'+c+'" data-n="'+esc(o.name)+'">'+RKN[c]+' 지도에서 더 보기</button><p class="dWhy">'+(date||!S.n?(o.name==='내 주변'?'내 위치':esc(o.name)+' 가운데')+'에서 가까운 순서':'가까운 '+(RKS.get(o.key)?.ids?.of||o.L.length)+'곳의 순위 · 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값')+(L.some(x=>x.pic)?' · 사진 한국관광공사':'')+'</p>')+'</section>'+(date?'':pkTop(o.ll))+tail
@@ -18345,11 +18349,13 @@ function rkPanel(x){
  if(P&&!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+P.CSS;document.head.append(c)}
  PLSEEN.set(x.id,{...x,dist:0});plInfo(x);
  return '<div class="rkX" role="region" aria-label="'+esc(x.name)+' 정보"><div class="rkQ"></div>'+plShots(x)+(P?P.slot(x,8):'')+
-  '<div class="plAc">'+(go?'<button type="button" data-droute="'+esc(x.id)+'">'+PLI('way')+'길찾기</button>':'')+(tel?'<a href="tel:'+esc(tel)+'">'+PLI('tel')+'전화</a>':'')+plHeart(x)+'<button type="button" data-rkrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button></div>'+
+  '<button type="button" class="mwG" data-rkpm="'+esc(x.id)+'">약속 정하기</button>'+'<div class="plAc">'+(go?'<button type="button" data-droute="'+esc(x.id)+'">'+PLI('way')+'길찾기</button>':'')+(tel?'<a href="tel:'+esc(tel)+'">'+PLI('tel')+'전화</a>':'')+plHeart(x)+'<button type="button" data-rkrec="'+esc(x.id)+'">'+PLI('pen')+'기록하기</button></div>'+
   srSlot(x,'info')+siSlot(x)+(/^\d/.test(x.id)?ofPlaceHTML(x.id):'')+
   '<button type="button" class="dAll" '+(x.tour?'data-pltour="'+esc(x.id)+'"':'data-dmap="'+esc(x.id)+'" data-c="'+esc(RKC)+'"')+'>지도에서 보기</button></div>'
 }
 const rkFind=id=>(rkSet().L||[]).find(x=>x.id===id);
+// 펼친 가게에서 날짜만 고르면 되는 약속을 연다. 가게 이름은 제목과 장소에 채워 둔다.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkpm]'),x=b&&rkFind(b.dataset.rkpm);if(x)openCalendar(null,null,false,{day:dbWhen().iso,time:dMeet()?.t||'',title:(x.name+' 데이트').slice(0,60),place:x.name.slice(0,90)},true)});
 // 순위를 다시 그린 뒤에도 펼쳐 둔 곳을 그대로 둔다.
 function rkPut(){
  const li=RKO&&document.querySelector('#dRank [data-rk="'+CSS.escape(RKO)+'"]');if(!li||li.querySelector('.rkX'))return;const x=rkFind(RKO);if(!x)return;

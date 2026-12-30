@@ -561,7 +561,10 @@ async function search(){
  else say('예산 내로 계약된 단지 '+cnt(open.length),risk?risk===open.length?'모두 보증금을 더 확인해야 하는 곳이에요.':cnt(risk)+'은 보증금을 더 확인해야 해서 '+(L.length>open.length?'':'맨 ')+'뒤에 있어요.':'');
  out.querySelector('.say').insertAdjacentHTML('beforeend',jump(cheapN,open.length,'값이 너무 낮아 확인할')+jump(lease,open.length+cheapN,'입주 자격을 확인할'));
  if(L.length>1)out.querySelector('.say').insertAdjacentHTML('beforeend','<label class="sortBy"><select data-sort aria-label="늘어놓는 순서">'+[['','기본 순'],['low',wol?'월세 낮은 순':'보증금 낮은 순'],['big','넓은 순'],['age','새 집 순'],['last','최근 계약 순']].filter(([k])=>!wol||k!=='last').map(([k,t])=>'<option value="'+k+'"'+((S.sort||'')===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>');
+ // 목록이 먼저 보이게, 덧붙는 말과 뒤쪽으로 가는 단추는 목록 아래에 둔다. 조심할 집의 붉은 글은 그 집 줄에 그대로 있다.
+ const tail=document.createElement('div');tail.className='sayTail';if(open.length)tail.append(...out.querySelectorAll('.say>p,.say>.toLease'));
  out.insertAdjacentHTML('beforeend','<div class="hits"></div>'+src);
+ if(tail.firstChild)out.querySelector('.hits').after(tail);
  more(0);late.then(()=>{if(id===seq&&dlg)sales(0)})
 }
 // 목록에서는 몇 월 계약인지까지만 적는다. 날짜와 자세한 면적은 누르면 나온다.
@@ -571,7 +574,7 @@ const heartI=i=>{const h=view.list[i],on=isFav(favId(S.k,S.type,h.c,h.ref));retu
 const leaseOf=(m,ref,n)=>m?.qp?.includes(ref)?'p':m?.qr?.includes(ref)?'r':m?.q?.includes(ref)||/임대|행복주택/.test(title(n))?'g':'';
 const leaseSay=k=>k==='g'?'<span class="needCheck">입주 자격이 필요할 수 있어요</span>':(k==='p'?'공공임대':'임대 전용')+' 단지 · <span class="needCheck">입주 자격 확인 필요</span>';
 const title=n=>{const [dong,name]=n||[];return /^\(?\d[\d-]*\)?$/.test(name||'')?dong+' '+name.replace(/[()]/g,''):name||'이름 확인 안 됨'};
-const where=(h,py)=>[[sgName(h.c).split(' ').slice(1).join(' '),h.name?.[0]].filter(Boolean).join(' '),'전용 '+(py&&window.X_pyN?window.X_pyN(h.ar)+'평':sqm(h.ar)),h.name?.[2]&&h.name[2]+'년\u00a0지음'].filter(Boolean).join(' · ');
+const where=(h,py,brief)=>[[sgName(h.c).split(' ').slice(1).join(' '),h.name?.[0]].filter(Boolean).join(' '),'전용 '+(py&&window.X_pyN?window.X_pyN(h.ar)+'평':sqm(h.ar)),!brief&&h.name?.[2]&&h.name[2]+'년\u00a0지음'].filter(Boolean).join(' · ');
 const price=(r,wol)=>wol?'보증금 '+won(r[2])+' · 월세\u00a0'+won(r[3]):'전세 '+won(r[2]);
 const size=n=>+n.toFixed(2),sqm=n=>size(n)+'\u2060㎡',floor=n=>!n?'층 확인 안 됨':n<0?'지하 '+-n+'층':n+'층';
 // 공공임대 세대가 섞인 단지면 그 사실을 적는다. 그 계약이 공공임대인지는 자료에 없다.
@@ -584,8 +587,8 @@ function more(from){
  box.querySelector('[data-more]')?.remove();
  box.insertAdjacentHTML('beforeend',part.map((h,i)=>{
   const at=from+i,cut=at&&h.set!==view.list[at-1].set?'<h3 class="leaseHead" data-head="'+at+'" tabindex="-1">'+(h.lease?'입주 자격 확인이 필요한 ':'값이 너무 낮아 확인이 필요한 ')+view.list.filter(x=>x.set===h.set).length.toLocaleString()+'곳'+(!h.lease&&wol&&window.X_more?.('값을 견준 방법','보증금과 월세를 함께 견주려고 월세 1만원을 보증금 200만원으로 셈했어요.')||'')+'</h3>':'';
-  return cut+`<article class="hit row" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1))}</small>
-  <p class="pr"><strong>${price(h.last,wol)}</strong> <span>${[monthOf(h.last[0])+' 계약',floor(h.last[1])].map(nbw).join(' · ')}</span></p>${h.set||h.n===h.of?'':'<p>계약 '+h.of+'건 중 '+h.n+'건 예산 내</p>'}${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.set?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.set===1?cheapSay(h):''}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
+  return cut+`<article class="hit row${wol?' wol':''}" data-hit="${from+i}"><h4><button type="button" class="open" data-one="${from+i}">${esc(title(h.name))}<i aria-hidden="true">\u00a0›</i></button></h4><small>${esc(where(h,1,1))}</small>
+  <p class="pr"><strong>${price(h.last,wol)}</strong> <span>${[monthOf(h.last[0])+' 계약',floor(h.last[1])].map(nbw).join(' · ')}</span></p>${h.set||h.n===h.of?'':'<p class="of">계약 '+h.of+'건 중 '+h.n+'건 예산 내</p>'}${h.lease?'<p>'+leaseSay(h.lease)+'</p>':''}${h.top||h.set?'':'<p>가장 최근 계약은 예산보다 높았어요.</p>'}${h.set===1?cheapSay(h):''}<p class="sale"></p>${heartI(from+i)}</article>`}).join('')+(view.list.length>view.shown?'<button type="button" class="sub" data-more>더 보기</button>':''));
  sales(from)
 }
 /* 같은 단지, 같은 면적의 최근 매매를 붙인다. 전세금이 집값에 가까우면 알린다. */

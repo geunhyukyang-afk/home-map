@@ -119,6 +119,8 @@
   // ── 나에게 해당되는지. me: {age, inc, noHome, first, reg}. 모르는 값은 null ──
   const V = { yes: '해당돼요', check: '이것만 확인하면 돼요', no: '안 돼요' };
   const ASK = { age: '생년월일', inc: '연봉', tax: '연봉', noHome: '집이 있는지', rent: '월세로 사는지', hire: '입사한 날', mil: '군 복무 기간', prev: '전에 이 감면을 받았는지', first: '집을 산 적이 있는지' };
+  // 무엇을 알려 주면 되는지까지 적는다.
+  const sayV = j => j.v === 'check' && ASK[j.ask] ? ASK[j.ask] + '만 알려 주세요' : V[j.v];
   function cond(c, me) {
     if (c.k === 'age') { const t = c.min && c.max < 120 ? '만 ' + c.min + '~' + c.max + '세' : c.min ? '만 ' + c.min + '세 이상' : '만 ' + c.max + '세 이하'; if (me.age == null) return { ok: null, t }; const a = c.mil && me.birth && me.today && milDays(me.mil) ? ageAt(shift(me.birth, me.mil, c.mil), me.today) : me.age, over = me.age > c.max;
       // 군 복무를 빼면 될 수도 있는 나이는 복무 기간부터 묻는다.
@@ -266,7 +268,7 @@
   const withUndo = (L, u) => { if (u) L.splice(Math.min(u.at, L.length), 0, undoHTML(u)); return L.join(''); };
   function gainHTML(r, me, today, open) {
     const w = when(r.x, today);
-    return `<button type="button" class="nwIt" data-nw="${r.x.id}"${r.j.v === 'no' ? '' : ` aria-expanded="${open === r.x.id}"`}><span class="nwL1"><b class="nwV ${r.j.v}">${V[r.j.v]}</b><span class="nwW${r.n != null && r.n <= 7 ? ' hot' : ''}">${esc(r.s.w === 'y' && r.n == null ? '챙기는 중 · ' + w : w)}</span></span><strong>${esc(r.x.n)}</strong><small>${esc(line(r, me))}</small></button>${r.j.v === 'no' ? '' : pickHTML(r.x.id, r.s, open)}`;
+    return `<button type="button" class="nwIt" data-nw="${r.x.id}"${r.j.v === 'no' ? '' : ` aria-expanded="${open === r.x.id}"`}><span class="nwL1"><b class="nwV ${r.j.v}">${sayV(r.j)}</b><span class="nwW${r.n != null && r.n <= 7 ? ' hot' : ''}">${esc(r.s.w === 'y' && r.n == null ? '챙기는 중 · ' + w : w)}</span></span><strong>${esc(r.x.n)}</strong><small>${esc(line(r, me))}</small></button>${r.j.v === 'no' ? '' : pickHTML(r.x.id, r.s, open)}`;
   }
   // ── 날짜를 따라가는 소식(청약) ── 새 공고, 접수, 당첨 발표, 계약을 한 줄로 이어 알린다.
   // x: {id, n, v, why, ann 나온 날, near 가까운 까닭, w·ap 공고 화면에서 표시한 관심과 신청, steps:[{k 이름, a 시작, b 끝, t: entry|win|sign}]}. 이미 끝난 단계는 앱 본문이 뺀다.
@@ -376,7 +378,7 @@
     const fold = (k, t, h, open) => h ? `<details data-k="${k}"${open ? ' open' : ''}><summary>${t}</summary>${h}</details>` : '';
     const say = t => esc(t).replace(/만 원/g, '만\u00a0원').replace(/%(?=[가-힣])/g, '%\u2060');
     const act = (v, t) => `<button type="button" data-nww="${v}">${t}</button>`;
-    return `<div class="nwP nwD"><p class="nwLead"><b class="nwV ${j.v}">${V[j.v]}</b><span class="nwW${n != null && n <= 7 ? ' hot' : ''}">${esc(time)}</span></p>
+    return `<div class="nwP nwD"><p class="nwLead"><b class="nwV ${j.v}">${sayV(j)}</b><span class="nwW${n != null && n <= 7 ? ' hot' : ''}">${esc(time)}</span></p>
     ${pen && !j.ask ? `<div data-nwo="hero">${pen.hero}</div>` : `<h2 class="nwHero"><b>${say(cut(gain, 44))}</b></h2>`}
     ${pen && !j.ask && pen.room ? `<input type="range" class="nwRange" data-nwf="add" min="10" max="${pen.room}" step="10" value="${pen.add}" aria-label="더 넣을 돈" aria-valuetext="${man(pen.add)}"><p class="nwEnds"><span>10만 원</span><span>${man(pen.room)}</span></p>` : ''}
     ${x.gone ? '<p class="nwOne">정부 자료에서 빠졌어요. 끝났을 수 있으니 정부24에서 확인하세요.</p>' : x.chg ? `<p class="nwOne"><b>${dot(x.chg.at)}에 ${esc(x.chg.what)} 바뀜</b>${x.chg.was ? ` · 전에는 ${esc(x.chg.was)}` : ''}</p>` : ''}
