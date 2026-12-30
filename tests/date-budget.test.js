@@ -15,7 +15,7 @@ test('합계는 칸마다의 값과 교통비를 더한 것과 똑같다',()=>{
   assert.equal(p.sum.lo,L.reduce((a,c)=>a+c.lo,0));assert.equal(p.sum.hi,L.reduce((a,c)=>a+c.hi,0));assert.ok(L.every(c=>c.lo<=c.hi&&c.lo>=0));
   assert.equal(p.over,p.sum.hi>b)}
 });
-test('예산이 모자라면 숨기지 않는다',()=>{const p=go(30000);assert.equal(p.over,true);assert.match(B.head(p),/넘을 수 있어요/)});
+test('예산이 모자라면 숨기지 않는다',()=>{const p=go(30000);assert.equal(p.over,true);assert.match(B.head(p),/예산보다 [\d,]+원쯤 더 들어요/);assert.equal(p.short,p.sum.hi-30000)});
 test('시간은 이어지고, 끼니 사이는 네 시간 반을 비우고, 밥 바로 뒤에 카페로 가지 않는다',()=>{
  for(const start of ['11:00','11:30','12:00','13:00','13:55','14:00','15:30','17:00','18:30'])for(const b of B.TIERS){const p=go(b,{start});if(!p.ok)continue;
   p.stops.forEach((s,i)=>{assert.equal(s.end,s.at+s.stay);if(i)assert.ok(s.at>=p.stops[i-1].end+s.hop.min,start+' '+i);if(s.c==='cafe'&&i)assert.notEqual(p.stops[i-1].c,'food')});
