@@ -6,4 +6,4 @@ test('별점 지우기는 별의 큰 글씨를 물려받지 않는다',()=>A.mat
 test('혜택 줄에는 금액이나 비율이 든 말을 먼저 보인다',()=>{
  const pick=w=>{const P=w.split(/ · (?![^(]*\))/),at=Math.max(0,P.findIndex(x=>/최대|최고|\d%|만 원|무료/.test(x)));return P.splice(at,1)[0]};
  A.equal(pick('부모님과 따로 사는 무주택 청년 · 월 최대 20만 원 × 24개월'),'월 최대 20만 원 × 24개월');A.equal(pick('부부 중 1명 만 55세 이상 · 평생 매달 연금 수령'),'부부 중 1명 만 55세 이상');
- A.ok(S.includes("/최대|최고|\\d%|만 원|무료/"));A.ok(S.includes('<h2 class="benTop">받을 수 있는 혜택</h2>'))});
+ A.ok(S.includes("/최대|최고|\\d%|만 원|무료/"));A.ok(S.includes('<h2 class="benTop srOnly">받을 수 있는 혜택</h2>')&&S.includes("'받을 수 있는 혜택')}"))});

@@ -13,4 +13,4 @@ test('언제 얼마까지 제목은 한 번만',()=>{
 test('세금 계산은 아는 예산을 넣어 두고, 바꾸면 되돌리는 단추를 보인다',()=>{
   assert.match(tax,/if\(V\.mine\)\{V\.price=V\.mine/);assert.match(tax,/mb\.hidden=V\.price===V\.mine/);assert.match(html,/window\.X_taxFirst=/);
 });
-test('전체 기능에 찜한 가게가 있다',()=>assert.match(html,/\['heart','찜한 가게','loves'\]/));
+test('전체 기능에 찜한 곳가 있다',()=>assert.match(html,/\['heart','찜한 곳','loves'\]/));
