@@ -31,12 +31,14 @@ test('직장을 고르면 칸에는 적은 말이 남고 좌표 대신 번호를
 });
 test('직장 자리를 찾는 동안은 다녀온 곳을 기록하지 않는다',()=>{const s=fs.readFileSync(path.join(__dirname,'../app/date-track.js'),'utf8');A.match(s,/live\(\)&&!hold\(\)/);A.match(s,/S=hold\(\)\?start\(at\):step/)});
 
-const pub=near=>new Function('RH','window','ShopBase','ListIn',at('const pubOf=','const plLoved=')+';return {pubOf,pubKeep,pubLook,pubName}')(RH,{ShopBase:1},{near:async()=>near,same:(x,y)=>y.ok},L);
+const HERE=[37.49,126.99],pub=(near,asked=[])=>new Function('RH','window','ShopBase','ListIn','RHNEAR','dHere','dSpot',at('const pubAt=','const plLoved=')+';return {pubOf,pubKeep,pubLook,pubName,plSay}')(RH,{ShopBase:1},{near:async p=>(asked.push(p),near),same:(x,y)=>y.ok},L,{src:'pick',only:true,ll:[37.5,127]},()=>({src:'area',ll:HERE}),()=>null);
 test('찜에는 공공 자료에 같은 가게가 하나일 때만 그 이름과 자리를 적는다',async()=>{
  const x={id:'9',name:'달빛커피 역앞점',lat:37.5,lng:127},v={c:'cafe',q:'달빛커피 역앞점'};
- A.deepEqual(await pub([{name:'달빛 커피',lat:37.50001,lng:127,ok:1},{name:'딴집',lat:37.5,lng:127}]).pubKeep(x,v),{c:'cafe',q:'달빛 커피',bl:[37.50001,127]});
+ A.deepEqual(await pub([{name:'달빛 커피',lat:37.50001,lng:127,ok:1},{name:'딴집',lat:37.5,lng:127}]).pubKeep(x,v),{c:'cafe',q:'달빛 커피',bl:[37.50001,127],u:1});
  A.deepEqual(await pub([{name:'달빛커피1',lat:37.5,lng:127,ok:1},{name:'달빛커피2',lat:37.5,lng:127,ok:1}]).pubKeep(x,v),v,'둘 이상이면 정하지 않는다');
  const p=pub([{name:'달빛 커피',lat:37.5,lng:127,ok:1}]);await p.pubLook([x]);A.equal(p.pubName('9'),'달빛 커피');A.equal(p.pubName('8'),'');
+ const asked=[];await pub([],asked).pubKeep(x,v);A.ok(asked.length&&asked.every(q=>q===HERE),'카카오에서 찾은 자리가 아니라 보고 있는 동네로 공공 자료를 편다');
+ A.equal(p.plSay(x),'달빛 커피');A.equal(p.plSay({id:'8',name:'별빛'}),'','캘린더에 카카오 이름을 옮기지 않는다');A.equal(p.plSay({id:'8',name:'별빛'},{u:1,q:'내가 친 말'}),'내가 친 말');A.equal(p.plSay({id:'b1',name:'공공'}),'공공');
 });
 test('옛 지도 목록에는 공공 자료의 자리만 있고 카카오 주변 시설이 없다',()=>{
  const r=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',f),'utf8')),P=r('tools/public-ll.json'),M=r('apts.json').apts,B=r('tools/base.json');A.ok(M.length>=152);

@@ -6,11 +6,11 @@ const html = require('./_full.js')();
 const sw = fs.readFileSync(path.join(__dirname, '../app/sw.js'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); A.ok(i >= 0 && j > i, a); return html.slice(i, j); };
 
-test('판 번호 v105.968 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.969 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.968\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.969\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.968'"));
+  A.ok(html.includes("const BUILD='v105.969'"));
 });
 
 test('두 직장 가운데 동네: 직장 위치를 아는 둘이면 그 사이의 가운데 시군구, 아니면 사는 곳', () => {

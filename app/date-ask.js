@@ -10,15 +10,15 @@
   'use strict';
   const KIND = { food: '맛집', cafe: '카페', date: '나들이', stay: '숙소', etc: '장소', pin: '찍은 곳', own: '직접 쓴 곳' };
   const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '', day = v => /^\d{4}-\d\d-\d\d$/.test(v || '') && !isNaN(Date.parse(v)), clock = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '');
-  // 한 곳: {c, id+q} 또는 {c, w, ll?}. 상대가 적은 값이라 모양이 맞는 것만 받는다.
+  // 한 곳: {c, id, q?, u?} 또는 {c, w, ll?}. q는 공공 자료의 이름이나 본인이 친 말이고 u가 그 표시다. 카카오에서 찾은 이름은 적지 않는다. nm은 볼 때 다시 찾은 이름이라 저장하지 않는다. 상대가 적은 값이라 모양이 맞는 것만 받는다.
   function stop(s) {
     if (!s || !Object.hasOwn(KIND, s.c)) return null;
     const id = /^\d{3,15}$/.test(s.id || '') ? String(s.id) : '', q = str(s.q, 60), w = str(s.w, 60), L = Array.isArray(s.ll) ? s.ll.slice(0, 2).map(Number) : [], tm = clock(s.tm) ? { tm: s.tm } : {};
-    if (id && q) return { c: s.c, id, q, ...tm };
+    if (id) return { c: s.c, id, ...(q ? { q } : {}), ...(s.u === 1 ? { u: 1 } : {}), ...tm };
     if (!w) return null;
     return { c: s.c, w, ...(L.length === 2 && L[0] > 32 && L[0] < 39.5 && L[1] > 124 && L[1] < 132 ? { ll: L } : {}), ...tm };
   }
-  const nameOf = s => s.w || s.q;
+  const nameOf = s => s.nm || s.w || s.q || KIND[s.c];
   function ask(v) {
     if (!v || !(+v.at > 0) || !day(v.iso) || !clock(v.t) || !Array.isArray(v.s)) return null;
     const s = v.s.slice(0, 12).map(stop).filter(Boolean); if (!s.length) return null;

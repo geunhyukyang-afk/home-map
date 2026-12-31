@@ -2,7 +2,7 @@
 const test=require('node:test'),A=require('node:assert');
 const S=require('./_full.js')();
 const src=S.slice(S.indexOf('function pairNews(){'),S.indexOf('let nbLate=0;'));
-const run=(C,M,L,K=[])=>new Function('pairOn','peerOf','nm','esc','escT','rhTitle','dNews','rpNew','plNew','akNow','akWhen','DateAsk',src+';return pairNews()')(()=>1,()=>'b',()=>'하늘',String,String,c=>c.t,()=>C,()=>M,()=>L,()=>K,(d,t)=>d+' '+t,require('../app/date-ask.js'));
+const run=(C,M,L,K=[])=>new Function('pairOn','peerOf','nm','esc','escT','rhTitle','dNews','rpNew','plNew','akNow','akWhen','DateAsk','const plNm=o=>o.q;'+src+';return pairNews()')(()=>1,()=>'b',()=>'하늘',String,String,c=>c.t,()=>C,()=>M,()=>L,()=>K,(d,t)=>d+' '+t,require('../app/date-ask.js'));
 test('새 기록, 댓글, 찜한 가게를 종에 담고 어디로 갈지 적는다',()=>{
  const r=run([{t:'가'},{t:'나'}],[{to:'r1',text:'좋다'}],[{id:'7',q:'카페'}]);
  A.deepEqual(r.map(x=>x.go),['feed','talk','love']);A.equal(r[0].s,'나 외 1개');A.equal(r[1].apt,'r1');A.equal(r[2].apt,'7');
