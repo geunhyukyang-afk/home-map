@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.969';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.970';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -17417,7 +17417,7 @@ const pubOf=async(x,at=pubAt())=>{if(!window.ShopBase||!Array.isArray(at)||!RH.i
 // 친 말로 보고 있는 동네의 공공 자료를 먼저 찾는다.
 const pubFind=(q,at=pubAt())=>window.ShopBase?.find&&Array.isArray(at)?ShopBase.find(q,at,3000).catch(()=>[]):Promise.resolve([]);
 // 찜과 가고 싶지 않은 곳에 적어 둘 이름과 자리(bl). 공공 자료에 없으면 본인이 친 말만 남고, 그것도 없으면 비워 둔다.
-const pubKeep=async(x,v)=>{if(!x||v.ll||!/^\d+$/.test(x.id))return v;const y=await Promise.race([pubOf(x),new Promise(ok=>setTimeout(ok,1500))]).catch(()=>null);return y?{...v,q:y.name.slice(0,60),bl:[y.lat,y.lng],u:1}:v};
+const pubKeep=async(x,v)=>{if(!x||v.ll||!/^\d+$/.test(x.id))return v;const y=await Promise.race([pubOf(x),new Promise(ok=>setTimeout(ok,4000))]).catch(()=>null);return y?{...v,q:y.name.slice(0,60),bl:[y.lat,y.lng],u:1}:v};
 const PUBN=new Map(),pubName=id=>PUBN.get(String(id))||'';
 const pubLook=(L,at=pubAt())=>Promise.all(L.filter(x=>x?.id&&x.name&&x.lat!=null&&!PUBN.has(String(x.id))).slice(0,12).map(async x=>{const y=await pubOf(x,at);if(y)PUBN.set(String(x.id),y.name.slice(0,30))}));
 // 다른 곳(캘린더)에 옮겨 적어도 되는 이름. 카카오에서 찾은 이름이면 빈칸이다.
@@ -17704,8 +17704,9 @@ document.addEventListener('click',async e=>{
  if('plvmap' in D||D.plvgo){b.disabled=true;await plLoveShow(D.plvgo||'');b.disabled=false;return}
  const id=D.plove,on=plLoved(id),o=plLoves().find(y=>y.id===id),x=(RHNEAR.items||[]).find(y=>y.id===id)||PLSEEN.get(id);if(!x&&!o)return;
  if(x)PLSEEN.set(id,{...x,dist:0});
- b.disabled=true;const kept=on?null:await plMarkV(id,x,o);b.disabled=false;
- if(!await saveMine('pl-'+id,on?{i:''}:{i:'yes',...kept},b))return;
+ // 누르면 하트부터 켠다. 처음 보는 동네는 공공 자료를 받느라 잠깐 걸린다.
+ b.disabled=true;if(!on)b.setAttribute('aria-pressed','true');const kept=on?null:await plMarkV(id,x,o);b.disabled=false;
+ if(!await saveMine('pl-'+id,on?{i:''}:{i:'yes',...kept},b)){if(!on)b.setAttribute('aria-pressed','false');return}
  document.querySelector('.plVD')?.hcDraw();if(rhNearOn())renderApt();else if(onDate()){const at=()=>[...document.querySelectorAll('#dRank .fkHt[data-plove="'+CSS.escape(id)+'"]')].at(-1)?.getBoundingClientRect().top,y=b.isConnected&&b.closest('#fkR')?at():null;dPaint();const z=y==null?null:at();if(z!=null&&Math.abs(z-y)>1)scrollBy(0,z-y)}
  toast(on?'찜에서 뺐어요':kept.q?'찜했어요':'찜했어요. 이름을 적어 두면 다음에도 찾아 드려요',on?null:kept.q?['모두 보기','data-ploves']:['이름 적기','data-plold="'+esc(id)+'"'])
 });
