@@ -24,8 +24,10 @@
   const relay = () => Date.now() < END ? api.RELAY.replace(/\/$/, '') : '';
 
   // "서울 성동구 성수동1가 685" → ['성수', '성동구']. 한 글자만 남는 이름(중구)은 그대로 쓴다.
+  // "이동읍"의 이동처럼 흔한 낱말이 되는 이름은 줄이지 않는다. 다른 지역 글의 "이동"과 맞아 버린다.
+  const WORD = /^(이동|자동|활동|운동|행동|공동|감동|작동|출동|충동|노동|아동|변동|연동|가동|거리|정리|처리|관리|요리|자리|우리|소리|유리|방면|정면|측면|전면|화면|표면)$/;
   function areas(addr) {
-    const t = String(addr || '').split(/\s+/), cut = (w, re) => { const s = w.replace(re, ''); return s.length > 1 ? s : w; };
+    const t = String(addr || '').split(/\s+/), cut = (w, re) => { const s = w.replace(re, ''); return s.length > 1 && !WORD.test(s) ? s : w; };
     return [...t.filter(w => /[가-힣]\d*(동|동\d*가|읍|면|리)$/.test(w)).map(w => cut(w, /\d*(동\d*가?|읍|면|리)$/)), ...t.filter(w => /[가-힣](구|군|시)$/.test(w) && !/(특별|광역)/.test(w))].filter((w, i, a) => w.length > 1 && a.indexOf(w) === i);
   }
   // 길 주소에는 동 이름이 없어 지번 주소(jb)를 함께 본다.
@@ -40,12 +42,19 @@
     return !(/^["'”’)\]\s]*(?:바로\s*)?(?:옆|뒤|앞|맞은편|건너편|근처|인근|주변|지나)/.test(a) || /^\s*(?:에서\s*)?(?:먹고|갔다가|들렀다|들러|찍고)/.test(a) || /^(?:이랑|랑|하고)\s/.test(a) ||
       /^\s*(?:[&+→>]|,[^,]{1,20},)\s*\S/.test(a) || /[&+→>]\s*$/.test(b) || MANY.test(rest) || MANY.test(b + a));
   }
+  // 제목이 다른 시군구의 가게라고 밝힌 글은 이름이 같아도 남의 가게다("홍성 맛집 장어촌"). 우리 동네 이름도 함께 있으면 그대로 본다.
+  const CITY = '가평 강릉 강진 강화 거제 거창 경산 경주 계룡 고령 고성 고양 고창 고흥 곡성 공주 과천 광명 광양 광주 괴산 구례 구리 구미 군산 군위 군포 금산 기장 김제 김천 김포 김해 나주 남양주 남원 남해 논산 단양 달성 담양 당진 동두천 동해 목포 무안 무주 문경 밀양 보령 보성 보은 봉화 부안 부여 부천 사천 산청 삼척 상주 서귀포 서산 서천 성남 성주 속초 수원 순창 순천 시흥 신안 아산 안동 안산 안성 안양 양구 양산 양양 양주 양평 여수 여주 연천 영광 영덕 영동 영암 영양 영월 영주 영천 예산 예천 오산 옥천 옹진 완도 완주 용인 울릉 울주 울진 원주 음성 의령 의성 의왕 의정부 이천 익산 인제 임실 장성 장수 장흥 전주 정선 정읍 제주 제천 증평 진도 진안 진주 진천 창녕 창원 천안 철원 청도 청송 청양 청주 춘천 충주 칠곡 태백 태안 통영 파주 평창 평택 포천 포항 하남 하동 함안 함양 함평 합천 해남 홍성 홍천 화성 화순 화천 횡성 서울 부산 대구 인천 대전 울산 세종'.split(' ');
+  function away(title, p) {
+    const t = ' ' + text(title).split(text(p?.name)).join(' ') + ' ', W = where(p), at = c => new RegExp('(^|[^가-힣])' + c + '(시|군|읍|역|시내)?(?=[^가-힣]|맛집|카페)').test(t);
+    if (areas(W).some(a => t.includes(a))) return false;
+    return CITY.some(c => !W.includes(c) && at(c));
+  }
   function pick(docs, p, max) {
     const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set();
     if (n.length < 2 || !A.length) return out;
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), img = String(d.img || '').replace(/^http:/, 'https:'), url = String(d.url || '');
-      if (!title.includes(n) || !own(d.title, p.name) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
+      if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
       if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(img)) continue;
       seen.add(img); out.push({ img, url, by: text(d.by) || '블로그', title: text(d.title) });
       if (out.length >= (max || 8)) break;
@@ -80,7 +89,7 @@
     if (n.length < 2 || !A.length) return all;
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), body = text(d.text), url = String(d.url || '');
-      if (!title.includes(n) || !own(d.title, p.name) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
+      if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
       const S = body.replace(/([.!?~])\s+/g, '$1\n').split(/\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
       const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
@@ -94,7 +103,7 @@
     const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set(), add = x => { const t = plain(x.title); if (out.length < max && t.length > n.length + 5 && !seen.has(t)) { seen.add(t); out.push({ title: x.title, url: x.url, by: x.by }); } };
     if (n.length < 2 || !A.length) return out;
     lines(docs, p, max).forEach(add);
-    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && own(d.title, p.name) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
+    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && own(d.title, p.name) && !away(d.title, p) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
     return out;
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
