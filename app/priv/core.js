@@ -17449,7 +17449,7 @@ function plLoveReady(){
 }
 const plLovedAt=x=>!!x&&(plLoved(x.id)||[...PLSEEN.values()].some(y=>plLoved(y.id)&&y.name===x.name&&(x.lat==null||RH.crowMeters([y.lat,y.lng],[x.lat,x.lng])<60)));
 async function plLoveShow(id){
- const all=plLoves(),W=plFew(all,150),L=await plLoveAll(W),x=L.find(y=>y.id===id),more=all.length-W.length;if(id&&!x&&all.some(o=>o.id===id&&plOldId(o.id))){plOldOpen(id);return}if(id?!x:!L.length){toast('지금은 이곳을 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
+ const all=plLoves(),W=plFew(all,150),L=await plLoveAll(W),x=L.find(y=>y.id===id),more=all.length-W.length;if(id&&!x&&navigator.onLine!==false&&all.some(o=>o.id===id&&plOldId(o.id)&&!o.im&&o.who.includes(me))){plOldOpen(id);toast('지금은 이곳을 찾지 못했어요. 이름을 다시 적으면 찾을 수 있어요');return}if(id?!x:!L.length){toast('지금은 이곳을 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
  const sheet=!!document.querySelector('.plVD[open]');
  plOnly(L.map(y=>({...y,wish:1})),{course:'찜한 곳',name:'찜한 곳',many:L.length>30});document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!MAPNEAR||AVW!=='map')browseTrail.near(()=>RHNEAR.only&&RHNEAR.course==='찜한 곳',sheet?plLoveOpen:null,plCourseOff);setMapNear(true);if(id)setTimeout(()=>{if(RHNEAR.sel!==id)rhNearSelect(id)},60);if(!id&&more)toast(more.toLocaleString()+'곳이 더 있어요. 찜한 곳을 다시 누르면 이어서 보여요')
 }
@@ -17681,14 +17681,14 @@ async function plOldPut(o,x){
  const own=!!(x.own||x.point),pub=!!(x.tour||x.base),id=own||pub?o.id:String(x.id);let v={q:own?(x.own?x.name:x.typed):pub?x.name:plTq(x),u:1,...(x.point?{ll:[x.lat,x.lng]}:pub?{bl:[x.lat,x.lng]}:{})};
  if(!own&&!pub)v=await pubKeep(x,v);v.q=String(v.q||'').trim().slice(0,60);if(!v.q){toast('이름을 적어 주세요');return false}
  const c=own?o.c:pub?x.group:dcCat(x);
- if(o.k){const nk='pl-'+id;if(!await writeMark('pl/old',doc=>{const M={...(doc.items||{})},was=M[o.k];if(!was||!plOldIs(o.k,was))return doc;const {q,bl,ll,u,...rest}=was;delete M[o.k];if(!M[nk])M[nk]={...rest,c,...v};return {...doc,items:M,at:Date.now()}},null))return false}
+ if(o.k){const nk='pl-'+id;if(!await writeMark('pl/old',doc=>{const M={...(doc.items||{})},was=M[o.k];if(!was?.i||was.im||(was.q||'')!==o.q)return doc;const {q,bl,ll,u,...rest}=was;delete M[o.k];if(!M[nk])M[nk]={...rest,c,...v};return {...doc,items:M,at:Date.now()}},null))return false}
  else{const all=store.get('hc-dcourse',null)||{};all[o.a]=dcClean(all[o.a]).map(s=>s.id===o.id&&s.q===o.q&&!s.u?{...(pub?{c,w:v.q,ll:v.bl}:x.point?{c:'pin',w:v.q,ll:v.ll}:{c,id,q:v.q,u:1}),...(s.tm?{tm:s.tm}:{})}:s);store.set('hc-dcourse',all);DCO.key='';if(DPK.status==='ok')dcLoad()}
  PLSEEN.delete(o.id);PLNOC=null;PLRD='';if(!own&&!pub)PLSEEN.set(id,{...x,dist:0});return true
 }
 function plOldOpen(id=''){
  const d=document.createElement('dialog');d.className='dEd plVD plOD';d.setAttribute('aria-label','가게 이름 정리');let L=[];
  const nm=o=>o.q||PLSEEN.get(o.id)?.name||'이름 없는 '+DCK[o.c];
- const draw=()=>{L=plOldL();if(id)L.sort((a,b)=>(b.id===id)-(a.id===id));d.innerHTML='<div class="dEdBox"><header><button type="button" data-plx aria-label="닫기">×</button><b>가게 이름 정리</b></header><div class="dEdB">'+
+ const draw=()=>{L=plOldL();const v=id&&mk(me,'pl-'+id);if(v?.i&&!L.some(o=>o.id===id))L.unshift({k:'pl-'+id,id,c:DCK[v.c]?v.c:'etc',q:v.q||'',w:v.i==='yes'?'찜한 곳':'가고 싶지 않은 곳'});if(id)L.sort((a,b)=>(b.id===id)-(a.id===id));d.innerHTML='<div class="dEdBox"><header><button type="button" data-plx aria-label="닫기">×</button><b>가게 이름 정리</b></header><div class="dEdB">'+
   (L.length?'<p class="plON">지도에서 온 이름은 저장해 둘 수 없어요. 가게를 눌러 다시 찾거나 이름을 직접 적어 주세요.</p><ul>'+L.map((o,i)=>'<li><button type="button" class="dEdP" data-plo="'+i+'"><span><b>'+esc(nm(o))+'</b><small>'+esc([DCK[o.c],o.w].join(' · '))+'</small></span></button><a class="plOK" href="https://place.map.kakao.com/'+esc(o.id)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(nm(o))+' 카카오맵에서 보기">카카오맵</a></li>').join('')+'</ul>':'<p class="plVN">모두 정리했어요.</p>')+'</div></div>'};
  d.hcDraw=draw;draw();document.body.append(d);d.showModal();d.onclose=()=>{d.remove();document.querySelector('.plVD')?.hcDraw?.();if(onDate())dPaint();else if(rhNearOn())renderApt()};
  d.addEventListener('click',e=>{const b=e.target.closest('[data-plo]'),o=b&&L[+b.dataset.plo];if(!o)return;
