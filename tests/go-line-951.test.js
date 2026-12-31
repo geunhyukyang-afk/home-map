@@ -9,7 +9,7 @@ test('다녀온 약속은 이레 안에서 기록이 없는 날만 한 번 권�
  A.equal(env([row('p1','2026-12-28')],[{at:'2026-12-28'}]),null);A.equal(env([row('p1','2026-12-28')],[],['p1']),null);
  A.equal(env([row('p1','2026-12-20')]),null);A.equal(env([row('p1','2026-12-31')]),null);A.equal(env([row('p1','2026-12-28','치과','기타')]),null)});
 test('추천 코스가 있을 때 가게를 넣으면 코스가 한 곳으로 줄지 않는다',()=>{
- const f=(C,own,x)=>{const all={k:own},out={};new Function('store','out','C','x',`const dcAreaKey=()=>'k',dcClean=L=>L||[],plStop=x=>({c:x.c,id:x.id}),plSame=(a,b)=>a.id===b.id,dCourse=()=>C,dcStops=C=>C.map(k=>({c:k.c,id:k.x.id,tm:'12:00'})),plLovedAt=x=>!!x.love,rhNearVisited=()=>false,DPK={status:'x'},DCO={},dcLoad=()=>{},toast=t=>{out.t=t};${cut('function plAdd(x){','// ── 가게 찜')}plAdd(x)`)({get:()=>all,set:(k,v)=>{out.S=v.k}},out,C,x);return out};
+ const f=(C,own,x)=>{const all={k:own},out={};new Function('store','out','C','x',`const dcAreaKey=()=>'k',dcClean=L=>L||[],plStop=x=>({c:x.c,id:x.id}),plSame=(a,b)=>a.id===b.id,dCourse=()=>C,dcStops=C=>C.map(k=>({c:k.c,id:k.x.id,tm:'12:00'})),plLovedAt=x=>!!x.love,rhNearVisited=()=>false,DPK={status:'x'},DCO={},dcLoad=()=>{},dcName=()=>{},toast=t=>{out.t=t};${cut('function plAdd(x){','// ── 가게 찜')}plAdd(x)`)({get:()=>all,set:(k,v)=>{out.S=v.k}},out,C,x);return out};
  const C=[{c:'food',x:{id:'1',name:'가',love:1}},{c:'cafe',x:{id:'2',name:'나'}},{c:'food',x:{id:'3',name:'다'}}];
  let o=f(C,null,{c:'food',id:'9'});A.deepEqual(o.S.map(k=>k.id),['1','2','9']);A.match(o.t,/^다 대신/);A.ok(o.S.every(k=>!k.tm));
  o=f(C,null,{c:'date',id:'9'});A.deepEqual(o.S.map(k=>k.id),['1','2','3','9']);

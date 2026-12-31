@@ -87,6 +87,13 @@
     for (const [k, xs] of hit) { const s = xs.filter(x => sure(x, k)); for (const x of s.length ? s : xs) out.add(x); }
     return L.filter(x => !out.has(x));
   }
+  // 친 말로 보고 있는 자리 둘레의 가게를 찾는다. 낱말이 모두 이름이나 주소에 있고, 하나는 이름에 있어야 한다. 이름이 같은 곳, 그 말로 시작하는 곳, 가까운 곳 차례.
+  async function find(q, ll, radius, max) {
+    const W = String(q || '').split(/\s+/).map(plain).filter(Boolean), all = W.join(''); if (all.length < 2) return [];
+    const rank = x => { const n = plain(x.name); return n === all ? 0 : n.startsWith(all) ? 1 : n.includes(all) ? 2 : 3; };
+    return (await near(ll, radius || 3000, null, 1e5)).filter(x => { const n = plain(x.name), a = plain(x.addr); return n.includes(all) || W.some(w => w.length > 1 && n.includes(w)) && W.every(w => n.includes(w) || a.includes(w)); })
+      .map(x => [rank(x), x]).sort((a, b) => a[0] - b[0] || a[1].dist - b[1].dist).slice(0, max || 8).map(r => r[1]);
+  }
   const from = () => '행정안전부 인허가 자료' + (info && /^\d{4}-\d\d-\d\d$/.test(info.asOf) ? '(' + (+info.asOf.slice(5, 7)) + '월 ' + (+info.asOf.slice(8)) + '일)' : '');
-  return { near, fresh, same, read, cells, from, KIND, MAX };
+  return { near, find, fresh, same, read, cells, from, KIND, MAX };
 });
