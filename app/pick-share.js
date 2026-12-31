@@ -1,4 +1,5 @@
 // 추천 맛집: 다녀온 가게를 본인이 고른 것만 다른 사람에게 보인다.
+// 가게 이름은 공공 자료의 이름이거나 본인이 적은 이름(nn)이다. 카카오에서 찾은 이름은 올리지 않는다. 예전에 올린 것은 그대로 둔다.
 // 밖으로 나가는 것은 가게 이름, 시군구, 음식 종류, 한마디와 별명뿐이다. 사진, 간 날, 점수, 함께 간 사람, 좌표, 장소 번호는 싣지 않는다.
 // 서버 규칙(picks, pickflags, pickhold, pickads, pickday)은 app/firestore.rules에 있다. core.js의 PICKON을 끄면 아무것도 부르지 않고 아무것도 보이지 않는다.
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.PickShare=m})(typeof self!=='undefined'?self:this,()=>{
@@ -21,7 +22,8 @@ function why(x,g,auto){
   if(!x.ar||!flat(x.n))return 'addr';
   if((g.spots||[]).some(([a,b,m])=>x.ll&&far([a,b],x.ll)<m)||(g.dongs||[]).some(d=>d&&(' '+x.addr+' ').includes(' '+d+' ')))return 'near';
   if((g.names||[]).some(n=>flat(n).length>1&&flat(x.n).includes(flat(n))))return 'name';
-  return auto&&ODD.test(x.n)?'name':''
+  if(auto&&ODD.test(x.n))return 'name';
+  return auto&&x.no?'noname':''
 }
 // 같은 가게는 한 번만. 열 수 있는 것과 뺀 까닭별 수를 돌려준다.
 function sift(L,g){
@@ -35,6 +37,14 @@ function said(s,names=[]){
   if([...t].length>SAY)return {t,bad:SAY+'자까지 적을 수 있어요'};
   if(/https?:|www\.|\.(com|net|kr|co)\b|@|\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{4}|카톡|오픈채팅/i.test(t))return {t,bad:'링크와 연락처는 적을 수 없어요'};
   if(names.some(n=>flat(n).length>1&&flat(t).includes(flat(n))))return {t,bad:'이름은 적을 수 없어요'};
+  return {t,bad:''}
+}
+// 직접 적은 가게 이름. 다른 사람에게 보이므로 연락처, 링크, 사람 이름은 받지 않는다.
+function named(s,names=[]){
+  const t=neat(s),n=[...t].length;
+  if(!flat(t))return {t,bad:'가게 이름을 적어 주세요'};
+  if(n>40||said(t.slice(0,SAY)).bad)return {t,bad:'가게 이름만 적어 주세요'};
+  if(names.some(n=>flat(n).length>1&&flat(t).includes(flat(n))))return {t,bad:'사람 이름은 적을 수 없어요'};
   return {t,bad:''}
 }
 const rowOf=(x,r=0,s='')=>({k:keyOf(x.n,x.ar),n:neat(x.n).slice(0,40),ar:neat(x.ar),c:x.c,t:neat(x.t).slice(0,14),s:r?neat(s):'',r:r?1:0});
@@ -112,8 +122,11 @@ function view(sv,x){
   const stale=K=>{for(const ar of new Set(K.map(k=>[...S.area.keys()].find(a=>k.startsWith(flat(a)+'|'))).filter(Boolean)))S.area.delete(ar)};
   const guard=()=>S.guard||=x.guard().catch(z=>{S.guard=null;throw z});
 
+  // 한 가게를 가리킬 수 있는 이름표: 새 이름과 예전에 올린 이름. 둘 다 같은 가게로 본다.
+  const nn=i=>i.nn||x.nn?.(i)||null,keys=i=>[...new Set([nn(i)?.n,i.n].filter(Boolean).map(n=>keyOf(n,i.ar)))];
+  const mineOf=i=>{const L=keys(i).map(k=>S.mine?.get(k)).filter(Boolean);return L.find(p=>p.on===0)||L[0]||null};
   // 가게 자리는 저장된 것이 없어서 볼 때 찾는다. 내가 간 곳이면 내 기록의 자리를 쓴다. 한 번에 네 곳씩만 묻는다.
-  const spot=o=>keep(S.spot,o.k,()=>{const m=x.items().find(i=>keyOf(i.n,i.ar)===o.k);if(m?.place)return Promise.resolve(m.place);
+  const spot=o=>keep(S.spot,o.k,()=>{const m=x.items().find(i=>keys(i).includes(o.k));if(m?.place)return Promise.resolve(m.place);
     return new Promise(ok=>{S.Q.push([o,ok]);pump()})});
   function pump(){while(S.n<4&&S.Q.length){const [o,ok]=S.Q.shift(),q=S;q.n++;x.find(o).catch(()=>null).then(p=>{q.n--;ok(p);pump()})}}
 
@@ -202,29 +215,31 @@ function view(sv,x){
     const u=fresh();if(!i||S.busy)return;S.busy=true;if(btn)btn.disabled=true;
     try{
       const [m,n,g]=await Promise.all([mineNow(),x.feed.nick(u),guard()]);if(u!==x.me())return;
-      const w=why(i,g,false),k=keyOf(i.n,i.ar);
+      const was=mineOf(i),pub=was?null:nn(i)||(await x.names([i])).get(i.id)||null,name=was||pub,w=why({...i,n:name?.n||i.n},g,false);if(u!==x.me())return;
+      if(was?.on===0){say('신고로 가려진 가게예요');return}
       if(w){say({near:'집이나 직장과 가까운 곳은 추천에서 빼요',name:'가게 이름에 사람 이름이 들어 있어요',addr:'주소를 모르는 곳은 추천할 수 없어요'}[w]||'음식점과 카페만 추천할 수 있어요');return}
-      const r=await form('이 가게를 추천할까요?','<p class="pkSee"><b>'+e(i.n)+'</b><small>'+e([guOf(i.ar),i.t].filter(Boolean).join(' · '))+'</small></p><label>한마디<input name="say" maxlength="'+SAY+'" autocomplete="off" placeholder="비워도 돼요" value="'+e(m.get(k)?.s||'')+'"></label>'+(n?'':NICK)+
-        '<p>가게 이름, 동네, 별명'+(n?' <b>'+e(n)+'</b>':'')+', 한마디만 가보니에 로그인한 사람에게 보여요. 사진, 간 날, 함께 간 사람은 안 보여요. 취소하면 바로 지워져요.</p><p>돈이나 할인을 받은 가게는 추천할 수 없어요.</p>','추천',d=>{const s=said(d.querySelector('[name=say]').value,g.names);return s.bad?{bad:s.bad}:{s:s.t,...nickIn(d)}});
-      if(!r||u!==x.me())return;await nicked(r.nk);const row=rowOf(i,1,r.s);if(m.get(k)?.r===1)await sv.put([row]);else await sv.add(row);m.set(k,{...row,uid:u,on:1});stale([k]);say('추천했어요')
+      const r=await form('이 가게를 추천할까요?','<p class="pkSee"><b>'+e(name?.n||i.n)+'</b><small>'+e([guOf(i.ar),name?name.t:i.t].filter(Boolean).join(' · '))+'</small></p>'+(name?'':'<label>가게 이름<input name="shop" maxlength="40" autocomplete="off" required placeholder="간판에 적힌 이름"></label>')+'<label>한마디<input name="say" maxlength="'+SAY+'" autocomplete="off" placeholder="비워도 돼요" value="'+e(was?.s||'')+'"></label>'+(n?'':NICK)+
+        '<p>가게 이름, 동네, 별명'+(n?' <b>'+e(n)+'</b>':'')+', 한마디만 가보니에 로그인한 사람에게 보여요. 사진, 간 날, 함께 간 사람은 안 보여요. 취소하면 바로 지워져요.</p><p>돈이나 할인을 받은 가게는 추천할 수 없어요.</p>','추천',d=>{const s=said(d.querySelector('[name=say]').value,g.names),f=d.querySelector('[name=shop]'),z=f?named(f.value,g.names):{t:''};return z.bad||s.bad?{bad:z.bad||s.bad}:{s:s.t,shop:z.t,...nickIn(d)}});
+      if(!r||u!==x.me())return;await nicked(r.nk);if(!name&&!await x.keep(i,r.shop))throw Error('keep');const row=rowOf({...i,n:name?.n||r.shop,t:name?.t||''},1,r.s),k=row.k;if(was?.r===1)await sv.put([row]);else await sv.add(row);m.set(k,{...row,uid:u,on:1});stale([k]);say('추천했어요')
     }catch(z){z?.message==='full'?say('하루에 '+DAY+'곳까지 추천할 수 있어요. 내일 다시 해 주세요.'):fail()}finally{S.busy=false;if(btn)btn.disabled=false;x.draw(true)}
   }
   async function undo(i,btn){
-    const u=fresh(),k=keyOf(i.n,i.ar),all=[...(S.mine?.values()||[])].some(p=>p.r!==1);btn.disabled=true;
+    const u=fresh(),was=mineOf(i),all=[...(S.mine?.values()||[])].some(p=>p.r!==1);if(!was)return;const k=was.k;btn.disabled=true;
     // 맛집을 열어 둔 사람은 추천만 거두고 가게는 그대로 둔다.
-    try{if(all){const row=rowOf(i,0);await sv.put([row]);S.mine.set(k,{...row,uid:u,on:1})}else{await sv.drop([k]);S.mine.delete(k)}stale([k]);say('추천을 취소했어요')}catch{fail()}btn.disabled=false;x.draw(true)
+    try{if(all){const row=rowOf(was,0);await sv.put([row]);S.mine.set(k,{...row,uid:u,on:1})}else{await sv.drop([k]);S.mine.delete(k)}stale([k]);say('추천을 취소했어요')}catch{fail()}btn.disabled=false;x.draw(true)
   }
 
   // 가게 창에 붙는 칸: 누가 추천했는지와 내 추천 단추. 없으면 자리를 만들지 않는다.
   const slot=p=>{fresh();return '<div class="pkS" data-pks="'+e(p.id)+'"></div>'};
   async function fill(el,p,i){
-    const u=fresh(),ar=x.area(p);if(!ar)return;const k=keyOf(i?.n||p.name,ar);
-    try{await Promise.all([got(ar),mineNow()])}catch{return}if(u!==x.me()||!el.isConnected)return;
-    const o=picks(ar).find(o=>o.k===k),mine=S.mine.get(k),W=(o?.who||[]).slice(0,3);await Promise.all(W.map(w=>nick(w.u).p.catch(()=>null)));if(!el.isConnected)return;
+    const u=fresh(),ar=x.area(p);if(!ar)return;const it=i||{id:p.id,n:p.name,ar,place:p};
+    try{await Promise.all([got(ar),mineNow(),nn(it)?0:x.names([it],true).catch(()=>{})])}catch{return}if(u!==x.me()||!el.isConnected)return;
+    // 같은 가게가 새 이름과 예전 이름으로 나뉘어 있으면 사람 수로 합친다.
+    const K=keys(it),who=[...new Map(picks(ar).filter(o=>K.includes(o.k)).flatMap(o=>o.who.map(w=>[w.u,{...w,k:o.k}]))).values()],o={num:who.length},mine=mineOf(it),W=who.slice(0,3);await Promise.all(W.map(w=>nick(w.u).p.catch(()=>null)));if(!el.isConnected)return;
     el.innerHTML=(W.length?'<h3>추천 <b>'+o.num+'명</b></h3>'+W.map(w=>'<div class="pkW"><button type="button" data-pkwho="'+e(w.u)+'"><b>'+e(S.nick.get(w.u)?.v||'별명 없음')+'</b>'+(w.s?'<q>'+e(w.s)+'</q>':'<small>맛집 보기</small>')+'</button>'+(w.u===u?'':'<button type="button" class="pkM" data-pkflag="'+e(w.u)+'" aria-label="신고">신고</button>')+'</div>').join(''):'')+
       (mine?.on===0?'<p class="pkF">신고로 가려졌어요. 문의로 다시 보이게 해 달라고 할 수 있어요.</p>':i&&!why(i,{},false)?'<button type="button" class="pkRec" data-pkrec aria-pressed="'+(mine?.r===1)+'">'+THUMB+(mine?.r===1?'추천했어요':'다른 사람에게 추천하기')+'</button>':'');
     el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
-      if(D.pkwho)person(D.pkwho);else if(D.pkflag)report({uid:D.pkflag,k});else if('pkrec' in D)(mine?.r===1?undo:recommend)(i,b)}
+      if(D.pkwho)person(D.pkwho);else if(D.pkflag)report({uid:D.pkflag,k:W.find(w=>w.u===D.pkflag).k});else if('pkrec' in D)(mine?.r===1?undo:recommend)(i,b)}
   }
   const WHY=[['now','집이나 개인 정보가 드러남'],['ad','광고·협찬'],['etc','가게가 아니거나 거짓'],['etc','욕설·괴롭힘']];
   const report=p=>{const d=document.createElement('dialog');d.className='ofAsk ofWhy';d.setAttribute('aria-label','신고하기');
@@ -235,15 +250,18 @@ function view(sv,x){
   async function gate(){
     const u=fresh(),d=sheet('내 맛집 열어 주기','pkGate');let M,g,Z,n='',q='',sel,step='',busy='';shell(d,'내 맛집 열어 주기',wait);
     try{[M,g,n]=await Promise.all([mineNow(),guard(),x.feed.nick(u)])}catch{if(d.isConnected)shell(d,'내 맛집 열어 주기',lost);return}
-    if(u!==x.me()||!d.isConnected)return;Z=sift(x.items(),g);const by=new Map(Z.ok.map(i=>[i.k,i]));sel=new Set([...M.keys()].filter(k=>by.has(k)));
+    if(u!==x.me()||!d.isConnected)return;
+    // 공공 자료에서 이름을 찾은 곳만 한꺼번에 연다. 나머지는 이름을 적어 한 곳씩 추천한다. 이미 연 곳은 그때 이름 그대로 둔다.
+    try{const I=x.items();await x.names(I.filter(i=>!nn(i)&&!mineOf(i)&&!why(i,g,true)));Z=sift(I.map(i=>{const v=mineOf(i)||nn(i);return v?{...i,n:v.n,t:v.t}:{...i,no:1}}),g)}catch{if(d.isConnected)shell(d,'내 맛집 열어 주기',lost);return}
+    if(u!==x.me()||!d.isConnected)return;const by=new Map(Z.ok.map(i=>[i.k,i]));sel=new Set([...M.keys()].filter(k=>by.has(k)));
     const num=L=>['food','cafe'].map(c=>[c==='food'?'음식점':'카페',L.filter(i=>i.c===c).length]).filter(z=>z[1]).map(z=>z[0]+' '+z[1].toLocaleString()+'곳').join(', ');
-    const CUT={bad:'비호감으로 남긴 곳',near:'집이나 직장 가까운 곳',addr:'주소를 모르는 곳',name:'이름에 개인 정보가 있을 수 있는 곳'};
+    const CUT={bad:'비호감으로 남긴 곳',near:'집이나 직장 가까운 곳',addr:'주소를 모르는 곳',name:'이름에 개인 정보가 있을 수 있는 곳',noname:'이름을 직접 적어야 하는 곳'};
     const out=()=>Object.entries(CUT).filter(([k])=>Z.cut[k]).map(([k,t])=>'<li><span>'+t+'</span><b>'+Z.cut[k].toLocaleString()+'곳</b></li>').join('');
     const row=i=>'<li><label class="pkC"><input type="checkbox" data-pkc="'+e(i.k)+'"'+(sel.has(i.k)?' checked':'')+'><span><b>'+e(i.n)+'</b><small>'+e([guOf(i.ar),i.t].filter(Boolean).join(' · '))+'</small></span></label></li>';
     const list=()=>{const W=q.split(/\s+/).filter(Boolean);return Z.ok.filter(i=>W.every(w=>flat(i.n+i.ar+i.t).includes(flat(w)))).slice(0,80)};
     const draw=()=>{const now=[...M.values()].filter(p=>p.on===1).length;
       if(step==='pick'){shell(d,'고른 곳만 열기','<input type="search" class="pkQ" placeholder="이름, 동네, 종류" aria-label="맛집 찾기" value="'+e(q)+'"><ul class="pkL">'+list().map(row).join('')+'</ul>','<button type="button" class="dGo" data-pkdo="sel"'+(busy?' disabled':'')+'>'+(busy||sel.size.toLocaleString()+'곳 열기')+'</button>');return}
-      if(step==='all'){shell(d,'모두 열기','<p class="pkBig">'+num(Z.ok)+'이 보여요</p>'+(out()?'<h3>빼는 곳</h3><ul class="pkCut">'+out()+'</ul>':'')+(g.unsure?'<p class="pkF">'+e(g.unsure)+'</p>':'')+'<p class="pkF">앞으로 가는 곳은 저절로 열리지 않아요.</p><button type="button" class="dEdS" data-pkgate="pick">하나씩 보고 빼기</button>','<button type="button" class="dGo" data-pkdo="all"'+(busy||!Z.ok.length?' disabled':'')+'>'+(busy||Z.ok.length.toLocaleString()+'곳 열기')+'</button>');return}
+      if(step==='all'){shell(d,'모두 열기','<p class="pkBig">'+(Z.ok.length?num(Z.ok)+'이 보여요':'한꺼번에 열 수 있는 곳이 없어요')+'</p>'+(out()?'<h3>빼는 곳</h3><ul class="pkCut">'+out()+'</ul>':'')+(g.unsure?'<p class="pkF">'+e(g.unsure)+'</p>':'')+'<p class="pkF">앞으로 가는 곳은 저절로 열리지 않아요.</p><button type="button" class="dEdS" data-pkgate="pick">하나씩 보고 빼기</button>','<button type="button" class="dGo" data-pkdo="all"'+(busy||!Z.ok.length?' disabled':'')+'>'+(busy||Z.ok.length.toLocaleString()+'곳 열기')+'</button>');return}
       shell(d,'내 맛집 열어 주기','<p class="pkBig">'+(now?now.toLocaleString()+'곳이 보여요':'지금은 아무에게도 안 보여요')+'</p><ul class="pkSay"><li><b>보여요</b>가게 이름, 동네, 음식 종류, 별명</li><li><b>안 보여요</b>사진, 간 날, 점수, 함께 간 사람</li></ul><p class="pkF">가보니에 로그인한 사람에게 보여요. 다녀온 사람 수로 순위에도 들어가요. 닫으면 바로 지워지고, 열지 않아도 앱은 그대로 쓸 수 있어요.</p><ul class="pkGo">'+
         '<li><button type="button" class="dEdP" data-pkgate="pick"><span><b>고른 곳만 열기</b><small>하나씩 골라요</small></span></button></li><li><button type="button" class="dEdP" data-pkgate="all"><span><b>모두 열기</b><small>몇 곳인지 먼저 보여 드려요</small></span></button></li>'+
         (now?'<li><button type="button" class="dEdP" data-pkwho="'+e(u)+'"><span><b>남에게 보이는 모습</b></span></button></li><li><button type="button" class="dEdP" data-pkdo="shut"'+(busy?' disabled':'')+'><span><b>'+(busy||'모두 닫기')+'</b><small>추천도 함께 내려가요</small></span></button></li>':'')+'</ul>')};
@@ -266,10 +284,13 @@ function view(sv,x){
   // 지운 기록이나 새로 막아야 하는 곳(이사, 이직)이 남에게 남아 있으면 내린다. 앱을 연 뒤 한 번만 본다.
   async function sync(){
     const u=fresh();if(S.synced||!u||!x.ready())return;S.synced=true;sv.tidy?.().catch(()=>{});
-    try{const M=await mineNow();if(!M.size||u!==x.me())return;const g=await guard(),ok=new Set(x.items().filter(i=>!why(i,g,false)).map(i=>keyOf(i.n,i.ar))),del=[...M.keys()].filter(k=>!ok.has(k));if(u!==x.me()||!del.length)return;await sv.drop(del);del.forEach(k=>M.delete(k));stale(del)}catch{}
+    try{const M=await mineNow();if(!M.size||u!==x.me())return;const g=await guard(),J=x.items(),I=J.filter(i=>!why(i,g,false)),lost=new Set(J.filter(i=>!i.ar&&!i.place&&nn(i)).map(i=>flat(nn(i).n))),look=()=>{const ok=new Set(I.flatMap(keys));return [...M.keys()].filter(k=>!ok.has(k)&&!lost.has(k.split('|')[1]))};
+      // lost: 기록은 있는데 지금 지도에서 다시 찾지 못한 곳. 지운 것이 아니므로 내리지 않는다.
+      // 이 기기에 아직 이름을 받아 두지 않은 곳은 받아서 다시 견준다. 받지 못하면 내리지 않는다.
+      let del=look();if(del.length){const A=new Set(del.map(k=>M.get(k).ar)),L=I.filter(i=>!nn(i)&&A.has(i.ar));if(L.length){await x.names(L);del=look()}}if(u!==x.me()||!del.length)return;await sv.drop(del);del.forEach(k=>M.delete(k));stale(del)}catch{}
   }
   const click=t=>{const v=V[+t.dataset.pkp];if(!v)return;v.g.n>1?x.near(v.g):x.open(v.g.L[0])};
-  return {S,fresh,has:n=>NM.has(flatOf(n)),lay,layer,top,person,slot,fill,recommend,gate,sync,click,count:()=>[...(S.mine?.values()||[])].filter(p=>p.on===1).length,on:k=>!!(fresh(),S.on[k]),set:k=>{fresh();S.on[k]=!S.on[k];x.draw()}}
+  return {S,fresh,mineOf,has:n=>NM.has(flatOf(n)),lay,layer,top,person,slot,fill,recommend,gate,sync,click,count:()=>[...(S.mine?.values()||[])].filter(p=>p.on===1).length,on:k=>!!(fresh(),S.on[k]),set:k=>{fresh();S.on[k]=!S.on[k];x.draw()}}
 }
 const CSS=`
 .pkP.pkP.pkP{position:absolute;display:block;width:auto;height:auto;min-width:0;min-height:0;margin:0;padding:8px 4px;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%);color:#1D1B1A;pointer-events:auto;touch-action:manipulation}
@@ -305,5 +326,5 @@ html[data-design] body #p-apt .pkRec:not(#_):not(#__):not(#___){display:flex;ali
 html[data-design] body #p-apt .pkTo:not(#_):not(#__):not(#___){display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:52px!important;padding:8px 0!important;border:0!important;background:none!important;color:#1D1B1A!important;font-size:15px!important;font-weight:700!important;text-align:left;box-shadow:none!important}.pkTo small{margin-left:auto;font-weight:500;color:#716B67;font-size:13px}
 html[data-design] body #p-apt .rkS+.pkTo:not(#_):not(#__):not(#___){width:calc(100% - 40px);margin:0 20px}
 `;
-return {TOP,SAY,FEW,DAY,dayOf,usedOf,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,rowOf,okRow,tally,often,server,view,CSS,THUMB}
+return {TOP,SAY,FEW,DAY,dayOf,usedOf,HOME_M,WORK_M,neat,flat,keyOf,far,why,sift,said,named,rowOf,okRow,tally,often,server,view,CSS,THUMB}
 });
