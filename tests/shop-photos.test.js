@@ -57,3 +57,13 @@ test('다음 검색이 끝나는 날부터 묻지 않고, 맞는 관광공사 �
   r = await run(end, P.name); A.equal(r.relay, 0); A.doesNotMatch(r.h, / may/); A.match(r.el.innerHTML, /dmPic whole/); A.doesNotMatch(r.el.innerHTML, /spPic/); A.equal(r.el.c, 'on');
   r = await run(end, '사진 없는 가게'); A.equal(r.relay, 0); A.equal(r.el.innerHTML, ''); A.equal(r.el.c, 'none');
 });
+test('다른 지역에 있는 같은 이름 가게의 사진은 붙이지 않는다', () => {
+  const S = require('../app/shop-photos.js'), p = { name: '장어촌', jb: '경기 용인시 처인구 이동읍 천리 1', addr: '경기 용인시 처인구 경기동로 1' }, img = 'https://search1.kakaocdn.net/a/b.jpg';
+  assertPick('홍성 맛집 장어촌', '차로 이동했다 용인시', 0); assertPick('장어촌 후기', '차로 이동했다', 0); assertPick('장어촌 후기', '처인구 천리', 1); assertPick('천리 장어촌, 수원 근처', '', 1);
+  function assertPick(title, text, n) { require('node:assert/strict').equal(S.pick([{ title, text, img, url: 'https://blog.example/1' }], p, 3).length, n, title + ' / ' + text); }
+});
+test('맛집 첫 화면에도 지도가 보이고 순위와 같은 번호를 찍는다. 작은 블로그 사진은 크게 늘리지 않는다', () => {
+  const fs = require('node:fs'), A = require('node:assert/strict'), at = f => fs.readFileSync(require('node:path').join(__dirname, '../app', f), 'utf8'), css = at('big.css'), js = at('priv/core.js');
+  A.ok(/body\[data-fk="main"\] #uhome>:not\([^)]*\.dMapCard/.test(css)); A.ok(!js.includes("dataset.fk==='main')return;"));
+  A.ok(js.includes("o.big?o.ph?' big':' top':''")); A.ok(js.slice(js.indexOf('function dMiniShow('), js.indexOf('function dMiniSel(')).includes('fkAll(h,v)'));
+});

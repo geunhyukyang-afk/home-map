@@ -27,7 +27,7 @@ test('오늘 꺼내 볼 추억은 날 번호로 견줘도 같다', () => {
 });
 test('데이트 화면에서는 집 자료가 와도 다시 그리지 않고, 코스 핀은 그 차례를 찾아간다', () => {
   A.ok(core.includes("if(tab!=='apt'||onDate()){TOPIDS=[]") && core.includes("const A=dCourse(),C=A.filter(k=>k.x.lat!=null)") && core.includes('cs:A.indexOf(k)'));
-  A.ok(core.includes("document.body?.dataset.fk==='main')return;"), '지도가 가려진 화면에서는 지도를 그리지 않는다');
+  A.ok(core.includes('if(sizeWait(slot,dMiniMount))return;'), '지도가 가려진 화면에서는 보일 때까지 그리지 않는다');
 });
 test('앱은 받아 둔 한 판으로 바로 열리고, 새 판은 다 받은 다음에 바꾼다', async () => {
   const sw = fs.readFileSync(at('sw.js'), 'utf8'), V = sw.match(/const V='([^']+)'/)[1], on = {}, store = new Map(), asked = [];
