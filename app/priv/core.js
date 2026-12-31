@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.970';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.971';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13652,20 +13652,35 @@ window.hcPickOn=()=>PICKON;
 let PKV=null,pkLive=false;
 const pkV=()=>{if(!PICKON||!me||window.hcGuest?.()||!window.hcPicks||!window.hcOpen||!window.PickShare||!window.ShopRate)return null;
  if(PKV)return PKV;const c=document.createElement('style');c.id='pkCss';c.textContent=PickShare.CSS;document.head.append(c);
- PKV=PickShare.view(window.hcPicks,{esc:escT,me:()=>me,toast,ask:(a,b)=>window.X_ask(a,b),today:planToday,ready:()=>pkLive,items:pkItems,guard:pkGuard,areas:pkAreas,kind:x=>nearKind(x),find:pkFind,area:x=>ShopRate.area(x.addr||x.jb),scored:pkScored,
+ PKV=PickShare.view(window.hcPicks,{esc:escT,me:()=>me,toast,ask:(a,b)=>window.X_ask(a,b),today:planToday,ready:()=>pkLive&&ready,items:pkItems,nn:i=>pkNm(i.id),names:pkNames,keep:(i,n)=>saveMine('pl-'+i.id,{i:mk(me,'pl-'+i.id).i||'',pn:n}),guard:pkGuard,areas:pkAreas,kind:x=>nearKind(x),find:pkFind,area:x=>ShopRate.area(x.addr||x.jb),scored:pkScored,
   feed:window.hcOpen.server,add:plAdd,draw:pkDraw,near:recNear,
   show:(L,name,id)=>{plOnly(L.map(x=>({...x})),{course:name,name});setMapNear(true);if(id)setTimeout(()=>{if(RHNEAR.sel!==id)rhNearSelect(id)},60)},
   open:x=>{if(!(RHNEAR.items||[]).some(y=>y.id===x.id))RHNEAR.items=[...(RHNEAR.items||[]),{...x}];rhNearSelect(x.id)}});
  for(const [k,t] of [['mine','내가 간 곳'],['pick','많이 추천받은 곳'],['freq','자주 가는 곳']])window.MapMore?.add({k:'pk-'+k,t,g:'맛집',home:false,std:k==='mine',on:()=>!!pkV()?.on(k),tap:()=>PKV.set(k)});
  return PKV};
 // 내가 직접 다녀와 남긴 가게만. 상대의 기록, 집, 직접 찍은 자리, 숨긴 곳은 넣지 않는다. 카카오 장소는 주소를 저장하지 않으므로 볼 때 찾은 것을 쓴다.
-const pkRow=(L,x)=>({n:x.name,ar:ShopRate.area(x.addr||x.jb),addr:[x.addr,x.jb].filter(Boolean).join(' '),c:x.group,t:x.catShort||recCat(L[0]),ll:x.lat!=null?[+x.lat,+x.lng]:null,bad:(r=>r.length>0&&r.every(n=>n<4))(L.map(c=>RH.normRating(c.rt)).filter(Boolean)),place:x.lat!=null?x:null});
+// nn: 다른 사람에게 보여도 되는 이름. 공공 자료의 이름이거나 본인이 적은 이름이다. 카카오에서 찾은 이름(n)은 견주고 고르는 데만 쓰고 올리지 않는다.
+// 공공 자료의 이름은 가게 번호와 함께 이 기기에(hc-pkn), 본인이 적은 이름은 찜과 같은 자리(marks의 pn)에 둔다.
+const pkNm=id=>{if(!/^\d{3,15}$/.test(String(id||'')))return null;const p=store.get('hc-pkn',{})[id],n=mk(me,'pl-'+id).pn;return Array.isArray(p)?{n:p[0],t:p[1]||''}:n?{n:String(n),t:''}:null};
+const pkKeep=(id,y)=>{const M=store.get('hc-pkn',{});M[id]=[y.name.slice(0,40),y.catShort||''];const K=Object.keys(M);for(const k of K.slice(0,Math.max(0,K.length-1000)))delete M[k];store.set('hc-pkn',M)};
+// 가게들의 공공 자료 이름을 찾는다. near만 볼 때는 보고 있는 동네에서만, 아니면 그 시군구의 가운데부터 편다. 자료를 받지 못했으면 없는 것으로 치지 않고 멈춘다.
+async function pkNames(L,near){
+ const out=new Map(),left=[],bad=()=>window.ShopBase?.fails?.()||0,was=bad();
+ for(const i of L){if(!/^\d{3,15}$/.test(String(i.id||''))||!i.place)continue;const h=pkNm(i.id);if(h){out.set(i.id,h);continue}
+  const y=near?await pubOf(i.place).catch(()=>null):null;if(y){pkKeep(i.id,y);out.set(i.id,pkNm(i.id))}else if(!near)left.push(i)}
+ if(!left.length)return out;if(!window.ShopBase)throw Error('names');if(!NAT?.d)await natInit();
+ const G=new Map();for(const i of left){let c=null,m=1e9;for(const [sd,v] of Object.entries(NAT?.d||{}))for(const g of Object.values(v.sg||{})){if(ShopRate.area(sd+' '+(g[0]||sd))!==i.ar)continue;const k=RH.crowMeters([+g[2],+g[3]],[+i.place.lat,+i.place.lng]);if(k<m){m=k;c=[+g[2],+g[3]]}}
+  if(!c||m>25000)continue;const k=c.join(),o=G.get(k)||{c,r:0,L:[]};o.r=Math.max(o.r,Math.ceil((m+200)/1000)*1000);o.L.push(i);G.set(k,o)}
+ for(const {c,r,L} of G.values()){const A=await ShopBase.near(c,r,null,1e5);for(const i of L){const S=A.filter(y=>ShopBase.same(i.place,y)),n=ListIn.same(i.place.name),y=S.find(y=>ListIn.same(y.name)===n)||(S.length===1?S[0]:null);if(y){pkKeep(i.id,y);out.set(i.id,pkNm(i.id))}}}
+ if(bad()!==was)throw Error('names');return out
+}
+const pkRow=(L,x)=>({id:/^\d{3,15}$/.test(String(x.id||''))?String(x.id):'',nn:/^\d{3,15}$/.test(String(x.id||''))?pkNm(x.id):{n:x.name,t:x.base||x.rec?x.catShort||'':''},n:x.name,ar:ShopRate.area(x.addr||x.jb),addr:[x.addr,x.jb].filter(Boolean).join(' '),c:x.group,t:x.catShort||recCat(L[0]),ll:x.lat!=null?[+x.lat,+x.lng]:null,bad:(r=>r.length>0&&r.every(n=>n<4))(L.map(c=>RH.normRating(c.rt)).filter(Boolean)),place:x.lat!=null?x:null});
 const pkOwn=c=>c.uid===me&&!rhIsHome(c)&&!rhSaved(c)&&c.hid!==true&&!c.stops?.length;
 function pkItems(){
  const M=new Map();for(const c of rhOf()){if(!pkOwn(c))continue;const kk=recShopOn(c),ll=kk?null:rhCoords(c);if(!kk&&!(ll&&c.cat&&c.alias))continue;
   const k=kk?String(c.place):rhTitle(c).replace(/\s/g,'')+'|'+ll.map(v=>(+v).toFixed(3));M.has(k)?M.get(k).push(c):M.set(k,[c])}
  return [...M].map(([k,L])=>{const c=L[0],p=recShopOn(c)?PLSEEN.get(k):{id:'rec-'+c.id,rec:c.id,recs:L.map(c=>c.id),name:rhTitle(c),cat:'',catShort:recCat(c),addr:c.pa||'',jb:'',phone:'',url:'',lat:+rhCoords(c)[0],lng:+rhCoords(c)[1],dist:0},g=DCK[RH.bucketOf(c,RHCUSTOM)]?RH.bucketOf(c,RHCUSTOM):'etc';
-  return p?pkRow(L,{...p,group:recKind(p.cat||c.cat,p.group||g)}):{n:rhTitle(c),ar:'',addr:'',c:recKind(c.cat,g),t:'',ll:null,place:null}})
+  return p?pkRow(L,{...p,group:recKind(p.cat||c.cat,p.group||g)}):{id:recShopOn(c)?k:'',nn:recShopOn(c)?pkNm(k):null,n:rhTitle(c),ar:'',addr:'',c:recKind(c.cat,g),t:'',ll:null,place:null}})
 }
 // 이 가게를 내가 다녀왔으면 추천할 수 있는 한 곳으로 바꾼다.
 const pkOf=x=>{const L=x.point||x.tour?[]:plSeen(x).filter(pkOwn);return L.length?pkRow(L,{...x,group:recKind(x.cat||L[0].cat,x.group)}):null};
@@ -13684,7 +13699,9 @@ function pkAreas(ll){
  PKA={k,v:[...new Set(L.filter(([,d],i)=>!i||i<4&&d<9).map(([n])=>ShopRate.area(n)).filter(Boolean))].slice(0,3)};return PKA.v
 }
 const pkFind=async o=>{const f=PickShare.flat,r=await plFind(o.n+' '+o.ar.split(' ').at(-1),null,null,true);if(r.fail)throw Error('find');
- const L=r.p.filter(p=>ShopRate.area(p.addr||p.jb)===o.ar),n=f(o.n);return L.find(p=>f(p.name)===n)||L.find(p=>f(p.name).startsWith(n)||n.startsWith(f(p.name)))||null};
+ const L=r.p.filter(p=>ShopRate.area(p.addr||p.jb)===o.ar),n=f(o.n);const hit=L.find(p=>f(p.name)===n)||L.find(p=>f(p.name).startsWith(n)||n.startsWith(f(p.name)));if(hit)return hit;
+ // 공공 자료의 이름이 지도에 뜨는 이름과 다르면, 자리와 주소가 같은 곳을 찾는다.
+ const B=(await pubFind(o.n)).filter(b=>f(b.name)===n&&ShopRate.area(b.addr)===o.ar);return L.find(p=>B.some(b=>ShopBase.same(p,b)))||B[0]||null};
 const pkScored=ar=>{try{const S=rkSort(rkSet());return (S.L||[]).slice(0,S.n||0).filter(x=>x.lat!=null&&/^(food|cafe)$/.test(x.group)&&ShopRate.area(x.addr||x.jb)===ar).map(x=>({id:x.id,n:x.name,t:[dKind(x),RH.fmtDist(x.dist)].filter(Boolean).join(' · '),place:x}))}catch{return []}};
 const pkFill=again=>document.querySelectorAll('[data-pks]').forEach(el=>{if(el.hcGo&&!again)return;el.hcGo=1;const x=(RHNEAR.items||[]).find(y=>y.id===el.dataset.pks);if(x)pkV()?.fill(el,x,pkOf(x))});
 const pkSlot=x=>pkV()&&!x.point&&/^(food|cafe)$/.test(recKind(x.cat,x.group))?(setTimeout(pkFill,0),PKV.slot(x)):'';
@@ -17410,7 +17427,9 @@ function plAdd(x){
 // 코스와 똑같이 번호와 찾은 말만 남기고, 주소와 전화는 볼 때 다시 찾아 이 화면에만 쓴다.
 // 저장해도 되는 이름과 자리는 공공 자료(행정안전부 인허가, 한국관광공사)의 것이다. 카카오에서 찾은 이름, 주소, 자리는 저장하지 않는다.
 // 공공 자료는 지금 보고 있는 동네 둘레를 먼저 펴고, 카카오에서 찾은 곳은 그 안에 같은 곳이 있는지 견주는 데만 쓴다. 카카오의 이름이나 자리로 공공 자료를 찾지 않는다(데브톡 152930, 2026-11-23).
-const pubAt=()=>{const N=RHNEAR.only&&RHNEAR.back||RHNEAR;if(['geo','map'].includes(N.src)&&Array.isArray(N.ll))return N.ll;const h=dHere();return h.src==='area'&&dSpot()?.m?null:h.ll};
+const pubAt=()=>{const N=RHNEAR.only&&RHNEAR.back||RHNEAR;if(['geo','map'].includes(N.src)&&Array.isArray(N.ll))return N.ll;const h=dHere(),s=h.src==='area'?dSpot():null;
+ // 만날 곳이 카카오에서 온 자리면 그 자리 대신 그 구의 가운데를 쓴다.
+ if(s?.m&&!(s.u&&!s.id)){const g=NAT?.d?.[s.sd]?.sg?.[s.sg];return g&&RH.inKorea(+g[2],+g[3])?[+g[2],+g[3]]:null}return h.ll};
 const pubOf=async(x,at=pubAt())=>{if(!window.ShopBase||!Array.isArray(at)||!RH.inKorea(...at)||!RH.inKorea(+x?.lat,+x?.lng))return null;const n=ListIn.same(x.name);
  for(const r of [1500,4000]){const L=(await ShopBase.near(at,r,null,1e5).catch(()=>[])).filter(y=>ShopBase.same(x,y)),E=L.filter(y=>ListIn.same(y.name)===n);if(L.length)return E[0]||(L.length===1?L[0]:null)}
  if(/^(food|cafe)$/.test(x.group||'')||!window.DateMedia)return null;return DateMedia.match(x,Object.values(await DateMedia.places(at).catch(()=>({}))).flat().filter(p=>p?.name))};
@@ -18002,6 +18021,8 @@ const DCATS=[['food','맛집'],['cafe','카페'],['date','나들이']];
 const DATE_SPOT_KEY='uriteo-date-spot';
 // 새로 열면 내 위치부터 보인다(2026-12-31 요청). 앱을 떠난 지 30분이 넘었으면 새로 연 것으로 본다.
 // 전에 고른 동네는 지우지 않고 접어 둔다. 내 위치를 모르면 그 동네를 그대로 보이고, 하루 코스에는 정한 만날 곳과 둘의 가운데, 짜 둔 코스의 동네가 남는다.
+// 카카오에서 고른 만날 곳(id)의 자리는 저장하지 않고 이 화면에만 둔다. 다시 열면 적어 둔 말로 찾아 번호가 같은 곳을 쓴다.
+const PMLL=new Map(),spLive=v=>v?.id&&!v.ll&&PMLL.has(v.id)?{...v,ll:PMLL.get(v.id)}:v;
 const spKey=v=>v?[v.sd,v.sg,v.n||''].join('|'):'',spRaw=()=>store.get(DATE_SPOT_KEY,null)||null,SPGAP=18e5;
 let SPOLD='',SPSEE='',SPMOVE=0;
 // 약속 장소(m)와 둘의 가운데(by)는 하루 코스의 것이라 맛집, 카페, 가 볼 곳에서는 직접 누른 때만 쓴다.
@@ -18010,11 +18031,11 @@ const spOld=v=>{if(!v||!GEOL.ll)return false;const k=spKey(v),old=!!SPOLD&&k===S
 const spPick=(v=null)=>{SPOLD='';SPMOVE=0;SPSEE=spKey(v)};
 function spFold(){const t=+store.get('hc-live',0)||0;if(Date.now()-t<SPGAP)return false;SPOLD=spKey(spRaw());SPSEE='';return true}
 try{spFold();store.set('hc-live',Date.now())}catch{}
-const dSpot=()=>{try{const v=store.get(DATE_SPOT_KEY,null);if(v&&typeof v.sd==='string'&&typeof v.sg==='string'&&v.sd&&v.sg&&typeof NAT!=='undefined'&&NAT&&NAT.d?.[v.sd]?.sg?.[v.sg])return spOld(v)?null:v}catch{}return null};
+const dSpot=()=>{try{const v=store.get(DATE_SPOT_KEY,null);if(v&&typeof v.sd==='string'&&typeof v.sg==='string'&&v.sd&&v.sg&&typeof NAT!=='undefined'&&NAT&&NAT.d?.[v.sd]?.sg?.[v.sg])return spOld(v)?null:spLive(v)}catch{}return null};
 // 이름만으로 어디인지 아는 곳. 처음 온 사람도 한 번 눌러 바로 코스를 본다. 자리는 그곳 한가운데쯤이다.
 const DTOWNS=[['서울숲','서울','성동구',[37.5444,127.0374]],['연남동','서울','마포구',[37.5627,126.9256]],['북촌','서울','종로구',[37.5826,126.9836]],['석촌호수','서울','송파구',[37.5081,127.1003]],['광안리','부산','수영구',[35.1532,129.1187]],['행궁동','경기','수원시 팔달구',[37.2825,127.0146]],['전주한옥마을','전북','전주시 완산구',[35.815,127.153]],['동성로','대구','중구',[35.8693,128.5956]]];
 // 고른 동네가 저장돼 있는데 동네 목록이 아직 안 온 동안만 저장된 값을 그대로 준다.
-const dWait=()=>{try{const v=store.get(DATE_SPOT_KEY,null);return v&&v.sd&&v.sg&&!(typeof NAT!=='undefined'&&NAT?.d)&&!spOld(v)?v:null}catch{return null}};
+const dWait=()=>{try{const v=store.get(DATE_SPOT_KEY,null);return v&&v.sd&&v.sg&&!(typeof NAT!=='undefined'&&NAT?.d)&&!spOld(v)?spLive(v):null}catch{return null}};
 // 내 위치를 직접 골랐으면 예전에 고른 동네는 잊는다. 다시 열어도 예전 동네로 돌아가지 않는다.
 // 하루 코스에 쓰는 약속 장소와 둘의 가운데는 맛집에서 내 위치를 골라도 지우지 않는다.
 const dSpotOff=()=>{const v=spRaw();SPSEE='';if(!(v&&(v.m||v.by)&&dView()!=='date'))store.set(DATE_SPOT_KEY,0)};
@@ -18049,6 +18070,7 @@ function dWarm(ll,area){
 // 밥, 차, 나들이를 한 번에 찾아 오늘의 코스와 줄을 만든다. 결과는 저장하지 않는다.
 function dLoad(){
  if(dHold()){dGuess();return}
+ if(pmLive()){Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});return}
  const {ll,src}=dHere();
  // 동네를 고르기 전에는 아무 곳도 찾거나 권하지 않는다.
  if(!ll||src==='start'){Object.assign(DPK,{key:'',status:'none',by:{},all:{},list:[],at:0,pics:null,clips:null});return}
@@ -18406,7 +18428,10 @@ const pmSig=v=>[v.day,v.time,v.place].join('|'),pmLinked=()=>{const p=dMeet()?.p
 // 지금 조건이 달력에 적힌 약속과 같은지
 const pmSame=r=>{const m=dMeet(),s=dSpot();return !!(r&&m&&r.item.day===m.iso&&r.item.time===m.t&&(!s?.m||r.item.place===s.from||r.item.place===DatePromise.place(s)))};
 function dSpotSet(s){
- spPick();store.set(DATE_SPOT_KEY,s);Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false,only:false,course:'',back:null});RHNEAR.seq++;Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});if(onDate()){renderApt();dSetDraw()}
+ spPick();store.set(DATE_SPOT_KEY,s);spFresh()
+}
+function spFresh(){
+ Object.assign(RHNEAR,{ll:null,src:'',name:'',centerName:'',items:[],sel:'',status:'idle',key:'',asked:false,only:false,course:'',back:null});RHNEAR.seq++;Object.assign(DPK,{key:'',status:'loading',by:{},list:[],at:0});if(onDate()){renderApt();dSetDraw()}
 }
 // 찾은 장소가 어느 시군구인지. 주소로 먼저 보고, 모르면 가장 가까운 곳으로 둔다.
 function pmSg(x){
@@ -18414,12 +18439,38 @@ function pmSg(x){
  let best=null,m=1e9;for(const [sd,v] of Object.entries(D))for(const [sg,g] of Object.entries(v.sg||{})){const k=RH.crowMeters([x.lat,x.lng],[+g[2],+g[3]]);if(k<m){m=k;best={sd,sg}}}return best
 }
 // from: 달력에 적혀 있던 글. 찾은 이름과 조금 달라도 같은 곳으로 본다.
-const pmPut=(x,from='')=>{const g=pmSg(x);if(!g){toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return false}dSpotSet({...g,n:x.name,ll:[x.lat,x.lng],m:1,...(x.addr?{addr:x.addr}:{}),...(from?{from}:{})});return true};
+// 공공 자료(역, 가게, 관광공사)에 있으면 그 이름, 자리, 주소를 적는다. 거기 없으면 친 말(q)과 카카오 번호만 적는다.
+let PMN=0;
+async function pmPut(x,q='',from=''){
+ const n=++PMN,g=pmSg(x);if(!g){toast('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return false}
+ const y=x.pb?x:await Promise.race([pubOf(x),new Promise(ok=>setTimeout(ok,4000))]).catch(()=>null);if(n!==PMN)return false;
+ const t=String(q||'').trim().slice(0,40)||'만날 곳',v=from?{from}:{};
+ if(y||!x.id){const z=y||x;dSpotSet({...g,n:y?y.name.slice(0,40):t,ll:[+z.lat,+z.lng],m:1,u:1,...(y?.addr?{addr:y.addr}:{}),...v});return true}
+ PMLL.set(String(x.id),[+x.lat,+x.lng]);dSpotSet({...g,n:t,id:String(x.id),m:1,u:1,...v});
+ if(!from&&ListIn.same(t)!==ListIn.same(x.name))toast('“'+t+'”로 적었어요. 가게 이름으로 찾으면 그 이름이 남아요.');return true
+}
+// 친 말로 만날 곳을 찾는다. 공공 자료의 역과 가게가 먼저이고, 카카오에서 찾은 같은 곳은 뺀다.
+async function pmFind(q){
+ const w=String(q||'').replace(/\s+/g,''),b=w.replace(/역$/,''),here=dHere().ll,[T,P,K]=await Promise.all([poiFile('stations').then(v=>v||[]),pubFind(q),dcSearch(q).catch(()=>null)]);
+ const S=b?T.map(x=>({x,m:RH.crowMeters(here,[x[2],x[3]]),e:x[0]===b?0:1})).filter(o=>!o.e||w===b&&b.length>1&&o.x[0].startsWith(b)).sort((a,c)=>a.e-c.e||a.m-c.m).slice(0,3).map(({x})=>({id:'',name:stnName(x[0]),addr:(x[1]||[]).join(', '),lat:x[2],lng:x[3],pb:1})):[];
+ if(!K&&!S.length&&!P.length)throw Error('fail');
+ const B=P.slice(0,3).map(y=>({...y,pb:1})),same=k=>S.some(s=>k.name.startsWith(s.name)&&/^(\s.*선)?$/.test(k.name.slice(s.name.length))&&RH.crowMeters([k.lat,k.lng],[s.lat,s.lng])<800);
+ return [...S,...B,...(B.length?ShopBase.fresh(K||[],B):K||[]).filter(k=>!same(k))]
+}
+// 앱을 다시 열었을 때 카카오에서 고른 만날 곳의 자리를 찾는다. 찾는 동안에는 참을 준다.
+let PMTRY='';
+function pmLive(){
+ const v=dSpot();if(!v?.m||!v.id||v.ll||PMTRY===v.id+'!')return false;if(PMTRY===v.id)return true;PMTRY=v.id;
+ const g=NAT.d[v.sd].sg[v.sg],at=[+g[2],+g[3]],hit=r=>r.p.find(x=>x.id===v.id);
+ (async()=>hit(await plFind(v.n,at,null,true))||hit(await plFind(v.n,at,5000,true)))().catch(()=>null).then(x=>{
+  PMTRY=v.id+'!';if(x)PMLL.set(v.id,[+x.lat,+x.lng]);if(spRaw()?.id!==v.id)return;
+  if(!x)toast('만날 곳을 지도에서 찾지 못했어요. 다시 골라 주세요.');spFresh()});return true
+}
 // 달력에 적힌 약속으로 코스를 짠다. 만날 곳은 이름으로 다시 찾고, 못 찾으면 고르게 한다.
 async function pmUse(r){
  const v=r.item,t=v.time||(v.day>planToday()?'12:00':dbWhen().start);store.set('hc-dview','date');dMeetSet(t,v.day,{p:r.id,k:pmSig(v)});
  const p=DatePromise.parse(v.place),n=p.n.split(', ')[0],s=dSpot();if(!NAT?.d)await natInit();
- if(n&&!(s?.m&&(s.from===v.place||DatePromise.place(s)===v.place))){try{const x=DatePromise.match(await dcSearch(n),{...p,n});if(!x)throw 0;pmPut(x,v.place);return}catch{toast('만날 곳을 지도에서 찾지 못했어요. 한 번만 골라 주세요.')}}
+ if(n&&!(s?.m&&(s.from===v.place||DatePromise.place(s)===v.place))){try{const L=await pmFind(n),x=L.find(x=>p.addr&&x.addr===p.addr)||L.find(x=>x.name===n)||L.find(x=>!x.pb)||L[0];if(!x)throw 0;if(await pmPut(x,n,v.place))return}catch{toast('만날 곳을 지도에서 찾지 못했어요. 한 번만 골라 주세요.')}}
  if(onDate())renderApt()
 }
 // 달력에서 약속이 바뀌면(상대가 고친 것까지) 따라간다. 지워졌으면 이어 둔 것만 푼다.
@@ -18501,13 +18552,13 @@ function dSetOpen(){
  d.addEventListener('focusout',()=>setTimeout(dSetDraw));
  const say=()=>{const w=dbWhen(),f=k=>d.querySelector('[data-pmsay="'+k+'"]');if(f('time'))f('time').textContent=dTm(w.start);const e=d.querySelector('.dSetB');if(e)e.hcWas=''};
  d.addEventListener('change',e=>{const x=e.target,s=x.dataset;if(s.dmeet!==undefined){if(!x.value)return;dMeetSet(x.value)}else if(s.pmwon!==undefined)store.set('hc-dbud',DatePromise.won(x.value));else return;say();dPaint()});
- const find=async()=>{const q=PMQ.q.trim();clearTimeout(PMT);if(q.length<2){PMQ={q:PMQ.q,st:'',L:[]};dSetDraw();return}PMQ.st='wait';dSetDraw();try{const L=await dcSearch(q);if(PMQ.q.trim()!==q)return;PMQ.L=L.slice(0,6);PMQ.st=L.length?'':'no'}catch{if(PMQ.q.trim()!==q)return;PMQ.L=[];PMQ.st='no'}dSetDraw()};
+ const find=async()=>{const q=PMQ.q.trim();clearTimeout(PMT);if(q.length<2){PMQ={q:PMQ.q,st:'',L:[]};dSetDraw();return}PMQ.st='wait';dSetDraw();try{const L=await pmFind(q);if(PMQ.q.trim()!==q)return;PMQ.L=L.slice(0,6);PMQ.st=L.length?'':'no'}catch{if(PMQ.q.trim()!==q)return;PMQ.L=[];PMQ.st='no'}dSetDraw()};
  d.addEventListener('input',e=>{if(e.target.dataset.pmq===undefined)return;PMQ.q=e.target.value;clearTimeout(PMT);PMT=setTimeout(find,450)});
  d.addEventListener('submit',e=>{e.preventDefault();find()});
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('pmcal' in b.dataset){PMYM=PMYM?'':dbWhen().iso.slice(0,7);dSetDraw();d.querySelector('[data-pmcal]')?.focus({preventScroll:true})}
   else if(b.dataset.pmym){PMYM=DatePromise.step(PMYM,+b.dataset.pmym);dSetDraw();d.querySelector('[data-pmym="'+b.dataset.pmym+'"]')?.focus({preventScroll:true})}
   else if(b.dataset.pmday){PMYM='';dMeetSet(dbWhen().start,b.dataset.pmday);dPaint();d.querySelector('[data-pmcal]')?.focus({preventScroll:true})}
-  else if(b.dataset.pmpick){const x=PMQ.L[+b.dataset.pmpick];if(!x)return;PMQ={q:'',st:'',L:[]};b.blur();if(!dMeet())dMeetSet(dbWhen().start,dbWhen().iso);store.set('hc-dview','date');pmPut(x)}
+  else if(b.dataset.pmpick){const x=PMQ.L[+b.dataset.pmpick];if(!x)return;const q=PMQ.q;PMQ={q:'',st:'',L:[]};b.blur();if(!dMeet())dMeetSet(dbWhen().start,dbWhen().iso);store.set('hc-dview','date');pmPut(x,q)}
   else if('pmsave' in b.dataset)pmSave(b)})
 }
 document.addEventListener('click',e=>{
@@ -21038,7 +21089,10 @@ function saveMine(id,patch,button,check=null,goalBefore=undefined){
     throw Object.assign(Error('goal changed'),{code:'goal-changed'});
    for(const [ar,price] of Object.entries(patch.tg)){if(price>0)c.tg[ar]=price;else delete c.tg[ar]}
   }
-  if(!c.i&&!c.a&&!c.n&&!c.tp&&!c.seen&&!c.think&&!(c.tg&&Object.values(c.tg).some(v=>v>0)))delete mine[id];else mine[id]=c;
+  if(!c.i&&!c.a&&!c.n&&!c.tp&&!c.seen&&!c.think&&!(c.tg&&Object.values(c.tg).some(v=>v>0))){
+   // 찜을 빼도 추천할 때 본인이 적은 가게 이름(pn)은 남긴다.
+   if(c.pn)mine[id]={i:'',pn:c.pn,at:c.at};else delete mine[id]
+  }else mine[id]=c;
   return {...doc,items:mine,at:Date.now()}
  },button,Object.hasOwn(patch,'seen'),check?visitAudience:null);
  return flip?job.then(ok=>{flip(ok);return ok}):job

@@ -14,9 +14,9 @@
   const cafe = k => k === 'a' || k === 't';
   const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos((a[0] + b[0]) / 2 * deg));
 
-  const kept = new Map();
+  const kept = new Map(); let lost = 0;
   function json(url) {
-    if (!kept.has(url)) kept.set(url, root.fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => { kept.delete(url); return null; }));
+    if (!kept.has(url)) kept.set(url, root.fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => { lost++; kept.delete(url); return null; }));
     return kept.get(url);
   }
   // 자리에서 r미터 안에 걸치는 칸을 가까운 차례로: [[칸 이름, 가장 가까운 거리]]
@@ -95,5 +95,5 @@
       .map(x => [rank(x), x]).sort((a, b) => a[0] - b[0] || a[1].dist - b[1].dist).slice(0, max || 8).map(r => r[1]);
   }
   const from = () => '행정안전부 인허가 자료' + (info && /^\d{4}-\d\d-\d\d$/.test(info.asOf) ? '(' + (+info.asOf.slice(5, 7)) + '월 ' + (+info.asOf.slice(8)) + '일)' : '');
-  return { near, find, fresh, same, read, cells, from, KIND, MAX };
+  return { fails: () => lost, near, find, fresh, same, read, cells, from, KIND, MAX };
 });
