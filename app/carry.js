@@ -93,7 +93,7 @@ async function purge(fdb,uid,FV,now){
     const a=at(cid),g=await fdb.doc(a).get({source:'server'}).catch(()=>null);if(!g?.exists||!(g.data().members||[]).includes(uid))continue;
     const del=async L=>{for(let i=0;i<L.length;i+=8){const w=fdb.batch();for(const r of L.slice(i,i+8))w.delete(r);await w.commit()}};
     for(const k of ['replies','pics','comments'])await del((await mineOf(fdb,cid,k,uid)).docs.map(d=>d.ref));
-    await del(['profile/couple','profile/ins','profile/commute','profile/dates','profile/flags','changes/current','recfolders/main','reckw/main',...['marks','presence','routine','picks','datefrom'].map(k=>k+'/'+uid)].map(x=>fdb.doc(a+'/'+x)));
+    await del(['profile/couple','profile/ins','profile/commute','profile/dates','profile/flags','changes/current','recfolders/main','reckw/main',...['marks','presence','routine','picks','datefrom','ask','askre'].map(k=>k+'/'+uid)].map(x=>fdb.doc(a+'/'+x)));
     await fdb.doc(a).update({members:FV.arrayRemove(uid),['names.'+uid]:FV.delete(),code:FV.delete()})
   }
 }

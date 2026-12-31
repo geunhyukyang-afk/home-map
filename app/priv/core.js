@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.967';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.968';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -10392,6 +10392,7 @@ const plNewKey=()=>'hc-pl-seen-'+me;
 function plNew(){const p=pairOn()&&peerOf();if(!p||!me)return [];const s=+store.get(plNewKey(),0)||0;if(!s){store.set(plNewKey(),Date.now());return []}return plLoves().filter(o=>o.who.includes(p)&&(+mk(p,'pl-'+o.id).at||0)>s)}
 function pairNews(){try{
  const R=[],p=pairOn()&&peerOf();if(!p)return R;const n=esc(nm(p)),of=L=>L.length>1?' 외 '+(L.length-1)+'개':'';
+ for(const x of akNow())if(x.k==='got'||x.k==='back')R.push({t:n+(x.k==='got'?' 님이 데이트 코스를 보냈어요':' 님이 코스에 답했어요'),s:esc(x.k==='got'?akWhen(x.a.iso,x.a.t):DateAsk.line(x.a,x.r,{when:akWhen})),go:'ask'});
  const C=dNews();if(C.length)R.push({t:n+' 님의 새 기록',s:esc(rhTitle(C.at(-1)))+of(C),go:'feed'});
  const M=rpNew();if(M.length)R.push({t:n+' 님의 새 댓글',s:escT(String(M[0].text||'').slice(0,60))+of(M),go:'talk',apt:M[0].to});
  const L=plNew();if(L.length)R.push({t:n+' 님이 찜한 곳',s:esc(L[0].q)+of(L),go:'love',apt:L.length===1?L[0].id:''});
@@ -10659,7 +10660,7 @@ document.addEventListener('click',e=>{
  else if(c.nwoff){const v=nwSt(),L=v.off||[];store.set('hc-news',{...v,off:L.includes(c.nwoff)?L.filter(k=>k!==c.nwoff):[...L,c.nwoff]});nwDraw();nbNow()}
 },true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pqo],[data-pqx],[data-pqa],[data-nbgo],#nbell');if(!t){const n=$('npn');if(n&&!n.hidden&&!e.target.closest('#npn'))nbClose();return}
-  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='ancard'){anOpen(id);return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'||g==='apply'){const a=document.createElement('button');a.dataset.tab=g==='ben'?'ben':'week';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
+  if(t.id==='nbell'){$('npn').hidden?nbOpen():nbClose()}else if(t.dataset.nbgo!=null&&t.hasAttribute('data-nbgo')){const g=t.dataset.nbgo,id=t.dataset.nbapt;nbClose();if(g==='ask'){$('tb-apt')?.click();scrollTo(0,0);setTimeout(()=>{if(akNow()[0]?.k==='got')akOpen();else document.querySelector('.akC')?.scrollIntoView({block:'center'})},150);return}if(g==='basics'){myBasics.open();return}if(g==='dates'){ourDates.open();return}if(g==='ancard'){anOpen(id);return}if(g==='gd'){AGD='buy';store.set('hc-agd',AGD);const a=document.createElement('button');a.dataset.hub='guide';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='rec'){rhDetailOpen(id);return}if(g==='notice'){openListedNotice(id);return}if(g==='ben'||g==='apply'){const a=document.createElement('button');a.dataset.tab=g==='ben'?'ben':'week';a.hidden=true;document.body.append(a);a.click();a.remove();return}if(g==='feed'){$('tb-feed')?.click();return}if(g==='talk'){rpOpen(id);return}if(g==='love'){if(id)plLoveShow(id);else plLoveOpen();return}
  if(g==='us'){$('tb-us')?.click();return}
  // 찜한 집 소식은 부동산에서 연다. 한 곳이면 그 단지 창, 여러 곳이면 찜 목록.
  $('tb-home')?.click();if(id)setTimeout(()=>{const a=APT.find(x=>x.id===id);if(a)window.X_dealShow?.(id,favArea(a))},60);else{const a=document.createElement('button');a.dataset.hub='fav';a.hidden=true;document.body.append(a);a.click();a.remove()}}else if(t.dataset.pqo)pqOpen();else if(t.dataset.pqx)$('pqo').remove();else if(t.dataset.pqa)pqAns(t.dataset.pqa==='1')});
@@ -17242,7 +17243,7 @@ function dcPick(order,have=[],by=null){
   if(s.id){used.add(s.id);const x=dcFind(s.id);if(x)at=x}out.push({...s,...(o.tm?{tm:o.tm}:{})})}
  return out;
 }
-const dcSearch=q=>kkReady().then(sv=>new Promise((ok,no)=>{const {ll}=dHere(),T=setTimeout(()=>no(Error('late')),9000);
+const dcSearch=(q,at)=>kkReady().then(sv=>new Promise((ok,no)=>{const ll=at||dHere().ll,T=setTimeout(()=>no(Error('late')),9000);
  new sv.Places().keywordSearch(q,(L,st)=>{clearTimeout(T);if(st===sv.Status.ERROR){no(Error('fail'));return}ok(st===sv.Status.OK?L.map(x=>RH.nearFromKakao(x,ll,/^(FD6|CE7)$/.test(x.category_group_code)?x.category_group_code:'CT1')).filter(Boolean):[])},{size:10,location:new window.kakao.maps.LatLng(ll[0],ll[1])})}));
 const dcCat=x=>['food','cafe','stay','etc'].includes(x.group)?x.group:'date';
 const dcOrdName=r=>r.map(s=>(s.tm?dTm(s.tm)+' ':'')+DCK[s.c]).join(' · ');
@@ -18303,7 +18304,8 @@ function dCard(){
   '<div class="dBtns dB3">'+((mine?dMeet()&&dbWhen().next:dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dNo" data-cpnew="plan">다녀왔어요</button>')+'<button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dNo" data-dsend>코스 공유</button></div></div>'
 }
 // 코스에서 가장 자주 할 일 하나. 이미 잡은 약속을 보고 있으면 두지 않는다.
-const dGoRow=()=>pmSame(pmRow())?'':'<div class="dBtns dB1"><button type="button" class="dGo" data-dcal>이 코스로 약속 잡기</button></div>';
+// 이어진 상대가 있으면 먼저 물어보게 하고, 바로 잡는 길은 아래에 그대로 둔다.
+const dGoRow=()=>pmSame(pmRow())?'':akCan()?'<div class="dBtns dB1 dB1b"><button type="button" class="dGo" data-aksend>'+esc(nm(pairOn()))+'에게 물어보기</button><button type="button" class="dNo" data-dcal>바로 약속 잡기</button></div>':'<div class="dBtns dB1"><button type="button" class="dGo" data-dcal>이 코스로 약속 잡기</button></div>';
 // 코스를 도는 차례대로 작은 카드로 늘어놓아 하루가 한눈에 보이게 한다. 사진이 없는 곳은 그림 칸으로 두고, 사진 위에는 아무것도 얹지 않는다.
 // 관광공사 사진이 없는 가게는 다녀온 블로그 글의 사진 한 장을 글쓴이 이름과 함께 얹는다. 저장하지 않고, 누르면 원래 글로 간다.
 const DPI=c=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(c==='cafe'?'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2.500M12.500 3.500v2.500"/>':c==='food'?'<path d="M7 3.500v7M4.500 3.500V8a2.500 2.500 0 0 0 5 0V3.500M7 10.500v10M17 20.500v-6.500M17 14c-2 0-3-2-3-5s1.500-5.500 3-5.500z"/>':'<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>')+'</svg>';
@@ -18558,7 +18560,7 @@ const dSet=(e,h)=>{if(e&&e.hcWas!==h){e.innerHTML=h;e.hcWas=h}};
 function dPaint(){
  // 다른 화면을 보는 동안에는 그리지 않는다. 데이트로 돌아오면 그때 모은 것으로 처음부터 그린다.
  if(!onDate()||dHold())return;rkDraw();mealPaint();fkSoon();
- dSet($('dPm'),dPmHTML());dLocDraw();dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dShown();dMapDraw();dMiniSoon();dLegFill();dSetDraw();trkAsk();
+ dSet($('dPm'),dPmHTML());dSet($('dAsk'),akHTML());dLocDraw();dSet($('dTrk'),trkRow());dSet($('dToday'),dTodayHTML());dSet($('dRails'),dRails());dShown();dMapDraw();dMiniSoon();dLegFill();dSetDraw();trkAsk();
  const w=document.querySelector('#uhome .uhWhere');if(w)w.innerHTML=dHeadName(dHere())
  dFaceSoon()
 }
@@ -19211,6 +19213,94 @@ document.addEventListener('click',e=>{
  Object.assign(RHNEAR,{ll:h.ll,src:h.src,name:h.name,centerName:h.src==='geo'?RHNEAR.centerName:'',asked:true,status:'idle',key:''});
  setMapNear(true);const q=$('rhFind');if(q)q.value=f;rhFindGo(f,true,h.ll)
 });
+// ── 코스 물어보기 ── 보낸 코스에 상대가 한 번에 답한다. 화면과 셈은 date-ask.js.
+// couples/{cid}/ask/{uid}: 내가 보낸 코스 하나, couples/{cid}/askre/{uid}: 상대 코스에 한 내 답 하나. 카카오 가게는 번호와 찾는 말만 적고, 자리와 갈래는 화면을 여는 동안만 기억한다.
+let AKA={},AKR={},AKGOT={},AKX=new Map(),AKP=null,AKPAT='',AKD=null;
+const akNow=()=>{const p=pairOn();return window.DateAsk&&p&&me?DateAsk.state({me,p,asks:AKA,res:AKR,today:planToday()}):[]};
+const akWhen=(iso,t)=>DatePromise.word(iso,planToday())+' '+dTm(t);
+const akSee=s=>s.id?dcFind(s.id)||AKX.get(s.id)||{id:s.id,name:s.q,off:true}:{id:'',name:s.w,group:s.c,...(s.ll?{lat:s.ll[0],lng:s.ll[1],point:s.c==='pin'}:{})};
+// 우리 사진, 관광공사 사진, 글쓴이를 적은 블로그 사진 차례. 없으면 갈래 그림.
+const akPic=(s,i,o)=>{const x=o?.x||akSee(s),m=dMine(x),p=!m&&x.lat!=null&&(x.tour||window.DateMedia?.match(x,AKP?.[s.c]||DPK.pics?.[s.c]));return m?dShot(m):p?'<span data-kto>'+DateMedia.photo(p)+'</span>':'<span class="no">'+DPI(s.c)+'</span>'+(x.id&&!x.off&&/^(food|cafe)$/.test(s.c)&&window.ShopPhotos?dPhSlot(x):'')};
+const akO=()=>({esc,name:nm(pairOn()),when:akWhen,pic:akPic,sub:s=>{const x=akSee(s);return [dTm(s.tm),x.id&&!x.off?dKind(x):DCK[s.c]].filter(Boolean).join(' · ')}});
+const akHTML=()=>akNow().map(x=>DateAsk.card(x,akO())).join('');
+const akKey=a=>a.n||a.sd+' '+a.sg,akLL=a=>{const g=NAT?.d?.[a.sd]?.sg?.[a.sg];return DTOWNS.find(t=>t[0]===a.n)?.[3]||(g?[+g[2],+g[3]]:dHere().ll)};
+// 지금 보이는 코스를 보낼 모양으로. 같은 코스를 이미 보냈으면 단추를 되돌린다.
+function akMake(){
+ const C=dCourse();if(!C.length)return null;const T=dTally(C),w=dbWhen(),h=dHere(),s=h.src==='area'?dSpot():null,g=s||pmSg({lat:h.ll[0],lng:h.ll[1]});if(!g)return null;
+ const m=v=>Math.max(1,Math.round(v/1e4)),l=T?.ok&&T.sum.hi?dBy()+(DateBudget.lines(T).miss?m(T.sum.lo)+'만 원 넘게':[...new Set([m(T.sum.lo),m(T.sum.hi)])].join('~')+'만 원쯤'):'',t=dMeet()?.t||(T?.ok&&(C[0].b||C[0].tm)?DateBudget.clock(T.stops[0].at):w.start);
+ return DateAsk.ask({at:1,iso:w.iso,t,sd:g.sd,sg:g.sg,n:s?.n||'',meet:s?.m?s.n:'',cost:l,s:dcStops(C).map((v,i)=>v.id&&!v.q?{...v,q:C[i].x.name}:v)})
+}
+const akSig=a=>[a.iso,a.t,...a.s.map(s=>s.id||s.w)].join('|');
+const akCan=()=>{if(!window.DateAsk||!pairOn()||!me||!canWrite)return false;const o=akNow().find(x=>x.k==='wait'||x.k==='back');if(!o)return true;const a=akMake();return !!a&&akSig(a)!==akSig(o.a)};
+const akTell=text=>{text+='\n'+location.origin+location.pathname;if(navigator.share)navigator.share({text}).catch(e=>{if(e?.name!=='AbortError')toast('보내지 못했어요')});else rhCopyText(text,'복사했어요. 대화창에 붙여 넣어 주세요.')};
+// 바뀐 안내에 동의하기 전에는 아무것도 적지 않는다.
+const akOk=async()=>{if(window.hcAskOk?.()!==false)return true;if(await window.X_ask('바뀐 개인정보 안내에 동의해야 보낼 수 있어요.','동의 화면 열기'))location.reload();return false};
+const akOff=()=>toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+async function akPut(k,v){if(!me||!db||!canWrite||navigator.onLine===false)throw 0;if(v)await db.doc(k+'/'+me).set(v);else await db.doc(k+'/'+me).delete();(k==='ask'?AKA:AKR)[me]=v||undefined;if(onDate())dPaint()}
+// 날이 지난 코스와, 물어본 코스가 사라진 답은 쓴 사람이 지운다. 두 자리를 모두 서버에서 받은 뒤에만 본다.
+function akTake(k,s){
+ const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());if(k==='ask')AKA=v;else AKR=v;AKGOT[k]=s.metadata?.fromCache!==true;
+ if(onDate())dPaint();const p=pairOn();if(!p||!AKGOT.ask||!AKGOT.askre||!canWrite)return;
+ const a=DateAsk.ask(AKA[me]),q=DateAsk.ask(AKA[p]);if(AKA[me]&&(!a||a.iso<planToday()))akPut('ask').catch(()=>{});if(AKR[me]&&!DateAsk.reply(AKR[me],q))akPut('askre').catch(()=>{})
+}
+// 받은 가게를 찾는 말로 다시 찾아 자리와 갈래를 잇는다. 찾은 것은 저장하지 않는다.
+async function akFind(a,then){
+ if(!NAT?.d)await natInit();const ll=akLL(a);if(!ll)return;const at=ll.join();
+ if(AKPAT!==at&&window.DateMedia){AKPAT=at;if(!$('dmCss')){const c=document.createElement('style');c.id='dmCss';c.textContent=DateMedia.CSS;document.head.append(c)}DateMedia.places(ll).then(L=>{if(AKPAT===at){AKP=L;then()}}).catch(()=>{if(AKPAT===at)AKPAT=''})}
+ await Promise.all(a.s.filter(s=>s.id&&!dcFind(s.id)&&!AKX.has(s.id)).map(s=>dcSearch(s.q,ll).then(R=>{const x=R.find(y=>y.id===s.id);if(x)AKX.set(s.id,x)}).catch(()=>{})));then()
+}
+// 바꿀 곳: 앞 장소(없으면 그 자리)에서 가까운 같은 갈래.
+async function akNear(a,i){
+ const c=a.s[i].c,B=[...a.s.slice(0,i).reverse(),a.s[i]].map(akSee).find(x=>x.lat!=null),ll=B?[B.lat,B.lng]:akLL(a),used=new Set(a.s.map(s=>s.id).filter(Boolean)),names=new Set(a.s.map(DateAsk.nameOf)),sv=await kkReady(),loc=new window.kakao.maps.LatLng(ll[0],ll[1]);
+ const R=await Promise.all(RH.nearSearchCodes(c).map(code=>new Promise(ok=>{const T=setTimeout(()=>ok([]),8000);new sv.Places().categorySearch(code,(L,st)=>{clearTimeout(T);ok(st===sv.Status.OK?L.map(x=>RH.nearFromKakao(x,ll,code)).filter(Boolean):[])},{location:loc,radius:1200,size:15})})));
+ const far=x=>RH.crowMeters(ll,[x.lat,x.lng]),tour=c==='date'?(AKP?.date||[]).filter(p=>!DKID.test(p.name)).map(plOfTour):[],bad=x=>used.has(x.id)||names.has(x.name)||plNope(x)||window.DateBudget?.noCourse?.(x.name,x.cat)===true||window.DateCourse?.away?.(x)===true;
+ const seen=new Set(),L=[...tour,...RH.nearMerge(R)].filter(x=>x.lat!=null&&!bad(x)).map(x=>({x,m:far(x)})).filter(o=>o.m<=1500).sort((p,q)=>!p.x.tour-!q.x.tour||p.m-q.m).filter(o=>!seen.has(o.x.name)&&seen.add(o.x.name)).slice(0,6);
+ return {from:B?B.name+'에서 가까운 곳':'근처에서 가까운 곳',L:L.map(({x,m})=>{if(x.id&&!x.tour)AKX.set(x.id,x);return {x,to:x.tour?{c,w:x.name,ll:[x.lat,x.lng]}:{c,id:x.id,q:x.name},name:x.name,sub:[x.tour?'':dKind(x),'직선 약 '+RH.fmtDist(Math.max(10,Math.round(m/10)*10))].filter(Boolean).join(' · ')}})}
+}
+function akOpen(){
+ const X=akNow().find(o=>o.k==='got'||o.k==='told');if(!X||AKD)return;const a=X.a,d=AKD=document.createElement('dialog');d.className='akD';d.setAttribute('aria-label','받은 데이트 코스');
+ let view='first',say=X.r?.say||'',i=0,N=null,on=0,busy=false;
+ const draw=()=>{if(!d.isConnected)return;const o={...akO(),from:N?.from||''},f=document.activeElement?.matches?.('.akD input');if(f&&view==='first'){for(const [k,e] of d.querySelectorAll('.akL>li').entries()){e.querySelector('.akT').innerHTML=akPic(a.s[k],k)+'<i aria-hidden="true">'+(k+1)+'</i>'}}else if(!f)d.innerHTML=view==='first'?DateAsk.first(a,o,say):view==='swap'?DateAsk.swap(a,i,o,N&&N.L,on):DateAsk.when(a,o,planToday());
+  const cr=d.querySelector('.akCr');if(cr)cr.hidden=!d.querySelector('[data-kto]');window.ShopPhotos?.fill(d)};
+ const go=v=>{view=v;d.innerHTML='';draw();d.querySelector('.akB').scrollTop=0},back=()=>view==='first'?d.close():go('first');
+ const send=async v=>{if(busy||!await akOk())return;busy=true;const r={at:a.at,re:Date.now(),...(say.trim()?{say:say.trim()}:{}),...v};
+  try{await akPut('askre',r)}catch{busy=false;akOff();return}
+  // 정한 코스를 내 하루 코스에도 둔다. 이 동네에 내가 짜 둔 것이 있으면 그대로 둔다.
+  const all=store.get('hc-dcourse',null)||{},k=akKey(a);if(v.v!=='when'&&!all[k]?.length)dcPut(k,DateAsk.settle(a,DateAsk.reply(r,a)).s);
+  d.close();toast('답을 보냈어요',['카카오톡으로 알리기','data-aktellre'])};
+ document.body.append(d);d.showModal();draw();akFind(a,()=>{if(view==='first')draw()});
+ d.addEventListener('cancel',e=>{e.preventDefault();back()});d.onclose=()=>{d.remove();AKD=null;if(onDate())dPaint()};
+ d.addEventListener('input',e=>{if('aksay' in e.target.dataset)say=e.target.value});
+ d.addEventListener('keydown',e=>{if(e.key==='Enter'&&'aksay' in e.target.dataset)e.target.blur()});
+ d.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if('akx' in D)back();else if('akok' in D)send({v:'ok'});else if('akwhen' in D)go('when');
+  else if('akat' in D){const y=d.querySelector('[data-akday]').value,t=d.querySelector('[data-aktime]').value;if(!y||!t||y<planToday()){toast('날짜와 시간을 골라 주세요.');return}send({v:'when',iso:y,t})}
+  else if(D.akswap){i=+D.akswap;N=null;on=0;go('swap');const k=i,R=await akNear(a,k).catch(()=>({from:'',L:[]}));if(view==='swap'&&i===k){N=R;draw()}}
+  else if(D.akpick){on=+D.akpick;const y=d.querySelector('.akB').scrollTop;draw();d.querySelector('.akB').scrollTop=y;d.querySelector('[data-akpick="'+on+'"]')?.focus({preventScroll:true})}
+  else if('akto' in D)send({v:'swap',i,to:N.L[on].to});else if('akany' in D)send({v:'swap',i})
+ })
+}
+const dcPut=(k,S)=>{const M=store.get('hc-dcourse',null)||{};M[k]=dcClean(S);store.set('hc-dcourse',M);DCO.key='';DCO.auto=false;if(DPK.status==='ok')dcLoad()};
+// 답을 넣은 코스를 내 하루 코스로 편다.
+async function akUse(X){
+ const a=X.a,F=DateAsk.settle(a,X.r),k=akKey(a);if(!NAT?.d)await natInit();for(const s of F.s)if(s.id&&!dcFind(s.id)&&AKX.has(s.id))(DPK.found=DPK.found||[]).push(AKX.get(s.id));
+ store.set('hc-dview','date');if(dcAreaKey()!==k&&NAT?.d?.[a.sd]?.sg?.[a.sg])dSpotSet(DTOWNS.some(t=>t[0]===a.n)?{sd:a.sd,sg:a.sg,n:a.n}:{sd:a.sd,sg:a.sg});
+ dMeetSet(F.t,F.iso);dcPut(dcAreaKey(),F.s);return F
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-aksend],[data-akopen],[data-aktell],[data-aktellre],[data-akdrop],[data-akyes],[data-akfix]');if(!b)return;const D=b.dataset,back=()=>akNow().find(x=>x.k==='back');
+ if('akopen' in D){akOpen();return}
+ if('aktell' in D){akTell('하루 코스를 보냈어. 가보니에서 답해 줘');return}
+ if('aktellre' in D){akTell('보내 준 코스에 답했어. 가보니에서 봐 줘');return}
+ if('aksend' in D){const a=akMake();if(!a||!await akOk())return;b.disabled=true;try{await akPut('ask',{...a,at:Date.now()});toast(nm(pairOn())+' 님에게 물어봤어요',['카카오톡으로 알리기','data-aktell'])}catch{b.disabled=false;akOff()}return}
+ if('akdrop' in D){if(!await window.X_ask('물어본 코스를 거둘까요?\n상대 화면에서도 사라져요.','거두기'))return;try{await akPut('ask')}catch{akOff()}return}
+ const X=back();if(!X)return;const had=new Set(planRows.map(r=>r.id)),F=await akUse(X);renderApt();
+ if('akfix' in D){dcEdit();return}
+ const h=dHere();openCalendar(null,null,false,{day:F.iso,time:F.t,title:((h.name||X.a.sg)+' 데이트').slice(0,60),place:dSpot()?.m?DatePromise.place(dSpot()):F.s.map(DateAsk.nameOf).slice(0,3).join(', ').slice(0,90)});
+ // 캘린더에 저장했으면 물어본 코스는 끝난 것이다.
+ $('ourCalendar')?.addEventListener('close',()=>{let n=0;const see=()=>{if(planRows.some(r=>r.mine&&r.item.day>=planToday()&&!had.has(r.id)))akPut('ask').catch(()=>{});else if(++n<5)setTimeout(see,500)};see()})
+});
 // ── 취향 게임: 둘이 따로 반쪽을 누르고, 둘 다 끝낸 판만 함께 열린다 ──
 // private/{uid}/d/taste: 내 답의 원본 {a:{판:[0,1,..]}, w:{판:함께 연 상대}, seen:{판:본 상대}}. 로그인하지 않으면 이 휴대전화에만 둔다.
 // couples/{cid}/tasteon/{uid}: 끝낸 판의 때 on과 그때의 상대 to만. couples/{cid}/taste/{판}/a/{uid}: 답. 나도 그 판을 끝낸 뒤에만 상대 답을 받아 온다.
@@ -19320,7 +19410,7 @@ function uriteoHome(){
   '<div class="uhHead"'+(V==='date'?' hidden':'')+'><button type="button" class="uhWhere" data-darea aria-label="'+esc(dHeadAt(h))+', 동네 바꾸기">'+dHeadName(h)+'</button></div><div id="dPm">'+dPmHTML()+'</div>'+(trk()?'<div id="dTrk">'+trkRow()+'</div>':'')+
   // 맨 위 콤팩트 지도 한 장. 작은 지도에서도 끌어 옮기고 키울 수 있고, 오른쪽 띠를 누르면 주변 지도를 크게 연다.
   '<section class="dMapCard" aria-label="'+esc((h.name||'내 주변')+' 지도')+'"><span id="dMapMini" class="dMapMini" aria-hidden="true"></span>'+dZoomHTML()+'<button type="button" class="dMapCap" data-dmapmini aria-label="지도를 크게 열기"><em>크게 보기</em></button>'+bigLoc(h)+'</section>'+
-  '<div id="bigK" class="bigK" role="group" aria-label="무엇을 볼까요">'+bigKHTML()+'</div><div id="dLoc">'+dLocHTML()+'</div>'+(dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="fkTop">'+fkTopHTML()+'</div>'+'<div id="dRank">'+fkBody()+'</div>'+(dTopNow()?'':dTop())+
+  '<div id="bigK" class="bigK" role="group" aria-label="무엇을 볼까요">'+bigKHTML()+'</div><div id="dAsk">'+akHTML()+'</div><div id="dLoc">'+dLocHTML()+'</div>'+(dTopNow()?dTop():'')+'<div id="dToday">'+dTodayHTML()+'</div>'+'<div id="fkTop">'+fkTopHTML()+'</div>'+'<div id="dRank">'+fkBody()+'</div>'+(dTopNow()?'':dTop())+
   '<div class="dActs">'+(st?'':'<button type="button" class="dsN" data-uhrec="food"><span>다녀온 곳 기록하기</span><i class="mGo" aria-hidden="true"></i></button>')+'</div>'+st+
   '<details class="dMore" data-k="date-more"'+(OPEN.has('date-more')?' open':'')+'><summary>더 보기 · 지금 뜨는 검색어 · 뭐 먹지 · 기록</summary>'+
    '<section id="dTrend" class="trS0" aria-label="지금 뜨는 검색어">'+dTrendHTML()+'</section>'+
@@ -21333,6 +21423,7 @@ render();navSize();
     if(me)db.doc('data/users/'+me+'/saves').onSnapshot(s=>svTake(s&&s.exists?s.data():null),()=>{});
     if(me)db.doc('data/users/'+me+'/taste').onSnapshot(s=>{const v=tsBag(s&&s.exists?s.data():null);TSM={a:{...tsBag(v.a)},w:{...tsBag(v.w)},seen:{...tsBag(v.seen)}};tsTake()},()=>{});
     db.collection('tasteon').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());TSON=v;tsTake()},()=>{});
+    if(window.DateAsk)for(const k of ['ask','askre'])db.collection(k).onSnapshot(s=>akTake(k,s),()=>{});
     db.collection('meal').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=window.hcSafe(d.data());MEALS=v;const a=v[me],b=store.get('hc-meal',null);if(a&&(+a.at||0)>(+b?.at||0))store.set('hc-meal',{k:a.k,f:a.f,at:+a.at});if(onDate())rq()},()=>{});
     db.collection('datefrom').onSnapshot(s=>{const v={};for(const d of s.docs)if(d.id===me||window.hcPairMember(d.id))v[d.id]=d.data();if(JSON.stringify(v)===JSON.stringify(DFROM))return;DFROM=v;if(onDate())rq();natInit().then(()=>{if(onDate())rq()}).catch(()=>{})},()=>{});
     db.doc('reckw/main').onSnapshot(s=>{const L=s&&s.exists?s.data()?.list:null;if(!Array.isArray(L))return;const C=RH.cleanMyKws?RH.cleanMyKws(L):L;if(JSON.stringify(C)!==JSON.stringify(RHMYKW)){RHMYKW=C;store.set('hc-rh-kw',C)}},()=>{});
