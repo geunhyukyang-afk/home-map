@@ -4,7 +4,7 @@ const s=fs.readFileSync(path.join(__dirname,'..','app','priv','core.js'),'utf8')
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
 const h={ll:[37.5,127]},K='fk37.500,127.000|kor',shop=i=>({id:'s'+i,name:'가게'+i,dist:i,cat:'음식점 > 한식'});
 const V={K:[]},OWN=cut('const FKN=','let FKP=')+cut('const FKFIT=','const fkPics=');
-const make=RKS=>new Function('RKS','window','esc','fkName','FKFORK','RH','DateMedia','fkOf','fkPics',OWN+cut('const fkSort=','function fkSet(')+cut('const fkCard=','// ── 우리의 맛집 ──')+';return {fkFront,fkRow10,fkCards,fkSay}')(RKS,{},String,()=>'한식','',{fmtDist:d=>d+'m'},{},()=>V,()=>[]);
+const make=RKS=>new Function('RKS','window','esc','fkName','FKFORK','RH','DateMedia','fkOf','fkPics','dKind',OWN+cut('const fkSort=','function fkSet(')+cut('const fkSay1=','// ── 우리의 맛집 ──')+';return {fkFront,fkRow10,fkCards,fkSay}')(RKS,{},String,()=>'한식','',{fmtDist:d=>d+'m'},{},()=>V,()=>[],()=>'한식');
 const put=(...K)=>{V.K=K;return K[0]};
 const ids=Object.assign(['s3','s1','s2'],{known:2,pt:{s3:65,s1:52}});
 test('순위가 나오면 점수순으로 놓고 가게에 순위와 점수를 함께 적는다',()=>{

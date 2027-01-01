@@ -1,3 +1,4 @@
+require('./_clock')('2026-12-30T12:00:00+09:00');
 // 실행: node --test tests/wish.test.js
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('fs'),W=require('../app/wish.js');
 const R=f=>JSON.parse(fs.readFileSync(__dirname+'/../app/'+f)),P=W.places({d:R('nat/index.json').d,stations:R('facts/stations.json'),towns:R('facts/towns.json')});
