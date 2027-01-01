@@ -1070,30 +1070,55 @@ window.X_rentHome=k=>{
 // 위 목록이 보일 때 작은 지도에 찍을 곳과 지도 위 동네 이름. 목록과 같은 단지, 같은 값이다.
 window.X_rentTop=k=>{
  const t=stored().top?.[k];if(!t?.L?.length||!t.q)return null;const G=[...new Set((t.ask?.sg||t.L.map(h=>h.c)).map(String))],one=sgNames(G.slice(0,1));
- return {at:one+(G.length>1?' 외 '+(G.length-1)+'곳':''),kind:KIND[k],L:t.L.map((h,i)=>({id:k+':'+i,sg:String(h.c),name:title(h.name),pt:k==='wol'?won(h.last[2])+' / 월 '+won(h.last[3]):won(h.last[2])}))}
+ return {at:one+(G.length>1?' 외 '+(G.length-1)+'곳':''),near:G.length<4&&t.L.every(h=>(h.type||'apt')==='apt')?'apt':'',kind:KIND[k],L:t.L.map((h,i)=>({id:k+':'+i,sg:String(h.c),ref:h.ref,name:title(h.name),pt:k==='wol'?won(h.last[2])+' / 월 '+won(h.last[3]):won(h.last[2])}))}
 };
 // 조건을 넣기 전의 전세와 월세 첫 화면: 최근 새로 계약된 아파트 몇 곳. 갱신 계약, 임대 전용 단지, 유난히 싼 계약은 auto/renthot.py가 뺐다.
 // 자료가 없으면 아무것도 보이지 않고, 매물이나 추천이라고 하지 않는다. 고른 지역은 이번에 연 동안만 기억한다.
-const HOT={by:{},t:'apt',at:'',from:null,all:0,ask:{}};
-const hotData=t=>HOT.by[t]||null,hotRows=(k,t,at)=>hotData(t)?.d?.[at]?.[k]||[];
+const HOT={by:{},t:'apt',at:'',from:null,all:0,ask:{},sg:[],sgn:'',sgk:'',near:{}};
+const hotData=t=>HOT.by[t]||null,hotNear=at=>!!HOT.sgn&&at===HOT.sgn,hotRows=(k,t,at)=>(hotNear(at)?HOT.near[t+HOT.sgk]:hotData(t)?.d?.[at])?.[k]||[];
+// 매매에서 동네를 골라 둔 사람은 전세와 월세도 그 동네부터 본다. 고르는 기준은 auto/renthot.py와 같다.
+function hotLast(sizes,wol,since,tiny){
+ const w=wol?4:3,v=r=>wol?r[2]+200*r[3]:r[2];let best=null;
+ for(const [ar,rows] of sizes){
+  const L=rows.filter(r=>!r[w]);if(ar<tiny||!L.length)continue;
+  const m=L.map(v).sort((a,b)=>a-b),h=m.length>>1,mid=m.length%2?m[h]:(m[h-1]+m[h])/2;
+  for(const r of L)if(r[0]>=since&&v(r)>=mid/2&&(!best||r[0]>best.r[0]||r[0]===best.r[0]&&ar<best.ar))best={ar,r:r.slice(0,w)}
+ }
+ return best
+}
+function hotPick(got,wol,since,tiny){
+ const L=[];for(const {c,a,m} of got){const d=wol?m:a;for(const [ref,sizes] of Object.entries(d?.d||{})){const n=m.n?.[ref];if(!n||leaseOf(m,ref,n))continue;const b=hotLast(sizes,wol,since,tiny);if(b)L.push([c,ref,n,b.ar,b.r])}}
+ return L.sort((x,y)=>x[4][0]<y[4][0]?1:x[4][0]>y[4][0]?-1:x[1]<y[1]?1:-1).slice(0,12)
+}
+const hotNearLoad=(t,done)=>{
+ const key=t+HOT.sgk,L=HOT.sg;if(!L.length||HOT.near[key]||Date.now()-(HOT.ask[key]||0)<30000)return;HOT.ask[key]=Date.now();
+ const day=new Date(Date.now()-60*864e5+324e5).toISOString().slice(2,10).replace(/-/g,'.'),h=TYPE[t][1];
+ Promise.all(L.map(async c=>{const [a,m]=await Promise.all([file(h+c),file('m'+h+c)]);return {c,a,m}})).then(G=>{
+  if(G.some(x=>!x.a?.d||!x.m?.d))throw 0;const tiny=t==='apt'?30:0;
+  HOT.near[key]={jeon:hotPick(G,false,day,tiny),wol:hotPick(G,true,day,tiny)};done()
+ }).catch(()=>{if(HOT.near[key])return;HOT.near[key]={bad:1};setTimeout(()=>{delete HOT.near[key]},3e4);if(hotNear(HOT.at)){HOT.at=HOT.from||'전국';done()}})
+};
 // 자료를 한 번만 청하고, 받으면 알린다. 못 받으면 30초 뒤에 다시 청할 수 있다.
 const hotLoad=(t,done)=>{if(HOT.by[t]||Date.now()-(HOT.ask[t]||0)<30000)return;HOT.ask[t]=Date.now();file('hot'+TYPE[t][1]).then(d=>{if(!d?.d?.['전국']||typeof d.upd!=='string')return;HOT.by[t]=d;done()}).catch(()=>{})};
-const hotList=(k,t,at,n)=>{const wol=k==='wol',day=s=>s.split('.').slice(1).map(Number).join('.');return '<ol>'+hotRows(k,t,at).slice(0,n).map((r,i)=>'<li><button type="button" data-rentone="hot:'+k+':'+esc(at)+':'+i+':'+t+'"><b>'+esc(title(r[2]))+'</b><small>'+esc((n=>n.startsWith(at+' ')?n.slice(at.length+1):n)(sgName(r[0]))+' '+(r[2][0]||''))+'</small><em>'+(wol?won(r[4][2])+' <span class="nb">/ 월 '+won(r[4][3])+'</span>':won(r[4][2]))+'</em><small>전용 '+sqm(+r[3].toFixed(1))+' · '+day(r[4][0])+' 계약</small></button></li>').join('')+'</ol>'};
+const hotList=(k,t,at,n)=>{const wol=k==='wol',day=s=>s.split('.').slice(1).map(Number).join('.');return '<ol>'+hotRows(k,t,at).slice(0,n).map((r,i)=>'<li><button type="button" data-rentone="hot:'+k+':'+esc(at)+':'+i+':'+t+'"><b>'+esc(title(r[2]))+'</b><small>'+esc(((n=>n===at?'':n.startsWith(at+' ')?n.slice(at.length+1):hotNear(at)?n.slice(n.indexOf(' ')+1):n)(sgName(r[0]))+' '+(r[2][0]||'')).trim())+'</small><em>'+(wol?won(r[4][2])+' <span class="nb">/ 월 '+won(r[4][3])+'</span>':won(r[4][2]))+'</em><small>전용 '+sqm(+r[3].toFixed(1))+' · '+day(r[4][0])+' 계약</small></button></li>').join('')+'</ol>'};
 const hotNone='이 지역에는 최근 새로 신고된 계약이 없어요.',hotSrc=d=>'<small class="hsSrc">이미 계약된 값 · 갱신 뺀 새 계약 · 국토교통부 '+day4(d.upd)+'</small>';
+const hotAt=()=>hotNear(HOT.at)||(hotData('apt')||hotData(HOT.t))?.d[HOT.at]?HOT.at:'전국';
 const hotBody=k=>{
- const d=hotData(HOT.t),base=hotData('apt')||d,at=base?.d[HOT.at]?HOT.at:'전국',L=hotRows(k,HOT.t,at);
- return '<div class="rankTop"><h2>최근 '+KIND[k]+' 시세</h2><label><span class="srOnly">지역</span><select data-renthot-at>'+Object.keys(base.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko')).map(n=>'<option'+(n===at?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+ const d=hotData(HOT.t),base=hotData('apt')||d,at=hotAt(),wait=!d||hotNear(at)&&!HOT.near[HOT.t+HOT.sgk],L=hotRows(k,HOT.t,at);
+ return '<div class="rankTop"><h2>최근 '+KIND[k]+' 시세</h2><label><span class="srOnly">지역</span><select data-renthot-at>'+(HOT.sgn?[HOT.sgn]:[]).concat(Object.keys(base.d).sort((a,b)=>(b==='전국')-(a==='전국')||a.localeCompare(b,'ko'))).map(n=>'<option'+(n===at?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
   '<div class="hotSeg" role="group" aria-label="집 종류">'+Object.entries(TYPE).map(([t,[n]])=>'<button type="button" data-renthot-t="'+t+'" aria-pressed="'+(t===HOT.t)+'">'+n+'</button>').join('')+'</div>'+
-  (!d?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':hotSrc(d)+(L.length?hotList(k,HOT.t,at,HOT.all?12:4):'<p class="nt">'+hotNone+'</p>')+
+  (wait?'<p class="nt rankWait hsWait">불러오는 중이에요.</p>':hotSrc(d)+(L.length?hotList(k,HOT.t,at,HOT.all?12:4):'<p class="nt">'+hotNone+'</p>')+
   (L.length>4&&!HOT.all?'<button type="button" class="hsAll" data-renthot-all>'+KIND[k]+' 계약 더 보기</button>':''))
 };
 const hotReady=()=>!!(hotData('apt')||hotData(HOT.t)),hotDraw=()=>document.querySelectorAll('[data-renthot]').forEach(e=>{e.innerHTML=hotReady()?hotBody(e.dataset.renthot):'';e.hidden=!hotReady()});
 const hotDrawAll=()=>{hotDraw();window.X_hMiniRe?.();window.X_bigRe?.()};
 // 전세와 월세의 작은 지도에 찍을 계약: 아래 목록에 보이는 것과 같은 곳, 같은 값.
-window.X_rentPins=()=>{const e=document.querySelector('#p-apt [data-renthot]'),k=e?.dataset.renthot;if(!k||!hotReady())return null;const at=(hotData('apt')||hotData(HOT.t))?.d[HOT.at]?HOT.at:'전국';return {at,kind:KIND[k],L:hotRows(k,HOT.t,at).slice(0,HOT.all?12:4).map((r,i)=>({id:'hot:'+k+':'+at+':'+i+':'+HOT.t,sg:r[0],name:title(r[2]),pt:k==='wol'?won(r[4][2])+' / 월 '+won(r[4][3]):won(r[4][2])}))}};
+window.X_rentPins=()=>{const e=document.querySelector('#p-apt [data-renthot]'),k=e?.dataset.renthot;if(!k||!hotReady())return null;const at=hotAt();return {at,near:hotNear(at)?HOT.t:'',kind:KIND[k],L:hotRows(k,HOT.t,at).slice(0,HOT.all?12:4).map((r,i)=>({id:'hot:'+k+':'+at+':'+i+':'+HOT.t,sg:r[0],ref:r[1],name:title(r[2]),pt:k==='wol'?won(r[4][2])+' / 월 '+won(r[4][3]):won(r[4][2])}))}};
 window.X_rentHot=(k,sd='')=>{
  // 매매 목록이나 홈에서 고른 지역이 바뀌면 그 지역부터 보인다.
- if(HOT.from!==sd){HOT.from=sd;HOT.at=sd||'전국';HOT.all=0}
+ const P=window.X_pickSg?.(),near=P?.sg||[],key=near.join(),nm=near.length===1?sgName(near[0]):P?.name||'';
+ if(HOT.from!==sd||HOT.sgk!==key||HOT.sgn!==nm){HOT.from=sd;HOT.sg=near;HOT.sgk=key;HOT.sgn=nm;HOT.at=HOT.sgn||sd||'전국';HOT.all=0}
+ hotNearLoad(HOT.t,hotDrawAll);
  hotLoad('apt',hotDrawAll);if(HOT.t!=='apt')hotLoad(HOT.t,hotDrawAll);
  return '<section class="rankBox homeSale rentHot" data-renthot="'+k+'"'+(hotReady()?'':' hidden')+'>'+(hotReady()?hotBody(k):'')+'</section>'
 };
@@ -1116,11 +1141,11 @@ window.X_rentFind=(k,sd,t)=>{
  const at=d.d[sd]?sd:'전국',L=hotRows(k,t,at);
  return '<section class="rankBox homeSale rentFindHot"><h3>'+(at==='전국'?'':esc(at)+'에서 ')+'최근 '+TYPE[t][0]+' '+KIND[k]+' 시세</h3>'+hotSrc(d)+(L.length?hotList(k,t,at,12):'<p class="nt">'+hotNone+'</p>')+'</section>'
 };
-document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=HOT.from=s.value;HOT.all=0;window.X_estSet?.(s.value);hotDrawAll();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const s=e.target.closest?.('[data-renthot-at]');if(!s)return;HOT.at=s.value;HOT.all=0;if(hotNear(s.value))hotNearLoad(HOT.t,hotDrawAll);else{HOT.from=s.value;window.X_estSet?.(s.value)}hotDrawAll();document.querySelector('[data-renthot-at]')?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-renthot-all],[data-renthot-t]');if(!b)return;
  if(!b.dataset.renthotT){HOT.all=1;hotDrawAll();document.querySelector('.rentHot li:nth-child(5) button')?.focus({preventScroll:true});return}
- HOT.t=b.dataset.renthotT;HOT.all=0;hotLoad(HOT.t,hotDrawAll);hotDrawAll();
+ HOT.t=b.dataset.renthotT;HOT.all=0;hotLoad(HOT.t,hotDrawAll);if(hotNear(HOT.at))hotNearLoad(HOT.t,hotDrawAll);hotDrawAll();
  // 아직 찾은 적이 없으면 고른 집 종류를 찾기 화면에도 그대로 둔다.
  if(!dlg&&!one){load();if(!S.sg.length&&S.type!==HOT.t){S.type=HOT.t;save()}}
  document.querySelector('[data-renthot-t="'+HOT.t+'"]')?.focus({preventScroll:true})
