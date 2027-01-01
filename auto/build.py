@@ -88,7 +88,6 @@ os.makedirs('app/nat',exist_ok=True);idx={}
 from homes import attach
 print('세대수와 층수를 이은 단지',sum(attach(e,e.get('ty')=='빌라') for source in (out,unplaced) for rows in source.values() for e in rows),flush=True)
 seen=set()
-oldcounts=collections.Counter(o['sg'] for o in OLD.values())
 newcounts=collections.Counter()
 for rows in out.values():
     for a in rows:
@@ -96,7 +95,13 @@ for rows in out.values():
         seen.add(a['id']);newcounts[a['sg']]+=1
         x,y=a['ll']
         if not (32<x<39 and 124<y<132 and a['tr']):raise ValueError('location or missing history')
-if not seen or len(seen)<.95*len(OLD) or any(newcounts[k]==0 or (n>=20 and newcounts[k]<.8*n) for k,n in oldcounts.items()):
+# A month entering the window pushes the oldest one out. Buildings whose only trades were in that
+# month are expected to leave; compare with the last published set on the months both share.
+from guard import dropped_files,rolled_out,check
+dropped=dropped_files(datetime.now(KST),C,window)
+lost=rolled_out(dropped,G,OLD,start,now_ids) if dropped else set()
+if dropped:print('창에서 빠진 달',len(dropped),'파일 · 지난 게시에만 있던 단지',len(lost),flush=True)
+if not check(seen,newcounts,OLD,lost):
     raise RuntimeError('large data reduction, review before publishing')
 hold=len(cand)-len(seen)
 changed=dict(at=time.strftime('%y.%m.%d %H:%M',time.gmtime(time.time()+32400)),later=0,hold=hold,apt=0,villa=0,addApt=len(seen-OLD.keys()),addVilla=0)

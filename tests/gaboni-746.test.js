@@ -44,9 +44,9 @@ test('부동산 목록 카드: 이름·동네/면적·실거래·예산 가능 �
   A.ok(html.includes('html[data-design] body #p-apt #firstHome .hFindRow{') && html.includes('details.hCalcFold{'), '새 줄과 접는 줄 모양');
 });
 
-test('판 번호 v105.971 (index.html · sw.js 일치)', () => {
+test('판 번호 v105.972 (index.html · sw.js 일치)', () => {
   const v = (sw.match(/const V='([^']+)'/) || [])[1];
-  A.ok(/^v105\.971\.[0-9a-f]{12}$/.test(v), v);
+  A.ok(/^v105\.972\.[0-9a-f]{12}$/.test(v), v);
   A.ok(html.includes("const installed='" + v + "'"));
-  A.ok(html.includes("const BUILD='v105.971'"));
+  A.ok(html.includes("const BUILD='v105.972'"));
 });

@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.971';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.972';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -8831,7 +8831,7 @@ async function displayAreas(data){
    if(!mapSee.home&&!tripSel)return;
    // 가까운 단지는 겹치지 않게 떼어 놓고, 자리가 모자랄 때만 묶는다.
    // 화면 안에 집이 하나도 없으면 가장 가까운 집으로 가는 단추를 둔다.
-   if(!L.length&&data.list.length&&!(tripSel&&tripOn())){const c=map.getCenter(),C=[c.getLat(),c.getLng()],n=data.list.reduce((b,x)=>{const km=crowKm(C,x.ll);return !b||km<b.km?{x,km}:b},null);put(w/2,h-56,'이 화면에는 집이 없어요 · 가까운 집 보기','이 화면에는 집이 없어요. 가장 가까운 집으로 옮겨요','areaPin hint',()=>map.panTo(at(n.x.ll)))}
+   if(!L.length&&data.list.length&&!(tripSel&&tripOn())&&h-top>90){const c=map.getCenter(),C=[c.getLat(),c.getLng()],n=data.list.reduce((b,x)=>{const km=crowKm(C,x.ll);return !b||km<b.km?{x,km}:b},null);put(w/2,h-56,'이 화면에는 집이 없어요 · 가까운 집 보기','이 화면에는 집이 없어요. 가장 가까운 집으로 옮겨요','areaPin hint',()=>map.panTo(at(n.x.ll)))}
    // 시군구를 멀리서 볼 때는 단지 대신 동네 이름으로 묶는다. 시도 → 시군구 → 동네 → 단지 차례로 펼쳐진다.
    const sideOf=()=>{const S=[];if(data.key!=null&&!myPlace?.name&&!tripSel&&NAT)for(const o of sgAll()){if(o.sd===mapSpot.sd&&o.sg===mapSpot.sg)continue;const q=pr.containerPointFromCoords(at(o.ll));S.push({x:q.x,y:q.y,n:o.n,name:o.name,side:1,say:o.name+' 실거래 있는 단지 '+o.n+'곳 펼쳐 보기',go:()=>map.panTo(at(o.ll))})}return S};
    if(data.key!=null&&!tripSel&&map.getLevel()>=6&&L.length>8){
@@ -18943,7 +18943,9 @@ const umWent=()=>{
 const umLoves=()=>{const ll=dHere().ll,at=o=>{const x=PLSEEN.get(o.id),g=x?[x.lat,x.lng]:o.ll||o.bl;return Array.isArray(ll)&&g?RH.crowMeters(ll,g):1e9};return plLoves().filter(o=>o.c==='food').map(o=>({o,d:at(o)})).sort((a,b)=>b.o.who.length-a.o.who.length||a.d-b.d)};
 const fkHeart=(x,on)=>me&&x.id?'<button type="button" class="fkHt" data-plove="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+esc(x.name)+(on?' 찜 빼기':' 찜하기')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.500 10c0 5.4-7.500 10-7.500 10Z"/></svg></button>':'';
 // 맨 앞 한 곳은 큰 사진, 나머지는 한 줄. 블로그의 작은 사진은 늘리면 흐려져서, 큰 사진이 없는 1위는 작은 사진을 제 크기로 둔다. 사진은 눈에 들어온 가게만 채운다(fkPut).
-const fkBigRow=o=>'<li class="fkR1'+(o.big?o.ph?' big':' top':'')+'"'+(o.id?' data-fkc="'+esc(o.id)+'"':'')+'><button type="button" '+o.go+'><span class="fkPh">'+FKFORK+(o.ph||'')+'</span>'+(o.tag?'<i class="tg">'+esc(o.tag)+'</i>':'')+'<span class="tx"><b>'+(o.no?'<i>'+o.no+'</i>':'')+esc(o.name)+'</b><small>'+esc(o.sub)+'</small></span>'+(o.pt?'<em'+(o.us?' class="us"':'')+'>'+(o.us?o.us+' ':'')+o.pt+'점</em>':'')+'</button>'+(o.heart||'')+'</li>';
+// 이름이 두 줄로 넘칠 때 끝 한 글자만 다음 줄에 남지 않게 마지막 두 글자는 붙여 둔다.
+const fkTitle=n=>{const t=String(n??'');return t.length>2?esc(t.slice(0,-2))+'<span class="nb">'+esc(t.slice(-2))+'</span>':esc(t)};
+const fkBigRow=o=>'<li class="fkR1'+(o.big?o.ph?' big':' top':'')+'"'+(o.id?' data-fkc="'+esc(o.id)+'"':'')+'><button type="button" '+o.go+'><span class="fkPh">'+FKFORK+(o.ph||'')+'</span>'+(o.tag?'<i class="tg">'+esc(o.tag)+'</i>':'')+'<span class="tx"><b>'+(o.no?'<i>'+o.no+'</i>':'')+fkTitle(o.name)+'</b><small>'+esc(o.sub)+'</small></span>'+(o.pt?'<em'+(o.us?' class="us"':'')+'>'+(o.us?o.us+' ':'')+o.pt+'점</em>':'')+'</button>'+(o.heart||'')+'</li>';
 function umHTML(){
  if(!me)return '';const W=umLoves(),G=umWent();if(W.length+G.length<3)return '';
  const t=(UMT==='go'?G.length:UMT==='love'?W.length:0)?UMT:G.length>2||!W.length?'go':'love',seg=(k,n,l)=>'<button type="button" data-umt="'+k+'" aria-pressed="'+(t===k)+'">'+l+' '+n+'</button>',pts=fkOf(dHere())?.top?.L;
