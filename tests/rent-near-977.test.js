@@ -27,7 +27,7 @@ test('지역을 따로 고르지 않았으면 위에서 고른 동네의 시군�
   A.deepEqual(go(''),{sg:['s'],off:false});A.deepEqual(go('경기'),{sg:['s'],off:true});A.equal(go('',null),null);A.deepEqual(go('',null,['j']),{sg:['j'],name:'송파구'});
 });
 test('이름표가 지도 아래로 잘리면 그만큼 한 번만 올리고, 손으로 옮긴 뒤에는 두지 않는다',()=>{
-  const run=(M)=>{const f=new Function('HMINI',at(S,'function hMiniEdge(){','\n// 크게 볼 때 작은')+';hMiniEdge();hMiniEdge()');f(M);return M.n},pin=b=>({rent:1,b:{querySelector:()=>({getBoundingClientRect:()=>({bottom:b})})}});
-  const make=(b,o={})=>{const M={n:[],sig:'a',el:{isConnected:true,getBoundingClientRect:()=>({bottom:400})},pins:[pin(300),pin(b)],map:{panBy:(x,y)=>M.n.push(y)},...o};return M};
-  A.deepEqual(run(make(420)),[26]);A.deepEqual(run(make(380)),[]);A.deepEqual(run(make(420,{hand:true})),[]);
+  const run=M=>{new Function('HMINI',at(S,'function hMiniEdge(){','\n// 크게 볼 때 작은')+';hMiniEdge();hMiniEdge()')(M);return M.n},pin=(y,low)=>({rent:1,at:{y},b:{classList:{contains:()=>low}}});
+  const make=(y,low,o={})=>{const M={n:[],sig:'a',el:{isConnected:true,clientHeight:350},pins:[pin(100,false),pin(y,low)],map:{getProjection:()=>({containerPointFromCoords:p=>p}),panBy:(x,y)=>M.n.push(y)},...o};return M};
+  A.deepEqual(run(make(300,true)),[20]);A.deepEqual(run(make(300,false)),[]);A.deepEqual(run(make(270,true)),[]);A.deepEqual(run(make(300,true,{hand:true})),[]);
 });
