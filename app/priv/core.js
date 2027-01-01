@@ -19850,7 +19850,7 @@ function hHead(pins){
  if(R)return {t:R.at,go:'data-rentgo="find" data-rentkind="'+k+'"'};
  if(k==='buy'&&document.querySelector('#p-apt .hFindRow'))return {t:areaName()||'동네 선택',...area};
  const near=pins?.spot;if(near)return {t:near.name,go:'data-darea'};
- if(k!=='buy'){const Q=window.X_rentPins?.();return Q?{t:rankAreaName(Q.at),...list}:{t:hMapTitle(),...area}}
+ if(k!=='buy'){const Q=window.X_rentPins?.();return Q?{t:Q.near?Q.at:rankAreaName(Q.at),...list}:{t:hMapTitle(),...area}}
  if(document.querySelector('#p-apt [data-rank-box="home"]')&&HSALE)return {t:rankAreaName(HSALE.at),...list};
  return {t:PRO?areaName()||hMapTitle():hMapTitle(),...area}
 }
@@ -19903,9 +19903,14 @@ function hMiniHomes(){
 }
 function hSgAt(ll){try{let best=null,m=1e12;if(typeof NAT==='undefined'||!NAT||!NAT.d)return null;for(const v of Object.values(NAT.d))for(const g of Object.values(v.sg||{})){const x=[+g[2],+g[3]];if(!ridePoint(x))continue;const d=crowKm(ll,x);if(d<m){m=d;best=String(g[0]||'')}}return best}catch(e){return null}}
 // 추천 집이 아직 없으면 바로 아래 목록의 실거래를 찍는다. 신고 자료에는 단지 자리가 없어 시군구 가운데에 두고, 이름도 시군구로 적는다.
+// 동네 하나의 계약은 단지 자리를 알 수 있어 그 자리에 찍는다. 단지 자리 파일은 그 동네 것만 한 번 받는다.
+const HSPOT=new Map(),HSPOTOK=new Set();
+function hSpots(sgs){for(const sg of sgs)if(!HSPOTOK.has(sg)){HSPOTOK.add(sg);natJSON('sg/'+sg).then(rows=>{for(const a of rows)if(a.identity&&ridePoint(a.ll))HSPOT.set(sg+String(a.identity).slice(0,16),a.ll);if($('hMapMini'))hMiniMount()}).catch(()=>setTimeout(()=>HSPOTOK.delete(sg),3e4))}}
+window.X_pickSg=()=>AF.rg.length||!NATSEL.length||NATSEL.length>8?null:{sg:NATSEL.map(String),name:areaName()};
 function hMiniSales(){
  const k=homeKind(),Q=k!=='buy'&&(window.X_rentTop?.(k)||window.X_rentPins?.());
- if(Q&&NAT?.d)return Q.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.name,pt:r.pt,sale:1,rent:1,cap:Q.at+' '+Q.kind}:null}).filter(Boolean);
+ if(Q?.near==='apt')hSpots([...new Set(Q.L.map(r=>r.sg))]);
+ if(Q&&NAT?.d)return Q.L.map(r=>{const at=Q.near&&HSPOT.get(r.sg+r.ref);if(at)return {id:r.id,ll:at,name:r.name,say:r.name,pt:r.pt,sale:1,rent:1,spot:1,cap:Q.at+' '+Q.kind};let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.name,pt:r.pt,sale:1,rent:1,cap:Q.at+' '+Q.kind}:null}).filter(Boolean);
  const S=HSALE;if(!S?.L.length||!document.querySelector('#p-apt [data-rank-box="home"]')||!NAT?.d)return [];
  return S.L.map(r=>{let g=null;for(const v of Object.values(NAT.d))if(g=v.sg?.[r.sg])break;const ll=g&&[+g[2],+g[3]];return ridePoint(ll)&&r.p?{id:r.id,ll,name:String(g[0]).split(' ')[0],say:r.n,pt:kr(r.p),sale:1}:null}).filter(Boolean)
 }
@@ -19978,7 +19983,7 @@ function hMiniMount(){
    const here=!!center;if(tw)center=twMid();if(!center&&pins.length)center=pins[0].ll;
    if(!center){card.hidden=true;return}
    card.hidden=false;if(sizeWait(slot,hMiniMount))return;
-   const sig=[center[0],center[1],...pins.map(p=>p.id+p.pt)].join('|');
+   const sig=[center[0],center[1],...pins.map(p=>p.id+p.pt+(p.spot?'@':''))].join('|');
    let refit=sig!==(HMINI&&HMINI.sig);
    if(!HMINI){
     const el=document.createElement('span');el.className='dMapEl';slot.append(el);
@@ -19991,14 +19996,14 @@ function hMiniMount(){
    if(refit){
     HMINI.sig=sig;HMINI.hand=false;HMINI.spot=near;HMINI.pins.forEach(p=>p.o.setMap(null));
     HMINI.pins=[...(here?[{o:new kk.CustomOverlay({map:m,position:cl,content:'<span class="dMiniHere"></span>',zIndex:4,xAnchor:.5,yAnchor:.5})}]:[]),...pins.map(p=>{
-     const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'')+(p.no||near?' only':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
-     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('<b class="rhNPinLab">',p.no||near?'<b class="rhNPinLab"><small>'+esc(p.name)+'</small>':'<b class="rhNPinLab">').replace('</b>',p.pt?(p.id&&hearts(p.id).length?BIGHEART:'')+'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
+     const b=document.createElement('button');b.type='button';b.className='rhNPin mini'+(p.no?' num':'')+(p.no||near||p.rent?' only':'');b.setAttribute('aria-label',(p.no?p.no+'번 ':'')+p.say+(p.sale&&!p.spot?' · '+p.name:'')+(p.pt?' '+p.pt:'')+', 열기');
+     b.innerHTML='<i aria-hidden="true">'+(p.no||'')+'</i>'+pinTag(p.no||0,p.name,'').replace('<b class="rhNPinLab">',p.no||near||p.rent?'<b class="rhNPinLab"><small>'+esc(p.name)+'</small>':'<b class="rhNPinLab">').replace('</b>',p.pt?(p.id&&hearts(p.id).length?BIGHEART:'')+'<em>'+esc(p.pt)+'</em></b>':'</b>');p.b=b;b.addEventListener('click',e=>{e.stopPropagation();hMiniTap(p)});
      const at=new kk.LatLng(p.ll[0],p.ll[1]);return {id:p.id,ll:p.ll,sale:p.sale,rent:p.rent,b,no:p.no,at,o:new kk.CustomOverlay({map:m,position:at,content:b,clickable:false,xAnchor:.5,yAnchor:.5,zIndex:9})}})];
     // 처음이거나 기준·핀이 바뀔 때만 화면 자리를 맞춘다. 핀이 있으면 기준 동네와 핀 전체가 들어오게 맞추고,
     // 너무 좁으면 동네 정도(7)에서 멈춘다. 기준 동네까지 넣어 너무 넓어지면(9를 넘으면) 핀만 맞춘다.
     if(pins.length){
      const all=new kk.LatLngBounds();all.extend(cl);pins.forEach(p=>all.extend(new kk.LatLng(p.ll[0],p.ll[1])));
-     m.setBounds(all,46,56,22,56);
+     m.setBounds(all,46,56,pins[0].spot?66:22,56);
      const lv=m.getLevel();
      if(near){if(lv<4)m.setLevel(4)}
      else if(lv<7)m.setLevel(7);
@@ -20006,7 +20011,7 @@ function hMiniMount(){
     }else{m.setCenter(cl);m.setLevel(near?5:7)}
    }
    const sub=card.parentElement.querySelector('.hMapSub');if(!pins[0]||!ASEG||ASEG!=='fav')hHeadPut(pins);
-   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML='<em class="hMapOut" hidden></em>';sub.hidden=true;card.setAttribute('aria-label',near?near.name+' 지도, 단지마다 가장 최근 실거래':'지도, 핀은 시군구 가운데 자리')}
+   const st=near?'near':sale?'sale':'';if(sub&&st&&sub.dataset.sale!==st){sub.dataset.sale=st;sub.innerHTML='<em class="hMapOut" hidden></em>';sub.hidden=true;card.setAttribute('aria-label',near?near.name+' 지도, 단지마다 가장 최근 실거래':pins[0]?.spot?'지도, 단지마다 가장 최근 계약':'지도, 핀은 시군구 가운데 자리')}
    hMiniPack();hMiniOut()
   }catch(e){card.hidden=true}
  };
