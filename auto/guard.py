@@ -56,7 +56,7 @@ def keys_in(paths):
 def rolled_out(paths,window_keys,OLD,start,now_ids=()):
     """Ids of last published buildings that only had trades in the month(s) that just left the window."""
     lost=set()
-    for k in keys_in(paths)-window_keys:
+    for k in keys_in(paths)-set(window_keys):
         try:i0,_=identify(k[:4],k[4],OLD)
         except (KeyError,ValueError,TypeError):continue
         o=OLD.get(i0)
