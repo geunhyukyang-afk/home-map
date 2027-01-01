@@ -59,7 +59,8 @@ class Rollover(unittest.TestCase):
         now_keys|={('11110','읍면동',str(10+i),f'남은 집 {i}',False) for i in range(5)}
         kept={i0 for i0,e in OLD.items() if e['n']=='오래된 신고 집'}
         now_ids={i0 for i0,e in OLD.items() if i0 not in lost_expected}
-        lost=guard.rolled_out([f],now_keys,OLD,'25.12',now_ids-kept)
+        # build.py의 G는 defaultdict라 그대로 빼면 TypeError가 난다.
+        lost=guard.rolled_out([f],collections.defaultdict(list,{k:1 for k in now_keys}),OLD,'25.12',now_ids-kept)
         # 계속 있는 집 is in today's window; 오래된 신고 집 is kept as it was. The three 빠진 집만 빠진다.
         self.assertEqual(lost,lost_expected)
         newcounts=collections.Counter({'11110':7})   # 5 remaining + 계속 있는 집 + kept 오래된 신고 집
