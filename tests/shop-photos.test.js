@@ -19,7 +19,7 @@ test('작은 사진만 쓰고 같은 사진은 한 번만, 정한 장수까지',
   A.equal(S.pick([D(), D()], P).length, 1); A.equal(S.pick([D(), D({ img: I + '2' }), D({ img: I + '3' })], P, 2).length, 2);
 });
 test('블로그 이름과 원래 글 링크를 함께 보이고 글자를 그대로 심지 않는다', () => {
-  const h = S.photosHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P)); A.match(h, /href="https:\/\/blog\.test\/1"/); A.doesNotMatch(h, /<small>/); const b = S.byHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P), '가게'); A.match(b, /^<p class="phBy" data-n="가게">사진 출처: <a href="https:\/\/blog\.test\/1"[^>]*>&#60;b&#62;<\/a><\/p>$/);
+  const h = S.photosHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P)); A.match(h, /href="https:\/\/blog\.test\/1"/); A.doesNotMatch(h, /<small>/); const b = S.byHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P), '가게'); A.match(b, /^<p class="phBy" data-n="가게">사진 출처: <a href="https:\/\/blog\.test\/1"[^>]*>&#60;b&#62;<\/a><a class="phOff" href="mailto:[^"<>]+">사진 내리기 요청<\/a><\/p>$/);
 });
 test('중계 서버 주소가 없으면 자리도 물음도 없다', async () => { const was = S.RELAY; S.RELAY = ''; A.equal(S.slot(P), ''); A.deepEqual(await S.find(P), []); S.RELAY = was; });
 test('구글 중계: 이상한 말은 묻지 않고, 필요한 것만 돌려주며, 열쇠를 답에 싣지 않는다', () => {

@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.975';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.976';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18735,7 +18735,7 @@ const rkEvHTML=(x,hp)=>{const S=window.ShopPhotos;if(!S||x.no||x.base||x.lat==nu
 const PHSRC='<details class="phSrc"><summary>사진 출처</summary><ul></ul></details>';
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.phSrc'))return;d._o?.disconnect();if(!d.open)return;
  const box=d.closest('#dRank,#dToday,#dAsk,#rhSheetIn,dialog')||document.body,ul=d.querySelector('ul'),draw=()=>{const seen=new Set();
-  ul.innerHTML=[...box.querySelectorAll('.phBy')].map(p=>{const A=[...p.children].filter(a=>{const k=p.dataset.n+'|'+(a.href||a.textContent);return !seen.has(k)&&seen.add(k)});return A.length?'<li><b>'+esc(p.dataset.n)+'</b><span>'+A.map(a=>a.outerHTML).join('')+'</span></li>':''}).join('')};
+  ul.innerHTML=[...box.querySelectorAll('.phBy')].map(p=>{const A=[...p.children].filter(a=>{if(a.matches('.phOff'))return false;const k=p.dataset.n+'|'+(a.href||a.textContent);return !seen.has(k)&&seen.add(k)});return A.length?'<li><b>'+esc(p.dataset.n)+'</b><span>'+A.map(a=>a.outerHTML).join('')+'</span></li>':''}).join('');if(ul.querySelector('a'))ul.insertAdjacentHTML('beforeend','<li class="phOff"><a href="'+esc(ShopPhotos.offMail(''))+'">사진 내리기 요청</a></li>')};
  // 펼쳐 둔 동안 늦게 온 사진의 출처도 이어서 넣는다.
  draw();d._o=new MutationObserver(M=>{if(!M.every(m=>d.contains(m.target))){clearTimeout(d._t);d._t=setTimeout(()=>{if(d.isConnected&&d.open)draw();else d._o.disconnect()},200)}});d._o.observe(box,{childList:true,subtree:true})
 },true);

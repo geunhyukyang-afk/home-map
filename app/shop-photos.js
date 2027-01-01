@@ -1,5 +1,6 @@
 // app/shop-photos.js — 가게 이름으로 다음 블로그 글의 작은 사진과 동네 맛집 영상을 그때그때 찾아 보인다.
-// 사진의 권리는 글쓴이에게 있다. 작은 사진만 보이고, 누르면 원래 글로 간다. 저장하지 않는다.
+// 사진의 권리는 글쓴이에게 있다. 카카오가 준 작은 사진(가로세로 130)보다 키워 보이지 않고, 누르면 원래 글로 간다. 저장하지 않고, 공유하는 그림이나 맨 위 큰 사진에도 쓰지 않는다.
+// 글쓴이는 사진 아래 '사진 내리기 요청'로 빼 달라고 할 수 있다(mailto, 앱은 아무것도 받지 않는다). 요청이 오면 HIDE에 적는다.
 // 블로그 이름은 가게 설명처럼 읽히지 않게 사진에 붙이지 않는다. 가게 화면에서는 사진 바로 아래에 '사진 출처: 이름'으로, 여러 가게를 늘어놓은 화면에서는 맨 아래 '사진 출처'에 모아 원래 글 링크와 함께 밝힌다(저작권법 제37조).
 // 가게 하나를 보는 화면은 물론, 가까운 가게 목록과 첫 화면 추천에도 가게마다 한 장에서 세 장까지 쓸 수 있다고 카카오가 답했다(2026-12-28, https://devtalk.kakao.com/t/thumbnail/153899).
 // 묻고 허락받은 조건이라 꼭 지킨다: 사진마다 블로그 이름과 원래 글 링크, 저장하지 않기. 글의 문장은 묻지 않았으므로 옮기지 않고 제목과 링크만 보인다(https://devtalk.kakao.com/t/daum-api/151770).
@@ -17,8 +18,10 @@
   // 카카오가 다음 검색을 끝내는 때(2027년 4월 2일 0시, https://devtalk.kakao.com/t/daum-api-daum-search-api-new-usage-suspension-and-end-of-service/152877). 그때부터 저절로 묻지 않고
   // 한국관광공사 사진만 쓴다.
   const END = Date.parse('2027-04-02T00:00:00+09:00');
-  // 글쓴이가 빼 달라고 한 글의 주소. 여기 적으면 바로 안 보인다.
+  // 글쓴이가 빼 달라고 한 글이나 블로그의 주소. 여기 적으면 그 글은 사진도 제목도 안 보인다. 블로그 주소만 적으면 그 블로그의 글이 모두 빠진다.
   const HIDE = [];
+  const bare = u => String(u || '').replace(/^https?:\/\/(?:www\.|m\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+  const hidden = u => api.HIDE.some(h => { const a = bare(u), b = bare(h); return !!b && (a === b || a.startsWith(b + '/')); });
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const text = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(lt|gt|quot|amp|#0?39);/g, (m, k) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[k] || "'").trim();
   const plain = s => text(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
@@ -56,7 +59,7 @@
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), img = String(d.img || '').replace(/^http:/, 'https:'), url = String(d.url || '');
       if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
-      if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(img)) continue;
+      if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || hidden(url) || seen.has(img)) continue;
       seen.add(img); out.push({ img, url, by: text(d.by) || '블로그', title: text(d.title) });
       if (out.length >= (max || 8)) break;
     }
@@ -90,7 +93,7 @@
     if (n.length < 2 || !A.length) return all;
     for (const d of Array.isArray(docs) ? docs : []) {
       const title = plain(d.title), body = text(d.text), url = String(d.url || '');
-      if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || HIDE.includes(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
+      if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(body)).includes(a)) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || hidden(url) || seen.has(url) || PAID.test(title + body.replace(/\s+/g, ' '))) continue;
       const S = body.replace(/([.!?~])\s+/g, '$1\n').split(/\s{2,}|…|\.{2,}|\n/).map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 90 && !/https?:|\d{2,4}-\d{3,4}-\d{4}|#|@/.test(s));
       const pickLine = L => L.find(s => SORRY.test(s)) || L.find(s => LIKE.test(s) && !SORRY.test(s));
       const t = pickLine(S.filter(s => !ADDR.test(s))); if (!t) continue;
@@ -104,7 +107,7 @@
     const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set(), add = x => { const t = plain(x.title); if (out.length < max && t.length > n.length + 5 && !seen.has(t)) { seen.add(t); out.push({ title: x.title, url: x.url, by: x.by }); } };
     if (n.length < 2 || !A.length) return out;
     lines(docs, p, max).forEach(add);
-    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && own(d.title, p.name) && !away(d.title, p) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !HIDE.includes(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
+    for (const d of Array.isArray(docs) ? docs : []) { const t = plain(d.title), url = String(d.url || ''); if (t.includes(n) && own(d.title, p.name) && !away(d.title, p) && A.some(a => (t.replace(n, ' ') + ' ' + plain(d.text)).includes(a)) && /^https?:\/\/[^\s"'<>]+$/i.test(url) && !hidden(url) && !PAID.test(text(d.title) + text(d.text))) add({ title: text(d.title), url, by: text(d.by) || '블로그' }); }
     return out;
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
@@ -132,7 +135,9 @@
   const photosHTML = L => L.map(x => '<a class="spPic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.title) + ' 글 보기"><img src="' + esc(x.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>').join('');
   // 사진 출처 한 줄. 목록에서는 감추고(big.css) 화면 맨 아래 '사진 출처'가 이것을 모아 보인다. url이 없으면 한국관광공사다.
   const KTO = { by: '한국관광공사' };
-  const byHTML = (L, name) => L.length ? '<p class="phBy" data-n="' + esc(name) + '">사진 출처: ' + L.map(x => x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.by) + '</a>' : '<span>' + esc(x.by) + '</span>').join(' ') + '</p>' : '';
+  // 내려 달라는 메일. 어느 가게의 어느 글인지 미리 적어 둔다.
+  const offMail = (name, L) => 'mailto:geunhyukyang@gmail.com?subject=' + encodeURIComponent('[가보니] 블로그 사진 내리기 요청') + '&body=' + encodeURIComponent((name ? '가게: ' + name + '\n' : '') + '내릴 사진이 있는 글 주소:\n' + (L || []).filter(x => x.url).map(x => x.url).join('\n'));
+  const byHTML = (L, name) => L.length ? '<p class="phBy" data-n="' + esc(name) + '">사진 출처: ' + L.map(x => x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.by) + '</a>' : '<span>' + esc(x.by) + '</span>').join(' ') + (L.some(x => x.url) ? '<a class="phOff" href="' + esc(offMail(name, L)) + '">사진 내리기 요청</a>' : '') + '</p>' : '';
   // 눈에 들어온 자리만 찾는다. 맞는 사진이 없으면 none이 붙어 자리가 사라진다.
   let eye = null;
   async function load(el) {
@@ -149,6 +154,6 @@
     '.spPic{flex:none;width:130px;color:#716B67;text-decoration:none}' +
     '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}' +
     '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}';
-  const api = { RELAY, END, rest: () => Math.max(0, off - Date.now()), areas, query, own, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, byHTML, KTO, fill, CSS };
+  const api = { RELAY, END, HIDE, hidden, offMail, rest: () => Math.max(0, off - Date.now()), areas, query, own, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, byHTML, KTO, fill, CSS };
   return api;
 });
