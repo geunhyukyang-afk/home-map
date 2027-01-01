@@ -254,7 +254,16 @@ body:not([data-fk="list"]) #fkTop{display:none!important}
 #dRank .fkC>button{display:block!important;width:100%!important;min-height:0!important;height:auto!important;padding:0!important;background:none!important;text-align:left}
 .fkPh{position:relative;display:grid;place-items:center;width:130px;height:130px;overflow:hidden;border-radius:12px;background:#FFF0EA}
 .fkPh>svg{width:40px;height:40px;fill:none;stroke:#FFC09C;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.fkPh :is(img,.dmPic){position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;object-fit:cover}
+/* 사진이 없는 가게의 음식 그림(icons/food). 바탕은 세 가지를 돌려 쓴다 */
+.fArt{display:block;width:72px;height:72px;object-fit:contain}
+:is(.fkPh,.fkTh):has(>.fArt){background:#FFEDE5}
+:is(.fkC,.fkR1,.fkI):nth-child(3n+2) :is(.fkPh,.fkTh):has(>.fArt){background:#F6EFE9}
+:is(.fkC,.fkR1,.fkI):nth-child(3n) :is(.fkPh,.fkTh):has(>.fArt){background:#FFF1DC}
+.fkTh{display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:12px}.fkTh>.fArt{width:44px;height:44px}
+.fkI:has(.fkX) .fkTh{display:none}
+#dRank .fkI:not(:has(.fkX)) .rkT{align-items:center!important}#dRank .fkL .fkI:not(:has(.fkX)) .rkT small.fkPt{display:flex!important;flex-direction:column-reverse;align-items:flex-end;gap:2px}.fkL .fkI:not(:has(.fkX)) .fkPt b{margin:0!important}#dRank .fkL .fkI:not(:has(.fkX)) .fkPt i{margin:0!important}
+.mbT{position:absolute;z-index:3;left:6px;top:34px;padding:0 8px;border-radius:12px;background:#fff;color:#1D1B1A;font-size:13px;font-style:normal;font-weight:700;line-height:24px}
+.fkPh :is(img:not(.fArt),.dmPic){position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;object-fit:cover}
 .fkPh .dmPic.whole{background:#FFF0EA}.fkPh .dmPic.whole img{object-fit:contain}
 .fkD{position:absolute;z-index:2;padding:0 8px;border-radius:11px;background:rgba(29,27,26,.62);color:#fff;font-size:13px;font-style:normal;font-weight:500;line-height:22px}
 .fkPh .fkD{left:6px;top:6px}
@@ -269,8 +278,6 @@ body:not([data-fk="list"]) #fkTop{display:none!important}
 html[data-design] body .phBy :is(a,span),html[data-design] body .phSrc li :is(a,span>span){margin-right:10px;color:#6B6561!important;font-size:13px!important}.phBy a,.phSrc li a{text-decoration:underline;text-underline-offset:3px}
 :is(.fkC,.fkR1,.fkE,.rkEv,.dPh2,.akT,.akL) .phBy{display:none!important}
 .fkI:has([aria-expanded="true"]) .fkE .phBy{display:block!important}
-#dRank .fkI:has(.fkX.n3) .rkX .phBy a:nth-child(-n+3),#dRank .fkI:has(.fkX) .rkX .phBy:not(:has(:nth-child(5))){display:none!important}
-#dRank .fkI:has(.fkX.n3) .rkX .spSlot{min-height:0!important}
 .phSrc{margin:4px 0 12px}:is(#dRank,#dToday,#dAsk,#rhSheetIn,dialog):not(:has(.phBy)) .phSrc{display:none}
 #dRank>.phSrc{margin-inline:20px}.phSrc>summary{color:#6B6561;font-size:13px;cursor:pointer}
 .phSrc ul{margin:0;padding:0;list-style:none}.phSrc li{display:flex;gap:10px;padding:6px 0;font-size:13px;line-height:20px}.phSrc li b{flex:0 0 38%;min-width:0;color:#1D1B1A;font-size:13px;font-weight:500}.phSrc li>span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -292,7 +299,7 @@ body[data-fk="list"] #uhome>.dMapCard .bigLoc{display:none!important}
 body[data-fk="list"] #uhome .dMapCap{right:10px!important;bottom:10px!important}
 #dRank .fkL .rkL{padding-top:8px!important}
 #dRank .fkL .rkI{padding:12px 0 20px!important;border-bottom:1px solid #EFEBE8!important}
-#dRank .fkL .rkI>button{display:block!important;min-height:44px!important;padding:6px 0!important}
+#dRank .fkL .rkI>button{display:flex!important;gap:14px;align-items:center;min-height:44px!important;padding:6px 0!important}#dRank .fkL .rkI>button .rkT{flex:1;min-width:0}
 #dRank .fkL .rkT{display:flex!important;flex-wrap:nowrap!important;align-items:baseline;justify-content:space-between;gap:10px}
 #dRank .fkL .rkT strong{flex:1 1 0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #dRank .fkL .srNo{margin-right:6px;color:#6B6561!important}
@@ -306,18 +313,17 @@ body[data-fk="list"] #uhome .dMapCap{right:10px!important;bottom:10px!important}
 .fkT>:is(em,a){flex:none;color:#6B6561;font-size:13px;font-style:normal;font-weight:500;line-height:28px;text-decoration:none}
 .fkT em.on{color:#1A6249;font-weight:700}
 /* 블로그의 작은 사진은 받은 크기(130)보다 키우지 않는다. 키우면 작은 찾기용 사진이 아니라 감상용이 된다(shop-photos.js) */
-.fkX{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,130px));gap:2px;margin-top:8px;overflow:hidden;border-radius:12px}
-.fkX.n2{grid-template-columns:repeat(2,minmax(0,130px))}.fkX.n2:not(:has(>span:not(.fkD))){max-width:262px}.fkX.n1:not(:has(>span:not(.fkD))){max-width:130px}.fkX.n2:has(>span:not(.fkD)){grid-template-columns:minmax(0,1fr) minmax(0,130px)}.fkX.n1{grid-template-columns:minmax(0,130px)}.fkX.n1:has(>span:not(.fkD)){grid-template-columns:1fr}
-.fkX>:is(a,span:not(.fkD)){position:relative;display:block;height:118px;overflow:hidden;background:#FFF0EA}
-.fkX.n1>:is(a,span:not(.fkD)),.fkX.n2>:is(a,span:not(.fkD)){height:130px}.fkX.n1>span:not(.fkD){height:160px}
+.fkX{position:relative;margin-top:8px;overflow:hidden;border-radius:12px}
+.fkX>span:not(.fkD){position:relative;display:block;height:160px;overflow:hidden;background:#FFF0EA}
+/* 줄에 이미 나온 사진은 펼친 칸에서 되풀이하지 않는다 */
+#dRank .fkI:has(.fkX) .rkX :is(.spSlot,.phBy){display:none!important}
 .fkX :is(img,.dmPic){display:block;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;object-fit:cover}
 .fkX .w img{object-fit:contain!important}
-.fkX small{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding:10px 6px 4px;background:linear-gradient(rgba(29,27,26,0),rgba(29,27,26,.6));color:#fff;font-size:13px;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
 .fkX>.fkD{left:6px;top:6px}
 .fkQ{display:block;margin:10px 0 0!important;color:#1D1B1A!important;text-decoration:none}
 .fkQ q{display:-webkit-box;overflow:hidden;font-size:16px;line-height:24px;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .fkQ small{display:block;color:#6B6561;font-size:13px;line-height:20px}
-.fkE>.fkZ{width:auto;height:118px;margin-top:8px;border-radius:12px}
+.fkE>.fkZ{width:auto;height:48px;margin-top:8px;border-radius:12px}
 @media(max-width:350px){body.hHome[data-tab="apt"][data-fk="list"] #bigS{padding:0 8px 0 12px!important}body.hHome[data-tab="apt"][data-fk="list"] #bigS>span{font-size:13px}}
 #dRank .fkL .rkT>small.fkPt{display:block!important;width:auto!important;margin:0!important}
 .fkL .fkPt b{margin:0 0 0 8px!important}
@@ -498,7 +504,6 @@ body .goW span{display:flex!important;flex:1;min-width:0;white-space:nowrap}
 body .goW span>i{overflow:hidden;font-style:normal;text-overflow:ellipsis}
 body .goW b{flex:none;color:#CF3419;white-space:nowrap}
 /* 위 줄에 이미 보인 사진 석 장은 아래에서 되풀이하지 않는다 */
-#dRank .fkI:has(.fkX.n3) .rkX .spSlot>.spPic:nth-child(-n+3){display:none!important}
 body .goW .goX{flex:none;width:44px!important;height:44px!important;min-height:44px!important;margin:0 -12px 0 0!important;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:20px!important;font-weight:400!important}
 #dRank .fkTwo span{min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 #dRank .fkTwo b{flex:none;margin-left:12px}
@@ -605,7 +610,7 @@ body:is([data-tab="cal"],[data-tab="us"]) .ftr{margin-top:56px!important}
 .fkR1{position:relative;min-height:88px}
 #dRank .fkR1>button:first-child{display:grid!important;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:0 12px;width:100%!important;min-height:80px!important;height:auto!important;padding:8px 44px 8px 0!important;border:0!important;background:none!important;color:#1D1B1A!important;text-align:left}
 .fkR1 .fkPh{width:84px;height:56px;border-radius:10px}
-.fkR1 .fkPh>svg{width:26px;height:26px}
+.fkR1 .fkPh>svg{width:26px;height:26px}.fkR1 .fkPh>.fArt{width:42px;height:42px}
 .fkR1 .tx{display:block;min-width:0}
 .fkR1 .tx b{display:block;overflow:hidden;font-size:16px;font-weight:700;line-height:24px;text-overflow:ellipsis;white-space:nowrap}
 .fkR1 .tx b i{margin-right:6px;font-style:normal}
@@ -650,6 +655,7 @@ body[data-fk="main"] #uhome>.dMore{margin:0 20px!important}
 #p-apt #dToday .dPh2{margin-top:12px!important}
 #p-apt #dToday .dPh2 .dmPic{aspect-ratio:1!important}
 .dPh2 .dmPic.no{display:grid!important;place-items:center;background:#F4F1EE}
+.dPh2 .dmPic.no>.fArt{width:60px!important;height:60px!important}
 .dPh2 .dmPic.no svg{width:32px;height:32px;fill:none;stroke:#8B847F;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #dToday .dPh2 b i{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#1D1B1A;color:#fff;font-size:13px!important;font-style:normal;font-weight:700;line-height:20px;vertical-align:1px}
 #p-apt #dToday .dB1{margin:14px 0 6px!important}
@@ -668,11 +674,6 @@ body[data-fk="main"] #uhome>.dMore{margin:0 20px!important}
 html[data-design] body #p-us .myPics.no button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){display:grid!important;place-items:center;aspect-ratio:1!important;background:#F7F4F2!important}
 html[data-design] body #p-us .myPics.no button:not(#_) svg{position:static;width:24px;height:24px;stroke:#A39B95;filter:none}
 .dPh2 li{position:relative}
-.dPh2 .spSlot{position:absolute!important;inset:0 0 auto 0;display:block!important;width:100%;aspect-ratio:1;min-height:0!important;overflow:hidden!important;border-radius:14px;pointer-events:none}
-.dPh2 .spSlot.none{display:none!important}
-.dPh2 .spSlot :is(.spPic,.spTour){position:absolute;inset:0;width:100%!important;pointer-events:auto}
-.dPh2 .spSlot :is(img,.dmPic){width:100%!important;height:100%!important;border-radius:0!important}
-#p-apt #dToday .dPh2 .spSlot small{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:14px 8px 6px;background:linear-gradient(transparent,rgba(29,27,26,.6));color:#fff!important;font-size:13px!important;line-height:16px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rhFh{display:flex;align-items:baseline;justify-content:space-between}
 .rhFh button,.rhFd{min-height:44px!important;padding:0!important;border:0!important;background:none!important;color:#6B6561!important;font-size:15px!important;font-weight:500!important}
 .rhF .rhFd{display:block!important;margin:0 auto 16px!important;padding:0 16px!important}
@@ -681,11 +682,11 @@ html[data-design] body #p-us .myPics.no button:not(#_) svg{position:static;width
 .rhFirst button:not(.sub){margin-top:14px!important}
 /* 사진이 없는 가게도 같은 자리에 그림 칸을 둔다 */
 #dRank .rkP.no{display:grid!important;place-items:center;background:#F4F1EE}
+#dRank .rkP.no>.fArt{width:44px!important;height:44px!important}
 #dRank .rkP.no svg{width:26px;height:26px;fill:none;stroke:#A39B95;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 긴 이름은 두 줄까지 다 보인다 */
 #dRank .fkR1:not(.big) .tx b,#dRank .fkL .rkT strong,#dRank .rkI>[aria-expanded="false"] .rkT strong{display:-webkit-box!important;overflow:hidden!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}
 /* 사진이 한 장뿐이면 너비를 다 쓴다 */
-#dRank .rkX .spSlot:not(:has(>:nth-child(2)))>.spPic img{border-radius:12px}
 /* 로그인은 단추처럼 */
 html[data-design] body header #mnlogin:not([hidden]):not(#_):not(#__):not(#___):not(#____):not(#_____){min-height:36px!important;height:36px!important;margin:0 4px!important;padding:0 12px!important;border-radius:18px!important;background:#F4F1EE!important;color:#1D1B1A!important;font-size:14px!important;font-weight:700!important}
 /* 새 기록과 기록 수정: 위에는 돌아가기와 제목 한 줄만 둔다 */
@@ -713,7 +714,7 @@ html[data-design] body #dLoc button:not(#_):not(#__):not(#___):not(#____){displa
 /* 1위인데 큰 사진이 없으면 작은 사진을 늘리지 않고 원래 크기로 둔다 */
 #dRank .fkR1.top>button:first-child{grid-template-columns:116px minmax(0,1fr) auto!important;min-height:132px!important;gap:0 10px!important;padding-right:36px!important}
 .fkR1.top .fkPh{width:116px;height:116px;border-radius:14px}
-.fkR1.top .fkPh>svg{width:36px;height:36px}
+.fkR1.top .fkPh>svg{width:36px;height:36px}.fkR1.top .fkPh>.fArt{width:72px;height:72px;margin-top:20px}
 .fkR1.top .tg{position:absolute;left:8px;top:16px;z-index:2;padding:0 9px;border-radius:12px;background:#fff;color:#1D1B1A;font-size:13px;font-style:normal;font-weight:700;line-height:24px}
 #dRank .fkR1.top .tx b{font-size:20px!important;line-height:28px!important}
 .fkR1.top .tx small{white-space:normal}
@@ -746,11 +747,8 @@ html[data-design] body .akB>.akCr:not(#_):not(#__):not(#___):not(#____){font-siz
 .akL li{display:flex;align-items:center;gap:14px;margin:0;padding:9px 0;border:0}
 .akT{position:relative;flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:#F4F1EE}
 .akT :is(img,.dmPic,[data-kto]){display:block;width:84px!important;height:84px!important;object-fit:cover;border-radius:0!important}
-.akT .no{display:grid;place-items:center;width:100%;height:100%}.akT .no svg{width:30px;height:30px;fill:none;stroke:#8B847F;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.akT .no{display:grid;place-items:center;width:100%;height:100%}.akT .no>.fArt{width:52px!important;height:52px!important}.akT .no svg{width:30px;height:30px;fill:none;stroke:#8B847F;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .akT>i{position:absolute;z-index:2;left:6px;top:6px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1D1B1A;color:#fff;font-size:13px;font-style:normal;font-weight:700}
-.akT .spSlot{position:absolute!important;inset:0;display:block!important;min-height:0!important;overflow:hidden!important}.akT .spSlot.none{display:none!important}
-.akT .spSlot :is(.spPic,.spTour){position:absolute;inset:0;width:100%!important}
-.akT .spSlot small{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:12px 6px 4px;background:linear-gradient(transparent,rgba(29,27,26,.65));color:#fff!important;font-size:13px!important;line-height:16px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .akN{flex:1;min-width:0}
 html[data-design] body .akN b{display:block;font-size:17px;line-height:24px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 html[data-design] body .akN small{display:block;margin-top:2px;font-size:15px!important;line-height:21px;color:#5E5752}
@@ -766,4 +764,3 @@ html[data-design] body .akD>footer .akNo:not(#_):not(#__):not(#___):not(#____){b
 }
 
 #p-apt .rkEPh a{max-width:130px}
-html[data-design] body :is(.phBy,.phSrc) a[href^="mailto:"]{display:inline-block;color:#8B847F!important}

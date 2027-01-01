@@ -3,9 +3,9 @@ require('./_page');
 const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const R=p=>fs.readFileSync(path.join(__dirname,'..','app',p),'utf8'),s=R('priv/core.js'),css=R('big.css');
 const cut=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);A.ok(i>=0&&j>i,a);return s.slice(i,j)};
-test('목록의 사진에는 이름을 붙이지 않고, 블로그 사진을 넣는 곳마다 출처가 함께 들어간다',()=>{
+test('목록의 사진에는 이름을 붙이지 않고, 관광공사 사진을 넣는 곳에는 출처가 함께 들어간다',()=>{
   A.ok(!s.includes('>사진 \'+esc(p.by)')&&!/<small>'\+esc\(p\.by\)\+'<\/small>/.test(s));
-  for(const [a,b] of [['function fkPut(','// 맨 위 줄, 작은 지도'],['function fkInfo(','let fkEye='],['function evDraw(','function evLoad(']])A.ok(cut(a,b).includes('byHTML('),a);
+  for(const [a,b] of [['function fkInfo(','let fkEye='],['function dPics(','// ── 코스 구간의 이동']])A.ok(cut(a,b).includes('byHTML('),a);
   A.match(css,/:is\(\.fkC,\.fkR1,\.fkE,\.rkEv,\.dPh2,\.akT,\.akL\) \.phBy\{display:none/);
 });
 test('이름을 감춘 화면마다 맨 아래에 사진 출처가 있다',()=>{

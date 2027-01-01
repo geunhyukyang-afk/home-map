@@ -3,7 +3,7 @@
 // 다음 검색은 종류마다 하루 30,000번까지 무료이고 넘으면 답이 오지 않는다.
 import {score} from './rate.js'
 const WAY={blog:'blog?size=15&query=',video:'vclip?size=15&query=',rate:'blog?size=50&query='}
-const KEEP={blog:x=>({title:x.title,text:x.contents,url:x.url,by:x.blogname,img:x.thumbnail}),video:x=>({title:x.title,url:x.url,by:x.author})}
+const KEEP={blog:x=>({title:x.title,text:x.contents,url:x.url,by:x.blogname}),video:x=>({title:x.title,url:x.url,by:x.author})}
 // Cloudflare의 막는 장치는 실제 서버에서 1분에 60번을 넘겨도 막지 않은 적이 있어(2026-12-27), 서버가 켜져 있는 동안 스스로도 센다. 1분마다 비운다.
 // 여러 가게를 한 번에 묻는 /rates는 가게 수로만 따로 센다. 사진을 묻는 수와 섞으면 사진이 많은 화면에서 순위가 막힌다(2026-12-30에 겪음). 한 곳에서 1분에 240곳까지다. 맛집 화면을 한 번 여는 데 60곳쯤이라, 1분 안에 네 번 열어도 순위가 나온다.
 const MAX=60,SHOPS=240,MANY=5;let seen=new Map(),since=0
