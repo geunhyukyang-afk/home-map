@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.979';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.980';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19963,9 +19963,9 @@ function hMiniPack(){
 }
 // 전세와 월세의 이름표가 지도 아래로 잘리면 잘린 만큼만 한 번 올린다. 손으로 옮긴 뒤에는 건드리지 않는다.
 function hMiniEdge(){
- const M=HMINI;if(!M?.el.isConnected||M.hand||M.fix===M.sig||!M.pins.some(p=>p.rent))return;M.fix=M.sig;
- const end=M.el.getBoundingClientRect().bottom,over=Math.max(0,...M.pins.filter(p=>p.b).map(p=>p.b.querySelector('.rhNPinLab')?.getBoundingClientRect().bottom||0))+6-end;
- if(over>0&&over<90)M.map.panBy?.(0,Math.ceil(over))
+ const M=HMINI;if(!M?.el.isConnected||M.hand||M.fix===M.sig||!M.pins.some(p=>p.rent))return;
+ // 이름표 그림은 늦게 놓일 수 있어 지도가 셈한 자리로 잰다. 아래로 붙은 이름표는 핀에서 64px까지 내려온다.
+ try{const pr=M.map.getProjection(),over=Math.max(0,...M.pins.filter(p=>p.b).map(p=>pr.containerPointFromCoords(p.at).y+(p.b.classList.contains('low')?70:16)))-M.el.clientHeight;if(over>0&&over<120){M.fix=M.sig;M.map.panBy(0,Math.ceil(over))}}catch(e){}
 }
 // 크게 볼 때 작은 지도에서 보던 자리와 크기를 그대로 들고 간다.
 document.addEventListener('click',e=>{
