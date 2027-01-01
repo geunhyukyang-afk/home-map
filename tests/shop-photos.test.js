@@ -19,7 +19,7 @@ test('작은 사진만 쓰고 같은 사진은 한 번만, 정한 장수까지',
   A.equal(S.pick([D(), D()], P).length, 1); A.equal(S.pick([D(), D({ img: I + '2' }), D({ img: I + '3' })], P, 2).length, 2);
 });
 test('블로그 이름과 원래 글 링크를 함께 보이고 글자를 그대로 심지 않는다', () => {
-  const h = S.photosHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P)); A.match(h, /href="https:\/\/blog\.test\/1"/); A.match(h, /<small>&#60;b&#62;<\/small>/);
+  const h = S.photosHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P)); A.match(h, /href="https:\/\/blog\.test\/1"/); A.doesNotMatch(h, /<small>/); const b = S.byHTML(S.pick([D({ by: '<img onerror=x>&lt;b&gt;' })], P), '가게'); A.match(b, /^<p class="phBy" data-n="가게">사진 출처: <a href="https:\/\/blog\.test\/1"[^>]*>&#60;b&#62;<\/a><\/p>$/);
 });
 test('중계 서버 주소가 없으면 자리도 물음도 없다', async () => { const was = S.RELAY; S.RELAY = ''; A.equal(S.slot(P), ''); A.deepEqual(await S.find(P), []); S.RELAY = was; });
 test('구글 중계: 이상한 말은 묻지 않고, 필요한 것만 돌려주며, 열쇠를 답에 싣지 않는다', () => {
@@ -48,14 +48,14 @@ test('다음 검색이 끝나는 날부터 묻지 않고, 맞는 관광공사 �
   const run = async (now, name) => {
     const asked = [], w = { fetch: async u => { asked.push(u); return { ok: true, json: async () => u.includes('relay') ? [D(), D({ img: I + '2' })] : u.endsWith('index.json') ? { cells: ['375_1270'] } : [[1, P.name, 37.5444, 127.0374, 'food', 3, 'https://tong.visitkorea.or.kr/a.jpg']] }; } };
     w.window = w; w.Date = class extends Date { static now() { return now; } }; vm.createContext(w); vm.runInContext(src('date-media.js'), w); vm.runInContext(src('shop-photos.js'), w); w.ShopPhotos.RELAY = 'https://relay.test';
-    const h = w.ShopPhotos.slot({ ...P, name, lat: 37.5444, lng: 127.0374 }, 2), el = { dataset: Object.fromEntries([...h.matchAll(/data-(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]])), classList: { add: c => el.c = c } };
+    const h = w.ShopPhotos.slot({ ...P, name, lat: 37.5444, lng: 127.0374 }, 2), el = { dataset: Object.fromEntries([...h.matchAll(/data-(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]])), classList: { add: c => el.c = c }, insertAdjacentHTML: (w, h) => { el.by = h; } };
     w.ShopPhotos.fill({ querySelectorAll: () => [el] }); for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     return { h, el, relay: asked.filter(u => u.includes('relay')).length };
   };
   const end = Date.parse('2027-04-02T00:00:00+09:00'); let r = await run(end - 1, P.name);
-  A.match(r.h, /spSlot may/); A.equal(r.relay, 1); A.match(r.el.innerHTML, /한국관광공사.*spPic/); A.equal(r.el.innerHTML.match(/<img/g).length, 2);
+  A.match(r.h, /spSlot may/); A.equal(r.relay, 1); A.match(r.el.innerHTML, /spTour.*spPic/); A.match(r.el.by, /사진 출처: <span>한국관광공사<\/span> <a /); A.equal(r.el.innerHTML.match(/<img/g).length, 2);
   r = await run(end, P.name); A.equal(r.relay, 0); A.doesNotMatch(r.h, / may/); A.match(r.el.innerHTML, /dmPic whole/); A.doesNotMatch(r.el.innerHTML, /spPic/); A.equal(r.el.c, 'on');
-  r = await run(end, '사진 없는 가게'); A.equal(r.relay, 0); A.equal(r.el.innerHTML, ''); A.equal(r.el.c, 'none');
+  r = await run(end, '사진 없는 가게'); A.equal(r.relay, 0); A.equal(r.el.innerHTML, ''); A.equal(r.el.by, ''); A.equal(r.el.c, 'none');
 });
 test('다른 지역에 있는 같은 이름 가게의 사진은 붙이지 않는다', () => {
   const S = require('../app/shop-photos.js'), p = { name: '장어촌', jb: '경기 용인시 처인구 이동읍 천리 1', addr: '경기 용인시 처인구 경기동로 1' }, img = 'https://search1.kakaocdn.net/a/b.jpg';

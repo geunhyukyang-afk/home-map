@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.973';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.974';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -15258,7 +15258,7 @@ function rhNearListHTML(){
  else if(N.status==='ok'&&!list.length)out+='<div class="rhNearZero" role="status"><b>반경 '+esc(RH.radiusLabel(N.radius))+' 안에 '+esc(RH.catName(N.cat))+(endsHard(RH.catName(N.cat))?'이':'가')+' 없어요</b><span>반경을 넓히거나 다른 종류를 선택해 보세요.</span>'+(N.radius<RH.NEAR_RADII[RH.NEAR_RADII.length-1]?'<button type="button" class="rhBtnPri" data-rhnmore>반경 '+esc(RH.radiusLabel(RH.radiusStep(N.radius,1)))+'로 넓히기</button>':'')+'</div>';
  // 어느 길로 그려도 블로그 사진이 채워지게 그린 다음에 한 번 살핀다.
  if(rest.length)requestAnimationFrame(()=>{const l=$('rhNearList');if(l)evFill(l)});
- if(rest.length)out+='<ol class="rhNearList">'+rest.slice(0,rhNearFirst(rest,rec?recCard:rhNearCard)).map(rec?recCard:rhNearCard).join('')+'</ol>';
+ if(rest.length)out+='<ol class="rhNearList">'+rest.slice(0,rhNearFirst(rest,rec?recCard:rhNearCard)).map(rec?recCard:rhNearCard).join('')+'</ol>'+(rec?'':PHSRC);
  if(rec&&!rest.length)out+='<p class="rhEmpty">찾는 곳이 없어요.</p>';
  if(!sel&&RH.catList(N.cat).some(c=>c==='hos'||c==='phar')&&rest.length)out+='<p class="rhNearSrc">문을 열었는지는 전화로 먼저 확인하세요.</p>';
  if(rest.length&&!plCourseOn())out+='<p class="rhNearSrc">'+(by?.ids?(N.radius>1000?'반경 '+esc(RH.radiusLabel(N.radius))+' 안 ':'가까운 ')+(by.ids.of||10)+'곳의 순위 · ':'')+(rest.every(nearPlain)?'':'점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값 · ')+'장소 카카오맵'+(list.some(x=>x.base&&!x.spot)?', '+esc(ShopBase.from()):'')+(by?.ids&&list.some(x=>x.more)?', 사진 한국관광공사':'')+'</p>';
@@ -17787,7 +17787,7 @@ function plShots(x){
  const V=plSeen(x),P=[...new Set(V.slice().reverse().flatMap(c=>{const S=cpOf(c);if(!S.length)return RH.picsOf(c);const s=S.find(s=>s.p?s.p===x.id:s.ll?RH.crowMeters(s.ll,[x.lat,x.lng])<60:s.n&&s.n===x.name);return s?s.g:[]}))],r=V.filter(c=>cpOf(c).length).at(-1);
  return (P.length?'<div class="plPh" role="group" aria-label="'+(pairOn()?'우리':'내')+' 사진">'+P.slice(0,12).map(id=>'<button type="button" data-shot="'+esc(id)+'" aria-label="사진 크게 보기"><img alt="" src="'+(usCache.get(id)||RHLOCK)+'"'+(usCache.has(id)?'':' onload="window.X_shot?.(this)"')+' data-shotid="'+esc(id)+'"></button>').join('')+'</div>':'')+(r?'<button type="button" class="plLk" data-plrec="'+esc(r.id)+'">'+esc(rhMonthDay(RH.kstDate(r.at)))+' 코스 보기 ›</button>':'')
 }
-const plSlot=x=>{const S=window.ShopPhotos;if(!S||x.point||x.tour)return x.tour&&window.DateMedia?'<div class="plT">'+DateMedia.photo(x.tour)+'<small>사진 한국관광공사</small></div>':'';if(!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+S.CSS;document.head.append(c)}setTimeout(()=>S.fill($('rhSheetIn')),0);return S.slot({...x,lat:x.lat,lng:x.lng},8)};
+const plSlot=x=>{const S=window.ShopPhotos;if(!S||x.point||x.tour)return x.tour&&window.DateMedia?'<div class="plT">'+DateMedia.photo(x.tour)+'<small>사진 출처: 한국관광공사</small></div>':'';if(!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+S.CSS;document.head.append(c)}setTimeout(()=>S.fill($('rhSheetIn')),0);return S.slot({...x,lat:x.lat,lng:x.lng},8)};
 document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-pladd],[data-pltour],[data-plrec],[data-plgo],[data-plend],[data-cpmap],[data-plpick],[data-dcmap]');if(!b)return;const D=b.dataset;
  if(D.pladd){const x=(RHNEAR.items||[]).find(y=>y.id===D.pladd);if(x)plAdd(x);return}
@@ -18390,7 +18390,7 @@ const DPI=c=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(c==='cafe'?'<path d
 const dPhSlot=x=>{if(!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+ShopPhotos.CSS;document.head.append(c)}setTimeout(()=>{const e=$('dToday');if(e)ShopPhotos.fill(e)},0);return ShopPhotos.slot({...x,lat:x.lat,lng:x.lng},1)};
 function dPics(C){
  const L=C.map(({c,x},i)=>({x,c,i,m:dMine(x),p:x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])}));
- return L.some(o=>o.m||o.p)?'<ul class="dPh dPh2">'+L.map(o=>'<li><button type="button" data-dcmap="'+o.i+'">'+(o.m?'<span class="dmPic">'+dShot(o.m)+'</span>':o.p?DateMedia.photo(o.p):'<span class="dmPic no">'+DPI(o.c)+'</span>')+'<b><i>'+(o.i+1)+'</i>'+esc(o.x.name)+'</b></button>'+(!o.m&&!o.p&&o.x.id&&!o.x.off&&/^(food|cafe)$/.test(o.c)&&window.ShopPhotos?dPhSlot(o.x):'')+'</li>').join('')+'</ul>'+(L.some(o=>!o.m&&o.p)?'<p class="dWhy">사진 한국관광공사</p>':''):''
+ return L.some(o=>o.m||o.p)?'<ul class="dPh dPh2">'+L.map(o=>'<li><button type="button" data-dcmap="'+o.i+'">'+(o.m?'<span class="dmPic">'+dShot(o.m)+'</span>':o.p?DateMedia.photo(o.p):'<span class="dmPic no">'+DPI(o.c)+'</span>')+'<b><i>'+(o.i+1)+'</i>'+esc(o.x.name)+'</b></button>'+(!o.m&&!o.p&&o.x.id&&!o.x.off&&/^(food|cafe)$/.test(o.c)&&window.ShopPhotos?dPhSlot(o.x):'')+'</li>').join('')+'</ul>'+(L.some(o=>!o.m&&o.p)?'<p class="dWhy">사진 한국관광공사</p>':'')+PHSRC:''
 }
 // ── 코스 구간의 이동 ── 가까우면 걷기, 멀면 버스·지하철이나 차. 카카오 길찾기의 실제 길이고, 못 받으면 직선거리라고 적는다.
 // 화면에 보이는 코스의 구간마다 하나씩만 묻는다. 나머지 둘은 누른 때 묻는다. 받은 값은 저장하지 않는다(Trip이 30분만 기억).
@@ -18731,6 +18731,12 @@ function dRankHTML(){
 // 다섯 곳을 모두 같은 크기로 둔다. 누르면 다른 화면으로 가지 않고 그 자리에서 펼쳐진다.
 // 목록 카드의 실제 근거 한 벌: 같은 블로그 검색 한 번으로 블로그 이름을 단 사진 세 장을, 사진이 없으면 글 제목을 붙인다. 없으면 아무것도 그리지 않는다.
 const rkEvHTML=(x,hp)=>{const S=window.ShopPhotos;if(!S||x.no||x.base||x.lat==null||x.lng==null||!/^(food|cafe)$/.test(x.group))return '';return '<div class="rkEv" data-ev="'+esc(JSON.stringify([x.name||'',x.addr||'',x.jb||'',x.lat,x.lng,Math.round(x.dist||0),hp?1:0]))+'"></div>'};
+// 사진 출처: 그 화면에 지금 있는 블로그 사진의 가게와 블로그 이름을, 펼칠 때 모아 보인다. 이름을 누르면 원래 글로 간다.
+const PHSRC='<details class="phSrc"><summary>사진 출처</summary><ul></ul></details>';
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.phSrc')||!d.open)return;
+ const box=d.closest('#dRank,#dToday,#dAsk,#rhSheetIn,dialog')||document,seen=new Set();
+ d.querySelector('ul').innerHTML=[...box.querySelectorAll('.phBy')].map(p=>{const A=[...p.children].filter(a=>{const k=p.dataset.n+'|'+(a.href||a.textContent);return !seen.has(k)&&seen.add(k)});return A.length?'<li><b>'+esc(p.dataset.n)+'</b><span>'+A.map(a=>a.outerHTML).join('')+'</span></li>':''}).join('')
+},true);
 const EVQ=[];let evBusy=0,evEye=null;const EVTS=[];
 // 중계 서버 한도(1분 60번)를 아끼려고 근거 요청은 1분에 15곳까지만 보낸다. 한도를 넘기면 점수까지 함께 막힌다.
 function evAllow(max=15){const t=Date.now();while(EVTS.length&&t-EVTS[0]>60000)EVTS.shift();if(EVTS.length>=max)return false;EVTS.push(t);return true}
@@ -18739,7 +18745,7 @@ function evDraw(el,ev){
   const a=JSON.parse(el.dataset.ev),name=a[0],dist=a[5],hp=a[6];
   const pics=hp?[]:(ev&&ev.pics||[]).slice(0,3),ln=!pics.length&&ev&&ev.lines&&ev.lines[0];
   if(!pics.length&&!ln){el.remove();return}
-  el.innerHTML=(pics.length?'<div class="rkEPh">'+pics.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||name)+' 글 보기"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small>'+esc(p.by)+'</small></a>').join('')+(dist?'<span class="rkEDst">'+esc(RH.fmtDist(dist))+'</span>':'')+'</div>':'')+
+  el.innerHTML=(pics.length?'<div class="rkEPh">'+pics.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||name)+' 글 보기"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>').join('')+(dist?'<span class="rkEDst">'+esc(RH.fmtDist(dist))+'</span>':'')+'</div>'+ShopPhotos.byHTML(pics,name):'')+
     (ln?'<a class="rkEQt" href="'+esc(ln.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(ln.title)+'</q><small>'+esc(ln.by)+' · 블로그 글</small></a>':'');
 }
 function evLoad(el){
@@ -18927,7 +18933,9 @@ function fkAllSet(h){
  return o
 }
 const FKFORK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 21v-7c-1.600-.6-2.500-2.300-2.500-5 0-3.400 1.200-5.600 2.500-6Z"/></svg>',FKNEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg>';
-const fkCard=(x,k,no,pt)=>'<li class="fkC" data-fkc="'+esc(x.id)+'"><button type="button" data-fk="'+k+'" data-fkid="'+esc(x.id)+'" aria-label="'+esc(x.name)+(no?', '+no+'위 '+pt+'점':'')+', '+esc(fkName(k))+' 목록에서 보기"><span class="fkPh">'+FKFORK+(x.pic?DateMedia.photo(x.pic):'')+'<i class="fkD">'+esc(RH.fmtDist(x.dist))+'</i><i class="fkPt">'+(no?no+'위 · '+pt+'점':'')+'</i></span><b>'+esc(x.name)+'</b></button></li>';
+// 이름 아래에는 그 줄 제목보다 자세한 음식 종류가 있을 때만 적는다(한식 줄의 국밥). 없으면 비워 둔다.
+const fkSay1=(x,k)=>{const u=fkSub(x),d=u?fkName(u):String(dKind(x)||'');return !d||/^(음식점|맛집|한식|육류|기타)$/.test(d)||fkName(k).includes(d)||d.includes(fkName(k))?'':d};
+const fkCard=(x,k,no,pt)=>'<li class="fkC" data-fkc="'+esc(x.id)+'"><button type="button" data-fk="'+k+'" data-fkid="'+esc(x.id)+'" aria-label="'+esc(x.name)+(no?', '+no+'위 '+pt+'점':'')+', '+esc(fkName(k))+' 목록에서 보기"><span class="fkPh">'+FKFORK+(x.pic?DateMedia.photo(x.pic):'')+'<i class="fkD">'+esc(RH.fmtDist(x.dist))+'</i><i class="fkPt">'+(no?no+'위 · '+pt+'점':'')+'</i></span><b>'+esc(x.name)+'</b>'+(t=>t?'<small>'+esc(t)+'</small>':'')(fkSay1(x,k))+'</button></li>';
 // 순위가 나오기 전에는 빈 칸을 두고, 나오면 한 번에 채운다. 늦으면(late) 순위 없이 보이고, 보는 동안 차례를 바꾸지 않는다.
 const fkCards=(h,k,P)=>{const {r,L}=fkRow10(h,k,P);if(!r&&!k.late)return '<li class="fkC"><span class="fkPh fkWt"></span></li>'.repeat(4);return L.map((x,i)=>fkCard(x,k.id,r&&i<r.known&&r.pt[x.id]!=null?i+1:0,r?.pt[x.id])).join('')};
 // 점수를 다 매기기 전에는 점수순이라고 적지 않는다.
@@ -18995,7 +19003,7 @@ function fkListHTML(){
   '<button type="button" class="dAll" '+(all&&!o.all?'data-deat="'+o.ll.join()+'" data-cat="food" data-n="'+esc(o.name)+'"':'data-fkmap')+'>지도에서 크게 보기</button>'+
   '<p class="dWhy">'+(S.n?'번호는 '+(all&&!o.all?'가까운':all?'음식마다 앞에 나온':'앞에 나온')+' '+n+'곳을 점수순으로 매긴 거예요. 점수는 이용자 점수와 블로그 글 반응을 100점으로 셈한 값':'가까운 순서')+' · 낱말 옆 숫자는 그 말이 나온 블로그 글 수 · 후기는 블로그 글 제목 · 영업 시간은 한국관광공사 자료라 모르는 곳이 많아요</p>')+'</section>'+(all?pkTop(o.ll)+msRow()+plLoveRail():'')
 }
-const fkBody=()=>!fkOn()||!RKK&&!fkMain()?dRankHTML():RKK?fkListHTML():fkMainHTML();
+const fkBody=()=>(h=>h&&h+PHSRC)(!fkOn()||!RKK&&!fkMain()?dRankHTML():RKK?fkListHTML():fkMainHTML());
 // 한 가게의 점수, 영업, 낱말이 먼저 오고 사진과 후기가 뒤따른다. 켜져 있는 동안만 기억해 다시 그려도 또 묻지 않는다.
 function fkBase(x){
  if(FKE.has(x.id))return FKE.get(x.id);
@@ -19003,13 +19011,13 @@ function fkBase(x){
  FKE.set(x.id,p);p.then(r=>{if(!r.v)FKE.delete(x.id)});return p
 }
 const fkMore=x=>{if(!FKV.has(x.id)){const p=window.ShopPhotos?.evidence?ShopPhotos.evidence(x,3).catch(()=>null):Promise.resolve(null);FKV.set(x.id,p);p.then(r=>{if(!r)FKV.delete(x.id)})}return FKV.get(x.id)};
-const fkShot=(p,n)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||n)+' 글 보기"><img src="'+esc(p.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small>'+esc(p.by)+'</small></a>';
+const fkShot=(p,n)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.title||n)+' 글 보기"><img src="'+esc(p.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>';
 function fkInfo(x,r,ev){
  const S=window.ShopRate,I=r.f?.info||{},st=S.openNow(I.o)||S.openText(I.t,I.r),W=S.words(r.v),pr=S.priceSay(r.f?.menu),N=r.us?.n?'이용자 '+r.us.n+'명':r.v?.n?'블로그 '+r.v.n+(r.v.full&&r.v.n>=45?'개 이상':'개'):'';
  const T=[dKind(x),...W.map(([t,n])=>t+' '+n),/가능/.test(I.p||'')&&!/불가/.test(I.p)?'주차 가능':'',pr].filter(Boolean),pics=(ev?.pics||[]).slice(0,x.pic?2:3),q=r.us?.say?{title:r.us.say,by:'가보니 이용자'}:ev?.says?.[0],dist=x.dist&&ev!==undefined?'<span class="fkD">'+esc(RH.fmtDist(x.dist))+'</span>':'';
  return {n:N,pt:r.pt,html:'<div class="fkT"><span class="fkG">'+T.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+(st?'<em class="'+(st==='영업 중'?'on':'')+'">'+esc(st)+'</em>':x.tour?'<em>시간 정보 없음</em>':'<a href="'+esc(RH.nearKakaoUrl(x))+'" target="_blank" rel="noopener noreferrer" aria-label="카카오맵에서 '+esc(x.name)+' 영업 시간 보기">영업 시간 보기 ↗</a>')+'</div>'+
-  (ev!==undefined&&(x.pic||pics.length)?'<div class="fkX n'+(pics.length+(x.pic?1:0))+'">'+(x.pic?'<span class="'+(x.pic.whole?'w':'')+'">'+DateMedia.photo(x.pic)+'<small>한국관광공사</small></span>':'')+pics.map(p=>fkShot(p,x.name)).join('')+dist+'</div>':'')+
-  (q?q.url?'<a class="fkQ" href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></a>':'<p class="fkQ"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></p>':'')+(ev===undefined?'<i class="fkZ"></i>':'')}
+  (ev!==undefined&&(x.pic||pics.length)?'<div class="fkX n'+(pics.length+(x.pic?1:0))+'">'+(x.pic?'<span class="'+(x.pic.whole?'w':'')+'">'+DateMedia.photo(x.pic)+'</span>':'')+pics.map(p=>fkShot(p,x.name)).join('')+dist+'</div>'+(window.ShopPhotos?.byHTML([...(x.pic?[ShopPhotos.KTO]:[]),...pics],x.name)||''):'')+
+  (q?q.url?'<a class="fkQ" href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+' · 블로그 글</small></a>':'<p class="fkQ"><q>'+esc(q.title)+'</q><small>'+esc(q.by)+'</small></p>':'')+(ev===undefined?'<i class="fkZ"></i>':'')}
 }
 let fkEye=null;
 // 눈에 들어온 가게만 묻는다. 중계 서버 한도를 넘기지 않게 1분에 묻는 수를 함께 센다.
@@ -19055,9 +19063,9 @@ function fkPut(el){
   if(!FKV.has(id)&&(P?.rest?.()||!evAllow(28))){if(!rest)again(P?.rest?.()||60500-Date.now()+(EVTS[0]||0));return}
   return fkMore(x).then(ev=>{if(!el.isConnected)return;if(!ev?.pics?.length&&P?.rest?.()){FKV.delete(id);if(!rest)again(P.rest());return}
    if(!card){row(r,ev);return}
-   const p=ev?.pics?.[0];if(!p){el.classList.add('no');return}if(el.querySelector('.fkBy'))return;
+   const p=ev?.pics?.[0];if(!p){el.classList.add('no');return}if(el.querySelector('.phBy'))return;
    el.querySelector('.fkPh').insertAdjacentHTML('beforeend','<img src="'+esc(p.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">');
-   el.insertAdjacentHTML('beforeend','<a class="fkBy" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" aria-label="사진 '+esc(p.by)+', '+esc(p.title)+' 글 보기">사진 '+esc(p.by)+'</a>')})
+   el.insertAdjacentHTML('beforeend',P.byHTML([p],x.name))})
  }).catch(()=>{})
 }
 // 맨 위 줄, 작은 지도, 찾기 칸의 자리를 지금 보는 것에 맞춘다.
@@ -19332,7 +19340,7 @@ const akSee=s=>s.id?dcFind(s.id)||AKX.get(s.id)||{id:s.id,name:s.q||DateAsk.KIND
 // 우리 사진, 관광공사 사진, 글쓴이를 적은 블로그 사진 차례. 없으면 갈래 그림.
 const akPic=(s,i,o)=>{const x=o?.x||akSee(s),m=dMine(x),p=!m&&x.lat!=null&&(x.tour||window.DateMedia?.match(x,AKP?.[s.c]||DPK.pics?.[s.c]));return m?dShot(m):p?'<span data-kto>'+DateMedia.photo(p)+'</span>':'<span class="no">'+DPI(s.c)+'</span>'+(x.id&&!x.off&&/^(food|cafe)$/.test(s.c)&&window.ShopPhotos?dPhSlot(x):'')};
 const akO=()=>({esc,name:nm(pairOn()),when:akWhen,pic:akPic,sub:s=>{const x=akSee(s);return [dTm(s.tm),x.id&&!x.off?dKind(x):DCK[s.c]].filter(Boolean).join(' · ')}});
-const akHTML=()=>akNow().map(x=>DateAsk.card(x,akO())).join('');
+const akHTML=()=>(h=>h&&h+PHSRC)(akNow().map(x=>DateAsk.card(x,akO())).join(''));
 const akKey=a=>a.n||a.sd+' '+a.sg,akLL=a=>{const g=NAT?.d?.[a.sd]?.sg?.[a.sg];return DTOWNS.find(t=>t[0]===a.n)?.[3]||(g?[+g[2],+g[3]]:dHere().ll)};
 // 지금 보이는 코스를 보낼 모양으로. 같은 코스를 이미 보냈으면 단추를 되돌린다.
 function akMake(){
@@ -19376,7 +19384,7 @@ function akOpen(){
  const X=akNow().find(o=>o.k==='got'||o.k==='told');if(!X||AKD)return;const a=X.a,d=AKD=document.createElement('dialog');d.className='akD';d.setAttribute('aria-label','받은 데이트 코스');
  let view='first',say=X.r?.say||'',i=0,N=null,on=0,busy=false;
  const draw=()=>{if(!d.isConnected)return;const o={...akO(),from:N?.from||''},f=document.activeElement?.matches?.('.akD input');if(f&&view==='first'){for(const [k,e] of d.querySelectorAll('.akL>li').entries()){e.querySelector('.akT').innerHTML=akPic(a.s[k],k)+'<i aria-hidden="true">'+(k+1)+'</i>'}}else if(!f)d.innerHTML=view==='first'?DateAsk.first(a,o,say):view==='swap'?DateAsk.swap(a,i,o,N&&N.L,on):DateAsk.when(a,o,planToday());
-  const cr=d.querySelector('.akCr');if(cr)cr.hidden=!d.querySelector('[data-kto]');window.ShopPhotos?.fill(d)};
+  const cr=d.querySelector('.akCr');if(cr)cr.hidden=!d.querySelector('[data-kto]');window.ShopPhotos?.fill(d);if(!d.querySelector('.phSrc'))d.querySelector('.akB')?.insertAdjacentHTML('beforeend',PHSRC)};
  const go=v=>{view=v;d.innerHTML='';draw();d.querySelector('.akB').scrollTop=0},back=()=>view==='first'?d.close():go('first');
  const send=async v=>{if(busy||!await akOk())return;busy=true;const r={at:a.at,re:Date.now(),...(say.trim()?{say:say.trim()}:{}),...v};
   try{await akPut('askre',r)}catch{busy=false;akOff();return}

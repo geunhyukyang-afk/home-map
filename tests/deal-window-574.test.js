@@ -1,3 +1,4 @@
+require('./_clock')('2026-12-30T12:00:00+09:00');
 // 단지 창 첫 화면: 필요한 내 돈은 가정, 참고용, 셈에 쓴 대출과 함께만 보인다. 거래가 적으면 그림을 그리지 않는다.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const s=require('./_full.js')();
