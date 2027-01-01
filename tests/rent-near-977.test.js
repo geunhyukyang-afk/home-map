@@ -26,3 +26,8 @@ test('지역을 따로 고르지 않았으면 위에서 고른 동네의 시군�
   const N={d:{'서울':{sg:{s:['송파구',1,37.51,127.1],j:['종로구',1,37.58,126.98]}}}},km=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*100,go=(est,ll=[37.5,127.11],sel=[])=>f({rg:[]},sel,()=>'송파구',()=>ll&&({ll}),N,x=>!!x,km,'',{get:()=>est},{});
   A.deepEqual(go(''),{sg:['s'],off:false});A.deepEqual(go('경기'),{sg:['s'],off:true});A.equal(go('',null),null);A.deepEqual(go('',null,['j']),{sg:['j'],name:'송파구'});
 });
+test('이름표가 지도 아래로 잘리면 그만큼 한 번만 올리고, 손으로 옮긴 뒤에는 두지 않는다',()=>{
+  const run=(M)=>{const f=new Function('HMINI',at(S,'function hMiniEdge(){','\n// 크게 볼 때 작은')+';hMiniEdge();hMiniEdge()');f(M);return M.n},pin=b=>({rent:1,b:{querySelector:()=>({getBoundingClientRect:()=>({bottom:b})})}});
+  const make=(b,o={})=>{const M={n:[],sig:'a',el:{isConnected:true,getBoundingClientRect:()=>({bottom:400})},pins:[pin(300),pin(b)],map:{panBy:(x,y)=>M.n.push(y)},...o};return M};
+  A.deepEqual(run(make(420)),[26]);A.deepEqual(run(make(380)),[]);A.deepEqual(run(make(420,{hand:true})),[]);
+});
