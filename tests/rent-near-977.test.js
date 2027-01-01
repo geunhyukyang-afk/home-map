@@ -19,5 +19,10 @@ test('자동 갱신(auto/renthot.py)과 같은 계약이 나온다',()=>{
 });
 test('동네를 바꿔 고르면 시도로 넘어가고, 자료를 못 받으면 시도 목록으로 돌아간다',()=>{
   A.ok(R.includes('else{HOT.from=s.value;window.X_estSet?.(s.value)}hotDrawAll();'));A.ok(R.includes("HOT.at=HOT.from||'전국';done()"));
-  A.ok(S.includes('window.X_pickSg=()=>AF.rg.length||!NATSEL.length||NATSEL.length>8?null:'));
+  A.ok(S.includes('if(NATSEL.length)return {sg:NATSEL.map(String),name:areaName()};'));
+});
+test('지역을 따로 고르지 않았으면 위에서 고른 동네의 시군구를, 시도를 골라 두었으면 고를 수 있게만',()=>{
+  const f=new Function('AF','NATSEL','areaName','dCenter','NAT','ridePoint','crowKm','estPick','store','window',at(S,'window.X_pickSg=()=>{','\nfunction hMiniSales(){')+';return window.X_pickSg()');
+  const N={d:{'서울':{sg:{s:['송파구',1,37.51,127.1],j:['종로구',1,37.58,126.98]}}}},km=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*100,go=(est,ll=[37.5,127.11],sel=[])=>f({rg:[]},sel,()=>'송파구',()=>ll&&({ll}),N,x=>!!x,km,'',{get:()=>est},{});
+  A.deepEqual(go(''),{sg:['s'],off:false});A.deepEqual(go('경기'),{sg:['s'],off:true});A.equal(go('',null),null);A.deepEqual(go('',null,['j']),{sg:['j'],name:'송파구'});
 });
