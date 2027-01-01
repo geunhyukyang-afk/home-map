@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.980';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.981';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -13782,7 +13782,7 @@ function usForm(){
  const pick='<input id="usFile" type="file" accept="image/*" multiple aria-label="사진 고르기"'+dis+'>';
  const photo=hasPics?'<div class="usG'+(seq.length<2?' solo':'')+'" id="usG">'+seq.slice(0,cut).map(tile).join('')+
    (cut<seq.length?'<button type="button" class="usMoreP" data-us-all style="order:9998">'+(seq.length-cut)+'장 더 보기</button>':'')+'<label class="usAdd" style="order:9999">'+pick+'<b aria-hidden="true">+</b><small>사진 추가</small></label></div>'+(usHint1()?'<p class="usHint">누르면 다듬고'+(seq.length>1?', 길게 끌면 순서를 바꿔요':' 자를 수 있어요')+'</p>':'')
-  :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진 올리기</b></label>';
+  :'<label class="usPhotoBig">'+pick+'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 16.5 4.500-4.500L13 16.500l3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.500"/></svg><b>사진 올리기</b></label>'+(RHEDIT||d.place||d.home?'':'<label class="psGo"><input id="psFile" type="file" accept="image/*" multiple aria-label="여러 장을 골라 한 번에 정리하기"'+dis+'>'+PSI.sort+'<span><b>한 번에 정리해서 넣기</b><small>날짜와 들른 곳별로 나눠요</small></span></label>');
  const exOn=d.ex==null?false:d.ex;
  const tagLk=d.lk?'<div class="usTag"><b>'+esc(rhLinkName(rhLink(d)))+'</b>'+x('lk')+'</div>':'';
  const tags=(d.home?'<div class="usTag"><b>'+esc(d.home.n)+'</b>'+x('home')+'</div>':'')+
@@ -15693,6 +15693,109 @@ document.addEventListener('change',async e=>{
  if(same)toast('같은 사진 '+same+'장은 한 번만 담았어요.');
  if(USD===d)usDraw()
 });
+// ── 한 번에 정리해서 넣기 ── 여러 장을 찍은 때로 나눠 들른 곳마다 기록 하나씩 만든다. 셈은 photo-sort.js.
+// 사진첩의 원본은 건드리지 않고, 겹친 사진은 맨 앞 한 장만 올린다. 사진 속 위치는 읽지 않아 장소는 직접 고른다.
+const PSI=Object.fromEntries(Object.entries({sort:'<rect x="4" y="8" width="12" height="12" rx="2.500"/><path d="M8.500 4H17a3 3 0 0 1 3 3v8.500"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'}).map(([k,v])=>[k,'<svg viewBox="0 0 24 24" aria-hidden="true">'+v+'</svg>'])),PSMAX=100;
+// 한 장을 한 번만 펴서 작은 그림과 생김새를 함께 얻는다.
+async function psLook(f){
+ const t=await PhotoSort.when(f).catch(()=>null),im=await createImageBitmap(f).catch(()=>usImg(f)),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,c=document.createElement('canvas'),k=Math.min(1,480/Math.min(W,H)),g=c.getContext('2d',{willReadFrequently:true});
+ c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));g.drawImage(im,0,0,c.width,c.height);im.close?.();
+ const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8)),s=document.createElement('canvas');s.width=s.height=128;const q=s.getContext('2d',{willReadFrequently:true});q.drawImage(c,0,0,128,128);
+ return {f,t,...PhotoSort.look(q.getImageData(0,0,128,128).data),u:URL.createObjectURL(b)}
+}
+const psPut=(s,x)=>{if(x.own){Object.assign(s,{name:x.name,alias:x.name.slice(0,30),place:null,ll:null,food:false});return}
+ const v={};plPut(v,x);Object.assign(s,{place:v.place,alias:v.alias||String(x.tq||'').trim().slice(0,30),name:x.point?x.typed||'찍은 자리':x.name,ll:[+x.lat,+x.lng],food:/^(food|cafe)$/.test(x.group||'')||RH_SHOP.test(x.cat||'')})};
+const psPutRec=(s,c)=>Object.assign(s,{place:{id:/^\d{3,15}$/.test(String(c.place||''))?c.place:'',n:c.pn||c.alias||'',a:c.pa||'',ll:rhCoords(c),cat:c.cat||'',url:c.pu||'',ps:c.ps||'',...(c.hid?{hid:true}:{})},alias:c.alias||'',name:rhTitle(c),ll:rhCoords(c),food:c.fd==='food'});
+function psOpen(F){
+ const D={uid:me,db,S:[],done:[],busy:'',err:'',loved:[]},d=document.createElement('dialog'),urls=[],over=F.length>PSMAX;F=F.slice(0,PSMAX);let N=0,bad=0,alive=true,read=0;
+ d.className='dEd psD';d.setAttribute('aria-label','사진 정리');
+ // 그날 남긴 기록, 그리고 앞에서 고른 곳 가까이에 있는 다녀온 곳과 찜한 곳만 권한다. 짐작으로 먼저 채우지 않는다.
+ const near=i=>{const s=D.S[i];if(s.t==null)return null;const k=PhotoSort.day(s.t),L=D.S.map((x,j)=>[x,Math.abs(i-j)]).filter(([x])=>x.ll&&x.t!=null&&PhotoSort.day(x.t)===k).sort((a,b)=>a[1]-b[1]);return L[0]?.[0].ll||null};
+ const asks=i=>{const s=D.S[i];if(s.t==null)return [];const k=PhotoSort.day(s.t),at=near(i),used=new Set(D.S.map(x=>x.name).filter(Boolean)),out=[],add=(n,o)=>{n=String(n||'').trim();if(n&&n!=='장소'&&n!=='지도에서 고른 곳'&&!used.has(n)){used.add(n);out.push({n,...o})}},
+   R=rhOf().filter(c=>!c.stops?.length&&!String(c.item||'').startsWith('apt:')&&(c.place||c.alias||c.lat!=null));
+  for(const c of R)if(c.at&&RH.kstDate(c.at)===k)add(rhTitle(c),{c});
+  if(at&&out.length<2){const M=[...R.map(c=>({n:rhTitle(c),c,ll:rhCoords(c)})),...D.loved.map(x=>({n:x.name,x,ll:[x.lat,x.lng]}))].filter(x=>x.ll).map(x=>({...x,m:RH.crowMeters(at,x.ll)})).filter(x=>x.m<3000).sort((a,b)=>a.m-b.m);for(const x of M){if(out.length>1)break;add(x.n,x)}}
+  return out.slice(0,2)};
+ const shot=(s,i,j)=>'<button type="button" class="psP" data-psp="'+i+'_'+j+'" aria-label="'+(s.length>1?'비슷한 사진 '+s.length+'장 보기':'사진 보기')+'"><img alt="" src="'+s[0].u+'">'+(s.length>1?'<i>'+PSI.sort+'+'+(s.length-1)+'</i>':'')+'</button>';
+ const draw=()=>{if(!d.isConnected)return;const b=d.querySelector('.dEdB'),y=b?.scrollTop||0,X=[...d.querySelectorAll('.psR')].map(x=>x.scrollLeft),left=D.S.filter(s=>!s.name).length;let day=0;
+  const rows=D.S.map((s,i)=>{const k=s.t==null?'날짜를 모르는 사진':PhotoSort.date(s.t),H=k===day?'':'<h3>'+(day=k)+'</h3>';s.A=s.name?[]:asks(i);
+   return H+'<section class="psS" data-i="'+i+'"><div class="psH">'+(s.t==null?'':'<time>'+PhotoSort.hour(s.t)+'</time>')+'<button type="button" class="psN'+(s.name?'':' q')+'" data-psf>'+esc(s.name||'어디였나요?')+'</button><button type="button" class="psM" data-psm aria-label="이곳 메뉴">'+PSI.more+'</button></div>'+
+    (s.name?'':'<div class="psC">'+s.A.map((a,j)=>'<button type="button" data-psa="'+j+'">'+esc(a.n)+'</button>').join('')+'<button type="button" data-psf>'+PSI.find+'찾기</button></div>')+'<div class="psR">'+s.P.map((p,j)=>shot(p,i,j)).join('')+'</div></section>'}).join('');
+  d.innerHTML='<div class="dEdBox" aria-busy="'+!!D.busy+'"><header><button type="button" data-psx aria-label="닫기">×</button><b role="status">'+(read?D.done.length?'사진 '+D.S.reduce((n,s)=>n+s.P.flat().length,0)+'장이 남았어요':'사진 '+N+'장을 정리했어요':'사진 읽는 중')+'</b></header><div class="dEdB"'+(D.busy?' inert':'')+'>'+(read?rows:'<p class="psW"><span></span></p>')+'</div>'+
+   (read?'<footer>'+(D.err?'<p class="usNote bad" role="alert">'+esc(D.err)+'</p>':'')+'<button type="button" data-psok'+(D.busy?' disabled':'')+'>'+(D.busy||(left?'장소 '+left+'곳 비우고 저장':'모두 저장'))+'</button></footer>':'')+'</div>';
+  d.querySelector('.dEdB').scrollTop=y;d.querySelectorAll('.psR').forEach((x,i)=>{if(X[i])x.scrollLeft=X[i]})};
+ const busy=t=>{D.busy=t;const b=d.querySelector('[data-psok]');if(b)b.textContent=t};
+ const end=()=>{alive=false;d.close()};d.onclose=()=>{alive=false;d.remove();setTimeout(()=>{if(!D.map)urls.forEach(u=>URL.revokeObjectURL(u))},500)};
+ const shut=async()=>{if(D.busy)return;if(D.S.length&&!await window.X_ask(D.done.length?'남은 사진은 넣지 않고 닫을까요?':'정리한 것을 버리고 닫을까요?\n사진첩의 사진은 그대로 있어요.','닫기'))return;end();if(D.done.length)renderApt()};
+ document.body.append(d);d.showModal();draw();d.addEventListener('cancel',e=>{e.preventDefault();shut()});
+ (async()=>{const L=[];for(const f of F){if(!alive)return;const w=d.querySelector('.psW span');if(w)w.textContent=(L.length+bad+1)+'/'+F.length;try{const x=await psLook(f);urls.push(x.u);L.push(x)}catch{bad++}}
+  if(!alive){urls.forEach(u=>URL.revokeObjectURL(u));return}if(!L.length){end();toast('읽지 못한 사진이에요. 다른 사진을 골라 주세요.');return}
+  N=L.length;D.S=PhotoSort.stops(L);read=1;draw();if(over)toast('한 번에 '+PSMAX+'장까지 정리해요. 앞의 '+PSMAX+'장만 담았어요.');else if(bad)toast('읽지 못한 사진 '+bad+'장은 뺐어요.');
+  if(plLoves().length)plLoveAll().then(R=>{if(alive&&R.length){D.loved=R;if(!D.busy)draw()}}).catch(()=>{})})();
+ const swap=(i,...x)=>{D.S.splice(i,1,...x);D.S=PhotoSort.order(D.S);if(!D.S.length){end();return}N=D.S.reduce((n,s)=>n+s.P.flat().length,0);draw()};
+ const keep=(s,P)=>({...s,...PhotoSort.stop(P)});
+ // 사진 보기: 겹친 사진이면 어느 것을 올릴지 고른다.
+ const see=(i,j)=>{const s=D.S[i],p=s.P[j];let k=0;const q=fpSheet(p.length>1?'비슷한 사진':'사진',(p.length>1?'<h2>비슷한 사진 '+p.length+'장</h2>':'')+'<img class="psBig" alt="" src="'+p[0].u+'">'+(p.length>1?'<div class="psT">'+p.map((x,n)=>'<button type="button" data-stay data-k="'+n+'" aria-label="'+(n+1)+'번째 사진" aria-pressed="'+!n+'"><img alt="" src="'+x.u+'"></button>').join('')+'</div><div class="ps2"><button type="button" data-all>모두 남기기</button><button type="button" class="go" data-one>이 사진만</button></div>':'')+'<button type="button" class="psOut" data-out>'+(p.length>1?'모두 빼기':'이 사진 빼기')+'</button>');q.classList.add('psQ');
+  q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const A=b.dataset,P=s.P.slice();
+   if(A.k!=null){k=+A.k;q.querySelector('.psBig').src=p[k].u;q.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+   if('all' in A)P.splice(j,1,...p.slice().sort((a,b)=>a.t-b.t).map(x=>[x]));else if('one' in A)P[j]=[p[k],...p.filter((_,n)=>n!==k)];else P.splice(j,1);
+   swap(i,...(P.length?[keep(s,P)]:[]))})};
+ const menu=i=>{const s=D.S[i],row=(k,t,c='')=>'<button type="button" class="fpRowB'+c+'" data-k="'+k+'">'+t+'</button>',q=fpSheet('이곳 메뉴',(s.P.length>1?row('cut','두 곳으로 나누기'):'')+(i?row('join','앞과 합치기'):'')+row('day','날짜 바꾸기')+row('out','이곳 빼기',' bad'));
+  q.addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
+   if(k==='out')swap(i);
+   if(k==='join'){const a=D.S[i-1],b=a.name?a:{...s,...PhotoSort.stop(a.P)};D.S.splice(i-1,1);swap(i-1,PhotoSort.join(b,s))}
+   if(k==='cut'){const c=fpSheet('나누기','<h2>어느 사진부터 다른 곳인가요?</h2><div class="psCut">'+s.P.map((p,j)=>'<button type="button" data-c="'+j+'"'+(j?'':' disabled')+'><img alt="'+(j+1)+'번째 사진" src="'+p[0].u+'">'+(p[0].t==null?'':'<time>'+PhotoSort.hour(Math.min(...p.map(x=>x.t)))+'</time>')+'</button>').join('')+'</div>');c.classList.add('psQ');
+    c.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const [x,y]=PhotoSort.split(s,+b.dataset.c);if(y)swap(i,{...s,...x},y)})}
+   if(k==='day'){const c=fpSheet('날짜 바꾸기','<h2>언제였나요?</h2><input type="date" class="psDay" aria-label="날짜" max="'+planToday()+'" value="'+(s.t==null?'':PhotoSort.day(s.t))+'"><div class="ps2"><button type="button" class="go" data-go>바꾸기</button></div>');c.classList.add('psQ');
+    c.querySelector('[data-go]').onclick=()=>{const v=c.querySelector('input').value;if(v&&v<=planToday())swap(i,PhotoSort.move(s,v))}}
+  })};
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const A=b.dataset,i=+(b.closest('[data-i]')?.dataset.i??-1),s=D.S[i];
+  if('psx' in A){shut();return}if(D.busy)return;
+  if('psok' in A){save();return}
+  if(A.psp){see(...A.psp.split('_').map(Number));return}
+  if('psm' in A){menu(i);return}
+  if(A.psa!=null){const a=s.A[+A.psa];if(a.c)psPutRec(s,a.c);else psPut(s,a.x);draw();return}
+  if('psf' in A)plOpen({title:'어디였나요?',own:true,at:near(i),done:x=>{if(!alive)return;psPut(s,x);draw()}})
+ });
+ async function save(){
+  if(D.uid!==me||D.db!==db)return;const all=D.S.reduce((n,s)=>n+s.P.length,0);let n=0,lost=0;D.err='';D.busy='저장 중';draw();
+  try{
+   for(const s of D.S.slice()){
+    if(!usCan()||navigator.onLine===false)throw Error('offline');
+    // 다시 눌러도 같은 기록과 사진이 두 번 생기지 않게 번호를 한 번만 정한다.
+    s.id=s.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);s.up=s.up||new Set();const pics=[];
+    for(const p of s.P){busy('저장 중 '+(++n)+'/'+all);const x=p[0];try{x.d=x.d||await usShrink(x.f);x.id=x.id||s.id+'p'+(s.k=(s.k||0)+1);pics.push({id:x.id,d:x.d})}catch{lost++}}
+    if(pics.length){
+     const alias=s.place?.ps==='kakao'&&pubName(s.place.id)||s.alias||'',note={item:'us',uid:D.uid,text:'',at:s.t==null?0:Math.min(s.t,Date.now()),fd:s.food?'food':'mem',vis:'private',...(s.name?RH.placeToStore(s.place||{},alias):{}),pics:pics.map(x=>x.id)};
+     await D.db.saveSharedNote(s.id,note,pics,{up:s.up});for(const x of pics)usCache.set(x.id,x.d);try{if(note.at)rhWeatherEnsure([RH.kstDate(note.at)],s.ll)}catch{}
+     D.done.push(s)}
+    for(const x of s.P.flat())x.d='';D.S.splice(D.S.indexOf(s),1)
+   }
+   D.busy='';if(!D.done.length){end();toast('사진을 읽지 못했어요. 다른 사진을 골라 주세요.');return}
+   if(lost)toast('읽지 못한 사진 '+lost+'장은 뺐어요.');
+   D.map=D.done.some(s=>s.ll);end();RHCOMP=false;renderApt();
+   if(D.map)psMap(D.done,()=>urls.forEach(u=>URL.revokeObjectURL(u)));else toast(psSaid(D.done),['기록 보기','data-mygo="feed"'])
+  }catch(x){D.busy='';D.err=x?.message==='audience'?'연결이 바뀌었어요. 앱을 다시 열어 주세요.':x?.code==='permission-denied'?'저장 권한이 없어요. 연결 상태를 확인해 주세요.':x?.code==='resource-exhausted'?'서버 저장 공간이나 오늘 쓸 수 있는 양이 다 찼어요. 나중에 다시 눌러 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';draw()}
+ }
+}
+const psDays=S=>[...new Set(S.filter(s=>s.t!=null).map(s=>PhotoSort.day(s.t)))],psSaid=S=>PhotoSort.said(psDays(S).length,S.length);
+// 저장한 곳을 날마다 다른 색으로 이어 보여 준다. 지도를 못 열면 글만 남긴다.
+function psMap(S,free){
+ const days=psDays(S),hue=['#CF3419','#1F5FBF','#1E7A4C','#7A4BB5','#9A6200'],of=s=>s.t==null?'#716B67':hue[days.indexOf(PhotoSort.day(s.t))%hue.length],L=S.filter(s=>s.ll),d=document.createElement('dialog');d.className='dEd psD psMapD';d.setAttribute('aria-label','저장한 곳');
+ d.innerHTML='<div class="psMap"></div><button type="button" class="psX" data-x aria-label="닫기">×</button><div class="psSum"><b>'+psSaid(S)+'</b>'+(days.length>1?'<p>'+days.slice(0,5).map((k,i)=>'<span><i style="background:'+hue[i]+'"></i>'+(+k.slice(5,7))+'월 '+(+k.slice(8))+'일</span>').join('')+'</p>':'')+'<button type="button" data-mygo="feed" data-x>기록 보기</button></div>';
+ document.body.append(d);d.showModal();d.onclose=()=>{d.remove();free()};d.addEventListener('click',e=>{if(e.target.closest('[data-x]'))setTimeout(()=>d.close(),0)});
+ kkReady().then(()=>{const k=window.kakao.maps,at=s=>new k.LatLng(...s.ll),b=new k.LatLngBounds(),m=dblMap(new k.Map(d.firstChild,{center:at(L[0]),level:4,disableDoubleClickZoom:true}),d.firstChild);L.forEach(s=>b.extend(at(s)));
+  for(const key of days){const P=L.filter(s=>s.t!=null&&PhotoSort.day(s.t)===key);if(P.length>1)new k.Polyline({map:m,path:P.map(at),strokeWeight:4,strokeColor:of(P[0]),strokeOpacity:.9,strokeStyle:'shortdot'})}
+  const n={};for(const s of L){const e=document.createElement('div'),key=s.t==null?'':PhotoSort.day(s.t);e.className='psPin';e.innerHTML='<img alt="'+esc(s.name)+'" src="'+s.P[0][0].u+'"><i style="background:'+of(s)+'">'+(n[key]=(n[key]||0)+1)+'</i>';new k.CustomOverlay({map:m,position:at(s),content:e,xAnchor:.5,yAnchor:1.1,zIndex:n[key]})}
+  if(L.length>1)m.setBounds(b,130,60,220,60);else m.panBy(0,60)}).catch(()=>{if(d.open){d.close();toast(psSaid(S),['기록 보기','data-mygo="feed"'])}})
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='psFile')return;const F=[...e.target.files];e.target.value='';if(!F.length)return;
+ if(window.hcGuest?.()){toast('사진은 로그인하면 남길 수 있어요.',['로그인','data-guest-login']);return}
+ if(!usCan()){toast('지금은 남길 수 없어요. 연결을 확인해 주세요.');return}
+ if(!store.get('hc-us-pic',0)){if(!await picAsk())return;store.set('hc-us-pic',1)}
+ psOpen(F)
+});
 // ── 사진 저장: 내가 올린 사진과 이어진 상대가 올린 사진만 휴대전화에 받는다. 다른 사람이 공개한 사진에는 단추를 두지 않는다. ──
 // 아이폰은 나누기 창의 "이미지 저장"이 사진첩으로 가는 길이고, 안드로이드와 컴퓨터는 바로 내려받는다.
 const phIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
@@ -17349,14 +17452,14 @@ const plTq=x=>{const s=String(x?.tq||'').trim();return s.length>1?s.slice(0,60):
 const plStop=x=>x.own?{c:'own',w:x.name}:x.point?{c:'pin',w:x.typed||'찍은 곳',ll:[x.lat,x.lng]}:x.tour||x.base?{c:x.group,w:x.name,ll:[x.lat,x.lng]}:{c:dcCat(x),id:x.id,u:1,...(plTq(x)?{q:plTq(x)}:{}),...(plHide(x)&&x.group!=='stay'?{h:1}:{})};
 const plSame=(a,b)=>a.id&&b.id?a.id===b.id:!!a.ll&&!!b.ll&&RH.crowMeters(a.ll,b.ll)<15;
 // 장소 고르기 창: 찾거나, 지도를 움직여 가운데 핀을 맞춘다. 기록과 코스가 함께 쓴다.
-function plOpen({title='장소 선택',own=false,q='',ll=null,done,pb=pubAt(),ownT=''}){
- const h=dHere(),near=ll||h.ll,d=document.createElement('dialog');let R=null,B=[],n=0,late=0,cat='all',map=null,pin=null,moved=!!ll,alive=true,tour=null;
+function plOpen({title='장소 선택',own=false,q='',ll=null,at=null,done,pb=pubAt(),ownT=''}){
+ const h=dHere(),near=ll||at||h.ll,d=document.createElement('dialog');let R=null,B=[],n=0,late=0,cat='all',map=null,pin=null,moved=!!ll,alive=true,tour=null;
  d.className='dEd plD';d.setAttribute('aria-label',title);
  d.innerHTML='<div class="dEdBox"><header><button type="button" data-plx aria-label="닫기">×</button><b>'+esc(title)+'</b></header><form class="plF" role="search"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="장소, 주소 검색" placeholder="장소, 주소 검색" value="'+esc(q)+'"></form>'+
   '<div class="plM"><div></div><i aria-hidden="true"></i></div><div class="dKs" role="group" aria-label="종류">'+[['all','전체'],['food','맛집'],['cafe','카페'],['date','나들이'],['stay','숙소']].map(([k,t])=>'<button type="button" data-plc="'+k+'" aria-pressed="'+(k==='all')+'">'+t+'</button>').join('')+'</div><div class="dEdB"><ul></ul></div>'+
   '<footer hidden><p></p><div><input autocomplete="off" aria-label="찍은 자리 이름" placeholder="이름 · 비워도 돼요"><button type="button" data-plok>이 자리로</button></div></footer></div>';
  const inp=d.querySelector('.plF input'),ul=d.querySelector('ul'),ft=d.querySelector('footer'),box=d.querySelector('.plM'),nmI=ft.querySelector('input');let rows=[];
- let loved=[];const base=()=>{const L=cat==='stay'?(DPK.all?.stay||[]):cat==='all'?Object.values(DPK.all||{}).flat():DPK.all?.[cat]||[];const K=new Set(loved.map(x=>x.id));return [...loved,...RH.nearMerge([L.filter(x=>!x.point&&!K.has(x.id))]).slice(0,20)]};
+ let loved=[];const base=()=>{const L=at?[]:cat==='stay'?(DPK.all?.stay||[]):cat==='all'?Object.values(DPK.all||{}).flat():DPK.all?.[cat]||[];const K=new Set(loved.map(x=>x.id));return [...loved,...RH.nearMerge([L.filter(x=>!x.point&&!K.has(x.id))]).slice(0,20)]};
  const draw=()=>{const s=inp.value.trim(),T=s.length<2?(cat==='all'||cat==='date'?tour?.date||[]:tour?.[cat]||[]).slice(0,cat==='all'?4:12).map(plOfTour):[],U=s.length<2?[]:B.filter(x=>cat==='all'||x.group===cat),P=(s.length<2?base():U.length?ShopBase.fresh(R?.p||[],B):R?.p||[]).filter(x=>cat==='all'||x.group===cat),A=s.length<2||cat!=='all'?[]:R?.a||[];
   rows=[...A,...T,...U,...P];
   const mine=own&&s?'<li><button type="button" class="dEdP" data-plown><span><b>'+esc(s)+'</b><small>'+esc(ownT||'이 이름만 추가')+'</small></span></button></li>':'';
