@@ -1,10 +1,8 @@
-// app/shop-photos.js — 가게 이름으로 다음 블로그 글의 작은 사진과 동네 맛집 영상을 그때그때 찾아 보인다.
-// 사진의 권리는 글쓴이에게 있다. 카카오가 준 작은 사진(가로세로 130)보다 키워 보이지 않고, 누르면 원래 글로 간다. 저장하지 않고, 공유하는 그림이나 맨 위 큰 사진에도 쓰지 않는다.
-// 글쓴이는 사진 아래 '사진 내리기 요청'로 빼 달라고 할 수 있다(mailto, 앱은 아무것도 받지 않는다). 요청이 오면 HIDE에 적는다.
-// 블로그 이름은 가게 설명처럼 읽히지 않게 사진에 붙이지 않는다. 가게 화면에서는 사진 바로 아래에 '사진 출처: 이름'으로, 여러 가게를 늘어놓은 화면에서는 맨 아래 '사진 출처'에 모아 원래 글 링크와 함께 밝힌다(저작권법 제37조).
-// 가게 하나를 보는 화면은 물론, 가까운 가게 목록과 첫 화면 추천에도 가게마다 한 장에서 세 장까지 쓸 수 있다고 카카오가 답했다(2026-12-28, https://devtalk.kakao.com/t/thumbnail/153899).
-// 묻고 허락받은 조건이라 꼭 지킨다: 사진마다 블로그 이름과 원래 글 링크, 저장하지 않기. 글의 문장은 묻지 않았으므로 옮기지 않고 제목과 링크만 보인다(https://devtalk.kakao.com/t/daum-api/151770).
-// 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있으며, 그 가게가 주인공인 글일 때만 그 가게 사진으로 본다. 아니면 비워 둔다.
+// app/shop-photos.js — 가게의 사진과 음식 그림, 다녀온 블로그 글의 제목, 동네 맛집 영상을 그때그때 찾아 보인다.
+// 블로그 사진은 쓰지 않는다(근혁 님 2027-01-01 "음식 그림으로 바꾸기"). 사진의 권리가 글쓴이에게 있어서다. 중계 서버도 사진 주소를 돌려주지 않는다.
+// 가게에는 회원이 모두에게 공개한 사진, 한국관광공사 사진, 음식 그림 차례로 쓴다. 음식 그림은 icons/food(Fluent Emoji, MIT)에 있다.
+// 블로그 글의 문장은 옮기지 않고 제목과 링크만 보인다(https://devtalk.kakao.com/t/daum-api/151770). 저장하지 않는다.
+// 글 제목에 가게 이름이 있고 제목이나 글에 동네 이름이 있으며, 그 가게가 주인공인 글일 때만 그 가게의 글로 본다. 아니면 비워 둔다.
 // 브라우저에서는 window.ShopPhotos, Node 시험에서는 require()로 쓴다.
 (function (root, factory) {
   const api = factory(root);
@@ -18,10 +16,11 @@
   // 카카오가 다음 검색을 끝내는 때(2027년 4월 2일 0시, https://devtalk.kakao.com/t/daum-api-daum-search-api-new-usage-suspension-and-end-of-service/152877). 그때부터 저절로 묻지 않고
   // 한국관광공사 사진만 쓴다.
   const END = Date.parse('2027-04-02T00:00:00+09:00');
-  // 글쓴이가 빼 달라고 한 글이나 블로그의 주소. 여기 적으면 그 글은 사진도 제목도 안 보인다. 블로그 주소만 적으면 그 블로그의 글이 모두 빠진다.
+  // 글쓴이가 빼 달라고 한 글이나 블로그의 주소. 여기 적으면 그 글은 제목도 안 보인다. 블로그 주소만 적으면 그 블로그의 글이 모두 빠진다.
   const HIDE = [];
   const bare = u => String(u || '').replace(/^https?:\/\/(?:www\.|m\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
   const hidden = u => api.HIDE.some(h => { const a = bare(u), b = bare(h); return !!b && (a === b || a.startsWith(b + '/')); });
+  const BASE = root && root.location && /\/admin\//.test(root.location.pathname) ? '../' : '';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const text = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(lt|gt|quot|amp|#0?39);/g, (m, k) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[k] || "'").trim();
   const plain = s => text(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
@@ -53,19 +52,6 @@
     if (areas(W).some(a => t.includes(a))) return false;
     return CITY.some(c => !W.includes(c) && at(c));
   }
-  function pick(docs, p, max) {
-    const n = plain(p?.name), A = areas(where(p)).map(plain), out = [], seen = new Set();
-    if (n.length < 2 || !A.length) return out;
-    for (const d of Array.isArray(docs) ? docs : []) {
-      const title = plain(d.title), img = String(d.img || '').replace(/^http:/, 'https:'), url = String(d.url || '');
-      if (!title.includes(n) || !own(d.title, p.name) || away(d.title, p) || !A.some(a => (title.replace(n, ' ') + ' ' + plain(d.text)).includes(a))) continue;
-      if (!/^https:\/\/[a-z0-9.-]+\.(kakaocdn|daumcdn)\.net\/[^\s"'<>]+$/i.test(img) || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || hidden(url) || seen.has(img)) continue;
-      seen.add(img); out.push({ img, url, by: text(d.by) || '블로그', title: text(d.title) });
-      if (out.length >= (max || 8)) break;
-    }
-    return out;
-  }
-
   // 앱을 켜 둔 동안만 기억한다. 못 받은 것은 기억하지 않아 다음에 다시 찾는다.
   const kept = new Map();
   let off = 0;
@@ -82,7 +68,6 @@
     }).catch(() => { kept.delete(u); return []; }));
     return kept.get(u);
   }
-  const find = async (p, max) => pick(await ask('blog', query(p)), p, max);
   // 다녀온 글. 느낌이 담긴 글을 골라 제목과 블로그 이름, 원래 글로 가는 길만 보인다. 문장(t)은 고르는 데만 쓰고 화면에 옮기지 않는다.
   // 협찬 글은 빼고, 아쉽다는 글이 있으면 하나는 꼭 넣는다. 저장하지 않는다.
   const LIKE = /맛있|존맛|꿀맛|친절|분위기|또 ?(가|올|방문)|재방문|최고|만족|훌륭|푸짐|신선|깔끔|부드럽|부드러|촉촉|바삭|감동|추천/, SORRY = /별로|실망|아쉬|아쉽|불친절|비추|맛없|노맛|최악|불쾌|그저 ?그|기대 ?이하/, PAID = /협찬|제공 ?받|체험단|원고료|소정의|지원 ?받|무상 ?제공|서포터즈|초대 ?받/;
@@ -111,10 +96,10 @@
     return out;
   }
   const says = async (p, max) => lines(await ask('blog', query(p)), p, max);
-  // 목록 카드에 붙일 한 벌: 같은 블로그 검색 한 번에서 사진과 다녀온 글 하나를 함께 꺼낸다(저장하지 않는다).
-  async function evidence(p, max) {
+  // 목록 카드에 붙일 한 벌: 블로그 검색 한 번에서 다녀온 글의 제목을 꺼낸다(저장하지 않는다).
+  async function evidence(p) {
     const docs = await ask('blog', query(p));
-    return { pics: pick(docs, p, max || 3), lines: lines(docs, p, 1), says: titles(docs, p, 2) };
+    return { lines: lines(docs, p, 1), says: titles(docs, p, 2) };
   }
   // 재생할 수 있는 유튜브 영상만, 받은 차례 그대로. DateMedia.clipsHTML에 그대로 넣는다.
   async function clips(area) {
@@ -130,30 +115,30 @@
     return hit ? '<span class="dmCard spTour">' + M.photo(hit) + '</span>' : '';
   }
 
-  // 사진 자리. 관광공사 사진을 먼저, 이어서 블로그 사진을 넣는다. 안에 링크가 들어가므로 단추 안에 넣지 않는다. 화면에 넣은 뒤 fill()을 부른다.
-  const slot = (p, max) => relay() || (root?.DateMedia && p.lat && p.lng) ? '<span class="spSlot' + (relay() ? ' may' : '') + '" data-la="' + esc(p.lat) + '" data-ln="' + esc(p.lng) + '" data-sn="' + esc(p.name) + '" data-sa="' + esc(where(p)) + '" data-max="' + (max || 1) + '"></span>' : '';
-  const photosHTML = L => L.map(x => '<a class="spPic" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x.title) + ' 글 보기"><img src="' + esc(x.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>').join('');
-  // 사진 출처 한 줄. 목록에서는 감추고(big.css) 화면 맨 아래 '사진 출처'가 이것을 모아 보인다. url이 없으면 한국관광공사다.
+  // 사진 자리. 이름과 자리가 맞는 관광공사 사진이 있을 때만 채운다. 화면에 넣은 뒤 fill()을 부른다.
+  const slot = p => root?.DateMedia && p.lat && p.lng ? '<span class="spSlot" data-la="' + esc(p.lat) + '" data-ln="' + esc(p.lng) + '" data-sn="' + esc(p.name) + '" data-sa="' + esc(where(p)) + '"></span>' : '';
+  // 음식 그림. 가게 갈래에 적힌 음식으로 먼저 고르고, 없으면 이름으로, 그래도 없으면 보고 있는 음식(kind)으로 고른다.
+  const ART = [['tteok', /떡볶이/], ['bacon', /삼겹|목살/], ['meat-on-bone', /닭갈비|갈비(?!탕|찜)|족발|보쌈|꼬치/], ['shallow-pan-of-food', /곱창|막창|대창|철판|파전|빈대떡/], ['pizza', /피자/], ['hamburger', /버거/], ['spaghetti', /파스타|이탈리안/], ['fried-shrimp', /돈까스|돈가스|돈카츠|카츠|튀김/], ['sake', /일본식주점|이자카야/], ['wine-glass', /와인/], ['steaming-bowl', /국수|냉면|라멘|라면|우동|소바|칼국수|짬뽕|베트남/], ['pot-of-food', /국밥|해장국|찌개|전골|탕(?!수육)|샤브|순대|마라/], ['poultry-leg', /치킨|통닭|닭/], ['sushi', /초밥|스시|생선회|횟집|[>,] ?회$/], ['shrimp', /해물|생선|조개|장어|아구|해산물/], ['stuffed-flatbread', /멕시|타코|케밥/], ['croissant', /베이커리|제과|빵|크루아상/], ['curry-rice', /카레|커리|인도|태국|동남아|아시아/],
+    ['cut-of-meat', /스테이크|육류|고기|한우|소고기|오리/], ['dumpling', /만두|딤섬|중식|중국/], ['rice-ball', /김밥|주먹밥|분식/], ['beer-mug', /술집|호프|주점|포장마차|맥주/], ['shortcake', /케이크|디저트/], ['doughnut', /도넛/], ['shaved-ice', /빙수/], ['ice-cream', /아이스크림|젤라/], ['sandwich', /샌드위치|토스트/], ['green-salad', /샐러드/], ['hot-beverage', /카페|커피|찻집|다방/], ['sushi', /일식|일본/], ['spaghetti', /양식|프랑스|스페인/], ['cooked-rice', /한식|백반|한정식|쌈밥/]];
+  const KIND = { kor: 'cooked-rice', meat: 'cut-of-meat', cn: 'dumpling', jp: 'sushi', west: 'spaghetti', snack: 'rice-ball', noodle: 'steaming-bowl', soup: 'pot-of-food', sea: 'shrimp', chicken: 'poultry-leg', asia: 'curry-rice', pub: 'beer-mug', cafe: 'hot-beverage' };
+  const artOf = (x, kind) => { const c = String(x?.cat || '').replace(/^음식점\s*(>\s*)?/, ''), hit = t => t && ART.find(a => a[1].test(t)), own = hit(c); return own && !/^(한식|일식|양식|중식|분식|술집|카페)$/.test(c.trim()) ? own[0] : (hit(String(x?.name || '')) || own || [KIND[kind] || (x?.group === 'cafe' ? 'hot-beverage' : 'fork-and-knife')])[0]; };
+  const artHTML = (x, kind) => '<img class="fArt" src="' + BASE + 'icons/food/' + artOf(x, kind) + '.svg" alt="" decoding="async">';
+  // 사진 출처 한 줄. 목록에서는 감추고(big.css) 화면 맨 아래 '사진 출처'가 이것을 모아 보인다.
   const KTO = { by: '한국관광공사' };
-  // 내려 달라는 메일. 어느 가게의 어느 글인지 미리 적어 둔다.
-  const offMail = (name, L) => 'mailto:geunhyukyang@gmail.com?subject=' + encodeURIComponent('[가보니] 블로그 사진 내리기 요청') + '&body=' + encodeURIComponent((name ? '가게: ' + name + '\n' : '') + '내릴 사진이 있는 글 주소:\n' + (L || []).filter(x => x.url).map(x => x.url).join('\n'));
-  const byHTML = (L, name) => L.length ? '<p class="phBy" data-n="' + esc(name) + '">사진 출처: ' + L.map(x => x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.by) + '</a>' : '<span>' + esc(x.by) + '</span>').join(' ') + (L.some(x => x.url) ? '<a class="phOff" href="' + esc(offMail(name, L)) + '">사진 내리기 요청</a>' : '') + '</p>' : '';
+  const byHTML = (L, name) => L.length ? '<p class="phBy" data-n="' + esc(name) + '">사진 출처: ' + L.map(x => '<span>' + esc(x.by) + '</span>').join(' ') + '</p>' : '';
   // 눈에 들어온 자리만 찾는다. 맞는 사진이 없으면 none이 붙어 자리가 사라진다.
   let eye = null;
   async function load(el) {
-    const d = el.dataset, max = +d.max || 1, p = { name: d.sn, addr: d.sa, lat: d.la, lng: d.ln };
-    const T = await tour(p).catch(() => ''), L = T && max < 2 ? [] : await find(p, max - (T ? 1 : 0));
-    el.innerHTML = T + photosHTML(L); el.insertAdjacentHTML('afterend', byHTML([...(T ? [KTO] : []), ...L], p.name)); el.classList.add(T || L.length ? 'on' : 'none');
+    const d = el.dataset, p = { name: d.sn, addr: d.sa, lat: d.la, lng: d.ln }, T = await tour(p).catch(() => '');
+    el.innerHTML = T; if (T) el.insertAdjacentHTML('afterend', byHTML([KTO], p.name)); el.classList.add(T ? 'on' : 'none');
   }
   function fill(box) {
     eye = eye || (root.IntersectionObserver ? new root.IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); load(e.target); } }), { rootMargin: '200px' }) : { observe: load });
     (box || root.document).querySelectorAll('.spSlot:not([data-on])').forEach(el => { el.dataset.on = 1; eye.observe(el); });
   }
 
-  const CSS = '.spSlot{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.spSlot.may{min-height:130px}.spSlot::-webkit-scrollbar{display:none}.spSlot.none{display:none}' +
-    '.spPic{flex:none;width:130px;color:#716B67;text-decoration:none}' +
-    '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}' +
-    '.spPic img{display:block;width:130px;height:130px;object-fit:cover;background:#EFF1F4}';
-  const api = { RELAY, END, HIDE, hidden, offMail, rest: () => Math.max(0, off - Date.now()), areas, query, own, pick, find, lines, titles, says, evidence, clips, slot, photosHTML, byHTML, KTO, fill, CSS };
+  const CSS = '.spSlot{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.spSlot::-webkit-scrollbar{display:none}.spSlot.none{display:none}' +
+    '.dmCard.spTour{width:130px;color:#716B67}.spTour .dmPic{height:130px;border-radius:0}';
+  const api = { RELAY, END, HIDE, hidden, rest: () => Math.max(0, off - Date.now()), areas, query, own, lines, titles, says, evidence, clips, slot, artOf, artHTML, byHTML, KTO, fill, CSS };
   return api;
 });

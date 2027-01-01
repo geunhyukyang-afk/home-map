@@ -8,7 +8,7 @@ test('다른 곳에서 온 물음과 이상한 말은 받지 않는다',async()=
 })
 test('필요한 것만 돌려주고 저장하지 않게 한다',async t=>{
   let seen;t.mock.method(globalThis,'fetch',async(u,o)=>{seen=[u,o.headers.authorization];return Response.json({documents:[{title:'t',contents:'c',url:'u',blogname:'b',thumbnail:'i',datetime:'d'}]})})
-  const r=await ask('/blog?q='+encodeURIComponent('성수 가게&size=50'));assert.deepEqual(await r.json(),[{title:'t',text:'c',url:'u',by:'b',img:'i'}])
+  const r=await ask('/blog?q='+encodeURIComponent('성수 가게&size=50'));assert.deepEqual(await r.json(),[{title:'t',text:'c',url:'u',by:'b'}])
   assert.deepEqual(seen,['https://dapi.kakao.com/v2/search/blog?size=15&query='+encodeURIComponent('성수 가게&size=50'),'KakaoAK k']);assert.equal(r.headers.get('cache-control'),'no-store')
 })
 test('카카오가 거절하면 까닭만 구분한다',async t=>{

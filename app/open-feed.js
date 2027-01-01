@@ -330,7 +330,7 @@ function view(sv,x){
     if(!/^\d{3,15}$/.test(String(id||'')))return null;fresh();const u=S.uid;if(!u)return null;
     if(!S.ready){const t=await sv.ties();if(u!==x.me())return null;S.fo=t.fo;S.walls=t.walls;S.hid=t.hid;S.ready=true}
     if(!spots.has(id))spots.set(id,sv.at(id).catch(z=>{spots.delete(id);throw z}));
-    const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);return u===x.me()&&T.n?{n:T.n,avg:T.avg,good:T.rows.filter(p=>rateOf(p)>=4).length,say:String(T.rows.find(p=>p.text)?.text||'').trim().split('\n')[0].slice(0,60)}:null
+    const T=tally((await spots.get(id)).filter(p=>!S.hid.has(p.id)),S.walls);return u===x.me()&&T.n?{n:T.n,avg:T.avg,good:T.rows.filter(p=>rateOf(p)>=4).length,pic:T.rows.find(p=>p.pics?.length)?.pics[0]||'',say:String(T.rows.find(p=>p.text)?.text||'').trim().split('\n')[0].slice(0,60)}:null
   }
   async function spot(el){
     const id=el.dataset.ofplace;if(!/^\d{3,15}$/.test(id))return;fresh();const u=S.uid;

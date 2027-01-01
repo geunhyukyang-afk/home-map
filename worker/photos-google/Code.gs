@@ -18,7 +18,7 @@ function answer(way, q) {
     var r = UrlFetchApp.fetch('https://dapi.kakao.com/v2/search/' + WAY[way] + encodeURIComponent(q), { headers: { Authorization: 'KakaoAK ' + key.trim() }, muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) return { error: r.getResponseCode() === 429 ? 503 : 502 };
     return (JSON.parse(r.getContentText()).documents || []).map(function (x) {
-      return way === 'blog' ? { title: x.title, text: x.contents, url: x.url, by: x.blogname, img: x.thumbnail } : { title: x.title, url: x.url, by: x.author };
+      return way === 'blog' ? { title: x.title, text: x.contents, url: x.url, by: x.blogname } : { title: x.title, url: x.url, by: x.author };
     });
   } catch (err) {
     return { error: 502 };

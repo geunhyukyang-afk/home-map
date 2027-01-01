@@ -11,13 +11,13 @@ test('한 줄 리뷰는 실제 문장과 출처를 그대로 싣고 없으면 �
   A.match(h,/srQt/); A.match(h,/국물이 깔끔해요/); A.match(h,/블로그/);
   A.equal(S.line(null,null,null,null),'');
 });
-test('목록 카드 근거: 한 번의 블로그 검색에서 사진과 한 문장을 함께 꺼낸다',()=>{
+test('목록 카드 근거: 한 번의 블로그 검색에서 다녀온 글을 꺼낸다',()=>{
   A.equal(typeof P.evidence,'function');
   const src=fs.readFileSync(path.join(__dirname,'../app/shop-photos.js'),'utf8');
-  A.match(src,/async function evidence\(p, max\)[\s\S]*pick\(docs, p, max \|\| 3\)[\s\S]*lines\(docs, p, 1\)/);
+  A.match(src,/async function evidence\(p\)[\s\S]*lines\(docs, p, 1\)/);
 });
-test('목록 카드에 사진 줄·거리 배지·실제 문장 자리를 붙이고, 관광공사 사진이 없어도 블로그 사진을 보여 준다',()=>{
-  for(const t of ['rkEvHTML','evFill','evDraw','rkEPh','rkEDst','rkEQt'])A.ok(html.includes(t),t);
+test('목록 카드에 다녀온 글 자리를 붙인다',()=>{
+  for(const t of ['rkEvHTML','evFill','evDraw','rkEQt'])A.ok(html.includes(t),t);
   A.match(html,/rkEvHTML\(x,!!x\.pic\)/); A.match(html,/rkEvHTML\(x,!!ph\)/);
 });
 test('거리 필터를 넘는 관광공사 사진 카드는 거르고, 오늘의 코스 중복 지도는 없앤다',()=>{
