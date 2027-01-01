@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.978';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.979';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19961,6 +19961,12 @@ function hMiniPack(){
  const M=HMINI;if(!M?.el.isConnected)return;
  try{miniPack(M,M.pins.filter(p=>p.b),(p,i)=>({first:!i,h:p.b.querySelector('.rhNPinLab>small')?14:0}))}catch(e){}
 }
+// 전세와 월세의 이름표가 지도 아래로 잘리면 잘린 만큼만 한 번 올린다. 손으로 옮긴 뒤에는 건드리지 않는다.
+function hMiniEdge(){
+ const M=HMINI;if(!M?.el.isConnected||M.hand||M.fix===M.sig||!M.pins.some(p=>p.rent))return;M.fix=M.sig;
+ const end=M.el.getBoundingClientRect().bottom,over=Math.max(0,...M.pins.filter(p=>p.b).map(p=>p.b.querySelector('.rhNPinLab')?.getBoundingClientRect().bottom||0))+6-end;
+ if(over>0&&over<90)M.map.panBy?.(0,Math.ceil(over))
+}
 // 크게 볼 때 작은 지도에서 보던 자리와 크기를 그대로 들고 간다.
 document.addEventListener('click',e=>{
  if(!e.target.closest?.('.hMapCard [data-avw="map"]')||!HMINI?.map||!NAT?.d)return;
@@ -19994,7 +20000,7 @@ function hMiniMount(){
     const map=new kk.Map(el,{center:new kk.LatLng(center[0],center[1]),level:5,draggable:true,scrollwheel:true,disableDoubleClickZoom:true});
     dblMap(map,el);HMINI={el,map,pins:[],sig:''};
     // 손으로 옮기거나 키운 뒤에는 이름표 자리만 다시 잡는다. 화면 자리를 다시 맞추지는 않는다.
-    kk.event?.addListener?.(map,'dragstart',()=>{HMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{hMiniPack();hMiniOut()});
+    kk.event?.addListener?.(map,'dragstart',()=>{HMINI.hand=true});kk.event?.addListener?.(map,'idle',()=>{hMiniPack();hMiniEdge();hMiniOut()});
    }else if(HMINI.el.parentNode!==slot){slot.append(HMINI.el);nextPaint(()=>{if(slot.isConnected){HMINI.map.relayout();draw()}});return}
    const m=HMINI.map,cl=new kk.LatLng(center[0],center[1]);
    if(refit){
