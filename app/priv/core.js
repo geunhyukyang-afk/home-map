@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.974';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.975';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -18379,7 +18379,7 @@ function dCard(){
  const T=dTally(C),TK=T?.ok?T:null,mine=!!dcMine(),saved=DCO.s&&dcLink(DCO.s).length,M=C.find(k=>k.x.id)||C[0];
  return '<div class="dBody"><div class="dCH"><h2 class="uhD">'+(dMeet()||h.src==='geo'?'':esc(h.name)+' ')+'하루 코스</h2>'+(!mine&&((P.by[C[0].c]||[]).length>1||dqWhy())?'<button type="button" class="dNx" data-dnext>다른 코스 보기</button>':'')+'</div>'+dPics(C)+dGoRow()+mwChips()+(!mine&&mwWhy()?'<p class="dWhy1">'+esc(mwWhy())+'</p>':'')+(!mine&&dqWhy()?'<p class="dWhy1">'+esc(dqWhy())+(dSunSay(TK)?'<br>'+esc(dSunSay(TK)):'')+'</p>':'')+(saved?'<div class="dWho" role="group" aria-label="코스"><button type="button" data-dwho="mine" aria-pressed="'+mine+'">내가 만든 코스</button><button type="button" data-dwho="auto" aria-pressed="'+!mine+'">추천 코스</button></div>':'')+
   dbHTML(TK)+(dcMine()?'':dWetHTML())+dAskOpen(TK)+'<ol class="dStops">'+dhRows(TK,C,'go')+C.map(({c,x,f,tm:tm0,b},i)=>{const q=TK?.stops[i],tm=q&&(b||C[0].tm||dMeet())?DateBudget.clock(q.at):tm0,cost=b?.cost.by==='left'&&(!q||q.cost.by==='ask')?b.cost:q?.cost||b?.cost,sub=esc([plLovedAt(x)?'찜한 곳':'',q&&tm&&q.at>=1440?dDay(q.at):dTm(tm),b?dbMin(q?.stay??b.stay):'',b?.tag||(x.id?dKind(x):x.lat!=null&&x.name!==DCK[c]?DCK[c]:''),!i&&h.src==='geo'&&x.dist?'내 위치에서 직선 약 '+RH.fmtDist(x.dist):''].filter(Boolean).join(' · ')||(x.off?DCK[c]+' · 카카오맵에서 보기':x.lat!=null?'지도에서 찍은 자리':'직접 입력 · 지도에 없음')),t='<i aria-hidden="true">'+(i+1)+'</i><span><b>'+esc(x.name)+'</b><small>'+sub+'</small>'+(x.id&&/^(food|cafe)$/.test(c)&&!x.off?srSlot({...x,group:c},'mini')+nearMine({...x,no:0},1):'')+(cost&&cost.by!=='ask'?'<small class="dCost">'+esc((cost.hi>0?dBy():'')+DateBudget.say(cost,dBy())+(cost.say?' · '+cost.say:''))+'</small>':'')+(b?.why?'<small>'+esc(b.why)+'</small>':'')+(tm&&q&&x.lat!=null&&!b?.x.stage&&DateBudget.unsure(q)?'<small class="dCost">늦은 시간이라 영업 확인 필요</small>':'')+((!b||b.x.stage)&&q?.late>=5&&tm0?'<small class="dCost">'+esc((b?'공연 시작보다 ':'정한 시간보다 ')+hm(q.late)+' 늦어요')+'</small>':'')+'</span>';return '<li>'+(i&&f&&x.lat!=null?dLegHTML(C[f-1].x,x,TK?.stops[f-1]?.end):!i&&!mine&&x.lat!=null&&dSpotAt()?dLegHTML(dSpotAt(),x):'')+(x.off?'<a class="dStop" href="https://place.map.kakao.com/'+esc(x.id)+'" target="_blank" rel="noopener noreferrer">'+t+'<em class="mGo" aria-hidden="true"></em></a>':x.lat!=null?'<button type="button" class="dStop" data-dcmap="'+i+'">'+t+'<em class="mGo" aria-hidden="true"></em>'+'</button>':'<div class="dStop">'+t+'</div>')+'</li>'}).join('')+dhRows(TK,C,'back')+'</ol>'+(C.some(k=>k.b?.x.stage)?'<p class="dWhy">공연 정보 (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>':'')+dbFrom(TK)+'<button type="button" class="dMapBox" data-dcmap="" aria-label="코스를 지도에서 보기"><b>코스를 지도에서 보기</b></button>'+
-  '<div class="dBtns dB3">'+((mine?dMeet()&&dbWhen().next:dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dNo" data-cpnew="plan">다녀왔어요</button>')+'<button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dNo" data-dsend>코스 공유</button></div></div>'
+  '<div class="dBtns dB3">'+((mine?dMeet()&&dbWhen().next:dbPlan()?.ok&&dbPlan().when.next)?'':'<button type="button" class="dNo" data-cpnew="plan">다녀왔어요</button>')+'<button type="button" class="dNo" data-dplan>코스 수정</button><button type="button" class="dNo" data-dsend>코스 공유</button></div>'+(C.some(({c,x})=>x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c]))?PHSRC.replace('사진 출처','사진 출처: 한국관광공사 등'):PHSRC)+'</div>'
 }
 // 코스에서 가장 자주 할 일 하나. 이미 잡은 약속을 보고 있으면 두지 않는다.
 // 이어진 상대가 있으면 먼저 물어보게 하고, 바로 잡는 길은 아래에 그대로 둔다.
@@ -18390,7 +18390,7 @@ const DPI=c=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(c==='cafe'?'<path d
 const dPhSlot=x=>{if(!$('spCss')){const c=document.createElement('style');c.id='spCss';c.textContent=(window.DateMedia?.CSS||'')+ShopPhotos.CSS;document.head.append(c)}setTimeout(()=>{const e=$('dToday');if(e)ShopPhotos.fill(e)},0);return ShopPhotos.slot({...x,lat:x.lat,lng:x.lng},1)};
 function dPics(C){
  const L=C.map(({c,x},i)=>({x,c,i,m:dMine(x),p:x.lat!=null&&window.DateMedia?.match(x,DPK.pics?.[c])}));
- return L.some(o=>o.m||o.p)?'<ul class="dPh dPh2">'+L.map(o=>'<li><button type="button" data-dcmap="'+o.i+'">'+(o.m?'<span class="dmPic">'+dShot(o.m)+'</span>':o.p?DateMedia.photo(o.p):'<span class="dmPic no">'+DPI(o.c)+'</span>')+'<b><i>'+(o.i+1)+'</i>'+esc(o.x.name)+'</b></button>'+(!o.m&&!o.p&&o.x.id&&!o.x.off&&/^(food|cafe)$/.test(o.c)&&window.ShopPhotos?dPhSlot(o.x):'')+'</li>').join('')+'</ul>'+(L.some(o=>!o.m&&o.p)?'<p class="dWhy">사진 한국관광공사</p>':'')+PHSRC:''
+ return L.some(o=>o.m||o.p)?'<ul class="dPh dPh2">'+L.map(o=>'<li><button type="button" data-dcmap="'+o.i+'">'+(o.m?'<span class="dmPic">'+dShot(o.m)+'</span>':o.p?DateMedia.photo(o.p):'<span class="dmPic no">'+DPI(o.c)+'</span>')+'<b><i>'+(o.i+1)+'</i>'+esc(o.x.name)+'</b></button>'+(!o.m&&o.p&&window.ShopPhotos?ShopPhotos.byHTML([ShopPhotos.KTO],o.x.name):'')+(!o.m&&!o.p&&o.x.id&&!o.x.off&&/^(food|cafe)$/.test(o.c)&&window.ShopPhotos?dPhSlot(o.x):'')+'</li>').join('')+'</ul>':''
 }
 // ── 코스 구간의 이동 ── 가까우면 걷기, 멀면 버스·지하철이나 차. 카카오 길찾기의 실제 길이고, 못 받으면 직선거리라고 적는다.
 // 화면에 보이는 코스의 구간마다 하나씩만 묻는다. 나머지 둘은 누른 때 묻는다. 받은 값은 저장하지 않는다(Trip이 30분만 기억).
@@ -18733,9 +18733,11 @@ function dRankHTML(){
 const rkEvHTML=(x,hp)=>{const S=window.ShopPhotos;if(!S||x.no||x.base||x.lat==null||x.lng==null||!/^(food|cafe)$/.test(x.group))return '';return '<div class="rkEv" data-ev="'+esc(JSON.stringify([x.name||'',x.addr||'',x.jb||'',x.lat,x.lng,Math.round(x.dist||0),hp?1:0]))+'"></div>'};
 // 사진 출처: 그 화면에 지금 있는 블로그 사진의 가게와 블로그 이름을, 펼칠 때 모아 보인다. 이름을 누르면 원래 글로 간다.
 const PHSRC='<details class="phSrc"><summary>사진 출처</summary><ul></ul></details>';
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.phSrc')||!d.open)return;
- const box=d.closest('#dRank,#dToday,#dAsk,#rhSheetIn,dialog')||document,seen=new Set();
- d.querySelector('ul').innerHTML=[...box.querySelectorAll('.phBy')].map(p=>{const A=[...p.children].filter(a=>{const k=p.dataset.n+'|'+(a.href||a.textContent);return !seen.has(k)&&seen.add(k)});return A.length?'<li><b>'+esc(p.dataset.n)+'</b><span>'+A.map(a=>a.outerHTML).join('')+'</span></li>':''}).join('')
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.phSrc'))return;d._o?.disconnect();if(!d.open)return;
+ const box=d.closest('#dRank,#dToday,#dAsk,#rhSheetIn,dialog')||document.body,ul=d.querySelector('ul'),draw=()=>{const seen=new Set();
+  ul.innerHTML=[...box.querySelectorAll('.phBy')].map(p=>{const A=[...p.children].filter(a=>{const k=p.dataset.n+'|'+(a.href||a.textContent);return !seen.has(k)&&seen.add(k)});return A.length?'<li><b>'+esc(p.dataset.n)+'</b><span>'+A.map(a=>a.outerHTML).join('')+'</span></li>':''}).join('')};
+ // 펼쳐 둔 동안 늦게 온 사진의 출처도 이어서 넣는다.
+ draw();d._o=new MutationObserver(M=>{if(!M.every(m=>d.contains(m.target))){clearTimeout(d._t);d._t=setTimeout(()=>{if(d.isConnected&&d.open)draw();else d._o.disconnect()},200)}});d._o.observe(box,{childList:true,subtree:true})
 },true);
 const EVQ=[];let evBusy=0,evEye=null;const EVTS=[];
 // 중계 서버 한도(1분 60번)를 아끼려고 근거 요청은 1분에 15곳까지만 보낸다. 한도를 넘기면 점수까지 함께 막힌다.

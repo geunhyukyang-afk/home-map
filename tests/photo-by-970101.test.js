@@ -9,7 +9,7 @@ test('목록의 사진에는 이름을 붙이지 않고, 블로그 사진을 넣
   A.match(css,/:is\(\.fkC,\.fkR1,\.fkE,\.rkEv,\.dPh2,\.akT,\.akL\) \.phBy\{display:none/);
 });
 test('이름을 감춘 화면마다 맨 아래에 사진 출처가 있다',()=>{
-  for(const k of ['const fkBody=','const akHTML=','function dPics(','function rhNearListHTML('])A.ok(s.slice(s.indexOf(k),s.indexOf(k)+9000).includes('PHSRC'),k);
+  for(const k of ['const fkBody=','const akHTML=','data-dsend>코스 공유','function rhNearListHTML('])A.ok(s.slice(s.indexOf(k),s.indexOf(k)+9000).includes('PHSRC'),k);
   A.ok(cut('function akOpen(','d.addEventListener(\'cancel\'').includes('PHSRC'));
 });
 test('이름 아래에는 줄 제목보다 자세한 음식 종류만 적는다',()=>{
