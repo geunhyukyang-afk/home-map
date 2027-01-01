@@ -5356,7 +5356,7 @@ const dt=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',d
 // ── 관리자 화면: 운영 상태만 보여줌 (이용자의 소득·자산·지출은 보여주지 않음) ──
 // 오류는 무엇이 어느 줄에서 났는지만 센다. 숫자와 따옴표 안의 글은 이용자 값일 수 있어 지운다.
 const errUse=(m,l)=>window.hcUse?.('e',(BUILD+' · '+String(m||'').replace(/(["'`]).*?\1/g,'…').replace(/\d+/g,'#').slice(0,80)+(l?' · '+l+'줄':'')));
-const BUILD='v105.977';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
+const BUILD='v105.978';window.hcBuild=BUILD.slice(1)+'판';let isAdmin=false;
 window.addEventListener('error',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String(e.message||'').slice(0,120),(e.filename||'').split('/').pop()+':'+(e.lineno||'')]);store.set('hc-err',L.slice(-20));errUse(e.message,(e.lineno||''))}catch{}});
 window.addEventListener('unhandledrejection',e=>{try{const L=store.get('hc-err',[]);L.push([Date.now(),String((e.reason&&e.reason.message)||e.reason||'').slice(0,120),'약속 거부']);store.set('hc-err',L.slice(-20));errUse((e.reason&&(e.reason.code||e.reason.message))||e.reason,'')}catch{}});
 // ── 다시 볼 날: 날짜가 되면 바뀌거나 끝나는 규정을 한곳에 모았다. 관리자 화면의 "다시 볼 규정"에 보인다.
@@ -19906,7 +19906,11 @@ function hSgAt(ll){try{let best=null,m=1e12;if(typeof NAT==='undefined'||!NAT||!
 // 동네 하나의 계약은 단지 자리를 알 수 있어 그 자리에 찍는다. 단지 자리 파일은 그 동네 것만 한 번 받는다.
 const HSPOT=new Map(),HSPOTOK=new Set();
 function hSpots(sgs){for(const sg of sgs)if(!HSPOTOK.has(sg)){HSPOTOK.add(sg);natJSON('sg/'+sg).then(rows=>{for(const a of rows)if(a.identity&&ridePoint(a.ll))HSPOT.set(sg+String(a.identity).slice(0,16),a.ll);if($('hMapMini'))hMiniMount()}).catch(()=>setTimeout(()=>HSPOTOK.delete(sg),3e4))}}
-window.X_pickSg=()=>AF.rg.length||!NATSEL.length||NATSEL.length>8?null:{sg:NATSEL.map(String),name:areaName()};
+// 집 찾을 지역을 따로 고르지 않았으면 매매 지도처럼 위에서 고른 동네의 시군구를 쓴다. 목록에서 다른 시도를 골라 두었으면(off) 고를 수 있게만 둔다.
+window.X_pickSg=()=>{
+ if(AF.rg.length||NATSEL.length>8)return null;if(NATSEL.length)return {sg:NATSEL.map(String),name:areaName()};
+ try{const h=dCenter();if(!h?.ll||!NAT?.d||!ridePoint(h.ll))return null;const g=Object.values(NAT.d).flatMap(v=>Object.entries(v.sg||{}).map(([sg,x])=>({sg,km:crowKm(h.ll,[+x[2],+x[3]])}))).filter(x=>x.km>=0).sort((a,b)=>a.km-b.km)[0];return g?.km<30?{sg:[g.sg],off:!!(estPick||store.get('hc-est-at',''))}:null}catch{return null}
+};
 function hMiniSales(){
  const k=homeKind(),Q=k!=='buy'&&(window.X_rentTop?.(k)||window.X_rentPins?.());
  if(Q?.near==='apt')hSpots([...new Set(Q.L.map(r=>r.sg))]);

@@ -1117,7 +1117,7 @@ window.X_rentPins=()=>{const e=document.querySelector('#p-apt [data-renthot]'),k
 window.X_rentHot=(k,sd='')=>{
  // 매매 목록이나 홈에서 고른 지역이 바뀌면 그 지역부터 보인다.
  const P=window.X_pickSg?.(),near=P?.sg||[],key=near.join(),nm=near.length===1?sgName(near[0]):P?.name||'';
- if(HOT.from!==sd||HOT.sgk!==key||HOT.sgn!==nm){HOT.from=sd;HOT.sg=near;HOT.sgk=key;HOT.sgn=nm;HOT.at=HOT.sgn||sd||'전국';HOT.all=0}
+ if(HOT.from!==sd||HOT.sgk!==key||HOT.sgn!==nm){const moved=HOT.sgk&&HOT.sgk!==key;HOT.from=sd;HOT.sg=near;HOT.sgk=key;HOT.sgn=nm;HOT.at=nm&&(!P.off||moved)?nm:sd||'전국';HOT.all=0}
  hotNearLoad(HOT.t,hotDrawAll);
  hotLoad('apt',hotDrawAll);if(HOT.t!=='apt')hotLoad(HOT.t,hotDrawAll);
  return '<section class="rankBox homeSale rentHot" data-renthot="'+k+'"'+(hotReady()?'':' hidden')+'>'+(hotReady()?hotBody(k):'')+'</section>'
